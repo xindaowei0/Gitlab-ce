@@ -6,7 +6,7 @@ import InviteModalBase from 'ee_else_ce/invite_members/components/invite_modal_b
 import Api from '~/api';
 import Tracking from '~/tracking';
 import { BV_SHOW_MODAL, BV_HIDE_MODAL } from '~/lib/utils/constants';
-import { n__, sprintf } from '~/locale';
+import { s__, n__, sprintf } from '~/locale';
 import { memberName, triggerExternalAlert } from 'ee_else_ce/invite_members/utils/member_utils';
 import { captureException } from '~/ci/runner/sentry_utils';
 import {
@@ -117,6 +117,7 @@ export default {
   },
   data() {
     return {
+      hasQueuedMembers: false,
       errorReason: '',
       invalidFeedbackMessage: '',
       isLoading: false,
@@ -150,11 +151,20 @@ export default {
       return !isEmpty(this.invalidMembers);
     },
     memberErrorTitle() {
+      if (this.hasQueuedMembers) {
+        return s__('InviteMembersModal|One or more requrests have been sent for admin approval');
+      }
+
       return n__(
         "InviteMembersModal|The following member couldn't be invited",
         "InviteMembersModal|The following %d members couldn't be invited",
         this.errorList.length,
       );
+    },
+    memberErrorAlertVariant() {
+      if (this.hasQueuedMembers) return 'info';
+
+      return 'danger';
     },
     showUserLimitNotification() {
       return !isEmpty(this.usersLimitDataset.alertVariant);
@@ -282,6 +292,7 @@ export default {
         const { error, message } = responseFromSuccess(response);
 
         if (error) {
+          this.hasQueuedMembers = response.data.status === 'queued';
           this.errorReason = response.data.reason;
           this.showErrors(message);
         } else {
@@ -335,6 +346,7 @@ export default {
       this.closeModal();
     },
     clearValidation() {
+      this.hasQueuedMembers = false;
       this.errorReason = '';
       this.invalidFeedbackMessage = '';
       this.invalidMembers = {};
@@ -408,7 +420,7 @@ export default {
         <gl-alert
           v-if="hasInvalidMembers"
           class="gl-mb-4"
-          variant="danger"
+          :variant="memberErrorAlertVariant"
           :dismissible="false"
           :title="memberErrorTitle"
           data-testid="alert-member-error"

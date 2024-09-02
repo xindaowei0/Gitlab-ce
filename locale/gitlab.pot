@@ -29312,6 +29312,9 @@ msgstr ""
 msgid "InviteMembersModal|Members were successfully added"
 msgstr ""
 
+msgid "InviteMembersModal|One or more requrests have been sent for admin approval"
+msgstr ""
+
 msgid "InviteMembersModal|Please add members to invite"
 msgstr ""
 

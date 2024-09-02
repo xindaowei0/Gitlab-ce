@@ -10,6 +10,7 @@ import {
   USERS_FILTER_ALL,
   USERS_FILTER_SAML_PROVIDER_ID,
   VALID_TOKEN_BACKGROUND,
+  INFO_TOKEN_BACKGROUND,
   INVALID_TOKEN_BACKGROUND,
 } from '../constants';
 
@@ -144,6 +145,10 @@ export default {
       this.loading = false;
     }, SEARCH_DELAY),
     tokenClass(token) {
+      if (this.hasInfo(token)) {
+        return INFO_TOKEN_BACKGROUND;
+      }
+
       if (this.hasError(token)) {
         return INVALID_TOKEN_BACKGROUND;
       }
@@ -174,8 +179,15 @@ export default {
         this.$refs.tokenSelector.handleEnter();
       }
     },
+    hasInfo(token) {
+      const member = Object.keys(this.invalidMembers).find((m) => m === memberName(token));
+
+      if (!member) return false;
+
+      return this.invalidMembers[member].toLowerCase().includes('queued');
+    },
     hasError(token) {
-      return Object.keys(this.invalidMembers).includes(memberName(token));
+      return !this.hasInfo(token) && Object.keys(this.invalidMembers).includes(memberName(token));
     },
   },
   defaultQueryOptions: { without_project_bots: true, active: true },
@@ -204,7 +216,14 @@ export default {
   >
     <template #token-content="{ token }">
       <gl-icon
-        v-if="hasError(token)"
+        v-if="hasInfo(token)"
+        name="information-o"
+        :size="16"
+        class="gl-mr-2"
+        :data-testid="`info-icon-${token.id}`"
+      />
+      <gl-icon
+        v-else-if="hasError(token)"
         name="error"
         :size="16"
         class="gl-mr-2"
