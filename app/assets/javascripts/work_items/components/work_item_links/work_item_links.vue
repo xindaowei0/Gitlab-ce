@@ -90,9 +90,6 @@ export default {
           return;
         }
         this.updateQueryParam();
-        if (this.hasNextPage && this.children.length === 0) {
-          this.fetchNextPage();
-        }
       },
     },
     parentIssue: {
@@ -317,7 +314,6 @@ export default {
         data-testid="add-links-form"
         :full-path="fullPath"
         :full-name="workItem.namespace.fullName"
-        :is-group="false"
         :issuable-gid="issuableGid"
         :work-item-iid="iid"
         :children-ids="childrenIds"

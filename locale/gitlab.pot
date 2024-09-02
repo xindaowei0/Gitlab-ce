@@ -3059,9 +3059,6 @@ msgstr ""
 msgid "Actions"
 msgstr ""
 
-msgid "Actions for"
-msgstr ""
-
 msgid "Activate Service Desk"
 msgstr ""
 
@@ -3616,15 +3613,6 @@ msgstr ""
 msgid "AdminAIPoweredFeatures|Features that can be enabled, disabled, or linked to a cloud-based or self-hosted model."
 msgstr ""
 
-msgid "AdminAIPoweredFeatures|Main feature"
-msgstr ""
-
-msgid "AdminAIPoweredFeatures|Model name"
-msgstr ""
-
-msgid "AdminAIPoweredFeatures|Sub feature"
-msgstr ""
-
 msgid "AdminAiPoweredFeatures|%{feature_name}"
 msgstr ""
 
@@ -3739,7 +3727,7 @@ msgstr ""
 msgid "AdminArea|Manage applications for your instance that can use GitLab as an %{docs_link_start}OAuth provider%{docs_link_end}."
 msgstr ""
 
-msgid "AdminArea|Manage applications for your instance that can use GitLab as an OAuth provider."
+msgid "AdminArea|Manage applications for your instance that can use GitLab as an OAuth provider, start by creating a new one above."
 msgstr ""
 
 msgid "AdminArea|Minimal access"
@@ -5044,12 +5032,6 @@ msgstr ""
 msgid "AiAnalytics|the ClickHouse data store is not available"
 msgstr ""
 
-msgid "AiImpactAnalytics|%{codeSuggestionsAcceptedCount} out of %{codeSuggestionsShownCount} code suggestions were accepted in the last 30 days. %{linkStart}Learn more%{linkEnd}."
-msgstr ""
-
-msgid "AiImpactAnalytics|%{duoChatContributorsCount} out of %{duoProAssignedUsersCount} GitLab Duo assigned seats used at least one AI feature in the last 30 days. %{linkStart}Learn more%{linkEnd}."
-msgstr ""
-
 msgid "AiImpactAnalytics|Code Suggestions acceptance usage"
 msgstr ""
 
@@ -5059,13 +5041,7 @@ msgstr ""
 msgid "AiImpactAnalytics|Duo seats: Assigned and used"
 msgstr ""
 
-msgid "AiImpactAnalytics|Monthly user engagement with AI Code Suggestions. Percentage ratio calculated as monthly unique Code Suggestions users / total monthly unique code contributors in the last 30 days. %{linkStart}Learn more%{linkEnd}."
-msgstr ""
-
 msgid "AiImpactAnalytics|Monthly user engagement with AI Code Suggestions. Percentage ratio calculated as monthly unique Code Suggestions users / total monthly unique code contributors."
-msgstr ""
-
-msgid "AiImpactAnalytics|No usage data for the selected time range."
 msgstr ""
 
 msgid "AiImpactAnalytics|The usage data may be incomplete due to backend calculations starting after upgrade to GitLab 16.11. For more information, see %{linkStart}epic 12978%{linkEnd}."
@@ -5557,8 +5533,8 @@ msgstr ""
 msgid "All projects"
 msgstr ""
 
-msgid "All projects in %{groupsLength} group, with exclusions:"
-msgid_plural "All projects in %{groupsLength} groups, with exclusions:"
+msgid "All projects in %{groupsLength} group with exceptions:"
+msgid_plural "All projects in %{groupsLength} groups with exceptions:"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -9551,9 +9527,6 @@ msgstr ""
 msgid "BranchRules|Delete rule"
 msgstr ""
 
-msgid "BranchRules|Deploy keys"
-msgstr ""
-
 msgid "BranchRules|Developers and Maintainers"
 msgstr ""
 
@@ -9666,9 +9639,6 @@ msgid "BranchRules|Status checks"
 msgstr ""
 
 msgid "BranchRules|Status checks created"
-msgstr ""
-
-msgid "BranchRules|Status checks updated"
 msgstr ""
 
 msgid "BranchRules|Target branch"
@@ -11525,7 +11495,7 @@ msgstr ""
 msgid "CiCatalog|Discover CI/CD components that can improve your pipeline with additional functionality."
 msgstr ""
 
-msgid "CiCatalog|Edit your search and try again, or %{linkStart}learn how to create a component project%{linkEnd}."
+msgid "CiCatalog|Edit your search and try again. Or %{linkStart}learn to create a component repository%{linkEnd}."
 msgstr ""
 
 msgid "CiCatalog|Get started with the CI/CD Catalog"
@@ -11543,10 +11513,10 @@ msgstr ""
 msgid "CiCatalog|No component available"
 msgstr ""
 
-msgid "CiCatalog|No components match your search criteria"
+msgid "CiCatalog|No release available"
 msgstr ""
 
-msgid "CiCatalog|No release available"
+msgid "CiCatalog|No result found"
 msgstr ""
 
 msgid "CiCatalog|Partner"
@@ -11570,10 +11540,7 @@ msgstr ""
 msgid "CiCatalog|Remove from the CI/CD catalog"
 msgstr ""
 
-msgid "CiCatalog|Search incomplete"
-msgstr ""
-
-msgid "CiCatalog|Search keyword must have at least 3 characters"
+msgid "CiCatalog|Search must be at least 3 characters"
 msgstr ""
 
 msgid "CiCatalog|Set component project as a CI/CD Catalog project. %{linkStart}What is the CI/CD Catalog?%{linkEnd}"
@@ -13889,9 +13856,6 @@ msgstr ""
 msgid "ComplianceFrameworksReport|Policies"
 msgstr ""
 
-msgid "ComplianceFrameworksReport|Use the compliance framework ID in configuration or API requests."
-msgstr ""
-
 msgid "ComplianceFrameworksReport|Use the compliance framework ID in configuration or API requests. %{linkStart}Learn more.%{linkEnd}"
 msgstr ""
 
@@ -14342,9 +14306,6 @@ msgid "ComplianceViolations|Your Compliance Violations CSV export for the group 
 msgstr ""
 
 msgid "ComplianceViolations|Your Compliance Violations CSV export for the group %{group_link} has been attached to this email."
-msgstr ""
-
-msgid "Compliance|Framework deleted successfully"
 msgstr ""
 
 msgid "Component"
@@ -20146,16 +20107,16 @@ msgstr ""
 msgid "DuoProTrial|Apply your GitLab Duo Pro trial to an existing group"
 msgstr ""
 
-msgid "DuoProTrial|Chat within the IDE"
-msgstr ""
-
-msgid "DuoProTrial|Code Explanation"
-msgstr ""
-
-msgid "DuoProTrial|Code Refactoring"
+msgid "DuoProTrial|Chat"
 msgstr ""
 
 msgid "DuoProTrial|Code completion and code generation with Code Suggestions"
+msgstr ""
+
+msgid "DuoProTrial|Code explanation"
+msgstr ""
+
+msgid "DuoProTrial|Code refactorization"
 msgstr ""
 
 msgid "DuoProTrial|Congratulations, your free GitLab Duo Pro trial is activated and will expire on %{exp_date}. The new license might take a minute to show on the page. To give members access to new GitLab Duo Pro features, %{assign_link_start}assign them%{assign_link_end} to GitLab Duo Pro seats."
@@ -20182,7 +20143,7 @@ msgstr ""
 msgid "DuoProTrial|Looking to do more with AI?"
 msgstr ""
 
-msgid "DuoProTrial|Organizational user controls"
+msgid "DuoProTrial|Organizational controls"
 msgstr ""
 
 msgid "DuoProTrial|Purchase now"
@@ -20197,7 +20158,7 @@ msgstr ""
 msgid "DuoProTrial|Start your free GitLab Duo Pro trial"
 msgstr ""
 
-msgid "DuoProTrial|Test Generation"
+msgid "DuoProTrial|Test generation"
 msgstr ""
 
 msgid "DuoProTrial|To regain access to features like Code Suggestions and Chat, purchase the subscription add-on for GitLab Duo Pro."
@@ -24867,7 +24828,7 @@ msgstr ""
 msgid "GlobalSearch|Commits"
 msgstr ""
 
-msgid "GlobalSearch|Could not load search results. Refresh the page to try again."
+msgid "GlobalSearch|Could not load search results. Please refresh the page to try again."
 msgstr ""
 
 msgid "GlobalSearch|Explore"
@@ -25059,21 +25020,6 @@ msgstr ""
 msgid "GlobalSearch|Show more"
 msgstr ""
 
-msgid "GlobalSearch|Showing 1 code result for %{term}"
-msgid_plural "GlobalSearch|Showing %{resultsTotal} code results for %{term}"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "GlobalSearch|Showing 1 code result for %{term} in %{branchDropdown} of %{ProjectWithGroupPathLink}"
-msgid_plural "GlobalSearch|Showing %{resultsTotal} code results for %{term} in %{branchDropdown} of %{ProjectWithGroupPathLink}"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "GlobalSearch|Showing 1 code result for %{term} in group %{groupNameLink}"
-msgid_plural "GlobalSearch|Showing %{resultsTotal} code results for %{term} in group %{groupNameLink}"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "GlobalSearch|Showing top %{maxItems}"
 msgstr ""
 
@@ -25111,12 +25057,6 @@ msgid "GlobalSearch|Type to filter labels."
 msgstr ""
 
 msgid "GlobalSearch|Users"
-msgstr ""
-
-msgid "GlobalSearch|View blame"
-msgstr ""
-
-msgid "GlobalSearch|View line in repository"
 msgstr ""
 
 msgid "GlobalSearch|View syntax options."
@@ -25499,10 +25439,10 @@ msgstr ""
 msgid "GoogleCloud|Generated service account is linked to the selected branch or tag"
 msgstr ""
 
-msgid "GoogleCloud|GitLab group ID %{groupId}"
+msgid "GoogleCloud|GitLab group ID"
 msgstr ""
 
-msgid "GoogleCloud|GitLab project ID %{projectId}"
+msgid "GoogleCloud|GitLab project ID"
 msgstr ""
 
 msgid "GoogleCloud|Google Artifact Management"
@@ -30738,7 +30678,7 @@ msgstr ""
 msgid "Job|%{boldStart}Pipeline%{boldEnd} %{id} for %{mrId} with %{source} into %{target}"
 msgstr ""
 
-msgid "Job|%{rawLinkStart}View raw%{rawLinkEnd} or %{fullLinkStart}full log%{fullLinkEnd}."
+msgid "Job|%{rawLinkStart}View raw%{rawLinkEnd} or %{fullLinkStart}view full log%{fullLinkEnd}."
 msgstr ""
 
 msgid "Job|%{searchLength} results found for %{searchTerm}"
@@ -30801,6 +30741,9 @@ msgstr ""
 msgid "Job|Job has been erased by %{userLink}"
 msgstr ""
 
+msgid "Job|Job log search"
+msgstr ""
+
 msgid "Job|Keep"
 msgstr ""
 
@@ -30849,7 +30792,10 @@ msgstr ""
 msgid "Job|Scroll to top"
 msgstr ""
 
-msgid "Job|Search visible log output"
+msgid "Job|Search for substrings in your job log output. Currently search is only supported for the visible job log output, not for any log output that is truncated due to size."
+msgstr ""
+
+msgid "Job|Search job log"
 msgstr ""
 
 msgid "Job|Show complete raw"
@@ -37503,7 +37449,7 @@ msgstr ""
 msgid "Only SSH"
 msgstr ""
 
-msgid "Only accessible by %{membersPageLinkStart}project members%{membersPageLinkEnd}. Membership must be explicitly granted."
+msgid "Only accessible by %{membersPageLinkStart}project members%{membersPageLinkEnd}. Membership must be explicitly granted to each user."
 msgstr ""
 
 msgid "Only active projects show up in the search and on the dashboard."
@@ -37830,9 +37776,6 @@ msgid "Organization|Organization settings"
 msgstr ""
 
 msgid "Organization|Organization successfully created."
-msgstr ""
-
-msgid "Organization|Organization visibility level"
 msgstr ""
 
 msgid "Organization|Organization was successfully updated."
@@ -40207,22 +40150,13 @@ msgstr ""
 msgid "Pipeline|Merge request pipeline"
 msgstr ""
 
-msgid "Pipeline|Merge request pipeline runs on the contents of the merge request's source branch, not the target branch."
-msgstr ""
-
 msgid "Pipeline|Merge train pipeline"
 msgstr ""
 
 msgid "Pipeline|Merge train pipeline jobs can not be retried"
 msgstr ""
 
-msgid "Pipeline|Merge train pipeline runs on the contents of the merge request combined with the contents of all other merge requests queued for merging into the target branch."
-msgstr ""
-
 msgid "Pipeline|Merged result pipeline"
-msgstr ""
-
-msgid "Pipeline|Merged result pipeline runs on the contents of the merge request combined with the contents of the target branch."
 msgstr ""
 
 msgid "Pipeline|No failed jobs in this pipeline 🎉"
@@ -40355,15 +40289,6 @@ msgid "Pipeline|View pipeline"
 msgstr ""
 
 msgid "Pipeline|We are currently unable to fetch pipeline data"
-msgstr ""
-
-msgid "Pipeline|What is a merge request pipeline?"
-msgstr ""
-
-msgid "Pipeline|What is a merge train pipeline?"
-msgstr ""
-
-msgid "Pipeline|What is a merged result pipeline?"
 msgstr ""
 
 msgid "Pipeline|You're about to stop pipeline #%{pipelineId}."
@@ -41051,9 +40976,6 @@ msgid "Priority"
 msgstr ""
 
 msgid "Privacy"
-msgstr ""
-
-msgid "Privacy statement"
 msgstr ""
 
 msgid "Private"
@@ -48759,10 +48681,10 @@ msgstr ""
 msgid "SecurityOrchestration|Exception branches"
 msgstr ""
 
-msgid "SecurityOrchestration|Exceptions"
+msgid "SecurityOrchestration|Exception projects"
 msgstr ""
 
-msgid "SecurityOrchestration|Excluded projects"
+msgid "SecurityOrchestration|Exceptions"
 msgstr ""
 
 msgid "SecurityOrchestration|Failed to fetch the scope information. Please refresh the page to try again."
@@ -52307,16 +52229,10 @@ msgstr ""
 msgid "StatusChecks|Invoke an external API as part of the pipeline process."
 msgstr ""
 
-msgid "StatusChecks|No changes were made to the status check."
-msgstr ""
-
 msgid "StatusChecks|Service name"
 msgstr ""
 
 msgid "StatusChecks|Unable to create status check. Please try again."
-msgstr ""
-
-msgid "StatusChecks|Unable to update status check. Please try again."
 msgstr ""
 
 msgid "StatusCheck|%{failed} failed"
@@ -55306,9 +55222,6 @@ msgstr ""
 msgid "This is really just a warning"
 msgstr ""
 
-msgid "This is some information. %{linkStart}Learn more%{linkEnd}."
-msgstr ""
-
 msgid "This is the highest peak of users on your installation since the license started."
 msgstr ""
 
@@ -55627,9 +55540,6 @@ msgid "This setting is allowed for forked projects only"
 msgstr ""
 
 msgid "This stage has one or more manual jobs that require confirmation before retrying. Do you want to proceed?"
-msgstr ""
-
-msgid "This subscription is for"
 msgstr ""
 
 msgid "This suggestion already matches its content."
@@ -56804,10 +56714,7 @@ msgstr ""
 msgid "Tracing|Tracing"
 msgstr ""
 
-msgid "Tracing|View logs"
-msgstr ""
-
-msgid "Tracing|View metrics"
+msgid "Tracing|View Logs"
 msgstr ""
 
 msgid "Tracing|You must select a Service and Operation first."
@@ -59481,6 +59388,9 @@ msgstr ""
 msgid "View File Metadata"
 msgstr ""
 
+msgid "View Line in repository"
+msgstr ""
+
 msgid "View Stage: %{title}"
 msgstr ""
 
@@ -59728,10 +59638,10 @@ msgstr ""
 msgid "Vulnerability"
 msgstr ""
 
-msgid "Vulnerability Explanation currently only supports vulnerabilities reported by SAST."
+msgid "Vulnerability Report"
 msgstr ""
 
-msgid "Vulnerability Report"
+msgid "Vulnerability explanation currently only supports vulnerabilities reported by SAST."
 msgstr ""
 
 msgid "Vulnerability remediated. Review before resolving."
@@ -60092,9 +60002,6 @@ msgid "Vulnerability|Identifier code"
 msgstr ""
 
 msgid "Vulnerability|Identifiers"
-msgstr ""
-
-msgid "Vulnerability|Image and tag"
 msgstr ""
 
 msgid "Vulnerability|Image:"
@@ -61471,9 +61378,6 @@ msgstr ""
 msgid "WorkItem|Pink"
 msgstr ""
 
-msgid "WorkItem|Progress"
-msgstr ""
-
 msgid "WorkItem|Promoted to objective."
 msgstr ""
 
@@ -61688,9 +61592,6 @@ msgid "WorkItem|blocks"
 msgstr ""
 
 msgid "WorkItem|is blocked by"
-msgstr ""
-
-msgid "WorkItem|issue weight completed"
 msgstr ""
 
 msgid "WorkItem|item"

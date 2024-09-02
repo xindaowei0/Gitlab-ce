@@ -1,10 +1,11 @@
 <script>
-import { GlAlert } from '@gitlab/ui';
+import { GlAlert, GlIcon, GlTooltip } from '@gitlab/ui';
 import { sprintf, s__ } from '~/locale';
 import { createAlert } from '~/alert';
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
 import {
   FORM_TYPES,
+  WIDGET_TYPE_HIERARCHY,
   WORK_ITEMS_TREE_TEXT,
   WORK_ITEM_TYPE_VALUE_MAP,
   WORK_ITEMS_TYPE_MAP,
@@ -20,7 +21,6 @@ import WorkItemMoreActions from '../shared/work_item_more_actions.vue';
 import WorkItemActionsSplitButton from './work_item_actions_split_button.vue';
 import WorkItemLinksForm from './work_item_links_form.vue';
 import WorkItemChildrenWrapper from './work_item_children_wrapper.vue';
-import WorkItemRolledUpData from './work_item_rolled_up_data.vue';
 
 export default {
   FORM_TYPES,
@@ -29,24 +29,20 @@ export default {
   WORK_ITEM_TYPE_ENUM_KEY_RESULT,
   components: {
     GlAlert,
+    GlIcon,
+    GlTooltip,
     WorkItemActionsSplitButton,
     CrudComponent,
     WorkItemLinksForm,
     WorkItemChildrenWrapper,
     WorkItemChildrenLoadMore,
     WorkItemMoreActions,
-    WorkItemRolledUpData,
   },
   inject: ['hasSubepicsFeature'],
   props: {
     fullPath: {
       type: String,
       required: true,
-    },
-    isGroup: {
-      type: Boolean,
-      required: false,
-      default: false,
     },
     workItemType: {
       type: String,
@@ -86,6 +82,16 @@ export default {
       required: false,
       default: () => [],
     },
+    showRolledUpWeight: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
+    rolledUpWeight: {
+      type: Number,
+      required: false,
+      default: 0,
+    },
   },
   data() {
     return {
@@ -121,16 +127,18 @@ export default {
       error() {
         this.error = s__('WorkItems|An error occurred while fetching children');
       },
-      result() {
-        if (this.hasNextPage && this.children.length === 0) {
-          this.fetchNextPage();
-        }
-      },
     },
   },
   computed: {
     childrenIds() {
       return this.children.map((c) => c.id);
+    },
+    hasIndirectChildren() {
+      return this.children
+        .map(
+          (child) => child.widgets?.find((widget) => widget.type === WIDGET_TYPE_HIERARCHY) || {},
+        )
+        .some((hierarchy) => hierarchy.hasChildren);
     },
     addItemsActions() {
       let childTypes = this.allowedChildTypes;
@@ -246,12 +254,20 @@ export default {
     data-testid="work-item-tree"
   >
     <template #count>
-      <work-item-rolled-up-data
-        :work-item-id="workItemId"
-        :work-item-iid="workItemIid"
-        :work-item-type="workItemType"
-        :full-path="fullPath"
-      />
+      <span
+        v-if="shouldRolledUpWeightBeVisible"
+        ref="weightData"
+        data-testid="rollup-weight"
+        class="gl-ml-3 gl-flex gl-cursor-help gl-items-center gl-gap-2 gl-font-normal gl-text-secondary"
+      >
+        <gl-icon name="weight" class="gl-text-subtle" />
+        <span data-testid="weight-value" class="gl-text-sm">{{ rolledUpWeight }}</span>
+        <gl-tooltip :target="() => $refs.weightData">
+          <span class="gl-font-bold">
+            {{ __('Weight') }}
+          </span>
+        </gl-tooltip>
+      </span>
     </template>
 
     <template #actions>
@@ -276,7 +292,6 @@ export default {
         data-testid="add-tree-form"
         :full-path="fullPath"
         :full-name="workItemNamespaceName"
-        :is-group="isGroup"
         :issuable-gid="workItemId"
         :work-item-iid="workItemIid"
         :form-type="formType"
