@@ -177,6 +177,11 @@ domains:
     feature_categories:
       - merge_trains
 
+  Metadata:
+    description: Metadata about the GitLab instance
+    feature_categories:
+      - api
+
   Ml:
     description:
     feature_categories:
