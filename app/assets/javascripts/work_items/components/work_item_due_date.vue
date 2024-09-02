@@ -1,10 +1,9 @@
 <script>
 import { GlButton, GlDatepicker, GlFormGroup, GlOutsideDirective as Outside } from '@gitlab/ui';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
-import { getDateWithUTC, newDateAsLocaleTime } from '~/lib/utils/datetime/date_calculation_utility';
 import { s__ } from '~/locale';
 import Tracking from '~/tracking';
-import { formatDate, pikadayToString } from '~/lib/utils/datetime_utility';
+import { localeDateFormat, newDate, pikadayToString } from '~/lib/utils/datetime_utility';
 import { Mousetrap } from '~/lib/mousetrap';
 import { keysFor, SIDEBAR_CLOSE_WIDGET } from '~/behaviors/shortcuts/keybindings';
 import {
@@ -41,11 +40,17 @@ export default {
       required: false,
       default: false,
     },
+    /**
+     * In yyyy-mm-dd format
+     */
     dueDate: {
       type: String,
       required: false,
       default: null,
     },
+    /**
+     * In yyyy-mm-dd format
+     */
     startDate: {
       type: String,
       required: false,
@@ -75,8 +80,8 @@ export default {
     datesUnchanged() {
       const dirtyDueDate = this.dirtyDueDate || nullObjectDate;
       const dirtyStartDate = this.dirtyStartDate || nullObjectDate;
-      const dueDate = this.dueDate ? newDateAsLocaleTime(this.dueDate) : nullObjectDate;
-      const startDate = this.startDate ? newDateAsLocaleTime(this.startDate) : nullObjectDate;
+      const dueDate = this.dueDate ? newDate(this.dueDate) : nullObjectDate;
+      const startDate = this.startDate ? newDate(this.startDate) : nullObjectDate;
       return (
         dirtyDueDate.getTime() === dueDate.getTime() &&
         dirtyStartDate.getTime() === startDate.getTime()
@@ -103,11 +108,13 @@ export default {
     },
     startDateValue() {
       return this.startDate
-        ? formatDate(this.startDate, 'mmm d, yyyy', true)
+        ? localeDateFormat.asDate.format(newDate(this.startDate))
         : this.$options.i18n.none;
     },
     dueDateValue() {
-      return this.dueDate ? formatDate(this.dueDate, 'mmm d, yyyy', true) : this.$options.i18n.none;
+      return this.dueDate
+        ? localeDateFormat.asDate.format(newDate(this.dueDate))
+        : this.$options.i18n.none;
     },
     optimisticResponse() {
       const workItemDatesWidget = this.workItem.widgets.find(
@@ -137,13 +144,13 @@ export default {
   watch: {
     dueDate: {
       handler(newDueDate) {
-        this.dirtyDueDate = newDateAsLocaleTime(newDueDate);
+        this.dirtyDueDate = newDate(newDueDate);
       },
       immediate: true,
     },
     startDate: {
       handler(newStartDate) {
-        this.dirtyStartDate = newDateAsLocaleTime(newStartDate);
+        this.dirtyStartDate = newDate(newStartDate);
       },
       immediate: true,
     },
@@ -182,8 +189,8 @@ export default {
             input: {
               id: this.workItemId,
               startAndDueDateWidget: {
-                dueDate: getDateWithUTC(this.dirtyDueDate),
-                startDate: getDateWithUTC(this.dirtyStartDate),
+                dueDate: this.dirtyDueDate,
+                startDate: this.dirtyStartDate,
               },
             },
           },
