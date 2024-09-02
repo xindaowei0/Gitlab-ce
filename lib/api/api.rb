@@ -96,7 +96,7 @@ module API
     before do
       ::Current.organization = Gitlab::Current::Organization.new(
         params: {},
-        user: @current_user
+        user: current_user
       ).organization
     end
 
