@@ -362,6 +362,8 @@ li.note {
 **/
 .prepend-top-20 { margin-top: 20px; }
 .append-bottom-20 { margin-bottom: 20px; }
+.ml-10 { margin-left: 4.5rem; }
+.inline { display: inline-block; }
 .center { text-align: center; }
 .block { display: block; }
 .flex { display: flex; }
@@ -491,6 +493,11 @@ li.note {
 .gl-label-text + .gl-label-text {
   padding-left: $gl-spacing-scale-2;
   padding-right: $gl-spacing-scale-3;
+}
+
+// used in the Markdown rendering of labels
+.scoped-label-tooltip-title {
+  color: var(--theme-indigo-300, $theme-indigo-300);
 }
 
 .gl-label-scoped {

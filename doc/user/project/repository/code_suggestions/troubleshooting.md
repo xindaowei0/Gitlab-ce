@@ -31,7 +31,7 @@ A flash message with Code Suggestions check status is displayed at the top of th
 If suggestions are not displayed, follow these steps:
 
 1. Ensure you have [installed a supported IDE extension](supported_extensions.md#supported-editor-extensions)
-1. Ensure your administrator has [assigned you a seat](../../../../subscriptions/subscription-add-ons.md#assign-gitlab-duo-seats).
+1. Ensure your administrator has [assigned you a seat](../../../../subscriptions/subscription-add-ons.md#assign-gitlab-duo-pro-seats).
 
 If suggestions are still not displayed, try the following troubleshooting steps.
 
@@ -41,7 +41,7 @@ If you are a self-managed user, ensure that Code Suggestions for the [GitLab Web
 
 1. On the left sidebar, select **Extensions > GitLab Workflow**.
 1. Select **Settings** (**{settings}**), and then select **Extension Settings**.
-1. In **GitLab > Duo Code Suggestions**, select the **GitLab Duo Code Suggestions**
+1. In **GitLab > AI Assisted Code Suggestions**, select the **GitLab Duo Code Suggestions**
    checkbox.
 
 ### View Code Suggestions logs

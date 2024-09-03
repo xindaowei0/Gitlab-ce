@@ -5,29 +5,14 @@
     "name",
     "config_project",
     "created_at",
-    "created_by_user_id",
-    "is_receptive"
+    "created_by_user_id"
   ],
   "properties": {
-    "id": {
-      "type": "integer"
-    },
-    "name": {
-      "type": "string"
-    },
-    "config_project": {
-      "$ref": "project_identity.json"
-    },
-    "created_at": {
-      "type": "string",
-      "format": "date-time"
-    },
-    "created_by_user_id": {
-      "type": "integer"
-    },
-    "is_receptive": {
-      "type": "boolean"
-    }
+    "id": { "type": "integer" },
+    "name": { "type": "string" },
+    "config_project": { "$ref": "project_identity.json" },
+    "created_at": { "type": "string", "format": "date-time" },
+    "created_by_user_id": { "type": "integer" }
   },
   "additionalProperties": false
 }

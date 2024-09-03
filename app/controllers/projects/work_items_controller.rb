@@ -15,6 +15,7 @@ class Projects::WorkItemsController < Projects::ApplicationController
     push_force_frontend_feature_flag(:glql_integration, project&.glql_integration_feature_flag_enabled?)
     push_frontend_feature_flag(:namespace_level_work_items, project&.group)
     push_frontend_feature_flag(:comment_tooltips)
+    push_frontend_feature_flag(:instant_notes, project&.group)
   end
 
   feature_category :team_planning

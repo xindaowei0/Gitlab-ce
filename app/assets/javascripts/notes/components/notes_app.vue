@@ -10,6 +10,7 @@ import OrderedLayout from '~/vue_shared/components/ordered_layout.vue';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import DraftNote from '~/batch_comments/components/draft_note.vue';
 import { getLocationHash } from '~/lib/utils/url_utility';
+import NotePreview from '~/notes/components/note_preview.vue';
 import PlaceholderNote from '~/vue_shared/components/notes/placeholder_note.vue';
 import PlaceholderSystemNote from '~/vue_shared/components/notes/placeholder_system_note.vue';
 import SkeletonLoadingContainer from '~/vue_shared/components/notes/skeleton_note.vue';
@@ -26,6 +27,7 @@ import NotesActivityHeader from './notes_activity_header.vue';
 export default {
   name: 'NotesApp',
   components: {
+    NotePreview,
     NotesActivityHeader,
     NoteableNote,
     NoteableDiscussion,
@@ -104,6 +106,9 @@ export default {
     noteableType() {
       return this.noteableData.noteableType;
     },
+    previewNoteId() {
+      return this.glFeatures.instantNotes && this.isLoading && this.checkLocationHash();
+    },
     allDiscussions() {
       let skeletonNotes = [];
 
@@ -113,6 +118,14 @@ export default {
         skeletonNotes = new Array(prerenderedNotesCount).fill({
           isSkeletonNote: true,
         });
+
+        if (this.previewNoteId) {
+          const previewNote = {
+            id: this.previewNoteId,
+            isPreviewNote: true,
+          };
+          skeletonNotes.splice(prerenderedNotesCount / 2, 0, previewNote);
+        }
       }
 
       if (this.sortDirDesc) {
@@ -278,6 +291,13 @@ export default {
               :key="discussion.id"
               class="note-skeleton"
             />
+            <timeline-entry-item
+              v-else-if="discussion.isPreviewNote"
+              :key="discussion.id"
+              class="target note note-wrapper note-comment"
+            >
+              <note-preview />
+            </timeline-entry-item>
             <timeline-entry-item v-else-if="discussion.isDraft" :key="discussion.id">
               <draft-note :draft="discussion" />
             </timeline-entry-item>

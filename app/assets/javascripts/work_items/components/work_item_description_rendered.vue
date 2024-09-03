@@ -5,7 +5,6 @@ import Sortable from 'sortablejs';
 import { renderGFM } from '~/behaviors/markdown/render_gfm';
 import TaskListItemActions from '~/issues/show/components/task_list_item_actions.vue';
 import eventHub from '~/issues/show/event_hub';
-import { InternalEvents } from '~/tracking';
 import {
   convertDescriptionWithNewSort,
   deleteTaskListItem,
@@ -13,12 +12,8 @@ import {
   insertNextToTaskListItemText,
 } from '~/issues/show/utils';
 import { getSortableDefaultOptions, isDragging } from '~/sortable/utils';
-import { handleLocationHash } from '~/lib/utils/common_utils';
-import { getLocationHash } from '~/lib/utils/url_utility';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import { WORK_ITEM_TYPE_ENUM_ISSUE } from '../constants';
-
-const trackingMixin = InternalEvents.mixin();
 
 const FULL_OPACITY = 'gl-opacity-10';
 const CURSOR_GRAB = 'gl-cursor-grab';
@@ -34,7 +29,6 @@ export default {
     CreateWorkItemModal: () => import('~/work_items/components/create_work_item_modal.vue'),
     GlButton,
   },
-  mixins: [trackingMixin],
   props: {
     disableTruncation: {
       type: Boolean,
@@ -131,28 +125,7 @@ export default {
         this.renderTaskListItemActions();
       }
 
-      this.truncateOrScrollToAnchor();
-    },
-    /**
-     * Work Item description is truncated when they exceed 40% of the viewport height (see truncateLongDescription below)
-     * Also, it is not rendered before DOMContentLoaded is complete so even if truncation is not done, anchoring
-     * to a link within description doesn't cause page to scroll, so we need handle both these scenarios manually.
-     *
-     * This method checks if Work Item was opened with an anchor pointed to a link within description.
-     * If yes, it will prevent description from truncating and will scroll the page to the anchor.
-     * If no, it will truncate the description as per default behaviour.
-     */
-    truncateOrScrollToAnchor() {
-      const hash = getLocationHash();
-      const hashSelector = `href="#${hash}"`;
-      const isLocationHashAnchoredInDescription =
-        hash && this.descriptionHtml?.includes(hashSelector);
-
-      if (isLocationHashAnchoredInDescription) {
-        handleLocationHash();
-      } else {
-        this.truncateLongDescription();
-      }
+      this.truncateLongDescription();
     },
     renderSortableLists() {
       // We exclude GLFM table of contents which have a `section-nav` class on the root `ul`.
@@ -318,15 +291,19 @@ export default {
       }
     },
     truncateLongDescription() {
-      /* Truncate when description is > 80% viewport height, plus 96px buffer to avoid trivial truncations. */
-      const maxHeight = window.innerHeight * 0.8 + 96;
+      /* Truncate when description is > 40% viewport height or 512px.
+         Update `.work-item-description .truncated` max height if value changes. */
+      const defaultMaxHeight = window.innerHeight * 0.4;
+      let maxHeight = defaultMaxHeight;
+      if (defaultMaxHeight > 512) {
+        maxHeight = 512;
+      } else if (defaultMaxHeight < 256) {
+        maxHeight = 256;
+      }
       this.truncated = this.$refs['gfm-content']?.clientHeight > maxHeight;
     },
     showAll() {
       this.truncated = false;
-      this.trackEvent('expand_description_on_workitem', {
-        label: this.workItemTypeName,
-      });
     },
   },
 };
@@ -354,7 +331,6 @@ export default {
       >
         <div class="show-all-btn gl-flex gl-w-full gl-items-center gl-justify-center">
           <gl-button
-            ref="show-all-btn"
             variant="confirm"
             category="tertiary"
             class="gl-mx-4"

@@ -124,16 +124,16 @@ correctly reach to AI Gateway:
 1. Login to Rails console with `gdk rails console`.
 1. Talk to a model:
 
-   ```ruby
-   # Talk to Anthropic model
-   Gitlab::Llm::Anthropic::Client.new(User.first, unit_primitive: 'duo_chat').complete(prompt: "\n\nHuman: Hi, How are you?\n\nAssistant:")
+  ```ruby
+  # Talk to Anthropic model
+  Gitlab::Llm::Anthropic::Client.new(User.first, unit_primitive: 'duo_chat').complete(prompt: "\n\nHuman: Hi, How are you?\n\nAssistant:")
 
-   # Talk to Vertex AI model
-   Gitlab::Llm::VertexAi::Client.new(User.first, unit_primitive: 'documentation_search').text_embeddings(content: "How can I create an issue?")
+  # Talk to Vertex AI model
+  Gitlab::Llm::VertexAi::Client.new(User.first, unit_primitive: 'documentation_search').text_embeddings(content: "How can I create an issue?")
 
-   # Test `/v1/chat/agent` endpoint
-   Gitlab::Llm::Chain::Requests::AiGateway.new(User.first).request(prompt: [{role: "user", content: "Hi, how are you?"}])
-   ```
+  # Test `/v1/chat/agent` endpoint
+  Gitlab::Llm::Chain::Requests::AiGateway.new(User.first).request(prompt: [{role: "user", content: "Hi, how are you?"}])
+  ```
 
 NOTE:
 See [this doc](../cloud_connector/index.md) for registering unit primitives in Cloud Connector.
@@ -303,7 +303,7 @@ subscription aiCompletionResponse(
 }
 ```
 
-The [subscription for Chat](duo_chat.md#graphql-subscription) behaves differently.
+The [subscription for chat](duo_chat.md#graphql-subscription) behaves differently.
 
 To not have many concurrent subscriptions, you should also only subscribe to the subscription once the mutation is sent by using [`skip()`](https://apollo.vuejs.org/guide-option/subscriptions.html#skipping-the-subscription).
 
@@ -694,52 +694,6 @@ Gitlab::Llm::Anthropic::Client.new(user, unit_primitive: 'your_feature')
 - [AI Gateway logs](https://log.gprd.gitlab.net/app/r/s/zKEel).
 - [AI Gateway metrics](https://dashboards.gitlab.net/d/ai-gateway-main/ai-gateway3a-overview?orgId=1).
 - [Feature usage dashboard via proxy](https://log.gprd.gitlab.net/app/r/s/egybF).
-
-## Logs
-
-### Overview
-
-In addition to standard logging in the GitLab Rails Monolith instance, specialized logging is available for features based on large language models (LLMs).
-
-### Implementation
-
-#### Logger Class
-
-To implement LLM-specific logging, use the `Gitlab::Llm::Logger` class.
-
-#### Privacy Considerations
-
-**Important**: User inputs and complete prompts containing user data must not be logged unless explicitly permitted.
-
-### Feature Flag
-
-A feature flag named `expanded_ai_logging` controls the logging of sensitive data.
-Use the `info_or_debug` helper method for conditional logging based on the feature flag status:
-
-- If the feature flag is enabled for the current user, it logs the information on `info` level (logs are accessible in Kibana).
-- If the feature flag is disabled for the current user, it logs the information on `debug` level (logs are not accessible in Kibana).
-
-### Best Practices
-
-When implementing logging for LLM features, consider the following:
-
-- Identify critical information for debugging purposes.
-- Ensure compliance with privacy requirements by not logging sensitive user data without proper authorization.
-- Use the `info_or_debug` helper method to respect the `expanded_ai_logging` feature flag.
-- Structure your logs to provide meaningful insights for troubleshooting and analysis.
-
-### Example Usage
-
-```ruby
-# Logging non-sensitive information
-Gitlab::Llm::Logger.build.info("LLM feature initialized")
-
-# Logging potentially sensitive information
-Gitlab::Llm::Logger.build.info_or_debug(user, message:"User prompt processed: #{sanitized_prompt}")
-
-# Logging application error information
-Gitlab::Llm::Logger.build.error(user, message: "System application error: #{sanitized_error_message}")
-```
 
 ## Security
 

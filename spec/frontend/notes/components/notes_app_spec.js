@@ -15,6 +15,7 @@ import notesEventHub from '~/notes/event_hub';
 import CommentForm from '~/notes/components/comment_form.vue';
 import NotesApp from '~/notes/components/notes_app.vue';
 import NotesActivityHeader from '~/notes/components/notes_activity_header.vue';
+import NotePreview from '~/notes/components/note_preview.vue';
 import * as constants from '~/notes/constants';
 import createStore from '~/notes/stores';
 import OrderedLayout from '~/vue_shared/components/ordered_layout.vue';
@@ -372,6 +373,36 @@ describe('note_app', () => {
 
     it('shows skeleton notes after the loaded discussions', () => {
       expect(wrapper.find('#notes-list').html()).toMatchSnapshot();
+    });
+  });
+
+  describe('preview note shown inside skeleton notes', () => {
+    it.each`
+      flagEnabled | urlHash        | exists
+      ${false}    | ${'#note_123'} | ${false}
+      ${true}     | ${''}          | ${false}
+      ${true}     | ${'#note_123'} | ${true}
+    `("flag is '$flagEnabled' and url is `$urlHash`", ({ flagEnabled, urlHash, exists }) => {
+      jest.spyOn(urlUtility, 'getLocationHash').mockReturnValue(urlHash);
+
+      store = createStore();
+      store.state.isLoading = true;
+      store.state.discussions = [mockData.discussionMock];
+
+      wrapper = shallowMount(NotesApp, {
+        provide: {
+          glFeatures: {
+            instantNotes: flagEnabled,
+          },
+        },
+        propsData,
+        store,
+        stubs: {
+          'ordered-layout': OrderedLayout,
+        },
+      });
+
+      expect(wrapper.findComponent(NotePreview).exists()).toBe(exists);
     });
   });
 

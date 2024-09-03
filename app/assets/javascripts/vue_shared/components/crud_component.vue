@@ -135,7 +135,7 @@ export default {
       :class="[
         headerClass,
         {
-          'gl-rounded-base gl-border-b-0': !isContentVisible,
+          'gl-border-b-0 gl-rounded-base': !isContentVisible,
           'gl-relative gl-pr-9': isCollapsible,
         },
       ]"
@@ -159,16 +159,16 @@ export default {
             class="gl-inline-flex gl-items-center gl-gap-2 gl-text-sm gl-text-subtle"
             data-testid="crud-count"
           >
-            <template v-if="displayedCount">
+            <slot v-if="$scopedSlots.count" name="count"></slot>
+            <template v-else>
               <gl-icon v-if="icon" :name="icon" data-testid="crud-icon" />
               {{ displayedCount }}
             </template>
-            <slot v-if="$scopedSlots.count" name="count"></slot>
           </span>
         </h2>
         <p
           v-if="description || $scopedSlots.description"
-          class="gl-mb-0 gl-mt-2 gl-text-sm gl-leading-normal gl-text-subtle"
+          class="gl-mb-0 gl-mt-2 gl-text-sm gl-text-subtle gl-leading-normal"
           data-testid="crud-description"
         >
           <slot v-if="$scopedSlots.description" name="description"></slot>
@@ -185,7 +185,7 @@ export default {
           @click="showForm"
           >{{ toggleText }}</gl-button
         >
-        <div v-if="isCollapsible" class="gl-absolute gl-right-5 gl-top-4 gl-h-6">
+        <div v-if="isCollapsible" class="gl-h-6 gl-absolute gl-top-4 gl-right-5">
           <gl-button
             v-gl-tooltip
             :title="toggleLabel"
@@ -195,7 +195,7 @@ export default {
             :aria-label="toggleLabel"
             :aria-expanded="ariaExpandedAttr"
             :aria-controls="anchorId"
-            class="-gl-mr-2 gl-self-start"
+            class="gl-self-start -gl-mr-2"
             data-testid="crud-collapse-toggle"
             @click="toggleCollapse"
           />
@@ -225,7 +225,7 @@ export default {
 
       <div
         v-if="$scopedSlots.pagination"
-        class="crud-pagination gl-border-t gl-flex gl-justify-center gl-p-5"
+        class="crud-pagination gl-flex gl-justify-center gl-p-5 gl-border-t"
         data-testid="crud-pagination"
       >
         <slot name="pagination"></slot>

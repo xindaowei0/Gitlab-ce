@@ -696,15 +696,6 @@
   :weight: 1
   :idempotent: true
   :tags: []
-- :name: cronjob:pages_deactivate_expired_deployments_cron
-  :worker_name: Pages::DeactivateExpiredDeploymentsCronWorker
-  :feature_category: :pages
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
 - :name: cronjob:pages_deactivated_deployments_delete_cron
   :worker_name: Pages::DeactivatedDeploymentsDeleteCronWorker
   :feature_category: :pages
@@ -2418,33 +2409,6 @@
 - :name: analytics_usage_trends_counter_job
   :worker_name: Analytics::UsageTrends::CounterJobWorker
   :feature_category: :devops_reports
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-- :name: anti_abuse_spam_abuse_events
-  :worker_name: AntiAbuse::SpamAbuseEventsWorker
-  :feature_category: :instance_resiliency
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-- :name: anti_abuse_trust_score
-  :worker_name: AntiAbuse::TrustScoreWorker
-  :feature_category: :instance_resiliency
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-- :name: anti_abuse_trust_score_cleanup
-  :worker_name: AntiAbuse::TrustScoreCleanupWorker
-  :feature_category: :instance_resiliency
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown

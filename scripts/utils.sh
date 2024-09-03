@@ -348,7 +348,7 @@ function fail_pipeline_early() {
   fi
 }
 
-# We're inlining this function in `.gitlab/ci/test-on-omnibus/main.gitlab-ci.yml` so make sure to reflect any changes there
+# We're inlining this function in `.gitlab/ci/package-and-test/main.gitlab-ci.yml` so make sure to reflect any changes there
 function assets_image_tag() {
   local cache_assets_hash_file="cached-assets-hash.txt"
 
@@ -480,13 +480,9 @@ function define_trigger_branch_in_build_env() {
 }
 
 function log_disk_usage() {
-  caller=$1
-  echo "[log_disk_usage ${caller}] start"
-
   echo -e "df -h"
   df -h
 
-  echo -e "du -h -d 1"
-  du -h -d 1
-  echo "[log_disk_usage ${caller}] end"
+  echo -e "\n\nls -lhS tmp"
+  ls -lhS tmp
 }

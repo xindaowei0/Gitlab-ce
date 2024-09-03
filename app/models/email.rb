@@ -5,7 +5,6 @@ class Email < ApplicationRecord
   include Gitlab::SQL::Pattern
 
   belongs_to :user, optional: false
-  belongs_to :banned_user, class_name: '::Users::BannedUser', foreign_key: 'user_id', inverse_of: 'emails'
 
   validates :email, presence: true, uniqueness: true, devise_email: true
 
@@ -53,6 +52,8 @@ class Email < ApplicationRecord
   end
 
   def detumble_email!
+    return unless Feature.enabled?(:store_detumbled_email, user, type: :gitlab_com_derisk)
+
     self.detumbled_email = ::Gitlab::Utils::Email.normalize_email(email)
   end
 end

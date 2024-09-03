@@ -36,8 +36,7 @@ RSpec.describe 'Database schema', feature_category: :database do
     search_namespace_index_assignments: [%w[search_index_id index_type]],
     slack_integrations_scopes: [%w[slack_api_scope_id]],
     snippets: %w[organization_id], # this index is added in an async manner, hence it needs to be ignored in the first phase.
-    users: [%w[accepted_term_id]],
-    subscription_add_on_purchases: [["subscription_add_on_id"]] # index handled via composite index with namespace_id
+    users: [%w[accepted_term_id]]
   }.with_indifferent_access.freeze
 
   # If splitting FK and table removal into two MRs as suggested in the docs, use this constant in the initial FK removal MR.
@@ -52,7 +51,6 @@ RSpec.describe 'Database schema', feature_category: :database do
   IGNORED_FK_COLUMNS = {
     abuse_reports: %w[reporter_id user_id],
     abuse_report_notes: %w[discussion_id],
-    ai_code_suggestion_events: %w[user_id],
     application_settings: %w[performance_bar_allowed_group_id slack_app_id snowplow_app_id eks_account_id eks_access_key_id],
     approvals: %w[user_id project_id],
     approver_groups: %w[target_id],
@@ -84,7 +82,6 @@ RSpec.describe 'Database schema', feature_category: :database do
     ci_pipeline_metadata: %w[partition_id],
     ci_pipeline_variables: %w[partition_id],
     ci_pipelines: %w[partition_id auto_canceled_by_partition_id],
-    p_ci_pipelines: %w[partition_id auto_canceled_by_partition_id auto_canceled_by_id],
     ci_runner_projects: %w[runner_id],
     ci_sources_pipelines: %w[partition_id source_partition_id source_job_id],
     ci_sources_projects: %w[partition_id],
@@ -178,7 +175,7 @@ RSpec.describe 'Database schema', feature_category: :database do
     vulnerability_scanners: %w[external_id],
     security_scans: %w[pipeline_id project_id], # foreign key is not added as ci_pipeline table will be moved into different db soon
     dependency_list_exports: %w[pipeline_id], # foreign key is not added as ci_pipeline table is in different db
-    vulnerability_reads: %w[cluster_agent_id namespace_id], # namespace_id is a denormalization of `project.namespace`
+    vulnerability_reads: %w[cluster_agent_id],
     # See: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/87584
     # Fixes performance issues with the deletion of web-hooks with many log entries
     web_hook_logs: %w[web_hook_id],
@@ -325,9 +322,11 @@ RSpec.describe 'Database schema', feature_category: :database do
     'NotificationSetting' => %w[level],
     'Project' => %w[auto_cancel_pending_pipelines],
     'ProjectAutoDevops' => %w[deploy_strategy],
+    'PrometheusMetric' => %w[group],
     'ResourceLabelEvent' => %w[action],
     'User' => %w[layout dashboard project_view],
-    'Users::Callout' => %w[feature_name]
+    'Users::Callout' => %w[feature_name],
+    'PrometheusAlert' => %w[operator]
   }.freeze
 
   context 'for enums', :eager_load do

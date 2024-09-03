@@ -7,7 +7,6 @@ query getMergeRequests(
   $fullPath: ID!
   $sort: MergeRequestSort
   $state: MergeRequestState
-  $approvedBy: [String!]
   $assigneeUsernames: String
   $assigneeWildcardId: AssigneeWildcardId
   $reviewerUsername: String
@@ -18,7 +17,6 @@ query getMergeRequests(
   $releaseTag: String
   $milestoneTitle: String
   $milestoneWildcardId: MilestoneWildcardId
-  $myReactionEmoji: String
   $sourceBranches: [String!]
   $targetBranches: [String!]
   $not: MergeRequestsResolverNegatedParams
@@ -32,7 +30,6 @@ query getMergeRequests(
     mergeRequests(
       sort: $sort
       state: $state
-      approvedBy: $approvedBy
       assigneeUsername: $assigneeUsernames
       assigneeWildcardId: $assigneeWildcardId
       reviewerUsername: $reviewerUsername
@@ -43,7 +40,6 @@ query getMergeRequests(
       releaseTag: $releaseTag
       milestoneTitle: $milestoneTitle
       milestoneWildcardId: $milestoneWildcardId
-      myReactionEmoji: $myReactionEmoji
       sourceBranches: $sourceBranches
       targetBranches: $targetBranches
       not: $not

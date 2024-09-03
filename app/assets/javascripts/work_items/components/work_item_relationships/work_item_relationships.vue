@@ -6,10 +6,13 @@ import { s__ } from '~/locale';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
 
-import workItemLinkedItemsQuery from '../../graphql/work_item_linked_items.query.graphql';
+import workItemByIidQuery from '../../graphql/work_item_by_iid.query.graphql';
 import removeLinkedItemsMutation from '../../graphql/remove_linked_items.mutation.graphql';
-import { findLinkedItemsWidget } from '../../utils';
-import { LINKED_CATEGORIES_MAP, LINKED_ITEMS_ANCHOR } from '../../constants';
+import {
+  WIDGET_TYPE_LINKED_ITEMS,
+  LINKED_CATEGORIES_MAP,
+  LINKED_ITEMS_ANCHOR,
+} from '../../constants';
 
 import WorkItemMoreActions from '../shared/work_item_more_actions.vue';
 import WorkItemRelationshipList from './work_item_relationship_list.vue';
@@ -27,11 +30,6 @@ export default {
     WorkItemMoreActions,
   },
   props: {
-    isGroup: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
     workItemId: {
       type: String,
       required: false,
@@ -45,10 +43,6 @@ export default {
       type: String,
       required: true,
     },
-    canAdminWorkItemLink: {
-      type: Boolean,
-      required: true,
-    },
     workItemType: {
       type: String,
       required: false,
@@ -56,21 +50,22 @@ export default {
     },
   },
   apollo: {
-    linkedWorkItems: {
-      query: workItemLinkedItemsQuery,
+    workItem: {
+      query: workItemByIidQuery,
       variables() {
         return {
           fullPath: this.workItemFullPath,
           iid: this.workItemIid,
         };
       },
+      update(data) {
+        return data.workspace.workItem ?? {};
+      },
       skip() {
         return !this.workItemIid;
       },
-      update({ workspace }) {
-        if (!workspace?.workItem) return [];
-
-        return findLinkedItemsWidget(workspace.workItem).linkedItems?.nodes || [];
+      error(e) {
+        this.error = e.message || this.$options.i18n.fetchError;
       },
       async result() {
         // When work items are switched in a modal, the data props are not getting reset.
@@ -90,9 +85,6 @@ export default {
           }
         });
       },
-      error(e) {
-        this.error = e.message || this.$options.i18n.fetchError;
-      },
     },
   },
   data() {
@@ -103,12 +95,20 @@ export default {
       linksBlocks: [],
       widgetName: LINKED_ITEMS_ANCHOR,
       showLabels: true,
-      linkedWorkItems: [],
     };
   },
   computed: {
+    canAdminWorkItemLink() {
+      return this.workItem?.userPermissions?.adminWorkItemLink;
+    },
     isLoading() {
-      return this.$apollo.queries.linkedWorkItems.loading;
+      return this.$apollo.queries.workItem.loading;
+    },
+    linkedWorkItemsWidget() {
+      return this.workItem?.widgets?.find((widget) => widget.type === WIDGET_TYPE_LINKED_ITEMS);
+    },
+    linkedWorkItems() {
+      return this.linkedWorkItemsWidget?.linkedItems?.nodes || [];
     },
     childrenIds() {
       return this.linkedWorkItems.map((item) => item.workItem.id);
@@ -148,7 +148,7 @@ export default {
               return;
             }
             const queryArgs = {
-              query: workItemLinkedItemsQuery,
+              query: workItemByIidQuery,
               variables: { fullPath: this.workItemFullPath, iid: this.workItemIid },
             };
             const sourceData = cache.readQuery(queryArgs);
@@ -161,7 +161,9 @@ export default {
               ...queryArgs,
               data: produce(sourceData, (draftState) => {
                 const linkedItems =
-                  findLinkedItemsWidget(draftState.workspace.workItem).linkedItems?.nodes || [];
+                  draftState.workspace.workItem.widgets?.find(
+                    (widget) => widget.type === WIDGET_TYPE_LINKED_ITEMS,
+                  )?.linkedItems?.nodes || [];
                 const index = linkedItems.findIndex((item) => {
                   return item.workItem.id === linkedItem.id;
                 });
@@ -232,7 +234,6 @@ export default {
 
     <template #form>
       <work-item-add-relationship-form
-        :is-group="isGroup"
         :work-item-id="workItemId"
         :work-item-iid="workItemIid"
         :work-item-full-path="workItemFullPath"
@@ -259,7 +260,7 @@ export default {
         v-if="linksBlocks.length"
         class="gl-pb-3"
         :class="{
-          'gl-mb-5 gl-border-b-1 gl-border-b-default gl-border-b-solid':
+          'gl-mb-5 gl-border-b-1 gl-border-b-solid gl-border-b-default':
             linksIsBlockedBy.length || linksRelatesTo.length,
         }"
         :linked-items="linksBlocks"
@@ -280,7 +281,7 @@ export default {
         v-if="linksIsBlockedBy.length"
         class="gl-pb-3"
         :class="{
-          'gl-mb-5 gl-border-b-1 gl-border-b-default gl-border-b-solid': linksRelatesTo.length,
+          'gl-mb-5 gl-border-b-1 gl-border-b-solid gl-border-b-default': linksRelatesTo.length,
         }"
         :linked-items="linksIsBlockedBy"
         :heading="$options.i18n.blockedByTitle"

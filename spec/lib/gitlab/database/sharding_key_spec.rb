@@ -13,6 +13,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
       'merge_request_diff_commits_b5377a7a34', # has a desired sharding key instead
       'merge_request_diff_files_99208b8fac', # has a desired sharding key instead
       'ml_model_metadata', # has a desired sharding key instead.
+      'p_ci_finished_pipeline_ch_sync_events', # https://gitlab.com/gitlab-org/gitlab/-/issues/470152
       'p_ci_pipeline_variables', # https://gitlab.com/gitlab-org/gitlab/-/issues/436360
       'p_ci_stages', # https://gitlab.com/gitlab-org/gitlab/-/issues/448630
       'sbom_occurrences_vulnerabilities' # https://gitlab.com/gitlab-org/gitlab/-/issues/432900
@@ -196,8 +197,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
       "vulnerability_export_parts" => 'https://gitlab.com/gitlab-org/gitlab/-/issues/476218',
       "vulnerability_exports" => 'https://gitlab.com/gitlab-org/gitlab/-/issues/476219',
       "personal_access_tokens" => 'https://gitlab.com/gitlab-org/gitlab/-/issues/477750',
-      "sbom_components" => 'https://gitlab.com/gitlab-org/gitlab/-/issues/469436',
-      "subscription_user_add_on_assignments" => "https://gitlab.com/gitlab-org/gitlab/-/issues/480697"
+      "sbom_components" => 'https://gitlab.com/gitlab-org/gitlab/-/issues/469436'
     }
 
     organization_id_columns = ApplicationRecord.connection.select_rows(sql)
@@ -309,10 +309,9 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
     issue_url_regex = %r{\Ahttps://gitlab\.com/gitlab-org/gitlab/-/issues/\d+\z}
 
     entries_with_issue_link.each do |entry|
-      if entry.sharding_key.present? || entry.desired_sharding_key.present?
+      if entry.sharding_key.present?
         expect(entry.sharding_key_issue_url).not_to be_present,
-          "You must remove `sharding_key_issue_url` from #{entry.table_name} now that it " \
-          "has a valid sharding key/desired sharding key."
+          "You must remove `sharding_key_issue_url` from #{entry.table_name} now that it has a valid sharding key." \
       else
         expect(entry.sharding_key_issue_url).to match(issue_url_regex),
           "Invalid `sharding_key_issue_url` url for #{entry.table_name}. Please use the following format: " \

@@ -13,6 +13,7 @@ import { joinPaths } from '~/lib/utils/url_utility';
 import { s__ } from '~/locale';
 import UploadDropzone from '~/vue_shared/components/upload_dropzone/upload_dropzone.vue';
 import { uploadModel } from '../services/upload_model';
+import { emptyArtifactFile } from '../constants';
 
 export default {
   name: 'ImportArtifactZone',
@@ -41,11 +42,16 @@ export default {
       required: false,
       default: true,
     },
+    value: {
+      type: Object,
+      required: false,
+      default: () => emptyArtifactFile,
+    },
   },
   data() {
     return {
-      file: null,
-      subfolder: '',
+      file: this.value.file,
+      subfolder: this.value.subfolder,
       alert: null,
       progressLoaded: null,
       progressTotal: null,
@@ -81,7 +87,7 @@ export default {
       this.progressTotal = progressEvent.total;
       this.progressLoaded = progressEvent.loaded;
     },
-    uploadArtifact(importPath) {
+    submitRequest(importPath) {
       this.progressLoaded = 0;
       this.progressTotal = this.file.size;
       uploadModel({
@@ -101,14 +107,19 @@ export default {
           this.alert = { message: error, variant: 'danger' };
         });
     },
+    emitInput(value) {
+      this.$emit('input', { ...value });
+    },
     changeSubfolder(subfolder) {
       this.subfolder = subfolder;
+      this.emitInput({ file: this.file, subfolder });
     },
-    changeFile(file) {
+    uploadFile(file) {
       this.file = file;
+      this.emitInput({ file, subfolder: this.subfolder });
 
       if (this.submitOnSelect && this.path) {
-        this.uploadArtifact(this.path);
+        this.submitRequest(this.path);
       }
     },
     hideAlert() {
@@ -117,6 +128,7 @@ export default {
     discardFile() {
       this.file = null;
       this.subfolder = '';
+      this.emitInput(emptyArtifactFile);
     },
   },
   i18n: {
@@ -124,7 +136,7 @@ export default {
     uploadSingleMessage: s__(
       'MlModelRegistry|Drop or %{linkStart}select%{linkEnd} artifact to attach',
     ),
-    subfolderLabel: s__('MlModelRegistry|Subfolder'),
+    subfolderLabel: s__('MlModelRegistry|Subfolder (optional)'),
     successfulUpload: s__('MlModelRegistry|Uploaded files successfully'),
     subfolderPlaceholder: s__('MlModelRegistry|folder name'),
     subfolderTooltip: s__(
@@ -132,7 +144,6 @@ export default {
     ),
     subfolderInvalid: s__('MlModelRegistry|Subfolder cannot contain spaces'),
     subfolderDescription: s__('MlModelRegistry|Enter a subfolder name to organize your artifacts.'),
-    optionalText: s__('MlModelRegistry|(Optional)'),
   },
   validFileMimetypes: [],
 };
@@ -147,11 +158,8 @@ export default {
       :description="subfolderValid ? $options.i18n.subfolderDescription : ''"
     >
       <div>
-        <label for="subfolderId" class="gl-font-bold" data-testid="subfolderLabel">{{
+        <label for="subfolderId" class="gl-font-weight-bold" data-testid="subfolderLabel">{{
           $options.i18n.subfolderLabel
-        }}</label>
-        <label class="gl-font-normal" data-testid="subfolderLabelOptional">{{
-          $options.i18n.optionalText
         }}</label>
         <gl-icon id="toolTipSubfolderId" v-gl-tooltip name="information-o" tabindex="0" />
         <gl-tooltip target="toolTipSubfolderId">
@@ -176,7 +184,7 @@ export default {
       :upload-single-message="$options.i18n.uploadSingleMessage"
       :drop-to-start-message="$options.i18n.dropToStartMessage"
       :is-file-valid="() => true"
-      @change="changeFile"
+      @change="uploadFile"
     >
       <gl-alert v-if="file" variant="success" :dismissible="!loading" @dismiss="discardFile">
         <gl-progress-bar v-if="progressLoaded" :value="progressPercentage" />
