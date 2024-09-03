@@ -3290,6 +3290,9 @@ msgstr ""
 msgid "Add environment"
 msgstr ""
 
+msgid "Add exclusion"
+msgstr ""
+
 msgid "Add exclusions"
 msgstr ""
 
@@ -22202,6 +22205,9 @@ msgid "Excluding merge commits. Limited to %{limit} commits."
 msgstr ""
 
 msgid "Excluding merge commits. Limited to 6,000 commits."
+msgstr ""
+
+msgid "Exclusions"
 msgstr ""
 
 msgid "Execution time"
@@ -48118,10 +48124,22 @@ msgstr ""
 msgid "Secret token."
 msgstr ""
 
+msgid "SecretDetection|Add exclusion"
+msgstr ""
+
+msgid "SecretDetection|Configure Secret Detection"
+msgstr ""
+
 msgid "SecretDetection|Feature not available"
 msgstr ""
 
+msgid "SecretDetection|No exclusions yet"
+msgstr ""
+
 msgid "SecretDetection|Only a project maintainer or owner can toggle this feature."
+msgstr ""
+
+msgid "SecretDetection|Secret detection configuration"
 msgstr ""
 
 msgid "SecretDetection|Secret push protection is disabled"
@@ -48136,6 +48154,9 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "SecretDetection|This feature has been disabled at the instance level. Please reach out to your instance administrator to request activation."
+msgstr ""
+
+msgid "SecretDetection|Use secret detection exclusions to specify file paths, raw values, and regex that should be excluded by secret detection in this project. %{linkStart}Learn more.%{linkEnd}"
 msgstr ""
 
 msgid "SecretDetection|Warning: Potential secret detected"
@@ -48432,6 +48453,9 @@ msgid "SecurityConfiguration|Runtime security metrics for application environmen
 msgstr ""
 
 msgid "SecurityConfiguration|SAST configuration"
+msgstr ""
+
+msgid "SecurityConfiguration|Secret detection configuration"
 msgstr ""
 
 msgid "SecurityConfiguration|Secure your project"
