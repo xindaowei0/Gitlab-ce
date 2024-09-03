@@ -52,7 +52,7 @@ RSpec.describe CustomerRelations::Contact, type: :model, feature_category: :team
     context 'when subgroup' do
       subject { build(:contact, group: create(:group, parent: group)) }
 
-      it { is_expected.to be_invalid }
+      it { is_expected.to be_valid }
     end
   end
 

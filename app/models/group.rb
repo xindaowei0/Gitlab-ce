@@ -1012,6 +1012,19 @@ class Group < Namespace
   end
   strong_memoize_attr :group_readme
 
+  def crm_group
+    group = self
+
+    loop do
+      source_group = group&.crm_settings&.source_group
+      return source_group if source_group
+      return group unless group.parent
+
+      group = group.parent
+    end
+  end
+  strong_memoize_attr :crm_group
+
   private
 
   def feature_flag_enabled_for_self_or_ancestor?(feature_flag, type: :development)
