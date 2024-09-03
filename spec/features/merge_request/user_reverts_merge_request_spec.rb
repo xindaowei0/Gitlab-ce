@@ -32,8 +32,6 @@ RSpec.describe 'User reverts a merge request', :js, feature_category: :code_revi
   it 'reverts a merge request', :sidekiq_might_not_need_inline do
     revert_commit
 
-    wait_for_requests
-
     expect(page).to have_content('The merge request has been successfully reverted.')
   end
 
