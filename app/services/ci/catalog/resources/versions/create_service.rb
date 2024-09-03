@@ -19,7 +19,7 @@ module Ci
             publish(version)
 
             if errors.empty?
-              ServiceResponse.success
+              ServiceResponse.success(payload: { version: version })
             else
               ServiceResponse.error(message: errors.flatten.first(10).join(', '))
             end

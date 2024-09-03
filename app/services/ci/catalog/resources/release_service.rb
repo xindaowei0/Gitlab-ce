@@ -13,13 +13,13 @@ module Ci
         end
 
         def execute
-          track_release_duration do
+          resource_version = track_release_duration do
             validate_catalog_resource
             create_version
           end
 
           if errors.empty?
-            ServiceResponse.success
+            ServiceResponse.success(payload: { version: resource_version })
           else
             ServiceResponse.error(message: errors.join(', '))
           end
@@ -37,10 +37,12 @@ module Ci
           histogram = ::Gitlab::Metrics.histogram(name, comment, {}, buckets)
           start_time = ::Gitlab::Metrics::System.monotonic_time
 
-          yield
+          result = yield
 
           duration = ::Gitlab::Metrics::System.monotonic_time - start_time
           histogram.observe({}, duration.seconds)
+
+          result
         end
 
         def validate_catalog_resource
@@ -54,7 +56,7 @@ module Ci
           return if errors.present?
 
           response = Ci::Catalog::Resources::Versions::CreateService.new(release, user, components_data).execute
-          return if response.success?
+          return response.payload[:version] if response.success?
 
           errors << response.message
         end

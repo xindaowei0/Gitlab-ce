@@ -31,10 +31,10 @@ RSpec.describe Ci::Catalog::Resources::Versions::CreateService, feature_category
       it 'creates a version for the release and marks the catalog resource as published' do
         response = execute
 
-        expect(response).to be_success
-
         version = Ci::Catalog::Resources::Version.last
 
+        expect(response).to be_success
+        expect(response.payload[:version]).to eq(version)
         expect(version.release).to eq(release)
         expect(version.semver.to_s).to eq(release.tag)
         expect(version.catalog_resource).to eq(catalog_resource)
@@ -222,10 +222,10 @@ RSpec.describe Ci::Catalog::Resources::Versions::CreateService, feature_category
       it 'creates a version for the release and marks the catalog resource as published' do
         response = execute
 
-        expect(response).to be_success
-
         version = Ci::Catalog::Resources::Version.last
 
+        expect(response).to be_success
+        expect(response.payload[:version]).to eq(version)
         expect(version.release).to eq(release)
         expect(version.semver.to_s).to eq(release.tag)
         expect(version.catalog_resource).to eq(catalog_resource)

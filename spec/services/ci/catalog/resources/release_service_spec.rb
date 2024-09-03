@@ -51,6 +51,7 @@ RSpec.describe Ci::Catalog::Resources::ReleaseService, feature_category: :pipeli
         version = Ci::Catalog::Resources::Version.last
 
         expect(response).to be_success
+        expect(response.payload[:version]).to eq(version)
         expect(version.release).to eq(release)
         expect(version.catalog_resource).to eq(catalog_resource)
         expect(version.catalog_resource.project).to eq(project)
@@ -69,6 +70,7 @@ RSpec.describe Ci::Catalog::Resources::ReleaseService, feature_category: :pipeli
         version = Ci::Catalog::Resources::Version.last
 
         expect(response).to be_success
+        expect(response.payload[:version]).to eq(version)
         expect(version.release).to eq(release)
         expect(version.catalog_resource).to eq(catalog_resource)
         expect(version.catalog_resource.project).to eq(project)
