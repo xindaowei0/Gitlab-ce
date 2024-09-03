@@ -2,15 +2,15 @@
 
 class LicenseTemplate
   PROJECT_TEMPLATE_REGEX =
-    %r{[\<\{\[]
+    %r{[<\{\[]
       (project|description|
       one\sline\s.+\swhat\sit\sdoes\.) # matching the start and end is enough here
-    [\>\}\]]}xi
+    [>\}\]]}xi
   YEAR_TEMPLATE_REGEX = /[<{\[](year|yyyy)[>}\]]/i
   FULLNAME_TEMPLATE_REGEX =
-    %r{[\<\{\[]
+    %r{[<\{\[]
       (fullname|name\sof\s(author|copyright\sowner))
-    [\>\}\]]}xi
+    [>\}\]]}xi
 
   attr_reader :key, :name, :project, :category, :nickname, :url, :meta
 

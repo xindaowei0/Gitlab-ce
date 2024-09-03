@@ -10,7 +10,7 @@ module Gitlab
       # The character range \p{Alnum} overlaps with \u{00A9}-\u{1f9ff}
       # hence the Ruby warning.
       # https://gitlab.com/gitlab-org/gitlab/merge_requests/23165#not-easy-fixable
-      @project_name_regex ||= /\A[\p{Alnum}\u{00A9}-\u{1f9ff}_][\p{Alnum}\p{Pd}\u{002B}\u{00A9}-\u{1f9ff}_\. ]*\z/
+      @project_name_regex ||= /\A[\p{Alnum}\u{00A9}-\u{1f9ff}_][\p{Alnum}\p{Pd}\u{002B}\u{00A9}-\u{1f9ff}_. ]*\z/
     end
 
     def project_name_regex_message
@@ -32,7 +32,7 @@ module Gitlab
     end
 
     def group_name_regex_chars
-      @group_name_regex_chars ||= /[\p{Alnum}\u{00A9}-\u{1f9ff}_][\p{Alnum}\p{Pd}\u{00A9}-\u{1f9ff}_()\. ]*/
+      @group_name_regex_chars ||= /[\p{Alnum}\u{00A9}-\u{1f9ff}_][\p{Alnum}\p{Pd}\u{00A9}-\u{1f9ff}_(). ]*/
     end
 
     def group_name_regex_message
@@ -108,7 +108,7 @@ module Gitlab
     # Pod name adheres to DNS Subdomain Names(RFC 1123) naming convention
     # https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#dns-subdomain-names
     def kubernetes_dns_subdomain_regex
-      /\A[a-z0-9]([a-z0-9\-\.]*[a-z0-9])?\z/
+      /\A[a-z0-9]([a-z0-9\-.]*[a-z0-9])?\z/
     end
 
     def environment_slug_regex
@@ -280,7 +280,7 @@ module Gitlab
     end
 
     def ml_model_file_name_regex
-      @ml_model_file_name_regex ||= %r{\A[A-Za-z0-9\.\_\-\+ ]+\z}
+      @ml_model_file_name_regex ||= %r{\A[A-Za-z0-9._\-+ ]+\z}
     end
 
     def vs_code_user_agent_regex

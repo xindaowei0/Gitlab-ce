@@ -55,7 +55,7 @@ module API
       optional :project, type: String, desc: 'The copyrighted project name'
       optional :fullname, type: String, desc: 'The full-name of the copyright holder'
     end
-    get "templates/licenses/:name", requirements: { name: /[\w\.-]+/ }, feature_category: :source_code_management do
+    get "templates/licenses/:name", requirements: { name: /[\w.-]+/ }, feature_category: :source_code_management do
       template = TemplateFinder.build(:licenses, nil, name: params[:name]).execute
 
       not_found!('License') unless template.present?
@@ -91,7 +91,7 @@ module API
       params do
         requires :name, type: String, desc: "The name of the #{file_type} template"
       end
-      get "templates/#{template_type}/:name", requirements: { name: /[\w\.-]+/ }, feature_category: properties[:feature_category] do
+      get "templates/#{template_type}/:name", requirements: { name: /[\w.-]+/ }, feature_category: properties[:feature_category] do
         finder = TemplateFinder.build(template_type, nil, name: declared(params)[:name])
         new_template = finder.execute
 

@@ -7,7 +7,7 @@ module Integrations
     include HasAvatar
     prepend EnableSslVerification
 
-    TEAMCITY_SAAS_HOSTNAME = /\A[^\.]+\.teamcity\.com\z/i
+    TEAMCITY_SAAS_HOSTNAME = /\A[^.]+\.teamcity\.com\z/i
 
     field :teamcity_url,
       title: -> { s_('ProjectService|TeamCity server URL') },

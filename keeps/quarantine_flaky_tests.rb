@@ -32,7 +32,7 @@ module Keeps
     MINIMUM_REMAINING_RATE = 25
     QUERY_URL_TEMPLATE = "https://gitlab.com/api/v4/projects/278964/issues/?order_by=updated_at&state=opened&labels[]=test&labels[]=failure::flaky-test&labels[]=%<flakiness_label>s&not[labels][]=QA&not[labels][]=quarantine&per_page=20"
     # https://rubular.com/r/OoeQIEwPkL1m7E
-    EXAMPLE_LINE_REGEX = /\bit (?<description_and_metadata>[\w'",: \#\{\}]*(?:,\n)?[\w\'",: ]+?) do$/m
+    EXAMPLE_LINE_REGEX = /\bit (?<description_and_metadata>[\w'",: \#{}]*(?:,\n)?[\w'",: ]+?) do$/m
     FLAKINESS_LABELS = %w[flakiness::1 flakiness::2 severity::1].freeze
 
     def each_change
@@ -58,7 +58,7 @@ module Keeps
     end
 
     def prepare_change(flaky_issue)
-      match = flaky_issue['description'].match(%r{\| File URL \| \[`(?<filename>[\w\/\.]+)#L(?<line_number>\d+)`\]})
+      match = flaky_issue['description'].match(%r{\| File URL \| \[`(?<filename>[\w/.]+)#L(?<line_number>\d+)`\]})
       return unless match
 
       filename = match[:filename]

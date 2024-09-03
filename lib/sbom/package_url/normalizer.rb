@@ -4,7 +4,7 @@ module Sbom
   class PackageUrl
     class Normalizer
       # Based on https://peps.python.org/pep-0503/#normalized-names
-      PYPI_REGEX = /[-_\.]+/
+      PYPI_REGEX = /[-_.]+/
 
       def initialize(type:, text:)
         @type = type

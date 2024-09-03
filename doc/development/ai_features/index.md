@@ -124,16 +124,16 @@ correctly reach to AI Gateway:
 1. Login to Rails console with `gdk rails console`.
 1. Talk to a model:
 
-   ```ruby
-   # Talk to Anthropic model
-   Gitlab::Llm::Anthropic::Client.new(User.first, unit_primitive: 'duo_chat').complete(prompt: "\n\nHuman: Hi, How are you?\n\nAssistant:")
+  ```ruby
+  # Talk to Anthropic model
+  Gitlab::Llm::Anthropic::Client.new(User.first, unit_primitive: 'duo_chat').complete(prompt: "\n\nHuman: Hi, How are you?\n\nAssistant:")
 
-   # Talk to Vertex AI model
-   Gitlab::Llm::VertexAi::Client.new(User.first, unit_primitive: 'documentation_search').text_embeddings(content: "How can I create an issue?")
+  # Talk to Vertex AI model
+  Gitlab::Llm::VertexAi::Client.new(User.first, unit_primitive: 'documentation_search').text_embeddings(content: "How can I create an issue?")
 
-   # Test `/v1/chat/agent` endpoint
-   Gitlab::Llm::Chain::Requests::AiGateway.new(User.first).request(prompt: [{role: "user", content: "Hi, how are you?"}])
-   ```
+  # Test `/v1/chat/agent` endpoint
+  Gitlab::Llm::Chain::Requests::AiGateway.new(User.first).request(prompt: [{role: "user", content: "Hi, how are you?"}])
+  ```
 
 NOTE:
 See [this doc](../cloud_connector/index.md) for registering unit primitives in Cloud Connector.
@@ -221,38 +221,6 @@ Apply the following feature flags to any AI feature work:
 
 See the [feature flag tracker epic](https://gitlab.com/groups/gitlab-org/-/epics/10524) for the list of all feature flags and how to use them.
 
-### Push feature flags to AI Gateway
-
-You can push [feature flags](../feature_flags/index.md) to AI Gateway. This is helpful to gradually rollout user-facing changes even if the feature resides in AI Gateway.
-See the following example:
-
-```ruby
-# Push a feature flag state to AI Gateway.
-Gitlab::AiGateway.push_feature_flag(:new_prompt_template, user)
-```
-
-Later, you can use the feature flag state in AI Gateway in the following way:
-
-```python
-from ai_gateway.feature_flags import is_feature_enabled
-
-# Check if the feature flag "new_prompt_template" is enabled.
-if is_feature_enabled('new_prompt_template'):
-  # Build a prompt from the new prompt template
-else:
-  # Build a prompt from the old prompt template
-```
-
-**IMPORTANT:** At the [cleaning up](../feature_flags/controls.md#cleaning-up) step, remove the feature flag in AI Gateway repository **before** removing the flag in GitLab-Rails repository.
-If you clean up the flag in GitLab-Rails repository at first, the feature flag in AI Gateway will be disabled immediately as it's the default state, hence you might encounter a surprising behavior.
-
-**IMPORTANT:** Cleaning up the feature flag in AI Gateway will immediately distribute the change to all GitLab instances, including GitLab.com, Self-managed GitLab, and Dedicated.
-
-Technical details: When `push_feature_flag` runs on an enabled feature flag, the name of flag is cached in the current context,
-which is later attached to `x-gitlab-enabled-feature-flags` HTTP header when GitLab-Sidekiq/Rails requests to AI Gateway.
-
-As a simialr concept, we also have [`push_frontend_feature_flag`](../feature_flags/index.md) to push feature flags to frontend.
-
 ### GraphQL API
 
 To connect to the AI provider API using the Abstraction Layer, use an extendable
@@ -335,7 +303,7 @@ subscription aiCompletionResponse(
 }
 ```
 
-The [subscription for Chat](duo_chat.md#graphql-subscription) behaves differently.
+The [subscription for chat](duo_chat.md#graphql-subscription) behaves differently.
 
 To not have many concurrent subscriptions, you should also only subscribe to the subscription once the mutation is sent by using [`skip()`](https://apollo.vuejs.org/guide-option/subscriptions.html#skipping-the-subscription).
 
@@ -726,52 +694,6 @@ Gitlab::Llm::Anthropic::Client.new(user, unit_primitive: 'your_feature')
 - [AI Gateway logs](https://log.gprd.gitlab.net/app/r/s/zKEel).
 - [AI Gateway metrics](https://dashboards.gitlab.net/d/ai-gateway-main/ai-gateway3a-overview?orgId=1).
 - [Feature usage dashboard via proxy](https://log.gprd.gitlab.net/app/r/s/egybF).
-
-## Logs
-
-### Overview
-
-In addition to standard logging in the GitLab Rails Monolith instance, specialized logging is available for features based on large language models (LLMs).
-
-### Implementation
-
-#### Logger Class
-
-To implement LLM-specific logging, use the `Gitlab::Llm::Logger` class.
-
-#### Privacy Considerations
-
-**Important**: User inputs and complete prompts containing user data must not be logged unless explicitly permitted.
-
-### Feature Flag
-
-A feature flag named `expanded_ai_logging` controls the logging of sensitive data.
-Use the `info_or_debug` helper method for conditional logging based on the feature flag status:
-
-- If the feature flag is enabled for the current user, it logs the information on `info` level (logs are accessible in Kibana).
-- If the feature flag is disabled for the current user, it logs the information on `debug` level (logs are not accessible in Kibana).
-
-### Best Practices
-
-When implementing logging for LLM features, consider the following:
-
-- Identify critical information for debugging purposes.
-- Ensure compliance with privacy requirements by not logging sensitive user data without proper authorization.
-- Use the `info_or_debug` helper method to respect the `expanded_ai_logging` feature flag.
-- Structure your logs to provide meaningful insights for troubleshooting and analysis.
-
-### Example Usage
-
-```ruby
-# Logging non-sensitive information
-Gitlab::Llm::Logger.build.info("LLM feature initialized")
-
-# Logging potentially sensitive information
-Gitlab::Llm::Logger.build.info_or_debug(user, message:"User prompt processed: #{sanitized_prompt}")
-
-# Logging application error information
-Gitlab::Llm::Logger.build.error(user, message: "System application error: #{sanitized_error_message}")
-```
 
 ## Security
 

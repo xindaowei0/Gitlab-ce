@@ -876,9 +876,9 @@ module Gitlab
       end
 
       # peel_tags slows down the request by a factor of 3-4
-      def list_refs(...)
+      def list_refs(patterns = [Gitlab::Git::BRANCH_REF_PREFIX], pointing_at_oids: [], peel_tags: false)
         wrapped_gitaly_errors do
-          gitaly_ref_client.list_refs(...)
+          gitaly_ref_client.list_refs(patterns, pointing_at_oids: pointing_at_oids, peel_tags: peel_tags)
         end
       end
 
@@ -1303,7 +1303,7 @@ module Gitlab
           options.merge(ref: ref)
 
         elsif options[:ref] && options[:left_right]
-          from, to = options[:ref].match(/\A([^\.]*)\.{2,3}([^\.]*)\z/)[1..2]
+          from, to = options[:ref].match(/\A([^.]*)\.{2,3}([^.]*)\z/)[1..2]
 
           options.merge(from: from, to: to)
         else

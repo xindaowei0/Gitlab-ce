@@ -41,7 +41,7 @@ module Gitlab
         scheme = scheme
           .strip
           .downcase
-          .gsub(/[^A-Za-z\+\.\-]+/, '')
+          .gsub(/[^A-Za-z+.-]+/, '')
 
         UNSAFE_PROTOCOLS.none?(scheme)
       end

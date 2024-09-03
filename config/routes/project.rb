@@ -470,7 +470,7 @@ constraints(::Constraints::ProjectUrlConstrainer.new) do
         end
 
         namespace :harbor do
-          resources :repositories, only: [:index, :show], constraints: { id: %r{[a-zA-Z./:0-9_\-]+} } do
+          resources :repositories, only: [:index, :show], constraints: { id: %r{[a-zA-Z./:0-9_-]+} } do
             resources :artifacts, only: [:index] do
               resources :tags, only: [:index]
             end
@@ -540,7 +540,7 @@ constraints(::Constraints::ProjectUrlConstrainer.new) do
       end
 
       namespace :prometheus do
-        resources :metrics, constraints: { id: %r{[^\/]+} }, only: [:index, :new, :create, :edit, :update, :destroy] do # rubocop: disable Cop/PutProjectRoutesUnderScope
+        resources :metrics, constraints: { id: %r{[^/]+} }, only: [:index, :new, :create, :edit, :update, :destroy] do # rubocop: disable Cop/PutProjectRoutesUnderScope
           get :active_common, on: :collection # rubocop:todo Cop/PutProjectRoutesUnderScope
           post :validate_query, on: :collection # rubocop:todo Cop/PutProjectRoutesUnderScope
         end

@@ -118,7 +118,7 @@ class Snippet < ApplicationRecord
     end
 
     def sanitized_file_name(file_name)
-      file_name.gsub(/[^a-zA-Z0-9_\-\.]+/, '')
+      file_name.gsub(/[^a-zA-Z0-9_\-.]+/, '')
     end
 
     def with_optional_visibility(value = nil)

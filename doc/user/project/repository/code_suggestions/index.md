@@ -18,7 +18,7 @@ DETAILS:
 > - Subscription changed to require GitLab Duo Pro on February 15, 2024.
 
 NOTE:
-GitLab Duo Code Suggestions requires [GitLab 16.8](https://about.gitlab.com/releases/2024/01/18/gitlab-16-8-released/) and later. For the best GitLab Duo experience, upgrade to the [latest version](https://about.gitlab.com/releases/categories/releases/) of GitLab.
+GitLab Duo Code Suggestions requires [GitLab 16.8](https://about.gitlab.com/releases/2024/01/18/gitlab-16-8-released/) and later. Earlier GitLab versions are not supported.
 
 Write code more efficiently by using generative AI to suggest code while you're developing.
 
@@ -62,7 +62,6 @@ Prerequisites:
   [assigned you a seat](../../../../subscriptions/subscription-add-ons.md#assign-gitlab-duo-seats).
 - For self-managed GitLab, you must have GitLab 16.8 or later, and have
   [configured proxy settings](../../../../subscriptions/subscription-add-ons.md#configure-network-and-proxy-settings).
-
 To use Code Suggestions:
 
 1. Open your Git project in a supported IDE.
@@ -119,7 +118,6 @@ For use cases and best practices, follow the [GitLab Duo examples documentation]
 > - [Introduced](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/issues/276) in GitLab VS Code Extension 4.20.0.
 > - [Introduced](https://gitlab.com/gitlab-org/editor-extensions/gitlab-jetbrains-plugin/-/issues/462) in GitLab Duo for JetBrains 2.7.0.
 > - [Added](https://gitlab.com/gitlab-org/editor-extensions/gitlab.vim/-/merge_requests/152) to the GitLab Neovim plugin on July 16, 2024.
-> - Feature flags `advanced_context_resolver` and `code_suggestions_context` [enabled on self-managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/161538) in GitLab 17.4.
 
 FLAG:
 The availability of this feature is controlled by a feature flag.
@@ -146,7 +144,7 @@ Prerequisites:
    what you want to build. Code Generation treats your code comments like chat. Your code comments
    update the `user_instruction`, and then improve the next results you receive.
 
-As you work, GitLab Duo provides Code Suggestions that use your other open files
+As you work, GitLab Duo provides code suggestions that use your other open files
 (within [truncation limits](#truncation-of-file-content))
 as extra context.
 
@@ -195,30 +193,12 @@ possible (for example, because of network restrictions), you can disable direct 
 code completion requests are sent indirectly through the GitLab self-managed instance, and might result in your requests
 having higher latency.
 
-::Tabs
-
-:::TabTitle In 17.4 and later
-
-In GitLab 17.4 and later, follow these instructions to disable direct connections to the gateway.
-
-1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings > General**.
-1. Expand **GitLab Duo features**.
-1. Under **Connection method** Choose an option:
-   - To minimize latency for code completion requests, select **Direct connections**.
-   - To disable direct connections for all users, select **Indirect connections through the GitLab self-managed instance**.
-1. Select **Save changes**.
-
-:::TabTitle In 17.3 and earlier
-
-In GitLab 17.3 and earlier, follow these instructions to disable direct connections to the gateway.
+To disable direct connections to the gateway:
 
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings > General**.
 1. Expand **AI-powered features**.
 1. Select the **Disable direct connections for code suggestions** checkbox.
-
-::EndTabs
 
 ## Inference window context
 

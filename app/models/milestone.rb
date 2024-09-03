@@ -114,7 +114,7 @@ class Milestone < ApplicationRecord
           \d+(?!\S\w)\b # Integer-based milestone iid, or
         ) |
         (?<milestone_name>
-          [^"\s\<]+\b |  # String-based single-word milestone title, or
+          [^"\s<]+\b |  # String-based single-word milestone title, or
           "[^"]+"      # String-based multi-word milestone surrounded in quotes
         )
       )

@@ -12,7 +12,7 @@ module Gitlab
         include ReplyProcessing
 
         HANDLER_REGEX        = /\A#{HANDLER_ACTION_BASE_REGEX}-(?<incoming_email_token>.+)-issue\z/
-        HANDLER_REGEX_LEGACY = /\A(?<project_path>[^\+]*)\+(?<incoming_email_token>.*)\z/
+        HANDLER_REGEX_LEGACY = /\A(?<project_path>[^+]*)\+(?<incoming_email_token>.*)\z/
 
         def initialize(mail, mail_key)
           super(mail, mail_key)

@@ -243,7 +243,7 @@ class CommitStatus < Ci::ApplicationRecord
     # (\[.*\])|(\d+[\s:\/\\]+\d+) -> variables/matrix or parallel-jobs numbers
     # {1,3} -> number of times that matches the variables/matrix or parallel-jobs numbers
     #          we limit this to 3 because of possible abuse
-    regex = %r{([\b\s:]+((\[.*\])|(\d+[\s:\/\\]+\d+))){1,3}\s*\z}
+    regex = %r{([\b\s:]+((\[.*\])|(\d+[\s:/\\]+\d+))){1,3}\s*\z}
 
     name.to_s.sub(regex, '').strip
   end

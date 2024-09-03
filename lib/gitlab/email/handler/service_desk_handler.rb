@@ -11,7 +11,7 @@ module Gitlab
         include Gitlab::Utils::StrongMemoize
 
         HANDLER_REGEX        = /\A#{HANDLER_ACTION_BASE_REGEX}-issue-\z/
-        HANDLER_REGEX_LEGACY = /\A(?<project_path>[^\+]*)\z/
+        HANDLER_REGEX_LEGACY = /\A(?<project_path>[^+]*)\z/
         PROJECT_KEY_PATTERN  = /\A(?<slug>.+)-(?<key>[a-z0-9_]+)\z/
 
         def initialize(mail, mail_key, service_desk_key: nil)

@@ -17,7 +17,7 @@ module Gitlab
         # - https://www.jetbrains.com/help/teamcity/cloud/migrate-from-teamcity-on-premises-to-teamcity-cloud.html#Migration+Process
         'Integrations::Teamcity' => [
           :teamcity_url,
-          /\A[^\.]+\.teamcity\.com\z/i
+          /\A[^.]+\.teamcity\.com\z/i
         ]
 
         # Other CI integrations which don't seem to have a SaaS offering:
