@@ -1528,7 +1528,7 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
         it "returns the number of commits in the whole repository" do
           options = { all: true }
 
-          expect(repository.count_commits(options)).to eq(328)
+          expect(repository.count_commits(options)).to eq(325)
         end
       end
 
@@ -1649,36 +1649,6 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
 
         expect(names).to match_array(["'test'", "branch-merged", "flatten-dir", "improve/awesome", "merge-test"])
       end
-    end
-  end
-
-  describe '#diff_blobs' do
-    let(:gitaly_diff_client) { double('Gitlab::GitalyClient::DiffService') }
-
-    # SHAs used are from https://gitlab.com/gitlab-org/gitlab-test.
-    let(:left_blob) { '1e292f8fedd741b75372e19097c76d327140c312' }
-    let(:right_blob) { 'ddd0f15ae83993f5cb66a927a28673882e99100b' }
-
-    let(:blob_pairs) do
-      [
-        Gitaly::DiffBlobsRequest::BlobPair.new(
-          left_blob: left_blob,
-          right_blob: right_blob
-        )
-      ]
-    end
-
-    before do
-      allow(repository).to receive(:gitaly_diff_client).and_return(gitaly_diff_client)
-      allow(gitaly_diff_client).to receive(:diff_blobs)
-
-      repository.diff_blobs(blob_pairs)
-    end
-
-    it 'passes the values to the diff client' do
-      expect(gitaly_diff_client)
-        .to have_received(:diff_blobs)
-        .with(blob_pairs)
     end
   end
 
@@ -2141,7 +2111,6 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
     let(:project) { create(:project, :repository) }
     let(:repository) { project.repository.raw }
     let(:branch_name) { "to-be-deleted-soon" }
-    let(:target_sha) { repository.commit(branch_name).sha }
 
     before do
       project.add_developer(user)
@@ -2149,7 +2118,7 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
     end
 
     it "removes the branch from the repo" do
-      repository.rm_branch(branch_name, user: user, target_sha: target_sha)
+      repository.rm_branch(branch_name, user: user)
 
       expect(repository.find_branch(branch_name)).to be_nil
     end
@@ -3011,59 +2980,6 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
 
       it 'returns an empty set' do
         expect(generated_files).to eq Set.new
-      end
-    end
-  end
-
-  describe '#gitaly_diff_client' do
-    it 'instantiates a new DiffService class' do
-      expect(repository.gitaly_diff_client).to be_a(Gitlab::GitalyClient::DiffService)
-    end
-  end
-
-  describe '#cherry_pick' do
-    let(:commit) { mutable_repository.commit('7d3b0f7cff5f37573aea97cebfd5692ea1689924') }
-    let(:target_sha) { mutable_repository.commit.id }
-    let(:args) do
-      {
-        user: user,
-        message: 'message',
-        commit: commit,
-        branch_name: 'master',
-        target_sha: target_sha,
-        start_branch_name: 'master',
-        start_repository: mutable_repository
-      }
-    end
-
-    subject(:cherry_pick) do
-      mutable_repository.cherry_pick(**args)
-    end
-
-    it 'delegates to user_cherry_pick' do
-      expect_next_instance_of(Gitlab::GitalyClient::OperationService) do |service|
-        expect(service).to receive(:user_cherry_pick).with(a_hash_including(args)).and_call_original
-      end
-
-      cherry_pick
-    end
-
-    context 'when target_sha does not exist' do
-      let(:target_sha) { '0000000000000000000000000000000000000000' }
-
-      it 'raises an error' do
-        expect { cherry_pick }.to raise_error(Gitlab::Git::CommandError)
-      end
-    end
-
-    context 'when branch changes after target sha' do
-      before do
-        target_sha
-        mutable_project.repository.create_file(user, 'somefile', '', message: 'add a file', branch_name: 'master')
-      end
-
-      it 'raises an error' do
-        expect { cherry_pick }.to raise_error(Gitlab::Git::CommandError)
       end
     end
   end

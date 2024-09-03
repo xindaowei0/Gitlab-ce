@@ -35,7 +35,6 @@ $system-note-icon-m-left: $avatar-m-left + $icon-size-diff / $avatar-m-ratio;
   .main-notes-list::before {
     background: var(--gray-50, $gray-50);
 
-    // stylelint-disable-next-line gitlab/no-gl-class
     .gl-dark .modal-body & {
       background: var(--gray-100, $gray-100);
     }
@@ -44,12 +43,10 @@ $system-note-icon-m-left: $avatar-m-left + $icon-size-diff / $avatar-m-ratio;
   .timeline-entry:not(.draft-note):last-child::before {
     background: var(--white);
 
-    // stylelint-disable-next-line gitlab/no-gl-class
     .gl-dark & {
       background: var(--gray-10);
     }
 
-    // stylelint-disable-next-line gitlab/no-gl-class
     .gl-dark .modal-body & {
       background: var(--gray-50, $gray-50);
     }
@@ -84,13 +81,13 @@ $system-note-icon-m-left: $avatar-m-left + $icon-size-diff / $avatar-m-ratio;
       height: 2rem;
     }
 
-    // stylelint-disable-next-line gitlab/no-gl-class
     .gl-avatar {
       border-color: var(--gray-50, $gray-50);
     }
 
     &.note-comment,
-    &.note-skeleton {
+    &.note-skeleton,
+    .draft-note {
       .timeline-avatar {
         margin-top: 5px;
       }
@@ -100,12 +97,14 @@ $system-note-icon-m-left: $avatar-m-left + $icon-size-diff / $avatar-m-ratio;
         border: 1px solid $border-color;
         border-radius: $gl-border-radius-base;
         padding: $gl-padding-4 $gl-padding-8;
+      }
 
-        // stylelint-disable-next-line gitlab/no-gl-class
-        .gl-dark & {
-          @apply gl-bg-strong;
-          border-color: var(--gl-background-color-default);
-        }
+      &:not(.target) .timeline-content {
+        background-color: $white;
+      }
+
+      &.draft-note .timeline-content {
+        border: 0;
       }
 
       .note-header-info {
@@ -134,25 +133,30 @@ $system-note-icon-m-left: $avatar-m-left + $icon-size-diff / $avatar-m-ratio;
 
             .timeline-content {
               margin-left: 2.5rem;
-              @apply gl-border;
-              @apply gl-border-b-subtle;
+              border-left: 1px solid $border-color;
+              border-right: 1px solid $border-color;
+              border-top: 1px solid $border-color;
               border-top-left-radius: $gl-border-radius-base;
               border-top-right-radius: $gl-border-radius-base;
               padding: $gl-padding-4 $gl-padding-8;
-
-              // stylelint-disable-next-line gitlab/no-gl-class
-              .gl-dark & {
-                @apply gl-bg-strong;
-                border-bottom-color: var(--gl-background-color-default);
-              }
             }
+          }
+
+          &:not(.target) .timeline-content {
+            background-color: $white;
+          }
+
+          &.draft-note .timeline-content {
+            margin-left: 0;
+            border-top-left-radius: 0;
+            border-top-right-radius: 0;
           }
 
           &:not(:first-of-type) .timeline-entry-inner {
             margin-left: 2.5rem;
             border-left: 1px solid $border-color;
             border-right: 1px solid $border-color;
-            @apply gl-bg-subtle;
+            background-color: $white;
 
             .timeline-content {
               padding: $gl-padding-8 $gl-padding-8 $gl-padding-8 18px;
@@ -194,19 +198,10 @@ $system-note-icon-m-left: $avatar-m-left + $icon-size-diff / $avatar-m-ratio;
               margin-left: 2.5rem;
               border-left: 1px solid $border-color;
               border-right: 1px solid $border-color;
-              @apply gl-bg-subtle;
+              background-color: $white;
 
               .timeline-content {
                 padding: $gl-padding-8 $gl-padding-8 $gl-padding-8 $gl-padding;
-                @apply gl-bg-default;
-                @apply gl-border-b;
-                @apply gl-border-b-subtle;
-
-                // stylelint-disable-next-line gitlab/no-gl-class
-                .gl-dark & {
-                  @apply gl-bg-strong;
-                  border-bottom-color: var(--gl-background-color-default);
-                }
               }
 
               .timeline-avatar {
@@ -222,11 +217,8 @@ $system-note-icon-m-left: $avatar-m-left + $icon-size-diff / $avatar-m-ratio;
       }
 
       .discussion-reply-holder {
-        @apply gl-border-1;
-        @apply gl-border-solid;
-        @apply gl-border-default;
-        @apply gl-border-t-0;
-        @apply gl-bg-subtle;
+        border: 1px solid $border-color;
+        background-color: $white;
       }
     }
 
@@ -240,9 +232,7 @@ $system-note-icon-m-left: $avatar-m-left + $icon-size-diff / $avatar-m-ratio;
 
     .notes-content {
       border: 0;
-      @apply gl-border-t-1;
-      @apply gl-border-solid;
-      @apply gl-border-default;
+      border-top: 1px solid $border-color;
     }
   }
 
@@ -353,7 +343,6 @@ $system-note-icon-m-left: $avatar-m-left + $icon-size-diff / $avatar-m-ratio;
 
       .suggestions {
         margin-top: 4px;
-        z-index: auto;
       }
     }
 
@@ -389,7 +378,6 @@ $system-note-icon-m-left: $avatar-m-left + $icon-size-diff / $avatar-m-ratio;
         text-transform: lowercase;
       }
 
-      // stylelint-disable-next-line gitlab/no-gl-class
       a:not(.gl-link) {
         color: $blue-600;
       }
@@ -424,8 +412,20 @@ $system-note-icon-m-left: $avatar-m-left + $icon-size-diff / $avatar-m-ratio;
         margin-left: 1rem;
       }
 
-      .description-version pre {
-        max-height: $dropdown-max-height-lg;
+      .description-version {
+        position: relative;
+
+        .btn.delete-description-history {
+          position: absolute;
+          top: 18px;
+          right: 10px;
+        }
+
+        pre {
+          max-height: $dropdown-max-height-lg;
+          white-space: pre-wrap;
+          padding-right: 30px;
+        }
       }
 
       .system-note-commit-list-toggler {
@@ -505,6 +505,10 @@ $system-note-icon-m-left: $avatar-m-left + $icon-size-diff / $avatar-m-ratio;
   .diff-content {
     margin-left: 2.5rem;
 
+    &.outdated-lines-wrapper {
+      margin-left: 0;
+    }
+
     .line_holder td:first-of-type {
       @include gl-border-l;
     }
@@ -580,48 +584,28 @@ $system-note-icon-m-left: $avatar-m-left + $icon-size-diff / $avatar-m-ratio;
     position: relative;
   }
 
+  .notes-content .discussion-notes.diff-discussions {
+    border-bottom: 1px solid $border-color;
+
+    &:nth-last-child(1) {
+      border-bottom: 0;
+    }
+  }
+
   .notes_holder {
     font-family: $regular-font;
 
     .diff-td,
     td {
-      @apply gl-border;
+      border: 1px solid $border-color;
       border-left: 0;
-
-      .discussion-notes .timeline-entry:first-of-type > .timeline-entry-inner {
-        @apply gl-bg-default;
-
-        // stylelint-disable-next-line gitlab/no-gl-class
-        .gl-dark & {
-          @apply gl-bg-strong;
-          border-bottom-color: var(--gl-background-color-default);
-        }
-
-        .toggle-replies-widget {
-          @apply gl-border-b-subtle;
-        }
-
-        .toggle-replies-widget[aria-expanded="false"] {
-          @apply gl-border-b-0;
-        }
-      }
-
-      .notes > .discussion-reply-holder {
-        &:first-child {
-          padding-top: $gl-padding-12;
-        }
-
-        &:not(:first-child):not(:nth-child(2)) {
-          padding-top: 0;
-        }
-      }
 
       &.notes-content {
         border-width: 1px 0;
         padding: 0;
         vertical-align: top;
         white-space: normal;
-        @apply gl-bg-subtle;
+        background-color: $white;
 
         &.parallel {
           border-width: 1px;
@@ -637,7 +621,7 @@ $system-note-icon-m-left: $avatar-m-left + $icon-size-diff / $avatar-m-ratio;
         }
 
         .notes {
-          @apply gl-bg-subtle;
+          background-color: $white;
         }
 
         a code {
@@ -654,13 +638,6 @@ $system-note-icon-m-left: $avatar-m-left + $icon-size-diff / $avatar-m-ratio;
       border-bottom-left-radius: $gl-border-radius-base-inner;
       border-bottom-right-radius: $gl-border-radius-base-inner;
     }
-  }
-}
-
-.diff-files-holder {
-  .discussion-notes .timeline-entry:first-of-type > .timeline-entry-inner {
-    @apply gl-border-b;
-    @apply gl-border-b-subtle;
   }
 }
 
@@ -773,13 +750,6 @@ $system-note-icon-m-left: $avatar-m-left + $icon-size-diff / $avatar-m-ratio;
     padding: $gl-padding-8 !important;
     @include gl-border;
 
-    // stylelint-disable-next-line gitlab/no-gl-class
-    .gl-dark & {
-      @apply gl-bg-strong;
-      @apply gl-border-b;
-      border-bottom-color: var(--gl-background-color-default);
-    }
-
     &.expanded {
       border-bottom-left-radius: 0;
       border-bottom-right-radius: 0;
@@ -853,12 +823,10 @@ $system-note-icon-m-left: $avatar-m-left + $icon-size-diff / $avatar-m-ratio;
     text-decoration: underline;
   }
 
-  // stylelint-disable-next-line gitlab/no-gl-class
   .gl-label-link:hover {
     text-decoration: none;
     color: inherit;
 
-    // stylelint-disable-next-line gitlab/no-gl-class
     .gl-label-text:last-of-type {
       text-decoration: underline;
     }
@@ -975,27 +943,9 @@ $system-note-icon-m-left: $avatar-m-left + $icon-size-diff / $avatar-m-ratio;
 }
 
 .note-button.add-diff-note {
+  @include btn-comment-icon;
   opacity: 0;
   will-change: opacity;
-  border-radius: 50%;
-  background: $white;
-  padding: 1px;
-  font-size: 12px;
-  color: $blue-500;
-  border: 1px solid $blue-500;
-  width: 24px;
-  height: 24px;
-
-  &:hover,
-  &.inverted {
-    background: $blue-500;
-    border-color: $blue-600;
-    color: $white;
-  }
-
-  &:active {
-    outline: 0;
-  }
 
   &[disabled] {
     background: $white;
@@ -1039,6 +989,56 @@ $system-note-icon-m-left: $avatar-m-left + $icon-size-diff / $avatar-m-ratio;
 
   a:not(.learn-more) {
     color: $blue-600;
+  }
+}
+
+.line-resolve-btn {
+  position: relative;
+  top: 0;
+  padding: 0;
+  background-color: transparent;
+  border: 0;
+  outline: 0;
+  transition: color $general-hover-transition-duration $general-hover-transition-curve;
+
+  &[disabled] {
+    padding: 0 8px !important;
+    box-shadow: none !important;
+
+    .gl-button-loading-indicator {
+      margin-right: 0 !important;
+    }
+  }
+
+  &.is-disabled {
+    cursor: default;
+  }
+
+  &:not(.is-disabled) {
+    &:hover,
+    &:focus {
+      svg {
+        color: $green-600;
+      }
+    }
+  }
+
+  &.is-active {
+    svg {
+      color: $green-500;
+    }
+
+    &:hover,
+    &:focus {
+      svg {
+        color: $green-700;
+      }
+    }
+  }
+
+  .loading {
+    margin: 0;
+    height: auto;
   }
 }
 
@@ -1094,6 +1094,16 @@ $system-note-icon-m-left: $avatar-m-left + $icon-size-diff / $avatar-m-ratio;
           border: 0;
         }
       }
+    }
+  }
+
+  .draft-note-component.draft-note.timeline-entry {
+    .timeline-content {
+      padding: $gl-padding-8 $gl-padding-8 $gl-padding-8 $gl-padding;
+    }
+
+    .timeline-avatar {
+      margin: $avatar-m-top 0 0 $avatar-m-left;
     }
   }
 

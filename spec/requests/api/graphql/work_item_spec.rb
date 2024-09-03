@@ -182,16 +182,6 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
                 }
                 hasChildren
                 hasParent
-                rolledUpCountsByType {
-                  workItemType {
-                    name
-                  }
-                  countsByState {
-                    all
-                    opened
-                    closed
-                  }
-                }
               }
             }
           GRAPHQL
@@ -210,17 +200,7 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
                     hash_including('id' => child_link2.work_item.to_gid.to_s)
                   ]) },
                 'hasChildren' => true,
-                'hasParent' => false,
-                'rolledUpCountsByType' => match_array([
-                  hash_including(
-                    'workItemType' => hash_including('name' => 'Task'),
-                    'countsByState' => {
-                      'all' => 2,
-                      'opened' => 2,
-                      'closed' => 0
-                    }
-                  )
-                ])
+                'hasParent' => false
               )
             )
           )
@@ -615,16 +595,8 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
       describe 'linked items widget' do
         let_it_be(:related_item) { create(:work_item, project: project) }
         let_it_be(:blocked_item) { create(:work_item, project: project) }
-        let_it_be(:link1) do
-          create(:work_item_link, source: work_item, target: related_item, link_type: 'relates_to',
-            created_at: Time.current + 1.day)
-        end
-
-        let_it_be(:link2) do
-          create(:work_item_link, source: work_item, target: blocked_item, link_type: 'blocks',
-            created_at: Time.current + 2.days)
-        end
-
+        let_it_be(:link1) { create(:work_item_link, source: work_item, target: related_item, link_type: 'relates_to') }
+        let_it_be(:link2) { create(:work_item_link, source: work_item, target: blocked_item, link_type: 'blocks') }
         let(:work_item_fields) do
           <<~GRAPHQL
             id
@@ -689,7 +661,7 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
             include_context 'no sort argument'
 
             let(:first_param) { 1 }
-            let(:all_records) { [link2, link1] }
+            let(:all_records) { [link1, link2] }
             let(:data_path) { %w[workItem widgets linkedItems] }
 
             def widget_fields(args)

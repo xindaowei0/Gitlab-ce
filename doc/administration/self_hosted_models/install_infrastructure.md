@@ -45,8 +45,8 @@ Install one of the following GitLab-approved LLM models:
 | Model                                                                                                                       | Code Completion | Code Generation | Duo Chat |
 |-----------------------------------------------------------------------------------------------------------------------------|-----------------|-----------------|----------|
 | [CodeGemma 2b](https://huggingface.co/google/codegemma-2b)                                                                  | ✅               | -               | -        |
-| [CodeGemma 7b-it](https://huggingface.co/google/codegemma-7b-it) (Instruction)                                                          | -               | ✅               | -        |
-| [CodeGemma 7b-code](https://huggingface.co/google/codegemma-7b) (Code)                                                        | ✅               | -               | -        |
+| [CodeGemma 7b-it](https://huggingface.co/google/codegemma-7b-it)                                                            | -               | ✅               | -        |
+| [CodeGemma 7b](https://huggingface.co/google/codegemma-7b)                                                                  | ✅               | -               | -        |
 | [Code-Llama 13b-code](https://huggingface.co/meta-llama/CodeLlama-13b-hf)                                                   | ✅               | -               | -        |
 | [Code-Llama 13b](https://huggingface.co/meta-llama/CodeLlama-13b-Instruct-hf)                                               | -               | ✅               | -        |
 | [Codestral 22B](https://huggingface.co/mistralai/Codestral-22B-v0.1) (see [setup instructions](litellm_proxy_setup.md#example-setup-for-codestral-with-ollama)) | ✅               | ✅               | -        |
@@ -56,57 +56,11 @@ Install one of the following GitLab-approved LLM models:
 
 ### Recommended serving architectures
 
-You should use one of the following architectures:
+For Mistral, you should use one of the following architectures:
 
 - [vLLM](https://docs.vllm.ai/en/stable/)
 - [TensorRT-LLM](https://docs.mistral.ai/deployment/self-deployment/overview/)
 - [Ollama and litellm](litellm_proxy_setup.md)
-
-#### Litellm config examples for quickly getting started with Ollama
-
-```yaml
-model_list:
-  - model_name: mistral
-    litellm_params:
-      model: ollama/mistral:latest
-      api_base: YOUR_HOSTING_SERVER
-  - model_name: mixtral
-    litellm_params:
-      model: ollama/mixtral:latest
-      api_base: YOUR_HOSTING_SERVER
-  - model_name: codegemma
-    litellm_params:
-      model: ollama/codegemma
-      api_base: YOUR_HOSTING_SERVER
-  - model_name: codestral
-    litellm_params:
-      model: ollama/codestral
-      api_base: YOUR_HOSTING_SERVER
-  - model_name: codellama
-    litellm_params:
-      model: ollama/codellama:13b
-      api_base: YOUR_HOSTING_SERVER
-  - model_name: codellama_13b_code
-    litellm_params:
-      model: ollama/codellama:code
-      api_base: YOUR_HOSTING_SERVER
-  - model_name: deepseekcoder
-    litellm_params:
-      model: ollama/deepseekcoder
-      api_base: YOUR_HOSTING_SERVER
-  - model_name: mixtral_8x22b
-    litellm_params:
-      model: ollama/mixtral:8x22b
-      api_base: YOUR_HOSTING_SERVER
-  - model_name: codegemma_2b
-    litellm_params:
-      model: ollama/codegemma:2b
-      api_base: YOUR_HOSTING_SERVER
-  - model_name: codegemma_7b
-    litellm_params:
-      model: ollama/codegemma:code
-      api_base: YOUR_HOSTING_SERVER
-```
 
 ## Step 2: Install the GitLab AI Gateway
 
@@ -165,8 +119,7 @@ python3 scripts/custom_models/create_index.py --version_tag="{gitlab-version}"
 #### Find the AI Gateway release
 
 In a production environment, you should set your deployment to a specific
-GitLab AI Gateway. In the [AI Gateway container registry](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/container_registry/3809284?orderBy=PUBLISHED_AT&sort=desc&search[]=gitlab), find the image that corresponds to the [version of your GitLab instance](../../user/version.md). For example, if your GitLab instance
-has version `17.2.0-ee`, then use `registry.gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/model-gateway:gitlab-v17.2.0`.
+GitLab AI Gateway release. Find the release to use in [GitLab AI Gateway releases](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/releases), for example:
 
 ```shell
 docker run -e AIGW_CUSTOM_MODELS__ENABLED=true \
@@ -175,8 +128,10 @@ docker run -e AIGW_CUSTOM_MODELS__ENABLED=true \
    -e AIGW_AUTH__BYPASS_EXTERNAL=true \
    -e AIGW_FASTAPI__DOCS_URL="/docs"\
    -e AIGW_FASTAPI__API_PORT=5052 \
-   <image>
+   registry.gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/model-gateway:v1.11.0`
 ```
+
+To set your deployment to the latest stable release, use the `latest` tag to run the latest stable release.
 
 The arguments `AIGW_FASTAPI__OPENAPI_URL` and `AIGW_FASTAPI__DOCS_URL` are not
 mandatory, but are useful for debugging. From the host, accessing `http://localhost:5052/docs`

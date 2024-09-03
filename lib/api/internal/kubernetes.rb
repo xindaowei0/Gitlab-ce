@@ -8,7 +8,6 @@ module API
         authenticate_gitlab_kas_request!
       end
 
-      helpers ::API::Helpers::KasHelpers
       helpers ::API::Helpers::Kubernetes::AgentHelpers
 
       namespace 'internal' do
@@ -63,17 +62,6 @@ module API
             not_found! unless agent_has_access_to_project?(project)
 
             status 204
-          end
-        end
-
-        namespace 'kubernetes/receptive_agents' do
-          desc 'GET receptive agents' do
-            detail 'Retrieve agents to maintain a connection with'
-          end
-          get '/', feature_category: :deployment_management, urgency: :low do
-            present ::Clusters::Agents::UrlConfiguration.active,
-              with: Entities::Clusters::ReceptiveAgent,
-              root: :agents
           end
         end
 
@@ -142,8 +130,8 @@ module API
               optional :k8s_api_proxy_requests_unique_agents_via_ci_access, type: Array[Integer], desc: 'An array of agents that have interacted with the CI tunnel via `ci_access`'
               optional :k8s_api_proxy_requests_unique_users_via_user_access, type: Array[Integer], desc: 'An array of users that have interacted with the CI tunnel via `user_access`'
               optional :k8s_api_proxy_requests_unique_agents_via_user_access, type: Array[Integer], desc: 'An array of agents that have interacted with the CI tunnel via `user_access`'
-              optional :k8s_api_proxy_requests_unique_users_via_pat_access, type: Array[Integer], desc: 'An array of users that have interacted with the CI tunnel via personal access token'
-              optional :k8s_api_proxy_requests_unique_agents_via_pat_access, type: Array[Integer], desc: 'An array of agents that have interacted with the CI tunnel via personal access token'
+              optional :k8s_api_proxy_requests_unique_users_via_pat_access, type: Array[Integer], desc: 'An array of users that have interacted with the CI tunnel via Personal Access Token'
+              optional :k8s_api_proxy_requests_unique_agents_via_pat_access, type: Array[Integer], desc: 'An array of agents that have interacted with the CI tunnel via Personal Access Token'
               optional :flux_git_push_notified_unique_projects, type: Array[Integer], desc: 'An array of projects that have been notified to reconcile their Flux workloads'
             end
           end
