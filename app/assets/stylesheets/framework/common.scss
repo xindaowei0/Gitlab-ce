@@ -364,24 +364,14 @@ li.note {
 .append-bottom-20 { margin-bottom: 20px; }
 .center { text-align: center; }
 .block { display: block; }
-.flex { display: flex; }
 .vertical-align-top { vertical-align: top; }
 .vertical-align-text-top { vertical-align: text-top; }
 .vertical-align-middle { vertical-align: middle; }
 .vertical-align-sub { vertical-align: sub; }
-.flex-align-self-center { align-self: center; }
-.flex-grow { flex-grow: 1; }
-.flex-no-shrink { flex-shrink: 0; }
 .ws-initial { white-space: initial; }
 .ws-normal { white-space: normal; }
 .overflow-auto { overflow: auto; }
 .overflow-visible { overflow: visible; }
-
-.d-flex-center {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
 
 /** COMMON SIZING CLASSES **/
 .w-0 { width: 0; }
