@@ -383,11 +383,14 @@ RSpec.describe API::Environments, feature_category: :continuous_delivery do
             deployable: job
           )
 
+          environment.update!(cluster_agent: create(:cluster_agent, project: project))
+
           get api("/projects/#{project.id}/environments/#{environment.id}", user)
 
           expect(response).to have_gitlab_http_status(:ok)
           expect(response).to match_response_schema('public_api/v4/environment')
           expect(json_response['last_deployment']).to be_present
+          expect(json_response['cluster_agent']).to be_present
         end
       end
 
