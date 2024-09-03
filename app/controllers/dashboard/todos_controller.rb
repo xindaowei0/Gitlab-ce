@@ -7,12 +7,15 @@ class Dashboard::TodosController < Dashboard::ApplicationController
 
   before_action :authorize_read_project!, only: :index
   before_action :authorize_read_group!, only: :index
-  before_action :find_todos, only: [:index, :destroy_all]
 
   feature_category :team_planning
   urgency :low
 
   def index
+    return if Feature.enabled?(:todos_vue_application, current_user)
+
+    find_todos
+
     @sort = pagination_params[:sort]
     @todos = @todos.page(pagination_params[:page])
     @todos = @todos.with_entity_associations
@@ -37,6 +40,8 @@ class Dashboard::TodosController < Dashboard::ApplicationController
   end
 
   def destroy_all
+    find_todos
+
     updated_ids = TodoService.new.resolve_todos(@todos, current_user, resolved_by_action: :mark_all_done)
 
     respond_to do |format|

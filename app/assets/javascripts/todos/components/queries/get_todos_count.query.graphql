@@ -1,0 +1,36 @@
+query todos(
+  $projectId: [ID!]
+  $groupId: [ID!]
+  $action: [TodoActionEnum!]
+  $type: [TodoTargetEnum!]
+) {
+  currentUser {
+    pending: todos(
+      state: [pending]
+      projectId: $projectId
+      groupId: $groupId
+      action: $action
+      type: $type
+    ) {
+      count
+    }
+    done: todos(
+      state: [done]
+      projectId: $projectId
+      groupId: $groupId
+      action: $action
+      type: $type
+    ) {
+      count
+    }
+    all: todos(
+      state: [pending, done]
+      projectId: $projectId
+      groupId: $groupId
+      action: $action
+      type: $type
+    ) {
+      count
+    }
+  }
+}

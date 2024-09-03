@@ -26,6 +26,9 @@ RSpec.describe 'Dashboard > User filters todos', :js, feature_category: :team_pl
     project_1.add_developer(user_1)
     project_2.add_developer(user_1)
     project_3.add_developer(user_1)
+
+    stub_feature_flags(todos_vue_application: false)
+
     sign_in(user_1)
     visit dashboard_todos_path
   end

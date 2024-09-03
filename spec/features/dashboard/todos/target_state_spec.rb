@@ -9,6 +9,7 @@ RSpec.describe 'Dashboard > Todo target states', feature_category: :team_plannin
 
   before do
     sign_in(user)
+    stub_feature_flags(todos_vue_application: false)
   end
 
   it 'on a closed issue todo has closed label' do

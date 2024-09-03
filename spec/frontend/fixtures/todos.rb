@@ -21,6 +21,7 @@ RSpec.describe 'Todos (JavaScript fixtures)' do
     render_views
 
     before do
+      stub_feature_flags(todos_vue_application: false)
       sign_in(user)
     end
 

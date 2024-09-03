@@ -80,71 +80,85 @@ RSpec.describe Dashboard::TodosController do
       end
     end
 
-    it_behaves_like 'paginated collection' do
-      let_it_be(:issues) { create_list(:issue, 3, project: project, assignees: [user]) }
-      let(:collection) { user.todos }
+    context 'with todos_vue_application on' do
+      it 'renders 200' do
+        get :index
 
-      before_all do
-        issues.each { |issue| TodoService.new.new_issue(issue, user) }
+        expect(response).to have_gitlab_http_status(:ok)
       end
+    end
 
+    context 'with todos_vue_application off' do
       before do
-        allow(Kaminari.config).to receive(:default_per_page).and_return(2)
+        stub_feature_flags(todos_vue_application: false)
       end
 
-      context 'when providing no filters' do
-        it 'does not perform a query to get the page count, but gets that from the user' do
-          allow(controller).to receive(:current_user).and_return(user)
+      it_behaves_like 'paginated collection' do
+        let_it_be(:issues) { create_list(:issue, 3, project: project, assignees: [user]) }
+        let(:collection) { user.todos }
 
-          expect(user).to receive(:todos_pending_count).and_call_original
-
-          get :index, params: { page: (last_page + 1).to_param, sort: :created_asc }
-
-          expect(response).to redirect_to(dashboard_todos_path(page: last_page, sort: :created_asc))
-        end
-      end
-
-      context 'when providing filters' do
-        it 'performs a query to get the correct page count' do
-          allow(controller).to receive(:current_user).and_return(user)
-
-          expect(user).not_to receive(:todos_pending_count)
-
-          get :index, params: { page: (last_page + 1).to_param, project_id: project.id }
-
-          expect(response).to redirect_to(dashboard_todos_path(page: last_page, project_id: project.id))
+        before_all do
+          issues.each { |issue| TodoService.new.new_issue(issue, user) }
         end
 
-        it 'returns directly addressed if filtering by mentioned action_id' do
-          allow(controller).to receive(:current_user).and_return(user)
-
-          mentioned_todos = [
-            create(:todo, :directly_addressed, project: project, user: user, target: issues.first),
-            create(:todo, :mentioned, project: project, user: user, target: issues.first)
-          ]
-
-          get :index, params: { action_id: ::Todo::MENTIONED, project_id: project.id }
-
-          expect(assigns(:todos)).to match_array(mentioned_todos)
+        before do
+          allow(Kaminari.config).to receive(:default_per_page).and_return(2)
         end
 
-        context 'when filtering by type Issue' do
-          it 'also includes work item todos' do
-            mentioned_issue_todos = [
-              create(:todo, :mentioned, project: project, user: user, target: issues.first),
-              create(
-                :todo,
-                :mentioned,
-                project: project,
-                user: user,
-                target_id: issues.last.id,
-                target_type: 'WorkItem'
-              )
+        context 'when providing no filters' do
+          it 'does not perform a query to get the page count, but gets that from the user' do
+            allow(controller).to receive(:current_user).and_return(user)
+
+            expect(user).to receive(:todos_pending_count).and_call_original
+
+            get :index, params: { page: (last_page + 1).to_param, sort: :created_asc }
+
+            expect(response).to redirect_to(dashboard_todos_path(page: last_page, sort: :created_asc))
+          end
+        end
+
+        context 'when providing filters' do
+          it 'performs a query to get the correct page count' do
+            allow(controller).to receive(:current_user).and_return(user)
+
+            expect(user).not_to receive(:todos_pending_count)
+
+            get :index, params: { page: (last_page + 1).to_param, project_id: project.id }
+
+            expect(response).to redirect_to(dashboard_todos_path(page: last_page, project_id: project.id))
+          end
+
+          it 'returns directly addressed if filtering by mentioned action_id' do
+            allow(controller).to receive(:current_user).and_return(user)
+
+            mentioned_todos = [
+              create(:todo, :directly_addressed, project: project, user: user, target: issues.first),
+              create(:todo, :mentioned, project: project, user: user, target: issues.first)
             ]
 
-            get :index, params: { action_id: ::Todo::MENTIONED, type: 'Issue', project_id: project.id }
+            get :index, params: { action_id: ::Todo::MENTIONED, project_id: project.id }
 
-            expect(assigns(:todos)).to match_array(mentioned_issue_todos)
+            expect(assigns(:todos)).to match_array(mentioned_todos)
+          end
+
+          context 'when filtering by type Issue' do
+            it 'also includes work item todos' do
+              mentioned_issue_todos = [
+                create(:todo, :mentioned, project: project, user: user, target: issues.first),
+                create(
+                  :todo,
+                  :mentioned,
+                  project: project,
+                  user: user,
+                  target_id: issues.last.id,
+                  target_type: 'WorkItem'
+                )
+              ]
+
+              get :index, params: { action_id: ::Todo::MENTIONED, type: 'Issue', project_id: project.id }
+
+              expect(assigns(:todos)).to match_array(mentioned_issue_todos)
+            end
           end
         end
       end
