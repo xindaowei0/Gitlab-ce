@@ -78,9 +78,13 @@ class Environment < ApplicationRecord
       message: Gitlab::Regex.kubernetes_namespace_regex_message
     }
 
+  validate :kubernetes_namespace_requires_cluster_agent
+
   validates :flux_resource_path,
     length: { maximum: 255 },
     allow_nil: true
+
+  validate :flux_resource_path_requires_kubernetes_namespace
 
   validates :tier, presence: true
 
@@ -554,6 +558,18 @@ class Environment < ApplicationRecord
   end
 
   private
+
+  def kubernetes_namespace_requires_cluster_agent
+    if kubernetes_namespace.present? && cluster_agent.nil?
+      errors.add(:kubernetes_namespace, "cannot be set without a cluster agent")
+    end
+  end
+
+  def flux_resource_path_requires_kubernetes_namespace
+    if flux_resource_path.present? && kubernetes_namespace.nil?
+      errors.add(:flux_resource_path, "cannot be set without a kubernetes namespace")
+    end
+  end
 
   # We deliberately avoid using AddressableUrlValidator to allow users to update their environments even if they have
   # misconfigured `environment:url` keyword. The external URL is presented as a clickable link on UI and not consumed
