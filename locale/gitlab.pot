@@ -1560,6 +1560,16 @@ msgstr ""
 msgid "%{wildcards_link_start}Wildcards%{wildcards_link_end} such as %{code_tag_start}v*%{code_tag_end} or %{code_tag_start}*-release%{code_tag_end} are supported."
 msgstr ""
 
+msgid "%{workItemType} blocks 1 item"
+msgid_plural "%{workItemType} blocks %{itemCount} items"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "%{workItemType} is blocked by 1 item"
+msgid_plural "%{workItemType} is blocked by %{itemCount} items"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "'%{group_name}' has been scheduled for removal on %{removal_time}."
 msgstr ""
 
