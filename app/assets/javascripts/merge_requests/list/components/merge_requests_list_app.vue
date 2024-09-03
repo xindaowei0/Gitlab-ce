@@ -1,11 +1,10 @@
 <script>
-import { GlFilteredSearchToken, GlButton, GlLink, GlIcon, GlTooltipDirective } from '@gitlab/ui';
+import { GlFilteredSearchToken, GlButton } from '@gitlab/ui';
 import { isEmpty } from 'lodash';
 import { createAlert } from '~/alert';
 import Api from '~/api';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { STATUS_ALL, STATUS_CLOSED, STATUS_OPEN, STATUS_MERGED } from '~/issues/constants';
-import axios from '~/lib/utils/axios_utils';
 import { fetchPolicies } from '~/lib/graphql';
 import { isPositiveInteger } from '~/lib/utils/number_utils';
 import { scrollUp } from '~/lib/utils/scroll_utils';
@@ -16,9 +15,6 @@ import IssuableList from '~/vue_shared/issuable/list/components/issuable_list_ro
 import { DEFAULT_PAGE_SIZE, mergeRequestListTabs } from '~/vue_shared/issuable/list/constants';
 import {
   OPERATORS_IS,
-  OPERATORS_IS_NOT,
-  TOKEN_TITLE_APPROVED_BY,
-  TOKEN_TYPE_APPROVED_BY,
   TOKEN_TITLE_AUTHOR,
   TOKEN_TYPE_AUTHOR,
   TOKEN_TITLE_DRAFT,
@@ -33,12 +29,6 @@ import {
   TOKEN_TYPE_REVIEWER,
   TOKEN_TITLE_MILESTONE,
   TOKEN_TYPE_MILESTONE,
-  TOKEN_TITLE_MY_REACTION,
-  TOKEN_TYPE_MY_REACTION,
-  TOKEN_TITLE_LABEL,
-  TOKEN_TYPE_LABEL,
-  TOKEN_TITLE_RELEASE,
-  TOKEN_TYPE_RELEASE,
 } from '~/vue_shared/components/filtered_search_bar/constants';
 import {
   convertToApiParams,
@@ -63,7 +53,6 @@ import setSortPreferenceMutation from '~/issues/list/queries/set_sort_preference
 import { i18n } from '../constants';
 import getMergeRequestsQuery from '../queries/get_merge_requests.query.graphql';
 import getMergeRequestsCountsQuery from '../queries/get_merge_requests_counts.query.graphql';
-import searchLabelsQuery from '../queries/search_labels.query.graphql';
 import MergeRequestStatistics from './merge_request_statistics.vue';
 import MergeRequestMoreActionsDropdown from './more_actions_dropdown.vue';
 
@@ -72,38 +61,24 @@ const BranchToken = () =>
   import('~/vue_shared/components/filtered_search_bar/tokens/branch_token.vue');
 const MilestoneToken = () =>
   import('~/vue_shared/components/filtered_search_bar/tokens/milestone_token.vue');
-const LabelToken = () =>
-  import('~/vue_shared/components/filtered_search_bar/tokens/label_token.vue');
-const ReleaseToken = () => import('./tokens/release_client_search_token.vue');
-const EmojiToken = () =>
-  import('~/vue_shared/components/filtered_search_bar/tokens/emoji_token.vue');
 
 export default {
-  name: 'MergeRequestsListApp',
   i18n,
   mergeRequestListTabs,
   components: {
     GlButton,
-    GlLink,
-    GlIcon,
     IssuableList,
     CiIcon,
     MergeRequestStatistics,
     MergeRequestMoreActionsDropdown,
   },
-  directives: {
-    GlTooltip: GlTooltipDirective,
-  },
   inject: [
-    'autocompleteAwardEmojisPath',
     'fullPath',
     'hasAnyMergeRequests',
-    'hasScopedLabelsFeature',
     'initialSort',
     'isPublicVisibilityRestricted',
     'isSignedIn',
     'newMergeRequestPath',
-    'releasesEndpoint',
   ],
   data() {
     return {
@@ -193,27 +168,24 @@ export default {
     },
     searchTokens() {
       const preloadedUsers = [];
-      const tokens = [
-        {
-          type: TOKEN_TYPE_APPROVED_BY,
-          title: TOKEN_TITLE_APPROVED_BY,
-          icon: 'approval',
-          token: UserToken,
-          dataType: 'user',
-          operators: OPERATORS_IS_NOT,
-          fullPath: this.fullPath,
-          isProject: true,
-          recentSuggestionsStorageKey: `${this.fullPath}-merge_requests-recent-tokens-approved_by`,
-          preloadedUsers,
-          multiSelect: false,
-        },
+
+      if (gon.current_user_id) {
+        preloadedUsers.push({
+          id: convertToGraphQLId(TYPENAME_USER, gon.current_user_id),
+          name: gon.current_user_fullname,
+          username: gon.current_username,
+          avatar_url: gon.current_user_avatar_url,
+        });
+      }
+
+      return [
         {
           type: TOKEN_TYPE_ASSIGNEE,
           title: TOKEN_TITLE_ASSIGNEE,
           icon: 'user',
           token: UserToken,
           dataType: 'user',
-          operators: OPERATORS_IS_NOT,
+          operators: OPERATORS_IS,
           fullPath: this.fullPath,
           isProject: true,
           recentSuggestionsStorageKey: `${this.fullPath}-merge-requests-recent-tokens-assignee`,
@@ -227,7 +199,7 @@ export default {
           icon: 'user',
           token: UserToken,
           dataType: 'user',
-          operators: OPERATORS_IS_NOT,
+          operators: OPERATORS_IS,
           fullPath: this.fullPath,
           isProject: true,
           recentSuggestionsStorageKey: `${this.fullPath}-merge-requests-recent-tokens-reviewer`,
@@ -297,48 +269,7 @@ export default {
           isProject: true,
           fetchBranches: this.fetchBranches,
         },
-        {
-          type: TOKEN_TYPE_LABEL,
-          title: TOKEN_TITLE_LABEL,
-          icon: 'labels',
-          token: LabelToken,
-          operators: OPERATORS_IS_NOT,
-          fetchLabels: this.fetchLabels,
-          recentSuggestionsStorageKey: `${this.fullPath}-merge_requests-recent-tokens-label`,
-        },
-        {
-          type: TOKEN_TYPE_RELEASE,
-          title: TOKEN_TITLE_RELEASE,
-          icon: 'rocket',
-          token: ReleaseToken,
-          operators: OPERATORS_IS_NOT,
-          releasesEndpoint: this.releasesEndpoint,
-        },
       ];
-
-      if (gon.current_user_id) {
-        preloadedUsers.push({
-          id: convertToGraphQLId(TYPENAME_USER, gon.current_user_id),
-          name: gon.current_user_fullname,
-          username: gon.current_username,
-          avatar_url: gon.current_user_avatar_url,
-        });
-      }
-
-      if (this.isSignedIn) {
-        tokens.push({
-          type: TOKEN_TYPE_MY_REACTION,
-          title: TOKEN_TITLE_MY_REACTION,
-          icon: 'thumb-up',
-          token: EmojiToken,
-          operators: OPERATORS_IS_NOT,
-          unique: true,
-          fetchEmojis: this.fetchEmojis,
-          recentSuggestionsStorageKey: `${this.fullPath}-merge_requests-recent-tokens-my_reaction`,
-        });
-      }
-
-      return tokens;
     },
     showPaginationControls() {
       return (
@@ -350,8 +281,12 @@ export default {
       return getSortOptions({ hasManualSort: false });
     },
     tabCounts() {
-      const { openedMergeRequests, closedMergeRequests, mergedMergeRequests, allMergeRequests } =
-        this.mergeRequestCounts;
+      const {
+        openedMergeRequests,
+        closedMergeRequests,
+        mergedMergeRequests,
+        allMergeRequests,
+      } = this.mergeRequestCounts;
       return {
         [STATUS_OPEN]: openedMergeRequests?.count,
         [STATUS_MERGED]: mergedMergeRequests?.count,
@@ -394,26 +329,6 @@ export default {
             message: this.$options.i18n.errorFetchingBranches,
           });
         });
-    },
-    fetchEmojis() {
-      return axios.get(this.autocompleteAwardEmojisPath);
-    },
-    fetchLabelsWithFetchPolicy(search, fetchPolicy = fetchPolicies.CACHE_FIRST) {
-      return this.$apollo
-        .query({
-          query: searchLabelsQuery,
-          variables: { fullPath: this.fullPath, search },
-          fetchPolicy,
-        })
-        .then(({ data }) => data.project.labels.nodes)
-        .then((labels) =>
-          // TODO remove once we can search by title-only on the backend
-          // https://gitlab.com/gitlab-org/gitlab/-/issues/346353
-          labels.filter((label) => label.title.toLowerCase().includes(search.toLowerCase())),
-        );
-    },
-    fetchLabels(search) {
-      return this.fetchLabelsWithFetchPolicy(search);
     },
     getStatus(mergeRequest) {
       if (mergeRequest.state === STATUS_CLOSED) {
@@ -503,16 +418,7 @@ export default {
       this.sortKey = deriveSortKey({ sort, state });
       this.state = state || STATUS_OPEN;
     },
-    isMergeRequestBroken(mergeRequest) {
-      return (
-        mergeRequest.commitCount === 0 ||
-        !mergeRequest.sourceBranchExists ||
-        !mergeRequest.targetBranchExists ||
-        mergeRequest.conflicts
-      );
-    },
   },
-  STATUS_OPEN,
 };
 </script>
 
@@ -522,7 +428,6 @@ export default {
     :namespace="fullPath"
     recent-searches-storage-key="merge_requests"
     :search-tokens="searchTokens"
-    :has-scoped-labels-feature="hasScopedLabelsFeature"
     :initial-filter-value="filterTokens"
     :sort-options="sortOptions"
     :initial-sort-by="sortKey"
@@ -545,7 +450,7 @@ export default {
     @filter="handleFilter"
   >
     <template #nav-actions>
-      <div class="gl-flex gl-gap-3">
+      <div class="gl-display-flex gl-gap-3">
         <gl-button
           v-if="newMergeRequestPath"
           variant="confirm"
@@ -562,15 +467,6 @@ export default {
 
     <template #status="{ issuable = {} }">
       {{ getStatus(issuable) }}
-      <gl-link
-        v-if="issuable.state === $options.STATUS_OPEN && isMergeRequestBroken(issuable)"
-        v-gl-tooltip
-        :href="issuable.webUrl"
-        :title="__('Cannot be merged automatically')"
-        data-testid="merge-request-cannot-merge"
-      >
-        <gl-icon name="warning-solid" class="gl-text-gray-900" />
-      </gl-link>
     </template>
 
     <template #statistics="{ issuable = {} }">

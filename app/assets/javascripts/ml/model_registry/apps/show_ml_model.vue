@@ -17,7 +17,6 @@ import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import DeleteDisclosureDropdownItem from '../components/delete_disclosure_dropdown_item.vue';
 import LoadOrErrorOrShow from '../components/load_or_error_or_show.vue';
 import DeleteModel from '../components/functional/delete_model.vue';
-import ModelEdit from '../components/model_edit.vue';
 
 const ROUTE_DETAILS = 'details';
 const ROUTE_VERSIONS = 'versions';
@@ -61,7 +60,6 @@ export default {
     LoadOrErrorOrShow,
     DeleteModel,
     ModelVersionCreate,
-    ModelEdit,
   },
   router: new VueRouter({
     routes,
@@ -72,8 +70,6 @@ export default {
       projectPath: this.projectPath,
       canWriteModelRegistry: this.canWriteModelRegistry,
       maxAllowedFileSize: this.maxAllowedFileSize,
-      latestVersion: this.latestVersion,
-      markdownPreviewPath: this.markdownPreviewPath,
     };
   },
   props: {
@@ -103,15 +99,6 @@ export default {
     },
     maxAllowedFileSize: {
       type: Number,
-      required: true,
-    },
-    latestVersion: {
-      type: String,
-      required: false,
-      default: null,
-    },
-    markdownPreviewPath: {
-      type: String,
       required: true,
     },
   },
@@ -198,9 +185,12 @@ export default {
             <metadata-item icon="machine-learning" :text="versionsCountLabel" />
           </template>
 
+          <template #sub-header>
+            {{ description }}
+          </template>
           <template #right-actions>
-            <model-edit v-if="canWriteModelRegistry" :model="model" />
             <model-version-create v-if="canWriteModelRegistry" :model-gid="modelGid" />
+
             <actions-dropdown>
               <delete-disclosure-dropdown-item
                 v-if="canWriteModelRegistry"
@@ -219,20 +209,17 @@ export default {
 
         <load-or-error-or-show :is-loading="isLoading" :error-message="errorMessage">
           <gl-tabs class="gl-mt-4" :value="tabIndex">
-            <gl-tab
-              :title="s__('MlModelRegistry|Model card')"
-              @click="goTo($options.ROUTE_DETAILS)"
-            />
+            <gl-tab :title="s__('MlModelRegistry|Details')" @click="goTo($options.ROUTE_DETAILS)" />
             <gl-tab @click="goTo($options.ROUTE_VERSIONS)">
               <template #title>
                 {{ s__('MlModelRegistry|Versions') }}
-                <gl-badge class="gl-tab-counter-badge">{{ versionCount }}</gl-badge>
+                <gl-badge size="sm" class="gl-tab-counter-badge">{{ versionCount }}</gl-badge>
               </template>
             </gl-tab>
             <gl-tab @click="goTo($options.ROUTE_CANDIDATES)">
               <template #title>
                 {{ s__('MlModelRegistry|Version candidates') }}
-                <gl-badge class="gl-tab-counter-badge">{{ candidateCount }}</gl-badge>
+                <gl-badge size="sm" class="gl-tab-counter-badge">{{ candidateCount }}</gl-badge>
               </template>
             </gl-tab>
 

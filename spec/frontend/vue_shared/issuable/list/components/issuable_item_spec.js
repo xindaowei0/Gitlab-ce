@@ -51,7 +51,6 @@ describe('IssuableItem', () => {
   const findWorkItemTypeIcon = () => wrapper.findComponent(WorkItemTypeIcon);
   const findIssuableTitleLink = () => wrapper.findComponentByTestId('issuable-title-link');
   const findIssuableItemWrapper = () => wrapper.findByTestId('issuable-item-wrapper');
-  const findIssuablePrefetchTrigger = () => wrapper.findByTestId('issuable-prefetch-trigger');
   const findStatusEl = () => wrapper.findByTestId('issuable-status');
 
   describe('computed', () => {
@@ -160,7 +159,7 @@ describe('IssuableItem', () => {
       it('returns `issuable.assignees` reference when it is available', () => {
         wrapper = createComponent();
 
-        expect(wrapper.vm.assignees).toStrictEqual(mockIssuable.assignees);
+        expect(wrapper.vm.assignees).toBe(mockIssuable.assignees);
       });
     });
 
@@ -396,12 +395,6 @@ describe('IssuableItem', () => {
 
       expect(referenceEl.exists()).toBe(true);
       expect(referenceEl.text()).toBe(`#${mockIssuable.iid}`);
-    });
-
-    it('does not enable item prefetching by default', () => {
-      wrapper = createComponent();
-
-      expect(findIssuablePrefetchTrigger().exists()).toBe(false);
     });
 
     it('renders issuable reference via slot', () => {
@@ -642,20 +635,6 @@ describe('IssuableItem', () => {
       expect(wrapper.emitted('select-issuable')).toEqual([[{ iid, webUrl }]]);
     });
 
-    it('includes fullPath in emitted event for work items', () => {
-      const { iid, webUrl } = mockIssuable;
-      const fullPath = 'gitlab-org/gitlab';
-
-      wrapper = createComponent({
-        preventRedirect: true,
-        issuable: { ...mockIssuable, namespace: { fullPath } },
-      });
-
-      findIssuableTitleLink().vm.$emit('click', new MouseEvent('click'));
-
-      expect(wrapper.emitted('select-issuable')).toEqual([[{ iid, webUrl, fullPath }]]);
-    });
-
     it('does not apply highlighted class when item is not active', () => {
       wrapper = createComponent({
         preventRedirect: true,
@@ -671,14 +650,6 @@ describe('IssuableItem', () => {
       });
 
       expect(findIssuableItemWrapper().classes('gl-bg-blue-50')).toBe(true);
-    });
-
-    it('enables item prefetching', () => {
-      wrapper = createComponent({
-        preventRedirect: true,
-      });
-
-      expect(findIssuablePrefetchTrigger().exists()).toBe(true);
     });
   });
 });

@@ -17,10 +17,10 @@ All newly-introduced feature flags should be [disabled by default](https://handb
 WARNING:
 All newly-introduced feature flags should be [used with an actor](controls.md#percentage-based-actor-selection).
 
-Design documents:
+Blueprints:
 
-- (Latest) [Feature Flags usage in GitLab development and operations](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/feature_flags_usage_in_dev_and_ops/)
-- [Development Feature Flags Architecture](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/feature_flags_development/)
+- (Latest) [Feature Flags usage in GitLab development and operations](../../architecture/blueprints/feature_flags_usage_in_dev_and_ops/index.md)
+- [Development Feature Flags Architecture](../../architecture/blueprints/feature_flags_development/index.md)
 
 This document is the subject of continued work as part of an epic to [improve internal usage of feature flags](https://gitlab.com/groups/gitlab-org/-/epics/3551). Raise any suggestions as new issues and attach them to the epic.
 
@@ -603,21 +603,6 @@ project.update!(column: value)
 See [Feature flags in the development of GitLab](controls.md#process) for details on how to use ChatOps
 to selectively enable or disable feature flags in GitLab-provided environments, like staging and production.
 
-#### Instance actor
-
-WARNING:
-Instance-wide feature flags should only be used when a feature is tied in to an entire instance. Always prioritize other actors first.
-
-In some cases, you may want a feature flag to be enabled for an entire instance and not based on an actor. A great example are the Admin settings, where it would be impossible to enable the Feature Flag based on a group or a project since they are both `undefined`.
-
-The user actor would cause confusion since a Feature Flag might be enabled for a user who is not an admin, but disabled for a user who is.
-
-Instead, it is possible to use the `:instance` symbol as the second argument to `Feature.enabled?`, which will be sanitized as a GitLab instance.
-
-```ruby
-Feature.enabled?(:feature_flag, :instance)
-```
-
 #### Current request actor
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/132078) in GitLab 16.5
@@ -783,13 +768,14 @@ We want to avoid introducing a changelog when features are not accessible by an 
     ACF(added / changed / fixed / '...')
     RF{Remove flag}
     RF2{Remove flag}
+    NC(No changelog)
     RC(removed / changed)
     OTHER(other)
 
     FDOFF -->CDO-->ACF
     FDOFF -->RF
     RF-->|Keep new code?| ACF
-    RF-->|Keep old code?| OTHER
+    RF-->|Keep old code?| NC
 
     FDON -->RF2
     RF2-->|Keep old code?| RC
@@ -950,6 +936,14 @@ Feature.enabled?(:ci_live_trace) # => false
 Feature.enabled?(:ci_live_trace, gate) # => true
 ```
 
+You can also disable a feature flag for a specific actor:
+
+```ruby
+gate = stub_feature_flag_gate('CustomActor')
+
+stub_feature_flags(ci_live_trace: false, thing: gate)
+```
+
 ### Controlling feature flags engine in tests
 
 Our Flipper engine in the test environment works in a memory mode `Flipper::Adapters::Memory`.
@@ -982,7 +976,7 @@ This means that end-to-end tests will run with feature flags in the default stat
 code, or with the feature flag in its current state on the GitLab instance under test, unless the
 test is written to enable/disable a feature flag explicitly.
 
-When a feature flag is changed on Staging or on GitLab.com, a Slack message will be posted to the `#e2e-run-staging` or `#e2e-run-production` channels to inform
+When a feature flag is changed on Staging or on GitLab.com, a Slack message will be posted to the `#qa-staging` or `#qa-production` channels to inform
 the pipeline triage DRI so that they can more easily determine if any failures are related to a feature flag change. However, if you are working on a change you can
 help to avoid unexpected failures by [confirming that the end-to-end tests pass with a feature flag enabled.](../testing_guide/end_to_end/feature_flags.md#confirming-that-end-to-end-tests-pass-with-a-feature-flag-enabled)
 

@@ -6,7 +6,7 @@ import updateDescription from '~/issues/show/utils/update_description';
 import { sanitize } from '~/lib/dompurify';
 import { convertObjectPropsToCamelCase } from '~/lib/utils/common_utils';
 import Poll from '~/lib/utils/poll';
-import { detectAndConfirmSensitiveTokens, CONTENT_TYPE } from '~/lib/utils/secret_detection';
+import { containsSensitiveToken, confirmSensitiveAction, i18n } from '~/lib/utils/secret_detection';
 import { visitUrl } from '~/lib/utils/url_utility';
 import { __, sprintf } from '~/locale';
 import { ISSUE_TYPE_PATH, INCIDENT_TYPE_PATH, POLLING_DELAY } from '../constants';
@@ -427,14 +427,12 @@ export default {
 
       this.alert?.dismiss();
 
-      const confirmSubmit = await detectAndConfirmSensitiveTokens({
-        content: issuablePayload.description,
-        contentType: CONTENT_TYPE.DESCRIPTION,
-      });
-
-      if (!confirmSubmit) {
-        this.setFormState({ updateLoading: false });
-        return false;
+      if (containsSensitiveToken(issuablePayload.description)) {
+        const confirmed = await confirmSensitiveAction(i18n.descriptionPrompt);
+        if (!confirmed) {
+          this.setFormState({ updateLoading: false });
+          return false;
+        }
       }
 
       return this.service
@@ -560,20 +558,17 @@ export default {
         :is-hidden="isHidden"
         :is-imported="isImported"
         :is-locked="isLocked"
-        :issuable-state="issuableStatus"
+        :issuable-status="issuableStatus"
         :issuable-type="issuableType"
         :show="isStickyHeaderShowing"
         :title="state.titleText"
-        :duplicated-to-issue-url="duplicatedToIssueUrl"
-        :moved-to-issue-url="movedToIssueUrl"
-        :promoted-to-epic-url="promotedToEpicUrl"
         @hide="hideStickyHeader"
         @show="showStickyHeader"
       />
 
       <slot name="header">
         <issue-header
-          class="gl-mt-2 gl-p-0"
+          class="gl-p-0 gl-mt-2"
           :class="headerClasses"
           :author="author"
           :confidential="isConfidential"

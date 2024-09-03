@@ -12,7 +12,6 @@ module Ci
     self.table_name = 'ci_runner_machines'
 
     AVAILABLE_STATUSES = %w[online offline never_contacted stale].freeze
-    AVAILABLE_STATUSES_INCL_DEPRECATED = AVAILABLE_STATUSES
 
     # The `UPDATE_CONTACT_COLUMN_EVERY` defines how often the Runner Machine DB entry can be updated
     UPDATE_CONTACT_COLUMN_EVERY = (40.minutes)..(55.minutes)
@@ -85,13 +84,14 @@ module Ci
       where(system_xid: system_xid)
     end
 
-    scope :with_executing_builds, -> do
-      where_exists(
-        Ci::Build
+    scope :with_running_builds, -> do
+      where('EXISTS(?)',
+        Ci::Build.select(1)
           .joins(:runner_manager_build)
-          .executing
+          .running
           .where("#{::Ci::Build.quoted_table_name}.runner_id = #{quoted_table_name}.runner_id")
           .where("#{::Ci::RunnerManagerBuild.quoted_table_name}.runner_machine_id = #{quoted_table_name}.id")
+          .limit(1)
       )
     end
 

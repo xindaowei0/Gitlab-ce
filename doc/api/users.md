@@ -26,21 +26,18 @@ This function takes pagination parameters `page` and `per_page` to restrict the 
 GET /users
 ```
 
-| Attribute          | Type    | Required | Description                                                 |
-| ------------------ | ------- | -------- | ------------------------------------------------------------|
-| `username`         | string  | no       | Get a single user with a specific username.                 |
-| `search`           | string  | no       | Search for a username.                                      |
-| `active`           | boolean | no       | Filters only active users. Default is `false`.              |
-| `external`         | boolean | no       | Filters only external users. Default is `false`.            |
-| `blocked`          | boolean | no       | Filters only blocked users. Default is `false`.             |
-| `humans`           | boolean | no       | Filters only regular users that are not bot or internal users. Default is `false`. |
-| `created_after`    | DateTime| no       | Returns users created after specified time.                 |
-| `created_before`   | DateTime| no       | Returns users created before specified time.                |
-| `exclude_active`   | boolean | no       | Filters only non active users. Default is `false`.          |
-| `exclude_external` | boolean | no       | Filters only non external users. Default is `false`.        |
-| `exclude_humans`   | boolean | no       | Filters only bot or internal users. Default is `false`.     |
-| `exclude_internal` | boolean | no       | Filters only non internal users. Default is `false`.        |
-| `without_project_bots`| boolean | no    | Filters user without project bots. Default is `false`.      |
+| Attribute          | Type    | Required | Description                                                                                                            |
+| ------------------ | ------- | -------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `username`         | string  | no       | Get a single user with a specific username.                                                                            |
+| `search`           | string  | no       | Search for a username.                                                                                                |
+| `active`           | boolean | no       | Filters only active users. Default is `false`.                                                                         |
+| `external`         | boolean | no       | Filters only external users. Default is `false`.                                                                       |
+| `exclude_external` | boolean | no       | Filters only non external users. Default is `false`.                                                                   |
+| `blocked`          | boolean | no       | Filters only blocked users. Default is `false`.                                                                        |
+| `created_after`    | DateTime| no       | Returns users created after specified time.                                                                            |
+| `created_before`   | DateTime| no       | Returns users created before specified time.                                                                           |
+| `exclude_internal` | boolean | no       | Filters only non internal users. Default is `false`.                                                                   |
+| `without_project_bots`| boolean | no       | Filters user without project bots. Default is `false`.                                                             |
 
 ```json
 [
@@ -107,7 +104,7 @@ GET /users?external=true
 
 GitLab supports bot users such as the [alert bot](../operations/incident_management/integrations.md)
 or the [support bot](../user/project/service_desk/configure.md#support-bot-user).
-You can exclude the following types of [internal users](../administration/internal_users.md#internal-users)
+You can exclude the following types of [internal users](../development/internal_users.md#internal-users)
 from the users' list with the `exclude_internal=true` parameter:
 
 - Alert bot
@@ -684,11 +681,7 @@ DETAILS:
 **Offering:** Self-managed, GitLab Dedicated
 
 Deletes a user. Available only for administrators.
-This returns a:
-
-- `204 No Content` status code if the operation was successful.
-- `404` if the resource was not found.
-- `409` if the user cannot be soft deleted.
+This returns a `204 No Content` status code if the operation was successfully, `404` if the resource was not found or `409` if the user cannot be soft deleted.
 
 ```plaintext
 DELETE /users/:id
@@ -1065,7 +1058,7 @@ Example response:
 
 ## User counts
 
-Get the counts (same as in the upper-left menu) of the authenticated user.
+Get the counts (same as in the upper-right menu) of the authenticated user.
 
 | Attribute                         | Type   | Description                                                                  |
 | --------------------------------- | ------ | ---------------------------------------------------------------------------- |
@@ -1411,7 +1404,7 @@ This also adds an audit event.
 
 Deletes key owned by the authenticated user.
 
-This returns a `204 No Content` status code if the operation was successful
+This returns a `204 No Content` status code if the operation was successfully
 or `404` if the resource was not found.
 
 ```plaintext
@@ -1873,6 +1866,156 @@ Parameters:
 | `id`       | integer | yes      | ID of specified user |
 | `email_id` | integer | yes      | Email ID             |
 
+## Block user
+
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed, GitLab Dedicated
+
+Blocks the specified user. Available only for administrator.
+
+```plaintext
+POST /users/:id/block
+```
+
+Parameters:
+
+| Attribute  | Type    | Required | Description          |
+|------------|---------|----------|----------------------|
+| `id`       | integer | yes      | ID of specified user |
+
+Returns:
+
+- `201 OK` on success.
+- `404 User Not Found` if user cannot be found.
+- `403 Forbidden` when trying to block:
+  - A user that is blocked through LDAP.
+  - An internal user.
+
+## Unblock user
+
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed, GitLab Dedicated
+
+Unblocks the specified user. Available only for administrator.
+
+```plaintext
+POST /users/:id/unblock
+```
+
+Parameters:
+
+| Attribute  | Type    | Required | Description          |
+|------------|---------|----------|----------------------|
+| `id`       | integer | yes      | ID of specified user |
+
+Returns `201 OK` on success, `404 User Not Found` is user cannot be found or
+`403 Forbidden` when trying to unblock a user blocked by LDAP synchronization.
+
+## Deactivate user
+
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed, GitLab Dedicated
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/22257) in GitLab 12.4.
+
+Deactivates the specified user. Available only for administrator.
+
+```plaintext
+POST /users/:id/deactivate
+```
+
+Parameters:
+
+| Attribute  | Type    | Required | Description          |
+|------------|---------|----------|----------------------|
+| `id`       | integer | yes      | ID of specified user |
+
+Returns:
+
+- `201 OK` on success.
+- `404 User Not Found` if user cannot be found.
+- `403 Forbidden` when trying to deactivate a user that is:
+  - Blocked by administrator or by LDAP synchronization.
+  - Not [dormant](../administration/moderate_users.md#automatically-deactivate-dormant-users).
+  - Internal.
+
+## Activate user
+
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed, GitLab Dedicated
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/22257) in GitLab 12.4.
+
+Activates the specified user. Available only for administrator.
+
+```plaintext
+POST /users/:id/activate
+```
+
+Parameters:
+
+| Attribute  | Type    | Required | Description          |
+|------------|---------|----------|----------------------|
+| `id`       | integer | yes      | ID of specified user |
+
+Returns:
+
+- `201 OK` on success.
+- `404 User Not Found` if the user cannot be found.
+- `403 Forbidden` if the user cannot be activated because they are blocked by an administrator or by LDAP synchronization.
+
+## Ban user
+
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed, GitLab Dedicated
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/327354) in GitLab 14.3.
+
+Bans the specified user. Available only for administrator.
+
+```plaintext
+POST /users/:id/ban
+```
+
+Parameters:
+
+- `id` (required) - ID of specified user
+
+Returns:
+
+- `201 OK` on success.
+- `404 User Not Found` if user cannot be found.
+- `403 Forbidden` when trying to ban a user that is not active.
+
+## Unban user
+
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed, GitLab Dedicated
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/327354) in GitLab 14.3.
+
+Unbans the specified user. Available only for administrator.
+
+```plaintext
+POST /users/:id/unban
+```
+
+Parameters:
+
+- `id` (required) - ID of specified user
+
+Returns:
+
+- `201 OK` on success.
+- `404 User Not Found` if the user cannot be found.
+- `403 Forbidden` when trying to unban a user that is not banned.
+
 ## Get user contribution events
 
 See the [Events API documentation](events.md#get-user-contribution-events)
@@ -1936,6 +2079,92 @@ Example response:
       "last_used_at": "2017-03-24T09:44:21.722Z"
    }
 ]
+```
+
+## Approve user
+
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed, GitLab Dedicated
+
+Approves the specified user. Available only for administrators.
+
+```plaintext
+POST /users/:id/approve
+```
+
+Parameters:
+
+| Attribute  | Type    | Required | Description          |
+|------------|---------|----------|----------------------|
+| `id`       | integer | yes      | ID of specified user |
+
+```shell
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/users/42/approve"
+```
+
+Returns:
+
+- `201 Created` on success.
+- `404 User Not Found` if user cannot be found.
+- `403 Forbidden` if the user cannot be approved because they are blocked by an administrator or by LDAP synchronization.
+- `409 Conflict` if the user has been deactivated.
+
+Example Responses:
+
+```json
+{ "message": "Success" }
+```
+
+```json
+{ "message": "404 User Not Found" }
+```
+
+```json
+{ "message": "The user you are trying to approve is not pending approval" }
+```
+
+## Reject user
+
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed, GitLab Dedicated
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/339925) in GitLab 14.3.
+
+Rejects specified user that is [pending approval](../administration/moderate_users.md#users-pending-approval). Available only for administrators.
+
+```plaintext
+POST /users/:id/reject
+```
+
+Parameters:
+
+- `id` (required) - ID of specified user
+
+```shell
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/users/42/reject"
+```
+
+Returns:
+
+- `200 OK` on success.
+- `403 Forbidden` if not authenticated as an administrator.
+- `404 User Not Found` if user cannot be found.
+- `409 Conflict` if user is not pending approval.
+
+Example Responses:
+
+```json
+{ "message": "Success" }
+```
+
+```json
+{ "message": "404 User Not Found" }
+```
+
+```json
+{ "message": "User does not have a pending request" }
 ```
 
 ## Get an impersonation token of a user
@@ -2075,7 +2304,7 @@ POST /users/:user_id/personal_access_tokens
 | ------------ | ------- | -------- | ------------------------------------------------------------------------------------------------------------------------ |
 | `user_id`    | integer | yes      | ID of the user                                                                                                       |
 | `name`       | string  | yes      | Name of the personal access token                                                                                    |
-| `expires_at` | date    | no       | Expiration date of the access token in ISO format (`YYYY-MM-DD`). If no date is set, the expiration is set to the [maximum allowable lifetime of an access token](../user/profile/personal_access_tokens.md#access-token-expiration). |
+| `expires_at` | date    | no       | Expiration date of the access token in ISO format (`YYYY-MM-DD`). If no date is set, the expiration is set to the [maximum allowable lifetime of an access token](../user/profile/personal_access_tokens.md#when-personal-access-tokens-expire). |
 | `scopes`     | array   | yes      | Array of scopes of the personal access token. See [personal access token scopes](../user/profile/personal_access_tokens.md#personal-access-token-scopes) for possible values. |
 
 ```shell
@@ -2127,7 +2356,7 @@ POST /user/personal_access_tokens
 |--------------|--------|----------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `name`       | string | yes      | Name of the personal access token                                                                                                                                                                                                                                                                     |
 | `scopes`     | array  | yes      | Array of scopes of the personal access token. Possible values are `k8s_proxy`                                                                                                                                                                                                                         |
-| `expires_at` | array  | no       | Expiration date of the access token in ISO format (`YYYY-MM-DD`). If no date is set, the expiration is at the end of the current day. The expiration is subject to the [maximum allowable lifetime of an access token](../user/profile/personal_access_tokens.md#access-token-expiration). |
+| `expires_at` | array  | no       | Expiration date of the access token in ISO format (`YYYY-MM-DD`). If no date is set, the expiration is at the end of the current day. The expiration is subject to the [maximum allowable lifetime of an access token](../user/profile/personal_access_tokens.md#when-personal-access-tokens-expire). |
 
 ```shell
 curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" --data "name=mytoken" --data "scopes[]=k8s_proxy" "https://gitlab.example.com/api/v4/user/personal_access_tokens"
