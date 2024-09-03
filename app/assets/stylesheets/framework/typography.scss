@@ -829,6 +829,14 @@ h4 {
   background: $line-added-dark;
 }
 
+/**
+ * Link
+ *
+ */
+
+ a {
+  @apply gl-text-link;
+ }
 
 /**
  * form text input i.e. search bar, comments, forms, etc.

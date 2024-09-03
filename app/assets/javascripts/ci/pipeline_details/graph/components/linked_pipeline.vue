@@ -256,7 +256,7 @@ export default {
           </span>
           <div class="-gl-m-2 gl-truncate gl-p-2">
             <gl-link
-              class="gl-text-sm !gl-text-blue-500"
+              class="gl-text-sm !gl-text-link"
               :href="pipeline.path"
               data-testid="pipelineLink"
               >#{{ pipeline.id }}</gl-link

@@ -301,7 +301,7 @@ class ProjectPresenter < Gitlab::View::Presenter::Delegated
     if can_current_user_push_to_default_branch?
       new_file_path = empty_repo? ? ide_edit_path(project, default_branch_or_main) : project_new_blob_path(project, default_branch_or_main)
 
-      AnchorData.new(false, statistic_icon('plus', '!gl-text-blue-500 gl-mr-3') + _('New file'), new_file_path)
+      AnchorData.new(false, statistic_icon('plus', '!gl-text-link gl-mr-3') + _('New file'), new_file_path)
     end
   end
 

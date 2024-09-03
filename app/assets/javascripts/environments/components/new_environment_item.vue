@@ -200,7 +200,7 @@ export default {
         <gl-link
           v-gl-tooltip
           :href="environment.environmentPath"
-          class="gl-truncate gl-text-blue-500"
+          class="gl-truncate gl-text-link"
           :class="{ 'gl-font-bold': visible }"
           :title="name"
         >
