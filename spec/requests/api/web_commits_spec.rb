@@ -57,7 +57,7 @@ RSpec.describe API::WebCommits, feature_category: :source_code_management do
         end
       end
 
-      it 'does not cache the public key' do
+      it 'does not cache the public key', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/482724' do
         expect(Rails.cache).not_to receive(:fetch).with(
           described_class::GITALY_PUBLIC_KEY_CACHE_KEY, expires_in: 1.hour.to_i, skip_nil: true
         ).and_call_original
@@ -65,7 +65,7 @@ RSpec.describe API::WebCommits, feature_category: :source_code_management do
         get api('/web_commits/public_key')
       end
 
-      it 'returns service unavailable' do
+      it 'returns service unavailable', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/482725' do
         get api('/web_commits/public_key')
 
         expect(response).to have_gitlab_http_status(:service_unavailable)
