@@ -200,6 +200,18 @@ class NotifyPreview < ActionMailer::Preview
     end
   end
 
+  def gpg_key
+    @gpg_key ||= find_or_create_gpg_key
+  end
+
+  def find_or_create_gpg_key
+    GpgKey.last || GpgKeys::CreateService.new(user).execute
+  end
+
+  def new_gpg_key_email
+    Notify.new_gpg_key_email(gpg_key.id).message
+  end
+
   def pipeline_success_email
     Notify.pipeline_success_email(pipeline, pipeline.user.try(:email))
   end
