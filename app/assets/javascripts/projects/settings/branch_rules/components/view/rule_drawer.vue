@@ -55,11 +55,6 @@ export default {
       required: false,
       default: () => [],
     },
-    deployKeys: {
-      type: Array,
-      required: false,
-      default: () => [],
-    },
     title: {
       type: String,
       required: true,
@@ -78,7 +73,6 @@ export default {
     return {
       updatedGroups: this.groups,
       updatedUsers: this.users,
-      updatedDeployKeys: this.deployKeys,
       isAdminSelected: null,
       isMaintainersSelected: null,
       isDevelopersAndMaintainersSelected: null,
@@ -100,7 +94,6 @@ export default {
 
       this.updatedGroups = this.groups;
       this.updatedUsers = this.users;
-      this.updatedDeployKeys = this.deployKeys;
     },
   },
   methods: {
@@ -125,7 +118,6 @@ export default {
       const ruleEditRoles = [
         ...this.formatItemsData(this.updatedUsers, 'userId', 'User'), // eslint-disable-line @gitlab/require-i18n-strings
         ...this.formatItemsData(this.updatedGroups, 'groupId', 'Group'), // eslint-disable-line @gitlab/require-i18n-strings
-        ...this.formatItemsData(this.updatedDeployKeys, 'deployKeyId', 'DeployKey'),
       ];
       let ruleEditAccessLevels = [];
       if (this.isAdminSelected) {
@@ -161,9 +153,25 @@ export default {
     v-on="$listeners"
   >
     <template #title>
-      <h2 class="gl-my-0 gl-text-size-h2">{{ title }}</h2>
+      <h2 class="gl-mt-0 gl-text-size-h2">{{ title }}</h2>
     </template>
 
+    <template #header>
+      <div class="gl-flex gl-gap-3">
+        <gl-button
+          variant="confirm"
+          :disabled="!isRuleUpdated"
+          :loading="isLoading"
+          data-testid="save-allowed-to-merge"
+          @click="editRule()"
+        >
+          {{ $options.i18n.saveChanges }}
+        </gl-button>
+        <gl-button variant="confirm" category="secondary" @click="$emit('close')">
+          {{ $options.i18n.cancel }}
+        </gl-button>
+      </div>
+    </template>
     <template #default>
       <gl-form-group class="gl-border-none">
         <gl-form-checkbox v-model="isAdminSelected" @change="handleAccessLevelSelected">
@@ -201,20 +209,6 @@ export default {
           data-testid="groups-selector"
           @change="handleRuleDataUpdate('updatedGroups', $event)"
         />
-        <div class="gl-mt-5 gl-flex gl-gap-3">
-          <gl-button
-            variant="confirm"
-            :disabled="!isRuleUpdated"
-            :loading="isLoading"
-            data-testid="save-allowed-to-merge"
-            @click="editRule()"
-          >
-            {{ $options.i18n.saveChanges }}
-          </gl-button>
-          <gl-button variant="confirm" category="secondary" @click="$emit('close')">
-            {{ $options.i18n.cancel }}
-          </gl-button>
-        </div>
       </gl-form-group>
     </template>
   </gl-drawer>

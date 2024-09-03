@@ -6,38 +6,26 @@ RSpec.shared_examples 'desired sharding key backfill job' do
       sbom_occurrences_vulnerabilities: {
         sbom_occurrences: 'https://gitlab.com/groups/gitlab-org/-/epics/14116#identified-cross-joins'
       },
-      vulnerability_occurrence_identifiers: {
-        vulnerability_occurrences: 'https://gitlab.com/gitlab-org/gitlab/-/issues/480354'
-      },
-      vulnerability_occurrence_pipelines: {
-        vulnerability_occurrences: 'https://gitlab.com/gitlab-org/gitlab/-/issues/480354'
-      },
-      vulnerability_merge_request_links: {
-        vulnerabilities: 'https://gitlab.com/gitlab-org/gitlab/-/issues/475058'
-      },
       vulnerability_finding_evidences: {
-        vulnerability_occurrences: 'https://gitlab.com/gitlab-org/gitlab/-/issues/480354'
+        vulnerability_occurrences: 'https://gitlab.com/groups/gitlab-org/-/epics/14116#identified-cross-joins'
       },
       vulnerability_finding_links: {
-        vulnerability_occurrences: 'https://gitlab.com/gitlab-org/gitlab/-/issues/480354'
+        vulnerability_occurrences: 'https://gitlab.com/groups/gitlab-org/-/epics/14116#identified-cross-joins'
       },
       vulnerability_finding_signatures: {
-        vulnerability_occurrences: 'https://gitlab.com/gitlab-org/gitlab/-/issues/480354'
+        vulnerability_occurrences: 'https://gitlab.com/groups/gitlab-org/-/epics/14116#identified-cross-joins'
       },
       vulnerability_flags: {
-        vulnerability_occurrences: 'https://gitlab.com/gitlab-org/gitlab/-/issues/480354'
+        vulnerability_occurrences: 'https://gitlab.com/gitlab-org/gitlab/-/issues/473014'
       },
-      dast_site_validations: { dast_site_tokens: 'https://gitlab.com/gitlab-org/gitlab/-/issues/474985' },
-      dast_site_profile_secret_variables: {
-        dast_site_profiles: 'https://gitlab.com/gitlab-org/gitlab/-/issues/480014'
-      },
-      dast_site_profiles_builds: { dast_site_profiles: 'https://gitlab.com/gitlab-org/gitlab/-/issues/480014' }
+      dast_site_validations: { dast_site_tokens: 'https://gitlab.com/gitlab-org/gitlab/-/issues/474985' }
     }
   end
 
   let!(:connection) { table(batch_table).connection }
   let!(:starting_id) { table(batch_table).pluck(:id).min }
   let!(:end_id) { table(batch_table).pluck(:id).max }
+
   let!(:migration) do
     described_class.new(
       start_id: starting_id,

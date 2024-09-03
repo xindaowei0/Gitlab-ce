@@ -560,20 +560,17 @@ export default {
         :is-hidden="isHidden"
         :is-imported="isImported"
         :is-locked="isLocked"
-        :issuable-state="issuableStatus"
+        :issuable-status="issuableStatus"
         :issuable-type="issuableType"
         :show="isStickyHeaderShowing"
         :title="state.titleText"
-        :duplicated-to-issue-url="duplicatedToIssueUrl"
-        :moved-to-issue-url="movedToIssueUrl"
-        :promoted-to-epic-url="promotedToEpicUrl"
         @hide="hideStickyHeader"
         @show="showStickyHeader"
       />
 
       <slot name="header">
         <issue-header
-          class="gl-mt-2 gl-p-0"
+          class="gl-p-0 gl-mt-2"
           :class="headerClasses"
           :author="author"
           :confidential="isConfidential"
