@@ -33,7 +33,7 @@ For example, your generated `.gitmodules` configuration might look like the foll
 ```ini
 [submodule "project"]
   path = project
-  url = git@gitlab.com:group/project.git
+  url = git@gitlab.com:secret-group/project.git
 ```
 
 In this case, use the [`GIT_SUBMODULE_FORCE_HTTPS`](runners/configure_runners.md#rewrite-submodule-urls-to-https) variable
@@ -44,7 +44,7 @@ Alternatively, if you also use HTTPS locally, you can configure an HTTPS URL:
 ```ini
 [submodule "project"]
   path = project
-  url = https://gitlab.com/group/project.git
+  url = https://gitlab.com/secret-group/project.git
 ```
 
 You do not need to configure additional variables in this case, but you need to use a
@@ -118,7 +118,7 @@ To make submodules work correctly in CI/CD jobs:
 
 If you use the [`CI_JOB_TOKEN`](jobs/ci_job_token.md) to clone a submodule in a
 pipeline job, the user executing the job must be assigned to a role that has
-[permission](../user/permissions.md#cicd) to trigger a pipeline
+[permission](../user/permissions.md#gitlab-cicd-permissions) to trigger a pipeline
 in the upstream submodule project. Additionally, [CI/CD job token access](jobs/ci_job_token.md#control-job-token-access-to-your-project) must be properly configured in the upstream submodule project.
 
 ## Troubleshooting

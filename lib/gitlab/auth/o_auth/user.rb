@@ -29,9 +29,8 @@ module Gitlab
 
         attr_reader :auth_hash
 
-        def initialize(auth_hash, user_params = {})
+        def initialize(auth_hash)
           self.auth_hash = auth_hash
-          @user_params = user_params
           update_profile
           add_or_update_user_identities
         end
@@ -246,8 +245,7 @@ module Gitlab
             email: email,
             password: auth_hash.password,
             password_confirmation: auth_hash.password,
-            password_automatically_set: true,
-            organization_id: @user_params[:organization_id]
+            password_automatically_set: true
           }
         end
 
@@ -282,7 +280,7 @@ module Gitlab
 
           if creating_linked_ldap_user?
             metadata.set_attribute_synced(:name, true) if gl_user.name == ldap_person.name
-            metadata.set_attribute_synced(:email, true) if gl_user.email.downcase == ldap_person.email&.first&.downcase
+            metadata.set_attribute_synced(:email, true) if gl_user.email == ldap_person.email&.first
             metadata.provider = ldap_person.provider
           end
         end

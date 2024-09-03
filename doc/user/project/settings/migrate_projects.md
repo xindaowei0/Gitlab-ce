@@ -35,7 +35,7 @@ Prerequisites:
 
   - Update the package scope with the new root namespace path, and publish it again to the project.
   - Republish the package to the project without updating the root namespace path, which causes the package to no longer follow the naming convention.
-    If you republish the package without updating the root namespace path, it will not be available for the [instance endpoint](../../../user/packages/npm_registry/index.md#install-from-an-instance).
+    If you republish the package without updating the root namespace path, it will not be available at the [instance level endpoint](../../../user/packages/npm_registry/index.md#install-from-the-instance-level).
 
 To transfer a project:
 
@@ -52,9 +52,9 @@ NOTE:
 If you are an administrator, you can also use the [administration interface](../../../administration/admin_area.md#administering-projects)
 to move any project to any namespace.
 
-## Transferring a GitLab.com project to a different subscription tier
+## Transferring a GitLab SaaS project to a different subscription tier
 
-When you transfer a project from a namespace licensed for GitLab.com Premium or Ultimate to GitLab Free:
+When you transfer a project from a namespace licensed for GitLab SaaS Premium or Ultimate to GitLab Free:
 
 - [Project access tokens](../../../user/project/settings/project_access_tokens.md) are revoked.
 - [Pipeline subscriptions](../../../ci/pipelines/index.md#trigger-a-pipeline-when-an-upstream-project-is-rebuilt)

@@ -1,11 +1,8 @@
 <script>
 import { GlTabs, GlTab, GlBadge, GlSprintf } from '@gitlab/ui';
 import { __ } from '~/locale';
-import {
-  PROJECT_DASHBOARD_TABS,
-  CONTRIBUTED_TAB,
-  CUSTOM_DASHBOARD_ROUTE_NAMES,
-} from 'ee_else_ce/projects/your_work/constants';
+import { joinPaths, updateHistory, pathSegments } from '~/lib/utils/url_utility';
+import { PROJECT_DASHBOARD_TABS, CONTRIBUTED_TAB } from 'ee_else_ce/projects/your_work/constants';
 
 export default {
   name: 'YourWorkProjectsApp',
@@ -21,7 +18,7 @@ export default {
   },
   data() {
     return {
-      activeTabIndex: this.initActiveTabIndex(),
+      activeTabIndex: 0,
     };
   },
   computed: {
@@ -29,11 +26,21 @@ export default {
       return PROJECT_DASHBOARD_TABS.map((tab) => ({ ...tab, count: 0 }));
     },
   },
+  created() {
+    this.getTabFromUrl();
+  },
   methods: {
-    initActiveTabIndex() {
-      return CUSTOM_DASHBOARD_ROUTE_NAMES.includes(this.$route.name)
-        ? 0
-        : PROJECT_DASHBOARD_TABS.findIndex((tab) => tab.value === this.$route.name);
+    getTabFromUrl() {
+      const tab = pathSegments(window.location)?.pop();
+      const tabIndex = PROJECT_DASHBOARD_TABS.findIndex(({ value }) => value === tab);
+
+      this.activeTabIndex = tabIndex > 0 ? tabIndex : 0;
+    },
+    setTabInUrl() {
+      const tab = PROJECT_DASHBOARD_TABS[this.activeTabIndex] || CONTRIBUTED_TAB;
+      const url = joinPaths(gon.relative_url_root || '/', `/dashboard/projects/${tab.value}`);
+
+      updateHistory({ url, replace: true });
     },
     onTabUpdate(index) {
       // This return will prevent us overwriting the root `/` and `/dashboard/projects` paths
@@ -41,9 +48,7 @@ export default {
       if (index === this.activeTabIndex) return;
 
       this.activeTabIndex = index;
-
-      const tab = PROJECT_DASHBOARD_TABS[index] || CONTRIBUTED_TAB;
-      this.$router.push({ name: tab.value });
+      this.setTabInUrl();
     },
   },
 };
@@ -51,7 +56,7 @@ export default {
 
 <template>
   <div>
-    <h1 class="page-title gl-mt-5 gl-text-size-h-display">{{ $options.i18n.heading }}</h1>
+    <h1 class="page-title gl-font-size-h-display gl-mt-5">{{ $options.i18n.heading }}</h1>
 
     <gl-tabs :value="activeTabIndex" @input="onTabUpdate">
       <gl-tab v-for="tab in formattedTabs" :key="tab.text">

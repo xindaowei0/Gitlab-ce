@@ -43,6 +43,22 @@ FactoryBot.define do
       end
     end
 
+    factory :helm_package do
+      sequence(:name) { |n| "package-#{n}" }
+      sequence(:version) { |n| "v1.0.#{n}" }
+      package_type { :helm }
+
+      transient do
+        without_package_files { false }
+      end
+
+      after :create do |package, evaluator|
+        unless evaluator.without_package_files
+          create :helm_package_file, package: package
+        end
+      end
+    end
+
     factory :npm_package do
       sequence(:name) { |n| "@#{project.root_namespace.path}/package-#{n}" }
       sequence(:version) { |n| "1.0.#{n}" }
@@ -139,9 +155,7 @@ FactoryBot.define do
       end
     end
 
-    # TODO: Remove with the rollout of the FF generic_extract_generic_package_model
-    # https://gitlab.com/gitlab-org/gitlab/-/issues/479933
-    factory :generic_package_legacy do
+    factory :generic_package do
       sequence(:name) { |n| "generic-package-#{n}" }
       version { '1.0.0' }
       package_type { :generic }

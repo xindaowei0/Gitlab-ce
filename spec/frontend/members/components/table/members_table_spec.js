@@ -104,7 +104,7 @@ describe('MembersTable', () => {
       ${'source'}     | ${'Source'}     | ${memberMock}      | ${MemberSource}
       ${'invited'}    | ${'Invited'}    | ${invite}          | ${CreatedAt}
       ${'requested'}  | ${'Requested'}  | ${accessRequest}   | ${CreatedAt}
-      ${'maxRole'}    | ${'Role'}       | ${memberCanUpdate} | ${MaxRole}
+      ${'maxRole'}    | ${'Max role'}   | ${memberCanUpdate} | ${MaxRole}
       ${'expiration'} | ${'Expiration'} | ${memberMock}      | ${ExpirationDatepicker}
       ${'activity'}   | ${'Activity'}   | ${memberMock}      | ${MemberActivity}
     `('$label field', ({ field, label, member, expectedComponent }) => {
@@ -124,7 +124,7 @@ describe('MembersTable', () => {
       });
     });
 
-    describe('Role column', () => {
+    describe('Max role column', () => {
       const createMaxRoleComponent = (member = memberMock) => {
         createComponent({ members: [member], tableFields: ['maxRole'] });
       };
@@ -262,7 +262,10 @@ describe('MembersTable', () => {
 
       it('passes correct props to `MemberSource` component', () => {
         expect(wrapper.findComponent(MemberSource).props()).toMatchObject({
-          member: privateGroup,
+          memberSource: {},
+          isDirectMember: true,
+          isSharedWithGroupPrivate: true,
+          createdBy: null,
         });
       });
     });
@@ -306,15 +309,12 @@ describe('MembersTable', () => {
         expect(findRoleDetailsDrawer().props('member')).toBe(null);
       });
 
-      it.each([true, false])(
-        'enables/disables role button when drawer busy state is %s',
-        async (busy) => {
-          findRoleDetailsDrawer().vm.$emit('busy', busy);
-          await nextTick();
+      it('disables role button when drawer is busy', async () => {
+        findRoleDetailsDrawer().vm.$emit('busy', true);
+        await nextTick();
 
-          expect(findRoleButton().props('disabled')).toBe(busy);
-        },
-      );
+        expect(findRoleButton().props('disabled')).toBe(true);
+      });
     });
   });
 

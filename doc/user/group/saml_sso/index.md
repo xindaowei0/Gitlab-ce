@@ -43,7 +43,7 @@ To set up SSO with Azure as your identity provider:
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings > SAML SSO**.
 1. Note the information on this page.
-1. Go to Azure, [create a non-gallery application](https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/overview-application-gallery#create-your-own-application), and [configure SSO for an application](https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/add-application-portal-setup-sso). The following GitLab settings correspond to the Azure fields.
+1. Go to Azure and [follow the instructions for configuring SSO for an application](https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/add-application-portal-setup-sso). The following GitLab settings correspond to the Azure fields.
 
    | GitLab setting                           | Azure field                                    |
    | -----------------------------------------| ---------------------------------------------- |
@@ -261,8 +261,6 @@ After you set up your identity provider to work with GitLab, you must configure 
      as the default membership role.
 1. Select the **Enable SAML authentication for this group** checkbox.
 1. Optional. Select:
-   - In GitLab 17.4 and later, **Disable password authentication for enterprise users**.
-     For more information, see the [Disable password authentication for enterprise users documentation](#disable-password-authentication-for-enterprise-users).
    - **Enforce SSO-only authentication for web activity for this group**.
    - **Enforce SSO-only authentication for Git activity for this group**.
      For more information, see the [SSO enforcement documentation](#sso-enforcement).
@@ -418,31 +416,6 @@ automatically confirms user accounts. Users still receive an
 - The user is provisioned with SAML or SCIM.
 - The user has an email address that belongs to the verified domain.
 
-### Disable password authentication for enterprise users
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/373718) in GitLab 17.4.
-
-Prerequisites:
-
-- You must have the Owner role for the group that the enterprise user belongs to.
-- The group SSO must be enabled.
-
-You can disable password authentication for the group's [enterprise users](../../enterprise_user/index.md).
-This stops enterprise users from using their username and password to authenticate.
-Instead, these users can do either of the following:
-
-- Use the group's SAML IdP to authenticate with GitLab web UI.
-- Use a personal access token to authenticate with GitLab API and Git using HTTP Basic Authentication, [unless personal access token use is disabled](../../../user/profile/personal_access_tokens.md#disable-personal-access-tokens-for-enterprise-users).
-
-This applies even if an enterprise user is also an administrator of the group.
-
-To disable password authentication for enterprise users:
-
-1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings > SAML SSO**.
-1. Under **Configuration**, select **Disable password authentication for enterprise users**.
-1. Select **Save changes**.
-
 ### Block user access
 
 To rescind a user's access to the group when only SAML SSO is configured, either:
@@ -508,7 +481,7 @@ SSO is enforced as follows:
 | Public                   | Off                 | Enforced             | Not enforced            | Not enforced                |
 | Public                   | On                  | Enforced             | Enforced                | Not enforced                |
 
-An [issue exists](https://gitlab.com/gitlab-org/gitlab/-/issues/297389) to add a similar SSO requirement for API activity. Until this requirement is added, you can use features that rely on APIs without an active SSO session.
+An [issue exists](https://gitlab.com/gitlab-org/gitlab/-/issues/297389) to add a similar SSO requirement for API activity.
 
 ### SSO-only for web activity enforcement
 

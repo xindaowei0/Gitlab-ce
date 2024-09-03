@@ -2105,42 +2105,6 @@ Example response:
 }
 ```
 
-## List a project's invited groups
-
-Get a list of invited groups in the given project. When accessed without authentication, only public invited groups are returned.
-This endpoint is rate-limited to 60 requests per minute per user (for authenticated users) or IP (for unauthenticated users).
-
-By default, this request returns 20 results at a time because the API results [are paginated](rest/index.md#pagination).
-
-Parameters:
-
-| Attribute                             | Type              | Required | Description |
-| ------------------------------------- | ----------------- | -------- | ---------- |
-| `id`                                  | integer/string    | yes      | The ID or [URL-encoded path of the group](rest/index.md#namespaced-path-encoding) owned by the authenticated user |
-| `search`                              | string            | no       | Return the list of authorized groups matching the search criteria |
-| `min_access_level`                    | integer           | no       | Limit to groups where current user has at least the specified [role (`access_level`)](members.md#roles) |
-| `relation`                            | array of strings  | no       | Filter the groups by relation (direct or inherited) |
-| `with_custom_attributes`              | boolean           | no       | Include [custom attributes](custom_attributes.md) in response (administrators only) |
-
-```plaintext
-GET /projects/:id/invited_groups
-```
-
-Example response:
-
-```json
-[
-  {
-    "id": 35,
-    "web_url": "https://gitlab.example.com/groups/twitter",
-    "name": "Twitter",
-    "avatar_url": null,
-    "full_name": "Twitter",
-    "full_path": "twitter"
-  }
-]
-```
-
 ## Unstar a project
 
 Unstars a given project. Returns status code `304` if the project is not starred.
@@ -2607,7 +2571,7 @@ This endpoint:
   [default deletion delay](../administration/settings/visibility_and_access_controls.md#deletion-protection).
 
 WARNING:
-The option to delete projects immediately from deletion protection settings in the **Admin** area was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/389557) in GitLab 15.9 and removed in GitLab 16.0.
+The option to delete projects immediately from deletion protection settings in the Admin area was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/389557) in GitLab 15.9 and removed in GitLab 16.0.
 
 ```plaintext
 DELETE /projects/:id
@@ -2642,8 +2606,6 @@ Markdown uploads are files uploaded to a project that can be referenced in Markd
 ### Upload a file
 
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/112450) in GitLab 15.10. Feature flag `enforce_max_attachment_size_upload_api` removed.
-> - `full_path` response attribute pattern [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/150939) in GitLab 17.1.
-> - `id` attribute [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/161160) in GitLab 17.3.
 
 Uploads a file to the specified project to be used in an issue or merge request
 description, or a comment.
@@ -2671,16 +2633,16 @@ Returned object:
 
 ```json
 {
-  "id": 5,
   "alt": "dk",
   "url": "/uploads/66dbcd21ec5d24ed6ea225176098d52b/dk.png",
-  "full_path": "/-/project/1234/uploads/66dbcd21ec5d24ed6ea225176098d52b/dk.png",
+  "full_path": "/namespace1/project1/uploads/66dbcd21ec5d24ed6ea225176098d52b/dk.png",
   "markdown": "![dk](/uploads/66dbcd21ec5d24ed6ea225176098d52b/dk.png)"
 }
 ```
 
-The returned `full_path` is the absolute path to the file.
-The returned `url` can be used in Markdown contexts. The link is expanded when the format in `markdown` is used.
+The returned `url` is relative to the project path. The returned `full_path` is
+the absolute path to the file. In Markdown contexts, the link is expanded when
+the format in `markdown` is used.
 
 ### List uploads
 
@@ -2874,10 +2836,10 @@ curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://git
 
 Import members from another project.
 
-If the importing member's role for the target project is:
+If the importing member's role in the target project is:
 
-- Maintainer, then members with the Owner role for the source project are imported with the Maintainer role.
-- Owner, then members with the Owner role for the source project are imported with the Owner role.
+- Maintainer, then members with the Owner role in the source project are imported with the Maintainer role.
+- Owner, then members with the Owner role in the source project are imported with the Owner role.
 
 ```plaintext
 POST /projects/:id/import_project_members/:project_id
@@ -2929,10 +2891,6 @@ When there is a system error (`404` and `422` HTTP status codes):
 
 Also called project hooks and webhooks. These are different for [system hooks](system_hooks.md)
 that are system-wide.
-
-Prerequisites:
-
-- You must be an administrator or have at least the Maintainer role for the project.
 
 ### List project hooks
 
@@ -2992,298 +2950,6 @@ GET /projects/:id/hooks/:hook_id
       "key": "Authorization"
     }
   ]
-}
-```
-
-### Get project hook events
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/151048) in GitLab 17.3.
-
-Get a list of events for a specific project hook in the past 7 days from start date.
-
-```plaintext
-GET /projects/:id/hooks/:hook_id/events
-```
-
-| Attribute | Type              | Required | Description                                                                                                                                                                                 |
-|-----------|-------------------|----------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `hook_id` | integer           | Yes      | The ID of a project hook.                                                                                                                                                                   |
-| `id`      | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding).                                                                                                        |
- | `status` | integer or string | No | The response status code of the events, for example: `200` or `500`. You can search by status category: `successful` (200-299), `client_failure` (400-499), and `server_failure` (500-599). |
-| `page`             | integer | No | Page to retrieve. Defaults to `1`.                      |
-| `per_page`         | integer | No | Number of records to return per page. Defaults to `20`. |
-
-```json
-[
-  {
-    "id": 1,
-    "url": "https://example.net/",
-    "trigger": "push_hooks",
-    "request_headers": {
-      "Content-Type": "application/json",
-      "User-Agent": "GitLab/17.1.0-pre",
-      "Idempotency-Key": "3a427872-00df-429c-9bc9-a9475de2efe4",
-      "X-Gitlab-Event": "Push Hook",
-      "X-Gitlab-Webhook-UUID": "3c5c0404-c866-44bc-a5f6-452bb1bfc76e",
-      "X-Gitlab-Instance": "https://gitlab.example.com",
-      "X-Gitlab-Event-UUID": "9cebe914-4827-408f-b014-cfa23a47a35f",
-      "X-Gitlab-Token": "[REDACTED]"
-    },
-    "request_data": {
-      "object_kind": "push",
-      "event_name": "push",
-      "before": "468abc807a2b2572f43e72c743b76cee6db24025",
-      "after": "f15b32277d2c55c6c595845a87109b09c913c556",
-      "ref": "refs/heads/master",
-      "ref_protected": true,
-      "checkout_sha": "f15b32277d2c55c6c595845a87109b09c913c556",
-      "message": null,
-      "user_id": 1,
-      "user_name": "Administrator",
-      "user_username": "root",
-      "user_email": null,
-      "user_avatar": "https://www.gravatar.com/avatar/13efe0d4559475ba84ecc802061febbdea6e224fcbffd7ec7da9cd431845299c?s=80&d=identicon",
-      "project_id": 7,
-      "project": {
-        "id": 7,
-        "name": "Flight",
-        "description": "Incidunt ea ab officia a veniam.",
-        "web_url": "https://gitlab.example.com/flightjs/Flight",
-        "avatar_url": null,
-        "git_ssh_url": "ssh://git@gitlab.example.com:2222/flightjs/Flight.git",
-        "git_http_url": "https://gitlab.example.com/flightjs/Flight.git",
-        "namespace": "Flightjs",
-        "visibility_level": 10,
-        "path_with_namespace": "flightjs/Flight",
-        "default_branch": "master",
-        "ci_config_path": null,
-        "homepage": "https://gitlab.example.com/flightjs/Flight",
-        "url": "ssh://git@gitlab.example.com:2222/flightjs/Flight.git",
-        "ssh_url": "ssh://git@gitlab.example.com:2222/flightjs/Flight.git",
-        "http_url": "https://gitlab.example.com/flightjs/Flight.git"
-      },
-      "commits": [
-        {
-          "id": "f15b32277d2c55c6c595845a87109b09c913c556",
-          "message": "v1.5.2\n",
-          "title": "v1.5.2",
-          "timestamp": "2017-06-19T14:39:53-07:00",
-          "url": "https://gitlab.example.com/flightjs/Flight/-/commit/f15b32277d2c55c6c595845a87109b09c913c556",
-          "author": {
-            "name": "Andrew Lunny",
-            "email": "[REDACTED]"
-          },
-          "added": [],
-          "modified": [
-            "package.json"
-          ],
-          "removed": []
-        },
-        {
-          "id": "8749d49930866a4871fa086adbd7d2057fcc3ebb",
-          "message": "Merge pull request #378 from flightjs/alunny/publish_lib\n\npublish lib and index to npm",
-          "title": "Merge pull request #378 from flightjs/alunny/publish_lib",
-          "timestamp": "2017-06-16T10:26:39-07:00",
-          "url": "https://gitlab.example.com/flightjs/Flight/-/commit/8749d49930866a4871fa086adbd7d2057fcc3ebb",
-          "author": {
-            "name": "angus croll",
-            "email": "[REDACTED]"
-          },
-          "added": [],
-          "modified": [
-            "package.json"
-          ],
-          "removed": []
-        },
-        {
-          "id": "468abc807a2b2572f43e72c743b76cee6db24025",
-          "message": "publish lib and index to npm\n",
-          "title": "publish lib and index to npm",
-          "timestamp": "2017-06-16T10:23:04-07:00",
-          "url": "https://gitlab.example.com/flightjs/Flight/-/commit/468abc807a2b2572f43e72c743b76cee6db24025",
-          "author": {
-            "name": "Andrew Lunny",
-            "email": "[REDACTED]"
-          },
-          "added": [],
-          "modified": [
-            "package.json"
-          ],
-          "removed": []
-        }
-      ],
-      "total_commits_count": 3,
-      "push_options": {},
-      "repository": {
-        "name": "Flight",
-        "url": "ssh://git@gitlab.example.com:2222/flightjs/Flight.git",
-        "description": "Incidunt ea ab officia a veniam.",
-        "homepage": "https://gitlab.example.com/flightjs/Flight",
-        "git_http_url": "https://gitlab.example.com/flightjs/Flight.git",
-        "git_ssh_url": "ssh://git@gitlab.example.com:2222/flightjs/Flight.git",
-        "visibility_level": 10
-      }
-    },
-    "response_headers": {
-      "Date": "Sun, 26 May 2024 03:03:17 GMT",
-      "Content-Type": "application/json; charset=utf-8",
-      "Content-Length": "16",
-      "Connection": "close",
-      "X-Powered-By": "Express",
-      "Access-Control-Allow-Origin": "*",
-      "X-Pd-Status": "sent to primary"
-    },
-    "response_body": "{\"success\":true}",
-    "execution_duration": 1.0906479999999874,
-    "response_status": "200"
-  },
-  {
-    "id": 2,
-    "url": "https://example.net/",
-    "trigger": "push_hooks",
-    "request_headers": {
-      "Content-Type": "application/json",
-      "User-Agent": "GitLab/17.1.0-pre",
-      "Idempotency-Key": "7c6e0583-49f2-4dc5-a50b-4c0bcf3c1b27",
-      "X-Gitlab-Event": "Push Hook",
-      "X-Gitlab-Webhook-UUID": "a753eedb-1d72-4549-9ca7-eac8ea8e50dd",
-      "X-Gitlab-Instance": "https://gitlab.example.com",
-      "X-Gitlab-Event-UUID": "842d7c3e-3114-4396-8a95-66c084d53cb1",
-      "X-Gitlab-Token": "[REDACTED]"
-    },
-    "request_data": {
-      "object_kind": "push",
-      "event_name": "push",
-      "before": "468abc807a2b2572f43e72c743b76cee6db24025",
-      "after": "f15b32277d2c55c6c595845a87109b09c913c556",
-      "ref": "refs/heads/master",
-      "ref_protected": true,
-      "checkout_sha": "f15b32277d2c55c6c595845a87109b09c913c556",
-      "message": null,
-      "user_id": 1,
-      "user_name": "Administrator",
-      "user_username": "root",
-      "user_email": null,
-      "user_avatar": "https://www.gravatar.com/avatar/13efe0d4559475ba84ecc802061febbdea6e224fcbffd7ec7da9cd431845299c?s=80&d=identicon",
-      "project_id": 7,
-      "project": {
-        "id": 7,
-        "name": "Flight",
-        "description": "Incidunt ea ab officia a veniam.",
-        "web_url": "https://gitlab.example.com/flightjs/Flight",
-        "avatar_url": null,
-        "git_ssh_url": "ssh://git@gitlab.example.com:2222/flightjs/Flight.git",
-        "git_http_url": "https://gitlab.example.com/flightjs/Flight.git",
-        "namespace": "Flightjs",
-        "visibility_level": 10,
-        "path_with_namespace": "flightjs/Flight",
-        "default_branch": "master",
-        "ci_config_path": null,
-        "homepage": "https://gitlab.example.com/flightjs/Flight",
-        "url": "ssh://git@gitlab.example.com:2222/flightjs/Flight.git",
-        "ssh_url": "ssh://git@gitlab.example.com:2222/flightjs/Flight.git",
-        "http_url": "https://gitlab.example.com/flightjs/Flight.git"
-      },
-      "commits": [
-        {
-          "id": "f15b32277d2c55c6c595845a87109b09c913c556",
-          "message": "v1.5.2\n",
-          "title": "v1.5.2",
-          "timestamp": "2017-06-19T14:39:53-07:00",
-          "url": "https://gitlab.example.com/flightjs/Flight/-/commit/f15b32277d2c55c6c595845a87109b09c913c556",
-          "author": {
-            "name": "Andrew Lunny",
-            "email": "[REDACTED]"
-          },
-          "added": [],
-          "modified": [
-            "package.json"
-          ],
-          "removed": []
-        },
-        {
-          "id": "8749d49930866a4871fa086adbd7d2057fcc3ebb",
-          "message": "Merge pull request #378 from flightjs/alunny/publish_lib\n\npublish lib and index to npm",
-          "title": "Merge pull request #378 from flightjs/alunny/publish_lib",
-          "timestamp": "2017-06-16T10:26:39-07:00",
-          "url": "https://gitlab.example.com/flightjs/Flight/-/commit/8749d49930866a4871fa086adbd7d2057fcc3ebb",
-          "author": {
-            "name": "angus croll",
-            "email": "[REDACTED]"
-          },
-          "added": [],
-          "modified": [
-            "package.json"
-          ],
-          "removed": []
-        },
-        {
-          "id": "468abc807a2b2572f43e72c743b76cee6db24025",
-          "message": "publish lib and index to npm\n",
-          "title": "publish lib and index to npm",
-          "timestamp": "2017-06-16T10:23:04-07:00",
-          "url": "https://gitlab.example.com/flightjs/Flight/-/commit/468abc807a2b2572f43e72c743b76cee6db24025",
-          "author": {
-            "name": "Andrew Lunny",
-            "email": "[REDACTED]"
-          },
-          "added": [],
-          "modified": [
-            "package.json"
-          ],
-          "removed": []
-        }
-      ],
-      "total_commits_count": 3,
-      "push_options": {},
-      "repository": {
-        "name": "Flight",
-        "url": "ssh://git@gitlab.example.com:2222/flightjs/Flight.git",
-        "description": "Incidunt ea ab officia a veniam.",
-        "homepage": "https://gitlab.example.com/flightjs/Flight",
-        "git_http_url": "https://gitlab.example.com/flightjs/Flight.git",
-        "git_ssh_url": "ssh://git@gitlab.example.com:2222/flightjs/Flight.git",
-        "visibility_level": 10
-      }
-    },
-    "response_headers": {
-      "Date": "Sun, 26 May 2024 03:03:19 GMT",
-      "Content-Type": "application/json; charset=utf-8",
-      "Content-Length": "16",
-      "Connection": "close",
-      "X-Powered-By": "Express",
-      "Access-Control-Allow-Origin": "*",
-      "X-Pd-Status": "sent to primary"
-    },
-    "response_body": "{\"success\":true}",
-    "execution_duration": 1.0716120000000728,
-    "response_status": "200"
-  }
-]
-```
-
-### Resend project hook event
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/151130) in GitLab 17.4.
-
-Resends a specific hook event.
-
-This endpoint has a rate limit of five requests per minute for each hook and authenticated user.
-To disable this limit on self-managed GitLab and GitLab Dedicated, an administrator can
-[disable the feature flag](../administration/feature_flags.md) named `web_hook_event_resend_api_endpoint_rate_limit`.
-
-```plaintext
-POST /projects/:id/hooks/:hook_id/events/:hook_event_id/resend
-```
-
-| Attribute | Type             | Required | Description              |
-|-----------|------------------|----------|--------------------------|
-| `hook_id` | integer          | Yes      | The ID of a project hook. |
-| `hook_event_id`      | integer | Yes      | The ID of a hook event. |
-
-```json
-{
-  "response_status": 200
 }
 ```
 

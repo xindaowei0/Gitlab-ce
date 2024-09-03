@@ -1,6 +1,5 @@
 import axios from 'axios';
 import { uploadModel } from '~/ml/model_registry/services/upload_model';
-import { HTTP_STATUS_OK } from '~/lib/utils/http_status';
 
 describe('uploadModel', () => {
   const importPath = 'some/path';
@@ -12,7 +11,7 @@ describe('uploadModel', () => {
   let axiosMock;
   beforeEach(() => {
     axiosMock = jest.spyOn(axios, 'put');
-    axiosMock.mockImplementation(() => Promise.resolve({ status: HTTP_STATUS_OK }));
+    axiosMock.mockImplementation(() => Promise.resolve({ status: 200 }));
   });
 
   afterEach(() => {
@@ -23,7 +22,11 @@ describe('uploadModel', () => {
     await uploadModel({ importPath, file, maxAllowedFileSize });
 
     expect(axiosMock).toHaveBeenCalledTimes(1);
-    expect(axiosMock).toHaveBeenCalledWith(baseFilePath, file, { onUploadProgress: undefined });
+    expect(axiosMock).toHaveBeenCalledWith(baseFilePath, expect.any(FormData), {
+      headers: expect.objectContaining({
+        'Content-Type': 'multipart/form-data',
+      }),
+    });
   });
 
   it('should upload a with a subfolder', async () => {
@@ -33,7 +36,11 @@ describe('uploadModel', () => {
     await uploadModel({ importPath, file, subfolder, maxAllowedFileSize });
 
     expect(axiosMock).toHaveBeenCalledTimes(1);
-    expect(axiosMock).toHaveBeenCalledWith(filePath, file, { onUploadProgress: undefined });
+    expect(axiosMock).toHaveBeenCalledWith(filePath, expect.any(FormData), {
+      headers: expect.objectContaining({
+        'Content-Type': 'multipart/form-data',
+      }),
+    });
   });
 
   it('should not upload when the subfolder contains spaces', async () => {
@@ -62,6 +69,9 @@ describe('uploadModel', () => {
     const onUploadProgress = jest.fn();
     await uploadModel({ importPath, file, maxAllowedFileSize, onUploadProgress });
 
-    expect(axiosMock).toHaveBeenCalledWith(baseFilePath, file, { onUploadProgress });
+    expect(axiosMock).toHaveBeenCalledWith(baseFilePath, expect.any(FormData), {
+      headers: expect.any(Object),
+      onUploadProgress,
+    });
   });
 });

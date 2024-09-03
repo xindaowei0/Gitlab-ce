@@ -1,52 +1,42 @@
 <script>
-import { GlAlert } from '@gitlab/ui';
+import { GlToggle } from '@gitlab/ui';
 import { sprintf, s__ } from '~/locale';
-import { createAlert } from '~/alert';
-import CrudComponent from '~/vue_shared/components/crud_component.vue';
 import {
   FORM_TYPES,
-  WORK_ITEMS_TREE_TEXT,
+  WIDGET_TYPE_HIERARCHY,
+  WORK_ITEMS_TREE_TEXT_MAP,
   WORK_ITEM_TYPE_VALUE_MAP,
   WORK_ITEMS_TYPE_MAP,
   WORK_ITEM_TYPE_ENUM_OBJECTIVE,
   WORK_ITEM_TYPE_ENUM_KEY_RESULT,
   WORK_ITEM_TYPE_ENUM_EPIC,
+  I18N_WORK_ITEM_SHOW_LABELS,
   CHILD_ITEMS_ANCHOR,
 } from '../../constants';
-import { findHierarchyWidgets, getDefaultHierarchyChildrenCount } from '../../utils';
-import getWorkItemTreeQuery from '../../graphql/work_item_tree.query.graphql';
-import WorkItemChildrenLoadMore from '../shared/work_item_children_load_more.vue';
-import WorkItemMoreActions from '../shared/work_item_more_actions.vue';
+import WidgetWrapper from '../widget_wrapper.vue';
 import WorkItemActionsSplitButton from './work_item_actions_split_button.vue';
 import WorkItemLinksForm from './work_item_links_form.vue';
 import WorkItemChildrenWrapper from './work_item_children_wrapper.vue';
-import WorkItemRolledUpData from './work_item_rolled_up_data.vue';
+import WorkItemTreeActions from './work_item_tree_actions.vue';
 
 export default {
   FORM_TYPES,
-  WORK_ITEMS_TREE_TEXT,
+  WORK_ITEMS_TREE_TEXT_MAP,
   WORK_ITEM_TYPE_ENUM_OBJECTIVE,
   WORK_ITEM_TYPE_ENUM_KEY_RESULT,
   components: {
-    GlAlert,
     WorkItemActionsSplitButton,
-    CrudComponent,
+    WidgetWrapper,
     WorkItemLinksForm,
     WorkItemChildrenWrapper,
-    WorkItemChildrenLoadMore,
-    WorkItemMoreActions,
-    WorkItemRolledUpData,
+    WorkItemTreeActions,
+    GlToggle,
   },
   inject: ['hasSubepicsFeature'],
   props: {
     fullPath: {
       type: String,
       required: true,
-    },
-    isGroup: {
-      type: Boolean,
-      required: false,
-      default: false,
     },
     workItemType: {
       type: String,
@@ -71,6 +61,11 @@ export default {
       required: false,
       default: false,
     },
+    children: {
+      type: Array,
+      required: false,
+      default: () => [],
+    },
     canUpdate: {
       type: Boolean,
       required: false,
@@ -90,47 +85,23 @@ export default {
   data() {
     return {
       error: undefined,
+      isShownAddForm: false,
       formType: null,
       childType: null,
       widgetName: CHILD_ITEMS_ANCHOR,
       showLabels: true,
-      fetchNextPageInProgress: false,
-      workItem: {},
-      disableContent: false,
     };
-  },
-  apollo: {
-    hierarchyWidget: {
-      query: getWorkItemTreeQuery,
-      variables() {
-        return {
-          id: this.workItemId,
-          pageSize: getDefaultHierarchyChildrenCount(),
-          endCursor: '',
-        };
-      },
-      skip() {
-        return !this.workItemId;
-      },
-      update({ workItem = {} }) {
-        const { children } = findHierarchyWidgets(workItem.widgets);
-        this.$emit('childrenLoaded', Boolean(children?.count));
-        this.workItem = workItem;
-        return children || {};
-      },
-      error() {
-        this.error = s__('WorkItems|An error occurred while fetching children');
-      },
-      result() {
-        if (this.hasNextPage && this.children.length === 0) {
-          this.fetchNextPage();
-        }
-      },
-    },
   },
   computed: {
     childrenIds() {
       return this.children.map((c) => c.id);
+    },
+    hasIndirectChildren() {
+      return this.children
+        .map(
+          (child) => child.widgets?.find((widget) => widget.type === WIDGET_TYPE_HIERARCHY) || {},
+        )
+        .some((hierarchy) => hierarchy.hasChildren);
     },
     addItemsActions() {
       let childTypes = this.allowedChildTypes;
@@ -156,29 +127,13 @@ export default {
         };
       });
     },
-    children() {
-      return this.hierarchyWidget?.nodes || [];
-    },
-    isLoadingChildren() {
-      return this.$apollo.queries.hierarchyWidget.loading;
-    },
-    showEmptyMessage() {
-      return this.children.length === 0 && !this.isLoadingChildren;
-    },
-    pageInfo() {
-      return this.hierarchyWidget?.pageInfo;
-    },
-    endCursor() {
-      return this.pageInfo?.endCursor || '';
-    },
-    hasNextPage() {
-      return this.pageInfo?.hasNextPage;
-    },
-    workItemNamespaceName() {
-      return this.workItem?.namespace?.fullName;
-    },
-    shouldRolledUpWeightBeVisible() {
-      return this.showRolledUpWeight && this.rolledUpWeight !== null;
+    /**
+     * Based on the type of work item, should the actions menu be rendered?
+     *
+     * Currently only renders for `epic` work items
+     */
+    canShowActionsMenu() {
+      return this.workItemType.toUpperCase() === WORK_ITEM_TYPE_ENUM_EPIC && this.workItemIid;
     },
   },
   methods: {
@@ -197,7 +152,8 @@ export default {
       ];
     },
     showAddForm(formType, childType) {
-      this.$refs.workItemTree.showForm();
+      this.$refs.wrapper.show();
+      this.isShownAddForm = true;
       this.formType = formType;
       this.childType = childType;
       this.$nextTick(() => {
@@ -205,122 +161,83 @@ export default {
       });
     },
     hideAddForm() {
-      this.$refs.workItemTree.hideForm();
+      this.isShownAddForm = false;
     },
     showModal({ event, child }) {
       this.$emit('show-modal', { event, modalWorkItem: child });
     },
-    async fetchNextPage() {
-      if (this.hasNextPage && !this.fetchNextPageInProgress) {
-        this.fetchNextPageInProgress = true;
-        try {
-          await this.$apollo.queries.hierarchyWidget.fetchMore({
-            variables: {
-              endCursor: this.endCursor,
-            },
-          });
-        } catch (error) {
-          createAlert({
-            message: s__('Hierarchy|Something went wrong while fetching children.'),
-            captureError: true,
-            error,
-          });
-        } finally {
-          this.fetchNextPageInProgress = false;
-        }
-      }
-    },
+  },
+  i18n: {
+    showLabelsLabel: I18N_WORK_ITEM_SHOW_LABELS,
   },
 };
 </script>
 
 <template>
-  <crud-component
-    ref="workItemTree"
-    :title="$options.WORK_ITEMS_TREE_TEXT.title"
-    :anchor-id="widgetName"
-    :count="childrenIds.length"
-    icon="issue-type-task"
-    :is-loading="isLoadingChildren && !fetchNextPageInProgress"
-    is-collapsible
+  <widget-wrapper
+    ref="wrapper"
+    :widget-name="widgetName"
+    :error="error"
     data-testid="work-item-tree"
+    @dismissAlert="error = undefined"
   >
-    <template #count>
-      <work-item-rolled-up-data
-        :work-item-id="workItemId"
-        :work-item-iid="workItemIid"
-        :work-item-type="workItemType"
-        :full-path="fullPath"
-      />
+    <template #header>
+      {{ $options.WORK_ITEMS_TREE_TEXT_MAP[workItemType].title }}
     </template>
-
-    <template #actions>
+    <template #header-right>
+      <gl-toggle
+        class="gl-mr-4"
+        :value="showLabels"
+        :label="$options.i18n.showLabelsLabel"
+        label-position="left"
+        label-id="relationship-toggle-labels"
+        @change="showLabels = $event"
+      />
       <work-item-actions-split-button
         v-if="canUpdateChildren"
         :actions="addItemsActions"
         class="gl-mr-3"
       />
-      <work-item-more-actions
+      <work-item-tree-actions
+        v-if="canShowActionsMenu"
         :work-item-iid="workItemIid"
         :full-path="fullPath"
-        :work-item-type="workItemType"
-        :show-labels="showLabels"
-        show-view-roadmap-action
-        @toggle-show-labels="showLabels = !showLabels"
       />
     </template>
-
-    <template #form>
-      <work-item-links-form
-        ref="wiLinksForm"
-        data-testid="add-tree-form"
-        :full-path="fullPath"
-        :full-name="workItemNamespaceName"
-        :is-group="isGroup"
-        :issuable-gid="workItemId"
-        :work-item-iid="workItemIid"
-        :form-type="formType"
-        :parent-work-item-type="parentWorkItemType"
-        :children-type="childType"
-        :children-ids="childrenIds"
-        :parent-confidential="confidential"
-        @success="hideAddForm"
-        @cancel="hideAddForm"
-        @addChild="$emit('addChild')"
-        @update-in-progress="disableContent = $event"
-      />
+    <template #body>
+      <div class="gl-new-card-content gl-px-0">
+        <div v-if="!isShownAddForm && children.length === 0" data-testid="tree-empty">
+          <p class="gl-new-card-empty">
+            {{ $options.WORK_ITEMS_TREE_TEXT_MAP[workItemType].empty }}
+          </p>
+        </div>
+        <work-item-links-form
+          v-if="isShownAddForm"
+          ref="wiLinksForm"
+          data-testid="add-tree-form"
+          :full-path="fullPath"
+          :issuable-gid="workItemId"
+          :work-item-iid="workItemIid"
+          :form-type="formType"
+          :parent-work-item-type="parentWorkItemType"
+          :children-type="childType"
+          :children-ids="childrenIds"
+          :parent-confidential="confidential"
+          @cancel="hideAddForm"
+          @addChild="$emit('addChild')"
+        />
+        <work-item-children-wrapper
+          :children="children"
+          :can-update="canUpdateChildren"
+          :full-path="fullPath"
+          :work-item-id="workItemId"
+          :work-item-iid="workItemIid"
+          :work-item-type="workItemType"
+          :show-labels="showLabels"
+          @error="error = $event"
+          @show-modal="showModal"
+        />
+      </div>
     </template>
-
-    <template v-if="showEmptyMessage" #empty>
-      {{ $options.WORK_ITEMS_TREE_TEXT.empty }}
-    </template>
-
-    <template #default>
-      <gl-alert v-if="error" variant="danger" @dismiss="error = undefined">
-        {{ error }}
-      </gl-alert>
-
-      <work-item-children-wrapper
-        :children="children"
-        :parent="workItem"
-        :can-update="canUpdateChildren"
-        :full-path="fullPath"
-        :work-item-id="workItemId"
-        :work-item-iid="workItemIid"
-        :work-item-type="workItemType"
-        :show-labels="showLabels"
-        :disable-content="disableContent"
-        :allowed-child-types="allowedChildTypes"
-        @error="error = $event"
-        @show-modal="showModal"
-      />
-      <work-item-children-load-more
-        v-if="hasNextPage"
-        data-testid="work-item-load-more"
-        class="gl-ml-4 gl-pl-1"
-        :fetch-next-page-in-progress="fetchNextPageInProgress"
-        @fetch-next-page="fetchNextPage"
-      />
-    </template>
-  </crud-component>
+  </widget-wrapper>
 </template>

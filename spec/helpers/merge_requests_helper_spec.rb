@@ -333,7 +333,6 @@ RSpec.describe MergeRequestsHelper, feature_category: :code_review_workflow do
 
     it 'returns the correct data' do
       expected_data = {
-        autocomplete_award_emojis_path: autocomplete_award_emojis_path,
         full_path: project.full_path,
         is_public_visibility_restricted: 'false',
         is_signed_in: 'true',
@@ -345,8 +344,7 @@ RSpec.describe MergeRequestsHelper, feature_category: :code_review_workflow do
         issuable_count: 5,
         email: current_user.notification_email_or_default,
         export_csv_path: '/csv-url',
-        rss_url: '/rss-url',
-        releases_endpoint: project_releases_path(project, format: :json)
+        rss_url: '/rss-url'
       }
 
       expect(subject).to eq(expected_data)
@@ -394,29 +392,6 @@ RSpec.describe MergeRequestsHelper, feature_category: :code_review_workflow do
       expected_data = { identity_verification_required: 'false' }
 
       expect(subject).to include(expected_data)
-    end
-  end
-
-  describe '#merge_request_dashboard_enabled?' do
-    using RSpec::Parameterized::TableSyntax
-
-    let_it_be(:current_user) { build_stubbed(:user) }
-
-    where(:enabled, :search_page, :result) do
-      true  | true  | false
-      true  | false | true
-      false | false | false
-      false | true  | false
-    end
-
-    with_them do
-      before do
-        stub_feature_flags(merge_request_dashboard: enabled)
-
-        allow(helper).to receive(:current_page?).and_return(search_page)
-      end
-
-      it { expect(helper.merge_request_dashboard_enabled?(current_user)).to eq(result) }
     end
   end
 end
