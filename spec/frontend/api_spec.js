@@ -951,31 +951,6 @@ describe('Api', () => {
     });
   });
 
-  describe('postMergeRequestPipeline', () => {
-    const dummyProjectId = 5;
-    const dummyMergeRequestIid = 123;
-    const expectedUrl = `${dummyUrlRoot}/api/${dummyApiVersion}/projects/5/merge_requests/123/pipelines`;
-
-    beforeEach(() => {
-      mock = new MockAdapter(axios);
-    });
-
-    it('creates a merge request pipeline async', () => {
-      jest.spyOn(axios, 'post');
-
-      mock.onPost(expectedUrl).replyOnce(HTTP_STATUS_OK, {
-        id: 456,
-      });
-
-      return Api.postMergeRequestPipeline(dummyProjectId, {
-        mergeRequestId: dummyMergeRequestIid,
-      }).then(({ data }) => {
-        expect(data.id).toBe(456);
-        expect(axios.post).toHaveBeenCalledWith(expectedUrl, { async: true });
-      });
-    });
-  });
-
   describe('projectForks', () => {
     it('gets forked projects', () => {
       const dummyProjectPath = 'gitlab-org/gitlab-ce';
@@ -1589,6 +1564,15 @@ describe('Api', () => {
           });
         });
       });
+
+      describe('when internal event is called with unallowed additionalProperties', () => {
+        it('throws an error', () => {
+          expect(() => {
+            const unallowedProperties = { new_key: 'unallowed' };
+            Api.trackInternalEvent(event, unallowedProperties);
+          }).toThrow(/Disallowed additional properties were provided:/);
+        });
+      });
     });
   });
 
@@ -1600,7 +1584,8 @@ describe('Api', () => {
           title: 'My title 1',
           created_at: '2021-10-29T16:59:55.229Z',
           expires_at: null,
-          key: 'ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAAAgQDLvQzRX960N7dxPdge9o5a96+M4GEGQ7rxT2D3wAQDtQFjQV5ZcKb5wfeLtYLe3kRVI4lCO10PXeQppb1XBaYmVO31IaRkcgmMEPVyfp76Dp4CJZz6aMEbbcqfaHkDre0Fa8kzTXnBJVh2NeDbBfGMjFM5NRQLhKykodNsepO6dQ== dummy@gitlab.com',
+          key:
+            'ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAAAgQDLvQzRX960N7dxPdge9o5a96+M4GEGQ7rxT2D3wAQDtQFjQV5ZcKb5wfeLtYLe3kRVI4lCO10PXeQppb1XBaYmVO31IaRkcgmMEPVyfp76Dp4CJZz6aMEbbcqfaHkDre0Fa8kzTXnBJVh2NeDbBfGMjFM5NRQLhKykodNsepO6dQ== dummy@gitlab.com',
           fingerprint: '81:93:63:b9:1e:24:a2:aa:e0:87:d3:3f:42:81:f2:c2',
           projects_with_write_access: [
             {

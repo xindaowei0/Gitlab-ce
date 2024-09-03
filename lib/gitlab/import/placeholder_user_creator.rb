@@ -3,15 +3,11 @@
 module Gitlab
   module Import
     class PlaceholderUserCreator
-      LAMBDA_FOR_UNIQUE_USERNAME = ->(username) { User.username_exists?(username) }.freeze
-      LAMBDA_FOR_UNIQUE_EMAIL = ->(email) { User.find_by_email(email) || ::Email.find_by_email(email) }.freeze
-
-      def initialize(import_type:, source_hostname:, source_name:, source_username:, namespace:)
+      def initialize(import_type:, source_hostname:, source_name:, source_username:)
         @import_type = import_type
         @source_hostname = source_hostname
         @source_name = source_name
         @source_username = source_username
-        @namespace = namespace
       end
 
       def execute
@@ -22,15 +18,14 @@ module Gitlab
           email: placeholder_email
         )
 
-        user.assign_personal_namespace(namespace.organization)
+        user.assign_personal_namespace(Organizations::Organization.default_organization)
         user.save!
-
         user
       end
 
       private
 
-      attr_reader :import_type, :namespace, :source_hostname, :source_name, :source_username
+      attr_reader :import_type, :source_hostname, :source_name, :source_username
 
       def placeholder_name
         # Some APIs don't expose users' names, so set a default if it's nil
@@ -41,28 +36,28 @@ module Gitlab
 
       def placeholder_username
         # Some APIs don't expose users' usernames, so set a default if it's nil
-        username_pattern = "#{valid_username_segment}_placeholder_user_%s"
-
-        uniquify_string(username_pattern, LAMBDA_FOR_UNIQUE_USERNAME)
+        username_pattern = "#{valid_source_username}_placeholder_user_%s"
+        lambda_for_unique_username = ->(username) { User.username_exists?(username) }
+        uniquify_string(username_pattern, lambda_for_unique_username)
       end
 
       def placeholder_email
-        email_pattern = "#{valid_username_segment}_placeholder_user_%s@#{Settings.gitlab.host}"
-
-        uniquify_string(email_pattern, LAMBDA_FOR_UNIQUE_EMAIL)
+        email_pattern = "#{valid_source_username}_placeholder_user_%s@#{Settings.gitlab.host}"
+        lambda_for_unique_email = ->(email) { User.find_by_email(email) || ::Email.find_by_email(email) }
+        uniquify_string(email_pattern, lambda_for_unique_email)
       end
 
-      def valid_username_segment
-        return fallback_username_segment unless source_username
+      def valid_source_username
+        return fallback_username unless source_username
 
         sanitized_source_username = source_username.gsub(/[^A-Za-z0-9]/, '')
-        return fallback_username_segment if sanitized_source_username.empty?
+        return fallback_username if sanitized_source_username.empty?
 
         sanitized_source_username.slice(0, User::MAX_USERNAME_LENGTH - 55)
       end
 
-      def fallback_username_segment
-        "#{namespace.path}_#{import_type}"
+      def fallback_username
+        "#{import_type}_source_username"
       end
 
       def uniquify_string(base_pattern, lambda_for_uniqueness)

@@ -17,11 +17,9 @@ Gitlab::Database::Partitioning.register_models(
     Ci::BuildMetadata,
     Ci::BuildExecutionConfig,
     Ci::BuildName,
-    Ci::BuildTag,
     Ci::BuildSource,
     Ci::Catalog::Resources::Components::Usage,
     Ci::Catalog::Resources::SyncEvent,
-    Ci::FinishedPipelineChSyncEvent,
     Ci::JobAnnotation,
     Ci::JobArtifact,
     Ci::PipelineVariable,
@@ -43,8 +41,7 @@ if Gitlab.ee?
       Security::Finding,
       Analytics::ValueStreamDashboard::Count,
       Ci::FinishedBuildChSyncEvent,
-      Search::Zoekt::Task,
-      Ai::CodeSuggestionEvent
+      Search::Zoekt::Task
     ])
 else
   Gitlab::Database::Partitioning.register_tables(

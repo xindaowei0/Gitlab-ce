@@ -69,7 +69,8 @@ RSpec.describe IdeHelper, feature_category: :web_ide do
           'sign-in-path' => 'test-sign-in-path',
           'new-web-ide-help-page-path' =>
             help_page_path('user/project/web_ide/index', anchor: 'vscode-reimplementation'),
-          'csp-nonce' => 'test-csp-nonce'
+          'csp-nonce' => 'test-csp-nonce',
+          'ide-remote-path' => ide_remote_path(remote_host: ':remote_host', remote_path: ':remote_path')
         }
       end
 
@@ -83,7 +84,7 @@ RSpec.describe IdeHelper, feature_category: :web_ide do
       end
 
       it 'includes extensions gallery settings' do
-        expect(WebIde::ExtensionsMarketplace).to receive(:webide_extensions_gallery_settings)
+        expect(Gitlab::WebIde::ExtensionsMarketplace).to receive(:webide_extensions_gallery_settings)
           .with(user: user).and_return({ enabled: false })
 
         actual = helper.ide_data(project: nil, fork_info: fork_info, params: params)

@@ -1,4 +1,4 @@
-import Vue, { nextTick } from 'vue';
+import Vue from 'vue';
 import VueApollo from 'vue-apollo';
 import { GlAlert, GlModal } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
@@ -14,7 +14,6 @@ import waitForPromises from 'helpers/wait_for_promises';
 
 import { createMockDirective, getBinding } from 'helpers/vue_mock_directive';
 import { MODEL_VERSION_CREATION_MODAL_ID } from '~/ml/model_registry/constants';
-import MarkdownEditor from '~/vue_shared/components/markdown/markdown_editor.vue';
 import { createModelVersionResponses } from '../graphql_mock_data';
 
 Vue.use(VueApollo);
@@ -25,7 +24,7 @@ jest.mock('~/lib/utils/url_utility', () => ({
 }));
 
 jest.mock('~/ml/model_registry/services/upload_model', () => ({
-  uploadModel: jest.fn(() => Promise.resolve()),
+  uploadModel: jest.fn(),
 }));
 
 describe('ModelVersionCreate', () => {
@@ -44,7 +43,6 @@ describe('ModelVersionCreate', () => {
 
   const createWrapper = (
     createResolver = jest.fn().mockResolvedValue(createModelVersionResponses.success),
-    provide = {},
   ) => {
     const requestHandlers = [[createModelVersionMutation, createResolver]];
     apolloProvider = createMockApollo(requestHandlers);
@@ -53,9 +51,6 @@ describe('ModelVersionCreate', () => {
       provide: {
         projectPath: 'some/project',
         maxAllowedFileSize: 99999,
-        latestVersion: null,
-        markdownPreviewPath: '/markdown-preview',
-        ...provide,
       },
       directives: {
         GlModal: createMockDirective('gl-modal'),
@@ -82,7 +77,6 @@ describe('ModelVersionCreate', () => {
     await waitForPromises();
   };
   const artifactZoneLabel = () => wrapper.findByTestId('uploadArtifactsHeader');
-  const findMarkdownEditor = () => wrapper.findComponent(MarkdownEditor);
 
   describe('Initial state', () => {
     beforeEach(() => {
@@ -91,14 +85,9 @@ describe('ModelVersionCreate', () => {
 
     it('renders the modal button', () => {
       expect(findModalButton().text()).toBe('Create model version');
-      expect(findModalButton().attributes('variant')).toBe('confirm');
-      expect(findModalButton().attributes('category')).toBe('primary');
       expect(getBinding(findModalButton().element, 'gl-modal').value).toBe(
         MODEL_VERSION_CREATION_MODAL_ID,
       );
-      expect(findModalButton().attributes('disabled')).toBeUndefined();
-      expect(findModalButton().attributes('category')).toBe('primary');
-      expect(findModalButton().attributes('variant')).toBe('confirm');
     });
 
     describe('Modal open', () => {
@@ -106,14 +95,8 @@ describe('ModelVersionCreate', () => {
         expect(findVersionInput().exists()).toBe(true);
       });
 
-      it('renders the version input label for initial state', () => {
-        expect(wrapper.findByTestId('versionDescriptionId').attributes().description).toBe(
-          'Enter a semantic version.',
-        );
-        expect(wrapper.findByTestId('versionDescriptionId').attributes('invalid-feedback')).toBe(
-          '',
-        );
-        expect(wrapper.findByTestId('versionDescriptionId').attributes('valid-feedback')).toBe('');
+      it('renders the version input label', () => {
+        expect(wrapper.find('[description="Enter a semver version."]').exists()).toBe(true);
       });
 
       it('renders the description input', () => {
@@ -124,6 +107,7 @@ describe('ModelVersionCreate', () => {
         expect(findImportArtifactZone().props()).toEqual({
           path: null,
           submitOnSelect: false,
+          value: { file: null, subfolder: '' },
         });
       });
 
@@ -131,13 +115,13 @@ describe('ModelVersionCreate', () => {
         expect(findGlModal().props()).toMatchObject({
           modalId: 'create-model-version-modal',
           title: 'Create model version & import artifacts',
-          size: 'lg',
+          size: 'sm',
         });
       });
 
-      it('disables the create button in the modal when semver is incorrect', () => {
+      it('renders the create button in the modal', () => {
         expect(findGlModal().props('actionPrimary')).toEqual({
-          attributes: { variant: 'confirm', disabled: true },
+          attributes: { variant: 'confirm' },
           text: 'Create & import',
         });
       });
@@ -145,7 +129,6 @@ describe('ModelVersionCreate', () => {
       it('renders the cancel button in the modal', () => {
         expect(findGlModal().props('actionSecondary')).toEqual({
           text: 'Cancel',
-          attributes: { variant: 'default' },
         });
       });
 
@@ -156,79 +139,6 @@ describe('ModelVersionCreate', () => {
       it('displays the title of the artifacts uploader', () => {
         expect(artifactZoneLabel().attributes('label')).toBe('Upload artifacts');
       });
-    });
-  });
-
-  describe('Markdown editor', () => {
-    it('should show markdown editor', () => {
-      createWrapper();
-
-      expect(findMarkdownEditor().exists()).toBe(true);
-
-      expect(findMarkdownEditor().props()).toMatchObject({
-        enableContentEditor: true,
-        formFieldProps: {
-          id: 'model-version-description',
-          name: 'model-version-description',
-          placeholder: 'Enter a model version description',
-        },
-        markdownDocsPath: '/help/user/markdown',
-        renderMarkdownPath: '/markdown-preview',
-        uploadsPath: '',
-      });
-    });
-  });
-
-  describe('It reacts to semantic version input', () => {
-    beforeEach(() => {
-      createWrapper();
-    });
-    it('renders the version input label for initial state', () => {
-      expect(wrapper.findByTestId('versionDescriptionId').attributes('invalid-feedback')).toBe('');
-      expect(findGlModal().props('actionPrimary')).toEqual({
-        attributes: { variant: 'confirm', disabled: true },
-        text: 'Create & import',
-      });
-    });
-    it.each(['1.0', '1', 'abc', '1.abc', '1.0.0.0'])(
-      'renders the version input label for invalid state',
-      async (version) => {
-        findVersionInput().vm.$emit('input', version);
-        await nextTick();
-        expect(wrapper.findByTestId('versionDescriptionId').attributes('invalid-feedback')).toBe(
-          'Version is not a valid semantic version.',
-        );
-        expect(findGlModal().props('actionPrimary')).toEqual({
-          attributes: { variant: 'confirm', disabled: true },
-          text: 'Create & import',
-        });
-      },
-    );
-    it.each(['1.0.0', '0.0.0-b', '24.99.99-b99'])(
-      'renders the version input label for valid state',
-      async (version) => {
-        findVersionInput().vm.$emit('input', version);
-        await nextTick();
-        expect(wrapper.findByTestId('versionDescriptionId').attributes('valid-feedback')).toBe(
-          'Version is valid semantic version.',
-        );
-        expect(findGlModal().props('actionPrimary')).toEqual({
-          attributes: { variant: 'confirm', disabled: false },
-          text: 'Create & import',
-        });
-      },
-    );
-  });
-
-  describe('Latest version available', () => {
-    beforeEach(() => {
-      createWrapper(undefined, { latestVersion: '1.2.3' });
-    });
-
-    it('renders the version input label', () => {
-      expect(wrapper.findByTestId('versionDescriptionId').attributes().description).toBe(
-        'Enter a semantic version. Latest version is 1.2.3',
-      );
     });
   });
 
@@ -296,12 +206,29 @@ describe('ModelVersionCreate', () => {
       expect(findGlAlert().text()).toBe('Version is invalid');
     });
 
+    it('Displays an alert upon an exception', async () => {
+      createWrapper();
+      uploadModel.mockRejectedValueOnce('Runtime error');
+
+      await submitForm();
+
+      expect(findGlAlert().text()).toBe('Runtime error');
+    });
+
+    it('Logs to sentry upon an exception', async () => {
+      createWrapper();
+      uploadModel.mockRejectedValueOnce('Runtime error');
+
+      await submitForm();
+
+      expect(Sentry.captureException).toHaveBeenCalledWith('Runtime error');
+    });
+
     describe('Failed flow with file upload retried', () => {
       beforeEach(async () => {
         createWrapper();
         findVersionInput().vm.$emit('input', '1.0.0');
         zone().vm.$emit('change', file);
-        await nextTick();
         uploadModel.mockRejectedValueOnce('Artifact import error.');
 
         await submitForm();
