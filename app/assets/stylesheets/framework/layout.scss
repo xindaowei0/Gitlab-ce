@@ -50,17 +50,8 @@ html {
 }
 
 .alert-wrapper {
-  @include gl-media-breakpoint-up(xl) {
-    --gl-alert-padding-x: #{$gl-spacing-scale-3};
-    --gl-broadcast-message-padding-x: #{$gl-spacing-scale-3};
-  }
-
-  .alert {
-    margin-bottom: 0;
-
-    &:last-child {
-      margin-bottom: $gl-padding;
-    }
+  .gl-alert:first-child {
+    @apply gl-mt-3;
   }
 
   .alert-link-group {
@@ -143,11 +134,6 @@ html {
     margin-bottom: 0;
   }
 
-  .alert-wrapper .flash-container .flash-alert:last-child,
-  .alert-wrapper .flash-container .flash-notice:last-child {
-    margin-bottom: 0;
-  }
-
   .content-wrapper {
     padding-bottom: 0;
     flex: 1;
@@ -180,4 +166,10 @@ html {
     padding-left: 0;
     padding-right: 0;
   }
+}
+
+// Override Bootstrap class with offset for system-header and
+// performance bar when present
+.fixed-top {
+  top: $calc-system-headers-height;
 }
