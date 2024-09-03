@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+# test migrations
+
 class AddIndexForCiFinishedPipelineChSyncEventOnProjectNamespaceId < Gitlab::Database::Migration[2.2]
   include Gitlab::Database::PartitioningMigrationHelpers
 
