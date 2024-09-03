@@ -19,27 +19,24 @@ RSpec.describe Packages::Npm::DeprecatePackageService, feature_category: :packag
     end
   end
 
+  let_it_be(:package_3) { create(:npm_package, project: project, name: package_name, version: '1.0.3') }
+
   let(:service) { described_class.new(project, params) }
 
   subject(:execute) { service.execute }
 
   describe '#execute' do
-    context 'when passing deprecatation message' do
-      let(:params) do
-        {
-          'package_name' => package_name,
-          'versions' => {
-            '1.0.1' => {
-              'name' => package_name,
-              'deprecated' => 'This version is deprecated'
-            },
-            '1.0.2' => {
-              'name' => package_name,
-              'deprecated' => 'This version is deprecated'
-            }
-          }
-        }
+    shared_examples 'enqueues metadata cache worker' do
+      it 'enqueues metadata cache worker' do
+        expect(::Packages::Npm::CreateMetadataCacheWorker).to receive(:perform_async)
+          .with(project.id, params['package_name'])
+
+        execute
       end
+    end
+
+    context 'when passing deprecatation message' do
+      let(:params) { build_params(['1.0.1', '1.0.2']) }
 
       before do
         package_json = package_2.npm_metadatum.package_json
@@ -65,20 +62,12 @@ RSpec.describe Packages::Npm::DeprecatePackageService, feature_category: :packag
         # 5. UPDATE packages_npm_metadata SET package_json =
         expect(queries.count).to eq(5)
       end
+
+      it_behaves_like 'enqueues metadata cache worker'
     end
 
     context 'when passing deprecated as empty string' do
-      let(:params) do
-        {
-          'package_name' => package_name,
-          'versions' => {
-            '1.0.1' => {
-              'name' => package_name,
-              'deprecated' => ''
-            }
-          }
-        }
-      end
+      let(:params) { build_params([package_1.version], '') }
 
       before do
         package_json = package_1.npm_metadatum.package_json
@@ -90,19 +79,12 @@ RSpec.describe Packages::Npm::DeprecatePackageService, feature_category: :packag
           .to change { package_1.reload.npm_metadatum.package_json['deprecated'] }
             .from('This version is deprecated').to(nil)
       end
+
+      it_behaves_like 'enqueues metadata cache worker'
     end
 
     context 'when passing async: true to execute' do
-      let(:params) do
-        {
-          package_name: package_name,
-          versions: {
-            '1.0.1': {
-              deprecated: 'This version is deprecated'
-            }
-          }
-        }
-      end
+      let(:params) { build_params([package_1.version]) }
 
       it 'calls the worker and return' do
         expect(::Packages::Npm::DeprecatePackageWorker).to receive(:perform_async).with(project.id, params)
@@ -111,5 +93,43 @@ RSpec.describe Packages::Npm::DeprecatePackageService, feature_category: :packag
         service.execute(async: true)
       end
     end
+
+    context 'when a package does not have a metadatum' do
+      let(:params) { build_params([package_3.version]) }
+
+      it 'creates a new metadatum' do
+        expect { execute }.to change { ::Packages::Npm::Metadatum.count }.by(1)
+        expect(package_3.npm_metadatum.package_json['deprecated']).to eq('This version is deprecated')
+      end
+
+      it 'avoids N+1 database queries', :use_sql_query_cache do
+        control = ActiveRecord::QueryRecorder.new(skip_cached: false) { execute }
+
+        create(:npm_package, project: project, name: package_name, version: '1.0.4')
+        create(:npm_package, project: project, name: package_name, version: '1.0.5')
+        params['versions'].merge!(build_params(['1.0.4', '1.0.5'], 'This version is deprecated')['versions'])
+
+        expect { described_class.new(project, params).execute }.not_to exceed_query_limit(control)
+      end
+
+      it_behaves_like 'enqueues metadata cache worker'
+    end
+  end
+
+  def build_params(versions, deprecation_msg = 'This version is deprecated')
+    {
+      'package_name' => package_name,
+      'versions' => versions.index_with do |version|
+        {
+          'name' => package_name,
+          'version' => version,
+          'deprecated' => deprecation_msg,
+          'dist' => {
+            'tarball' => 'http://localhost/tarball.tgz',
+            'shasum' => '1234567890'
+          }
+        }
+      end
+    }
   end
 end
