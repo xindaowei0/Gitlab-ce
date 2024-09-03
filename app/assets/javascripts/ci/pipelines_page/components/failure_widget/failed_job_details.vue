@@ -115,9 +115,9 @@ export default {
 };
 </script>
 <template>
-  <div class="container-fluid gl-grid-rows-auto">
+  <div class="container-fluid gl-grid-tpl-rows-auto">
     <div
-      class="row gl-my-3 gl-flex gl-cursor-pointer gl-items-center"
+      class="row gl-my-3 gl-cursor-pointer gl-display-flex gl-align-items-center"
       :aria-pressed="isJobLogVisible"
       role="button"
       tabindex="0"
@@ -128,7 +128,7 @@ export default {
       @mouseover="setActiveRow"
       @mouseout="resetActiveRow"
     >
-      <div class="col-6 gl-text-left gl-font-bold gl-text-gray-900">
+      <div class="col-6 gl-text-gray-900 gl-font-weight-bold gl-text-left">
         <gl-icon :name="jobChevronName" />
         <ci-icon :status="job.detailedStatus" />
         {{ job.name }}
@@ -149,7 +149,6 @@ export default {
             :loading="isLoadingAction"
             :title="$options.i18n.retry"
             :aria-label="$options.i18n.retry"
-            data-testid="retry-button"
             @click.stop="retryJob"
           />
         </span>
@@ -158,7 +157,7 @@ export default {
     <div v-if="isJobLogVisible" class="row">
       <pre
         v-safe-html="jobTrace"
-        class="gl-w-full gl-bg-gray-900 gl-text-white"
+        class="gl-bg-gray-900 gl-text-white gl-w-full"
         data-testid="job-log"
       ></pre>
     </div>

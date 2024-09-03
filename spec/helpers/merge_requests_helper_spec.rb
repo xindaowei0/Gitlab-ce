@@ -14,21 +14,6 @@ RSpec.describe MergeRequestsHelper, feature_category: :code_review_workflow do
 
   let_it_be(:current_user) { create(:user) }
 
-  describe '#merge_params' do
-    let(:merge_request) { create(:merge_request) }
-
-    it 'returns the expected params' do
-      expect(merge_params(merge_request)).to eq(
-        {
-          auto_merge_strategy: AutoMergeService::STRATEGY_MERGE_WHEN_CHECKS_PASS,
-          should_remove_source_branch: true,
-          sha: 'b83d6e391c22777fca1ed3012fce84f633d7fed0',
-          squash: false
-        }
-      )
-    end
-  end
-
   describe '#format_mr_branch_names' do
     describe 'within the same project' do
       let(:merge_request) { create(:merge_request) }
@@ -333,7 +318,6 @@ RSpec.describe MergeRequestsHelper, feature_category: :code_review_workflow do
 
     it 'returns the correct data' do
       expected_data = {
-        autocomplete_award_emojis_path: autocomplete_award_emojis_path,
         full_path: project.full_path,
         is_public_visibility_restricted: 'false',
         is_signed_in: 'true',
@@ -345,8 +329,7 @@ RSpec.describe MergeRequestsHelper, feature_category: :code_review_workflow do
         issuable_count: 5,
         email: current_user.notification_email_or_default,
         export_csv_path: '/csv-url',
-        rss_url: '/rss-url',
-        releases_endpoint: project_releases_path(project, format: :json)
+        rss_url: '/rss-url'
       }
 
       expect(subject).to eq(expected_data)
@@ -377,46 +360,6 @@ RSpec.describe MergeRequestsHelper, feature_category: :code_review_workflow do
       }
 
       expect(subject).to eq(expected_data)
-    end
-  end
-
-  describe '#identity_verification_alert_data' do
-    let_it_be(:current_user) { build_stubbed(:user) }
-    let(:merge_request) { build_stubbed(:merge_request, author: current_user) }
-
-    subject { helper.identity_verification_alert_data(merge_request) }
-
-    before do
-      allow(helper).to receive(:current_user).and_return(current_user)
-    end
-
-    it 'returns the correct data' do
-      expected_data = { identity_verification_required: 'false' }
-
-      expect(subject).to include(expected_data)
-    end
-  end
-
-  describe '#merge_request_dashboard_enabled?' do
-    using RSpec::Parameterized::TableSyntax
-
-    let_it_be(:current_user) { build_stubbed(:user) }
-
-    where(:enabled, :search_page, :result) do
-      true  | true  | false
-      true  | false | true
-      false | false | false
-      false | true  | false
-    end
-
-    with_them do
-      before do
-        stub_feature_flags(merge_request_dashboard: enabled)
-
-        allow(helper).to receive(:current_page?).and_return(search_page)
-      end
-
-      it { expect(helper.merge_request_dashboard_enabled?(current_user)).to eq(result) }
     end
   end
 end

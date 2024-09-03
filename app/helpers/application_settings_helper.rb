@@ -318,7 +318,6 @@ module ApplicationSettingsHelper
       :jira_connect_public_key_storage_enabled,
       :jira_connect_proxy_url,
       :math_rendering_limits_enabled,
-      :max_artifacts_content_include_size,
       :max_artifacts_size,
       :max_attachment_size,
       :max_decompressed_archive_size,
@@ -348,7 +347,6 @@ module ApplicationSettingsHelper
       :plantuml_url,
       :diagramsnet_enabled,
       :diagramsnet_url,
-      :pages_extra_deployments_default_expiry_seconds,
       :polling_interval_multiplier,
       :project_export_enabled,
       :prometheus_metrics_enabled,
@@ -357,7 +355,6 @@ module ApplicationSettingsHelper
       :recaptcha_site_key,
       :login_recaptcha_protection_enabled,
       :receive_max_input_size,
-      :receptive_cluster_agents_enabled,
       :repository_checks_enabled,
       :repository_storages_weighted,
       :require_admin_approval_after_user_signup,
@@ -508,17 +505,6 @@ module ApplicationSettingsHelper
       :user_defaults_to_private_profile,
       :deactivation_email_additional_text,
       :projects_api_rate_limit_unauthenticated,
-      :group_api_limit,
-      :group_invited_groups_api_limit,
-      :group_shared_groups_api_limit,
-      :group_projects_api_limit,
-      :groups_api_limit,
-      :project_api_limit,
-      :project_invited_groups_api_limit,
-      :projects_api_limit,
-      :user_contributed_projects_api_limit,
-      :user_projects_api_limit,
-      :user_starred_projects_api_limit,
       :gitlab_dedicated_instance,
       :gitlab_environment_toolkit_instance,
       :ci_max_includes,
@@ -531,10 +517,7 @@ module ApplicationSettingsHelper
       :allow_project_creation_for_guest_and_below,
       :downstream_pipeline_trigger_limit_per_project_user_sha,
       :asciidoc_max_includes,
-      :ai_action_api_rate_limit,
-      :code_suggestions_api_rate_limit,
-      :require_personal_access_token_expiry,
-      :observability_backend_ssl_verification_enabled
+      :require_personal_access_token_expiry
     ].tap do |settings|
       unless Gitlab.com?
         settings << :deactivate_dormant_users

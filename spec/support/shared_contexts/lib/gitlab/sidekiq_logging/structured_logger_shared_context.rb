@@ -92,12 +92,6 @@ RSpec.shared_context 'structured_logger' do
     )
   end
 
-  let(:config) do
-    config = Sidekiq::Config.new
-    config.logger = logger
-    config
-  end
-
   before do
     allow(subject).to receive(:current_time).and_return(timestamp.to_f)
 
@@ -105,10 +99,9 @@ RSpec.shared_context 'structured_logger' do
                         .and_return(clock_realtime_start, clock_realtime_end)
     allow(Process).to receive(:clock_gettime).with(Process::CLOCK_THREAD_CPUTIME_ID, :float_second)
                         .and_return(clock_thread_cputime_start, clock_thread_cputime_end)
-    allow(Process).to receive(:clock_gettime).with(anything, :float_millisecond).and_call_original
   end
 
-  subject { described_class.new(config) }
+  subject { described_class.new(logger) }
 
   def call_subject(job, queue)
     # This structured logger strongly depends on execution of `InstrumentationLogger`

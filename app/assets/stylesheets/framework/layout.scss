@@ -4,6 +4,21 @@ html {
   }
 }
 
+body {
+  &.board-card-content {
+    background-color: $gray-darker;
+
+    .content-wrapper {
+      padding: 0;
+
+      .container-fluid,
+      .container-limited {
+        background-color: $gray-darker;
+      }
+    }
+  }
+}
+
 .container-fluid {
   &.limit-container-width {
     .flash-container.sticky {

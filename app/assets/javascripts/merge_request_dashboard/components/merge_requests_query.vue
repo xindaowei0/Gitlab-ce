@@ -1,21 +1,12 @@
 <script>
 import reviewerQuery from '../queries/reviewer.query.graphql';
 import assigneeQuery from '../queries/assignee.query.graphql';
-import assigneeOrReviewerQuery from '../queries/assignee_or_reviewer.query.graphql';
-
-const PER_PAGE = 20;
-
-const QUERIES = {
-  reviewRequestedMergeRequests: reviewerQuery,
-  assignedMergeRequests: assigneeQuery,
-  assigneeOrReviewerMergeRequests: assigneeOrReviewerQuery,
-};
 
 export default {
   apollo: {
     mergeRequests: {
       query() {
-        return QUERIES[this.query];
+        return this.query === 'reviewRequestedMergeRequests' ? reviewerQuery : assigneeQuery;
       },
       update(d) {
         return d.currentUser?.[this.query] || {};
@@ -23,11 +14,8 @@ export default {
       variables() {
         return {
           ...this.variables,
-          perPage: PER_PAGE,
+          perPage: 3,
         };
-      },
-      error() {
-        this.error = true;
       },
     },
   },
@@ -43,37 +31,37 @@ export default {
   },
   data() {
     return {
-      mergeRequests: null,
-      error: false,
+      mergeRequests: {},
+      loadingMore: false,
     };
   },
   computed: {
-    isLoading() {
-      return this.$apollo.queries.mergeRequests.loading;
-    },
     hasNextPage() {
-      return this.mergeRequests?.pageInfo?.hasNextPage;
+      return this.mergeRequests.pageInfo?.hasNextPage;
     },
   },
   methods: {
     async loadMore() {
+      this.loadingMore = true;
+
       await this.$apollo.queries.mergeRequests.fetchMore({
         variables: {
           ...this.variables,
-          perPage: PER_PAGE,
-          afterCursor: this.mergeRequests?.pageInfo?.endCursor,
+          perPage: 10,
+          afterCursor: this.mergeRequests.pageInfo?.endCursor,
         },
       });
+
+      this.loadingMore = false;
     },
   },
   render() {
     return this.$scopedSlots.default({
-      mergeRequests: this.mergeRequests?.nodes || [],
-      count: this.mergeRequests ? this.mergeRequests.count : null,
+      mergeRequests: this.mergeRequests.nodes || [],
+      count: this.mergeRequests.count || 0,
       hasNextPage: this.hasNextPage,
       loadMore: this.loadMore,
-      loading: this.isLoading,
-      error: this.error,
+      loadingMore: this.loadingMore,
     });
   },
 };

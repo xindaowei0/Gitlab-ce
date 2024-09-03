@@ -52,12 +52,12 @@ export default {
 
       return {
         'gl-ml-auto': true,
-        'gl-shrink-0': true,
+        'gl-flex-shrink-0': true,
         'gl-text-gray-500': !enabled,
         'gl-text-green-500': enabled,
         'gl-w-full': true,
-        'gl-justify-between': true,
-        'gl-flex': true,
+        'gl-justify-content-space-between': true,
+        'gl-display-flex': true,
         'gl-mb-4': true,
       };
     },
@@ -127,16 +127,16 @@ export default {
     accessLevelTooltipDescription: s__(
       'SecretDetection|Only a project maintainer or owner can toggle this feature.',
     ),
-    toastMessageEnabled: s__('SecretDetection|Secret push protection is enabled'),
-    toastMessageDisabled: s__('SecretDetection|Secret push protection is disabled'),
+    toastMessageEnabled: s__('SecretDetection|Pre-receive Secret Detection is enabled'),
+    toastMessageDisabled: s__('SecretDetection|Pre-receive Secret Detection is disabled'),
   },
 };
 </script>
 
 <template>
   <gl-card :class="cardClasses">
-    <div class="gl-flex gl-flex-col-reverse gl-items-baseline">
-      <h3 class="gl-m-0 gl-mr-3 gl-text-lg">
+    <div class="gl-display-flex gl-align-items-baseline gl-flex-direction-column-reverse">
+      <h3 class="gl-font-lg gl-m-0 gl-mr-3">
         {{ feature.name }}
         <gl-icon v-if="showLock" id="lockIcon" name="lock" class="gl-mb-1" />
       </h3>
@@ -188,7 +188,7 @@ export default {
         class="gl-mt-5"
         :disabled="isToggleDisabled"
         :value="toggleValue"
-        :label="s__('SecurityConfiguration|Toggle secret push protection')"
+        :label="s__('SecurityConfiguration|Toggle Pre-receive secret detection')"
         label-position="hidden"
         @change="togglePreReceiveSecretDetection"
       />

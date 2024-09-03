@@ -2,7 +2,6 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: "Configure `gitlab-sshd`, a lightweight alternative to OpenSSH, for your GitLab instance."
 ---
 
 # `gitlab-sshd`
@@ -119,9 +118,6 @@ To enable the PROXY protocol:
    # Proxy protocol policy ("use", "require", "reject", "ignore"), "use" is the default value
    gitlab_sshd['proxy_policy'] = "use"
    ```
-
-   For more information about the `gitlab_sshd['proxy_policy']` options, see the
-   [`go-proxyproto` library](https://github.com/pires/go-proxyproto/blob/4ba2eb817d7a57a4aafdbd3b82ef0410806b533d/policy.go#L20-L35).
 
 1. Save the file and reconfigure GitLab:
 

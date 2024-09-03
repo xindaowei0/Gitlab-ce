@@ -20,7 +20,7 @@ export const i18n = {
   groupsSectionHeader: s__('AccessDropdown|Groups'),
   usersSectionHeader: s__('AccessDropdown|Users'),
   noRole: s__('AccessDropdown|No role'),
-  deployKeysSectionHeader: s__('AccessDropdown|Deploy keys'),
+  deployKeysSectionHeader: s__('AccessDropdown|Deploy Keys'),
   ownedBy: __('Owned by %{image_tag}'),
 };
 
@@ -175,7 +175,7 @@ export default {
     },
     dropdownToggleClass() {
       return {
-        '!gl-text-gray-500': this.toggleLabel === this.label,
+        'gl-text-gray-500!': this.toggleLabel === this.label,
         [this.toggleClass]: true,
       };
     },
@@ -434,7 +434,7 @@ export default {
     :disabled="disabled || initialLoading"
     :text="toggleLabel"
     :block="block"
-    class="gl-min-w-20 !gl-p-0"
+    class="gl-min-w-20 gl-p-0!"
     :toggle-class="dropdownToggleClass"
     aria-labelledby="allowed-users-label"
     :data-testid="testId"
@@ -454,7 +454,7 @@ export default {
         data-testid="role-dropdown-item"
         is-check-item
         :is-checked="isSelected(role)"
-        @click.capture.native.stop="onItemClick(role)"
+        @click.native.capture.stop="onItemClick(role)"
       >
         {{ role.text }}
       </gl-dropdown-item>
@@ -472,7 +472,7 @@ export default {
         :avatar-url="group.avatar_url"
         is-check-item
         :is-checked="isSelected(group)"
-        @click.capture.native.stop="onItemClick(group)"
+        @click.native.capture.stop="onItemClick(group)"
       >
         {{ group.name }}
       </gl-dropdown-item>
@@ -491,7 +491,7 @@ export default {
         :secondary-text="user.username"
         is-check-item
         :is-checked="isSelected(user)"
-        @click.capture.native.stop="onItemClick(user)"
+        @click.native.capture.stop="onItemClick(user)"
       >
         {{ user.name }}
       </gl-dropdown-item>
@@ -508,11 +508,11 @@ export default {
         data-testid="deploy_key-dropdown-item"
         is-check-item
         :is-checked="isSelected(key)"
-        class="gl-truncate"
-        @click.capture.native.stop="onItemClick(key)"
+        class="gl-text-truncate"
+        @click.native.capture.stop="onItemClick(key)"
       >
-        <div class="gl-truncate gl-font-bold">{{ key.title }}</div>
-        <div class="gl-truncate gl-text-gray-700">
+        <div class="gl-text-truncate gl-font-weight-bold">{{ key.title }}</div>
+        <div class="gl-text-gray-700 gl-text-truncate">
           <gl-sprintf :message="$options.i18n.ownedBy">
             <template #image_tag>
               <gl-avatar :src="key.avatar_url" :size="24" />
