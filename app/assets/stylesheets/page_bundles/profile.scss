@@ -233,3 +233,44 @@
   line-height: 22px;
   background-color: var(--gl-gray-10);
 }
+
+.user-activity-content {
+  position: relative;
+
+  .system-note-image {
+    @apply gl-flex;
+    @apply gl-justify-center;
+    @apply gl-items-center;
+    top: 14px;
+    width: 22px;
+    height: 22px;
+
+    svg {
+      fill: $gray-600 !important;
+    }
+  }
+}
+
+.user-profile-activity {
+  position: relative;
+
+  &:not(:last-child)::before {
+    @include vertical-line(16px, 10px);
+    height: 100%;
+    background: var(--gray-50, $gray-50);
+  }
+}
+
+.project-activity-item:not(:last-of-type) {
+  position: relative;
+
+  &::before {
+    // Avatar width is 32px, connecting line width is 2px.
+    // To center the line relatively to the avatar it should be positioned 15px from the left:
+    // (32px (avatar size) - 2px (line thickness)) / 2 = 15px
+    // stylelint-disable length-zero-no-unit
+    @include vertical-line(0px, 15px);
+    top: auto; // Override top to auto align
+    background: var(--gray-50, $gray-50);
+  }
+}

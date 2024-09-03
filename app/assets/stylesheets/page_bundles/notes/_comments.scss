@@ -1,0 +1,173 @@
+@mixin outline-comment() {
+  margin: $gl-padding $gl-padding 0;
+  border: 1px solid $border-color;
+  border-radius: $gl-border-radius-base;
+}
+
+.issuable-discussion:not(.incident-timeline-events),
+.limited-width-notes {
+  .main-notes-list::before,
+  .timeline-entry:last-child::before {
+    @include vertical-line(15px, 15px);
+  }
+
+  .main-notes-list::before {
+    background: var(--gray-50, $gray-50);
+
+    // stylelint-disable-next-line gitlab/no-gl-class
+    .gl-dark .modal-body & {
+      background: var(--gray-100, $gray-100);
+    }
+  }
+
+  .timeline-entry:not(.draft-note):last-child::before {
+    background: var(--white);
+
+    // stylelint-disable-next-line gitlab/no-gl-class
+    .gl-dark & {
+      background: var(--gray-10);
+    }
+
+    // stylelint-disable-next-line gitlab/no-gl-class
+    .gl-dark .modal-body & {
+      background: var(--gray-50, $gray-50);
+    }
+  }
+}
+
+//This needs to be deleted when Snippet/Commit comments are convered to Vue
+// See https://gitlab.com/gitlab-org/gitlab-foss/issues/53918#note_117038785
+.unstyled-comments {
+	.discussion-header {
+		padding: $gl-padding 0;
+	}
+
+	.discussion-form-container {
+		padding: $gl-padding;
+	}
+}
+
+.disabled-comment {
+  background-color: $gray-10;
+  border-radius: $gl-border-radius-base;
+  border: 1px solid $border-color;
+  color: $note-disabled-comment-color;
+  padding: $gl-padding-8 0;
+
+  &.discussion-locked {
+    border: 0;
+    background-color: $white;
+  }
+
+  a:not(.learn-more) {
+    color: $blue-600;
+  }
+}
+
+.discussion-header,
+.note-header-info {
+  a {
+    color: inherit;
+
+    &:hover,
+    &.hover {
+      color: $blue-600;
+    }
+
+    &:focus,
+    &:hover {
+      text-decoration: none;
+
+      .note-header-author-name {
+        text-decoration: underline;
+      }
+    }
+  }
+
+  .author-link {
+    color: $gl-text-color;
+  }
+
+  // Prevent flickering of link when hovering between `author-name-link` and `.author-username-link`
+  .author-name-link + .author-username .author-username-link {
+    position: relative;
+
+    &::before {
+      content: '';
+      position: absolute;
+      right: 100%;
+      width: 0.25rem;
+      height: 100%;
+      top: 0;
+      bottom: 0;
+    }
+  }
+}
+
+.discussion-header {
+  box-sizing: content-box;
+
+  .note-header-info {
+    padding-bottom: 0;
+  }
+
+  .timeline-avatar {
+    margin-top: 5px;
+  }
+
+  .timeline-content {
+    border-radius: $gl-border-radius-base;
+    padding: $gl-padding-8 !important;
+    @include gl-border;
+
+    // stylelint-disable-next-line gitlab/no-gl-class
+    .gl-dark & {
+      @apply gl-bg-strong;
+      @apply gl-border-b;
+      border-bottom-color: var(--gl-background-color-default);
+    }
+
+    &.expanded {
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+  }
+
+  &.note-wrapper {
+    display: flex;
+    align-items: center;
+    padding-right: $gl-padding;
+  }
+}
+
+.note-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+
+  > .note-header-info,
+  > .note-actions {
+    flex-grow: 1;
+    flex-shrink: 1;
+  }
+}
+
+.note {
+  @include notes-media('max', map-get($grid-breakpoints, sm) - 1) {
+    .note-header {
+      .note-actions > :first-child {
+        margin-left: 0;
+      }
+    }
+  }
+}
+
+.note-header-info {
+  min-width: 0;
+  padding-left: $gl-padding-8;
+  word-break: break-word;
+
+  &.discussion {
+    padding-bottom: 0;
+  }
+}

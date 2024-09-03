@@ -1,60 +1,60 @@
-$avatar-icon-size: 2rem;
-$avatar-m-top: 0.5rem;
-$avatar-m-ratio: 2;
-$avatar-m-left: $avatar-m-top * $avatar-m-ratio;
+// $avatar-icon-size: 2rem;
+// $avatar-m-top: 0.5rem;
+// $avatar-m-ratio: 2;
+// $avatar-m-left: $avatar-m-top * $avatar-m-ratio;
 
-$system-note-icon-size: 1.5rem;
-$system-note-svg-size: 1rem;
-$icon-size-diff: $avatar-icon-size - $system-note-icon-size;
+// $system-note-icon-size: 1.5rem;
+// $system-note-svg-size: 1rem;
+// $icon-size-diff: $avatar-icon-size - $system-note-icon-size;
 
-$system-note-icon-m-top: $avatar-m-top + $icon-size-diff - 1.3rem;
-$system-note-icon-m-left: $avatar-m-left + $icon-size-diff / $avatar-m-ratio;
+// $system-note-icon-m-top: $avatar-m-top + $icon-size-diff - 1.3rem;
+// $system-note-icon-m-left: $avatar-m-left + $icon-size-diff / $avatar-m-ratio;
 
-@mixin vertical-line($top, $left) {
-  content: '';
-  position: absolute;
-  width: 2px;
-  left: $left;
-  top: $top;
-  height: calc(100% - #{$top});
-}
+// @mixin vertical-line($top, $left) {
+//   content: '';
+//   position: absolute;
+//   width: 2px;
+//   left: $left;
+//   top: $top;
+//   height: calc(100% - #{$top});
+// }
 
-@mixin outline-comment() {
-  margin: $gl-padding $gl-padding 0;
-  border: 1px solid $border-color;
-  border-radius: $gl-border-radius-base;
-}
+// @mixin outline-comment() {
+//   margin: $gl-padding $gl-padding 0;
+//   border: 1px solid $border-color;
+//   border-radius: $gl-border-radius-base;
+// }
 
-.issuable-discussion:not(.incident-timeline-events),
-.limited-width-notes {
-  .main-notes-list::before,
-  .timeline-entry:last-child::before {
-    @include vertical-line(15px, 15px);
-  }
+// .issuable-discussion:not(.incident-timeline-events),
+// .limited-width-notes {
+//   .main-notes-list::before,
+//   .timeline-entry:last-child::before {
+//     @include vertical-line(15px, 15px);
+//   }
 
-  .main-notes-list::before {
-    background: var(--gray-50, $gray-50);
+//   .main-notes-list::before {
+//     background: var(--gray-50, $gray-50);
 
-    // stylelint-disable-next-line gitlab/no-gl-class
-    .gl-dark .modal-body & {
-      background: var(--gray-100, $gray-100);
-    }
-  }
+//     // stylelint-disable-next-line gitlab/no-gl-class
+//     .gl-dark .modal-body & {
+//       background: var(--gray-100, $gray-100);
+//     }
+//   }
 
-  .timeline-entry:not(.draft-note):last-child::before {
-    background: var(--white);
+//   .timeline-entry:not(.draft-note):last-child::before {
+//     background: var(--white);
 
-    // stylelint-disable-next-line gitlab/no-gl-class
-    .gl-dark & {
-      background: var(--gray-10);
-    }
+//     // stylelint-disable-next-line gitlab/no-gl-class
+//     .gl-dark & {
+//       background: var(--gray-10);
+//     }
 
-    // stylelint-disable-next-line gitlab/no-gl-class
-    .gl-dark .modal-body & {
-      background: var(--gray-50, $gray-50);
-    }
-  }
-}
+//     // stylelint-disable-next-line gitlab/no-gl-class
+//     .gl-dark .modal-body & {
+//       background: var(--gray-50, $gray-50);
+//     }
+//   }
+// }
 
 .notes {
   display: block;
@@ -484,351 +484,6 @@ $system-note-icon-m-left: $avatar-m-left + $icon-size-diff / $avatar-m-ratio;
   }
 }
 
-
-// Diff code in discussion view
-.discussion-body .diff-file {
-  .file-title {
-    cursor: default;
-    border-top: 0;
-    border-radius: 0;
-    margin-left: 2.5rem;
-
-    &:hover {
-      background-color: $gray-10;
-    }
-  }
-
-  .line_content {
-    white-space: pre-wrap;
-  }
-
-  .diff-content {
-    margin-left: 2.5rem;
-
-    .line_holder td:first-of-type {
-      @include gl-border-l;
-    }
-
-    .line_holder td:last-of-type {
-      @include gl-border-r;
-    }
-
-    .discussion-notes {
-      margin-left: -2.5rem;
-
-      .notes {
-        background-color: transparent;
-      }
-
-      .notes-content {
-        border: 0;
-      }
-
-      .timeline-content {
-        border-top: 0 !important;
-        border-top-left-radius: 0 !important;
-        border-top-right-radius: 0 !important;
-      }
-    }
-  }
-}
-
-.tab-pane.notes {
-  .diff-file .notes .system-note {
-    margin: 0;
-  }
-}
-
-.tab-pane.diffs {
-  .system-note {
-    padding: 0 $gl-padding;
-    margin-left: 20px;
-  }
-
-  .notes > .note-discussion li.note.system-note {
-    border-bottom: 0;
-    padding: 0;
-  }
-}
-
-.diff-file {
-  .diff-grid-left:hover,
-  .diff-grid-right:hover,
-  .is-over {
-    .add-diff-note {
-      display: inline-flex;
-      justify-content: center;
-      align-items: center;
-    }
-  }
-
-  .discussion-notes {
-    &:not(:last-child) {
-      margin-bottom: 0;
-    }
-
-    .system-note {
-      background-color: transparent;
-      padding: 0;
-    }
-  }
-
-  // Merge request notes in diffs
-  // Diff is inline
-  .notes-content .note-header .note-headline-light {
-    display: inline-block;
-    position: relative;
-  }
-
-  .notes_holder {
-    font-family: $regular-font;
-
-    .diff-td,
-    td {
-      @apply gl-border;
-      border-left: 0;
-
-      .discussion-notes .timeline-entry:first-of-type > .timeline-entry-inner {
-        @apply gl-bg-default;
-
-        // stylelint-disable-next-line gitlab/no-gl-class
-        .gl-dark & {
-          @apply gl-bg-strong;
-          border-bottom-color: var(--gl-background-color-default);
-        }
-
-        .toggle-replies-widget {
-          @apply gl-border-b-subtle;
-        }
-
-        .toggle-replies-widget[aria-expanded="false"] {
-          @apply gl-border-b-0;
-        }
-      }
-
-      .notes > .discussion-reply-holder {
-        &:first-child {
-          padding-top: $gl-padding-12;
-        }
-
-        &:not(:first-child):not(:nth-child(2)) {
-          padding-top: 0;
-        }
-      }
-
-      &.notes-content {
-        border-width: 1px 0;
-        padding: 0;
-        vertical-align: top;
-        white-space: normal;
-        @apply gl-bg-subtle;
-
-        &.parallel {
-          border-width: 1px;
-
-          &.new {
-            border-right-width: 0;
-          }
-
-          .note-header {
-            flex-wrap: wrap;
-            align-items: center;
-          }
-        }
-
-        .notes {
-          @apply gl-bg-subtle;
-        }
-
-        a code {
-          top: 0;
-          margin-right: 0;
-        }
-      }
-    }
-  }
-
-  .diff-grid-comments:last-child {
-    .notes-content {
-      border-bottom-width: 0;
-      border-bottom-left-radius: $gl-border-radius-base-inner;
-      border-bottom-right-radius: $gl-border-radius-base-inner;
-    }
-  }
-}
-
-.diff-files-holder {
-  .discussion-notes .timeline-entry:first-of-type > .timeline-entry-inner {
-    @apply gl-border-b;
-    @apply gl-border-b-subtle;
-  }
-}
-
-.diffs {
-  .discussion-notes {
-    margin-left: 0;
-    border-left: 0;
-  }
-
-  .note-wrapper {
-    &.system-note {
-      border: 0;
-      margin-left: 20px;
-    }
-  }
-
-  .discussion-reply-holder {
-    border-top: 0;
-    border-radius: $gl-border-radius-base $gl-border-radius-base;
-    position: relative;
-
-    .discussion-form {
-      width: 100%;
-      background-color: $gray-10;
-      padding: 0;
-    }
-
-    .disabled-comment {
-      padding: $gl-vert-padding 0;
-      width: 100%;
-    }
-  }
-}
-
-.code-commit .notes-content,
-.diff-viewer > .image ~ .note-container {
-  background-color: $white;
-
-  li.note-comment {
-    padding: $gl-padding-8 $gl-padding-8 $gl-padding-8 $gl-padding;
-
-    .avatar {
-      margin-right: 0;
-    }
-
-    .note-body {
-      padding: $gl-padding-4 0 $gl-padding-8;
-      margin-left: 2.5rem;
-    }
-  }
-}
-
-.diff-viewer > .image ~ .note-container form.new-note {
-  margin-left: 0;
-}
-
-.discussion-header,
-.note-header-info {
-  a {
-    color: inherit;
-
-    &:hover,
-    &.hover {
-      color: $blue-600;
-    }
-
-    &:focus,
-    &:hover {
-      text-decoration: none;
-
-      .note-header-author-name {
-        text-decoration: underline;
-      }
-    }
-  }
-
-  .author-link {
-    color: $gl-text-color;
-  }
-
-  // Prevent flickering of link when hovering between `author-name-link` and `.author-username-link`
-  .author-name-link + .author-username .author-username-link {
-    position: relative;
-
-    &::before {
-      content: '';
-      position: absolute;
-      right: 100%;
-      width: 0.25rem;
-      height: 100%;
-      top: 0;
-      bottom: 0;
-    }
-  }
-}
-
-.discussion-header {
-  box-sizing: content-box;
-
-  .note-header-info {
-    padding-bottom: 0;
-  }
-
-  .timeline-avatar {
-    margin-top: 5px;
-  }
-
-  .timeline-content {
-    border-radius: $gl-border-radius-base;
-    padding: $gl-padding-8 !important;
-    @include gl-border;
-
-    // stylelint-disable-next-line gitlab/no-gl-class
-    .gl-dark & {
-      @apply gl-bg-strong;
-      @apply gl-border-b;
-      border-bottom-color: var(--gl-background-color-default);
-    }
-
-    &.expanded {
-      border-bottom-left-radius: 0;
-      border-bottom-right-radius: 0;
-    }
-  }
-
-  &.note-wrapper {
-    display: flex;
-    align-items: center;
-    padding-right: $gl-padding;
-  }
-}
-
-.note-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-
-  > .note-header-info,
-  > .note-actions {
-    flex-grow: 1;
-    flex-shrink: 1;
-  }
-}
-
-.note {
-  @include notes-media('max', map-get($grid-breakpoints, sm) - 1) {
-    .note-header {
-      .note-actions > :first-child {
-        margin-left: 0;
-      }
-    }
-  }
-}
-
-.note-header-info {
-  min-width: 0;
-  padding-left: $gl-padding-8;
-  word-break: break-word;
-
-  &.discussion {
-    padding-bottom: 0;
-  }
-}
-
-.system-note .note-header-info {
-  padding-bottom: 0;
-}
-
 .note-headline-light {
   display: inline;
 }
@@ -953,210 +608,8 @@ $system-note-icon-m-left: $avatar-m-left + $icon-size-diff / $avatar-m-ratio;
   margin: 0 8px;
 }
 
-/**
- * Line note button on the side of diffs
- */
-
-.diff-grid-left:hover,
-.diff-grid-right:hover,
-.line_holder .is-over:not(.no-comment-btn) {
-  .add-diff-note {
-    opacity: 1;
-    z-index: 101;
-  }
-}
-
-.tooltip-wrapper.add-diff-note {
-  margin-left: -52px;
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 10;
-}
-
-.note-button.add-diff-note {
-  opacity: 0;
-  will-change: opacity;
-  border-radius: 50%;
-  background: $white;
-  padding: 1px;
-  font-size: 12px;
-  color: $blue-500;
-  border: 1px solid $blue-500;
-  width: 24px;
-  height: 24px;
-
-  &:hover,
-  &.inverted {
-    background: $blue-500;
-    border-color: $blue-600;
-    color: $white;
-  }
-
-  &:active {
-    outline: 0;
-  }
-
-  &[disabled] {
-    background: $white;
-    border-color: $gray-200;
-    color: $gray-300;
-    cursor: not-allowed;
-  }
-}
-
-.unified-diff-components-diff-note-button {
-  &::before {
-    background-color: $blue-500;
-    mask-image: url('icons-stacked.svg#comment');
-    mask-repeat: no-repeat;
-    mask-size: cover;
-    mask-position: center;
-    content: '';
-    width: 12px;
-    height: 12px;
-  }
-
-  &:hover:not([disabled]),
-  &.inverted {
-    &::before {
-      background-color: $white;
-    }
-  }
-}
-
-.disabled-comment {
-  background-color: $gray-10;
-  border-radius: $border-radius-base;
-  border: 1px solid $border-color;
-  color: $note-disabled-comment-color;
-  padding: $gl-padding-8 0;
-
-  &.discussion-locked {
-    border: 0;
-    background-color: $white;
-  }
-
-  a:not(.learn-more) {
-    color: $blue-600;
-  }
-}
-
-// Vue refactored diff discussion adjustments
-.files {
-  .diff-discussions {
-    .note-discussion.timeline-entry {
-      padding-left: 0;
-
-      ul.notes li.note-wrapper {
-        .timeline-content {
-          padding: $gl-padding-8 $gl-padding-8 $gl-padding-8 $gl-padding;
-        }
-
-        .timeline-avatar {
-          margin: $gl-padding-8 0 0 $gl-padding;
-        }
-      }
-
-      ul.notes {
-        li.toggle-replies-widget {
-          margin-left: 0;
-          border-left: 0;
-          border-right: 0;
-          border-radius: 0 !important;
-        }
-
-        .discussion-reply-holder {
-          margin-left: 0;
-        }
-      }
-
-      &:last-child {
-        border-bottom: 0;
-      }
-
-      > .timeline-entry-inner {
-        padding: 0;
-
-        > .timeline-content {
-          margin-left: 0;
-        }
-
-        > .timeline-icon {
-          display: none;
-        }
-      }
-
-      .discussion-body {
-        padding-top: 0;
-
-        .discussion-wrapper {
-          border: 0;
-        }
-      }
-    }
-  }
-
-  .diff-comment-form {
-    display: block;
-  }
-}
-
 .discussion-filter-container {
   .dropdown-menu {
     margin-bottom: $gl-padding-4;
-  }
-}
-
-.user-activity-content {
-  position: relative;
-
-  .system-note-image {
-    @apply gl-flex;
-    @apply gl-justify-center;
-    @apply gl-items-center;
-    top: 14px;
-    width: 22px;
-    height: 22px;
-
-    svg {
-      fill: $gray-600 !important;
-    }
-  }
-}
-
-.user-profile-activity {
-  position: relative;
-
-  &:not(:last-child)::before {
-    @include vertical-line(16px, 10px);
-    height: 100%;
-    background: var(--gray-50, $gray-50);
-  }
-}
-
-//This needs to be deleted when Snippet/Commit comments are convered to Vue
-// See https://gitlab.com/gitlab-org/gitlab-foss/issues/53918#note_117038785
-.unstyled-comments {
-  .discussion-header {
-    padding: $gl-padding 0;
-  }
-
-  .discussion-form-container {
-    padding: $gl-padding;
-  }
-}
-
-.project-activity-item:not(:last-of-type) {
-  position: relative;
-
-  &::before {
-    // Avatar width is 32px, connecting line width is 2px.
-    // To center the line relatively to the avatar it should be positioned 15px from the left:
-    // (32px (avatar size) - 2px (line thickness)) / 2 = 15px
-    // stylelint-disable length-zero-no-unit
-    @include vertical-line(0px, 15px);
-    top: auto; // Override top to auto align
-    background: var(--gray-50, $gray-50);
   }
 }
