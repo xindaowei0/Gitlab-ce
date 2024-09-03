@@ -10844,7 +10844,6 @@ CREATE TABLE events (
     id bigint NOT NULL,
     target_id bigint,
     imported_from smallint DEFAULT 0 NOT NULL,
-    personal_namespace_id bigint,
     CONSTRAINT check_97e06e05ad CHECK ((octet_length(fingerprint) <= 128))
 );
 
@@ -16597,29 +16596,6 @@ CREATE SEQUENCE project_secrets_managers_id_seq
 
 ALTER SEQUENCE project_secrets_managers_id_seq OWNED BY project_secrets_managers.id;
 
-CREATE TABLE project_security_exclusions (
-    id bigint NOT NULL,
-    project_id bigint NOT NULL,
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    scanner smallint NOT NULL,
-    type smallint NOT NULL,
-    active boolean DEFAULT true NOT NULL,
-    description text,
-    value text NOT NULL,
-    CONSTRAINT check_3c70ee8804 CHECK ((char_length(description) <= 255)),
-    CONSTRAINT check_3e918b71ed CHECK ((char_length(value) <= 255))
-);
-
-CREATE SEQUENCE project_security_exclusions_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-ALTER SEQUENCE project_security_exclusions_id_seq OWNED BY project_security_exclusions.id;
-
 CREATE TABLE project_security_settings (
     project_id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
@@ -22100,8 +22076,6 @@ ALTER TABLE ONLY project_saved_replies ALTER COLUMN id SET DEFAULT nextval('proj
 
 ALTER TABLE ONLY project_secrets_managers ALTER COLUMN id SET DEFAULT nextval('project_secrets_managers_id_seq'::regclass);
 
-ALTER TABLE ONLY project_security_exclusions ALTER COLUMN id SET DEFAULT nextval('project_security_exclusions_id_seq'::regclass);
-
 ALTER TABLE ONLY project_security_settings ALTER COLUMN project_id SET DEFAULT nextval('project_security_settings_project_id_seq'::regclass);
 
 ALTER TABLE ONLY project_states ALTER COLUMN id SET DEFAULT nextval('project_states_id_seq'::regclass);
@@ -24670,9 +24644,6 @@ ALTER TABLE ONLY project_saved_replies
 ALTER TABLE ONLY project_secrets_managers
     ADD CONSTRAINT project_secrets_managers_pkey PRIMARY KEY (id);
 
-ALTER TABLE ONLY project_security_exclusions
-    ADD CONSTRAINT project_security_exclusions_pkey PRIMARY KEY (id);
-
 ALTER TABLE ONLY project_security_settings
     ADD CONSTRAINT project_security_settings_pkey PRIMARY KEY (project_id);
 
@@ -26789,8 +26760,6 @@ CREATE INDEX idx_streaming_group_namespace_filters_on_namespace_id ON audit_even
 CREATE INDEX idx_streaming_headers_on_external_audit_event_destination_id ON audit_events_streaming_headers USING btree (external_audit_event_destination_id);
 
 CREATE INDEX idx_streaming_instance_namespace_filters_on_namespace_id ON audit_events_streaming_instance_namespace_filters USING btree (namespace_id);
-
-CREATE INDEX idx_subscription_add_on_purchases_on_started_on_and_expires_on ON subscription_add_on_purchases USING btree (started_at, expires_on);
 
 CREATE INDEX idx_test_reports_on_issue_id_created_at_and_id ON requirements_management_test_reports USING btree (issue_id, created_at, id);
 
@@ -29655,8 +29624,6 @@ CREATE INDEX index_project_repository_storage_moves_on_project_id ON project_rep
 CREATE INDEX index_project_saved_replies_on_project_id ON project_saved_replies USING btree (project_id);
 
 CREATE UNIQUE INDEX index_project_secrets_managers_on_project_id ON project_secrets_managers USING btree (project_id);
-
-CREATE INDEX index_project_security_exclusions_on_project_id ON project_security_exclusions USING btree (project_id);
 
 CREATE INDEX index_project_settings_on_legacy_os_license_project_id ON project_settings USING btree (project_id) WHERE (legacy_open_source_license_available = true);
 
