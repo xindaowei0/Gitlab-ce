@@ -49,6 +49,8 @@ module Import
               source_name: source_name,
               source_username: source_username
             )
+          rescue PG::UniqueViolation, ActiveRecord::RecordNotUnique, ActiveRecord::RecordInvalid => e
+            raise BulkImports::RetryPipelineError.new(e.message, nil)
           end
         end
       end

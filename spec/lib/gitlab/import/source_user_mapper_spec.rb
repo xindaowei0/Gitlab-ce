@@ -148,6 +148,22 @@ RSpec.describe Gitlab::Import::SourceUserMapper, :request_store, feature_categor
         expect(new_import_source_user.placeholder_user).to eq(import_user)
       end
     end
+
+    context 'when an exception is raised during the source user creation' do
+      before do
+        allow_next_instance_of(::Import::SourceUser) do |source_user|
+          allow(source_user).to receive(:save!).and_raise(ActiveRecord::RecordNotUnique)
+        end
+      end
+
+      it 'logs the error' do
+        expect(::Import::Framework::Logger).to receive(:warn).exactly(10).times.with(
+          a_hash_including(message: 'Failed to create Import::SourceUser')
+        )
+
+        expect { find_or_create_source_user }.to raise_error(ActiveRecord::RecordNotUnique)
+      end
+    end
   end
 
   describe '#find_source_user' do

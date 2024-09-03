@@ -187,6 +187,8 @@ module BulkImports
             source_user_identifier: relation_hash[reference]
           )
         end
+      rescue PG::UniqueViolation, ActiveRecord::RecordNotUnique, ActiveRecord::RecordInvalid => e
+        raise BulkImports::RetryPipelineError.new(e.message, nil)
       end
 
       # Method recursively scans through the relationships of an object based

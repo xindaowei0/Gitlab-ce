@@ -26,17 +26,19 @@ module Gitlab
       end
 
       def find_or_create_source_user(source_name:, source_username:, source_user_identifier:)
-        source_user = find_source_user(source_user_identifier)
+        Retriable.retriable(on_retry: on_retry, tries: 10) do
+          source_user = find_source_user(source_user_identifier)
 
-        return source_user if source_user
+          next source_user if source_user
 
-        source_user = create_source_user(
-          source_name: source_name,
-          source_username: source_username,
-          source_user_identifier: source_user_identifier
-        )
+          source_user = create_source_user(
+            source_name: source_name,
+            source_username: source_username,
+            source_user_identifier: source_user_identifier
+          )
 
-        cache_from_request_store[source_user_identifier] = source_user
+          cache_from_request_store[source_user_identifier] = source_user
+        end
       end
 
       private
@@ -99,6 +101,19 @@ module Gitlab
 
       def lock_key(source_user_identifier)
         "import:source_user_mapper:#{namespace.id}:#{import_type}:#{source_hostname}:#{source_user_identifier}"
+      end
+
+      def on_retry
+        proc do |exception, try, elapsed_time, next_interval|
+          ::Import::Framework::Logger.warn(
+            message: 'Failed to create Import::SourceUser',
+            'error.class': exception.class,
+            'exception.message': exception.message,
+            try_count: try,
+            elapsed_time_s: elapsed_time,
+            wait_to_retry_s: next_interval
+          )
+        end
       end
     end
   end
