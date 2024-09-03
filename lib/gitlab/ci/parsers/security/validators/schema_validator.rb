@@ -36,25 +36,15 @@ module Gitlab
             # https://gitlab.com/gitlab-org/security-products/security-report-schemas/-/blob/e3d280d7f0862ca66a1555ea8b24016a004bb914/src/security-report-format.json#L151
             SCHEMA_VERSION_REGEX = /^[0-9]+\.[0-9]+\.[0-9]+$/
 
-            def self.source_schemas_from_gem?(project)
-              Feature.enabled?(:security_report_schemas_rubygem, project)
-            end
-
-            def self.supported_versions(report_type, project)
-              return SUPPORTED_VERSIONS[report_type] unless source_schemas_from_gem?(project)
-
+            def self.supported_versions
               Gitlab::SecurityReportSchemas.supported_versions.map(&:to_s)
             end
 
-            def self.current_versions(report_type, project)
-              return CURRENT_VERSIONS[report_type] unless source_schemas_from_gem?(project)
-
-              supported_versions(report_type, project).map(&:to_s)
+            def self.current_versions
+              supported_versions
             end
 
-            def self.deprecated_versions(report_type, project)
-              return DEPRECATED_VERSIONS[report_type] unless source_schemas_from_gem?(project)
-
+            def self.deprecated_versions
               Gitlab::SecurityReportSchemas.deprecated_versions.map(&:to_s)
             end
 
@@ -66,8 +56,6 @@ module Gitlab
               end
 
               def root_path
-                return File.join(__dir__, 'schemas') unless source_schemas_from_gem?(project)
-
                 Gitlab::SecurityReportSchemas.schemas_path
               end
 
@@ -77,7 +65,7 @@ module Gitlab
 
               attr_reader :report_type, :report_version, :project
 
-              delegate :source_schemas_from_gem?, :supported_versions, to: SchemaValidator
+              delegate :supported_versions, to: SchemaValidator
 
               def schemer
                 JSONSchemer.schema(pathname)
@@ -98,14 +86,14 @@ module Gitlab
                   return latest_vendored_patch_version_file if File.file?(latest_vendored_patch_version_file)
                 end
 
-                earliest_supported_version = supported_versions(report_type, project).min
+                earliest_supported_version = supported_versions.min
                 File.join(root_path, earliest_supported_version, file_name)
               end
 
               def latest_vendored_patch_version
                 ::Security::ReportSchemaVersionMatcher.new(
                   report_declared_version: report_version,
-                  supported_versions: supported_versions(report_type, project)
+                  supported_versions: supported_versions
                 ).call
               rescue ArgumentError
                 nil
@@ -161,11 +149,11 @@ module Gitlab
             end
 
             def report_uses_deprecated_schema_version?
-              deprecated_versions(report_type, project).include?(report_version)
+              deprecated_versions.include?(report_version)
             end
 
             def report_uses_supported_schema_version?
-              supported_versions(report_type, project).include?(report_version)
+              supported_versions.include?(report_version)
             end
 
             def report_uses_supported_major_and_minor_schema_version?
@@ -184,7 +172,7 @@ module Gitlab
             def find_latest_patch_version
               ::Security::ReportSchemaVersionMatcher.new(
                 report_declared_version: report_version,
-                supported_versions: supported_versions(report_type, project)
+                supported_versions: supported_versions
               ).call
             rescue ArgumentError
               nil
@@ -248,11 +236,11 @@ module Gitlab
             end
 
             def current_schema_versions
-              current_versions(report_type, project).join(", ")
+              current_versions.join(", ")
             end
 
             def supported_schema_versions
-              supported_versions(report_type, project).join(", ")
+              supported_versions.join(", ")
             end
 
             def add_message_as(level:, message:)
@@ -272,7 +260,7 @@ module Gitlab
 
             attr_reader :report_type, :report_data, :report_version, :project
 
-            delegate :source_schemas_from_gem?, :supported_versions, :current_versions, :deprecated_versions, to: "self.class"
+            delegate :supported_versions, :current_versions, :deprecated_versions, to: "self.class"
 
             def schema
               Schema.new(report_type, report_version, project)
