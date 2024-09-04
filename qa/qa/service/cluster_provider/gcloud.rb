@@ -27,7 +27,6 @@ module QA
         def setup
           login_if_not_already_logged_in
           create_cluster
-          install_helm
         end
 
         def teardown
@@ -125,14 +124,6 @@ module QA
         end
 
         private
-
-        def install_helm
-          shell <<~CMD.tr("\n", ' ')
-            curl -fsSL -o get_helm.sh https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 &&
-            chmod 700 get_helm.sh &&
-            DESIRED_VERSION=v3.14.0 ./get_helm.sh
-          CMD
-        end
 
         def target_canary?
           Runtime::Env.qa_cookies.to_s.include?("gitlab_canary=true")
