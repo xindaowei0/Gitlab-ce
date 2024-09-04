@@ -136,13 +136,32 @@ mapping:
     test:
       - 'ee/spec/requests/api/graphql/remote_development/workspace/with_id_arg_spec.rb'
 
-  # Any change to metrics definition should trigger the specs in the ee/spec/config/metrics/ folder.
-  #
-  # Note: We only have those tests for ee, even though we have non-ee metrics.
-  #
+  # Any change to metric/event definitions should trigger the specs in the ee/spec/config/metrics/ folder.
   # See https://gitlab.com/gitlab-org/quality/engineering-productivity/master-broken-incidents/-/issues/287#note_1192008962
-  - source: 'ee/config/metrics/.*\.yml'
-    test: 'ee/spec/config/metrics/every_metric_definition_spec.rb'
+  - source: 'config/metrics/.*\.yml'
+    test: 
+      - 'spec/config/metrics/every_metric_definition_spec.rb'
+      - 'ee/spec/config/metrics/every_metric_definition_spec.rb'
+      - 'spec/lib/gitlab/usage/metric_definition_validate_all_spec.rb'
+  - source: '(?<prefix>ee/)?config/metrics/.*\.yml'
+    test: 
+      - '%{prefix}spec/config/metrics/every_metric_definition_spec.rb'
+      - 'spec/lib/gitlab/usage/metric_definition_validate_all_spec.rb'
+  - source: '(?<prefix>ee/)?config/events/.*\.yml'
+    test: 'spec/lib/gitlab/tracking/event_definition_validate_all_spec.rb'
+  
+  # All Internal Events CLI files should map to the CLI specs
+  - source: 'scripts/internal_events/cli/.+\.rb'
+    test: 'spec/scripts/internal_events/cli_spec.rb'
+
+  - source:
+      - '(?<prefix>ee/)?spec/factories/(?<model>.+)\.rb'
+      - '(?<prefix>ee/)?spec/factories/(?<model>.+)s\.rb'
+    test:
+      - 'spec/models/%{model}_spec.rb'
+      - 'ee/spec/models/ee/%{model}_spec.rb'
+      - '%{prefix}spec/models/%{model}_spec.rb'
+      - '%{prefix}spec/models/%{prefix}%{model}_spec.rb'
 
   # See https://gitlab.com/gitlab-org/quality/engineering-productivity/team/-/issues/146
   - source: 'config/feature_categories\.yml'
