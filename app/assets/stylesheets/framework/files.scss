@@ -206,6 +206,8 @@ span.idiff {
     @apply gl-bg-subtle gl-border-b;
     padding: $gl-padding-8 $gl-padding;
     margin: 0;
+    // margin-bottom by -1px so that the content border covered by the header.
+    margin-bottom: -1px;
     min-height: px-to-rem($file-header-height);
     border-radius: $gl-border-radius-base-inner $gl-border-radius-base-inner 0 0;
 
