@@ -550,6 +550,10 @@ class ApplicationController < BaseActionController
       user: current_user
     ).organization
   end
+
+  def organization_id
+    ::Current.organization_id
+  end
 end
 
 ApplicationController.prepend_mod
