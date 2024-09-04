@@ -34,7 +34,7 @@ You can add files to a repository:
 - After you create a project, by using:
   - [The web editor](web_editor.md#upload-a-file).
   - [The UI](#add-a-file-from-the-ui).
-  - [The command line](../../../topics/git/add_files.md).
+  - [The command line](../../../gitlab-basics/add-file.md).
 
 ### Add a file from the UI
 
@@ -267,7 +267,7 @@ Using the [rails console](../../../administration/operations/rails_console.md#st
 ```ruby
 p = Project.find_by_full_path('project/path')
 p.events.pushed_action.last(100).each do |e|
-  printf "%-20.20s %8s...%8s (%s)", e.push_event_payload[:ref], e.push_event_payload[:commit_from], e.push_event_payload[:commit_to], e.author.try(:username)
+  puts "%-20.20s %8s...%8s (%s)", e.push_event_payload[:ref], e.push_event_payload[:commit_from], e.push_event_payload[:commit_to], e.author.try(:username)
 end ; nil
 ```
 
