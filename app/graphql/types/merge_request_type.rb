@@ -100,6 +100,11 @@ module Types
       method: :public_merge_status, null: true,
       description: 'Merge status of the merge request.'
 
+    field :merge_after, ::Types::TimeType,
+      null: true,
+      description: 'Date after which the merge request can be merged.',
+      alpha: { milestone: '17.4' }
+
     field :detailed_merge_status, ::Types::MergeRequests::DetailedMergeStatusEnum, null: true,
       calls_gitaly: true,
       description: 'Detailed merge status of the merge request.'
