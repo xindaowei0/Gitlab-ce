@@ -13584,7 +13584,7 @@ CREATE TABLE ml_model_versions (
     CONSTRAINT check_246f5048b5 CHECK ((char_length(semver_prerelease) <= 255)),
     CONSTRAINT check_28b2d892c8 CHECK ((char_length(version) <= 255)),
     CONSTRAINT check_4d50116294 CHECK ((char_length(description_html) <= 50000)),
-    CONSTRAINT check_caff7d000b CHECK ((char_length(description) <= 500))
+    CONSTRAINT check_f1545d8a9e CHECK ((char_length(description) <= 10000))
 );
 
 CREATE SEQUENCE ml_model_versions_id_seq
@@ -13608,7 +13608,7 @@ CREATE TABLE ml_models (
     description_html text,
     CONSTRAINT check_1fd2cc7d93 CHECK ((char_length(name) <= 255)),
     CONSTRAINT check_51a38acdaa CHECK ((char_length(description_html) <= 50000)),
-    CONSTRAINT check_d0c47d63b5 CHECK ((char_length(description) <= 5000))
+    CONSTRAINT check_f8df2fefc5 CHECK ((char_length(description) <= 10000))
 );
 
 CREATE SEQUENCE ml_models_id_seq
@@ -33975,9 +33975,6 @@ ALTER TABLE ONLY ssh_signatures
 ALTER TABLE ONLY epics
     ADD CONSTRAINT fk_aa5798e761 FOREIGN KEY (closed_by_id) REFERENCES users(id) ON DELETE SET NULL;
 
-ALTER TABLE ONLY dast_profiles
-    ADD CONSTRAINT fk_aa76ef30e9 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
-
 ALTER TABLE ONLY alert_management_alerts
     ADD CONSTRAINT fk_aad61aedca FOREIGN KEY (environment_id) REFERENCES environments(id) ON DELETE SET NULL;
 
@@ -34256,9 +34253,6 @@ ALTER TABLE ONLY project_mirror_data
 
 ALTER TABLE ONLY environments
     ADD CONSTRAINT fk_d1c8c1da6a FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
-
-ALTER TABLE ONLY dast_pre_scan_verifications
-    ADD CONSTRAINT fk_d23ad33d6e FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
 ALTER TABLE p_ci_builds
     ADD CONSTRAINT fk_d3130c9a7f_p FOREIGN KEY (partition_id, commit_id) REFERENCES p_ci_pipelines(partition_id, id) ON UPDATE CASCADE ON DELETE CASCADE;
