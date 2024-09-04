@@ -152,6 +152,9 @@ module Gitlab
             # if exclusive lease Redis I/O is slow. We skip the transaction check for now.
             # See issue: https://gitlab.com/gitlab-org/gitlab/-/issues/441530
             Gitlab::ExclusiveLease.skipping_transaction_check do
+              # NOTE: `update_counters_with_lease` internally uses `detect_race_on_record`
+              # to track potential race conditions when concurrently updating a counter.
+              # We need the transaction so we can rollback the counter update if `remove_flushed_key` fails.
               counter_record.update_counters_with_lease({ attribute => flush_amount })
             end
             remove_flushed_key
