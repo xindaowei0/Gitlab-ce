@@ -29,3 +29,39 @@
 
 // print styles
 @import 'print';
+
+/* stylelint-disable gitlab/no-gl-class */
+:root {
+  --gl-button-selected-foreground-color-default: var(--gl-button-default-primary-foreground-color-default);
+  --gl-button-selected-foreground-color-hover: var(--gl-button-default-primary-foreground-color-hover);
+  --gl-button-selected-foreground-color-focus: var(--gl-button-default-primary-foreground-color-focus);
+  --gl-button-selected-foreground-color-active: var(--gl-button-default-primary-foreground-color-active);
+
+  --gl-button-selected-background-color-default: var(--gl-color-blue-50);
+  --gl-button-selected-background-color-hover: var(--gl-button-selected-background-color-default);
+  --gl-button-selected-background-color-focus: var(--gl-button-selected-background-color-default);
+  --gl-button-selected-background-color-active: var(--gl-button-selected-background-color-default);
+
+  --gl-button-selected-border-color-default: var(--gl-color-blue-500);
+  --gl-button-selected-border-color-focus: var(--gl-button-selected-border-color-default);
+  --gl-button-selected-border-color-hover: var(--gl-button-selected-border-color-default);
+  --gl-button-selected-border-color-active: var(--gl-button-selected-border-color-default);
+}
+
+:root.gl-dark {
+  --gl-button-selected-foreground-color-default: var(--gl-button-default-primary-foreground-color-default);
+  --gl-button-selected-foreground-color-hover: var(--gl-button-default-primary-foreground-color-hover);
+  --gl-button-selected-foreground-color-focus: var(--gl-button-default-primary-foreground-color-focus);
+  --gl-button-selected-foreground-color-active: var(--gl-button-default-primary-foreground-color-active);
+
+  --gl-button-selected-background-color-default: var(--gl-color-blue-900);
+  --gl-button-selected-background-color-hover: var(--gl-button-selected-background-color-default);
+  --gl-button-selected-background-color-focus: var(--gl-button-selected-background-color-default);
+  --gl-button-selected-background-color-active: var(--gl-button-selected-background-color-default);
+
+  --gl-button-selected-border-color-default: var(--gl-color-blue-300);
+  --gl-button-selected-border-color-focus: var(--gl-button-selected-border-color-default);
+  --gl-button-selected-border-color-hover: var(--gl-button-selected-border-color-default);
+  --gl-button-selected-border-color-active: var(--gl-button-selected-border-color-default);
+}
+/* stylelint-enable gitlab/no-gl-class */
