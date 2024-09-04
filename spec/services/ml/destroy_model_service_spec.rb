@@ -9,6 +9,19 @@ RSpec.describe ::Ml::DestroyModelService, feature_category: :mlops do
 
   let(:model) { model0 }
   let(:service) { described_class.new(model, user) }
+  let(:audit_event) do
+    {
+      name: 'ml_model_destroyed',
+      author: user,
+      scope: model.project,
+      message: "MlModel #{model.name} destroyed",
+      target: model
+    }
+  end
+
+  before do
+    allow(Gitlab::Audit::Auditor).to receive(:audit).and_call_original
+  end
 
   describe '#execute' do
     subject(:service_result) { service.execute }
@@ -18,6 +31,7 @@ RSpec.describe ::Ml::DestroyModelService, feature_category: :mlops do
         allow(model).to receive(:destroy).and_return(false)
 
         expect(service_result).to be_error
+        expect(Gitlab::Audit::Auditor).not_to have_received(:audit)
       end
     end
 
@@ -29,6 +43,7 @@ RSpec.describe ::Ml::DestroyModelService, feature_category: :mlops do
 
         expect { service_result }.to change { Ml::Model.count }.by(-1).and change { Ml::ModelVersion.count }.by(-1)
         expect(service_result).to be_success
+        expect(Gitlab::Audit::Auditor).to have_received(:audit).with(audit_event)
       end
 
       context 'when a package cannot be marked for destruction' do
@@ -44,6 +59,7 @@ RSpec.describe ::Ml::DestroyModelService, feature_category: :mlops do
           expect { service_result }.not_to change { Ml::Model.count }
           expect(service_result).to be_error
           expect(service_result.message).to eq("An error")
+          expect(Gitlab::Audit::Auditor).not_to have_received(:audit)
         end
       end
     end
