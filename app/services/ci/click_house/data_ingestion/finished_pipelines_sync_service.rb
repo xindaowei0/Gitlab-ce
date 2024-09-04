@@ -148,6 +148,7 @@ module Ci
               records_yielder << pipeline.attributes.symbolize_keys.tap do |record|
                 # add the project namespace ID segment to the path selected in the query
                 record[:path] += "#{project_namespace_ids[record[:id]]}/"
+                record[:duration] = 0 if record[:duration].nil? || record[:duration] < 0
               end
             end
 
