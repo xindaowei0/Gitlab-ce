@@ -47,6 +47,13 @@ module Gitlab
         [mailbox_root, domain].join('@')
       end
 
+      def email_domain(email)
+        return unless email.is_a?(String)
+        return unless Devise.email_regexp.match?(email&.strip)
+
+        email.downcase.strip.split('@').last
+      end
+
       class Masker
         attr_reader :local_part, :sub_domain, :toplevel_domain, :at, :dot
 

@@ -92,4 +92,27 @@ RSpec.describe Gitlab::Utils::Email, feature_category: :service_desk do
       it { is_expected.to eq expected_result }
     end
   end
+
+  describe '#email_domain' do
+    subject { described_class.email_domain(raw_email) }
+
+    using RSpec::Parameterized::TableSyntax
+
+    where(:raw_email, :expected_result) do
+      nil                     | nil
+      123                     | nil
+      'notanemail@'           | nil
+      '@notanemail.com'       | nil
+      'NotAnEmail'            | nil
+      '"two@ats"@gmail.com'   | nil # This email address is valid, but we don't support it
+      'USER@EXAMPLE.COM'      | 'example.com'
+      'u.s.e.r@example.com'   | 'example.com'
+      'user+123@example.com'  | 'example.com'
+      'user@sub.example.com'  | 'sub.example.com'
+    end
+
+    with_them do
+      it { is_expected.to eq expected_result }
+    end
+  end
 end
