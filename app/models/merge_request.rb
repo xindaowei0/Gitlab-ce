@@ -488,6 +488,8 @@ class MergeRequest < ApplicationRecord
     .merge(ResourceStateEvent.merged_with_no_event_source)
   }
 
+  scope :in_merge_time, -> { where(merge_after: ..Time.zone.now) }
+
   def self.total_time_to_merge
     join_metrics
       .where(

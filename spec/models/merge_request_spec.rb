@@ -345,6 +345,15 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
         end
       end
     end
+
+    describe '.in_merge_time' do
+      let_it_be(:mr_mergeable) { create(:merge_request, :unique_branches, merge_after: 1.hour.ago) }
+      let_it_be(:mr_non_mergeable) { create(:merge_request, :unique_branches, merge_after: 1.hour.from_now) }
+
+      it 'filters by merge_after' do
+        expect(described_class.in_merge_time).to contain_exactly(mr_mergeable)
+      end
+    end
   end
 
   describe '#squash?' do

@@ -64,6 +64,7 @@ module API
         merge_request.public_merge_status
       end
       expose :detailed_merge_status
+      expose :merge_after
       expose :diff_head_sha, as: :sha
       expose :merge_commit_sha
       expose :squash_commit_sha
