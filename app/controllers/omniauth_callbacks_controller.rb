@@ -198,7 +198,7 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
 
   def build_auth_user(auth_user_class)
     strong_memoize_with(:build_auth_user, auth_user_class) do
-      auth_user_class.new(oauth, { organization_id: Current.organization_id })
+      auth_user_class.new(oauth)
     end
   end
 
@@ -255,7 +255,7 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
     message = [_("Signing in using your %{label} account without a pre-existing GitLab account is not allowed.") % { label: label }]
 
     if Gitlab::CurrentSettings.allow_signup?
-      message << (_("Create a GitLab account first, and then connect it to your %{label} account.") % { label: label })
+      message << _("Create a GitLab account first, and then connect it to your %{label} account.") % { label: label }
     end
 
     flash[:alert] = message.join(' ')

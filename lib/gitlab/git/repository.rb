@@ -164,9 +164,9 @@ module Gitlab
         nil
       end
 
-      def replicate(source_repository, partition_hint: "")
+      def replicate(source_repository)
         wrapped_gitaly_errors do
-          gitaly_repository_client.replicate(source_repository, partition_hint: partition_hint)
+          gitaly_repository_client.replicate(source_repository)
         end
       end
 
@@ -428,7 +428,7 @@ module Gitlab
 
         wrapped_gitaly_errors do
           gitaly_blob_client.list_blobs(revisions, limit: REV_LIST_COMMIT_LIMIT,
-            with_paths: with_paths, dynamic_timeout: dynamic_timeout)
+                                                   with_paths: with_paths, dynamic_timeout: dynamic_timeout)
         end
       end
 
@@ -501,15 +501,6 @@ module Gitlab
         end
 
         Set.new(branches)
-      end
-
-      # Returns an array of DiffBlob objects that represent a diff between
-      # two blobs in a repository. For each diff generated, the pre-image and
-      # post-image blob IDs should be obtained using `find_changed_paths` method.
-      def diff_blobs(...)
-        wrapped_gitaly_errors do
-          gitaly_diff_client.diff_blobs(...)
-        end
       end
 
       # Return an array of Diff objects that represent the diff
@@ -656,9 +647,9 @@ module Gitlab
         end
       end
 
-      def rm_branch(branch_name, user:, target_sha: nil)
+      def rm_branch(branch_name, user:)
         wrapped_gitaly_errors do
-          gitaly_operation_client.user_delete_branch(branch_name, user, target_sha: target_sha)
+          gitaly_operation_client.user_delete_branch(branch_name, user)
         end
       end
 
@@ -677,20 +668,20 @@ module Gitlab
       def merge(user, source_sha:, target_branch:, message:, target_sha: nil, &block)
         wrapped_gitaly_errors do
           gitaly_operation_client.user_merge_branch(user,
-            source_sha: source_sha,
-            target_branch: target_branch,
-            message: message,
-            target_sha: target_sha,
-            &block)
+                                                    source_sha: source_sha,
+                                                    target_branch: target_branch,
+                                                    message: message,
+                                                    target_sha: target_sha,
+                                                    &block)
         end
       end
 
       def ff_merge(user, source_sha:, target_branch:, target_sha: nil)
         wrapped_gitaly_errors do
           gitaly_operation_client.user_ff_branch(user,
-            source_sha: source_sha,
-            target_branch: target_branch,
-            target_sha: target_sha)
+                                                 source_sha: source_sha,
+                                                 target_branch: target_branch,
+                                                 target_sha: target_sha)
         end
       end
 
@@ -840,10 +831,10 @@ module Gitlab
           break nil if response.license_short_name.empty?
 
           ::Gitlab::Git::DeclaredLicense.new(key: response.license_short_name,
-            name: response.license_name,
-            nickname: response.license_nickname.presence,
-            url: response.license_url.presence,
-            path: response.license_path)
+                                             name: response.license_name,
+                                             nickname: response.license_nickname.presence,
+                                             url: response.license_url.presence,
+                                             path: response.license_path)
         end
       rescue Licensee::InvalidLicense => e
         Gitlab::ErrorTracking.track_exception(e)
@@ -876,9 +867,9 @@ module Gitlab
       end
 
       # peel_tags slows down the request by a factor of 3-4
-      def list_refs(...)
+      def list_refs(patterns = [Gitlab::Git::BRANCH_REF_PREFIX], pointing_at_oids: [], peel_tags: false)
         wrapped_gitaly_errors do
-          gitaly_ref_client.list_refs(...)
+          gitaly_ref_client.list_refs(patterns, pointing_at_oids: pointing_at_oids, peel_tags: peel_tags)
         end
       end
 
@@ -1014,7 +1005,6 @@ module Gitlab
       # @param [String] start_sha: The sha to be used as the parent of the commit.
       # @param [Gitlab::Git::Repository] start_repository: The repository that contains the start branch or sha. Defaults to use this repository.
       # @param [Boolean] force: Force update the branch.
-      # @param [String] target_sha: The latest sha of the target branch (optional). Used to prevent races in updates between different clients.
       # @return [Gitlab::Git::OperationService::BranchUpdate]
       #
       # rubocop:disable Metrics/ParameterLists
@@ -1022,12 +1012,12 @@ module Gitlab
         user, branch_name:, message:, actions:,
         author_email: nil, author_name: nil,
         start_branch_name: nil, start_sha: nil, start_repository: nil,
-        force: false, sign: true, target_sha: nil)
+        force: false, sign: true)
 
         wrapped_gitaly_errors do
           gitaly_operation_client.user_commit_files(user, branch_name,
-            message, actions, author_email, author_name, start_branch_name,
-            start_repository, force, start_sha, sign, target_sha)
+              message, actions, author_email, author_name,
+              start_branch_name, start_repository, force, start_sha, sign)
         end
       end
       # rubocop:enable Metrics/ParameterLists
@@ -1064,10 +1054,6 @@ module Gitlab
 
       def gitaly_blob_client
         @gitaly_blob_client ||= Gitlab::GitalyClient::BlobService.new(self)
-      end
-
-      def gitaly_diff_client
-        @gitaly_diff_client ||= Gitlab::GitalyClient::DiffService.new(self)
       end
 
       def gitaly_conflicts_client(our_commit_oid, their_commit_oid)

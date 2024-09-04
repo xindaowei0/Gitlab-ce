@@ -3,8 +3,6 @@
  *
  */
 .md {
-  position: relative;
-  z-index: 1;
   color: $gl-text-color;
   word-wrap: break-word;
 
@@ -45,12 +43,6 @@
     max-width: 100%;
   }
 
-  img[width][height] {
-    object-fit: contain;
-    object-position: top;
-    height: auto;
-  }
-
   img:not(.emoji) {
     margin: 0 0 8px;
   }
@@ -58,7 +50,7 @@
   img.lazy {
     min-width: 200px;
     min-height: 100px;
-    background-color: $gray-10;
+    background-color: $gray-lightest;
   }
 
   img.js-lazy-loaded,
@@ -80,16 +72,6 @@
     margin-bottom: $gl-padding;
   }
 
-  // Shift the anchor link for a heading inside a details summary to the left
-  // to make room for the summary toggle
-  details summary {
-    h1, h2, h3, h4, h5, h6 {
-      a.anchor {
-        margin-left: -2rem;
-      }
-    }
-  }
-
   summary > * {
     display: inline-block;
     margin-bottom: 0;
@@ -104,15 +86,6 @@
     word-wrap: break-word;
     overflow-wrap: break-word;
     word-break: keep-all;
-  }
-
-  mark {
-    background-color: var(--orange-100);
-    box-shadow: 0 0 0 $gl-spacing-scale-1 var(--orange-100);
-    color: var(--gl-text-color-default);
-    padding: 0;
-    position: relative;
-    z-index: -1;
   }
 
   h1 {
@@ -360,7 +333,7 @@
     &.stripes-odd tr:nth-of-type(odd),
     &.stripes-even tr:nth-of-type(even),
     &.stripes-hover tr:hover {
-      background: $gray-10;
+      background: $gray-light;
     }
   }
 
@@ -372,7 +345,7 @@
     margin-bottom: 16px;
     line-height: 1.6em;
     overflow-x: auto;
-    border-radius: $gl-border-radius-base;
+    border-radius: $border-radius-default;
 
     // Multi-line code blocks should scroll horizontally
     code {
@@ -634,7 +607,7 @@
   }
 
   .sidebarblock {
-    background: $gray-50;
+    background: $gray-darker;
     padding: $gl-padding-12 $gl-padding-24;
     border-radius: $gl-border-radius-large;
 
@@ -754,7 +727,7 @@ pre {
   word-break: break-all;
   word-wrap: break-word;
   color: $gl-text-color;
-  background-color: $gray-10;
+  background-color: $gray-light;
   border: 1px solid $gray-100;
   border-radius: $border-radius-small;
 
