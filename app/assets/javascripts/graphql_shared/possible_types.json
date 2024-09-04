@@ -165,11 +165,8 @@
     "Design",
     "Epic",
     "EpicIssue",
-    "Group",
     "Issue",
     "MergeRequest",
-    "Namespace",
-    "Project",
     "WorkItem"
   ],
   "User": [
@@ -186,7 +183,6 @@
     "VulnerabilityDetailBase",
     "VulnerabilityDetailBoolean",
     "VulnerabilityDetailCode",
-    "VulnerabilityDetailCodeFlows",
     "VulnerabilityDetailCommit",
     "VulnerabilityDetailDiff",
     "VulnerabilityDetailFileLocation",

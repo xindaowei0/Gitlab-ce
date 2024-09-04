@@ -24,7 +24,6 @@ exports[`ZoektBlobResults when component loads normally renders component proper
       >
         <blob-body-stub
           file="[object Object]"
-          position="1"
         />
       </div>
     </div>
@@ -45,7 +44,6 @@ exports[`ZoektBlobResults when component loads normally renders component proper
       >
         <blob-body-stub
           file="[object Object]"
-          position="2"
         />
       </div>
       <div
@@ -53,7 +51,6 @@ exports[`ZoektBlobResults when component loads normally renders component proper
       >
         <blob-footer-stub
           file="[object Object]"
-          position="2"
         />
       </div>
     </div>
@@ -61,12 +58,11 @@ exports[`ZoektBlobResults when component loads normally renders component proper
       class="file-holder file-result-holder gl-card gl-my-5"
     >
       <div
-        class="!gl-border-b-0 file-title gl-card-header gl-new-card-header"
+        class="file-title gl-border-b-0! gl-card-header gl-new-card-header"
       >
         <blob-header-stub
           filepath="test/spec/test_utils_spec.js"
           fileurl="http://127.0.0.1:3000/flightjs/Flight/-/blob/master/test/spec/utils_spec.js"
-          isheaderonly="true"
           projectpath="flightjs/Flight"
         />
       </div>

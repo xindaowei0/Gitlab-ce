@@ -67,7 +67,7 @@ module Onboarding
       end
 
       def onboarding?(namespace)
-        where(namespace: namespace, ended_at: nil).any?
+        where(namespace: namespace).any?
       end
 
       def register(namespace, actions)
