@@ -34,5 +34,10 @@ module DefaultBranchProtection
           entity_settings_params[:default_branch_protection_defaults][key],
           default: ::Gitlab::Access::BranchProtection.protected_fully[key])
     end
+
+    return unless params[:application_setting].key?(:required_instance_ci_template)
+    return unless params[:application_setting][:required_instance_ci_template].empty?
+
+    params[:application_setting][:required_instance_ci_template] = nil
   end
 end

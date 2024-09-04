@@ -8,18 +8,8 @@ class ApplicationSetting < ApplicationRecord
   include IgnorableColumns
   include Sanitizable
 
-  ignore_column :sign_in_text_html, remove_with: '17.5', remove_after: '2024-10-17'
-  ignore_columns %i[
-    encrypted_openai_api_key
-    encrypted_openai_api_key_iv
-    encrypted_anthropic_api_key
-    encrypted_anthropic_api_key_iv
-    encrypted_vertex_ai_credentials
-    encrypted_vertex_ai_credentials_iv
-    encrypted_vertex_ai_access_token
-    encrypted_vertex_ai_access_token_iv
-  ], remove_with: '17.5', remove_after: '2024-09-19'
-  ignore_columns %i[toggle_security_policy_custom_ci lock_toggle_security_policy_custom_ci], remove_with: '17.6', remove_after: '2024-10-17'
+  ignore_columns %i[instance_administration_project_id instance_administrators_group_id], remove_with: '16.2', remove_after: '2023-06-22'
+  ignore_columns %i[repository_storages], remove_with: '16.8', remove_after: '2023-12-21'
 
   INSTANCE_REVIEW_MIN_USERS = 50
   GRAFANA_URL_ERROR_MESSAGE = 'Please check your Grafana URL setting in ' \
@@ -645,6 +635,11 @@ class ApplicationSetting < ApplicationRecord
 
   jsonb_accessor :importers,
     silent_admin_exports_enabled: [:boolean, { default: false }]
+
+  jsonb_accessor :cluster_agents,
+    receptive_cluster_agents_enabled: [:boolean, { default: false }]
+
+  validates :cluster_agents, json_schema: { filename: 'application_setting_cluster_agents' }
 
   validates :rate_limits, json_schema: { filename: "application_setting_rate_limits" }
 
