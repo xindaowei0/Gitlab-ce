@@ -195,19 +195,6 @@ const { text, ...lightModeTokensRaw } = JSON.parse(
 );
 const lightModeHexToToken = buildColorToTokenMap(lightModeTokensRaw);
 
-export const darkModeTokenToHex = Object.fromEntries(
-  getColorTokens(
-    JSON.parse(
-      fs.readFileSync(path.join(GITLAB_UI_DIR, 'src/tokens/build/json/tokens.dark.json'), 'utf-8'),
-    ),
-  ).map(([color, key]) => [key.startsWith('text-') ? `gl-${key}` : key, color]),
-);
-
-// We overwrite the following classes in
-// app/assets/stylesheets/themes/_dark.scss
-darkModeTokenToHex['gl-color-alpha-dark-8'] = '#fbfafd14'; // rgba($gray-950, 0.08);
-darkModeTokenToHex['gl-text-secondary'] = '#bfbfc3'; // $gray-700
-
 function isImportant(selector) {
   return selector.includes('!');
 }

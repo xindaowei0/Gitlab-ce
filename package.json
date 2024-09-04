@@ -12,7 +12,7 @@
     "preinternal:stylelint": "yarn run tailwindcss:build",
     "prejest": "yarn check-dependencies",
     "build:css": "node scripts/frontend/build_css.mjs",
-    "tailwindcss:build": "node scripts/frontend/tailwind_all_the_way.mjs --only-used",
+    "tailwindcss:build": "node scripts/frontend/tailwindcss.mjs",
     "jest": "jest --config jest.config.js",
     "jest-debug": "node --inspect-brk node_modules/.bin/jest --runInBand",
     "jest:ci:build-cache": "./scripts/frontend/warm_jest_cache.mjs",

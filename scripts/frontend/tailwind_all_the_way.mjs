@@ -7,9 +7,9 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import _ from 'lodash';
 import postcss from 'postcss';
-import * as prettier from 'prettier';
-
+import tailwindPlugin from 'tailwindcss/plugin.js';
 import tailwindcss from 'tailwindcss/lib/plugin.js';
+import tailwindConfig from '../../config/tailwind.config.js';
 import {
   classesWithRawColors,
   extractRules,
@@ -18,24 +18,12 @@ import {
   normalizeCssInJSDefinition,
 } from './lib/tailwind_migration.mjs';
 import { compileAllStyles } from './lib/compile_css.mjs';
-import { build as buildTailwind } from './tailwindcss.mjs';
 
 const PATH_TO_FILE = path.resolve(fileURLToPath(import.meta.url));
 const ROOT_PATH = path.resolve(path.dirname(PATH_TO_FILE), '../../');
 const tempDir = path.join(ROOT_PATH, 'config', 'helpers', 'tailwind');
 const allUtilitiesFile = path.join(tempDir, './all_utilities.haml');
 const tailwindSource = path.join(ROOT_PATH, 'app/assets/stylesheets/tailwind.css');
-
-async function writeCssInJs(data) {
-  const formatted = await prettier.format(data, {
-    printWidth: 100,
-    singleQuote: true,
-    arrowParens: 'always',
-    trailingComma: 'all',
-    parser: 'babel',
-  });
-  return writeFile(path.join(tempDir, './css_in_js.js'), formatted, 'utf-8');
-}
 
 /**
  * Writes the CSS in Js in compatibility mode. We write all the utils and we surface things we might
@@ -89,57 +77,23 @@ async function toCompatibilityUtils(tailwindClasses, oldUtilityDefinitionsRaw) {
     safeToUseLegacyUtils: Object.keys(safeToUse).length,
   };
 
-  console.log(stats);
+  if (stats.potentialMismatches) {
+    console.warn(`${stats.potentialMismatches} classes with potential mismatches: `);
+    console.warn(JSON.stringify(mismatches, null, 2));
+  }
 
-  await writeCssInJs(
-    [
-      stats.potentialMismatches &&
-        `
-/* eslint-disable no-unused-vars */
-// The following rules are mismatches between our utility classes and
-// tailwinds. So there are two rules in the old system and the new system
-// with the same name, but their definitions mismatch.
-// The mismatch might be minor, or major and needs to be dealt with manually
-// the array below contains:
-// [rule name, GitLab UI utility, tailwind utility]
-const potentialMismatches = Object.fromEntries(
-${JSON.stringify(mismatches, null, 2)}
-);`,
-      stats.hardcodedColors &&
-        `
-// The following definitions have hard-coded colors and do not use
-// their var(...) counterparts. We should double-check them and fix them
-// manually (e.g. the text- classes should use the text variables and not
-// gray-)
-const hardCodedColors = ${JSON.stringify(hardcodedColors, null, 2)};
-`,
-      `module.exports = {`,
-      stats.hardcodedColors && '...hardCodedColors,',
-      `...${JSON.stringify(safeToUse, null, 2)}`,
-      '}',
-    ]
-      .filter(Boolean)
-      .join(''),
-    {
-      printWidth: 100,
-      singleQuote: true,
-      arrowParens: 'always',
-      trailingComma: 'all',
-      parser: 'babel',
-    },
-  );
+  if (stats.hardcodedColors) {
+    console.warn(`${stats} classes with hardcoded colors: `);
+    console.warn(JSON.stringify(hardcodedColors, null, 2));
+  }
 
-  return stats;
+  return { stats, safeToUse };
 }
 
 /**
  * Writes only the style definitions we actually need.
  */
-export async function toMinimalUtilities() {
-  // We re-import the config with a `?minimal` query in order to cache-bust
-  // the previously loaded config, which doesn't have the latest css_in_js
-  const { default: tailwindConfig } = await import('../../config/tailwind.config.js?minimal');
-
+export async function toMinimalUtilities(safeToUse) {
   const { css: tailwindClasses } = await postcss([
     tailwindcss({
       ...tailwindConfig,
@@ -154,36 +108,23 @@ export async function toMinimalUtilities() {
       // Disable all core plugins, all we care about are the legacy utils
       // that are provided via addUtilities.
       corePlugins: [],
+      plugins: [
+        tailwindPlugin(({ addUtilities }) => {
+          addUtilities(safeToUse);
+        }),
+      ],
     }),
   ]).process('@tailwind utilities;', { map: false, from: undefined });
 
   const rules = extractRules(tailwindClasses);
 
-  const minimalUtils = Object.keys(rules).length;
-
-  await writeCssInJs(`
-      /**
-       * The following ${minimalUtils} definitions need to be migrated to Tailwind.
-       * Let's do this! 🚀
-       */
-      module.exports = ${JSON.stringify(rules)}`);
-
-  return { minimalUtils, rules };
+  return { rules };
 }
 
 /**
- * To run the script in compatibility mode:
- *
- * ./scripts/frontend/tailwind_all_the_way.mjs
- *
- * This forces the generation of all possible utilities and surfaces the ones that might require
- * further investigation. Once the output has been verified, the script can be re-run in minimal
- * mode to only generate the utilities that are used in the product:
- *
- * ./scripts/frontend/tailwind_all_the_way.mjs --only-used
  *
  */
-export async function convertUtilsToCSSInJS({ buildOnlyUsed = false } = {}) {
+export async function convertUtilsToCSSInJS() {
   console.log('# Compiling legacy styles');
 
   await compileAllStyles({
@@ -205,6 +146,7 @@ export async function convertUtilsToCSSInJS({ buildOnlyUsed = false } = {}) {
       .map((clazz) => {
         return (
           // Add `gl-` prefix to all classes
+          // eslint-disable-next-line @gitlab/tailwind
           `.gl-${clazz.substring(1)}`
             // replace the escaped `\!` with !
             .replace(/\\!/g, '!')
@@ -213,9 +155,6 @@ export async function convertUtilsToCSSInJS({ buildOnlyUsed = false } = {}) {
       .join('\n'),
     'utf-8',
   );
-
-  // Lazily import the tailwind config
-  const { default: tailwindConfig } = await import('../../config/tailwind.config.js?default');
 
   const { css: tailwindClasses } = await postcss([
     tailwindcss({
@@ -230,26 +169,13 @@ export async function convertUtilsToCSSInJS({ buildOnlyUsed = false } = {}) {
     }),
   ]).process(await readFile(tailwindSource, 'utf-8'), { map: false, from: undefined });
 
-  const stats = await toCompatibilityUtils(tailwindClasses, oldUtilityDefinitions);
+  const { stats, safeToUse } = await toCompatibilityUtils(tailwindClasses, oldUtilityDefinitions);
 
-  if (buildOnlyUsed) {
-    console.log('# Reducing utility definitions to minimally used');
+  console.log('# Reducing utility definitions to minimally used');
+  const { rules } = await toMinimalUtilities(safeToUse);
+  console.log(
+    `Went from ${stats.safeToUseLegacyUtils} => ${Object.keys(rules).length} utility classes`,
+  );
 
-    const { minimalUtils } = await toMinimalUtilities();
-
-    console.log(`Went from ${stats.safeToUseLegacyUtils} => ${minimalUtils} utility classes`);
-  }
-
-  await buildTailwind({ content: buildOnlyUsed ? false : allUtilitiesFile });
-
-  return stats;
-}
-
-if (PATH_TO_FILE.includes(path.resolve(process.argv[1]))) {
-  console.log('Script called directly.');
-  console.log(`CWD${process.cwd()}`);
-  convertUtilsToCSSInJS({ buildOnlyUsed: process.argv.includes('--only-used') }).catch((e) => {
-    console.warn(e);
-    process.exitCode = 1;
-  });
+  return { rules, stats };
 }
