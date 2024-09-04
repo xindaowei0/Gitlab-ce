@@ -21,6 +21,7 @@ class Projects::IssuesController < Projects::ApplicationController
   before_action :issue, unless: ->(c) { ISSUES_EXCEPT_ACTIONS.include?(c.action_name.to_sym) }
   before_action :redirect_if_work_item, unless: ->(c) { work_item_redirect_except_actions.include?(c.action_name.to_sym) }
   before_action :require_incident_for_incident_routes, only: :show
+  before_action :show_work_item, only: :show
 
   after_action :log_issue_show, only: :show
 
@@ -67,6 +68,7 @@ class Projects::IssuesController < Projects::ApplicationController
     push_force_frontend_feature_flag(:work_items_alpha, project&.work_items_alpha_feature_flag_enabled?)
     push_frontend_feature_flag(:epic_widget_edit_confirmation, project)
     push_frontend_feature_flag(:namespace_level_work_items, project&.group)
+    push_frontend_feature_flag(:work_items_view_preference, current_user)
   end
 
   around_action :allow_gitaly_ref_name_caching, only: [:discussions]
@@ -389,6 +391,19 @@ class Projects::IssuesController < Projects::ApplicationController
   end
 
   private
+
+  def show_work_item
+    return unless current_user.user_preference.use_work_items_view
+
+    respond_to do |format|
+      format.html do
+        @right_sidebar = false
+        @work_item = ::WorkItems::WorkItemsFinder.new(current_user, project_id: project.id).execute.with_work_item_type.find_by_iid(issue.iid)
+        @project = project
+        render 'projects/work_items/show'
+      end
+    end
+  end
 
   def work_item_redirect_except_actions
     ISSUES_EXCEPT_ACTIONS

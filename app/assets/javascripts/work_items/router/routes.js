@@ -5,7 +5,7 @@ import { ROUTES } from '../constants';
 function getRoutes(isGroup) {
   const routes = [
     {
-      path: '/:iid',
+      path: '/:type(issues|work_items)/:iid',
       name: ROUTES.workItem,
       component: () => import('../pages/work_item_root.vue'),
       props: true,

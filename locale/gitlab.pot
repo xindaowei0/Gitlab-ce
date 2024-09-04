@@ -35538,6 +35538,9 @@ msgstr[1] ""
 msgid "New issue title"
 msgstr ""
 
+msgid "New issues view"
+msgstr ""
+
 msgid "New iteration created"
 msgstr ""
 
@@ -41137,6 +41140,9 @@ msgid "Preview diagram"
 msgstr ""
 
 msgid "Preview payload"
+msgstr ""
+
+msgid "Preview the new issues experience, with real time updates and refreshed design. Some features are not yet supported, see feedback issue for details."
 msgstr ""
 
 msgid "Previous commit"
