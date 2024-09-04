@@ -16180,6 +16180,9 @@ msgstr ""
 msgid "CreateValueStreamForm|'%{name}' Value Stream saved"
 msgstr ""
 
+msgid "CreateValueStreamForm|Add a stage"
+msgstr ""
+
 msgid "CreateValueStreamForm|Add another stage"
 msgstr ""
 
@@ -58936,6 +58939,9 @@ msgstr ""
 msgid "UserMapping|Select user"
 msgstr ""
 
+msgid "UserMapping|Source name"
+msgstr ""
+
 msgid "UserMapping|The invitation could not be accepted."
 msgstr ""
 
@@ -59496,9 +59502,6 @@ msgid "ValueStreamAnalytics|Value stream"
 msgstr ""
 
 msgid "ValueStreamAnalytics|View details"
-msgstr ""
-
-msgid "ValueStreamAnalytics|View value stream"
 msgstr ""
 
 msgid "ValueStreamEvent|Items in stage"
