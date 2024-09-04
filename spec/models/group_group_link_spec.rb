@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe GroupGroupLink do
+RSpec.describe GroupGroupLink, feature_category: :groups_and_projects do
   let_it_be(:group) { create(:group) }
   let_it_be(:shared_group) { create(:group) }
 
