@@ -258,8 +258,11 @@ export default {
     >
       <template #cell(name)="{ item }">
         <gl-link :href="item.webPath" data-testid="cluster-agent-name-link">{{ item.name }}</gl-link
-        ><gl-badge v-if="item.isShared" class="gl-ml-3">{{
+        ><gl-badge v-if="item.isShared" data-testid="cluster-agent-is-shared" class="gl-ml-3">{{
           $options.i18n.sharedBadgeText
+        }}</gl-badge>
+        <gl-badge v-if="item.isReceptive" data-tesid="cluster-agent-is-receptive" class="gl-ml-3">{{
+          $options.i18n.receptiveBadgeText
         }}</gl-badge>
       </template>
 

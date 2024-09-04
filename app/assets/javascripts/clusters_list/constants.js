@@ -87,6 +87,7 @@ export const I18N_AGENT_TABLE = {
   defaultConfigText: s__('ClusterAgents|Default configuration'),
   defaultConfigTooltip: s__('ClusterAgents|What is default configuration?'),
   sharedBadgeText: s__('ClusterAgents|shared'),
+  receptiveBadgeText: s__('ClusterAgents|receptive'),
   externalConfigText: s__('ClusterAgents|External project'),
 };
 

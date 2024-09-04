@@ -217,6 +217,7 @@ describe('Agents', () => {
         webPath: 'shared-project/agent-1',
         status: 'unused',
         isShared: true,
+        isReceptive: true,
         lastContact: null,
         connections: null,
         tokens: null,

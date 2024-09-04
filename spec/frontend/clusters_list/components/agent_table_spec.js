@@ -2,7 +2,6 @@ import { nextTick } from 'vue';
 import {
   GlLink,
   GlIcon,
-  GlBadge,
   GlTable,
   GlPagination,
   GlDisclosureDropdown,
@@ -52,7 +51,9 @@ describe('AgentTable', () => {
     wrapper.findAllByTestId('cluster-agent-configuration-link').at(at);
   const findDeleteAgentButtons = () => wrapper.findAllComponents(DeleteAgentButton);
   const findTableRow = (at) => wrapper.findComponent(GlTable).find('tbody').findAll('tr').at(at);
-  const findSharedBadgeByRow = (at) => findTableRow(at).findComponent(GlBadge);
+  const findSharedBadgeByRow = (at) => wrapper.findAllByTestId('cluster-agent-is-shared').at(at);
+  const findReceptiveBadgeByRow = (at) =>
+    wrapper.findAllByTestId('cluster-agent-is-receptive').at(at);
   const findDeleteAgentButtonByRow = (at) => findTableRow(at).findComponent(DeleteAgentButton);
   const findPagination = () => wrapper.findComponent(GlPagination);
   const findDisclosureDropdown = () => wrapper.findComponent(GlDisclosureDropdown);
@@ -87,10 +88,15 @@ describe('AgentTable', () => {
         expect(findAgentLink(lineNumber).text()).toBe(agentName);
         expect(findAgentLink(lineNumber).attributes('href')).toBe(link);
         expect(findSharedBadgeByRow(lineNumber).exists()).toBe(false);
+        expect(findReceptiveBadgeByRow(lineNumber).exists()).toBe(false);
       });
 
       it('displays "shared" badge if the agent is shared', () => {
         expect(findSharedBadgeByRow(9).text()).toBe(I18N_AGENT_TABLE.sharedBadgeText);
+      });
+
+      it('displays "receptive" badge if the agent is receptive', () => {
+        expect(findReceptiveBadgeByRow(9).text()).toBe(I18N_AGENT_TABLE.receptiveBadgeText);
       });
 
       it.each`

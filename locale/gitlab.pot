@@ -12748,6 +12748,9 @@ msgstr ""
 msgid "ClusterAgents|Your instance doesn't have the %{linkStart}GitLab Agent Server (KAS)%{linkEnd} set up. Ask a GitLab Administrator to install it."
 msgstr ""
 
+msgid "ClusterAgents|receptive"
+msgstr ""
+
 msgid "ClusterAgents|shared"
 msgstr ""
 
@@ -12755,6 +12758,9 @@ msgid "ClusterAgent|An agent can have only two active tokens at a time"
 msgstr ""
 
 msgid "ClusterAgent|Receptive agents are disabled for this GitLab instance"
+msgstr ""
+
+msgid "ClusterAgent|Receptive agents are unavailable for this GitLab instance"
 msgstr ""
 
 msgid "ClusterAgent|URL configuration already exists for this agent"

@@ -24,6 +24,7 @@ export const clusterAgents = [
       webPath: '/agent/full/path',
     },
     webPath: '/agent-1',
+    isReceptive: false,
     status: 'unused',
     lastContact: null,
     project: {
@@ -40,6 +41,7 @@ export const clusterAgents = [
     name: 'agent-2',
     id: 'gid://gitlab/Clusters::Agent/2',
     webPath: '/agent-2',
+    isReceptive: false,
     status: 'active',
     lastContact: connectedTimeNow.getTime(),
     project: {
@@ -68,6 +70,7 @@ export const clusterAgents = [
     name: 'agent-3',
     id: 'gid://gitlab/Clusters::Agent/3',
     webPath: '/agent-3',
+    isReceptive: false,
     status: 'inactive',
     lastContact: connectedTimeInactive.getTime(),
     userAccessAuthorizations: null,
@@ -93,6 +96,7 @@ export const clusterAgents = [
     name: 'agent-4',
     id: 'gid://gitlab/Clusters::Agent/4',
     webPath: '/agent-4',
+    isReceptive: false,
     status: 'inactive',
     lastContact: connectedTimeInactive.getTime(),
     project: {
@@ -121,6 +125,7 @@ export const clusterAgents = [
     name: 'agent-5',
     id: 'gid://gitlab/Clusters::Agent/5',
     webPath: '/agent-5',
+    isReceptive: false,
     status: 'inactive',
     lastContact: connectedTimeInactive.getTime(),
     project: {
@@ -149,6 +154,7 @@ export const clusterAgents = [
     name: 'agent-6',
     id: 'gid://gitlab/Clusters::Agent/6',
     webPath: '/agent-6',
+    isReceptive: false,
     status: 'inactive',
     lastContact: connectedTimeInactive.getTime(),
     project: {
@@ -174,6 +180,7 @@ export const clusterAgents = [
     name: 'agent-7',
     id: 'gid://gitlab/Clusters::Agent/7',
     webPath: '/agent-7',
+    isReceptive: false,
     status: 'inactive',
     lastContact: connectedTimeInactive.getTime(),
     project: {
@@ -199,6 +206,7 @@ export const clusterAgents = [
     name: 'agent-8',
     id: 'gid://gitlab/Clusters::Agent/8',
     webPath: '/agent-8',
+    isReceptive: false,
     status: 'inactive',
     lastContact: connectedTimeInactive.getTime(),
     project: {
@@ -224,6 +232,7 @@ export const clusterAgents = [
     name: 'agent-9',
     id: 'gid://gitlab/Clusters::Agent/9',
     webPath: '/agent-9',
+    isReceptive: false,
     status: 'inactive',
     lastContact: connectedTimeInactive.getTime(),
     project: {
@@ -256,6 +265,7 @@ export const clusterAgents = [
     },
     userAccessAuthorizations: null,
     isShared: true,
+    isReceptive: true,
     connections: null,
     tokens: null,
   },
