@@ -13,6 +13,7 @@ import { joinPaths } from '~/lib/utils/url_utility';
 import { s__ } from '~/locale';
 import UploadDropzone from '~/vue_shared/components/upload_dropzone/upload_dropzone.vue';
 import { uploadModel } from '../services/upload_model';
+import { emptyArtifactFile } from '../constants';
 
 export default {
   name: 'ImportArtifactZone',
@@ -41,11 +42,16 @@ export default {
       required: false,
       default: true,
     },
+    value: {
+      type: Object,
+      required: false,
+      default: () => emptyArtifactFile,
+    },
   },
   data() {
     return {
-      file: null,
-      subfolder: '',
+      file: this.value.file,
+      subfolder: this.value.subfolder,
       alert: null,
       progressLoaded: null,
       progressTotal: null,
@@ -81,7 +87,7 @@ export default {
       this.progressTotal = progressEvent.total;
       this.progressLoaded = progressEvent.loaded;
     },
-    uploadArtifact(importPath) {
+    submitRequest(importPath) {
       this.progressLoaded = 0;
       this.progressTotal = this.file.size;
       uploadModel({
@@ -101,14 +107,19 @@ export default {
           this.alert = { message: error, variant: 'danger' };
         });
     },
+    emitInput(value) {
+      this.$emit('input', { ...value });
+    },
     changeSubfolder(subfolder) {
       this.subfolder = subfolder;
+      this.emitInput({ file: this.file, subfolder });
     },
-    changeFile(file) {
+    uploadFile(file) {
       this.file = file;
+      this.emitInput({ file, subfolder: this.subfolder });
 
       if (this.submitOnSelect && this.path) {
-        this.uploadArtifact(this.path);
+        this.submitRequest(this.path);
       }
     },
     hideAlert() {
@@ -117,6 +128,7 @@ export default {
     discardFile() {
       this.file = null;
       this.subfolder = '';
+      this.emitInput(emptyArtifactFile);
     },
   },
   i18n: {
@@ -176,7 +188,7 @@ export default {
       :upload-single-message="$options.i18n.uploadSingleMessage"
       :drop-to-start-message="$options.i18n.dropToStartMessage"
       :is-file-valid="() => true"
-      @change="changeFile"
+      @change="uploadFile"
     >
       <gl-alert v-if="file" variant="success" :dismissible="!loading" @dismiss="discardFile">
         <gl-progress-bar v-if="progressLoaded" :value="progressPercentage" />

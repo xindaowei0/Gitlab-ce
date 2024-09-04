@@ -849,16 +849,10 @@ class MergeRequest < ApplicationRecord
     compare.present? ? compare.raw_diffs(*args) : merge_request_diff.raw_diffs(*args)
   end
 
-  def diffs_for_streaming(diff_options = {}, &)
+  def diffs_for_streaming(diff_options = {})
     diff = diffable_merge_ref? ? merge_head_diff : merge_request_diff
 
-    offset = diff_options[:offset_index].to_i || 0
-
-    if block_given?
-      source_project.repository.diffs_by_changed_paths(diff.diff_refs, offset, &)
-    else
-      diff.diffs(diff_options)
-    end
+    diff.diffs(diff_options)
   end
 
   def diffs(diff_options = {})
@@ -2413,12 +2407,6 @@ class MergeRequest < ApplicationRecord
     return unless self.class.use_locked_set?
 
     Gitlab::MergeRequests::LockedSet.remove(self.id)
-  end
-
-  def first_diffs_slice(limit)
-    diff = diffable_merge_ref? ? merge_head_diff : merge_request_diff
-
-    diff.paginated_diffs(1, limit).diff_files
   end
 
   private

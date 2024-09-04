@@ -228,9 +228,9 @@ the migration as `failed`) if any of the following is true:
 
 ### Throttling batched migrations
 
-Because batched migrations are update heavy and there have been incidents due to the heavy load from these migrations while the database was underperforming, a throttling mechanism exists to mitigate future incidents.
+Because batched migrations are update heavy and there were few incidents in the past because of the heavy load from migrations while the database was underperforming, a throttling mechanism exists to mitigate them.
 
-These database indicators are checked to throttle a migration. Upon receiving a
+These database indicators are checked to throttle a migration. On getting a
 stop signal, the migration is paused for a set time (10 minutes):
 
 - WAL queue pending archival crossing the threshold.
@@ -238,7 +238,7 @@ stop signal, the migration is paused for a set time (10 minutes):
 - Patroni apdex SLI dropping below the SLO.
 - WAL rate crossing the threshold.
 
-There is an ongoing effort to add more indicators to further enhance the
+It's an ongoing effort to add more indicators to further enhance the
 database health check framework. For more details, see
 [epic 7594](https://gitlab.com/groups/gitlab-org/-/epics/7594).
 
@@ -818,7 +818,7 @@ This command supports the following options:
 
 Output example:
 
-![Output of the ChatOps command listing all the active batched background migrations.](img/list_v15_4.png)
+![List command](img/list_v15_4.png)
 
 NOTE:
 ChatOps returns 20 batched background migrations order by `created_at` (DESC).
@@ -843,7 +843,7 @@ This command supports the following options:
 
 Output example:
 
-![Output of the ChatOps command to know the progress and status of a specific batched background migration using MIGRATION_ID.](img/status_v15_4.png)
+![Status command](img/status_v15_4.png)
 
 `Progress` represents the percentage of the background migration that has been completed.
 
@@ -877,7 +877,7 @@ This command supports the following options:
 
 Output example:
 
-![Output of the ChatOps command to pause a specific batched background migration using MIGRATION_ID.](img/pause_v15_4.png)
+![Pause command](img/pause_v15_4.png)
 
 NOTE:
 You can pause only `active` batched background migrations.
@@ -902,7 +902,7 @@ This command supports the following options:
 
 Output example:
 
-![Output of the ChatOps command to resume a specific batched background migration using MIGRATION_ID.](img/resume_v15_4.png)
+![Resume command](img/resume_v15_4.png)
 
 NOTE:
 You can resume only `active` batched background migrations
