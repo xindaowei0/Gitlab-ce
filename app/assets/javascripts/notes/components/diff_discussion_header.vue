@@ -9,6 +9,7 @@ import { s__, __, sprintf } from '~/locale';
 import { FILE_DIFF_POSITION_TYPE } from '~/diffs/constants';
 import NoteEditedText from './note_edited_text.vue';
 import NoteHeader from './note_header.vue';
+import ToggleRepliesWidget from './toggle_replies_widget.vue';
 
 export default {
   name: 'DiffDiscussionHeader',
@@ -17,6 +18,7 @@ export default {
     GlAvatarLink,
     NoteEditedText,
     NoteHeader,
+    ToggleRepliesWidget,
   },
   directives: {
     SafeHtml,
@@ -95,6 +97,12 @@ export default {
     toggleClass() {
       return this.discussion.expanded ? 'expanded' : 'collapsed';
     },
+    discussionClasses() {
+      return 'discussion-headline-light js-discussion-headline gl-pl-3';
+    },
+    discussionCountWithoutSystemNotes() {
+      return this.discussion?.notes?.filter((note) => !note.system);
+    },
   },
   methods: {
     ...mapActions(['toggleDiscussion']),
@@ -119,14 +127,7 @@ export default {
       </gl-avatar-link>
     </div>
     <div class="timeline-content gl-ml-3 gl-w-full" :class="toggleClass">
-      <note-header
-        :author="author"
-        :created-at="firstNote.created_at"
-        :note-id="firstNote.id"
-        :include-toggle="true"
-        :expanded="discussion.expanded"
-        @toggleHandler="toggleDiscussionHandler"
-      >
+      <note-header :author="author" :created-at="firstNote.created_at" :note-id="firstNote.id">
         <span v-safe-html="headerText"></span>
       </note-header>
       <note-edited-text
@@ -134,14 +135,20 @@ export default {
         :edited-at="discussion.resolved_at"
         :edited-by="discussion.resolved_by"
         :action-text="resolvedText"
-        class-name="discussion-headline-light js-discussion-headline gl-pl-3"
+        :class-name="discussionClasses"
       />
       <note-edited-text
         v-else-if="lastUpdatedAt"
         :edited-at="lastUpdatedAt"
         :edited-by="lastUpdatedBy"
         :action-text="__('Last updated')"
-        class-name="discussion-headline-light js-discussion-headline gl-pl-3"
+        :class-name="discussionClasses"
+      />
+      <toggle-replies-widget
+        :collapsed="!discussion.expanded"
+        :replies="discussionCountWithoutSystemNotes"
+        class="gl-border-t -gl-mx-3 -gl-mb-3 gl-mt-4 !gl-border-x-0 !gl-border-b-0 gl-border-t-subtle"
+        @toggle="toggleDiscussionHandler"
       />
     </div>
   </div>

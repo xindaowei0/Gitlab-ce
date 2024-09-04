@@ -483,9 +483,11 @@ $system-note-icon-m-left: $avatar-m-left + $icon-size-diff / $avatar-m-ratio;
 .discussion-body .diff-file {
   .file-title {
     cursor: default;
+    padding-top: 0;
     border-top: 0;
     border-radius: 0;
     margin-left: 2.5rem;
+    min-height: 0;
 
     &:hover {
       background-color: $gray-10;
@@ -775,6 +777,8 @@ $system-note-icon-m-left: $avatar-m-left + $icon-size-diff / $avatar-m-ratio;
     }
 
     &.expanded {
+      // Render border invisible
+      border-bottom: 1px solid var(--gl-background-color-subtle);
       border-bottom-left-radius: 0;
       border-bottom-right-radius: 0;
     }

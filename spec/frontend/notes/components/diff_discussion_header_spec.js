@@ -1,8 +1,8 @@
-import { shallowMount } from '@vue/test-utils';
-
 import { nextTick } from 'vue';
 import { GlAvatar, GlAvatarLink } from '@gitlab/ui';
+import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import diffDiscussionHeader from '~/notes/components/diff_discussion_header.vue';
+import ToggleRepliesWidget from '~/notes/components/toggle_replies_widget.vue';
 import createStore from '~/notes/stores';
 
 import mockDiffFile from 'jest/diffs/mock_data/diff_discussions';
@@ -12,12 +12,17 @@ describe('diff_discussion_header component', () => {
   let store;
   let wrapper;
 
+  const findToggleRepliesButton = () => wrapper.findByTestId('replies-toggle');
+
   const createComponent = ({ propsData = {} } = {}) => {
-    wrapper = shallowMount(diffDiscussionHeader, {
+    wrapper = shallowMountExtended(diffDiscussionHeader, {
       store,
       propsData: {
         discussion: discussionMock,
         ...propsData,
+      },
+      stubs: {
+        ToggleRepliesWidget,
       },
     });
   };
@@ -164,6 +169,51 @@ describe('diff_discussion_header component', () => {
 
         expect(commitElement).not.toBe(null);
       });
+    });
+  });
+
+  describe('replies toggle', () => {
+    it('has chevron-up icon if expanded prop is true', () => {
+      createComponent({
+        propsData: {
+          discussion: {
+            ...discussionMock,
+            expanded: true,
+          },
+        },
+      });
+
+      expect(findToggleRepliesButton().props('icon')).toBe('chevron-down');
+    });
+
+    it('has chevron-right icon if expanded prop is false', () => {
+      createComponent({
+        propsData: {
+          discussion: {
+            ...discussionMock,
+            expanded: false,
+          },
+        },
+      });
+
+      expect(findToggleRepliesButton().props('icon')).toBe('chevron-right');
+    });
+
+    it.each`
+      text                  | expanded
+      ${'Expand replies'}   | ${false}
+      ${'Collapse replies'} | ${true}
+    `('toggle button has text $text is expanded is $expanded', ({ text, expanded }) => {
+      createComponent({
+        propsData: {
+          discussion: {
+            ...discussionMock,
+            expanded,
+          },
+        },
+      });
+
+      expect(findToggleRepliesButton().attributes('aria-label')).toBe(text);
     });
   });
 });
