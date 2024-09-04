@@ -1,0 +1,44 @@
+{
+  "extends": "@vue/tsconfig/tsconfig.dom.json",
+  "exclude": ["node_modules", "vendor", "node_modules/@types/ws/index.d.ts"],
+  "include": [
+    "app/assets/javascripts/ci/pipeline_details/jobs/**/*.vue",
+    "app/assets/javascripts/ci/pipeline_details/jobs/**/*.vue.js",
+    "app/assets/javascripts/graphql_shared/types.d.ts"
+  ],
+  "typeAcquisition": {
+    "enable": true
+  },
+  "compilerOptions": {
+    "strict": true,
+    "baseUrl": ".",
+    "checkJs": true,
+    "disableSizeLimit": true,
+    "skipLibCheck": false,
+    "resolveJsonModule": true,
+    "paths": {
+      "~/*": ["app/assets/javascripts/*"],
+      "emojis/*": ["fixtures/emojis/*"],
+      "images/*": ["app/assets/images/*"],
+      "vendor/*": ["vendor/assets/javascripts/*"],
+      "shared_queries/*": ["app/graphql/queries/*"],
+      "ee_else_ce/*": ["ee/app/assets/javascripts/*"],
+      "jh_else_ce/*": ["app/assets/javascripts/*"],
+      "any_else_ce/*": ["ee/app/assets/javascripts/*"],
+      "spec/test_constants$/*": ["spec/frontend/__helpers__/test_constants/*"],
+      "ee_else_ce_jest/*": ["ee/spec/frontend/*"],
+      "helpers/*": ["spec/frontend/__helpers__/*"],
+      "jest/*": ["spec/frontend/*"],
+      "test_fixtures/*": ["tmp/tests/frontend/fixtures-ee/*"],
+      "test_fixtures_static/*": ["spec/frontend/fixtures/static/*"],
+      "test_helpers/*": ["spec/frontend_integration/test_helpers/*"],
+      "public/*": ["public/*"],
+      "storybook_addons/*": ["storybook/config/addons/*"],
+      "ee/*": ["ee/app/assets/javascripts/*"],
+      "ee_component/*": ["ee/app/assets/javascripts/*"],
+      "ee_images/*": ["ee/app/assets/images/*"],
+      "jh_else_ee/*": ["ee/app/assets/javascripts/*"],
+      "ee_jest/*": ["ee/spec/frontend/*"]
+    }
+  }
+}

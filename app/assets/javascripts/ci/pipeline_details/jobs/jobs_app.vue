@@ -7,9 +7,9 @@ import { reportToSentry } from '~/ci/utils';
 import eventHub from '~/ci/jobs_page/event_hub';
 import JobsTable from '~/ci/jobs_page/components/jobs_table.vue';
 import { JOBS_TAB_FIELDS } from '~/ci/jobs_page/constants';
+import getPipelineJobs from '~/ci/pipeline_details/jobs/graphql/queries/get_pipeline_jobs.query.graphql';
 import { getQueryHeaders } from '../graph/utils';
 import { POLL_INTERVAL } from '../graph/constants';
-import getPipelineJobs from './graphql/queries/get_pipeline_jobs.query.graphql';
 
 export default {
   name: 'PipelineJobsApp',
@@ -43,9 +43,12 @@ export default {
           ...this.queryVariables,
         };
       },
+      /** @param {GraphqlQueries.GetPipelineJobs} data */
       update(data) {
+        console.log(data.project.pipeline.jobs.nodes);
         return data.project?.pipeline?.jobs?.nodes || [];
       },
+      /** @param {{data?: GraphqlQueries.GetPipelineJobs}} data */
       result({ data }) {
         if (!data) {
           return;
