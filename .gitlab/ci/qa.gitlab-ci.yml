@@ -204,12 +204,14 @@ e2e:test-on-omnibus-ce:
 e2e:test-on-omnibus-nightly:
   extends:
     - .e2e-trigger-base
-    - .qa:rules:test-on-omnibus-nightly
+#    - .qa:rules:test-on-omnibus-nightly
+    - .qa:rules:test-on-omnibus-ee
   needs:
     - build-assets-image
     - build-qa-image
     - e2e-test-pipeline-generate
   variables:
+    RELEASE: "${REGISTRY_HOST}/${REGISTRY_GROUP}/build/omnibus-gitlab-mirror/gitlab-ee:${RELEASE_IMAGE_TAG}"
     GITLAB_SEMVER_VERSION: $GITLAB_SEMVER_VERSION
     QA_RUN_TYPE: nightly
     PIPELINE_NAME: E2E Omnibus GitLab Nightly
