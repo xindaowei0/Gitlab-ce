@@ -32,7 +32,7 @@ Clone with SSH when you want to authenticate only one time.
    ```
 
 You can also
-[clone a repository and open it directly in Visual Studio Code](../../user/project/repository/index.md#clone-and-open-in-visual-studio-code).
+[clone a repository and open it directly in Visual Studio Code](../../user/project/repository/index.md#clone-and-open-in-visual-studio-vs-code).
 
 ## Clone with HTTPS
 
