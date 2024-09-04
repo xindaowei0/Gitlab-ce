@@ -4,10 +4,10 @@ class AddPersonalNamespaceIdToEvents < Gitlab::Database::Migration[2.2]
   milestone '17.4'
 
   def up
-    # no-op due to mitigate https://gitlab.com/gitlab-com/gl-infra/production/-/issues/18501
+    add_column :events, :personal_namespace_id, :bigint
   end
 
   def down
-    # no-up due to mitigate https://gitlab.com/gitlab-com/gl-infra/production/-/issues/18501
+    remove_column :events, :personal_namespace_id
   end
 end

@@ -250,6 +250,8 @@ span.idiff {
 }
 
 .preview-container {
+  overflow: auto;
+
   .file-container {
     @apply gl-bg-strong;
     display: flex;
