@@ -74,9 +74,16 @@ export function closeTag(tagName) {
   return `</${tagName}>`;
 }
 
+const reSpace = /\s$/;
+const reBrackets = /[[\](){}]$/;
+const rePunctuation = /[.,;:'"`]$/;
+const reMarks = /(^|\s)(\*|\*\*|_|__|`|~~)$/;
+
+const regexes = [reSpace, reBrackets, rePunctuation, reMarks];
+
 export function ensureSpace(state) {
   state.flushClose();
-  if (!state.atBlank() && !state.out.endsWith(' ')) state.write(' ');
+  if (!state.atBlank() && !regexes.some((regex) => regex.test(state.out))) state.write(' ');
 }
 
 export function renderTagOpen(state, tagName, attrs) {
@@ -112,6 +119,16 @@ export function renderContent(state, node, forceRenderInline) {
     }
   }
 }
+
+export const renderTextInline = (text, state, node) => {
+  const { schema } = node.type;
+  const marks = node.marks.filter((mark) => mark.type.spec.code);
+  // ensure text in a code block is properly wrapped in backticks
+  const newNode = schema.node('paragraph', {}, [schema.text(text, marks)]);
+
+  ensureSpace(state);
+  state.renderInline(newNode);
+};
 
 const expandPreserveUnchangedConfig = (configOrRender) =>
   isFunction(configOrRender)

@@ -1,7 +1,7 @@
-const emoji = (state, node) => {
-  const { name } = node.attrs;
+import { renderTextInline } from '../serialization_helpers';
 
-  state.write(`:${name}:`);
+const emoji = (state, node) => {
+  renderTextInline(`:${node.attrs.name}:`, state, node);
 };
 
 export default emoji;
