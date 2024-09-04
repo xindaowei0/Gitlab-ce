@@ -1434,6 +1434,10 @@ module Ci
       end
     end
 
+    def resource_parent
+      project
+    end
+
     private
 
     def add_message(severity, content)
