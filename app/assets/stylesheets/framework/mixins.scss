@@ -235,10 +235,6 @@
   .bash {
     display: block;
   }
-
-  &.build-log-rounded {
-    border-radius: $gl-border-radius-base;
-  }
 }
 
 // Used in EE for Web Terminal
@@ -446,5 +442,20 @@
     margin-top: 0;
     font-size: $gl-font-size;
     color: var(--red-700, $red-700);
+  }
+}
+
+@mixin notes-media($condition, $breakpoint-width) {
+  @media (#{$condition}-width: ($breakpoint-width)) {
+    @content;
+  }
+
+  // Diff is side by side
+  .notes-content.parallel & {
+    // We hide at double what we normally hide at because
+    // there are two columns of notes
+    @media (#{$condition}-width: (2 * $breakpoint-width)) {
+      @content;
+    }
   }
 }
