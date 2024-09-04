@@ -1,6 +1,7 @@
 <script>
 import { GlIcon, GlLink, GlSprintf, GlTableLite, GlPopover } from '@gitlab/ui';
 import NumberToHumanSize from '~/vue_shared/components/number_to_human_size/number_to_human_size.vue';
+import HelpIcon from '~/vue_shared/components/help_icon/help_icon.vue';
 import { sprintf } from '~/locale';
 import {
   HELP_LINK_ARIA_LABEL,
@@ -19,6 +20,7 @@ export default {
     StorageTypeIcon,
     GlPopover,
     NumberToHumanSize,
+    HelpIcon,
   },
   props: {
     storageTypes: {
@@ -70,14 +72,14 @@ export default {
               :aria-label="helpLinkAriaLabel(item.name)"
               :data-testid="`${item.id}-help-link`"
             >
-              <gl-icon name="question-o" :size="12" />
+              <help-icon />
             </gl-link>
           </p>
           <p class="gl-mb-0" :data-testid="`${item.id}-description`">
             {{ item.description }}
           </p>
           <p v-if="item.warningMessage" class="gl-mb-0 gl-text-sm">
-            <gl-icon name="warning" :size="12" />
+            <gl-icon name="warning" :size="16" />
             <gl-sprintf :message="item.warningMessage">
               <template #warningLink="{ content }">
                 <gl-link :href="item.warningLink" target="_blank" class="gl-text-sm">{{
