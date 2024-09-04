@@ -8,10 +8,11 @@ import {
   GlSprintf,
   GlTooltipDirective,
 } from '@gitlab/ui';
+import { escapeRegExp } from 'lodash';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { STATUS_OPEN, STATUS_CLOSED } from '~/issues/constants';
 import { isScopedLabel } from '~/lib/utils/common_utils';
-import { isExternal, setUrlFragment } from '~/lib/utils/url_utility';
+import { isExternal, setUrlFragment, visitUrl } from '~/lib/utils/url_utility';
 import { __, n__, sprintf } from '~/locale';
 import IssuableAssignees from '~/issuable/components/issue_assignees.vue';
 import timeagoMixin from '~/vue_shared/mixins/timeago';
@@ -43,6 +44,10 @@ export default {
       default: false,
     },
     issuableSymbol: {
+      type: String,
+      required: true,
+    },
+    fullPath: {
       type: String,
       required: true,
     },
@@ -249,6 +254,23 @@ export default {
         fullPath: this.workItemFullPath,
       });
     },
+    navigateToIssuable() {
+      const escapedFullPath = escapeRegExp(this.fullPath);
+      // eslint-disable-next-line no-useless-escape
+      const regex = new RegExp(`groups\/${escapedFullPath}\/-\/(work_items|epics)\/\\d+`);
+      const isWorkItemPath = regex.test(this.issuableLinkHref);
+
+      if (isWorkItemPath) {
+        this.$router.push({
+          name: 'workItem',
+          params: {
+            iid: this.issuableIid,
+          },
+        });
+      } else {
+        visitUrl(this.issuableLinkHref);
+      }
+    },
   },
 };
 </script>
@@ -257,10 +279,15 @@ export default {
   <li
     :id="`issuable_${issuableId}`"
     class="issue !gl-flex !gl-px-5"
-    :class="{ closed: issuable.closedAt, 'gl-bg-blue-50': isActive }"
+    :class="{
+      closed: issuable.closedAt,
+      'gl-bg-blue-50': isActive,
+      'gl-cursor-pointer hover:gl-bg-subtle': preventRedirect,
+    }"
     :data-labels="labelIdsString"
     :data-qa-issue-id="issuableId"
     data-testid="issuable-item-wrapper"
+    @click="handleIssuableItemClick"
   >
     <gl-form-checkbox
       v-if="showCheckbox"
@@ -295,42 +322,27 @@ export default {
           :title="__('This issue is hidden because its author has been banned.')"
           :aria-label="__('Hidden')"
         />
-        <template v-if="preventRedirect">
-          <work-item-prefetch
-            :work-item-iid="issuableIid"
-            :work-item-full-path="workItemFullPath"
-            data-testid="issuable-prefetch-trigger"
-          >
-            <template #default="{ prefetchWorkItem, clearPrefetching }">
-              <gl-link
-                class="issue-title-text gl-text-base"
-                dir="auto"
-                :href="issuableLinkHref"
-                data-testid="issuable-title-link"
-                v-bind="issuableTitleProps"
-                @click="handleIssuableItemClick"
-                @mouseover.native="prefetchWorkItem(issuableIid)"
-                @mouseout.native="clearPrefetching"
-              >
-                {{ issuable.title }}
-                <gl-icon v-if="isIssuableUrlExternal" name="external-link" class="gl-ml-2" />
-              </gl-link>
-            </template>
-          </work-item-prefetch>
-        </template>
-        <template v-else>
-          <gl-link
-            class="issue-title-text gl-text-base"
-            dir="auto"
-            :href="issuableLinkHref"
-            data-testid="issuable-title-link"
-            v-bind="issuableTitleProps"
-            @click="handleIssuableItemClick"
-          >
-            {{ issuable.title }}
-            <gl-icon v-if="isIssuableUrlExternal" name="external-link" class="gl-ml-2" />
-          </gl-link>
-        </template>
+        <work-item-prefetch
+          :work-item-iid="issuableIid"
+          :work-item-full-path="workItemFullPath"
+          data-testid="issuable-prefetch-trigger"
+        >
+          <template #default="{ prefetchWorkItem, clearPrefetching }">
+            <gl-link
+              class="issue-title-text gl-text-base"
+              dir="auto"
+              :href="issuableLinkHref"
+              data-testid="issuable-title-link"
+              v-bind="issuableTitleProps"
+              @click.stop.prevent="navigateToIssuable"
+              @mouseover.native="prefetchWorkItem(issuableIid)"
+              @mouseout.native="clearPrefetching"
+            >
+              {{ issuable.title }}
+              <gl-icon v-if="isIssuableUrlExternal" name="external-link" class="gl-ml-2" />
+            </gl-link>
+          </template>
+        </work-item-prefetch>
         <slot v-if="hasSlotContents('title-icons')" name="title-icons"></slot>
         <span
           v-if="taskStatus"
