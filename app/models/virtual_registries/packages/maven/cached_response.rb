@@ -6,9 +6,13 @@ module VirtualRegistries
       class CachedResponse < ApplicationRecord
         include FileStoreMounter
         include Gitlab::SQL::Pattern
+        include ::Packages::Destructible
 
         belongs_to :group
         belongs_to :upstream, class_name: 'VirtualRegistries::Packages::Maven::Upstream', inverse_of: :cached_responses
+
+        # Used in destroying stale cached responses in DestroyStaleCachedResponsesWorker
+        enum :status, default: 0, processing: 1, error: 3
 
         validates :group, top_level_group: true, presence: true
         validates :relative_path,
@@ -35,6 +39,8 @@ module VirtualRegistries
         scope :search_by_relative_path, ->(query) do
           fuzzy_search(query, [:relative_path], use_minimum_char_limit: false)
         end
+        scope :stale, -> { where(upstream: nil) }
+        scope :pending_destruction, -> { stale.default }
 
         def filename
           return unless relative_path

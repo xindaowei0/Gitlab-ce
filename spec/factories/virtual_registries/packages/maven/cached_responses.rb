@@ -19,5 +19,11 @@ FactoryBot.define do
       entry.upstream.registry_upstream.group = entry.group
       entry.file = fixture_file_upload(evaluator.file_fixture)
     end
+
+    trait :stale do
+      after(:create) do |entry|
+        entry.update_attribute(:upstream_id, nil)
+      end
+    end
   end
 end

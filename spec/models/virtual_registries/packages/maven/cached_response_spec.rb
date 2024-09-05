@@ -6,6 +6,7 @@ RSpec.describe VirtualRegistries::Packages::Maven::CachedResponse, type: :model,
   subject(:cached_response) { build(:virtual_registries_packages_maven_cached_response) }
 
   it { is_expected.to include_module(FileStoreMounter) }
+  it { is_expected.to include_module(::Packages::Destructible) }
 
   describe 'validations' do
     %i[group file relative_path content_type downloads_count size].each do |attr|
@@ -45,6 +46,28 @@ RSpec.describe VirtualRegistries::Packages::Maven::CachedResponse, type: :model,
       is_expected.to belong_to(:upstream)
         .class_name('VirtualRegistries::Packages::Maven::Upstream')
         .inverse_of(:cached_responses)
+    end
+  end
+
+  describe 'scopes' do
+    describe '.stale' do
+      subject { described_class.stale }
+
+      let_it_be(:cached_response) { create(:virtual_registries_packages_maven_cached_response) }
+      let_it_be(:stale_cached_response) { create(:virtual_registries_packages_maven_cached_response, :stale) }
+
+      it { is_expected.to contain_exactly(stale_cached_response) }
+    end
+
+    describe '.pending_destruction' do
+      subject { described_class.pending_destruction }
+
+      let_it_be(:cached_response) { create(:virtual_registries_packages_maven_cached_response, :stale, :processing) }
+      let_it_be(:pending_destruction_cached_response) do
+        create(:virtual_registries_packages_maven_cached_response, :stale)
+      end
+
+      it { is_expected.to contain_exactly(pending_destruction_cached_response) }
     end
   end
 
