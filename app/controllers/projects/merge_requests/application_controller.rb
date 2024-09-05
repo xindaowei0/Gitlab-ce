@@ -65,6 +65,8 @@ class Projects::MergeRequests::ApplicationController < Projects::ApplicationCont
       :title,
       :discussion_locked,
       :issue_iid,
+      :merge_after,
+      :merge_timezone,
       { label_ids: [],
         assignee_ids: [],
         reviewer_ids: [],

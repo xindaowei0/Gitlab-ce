@@ -241,4 +241,31 @@ RSpec.describe Projects::MergeRequestsController, feature_category: :source_code
       )
     end
   end
+
+  describe 'PUT #update' do
+    let(:update_params) do
+      {
+        merge_request: {
+          merge_after: '2024-09-03T21:18',
+          merge_timezone: 'Europe/Berlin'
+        }
+      }
+    end
+
+    before_all do
+      project.add_developer(user)
+    end
+
+    before do
+      login_as(user)
+    end
+
+    it 'applies correct timezone to merge_after' do
+      put project_merge_request_path(project, merge_request, update_params)
+
+      expect(response).to redirect_to(project_merge_request_path(project, merge_request))
+
+      expect(merge_request.reload.merge_after).to eq(Time.zone.parse('2024-09-03T19:18').in_time_zone('Etc/UTC'))
+    end
+  end
 end

@@ -31,8 +31,15 @@ class Projects::MergeRequests::CreationsController < Projects::MergeRequests::Ap
   end
 
   def create
+    create_params = merge_request_params
+
+    if create_params[:merge_after].present?
+      create_params[:merge_after] =
+        Time.zone.parse(create_params[:merge_after]).change(zone: current_user.timezone)
+    end
+
     @merge_request = ::MergeRequests::CreateService
-      .new(project: project, current_user: current_user, params: merge_request_params)
+      .new(project: project, current_user: current_user, params: create_params)
       .execute
 
     if @merge_request.valid?

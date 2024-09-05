@@ -345,6 +345,15 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
         end
       end
     end
+
+    describe '.in_merge_time' do
+      let_it_be(:mr_mergeable) { create(:merge_request, :unique_branches, merge_after: 1.hour.ago) }
+      let_it_be(:mr_non_mergeable) { create(:merge_request, :unique_branches, merge_after: 1.hour.from_now) }
+
+      it 'filters by merge_after' do
+        expect(described_class.in_merge_time).to contain_exactly(mr_mergeable)
+      end
+    end
   end
 
   describe '#squash?' do
@@ -3944,7 +3953,8 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
           is_expected.to include(skip_approved_check: skip_checks, skip_draft_check: skip_checks,
             skip_blocked_check: skip_checks, skip_discussions_check: skip_checks,
             skip_external_status_check: skip_checks, skip_requested_changes_check: skip_checks,
-            skip_jira_check: skip_checks, skip_security_policy_check: skip_checks)
+            skip_jira_check: skip_checks, skip_security_policy_check: skip_checks,
+            skip_merge_time_check: skip_checks)
         end
       end
     end
