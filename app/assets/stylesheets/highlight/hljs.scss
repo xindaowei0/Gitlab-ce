@@ -48,17 +48,8 @@
     }
   }
 
-  .hljs-tag ,
-  .hljs-name {
-    color: var(--color-hljs-tag);
-  }
-
   .hljs-number {
     color: var(--color-hljs-number);
-  }
-
-  .hljs-subst {
-    color: var(--color-hljs-subst);
   }
 
   .hljs-string,
@@ -87,43 +78,7 @@
     color: var(--color-hljs-attribute);
   }
 
-  .hljs-operator {
-    color: var(--color-hljs-operator);
-  }
-
   .hljs-punctuation {
     color: var(--color-hljs-punctuation);
-  }
-
-  .hljs-regexp {
-    color: var(--color-hljs-regexp);
-  }
-
-  .hljs-params {
-    color: var(--color-hljs-params);
-  }
-
-  .hljs-doctag {
-    color: var(--color-hljs-doctag);
-  }
-
-  .hljs-selector-tag {
-    color: var(--color-hljs-selector-tag);
-  }
-
-  .hljs-selector-class {
-    color: var(--color-hljs-selector-class);
-  }
-
-  .hljs-selector-id {
-    color: var(--color-hljs-selector-id);
-  }
-
-  .hljs-selector-attr {
-    color: var(--color-hljs-selector-attr);
-  }
-
-  .hljs-selector-pseudo {
-    color: var(--color-hljs-selector-pseudo);
   }
 }
