@@ -29,7 +29,7 @@ module ProjectsHelper
     default_opts = { size: 16 }
     opts = default_opts.merge(opts)
 
-    classes = %W[gl-avatar gl-avatar-circle gl-avatar-s#{opts[:size]}]
+    classes = %W[avatar avatar-inline s#{opts[:size]}]
     classes << opts[:avatar_class] if opts[:avatar_class]
 
     avatar = avatar_icon_for_user(author, opts[:size])
@@ -236,7 +236,7 @@ module ProjectsHelper
     project.last_pipeline
   end
 
-  def show_no_ssh_key_message?(project)
+  def show_no_ssh_key_message?
     Gitlab::CurrentSettings.user_show_add_ssh_key_message? &&
       cookies[:hide_no_ssh_message].blank? &&
       !current_user.hide_no_ssh_key &&

@@ -267,10 +267,6 @@
     color: var(--gl-text-color-subtle);
     @include str-truncated(100%);
   }
-
-  mark {
-    @include str-highlighted;
-  }
 }
 
 .projects-list {
@@ -374,6 +370,16 @@
       width: 100%;
       display: table;
       table-layout: fixed;
+    }
+
+    .avatar-container {
+      @include avatar-size(40px, 10px);
+      min-height: 40px;
+      min-width: 40px;
+
+      .identicon.s48 {
+        font-size: 16px;
+      }
     }
 
     .updated-note {
