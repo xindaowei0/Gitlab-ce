@@ -447,30 +447,49 @@ RSpec.describe Blob do
     end
 
     context 'when the blob is GitlabCiYml' do
-      it 'returns a matching viewer for .gitlab-ci.yml' do
-        blob = fake_blob(path: '.gitlab-ci.yml')
+      let(:path) { '.gitlab-ci.yml' }
+      let(:blob) { fake_blob(path: path) }
 
+      before do
+        blob.ref = 'master'
+        allow(blob.repository).to receive(:branch_or_tag?).with('master').and_return(true)
+      end
+
+      it 'returns a matching viewer for .gitlab-ci.yml' do
         expect(blob.auxiliary_viewer).to be_a(BlobViewer::GitlabCiYml)
       end
 
-      it 'returns nil for non .gitlab-ci.yml' do
-        blob = fake_blob(path: 'custom-ci.yml')
+      context 'for non .gitlab-ci.yml' do
+        let(:path) { 'custom-ci.yml' }
 
-        expect(blob.auxiliary_viewer).to be_nil
+        it 'returns nil' do
+          expect(blob.auxiliary_viewer).to be_nil
+        end
       end
 
       context 'when the project has a custom CI config path' do
         let(:project) { build(:project, ci_config_path: 'custom-ci.yml') }
+        let(:path) { 'custom-ci.yml' }
 
         it 'returns a matching viewer for the custom CI file' do
-          blob = fake_blob(path: 'custom-ci.yml')
-
           expect(blob.auxiliary_viewer).to be_a(BlobViewer::GitlabCiYml)
         end
 
-        it 'returns nil for the incorrect CI file' do
-          blob = fake_blob(path: '.gitlab-ci.yml')
+        context 'for the incorrect CI file' do
+          let(:path) { '.gitlab-ci.yml' }
 
+          it 'returns nil' do
+            expect(blob.auxiliary_viewer).to be_nil
+          end
+        end
+      end
+
+      context 'when the ref is not a branch or tag' do
+        before do
+          allow(blob.repository).to receive(:branch_or_tag?).with('master').and_return(false)
+        end
+
+        it 'returns nil' do
           expect(blob.auxiliary_viewer).to be_nil
         end
       end
@@ -527,6 +546,42 @@ RSpec.describe Blob do
 
       it 'does not err' do
         expect(Ability.allowed?(project.creator, :read_blob, subject)).to be_falsey
+      end
+    end
+  end
+
+  describe '#ref_branch_or_tag?' do
+    let(:blob) { fake_blob(path: 'file.md') }
+
+    context 'when the blob has no ref' do
+      it 'returns false' do
+        expect(blob.ref_branch_or_tag?).to be_falsy
+      end
+    end
+
+    context 'when the blob has a ref' do
+      before do
+        blob.ref = 'abc-test'
+      end
+
+      context 'when the ref is a branch or tag' do
+        before do
+          allow(blob.repository).to receive(:branch_or_tag?).with('abc-test').and_return(true)
+        end
+
+        it 'returns true' do
+          expect(blob.ref_branch_or_tag?).to be_truthy
+        end
+      end
+
+      context 'when the ref is not a branch or tag' do
+        before do
+          allow(blob.repository).to receive(:branch_or_tag?).with('abc-test').and_return(false)
+        end
+
+        it 'returns false' do
+          expect(blob.ref_branch_or_tag?).to be_falsy
+        end
       end
     end
   end

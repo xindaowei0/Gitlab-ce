@@ -72,7 +72,7 @@ class Blob < SimpleDelegator
   ].freeze
 
   attr_reader :container
-  attr_accessor :ref_type
+  attr_accessor :ref_type, :ref
 
   delegate :repository, to: :container, allow_nil: true
   delegate :project, to: :repository, allow_nil: true
@@ -242,6 +242,12 @@ class Blob < SimpleDelegator
 
   def expand!
     @expanded = true
+  end
+
+  def ref_branch_or_tag?
+    return false unless ref
+
+    repository.branch_or_tag?(ref)
   end
 
   private

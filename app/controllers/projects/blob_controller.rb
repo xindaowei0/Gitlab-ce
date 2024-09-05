@@ -142,6 +142,9 @@ class Projects::BlobController < Projects::ApplicationController
     @blob ||= @repository.blob_at(@commit.id, @path)
 
     if @blob
+      # We are using `ref` when rendering a blob viewer.
+      @blob.ref = @ref
+
       @blob
     else
       if tree = @repository.tree(@commit.id, @path)

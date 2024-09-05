@@ -11,7 +11,8 @@ module BlobViewer
 
     # rubocop:disable Lint/UnusedMethodArgument -- The keyword argument is required by the parent class but not here.
     def self.can_render?(blob, verify_binary: true)
-      blob.path == blob.project.ci_config_path_or_default
+      # By checking if the ref is a branch or tag, we can avoid verifying the `sha` when calling `Ci::Lint`.
+      blob.path == blob.project.ci_config_path_or_default && blob.ref_branch_or_tag?
     end
     # rubocop:enable Lint/UnusedMethodArgument
 
@@ -21,7 +22,7 @@ module BlobViewer
       prepare!
 
       @validation_message = Gitlab::Ci::Lint
-        .new(project: opts[:project], current_user: opts[:user], sha: opts[:sha])
+        .new(project: opts[:project], current_user: opts[:user], sha: opts[:sha], verify_project_sha: false)
         .validate(blob.data).errors.first
     end
 
