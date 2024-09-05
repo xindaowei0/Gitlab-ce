@@ -36,7 +36,16 @@ module Types
     end
 
     def self.authorized?(object, context)
-      authorization.ok?(object, context[:current_user], scope_validator: context[:scope_validator])
+      if context[:skip_type_authorization].present?
+        new_authorization(context).ok?(object, context[:current_user], scope_validator: context[:scope_validator])
+      else
+        authorization.ok?(object, context[:current_user], scope_validator: context[:scope_validator])
+      end
+    end
+
+    def self.new_authorization(context)
+      abilities = Array.wrap(authorization&.abilities).flatten - Array.wrap(context[:skip_type_authorization]).flatten
+      ::Gitlab::Graphql::Authorize::ObjectAuthorization.new(abilities, authorization_scopes)
     end
 
     def current_user

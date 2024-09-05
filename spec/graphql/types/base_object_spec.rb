@@ -138,6 +138,35 @@ RSpec.describe Types::BaseObject, feature_category: :api do
         field 'name', String, null: true
       end
 
+      comment_type = Class.new(described_class) do
+        graphql_name 'Comment'
+        authorize :read_post
+
+        field :comment, String
+      end
+
+      post_type = Class.new(described_class) do
+        graphql_name 'Post'
+        authorize :read_post
+
+        field :title, String
+        field :comments, [comment_type]
+      end
+
+      blog_type = Class.new(described_class) do
+        graphql_name 'Blog'
+
+        field :skip_auth_posts, [post_type], null: true, skip_type_authorization: :read_post
+        field :with_auth_posts, [post_type], null: true
+
+        # make this act as a resolver
+        def skip_auth_posts
+          object[:skip_auth_posts].keep_if do |post|
+            Ability.allowed?(context[:current_user], :read_post, post)
+          end
+        end
+      end
+
       Class.new(GraphQL::Schema) do
         lazy_resolve ::Gitlab::Graphql::Lazy, :force
         use ::Gitlab::Graphql::Pagination::Connections
@@ -146,6 +175,7 @@ RSpec.describe Types::BaseObject, feature_category: :api do
           graphql_name 'Query'
           field :x, x_type, null: true
           field :users, user_type.connection_type, null: true
+          field :blog, blog_type, null: true
 
           def x
             ::Gitlab::Graphql::Lazy.new { context[:x] }
@@ -153,6 +183,10 @@ RSpec.describe Types::BaseObject, feature_category: :api do
 
           def users
             ::Gitlab::Graphql::Lazy.new { User.id_in(context[:user_ids]).order(id: :asc) }
+          end
+
+          def blog
+            ::Gitlab::Graphql::Lazy.new { context[:blog] }
           end
         end)
 
@@ -273,9 +307,9 @@ RSpec.describe Types::BaseObject, feature_category: :api do
       }
 
       doc = GraphQL.parse(<<~GQL)
-      query {
-        users { nodes { name } }
-      }
+        query {
+          users { nodes { name } }
+        }
       GQL
 
       query = GraphQL::Query.new(test_schema, document: doc, context: data)
@@ -425,11 +459,11 @@ RSpec.describe Types::BaseObject, feature_category: :api do
       }
 
       doc = GraphQL.parse(<<~GQL)
-      query {
-        users(first: #{n}) {
-          pageInfo { hasNextPage }
-          nodes { name } }
-      }
+        query {
+          users(first: #{n}) {
+            pageInfo { hasNextPage }
+            nodes { name } }
+        }
       GQL
 
       query = GraphQL::Query.new(test_schema, document: doc, context: data)
@@ -459,6 +493,120 @@ RSpec.describe Types::BaseObject, feature_category: :api do
 
       it 'can not redefine the authorize value' do
         expect { read_only_type.authorize(:write_only) }.to raise_error('Cannot redefine authorize')
+      end
+    end
+
+    describe 'authorization options' do
+      let(:posts) do
+        [
+          { title: 'First', comments: [{ comment: 'hi' }, { comment: 'bye' }] },
+          { title: 'Second', comments: [{ comment: 'bad' }, { comment: 'good' }] },
+          { title: 'Third', comments: [{ comment: 'awesome' }, { comment: 'nice' }] }
+        ]
+      end
+
+      let(:data) do
+        {
+          scope_validator: scope_validator,
+          current_user: :the_user,
+          blog: {
+            with_auth_posts: posts,
+            skip_auth_posts: posts
+          }
+        }
+      end
+
+      context 'when skipping type authorization on resolved value' do
+        it 'returns all values' do
+          doc = GraphQL.parse(<<~GQL)
+            query {
+              blog {
+                skipAuthPosts {
+                  title
+                  comments {
+                    comment
+                  }
+                }
+              }
+            }
+          GQL
+
+          # calls Ability.allowed? - 3 times
+          expect(Ability).to receive(:allowed?).once.with(
+            :the_user, :read_post, { title: 'First', comments: [{ comment: 'hi' }, { comment: 'bye' }] }
+          ).and_return(true)
+          expect(Ability).to receive(:allowed?).once.with(
+            :the_user, :read_post, { title: 'Second', comments: [{ comment: 'bad' }, { comment: 'good' }] }
+          ).and_return(false)
+          expect(Ability).to receive(:allowed?).once.with(
+            :the_user, :read_post, { title: 'Third', comments: [{ comment: 'awesome' }, { comment: 'nice' }] }
+          ).and_return(true)
+
+          query = GraphQL::Query.new(test_schema, document: doc, context: data)
+          result = query.result.to_h
+          things = result.dig('data', 'blog')
+
+          expect(things).to contain_exactly(
+            [
+              'skipAuthPosts',
+              [
+                { 'title' => "First", "comments" => [{ "comment" => 'hi' }, { "comment" => 'bye' }] },
+                { 'title' => "Third", "comments" => [{ "comment" => 'awesome' }, { "comment" => 'nice' }] }
+              ]
+            ]
+          )
+        end
+      end
+
+      context 'when not skipping type authorization on resolved value' do
+        it 'returns all values' do
+          doc = GraphQL.parse(<<~GQL)
+            query {
+              blog {
+                withAuthPosts {
+                  title
+                  comments {
+                    comment
+                  }
+                }
+              }
+            }
+          GQL
+
+          # calls Ability.allowed? - 13 times
+          expect(Ability).to receive(:allowed?).twice.with(
+            :the_user, :read_post, { title: 'First', comments: [{ comment: 'hi' }, { comment: 'bye' }] }
+          ).and_return(true)
+          expect(Ability).to receive(:allowed?).twice.with(
+            :the_user, :read_post, { title: 'Second', comments: [{ comment: 'bad' }, { comment: 'good' }] }
+          ).and_return(false)
+          expect(Ability).to receive(:allowed?).twice.with(
+            :the_user, :read_post, { title: 'Third', comments: [{ comment: 'awesome' }, { comment: 'nice' }] }
+          ).and_return(true)
+
+          expect(Ability).to receive(:allowed?).twice.with(
+            :the_user, :read_post, { comment: 'hi' }).and_return(true)
+          expect(Ability).to receive(:allowed?).twice.with(
+            :the_user, :read_post, { comment: 'bye' }).and_return(true)
+          expect(Ability).to receive(:allowed?).twice.with(
+            :the_user, :read_post, { comment: 'awesome' }).and_return(true)
+          expect(Ability).to receive(:allowed?).twice.with(
+            :the_user, :read_post, { comment: 'nice' }).and_return(true)
+
+          query = GraphQL::Query.new(test_schema, document: doc, context: data)
+          result = query.result.to_h
+          things = result.dig('data', 'blog')
+
+          expect(things).to contain_exactly(
+            [
+              'withAuthPosts',
+              [
+                { 'title' => "First", "comments" => [{ "comment" => 'hi' }, { "comment" => 'bye' }] },
+                { 'title' => "Third", "comments" => [{ "comment" => 'awesome' }, { "comment" => 'nice' }] }
+              ]
+            ]
+          )
+        end
       end
     end
   end
