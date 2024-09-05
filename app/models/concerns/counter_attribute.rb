@@ -142,17 +142,13 @@ module CounterAttribute
   end
 
   def update_counters_with_lease(increments)
-    detect_race_on_record(log_fields: { caller: __method__, attributes: increments.keys }) do
-      self.class.update_counters(id, increments)
-    end
+    self.class.update_counters(id, increments)
   end
 
   def initiate_refresh!(attribute)
     raise ArgumentError, %(attribute "#{attribute}" cannot be refreshed) unless counter_attribute_enabled?(attribute)
 
-    detect_race_on_record(log_fields: { caller: __method__, attributes: attribute }) do
-      counter(attribute).initiate_refresh!
-    end
+    counter(attribute).initiate_refresh!
 
     log_clear_counter(attribute)
   end

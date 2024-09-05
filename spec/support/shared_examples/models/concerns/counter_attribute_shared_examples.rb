@@ -207,32 +207,14 @@ RSpec.shared_examples_for CounterAttribute do |counter_attributes|
         .and change { model.reload.send(second_attribute) }.by(2)
     end
 
-    it_behaves_like 'obtaining lease to update database' do
-      context 'when the execution raises error' do
-        before do
-          allow(model.class).to receive(:update_counters).and_raise(StandardError, 'Something went wrong')
-        end
-
-        it 'reraises error' do
-          expect { subject }.to raise_error(StandardError, 'Something went wrong')
-        end
+    context 'when the execution raises error' do
+      before do
+        allow(model.class).to receive(:update_counters).and_raise(StandardError, 'Something went wrong')
       end
-    end
-  end
-end
 
-RSpec.shared_examples 'obtaining lease to update database' do
-  context 'when it is unable to obtain lock' do
-    before do
-      allow(model).to receive(:in_lock).and_raise(Gitlab::ExclusiveLeaseHelpers::FailedToObtainLockError)
-    end
-
-    it 'logs a warning' do
-      allow(model).to receive(:in_lock).and_raise(Gitlab::ExclusiveLeaseHelpers::FailedToObtainLockError)
-
-      expect(Gitlab::AppLogger).to receive(:warn).once
-
-      expect { subject }.not_to raise_error
+      it 'reraises error' do
+        expect { subject }.to raise_error(StandardError, 'Something went wrong')
+      end
     end
   end
 end
