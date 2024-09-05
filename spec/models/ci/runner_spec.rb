@@ -558,6 +558,31 @@ RSpec.describe Ci::Runner, type: :model, feature_category: :runner do
     it { is_expected.to contain_exactly(admin_runner1, admin_runner2) }
   end
 
+  describe '.admin_runner' do
+    let_it_be(:admin) { create(:admin, username: 'root', admin: true) }
+    let_it_be(:user2) { create(:user, username: 'user2', admin: false) }
+    let_it_be(:admin_runner) { create(:ci_runner, :instance, creator: admin) }
+    let_it_be(:other_runner) { create(:ci_runner, :instance, creator: user2) }
+    let_it_be(:group_runner) { create(:ci_runner, :group, creator: user2) }
+
+    subject { described_class.created_by_admins }
+
+    it { is_expected.to contain_exactly(admin_runner) }
+  end
+
+  describe '.orphan_runner' do
+    let_it_be(:user) { create(:user, username: 'user', admin: false) }
+    let_it_be(:project) { create(:project) }
+    let_it_be(:instance_runner) { create(:ci_runner, :instance, creator: user) }
+    let_it_be(:instance_runner_orphan) { create(:ci_runner, :instance, creator: nil) }
+    let_it_be(:project_runner) { create(:ci_runner, :project, projects: [project]) }
+    let_it_be(:project_runner_orphan) { create(:ci_runner, :project, :without_projects) }
+
+    subject { described_class.orphaned }
+
+    it { is_expected.to contain_exactly(instance_runner_orphan, project_runner_orphan) }
+  end
+
   describe '.with_version_prefix' do
     subject { described_class.with_version_prefix('15.11.') }
 

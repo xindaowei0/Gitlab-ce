@@ -130,11 +130,26 @@ module Ci
     scope :deprecated_specific, -> { project_type.or(group_type) }
 
     scope :belonging_to_project, ->(project_id) {
-      joins(:runner_projects).where(ci_runner_projects: { project_id: project_id })
+      left_outer_joins(:runner_projects).where(ci_runner_projects: { project_id: project_id })
     }
 
     scope :belonging_to_group, ->(group_id) {
-      joins(:runner_namespaces).where(ci_runner_namespaces: { namespace_id: group_id })
+      left_outer_joins(:runner_namespaces).where(ci_runner_namespaces: { namespace_id: group_id })
+    }
+
+    scope :with_creator_id, ->(value) { where(creator_id: value) }
+
+    scope :created_by_admins, -> {
+      instance_type.with_creator_id(User.admins.ids).distinct
+    }
+
+    scope :orphaned, -> {
+      orphaned_project_runners = project_type.belonging_to_project(nil)
+      orphaned_group_runners = group_type.belonging_to_group(nil)
+      orphaned_instance_runners = instance_type.with_creator_id(nil)
+      from_union(
+        [orphaned_group_runners, orphaned_project_runners, orphaned_instance_runners]
+      )
     }
 
     scope :with_creator_id, ->(value) { where(creator_id: value) }
