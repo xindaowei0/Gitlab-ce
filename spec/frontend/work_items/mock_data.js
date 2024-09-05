@@ -257,10 +257,7 @@ export const workItemQueryResponse = {
                 webUrl: '/gitlab-org/gitlab-test/-/work_items/4',
                 reference: 'test-project-path#4',
                 namespace: {
-                  __typename: 'Project',
-                  id: '1',
                   fullPath: 'test-project-path',
-                  name: 'Project name',
                 },
                 workItemType: {
                   id: '1',
@@ -765,57 +762,6 @@ export const mockLinkedItems = {
   __typename: 'WorkItemWidgetLinkedItems',
 };
 
-export const workItemLinkedItemsResponse = {
-  data: {
-    workspace: {
-      __typename: 'Namespace',
-      id: 'gid://gitlab/Group/1',
-      workItem: {
-        id: 'gid://gitlab/WorkItem/2',
-        widgets: [mockLinkedItems],
-        __typename: 'WorkItem',
-      },
-    },
-  },
-};
-
-export const workItemEmptyLinkedItemsResponse = {
-  data: {
-    workspace: {
-      __typename: 'Namespace',
-      id: 'gid://gitlab/Group/1',
-      workItem: {
-        id: 'gid://gitlab/WorkItem/2',
-        widgets: [
-          {
-            type: WIDGET_TYPE_LINKED_ITEMS,
-            linkedItems: {
-              nodes: [],
-              __typename: 'LinkedWorkItemTypeConnection',
-            },
-            __typename: 'WorkItemWidgetLinkedItems',
-          },
-        ],
-        __typename: 'WorkItem',
-      },
-    },
-  },
-};
-
-export const workItemBlockedByLinkedItemsResponse = {
-  data: {
-    workspace: {
-      __typename: 'Namespace',
-      id: 'gid://gitlab/Group/1',
-      workItem: {
-        id: 'gid://gitlab/WorkItem/2',
-        widgets: [mockBlockedByLinkedItem],
-        __typename: 'WorkItem',
-      },
-    },
-  },
-};
-
 export const workItemDevelopmentNodes = [
   {
     fromMrDescription: true,
@@ -1018,7 +964,6 @@ export const workItemDevelopmentFragmentResponse = (
 
 export const workItemResponseFactory = ({
   iid = '1',
-  id = 'gid://gitlab/WorkItem/1',
   canUpdate = false,
   canDelete = false,
   canCreateNote = false,
@@ -1070,13 +1015,11 @@ export const workItemResponseFactory = ({
   editableWeightWidget = true,
   hasParent = false,
   healthStatus = 'onTrack',
-  rolledUpWeight = 0,
-  rolledUpCompletedWeight = 0,
 } = {}) => ({
   data: {
     workItem: {
       __typename: 'WorkItem',
-      id,
+      id: 'gid://gitlab/WorkItem/1',
       iid,
       archived: false,
       title: 'Updated title',
@@ -1164,8 +1107,7 @@ export const workItemResponseFactory = ({
           ? {
               type: 'WEIGHT',
               weight: null,
-              rolledUpWeight,
-              rolledUpCompletedWeight,
+              rolledUpWeight: 0,
               widgetDefinition: {
                 editable: editableWeightWidget,
                 rollUp: !editableWeightWidget,
@@ -1307,10 +1249,7 @@ export const workItemResponseFactory = ({
                     webUrl: '/gitlab-org/gitlab-test/-/work_items/5',
                     reference: 'test-project-path#5',
                     namespace: {
-                      __typename: 'Project',
-                      id: '1',
                       fullPath: 'test-project-path',
-                      name: 'Project name',
                     },
                     workItemType: {
                       id: '1',
@@ -1619,10 +1558,7 @@ export const confidentialWorkItemTask = {
   confidential: true,
   reference: 'test-project-path#2',
   namespace: {
-    __typename: 'Project',
-    id: '1',
     fullPath: 'test-project-path',
-    name: 'Project name',
   },
   createdAt: '2022-08-03T12:41:54Z',
   closedAt: null,
@@ -1645,10 +1581,7 @@ export const closedWorkItemTask = {
   confidential: false,
   reference: 'test-project-path#3',
   namespace: {
-    __typename: 'Project',
-    id: '1',
     fullPath: 'test-project-path',
-    name: 'Project name',
   },
   createdAt: '2022-08-03T12:41:54Z',
   closedAt: '2022-08-12T13:07:52Z',
@@ -1698,55 +1631,12 @@ export const workItemTask = {
   confidential: false,
   reference: 'test-project-path#4',
   namespace: {
-    __typename: 'Project',
-    id: '1',
     fullPath: 'test-project-path',
-    name: 'Project name',
   },
   createdAt: '2022-08-03T12:41:54Z',
   closedAt: null,
   webUrl: '/gitlab-org/gitlab-test/-/work_items/4',
-  widgets: [
-    workItemObjectiveMetadataWidgets.ASSIGNEES,
-    {
-      type: 'HIERARCHY',
-      hasChildren: false,
-      __typename: 'WorkItemWidgetHierarchy',
-    },
-  ],
-  __typename: 'WorkItem',
-};
-
-export const workItemEpic = {
-  id: 'gid://gitlab/WorkItem/4',
-  iid: '4',
-  workItemType: {
-    id: 'gid://gitlab/WorkItems::Type/6',
-    name: 'Epic',
-    iconName: 'issue-type-epic',
-    __typename: 'WorkItemType',
-  },
-  title: 'bar',
-  state: 'OPEN',
-  confidential: false,
-  reference: 'test-project-path#4',
-  namespace: {
-    __typename: 'Project',
-    id: '1',
-    fullPath: 'test-project-path',
-    name: 'Project name',
-  },
-  createdAt: '2022-08-03T12:41:54Z',
-  closedAt: null,
-  webUrl: '/gitlab-org/gitlab-test/-/work_items/4',
-  widgets: [
-    workItemObjectiveMetadataWidgets.ASSIGNEES,
-    {
-      type: 'HIERARCHY',
-      hasChildren: false,
-      __typename: 'WorkItemWidgetHierarchy',
-    },
-  ],
+  widgets: [workItemObjectiveMetadataWidgets.ASSIGNEES],
   __typename: 'WorkItem',
 };
 
@@ -1791,70 +1681,12 @@ export const childrenWorkItems = [
     confidential: false,
     reference: 'test-project-path#1',
     namespace: {
-      __typename: 'Project',
-      id: '1',
       fullPath: 'test-project-path',
-      name: 'Project name',
     },
     createdAt: '2022-08-03T12:41:54Z',
     closedAt: null,
     webUrl: '/gitlab-org/gitlab-test/-/work_items/5',
     widgets: [],
-    __typename: 'WorkItem',
-  },
-];
-
-export const childrenWorkItemsObjectives = [
-  {
-    id: 'gid://gitlab/WorkItem/5',
-    iid: '5',
-    workItemType: objectiveType,
-    title: 'foobar',
-    state: 'OPEN',
-    confidential: false,
-    reference: 'test-project-path#1',
-    namespace: {
-      __typename: 'Project',
-      id: '1',
-      fullPath: 'test-project-path',
-      name: 'Project name',
-    },
-    createdAt: '2022-08-03T12:41:54Z',
-    closedAt: null,
-    webUrl: '/gitlab-org/gitlab-test/-/work_items/5',
-    widgets: [
-      {
-        type: 'HIERARCHY',
-        hasChildren: false,
-        __typename: 'WorkItemWidgetHierarchy',
-      },
-    ],
-    __typename: 'WorkItem',
-  },
-  {
-    id: 'gid://gitlab/WorkItem/6',
-    iid: '6',
-    workItemType: objectiveType,
-    title: 'foobar6',
-    state: 'OPEN',
-    confidential: false,
-    reference: 'test-project-path#2',
-    namespace: {
-      __typename: 'Project',
-      id: '1',
-      fullPath: 'test-project-path',
-      name: 'Project name',
-    },
-    createdAt: '2022-08-03T12:41:54Z',
-    closedAt: null,
-    webUrl: '/gitlab-org/gitlab-test/-/work_items/6',
-    widgets: [
-      {
-        type: 'HIERARCHY',
-        hasChildren: false,
-        __typename: 'WorkItemWidgetHierarchy',
-      },
-    ],
     __typename: 'WorkItem',
   },
 ];
@@ -2160,6 +1992,77 @@ export const workItemHierarchyPaginatedTreeResponse = {
 };
 
 export const workItemHierarchyTreeFailureResponse = {
+  data: {},
+  errors: [
+    {
+      message: 'Something went wrong',
+    },
+  ],
+};
+
+export const changeIndirectWorkItemParentMutationResponse = {
+  data: {
+    workItemUpdate: {
+      workItem: {
+        __typename: 'WorkItem',
+        workItemType: {
+          id: 'gid://gitlab/WorkItems::Type/2411',
+          name: 'Objective',
+          iconName: 'issue-type-objective',
+          __typename: 'WorkItemType',
+        },
+        userPermissions: {
+          deleteWorkItem: true,
+          updateWorkItem: true,
+          setWorkItemMetadata: true,
+          adminParentLink: true,
+          createNote: true,
+          adminWorkItemLink: true,
+          __typename: 'WorkItemPermissions',
+        },
+        description: null,
+        webUrl: 'http://gdk.test/gitlab-org/gitlab/-/issues/1',
+        id: 'gid://gitlab/WorkItem/13',
+        iid: '13',
+        archived: false,
+        state: 'OPEN',
+        title: 'Objective 2',
+        confidential: false,
+        createdAt: '2022-08-03T12:41:54Z',
+        updatedAt: null,
+        closedAt: null,
+        author: {
+          ...mockAssignees[0],
+        },
+        namespace: {
+          __typename: 'Project',
+          id: '1',
+          fullPath: 'test-project-path',
+          name: 'Project name',
+        },
+        reference: 'test-project-path#13',
+        createNoteEmail:
+          'gitlab-incoming+test-project-path-13fp7g6i9agekcv71s0jx9p58-issue-13@gmail.com',
+        widgets: [
+          {
+            __typename: 'WorkItemWidgetHierarchy',
+            type: 'HIERARCHY',
+            hasParent: false,
+            parent: null,
+            hasChildren: false,
+            children: {
+              nodes: [],
+            },
+          },
+        ],
+      },
+      errors: [],
+      __typename: 'WorkItemUpdatePayload',
+    },
+  },
+};
+
+export const workItemUpdateFailureResponse = {
   data: {},
   errors: [
     {
@@ -3409,218 +3312,216 @@ export const mockWorkItemCommentByMaintainer = {
   maxAccessLevelOfAuthor: 'Maintainer',
 };
 
-export const mockWorkItemNotesResponseWithComments = (resolved = false) => {
-  return {
-    data: {
-      workspace: {
-        id: 'gid://gitlab/Project/6',
-        workItem: {
-          id: 'gid://gitlab/WorkItem/600',
-          iid: '60',
-          namespace: {
-            id: 'gid://gitlab/Namespaces::ProjectNamespace/34',
-            __typename: 'Namespace',
-          },
-          widgets: [
-            {
-              __typename: 'WorkItemWidgetIteration',
-            },
-            {
-              __typename: 'WorkItemWidgetWeight',
-            },
-            {
-              __typename: 'WorkItemWidgetAssignees',
-            },
-            {
-              __typename: 'WorkItemWidgetLabels',
-            },
-            {
-              __typename: 'WorkItemWidgetDescription',
-            },
-            {
-              __typename: 'WorkItemWidgetHierarchy',
-            },
-            {
-              __typename: 'WorkItemWidgetStartAndDueDate',
-            },
-            {
-              __typename: 'WorkItemWidgetMilestone',
-            },
-            {
-              type: 'NOTES',
-              discussions: {
-                pageInfo: {
-                  hasNextPage: false,
-                  hasPreviousPage: false,
-                  startCursor: null,
-                  endCursor: null,
-                  __typename: 'PageInfo',
-                },
-                nodes: [
-                  {
-                    id: 'gid://gitlab/Discussion/8bbc4890b6ff0f2cde93a5a0947cd2b8a13d3b6e',
-                    notes: {
-                      nodes: [
-                        {
-                          id: 'gid://gitlab/DiscussionNote/174',
-                          body: 'Separate thread',
-                          bodyHtml: '<p data-sourcepos="1:1-1:15" dir="auto">Separate thread</p>',
-                          system: false,
-                          internal: false,
-                          systemNoteIconName: null,
-                          createdAt: '2023-01-12T07:47:40Z',
-                          lastEditedAt: null,
-                          url: 'http://127.0.0.1:3000/flightjs/Flight/-/work_items/37#note_191',
-                          lastEditedBy: null,
-                          maxAccessLevelOfAuthor: 'Owner',
-                          authorIsContributor: false,
-                          discussion: {
-                            id: 'gid://gitlab/Discussion/2bb1162fd0d39297d1a68fdd7d4083d3780af0f3',
-                            resolved,
-                            resolvable: true,
-                            resolvedBy: null,
-                            __typename: 'Discussion',
-                          },
-                          author: {
-                            id: 'gid://gitlab/User/1',
-                            avatarUrl:
-                              'https://www.gravatar.com/avatar/e64c7d89f26bd1972efa854d13d7dd61?s=80&d=identicon',
-                            name: 'Administrator',
-                            username: 'root',
-                            webUrl: 'http://127.0.0.1:3000/root',
-                            webPath: '/root',
-                            __typename: 'UserCore',
-                          },
-                          systemNoteMetadata: null,
-                          userPermissions: {
-                            adminNote: true,
-                            awardEmoji: true,
-                            readNote: true,
-                            createNote: true,
-                            resolveNote: true,
-                            repositionNote: true,
-                            __typename: 'NotePermissions',
-                          },
-                          awardEmoji: {
-                            nodes: [mockAwardEmojiThumbsDown],
-                          },
-                          __typename: 'Note',
-                        },
-                        {
-                          id: 'gid://gitlab/DiscussionNote/235',
-                          body: 'Thread comment',
-                          bodyHtml: '<p data-sourcepos="1:1-1:15" dir="auto">Thread comment</p>',
-                          system: false,
-                          internal: false,
-                          systemNoteIconName: null,
-                          createdAt: '2023-01-18T09:09:54Z',
-                          lastEditedAt: null,
-                          url: 'http://127.0.0.1:3000/flightjs/Flight/-/work_items/37#note_191',
-                          lastEditedBy: null,
-                          maxAccessLevelOfAuthor: 'Owner',
-                          authorIsContributor: false,
-                          discussion: {
-                            id: 'gid://gitlab/Discussion/2bb1162fd0d39297d1a68fdd7d4083d3780af0f3',
-                            resolved,
-                            resolvable: true,
-                            resolvedBy: null,
-                            __typename: 'Discussion',
-                          },
-                          author: {
-                            id: 'gid://gitlab/User/1',
-                            avatarUrl:
-                              'https://www.gravatar.com/avatar/e64c7d89f26bd1972efa854d13d7dd61?s=80&d=identicon',
-                            name: 'Administrator',
-                            username: 'root',
-                            webUrl: 'http://127.0.0.1:3000/root',
-                            webPath: '/root',
-                            __typename: 'UserCore',
-                          },
-                          systemNoteMetadata: null,
-                          userPermissions: {
-                            adminNote: true,
-                            awardEmoji: true,
-                            readNote: true,
-                            createNote: true,
-                            resolveNote: true,
-                            repositionNote: true,
-                            __typename: 'NotePermissions',
-                          },
-                          awardEmoji: {
-                            nodes: [],
-                          },
-                          __typename: 'Note',
-                        },
-                      ],
-                      __typename: 'NoteConnection',
-                    },
-                    __typename: 'Discussion',
-                  },
-                  {
-                    id: 'gid://gitlab/Discussion/0f2f195ec0d1ef95ee9d5b10446b8e96a7d83864',
-                    notes: {
-                      nodes: [
-                        {
-                          id: 'gid://gitlab/WeightNote/0f2f195ec0d1ef95ee9d5b10446b8e96a9883864',
-                          body: 'Main thread 2',
-                          bodyHtml: '<p data-sourcepos="1:1-1:15" dir="auto">Main thread 2</p>',
-                          systemNoteIconName: 'weight',
-                          createdAt: '2022-11-25T07:16:20Z',
-                          lastEditedAt: null,
-                          url: 'http://127.0.0.1:3000/flightjs/Flight/-/work_items/37#note_191',
-                          lastEditedBy: null,
-                          system: false,
-                          internal: false,
-                          maxAccessLevelOfAuthor: 'Owner',
-                          authorIsContributor: false,
-                          discussion: {
-                            id: 'gid://gitlab/Discussion/9c17769ca29798eddaed539d010da12723560987',
-                            resolved,
-                            resolvable: true,
-                            resolvedBy: null,
-                            __typename: 'Discussion',
-                          },
-                          userPermissions: {
-                            adminNote: false,
-                            awardEmoji: true,
-                            readNote: true,
-                            createNote: true,
-                            resolveNote: true,
-                            repositionNote: true,
-                            __typename: 'NotePermissions',
-                          },
-                          systemNoteMetadata: null,
-                          author: {
-                            avatarUrl:
-                              'https://www.gravatar.com/avatar/e64c7d89f26bd1972efa854d13d7dd61?s=80&d=identicon',
-                            id: 'gid://gitlab/User/1',
-                            name: 'Administrator',
-                            username: 'root',
-                            webUrl: 'http://127.0.0.1:3000/root',
-                            webPath: '/root',
-                            __typename: 'UserCore',
-                          },
-                          awardEmoji: {
-                            nodes: [],
-                          },
-                          __typename: 'Note',
-                        },
-                      ],
-                      __typename: 'NoteConnection',
-                    },
-                    __typename: 'Discussion',
-                  },
-                ],
-                __typename: 'DiscussionConnection',
-              },
-              __typename: 'WorkItemWidgetNotes',
-            },
-          ],
-          __typename: 'WorkItem',
+export const mockWorkItemNotesResponseWithComments = {
+  data: {
+    workspace: {
+      id: 'gid://gitlab/Project/6',
+      workItem: {
+        id: 'gid://gitlab/WorkItem/600',
+        iid: '60',
+        namespace: {
+          id: 'gid://gitlab/Namespaces::ProjectNamespace/34',
+          __typename: 'Namespace',
         },
+        widgets: [
+          {
+            __typename: 'WorkItemWidgetIteration',
+          },
+          {
+            __typename: 'WorkItemWidgetWeight',
+          },
+          {
+            __typename: 'WorkItemWidgetAssignees',
+          },
+          {
+            __typename: 'WorkItemWidgetLabels',
+          },
+          {
+            __typename: 'WorkItemWidgetDescription',
+          },
+          {
+            __typename: 'WorkItemWidgetHierarchy',
+          },
+          {
+            __typename: 'WorkItemWidgetStartAndDueDate',
+          },
+          {
+            __typename: 'WorkItemWidgetMilestone',
+          },
+          {
+            type: 'NOTES',
+            discussions: {
+              pageInfo: {
+                hasNextPage: false,
+                hasPreviousPage: false,
+                startCursor: null,
+                endCursor: null,
+                __typename: 'PageInfo',
+              },
+              nodes: [
+                {
+                  id: 'gid://gitlab/Discussion/8bbc4890b6ff0f2cde93a5a0947cd2b8a13d3b6e',
+                  notes: {
+                    nodes: [
+                      {
+                        id: 'gid://gitlab/DiscussionNote/174',
+                        body: 'Separate thread',
+                        bodyHtml: '<p data-sourcepos="1:1-1:15" dir="auto">Separate thread</p>',
+                        system: false,
+                        internal: false,
+                        systemNoteIconName: null,
+                        createdAt: '2023-01-12T07:47:40Z',
+                        lastEditedAt: null,
+                        url: 'http://127.0.0.1:3000/flightjs/Flight/-/work_items/37#note_191',
+                        lastEditedBy: null,
+                        maxAccessLevelOfAuthor: 'Owner',
+                        authorIsContributor: false,
+                        discussion: {
+                          id: 'gid://gitlab/Discussion/2bb1162fd0d39297d1a68fdd7d4083d3780af0f3',
+                          resolved: false,
+                          resolvable: true,
+                          resolvedBy: null,
+                          __typename: 'Discussion',
+                        },
+                        author: {
+                          id: 'gid://gitlab/User/1',
+                          avatarUrl:
+                            'https://www.gravatar.com/avatar/e64c7d89f26bd1972efa854d13d7dd61?s=80&d=identicon',
+                          name: 'Administrator',
+                          username: 'root',
+                          webUrl: 'http://127.0.0.1:3000/root',
+                          webPath: '/root',
+                          __typename: 'UserCore',
+                        },
+                        systemNoteMetadata: null,
+                        userPermissions: {
+                          adminNote: true,
+                          awardEmoji: true,
+                          readNote: true,
+                          createNote: true,
+                          resolveNote: true,
+                          repositionNote: true,
+                          __typename: 'NotePermissions',
+                        },
+                        awardEmoji: {
+                          nodes: [mockAwardEmojiThumbsDown],
+                        },
+                        __typename: 'Note',
+                      },
+                      {
+                        id: 'gid://gitlab/DiscussionNote/235',
+                        body: 'Thread comment',
+                        bodyHtml: '<p data-sourcepos="1:1-1:15" dir="auto">Thread comment</p>',
+                        system: false,
+                        internal: false,
+                        systemNoteIconName: null,
+                        createdAt: '2023-01-18T09:09:54Z',
+                        lastEditedAt: null,
+                        url: 'http://127.0.0.1:3000/flightjs/Flight/-/work_items/37#note_191',
+                        lastEditedBy: null,
+                        maxAccessLevelOfAuthor: 'Owner',
+                        authorIsContributor: false,
+                        discussion: {
+                          id: 'gid://gitlab/Discussion/2bb1162fd0d39297d1a68fdd7d4083d3780af0f3',
+                          resolved: false,
+                          resolvable: true,
+                          resolvedBy: null,
+                          __typename: 'Discussion',
+                        },
+                        author: {
+                          id: 'gid://gitlab/User/1',
+                          avatarUrl:
+                            'https://www.gravatar.com/avatar/e64c7d89f26bd1972efa854d13d7dd61?s=80&d=identicon',
+                          name: 'Administrator',
+                          username: 'root',
+                          webUrl: 'http://127.0.0.1:3000/root',
+                          webPath: '/root',
+                          __typename: 'UserCore',
+                        },
+                        systemNoteMetadata: null,
+                        userPermissions: {
+                          adminNote: true,
+                          awardEmoji: true,
+                          readNote: true,
+                          createNote: true,
+                          resolveNote: true,
+                          repositionNote: true,
+                          __typename: 'NotePermissions',
+                        },
+                        awardEmoji: {
+                          nodes: [],
+                        },
+                        __typename: 'Note',
+                      },
+                    ],
+                    __typename: 'NoteConnection',
+                  },
+                  __typename: 'Discussion',
+                },
+                {
+                  id: 'gid://gitlab/Discussion/0f2f195ec0d1ef95ee9d5b10446b8e96a7d83864',
+                  notes: {
+                    nodes: [
+                      {
+                        id: 'gid://gitlab/WeightNote/0f2f195ec0d1ef95ee9d5b10446b8e96a9883864',
+                        body: 'Main thread 2',
+                        bodyHtml: '<p data-sourcepos="1:1-1:15" dir="auto">Main thread 2</p>',
+                        systemNoteIconName: 'weight',
+                        createdAt: '2022-11-25T07:16:20Z',
+                        lastEditedAt: null,
+                        url: 'http://127.0.0.1:3000/flightjs/Flight/-/work_items/37#note_191',
+                        lastEditedBy: null,
+                        system: false,
+                        internal: false,
+                        maxAccessLevelOfAuthor: 'Owner',
+                        authorIsContributor: false,
+                        discussion: {
+                          id: 'gid://gitlab/Discussion/9c17769ca29798eddaed539d010da12723560987',
+                          resolved: false,
+                          resolvable: true,
+                          resolvedBy: null,
+                          __typename: 'Discussion',
+                        },
+                        userPermissions: {
+                          adminNote: false,
+                          awardEmoji: true,
+                          readNote: true,
+                          createNote: true,
+                          resolveNote: true,
+                          repositionNote: true,
+                          __typename: 'NotePermissions',
+                        },
+                        systemNoteMetadata: null,
+                        author: {
+                          avatarUrl:
+                            'https://www.gravatar.com/avatar/e64c7d89f26bd1972efa854d13d7dd61?s=80&d=identicon',
+                          id: 'gid://gitlab/User/1',
+                          name: 'Administrator',
+                          username: 'root',
+                          webUrl: 'http://127.0.0.1:3000/root',
+                          webPath: '/root',
+                          __typename: 'UserCore',
+                        },
+                        awardEmoji: {
+                          nodes: [],
+                        },
+                        __typename: 'Note',
+                      },
+                    ],
+                    __typename: 'NoteConnection',
+                  },
+                  __typename: 'Discussion',
+                },
+              ],
+              __typename: 'DiscussionConnection',
+            },
+            __typename: 'WorkItemWidgetNotes',
+          },
+        ],
+        __typename: 'WorkItem',
       },
     },
-  };
+  },
 };
 
 export const workItemNotesCreateSubscriptionResponse = {
@@ -4699,35 +4600,3 @@ export const mockToggleResolveDiscussionResponse = {
     },
   },
 };
-
-const mockUserPermissions = {
-  deleteWorkItem: true,
-  updateWorkItem: true,
-  adminParentLin: true,
-  setWorkItemMetadata: true,
-  createNote: true,
-  adminWorkItemLink: true,
-  __typename: 'WorkItemPermissions',
-};
-
-export const mockMoveWorkItemMutationResponse = ({ error = undefined } = {}) => ({
-  data: {
-    workItemsHierarchyReorder: {
-      workItem: {
-        id: 'gid://gitlab/WorkItem/6',
-        workItemType: objectiveType,
-        title: 'Objective 18',
-        confidential: false,
-        userPermissions: mockUserPermissions,
-      },
-      parentWorkItem: {
-        id: 'gid://gitlab/WorkItem/5',
-        workItemType: objectiveType,
-        title: 'Objective 19',
-        confidential: false,
-        userPermissions: mockUserPermissions,
-      },
-      errors: [error],
-    },
-  },
-});

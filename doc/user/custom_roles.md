@@ -175,9 +175,8 @@ If you are assigning a custom role to an existing:
 
 1. On the left sidebar, select **Search or go to** and find your group or project.
 1. Select **Manage > Members**.
-1. In the **Max role** column, select the role for the member. The **Role details** drawer opens.
-1. Using the **Role** dropdown list, select the custom role you want to assign to the member.
-1. Select **Update role** to assign the role.
+1. Select the **Max role** dropdown list for the member you want to select a custom role for.
+1. On the **Change role** dialog, select a different custom role.
 
 ### Use the API to assign a custom role
 
@@ -226,9 +225,8 @@ To remove a custom role from a group member:
 
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Manage > Members**.
-1. In the **Max role** column, select the role for the member. The **Role details** drawer opens.
-1. Using the **Role** dropdown list, select the default role you want to assign to the member.
-1. Select **Update role** to assign the role.
+1. Select the **Max role** dropdown list for the member you want to remove a custom role from.
+1. On the **Change role** dialog, select a default role.
 
 ### Use the API to change user role
 
@@ -286,7 +284,8 @@ You can assign custom roles and permissions to the following:
 You can sync users to custom roles with following authentication providers:
 
 - See [Configure SAML Group Links](group/saml_sso/group_sync.md#configure-saml-group-links).
-- See [Manage group memberships via LDAP](group/access_and_permissions.md#manage-group-memberships-via-ldap).
+- LDAP Group Links are not supported, but [issue 435229](https://gitlab.com/gitlab-org/gitlab/-/issues/435229)
+  proposes to change this.
 
 ## Known issues
 

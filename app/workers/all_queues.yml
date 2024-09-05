@@ -696,15 +696,6 @@
   :weight: 1
   :idempotent: true
   :tags: []
-- :name: cronjob:pages_deactivate_expired_deployments_cron
-  :worker_name: Pages::DeactivateExpiredDeploymentsCronWorker
-  :feature_category: :pages
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
 - :name: cronjob:pages_deactivated_deployments_delete_cron
   :worker_name: Pages::DeactivatedDeploymentsDeleteCronWorker
   :feature_category: :pages
@@ -2424,24 +2415,6 @@
   :weight: 1
   :idempotent: true
   :tags: []
-- :name: anti_abuse_spam_abuse_events
-  :worker_name: AntiAbuse::SpamAbuseEventsWorker
-  :feature_category: :instance_resiliency
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-- :name: anti_abuse_trust_score
-  :worker_name: AntiAbuse::TrustScoreWorker
-  :feature_category: :instance_resiliency
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
 - :name: anti_abuse_trust_score_cleanup
   :worker_name: AntiAbuse::TrustScoreCleanupWorker
   :feature_category: :instance_resiliency
@@ -3273,15 +3246,6 @@
 - :name: groups_update_two_factor_requirement_for_members
   :worker_name: Groups::UpdateTwoFactorRequirementForMembersWorker
   :feature_category: :system_access
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-- :name: import_delete_placeholder_user
-  :worker_name: Import::DeletePlaceholderUserWorker
-  :feature_category: :importers
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown

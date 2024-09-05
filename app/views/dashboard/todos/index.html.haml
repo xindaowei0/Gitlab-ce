@@ -7,7 +7,7 @@
   groups_requiring_saml_reauth: todo_groups_requiring_saml_reauth(@todos)
 
 - add_page_specific_style 'page_bundles/todos'
-- add_issuable_stylesheet
+- add_page_specific_style 'page_bundles/issuable'
 - filter_by_done = params[:state] == 'done'
 - open_todo_count = todos_has_filtered_results? && !filter_by_done ? @allowed_todos.count : todos_pending_count
 - done_todo_count = todos_has_filtered_results? && filter_by_done ? @allowed_todos.count : todos_done_count
@@ -31,11 +31,11 @@
       .nav-controls
         - if @allowed_todos.any?(&:pending?)
           .gl-mr-3
-            = render Pajamas::ButtonComponent.new(button_options: { class: 'gl-items-center js-todos-mark-all'}, method: :delete, href: destroy_all_dashboard_todos_path(todos_filter_params)) do
-              = gl_loading_icon(inline: true, css_class: 'hidden')
+            = render Pajamas::ButtonComponent.new(button_options: { class: 'btn-loading gl-items-center js-todos-mark-all'}, method: :delete, href: destroy_all_dashboard_todos_path(todos_filter_params)) do
+              = gl_loading_icon(inline: true)
               = s_("Todos|Mark all as done")
-            = render Pajamas::ButtonComponent.new(button_options: { class: 'gl-items-center js-todos-undo-all hidden'}, method: :patch, href: bulk_restore_dashboard_todos_path(todos_filter_params)) do
-              = gl_loading_icon(inline: true, css_class: 'hidden')
+            = render Pajamas::ButtonComponent.new(button_options: { class: 'btn-loading gl-items-center js-todos-undo-all hidden'}, method: :patch, href: bulk_restore_dashboard_todos_path(todos_filter_params)) do
+              = gl_loading_icon(inline: true)
               = s_("Todos|Undo mark all as done")
 
     .todos-filters

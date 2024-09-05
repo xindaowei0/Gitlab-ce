@@ -1,8 +1,5 @@
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { queryToObject } from '~/lib/utils/url_utility';
-import AccessorUtilities from '~/lib/utils/accessor';
-import { parseBoolean } from '~/lib/utils/common_utils';
-
 import {
   NEW_WORK_ITEM_IID,
   WIDGET_TYPE_ASSIGNEES,
@@ -15,7 +12,6 @@ import {
   WIDGET_TYPE_START_AND_DUE_DATE,
   WIDGET_TYPE_WEIGHT,
   WIDGET_TYPE_AWARD_EMOJI,
-  WIDGET_TYPE_LINKED_ITEMS,
   ISSUABLE_EPIC,
   WORK_ITEMS_TYPE_MAP,
   WORK_ITEM_TYPE_ENUM_EPIC,
@@ -46,9 +42,6 @@ export const isWeightWidget = (widget) => widget.type === WIDGET_TYPE_WEIGHT;
 
 export const findHierarchyWidgets = (widgets) =>
   widgets?.find((widget) => widget.type === WIDGET_TYPE_HIERARCHY);
-
-export const findLinkedItemsWidget = (workItem) =>
-  workItem.widgets?.find((widget) => widget.type === WIDGET_TYPE_LINKED_ITEMS);
 
 export const findAwardEmojiWidget = (workItem) =>
   workItem.widgets?.find((widget) => widget.type === WIDGET_TYPE_AWARD_EMOJI);
@@ -222,17 +215,4 @@ export const newWorkItemId = (workItemType) => {
 
   const workItemTypeLowercase = workItemType.split(' ').join('-').toLowerCase();
   return `${NEW_WORK_ITEM_GID}-${workItemTypeLowercase}`;
-};
-
-export const saveShowLabelsToLocalStorage = (showLabelsLocalStorageKey, value) => {
-  if (AccessorUtilities.canUseLocalStorage()) {
-    localStorage.setItem(showLabelsLocalStorageKey, value);
-  }
-};
-
-export const getShowLabelsFromLocalStorage = (showLabelsLocalStorageKey, defaultValue = true) => {
-  if (AccessorUtilities.canUseLocalStorage()) {
-    return parseBoolean(localStorage.getItem(showLabelsLocalStorageKey) ?? defaultValue);
-  }
-  return null;
 };
