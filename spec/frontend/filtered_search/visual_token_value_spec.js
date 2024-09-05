@@ -91,7 +91,7 @@ describe('Filtered Search Visual Tokens', () => {
       await subject.updateUserTokenAppearance(tokenValueContainer, tokenValueElement, tokenValue);
       expect(tokenValueContainer.dataset.originalValue).toBe(tokenValue);
       expect(tokenValueElement.innerText.trim()).toBe(dummyUser.name);
-      const avatar = tokenValueElement.querySelector('img.avatar');
+      const avatar = tokenValueElement.querySelector('img.gl-avatar');
 
       expect(avatar.getAttribute('src')).toBe(dummyUser.avatar_url);
       expect(avatar.getAttribute('alt')).toBe('');
@@ -111,7 +111,7 @@ describe('Filtered Search Visual Tokens', () => {
 
       await subject.updateUserTokenAppearance(tokenValueContainer, tokenValueElement, tokenValue);
       expect(tokenValueElement.innerText.trim()).toBe(dummyUser.name);
-      tokenValueElement.querySelector('.avatar').remove();
+      tokenValueElement.querySelector('.gl-avatar').remove();
 
       expect(tokenValueElement.innerHTML.trim()).toBe(escape(dummyUser.name));
     });
