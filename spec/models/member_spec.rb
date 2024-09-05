@@ -66,6 +66,12 @@ RSpec.describe Member, feature_category: :groups_and_projects do
         expect(member).not_to be_valid
       end
 
+      it 'does not allow placeholder users to be members' do
+        member.user = create(:user, :placeholder)
+
+        expect(member).not_to be_valid
+      end
+
       it 'is valid otherwise' do
         expect(member).to be_valid
       end

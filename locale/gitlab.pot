@@ -37063,12 +37063,6 @@ msgstr ""
 msgid "Observability|Create issues from this page to view them as related items here."
 msgstr ""
 
-msgid "Observability|Creates alerts automatically for Observability-related errors."
-msgstr ""
-
-msgid "Observability|Enable Observability alerts"
-msgstr ""
-
 msgid "Observability|Enable tracing, metrics, or logs on your project."
 msgstr ""
 
@@ -37135,7 +37129,10 @@ msgstr ""
 msgid "Observability|Usage by day"
 msgstr ""
 
-msgid "Observability|View our %{documentation} for further instructions on how to use these features."
+msgid "Observability|View our %{docsLink} for further instructions on how to use these features."
+msgstr ""
+
+msgid "Observability|documentation"
 msgstr ""
 
 msgid "Oct"
@@ -49106,9 +49103,6 @@ msgid "SecurityOrchestration|Policy definition"
 msgstr ""
 
 msgid "SecurityOrchestration|Policy editor"
-msgstr ""
-
-msgid "SecurityOrchestration|Policy exceeds the maximum of %{limit} actions"
 msgstr ""
 
 msgid "SecurityOrchestration|Policy is invalid"
@@ -64164,9 +64158,6 @@ msgstr ""
 msgid "disabled"
 msgstr ""
 
-msgid "documentation"
-msgstr ""
-
 msgid "does not belong to the top-level group of the namespace."
 msgstr ""
 
@@ -65149,6 +65140,9 @@ msgid "must match one of the following file types: %{extension_list}"
 msgstr ""
 
 msgid "must match the parent organization's ID"
+msgstr ""
+
+msgid "must not be a placeholder user"
 msgstr ""
 
 msgid "must not be an owner of the namespace"

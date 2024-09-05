@@ -58,6 +58,7 @@ class Member < ApplicationRecord
     },
     if: :project_bot?
   validate :access_level_inclusion
+  validate :user_is_not_placeholder
 
   scope :with_invited_user_state, -> do
     joins('LEFT JOIN users as invited_user ON invited_user.email = members.invite_email')
@@ -607,6 +608,12 @@ class Member < ApplicationRecord
     return if access_level.in?(Gitlab::Access.all_values)
 
     errors.add(:access_level, "is not included in the list")
+  end
+
+  def user_is_not_placeholder
+    return unless user&.placeholder?
+
+    errors.add(:user, _("must not be a placeholder user"))
   end
 
   def send_invite
