@@ -23,7 +23,7 @@ module InternalEventsCli
 
     NAME_REQUIREMENT_REASONS = {
       filters: {
-        text: 'Metrics using filters are too complex for default naming.',
+        text: 'WOWWWW A NEW MESSSAGE THAT WE SHOULD NOT MERGE.',
         help: Text::METRIC_NAME_FILTER_HELP
       },
       length: {
