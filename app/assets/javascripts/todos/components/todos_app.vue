@@ -6,6 +6,7 @@ import { s__ } from '~/locale';
 import getTodosQuery from './queries/get_todos.query.graphql';
 import getTodosCountQuery from './queries/get_todos_count.query.graphql';
 import TodoItem from './todo_item.vue';
+import TodosEmptyState from './todos_empty_state.vue';
 import TodosFilterBar, { SORT_OPTIONS } from './todos_filter_bar.vue';
 
 const ENTRIES_PER_PAGE = 20;
@@ -19,6 +20,7 @@ export default {
     GlBadge,
     GlTabs,
     GlTab,
+    TodosEmptyState,
     TodosFilterBar,
     TodoItem,
   },
@@ -95,6 +97,9 @@ export default {
     },
     showPagination() {
       return !this.isLoading && (this.pageInfo?.hasPreviousPage || this.pageInfo?.hasNextPage);
+    },
+    showEmptyState() {
+      return !this.isLoading && this.todos.length === 0;
     },
     showMarkAllAsDone() {
       return this.currentTab === 0;
@@ -183,6 +188,7 @@ export default {
             :fade-done-todo="fadeDoneTodo"
           />
         </ul>
+        <todos-empty-state v-if="showEmptyState" />
         <gl-keyset-pagination
           v-if="showPagination"
           v-bind="pageInfo"
