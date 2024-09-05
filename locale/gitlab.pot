@@ -29539,13 +29539,22 @@ msgstr ""
 msgid "IssuableEvents|assigned to"
 msgstr ""
 
+msgid "IssuableEvents|enabled automatic add to merge train when checks pass"
+msgstr ""
+
 msgid "IssuableEvents|removed review request for"
 msgstr ""
 
 msgid "IssuableEvents|requested review from"
 msgstr ""
 
+msgid "IssuableEvents|reset approvals from"
+msgstr ""
+
 msgid "IssuableEvents|resolved all threads"
+msgstr ""
+
+msgid "IssuableEvents|started a merge train"
 msgstr ""
 
 msgid "IssuableEvents|unassigned"

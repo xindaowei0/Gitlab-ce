@@ -66,7 +66,8 @@ export const MR_FILTER_OPTIONS = [
   {
     text: __('Approvals'),
     value: 'approval',
-    systemNoteIcons: ['approval', 'unapproval', 'check'],
+    systemNoteIcons: ['approval', 'unapproval', 'check', 'error'],
+    noteText: [s__('IssuableEvents|reset approvals from')],
   },
   {
     text: __('Assignees & reviewers'),
@@ -118,7 +119,11 @@ export const MR_FILTER_OPTIONS = [
   {
     text: __('Merge request status'),
     value: 'status',
-    systemNoteIcons: ['merge-request', 'issue-close', 'issues', 'merge-request-close'],
+    systemNoteIcons: ['merge-request', 'issue-close', 'issues', 'merge-request-close', 'merge'],
+    noteText: [
+      s__('IssuableEvents|enabled automatic add to merge train when checks pass'),
+      s__('IssuableEvents|started a merge train'),
+    ],
   },
   {
     text: __('Tracking'),
