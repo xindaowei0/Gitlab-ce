@@ -355,6 +355,7 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
         :deployed_after,
         :deployed_before,
         :deployment_id,
+        :include_archived,
         :updated_after,
         :updated_before,
         :author_username,
