@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Types
-  module AppConfig
+  module Metadata
     class KasType < ::Types::BaseObject
       graphql_name 'Kas'
 

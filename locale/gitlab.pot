@@ -9578,9 +9578,6 @@ msgstr ""
 msgid "BranchRules|Edit allowed to push and merge"
 msgstr ""
 
-msgid "BranchRules|Edit branch protections, approval rules, and status checks from a single page. %{docs_link_start} How to use branch rules?%{docs_link_end}"
-msgstr ""
-
 msgid "BranchRules|Edit status check"
 msgstr ""
 
@@ -11408,6 +11405,9 @@ msgstr ""
 msgid "Child"
 msgstr ""
 
+msgid "Child epic"
+msgstr ""
+
 msgid "Child issues and epics"
 msgstr ""
 
@@ -11932,10 +11932,10 @@ msgstr ""
 msgid "CiVariable|Define a CI/CD variable in the UI"
 msgstr ""
 
-msgid "CiVariable|Enter a search query to find more environments, or use * to create a wildcard."
+msgid "CiVariable|GitLab CI/CD supports OpenID Connect (OIDC) to give your build and deployment jobs access to cloud credentials and services. %{linkStart}How do I configure OIDC for my cloud provider?%{linkEnd}"
 msgstr ""
 
-msgid "CiVariable|GitLab CI/CD supports OpenID Connect (OIDC) to give your build and deployment jobs access to cloud credentials and services. %{linkStart}How do I configure OIDC for my cloud provider?%{linkEnd}"
+msgid "CiVariable|Maximum of %{limit} environments listed. For more environments, enter a search query."
 msgstr ""
 
 msgid "CiVariable|New environment"
@@ -20934,9 +20934,6 @@ msgstr ""
 msgid "Enter a number from 0 to 100."
 msgstr ""
 
-msgid "Enter a search query to find more branches, or use * to create a wildcard."
-msgstr ""
-
 msgid "Enter a valid URL"
 msgstr ""
 
@@ -27075,10 +27072,37 @@ msgstr ""
 msgid "Hide values"
 msgstr ""
 
+msgid "Hierarchy|Current structure"
+msgstr ""
+
+msgid "Hierarchy|Deliver value more efficiently by breaking down necessary work into a hierarchical structure. This structure helps teams understand scope, priorities, and how work cascades up toward larger goals."
+msgstr ""
+
+msgid "Hierarchy|Help us improve work items in GitLab!"
+msgstr ""
+
+msgid "Hierarchy|Is there a framework or type of work item you wish you had access to in GitLab? Give us your feedback and help us build the experiences valuable to you."
+msgstr ""
+
+msgid "Hierarchy|Planning hierarchy"
+msgstr ""
+
 msgid "Hierarchy|Something went wrong while fetching ancestors."
 msgstr ""
 
 msgid "Hierarchy|Something went wrong while fetching children."
+msgstr ""
+
+msgid "Hierarchy|Take the work items survey"
+msgstr ""
+
+msgid "Hierarchy|These items are unavailable in the current structure."
+msgstr ""
+
+msgid "Hierarchy|Unavailable structure"
+msgstr ""
+
+msgid "Hierarchy|You can start using these items now."
 msgstr ""
 
 msgid "High - S2"
@@ -31131,9 +31155,6 @@ msgstr ""
 msgid "KubernetesDashboard|Deployments"
 msgstr ""
 
-msgid "KubernetesDashboard|Events"
-msgstr ""
-
 msgid "KubernetesDashboard|Failed"
 msgstr ""
 
@@ -31167,9 +31188,6 @@ msgstr ""
 msgid "KubernetesDashboard|No agent selected"
 msgstr ""
 
-msgid "KubernetesDashboard|No events available"
-msgstr ""
-
 msgid "KubernetesDashboard|Pending"
 msgstr ""
 
@@ -31195,9 +31213,6 @@ msgid "KubernetesDashboard|Service"
 msgstr ""
 
 msgid "KubernetesDashboard|Services"
-msgstr ""
-
-msgid "KubernetesDashboard|Source: %{source}"
 msgstr ""
 
 msgid "KubernetesDashboard|Spec"
@@ -32881,6 +32896,9 @@ msgstr ""
 msgid "Maximum number of variables loaded (2000)"
 msgstr ""
 
+msgid "Maximum of %{limit} branches listed. For more branches, enter a search query."
+msgstr ""
+
 msgid "Maximum of 255 characters"
 msgstr ""
 
@@ -34434,9 +34452,6 @@ msgstr ""
 msgid "MlModelRegistry|CI Info"
 msgstr ""
 
-msgid "MlModelRegistry|Cancel upload"
-msgstr ""
-
 msgid "MlModelRegistry|Candidate not linked to a CI build"
 msgstr ""
 
@@ -34681,9 +34696,6 @@ msgid "MlModelRegistry|Uploaded files successfully"
 msgstr ""
 
 msgid "MlModelRegistry|Use versions to track performance, parameters, and metadata"
-msgstr ""
-
-msgid "MlModelRegistry|User canceled upload."
 msgstr ""
 
 msgid "MlModelRegistry|Using the MLflow client"
@@ -40525,6 +40537,9 @@ msgid "Plan"
 msgstr ""
 
 msgid "Plan:"
+msgstr ""
+
+msgid "Planning hierarchy"
 msgstr ""
 
 msgid "PlantUML"
@@ -49547,9 +49562,6 @@ msgid "SecurityPolicies|Invalid or empty policy"
 msgstr ""
 
 msgid "SecurityReports|%{count} Selected"
-msgstr ""
-
-msgid "SecurityReports|%{count}+"
 msgstr ""
 
 msgid "SecurityReports|%{count}+ projects"
@@ -58922,9 +58934,6 @@ msgid "UserMapping|Search placeholder users"
 msgstr ""
 
 msgid "UserMapping|Select user"
-msgstr ""
-
-msgid "UserMapping|Source name"
 msgstr ""
 
 msgid "UserMapping|The invitation could not be accepted."
