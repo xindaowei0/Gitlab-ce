@@ -26,6 +26,8 @@ module Banzai
 
           next if html == content
 
+          next if html.start_with?(")\n\n")
+
           node.replace("\n\n#{html}")
         end
 

@@ -154,6 +154,16 @@ RSpec.describe Banzai::Filter::CommitTrailersFilter, feature_category: :source_c
   end
 
   context "structure" do
+    context 'when html starts with ")\n\n"' do
+      let(:trailer) { ")\n\n#{generate(:short_text)}-by:" }
+
+      it 'does not add \n\n before the closing )' do
+        doc = filter(commit_message_html)
+
+        expect(doc.xpath('pre').text).not_to start_with("\n\n")
+      end
+    end
+
     it 'starts with two newlines to separate with actual commit message' do
       doc = filter(commit_message_html)
 
