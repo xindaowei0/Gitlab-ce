@@ -37795,9 +37795,6 @@ msgstr ""
 msgid "Options"
 msgstr ""
 
-msgid "Or create your own GitLab account"
-msgstr ""
-
 msgid "Ordered list"
 msgstr ""
 
@@ -51233,7 +51230,7 @@ msgstr ""
 msgid "Sign up"
 msgstr ""
 
-msgid "Sign up for your free trial with:"
+msgid "Sign up with:"
 msgstr ""
 
 msgid "Sign-in count:"
