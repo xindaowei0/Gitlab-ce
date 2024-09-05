@@ -83,6 +83,7 @@ class MergeRequestsFinder < IssuableFinder
     items = by_source_project_id(items)
     items = by_resource_event_state(items)
     items = by_assignee_or_reviewer(items)
+    items = by_approvers(items)
 
     by_approved(items)
   end
@@ -106,6 +107,15 @@ class MergeRequestsFinder < IssuableFinder
     grouping_columns = klass.grouping_columns(params[:sort])
     items.group(grouping_columns) # rubocop:disable CodeReuse/ActiveRecord
   end
+
+  # Filter by merge requests approval list that contains specified user directly or as part of group membership
+  # rubocop: disable CodeReuse/Finder
+  def by_approvers(items)
+    ByApproversFinder
+      .new(params[:approver_usernames], params[:approver_ids])
+      .execute(items)
+  end
+  # rubocop: enable CodeReuse/Finder
 
   def by_commit(items)
     return items unless params[:commit_sha].presence
@@ -196,7 +206,7 @@ class MergeRequestsFinder < IssuableFinder
   end
 
   # Filter by merge requests that had been approved by specific users
-  # rubocop: disable CodeReuse/Finder
+  # rubocop: disable CodeReuse/Finder - the rest of the Finder does this
   def by_approvals(items)
     MergeRequests::ByApprovalsFinder
       .new(params[:approved_by_usernames], params[:approved_by_ids])
