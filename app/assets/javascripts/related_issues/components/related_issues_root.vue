@@ -178,7 +178,9 @@ export default {
             this.errorMessage = addRelatedIssueErrorMap[this.issuableType];
             if (response && response.data && response.data.message) {
               this.errorMessage = response.data.message;
+              this.$refs.relatedIssuesBlock.$refs.relatedIssuesWidget.showForm();
             }
+            this.isFormVisible = true;
           })
           .finally(() => {
             this.isSubmitting = false;
