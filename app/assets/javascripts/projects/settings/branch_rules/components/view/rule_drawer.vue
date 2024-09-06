@@ -95,6 +95,9 @@ export default {
     getDrawerHeaderHeight() {
       return getContentWrapperHeight();
     },
+    isSelfHosted() {
+      return !window.gon?.dot_com;
+    },
   },
   watch: {
     isOpen() {
@@ -171,15 +174,25 @@ export default {
 
     <template #default>
       <gl-form-group class="gl-border-none">
-        <gl-form-checkbox v-model="isAdminSelected" @change="handleAccessLevelSelected">
+        <gl-form-checkbox
+          data-testid="admins-role-checkbox"
+          v-if="isSelfHosted"
+          v-model="isAdminSelected"
+          @change="handleAccessLevelSelected"
+        >
           {{ $options.accessLevelsConfig[$options.ACCESS_LEVEL_ADMIN_INTEGER].accessLevelLabel }}
         </gl-form-checkbox>
-        <gl-form-checkbox v-model="isMaintainersSelected" @change="handleAccessLevelSelected">
+        <gl-form-checkbox
+          data-testid="maintainers-role-checkbox"
+          v-model="isMaintainersSelected"
+          @change="handleAccessLevelSelected"
+        >
           {{
             $options.accessLevelsConfig[$options.ACCESS_LEVEL_MAINTAINER_INTEGER].accessLevelLabel
           }}
         </gl-form-checkbox>
         <gl-form-checkbox
+          data-testid="developers-role-checkbox"
           v-model="isDevelopersAndMaintainersSelected"
           @change="handleAccessLevelSelected"
         >
@@ -187,7 +200,11 @@ export default {
             $options.accessLevelsConfig[$options.ACCESS_LEVEL_DEVELOPER_INTEGER].accessLevelLabel
           }}
         </gl-form-checkbox>
-        <gl-form-checkbox v-model="isNoOneSelected" @change="handleNoOneSelected">
+        <gl-form-checkbox
+          data-testid="no-one-role-checkbox"
+          v-model="isNoOneSelected"
+          @change="handleNoOneSelected"
+        >
           {{
             $options.accessLevelsConfig[$options.ACCESS_LEVEL_NO_ACCESS_INTEGER].accessLevelLabel
           }}
