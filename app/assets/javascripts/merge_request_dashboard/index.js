@@ -20,16 +20,15 @@ export function initMergeRequestDashboard(el) {
               CurrentUser: {
                 merge: true,
                 fields: {
-                  reviewRequestedMergeRequests: {
-                    keyArgs: ['state', 'reviewState', 'reviewStates', 'mergedAfter'],
-                  },
-                  assignedMergeRequests: {
+                  mergeRequests: {
                     keyArgs: [
                       'state',
                       'reviewState',
                       'reviewStates',
                       'reviewerWildcardId',
                       'mergedAfter',
+                      'assignedReviewStates',
+                      'reviewerReviewStates',
                     ],
                   },
                 },
@@ -39,10 +38,8 @@ export function initMergeRequestDashboard(el) {
                   nodes: concatPagination(),
                 },
               },
-              UserMergeRequestInteraction: {
-                merge(a) {
-                  return a;
-                },
+              MergeRequestReviewer: {
+                keyFields: false,
               },
             },
           },

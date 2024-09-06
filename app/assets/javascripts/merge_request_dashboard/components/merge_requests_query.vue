@@ -1,4 +1,5 @@
 <script>
+import produce from 'immer';
 import reviewerQuery from '../queries/reviewer.query.graphql';
 import assigneeQuery from '../queries/assignee.query.graphql';
 import assigneeOrReviewerQuery from '../queries/assignee_or_reviewer.query.graphql';
@@ -18,7 +19,7 @@ export default {
         return QUERIES[this.query];
       },
       update(d) {
-        return d.currentUser?.[this.query] || {};
+        return d.currentUser?.mergeRequests || {};
       },
       variables() {
         return {
@@ -62,6 +63,14 @@ export default {
           ...this.variables,
           perPage: PER_PAGE,
           afterCursor: this.mergeRequests?.pageInfo?.endCursor,
+        },
+        updateQuery(previousResult, { fetchMoreResult }) {
+          const { mergeRequests } = fetchMoreResult.currentUser;
+
+          return produce(fetchMoreResult, (draft) => {
+            draft.currentUser.mergeRequests.pageInfo = mergeRequests.pageInfo;
+            draft.currentUser.mergeRequests.nodes = mergeRequests.nodes;
+          });
         },
       });
     },
