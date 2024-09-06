@@ -13,6 +13,7 @@ FactoryBot.define do
     total_tuple_count { 10_000 }
     pause_ms { 100 }
     gitlab_schema { :gitlab_main }
+    queued_migration_version { '20240905124118' }
 
     trait(:paused) do
       status { 0 }

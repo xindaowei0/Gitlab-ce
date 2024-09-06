@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require_relative '../../migration_helpers'
-require_relative '../../batched_background_migrations_dictionary'
 
 module RuboCop
   module Cop
@@ -43,7 +42,9 @@ module RuboCop
         private
 
         def fetch_finalized_by(queued_migration_version)
-          BatchedBackgroundMigrationsDictionary.new(queued_migration_version).finalized_by
+          ::Gitlab::Database::Migrations::BatchedBackgroundMigrationsDictionary
+            .new(queued_migration_version)
+            .finalized_by
         end
       end
     end

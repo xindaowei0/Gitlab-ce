@@ -1,10 +1,8 @@
 # frozen_string_literal: true
 
-require 'rubocop_spec_helper'
+require 'spec_helper'
 
-require_relative '../../rubocop/batched_background_migrations_dictionary'
-
-RSpec.describe RuboCop::BatchedBackgroundMigrationsDictionary, feature_category: :database do
+RSpec.describe Gitlab::Database::Migrations::BatchedBackgroundMigrationsDictionary, feature_category: :database do
   let(:bbm_dictionary_file_name) { "#{described_class::DICTIONARY_BASE_DIR}/test_migration.yml" }
   let(:migration_version) { 20230307160250 }
   let(:finalized_by_version) { 20230307160255 }

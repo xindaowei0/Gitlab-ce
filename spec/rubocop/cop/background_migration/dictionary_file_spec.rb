@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require 'rubocop_spec_helper'
-require_relative '../../../../rubocop/cop/background_migration/dictionary_file'
+require_relative '../../../../lib/gitlab/database/migrations/batched_background_migrations_dictionary'
 
 RSpec.describe RuboCop::Cop::BackgroundMigration::DictionaryFile, feature_category: :database do
   let(:config) do
@@ -141,13 +141,14 @@ RSpec.describe RuboCop::Cop::BackgroundMigration::DictionaryFile, feature_catego
           before do
             allow(File).to receive(:exist?).and_call_original
             allow(File).to receive(:exist?).with(dictionary_file_path).and_return(true)
-            allow(::RuboCop::BatchedBackgroundMigrationsDictionary).to receive(:dictionary_data).and_return({
-              '20231118100907' => {
-                finalize_after: finalize_after,
-                introduced_by_url: introduced_by_url,
-                milestone: milestone
-              }
-            })
+            allow(::Gitlab::Database::Migrations::BatchedBackgroundMigrationsDictionary)
+              .to receive(:dictionary_data).and_return({
+                '20231118100907' => {
+                  finalize_after: finalize_after,
+                  introduced_by_url: introduced_by_url,
+                  milestone: milestone
+                }
+              })
           end
 
           context 'without introduced_by_url' do
@@ -230,7 +231,8 @@ RSpec.describe RuboCop::Cop::BackgroundMigration::DictionaryFile, feature_catego
 
   describe '#external_dependency_checksum' do
     it 'uses the RuboCop::BatchedBackgroundMigrationsDictionary.checksum' do
-      allow(RuboCop::BatchedBackgroundMigrationsDictionary).to receive(:checksum).and_return('aaaaa')
+      allow(::Gitlab::Database::Migrations::BatchedBackgroundMigrationsDictionary)
+        .to receive(:checksum).and_return('aaaaa')
 
       expect(cop.external_dependency_checksum).to eq('aaaaa')
     end

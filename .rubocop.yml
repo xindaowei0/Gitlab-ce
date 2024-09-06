@@ -5,6 +5,7 @@ inherit_gem:
 require:
   - ./rubocop/rubocop
   - rubocop-rspec
+  - ./lib/gitlab/database/migrations/batched_background_migrations_dictionary
 
 inherit_from:
   <% unless ENV['REVEAL_RUBOCOP_TODO'] == '1' %>

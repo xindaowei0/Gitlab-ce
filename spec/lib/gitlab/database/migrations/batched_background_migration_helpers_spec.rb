@@ -443,6 +443,18 @@ RSpec.describe Gitlab::Database::Migrations::BatchedBackgroundMigrationHelpers, 
     end
   end
 
+  shared_examples 'invalid early finalization' do
+    it 'throws an early finalization error' do
+      expect { ensure_batched_background_migration_is_finished }.to raise_error(described_class::EARLY_FINALZATION_ERROR)
+    end
+  end
+
+  shared_examples 'valid finalization' do
+    it 'does not throw any error' do
+      expect { ensure_batched_background_migration_is_finished }.not_to raise_error
+    end
+  end
+
   describe '#ensure_batched_background_migration_is_finished' do
     let(:job_class_name) { 'CopyColumnUsingBackgroundMigrationJob' }
     let(:table_name) { '_test_table' }
@@ -467,6 +479,7 @@ RSpec.describe Gitlab::Database::Migrations::BatchedBackgroundMigrationHelpers, 
 
     before do
       allow(migration).to receive(:transaction_open?).and_return(false)
+      allow(migration).to receive(:version).and_return('20240905124118')
     end
 
     subject(:ensure_batched_background_migration_is_finished) { migration.ensure_batched_background_migration_is_finished(**configuration) }
@@ -586,6 +599,152 @@ RSpec.describe Gitlab::Database::Migrations::BatchedBackgroundMigrationHelpers, 
         end
 
         expect { migration.ensure_batched_background_migration_is_finished(**configuration.merge(finalize: false)) }.to raise_error(RuntimeError)
+      end
+    end
+
+    context 'with finalized migration' do
+      let(:migration_attributes) { configuration.except(:force_run) }
+
+      before do
+        allow(Gitlab::Database::QueryAnalyzers::RestrictAllowedSchemas).to receive(:require_dml_mode!)
+
+        create(:batched_background_migration, :finalized, migration_attributes)
+      end
+
+      context 'when the migration does not have queued_migration_version attr' do
+        let(:migration_attributes) { configuration.merge(queued_migration_version: nil) }
+
+        it_behaves_like 'valid finalization'
+      end
+
+      context 'when the migration version is before ENFORCE_EARLY_FINALIZATION_FROM_VERSION' do
+        let(:migration_attributes) { configuration.merge(queued_migration_version: '20240905124116') }
+
+        it_behaves_like 'valid finalization'
+      end
+
+      # Scenario:
+      #   Next Required stop: 17.2
+      #   queue_batched_background_migration: 17.3
+      #   ensure_batched_background_migration_is_finished: 17.4
+      context 'when the migration is queued after the next required stop' do
+        before do
+          allow_next_instance_of(Gitlab::Database::Migrations::BatchedBackgroundMigrationsDictionary) do |dict|
+            allow(dict).to receive(:milestone).and_return('17.3')
+          end
+
+          allow_next_instance_of(Gitlab::Utils::UpgradePath) do |ugrade_path|
+            allow(ugrade_path).to receive(:last_required_stop).and_return(Gitlab::VersionInfo.parse_from_milestone('16.11'))
+            allow(ugrade_path).to receive(:next_required_stop).and_return(Gitlab::VersionInfo.parse_from_milestone('17.2'))
+          end
+
+          allow(migration).to receive(:milestone).and_return('17.4')
+        end
+
+        it_behaves_like 'invalid early finalization'
+      end
+
+      # Scenario:
+      #   Next Required stop: 17.2
+      #   queue_batched_background_migration: 17.2
+      #   ensure_batched_background_migration_is_finished: 17.2
+      context 'when both queuing and finalization are done on the next required stop' do
+        before do
+          allow_next_instance_of(Gitlab::Database::Migrations::BatchedBackgroundMigrationsDictionary) do |dict|
+            allow(dict).to receive(:milestone).and_return('17.2')
+          end
+
+          allow_next_instance_of(Gitlab::Utils::UpgradePath) do |ugrade_path|
+            allow(ugrade_path).to receive(:last_required_stop).and_return(Gitlab::VersionInfo.parse_from_milestone('16.11'))
+            allow(ugrade_path).to receive(:next_required_stop).and_return(Gitlab::VersionInfo.parse_from_milestone('17.2'))
+          end
+
+          allow(migration).to receive(:milestone).and_return('17.2')
+        end
+
+        it_behaves_like 'invalid early finalization'
+      end
+
+      context 'when both queuing and finalization are done before the next required stop' do
+        # Scenario:
+        #   Last Required stop: 16.11
+        #   Next Required stop: 17.2
+        #   queue_batched_background_migration: 17.0
+        #   ensure_batched_background_migration_is_finished: 17.1
+        context 'with both migrations done after the last required stop' do
+          before do
+            allow_next_instance_of(Gitlab::Database::Migrations::BatchedBackgroundMigrationsDictionary) do |dict|
+              allow(dict).to receive(:milestone).and_return('17.0')
+            end
+
+            allow_next_instance_of(Gitlab::Utils::UpgradePath) do |ugrade_path|
+              allow(ugrade_path).to receive(:last_required_stop).and_return(Gitlab::VersionInfo.parse_from_milestone('16.11'))
+              allow(ugrade_path).to receive(:next_required_stop).and_return(Gitlab::VersionInfo.parse_from_milestone('17.2'))
+            end
+
+            allow(migration).to receive(:milestone).and_return('17.1')
+          end
+
+          it_behaves_like 'invalid early finalization'
+
+          context 'with force_run enabled' do
+            let(:configuration) do
+              {
+                job_class_name: job_class_name,
+                table_name: table_name,
+                column_name: column_name,
+                job_arguments: job_arguments,
+                force_run: true
+              }
+            end
+
+            it_behaves_like 'valid finalization'
+          end
+        end
+
+        # Scenario:
+        #   Last Required stop: 16.11
+        #   Next Required stop: 17.2
+        #   queue_batched_background_migration: 16.5
+        #   ensure_batched_background_migration_is_finished: 17.1
+        context 'with queuing done before the last required stop' do
+          before do
+            allow_next_instance_of(Gitlab::Database::Migrations::BatchedBackgroundMigrationsDictionary) do |dict|
+              allow(dict).to receive(:milestone).and_return('16.5')
+            end
+
+            allow_next_instance_of(Gitlab::Utils::UpgradePath) do |ugrade_path|
+              allow(ugrade_path).to receive(:last_required_stop).and_return(Gitlab::VersionInfo.parse_from_milestone('16.11'))
+              allow(ugrade_path).to receive(:next_required_stop).and_return(Gitlab::VersionInfo.parse_from_milestone('17.2'))
+            end
+
+            allow(migration).to receive(:milestone).and_return('17.1')
+          end
+
+          it_behaves_like 'valid finalization'
+        end
+      end
+
+      # Scenario:
+      #   Last Required stop: 16.11
+      #   Next Required stop: 17.2
+      #   queue_batched_background_migration: 17.1
+      #   ensure_batched_background_migration_is_finished: 17.3
+      context 'when the migration is queued before the next required stop and finalized after next required stop' do
+        before do
+          allow_next_instance_of(Gitlab::Database::Migrations::BatchedBackgroundMigrationsDictionary) do |dict|
+            allow(dict).to receive(:milestone).and_return('17.1')
+          end
+
+          allow_next_instance_of(Gitlab::Utils::UpgradePath) do |ugrade_path|
+            allow(ugrade_path).to receive(:last_required_stop).and_return(Gitlab::VersionInfo.parse_from_milestone('16.11'))
+            allow(ugrade_path).to receive(:next_required_stop).and_return(Gitlab::VersionInfo.parse_from_milestone('17.2'))
+          end
+
+          allow(migration).to receive(:milestone).and_return('17.3')
+        end
+
+        it_behaves_like 'valid finalization'
       end
     end
   end
