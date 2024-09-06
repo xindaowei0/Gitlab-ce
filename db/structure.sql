@@ -12367,7 +12367,7 @@ CREATE TABLE issues (
     lock_version integer DEFAULT 0,
     title_html text,
     description_html text,
-    time_estimate integer DEFAULT 0,
+    time_estimate integer,
     relative_position integer,
     service_desk_reply_to character varying,
     cached_markdown_version integer,
@@ -13232,7 +13232,7 @@ CREATE TABLE merge_requests (
     lock_version integer DEFAULT 0,
     title_html text,
     description_html text,
-    time_estimate integer DEFAULT 0,
+    time_estimate integer,
     squash boolean DEFAULT false NOT NULL,
     cached_markdown_version integer,
     last_edited_at timestamp without time zone,
@@ -33690,6 +33690,9 @@ ALTER TABLE p_ci_builds
 
 ALTER TABLE ONLY approval_group_rules_users
     ADD CONSTRAINT fk_888a0df3b7 FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY vulnerability_findings_remediations
+    ADD CONSTRAINT fk_88a2923914 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY bulk_import_entities
     ADD CONSTRAINT fk_88c725229f FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
