@@ -13231,6 +13231,12 @@ msgstr ""
 msgid "CodeSuggestions|%{linkStart}GitLab Duo%{linkEnd} is only available to instances with a synchronized subscription. Add an activation code to synchronize your subscription."
 msgstr ""
 
+msgid "CodeSuggestions|%{title}"
+msgstr ""
+
+msgid "CodeSuggestions|%{title} seats used"
+msgstr ""
+
 msgid "CodeSuggestions|A code snippet must be passable to the AI-gateway for users to utilize GitLab Duo in their IDE."
 msgstr ""
 
@@ -13285,12 +13291,6 @@ msgstr ""
 msgid "CodeSuggestions|Run health check"
 msgstr ""
 
-msgid "CodeSuggestions|Seats used"
-msgstr ""
-
-msgid "CodeSuggestions|Subscription"
-msgstr ""
-
 msgid "CodeSuggestions|Subscription not synchronized"
 msgstr ""
 
@@ -13301,9 +13301,6 @@ msgid "CodeSuggestions|The active subscription must sync with customers.gitlab.c
 msgstr ""
 
 msgid "CodeSuggestions|To buy GitLab Duo seats and regain access, you'll need a Premium or Ultimate subscription."
-msgstr ""
-
-msgid "CodeSuggestions|Trial"
 msgstr ""
 
 msgid "CodeSuggestions|Updating..."
@@ -20877,9 +20874,6 @@ msgstr ""
 msgid "End Time"
 msgstr ""
 
-msgid "End date:"
-msgstr ""
-
 msgid "End time"
 msgstr ""
 
@@ -24379,9 +24373,6 @@ msgid "GitLab (self-managed)"
 msgstr ""
 
 msgid "GitLab / Unsubscribe"
-msgstr ""
-
-msgid "GitLab 17.5 and later will require that incoming connections use OpenSSL version 3. %{link_start}Learn more%{link_end}."
 msgstr ""
 
 msgid "GitLab API"
@@ -33082,9 +33073,6 @@ msgstr ""
 msgid "MemberRole|Default"
 msgstr ""
 
-msgid "MemberRole|Default roles"
-msgstr ""
-
 msgid "MemberRole|Delete custom role?"
 msgstr ""
 
@@ -33178,13 +33166,13 @@ msgstr ""
 msgid "MemberRole|Save role"
 msgstr ""
 
-msgid "MemberRole|Select a %{linkStart} default role%{linkEnd} to predefine a set of permissions."
-msgstr ""
-
-msgid "MemberRole|Select a role"
+msgid "MemberRole|Select a %{linkStart}pre-existing static role%{linkEnd} to predefine a set of permissions."
 msgstr ""
 
 msgid "MemberRole|Select at least one permission."
+msgstr ""
+
+msgid "MemberRole|Standard roles"
 msgstr ""
 
 msgid "MemberRole|The Developer role strikes a balance between giving users the necessary access to contribute code while restricting sensitive administrative actions."
@@ -37063,12 +37051,6 @@ msgstr ""
 msgid "Observability|Create issues from this page to view them as related items here."
 msgstr ""
 
-msgid "Observability|Creates alerts automatically for Observability-related errors."
-msgstr ""
-
-msgid "Observability|Enable Observability alerts"
-msgstr ""
-
 msgid "Observability|Enable tracing, metrics, or logs on your project."
 msgstr ""
 
@@ -37135,7 +37117,10 @@ msgstr ""
 msgid "Observability|Usage by day"
 msgstr ""
 
-msgid "Observability|View our %{documentation} for further instructions on how to use these features."
+msgid "Observability|View our %{docsLink} for further instructions on how to use these features."
+msgstr ""
+
+msgid "Observability|documentation"
 msgstr ""
 
 msgid "Oct"
@@ -37730,9 +37715,6 @@ msgid "OpenAPI Specification file URL"
 msgstr ""
 
 msgid "OpenAPI Specification file path or URL"
-msgstr ""
-
-msgid "OpenSSL version 3"
 msgstr ""
 
 msgid "OpenSearch's region."
@@ -43565,9 +43547,6 @@ msgstr ""
 msgid "PromotionRequests|An error occurred while processing the request"
 msgstr ""
 
-msgid "PromotionRequests|Error fetching promotion requests count"
-msgstr ""
-
 msgid "PromotionRequests|Highest role requested"
 msgstr ""
 
@@ -48243,9 +48222,6 @@ msgstr ""
 msgid "Secret Detection"
 msgstr ""
 
-msgid "Secret Detection Configuration"
-msgstr ""
-
 msgid "Secret push protection"
 msgstr ""
 
@@ -48256,9 +48232,6 @@ msgid "Secret token"
 msgstr ""
 
 msgid "Secret token."
-msgstr ""
-
-msgid "SecretDetection|Configure Secret Detection"
 msgstr ""
 
 msgid "SecretDetection|Feature not available"
@@ -48575,9 +48548,6 @@ msgid "SecurityConfiguration|Runtime security metrics for application environmen
 msgstr ""
 
 msgid "SecurityConfiguration|SAST configuration"
-msgstr ""
-
-msgid "SecurityConfiguration|Secret detection configuration"
 msgstr ""
 
 msgid "SecurityConfiguration|Secure your project"
@@ -49109,9 +49079,6 @@ msgid "SecurityOrchestration|Policy definition"
 msgstr ""
 
 msgid "SecurityOrchestration|Policy editor"
-msgstr ""
-
-msgid "SecurityOrchestration|Policy exceeds the maximum of %{limit} actions"
 msgstr ""
 
 msgid "SecurityOrchestration|Policy is invalid"
@@ -52351,9 +52318,6 @@ msgstr ""
 msgid "Start date"
 msgstr ""
 
-msgid "Start date:"
-msgstr ""
-
 msgid "Start free trial"
 msgstr ""
 
@@ -52792,6 +52756,9 @@ msgstr ""
 msgid "Subscription deletion failed."
 msgstr ""
 
+msgid "Subscription end date"
+msgstr ""
+
 msgid "Subscription for %{subscription} will be removed. Do you want to continue?"
 msgstr ""
 
@@ -52808,6 +52775,9 @@ msgid "Subscription has not yet been synchronized. %{cta}"
 msgstr ""
 
 msgid "Subscription service outage"
+msgstr ""
+
+msgid "Subscription start date"
 msgstr ""
 
 msgid "Subscription successfully applied to \"%{group_name}\""
@@ -56504,22 +56474,10 @@ msgstr ""
 msgid "Todos| What actions create to-do items?"
 msgstr ""
 
-msgid "Todos|(removed)"
-msgstr ""
-
 msgid "Todos|Added"
 msgstr ""
 
-msgid "Todos|Added approver"
-msgstr ""
-
 msgid "Todos|Alert"
-msgstr ""
-
-msgid "Todos|All"
-msgstr ""
-
-msgid "Todos|Any"
 msgstr ""
 
 msgid "Todos|Any Action"
@@ -56528,46 +56486,22 @@ msgstr ""
 msgid "Todos|Any Type"
 msgstr ""
 
-msgid "Todos|Approval required"
-msgstr ""
-
 msgid "Todos|Assigned"
-msgstr ""
-
-msgid "Todos|Build failed"
 msgstr ""
 
 msgid "Todos|Could not merge"
 msgstr ""
 
-msgid "Todos|Created"
-msgstr ""
-
 msgid "Todos|Design"
-msgstr ""
-
-msgid "Todos|Directly addressed"
 msgstr ""
 
 msgid "Todos|Do you want to remove the filters?"
 msgstr ""
 
-msgid "Todos|Done"
-msgstr ""
-
 msgid "Todos|Due %{due_date}"
 msgstr ""
 
-msgid "Todos|Due %{when}"
-msgstr ""
-
-msgid "Todos|Due today"
-msgstr ""
-
 msgid "Todos|Epic"
-msgstr ""
-
-msgid "Todos|Failed adding todo. Try again later."
 msgstr ""
 
 msgid "Todos|Filter by author"
@@ -56597,22 +56531,7 @@ msgstr ""
 msgid "Todos|It's how you always know what to work on next."
 msgstr ""
 
-msgid "Todos|Label priority"
-msgstr ""
-
 msgid "Todos|Mark all as done"
-msgstr ""
-
-msgid "Todos|Mark as done"
-msgstr ""
-
-msgid "Todos|Mark as done failed. Try again later."
-msgstr ""
-
-msgid "Todos|Marked"
-msgstr ""
-
-msgid "Todos|Member access request"
 msgstr ""
 
 msgid "Todos|Member access requested"
@@ -56624,9 +56543,6 @@ msgstr ""
 msgid "Todos|Merge request"
 msgstr ""
 
-msgid "Todos|Merge train removed"
-msgstr ""
-
 msgid "Todos|Not sure where to go next? Take a look at your %{strongStart}%{assignedIssuesLinkStart}assigned issues%{assignedIssuesLinkEnd}%{strongEnd} or %{strongStart}%{mergeRequestLinkStart}merge requests%{mergeRequestLinkEnd}%{mergeRequestLinkEnd}%{strongEnd}."
 msgstr ""
 
@@ -56634,9 +56550,6 @@ msgid "Todos|Nothing is on your to-do list. Nice work!"
 msgstr ""
 
 msgid "Todos|Nothing left to do. High five!"
-msgstr ""
-
-msgid "Todos|OKR checkin requested"
 msgstr ""
 
 msgid "Todos|Pipelines"
@@ -56648,37 +56561,13 @@ msgstr ""
 msgid "Todos|Review requested"
 msgstr ""
 
-msgid "Todos|Review submitted"
-msgstr ""
-
-msgid "Todos|Something went wrong. Please try again."
-msgstr ""
-
 msgid "Todos|The pipeline failed"
-msgstr ""
-
-msgid "Todos|To Do"
-msgstr ""
-
-msgid "Todos|Undo"
 msgstr ""
 
 msgid "Todos|Undo mark all as done"
 msgstr ""
 
-msgid "Todos|Unmergeable"
-msgstr ""
-
-msgid "Todos|Updated"
-msgstr ""
-
 msgid "Todos|When an issue or merge request is assigned to you, or when you receive a %{strongStart}@mention%{strongEnd} in a comment, this automatically triggers a new item in your To-Do List."
-msgstr ""
-
-msgid "Todos|Work item"
-msgstr ""
-
-msgid "Todos|You"
 msgstr ""
 
 msgid "Todos|You're all done!"
@@ -56688,12 +56577,6 @@ msgid "Todos|Your To-Do List shows what to work on next"
 msgstr ""
 
 msgid "Todos|added a to-do item"
-msgstr ""
-
-msgid "Todos|assigned to yourself"
-msgstr ""
-
-msgid "Todos|assigned you"
 msgstr ""
 
 msgid "Todos|has added you as an approver"
@@ -56708,9 +56591,6 @@ msgstr ""
 msgid "Todos|requested a review"
 msgstr ""
 
-msgid "Todos|requested a review from yourself"
-msgstr ""
-
 msgid "Todos|requested an OKR update for %{what}"
 msgstr ""
 
@@ -56718,9 +56598,6 @@ msgid "Todos|reviewed your merge request"
 msgstr ""
 
 msgid "Todos|set %{who} as an approver"
-msgstr ""
-
-msgid "Todos|you"
 msgstr ""
 
 msgid "Todos|yourself"
@@ -57170,6 +57047,12 @@ msgid "Trend"
 msgstr ""
 
 msgid "Trending"
+msgstr ""
+
+msgid "Trial end date"
+msgstr ""
+
+msgid "Trial start date"
 msgstr ""
 
 msgid "TrialDiscoverPage|A single application eliminates complex integrations, data checkpoints, and toolchain maintenance, resulting in greater productivity and lower cost."
@@ -64165,9 +64048,6 @@ msgid "design"
 msgstr ""
 
 msgid "disabled"
-msgstr ""
-
-msgid "documentation"
 msgstr ""
 
 msgid "does not belong to the top-level group of the namespace."

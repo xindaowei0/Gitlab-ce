@@ -169,11 +169,6 @@ export default {
     children() {
       return this.hierarchyWidget?.nodes || [];
     },
-    hasIndirectChildren() {
-      return this.children
-        .map((child) => findHierarchyWidgets(child.widgets) || {})
-        .some((hierarchy) => hierarchy.hasChildren);
-    },
     isLoadingChildren() {
       return this.$apollo.queries.hierarchyWidget.loading;
     },
@@ -267,6 +262,8 @@ export default {
     ref="workItemTree"
     :title="$options.WORK_ITEMS_TREE_TEXT.title"
     :anchor-id="widgetName"
+    :count="childrenIds.length"
+    icon="issue-type-task"
     :is-loading="isLoadingChildren && !fetchNextPageInProgress"
     is-collapsible
     data-testid="work-item-tree"
@@ -321,32 +318,29 @@ export default {
       <gl-alert v-if="error" variant="danger" @dismiss="error = undefined">
         {{ error }}
       </gl-alert>
-      <div class="!gl-px-3 gl-pb-3 gl-pt-2">
-        <work-item-children-wrapper
-          :children="children"
-          :parent="workItem"
-          :can-update="canUpdateChildren"
-          :full-path="fullPath"
-          :work-item-id="workItemId"
-          :work-item-iid="workItemIid"
-          :work-item-type="workItemType"
-          :show-labels="showLabels"
-          :disable-content="disableContent"
-          :allowed-child-types="allowedChildTypes"
-          :show-task-weight="showTaskWeight"
-          :has-indirect-children="hasIndirectChildren"
-          @error="error = $event"
-          @show-modal="showModal"
-        />
-        <work-item-children-load-more
-          v-if="hasNextPage"
-          data-testid="work-item-load-more"
-          :class="{ '!gl-pl-5': hasIndirectChildren }"
-          :show-task-weight="showTaskWeight"
-          :fetch-next-page-in-progress="fetchNextPageInProgress"
-          @fetch-next-page="fetchNextPage"
-        />
-      </div>
+
+      <work-item-children-wrapper
+        :children="children"
+        :parent="workItem"
+        :can-update="canUpdateChildren"
+        :full-path="fullPath"
+        :work-item-id="workItemId"
+        :work-item-iid="workItemIid"
+        :work-item-type="workItemType"
+        :show-labels="showLabels"
+        :disable-content="disableContent"
+        :allowed-child-types="allowedChildTypes"
+        :show-task-weight="showTaskWeight"
+        @error="error = $event"
+        @show-modal="showModal"
+      />
+      <work-item-children-load-more
+        v-if="hasNextPage"
+        data-testid="work-item-load-more"
+        class="gl-ml-4 gl-pl-1"
+        :fetch-next-page-in-progress="fetchNextPageInProgress"
+        @fetch-next-page="fetchNextPage"
+      />
     </template>
   </crud-component>
 </template>
