@@ -217,13 +217,15 @@ export default {
       clearDraft(this.autosaveKey);
     },
     submitForm() {
-      if (this.toggleResolveChecked) {
-        this.$emit('toggleResolveDiscussion');
+      if (!this.isSubmitting) {
+        if (this.toggleResolveChecked) {
+          this.$emit('toggleResolveDiscussion');
+        }
+        this.$emit('submitForm', {
+          commentText: this.commentText,
+          isNoteInternal: this.isNoteInternal,
+        });
       }
-      this.$emit('submitForm', {
-        commentText: this.commentText,
-        isNoteInternal: this.isNoteInternal,
-      });
     },
   },
 };
