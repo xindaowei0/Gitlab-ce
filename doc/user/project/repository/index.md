@@ -34,7 +34,7 @@ You can add files to a repository:
 - After you create a project, by using:
   - [The web editor](web_editor.md#upload-a-file).
   - [The UI](#add-a-file-from-the-ui).
-  - [The command line](../../../topics/git/add_files.md).
+  - [The command line](../../../gitlab-basics/add-file.md).
 
 ### Add a file from the UI
 
@@ -83,15 +83,52 @@ to a branch in the repository. When you use the command line, you can commit mul
 
 ## Clone a repository
 
-You can clone a repository using the:
+You can [clone a repository by using the command line](../../../topics/git/clone.md).
 
-- Command line:
-  - [Clone with SSH](../../../topics/git/clone.md#clone-with-ssh)
-  - [Clone with HTTPS](../../../topics/git/clone.md#clone-with-https)
-- GitLab UI:
-  - [Clone and open in Apple Xcode](../../../topics/git/clone.md#clone-and-open-in-apple-xcode)
-  - [Clone and open in Visual Studio Code](../../../topics/git/clone.md#clone-and-open-in-visual-studio-code)
-  - [Clone and open in IntelliJ IDEA](../../../topics/git/clone.md#clone-and-open-in-intellij-idea)
+Alternatively, you can clone directly into a code editor.
+
+### Clone and open in Apple Xcode
+
+Projects that contain a `.xcodeproj` or `.xcworkspace` directory can be cloned
+into Xcode on macOS.
+
+1. From the GitLab UI, go to the project's overview page.
+1. In the upper-right corner, select **Code**.
+1. Select **Xcode**.
+
+The project is cloned onto your computer and you are
+prompted to open Xcode.
+
+### Clone and open in Visual Studio Code
+
+All projects can be cloned into Visual Studio Code from the GitLab user interface, but you
+can also install the [GitLab Workflow VS Code extension](../../../editor_extensions/visual_studio_code/index.md) to clone from
+Visual Studio Code:
+
+- From the GitLab interface:
+  1. Go to the project's overview page.
+  1. In the upper-right corner, select **Code**.
+  1. Under **Open in your IDE**, select **Visual Studio Code (SSH)** or **Visual Studio Code (HTTPS)**.
+  1. Select a folder to clone the project into.
+
+     After Visual Studio Code clones your project, it opens the folder.
+- From Visual Studio Code, with the [extension](../../../editor_extensions/visual_studio_code/index.md) installed, use the
+  extension's [`Git: Clone` command](https://marketplace.visualstudio.com/items?itemName=GitLab.gitlab-workflow#clone-gitlab-projects).
+
+### Clone and open in IntelliJ IDEA
+
+All projects can be cloned into [IntelliJ IDEA](https://www.jetbrains.com/idea/)
+from the GitLab user interface.
+
+Prerequisites:
+
+- The [JetBrains Toolbox App](https://www.jetbrains.com/toolbox-app/) must be also be installed.
+
+To do this:
+
+1. Go to the project's overview page.
+1. In the upper-right corner, select **Code**.
+1. Under **Open in your IDE**, select **IntelliJ IDEA (SSH)** or **IntelliJ IDEA (HTTPS)**.
 
 ## Download the code in a repository
 
@@ -111,7 +148,7 @@ You can download the source code that's stored in a repository.
      Download the artifacts from the latest CI job.
 
 The checksums of generated archives can change even if the repository itself doesn't
-change. For example, this occurs if Git or a third-party library that GitLab uses changes.
+change. This can occur, for example, if Git or a third-party library that GitLab uses changes.
 
 ## Repository languages
 
@@ -203,14 +240,14 @@ because they can't follow redirects:
 
 ## Related topics
 
-- [GitLab Workflow extension for VS Code](../../../editor_extensions/visual_studio_code/index.md)
+- [GitLab Workflow VS Code extension](../../../editor_extensions/visual_studio_code/index.md)
 - [Lock files and prevent change conflicts](../file_lock.md)
 - [Repository API](../../../api/repositories.md)
 - [Files](files/index.md)
 - [Branches](branches/index.md)
 - [Create a directory](web_editor.md#create-a-directory)
-- [Find file history](files/git_history.md)
-- [Identify changes by line (Git blame)](files/git_blame.md)
+- [Find file history](git_history.md)
+- [Identify changes by line (Git blame)](git_blame.md)
 
 ## Troubleshooting
 
@@ -230,7 +267,7 @@ Using the [rails console](../../../administration/operations/rails_console.md#st
 ```ruby
 p = Project.find_by_full_path('project/path')
 p.events.pushed_action.last(100).each do |e|
-  printf "%-20.20s %8s...%8s (%s)", e.push_event_payload[:ref], e.push_event_payload[:commit_from], e.push_event_payload[:commit_to], e.author.try(:username)
+  puts "%-20.20s %8s...%8s (%s)", e.push_event_payload[:ref], e.push_event_payload[:commit_from], e.push_event_payload[:commit_to], e.author.try(:username)
 end ; nil
 ```
 
@@ -243,13 +280,3 @@ master 132da6064f5d3453d445fd7cb452b148705bdc1b...a62e1e693150a2e46ace0ce696cd4a
 master 58b07b719a4b0039fec810efa52f479ba1b84756...f05321a5b5728bd8a89b7bf530aa44043c951dce root
 master f05321a5b5728bd8a89b7bf530aa44043c951dce...7d02e575fd790e76a3284ee435368279a5eb3773 root
 ```
-
-### Error: Xcode fails to clone repository
-
-GitLab provides an option to [restrict a list of allowed SSH keys](../../../security/ssh_keys_restrictions.md).
-If your SSH key is not on the allowed list, you might encounter an error like
-`The repository rejected the provided credentials`.
-
-To resolve this issue, create a new SSH key pair that meets the guidelines for
-[supported SSH key types](../../ssh.md#supported-ssh-key-types). After you generate a
-supported SSH key, try cloning the repository again.

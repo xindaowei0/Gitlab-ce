@@ -6,6 +6,11 @@ module InternalEventsCli
   class UsageViewer
     include Helpers
 
+    IDENTIFIER_EXAMPLES = {
+      %w[namespace project user] => { "namespace" => "project.namespace" },
+      %w[namespace user] => { "namespace" => "group" }
+    }.freeze
+
     PROPERTY_EXAMPLES = {
       'label' => "'string'",
       'property' => "'string'",
@@ -94,7 +99,7 @@ module InternalEventsCli
 
     def rails_examples
       identifier_args = identifiers.map do |identifier|
-        "  #{identifier}: #{identifier}"
+        "  #{identifier}: #{identifier_examples[identifier]}"
       end
 
       property_args = format_additional_properties do |property, value, description|
@@ -124,24 +129,14 @@ module InternalEventsCli
 
     def rspec_examples
       identifier_args = identifiers.map do |identifier|
-        "  let(:#{identifier}) { create(:#{identifier}) }\n"
+        "  let(:#{identifier}) { #{identifier_examples[identifier]} }\n"
       end.join('')
 
-      property_args = format_additional_properties do |property, value|
-        "    #{property}: #{value}"
-      end
+      property_args = format_additional_properties do |property, value, _|
+        "  let(:#{property}) { #{value} }\n"
+      end.join('')
 
-      if property_args.any?
-        property_arg = format_prefix '  ', <<~TEXT
-          let(:additional_properties) do
-            {
-          #{property_args.join(",\n")}
-            }
-          end
-        TEXT
-      end
-
-      args = [*identifier_args, *property_arg].join('')
+      args = [*identifier_args, *property_args].join('')
 
       cli.say format_warning <<~TEXT
         #{divider}
@@ -293,14 +288,17 @@ module InternalEventsCli
     end
 
     def identifiers
-      Array(event['identifiers']).tap do |ids|
-        # We always auto assign namespace if project is provided
-        ids.delete('namespace') if ids.include?('project')
-      end
+      Array(event['identifiers'])
     end
 
     def additional_properties
       Array(event['additional_properties'])
+    end
+
+    def identifier_examples
+      identifiers
+        .to_h { |identifier| [identifier, identifier] }
+        .merge(IDENTIFIER_EXAMPLES[identifiers.sort] || {})
     end
 
     def format_additional_properties
@@ -347,20 +345,18 @@ module InternalEventsCli
     end
 
     def gdk_examples
-      key_paths = cli.global.metrics.select { |metric| metric.actions&.include?(event.action) }.map(&:key_path)
+      key_paths = get_existing_metrics_for_events([event]).map(&:key_path)
 
       cli.say <<~TEXT
         #{divider}
-        #{format_help('# TERMINAL -- monitor events & changes to service ping metrics as they occur')}
+        #{format_help('# TERMINAL -- monitor events sent to snowplow & changes to service ping metrics as they occur')}
 
-        1. From `gitlab/` directory, run the monitor script:
+        1. Configure gdk with snowplow micro https://gitlab.com/gitlab-org/gitlab-development-kit/-/blob/main/doc/howto/snowplow_micro.md
+        2. From `gitlab/` directory, run the monitor script:
 
         #{format_warning("bin/rails runner scripts/internal_events/monitor.rb #{event.action}")}
 
-        2. View metric updates within the terminal
-
-        3. [Optional] Configure gdk with snowplow micro to see individual events: https://gitlab.com/gitlab-org/gitlab-development-kit/-/blob/main/doc/howto/snowplow_micro.md
-
+        3. View all snowplow events in the browser at http://localhost:9091/micro/all (or whichever hostname & port you configured)
         #{divider}
         #{format_help('# RAILS CONSOLE -- generate service ping payload, including most recent usage data')}
 

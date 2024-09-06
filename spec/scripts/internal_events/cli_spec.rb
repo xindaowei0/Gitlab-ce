@@ -4,15 +4,10 @@ require 'spec_helper'
 require 'tty/prompt/test'
 require_relative '../../../scripts/internal_events/cli'
 
-# Debugging tips:
-# 1. Include a `binding.pry` at the start of #queue_cli_inputs to pause execution & run the script manually
-#       -> because these tests add/remove fixtures from the actual definition directories,
-#          the CLI can run with the exact same initial state in another window
-# 2. Add `puts prompt.output.string` before `thread.exit` to see the full output from the test run
 RSpec.describe Cli, feature_category: :service_ping do
   include WaitHelpers
 
-  let(:prompt) { GitlabPrompt.new(TTY::Prompt::Test.new) }
+  let(:prompt) { TTY::Prompt::Test.new }
   let(:files_to_cleanup) { [] }
 
   let(:event1_filepath) { 'config/events/internal_events_cli_used.yml' }
@@ -35,7 +30,7 @@ RSpec.describe Cli, feature_category: :service_ping do
 
   # Shared examples used for examples defined in new_events.yml & new_metrics.yml fixtures.
   # Note: Expects CLI to be exited using the 'Exit' option or completing definition flow
-  shared_examples 'creates the right definition files' do |description, test_case = {}|
+  shared_examples 'creates the right defintion files' do |description, test_case = {}|
     # For expected keystroke mapping, see https://github.com/piotrmurach/tty-reader/blob/master/lib/tty/reader/keys.rb
     let(:keystrokes) { test_case.dig('inputs', 'keystrokes') || [] }
     let(:input_files) { test_case.dig('inputs', 'files') || [] }
@@ -120,7 +115,7 @@ RSpec.describe Cli, feature_category: :service_ping do
 
   context 'when creating new events' do
     YAML.safe_load(File.read('spec/fixtures/scripts/internal_events/new_events.yml')).each do |test_case|
-      it_behaves_like 'creates the right definition files', test_case['description'], test_case
+      it_behaves_like 'creates the right defintion files', test_case['description'], test_case
     end
 
     context 'with invalid event name' do
@@ -136,25 +131,11 @@ RSpec.describe Cli, feature_category: :service_ping do
         end
       end
     end
-
-    context 'with a valid event name' do
-      it 'continues to the next step' do
-        queue_cli_inputs([
-          "1\n", # Enum-select: New Event -- start tracking when an action or scenario occurs on gitlab instances
-          "Engineer uses Internal Event CLI to define a new event\n", # Submit description
-          "a_totally_fine_0123456789_name\n" # Submit action name
-        ])
-
-        with_cli_thread do
-          expect { prompt.output.string }.to eventually_include_cli_text('Step 3 / 7')
-        end
-      end
-    end
   end
 
   context 'when creating new metrics' do
     YAML.safe_load(File.read('spec/fixtures/scripts/internal_events/new_metrics.yml')).each do |test_case|
-      it_behaves_like 'creates the right definition files', test_case['description'], test_case
+      it_behaves_like 'creates the right defintion files', test_case['description'], test_case
     end
 
     context 'when creating a metric from multiple events' do
@@ -350,55 +331,6 @@ RSpec.describe Cli, feature_category: :service_ping do
       end
     end
 
-    context 'when creating a metric for multiple events which have metrics' do
-      before do
-        File.write(event1_filepath, File.read(event1_content))
-        File.write(event3_filepath, File.read(event3_content))
-
-        # existing metrics which use both events
-        File.write(
-          'config/metrics/counts_7d/' \
-            'count_distinct_project_id_from_internal_events_cli_closed_and_internal_events_cli_used_weekly.yml',
-          File.read('spec/fixtures/scripts/internal_events/metrics/project_id_7d_multiple_events.yml')
-        )
-        File.write(
-          'config/metrics/counts_28d/' \
-            'count_distinct_project_id_from_internal_events_cli_closed_and_internal_events_cli_used_monthly.yml',
-          File.read('spec/fixtures/scripts/internal_events/metrics/project_id_28d_multiple_events.yml')
-        )
-
-        # Non-conflicting metric which uses only one of the events
-        File.write(
-          'config/metrics/counts_all/count_total_internal_events_cli_used.yml',
-          File.read('spec/fixtures/scripts/internal_events/metrics/total_single_event.yml')
-        )
-      end
-
-      it 'partially filters metric options' do
-        queue_cli_inputs([
-          "2\n", # Enum-select: New Metric -- calculate how often one or more existing events occur over time
-          "2\n", # Enum-select:  Multiple events -- count occurrences of several separate events or interactions
-          'internal_events_cli', # Filters to the relevant events
-          ' ', # Multi-select: internal_events_cli_closed
-          "\e[B", # Arrow down to: internal_events_cli_used
-          ' ', # Multi-select: internal_events_cli_used
-          "\n" # Complete selections
-        ])
-
-        expected_output = <<~TEXT.chomp
-        ‣ Monthly/Weekly count of unique users [who triggered any of 2 events]
-        ✘ Monthly/Weekly count of unique projects [where any of 2 events occurred] (already defined)
-          Monthly/Weekly count of unique namespaces [where any of 2 events occurred]
-          Monthly/Weekly count of [any of 2 events occurrences]
-          Total count of [any of 2 events occurrences]
-        TEXT
-
-        with_cli_thread do
-          expect { plain_last_lines(5) }.to eventually_equal_cli_text(expected_output)
-        end
-      end
-    end
-
     context 'when event excludes identifiers' do
       before do
         File.write(event2_filepath, File.read(event2_content))
@@ -489,6 +421,7 @@ RSpec.describe Cli, feature_category: :service_ping do
         track_internal_event(
           'internal_events_cli_used',
           project: project,
+          namespace: project.namespace,
           user: user
         )
 
@@ -503,8 +436,9 @@ RSpec.describe Cli, feature_category: :service_ping do
 
         it_behaves_like 'internal event tracking' do
           let(:event) { 'internal_events_cli_used' }
-          let(:project) { create(:project) }
-          let(:user) { create(:user) }
+          let(:project) { project }
+          let(:namespace) { project.namespace }
+          let(:user) { user }
         end
 
         --------------------------------------------------
@@ -697,16 +631,14 @@ RSpec.describe Cli, feature_category: :service_ping do
       let(:expected_gdk_example) do
         <<~TEXT.chomp
         --------------------------------------------------
-        # TERMINAL -- monitor events & changes to service ping metrics as they occur
+        # TERMINAL -- monitor events sent to snowplow & changes to service ping metrics as they occur
 
-        1. From `gitlab/` directory, run the monitor script:
+        1. Configure gdk with snowplow micro https://gitlab.com/gitlab-org/gitlab-development-kit/-/blob/main/doc/howto/snowplow_micro.md
+        2. From `gitlab/` directory, run the monitor script:
 
         bin/rails runner scripts/internal_events/monitor.rb internal_events_cli_opened
 
-        2. View metric updates within the terminal
-
-        3. [Optional] Configure gdk with snowplow micro to see individual events: https://gitlab.com/gitlab-org/gitlab-development-kit/-/blob/main/doc/howto/snowplow_micro.md
-
+        3. View all snowplow events in the browser at http://localhost:9091/micro/all (or whichever hostname & port you configured)
         --------------------------------------------------
         # RAILS CONSOLE -- generate service ping payload, including most recent usage data
 
@@ -777,6 +709,7 @@ RSpec.describe Cli, feature_category: :service_ping do
         track_internal_event(
           'internal_events_cli_used',
           project: project,
+          namespace: project.namespace,
           user: user
         )
 
@@ -839,6 +772,7 @@ RSpec.describe Cli, feature_category: :service_ping do
         track_internal_event(
           'internal_events_cli_used',
           project: project,
+          namespace: project.namespace,
           user: user,
           additional_properties: {
             label: 'string', # TODO
@@ -857,14 +791,11 @@ RSpec.describe Cli, feature_category: :service_ping do
 
         it_behaves_like 'internal event tracking' do
           let(:event) { 'internal_events_cli_used' }
-          let(:project) { create(:project) }
-          let(:user) { create(:user) }
-          let(:additional_properties) do
-            {
-              label: 'string',
-              value: 72
-            }
-          end
+          let(:project) { project }
+          let(:namespace) { project.namespace }
+          let(:user) { user }
+          let(:label) { 'string' }
+          let(:value) { 72 }
         end
 
         --------------------------------------------------
@@ -1042,27 +973,27 @@ RSpec.describe Cli, feature_category: :service_ping do
       stub_product_groups(nil)
     end
 
-    it_behaves_like 'creates the right definition files',
+    it_behaves_like 'creates the right defintion files',
       'Creates a new event with product stage/section/group input manually' do
       let(:keystrokes) do
         [
           "1\n", # Enum-select: New Event -- start tracking when an action or scenario occurs on gitlab instances
           "Internal Event CLI is opened\n", # Submit description
           "internal_events_cli_opened\n", # Submit action name
-          "7\n", # Select: None
+          "6\n", # Select: None
           "\n", # Select: None! Continue to next section!
           "\n", # Skip MR URL
           "analytics_instrumentation\n", # Input group
           "2\n", # Select [premium, ultimate]
           "y\n", # Create file
-          "4\n" # Exit
+          "3\n" # Exit
         ]
       end
 
       let(:output_files) { [{ 'path' => event2_filepath, 'content' => event2_content }] }
     end
 
-    it_behaves_like 'creates the right definition files',
+    it_behaves_like 'creates the right defintion files',
       'Creates a new metric with product stage/section/group input manually' do
       let(:keystrokes) do
         [
@@ -1083,7 +1014,7 @@ RSpec.describe Cli, feature_category: :service_ping do
           "1\n", # Select: [free, premium, ultimate]
           "y\n", # Create file
           "y\n", # Create file
-          "5\n" # Exit
+          "2\n" # Exit
         ]
       end
 
@@ -1115,20 +1046,20 @@ RSpec.describe Cli, feature_category: :service_ping do
       stub_helper(:fetch_window_height, '')
     end
 
-    it_behaves_like 'creates the right definition files',
+    it_behaves_like 'creates the right defintion files',
       'Terminal size does not prevent file creation' do
       let(:keystrokes) do
         [
           "1\n", # Enum-select: New Event -- start tracking when an action or scenario occurs on gitlab instances
           "Internal Event CLI is opened\n", # Submit description
           "internal_events_cli_opened\n", # Submit action name
-          "7\n", # Select: None
+          "6\n", # Select: None
           "\n", # Select: None! Continue to next section!
           "\n", # Skip MR URL
           "instrumentation\n", # Filter & select group
           "2\n", # Select [premium, ultimate]
           "y\n", # Create file
-          "4\n" # Exit
+          "3\n" # Exit
         ]
       end
 
@@ -1171,7 +1102,7 @@ RSpec.describe Cli, feature_category: :service_ping do
 
       with_cli_thread do
         expect { plain_last_lines(30) }
-          .to eventually_include_cli_text("Okay! The next step is adding a new event! (~5-10 min)")
+          .to eventually_include_cli_text("Okay! The next step is adding a new event! (~5 min)")
       end
     end
 
@@ -1186,7 +1117,7 @@ RSpec.describe Cli, feature_category: :service_ping do
 
       with_cli_thread do
         expect { plain_last_lines(30) }
-          .to eventually_include_cli_text("Amazing! The next step is adding a new metric! (~8-15 min)")
+          .to eventually_include_cli_text("Amazing! The next step is adding a new metric! (~8 min)")
       end
     end
   end
@@ -1194,8 +1125,6 @@ RSpec.describe Cli, feature_category: :service_ping do
   private
 
   def queue_cli_inputs(keystrokes)
-    # # Debugging tip #1 -- Uncomment me to pause execution after test setup and separately run the CLI manually!
-    # binding.pry
     prompt.input << keystrokes.join('')
     prompt.input.rewind
   end
@@ -1255,8 +1184,6 @@ RSpec.describe Cli, feature_category: :service_ping do
 
     yield thread
   ensure
-    # # Debugging tip #2 -- Uncomment me to see full CLI output from the test run!
-    # puts prompt.output.string
     thread.exit
   end
 end

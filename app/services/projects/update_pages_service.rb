@@ -2,7 +2,6 @@
 
 module Projects
   class UpdatePagesService < BaseService
-    include Gitlab::InternalEventsTracking
     include Gitlab::Utils::StrongMemoize
 
     # old deployment can be cached by pages daemon
@@ -34,22 +33,6 @@ module Projects
         break error('The uploaded artifact size does not match the expected value') unless deployment
         break error(deployment_validations.errors.first.full_message) unless deployment_validations.valid?
 
-        track_internal_event(
-          'create_pages_deployment',
-          project: project,
-          namespace: project.namespace,
-          user: build.user
-        )
-
-        if extra_deployment?
-          track_internal_event(
-            'create_pages_extra_deployment',
-            project: project,
-            namespace: project.namespace,
-            user: build.user
-          )
-        end
-
         deactive_old_deployments(deployment)
         success
       end
@@ -59,14 +42,6 @@ module Projects
     end
 
     private
-
-    def extra_deployment?
-      path_prefix.present?
-    end
-
-    def path_prefix
-      ::Gitlab::Utils.slugify(build.pages&.fetch(:path_prefix, nil) || '')
-    end
 
     def success
       commit_status.success

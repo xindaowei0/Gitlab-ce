@@ -100,17 +100,17 @@ tests = [
   {
     explanation: 'FOSS Snowplow definitions map to event validation spec',
     changed_file: 'config/events/status_page_incident_unpublished.yml',
-    expected: ['spec/lib/gitlab/tracking/event_definition_validator_validate_all_spec.rb']
+    expected: ['spec/lib/gitlab/tracking/event_definition_validate_all_spec.rb']
   },
   {
     explanation: 'EE Snowplow definitions map to event validation spec',
     changed_file: 'ee/config/events/licenses_list_viewed.yml',
-    expected: ['spec/lib/gitlab/tracking/event_definition_validator_validate_all_spec.rb']
+    expected: ['spec/lib/gitlab/tracking/event_definition_validate_all_spec.rb']
   },
   {
     explanation: 'Snowplow schema maps to event validation spec',
     changed_file: 'config/events/schema.json',
-    expected: ['spec/lib/gitlab/tracking/event_definition_validator_validate_all_spec.rb']
+    expected: ['spec/lib/gitlab/tracking/event_definition_validate_all_spec.rb']
   },
 
   {
@@ -251,6 +251,15 @@ tests = [
   },
 
   {
+    explanation: 'GLFM spec and config files for CE and EE should map to respective markdown snapshot specs',
+    changed_file: 'glfm_specification/input/gitlab_flavored_markdown/glfm_official_specification.md',
+    expected: %w[
+      spec/requests/api/markdown_snapshot_spec.rb
+      ee/spec/requests/api/markdown_snapshot_spec.rb
+    ]
+  },
+
+  {
     explanation: 'https://gitlab.com/gitlab-org/quality/engineering-productivity/master-broken-incidents/-/issues/287#note_1192008962',
     # Note: The metrics seem to be changed every year or so, so this test will fail once a year or so.
     #       You will need to change the metric below for another metric present in the project.
@@ -338,9 +347,9 @@ tests = [
   },
   {
     explanation: 'Map Remote Development GraphQL mutations to request specs',
-    changed_file: 'ee/app/graphql/mutations/remote_development/workspace_operations/create.rb',
+    changed_file: 'ee/app/graphql/mutations/remote_development/workspaces/create.rb',
     expected: %w[
-      ee/spec/requests/api/graphql/mutations/remote_development/workspace_operations/create_spec.rb
+      ee/spec/requests/api/graphql/mutations/remote_development/workspaces/create_spec.rb
     ]
   },
   {
