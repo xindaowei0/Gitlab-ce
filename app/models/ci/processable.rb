@@ -137,8 +137,14 @@ module Ci
     delegate :merge_request?,
       :merge_request_ref?,
       :legacy_detached_merge_request_pipeline?,
-      :merge_train_pipeline?,
       to: :pipeline
+
+    def merge_train_pipeline?
+      # TODO: investigate why pipelines are destroyed without cascading to builds
+      return false unless pipeline
+
+      pipeline.merge_train_pipeline?
+    end
 
     def clone(current_user:, new_job_variables_attributes: [])
       new_attributes = self.class.clone_accessors.index_with do |attribute|
