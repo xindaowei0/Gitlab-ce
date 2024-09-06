@@ -12,11 +12,19 @@ import {
   TIMESTAMP_QUERY_KEY,
 } from './constants';
 
+export function convertNanoToMs(nano) {
+  return nano / 1e6;
+}
+
+export function converMsToNano(ms) {
+  return ms * 1e6;
+}
+
 /**
  * Return the data range for the given time period
  * Accepted values are numbers followed by the unit 'm', 'h', 'd', e.g. '5m', '3h', '7d'
  *
- *  e.g. timePerdio: '5m'
+ *  e.g. timePeriod: '5m'
  *      returns: { min: Date(_now - 5min_), max: Date(_now_) }
  *
  * @param {String} timePeriod The 'period' string

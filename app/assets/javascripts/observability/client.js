@@ -3,7 +3,7 @@ import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import axios from '~/lib/utils/axios_utils';
 import { logError } from '~/lib/logger';
 import { DEFAULT_SORTING_OPTION, SORTING_OPTIONS, CUSTOM_DATE_RANGE_OPTION } from './constants';
-import { isTracingDateRangeOutOfBounds } from './utils';
+import { isTracingDateRangeOutOfBounds, converMsToNano } from './utils';
 
 function reportErrorAndThrow(e) {
   logError(e);
@@ -205,7 +205,7 @@ const TRACING_FILTER_TO_QUERY_PARAM = {
   status: 'status',
   durationMs: (durationMs, operator, params) => {
     const paramName = getFilterParamName('duration_nano', operator);
-    const durationNano = durationMs * 1e6; // converting ms to nano
+    const durationNano = converMsToNano(durationMs);
     if (paramName && durationNano) {
       params.append(paramName, durationNano);
     }
