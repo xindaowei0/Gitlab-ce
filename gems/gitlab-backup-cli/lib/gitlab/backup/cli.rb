@@ -35,6 +35,17 @@ module Gitlab
         Rails.application.autoloaders
         Rails.application.load_tasks
       end
+
+      # TODO: Refactor to remove coupling with compress and decompress commands
+      # https://gitlab.com/gitlab-org/gitlab/-/issues/454830
+
+      def self.compression_command
+        "gzip -c -1"
+      end
+
+      def self.decompression_command
+        "gzip -cd"
+      end
     end
   end
 end
