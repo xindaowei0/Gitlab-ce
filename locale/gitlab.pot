@@ -9548,9 +9548,6 @@ msgstr ""
 msgid "BranchRules|Create wildcard: %{searchTerm}"
 msgstr ""
 
-msgid "BranchRules|Delete %{statusCheckName}"
-msgstr ""
-
 msgid "BranchRules|Delete branch rule"
 msgstr ""
 
@@ -9558,12 +9555,6 @@ msgid "BranchRules|Delete branch rule?"
 msgstr ""
 
 msgid "BranchRules|Delete rule"
-msgstr ""
-
-msgid "BranchRules|Delete status check"
-msgstr ""
-
-msgid "BranchRules|Delete status check?"
 msgstr ""
 
 msgid "BranchRules|Deploy keys"
@@ -9680,16 +9671,13 @@ msgstr ""
 msgid "BranchRules|Something went wrong while updating branch rule."
 msgstr ""
 
-msgid "BranchRules|Status check created"
-msgstr ""
-
-msgid "BranchRules|Status check deleted"
-msgstr ""
-
-msgid "BranchRules|Status check updated"
-msgstr ""
-
 msgid "BranchRules|Status checks"
+msgstr ""
+
+msgid "BranchRules|Status checks created"
+msgstr ""
+
+msgid "BranchRules|Status checks updated"
 msgstr ""
 
 msgid "BranchRules|Target branch"
@@ -9708,9 +9696,6 @@ msgid "BranchRules|Users & groups"
 msgstr ""
 
 msgid "BranchRules|View details"
-msgstr ""
-
-msgid "BranchRules|You are about to delete the %{name} status check."
 msgstr ""
 
 msgid "BranchRules|default"
@@ -13246,6 +13231,12 @@ msgstr ""
 msgid "CodeSuggestions|%{linkStart}GitLab Duo%{linkEnd} is only available to instances with a synchronized subscription. Add an activation code to synchronize your subscription."
 msgstr ""
 
+msgid "CodeSuggestions|%{title}"
+msgstr ""
+
+msgid "CodeSuggestions|%{title} seats used"
+msgstr ""
+
 msgid "CodeSuggestions|A code snippet must be passable to the AI-gateway for users to utilize GitLab Duo in their IDE."
 msgstr ""
 
@@ -13300,12 +13291,6 @@ msgstr ""
 msgid "CodeSuggestions|Run health check"
 msgstr ""
 
-msgid "CodeSuggestions|Seats used"
-msgstr ""
-
-msgid "CodeSuggestions|Subscription"
-msgstr ""
-
 msgid "CodeSuggestions|Subscription not synchronized"
 msgstr ""
 
@@ -13316,9 +13301,6 @@ msgid "CodeSuggestions|The active subscription must sync with customers.gitlab.c
 msgstr ""
 
 msgid "CodeSuggestions|To buy GitLab Duo seats and regain access, you'll need a Premium or Ultimate subscription."
-msgstr ""
-
-msgid "CodeSuggestions|Trial"
 msgstr ""
 
 msgid "CodeSuggestions|Updating..."
@@ -20890,9 +20872,6 @@ msgid "Enables a free GitLab Ultimate trial when you create a new project."
 msgstr ""
 
 msgid "End Time"
-msgstr ""
-
-msgid "End date:"
 msgstr ""
 
 msgid "End time"
@@ -37078,12 +37057,6 @@ msgstr ""
 msgid "Observability|Create issues from this page to view them as related items here."
 msgstr ""
 
-msgid "Observability|Creates alerts automatically for Observability-related errors."
-msgstr ""
-
-msgid "Observability|Enable Observability alerts"
-msgstr ""
-
 msgid "Observability|Enable tracing, metrics, or logs on your project."
 msgstr ""
 
@@ -37150,7 +37123,10 @@ msgstr ""
 msgid "Observability|Usage by day"
 msgstr ""
 
-msgid "Observability|View our %{documentation} for further instructions on how to use these features."
+msgid "Observability|View our %{docsLink} for further instructions on how to use these features."
+msgstr ""
+
+msgid "Observability|documentation"
 msgstr ""
 
 msgid "Oct"
@@ -43580,9 +43556,6 @@ msgstr ""
 msgid "PromotionRequests|An error occurred while processing the request"
 msgstr ""
 
-msgid "PromotionRequests|Error fetching promotion requests count"
-msgstr ""
-
 msgid "PromotionRequests|Highest role requested"
 msgstr ""
 
@@ -45420,9 +45393,6 @@ msgid "Reporter"
 msgstr ""
 
 msgid "Reporting"
-msgstr ""
-
-msgid "Reports"
 msgstr ""
 
 msgid "Reports|%{combinedString} and %{resolvedString}"
@@ -49129,9 +49099,6 @@ msgstr ""
 msgid "SecurityOrchestration|Policy editor"
 msgstr ""
 
-msgid "SecurityOrchestration|Policy exceeds the maximum of %{limit} actions"
-msgstr ""
-
 msgid "SecurityOrchestration|Policy is invalid"
 msgstr ""
 
@@ -52369,9 +52336,6 @@ msgstr ""
 msgid "Start date"
 msgstr ""
 
-msgid "Start date:"
-msgstr ""
-
 msgid "Start free trial"
 msgstr ""
 
@@ -52490,9 +52454,6 @@ msgid "StatusChecks|Service name"
 msgstr ""
 
 msgid "StatusChecks|Unable to create status check. Please try again."
-msgstr ""
-
-msgid "StatusChecks|Unable to delete status check. Please try again."
 msgstr ""
 
 msgid "StatusChecks|Unable to update status check. Please try again."
@@ -52813,6 +52774,9 @@ msgstr ""
 msgid "Subscription deletion failed."
 msgstr ""
 
+msgid "Subscription end date"
+msgstr ""
+
 msgid "Subscription for %{subscription} will be removed. Do you want to continue?"
 msgstr ""
 
@@ -52829,6 +52793,9 @@ msgid "Subscription has not yet been synchronized. %{cta}"
 msgstr ""
 
 msgid "Subscription service outage"
+msgstr ""
+
+msgid "Subscription start date"
 msgstr ""
 
 msgid "Subscription successfully applied to \"%{group_name}\""
@@ -56525,22 +56492,10 @@ msgstr ""
 msgid "Todos| What actions create to-do items?"
 msgstr ""
 
-msgid "Todos|(removed)"
-msgstr ""
-
 msgid "Todos|Added"
 msgstr ""
 
-msgid "Todos|Added approver"
-msgstr ""
-
 msgid "Todos|Alert"
-msgstr ""
-
-msgid "Todos|All"
-msgstr ""
-
-msgid "Todos|Any"
 msgstr ""
 
 msgid "Todos|Any Action"
@@ -56549,46 +56504,22 @@ msgstr ""
 msgid "Todos|Any Type"
 msgstr ""
 
-msgid "Todos|Approval required"
-msgstr ""
-
 msgid "Todos|Assigned"
-msgstr ""
-
-msgid "Todos|Build failed"
 msgstr ""
 
 msgid "Todos|Could not merge"
 msgstr ""
 
-msgid "Todos|Created"
-msgstr ""
-
 msgid "Todos|Design"
-msgstr ""
-
-msgid "Todos|Directly addressed"
 msgstr ""
 
 msgid "Todos|Do you want to remove the filters?"
 msgstr ""
 
-msgid "Todos|Done"
-msgstr ""
-
 msgid "Todos|Due %{due_date}"
 msgstr ""
 
-msgid "Todos|Due %{when}"
-msgstr ""
-
-msgid "Todos|Due today"
-msgstr ""
-
 msgid "Todos|Epic"
-msgstr ""
-
-msgid "Todos|Failed adding todo. Try again later."
 msgstr ""
 
 msgid "Todos|Filter by author"
@@ -56618,22 +56549,7 @@ msgstr ""
 msgid "Todos|It's how you always know what to work on next."
 msgstr ""
 
-msgid "Todos|Label priority"
-msgstr ""
-
 msgid "Todos|Mark all as done"
-msgstr ""
-
-msgid "Todos|Mark as done"
-msgstr ""
-
-msgid "Todos|Mark as done failed. Try again later."
-msgstr ""
-
-msgid "Todos|Marked"
-msgstr ""
-
-msgid "Todos|Member access request"
 msgstr ""
 
 msgid "Todos|Member access requested"
@@ -56645,9 +56561,6 @@ msgstr ""
 msgid "Todos|Merge request"
 msgstr ""
 
-msgid "Todos|Merge train removed"
-msgstr ""
-
 msgid "Todos|Not sure where to go next? Take a look at your %{strongStart}%{assignedIssuesLinkStart}assigned issues%{assignedIssuesLinkEnd}%{strongEnd} or %{strongStart}%{mergeRequestLinkStart}merge requests%{mergeRequestLinkEnd}%{mergeRequestLinkEnd}%{strongEnd}."
 msgstr ""
 
@@ -56655,9 +56568,6 @@ msgid "Todos|Nothing is on your to-do list. Nice work!"
 msgstr ""
 
 msgid "Todos|Nothing left to do. High five!"
-msgstr ""
-
-msgid "Todos|OKR checkin requested"
 msgstr ""
 
 msgid "Todos|Pipelines"
@@ -56669,37 +56579,13 @@ msgstr ""
 msgid "Todos|Review requested"
 msgstr ""
 
-msgid "Todos|Review submitted"
-msgstr ""
-
-msgid "Todos|Something went wrong. Please try again."
-msgstr ""
-
 msgid "Todos|The pipeline failed"
-msgstr ""
-
-msgid "Todos|To Do"
-msgstr ""
-
-msgid "Todos|Undo"
 msgstr ""
 
 msgid "Todos|Undo mark all as done"
 msgstr ""
 
-msgid "Todos|Unmergeable"
-msgstr ""
-
-msgid "Todos|Updated"
-msgstr ""
-
 msgid "Todos|When an issue or merge request is assigned to you, or when you receive a %{strongStart}@mention%{strongEnd} in a comment, this automatically triggers a new item in your To-Do List."
-msgstr ""
-
-msgid "Todos|Work item"
-msgstr ""
-
-msgid "Todos|You"
 msgstr ""
 
 msgid "Todos|You're all done!"
@@ -56709,12 +56595,6 @@ msgid "Todos|Your To-Do List shows what to work on next"
 msgstr ""
 
 msgid "Todos|added a to-do item"
-msgstr ""
-
-msgid "Todos|assigned to yourself"
-msgstr ""
-
-msgid "Todos|assigned you"
 msgstr ""
 
 msgid "Todos|has added you as an approver"
@@ -56729,9 +56609,6 @@ msgstr ""
 msgid "Todos|requested a review"
 msgstr ""
 
-msgid "Todos|requested a review from yourself"
-msgstr ""
-
 msgid "Todos|requested an OKR update for %{what}"
 msgstr ""
 
@@ -56739,9 +56616,6 @@ msgid "Todos|reviewed your merge request"
 msgstr ""
 
 msgid "Todos|set %{who} as an approver"
-msgstr ""
-
-msgid "Todos|you"
 msgstr ""
 
 msgid "Todos|yourself"
@@ -57191,6 +57065,12 @@ msgid "Trend"
 msgstr ""
 
 msgid "Trending"
+msgstr ""
+
+msgid "Trial end date"
+msgstr ""
+
+msgid "Trial start date"
 msgstr ""
 
 msgid "TrialDiscoverPage|A single application eliminates complex integrations, data checkpoints, and toolchain maintenance, resulting in greater productivity and lower cost."
@@ -61479,21 +61359,11 @@ msgstr ""
 msgid "WorkItem|%{usersLength} assignees"
 msgstr ""
 
-msgid "WorkItem|%{workItemType} blocks 1 item"
-msgid_plural "WorkItem|%{workItemType} blocks %{itemCount} items"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "WorkItem|%{workItemType} created"
 msgstr ""
 
 msgid "WorkItem|%{workItemType} deleted"
 msgstr ""
-
-msgid "WorkItem|%{workItemType} is blocked by 1 item"
-msgid_plural "WorkItem|%{workItemType} is blocked by %{itemCount} items"
-msgstr[0] ""
-msgstr[1] ""
 
 msgid "WorkItem|A non-confidential %{workItemType} cannot be assigned to a confidential parent %{parentWorkItemType}."
 msgstr ""
@@ -64196,9 +64066,6 @@ msgid "design"
 msgstr ""
 
 msgid "disabled"
-msgstr ""
-
-msgid "documentation"
 msgstr ""
 
 msgid "does not belong to the top-level group of the namespace."
