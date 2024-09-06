@@ -27,6 +27,25 @@ export default {
     projectPathAndFilePath() {
       return `${this.file.projectPath}:${this.file.path}`;
     },
+    codeTheme() {
+      return gon.user_color_scheme || 'white';
+    },
+    dividerTheme() {
+      switch (this.codeTheme) {
+        case 'white':
+          return 'gl-border-subtle';
+        case 'black':
+          return 'gl-border-alpha-light-36';
+        case 'solarized-light':
+          return 'gl-border-alpha-dark-36';
+        case 'solarized-dark':
+          return 'gl-border-alpha-light-8';
+        case 'monokai':
+          return 'gl-border-alpha-light-16';
+        default:
+          return 'gl-border-subtle';
+      }
+    },
   },
   mounted() {
     eventHub.$on('showMore', this.toggleShowMore);
@@ -56,7 +75,8 @@ export default {
     <div
       v-for="(chunk, index) in chunksToShow(file)"
       :key="`chunk${index}`"
-      class="chunks-block gl-border-b gl-border-subtle last:gl-border-0"
+      class="chunks-block code gl-border-b gl-rounded-none last:gl-border-0"
+      :class="[codeTheme, dividerTheme]"
     >
       <blob-chunks
         :chunk="chunk"

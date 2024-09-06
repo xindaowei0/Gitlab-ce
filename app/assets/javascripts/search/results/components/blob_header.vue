@@ -92,7 +92,7 @@ export default {
     <gl-link
       :href="fileUrl"
       :title="$options.i18n.fileLink"
-      :class="`code ${codeTheme}`"
+      :class="codeTheme"
       @click="trackHeaderClick"
     >
       <template v-if="projectPath">
