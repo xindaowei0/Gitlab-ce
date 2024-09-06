@@ -604,6 +604,7 @@ module Gitlab
 
       stack_counter.select { |_, v| v == max }.keys
     end
+    private_class_method :max_stacks
 
     def self.decode_detailed_error(err)
       # details could have more than one in theory, but we only have one to worry about for now.
@@ -620,7 +621,28 @@ module Gitlab
       nil
     end
 
-    private_class_method :max_stacks
+    # Extracts the wrapped inner error detail from a Gitaly Proto error object.
+    #
+    # This method examines the fields of the given Gitaly error object to find a nested
+    # error. It only checks one level deep and looks for fields that are Protocol
+    # Buffer messages with class names ending in 'Error'.
+    #
+    # Returns the error itself if no inner error is found.
+    def self.unwrap_error(error)
+      return error unless error.is_a?(Google::Protobuf::MessageExts)
+
+      descriptor = error.instance_variable_get(:@descriptor)
+      return error unless descriptor.respond_to?(:each)
+
+      descriptor.each do |field|
+        value = error[field.name]
+        if value.is_a?(Google::Protobuf::MessageExts) && value.class.name.end_with?('Error') && value != error
+          return value
+        end
+      end
+
+      error
+    end
 
     def self.with_feature_flag_actors(repository: nil, user: nil, project: nil, group: nil, &block)
       feature_flag_actors[:repository] = repository
