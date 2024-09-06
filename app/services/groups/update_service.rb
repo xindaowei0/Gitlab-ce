@@ -4,12 +4,7 @@ module Groups
   class UpdateService < Groups::BaseService
     include UpdateVisibilityLevel
 
-    SETTINGS_PARAMS = [
-      :allow_mfa_for_subgroups,
-      :remove_dormant_members,
-      :remove_dormant_members_period,
-      :early_access_program_participant
-    ].freeze
+    SETTINGS_PARAMS = [:allow_mfa_for_subgroups].freeze
 
     def execute
       reject_parent_id!
@@ -39,7 +34,7 @@ module Groups
       group.assign_attributes(params)
 
       begin
-        success = Namespace.with_disabled_organization_validation { group.save }
+        success = group.save
 
         after_update if success
 

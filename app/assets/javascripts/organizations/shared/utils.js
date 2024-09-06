@@ -13,32 +13,64 @@ import {
   QUERY_PARAM_START_CURSOR,
 } from './constants';
 
-const availableGroupActions = (userPermissions) => {
+const availableProjectActions = (userPermissions) => {
   const baseActions = [];
 
   if (userPermissions.viewEditPage) {
     baseActions.push(ACTION_EDIT);
   }
 
-  if (userPermissions.removeGroup) {
+  if (userPermissions.removeProject) {
     baseActions.push(ACTION_DELETE);
   }
 
   return baseActions;
 };
 
-export const formatGroups = (groups) =>
-  groups.map(
+const availableGroupActions = (userPermissions) => {
+  const baseActions = [ACTION_EDIT];
+
+  if (userPermissions.removeGroup) {
+    return [...baseActions, ACTION_DELETE];
+  }
+
+  return baseActions;
+};
+
+export const formatProjects = (projects) =>
+  projects.map(
     ({
       id,
-      fullName,
+      nameWithNamespace,
+      mergeRequestsAccessLevel,
+      issuesAccessLevel,
+      forkingAccessLevel,
       webUrl,
-      parent,
-      maxAccessLevel: accessLevel,
       userPermissions,
+      maxAccessLevel: accessLevel,
       organizationEditPath: editPath,
-      ...group
+      ...project
     }) => ({
+      ...project,
+      id: getIdFromGraphQLId(id),
+      name: nameWithNamespace,
+      mergeRequestsAccessLevel: mergeRequestsAccessLevel.stringValue,
+      issuesAccessLevel: issuesAccessLevel.stringValue,
+      forkingAccessLevel: forkingAccessLevel.stringValue,
+      webUrl,
+      isForked: false,
+      accessLevel,
+      editPath,
+      availableActions: availableProjectActions(userPermissions),
+      actionLoadingStates: {
+        [ACTION_DELETE]: false,
+      },
+    }),
+  );
+
+export const formatGroups = (groups) =>
+  groups.map(
+    ({ id, fullName, webUrl, parent, maxAccessLevel: accessLevel, userPermissions, ...group }) => ({
       ...group,
       id: getIdFromGraphQLId(id),
       name: fullName,
@@ -46,7 +78,7 @@ export const formatGroups = (groups) =>
       webUrl,
       parent: parent?.id || null,
       accessLevel,
-      editPath,
+      editPath: `${webUrl}/-/edit`,
       availableActions: availableGroupActions(userPermissions),
       actionLoadingStates: {
         [ACTION_DELETE]: false,

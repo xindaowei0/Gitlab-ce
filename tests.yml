@@ -39,21 +39,11 @@ mapping:
 
   # .gitlab/ci related specs
   - source: '.gitlab/ci/(?<rest>.+)\.gitlab-ci\.yml'
-    test: 'spec/dot_gitlab_ci/rules_spec.rb'
-
-  # Map config to respective specs
-  - source: 'config/(?<rest>.+)\..*'
-    test: 'spec/config/%{rest}_spec.rb'
+    test: 'spec/dot_gitlab_ci/%{rest}_spec.rb'
 
   # Initializers should map to respective spec
   - source: 'config/initializers/(?<rest>.+)\.rb'
     test: 'spec/initializers/%{rest}_spec.rb'
-
-  # Snowplow definitions map to schema validation spec
-  - source:
-      - '(?<prefix>ee/)?config/events/.+\.yml'
-      - 'config/events/schema\.json'
-    test: 'spec/lib/gitlab/tracking/event_definition_validator_validate_all_spec.rb'
 
   # DB structure should map to schema spec
   - source: 'db/structure\.sql'
@@ -119,6 +109,12 @@ mapping:
   - source: '(?<prefix>ee/)?app/mailers/(?<inner_prefix>ee/)?previews/.+\.rb'
     test: 'spec/mailers/previews_spec.rb'
 
+  ## GLFM spec and config files for CE and EE should map to respective markdown snapshot specs
+  - source: 'glfm_specification/.+'
+    test:
+      - 'spec/requests/api/markdown_snapshot_spec.rb'
+      - 'ee/spec/requests/api/markdown_snapshot_spec.rb'
+
   ## Remote development GraphQL resolvers
   - source: 'ee/app/graphql/resolvers/remote_development/workspaces_for_agent_resolver\.rb'
     test:
@@ -150,17 +146,6 @@ mapping:
       - 'spec/db/docs_spec.rb'
       - 'ee/spec/lib/ee/gitlab/database/docs/docs_spec.rb'
 
-  # Run database dictionary related specs on db/docs changes.
-  # https://gitlab.com/gitlab-org/quality/engineering-productivity/master-broken-incidents/-/issues/6276
-  - source: 'db/docs/.+\.yml'
-    test:
-      # Found via `git grep Database::Dictionary -l spec ee/spec`
-      - 'ee/spec/lib/gitlab/database/desired_sharding_key_spec.rb'
-      - 'spec/db/docs_spec.rb'
-      - 'spec/lib/gitlab/database/dictionary_spec.rb'
-      - 'spec/lib/gitlab/database/no_new_tables_with_gitlab_main_schema_spec.rb'
-      - 'spec/lib/gitlab/database/sharding_key_spec.rb'
-
   # See https://gitlab.com/gitlab-org/quality/engineering-productivity/master-broken-incidents/-/issues/1360
   - source: 'vendor/project_templates/.*'
     test: 'spec/lib/gitlab/project_template_spec.rb'
@@ -176,8 +161,3 @@ mapping:
     test:
       - 'spec/lib/gitlab/ci/templates/templates_spec.rb'
       - 'ee/spec/lib/ee/gitlab/ci/templates/templates_spec.rb'
-
-  # See https://gitlab.com/gitlab-org/quality/engineering-productivity/master-broken-incidents/-/issues/8021
-  - source: 'public/robots\.txt'
-    test:
-      - 'spec/requests/robots_txt_spec.rb'

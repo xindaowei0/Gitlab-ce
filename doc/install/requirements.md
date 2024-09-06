@@ -13,7 +13,7 @@ DETAILS:
 
 This page includes information about the minimum requirements you need to install and use GitLab.
 
-## Hardware
+## Hardware requirements
 
 ### Storage
 
@@ -57,28 +57,24 @@ While not recommended, in certain circumstances GitLab may run in a [memory cons
 
 ## Database
 
-### PostgreSQL
-
-PostgreSQL is the only supported database and is bundled with the Linux package.
+PostgreSQL is the only supported database, which is bundled with the Linux package.
 You can also use an [external PostgreSQL database](https://docs.gitlab.com/omnibus/settings/database.html#using-a-non-packaged-postgresql-database-management-server).
 
-The server running PostgreSQL should have a certain amount of storage available, though the exact amount
-[depends on the number of users](../administration/reference_architectures/index.md). For:
+### PostgreSQL Requirements
 
-- Most GitLab self-managed instances, at least 5 to 10 GB of storage available.
-- GitLab self-managed instance at the Ultimate tier, at least 12 GB of storage available, because 1 GB of vulnerability
-  data must be imported.
+The server running PostgreSQL should have _at least_ 5-10 GB of storage
+available, though the exact requirements [depend on the number of users](../administration/reference_architectures/index.md). For Ultimate customers the server should have _at least_ 12 GB of storage available, as 1 GB of vulnerability data needs to be imported.
 
-You should use the versions of PostgreSQL specified in the following table for your version of GitLab because these were
-used for development and testing:
+We highly recommend using at least the minimum PostgreSQL versions (as specified in
+the following table) as these were used for development and testing:
 
 | GitLab version | Minimum PostgreSQL version<sup>1</sup> | Maximum PostgreSQL version<sup>2</sup> |
-|:---------------|:---------------------------------------|:---------------------------------------|
-| 15.x           | 12.10                                  | 13.x (14.x<sup>3</sup>)                |
-| 16.x           | 13.6                                   | 15.x<sup>4</sup>                       |
-| 17.x           | 14.9                                   | 15.x<sup>4</sup>                       |
-
-**Footnotes:**
+|----------------|----------------------------------------|----------------------------------------|
+| 13.0           | 11                                     | <sup>2</sup>                                       |
+| 14.0           | 12.7                                   | <sup>2</sup>                                       |
+| 15.0           | 12.10                                  | 13.x (14.x<sup>3</sup>)                |
+| 16.0           | 13.6                                   | 15.x<sup>4</sup>                       |
+| 17.0 (planned) | 14.9                                   | 15.x<sup>4</sup>                       |
 
 1. PostgreSQL minor release upgrades (for example 14.8 to 14.9) [include only bug and security fixes](https://www.postgresql.org/support/versioning/).
    Patch levels in this table are not prescriptive. Always deploy the most recent patch level
@@ -89,8 +85,8 @@ used for development and testing:
 1. PostgreSQL 14.x [tested against GitLab 15.11 only](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/114624).
 1. [Tested against GitLab 16.1 and later](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/119344).
 
-You must also ensure the following extensions are loaded into every GitLab database.
-For more information, see [managing PostgreSQL extensions](postgresql_extensions.md).
+You must also ensure the following extensions are loaded into every
+GitLab database. [Read more about this requirement, and troubleshooting](postgresql_extensions.md).
 
 | Extension    | Minimum GitLab version |
 | ------------ | ---------------------- |
@@ -104,16 +100,16 @@ The following managed PostgreSQL services are known to be incompatible and shoul
 |----------------|-------------------------------------------------------|
 | 14.4+          | Amazon Aurora (see [14.4.0](../update/versions/gitlab_14_changes.md#1440)) |
 
-#### GitLab Geo
+#### Additional requirements for GitLab Geo
 
 If you're using [GitLab Geo](../administration/geo/index.md), we strongly recommend running instances installed by using the Linux package or using
 [validated cloud-managed instances](../administration/reference_architectures/index.md#recommended-cloud-providers-and-services),
 as we actively develop and test based on those.
 We cannot guarantee compatibility with other external databases.
 
-For more information, see [requirements for running Geo](../administration/geo/index.md#requirements-for-running-geo).
+It is recommended to review the [full requirements for running Geo](../administration/geo/index.md#requirements-for-running-geo).
 
-#### Locale compatibility
+#### Operating system locale compatibility and silent index corruption
 
 Changes to locale data in `glibc` means that PostgreSQL database files are not fully compatible
 between different OS releases.
@@ -127,9 +123,13 @@ when:
 
 For more information, see how to [upgrade operating systems for PostgreSQL](../administration/postgresql/upgrading_os.md).
 
-#### GitLab schemas
+#### Gitaly Cluster database requirements
 
-Databases created or used for GitLab, Geo, [Gitaly Cluster](../administration/gitaly/praefect.md), or other components should be for the
+[Read more in the Gitaly Cluster documentation](../administration/gitaly/praefect.md).
+
+#### Exclusive use of GitLab databases
+
+Databases created or used for GitLab, Geo, Gitaly Cluster, or other components should be for the
 exclusive use of GitLab. Do not make direct changes to the database, schemas, users, or other
 properties except when following procedures in the GitLab documentation or following the directions
 of GitLab Support or other GitLab engineers.
@@ -152,7 +152,7 @@ of GitLab Support or other GitLab engineers.
   Database migrations are tested against the schema definition in the GitLab codebase. GitLab
   version upgrades may fail if the schema is modified.
 
-## Puma
+## Puma settings
 
 The recommended settings for Puma are determined by the infrastructure on which it's running.
 The Linux package defaults to the recommended Puma settings. Regardless of installation method, you can
@@ -163,16 +163,12 @@ tune the Puma settings:
 - If you're using the GitLab Helm chart, see the
   [`webservice` chart](https://docs.gitlab.com/charts/charts/gitlab/webservice/index.html).
 
-### Workers
+### Puma workers
 
 The recommended number of workers is calculated as the highest of the following:
 
 - `2`
 - A combination of CPU and memory resource availability (see how this is configured automatically for the [Linux package](https://gitlab.com/gitlab-org/omnibus-gitlab/-/blob/ef9facdc927e7389db6a5e0655414ba8318c7b8a/files/gitlab-cookbooks/gitlab/libraries/puma.rb#L31-46)).
-
-By default, each Puma worker is limited to 1.2 GB of memory.
-To increase the number of Puma workers, set
-[`puma['per_worker_max_memory_mb']`](../administration/operations/puma.md#reducing-memory-use) to a higher limit.
 
 Take for example the following scenarios:
 
@@ -228,7 +224,7 @@ A higher number of Puma workers usually helps to reduce the response time of the
 and increase the ability to handle parallel requests. You must perform testing to verify the
 optimal settings for your infrastructure.
 
-### Threads
+### Puma threads
 
 The recommended number of threads is dependent on several factors, including total memory.
 
@@ -238,6 +234,12 @@ The recommended number of threads is dependent on several factors, including tot
   higher, due to how [Ruby MRI multi-threading](https://en.wikipedia.org/wiki/Global_interpreter_lock)
   works.
 
+### Puma per worker maximum memory
+
+By default, each Puma worker is limited to 1.2 GB of memory.
+You can [adjust this memory setting](../administration/operations/puma.md#reducing-memory-use) and should do so
+if you must increase the number of Puma workers.
+
 ## Redis
 
 Redis stores all user sessions and the background task queue.
@@ -245,7 +247,7 @@ Redis stores all user sessions and the background task queue.
 The requirements for Redis are as follows:
 
 - Redis 6.x or 7.x is required in GitLab 16.0 and later. However, you should upgrade to
-  Redis 6.2.14 or later as [Redis 6.0 is no longer supported](https://endoflife.date/redis).
+Redis 6.2 or later as [Redis 6.0 is no longer supported](https://endoflife.date/redis).
 - Redis Cluster mode is not supported. Redis Standalone must be used, with or without HA.
 - Storage requirements for Redis are minimal, about 25 kB per user on average.
 - [Redis eviction mode](../administration/redis/replication_and_failover_external.md#setting-the-eviction-policy) set appropriately.
@@ -256,13 +258,14 @@ Sidekiq processes the background jobs with a multi-threaded process.
 This process starts with the entire Rails stack (200 MB+) but it can grow over time due to memory leaks.
 On a very active server (10,000 billable users) the Sidekiq process can use 1 GB+ of memory.
 
-## Prometheus
+## Prometheus and its exporters
 
-By default, [Prometheus](https://prometheus.io) and its related exporters are enabled to monitor GitLab.
-These processes consume approximately 200 MB of memory.
+[Prometheus](https://prometheus.io) and its related exporters are enabled by
+default to enable in depth monitoring of GitLab. With default settings, these
+processes consume approximately 200 MB of memory.
 
-For more information, see
-[monitoring GitLab with Prometheus](../administration/monitoring/prometheus/index.md).
+If you would like to disable Prometheus and it's exporters or read more information
+about it, check the [Prometheus documentation](../administration/monitoring/prometheus/index.md).
 
 ## GitLab Runner
 
@@ -279,7 +282,8 @@ It's also not safe to install everything on a single machine, because of the
 [security reasons](https://docs.gitlab.com/runner/security/), especially when you plan to use shell executor with GitLab
 Runner.
 
-To use CI/CD features, you should use a separate machine for each GitLab Runner.
+We recommend using a separate machine for each GitLab Runner, if you plan to
+use the CI features.
 The GitLab Runner server requirements depend on:
 
 - The type of [executor](https://docs.gitlab.com/runner/executors/) you configured on GitLab Runner.
@@ -288,7 +292,7 @@ The GitLab Runner server requirements depend on:
 
 Because the nature of the jobs varies for each use case, you must experiment by adjusting the job concurrency to get the optimum setting.
 
-For reference, the [SaaS runners on Linux](../ci/runners/hosted_runners/linux.md)
+For reference, the [SaaS runners on Linux](../ci/runners/saas/linux_saas_runner.md)
 are configured so that a **single job** runs in a **single instance** with:
 
 - 1 vCPU.
@@ -302,7 +306,7 @@ GitLab supports the following web browsers:
 - [Google Chrome](https://www.google.com/chrome/)
 - [Chromium](https://www.chromium.org/getting-involved/dev-channel/)
 - [Apple Safari](https://www.apple.com/safari/)
-- [Microsoft Edge](https://www.microsoft.com/en-us/edge?form=MA13QK)
+- [Microsoft Edge](https://www.microsoft.com/en-us/edge?form=MA13FJ)
 
 For the listed web browsers, GitLab supports:
 
@@ -313,6 +317,18 @@ NOTE:
 We don't support running GitLab with JavaScript disabled in the browser and have no plans of supporting that
 in the future because we have features such as issue boards which require JavaScript extensively.
 
-## Related topics
+## Security
 
-- [Secure your installation](../security/index.md)
+After installation, be sure to read and follow guidance on [maintaining a secure GitLab installation](../security/index.md).
+
+<!-- ## Troubleshooting
+
+Include any troubleshooting steps that you can foresee. If you know beforehand what issues
+one might have when setting this up, or when something is changed, or on upgrading, it's
+important to describe those, too. Think of things that may go wrong and include them here.
+This is important to minimize requests for support, and to avoid doc comments with
+questions that you know someone might ask.
+
+Each scenario can be a third-level heading, for example `### Getting error message X`.
+If you have none to add when creating a doc, leave this section in place
+but commented out to help encourage others to add to it in the future. -->
