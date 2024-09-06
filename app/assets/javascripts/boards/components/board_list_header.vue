@@ -343,7 +343,11 @@ export default {
         :title="chevronTooltip"
         :icon="chevronIcon"
         class="board-title-caret no-drag gl-cursor-pointer hover:gl-bg-gray-50"
-        :class="{ 'gl-mt-1': list.collapsed, 'gl-mr-2': !list.collapsed }"
+        :class="{
+          '-gl-mt-1 gl-mb-2': list.collapsed && isLabelList,
+          'gl-mt-1': list.collapsed && !isLabelList,
+          'gl-mr-2': !list.collapsed,
+        }"
         category="tertiary"
         size="small"
         data-testid="board-title-caret"
@@ -356,7 +360,7 @@ export default {
         :href="list.assignee.webUrl"
         class="user-avatar-link js-no-trigger"
         :class="{
-          'gl-mt-3 gl-rotate-90': list.collapsed,
+          'gl-mt-5 gl-rotate-90': list.collapsed,
         }"
       >
         <img
@@ -374,9 +378,8 @@ export default {
         class="board-title-text"
         :class="{
           'gl-hidden': list.collapsed && isSwimlanesHeader,
-          'gl-mx-0 gl-my-3 gl-flex-grow-0': list.collapsed,
+          'gl-mx-0 gl-my-3 gl-flex-grow-0 gl-rotate-90 gl-py-0': list.collapsed,
           'gl-grow': !list.collapsed,
-          'gl-rotate-90': list.collapsed,
         }"
       >
         <!-- EE start -->
@@ -384,6 +387,7 @@ export default {
           v-if="listType !== 'label'"
           v-gl-tooltip.hover
           :class="{
+            '!gl-ml-2': list.collapsed && !showAssigneeListDetails,
             'gl-text-gray-500': list.collapsed,
             'gl-block': list.collapsed || listType === 'milestone',
           }"
