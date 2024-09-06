@@ -745,6 +745,8 @@
   - 1
 - - search_zoekt_project_transfer
   - 1
+- - search_zoekt_task_failed_event
+  - 1
 - - secrets_management_provision_project_secrets_manager
   - 1
 - - security_create_security_policy_project
