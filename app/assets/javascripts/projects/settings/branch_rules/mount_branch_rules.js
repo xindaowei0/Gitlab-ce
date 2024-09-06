@@ -17,7 +17,6 @@ export default function mountBranchRules(el, store) {
 
   const {
     projectPath,
-    projectId,
     protectedBranchesPath,
     branchRulesPath,
     approvalRulesPath,
@@ -26,7 +25,6 @@ export default function mountBranchRules(el, store) {
     showStatusChecks,
     showApprovers,
     showCodeOwners,
-    canAdminProtectedBranches,
   } = el.dataset;
 
   return new Vue({
@@ -35,7 +33,6 @@ export default function mountBranchRules(el, store) {
     apolloProvider,
     provide: {
       projectPath,
-      projectId: parseInt(projectId, 10),
       branchRulesPath,
       protectedBranchesPath,
       approvalRulesPath,
@@ -44,7 +41,6 @@ export default function mountBranchRules(el, store) {
       showStatusChecks: parseBoolean(showStatusChecks),
       showApprovers: parseBoolean(showApprovers),
       showCodeOwners: parseBoolean(showCodeOwners),
-      canAdminProtectedBranches: parseBoolean(canAdminProtectedBranches),
     },
     render(h) {
       return h(View);
