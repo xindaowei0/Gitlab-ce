@@ -138,7 +138,7 @@ module Gitlab
         def gitlab_basepath
           return Pathname.new(GITLAB_PATH) if GITLAB_PATH
 
-          raise ::Gitlab::Backup::Cli::Error, 'GITLAB_PATH is missing'
+          raise Gitlab::Backup::Cli::Error, 'GITLAB_PATH is missing'
         end
 
         def gitlab_config
