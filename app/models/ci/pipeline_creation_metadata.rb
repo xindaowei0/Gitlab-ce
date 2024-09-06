@@ -1,36 +1,99 @@
 # frozen_string_literal: true
 
+# This class represents the metadata for the pipeline creation process up until it succeeds and is persisted or fails
+# It has the "creating" status until it succeeds or fails.
+# It stores the data in Redis and it is retained for 5 minutes.
+# The structure of the data is:
+# {
+#   "project:{PROJECT_FULL_PATH}:ci_pipeline_creations: {
+#     "CREATION_ID": {
+#       "status": "STATUS",
+#       "pipeline_id": "PIPELINE_ID",
+#       "merge_request_id": "MERGE_REQUEST_ID"
+#     }
+#   }
+# }
+# `pipeline_id` is `nil` until the pipeline has been persisted. The pipeline is always persisted on success
+# and on failure when `save_on_errors: true`.
+# `merge_request_id` is only present for merge request pipelines.
+#
 module Ci
   class PipelineCreationMetadata
-    attr_reader :id, :project, :status, :pipeline_id
+    include ActiveModel::Model
 
-    REDIS_CACHE_KEY = "project:{%{project_full_path}}:ci_pipeline_creation:{%{pipeline_creation_id}}"
-    STATUSES = [:creating, :failed, :succeeded].freeze
+    REDIS_CACHE_KEY = "project:{%{project_id}}:ci_pipeline_creations"
+    STATUSES = %w[creating failed succeeded].freeze
 
-    def self.find(project:, id:)
-      pipeline_creation_data = Rails.cache.read(
-        format(REDIS_CACHE_KEY, project_full_path: project.full_path, pipeline_creation_id: id)
-      )
+    attr_accessor :id, :merge_request_id, :pipeline_id, :project, :status
 
-      new(
-        status: pipeline_creation_data[:status],
-        id: id,
-        project: project,
-        pipeline_id: pipeline_creation_data[:pipeline_id]
-      )
+    validates :id, :project, :status, presence: true
+    validates :status, inclusion: { in: STATUSES }
+
+    class << self
+      def find_by(id:, project:)
+        creation = read_project_cache(project).try(:[], id)
+
+        return unless creation
+
+        new(id: id, project: project, **creation)
+      end
+
+      def for_merge_request(merge_request)
+        project_pipeline_creations = read_project_cache(merge_request.project)
+
+        return [] if project_pipeline_creations.nil?
+
+        project_pipeline_creations.filter_map do |id, creation|
+          if creation['merge_request_id'] == merge_request.id && creation['status'] == 'creating'
+            new(creation.merge(id: id, project: merge_request.project))
+          end
+        end
+      end
+
+      def read_project_cache(project)
+        Gitlab::Redis::SharedState
+          .with { |redis| redis.get(project_cache_key(project)) }
+          .then { |cached_value| Gitlab::Json.parse(cached_value) }
+      end
+
+      def write_project_cache(project, value)
+        Gitlab::Json.dump(value).then do |json_value|
+          Gitlab::Redis::SharedState
+            .with { |redis| redis.set(project_cache_key(project), json_value, ex: 300) }
+        end
+      end
+
+      def project_cache_key(project)
+        format(REDIS_CACHE_KEY, project_id: project.id)
+      end
+
+      def generate_id
+        SecureRandom.uuid
+      end
     end
 
-    def initialize(project:, status: nil, id: nil, pipeline_id: nil)
-      @id = id || generate_id
-      @pipeline_id = pipeline_id
-      @project = project
-      @status = status || :creating
+    def save
+      return false unless valid?
+
+      existing_cache = self.class.read_project_cache(project)
+
+      if existing_cache.present?
+        self.class.write_project_cache(project, existing_cache.merge(cache_value))
+      else
+        self.class.write_project_cache(project, cache_value)
+      end
     end
 
     private
 
-    def generate_id
-      SecureRandom.uuid
+    def cache_value
+      {
+        id => {
+          merge_request_id: merge_request_id,
+          pipeline_id: pipeline_id,
+          status: status
+        }
+      }
     end
   end
 end
