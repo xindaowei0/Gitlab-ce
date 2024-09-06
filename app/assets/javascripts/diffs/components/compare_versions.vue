@@ -12,11 +12,7 @@ import {
 } from '~/behaviors/shortcuts/keybindings';
 import { shouldDisableShortcuts } from '~/behaviors/shortcuts/shortcuts_toggle';
 import { sanitize } from '~/lib/dompurify';
-import { EVT_EXPAND_ALL_FILES } from '../constants';
-import eventHub from '../event_hub';
 import CompareDropdownLayout from './compare_dropdown_layout.vue';
-import DiffStats from './diff_stats.vue';
-import SettingsDropdown from './settings_dropdown.vue';
 
 export default {
   components: {
@@ -26,22 +22,12 @@ export default {
     GlButtonGroup,
     GlButton,
     GlSprintf,
-    SettingsDropdown,
-    DiffStats,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
   },
-  props: {
-    diffFilesCountText: {
-      type: String,
-      required: false,
-      default: null,
-    },
-  },
   computed: {
     ...mapGetters('diffs', [
-      'whichCollapsedTypes',
       'diffCompareDropdownTargetVersions',
       'diffCompareDropdownSourceVersions',
     ]),
@@ -51,8 +37,6 @@ export default {
       'showTreeList',
       'startVersion',
       'latestVersionPath',
-      'addedLines',
-      'removedLines',
     ]),
     toggleFileBrowserShortcutKey() {
       return shouldDisableShortcuts() ? null : keysFor(MR_TOGGLE_FILE_BROWSER)[0];
@@ -123,9 +107,6 @@ export default {
   },
   methods: {
     ...mapActions('diffs', ['setShowTreeList']),
-    expandAllFiles() {
-      eventHub.$emit(EVT_EXPAND_ALL_FILES);
-    },
     ...mapActions('diffs', ['moveToNeighboringCommit']),
   },
 };
@@ -216,22 +197,6 @@ export default {
       >
         {{ __('Show latest version') }}
       </gl-button>
-      <div v-if="hasChanges" class="inline-parallel-buttons ml-auto gl-hidden md:gl-flex">
-        <diff-stats
-          :diff-files-count-text="diffFilesCountText"
-          :added-lines="addedLines"
-          :removed-lines="removedLines"
-        />
-        <gl-button
-          v-show="whichCollapsedTypes.any"
-          variant="default"
-          class="gl-mr-3"
-          @click="expandAllFiles"
-        >
-          {{ __('Expand all files') }}
-        </gl-button>
-        <settings-dropdown />
-      </div>
     </div>
   </div>
 </template>

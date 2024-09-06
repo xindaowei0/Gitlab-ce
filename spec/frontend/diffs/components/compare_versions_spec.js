@@ -22,7 +22,7 @@ describe('CompareVersions', () => {
   const targetBranchName = 'tmp-wine-dev';
   const { commit } = getDiffWithCommit;
 
-  const createWrapper = (props = {}, commitArgs = {}, createCommit = true) => {
+  const createWrapper = (commitArgs = {}, createCommit = true) => {
     if (createCommit) {
       store.state.diffs.commit = { ...store.state.diffs.commit, ...commitArgs };
     }
@@ -30,11 +30,6 @@ describe('CompareVersions', () => {
     wrapper = mount(CompareVersionsComponent, {
       mocks: {
         $store: store,
-      },
-      propsData: {
-        mergeRequestDiffs: diffsMockData,
-        diffFilesCountText: '1',
-        ...props,
       },
     });
   };
@@ -77,7 +72,7 @@ describe('CompareVersions', () => {
 
   describe('template', () => {
     beforeEach(() => {
-      createWrapper({}, {}, false);
+      createWrapper({}, false);
     });
 
     it('should render Tree List toggle button with correct attribute values', () => {
@@ -147,7 +142,7 @@ describe('CompareVersions', () => {
 
   describe('without neighbor commits', () => {
     beforeEach(() => {
-      createWrapper({ commit: { ...commit, prev_commit_id: null, next_commit_id: null } });
+      createWrapper({ ...commit, prev_commit_id: null, next_commit_id: null });
     });
 
     it('does not render any navigation buttons', () => {
@@ -165,20 +160,16 @@ describe('CompareVersions', () => {
         prev_commit_id: 'prev',
       };
 
-      createWrapper({}, mrCommit);
+      createWrapper(mrCommit);
     });
 
     it('renders the commit navigation buttons', () => {
       expect(getCommitNavButtonsElement().exists()).toEqual(true);
 
-      createWrapper({
-        commit: { ...mrCommit, next_commit_id: null },
-      });
+      createWrapper({ ...mrCommit, next_commit_id: null });
       expect(getCommitNavButtonsElement().exists()).toEqual(true);
 
-      createWrapper({
-        commit: { ...mrCommit, prev_commit_id: null },
-      });
+      createWrapper({ ...mrCommit, prev_commit_id: null });
       expect(getCommitNavButtonsElement().exists()).toEqual(true);
     });
 
@@ -204,7 +195,7 @@ describe('CompareVersions', () => {
       });
 
       it('renders a disabled button when there is no prev commit', () => {
-        createWrapper({}, { ...mrCommit, prev_commit_id: null });
+        createWrapper({ ...mrCommit, prev_commit_id: null });
 
         const button = getPrevCommitNavElement();
 
@@ -234,7 +225,7 @@ describe('CompareVersions', () => {
       });
 
       it('renders a disabled button when there is no next commit', () => {
-        createWrapper({}, { ...mrCommit, next_commit_id: null });
+        createWrapper({ ...mrCommit, next_commit_id: null });
 
         const button = getNextCommitNavElement();
 

@@ -18,6 +18,7 @@ import DiffFile from '~/diffs/components/diff_file.vue';
 import NoChanges from '~/diffs/components/no_changes.vue';
 import FindingsDrawer from '~/diffs/components/shared/findings_drawer.vue';
 import DiffsFileTree from '~/diffs/components/diffs_file_tree.vue';
+import DiffAppControls from '~/diffs/components/diff_app_controls.vue';
 
 import CollapsedFilesWarning from '~/diffs/components/collapsed_files_warning.vue';
 import HiddenFilesWarning from '~/diffs/components/hidden_files_warning.vue';
@@ -68,7 +69,7 @@ describe('diffs/components/app', () => {
     provisions = {},
     baseConfig = {},
     actions = {},
-  }) => {
+  } = {}) => {
     fakeApollo = createMockApollo([
       [getMRCodequalityAndSecurityReports, codeQualityAndSastQueryHandlerSuccess],
     ]);
@@ -499,11 +500,41 @@ describe('diffs/components/app', () => {
       });
 
       expect(wrapper.findComponent(CompareVersions).exists()).toBe(true);
-      expect(wrapper.findComponent(CompareVersions).props()).toEqual(
+    });
+
+    it('should render app controls component', () => {
+      createComponent({
+        extendStore: ({ state }) => {
+          state.diffs.diffFiles = diffsMockData;
+          state.diffs.realSize = '10';
+          state.diffs.addedLines = 15;
+          state.diffs.removedLines = 20;
+        },
+      });
+
+      expect(wrapper.findComponent(DiffAppControls).exists()).toBe(true);
+      expect(wrapper.findComponent(DiffAppControls).props()).toEqual(
         expect.objectContaining({
-          diffFilesCountText: null,
+          hasChanges: true,
+          diffsCount: '10',
+          addedLines: 15,
+          removedLines: 20,
         }),
       );
+    });
+
+    it('collapses all files', async () => {
+      createComponent();
+      const spy = jest.spyOn(store, 'dispatch');
+      await wrapper.findComponent(DiffAppControls).vm.$emit('collapseAllFiles');
+      expect(spy).toHaveBeenCalledWith('diffs/collapseAllFiles', undefined);
+    });
+
+    it('expands all files', async () => {
+      createComponent();
+      jest.spyOn(store, 'dispatch');
+      await wrapper.findComponent(DiffAppControls).vm.$emit('expandAllFiles');
+      expect(store.dispatch).toHaveBeenCalledWith('diffs/expandAllFiles', undefined);
     });
 
     describe('warnings', () => {
