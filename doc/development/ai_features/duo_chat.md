@@ -416,7 +416,7 @@ The GraphQL Subscription for Chat behaves slightly different because it's user-c
 We therefore need to broadcast messages to multiple clients to keep them in sync. The `aiAction` mutation with the `chat` action behaves the following:
 
 1. All complete Chat messages (including messages from the user) are broadcasted with the `userId`, `aiAction: "chat"` as identifier.
-1. Chunks from streamed Chat messages are broadcasted with the `clientSubscriptionId` from the mutation as identifier.
+1. Chunks of streamed Chat messages are identified by the `clientSubscriptionId`. To prevent any unintended effects, it’s crucial that each user-sent prompt has its own unique `clientSubscriptionId`. This `clientSubscriptionId` is consistently used across the mutation, query, and subscription for a prompt. Reusing a `clientSubscription` across different propmpts can lead to unpredictable behavior, so always generate a new one for each interaction.
 
 Examples of GraphQL Subscriptions in a Vue component:
 
@@ -460,7 +460,7 @@ Examples of GraphQL Subscriptions in a Vue component:
           return {
             aiAction: 'CHAT',
             userId, // for example "gid://gitlab/User/1"
-            clientSubscriptionId // randomly generated identifier for every message
+            clientSubscriptionId // randomly generated identifier for every prompt
             htmlResponse: false, // important to bypass HTML processing on every chunk
           };
         },
@@ -491,6 +491,7 @@ Please keep in mind that the clientSubscriptionId must be unique for every reque
            content: "Hello"
          }
        }
+      clientSubscriptionId: $clientSubscriptionId // randomly generated identifier for every prompt
      ){
        requestId
        errors
