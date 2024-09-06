@@ -1,8 +1,8 @@
 import { shallowMount } from '@vue/test-utils';
 import { GlIcon } from '@gitlab/ui';
 import { nextTick } from 'vue';
-import CascadingLockIcon from '~/namespaces/cascading_settings/components/cascading_lock_icon.vue';
-import LockTooltip from '~/namespaces/cascading_settings/components/lock_tooltip.vue';
+import CascadingLockIcon from '~/cascading_settings/components/cascading_lock_icon.vue';
+import LockTooltip from '~/cascading_settings/components/lock_tooltip.vue';
 
 describe('CascadingLockIcon', () => {
   let wrapper;

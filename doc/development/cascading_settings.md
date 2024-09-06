@@ -11,8 +11,7 @@ values from ancestors (parent group on up the group hierarchy) and from
 instance-level application settings. The framework also allows settings values
 to be enforced on groups lower in the hierarchy.
 
-Cascading settings can currently only be defined within `NamespaceSetting`, though
-the framework may be extended to other objects in the future.
+Cascading settings can currently be defined within `NamespaceSetting` or `ProjectSetting`.
 
 ## Add a new cascading setting
 
@@ -110,14 +109,14 @@ There are a few Rails view helpers, HAML partials, and JavaScript functions that
 
 ### Rails view helpers
 
-[`cascading_namespace_setting_locked?`](https://gitlab.com/gitlab-org/gitlab/-/blob/c2736823b8e922e26fd35df4f0cd77019243c858/app/helpers/namespaces_helper.rb#L86)
+[`cascading_setting_locked?`](https://gitlab.com/gitlab-org/gitlab/-/blob/c2736823b8e922e26fd35df4f0cd77019243c858/app/helpers/namespaces_helper.rb#L86)
 
 Calls through to the [`_locked?` method](#_locked-method) to check if the setting is locked.
 
 | Argument    | Description                                                                      | Type                                                                              | Required (default value) |
 |:------------|:---------------------------------------------------------------------------------|:----------------------------------------------------------------------------------|:-------------------------|
 | `attribute` | Name of the setting. For example, `:delayed_project_removal`.                    | `String` or `Symbol`                                                              | `true`                   |
-| `group`     | Current group.                                                                   | [`Group`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/models/group.rb) | `true`                   |
+| `object`     | Current group or project.                                                                   | [`Group`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/models/group.rb) or [`Project`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/models/project.rb) | `true`                   |
 | `**args`    | Additional arguments to pass through to the [`_locked?` method](#_locked-method) |                                                                                   | `false`                  |
 
 ### HAML partials
@@ -131,7 +130,7 @@ Renders the enforcement checkbox.
 | `attribute`      | Name of the setting. For example, `:delayed_project_removal`.                                                                                                                                                                                              | `String` or `Symbol`                                                                           | `true`                                          |
 | `group`     | Current group. | [`Group`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/models/group.rb) | `true` |
 | `form`           | [Rails FormBuilder object](https://apidock.com/rails/ActionView/Helpers/FormBuilder).                                                                                                                                                                      | [`ActionView::Helpers::FormBuilder`](https://apidock.com/rails/ActionView/Helpers/FormBuilder) | `true`                                          |
-| `setting_locked` | If the setting is locked by an ancestor group or administrator setting. Can be calculated with [`cascading_namespace_setting_locked?`](https://gitlab.com/gitlab-org/gitlab/-/blob/c2736823b8e922e26fd35df4f0cd77019243c858/app/helpers/namespaces_helper.rb#L86). | `Boolean`                                                                                      | `true`                                          |
+| `setting_locked` | If the setting is locked by an ancestor group or administrator setting. Can be calculated with [`cascading_setting_locked?`](https://gitlab.com/gitlab-org/gitlab/-/blob/c2736823b8e922e26fd35df4f0cd77019243c858/app/helpers/namespaces_helper.rb#L86). | `Boolean`                                                                                      | `true`                                          |
 | `help_text`      | Text shown below the checkbox.                                                                                                                                                                                                                             | `String`                                                                                       | `false` (Subgroups cannot change this setting.) |
 
 [`_setting_checkbox.html.haml`](https://gitlab.com/gitlab-org/gitlab/-/blob/e915f204f9eb5930760722ce28b4db60b1159677/app/views/shared/namespaces/cascading_settings/_setting_checkbox.html.haml)
@@ -141,9 +140,9 @@ Renders the label for a checkbox setting.
 | Local                  | Description                                                                                                                                                                                                                                                | Type                                                                                           | Required (default value) |
 |:-----------------------|:-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:-----------------------------------------------------------------------------------------------|:-------------------------|
 | `attribute`            | Name of the setting. For example, `:delayed_project_removal`.                                                                                                                                                                                              | `String` or `Symbol`                                                                           | `true`                   |
-| `group`     | Current group. | [`Group`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/models/group.rb) | `true` |
+| `object`     | Current group or project. | [`Group`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/models/group.rb) or [`Project`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/models/project.rb) | `true` |
 | `form`                 | [Rails FormBuilder object](https://apidock.com/rails/ActionView/Helpers/FormBuilder).                                                                                                                                                                      | [`ActionView::Helpers::FormBuilder`](https://apidock.com/rails/ActionView/Helpers/FormBuilder) | `true`                   |
-| `setting_locked`       | If the setting is locked by an ancestor group or administrator setting. Can be calculated with [`cascading_namespace_setting_locked?`](https://gitlab.com/gitlab-org/gitlab/-/blob/c2736823b8e922e26fd35df4f0cd77019243c858/app/helpers/namespaces_helper.rb#L86). | `Boolean`                                                                                      | `true`                   |
+| `setting_locked`       | If the setting is locked by an ancestor group or administrator setting. Can be calculated with [`cascading_setting_locked?`](https://gitlab.com/gitlab-org/gitlab/-/blob/c2736823b8e922e26fd35df4f0cd77019243c858/app/helpers/namespaces_helper.rb#L86). | `Boolean`                                                                                      | `true`                   |
 | `settings_path_helper` | Lambda function that generates a path to the ancestor setting. For example, `settings_path_helper: -> (locked_ancestor) { edit_group_path(locked_ancestor, anchor: 'js-permissions-settings') }`                                                           | `Lambda`                                                                                       | `true`                   |
 | `help_text`            | Text shown below the checkbox.                                                                                                                                                                                                                             | `String`                                                                                       | `false` (`nil`)          |
 
@@ -154,8 +153,8 @@ Renders the label for a `fieldset` setting.
 | Local                  | Description                                                                                                                                                                                                          | Type                 | Required (default value) |
 |:-----------------------|:---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:---------------------|:-------------------------|
 | `attribute`            | Name of the setting. For example, `:delayed_project_removal`.                                                                                                                                                        | `String` or `Symbol` | `true`                   |
-| `group`     | Current group. | [`Group`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/models/group.rb) | `true` |
-| `setting_locked`       | If the setting is locked. Can be calculated with [`cascading_namespace_setting_locked?`](https://gitlab.com/gitlab-org/gitlab/-/blob/c2736823b8e922e26fd35df4f0cd77019243c858/app/helpers/namespaces_helper.rb#L86). | `Boolean`            | `true`                   |
+| `object`     | Current group or project. | [`Group`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/models/group.rb) or [`Project`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/models/project.rb) | `true` |
+| `setting_locked`       | If the setting is locked. Can be calculated with [`cascading_setting_locked?`](https://gitlab.com/gitlab-org/gitlab/-/blob/c2736823b8e922e26fd35df4f0cd77019243c858/app/helpers/namespaces_helper.rb#L86). | `Boolean`            | `true`                   |
 | `settings_path_helper` | Lambda function that generates a path to the ancestor setting. For example, `-> (locked_ancestor) { edit_group_path(locked_ancestor, anchor: 'js-permissions-settings') }`                                           | `Lambda`             | `true`                   |
 | `help_text`            | Text shown below the checkbox.                                                                                                                                                                                       | `String`             | `false` (`nil`)          |
 
@@ -175,28 +174,28 @@ This function should be imported and called in the [page-specific JavaScript](fe
 ```haml
 -# app/views/groups/edit.html.haml
 
-= render 'shared/namespaces/cascading_settings/lock_tooltips'
+= render 'shared/cascading_settings/lock_tooltips'
 
-- delayed_project_removal_locked = cascading_namespace_setting_locked?(:delayed_project_removal, @group)
-- merge_method_locked = cascading_namespace_setting_locked?(:merge_method, @group)
+- delayed_project_removal_locked = cascading_setting_locked?(:delayed_project_removal, @group)
+- merge_method_locked = cascading_setting_locked?(:merge_method, @group)
 
 = form_for @group do |f|
   .form-group{ data: { testid: 'delayed-project-removal-form-group' } }
-    = render 'shared/namespaces/cascading_settings/setting_checkbox', attribute: :delayed_project_removal,
-        group: @group,
+    = render 'shared/cascading_settings/setting_checkbox', attribute: :delayed_project_removal,
+        object: @group,
         form: f,
         setting_locked: delayed_project_removal_locked,
         settings_path_helper: -> (locked_ancestor) { edit_group_path(locked_ancestor, anchor: 'js-permissions-settings') },
         help_text: s_('Settings|Projects will be permanently deleted after a 7-day delay. Inherited by subgroups.') do
       = s_('Settings|Enable delayed project deletion')
-    = render 'shared/namespaces/cascading_settings/enforcement_checkbox',
+    = render 'shared/cascading_settings/enforcement_checkbox',
         attribute: :delayed_project_removal,
         group: @group,
         form: f,
         setting_locked: delayed_project_removal_locked
 
   %fieldset.form-group
-    = render 'shared/namespaces/cascading_settings/setting_label_fieldset', attribute: :merge_method,
+    = render 'shared/cascading_settings/setting_label_fieldset', attribute: :merge_method,
         group: @group,
         setting_locked: merge_method_locked,
         settings_path_helper: -> (locked_ancestor) { edit_group_path(locked_ancestor, anchor: 'js-permissions-settings') },
@@ -212,7 +211,7 @@ This function should be imported and called in the [page-specific JavaScript](fe
     .gl-form-radio.custom-control.custom-radio
       = f.gitlab_ui_radio_component :merge_method, :ff, s_('Settings|Fast-forward merge'), help_text: s_('Settings|No merge commits are created.'), radio_options: { disabled: merge_method_locked }
 
-    = render 'shared/namespaces/cascading_settings/enforcement_checkbox',
+    = render 'shared/cascading_settings/enforcement_checkbox',
       attribute: :merge_method,
       group: @group,
       form: f,
@@ -222,7 +221,7 @@ This function should be imported and called in the [page-specific JavaScript](fe
 ```javascript
 // app/assets/javascripts/pages/groups/edit/index.js
 
-import { initCascadingSettingsLockTooltips } from '~/namespaces/cascading_settings';
+import { initCascadingSettingsLockTooltips } from '~/cascading_settings';
 
 initCascadingSettingsLockTooltips();
 ```
@@ -243,7 +242,7 @@ initCascadingSettingsLockTooltips();
 
  ```ruby
  # Example call from your Ruby helper method
- cascading_settings_data = cascading_namespace_settings_tooltip_data(:replace_attribute_here, @group, method(:edit_group_path))[:tooltip_data]
+ cascading_settings_data = cascading_settings_tooltip_data(:replace_attribute_here, @group, method(:edit_group_path))[:tooltip_data]
  ```
 
 1. From your Vue's `index.js` file, be sure to convert the data into JSON and camel case format. This will make it easier to use in Vue.

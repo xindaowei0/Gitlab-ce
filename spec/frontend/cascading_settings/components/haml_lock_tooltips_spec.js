@@ -1,7 +1,7 @@
 import { GlTooltip } from '@gitlab/ui';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
-import HamlLockTooltips from '~/namespaces/cascading_settings/components/haml_lock_tooltips.vue';
-import LockTooltip from '~/namespaces/cascading_settings/components/lock_tooltip.vue';
+import HamlLockTooltips from '~/cascading_settings/components/haml_lock_tooltips.vue';
+import LockTooltip from '~/cascading_settings/components/lock_tooltip.vue';
 
 describe('HamlLockTooltips', () => {
   const mockNamespace = {

@@ -1,6 +1,6 @@
 import { GlLink, GlTooltip, GlSprintf } from '@gitlab/ui';
 import { shallowMount } from '@vue/test-utils';
-import LockTooltip from '~/namespaces/cascading_settings/components/lock_tooltip.vue';
+import LockTooltip from '~/cascading_settings/components/lock_tooltip.vue';
 
 describe('LockTooltip', () => {
   const mockNamespace = {
