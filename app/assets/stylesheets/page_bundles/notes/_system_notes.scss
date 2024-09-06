@@ -10,8 +10,8 @@
   background: linear-gradient(to bottom, $color-1, $color-2);
 }
 
-.system-note-v2 {
-  .note-text-v2 {
+.system-note {
+  .note-text {
     p:first-child {
       display: none;
     }
@@ -21,7 +21,7 @@
     }
   }
 
-  .note-body-v2 {
+  .note-body {
     p {
       margin-left: $gl-spacing-scale-5;
     }
@@ -42,7 +42,7 @@
   }
 }
 
-.system-note-icon-v2 {
+.system-note-icon {
   &.icon-success{
     --bg-color: var(--green-100, #{$green-100});
   }
@@ -68,11 +68,11 @@
   }
 }
 
-.system-note-v2:first-child :is(.system-note-icon-v2::before, .system-note-icon-v2::after) {
+.system-note:first-child :is(.system-note-icon::before, .system-note-icon::after) {
   display: none;
 }
 
-.system-note-commit-list-v2 {
+.system-note-commit-list {
   max-height: 70px;
 
   &::after {
