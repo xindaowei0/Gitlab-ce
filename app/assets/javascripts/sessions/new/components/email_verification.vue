@@ -1,5 +1,5 @@
 <script>
-import { GlSprintf, GlForm, GlFormGroup, GlFormInput, GlButton } from '@gitlab/ui';
+import { GlSprintf, GlForm, GlFormGroup, GlFormInput, GlButton, GlLink } from '@gitlab/ui';
 import { visitUrl } from '~/lib/utils/url_utility';
 import { createAlert, VARIANT_SUCCESS } from '~/alert';
 import axios from '~/lib/utils/axios_utils';
@@ -13,10 +13,13 @@ import {
   I18N_EMAIL_RESEND_SUCCESS,
   I18N_GENERIC_ERROR,
   I18N_UPDATE_EMAIL,
+  I18N_HELP,
+  SUPPORT_URL,
   VERIFICATION_CODE_REGEX,
   SUCCESS_RESPONSE,
   FAILURE_RESPONSE,
 } from '../constants';
+import EmailForm from './email_form.vue';
 import UpdateEmail from './update_email.vue';
 
 export default {
@@ -27,6 +30,8 @@ export default {
     GlFormGroup,
     GlFormInput,
     GlButton,
+    GlLink,
+    EmailForm,
     UpdateEmail,
   },
   props: {
@@ -50,10 +55,6 @@ export default {
       type: Boolean,
       required: true,
     },
-    updateEmailPath: {
-      type: String,
-      required: true,
-    },
   },
   data() {
     return {
@@ -61,6 +62,7 @@ export default {
       verificationCode: '',
       submitted: false,
       verifyError: '',
+      showResendToSecondaryEmail: false,
       showUpdateEmail: false,
     };
   },
@@ -112,9 +114,9 @@ export default {
         this.verifyError = response.data.message;
       }
     },
-    resend() {
+    resend(email) {
       axios
-        .post(this.resendPath)
+        .post(this.resendPath, { user: { email } })
         .then(this.handleResendResponse)
         .catch(this.handleError)
         .finally(this.resetForm);
@@ -143,12 +145,20 @@ export default {
       this.submitted = false;
       this.$refs.input.$el.focus();
     },
+    showResendForm() {
+      this.showUpdateEmail = false;
+      this.showResendToSecondaryEmail = true;
+    },
     updateEmail() {
+      this.showResendToSecondaryEmail = false;
       this.showUpdateEmail = true;
     },
     verifyToken(email = '') {
       this.showUpdateEmail = false;
+      this.showResendToSecondaryEmail = false;
+
       if (email.length) this.email = email;
+
       this.$nextTick(this.resetForm);
     },
   },
@@ -158,16 +168,20 @@ export default {
     submitButton: I18N_SUBMIT_BUTTON,
     resendLink: I18N_RESEND_LINK,
     updateEmail: I18N_UPDATE_EMAIL,
+    help: I18N_HELP,
+    supportUrl: SUPPORT_URL,
   },
 };
 </script>
 
 <template>
   <div>
-    <update-email
-      v-if="showUpdateEmail"
-      :update-email-path="updateEmailPath"
-      @verifyToken="verifyToken"
+    <update-email v-if="showUpdateEmail" @verifyToken="verifyToken" />
+    <email-form
+      v-else-if="showResendToSecondaryEmail"
+      :submit-text="$options.i18n.resendLink"
+      @submit-email="resendToSecondaryEmail"
+      @cancel="verifyToken"
     />
     <gl-form v-else @submit.prevent="verify">
       <section class="gl-mb-5">
@@ -211,6 +225,18 @@ export default {
           >{{ $options.i18n.updateEmail }}</gl-button
         >
       </section>
+      <p class="gl-mt-3 gl-text-secondary">
+        <gl-sprintf :message="$options.i18n.help">
+          <template #sendToSecondaryEmailButton="{ content }">
+            <gl-button class="gl-align-baseline" variant="link" @click="showResendForm">{{
+              content
+            }}</gl-button>
+          </template>
+          <template #supportLink="{ content }">
+            <gl-link :href="$options.i18n.supportUrl" target="_blank">{{ content }}</gl-link>
+          </template>
+        </gl-sprintf>
+      </p>
     </gl-form>
   </div>
 </template>
