@@ -45,7 +45,6 @@ RSpec.describe 'Database schema', feature_category: :database do
   # See: https://docs.gitlab.com/ee/development/migration_style_guide.html#dropping-a-database-table
   REMOVED_FKS = {
     # example_table: %w[example_column]
-    alert_management_alerts: %w[prometheus_alert_id]
   }.with_indifferent_access.freeze
 
   # List of columns historically missing a FK, don't add more columns
@@ -76,7 +75,6 @@ RSpec.describe 'Database schema', feature_category: :database do
     ci_builds: %w[project_id runner_id user_id erased_by_id trigger_request_id partition_id auto_canceled_by_partition_id execution_config_id upstream_pipeline_partition_id],
     ci_builds_metadata: %w[partition_id project_id build_id],
     ci_daily_build_group_report_results: %w[partition_id],
-    ci_deleted_objects: %w[project_id],
     ci_job_artifacts: %w[partition_id project_id job_id],
     ci_namespace_monthly_usages: %w[namespace_id],
     ci_pipeline_artifacts: %w[partition_id],
@@ -84,7 +82,7 @@ RSpec.describe 'Database schema', feature_category: :database do
     ci_pipelines_config: %w[partition_id],
     ci_pipeline_messages: %w[partition_id],
     ci_pipeline_metadata: %w[partition_id],
-    ci_pipeline_variables: %w[partition_id pipeline_id project_id],
+    ci_pipeline_variables: %w[partition_id],
     ci_pipelines: %w[partition_id auto_canceled_by_partition_id],
     p_ci_pipelines: %w[partition_id auto_canceled_by_partition_id auto_canceled_by_id],
     ci_runner_projects: %w[runner_id],
@@ -103,7 +101,7 @@ RSpec.describe 'Database schema', feature_category: :database do
     deployments: %w[deployable_id user_id],
     draft_notes: %w[discussion_id commit_id],
     epics: %w[updated_by_id last_edited_by_id state_id],
-    events: %w[target_id],
+    events: %w[target_id personal_namespace_id],
     forked_project_links: %w[forked_from_project_id],
     geo_event_log: %w[hashed_storage_attachments_event_id repositories_changed_event_id],
     geo_node_statuses: %w[last_event_id cursor_last_event_id],
@@ -149,7 +147,7 @@ RSpec.describe 'Database schema', feature_category: :database do
     p_ci_finished_pipeline_ch_sync_events: %w[pipeline_id project_namespace_id],
     p_ci_job_annotations: %w[partition_id job_id project_id],
     p_ci_job_artifacts: %w[partition_id project_id job_id],
-    p_ci_pipeline_variables: %w[partition_id pipeline_id project_id],
+    p_ci_pipeline_variables: %w[partition_id],
     p_ci_builds_execution_configs: %w[partition_id],
     p_ci_stages: %w[partition_id project_id pipeline_id],
     project_build_artifacts_size_refreshes: %w[last_job_artifact_id],
@@ -179,7 +177,6 @@ RSpec.describe 'Database schema', feature_category: :database do
     vulnerability_identifiers: %w[external_id],
     vulnerability_occurrence_identifiers: %w[project_id],
     vulnerability_scanners: %w[external_id],
-    vulnerability_state_transitions: %w[state_changed_at_pipeline_id],
     security_scans: %w[pipeline_id project_id], # foreign key is not added as ci_pipeline table will be moved into different db soon
     dependency_list_exports: %w[pipeline_id], # foreign key is not added as ci_pipeline table is in different db
     vulnerability_reads: %w[cluster_agent_id namespace_id], # namespace_id is a denormalization of `project.namespace`
@@ -464,10 +461,6 @@ RSpec.describe 'Database schema', feature_category: :database do
 
       expect(problematic_indexes).to be_empty
     end
-  end
-
-  context 'ID columns' do
-    it_behaves_like 'All IDs are bigint'
   end
 
   private

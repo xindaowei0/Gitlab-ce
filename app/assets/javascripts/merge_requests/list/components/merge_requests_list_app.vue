@@ -1,7 +1,6 @@
 <script>
 import { GlFilteredSearchToken, GlButton, GlLink, GlIcon, GlTooltipDirective } from '@gitlab/ui';
 import { isEmpty } from 'lodash';
-import ApprovalCount from 'ee_else_ce/merge_requests/components/approval_count.vue';
 import { createAlert } from '~/alert';
 import Api from '~/api';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
@@ -32,8 +31,6 @@ import {
   TOKEN_TYPE_ASSIGNEE,
   TOKEN_TITLE_REVIEWER,
   TOKEN_TYPE_REVIEWER,
-  TOKEN_TYPE_MERGE_USER,
-  TOKEN_TITLE_MERGE_USER,
   TOKEN_TITLE_MILESTONE,
   TOKEN_TYPE_MILESTONE,
   TOKEN_TITLE_MY_REACTION,
@@ -93,7 +90,6 @@ export default {
     CiIcon,
     MergeRequestStatistics,
     MergeRequestMoreActionsDropdown,
-    ApprovalCount,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -266,21 +262,6 @@ export default {
             { value: 'yes', title: this.$options.i18n.yes },
             { value: 'no', title: this.$options.i18n.no },
           ],
-          unique: true,
-        },
-        {
-          type: TOKEN_TYPE_MERGE_USER,
-          title: TOKEN_TITLE_MERGE_USER,
-          icon: 'merge',
-          token: UserToken,
-          dataType: 'user',
-          defaultUsers: [],
-          operators: OPERATORS_IS,
-          fullPath: this.fullPath,
-          isProject: true,
-          recentSuggestionsStorageKey: `${this.fullPath}-merge_requests-recent-tokens-merged_by`,
-          preloadedUsers,
-          multiselect: false,
           unique: true,
         },
         {
@@ -594,10 +575,6 @@ export default {
 
     <template #statistics="{ issuable = {} }">
       <merge-request-statistics :merge-request="issuable" />
-    </template>
-
-    <template #approval-status="{ issuable = {} }">
-      <approval-count :merge-request="issuable" full-text />
     </template>
 
     <template #pipeline-status="{ issuable = {} }">

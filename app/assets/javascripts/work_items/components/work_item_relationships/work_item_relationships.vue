@@ -225,7 +225,7 @@ export default {
     :anchor-id="widgetName"
     :title="$options.i18n.title"
     :count="linkedWorkItemsCount"
-    icon="link"
+    icon="issues"
     :is-loading="isLoading"
     is-collapsible
     data-testid="work-item-relationships"
@@ -235,6 +235,7 @@ export default {
         v-if="canAdminWorkItemLink"
         data-testid="link-item-add-button"
         size="small"
+        class="gl-mr-3"
         @click="showLinkItemForm"
       >
         <slot name="add-button-text">{{ $options.i18n.addLinkedWorkItemButtonLabel }}</slot>
@@ -276,6 +277,11 @@ export default {
 
       <work-item-relationship-list
         v-if="linksBlocks.length"
+        class="gl-pb-3"
+        :class="{
+          'gl-mb-5 gl-border-b-1 gl-border-b-default gl-border-b-solid':
+            linksIsBlockedBy.length || linksRelatesTo.length,
+        }"
         :linked-items="linksBlocks"
         :heading="$options.i18n.blockingTitle"
         :can-update="canAdminWorkItemLink"
@@ -292,6 +298,10 @@ export default {
       />
       <work-item-relationship-list
         v-if="linksIsBlockedBy.length"
+        class="gl-pb-3"
+        :class="{
+          'gl-mb-5 gl-border-b-1 gl-border-b-default gl-border-b-solid': linksRelatesTo.length,
+        }"
         :linked-items="linksIsBlockedBy"
         :heading="$options.i18n.blockedByTitle"
         :can-update="canAdminWorkItemLink"
@@ -308,6 +318,7 @@ export default {
       />
       <work-item-relationship-list
         v-if="linksRelatesTo.length"
+        class="gl-pb-3"
         :linked-items="linksRelatesTo"
         :heading="$options.i18n.relatedToTitle"
         :can-update="canAdminWorkItemLink"

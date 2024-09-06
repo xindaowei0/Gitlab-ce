@@ -189,10 +189,6 @@ dast_pre_scan_verifications:
   - table: ci_pipelines
     column: ci_pipeline_id
     on_delete: async_delete
-dast_profiles:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
 dast_profiles_pipelines:
   - table: ci_pipelines
     column: ci_pipeline_id
@@ -211,10 +207,6 @@ dast_scanner_profiles_builds:
     on_delete: async_delete
   - table: p_ci_builds
     column: ci_build_id
-    on_delete: async_delete
-dast_site_profile_secret_variables:
-  - table: projects
-    column: project_id
     on_delete: async_delete
 dast_site_profiles:
   - table: projects
@@ -250,10 +242,6 @@ events:
 external_pull_requests:
   - table: projects
     column: project_id
-    on_delete: async_delete
-group_security_exclusions:
-  - table: namespaces
-    column: group_id
     on_delete: async_delete
 groups_visits:
   - table: namespaces
@@ -531,13 +519,6 @@ vulnerability_exports:
   - table: users
     column: author_id
     on_delete: async_delete
-vulnerability_external_issue_links:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-  - table: users
-    column: author_id
-    on_delete: async_delete
 vulnerability_feedback:
   - table: ci_pipelines
     column: pipeline_id
@@ -550,19 +531,11 @@ vulnerability_finding_signatures:
   - table: projects
     column: project_id
     on_delete: async_delete
-vulnerability_findings_remediations:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
 vulnerability_flags:
   - table: projects
     column: project_id
     on_delete: async_delete
 vulnerability_historical_statistics:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-vulnerability_identifiers:
   - table: projects
     column: project_id
     on_delete: async_delete
@@ -596,6 +569,10 @@ vulnerability_scanners:
   - table: projects
     column: project_id
     on_delete: async_delete
+vulnerability_state_transitions:
+  - table: ci_pipelines
+    column: state_changed_at_pipeline_id
+    on_delete: async_nullify
 vulnerability_statistics:
   - table: ci_pipelines
     column: latest_pipeline_id
