@@ -16,7 +16,6 @@ query getMergeRequests(
   $draft: Boolean
   $labelName: [String!]
   $releaseTag: String
-  $mergeUser: String
   $milestoneTitle: String
   $milestoneWildcardId: MilestoneWildcardId
   $myReactionEmoji: String
@@ -42,7 +41,6 @@ query getMergeRequests(
       draft: $draft
       labelName: $labelName
       releaseTag: $releaseTag
-      mergedBy: $mergeUser
       milestoneTitle: $milestoneTitle
       milestoneWildcardId: $milestoneWildcardId
       myReactionEmoji: $myReactionEmoji

@@ -9548,9 +9548,6 @@ msgstr ""
 msgid "BranchRules|Create wildcard: %{searchTerm}"
 msgstr ""
 
-msgid "BranchRules|Delete %{statusCheckName}"
-msgstr ""
-
 msgid "BranchRules|Delete branch rule"
 msgstr ""
 
@@ -9558,12 +9555,6 @@ msgid "BranchRules|Delete branch rule?"
 msgstr ""
 
 msgid "BranchRules|Delete rule"
-msgstr ""
-
-msgid "BranchRules|Delete status check"
-msgstr ""
-
-msgid "BranchRules|Delete status check?"
 msgstr ""
 
 msgid "BranchRules|Deploy keys"
@@ -9680,16 +9671,13 @@ msgstr ""
 msgid "BranchRules|Something went wrong while updating branch rule."
 msgstr ""
 
-msgid "BranchRules|Status check created"
-msgstr ""
-
-msgid "BranchRules|Status check deleted"
-msgstr ""
-
-msgid "BranchRules|Status check updated"
-msgstr ""
-
 msgid "BranchRules|Status checks"
+msgstr ""
+
+msgid "BranchRules|Status checks created"
+msgstr ""
+
+msgid "BranchRules|Status checks updated"
 msgstr ""
 
 msgid "BranchRules|Target branch"
@@ -9708,9 +9696,6 @@ msgid "BranchRules|Users & groups"
 msgstr ""
 
 msgid "BranchRules|View details"
-msgstr ""
-
-msgid "BranchRules|You are about to delete the %{name} status check."
 msgstr ""
 
 msgid "BranchRules|default"
@@ -15625,9 +15610,6 @@ msgstr ""
 msgid "Copy issue URL to clipboard"
 msgstr ""
 
-msgid "Copy item URL"
-msgstr ""
-
 msgid "Copy key"
 msgstr ""
 
@@ -20487,9 +20469,6 @@ msgstr ""
 msgid "Edit your search and try again"
 msgstr ""
 
-msgid "Edit your search and try again."
-msgstr ""
-
 msgid "Edit your search filter and try again."
 msgstr ""
 
@@ -22253,9 +22232,6 @@ msgid "Excluding merge commits. Limited to %{limit} commits."
 msgstr ""
 
 msgid "Excluding merge commits. Limited to 6,000 commits."
-msgstr ""
-
-msgid "Exclusions"
 msgstr ""
 
 msgid "Execution time"
@@ -37718,6 +37694,9 @@ msgstr ""
 msgid "Open evidence JSON in new tab"
 msgstr ""
 
+msgid "Open full view"
+msgstr ""
+
 msgid "Open in Gitpod"
 msgstr ""
 
@@ -37725,9 +37704,6 @@ msgid "Open in Web IDE"
 msgstr ""
 
 msgid "Open in file view"
-msgstr ""
-
-msgid "Open in full page"
 msgstr ""
 
 msgid "Open in your IDE"
@@ -45431,9 +45407,6 @@ msgstr ""
 msgid "Reporting"
 msgstr ""
 
-msgid "Reports"
-msgstr ""
-
 msgid "Reports|%{combinedString} and %{resolvedString}"
 msgstr ""
 
@@ -48270,6 +48243,9 @@ msgstr ""
 msgid "Secret Detection"
 msgstr ""
 
+msgid "Secret Detection Configuration"
+msgstr ""
+
 msgid "Secret push protection"
 msgstr ""
 
@@ -48282,22 +48258,13 @@ msgstr ""
 msgid "Secret token."
 msgstr ""
 
-msgid "SecretDetection|Add exclusion"
-msgstr ""
-
 msgid "SecretDetection|Configure Secret Detection"
 msgstr ""
 
 msgid "SecretDetection|Feature not available"
 msgstr ""
 
-msgid "SecretDetection|No exclusions yet"
-msgstr ""
-
 msgid "SecretDetection|Only a project maintainer or owner can toggle this feature."
-msgstr ""
-
-msgid "SecretDetection|Secret detection configuration"
 msgstr ""
 
 msgid "SecretDetection|Secret push protection is disabled"
@@ -48312,9 +48279,6 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "SecretDetection|This feature has been disabled at the instance level. Please reach out to your instance administrator to request activation."
-msgstr ""
-
-msgid "SecretDetection|Use secret detection exclusions to specify file paths, raw values, and regex that should be excluded by secret detection in this project. %{linkStart}Learn more.%{linkEnd}"
 msgstr ""
 
 msgid "SecretDetection|Warning: Potential secret detected"
@@ -49337,9 +49301,6 @@ msgid "SecurityOrchestration|This is a group-level policy"
 msgstr ""
 
 msgid "SecurityOrchestration|This is a project-level policy"
-msgstr ""
-
-msgid "SecurityOrchestration|This merge request approval policy targets the default branch, but the default branch is not protected in this project. To set up this policy, the default branch must be protected."
 msgstr ""
 
 msgid "SecurityOrchestration|This policy doesn't contain any actions or override project approval settings. You cannot create an empty policy."
@@ -52511,9 +52472,6 @@ msgid "StatusChecks|Service name"
 msgstr ""
 
 msgid "StatusChecks|Unable to create status check. Please try again."
-msgstr ""
-
-msgid "StatusChecks|Unable to delete status check. Please try again."
 msgstr ""
 
 msgid "StatusChecks|Unable to update status check. Please try again."
@@ -61500,21 +61458,11 @@ msgstr ""
 msgid "WorkItem|%{usersLength} assignees"
 msgstr ""
 
-msgid "WorkItem|%{workItemType} blocks 1 item"
-msgid_plural "WorkItem|%{workItemType} blocks %{itemCount} items"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "WorkItem|%{workItemType} created"
 msgstr ""
 
 msgid "WorkItem|%{workItemType} deleted"
 msgstr ""
-
-msgid "WorkItem|%{workItemType} is blocked by 1 item"
-msgid_plural "WorkItem|%{workItemType} is blocked by %{itemCount} items"
-msgstr[0] ""
-msgstr[1] ""
 
 msgid "WorkItem|A non-confidential %{workItemType} cannot be assigned to a confidential parent %{parentWorkItemType}."
 msgstr ""
