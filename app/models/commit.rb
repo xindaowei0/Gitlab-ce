@@ -15,7 +15,6 @@ class Commit
   include ::Gitlab::Utils::StrongMemoize
   include ActsAsPaginatedDiff
   include CacheMarkdownField
-  include GlobalID::Identification
 
   participant :author
   participant :committer
@@ -324,8 +323,7 @@ class Commit
   end
 
   def parents
-    # Usage of `reject` is intentional. `compact` doesn't work here, because of BatchLoader specifics
-    @parents ||= parent_ids.map { |oid| Commit.lazy(container, oid) }.reject(&:nil?)
+    @parents ||= parent_ids.map { |oid| Commit.lazy(container, oid) }
   end
 
   def parent
@@ -645,5 +643,3 @@ class Commit
     MergeRequestsFinder.new(user, project_id: project_id).find_by(squash_commit_sha: id)
   end
 end
-
-Commit.prepend_mod_with('Projects::Commit')

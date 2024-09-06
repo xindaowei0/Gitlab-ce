@@ -45,8 +45,8 @@ Install one of the following GitLab-approved LLM models:
 | Model                                                                                                                       | Code Completion | Code Generation | Duo Chat |
 |-----------------------------------------------------------------------------------------------------------------------------|-----------------|-----------------|----------|
 | [CodeGemma 2b](https://huggingface.co/google/codegemma-2b)                                                                  | ✅               | -               | -        |
-| [CodeGemma 7b-it](https://huggingface.co/google/codegemma-7b-it) (Instruction)                                                          | -               | ✅               | -        |
-| [CodeGemma 7b-code](https://huggingface.co/google/codegemma-7b) (Code)                                                        | ✅               | -               | -        |
+| [CodeGemma 7b-it](https://huggingface.co/google/codegemma-7b-it)                                                            | -               | ✅               | -        |
+| [CodeGemma 7b](https://huggingface.co/google/codegemma-7b)                                                                  | ✅               | -               | -        |
 | [Code-Llama 13b-code](https://huggingface.co/meta-llama/CodeLlama-13b-hf)                                                   | ✅               | -               | -        |
 | [Code-Llama 13b](https://huggingface.co/meta-llama/CodeLlama-13b-Instruct-hf)                                               | -               | ✅               | -        |
 | [Codestral 22B](https://huggingface.co/mistralai/Codestral-22B-v0.1) (see [setup instructions](litellm_proxy_setup.md#example-setup-for-codestral-with-ollama)) | ✅               | ✅               | -        |
@@ -56,61 +56,15 @@ Install one of the following GitLab-approved LLM models:
 
 ### Recommended serving architectures
 
-You should use one of the following architectures:
+For Mistral, you should use one of the following architectures:
 
 - [vLLM](https://docs.vllm.ai/en/stable/)
 - [TensorRT-LLM](https://docs.mistral.ai/deployment/self-deployment/overview/)
 - [Ollama and litellm](litellm_proxy_setup.md)
 
-#### Litellm config examples for quickly getting started with Ollama
+## Step 2: Install the GitLab AI Gateway
 
-```yaml
-model_list:
-  - model_name: mistral
-    litellm_params:
-      model: ollama/mistral:latest
-      api_base: YOUR_HOSTING_SERVER
-  - model_name: mixtral
-    litellm_params:
-      model: ollama/mixtral:latest
-      api_base: YOUR_HOSTING_SERVER
-  - model_name: codegemma
-    litellm_params:
-      model: ollama/codegemma
-      api_base: YOUR_HOSTING_SERVER
-  - model_name: codestral
-    litellm_params:
-      model: ollama/codestral
-      api_base: YOUR_HOSTING_SERVER
-  - model_name: codellama
-    litellm_params:
-      model: ollama/codellama:13b
-      api_base: YOUR_HOSTING_SERVER
-  - model_name: codellama_13b_code
-    litellm_params:
-      model: ollama/codellama:code
-      api_base: YOUR_HOSTING_SERVER
-  - model_name: deepseekcoder
-    litellm_params:
-      model: ollama/deepseekcoder
-      api_base: YOUR_HOSTING_SERVER
-  - model_name: mixtral_8x22b
-    litellm_params:
-      model: ollama/mixtral:8x22b
-      api_base: YOUR_HOSTING_SERVER
-  - model_name: codegemma_2b
-    litellm_params:
-      model: ollama/codegemma:2b
-      api_base: YOUR_HOSTING_SERVER
-  - model_name: codegemma_7b
-    litellm_params:
-      model: ollama/codegemma:code
-      api_base: YOUR_HOSTING_SERVER
-```
-
-## Step 2: Install the GitLab AI Gateway via Docker or Helm chart
-
-## Install by using Docker
+### Install by using Docker
 
 Prerequisites:
 
@@ -130,7 +84,7 @@ permissions, and potentially other unknown issues. If you are trying to run on D
 for Windows, see the [getting help page](https://about.gitlab.com/get-help/) for links
 to community resources (such as IRC or forums) to seek help from other users.
 
-### Set up the volumes location
+#### Set up the volumes location
 
 Create a directory where the logs will reside on the Docker host. It can be under your user's home directory (for example
 `~/gitlab-agw`), or in a directory like `/srv/gitlab-agw`. To create that directory, run:
@@ -202,24 +156,6 @@ should open the AI Gateway API documentation.
    CLOUD_CONNECTOR_SELF_SIGN_TOKENS=1
    ```
 
-1. Where your GitLab instance is installed, [run the following Rake task](../../raketasks/index.md) to activate GitLab Duo features:
-
-   ```shell
-   sudo gitlab-rake gitlab:duo:enable_feature_flags
-   ```
-
-1. [Start a GitLab Rails console](../feature_flags.md#start-the-gitlab-rails-console):
-
-   ```shell
-   sudo gitlab-rails console
-   ```
-
-   In the console, enable the `ai_custom_model` feature flag:
-
-   ```shell
-   feature.enable(:ai_custom_model)
-   ```
-
 1. After you've set up the environment variables, run the image. For example:
 
    ```shell
@@ -239,7 +175,7 @@ should open the AI Gateway API documentation.
 After starting the container, visit `gitlab-aigw.example.com`. It might take
 a while before the Docker container starts to respond to queries.
 
-### Upgrade the AI Gateway Docker image
+## Upgrade the AI Gateway
 
 To upgrade the AI Gateway, download the newest Docker image tag.
 
@@ -268,115 +204,6 @@ To upgrade the AI Gateway, download the newest Docker image tag.
    ```
 
 1. Ensure that the environment variables are all set correctly
-
-## Install by using the AI Gateway Helm chart
-
-### Prerequisites
-
-To complete this guide, you must have the following:
-
-- A domain you own, that you can add a DNS record to.
-- A Kubernetes cluster.
-- A working installation of `kubectl`.
-- A working installation of Helm, version v3.11.0 or later.
-
-For more information, see [Test the GitLab chart on GKE or EKS](https://docs.gitlab.com/charts/quickstart/index.html).
-
-#### Add the AI Gateway Helm repository
-
-Add the AI Gateway Helm repository to Helm’s configuration:
-
-```shell
-helm repo add ai-gateway \
-https://gitlab.com/api/v4/projects/gitlab-org%2fcharts%2fai-gateway-helm-chart/packages/helm/devel
-```
-
-#### Install the AI Gateway
-
-1. Create the `ai-gateway` namespace:
-
-   ```shell
-   kubectl create namespace ai-gateway
-   ```
-
-1. Generate the certificate for the domain where you plan to expose the AI Gateway.
-1. Create the TLS secret in the previously created namespace:
-
-   ```shell
-   kubectl -n ai-gateway create secret tls ai-gateway-tls --cert="<path_to_cert>" --key="<path_to_cert_key>"
-   ```
-
-1. For the AI Gateway to access the API, it must know where the GitLab instance
-is located. To do this, set the `gitlab.url` and
-`gitlab.apiUrl` together with the `ingress.hosts` and `ingress.tls` values as follows:
-
-   ```shell
-   helm repo add ai-gateway \
-     https://gitlab.com/api/v4/projects/gitlab-org%2fcharts%2fai-gateway-helm-chart/packages/helm/devel
-   helm repo update
-
-   helm upgrade --install ai-gateway \
-     ai-gateway/ai-gateway \
-     --version 0.1.1 \
-     --namespace=ai-gateway \
-     --set="gitlab.url=https://<your_gitlab_domain>" \
-     --set="gitlab.apiUrl=https://<your_gitlab_domain>/api/v4/" \
-     --set "ingress.enabled=true" \
-     --set "ingress.hosts[0].host=<your_gateway_domain>" \
-     --set "ingress.hosts[0].paths[0].path=/" \
-     --set "ingress.hosts[0].paths[0].pathType=ImplementationSpecific" \
-     --set "ingress.tls[0].secretName=ai-gateway-tls" \
-     --set "ingress.tls[0].hosts[0]=<your_gateway_domain>" \
-     --set="ingress.className=nginx" \
-     --timeout=300s --wait --wait-for-jobs
-   ```
-
-This step can take will take a few seconds in order for all resources to be allocated and the AI Gateway to start.
-
-Wait for your pods to get up and running:
-
-```shell
-kubectl wait pod \
-  --all \
-  --for=condition=Ready \
-  --namespace=ai-gateway \
-  --timeout=300s
-```
-
-When it's done, you can proceed with setting up your IP ingresses and DNS records.
-
-#### Installation steps in the GitLab instance
-
-1. For the GitLab instance to know where AI Gateway is located so it can access
-   the gateway, set the environment variable `AI_GATEWAY_URL` inside your GitLab
-   instance environment variables:
-
-   ```shell
-   AI_GATEWAY_URL=https://<your_ai_gitlab_domain>
-   CLOUD_CONNECTOR_SELF_SIGN_TOKENS=1
-   ```
-
-1. Where your GitLab instance is installed, [run the following Rake task](../../raketasks/index.md) to activate GitLab Duo features:
-
-   ```shell
-   sudo gitlab-rake gitlab:duo:enable_feature_flags
-   ```
-
-1. [Start a GitLab Rails console](../feature_flags.md#start-the-gitlab-rails-console):
-
-   ```shell
-   sudo gitlab-rails console
-   ```
-
-   In the console, enable the `ai_custom_model` feature flag:
-
-   ```shell
-   Feature.enable(:ai_custom_model)
-   ```
-
-   Exit your console.
-
-With those steps completed, your Helm chart installation is complete.
 
 ## Alternative installation methods
 

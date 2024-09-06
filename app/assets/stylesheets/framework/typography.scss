@@ -80,16 +80,6 @@
     margin-bottom: $gl-padding;
   }
 
-  // Shift the anchor link for a heading inside a details summary to the left
-  // to make room for the summary toggle
-  details summary {
-    h1, h2, h3, h4, h5, h6 {
-      a.anchor {
-        margin-left: -2rem;
-      }
-    }
-  }
-
   summary > * {
     display: inline-block;
     margin-bottom: 0;
@@ -107,7 +97,12 @@
   }
 
   mark {
-    @include str-highlighted;
+    background-color: var(--orange-100);
+    box-shadow: 0 0 0 $gl-spacing-scale-1 var(--orange-100);
+    color: var(--gl-text-color-default);
+    padding: 0;
+    position: relative;
+    z-index: -1;
   }
 
   h1 {
