@@ -4,7 +4,7 @@ module PartitionedTable
   extend ActiveSupport::Concern
 
   class_methods do
-    attr_reader :partitioning_strategy
+    attr_reader :partitioning_strategy, :partitions_retention
 
     PARTITIONING_STRATEGIES = {
       monthly: Gitlab::Database::Partitioning::MonthlyStrategy,
@@ -13,10 +13,22 @@ module PartitionedTable
       int_range: Gitlab::Database::Partitioning::IntRangeStrategy
     }.freeze
 
+    # Declares partitioning strategy.
+    # You should also register your model via Gitlab::Database::Partitioning.register_models
     def partitioned_by(partitioning_key, strategy:, **kwargs)
       strategy_class = PARTITIONING_STRATEGIES[strategy.to_sym] || raise(ArgumentError, "Unknown partitioning strategy: #{strategy}")
 
       @partitioning_strategy = strategy_class.new(self, partitioning_key, **kwargs)
+    end
+
+    # Partition retention period for monthly strategy
+    # @param value integer number of months to store
+    def partitions_retention=(value)
+      unless partitioning_strategy.is_a?(PARTITIONING_STRATEGIES[:monthly])
+        raise 'Only monthly partition strategy is supported'
+      end
+
+      @partitions_retention = value
     end
 
     # This PR assigns auto populated columns: https://github.com/rails/rails/pull/48241
