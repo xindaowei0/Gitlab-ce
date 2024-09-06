@@ -130,17 +130,6 @@ see [Packaged PostgreSQL deployed in an HA/Geo Cluster](https://docs.gitlab.com/
   | 16.10                   |  16.10.0 - 16.10.6      | 16.10.7  |
   | 16.11                   |  16.11.0 - 16.11.3      | 16.11.4  |
 
-- In GitLab 16.11 through GitLab 17.2, a missing PostgreSQL index can cause high CPU usage, slow job artifact verification progress, and slow or timed out Geo metrics status updates. The index was added in GitLab 17.3. To manually add the index, see [Geo Troubleshooting - High CPU usage on primary during job artifact verification](../../administration/geo/replication/troubleshooting/common.md#high-cpu-usage-on-primary-during-object-verification).
-
-  **Affected releases**:
-
-  | Affected minor releases | Affected patch releases | Fixed in |
-  | ----------------------- | ----------------------- | -------- |
-  | 16.11                   |  All                    | None     |
-  | 17.0                    |  All                    | None     |
-  | 17.1                    |  All                    | None     |
-  | 17.2                    |  All                    | None     |
-
 ## 16.10.0
 
 You might encounter the following error while upgrading to GitLab 16.10 or later:
@@ -1247,7 +1236,7 @@ date set at one year from the date of upgrade.
 Before this automatic expiry date is applied, you should do the following to minimize disruption:
 
 1. [Identify any access tokens without an expiration date](../../security/tokens/token_troubleshooting.md#find-tokens-with-no-expiration-date).
-1. [Give those tokens an expiration date](../../security/tokens/token_troubleshooting.md#extend-token-lifetime).
+1. [Give those tokens an expiration date](../../security/tokens/index.md#extend-token-lifetime).
 
 For more information, see the:
 
@@ -1298,13 +1287,13 @@ To protect against configuration mistakes, temporarily disable repository verifi
 
 1. If you're running Gitaly Cluster, ensure repository verification is disabled on all Praefect nodes.
    Configure `verification_interval: 0`, and apply with `gitlab-ctl reconfigure`.
-1. To apply the new structure to your configuration:
-   1. Replace the `...` with the value from the old key.
-   1. When configuring `storage` to replace `git_data_dirs`, **append `/repositories` to value of `path`** as documented below. If
-      you don't complete this step, your Git repositories are inaccessible until the configuration is fixed. This
-      misconfiguration can cause metadata deletion.
-   1. Skip any keys you haven't configured a value for previously.
-   1. Recommended. Include a trailing comma for all hash keys so the hash remains valid when keys are re-ordered or additional keys are added.
+1. When applying the new structure to your configuration
+   - Replace the `...` with the value from the old key.
+   - When configuring `storage` to replace `git_data_dirs`, **you must append `repositories` to the path** as documented below.
+     If you miss this out your Git repositories are inaccessible until the configuration is fixed.
+     This misconfiguration can cause metadata deletion, and is the reason for disabling repository verification.
+   - Skip any keys you haven't configured a value for previously.
+   - Recommended. Include a trailing comma for all hash keys so the hash remains valid when keys are re-ordered or additional keys are added.
 1. Apply the change with `gitlab-ctl reconfigure`.
 1. Test Git repository functionality in GitLab.
 1. Remove the old keys from the configuration once migrated, and then re-run `gitlab-ctl reconfigure`.
@@ -1312,9 +1301,6 @@ To protect against configuration mistakes, temporarily disable repository verifi
    by removing `verification_interval: 0`.
 
 The new structure is documented below with the old keys described in a comment above the new keys.
-
-WARNING:
-Double check your update to `storage`. You must append `/repositories` to the value of `path`.
 
 ```ruby
 gitaly['configuration'] = {

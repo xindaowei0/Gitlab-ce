@@ -4,14 +4,18 @@ class RevertRemoveProjectsSecurityTrainingsProjectIdFk < Gitlab::Database::Migra
   milestone '17.4'
   disable_ddl_transaction!
 
-  # Migration was set to succesful due to issue with foreign key validation when
-  # loose foreign key records were unprocessed. Will be reattempted in a new migraiton.
+  FOREIGN_KEY_NAME = "fk_rails_f80240fae0"
 
   def up
-    # No-op.
+    add_concurrent_foreign_key(:security_trainings, :projects,
+      name: FOREIGN_KEY_NAME, column: :project_id,
+      target_column: :id, on_delete: :cascade)
   end
 
   def down
-    # No-op
+    with_lock_retries do
+      remove_foreign_key_if_exists(:security_trainings, :projects,
+        name: FOREIGN_KEY_NAME, reverse_lock_order: true)
+    end
   end
 end

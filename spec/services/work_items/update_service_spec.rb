@@ -332,7 +332,7 @@ RSpec.describe WorkItems::UpdateService, feature_category: :team_planning do
       let(:supported_widgets) do
         [
           { klass: WorkItems::Callbacks::Description, callback: :after_initialize },
-          { klass: WorkItems::Callbacks::Hierarchy, callback: :after_update }
+          { klass: WorkItems::Widgets::HierarchyService::UpdateService, callback: :before_update_in_transaction, params: { parent: parent } }
         ]
       end
     end

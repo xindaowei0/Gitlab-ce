@@ -264,10 +264,6 @@ module MergeRequestsHelper
     { identity_verification_required: 'false' }
   end
 
-  def merge_request_dashboard_enabled?(current_user)
-    current_user.merge_request_dashboard_enabled? && !current_page?(merge_requests_search_dashboard_path)
-  end
-
   private
 
   def review_requested_merge_requests_count
@@ -358,9 +354,12 @@ module MergeRequestsHelper
     { new_comment_template_paths: new_comment_template_paths(@project.group, @project).to_json }
   end
 
-  def merge_request_dashboard_data(current_user)
+  def merge_request_dashboard_enabled?(current_user)
+    current_user.merge_request_dashboard_enabled?
+  end
+
+  def merge_request_dashboard_data
     {
-      switch_dashboard_path: merge_request_dashboard_enabled?(current_user) ? merge_requests_search_dashboard_path : merge_requests_dashboard_path,
       lists: [
         {
           title: _('Returned to you'),
@@ -415,18 +414,6 @@ module MergeRequestsHelper
         }
       ]
     }
-  end
-
-  def diffs_stream_url(merge_request, offset, diff_view)
-    return if offset > merge_request.diffs_for_streaming.diff_files.count
-
-    diffs_stream_namespace_project_merge_request_path(
-      id: merge_request.iid,
-      project_id: merge_request.project.to_param,
-      namespace_id: merge_request.project.namespace.to_param,
-      offset: offset,
-      view: diff_view
-    )
   end
 end
 

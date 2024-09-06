@@ -47,11 +47,6 @@ domains:
       - insider_threat
       - instance_resiliency
 
-  AppConfig:
-    description: Top-level configuration at the GitLab instance level
-    feature_categories:
-      - settings
-
   AuditEvents:
     description:
     feature_categories:
@@ -115,6 +110,11 @@ domains:
     description:
     feature_categories:
       - container_registry
+
+  DependencyManagement:
+    description:
+    feature_categories:
+      - dependency_management
 
   DependencyProxy:
     description: Dependency Proxy for container images.
@@ -282,7 +282,6 @@ domains:
       - security_policy_management
       - software_composition_analysis
       - static_application_security_testing
-      - secret_detection
 
   ServiceDesk:
     description:
