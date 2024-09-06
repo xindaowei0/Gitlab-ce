@@ -15625,6 +15625,9 @@ msgstr ""
 msgid "Copy issue URL to clipboard"
 msgstr ""
 
+msgid "Copy item URL"
+msgstr ""
+
 msgid "Copy key"
 msgstr ""
 
@@ -30756,9 +30759,6 @@ msgstr ""
 msgid "Jobs|Jobs are the building blocks of a GitLab CI/CD pipeline. Each job has a specific task, like testing code. To set up jobs in a CI/CD pipeline, add a CI/CD configuration file to your project."
 msgstr ""
 
-msgid "Jobs|No jobs to show"
-msgstr ""
-
 msgid "Jobs|Raw text search is not currently supported for the jobs filtered search feature. Please use the available search tokens."
 msgstr ""
 
@@ -37712,9 +37712,6 @@ msgstr ""
 msgid "Open evidence JSON in new tab"
 msgstr ""
 
-msgid "Open full view"
-msgstr ""
-
 msgid "Open in Gitpod"
 msgstr ""
 
@@ -37722,6 +37719,9 @@ msgid "Open in Web IDE"
 msgstr ""
 
 msgid "Open in file view"
+msgstr ""
+
+msgid "Open in full page"
 msgstr ""
 
 msgid "Open in your IDE"
