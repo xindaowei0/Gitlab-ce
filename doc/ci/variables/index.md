@@ -492,8 +492,6 @@ variables:
   SA_PASSWORD_YAML_FILE: $SA_PASSWORD_UI
 ```
 
-The re-assigned variable cannot have the same name as the original variable. Otherwise it does not get expanded.
-
 ### Pass an environment variable to another job
 
 You can create a new environment variable in a job, and pass it to another job
@@ -566,7 +564,7 @@ test-job1:
   script:
     - echo "$BUILD_VERSION"  # Output is: 'v1.0.0'
   dependencies:
-    - build-job1
+    - build
 
 test-job2:
   stage: test
