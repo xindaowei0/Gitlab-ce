@@ -120,6 +120,7 @@ class UserPreference < ApplicationRecord
     # If we don't ignore the default organization id below then all users need to have their corresponding entry
     # with default organization id as organization id in the `organization_users` table.
     # Otherwise, the user won't be able to set the default organization as the home organization.
+    return if home_organization.nil?
     return if home_organization.default?
     return if home_organization.user?(user)
 

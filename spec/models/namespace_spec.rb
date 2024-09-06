@@ -11,6 +11,7 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
   let_it_be(:project_sti_name) { Namespaces::ProjectNamespace.sti_name }
   let_it_be(:user_sti_name) { Namespaces::UserNamespace.sti_name }
 
+  let_it_be(:organization) { create(:organization) }
   let!(:namespace) { create(:namespace, :with_namespace_settings) }
   let(:gitlab_shell) { Gitlab::Shell.new }
   let(:repository_storage) { 'default' }
@@ -837,8 +838,8 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     end
 
     context 'when made a child group' do
-      let!(:namespace) { create(:group) }
-      let!(:parent_namespace) { create(:group, children: [namespace]) }
+      let!(:namespace) { create(:group, organization: organization) }
+      let!(:parent_namespace) { create(:group, children: [namespace], organization: organization) }
 
       it 'returns database value' do
         expect(namespace.traversal_ids).to eq [parent_namespace.id, namespace.id]
@@ -846,9 +847,9 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     end
 
     context 'when root_ancestor changes' do
-      let(:old_root) { create(:group) }
-      let(:namespace) { create(:group, parent: old_root) }
-      let(:new_root) { create(:group) }
+      let(:old_root) { create(:group, organization: organization) }
+      let(:namespace) { create(:group, parent: old_root, organization: organization) }
+      let(:new_root) { create(:group, organization: organization) }
 
       it 'resets root_ancestor memo' do
         expect(namespace.root_ancestor).to eq old_root
@@ -908,8 +909,8 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
   end
 
   context 'traversal_ids on update' do
-    let(:namespace1) { create(:group) }
-    let(:namespace2) { create(:group) }
+    let(:namespace1) { create(:group, organization: organization) }
+    let(:namespace2) { create(:group, organization: organization) }
 
     context 'when parent_id is changed' do
       subject { namespace1.update!(parent: namespace2) }
@@ -949,7 +950,7 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
   end
 
   describe "after_commit :expire_child_caches" do
-    let(:namespace) { create(:group) }
+    let(:namespace) { create(:group, organization: organization) }
 
     it "expires the child caches when updated" do
       child_1 = create(:group, parent: namespace, updated_at: 1.week.ago)
@@ -983,7 +984,8 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     it "expires on parent changes" do
       expect(namespace).to receive(:expire_child_caches).once
 
-      namespace.update!(parent: create(:group))
+      parent = create(:group, organization: organization)
+      namespace.update!(parent: parent)
     end
 
     it "doesn't expire on other field changes" do
@@ -1165,8 +1167,8 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     end
 
     context 'for a sub-group' do
-      let(:parent_namespace) { create(:group) }
-      let(:project_namespace) { create(:group, parent: parent_namespace) }
+      let(:parent_namespace) { create(:group, organization: organization) }
+      let(:project_namespace) { create(:group, parent: parent_namespace, organization: organization) }
 
       it { is_expected.to be_nil }
     end
@@ -1832,10 +1834,10 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
 
     context 'when a group is transferred into a root group' do
       context 'when the root group "Share with group lock" is enabled' do
-        let(:root_group) { create(:group, share_with_group_lock: true) }
+        let(:root_group) { create(:group, organization: organization, share_with_group_lock: true) }
 
         context 'when the subgroup "Share with group lock" is enabled' do
-          let(:subgroup) { create(:group, share_with_group_lock: true) }
+          let(:subgroup) { create(:group, organization: organization, share_with_group_lock: true) }
 
           it 'the subgroup "Share with group lock" does not change' do
             subgroup.parent = root_group
@@ -1846,7 +1848,7 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
         end
 
         context 'when the subgroup "Share with group lock" is disabled' do
-          let(:subgroup) { create(:group) }
+          let(:subgroup) { create(:group, organization: organization) }
 
           it 'the subgroup "Share with group lock" becomes enabled' do
             subgroup.parent = root_group
@@ -1858,10 +1860,10 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
       end
 
       context 'when the root group "Share with group lock" is disabled' do
-        let(:root_group) { create(:group) }
+        let(:root_group) { create(:group, organization: organization) }
 
         context 'when the subgroup "Share with group lock" is enabled' do
-          let(:subgroup) { create(:group, share_with_group_lock: true) }
+          let(:subgroup) { create(:group, organization: organization, share_with_group_lock: true) }
 
           it 'the subgroup "Share with group lock" does not change' do
             subgroup.parent = root_group
@@ -1872,7 +1874,7 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
         end
 
         context 'when the subgroup "Share with group lock" is disabled' do
-          let(:subgroup) { create(:group) }
+          let(:subgroup) { create(:group, organization: organization) }
 
           it 'the subgroup "Share with group lock" does not change' do
             subgroup.parent = root_group
@@ -2030,8 +2032,8 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
 
     context 'when a parent is assigned to a group with no previous parent' do
       it 'returns the path before last save' do
-        group = create(:group, parent: nil)
-        parent = create(:group)
+        group = create(:group, organization: organization, parent: nil)
+        parent = create(:group, organization: organization)
 
         group.update!(parent: parent)
 
@@ -2041,8 +2043,8 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
 
     context 'when a parent is removed from the group' do
       it 'returns the parent full path' do
-        parent = create(:group)
-        group = create(:group, parent: parent)
+        parent = create(:group, organization: organization)
+        group = create(:group, organization: organization, parent: parent)
 
         group.update!(parent: nil)
 
@@ -2052,9 +2054,9 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
 
     context 'when changing parents' do
       it 'returns the previous parent full path' do
-        parent = create(:group)
-        group = create(:group, parent: parent)
-        new_parent = create(:group)
+        parent = create(:group, organization: organization)
+        group = create(:group, organization: organization, parent: parent)
+        new_parent = create(:group, organization: organization)
 
         group.update!(parent: new_parent)
 
@@ -2091,15 +2093,15 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     let(:instance_autodevops_status) { Gitlab::CurrentSettings.auto_devops_enabled? }
 
     context 'when namespace.auto_devops_enabled is not set' do
-      let(:group) { create(:group) }
+      let(:group) { create(:group, organization: organization) }
 
       it 'returns the config values using the instance setting' do
         expect(group.first_auto_devops_config).to eq({ scope: :instance, status: instance_autodevops_status })
       end
 
       context 'when namespace does not have auto_deveops enabled but has a parent' do
-        let!(:parent) { create(:group, auto_devops_enabled: true) }
-        let!(:group) { create(:group, parent: parent) }
+        let!(:parent) { create(:group, organization: organization, auto_devops_enabled: true) }
+        let!(:group) { create(:group, organization: organization, parent: parent) }
 
         it 'returns the first_auto_devops_config of the parent' do
           expect(parent).to receive(:first_auto_devops_config).and_call_original
@@ -2116,7 +2118,7 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     end
 
     context 'when namespace.auto_devops_enable is set' do
-      let(:group) { create(:group, auto_devops_enabled: false) }
+      let(:group) { create(:group, organization: organization, auto_devops_enabled: false) }
 
       it 'returns the correct config values' do
         expect(group.first_auto_devops_config).to eq({ scope: :group, status: false })
@@ -2346,8 +2348,8 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     context 'with a parent' do
       context 'when namespace is a group' do
         context 'when parent has shared runners disabled' do
-          let(:parent) { create(:group, :shared_runners_disabled) }
-          let(:group) { build(:group, shared_runners_enabled: true, parent_id: parent.id) }
+          let(:parent) { create(:group, :shared_runners_disabled, organization: organization) }
+          let(:group) { build(:group, organization: organization, shared_runners_enabled: true, parent_id: parent.id) }
 
           it 'is invalid' do
             expect(group).to be_invalid
@@ -2356,8 +2358,8 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
         end
 
         context 'when parent has shared runners disabled but allows override' do
-          let(:parent) { create(:group, :shared_runners_disabled_and_overridable) }
-          let(:group) { build(:group, shared_runners_enabled: true, parent_id: parent.id) }
+          let(:parent) { create(:group, :shared_runners_disabled_and_overridable, organization: organization) }
+          let(:group) { build(:group, organization: organization, shared_runners_enabled: true, parent_id: parent.id) }
 
           it 'is valid' do
             expect(group).to be_valid
@@ -2365,8 +2367,8 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
         end
 
         context 'when parent has shared runners enabled' do
-          let(:parent) { create(:group, shared_runners_enabled: true) }
-          let(:group) { build(:group, shared_runners_enabled: true, parent_id: parent.id) }
+          let(:parent) { create(:group, organization: organization, shared_runners_enabled: true) }
+          let(:group) { build(:group, organization: organization, shared_runners_enabled: true, parent_id: parent.id) }
 
           it 'is valid' do
             expect(group).to be_valid
@@ -2403,8 +2405,8 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
 
       context 'with a parent' do
         context 'when parent does not allow shared runners' do
-          let(:parent) { create(:group, :shared_runners_disabled) }
-          let(:group) { build(:group, :shared_runners_disabled_and_overridable, parent_id: parent.id) }
+          let(:parent) { create(:group, :shared_runners_disabled, organization: organization) }
+          let(:group) { build(:group, :shared_runners_disabled_and_overridable, organization: organization, parent_id: parent.id) }
 
           it 'is invalid' do
             expect(group).to be_invalid
@@ -2413,8 +2415,8 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
         end
 
         context 'when parent allows shared runners and setting to true' do
-          let(:parent) { create(:group, shared_runners_enabled: true) }
-          let(:group) { build(:group, :shared_runners_disabled_and_overridable, parent_id: parent.id) }
+          let(:parent) { create(:group, organization: organization, shared_runners_enabled: true) }
+          let(:group) { build(:group, :shared_runners_disabled_and_overridable, organization: organization, parent_id: parent.id) }
 
           it 'is valid' do
             expect(group).to be_valid
@@ -2422,8 +2424,8 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
         end
 
         context 'when parent allows shared runners and setting to false' do
-          let(:parent) { create(:group, shared_runners_enabled: true) }
-          let(:group) { build(:group, :shared_runners_disabled, allow_descendants_override_disabled_shared_runners: false, parent_id: parent.id) }
+          let(:parent) { create(:group, organization: organization, shared_runners_enabled: true) }
+          let(:group) { build(:group, :shared_runners_disabled, organization: organization, allow_descendants_override_disabled_shared_runners: false, parent_id: parent.id) }
 
           it 'is valid' do
             expect(group).to be_valid
@@ -2480,10 +2482,10 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
   end
 
   context 'Namespaces::SyncEvent' do
-    let!(:namespace) { create(:group) }
+    let!(:namespace) { create(:group, organization: organization) }
 
-    let_it_be(:new_namespace1) { create(:group) }
-    let_it_be(:new_namespace2) { create(:group) }
+    let_it_be(:new_namespace1) { create(:group, organization: organization) }
+    let_it_be(:new_namespace2) { create(:group, organization: organization) }
 
     context 'when creating the namespace' do
       it 'creates a namespaces_sync_event record' do
@@ -2507,8 +2509,9 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
       end
 
       it 'creates a namespaces_sync_event for the parent and all the descendent namespaces' do
-        children_namespaces = create_list(:group, 2, parent_id: namespace.id)
-        grand_children_namespaces = create_list(:group, 2, parent_id: children_namespaces.first.id)
+        children_namespaces = create_list(:group, 2, parent_id: namespace.id, organization: organization)
+        grand_children_namespaces = create_list(:group, 2, parent_id: children_namespaces.first.id, organization:
+                                                organization)
         expect(Namespaces::ProcessSyncEventsWorker).to receive(:perform_async).exactly(:once)
         Namespaces::SyncEvent.delete_all
 

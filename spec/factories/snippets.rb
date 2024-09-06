@@ -50,8 +50,8 @@ FactoryBot.define do
   end
 
   factory :personal_snippet, parent: :snippet, class: :PersonalSnippet do
+    organization
     author { association(:author, :with_namespace) }
-    organization { association :organization, :default }
     project { nil }
 
     trait :secret do

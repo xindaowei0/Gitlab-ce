@@ -93,13 +93,12 @@ RSpec.describe Snippet, feature_category: :source_code_management do
         end
 
         it 'is valid when content is smaller than the limit' do
-          snippet = build(:personal_snippet, content: 'Valid Content')
-
+          snippet = build(:snippet, content: 'Valid Content')
           expect(snippet).to be_valid
         end
 
         it 'raises error when content is bigger than setting limit' do
-          snippet = build(:personal_snippet, content: 'This is an invalid content')
+          snippet = build(:snippet, content: 'This is an invalid content')
 
           aggregate_failures do
             expect(snippet).not_to be_valid
@@ -132,13 +131,13 @@ RSpec.describe Snippet, feature_category: :source_code_management do
 
       context 'with new snippets' do
         it 'is valid when description is smaller than the limit' do
-          snippet = build(:personal_snippet, description: 'Valid Desc')
+          snippet = build(:snippet, description: 'Valid Desc')
 
           expect(snippet).to be_valid
         end
 
         it 'raises error when description is bigger than setting limit' do
-          snippet = build(:personal_snippet, description: invalid_description)
+          snippet = build(:snippet, description: invalid_description)
 
           aggregate_failures do
             expect(snippet).not_to be_valid

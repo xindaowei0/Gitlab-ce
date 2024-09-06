@@ -252,7 +252,8 @@ RSpec.describe User, feature_category: :user_profile do
 
     describe 'organizations association' do
       it 'does not create a cross-database query' do
-        user = create(:user)
+        org_user = create(:organization_user)
+        user = org_user.user
 
         with_cross_joins_prevented do
           expect(user.organizations.count).to eq(1)
@@ -5453,8 +5454,9 @@ RSpec.describe User, feature_category: :user_profile do
     end
 
     context 'with personal project runner in an owned group in an owned namespace and a group runner in that group' do
-      let!(:namespace) { create(:user_namespace, owner: user) }
-      let!(:group) { create(:group) }
+      let!(:organization) { create(:organization) }
+      let!(:namespace) { create(:user_namespace, owner: user, organization: organization) }
+      let!(:group) { create(:group, organization: organization) }
       let!(:group_runner) { create(:ci_runner, :group, groups: [group]) }
       let!(:project) { create(:project, namespace: namespace, group: group) }
       let!(:runner) { create(:ci_runner, :project, projects: [project]) }
@@ -5467,8 +5469,9 @@ RSpec.describe User, feature_category: :user_profile do
     end
 
     context 'with personal project runner in an owned namespace, an owned group, a subgroup and a group runner in that subgroup' do
-      let!(:namespace) { create(:user_namespace, owner: user) }
-      let!(:group) { create(:group) }
+      let!(:organization) { create(:organization) }
+      let!(:namespace) { create(:user_namespace, owner: user, organization: organization) }
+      let!(:group) { create(:group, organization: organization) }
       let!(:subgroup) { create(:group, parent: group) }
       let!(:group_runner) { create(:ci_runner, :group, groups: [subgroup]) }
       let!(:project) { create(:project, namespace: namespace, group: group) }
