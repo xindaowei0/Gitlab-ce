@@ -416,7 +416,7 @@ export default {
       },
     },
     showDuoSettings() {
-      return this.licensedAiFeaturesAvailable;
+      return this.licensedAiFeaturesAvailable && this.glFeatures.aiSettingsVueProject;
     },
   },
 
