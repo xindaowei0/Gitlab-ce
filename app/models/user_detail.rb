@@ -16,6 +16,7 @@ class UserDetail < ApplicationRecord
   validates :bio, length: { maximum: 255 }, allow_blank: true
 
   DEFAULT_FIELD_LENGTH = 500
+  PIPL_COMPLIANCE_ACCESS_LIMIT = 60
 
   # specification for bluesky identifier https://web.plc.directory/spec/v0.1/did-plc
   BLUESKY_VALIDATION_REGEX = /
@@ -67,6 +68,10 @@ class UserDetail < ApplicationRecord
       value = self[attr]
       self[attr] = Sanitize.clean(value).gsub('&amp;', '&') if value.present?
     end
+  end
+
+  def remaining_pipl_access_days
+    (pipl_compliance_email_sent_at.to_date + 60.days) - Date.current
   end
 
   private
