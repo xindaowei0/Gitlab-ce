@@ -100,11 +100,11 @@ IPv6 address. If you don't have IPv6, you can omit the `AAAA` record.
 #### For namespace in URL path, without wildcard DNS
 
 DETAILS:
-**Status:** Beta
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/17584) as an [experiment](../../policy/experiment-beta-support.md) in GitLab 16.7.
 > - [Moved](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/148621) to [beta](../../policy/experiment-beta-support.md) in GitLab 16.11.
 > - [Changed](https://gitlab.com/gitlab-org/gitlab-pages/-/issues/1111) implementation from NGINX to the GitLab Pages codebase in GitLab 17.2.
+> - [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/483365) to [GA](../../policy/experiment-beta-support.md) in GitLab 17.4.
 
 FLAG:
 On self-managed GitLab, by default this feature is available.
@@ -199,11 +199,11 @@ Watch the [video tutorial](https://youtu.be/dD8c7WNcc6s) for this configuration.
 ### Pages domain without wildcard DNS
 
 DETAILS:
-**Status:** Beta
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/17584) as an [experiment](../../policy/experiment-beta-support.md) in GitLab 16.7.
 > - [Moved](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/148621) to [beta](../../policy/experiment-beta-support.md) in GitLab 16.11.
 > - [Changed](https://gitlab.com/gitlab-org/gitlab-pages/-/issues/1111) implementation from NGINX to the GitLab Pages codebase in GitLab 17.2.
+> - [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/483365) to [GA](../../policy/experiment-beta-support.md) in GitLab 17.4.
 
 FLAG:
 On self-managed GitLab, by default this feature is available.
@@ -290,11 +290,11 @@ then run `gitlab-ctl reconfigure`. For more information, read
 ### Pages domain with TLS support, without wildcard DNS
 
 DETAILS:
-**Status:** Beta
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/17584) as an [experiment](../../policy/experiment-beta-support.md) in GitLab 16.7.
 > - [Moved](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/148621) to [beta](../../policy/experiment-beta-support.md) in GitLab 16.11.
 > - [Changed](https://gitlab.com/gitlab-org/gitlab-pages/-/issues/1111) implementation from NGINX to the GitLab Pages codebase in GitLab 17.2.
+> - [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/483365) to [GA](../../policy/experiment-beta-support.md) in GitLab 17.4.
 
 FLAG:
 On self-managed GitLab, by default this feature is available.
