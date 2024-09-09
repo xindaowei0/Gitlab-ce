@@ -47,6 +47,8 @@ module QA
         end
 
         def register!
+          return if running?
+
           command = <<~CMD.tr("\n", ' ')
             docker run -d --rm
             --network #{network}
