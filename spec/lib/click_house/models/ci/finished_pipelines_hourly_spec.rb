@@ -37,6 +37,23 @@ RSpec.describe ClickHouse::Models::Ci::FinishedPipelinesHourly, feature_category
     end
   end
 
+  describe '#within_dates' do
+    it 'builds the correct SQL' do
+      from_time = 1.hour.ago
+      to_time = Time.current
+
+      expected_sql = <<~SQL.lines(chomp: true).join(' ')
+        SELECT * FROM "ci_finished_pipelines_hourly"
+        WHERE "ci_finished_pipelines_hourly"."started_at_bucket" >= toDateTime64('#{from_time.utc.strftime('%Y-%m-%d %H:%M:%S')}', 6, 'UTC')
+        AND "ci_finished_pipelines_hourly"."started_at_bucket" < toDateTime64('#{to_time.utc.strftime('%Y-%m-%d %H:%M:%S')}', 6, 'UTC')
+      SQL
+
+      result_sql = instance.within_dates(from_time, to_time).to_sql
+
+      expect(result_sql.strip).to eq(expected_sql.strip)
+    end
+  end
+
   describe '#group_by_status' do
     it 'builds the correct SQL' do
       expected_sql = <<~SQL.lines(chomp: true).join(' ')
@@ -96,14 +113,24 @@ RSpec.describe ClickHouse::Models::Ci::FinishedPipelinesHourly, feature_category
 
   describe 'method chaining' do
     it 'builds the correct SQL with chained methods' do
+      from_time = 1.hour.ago
+      to_time = Time.current
+
       expected_sql = <<~SQL.lines(chomp: true).join(' ')
         SELECT "ci_finished_pipelines_hourly"."status" FROM "ci_finished_pipelines_hourly"
         WHERE "ci_finished_pipelines_hourly"."path" = '#{path}'
+        AND "ci_finished_pipelines_hourly"."started_at_bucket" >= toDateTime64('#{from_time.utc.strftime('%Y-%m-%d %H:%M:%S')}', 6, 'UTC')
+        AND "ci_finished_pipelines_hourly"."started_at_bucket" < toDateTime64('#{to_time.utc.strftime('%Y-%m-%d %H:%M:%S')}', 6, 'UTC')
         AND "ci_finished_pipelines_hourly"."status" IN ('failed', 'success')
         GROUP BY "ci_finished_pipelines_hourly"."status"
       SQL
 
-      result_sql = instance.for_project(project).select(:status).by_status(%i[failed success]).group_by_status.to_sql
+      result_sql = instance
+        .for_project(project)
+        .select(:status)
+        .within_dates(from_time, to_time)
+        .by_status(%i[failed success])
+        .group_by_status.to_sql
 
       expect(result_sql.strip).to eq(expected_sql.strip)
     end

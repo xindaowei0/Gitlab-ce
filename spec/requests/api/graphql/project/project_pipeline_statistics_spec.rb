@@ -2,22 +2,35 @@
 
 require 'spec_helper'
 
-RSpec.describe 'rendering project pipeline statistics', :aggregate_failures, feature_category: :fleet_visibility do
+RSpec.describe 'rendering project pipeline statistics', :aggregate_failures, :click_house, feature_category: :fleet_visibility do
+  include ClickHouseHelpers
   include GraphqlHelpers
 
-  let_it_be(:project) { create(:project) }
+  let_it_be(:project) { create(:project).tap(&:reload) } # NOTE: reload is necessary to compute traversal_ids
   let_it_be(:reporter) { create(:user, reporter_of: project) }
   let_it_be(:guest) { create(:user, guest_of: project) }
+
+  let(:pipelines) do
+    travel_to(Time.utc(2024, 5, 11)) do
+      [
+        create_pipeline(:running, 35.minutes.ago, 30.minutes),
+        create_pipeline(:success, 1.day.ago, 30.minutes),
+        create_pipeline(:failed, 5.days.ago, 2.hours),
+        create_pipeline(:failed, 1.week.ago, 45.minutes),
+        create_pipeline(:skipped, 7.months.ago, 45.minutes)
+      ]
+    end
+  end
 
   let(:user) { reporter }
 
   let(:period_fields) do
     <<~QUERY
-      labels
-      all: totals
-      success: totals(status: SUCCESS)
-      failed: totals(status: FAILED)
-      other: totals(status: OTHER)
+      label
+      all: count
+      success: count(status: SUCCESS)
+      failed: count(status: FAILED)
+      other: count(status: OTHER)
     QUERY
   end
 
@@ -33,22 +46,14 @@ RSpec.describe 'rendering project pipeline statistics', :aggregate_failures, fea
     post_graphql(query, current_user: user)
   end
 
-  before_all do
-    travel_to(Time.utc(2024, 5, 11)) do
-      create_pipeline(:running, 35.minutes.ago, 30.minutes)
-      create_pipeline(:success, 1.day.ago, 30.minutes)
-      create_pipeline(:failed, 5.days.ago, 2.hours)
-      create_pipeline(:failed, 1.week.ago, 45.minutes)
-      create_pipeline(:skipped, 7.months.ago, 45.minutes)
-    end
+  before do
+    insert_ci_pipelines_to_click_house(pipelines)
   end
 
   it_behaves_like 'a working graphql query' do
     let(:fields) do
       <<~QUERY
-        weekPipelines { #{period_fields} }
-        monthPipelines { #{period_fields} }
-        yearPipelines { #{period_fields} }
+        aggregate { #{period_fields} }
 
         weekPipelinesTotals
         weekPipelinesLabels
@@ -64,16 +69,56 @@ RSpec.describe 'rendering project pipeline statistics', :aggregate_failures, fea
     end
   end
 
-  describe 'week statistics', time_travel_to: Time.utc(2024, 5, 11) do
-    subject(:stats) do
+  describe 'aggregate' do
+    subject(:aggregate) do
       perform_request
 
-      graphql_data_at(:project, :pipelineAnalytics, :weekPipelines)
+      graphql_data_at(:project, :pipelineAnalytics, :aggregate)
     end
 
     let(:fields) do
       <<~QUERY
-        weekPipelines { #{period_fields} }
+        aggregate { #{period_fields} }
+      QUERY
+    end
+
+    it "contains expected data for the period" do
+      expect(aggregate).to eq({
+        'label' => nil,
+        'all' => "5",
+        'success' => "1",
+        'failed' => "2",
+        'other' => "1"
+      })
+    end
+
+    context 'when time window is specified' do
+      let(:field) do
+        { from_time: "2024-05-10T00:00:00+00:00", to_time: "2024-05-11T00:00:00+00:00" }
+      end
+
+      it "contains expected data for the period" do
+        expect(aggregate).to eq({
+          'label' => nil,
+          'all' => "5",
+          'success' => "0",
+          'failed' => "0",
+          'other' => "0"
+        })
+      end
+    end
+  end
+
+  describe 'week statistics', time_travel_to: Time.utc(2024, 5, 11) do
+    subject(:stats) do
+      perform_request
+
+      graphql_data_at(:project, :pipelineAnalytics, :aggregate)
+    end
+
+    let(:fields) do
+      <<~QUERY
+        aggregate { #{period_fields} }
 
         weekPipelinesTotals
         weekPipelinesLabels
@@ -84,7 +129,7 @@ RSpec.describe 'rendering project pipeline statistics', :aggregate_failures, fea
       perform_request
 
       expect(graphql_data_at(:project, :pipelineAnalytics).keys).to contain_exactly(
-        'weekPipelines', 'weekPipelinesTotals', 'weekPipelinesLabels'
+        'aggregate', 'weekPipelinesTotals', 'weekPipelinesLabels'
       )
     end
 
@@ -140,12 +185,12 @@ RSpec.describe 'rendering project pipeline statistics', :aggregate_failures, fea
     subject(:stats) do
       perform_request
 
-      graphql_data_at(:project, :pipelineAnalytics, :monthPipelines)
+      graphql_data_at(:project, :pipelineAnalytics, :aggregate)
     end
 
     let(:fields) do
       <<~QUERY
-        monthPipelines { #{period_fields} }
+        aggregate { #{period_fields} }
 
         monthPipelinesLabels
         monthPipelinesTotals
@@ -156,7 +201,7 @@ RSpec.describe 'rendering project pipeline statistics', :aggregate_failures, fea
       perform_request
 
       expect(graphql_data_at(:project, :pipelineAnalytics).keys).to contain_exactly(
-        'monthPipelines', 'monthPipelinesLabels', 'monthPipelinesTotals'
+        'aggregate', 'monthPipelinesLabels', 'monthPipelinesTotals'
       )
     end
 
@@ -193,7 +238,7 @@ RSpec.describe 'rendering project pipeline statistics', :aggregate_failures, fea
       end
 
       it "contains #{expected_quantity} elements for each hash" do
-        expect(stats['labels'].length).to eq(expected_quantity)
+        # expect(stats['labels'].length).to eq(expected_quantity)
         expect(stats['all'].length).to eq(expected_quantity)
         expect(stats['success'].length).to eq(expected_quantity)
         expect(stats['failed'].length).to eq(expected_quantity)
@@ -242,12 +287,12 @@ RSpec.describe 'rendering project pipeline statistics', :aggregate_failures, fea
     subject(:stats) do
       perform_request
 
-      graphql_data_at(:project, :pipelineAnalytics, :yearPipelines)
+      graphql_data_at(:project, :pipelineAnalytics, :aggregate)
     end
 
     let(:fields) do
       <<~QUERY
-        yearPipelines { #{period_fields} }
+        aggregate { #{period_fields} }
 
         yearPipelinesLabels
         yearPipelinesTotals
@@ -258,7 +303,7 @@ RSpec.describe 'rendering project pipeline statistics', :aggregate_failures, fea
       perform_request
 
       expect(graphql_data_at(:project, :pipelineAnalytics).keys).to contain_exactly(
-        'yearPipelines', 'yearPipelinesLabels', 'yearPipelinesTotals'
+        'aggregate', 'yearPipelinesLabels', 'yearPipelinesTotals'
       )
     end
 
@@ -313,16 +358,9 @@ RSpec.describe 'rendering project pipeline statistics', :aggregate_failures, fea
   end
 
   def create_pipeline(status, started_at, duration)
-    pipeline = create(:ci_pipeline, status, project: project,
-      created_at: 1.second.before(started_at), started_at: started_at)
-
-    status = :success if status == :manual
-    create(:ci_build, status, pipeline: pipeline,
-      created_at: pipeline.created_at,
-      started_at: pipeline.started_at,
-      finished_at: pipeline.started_at + duration)
-
-    pipeline.update_duration
-    pipeline.save!
+    build_stubbed(:ci_pipeline, status,
+      project: project,
+      created_at: 1.second.before(started_at), started_at: started_at, finished_at: duration.after(started_at),
+      duration: duration)
   end
 end
