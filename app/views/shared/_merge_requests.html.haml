@@ -2,7 +2,7 @@
   %ul.content-list.mr-list.issuable-list
     = render partial: 'projects/merge_requests/merge_request', collection: @merge_requests
 
-  = paginate @merge_requests, theme: "gitlab"
+  = paginate @merge_requests, theme: "gitlab", path: merge_requests_search_dashboard_path
 
 - else
   = render 'shared/empty_states/merge_requests'
