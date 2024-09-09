@@ -107,11 +107,7 @@ $diff-file-header: 41px;
   .image {
     @apply gl-bg-strong;
     text-align: center;
-    padding: $gl-padding;
-
-    &:has(> .view) {
-      padding-bottom: $gl-padding-32;
-    }
+    padding: 30px;
 
     .wrap {
       display: inline-block;

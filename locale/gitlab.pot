@@ -3616,12 +3616,6 @@ msgstr ""
 msgid "AdminAIPoweredFeatures|AI-powered features that can be enabled, disabled, or linked to a cloud-based or self-hosted model."
 msgstr ""
 
-msgid "AdminAIPoweredFeatures|Add self-hosted model"
-msgstr ""
-
-msgid "AdminAIPoweredFeatures|Disabled"
-msgstr ""
-
 msgid "AdminAIPoweredFeatures|Features that can be enabled, disabled, or linked to a cloud-based or self-hosted model."
 msgstr ""
 
@@ -3629,12 +3623,6 @@ msgid "AdminAIPoweredFeatures|Main feature"
 msgstr ""
 
 msgid "AdminAIPoweredFeatures|Model name"
-msgstr ""
-
-msgid "AdminAIPoweredFeatures|Select a self-hosted model"
-msgstr ""
-
-msgid "AdminAIPoweredFeatures|Self-hosted models"
 msgstr ""
 
 msgid "AdminAIPoweredFeatures|Sub feature"
@@ -15637,9 +15625,6 @@ msgstr ""
 msgid "Copy issue URL to clipboard"
 msgstr ""
 
-msgid "Copy item URL"
-msgstr ""
-
 msgid "Copy key"
 msgstr ""
 
@@ -20499,9 +20484,6 @@ msgstr ""
 msgid "Edit your search and try again"
 msgstr ""
 
-msgid "Edit your search and try again."
-msgstr ""
-
 msgid "Edit your search filter and try again."
 msgstr ""
 
@@ -22265,9 +22247,6 @@ msgid "Excluding merge commits. Limited to %{limit} commits."
 msgstr ""
 
 msgid "Excluding merge commits. Limited to 6,000 commits."
-msgstr ""
-
-msgid "Exclusions"
 msgstr ""
 
 msgid "Execution time"
@@ -27109,6 +27088,9 @@ msgid "Hide shared projects"
 msgstr ""
 
 msgid "Hide sidebar"
+msgstr ""
+
+msgid "Hide thread"
 msgstr ""
 
 msgid "Hide tooltips or popovers"
@@ -35814,9 +35796,6 @@ msgstr ""
 msgid "No child epics match applied filters"
 msgstr ""
 
-msgid "No child items are currently assigned."
-msgstr ""
-
 msgid "No comment templates found."
 msgstr ""
 
@@ -37730,6 +37709,9 @@ msgstr ""
 msgid "Open evidence JSON in new tab"
 msgstr ""
 
+msgid "Open full view"
+msgstr ""
+
 msgid "Open in Gitpod"
 msgstr ""
 
@@ -37737,9 +37719,6 @@ msgid "Open in Web IDE"
 msgstr ""
 
 msgid "Open in file view"
-msgstr ""
-
-msgid "Open in full page"
 msgstr ""
 
 msgid "Open in your IDE"
@@ -46151,9 +46130,6 @@ msgstr ""
 msgid "Roles and Permissions"
 msgstr ""
 
-msgid "Roll up totals may reflect child items you don’t have access to."
-msgstr ""
-
 msgid "Rollback"
 msgstr ""
 
@@ -48285,6 +48261,9 @@ msgstr ""
 msgid "Secret Detection"
 msgstr ""
 
+msgid "Secret Detection Configuration"
+msgstr ""
+
 msgid "Secret push protection"
 msgstr ""
 
@@ -48297,22 +48276,13 @@ msgstr ""
 msgid "Secret token."
 msgstr ""
 
-msgid "SecretDetection|Add exclusion"
-msgstr ""
-
 msgid "SecretDetection|Configure Secret Detection"
 msgstr ""
 
 msgid "SecretDetection|Feature not available"
 msgstr ""
 
-msgid "SecretDetection|No exclusions yet"
-msgstr ""
-
 msgid "SecretDetection|Only a project maintainer or owner can toggle this feature."
-msgstr ""
-
-msgid "SecretDetection|Secret detection configuration"
 msgstr ""
 
 msgid "SecretDetection|Secret push protection is disabled"
@@ -48327,9 +48297,6 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "SecretDetection|This feature has been disabled at the instance level. Please reach out to your instance administrator to request activation."
-msgstr ""
-
-msgid "SecretDetection|Use secret detection exclusions to specify file paths, raw values, and regex that should be excluded by secret detection in this project. %{linkStart}Learn more.%{linkEnd}"
 msgstr ""
 
 msgid "SecretDetection|Warning: Potential secret detected"
@@ -49352,9 +49319,6 @@ msgid "SecurityOrchestration|This is a group-level policy"
 msgstr ""
 
 msgid "SecurityOrchestration|This is a project-level policy"
-msgstr ""
-
-msgid "SecurityOrchestration|This merge request approval policy targets the default branch, but the default branch is not protected in this project. To set up this policy, the default branch must be protected."
 msgstr ""
 
 msgid "SecurityOrchestration|This policy doesn't contain any actions or override project approval settings. You cannot create an empty policy."
@@ -51193,6 +51157,9 @@ msgid "Show the Closed list"
 msgstr ""
 
 msgid "Show the Open list"
+msgstr ""
+
+msgid "Show thread"
 msgstr ""
 
 msgid "Show whitespace changes"
@@ -56684,9 +56651,6 @@ msgstr ""
 msgid "Todos|Merge train removed"
 msgstr ""
 
-msgid "Todos|Not sure where to go next? Take a look at your %{assignedIssuesLinkStart}assigned issues%{assignedIssuesLinkEnd} or %{mergeRequestLinkStart}merge requests%{mergeRequestLinkEnd}."
-msgstr ""
-
 msgid "Todos|Not sure where to go next? Take a look at your %{strongStart}%{assignedIssuesLinkStart}assigned issues%{assignedIssuesLinkEnd}%{strongEnd} or %{strongStart}%{mergeRequestLinkStart}merge requests%{mergeRequestLinkEnd}%{mergeRequestLinkEnd}%{strongEnd}."
 msgstr ""
 
@@ -56712,9 +56676,6 @@ msgid "Todos|Review submitted"
 msgstr ""
 
 msgid "Todos|Something went wrong. Please try again."
-msgstr ""
-
-msgid "Todos|Sorry, your filter produced no results"
 msgstr ""
 
 msgid "Todos|The pipeline failed"
@@ -61510,9 +61471,6 @@ msgid "WorkItems|An error occurred while fetching children"
 msgstr ""
 
 msgid "WorkItems|Ancestors not available"
-msgstr ""
-
-msgid "WorkItem| %{workItemType}s closed"
 msgstr ""
 
 msgid "WorkItem|%{count} more assignees"
