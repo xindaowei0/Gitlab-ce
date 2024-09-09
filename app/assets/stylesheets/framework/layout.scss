@@ -50,7 +50,7 @@ html {
 }
 
 .alert-wrapper {
-  .gl-alert:first-child {
+  > .gl-alert:first-child {
     @apply gl-mt-3;
   }
 
