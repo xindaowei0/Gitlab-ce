@@ -459,7 +459,7 @@ export const setNewWorkItemCache = async (
           hasChildren: false,
           hasParent: false,
           parent: null,
-          rolledUpCountsByType: [],
+          ancestors: null,
           children: {
             nodes: [],
             __typename: 'WorkItemConnection',

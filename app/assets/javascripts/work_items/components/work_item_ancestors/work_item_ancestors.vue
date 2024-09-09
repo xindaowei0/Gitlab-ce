@@ -7,7 +7,7 @@ import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 
 import { findHierarchyWidgets, formatAncestors } from '../../utils';
 import workItemAncestorsQuery from '../../graphql/work_item_ancestors.query.graphql';
-import workItemAncestorsUpdatedSubscription from '../../graphql/work_item_ancestors.subscription.graphql';
+import workItemAncestorsUpdatedSubscription from '../../graphql/work_item_updated.subscription.graphql';
 import WorkItemStateBadge from '../work_item_state_badge.vue';
 import DisclosureHierarchy from './disclosure_hierarchy.vue';
 
