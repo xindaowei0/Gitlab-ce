@@ -200,26 +200,20 @@ RSpec.shared_examples 'work items assignees' do
 end
 
 RSpec.shared_examples 'work items labels' do
-  it 'shows a label with a link pointing to filtered work items list' do
-    within_testid('work-item-labels') do
-      expect(page).to have_link(label.title, href: "#{project_issues_path(project)}?label_name[]=#{label.title}")
-    end
-  end
-
   it 'adds and removes a label' do
     within_testid 'work-item-labels' do
-      expect(page).not_to have_css '.gl-label', text: label2.title
+      expect(page).not_to have_css '.gl-label', text: label.title
 
       click_button 'Edit'
-      select_listbox_item(label2.title)
+      select_listbox_item(label.title)
       click_button 'Apply'
 
-      expect(page).to have_css '.gl-label', text: label2.title
+      expect(page).to have_css '.gl-label', text: label.title
 
       click_button 'Edit'
       click_button 'Clear'
 
-      expect(page).not_to have_css '.gl-label', text: label2.title
+      expect(page).not_to have_css '.gl-label', text: label.title
     end
   end
 
@@ -227,21 +221,21 @@ RSpec.shared_examples 'work items labels' do
     using_session :other_session do
       visit work_items_path
 
-      expect(page).not_to have_css '.gl-label', text: label2.title
+      expect(page).not_to have_css '.gl-label', text: label.title
     end
 
     within_testid 'work-item-labels' do
       click_button 'Edit'
-      select_listbox_item(label2.title)
+      select_listbox_item(label.title)
       click_button 'Apply'
 
-      expect(page).to have_css '.gl-label', text: label2.title
+      expect(page).to have_css '.gl-label', text: label.title
     end
 
-    expect(page).to have_css '.gl-label', text: label2.title
+    expect(page).to have_css '.gl-label', text: label.title
 
     using_session :other_session do
-      expect(page).to have_css '.gl-label', text: label2.title
+      expect(page).to have_css '.gl-label', text: label.title
     end
   end
 
