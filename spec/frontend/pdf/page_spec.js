@@ -3,7 +3,7 @@ import { mount } from '@vue/test-utils';
 import PageComponent from '~/pdf/page/index.vue';
 
 jest.mock('pdfjs-dist/webpack', () => {
-  return { default: jest.requireActual('pdfjs-dist/legacy/build/pdf') };
+  return { default: jest.requireActual('pdfjs-dist/legacy/build/pdf.mjs') };
 });
 
 describe('Page component', () => {

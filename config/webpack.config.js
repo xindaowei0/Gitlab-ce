@@ -307,7 +307,7 @@ module.exports = {
         use: [],
       },
       {
-        test: /(pdfjs).*\.js?$/,
+        test: /(pdfjs).*\.m?js?$/,
         include: /node_modules/,
         use: [
           {
