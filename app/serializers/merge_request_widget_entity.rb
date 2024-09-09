@@ -129,7 +129,9 @@ class MergeRequestWidgetEntity < Grape::Entity
   end
 
   expose :security_reports_docs_path do |merge_request|
+    # rubocop:todo HelpPagePath/EnsureValidLinks -- This link needs to be updated to a valid path and/or anchor
     help_page_path('user/application_security/index', anchor: 'view-security-scan-information-in-merge-requests')
+    # rubocop:enable HelpPagePath/EnsureValidLinks
   end
 
   expose :enabled_reports do |merge_request|

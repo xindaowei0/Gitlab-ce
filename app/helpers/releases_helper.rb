@@ -13,7 +13,7 @@ module ReleasesHelper
   end
 
   def releases_help_page_path(anchor: nil)
-    help_page_path(DOCUMENTATION_PATH, anchor: anchor)
+    help_page_path(DOCUMENTATION_PATH, anchor: anchor) # rubocop:todo HelpPagePath/EnsureValidLinks -- This link needs to be updated to a valid path and/or anchor
   end
 
   def data_for_releases_page

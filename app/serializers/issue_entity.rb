@@ -77,7 +77,9 @@ class IssueEntity < IssuableEntity
   end
 
   expose :locked_discussion_docs_path, if: ->(issue) { issue.discussion_locked? } do |issue|
+    # rubocop:todo HelpPagePath/EnsureValidLinks -- This link needs to be updated to a valid path and/or anchor
     help_page_path('user/discussions/index', anchor: 'prevent-comments-by-locking-an-issue')
+    # rubocop:enable HelpPagePath/EnsureValidLinks
   end
 
   expose :is_project_archived do |issue|
@@ -85,7 +87,9 @@ class IssueEntity < IssuableEntity
   end
 
   expose :archived_project_docs_path, if: ->(issue) { issue.project.archived? } do |issue|
+    # rubocop:todo HelpPagePath/EnsureValidLinks -- This link needs to be updated to a valid path and/or anchor
     help_page_path('user/project/settings/index', anchor: 'archive-a-project')
+    # rubocop:enable HelpPagePath/EnsureValidLinks
   end
 
   expose :issue_email_participants do |issue|

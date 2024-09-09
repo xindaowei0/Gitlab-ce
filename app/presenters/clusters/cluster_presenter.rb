@@ -59,7 +59,9 @@ module Clusters
     def health_data(clusterable)
       {
         'clusters-path': clusterable.index_path,
+        # rubocop:todo HelpPagePath/EnsureValidLinks -- This link needs to be updated to a valid path and/or anchor
         'documentation-path': help_page_path('user/infrastructure/clusters/manage/clusters_health'),
+        # rubocop:enable HelpPagePath/EnsureValidLinks
         'settings-path': '',
         'project-path': '',
         'tags-path': ''

@@ -5,7 +5,9 @@ module IdeHelper
   def ide_data(project:, fork_info:, params:)
     base_data = {
       'use-new-web-ide' => use_new_web_ide?.to_s,
+      # rubocop:todo HelpPagePath/EnsureValidLinks -- This link needs to be updated to a valid path and/or anchor
       'new-web-ide-help-page-path' => help_page_path('user/project/web_ide/index', anchor: 'vscode-reimplementation'),
+      # rubocop:enable HelpPagePath/EnsureValidLinks
       'sign-in-path' => new_session_path(current_user),
       'sign-out-path' => destroy_user_session_path,
       'user-preferences-path' => profile_preferences_path
@@ -102,9 +104,15 @@ module IdeHelper
       'project' => convert_to_project_entity_json(project),
       'preview-markdown-path' => project && preview_markdown_path(project),
       'web-terminal-svg-path' => image_path('illustrations/web-ide_promotion.svg'),
+      # rubocop:todo HelpPagePath/EnsureValidLinks -- This link needs to be updated to a valid path and/or anchor
       'web-terminal-help-path' => help_page_path('user/project/web_ide/index', anchor: 'interactive-web-terminals-for-the-web-ide'),
+      # rubocop:enable HelpPagePath/EnsureValidLinks
+      # rubocop:todo HelpPagePath/EnsureValidLinks -- This link needs to be updated to a valid path and/or anchor
       'web-terminal-config-help-path' => help_page_path('user/project/web_ide/index', anchor: 'web-ide-configuration-file'),
+      # rubocop:enable HelpPagePath/EnsureValidLinks
+      # rubocop:todo HelpPagePath/EnsureValidLinks -- This link needs to be updated to a valid path and/or anchor
       'web-terminal-runners-help-path' => help_page_path('user/project/web_ide/index', anchor: 'runner-configuration')
+      # rubocop:enable HelpPagePath/EnsureValidLinks
     }
   end
 

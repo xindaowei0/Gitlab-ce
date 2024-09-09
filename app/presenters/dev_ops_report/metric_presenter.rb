@@ -75,7 +75,7 @@ module DevOpsReport
           description: 'fraction of all projects',
           feature: 'projects_prometheus_active',
           blog: 'https://prometheus.io/docs/introduction/overview/',
-          docs: help_page_path('user/project/integrations/prometheus')
+          docs: help_page_path('user/project/integrations/prometheus') # rubocop:todo HelpPagePath/EnsureValidLinks -- This link needs to be updated to a valid path and/or anchor
         ),
         Card.new(
           metric: metric,

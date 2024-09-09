@@ -63,7 +63,9 @@ module Jira
       end
 
       def auth_docs_link_start
+        # rubocop:todo HelpPagePath/EnsureValidLinks -- This link needs to be updated to a valid path and/or anchor
         auth_docs_link_url = Rails.application.routes.url_helpers.help_page_path('integration/jira/index', anchor: 'authentication-in-jira')
+        # rubocop:enable HelpPagePath/EnsureValidLinks
         link_start(auth_docs_link_url)
       end
 

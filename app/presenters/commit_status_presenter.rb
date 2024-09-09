@@ -67,6 +67,8 @@ class CommitStatusPresenter < Gitlab::View::Presenter::Delegated
   private
 
   def help_page_link(path, anchor)
+    # rubocop:todo HelpPagePath/EnsureValidLinks -- This link needs to be updated to a valid path and/or anchor
     ActionController::Base.helpers.link_to('How do I fix it?', help_page_path(path, anchor: anchor))
+    # rubocop:enable HelpPagePath/EnsureValidLinks
   end
 end

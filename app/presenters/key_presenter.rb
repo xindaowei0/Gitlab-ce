@@ -16,7 +16,9 @@ class KeyPresenter < Gitlab::View::Presenter::Delegated # rubocop:disable Gitlab
   private
 
   def help_page_link(title, path, anchor)
+    # rubocop:todo HelpPagePath/EnsureValidLinks -- This link needs to be updated to a valid path and/or anchor
     ActionController::Base.helpers.link_to(title, help_page_path(path, anchor: anchor),
+      # rubocop:enable HelpPagePath/EnsureValidLinks
       target: '_blank', rel: 'noopener noreferrer')
   end
 end
