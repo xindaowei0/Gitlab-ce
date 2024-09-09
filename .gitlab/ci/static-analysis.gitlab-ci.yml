@@ -124,6 +124,26 @@ rubocop:
         fi
       fi
 
+rails-next-dependency-check:
+  stage: lint
+  extends:
+    - .rails:rules:rails-next-dependency-check
+  script:
+    - cp Gemfile.lock Gemfile.next.lock
+    - BUNDLE_GEMFILE=Gemfile.next bundle lock
+    - BUNDLE_GEMFILE=Gemfile.next bundle exec bundler-checksum init
+  after_script:
+    - |
+      # Print a suggestion on how to fix the failed job
+      if [ "$CI_JOB_STATUS" == "failed" ]; then
+        echoinfo "The job failed because Gemfile.next.lock doesn't match Gemfile.lock"
+        echoinfo "To fix the failure, run the following commands and push the changes:"
+        echoinfo "To fix the failure, run the following commands and push the changes:"
+        echoinfo "cp Gemfile.lock Gemfile.next.lock"
+        echoinfo "BUNDLE_GEMFILE=Gemfile.next bundle lock"
+        echoinfo "BUNDLE_GEMFILE=Gemfile.next bundle exec bundler-checksum init"
+      fi
+
 feature-flags-usage:
   extends:
     - .static-analysis-base
