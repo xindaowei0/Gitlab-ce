@@ -11,7 +11,7 @@ module Gitlab
       # or "`Some example @text`" remain unchanged.
       # See https://gitlab.com/gitlab-org/gitlab/-/issues/477097
 
-      MENTION_REGEX = Gitlab::UntrustedRegexp.new('(`+[^`]*`+)|(@[\w\-#./]+)')
+      MENTION_REGEX = Gitlab::UntrustedRegexp.new('(`+[^`]*`+)|((?:^|\s)@[\w\-#./]+)')
 
       def update_username_mentions(relation_hash)
         relation_hash['description'] = update_text(relation_hash['description']) if relation_hash['description']
@@ -27,7 +27,7 @@ module Gitlab
             if match[0].start_with?('`')
               match[0]
             else
-              "`#{match[0]}`"
+              " `#{match[0].lstrip}`"
             end
           end
         end
