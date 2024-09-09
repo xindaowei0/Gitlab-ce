@@ -87,7 +87,20 @@ RSpec.describe Namespace::PackageSetting, feature_category: :package_registry do
     end
   end
 
-  describe '#duplicates_allowed?' do
+  shared_examples 'package types without package_settings' do
+    %i[npm_package conan_package pypi_package composer_package golang_package debian_package].each do |format|
+      context "with package_type:#{format}" do
+        let_it_be(:package) { create(format) } # rubocop:disable Rails/SaveBang
+        let_it_be(:package_setting) { package.project.namespace.package_settings }
+
+        it 'raises an error' do
+          expect { subject }.to raise_error(Namespace::PackageSetting::PackageSettingNotImplemented)
+        end
+      end
+    end
+  end
+
+  describe '.duplicates_allowed?' do
     using RSpec::Parameterized::TableSyntax
 
     subject { described_class.duplicates_allowed?(package) }
@@ -95,7 +108,6 @@ RSpec.describe Namespace::PackageSetting, feature_category: :package_registry do
     context 'package types with package_settings' do
       # As more package types gain settings they will be added to this list
       [
-        { format: :maven_package, package_name: 'foo' },
         { format: :generic_package, package_name: 'foo' },
         { format: :nuget_package, package_name: 'foo' },
         { format: :terraform_module_package, package_name: 'foo/bar' }
@@ -129,14 +141,68 @@ RSpec.describe Namespace::PackageSetting, feature_category: :package_registry do
       end
     end
 
-    context 'package types without package_settings' do
-      %i[npm_package conan_package pypi_package composer_package golang_package debian_package].each do |format|
-        context "with package_type:#{format}" do
-          let_it_be(:package) { create(format) } # rubocop:disable Rails/SaveBang
+    it_behaves_like 'package types without package_settings'
+  end
+
+  describe '.duplicates_allowed_for_package?' do
+    subject { described_class.duplicates_allowed_for_package?(package) }
+
+    context 'package types with package_settings' do
+      # As we refactor other package formats that use package_settings (generic, nuget, terraform)
+      # to use duplicates_allowed_for_package? instead of duplicates_allowed?,
+      # they will be added to this list
+      [
+        { format: :maven_package, package_name: 'foo' }
+      ].each do |type|
+        context "with package_type: #{type[:format]}" do
+          let_it_be(:package) { create(type[:format], name: type[:package_name], version: '1.0.0-beta') }
+          let_it_be(:package_type) { package.package_type }
           let_it_be(:package_setting) { package.project.namespace.package_settings }
 
-          it 'raises an error' do
-            expect { subject }.to raise_error(Namespace::PackageSetting::PackageSettingNotImplemented)
+          it_behaves_like 'package types without package_settings'
+        end
+      end
+    end
+  end
+
+  describe '.matches_duplicate_exception?' do
+    subject { described_class.matches_duplicate_exception?(package) }
+
+    context 'package types with package_settings' do
+      # As we refactor other package formats that use package_settings (generic, nuget, terraform)
+      # they will be added to this list
+      [
+        { format: :maven_package, package_name: 'foo' }
+      ].each do |type|
+        context "with package_type: #{type[:format]}" do
+          let_it_be(:package) { create(type[:format], name: type[:package_name], version: '1.0.0-beta') }
+          let_it_be(:package_type) { package.package_type }
+          let_it_be(:package_setting) { package.project.namespace.package_settings }
+
+          context 'with no package given' do
+            subject { described_class.matches_duplicate_exception?(nil) }
+
+            it { is_expected.to be false }
+          end
+
+          context 'when package name matches the regexp' do
+            before do
+              package_setting.update!(
+                "#{package_type}_duplicate_exception_regex" => package.name
+              )
+            end
+
+            it { is_expected.to be true }
+          end
+
+          context 'when package version matches the regexp' do
+            before do
+              package_setting.update!(
+                "#{package_type}_duplicate_exception_regex" => package.version
+              )
+            end
+
+            it { is_expected.to be true }
           end
         end
       end

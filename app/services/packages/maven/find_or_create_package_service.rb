@@ -13,7 +13,9 @@ module Packages
           ::Packages::Maven::PackageFinder.new(current_user, project, path: path)
           .execute&.last
 
-        if !Namespace::PackageSetting.duplicates_allowed?(package) && target_package_is_duplicate?(package)
+        if !Namespace::PackageSetting.duplicates_allowed_for_package?(package) &&
+            !Namespace::PackageSetting.matches_duplicate_exception?(package) &&
+            target_package_is_duplicate?(package)
           return ServiceResponse.error(message: 'Duplicate package is not allowed')
         end
 

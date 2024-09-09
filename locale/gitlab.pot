@@ -27111,6 +27111,9 @@ msgstr ""
 msgid "Hide sidebar"
 msgstr ""
 
+msgid "Hide thread"
+msgstr ""
+
 msgid "Hide tooltips or popovers"
 msgstr ""
 
@@ -35812,9 +35815,6 @@ msgid "No changes between %{source} and %{target}"
 msgstr ""
 
 msgid "No child epics match applied filters"
-msgstr ""
-
-msgid "No child items are currently assigned."
 msgstr ""
 
 msgid "No comment templates found."
@@ -46151,9 +46151,6 @@ msgstr ""
 msgid "Roles and Permissions"
 msgstr ""
 
-msgid "Roll up totals may reflect child items you don’t have access to."
-msgstr ""
-
 msgid "Rollback"
 msgstr ""
 
@@ -51195,6 +51192,9 @@ msgstr ""
 msgid "Show the Open list"
 msgstr ""
 
+msgid "Show thread"
+msgstr ""
+
 msgid "Show whitespace changes"
 msgstr ""
 
@@ -52841,9 +52841,6 @@ msgid "Subscription"
 msgstr ""
 
 msgid "Subscription History"
-msgstr ""
-
-msgid "Subscription can be synchronized."
 msgstr ""
 
 msgid "Subscription deletion failed."
@@ -56684,9 +56681,6 @@ msgstr ""
 msgid "Todos|Merge train removed"
 msgstr ""
 
-msgid "Todos|Not sure where to go next? Take a look at your %{assignedIssuesLinkStart}assigned issues%{assignedIssuesLinkEnd} or %{mergeRequestLinkStart}merge requests%{mergeRequestLinkEnd}."
-msgstr ""
-
 msgid "Todos|Not sure where to go next? Take a look at your %{strongStart}%{assignedIssuesLinkStart}assigned issues%{assignedIssuesLinkEnd}%{strongEnd} or %{strongStart}%{mergeRequestLinkStart}merge requests%{mergeRequestLinkEnd}%{mergeRequestLinkEnd}%{strongEnd}."
 msgstr ""
 
@@ -56712,9 +56706,6 @@ msgid "Todos|Review submitted"
 msgstr ""
 
 msgid "Todos|Something went wrong. Please try again."
-msgstr ""
-
-msgid "Todos|Sorry, your filter produced no results"
 msgstr ""
 
 msgid "Todos|The pipeline failed"
@@ -61510,9 +61501,6 @@ msgid "WorkItems|An error occurred while fetching children"
 msgstr ""
 
 msgid "WorkItems|Ancestors not available"
-msgstr ""
-
-msgid "WorkItem| %{workItemType}s closed"
 msgstr ""
 
 msgid "WorkItem|%{count} more assignees"
