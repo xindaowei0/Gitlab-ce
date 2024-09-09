@@ -27111,9 +27111,6 @@ msgstr ""
 msgid "Hide sidebar"
 msgstr ""
 
-msgid "Hide thread"
-msgstr ""
-
 msgid "Hide tooltips or popovers"
 msgstr ""
 
@@ -51192,9 +51189,6 @@ msgstr ""
 msgid "Show the Open list"
 msgstr ""
 
-msgid "Show thread"
-msgstr ""
-
 msgid "Show whitespace changes"
 msgstr ""
 
@@ -52841,6 +52835,9 @@ msgid "Subscription"
 msgstr ""
 
 msgid "Subscription History"
+msgstr ""
+
+msgid "Subscription can be synchronized."
 msgstr ""
 
 msgid "Subscription deletion failed."
