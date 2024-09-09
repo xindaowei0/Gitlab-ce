@@ -3616,12 +3616,6 @@ msgstr ""
 msgid "AdminAIPoweredFeatures|AI-powered features that can be enabled, disabled, or linked to a cloud-based or self-hosted model."
 msgstr ""
 
-msgid "AdminAIPoweredFeatures|Add self-hosted model"
-msgstr ""
-
-msgid "AdminAIPoweredFeatures|Disabled"
-msgstr ""
-
 msgid "AdminAIPoweredFeatures|Features that can be enabled, disabled, or linked to a cloud-based or self-hosted model."
 msgstr ""
 
@@ -3629,12 +3623,6 @@ msgid "AdminAIPoweredFeatures|Main feature"
 msgstr ""
 
 msgid "AdminAIPoweredFeatures|Model name"
-msgstr ""
-
-msgid "AdminAIPoweredFeatures|Select a self-hosted model"
-msgstr ""
-
-msgid "AdminAIPoweredFeatures|Self-hosted models"
 msgstr ""
 
 msgid "AdminAIPoweredFeatures|Sub feature"
@@ -27111,6 +27099,9 @@ msgstr ""
 msgid "Hide sidebar"
 msgstr ""
 
+msgid "Hide thread"
+msgstr ""
+
 msgid "Hide tooltips or popovers"
 msgstr ""
 
@@ -35812,9 +35803,6 @@ msgid "No changes between %{source} and %{target}"
 msgstr ""
 
 msgid "No child epics match applied filters"
-msgstr ""
-
-msgid "No child items are currently assigned."
 msgstr ""
 
 msgid "No comment templates found."
@@ -46151,9 +46139,6 @@ msgstr ""
 msgid "Roles and Permissions"
 msgstr ""
 
-msgid "Roll up totals may reflect child items you don’t have access to."
-msgstr ""
-
 msgid "Rollback"
 msgstr ""
 
@@ -51195,6 +51180,9 @@ msgstr ""
 msgid "Show the Open list"
 msgstr ""
 
+msgid "Show thread"
+msgstr ""
+
 msgid "Show whitespace changes"
 msgstr ""
 
@@ -52841,9 +52829,6 @@ msgid "Subscription"
 msgstr ""
 
 msgid "Subscription History"
-msgstr ""
-
-msgid "Subscription can be synchronized."
 msgstr ""
 
 msgid "Subscription deletion failed."
@@ -56684,9 +56669,6 @@ msgstr ""
 msgid "Todos|Merge train removed"
 msgstr ""
 
-msgid "Todos|Not sure where to go next? Take a look at your %{assignedIssuesLinkStart}assigned issues%{assignedIssuesLinkEnd} or %{mergeRequestLinkStart}merge requests%{mergeRequestLinkEnd}."
-msgstr ""
-
 msgid "Todos|Not sure where to go next? Take a look at your %{strongStart}%{assignedIssuesLinkStart}assigned issues%{assignedIssuesLinkEnd}%{strongEnd} or %{strongStart}%{mergeRequestLinkStart}merge requests%{mergeRequestLinkEnd}%{mergeRequestLinkEnd}%{strongEnd}."
 msgstr ""
 
@@ -56712,9 +56694,6 @@ msgid "Todos|Review submitted"
 msgstr ""
 
 msgid "Todos|Something went wrong. Please try again."
-msgstr ""
-
-msgid "Todos|Sorry, your filter produced no results"
 msgstr ""
 
 msgid "Todos|The pipeline failed"
@@ -60516,6 +60495,9 @@ msgstr ""
 msgid "Vulnerability|Unmodified response:"
 msgstr ""
 
+msgid "Vulnerability|Use AI to understand a vulnerability and suggest a fix"
+msgstr ""
+
 msgid "Vulnerability|View code flow"
 msgstr ""
 
@@ -61510,9 +61492,6 @@ msgid "WorkItems|An error occurred while fetching children"
 msgstr ""
 
 msgid "WorkItems|Ancestors not available"
-msgstr ""
-
-msgid "WorkItem| %{workItemType}s closed"
 msgstr ""
 
 msgid "WorkItem|%{count} more assignees"
