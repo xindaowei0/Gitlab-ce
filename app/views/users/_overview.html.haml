@@ -32,7 +32,7 @@
             = s_('UserProfile|Retry')
 
       .user-calendar-activities
-      .overview-content-list.user-activity-content.gl-mb-5{ data: { href: user_activity_path, testid: 'user-activity-content' } }
+      .overview-content-list.user-activity-content.gl-relative.gl-mb-5{ data: { href: user_activity_path, testid: 'user-activity-content' } }
         = gl_loading_icon(size: 'md', css_class: 'loading')
 
 - if @user.personal_projects.any?
