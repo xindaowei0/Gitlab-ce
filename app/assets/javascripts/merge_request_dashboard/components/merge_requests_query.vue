@@ -18,7 +18,7 @@ export default {
         return QUERIES[this.query];
       },
       update(d) {
-        return d.currentUser?.mergeRequests || {};
+        return d.currentUser?.[this.query] || {};
       },
       variables() {
         return {

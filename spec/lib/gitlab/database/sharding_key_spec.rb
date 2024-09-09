@@ -112,8 +112,6 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
             "If this is a foreign key referencing the specified table #{referenced_table_name} " \
             "then you must remove it from allowed_to_be_missing_foreign_key"
         else
-          next if Gitlab::Database::PostgresPartition.partition_exists?(table_name)
-
           expect(has_foreign_key?(table_name, column_name, to_table_name: referenced_table_name)).to eq(true),
             "Missing a foreign key constraint for `#{table_name}.#{column_name}` " \
             "referencing #{referenced_table_name}. " \
@@ -199,8 +197,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
       "vulnerability_exports" => 'https://gitlab.com/gitlab-org/gitlab/-/issues/476219',
       "personal_access_tokens" => 'https://gitlab.com/gitlab-org/gitlab/-/issues/477750',
       "sbom_components" => 'https://gitlab.com/gitlab-org/gitlab/-/issues/469436',
-      "subscription_user_add_on_assignments" => "https://gitlab.com/gitlab-org/gitlab/-/issues/480697",
-      "topics" => 'https://gitlab.com/gitlab-org/gitlab/-/issues/463254'
+      "subscription_user_add_on_assignments" => "https://gitlab.com/gitlab-org/gitlab/-/issues/480697"
     }
 
     organization_id_columns = ApplicationRecord.connection.select_rows(sql)

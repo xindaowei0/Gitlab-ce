@@ -434,7 +434,6 @@ class User < ApplicationRecord
     :enabled_following, :enabled_following=,
     :home_organization, :home_organization_id, :home_organization_id=,
     :dpop_enabled, :dpop_enabled=,
-    :use_work_items_view, :use_work_items_view=,
     to: :user_preference
 
   delegate :path, to: :namespace, allow_nil: true, prefix: true
@@ -2539,8 +2538,6 @@ class User < ApplicationRecord
   end
 
   def should_delay_delete?(deleted_by)
-    return false if placeholder?
-
     is_deleting_own_record = deleted_by.id == id
 
     is_deleting_own_record &&
