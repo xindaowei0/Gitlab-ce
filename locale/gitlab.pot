@@ -37150,7 +37150,16 @@ msgstr ""
 msgid "Observability|Last 7 days"
 msgstr ""
 
+msgid "Observability|No related traces"
+msgstr ""
+
+msgid "Observability|No related traces found for the selected metrics"
+msgstr ""
+
 msgid "Observability|Related issues"
+msgstr ""
+
+msgid "Observability|Related traces at %{time}"
 msgstr ""
 
 msgid "Observability|Sorry, there is no usage data for the selected period"
@@ -37172,6 +37181,9 @@ msgid "Observability|Usage by day"
 msgstr ""
 
 msgid "Observability|View our %{documentation} for further instructions on how to use these features."
+msgstr ""
+
+msgid "Observability|View traces"
 msgstr ""
 
 msgid "Oct"
@@ -56684,6 +56696,9 @@ msgstr ""
 msgid "Todos|Merge train removed"
 msgstr ""
 
+msgid "Todos|Not sure where to go next? Take a look at your %{assignedIssuesLinkStart}assigned issues%{assignedIssuesLinkEnd} or %{mergeRequestLinkStart}merge requests%{mergeRequestLinkEnd}."
+msgstr ""
+
 msgid "Todos|Not sure where to go next? Take a look at your %{strongStart}%{assignedIssuesLinkStart}assigned issues%{assignedIssuesLinkEnd}%{strongEnd} or %{strongStart}%{mergeRequestLinkStart}merge requests%{mergeRequestLinkEnd}%{mergeRequestLinkEnd}%{strongEnd}."
 msgstr ""
 
@@ -56709,6 +56724,9 @@ msgid "Todos|Review submitted"
 msgstr ""
 
 msgid "Todos|Something went wrong. Please try again."
+msgstr ""
+
+msgid "Todos|Sorry, your filter produced no results"
 msgstr ""
 
 msgid "Todos|The pipeline failed"
