@@ -85,31 +85,6 @@ GITLAB_SIMULATE_SAAS=0 bundle exec 'rake gitlab:duo:setup'
 gdk restart
 ```
 
-### Recommended: Set `CLOUD_CONNECTOR_SELF_SIGN_TOKENS` environment variable
-
-**Why:** Setting this environment variable will allow the local GitLab instance to
-issue tokens itself, without syncing with CustomersDot first.
-With this set, you can skip the
-[CustomersDot setup](https://gitlab.com/gitlab-org/gitlab-development-kit/-/blob/main/doc/howto/gitlab_ai_gateway.md#option-2-use-your-customersdot-instance-as-a-provider).
-
-**How:** The following should be set in the `env.runit` file in your GDK root:
-
-```shell
-# <GDK-root>/env.runit
-
-export CLOUD_CONNECTOR_SELF_SIGN_TOKENS=1
-```
-
-You need to restart GDK to apply the change.
-
-If you use `CLOUD_CONNECTOR_SELF_SIGN_TOKENS=1`, th `root`/`admin` user must
-have a [seat assigned](../../subscriptions/subscription-add-ons.md#for-gitlabcom)
-to receive a "Code completion test was successful" notification from the health check
-on the `http://localhost:3000/admin/code_suggestions` page.
-
-Our customers (production environment) do not need to do that to run a Code
-Suggestions health check.
-
 ### Recommended: Test clients in Rails console
 
 **Why:** you've completed all of the setup steps, now it's time to confirm that
