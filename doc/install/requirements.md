@@ -11,42 +11,49 @@ DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** Self-managed
 
-This page contains information about the minimum system requirements to install GitLab.
+This page includes information about the minimum requirements you need to install and use GitLab.
 
 ## Hardware
 
 ### Storage
 
-The necessary storage space largely depends on the size of the repositories you want to have in GitLab.
-As a guideline, you should have at least as much free space as all your repositories combined.
+The necessary hard drive space largely depends on the size of the repositories you want to store in GitLab but as a *guideline* you should have at least as much free space as all your repositories combined take up.
 
 The Linux package requires about 2.5 GB of storage space for installation.
-For storage flexibility, consider mounting your hard drive through logical volume management.
-You should have a hard drive with at least 7200 RPM or a solid-state drive to improve the responsiveness of GitLab.
 
-Because file system performance might affect the overall performance of GitLab, you should
-[avoid using cloud-based file systems for storage](../administration/nfs.md#avoid-using-cloud-based-file-systems).
+If you want to be flexible about growing your hard drive space in the future consider mounting it using [logical volume management (LVM)](https://en.wikipedia.org/wiki/Logical_volume_management) so you can add more hard drives when you need them.
+
+Apart from a local hard drive you can also mount a volume that supports the network file system (NFS) protocol. This volume might be located on a file server, a network attached storage (NAS) device, a storage area network (SAN) or on an Amazon Web Services (AWS) Elastic Block Store (EBS) volume.
+
+If you have enough RAM and a recent CPU the speed of GitLab is mainly limited by hard drive seek times. Having a fast drive (7200 RPM and up) or a solid state drive (SSD) improves the responsiveness of GitLab.
+
+NOTE:
+Because file system performance may affect the overall performance of GitLab,
+[we don't recommend using cloud-based file systems for storage](../administration/nfs.md#avoid-using-cloud-based-file-systems).
+
+NOTE:
+[NFS for Git repository storage is deprecated](https://about.gitlab.com/releases/2021/06/22/gitlab-14-0-released/#nfs-for-git-repository-storage-deprecated). See our official [Statement of Support](https://about.gitlab.com/support/statement-of-support/#gitaly-and-nfs) for further information.
 
 ### CPU
 
-CPU requirements depend on the number of users and expected workload.
-The workload includes your users' activity, use of automation and mirroring, and repository size.
+CPU requirements are dependent on the number of users and expected workload. Your exact needs may be more, depending on your workload. Your workload is influenced by factors such as - but not limited to - how active your users are, how much automation you use, mirroring, and repository/change size.
 
-For a maximum of 20 requests per second or 1,000 users, you should have 8 vCPUs.
-For more users or higher workload,
-see [reference architectures](../administration/reference_architectures/index.md).
+Refer below for CPU recommendations depending on user count / load:
+
+- Up to 20 Requests per Second (RPS) or 1000 users - 8 vCPU.
+- More users or load? Consult the [reference architectures page](../administration/reference_architectures/index.md).
 
 ### Memory
 
-Memory requirements depend on the number of users and expected workload.
-The workload includes your users' activity, use of automation and mirroring, and repository size.
+Memory requirements are dependent on the number of users and expected workload. Your exact needs may be more, depending on your workload. Your workload is influenced by factors such as - but not limited to - how active your users are, how much automation you use, mirroring, and repository/change size.
 
-For a maximum of 20 requests per second or 1,000 users, you should have 16 GB of memory.
-For more users or higher workload,
-see [reference architectures](../administration/reference_architectures/index.md).
+Refer below for Memory recommendations depending on user count / load:
 
-In certain circumstances, GitLab might run in a
-[memory-constrained environment](https://docs.gitlab.com/omnibus/settings/memory_constrained_envs.html).
+- Up to 20 Requests per Second (RPS) or 1000 users - 8 GB (Minimum), 16 GB (Recommended).
+- More users or load? Consult the [reference architectures page](../administration/reference_architectures/index.md).
+
+NOTE:
+While not recommended, in certain circumstances GitLab may run in a [memory constrained environment](https://docs.gitlab.com/omnibus/settings/memory_constrained_envs.html).
 
 ## Database
 
@@ -55,30 +62,47 @@ In certain circumstances, GitLab might run in a
 PostgreSQL is the only supported database and is bundled with the Linux package.
 You can also use an [external PostgreSQL database](https://docs.gitlab.com/omnibus/settings/database.html#using-a-non-packaged-postgresql-database-management-server).
 
-Depending on the [number of users](../administration/reference_architectures/index.md),
-the PostgreSQL server should have:
+The server running PostgreSQL should have a certain amount of storage available, though the exact amount
+[depends on the number of users](../administration/reference_architectures/index.md). For:
 
-- For most GitLab instances, at least 5 to 10 GB of storage
-- For GitLab Ultimate, at least 12 GB of storage
-  (1 GB of vulnerability data must be imported)
+- Most GitLab self-managed instances, at least 5 to 10 GB of storage available.
+- GitLab self-managed instance at the Ultimate tier, at least 12 GB of storage available, because 1 GB of vulnerability
+  data must be imported.
 
-For the following versions of GitLab, use these PostgreSQL versions:
+You should use the versions of PostgreSQL specified in the following table for your version of GitLab because these were
+used for development and testing:
 
-| GitLab version | Minimum PostgreSQL version | Maximum PostgreSQL version |
-| -------------- | -------------------------- | -------------------------- |
-| 17.x           | 14.9                       | 15.x                       |
-| 16.x           | 13.6                       | 15.x ([tested against GitLab 16.1 and later](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/119344)) |
-| 15.x           | 12.10                      | 14.x ([tested against GitLab 15.11 only](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/114624)), 13.x |
+| GitLab version | Minimum PostgreSQL version<sup>1</sup> | Maximum PostgreSQL version<sup>2</sup> |
+|:---------------|:---------------------------------------|:---------------------------------------|
+| 15.x           | 12.10                                  | 13.x (14.x<sup>3</sup>)                |
+| 16.x           | 13.6                                   | 15.x<sup>4</sup>                       |
+| 17.x           | 14.9                                   | 15.x<sup>4</sup>                       |
 
-Minor PostgreSQL releases [include only bug and security fixes](https://www.postgresql.org/support/versioning/).
-Always use the latest minor version to avoid known issues in PostgreSQL.
-For more information, see [issue 364763](https://gitlab.com/gitlab-org/gitlab/-/issues/364763).
+**Footnotes:**
 
-To use a later major version of PostgreSQL than specified, check if a
-[later version is bundled with the Linux package](http://gitlab-org.gitlab.io/omnibus-gitlab/licenses.html).
+1. PostgreSQL minor release upgrades (for example 14.8 to 14.9) [include only bug and security fixes](https://www.postgresql.org/support/versioning/).
+   Patch levels in this table are not prescriptive. Always deploy the most recent patch level
+   to avoid [known bugs in PostgreSQL that might be triggered by GitLab](https://gitlab.com/gitlab-org/gitlab/-/issues/364763).
+1. If you want to run a later major release of PostgreSQL than the specified minimum
+   [check if a more recent version shipped with Linux package (Omnibus) GitLab](http://gitlab-org.gitlab.io/omnibus-gitlab/licenses.html).
+   `postgresql-new` is a later version that's definitely supported.
+1. PostgreSQL 14.x [tested against GitLab 15.11 only](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/114624).
+1. [Tested against GitLab 16.1 and later](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/119344).
 
-You must also ensure some extensions are loaded into every GitLab database.
+You must also ensure the following extensions are loaded into every GitLab database.
 For more information, see [managing PostgreSQL extensions](postgresql_extensions.md).
+
+| Extension    | Minimum GitLab version |
+| ------------ | ---------------------- |
+| `pg_trgm`    | 8.6                    |
+| `btree_gist` | 13.1                   |
+| `plpgsql`    | 11.7                   |
+
+The following managed PostgreSQL services are known to be incompatible and should not be used:
+
+| GitLab version | Managed service                                       |
+|----------------|-------------------------------------------------------|
+| 14.4+          | Amazon Aurora (see [14.4.0](../update/versions/gitlab_14_changes.md#1440)) |
 
 #### GitLab Geo
 
@@ -280,12 +304,14 @@ GitLab supports the following web browsers:
 - [Apple Safari](https://www.apple.com/safari/)
 - [Microsoft Edge](https://www.microsoft.com/en-us/edge?form=MA13QK)
 
-GitLab supports:
+For the listed web browsers, GitLab supports:
 
-- The current and earlier major versions of these browsers
-- The current minor version of a supported major version
+- The current and previous major versions of browsers.
+- The current minor version of a supported major version.
 
-Running GitLab with JavaScript disabled in these browsers is not supported.
+NOTE:
+We don't support running GitLab with JavaScript disabled in the browser and have no plans of supporting that
+in the future because we have features such as issue boards which require JavaScript extensively.
 
 ## Related topics
 

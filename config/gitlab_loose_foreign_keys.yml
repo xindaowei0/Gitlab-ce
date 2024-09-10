@@ -439,10 +439,6 @@ routes:
   - table: namespaces
     column: namespace_id
     on_delete: async_delete
-sbom_component_versions:
-  - table: organizations
-    column: organization_id
-    on_delete: async_delete
 sbom_components:
   - table: organizations
     column: organization_id
@@ -606,11 +602,4 @@ vulnerability_statistics:
     on_delete: async_nullify
   - table: projects
     column: project_id
-    on_delete: async_delete
-vulnerability_user_mentions:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-  - table: notes
-    column: note_id
     on_delete: async_delete
