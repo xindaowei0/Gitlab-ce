@@ -5,7 +5,7 @@ import { ROUTES } from '../constants';
 function getRoutes(isGroup) {
   const routes = [
     {
-      path: '/:iid',
+      path: '/:type(epics|issues|work_item)/:iid',
       name: ROUTES.workItem,
       component: () => import('../pages/work_item_root.vue'),
       props: true,
@@ -35,7 +35,7 @@ function getRoutes(isGroup) {
 
   if (gon.features?.workItemsAlpha) {
     routes.unshift({
-      path: '/new',
+      path: '/:type/new',
       name: ROUTES.new,
       component: () => import('../pages/create_work_item.vue'),
     });
