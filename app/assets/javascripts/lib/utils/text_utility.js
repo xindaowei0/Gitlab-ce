@@ -573,3 +573,30 @@ export const uniquifyString = (originalStr, otherStrings, modifier) =>
   otherStrings.reduce((acc, uniqueString) => {
     return uniqueString === acc ? acc + modifier : acc;
   }, originalStr);
+
+export const getErrorAlertFormatFromHtml = (htmlErrorMessage = '') => {
+  // Initialize variables
+  let linkCounter = 0;
+  const messageLinks = {};
+
+  // Regular expression to match <a> tags and extract both the href and the text content
+  const linkRegex = /<a\s+[^>]*href="([^"]*)".*?>(.*?)<\/a>/g;
+
+  // Replace all <a> tags with placeholders and extract the links
+  const message = htmlErrorMessage.replace(linkRegex, (match, href, text) => {
+    // Generate dynamic placeholders for each link
+    const placeholderStart = `%{link${linkCounter}Start}`;
+    const placeholderEnd = `%{link${linkCounter}End}`;
+
+    // Add the extracted href to the messageLinks object
+    messageLinks[`link${linkCounter}`] = href;
+
+    // Increment the link counter
+    linkCounter += 1;
+
+    // Return the placeholders wrapped around the link text
+    return `${placeholderStart}${text}${placeholderEnd}`;
+  });
+
+  return { message, messageLinks };
+};
