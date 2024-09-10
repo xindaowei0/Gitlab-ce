@@ -81,6 +81,7 @@ module Gitlab
       push_frontend_feature_flag(:organization_switching, current_user)
       # To be removed with https://gitlab.com/gitlab-org/gitlab/-/issues/399248
       push_frontend_feature_flag(:remove_monitor_metrics)
+      push_frontend_feature_flag(:search_button_top_right, current_user)
     end
 
     # Exposes the state of a feature flag to the frontend code.
