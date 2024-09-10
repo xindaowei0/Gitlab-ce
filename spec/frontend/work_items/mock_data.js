@@ -2092,6 +2092,7 @@ export const workItemHierarchyTreeEmptyResponse = {
           type: 'HIERARCHY',
           parent: null,
           hasChildren: true,
+          depthLimitReachedByType: [],
           rolledUpCountsByType: [],
           children: {
             pageInfo: {
@@ -2148,6 +2149,17 @@ export const mockHierarchyChildren = [
   },
 ];
 
+export const mockDepthLimitReachedByType = [
+  {
+    workItemType: {
+      name: 'Epic',
+      __typename: 'WorkItemType',
+    },
+    depthLimitReached: false,
+    __typename: 'WorkItemTypeDepthLimitReachedByType',
+  },
+];
+
 export const mockRolledUpCountsByType = [
   {
     countsByState: {
@@ -2197,6 +2209,7 @@ export const mockHierarchyWidget = {
   type: 'HIERARCHY',
   parent: null,
   hasChildren: true,
+  depthLimitReachedByType: mockDepthLimitReachedByType,
   rolledUpCountsByType: mockRolledUpCountsByType,
   children: {
     pageInfo: {

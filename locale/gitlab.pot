@@ -62625,6 +62625,9 @@ msgstr ""
 msgid "You cannot access the raw file. Please wait a minute."
 msgstr ""
 
+msgid "You cannot add another child epic. You’ve reached the maximum number of nested levels."
+msgstr ""
+
 msgid "You cannot add any more epics. This epic already has maximum number of child issues & epics."
 msgstr ""
 

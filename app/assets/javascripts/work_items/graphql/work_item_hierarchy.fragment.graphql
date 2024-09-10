@@ -23,6 +23,12 @@ fragment WorkItemHierarchy on WorkItem {
     ... on WorkItemWidgetHierarchy {
       type
       hasChildren
+      depthLimitReachedByType {
+        workItemType {
+          name
+        }
+        depthLimitReached
+      }
       rolledUpCountsByType {
         countsByState {
           all

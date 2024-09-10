@@ -1,8 +1,6 @@
 import { GlDisclosureDropdown, GlDisclosureDropdownGroup } from '@gitlab/ui';
-import { shallowMount } from '@vue/test-utils';
-
+import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import WorkItemActionsSplitButton from '~/work_items/components/work_item_links/work_item_actions_split_button.vue';
-import { extendedWrapper } from 'helpers/vue_test_utils_helper';
 
 const okrActions = [
   {
@@ -29,36 +27,72 @@ const okrActions = [
   },
 ];
 
-const createComponent = () => {
-  return extendedWrapper(
-    shallowMount(WorkItemActionsSplitButton, {
-      propsData: {
-        actions: okrActions,
+const okrActionsAtLimit = [
+  {
+    name: 'Objective',
+    atDepthLimit: true,
+    items: [
+      {
+        text: 'New objective',
+        extraAttrs: {
+          disabled: true,
+        },
       },
-      stubs: {
-        GlDisclosureDropdown,
+      {
+        text: 'Existing objective',
+        extraAttrs: {
+          disabled: true,
+        },
       },
-    }),
-  );
-};
+    ],
+  },
+];
 
 describe('RelatedItemsTree', () => {
   let wrapper;
 
-  beforeEach(() => {
-    wrapper = createComponent();
-  });
+  const createComponent = ({ actions = okrActions } = {}) => {
+    wrapper = shallowMountExtended(WorkItemActionsSplitButton, {
+      propsData: {
+        actions,
+      },
+      stubs: {
+        GlDisclosureDropdown,
+      },
+    });
+  };
+
+  const findAllGroups = () => wrapper.findAllComponents(GlDisclosureDropdownGroup);
+  const findGroup = (i = 0) => wrapper.findAllComponents(GlDisclosureDropdownGroup).at(i);
 
   describe('WorkItemActionsSplitButton', () => {
     describe('template', () => {
       it('renders objective and key results sections', () => {
-        expect(wrapper.findAllComponents(GlDisclosureDropdownGroup).at(0).props('group').name).toBe(
-          'Objective',
-        );
+        createComponent();
 
-        expect(wrapper.findAllComponents(GlDisclosureDropdownGroup).at(1).props('group').name).toBe(
-          'Key result',
-        );
+        expect(findAllGroups()).toHaveLength(okrActions.length);
+        expect(findGroup(0).props('group').name).toBe('Objective');
+        expect(findGroup(1).props('group').name).toBe('Key result');
+        expect(findGroup(0).props('group').items).toEqual([
+          expect.objectContaining({ text: 'New objective' }),
+          expect.objectContaining({ text: 'Existing objective' }),
+        ]);
+        expect(findGroup(1).props('group').items).toEqual([
+          expect.objectContaining({ text: 'New key result' }),
+          expect.objectContaining({ text: 'Existing key result' }),
+        ]);
+      });
+
+      it('receives correct data if a group reached limit', () => {
+        createComponent({ actions: okrActionsAtLimit });
+
+        expect(findGroup(0).props('group').atDepthLimit).toBe(true);
+
+        findGroup(0)
+          .props('group')
+          .items.forEach((item) => {
+            expect(item.extraAttrs.disabled).toBe(true);
+          });
       });
     });
   });
