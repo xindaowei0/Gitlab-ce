@@ -3,9 +3,44 @@ import VueApollo from 'vue-apollo';
 import createApolloClient from '~/lib/graphql';
 import { convertObjectPropsToCamelCase, parseBoolean } from '~/lib/utils/common_utils';
 import csrf from '~/lib/utils/csrf';
+import PanelResizer from '~/vue_shared/components/panel_resizer.vue';
 import Wikis from './wikis';
 import WikiContentApp from './app.vue';
 import WikiSidebarEntries from './components/wiki_sidebar_entries.vue';
+
+const mountSidebarResizer = () => {
+  const resizer = document.querySelector('.js-wiki-sidebar-resizer');
+  const sidebar = document.querySelector('.js-wiki-sidebar');
+  const contentWrapper = document.querySelector('.content-wrapper');
+
+  if (resizer) {
+    // eslint-disable-next-line no-new
+    new Vue({
+      el: resizer,
+      mounted() {
+        this.$refs.resizer.$on('update:size', (size) => {
+          // set transition to 0 to prevent sidebar from jumping
+          sidebar.style.transition = '0s';
+          contentWrapper.style.transition = '0s';
+
+          contentWrapper.style.paddingRight = `${size}px`;
+          sidebar.style.width = `${size}px`;
+        });
+      },
+      render(createElement) {
+        return createElement(PanelResizer, {
+          ref: 'resizer',
+          props: {
+            startSize: 290,
+            side: 'left',
+            minSize: 200,
+            maxSize: 600,
+          },
+        });
+      },
+    });
+  }
+};
 
 const mountWikiContentApp = () => {
   const el = document.querySelector('#js-vue-wiki-content-app');
@@ -93,6 +128,7 @@ export const mountWikiSidebarEntries = () => {
 
 export const mountApplications = () => {
   mountWikiContentApp();
+  mountSidebarResizer();
 
   new Wikis(); // eslint-disable-line no-new
 };
