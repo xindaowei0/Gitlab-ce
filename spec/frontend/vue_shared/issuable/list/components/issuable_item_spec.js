@@ -631,7 +631,7 @@ describe('IssuableItem', () => {
 
   describe('when preventing redirect on clicking the link', () => {
     it('emits an event on item click', () => {
-      const { iid, webUrl } = mockIssuable;
+      const { iid, webUrl, type: workItemType } = mockIssuable;
 
       wrapper = createComponent({
         preventRedirect: true,
@@ -639,11 +639,11 @@ describe('IssuableItem', () => {
 
       findIssuableTitleLink().vm.$emit('click', new MouseEvent('click'));
 
-      expect(wrapper.emitted('select-issuable')).toEqual([[{ iid, webUrl }]]);
+      expect(wrapper.emitted('select-issuable')).toEqual([[{ iid, webUrl, workItemType }]]);
     });
 
     it('includes fullPath in emitted event for work items', () => {
-      const { iid, webUrl } = mockIssuable;
+      const { iid, webUrl, type: workItemType } = mockIssuable;
       const fullPath = 'gitlab-org/gitlab';
 
       wrapper = createComponent({
@@ -653,7 +653,9 @@ describe('IssuableItem', () => {
 
       findIssuableTitleLink().vm.$emit('click', new MouseEvent('click'));
 
-      expect(wrapper.emitted('select-issuable')).toEqual([[{ iid, webUrl, fullPath }]]);
+      expect(wrapper.emitted('select-issuable')).toEqual([
+        [{ iid, webUrl, fullPath, workItemType }],
+      ]);
     });
 
     it('does not apply highlighted class when item is not active', () => {
