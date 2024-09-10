@@ -30,13 +30,26 @@ module MergeRequests
       allow_duplicate = params.with_indifferent_access[:allow_duplicate]
       push_options = params.with_indifferent_access[:push_options]
 
-      MergeRequests::CreatePipelineService
+      create_pipeline_result = MergeRequests::CreatePipelineService
         .new(
           project: project,
           current_user: user,
           params: { allow_duplicate: allow_duplicate, push_options: push_options }
         ).execute(merge_request)
 
+      # rubocop: disable CodeReuse/ActiveRecord -- See Metadata class.
+      pipeline_creation = ::Ci::PipelineCreationMetadata.find_by(
+        id: params.with_indifferent_access[:pipeline_creation_id], project: merge_request.project)
+      # rubocop: enable CodeReuse/ActiveRecord
+
+      if create_pipeline_result&.success?
+        pipeline_creation.status = 'succeeded'
+        pipeline_creation.pipeline_id = create_pipeline_result.payload.id
+      else
+        pipeline_creation.status = 'failed'
+      end
+
+      pipeline_creation.save
       merge_request.update_head_pipeline
 
       after_perform(merge_request)

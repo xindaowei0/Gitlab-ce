@@ -7,7 +7,7 @@ module Types
         graphql_name 'CiPipelineCreationStatus'
 
         ::Ci::PipelineCreationMetadata::STATUSES.each do |status|
-          verb_tense = status == :creating ? 'is' : 'has'
+          verb_tense = status == 'creating' ? 'is' : 'has'
 
           value status.to_s.upcase, value: status, description: "Pipeline #{verb_tense} #{status}."
         end
