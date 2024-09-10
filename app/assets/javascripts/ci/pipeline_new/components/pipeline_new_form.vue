@@ -510,17 +510,17 @@ export default {
               class="gl-mb-3 md:gl-ml-3"
               data-testid="remove-ci-variable-row"
               variant="danger"
-              category="secondary"
+              category="tertiary"
               :aria-label="$options.i18n.removeVariableLabel"
               @click="removeVariable(index)"
             >
-              <gl-icon class="!gl-mr-0 gl-hidden md:gl-block" name="clear" />
+              <gl-icon class="!gl-mr-0 gl-hidden md:gl-block" name="remove" />
               <span class="md:gl-hidden">{{ $options.i18n.removeVariableLabel }}</span>
             </gl-button>
             <gl-button
               v-else
               class="gl-invisible gl-mb-3 gl-hidden md:gl-ml-3 md:gl-block"
-              icon="clear"
+              icon="remove"
               :aria-label="$options.i18n.removeVariableLabel"
             />
           </template>
