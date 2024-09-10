@@ -32,7 +32,7 @@ describe('asset patching in @gitlab/web-ide', () => {
      * problematic `.html` files. These files could be exploited through an `iframe` on an `evil.com` and will
      * assume the user's cookie authentication. Boom!
      *
-     * ## How do I know if an `.html` file is vulnerable?
+     * ## How do I know if an `.html` file is vulnerable? test
      *
      * - The `.html` file used the `postMessage` API and allowed any `origin` which enabled any external site to
      *   open it in an `iframe` and communicate to it.
