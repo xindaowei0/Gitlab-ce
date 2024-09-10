@@ -16,5 +16,14 @@ module Gitlab
 
     BaseError = Class.new(StandardError)
     UnsupportedClassError = Class.new(BaseError)
+
+    def self.latest_cached_markdown_version
+      (Gitlab::MarkdownCache::CACHE_COMMONMARK_VERSION << 16) | local_markdown_version
+    end
+
+    def self.local_markdown_version
+      settings = Gitlab::CurrentSettings.current_application_settings
+      settings.local_markdown_version
+    end
   end
 end
