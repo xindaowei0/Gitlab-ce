@@ -25,6 +25,16 @@ module WorkItems
         work_item&.due_date
       end
 
+      # overridden on EE
+      def fixed?
+        true
+      end
+
+      # overridden on EE
+      def can_rollup?
+        false
+      end
+
       private
 
       def dates_source
@@ -34,3 +44,5 @@ module WorkItems
     end
   end
 end
+
+WorkItems::Widgets::StartAndDueDate.prepend_mod

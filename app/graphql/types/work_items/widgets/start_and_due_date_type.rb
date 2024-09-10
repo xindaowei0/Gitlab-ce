@@ -12,12 +12,27 @@ module Types
 
         implements Types::WorkItems::WidgetInterface
 
-        field :due_date, Types::DateType,
+        field :due_date,
+          Types::DateType,
           null: true,
           description: 'Due date of the work item.'
-        field :start_date, Types::DateType,
+
+        field :start_date,
+          Types::DateType,
           null: true,
           description: 'Start date of the work item.'
+
+        field :is_fixed,
+          ::GraphQL::Types::Boolean,
+          method: :fixed?,
+          null: false,
+          description: 'Indicates if the work item is using fixed dates.'
+
+        field :can_rollup,
+          ::GraphQL::Types::Boolean,
+          method: :can_rollup?,
+          null: false,
+          description: 'Indicates if the work item can use rolled up dates.'
       end
       # rubocop:enable Graphql/AuthorizeTypes
     end
