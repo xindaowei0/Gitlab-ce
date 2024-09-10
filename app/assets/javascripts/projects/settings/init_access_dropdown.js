@@ -1,5 +1,6 @@
 import Vue from 'vue';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
+import { parseBoolean } from '~/lib/utils/common_utils';
 import AccessDropdown from './components/access_dropdown.vue';
 
 export const initAccessDropdown = (el, options) => {
@@ -33,7 +34,7 @@ export const initAccessDropdown = (el, options) => {
       return createElement(AccessDropdown, {
         props: {
           label,
-          disabled,
+          disabled: parseBoolean(disabled),
           accessLevelsData: accessLevelsData.roles,
           preselectedItems: this.preselected,
           ...props,
