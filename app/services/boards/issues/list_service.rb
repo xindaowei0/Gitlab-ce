@@ -51,7 +51,7 @@ module Boards
 
       def set_issue_types
         types = Issue::TYPES_FOR_BOARD_LIST.dup
-        types << 'task' if ::Feature.enabled?(:work_items_beta, parent)
+        types << 'task' if ::Feature.enabled?(:work_items_beta, parent.is_a?(Group) ? parent : parent&.group)
         params[:issue_types] ||= types
       end
 
