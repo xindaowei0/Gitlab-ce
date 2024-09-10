@@ -3616,12 +3616,6 @@ msgstr ""
 msgid "AdminAIPoweredFeatures|AI-powered features that can be enabled, disabled, or linked to a cloud-based or self-hosted model."
 msgstr ""
 
-msgid "AdminAIPoweredFeatures|Add self-hosted model"
-msgstr ""
-
-msgid "AdminAIPoweredFeatures|Disabled"
-msgstr ""
-
 msgid "AdminAIPoweredFeatures|Features that can be enabled, disabled, or linked to a cloud-based or self-hosted model."
 msgstr ""
 
@@ -3629,12 +3623,6 @@ msgid "AdminAIPoweredFeatures|Main feature"
 msgstr ""
 
 msgid "AdminAIPoweredFeatures|Model name"
-msgstr ""
-
-msgid "AdminAIPoweredFeatures|Select a self-hosted model"
-msgstr ""
-
-msgid "AdminAIPoweredFeatures|Self-hosted models"
 msgstr ""
 
 msgid "AdminAIPoweredFeatures|Sub feature"
@@ -4637,6 +4625,9 @@ msgid "AdminUsers|Manage (accept/reject) pending user sign ups"
 msgstr ""
 
 msgid "AdminUsers|New user"
+msgstr ""
+
+msgid "AdminUsers|No users found"
 msgstr ""
 
 msgid "AdminUsers|Owned groups will be left"
@@ -9557,9 +9548,6 @@ msgstr ""
 msgid "BranchRules|Create wildcard: %{searchTerm}"
 msgstr ""
 
-msgid "BranchRules|Delete %{statusCheckName}"
-msgstr ""
-
 msgid "BranchRules|Delete branch rule"
 msgstr ""
 
@@ -9567,12 +9555,6 @@ msgid "BranchRules|Delete branch rule?"
 msgstr ""
 
 msgid "BranchRules|Delete rule"
-msgstr ""
-
-msgid "BranchRules|Delete status check"
-msgstr ""
-
-msgid "BranchRules|Delete status check?"
 msgstr ""
 
 msgid "BranchRules|Deploy keys"
@@ -9689,16 +9671,13 @@ msgstr ""
 msgid "BranchRules|Something went wrong while updating branch rule."
 msgstr ""
 
-msgid "BranchRules|Status check created"
-msgstr ""
-
-msgid "BranchRules|Status check deleted"
-msgstr ""
-
-msgid "BranchRules|Status check updated"
-msgstr ""
-
 msgid "BranchRules|Status checks"
+msgstr ""
+
+msgid "BranchRules|Status checks created"
+msgstr ""
+
+msgid "BranchRules|Status checks updated"
 msgstr ""
 
 msgid "BranchRules|Target branch"
@@ -9717,9 +9696,6 @@ msgid "BranchRules|Users & groups"
 msgstr ""
 
 msgid "BranchRules|View details"
-msgstr ""
-
-msgid "BranchRules|You are about to delete the %{name} status check."
 msgstr ""
 
 msgid "BranchRules|default"
@@ -13261,31 +13237,13 @@ msgstr ""
 msgid "CodeSuggestions|A user can be assigned a %{title} seat only once each billable month."
 msgstr ""
 
-msgid "CodeSuggestions|Automate your repetitive tasks and catch bugs early"
-msgstr ""
-
-msgid "CodeSuggestions|Automatically generate new lines of code, including full functions, from single and multi-line comments as well as comment blocks"
-msgstr ""
-
 msgid "CodeSuggestions|Before you can buy GitLab Duo seats, you'll need a Premium or Ultimate subscription."
 msgstr ""
 
 msgid "CodeSuggestions|Boost productivity across the software development life cycle by using Code Suggestions and GitLab Duo Chat as part of the %{duoLinkStart}GitLab Duo Pro%{duoLinkEnd} add-on. You can now try GitLab Duo Pro for free for %{days} days, no credit card required."
 msgstr ""
 
-msgid "CodeSuggestions|Code Explanations"
-msgstr ""
-
-msgid "CodeSuggestions|Code Suggestions"
-msgstr ""
-
 msgid "CodeSuggestions|Enhance your coding experience with intelligent recommendations. %{linkStart}GitLab Duo%{linkEnd} offers features that use generative AI to suggest code."
-msgstr ""
-
-msgid "CodeSuggestions|Get started with GitLab Duo Pro today to boost your efficiency and effectiveness by reducing the time required to write and understand code."
-msgstr ""
-
-msgid "CodeSuggestions|Get started with these Duo Pro features:"
 msgstr ""
 
 msgid "CodeSuggestions|GitLab Duo"
@@ -13298,9 +13256,6 @@ msgid "CodeSuggestions|GitLab Duo Pro"
 msgstr ""
 
 msgid "CodeSuggestions|GitLab Duo should be operational."
-msgstr ""
-
-msgid "CodeSuggestions|Helps you get up to speed quickly by explaining source code"
 msgstr ""
 
 msgid "CodeSuggestions|Introducing GitLab Duo"
@@ -13339,9 +13294,6 @@ msgstr ""
 msgid "CodeSuggestions|Subscription not synchronized"
 msgstr ""
 
-msgid "CodeSuggestions|Test Generation"
-msgstr ""
-
 msgid "CodeSuggestions|Tests are running"
 msgstr ""
 
@@ -13357,16 +13309,7 @@ msgstr ""
 msgid "CodeSuggestions|Updating..."
 msgstr ""
 
-msgid "CodeSuggestions|Welcome to GitLab Duo Pro!"
-msgstr ""
-
 msgid "CodeSuggestions|You have successfully added a license that activates on %{date}."
-msgstr ""
-
-msgid "CodeSuggestions|You now have access to GitLab Duo Pro, which features %{code_suggestions_link_start}Code Suggestions%{code_suggestions_link_end} and %{chat_link_start}Chat%{chat_link_end}."
-msgstr ""
-
-msgid "CodeSuggestions|You now have access to GitLab Duo Pro, which features Code Suggestions and Chat."
 msgstr ""
 
 msgid "CodeSuggestions|Your GitLab Duo Pro trial has expired"
@@ -15665,9 +15608,6 @@ msgid "Copy image URL"
 msgstr ""
 
 msgid "Copy issue URL to clipboard"
-msgstr ""
-
-msgid "Copy item URL"
 msgstr ""
 
 msgid "Copy key"
@@ -20529,9 +20469,6 @@ msgstr ""
 msgid "Edit your search and try again"
 msgstr ""
 
-msgid "Edit your search and try again."
-msgstr ""
-
 msgid "Edit your search filter and try again."
 msgstr ""
 
@@ -22295,9 +22232,6 @@ msgid "Excluding merge commits. Limited to %{limit} commits."
 msgstr ""
 
 msgid "Excluding merge commits. Limited to 6,000 commits."
-msgstr ""
-
-msgid "Exclusions"
 msgstr ""
 
 msgid "Execution time"
@@ -25287,12 +25221,6 @@ msgstr ""
 msgid "Go to %{source_name}"
 msgstr ""
 
-msgid "Go to GitLab"
-msgstr ""
-
-msgid "Go to GitLab, visit %{login_url}."
-msgstr ""
-
 msgid "Go to commits"
 msgstr ""
 
@@ -27145,6 +27073,9 @@ msgid "Hide shared projects"
 msgstr ""
 
 msgid "Hide sidebar"
+msgstr ""
+
+msgid "Hide thread"
 msgstr ""
 
 msgid "Hide tooltips or popovers"
@@ -35850,9 +35781,6 @@ msgstr ""
 msgid "No child epics match applied filters"
 msgstr ""
 
-msgid "No child items are currently assigned."
-msgstr ""
-
 msgid "No comment templates found."
 msgstr ""
 
@@ -35932,6 +35860,9 @@ msgid "No forks are available to you."
 msgstr ""
 
 msgid "No group provided"
+msgstr ""
+
+msgid "No groups found"
 msgstr ""
 
 msgid "No groups or projects found"
@@ -37763,6 +37694,9 @@ msgstr ""
 msgid "Open evidence JSON in new tab"
 msgstr ""
 
+msgid "Open full view"
+msgstr ""
+
 msgid "Open in Gitpod"
 msgstr ""
 
@@ -37770,9 +37704,6 @@ msgid "Open in Web IDE"
 msgstr ""
 
 msgid "Open in file view"
-msgstr ""
-
-msgid "Open in full page"
 msgstr ""
 
 msgid "Open in your IDE"
@@ -43634,9 +43565,6 @@ msgstr ""
 msgid "PromotionRequests|An error occurred while processing the request"
 msgstr ""
 
-msgid "PromotionRequests|Error fetching promotion requests count"
-msgstr ""
-
 msgid "PromotionRequests|Highest role requested"
 msgstr ""
 
@@ -45476,9 +45404,6 @@ msgstr ""
 msgid "Reporting"
 msgstr ""
 
-msgid "Reports"
-msgstr ""
-
 msgid "Reports|%{combinedString} and %{resolvedString}"
 msgstr ""
 
@@ -46182,9 +46107,6 @@ msgid "Role"
 msgstr ""
 
 msgid "Roles and Permissions"
-msgstr ""
-
-msgid "Roll up totals may reflect child items you don’t have access to."
 msgstr ""
 
 msgid "Rollback"
@@ -48318,6 +48240,9 @@ msgstr ""
 msgid "Secret Detection"
 msgstr ""
 
+msgid "Secret Detection Configuration"
+msgstr ""
+
 msgid "Secret push protection"
 msgstr ""
 
@@ -48330,22 +48255,13 @@ msgstr ""
 msgid "Secret token."
 msgstr ""
 
-msgid "SecretDetection|Add exclusion"
-msgstr ""
-
 msgid "SecretDetection|Configure Secret Detection"
 msgstr ""
 
 msgid "SecretDetection|Feature not available"
 msgstr ""
 
-msgid "SecretDetection|No exclusions yet"
-msgstr ""
-
 msgid "SecretDetection|Only a project maintainer or owner can toggle this feature."
-msgstr ""
-
-msgid "SecretDetection|Secret detection configuration"
 msgstr ""
 
 msgid "SecretDetection|Secret push protection is disabled"
@@ -48360,9 +48276,6 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "SecretDetection|This feature has been disabled at the instance level. Please reach out to your instance administrator to request activation."
-msgstr ""
-
-msgid "SecretDetection|Use secret detection exclusions to specify file paths, raw values, and regex that should be excluded by secret detection in this project. %{linkStart}Learn more.%{linkEnd}"
 msgstr ""
 
 msgid "SecretDetection|Warning: Potential secret detected"
@@ -49385,9 +49298,6 @@ msgid "SecurityOrchestration|This is a group-level policy"
 msgstr ""
 
 msgid "SecurityOrchestration|This is a project-level policy"
-msgstr ""
-
-msgid "SecurityOrchestration|This merge request approval policy targets the default branch, but the default branch is not protected in this project. To set up this policy, the default branch must be protected."
 msgstr ""
 
 msgid "SecurityOrchestration|This policy doesn't contain any actions or override project approval settings. You cannot create an empty policy."
@@ -51228,6 +51138,9 @@ msgstr ""
 msgid "Show the Open list"
 msgstr ""
 
+msgid "Show thread"
+msgstr ""
+
 msgid "Show whitespace changes"
 msgstr ""
 
@@ -52558,9 +52471,6 @@ msgstr ""
 msgid "StatusChecks|Unable to create status check. Please try again."
 msgstr ""
 
-msgid "StatusChecks|Unable to delete status check. Please try again."
-msgstr ""
-
 msgid "StatusChecks|Unable to update status check. Please try again."
 msgstr ""
 
@@ -52874,9 +52784,6 @@ msgid "Subscription"
 msgstr ""
 
 msgid "Subscription History"
-msgstr ""
-
-msgid "Subscription can be synchronized."
 msgstr ""
 
 msgid "Subscription deletion failed."
@@ -56717,9 +56624,6 @@ msgstr ""
 msgid "Todos|Merge train removed"
 msgstr ""
 
-msgid "Todos|Not sure where to go next? Take a look at your %{assignedIssuesLinkStart}assigned issues%{assignedIssuesLinkEnd} or %{mergeRequestLinkStart}merge requests%{mergeRequestLinkEnd}."
-msgstr ""
-
 msgid "Todos|Not sure where to go next? Take a look at your %{strongStart}%{assignedIssuesLinkStart}assigned issues%{assignedIssuesLinkEnd}%{strongEnd} or %{strongStart}%{mergeRequestLinkStart}merge requests%{mergeRequestLinkEnd}%{mergeRequestLinkEnd}%{strongEnd}."
 msgstr ""
 
@@ -56745,9 +56649,6 @@ msgid "Todos|Review submitted"
 msgstr ""
 
 msgid "Todos|Something went wrong. Please try again."
-msgstr ""
-
-msgid "Todos|Sorry, your filter produced no results"
 msgstr ""
 
 msgid "Todos|The pipeline failed"
@@ -61545,9 +61446,6 @@ msgstr ""
 msgid "WorkItems|Ancestors not available"
 msgstr ""
 
-msgid "WorkItem| %{workItemType}s closed"
-msgstr ""
-
 msgid "WorkItem|%{count} more assignees"
 msgstr ""
 
@@ -61557,21 +61455,11 @@ msgstr ""
 msgid "WorkItem|%{usersLength} assignees"
 msgstr ""
 
-msgid "WorkItem|%{workItemType} blocks 1 item"
-msgid_plural "WorkItem|%{workItemType} blocks %{itemCount} items"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "WorkItem|%{workItemType} created"
 msgstr ""
 
 msgid "WorkItem|%{workItemType} deleted"
 msgstr ""
-
-msgid "WorkItem|%{workItemType} is blocked by 1 item"
-msgid_plural "WorkItem|%{workItemType} is blocked by %{itemCount} items"
-msgstr[0] ""
-msgstr[1] ""
 
 msgid "WorkItem|A non-confidential %{workItemType} cannot be assigned to a confidential parent %{parentWorkItemType}."
 msgstr ""
@@ -65242,7 +65130,7 @@ msgstr ""
 msgid "must contain only a discord user ID."
 msgstr ""
 
-msgid "must contain only a mastodon handle."
+msgid "must contain only a mastodon username."
 msgstr ""
 
 msgid "must have a repository"
@@ -65318,9 +65206,6 @@ msgid "not authorized to create member"
 msgstr ""
 
 msgid "not authorized to update member"
-msgstr ""
-
-msgid "not enough arguments"
 msgstr ""
 
 msgid "not found"

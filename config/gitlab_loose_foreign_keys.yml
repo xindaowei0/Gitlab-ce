@@ -189,10 +189,6 @@ dast_pre_scan_verifications:
   - table: ci_pipelines
     column: ci_pipeline_id
     on_delete: async_delete
-dast_profiles:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
 dast_profiles_pipelines:
   - table: ci_pipelines
     column: ci_pipeline_id
@@ -211,10 +207,6 @@ dast_scanner_profiles_builds:
     on_delete: async_delete
   - table: p_ci_builds
     column: ci_build_id
-    on_delete: async_delete
-dast_site_profile_secret_variables:
-  - table: projects
-    column: project_id
     on_delete: async_delete
 dast_site_profiles:
   - table: projects
@@ -439,10 +431,6 @@ routes:
   - table: namespaces
     column: namespace_id
     on_delete: async_delete
-sbom_component_versions:
-  - table: organizations
-    column: organization_id
-    on_delete: async_delete
 sbom_components:
   - table: organizations
     column: organization_id
@@ -554,10 +542,6 @@ vulnerability_finding_signatures:
   - table: projects
     column: project_id
     on_delete: async_delete
-vulnerability_findings_remediations:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
 vulnerability_flags:
   - table: projects
     column: project_id
@@ -600,17 +584,14 @@ vulnerability_scanners:
   - table: projects
     column: project_id
     on_delete: async_delete
+vulnerability_state_transitions:
+  - table: ci_pipelines
+    column: state_changed_at_pipeline_id
+    on_delete: async_nullify
 vulnerability_statistics:
   - table: ci_pipelines
     column: latest_pipeline_id
     on_delete: async_nullify
   - table: projects
     column: project_id
-    on_delete: async_delete
-vulnerability_user_mentions:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-  - table: notes
-    column: note_id
     on_delete: async_delete
