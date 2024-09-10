@@ -44,6 +44,17 @@ export const mapWorkloadItem = (item) => {
   return { status, spec, metadata, __typename: 'LocalWorkloadItem' };
 };
 
+export const mapEventItem = (item) => {
+  return {
+    lastTimestamp: item.lastTimestamp || '',
+    eventTime: item.eventTime || '',
+    message: item.message,
+    reason: item.reason,
+    source: item.source,
+    type: item.type,
+  };
+};
+
 export const watchWorkloadItems = ({
   client,
   query,

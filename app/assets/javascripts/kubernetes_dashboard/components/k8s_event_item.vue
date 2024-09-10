@@ -26,19 +26,19 @@ export default {
       type: Object,
       required: true,
       validator: (item) =>
-        ['lastTimestamp', 'message', 'reason', 'source', 'type'].every((key) => item[key]),
+        ['timestamp', 'message', 'reason', 'source', 'type'].every((key) => item[key]),
     },
   },
   computed: {
     timeAgo() {
-      const milliseconds = differenceInMilliseconds(new Date(this.event.lastTimestamp));
+      const milliseconds = differenceInMilliseconds(new Date(this.event.timestamp));
       const seconds = parseSeconds(milliseconds / 1000);
 
       const timeAgo = stringifyTime(seconds);
       return timeAgo === '0m' ? this.$options.i18n.justNow : stringifyTime(seconds);
     },
     tooltipText() {
-      return localeDateFormat.asDateTimeFull.format(this.event.lastTimestamp);
+      return localeDateFormat.asDateTimeFull.format(new Date(this.event.timestamp));
     },
   },
 };

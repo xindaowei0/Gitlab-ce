@@ -12,7 +12,8 @@ describe('~/kubernetes_dashboard/components/k8s_event_item.vue', () => {
     source: { component: 'my-component' },
     reason: 'Reason 1',
     message: 'Event 1',
-    lastTimestamp: '2023-05-01T12:00:00Z',
+    timestamp: '2023-05-01T12:00:00Z',
+    eventTime: 'null',
   };
 
   const findTypeBadge = () => wrapper.findComponent(GlBadge);
