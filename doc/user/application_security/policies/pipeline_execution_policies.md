@@ -132,6 +132,11 @@ These stages are always available, regardless of any project's CI/CD configurati
 | `file` | `string` | true | A full file path relative to the root directory (/). The YAML files must have the `.yml` or `.yaml` extension. |
 | `ref` | `string` | false | The ref to retrieve the file from. Defaults to the HEAD of the project when not specified. |
 
+In order for users to run pipelines with injected CI/CD configuration, they must have access to the project with the CI/CD configuration.
+
+Starting from GitLab 17.4, users can choose to store the CI/CD configuration in a Security Policy Project repository and grant pipeline execution access to this repository for projects linked to it as a source for security policies.
+This can be done via the project's general settings for Security Policy Projects.
+
 ### `policy_scope` scope type
 
 | Field | Type | Possible values | Description |

@@ -1,3 +1,29 @@
+$avatar-icon-size: 2rem;
+$avatar-m-top: 0.5rem;
+$avatar-m-ratio: 2;
+$avatar-m-left: $avatar-m-top * $avatar-m-ratio;
+
+$system-note-icon-size: 1.5rem;
+$system-note-svg-size: 1rem;
+$icon-size-diff: $avatar-icon-size - $system-note-icon-size;
+
+$system-note-icon-m-top: $avatar-m-top + $icon-size-diff - 1.3rem;
+$system-note-icon-m-left: $avatar-m-left + $icon-size-diff / $avatar-m-ratio;
+
+@mixin vertical-line($top, $left) {
+  content: '';
+  position: absolute;
+  width: 2px;
+  left: $left;
+  top: $top;
+  height: calc(100% - #{$top});
+}
+
+@mixin outline-comment() {
+  margin: $gl-padding $gl-padding 0;
+  @apply gl-border gl-rounded-base;
+}
+
 .issuable-discussion:not(.incident-timeline-events),
 .limited-width-notes {
   .main-notes-list::before,
@@ -34,6 +60,16 @@
   &.timeline > .timeline-entry {
     margin: $gl-padding 0;
 
+    &.system-note {
+      margin-top: $gl-spacing-scale-1;
+      margin-bottom: 0;
+
+      .note-header-info {
+        padding-left: $gl-spacing-scale-4;
+      }
+    }
+
+    &.system-note,
     &.note-form {
       border: 0;
     }
@@ -300,6 +336,112 @@
       line-height: 1;
     }
   }
+
+  .system-note {
+    padding: $gl-padding-8 0;
+    margin: $gl-padding 0;
+    background-color: transparent;
+    font-size: $gl-font-size;
+
+    .note-header-info {
+      padding-bottom: 0;
+      padding-top: 0;
+    }
+
+    &.timeline-entry::after {
+      clear: none;
+    }
+
+    .system-note-message {
+      &::first-letter {
+        text-transform: lowercase;
+      }
+
+      // stylelint-disable-next-line gitlab/no-gl-class
+      a:not(.gl-link) {
+        @apply gl-text-link;
+      }
+
+      p {
+        display: inline;
+        margin: 0;
+
+        &::first-letter {
+          text-transform: lowercase;
+        }
+      }
+    }
+
+    .timeline-content {
+      margin-left: 30px;
+    }
+
+    .note-header {
+      padding-bottom: 0;
+    }
+
+    .note-body {
+      overflow: hidden;
+      padding: 0;
+
+      ul {
+        margin: 0.5rem 0;
+      }
+
+      p {
+        margin-left: 1rem;
+      }
+
+      .description-version pre {
+        max-height: $dropdown-max-height-lg;
+      }
+
+      .system-note-commit-list-toggler {
+        cursor: pointer;
+        position: relative;
+        z-index: 2;
+
+        &,
+        &:hover {
+          @apply gl-text-link;
+        }
+
+        &:hover {
+          text-decoration: underline;
+        }
+      }
+
+      .note-text {
+        p:first-child {
+          display: none;
+        }
+
+        &.system-note-commit-list:not(.hide-shade) {
+          max-height: 70px;
+          overflow: hidden;
+          display: block;
+
+          ul {
+            margin: 3px 0 3px 16px !important;
+          }
+
+          p:first-child {
+            display: none;
+          }
+
+          &::after {
+            content: '';
+            height: 70px;
+            position: absolute;
+            left: $gl-padding-24;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(rgba($white, 0.1) -100px, $body-bg 100%);
+          }
+        }
+      }
+    }
+  }
 }
 
 .card .notes {
@@ -374,8 +516,6 @@
     }
 
     &.expanded {
-      // Render border invisible
-      border-bottom: 1px solid var(--gl-background-color-subtle);
       border-bottom-left-radius: 0;
       border-bottom-right-radius: 0;
     }
@@ -420,6 +560,10 @@
   }
 }
 
+.system-note .note-header-info {
+  padding-bottom: 0;
+}
+
 .note-headline-light {
   display: inline;
 }
@@ -454,6 +598,9 @@
   }
 }
 
+
+
+
 .user-activity-content {
   position: relative;
 
@@ -471,6 +618,16 @@
   }
 }
 
+.user-profile-activity {
+  position: relative;
+
+  &:not(:last-child)::before {
+    @include vertical-line(16px, 10px);
+    height: 100%;
+    @apply gl-bg-subtle;
+  }
+}
+
 //This needs to be deleted when Snippet/Commit comments are convered to Vue
 // See https://gitlab.com/gitlab-org/gitlab-foss/issues/53918#note_117038785
 .unstyled-comments {
@@ -483,10 +640,16 @@
   }
 }
 
-// Timeline avatars
+.project-activity-item:not(:last-of-type) {
+  position: relative;
 
-// stylelint-disable-next-line gitlab/no-gl-class
-.timeline-avatar .gl-avatar-link {
-  @apply gl-bg-default;
-  border-radius: 50%;
+  &::before {
+    // Avatar width is 32px, connecting line width is 2px.
+    // To center the line relatively to the avatar it should be positioned 15px from the left:
+    // (32px (avatar size) - 2px (line thickness)) / 2 = 15px
+    // stylelint-disable length-zero-no-unit
+    @include vertical-line(0px, 15px);
+    top: auto; // Override top to auto align
+    @apply gl-bg-subtle;
+  }
 }

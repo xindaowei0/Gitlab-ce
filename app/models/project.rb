@@ -3009,7 +3009,7 @@ class Project < ApplicationRecord
     # associated to builds and pipelines; see https://gitlab.com/gitlab-org/gitlab/-/issues/326445
     # We therefore batch-load them to prevent dormant N+1s until we found a proper solution.
     BatchLoader.for(name).batch(key: id) do |names, loader, args|
-      Environment.where(name: names, project: args[:key]).find_each do |environment|
+      Environment.where(name: names, project: id).find_each do |environment|
         loader.call(environment.name, environment)
       end
     end
@@ -3440,7 +3440,6 @@ class Project < ApplicationRecord
       self.topics.delete_all
       self.topics = @topic_list.map do |topic_name|
         Projects::Topic
-          .for_organization(organization_id)
           .where('lower(name) = ?', topic_name.downcase)
           .order(total_projects_count: :desc)
           .first_or_create(name: topic_name, title: topic_name, slug: Gitlab::Slug::Path.new(topic_name).generate)
