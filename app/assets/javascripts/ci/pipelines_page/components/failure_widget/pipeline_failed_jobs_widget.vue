@@ -57,7 +57,7 @@ export default {
     popoverId() {
       return `popover-${this.pipelineIid}`;
     },
-    maximumJobs() {
+    isMaximumJobLimitReached() {
       return this.currentFailedJobsCount > 100;
     },
   },
@@ -101,7 +101,12 @@ export default {
         @click="toggleWidget"
       >
         <gl-icon :name="iconName" class="gl-mr-2" />{{ failedJobsCountText
-        }}<gl-icon v-if="maximumJobs" :id="popoverId" name="information-o" class="gl-ml-2" />
+        }}<gl-icon
+          v-if="isMaximumJobLimitReached"
+          :id="popoverId"
+          name="information-o"
+          class="gl-ml-2"
+        />
         <gl-popover :target="popoverId" placement="top">
           <template #title> {{ $options.i18n.additionalInfoTitle }} </template>
           <slot>
@@ -117,8 +122,10 @@ export default {
     <failed-jobs-list
       v-if="isExpanded"
       :failed-jobs-count="failedJobsCount"
+      :is-maximum-job-limit-reached="isMaximumJobLimitReached"
       :is-pipeline-active="isPipelineActive"
       :pipeline-iid="pipelineIid"
+      :pipeline-path="pipelinePath"
       :project-path="projectPath"
       @failed-jobs-count="setFailedJobsCount"
     />
