@@ -18,7 +18,16 @@ module GroupTree
     @groups = groups.with_selects_for_list(archived: params[:archived])
 
     respond_to do |format|
-      format.html
+      format.html do
+        render inertia: 'Groups/Index', props: {
+          breadcrumbs: [
+            { text: _('Your work'), href: root_url },
+            { text: _('Groups'), href: dashboard_groups_path }
+          ],
+          groups: []
+        }
+      end
+
       format.json do
         serializer = GroupChildSerializer.new(current_user: current_user)
                        .with_pagination(request, response)

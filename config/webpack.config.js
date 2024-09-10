@@ -388,6 +388,15 @@ module.exports = {
         },
       },
       {
+        test: /inertia/,
+        include: /node_modules/,
+        loader: 'babel-loader',
+        options: {
+          plugins: ['@babel/plugin-syntax-optional-chaining'],
+          ...defaultJsOptions,
+        },
+      },
+      {
         test: /\.(js|cjs)$/,
         exclude: shouldExcludeFromCompliling,
         use: [

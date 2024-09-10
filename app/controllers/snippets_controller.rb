@@ -22,6 +22,19 @@ class SnippetsController < Snippets::ApplicationController
 
   def new
     @snippet = PersonalSnippet.new
+
+    render inertia: 'Snippets/New', props: {
+      selectedLevel: 'asf',
+      project_path: @snippet.project&.full_path,
+      snippet_gid: @snippet.new_record? ? '' : @snippet.to_global_id,
+      'markdown-preview-path': '', # preview_markdown_path(parent),
+      'markdown-docs-path': help_page_path('user/markdown'),
+      'visibility-help-link': help_page_path("user/public_access"),
+      visibility_levels: helpers.available_visibility_levels(@snippet),
+      selected_level: helpers.snippets_selected_visibility_level(helpers.available_visibility_levels(@snippet),
+        @snippet.visibility_level),
+      multiple_levels_restricted: helpers.multiple_visibility_levels_restricted?
+    }
   end
 
   protected

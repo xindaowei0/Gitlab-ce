@@ -2,6 +2,7 @@
 
 class Dashboard::GroupsController < Dashboard::ApplicationController
   include GroupTree
+  include Inertia::Share
 
   skip_cross_project_access_check :index
 

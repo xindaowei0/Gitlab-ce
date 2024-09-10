@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class Snippets::ApplicationController < ApplicationController
+class Snippets::ApplicationController < ::InertiaController
   include FindSnippet
   include SnippetAuthorizations
 

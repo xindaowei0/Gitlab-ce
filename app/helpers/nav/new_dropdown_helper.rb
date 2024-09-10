@@ -23,6 +23,10 @@ module Nav
 
     private
 
+    def current_user
+      @current_user
+    end
+
     def group_menu_section(group)
       menu_items = []
 
