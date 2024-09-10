@@ -14,12 +14,38 @@ describe('GLQL Transformer Functions', () => {
 
     it('transforms data correctly', () => {
       const labelsFunction = functions.getFunction('labels');
-      const transformer = labelsFunction.getTransformer('custom_key', 'bug', 'feature');
+      const transformer = labelsFunction.getTransformer(
+        'custom_key',
+        'bug',
+        'feature',
+        'deliverable',
+        '/foo/',
+        '//',
+      );
 
       const mockData = {
         nodes: [
-          { id: '1', labels: { nodes: [{ title: 'bug' }, { title: 'critical' }] } },
-          { id: '2', labels: { nodes: [{ title: 'feature' }, { title: 'enhancement' }] } },
+          {
+            id: '1',
+            labels: {
+              nodes: [
+                { title: 'bug' },
+                { title: 'critical' },
+                { title: 'deliverable' },
+                { title: 'foobar' },
+              ],
+            },
+          },
+          {
+            id: '2',
+            labels: {
+              nodes: [
+                { title: 'feature' },
+                { title: 'enhancement' },
+                { title: 'missed-deliverable' },
+              ],
+            },
+          },
         ],
       };
 
@@ -29,13 +55,15 @@ describe('GLQL Transformer Functions', () => {
         nodes: [
           {
             id: '1',
-            custom_key: { nodes: [{ title: 'bug' }] },
+            custom_key: {
+              nodes: [{ title: 'bug' }, { title: 'deliverable' }, { title: 'foobar' }],
+            },
             labels: { nodes: [{ title: 'critical' }] },
           },
           {
             id: '2',
             custom_key: { nodes: [{ title: 'feature' }] },
-            labels: { nodes: [{ title: 'enhancement' }] },
+            labels: { nodes: [{ title: 'enhancement' }, { title: 'missed-deliverable' }] },
           },
         ],
       });

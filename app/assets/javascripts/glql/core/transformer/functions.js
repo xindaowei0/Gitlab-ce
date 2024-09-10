@@ -15,7 +15,13 @@ const functions = {
           ...data,
           nodes: data.nodes.map((node) => {
             const filter = (label) =>
-              values.some((value) => label.title.toLowerCase().includes(value.toLowerCase()));
+              values.some((value) => {
+                if (value.length > 2 && value.startsWith('/') && value.endsWith('/')) {
+                  return new RegExp(value.slice(1, -1), 'i').test(label.title);
+                }
+
+                return label.title.toLowerCase() === value.toLowerCase();
+              });
             return {
               ...node,
               [key]: { ...node.labels, nodes: node.labels.nodes.filter(filter) },
