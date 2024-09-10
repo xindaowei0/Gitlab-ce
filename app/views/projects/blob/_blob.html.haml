@@ -7,6 +7,8 @@
 - if blob.rich_viewer && blob.extension != 'geojson'
   - add_page_startup_api_call local_assigns.fetch(:viewer_url) { url_for(safe_params.merge(viewer: blob.rich_viewer.type, format: :json)) }
 
+#js-repository-header{ data: { fileName: blob.name }}
+
 .info-well.gl-hidden.sm:gl-block
   .well-segment
     %ul.blob-commit-info

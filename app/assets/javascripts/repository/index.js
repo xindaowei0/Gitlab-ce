@@ -14,6 +14,7 @@ import CodeDropdown from '~/vue_shared/components/code_dropdown/code_dropdown.vu
 import App from './components/app.vue';
 import Breadcrumbs from './components/breadcrumbs.vue';
 import ForkInfo from './components/fork_info.vue';
+import RepositoryHeader from './components/repository_header.vue';
 import LastCommit from './components/last_commit.vue';
 import BlobControls from './components/blob_controls.vue';
 import apolloProvider from './graphql';
@@ -113,6 +114,23 @@ export default function setupVueRepositoryList() {
     });
   };
 
+  const initRepositoryHeader = () => {
+    // TODO: do not display on project overview
+    // TODO: pass file name, if not in directory
+    new Vue({
+      el: document.getElementById('js-repository-header'),
+      router,
+      apolloProvider,
+      render(h) {
+        return h(RepositoryHeader, {
+          props: {
+            isRepositoryTree: true,
+          },
+        });
+      },
+    });
+  };
+
   const initLastCommitApp = () =>
     new Vue({
       el: document.getElementById('js-last-commit'),
@@ -197,6 +215,7 @@ export default function setupVueRepositoryList() {
   };
 
   initCodeDropdown();
+  initRepositoryHeader();
   initLastCommitApp();
   initBlobControlsApp();
   initRefSwitcher();
