@@ -28,14 +28,19 @@ module Packages
       ::Packages::Package.for_projects(projects).installable
     end
 
-    def packages_visible_to_user(user, within_group:, with_package_registry_enabled: false)
-      return ::Packages::Package.none unless within_group
-      return ::Packages::Package.none unless Ability.allowed?(user, :read_group, within_group)
+    def packages_visible_to_user(
+      user,
+      within_group:,
+      with_package_registry_enabled: false,
+      packages_class: ::Packages::Package
+    )
+      return packages_class.none unless within_group
+      return packages_class.none unless Ability.allowed?(user, :read_group, within_group)
 
       projects = projects_visible_to_reporters(user, within_group: within_group)
       projects = projects.with_package_registry_enabled if with_package_registry_enabled
 
-      ::Packages::Package.for_projects(projects.select(:id)).installable
+      packages_class.for_projects(projects.select(:id)).installable
     end
 
     def packages_visible_to_user_including_public_registries(user, within_group:)

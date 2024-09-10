@@ -121,7 +121,9 @@ FactoryBot.define do
       end
     end
 
-    factory :pypi_package do
+    # TODO: Remove with the rollout of the FF pypi_extract_pypi_package_model
+    # https://gitlab.com/gitlab-org/gitlab/-/issues/480692
+    factory :pypi_package_legacy do
       sequence(:name) { |n| "pypi-package-#{n}" }
       sequence(:version) { |n| "1.0.#{n}" }
       package_type { :pypi }

@@ -1,0 +1,9 @@
+---
+name: pypi_extract_pypi_package_model
+feature_issue_url:
+introduced_by_url:
+rollout_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/480692
+milestone: '17.4'
+group: group::package registry
+type: gitlab_com_derisk
+default_enabled: false
