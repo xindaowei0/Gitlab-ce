@@ -8,6 +8,7 @@ import { findWidget } from '~/issues/list/utils';
 import workItemByIidQuery from '~/work_items/graphql/work_item_by_iid.query.graphql';
 import { sprintfWorkItem, WIDGET_TYPE_DEVELOPMENT, STATE_OPEN } from '~/work_items/constants';
 
+import WorkItemDevelopmentFeatureFlags from './work_item_development_feature_flags.vue';
 import WorkItemDevelopmentRelationshipList from './work_item_development_relationship_list.vue';
 
 export default {
@@ -15,6 +16,7 @@ export default {
     GlLoadingIcon,
     GlIcon,
     GlButton,
+    WorkItemDevelopmentFeatureFlags,
     WorkItemDevelopmentRelationshipList,
   },
   directives: {
@@ -90,6 +92,9 @@ export default {
     },
     shouldShowDevWidget() {
       return this.workItemDevelopment && this.shouldShowEmptyState;
+    },
+    shouldShowFeatureFlagsList() {
+      return !this.error && this.workItemDevelopment?.featureFlags?.nodes?.length > 0;
     },
     isRelatedDevelopmentListEmpty() {
       return !this.error && this.linkedMergeRequests.length === 0;
@@ -171,6 +176,10 @@ export default {
         :aria-label="__('Add branch or merge request')"
       />
     </div>
+    <work-item-development-feature-flags
+      v-if="shouldShowFeatureFlagsList"
+      :work-item-dev-widget="workItemDevelopment"
+    />
     <template v-if="isRelatedDevelopmentListEmpty">
       <span v-if="!canUpdate" class="gl-text-secondary">{{ __('None') }}</span>
       <template v-else>
