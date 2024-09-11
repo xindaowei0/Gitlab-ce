@@ -19032,6 +19032,9 @@ msgstr[1] ""
 msgid "DesignManagement|Add a description"
 msgstr ""
 
+msgid "DesignManagement|Add design"
+msgstr ""
+
 msgid "DesignManagement|Adding a design with the same filename replaces the file in a new version."
 msgstr ""
 

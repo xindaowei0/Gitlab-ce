@@ -37,6 +37,11 @@ import workItemByIidQuery from '../graphql/work_item_by_iid.query.graphql';
 import getAllowedWorkItemChildTypes from '../graphql/work_item_allowed_children.query.graphql';
 import { findHierarchyWidgetDefinition } from '../utils';
 
+import getWorkItemDesignListQuery from './design_management/graphql/design_collection.query.graphql';
+import uploadDesignMutation from './design_management/graphql/upload_design.mutation.graphql';
+import { designUploadOptimisticResponse } from './design_management/utils';
+import { updateStoreAfterUploadDesign } from './design_management/cache_updates';
+
 import WorkItemTree from './work_item_links/work_item_tree.vue';
 import WorkItemActions from './work_item_actions.vue';
 import WorkItemTodos from './work_item_todos.vue';
@@ -54,6 +59,7 @@ import WorkItemTitle from './work_item_title.vue';
 import WorkItemLoading from './work_item_loading.vue';
 import WorkItemAbuseModal from './work_item_abuse_modal.vue';
 import DesignWidget from './design_management/design_management_widget.vue';
+import DesignUploadButton from './design_management/upload_button.vue';
 
 export default {
   name: 'WorkItemDetail',
@@ -64,6 +70,7 @@ export default {
   isLoggedIn: isLoggedIn(),
   components: {
     DesignWidget,
+    DesignUploadButton,
     GlAlert,
     GlButton,
     GlEmptyState,
@@ -140,6 +147,7 @@ export default {
       editMode: false,
       draftData: {},
       hasChildren: false,
+      filesToBeSaved: [],
     };
   },
   apollo: {
@@ -373,6 +381,15 @@ export default {
     isGroupWorkItem() {
       return this.modalIsGroup ?? this.workItem.namespace?.id.includes(TYPENAME_GROUP);
     },
+    isSaving() {
+      return this.filesToBeSaved.length > 0;
+    },
+    designCollectionQueryBody() {
+      return {
+        query: getWorkItemDesignListQuery,
+        variables: { id: this.workItem.id, atVersion: null },
+      };
+    },
   },
   mounted() {
     if (this.modalWorkItemId) {
@@ -519,6 +536,30 @@ export default {
     cancelEditing() {
       this.draftData = {};
       this.editMode = false;
+    },
+    onUploadDesign(files) {
+      // convert to Array so that we have Array methods (.map, .some, etc.)
+      this.filesToBeSaved = Array.from(files);
+      // if (!this.isValidDesignUpload(this.filesToBeSaved)) return null;
+
+      const mutationPayload = {
+        optimisticResponse: designUploadOptimisticResponse(this.filesToBeSaved),
+        variables: {
+          files: this.filesToBeSaved,
+          projectPath: this.fullPath,
+          iid: this.workItemIid,
+        },
+        context: {
+          hasUpload: true,
+        },
+        mutation: uploadDesignMutation,
+        update: this.afterUploadDesign,
+      };
+
+      return this.$apollo.mutate(mutationPayload);
+    },
+    afterUploadDesign(store, { data: { designManagementUpload } }) {
+      updateStoreAfterUploadDesign(store, designManagementUpload, this.designCollectionQueryBody);
     },
   },
   WORK_ITEM_TYPE_VALUE_OBJECTIVE,
@@ -686,15 +727,22 @@ export default {
                 @cancelEditing="cancelEditing"
                 @error="updateError = $event"
               />
-              <work-item-award-emoji
-                v-if="workItemAwardEmoji"
-                :work-item-id="workItem.id"
-                :work-item-fullpath="workItemFullPath"
-                :award-emoji="workItemAwardEmoji.awardEmoji"
-                :work-item-iid="workItemIid"
-                @error="updateError = $event"
-                @emoji-updated="$emit('work-item-emoji-updated', $event)"
-              />
+              <div class="gl-flex gl-flex-row">
+                <work-item-award-emoji
+                  v-if="workItemAwardEmoji"
+                  :work-item-id="workItem.id"
+                  :work-item-fullpath="workItemFullPath"
+                  :award-emoji="workItemAwardEmoji.awardEmoji"
+                  :work-item-iid="workItemIid"
+                  @error="updateError = $event"
+                  @emoji-updated="$emit('work-item-emoji-updated', $event)"
+                />
+                <design-upload-button
+                  :is-saving="isSaving"
+                  data-testid="design-upload-button"
+                  @upload="onUploadDesign"
+                />
+              </div>
             </section>
             <aside
               data-testid="work-item-overview-right-sidebar"

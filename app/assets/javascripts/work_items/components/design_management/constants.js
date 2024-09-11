@@ -9,3 +9,8 @@ export const ACTIVE_DISCUSSION_SOURCE_TYPES = {
   discussion: 'discussion',
   url: 'url',
 };
+
+export const VALID_DESIGN_FILE_MIMETYPE = {
+  mimetype: 'image/*',
+  regex: /image\/.+/,
+};
