@@ -5,6 +5,7 @@ FactoryBot.define do
     project
     sequence(:package_name) { |n| "@#{project.root_namespace.path}/package-#{n}" }
     size { 401.bytes }
+    status { :default }
 
     transient do
       file_fixture { 'spec/fixtures/packages/npm/metadata.json' }
@@ -15,13 +16,11 @@ FactoryBot.define do
     end
 
     trait :processing do
-      status { 'processing' }
+      status { :processing }
     end
 
-    trait :stale do
-      after(:create) do |entry|
-        entry.update_attribute(:project_id, nil)
-      end
+    trait :pending_destruction do
+      status { :pending_destruction }
     end
 
     trait(:object_storage) do
