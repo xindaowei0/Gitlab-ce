@@ -189,9 +189,6 @@ dast_pre_scan_verifications:
   - table: ci_pipelines
     column: ci_pipeline_id
     on_delete: async_delete
-  - table: projects
-    column: project_id
-    on_delete: async_delete
 dast_profiles:
   - table: projects
     column: project_id
@@ -441,10 +438,6 @@ requirements_management_test_reports:
 routes:
   - table: namespaces
     column: namespace_id
-    on_delete: async_delete
-sbom_component_versions:
-  - table: organizations
-    column: organization_id
     on_delete: async_delete
 sbom_components:
   - table: organizations

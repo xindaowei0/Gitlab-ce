@@ -1,0 +1,17 @@
+= render RapidDiffs::Viewers::Text::TextViewComponent.new(column_titles: column_titles) do |component|
+  - component.with_body do
+    - diff_hunks.each do |diff_hunk|
+      - if diff_hunk.header
+        %tr
+          %td{ colspan: '2' }= render RapidDiffs::Viewers::Text::ExpandLinesComponent.new(direction: diff_hunk.expandable)
+          %td= diff_hunk.header.text
+
+      - diff_hunk.lines.each do |line|
+        %tr
+          - id = line.id(file_hash, :old)
+          %td{ id: id, data: { legacy_id: @diff_file.line_code(line) } }
+            = link_to line.old_pos, "##{id}", { data: { line_number: line.old_pos } }
+          - id = line.id(file_hash, :new)
+          %td{ id: id, data: { legacy_id: @diff_file.line_code(line) } }
+            = link_to line.new_pos, "##{id}", { data: { line_number: line.new_pos } }
+          %td= line.text_content

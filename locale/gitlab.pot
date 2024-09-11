@@ -2228,13 +2228,28 @@ msgstr ""
 msgid "AIAgent|Your agent's system prompt will be applied to the chat input."
 msgstr ""
 
+msgid "AIPoweredSM|AI-powered features"
+msgstr ""
+
 msgid "AIPoweredSM|By enabling this feature, you agree to the %{link_start}GitLab Testing Agreement%{link_end}."
 msgstr ""
 
 msgid "AIPoweredSM|Disable %{link_start}direct connections%{link_end} for this instance."
 msgstr ""
 
+msgid "AIPoweredSM|Disable direct connections for Code Suggestions"
+msgstr ""
+
 msgid "AIPoweredSM|Enable %{link_start}AI-powered features%{link_end} for this instance."
+msgstr ""
+
+msgid "AIPoweredSM|Enable GitLab Duo features"
+msgstr ""
+
+msgid "AIPoweredSM|Enable experiment and beta AI-powered features"
+msgstr ""
+
+msgid "AIPoweredSM|Enforce Duo features setting for all subgroups"
 msgstr ""
 
 msgid "AISummary|Generates a summary of all comments"
@@ -2259,6 +2274,9 @@ msgid "AI|Explain or Resolve with AI"
 msgstr ""
 
 msgid "AI|Explain with AI"
+msgstr ""
+
+msgid "AI|Explain your rating to help us improve! (optional)"
 msgstr ""
 
 msgid "AI|For example: Organizations should be able to forecast into the future by using value stream analytics charts. This feature would help them understand how their metrics are trending."
@@ -2766,9 +2784,6 @@ msgid "Access Git repositories or the API."
 msgstr ""
 
 msgid "Access Token"
-msgstr ""
-
-msgid "Access credentials are valid."
 msgstr ""
 
 msgid "Access credentials expired. %{cta}"
@@ -4624,6 +4639,9 @@ msgstr ""
 msgid "AdminUsers|New user"
 msgstr ""
 
+msgid "AdminUsers|No users found"
+msgstr ""
+
 msgid "AdminUsers|Owned groups will be left"
 msgstr ""
 
@@ -5044,7 +5062,7 @@ msgstr ""
 msgid "AiImpactAnalytics|%{codeSuggestionsAcceptedCount} out of %{codeSuggestionsShownCount} code suggestions were accepted in the last 30 days. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
-msgid "AiImpactAnalytics|%{duoChatContributorsCount} out of %{duoProAssignedUsersCount} GitLab Duo users interacted with Duo Chat in the last 30 days. %{linkStart}Learn more%{linkEnd}."
+msgid "AiImpactAnalytics|%{duoChatContributorsCount} out of %{duoProAssignedUsersCount} GitLab Duo assigned seats used at least one AI feature in the last 30 days. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
 msgid "AiImpactAnalytics|Code Suggestions acceptance usage"
@@ -5053,7 +5071,7 @@ msgstr ""
 msgid "AiImpactAnalytics|Code Suggestions usage"
 msgstr ""
 
-msgid "AiImpactAnalytics|Duo Chat: Unique users"
+msgid "AiImpactAnalytics|Duo seats: Assigned and used"
 msgstr ""
 
 msgid "AiImpactAnalytics|Monthly user engagement with AI Code Suggestions. Percentage ratio calculated as monthly unique Code Suggestions users / total monthly unique code contributors in the last 30 days. %{linkStart}Learn more%{linkEnd}."
@@ -12584,9 +12602,6 @@ msgstr ""
 msgid "ClusterAgents|GitLab agent for Kubernetes"
 msgstr ""
 
-msgid "ClusterAgents|GitLab will establish the connection to this agent. A URL configuration is required."
-msgstr ""
-
 msgid "ClusterAgents|Give feedback"
 msgstr ""
 
@@ -12649,9 +12664,6 @@ msgstr ""
 msgid "ClusterAgents|Premium"
 msgstr ""
 
-msgid "ClusterAgents|Receptive"
-msgstr ""
-
 msgid "ClusterAgents|Recommended"
 msgstr ""
 
@@ -12683,9 +12695,6 @@ msgid "ClusterAgents|See agent activity updates, like tokens created or revoked 
 msgstr ""
 
 msgid "ClusterAgents|Select an agent or enter a name to create new"
-msgstr ""
-
-msgid "ClusterAgents|Shared"
 msgstr ""
 
 msgid "ClusterAgents|Tell us what you think"
@@ -12764,6 +12773,9 @@ msgid "ClusterAgents|Your agent version is out of sync with your GitLab KAS vers
 msgstr ""
 
 msgid "ClusterAgents|Your instance doesn't have the %{linkStart}GitLab Agent Server (KAS)%{linkEnd} set up. Ask a GitLab Administrator to install it."
+msgstr ""
+
+msgid "ClusterAgents|shared"
 msgstr ""
 
 msgid "ClusterAgent|An agent can have only two active tokens at a time"
@@ -13252,31 +13264,13 @@ msgstr ""
 msgid "CodeSuggestions|A user can be assigned a %{title} seat only once each billable month."
 msgstr ""
 
-msgid "CodeSuggestions|Automate your repetitive tasks and catch bugs early"
-msgstr ""
-
-msgid "CodeSuggestions|Automatically generate new lines of code, including full functions, from single and multi-line comments as well as comment blocks"
-msgstr ""
-
 msgid "CodeSuggestions|Before you can buy GitLab Duo seats, you'll need a Premium or Ultimate subscription."
 msgstr ""
 
 msgid "CodeSuggestions|Boost productivity across the software development life cycle by using Code Suggestions and GitLab Duo Chat as part of the %{duoLinkStart}GitLab Duo Pro%{duoLinkEnd} add-on. You can now try GitLab Duo Pro for free for %{days} days, no credit card required."
 msgstr ""
 
-msgid "CodeSuggestions|Code Explanations"
-msgstr ""
-
-msgid "CodeSuggestions|Code Suggestions"
-msgstr ""
-
 msgid "CodeSuggestions|Enhance your coding experience with intelligent recommendations. %{linkStart}GitLab Duo%{linkEnd} offers features that use generative AI to suggest code."
-msgstr ""
-
-msgid "CodeSuggestions|Get started with GitLab Duo Pro today to boost your efficiency and effectiveness by reducing the time required to write and understand code."
-msgstr ""
-
-msgid "CodeSuggestions|Get started with these Duo Pro features:"
 msgstr ""
 
 msgid "CodeSuggestions|GitLab Duo"
@@ -13289,9 +13283,6 @@ msgid "CodeSuggestions|GitLab Duo Pro"
 msgstr ""
 
 msgid "CodeSuggestions|GitLab Duo should be operational."
-msgstr ""
-
-msgid "CodeSuggestions|Helps you get up to speed quickly by explaining source code"
 msgstr ""
 
 msgid "CodeSuggestions|Introducing GitLab Duo"
@@ -13330,9 +13321,6 @@ msgstr ""
 msgid "CodeSuggestions|Subscription not synchronized"
 msgstr ""
 
-msgid "CodeSuggestions|Test Generation"
-msgstr ""
-
 msgid "CodeSuggestions|Tests are running"
 msgstr ""
 
@@ -13348,16 +13336,7 @@ msgstr ""
 msgid "CodeSuggestions|Updating..."
 msgstr ""
 
-msgid "CodeSuggestions|Welcome to GitLab Duo Pro!"
-msgstr ""
-
 msgid "CodeSuggestions|You have successfully added a license that activates on %{date}."
-msgstr ""
-
-msgid "CodeSuggestions|You now have access to GitLab Duo Pro, which features %{code_suggestions_link_start}Code Suggestions%{code_suggestions_link_end} and %{chat_link_start}Chat%{chat_link_end}."
-msgstr ""
-
-msgid "CodeSuggestions|You now have access to GitLab Duo Pro, which features Code Suggestions and Chat."
 msgstr ""
 
 msgid "CodeSuggestions|Your GitLab Duo Pro trial has expired"
@@ -13646,7 +13625,7 @@ msgstr ""
 msgid "Commit message"
 msgstr ""
 
-msgid "Commit message generated by GitLab Duo"
+msgid "Commit message generated by AI"
 msgstr ""
 
 msgid "Commit statistics for %{ref} %{start_time} - %{end_time}"
@@ -16234,10 +16213,10 @@ msgstr ""
 msgid "CreateValueStreamForm|'%{name}' Value Stream saved"
 msgstr ""
 
-msgid "CreateValueStreamForm|Add a stage"
+msgid "CreateValueStreamForm|Add another stage"
 msgstr ""
 
-msgid "CreateValueStreamForm|Add another stage"
+msgid "CreateValueStreamForm|Add stage"
 msgstr ""
 
 msgid "CreateValueStreamForm|All default stages are currently visible"
@@ -18615,7 +18594,7 @@ msgstr ""
 msgid "DeployTokens|Deploy tokens allow access to packages, your repository, and registry images."
 msgstr ""
 
-msgid "DeployTokens|Enter a unique name for your deploy token. Name the token gitlab-deploy-token to expose it to CI/CD jobs."
+msgid "DeployTokens|Enter a unique name for your deploy token."
 msgstr ""
 
 msgid "DeployTokens|Enter a username for your token. Defaults to %{code_start}gitlab+deploy-token-{n}%{code_end}."
@@ -25278,12 +25257,6 @@ msgstr ""
 msgid "Go to %{source_name}"
 msgstr ""
 
-msgid "Go to GitLab"
-msgstr ""
-
-msgid "Go to GitLab, visit %{login_url}."
-msgstr ""
-
 msgid "Go to commits"
 msgstr ""
 
@@ -29217,9 +29190,6 @@ msgid "Invalid URL"
 msgstr ""
 
 msgid "Invalid URL: %{url}"
-msgstr ""
-
-msgid "Invalid access credentials. %{cta}"
 msgstr ""
 
 msgid "Invalid context type. %{type} is expected."
@@ -35926,6 +35896,9 @@ msgid "No forks are available to you."
 msgstr ""
 
 msgid "No group provided"
+msgstr ""
+
+msgid "No groups found"
 msgstr ""
 
 msgid "No groups or projects found"
@@ -44535,6 +44508,18 @@ msgstr ""
 msgid "Random"
 msgstr ""
 
+msgid "RapidDiffs|Diff line"
+msgstr ""
+
+msgid "RapidDiffs|Diff line number"
+msgstr ""
+
+msgid "RapidDiffs|Original line"
+msgstr ""
+
+msgid "RapidDiffs|Original line number"
+msgstr ""
+
 msgid "Rate Limits"
 msgstr ""
 
@@ -46572,6 +46557,9 @@ msgstr ""
 msgid "Runners|Download latest binary"
 msgstr ""
 
+msgid "Runners|Edit your search and try again"
+msgstr ""
+
 msgid "Runners|Enable stale runner cleanup"
 msgstr ""
 
@@ -46795,6 +46783,9 @@ msgid "Runners|No jobs have been run by group runners assigned to this group in 
 msgstr ""
 
 msgid "Runners|No jobs have been run by instance runners in the past 3 hours."
+msgstr ""
+
+msgid "Runners|No results found"
 msgstr ""
 
 msgid "Runners|No spot. Default choice for Windows Shell executor."
@@ -49037,9 +49028,6 @@ msgstr ""
 msgid "SecurityOrchestration|Hide extra projects"
 msgstr ""
 
-msgid "SecurityOrchestration|How do I link a group to the policy?"
-msgstr ""
-
 msgid "SecurityOrchestration|If %{scanners} of the default branch finds %{severity_level} vulnerabilities are no longer detected."
 msgstr ""
 
@@ -49116,9 +49104,6 @@ msgid "SecurityOrchestration|No description"
 msgstr ""
 
 msgid "SecurityOrchestration|No exceptions"
-msgstr ""
-
-msgid "SecurityOrchestration|No linked groups"
 msgstr ""
 
 msgid "SecurityOrchestration|No policies in the security policy project will be enforced until the invalid policies are fixed."
@@ -59167,7 +59152,7 @@ msgstr ""
 msgid "UserMapping|Use a CSV file to reassign contributions from placeholder users to existing group members. This can be done in a few steps. %{linkStart}Learn more about matching users by CSV%{linkEnd}."
 msgstr ""
 
-msgid "UserMapping|You have approved the reassignment of contributions from %{strong_open}%{source_user_name} (@%{source_username})%{strong_close} on %{strong_open}%{source_hostname}%{strong_close} to yourself on the group %{strong_open}%{destination_group}%{strong_close}. Reassignment processing is in progress."
+msgid "UserMapping|You have approved the reassignment of contributions from %{strong_open}%{source_user_name} (@%{source_username})%{strong_close} on %{strong_open}%{source_hostname}%{strong_close} to yourself on the group %{strong_open}%{destination_group}%{strong_close}. Reassignment processing is in progress. You&#39;ll have access to the group soon."
 msgstr ""
 
 msgid "UserMapping|You have rejected the reassignment of contributions from %{strong_open}%{source_user_name} (@%{source_username})%{strong_close} on %{strong_open}%{source_hostname}%{strong_close} to yourself on the group %{strong_open}%{destination_group}%{strong_close}."
@@ -59694,6 +59679,9 @@ msgid "ValueStreamAnalytics|Value stream"
 msgstr ""
 
 msgid "ValueStreamAnalytics|View details"
+msgstr ""
+
+msgid "ValueStreamAnalytics|View value stream"
 msgstr ""
 
 msgid "ValueStreamEvent|Items in stage"
@@ -60369,6 +60357,9 @@ msgstr ""
 msgid "Vulnerability|Comments"
 msgstr ""
 
+msgid "Vulnerability|Could not load prompt."
+msgstr ""
+
 msgid "Vulnerability|Crash address:"
 msgstr ""
 
@@ -60399,6 +60390,9 @@ msgstr ""
 msgid "Vulnerability|Evidence:"
 msgstr ""
 
+msgid "Vulnerability|Explain this vulnerability"
+msgstr ""
+
 msgid "Vulnerability|External Security Report"
 msgstr ""
 
@@ -60409,6 +60403,12 @@ msgid "Vulnerability|File:"
 msgstr ""
 
 msgid "Vulnerability|GitLab Security Report"
+msgstr ""
+
+msgid "Vulnerability|GitLab has identified sensitive strings in the code snippet for the AI prompt, indicating a possible leaked secret. Please review your code before utilizing the Explain This Vulnerability feature. If you still wish to proceed and send the %{linkStart}code%{linkEnd} to the AI, click the checkbox below."
+msgstr ""
+
+msgid "Vulnerability|Hide prompt"
 msgstr ""
 
 msgid "Vulnerability|Identifier"
@@ -60444,6 +60444,9 @@ msgstr ""
 msgid "Vulnerability|Project:"
 msgstr ""
 
+msgid "Vulnerability|Providing the source code improves the response quality. If security is a concern, you can send basic vulnerability info for a generic example."
+msgstr ""
+
 msgid "Vulnerability|Remove identifier row"
 msgstr ""
 
@@ -60451,6 +60454,9 @@ msgid "Vulnerability|Reproduction Assets"
 msgstr ""
 
 msgid "Vulnerability|Request/Response"
+msgstr ""
+
+msgid "Vulnerability|Response generated by AI"
 msgstr ""
 
 msgid "Vulnerability|Scanner:"
@@ -60465,6 +60471,12 @@ msgstr ""
 msgid "Vulnerability|Select a severity"
 msgstr ""
 
+msgid "Vulnerability|Send code with prompt"
+msgstr ""
+
+msgid "Vulnerability|Sending code to AI"
+msgstr ""
+
 msgid "Vulnerability|Sent request:"
 msgstr ""
 
@@ -60475,6 +60487,9 @@ msgid "Vulnerability|Severity"
 msgstr ""
 
 msgid "Vulnerability|Severity:"
+msgstr ""
+
+msgid "Vulnerability|Show prompt"
 msgstr ""
 
 msgid "Vulnerability|Something went wrong while trying to get the source file."
@@ -60525,10 +60540,19 @@ msgstr ""
 msgid "Vulnerability|Vulnerable method:"
 msgstr ""
 
+msgid "Vulnerability|Warning: possible secrets detected"
+msgstr ""
+
 msgid "Vulnerability|What is code flow?"
 msgstr ""
 
+msgid "Vulnerability|You can also %{message}."
+msgstr ""
+
 msgid "Vulnerability|code_flow"
+msgstr ""
+
+msgid "Vulnerability|use AI by asking GitLab Duo Chat to explain this vulnerability and suggest a solution"
 msgstr ""
 
 msgid "WARNING:"
@@ -61452,9 +61476,6 @@ msgstr ""
 msgid "Wiki|Wiki templates"
 msgstr ""
 
-msgid "Wiki|WikiPage::Meta should belong to either project or namespace."
-msgstr ""
-
 msgid "Will be created"
 msgstr ""
 
@@ -61673,9 +61694,6 @@ msgid "WorkItem|Fixed"
 msgstr ""
 
 msgid "WorkItem|Forest green"
-msgstr ""
-
-msgid "WorkItem|Health status"
 msgstr ""
 
 msgid "WorkItem|History only"
@@ -62008,12 +62026,6 @@ msgstr ""
 msgid "WorkItem|You're only seeing %{boldStart}other activity%{boldEnd} in the feed. To add a comment, switch to one of the following options."
 msgstr ""
 
-msgid "WorkItem|at risk"
-msgstr ""
-
-msgid "WorkItem|attention"
-msgstr ""
-
 msgid "WorkItem|blocks"
 msgstr ""
 
@@ -62024,18 +62036,6 @@ msgid "WorkItem|issue weight completed"
 msgstr ""
 
 msgid "WorkItem|item"
-msgstr ""
-
-msgid "WorkItem|items"
-msgstr ""
-
-msgid "WorkItem|need"
-msgstr ""
-
-msgid "WorkItem|needs"
-msgstr ""
-
-msgid "WorkItem|on track"
 msgstr ""
 
 msgid "WorkItem|relates to"
@@ -65221,7 +65221,7 @@ msgstr ""
 msgid "must contain only a discord user ID."
 msgstr ""
 
-msgid "must contain only a mastodon handle."
+msgid "must contain only a mastodon username."
 msgstr ""
 
 msgid "must have a repository"
@@ -65297,9 +65297,6 @@ msgid "not authorized to create member"
 msgstr ""
 
 msgid "not authorized to update member"
-msgstr ""
-
-msgid "not enough arguments"
 msgstr ""
 
 msgid "not found"
