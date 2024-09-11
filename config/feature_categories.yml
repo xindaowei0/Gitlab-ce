@@ -61,7 +61,6 @@
 - error_budgets
 - error_tracking
 - feature_flags
-- five_minute_production_app
 - fleet_visibility
 - fulfillment_infradev
 - fulfillment_internal_admin_tooling
@@ -83,6 +82,7 @@
 - internationalization
 - job_artifacts
 - logging
+- markdown
 - merge_trains
 - metrics
 - mlops
@@ -131,6 +131,7 @@
 - switchboard
 - system_access
 - team_planning
+- text_editors
 - tracing
 - user_management
 - user_profile
