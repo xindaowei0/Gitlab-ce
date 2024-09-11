@@ -3439,6 +3439,8 @@ Gitlab/BoundedContexts:
     - 'ee/app/services/package_metadata/ingestion/compressed_package/ingestion_service.rb'
     - 'ee/app/services/package_metadata/ingestion/compressed_package/license_ingestion_task.rb'
     - 'ee/app/services/package_metadata/ingestion/compressed_package/package_ingestion_task.rb'
+    - 'ee/app/services/package_metadata/ingestion/cve_enrichment/ingestion_service.rb'
+    - 'ee/app/services/package_metadata/ingestion/cve_enrichment/cve_enrichment_ingestion_task.rb'
     - 'ee/app/services/package_metadata/ingestion/data_map.rb'
     - 'ee/app/services/package_metadata/ingestion/ingestion_service.rb'
     - 'ee/app/services/package_metadata/ingestion/tasks/base.rb'
