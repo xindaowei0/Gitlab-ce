@@ -45,6 +45,8 @@ module Gitlab
           # Create refs/merge-requests/iid/head reference for the merge request
           merge_request.fetch_ref!
 
+          # push_placeholder_references(merge_request)
+
           log_info(import_stage: 'import_pull_request', message: 'finished', iid: object[:iid])
         end
 
@@ -74,7 +76,10 @@ module Gitlab
           return [] unless object[:reviewers].present?
 
           object[:reviewers].filter_map do |reviewer|
-            if Feature.enabled?(:bitbucket_server_user_mapping_by_username, project, type: :ops)
+            if Feature.enabled?(:importer_user_mapping, project.creator) &&
+                Feature.enabled?(:bitbucket_server_user_mapping, project.creator)
+              user_finder.placeholder_user_id(reviewer)
+            elsif Feature.enabled?(:bitbucket_server_user_mapping_by_username, project, type: :ops)
               user_finder.find_user_id(by: :username, value: reviewer.dig('user', 'slug'))
             else
               user_finder.find_user_id(by: :email, value: reviewer.dig('user', 'emailAddress'))
@@ -88,6 +93,16 @@ module Gitlab
           return source_branch_sha if source_branch_sha
 
           project.repository.find_commits_by_message(object[:source_branch_sha])&.first&.sha
+        end
+
+        def push_placeholder_references(merge_request)
+          # ::Import::PlaceholderReferences::PushService.from_record(
+          #   import_source: ::Import::SOURCE_BITBUCKET_SERVER,
+          #   import_uid: project.import_state.id,
+          #   record: merge_request,
+          #   source_user: source_user,
+          #   user_reference_column: attribute.to_sym
+          # ).execute
         end
       end
     end
