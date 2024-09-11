@@ -43,6 +43,7 @@ import {
   TOKEN_TITLE_RELEASE,
   TOKEN_TYPE_RELEASE,
 } from '~/vue_shared/components/filtered_search_bar/constants';
+import { AutocompleteCache } from '~/issues/dashboard/utils';
 import {
   convertToApiParams,
   convertToSearchQuery,
@@ -401,6 +402,7 @@ export default {
   },
   created() {
     this.updateData(this.initialSort);
+    this.autocompleteCache = new AutocompleteCache();
   },
   methods: {
     fetchBranches(search) {
@@ -414,8 +416,13 @@ export default {
           });
         });
     },
-    fetchEmojis() {
-      return axios.get(this.autocompleteAwardEmojisPath);
+    fetchEmojis(search) {
+      return this.autocompleteCache.fetch({
+        url: this.autocompleteAwardEmojisPath,
+        cacheName: 'emojis',
+        searchProperty: 'name',
+        search,
+      });
     },
     fetchLabelsWithFetchPolicy(search, fetchPolicy = fetchPolicies.CACHE_FIRST) {
       return this.$apollo
