@@ -82,7 +82,7 @@ export default {
       return !(hasContent && this.isCollapsible && this.collapsed);
     },
     toggleIcon() {
-      return this.collapsed ? 'chevron-down' : 'chevron-up';
+      return this.collapsed ? 'chevron-lg-down' : 'chevron-lg-up';
     },
     toggleLabel() {
       return this.collapsed ? __('Expand') : __('Collapse');
@@ -108,11 +108,9 @@ export default {
     showForm() {
       this.isFormVisible = true;
       this.collapsed = false;
-      this.$emit('showForm');
     },
     hideForm() {
       this.isFormVisible = false;
-      this.$emit('hideForm');
     },
     toggleForm() {
       if (this.isFormVisible) {

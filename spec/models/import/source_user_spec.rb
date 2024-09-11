@@ -23,13 +23,6 @@ RSpec.describe Import::SourceUser, type: :model, feature_category: :importers do
         .with_message('already assigned to another placeholder')
     end
 
-    it 'validates uniqueness of source_user_identifier' do
-      create(:import_source_user)
-
-      is_expected.to validate_uniqueness_of(:source_user_identifier)
-        .scoped_to(:namespace_id, :source_hostname, :import_type)
-    end
-
     context 'when completed' do
       subject { build(:import_source_user, :completed) }
 
@@ -269,45 +262,6 @@ RSpec.describe Import::SourceUser, type: :model, feature_category: :importers do
       expect(described_class.namespace_placeholder_user_count(namespace, limit: 1)).to eq(1)
       expect(described_class.namespace_placeholder_user_count(namespace, limit: 2)).to eq(2)
       expect(described_class.namespace_placeholder_user_count(namespace, limit: 3)).to eq(2)
-    end
-  end
-
-  describe '.source_users_with_missing_information' do
-    let_it_be(:namespace) { create(:namespace) }
-    let_it_be(:import_type) { 'github' }
-    let_it_be(:source_hostname) { 'github.com' }
-
-    let_it_be(:source_user_1) do
-      create(:import_source_user, namespace: namespace, source_username: nil, source_name: nil,
-        import_type: import_type, source_hostname: source_hostname)
-    end
-
-    let_it_be(:source_user_2) do
-      create(:import_source_user, namespace: namespace, source_username: 'a', source_name: nil,
-        import_type: import_type, source_hostname: source_hostname)
-    end
-
-    let_it_be(:source_user_3) do
-      create(:import_source_user, namespace: namespace, source_username: nil, source_name: 'b',
-        import_type: import_type, source_hostname: source_hostname)
-    end
-
-    before_all do
-      create(:import_source_user, namespace: namespace, source_username: 'a', source_name: 'b',
-        import_type: import_type, source_hostname: source_hostname)
-      create(:import_source_user, source_username: nil, source_name: nil, import_type: import_type,
-        source_hostname: source_hostname)
-      create(:import_source_user, namespace: namespace, source_username: nil, source_name: nil,
-        import_type: 'gitlab_importer', source_hostname: source_hostname)
-      create(:import_source_user, namespace: namespace, source_username: nil, source_name: nil,
-        import_type: import_type, source_hostname: 'source_hostname')
-    end
-
-    it 'returns the count of records with unique placeholder users for the namespace' do
-      results = described_class.source_users_with_missing_information(namespace: namespace, import_type: import_type,
-        source_hostname: source_hostname)
-
-      expect(results).to match_array([source_user_1, source_user_2, source_user_3])
     end
   end
 

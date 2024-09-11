@@ -131,6 +131,7 @@ then process the merge request according to your standard workflow.
 
 Vulnerability Resolution is enabled for the following list of vulnerability classes. If you see that the button is disabled, that means that the CWE is not part of the supported list at this time. We are actively testing and expanding coverage for Vulnerability Resolution to more classes of vulnerabilities.
 
+<br><br>
 <details><summary style="color:#5943b6"><a>View the complete list of supported CWEs for Vulnerability Resolution</a></summary>
 
 <ul>
@@ -208,11 +209,6 @@ The following data is shared with third-party AI APIs:
 DETAILS:
 **Tier:** Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
-
-> - Introduced in GitLab 17.3 with a flag. Disabled by default.
-> - Enabled on GitLab.com in GitLab 17.3.
-> - Enabled on self-managed and GitLab Dedicated in GitLab 17.4.
-> - Generally available in GitLab 17.4. Feature flag removed.
 
 For some vulnerabilities detected by Advanced SAST, a **Code flow** tab is available. A
 vulnerability's code flow is the path the data takes from the user input (source) to the vulnerable

@@ -111,6 +111,8 @@ Custom domains require a:
 
 #### Add a custom hostname
 
+You can add a custom hostname when you [create your tenant](../../administration/dedicated/create_instance.md#step-2-create-your-gitlab-dedicated-instance).
+
 To add a custom hostname after your instance is created, submit a [support ticket](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=4414917877650).
 
 ### SMTP email service
@@ -248,16 +250,6 @@ IP addresses that have been added to your IP allowlist can be viewed on the Conf
 #### Add an IP to the allowlist with a Support Request
 
 Specify a comma separated list of IP addresses that can access your GitLab Dedicated instance in your [support ticket](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=4414917877650). The IP addresses are then added to the IP allowlist for your instance.
-
-#### Enable OpenID Connect for your IP allowlist
-
-Using [GitLab as an OpenID Connect identity provider](../../integration/openid_connect_provider.md) requires internet access to the OpenID Connect verification endpoint.
-
-To enable access to the OpenID Connect endpoint while maintaining your IP allowlist:
-
-- In a [support ticket](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=4414917877650), request to allow access to the OpenID Connect endpoint.
-
-The configuration is applied during the next maintenance window.
 
 ### SAML
 

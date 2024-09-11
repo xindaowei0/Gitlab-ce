@@ -168,6 +168,7 @@ export async function mountIssuesListApp() {
       hasOkrsFeature: parseBoolean(hasOkrsFeature),
       hasQualityManagementFeature: parseBoolean(hasQualityManagementFeature),
       hasScopedLabelsFeature: parseBoolean(hasScopedLabelsFeature),
+      hasSubepicsFeature: false,
       initialSort,
       isIssueRepositioningDisabled: parseBoolean(isIssueRepositioningDisabled),
       isGroup: !parseBoolean(isProject),

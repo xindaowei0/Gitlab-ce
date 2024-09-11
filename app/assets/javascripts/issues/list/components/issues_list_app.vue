@@ -244,6 +244,7 @@ export default {
         }
         this.pageInfo = data[this.namespace]?.issues.pageInfo ?? {};
         this.exportCsvPathWithQuery = this.getExportCsvPathWithQuery();
+        this.checkDrawerParams();
       },
       error(error) {
         this.issuesError = this.$options.i18n.errorFetchingIssues;
@@ -818,10 +819,7 @@ export default {
       this.viewType = ISSUES_LIST_VIEW_KEY;
     },
     handleSelectIssuable(issuable) {
-      this.activeIssuable = {
-        ...issuable,
-        fullPath: this.fullPath,
-      };
+      this.activeIssuable = issuable;
     },
     updateIssuablesCache(workItem) {
       const client = this.$apollo.provider.clients.defaultClient;
@@ -831,7 +829,7 @@ export default {
       });
 
       const activeIssuable = issuesList[this.namespace].issues.nodes.find(
-        (issue) => issue.iid === workItem.iid,
+        (issue) => getIdFromGraphQLId(issue.id) === getIdFromGraphQLId(workItem.id),
       );
 
       // when we change issuable state, it's moved to a different tab
@@ -882,6 +880,21 @@ export default {
       const data = updateUpvotesCount({ list: issuesList, workItem, namespace: this.namespace });
 
       client.writeQuery({ query: getIssuesQuery, variables: this.queryVariables, data });
+    },
+    checkDrawerParams() {
+      if (this.activeIssuable) {
+        return;
+      }
+
+      const iid = getParameterByName('iid');
+      const fullPath = getParameterByName('full_path');
+      if (iid && fullPath) {
+        const issue = this.issues.find((i) => i.iid === iid && i.reference.includes(fullPath));
+        this.activeIssuable = {
+          ...issue,
+          fullPath,
+        };
+      }
     },
   },
 };

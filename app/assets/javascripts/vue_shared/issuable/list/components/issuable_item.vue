@@ -88,7 +88,7 @@ export default {
       return this.issuable.iid;
     },
     workItemFullPath() {
-      return this.issuable.namespace?.fullPath;
+      return this.issuable.namespace?.fullPath || this.issuable.reference.split('#')[0];
     },
     author() {
       return this.issuable.author || {};
@@ -245,7 +245,7 @@ export default {
       e.preventDefault();
       this.$emit('select-issuable', {
         iid: this.issuableIid,
-        webUrl: this.issuable.webUrl,
+        webUrl: this.issuableLinkHref,
         fullPath: this.workItemFullPath,
       });
     },
@@ -418,7 +418,6 @@ export default {
           </gl-badge>
           <slot v-else name="status"></slot>
         </li>
-        <slot name="approval-status"></slot>
         <slot name="pipeline-status"></slot>
         <li v-if="assignees.length" class="!gl-mr-0">
           <issuable-assignees

@@ -3,7 +3,6 @@ import { GlAlert } from '@gitlab/ui';
 import { sprintf, s__ } from '~/locale';
 import { createAlert } from '~/alert';
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
-import { findWidget } from '~/issues/list/utils';
 import {
   FORM_TYPES,
   WORK_ITEMS_TREE_TEXT,
@@ -15,7 +14,6 @@ import {
   CHILD_ITEMS_ANCHOR,
   WORKITEM_TREE_SHOWLABELS_LOCALSTORAGEKEY,
   WORK_ITEM_TYPE_VALUE_EPIC,
-  WIDGET_TYPE_HIERARCHY,
 } from '../../constants';
 import {
   findHierarchyWidgets,
@@ -141,12 +139,6 @@ export default {
     },
   },
   computed: {
-    workItemHierarchy() {
-      return findWidget(WIDGET_TYPE_HIERARCHY, this.workItem);
-    },
-    rolledUpCountsByType() {
-      return this.workItemHierarchy?.rolledUpCountsByType || [];
-    },
     childrenIds() {
       return this.children.map((c) => c.id);
     },
@@ -176,11 +168,6 @@ export default {
     },
     children() {
       return this.hierarchyWidget?.nodes || [];
-    },
-    hasIndirectChildren() {
-      return this.children
-        .map((child) => findHierarchyWidgets(child.widgets) || {})
-        .some((hierarchy) => hierarchy.hasChildren);
     },
     isLoadingChildren() {
       return this.$apollo.queries.hierarchyWidget.loading;
@@ -275,17 +262,17 @@ export default {
     ref="workItemTree"
     :title="$options.WORK_ITEMS_TREE_TEXT.title"
     :anchor-id="widgetName"
+    :count="childrenIds.length"
+    icon="issue-type-task"
     :is-loading="isLoadingChildren && !fetchNextPageInProgress"
     is-collapsible
     data-testid="work-item-tree"
   >
     <template #count>
       <work-item-rolled-up-data
-        v-if="!isLoadingChildren"
         :work-item-id="workItemId"
         :work-item-iid="workItemIid"
         :work-item-type="workItemType"
-        :rolled-up-counts-by-type="rolledUpCountsByType"
         :full-path="fullPath"
       />
     </template>
@@ -331,32 +318,29 @@ export default {
       <gl-alert v-if="error" variant="danger" @dismiss="error = undefined">
         {{ error }}
       </gl-alert>
-      <div class="!gl-px-3 gl-pb-3 gl-pt-2">
-        <work-item-children-wrapper
-          :children="children"
-          :parent="workItem"
-          :can-update="canUpdateChildren"
-          :full-path="fullPath"
-          :work-item-id="workItemId"
-          :work-item-iid="workItemIid"
-          :work-item-type="workItemType"
-          :show-labels="showLabels"
-          :disable-content="disableContent"
-          :allowed-child-types="allowedChildTypes"
-          :show-task-weight="showTaskWeight"
-          :has-indirect-children="hasIndirectChildren"
-          @error="error = $event"
-          @show-modal="showModal"
-        />
-        <work-item-children-load-more
-          v-if="hasNextPage"
-          data-testid="work-item-load-more"
-          :class="{ '!gl-pl-5': hasIndirectChildren }"
-          :show-task-weight="showTaskWeight"
-          :fetch-next-page-in-progress="fetchNextPageInProgress"
-          @fetch-next-page="fetchNextPage"
-        />
-      </div>
+
+      <work-item-children-wrapper
+        :children="children"
+        :parent="workItem"
+        :can-update="canUpdateChildren"
+        :full-path="fullPath"
+        :work-item-id="workItemId"
+        :work-item-iid="workItemIid"
+        :work-item-type="workItemType"
+        :show-labels="showLabels"
+        :disable-content="disableContent"
+        :allowed-child-types="allowedChildTypes"
+        :show-task-weight="showTaskWeight"
+        @error="error = $event"
+        @show-modal="showModal"
+      />
+      <work-item-children-load-more
+        v-if="hasNextPage"
+        data-testid="work-item-load-more"
+        class="gl-ml-4 gl-pl-1"
+        :fetch-next-page-in-progress="fetchNextPageInProgress"
+        @fetch-next-page="fetchNextPage"
+      />
     </template>
   </crud-component>
 </template>
