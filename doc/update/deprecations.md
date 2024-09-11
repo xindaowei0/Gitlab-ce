@@ -212,8 +212,8 @@ Currently, there are two ways to ensure compliance- or security-related jobs are
 - [Compliance pipelines](https://docs.gitlab.com/ee/user/group/compliance_pipelines.html).
 - [Security policies](https://docs.gitlab.com/ee/user/application_security/policies/).
 
-To provide a single place for ensuring required jobs are run in all pipelines for a project, we have deprecated
-compliance pipelines in GitLab 17.3 and will remove the feature in GitLab 18.0.
+To provide a single place for ensuing required jobs are run in all pipelines for a project, we have deprecated
+compliance pipelines GitLab 17.3 and will remove the feature in GitLab 18.0.
 
 Customers should migrate from compliance pipelines to the new
 [pipeline execution policy type](https://docs.gitlab.com/ee/user/application_security/policies/pipeline_execution_policies.html)
@@ -453,58 +453,6 @@ Due to low usage of the project page in the group settings and its limited acces
 This change affects only the user interface. The underlying API will remain available, so project creation, edits, and deletions can still be performed using the [Projects API](https://docs.gitlab.com/ee/api/projects.html).
 In 17.9, we will implement a redirect to the group overview page from this page.
 The project page will be removed entirely from the group settings in 18.0.
-
-</div>
-
-<div class="deprecation breaking-change" data-milestone="18.0">
-
-### Public use of Secure container registries is deprecated
-
-<div class="deprecation-notes">
-
-- Announced in GitLab <span class="milestone">17.4</span>
-- Removal in GitLab <span class="milestone">18.0</span> ([breaking change](https://docs.gitlab.com/ee/update/terminology.html#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/470641).
-
-</div>
-
-Container registries under `registry.gitlab.com/gitlab-org/security-products/`
-are no longer accessible in GitLab 18.0. [Since GitLab 14.8](https://docs.gitlab.com/ee/update/deprecations.html#secure-and-protect-analyzer-images-published-in-new-location)
-the correct location is under `registry.gitlab.com/security-products` (note the absence of
-`gitlab-org` in the address).
-
-This change improves the security of the release process for GitLab [vulnerability scanners](https://docs.gitlab.com/ee/user/application_security/#vulnerability-scanner-maintenance).
-
-Users are advised to use the equivalent registry under `registry.gitlab.com/security-products/`,
-which is the canonical location for GitLab security scanner images. The relevant GitLab CI
-templates already use this location, so no changes should be necessary for users that use the
-unmodified templates.
-
-Offline deployments should review the [specific scanner instructions](https://docs.gitlab.com/ee/user/application_security/offline_deployments/#specific-scanner-instructions)
-to ensure the correct locations are being used to mirror the required scanner images.
-
-</div>
-
-<div class="deprecation breaking-change" data-milestone="18.0">
-
-### Rate limits for common User, Project, and Group API endpoints
-
-<div class="deprecation-notes">
-
-- Announced in GitLab <span class="milestone">17.4</span>
-- Removal in GitLab <span class="milestone">18.0</span> ([breaking change](https://docs.gitlab.com/ee/update/terminology.html#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/480914).
-
-</div>
-
-Rate limits will be enabled by default for commonly used [User](https://docs.gitlab.com/ee/administration/settings/user_and_ip_rate_limits.html),
-[Project](https://docs.gitlab.com/ee/administration/settings/rate_limit_on_projects_api.html), and [Group](https://docs.gitlab.com/ee/administration/settings/rate_limit_on_groups_api.html) endpoints.
-Enabling these rate limits by default can help improve overall system stability,
-by reducing the potential for heavy API usage to negatively impact the broader user experience. Requests made above the rate
-limit will return an [HTTP 429](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429) error code and [additional rate limit headers](https://docs.gitlab.com/ee/administration/settings/user_and_ip_rate_limits.html#response-headers).
-
-The default rate limits have been intentionally set fairly high to not disrupt most usage, based on the request rates we see on GitLab.com.
-Instance administrators can set higher or lower limits as needed in the Admin area, similarly to other rate limits already in place.
 
 </div>
 
@@ -801,6 +749,22 @@ Toggling notes confidentiality with REST and GraphQL APIs is being deprecated. U
 
 <div class="deprecation breaking-change" data-milestone="18.0">
 
+### Trigger jobs can mirror downstream pipeline status exactly
+
+<div class="deprecation-notes">
+
+- Announced in GitLab <span class="milestone">15.9</span>
+- Removal in GitLab <span class="milestone">18.0</span> ([breaking change](https://docs.gitlab.com/ee/update/terminology.html#breaking-change))
+- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/285493).
+
+</div>
+
+In some cases, like when a downstream pipeline had the `passed with warnings` status, trigger jobs that were using [`strategy: depend`](https://docs.gitlab.com/ee/ci/yaml/index.html#strategydepend) did not mirror the status of the downstream pipeline exactly. In GitLab 18.0 trigger jobs will show the exact same status as the downstream pipeline. If your pipeline relied on this behavior, you should update your pipeline to handle the more accurate status.
+
+</div>
+
+<div class="deprecation breaking-change" data-milestone="18.0">
+
 ### ZenTao integration
 
 <div class="deprecation-notes">
@@ -950,23 +914,6 @@ This is one small step towards moving away from CI/CD templates in preference of
 
 <div class="deprecation " data-milestone="17.6">
 
-### Group vulnerability report by OWASP top 10 2017 is deprecated
-
-<div class="deprecation-notes">
-
-- Announced in GitLab <span class="milestone">17.0</span>
-- Removal in GitLab <span class="milestone">17.6</span>
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/458835).
-
-</div>
-
-Grouping the vulnerability report by OWASP top 10 2017 is deprecated, replaced by grouping by OWASP top 10 2021.
-In the future we will support the most recent version of OWASP top 10 for grouping on the vulnerability report.
-
-</div>
-
-<div class="deprecation " data-milestone="17.6">
-
 ### Support for Debian 10
 
 <div class="deprecation-notes">
@@ -985,37 +932,26 @@ Debian 11 or Debian 12 for continued support.
 </div>
 </div>
 
-<div class="milestone-wrapper" data-milestone="17.5">
-
-## GitLab 17.5
-
-<div class="deprecation " data-milestone="17.5">
-
-### TLS 1.0 and 1.1 are deprecated
-
-<div class="deprecation-notes">
-
-- Announced in GitLab <span class="milestone">17.4</span>
-- Removal in GitLab <span class="milestone">17.5</span>
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/164512).
-
-</div>
-
-Long term support (LTS) for [OpenSSL version 1.1.1 ended in September 2023](https://endoflife.date/openssl). Therefore, OpenSSL 3 will be the default in GitLab 17.5.
-
-With the upgrade to OpenSSL 3:
-
-- GitLab requires TLS 1.2 or higher for all outgoing and incoming TLS connections.
-- TLS/SSL certificates must have at least 112 bits of security. RSA, DSA, and DH keys shorter than 2048 bits, and ECC keys shorter than 224 bits are prohibited.
-
-See the [GitLab 17.5 changes](https://docs.gitlab.com/ee/update/versions/gitlab_17_changes.html#1750) for more details.
-
-</div>
-</div>
-
 <div class="milestone-wrapper" data-milestone="17.4">
 
 ## GitLab 17.4
+
+<div class="deprecation " data-milestone="17.4">
+
+### Group vulnerability report by OWASP top 10 2017 is deprecated
+
+<div class="deprecation-notes">
+
+- Announced in GitLab <span class="milestone">17.0</span>
+- Removal in GitLab <span class="milestone">17.4</span>
+- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/458835).
+
+</div>
+
+Grouping the vulnerability report by OWASP top 10 2017 is deprecated, replaced by grouping by OWASP top 10 2021.
+In the future we will support the most recent version of OWASP top 10 for grouping on the vulnerability report.
+
+</div>
 
 <div class="deprecation " data-milestone="17.4">
 
@@ -3721,7 +3657,7 @@ GitLab 16.0.
 
 </div>
 
-GitLab administrators can no longer perform actions on protected branches or tags unless they have been explicitly granted that permission. These actions include pushing and merging into a [protected branch](https://docs.gitlab.com/ee/user/project/repository/branches/protected.html), unprotecting a branch, and creating [protected tags](https://docs.gitlab.com/ee/user/project/protected_tags.html).
+GitLab administrators can no longer perform actions on protected branches or tags unless they have been explicitly granted that permission. These actions include pushing and merging into a [protected branch](https://docs.gitlab.com/ee/user/project/protected_branches.html), unprotecting a branch, and creating [protected tags](https://docs.gitlab.com/ee/user/project/protected_tags.html).
 
 </div>
 

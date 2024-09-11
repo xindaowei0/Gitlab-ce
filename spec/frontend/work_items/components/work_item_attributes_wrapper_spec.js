@@ -55,6 +55,7 @@ describe('WorkItemAttributesWrapper component', () => {
 
   const createComponent = ({
     workItem = workItemQueryResponse.data.workItem,
+    workItemsBeta = false,
     workItemsAlpha = false,
     groupPath = '',
     workItemParticipantsQueryHandler = workItemParticipantsQuerySuccessHandler,
@@ -69,8 +70,14 @@ describe('WorkItemAttributesWrapper component', () => {
         groupPath,
       },
       provide: {
+        hasIssueWeightsFeature: true,
+        hasIterationsFeature: true,
+        hasOkrsFeature: true,
+        hasIssuableHealthStatusFeature: true,
+        projectNamespace: 'namespace',
         hasSubepicsFeature: true,
         glFeatures: {
+          workItemsBeta,
           workItemsAlpha,
         },
       },

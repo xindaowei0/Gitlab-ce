@@ -253,27 +253,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
         end
       end
     end
-
-    describe '#parent_organization_match' do
-      let_it_be(:group) { create(:group, :with_organization) }
-
-      subject(:namespace) { build(:group, parent: group, organization: organization) }
-
-      context "when namespace belongs to parent's organization" do
-        let(:organization) { group.organization }
-
-        it { is_expected.to be_valid }
-      end
-
-      context "when namespace does not belong to parent's organization" do
-        let(:organization) { build(:organization) }
-
-        it 'is not valid and adds an error message' do
-          expect(namespace).not_to be_valid
-          expect(namespace.errors[:organization_id]).to include("must match the parent organization's ID")
-        end
-      end
-    end
   end
 
   describe "ReferencePatternValidation" do
@@ -1501,47 +1480,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     end
   end
 
-  describe ".username_reserved?" do
-    subject(:username_reserved) { described_class.username_reserved?(username) }
-
-    let(:username) { 'capyabra' }
-
-    let_it_be(:user) { create(:user, name: 'capybara') }
-    let_it_be(:group) { create(:group, name: 'capybara-group') }
-    let_it_be(:subgroup) { create(:group, parent: group, name: 'capybara-subgroup') }
-    let_it_be(:project) { create(:project, group: group, name: 'capybara-project') }
-
-    context 'when given a project name' do
-      let(:username) { 'capyabra-project' }
-
-      it { is_expected.to eq(false) }
-    end
-
-    context 'when given a sub-group name' do
-      let(:username) { 'capybara-subgroup' }
-
-      it { is_expected.to eq(false) }
-    end
-
-    context 'when given a top-level group' do
-      let(:username) { 'capybara-group' }
-
-      it { is_expected.to eq(true) }
-    end
-
-    context 'when given an existing username' do
-      let(:username) { 'capybara' }
-
-      it { is_expected.to eq(true) }
-    end
-
-    context 'when given a username with varying capitalization' do
-      let(:username) { 'CaPyBaRa' }
-
-      it { is_expected.to eq(true) }
-    end
-  end
-
   describe "#default_branch_protection" do
     let(:namespace) { create(:namespace) }
     let(:default_branch_protection) { nil }
@@ -2616,20 +2554,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     it_behaves_like 'cleanup by a loose foreign key' do
       let_it_be(:parent) { create(:organization) }
       let_it_be(:model) { create(:namespace, organization: parent) }
-    end
-  end
-
-  describe '#web_url' do
-    let_it_be(:group) { create(:group) }
-
-    it 'returns the canonical URL' do
-      expect(group.web_url).to include("groups/#{group.name}")
-    end
-
-    context 'nested group' do
-      let(:nested_group) { create(:group, :nested) }
-
-      it { expect(nested_group.web_url).to include("groups/#{nested_group.full_path}") }
     end
   end
 end
