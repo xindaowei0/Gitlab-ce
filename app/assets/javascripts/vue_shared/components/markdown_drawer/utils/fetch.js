@@ -15,7 +15,6 @@ export const splitDocument = (htmlString) => {
 export const getRenderedMarkdown = (documentPath) => {
   return (
     axios
-      // eslint-disable-next-line local-rules/require-valid-help-page-path
       .get(helpPagePath(documentPath))
       .then(({ data }) => {
         const { body, title } = splitDocument(data);
