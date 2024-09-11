@@ -244,7 +244,7 @@ RSpec.describe API::UsageData, feature_category: :service_ping do
           expect(Gitlab::InternalEvents).to receive(:track_event)
             .with(
               known_event,
-              send_snowplow_event: false,
+              send_snowplow_event: true,
               user: user,
               namespace: namespace,
               project: project,
@@ -278,6 +278,75 @@ RSpec.describe API::UsageData, feature_category: :service_ping do
 
             expect(response).to have_gitlab_http_status(:ok)
           end
+        end
+      end
+
+      describe 'skip_sending_to_snowplow param' do
+        it 'does not send the event to snowplow when skip_sending_to_snowplow is true' do
+          expect(Gitlab::InternalEvents).to receive(:track_event)
+            .with(
+              known_event,
+              send_snowplow_event: false,
+              user: user,
+              namespace: namespace,
+              project: project,
+              additional_properties: additional_properties
+            )
+
+          post api(endpoint, user), params: {
+            event: known_event,
+            namespace_id: namespace.id,
+            project_id: project.id,
+            additional_properties: additional_properties,
+            skip_sending_to_snowplow: true
+          }
+
+          expect(response).to have_gitlab_http_status(:ok)
+        end
+
+        it 'sends event to Snowplow when skip_sending_to_snowplow is false' do
+          expect(Gitlab::InternalEvents).to receive(:track_event)
+            .with(
+              known_event,
+              send_snowplow_event: true,
+              user: user,
+              namespace: namespace,
+              project: project,
+              additional_properties: additional_properties
+            )
+
+          post api(endpoint, user), params:
+            {
+              event: known_event,
+              namespace_id: namespace.id,
+              project_id: project.id,
+              additional_properties: additional_properties,
+              skip_sending_to_snowplow: false
+            }
+
+          expect(response).to have_gitlab_http_status(:ok)
+        end
+
+        it 'sends event to Snowplow by default' do
+          expect(Gitlab::InternalEvents).to receive(:track_event)
+            .with(
+              known_event,
+              send_snowplow_event: true,
+              user: user,
+              namespace: namespace,
+              project: project,
+              additional_properties: additional_properties
+            )
+
+          post api(endpoint, user), params:
+            {
+              event: known_event,
+              namespace_id: namespace.id,
+              project_id: project.id,
+              additional_properties: additional_properties
+            }
+
+          expect(response).to have_gitlab_http_status(:ok)
         end
       end
     end
