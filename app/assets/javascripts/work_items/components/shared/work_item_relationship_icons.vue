@@ -1,11 +1,12 @@
 <script>
-import { GlIcon } from '@gitlab/ui';
+import { GlIcon, GlTooltip } from '@gitlab/ui';
 import { n__, sprintf } from '~/locale';
 import { LINKED_CATEGORIES_MAP, sprintfWorkItem } from '../../constants';
 
 export default {
   components: {
     GlIcon,
+    GlTooltip,
   },
   props: {
     linkedWorkItems: {
@@ -28,7 +29,7 @@ export default {
         return item.linkType === LINKED_CATEGORIES_MAP.BLOCKS;
       });
     },
-    blockedByAriaLabel() {
+    blockedByLabel() {
       const message = sprintf(
         n__(
           'WorkItem|%{workItemType} is blocked by 1 item',
@@ -39,7 +40,7 @@ export default {
       );
       return sprintfWorkItem(message, this.workItemType);
     },
-    blocksAriaLabel() {
+    blocksLabel() {
       const message = sprintf(
         n__(
           'WorkItem|%{workItemType} blocks 1 item',
@@ -58,7 +59,8 @@ export default {
   <span class="gl-flex gl-gap-3">
     <span
       v-if="itemsBlockedBy.length"
-      :aria-label="blockedByAriaLabel"
+      ref="blockedByIcon"
+      :aria-label="blockedByLabel"
       class="gl-text-sm gl-text-secondary"
       data-testid="relationship-blocked-by-icon"
     >
@@ -66,14 +68,23 @@ export default {
       {{ itemsBlockedBy.length }}
     </span>
 
+    <gl-tooltip :target="() => $refs.blockedByIcon">
+      {{ blockedByLabel }}
+    </gl-tooltip>
+
     <span
       v-if="itemsBlocks.length"
-      :aria-label="blocksAriaLabel"
+      ref="blocksIcon"
+      :aria-label="blocksLabel"
       class="gl-text-sm gl-text-secondary"
       data-testid="relationship-blocks-icon"
     >
       <gl-icon name="entity-blocking" class="gl-text-orange-500" />
       {{ itemsBlocks.length }}
     </span>
+
+    <gl-tooltip :target="() => $refs.blocksIcon">
+      {{ blocksLabel }}
+    </gl-tooltip>
   </span>
 </template>
