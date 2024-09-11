@@ -9,6 +9,8 @@ module Ci
     InvalidTraceError = Class.new(StandardError)
 
     ACCEPT_TIMEOUT = 5.minutes.freeze
+    # Avoid exit_code integer overflow
+    MAXINT = (2**15) - 1
 
     attr_reader :build, :params, :metrics
 
@@ -105,6 +107,8 @@ module Ci
 
         Result.new(status: 200)
       when 'failed'
+        # Avoid exit_code integer overflow
+        params[:exit_code] = MAXINT if params[:exit_code].to_i > MAXINT
         build.drop_with_exit_code!(params[:failure_reason], params[:exit_code])
 
         Result.new(status: 200)
