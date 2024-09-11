@@ -105,6 +105,9 @@ module API
       #   that either #has_no_commits? or #branch_missing? are true.
       #
       expose :cannot_be_merged?, as: :has_conflicts
+      expose :default_merge_commit_message_with_description do |merge_request|
+        merge_request.default_merge_commit_message(include_description: true)
+      end
       expose :mergeable_discussions_state?, as: :blocking_discussions_resolved
 
       private

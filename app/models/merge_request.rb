@@ -12,7 +12,6 @@ class MergeRequest < ApplicationRecord
   include TimeTrackable
   include ManualInverseAssociation
   include EachBatch
-  include ThrottledTouch
   include Gitlab::Utils::StrongMemoize
   include LabelEventable
   include ReactiveCaching
