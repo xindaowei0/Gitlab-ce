@@ -9,6 +9,9 @@ module MirrorAuthentication
   included do
     validates :auth_method, inclusion: { in: %w[password ssh_public_key] }, allow_blank: true
 
+    # Ensure local server urls have username and token
+    validate :validate_local_url
+
     # We should generate a key even if there's no SSH URL present
     before_validation :generate_ssh_private_key!, if: -> {
       regenerate_ssh_private_key || (auth_method == 'ssh_public_key' && ssh_private_key.blank?)
@@ -48,6 +51,16 @@ module MirrorAuthentication
   end
 
   attr_accessor :regenerate_ssh_private_key
+
+  def validate_local_url
+    return unless !ssh_mirror_url? && url&.include?(Gitlab.config.gitlab.host)
+
+    if auth_method == 'password' && user.blank? && password
+      errors.add(:user, "Local URLs must include a username if a token is used")
+    end
+
+    errors.add(:url, "Local URLs must end with '.git'") unless url&.end_with?(".git")
+  end
 
   def ssh_key_auth?
     ssh_mirror_url? && auth_method == 'ssh_public_key'
