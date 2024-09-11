@@ -1791,6 +1791,8 @@
         KNAPSACK_GENERATE_REPORT: "true"
         QA_SAVE_TEST_METRICS: "true"
         COVERBAND_ENABLED: "true"
+        # explicitly disable parallel runner for knapsack report and code mappings generation to work
+        QA_RUN_IN_PARALLEL: "false"
 
 .qa:rules:e2e:test-on-cng:
   rules:
@@ -1810,7 +1812,7 @@
     #   when: never
     # - <<: *if-security-schedule
     #   when: never
-    # - !reference [".qa:rules:e2e-blocking-base-before", rules]
+    - !reference [".qa:rules:e2e-blocking-base-before", rules]
     # - !reference [".prevent-tier-2-and-below", rules]
     # - !reference [".qa:rules:e2e-blocking-base-after", rules]
     # - !reference [".qa:rules:e2e-schedule-blocking", rules]

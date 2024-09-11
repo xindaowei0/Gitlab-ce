@@ -369,6 +369,7 @@ DEPENDENCIES
   allure-rspec (~> 2.25.0)
   capybara (~> 3.40.0)
   capybara-screenshot (~> 1.0.26)
+  concurrent-ruby (~> 1.2)
   deprecation_toolkit (~> 2.2.1)
   factory_bot (~> 6.4.6)
   faker (~> 3.4, >= 3.4.2)

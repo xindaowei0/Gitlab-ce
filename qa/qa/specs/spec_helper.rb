@@ -54,7 +54,8 @@ RSpec.configure do |config|
 
   config.prepend_before(:suite) do
     # Perform before hooks at the very start of the test run
-    QA::Runtime::Release.perform_before_hooks unless QA::Runtime::Env.dry_run
+    # Skip hooks on dry run or if executed in parallel process in which case global hooks have been already performed
+    QA::Runtime::Release.perform_before_hooks unless QA::Runtime::Env.dry_run || QA::Runtime::Env.parallel_run?
   end
 
   config.before(:suite) do

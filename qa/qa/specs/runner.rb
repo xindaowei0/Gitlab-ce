@@ -18,6 +18,8 @@ module QA
       DEFAULT_STD_ARGS = [$stderr, $stdout].freeze
       DEFAULT_SKIPPED_TAGS = %w[orchestrated transient].freeze
 
+      delegate :rspec_retried?, :run_in_parallel?, to: QA::Runtime::Env
+
       def initialize
         @tty = false
         @tags = []
@@ -27,7 +29,7 @@ module QA
       def rspec_tags
         tags_for_rspec = []
 
-        return tags_for_rspec if Runtime::Scenario.attributes[:test_metadata_only] || Runtime::Env.rspec_retried?
+        return tags_for_rspec if Runtime::Scenario.attributes[:test_metadata_only] || rspec_retried?
 
         if tags.any?
           tags.each { |tag| tags_for_rspec.push(['--tag', tag.to_s]) }
@@ -51,14 +53,15 @@ module QA
         args.push('--tty') if tty
         args.push(rspec_tags)
         args.push(options)
+        add_default_formatters!(args)
 
         unless Runtime::Env.knapsack? || options.any? { |opt| opt.include?('features') }
           args.push(DEFAULT_TEST_PATH_ARGS)
         end
 
         if Runtime::Env.knapsack?
-          KnapsackRunner.run(args.flatten) { |status| abort if status.nonzero? }
-        elsif Runtime::Scenario.attributes[:parallel]
+          KnapsackRunner.run(args.flatten, parallel: use_parallel_runner?) { |status| abort if status.nonzero? }
+        elsif use_parallel_runner?
           ParallelRunner.run(args.flatten)
         elsif Runtime::Scenario.attributes[:loop]
           LoopRunner.run(args.flatten)
@@ -128,6 +131,34 @@ module QA
 
         FileUtils.mkdir_p('no_of_examples')
         File.join('no_of_examples', filename)
+      end
+
+      # Trigger tests using parallel runner
+      #
+      # @return [Boolean]
+      def use_parallel_runner?
+        return @parallel if defined?(@parallel)
+
+        # Do not use parallel with retry as parallel_tests is not capable to correctly detect
+        # groups of tests when `--only-failures` parameter is used
+        @parallel = (Runtime::Scenario.attributes[:parallel] || run_in_parallel?) && !rspec_retried?
+      end
+
+      # Add default junit and json formatters unless already present in options
+      #
+      # @param [Array] args
+      # @return [void]
+      def add_default_formatters!(args)
+        return unless Runtime::Env.running_in_ci?
+
+        # TEST_ENV_NUMBER is replaced by parallel_tests with parallel process number
+        filename = "tmp/rspec-#{ENV['CI_JOB_ID']}-retried-#{rspec_retried?}" \
+          "#{use_parallel_runner? ? '-$TEST_ENV_NUMBER' : ''}"
+        { "QA::Support::JsonFormatter" => "json", "RspecJunitFormatter" => "xml" }.each do |formatter, extension|
+          next if args.flatten.include?(formatter)
+
+          args.push("--format", formatter, "--out", "#{filename}.#{extension}")
+        end
       end
     end
   end

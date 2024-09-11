@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 RSpec.describe QA::Specs::Runner do
+  include QA::Support::Helpers::StubEnv
+
   shared_examples 'excludes default skipped, and geo' do
     it 'excludes the default skipped and geo tags, and includes default args' do
       expect_rspec_runner_arguments(DEFAULT_SKIPPED_TAGS + ['--tag', '~geo', *described_class::DEFAULT_TEST_PATH_ARGS])
@@ -19,6 +21,9 @@ RSpec.describe QA::Specs::Runner do
 
       QA::Runtime::Scenario.define(:gitlab_address, "http://gitlab.test")
       QA::Runtime::Scenario.define(:klass, "QA::Scenario::Test::Instance::All")
+
+      stub_env("CI", nil)
+      stub_env("CI_SERVER", nil)
     end
 
     it_behaves_like 'excludes default skipped, and geo'
@@ -60,7 +65,7 @@ RSpec.describe QA::Specs::Runner do
       it 'writes to file when examples are more than zero' do
         allow(RSpec::Core::Runner).to receive(:run).and_return(0)
 
-        expect(File).to receive(:open).with('no_of_examples/test_instance_all.txt', 'w') { '22' }
+        expect(File).to receive(:open).with('no_of_examples/test_instance_all.txt', 'w').and_return('22')
 
         subject.perform
       end
@@ -91,7 +96,7 @@ RSpec.describe QA::Specs::Runner do
             [$stderr, anything]
           )
 
-          expect(File).to receive(:open).with('no_of_examples/test_instance_all_actioncable.txt', 'w') { '22' }
+          expect(File).to receive(:open).with('no_of_examples/test_instance_all_actioncable.txt', 'w').and_return('22')
 
           subject.perform
         end
@@ -148,6 +153,30 @@ RSpec.describe QA::Specs::Runner do
       end
     end
 
+    context 'when running in ci' do
+      subject { described_class.new }
+
+      before do
+        stub_env("CI", "true")
+        stub_env("CI_JOB_ID", "123")
+      end
+
+      it 'adds default reporter args' do
+        expect_rspec_runner_arguments([
+          "--tag", "~orchestrated",
+          "--tag", "~transient",
+          "--tag", "~geo",
+          "--format", "QA::Support::JsonFormatter",
+          "--out", "tmp/rspec-123-retried-false.json",
+          "--format", "RspecJunitFormatter",
+          "--out", "tmp/rspec-123-retried-false.xml",
+          *described_class::DEFAULT_TEST_PATH_ARGS
+        ])
+
+        subject.perform
+      end
+    end
+
     context 'when "--tag smoke" is set as options' do
       subject { described_class.new.tap { |runner| runner.options = %w[--tag smoke] } }
 
@@ -184,7 +213,8 @@ RSpec.describe QA::Specs::Runner do
       end
 
       it 'includes default args and excludes the skip_signup_disabled tag' do
-        expect_rspec_runner_arguments(DEFAULT_SKIPPED_TAGS + ['--tag', '~geo', '--tag', '~skip_signup_disabled', *described_class::DEFAULT_TEST_PATH_ARGS])
+        expect_rspec_runner_arguments(DEFAULT_SKIPPED_TAGS + ['--tag', '~geo', '--tag', '~skip_signup_disabled',
+          *described_class::DEFAULT_TEST_PATH_ARGS])
 
         subject.perform
       end
@@ -196,7 +226,8 @@ RSpec.describe QA::Specs::Runner do
       end
 
       it 'includes default args and excludes the skip_live_env tag' do
-        expect_rspec_runner_arguments(DEFAULT_SKIPPED_TAGS + ['--tag', '~geo', '--tag', '~skip_live_env', *described_class::DEFAULT_TEST_PATH_ARGS])
+        expect_rspec_runner_arguments(DEFAULT_SKIPPED_TAGS + ['--tag', '~geo', '--tag', '~skip_live_env',
+          *described_class::DEFAULT_TEST_PATH_ARGS])
         subject.perform
       end
     end
@@ -231,7 +262,7 @@ RSpec.describe QA::Specs::Runner do
         it 'includes default args and excludes all unsupported tags' do
           expect_rspec_runner_arguments(
             DEFAULT_SKIPPED_TAGS + ['--tag', '~geo', *excluded_feature_tags_except(feature),
-                                    *described_class::DEFAULT_TEST_PATH_ARGS]
+              *described_class::DEFAULT_TEST_PATH_ARGS]
           )
 
           subject.perform
