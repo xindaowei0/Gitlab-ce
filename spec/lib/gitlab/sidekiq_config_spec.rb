@@ -42,7 +42,7 @@ RSpec.describe Gitlab::SidekiqConfig do
         .with("Invalid cron_jobs config key: 'incomplete_job'. Check your gitlab config file.")
 
       expect(described_class.cron_jobs)
-        .to eq('job' => { 'class' => 'SomeWorker', 'cron' => '0 * * * *' })
+        .to eq('job' => { 'class' => 'SomeWorker', 'cron' => '0 * * * *', 'source' => 'schedule' })
     end
   end
 

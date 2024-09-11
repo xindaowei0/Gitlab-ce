@@ -63,6 +63,10 @@ module Gitlab
         jobs.each do |k, v|
           if jobs[k] && required_keys.all? { |s| jobs[k].key?(s) }
             jobs[k]['class'] = jobs[k].delete('job_class')
+
+            # Set source to schedule to clear any missing jobs
+            # See https://github.com/sidekiq-cron/sidekiq-cron/pull/431
+            jobs[k]['source'] = 'schedule'
           else
             jobs.delete(k)
             Gitlab::AppLogger.error("Invalid cron_jobs config key: '#{k}'. Check your gitlab config file.")
