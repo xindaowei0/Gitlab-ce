@@ -233,7 +233,7 @@ export const removeNote = ({ commit, dispatch, state }, note) => {
 
   commit(types.DELETE_NOTE, note);
 
-  dispatch('updateMergeRequestWidget');
+  // dispatch('updateMergeRequestWidget');
   dispatch('updateResolvableDiscussionsCounts');
 
   if (isInMRPage()) {
@@ -349,7 +349,7 @@ export const replyToDiscussion = (
 
       updateOrCreateNotes({ commit, state, getters, dispatch }, data.discussion.notes);
 
-      dispatch('updateMergeRequestWidget');
+      // dispatch('updateMergeRequestWidget');
       dispatch('startTaskList');
       dispatch('updateResolvableDiscussionsCounts');
     } else {
@@ -364,7 +364,7 @@ export const createNewNote = ({ commit, dispatch }, { endpoint, data: reply }) =
     if (!data.errors) {
       commit(types.ADD_NEW_NOTE, data);
 
-      dispatch('updateMergeRequestWidget');
+      // dispatch('updateMergeRequestWidget');
       dispatch('startTaskList');
       dispatch('updateResolvableDiscussionsCounts');
     }
@@ -402,7 +402,7 @@ export const toggleResolveNote = ({ commit, dispatch }, { endpoint, isResolved, 
 
     dispatch('updateResolvableDiscussionsCounts');
 
-    dispatch('updateMergeRequestWidget');
+    // dispatch('updateMergeRequestWidget');
   });
 };
 

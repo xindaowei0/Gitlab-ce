@@ -1,0 +1,9 @@
+---
+name: mr_widget_polling
+feature_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/473971
+introduced_by_url:
+rollout_issue_url:
+milestone: '17.4'
+group: group::code review
+type: gitlab_com_derisk
+default_enabled: false
