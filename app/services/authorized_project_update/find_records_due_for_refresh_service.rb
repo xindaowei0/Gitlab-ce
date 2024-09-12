@@ -17,31 +17,33 @@ module AuthorizedProjectUpdate
     end
 
     def execute
-      current = current_authorizations_per_project
       fresh = fresh_access_levels_per_project
 
       # Projects that have more than one authorizations associated with
       # the user needs to be deleted.
       # The correct authorization is added to the ``add`` array in the
       # next stage.
-      remove = projects_with_duplicates
-      current.except!(*projects_with_duplicates)
 
-      remove |= current.each_with_object([]) do |(project_id, row), array|
-        next if fresh[project_id] && fresh[project_id] == row.access_level
+      remove = projects_with_duplicates
+
+      # current = all authorizations for user - projects_with_duplicates
+      current = current_authorizations_per_project
+
+      current.each do |project_id, access_level|
+        next if fresh[project_id] && fresh[project_id] == access_level
 
         # rows not in the new list or with a different access level should be
         # removed.
 
         if incorrect_auth_found_callback
-          incorrect_auth_found_callback.call(project_id, row.access_level)
+          incorrect_auth_found_callback.call(project_id, access_level)
         end
 
-        array << row.project_id
+        remove << project_id
       end
 
       add = fresh.each_with_object([]) do |(project_id, level), array|
-        next if current[project_id] && current[project_id].access_level == level
+        next if current[project_id] && current[project_id] == level
 
         # rows not in the old list or with a different access level should be
         # added.
@@ -73,11 +75,14 @@ module AuthorizedProjectUpdate
     end
 
     def current_authorizations_per_project
-      current_authorizations.index_by(&:project_id)
+      current_authorizations
+        .having('count(project_id) = 1')
+        .group(:project_id)
+        .maximum(:access_level)
     end
 
     def current_authorizations
-      @current_authorizations ||= user.project_authorizations.select(:project_id, :access_level)
+      @current_authorizations ||= user.project_authorizations #.select(:project_id, :access_level)
     end
 
     def fresh_authorizations
@@ -89,10 +94,10 @@ module AuthorizedProjectUpdate
     attr_reader :user, :source, :incorrect_auth_found_callback, :missing_auth_found_callback
 
     def projects_with_duplicates
-      @projects_with_duplicates ||= current_authorizations
-                                      .group_by(&:project_id)
-                                      .select { |project_id, authorizations| authorizations.count > 1 }
-                                      .keys
+      @projects_with_duplicates = current_authorizations
+                                    .group(:project_id)
+                                    .having('count(project_id) > 1')
+                                    .pluck('project_id')
     end
   end
 end
