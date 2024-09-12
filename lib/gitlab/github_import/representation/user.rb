@@ -6,7 +6,7 @@ module Gitlab
       class User
         include Representable
 
-        expose_attribute :id, :login
+        expose_attribute :id, :login, :name
 
         # Builds a user from a GitHub API response.
         #
@@ -14,7 +14,8 @@ module Gitlab
         def self.from_api_response(user, additional_data = {})
           new(
             id: user[:id],
-            login: user[:login]
+            login: user[:login],
+            name: user[:name]
           )
         end
 
