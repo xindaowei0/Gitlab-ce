@@ -185,6 +185,24 @@ module Ci
         .includes(:metadata, :job_artifacts_metadata)
     end
 
+    scope :with_sources, ->(source_names) do
+      sorted_source_names = { pipeline: [], build_source: [] }
+      source_names.each do |source_name|
+        if Ci::Pipeline.sources.key?(source_name)
+          sorted_source_names[:pipeline] << source_name
+        elsif Ci::BuildSource.sources.key?(source_name)
+          sorted_source_names[:build_source] << source_name
+        end
+      end
+
+      return none if sorted_source_names.values.flatten.empty?
+      return joins(:pipeline).where(pipeline: { source: sorted_source_names[:pipeline] }) if sorted_source_names[:build_source].empty?
+      return joins(:build_source).where(build_source: { source: sorted_source_names[:build_source] }) if sorted_source_names[:pipeline].empty?
+
+      joins(:pipeline, :build_source).where(pipeline: { source: sorted_source_names[:pipeline] })
+        .or(where(build_source: { source: sorted_source_names[:build_source] }))
+    end
+
     scope :with_artifacts_not_expired, -> { with_downloadable_artifacts.where('artifacts_expire_at IS NULL OR artifacts_expire_at > ?', Time.current) }
     scope :with_pipeline_locked_artifacts, -> { joins(:pipeline).where('pipeline.locked': Ci::Pipeline.lockeds[:artifacts_locked]) }
     scope :last_month, -> { where('created_at > ?', Date.today - 1.month) }
