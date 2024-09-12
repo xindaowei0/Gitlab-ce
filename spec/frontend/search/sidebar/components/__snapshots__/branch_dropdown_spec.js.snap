@@ -1,0 +1,109 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Source branch filter when nothing is selected renders the component 1`] = `
+<div>
+  <gl-base-dropdown-stub
+    ariahaspopup="listbox"
+    block="true"
+    category="primary"
+    class="gl-w-full ref-selector"
+    icon="branch"
+    offset="[object Object]"
+    placement="bottom-start"
+    positioningstrategy="absolute"
+    resetable=""
+    size="medium"
+    toggleclass="[object Object],gl-mb-0"
+    toggleid="dropdown-toggle-btn-2"
+    toggletext="Search source branch"
+    variant="default"
+  >
+    <div
+      class="!gl-p-4 gl-border-b-1 gl-border-b-gray-200 gl-border-b-solid gl-flex gl-items-center gl-min-h-8"
+    >
+      <div
+        class="gl-font-bold gl-grow gl-pr-2 gl-text-sm"
+        data-testid="listbox-header-text"
+        id="reference-0"
+      >
+        Source branch
+      </div>
+      <gl-button-stub
+        buttontextclasses=""
+        category="tertiary"
+        class="!gl-m-0 !gl-px-2 !gl-py-2 !gl-text-sm !gl-w-auto focus:!gl-shadow-inner-2-blue-400 gl-flex-shrink-0 gl-max-w-1/2 gl-text-ellipsis"
+        data-testid="listbox-reset-button"
+        icon=""
+        size="medium"
+        variant="default"
+      >
+        Reset
+      </gl-button-stub>
+    </div>
+    <div
+      class="gl-border-b-1 gl-border-b-gray-200 gl-border-b-solid"
+    >
+      <gl-listbox-search-input-stub
+        data-testid="listbox-search-input"
+        placeholder="Search source branch"
+        value=""
+      />
+    </div>
+    <ul
+      aria-labelledby="reference-0"
+      class="gl-new-dropdown-contents gl-new-dropdown-contents-with-scrim-overlay"
+      id="reference-1"
+      role="listbox"
+      tabindex="0"
+    >
+      <li
+        aria-hidden="true"
+        class="top-scrim-wrapper"
+        data-testid="top-scrim"
+      >
+        <div
+          class="top-scrim top-scrim-dark"
+        />
+      </li>
+      <li
+        aria-hidden="true"
+      />
+      <gl-listbox-item-stub
+        data-testid="listbox-item-master"
+        isselected="true"
+      >
+        master
+      </gl-listbox-item-stub>
+      <gl-listbox-item-stub
+        data-testid="listbox-item-feature"
+      >
+        feature
+      </gl-listbox-item-stub>
+      <gl-listbox-item-stub
+        data-testid="listbox-item-develop"
+      >
+        develop
+      </gl-listbox-item-stub>
+      <li
+        aria-hidden="true"
+      />
+      <li
+        aria-hidden="true"
+        class="bottom-scrim-wrapper"
+        data-testid="bottom-scrim"
+      >
+        <div
+          class="!gl-rounded-none bottom-scrim"
+        />
+      </li>
+    </ul>
+    <span
+      aria-live="assertive"
+      class="gl-sr-only"
+      data-testid="listbox-number-of-results"
+    >
+      3 results
+    </span>
+  </gl-base-dropdown-stub>
+</div>
+`;
