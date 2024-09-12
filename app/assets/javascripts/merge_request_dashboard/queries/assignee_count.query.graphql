@@ -1,0 +1,25 @@
+query requestingReview(
+  $state: MergeRequestState = opened
+  $reviewState: MergeRequestReviewState
+  $reviewStates: [MergeRequestReviewState!]
+  $reviewerWildcardId: ReviewerWildcardId
+  $mergedAfter: Time
+  $perPage: Int!
+  $afterCursor: String
+) {
+  currentUser {
+    id
+    mergeRequests: assignedMergeRequests(
+      state: $state
+      reviewState: $reviewState
+      reviewStates: $reviewStates
+      reviewerWildcardId: $reviewerWildcardId
+      mergedAfter: $mergedAfter
+      first: $perPage
+      after: $afterCursor
+      sort: UPDATED_DESC
+    ) {
+      count
+    }
+  }
+}

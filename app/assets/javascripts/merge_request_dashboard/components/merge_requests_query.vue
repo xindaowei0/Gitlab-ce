@@ -1,21 +1,27 @@
 <script>
 import reviewerQuery from '../queries/reviewer.query.graphql';
+import reviewerQueryCount from '../queries/reviewer_count.query.graphql';
 import assigneeQuery from '../queries/assignee.query.graphql';
+import assigneeQueryCount from '../queries/assignee_count.query.graphql';
 import assigneeOrReviewerQuery from '../queries/assignee_or_reviewer.query.graphql';
+import assigneeOrReviewerQueryCount from '../queries/assignee_or_reviewer_count.query.graphql';
 
 const PER_PAGE = 20;
 
 const QUERIES = {
-  reviewRequestedMergeRequests: reviewerQuery,
-  assignedMergeRequests: assigneeQuery,
-  assigneeOrReviewerMergeRequests: assigneeOrReviewerQuery,
+  reviewRequestedMergeRequests: { dataQuery: reviewerQuery, countQuery: reviewerQueryCount },
+  assignedMergeRequests: { dataQuery: assigneeQuery, countQuery: assigneeQueryCount },
+  assigneeOrReviewerMergeRequests: {
+    dataQuery: assigneeOrReviewerQuery,
+    countQuery: assigneeOrReviewerQueryCount,
+  },
 };
 
 export default {
   apollo: {
     mergeRequests: {
       query() {
-        return QUERIES[this.query];
+        return QUERIES[this.query].dataQuery;
       },
       update(d) {
         return d.currentUser?.mergeRequests || {};
@@ -28,6 +34,20 @@ export default {
       },
       error() {
         this.error = true;
+      },
+    },
+    count: {
+      query() {
+        return QUERIES[this.query].countQuery;
+      },
+      update(d) {
+        return d.currentUser?.mergeRequests?.count;
+      },
+      variables() {
+        return {
+          ...this.variables,
+          perPage: PER_PAGE,
+        };
       },
     },
   },
@@ -44,6 +64,7 @@ export default {
   data() {
     return {
       mergeRequests: null,
+      count: null,
       error: false,
     };
   },
@@ -69,7 +90,7 @@ export default {
   render() {
     return this.$scopedSlots.default({
       mergeRequests: this.mergeRequests?.nodes || [],
-      count: this.mergeRequests ? this.mergeRequests.count : null,
+      count: this.count,
       hasNextPage: this.hasNextPage,
       loadMore: this.loadMore,
       loading: this.isLoading,
