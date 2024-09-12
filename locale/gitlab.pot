@@ -24489,7 +24489,7 @@ msgstr ""
 msgid "GitLab / Unsubscribe"
 msgstr ""
 
-msgid "GitLab 17.5 and later will require that all network connections use OpenSSL version 3. %{link_start}Learn more%{link_end}."
+msgid "GitLab 17.5 and later will require that incoming connections use OpenSSL version 3. %{link_start}Learn more%{link_end}."
 msgstr ""
 
 msgid "GitLab API"
@@ -35551,6 +35551,9 @@ msgstr ""
 msgid "Nav|Sign out and sign in with a different account"
 msgstr ""
 
+msgid "Needs"
+msgstr ""
+
 msgid "Needs attention"
 msgstr ""
 
@@ -44185,9 +44188,6 @@ msgid "ProtectedEnvironments|Set which groups, access levels, or users can deplo
 msgstr ""
 
 msgid "ProtectedEnvironments|Set which groups, access levels, or users can deploy to this environment. Groups and users must be members of the project."
-msgstr ""
-
-msgid "ProtectedEnvironments|This rule already exists."
 msgstr ""
 
 msgid "ProtectedEnvironments|To configure unified approval rules, use the %{apiLinkStart}API%{apiLinkEnd}. Consider using %{docsLinkStart}multiple approval rules%{docsLinkEnd} instead."
@@ -60646,9 +60646,6 @@ msgid "Vulnerability|URL:"
 msgstr ""
 
 msgid "Vulnerability|Unmodified response:"
-msgstr ""
-
-msgid "Vulnerability|Use AI to understand a vulnerability and suggest a fix"
 msgstr ""
 
 msgid "Vulnerability|View code flow"
