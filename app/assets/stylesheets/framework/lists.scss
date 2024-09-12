@@ -93,7 +93,7 @@ ul.content-list {
       font-weight: $gl-font-weight-bold;
     }
 
-    a:not(.gfm-project_member) {
+    a {
       color: $gl-text-color;
 
       &.inline-link {
@@ -164,10 +164,6 @@ ul.content-list {
   .badge-secondary {
     color: $gl-text-color-secondary;
   }
-
-  .avatar-cell {
-    align-self: flex-start;
-  }
 }
 
 ul.content-list.content-list-items-padding > li,
@@ -193,14 +189,6 @@ ul.controls {
 
     &:last-child {
       margin-right: 0;
-    }
-
-    .author-link {
-      .avatar-inline {
-        margin-left: 0;
-        margin-right: 0;
-        margin-bottom: 0;
-      }
     }
   }
 

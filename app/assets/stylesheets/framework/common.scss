@@ -199,6 +199,12 @@ p.time {
 // Fix issue with notes & lists creating a bunch of bottom borders.
 li.note {
   img { max-width: 100%; }
+
+  .note-title {
+    li {
+      border-bottom: 0 !important;
+    }
+  }
 }
 
 .markdown {
@@ -281,7 +287,6 @@ li.note {
   }
 }
 
-// these classes override styles from the dropzone node package
 .dropzone .dz-preview .dz-progress {
   border-color: $border-color !important;
 
@@ -340,6 +345,16 @@ li.note {
   word-wrap: break-word;
 }
 
+.checkbox-icon-inline-wrapper {
+  .checkbox {
+    display: inline;
+
+    label {
+      display: inline;
+    }
+  }
+}
+
 /** COMMON CLASSES **/
 /**
   🚨 Do not use these classes — they are deprecated and being removed. 🚨
@@ -349,10 +364,20 @@ li.note {
 .append-bottom-20 { margin-bottom: 20px; }
 .center { text-align: center; }
 .block { display: block; }
+.flex { display: flex; }
 .vertical-align-text-top { vertical-align: text-top; }
 .vertical-align-middle { vertical-align: middle; }
+.flex-align-self-center { align-self: center; }
+.flex-grow { flex-grow: 1; }
+.flex-no-shrink { flex-shrink: 0; }
 .ws-normal { white-space: normal; }
 .overflow-auto { overflow: auto; }
+
+.d-flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 
 /** COMMON SIZING CLASSES **/
 .w-0 { width: 0; }

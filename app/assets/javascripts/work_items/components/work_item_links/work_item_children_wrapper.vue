@@ -11,7 +11,7 @@ import { defaultSortableOptions, DRAG_DELAY } from '~/sortable/constants';
 import { sortableStart, sortableEnd } from '~/sortable/utils';
 
 import { WORK_ITEM_TYPE_VALUE_OBJECTIVE, WORK_ITEM_TYPE_VALUE_EPIC } from '../../constants';
-import { findHierarchyWidgetChildren } from '../../utils';
+import { findHierarchyWidgets, findHierarchyWidgetChildren } from '../../utils';
 import {
   addHierarchyChild,
   removeHierarchyChild,
@@ -85,11 +85,6 @@ export default {
       required: false,
       default: true,
     },
-    hasIndirectChildren: {
-      type: Boolean,
-      required: false,
-      default: true,
-    },
   },
   data() {
     return {
@@ -123,6 +118,11 @@ export default {
       };
 
       return this.canReorder ? options : {};
+    },
+    hasIndirectChildren() {
+      return this.children
+        .map((child) => findHierarchyWidgets(child.widgets) || {})
+        .some((hierarchy) => hierarchy.hasChildren);
     },
     disableList() {
       return this.disableContent || this.updateInProgress;
@@ -365,7 +365,6 @@ export default {
                     __typename: 'WorkItemWidgetHierarchy',
                     type: 'HIERARCHY',
                     hasChildren: false,
-                    rolledUpCountsByType: [],
                     parent: { id: toParentId },
                     children: [],
                   },
@@ -383,7 +382,6 @@ export default {
                     __typename: 'WorkItemWidgetHierarchy',
                     type: 'HIERARCHY',
                     hasChildren: true,
-                    rolledUpCountsByType: [],
                     parent: null,
                     children: {
                       __typename: 'WorkItemConnection',
@@ -500,12 +498,9 @@ export default {
   <component
     :is="treeRootWrapper"
     v-bind="treeRootOptions"
+    class="content-list !gl-p-3"
     data-testid="child-items-container"
-    class="content-list"
-    :class="{
-      'sortable-container gl-cursor-grab': canReorder,
-      'disabled-content': disableList,
-    }"
+    :class="{ 'sortable-container gl-cursor-grab': canReorder, 'disabled-content': disableList }"
     :move="onMove"
     @start="handleDragOnStart"
     @end="handleDragOnEnd"
@@ -525,7 +520,6 @@ export default {
       :allowed-child-types="allowedChildTypes"
       :is-top-level="isTopLevel"
       :data-child-title="child.title"
-      class="!gl-border-x-0 !gl-border-b-1 !gl-border-t-0 !gl-border-solid !gl-border-gray-50 !gl-pb-2 last:!gl-border-b-0 last:!gl-pb-0"
       @mouseover="prefetchWorkItem(child)"
       @mouseout="clearPrefetching"
       @removeChild="removeChild"

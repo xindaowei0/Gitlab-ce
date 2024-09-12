@@ -445,21 +445,6 @@
   }
 }
 
-@mixin notes-media($condition, $breakpoint-width) {
-  @media (#{$condition}-width: ($breakpoint-width)) {
-    @content;
-  }
-
-  // Diff is side by side
-  .notes-content.parallel & {
-    // We hide at double what we normally hide at because
-    // there are two columns of notes
-    @media (#{$condition}-width: (2 * $breakpoint-width)) {
-      @content;
-    }
-  }
-}
-
 /**
 * Style to apply to, for example, search results matches or text wrapped
 * around <mark> (allowed in Markdown).
@@ -471,16 +456,4 @@
   padding: 0;
   position: relative;
   z-index: -1;
-}
-
-/**
-* Line connecting activity entries, used in issuables, work items etc
-*/
-@mixin vertical-line($top, $left) {
-  content: '';
-  position: absolute;
-  width: 2px;
-  left: $left;
-  top: $top;
-  height: calc(100% - #{$top});
 }
