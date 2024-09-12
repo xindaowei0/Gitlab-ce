@@ -10,8 +10,13 @@ module Gitlab
 
         SNOWPLOW_NAMESPACE = 'gl'
 
+        class << self
+          attr_accessor :global_feature_category
+        end
+
         override :event
         def event(category, action, label: nil, property: nil, value: nil, context: nil)
+          puts "### Feature category\t#{self.class.global_feature_category}\taction:\t#{action}"
           return unless enabled?
 
           tracker.track_struct_event(

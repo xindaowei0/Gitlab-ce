@@ -21,6 +21,8 @@ SimpleCovEnv.start!
 require './spec/crystalball_env'
 CrystalballEnv.start!
 
+require_relative 'support/struct_with_kwargs'
+
 ENV["RAILS_ENV"] = 'test'
 ENV["IN_MEMORY_APPLICATION_SETTINGS"] = 'true'
 ENV["RSPEC_ALLOW_INVALID_URLS"] = 'true'
@@ -611,6 +613,13 @@ module UsersInternalAllowExclusiveLease
         super
       end
     end
+  end
+end
+
+RSpec.configure do |config|
+  config.before(:all) do
+    feature_category = self.class.metadata[:feature_category]
+    Gitlab::Tracking::Destinations::Snowplow.global_feature_category = feature_category
   end
 end
 
