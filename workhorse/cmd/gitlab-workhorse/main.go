@@ -178,8 +178,8 @@ func run(boot bootConfig, cfg config.Config) error {
 
 	// Good housekeeping for Unix sockets: unlink before binding
 	if boot.listenNetwork == "unix" {
-		if err := os.Remove(boot.listenAddr); err != nil && !os.IsNotExist(err) {
-			return err
+		if err1 := os.Remove(boot.listenAddr); err1 != nil && !os.IsNotExist(err1) {
+			return err1
 		}
 	}
 
@@ -190,9 +190,9 @@ func run(boot bootConfig, cfg config.Config) error {
 	// having no profiler HTTP listener by default, the profiler is
 	// effectively disabled by default.
 	if boot.pprofListenAddr != "" {
-		l, err := net.Listen("tcp", boot.pprofListenAddr)
-		if err != nil {
-			return fmt.Errorf("pprofListenAddr: %v", err)
+		l, err2 := net.Listen("tcp", boot.pprofListenAddr)
+		if err2 != nil {
+			return fmt.Errorf("pprofListenAddr: %v", err2)
 		}
 
 		go func() { finalErrors <- http.Serve(l, nil) }()
@@ -200,17 +200,17 @@ func run(boot bootConfig, cfg config.Config) error {
 
 	monitoringOpts := []monitoring.Option{monitoring.WithBuildInformation(Version, BuildTime)}
 	if cfg.MetricsListener != nil {
-		l, err := newListener("metrics", *cfg.MetricsListener)
-		if err != nil {
-			return err
+		l, err3 := newListener("metrics", *cfg.MetricsListener)
+		if err3 != nil {
+			return err3
 		}
 		monitoringOpts = append(monitoringOpts, monitoring.WithListener(l))
 	}
 	go func() {
 		// Unlike http.Serve, which always returns a non-nil error,
 		// monitoring.Start may return nil in which case we should not shut down.
-		if err := monitoring.Start(monitoringOpts...); err != nil {
-			finalErrors <- err
+		if err4 := monitoring.Start(monitoringOpts...); err4 != nil {
+			finalErrors <- err4
 		}
 	}()
 
@@ -230,8 +230,8 @@ func run(boot bootConfig, cfg config.Config) error {
 
 	watchKeyFn := redisKeyWatcher.WatchKey
 
-	if err := cfg.RegisterGoCloudURLOpeners(); err != nil {
-		return fmt.Errorf("register cloud credentials: %v", err)
+	if err1 := cfg.RegisterGoCloudURLOpeners(); err1 != nil {
+		return fmt.Errorf("register cloud credentials: %v", err1)
 	}
 
 	accessLogger, accessCloser, err := getAccessLogger(boot.logFile, boot.logFormat)

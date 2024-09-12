@@ -152,8 +152,8 @@ func getOrCreateConnection(server api.GitalyServer) (*grpc.ClientConn, error) {
 	cache.Lock()
 	defer cache.Unlock()
 
-	if conn := cache.connections[key]; conn != nil {
-		return conn, nil
+	if conn1 := cache.connections[key]; conn1 != nil {
+		return conn1, nil
 	}
 
 	conn, err := newConnection(server)

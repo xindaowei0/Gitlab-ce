@@ -52,8 +52,8 @@ func TestProxyRequest(t *testing.T) {
 			"expect Gitlab-Workhorse-Proxy-Start to start with 1",
 		)
 
-		body, err := io.ReadAll(r.Body)
-		assert.NoError(t, err, "read body")
+		body, err1 := io.ReadAll(r.Body)
+		assert.NoError(t, err1, "read body")
 		assert.Equal(t, "REQUEST", string(body), "body contents")
 
 		w.Header().Set("Custom-Response-Header", "test")
@@ -84,8 +84,8 @@ func TestProxyWithForcedTargetHostHeader(t *testing.T) {
 		assert.Equal(t, inboundURL.Host, r.Header.Get("X-Forwarded-Host"), "X-Forwarded-Host header")
 		assert.Equal(t, fmt.Sprintf("host=%s", inboundURL.Host), r.Header.Get("Forwarded"), "Forwarded header")
 
-		_, err := w.Write([]byte(`ok`))
-		assert.NoError(t, err, "write ok response")
+		_, err1 := w.Write([]byte(`ok`))
+		assert.NoError(t, err1, "write ok response")
 	})
 	tsUrl, err = url.Parse(ts.URL)
 	require.NoError(t, err, "parse testserver URL")
