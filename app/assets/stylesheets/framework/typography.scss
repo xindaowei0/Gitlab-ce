@@ -40,6 +40,16 @@
     flex-direction: column;
     margin-bottom: $gl-spacing-scale-2;
   }
+  
+  .media-container video {
+   width: 100%;
+ }
+
+ ol, ul, table {
+  .media-container video {
+    max-width: 400px;
+  }
+ }
 
   img {
     max-width: 100%;
