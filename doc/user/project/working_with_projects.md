@@ -192,6 +192,12 @@ You can [view projects that are pending deletion](#view-projects-pending-deletio
 and use the Rails console to
 [find projects that are pending deletion](troubleshooting.md#find-projects-that-are-pending-deletion).
 
+If the user who scheduled the project deletion loses access to the project before deletion occurs (including but not limited to leaving the project, role downgrade, or being banned),
+the deletion job will instead restore the project. Consequently, the project will no longer be scheduled for deletion.
+
+   WARNING:
+   If the user regains owner or admin access before the job runs, then the job removes the project permanently.
+
 ### Delete a project immediately
 
 DETAILS:
