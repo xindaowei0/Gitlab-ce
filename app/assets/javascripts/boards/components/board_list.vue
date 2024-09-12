@@ -652,9 +652,11 @@ export default {
         'gl-rounded-bl-base gl-rounded-br-base gl-bg-red-50': boardItemsSizeExceedsMax,
         'gl-overflow-hidden': disableScrollingWhenMutationInProgress,
         'gl-overflow-y-auto': !disableScrollingWhenMutationInProgress,
+        'list-empty': !listItemsCount,
+        'list-collapsed': list.collapsed,
       }"
       :draggable="canMoveIssue ? '.board-card' : false"
-      class="board-list gl-mb-0 gl-h-full gl-w-full gl-list-none gl-overflow-x-hidden gl-p-3 gl-pt-0"
+      class="board-list gl-mb-0 gl-h-full gl-w-full gl-list-none gl-overflow-x-hidden gl-p-3 gl-pt-1"
       data-testid="tree-root-wrapper"
       @start="handleDragOnStart"
       @end="handleDragOnEnd"
@@ -668,7 +670,9 @@ export default {
         :item="item"
         :data-draggable-item-type="$options.draggableItemTypes.card"
         :show-work-item-type-icon="!isEpicBoard"
+        :list-items-length="boardListItems.length"
         @setFilters="$emit('setFilters', $event)"
+        @moveToPosition="moveToPosition($event, index, item)"
       >
         <board-card-move-to-position
           v-if="showMoveToPosition"
@@ -694,7 +698,9 @@ export default {
         :item="item"
         :data-draggable-item-type="$options.draggableItemTypes.card"
         :show-work-item-type-icon="!isEpicBoard"
+        :list-items-length="boardListItems.length"
         @setFilters="$emit('setFilters', $event)"
+        @moveToPosition="moveToPosition($event, index, item)"
       >
         <board-card-move-to-position
           v-if="showMoveToPosition"

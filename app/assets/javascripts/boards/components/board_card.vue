@@ -40,6 +40,10 @@ export default {
       required: false,
       default: true,
     },
+    listItemsLength: {
+      type: Number,
+      required: true,
+    },
   },
   apollo: {
     // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties
@@ -85,6 +89,12 @@ export default {
         labels: this.item.labels?.nodes || [],
       };
     },
+    isFirstItemInList() {
+      return this.index === 0;
+    },
+    isLastItemInList() {
+      return this.index === this.listItemsLength - 1;
+    },
   },
   methods: {
     toggleIssue(e) {
@@ -95,6 +105,7 @@ export default {
       if (isMultiSelect && gon?.features?.boardMultiSelect) {
         this.toggleBoardItemMultiSelection(this.item);
       } else {
+        e.currentTarget.focus();
         this.toggleItem();
         this.track('click_card', { label: 'right_sidebar' });
       }
@@ -132,6 +143,35 @@ export default {
         },
       });
     },
+    focusNext(e) {
+      if (this.isLastItemInList) {
+        return;
+      }
+      e.target.nextElementSibling.focus();
+    },
+    focusPrev(e) {
+      if (this.isFirstItemInList) {
+        return;
+      }
+      e.target.previousElementSibling.focus();
+    },
+    changeListFocus(currentList, i) {
+      // Possible list destinations are those with items that are not collapsed.
+      const lists = [
+        ...document.querySelectorAll('ul.board-list:not(.list-empty):not(.list-collapsed)'),
+      ];
+      const currentIndex = lists.indexOf(currentList);
+      if (currentIndex + i < 0 || currentIndex + i > lists.length - 1) {
+        return;
+      }
+      lists[currentIndex + i].firstChild.focus();
+    },
+    focusLeft(e) {
+      this.changeListFocus(e.target.parentElement, -1);
+    },
+    focusRight(e) {
+      this.changeListFocus(e.target.parentElement, 1);
+    },
   },
 };
 </script>
@@ -153,9 +193,18 @@ export default {
     :data-item-iid="item.iid"
     :data-item-path="item.referencePath"
     :style="cardStyle"
+    :aria-label="item.title"
     data-testid="board-card"
     class="board-card gl-relative gl-mb-3 gl-rounded-base gl-p-4 gl-leading-normal"
+    role="button"
+    tabindex="0"
     @click="toggleIssue($event)"
+    @keyup.enter="toggleIssue($event)"
+    @keyup.space="toggleIssue($event)"
+    @keyup.left.exact.prevent="focusLeft($event)"
+    @keyup.right.exact.prevent="focusRight($event)"
+    @keyup.down.exact.prevent="focusNext($event)"
+    @keyup.up.exact.prevent="focusPrev($event)"
   >
     <board-card-inner
       :list="list"
