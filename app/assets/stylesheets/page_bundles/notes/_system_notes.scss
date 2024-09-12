@@ -108,12 +108,3 @@
     background: linear-gradient(180deg, transparent -50px, var(--gl-background-color-default) 100%);
   }
 }
-
-// System notes on diffs
-.system-note-variant-diff {
-  .system-note-dot {
-    top: 0;
-    margin-top: $gl-spacing-scale-4;
-    margin-left: $gl-spacing-scale-5;
-  }
-}
