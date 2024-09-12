@@ -3,6 +3,9 @@ import {
   getSystemColorScheme,
   listenSystemColorSchemeChange,
   removeListenerSystemColorSchemeChange,
+  isNarrowScreen,
+  isNarrowScreenAddListener,
+  isNarrowScreenRemoveListener,
 } from '~/lib/utils/css_utils';
 
 describe('getCssClassDimensions', () => {
@@ -60,6 +63,15 @@ describe('getSystemColorScheme', () => {
     window.gon.user_color_mode = colorScheme;
     expect(getSystemColorScheme()).toBe(colorScheme);
   });
+
+  it.each`
+    screenSize | matchesOutput
+    ${'500'}   | ${true}
+    ${'1200'}  | ${false}
+  `('returns true for narrow screen', ({ screenSize, matchesOutput }) => {
+    window.matchMedia.mockReturnValue({ matches: matchesOutput });
+    expect(isNarrowScreen()).toBe(screenSize);
+  });
 });
 
 describe('listenSystemColorSchemeChange', () => {
@@ -99,6 +111,22 @@ describe('listenSystemColorSchemeChange', () => {
     const callback = jest.fn();
     listenSystemColorSchemeChange(callback);
     removeListenerSystemColorSchemeChange(callback);
+  });
+
+  it('adds event listener for narrow screen change', () => {
+    const callback = jest.fn();
+    const el = document.createElement('div');
+    isNarrowScreenAddListener(el, callback);
+
+    expect(window.matchMedia).toHaveBeenCalledWith('(max-width: 1200px)');
+    expect(mockMedia.addEventListener).toHaveBeenCalledWith('change', expect.any(Function));
+  });
+
+  it('removes event listener when isNarrowScreenRemoveListener is called', () => {
+    const callback = jest.fn();
+    const el = document.createElement('div');
+    isNarrowScreenAddListener(el, callback);
+    isNarrowScreenRemoveListener(el, callback);
 
     expect(mockMedia.removeEventListener).toHaveBeenCalledWith('change', expect.any(Function));
   });
