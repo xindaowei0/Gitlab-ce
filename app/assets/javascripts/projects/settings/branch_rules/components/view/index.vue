@@ -100,6 +100,7 @@ export default {
       variables() {
         return {
           projectPath: this.projectPath,
+          buildMissing: this.isPredefinedRule,
         };
       },
       update({ project: { branchRules, group } }) {
@@ -217,7 +218,7 @@ export default {
       return this.isAllowedToMergeDrawerOpen ? this.mergeAccessLevels : this.pushAccessLevels;
     },
     showStatusChecksWithDrawer() {
-      return this.glFeatures.editBranchRules && !this.isPredefinedRule;
+      return this.glFeatures.editBranchRules;
     },
   },
   methods: {
@@ -555,7 +556,7 @@ export default {
         <!-- eslint-disable-next-line vue/no-undef-components -->
         <status-checks
           v-if="showStatusChecksWithDrawer"
-          :branch-rule-id="branchRule.id"
+          :branch-rule-id="branchRule?.id"
           :status-checks="statusChecks"
           :project-path="projectPath"
           class="gl-mt-3"

@@ -565,7 +565,6 @@ export default {
       @work-item-updated="handleStatusChange"
     />
     <issuable-list
-      :active-issuable="activeItem"
       :current-tab="state"
       :default-page-size="pageSize"
       :error="error"
@@ -577,7 +576,6 @@ export default {
       :issuables-loading="isLoading"
       :show-bulk-edit-sidebar="showBulkEditSidebar"
       namespace="work-items"
-      :full-path="fullPath"
       recent-searches-storage-key="issues"
       :search-tokens="searchTokens"
       show-filtered-search-friendly-text

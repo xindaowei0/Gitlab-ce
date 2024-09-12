@@ -1,10 +1,10 @@
-query getBranchRulesDetails($projectPath: ID!) {
+query getBranchRulesDetails($projectPath: ID!, $buildMissing: Boolean = false) {
   project(fullPath: $projectPath) {
     id
     group {
       id
     }
-    branchRules {
+    branchRules(buildMissing: $buildMissing) {
       nodes {
         id
         name
