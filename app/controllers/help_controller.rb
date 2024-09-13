@@ -51,11 +51,8 @@ class HelpController < ApplicationController
     end
   end
 
-  def redirect_to_docs
-    redirect_to documentation_base_url || Gitlab::Saas.doc_url
+  def shortcuts
   end
-
-  def shortcuts; end
 
   def instance_configuration
     @instance_configuration = InstanceConfiguration.new

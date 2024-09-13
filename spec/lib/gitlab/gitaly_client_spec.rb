@@ -187,8 +187,8 @@ RSpec.describe Gitlab::GitalyClient, feature_category: :gitaly do
     where(:storage, :address, :expected_target) do
       [
         ['default', 'unix:tmp/gitaly.sock', 'unix:tmp/gitaly.sock'],
-        ['default', 'tcp://localhost:9876', 'dns:///localhost:9876'],
-        ['default', 'tls://localhost:9876', 'dns:///localhost:9876'],
+        ['default', 'tcp://localhost:9876', 'localhost:9876'],
+        ['default', 'tls://localhost:9876', 'localhost:9876'],
         ['default', 'dns:///localhost:9876', 'dns:///localhost:9876'],
         ['default', 'dns:localhost:9876', 'dns:localhost:9876'],
         ['default', 'dns://1.1.1.1/localhost:9876', 'dns://1.1.1.1/localhost:9876']
@@ -275,7 +275,7 @@ RSpec.describe Gitlab::GitalyClient, feature_category: :gitaly do
 
       it 'strips tls:// prefix before passing it to GRPC::Core::Channel initializer' do
         expect(Gitaly::CommitService::Stub).to receive(:new).with(
-          "dns:///#{address}", nil, channel_override: be_a(GRPC::Core::Channel), interceptors: []
+          address, nil, channel_override: be_a(GRPC::Core::Channel), interceptors: []
         )
 
         described_class.stub(:commit_service, 'default')
@@ -299,7 +299,7 @@ RSpec.describe Gitlab::GitalyClient, feature_category: :gitaly do
 
       it 'strips tcp:// prefix before passing it to GRPC::Core::Channel initializer' do
         expect(Gitaly::CommitService::Stub).to receive(:new).with(
-          "dns:///#{address}", nil, channel_override: be_a(GRPC::Core::Channel), interceptors: []
+          address, nil, channel_override: be_a(GRPC::Core::Channel), interceptors: []
         )
 
         described_class.stub(:commit_service, 'default')
@@ -836,8 +836,8 @@ RSpec.describe Gitlab::GitalyClient, feature_category: :gitaly do
   describe '.decode_detailed_error' do
     let(:detailed_error) do
       new_detailed_error(GRPC::Core::StatusCodes::INVALID_ARGUMENT,
-        "error message",
-        Gitaly::InvalidRefFormatError.new)
+                         "error message",
+                         Gitaly::InvalidRefFormatError.new)
     end
 
     let(:error_without_details) do
@@ -868,54 +868,6 @@ RSpec.describe Gitlab::GitalyClient, feature_category: :gitaly do
       with_them do
         it 'returns correct detailed error' do
           expect(described_class.decode_detailed_error(error)).to eq(result)
-        end
-      end
-    end
-  end
-
-  describe '.unwrap_detailed_error' do
-    let(:wrapped_detailed_error) do
-      new_detailed_error(GRPC::Core::StatusCodes::INVALID_ARGUMENT,
-        "error message",
-        Gitaly::UpdateReferencesError.new(invalid_format: Gitaly::InvalidRefFormatError.new(refs: ['\invali.\d/1', '\.invali/d/2'])))
-    end
-
-    let(:detailed_error) do
-      new_detailed_error(GRPC::Core::StatusCodes::INVALID_ARGUMENT,
-        "error message",
-        Gitaly::InvalidRefFormatError.new)
-    end
-
-    let(:error_without_details) do
-      error_code = GRPC::Core::StatusCodes::INVALID_ARGUMENT
-      error_message = "error message"
-
-      status_error = Google::Rpc::Status.new(
-        code: error_code,
-        message: error_message,
-        details: nil
-      )
-
-      GRPC::BadStatus.new(
-        error_code,
-        error_message,
-        { "grpc-status-details-bin" => Google::Rpc::Status.encode(status_error) })
-    end
-
-    context 'unwraps detailed errors' do
-      using RSpec::Parameterized::TableSyntax
-
-      where(:error, :result) do
-        wrapped_detailed_error | Gitaly::InvalidRefFormatError.new(refs: ['\invali.\d/1', '\.invali/d/2'])
-        detailed_error | Gitaly::InvalidRefFormatError.new
-        error_without_details | nil
-        StandardError.new | nil
-        nil | nil
-      end
-
-      with_them do
-        it 'returns unwrapped detailed error' do
-          expect(described_class.unwrap_detailed_error(error)).to eq(result)
         end
       end
     end

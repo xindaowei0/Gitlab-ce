@@ -45,7 +45,7 @@ Pipelines can be configured in many different ways:
 
 - [Basic pipelines](pipeline_architectures.md#basic-pipelines) run everything in each stage concurrently,
   followed by the next stage.
-- [Pipelines that use the `needs` keyword](../directed_acyclic_graph/index.md) run based on dependencies
+- [Directed Acyclic Graph Pipeline (DAG) pipelines](../directed_acyclic_graph/index.md) are based on relationships
   between jobs and can run more quickly than basic pipelines.
 - [Merge request pipelines](../pipelines/merge_request_pipelines.md) run for merge
   requests only (rather than for every commit).
@@ -200,7 +200,8 @@ For each `var` or `file_var`, a key and value are required.
 [Manual jobs](../jobs/job_control.md#create-a-job-that-must-be-run-manually),
 allow you to require manual interaction before moving forward in the pipeline.
 
-You can do this straight from the pipeline graph. Select **Run** (**{play}**) to execute that particular job.
+You can do this straight from the pipeline graph. Just select the play button
+to execute that particular job.
 
 For example, your pipeline can start automatically, but require a manual action to
 [deploy to production](../environments/index.md#configure-manual-deployments).
@@ -211,7 +212,7 @@ In the example below, the `production` stage has a job with a manual action:
 #### Start all manual jobs in a stage
 
 If a stage contains only manual jobs, you can start all the jobs at the same time
-by selecting **Run all manual** (**{play}**) above the stage. If the stage contains
+by selecting **Play all manual** (**{play}**) above the stage. If the stage contains
 non-manual jobs, the option is not displayed.
 
 ### Skip a pipeline
@@ -219,7 +220,7 @@ non-manual jobs, the option is not displayed.
 To push a commit without triggering a pipeline, add `[ci skip]` or `[skip ci]`, using any
 capitalization, to your commit message.
 
-Alternatively, with Git 2.10 or later, use the `ci.skip` [Git push option](../../topics/git/commit.md#push-options-for-gitlab-cicd).
+Alternatively, with Git 2.10 or later, use the `ci.skip` [Git push option](../../user/project/push_options.md#push-options-for-gitlab-cicd).
 The `ci.skip` push option does not skip merge request pipelines.
 
 ### Delete a pipeline
@@ -243,10 +244,10 @@ related objects, such as jobs, logs, artifacts, and triggers.
 ### Pipeline security on protected branches
 
 A strict security model is enforced when pipelines are executed on
-[protected branches](../../user/project/repository/branches/protected.md).
+[protected branches](../../user/project/protected_branches.md).
 
 The following actions are allowed on protected branches if the user is
-[allowed to merge or push](../../user/project/repository/branches/protected.md)
+[allowed to merge or push](../../user/project/protected_branches.md)
 to that specific branch:
 
 - Run manual pipelines (using the [Web UI](#run-a-pipeline-manually) or [pipelines API](#pipelines-api)).
@@ -273,9 +274,8 @@ DETAILS:
 **Tier:** Premium, Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-You can set up your project to automatically trigger a pipeline based on tags in a different project.
-When a new tag pipeline in the subscribed project finishes, it triggers a pipeline on your project's default branch,
-regardless of the tag pipeline's success, failure, or cancellation.
+You can trigger a pipeline in your project whenever a pipeline finishes for a new
+tag in a different project.
 
 Prerequisites:
 
@@ -293,11 +293,13 @@ To trigger the pipeline when the upstream project is rebuilt:
    For example, if the project is `https://gitlab.com/gitlab-org/gitlab`, use `gitlab-org/gitlab`.
 1. Select **Subscribe**.
 
-The maximum number of upstream pipeline subscriptions is 2 by default, for both the upstream and
+Any pipelines that complete successfully for new tags in the subscribed project
+now trigger a pipeline on the current project's default branch. The maximum
+number of upstream pipeline subscriptions is 2 by default, for both the upstream and
 downstream projects. On self-managed instances, an administrator can change this
 [limit](../../administration/instance_limits.md#number-of-cicd-subscriptions-to-a-project).
 
-## How pipeline duration is calculated
+### How pipeline duration is calculated
 
 The total running time for a given pipeline excludes:
 
@@ -349,9 +351,9 @@ running time is:
 To view all the pipelines that ran for your project:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Build > Pipelines**.
+1. **Build > Pipelines** page.
 
-You can filter the **Pipelines** page by:
+You can filter the pipeline list by:
 
 - Trigger author
 - Branch name
@@ -398,7 +400,9 @@ by stage configuration, select **stage** in the **Group jobs by** section:
 ![jobs grouped by stage](img/pipeline_stage_view_v16_11.png)
 
 To group the jobs by [`needs`](../yaml/index.md#needs) configuration, select **Job dependencies**.
-You can optionally select **Show dependencies** to render lines between dependent jobs.
+You can optionally select **Show dependencies** to render lines between dependent jobs,
+similar to the [`needs` visualization](../directed_acyclic_graph/index.md#needs-visualization)
+in the pipeline editor:
 
 ![jobs grouped by job dependencies](img/pipeline_dependency_view_v16_11.png)
 
@@ -418,6 +422,8 @@ before the selected job is highlighted:
 ![pipeline dependency view on hover](img/pipeline_dependency_view_on_hover_v16_11.png)
 
 ### Pipeline mini graphs
+
+> - Pipeline mini graph in the pipeline editor [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/337514) in GitLab 14.5.
 
 Pipeline mini graphs take less space and can tell you at a quick glance if all jobs passed
 or something failed. They show all related jobs for a single commit and the net result
