@@ -1,4 +1,3 @@
-// Package sendurl provides functionality for sending URLs.
 package sendurl
 
 import (
@@ -27,16 +26,12 @@ type entry struct{ senddata.Prefix }
 type entryParams struct {
 	URL                   string
 	AllowRedirects        bool
-	AllowLocalhost        bool
-	AllowedURIs           []string
-	SSRFFilter            bool
 	DialTimeout           config.TomlDuration
 	ResponseHeaderTimeout config.TomlDuration
 	ErrorResponseStatus   int
 	TimeoutResponseStatus int
 	Body                  string
 	Header                http.Header
-	ResponseHeaders       http.Header
 	Method                string
 }
 
@@ -44,14 +39,10 @@ type cacheKey struct {
 	requestTimeout  time.Duration
 	responseTimeout time.Duration
 	allowRedirects  bool
-	allowLocalhost  bool
-	ssrfFilter      bool
-	allowedURIs     string
 }
 
 var httpClients sync.Map
 
-// SendURL represents the entry for sending a URL.
 var SendURL = &entry{"send-url:"}
 
 var rangeHeaderKeys = []string{
@@ -73,7 +64,7 @@ var preserveHeaderKeys = map[string]bool{
 	"Pragma":        true, // Support for HTTP 1.0 proxies
 }
 
-var httpClientNoRedirect = func(_ *http.Request, _ []*http.Request) error {
+var httpClientNoRedirect = func(req *http.Request, via []*http.Request) error {
 	return http.ErrUseLastResponse
 }
 
@@ -172,22 +163,9 @@ func (e *entry) Inject(w http.ResponseWriter, r *http.Request, sendData string) 
 			w.Header()[key] = value
 		}
 	}
-
-	// set response headers sent by rails
-	for key, values := range params.ResponseHeaders {
-		w.Header().Del(key)
-		for _, value := range values {
-			w.Header().Add(key, value)
-		}
-	}
-
 	w.WriteHeader(resp.StatusCode)
 
-	defer func() {
-		if err = resp.Body.Close(); err != nil {
-			fmt.Printf("Error closing response body: %v\n", err)
-		}
-	}()
+	defer resp.Body.Close()
 
 	// Flushes the response right after it received.
 	// Important for streaming responses, where content delivered in chunks.
@@ -209,9 +187,6 @@ func cachedClient(params entryParams) *http.Client {
 		requestTimeout:  params.DialTimeout.Duration,
 		responseTimeout: params.ResponseHeaderTimeout.Duration,
 		allowRedirects:  params.AllowRedirects,
-		allowLocalhost:  params.AllowLocalhost,
-		ssrfFilter:      params.SSRFFilter,
-		allowedURIs:     strings.Join(params.AllowedURIs, ","),
 	}
 	cachedClient, found := httpClients.Load(key)
 	if found {
@@ -225,9 +200,6 @@ func cachedClient(params entryParams) *http.Client {
 	}
 	if params.ResponseHeaderTimeout.Duration != 0 {
 		options = append(options, transport.WithResponseHeaderTimeout(params.ResponseHeaderTimeout.Duration))
-	}
-	if params.SSRFFilter {
-		options = append(options, transport.WithSSRFFilter(params.AllowLocalhost, params.AllowedURIs))
 	}
 
 	client := &http.Client{

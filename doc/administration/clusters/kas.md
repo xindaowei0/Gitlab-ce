@@ -10,6 +10,9 @@ DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** Self-managed
 
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/3834) in GitLab 13.10, the GitLab agent server (KAS) became available on GitLab.com at `wss://kas.gitlab.com`.
+> - [Moved](https://gitlab.com/groups/gitlab-org/-/epics/6290) from GitLab Premium to GitLab Free in 14.5.
+
 The agent server is a component installed together with GitLab. It is required to
 manage the [GitLab agent for Kubernetes](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent).
 
@@ -155,24 +158,6 @@ session ID, like the [`_gitlab_session` cookie](../../user/profile/index.md#cook
 The `_gitlab_kas` cookie must be sent to the KAS proxy endpoint with every request
 to authenticate and authorize the user.
 
-## Enable receptive agents
-
-DETAILS:
-**Tier:** Ultimate
-**Offering:** Self-managed
-
-> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/12180) in GitLab 17.4.
-
-[Receptive agents](../../user/clusters/agent/index.md#receptive-agents) allow GitLab to integrate with Kubernetes clusters
-that cannot establish a network connection to the GitLab instance, but can be connected to by GitLab.
-
-To enable receptive agents:
-
-1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings > General**.
-1. Expand **GitLab Agent for Kubernetes**.
-1. Turn on the **Enable receptive mode** toggle.
-
 ## Troubleshooting
 
 If you have issues while using the agent server for Kubernetes, view the
@@ -185,6 +170,18 @@ kubectl logs -f -l=app=kas -n <YOUR-GITLAB-NAMESPACE>
 In Linux package installations, find the logs in `/var/log/gitlab/gitlab-kas/`.
 
 You can also [troubleshoot issues with individual agents](../../user/clusters/agent/troubleshooting.md).
+
+### GitOps: failed to get project information
+
+If you get the following error message:
+
+```json
+{"level":"warn","time":"2020-10-30T08:37:26.123Z","msg":"GitOps: failed to get project info","agent_id":4,"project_id":"root/kas-manifest001","error":"error kind: 0; status: 404"}
+```
+
+The project specified by the manifest (`root/kas-manifest001`)
+doesn't exist or the project where the manifest is kept is private. To fix this issue,
+ensure the project path is correct and that the project's visibility is [set to public](../../user/public_access.md).
 
 ### Configuration file not found
 
