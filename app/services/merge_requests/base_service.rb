@@ -81,7 +81,6 @@ module MergeRequests
       notification_service.async.changed_reviewer_of_merge_request(merge_request, current_user, old_reviewers)
       todo_service.reassigned_reviewable(merge_request, current_user, old_reviewers)
       invalidate_cache_counts(merge_request, users: affected_reviewers.compact)
-      invalidate_cache_counts(merge_request, users: merge_request.assignees)
 
       new_reviewers = merge_request.reviewers - old_reviewers
       merge_request_activity_counter.track_users_review_requested(users: new_reviewers)
@@ -89,7 +88,7 @@ module MergeRequests
       trigger_merge_request_reviewers_updated(merge_request)
 
       capture_suggested_reviewers_accepted(merge_request)
-      set_first_reviewer_assigned_at_metrics(merge_request) if new_reviewers.any?
+      set_first_reviewer_assigned_at_metrics(merge_request, current_user) if new_reviewers.any?
     end
 
     def cleanup_environments(merge_request)
@@ -280,7 +279,9 @@ module MergeRequests
       # Implemented in EE
     end
 
-    def set_first_reviewer_assigned_at_metrics(merge_request)
+    def set_first_reviewer_assigned_at_metrics(merge_request, user)
+      return unless Feature.enabled?(:store_first_reviewer_assignment_timestamp_in_metrics, user, type: :beta)
+
       metrics = merge_request.metrics
       return unless metrics
 

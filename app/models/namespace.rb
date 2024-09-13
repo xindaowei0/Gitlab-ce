@@ -20,7 +20,6 @@ class Namespace < ApplicationRecord
   include CrossDatabaseIgnoredTables
   include IgnorableColumns
   include UseSqlFunctionForPrimaryKeyLookups
-  include Todoable
 
   ignore_column :unlock_membership_to_ldap, remove_with: '16.7', remove_after: '2023-11-16'
 
@@ -116,7 +115,6 @@ class Namespace < ApplicationRecord
   has_one :import_user, class_name: 'User', through: :namespace_import_user, foreign_key: :user_id
 
   validates :owner, presence: true, if: ->(n) { n.owner_required? }
-  validates :organization, presence: true, if: :require_organization?
   validates :name,
     presence: true,
     length: { maximum: 255 }
@@ -157,7 +155,6 @@ class Namespace < ApplicationRecord
   validate :nesting_level_allowed, unless: -> { project_namespace? }
   validate :changing_shared_runners_enabled_is_allowed, unless: -> { project_namespace? }
   validate :changing_allow_descendants_override_disabled_shared_runners_is_allowed, unless: -> { project_namespace? }
-  validate :parent_organization_match, if: :require_organization?
 
   delegate :name, to: :owner, allow_nil: true, prefix: true
   delegate :avatar_url, to: :owner, allow_nil: true
@@ -210,7 +207,6 @@ class Namespace < ApplicationRecord
   scope :include_route, -> { includes(:route) }
   scope :by_parent, ->(parent) { where(parent_id: parent) }
   scope :by_root_id, ->(root_id) { where('traversal_ids[1] IN (?)', root_id) }
-  scope :by_not_in_root_id, ->(root_id) { where('namespaces.traversal_ids[1] NOT IN (?)', root_id) }
   scope :filter_by_path, ->(query) { where('lower(path) = :query', query: query.downcase) }
   scope :in_organization, ->(organization) { where(organization: organization) }
   scope :by_name, ->(name) { where('name LIKE ?', "#{sanitize_sql_like(name)}%") }
@@ -246,9 +242,6 @@ class Namespace < ApplicationRecord
   end
 
   scope :with_shared_runners_enabled, -> { where(shared_runners_enabled: true) }
-
-  scope :by_contains_all_traversal_ids, ->(traversal_ids) { where('traversal_ids::bigint[] @> ARRAY[?]::bigint[]', traversal_ids) }
-  scope :by_traversal_ids, ->(traversal_ids) { where('traversal_ids::bigint[] = ARRAY[?]::bigint[]', traversal_ids) }
 
   # Make sure that the name is same as strong_memoize name in root_ancestor
   # method
@@ -311,9 +304,9 @@ class Namespace < ApplicationRecord
     # https://gitlab.com/gitlab-org/gitlab/-/blob/5d34e3488faa3982d30d7207773991c1e0b6368a/app/assets/javascripts/gfm_auto_complete.js#L68 and
     # https://gitlab.com/gitlab-org/gitlab/-/blob/5d34e3488faa3982d30d7207773991c1e0b6368a/app/assets/javascripts/gfm_auto_complete.js#L1053
     def gfm_autocomplete_search(query)
-      # This scope does not work with `ProjectNamespace` records because they don't have a corresponding `route` association.
-      # We do not chain the `without_project_namespaces` scope because it results in an expensive query plan in certain cases
-      joins(:route)
+      without_project_namespaces
+        .allow_cross_joins_across_databases(url: "https://gitlab.com/gitlab-org/gitlab/-/issues/420046")
+        .joins(:route)
         .where(
           "REPLACE(routes.name, ' ', '') ILIKE :pattern OR routes.path ILIKE :pattern",
           pattern: "%#{sanitize_sql_like(query)}%"
@@ -356,19 +349,6 @@ class Namespace < ApplicationRecord
 
       coalesce = Arel::Nodes::NamedFunction.new('COALESCE', [sum, 0])
       coalesce.as(column.to_s)
-    end
-
-    def with_disabled_organization_validation
-      current_value = Gitlab::SafeRequestStore[:require_organization]
-      Gitlab::SafeRequestStore[:require_organization] = false
-
-      yield
-    ensure
-      Gitlab::SafeRequestStore[:require_organization] = current_value
-    end
-
-    def username_reserved?(username)
-      without_project_namespaces.where(parent_id: nil).find_by_path_or_name(username).present?
     end
   end
 
@@ -629,7 +609,7 @@ class Namespace < ApplicationRecord
     root? && actual_plan.paid?
   end
 
-  def linked_to_subscription?
+  def prevent_delete?
     paid?
   end
 
@@ -731,18 +711,7 @@ class Namespace < ApplicationRecord
       :active_pages_deployments)
   end
 
-  def web_url(only_path: nil)
-    Gitlab::UrlBuilder.build(self, only_path: only_path)
-  end
-
   private
-
-  def parent_organization_match
-    return unless parent
-    return if parent.organization_id == organization_id
-
-    errors.add(:organization_id, _("must match the parent organization's ID"))
-  end
 
   def cross_namespace_reference?(from)
     return false if from == self
@@ -755,7 +724,7 @@ class Namespace < ApplicationRecord
     when Namespaces::ProjectNamespace
       from.parent_id != comparable_namespace_id
     when Namespace
-      is_a?(Group) ? from.id != id : parent != from
+      parent != from
     when User
       true
     end

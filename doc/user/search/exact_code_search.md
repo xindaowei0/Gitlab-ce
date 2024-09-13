@@ -43,8 +43,7 @@ For more information, see the history.
 This feature is available for testing, but not ready for production use.
 
 With the Zoekt search API, you can use the [search API](../../api/search.md) for exact code search.
-If you want to use [advanced search](advanced_search.md) or basic search instead, see
-[specify a search type](index.md#specify-a-search-type).
+When this feature is disabled, [advanced search](advanced_search.md) or [basic search](index.md) is used instead.
 
 By default, the Zoekt search API is disabled on GitLab.com to avoid breaking changes.
 To request access to this feature, contact GitLab.
@@ -66,16 +65,20 @@ When this feature is enabled for instances with more than 20,000 projects, your 
 ## Search modes
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/434417) in GitLab 16.8 [with a flag](../../administration/feature_flags.md) named `zoekt_exact_search`. Disabled by default.
-> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/436457) in GitLab 17.3. Feature flag `zoekt_exact_search` removed.
 
-GitLab has two search modes:
+FLAG:
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is available for testing, but not ready for production use.
+
+When `zoekt_exact_search` is enabled, you can switch between two search modes:
 
 - **Regular expression mode:** supports regular and boolean expressions.
 - **Exact match mode:** returns results that exactly match the query.
 
-The exact match mode is used by default.
-To switch to the regular expression mode, to the right of the search box,
+To switch between the two modes, to the right of the search box,
 select **Use regular expression** (**{regular-expression}**).
+When `zoekt_exact_search` is disabled, the regular expression mode is used by default.
 
 ### Syntax
 
@@ -97,10 +100,3 @@ This table shows some example queries for regular expression and exact match mod
 | `foo file:\.js$`     | `foo` in files with names that end with `.js`           | `foo` in files with names that end with `.js` |
 | `foo.*bar`           | `foo.*bar` (regular expression)                         | None                           |
 | `sym:foo`            | `foo` in symbols like class, method, and variable names | `foo` in symbols like class, method, and variable names |
-
-## Known issues
-
-- You can only search files smaller than 1 MB with less than `20_000` trigrams.
-  For more information, see [issue 455073](https://gitlab.com/gitlab-org/gitlab/-/issues/455073).
-- You can use exact code search on the default branch of a project only.
-  For more information, see [issue 403307](https://gitlab.com/gitlab-org/gitlab/-/issues/403307).
