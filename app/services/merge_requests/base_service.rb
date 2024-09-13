@@ -90,6 +90,7 @@ module MergeRequests
 
       capture_suggested_reviewers_accepted(merge_request)
       set_first_reviewer_assigned_at_metrics(merge_request) if new_reviewers.any?
+      set_requested_changes(merge_request, new_reviewers) if new_reviewers.any?
     end
 
     def cleanup_environments(merge_request)
@@ -308,6 +309,10 @@ module MergeRequests
       return unless response.success?
 
       todo_service.merge_request_became_unmergeable(merge_request)
+    end
+
+    def set_requested_changes(merge_request, _new_reviewers)
+      # Overriden in EE
     end
   end
 end
