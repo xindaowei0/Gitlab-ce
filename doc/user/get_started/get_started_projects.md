@@ -72,7 +72,7 @@ add subgroups to your group.
 
 For more information, see:
 
-- [Share projects](../project/members/sharing_projects_groups.md)
+- [Share projects](../project/members/share_project_with_groups.md)
 
 ## Step 4: Enhance project discoverability and recognition
 
@@ -111,7 +111,7 @@ use the file finder.
 For more information, see:
 
 - [Code intelligence](../project/code_intelligence.md)
-- [Files](../project/repository/files/index.md)
+- [File finder](../project/repository/file_finder.md)
 
 ## Step 6: Migrate projects into GitLab
 

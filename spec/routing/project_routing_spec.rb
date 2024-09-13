@@ -17,7 +17,7 @@ RSpec.describe 'project routing' do
   #                  project GET    /:id(.:format)          projects#show
   #                          PUT    /:id(.:format)          projects#update
   #                          DELETE /:id(.:format)          projects#destroy
-  # preview_markdown_project POST   /:id/-/preview_markdown(.:format) projects#preview_markdown
+  # preview_markdown_project POST   /:id/preview_markdown(.:format) projects#preview_markdown
   describe ProjectsController, 'routing' do
     it 'to #index' do
       expect(get('/projects')).to route_to('projects#index')
@@ -66,8 +66,8 @@ RSpec.describe 'project routing' do
     end
 
     it 'to #preview_markdown' do
-      expect(post('/gitlab/gitlabhq/-/preview_markdown')).to(
-        route_to('projects#preview_markdown', namespace_id: 'gitlab', project_id: 'gitlabhq')
+      expect(post('/gitlab/gitlabhq/preview_markdown')).to(
+        route_to('projects#preview_markdown', namespace_id: 'gitlab', id: 'gitlabhq')
       )
     end
   end
@@ -239,13 +239,7 @@ RSpec.describe 'project routing' do
 
     it_behaves_like 'redirecting a legacy path',
       '/gitlab/gitlabhq/refs/feature%2345/logs_tree/../../../../../@example.com/tree/a',
-      '/gitlab/gitlabhq/-/refs/feature#45/logs_tree/../../../../../-/example.com/tree/a' do
-      before do
-        # TODO: remove spec once the feature flag is removed
-        # https://gitlab.com/gitlab-org/gitlab/-/issues/415460
-        stub_feature_flags(check_path_traversal_middleware_reject_requests: false)
-      end
-    end
+      '/gitlab/gitlabhq/-/refs/feature#45/logs_tree/../../../../../-/example.com/tree/a'
   end
 
   describe Projects::MergeRequestsController, 'routing' do

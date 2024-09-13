@@ -270,7 +270,7 @@ module.exports = {
     return {
       default: defaultEntries,
       sentry: './sentry/index.js',
-      performance_bar: './entrypoints/performance_bar.js',
+      performance_bar: './performance_bar/index.js',
       jira_connect_app: './jira_connect/subscriptions/index.js',
       sandboxed_mermaid: './lib/mermaid.js',
       redirect_listbox: './entrypoints/behaviors/redirect_listbox.js',
@@ -302,25 +302,8 @@ module.exports = {
     rules: [
       {
         type: 'javascript/auto',
-        exclude: /pdfjs-dist/,
         test: /\.mjs$/,
         use: [],
-      },
-      {
-        test: /(pdfjs).*\.js?$/,
-        include: /node_modules/,
-        use: [
-          {
-            loader: 'babel-loader',
-            options: {
-              plugins: [
-                '@babel/plugin-transform-optional-chaining',
-                '@babel/plugin-transform-logical-assignment-operators',
-              ],
-              ...defaultJsOptions,
-            },
-          },
-        ],
       },
       {
         test: /(@gitlab\/web-ide).*\.js?$/,
