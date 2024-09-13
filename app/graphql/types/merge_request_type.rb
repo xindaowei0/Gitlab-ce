@@ -16,8 +16,6 @@ module Types
 
     present_using MergeRequestPresenter
 
-    field :closed_at, Types::TimeType, null: true, complexity: 5,
-      description: 'Timestamp of when the merge request was closed, null if not closed.'
     field :created_at, Types::TimeType, null: false,
       description: 'Timestamp of when the merge request was created.'
     field :description, GraphQL::Types::String, null: true,
@@ -177,12 +175,6 @@ module Types
       description: 'Labels of the merge request.',
       resolver: Resolvers::BulkLabelsResolver
 
-    field :auto_merge_enabled, GraphQL::Types::Boolean, null: false,
-      description: 'Indicates if auto merge is enabled for the merge request.'
-    field :commit_count, GraphQL::Types::Int, null: true, method: :commits_count,
-      description: 'Number of commits in the merge request.'
-    field :conflicts, GraphQL::Types::Boolean, null: false, method: :cannot_be_merged?,
-      description: 'Indicates if the merge request has conflicts.'
     field :milestone, Types::MilestoneType, null: true,
       description: 'Milestone of the merge request.'
     field :participants, Types::MergeRequests::ParticipantType.connection_type, null: true, complexity: 15,
@@ -193,6 +185,12 @@ module Types
       argument :full, GraphQL::Types::Boolean, required: false, default_value: false,
         description: 'Boolean option specifying whether the reference should be returned in full.'
     end
+    field :auto_merge_enabled, GraphQL::Types::Boolean, null: false,
+      description: 'Indicates if auto merge is enabled for the merge request.'
+    field :commit_count, GraphQL::Types::Int, null: true, method: :commits_count,
+      description: 'Number of commits in the merge request.'
+    field :conflicts, GraphQL::Types::Boolean, null: false, method: :cannot_be_merged?,
+      description: 'Indicates if the merge request has conflicts.'
     field :reviewers,
       type: Types::MergeRequests::ReviewerType.connection_type,
       null: true,
@@ -325,10 +323,6 @@ module Types
 
     def available_auto_merge_strategies
       AutoMergeService.new(object.project, current_user).available_strategies(object)
-    end
-
-    def closed_at
-      object.metrics&.latest_closed_at
     end
 
     def commits

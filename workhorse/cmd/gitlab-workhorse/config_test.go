@@ -330,7 +330,7 @@ func TestLoadConfigCommand(t *testing.T) {
 	}{
 		{
 			desc: "nonexistent executable",
-			setup: func(_ *testing.T) setupData {
+			setup: func(t *testing.T) setupData {
 				return setupData{
 					cfg: config.Config{
 						ConfigCommand: "/does/not/exist",
@@ -672,6 +672,8 @@ func TestLoadConfigCommand(t *testing.T) {
 			},
 		},
 	} {
+		tc := tc
+
 		t.Run(tc.desc, func(t *testing.T) {
 			t.Parallel()
 

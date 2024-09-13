@@ -21,7 +21,6 @@ class BulkImport < ApplicationRecord
   scope :stale, -> { where('updated_at < ?', 24.hours.ago).where(status: [0, 1]) }
   scope :order_by_updated_at_and_id, ->(direction) { order(updated_at: direction, id: :asc) }
   scope :order_by_created_at, ->(direction) { order(created_at: direction) }
-  scope :with_configuration, -> { includes(:configuration) }
 
   state_machine :status, initial: :created do
     state :created, value: 0
@@ -55,7 +54,10 @@ class BulkImport < ApplicationRecord
     # rubocop:disable Style/SymbolProc
     after_transition any => [:finished, :failed, :timeout] do |bulk_import|
       bulk_import.update_has_failures
-      bulk_import.notify_owners_of_completion
+
+      if Feature.enabled?(:notify_owners_of_finished_direct_transfer, bulk_import.user)
+        bulk_import.notify_owners_of_completion
+      end
     end
     # rubocop:enable Style/SymbolProc
 
@@ -119,26 +121,5 @@ class BulkImport < ApplicationRecord
   # @return [BulkImports::Entity, nil]
   def parent_group_entity
     entities.group_entity.where(parent: nil).first
-  end
-
-  def destination_group_roots
-    entities.where(parent: nil).filter_map do |entity|
-      entity.group || entity.project
-    end.map(&:root_ancestor).uniq
-  end
-
-  def namespaces_with_unassigned_placeholders
-    namespaces = destination_group_roots
-    namespace_ids = namespaces.collect(&:id)
-
-    reassignable_statuses = Import::SourceUser::STATUSES.slice(*Import::SourceUser::REASSIGNABLE_STATUSES).values
-    source_users = Import::SourceUser.for_namespace(namespace_ids).by_statuses(reassignable_statuses)
-    valid_namespace_ids = source_users.collect(&:namespace_id).uniq
-
-    namespaces.select { |namespace| valid_namespace_ids.include?(namespace.id) }
-  end
-
-  def source_url
-    configuration&.url
   end
 end

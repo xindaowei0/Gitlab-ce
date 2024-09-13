@@ -10,11 +10,6 @@ DETAILS:
 **Tier:** Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-WARNING:
-This feature was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/159841) in GitLab 17.3
-and is planned for removal in 18.0. Use [pipeline execution policy type](../application_security/policies/pipeline_execution_policies.md) instead.
-This change is a breaking change. For more information, see the [migration guide](#migrate-to-pipeline-execution-policies).
-
 Group owners can configure a compliance pipeline in a project separate to other projects. By default, the compliance
 pipeline configuration (for example, `.compliance-gitlab-ci.yml`) is run instead of the pipeline configuration (for example, `.gitlab-ci.yml`) of labeled
 projects.
@@ -47,17 +42,6 @@ framework has a compliance pipeline configured or not.
 
 Therefore, communicate with project users about compliance pipeline configuration to reduce uncertainty and confusion.
 
-### Multiple compliance frameworks
-
-You can [apply to a single project](compliance_frameworks.md#apply-a-compliance-framework-to-a-project) multiple compliance frameworks with compliance pipelines configured.
-In this case, only the first compliance framework applied to a project has its compliance pipeline included in the project pipeline.
-
-To ensure that the correct compliance pipeline is included in a project:
-
-1. Remove all compliance frameworks from the project.
-1. Apply the compliance framework with the correct compliance pipeline to the project.
-1. Apply additional compliance frameworks to the project.
-
 ## Configure a compliance pipeline
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/383209) in GitLab 15.11, compliance frameworks moved to compliance center.
@@ -80,7 +64,7 @@ framework label, the compliance pipeline configuration is run instead of the lab
 The user running the pipeline in the labeled project must at least have the Reporter role on the compliance project.
 
 When used to enforce scan execution, this feature has some overlap with
-[scan execution policies](../application_security/policies/scan_execution_policies.md). We have not
+[scan execution policies](../application_security/policies/scan-execution-policies.md). We have not
 [unified the user experience for these two features](https://gitlab.com/groups/gitlab-org/-/epics/7312). For details on
 the similarities and differences between these features, see [Enforce scan execution](../application_security/index.md#enforce-scan-execution).
 
@@ -164,11 +148,7 @@ You can leave it out if your compliance pipeline only ever runs in labeled proje
 #### Compliance pipelines and custom pipeline configuration hosted externally
 
 The example above assumes that all projects host their pipeline configuration in the same project.
-If any projects use [configuration hosted externally](../../ci/pipelines/settings.md#specify-a-custom-cicd-configuration-file),
-the example configuration does not work. See [issue 393960](https://gitlab.com/gitlab-org/gitlab/-/issues/393960)
-for more details.
-
-With projects that use externally hosted configuration, you can try the this workaround:
+If any projects use [configuration hosted externally to the project](../../ci/pipelines/settings.md#specify-a-custom-cicd-configuration-file):
 
 - The `include` section in the example compliance pipeline configuration must be adjusted.
   For example, using [`include:rules`](../../ci/yaml/includes.md#use-rules-with-include):
@@ -251,7 +231,8 @@ include:  # Execute individual project's configuration
 In this example, a configuration file is only included if it exists for the given `ref`
 in the project in `exists:project: $CI_PROJECT_PATH'`.
 
-If `exists:project` is not specified in the compliance pipeline configuration, it searches for files in the project
+You cannot use [`rules:exists` with `include`](../../ci/yaml/includes.md#include-with-rulesexists)
+to solve this problem because `include:rules:exists` searches for files in the project
 in which the `include` is defined. In compliance pipelines, the `include` from the example above
 is defined in the project hosting the compliance pipeline configuration file, not the project
 running the pipeline.
@@ -358,40 +339,3 @@ include:
     file: '$CI_CONFIG_PATH'
     ref: '$CI_COMMIT_SHA'
 ```
-
-## Migrate to pipeline execution policies
-
-To consolidate and simplify scan and pipeline enforcement, we have introduced pipeline execution policies. We have deprecated compliance pipelines in GitLab 17.3 and will remove compliance pipelines in GitLab 18.0.
-Customers should migrate from compliance pipelines to the new [pipeline execution policy type](../application_security/policies/pipeline_execution_policies.md) as soon as possible.
-
-Pipeline execution policies extend a project's `.gitlab-ci.yml` file with the configuration provided in separate YAML file (for example, `pipeline-execution.yml`) linked in
-the pipeline execution policy.
-
-During the migration phase, you can migrate compliance pipelines to pipeline execution policies by using the warning banner that appears on the compliance framework page. Access
-the warning banner when either:
-
-- **Creating a new compliance framework.** The warning banner provides a way for you to start using the pipeline execution policy type instead of compliance frameworks.
-- **Editing an existing compliance framework.** The warning banner provides a way for you to migrate your compliance pipelines to the pipeline execution policy type, if you have
-  a compliance pipeline configured.
-
-Select either the **Create policy** or **Migrate pipeline to a policy** button to create a new policy in the security policies section. This page allows your to either:
-
-- Create a new security policy from scratch instead of a compliance pipeline.
-- In the case of an existing compliance pipeline, bring the YAML file from the compliance pipeline over to a pipeline execution policy.
-
-For more information, see [Security policy project](../application_security/policies/index.md#security-policy-project).
-
-If you are migrating a compliance pipeline over to a pipeline execution policy, the compliance pipeline continues to override the new pipeline execution policy until it is
-removed from the compliance framework configuration. After the new pipeline execution policy is created and changes are merged into the `policy.yml`, you must return to the
-compliance framework page and remove the compliance pipeline so that the new pipeline execution policy can take precedence.
-
-### Troubleshooting
-
-#### Job names must be unique
-
-To configure a compliance pipeline, the [example configuration](#example-configuration) recommends including the individual project configuration with `include.project`.
-
-This can lead to an error when running the projects pipeline: `Pipeline execution policy error: Job names must be unique`. This error occurs because the pipeline execution
-policy includes the project's `.gitlab-ci.yml` and tries to insert the jobs when the jobs have already been declared in the pipeline.
-
-To resolve this error, remove `include.project` from the separate YAML file linked in the pipeline execution policy.
