@@ -4,11 +4,19 @@ module Groups
   class AutocompleteService < Groups::BaseService
     include LabelsAsHash
 
+    SEARCH_LIMIT = 5
+
     # rubocop: disable CodeReuse/ActiveRecord
     def issues(confidential_only: false, issue_types: nil)
       finder_params = { group_id: group.id, state: 'opened' }
       finder_params[:confidential] = true if confidential_only.present?
       finder_params[:issue_types] = issue_types if issue_types.present?
+      limit = nil
+
+      if params[:search]
+        finder_params[:search] = params[:search]
+        limit = SEARCH_LIMIT
+      end
 
       finder_class =
         if group.namespace_work_items_enabled?(current_user)
@@ -24,6 +32,7 @@ module Groups
                   .preload(project: :namespace)
                   .with_work_item_type
                   .select(:iid, :title, :project_id, :namespace_id, 'work_item_types.icon_name')
+                  .limit(limit)
     end
     # rubocop: enable CodeReuse/ActiveRecord
 

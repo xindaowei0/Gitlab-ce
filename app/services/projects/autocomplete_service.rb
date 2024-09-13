@@ -5,11 +5,22 @@ module Projects
     include LabelsAsHash
     include Routing::WikiHelper
 
+    SEARCH_LIMIT = 5
+
     def issues
-      IssuesFinder.new(current_user, project_id: project.id, state: 'opened')
+      finder_params = { project_id: project.id, state: 'opened' }
+      limit = nil
+
+      if params[:search]
+        finder_params[:search] = params[:search]
+        limit = SEARCH_LIMIT
+      end
+
+      IssuesFinder.new(current_user, finder_params)
         .execute
         .with_work_item_type
         .select([:iid, :title, 'work_item_types.icon_name'])
+        .limit(limit)
     end
 
     def milestones
