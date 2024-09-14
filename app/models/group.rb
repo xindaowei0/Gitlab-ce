@@ -135,6 +135,7 @@ class Group < Namespace
   has_many :group_callouts, class_name: 'Users::GroupCallout', foreign_key: :group_id
 
   has_many :protected_branches, inverse_of: :group, foreign_key: :namespace_id
+  has_many :crm_targets, class_name: 'Group::CrmSettings', inverse_of: :source_group
 
   has_one :group_feature, inverse_of: :group, class_name: 'Groups::FeatureSetting'
 
@@ -1019,6 +1020,25 @@ class Group < Namespace
       group_id: id,
       full_path: full_path
     }
+  end
+
+  def crm_group
+    group = self
+
+    loop do
+      source_group = group&.crm_settings&.source_group
+      return source_group if source_group
+      return group unless group.parent
+
+      group = group.parent
+    end
+  end
+  strong_memoize_attr :crm_group
+
+  def crm_group?
+    return true if root? && crm_settings&.source_group_id.nil?
+
+    crm_targets.present?
   end
 
   private
