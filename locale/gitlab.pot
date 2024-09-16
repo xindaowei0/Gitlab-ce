@@ -3909,9 +3909,6 @@ msgstr ""
 msgid "AdminSelfHostedModels|Edit self-hosted model"
 msgstr ""
 
-msgid "AdminSelfHostedModels|Edit the AI model that can be used for GitLab Duo features."
-msgstr ""
-
 msgid "AdminSelfHostedModels|Enable self-hosted models"
 msgstr ""
 
@@ -3963,7 +3960,7 @@ msgstr ""
 msgid "AdminSelfHostedModels|Self-hosted models are an experimental feature."
 msgstr ""
 
-msgid "AdminSelfHostedModels|There was an error saving the self-hosted model. Please try again."
+msgid "AdminSelfHostedModels|There was an error creating the self-hosted model. Please try again."
 msgstr ""
 
 msgid "AdminSettings|%{generate_manually_link_start}Generate%{generate_manually_link_end} Service Ping to preview and download service usage data payload."
@@ -5695,6 +5692,9 @@ msgstr ""
 msgid "Allowed"
 msgstr ""
 
+msgid "Allowed email domain list updated"
+msgstr ""
+
 msgid "Allowed email domain restriction only permitted for top-level groups"
 msgstr ""
 
@@ -5813,9 +5813,6 @@ msgid "An error occurred fetching the project authors."
 msgstr ""
 
 msgid "An error occurred fetching the public deploy keys. Please try again."
-msgstr ""
-
-msgid "An error occurred loading the project counts."
 msgstr ""
 
 msgid "An error occurred loading the projects. Please refresh the page to try again."
@@ -13463,9 +13460,6 @@ msgstr ""
 msgid "Collapse %{section} merge requests"
 msgstr ""
 
-msgid "Collapse all files"
-msgstr ""
-
 msgid "Collapse eligible approvers"
 msgstr ""
 
@@ -20095,16 +20089,7 @@ msgstr ""
 msgid "DuoChat|How to use GitLab"
 msgstr ""
 
-msgid "DuoChat|Included references"
-msgstr ""
-
-msgid "DuoChat|No results found"
-msgstr ""
-
 msgid "DuoChat|Reset conversation and ignore the previous messages."
-msgstr ""
-
-msgid "DuoChat|Search %{categoryLabel}..."
 msgstr ""
 
 msgid "DuoChat|The issue, epic, or code you're viewing"
@@ -24498,7 +24483,7 @@ msgstr ""
 msgid "GitLab / Unsubscribe"
 msgstr ""
 
-msgid "GitLab 17.5 and later will require that all network connections use OpenSSL version 3. %{link_start}Learn more%{link_end}."
+msgid "GitLab 17.5 and later will require that incoming connections use OpenSSL version 3. %{link_start}Learn more%{link_end}."
 msgstr ""
 
 msgid "GitLab API"
@@ -24649,36 +24634,6 @@ msgid "GitLab.com (SaaS)"
 msgstr ""
 
 msgid "GitLab.com import"
-msgstr ""
-
-msgid "GitLabDuo|Be specific and include any requirements."
-msgstr ""
-
-msgid "GitLabDuo|Cancel"
-msgstr ""
-
-msgid "GitLabDuo|Collapse"
-msgstr ""
-
-msgid "GitLabDuo|Expand"
-msgstr ""
-
-msgid "GitLabDuo|Generate plan"
-msgstr ""
-
-msgid "GitLabDuo|Goal"
-msgstr ""
-
-msgid "GitLabDuo|Image"
-msgstr ""
-
-msgid "GitLabDuo|It should have any tools necessary for the workflow installed."
-msgstr ""
-
-msgid "GitLabDuo|The container image to run the workflow in."
-msgstr ""
-
-msgid "GitLabDuo|What would you like to do and how."
 msgstr ""
 
 msgid "GitLabPagesDomains|Retry"
@@ -35560,6 +35515,9 @@ msgstr ""
 msgid "Nav|Sign out and sign in with a different account"
 msgstr ""
 
+msgid "Needs"
+msgstr ""
+
 msgid "Needs attention"
 msgstr ""
 
@@ -44054,7 +44012,7 @@ msgstr ""
 msgid "ProtectedBranch|Protect a branch"
 msgstr ""
 
-msgid "ProtectedBranch|Protected branch was successfully created"
+msgid "ProtectedBranch|Protected branch was sucessfully created"
 msgstr ""
 
 msgid "ProtectedBranch|Protected branches"
@@ -44194,9 +44152,6 @@ msgid "ProtectedEnvironments|Set which groups, access levels, or users can deplo
 msgstr ""
 
 msgid "ProtectedEnvironments|Set which groups, access levels, or users can deploy to this environment. Groups and users must be members of the project."
-msgstr ""
-
-msgid "ProtectedEnvironments|This rule already exists."
 msgstr ""
 
 msgid "ProtectedEnvironments|To configure unified approval rules, use the %{apiLinkStart}API%{apiLinkEnd}. Consider using %{docsLinkStart}multiple approval rules%{docsLinkEnd} instead."
@@ -51330,9 +51285,6 @@ msgstr ""
 msgid "Show more"
 msgstr ""
 
-msgid "Show more breadcrumbs"
-msgstr ""
-
 msgid "Show one file at a time"
 msgstr ""
 
@@ -55711,9 +55663,6 @@ msgid "This issue is hidden because its author has been banned."
 msgstr ""
 
 msgid "This issue is in a child epic of the filtered epic"
-msgstr ""
-
-msgid "This item is disabled"
 msgstr ""
 
 msgid "This job could not start because it could not retrieve the needed artifacts%{punctuation}%{invalid_dependencies}"
@@ -60657,9 +60606,6 @@ msgstr ""
 msgid "Vulnerability|Unmodified response:"
 msgstr ""
 
-msgid "Vulnerability|Use AI to understand a vulnerability and suggest a fix"
-msgstr ""
-
 msgid "Vulnerability|View code flow"
 msgstr ""
 
@@ -61672,11 +61618,6 @@ msgstr ""
 
 msgid "WorkItem|%{workItemType} deleted"
 msgstr ""
-
-msgid "WorkItem|%{workItemType} has 1 linked item"
-msgid_plural "WorkItem|%{workItemType} has %{itemCount} linked items"
-msgstr[0] ""
-msgstr[1] ""
 
 msgid "WorkItem|%{workItemType} is blocked by 1 item"
 msgid_plural "WorkItem|%{workItemType} is blocked by %{itemCount} items"

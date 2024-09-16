@@ -1348,10 +1348,10 @@
   dependencies:
     "@bjorn3/browser_wasi_shim" "^0.2.19"
 
-"@gitlab/stylelint-config@6.2.2":
-  version "6.2.2"
-  resolved "https://registry.yarnpkg.com/@gitlab/stylelint-config/-/stylelint-config-6.2.2.tgz#1ccd1ddbc921a538f5490894078dad11980ecede"
-  integrity sha512-W0taQTQHQxE9sDWh8cdUDYMVjNgOZcHJTe/EOv+7G4meeiGLG2W3YsWGSe9PrTvM9AremBIUz2mB2ybUQXOlqw==
+"@gitlab/stylelint-config@6.2.1":
+  version "6.2.1"
+  resolved "https://registry.yarnpkg.com/@gitlab/stylelint-config/-/stylelint-config-6.2.1.tgz#80263cabb1aa9587f09eea33f12375f1da7ceb55"
+  integrity sha512-vT+z3c3BwB8M6Ks4HoEi8IrZEeoRlOJkhxMGbr/udlIvUfnlD6fOOPubabCKsu4aMITu22l7MxL5lIzfKfjgWg==
   dependencies:
     postcss-scss "4.0.9"
     stylelint-declaration-strict-value "1.10.4"
@@ -1378,10 +1378,10 @@
     vue-functional-data-merge "^3.1.0"
     vue-runtime-helpers "^1.1.2"
 
-"@gitlab/web-ide@^0.0.1-dev-20240909013227":
-  version "0.0.1-dev-20240909013227"
-  resolved "https://registry.yarnpkg.com/@gitlab/web-ide/-/web-ide-0.0.1-dev-20240909013227.tgz#6ba20cabe4b3dee8eacbb0e3aa4d71b49b30fecc"
-  integrity sha512-fWkkQ3Vm03NmDrJVmEO7nteRzXHj2J4GGfKifILpMeWjKp2X7nPjatHsbOWS8TqEVQUTrL5SB6yV+p6242fAtA==
+"@gitlab/web-ide@^0.0.1-dev-20240816130114":
+  version "0.0.1-dev-20240816130114"
+  resolved "https://registry.yarnpkg.com/@gitlab/web-ide/-/web-ide-0.0.1-dev-20240816130114.tgz#25a88d945095ea10bab9fbed5de1daea205b0bf1"
+  integrity sha512-Uv3n+l3oS5ywBWxzXhriFvxYUYw4KBHxlQJEIN3w0gzEiFgV7sYwQmJjCjhukN0PNCIX0akHZYwMm+ow/vD9IA==
 
 "@graphql-eslint/eslint-plugin@3.20.1":
   version "3.20.1"
