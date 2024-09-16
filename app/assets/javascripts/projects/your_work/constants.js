@@ -1,5 +1,6 @@
 import { __ } from '~/locale';
 import contributedProjectsQuery from './graphql/queries/contributed_projects.query.graphql';
+import membershipProjectsQuery from './graphql/queries/membership_projects.query.graphql';
 
 export const CONTRIBUTED_TAB = {
   text: __('Contributed'),
@@ -21,6 +22,8 @@ export const PERSONAL_TAB = {
 export const MEMBER_TAB = {
   text: __('Member'),
   value: 'member',
+  query: membershipProjectsQuery,
+  queryPath: 'projects',
 };
 
 export const INACTIVE_TAB = {
