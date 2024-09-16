@@ -580,14 +580,10 @@ module API
       render_api_error!('202 Accepted', 202)
     end
 
-    def render_validation_error!(models, status = 400)
-      models = Array(models)
-
-      errors = models.map { |m| model_errors(m) }.filter(&:present?)
-      messages = errors.map(&:messages)
-      messages = messages.count == 1 ? messages.first : messages.join(" ")
-
-      render_api_error!(messages || '400 Bad Request', status) if errors.any?
+    def render_validation_error!(model, status = 400)
+      if model.errors.any?
+        render_api_error!(model_errors(model).messages || '400 Bad Request', status)
+      end
     end
 
     def model_errors(model)
@@ -684,26 +680,24 @@ module API
       present_carrierwave_file!(file, **args)
     end
 
-    def present_carrierwave_file!(file, supports_direct_download: true, content_disposition: nil, content_type: nil)
+    def present_carrierwave_file!(file, supports_direct_download: true, content_disposition: nil)
       return not_found! unless file&.exists?
 
       if file.file_storage?
-        file_content_type = content_type || 'application/octet-stream'
-        present_disk_file!(file.path, file.filename, file_content_type)
+        present_disk_file!(file.path, file.filename)
       elsif supports_direct_download && file.class.direct_download_enabled?
         return redirect(ObjectStorage::S3.signed_head_url(file)) if request.head? && file.fog_credentials[:provider] == 'AWS'
 
         redirect_params = {}
         if content_disposition
           response_disposition = ActionDispatch::Http::ContentDisposition.format(disposition: content_disposition, filename: file.filename)
-          redirect_params[:query] = { 'response-content-disposition' => response_disposition, 'response-content-type' => content_type || file.content_type }
+          redirect_params[:query] = { 'response-content-disposition' => response_disposition, 'response-content-type' => file.content_type }
         end
 
         file_url = ObjectStorage::CDN::FileUrl.new(file: file, ip_address: ip_address, redirect_params: redirect_params)
         redirect(file_url.url)
       else
-        response_headers = { 'Content-Type' => content_type }.compact_blank
-        header(*Gitlab::Workhorse.send_url(file.url, response_headers: response_headers))
+        header(*Gitlab::Workhorse.send_url(file.url))
         status :ok
         body '' # to avoid an error from API::APIGuard::ResponseCoercerMiddleware
       end

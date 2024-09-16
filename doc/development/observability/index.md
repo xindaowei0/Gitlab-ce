@@ -13,7 +13,7 @@ There are two options for developing and debugging GitLab Observablity:
 
 - [Run GDK locally and connect to the staging instance](#run-gdk-and-connect-to-the-staging-instance-of-gitlab-observability-backend) of [GitLab Observability Backend](https://gitlab.com/gitlab-org/opstrace/opstrace). This is the simplest and recommended approach for those looking to make changes, or verify changes to Rails, Sidekiq or Workhorse.
 - [Use the purpose built `devvm`](#use-the-purpose-built-devvm). This is more involved but includes a development deployment of the [GitLab Observability Backend](https://gitlab.com/gitlab-org/opstrace/opstrace). This is recommended for those who want to make changes to the GitLab Observability Backend component.
-- [Run GDK with mocked Observability data](#run-gdk-with-mocked-observability-data). This could be useful in case you just need to work on a frontend or Rails change and do not need the full stack, or when providing reproduction steps for an MR reviewer, who probably won't want to set up the full stack just for an MR.
+- [Run GDK with mocked Observability data][#run-gdk-with-mocked-observaiblity-data]. This could be useful in case you just need to work on a frontend or Rails change and do not need the full stack, or when providing reproduction steps for an MR reviewer, who probably won't want to set up the full stack just for an MR.
 
 ### Run GDK and connect to the staging instance of GitLab Observability Backend
 
@@ -85,13 +85,13 @@ You can reference the instructions for running the demo app [here](https://opent
    ```
 
 1. Create a project in your local GDK instance. Take note of the project ID.
-1. In the newly created project, create a project access token with **Developer** role and **API** scope. Save the token for use in the next step.
+1. In the newly created project, create a project access token with **Developer** role and **API** scope. Save the token for use in the next step. 
 1. With an editor, edit the configuration in `src/otelcollector/otelcol-config-extras.yml`. Add the following YAML, replacing `gdk.test:3443` with the host of your GitLab instance, and replace `$PROJECT_ID` and `$TOKEN` with the respective project ID and token created in the previous steps:
 
    ```yaml
    exporters:
       otlphttp/gitlab:
-         endpoint: http://gdk.test:3443/api/v4/projects/$PROJECT_ID/observability/ 
+         endpoint: http://gdk.test:3443/api/v4/$PROJECT_ID/observability/ 
          headers:
             "private-token": "$TOKEN"
 
