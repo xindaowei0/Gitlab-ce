@@ -2,13 +2,15 @@ import Vue from 'vue';
 import { GlLoadingIcon } from '@gitlab/ui';
 import VueApollo from 'vue-apollo';
 import contributedProjectsGraphQlResponse from 'test_fixtures/graphql/projects/your_work/contributed_projects.query.graphql.json';
+import inactiveProjectsGraphQlResponse from 'test_fixtures/graphql/projects/your_work/inactive_projects.query.graphql.json';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
 import TabView from '~/projects/your_work/components/tab_view.vue';
 import ProjectsList from '~/vue_shared/components/projects_list/projects_list.vue';
 import contributedProjectsQuery from '~/projects/your_work/graphql/queries/contributed_projects.query.graphql';
+import inactiveProjectsQuery from '~/projects/your_work/graphql/queries/inactive_projects.query.graphql';
 import { formatGraphQLProjects } from '~/vue_shared/components/projects_list/utils';
 import { createAlert } from '~/alert';
-import { CONTRIBUTED_TAB } from '~/projects/your_work/constants';
+import { CONTRIBUTED_TAB, INACTIVE_TAB } from '~/projects/your_work/constants';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 
@@ -38,6 +40,7 @@ describe('TabView', () => {
   describe.each`
     tab                | handler                                                                                        | expectedProjects
     ${CONTRIBUTED_TAB} | ${[contributedProjectsQuery, jest.fn().mockResolvedValue(contributedProjectsGraphQlResponse)]} | ${contributedProjectsGraphQlResponse.data.currentUser.contributedProjects.nodes}
+    ${INACTIVE_TAB}    | ${[inactiveProjectsQuery, jest.fn().mockResolvedValue(inactiveProjectsGraphQlResponse)]}       | ${inactiveProjectsGraphQlResponse.data.projects.nodes}
   `('onMount when route name is $tab.value', ({ tab, handler, expectedProjects }) => {
     describe('when GraphQL request is loading', () => {
       beforeEach(() => {
