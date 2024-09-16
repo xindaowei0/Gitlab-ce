@@ -3621,6 +3621,9 @@ msgstr ""
 msgid "AdminAiPoweredFeatures|%{feature_name}"
 msgstr ""
 
+msgid "AdminAiPoweredFeatures|%{selected_model} is incompatible with the %{title} feature"
+msgstr ""
+
 msgid "AdminAiPoweredFeatures|AI vendor"
 msgstr ""
 
@@ -16274,6 +16277,9 @@ msgid "CreateValueStreamForm|'%{name}' Value Stream created"
 msgstr ""
 
 msgid "CreateValueStreamForm|'%{name}' Value Stream has been successfully created."
+msgstr ""
+
+msgid "CreateValueStreamForm|'%{name}' Value Stream has been successfully saved."
 msgstr ""
 
 msgid "CreateValueStreamForm|'%{name}' Value Stream saved"
