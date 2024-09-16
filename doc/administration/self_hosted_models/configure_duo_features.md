@@ -42,22 +42,22 @@ Prerequisites:
 
 To configure a self-hosted model:
 
-1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **AI-powered features**.
-   - If the **AI-powered features** menu item is not available, synchronize your
+1. On the left sidebar, at the bottom, select **Admin Area**.
+1. Select **AI-Powered Features**.
+   - If the **AI-Powered Features** menu item is not available, synchronize your
      subscription after purchase:
      1. On the left sidebar, select **Subscription**.
      1. In **Subscription details**, to the right of **Last sync**, select
         synchronize subscription (**{retry}**).
 1. Select **Models**.
-1. Set your model details by selecting **New self-hosted model**.
+1. Set your model details by selecting **New Self-Hosted Model**.
 1. Complete the fields:
    - Enter the model name, for example, Mistral.
    - From the **Model** dropdown list, select the model. Only GitLab-approved models are listed here.
    - For **Endpoint**, select the self-hosted model endpoint, for example, the server hosting the model.
    - Optional. For **API token**, add an API key if you need one to access the model.
 
-1. Select **Create model**.
+1. Select **Create Self-Hosted Model**.
 
 ## Configure the features to your models
 
@@ -65,32 +65,20 @@ Prerequisites:
 
 - You must be an administrator.
 
-### View the configured features
+To configure the AI-powered features to use your model:
 
-1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **AI-powered features**.
-   - If the **AI-powered features** menu item is not available, synchronize your
+1. On the left sidebar, at the bottom, select **Admin Area**.
+1. Select **AI-Powered Features**.
+   - If the **AI-Powered Features** menu item is not available, synchronize your
      subscription after purchase:
      1. On the left sidebar, select **Subscription**.
      1. In **Subscription details**, to the right of **Last sync**, select
         synchronize subscription (**{retry}**).
 1. Select **Features**.
-
-### Configure the features to use self-hosted models
-
-Use a self-hosted AI Gateway to execute queries to the configured self-hosted model:
-
 1. For the feature you want to set, select **Edit**.
    For example, **Code Generation**.
 1. Select the model provider for the feature:
    - From the list, select **Self-Hosted Model**.
    - Choose the self-hosted model you would like to use, for example, Mistral.
-1. Select **Save Changes**.
 
-### Configure the features to use GitLab AI Vendor models
-
-You can set a GitLab Duo feature's model provider to the GitLab AI Vendor. That feature then uses GitLab hosted models through the Cloud Connector:
-
-1. For the feature you want to set, select **Edit**.
-1. In the list of model providers for the feature, select **AI Vendor**.
 1. Select **Save Changes**.

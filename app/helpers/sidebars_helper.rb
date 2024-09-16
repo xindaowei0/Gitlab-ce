@@ -58,8 +58,7 @@ module SidebarsHelper
       gitlab_version_check: gitlab_version_check,
       search: search_data,
       panel_type: panel_type,
-      shortcut_links: shortcut_links,
-      terms: terms_link
+      shortcut_links: shortcut_links
     }
   end
 
@@ -121,14 +120,11 @@ module SidebarsHelper
   end
 
   def work_items_modal_data(group)
-    return unless group && group.id
+    return unless group
 
     {
       full_path: group.full_path,
-      has_issuable_health_status_feature: group.licensed_feature_available?(:issuable_health_status).to_s,
-      issues_list_path: issues_group_path(group),
-      labels_manage_path: group_labels_path(group),
-      can_admin_label: can?(current_user, :admin_label, group).to_s
+      has_issuable_health_status_feature: group.licensed_feature_available?(:issuable_health_status).to_s
     }
   end
 
@@ -384,7 +380,7 @@ module SidebarsHelper
 
     if current_user&.can_admin_all_resources?
       links.append(
-        { title: s_('Navigation|Admin area'), link: admin_root_path, icon: 'admin' }
+        { title: s_('Navigation|Admin Area'), link: admin_root_path, icon: 'admin' }
       )
     end
 
@@ -466,10 +462,6 @@ module SidebarsHelper
     else
       []
     end
-  end
-
-  def terms_link
-    Gitlab::CurrentSettings.terms ? '/-/users/terms' : nil
   end
 end
 

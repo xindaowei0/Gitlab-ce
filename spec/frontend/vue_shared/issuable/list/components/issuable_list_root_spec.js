@@ -210,7 +210,6 @@ describe('IssuableListRoot component', () => {
         showWorkItemTypeIcon: false,
         preventRedirect: false,
         isActive: false,
-        fullPath: null,
       });
     });
 
@@ -322,7 +321,7 @@ describe('IssuableListRoot component', () => {
 
   describe('PageSizeSelector component', () => {
     beforeEach(() => {
-      createComponent({ showPageSizeSelector: true });
+      createComponent({ showPageSizeChangeControls: true });
     });
 
     it('renders', () => {

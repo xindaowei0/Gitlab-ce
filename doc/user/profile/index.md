@@ -32,7 +32,7 @@ To access your user settings:
 
 Your username has a unique [namespace](../namespace/index.md),
 which is updated when you change your username. Before you change your username, read about
-[how redirects behave](../project/repository/index.md#repository-path-changes).
+[how redirects behave](../project/repository/index.md#what-happens-when-a-repository-path-changes).
 If you do not want to update the namespace, you can create a new user or group and transfer projects to it instead.
 
 Prerequisites:
@@ -45,7 +45,7 @@ Prerequisites:
   - Must be between 2 and 255 characters in length.
   - Must only include non-accented letters, digits, `_`, `-`, and `.`.
   - Must not:
-    - Start with `_`, `-`, or `.`.
+    - Start with `-`.
     - Contain emoji.
     - End with `.` or `.<reserved file extension>`, for example `jon.png`, `jon.git` or `jon.atom`. However,
       `jonpng` is valid.
@@ -60,7 +60,7 @@ To change your username:
 
 ## Add emails to your user profile
 
-To add a new email address to your account:
+To add new email to your account:
 
 1. On the left sidebar, select your avatar.
 1. Select **Edit profile**.
@@ -69,10 +69,6 @@ To add a new email address to your account:
 1. In the **Email** text box, enter the new email.
 1. Select **Add email address**.
 1. Verify your email address with the verification email received.
-
-The new email address is added as a secondary email address.
-You can use secondary email addresses to reset passwords but not to authenticate.
-You can update your [primary email address](#change-your-primary-email).
 
 NOTE:
 [Making your email non-public](#set-your-public-email) does not prevent it from being used for commit matching,
@@ -173,7 +169,6 @@ to match your username.
 
 > - Mastodon user account [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/132892) in GitLab 16.6 [with a flag](../feature_flags.md) named `mastodon_social_ui`. Disabled by default.
 > - Mastodon user account [generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/428163) in GitLab 16.7. Feature flag `mastodon_social_ui` removed.
-> - Ability to verify Mastodon account using your GitLab user profile [added](https://gitlab.com/gitlab-org/gitlab/-/issues/433391) in GitLab 17.4 [with a flag](../feature_flags.md) named `verify_mastodon_user`. Disabled by default.
 
 You can add links to certain other external accounts you might have, like Skype and X (formerly Twitter).
 They can help other users connect with you on other platforms.
@@ -185,8 +180,7 @@ To add links to other accounts:
 1. In the **Main settings** section, add your:
    - Discord [user ID](https://support.discord.com/hc/en-us/articles/206346498-Where-can-I-find-my-User-Server-Message-ID-).
    - LinkedIn profile name.
-   - Bluesky [did:plc identifier](https://atproto.com/specs/did). To find your identifier, [resolve your user handle](https://bsky.social/xrpc/com.atproto.identity.resolveHandle?handle=USER_HANDLE).
-   - Mastodon handle. In GitLab 17.4 and later, you can use your [GitLab profile](#access-your-user-profile) to verify your Mastodon account.
+   - Mastodon username.
    - Skype username.
    - X (formerly Twitter) @username.
 
