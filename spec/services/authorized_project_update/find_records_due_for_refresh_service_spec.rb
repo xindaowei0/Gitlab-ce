@@ -221,13 +221,12 @@ RSpec.describe AuthorizedProjectUpdate::FindRecordsDueForRefreshService, feature
       expect(hash.keys).to eq([project.id])
     end
 
-    it 'sets the values to the project authorization rows' do
+    it 'sets the values to access level' do
       expect(hash.values.length).to eq(1)
 
       value = hash.values[0]
 
-      expect(value.project_id).to eq(project.id)
-      expect(value.access_level).to eq(Gitlab::Access::OWNER)
+      expect(value).to eq(Gitlab::Access::OWNER)
     end
   end
 

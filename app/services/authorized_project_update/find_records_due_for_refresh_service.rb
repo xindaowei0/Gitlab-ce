@@ -17,43 +17,45 @@ module AuthorizedProjectUpdate
     end
 
     def execute
-      current = current_authorizations_per_project
       fresh = fresh_access_levels_per_project
 
       # Projects that have more than one authorizations associated with
       # the user needs to be deleted.
       # The correct authorization is added to the ``add`` array in the
       # next stage.
+
       remove = projects_with_duplicates
-      current.except!(*projects_with_duplicates)
 
-      remove |= current.each_with_object([]) do |(project_id, row), array|
-        next if fresh[project_id] && fresh[project_id] == row.access_level
+      current = current_authorizations_per_project
 
-        # rows not in the new list or with a different access level should be
-        # removed.
+      # rows not in the `fresh` list or with a different access level should be
+      # removed.
+      current.each do |project_id, access_level|
+        next if fresh[project_id] && fresh[project_id] == access_level
 
         if incorrect_auth_found_callback
-          incorrect_auth_found_callback.call(project_id, row.access_level)
+          incorrect_auth_found_callback.call(project_id, access_level)
         end
 
-        array << row.project_id
+        remove << project_id
       end
 
-      add = fresh.each_with_object([]) do |(project_id, level), array|
-        next if current[project_id] && current[project_id].access_level == level
+      # rows not in the `current` list or with a different access level should be
+      # added.
 
-        # rows not in the old list or with a different access level should be
-        # added.
+      add = []
+
+      fresh.each do |project_id, access_level|
+        next if current[project_id] && current[project_id] == access_level
 
         if missing_auth_found_callback
-          missing_auth_found_callback.call(project_id, level)
+          missing_auth_found_callback.call(project_id, access_level)
         end
 
-        array << {
+        add << {
           user_id: user.id,
           project_id: project_id,
-          access_level: level
+          access_level: access_level
         }
       end
 
@@ -66,18 +68,25 @@ module AuthorizedProjectUpdate
       remove.present? || add.present?
     end
 
+    # rubocop: disable CodeReuse/ActiveRecord -- query specific to this service
     def fresh_access_levels_per_project
-      fresh_authorizations.each_with_object({}) do |row, hash|
-        hash[row.project_id] = row.access_level
-      end
+      fresh_authorizations
+        .group(:project_id)
+        .maximum(:access_level)
     end
+    # rubocop: enable CodeReuse/ActiveRecord
 
+    # rubocop: disable CodeReuse/ActiveRecord -- query specific to this service
     def current_authorizations_per_project
-      current_authorizations.index_by(&:project_id)
+      current_authorizations
+        .having('COUNT(project_id) = 1')
+        .group(:project_id)
+        .maximum(:access_level)
     end
+    # rubocop: enable CodeReuse/ActiveRecord
 
     def current_authorizations
-      @current_authorizations ||= user.project_authorizations.select(:project_id, :access_level)
+      @current_authorizations ||= user.project_authorizations
     end
 
     def fresh_authorizations
@@ -88,11 +97,14 @@ module AuthorizedProjectUpdate
 
     attr_reader :user, :source, :incorrect_auth_found_callback, :missing_auth_found_callback
 
+    # rubocop: disable CodeReuse/ActiveRecord -- query specific to this service
     def projects_with_duplicates
       @projects_with_duplicates ||= current_authorizations
-                                      .group_by(&:project_id)
-                                      .select { |project_id, authorizations| authorizations.count > 1 }
-                                      .keys
+                                    .select(:project_id)
+                                    .group(:project_id)
+                                    .having('COUNT(project_id) > 1')
+                                    .map(&:project_id)
     end
+    # rubocop: enable CodeReuse/ActiveRecord
   end
 end
