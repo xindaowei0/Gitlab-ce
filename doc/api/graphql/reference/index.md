@@ -105,6 +105,26 @@ Returns [`[AddOnPurchase!]`](#addonpurchase).
 | ---- | ---- | ----------- |
 | <a id="queryaddonpurchasesnamespaceid"></a>`namespaceId` | [`NamespaceID`](#namespaceid) | ID of namespace that the add-ons were purchased for. |
 
+### `Query.aiFeatureSelfHostedModels`
+
+Compatible self-hosted models with AI feature.
+
+DETAILS:
+**Introduced** in GitLab 17.4.
+**Status**: Experiment.
+
+Returns [`AiSelfHostedModelConnection`](#aiselfhostedmodelconnection).
+
+This field returns a [connection](#connections). It accepts the
+four standard [pagination arguments](#pagination-arguments):
+`before: String`, `after: String`, `first: Int`, and `last: Int`.
+
+#### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="queryaifeatureselfhostedmodelsfeature"></a>`feature` | [`AiFeatures!`](#aifeatures) | Filter vulnerabilities by project. |
+
 ### `Query.aiMessages`
 
 Find GitLab Duo Chat messages.
