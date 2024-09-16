@@ -27,6 +27,10 @@ module Resolvers
       required: false,
       description: 'Filter projects by archived status.'
 
+    argument :language, GraphQL::Types::String,
+      required: false,
+      description: "Filter projects by programming language."
+
     def resolve_with_lookahead(**args)
       validate_args!(args)
 
@@ -69,7 +73,8 @@ module Resolvers
         with_issues_enabled: args[:with_issues_enabled],
         with_merge_requests_enabled: args[:with_merge_requests_enabled],
         full_paths: args[:full_paths],
-        archived: args[:archived]
+        archived: args[:archived],
+        language_name: args[:language]
       }
     end
 

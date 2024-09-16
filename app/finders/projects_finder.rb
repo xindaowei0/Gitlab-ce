@@ -30,6 +30,8 @@
 #     not_aimed_for_deletion: boolean
 #     full_paths: string[]
 #     organization: Scope the groups to the Organizations::Organization
+#     langauge: int
+#     langauge_name: string
 #
 class ProjectsFinder < UnionFinder
   include CustomAttributesFilter
@@ -261,6 +263,8 @@ class ProjectsFinder < UnionFinder
   def by_language(items)
     if params[:language].present?
       items.with_programming_language_id(params[:language])
+    elsif params[:language_name].present?
+      items.with_programming_language(params[:language_name])
     else
       items
     end

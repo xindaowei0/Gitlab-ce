@@ -473,11 +473,20 @@ RSpec.describe ProjectsFinder, feature_category: :groups_and_projects do
         it { is_expected.to match_array([project]) }
       end
 
-      describe 'filter by language' do
+      describe 'filter by language id' do
         let_it_be(:ruby) { create(:programming_language, name: 'Ruby') }
         let_it_be(:repository_language) { create(:repository_language, project: internal_project, programming_language: ruby) }
 
         let(:params) { { language: ruby.id } }
+
+        it { is_expected.to match_array([internal_project]) }
+      end
+
+      describe 'filter by language id name' do
+        let_it_be(:ruby) { create(:programming_language, name: 'Ruby') }
+        let_it_be(:repository_language) { create(:repository_language, project: internal_project, programming_language: ruby) }
+
+        let(:params) { { language_name: 'ruby' } }
 
         it { is_expected.to match_array([internal_project]) }
       end
