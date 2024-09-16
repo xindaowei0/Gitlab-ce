@@ -825,6 +825,26 @@ RSpec.describe ContainerRepository, :aggregate_failures, feature_category: :cont
     end
   end
 
+  describe '.pending_destruction' do
+    it 'returns repositories that are delete_scheduled and next_delete_attempt_at is nil or has_passed' do
+      delete_failed_repository = create(:container_repository, :status_delete_failed)
+      delete_ongoing_repository = create(:container_repository, :status_delete_ongoing)
+      delete_scheduled_in_the_future = create(:container_repository, :status_delete_scheduled, next_delete_attempt_at: 2.hours.from_now)
+      delete_scheduled_in_the_past = create(:container_repository, :status_delete_scheduled, next_delete_attempt_at: 2.hours.ago)
+      delete_scheduled_no_next_delete_attempt_at = create(:container_repository, :status_delete_scheduled, next_delete_attempt_at: nil)
+
+      expect(described_class.pending_destruction).to include(
+        delete_scheduled_in_the_past,
+        delete_scheduled_no_next_delete_attempt_at
+      )
+      expect(described_class.pending_destruction).not_to include(
+        delete_failed_repository,
+        delete_ongoing_repository,
+        delete_scheduled_in_the_future
+      )
+    end
+  end
+
   describe '.build_from_path' do
     let(:registry_path) do
       ContainerRegistry::Path.new(project.full_path + '/some/image')

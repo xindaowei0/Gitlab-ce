@@ -82,8 +82,9 @@ class ContainerRepository < ApplicationRecord
     (Gitlab::CurrentSettings.container_registry_token_expire_delay * 60) - AUTH_TOKEN_USAGE_RESERVED_TIME_IN_SECS
   end
 
-  class << self
-    alias_method :pending_destruction, :delete_scheduled # needed by Packages::Destructible
+  # needed by Packages::Destructible
+  def self.pending_destruction
+    delete_scheduled.where('next_delete_attempt_at IS NULL OR next_delete_attempt_at < ?', Time.zone.now)
   end
 
   # rubocop: disable CodeReuse/ServiceClass
