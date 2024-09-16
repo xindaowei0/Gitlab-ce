@@ -108,7 +108,7 @@ RSpec.describe Gitlab::Ci::Config::Interpolation::Inputs, feature_category: :pip
     it 'is invalid' do
       expect(inputs).not_to be_valid
       expect(inputs.errors).to contain_exactly(
-        'unknown input specification for `foo` (valid types: array, boolean, number, string)'
+        'unknown input specification for `foo` (valid types: boolean, number, string)'
       )
     end
   end
@@ -316,50 +316,8 @@ RSpec.describe Gitlab::Ci::Config::Interpolation::Inputs, feature_category: :pip
       it 'is invalid' do
         expect(inputs).not_to be_valid
         expect(inputs.errors).to contain_exactly(
-          'unknown input specification for `unknown` (valid types: array, boolean, number, string)'
+          'unknown input specification for `unknown` (valid types: boolean, number, string)'
         )
-      end
-    end
-  end
-
-  describe 'array validation' do
-    context 'when the value is an array' do
-      let(:specs) { { array_input: { type: 'array' } } }
-      let(:args) { { array_input: [] } }
-
-      it 'is valid' do
-        expect(inputs).to be_valid
-        expect(inputs.to_hash).to eq(array_input: [])
-      end
-    end
-
-    context 'when the default is an array' do
-      let(:specs) { { array_input: { default: [], type: 'array' } } }
-      let(:args) { {} }
-
-      it 'is valid' do
-        expect(inputs).to be_valid
-        expect(inputs.to_hash).to eq(array_input: [])
-      end
-    end
-
-    context 'when the value is not an array' do
-      let(:specs) { { array_input: { type: 'array' } } }
-      let(:args) { { array_input: 'string' } }
-
-      it 'is invalid' do
-        expect(inputs).not_to be_valid
-        expect(inputs.errors).to contain_exactly('`array_input` input: provided value is not an array')
-      end
-    end
-
-    context 'when the default is not a boolean' do
-      let(:specs) { { array_input: { default: 'string', type: 'array' } } }
-      let(:args) { {} }
-
-      it 'is invalid' do
-        expect(inputs).not_to be_valid
-        expect(inputs.errors).to contain_exactly('`array_input` input: default value is not an array')
       end
     end
   end
@@ -417,18 +375,6 @@ RSpec.describe Gitlab::Ci::Config::Interpolation::Inputs, feature_category: :pip
         expect(inputs).not_to be_valid
         expect(inputs.errors).to contain_exactly(
           '`test_input` input: RegEx validation can only be used with string inputs'
-        )
-      end
-    end
-
-    context 'when given a value that is not a string' do
-      let(:specs) { { test_input: { regex: '^input_value$' } } }
-      let(:args) { { test_input: 999 } }
-
-      it 'is invalid' do
-        expect(inputs).not_to be_valid
-        expect(inputs.errors).to contain_exactly(
-          '`test_input` input: provided value is not a string'
         )
       end
     end

@@ -1,13 +1,8 @@
 # frozen_string_literal: true
 
 require 'spec_helper'
+require 'rails/generators/testing/behaviour'
 require 'rails/generators/testing/assertions'
-
-if ::Gitlab.next_rails?
-  require 'rails/generators/testing/behavior'
-else
-  require 'rails/generators/testing/behaviour'
-end
 
 RSpec.describe BatchedBackgroundMigration::BatchedBackgroundMigrationGenerator, feature_category: :database do
   include Rails::Generators::Testing::Behaviour
@@ -73,9 +68,8 @@ RSpec.describe BatchedBackgroundMigration::BatchedBackgroundMigrationGenerator, 
         expect(migration_job_file).to eq(expected_ee_migration_job_file)
       end
 
-      migration_job_spec_file = 'ee/spec/lib/ee/gitlab/background_migration/my_batched_migration_spec.rb'
-      assert_file(migration_job_spec_file) do |spec_file|
-        expect(spec_file).to match(/#{expected_migration_job_spec_file}/)
+      assert_file('ee/spec/lib/ee/gitlab/background_migration/my_batched_migration_spec.rb') do |migration_job_spec_file| # rubocop:disable Layout/LineLength
+        expect(migration_job_spec_file).to match(/#{expected_migration_job_spec_file}/)
       end
     end
   end

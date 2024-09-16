@@ -32,8 +32,8 @@ module ImportHelper
   end
 
   def import_svn_message(_ci_cd_only)
-    svn_link = link_to _('Learn more'), help_page_path('user/project/import/index', anchor: 'import-repositories-from-subversion')
-    s_('Import|You can import a Subversion repository by using third-party tools. %{svn_link}.').html_safe % { svn_link: svn_link }
+    svn_link = link_to _('this document'), help_page_path('user/project/import/svn')
+    _('To import an SVN repository, check out %{svn_link}.').html_safe % { svn_link: svn_link }
   end
 
   def import_in_progress_title
@@ -56,9 +56,9 @@ module ImportHelper
     github_integration_link = link_to 'GitHub integration', help_page_path('integration/github')
 
     if current_user.can_admin_all_resources?
-      _('Note: As an administrator you may like to configure %{github_integration_link}, which will allow login via GitHub and allow importing repositories without generating a personal access token.').html_safe % { github_integration_link: github_integration_link }
+      _('Note: As an administrator you may like to configure %{github_integration_link}, which will allow login via GitHub and allow importing repositories without generating a Personal Access Token.').html_safe % { github_integration_link: github_integration_link }
     else
-      _('Note: Consider asking your GitLab administrator to configure %{github_integration_link}, which will allow login via GitHub and allow importing repositories without generating a personal access token.').html_safe % { github_integration_link: github_integration_link }
+      _('Note: Consider asking your GitLab administrator to configure %{github_integration_link}, which will allow login via GitHub and allow importing repositories without generating a Personal Access Token.').html_safe % { github_integration_link: github_integration_link }
     end
   end
 end

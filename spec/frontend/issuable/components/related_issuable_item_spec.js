@@ -5,8 +5,8 @@ import { TEST_HOST } from 'helpers/test_constants';
 import IssueDueDate from '~/boards/components/issue_due_date.vue';
 import { formatDate } from '~/lib/utils/datetime_utility';
 import { updateHistory } from '~/lib/utils/url_utility';
+import { __ } from '~/locale';
 import { stubComponent } from 'helpers/stub_component';
-import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
 import RelatedIssuableItem from '~/issuable/components/related_issuable_item.vue';
 import IssueMilestone from '~/issuable/components/issue_milestone.vue';
 import IssueAssignees from '~/issuable/components/issue_assignees.vue';
@@ -25,7 +25,7 @@ describe('RelatedIssuableItem', () => {
   let showModalSpy;
 
   const defaultProps = {
-    idKey: 10,
+    idKey: 1,
     iid: 1,
     displayReference: 'gitlab-org/gitlab-test#1',
     pathIdSeparator: '#',
@@ -99,7 +99,7 @@ describe('RelatedIssuableItem', () => {
     });
 
     it('renders confidential icon', () => {
-      expect(findIcon().attributes('title')).toBe('Confidential');
+      expect(findIcon().attributes('title')).toBe(__('Confidential'));
     });
 
     it('renders title', () => {
@@ -113,8 +113,8 @@ describe('RelatedIssuableItem', () => {
       const stateTitle = findIcon().attributes('title');
       const formattedCreateDate = formatDate(defaultProps.createdAt);
 
-      expect(stateTitle).toContain('Created');
-      expect(stateTitle).toContain(`<span class="gl-text-tertiary">${formattedCreateDate}</span>`);
+      expect(stateTitle).toContain('<span class="bold">Created</span>');
+      expect(stateTitle).toContain(`<span class="text-tertiary">${formattedCreateDate}</span>`);
     });
 
     it('renders aria label', () => {
@@ -187,7 +187,7 @@ describe('RelatedIssuableItem', () => {
 
     it('renders if canRemove', () => {
       expect(findRemoveButton().props('icon')).toBe('close');
-      expect(findRemoveButton().attributes('aria-label')).toBe('Remove');
+      expect(findRemoveButton().attributes('aria-label')).toBe(__('Remove'));
     });
 
     it('does not render the lock icon', () => {
@@ -221,29 +221,8 @@ describe('RelatedIssuableItem', () => {
     });
   });
 
-  describe('when MR has pipeline status', () => {
-    const pipelineStatus = {
-      icon: 'status_success',
-      text: 'Passed',
-      details_path: '/pipelines/1',
-    };
-
-    beforeEach(() => {
-      mountComponent({
-        props: {
-          isMergeRequest: true,
-          pipelineStatus,
-        },
-      });
-    });
-
-    it('renders status in CI icon', () => {
-      expect(wrapper.findComponent(CiIcon).props('status')).toEqual(pipelineStatus);
-    });
-  });
-
   describe('work item modal', () => {
-    const workItemId = 'gid://gitlab/WorkItem/10';
+    const workItemId = 'gid://gitlab/WorkItem/1';
 
     it('renders', () => {
       mountComponent();
@@ -276,7 +255,7 @@ describe('RelatedIssuableItem', () => {
 
       it('updates the url params with the work item id', () => {
         expect(updateHistory).toHaveBeenCalledWith({
-          url: `${TEST_HOST}/?show=10`,
+          url: `${TEST_HOST}/?work_item_iid=1`,
           replace: true,
         });
       });

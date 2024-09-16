@@ -15,8 +15,7 @@ module Issues
         {
           project: [:project_feature, :group]
         },
-        :author,
-        :work_item_type
+        :author
       ]
     end
 

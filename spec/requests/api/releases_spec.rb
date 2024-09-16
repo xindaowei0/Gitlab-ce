@@ -772,10 +772,6 @@ RSpec.describe API::Releases, :aggregate_failures, feature_category: :release_or
         end
 
         it 'returns error when there is path traversal in suffix path' do
-          # TODO: remove spec once the feature flag is removed
-          # https://gitlab.com/gitlab-org/gitlab/-/issues/415460
-          stub_feature_flags(check_path_traversal_middleware_reject_requests: false)
-
           get api("/projects/#{project.id}/releases/permalink/latest/downloads/bin/../../../../../../../password.txt", maintainer)
 
           expect(response).to have_gitlab_http_status(:bad_request)
@@ -1259,87 +1255,6 @@ RSpec.describe API::Releases, :aggregate_failures, feature_category: :release_or
         it 'returns a 400 error as milestone not found' do
           expect(response).to have_gitlab_http_status(:bad_request)
           expect(json_response['message']).to eq("Milestone(s) not found: v1.0")
-        end
-      end
-    end
-
-    context 'when the project is a catalog resource' do
-      let_it_be(:project) { create(:project, :catalog_resource_with_components, create_tag: '6.0.0') }
-      let_it_be(:ci_catalog_resource) { create(:ci_catalog_resource, project: project) }
-
-      let(:params) do
-        {
-          name: 'New release',
-          tag_name: '6.0.0',
-          description: 'Super nice release'
-        }
-      end
-
-      it 'creates a new release without publishing the catalog resource' do
-        expect do
-          post api("/projects/#{project.id}/releases", maintainer), params: params
-        end.to change { Release.count }.by(1)
-
-        release = project.releases.last
-        expect(release.name).to eq('New release')
-        expect(release.catalog_resource_version).to be_nil
-      end
-
-      context 'when legacy_catalog_publish is true' do
-        let(:params) do
-          {
-            name: 'New release',
-            tag_name: '6.0.0',
-            description: 'Super nice release',
-            legacy_catalog_publish: true
-          }
-        end
-
-        it 'creates a new release and publishes the catalog resource' do
-          expect do
-            post api("/projects/#{project.id}/releases", maintainer), params: params
-          end.to change { Release.count }.by(1)
-
-          release = project.releases.last
-          expect(release.name).to eq('New release')
-          expect(release.catalog_resource_version.catalog_resource).to eq(ci_catalog_resource)
-        end
-      end
-
-      context 'when the FF ci_release_cli_catalog_publish_option is disabled' do
-        before do
-          stub_feature_flags(ci_release_cli_catalog_publish_option: false)
-        end
-
-        it 'creates a new release and publishes the catalog resource' do
-          expect do
-            post api("/projects/#{project.id}/releases", maintainer), params: params
-          end.to change { Release.count }.by(1)
-
-          release = project.releases.last
-          expect(release.name).to eq('New release')
-          expect(release.catalog_resource_version.catalog_resource).to eq(ci_catalog_resource)
-        end
-
-        context 'when legacy_catalog_publish is true' do
-          let(:params) do
-            {
-              name: 'New release',
-              tag_name: '6.0.0',
-              description: 'Super nice release',
-              legacy_catalog_publish: true
-            }
-          end
-
-          it 'creates a new release and publishes the catalog resource' do
-            expect do
-              post api("/projects/#{project.id}/releases", maintainer), params: params
-            end.to change { Release.count }.by(1)
-
-            release = project.releases.last
-            expect(release.name).to eq('New release')
-            expect(release.catalog_resource_version.catalog_resource).to eq(ci_catalog_resource)
-          end
         end
       end
     end

@@ -94,7 +94,7 @@ export default {
 
         if (!runner?.ephemeralRegisterUrl) {
           // runner is missing information, report issue and
-          // fail navigation to register page.
+          // fail naviation to register page.
           this.onError(new Error(I18N_CREATE_ERROR));
           return;
         }
@@ -122,7 +122,7 @@ export default {
   <gl-form @submit.prevent="onSubmit">
     <runner-form-fields v-model="runner" :runner-type="runnerType" />
 
-    <div class="gl-mt-6 gl-flex">
+    <div class="gl-display-flex gl-mt-6">
       <gl-button type="submit" variant="confirm" class="js-no-auto-disable" :loading="saving">
         {{ s__('Runners|Create runner') }}
       </gl-button>

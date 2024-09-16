@@ -26,7 +26,6 @@ module Gitlab
         scope :queue_order, -> { order(id: :asc) }
         scope :queued, -> { with_statuses(:active, :paused) }
         scope :finalizing, -> { with_status(:finalizing) }
-        scope :unfinished, -> { without_status(:finished, :finalized) }
         scope :ordered_by_created_at_desc, -> { order(created_at: :desc) }
 
         # on_hold_until is a temporary runtime status which puts execution "on hold"
@@ -59,7 +58,6 @@ module Gitlab
           state :finished, value: 3
           state :failed, value: 4
           state :finalizing, value: 5
-          state :finalized, value: 6
 
           event :pause do
             transition [:active, :paused] => :paused
@@ -79,10 +77,6 @@ module Gitlab
 
           event :finalize do
             transition any => :finalizing
-          end
-
-          event :confirm_finalize do
-            transition [:finalized, :finished] => :finalized
           end
 
           before_transition any => :finished do |migration|
@@ -209,11 +203,11 @@ module Gitlab
           efficiencies = jobs.map(&:time_efficiency).reject(&:nil?).each_with_index
 
           dividend = efficiencies.reduce(0) do |total, (job_eff, i)|
-            total + (job_eff * ((1 - alpha)**i))
+            total + job_eff * (1 - alpha)**i
           end
 
           divisor = efficiencies.reduce(0) do |total, (job_eff, i)|
-            total + ((1 - alpha)**i)
+            total + (1 - alpha)**i
           end
 
           return if divisor == 0
@@ -263,7 +257,7 @@ module Gitlab
         # estimated as `total_tuple_count` so the progress may not show 100%. For that reason when
         # we know migration completed successfully, we just return the 100 value
         def progress
-          return FINISHED_PROGRESS_VALUE if finished? || finalized?
+          return FINISHED_PROGRESS_VALUE if finished?
 
           return unless total_tuple_count.to_i > 0
 

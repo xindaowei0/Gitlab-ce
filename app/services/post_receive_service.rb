@@ -27,7 +27,7 @@ class PostReceiveService
     repository&.expire_branches_cache if mr_options&.fetch(:create, false)
 
     PostReceive.perform_async(params[:gl_repository], params[:identifier],
-      params[:changes], push_options.as_json)
+                              params[:changes], push_options.as_json)
 
     if mr_options.present?
       message = process_mr_push_options(mr_options, params[:changes])
@@ -45,6 +45,8 @@ class PostReceiveService
 
       response.add_basic_message(redirect_message)
       response.add_basic_message(project_created_message)
+
+      record_onboarding_progress
     end
 
     response
@@ -95,6 +97,12 @@ class PostReceiveService
     banner ||= System::BroadcastMessage.current_show_in_cli_banner_messages.last
 
     banner&.message
+  end
+
+  def record_onboarding_progress
+    return unless project
+
+    Onboarding::ProgressService.new(project.namespace).execute(action: :git_write)
   end
 end
 

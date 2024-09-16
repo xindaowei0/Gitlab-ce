@@ -2,7 +2,9 @@
 data_category: optional
 key_path: counts.projects_mock_ci_active
 description: Count of projects with active integrations for Mock CI
-product_group: import_and_integrate
+product_section: dev
+product_stage: manage
+product_group: integrations
 value_type: number
 status: removed
 milestone_removed: '13.12'
@@ -16,5 +18,4 @@ tier:
 - premium
 - ultimate
 milestone: "<13.9"
-introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/54332
 removed_by_url:

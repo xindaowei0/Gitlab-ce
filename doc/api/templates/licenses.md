@@ -8,14 +8,12 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 In GitLab, there is an API endpoint available for working with various open
 source license templates. For more information on the terms of various
 licenses, see [this site](https://choosealicense.com/) or any of the many other
 resources available online.
-
-Users with the Guest role can't access the license templates. For more information, see [Project and group visibility](../../user/public_access.md).
 
 ## List license templates
 

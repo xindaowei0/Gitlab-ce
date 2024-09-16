@@ -2,7 +2,9 @@
 data_category: operational
 key_path: counts_monthly.packages
 description: A monthly count of packages published to the registry
-product_group: package_registry
+product_section: ops
+product_stage: package
+product_group: package
 value_type: number
 status: active
 time_frame: 28d
@@ -18,4 +20,3 @@ tier:
 performance_indicator_type:
 - customer_health_score
 milestone: "<13.9"
-introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/54332

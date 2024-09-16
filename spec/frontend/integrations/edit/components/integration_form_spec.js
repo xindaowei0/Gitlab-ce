@@ -18,8 +18,6 @@ import {
   I18N_SUCCESSFUL_CONNECTION_MESSAGE,
   I18N_DEFAULT_ERROR_MESSAGE,
   INTEGRATION_FORM_TYPE_SLACK,
-  INTEGRATION_FORM_TYPE_GOOGLE_CLOUD_ARTIFACT_REGISTRY,
-  INTEGRATION_FORM_TYPE_GOOGLE_CLOUD_IAM,
 } from '~/integrations/constants';
 import { createStore } from '~/integrations/edit/store';
 import { HTTP_STATUS_INTERNAL_SERVER_ERROR, HTTP_STATUS_OK } from '~/lib/utils/http_status';
@@ -230,7 +228,7 @@ describe('IntegrationForm', () => {
           createComponent({
             customStateProps: {
               sections: [mockSectionConnection],
-              manualActivation: true,
+              showActive: true,
               initialActivated: false,
             },
           });
@@ -269,18 +267,18 @@ describe('IntegrationForm', () => {
 
   describe('ActiveCheckbox', () => {
     describe.each`
-      manualActivation
+      showActive
       ${true}
       ${false}
-    `('when `manualActivation` is $manualActivation', ({ manualActivation }) => {
-      it(`${manualActivation ? 'renders' : 'does not render'} ActiveCheckbox`, () => {
+    `('when `showActive` is $showActive', ({ showActive }) => {
+      it(`${showActive ? 'renders' : 'does not render'} ActiveCheckbox`, () => {
         createComponent({
           customStateProps: {
-            manualActivation,
+            showActive,
           },
         });
 
-        expect(findActiveCheckbox().exists()).toBe(manualActivation);
+        expect(findActiveCheckbox().exists()).toBe(showActive);
       });
     });
 
@@ -294,7 +292,7 @@ describe('IntegrationForm', () => {
         beforeEach(() => {
           createComponent({
             customStateProps: {
-              manualActivation: true,
+              showActive: true,
               initialActivated: false,
             },
           });
@@ -313,7 +311,7 @@ describe('IntegrationForm', () => {
     const prepareComponentAndSave = async (initialActivated = true, checkValidityReturn) => {
       createComponent({
         customStateProps: {
-          manualActivation: true,
+          showActive: true,
           initialActivated,
           fields: [mockField],
         },
@@ -370,7 +368,7 @@ describe('IntegrationForm', () => {
       beforeEach(async () => {
         createComponent({
           customStateProps: {
-            manualActivation: true,
+            showActive: true,
             fields: [mockField],
           },
           mountFn: mountExtended,
@@ -396,7 +394,7 @@ describe('IntegrationForm', () => {
       beforeEach(() => {
         createComponent({
           customStateProps: {
-            manualActivation: true,
+            showActive: true,
             testPath: mockTestPath,
           },
           mountFn: mountExtended,
@@ -564,64 +562,6 @@ describe('IntegrationForm', () => {
           expect(findAlert().exists()).toBe(shouldShowAlert);
         },
       );
-    });
-  });
-
-  describe('Google Artifact Management integration', () => {
-    describe('Help and sections rendering', () => {
-      const dummyHelp = 'Foo Help';
-
-      it.each`
-        integration                                             | helpHtml     | sections                   | shouldShowSections | shouldShowHelp
-        ${INTEGRATION_FORM_TYPE_GOOGLE_CLOUD_ARTIFACT_REGISTRY} | ${''}        | ${[]}                      | ${false}           | ${false}
-        ${INTEGRATION_FORM_TYPE_GOOGLE_CLOUD_ARTIFACT_REGISTRY} | ${dummyHelp} | ${[]}                      | ${false}           | ${true}
-        ${INTEGRATION_FORM_TYPE_GOOGLE_CLOUD_ARTIFACT_REGISTRY} | ${undefined} | ${[mockSectionConnection]} | ${true}            | ${false}
-        ${INTEGRATION_FORM_TYPE_GOOGLE_CLOUD_ARTIFACT_REGISTRY} | ${dummyHelp} | ${[mockSectionConnection]} | ${true}            | ${true}
-        ${'foo'}                                                | ${''}        | ${[]}                      | ${false}           | ${false}
-        ${'foo'}                                                | ${dummyHelp} | ${[]}                      | ${false}           | ${true}
-        ${'foo'}                                                | ${undefined} | ${[mockSectionConnection]} | ${true}            | ${false}
-        ${'foo'}                                                | ${dummyHelp} | ${[mockSectionConnection]} | ${true}            | ${false}
-      `(
-        '$sections sections, and "$helpHtml" helpHtml for "$integration" integration',
-        ({ integration, helpHtml, sections, shouldShowSections, shouldShowHelp }) => {
-          createComponent({
-            provide: {
-              helpHtml,
-            },
-            customStateProps: {
-              sections,
-              type: integration,
-            },
-          });
-          expect(findAllSections().length > 0).toEqual(shouldShowSections);
-          expect(findHelpHtml().exists()).toBe(shouldShowHelp);
-          if (shouldShowHelp) {
-            expect(findHelpHtml().html()).toContain(helpHtml);
-          }
-        },
-      );
-    });
-  });
-
-  describe('Google Cloud IAM', () => {
-    const helpHtml = 'Foo Help';
-
-    beforeEach(() => {
-      createComponent({
-        provide: { helpHtml },
-        customStateProps: {
-          sections: [mockSectionConnection],
-          type: INTEGRATION_FORM_TYPE_GOOGLE_CLOUD_IAM,
-        },
-      });
-    });
-
-    it('show help text', () => {
-      expect(findHelpHtml().text()).toBe(helpHtml);
-    });
-
-    it('show section', () => {
-      expect(findAllSections()).toHaveLength(1);
     });
   });
 });

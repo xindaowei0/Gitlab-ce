@@ -5,16 +5,6 @@ require 'spec_helper'
 RSpec.describe ApplicationHelper do
   include Devise::Test::ControllerHelpers
 
-  # This spec targets CI environment with precompiled assets to trigger
-  # Sprockets' `File.binread` and find encoding issues.
-  #
-  # See https://gitlab.com/gitlab-com/gl-infra/production/-/issues/17627#note_1782396646
-  describe '#error_css' do
-    it 'returns precompiled error CSS with proper encoding' do
-      expect(error_css.encoding.name).to eq('UTF-8')
-    end
-  end
-
   describe 'current_controller?' do
     before do
       stub_controller_name('foo')
@@ -210,30 +200,7 @@ RSpec.describe ApplicationHelper do
     it { expect(helper.active_when(false)).to eq(nil) }
   end
 
-  describe '#linkedin_name' do
-    using RSpec::Parameterized::TableSyntax
-
-    let(:user) { build_stubbed(:user, linkedin: linkedin_url) }
-
-    subject { helper.linkedin_name(user) }
-
-    where(:linkedin_url, :linkedin_name) do
-      'alice'                                           | 'alice'
-      'https://www.linkedin.com/in/'                    | 'in'
-      'https://www.linkedin.com/in/alice'               | 'alice'
-      'http://www.linkedin.com/in/alice'                | 'alice'
-      'http://linkedin.com/in/alice'                    | 'alice'
-      'https://www.linkedin.com/in/alice'               | 'alice'
-      'https://linkedin.com/in/alice'                   | 'alice'
-      'https://linkedin.com/in/alice/more/path'         | 'path'
-    end
-
-    with_them do
-      it { is_expected.to eq(linkedin_name) }
-    end
-  end
-
-  describe '#linkedin_url' do
+  describe '#linkedin_url?' do
     using RSpec::Parameterized::TableSyntax
 
     let(:user) { build_stubbed(:user) }
@@ -241,12 +208,18 @@ RSpec.describe ApplicationHelper do
     subject { helper.linkedin_url(user) }
 
     before do
-      allow(helper).to receive(:linkedin_name).and_return(linkedin_name)
+      user.linkedin = linkedin_name
     end
 
     where(:linkedin_name, :linkedin_url) do
-      ''                                       | 'https://www.linkedin.com/in/'
-      'alice'                                  | 'https://www.linkedin.com/in/alice'
+      nil                                       | 'https://www.linkedin.com/in/'
+      ''                                        | 'https://www.linkedin.com/in/'
+      'alice'                                   | 'https://www.linkedin.com/in/alice'
+      'http://www.linkedin.com/in/alice'        | 'http://www.linkedin.com/in/alice'
+      'http://linkedin.com/in/alice'            | 'http://linkedin.com/in/alice'
+      'https://www.linkedin.com/in/alice'       | 'https://www.linkedin.com/in/alice'
+      'https://linkedin.com/in/alice'           | 'https://linkedin.com/in/alice'
+      'https://linkedin.com/in/alice/more/path' | 'https://linkedin.com/in/alice/more/path'
     end
 
     with_them do
@@ -299,7 +272,7 @@ RSpec.describe ApplicationHelper do
     end
 
     it 'changes if promo_host changes' do
-      allow(described_class).to receive(:promo_host).and_return('foobar.baz')
+      allow(helper).to receive(:promo_host).and_return('foobar.baz')
 
       is_expected.to eq('https://foobar.baz')
     end
@@ -452,7 +425,7 @@ RSpec.describe ApplicationHelper do
 
       it 'returns paths for autocomplete_sources_controller' do
         sources = helper.autocomplete_data_sources(project, noteable_type)
-        expect(sources.keys).to match_array([:members, :issues, :mergeRequests, :labels, :milestones, :commands, :snippets, :contacts, :wikis])
+        expect(sources.keys).to match_array([:members, :issues, :mergeRequests, :labels, :milestones, :commands, :snippets, :contacts])
         sources.keys.each do |key|
           expect(sources[key]).not_to be_nil
         end
@@ -559,7 +532,6 @@ RSpec.describe ApplicationHelper do
             group_full_path: nil,
             project_id: project.id,
             project: project.path,
-            project_full_path: project.full_path,
             namespace_id: project.namespace.id
           }
         )
@@ -579,7 +551,6 @@ RSpec.describe ApplicationHelper do
               group_full_path: project.group.full_path,
               project_id: project.id,
               project: project.path,
-              project_full_path: project.full_path,
               namespace_id: project.namespace.id
             }
           )
@@ -607,7 +578,6 @@ RSpec.describe ApplicationHelper do
                 group_full_path: nil,
                 project_id: issue.project.id,
                 project: issue.project.path,
-                project_full_path: project.full_path,
                 namespace_id: issue.project.namespace.id
               }
             )
@@ -654,7 +624,7 @@ RSpec.describe ApplicationHelper do
 
   describe '#profile_social_links' do
     context 'when discord is set' do
-      let(:user) { build(:user) }
+      let_it_be(:user) { build(:user) }
       let(:discord) { discord_url(user) }
 
       it 'returns an empty string if discord is not set' do
@@ -668,50 +638,18 @@ RSpec.describe ApplicationHelper do
       end
     end
 
-    context 'when bluesky is set' do
-      let(:user) { build(:user) }
-      let(:bluesky) { bluesky_url(user) }
-
-      it 'returns an empty string if bluesky did id is not set' do
-        expect(bluesky).to eq('')
-      end
-
-      it 'returns bluesky url when bluesky did id is set' do
-        user.bluesky = 'did:plc:ewvi7nxzyoun6zhxrhs64oiz'
-
-        expect(bluesky).to eq(external_redirect_path(url: 'https://bsky.app/profile/did:plc:ewvi7nxzyoun6zhxrhs64oiz'))
-      end
-    end
-
     context 'when mastodon is set' do
-      let(:user) { build(:user) }
+      let_it_be(:user) { build(:user) }
       let(:mastodon) { mastodon_url(user) }
 
       it 'returns an empty string if mastodon username is not set' do
         expect(mastodon).to eq('')
       end
 
-      context 'when verify_mastodon_user FF is enabled' do
-        before do
-          stub_feature_flags(verify_mastodon_user: true)
-        end
+      it 'returns mastodon url when mastodon username is set' do
+        user.mastodon = '@robin@example.com'
 
-        it 'returns mastodon url with relme when user handle is set' do
-          user.mastodon = '@robin@example.com'
-
-          expect(mastodon).to eq(external_redirect_path(url: 'https://example.com/@robin', rel: 'me'))
-        end
-      end
-
-      context 'when verify_mastodon_user FF is disabled' do
-        before do
-          stub_feature_flags(verify_mastodon_user: false)
-        end
-
-        it 'returns mastodon url when user handle is set' do
-          user.mastodon = '@robin@example.com'
-          expect(mastodon).to eq(external_redirect_path(url: 'https://example.com/@robin'))
-        end
+        expect(mastodon).to eq(external_redirect_path(url: 'https://example.com/@robin'))
       end
     end
   end
@@ -795,7 +733,21 @@ RSpec.describe ApplicationHelper do
     end
 
     describe 'with-top-bar' do
-      it { is_expected.to include('with-top-bar') }
+      context 'when @hide_top_bar_padding is false' do
+        before do
+          helper.instance_variable_set(:@hide_top_bar_padding, false)
+        end
+
+        it { is_expected.to include('with-top-bar') }
+      end
+
+      context 'when @hide_top_bar_padding is true' do
+        before do
+          helper.instance_variable_set(:@hide_top_bar_padding, true)
+        end
+
+        it { is_expected.not_to include('with-top-bar') }
+      end
     end
   end
 
@@ -887,6 +839,12 @@ RSpec.describe ApplicationHelper do
     end
   end
 
+  describe 'stylesheet_link_tag_defer' do
+    it 'uses media="all" in stylesheet' do
+      expect(helper.stylesheet_link_tag_defer('test')).to eq( '<link rel="stylesheet" href="/stylesheets/test.css" media="all" />')
+    end
+  end
+
   describe 'sign_in_with_redirect?' do
     context 'when on the sign-in page that redirects afterwards' do
       before do
@@ -954,7 +912,7 @@ RSpec.describe ApplicationHelper do
 
     shared_examples 'returns icon with tooltip' do
       before do
-        allow(helper).to receive(:sprite_icon).with('spam', css_class: 'gl-align-text-bottom').and_return(mock_svg)
+        allow(helper).to receive(:sprite_icon).with('spam', css_class: 'gl-vertical-align-text-bottom').and_return(mock_svg)
       end
 
       it 'returns icon with tooltip' do
@@ -988,9 +946,43 @@ RSpec.describe ApplicationHelper do
       let_it_be(:resource) { build(:issue) }
 
       it 'passes the value to sprite_icon' do
-        expect(helper).to receive(:sprite_icon).with('spam', css_class: 'gl-align-text-bottom extra-class').and_return(mock_svg)
+        expect(helper).to receive(:sprite_icon).with('spam', css_class: 'gl-vertical-align-text-bottom extra-class').and_return(mock_svg)
 
         helper.hidden_resource_icon(resource, css_class: 'extra-class')
+      end
+    end
+  end
+
+  describe '#controller_full_path' do
+    let(:path) { 'some_path' }
+    let(:action) { 'show' }
+
+    before do
+      allow(helper.controller).to receive(:controller_path).and_return(path)
+      allow(helper.controller).to receive(:action_name).and_return(action)
+    end
+
+    context 'when is create action' do
+      let(:action) { 'create' }
+
+      it 'transforms to "new" path' do
+        expect(helper.controller_full_path).to eq("#{path}/new")
+      end
+    end
+
+    context 'when is update action' do
+      let(:action) { 'update' }
+
+      it 'transforms to "edit" path' do
+        expect(helper.controller_full_path).to eq("#{path}/edit")
+      end
+    end
+
+    context 'when is show action' do
+      let(:action) { 'show' }
+
+      it 'passes through' do
+        expect(helper.controller_full_path).to eq("#{path}/#{action}")
       end
     end
   end

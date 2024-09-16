@@ -1,66 +1,38 @@
-import organizationGroupsGraphQlResponse from 'test_fixtures/graphql/organizations/groups.query.graphql.json';
-import { formatGroups, onPageChange, timestampType } from '~/organizations/shared/utils';
-import { SORT_CREATED_AT, SORT_UPDATED_AT, SORT_NAME } from '~/organizations/shared/constants';
+import { formatProjects, formatGroups, onPageChange } from '~/organizations/shared/utils';
 import { ACTION_EDIT, ACTION_DELETE } from '~/vue_shared/components/list_actions/constants';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
-import {
-  TIMESTAMP_TYPE_CREATED_AT,
-  TIMESTAMP_TYPE_UPDATED_AT,
-} from '~/vue_shared/components/resource_lists/constants';
+import { organizationProjects, organizationGroups } from '~/organizations/mock_data';
 
-jest.mock('~/vue_shared/plugins/global_toast');
+describe('formatProjects', () => {
+  it('correctly formats the projects', () => {
+    const [firstMockProject] = organizationProjects;
+    const formattedProjects = formatProjects(organizationProjects);
+    const [firstFormattedProject] = formattedProjects;
 
-const {
-  data: {
-    organization: {
-      groups: { nodes: organizationGroups },
-    },
-  },
-} = organizationGroupsGraphQlResponse;
+    expect(firstFormattedProject).toMatchObject({
+      id: getIdFromGraphQLId(firstMockProject.id),
+      name: firstMockProject.nameWithNamespace,
+      mergeRequestsAccessLevel: firstMockProject.mergeRequestsAccessLevel.stringValue,
+      issuesAccessLevel: firstMockProject.issuesAccessLevel.stringValue,
+      forkingAccessLevel: firstMockProject.forkingAccessLevel.stringValue,
+      availableActions: [ACTION_EDIT, ACTION_DELETE],
+    });
+    expect(formattedProjects.length).toBe(organizationProjects.length);
+  });
+});
 
 describe('formatGroups', () => {
-  it('correctly formats the groups with edit and delete permissions', () => {
+  it('correctly formats the groups', () => {
     const [firstMockGroup] = organizationGroups;
     const formattedGroups = formatGroups(organizationGroups);
     const [firstFormattedGroup] = formattedGroups;
 
     expect(firstFormattedGroup).toMatchObject({
       id: getIdFromGraphQLId(firstMockGroup.id),
-      name: firstMockGroup.fullName,
-      fullName: firstMockGroup.fullName,
       parent: null,
-      editPath: firstMockGroup.organizationEditPath,
-      accessLevel: {
-        integerValue: 50,
-      },
+      editPath: `${firstFormattedGroup.webUrl}/-/edit`,
       availableActions: [ACTION_EDIT, ACTION_DELETE],
-      actionLoadingStates: {
-        [ACTION_DELETE]: false,
-      },
     });
-    expect(formattedGroups.length).toBe(organizationGroups.length);
-  });
-
-  it('correctly formats the groups without edit or delete permissions', () => {
-    const nonDeletableGroup = organizationGroups[1];
-    const formattedGroups = formatGroups(organizationGroups);
-    const nonDeletableFormattedGroup = formattedGroups[1];
-
-    expect(nonDeletableFormattedGroup).toMatchObject({
-      id: getIdFromGraphQLId(nonDeletableGroup.id),
-      name: nonDeletableGroup.fullName,
-      fullName: nonDeletableGroup.fullName,
-      parent: null,
-      editPath: nonDeletableGroup.organizationEditPath,
-      accessLevel: {
-        integerValue: 0,
-      },
-      availableActions: [],
-      actionLoadingStates: {
-        [ACTION_DELETE]: false,
-      },
-    });
-
     expect(formattedGroups.length).toBe(organizationGroups.length);
   });
 });
@@ -87,19 +59,6 @@ describe('onPageChange', () => {
           routeQuery: mockRouteQuery,
         }),
       ).toEqual({ end_cursor: 'newMockEndCursor' });
-    });
-  });
-});
-
-describe('timestampType', () => {
-  describe.each`
-    sortName           | expectedTimestampType
-    ${SORT_CREATED_AT} | ${TIMESTAMP_TYPE_CREATED_AT}
-    ${SORT_UPDATED_AT} | ${TIMESTAMP_TYPE_UPDATED_AT}
-    ${SORT_NAME}       | ${TIMESTAMP_TYPE_CREATED_AT}
-  `('when sort name is $sortName', ({ sortName, expectedTimestampType }) => {
-    it(`returns ${expectedTimestampType}`, () => {
-      expect(timestampType(sortName)).toBe(expectedTimestampType);
     });
   });
 });

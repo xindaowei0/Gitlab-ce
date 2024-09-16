@@ -10,15 +10,16 @@ Tests use [GitLab QA project](https://gitlab.com/gitlab-org/gitlab-qa) for envir
 
 ## What is it?
 
-GitLab QA is an end-to-end test framework designed for test GitLab.
+GitLab QA is an end-to-end tests suite for GitLab.
 
-These are black-box and entirely click-driven end-to-end tests you can run against any existing instance of GitLab.
+These are black-box and entirely click-driven end-to-end tests you can run
+against any existing instance.
 
 ## How does it work?
 
 1. When we release a new version of GitLab, we build a Docker images for it.
 1. Along with GitLab Docker Images we also build and publish GitLab QA images.
-1. QA image can be used to execute e2e tests against running instance of GitLab.
+1. GitLab QA project uses these images to execute end-to-end tests.
 
 ## Validating GitLab views / partials / selectors in merge requests
 
@@ -44,12 +45,12 @@ Note that tests are using `Chrome` web browser by default so it should be instal
 
 Tests are executed in merge request pipelines as part of the development lifecycle.
 
-- [e2e:test-on-omnibus](../doc/development/testing_guide/end_to_end/index.md#using-the-test-on-omnibus-job)
-- [e2e:test-on-gdk](../doc/development/testing_guide/end_to_end/index.md#using-the-test-on-gdk-job)
+- [Review app environment](../doc/development/testing_guide/review_apps.md)
+- [e2e:package-and-test](../doc/development/testing_guide/end_to_end/index.md#testing-code-in-merge-requests)
 
 ### Including tests in other projects
 
-Pipeline template for `test-on-omnibus` E2E tests is designed in a way so it can be included as a child pipeline in other projects.
+Pipeline template for `package-and-test` E2E tests is designed in a way so it can be included as a child pipeline in other projects.
 
 Minimal configuration example would look like this:
 
@@ -66,7 +67,7 @@ qa-test:
     include:
       - project: gitlab-org/gitlab
         ref: master
-        file: .gitlab/ci/test-on-omnibus/main.gitlab-ci.yml
+        file: .gitlab/ci/package-and-test/main.gitlab-ci.yml
 ```
 
 To set GitLab version used for testing, following environment variables can be used:
@@ -132,7 +133,7 @@ QA_GITLAB_URL="http://{GDK IP ADDRESS}:{GDK PORT}" \
 bundle exec rspec <path/to/spec.rb>
 ```
 
-For an explanation of the variables see the [additional examples below](#overriding-gitlab-address) and the [list of supported environment variables](https://gitlab.com/gitlab-org/gitlab-qa/blob/master/docs/what_tests_can_be_run.md#supported-gitlab-environment-variables).
+For an explanation of the variables see the [additional examples below](#overriding-gitlab-address) and the [list of supported environment variables](https://gitlab.com/gitlab-org/gitlab-qa/blob/master/docs/what_tests_can_be_run.md#supported-environment-variables).
 
 #### Run the end-to-end tests on GitLab in Docker
 

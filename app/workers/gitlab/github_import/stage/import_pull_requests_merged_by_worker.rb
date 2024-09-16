@@ -10,7 +10,21 @@ module Gitlab
 
         include StageMethods
 
-        def perform(_project_id); end
+        resumes_work_when_interrupted!
+
+        # client - An instance of Gitlab::GithubImport::Client.
+        # project - An instance of Project.
+        def import(client, project)
+          waiter = Importer::PullRequests::AllMergedByImporter
+            .new(project, client)
+            .execute
+
+          AdvanceStageWorker.perform_async(
+            project.id,
+            { waiter.key => waiter.jobs_remaining },
+            'pull_request_review_requests'
+          )
+        end
       end
     end
   end

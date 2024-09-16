@@ -2,7 +2,9 @@
 data_category: optional
 key_path: redis_hll_counters.deploy_token_packages.i_package_rubygems_deploy_token_monthly
 description: Distinct count events for RubyGems packages published using a Deploy token in recent 28 days
-product_group: package_registry
+product_section: ops
+product_stage: package
+product_group: package
 value_type: number
 status: active
 milestone: '13.10'

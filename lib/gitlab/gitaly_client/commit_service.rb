@@ -49,8 +49,31 @@ module Gitlab
       end
 
       def diff(from, to, options = {})
-        from_id = from || @repository.empty_tree_id
-        to_id = to || @repository.empty_tree_id
+        from_id = case from
+                  when NilClass
+                    Gitlab::Git::EMPTY_TREE_ID
+                  else
+                    if from.respond_to?(:oid)
+                      # This is meant to match a Rugged::Commit. This should be impossible in
+                      # the future.
+                      from.oid
+                    else
+                      from
+                    end
+                  end
+
+        to_id = case to
+                when NilClass
+                  Gitlab::Git::EMPTY_TREE_ID
+                else
+                  if to.respond_to?(:oid)
+                    # This is meant to match a Rugged::Commit. This should be impossible in
+                    # the future.
+                    to.oid
+                  else
+                    to
+                  end
+                end
 
         request_params = diff_between_commits_request_params(from_id, to_id, options)
 
@@ -251,8 +274,8 @@ module Gitlab
       # else # defaults to :include_merges behavior
       #   ['foo_bar.rb', 'bar_baz.rb'],
       #
-      def find_changed_paths(objects, merge_commit_diff_mode: nil, find_renames: false)
-        request = find_changed_paths_request(objects, merge_commit_diff_mode, find_renames)
+      def find_changed_paths(objects, merge_commit_diff_mode: nil)
+        request = find_changed_paths_request(objects, merge_commit_diff_mode)
 
         return [] if request.nil?
 
@@ -262,7 +285,6 @@ module Gitlab
             Gitlab::Git::ChangedPath.new(
               status: path.status,
               path: EncodingHelper.encode!(path.path),
-              old_path: EncodingHelper.encode!(path.old_path),
               old_mode: path.old_mode.to_s(8),
               new_mode: path.new_mode.to_s(8),
               old_blob_id: path.old_blob_id,
@@ -286,18 +308,13 @@ module Gitlab
       end
 
       def list_commits(revisions, params = {})
-        # We want to include the commit ref in the revisions if present.
-        revisions = Array.wrap(params[:ref].presence || []) + Array.wrap(revisions)
-
         request = Gitaly::ListCommitsRequest.new(
           repository: @gitaly_repo,
-          revisions: revisions,
+          revisions: Array.wrap(revisions),
           reverse: !!params[:reverse],
           ignore_case: params[:ignore_case],
           pagination_params: params[:pagination_params]
         )
-
-        request.order = params[:order].upcase if params[:order].present?
 
         if params[:commit_message_patterns]
           request.commit_message_patterns += Array.wrap(params[:commit_message_patterns])
@@ -616,7 +633,7 @@ module Gitlab
       end
 
       def diff_from_parent_request_params(commit, options = {})
-        parent_id = commit.parent_ids.first || @repository.empty_tree_id
+        parent_id = commit.parent_ids.first || Gitlab::Git::EMPTY_TREE_ID
 
         diff_between_commits_request_params(parent_id, commit.id, options)
       end
@@ -653,7 +670,7 @@ module Gitlab
         response.commit
       end
 
-      def find_changed_paths_request(objects, merge_commit_diff_mode, find_renames)
+      def find_changed_paths_request(objects, merge_commit_diff_mode)
         diff_mode = MERGE_COMMIT_DIFF_MODES[merge_commit_diff_mode] if Feature.enabled?(:merge_commit_diff_modes)
 
         requests = objects.filter_map do |object|
@@ -673,7 +690,7 @@ module Gitlab
 
         return if requests.blank?
 
-        Gitaly::FindChangedPathsRequest.new(repository: @gitaly_repo, requests: requests, merge_commit_diff_mode: diff_mode, find_renames: find_renames)
+        Gitaly::FindChangedPathsRequest.new(repository: @gitaly_repo, requests: requests, merge_commit_diff_mode: diff_mode)
       end
 
       def path_error_message(path_error)

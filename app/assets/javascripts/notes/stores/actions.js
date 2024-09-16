@@ -1,6 +1,5 @@
 import $ from 'jquery';
 import Vue from 'vue';
-import { debounce } from 'lodash';
 import actionCable from '~/actioncable_consumer';
 import Api from '~/api';
 import { createAlert, VARIANT_INFO } from '~/alert';
@@ -13,7 +12,7 @@ import { confidentialWidget } from '~/sidebar/components/confidential/sidebar_co
 import updateIssueLockMutation from '~/sidebar/queries/update_issue_lock.mutation.graphql';
 import updateMergeRequestLockMutation from '~/sidebar/queries/update_merge_request_lock.mutation.graphql';
 import loadAwardsHandler from '~/awards_handler';
-import { isInMRPage } from '~/lib/utils/common_utils';
+import { isInViewport, scrollToElement, isInMRPage } from '~/lib/utils/common_utils';
 import { mergeUrlParams } from '~/lib/utils/url_utility';
 import sidebarTimeTrackingEventHub from '~/sidebar/event_hub';
 import TaskList from '~/task_list';
@@ -83,9 +82,8 @@ export const setNotesFetchedState = ({ commit }, state) =>
 
 export const toggleDiscussion = ({ commit }, data) => commit(types.TOGGLE_DISCUSSION, data);
 
-export const toggleAllDiscussions = ({ commit, getters }) => {
-  const expanded = getters.allDiscussionsExpanded;
-  commit(types.SET_EXPAND_ALL_DISCUSSIONS, !expanded);
+export const setExpandDiscussions = ({ commit }, { discussionIds, expanded }) => {
+  commit(types.SET_EXPAND_DISCUSSIONS, { discussionIds, expanded });
 };
 
 export const fetchDiscussions = (
@@ -145,10 +143,6 @@ export const initPolling = ({ state, dispatch, getters, commit }) => {
 
   dispatch('setLastFetchedAt', getters.getNotesDataByProp('lastFetchedAt'));
 
-  const debouncedFetchUpdatedNotes = debounce(() => {
-    dispatch('fetchUpdatedNotes');
-  }, constants.FETCH_UPDATED_NOTES_DEBOUNCE_TIMEOUT);
-
   actionCable.subscriptions.create(
     {
       channel: 'Noteable::NotesChannel',
@@ -163,7 +157,7 @@ export const initPolling = ({ state, dispatch, getters, commit }) => {
       },
       received(data) {
         if (data.event === 'updated') {
-          debouncedFetchUpdatedNotes();
+          dispatch('fetchUpdatedNotes');
         }
       },
     },
@@ -581,7 +575,6 @@ export const saveNote = ({ commit, dispatch }, noteData) => {
 export const setFetchingState = ({ commit }, fetchingState) =>
   commit(types.SET_NOTES_FETCHING_STATE, fetchingState);
 
-// eslint-disable-next-line max-params
 const pollSuccessCallBack = async (resp, commit, state, getters, dispatch) => {
   if (state.isResolvingDiscussion) {
     return null;
@@ -630,6 +623,12 @@ export const toggleAwardRequest = ({ dispatch }, data) => {
   return axios.post(endpoint, { name: awardName }).then(() => {
     dispatch('toggleAward', data);
   });
+};
+
+export const scrollToNoteIfNeeded = (context, el) => {
+  if (!isInViewport(el[0])) {
+    scrollToElement(el);
+  }
 };
 
 export const fetchDiscussionDiffLines = ({ commit }, discussion) =>

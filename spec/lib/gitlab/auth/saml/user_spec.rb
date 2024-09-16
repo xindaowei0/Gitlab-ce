@@ -6,8 +6,7 @@ RSpec.describe Gitlab::Auth::Saml::User do
   include LdapHelpers
   include LoginHelpers
 
-  let_it_be(:organization) { create(:organization) }
-  let(:saml_user) { described_class.new(auth_hash, organization_id: organization.id) }
+  let(:saml_user) { described_class.new(auth_hash) }
   let(:gl_user) { saml_user.gl_user }
   let(:uid) { 'my-uid' }
   let(:dn) { 'uid=user1,ou=people,dc=example' }
@@ -201,13 +200,11 @@ RSpec.describe Gitlab::Auth::Saml::User do
               let(:uid_types) { %w[uid dn email] }
 
               before do
-                create(
-                  :omniauth_user,
-                  email: 'john@mail.com',
-                  extern_uid: dn,
-                  provider: 'ldapmain',
-                  username: 'john'
-                )
+                create(:omniauth_user,
+                       email: 'john@mail.com',
+                       extern_uid: dn,
+                       provider: 'ldapmain',
+                       username: 'john')
               end
 
               shared_examples 'find LDAP person' do |uid_type, uid|

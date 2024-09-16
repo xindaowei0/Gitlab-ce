@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::GithubImport::Importer::ProtectedBranchImporter, feature_category: :importers do
+RSpec.describe Gitlab::GithubImport::Importer::ProtectedBranchImporter do
   subject(:importer) { described_class.new(github_protected_branch, project, client) }
 
   let(:branch_name) { 'protection' }
@@ -120,10 +120,9 @@ RSpec.describe Gitlab::GithubImport::Importer::ProtectedBranchImporter, feature_
       context 'when "allow force pushes - everyone" rule is enabled' do
         let(:allow_force_pushes_on_github) { true }
 
-        context 'when default branch protection is applied' do
+        context 'when there is any default branch protection' do
           before do
-            stub_application_setting(default_branch_protection_defaults:
-                                       Gitlab::Access::BranchProtection.protected_fully)
+            stub_application_setting(default_branch_protection: Gitlab::Access::PROTECTION_FULL)
           end
 
           let(:expected_allow_force_push) { false }
@@ -133,8 +132,7 @@ RSpec.describe Gitlab::GithubImport::Importer::ProtectedBranchImporter, feature_
 
         context 'when there is no default branch protection' do
           before do
-            stub_application_setting(default_branch_protection_defaults:
-                                       Gitlab::Access::BranchProtection.protection_none)
+            stub_application_setting(default_branch_protection: Gitlab::Access::PROTECTION_NONE)
           end
 
           let(:expected_allow_force_push) { allow_force_pushes_on_github }
@@ -327,10 +325,9 @@ RSpec.describe Gitlab::GithubImport::Importer::ProtectedBranchImporter, feature_
           allow(project).to receive(:default_branch).and_return(branch_name)
         end
 
-        context 'when default branch protection is partially protected' do
+        context 'when default branch protection = Gitlab::Access::PROTECTION_DEV_CAN_PUSH' do
           before do
-            stub_application_setting(default_branch_protection_defaults:
-                                       Gitlab::Access::BranchProtection.protection_partial)
+            stub_application_setting(default_branch_protection: Gitlab::Access::PROTECTION_DEV_CAN_PUSH)
           end
 
           let(:expected_push_access_level) { Gitlab::Access::DEVELOPER }
@@ -339,10 +336,9 @@ RSpec.describe Gitlab::GithubImport::Importer::ProtectedBranchImporter, feature_
           it_behaves_like 'create branch protection by the strictest ruleset'
         end
 
-        context 'when default branch protection is protected against developer pushes' do
+        context 'when default branch protection = Gitlab::Access::PROTECTION_DEV_CAN_MERGE' do
           before do
-            stub_application_setting(default_branch_protection_defaults:
-                                       Gitlab::Access::BranchProtection.protected_against_developer_pushes)
+            stub_application_setting(default_branch_protection: Gitlab::Access::PROTECTION_DEV_CAN_MERGE)
           end
 
           let(:expected_push_access_level) { Gitlab::Access::MAINTAINER }

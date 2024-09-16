@@ -24,7 +24,6 @@ const addRequestedOffset = (offset) => {
 
 const removeLeadingSlash = (path) => path.replace(/^\//, '');
 
-// eslint-disable-next-line max-params
 const fetchData = (projectPath, path, ref, offset, refType) => {
   if (fetchedBatches.includes(offset) || offset < 0) {
     return [];
@@ -32,15 +31,14 @@ const fetchData = (projectPath, path, ref, offset, refType) => {
 
   fetchedBatches.push(offset);
 
-  // using encodeURIComponent() for ref to allow # as a part of branch name
-  // using encodeURI() for path to correctly display subdirectories
+  const encodePathFunc = gon.features.encodingLogsTree ? encodeURI : encodeURIComponent;
   const url = joinPaths(
     gon.relative_url_root || '/',
     projectPath,
     '/-/refs/',
-    encodeURIComponent(ref),
+    encodePathFunc(ref),
     '/logs_tree/',
-    encodeURI(removeLeadingSlash(path)),
+    encodePathFunc(removeLeadingSlash(path)),
   );
 
   return axios
@@ -49,7 +47,6 @@ const fetchData = (projectPath, path, ref, offset, refType) => {
     .catch(() => createAlert({ message: I18N_COMMIT_DATA_FETCH_ERROR }));
 };
 
-// eslint-disable-next-line max-params
 export const loadCommits = async (projectPath, path, ref, offset, refType) => {
   if (isRequested(offset)) {
     return [];

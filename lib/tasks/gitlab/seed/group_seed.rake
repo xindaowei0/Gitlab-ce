@@ -23,8 +23,7 @@ namespace :gitlab do
 
       GroupSeeder.new(
         subgroups_depth: args.subgroups_depth,
-        username: args.username,
-        organization: Organizations::Organization.default_organization
+        username: args.username
       ).seed
     end
   end
@@ -35,14 +34,13 @@ class GroupSeeder
 
   attr_reader :all_group_ids
 
-  def initialize(subgroups_depth:, username:, organization:)
+  def initialize(subgroups_depth:, username:)
     @subgroups_depth = subgroups_depth.to_i
     @user = User.find_by_username(username)
     @group_names = Set.new
     @resource_count = 2
     @all_groups = {}
     @all_group_ids = []
-    @organization = organization
   end
 
   def seed
@@ -74,7 +72,7 @@ class GroupSeeder
   end
 
   def create_root_group
-    root_group = ::Groups::CreateService.new(@user, group_params).execute[:group]
+    root_group = ::Groups::CreateService.new(@user, group_params).execute
 
     track_group_id(1, root_group.id)
   end
@@ -87,7 +85,7 @@ class GroupSeeder
 
       parent_groups.each do |parent_id|
         @resource_count.times do |_|
-          sub_group = ::Groups::CreateService.new(@user, group_params(parent_id: parent_id)).execute[:group]
+          sub_group = ::Groups::CreateService.new(@user, group_params(parent_id: parent_id)).execute
 
           track_group_id(current_level, sub_group.id)
         end
@@ -107,8 +105,7 @@ class GroupSeeder
     {
       name: name,
       path: name,
-      parent_id: parent_id,
-      organization_id: @organization.id
+      parent_id: parent_id
     }
   end
 
@@ -125,13 +122,13 @@ class GroupSeeder
   def create_user
     # rubocop:disable Style/SymbolProc -- Incorrect rubocop advice.
     User.create!(
-      username: FFaker::Internet.unique.user_name,
+      username: FFaker::Internet.user_name,
       name: FFaker::Name.name,
-      email: FFaker::Internet.unique.email,
+      email: FFaker::Internet.email,
       confirmed_at: DateTime.now,
       password: Devise.friendly_token
     ) do |user|
-      user.assign_personal_namespace(@organization)
+      user.assign_personal_namespace
     end
     # rubocop:enable Style/SymbolProc
   end
@@ -147,15 +144,14 @@ class GroupSeeder
       @resource_count.times do |_|
         group = Group.find(group_id)
 
-        author = group.group_members.non_invite.sample.user
         epic_params = {
           title: FFaker::Lorem.sentence(6),
           description: FFaker::Lorem.paragraphs(3).join("\n\n"),
-          author: author,
+          author: group.group_members.non_invite.sample.user,
           group: group
         }
 
-        ::Epics::CreateService.new(group: group, current_user: author, params: epic_params).execute
+        Epic.create!(epic_params)
       end
     end
   end
@@ -166,7 +162,7 @@ class GroupSeeder
         group = Group.find(group_id)
         label_title = FFaker::Product.brand
 
-        Labels::CreateService.new(title: label_title, color: ::Gitlab::Color.color_for(label_title).to_s).execute(group: group)
+        Labels::CreateService.new(title: label_title, color: "#{::Gitlab::Color.color_for(label_title)}").execute(group: group)
       end
     end
   end

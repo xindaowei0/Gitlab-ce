@@ -59,7 +59,7 @@ export default {
 };
 </script>
 <template>
-  <aside v-if="!loading" class="gl-ml-4 gl-mt-4 gl-border-l-0">
+  <aside v-if="!loading" class="gl-mt-4 gl-border-l-0 gl-ml-4">
     <gl-button
       v-if="hasUrl"
       category="secondary"
@@ -72,7 +72,7 @@ export default {
       {{ $options.i18n.openUrl }}
     </gl-button>
 
-    <aside-item class="gl-mt-8 gl-border-b-1 gl-border-gray-50 gl-pb-5 gl-border-b-solid">
+    <aside-item class="gl-mt-8 gl-pb-5 gl-border-b-solid gl-border-b-1 gl-border-gray-50">
       <template #header>
         {{ $options.i18n.triggerer }}
       </template>
@@ -87,10 +87,9 @@ export default {
         <template #header>{{ $options.i18n.relatedTags }}</template>
         <show-more :items="deployment.tags" :limit="5">
           <template #default="{ item, isLast }">
-            <span class="gl-mr-2">
-              <gl-link :href="item.webPath">{{ item.name }}</gl-link
-              ><template v-if="!isLast">,</template>
-            </span>
+            <gl-link class="gl-mr-2" :href="item.path">
+              {{ item.name }}<template v-if="!isLast">,</template>
+            </gl-link>
           </template>
         </show-more>
       </aside-item>

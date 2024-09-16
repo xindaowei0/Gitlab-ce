@@ -15,7 +15,7 @@ class Import::BaseController < ApplicationController
                        incompatible_repos: serialized_incompatible_repos }
       end
       format.html do
-        if params[:namespace_id].present?
+        if params[:namespace_id]&.present?
           @namespace = Namespace.find_by_id(params[:namespace_id])
 
           render_404 unless current_user.can?(:import_projects, @namespace)
@@ -92,7 +92,7 @@ class Import::BaseController < ApplicationController
 
     return current_user.namespace if names == owner
 
-    group = Groups::NestedCreateService.new(current_user, organization_id: Current.organization_id, group_path: names).execute
+    group = Groups::NestedCreateService.new(current_user, group_path: names).execute
 
     group.errors.any? ? current_user.namespace : group
   rescue StandardError => e

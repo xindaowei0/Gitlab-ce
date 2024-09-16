@@ -6,7 +6,7 @@ class DiffsMetadataEntity < DiffsEntity
     DiffFileMetadataEntity.represent(
       diffs.raw_diff_files(sorted: true),
       options.merge(
-        conflicts: conflicts_with_types
+        conflicts: conflicts(allow_tree_conflicts: true)
       )
     )
   end
@@ -32,17 +32,6 @@ class DiffsMetadataEntity < DiffsEntity
 
   expose :username
   expose :user_full_name
-
-  expose :has_encoded_file_paths do |_, options|
-    diff =
-      if options[:only_context_commits]
-        options[:merge_request].context_commits_diff
-      else
-        options[:merge_request_diff].presence || options[:commit]
-      end
-
-    diff&.has_encoded_file_paths?
-  end
 
   private
 

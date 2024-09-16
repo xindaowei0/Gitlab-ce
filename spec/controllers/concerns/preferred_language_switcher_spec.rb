@@ -15,10 +15,6 @@ RSpec.describe PreferredLanguageSwitcher, type: :controller do
 
   subject { cookies[:preferred_language] }
 
-  before do
-    stub_feature_flags(disable_preferred_language_cookie: false)
-  end
-
   context 'when first visit' do
     let(:glm_source) { 'about.gitlab.com' }
     let(:accept_language_header) { nil }
@@ -40,32 +36,8 @@ RSpec.describe PreferredLanguageSwitcher, type: :controller do
         expect(subject).to eq 'fr'
       end
 
-      context 'for case insensitivity on language' do
-        let(:glm_source) { 'about.gitlab.com/fr-FR/' }
-
-        it 'sets preferred_language accordingly' do
-          expect(subject).to eq 'fr'
-        end
-      end
-
-      context 'for case insensitivity on marketing site URL' do
-        let(:glm_source) { 'ABOUT.gitlab.com/fr-fr/' }
-
-        it 'sets preferred_language accordingly' do
-          expect(subject).to eq 'fr'
-        end
-      end
-
       context 'when language param is invalid' do
         let(:glm_source) { 'about.gitlab.com/ko-ko/' }
-
-        it 'sets preferred_language to default' do
-          expect(subject).to eq Gitlab::CurrentSettings.default_preferred_language
-        end
-      end
-
-      context 'when the glm_source is not the marketing site' do
-        let(:glm_source) { 'some.othersite.com/fr-fr/' }
 
         it 'sets preferred_language to default' do
           expect(subject).to eq Gitlab::CurrentSettings.default_preferred_language
@@ -140,17 +112,6 @@ RSpec.describe PreferredLanguageSwitcher, type: :controller do
       it 'sets preferred_language to default' do
         expect(subject).to eq Gitlab::CurrentSettings.default_preferred_language
       end
-    end
-  end
-
-  context 'with disable_preferred_language_cookie feature flag enabled' do
-    before do
-      stub_feature_flags(disable_preferred_language_cookie: true)
-      get :new
-    end
-
-    it 'does not set the cookie' do
-      expect(subject).to be_nil
     end
   end
 end

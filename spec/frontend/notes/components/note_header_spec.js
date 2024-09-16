@@ -3,7 +3,6 @@ import Vue, { nextTick } from 'vue';
 import Vuex from 'vuex';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import NoteHeader from '~/notes/components/note_header.vue';
-import ImportedBadge from '~/vue_shared/components/imported_badge.vue';
 
 Vue.use(Vuex);
 
@@ -14,6 +13,9 @@ const actions = {
 describe('NoteHeader component', () => {
   let wrapper;
 
+  const findActionsWrapper = () => wrapper.findComponent({ ref: 'discussionActions' });
+  const findToggleThreadButton = () => wrapper.findByTestId('thread-toggle');
+  const findChevronIcon = () => wrapper.findComponent({ ref: 'chevronIcon' });
   const findActionText = () => wrapper.findComponent({ ref: 'actionText' });
   const findTimestampLink = () => wrapper.findComponent({ ref: 'noteTimestampLink' });
   const findTimestamp = () => wrapper.findComponent({ ref: 'noteTimestamp' });
@@ -22,7 +24,6 @@ describe('NoteHeader component', () => {
   const findSpinner = () => wrapper.findComponent({ ref: 'spinner' });
   const authorUsernameLink = () => wrapper.findComponent({ ref: 'authorUsernameLink' });
   const findAuthorNameLink = () => wrapper.findComponent({ ref: 'authorNameLink' });
-  const findImportedBadge = () => wrapper.findComponent(ImportedBadge);
 
   const statusHtml =
     '"<span class="user-status-emoji has-tooltip" title="foo bar" data-html="true" data-placement="top"><gl-emoji title="basketball and hoop" data-name="basketball" data-unicode-version="6.0">🏀</gl-emoji></span>"';
@@ -57,6 +58,65 @@ describe('NoteHeader component', () => {
       propsData: { ...props },
     });
   };
+
+  it('does not render discussion actions when includeToggle is false', () => {
+    createComponent({
+      includeToggle: false,
+    });
+
+    expect(findActionsWrapper().exists()).toBe(false);
+  });
+
+  describe('when includes a toggle', () => {
+    it('renders discussion actions', () => {
+      createComponent({
+        includeToggle: true,
+      });
+
+      expect(findActionsWrapper().exists()).toBe(true);
+    });
+
+    it('emits toggleHandler event on button click', () => {
+      createComponent({
+        includeToggle: true,
+      });
+
+      wrapper.find('.note-action-button').trigger('click');
+      expect(wrapper.emitted('toggleHandler')).toBeDefined();
+      expect(wrapper.emitted('toggleHandler')).toHaveLength(1);
+    });
+
+    it('has chevron-up icon if expanded prop is true', () => {
+      createComponent({
+        includeToggle: true,
+        expanded: true,
+      });
+
+      expect(findChevronIcon().props('name')).toBe('chevron-up');
+    });
+
+    it('has chevron-down icon if expanded prop is false', () => {
+      createComponent({
+        includeToggle: true,
+        expanded: false,
+      });
+
+      expect(findChevronIcon().props('name')).toBe('chevron-down');
+    });
+
+    it.each`
+      text                          | expanded
+      ${NoteHeader.i18n.showThread} | ${false}
+      ${NoteHeader.i18n.hideThread} | ${true}
+    `('toggle button has text $text is expanded is $expanded', ({ text, expanded }) => {
+      createComponent({
+        includeToggle: true,
+        expanded,
+      });
+
+      expect(findToggleThreadButton().text()).toBe(text);
+    });
+  });
 
   it('renders an author link if author is passed to props', () => {
     createComponent({ author });
@@ -136,21 +196,6 @@ describe('NoteHeader component', () => {
       expect(findTimestamp().exists()).toBe(false);
     });
 
-    it('generates correct link for alphanumeric noteId', () => {
-      createComponent({
-        createdAt: new Date().toISOString(),
-        noteId: 'afccb75d1ce204bd6f96c3a58dfb4be906b14a6e',
-      });
-      expect(findTimestampLink().attributes('href')).toBe(
-        '#note_afccb75d1ce204bd6f96c3a58dfb4be906b14a6e',
-      );
-    });
-
-    it('generates correct link for GraphQL GID', () => {
-      createComponent({ createdAt: new Date().toISOString(), noteId: 'gid://gitlab/Note/123' });
-      expect(findTimestampLink().attributes('href')).toBe('#note_123');
-    });
-
     it('shows timestamp as plain text if a noteId was not provided', () => {
       createComponent({ createdAt: new Date().toISOString() });
       expect(findTimestampLink().exists()).toBe(false);
@@ -197,26 +242,6 @@ describe('NoteHeader component', () => {
       await nextTick();
       expect(authorNameLink.classes()).not.toContain('hover');
       expect(authorNameLink.classes()).not.toContain('text-underline');
-    });
-  });
-
-  describe('imported badge', () => {
-    it('renders with "comment" when note is imported', () => {
-      createComponent({ isImported: true });
-
-      expect(findImportedBadge().props('importableType')).toBe('comment');
-    });
-
-    it('renders with "activity" when note is imported and is system note', () => {
-      createComponent({ isImported: true, isSystemNote: true });
-
-      expect(findImportedBadge().props('importableType')).toBe('activity');
-    });
-
-    it('does not render when note is not imported', () => {
-      createComponent({ isImported: false });
-
-      expect(findImportedBadge().exists()).toBe(false);
     });
   });
 

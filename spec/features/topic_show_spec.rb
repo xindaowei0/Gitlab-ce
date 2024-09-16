@@ -31,7 +31,7 @@ RSpec.describe 'Topic show page', feature_category: :groups_and_projects do
     end
 
     context 'with associated projects' do
-      let!(:project) { create(:project, :public, topic_list: topic.name, organization: topic.organization) }
+      let!(:project) { create(:project, :public, topic_list: topic.name) }
 
       it 'shows project list' do
         visit topic_explore_projects_path(topic_name: topic.name)
@@ -42,7 +42,7 @@ RSpec.describe 'Topic show page', feature_category: :groups_and_projects do
 
     context 'without associated projects' do
       it 'shows correct empty state message' do
-        expect(page).to have_content('Explore public groups to find projects to contribute to')
+        expect(page).to have_content('Explore public groups to find projects to contribute to.')
       end
     end
   end

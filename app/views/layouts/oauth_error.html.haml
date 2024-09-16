@@ -3,12 +3,9 @@
   %head
     %meta{ :content => "width=device-width, initial-scale=1", :name => "viewport" }
     %title= yield(:title)
-    = universal_stylesheet_link_tag 'application_utilities'
-    - if vite_enabled?
-      = universal_stylesheet_link_tag 'errors'
-    - else
-      %style
-        = error_css
+    = stylesheet_link_tag 'application_utilities'
+    %style
+      = Rails.application.assets_manifest.find_sources('errors.css').first.to_s.html_safe
     :css
       svg {
         width: 280px;

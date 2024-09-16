@@ -25,9 +25,9 @@ RSpec.describe 'Admin disables Git access protocol', :js, feature_category: :sou
 
       expect(page).to have_content("git clone #{project.ssh_url_to_repo}")
 
-      find('[data-testid="code-dropdown"] button').click
+      find('.clone-dropdown-btn').click
 
-      within_testid('code-dropdown') do
+      within('.git-clone-holder') do
         expect(page).to have_content('Clone with SSH')
         expect(page).not_to have_content('Clone with HTTP')
       end
@@ -55,12 +55,11 @@ RSpec.describe 'Admin disables Git access protocol', :js, feature_category: :sou
 
     it 'shows only HTTP url' do
       visit_project
-
-      find('[data-testid="code-dropdown"] button').click
+      find('.clone-dropdown-btn').click
 
       expect(page).to have_content("git clone #{project.http_url_to_repo}")
 
-      within_testid('code-dropdown') do
+      within('.git-clone-holder') do
         expect(page).to have_content('Clone with HTTP')
         expect(page).not_to have_content('Clone with SSH')
       end
@@ -92,9 +91,9 @@ RSpec.describe 'Admin disables Git access protocol', :js, feature_category: :sou
 
       expect(page).to have_content("git clone #{project.ssh_url_to_repo}")
 
-      find('[data-testid="code-dropdown"] button').click
+      find('.clone-dropdown-btn').click
 
-      within_testid('code-dropdown') do
+      within('.git-clone-holder') do
         expect(page).to have_content('Clone with SSH')
         expect(page).to have_content('Clone with HTTP')
       end
@@ -134,7 +133,7 @@ RSpec.describe 'Admin disables Git access protocol', :js, feature_category: :sou
   def switch_git_protocol(value)
     visit general_admin_application_settings_path
 
-    within_testid('admin-visibility-access-settings') do
+    page.within('.as-visibility-access') do
       find('#application_setting_enabled_git_access_protocol').find(:xpath, "option[#{value}]").select_option
       click_on 'Save'
     end

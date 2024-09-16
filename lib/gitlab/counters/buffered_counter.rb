@@ -147,9 +147,8 @@ module Gitlab
           flush_amount = amount_to_be_flushed
           next if flush_amount == 0
 
-          # We need the transaction so we can rollback the counter update if `remove_flushed_key` fails.
           counter_record.transaction do
-            counter_record.update_counters({ attribute => flush_amount })
+            counter_record.update_counters_with_lease({ attribute => flush_amount })
             remove_flushed_key
           end
 

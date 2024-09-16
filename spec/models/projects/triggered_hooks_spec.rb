@@ -41,16 +41,6 @@ RSpec.describe Projects::TriggeredHooks, feature_category: :webhooks do
     run_hooks(:push_hooks, data)
   end
 
-  context 'with access token hooks' do
-    let_it_be(:resource_access_token_hook) { create(:project_hook, project: project, resource_access_token_events: true) }
-
-    it 'executes hook' do
-      expect_hook_execution(resource_access_token_hook, data, 'resource_access_token_hooks')
-
-      run_hooks(:resource_access_token_hooks, data)
-    end
-  end
-
   context 'with emoji hooks' do
     let_it_be(:emoji_hook) { create(:project_hook, project: project, emoji_events: true) }
 
@@ -71,12 +61,21 @@ RSpec.describe Projects::TriggeredHooks, feature_category: :webhooks do
         run_hooks(:emoji_hooks, data)
       end
     end
+
+    context 'when emoji_webhooks feature flag is enabled for the project' do
+      before do
+        stub_feature_flags(emoji_webhooks: emoji_hook.project)
+      end
+
+      it 'executes the hook' do
+        expect_hook_execution(emoji_hook, data, 'emoji_hooks')
+
+        run_hooks(:emoji_hooks, data)
+      end
+    end
   end
 
   def expect_hook_execution(hook, data, scope)
-    expect(WebHookService)
-      .to receive(:new)
-      .with(hook, data, scope, idempotency_key: anything)
-      .and_return(wh_service)
+    expect(WebHookService).to receive(:new).with(hook, data, scope).and_return(wh_service)
   end
 end

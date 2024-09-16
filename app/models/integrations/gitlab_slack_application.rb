@@ -22,6 +22,10 @@ module Integrations
 
     include SlackMattermostFields
 
+    def update_active_status
+      update(active: !!slack_integration)
+    end
+
     def self.title
       s_('Integrations|GitLab for Slack app')
     end
@@ -34,8 +38,8 @@ module Integrations
       'gitlab_slack_application'
     end
 
-    override :manual_activation?
-    def manual_activation?
+    override :show_active_box?
+    def show_active_box?
       false
     end
 

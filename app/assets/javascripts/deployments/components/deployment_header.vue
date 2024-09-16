@@ -10,9 +10,9 @@ import {
 import ClipboardButton from '~/vue_shared/components/clipboard_button.vue';
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 import { s__, __ } from '~/locale';
-import DeploymentStatusLink from '~/environments/components/deployment_status_link.vue';
+import DeploymentStatusLink from '~/environments/environment_details/components/deployment_status_link.vue';
 import DeploymentCommit from '~/environments/components/commit.vue';
-import { isFinished } from '../utils';
+import { FINISHED_STATUSES } from '../utils';
 
 export default {
   components: {
@@ -56,7 +56,7 @@ export default {
     },
     needsApproval() {
       return (
-        !this.isFinished(this.deployment) &&
+        !this.isFinished(this.deployment.status) &&
         this.deployment.approvalSummary?.status === 'PENDING_APPROVAL'
       );
     },
@@ -70,7 +70,7 @@ export default {
       return this.deployment.commit || {};
     },
     commitPath() {
-      return this.deployment.commit.webPath || '';
+      return this.deployment.commit.webUrl || '';
     },
     shortSha() {
       return this.deployment.commit?.shortId;
@@ -91,16 +91,18 @@ export default {
       return this.triggerer?.webUrl;
     },
     timeagoText() {
-      return this.isFinished(this.deployment)
+      return this.isFinished(this.deployment.status)
         ? this.$options.i18n.finishedTimeagoText
         : this.$options.i18n.startedTimeagoText;
     },
     timeagoTime() {
-      return this.isFinished(this.deployment) ? this.finishedAt : this.createdAt;
+      return this.isFinished(this.deployment.status) ? this.finishedAt : this.createdAt;
     },
   },
   methods: {
-    isFinished,
+    isFinished(status) {
+      return FINISHED_STATUSES.includes(status);
+    },
   },
   i18n: {
     copyButton: __('Copy commit SHA'),
@@ -121,16 +123,16 @@ export default {
     </gl-skeleton-loader>
   </div>
   <div v-else>
-    <div class="gl-mb-3 gl-flex gl-items-center gl-gap-3">
+    <div class="gl-display-flex gl-gap-3 gl-mb-3 gl-align-items-center">
       <deployment-status-link :status="status" :deployment-job="job" />
       <gl-badge v-if="needsApproval" variant="warning">
         {{ $options.i18n.needsApproval }}
       </gl-badge>
-      <div class="gl-flex gl-items-center">
+      <div class="gl-display-flex gl-align-items-center">
         <gl-icon name="environment" class="gl-mr-2" />
         <gl-link :href="environmentPath">{{ environmentName }}</gl-link>
       </div>
-      <div v-if="shortSha" class="gl-flex gl-items-center gl-font-monospace">
+      <div v-if="shortSha" class="gl-font-monospace gl-display-flex gl-align-items-center">
         <gl-icon ref="deployment-commit-icon" name="commit" class="gl-mr-2" />
         <gl-link v-gl-tooltip :title="$options.i18n.commitSha" :href="commitPath">
           {{ shortSha }}
@@ -142,10 +144,14 @@ export default {
           size="small"
         />
       </div>
-      <time-ago-tooltip v-if="timeagoTime" :time="timeagoTime" class="gl-flex gl-items-center">
+      <time-ago-tooltip
+        v-if="timeagoTime"
+        :time="timeagoTime"
+        class="gl-display-flex gl-align-items-center"
+      >
         <template #default="{ timeAgo }">
           <gl-icon name="calendar" class="gl-mr-2" />
-          <span class="gl-mr-2 gl-whitespace-nowrap">
+          <span class="gl-mr-2 gl-white-space-nowrap">
             <gl-sprintf :message="timeagoText">
               <template #timeago>{{ timeAgo }}</template>
               <template #username>

@@ -5,89 +5,48 @@ RSpec.shared_examples 'renders usage overview metrics' do
 
   it 'renders the metrics panel' do
     expect(usage_overview).to be_visible
-    expect(usage_overview).to have_content format(_("Usage overview for %{title}"), title: panel_title)
+    expect(usage_overview).to have_content format(_("Usage overview for %{name} group"), name: group.name)
   end
 
-  it 'renders each of the available metrics with the correct values' do
+  it 'renders each of the available metrics' do
+    usage_metrics = [_("Groups"), _("Projects"), _("Issues"), _("Merge requests"), _("Pipelines")]
+
     within usage_overview do
-      usage_overview_metrics.each do |id, name, value|
-        stat = find_by_testid("usage-overview-metric-#{id}")
-        expect(stat).to be_visible
-        expect(stat).to have_content name
-        expect(stat).to have_content value
-      end
+      metric_titles = all('[data-testid="title-text"]').collect(&:text)
+
+      expect(metric_titles.length).to eq usage_metrics.length
+      expect(metric_titles).to match_array usage_metrics
     end
-  end
-end
-
-RSpec.shared_examples 'renders usage overview metrics with zero values' do
-  it_behaves_like 'renders usage overview metrics'
-end
-
-RSpec.shared_examples 'renders usage overview metrics with empty values' do
-  it_behaves_like 'renders usage overview metrics'
-end
-
-RSpec.shared_examples 'does not render usage overview metrics' do
-  let(:usage_overview_testid) { "[data-testid='panel-usage-overview']" }
-
-  it 'does not render the usage overview panel' do
-    expect(page).not_to have_selector usage_overview_testid
-  end
-end
-
-RSpec.shared_examples 'renders usage overview background aggregation not enabled alert' do
-  let(:vsd_background_aggregation_disabled_alert) { find_by_testid('vsd-background-aggregation-disabled-warning') }
-
-  it 'renders background aggregation not enabled alert' do
-    expect(vsd_background_aggregation_disabled_alert).to be_visible
-
-    expect(vsd_background_aggregation_disabled_alert).to have_content _('Background aggregation not enabled')
-    expect(vsd_background_aggregation_disabled_alert).to have_content _("To see usage overview, you must enable " \
-    "background aggregation.")
-  end
-end
-
-RSpec.shared_examples 'does not render usage overview background aggregation not enabled alert' do
-  let(:vsd_background_aggregation_disabled_alert) { "[data-testid='vsd-background-aggregation-disabled-warning']" }
-
-  it 'does not render background aggregation not enabled alert' do
-    expect(page).not_to have_selector vsd_background_aggregation_disabled_alert
   end
 end
 
 RSpec.shared_examples 'renders metrics comparison table' do
   let(:metric_table) { find_by_testid('panel-dora-chart') }
 
+  available_metrics = [
+    { name: "Deployment Frequency", values: ["0.0/d"] * 3, identifier: 'deployment-frequency' },
+    { name: "Lead Time for Changes", values: ["0.0 d"] * 3, identifier: 'lead-time-for-changes' },
+    { name: "Time to Restore Service", values: ["0.0 d"] * 3, identifier: 'time-to-restore-service' },
+    { name: "Change Failure Rate", values: ["0.0%"] * 3, identifier: 'change-failure-rate' },
+    { name: "Lead time", values: ["-"] * 3, identifier: 'lead-time' },
+    { name: "Cycle time", values: ["-"] * 3, identifier: 'cycle-time' },
+    { name: "Issues created", values: ["-"] * 3, identifier: 'issues' },
+    { name: "Issues closed", values: ["-"] * 3, identifier: 'issues-completed' },
+    { name: "Deploys", values: ["-"] * 3, identifier: 'deploys' },
+    { name: "Merge request throughput", values: ["-"] * 3, identifier: 'merge-request-throughput' },
+    { name: "Critical Vulnerabilities over time", values: ["-"] * 3, identifier: "vulnerability-critical" },
+    { name: "High Vulnerabilities over time", values: ["-"] * 3, identifier: 'vulnerability-high' }
+  ]
+
+  it 'renders the metrics comparison visualization' do
+    expect(metric_table).to be_visible
+  end
+
   it "renders the available metrics" do
     wait_for_all_requests
 
-    expect(metric_table).to be_visible
-    expect(metric_table).to have_content format(_("Metrics comparison for %{title}"), title: panel_title)
-    [
-      ['lead-time-for-changes', _('Lead time for changes'), '3.0 d 40.0% 1.0 d 66.7% 0.0 d'],
-      ['time-to-restore-service', _('Time to restore service'), '3.0 d 57.1% 5.0 d 66.7% 0.0 d'],
-      ['lead-time', _('Lead time'), '4.0 d 33.3% 2.0 d 50.0% -'],
-      ['cycle-time', _('Cycle time'), '3.0 d 50.0% 1.0 d 66.7% -'],
-      ['issues', _('Issues created'), '1 66.7% 2 100.0% -'],
-      ['issues-completed', _('Issues closed'), '1 66.7% 2 100.0% -'],
-      ['deploys', _('Deploys'), '10 25.0% 5 50.0% -'],
-      ['merge-request-throughput', _('Merge request throughput'), '1 50.0% 3 200.0% -'],
-      ['median-time-to-merge', _('Median time to merge'), '- - -'],
-      ['vulnerability-critical', _('Critical vulnerabilities over time'), '5 3 -'],
-      ['vulnerability-high', _('High vulnerabilities over time'), '4 2 -'],
-
-      # The values of these metrics are dependent on the length of the month they are in. Due to the high
-      # flake risk associated with them, we only validate the expected structure of the table row instead
-      # of the actual metric values.
-      ['deployment-frequency', _('Deployment frequency'), %r{ 0\.\d+/d \d+\.\d% 0\.\d+/d \d+\.\d% 0\.0/d}],
-      ['change-failure-rate', _('Change failure rate'), %r{0\.0% \d+\.\d% \d+\.\d% \d+\.\d% \d+\.\d%}]
-    ].each do |id, name, values|
-      row = find_by_testid("dora-chart-metric-#{id}")
-
-      expect(row).to be_visible
-      expect(row).to have_content name
-      expect(row).to have_content values
+    available_metrics.each do |metric|
+      expect_metric(metric)
     end
   end
 end
@@ -100,7 +59,7 @@ RSpec.shared_examples 'renders dora performers score' do
     expect(dora_performers_score).to be_visible
 
     expect(dora_performers_score).to have_content format(_("DORA performers score for %{name} group"), name: group.name)
-    expect(dora_performers_chart_title).to have_content _("Total projects (3) with DORA metrics")
+    expect(dora_performers_chart_title).to have_content _("Total projects (0) with DORA metrics")
   end
 end
 
@@ -115,9 +74,12 @@ RSpec.shared_examples 'renders link to the feedback survey' do
 end
 
 RSpec.shared_examples 'VSD renders as an analytics dashboard' do
+  let(:legacy_vsd_testid) { "[data-testid='legacy-vsd']" }
   let(:dashboard_list_item_testid) { "[data-testid='dashboard-list-item']" }
 
   it 'renders as an analytics dashboard' do
+    expect(page).not_to have_selector legacy_vsd_testid
+
     expect(find_by_testid('gridstack-grid')).to be_visible
   end
 
@@ -128,29 +90,24 @@ RSpec.shared_examples 'VSD renders as an analytics dashboard' do
   end
 end
 
-RSpec.shared_examples 'renders contributor count' do
-  let(:contributor_count) { find_by_testid('dora-chart-metric-contributor-count') }
-
-  it 'renders the contributor count metric' do
-    expect(contributor_count).to be_visible
-  end
-end
-
 RSpec.shared_examples 'does not render contributor count' do
   let(:contributor_count_testid) { "[data-testid='dora-chart-metric-contributor-count']" }
 
   it 'does not render the contributor count metric' do
-    expect(page).not_to have_selector contributor_count_testid
+    expect(metric_table).not_to have_selector contributor_count_testid
   end
 end
 
 RSpec.shared_examples 'has value streams dashboard link' do
+  let(:dashboard_list_item_testid) { "[data-testid='dashboard-list-item']" }
+
   it 'renders the value streams dashboard link' do
     dashboard_items = page.all(dashboard_list_item_testid)
 
-    first_dashboard = dashboard_items[0]
-
     expect(dashboard_items.length).to eq(1)
+
+    first_dashboard = page.all(dashboard_list_item_testid).first
+
     expect(first_dashboard).to have_content _('Value Streams Dashboard')
     expect(first_dashboard).to have_selector dashboard_by_gitlab_testid
   end

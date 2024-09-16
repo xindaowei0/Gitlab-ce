@@ -28,11 +28,6 @@ export default {
       default: () => [],
     },
   },
-  data() {
-    return {
-      showNewForm: false,
-    };
-  },
   computed: {
     highlighted() {
       return this.highlightedLists.includes(this.list.id);
@@ -53,11 +48,6 @@ export default {
       immediate: true,
     },
   },
-  methods: {
-    toggleNewForm() {
-      this.showNewForm = !this.showNewForm;
-    },
-  },
 };
 </script>
 
@@ -69,29 +59,20 @@ export default {
       'board-type-assignee': list.listType === 'assignee',
     }"
     :data-list-id="list.id"
-    class="board is-expandable gl-inline-block gl-h-full gl-whitespace-normal gl-px-3 gl-align-top"
+    class="board gl-display-inline-block gl-h-full gl-px-3 gl-vertical-align-top gl-white-space-normal is-expandable"
     data-testid="board-list"
   >
     <div
-      class="gl-relative gl-flex gl-h-full gl-flex-col gl-rounded-base gl-bg-gray-50"
+      class="gl-display-flex gl-flex-direction-column gl-relative gl-h-full gl-rounded-base gl-bg-gray-50"
       :class="{ 'board-column-highlighted': highlighted }"
     >
       <board-list-header
         :list="list"
         :filter-params="filters"
         :board-id="boardId"
-        @toggleNewForm="toggleNewForm"
         @setActiveList="$emit('setActiveList', $event)"
       />
-      <board-list
-        ref="board-list"
-        :board-id="boardId"
-        :list="list"
-        :filter-params="filters"
-        :show-new-form="showNewForm"
-        @toggleNewForm="toggleNewForm"
-        @setFilters="$emit('setFilters', $event)"
-      />
+      <board-list ref="board-list" :board-id="boardId" :list="list" :filter-params="filters" />
     </div>
   </div>
 </template>

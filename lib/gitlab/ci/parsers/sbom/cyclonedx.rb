@@ -5,10 +5,6 @@ module Gitlab
     module Parsers
       module Sbom
         class Cyclonedx
-          def initialize(project: nil)
-            @project = project
-          end
-
           def parse!(blob, sbom_report)
             @report = sbom_report
             @data = Gitlab::Json.parse(blob)
@@ -43,8 +39,6 @@ module Gitlab
           def parse_report
             parse_metadata_properties
             parse_components
-            parse_dependencies
-            report.ensure_ancestors!
           end
 
           def parse_metadata_properties
@@ -64,19 +58,10 @@ module Gitlab
 
           def parse_components
             data['components']&.each_with_index do |component_data, index|
-              component = Component.new(component_data, project: @project).parse
+              component = Component.new(component_data).parse
               report.add_component(component) if component.ingestible?
             rescue ::Sbom::PackageUrl::InvalidPackageUrl
               report.add_error("/components/#{index}/purl is invalid")
-            end
-          end
-
-          def parse_dependencies
-            data['dependencies']&.each do |dependency_data|
-              ref = dependency_data['ref']
-              dependency_data['dependsOn']&.each do |dependency_ref|
-                report.add_dependency(ref, dependency_ref)
-              end
             end
           end
         end

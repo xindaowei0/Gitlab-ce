@@ -10,25 +10,41 @@ module QA
           super
 
           base.view 'app/views/shared/wikis/show.html.haml' do
-            element 'wiki-page-content-app'
+            element 'wiki-page-title'
+            element 'wiki-edit-button'
           end
 
           base.view 'app/views/shared/wikis/_wiki_content.html.haml' do
             element 'wiki-page-content'
           end
 
+          base.view 'app/views/shared/wikis/_main_links.html.haml' do
+            element 'new-page-button'
+          end
+
           base.view 'app/views/shared/empty_states/_wikis.html.haml' do
-            element 'wiki-empty-state'
+            element 'create-first-page-link'
+          end
+
+          base.view 'app/views/shared/empty_states/_wikis_layout.html.haml' do
+            element 'svg-content'
           end
         end
 
         def click_create_your_first_page
-          click_link 'Create your first page'
+          # The svg takes a fraction of a second to load after which the
+          # "Create your first page" button shifts up a bit. This can cause
+          # webdriver to miss the hit so we wait for the svg to load before
+          # clicking the button.
+          within_element('svg-content') do
+            has_element?('js-lazy-loaded-content')
+          end
+
+          click_element('create-first-page-link')
         end
 
         def click_new_page
-          click_element('wiki-more-dropdown')
-          click_element('page-new-button')
+          click_element('new-page-button')
         end
 
         def click_page_history
@@ -41,7 +57,7 @@ module QA
         end
 
         def has_title?(title)
-          has_element?('page-heading', title)
+          has_element?('wiki-page-title', title)
         end
 
         def has_content?(content)
@@ -53,7 +69,7 @@ module QA
         end
 
         def has_no_page?
-          has_css?('[data-testid="wiki-empty-state"]')
+          has_element?('create-first-page-link')
         end
 
         def has_heading?(heading_type, text)

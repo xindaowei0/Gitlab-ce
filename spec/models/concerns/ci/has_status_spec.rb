@@ -284,26 +284,26 @@ RSpec.describe Ci::HasStatus, feature_category: :continuous_integration do
       end
     end
 
-    describe '.executing' do
-      subject { CommitStatus.executing }
+    describe '.alive' do
+      subject { CommitStatus.alive }
 
-      %i[running canceling].each do |status|
+      %i[running pending waiting_for_callback waiting_for_resource preparing created].each do |status|
         it_behaves_like 'containing the job', status
       end
 
-      %i[created failed success canceled].each do |status|
+      %i[failed success].each do |status|
         it_behaves_like 'not containing the job', status
       end
     end
 
-    describe '.alive' do
-      subject { CommitStatus.alive }
+    describe '.alive_or_scheduled' do
+      subject { CommitStatus.alive_or_scheduled }
 
-      %i[running pending waiting_for_callback waiting_for_resource preparing created canceling].each do |status|
+      %i[running pending waiting_for_callback waiting_for_resource preparing created scheduled].each do |status|
         it_behaves_like 'containing the job', status
       end
 
-      %i[canceled failed success].each do |status|
+      %i[failed success canceled skipped].each do |status|
         it_behaves_like 'not containing the job', status
       end
     end
@@ -372,18 +372,6 @@ RSpec.describe Ci::HasStatus, feature_category: :continuous_integration do
       subject { CommitStatus.complete }
 
       described_class::COMPLETED_STATUSES.each do |status|
-        it_behaves_like 'containing the job', status
-      end
-
-      described_class::ACTIVE_STATUSES.each do |status|
-        it_behaves_like 'not containing the job', status
-      end
-    end
-
-    describe '.complete_or_manual' do
-      subject { CommitStatus.complete_or_manual }
-
-      (described_class::COMPLETED_STATUSES + [:manual]).each do |status|
         it_behaves_like 'containing the job', status
       end
 

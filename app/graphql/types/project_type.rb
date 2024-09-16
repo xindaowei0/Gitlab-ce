@@ -10,8 +10,6 @@ module Types
 
     expose_permissions Types::PermissionTypes::Project
 
-    implements Types::TodoableInterface
-
     field :id, GraphQL::Types::ID,
       null: false,
       description: 'ID of the project.'
@@ -31,14 +29,6 @@ module Types
         description: 'Ref.'
     end
 
-    field :ci_pipeline_creation, ::Types::Ci::PipelineCreation,
-      null: true, authorize: :read_pipeline,
-      alpha: { milestone: '17.4' },
-      description: 'Information about a pipeline creation.' do
-      argument :id, type: ::GraphQL::Types::String,
-        required: true, description: 'Unique ID associated with the pipeline creation.'
-    end
-
     field :full_path, GraphQL::Types::ID,
       null: false,
       description: 'Full path of the project.'
@@ -46,11 +36,6 @@ module Types
     field :path, GraphQL::Types::String,
       null: false,
       description: 'Path of the project.'
-
-    field :organization_edit_path, GraphQL::Types::String,
-      null: true,
-      description: 'Path for editing project at the organization level.',
-      alpha: { milestone: '16.11' }
 
     field :incident_management_timeline_event_tags, [Types::IncidentManagement::TimelineEventTagType],
       null: true,
@@ -108,10 +93,6 @@ module Types
     field :created_at, Types::TimeType,
       null: true,
       description: 'Timestamp of the project creation.'
-
-    field :updated_at, Types::TimeType,
-      null: true,
-      description: 'Timestamp of when the project was last updated.'
 
     field :last_activity_at, Types::TimeType,
       null: true,
@@ -349,7 +330,6 @@ module Types
       Types::Packages::Protection::RuleType.connection_type,
       null: true,
       description: 'Packages protection rules for the project.',
-      alpha: { milestone: '16.6' },
       resolver: Resolvers::ProjectPackagesProtectionRulesResolver
 
     field :jobs,
@@ -357,8 +337,7 @@ module Types
       null: true,
       authorize: :read_build,
       description: 'Jobs of a project. This field can only be resolved for one project in any single request.',
-      resolver: Resolvers::ProjectJobsResolver,
-      connection_extension: ::Gitlab::Graphql::Extensions::ExternallyPaginatedArrayExtension
+      resolver: Resolvers::ProjectJobsResolver
 
     field :job,
       type: Types::Ci::JobType,
@@ -374,13 +353,13 @@ module Types
       null: true,
       description: 'Build pipelines of the project.',
       extras: [:lookahead],
-      resolver: Resolvers::Ci::ProjectPipelinesResolver
+      resolver: Resolvers::ProjectPipelinesResolver
 
     field :pipeline_schedules,
       type: Types::Ci::PipelineScheduleType.connection_type,
       null: true,
       description: 'Pipeline schedules of the project. This field can only be resolved for one project per request.',
-      resolver: Resolvers::Ci::ProjectPipelineSchedulesResolver
+      resolver: Resolvers::ProjectPipelineSchedulesResolver
 
     field :pipeline_triggers,
       Types::Ci::PipelineTriggerType.connection_type,
@@ -393,7 +372,7 @@ module Types
       null: true,
       description: 'Build pipeline of the project.',
       extras: [:lookahead],
-      resolver: Resolvers::Ci::ProjectPipelineResolver
+      resolver: Resolvers::ProjectPipelineResolver
 
     field :pipeline_counts, Types::Ci::PipelineCountsType,
       null: true,
@@ -403,13 +382,13 @@ module Types
     field :ci_variables, Types::Ci::ProjectVariableType.connection_type,
       null: true,
       description: "List of the project's CI/CD variables.",
-      authorize: :admin_cicd_variables,
+      authorize: :admin_build,
       resolver: Resolvers::Ci::VariablesResolver
 
     field :inherited_ci_variables, Types::Ci::InheritedCiVariableType.connection_type,
       null: true,
       description: "List of CI/CD variables the project inherited from its parent group and ancestors.",
-      authorize: :admin_cicd_variables,
+      authorize: :admin_build,
       resolver: Resolvers::Ci::InheritedVariablesResolver
 
     field :ci_cd_settings, Types::Ci::CiCdSettingType,
@@ -459,7 +438,7 @@ module Types
     field :services, Types::Projects::ServiceType.connection_type,
       null: true,
       deprecated: {
-        reason: 'A `Project.integrations` field is proposed instead in [issue 389904](https://gitlab.com/gitlab-org/gitlab/-/issues/389904)',
+        reason: 'This will be renamed to `Project.integrations`',
         milestone: '15.9'
       },
       description: 'Project services.',
@@ -517,13 +496,6 @@ module Types
       null: true,
       description: 'Container expiration policy of the project.'
 
-    field :container_registry_protection_rules,
-      Types::ContainerRegistry::Protection::RuleType.connection_type,
-      null: true,
-      description: 'Container protection rules for the project.',
-      alpha: { milestone: '16.10' },
-      resolver: Resolvers::ProjectContainerRegistryProtectionRulesResolver
-
     field :container_repositories, Types::ContainerRepositoryType.connection_type,
       null: true,
       description: 'Container repositories of the project.',
@@ -554,7 +526,7 @@ module Types
     field :pipeline_analytics, Types::Ci::AnalyticsType,
       null: true,
       description: 'Pipeline analytics.',
-      resolver: Resolvers::Ci::ProjectPipelineAnalyticsResolver
+      resolver: Resolvers::ProjectPipelineStatisticsResolver
 
     field :ci_template, Types::Ci::TemplateType,
       null: true,
@@ -634,7 +606,8 @@ module Types
       resolver: Resolvers::Projects::ForkDetailsResolver,
       description: 'Details of the fork project compared to its upstream project.'
 
-    field :branch_rules, Types::Projects::BranchRuleType.connection_type,
+    field :branch_rules,
+      Types::Projects::BranchRuleType.connection_type,
       null: true,
       description: "Branch rules configured for the project.",
       resolver: Resolvers::Projects::BranchRulesResolver
@@ -731,22 +704,6 @@ module Types
       alpha: { milestone: '16.9' },
       null: true
 
-    field :available_deploy_keys, Types::AccessLevels::DeployKeyType.connection_type,
-      resolver: Resolvers::Projects::DeployKeyResolver,
-      description: 'List of available deploy keys',
-      extras: [:lookahead],
-      null: true,
-      authorize: :admin_project do
-        argument :title_query, GraphQL::Types::String,
-          required: false,
-          description: 'Term by which to search deploy key titles'
-      end
-
-    field :pages_deployments, Types::PagesDeploymentType.connection_type, null: true,
-      resolver: Resolvers::PagesDeploymentsResolver,
-      connection: true,
-      description: "List of the project's Pages Deployments."
-
     def protectable_branches
       ProtectableDropdown.new(project, :branches).protectable_ref_names
     end
@@ -766,7 +723,7 @@ module Types
 
     {
       issues: "Issues are",
-      merge_requests: "Merge requests are",
+      merge_requests: "Merge Requests are",
       wiki: 'Wikis are',
       snippets: 'Snippets are',
       container_registry: 'Container Registry is'
@@ -844,10 +801,6 @@ module Types
       end
     end
 
-    def ci_pipeline_creation(id:)
-      ::Ci::PipelineCreationMetadata.find(project: project, id: id)
-    end
-
     def job(id:)
       object.commit_statuses.find(id.model_id)
     rescue ActiveRecord::RecordNotFound
@@ -905,16 +858,6 @@ module Types
           loader.call(project_id, max_access_level)
         end
       end
-    end
-
-    def organization_edit_path
-      return if project.organization.nil?
-
-      ::Gitlab::Routing.url_helpers.edit_namespace_projects_organization_path(
-        project.organization,
-        id: project.to_param,
-        namespace_id: project.namespace.to_param
-      )
     end
 
     private

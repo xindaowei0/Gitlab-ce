@@ -28,7 +28,7 @@ RSpec.describe 'User browses a job', :js, feature_category: :continuous_integrat
     # scroll to the top of the page first
     execute_script "window.scrollTo(0,0)"
     accept_gl_confirm(button_text: 'Erase job log') do
-      find_by_testid('job-log-erase-link').click
+      find('[data-testid="job-log-erase-link"]').click
     end
 
     wait_for_requests
@@ -56,7 +56,7 @@ RSpec.describe 'User browses a job', :js, feature_category: :continuous_integrat
       wait_for_all_requests
       within('.builds-container') do
         expect(page).to have_selector(
-          ".build-job > a[title='test - Failed - (unknown failure)']")
+          ".build-job > a[title='test - failed - (unknown failure)']")
       end
     end
 
@@ -68,7 +68,7 @@ RSpec.describe 'User browses a job', :js, feature_category: :continuous_integrat
         wait_for_all_requests
         within('.builds-container') do
           expect(page).to have_selector(
-            ".build-job > a[title='test - Failed - (unknown failure)']")
+            ".build-job > a[title='test - failed - (unknown failure)']")
         end
       end
     end
@@ -82,7 +82,7 @@ RSpec.describe 'User browses a job', :js, feature_category: :continuous_integrat
       wait_for_all_requests
       within('.builds-container') do
         expect(page).to have_selector(
-          ".build-job > a[title='test - Failed - (unknown failure) (retried)']")
+          ".build-job > a[title='test - failed - (unknown failure) (retried)']")
       end
     end
   end
@@ -96,7 +96,7 @@ RSpec.describe 'User browses a job', :js, feature_category: :continuous_integrat
     it 'searches for supplied substring' do
       find('[data-testid="job-log-search-box"] input').set('GroupsHelper')
 
-      find_by_testid('search-button').click
+      find('[data-testid="search-button"]').click
 
       expect(page).to have_content('26 results found for GroupsHelper')
     end
@@ -104,7 +104,7 @@ RSpec.describe 'User browses a job', :js, feature_category: :continuous_integrat
     it 'shows no results for supplied substring' do
       find('[data-testid="job-log-search-box"] input').set('YouWontFindMe')
 
-      find_by_testid('search-button').click
+      find('[data-testid="search-button"]').click
 
       expect(page).to have_content('No search results found')
     end

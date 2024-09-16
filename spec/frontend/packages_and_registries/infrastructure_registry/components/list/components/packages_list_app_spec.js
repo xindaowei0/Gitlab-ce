@@ -4,7 +4,6 @@ import Vue from 'vue';
 // eslint-disable-next-line no-restricted-imports
 import Vuex from 'vuex';
 import setWindowLocation from 'helpers/set_window_location_helper';
-import { helpPagePath } from '~/helpers/help_page_helper';
 import { createAlert, VARIANT_INFO } from '~/alert';
 import * as commonUtils from '~/lib/utils/common_utils';
 import PackageListApp from '~/packages_and_registries/infrastructure_registry/list/components/packages_list_app.vue';
@@ -13,7 +12,6 @@ import { SHOW_DELETE_SUCCESS_ALERT } from '~/packages_and_registries/shared/cons
 
 import * as packageUtils from '~/packages_and_registries/shared/utils';
 import InfrastructureSearch from '~/packages_and_registries/infrastructure_registry/list/components/infrastructure_search.vue';
-import InfrastructureTitle from '~/packages_and_registries/infrastructure_registry/list/components/infrastructure_title.vue';
 import { FILTERED_SEARCH_TERM } from '~/vue_shared/components/filtered_search_bar/constants';
 
 jest.mock('~/lib/utils/common_utils');
@@ -31,15 +29,22 @@ describe('packages_list_app', () => {
   };
   const GlLoadingIcon = { name: 'gl-loading-icon', template: '<div>loading</div>' };
 
+  const emptyListHelpUrl = 'helpUrl';
   const findEmptyState = () => wrapper.findComponent(GlEmptyState);
   const findListComponent = () => wrapper.findComponent(PackageList);
   const findInfrastructureSearch = () => wrapper.findComponent(InfrastructureSearch);
-  const findInfrastructureTitle = () => wrapper.findComponent(InfrastructureTitle);
 
-  const createStore = ({ filter = [], packageCount = 0 } = {}) => {
+  const createStore = ({ isGroupPage = false, filter = [], packageCount = 0 } = {}) => {
     store = new Vuex.Store({
       state: {
         isLoading: false,
+        config: {
+          resourceId: 'project_id',
+          emptyListIllustration: 'helpSvg',
+          emptyListHelpUrl,
+          packageHelpUrl: 'foo',
+          isGroupPage,
+        },
         filter,
         pagination: {
           total: packageCount,
@@ -49,14 +54,9 @@ describe('packages_list_app', () => {
     store.dispatch = jest.fn();
   };
 
-  const mountComponent = ({ isGroupPage = false } = {}) => {
+  const mountComponent = () => {
     wrapper = shallowMount(PackageListApp, {
       store,
-      provide: {
-        isGroupPage,
-        emptyListIllustration: 'helpSvg',
-        resourceId: 'project_id',
-      },
       stubs: {
         GlEmptyState,
         GlLoadingIcon,
@@ -83,37 +83,21 @@ describe('packages_list_app', () => {
   it('calls requestPackagesList on page:changed', () => {
     const list = findListComponent();
     list.vm.$emit('page:changed', 1);
-    expect(store.dispatch).toHaveBeenCalledWith('requestPackagesList', {
-      page: 1,
-      isGroupPage: false,
-      resourceId: 'project_id',
-    });
+    expect(store.dispatch).toHaveBeenCalledWith('requestPackagesList', { page: 1 });
   });
 
   it('calls requestDeletePackage on package:delete', () => {
-    const payload = {
-      _links: {
-        delete_api_path: 'foo',
-      },
-    };
     const list = findListComponent();
-    list.vm.$emit('package:delete', payload);
+    list.vm.$emit('package:delete', 'foo');
 
-    expect(store.dispatch).toHaveBeenCalledWith('requestDeletePackage', {
-      ...payload,
-      isGroupPage: false,
-      resourceId: 'project_id',
-    });
+    expect(store.dispatch).toHaveBeenCalledWith('requestDeletePackage', 'foo');
   });
 
   it('calls requestPackagesList only once on render', () => {
     expect(store.dispatch).toHaveBeenCalledTimes(3);
     expect(store.dispatch).toHaveBeenNthCalledWith(1, 'setSorting', expect.any(Object));
     expect(store.dispatch).toHaveBeenNthCalledWith(2, 'setFilter', expect.any(Array));
-    expect(store.dispatch).toHaveBeenNthCalledWith(3, 'requestPackagesList', {
-      isGroupPage: false,
-      resourceId: 'project_id',
-    });
+    expect(store.dispatch).toHaveBeenNthCalledWith(3, 'requestPackagesList');
   });
 
   describe('url query string handling', () => {
@@ -166,9 +150,7 @@ describe('packages_list_app', () => {
     it('generate the correct empty list link', () => {
       const link = findListComponent().findComponent(GlLink);
 
-      expect(link.attributes('href')).toBe(
-        helpPagePath('user/packages/terraform_module_registry/index'),
-      );
+      expect(link.attributes('href')).toBe(emptyListHelpUrl);
       expect(link.text()).toBe('publish and share your packages');
     });
 
@@ -176,14 +158,10 @@ describe('packages_list_app', () => {
       expect(heading().text()).toBe('You have no Terraform modules in your project');
     });
 
-    it('does not show infrastructure registry title', () => {
-      expect(findInfrastructureTitle().exists()).toBe(false);
-    });
-
     describe('when group page', () => {
       beforeEach(() => {
-        createStore();
-        mountComponent({ isGroupPage: true });
+        createStore({ isGroupPage: true });
+        mountComponent();
       });
 
       it('includes the right content', () => {
@@ -223,19 +201,12 @@ describe('packages_list_app', () => {
         expect(findInfrastructureSearch().exists()).toBe(true);
       });
 
-      it('shows infrastructure registry title', () => {
-        expect(findInfrastructureTitle().exists()).toBe(true);
-      });
-
       it('on update fetches data from the store', () => {
         store.dispatch.mockClear();
 
         findInfrastructureSearch().vm.$emit('update');
 
-        expect(store.dispatch).toHaveBeenCalledWith('requestPackagesList', {
-          isGroupPage: false,
-          resourceId: 'project_id',
-        });
+        expect(store.dispatch).toHaveBeenCalledWith('requestPackagesList');
       });
     });
   });

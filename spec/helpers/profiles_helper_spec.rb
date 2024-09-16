@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe ProfilesHelper, feature_category: :user_profile do
+RSpec.describe ProfilesHelper do
   describe '#commit_email_select_options' do
     it 'returns an array with private commit email along with all the verified emails' do
       user = create(:user)
@@ -106,9 +106,9 @@ RSpec.describe ProfilesHelper, feature_category: :user_profile do
     using RSpec::Parameterized::TableSyntax
 
     where(:stacking, :breakpoint, :expected) do
-      nil  | nil | %w[gl-mb-3 gl-inline-block middle-dot-divider]
-      true | nil | %w[gl-mb-3 middle-dot-divider-sm gl-block sm:gl-inline-block]
-      nil  | :sm | %w[gl-mb-3 gl-inline-block middle-dot-divider-sm]
+      nil  | nil | %w[gl-mb-3 gl-display-inline-block middle-dot-divider]
+      true | nil | %w[gl-mb-3 middle-dot-divider-sm gl-display-block gl-sm-display-inline-block]
+      nil  | :sm | %w[gl-mb-3 gl-display-inline-block middle-dot-divider-sm]
     end
 
     with_them do
@@ -126,14 +126,13 @@ RSpec.describe ProfilesHelper, feature_category: :user_profile do
 
   describe '#user_profile_data' do
     let(:time) { 3.hours.ago }
-    let(:timezone) { 'Europe/London' }
     let(:user) do
       build_stubbed(:user, status: UserStatus.new(
         message: 'Some message',
         emoji: 'basketball',
         availability: 'busy',
         clear_status_at: time
-      ), timezone: timezone)
+      ))
     end
 
     before do
@@ -157,8 +156,6 @@ RSpec.describe ProfilesHelper, feature_category: :user_profile do
       expect(data[:current_availability]).to eq('busy')
       expect(data[:current_clear_status_after]).to eq(time.to_fs(:iso8601))
       expect(data[:default_emoji]).to eq(UserStatus::DEFAULT_EMOJI)
-      expect(data[:timezones]).to eq(helper.timezone_data_with_unique_identifiers.to_json)
-      expect(data[:user_timezone]).to eq(timezone)
     end
   end
 

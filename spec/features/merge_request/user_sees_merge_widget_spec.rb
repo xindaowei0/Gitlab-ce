@@ -142,7 +142,7 @@ RSpec.describe 'Merge request > User sees merge widget', :js, feature_category: 
       expect(page).to have_selector('[data-testid="merge-failed-pipeline-confirmation-dialog"]', visible: true)
     end
 
-    it 'allows me to merge with a failed pipeline', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/449599' do
+    it 'allows me to merge with a failed pipeline' do
       wait_for_requests
 
       click_button 'Merge...'
@@ -331,26 +331,11 @@ RSpec.describe 'Merge request > User sees merge widget', :js, feature_category: 
       visit project_merge_request_path(project_only_mwps, merge_request_in_only_mwps_project)
     end
 
-    context 'when using merge when pipeline succeeds' do
-      before do
-        stub_feature_flags(merge_when_checks_pass: false)
-      end
+    it 'is allowed to merge' do
+      # Wait for the `ci_status` and `merge_check` requests
+      wait_for_requests
 
-      it 'is not allowed to merge' do
-        # Wait for the `ci_status` and `merge_check` requests
-        wait_for_requests
-
-        expect(page).not_to have_selector('.accept-merge-request')
-      end
-    end
-
-    context 'when using merge when checks pass' do
-      it 'is not allowed to set auto merge' do
-        # Wait for the `ci_status` and `merge_check` requests
-        wait_for_requests
-
-        expect(page).to have_selector('.accept-merge-request')
-      end
+      expect(page).not_to have_selector('.accept-merge-request')
     end
   end
 

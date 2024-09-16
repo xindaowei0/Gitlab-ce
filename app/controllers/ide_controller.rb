@@ -4,7 +4,6 @@ class IdeController < ApplicationController
   include WebIdeCSP
   include StaticObjectExternalStorageCSP
   include Gitlab::Utils::StrongMemoize
-  include ProductAnalyticsTracking
 
   before_action :authorize_read_project!, only: [:index]
   before_action :ensure_web_ide_oauth_application!, only: [:index]
@@ -18,20 +17,23 @@ class IdeController < ApplicationController
 
   urgency :low
 
-  track_internal_event :index, name: 'web_ide_viewed'
-
   def index
-    @fork_info = fork_info(project, params[:branch])
+    Gitlab::UsageDataCounters::WebIdeCounter.increment_views_count
+
+    if project
+      Gitlab::Tracking.event(self.class.to_s, 'web_ide_views', namespace: project.namespace, user: current_user)
+      @fork_info = fork_info(project, params[:branch])
+    end
 
     render layout: helpers.use_new_web_ide? ? 'fullscreen' : 'application'
   end
 
   def oauth_redirect
-    return render_404 unless ::WebIde::DefaultOauthApplication.feature_enabled?(current_user)
+    return render_404 unless ::Gitlab::WebIde::DefaultOauthApplication.feature_enabled?(current_user)
     # TODO - It's **possible** we end up here and no oauth application has been set up.
     # We need to have better handling of these edge cases. Here's a follow-up issue:
     # https://gitlab.com/gitlab-org/gitlab/-/issues/433322
-    return render_404 unless ::WebIde::DefaultOauthApplication.oauth_application
+    return render_404 unless ::Gitlab::WebIde::DefaultOauthApplication.oauth_application
 
     render layout: 'fullscreen', locals: { minimal: true }
   end
@@ -43,9 +45,9 @@ class IdeController < ApplicationController
   end
 
   def ensure_web_ide_oauth_application!
-    return unless ::WebIde::DefaultOauthApplication.feature_enabled?(current_user)
+    return unless ::Gitlab::WebIde::DefaultOauthApplication.feature_enabled?(current_user)
 
-    ::WebIde::DefaultOauthApplication.ensure_oauth_application!
+    ::Gitlab::WebIde::DefaultOauthApplication.ensure_oauth_application!
   end
 
   def fork_info(project, branch)
@@ -68,13 +70,5 @@ class IdeController < ApplicationController
 
       Project.find_by_full_path(params[:project_id])
     end
-  end
-
-  def tracking_namespace_source
-    project.namespace
-  end
-
-  def tracking_project_source
-    project
   end
 end

@@ -21,7 +21,7 @@ module Groups
         params.delete(nsp)
       end
 
-      ::NamespaceSettings::AssignAttributesService.new(current_user, group, settings_params).execute
+      ::NamespaceSettings::UpdateService.new(current_user, group, settings_params).execute
     end
 
     def remove_unallowed_params

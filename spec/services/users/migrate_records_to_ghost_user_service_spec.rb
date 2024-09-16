@@ -17,16 +17,14 @@ RSpec.describe Users::MigrateRecordsToGhostUserService, feature_category: :user_
       context 'when deleted user is present as both author and edited_user' do
         include_examples 'migrating records to the ghost user', Issue, [:author, :last_edited_by] do
           let(:created_record) do
-            create(:issue, project: project, author: user, last_edited_by: user, last_edited_at: Time.current)
+            create(:issue, project: project, author: user, last_edited_by: user)
           end
         end
       end
 
       context 'when deleted user is present only as edited_user' do
         include_examples 'migrating records to the ghost user', Issue, [:last_edited_by] do
-          let(:created_record) do
-            create(:issue, project: project, author: create(:user), last_edited_by: user, last_edited_at: Time.current)
-          end
+          let(:created_record) { create(:issue, project: project, author: create(:user), last_edited_by: user) }
         end
       end
 
@@ -185,11 +183,7 @@ RSpec.describe Users::MigrateRecordsToGhostUserService, feature_category: :user_
     context 'for batched nullify' do
       # rubocop:disable Layout/LineLength
       def nullify_in_batches_regexp(table, column, user, batch_size: 100)
-        if ::Gitlab.next_rails?
-          %r{^UPDATE "#{table}" SET "#{column}" = NULL WHERE \("#{table}"."id"\) IN \(SELECT "#{table}"."id" FROM "#{table}" WHERE "#{table}"."#{column}" = #{user.id} LIMIT #{batch_size}\)}
-        else
-          %r{^UPDATE "#{table}" SET "#{column}" = NULL WHERE "#{table}"."id" IN \(SELECT "#{table}"."id" FROM "#{table}" WHERE "#{table}"."#{column}" = #{user.id} LIMIT #{batch_size}\)}
-        end
+        %r{^UPDATE "#{table}" SET "#{column}" = NULL WHERE "#{table}"."id" IN \(SELECT "#{table}"."id" FROM "#{table}" WHERE "#{table}"."#{column}" = #{user.id} LIMIT #{batch_size}\)}
       end
       # rubocop:enable Layout/LineLength
 

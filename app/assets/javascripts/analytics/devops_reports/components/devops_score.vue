@@ -6,7 +6,7 @@ import { sprintf, s__ } from '~/locale';
 import DevopsScoreCallout from './devops_score_callout.vue';
 
 const defaultHeaderAttrs = {
-  thClass: '!gl-bg-white',
+  thClass: 'gl-bg-white!',
   thAttr: { 'data-testid': 'header' },
 };
 
@@ -72,6 +72,7 @@ export default {
       v-if="isEmpty"
       :title="__('Data is still calculating...')"
       :svg-path="noDataImagePath"
+      :svg-height="null"
     >
       <template #description>
         <p class="gl-mb-0">{{ __('It may be several days before you see feature usage data.') }}</p>
@@ -81,7 +82,7 @@ export default {
       </template>
     </gl-empty-state>
     <div v-else data-testid="devops-score-app">
-      <div class="gl-my-4 gl-text-gray-400" data-testid="devops-score-note-text">
+      <div class="gl-text-gray-400 gl-my-4" data-testid="devops-score-note-text">
         {{ titleHelperText }}
       </div>
       <gl-single-stat
@@ -103,7 +104,7 @@ export default {
         <template #cell(usage)="{ item }">
           <div data-testid="usageCol">
             <span>{{ item.usage }}</span>
-            <gl-badge :variant="item.scoreLevel.variant" class="gl-ml-1">{{
+            <gl-badge :variant="item.scoreLevel.variant" size="sm" class="gl-ml-1">{{
               item.scoreLevel.label
             }}</gl-badge>
           </div>

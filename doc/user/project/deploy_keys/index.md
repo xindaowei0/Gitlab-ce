@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 Use deploy keys to access repositories that are hosted in GitLab. In most cases, you use deploy keys
 to access a repository from an external host, like a build server or Continuous Integration (CI) server.
@@ -29,8 +29,8 @@ A deploy key has a defined scope when it is created:
 
 - **Project deploy key:** Access is limited to the selected project.
 - **Public deploy key:** Access can be granted to _any_ project in a GitLab instance. Access to each
-  project must be [granted](#grant-project-access-to-a-public-deploy-key) by a user with at least
-  the Maintainer role.
+    project must be [granted](#grant-project-access-to-a-public-deploy-key) by a user with at least
+    the Maintainer role.
 
 You cannot change a deploy key's scope after creating it.
 
@@ -46,7 +46,7 @@ permissions only applies for the current project.
 
 GitLab authorizes the creator of the deploy key if the Git-command triggers additional processes. For example:
 
-- When a deploy key is used to push a commit to a [protected branch](../repository/branches/protected.md),
+- When a deploy key is used to push a commit to a [protected branch](../protected_branches.md),
   the _creator_ of the deploy key must have access to the branch.
 - When a deploy key is used to push a commit that triggers a CI/CD pipeline, the _creator_ of the
   deploy key must have access to the CI/CD resources, including protected environments and secret
@@ -66,10 +66,10 @@ In addition:
 - When a deploy key is specified in a protected branch rule, the creator of the deploy key gains access to the protected branch, as well as to the deploy key itself.
 
 As with all sensitive information, you should ensure only those who need access to the secret can read it.
-For human interactions, use credentials tied to users such as Personal access tokens.
+For human interactions, use credentials tied to users such as Personal Access Tokens.
 
 To help detect a potential secret leak, you can use the
-[audit event](../../compliance/audit_event_schema.md#example-audit-event-payloads-for-git-over-ssh-events-with-deploy-key) feature.
+[Audit Event](../../../administration/audit_event_schema.md#example-audit-event-payloads-for-git-over-ssh-events-with-deploy-key) feature.
 
 ## View deploy keys
 
@@ -109,7 +109,7 @@ name and permissions. If the deploy key is enabled in more than one project, you
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** Self-managed, GitLab Dedicated
+**Offering:** Self-managed
 
 Prerequisites:
 
@@ -119,8 +119,8 @@ Prerequisites:
 
 To create a public deploy key:
 
-1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Deploy keys**.
+1. On the left sidebar, at the bottom, select **Admin Area**.
+1. Select **Deploy Keys**.
 1. Select **New deploy key**.
 1. Complete the fields.
    - Use a meaningful description for **Name**. For example, include the name of the external host
@@ -188,13 +188,13 @@ What happens to the deploy key when it is disabled depends on the following:
 ### Deploy key cannot push to a protected branch
 
 There are a few scenarios where a deploy key fails to push to a
-[protected branch](../repository/branches/protected.md).
+[protected branch](../protected_branches.md).
 
 - The owner associated to a deploy key does not have [membership](../members/index.md) to the project of the protected branch.
 - The owner associated to a deploy key has [project membership permissions](../../../user/permissions.md#project-members-permissions) lower than required to **View project code**.
 - The deploy key does not have [read-write permissions for the project](#edit-project-access-permissions-of-a-deploy-key).
 - The deploy key has been [revoked](#revoke-project-access-of-a-deploy-key).
-- **No one** is selected in [the **Allowed to push and merge** section](../repository/branches/protected.md#add-protection-to-existing-branches) of the protected branch.
+- **No one** is selected in [the **Allowed to push and merge** section](../protected_branches.md#add-protection-to-existing-branches) of the protected branch.
 
 All deploy keys are associated to an account. Since the permissions for an account can change, this might lead to scenarios where a deploy key that was working is suddenly unable to push to a protected branch.
 

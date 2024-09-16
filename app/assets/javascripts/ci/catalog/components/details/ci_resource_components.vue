@@ -1,22 +1,16 @@
 <script>
-import { GlEmptyState, GlIcon, GlLink, GlLoadingIcon, GlTableLite, GlTruncate } from '@gitlab/ui';
+import { GlButton, GlEmptyState, GlLoadingIcon, GlTableLite } from '@gitlab/ui';
 import { createAlert } from '~/alert';
 import { __, s__ } from '~/locale';
-import { helpPagePath } from '~/helpers/help_page_helper';
 import getCiCatalogResourceComponents from '../../graphql/queries/get_ci_catalog_resource_components.query.graphql';
 
 export default {
   components: {
+    GlButton,
     GlEmptyState,
-    GlIcon,
-    GlLink,
     GlLoadingIcon,
     GlTableLite,
-    GlTruncate,
   },
-  inputHelpLink: helpPagePath('ci/yaml/inputs', {
-    anchor: 'define-input-parameters-with-specinputs',
-  }),
   props: {
     resourcePath: {
       type: String,
@@ -37,7 +31,7 @@ export default {
         };
       },
       update(data) {
-        return data?.ciCatalogResource?.versions?.nodes[0].components?.nodes || [];
+        return data?.ciCatalogResource?.latestVersion?.components?.nodes || [];
       },
       error() {
         createAlert({ message: this.$options.i18n.fetchError });
@@ -59,37 +53,36 @@ export default {
       return `include:
   - component: ${componentPath}`;
     },
+    humanizeBoolean(bool) {
+      return bool ? __('Yes') : __('No');
+    },
   },
   fields: [
     {
       key: 'name',
-      label: s__('CiCatalogComponent|Name'),
+      label: s__('CiCatalogComponent|Parameters'),
+      thClass: 'gl-w-40p',
+    },
+    {
+      key: 'default',
+      label: s__('CiCatalogComponent|Default Value'),
+      thClass: 'gl-w-40p',
     },
     {
       key: 'required',
       label: s__('CiCatalogComponent|Mandatory'),
-    },
-    {
-      key: 'type',
-      label: s__('CiCatalogComponent|Type'),
-    },
-    {
-      key: 'description',
-      label: s__('CiCatalogComponent|Description'),
-    },
-    {
-      key: 'default',
-      label: s__('CiCatalogComponent|Default'),
+      thClass: 'gl-w-20p',
     },
   ],
   i18n: {
+    copyText: __('Copy value'),
+    copyAriaText: __('Copy to clipboard'),
     emptyStateTitle: s__('CiCatalogComponent|Component details not available'),
     emptyStateDesc: s__(
       'CiCatalogComponent|This tab displays auto-collected information about the components in the repository, but no information was found.',
     ),
-    fetchError: s__("CiCatalogComponent|There was an error fetching this resource's components"),
     inputTitle: s__('CiCatalogComponent|Inputs'),
-    learnMore: __('Learn more'),
+    fetchError: s__("CiCatalogComponent|There was an error fetching this resource's components"),
   },
 };
 </script>
@@ -109,38 +102,30 @@ export default {
         class="gl-mb-8"
         data-testid="component-section"
       >
-        <h3 class="gl-mt-0 gl-text-size-h2" data-testid="component-name">
-          {{ component.name }}
-        </h3>
-        <pre
-          data-testid="copy-to-clipboard"
-          class="code highlight js-syntax-highlight language-yaml"
-          lang="yaml"
-        ><code>{{
-          generateSnippet(component.includePath)
-        }}</code></pre>
-        <div class="gl-mt-5">
-          <div class="gl-mb-4 gl-flex gl-gap-2">
-            <b> {{ $options.i18n.inputTitle }}</b>
-            <gl-link
-              :title="$options.i18n.learnMore"
-              :href="$options.inputHelpLink"
-              target="_blank"
-            >
-              <gl-icon name="question-o" :size="14" />
-            </gl-link>
+        <h3 class="gl-font-size-h2" data-testid="component-name">{{ component.name }}</h3>
+        <div class="gl-display-flex">
+          <pre
+            class="gl-w-85p gl-py-4 gl-display-flex gl-justify-content-space-between gl-m-0 gl-border-r-none"
+          ><span>{{ generateSnippet(component.includePath) }}</span>
+        </pre>
+          <div class="gl--flex-center gl-bg-gray-10 gl-border gl-border-l-none">
+            <gl-button
+              class="gl-p-4! gl-mr-3!"
+              category="tertiary"
+              icon="copy-to-clipboard"
+              size="small"
+              :title="$options.i18n.copyText"
+              :data-clipboard-text="generateSnippet(component.includePath)"
+              data-testid="copy-to-clipboard"
+              :aria-label="$options.i18n.copyAriaText"
+            />
           </div>
+        </div>
+        <div class="gl-mt-5">
+          <b class="gl-display-block gl-mb-4"> {{ $options.i18n.inputTitle }}</b>
           <gl-table-lite :items="component.inputs" :fields="$options.fields">
-            <template #cell(name)="{ item }">
-              <code v-if="item.name">{{ item.name }}</code>
-            </template>
-            <template #cell(type)="{ item }">
-              {{ item.type.toLowerCase() }}
-            </template>
-            <template #cell(default)="{ item }">
-              <code v-if="item.default">
-                <gl-truncate :text="item.default" position="end" class="gl-max-w-34" with-tooltip />
-              </code>
+            <template #cell(required)="{ item }">
+              {{ humanizeBoolean(item.required) }}
             </template>
           </gl-table-lite>
         </div>

@@ -21,8 +21,8 @@ RSpec.describe 'ClickHouse::Client', :click_house, feature_category: :database d
       let_it_be(:group) { create(:group) }
       let_it_be(:project) { create(:project) }
 
-      let_it_be(:author1) { create(:user, developer_of: project) }
-      let_it_be(:author2) { create(:user, developer_of: project) }
+      let_it_be(:author1) { create(:user).tap { |u| project.add_developer(u) } }
+      let_it_be(:author2) { create(:user).tap { |u| project.add_developer(u) } }
 
       let_it_be(:issue1) { create(:issue, project: project) }
       let_it_be(:issue2) { create(:issue, project: project) }
@@ -35,12 +35,12 @@ RSpec.describe 'ClickHouse::Client', :click_house, feature_category: :database d
       let(:events) { [event1, event2, event3] }
 
       def format_row(event)
-        path = event.project.reload.project_namespace.traversal_path
+        path = event.project.reload.project_namespace.traversal_ids.join('/')
 
         action = Event.actions[event.action]
         [
           event.id,
-          "'#{path}'",
+          "'#{path}/'",
           event.author_id,
           event.target_id,
           "'#{event.target_type}'",
@@ -52,7 +52,7 @@ RSpec.describe 'ClickHouse::Client', :click_house, feature_category: :database d
 
       describe 'RSpec hooks' do
         it 'ensures that tables are empty' do
-          results = ClickHouse::Client.select('SELECT * FROM events FINAL', :main)
+          results = ClickHouse::Client.select('SELECT * FROM FINAL events', :main)
           expect(results).to be_empty
         end
 

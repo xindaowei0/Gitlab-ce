@@ -4,7 +4,7 @@ import createMockApollo from 'helpers/mock_apollo_helper';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import { setHTMLFixture } from 'helpers/fixtures';
 import SourceViewer from '~/vue_shared/components/source_viewer/source_viewer.vue';
-import Chunk from '~/vue_shared/components/source_viewer/components/chunk.vue';
+import Chunk from '~/vue_shared/components/source_viewer/components/chunk_new.vue';
 import {
   EVENT_ACTION,
   EVENT_LABEL_VIEWER,
@@ -23,7 +23,6 @@ import {
   BLOB_DATA_MOCK,
   CHUNK_1,
   CHUNK_2,
-  CHUNK_3,
   LANGUAGE_MOCK,
   BLAME_DATA_QUERY_RESPONSE_MOCK,
   SOURCE_CODE_CONTENT_MOCK,
@@ -81,12 +80,6 @@ describe('Source Viewer component', () => {
 
   it('instantiates the lineHighlighter class', () => {
     expect(LineHighlighter).toHaveBeenCalled();
-  });
-
-  describe('when mounted', () => {
-    it('should highlight the hash', () => {
-      expect(lineHighlighter.highlightHash).toHaveBeenCalledWith(hash);
-    });
   });
 
   describe('event tracking', () => {
@@ -174,10 +167,7 @@ describe('Source Viewer component', () => {
   });
 
   describe('hash highlighting', () => {
-    it('calls highlightHash with expected parameter once the watcher for chunks is triggered', async () => {
-      // manually setting the value here to trigger the watch
-      await wrapper.setProps({ chunks: [CHUNK_1, CHUNK_2, CHUNK_3] });
-      await nextTick();
+    it('calls highlightHash with expected parameter', () => {
       expect(lineHighlighter.highlightHash).toHaveBeenCalledWith(hash);
     });
   });

@@ -8,7 +8,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab-foss/-/issues/45512) in GitLab 11.2. Requires GitLab Runner 11.2 and above.
 
 [kaniko](https://github.com/GoogleContainerTools/kaniko) is a tool to build
 container images from a Dockerfile, inside a container or Kubernetes cluster.
@@ -26,7 +28,7 @@ method:
 To use kaniko with GitLab, [a runner](https://docs.gitlab.com/runner/) with one
 of the following executors is required:
 
-- [Kubernetes](https://docs.gitlab.com/runner/executors/kubernetes/index.html).
+- [Kubernetes](https://docs.gitlab.com/runner/executors/kubernetes.html).
 - [Docker](https://docs.gitlab.com/runner/executors/docker.html).
 - [Docker Machine](https://docs.gitlab.com/runner/executors/docker_machine.html).
 
@@ -59,7 +61,7 @@ project's container registry while tagging it with the Git tag:
 build:
   stage: build
   image:
-    name: gcr.io/kaniko-project/executor:v1.23.2-debug
+    name: gcr.io/kaniko-project/executor:v1.14.0-debug
     entrypoint: [""]
   script:
     - /kaniko/executor
@@ -97,7 +99,7 @@ build:
     https_proxy: <your-proxy>
     no_proxy: <your-no-proxy>
   image:
-    name: gcr.io/kaniko-project/executor:v1.23.2-debug
+    name: gcr.io/kaniko-project/executor:v1.14.0-debug
     entrypoint: [""]
   script:
     - /kaniko/executor
@@ -147,7 +149,7 @@ video is a walkthrough of the [Kaniko Docker Build](https://gitlab.com/guided-ex
 Guided Exploration project pipeline. It was tested on:
 
 - [GitLab.com instance runners](../runners/index.md)
-- [The Kubernetes runner executor](https://docs.gitlab.com/runner/executors/kubernetes/index.html)
+- [The Kubernetes runner executor](https://docs.gitlab.com/runner/executors/kubernetes.html)
 
 The example can be copied to your own group or instance for testing. More details
 on what other GitLab CI patterns are demonstrated are available at the project page.
@@ -160,9 +162,9 @@ If you receive this error, it might be due to an outside proxy. Setting the `htt
 and `https_proxy` [environment variables](../../administration/packages/container_registry.md#running-the-docker-daemon-with-a-proxy)
 can fix the problem.
 
-### Error: kaniko should only be run inside of a container
+### Error: `kaniko should only be run inside of a container, run with the --force flag if you are sure you want to continue`
 
-There is a known incompatibility introduced by Docker Engine 20.10
+There is a known incompatibility introduced by Docker Engine 20.10.
 
 When the host uses Docker Engine 20.10 or newer, then the `gcr.io/kaniko-project/executor:debug` image in a version
 older than v1.9.0 does not work as expected.
@@ -174,9 +176,9 @@ kaniko should only be run inside of a container, run with the --force flag if yo
 ```
 
 To resolve this issue, update the `gcr.io/kaniko-project/executor:debug` container to version at least v1.9.0,
-for example `gcr.io/kaniko-project/executor:v1.23.2-debug`.
+for example `gcr.io/kaniko-project/executor:v1.14.0-debug`.
 
-The opposite configuration (`gcr.io/kaniko-project/executor:v1.23.2-debug` image and Docker Engine
+The opposite configuration (`gcr.io/kaniko-project/executor:v1.14.0-debug` image and Docker Engine
 on the host in version 19.06.x or older) works without problems. For the best strategy, you should
 frequently test and update job environment versions to the newest. This brings new features, improved
 security and - for this specific case - makes the upgrade on underlying Docker Engine on the runner's

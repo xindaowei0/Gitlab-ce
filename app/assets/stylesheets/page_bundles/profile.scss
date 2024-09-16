@@ -1,9 +1,6 @@
 @import 'mixins_and_variables_and_functions';
 @import 'framework/mixins';
 
-$profile-grid-gap: 2rem;
-$profile-grid-flex: 1fr;
-
 .edit-user {
   .emoji-menu-toggle-button {
     @include emoji-menu-toggle-button;
@@ -37,11 +34,12 @@ $profile-grid-flex: 1fr;
   max-width: 864px;
 }
 
-.user-profile-activity {
-  &:not(:last-child)::before {
-    @include vertical-line(16px, 10px);
-    height: 100%;
-    @apply gl-bg-strong;
+.user-profile-image {
+  .gl-avatar {
+    @include media-breakpoint-up(md) {
+      height: 6.5rem;
+      width: 6.5rem;
+    }
   }
 }
 
@@ -56,10 +54,15 @@ $profile-grid-flex: 1fr;
   }
 }
 
+// Limits the width of the user bio for readability.
+.profile-user-bio {
+  max-width: 600px;
+}
+
 .profile-readme-wrapper .read-more-trigger {
   bottom: 0;
-  left: 0;
-  right: 0;
+  left: 1px;
+  right: 1px;
 }
 
 .user-calendar-activities {
@@ -76,25 +79,7 @@ $profile-grid-flex: 1fr;
 }
 
 .user-profile {
-  position: relative;
-
-  // Home panel show profile sidebar
-  // information on top
-  @include media-breakpoint-down(md) {
-    display: flex;
-    flex-direction: column;
-
-    .user-profile-sidebar {
-      order: -1;
-      flex-basis: 100%;
-    }
-  }
-
   @include media-breakpoint-up(lg) {
-    display: grid;
-    grid-template-columns: $profile-grid-flex;
-    gap: $profile-grid-gap;
-
     .profile-header {
       position: sticky;
       top: $calc-application-header-height;
@@ -103,12 +88,61 @@ $profile-grid-flex: 1fr;
     }
   }
 
+  .user-profile-nav {
+    font-size: 0;
+  }
+
+  .fade-right {
+    right: 0;
+  }
+
+  .fade-left {
+    left: 0;
+  }
+
   .activities-block {
-    // stylelint-disable-next-line gitlab/no-gl-class
+    .event-item {
+      padding-left: 40px;
+    }
+
     .gl-label-scoped {
       --label-inset-border: inset 0 0 0 1px currentColor;
     }
   }
+
+  @include media-breakpoint-down(xs) {
+    .user-profile-nav {
+      a {
+        margin-right: 0;
+      }
+    }
+
+    .activities-block {
+      .event-item {
+        padding-left: 0;
+      }
+    }
+  }
+}
+
+.linkedin-icon {
+  color: $linkedin;
+}
+
+.skype-icon {
+  color: $skype;
+}
+
+.x-icon {
+  color: var(--gl-text-color, $gl-text-color);
+}
+
+.discord-icon {
+  color: $discord;
+}
+
+.mastodon-icon {
+  color: $mastodon;
 }
 
 .key-created-at {
@@ -140,73 +174,44 @@ $profile-grid-flex: 1fr;
   }
 }
 
-.user-profile-with-sidebar {
-  z-index: 2;
+.user-profile {
+  position: relative;
 
   @include media-breakpoint-up(lg) {
     display: grid;
-    grid-template-columns: $profile-grid-flex $right-sidebar-width;
-    gap: $profile-grid-gap;
+    grid-template-columns: 1fr $right-sidebar-width;
+    gap: 2rem;
   }
 }
 
+.user-profile-sidebar {
+  z-index: 2;
+}
 
 .user-profile-sidebar,
 .user-profile-content {
   min-width: 1px; // grid overflow fix
 }
 
-.provider-btn-group {
-  display: inline-block;
-  margin-right: 10px;
-  margin-bottom: 10px;
-  border: 1px solid $border-color;
-  border-radius: 3px;
-
-  &:last-child {
-    margin-right: 0;
-    margin-bottom: 0;
-  }
-}
-
-.social-provider-btn-image {
-  > img {
-    width: 16px;
-    vertical-align: inherit;
-  }
-}
-
-.provider-btn-image {
-  display: inline-block;
-  padding: 5px 10px;
-  border-right: 1px solid $border-color;
-
-  > img {
-    width: 20px;
-  }
-}
-
-.provider-btn {
-  display: inline-block;
-  padding: 5px 10px;
-  margin-left: -3px;
-  line-height: 22px;
-  background-color: var(--gl-gray-10);
-}
-
-.user-activity-content {
-  position: relative;
-
-  .system-note-image {
+// Home panel show profile sidebar
+// information on top
+.user-profile {
+  @include media-breakpoint-down(md) {
     display: flex;
-    justify-content: center;
-    align-items: center;
-    top: 14px;
-    width: 22px;
-    height: 22px;
+    flex-direction: column;
 
-    svg {
-      fill: $gray-600 !important;
+    .user-overview-page.active {
+      display: flex;
+      flex-wrap: wrap;
+
+      .user-profile-content {
+        flex-basis: 100%;
+      }
+    }
+
+    .user-profile-sidebar {
+      order: -1;
+      flex-basis: 100%;
     }
   }
 }

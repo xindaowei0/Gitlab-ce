@@ -12,43 +12,34 @@ module Ml
 
     def execute
       ApplicationRecord.transaction do
-        experiment_result = Ml::CreateExperimentService.new(@project, experiment_name, @user).execute
-
-        next experiment_result if experiment_result.error?
-
         model = Ml::Model.new(
           project: @project,
           name: @name,
           user: @user,
           description: @description,
-          default_experiment: experiment_result.payload
+          default_experiment: default_experiment
         )
 
         model.save
 
-        next error(model.errors.full_messages) unless model.persisted?
+        if model.persisted?
+          add_metadata(model, @metadata)
 
-        Gitlab::InternalEvents.track_event(
-          'model_registry_ml_model_created',
-          project: @project,
-          user: @user
-        )
+          Gitlab::InternalEvents.track_event(
+            'model_registry_ml_model_created',
+            project: @project,
+            user: @user
+          )
+        end
 
-        add_metadata(model, @metadata)
-        audit_creation_event(model)
-
-        success(model)
+        model
       end
     end
 
     private
 
-    def success(model)
-      ServiceResponse.success(payload: model)
-    end
-
-    def error(reason)
-      ServiceResponse.error(message: reason)
+    def default_experiment
+      @default_experiment ||= Ml::FindOrCreateExperimentService.new(@project, @name).execute
     end
 
     def add_metadata(model, metadata_key_value)
@@ -65,22 +56,6 @@ module Ml
       entities.each do |entry|
         ::Ml::ModelMetadata.create!(entry)
       end
-    end
-
-    def experiment_name
-      Ml::Model.prefixed_experiment(@name)
-    end
-
-    def audit_creation_event(model)
-      audit_context = {
-        name: 'ml_model_created',
-        author: @user,
-        scope: @project,
-        target: model,
-        message: "MlModel #{model.name} created"
-      }
-
-      ::Gitlab::Audit::Auditor.audit(audit_context)
     end
   end
 end

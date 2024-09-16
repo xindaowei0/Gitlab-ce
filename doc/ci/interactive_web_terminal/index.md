@@ -8,7 +8,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab-foss/-/issues/50144) in GitLab 11.3.
 
 Interactive web terminals give the user access to a terminal in GitLab for
 running one-off commands for their CI pipeline. You can think of it like a method for
@@ -64,7 +66,7 @@ would be helpful if one can have a shell to aid debugging. When a job is
 running, on the right panel you can see a button `debug` that opens the terminal
 for the current job. Only the person who started a job can debug it.
 
-![Example of job running with terminal available](img/interactive_web_terminal_running_job_v17_3.png)
+![Example of job running with terminal available](img/interactive_web_terminal_running_job.png)
 
 When selected, a new tab opens to the terminal page where you can access
 the terminal and type commands like in a standard shell.

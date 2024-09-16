@@ -125,54 +125,11 @@ back into Sidekiq to be retried.
   This makes it safe for other domains to subscribe to events without affecting the performance of the
   main business transaction.
 
-## EventStore disadvantages
-
-- `EventStore` is built on top of Sidekiq.
-  Although Sidekiq workers support retries and exponential backoff,
-  there are instances when a worker exceeds a retry limit and Sidekiq jobs are
-  lost. Also, as part of incidents, and disaster recovery, Sidekiq jobs may be
-  dropped. Although many important GitLab features rely on the assumption of durability in Sidekiq, this may not be acceptable for some critical data integrity features. If you need to be sure
-  the work is done eventually you may need to implement a queuing mechanism in
-  Postgres where the jobs are picked up by Sidekiq cron workers. You can see
-  examples of this approach in `::LooseForeignKeys::CleanupWorker` and
-  `::BatchedGitRefUpdates::ProjectCleanupWorker`. Typically a partitioned
-  table is created and you insert data which is then processed later by a cron
-  worker and marked as `processed` in the database after doing some work.
-  There are also strategies for implementing reliable queues in Redis such as that used in `::Elastic::ProcessBookkeepingService`. If you are introducing new patterns for queueing in the codebase you will want to seek advice from maintainers early in the process.
-- Alternatively, consider not using `EventStore` if the logic needs to be
-  processed as part of the main business transaction, and is not a
-  side-effect.
-- Sidekiq workers aren't limited by default but you should consider configuring a
-  [concurrency limit](sidekiq/worker_attributes.md#concurrency-limit) if there is a risk of saturating shared resources.
-
 ## Define an event
 
-An `Event` object represents a domain event that occurred in a [bounded context](https://gitlab.com/gitlab-org/gitlab/-/blob/master/config/bounded_contexts.yml).
-Producers can notify other bounded contexts about something that happened by publishing events, so that they can react to it. An event should be named `<domain_object><action>Event`, where the `action` is in past tense, e.g. `ReviewerAddedEvent` instead of `AddReviewerEvent`. The `domain_object` may be elided when it is obvious based on the bounded context, e.g. `MergeRequest::ApprovedEvent` instead of `MergeRequest::MergeRequestApprovedEvent`.
-
-### Guidance for good events
-
-Events are a public interface, just like an API or a UI. Collaborate with your
-product and design counterparts to ensure new events will address the needs of
-subscribers. Whenever possible, new events should strive to meet the following
-principles:
-
-- **Semantic**: Events should describe what occurred within the bounded context, _not_ the intended
-  action for subscribers.
-- **Specific**: Events should be narrowly defined without being overly precise. This minimizes the
-  amount of event filtering that subscribers have to perform, as well as the number of unique events
-  to which they need to subscribe. Consider using properties to communicate additional information.
-- **Scoped**: Events should be scoped to their bounded context. Avoid publishing events about domain objects that are not contained by your bounded context.
-
-#### Examples
-
-| Principle | Good | Bad |
-| --- | --- | --- |
-| Semantic | `MergeRequest::ApprovedEvent` | `MergeRequest::NotifyAuthorEvent` |
-| Specific | `MergeRequest::ReviewerAddedEvent` | &bull;&nbsp;`MergeRequest::ChangedEvent` <br> &bull;&nbsp;`MergeRequest::CodeownerAddedAsReviewerEvent` |
-| Scoped | `MergeRequest::CreatedEvent` | `Project::MergeRequestCreatedEvent` |
-
-### Creating the event schema
+An `Event` object represents a domain event that occurred in a bounded context.
+Notify other bounded contexts about something
+that happened by publishing events, so that they can react to it.
 
 Define new event classes under `app/events/<namespace>/` with a name representing something that happened in the past:
 
@@ -302,21 +259,13 @@ end
 To subscribe the worker to a specific event in `lib/gitlab/event_store.rb`,
 add a line like this to the `Gitlab::EventStore.configure!` method:
 
-NOTE:
-New workers should be introduced with a feature flag in order to
-[ensure compatibility with canary deployments](sidekiq/compatibility_across_updates.md#adding-new-workers).
-
 ```ruby
 module Gitlab
   module EventStore
     def self.configure!(store)
       # ...
 
-      store.subscribe ::Sbom::ProcessTransferEventsWorker, to: ::Projects::ProjectTransferedEvent,
-        if: ->(event) do
-          actor = ::Project.actor_from_id(event.data[:project_id])
-          Feature.enabled?(:sync_project_archival_status_to_sbom_occurrences, actor)
-        end
+      store.subscribe ::MergeRequests::UpdateHeadPipelineWorker, to: ::Ci::PipelineCreatedEvent
 
       # ...
     end
@@ -329,6 +278,10 @@ declaring the subscription in `ee/lib/ee/gitlab/event_store.rb`.
 
 Subscriptions are stored in memory when the Rails app is loaded and they are immediately frozen.
 It's not possible to modify subscriptions at runtime.
+
+NOTE:
+Before creating a subscription, make sure that the worker is already deployed to GitLab.com as the
+newly introduced workers are [not compatible with canary deployments](sidekiq/compatibility_across_updates.md#adding-new-workers).
 
 ### Conditional dispatch of events
 

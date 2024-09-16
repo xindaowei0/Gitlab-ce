@@ -25,8 +25,6 @@ RSpec.describe Packages::TerraformModule::CreatePackageService, feature_category
   describe '#execute' do
     shared_examples 'creating a package' do
       it 'creates a package' do
-        expect(::Packages::TerraformModule::ProcessPackageFileWorker).to receive(:perform_async).once
-
         expect { subject }
           .to change { ::Packages::Package.count }.by(1)
           .and change { ::Packages::Package.terraform_module.count }.by(1)
@@ -135,13 +133,6 @@ RSpec.describe Packages::TerraformModule::CreatePackageService, feature_category
 
       it { expect(subject[:reason]).to eq :bad_request }
       it { expect(subject[:message]).to eq 'Version is empty.' }
-    end
-
-    context 'with invalid name' do
-      let(:overrides) { { module_name: 'foo@bar' } }
-
-      it { expect(subject[:reason]).to eq :unprocessable_entity }
-      it { expect(subject[:message]).to eq 'Validation failed: Name is invalid' }
     end
   end
 end

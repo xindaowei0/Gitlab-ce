@@ -42,15 +42,15 @@ export default {
       'resolvableDiscussionsCount',
       'unresolvedDiscussionsCount',
       'allResolvableDiscussions',
-      'allVisibleDiscussionsExpanded',
     ]),
     allResolved() {
       return this.unresolvedDiscussionsCount === 0;
     },
+    allExpanded() {
+      return this.allResolvableDiscussions.every((discussion) => discussion.expanded);
+    },
     toggleThreadsLabel() {
-      return !this.allVisibleDiscussionsExpanded
-        ? __('Show all comments')
-        : __('Hide all comments');
+      return this.allExpanded ? __('Collapse all threads') : __('Expand all threads');
     },
     nextUnresolvedDiscussionShortcutKey() {
       return shouldDisableShortcuts() ? null : keysFor(MR_NEXT_UNRESOLVED_DISCUSSION)[0];
@@ -85,7 +85,7 @@ export default {
       const options = [
         {
           text: this.toggleThreadsLabel,
-          action: this.toggleAllVisibleDiscussions,
+          action: this.handleExpandDiscussions,
           extraAttrs: {
             'data-testid': 'toggle-all-discussions-btn',
           },
@@ -109,7 +109,13 @@ export default {
     },
   },
   methods: {
-    ...mapActions(['toggleAllVisibleDiscussions']),
+    ...mapActions(['setExpandDiscussions']),
+    handleExpandDiscussions() {
+      this.setExpandDiscussions({
+        discussionIds: this.allResolvableDiscussions.map((discussion) => discussion.id),
+        expanded: !this.allExpanded,
+      });
+    },
   },
 };
 </script>
@@ -119,10 +125,10 @@ export default {
     v-if="resolvableDiscussionsCount > 0"
     id="discussionCounter"
     ref="discussionCounter"
-    class="discussions-counter gl-flex"
+    class="gl-display-flex discussions-counter"
   >
     <div
-      class="gl-flex gl-min-h-7 gl-items-center gl-rounded-base gl-pl-4"
+      class="gl-display-flex gl-align-items-center gl-pl-4 gl-rounded-base gl-min-h-7"
       :class="{
         'gl-bg-orange-50': blocksMerge && !allResolved,
         'gl-bg-gray-50': !blocksMerge || allResolved,
@@ -138,12 +144,12 @@ export default {
           icon="ellipsis_v"
           size="small"
           category="tertiary"
-          placement="bottom-end"
+          placement="right"
           no-caret
           :title="__('Thread options')"
           :aria-label="__('Thread options')"
           toggle-class="btn-icon"
-          class="gl-ml-3 gl-h-full !gl-rounded-base !gl-pt-0"
+          class="gl-rounded-base! gl-pt-0! gl-h-full gl-ml-3"
           :items="threadOptions"
         />
       </template>
@@ -154,7 +160,7 @@ export default {
             v-gl-tooltip.html="previousUnresolvedDiscussionTooltip"
             :aria-label="previousUnresolvedDiscussionTitle"
             :aria-keyshortcuts="previousUnresolvedDiscussionShortcutKey"
-            class="discussion-previous-btn !gl-rounded-base !gl-px-2"
+            class="discussion-previous-btn gl-rounded-base! gl-px-2!"
             data-track-action="click_button"
             data-track-label="mr_previous_unresolved_thread"
             data-track-property="click_previous_unresolved_thread_top"
@@ -166,7 +172,7 @@ export default {
             v-gl-tooltip.html="nextUnresolvedDiscussionTooltip"
             :aria-label="nextUnresolvedDiscussionTitle"
             :aria-keyshortcuts="nextUnresolvedDiscussionShortcutKey"
-            class="discussion-next-btn !gl-rounded-base !gl-px-2"
+            class="discussion-next-btn gl-rounded-base! gl-px-2!"
             data-track-action="click_button"
             data-track-label="mr_next_unresolved_thread"
             data-track-property="click_next_unresolved_thread_top"
@@ -179,12 +185,12 @@ export default {
             icon="ellipsis_v"
             size="small"
             category="tertiary"
-            placement="bottom-end"
+            placement="right"
             no-caret
             :title="__('Thread options')"
             :aria-label="__('Thread options')"
             toggle-class="btn-icon"
-            class="!gl-rounded-base !gl-pt-0"
+            class="gl-rounded-base! gl-pt-0!"
             :items="threadOptions"
           />
         </gl-button-group>

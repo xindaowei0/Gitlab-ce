@@ -8,19 +8,13 @@ source scripts/packages/helpers.sh
 export CURL_TOKEN_HEADER="${CURL_TOKEN_HEADER:-"JOB-TOKEN"}"
 
 export GITLAB_COM_CANONICAL_PROJECT_ID="278964" # https://gitlab.com/gitlab-org/gitlab
-export GITLAB_COM_CANONICAL_FOSS_PROJECT_ID="13083" # https://gitlab.com/gitlab-org/gitlab-foss
 export JIHULAB_COM_CANONICAL_PROJECT_ID="13953" # https://jihulab.com/gitlab-cn/gitlab
 export CANONICAL_PROJECT_ID="${GITLAB_COM_CANONICAL_PROJECT_ID}"
 
 # By default, we only want to store/retrieve packages from GitLab.com...
 export API_V4_URL="https://gitlab.com/api/v4"
 
-# If it's a FOSS repository, it needs to use FOSS package registry
-if [[ ! -d "ee/" ]]; then
-  export CANONICAL_PROJECT_ID="${GITLAB_COM_CANONICAL_FOSS_PROJECT_ID}"
-fi
-
-# If it's in the JiHu project, it needs to use its own package registry
+# Unless we're in the JiHu project, which needs to use its own package registry
 if [[ "${CI_SERVER_HOST}" = "jihulab.com" ]]; then
   export API_V4_URL="${CI_API_V4_URL}"
   export CANONICAL_PROJECT_ID="${JIHULAB_COM_CANONICAL_PROJECT_ID}"
@@ -46,11 +40,6 @@ export GITLAB_WORKHORSE_PACKAGE_FILES_LIST="${GITLAB_WORKHORSE_BINARIES_LIST} WO
 export GITLAB_WORKHORSE_TREE=${GITLAB_WORKHORSE_TREE:-$(git rev-parse HEAD:workhorse)}
 export GITLAB_WORKHORSE_PACKAGE="workhorse-${GITLAB_WORKHORSE_TREE}.tar.gz"
 export GITLAB_WORKHORSE_PACKAGE_URL="${API_PACKAGES_BASE_URL}/${GITLAB_WORKHORSE_FOLDER}/${GITLAB_WORKHORSE_TREE}/${GITLAB_WORKHORSE_PACKAGE}"
-
-# Graphql Schema dump constants
-export GRAPHQL_SCHEMA_PACKAGE="graphql-schema.tar.gz"
-export GRAPHQL_SCHEMA_PATH="tmp/tests/graphql/"
-export GRAPHQL_SCHEMA_PACKAGE_URL="${API_PACKAGES_BASE_URL}/graphql-schema/master/${GRAPHQL_SCHEMA_PACKAGE}"
 
 # Assets constants
 export GITLAB_ASSETS_PATHS_LIST="cached-assets-hash.txt app/assets/javascripts/locale/**/app.js public/assets/"
@@ -100,12 +89,6 @@ function select_gitlab_workhorse_essentials() {
 
   # Move the temp folder to its final destination
   mv ${tmp_path} ${TMP_TEST_FOLDER}
-}
-
-function strip_executable_binaries() {
-  local path="$1"
-
-  find "$path" -executable -type f ! -size 0 -print0 | xargs -0 grep -IL . | xargs strip || true
 }
 
 # Assets functions
@@ -177,11 +160,6 @@ function check_fixtures_reuse() {
 
 function create_fixtures_package() {
   create_package "${FIXTURES_PACKAGE}" "${FIXTURES_PATH}"
-}
-
-function create_and_upload_graphql_schema_package() {
-  create_package "${GRAPHQL_SCHEMA_PACKAGE}" "${GRAPHQL_SCHEMA_PATH}"
-  upload_package "${GRAPHQL_SCHEMA_PACKAGE}" "${GRAPHQL_SCHEMA_PACKAGE_URL}"
 }
 
 function download_and_extract_fixtures() {

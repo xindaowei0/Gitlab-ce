@@ -182,10 +182,6 @@ FactoryBot.define do
       accessibility { 'public' }
     end
 
-    trait :none do
-      accessibility { 'none' }
-    end
-
     trait :accessibility do
       file_type { :accessibility }
       file_format { :raw }
@@ -223,16 +219,6 @@ FactoryBot.define do
       after(:build) do |artifact, evaluator|
         artifact.file = fixture_file_upload(
           Rails.root.join('spec/fixtures/cobertura/coverage.xml.gz'), 'application/x-gzip')
-      end
-    end
-
-    trait :jacoco do
-      file_type { :jacoco }
-      file_format { :gzip }
-
-      after(:build) do |artifact, evaluator|
-        artifact.file = fixture_file_upload(
-          Rails.root.join('spec/fixtures/jacoco/coverage.xml.gz'), 'application/x-gzip')
       end
     end
 

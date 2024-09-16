@@ -18,11 +18,7 @@ export default {
     MarkdownEditor,
   },
   mixins: [InternalEvents.mixin()],
-  inject: {
-    namespaceId: { default: undefined },
-    createMutation: { required: true },
-    updateMutation: { required: true },
-  },
+  inject: ['createMutation', 'updateMutation'],
   props: {
     id: {
       type: String,
@@ -97,7 +93,6 @@ export default {
         .mutate({
           mutation: this.id ? this.updateMutation : this.createMutation,
           variables: {
-            namespaceId: this.namespaceId,
             id: this.id,
             name: this.updateCommentTemplate.name,
             content: this.updateCommentTemplate.content,
@@ -169,7 +164,7 @@ export default {
       :state="isContentValid"
       :invalid-feedback="__('Please enter the comment template content.')"
       data-testid="comment-template-content-form-group"
-      class="lg:gl-max-w-8/10"
+      class="gl-lg-max-w-80p"
     >
       <markdown-editor
         v-model="updateCommentTemplate.content"
@@ -185,17 +180,15 @@ export default {
         @keydown.ctrl.enter="onSubmit"
       />
     </gl-form-group>
-    <div class="gl-flex gl-gap-3">
-      <gl-button
-        variant="confirm"
-        class="js-no-auto-disable"
-        type="submit"
-        :loading="saving"
-        data-testid="comment-template-form-submit-btn"
-      >
-        {{ __('Save') }}
-      </gl-button>
-      <gl-button @click="onCancel">{{ __('Cancel') }}</gl-button>
-    </div>
+    <gl-button
+      variant="confirm"
+      class="gl-mr-3 js-no-auto-disable"
+      type="submit"
+      :loading="saving"
+      data-testid="comment-template-form-submit-btn"
+    >
+      {{ __('Save') }}
+    </gl-button>
+    <gl-button @click="onCancel">{{ __('Cancel') }}</gl-button>
   </gl-form>
 </template>

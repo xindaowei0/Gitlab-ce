@@ -15,8 +15,19 @@ module MembershipActions
       .new(current_user, update_params)
       .execute(member)
 
+    member = result[:members].first
+
+    member_data = if member.expires?
+                    {
+                      expires_soon: member.expires_soon?,
+                      expires_at_formatted: member.expires_at.to_time.in_time_zone.to_fs(:medium)
+                    }
+                  else
+                    {}
+                  end
+
     if result[:status] == :success
-      render json: update_success_response(result)
+      render json: member_data
     else
       render json: { message: result[:message] }, status: :unprocessable_entity
     end
@@ -150,9 +161,14 @@ module MembershipActions
     when 'exclude'
       [:direct]
     when 'only'
-      [:inherited].concat(shared_members_relations)
+      [:inherited]
     else
-      [:inherited, :direct].concat(shared_members_relations)
+      if Feature.enabled?(:webui_members_inherited_users, current_user)
+        project_relations = [:invited_groups, :shared_into_ancestors]
+        [:inherited, :direct, :shared_from_groups, *(project_relations if params[:project_id])]
+      else
+        [:inherited, :direct]
+      end
     end
   end
 
@@ -163,34 +179,11 @@ module MembershipActions
   end
 
   def already_a_member!
-    member = members.with_user(current_user)
-    if member.present?
-      redirect_to polymorphic_path(membershipable), notice: _('You already have access.')
-    else
-      requester = requesters.with_user(current_user)
-      return unless requester.present?
+    member = members_and_requesters.find_by(user_id: current_user.id) # rubocop: disable CodeReuse/ActiveRecord
+    return if member.nil?
 
-      redirect_to polymorphic_path(membershipable), notice: _('You have already requested access.')
-    end
-  end
-
-  private
-
-  def update_success_response(result)
-    member = result[:members].first
-    if member.expires?
-      {
-        expires_soon: member.expires_soon?,
-        expires_at_formatted: member.expires_at.to_time.in_time_zone.to_fs(:medium)
-      }
-    else
-      {}
-    end
-  end
-
-  def shared_members_relations
-    project_relations = [:invited_groups, :shared_into_ancestors]
-    [:shared_from_groups, *(project_relations if params[:project_id])]
+    message = member.request? ? _('You have already requested access.') : _('You already have access.')
+    redirect_to polymorphic_path(membershipable), notice: message
   end
 end
 

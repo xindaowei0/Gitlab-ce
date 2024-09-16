@@ -60,7 +60,6 @@
   }
 
   .dark-mode-override {
-    // stylelint-disable-next-line gitlab/no-gl-class
     .gl-dark & {
       background-color: $white;
     }
@@ -79,7 +78,7 @@
       border-bottom: 2px solid $gray-200;
       position: absolute;
       right: -4px;
-      top: 12px;
+      top: 11px;
       width: 4px;
     }
   }

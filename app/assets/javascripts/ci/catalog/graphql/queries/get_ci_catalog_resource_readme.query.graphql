@@ -1,12 +1,20 @@
-query getCiCatalogResourceReadme($fullPath: ID!, $version: String) {
+query getCiCatalogResourceReadme(
+  $fullPath: ID!
+  $latest_version: Boolean = true
+  $version: String
+) {
   ciCatalogResource(fullPath: $fullPath) {
     id
     webPath
-    versions(name: $version) {
+    versions(name: $version) @skip(if: $latest_version) {
       nodes {
         id
         readmeHtml
       }
+    }
+    latestVersion @include(if: $latest_version) {
+      id
+      readmeHtml
     }
   }
 }

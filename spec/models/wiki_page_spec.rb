@@ -7,18 +7,6 @@ RSpec.describe WikiPage, feature_category: :wiki do
   let(:container) { create(:project) }
   let(:wiki) { container.wiki }
 
-  def create_file_in_repository(path:)
-    wiki.create_wiki_repository
-    wiki.repository.create_file(
-      user, path, 'test content',
-      branch_name: wiki.default_branch,
-      message: 'test commit'
-    )
-
-    title = Pathname(path).sub_ext('').to_s
-    wiki.find_page(title)
-  end
-
   def create_wiki_page(container, attrs = {})
     page = build_wiki_page(container, attrs)
 
@@ -31,6 +19,14 @@ RSpec.describe WikiPage, feature_category: :wiki do
     wiki_page_attrs = { container: container, content: 'test content' }.merge(attrs)
 
     build(:wiki_page, wiki_page_attrs)
+  end
+
+  def disable_front_matter
+    stub_feature_flags(Gitlab::WikiPages::FrontMatterParser::FEATURE_FLAG => false)
+  end
+
+  def enable_front_matter_for(thing)
+    stub_feature_flags(Gitlab::WikiPages::FrontMatterParser::FEATURE_FLAG => thing)
   end
 
   def force_wiki_change_branch
@@ -83,6 +79,22 @@ RSpec.describe WikiPage, feature_category: :wiki do
 
       it 'strips the front matter from the content' do
         expect(wiki_page.content.strip).to eq('My actual content')
+      end
+
+      context 'the feature flag is off' do
+        before do
+          disable_front_matter
+        end
+
+        it_behaves_like 'a page without front-matter'
+
+        context 'but enabled for the container' do
+          before do
+            enable_front_matter_for(container)
+          end
+
+          it_behaves_like 'a page with front-matter'
+        end
       end
     end
 
@@ -399,26 +411,6 @@ RSpec.describe WikiPage, feature_category: :wiki do
         expect(wiki.find_page(title).front_matter).to eq({ xxx: "abc" })
       end
     end
-
-    context "with existing page" do
-      let(:title) { 'Existing Page' }
-
-      it 'do not create the page with the same title' do
-        page = create_wiki_page(container, title: title, content: 'content')
-
-        subject.create(attributes.merge(title: title))
-        expect(subject.create(attributes.merge(title: title))).to be_falsy
-        expect(wiki.find_page(title).content).to eq(page.content)
-      end
-
-      it 'do not create the page with the same title, even if the orginal path contains spaces' do
-        page = create_file_in_repository(path: "#{title}.md")
-
-        subject.create(attributes.merge(title: title))
-        expect(subject.create(attributes.merge(title: title))).to be_falsy
-        expect(wiki.find_page(title).content).to eq(page.content)
-      end
-    end
   end
 
   describe "dot in the title" do
@@ -502,6 +494,29 @@ RSpec.describe WikiPage, feature_category: :wiki do
           end
         end
 
+        context 'the front-matter feature flag is not enabled' do
+          before do
+            disable_front_matter
+          end
+
+          it 'does not update the front-matter' do
+            content = subject.content
+            subject.update(front_matter: { slugs: ['x'] })
+
+            page = wiki.find_page(subject.title)
+
+            expect([subject, page]).to all(have_attributes(front_matter: be_empty, content: content))
+          end
+
+          context 'but it is enabled for the container' do
+            before do
+              enable_front_matter_for(container)
+            end
+
+            it_behaves_like 'able to update front-matter'
+          end
+        end
+
         it 'updates the wiki-page front-matter and content together' do
           content = 'totally new content'
           subject.update(content: content, front_matter: { slugs: ['x'] })
@@ -578,14 +593,6 @@ RSpec.describe WikiPage, feature_category: :wiki do
         expect(subject.content).to eq 'new_content'
       end
 
-      it 'raises an error if the page already exists even if it contains spaces in the orginal path' do
-        create_file_in_repository(path: 'foo/Existing Page.md')
-
-        expect { subject.update(title: 'foo/Existing Page', content: 'new_content') }.to raise_error(WikiPage::PageRenameError)
-        expect(subject.title).to eq original_title
-        expect(subject.content).to eq 'new_content'
-      end
-
       it 'updates the content and moves the file' do
         new_title = 'foo/Other Page'
         new_content = 'new_content'
@@ -628,16 +635,6 @@ RSpec.describe WikiPage, feature_category: :wiki do
 
           expect(page.update(title: 'Another Existing Page', content: 'new_content')).to be_truthy
           expect(page.slug).to eq original_path
-        end
-
-        it 'moves the page to the another folder if the original path has spaces' do
-          page = create_file_in_repository(path: 'Existing Folder/Existing Page.md')
-
-          original_path = page.slug
-
-          expect(page.update(title: 'Existing Page', content: 'new_content')).to be_truthy
-          expect(page.slug).not_to eq original_path
-          expect(page.slug).to eq "Existing-Folder/Existing-Page"
         end
       end
 
@@ -1018,10 +1015,10 @@ RSpec.describe WikiPage, feature_category: :wiki do
   describe '#hook_attrs' do
     subject { build_wiki_page(container) }
 
-    it 'includes specific attributes' do
-      keys = subject.hook_attrs.keys
-      expect(keys).not_to include(:content)
-      expect(keys).to include(:version_id)
+    it 'adds absolute urls for images in the content' do
+      subject.attributes[:content] = 'test![WikiPage_Image](/uploads/abc/WikiPage_Image.png)'
+
+      expect(subject.hook_attrs['content']).to eq("test![WikiPage_Image](#{Settings.gitlab.url}/uploads/abc/WikiPage_Image.png)")
     end
   end
 
@@ -1065,8 +1062,20 @@ RSpec.describe WikiPage, feature_category: :wiki do
       let(:content_with_front_matter_title) { "---\ntitle: #{front_matter_title}\n---\nHome Page" }
       let(:wiki_page) { create(:wiki_page, container: container, content: content_with_front_matter_title) }
 
-      it 'returns the front matter title' do
-        expect(wiki_page.human_title).to eq front_matter_title
+      context "when wiki_front_matter_title enabled" do
+        it 'returns the front matter title' do
+          expect(wiki_page.human_title).to eq front_matter_title
+        end
+      end
+
+      context "when wiki_front_matter_title disabled" do
+        before do
+          stub_feature_flags(wiki_front_matter_title: false)
+        end
+
+        it 'returns the page title' do
+          expect(wiki_page.human_title).to eq wiki_page.title
+        end
       end
     end
   end

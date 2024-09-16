@@ -56,7 +56,7 @@ Features behind default-disabled feature flags are not recommended for use in a 
 and problems caused by using a default disabled features aren't covered by GitLab Support.
 
 Security issues found in features that are disabled by default are patched in regular releases
-and do not follow our regular [maintenance policy](../policy/maintenance.md#patch-releases)
+and do not follow our regular [maintenance policy](../policy/maintenance.md#security-releases)
 with regards to backporting the fix.
 
 ## Risks when disabling released features
@@ -129,12 +129,6 @@ For example, to enable the `:example_feature` feature flag for project `1234`:
 
 ```ruby
 Feature.enable(:example_feature, Project.find(1234))
-```
-
-Some feature flags can be enabled or disabled on a per user basis. For example, to enable the `:example_feature` flag for user `sidney_jones`:
-
-```ruby
-Feature.enable(:example_feature, User.find_by_username("sidney_jones"))
 ```
 
 `Feature.enable` and `Feature.disable` always return `true`, even if the application doesn't use the flag:

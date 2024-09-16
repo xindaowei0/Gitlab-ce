@@ -19,6 +19,8 @@ RSpec.describe Mutations::Metrics::Dashboard::Annotations::Create, feature_categ
     graphql_mutation_response(:create_annotation)
   end
 
+  specify { expect(described_class).to require_graphql_authorizations(:admin_metrics_dashboard_annotation) }
+
   context 'when annotation source is environment' do
     let(:mutation) do
       variables = {
@@ -143,7 +145,7 @@ RSpec.describe Mutations::Metrics::Dashboard::Annotations::Create, feature_categ
     end
 
     it_behaves_like 'a mutation that returns top-level errors',
-      errors: [Gitlab::Graphql::Authorize::AuthorizeResource::RESOURCE_ACCESS_ERROR]
+          errors: [Gitlab::Graphql::Authorize::AuthorizeResource::RESOURCE_ACCESS_ERROR]
   end
 
   [:environment_id, :cluster_id].each do |arg_name|

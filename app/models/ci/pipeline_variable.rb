@@ -6,7 +6,7 @@ module Ci
     include Ci::HasVariable
     include Ci::RawVariable
 
-    before_validation :ensure_project_id, on: :create
+    ROUTING_FEATURE_FLAG = :ci_partitioning_use_ci_pipeline_variables_routing_table
 
     belongs_to :pipeline,
       ->(pipeline_variable) { in_partition(pipeline_variable) },
@@ -14,25 +14,23 @@ module Ci
       inverse_of: :variables
 
     self.primary_key = :id
-    self.table_name = :p_ci_pipeline_variables
     self.sequence_name = :ci_pipeline_variables_id_seq
 
-    query_constraints :id, :partition_id
-    partitionable scope: :pipeline, partitioned: true
+    partitionable scope: :pipeline, through: {
+      table: :p_ci_pipeline_variables,
+      flag: ROUTING_FEATURE_FLAG
+    }
 
     alias_attribute :secret_value, :value
 
     validates :key, :pipeline, presence: true
-    validates :project_id, presence: true, on: :create
 
     def hook_attrs
       { key: key, value: value }
     end
 
-    private
-
-    def ensure_project_id
-      self.project_id ||= pipeline&.project_id
+    def self.use_partition_id_filter?
+      Ci::Pipeline.use_partition_id_filter?
     end
   end
 end

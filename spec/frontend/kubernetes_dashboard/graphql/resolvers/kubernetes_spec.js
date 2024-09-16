@@ -29,13 +29,13 @@ describe('~/frontend/environments/graphql/resolvers', () => {
     },
   };
 
-  const client = { writeQuery: jest.fn(), readQuery: jest.fn() };
-
   beforeEach(() => {
     mockResolvers = resolvers;
   });
 
-  describe('k8sDashboardPods', () => {
+  describe('k8sPods', () => {
+    const client = { writeQuery: jest.fn() };
+
     const mockWatcher = WatchApi.prototype;
     const mockPodsListWatcherFn = jest.fn().mockImplementation(() => {
       return Promise.resolve(mockWatcher);
@@ -65,7 +65,7 @@ describe('~/frontend/environments/graphql/resolvers', () => {
       });
 
       it('should request all pods from the cluster_client library and watch the events', async () => {
-        const pods = await mockResolvers.Query.k8sDashboardPods(
+        const pods = await mockResolvers.Query.k8sPods(
           null,
           {
             configuration,
@@ -80,16 +80,12 @@ describe('~/frontend/environments/graphql/resolvers', () => {
       });
 
       it('should update cache with the new data when received from the library', async () => {
-        await mockResolvers.Query.k8sDashboardPods(
-          null,
-          { configuration, namespace: '' },
-          { client },
-        );
+        await mockResolvers.Query.k8sPods(null, { configuration, namespace: '' }, { client });
 
         expect(client.writeQuery).toHaveBeenCalledWith({
           query: k8sDashboardPodsQuery,
           variables: { configuration, namespace: '' },
-          data: { k8sDashboardPods: [] },
+          data: { k8sPods: [] },
         });
       });
     });
@@ -103,7 +99,7 @@ describe('~/frontend/environments/graphql/resolvers', () => {
         }),
       );
 
-      await mockResolvers.Query.k8sDashboardPods(null, { configuration }, { client });
+      await mockResolvers.Query.k8sPods(null, { configuration }, { client });
 
       expect(mockPodsListWatcherFn).not.toHaveBeenCalled();
     });
@@ -114,26 +110,14 @@ describe('~/frontend/environments/graphql/resolvers', () => {
         .mockRejectedValue(new Error('API error'));
 
       await expect(
-        mockResolvers.Query.k8sDashboardPods(null, { configuration }, { client }),
+        mockResolvers.Query.k8sPods(null, { configuration }, { client }),
       ).rejects.toThrow('API error');
-    });
-
-    it('should return a generic error message if the error response is not of JSON type', async () => {
-      jest.spyOn(CoreV1Api.prototype, 'listCoreV1PodForAllNamespaces').mockRejectedValue({
-        response: {
-          headers: new Headers({ 'Content-Type': 'application/pdf' }),
-        },
-      });
-
-      await expect(
-        mockResolvers.Query.k8sDashboardPods(null, { configuration }, { client }),
-      ).rejects.toThrow(
-        'There was a problem fetching cluster information. Refresh the page and try again.',
-      );
     });
   });
 
-  describe('k8sDashboardDeployments', () => {
+  describe('k8sDeployments', () => {
+    const client = { writeQuery: jest.fn() };
+
     const mockWatcher = WatchApi.prototype;
     const mockDeploymentsListWatcherFn = jest.fn().mockImplementation(() => {
       return Promise.resolve(mockWatcher);
@@ -165,7 +149,7 @@ describe('~/frontend/environments/graphql/resolvers', () => {
       });
 
       it('should request all deployments from the cluster_client library and watch the events', async () => {
-        const deployments = await mockResolvers.Query.k8sDashboardDeployments(
+        const deployments = await mockResolvers.Query.k8sDeployments(
           null,
           {
             configuration,
@@ -180,7 +164,7 @@ describe('~/frontend/environments/graphql/resolvers', () => {
       });
 
       it('should update cache with the new data when received from the library', async () => {
-        await mockResolvers.Query.k8sDashboardDeployments(
+        await mockResolvers.Query.k8sDeployments(
           null,
           { configuration, namespace: '' },
           { client },
@@ -203,7 +187,7 @@ describe('~/frontend/environments/graphql/resolvers', () => {
         }),
       );
 
-      await mockResolvers.Query.k8sDashboardDeployments(null, { configuration }, { client });
+      await mockResolvers.Query.k8sDeployments(null, { configuration }, { client });
 
       expect(mockDeploymentsListWatcherFn).not.toHaveBeenCalled();
     });
@@ -214,12 +198,14 @@ describe('~/frontend/environments/graphql/resolvers', () => {
         .mockRejectedValue(new Error('API error'));
 
       await expect(
-        mockResolvers.Query.k8sDashboardDeployments(null, { configuration }, { client }),
+        mockResolvers.Query.k8sDeployments(null, { configuration }, { client }),
       ).rejects.toThrow('API error');
     });
   });
 
   describe('k8sStatefulSets', () => {
+    const client = { writeQuery: jest.fn() };
+
     const mockWatcher = WatchApi.prototype;
     const mockStatefulSetsListWatcherFn = jest.fn().mockImplementation(() => {
       return Promise.resolve(mockWatcher);
@@ -306,6 +292,8 @@ describe('~/frontend/environments/graphql/resolvers', () => {
   });
 
   describe('k8sReplicaSets', () => {
+    const client = { writeQuery: jest.fn() };
+
     const mockWatcher = WatchApi.prototype;
     const mockReplicaSetsListWatcherFn = jest.fn().mockImplementation(() => {
       return Promise.resolve(mockWatcher);
@@ -392,6 +380,8 @@ describe('~/frontend/environments/graphql/resolvers', () => {
   });
 
   describe('k8sDaemonSets', () => {
+    const client = { writeQuery: jest.fn() };
+
     const mockWatcher = WatchApi.prototype;
     const mockDaemonSetsListWatcherFn = jest.fn().mockImplementation(() => {
       return Promise.resolve(mockWatcher);
@@ -474,6 +464,8 @@ describe('~/frontend/environments/graphql/resolvers', () => {
   });
 
   describe('k8sJobs', () => {
+    const client = { writeQuery: jest.fn() };
+
     const mockWatcher = WatchApi.prototype;
     const mockJobsListWatcherFn = jest.fn().mockImplementation(() => {
       return Promise.resolve(mockWatcher);
@@ -554,6 +546,8 @@ describe('~/frontend/environments/graphql/resolvers', () => {
   });
 
   describe('k8sCronJobs', () => {
+    const client = { writeQuery: jest.fn() };
+
     const mockWatcher = WatchApi.prototype;
     const mockCronJobsListWatcherFn = jest.fn().mockImplementation(() => {
       return Promise.resolve(mockWatcher);
@@ -633,7 +627,9 @@ describe('~/frontend/environments/graphql/resolvers', () => {
     });
   });
 
-  describe('k8sDashboardServices', () => {
+  describe('k8sServices', () => {
+    const client = { writeQuery: jest.fn() };
+
     const mockWatcher = WatchApi.prototype;
     const mockServicesListWatcherFn = jest.fn().mockImplementation(() => {
       return Promise.resolve(mockWatcher);
@@ -663,7 +659,7 @@ describe('~/frontend/environments/graphql/resolvers', () => {
       });
 
       it('should request all Services from the cluster_client library and watch the events', async () => {
-        const Services = await mockResolvers.Query.k8sDashboardServices(
+        const Services = await mockResolvers.Query.k8sServices(
           null,
           {
             configuration,
@@ -678,16 +674,12 @@ describe('~/frontend/environments/graphql/resolvers', () => {
       });
 
       it('should update cache with the new data when received from the library', async () => {
-        await mockResolvers.Query.k8sDashboardServices(
-          null,
-          { configuration, namespace: '' },
-          { client },
-        );
+        await mockResolvers.Query.k8sServices(null, { configuration, namespace: '' }, { client });
 
         expect(client.writeQuery).toHaveBeenCalledWith({
           query: k8sDashboardServicesQuery,
           variables: { configuration, namespace: '' },
-          data: { k8sDashboardServices: [] },
+          data: { k8sServices: [] },
         });
       });
     });
@@ -701,7 +693,7 @@ describe('~/frontend/environments/graphql/resolvers', () => {
         }),
       );
 
-      await mockResolvers.Query.k8sDashboardServices(null, { configuration }, { client });
+      await mockResolvers.Query.k8sServices(null, { configuration }, { client });
 
       expect(mockServicesListWatcherFn).not.toHaveBeenCalled();
     });
@@ -712,7 +704,7 @@ describe('~/frontend/environments/graphql/resolvers', () => {
         .mockRejectedValue(new Error('API error'));
 
       await expect(
-        mockResolvers.Query.k8sDashboardServices(null, { configuration }, { client }),
+        mockResolvers.Query.k8sServices(null, { configuration }, { client }),
       ).rejects.toThrow('API error');
     });
   });

@@ -3,7 +3,6 @@ import VueApollo from 'vue-apollo';
 import createDefaultClient from '~/lib/graphql';
 import RegistrationDropdown from '~/ci/runner/components/registration/registration_dropdown.vue';
 import { PROJECT_TYPE } from '~/ci/runner/constants';
-import { parseBoolean } from '~/lib/utils/common_utils';
 
 Vue.use(VueApollo);
 
@@ -16,7 +15,7 @@ export const initProjectRunnersRegistrationDropdown = (
     return null;
   }
 
-  const { allowRegistrationToken, registrationToken, projectId } = el.dataset;
+  const { registrationToken, projectId } = el.dataset;
 
   const apolloProvider = new VueApollo({
     defaultClient: createDefaultClient(),
@@ -31,7 +30,6 @@ export const initProjectRunnersRegistrationDropdown = (
     render(h) {
       return h(RegistrationDropdown, {
         props: {
-          allowRegistrationToken: parseBoolean(allowRegistrationToken),
           registrationToken,
           type: PROJECT_TYPE,
         },

@@ -54,7 +54,9 @@ class LabelsFinder < UnionFinder
         end
       end
     else
-      item_ids << Label.where(group_id: group_ids_for(group)) if group?
+      if group?
+        item_ids << Label.where(group_id: group_ids_for(group))
+      end
 
       item_ids << Label.where(group_id: projects.group_ids)
       item_ids << Label.where(project_id: ids_user_can_read_labels(projects)) unless only_group_labels?
@@ -66,11 +68,11 @@ class LabelsFinder < UnionFinder
 
   # rubocop: disable CodeReuse/ActiveRecord
   def sort(items)
-    return items.reorder(title: :asc) unless params[:sort]
-
-    return items.sorted_by_similarity_desc(params[:search]) if params[:sort] == 'relevance' && params[:search].present?
-
-    items.order_by(params[:sort])
+    if params[:sort]
+      items.order_by(params[:sort])
+    else
+      items.reorder(title: :asc)
+    end
   end
   # rubocop: enable CodeReuse/ActiveRecord
 
@@ -86,7 +88,7 @@ class LabelsFinder < UnionFinder
   def by_search(labels)
     return labels unless search?
 
-    labels.search(params[:search], search_in: params[:search_in])
+    labels.search(params[:search])
   end
 
   def by_subscription(labels)

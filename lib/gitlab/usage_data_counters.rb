@@ -3,8 +3,20 @@
 module Gitlab
   module UsageDataCounters
     COUNTERS = [
+      PackageEventCounter,
+      MergeRequestCounter,
+      DesignsCounter,
       DiffsCounter,
+      KubernetesAgentCounter,
+      NoteCounter,
+      SearchCounter,
+      ServiceUsageDataCounter,
       WebIdeCounter,
+      WikiPageCounter,
+      SnippetCounter,
+      CycleAnalyticsCounter,
+      ProductivityAnalyticsCounter,
+      SourceCodeCounter,
       MergeRequestWidgetExtensionCounter
     ].freeze
 

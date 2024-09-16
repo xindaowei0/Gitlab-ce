@@ -12,9 +12,7 @@ module Gitlab
         Gitlab::Redis::ALL_CLASSES.map do |redis_instance_class|
           instrumentation_class = Class.new(RedisBase)
 
-          unless Gitlab::Redis::Queues.instances.value?(redis_instance_class)
-            instrumentation_class.enable_redis_cluster_validation
-          end
+          instrumentation_class.enable_redis_cluster_validation unless redis_instance_class == Gitlab::Redis::Queues
 
           const_set(redis_instance_class.store_name, instrumentation_class)
           instrumentation_class
@@ -28,10 +26,6 @@ module Gitlab
         include ::Gitlab::Instrumentation::RedisPayload
 
         def storage_key
-          nil
-        end
-
-        def shard_key
           nil
         end
 

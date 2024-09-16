@@ -12,8 +12,7 @@ const INDENT_LENGTH = 2;
 // a bullet point character (*+-) and an optional checkbox ([ ] [x])
 // OR a number with a . after it and an optional checkbox ([ ] [x])
 // followed by one or more whitespace characters
-const LIST_LINE_HEAD_PATTERN =
-  /^(?<indent>\s*)(?<leader>((?<isUl>[*+-])|(?<isOl>\d+\.))( \[([xX~\s])\])?\s)(?<content>.)?/;
+const LIST_LINE_HEAD_PATTERN = /^(?<indent>\s*)(?<leader>((?<isUl>[*+-])|(?<isOl>\d+\.))( \[([xX~\s])\])?\s)(?<content>.)?/;
 
 // detect a horizontal rule that might be mistaken for a list item (not full pattern for an <hr>)
 const HR_PATTERN = /^((\s{0,3}-+\s*-+\s*-+\s*[\s-]*)|(\s{0,3}\*+\s*\*+\s*\*+\s*[\s*]*))$/;
@@ -106,7 +105,6 @@ function linesFromSelection(textArea) {
  * @param {Number} firstLineChange - number of characters changed on first line
  * @param {Number} totalChanged - total number of characters changed
  */
-// eslint-disable-next-line max-params
 function setNewSelectionRange(
   textArea,
   selectionStart,
@@ -144,7 +142,6 @@ function getEditorSelectionRange(editor) {
   return convertMonacoSelectionToAceFormat(editor.getSelection());
 }
 
-// eslint-disable-next-line max-params
 function editorBlockTagText(text, blockTag, selected, editor) {
   const lines = text.split('\n');
   const selectionRange = getEditorSelectionRange(editor);
@@ -168,7 +165,6 @@ function editorBlockTagText(text, blockTag, selected, editor) {
   return addBlockTags(blockTag, selected);
 }
 
-// eslint-disable-next-line max-params
 function blockTagText(text, textArea, blockTag, selected) {
   const shouldRemoveBlock =
     lineBeforeSelection(text, textArea) === blockTag &&
@@ -237,25 +233,6 @@ function moveCursor({
   }
 }
 
-/**
- * Inserts the given MarkdownText into the given textArea or editor
- *
- * WARNING: This is a bit of legacy code that has some complicated logic.
- * There are a lot of hidden contexts to consider here. Please proceed with caution.
- *
- * We've tried to document the parameter responsibilities as best as possible.
- * Please look for actual usage in the code to verify any assumptions.
- *
- * @param {Object} options - Named parameters
- * @param {HTMLTextAreaElement} options.textArea - The relevant text area
- * @param {String} options.text - The current text of the text area
- * @param {String} options.tag - The markdown tag we want to enter (Example: `- [ ] ` for lists)
- * @param {Number} options.cursorOffset - Applied to the position after we insert the text (moves backward)
- * @param {String} options.blockTag - The markdown tag to use if a block is detected (Example ` ``` ` vs. ` ` `)
- * @param {Boolean} options.wrap - Flag for whether the tag is a wrapping tag (Example `**text**` vs `* text`)
- * @param {String} options.select - The text to select after inserting (Example `url` of `({text})[url]`)
- * @param {Object} options.editor - The instance of the SourceEditor which we are inserting MarkdownText into. This should be mutually exclusive with textArea.
- */
 export function insertMarkdownText({
   textArea,
   text,
@@ -267,13 +244,6 @@ export function insertMarkdownText({
   select,
   editor,
 }) {
-  // If we aren't really inserting anything, let's just noop.
-  // Let's check for `selected` too because there might be hidden logic that actually
-  // is expected to run for this case.
-  if (!tag && !blockTag && !selected) {
-    return;
-  }
-
   let removedLastNewLine = false;
   let removedFirstNewLine = false;
   let currentLineEmpty = false;
@@ -389,8 +359,7 @@ export function insertMarkdownText({
   } else {
     insertText(textArea, textToInsert);
   }
-
-  moveCursor({
+  return moveCursor({
     textArea,
     tag: tag.replace(textPlaceholder, selected),
     cursorOffset,

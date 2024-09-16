@@ -4,7 +4,7 @@ import { __ } from '~/locale';
 import HelpPopover from '~/vue_shared/components/help_popover.vue';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import { EXTENSION_ICONS } from '../../constants';
-import { generateText } from './utils';
+import { generateText } from '../extensions/utils';
 import ActionButtons from './action_buttons.vue';
 import StatusIcon from './status_icon.vue';
 
@@ -84,7 +84,7 @@ export default {
 </script>
 <template>
   <div
-    class="gl-flex"
+    class="gl-display-flex"
     :class="{
       'gl-border-t gl-py-3 gl-pl-7': level === 2,
     }"
@@ -96,18 +96,21 @@ export default {
       :icon-name="statusIconName"
     />
     <div class="gl-w-full gl-min-w-0">
-      <div v-if="hasHeader()" class="gl-flex">
+      <div v-if="hasHeader()" class="gl-display-flex">
         <slot name="header">
           <div class="gl-mb-2">
-            <strong v-safe-html="generatedHeader" class="gl-block"></strong
+            <strong v-safe-html="generatedHeader" class="gl-display-block"></strong
             ><span
               v-if="generatedSubheader"
               v-safe-html="generatedSubheader"
-              class="gl-block"
+              class="gl-display-block"
             ></span>
           </div>
         </slot>
-        <div v-if="shouldShowHeaderActions" class="gl-ml-auto gl-flex gl-items-baseline">
+        <div
+          v-if="shouldShowHeaderActions"
+          class="gl-ml-auto gl-display-flex gl-align-items-baseline"
+        >
           <help-popover
             v-if="helpPopover"
             :options="helpPopover.options"
@@ -124,7 +127,7 @@ export default {
                 v-if="helpPopover.content.learnMorePath"
                 :href="helpPopover.content.learnMorePath"
                 target="_blank"
-                class="gl-text-sm"
+                class="gl-font-sm"
                 >{{ $options.i18n.learnMore }}</gl-link
               >
             </template>
@@ -132,7 +135,7 @@ export default {
           <action-buttons v-if="hasActionButtons" :tertiary-buttons="actionButtons" />
         </div>
       </div>
-      <div class="gl-flex gl-items-baseline">
+      <div class="gl-display-flex gl-align-items-baseline">
         <status-icon
           v-if="statusIconName && header"
           :level="2"

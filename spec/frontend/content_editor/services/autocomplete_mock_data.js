@@ -965,32 +965,3 @@ export const MOCK_COMMANDS = [
     params: ['\u003c#issue | group/project#issue | issue URL\u003e'],
   },
 ];
-
-export const MOCK_WIKIS = [
-  {
-    title: 'Home',
-    slug: 'home',
-    path: '/gitlab-org/gitlab-test/-/wikis/home',
-  },
-  {
-    title: 'How to use GitLab',
-    slug: 'how-to-use-gitlab',
-    path: '/gitlab-org/gitlab-test/-/wikis/how-to-use-gitlab',
-  },
-  {
-    title: 'Changelog',
-    slug: 'changelog',
-    path: '/gitlab-org/gitlab-test/-/wikis/changelog',
-  },
-];
-
-export const MOCK_NEW_MEMBERS = [
-  {
-    type: 'User',
-    username: 'walker.finn',
-    name: 'Finneas Walker',
-    avatar_url:
-      'https://www.gravatar.com/avatar/ac82b5615d3308ecbcacedad361af8e7?s=80\u0026d=identicon',
-    availability: null,
-  },
-];

@@ -1,11 +1,4 @@
-import {
-  GlAlert,
-  GlCollapsibleListbox,
-  GlButton,
-  GlFormGroup,
-  GlSprintf,
-  GlLink,
-} from '@gitlab/ui';
+import { GlAlert, GlCollapsibleListbox, GlButton } from '@gitlab/ui';
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
 import { shallowMount } from '@vue/test-utils';
@@ -43,7 +36,7 @@ describe('~/environments/components/namespace_selector.vue', () => {
 
   const closeMock = jest.fn();
 
-  const createWrapper = ({ propsData = {}, queryResult = null, stubs = {} } = {}) => {
+  const createWrapper = ({ propsData = {}, queryResult = null } = {}) => {
     Vue.use(VueApollo);
 
     const mockResolvers = {
@@ -64,7 +57,6 @@ describe('~/environments/components/namespace_selector.vue', () => {
             close: closeMock,
           },
         }),
-        ...stubs,
       },
       apolloProvider: createMockApollo([], mockResolvers),
     });
@@ -121,25 +113,6 @@ describe('~/environments/components/namespace_selector.vue', () => {
       ]);
     });
 
-    it('renders description', () => {
-      wrapper = createWrapper({
-        stubs: {
-          GlFormGroup: stubComponent(GlFormGroup, {
-            template: `<div><slot name="description"></slot></div>`,
-          }),
-          GlSprintf,
-        },
-      });
-      const link = wrapper.findComponent(GlLink);
-
-      expect(wrapper.text()).toBe(
-        'No selection shows all authorized resources in the cluster. Learn more.',
-      );
-      expect(link.attributes('target')).toBe('_blank');
-      expect(link.attributes('href')).toBe('/help/user/clusters/agent/index.md');
-      expect(link.text()).toBe('Learn more.');
-    });
-
     it('filters the namespaces list on user search', async () => {
       await waitForPromises();
       await searchNamespace('agent');
@@ -160,12 +133,6 @@ describe('~/environments/components/namespace_selector.vue', () => {
       findNamespaceSelector().vm.$emit('select', 'agent');
 
       expect(wrapper.emitted('change')).toEqual([['agent']]);
-    });
-
-    it('emits `null` to the namespace on reset', () => {
-      findNamespaceSelector().vm.$emit('reset');
-
-      expect(wrapper.emitted('change')).toEqual([[null]]);
     });
   });
 

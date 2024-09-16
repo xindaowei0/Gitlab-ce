@@ -1,6 +1,5 @@
 import { GlButton, GlForm } from '@gitlab/ui';
 import MockAdapter from 'axios-mock-adapter';
-import mockTimezones from 'test_fixtures/timezones/full.json';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 
@@ -8,11 +7,9 @@ import axios from '~/lib/utils/axios_utils';
 import ProfileEditApp from '~/profile/edit/components/profile_edit_app.vue';
 import UserAvatar from '~/profile/edit/components/user_avatar.vue';
 import SetStatusForm from '~/set_status_modal/set_status_form.vue';
-import TimezoneDropdown from '~/vue_shared/components/timezone_dropdown/timezone_dropdown.vue';
 import { VARIANT_DANGER, VARIANT_INFO, createAlert } from '~/alert';
 import { AVAILABILITY_STATUS } from '~/set_status_modal/constants';
 import { timeRanges } from '~/vue_shared/constants';
-import { HTTP_STATUS_OK, HTTP_STATUS_INTERNAL_SERVER_ERROR } from '~/lib/utils/http_status';
 
 jest.mock('~/alert');
 jest.mock('~/lib/utils/file_utility', () => ({
@@ -26,8 +23,6 @@ const defaultProvide = {
   currentAvailability: AVAILABILITY_STATUS.NOT_SET,
   defaultEmoji: 'speech_balloon',
   currentClearStatusAfter: oneMinute.shortcut,
-  timezones: mockTimezones,
-  userTimezone: '',
 };
 
 describe('Profile Edit App', () => {
@@ -62,7 +57,6 @@ describe('Profile Edit App', () => {
   const findButtons = () => wrapper.findAllComponents(GlButton);
   const findAvatar = () => wrapper.findComponent(UserAvatar);
   const findSetStatusForm = () => wrapper.findComponent(SetStatusForm);
-  const findTimezoneDropdown = () => wrapper.findComponent(TimezoneDropdown);
   const submitForm = () => findForm().vm.$emit('submit', new Event('submit'));
   const setAvatar = () => findAvatar().vm.$emit('blob-change', mockAvatarFile);
   const setStatus = () => {
@@ -72,11 +66,6 @@ describe('Profile Edit App', () => {
     setStatusForm.vm.$emit('emoji-click', 'baseball');
     setStatusForm.vm.$emit('clear-status-after-click', oneHour);
     setStatusForm.vm.$emit('availability-input', true);
-  };
-  const setTimezone = (index = 0) => {
-    const timezoneForm = findTimezoneDropdown();
-
-    timezoneForm.vm.$emit('input', mockTimezones[index]);
   };
 
   it('renders the form for users to interact with', () => {
@@ -100,16 +89,9 @@ describe('Profile Edit App', () => {
     });
   });
 
-  it('renders `TimezoneForm` component and passes correct props', () => {
-    expect(findTimezoneDropdown().props()).toMatchObject({
-      timezoneData: mockTimezones,
-      value: '',
-    });
-  });
-
   describe('when form submit request is successful', () => {
     it('shows success alert', async () => {
-      mockAxios.onPut(stubbedProfilePath).reply(HTTP_STATUS_OK, {
+      mockAxios.onPut(stubbedProfilePath).reply(200, {
         message: successMessage,
       });
 
@@ -122,7 +104,7 @@ describe('Profile Edit App', () => {
     it('syncs header avatars', async () => {
       jest.spyOn(document, 'dispatchEvent');
       jest.spyOn(URL, 'createObjectURL');
-      mockAxios.onPut(stubbedProfilePath).reply(HTTP_STATUS_OK, {
+      mockAxios.onPut(stubbedProfilePath).reply(200, {
         message: successMessage,
       });
 
@@ -136,7 +118,7 @@ describe('Profile Edit App', () => {
     });
 
     it('contains changes from the status form', async () => {
-      mockAxios.onPut(stubbedProfilePath).reply(HTTP_STATUS_OK, {
+      mockAxios.onPut(stubbedProfilePath).reply(200, {
         message: successMessage,
       });
 
@@ -152,28 +134,9 @@ describe('Profile Edit App', () => {
       expect(axiosRequestData.get('user[status][availability]')).toBe(AVAILABILITY_STATUS.BUSY);
     });
 
-    it('contains changes from timezone form', async () => {
-      mockAxios.onPut(stubbedProfilePath).reply(HTTP_STATUS_OK, {
-        message: successMessage,
-      });
-      const selectedTimezoneIndex = 2;
-      setTimezone(selectedTimezoneIndex);
-      submitForm();
-
-      await waitForPromises();
-      const axiosRequestData = mockAxios.history.put[0].data;
-      expect(findTimezoneDropdown().props('value')).toBe(
-        mockTimezones[selectedTimezoneIndex].identifier,
-      );
-
-      expect(axiosRequestData.get('user[timezone]')).toBe(
-        mockTimezones[selectedTimezoneIndex].identifier,
-      );
-    });
-
     describe('when clear status after has not been changed', () => {
       it('does not include it in the API request', async () => {
-        mockAxios.onPut(stubbedProfilePath).reply(HTTP_STATUS_OK, {
+        mockAxios.onPut(stubbedProfilePath).reply(200, {
           message: successMessage,
         });
 
@@ -194,7 +157,7 @@ describe('Profile Edit App', () => {
 
   describe('when form submit request is not successful', () => {
     it('shows error alert', async () => {
-      mockAxios.onPut(stubbedProfilePath).reply(HTTP_STATUS_INTERNAL_SERVER_ERROR);
+      mockAxios.onPut(stubbedProfilePath).reply(500);
 
       submitForm();
       await waitForPromises();
@@ -206,7 +169,7 @@ describe('Profile Edit App', () => {
   });
 
   it('submits API request with avatar file', async () => {
-    mockAxios.onPut(stubbedProfilePath).reply(HTTP_STATUS_OK);
+    mockAxios.onPut(stubbedProfilePath).reply(200);
 
     setAvatar();
     submitForm();

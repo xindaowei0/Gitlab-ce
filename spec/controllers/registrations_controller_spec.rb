@@ -2,12 +2,13 @@
 
 require 'spec_helper'
 
-RSpec.describe RegistrationsController, :with_current_organization, feature_category: :user_profile do
+RSpec.describe RegistrationsController, feature_category: :user_profile do
   include TermsHelper
   include FullNameHelper
 
   before do
     stub_application_setting(require_admin_approval_after_user_signup: false)
+    stub_feature_flags(arkose_labs_signup_challenge: false)
   end
 
   describe '#new' do
@@ -132,6 +133,7 @@ RSpec.describe RegistrationsController, :with_current_organization, feature_cate
           context 'when email confirmation setting is set to `hard`' do
             before do
               stub_application_setting_enum('email_confirmation_setting', 'hard')
+              stub_feature_flags(identity_verification: false)
             end
 
             it 'sends a confirmation email' do
@@ -159,6 +161,10 @@ RSpec.describe RegistrationsController, :with_current_organization, feature_cate
     end
 
     context 'with email confirmation' do
+      before do
+        stub_feature_flags(identity_verification: false)
+      end
+
       context 'when email confirmation setting is set to `off`' do
         it 'signs the user in' do
           stub_application_setting_enum('email_confirmation_setting', 'off')
@@ -209,6 +215,14 @@ RSpec.describe RegistrationsController, :with_current_organization, feature_cate
                   category: 'RegistrationsController',
                   action: 'accepted',
                   label: 'invite_email',
+                  property: member.id.to_s,
+                  user: member.reload.user
+                )
+
+                expect_snowplow_event(
+                  category: 'RegistrationsController',
+                  action: 'create_user',
+                  label: 'invited',
                   user: member.reload.user
                 )
               end
@@ -224,6 +238,13 @@ RSpec.describe RegistrationsController, :with_current_organization, feature_cate
                   category: 'RegistrationsController',
                   action: 'accepted',
                   label: 'invite_email'
+                )
+
+                expect_snowplow_event(
+                  category: 'RegistrationsController',
+                  action: 'create_user',
+                  label: 'signup',
+                  user: member.reload.user
                 )
               end
             end
@@ -485,6 +506,7 @@ RSpec.describe RegistrationsController, :with_current_organization, feature_cate
     end
 
     it "logs a 'User Created' message" do
+      allow(Gitlab::AppLogger).to receive(:info)
       expect(Gitlab::AppLogger).to receive(:info).with(/\AUser Created: username=new_username email=new@user.com.+\z/).and_call_original
 
       subject
@@ -502,6 +524,17 @@ RSpec.describe RegistrationsController, :with_current_organization, feature_cate
       expect(User.last.first_name).to eq(base_user_params[:first_name])
       expect(User.last.last_name).to eq(base_user_params[:last_name])
       expect(User.last.name).to eq full_name(base_user_params[:first_name], base_user_params[:last_name])
+    end
+
+    it 'sets the caller_id in the context' do
+      expect(controller).to receive(:create).and_wrap_original do |m, *args|
+        m.call(*args)
+
+        expect(Gitlab::ApplicationContext.current)
+          .to include('meta.caller_id' => 'RegistrationsController#create')
+      end
+
+      subject
     end
 
     context 'when the password is weak' do
@@ -528,6 +561,15 @@ RSpec.describe RegistrationsController, :with_current_organization, feature_cate
           method: 'create'
         )
       end
+
+      it 'does not track failed form submission' do
+        post_create
+
+        expect_no_snowplow_event(
+          category: described_class.name,
+          action: 'successfully_submitted_form'
+        )
+      end
     end
 
     context 'when the password is not weak' do
@@ -537,6 +579,16 @@ RSpec.describe RegistrationsController, :with_current_organization, feature_cate
         expect_no_snowplow_event(
           category: 'Gitlab::Tracking::Helpers::WeakPasswordErrorEvent',
           action: 'track_weak_password_error'
+        )
+      end
+
+      it 'tracks successful form submission' do
+        post_create
+
+        expect_snowplow_event(
+          category: described_class.name,
+          action: 'successfully_submitted_form',
+          user: User.find_by(email: base_user_params[:email])
         )
       end
     end
@@ -705,6 +757,17 @@ RSpec.describe RegistrationsController, :with_current_organization, feature_cate
 
         expect_failure(s_('Profiles|You must accept the Terms of Service in order to perform this action.'))
       end
+    end
+
+    it 'sets the username and caller_id in the context' do
+      expect(controller).to receive(:destroy).and_wrap_original do |m, *args|
+        m.call(*args)
+
+        expect(Gitlab::ApplicationContext.current)
+          .to include('meta.user' => user.username, 'meta.caller_id' => 'RegistrationsController#destroy')
+      end
+
+      post :destroy
     end
   end
 end

@@ -4,12 +4,12 @@
   margin: 0;
   padding: 0;
   height: 100%;
-
+  
   body {
     &.with-system-header {
       padding-top: $system-header-height;
     }
-
+    
     &.with-system-footer {
       .footer-container {
         padding-bottom: $system-footer-height;
@@ -30,17 +30,46 @@
       margin-right: auto;
     }
   }
-}
 
-.devise-errors {
-  @include devise-errors;
+  .new-session-tabs {
+    display: flex;
+    border-color: transparent;
+
+    .nav-item {
+      border-bottom: 1px solid $gray-100;
+
+      .nav-link.active {
+        .gl-dark & {
+          background-color: var(--gray-100);
+        }
+      }
+    }
+
+    li {
+      flex: 1;
+      text-align: center;
+
+      a {
+        width: 100%;
+        font-size: 18px;
+      }
+
+      &.active > a {
+        cursor: default;
+      }
+    }
+  }
+
+
+  .devise-errors {
+    @include devise-errors;
+  }
 }
 
 @include media-breakpoint-down(sm) {
   .sm-bg-gray {
     background-color: $gray-10;
 
-    // stylelint-disable-next-line gitlab/no-gl-class
     .gl-dark & {
       background-color: var(--gray-100);
     }

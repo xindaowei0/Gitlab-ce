@@ -1,6 +1,5 @@
 <script>
-import { GlTooltipDirective, GlIcon } from '@gitlab/ui';
-import { sprintf, __ } from '~/locale';
+import { GlBadge, GlTooltipDirective, GlIcon } from '@gitlab/ui';
 
 /**
  * Renders CI icon based on API response shared between all places where it is used.
@@ -12,13 +11,11 @@ import { sprintf, __ } from '~/locale';
  *   detailsPath: '/project1/jobs/1' // can also be details_path
  * }
  *
- * You may use ~/graphql_shared/fragments/ci_icon.fragment.graphql to fetch this
- * from the GraphQL API.
- *
  */
 
 export default {
   components: {
+    GlBadge,
     GlIcon,
   },
   directives: {
@@ -30,7 +27,7 @@ export default {
       required: true,
       validator(status) {
         const { icon } = status;
-        return typeof icon === 'string' && icon.startsWith('status');
+        return typeof icon === 'string' && icon.startsWith('status_');
       },
     },
     showStatusText: {
@@ -50,9 +47,6 @@ export default {
     },
   },
   computed: {
-    componentType() {
-      return this.href ? 'a' : 'span';
-    },
     title() {
       if (this.showTooltip) {
         // show tooltip only when not showing text already
@@ -61,7 +55,11 @@ export default {
       return null;
     },
     ariaLabel() {
-      return sprintf(__('Status: %{status}'), { status: this.status?.text });
+      // show aria-label only when text is not rendered
+      if (!this.showStatusText) {
+        return this.status?.text;
+      }
+      return null;
     },
     href() {
       // href can come from GraphQL (camelCase) or REST API (snake_case)
@@ -97,24 +95,21 @@ export default {
 };
 </script>
 <template>
-  <component
-    :is="componentType"
-    v-gl-tooltip.viewport.left
-    class="ci-icon gl-inline-flex gl-items-center gl-text-sm"
+  <gl-badge
+    v-gl-tooltip
+    class="ci-icon gl-p-2"
     :class="`ci-icon-variant-${variant}`"
     :variant="variant"
     :title="title"
     :aria-label="ariaLabel"
     :href="href"
+    size="md"
     data-testid="ci-icon"
     @click="$emit('ciStatusBadgeClick')"
   >
     <span class="ci-icon-gl-icon-wrapper"><gl-icon :name="icon" /></span
-    ><span
-      v-if="showStatusText"
-      class="gl-ml-2 gl-mr-3 gl-self-center gl-whitespace-nowrap gl-leading-1"
-      data-testid="ci-icon-text"
-      >{{ status.text }}</span
-    >
-  </component>
+    ><span v-if="showStatusText" class="gl-mx-2 gl-white-space-nowrap" data-testid="ci-icon-text">{{
+      status.text
+    }}</span>
+  </gl-badge>
 </template>

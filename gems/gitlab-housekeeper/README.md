@@ -1,13 +1,5 @@
 # Gitlab::Housekeeper
 
-Check out [the original
-blueprint](https://docs.gitlab.com/ee/architecture/blueprints/gitlab_housekeeper/)
-for the motivation behind the `gitlab-housekeeper`.
-
-Also watch [this walkthrough video](https://youtu.be/KNJPVx8izAc) for an
-overview on how to create your first Keep as well as the philosophy behind
-`gitlab-housekeeper`.
-
 This is a gem which can be run locally or in CI to do static and dynamic
 analysis of the GitLab codebase and, using a list of predefined "keeps", it will
 automatically create merge requests for things that developers would have
@@ -43,27 +35,6 @@ The object describes the files that should be commited and other metadata
 should be added to the merge request. Before yielding the `Change` the keep
 should also edit the files locally.
 
-### Setting up the `change` object
-
-You can set multiple properties on a `change` object so that it reflects on the created merge request. Some of these are
-mandatory, while others are optional.
-
-
-| Property                          | Type    | Required | Description                                                                                                     | Example usage                                                                                       |
-| ------------------------------- | ------- | -------- | --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `description`          | String  | Yes      | Sets the description of the MR                                                                                  | `change.description = 'Description for my awesome MR'`                                            |
-| `title`                | String  | Yes      | Sets the title of the MR                                                                                        | `change.title  = 'My awesome MR'`                                                                 |
-| `identifiers`          | Array   | Yes      | Decides the name of the source branch name of the  MR                                                    | `change.identifiers = [[self.class.name](http://self.class.name).demodulize, changed_files.last]` |
-| `changed_files`        | Array   | Yes      | Array containing the path to files that are changed and needs to be committed                                  | `change.changed_files = [file_1_path, file_2_path]`                                              |
-| `labels`               | Array   | No       | Default is `[]`. Array of labels that needs to be assigned to the MR upon creation                           | `change.labels = ['database', 'maintenance::scalability']`                                       |
-| `assignees`            | Array   | No       | Default is `[]`. Array of usernames to which the MR should be assigned upon creation                           | `change.assignees = ['gitlab-bot', 'gitlab-qa']`                                                  |
-| `reviewers`            | Array   | No       | Default is `[]`. Array of usernames to which the MR should be assigned for review upon creation                | `change.reviewers = ['gitlab-bot', 'gitlab-qa']`                                                  |
-| `changelog_type`       | String  | No       | Default is `other`. Used to set a changelog type in the commit message                                       | `change.changelog_type = 'fixed'`                                                                 |
-| `changelog_ee`         | Boolean | No       | Default is `false`. Setting to `true` adds the `EE:true` trailer in the commit message                       | `change.changelog_ee = true`                                                                 |
-| `push_options.ci_skip` | Boolean | No       | Default is `false`. Setting to `true` creates an MR without kicking off a new pipeline | `change.push_options.ci_skip = true ` |
-
-### Example
-
 Here is an example of a very simple keep that creates 3 new files called
 `new_file1.txt`, `new_file2.txt` and `new_file3.txt`:
 
@@ -78,26 +49,23 @@ module Keeps
 
         `touch #{file_name}`
 
-        change = ::Gitlab::Housekeeper::Change.new
+        identifiers = [self.class.name.demodulize, "new_file#{i}"]
 
-        change.identifiers = [self.class.name.demodulize, "new_file#{i}"]
+        title = "Make new file #{file_name}"
 
-        change.title = "Make new file #{file_name}"
-
-        change.description = <<~MARKDOWN
+        description = <<~MARKDOWN
         ## New files
 
         This MR makes a new file #{file_name}
         MARKDOWN
 
-        change.labels = %w(type::feature)
+        labels = %w(type::feature)
 
-        change.changed_files = [file_name]
+        changed_files = [file_name]
 
-        # to push changes without triggering a pipeline.
-        change.push_options.ci_skip = true
-
-        yield(change)
+        yield(::Gitlab::Housekeeper::Change.new(
+          identifiers, title, description, changed_files, labels
+        ))
       end
     end
   end
@@ -118,37 +86,36 @@ Note: By default all `.rb` files in the `./keeps/` directory (not recursively)
 will be loaded by the `gitlab-housekeeper` command. So it is assumed you place
 the keeps in there.
 
-## Running for real
+## Running
 
-In order to run this without `-d` (ie. not a dry-run) then you need to set a
-few environment variables:
+Technically you can skip steps 1-2 below if you don't want to create a fork but
+it's recommended as using a bot account with no permissions in
+`gitlab-org/gitlab` will ensure we can't cause much damage if the script makes
+a mistake. The alternative of using your own API token with it's permissions to
+`gitlab-org/gitlab` has slightly more risks.
 
-1. `HOUSEKEEPER_TARGET_PROJECT_ID`: The project id of the project you are
-   creating MRs for
-2. `HOUSEKEEPER_GITLAB_API_TOKEN`: An API token with at least Developer access
-   for the project you are creating MRs for
-3. Some keeps may require additional environment variables to be run so you may
-   need to look at the specific keep code to see if anything is mentioned or
-   just try running it and it should give a helpful error
-
-Then you can run a specific keep creating a single merge request like:
-
-```
-bundle exec gitlab-housekeeper -k MyKeep -m 1
-```
-
-## Running with a fork
-
-It may be preferable to run the housekeeper using a bot account that does not
-have Developer access to the main project. In that case you would:
-
-1. Fork the project you want to create an MR for
-2. Set a git remote `housekeeper` with the git url for the project
+1. Create a fork of `gitlab-org/gitlab` where your MRs will come from
+1. Create a project access token for that project
+1. Set `housekeeper` remote to the fork you created
    ```
    git remote add housekeeper <FORK_GIT_URL>
    ```
-3. Set the `HOUSEKEEPER_FORK_PROJECT_ID` environment variable with the project
-   id of the fork
+1. Open a Postgres.ai tunnel on localhost port 6305
+1. Set the Postgres AI env vars matching the tunnel details for your tunnel
+   ```
+   export POSTGRES_AI_CONNECTION_STRING='host=localhost port=6305 user=dylan dbname=gitlabhq_dblab'
+    export POSTGRES_AI_PASSWORD='the-password'
+   ```
+1. Set the GitLab client details. Will be used to create MR from housekeeper remote:
+   ```
+   export HOUSEKEEPER_FORK_PROJECT_ID=<FORK_PROJECT_ID> # Same project as housekeeper remote
+   export HOUSEKEEPER_TARGET_PROJECT_ID=<TARGET_PROJECT_ID> # Can be 278964 (gitlab-org/gitlab) when ready to create real MRs
+    export HOUSEKEEPER_GITLAB_API_TOKEN=the-api-token
+   ```
+1. Run it:
+   ```
+   bundle exec gitlab-housekeeper -d -m3 -k Keeps::OverdueFinalizeBackgroundMigration
+   ```
 
 ## Once-off keeps
 
@@ -173,19 +140,3 @@ Some best practices to consider when using a once-off keep:
 1. Consider adding a link back to this MR in the description of your generated
    MRs. This allows reviewers to understand where this work comes from and can
    also help if they want to contribute improvements to an ongoing group of MRs.
-
-## Using Housekeeper in other projects
-
-Right now we do not publish housekeeper to RubyGems. We have published it once
-to hold the name but it's not up to date.
-
-In order to use Housekeeper in another project you would need to add the
-following to your `Gemfile` and run `bundle install`:
-
-```
-gem 'gitlab-housekeeper', git: 'https://gitlab.com/gitlab-org/gitlab.git', branch: 'master', glob: 'gems/gitlab-housekeeper/*.gemspec'
-```
-
-After that you can just run `bundle exec gitlab-housekeeper`. Housekeeper
-defaults to loading all keeps in the `./keeps` directory so you would also
-create that directory in your project and put your keeps there.

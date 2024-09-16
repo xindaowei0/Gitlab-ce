@@ -85,7 +85,7 @@ module Gitlab
       end
 
       def date
-        Time.at(tagger.date.seconds).utc if tagger&.date&.seconds
+        Time.at(tagger.date.seconds).utc if tagger
       end
 
       def has_signature?

@@ -19,15 +19,51 @@ RSpec.describe 'User page', feature_category: :user_profile do
     expect(page).to have_content("Copy user ID: #{user.id}")
   end
 
-  it 'shows name on breadcrumbs', :js do
+  it 'shows name on breadcrumbs' do
     subject
 
-    within_testid('breadcrumb-links') do
+    page.within '.breadcrumbs' do
       expect(page).to have_content(user.name)
     end
   end
 
   context 'with public profile' do
+    context 'with `profile_tabs_vue` feature flag disabled' do
+      before do
+        stub_feature_flags(profile_tabs_vue: false)
+      end
+
+      it 'shows all the tabs' do
+        subject
+
+        page.within '.nav-links' do
+          expect(page).to have_link('Overview')
+          expect(page).to have_link('Activity')
+          expect(page).to have_link('Groups')
+          expect(page).to have_link('Contributed projects')
+          expect(page).to have_link('Personal projects')
+          expect(page).to have_link('Snippets')
+          expect(page).to have_link('Followers')
+          expect(page).to have_link('Following')
+        end
+      end
+    end
+
+    it 'shows all the tabs', :js do
+      subject
+
+      page.within '[role="tablist"]' do
+        expect(page).to have_link('Overview')
+        expect(page).to have_link('Activity')
+        expect(page).to have_link('Groups')
+        expect(page).to have_link('Contributed projects')
+        expect(page).to have_link('Personal projects')
+        expect(page).to have_link('Snippets')
+        expect(page).to have_link('Followers')
+        expect(page).to have_link('Following')
+      end
+    end
+
     it 'does not show private profile message' do
       subject
 
@@ -189,17 +225,55 @@ RSpec.describe 'User page', feature_category: :user_profile do
   context 'with private profile' do
     let_it_be(:user) { create(:user, private_profile: true) }
 
-    it 'shows no page content container' do
+    it 'shows no tab' do
       subject
 
       expect(page).to have_css("div.profile-header")
-      expect(page).not_to have_css("#js-legacy-tabs-container")
+      expect(page).not_to have_css("ul.nav-links")
     end
 
     it 'shows private profile message' do
       subject
 
       expect(page).to have_content("This user has a private profile")
+    end
+
+    context 'with `profile_tabs_vue` feature flag disabled' do
+      before do
+        stub_feature_flags(profile_tabs_vue: false)
+      end
+
+      it 'shows own tabs' do
+        sign_in(user)
+        subject
+
+        page.within '.nav-links' do
+          expect(page).to have_link('Overview')
+          expect(page).to have_link('Activity')
+          expect(page).to have_link('Groups')
+          expect(page).to have_link('Contributed projects')
+          expect(page).to have_link('Personal projects')
+          expect(page).to have_link('Snippets')
+          expect(page).to have_link('Followers')
+          expect(page).to have_link('Following')
+        end
+      end
+    end
+
+    it 'shows own tabs', :js do
+      sign_in(user)
+      subject
+
+      page.within '[role="tablist"]' do
+        expect(page).to have_link('Overview')
+        expect(page).to have_link('Activity')
+        expect(page).to have_link('Groups')
+        expect(page).to have_link('Contributed projects')
+        expect(page).to have_link('Personal projects')
+        expect(page).to have_link('Snippets')
+        expect(page).to have_link('Followers')
+        expect(page).to have_link('Following')
+      end
     end
   end
 
@@ -221,13 +295,9 @@ RSpec.describe 'User page', feature_category: :user_profile do
       visit_profile
     end
 
-    it 'shows no content container' do
-      expect(page).not_to have_css("div.profile-header")
-      expect(page).not_to have_css("#js-legacy-tabs-container")
-    end
-
-    it 'shows no sidebar' do
-      expect(page).not_to have_css(".user-profile-sidebar")
+    it 'shows no tab' do
+      expect(page).to have_css("div.profile-header")
+      expect(page).not_to have_css("ul.nav-links")
     end
 
     it 'shows blocked message' do
@@ -235,7 +305,7 @@ RSpec.describe 'User page', feature_category: :user_profile do
     end
 
     it 'shows user name as blocked' do
-      expect(page).to have_css('[data-testid="user-profile-header"]', text: 'Blocked user')
+      expect(page).to have_css(".user-profile-header", text: 'Blocked user')
     end
 
     it 'shows no additional fields' do
@@ -273,12 +343,12 @@ RSpec.describe 'User page', feature_category: :user_profile do
       end
 
       it 'shows user name as unconfirmed' do
-        expect(page).to have_css('[data-testid="user-profile-header"]', text: 'Unconfirmed user')
+        expect(page).to have_css(".user-profile-header", text: 'Unconfirmed user')
       end
 
-      it 'shows no content container' do
-        expect(page).to have_css('[data-testid="user-profile-header"]')
-        expect(page).not_to have_css("#js-legacy-tabs-container")
+      it 'shows no tab' do
+        expect(page).to have_css("div.profile-header")
+        expect(page).not_to have_css("ul.nav-links")
       end
 
       it 'shows no additional fields' do
@@ -384,6 +454,56 @@ RSpec.describe 'User page', feature_category: :user_profile do
     end
 
     it_behaves_like 'page meta description', 'Lorem ipsum dolor sit amet'
+  end
+
+  context 'with a bot user' do
+    let_it_be(:user) { create(:user, user_type: :security_bot) }
+
+    before do
+      stub_feature_flags(profile_tabs_vue: false)
+    end
+
+    describe 'feature flag enabled' do
+      before do
+        stub_feature_flags(security_auto_fix: true)
+      end
+
+      it 'only shows Overview and Activity tabs' do
+        subject
+
+        page.within '.nav-links' do
+          expect(page).to have_link('Overview')
+          expect(page).to have_link('Activity')
+          expect(page).not_to have_link('Groups')
+          expect(page).not_to have_link('Contributed projects')
+          expect(page).not_to have_link('Personal projects')
+          expect(page).not_to have_link('Snippets')
+          expect(page).not_to have_link('Followers')
+          expect(page).not_to have_link('Following')
+        end
+      end
+    end
+
+    describe 'feature flag disabled' do
+      before do
+        stub_feature_flags(security_auto_fix: false)
+      end
+
+      it 'only shows Overview and Activity tabs' do
+        subject
+
+        page.within '.nav-links' do
+          expect(page).to have_link('Overview')
+          expect(page).to have_link('Activity')
+          expect(page).to have_link('Groups')
+          expect(page).to have_link('Contributed projects')
+          expect(page).to have_link('Personal projects')
+          expect(page).to have_link('Snippets')
+          expect(page).to have_link('Followers')
+          expect(page).to have_link('Following')
+        end
+      end
+    end
   end
 
   context 'structured markup' do

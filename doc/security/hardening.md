@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** Self-managed, GitLab Dedicated
+**Offering:** Self-managed
 
 This documentation is for GitLab instances where the overall system can be "hardened"
 against common and even not-so-common attacks. It is not designed to completely
@@ -56,10 +56,6 @@ application (such as `gitlab.rb`) are documented separately. For more informatio
 
 You can adjust the underlying operating system to increase overall security. For more information, see the
 [operating system recommendations](hardening_operating_system_recommendations.md).
-
-## NIST 800-53 compliance
-
-You can configure self-managed GitLab to enforce compliance with the NIST 800-53 security standard. For more information, see [NIST 800-53 compliance](hardening_nist_800_53.md).
 
 <!-- ## Troubleshooting
 

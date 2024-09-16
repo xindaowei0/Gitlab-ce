@@ -115,7 +115,7 @@ RSpec.describe 'User browses commits', feature_category: :source_code_management
 
       click_button '2 changed files'
 
-      expect(find_by_testid('diff-stats-dropdown')).to have_content('files/ruby/popen.rb')
+      expect(find('[data-testid="diff-stats-dropdown"]')).to have_content('files/ruby/popen.rb')
     end
   end
 
@@ -195,7 +195,7 @@ RSpec.describe 'User browses commits', feature_category: :source_code_management
       end
     end
 
-    context 'master branch', :js do
+    context 'master branch' do
       before do
         visit_commits_page
       end

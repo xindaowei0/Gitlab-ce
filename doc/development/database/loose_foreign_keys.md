@@ -16,7 +16,8 @@ Most of our database tables have foreign keys.
 With the ongoing database [decomposition work](https://gitlab.com/groups/gitlab-org/-/epics/6168),
 linked records might be present on two different database servers. Ensuring data consistency
 between two databases is not possible with standard PostgreSQL foreign keys. PostgreSQL
-does not support foreign keys operating across multiple database servers.
+does not support foreign keys operating within a single database server, defining
+a link between two database tables in two different database servers over the network.
 
 Example:
 
@@ -203,6 +204,8 @@ trigger needs to be configured only once. If the model already has at least one
 class TrackProjectRecordChanges < Gitlab::Database::Migration[2.1]
   include Gitlab::Database::MigrationHelpers::LooseForeignKeyHelpers
 
+  enable_lock_retries!
+
   def up
     track_record_deletions(:projects)
   end
@@ -215,7 +218,8 @@ end
 
 ### Remove the foreign key
 
-If there is an existing foreign key, then it can be removed from the database. This foreign key describes the link between the `projects` and `ci_pipelines` tables:
+If there is an existing foreign key, then it can be removed from the database. As of GitLab 14.5,
+the following foreign key describes the link between the `projects` and `ci_pipelines` tables:
 
 ```sql
 ALTER TABLE ONLY ci_pipelines
@@ -269,6 +273,8 @@ Migration for removing the trigger:
 ```ruby
 class UnTrackProjectRecordChanges < Gitlab::Database::Migration[2.1]
   include Gitlab::Database::MigrationHelpers::LooseForeignKeyHelpers
+
+  enable_lock_retries!
 
   def up
     untrack_record_deletions(:projects)
@@ -403,31 +409,6 @@ For non-trivial objects that need to clean up data outside the
 database (for example, object storage) where you might wish to use `dependent: :destroy`,
 see alternatives in
 [Avoid `dependent: :nullify` and `dependent: :destroy` across databases](multiple_databases.md#avoid-dependent-nullify-and-dependent-destroy-across-databases).
-
-## Update target column to a value
-
-A loose foreign key might be used to update a target column to a value when an
-entry in parent table is deleted.
-
-It's important to add an index (if it doesn't exist yet) on
-(`column`, `target_column`) to avoid any performance issues.
-Any index starting with these two columns will work.
-
-The configuration requires additional information:
-
-- Column to be updated (`target_column`)
-- Value to be set in the target column (`target_value`)
-
-Example definition:
-
-```yaml
-packages:
-  - table: projects
-    column: project_id
-    on_delete: update_column_to
-    target_column: status
-    target_value: 4
-```
 
 ## Risks of loose foreign keys and possible mitigations
 
@@ -583,7 +564,7 @@ nullifies the `merge_requests.head_pipeline_id` column.
 
 Due to the large volume of inserts the database table receives daily, a special partitioning
 strategy was implemented to address data bloat concerns. Originally, the
-[time-decay](https://handbook.gitlab.com/handbook/company/working-groups/database-scalability/time-decay/)
+[time-decay](https://about.gitlab.com/company/team/structure/working-groups/database-scalability/time-decay.html)
 strategy was considered for the feature but due to the large data volume we decided to implement a
 new strategy.
 
@@ -784,7 +765,7 @@ We have Prometheus metrics in place to monitor the deleted record cleanup:
 - `loose_foreign_key_rescheduled_deleted_records`: Number of deleted records that had to be
   rescheduled at a later time after 3 cleanup attempts.
 
-Example PromQL query:
+Example Thanos query:
 
 ```plaintext
 loose_foreign_key_rescheduled_deleted_records{env="gprd", table="ci_runners"}
@@ -824,7 +805,7 @@ Steps to diagnose the problem:
 
 - Check which records are accumulating.
 - Try to get an estimate of the number of remaining records.
-- Looking into the worker performance stats (Kibana or Grafana).
+- Looking into the worker performance stats (Kibana or Thanos).
 
 Possible solutions:
 

@@ -3,7 +3,7 @@
 module Files
   class CreateService < Files::BaseService
     def create_commit!
-      transformer = Lfs::FileTransformer.new(project, repository, @branch_name, start_branch_name: @start_branch)
+      transformer = Lfs::FileTransformer.new(project, repository, @branch_name)
 
       result = transformer.new_file(@file_path, @file_content)
 
@@ -11,12 +11,6 @@ module Files
     end
 
     private
-
-    def validate!
-      super
-
-      raise_error(_('You must provide a file path')) if @file_path.nil?
-    end
 
     def create_transformed_commit(content_or_lfs_pointer)
       repository.create_file(

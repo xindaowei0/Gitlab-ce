@@ -64,7 +64,7 @@ RSpec.describe Banzai::Filter::SpacedLinkFilter, feature_category: :team_plannin
   end
 
   it 'does not process malicious input' do
-    Timeout.timeout(BANZAI_FILTER_TIMEOUT_MAX) do
+    Timeout.timeout(10) do
       doc = filter('[ (](' * 60_000)
 
       found_links = doc.css('a')
@@ -100,6 +100,4 @@ RSpec.describe Banzai::Filter::SpacedLinkFilter, feature_category: :team_plannin
       expect(filter(act).to_html).to eq exp
     end
   end
-
-  it_behaves_like 'pipeline timing check'
 end

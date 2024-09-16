@@ -28,6 +28,7 @@ module Avatarable
     mount_uploader :avatar, AvatarUploader
 
     after_initialize :add_avatar_to_batch
+    after_commit :clear_avatar_caches
   end
 
   module ShadowMethods
@@ -59,10 +60,6 @@ module Avatarable
   def avatar_path(only_path: true, size: nil)
     unless self.try(:id)
       return uncached_avatar_path(only_path: only_path, size: size)
-    end
-
-    if self.try(:should_use_security_policy_bot_avatar?)
-      return self.security_policy_bot_static_avatar_path(size)
     end
 
     # Cache this avatar path only within the request because avatars in
@@ -132,5 +129,11 @@ module Avatarable
 
   def avatar_mounter
     strong_memoize(:avatar_mounter) { _mounter(:avatar) }
+  end
+
+  def clear_avatar_caches
+    return unless respond_to?(:verified_emails) && verified_emails.any? && avatar_changed?
+
+    Gitlab::AvatarCache.delete_by_email(*verified_emails)
   end
 end

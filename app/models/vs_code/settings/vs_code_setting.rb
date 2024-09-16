@@ -8,7 +8,7 @@ module VsCode
       validates :setting_type, presence: true,
         inclusion: { in: SETTINGS_TYPES },
         uniqueness: { scope: :user_id }
-      validates :content, :uuid, :version, presence: true
+      validates :content, presence: true
 
       scope :by_setting_type, ->(setting_type) { where(setting_type: setting_type) }
       scope :by_user, ->(user) { where(user: user) }

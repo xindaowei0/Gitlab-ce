@@ -1,4 +1,4 @@
-import { GlButton } from '@gitlab/ui';
+import { GlSearchBoxByType, GlButton } from '@gitlab/ui';
 import { shallowMount } from '@vue/test-utils';
 import Vue, { nextTick } from 'vue';
 // eslint-disable-next-line no-restricted-imports
@@ -8,7 +8,6 @@ import { stubComponent } from 'helpers/stub_component';
 import GlobalSearchTopbar from '~/search/topbar/components/app.vue';
 import MarkdownDrawer from '~/vue_shared/components/markdown_drawer/markdown_drawer.vue';
 import SearchTypeIndicator from '~/search/topbar/components/search_type_indicator.vue';
-import GlSearchBoxByType from '~/search/topbar/components/search_box_by_type.vue';
 import { ENTER_KEY } from '~/lib/utils/keys';
 import {
   SYNTAX_OPTIONS_ADVANCED_DOCUMENT,
@@ -16,11 +15,6 @@ import {
 } from '~/search/topbar/constants';
 
 Vue.use(Vuex);
-
-jest.mock('~/search/store/utils', () => ({
-  loadDataFromLS: jest.fn(() => true),
-  LS_REGEX_HANDLE: jest.fn(() => 'test'),
-}));
 
 describe('GlobalSearchTopbar', () => {
   let wrapper;
@@ -51,35 +45,14 @@ describe('GlobalSearchTopbar', () => {
   const findSyntaxOptionButton = () => wrapper.findComponent(GlButton);
   const findSyntaxOptionDrawer = () => wrapper.findComponent(MarkdownDrawer);
   const findSearchTypeIndicator = () => wrapper.findComponent(SearchTypeIndicator);
-  const findRegulareExpressionToggle = () =>
-    wrapper.findComponent('[data-testid="reqular-expression-toggle"]');
 
   describe('template', () => {
     beforeEach(() => {
       createComponent();
     });
 
-    describe.each`
-      searchType    | hasRegexSearch
-      ${'basic'}    | ${undefined}
-      ${'advanced'} | ${undefined}
-      ${'zoekt'}    | ${'true'}
-    `('Seachbox options for searchType: $searchType', ({ searchType, hasRegexSearch }) => {
-      beforeEach(() => {
-        createComponent({
-          query: { repository_ref: 'master' },
-          searchType,
-          defaultBranchName: 'master',
-        });
-      });
-
-      it('always renders Search box', () => {
-        expect(findGlSearchBox().exists()).toBe(true);
-      });
-
-      it('shows regular expression button', () => {
-        expect(findGlSearchBox().attributes('regexbuttonisvisible')).toBe(hasRegexSearch);
-      });
+    it('always renders Search box', () => {
+      expect(findGlSearchBox().exists()).toBe(true);
     });
 
     it('always renders Search indicator', () => {
@@ -174,22 +147,6 @@ describe('GlobalSearchTopbar', () => {
 
       findGlSearchBox().vm.$emit('keydown', new KeyboardEvent({ key: ENTER_KEY }));
       expect(actionSpies.applyQuery).toHaveBeenCalled();
-    });
-  });
-
-  describe.each`
-    search    | reload
-    ${''}     | ${0}
-    ${'test'} | ${1}
-  `('clicking regular expression button', ({ search, reload }) => {
-    beforeEach(() => {
-      createComponent({ query: { search }, searchType: 'zoekt' }, '', { GlSearchBoxByType });
-    });
-
-    it(`calls setQuery and ${!reload ? 'NOT ' : ''}applyQuery if there is a search term`, () => {
-      findRegulareExpressionToggle().vm.$emit('click');
-      expect(actionSpies.setQuery).toHaveBeenCalled();
-      expect(actionSpies.applyQuery).toHaveBeenCalledTimes(reload);
     });
   });
 

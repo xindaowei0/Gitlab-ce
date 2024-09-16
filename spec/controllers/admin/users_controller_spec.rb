@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Admin::UsersController, feature_category: :user_management do
+RSpec.describe Admin::UsersController do
   let(:user) { create(:user) }
 
   let_it_be(:admin) { create(:admin) }
@@ -22,34 +22,6 @@ RSpec.describe Admin::UsersController, feature_category: :user_management do
       get :index, params: { filter: 'admins' }
 
       expect(assigns(:users)).to eq([admin])
-    end
-
-    context 'with search by partial email' do
-      subject(:request) { get :index, params: { search_query: user.email[1...-1] } }
-
-      context 'when Gitlab.com' do
-        before do
-          allow(Gitlab).to receive(:com?).and_return(true)
-        end
-
-        it 'does not search users by partial email' do
-          request
-
-          expect(assigns(:users)).to eq([])
-        end
-      end
-
-      context 'when not Gitlab.com' do
-        before do
-          allow(Gitlab).to receive(:com?).and_return(false)
-        end
-
-        it 'searhes users by partial email' do
-          request
-
-          expect(assigns(:users)).to eq([user])
-        end
-      end
     end
 
     it 'eager loads authorized projects association' do
@@ -637,16 +609,6 @@ RSpec.describe Admin::UsersController, feature_category: :user_management do
 
         new_user = User.last
         expect(new_user.note).to eq(note)
-      end
-    end
-
-    context 'when Current.organization is set', :with_current_organization do
-      let(:user_params) { attributes_for(:user) }
-
-      it 'creates user with namespace set to Current.organization' do
-        post :create, params: { user: user_params }
-
-        expect(User.find_by(email: user_params[:email]).namespace.organization).to eq(Current.organization)
       end
     end
   end

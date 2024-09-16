@@ -10,7 +10,7 @@ RSpec.describe GitlabSchema.types['Environment'] do
     expected_fields = %w[
       name id state latest_opened_most_severe_alert path external_url deployments
       slug createdAt updatedAt autoStopAt autoDeleteAt tier environmentType lastDeployment deployFreezes
-      clusterAgent deploymentsDisplayCount
+      clusterAgent
     ]
 
     expect(described_class).to include_graphql_fields(*expected_fields)
@@ -85,7 +85,8 @@ RSpec.describe GitlabSchema.types['Environment'] do
       end
 
       context 'when alert is raised on the environment' do
-        let_it_be(:alert) { create(:alert_management_alert, :triggered, :prometheus, project: project, environment: environment) }
+        let!(:prometheus_alert) { create(:prometheus_alert, project: project, environment: environment) }
+        let!(:alert) { create(:alert_management_alert, :triggered, :prometheus, project: project, environment: environment, prometheus_alert: prometheus_alert) }
 
         it 'returns alert information' do
           expect(subject['data']['project']['environment']['latestOpenedMostSevereAlert']['severity']).to eq(alert.severity.upcase)

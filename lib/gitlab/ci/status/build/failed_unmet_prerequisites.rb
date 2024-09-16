@@ -7,10 +7,10 @@ module Gitlab
         class FailedUnmetPrerequisites < Status::Extended
           def illustration
             {
-              image: 'illustrations/empty-state/empty-job-failed-md.svg',
-              size: '',
+              image: 'illustrations/pipelines_failed.svg',
+              size: 'svg-content svg-430',
               title: _('Failed to create resources'),
-              content: _('Run this job again in order to create the necessary resources.')
+              content: _('Retry this job in order to create the necessary resources.')
             }
           end
 

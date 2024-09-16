@@ -2,14 +2,13 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: "Use Git tags to mark important points in a repository's history, and trigger CI/CD pipelines."
 ---
 
 # Tags
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 In Git, a tag marks an important point in a repository's history.
 Git supports two types of tags:
@@ -24,7 +23,7 @@ The creation or deletion of a tag can be used as a trigger for automation, inclu
 - Using a [webhook](../../integrations/webhook_events.md#tag-events) to automate actions
   like Slack notifications.
 - Signaling a [repository mirror](../mirror/index.md) to update.
-- Running a CI/CD pipeline with [`if: $CI_COMMIT_TAG`](../../../../ci/jobs/job_rules.md#common-if-clauses-with-predefined-variables).
+- Running a CI/CD pipeline with [`if: $CI_COMMIT_TAG`](../../../../ci/jobs/job_control.md#common-if-clauses-for-rules).
 
 When you [create a release](../../releases/index.md),
 GitLab also creates a tag to mark the release point.
@@ -119,24 +118,21 @@ GitLab enforces these additional rules on all tags:
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 To prevent users from removing a tag with `git push`, create a [push rule](../push_rules.md).
 
 ## Trigger pipelines from a tag
 
-GitLab CI/CD provides a predefined variable, [`CI_COMMIT_TAG`](../../../../ci/variables/predefined_variables.md),
-to identify tags in your pipeline configurations.
-You can use this variable in job rules and workflow rules to test if a pipeline was triggered by a tag.
-
-By default, if your CI/CD jobs don't have specific rules in place,
-they are included in a tag pipeline for any newly created tag.
+GitLab CI/CD provides a [`CI_COMMIT_TAG` variable](../../../../ci/variables/predefined_variables.md)
+to identify tags. Use this variable in job rules and workflow rules to test if the pipeline
+was triggered by a tag.
 
 In your `.gitlab-ci.yml` file for the CI/CD pipeline configuration of your project,
-you can use the `CI_COMMIT_TAG` variable to control pipelines for new tags:
+you can trigger based on a new tag:
 
-- At the job level with [`rules:if`](../../../../ci/yaml/index.md#rulesif).
-- At the pipeline level with the [`workflow`](../../../../ci/yaml/workflow.md) keyword.
+- At the job level, with the [`only` keyword](../../../../ci/yaml/index.md#only--except).
+- At the pipeline level, with the [workflow rules keywords](../../../../ci/yaml/workflow.md).
 
 ## Related topics
 

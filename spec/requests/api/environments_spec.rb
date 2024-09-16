@@ -6,9 +6,13 @@ RSpec.describe API::Environments, feature_category: :continuous_delivery do
   let_it_be(:user) { create(:user) }
   let_it_be(:developer) { create(:user) }
   let_it_be(:non_member) { create(:user) }
-  let_it_be(:reporter) { create(:user) }
-  let_it_be(:project) { create(:project, :private, :repository, namespace: user.namespace, maintainers: user, developers: developer, reporters: reporter) }
+  let_it_be(:project) { create(:project, :private, :repository, namespace: user.namespace) }
   let_it_be_with_reload(:environment) { create(:environment, project: project) }
+
+  before do
+    project.add_maintainer(user)
+    project.add_developer(developer)
+  end
 
   describe 'GET /projects/:id/environments', :aggregate_failures do
     context 'as member of the project' do
@@ -136,33 +140,6 @@ RSpec.describe API::Environments, feature_category: :continuous_delivery do
         expect(json_response['external']).to be nil
       end
 
-      context 'when associating a cluster agent' do
-        let_it_be(:cluster_agent) { create(:cluster_agent, project: project) }
-        let_it_be(:foreign_cluster_agent) { create(:cluster_agent) }
-
-        it 'creates a environment with associated cluster agent' do
-          post api("/projects/#{project.id}/environments", user), params: { name: "mepmep", cluster_agent_id: cluster_agent.id }
-
-          expect(response).to have_gitlab_http_status(:created)
-          expect(response).to match_response_schema('public_api/v4/environment')
-          expect(json_response['cluster_agent']).to be_present
-        end
-
-        it 'fails to create environment with a non existing cluster agent' do
-          post api("/projects/#{project.id}/environments", user), params: { name: "mepmep", cluster_agent_id: non_existing_record_id }
-
-          expect(response).to have_gitlab_http_status(:bad_request)
-          expect(json_response['message']).to eq("400 Bad request - cluster agent doesn't exist or cannot be associated with this environment")
-        end
-
-        it 'fails to create environment with a foreign cluster agent' do
-          post api("/projects/#{project.id}/environments", user), params: { name: "mepmep", cluster_agent_id: foreign_cluster_agent.id }
-
-          expect(response).to have_gitlab_http_status(:bad_request)
-          expect(json_response['message']).to eq("400 Bad request - cluster agent doesn't exist or cannot be associated with this environment")
-        end
-      end
-
       it 'returns 200 HTTP status when using JOB-TOKEN auth' do
         job = create(:ci_build, :running, project: project, user: user)
 
@@ -216,7 +193,7 @@ RSpec.describe API::Environments, feature_category: :continuous_delivery do
         job = create(:ci_build, :running, project: project, user: user)
 
         post api("/projects/#{project.id}/environments/stop_stale"),
-          params: { before: 1.week.ago.to_date.to_s, job_token: job.token }
+             params: { before: 1.week.ago.to_date.to_s, job_token: job.token }
 
         expect(response).to have_gitlab_http_status(:ok)
       end
@@ -258,11 +235,10 @@ RSpec.describe API::Environments, feature_category: :continuous_delivery do
   end
 
   describe 'PUT /projects/:id/environments/:environment_id' do
-    let_it_be(:url) { 'https://mepmep.whatever.ninja' }
-
     it 'returns a 200 if external_url is changed' do
+      url = 'https://mepmep.whatever.ninja'
       put api("/projects/#{project.id}/environments/#{environment.id}", user),
-        params: { external_url: url }
+          params: { external_url: url }
 
       expect(response).to have_gitlab_http_status(:ok)
       expect(response).to match_response_schema('public_api/v4/environment')
@@ -271,7 +247,7 @@ RSpec.describe API::Environments, feature_category: :continuous_delivery do
 
     it 'returns a 200 if tier is changed' do
       put api("/projects/#{project.id}/environments/#{environment.id}", user),
-        params: { tier: 'production' }
+          params: { tier: 'production' }
 
       expect(response).to have_gitlab_http_status(:ok)
       expect(response).to match_response_schema('public_api/v4/environment')
@@ -282,56 +258,9 @@ RSpec.describe API::Environments, feature_category: :continuous_delivery do
       job = create(:ci_build, :running, project: project, user: user)
 
       put api("/projects/#{project.id}/environments/#{environment.id}"),
-        params: { tier: 'production', job_token: job.token }
+          params: { tier: 'production', job_token: job.token }
 
       expect(response).to have_gitlab_http_status(:ok)
-    end
-
-    context 'when associating a cluster agent' do
-      let_it_be(:cluster_agent) { create(:cluster_agent, project: project) }
-      let_it_be(:foreign_cluster_agent) { create(:cluster_agent) }
-
-      it 'updates an environment with associated cluster agent' do
-        put api("/projects/#{project.id}/environments/#{environment.id}", user), params: { cluster_agent_id: cluster_agent.id }
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(response).to match_response_schema('public_api/v4/environment')
-        expect(json_response['cluster_agent']).to be_present
-      end
-
-      it 'updates an environment to remove cluster agent' do
-        environment.update!(cluster_agent_id: cluster_agent.id)
-
-        put api("/projects/#{project.id}/environments/#{environment.id}", user), params: { cluster_agent_id: nil }
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(response).to match_response_schema('public_api/v4/environment')
-        expect(json_response['cluster_agent']).not_to be_present
-      end
-
-      it 'leaves cluster agent unchanged when not specified in update' do
-        environment.update!(cluster_agent_id: cluster_agent.id)
-
-        put api("/projects/#{project.id}/environments/#{environment.id}", user), params: { external_url: url }
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(response).to match_response_schema('public_api/v4/environment')
-        expect(json_response['cluster_agent']).to be_present
-      end
-
-      it 'fails to create environment with a non existing cluster agent' do
-        put api("/projects/#{project.id}/environments/#{environment.id}", user), params: { cluster_agent_id: non_existing_record_id }
-
-        expect(response).to have_gitlab_http_status(:bad_request)
-        expect(json_response['message']).to eq("400 Bad request - cluster agent doesn't exist or cannot be associated with this environment")
-      end
-
-      it 'fails to create environment with a foreign cluster agent' do
-        put api("/projects/#{project.id}/environments/#{environment.id}", user), params: { cluster_agent_id: foreign_cluster_agent.id }
-
-        expect(response).to have_gitlab_http_status(:bad_request)
-        expect(json_response['message']).to eq("400 Bad request - cluster agent doesn't exist or cannot be associated with this environment")
-      end
     end
 
     it "won't allow slug to be changed" do
@@ -372,7 +301,7 @@ RSpec.describe API::Environments, feature_category: :continuous_delivery do
         job = create(:ci_build, :running, project: project, user: user)
 
         delete api("/projects/#{project.id}/environments/#{environment.id}"),
-          params: { job_token: job.token }
+               params: { job_token: job.token }
 
         expect(response).to have_gitlab_http_status(:no_content)
       end
@@ -421,7 +350,7 @@ RSpec.describe API::Environments, feature_category: :continuous_delivery do
           job = create(:ci_build, :running, project: project, user: user)
 
           post api("/projects/#{project.id}/environments/#{environment.id}/stop"),
-            params: { job_token: job.token }
+               params: { job_token: job.token }
 
           expect(response).to have_gitlab_http_status(:ok)
         end
@@ -459,20 +388,11 @@ RSpec.describe API::Environments, feature_category: :continuous_delivery do
             deployable: job
           )
 
-          environment.update!(
-            cluster_agent: create(:cluster_agent, project: project),
-            kubernetes_namespace: 'flux-system',
-            flux_resource_path: 'HelmRelease/flux-system'
-          )
-
           get api("/projects/#{project.id}/environments/#{environment.id}", user)
 
           expect(response).to have_gitlab_http_status(:ok)
           expect(response).to match_response_schema('public_api/v4/environment')
           expect(json_response['last_deployment']).to be_present
-          expect(json_response['cluster_agent']).to be_present
-          expect(json_response['kubernetes_namespace']).to eq('flux-system')
-          expect(json_response['flux_resource_path']).to eq('HelmRelease/flux-system')
         end
       end
 
@@ -497,52 +417,6 @@ RSpec.describe API::Environments, feature_category: :continuous_delivery do
 
           expect(response).to have_gitlab_http_status(:ok)
         end
-      end
-
-      context "when auto_stop_at is present" do
-        before do
-          environment.update!(auto_stop_at: Time.current)
-        end
-
-        it "returns the expected response" do
-          get api("/projects/#{project.id}/environments/#{environment.id}", user)
-
-          expect(response).to have_gitlab_http_status(:ok)
-          expect(response).to match_response_schema('public_api/v4/environment')
-          expect(json_response['auto_stop_at']).to be_present
-        end
-      end
-
-      context "when auto_stop_at is not present" do
-        before do
-          environment.update!(auto_stop_at: nil)
-        end
-
-        it "returns the expected response" do
-          get api("/projects/#{project.id}/environments/#{environment.id}", user)
-
-          expect(response).to have_gitlab_http_status(:ok)
-          expect(response).to match_response_schema('public_api/v4/environment')
-          expect(json_response['auto_stop_at']).to be_nil
-        end
-      end
-    end
-
-    context 'as a reporter' do
-      it 'does not expose the cluster agent and related fields' do
-        environment.update!(
-          cluster_agent: create(:cluster_agent, project: project),
-          kubernetes_namespace: 'flux-system',
-          flux_resource_path: 'HelmRelease/flux-system'
-        )
-
-        get api("/projects/#{project.id}/environments/#{environment.id}", reporter)
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(response).to match_response_schema('public_api/v4/environment')
-        expect(json_response['cluster_agent']).not_to be_present
-        expect(json_response['kubernetes_namespace']).not_to be_present
-        expect(json_response['flux_resource_path']).not_to be_present
       end
     end
 
@@ -621,6 +495,12 @@ RSpec.describe API::Environments, feature_category: :continuous_delivery do
     end
 
     context "as a reporter" do
+      let(:reporter) { create(:user) }
+
+      before do
+        project.add_reporter(reporter)
+      end
+
       it "rejects the request" do
         delete api("/projects/#{project.id}/environments/review_apps", reporter)
 

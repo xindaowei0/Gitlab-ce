@@ -4,7 +4,7 @@ require 'spec_helper'
 
 RSpec.describe Ci::EnqueueJobService, '#execute', feature_category: :continuous_integration do
   let_it_be(:project) { create(:project) }
-  let(:user) { create(:user, developer_of: project) }
+  let(:user) { create(:user, developer_projects: [project]) }
   let(:pipeline) { create(:ci_pipeline, project: project) }
   let(:build) { create(:ci_build, :manual, pipeline: pipeline) }
 
@@ -38,7 +38,7 @@ RSpec.describe Ci::EnqueueJobService, '#execute', feature_category: :continuous_
   context 'when variables are supplied' do
     let(:job_variables) do
       [{ key: 'first', secret_value: 'first' },
-        { key: 'second', secret_value: 'second' }]
+       { key: 'second', secret_value: 'second' }]
     end
 
     let(:service) do
@@ -82,7 +82,7 @@ RSpec.describe Ci::EnqueueJobService, '#execute', feature_category: :continuous_
   context 'when the job is manually triggered another user' do
     let(:job_variables) do
       [{ key: 'third', secret_value: 'third' },
-        { key: 'fourth', secret_value: 'fourth' }]
+       { key: 'fourth', secret_value: 'fourth' }]
     end
 
     let(:service) do
