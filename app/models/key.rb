@@ -142,6 +142,14 @@ class Key < ApplicationRecord
     super || auth_and_signing?
   end
 
+  def readable_by?(user)
+    self.user.id == user.id # TODO: use ability?
+  end
+
+  def to_reference
+    fingerprint
+  end
+
   private
 
   def generate_fingerprint

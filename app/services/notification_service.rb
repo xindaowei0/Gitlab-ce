@@ -121,10 +121,11 @@ class NotificationService
     mailer.access_token_revoked_email(user, token_name, source).deliver_later
   end
 
-  # Notify the user when at least one of their ssh key has expired today
+  # Notify the user when at least one of their SSH keys has expired today
   def ssh_key_expired(user, fingerprints)
     return unless user.can?(:receive_notifications)
 
+    # TODO: also create todo
     mailer.ssh_key_expired_email(user, fingerprints).deliver_later
   end
 
