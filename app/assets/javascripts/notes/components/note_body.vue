@@ -84,13 +84,10 @@ export default {
       const batchFilePaths = this.getSuggestionsFilePaths();
       const filePaths = batchFilePaths.length ? batchFilePaths : [this.file.file_path];
       const filesCount = filePaths.length;
-      // Can be potentially replaced by calculated co-authors of a particular suggestion or batched suggestion
-      const coAuthoredByTrailer = __('Co-authored-by: ...');
       const suggestion = this.suggestionCommitMessage({
         file_paths: filePaths.join(', '),
         suggestions_count: suggestionsCount,
         files_count: filesCount,
-        co_authored_by: coAuthoredByTrailer,
       });
 
       return escape(suggestion);
@@ -112,7 +109,6 @@ export default {
     renderGFM() {
       renderGFM(this.$refs['note-body']);
     },
-    // eslint-disable-next-line max-params
     handleFormUpdate(noteText, parentElement, callback, resolveDiscussion) {
       this.$emit('handleFormUpdate', { noteText, parentElement, callback, resolveDiscussion });
     },

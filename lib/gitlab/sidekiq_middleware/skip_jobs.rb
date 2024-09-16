@@ -46,8 +46,6 @@ module Gitlab
           return
         end
 
-        job.delete('deferred') if job['deferred']
-
         yield
       end
 
@@ -122,7 +120,7 @@ module Gitlab
         job['deferred_count'] ||= 0
         job['deferred_count'] += 1
 
-        worker.class.deferred(job['deferred_count'], @deferred_by).perform_in(@delay, *job['args'])
+        worker.class.perform_in(@delay, *job['args'])
         @metrics.fetch(COUNTER).increment({ worker: worker.class.name, action: "deferred" })
       end
 

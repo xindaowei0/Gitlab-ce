@@ -15,7 +15,6 @@ class Commit
   include ::Gitlab::Utils::StrongMemoize
   include ActsAsPaginatedDiff
   include CacheMarkdownField
-  include GlobalID::Identification
 
   participant :author
   participant :committer
@@ -32,7 +31,6 @@ class Commit
   MIN_SHA_LENGTH = Gitlab::Git::Commit::MIN_SHA_LENGTH
   MAX_SHA_LENGTH = Gitlab::Git::Commit::MAX_SHA_LENGTH
   COMMIT_SHA_PATTERN = Gitlab::Git::Commit::SHA_PATTERN
-  WHOLE_WORD_COMMIT_SHA_PATTERN = /\b#{COMMIT_SHA_PATTERN}\b/
   EXACT_COMMIT_SHA_PATTERN = /\A#{COMMIT_SHA_PATTERN}\z/
   # Used by GFM to match and present link extensions on node texts and hrefs.
   LINK_EXTENSION_PATTERN = /(patch)/
@@ -42,8 +40,6 @@ class Commit
   MAX_DIFF_LINES_SETTING_UPPER_BOUND = 100_000
   MAX_DIFF_FILES_SETTING_UPPER_BOUND = 3_000
   DIFF_SAFE_LIMIT_FACTOR = 10
-
-  CO_AUTHORED_TRAILER = "Co-authored-by"
 
   cache_markdown_field :title, pipeline: :single_line
   cache_markdown_field :full_title, pipeline: :single_line, limit: 1.kilobyte
@@ -209,7 +205,7 @@ class Commit
   def self.reference_pattern
     @reference_pattern ||= %r{
       (?:#{Project.reference_pattern}#{reference_prefix})?
-      (?<commit>#{WHOLE_WORD_COMMIT_SHA_PATTERN})
+      (?<commit>#{COMMIT_SHA_PATTERN})
     }x
   end
 
@@ -324,8 +320,7 @@ class Commit
   end
 
   def parents
-    # Usage of `reject` is intentional. `compact` doesn't work here, because of BatchLoader specifics
-    @parents ||= parent_ids.map { |oid| Commit.lazy(container, oid) }.reject(&:nil?)
+    @parents ||= parent_ids.map { |oid| Commit.lazy(container, oid) }
   end
 
   def parent
@@ -585,19 +580,23 @@ class Commit
   end
 
   def branches_containing(limit: 0, exclude_tipped: false)
+    # WARNING: This argument can be confusing, if there is a limit.
+    # for example set the limit to 5 and in the 5 out a total of 25 refs there is 2 tipped refs,
+    # then the method will only 3 refs, even though there is more.
     excluded = exclude_tipped ? tipping_branches : []
 
-    repository.branch_names_contains(id, limit: limit, exclude_refs: excluded) || []
+    refs = repository.branch_names_contains(id, limit: limit) || []
+    refs - excluded
   end
 
   def tags_containing(limit: 0, exclude_tipped: false)
+    # WARNING: This argument can be confusing, if there is a limit.
+    # for example set the limit to 5 and in the 5 out a total of 25 refs there is 2 tipped refs,
+    # then the method will only 3 refs, even though there is more.
     excluded = exclude_tipped ? tipping_tags : []
 
-    repository.tag_names_contains(id, limit: limit, exclude_refs: excluded) || []
-  end
-
-  def has_encoded_file_paths?
-    raw_diffs.any?(&:encoded_file_path)
+    refs = repository.tag_names_contains(id, limit: limit) || []
+    refs - excluded
   end
 
   private
@@ -645,5 +644,3 @@ class Commit
     MergeRequestsFinder.new(user, project_id: project_id).find_by(squash_commit_sha: id)
   end
 end
-
-Commit.prepend_mod_with('Projects::Commit')

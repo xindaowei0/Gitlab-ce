@@ -8,9 +8,9 @@ module Gitlab
           include Gitlab::Utils::StrongMemoize
 
           attr_reader :ref, :component_type, :version, :path
-          attr_accessor :properties, :purl, :source_package_name, :ancestors, :licenses
+          attr_accessor :properties, :purl, :source_package_name, :ancestors
 
-          def initialize(ref:, type:, name:, purl:, version:, properties: nil, source_package_name: nil, licenses: [])
+          def initialize(ref:, type:, name:, purl:, version:, properties: nil, source_package_name: nil)
             @ref = ref
             @component_type = type
             @name = name
@@ -19,7 +19,6 @@ module Gitlab
             @properties = properties
             @source_package_name = source_package_name
             @ancestors = []
-            @licenses = licenses
           end
 
           def <=>(other)
@@ -31,7 +30,7 @@ module Gitlab
           end
 
           def purl_type
-            purl&.type
+            purl.type
           end
 
           def type
@@ -39,7 +38,13 @@ module Gitlab
           end
 
           def name
-            use_namespaced_name? ? [purl.namespace, purl.name].compact.join('/') : @name
+            return @name unless purl
+
+            [purl.namespace, purl.name].compact.join('/')
+          end
+
+          def name_without_namespace
+            @name
           end
 
           def key
@@ -75,10 +80,6 @@ module Gitlab
 
           def purl_type_int(component)
             ::Enums::Sbom::PURL_TYPES.fetch(component.purl&.type&.to_sym, 0)
-          end
-
-          def use_namespaced_name?
-            purl.present? && Enums::Sbom.use_namespaced_name?(purl_type)
           end
         end
       end

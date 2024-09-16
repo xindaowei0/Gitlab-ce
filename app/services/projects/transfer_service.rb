@@ -133,7 +133,7 @@ module Projects
 
           project.old_path_with_namespace = @old_path
 
-          update_repository_configuration
+          update_repository_configuration(@new_path)
 
           remove_issue_contacts
 
@@ -196,7 +196,8 @@ module Projects
       project.visibility_level = to_namespace.visibility_level unless project.visibility_level_allowed_by_group?
     end
 
-    def update_repository_configuration
+    def update_repository_configuration(full_path)
+      project.set_full_path(gl_full_path: full_path)
       project.track_project_repository
     end
 
@@ -232,7 +233,7 @@ module Projects
     def rollback_side_effects
       project.reset
       update_namespace_and_visibility(@old_namespace)
-      update_repository_configuration
+      update_repository_configuration(@old_path)
     end
 
     def execute_system_hooks
@@ -267,7 +268,7 @@ module Projects
 
     def update_integrations
       project.integrations.with_default_settings.delete_all
-      Integration.create_from_default_integrations(project, :project_id)
+      Integration.create_from_active_default_integrations(project, :project_id)
     end
 
     def update_pending_builds
@@ -275,7 +276,10 @@ module Projects
     end
 
     def pending_builds_params
-      ::Ci::PendingBuild.namespace_transfer_params(new_namespace)
+      {
+        namespace_id: new_namespace.id,
+        namespace_traversal_ids: new_namespace.traversal_ids
+      }
     end
 
     def remove_issue_contacts

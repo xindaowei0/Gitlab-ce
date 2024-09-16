@@ -6,7 +6,9 @@ class Import::GiteaController < Import::GithubController
   before_action :verify_blocked_uri, only: :status
 
   def new
-    redirect_to status_import_url if session[access_token_key].present? && provider_url.present?
+    if session[access_token_key].present? && provider_url.present?
+      redirect_to status_import_url
+    end
   end
 
   def personal_access_token
@@ -65,7 +67,7 @@ class Import::GiteaController < Import::GithubController
   def provider_auth
     if session[access_token_key].blank? || provider_url.blank?
       redirect_to new_import_gitea_url,
-        alert: _('You need to specify both an access token and a Host URL.')
+        alert: _('You need to specify both an Access Token and a Host URL.')
     end
   end
 

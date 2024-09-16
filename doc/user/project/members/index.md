@@ -16,37 +16,27 @@ Each member gets a role, which determines what they can do in the project.
 
 ## Membership types
 
-> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/219230) to display invited group members on the Members tab of the Members page in GitLab 16.10 [with a flag](../../../administration/feature_flags.md) named `webui_members_inherited_users`. Disabled by default.
-> - Feature flag `webui_members_inherited_users` was [enabled on GitLab.com and self-managed](https://gitlab.com/gitlab-org/gitlab/-/issues/219230) in GitLab 17.0.
-> - Feature flag `webui_members_inherited_users` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/163627) in GitLab 17.4. Members of invited groups displayed by default.
-
-Users can become members of a group or project directly or indirectly.
-Indirect membership can be inherited, shared, or inherited shared.
+Users can become members of a group or project in different ways, which define their membership type.
 
 | Membership type                               | Membership process |
 | --------------------------------------------- | ------------------ |
-| Direct | The user is added directly to the current group or project. |
-| Inherited | The user is a member of a parent group that contains the current group or project. |
-| [Shared](share_project_with_groups.md) | The user is a member of a group invited to the current group or project. |
-| [Inherited shared](../members/sharing_projects_groups.md#invite-a-group-to-a-group) | The user is a member of a group invited to an ancestor of the current group or project. |
-| Indirect | An umbrella term for inherited, shared, or inherited shared members. |
+| [Direct](#add-users-to-a-project)             | The user is added directly to the current group or project. |
+| [Inherited](#inherited-membership)            | The user is a member of a parent group that contains the current group or project. |
+| [Direct shared](share_project_with_groups.md) | The user is a member of a group or project that is shared into the current group or project. |
+| [Inherited shared](../../group/manage.md#share-a-group-with-another-group) | The user is a member of a parent of a group or project that is shared into the current group or project. |
 
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
 flowchart RL
-  accTitle: Membership types
-  accDescr: Describes membership types and their inheritance
-
   subgraph Group A
     A(Direct member)
     B{{Shared member}}
-    subgraph Project X
-      H(Direct member)
-      C{{Inherited member}}
-      D{{Inherited shared member}}
-      E{{Shared member}}
+    subgraph Project A
+      H(1. Direct member)
+      C{{2. Inherited member}}
+      D{{4. Inherited member}}
+      E{{3. Shared member}}
     end
-    A-->|Inherited membership in Project X\nDirect membership in Group A|C
+    A-->|Direct membership of Group A\nInherited membership of Project A|C
   end
   subgraph Group C
     G(Direct member)
@@ -54,25 +44,17 @@ flowchart RL
   subgraph Group B
     F(Direct member)
   end
-  F-->|Group B\ninvited to\nGroup A|B
-  B-->|Inherited membership in Project X\nIndirect membership in Group A|D
-  G-->|Group C invited to Project X|E
+  F-->|Group B\nshared with\nGroup A|B
+  B-->|Inherited membership of Project A|D
+  G-->|Group C shared with Project A|E
 ```
-
-![Project members page](img/project_members_v17_4.png)
-
-In the above example:
-
-- **Administrator** is an inherited member from the **demo** group.
-- **User 0** is an inherited member from the **demo** group.
-- **User 1** is a shared member from the **Acme** group that is invited to this project.
-- **User 2** is an inherited shared member from the **Toolbox** group that is invited to the **demo** group.
-- **User 3** is a direct member added to this project.
 
 ## Add users to a project
 
+> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/247208) in GitLab 13.11 from a form to a modal window [with a flag](../../feature_flags.md). Disabled by default.
+> - Modal window [enabled on GitLab.com and self-managed](https://gitlab.com/gitlab-org/gitlab/-/issues/247208) in GitLab 14.8.
+> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/352526) in GitLab 14.9. [Feature flag `invite_members_group_modal`](https://gitlab.com/gitlab-org/gitlab/-/issues/352526) removed.
 > - Expiring access email notification [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/12704) in GitLab 16.2.
-> - Access expiration date for direct members of subgroups and projects [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/471051) in GitLab 17.4.
 
 Add users to a project so they become direct members and have permission
 to perform actions.
@@ -121,18 +103,74 @@ role for the group. For example, the maximum role you can set is:
 - Owner (`50`), if you have the Owner role for the project.
 - Maintainer (`40`), if you have the Maintainer role on the project.
 
+In GitLab 14.8 and earlier, direct members of a project have a maximum role of Maintainer.
 The Owner [role](../../permissions.md#project-members-permissions) can be added for the group only.
 
-## Updating expiration and role
+## Inherited membership
+
+When your project belongs to a group, project members inherit their role
+from the group.
+
+![Project members page](img/project_members_v14_4.png)
+
+In this example:
+
+- Three members have access to the project.
+- **User 0** is a Reporter and has inherited their role in the project from the **demo** group,
+  which contains the project.
+- **User 1** has been added directly to the project. In the **Source** column, they are listed
+  as a **Direct member**.
+- **Administrator** is the [Owner](../../permissions.md) and member of all groups.
+  They have inherited their role in the project from the **demo** group.
 
 If a user is:
 
-- A direct member of a project, the **Expiration** and **Role** fields can be updated directly on the project.
-- An inherited, shared, or inherited shared member, the **Expiration** and **Role** fields must be updated on the group that the member originates from.
+- A direct member of a project, the **Expiration** and **Max role** fields can be updated directly on the project.
+- An inherited member from a parent group, the **Expiration** and **Max role** fields must be updated on the parent group that the member originates from.
+
+## Add groups to a project
+
+> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/247208) in GitLab 13.11 from a form to a modal window [with a flag](../../feature_flags.md). Disabled by default.
+> - Modal window [enabled on GitLab.com and self-managed](https://gitlab.com/gitlab-org/gitlab/-/issues/247208) in GitLab 14.8.
+> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/352526) in GitLab 14.9. [Feature flag `invite_members_group_modal`](https://gitlab.com/gitlab-org/gitlab/-/issues/352526) removed.
+
+When you add a group to a project, every group member (direct or inherited) gets access to the project.
+Each member's access is based on the:
+
+- Role they're assigned in the group.
+- Maximum role you choose when you invite the group.
+
+If a group member has a role in the group with fewer permissions than the maximum project role, the member keeps the permissions of their group role.
+For example, if you add a member with the Guest role to a project with a maximum role of Maintainer, the member has only the permissions of the Guest role in the project.
+
+Prerequisites:
+
+- You must have the Maintainer or Owner role.
+- Sharing the project with other groups must not be [prevented](../../group/access_and_permissions.md#prevent-a-project-from-being-shared-with-groups).
+
+To add a group to a project:
+
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Manage > Members**.
+1. Select **Invite a group**.
+1. Select a group.
+1. Select the highest [role](../../permissions.md) for users in the group.
+1. Optional. Select an **Access expiration date**.
+   From that date onward, the group can no longer access the project.
+1. Select **Invite**.
+
+The invited group is displayed on the **Groups** tab.
+Private groups are masked from unauthorized users.
+Private groups are displayed in project settings for protected branches, protected tags, and protected environments.
+The members of the invited group are not displayed on the **Members** tab.
+The **Members** tab shows:
+
+- Members who were directly added to the project.
+- Inherited members of the group [namespace](../../namespace/index.md) that the project was added to.
 
 ## Share a project with a group
 
-Instead of adding users one by one, you can [share a project with an entire group](sharing_projects_groups.md).
+Instead of adding users one by one, you can [share a project with an entire group](share_project_with_groups.md).
 
 ## Import members from another project
 
@@ -146,10 +184,10 @@ Prerequisites:
 
 - You must have the Maintainer or Owner role.
 
-If the importing member's role for the target project is:
+If the importing member's role in the target project is:
 
-- Maintainer, then members with the Owner role for the source project are imported with the Maintainer role.
-- Owner, then members with the Owner role for the source project are imported with the Owner role.
+- Maintainer, then members with the Owner role in the source project are imported with the Maintainer role.
+- Owner, then members with the Owner role in the source project are imported with the Owner role.
 
 To import a project's members:
 
@@ -208,6 +246,10 @@ To avoid this problem, GitLab administrators can:
 
 ## Filter and sort project members
 
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/21727) in GitLab 12.6.
+> - [Improved](https://gitlab.com/groups/gitlab-org/-/epics/4901) in GitLab 13.9.
+> - [Feature flag removed](https://gitlab.com/gitlab-org/gitlab/-/issues/299954) in GitLab 13.10.
+
 You can filter and sort members in a project.
 
 ### Display direct members
@@ -217,11 +259,11 @@ You can filter and sort members in a project.
 1. In the **Filter members** box, select `Membership` `=` `Direct`.
 1. Press <kbd>Enter</kbd>.
 
-### Display indirect members
+### Display inherited members
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Manage > Members**.
-1. In the **Filter members** box, select `Membership` `=` `Indirect`.
+1. In the **Filter members** box, select `Membership` `=` `Inherited`.
 1. Press <kbd>Enter</kbd>.
 
 ### Search for members in a project
@@ -239,7 +281,7 @@ You can sort members in ascending or descending order by:
 
 - **Account** name
 - **Access granted** date
-- **Role** the members have in the project
+- **Max role** the members have in the group
 - **User created** date
 - **Last activity** date
 - **Last sign-in** date
@@ -255,7 +297,9 @@ To sort members:
 GitLab users can request to become a member of a project.
 
 1. On the left sidebar, select **Search or go to** and find the project you want to be a member of.
-1. In the top right, select the vertical ellipsis (**{ellipsis_v}**) and select **Request Access**.
+1. By the project's name, select **Request Access**.
+
+![Request access button](img/request_access_button.png)
 
 An email is sent to the most recently active project Maintainers or Owners.
 Up to ten project Maintainers or Owners are notified.
@@ -280,12 +324,11 @@ You can prevent users from requesting access to a project.
 Prerequisites:
 
 - You must have the Owner role for the project.
-- The project must be public.
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Settings > General**.
 1. Expand **Visibility, project features, permissions**.
-1. Under **Project visibility**, ensure the **Users can request access** checkbox is not selected.
+1. Under **Project visibility**, select **Users can request access**.
 1. Select **Save changes**.
 
 ## Membership and visibility rights
@@ -305,10 +348,6 @@ The following table lists the membership and visibility rights of project member
 | Be imported into other projects | **{check-circle}** Yes | **{dotted-circle}** No | **{dotted-circle}** No | **{dotted-circle}** No |
 | Share the project with other members | **{check-circle}** Yes | **{check-circle}** Yes | **{check-circle}** Yes | **{check-circle}** Yes |
 
-**Footnotes:**
-
-1. Users can view only issues of projects they have access to.
-
 The following table lists the membership and visibility rights of group members.
 
 | Action | Direct group member | Inherited group member | Direct shared group member | Inherited shared group member |
@@ -318,6 +357,14 @@ The following table lists the membership and visibility rights of group members.
 | View labels of parent groups | **{check-circle}** Yes | **{check-circle}** Yes | **{check-circle}** Yes | **{check-circle}** Yes |
 | View milestones of parent groups | **{check-circle}** Yes | **{check-circle}** Yes | **{check-circle}** Yes | **{check-circle}** Yes |
 
+<html>
+<small>Footnotes:
+  <ol>
+    <li>Users can view only issues of projects they have access to.</li>
+  </ol>
+</small>
+</html>
+
 In the following example, `User` is a:
 
 - Direct member of `subgroup`.
@@ -326,10 +373,7 @@ In the following example, `User` is a:
 - Indirect inherited member of `subsubgroup-2` and `subsubgroup-3`.
 
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
 graph TD
-  accTitle: Diagram of group inheritance
-  accDescr: User inheritance, both direct and indirect through subgroups
   classDef user stroke:green,color:green;
 
   root --> subgroup --> subsubgroup

@@ -33,7 +33,6 @@ export const getQueryResponse = {
                   name: 'Marge Simpson',
                   username: 'msimpson',
                   webUrl: 'url/msimpson',
-                  webPath: '/msimpson',
                 },
               ],
             },
@@ -44,7 +43,6 @@ export const getQueryResponse = {
               name: 'Homer Simpson',
               username: 'hsimpson',
               webUrl: 'url/hsimpson',
-              webPath: '/hsimpson',
             },
             labels: {
               nodes: [
@@ -58,18 +56,6 @@ export const getQueryResponse = {
             },
             milestone: null,
             headPipeline: null,
-            commitCount: 1,
-            conflicts: false,
-            sourceBranchExists: true,
-            targetBranchExists: true,
-            approved: false,
-            approvedBy: {
-              nodes: [
-                {
-                  id: 1,
-                },
-              ],
-            },
           },
         ],
       },

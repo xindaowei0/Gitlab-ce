@@ -60,10 +60,6 @@ export default {
     },
   },
   i18n: {
-    agentSelectorHelp: s__(
-      'Environments|Select an agent with Kubernetes access to the project or group.',
-    ),
-    agentSelectorLinkText: s__('Environments|How do I grant Kubernetes access?'),
     header: __('Environments'),
     helpNewMessage: ENVIRONMENT_NEW_HELP_TEXT,
     helpEditMessage: ENVIRONMENT_EDIT_HELP_TEXT,
@@ -79,7 +75,6 @@ export default {
     cancel: __('Cancel'),
     reset: __('Reset'),
   },
-  agentSelectorHelpPagePath: helpPagePath('user/clusters/agent/user_access.md'),
   environmentsHelpPagePath: helpPagePath('ci/environments/index.md'),
   renamingDisabledHelpPagePath: helpPagePath('ci/environments/index.md', {
     anchor: 'rename-an-environment',
@@ -203,7 +198,7 @@ export default {
 </script>
 <template>
   <div>
-    <h1 class="page-title gl-text-size-h-display">
+    <h1 class="page-title gl-font-size-h-display">
       {{ title }}
     </h1>
     <div class="row col-12">
@@ -288,12 +283,6 @@ export default {
             @select="onAgentChange"
             @reset="onChange({ ...environment, clusterAgentId: null })"
           />
-          <template #description>
-            {{ $options.i18n.agentSelectorHelp }}
-            <gl-link :href="$options.agentSelectorHelpPagePath" target="_blank"
-              >{{ $options.i18n.agentSelectorLinkText }}
-            </gl-link>
-          </template>
         </gl-form-group>
 
         <environment-namespace-selector

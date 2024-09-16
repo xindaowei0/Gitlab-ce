@@ -3,7 +3,6 @@ set -o pipefail
 
 COLOR_RED="\e[31m"
 COLOR_GREEN="\e[32m"
-COLOR_YELLOW="\e[33m"
 COLOR_RESET="\e[39m"
 
 cd "$(dirname "$0")/.." || exit 1
@@ -91,30 +90,15 @@ fi
 
 # Do not use dashes (-) in directory names, use underscores (_) instead.
 # Number of directories with dashes as of 2021-09-17
-DIR_NUMBER_DASHES=2
-DIR_FIND_DASHES=$(find doc -type d -name "*-*" | wc -l)
+NUMBER_DASHES=2
+FIND_DASHES=$(find doc -type d -name "*-*" | wc -l)
 # shellcheck disable=2059
 printf "${COLOR_GREEN}INFO: Checking for directory names containing dashes...${COLOR_RESET}\n"
-if [ "${DIR_FIND_DASHES}" -ne $DIR_NUMBER_DASHES ]
+if [ "${FIND_DASHES}" -ne $NUMBER_DASHES ]
 then
   # shellcheck disable=2059
   printf "${COLOR_RED}ERROR: The number of directory names containing dashes has changed!${COLOR_RESET} Use underscores instead of dashes for the directory names.\n" >&2
   printf "If removing a directory containing dashes, update NUMBER_DASHES in lint-doc.sh.\n" >&2
-  printf "https://docs.gitlab.com/ee/development/documentation/site_architecture/folder_structure.html#work-with-directories-and-files\n"
-   ((ERRORCODE++))
-fi
-
-# Do not use dashes (-) in filenames, use underscores (_) instead.
-# Number of filenames with dashes as of 2024-06-17
-FILE_NUMBER_DASHES=70
-FILE_FIND_DASHES=$(find doc -type f -name "*-*.md" | wc -l)
-# shellcheck disable=2059
-printf "${COLOR_GREEN}INFO: Checking for filenames containing dashes...${COLOR_RESET}\n"
-if [ "${FILE_FIND_DASHES}" -ne $FILE_NUMBER_DASHES ]
-then
-  # shellcheck disable=2059
-  printf "${COLOR_RED}ERROR: The number of filenames containing dashes has changed!${COLOR_RESET} Use underscores instead of dashes for the filenames.\n" >&2
-  printf "If removing a file containing dashes, update the filename NUMBER_DASHES in lint-doc.sh.\n" >&2
   printf "https://docs.gitlab.com/ee/development/documentation/site_architecture/folder_structure.html#work-with-directories-and-files\n"
    ((ERRORCODE++))
 fi
@@ -145,25 +129,12 @@ then
   ((ERRORCODE++))
 fi
 
-FIND_ALL_DOCS_DIRECTORIES=$(find doc -type d)
-# shellcheck disable=2059
-printf "${COLOR_GREEN}INFO: Checking for documentation path clashes...${COLOR_RESET}\n"
-for directory in $FIND_ALL_DOCS_DIRECTORIES; do
-  # Markdown files should not have the same path as a directory with an index.md file in it
-  if [[ -f "${directory}.md" ]] && [[ -f "${directory}/index.md" ]]; then
-    # shellcheck disable=2059
-    printf "${COLOR_YELLOW}WARNING: File ${directory}.md clashes with file ${directory}/index.md!${COLOR_RESET} "
-    printf "For more information, see https://gitlab.com/gitlab-org/gitlab-docs/-/issues/1792.\n"
-  fi
-done
-
 # Run Vale and Markdownlint only on changed files. Only works on merged results
 # pipelines, so first checks if a merged results CI variable is present. If not present,
 # runs test on all files.
 if [ -n "$1" ]
 then
   MD_DOC_PATH="$@"
-  MD_DOC_PATH_VALE="$@"
   # shellcheck disable=2059
   printf "${COLOR_GREEN}INFO: List of files specified on command line. Running Markdownlint and Vale for only those files...${COLOR_RESET}\n"
 elif [ -n "${CI_MERGE_REQUEST_IID}" ]
@@ -177,13 +148,11 @@ then
     ).execute"
   if grep -E "\.vale|\.markdownlint|lint-doc\.sh|docs\.gitlab-ci\.yml" < $DOC_CHANGES_FILE
   then
-    MD_DOC_PATH=${MD_DOC_PATH:-'doc/{*,**/*}.md'}
-    MD_DOC_PATH_VALE=${MD_DOC_PATH_VALE:-'doc/'}
+    MD_DOC_PATH=${MD_DOC_PATH:-doc}
     # shellcheck disable=2059
     printf "${COLOR_GREEN}INFO: Vale, Markdownlint, lint-doc.sh, or pipeline configuration changed. Testing all files.${COLOR_RESET}\n"
   else
     MD_DOC_PATH=$(cat $DOC_CHANGES_FILE)
-    MD_DOC_PATH_VALE=$(cat $DOC_CHANGES_FILE)
     if [ -n "${MD_DOC_PATH}" ]
     then
       # shellcheck disable=2059
@@ -192,8 +161,7 @@ then
   fi
   rm $DOC_CHANGES_FILE
 else
-  MD_DOC_PATH=${MD_DOC_PATH:-'doc/{*,**/*}.md'}
-  MD_DOC_PATH_VALE=${MD_DOC_PATH_VALE:-'doc/'}
+  MD_DOC_PATH=${MD_DOC_PATH:-doc}
   # shellcheck disable=2059
   printf "${COLOR_GREEN}INFO: No merge request pipeline detected. Running Markdownlint and Vale on all files...${COLOR_RESET}\n"
 fi
@@ -202,7 +170,7 @@ function run_locally_or_in_container() {
   local cmd=$1
   local args=$2
   local files=$3
-  local registry_url="registry.gitlab.com/gitlab-org/gitlab-docs/lint-markdown:alpine-3.20-vale-3.7.1-markdownlint2-0.13.0-lychee-0.15.1"
+  local registry_url="registry.gitlab.com/gitlab-org/gitlab-docs/lint-markdown:alpine-3.18-vale-2.29.6-markdownlint-0.37.0-markdownlint2-0.10.0"
 
   if hash "${cmd}" 2>/dev/null
   then
@@ -242,7 +210,7 @@ then
   # shellcheck disable=2059
   printf "${COLOR_GREEN}INFO: Merge request pipeline detected, but no markdown files found. Skipping.${COLOR_RESET}\n"
 else
-  if ! yarn markdownlint ${MD_DOC_PATH};
+  if ! yarn markdownlint --rules doc/.markdownlint/rules ${MD_DOC_PATH};
   then
     # shellcheck disable=2059
     printf "${COLOR_RED}ERROR: Markdownlint failed with errors!${COLOR_RESET}\n" >&2
@@ -252,7 +220,7 @@ fi
 
 # shellcheck disable=2059
 printf "${COLOR_GREEN}INFO: Looking for Vale to lint prose, either installed locally or available in documentation linting image...${COLOR_RESET}\n"
-run_locally_or_in_container 'vale' "--minAlertLevel error --output=doc/.vale/vale.tmpl" "${MD_DOC_PATH_VALE}"
+run_locally_or_in_container 'vale' "--minAlertLevel error --output=doc/.vale/vale.tmpl" "${MD_DOC_PATH}"
 
 if [ "$ERRORCODE" -ne 0 ]
 then

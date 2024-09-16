@@ -2,7 +2,9 @@
 data_category: operational
 key_path: usage_activity_by_stage.manage.events
 description: Number of distinct users who have generated a manage event
-product_group: analytics_instrumentation
+product_section: dev
+product_stage: manage
+product_group: manage
 value_type: number
 status: broken
 repair_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/344100
@@ -16,4 +18,3 @@ tier:
 - premium
 - ultimate
 milestone: "<13.9"
-introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/54332

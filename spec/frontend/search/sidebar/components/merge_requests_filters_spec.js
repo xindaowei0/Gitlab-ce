@@ -15,7 +15,6 @@ describe('GlobalSearch MergeRequestsFilters', () => {
 
   const defaultGetters = {
     currentScope: () => 'merge_requests',
-    hasProjectContext: () => true,
   };
 
   const createComponent = (initialState = {}) => {
@@ -64,13 +63,16 @@ describe('GlobalSearch MergeRequestsFilters', () => {
     });
   });
 
-  describe('hasProjectContext getter', () => {
+  describe('Renders correctly with wrong scope', () => {
     beforeEach(() => {
-      defaultGetters.hasProjectContext = () => false;
+      defaultGetters.currentScope = () => 'test';
       createComponent();
     });
+    it("doesn't render StatusFilter", () => {
+      expect(findStatusFilter().exists()).toBe(false);
+    });
 
-    it('hides archived filter', () => {
+    it("doesn't render ArchivedFilter", () => {
       expect(findArchivedFilter().exists()).toBe(false);
     });
   });

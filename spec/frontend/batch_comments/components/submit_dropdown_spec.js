@@ -9,11 +9,8 @@ import waitForPromises from 'helpers/wait_for_promises';
 import SubmitDropdown from '~/batch_comments/components/submit_dropdown.vue';
 import { mockTracking } from 'helpers/tracking_helper';
 import userCanApproveQuery from '~/batch_comments/queries/can_approve.query.graphql';
-import { CLEAR_AUTOSAVE_ENTRY_EVENT } from '~/vue_shared/constants';
-import markdownEditorEventHub from '~/vue_shared/components/markdown/eventhub';
 
 jest.mock('~/autosave');
-jest.mock('~/vue_shared/components/markdown/eventhub');
 
 Vue.use(VueApollo);
 Vue.use(Vuex);
@@ -21,10 +18,9 @@ Vue.use(Vuex);
 let wrapper;
 let publishReview;
 let trackingSpy;
-let getCurrentUserLastNote;
 
 function factory({ canApprove = true, shouldAnimateReviewButton = false } = {}) {
-  publishReview = jest.fn().mockResolvedValue();
+  publishReview = jest.fn();
   trackingSpy = mockTracking(undefined, null, jest.spyOn);
   const requestHandlers = [
     [
@@ -46,7 +42,6 @@ function factory({ canApprove = true, shouldAnimateReviewButton = false } = {}) 
     ],
   ];
   const apolloProvider = createMockApollo(requestHandlers);
-  getCurrentUserLastNote = Vue.observable({ id: 1 });
 
   const store = new Vuex.Store({
     getters: {
@@ -59,7 +54,7 @@ function factory({ canApprove = true, shouldAnimateReviewButton = false } = {}) 
         preview_note_path: '/preview',
       }),
       noteableType: () => 'merge_request',
-      getCurrentUserLastNote: () => getCurrentUserLastNote,
+      getCurrentUserLastNote: () => ({ id: 1 }),
     },
     modules: {
       diffs: {
@@ -73,7 +68,6 @@ function factory({ canApprove = true, shouldAnimateReviewButton = false } = {}) 
         state: { shouldAnimateReviewButton },
         actions: {
           publishReview,
-          clearDrafts: jest.fn(),
         },
       },
     },
@@ -111,33 +105,6 @@ describe('Batch comments submit dropdown', () => {
     });
   });
 
-  it('emits CLEAR_AUTOSAVE_ENTRY_EVENT with autosave key', async () => {
-    factory();
-
-    findCommentTextarea().setValue('Hello world');
-
-    findForm().vm.$emit('submit', { preventDefault: jest.fn() });
-
-    await waitForPromises();
-
-    expect(markdownEditorEventHub.$emit).toHaveBeenCalledWith(
-      CLEAR_AUTOSAVE_ENTRY_EVENT,
-      'submit_review_dropdown/1',
-    );
-  });
-
-  it('clears textarea value', async () => {
-    factory();
-
-    findCommentTextarea().setValue('Hello world');
-
-    findForm().vm.$emit('submit', { preventDefault: jest.fn() });
-
-    await waitForPromises();
-
-    expect(findCommentTextarea().element.value).toBe('');
-  });
-
   it('tracks submit action', () => {
     factory();
 
@@ -159,11 +126,6 @@ describe('Batch comments submit dropdown', () => {
     findCommentTextarea().setValue('Hello world');
 
     await findForm().vm.$emit('submit', { preventDefault: jest.fn() });
-
-    await waitForPromises();
-
-    getCurrentUserLastNote.id = 2;
-
     await Vue.nextTick();
 
     expect(window.mrTabs.tabShown).toHaveBeenCalledWith('show');
@@ -244,8 +206,6 @@ describe('Batch comments submit dropdown', () => {
     await waitForPromises();
 
     await wrapper.find(`.custom-control-input[value="${value}"]`).trigger('change');
-
-    findCommentTextarea().setValue('Hello world');
 
     findForm().vm.$emit('submit', { preventDefault: jest.fn() });
 

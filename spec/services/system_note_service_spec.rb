@@ -82,10 +82,10 @@ RSpec.describe SystemNoteService, feature_category: :shared do
 
     it 'calls IssuableService' do
       expect_next_instance_of(::SystemNotes::IssuablesService) do |service|
-        expect(service).to receive(:request_review).with(reviewer, true)
+        expect(service).to receive(:request_review).with(reviewer)
       end
 
-      described_class.request_review(noteable, project, author, reviewer, true)
+      described_class.request_review(noteable, project, author, reviewer)
     end
   end
 
@@ -822,16 +822,6 @@ RSpec.describe SystemNoteService, feature_category: :shared do
       end
 
       described_class.unrelate_work_item(noteable, work_item, double)
-    end
-  end
-
-  describe '.requested_changes' do
-    it 'calls MergeRequestsService' do
-      expect_next_instance_of(::SystemNotes::MergeRequestsService) do |service|
-        expect(service).to receive(:requested_changes)
-      end
-
-      described_class.requested_changes(noteable, author)
     end
   end
 end

@@ -7,47 +7,34 @@ module Ci
       # Only versions which contain valid CI components are included in this table.
       class Version < ::ApplicationRecord
         include BulkInsertableAssociations
-        include CacheMarkdownField
         include SemanticVersionable
+
+        semver_method :version
+        validate_semver
 
         self.table_name = 'catalog_resource_versions'
 
         belongs_to :release, inverse_of: :catalog_resource_version
         belongs_to :catalog_resource, class_name: 'Ci::Catalog::Resource', inverse_of: :versions
         belongs_to :project, inverse_of: :catalog_resource_versions
-        belongs_to :published_by, class_name: 'User'
         has_many :components, class_name: 'Ci::Catalog::Resources::Component', inverse_of: :version
 
         validates :release, :catalog_resource, :project, presence: true
-        validates :published_by, presence: true, on: :create
-        validate :validate_published_by_is_release_author, on: :create
 
         scope :for_catalog_resources, ->(catalog_resources) { where(catalog_resource_id: catalog_resources) }
         scope :preloaded, -> { includes(:catalog_resource, project: [:route, { namespace: :route }], release: :author) }
         scope :by_name, ->(name) { joins(:release).merge(Release.where(tag: name)) }
-        scope :by_sha, ->(sha) { joins(:release).merge(Release.where(sha: sha)) }
         scope :with_semver, -> { where.not(semver_major: nil) }
-        scope :without_prerelease, -> { where(semver_prerelease: nil) }
 
         delegate :sha, :author_id, to: :release
-
-        cache_markdown_field :readme
 
         before_create :sync_with_release
         after_destroy :update_catalog_resource
         after_save :update_catalog_resource
 
         class << self
-          def latest(major = nil, minor = nil)
-            raise ArgumentError, 'semver minor version used without major version' if minor.present? &&
-              major.blank?
-
-            relation = with_semver
-            relation = relation.without_prerelease
-            relation = relation.where(semver_major: major) if major
-            relation = relation.where(semver_minor: minor) if minor
-
-            relation.order_by_semantic_version_desc.first
+          def latest
+            with_semver.order_by_semantic_version_desc.first
           end
 
           def versions_for_catalog_resources(catalog_resources)
@@ -58,7 +45,7 @@ module Ci
         end
 
         def name
-          semver.to_s
+          release.tag
         end
 
         def commit
@@ -70,9 +57,7 @@ module Ci
         end
 
         def readme
-          return unless project.repo_exists?
-
-          project.repository.tree(sha).readme&.data
+          project.repository.tree(sha).readme
         end
 
         def sync_with_release!
@@ -88,14 +73,6 @@ module Ci
 
         def update_catalog_resource
           catalog_resource.update_latest_released_at!
-        end
-
-        # We require the published_by to be the same as the release author because
-        # creating a release and publishing a version must be done in a single session via release-cli.
-        def validate_published_by_is_release_author
-          return if published_by == release.author
-
-          errors.add(:published_by, 'must be the same as the release author')
         end
       end
     end

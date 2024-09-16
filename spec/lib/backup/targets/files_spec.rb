@@ -97,14 +97,9 @@ RSpec.describe Backup::Targets::Files, feature_category: :backup_restore do
 
     describe 'folders without permissions' do
       before do
-        FileUtils.touch('registry.tar.gz')
         allow(FileUtils).to receive(:mv).and_raise(Errno::EACCES)
         allow(files).to receive(:run_pipeline!).and_return([[true, true], ''])
         allow(files).to receive(:pipeline_succeeded?).and_return(true)
-      end
-
-      after do
-        FileUtils.rm_rf('registry.tar.gz')
       end
 
       it 'shows error message' do

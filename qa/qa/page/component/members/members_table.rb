@@ -38,7 +38,7 @@ module QA
               element 'approve-access-request-button'
             end
 
-            base.view 'app/assets/javascripts/members/tabs_metadata.js' do
+            base.view 'app/assets/javascripts/members/components/members_tabs.vue' do
               element 'groups-list-tab'
             end
 

@@ -32,13 +32,6 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     group_projects_for(user: @user, group: @subject).any?
   end
 
-  desc "User owns the group's organization"
-  condition(:organization_owner) do
-    owns_group_organization?
-  end
-
-  rule { admin | organization_owner }.enable :admin_organization
-
   with_options scope: :subject, score: 0
   condition(:request_access_enabled) { @subject.request_access_enabled }
 
@@ -59,10 +52,6 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     @subject.project_creation_level == ::Gitlab::Access::NO_ONE_PROJECT_ACCESS || allowed_visibility_levels.empty?
   end
 
-  condition(:create_subgroup_disabled, scope: :subject) do
-    Gitlab::VisibilityLevel.allowed_levels_for_user(@user, @subject).empty?
-  end
-
   condition(:developer_maintainer_access, scope: :subject) do
     @subject.project_creation_level == ::Gitlab::Access::DEVELOPER_MAINTAINER_PROJECT_ACCESS
   end
@@ -80,7 +69,7 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
   end
 
   condition(:dependency_proxy_access_allowed) do
-    access_level(for_any_session: true) >= GroupMember::GUEST
+    access_level(for_any_session: true) >= GroupMember::GUEST || valid_dependency_proxy_deploy_token
   end
 
   desc "Deploy token with read_package_registry scope"
@@ -112,8 +101,8 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     @subject.runner_registration_enabled?
   end
 
-  condition(:runner_registration_token_enabled, scope: :subject) do
-    @subject.allow_runner_registration_token?
+  condition(:raise_admin_package_to_owner_enabled) do
+    Feature.enabled?(:raise_group_admin_package_permission_to_owner, @subject)
   end
 
   rule { can?(:read_group) & design_management_enabled }.policy do
@@ -135,11 +124,8 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     enable :award_emoji
   end
 
-  rule { admin | organization_owner }.policy do
-    enable :read_group
-  end
-
   rule { admin }.policy do
+    enable :read_group
     enable :update_max_artifacts_size
   end
 
@@ -160,28 +146,19 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     enable :read_custom_emoji
     enable :read_counts
     enable :read_issue
-    enable :read_work_item
     enable :read_namespace
-    enable :read_upload
   end
 
-  rule { ~achievements_enabled }.policy do
-    prevent :read_achievement
-    prevent :admin_achievement
-    prevent :award_achievement
-    prevent :destroy_user_achievement
-  end
-
-  rule { can?(:read_group) }.policy do
+  rule { achievements_enabled }.policy do
     enable :read_achievement
   end
 
-  rule { can?(:maintainer_access) }.policy do
+  rule { can?(:maintainer_access) & achievements_enabled }.policy do
     enable :admin_achievement
     enable :award_achievement
   end
 
-  rule { can?(:owner_access) }.policy do
+  rule { can?(:owner_access) & achievements_enabled }.policy do
     enable :destroy_user_achievement
   end
 
@@ -198,6 +175,7 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
   rule { has_access }.enable :read_namespace_via_membership
 
   rule { developer }.policy do
+    enable :admin_metrics_dashboard_annotation
     enable :create_custom_emoji
     enable :create_package
     enable :developer_access
@@ -219,6 +197,7 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     enable :admin_issue_board_list
     enable :admin_issue
     enable :update_issue
+    enable :read_metrics_dashboard_annotation
     enable :read_prometheus
     enable :read_package
     enable :read_crm_organization
@@ -240,18 +219,14 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     enable :read_group_runners
     enable :create_jira_connect_subscription
     enable :maintainer_access
-    enable :admin_upload
+    enable :read_upload
     enable :destroy_upload
-    enable :admin_push_rules
   end
 
   rule { owner }.policy do
     enable :admin_group
     enable :admin_namespace
     enable :admin_group_member
-    enable :admin_package
-    enable :admin_runner
-    enable :admin_integrations
     enable :change_visibility_level
 
     enable :read_usage_quotas
@@ -264,7 +239,6 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     enable :set_emails_disabled
     enable :change_prevent_sharing_groups_outside_hierarchy
     enable :set_show_diff_preview_in_email
-    enable :change_seat_control
     enable :change_new_user_signups_cap
     enable :update_default_branch_protection
     enable :create_deploy_token
@@ -278,7 +252,6 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     enable :edit_billing
 
     enable :remove_group
-    enable :manage_merge_request_settings
   end
 
   rule { can?(:read_nested_project_resources) }.policy do
@@ -316,11 +289,7 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     prevent :import_projects
   end
 
-  rule { create_subgroup_disabled }.policy do
-    prevent :create_subgroup
-  end
-
-  rule { owner | admin | organization_owner }.policy do
+  rule { owner | admin }.policy do
     enable :owner_access
     enable :read_statistics
   end
@@ -344,7 +313,11 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
   rule { dependency_proxy_access_allowed & dependency_proxy_available }
     .enable :read_dependency_proxy
 
-  rule { owner & dependency_proxy_available }.policy do
+  rule { maintainer & dependency_proxy_available & ~raise_admin_package_to_owner_enabled }.policy do
+    enable :admin_dependency_proxy
+  end
+
+  rule { owner & dependency_proxy_available & raise_admin_package_to_owner_enabled }.policy do
     enable :admin_dependency_proxy
   end
 
@@ -390,20 +363,16 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     prevent :create_runner
   end
 
-  rule { ~runner_registration_token_enabled }.policy do
-    prevent :register_group_runners
-    prevent :update_runners_registration_token
-  end
-
   rule { migration_bot }.policy do
     enable :read_resource_access_tokens
     enable :destroy_resource_access_tokens
   end
 
-  rule { can?(:admin_group) | can?(:admin_runner) }.enable :admin_group_or_admin_runner
-
   # Should be matched with ProjectPolicy#read_internal_note
   rule { admin | reporter }.enable :read_internal_note
+
+  rule { maintainer & ~raise_admin_package_to_owner_enabled }.enable :admin_package
+  rule { owner & raise_admin_package_to_owner_enabled }.enable :admin_package
 
   rule { can?(:remove_group) }.enable :view_edit_page
 
@@ -419,6 +388,10 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
   end
 
   private
+
+  def user_is_user?
+    user.is_a?(User)
+  end
 
   def group
     @subject
@@ -440,20 +413,9 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     resource_access_token_create_feature_available? && group.root_ancestor.namespace_settings.resource_access_token_creation_allowed?
   end
 
-  # rubocop:disable Cop/UserAdmin -- specifically check the admin attribute
-  def owns_group_organization?
-    return false unless @user
-    return false unless user_is_user?
-    return false unless @subject.organization
-    # Ensure admins can't bypass admin mode.
-    return false if @user.admin? && !can?(:admin)
-
-    # Load the owners with a single query.
-    @subject.organization
-            .owner_user_ids
-            .include?(@user.id)
+  def valid_dependency_proxy_deploy_token
+    @user.is_a?(DeployToken) && @user&.valid_for_dependency_proxy? && @user&.has_access_to_group?(@subject)
   end
-  # rubocop:enable Cop/UserAdmin
 end
 
 GroupPolicy.prepend_mod_with('GroupPolicy')

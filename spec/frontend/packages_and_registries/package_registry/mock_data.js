@@ -93,6 +93,7 @@ export const dependencyLinks = () => [
 export const packageProject = () => ({
   id: '1',
   name: 'gitlab-test',
+  fullPath: 'gitlab-org/gitlab-test',
   webUrl: 'http://gdk.test:3000/gitlab-org/gitlab-test',
   __typename: 'Project',
 });
@@ -122,7 +123,6 @@ export const packageVersions = () => [
     id: 'gid://gitlab/Packages::Package/243',
     name: '@gitlab-org/package-15',
     status: 'DEFAULT',
-    statusMessage: null,
     packageType: 'NPM',
     tags: { nodes: packageTags() },
     version: '1.0.1',
@@ -135,7 +135,6 @@ export const packageVersions = () => [
     id: 'gid://gitlab/Packages::Package/244',
     name: '@gitlab-org/package-15',
     status: 'DEFAULT',
-    statusMessage: null,
     packageType: 'NPM',
     tags: { nodes: packageTags() },
     version: '1.0.2',
@@ -155,7 +154,6 @@ export const packageData = (extend) => ({
   updatedAt: '2020-08-17T14:23:32Z',
   lastDownloadedAt: '2021-08-17T14:23:32Z',
   status: 'DEFAULT',
-  statusMessage: null,
   mavenUrl: 'http://gdk.test:3000/api/v4/projects/1/packages/maven',
   npmUrl: 'http://gdk.test:3000/api/v4/projects/1/packages/npm',
   nugetUrl: 'http://gdk.test:3000/api/v4/projects/1/packages/nuget/index.json',
@@ -166,7 +164,6 @@ export const packageData = (extend) => ({
     'http://__token__:<your_personal_token>@gdk.test:3000/api/v4/projects/1/packages/pypi/simple',
   publicPackage: false,
   pypiSetupUrl: 'http://gdk.test:3000/api/v4/projects/1/packages/pypi',
-  protectionRuleExists: false,
   ...userPermissionsData,
   ...extend,
 });
@@ -232,7 +229,10 @@ export const pagination = (extend) => ({
   ...extend,
 });
 
-export const packageDetailsQuery = ({ extendPackage = {} } = {}) => ({
+export const packageDetailsQuery = ({
+  extendPackage = {},
+  packageSettings = defaultPackageGroupSettings,
+} = {}) => ({
   data: {
     package: {
       ...packageData(),
@@ -248,6 +248,11 @@ export const packageDetailsQuery = ({ extendPackage = {} } = {}) => ({
         path: 'projectPath',
         name: 'gitlab-test',
         fullPath: 'gitlab-test',
+        group: {
+          id: '1',
+          packageSettings,
+          __typename: 'Group',
+        },
         __typename: 'Project',
       },
       tags: {
@@ -266,34 +271,6 @@ export const packageDetailsQuery = ({ extendPackage = {} } = {}) => ({
       },
       __typename: 'PackageDetailsType',
       ...extendPackage,
-    },
-  },
-});
-
-export const groupPackageSettingsQueryForGroup = ({
-  packageSettings = defaultPackageGroupSettings,
-} = {}) => ({
-  data: {
-    group: {
-      id: 'group-id',
-      packageSettings,
-      __typename: 'Group',
-    },
-  },
-});
-
-export const groupPackageSettingsQuery = ({
-  packageSettings = defaultPackageGroupSettings,
-} = {}) => ({
-  data: {
-    project: {
-      id: '1',
-      group: {
-        id: '1',
-        packageSettings,
-        __typename: 'Group',
-      },
-      __typename: 'Project',
     },
   },
 });
@@ -437,7 +414,12 @@ export const packageDestroyFilesMutationError = () => ({
   ],
 });
 
-export const packagesListQuery = ({ type = 'group', extend = {}, extendPagination = {} } = {}) => ({
+export const packagesListQuery = ({
+  type = 'group',
+  extend = {},
+  extendPagination = {},
+  packageSettings = defaultPackageGroupSettings,
+} = {}) => ({
   data: {
     [type]: {
       id: '1',
@@ -446,9 +428,8 @@ export const packagesListQuery = ({ type = 'group', extend = {}, extendPaginatio
         nodes: [
           {
             ...packageData(),
-            protectionRuleExists: false,
             ...linksData,
-            ...(type === 'group' && { project: packageProject() }),
+            project: packageProject(),
             tags: { nodes: packageTags() },
             pipelines: {
               nodes: packagePipelines(),
@@ -456,8 +437,7 @@ export const packagesListQuery = ({ type = 'group', extend = {}, extendPaginatio
           },
           {
             ...packageData(),
-            protectionRuleExists: false,
-            ...(type === 'group' && { project: packageProject() }),
+            project: packageProject(),
             tags: { nodes: [] },
             pipelines: { nodes: [] },
             ...linksData,
@@ -466,6 +446,14 @@ export const packagesListQuery = ({ type = 'group', extend = {}, extendPaginatio
         pageInfo: pagination(extendPagination),
         __typename: 'PackageConnection',
       },
+      ...(type === 'group' && { packageSettings }),
+      ...(type === 'project' && {
+        group: {
+          id: '1',
+          packageSettings,
+          __typename: 'Group',
+        },
+      }),
       ...extend,
       __typename: capitalize(type),
     },

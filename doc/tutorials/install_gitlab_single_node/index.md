@@ -12,7 +12,7 @@ DETAILS:
 
 In this tutorial you will learn how to install and securely configure a single
 node GitLab instance that can accommodate up to
-[20 RPS or 1,000 users](../../administration/reference_architectures/1k_users.md).
+[1,000 users](../../administration/reference_architectures/1k_users.md).
 
 To install a single node GitLab instance and configure it to be secure:
 
@@ -273,7 +273,7 @@ Now it's time to configure GitLab!
 GitLab comes with some sane default configuration options. In this section,
 we will change them to add more functionality, and make GitLab more secure.
 
-For some of the options you'll use the **Admin** area UI, and for some of them you'll
+For some of the options you'll use the Admin Area UI, and for some of them you'll
 edit `/etc/gitlab/gitlab.rb`, the GitLab configuration file.
 
 ### Configure NGINX
@@ -352,7 +352,7 @@ You should now be able to send emails. To test that the configuration worked:
 
 1. Run the following command at the console prompt to make GitLab send a test email:
 
-   ```ruby
+   ```irb
    Notify.test_email('<email_address>', 'Message Subject', 'Message Body').deliver_now
    ```
 

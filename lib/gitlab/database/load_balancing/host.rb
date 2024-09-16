@@ -13,7 +13,6 @@ module Gitlab
           ActionView::Template::Error,
           ActiveRecord::StatementInvalid,
           ActiveRecord::ConnectionNotEstablished,
-          ActiveRecord::StatementTimeout,
           PG::Error
         ].freeze
 
@@ -52,10 +51,6 @@ module Gitlab
           ELSE
             pg_current_wal_insert_lsn()
           END
-        SQL
-
-        REPLICATION_LAG_QUERY = <<~SQL.squish.freeze
-          SELECT EXTRACT(EPOCH FROM (now() - pg_last_xact_replay_timestamp()))::float as lag
         SQL
 
         # host - The address of the database.
@@ -166,31 +161,11 @@ module Gitlab
         end
 
         def replication_lag_below_threshold?
-          lag_time = replication_lag_time
-          return false unless lag_time
-          return true if lag_time <= load_balancer.configuration.max_replication_lag_time
-
-          if ignore_replication_lag_time?
-            ::Gitlab::Database::LoadBalancing::Logger.info(
-              event: :replication_lag_ignored,
-              lag_time: lag_time,
-              message: 'Replication lag is treated as low because of load_balancer_ignore_replication_lag_time feature flag'
-            )
-
-            return true
+          if (lag_time = replication_lag_time)
+            lag_time <= load_balancer.configuration.max_replication_lag_time
+          else
+            false
           end
-
-          if double_replication_lag_time? && lag_time <= (load_balancer.configuration.max_replication_lag_time * 2)
-            ::Gitlab::Database::LoadBalancing::Logger.info(
-              event: :replication_lag_below_double,
-              lag_time: lag_time,
-              message: 'Replication lag is treated as low because of load_balancer_double_replication_lag_time feature flag'
-            )
-
-            return true
-          end
-
-          false
         end
 
         # Returns true if the replica has replicated enough data to be useful.
@@ -215,7 +190,7 @@ module Gitlab
         #
         # This method will return nil if no lag time could be calculated.
         def replication_lag_time
-          row = query_and_release(REPLICATION_LAG_QUERY)
+          row = query_and_release('SELECT EXTRACT(EPOCH FROM (now() - pg_last_xact_replay_timestamp()))::float as lag')
 
           row['lag'].to_f if row.any?
         end
@@ -259,36 +234,12 @@ module Gitlab
           lag.present? && lag.to_i <= 0
         end
 
-        def query_and_release(...)
-          if low_timeout_for_host_queries?
-            query_and_release_fast_timeout(...)
-          else
-            query_and_release_old(...)
-          end
-        end
-
-        def query_and_release_old(sql)
+        def query_and_release(sql)
           connection.select_all(sql).first || {}
         rescue StandardError
           {}
         ensure
           release_connection
-        end
-
-        def query_and_release_fast_timeout(sql)
-          conn = pool.checkout
-
-          # If we "set local" the timeout in a transaction that was already open we would taint the outer
-          # transaction with that timeout.
-          # So we use a fresh connection from the pool here to make sure this is a new transaction.
-          conn.transaction do
-            conn.exec_query("set local statement_timeout to '100ms';")
-            conn.select_all(sql).first || {}
-          end
-        rescue StandardError
-          {}
-        ensure
-          pool.checkin(conn) if conn # conn will be nil if checkout threw an error
         end
 
         private
@@ -305,18 +256,6 @@ module Gitlab
         # We fallback gracefully to the query that does not correctly handle logical replicas for such configurations.
         def latest_lsn_query
           @latest_lsn_query ||= can_track_logical_lsn? ? LATEST_LSN_WITH_LOGICAL_QUERY : LATEST_LSN_WITHOUT_LOGICAL_QUERY
-        end
-
-        def ignore_replication_lag_time?
-          Feature.enabled?(:load_balancer_ignore_replication_lag_time, type: :ops)
-        end
-
-        def double_replication_lag_time?
-          Feature.enabled?(:load_balancer_double_replication_lag_time, type: :ops)
-        end
-
-        def low_timeout_for_host_queries?
-          Feature.enabled?(:load_balancer_low_statement_timeout)
         end
       end
     end

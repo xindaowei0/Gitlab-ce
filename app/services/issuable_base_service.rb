@@ -5,9 +5,7 @@ class IssuableBaseService < ::BaseContainerService
 
   def available_callbacks
     [
-      Issuable::Callbacks::Description,
-      Issuable::Callbacks::Milestone,
-      Issuable::Callbacks::TimeTracking
+      Issuable::Callbacks::Milestone
     ].freeze
   end
 
@@ -210,24 +208,20 @@ class IssuableBaseService < ::BaseContainerService
   end
 
   def handle_quick_actions(issuable)
-    merge_quick_actions_into_params!(issuable, params: params)
+    merge_quick_actions_into_params!(issuable)
   end
 
-  # Notes: When the description has been edited, then we need to sanitize and compare with
-  # the original description, removing any extra quick actions.
-  # If the description has not been edited, then just remove any quick actions
-  # in the current description.
-  def merge_quick_actions_into_params!(issuable, params:, only: nil)
-    target_description = params.fetch(:description, issuable.description)
+  def merge_quick_actions_into_params!(issuable, only: nil)
+    original_description = params.fetch(:description, issuable.description)
 
     description, command_params = QuickActions::InterpretService.new(
       container: container,
       current_user: current_user,
       params: quick_action_options
-    ).execute_with_original_text(target_description, issuable, only: only, original_text: issuable.description_was)
+    ).execute(original_description, issuable, only: only)
 
     # Avoid a description already set on an issuable to be overwritten by a nil
-    params[:description] = description if description && description != target_description
+    params[:description] = description if description && description != original_description
 
     params.merge!(command_params)
   end
@@ -237,14 +231,14 @@ class IssuableBaseService < ::BaseContainerService
   end
 
   def create(issuable, skip_system_notes: false)
-    # Set author early since this is used for ability checks
-    set_issuable_author(issuable)
+    initialize_callbacks!(issuable)
 
-    handle_quick_actions(issuable)
     prepare_create_params(issuable)
+    handle_quick_actions(issuable)
     filter_params(issuable)
 
     params.delete(:state_event)
+    params[:author] ||= current_user
     params[:label_ids] = process_label_ids(params, issuable: issuable, extra_label_ids: issuable.label_ids.to_a)
 
     if issuable.respond_to?(:assignee_ids)
@@ -254,13 +248,11 @@ class IssuableBaseService < ::BaseContainerService
     params.delete(:remove_contacts)
     add_crm_contact_emails = params.delete(:add_contacts)
 
-    initialize_callbacks!(issuable)
     issuable.assign_attributes(allowed_create_params(params))
 
     before_create(issuable)
 
     issuable_saved = issuable.with_transaction_returning_status do
-      @callbacks.each(&:before_create)
       transaction_create(issuable)
     end
 
@@ -282,23 +274,10 @@ class IssuableBaseService < ::BaseContainerService
     issuable
   end
 
-  def set_issuable_author(issuable)
-    author = params.delete(:author)
-    author_id = params.delete(:author_id)
-
-    if author
-      issuable.author = author
-    elsif author_id
-      issuable.author_id = author_id
-    else
-      issuable.author = current_user
-    end
-  end
-
   def set_crm_contacts(issuable, add_crm_contact_emails, remove_crm_contact_emails = [])
     return unless add_crm_contact_emails.present? || remove_crm_contact_emails.present?
 
-    ::Issues::SetCrmContactsService.new(container: project, current_user: current_user, params: { add_emails: add_crm_contact_emails, remove_emails: remove_crm_contact_emails }).execute(issuable)
+    ::Issues::SetCrmContactsService.new(project: project, current_user: current_user, params: { add_emails: add_crm_contact_emails, remove_emails: remove_crm_contact_emails }).execute(issuable)
   end
 
   def before_create(issuable)
@@ -332,14 +311,15 @@ class IssuableBaseService < ::BaseContainerService
     GraphqlTriggers.issuable_description_updated(issuable)
   end
 
-  # rubocop:disable Metrics/AbcSize -- Method is only slightly over the limit due to decomposition method
   def update(issuable)
     ::Gitlab::Database::LoadBalancing::Session.current.use_primary!
 
     old_associations = associations_before_update(issuable)
 
-    handle_quick_actions(issuable)
+    initialize_callbacks!(issuable)
+
     prepare_update_params(issuable)
+    handle_quick_actions(issuable)
     filter_params(issuable)
 
     change_additional_attributes(issuable)
@@ -349,10 +329,10 @@ class IssuableBaseService < ::BaseContainerService
     assign_requested_crm_contacts(issuable)
     widget_params = filter_widget_params
 
-    initialize_callbacks!(issuable)
-
     if issuable.changed? || params.present? || widget_params.present? || @callbacks.present?
       issuable.assign_attributes(allowed_update_params(params))
+
+      assign_last_edited(issuable)
 
       before_update(issuable)
 
@@ -369,7 +349,12 @@ class IssuableBaseService < ::BaseContainerService
 
         issuable.updated_by = current_user if should_touch
 
-        transaction_update(issuable, { save_with_touch: should_touch })
+        # `issuable` could create a ghost user when updating `last_edited_by`.
+        # Users::Internal.ghost will obtain an ExclusiveLease within this transaction.
+        # See issue: https://gitlab.com/gitlab-org/gitlab/-/issues/441526
+        Gitlab::ExclusiveLease.skipping_transaction_check do
+          transaction_update(issuable, { save_with_touch: should_touch })
+        end
       end
 
       if issuable_saved
@@ -388,55 +373,27 @@ class IssuableBaseService < ::BaseContainerService
         invalidate_cache_counts(issuable, users: affected_assignees.compact)
         after_update(issuable, old_associations)
         issuable.create_new_cross_references!(current_user)
-        Gitlab::Database::QueryAnalyzers::PreventCrossDatabaseModification.temporary_ignore_tables_in_transaction(
-          %w[
-            internal_ids
-            issues
-            issue_user_mentions
-            issue_metrics
-            notes
-            system_note_metadata
-            vulnerability_issue_links
-          ], url: 'https://gitlab.com/gitlab-org/gitlab/-/issues/480369'
-        ) do
-          execute_hooks(
-            issuable,
-            'update',
-            old_associations: old_associations
-          )
-        end
+        execute_hooks(
+          issuable,
+          'update',
+          old_associations: old_associations
+        )
 
         issuable.update_project_counter_caches if update_project_counters
       end
     end
 
-    trigger_update_subscriptions(issuable, old_associations)
-
     issuable
   end
-  # rubocop:enable Metrics/AbcSize
-
-  # Overriden in child class
-  def trigger_update_subscriptions(issuable, old_associations); end
 
   def transaction_update(issuable, opts = {})
     touch = opts[:save_with_touch] || false
 
-    issuable.save(touch: touch).tap do |saved|
-      if saved
-        @callbacks.each(&:after_update)
-        @callbacks.each(&:after_save)
-      end
-    end
+    issuable.save(touch: touch)
   end
 
   def transaction_create(issuable)
-    issuable.save.tap do |saved|
-      if saved
-        @callbacks.each(&:after_create)
-        @callbacks.each(&:after_save)
-      end
-    end
+    issuable.save
   end
 
   def update_task(issuable)
@@ -451,7 +408,7 @@ class IssuableBaseService < ::BaseContainerService
 
       before_update(issuable, skip_spam_check: true)
 
-      if issuable.with_transaction_returning_status { transaction_update_task(issuable) }
+      if issuable.with_transaction_returning_status { issuable.save }
         create_system_notes(issuable, old_labels: nil)
 
         handle_task_changes(issuable)
@@ -468,10 +425,6 @@ class IssuableBaseService < ::BaseContainerService
     end
 
     issuable
-  end
-
-  def transaction_update_task(issuable)
-    issuable.save
   end
 
   # Handle the `update_task` event sent from UI.  Attempts to update a specific
@@ -571,6 +524,12 @@ class IssuableBaseService < ::BaseContainerService
     end
   end
 
+  def assign_last_edited(issuable)
+    return unless issuable.description_changed?
+
+    issuable.assign_attributes(last_edited_at: Time.current, last_edited_by: current_user)
+  end
+
   # Arrays of ids are used, but we should really use sets of ids, so
   # let's have an helper to properly check if some ids are changing
   def ids_changing?(old_array, new_array)
@@ -599,7 +558,6 @@ class IssuableBaseService < ::BaseContainerService
     associations[:description] = issuable.description
     associations[:reviewers] = issuable.reviewers.to_a if issuable.allows_reviewers?
     associations[:severity] = issuable.severity if issuable.supports_severity?
-    associations[:target_branch] = issuable.target_branch if issuable.is_a?(MergeRequest)
 
     if issuable.supports_escalation? && issuable.escalation_status
       associations[:escalation_status] = issuable.escalation_status.status_name
@@ -689,7 +647,7 @@ class IssuableBaseService < ::BaseContainerService
   end
 
   def allowed_create_params(params)
-    params.except(:observability_links)
+    params
   end
 
   def allowed_update_params(params)

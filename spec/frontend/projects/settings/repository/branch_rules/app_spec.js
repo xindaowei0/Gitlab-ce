@@ -6,21 +6,16 @@ import { TEST_HOST } from 'helpers/test_constants';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
-import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
 import BranchRules from '~/projects/settings/repository/branch_rules/app.vue';
 import BranchRule from '~/projects/settings/repository/branch_rules/components/branch_rule.vue';
 import branchRulesQuery from 'ee_else_ce/projects/settings/repository/branch_rules/graphql/queries/branch_rules.query.graphql';
 import createBranchRuleMutation from '~/projects/settings/repository/branch_rules/graphql/mutations/create_branch_rule.mutation.graphql';
-import BranchRuleModal from '~/projects/settings/components/branch_rule_modal.vue';
-import getProtectableBranches from '~/projects/settings/graphql/queries/protectable_branches.query.graphql';
 
 import { createAlert } from '~/alert';
 import {
   branchRulesMockResponse,
-  predefinedBranchRulesMockResponse,
   appProvideMock,
   createBranchRuleMockResponse,
-  protectableBranchesMockResponse,
 } from 'ee_else_ce_jest/projects/settings/repository/branch_rules/mock_data';
 import {
   I18N,
@@ -41,34 +36,30 @@ Vue.use(VueApollo);
 describe('Branch rules app', () => {
   let wrapper;
   let fakeApollo;
+  const openBranches = [
+    { text: 'branch1', id: 'branch1', title: 'branch1' },
+    { text: 'branch2', id: 'branch2', title: 'branch2' },
+  ];
   const branchRulesQuerySuccessHandler = jest.fn().mockResolvedValue(branchRulesMockResponse);
   const addRuleMutationSuccessHandler = jest.fn().mockResolvedValue(createBranchRuleMockResponse);
-  const protectableBranchesSuccessHandler = jest
-    .fn()
-    .mockResolvedValue(protectableBranchesMockResponse);
-  const addBranchRulesItems = [I18N.branchName, I18N.allBranches, I18N.allProtectedBranches];
-  const { bindInternalEventDocument } = useMockInternalEventsTracking();
 
   const createComponent = async ({
-    glFeatures = { editBranchRules: true },
+    glFeatures = { addBranchRule: true },
     queryHandler = branchRulesQuerySuccessHandler,
     mutationHandler = addRuleMutationSuccessHandler,
-    provided = appProvideMock,
   } = {}) => {
     fakeApollo = createMockApollo([
       [branchRulesQuery, queryHandler],
-      [getProtectableBranches, protectableBranchesSuccessHandler],
       [createBranchRuleMutation, mutationHandler],
     ]);
 
     wrapper = mountExtended(BranchRules, {
       apolloProvider: fakeApollo,
       provide: {
-        ...provided,
+        ...appProvideMock,
         glFeatures,
       },
       stubs: {
-        BranchRuleModal,
         GlDisclosureDropdown,
         GlModal: stubComponent(GlModal, { template: RENDER_ALL_SLOTS_TEMPLATE }),
       },
@@ -86,13 +77,15 @@ describe('Branch rules app', () => {
   const findCreateBranchRuleListbox = () => wrapper.findComponent(GlCollapsibleListbox);
 
   beforeEach(() => {
+    window.gon = {
+      open_branches: openBranches,
+    };
     setWindowLocation(TEST_HOST);
-    createComponent();
   });
 
-  it('renders branch rules', async () => {
-    await nextTick();
+  beforeEach(() => createComponent());
 
+  it('renders branch rules', () => {
     const { nodes } = branchRulesMockResponse.data.project.branchRules;
 
     expect(findAllBranchRules().length).toBe(nodes.length);
@@ -121,18 +114,12 @@ describe('Branch rules app', () => {
       expect(findAddBranchRuleDropdown().props('toggleText')).toBe('Add branch rule');
     });
 
-    it('renders a dropdown containing custom rules with actions', () => {
-      expect(findAddBranchRuleDropdown().props('items')).toEqual([
-        { action: expect.any(Function), text: 'Branch name or pattern' },
-      ]);
-    });
-
     it('renders a modal with correct props/attributes', () => {
       expect(findModal().props()).toMatchObject({
         title: I18N.createBranchRule,
         modalId: BRANCH_PROTECTION_MODAL_ID,
         actionCancel: {
-          text: 'Cancel',
+          text: 'Create branch rule',
         },
         actionPrimary: {
           attributes: {
@@ -144,21 +131,29 @@ describe('Branch rules app', () => {
       });
     });
 
+    it('renders listbox with branch names', () => {
+      expect(findCreateBranchRuleListbox().exists()).toBe(true);
+      expect(findCreateBranchRuleListbox().props('items')).toHaveLength(openBranches.length);
+      expect(findCreateBranchRuleListbox().props('toggleText')).toBe(
+        'Select Branch or create wildcard',
+      );
+    });
+
     it('when the primary modal action is clicked it calls create rule mutation', async () => {
-      findCreateBranchRuleListbox().vm.$emit('select', 'main');
+      findCreateBranchRuleListbox().vm.$emit('select', openBranches[0].text);
       await nextTick();
       findModal().vm.$emit('primary');
       await nextTick();
       await nextTick();
       expect(addRuleMutationSuccessHandler).toHaveBeenCalledWith({
-        name: 'main',
+        name: 'branch1',
         projectPath: 'some/project/path',
       });
     });
 
     it('shows alert when mutation fails', async () => {
       createComponent({ mutationHandler: jest.fn().mockRejectedValue() });
-      findCreateBranchRuleListbox().vm.$emit('select', 'main');
+      findCreateBranchRuleListbox().vm.$emit('select', openBranches[0].text);
       await nextTick();
       findModal().vm.$emit('primary');
       await waitForPromises();
@@ -166,65 +161,12 @@ describe('Branch rules app', () => {
         message: 'Something went wrong while creating branch rule.',
       });
     });
-
-    it('emits a tracking event when a rule is added', async () => {
-      const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
-      findCreateBranchRuleListbox().vm.$emit('select', 'main');
-      await nextTick();
-      findModal().vm.$emit('primary');
-      await waitForPromises();
-
-      expect(trackEventSpy).toHaveBeenCalledWith('protect_branch', {
-        label: 'branch_rule_details',
-      });
-    });
-
-    describe('when status check and merge request approvals features are available', () => {
-      describe.each`
-        showStatusChecks | showApprovers
-        ${true}          | ${false}
-        ${false}         | ${true}
-        ${true}          | ${true}
-      `(
-        'when showStatusChecks is $showStatusChecks and showApprovers is $showApprovers',
-        ({ showStatusChecks, showApprovers }) => {
-          it(`renders a dropdown containing predefined branch rules with actions`, () => {
-            createComponent({
-              provided: {
-                ...appProvideMock,
-                showStatusChecks,
-                showApprovers,
-              },
-            });
-            expect(findAddBranchRuleDropdown().props('items')).toEqual([
-              { action: expect.any(Function), text: 'Branch name or pattern' },
-              { action: expect.any(Function), text: 'All branches' },
-              { action: expect.any(Function), text: 'All protected branches' },
-            ]);
-          });
-        },
-      );
-
-      it('does not render predefined branch rules when they are already set', async () => {
-        const { nodes } = predefinedBranchRulesMockResponse.data.project.branchRules;
-
-        await createComponent({
-          queryHandler: jest.fn().mockResolvedValue(predefinedBranchRulesMockResponse),
-          provided: { ...appProvideMock, showStatusChecks: true, showApprovers: true },
-        });
-        await findAddBranchRuleDropdown().vm.$emit('shown');
-        await nextTick();
-
-        expect(findAddBranchRuleDropdown().props('items').length).toEqual(
-          addBranchRulesItems.length - nodes.length,
-        );
-      });
-    });
   });
 
-  describe('Add branch rule when editBranchRules FF disabled', () => {
+  describe('Add branch rule when addBranchRule FF disabled', () => {
     beforeEach(() => {
-      createComponent({ glFeatures: { editBranchRules: false } });
+      window.gon.open_branches = openBranches;
+      createComponent({ glFeatures: { addBranchRule: false } });
     });
     it('renders an Add branch rule button', () => {
       expect(findAddBranchRuleButton().exists()).toBe(true);

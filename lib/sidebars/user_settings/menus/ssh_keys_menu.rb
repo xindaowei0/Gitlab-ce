@@ -8,7 +8,7 @@ module Sidebars
 
         override :link
         def link
-          user_settings_ssh_keys_path
+          profile_keys_path
         end
 
         override :title
@@ -23,7 +23,7 @@ module Sidebars
 
         override :active_routes
         def active_routes
-          { controller: :ssh_keys }
+          { controller: :keys }
         end
 
         override :extra_container_html_options

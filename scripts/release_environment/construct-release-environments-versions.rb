@@ -18,10 +18,10 @@ class ReleaseEnvironmentsModel
   #  "gitlab": "15-10-stable-c7c5131c",
   #  "shell": "15-10-stable-c7c5131c"
   # }
-  def generate_json
+  def generate_json(environment)
     output_json = {}
     COMPONENTS.each do |component|
-      output_json[component.to_s] = image_tag.to_s
+      output_json[component.to_s] = "#{environment}-#{ENV['CI_COMMIT_SHORT_SHA']}"
     end
     JSON.generate(output_json)
   end
@@ -35,47 +35,20 @@ class ReleaseEnvironmentsModel
         return false
       end
     end
-    true
-  end
-
-  def environment
-    @environment ||= environment_base + (security_project? ? "-security" : "")
-  end
-
-  def image_tag
-    @image_tag ||= "#{environment_base}-#{ENV['CI_COMMIT_SHORT_SHA']}"
-  end
-
-  private
-
-  # This is to generate the environment name without "-security". It is used by the image tag
-  def environment_base
-    @environment_base ||= if release_tag_match
-                            "#{release_tag_match[1]}-#{release_tag_match[2]}-stable"
-                          else
-                            ENV['CI_COMMIT_REF_NAME'].delete_suffix('-ee')
-                          end
-  end
-
-  def release_tag_match
-    @release_tag_match ||= ENV['CI_COMMIT_REF_NAME'].match(/^v?([\d]+)\.([\d]+)\.[\d]+[\d\w-]*-ee$/)
-  end
-
-  def security_project?
-    ENV['CI_PROJECT_PATH'] == "gitlab-org/security/gitlab"
   end
 end
 
 # Outputs in `dotenv` format the ENVIRONMENT and VERSIONS to pass to release environments e.g.
-# ENVIRONMENT=15-10-stable(-security)
+# ENVIRONMENT=15-10-stable
 # VERSIONS={"gitaly":"15-10-stable-c7c5131c","registry":"15-10-stable-c7c5131c","kas":"15-10-stable-c7c5131c", ...
 if $PROGRAM_NAME == __FILE__
   model = ReleaseEnvironmentsModel.new
   raise "Missing required environment variable." unless model.set_required_env_vars?
 
+  environment = ENV['CI_COMMIT_REF_SLUG'].sub("-ee", "")
   File.open(ENV['DEPLOY_ENV'], 'w') do |file|
-    file.puts "ENVIRONMENT=#{model.environment}"
-    file.puts "VERSIONS=#{model.generate_json}"
+    file.puts "ENVIRONMENT=#{environment}"
+    file.puts "VERSIONS=#{model.generate_json(environment)}"
   end
 
   puts File.read(ENV['DEPLOY_ENV'])

@@ -49,6 +49,18 @@ RSpec.describe Projects::TriggeredHooks, feature_category: :webhooks do
 
       run_hooks(:resource_access_token_hooks, data)
     end
+
+    context 'when access_tokens_webhooks feature flag is disabled' do
+      before do
+        stub_feature_flags(access_tokens_webhooks: false)
+      end
+
+      it 'does not execute the hook' do
+        expect(WebHookService).not_to receive(:new)
+
+        run_hooks(:resource_access_token_hooks, data)
+      end
+    end
   end
 
   context 'with emoji hooks' do
@@ -74,9 +86,6 @@ RSpec.describe Projects::TriggeredHooks, feature_category: :webhooks do
   end
 
   def expect_hook_execution(hook, data, scope)
-    expect(WebHookService)
-      .to receive(:new)
-      .with(hook, data, scope, idempotency_key: anything)
-      .and_return(wh_service)
+    expect(WebHookService).to receive(:new).with(hook, data, scope).and_return(wh_service)
   end
 end

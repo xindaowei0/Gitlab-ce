@@ -19,7 +19,7 @@ info:
     name: CC BY-SA 4.0
     url: 'https://gitlab.com/gitlab-org/gitlab/-/blob/master/LICENSE'
 servers:
-- url: https://www.gitlab.com/api/v4
+- url: https://www.gitlab.com/api/
 security:
   - ApiKeyAuth: []
 tags:
@@ -65,6 +65,8 @@ tags:
   description: Operations related to container registry
 - name: container_registry_event
   description: Operations related to container registry events
+- name: dashboard_annotations
+  description: Operations related to dashboard annotations
 - name: debian_distribution
   description: Operations related to Debian Linux distributions
 - name: debian_packages
@@ -123,6 +125,8 @@ tags:
   description: Operations related to merge requests
 - name: metadata
   description: Operations related to metadata of the GitLab instance
+- name: metrics_user_starred_dashboards
+  description: Operations related to User-starred metrics dashboards
 - name: ml_model_registry
   description: Operations related to Model registry
 - name: npm_packages
@@ -172,7 +176,7 @@ tags:
 - name: unleash_api
   description: Operations related to Unleash API
 paths:
-  /groups/{id}/badges/{badge_id}:
+  /api/v4/groups/{id}/badges/{badge_id}:
     get:
       tags:
       - badges
@@ -267,7 +271,7 @@ paths:
         204:
           description: Removes a badge from the group.
           content: {}
-  /groups/{id}/badges:
+  /api/v4/groups/{id}/badges:
     get:
       tags:
       - badges
@@ -349,7 +353,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/API_Entities_Badge'
-  /groups/{id}/badges/render:
+  /api/v4/groups/{id}/badges/render:
     get:
       tags:
       - badges
@@ -383,7 +387,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/API_Entities_BasicBadgeDetails'
-  /groups/{id}/access_requests/{user_id}:
+  /api/v4/groups/{id}/access_requests/{user_id}:
     delete:
       tags:
       - access_requests
@@ -409,7 +413,7 @@ paths:
         204:
           description: Denies an access request for the given user.
           content: {}
-  /groups/{id}/access_requests/{user_id}/approve:
+  /api/v4/groups/{id}/access_requests/{user_id}/approve:
     put:
       tags:
       - access_requests
@@ -457,7 +461,7 @@ paths:
                 state: active
                 created_at: 2012-10-22T14:13:35Z
                 access_level: 20
-  /groups/{id}/access_requests:
+  /api/v4/groups/{id}/access_requests:
     get:
       tags:
       - access_requests
@@ -522,7 +526,7 @@ paths:
                 state: active
                 created_at: 2012-10-22T14:13:35Z
                 access_level: 20
-  /projects/{id}/repository/merged_branches:
+  /api/v4/projects/{id}/repository/merged_branches:
     delete:
       tags:
       - branches
@@ -542,7 +546,7 @@ paths:
         404:
           description: 404 Project Not Found
           content: {}
-  /projects/{id}/repository/branches/{branch}:
+  /api/v4/projects/{id}/repository/branches/{branch}:
     get:
       tags:
       - branches
@@ -621,7 +625,7 @@ paths:
         404:
           description: Not Found
           content: {}
-  /projects/{id}/repository/branches:
+  /api/v4/projects/{id}/repository/branches:
     get:
       tags:
       - branches
@@ -718,7 +722,7 @@ paths:
         400:
           description: Failed to create branch
           content: {}
-  /projects/{id}/repository/branches/{branch}/unprotect:
+  /api/v4/projects/{id}/repository/branches/{branch}/unprotect:
     put:
       tags:
       - branches
@@ -747,7 +751,7 @@ paths:
         404:
           description: 404 Project Not Found
           content: {}
-  /projects/{id}/repository/branches/{branch}/protect:
+  /api/v4/projects/{id}/repository/branches/{branch}/protect:
     put:
       tags:
       - branches
@@ -787,7 +791,7 @@ paths:
         404:
           description: 404 Branch Not Found
           content: {}
-  /projects/{id}/badges/{badge_id}:
+  /api/v4/projects/{id}/badges/{badge_id}:
     get:
       tags:
       - badges
@@ -882,7 +886,7 @@ paths:
         204:
           description: Removes a badge from the project.
           content: {}
-  /projects/{id}/badges:
+  /api/v4/projects/{id}/badges:
     get:
       tags:
       - badges
@@ -965,7 +969,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/API_Entities_Badge'
-  /projects/{id}/badges/render:
+  /api/v4/projects/{id}/badges/render:
     get:
       tags:
       - badges
@@ -999,7 +1003,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/API_Entities_BasicBadgeDetails'
-  /projects/{id}/access_requests/{user_id}:
+  /api/v4/projects/{id}/access_requests/{user_id}:
     delete:
       tags:
       - access_requests
@@ -1025,7 +1029,7 @@ paths:
         204:
           description: Denies an access request for the given user.
           content: {}
-  /projects/{id}/access_requests/{user_id}/approve:
+  /api/v4/projects/{id}/access_requests/{user_id}/approve:
     put:
       tags:
       - access_requests
@@ -1073,7 +1077,7 @@ paths:
                 state: active
                 created_at: 2012-10-22T14:13:35Z
                 access_level: 20
-  /projects/{id}/access_requests:
+  /api/v4/projects/{id}/access_requests:
     get:
       tags:
       - access_requests
@@ -1138,7 +1142,7 @@ paths:
                 state: active
                 created_at: 2012-10-22T14:13:35Z
                 access_level: 20
-  /projects/{id}/alert_management_alerts/{alert_iid}/metric_images/{metric_image_id}:
+  /api/v4/projects/{id}/alert_management_alerts/{alert_iid}/metric_images/{metric_image_id}:
     put:
       tags:
       - alert_management
@@ -1228,7 +1232,7 @@ paths:
         422:
           description: Unprocessable entity
           content: {}
-  /projects/{id}/alert_management_alerts/{alert_iid}/metric_images:
+  /api/v4/projects/{id}/alert_management_alerts/{alert_iid}/metric_images:
     get:
       tags:
       - alert_management
@@ -1307,7 +1311,7 @@ paths:
         403:
           description: Forbidden
           content: {}
-  /projects/{id}/alert_management_alerts/{alert_iid}/metric_images/authorize:
+  /api/v4/projects/{id}/alert_management_alerts/{alert_iid}/metric_images/authorize:
     post:
       tags:
       - alert_management
@@ -1334,7 +1338,7 @@ paths:
         403:
           description: Forbidden
           content: {}
-  /admin/batched_background_migrations/{id}:
+  /api/v4/admin/batched_background_migrations/{id}:
     get:
       tags:
       - batched_background_migrations
@@ -1376,7 +1380,7 @@ paths:
         404:
           description: 404 Not found
           content: {}
-  /admin/batched_background_migrations:
+  /api/v4/admin/batched_background_migrations:
     get:
       tags:
       - batched_background_migrations
@@ -1410,7 +1414,7 @@ paths:
         403:
           description: 403 Forbidden
           content: {}
-  /admin/batched_background_migrations/{id}/resume:
+  /api/v4/admin/batched_background_migrations/{id}/resume:
     put:
       tags:
       - batched_background_migrations
@@ -1458,7 +1462,7 @@ paths:
         422:
           description: You can resume only `paused` batched background migrations.
           content: {}
-  /admin/batched_background_migrations/{id}/pause:
+  /api/v4/admin/batched_background_migrations/{id}/pause:
     put:
       tags:
       - batched_background_migrations
@@ -1506,7 +1510,7 @@ paths:
         422:
           description: You can pause only `active` batched background migrations.
           content: {}
-  /admin/ci/variables/{key}:
+  /api/v4/admin/ci/variables/{key}:
     get:
       tags:
       - ci_variables
@@ -1597,7 +1601,7 @@ paths:
         404:
           description: Instance Variable Not Found
           content: {}
-  /admin/ci/variables:
+  /api/v4/admin/ci/variables:
     get:
       tags:
       - ci_variables
@@ -1671,7 +1675,7 @@ paths:
         400:
           description: 400 Bad Request
           content: {}
-  /admin/databases/{database_name}/dictionary/tables/{table_name}:
+  /api/v4/admin/databases/{database_name}/dictionary/tables/{table_name}:
     get:
       tags:
       - admin
@@ -1709,7 +1713,7 @@ paths:
         404:
           description: 404 Not found
           content: {}
-  /admin/clusters/{cluster_id}:
+  /api/v4/admin/clusters/{cluster_id}:
     get:
       tags:
       - clusters
@@ -1841,7 +1845,7 @@ paths:
         404:
           description: Not found
           content: {}
-  /admin/clusters/add:
+  /api/v4/admin/clusters/add:
     post:
       tags:
       - clusters
@@ -1924,7 +1928,7 @@ paths:
         404:
           description: Not found
           content: {}
-  /admin/clusters:
+  /api/v4/admin/clusters:
     get:
       tags:
       - clusters
@@ -1944,7 +1948,7 @@ paths:
         403:
           description: Forbidden
           content: {}
-  /admin/migrations/{timestamp}/mark:
+  /api/v4/admin/migrations/{timestamp}/mark:
     post:
       tags:
       - migrations
@@ -1989,7 +1993,7 @@ paths:
         422:
           description: You can mark only pending migrations
           content: {}
-  /applications/{id}:
+  /api/v4/applications/{id}:
     delete:
       tags:
       - applications
@@ -2008,7 +2012,7 @@ paths:
         204:
           description: Delete an application
           content: {}
-  /applications:
+  /api/v4/applications:
     get:
       tags:
       - applications
@@ -2064,7 +2068,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/API_Entities_ApplicationWithSecret'
-  /avatar:
+  /api/v4/avatar:
     get:
       tags:
       - avatar
@@ -2090,7 +2094,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/API_Entities_Avatar'
-  /broadcast_messages/{id}:
+  /api/v4/broadcast_messages/{id}:
     get:
       tags:
       - broadcast_messages
@@ -2200,7 +2204,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/API_Entities_BroadcastMessage'
-  /broadcast_messages:
+  /api/v4/broadcast_messages:
     get:
       tags:
       - broadcast_messages
@@ -2291,7 +2295,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/API_Entities_BroadcastMessage'
-  /bulk_imports/{import_id}/entities/{entity_id}:
+  /api/v4/bulk_imports/{import_id}/entities/{entity_id}:
     get:
       tags:
       - bulk_imports
@@ -2329,7 +2333,7 @@ paths:
         503:
           description: Service unavailable
           content: {}
-  /bulk_imports/{import_id}/entities:
+  /api/v4/bulk_imports/{import_id}/entities:
     get:
       tags:
       - bulk_imports
@@ -2387,7 +2391,7 @@ paths:
         503:
           description: Service unavailable
           content: {}
-  /bulk_imports/{import_id}:
+  /api/v4/bulk_imports/{import_id}:
     get:
       tags:
       - bulk_imports
@@ -2418,7 +2422,7 @@ paths:
         503:
           description: Service unavailable
           content: {}
-  /bulk_imports/entities:
+  /api/v4/bulk_imports/entities:
     get:
       tags:
       - bulk_imports
@@ -2479,7 +2483,7 @@ paths:
         503:
           description: Service unavailable
           content: {}
-  /bulk_imports:
+  /api/v4/bulk_imports:
     get:
       tags:
       - bulk_imports
@@ -2620,7 +2624,7 @@ paths:
         503:
           description: Service unavailable
           content: {}
-  /application/appearance:
+  /api/v4/application/appearance:
     get:
       tags:
       - application
@@ -2703,7 +2707,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/API_Entities_Appearance'
-  /application/plan_limits:
+  /api/v4/application/plan_limits:
     get:
       tags:
       - plan_limits
@@ -2787,7 +2791,7 @@ paths:
                   format: int32
                 ci_needs_size_limit:
                   type: integer
-                  description: Maximum number of needs dependencies that a job can have
+                  description: Maximum number of DAG dependencies that a job can have
                   format: int32
                 ci_registered_group_runners:
                   type: integer
@@ -2865,7 +2869,7 @@ paths:
         403:
           description: Forbidden
           content: {}
-  /metadata:
+  /api/v4/metadata:
     get:
       tags:
       - metadata
@@ -2882,7 +2886,7 @@ paths:
         401:
           description: Unauthorized
           content: {}
-  /version:
+  /api/v4/version:
     get:
       tags:
       - metadata
@@ -2900,7 +2904,7 @@ paths:
         401:
           description: Unauthorized
           content: {}
-  /projects/{id}/jobs:
+  /api/v4/projects/{id}/jobs:
     get:
       tags:
       - jobs
@@ -2930,7 +2934,7 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/API_Entities_Job'
-  /projects/{id}/jobs/{job_id}:
+  /api/v4/projects/{id}/jobs/{job_id}:
     get:
       tags:
       - jobs
@@ -2956,7 +2960,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/API_Entities_Job'
-  /projects/{id}/jobs/{job_id}/play:
+  /api/v4/projects/{id}/jobs/{job_id}/play:
     post:
       tags:
       - jobs

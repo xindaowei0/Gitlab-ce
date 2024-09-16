@@ -3,8 +3,6 @@
 require 'spec_helper'
 
 RSpec.describe MergeRequests::UpdateReviewerStateService, feature_category: :code_review_workflow do
-  using RSpec::Parameterized::TableSyntax
-
   let_it_be(:current_user) { create(:user) }
   let_it_be(:merge_request) { create(:merge_request, reviewers: [current_user]) }
   let(:reviewer) { merge_request.merge_request_reviewers.find_by(user_id: current_user.id) }
@@ -39,33 +37,9 @@ RSpec.describe MergeRequests::UpdateReviewerStateService, feature_category: :cod
         expect(result[:status]).to eq :success
       end
 
-      context 'when updating reviewer state' do
-        where(:initial_state, :new_state) do
-          'unreviewed'        | 'requested_changes'
-          'unreviewed'        | 'reviewed'
-          'unreviewed'        | 'approved'
-          'unreviewed'        | 'unapproved'
-          'unreviewed'        | 'review_started'
-          'requested_changes' | 'unreviewed'
-        end
-
-        with_them do
-          it do
-            reviewer.update!(state: initial_state)
-
-            result = service.execute(merge_request, new_state)
-
-            expect(result[:status]).to eq :success
-            expect(reviewer.reload.state).to eq new_state
-          end
-        end
-      end
-
-      it 'calls SystemNoteService.requested_changes' do
-        expect(SystemNoteService).to receive(:requested_changes)
-          .with(merge_request, current_user)
-
+      it 'updates reviewers state' do
         expect(result[:status]).to eq :success
+        expect(reviewer.state).to eq 'requested_changes'
       end
 
       it 'does not call MergeRequests::RemoveApprovalService' do
@@ -78,24 +52,6 @@ RSpec.describe MergeRequests::UpdateReviewerStateService, feature_category: :cod
         let(:action) { result }
       end
 
-      context 'when merge_request_dashboard feature flag is enabled' do
-        before do
-          stub_feature_flags(merge_request_dashboard: true)
-        end
-
-        it 'invalidates cache counts for all assignees' do
-          expect(merge_request.assignees).to all(receive(:invalidate_merge_request_cache_counts))
-
-          expect(result[:status]).to eq :success
-        end
-
-        it 'invalidates cache counts for current user' do
-          expect(current_user).to receive(:invalidate_merge_request_cache_counts)
-
-          expect(result[:status]).to eq :success
-        end
-      end
-
       context 'when reviewer has approved' do
         before do
           create(:approval, user: current_user, merge_request: merge_request)
@@ -106,9 +62,7 @@ RSpec.describe MergeRequests::UpdateReviewerStateService, feature_category: :cod
             MergeRequests::RemoveApprovalService,
             project: project, current_user: current_user
           ) do |service|
-            expect(service).to receive(:execute)
-              .with(merge_request, skip_system_note: true, skip_notification: true, skip_updating_state: true)
-              .and_return({ success: true })
+            expect(service).to receive(:execute).with(merge_request).and_return({ success: true })
           end
 
           expect(result[:status]).to eq :success
@@ -119,9 +73,7 @@ RSpec.describe MergeRequests::UpdateReviewerStateService, feature_category: :cod
             MergeRequests::RemoveApprovalService,
             project: project, current_user: current_user
           ) do |service|
-            expect(service).to receive(:execute)
-              .with(merge_request, skip_system_note: true, skip_notification: true, skip_updating_state: true)
-              .and_return(nil)
+            expect(service).to receive(:execute).with(merge_request).and_return(nil)
           end
 
           expect(result[:status]).to eq :error

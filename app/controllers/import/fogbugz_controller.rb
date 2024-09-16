@@ -9,7 +9,8 @@ class Import::FogbugzController < Import::BaseController
 
   rescue_from Fogbugz::AuthenticationException, with: :fogbugz_unauthorized
 
-  def new; end
+  def new
+  end
 
   def callback
     begin
@@ -21,10 +22,14 @@ class Import::FogbugzController < Import::BaseController
     session[:fogbugz_token] = res.get_token.to_s
     session[:fogbugz_uri] = params[:uri]
 
+    experiment(:default_to_import_tab, actor: current_user)
+      .track(:successfully_authenticated, property: provider_name)
+
     redirect_to new_user_map_import_fogbugz_path(namespace_id: params[:namespace_id])
   end
 
-  def new_user_map; end
+  def new_user_map
+  end
 
   def create_user_map
     user_map = user_map_params.to_h[:users]
@@ -43,7 +48,9 @@ class Import::FogbugzController < Import::BaseController
   end
 
   def status
-    return redirect_to new_import_fogbugz_path(namespace_id: params[:namespace_id]) unless client.valid?
+    unless client.valid?
+      return redirect_to new_import_fogbugz_path(namespace_id: params[:namespace_id])
+    end
 
     super
   end
@@ -51,12 +58,9 @@ class Import::FogbugzController < Import::BaseController
   def create
     credentials = { uri: session[:fogbugz_uri], token: session[:fogbugz_token] }
 
-    service_params = params.merge({
-      umap: session[:fogbugz_user_map] || client.user_map,
-      organization_id: Current.organization_id
-    })
+    umap = session[:fogbugz_user_map] || client.user_map
 
-    result = Import::FogbugzService.new(client, current_user, service_params).execute(credentials)
+    result = Import::FogbugzService.new(client, current_user, params.merge(umap: umap)).execute(credentials)
 
     if result[:status] == :success
       render json: ProjectSerializer.new.represent(result[:project], serializer: :import)

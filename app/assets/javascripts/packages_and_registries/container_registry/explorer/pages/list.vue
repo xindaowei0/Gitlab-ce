@@ -16,11 +16,11 @@ import { fetchPolicies } from '~/lib/graphql';
 import Tracking from '~/tracking';
 import PersistedPagination from '~/packages_and_registries/shared/components/persisted_pagination.vue';
 import PersistedSearch from '~/packages_and_registries/shared/components/persisted_search.vue';
-import MetadataDatabaseAlert from '~/packages_and_registries/shared/components/container_registry_metadata_database_alert.vue';
 import { FILTERED_SEARCH_TERM } from '~/vue_shared/components/filtered_search_bar/constants';
 import DeleteImage from '../components/delete_image.vue';
 import RegistryHeader from '../components/list_page/registry_header.vue';
 import DeleteModal from '../components/delete_modal.vue';
+
 import {
   DELETE_IMAGE_SUCCESS_MESSAGE,
   DELETE_IMAGE_ERROR_MESSAGE,
@@ -29,7 +29,6 @@ import {
   EMPTY_RESULT_TITLE,
   EMPTY_RESULT_MESSAGE,
   GRAPHQL_PAGE_SIZE,
-  GRAPHQL_PAGE_SIZE_METADATA_ENABLED,
   FETCH_IMAGES_LIST_ERROR_MESSAGE,
   SORT_FIELDS,
   SETTINGS_TEXT,
@@ -65,7 +64,6 @@ export default {
     GlSkeletonLoader,
     RegistryHeader,
     DeleteImage,
-    MetadataDatabaseAlert,
     PersistedPagination,
     PersistedSearch,
   },
@@ -160,18 +158,13 @@ export default {
     graphqlResource() {
       return this.config.isGroupPage ? WORKSPACE_GROUP : WORKSPACE_PROJECT;
     },
-    pageSize() {
-      return this.config.isMetadataDatabaseEnabled
-        ? GRAPHQL_PAGE_SIZE_METADATA_ENABLED
-        : GRAPHQL_PAGE_SIZE;
-    },
     queryVariables() {
       return {
         name: this.name,
         sort: this.sorting,
         fullPath: this.config.isGroupPage ? this.config.groupPath : this.config.projectPath,
         isGroupPage: this.config.isGroupPage,
-        first: this.pageSize,
+        first: GRAPHQL_PAGE_SIZE,
         ...this.pageParams,
       };
     },
@@ -209,17 +202,17 @@ export default {
       this.itemToDelete = {};
     },
     fetchNextPage() {
-      this.pageParams = getNextPageParams(this.pageInfo?.endCursor, this.pageSize);
+      this.pageParams = getNextPageParams(this.pageInfo?.endCursor);
     },
     fetchPreviousPage() {
-      this.pageParams = getPreviousPageParams(this.pageInfo?.startCursor, this.pageSize);
+      this.pageParams = getPreviousPageParams(this.pageInfo?.startCursor);
     },
     startDelete() {
       this.track('confirm_delete');
       this.mutationLoading = true;
     },
     handleSearchUpdate({ sort, filters, pageInfo }) {
-      this.pageParams = getPageParams(pageInfo, this.pageSize);
+      this.pageParams = getPageParams(pageInfo);
       this.sorting = sort;
 
       const search = filters.find((i) => i.type === FILTERED_SEARCH_TERM);
@@ -240,7 +233,6 @@ export default {
 
 <template>
   <div>
-    <metadata-database-alert v-if="!config.isMetadataDatabaseEnabled" />
     <gl-alert
       v-if="showDeleteAlert"
       :variant="deleteAlertType"
@@ -348,7 +340,7 @@ export default {
         </template>
       </template>
 
-      <div v-if="!mutationLoading" class="gl-flex gl-justify-center">
+      <div v-if="!mutationLoading" class="gl-display-flex gl-justify-content-center">
         <persisted-pagination
           class="gl-mt-3"
           :pagination="pageInfo"

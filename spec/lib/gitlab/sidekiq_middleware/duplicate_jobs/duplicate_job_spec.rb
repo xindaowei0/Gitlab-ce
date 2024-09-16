@@ -385,7 +385,7 @@ RSpec.describe Gitlab::SidekiqMiddleware::DuplicateJobs::DuplicateJob,
 
     describe '#duplicate?' do
       it "raises an error if the check wasn't performed" do
-        expect { duplicate_job.duplicate? }.to raise_error(/Call `#check!` first/)
+        expect { duplicate_job.duplicate? }.to raise_error /Call `#check!` first/
       end
 
       it 'returns false if the existing jid equals the job jid' do
@@ -439,7 +439,7 @@ RSpec.describe Gitlab::SidekiqMiddleware::DuplicateJobs::DuplicateJob,
       fake_logger = instance_double(Gitlab::SidekiqLogging::DeduplicationLogger)
       expect(Gitlab::SidekiqLogging::DeduplicationLogger).to receive(:instance).and_return(fake_logger)
       expect(fake_logger).to receive(:rescheduled_log).with(a_hash_including({ 'jid' => '123' }))
-      expect(AuthorizedProjectsWorker).to receive_message_chain(:rescheduled_once, :perform_async)
+      expect(AuthorizedProjectsWorker).to receive(:perform_async).with(1).once
 
       duplicate_job.reschedule
     end

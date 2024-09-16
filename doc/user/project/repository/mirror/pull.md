@@ -2,7 +2,6 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: "Create a pull mirror to pull changes from a remote repository into GitLab, and keep your copy of it up-to-date."
 ---
 
 # Pull from a remote repository
@@ -132,7 +131,7 @@ and mirroring attempts stop. This failure is visible in either the:
 
 To resume project mirroring, [force an update](index.md#force-an-update).
 
-If multiple projects are affected by this problem, such as after a long network or
+If many projects are affected by this problem, such as after a long network or
 server outage, you can use the [Rails console](../../../../administration/operations/rails_console.md)
 to identify and update all affected projects with this command:
 

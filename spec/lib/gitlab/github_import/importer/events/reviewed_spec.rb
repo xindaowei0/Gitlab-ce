@@ -10,6 +10,7 @@ RSpec.describe Gitlab::GithubImport::Importer::Events::Reviewed, feature_categor
 
   let(:client) { instance_double('Gitlab::GithubImport::Client') }
   let(:merge_request) { create(:merge_request, source_project: project, target_project: project) }
+  let(:extended_events) { true }
 
   let(:issue_event) do
     Gitlab::GithubImport::Representation::IssueEvent.from_json_hash(
@@ -32,6 +33,9 @@ RSpec.describe Gitlab::GithubImport::Importer::Events::Reviewed, feature_categor
     allow_next_instance_of(Gitlab::GithubImport::UserFinder) do |finder|
       allow(finder).to receive(:find).with(user.id, user.username).and_return(user.id)
     end
+    allow_next_instance_of(Gitlab::GithubImport::Settings) do |setting|
+      allow(setting).to receive(:extended_events?).and_return(extended_events)
+    end
   end
 
   it 'creates a review note', :aggregate_failures do
@@ -41,7 +45,6 @@ RSpec.describe Gitlab::GithubImport::Importer::Events::Reviewed, feature_categor
     expect(last_note.note).to include("This is my review")
     expect(last_note.author).to eq(user)
     expect(last_note.created_at).to eq(issue_event.submitted_at)
-    expect(last_note.imported_from).to eq('github')
   end
 
   it 'does not create a reviewer for the Merge Request', :aggregate_failures do
@@ -61,13 +64,22 @@ RSpec.describe Gitlab::GithubImport::Importer::Events::Reviewed, feature_categor
       expect(note.note).to include("This is my review")
       expect(note.author).to eq(user)
       expect(note.created_at).to eq(issue_event.submitted_at)
-      expect(note.imported_from).to eq('github')
 
       system_note = merge_request.notes.where(system: true).last
       expect(system_note.note).to eq('approved this merge request')
       expect(system_note.author).to eq(user)
       expect(system_note.created_at).to eq(issue_event.submitted_at)
       expect(system_note.system_note_metadata.action).to eq('approved')
+    end
+  end
+
+  context 'when extended events is false' do
+    let(:extended_events) { false }
+
+    it 'does nothing' do
+      expect { importer.execute(issue_event) }
+        .to not_change { Note.count }
+        .and not_change { Approval.count }
     end
   end
 end

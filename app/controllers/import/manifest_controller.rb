@@ -7,7 +7,8 @@ class Import::ManifestController < Import::BaseController
   before_action :verify_import_enabled
   before_action :ensure_import_vars, only: [:create, :status]
 
-  def new; end
+  def new
+  end
 
   # We need to re-expose controller's internal method 'status' as action.
   # rubocop:disable Lint/UselessMethodDefinition
@@ -29,6 +30,9 @@ class Import::ManifestController < Import::BaseController
 
     if manifest.valid?
       manifest_import_metadata.save(manifest.projects, group.id)
+
+      experiment(:default_to_import_tab, actor: current_user)
+        .track(:successfully_imported, property: provider_name)
 
       redirect_to status_import_manifest_path
     else
@@ -82,7 +86,9 @@ class Import::ManifestController < Import::BaseController
   private
 
   def ensure_import_vars
-    redirect_to(new_import_manifest_path) unless group && importable_repos.present?
+    unless group && importable_repos.present?
+      redirect_to(new_import_manifest_path)
+    end
   end
 
   # rubocop: disable CodeReuse/ActiveRecord

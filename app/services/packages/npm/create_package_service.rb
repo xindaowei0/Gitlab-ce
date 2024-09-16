@@ -6,7 +6,6 @@ module Packages
       include Gitlab::Utils::StrongMemoize
       include ExclusiveLeaseGuard
 
-      INSTALL_SCRIPT_KEYS = %w[preinstall install postinstall].freeze
       PACKAGE_JSON_NOT_ALLOWED_FIELDS = %w[readme readmeFilename licenseText contributors exports].freeze
       DEFAULT_LEASE_TIMEOUT = 1.hour.to_i
 
@@ -22,15 +21,13 @@ module Packages
         return error('Package protected.', ERROR_REASON_PACKAGE_PROTECTED) if current_package_protected?
         return error('File is too large.', ERROR_REASON_INVALID_PARAMETER) if file_size_exceeded?
 
-        package, package_file = try_obtain_lease do
+        package = try_obtain_lease do
           ApplicationRecord.transaction { create_npm_package! }
         end
 
         unless package
           return error('Could not obtain package lease. Please try again.', ERROR_REASON_PACKAGE_LEASE_TAKEN)
         end
-
-        ::Packages::Npm::ProcessPackageFileWorker.perform_async(package_file.id) if package.processing?
 
         ServiceResponse.success(payload: { package: package })
       end
@@ -42,15 +39,15 @@ module Packages
       end
 
       def create_npm_package!
-        package = create_package!(:npm, name: name, version: version, status: :processing)
+        package = create_package!(:npm, name: name, version: version)
 
-        package_file = ::Packages::CreatePackageFileService.new(package, file_params).execute
+        ::Packages::CreatePackageFileService.new(package, file_params).execute
         ::Packages::CreateDependencyService.new(package, package_dependencies).execute
         ::Packages::Npm::CreateTagService.new(package, dist_tag).execute
 
         create_npm_metadatum!(package)
 
-        [package, package_file]
+        package
       end
 
       def create_npm_metadatum!(package)
@@ -76,18 +73,9 @@ module Packages
       def current_package_protected?
         return false if Feature.disabled?(:packages_protected_packages, project)
 
-        unless current_user.is_a?(User)
-          return project.package_protection_rules.for_package_type(:npm).for_package_name(name).exists?
-        end
-
-        return false if current_user.can_admin_all_resources?
-
         user_project_authorization_access_level = current_user.max_member_access_for_project(project.id)
-
-        project.package_protection_rules.for_push_exists?(
-          access_level: user_project_authorization_access_level,
-          package_name: name, package_type: :npm
-        )
+        project.package_protection_rules.for_push_exists?(access_level: user_project_authorization_access_level,
+          package_name: name, package_type: :npm)
       end
 
       def name
@@ -104,10 +92,6 @@ module Packages
       end
 
       def package_json
-        if version_data['scripts'] && (version_data['scripts'].keys & INSTALL_SCRIPT_KEYS).any?
-          version_data['hasInstallScript'] = true
-        end
-
         version_data.except(*PACKAGE_JSON_NOT_ALLOWED_FIELDS)
       end
 

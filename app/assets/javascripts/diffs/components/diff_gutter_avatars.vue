@@ -82,7 +82,7 @@ export default {
         :img-src="note.author.avatar_url"
         :size="24"
         :tooltip-text="getTooltipText(note)"
-        pseudo
+        lazy
         class="diff-comment-avatar js-diff-comment-avatar"
         @click.native="$emit('toggleLineDiscussions')"
       />
@@ -90,7 +90,7 @@ export default {
         v-if="moreText"
         v-gl-tooltip
         :title="moreText"
-        class="diff-comments-more-count js-diff-comment-avatar js-diff-comment-plus gl-flex gl-h-6 gl-min-w-6 gl-items-center gl-justify-center"
+        class="diff-comments-more-count js-diff-comment-avatar js-diff-comment-plus"
         data-container="body"
         data-placement="top"
         role="button"

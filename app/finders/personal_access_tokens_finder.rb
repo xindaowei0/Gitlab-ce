@@ -24,7 +24,6 @@ class PersonalAccessTokensFinder
     tokens = by_last_used_before(tokens)
     tokens = by_last_used_after(tokens)
     tokens = by_search(tokens)
-    tokens = by_organization(tokens)
     tokens = tokens.allow_cross_joins_across_databases(url: "https://gitlab.com/gitlab-org/gitlab/-/issues/436657")
 
     sort(tokens)
@@ -36,10 +35,7 @@ class PersonalAccessTokensFinder
 
   def by_current_user(tokens)
     return tokens if current_user.nil? || current_user.can_admin_all_resources?
-
-    unless Ability.allowed?(current_user, :read_user_personal_access_tokens, params[:user])
-      return PersonalAccessToken.none
-    end
+    return PersonalAccessToken.none unless Ability.allowed?(current_user, :read_user_personal_access_tokens, params[:user])
 
     tokens
   end
@@ -129,12 +125,5 @@ class PersonalAccessTokensFinder
     return tokens unless params[:search]
 
     tokens.search(params[:search])
-  end
-
-  def by_organization(tokens)
-    return tokens unless params[:organization]
-    return tokens unless Feature.enabled?('pat_organization_filter', current_user)
-
-    tokens.for_organization(params[:organization])
   end
 end

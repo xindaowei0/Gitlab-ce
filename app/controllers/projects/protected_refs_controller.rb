@@ -4,7 +4,7 @@ class Projects::ProtectedRefsController < Projects::ApplicationController
   include RepositorySettingsRedirect
 
   # Authorize
-  before_action :authorize_admin_protected_refs!
+  before_action :authorize_admin_project!
   before_action :load_protected_ref, only: [:show, :update, :destroy]
 
   layout "project_settings"
@@ -18,7 +18,9 @@ class Projects::ProtectedRefsController < Projects::ApplicationController
   def create
     protected_ref = create_service_class.new(@project, current_user, protected_ref_params).execute
 
-    flash[:alert] = protected_ref.errors.full_messages.join(', ').html_safe unless protected_ref.persisted?
+    unless protected_ref.persisted?
+      flash[:alert] = protected_ref.errors.full_messages.join(', ').html_safe
+    end
 
     respond_to do |format|
       format.html { redirect_to_repository_settings(@project, anchor: params[:update_section]) }
@@ -65,10 +67,6 @@ class Projects::ProtectedRefsController < Projects::ApplicationController
 
   def access_level_attributes
     %i[access_level id _destroy deploy_key_id]
-  end
-
-  def authorize_admin_protected_refs!
-    authorize_admin_project!
   end
 end
 

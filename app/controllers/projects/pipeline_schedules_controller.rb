@@ -19,7 +19,8 @@ class Projects::PipelineSchedulesController < Projects::ApplicationController
     @schedules = Ci::PipelineSchedulesFinder.new(@project).execute(scope: params[:scope])
   end
 
-  def new; end
+  def new
+  end
 
   def create
     response = Ci::PipelineSchedules::CreateService.new(@project, current_user, schedule_params).execute
@@ -32,7 +33,8 @@ class Projects::PipelineSchedulesController < Projects::ApplicationController
     end
   end
 
-  def edit; end
+  def edit
+  end
 
   def update
     response = Ci::PipelineSchedules::UpdateService.new(schedule, current_user, schedule_params).execute
@@ -103,18 +105,18 @@ class Projects::PipelineSchedulesController < Projects::ApplicationController
   end
 
   def authorize_create_pipeline_schedule!
-    access_denied! unless can?(current_user, :create_pipeline_schedule, new_schedule)
+    return access_denied! unless can?(current_user, :create_pipeline_schedule, new_schedule)
   end
 
   def authorize_play_pipeline_schedule!
-    access_denied! unless can?(current_user, :play_pipeline_schedule, schedule)
+    return access_denied! unless can?(current_user, :play_pipeline_schedule, schedule)
   end
 
   def authorize_update_pipeline_schedule!
-    access_denied! unless can?(current_user, :update_pipeline_schedule, schedule)
+    return access_denied! unless can?(current_user, :update_pipeline_schedule, schedule)
   end
 
   def authorize_admin_pipeline_schedule!
-    access_denied! unless can?(current_user, :admin_pipeline_schedule, schedule)
+    return access_denied! unless can?(current_user, :admin_pipeline_schedule, schedule)
   end
 end
