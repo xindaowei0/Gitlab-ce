@@ -127,6 +127,7 @@ export default {
       projectCount: 0,
       projectName: '',
       groupCount: 0,
+      isAddFormVisible: false,
     };
   },
   computed: {
@@ -260,12 +261,14 @@ export default {
     },
     clearGroupOrProjectPath() {
       this.groupOrProjectPath = '';
+      this.isAddFormVisible = false;
       this.$refs.jobTokenCrud.hideForm();
     },
     getGroupsAndProjects() {
       this.$apollo.queries.groupsAndProjectsWithAccess.refetch();
     },
     showAddForm() {
+      this.isAddFormVisible = true;
       this.$refs.jobTokenCrud.showForm();
     },
   },
@@ -346,13 +349,13 @@ export default {
             </span>
           </template>
 
-          <template #actions>
+          <template v-if="!isAddFormVisible" #actions>
             <gl-button size="small" data-testid="toggle-form-btn" @click="showAddForm">{{
               $options.i18n.addGroupOrProject
             }}</gl-button>
           </template>
 
-          <template #form>
+          <template v-if="isAddFormVisible" #form>
             <strong>{{ $options.i18n.addGroupOrProject }}</strong>
             <gl-form @submit.prevent="addGroupOrProject">
               <gl-form-group
@@ -367,7 +370,7 @@ export default {
                   @select="setGroupOrProjectPath"
                 />
               </gl-form-group>
-              <div class="gl-mt-5 gl-flex gl-gap-3">
+              <div class="gl-flex gl-gap-3 gl-mt-5">
                 <gl-button
                   variant="confirm"
                   :disabled="isGroupOrProjectPathEmpty || isGroupOrProjectPathInScope"
