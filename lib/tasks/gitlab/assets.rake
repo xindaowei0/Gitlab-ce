@@ -117,7 +117,7 @@ namespace :gitlab do
 
         log_path = ENV['WEBPACK_COMPILE_LOG_PATH']
 
-        cmd = 'yarn webpack'
+        cmd = "yarn #{ENV.fetch('NODE_ENV', '') == 'production' ? 'webpack-prod' : 'webpack'}"
         cmd += " > #{log_path} 2>&1" if log_path
 
         log_path_message = ""
