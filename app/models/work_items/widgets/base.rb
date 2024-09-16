@@ -11,6 +11,12 @@ module WorkItems
         "#{type}_widget".to_sym
       end
 
+      def self.data_handler_class
+        ::WorkItems::DataSync::Widgets.const_get(name.demodulize, false)
+      rescue NameError
+        nil
+      end
+
       def self.quick_action_commands
         []
       end
