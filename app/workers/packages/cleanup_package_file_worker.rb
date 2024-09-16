@@ -21,6 +21,7 @@ module Packages
 
     def after_destroy
       pkg = artifact.package
+      return if pkg.package_type == 'ml_model'
 
       pkg.transaction do
         pkg.destroy if model.for_package_ids(pkg.id).empty?
