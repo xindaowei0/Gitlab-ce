@@ -50,6 +50,7 @@ async function createJsConfig() {
     // 'include' is currently manually defined. We might want to append manually
     // defined paths with paths from aliases
     include: [
+      '@types',
       'app/assets/javascripts',
       'ee/app/assets/javascripts',
       'spec/frontend',
@@ -66,6 +67,8 @@ async function createJsConfig() {
 
     compilerOptions: {
       baseUrl: '.', // Define the project root
+      typeRoots: ['./@types/'],
+      lib: ['ES2020', 'DOM', 'DOM.Iterable'],
       checkJs: false, // Disable type checking on JavaScript files
       disableSizeLimit: true, // Disable memory size limit for the language server
       skipLibCheck: true, // Skip type checking all .d.ts files

@@ -1,3 +1,4 @@
+// @ts-check
 import { setLanguage } from 'helpers/locale_helper';
 import { createDateTimeFormat, formatNumber, languageCode, getPreferredLocales } from '~/locale';
 
