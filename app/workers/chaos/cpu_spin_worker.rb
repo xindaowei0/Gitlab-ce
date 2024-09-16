@@ -4,7 +4,7 @@ module Chaos
   class CpuSpinWorker # rubocop:disable Scalability/IdempotentWorker
     include ApplicationWorker
 
-    data_consistency :always
+    data_consistency :always, db_specific: { ci: :delayed }
 
     sidekiq_options retry: 3
     include ChaosQueue
