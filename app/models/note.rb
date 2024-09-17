@@ -62,6 +62,9 @@ class Note < ApplicationRecord
   # Attribute used to determine whether keep_around_commits will be skipped for diff notes.
   attr_accessor :skip_keep_around_commits
 
+  # Attribute used to determine if the note is replying to a discussion
+  attr_accessor :in_reply_to_discussion_id
+
   attribute :system, default: false
 
   attr_spammable :note, spam_description: true

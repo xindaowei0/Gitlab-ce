@@ -74,6 +74,7 @@ module DiffPositionableNote
   end
 
   def update_position
+    return unless in_reply_to_discussion_id.blank?
     return unless supported?
     return if for_commit?
 

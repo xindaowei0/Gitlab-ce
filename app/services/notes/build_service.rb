@@ -3,7 +3,7 @@
 module Notes
   class BuildService < ::BaseService
     def execute(executing_user: nil)
-      in_reply_to_discussion_id = params.delete(:in_reply_to_discussion_id)
+      in_reply_to_discussion_id = params[:in_reply_to_discussion_id]
       handle_external_author
 
       executing_user ||= current_user
