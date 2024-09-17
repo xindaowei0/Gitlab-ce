@@ -214,12 +214,6 @@ export default {
         this.workItemNamespace = data.workspace?.workItem?.namespace;
         if (this.hasNextPage) {
           this.fetchMoreNotes();
-        } else if (this.targetNoteHash) {
-          if (this.isModal) {
-            this.$emit('has-notes');
-          } else {
-            scrollToTargetOnResize();
-          }
         }
       },
       subscribeToMore: [
@@ -263,6 +257,17 @@ export default {
           },
         },
       ],
+    },
+  },
+  watch: {
+    hasNextPage(hasNextPage) {
+      if (!hasNextPage) {
+        if (this.isModal) {
+          this.$emit('has-notes');
+        } else {
+          scrollToTargetOnResize();
+        }
+      }
     },
   },
   methods: {
