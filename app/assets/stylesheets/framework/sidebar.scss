@@ -279,8 +279,14 @@
   grid-template-columns: 1fr;
 }
 
-.reviewers-dropdown .gl-new-dropdown-panel {
-  min-width: $right-sidebar-width - $gl-padding;
+.reviewers-dropdown {
+  .gl-new-dropdown-panel {
+    min-width: $right-sidebar-width - $gl-padding;
+  }
+
+  .gl-button-loading-indicator {
+    @apply gl-mr-3 #{!important};
+  }
 }
 
 .merge-request-approved-icon {
