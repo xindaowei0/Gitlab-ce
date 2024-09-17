@@ -95,12 +95,8 @@ namespace :gitlab do
       end
     end
 
-    def add_sent_notification_shas(project, refs)
-      logger.info "Checking sent notification shas..."
-      notifications = SentNotification.where(project: project).where.not(commit_id: nil).select(:id, :commit_id)
-      notifications.find_each do |notification|
-        add_match(refs, notification.commit_id)
-      end
+    def add_sent_notification_shas(_project, _refs)
+      logger.warn "Sent notifications will not be included."
     end
 
     def add_todo_shas(project, refs)
