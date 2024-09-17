@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Package', :object_storage, :external_api_calls, product_group: :package_registry, quarantine: {
+  RSpec.describe 'Package', :object_storage, :external_api_calls, product_group: :package_registry, :skip_fips_env quarantine: {
     only: {
       job: /object_storage|cng-instance|release-environments-qa|qa_gke.*|qa_eks.*|debug_review_gke125/,
       condition: -> { QA::Support::FIPS.enabled? }
