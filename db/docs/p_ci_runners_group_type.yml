@@ -1,0 +1,13 @@
+---
+table_name: p_ci_runners_group_type
+classes:
+- Ci::Runner
+feature_categories:
+- runner
+- fleet_visibility
+description: Registered CI group runners
+introduced_by_url: TODO
+milestone: '17.5'
+gitlab_schema: gitlab_ci
+sharding_key:
+  namespace_id: namespaces

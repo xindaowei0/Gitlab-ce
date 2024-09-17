@@ -1,0 +1,13 @@
+---
+table_name: p_ci_runners_instance_type
+classes:
+- Ci::Runner
+feature_categories:
+- runner
+- fleet_visibility
+- hosted_runners
+description: Registered CI instance runners
+introduced_by_url: TODO
+milestone: '17.5'
+gitlab_schema: gitlab_ci
+exempt_from_sharding: true

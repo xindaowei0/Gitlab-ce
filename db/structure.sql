@@ -761,6 +761,92 @@ $$;
 
 COMMENT ON FUNCTION table_sync_function_3f39f64fc3() IS 'Partitioning migration: table sync for merge_request_diff_files table';
 
+CREATE FUNCTION table_sync_function_686d6c7993() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+IF (TG_OP = 'DELETE') THEN
+  DELETE FROM p_ci_runners where "id" = OLD."id";
+ELSIF (TG_OP = 'UPDATE') THEN
+  UPDATE p_ci_runners
+  SET "active" = NEW."active",
+    "run_untagged" = NEW."run_untagged",
+    "locked" = NEW."locked",
+    "runner_type" = NEW."runner_type",
+    "registration_type" = NEW."registration_type",
+    "creation_state" = NEW."creation_state",
+    "access_level" = NEW."access_level",
+    "maximum_timeout" = NEW."maximum_timeout",
+    "creator_id" = NEW."creator_id",
+    "public_projects_minutes_cost_factor" = NEW."public_projects_minutes_cost_factor",
+    "private_projects_minutes_cost_factor" = NEW."private_projects_minutes_cost_factor",
+    "created_at" = NEW."created_at",
+    "updated_at" = NEW."updated_at",
+    "contacted_at" = NEW."contacted_at",
+    "token_expires_at" = NEW."token_expires_at",
+    "name" = NEW."name",
+    "token_encrypted" = NEW."token_encrypted",
+    "token" = NEW."token",
+    "description" = NEW."description",
+    "maintainer_note" = NEW."maintainer_note",
+    "allowed_plans" = NEW."allowed_plans",
+    "allowed_plan_ids" = NEW."allowed_plan_ids"
+  WHERE p_ci_runners."id" = NEW."id";
+ELSIF (TG_OP = 'INSERT') THEN
+  INSERT INTO p_ci_runners ("id",
+    "active",
+    "run_untagged",
+    "locked",
+    "runner_type",
+    "registration_type",
+    "creation_state",
+    "access_level",
+    "maximum_timeout",
+    "creator_id",
+    "public_projects_minutes_cost_factor",
+    "private_projects_minutes_cost_factor",
+    "created_at",
+    "updated_at",
+    "contacted_at",
+    "token_expires_at",
+    "name",
+    "token_encrypted",
+    "token",
+    "description",
+    "maintainer_note",
+    "allowed_plans",
+    "allowed_plan_ids")
+  VALUES (NEW."id",
+    NEW."active",
+    NEW."run_untagged",
+    NEW."locked",
+    NEW."runner_type",
+    NEW."registration_type",
+    NEW."creation_state",
+    NEW."access_level",
+    NEW."maximum_timeout",
+    NEW."creator_id",
+    NEW."public_projects_minutes_cost_factor",
+    NEW."private_projects_minutes_cost_factor",
+    NEW."created_at",
+    NEW."updated_at",
+    NEW."contacted_at",
+    NEW."token_expires_at",
+    NEW."name",
+    NEW."token_encrypted",
+    NEW."token",
+    NEW."description",
+    NEW."maintainer_note",
+    NEW."allowed_plans",
+    NEW."allowed_plan_ids");
+END IF;
+RETURN NULL;
+
+END
+$$;
+
+COMMENT ON FUNCTION table_sync_function_686d6c7993() IS 'Partitioning migration: table sync for ci_runners table';
+
 CREATE FUNCTION trigger_01b3fc052119() RETURNS trigger
     LANGUAGE plpgsql
     AS $$
@@ -14608,6 +14694,131 @@ CREATE SEQUENCE p_ci_job_annotations_id_seq
 
 ALTER SEQUENCE p_ci_job_annotations_id_seq OWNED BY p_ci_job_annotations.id;
 
+CREATE TABLE p_ci_runners (
+    id bigint NOT NULL,
+    active boolean DEFAULT true NOT NULL,
+    run_untagged boolean DEFAULT true NOT NULL,
+    locked boolean DEFAULT false NOT NULL,
+    runner_type smallint NOT NULL,
+    registration_type smallint DEFAULT 0 NOT NULL,
+    creation_state smallint DEFAULT 0 NOT NULL,
+    access_level integer DEFAULT 0 NOT NULL,
+    maximum_timeout integer,
+    creator_id bigint,
+    public_projects_minutes_cost_factor double precision DEFAULT 1.0 NOT NULL,
+    private_projects_minutes_cost_factor double precision DEFAULT 1.0 NOT NULL,
+    created_at timestamp with time zone,
+    updated_at timestamp with time zone,
+    contacted_at timestamp with time zone,
+    token_expires_at timestamp with time zone,
+    name text,
+    token_encrypted text,
+    token text,
+    description text,
+    maintainer_note text,
+    allowed_plans text[] DEFAULT '{}'::text[] NOT NULL,
+    allowed_plan_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
+    CONSTRAINT check_19e031a2bf CHECK ((char_length(description) <= 1024)),
+    CONSTRAINT check_264e2dfcce CHECK ((char_length(name) <= 256)),
+    CONSTRAINT check_6988353e82 CHECK ((char_length(maintainer_note) <= 1024)),
+    CONSTRAINT check_7a9a3d0abe CHECK ((char_length(token) <= 128)),
+    CONSTRAINT check_c98f486091 CHECK ((char_length(token_encrypted) <= 69))
+)
+PARTITION BY LIST (runner_type);
+
+CREATE TABLE p_ci_runners_group_type (
+    id bigint NOT NULL,
+    active boolean DEFAULT true NOT NULL,
+    run_untagged boolean DEFAULT true NOT NULL,
+    locked boolean DEFAULT false NOT NULL,
+    runner_type smallint NOT NULL,
+    registration_type smallint DEFAULT 0 NOT NULL,
+    creation_state smallint DEFAULT 0 NOT NULL,
+    access_level integer DEFAULT 0 NOT NULL,
+    maximum_timeout integer,
+    creator_id bigint,
+    public_projects_minutes_cost_factor double precision DEFAULT 1.0 NOT NULL,
+    private_projects_minutes_cost_factor double precision DEFAULT 1.0 NOT NULL,
+    created_at timestamp with time zone,
+    updated_at timestamp with time zone,
+    contacted_at timestamp with time zone,
+    token_expires_at timestamp with time zone,
+    name text,
+    token_encrypted text,
+    token text,
+    description text,
+    maintainer_note text,
+    allowed_plans text[] DEFAULT '{}'::text[] NOT NULL,
+    allowed_plan_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
+    CONSTRAINT check_19e031a2bf CHECK ((char_length(description) <= 1024)),
+    CONSTRAINT check_264e2dfcce CHECK ((char_length(name) <= 256)),
+    CONSTRAINT check_6988353e82 CHECK ((char_length(maintainer_note) <= 1024)),
+    CONSTRAINT check_7a9a3d0abe CHECK ((char_length(token) <= 128)),
+    CONSTRAINT check_c98f486091 CHECK ((char_length(token_encrypted) <= 69))
+);
+
+CREATE TABLE p_ci_runners_instance_type (
+    id bigint NOT NULL,
+    active boolean DEFAULT true NOT NULL,
+    run_untagged boolean DEFAULT true NOT NULL,
+    locked boolean DEFAULT false NOT NULL,
+    runner_type smallint NOT NULL,
+    registration_type smallint DEFAULT 0 NOT NULL,
+    creation_state smallint DEFAULT 0 NOT NULL,
+    access_level integer DEFAULT 0 NOT NULL,
+    maximum_timeout integer,
+    creator_id bigint,
+    public_projects_minutes_cost_factor double precision DEFAULT 1.0 NOT NULL,
+    private_projects_minutes_cost_factor double precision DEFAULT 1.0 NOT NULL,
+    created_at timestamp with time zone,
+    updated_at timestamp with time zone,
+    contacted_at timestamp with time zone,
+    token_expires_at timestamp with time zone,
+    name text,
+    token_encrypted text,
+    token text,
+    description text,
+    maintainer_note text,
+    allowed_plans text[] DEFAULT '{}'::text[] NOT NULL,
+    allowed_plan_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
+    CONSTRAINT check_19e031a2bf CHECK ((char_length(description) <= 1024)),
+    CONSTRAINT check_264e2dfcce CHECK ((char_length(name) <= 256)),
+    CONSTRAINT check_6988353e82 CHECK ((char_length(maintainer_note) <= 1024)),
+    CONSTRAINT check_7a9a3d0abe CHECK ((char_length(token) <= 128)),
+    CONSTRAINT check_c98f486091 CHECK ((char_length(token_encrypted) <= 69))
+);
+
+CREATE TABLE p_ci_runners_project_type (
+    id bigint NOT NULL,
+    active boolean DEFAULT true NOT NULL,
+    run_untagged boolean DEFAULT true NOT NULL,
+    locked boolean DEFAULT false NOT NULL,
+    runner_type smallint NOT NULL,
+    registration_type smallint DEFAULT 0 NOT NULL,
+    creation_state smallint DEFAULT 0 NOT NULL,
+    access_level integer DEFAULT 0 NOT NULL,
+    maximum_timeout integer,
+    creator_id bigint,
+    public_projects_minutes_cost_factor double precision DEFAULT 1.0 NOT NULL,
+    private_projects_minutes_cost_factor double precision DEFAULT 1.0 NOT NULL,
+    created_at timestamp with time zone,
+    updated_at timestamp with time zone,
+    contacted_at timestamp with time zone,
+    token_expires_at timestamp with time zone,
+    name text,
+    token_encrypted text,
+    token text,
+    description text,
+    maintainer_note text,
+    allowed_plans text[] DEFAULT '{}'::text[] NOT NULL,
+    allowed_plan_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
+    CONSTRAINT check_19e031a2bf CHECK ((char_length(description) <= 1024)),
+    CONSTRAINT check_264e2dfcce CHECK ((char_length(name) <= 256)),
+    CONSTRAINT check_6988353e82 CHECK ((char_length(maintainer_note) <= 1024)),
+    CONSTRAINT check_7a9a3d0abe CHECK ((char_length(token) <= 128)),
+    CONSTRAINT check_c98f486091 CHECK ((char_length(token_encrypted) <= 69))
+);
+
 CREATE TABLE packages_build_infos (
     id bigint NOT NULL,
     package_id bigint NOT NULL,
@@ -21274,6 +21485,12 @@ ALTER TABLE ONLY p_ci_pipelines_config ATTACH PARTITION ci_pipelines_config FOR 
 
 ALTER TABLE ONLY p_ci_stages ATTACH PARTITION ci_stages FOR VALUES IN ('100', '101');
 
+ALTER TABLE ONLY p_ci_runners ATTACH PARTITION p_ci_runners_group_type FOR VALUES IN ('2');
+
+ALTER TABLE ONLY p_ci_runners ATTACH PARTITION p_ci_runners_instance_type FOR VALUES IN ('1');
+
+ALTER TABLE ONLY p_ci_runners ATTACH PARTITION p_ci_runners_project_type FOR VALUES IN ('3');
+
 ALTER TABLE ONLY abuse_events ALTER COLUMN id SET DEFAULT nextval('abuse_events_id_seq'::regclass);
 
 ALTER TABLE ONLY abuse_report_assignees ALTER COLUMN id SET DEFAULT nextval('abuse_report_assignees_id_seq'::regclass);
@@ -24508,6 +24725,18 @@ ALTER TABLE ONLY p_ci_job_annotations
 
 ALTER TABLE ONLY p_ci_runner_machine_builds
     ADD CONSTRAINT p_ci_runner_machine_builds_pkey PRIMARY KEY (build_id, partition_id);
+
+ALTER TABLE ONLY p_ci_runners
+    ADD CONSTRAINT p_ci_runners_pkey PRIMARY KEY (id, runner_type);
+
+ALTER TABLE ONLY p_ci_runners_group_type
+    ADD CONSTRAINT p_ci_runners_group_type_pkey PRIMARY KEY (id, runner_type);
+
+ALTER TABLE ONLY p_ci_runners_instance_type
+    ADD CONSTRAINT p_ci_runners_instance_type_pkey PRIMARY KEY (id, runner_type);
+
+ALTER TABLE ONLY p_ci_runners_project_type
+    ADD CONSTRAINT p_ci_runners_project_type_pkey PRIMARY KEY (id, runner_type);
 
 ALTER TABLE ONLY packages_build_infos
     ADD CONSTRAINT packages_build_infos_pkey PRIMARY KEY (id);
@@ -32844,6 +33073,12 @@ ALTER INDEX p_ci_builds_user_id_name_created_at_idx ATTACH PARTITION index_secur
 
 ALTER INDEX p_ci_builds_name_id_idx ATTACH PARTITION index_security_ci_builds_on_name_and_id_parser_features;
 
+ALTER INDEX p_ci_runners_pkey ATTACH PARTITION p_ci_runners_group_type_pkey;
+
+ALTER INDEX p_ci_runners_pkey ATTACH PARTITION p_ci_runners_instance_type_pkey;
+
+ALTER INDEX p_ci_runners_pkey ATTACH PARTITION p_ci_runners_project_type_pkey;
+
 ALTER INDEX p_ci_builds_scheduled_at_idx ATTACH PARTITION partial_index_ci_builds_on_scheduled_at_with_scheduled_jobs;
 
 ALTER INDEX p_ci_job_artifacts_expire_at_job_id_idx1 ATTACH PARTITION tmp_index_ci_job_artifacts_on_expire_at_where_locked_unknown;
@@ -32903,6 +33138,8 @@ CREATE TRIGGER projects_loose_fk_trigger AFTER DELETE ON projects REFERENCING OL
 CREATE TRIGGER push_rules_loose_fk_trigger AFTER DELETE ON push_rules REFERENCING OLD TABLE AS old_table FOR EACH STATEMENT EXECUTE FUNCTION insert_into_loose_foreign_keys_deleted_records();
 
 CREATE TRIGGER table_sync_trigger_57c8465cd7 AFTER INSERT OR DELETE OR UPDATE ON merge_request_diff_commits FOR EACH ROW EXECUTE FUNCTION table_sync_function_0992e728d3();
+
+CREATE TRIGGER table_sync_trigger_61879721b5 AFTER INSERT OR DELETE OR UPDATE ON ci_runners FOR EACH ROW EXECUTE FUNCTION table_sync_function_686d6c7993();
 
 CREATE TRIGGER table_sync_trigger_cd362c20e2 AFTER INSERT OR DELETE OR UPDATE ON merge_request_diff_files FOR EACH ROW EXECUTE FUNCTION table_sync_function_3f39f64fc3();
 
