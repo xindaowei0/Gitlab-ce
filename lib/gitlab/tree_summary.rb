@@ -95,7 +95,7 @@ module Gitlab
 
     def commit_to_hash(commit)
       commit.to_hash.tap do |hash|
-        hash[:message] = hash[:message].to_s.truncate_bytes(1.kilobyte, omission: '...')
+        hash[:message] = hash[:message].to_s.truncate_bytes(1.megabyte, omission: '...')
       end
     end
 

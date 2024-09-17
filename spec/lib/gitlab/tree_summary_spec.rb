@@ -86,10 +86,10 @@ RSpec.describe Gitlab::TreeSummary do
             )
           end
 
-          let(:message) { 'a' * 1025 }
-          let(:expected_message) { message[0...1021] + '...' }
+          let(:message) { 'a' * (1.megabyte + 1) }
+          let(:expected_message) { message[0...1.megabyte - 3] + '...' }
 
-          it 'truncates commit message to 1 kilobyte' do
+          it 'truncates commit message to 1 megabyte' do
             entries
 
             is_expected.to include('long.txt' => a_hash_including(message: expected_message))
