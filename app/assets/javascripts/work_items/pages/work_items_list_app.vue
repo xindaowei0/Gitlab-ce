@@ -563,6 +563,7 @@ export default {
       :active-item="activeItem"
       :open="isItemSelected"
       :issuable-type="activeWorkItemType"
+      opener-parent-selector=".issuable-list"
       @close="activeItem = null"
       @addChild="refetchItems"
       @workItemDeleted="deleteItem"

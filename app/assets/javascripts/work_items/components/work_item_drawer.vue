@@ -1,5 +1,5 @@
 <script>
-import { GlLink, GlDrawer, GlButton, GlTooltipDirective } from '@gitlab/ui';
+import { GlLink, GlDrawer, GlButton, GlTooltipDirective, GlOutsideDirective } from '@gitlab/ui';
 import { escapeRegExp } from 'lodash';
 import { __ } from '~/locale';
 import deleteWorkItemMutation from '~/work_items/graphql/delete_work_item.mutation.graphql';
@@ -11,6 +11,7 @@ export default {
   name: 'WorkItemDrawer',
   directives: {
     GlTooltip: GlTooltipDirective,
+    GlOutside: GlOutsideDirective,
   },
   components: {
     GlLink,
@@ -34,6 +35,11 @@ export default {
       type: String,
       required: false,
       default: TYPE_ISSUE,
+    },
+    openerParentSelector: {
+      type: String,
+      required: false,
+      default: null,
     },
   },
   data() {
@@ -104,6 +110,20 @@ export default {
         this.copyTooltipText = this.$options.i18n.copyTooltipText;
       }, 2000);
     },
+    handleClickOutside(event) {
+      if (!this.openerParentSelector) {
+        this.$emit('close');
+      }
+      if (this.openerParentSelector) {
+        const parentElements = document.querySelectorAll(this.openerParentSelector);
+        for (const parent of parentElements) {
+          if (parent.contains(event.target)) {
+            return;
+          }
+        }
+        this.$emit('close');
+      }
+    },
   },
   i18n: {
     copyTooltipText: __('Copy item URL'),
@@ -115,6 +135,7 @@ export default {
 
 <template>
   <gl-drawer
+    v-gl-outside="(event) => handleClickOutside(event)"
     :open="open"
     data-testid="work-item-drawer"
     header-sticky
