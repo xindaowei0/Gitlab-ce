@@ -15277,9 +15277,6 @@ msgstr ""
 msgid "Continue with overages"
 msgstr ""
 
-msgid "Continue with:"
-msgstr ""
-
 msgid "Continue…"
 msgstr ""
 
@@ -35685,9 +35682,6 @@ msgid_plural "New issues"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "New issue look"
-msgstr ""
-
 msgid "New issue title"
 msgstr ""
 
@@ -37970,6 +37964,9 @@ msgid "Optionally, you can %{link_to_customize} how FogBugz email addresses and 
 msgstr ""
 
 msgid "Options"
+msgstr ""
+
+msgid "Or create your own GitLab account"
 msgstr ""
 
 msgid "Ordered list"
@@ -41308,9 +41305,6 @@ msgid "Preview diagram"
 msgstr ""
 
 msgid "Preview payload"
-msgstr ""
-
-msgid "Preview the new issues experience, with real time updates and refreshed design. Some features are not yet supported, see feedback issue for details."
 msgstr ""
 
 msgid "Previous commit"
@@ -44874,6 +44868,9 @@ msgid "Register now"
 msgstr ""
 
 msgid "Register with two-factor app"
+msgstr ""
+
+msgid "Register with:"
 msgstr ""
 
 msgid "RegistrationFeatures|Enable Service Ping and register for this feature."
@@ -51468,6 +51465,9 @@ msgid "Sign out"
 msgstr ""
 
 msgid "Sign up"
+msgstr ""
+
+msgid "Sign up for your free trial with:"
 msgstr ""
 
 msgid "Sign-in count:"
