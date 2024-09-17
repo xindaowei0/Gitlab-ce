@@ -1191,9 +1191,6 @@ msgstr ""
 msgid "%{project_path} is a project that you can use to add a README to your GitLab profile. Create a public project and initialize the repository with a README to get started. %{help_link_start}Learn more%{help_link_end}."
 msgstr ""
 
-msgid "%{redirect_link_start} Click here to redirect to %{redirect_uri_val} %{redirect_link_end}"
-msgstr ""
-
 msgid "%{reference} %{divider} created %{createdAt} by %{author} %{milestone}"
 msgstr ""
 
@@ -3909,9 +3906,6 @@ msgstr ""
 msgid "AdminSelfHostedModels|Edit self-hosted model"
 msgstr ""
 
-msgid "AdminSelfHostedModels|Edit the AI model that can be used for GitLab Duo features."
-msgstr ""
-
 msgid "AdminSelfHostedModels|Enable self-hosted models"
 msgstr ""
 
@@ -3963,7 +3957,7 @@ msgstr ""
 msgid "AdminSelfHostedModels|Self-hosted models are an experimental feature."
 msgstr ""
 
-msgid "AdminSelfHostedModels|There was an error saving the self-hosted model. Please try again."
+msgid "AdminSelfHostedModels|There was an error creating the self-hosted model. Please try again."
 msgstr ""
 
 msgid "AdminSettings|%{generate_manually_link_start}Generate%{generate_manually_link_end} Service Ping to preview and download service usage data payload."
@@ -4032,7 +4026,7 @@ msgstr ""
 msgid "AdminSettings|Cube API URL"
 msgstr ""
 
-msgid "AdminSettings|Default expiration time for parallel deployments (in seconds)"
+msgid "AdminSettings|Default expiration time for extra deployments (in seconds)"
 msgstr ""
 
 msgid "AdminSettings|Delete inactive projects"
@@ -4308,7 +4302,7 @@ msgstr ""
 msgid "AdminSettings|Set options for cost factors of forks"
 msgstr ""
 
-msgid "AdminSettings|Set the default time after which parallel deployments expire (0 for unlimited). %{link_start}What are parallel deployments%{link_end}?"
+msgid "AdminSettings|Set the default time after which extra deployments expire (0 for unlimited). %{link_start}What are extra deployments%{link_end}?"
 msgstr ""
 
 msgid "AdminSettings|Set the expiration time of authentication tokens of newly registered group runners."
@@ -5815,9 +5809,6 @@ msgstr ""
 msgid "An error occurred fetching the public deploy keys. Please try again."
 msgstr ""
 
-msgid "An error occurred loading the project counts."
-msgstr ""
-
 msgid "An error occurred loading the projects. Please refresh the page to try again."
 msgstr ""
 
@@ -6827,9 +6818,6 @@ msgid "ApplicationSettings|Send a confirmation email during sign up. New users c
 msgstr ""
 
 msgid "ApplicationSettings|Send a confirmation email during sign up. New users must confirm their email address before they can log in."
-msgstr ""
-
-msgid "ApplicationSettings|Setting locked. Resolve all %{linkStart}pending approvals%{linkEnd} to unlock."
 msgstr ""
 
 msgid "ApplicationSettings|Sign-up enabled"
@@ -10791,9 +10779,6 @@ msgstr ""
 msgid "Cannot merge"
 msgstr ""
 
-msgid "Cannot modify %{profile_name} referenced in scan"
-msgstr ""
-
 msgid "Cannot modify %{profile_name} referenced in security policy"
 msgstr ""
 
@@ -12057,9 +12042,6 @@ msgid "Clear this checkbox to use a personal access token or LDAP password inste
 msgstr ""
 
 msgid "Clear this checkbox to use an external authentication provider instead."
-msgstr ""
-
-msgid "Clear uploads"
 msgstr ""
 
 msgid "Clear weight"
@@ -13463,9 +13445,6 @@ msgstr ""
 msgid "Collapse %{section} merge requests"
 msgstr ""
 
-msgid "Collapse all files"
-msgstr ""
-
 msgid "Collapse eligible approvers"
 msgstr ""
 
@@ -14239,9 +14218,6 @@ msgstr ""
 msgid "ComplianceReport|Full target branch name"
 msgstr ""
 
-msgid "ComplianceReport|However, there is still a configured compliance pipeline that must be removed. Otherwise, the compliance pipeline will continue to take precedence over the new pipeline execution policy."
-msgstr ""
-
 msgid "ComplianceReport|Less than 2 approvers"
 msgstr ""
 
@@ -14266,9 +14242,6 @@ msgstr ""
 msgid "ComplianceReport|No violations found. Change search options and try again"
 msgstr ""
 
-msgid "ComplianceReport|Please remove the compliance pipeline configuration from the compliance framework so that the new pipeline execution policy can take precedence."
-msgstr ""
-
 msgid "ComplianceReport|Remove frameworks from selected projects"
 msgstr ""
 
@@ -14279,9 +14252,6 @@ msgid "ComplianceReport|Select at least one project to apply the bulk action"
 msgstr ""
 
 msgid "ComplianceReport|Select frameworks"
-msgstr ""
-
-msgid "ComplianceReport|This compliance framework's compliance pipeline has been migrated to a pipeline execution policy."
 msgstr ""
 
 msgid "ComplianceReport|Unable to load the compliance framework projects report. Refresh the page and try again."
@@ -15275,9 +15245,6 @@ msgid "Continue with GitLab Duo"
 msgstr ""
 
 msgid "Continue with overages"
-msgstr ""
-
-msgid "Continue with:"
 msgstr ""
 
 msgid "Continue…"
@@ -16277,9 +16244,6 @@ msgid "CreateValueStreamForm|'%{name}' Value Stream created"
 msgstr ""
 
 msgid "CreateValueStreamForm|'%{name}' Value Stream has been successfully created."
-msgstr ""
-
-msgid "CreateValueStreamForm|'%{name}' Value Stream has been successfully saved."
 msgstr ""
 
 msgid "CreateValueStreamForm|'%{name}' Value Stream saved"
@@ -20101,16 +20065,7 @@ msgstr ""
 msgid "DuoChat|How to use GitLab"
 msgstr ""
 
-msgid "DuoChat|Included references"
-msgstr ""
-
-msgid "DuoChat|No results found"
-msgstr ""
-
 msgid "DuoChat|Reset conversation and ignore the previous messages."
-msgstr ""
-
-msgid "DuoChat|Search %{categoryLabel}..."
 msgstr ""
 
 msgid "DuoChat|The issue, epic, or code you're viewing"
@@ -21760,9 +21715,6 @@ msgid "Error fetching the dependency list: %{errorDetails}"
 msgstr ""
 
 msgid "Error linking identity: %{errors}"
-msgstr ""
-
-msgid "Error linking identity: Provider and Extern UID must be in the session."
 msgstr ""
 
 msgid "Error loading branch data. Please try again."
@@ -23789,9 +23741,6 @@ msgstr ""
 msgid "Full log"
 msgstr ""
 
-msgid "Function `labels` can only take a maximum of 10 parameters."
-msgstr ""
-
 msgid "GCP region configured"
 msgstr ""
 
@@ -24504,7 +24453,7 @@ msgstr ""
 msgid "GitLab / Unsubscribe"
 msgstr ""
 
-msgid "GitLab 17.5 and later will require that all network connections use OpenSSL version 3. %{link_start}Learn more%{link_end}."
+msgid "GitLab 17.5 and later will require that incoming connections use OpenSSL version 3. %{link_start}Learn more%{link_end}."
 msgstr ""
 
 msgid "GitLab API"
@@ -24657,36 +24606,6 @@ msgstr ""
 msgid "GitLab.com import"
 msgstr ""
 
-msgid "GitLabDuo|Be specific and include any requirements."
-msgstr ""
-
-msgid "GitLabDuo|Cancel"
-msgstr ""
-
-msgid "GitLabDuo|Collapse"
-msgstr ""
-
-msgid "GitLabDuo|Expand"
-msgstr ""
-
-msgid "GitLabDuo|Generate plan"
-msgstr ""
-
-msgid "GitLabDuo|Goal"
-msgstr ""
-
-msgid "GitLabDuo|Image"
-msgstr ""
-
-msgid "GitLabDuo|It should have any tools necessary for the workflow installed."
-msgstr ""
-
-msgid "GitLabDuo|The container image to run the workflow in."
-msgstr ""
-
-msgid "GitLabDuo|What would you like to do and how."
-msgstr ""
-
 msgid "GitLabPagesDomains|Retry"
 msgstr ""
 
@@ -24718,9 +24637,6 @@ msgid "GitLabPages|Domains"
 msgstr ""
 
 msgid "GitLabPages|Edit"
-msgstr ""
-
-msgid "GitLabPages|Enable parallel deployments"
 msgstr ""
 
 msgid "GitLabPages|Expired"
@@ -24771,6 +24687,9 @@ msgstr ""
 msgid "GitLabPages|Updating your Pages configuration..."
 msgstr ""
 
+msgid "GitLabPages|Use multiple deployments"
+msgstr ""
+
 msgid "GitLabPages|Use unique domain"
 msgstr ""
 
@@ -24786,7 +24705,7 @@ msgstr ""
 msgid "GitLabPages|When enabled, all attempts to visit your website through HTTP are automatically redirected to HTTPS using a response with status code 301. Requires a valid certificate for all domains. %{docs_link_start}Learn more.%{link_end}"
 msgstr ""
 
-msgid "GitLabPages|When enabled, you can create parallel deployments of your pages site. %{docs_link_start}Learn more.%{link_end}"
+msgid "GitLabPages|When enabled, you can create multiple deployments of your pages site. %{docs_link_start}Learn More.%{link_end}"
 msgstr ""
 
 msgid "GitLabPages|When using Pages under the general domain of a GitLab instance (%{pages_host}), you cannot use HTTPS with subdomains of subdomains. If your namespace or groupname contains a dot, it does not work. This is a limitation of the HTTP Over TLS protocol. HTTP pages work if you don't redirect HTTP to HTTPS. %{docs_link_start}Learn more.%{link_end}"
@@ -26369,6 +26288,9 @@ msgstr ""
 msgid "GroupSelect|Select a group"
 msgstr ""
 
+msgid "GroupSettings| %{link_start}What do experiment and beta mean?%{link_end}"
+msgstr ""
+
 msgid "GroupSettings|'%{name}' has been scheduled for removal on %{date}."
 msgstr ""
 
@@ -26463,6 +26385,9 @@ msgid "GroupSettings|Enable overview background aggregation for Value Streams Da
 msgstr ""
 
 msgid "GroupSettings|Enable sending email notifications for this group and all its subgroups and projects"
+msgstr ""
+
+msgid "GroupSettings|Enabling these features is your acceptance of the %{link_start}GitLab Testing Agreement%{link_end}."
 msgstr ""
 
 msgid "GroupSettings|Enforce SSH Certificates"
@@ -26574,6 +26499,9 @@ msgid "GroupSettings|There was a problem updating Auto DevOps pipeline: %{error_
 msgstr ""
 
 msgid "GroupSettings|There was a problem updating the group CI/CD settings: %{error_messages}."
+msgstr ""
+
+msgid "GroupSettings|These features are being developed and might be unstable."
 msgstr ""
 
 msgid "GroupSettings|This setting is applied on %{ancestor_group} and has been overridden on this subgroup."
@@ -34578,9 +34506,6 @@ msgstr ""
 msgid "MlModelRegistry|Add a model"
 msgstr ""
 
-msgid "MlModelRegistry|All artifact uploads failed or were canceled."
-msgstr ""
-
 msgid "MlModelRegistry|An error has occurred when saving the model."
 msgstr ""
 
@@ -34593,16 +34518,13 @@ msgstr ""
 msgid "MlModelRegistry|Artifact file is too large"
 msgstr ""
 
-msgid "MlModelRegistry|Artifact uploaded successfully."
-msgstr ""
-
-msgid "MlModelRegistry|Artifact uploads completed with errors."
-msgstr ""
-
 msgid "MlModelRegistry|Artifacts"
 msgstr ""
 
 msgid "MlModelRegistry|CI Info"
+msgstr ""
+
+msgid "MlModelRegistry|Cancel upload"
 msgstr ""
 
 msgid "MlModelRegistry|Candidate not linked to a CI build"
@@ -34662,7 +34584,7 @@ msgstr ""
 msgid "MlModelRegistry|Deleting this model version will delete the associated artifacts."
 msgstr ""
 
-msgid "MlModelRegistry|Drop or %{linkStart}select%{linkEnd} artifacts to attach"
+msgid "MlModelRegistry|Drop or %{linkStart}select%{linkEnd} artifact to attach"
 msgstr ""
 
 msgid "MlModelRegistry|Drop to start upload"
@@ -34843,6 +34765,9 @@ msgid "MlModelRegistry|This model has no candidates"
 msgstr ""
 
 msgid "MlModelRegistry|Triggered by"
+msgstr ""
+
+msgid "MlModelRegistry|Uploaded files successfully"
 msgstr ""
 
 msgid "MlModelRegistry|Use versions to track performance, parameters, and metadata"
@@ -35557,6 +35482,9 @@ msgstr ""
 msgid "Nav|Sign out and sign in with a different account"
 msgstr ""
 
+msgid "Needs"
+msgstr ""
+
 msgid "Needs attention"
 msgstr ""
 
@@ -35684,9 +35612,6 @@ msgid "New issue"
 msgid_plural "New issues"
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "New issue look"
-msgstr ""
 
 msgid "New issue title"
 msgstr ""
@@ -36151,12 +36076,6 @@ msgid "No ref selected"
 msgstr ""
 
 msgid "No regions configured"
-msgstr ""
-
-msgid "No related branches found"
-msgstr ""
-
-msgid "No related tags found"
 msgstr ""
 
 msgid "No repository"
@@ -37972,6 +37891,9 @@ msgstr ""
 msgid "Options"
 msgstr ""
 
+msgid "Or create your own GitLab account"
+msgstr ""
+
 msgid "Ordered list"
 msgstr ""
 
@@ -39087,10 +39009,10 @@ msgstr ""
 msgid "PagesDomain|Certificate Key is too long. (Max %d bytes)"
 msgstr ""
 
-msgid "PagesUsageQuota|Learn about limits for Pages deployments"
+msgid "PagesUsageQuota|Active extra deployments"
 msgstr ""
 
-msgid "PagesUsageQuota|Parallel deployments"
+msgid "PagesUsageQuota|Learn about Pages deployments limits"
 msgstr ""
 
 msgid "Pages|+ %{n} more deployments"
@@ -39126,10 +39048,19 @@ msgstr ""
 msgid "Pages|Deployments"
 msgstr ""
 
+msgid "Pages|Environment deployments"
+msgstr ""
+
 msgid "Pages|Expires at"
 msgstr ""
 
+msgid "Pages|Extra deployments: %{count}"
+msgstr ""
+
 msgid "Pages|Files"
+msgstr ""
+
+msgid "Pages|Include stopped deployments"
 msgstr ""
 
 msgid "Pages|Last updated"
@@ -39139,12 +39070,6 @@ msgid "Pages|No deployments yet"
 msgstr ""
 
 msgid "Pages|Pages deployments"
-msgstr ""
-
-msgid "Pages|Parallel deployments"
-msgstr ""
-
-msgid "Pages|Parallel deployments: %{count}"
 msgstr ""
 
 msgid "Pages|Path prefix"
@@ -39163,9 +39088,6 @@ msgid "Pages|Root directory"
 msgstr ""
 
 msgid "Pages|Scheduled for deletion at"
-msgstr ""
-
-msgid "Pages|Show stopped deployments"
 msgstr ""
 
 msgid "Pages|Size"
@@ -39189,7 +39111,7 @@ msgstr ""
 msgid "Pages|URL"
 msgstr ""
 
-msgid "Pages|We did not find any projects with parallel Pages deployments in this namespace."
+msgid "Pages|We did not find any Projects with Pages deployments in this namespace."
 msgstr ""
 
 msgid "Pagination|First"
@@ -39675,7 +39597,7 @@ msgstr ""
 msgid "Pipeline subscriptions"
 msgstr ""
 
-msgid "Pipeline subscriptions trigger a new pipeline on the default branch of this project when a pipeline completes for a new tag of the subscribed project."
+msgid "Pipeline subscriptions trigger a new pipeline on the default branch of this project when a pipeline successfully completes for a new tag on the %{default_branch_docs} of the subscribed project."
 msgstr ""
 
 msgid "Pipeline trigger tokens"
@@ -41310,9 +41232,6 @@ msgstr ""
 msgid "Preview payload"
 msgstr ""
 
-msgid "Preview the new issues experience, with real time updates and refreshed design. Some features are not yet supported, see feedback issue for details."
-msgstr ""
-
 msgid "Previous commit"
 msgstr ""
 
@@ -42822,9 +42741,6 @@ msgstr ""
 msgid "ProjectSettings|Allow skipping the merge train"
 msgstr ""
 
-msgid "ProjectSettings|Allow users and tokens read-only access to fetch security policy configurations within this project to enforce policies. %{linkStart}Learn more%{linkEnd}."
-msgstr ""
-
 msgid "ProjectSettings|Always show thumbs-up and thumbs-down emoji buttons on issues, merge requests, and snippets."
 msgstr ""
 
@@ -42987,9 +42903,6 @@ msgstr ""
 msgid "ProjectSettings|Global"
 msgstr ""
 
-msgid "ProjectSettings|Grant access to this repository for projects linked to it as the security policy project source for security policies."
-msgstr ""
-
 msgid "ProjectSettings|Highlight the usage of hidden unicode characters. These have innocent uses for right-to-left languages, but can also be used in potential exploits."
 msgstr ""
 
@@ -43108,9 +43021,6 @@ msgid "ProjectSettings|Pages"
 msgstr ""
 
 msgid "ProjectSettings|Pages for project documentation."
-msgstr ""
-
-msgid "ProjectSettings|Pipeline execution policies"
 msgstr ""
 
 msgid "ProjectSettings|Prevents direct linking to potentially sensitive media files"
@@ -43664,9 +43574,6 @@ msgstr ""
 msgid "ProjectsNew|Your project will be created at:"
 msgstr ""
 
-msgid "Projects|An error occurred deleting the project. Please refresh the page to try again."
-msgstr ""
-
 msgid "Project|already in use"
 msgstr ""
 
@@ -44060,7 +43967,7 @@ msgstr ""
 msgid "ProtectedBranch|Protect a branch"
 msgstr ""
 
-msgid "ProtectedBranch|Protected branch was successfully created"
+msgid "ProtectedBranch|Protected branch was sucessfully created"
 msgstr ""
 
 msgid "ProtectedBranch|Protected branches"
@@ -44200,9 +44107,6 @@ msgid "ProtectedEnvironments|Set which groups, access levels, or users can deplo
 msgstr ""
 
 msgid "ProtectedEnvironments|Set which groups, access levels, or users can deploy to this environment. Groups and users must be members of the project."
-msgstr ""
-
-msgid "ProtectedEnvironments|This rule already exists."
 msgstr ""
 
 msgid "ProtectedEnvironments|To configure unified approval rules, use the %{apiLinkStart}API%{apiLinkEnd}. Consider using %{docsLinkStart}multiple approval rules%{docsLinkEnd} instead."
@@ -44658,18 +44562,6 @@ msgstr ""
 msgid "Random"
 msgstr ""
 
-msgid "RapidDiffs|Diff line"
-msgstr ""
-
-msgid "RapidDiffs|Diff line number"
-msgstr ""
-
-msgid "RapidDiffs|Original line"
-msgstr ""
-
-msgid "RapidDiffs|Original line number"
-msgstr ""
-
 msgid "Rate Limits"
 msgstr ""
 
@@ -44787,9 +44679,6 @@ msgstr ""
 msgid "Redirect to SAML provider to test configuration"
 msgstr ""
 
-msgid "Redirect url is an external url, it may contain user-generated content and malicious code. Do not continue unless you trust the author and source."
-msgstr ""
-
 msgid "Redirecting"
 msgstr ""
 
@@ -44874,6 +44763,9 @@ msgid "Register now"
 msgstr ""
 
 msgid "Register with two-factor app"
+msgstr ""
+
+msgid "Register with:"
 msgstr ""
 
 msgid "RegistrationFeatures|Enable Service Ping and register for this feature."
@@ -51345,9 +51237,6 @@ msgstr ""
 msgid "Show more"
 msgstr ""
 
-msgid "Show more breadcrumbs"
-msgstr ""
-
 msgid "Show one file at a time"
 msgstr ""
 
@@ -51468,6 +51357,9 @@ msgid "Sign out"
 msgstr ""
 
 msgid "Sign up"
+msgstr ""
+
+msgid "Sign up for your free trial with:"
 msgstr ""
 
 msgid "Sign-in count:"
@@ -55725,9 +55617,6 @@ msgstr ""
 msgid "This issue is in a child epic of the filtered epic"
 msgstr ""
 
-msgid "This item is disabled"
-msgstr ""
-
 msgid "This job could not start because it could not retrieve the needed artifacts%{punctuation}%{invalid_dependencies}"
 msgstr ""
 
@@ -59143,9 +59032,6 @@ msgstr ""
 msgid "UserMapping|Approve reassignments only from users that you trust. After approval, contributions will be assigned to you. The assignment is permanent."
 msgstr ""
 
-msgid "UserMapping|As part of the import, placeholder users were created on %{group_names} and these users were assigned group membership and contributions from %{source_hostname}. To reassign contributions from placeholder users to GitLab users, visit the Members page of %{group_links}."
-msgstr ""
-
 msgid "UserMapping|Awaiting reassignment"
 msgstr ""
 
@@ -59195,9 +59081,6 @@ msgid "UserMapping|Placeholder user"
 msgstr ""
 
 msgid "UserMapping|Placeholder user was made permanent."
-msgstr ""
-
-msgid "UserMapping|Placeholder users awaiting reassignment"
 msgstr ""
 
 msgid "UserMapping|Placeholders"
@@ -60669,9 +60552,6 @@ msgstr ""
 msgid "Vulnerability|Unmodified response:"
 msgstr ""
 
-msgid "Vulnerability|Use AI to understand a vulnerability and suggest a fix"
-msgstr ""
-
 msgid "Vulnerability|View code flow"
 msgstr ""
 
@@ -61684,11 +61564,6 @@ msgstr ""
 
 msgid "WorkItem|%{workItemType} deleted"
 msgstr ""
-
-msgid "WorkItem|%{workItemType} has 1 linked item"
-msgid_plural "WorkItem|%{workItemType} has %{itemCount} linked items"
-msgstr[0] ""
-msgstr[1] ""
 
 msgid "WorkItem|%{workItemType} is blocked by 1 item"
 msgid_plural "WorkItem|%{workItemType} is blocked by %{itemCount} items"
@@ -65269,9 +65144,6 @@ msgid "mrWidget|Your password"
 msgstr ""
 
 msgid "must be 254 characters or less."
-msgstr ""
-
-msgid "must be 3 months old at the most"
 msgstr ""
 
 msgid "must be a boolean value"
