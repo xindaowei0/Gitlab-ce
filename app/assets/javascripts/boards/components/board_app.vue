@@ -201,7 +201,7 @@ export default {
 </script>
 
 <template>
-  <div class="boards-app gl-relative" :class="{ 'is-compact': isAnySidebarOpen }">
+  <div class="boards-app gl-relative">
     <board-top-bar
       :board-id="boardId"
       :is-swimlanes-on="isSwimlanesOn"
@@ -213,6 +213,10 @@ export default {
       @updateBoard="refetchLists"
     />
     <board-content
+      :class="{
+        'lg:gl-w-[calc(100%-480px)] xl:gl-w-[calc(100%-768px)] min-[1440px]:gl-w-[calc(100%-912px)]':
+          isAnySidebarOpen,
+      }"
       :board-id="boardId"
       :add-column-form-visible="addColumnFormVisible"
       :is-swimlanes-on="isSwimlanesOn"
