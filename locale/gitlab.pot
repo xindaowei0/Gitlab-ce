@@ -16450,6 +16450,9 @@ msgstr ""
 msgid "Created a branch and a merge request to resolve this issue."
 msgstr ""
 
+msgid "Created at"
+msgstr ""
+
 msgid "Created branch '%{branch_name}' and a merge request to resolve this issue."
 msgstr ""
 
@@ -29526,9 +29529,6 @@ msgid "InviteMembersModal|Show less"
 msgstr ""
 
 msgid "InviteMembersModal|Show more (%{count})"
-msgstr ""
-
-msgid "InviteMembersModal|Some requests have been sent for administrator approval"
 msgstr ""
 
 msgid "InviteMembersModal|Something went wrong"
@@ -45013,6 +45013,9 @@ msgstr ""
 msgid "Released"
 msgstr ""
 
+msgid "Released at"
+msgstr ""
+
 msgid "Released date"
 msgstr ""
 
@@ -45930,9 +45933,6 @@ msgid "Request details"
 msgstr ""
 
 msgid "Request for a Duo Code Review queued."
-msgstr ""
-
-msgid "Request queued for administrator approval."
 msgstr ""
 
 msgid "Request review from"
@@ -57922,9 +57922,6 @@ msgid "Unable to save your preference"
 msgstr ""
 
 msgid "Unable to schedule a pipeline to run immediately"
-msgstr ""
-
-msgid "Unable to send approval request to administrator."
 msgstr ""
 
 msgid "Unable to sign in to group with SAML: \"%{reason}\""
