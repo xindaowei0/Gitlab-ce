@@ -3126,7 +3126,7 @@ RSpec.describe API::MergeRequests, :aggregate_failures, feature_category: :sourc
       expect(json_response['state']).to eq('merged')
     end
 
-    it "enables merge when pipeline succeeds if the pipeline is active" do
+    it "enables auto merge if the pipeline is active" do
       allow_any_instance_of(MergeRequest).to receive_messages(head_pipeline: pipeline, diff_head_pipeline: pipeline)
       allow(pipeline).to receive(:active?).and_return(true)
 
@@ -3137,7 +3137,7 @@ RSpec.describe API::MergeRequests, :aggregate_failures, feature_category: :sourc
       expect(json_response['merge_when_pipeline_succeeds']).to eq(true)
     end
 
-    it "enables merge when pipeline succeeds if the pipeline is active and only_allow_merge_if_pipeline_succeeds is true" do
+    it "enables auto merge if the pipeline is active and only_allow_merge_if_pipeline_succeeds is true" do
       allow_any_instance_of(MergeRequest).to receive_messages(head_pipeline: pipeline, diff_head_pipeline: pipeline)
       allow(pipeline).to receive(:active?).and_return(true)
       project.update_attribute(:only_allow_merge_if_pipeline_succeeds, true)
