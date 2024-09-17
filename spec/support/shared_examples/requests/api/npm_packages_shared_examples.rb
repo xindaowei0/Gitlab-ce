@@ -46,183 +46,36 @@ RSpec.shared_examples 'handling get metadata requests' do |scope: :project|
   shared_examples 'handling all conditions' do
     include_context 'dependency proxy helpers context'
 
-    where(:auth, :package_name_type, :request_forward, :visibility, :user_role, :expected_result, :expected_status) do
-      nil                    | :scoped_naming_convention    | true  | :public   | nil       | :accept   | :ok
-      nil                    | :scoped_naming_convention    | false | :public   | nil       | :accept   | :ok
-      nil                    | :scoped_no_naming_convention | true  | :public   | nil       | :accept   | :ok
-      nil                    | :scoped_no_naming_convention | false | :public   | nil       | :accept   | :ok
-      nil                    | :unscoped                    | true  | :public   | nil       | :accept   | :ok
-      nil                    | :unscoped                    | false | :public   | nil       | :accept   | :ok
-      nil                    | :non_existing                | true  | :public   | nil       | :redirect | :redirected
-      nil                    | :non_existing                | false | :public   | nil       | :reject   | :not_found
-      nil                    | :scoped_naming_convention    | true  | :private  | nil       | :reject   | :unauthorized
-      nil                    | :scoped_naming_convention    | false | :private  | nil       | :reject   | :unauthorized
-      nil                    | :scoped_no_naming_convention | true  | :private  | nil       | :reject   | :unauthorized
-      nil                    | :scoped_no_naming_convention | false | :private  | nil       | :reject   | :unauthorized
-      nil                    | :unscoped                    | true  | :private  | nil       | :reject   | :unauthorized
-      nil                    | :unscoped                    | false | :private  | nil       | :reject   | :unauthorized
-      nil                    | :non_existing                | true  | :private  | nil       | :redirect | :redirected
-      nil                    | :non_existing                | false | :private  | nil       | :reject   | :unauthorized
-      nil                    | :scoped_naming_convention    | true  | :internal | nil       | :reject   | :unauthorized
-      nil                    | :scoped_naming_convention    | false | :internal | nil       | :reject   | :unauthorized
-      nil                    | :scoped_no_naming_convention | true  | :internal | nil       | :reject   | :unauthorized
-      nil                    | :scoped_no_naming_convention | false | :internal | nil       | :reject   | :unauthorized
-      nil                    | :unscoped                    | true  | :internal | nil       | :reject   | :unauthorized
-      nil                    | :unscoped                    | false | :internal | nil       | :reject   | :unauthorized
-      nil                    | :non_existing                | true  | :internal | nil       | :redirect | :redirected
-      nil                    | :non_existing                | false | :internal | nil       | :reject   | :unauthorized
+    where(:auth, :visibility, :user_role, :expected_result, :expected_status) do
+      nil                    | :public   | nil        | :accept   | :ok
+      nil                    | :private  | nil        | :reject   | :unauthorized
+      nil                    | :internal | nil        | :reject   | :unauthorized
 
-      :oauth                 | :scoped_naming_convention    | true  | :public   | :guest    | :accept   | :ok
-      :oauth                 | :scoped_naming_convention    | true  | :public   | :reporter | :accept   | :ok
-      :oauth                 | :scoped_naming_convention    | false | :public   | :guest    | :accept   | :ok
-      :oauth                 | :scoped_naming_convention    | false | :public   | :reporter | :accept   | :ok
-      :oauth                 | :scoped_no_naming_convention | true  | :public   | :guest    | :accept   | :ok
-      :oauth                 | :scoped_no_naming_convention | true  | :public   | :reporter | :accept   | :ok
-      :oauth                 | :scoped_no_naming_convention | false | :public   | :guest    | :accept   | :ok
-      :oauth                 | :scoped_no_naming_convention | false | :public   | :reporter | :accept   | :ok
-      :oauth                 | :unscoped                    | true  | :public   | :guest    | :accept   | :ok
-      :oauth                 | :unscoped                    | true  | :public   | :reporter | :accept   | :ok
-      :oauth                 | :unscoped                    | false | :public   | :guest    | :accept   | :ok
-      :oauth                 | :unscoped                    | false | :public   | :reporter | :accept   | :ok
-      :oauth                 | :non_existing                | true  | :public   | :guest    | :redirect | :redirected
-      :oauth                 | :non_existing                | true  | :public   | :reporter | :redirect | :redirected
-      :oauth                 | :non_existing                | false | :public   | :guest    | :reject   | :not_found
-      :oauth                 | :non_existing                | false | :public   | :reporter | :reject   | :not_found
-      :oauth                 | :scoped_naming_convention    | true  | :private  | :guest    | :reject   | :forbidden
-      :oauth                 | :scoped_naming_convention    | true  | :private  | :reporter | :accept   | :ok
-      :oauth                 | :scoped_naming_convention    | false | :private  | :guest    | :reject   | :forbidden
-      :oauth                 | :scoped_naming_convention    | false | :private  | :reporter | :accept   | :ok
-      :oauth                 | :scoped_no_naming_convention | true  | :private  | :guest    | :reject   | :forbidden
-      :oauth                 | :scoped_no_naming_convention | true  | :private  | :reporter | :accept   | :ok
-      :oauth                 | :scoped_no_naming_convention | false | :private  | :guest    | :reject   | :forbidden
-      :oauth                 | :scoped_no_naming_convention | false | :private  | :reporter | :accept   | :ok
-      :oauth                 | :unscoped                    | true  | :private  | :guest    | :reject   | :forbidden
-      :oauth                 | :unscoped                    | true  | :private  | :reporter | :accept   | :ok
-      :oauth                 | :unscoped                    | false | :private  | :guest    | :reject   | :forbidden
-      :oauth                 | :unscoped                    | false | :private  | :reporter | :accept   | :ok
-      :oauth                 | :non_existing                | true  | :private  | :guest    | :redirect | :redirected
-      :oauth                 | :non_existing                | true  | :private  | :reporter | :redirect | :redirected
-      :oauth                 | :non_existing                | false | :private  | :guest    | :reject   | :forbidden
-      :oauth                 | :non_existing                | false | :private  | :reporter | :reject   | :not_found
-      :oauth                 | :scoped_naming_convention    | true  | :internal | :guest    | :accept   | :ok
-      :oauth                 | :scoped_naming_convention    | true  | :internal | :reporter | :accept   | :ok
-      :oauth                 | :scoped_naming_convention    | false | :internal | :guest    | :accept   | :ok
-      :oauth                 | :scoped_naming_convention    | false | :internal | :reporter | :accept   | :ok
-      :oauth                 | :scoped_no_naming_convention | true  | :internal | :guest    | :accept   | :ok
-      :oauth                 | :scoped_no_naming_convention | true  | :internal | :reporter | :accept   | :ok
-      :oauth                 | :scoped_no_naming_convention | false | :internal | :guest    | :accept   | :ok
-      :oauth                 | :scoped_no_naming_convention | false | :internal | :reporter | :accept   | :ok
-      :oauth                 | :unscoped                    | true  | :internal | :guest    | :accept   | :ok
-      :oauth                 | :unscoped                    | true  | :internal | :reporter | :accept   | :ok
-      :oauth                 | :unscoped                    | false | :internal | :guest    | :accept   | :ok
-      :oauth                 | :unscoped                    | false | :internal | :reporter | :accept   | :ok
-      :oauth                 | :non_existing                | true  | :internal | :guest    | :redirect | :redirected
-      :oauth                 | :non_existing                | true  | :internal | :reporter | :redirect | :redirected
-      :oauth                 | :non_existing                | false | :internal | :guest    | :reject   | :not_found
-      :oauth                 | :non_existing                | false | :internal | :reporter | :reject   | :not_found
+      :oauth                 | :public   | :guest     | :accept   | :ok
+      :oauth                 | :public   | :reporter  | :accept   | :ok
+      :oauth                 | :private  | :guest     | :reject   | :forbidden
+      :oauth                 | :private  | :reporter  | :accept   | :ok
+      :oauth                 | :internal | :guest     | :accept   | :ok
+      :oauth                 | :internal | :reporter  | :accept   | :ok
 
-      :personal_access_token | :scoped_naming_convention    | true  | :public   | :guest    | :accept   | :ok
-      :personal_access_token | :scoped_naming_convention    | true  | :public   | :reporter | :accept   | :ok
-      :personal_access_token | :scoped_naming_convention    | false | :public   | :guest    | :accept   | :ok
-      :personal_access_token | :scoped_naming_convention    | false | :public   | :reporter | :accept   | :ok
-      :personal_access_token | :scoped_no_naming_convention | true  | :public   | :guest    | :accept   | :ok
-      :personal_access_token | :scoped_no_naming_convention | true  | :public   | :reporter | :accept   | :ok
-      :personal_access_token | :scoped_no_naming_convention | false | :public   | :guest    | :accept   | :ok
-      :personal_access_token | :scoped_no_naming_convention | false | :public   | :reporter | :accept   | :ok
-      :personal_access_token | :unscoped                    | true  | :public   | :guest    | :accept   | :ok
-      :personal_access_token | :unscoped                    | true  | :public   | :reporter | :accept   | :ok
-      :personal_access_token | :unscoped                    | false | :public   | :guest    | :accept   | :ok
-      :personal_access_token | :unscoped                    | false | :public   | :reporter | :accept   | :ok
-      :personal_access_token | :non_existing                | true  | :public   | :guest    | :redirect | :redirected
-      :personal_access_token | :non_existing                | true  | :public   | :reporter | :redirect | :redirected
-      :personal_access_token | :non_existing                | false | :public   | :guest    | :reject   | :not_found
-      :personal_access_token | :non_existing                | false | :public   | :reporter | :reject   | :not_found
-      :personal_access_token | :scoped_naming_convention    | true  | :private  | :guest    | :reject   | :forbidden
-      :personal_access_token | :scoped_naming_convention    | true  | :private  | :reporter | :accept   | :ok
-      :personal_access_token | :scoped_naming_convention    | false | :private  | :guest    | :reject   | :forbidden
-      :personal_access_token | :scoped_naming_convention    | false | :private  | :reporter | :accept   | :ok
-      :personal_access_token | :scoped_no_naming_convention | true  | :private  | :guest    | :reject   | :forbidden
-      :personal_access_token | :scoped_no_naming_convention | true  | :private  | :reporter | :accept   | :ok
-      :personal_access_token | :scoped_no_naming_convention | false | :private  | :guest    | :reject   | :forbidden
-      :personal_access_token | :scoped_no_naming_convention | false | :private  | :reporter | :accept   | :ok
-      :personal_access_token | :unscoped                    | true  | :private  | :guest    | :reject   | :forbidden
-      :personal_access_token | :unscoped                    | true  | :private  | :reporter | :accept   | :ok
-      :personal_access_token | :unscoped                    | false | :private  | :guest    | :reject   | :forbidden
-      :personal_access_token | :unscoped                    | false | :private  | :reporter | :accept   | :ok
-      :personal_access_token | :non_existing                | true  | :private  | :guest    | :redirect | :redirected
-      :personal_access_token | :non_existing                | true  | :private  | :reporter | :redirect | :redirected
-      :personal_access_token | :non_existing                | false | :private  | :guest    | :reject   | :forbidden
-      :personal_access_token | :non_existing                | false | :private  | :reporter | :reject   | :not_found
-      :personal_access_token | :scoped_naming_convention    | true  | :internal | :guest    | :accept   | :ok
-      :personal_access_token | :scoped_naming_convention    | true  | :internal | :reporter | :accept   | :ok
-      :personal_access_token | :scoped_naming_convention    | false | :internal | :guest    | :accept   | :ok
-      :personal_access_token | :scoped_naming_convention    | false | :internal | :reporter | :accept   | :ok
-      :personal_access_token | :scoped_no_naming_convention | true  | :internal | :guest    | :accept   | :ok
-      :personal_access_token | :scoped_no_naming_convention | true  | :internal | :reporter | :accept   | :ok
-      :personal_access_token | :scoped_no_naming_convention | false | :internal | :guest    | :accept   | :ok
-      :personal_access_token | :scoped_no_naming_convention | false | :internal | :reporter | :accept   | :ok
-      :personal_access_token | :unscoped                    | true  | :internal | :guest    | :accept   | :ok
-      :personal_access_token | :unscoped                    | true  | :internal | :reporter | :accept   | :ok
-      :personal_access_token | :unscoped                    | false | :internal | :guest    | :accept   | :ok
-      :personal_access_token | :unscoped                    | false | :internal | :reporter | :accept   | :ok
-      :personal_access_token | :non_existing                | true  | :internal | :guest    | :redirect | :redirected
-      :personal_access_token | :non_existing                | true  | :internal | :reporter | :redirect | :redirected
-      :personal_access_token | :non_existing                | false | :internal | :guest    | :reject   | :not_found
-      :personal_access_token | :non_existing                | false | :internal | :reporter | :reject   | :not_found
+      :personal_access_token | :public   | :guest     | :accept   | :ok
+      :personal_access_token | :public   | :reporter  | :accept   | :ok
+      :personal_access_token | :private  | :guest     | :reject   | :forbidden
+      :personal_access_token | :private  | :reporter  | :accept   | :ok
+      :personal_access_token | :internal | :guest     | :accept   | :ok
+      :personal_access_token | :internal | :reporter  | :accept   | :ok
 
-      :job_token             | :scoped_naming_convention    | true  | :public   | :developer | :accept   | :ok
-      :job_token             | :scoped_naming_convention    | false | :public   | :developer | :accept   | :ok
-      :job_token             | :scoped_no_naming_convention | true  | :public   | :developer | :accept   | :ok
-      :job_token             | :scoped_no_naming_convention | false | :public   | :developer | :accept   | :ok
-      :job_token             | :unscoped                    | true  | :public   | :developer | :accept   | :ok
-      :job_token             | :unscoped                    | false | :public   | :developer | :accept   | :ok
-      :job_token             | :non_existing                | true  | :public   | :developer | :redirect | :redirected
-      :job_token             | :non_existing                | false | :public   | :developer | :reject   | :not_found
-      :job_token             | :scoped_naming_convention    | true  | :private  | :developer | :accept   | :ok
-      :job_token             | :scoped_naming_convention    | false | :private  | :developer | :accept   | :ok
-      :job_token             | :scoped_no_naming_convention | true  | :private  | :developer | :accept   | :ok
-      :job_token             | :scoped_no_naming_convention | false | :private  | :developer | :accept   | :ok
-      :job_token             | :unscoped                    | true  | :private  | :developer | :accept   | :ok
-      :job_token             | :unscoped                    | false | :private  | :developer | :accept   | :ok
-      :job_token             | :non_existing                | true  | :private  | :developer | :redirect | :redirected
-      :job_token             | :non_existing                | false | :private  | :developer | :reject   | :not_found
-      :job_token             | :scoped_naming_convention    | true  | :internal | :developer | :accept   | :ok
-      :job_token             | :scoped_naming_convention    | false | :internal | :developer | :accept   | :ok
-      :job_token             | :scoped_no_naming_convention | true  | :internal | :developer | :accept   | :ok
-      :job_token             | :scoped_no_naming_convention | false | :internal | :developer | :accept   | :ok
-      :job_token             | :unscoped                    | true  | :internal | :developer | :accept   | :ok
-      :job_token             | :unscoped                    | false | :internal | :developer | :accept   | :ok
-      :job_token             | :non_existing                | true  | :internal | :developer | :redirect | :redirected
-      :job_token             | :non_existing                | false | :internal | :developer | :reject   | :not_found
+      :job_token             | :public   | :developer | :accept   | :ok
+      :job_token             | :private  | :developer | :accept   | :ok
+      :job_token             | :internal | :developer | :accept   | :ok
 
-      :deploy_token          | :scoped_naming_convention    | true  | :public   | nil        | :accept   | :ok
-      :deploy_token          | :scoped_naming_convention    | false | :public   | nil        | :accept   | :ok
-      :deploy_token          | :scoped_no_naming_convention | true  | :public   | nil        | :accept   | :ok
-      :deploy_token          | :scoped_no_naming_convention | false | :public   | nil        | :accept   | :ok
-      :deploy_token          | :unscoped                    | true  | :public   | nil        | :accept   | :ok
-      :deploy_token          | :unscoped                    | false | :public   | nil        | :accept   | :ok
-      :deploy_token          | :non_existing                | true  | :public   | nil        | :redirect | :redirected
-      :deploy_token          | :non_existing                | false | :public   | nil        | :reject   | :not_found
-      :deploy_token          | :scoped_naming_convention    | true  | :private  | nil        | :accept   | :ok
-      :deploy_token          | :scoped_naming_convention    | false | :private  | nil        | :accept   | :ok
-      :deploy_token          | :scoped_no_naming_convention | true  | :private  | nil        | :accept   | :ok
-      :deploy_token          | :scoped_no_naming_convention | false | :private  | nil        | :accept   | :ok
-      :deploy_token          | :unscoped                    | true  | :private  | nil        | :accept   | :ok
-      :deploy_token          | :unscoped                    | false | :private  | nil        | :accept   | :ok
-      :deploy_token          | :non_existing                | true  | :private  | nil        | :redirect | :redirected
-      :deploy_token          | :non_existing                | false | :private  | nil        | :reject   | :not_found
-      :deploy_token          | :scoped_naming_convention    | true  | :internal | nil        | :accept   | :ok
-      :deploy_token          | :scoped_naming_convention    | false | :internal | nil        | :accept   | :ok
-      :deploy_token          | :scoped_no_naming_convention | true  | :internal | nil        | :accept   | :ok
-      :deploy_token          | :scoped_no_naming_convention | false | :internal | nil        | :accept   | :ok
-      :deploy_token          | :unscoped                    | true  | :internal | nil        | :accept   | :ok
-      :deploy_token          | :unscoped                    | false | :internal | nil        | :accept   | :ok
-      :deploy_token          | :non_existing                | true  | :internal | nil        | :redirect | :redirected
-      :deploy_token          | :non_existing                | false | :internal | nil        | :reject   | :not_found
+      :deploy_token          | :public   | nil        | :accept   | :ok
+      :deploy_token          | :private  | nil        | :accept   | :ok
+      :deploy_token          | :internal | nil        | :accept   | :ok
     end
 
     with_them do
-      include_context 'set package name from package name type'
+      let(:package_name) { 'unscoped-package' }
 
       let(:headers) do
         case auth
@@ -245,35 +98,14 @@ RSpec.shared_examples 'handling get metadata requests' do |scope: :project|
 
         group.send("add_#{user_role}", user) if user_role && scope == :group
         group.update!(visibility: visibility.to_s) if scope == :group
-
-        package.update!(name: package_name) unless package_name == 'non-existing-package'
-
-        if %i[instance group].include?(scope)
-          allow_fetch_application_setting(attribute: "npm_package_requests_forwarding", return_value: request_forward)
-        else
-          allow_fetch_cascade_application_setting(attribute: "npm_package_requests_forwarding", return_value: request_forward)
-        end
       end
 
       example_name = "#{params[:expected_result]} metadata request"
       status = params[:expected_status]
 
-      if scope == :instance && params[:package_name_type] != :scoped_naming_convention
-        if params[:request_forward]
-          example_name = 'redirect metadata request'
-          status = :redirected
-        else
-          status = :not_found
-        end
-      end
-
-      if scope == :group && params[:package_name_type] == :non_existing && !params[:request_forward] && params[:auth]
-        status = :not_found
-      end
-
-      if scope == :group && params[:package_name_type] == :non_existing && params[:request_forward] && !params[:auth] && params[:visibility] != :public
-        example_name = 'reject metadata request'
-        status = :unauthorized
+      if scope == :instance
+        example_name = 'redirect metadata request'
+        status = :redirected
       end
 
       # Check the error message for :not_found
@@ -319,6 +151,86 @@ RSpec.shared_examples 'handling get metadata requests' do |scope: :project|
       end
 
       it_behaves_like 'reject metadata request', status: :unauthorized
+    end
+  end
+
+  context 'with non-scoped naming convention' do
+    where(:package_name_type, :expected_result, :expected_status) do
+      :scoped_no_naming_convention | 'redirect metadata request'            | :redirected
+      :unscoped                    | 'redirect metadata request'            | :redirected
+    end
+
+    with_them do
+      include_context 'set package name from package name type'
+
+      before do
+        package.update!(name: package_name)
+      end
+
+      it_behaves_like params[:expected_result], status: params[:expected_status] if scope == :instance
+    end
+  end
+
+  context 'when the package does not exist' do
+    include_context 'dependency proxy helpers context'
+
+    let(:package_name) { 'non-existing-package' }
+
+    where(:request_forward, :visibility, :user_role, :expected_result, :expected_status) do
+      true  | :public  | nil       | 'redirect metadata request'            | :redirected
+      false | :public  | nil       | 'returning response status with error' | :not_found
+      false | :private | nil       | 'reject metadata request'              | :unauthorized
+      false | :private | :guest    | 'reject metadata request'              | :forbidden
+      false | :private | :reporter | 'returning response status with error' | :not_found
+    end
+
+    with_them do
+      let(:headers) do
+        if user_role
+          build_token_auth_header(personal_access_token.token)
+        else
+          {}
+        end
+      end
+
+      before do
+        project.send("add_#{user_role}", user) if user_role
+        project.update!(visibility: visibility.to_s)
+
+        group.send("add_#{user_role}", user) if user_role && scope == :group
+        group.update!(visibility: visibility.to_s) if scope == :group
+
+        set_npm_package_requests_forwarding(request_forward, scope)
+      end
+
+      example_name = params[:expected_result]
+      status = params[:expected_status]
+
+      if scope == :instance
+        if params[:request_forward]
+          example_name = 'redirect metadata request'
+          status = :redirected
+        else
+          status = :not_found
+        end
+      end
+
+      status = :not_found if scope == :group && !params[:request_forward] && params[:user_role]
+
+      if scope == :group && params[:request_forward] && !params[:user_role] && params[:visibility] != :public
+        example_name = 'reject metadata request'
+        status = :unauthorized
+      end
+
+      it_behaves_like example_name, status: status
+    end
+  end
+
+  def set_npm_package_requests_forwarding(request_forward, scope)
+    if %i[instance group].include?(scope)
+      allow_fetch_application_setting(attribute: "npm_package_requests_forwarding", return_value: request_forward)
+    else
+      allow_fetch_cascade_application_setting(attribute: "npm_package_requests_forwarding", return_value: request_forward)
     end
   end
 end
