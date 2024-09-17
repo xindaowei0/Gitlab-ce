@@ -52,6 +52,10 @@ module Packages
                    ::Project
                      .in_namespace(groups)
                      .public_or_visible_to_user(current_user, Gitlab::Access::REPORTER)
+                     .then do |rel|
+                       rel = rel.or(::Project.with_public_package_registry) if params[:within_public_package_registry]
+                       rel
+                     end
                      .with_feature_available_for_user(:repository, current_user)
                  end
 
