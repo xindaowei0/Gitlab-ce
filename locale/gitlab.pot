@@ -64746,6 +64746,9 @@ msgstr ""
 msgid "is not allowed to point to itself"
 msgstr ""
 
+msgid "is not allowed. Please enter a different email address and try again."
+msgstr ""
+
 msgid "is not allowed. Please use your regular email address."
 msgstr ""
 
