@@ -39873,6 +39873,9 @@ msgstr ""
 msgid "PipelineSchedules|Are you sure you want to delete this pipeline schedule?"
 msgstr ""
 
+msgid "PipelineSchedules|CRON Configuration"
+msgstr ""
+
 msgid "PipelineSchedules|Can have custom CI/CD variables."
 msgstr ""
 
