@@ -39,6 +39,8 @@ The Repository X-Ray searches a maximum of two directory levels from the reposit
 
 | Language   | Package manager | Configuration file   | GitLab version |
 | ---------- |-----------------| -------------------- | -------------- |
+| C          | Conan           | `conanfile.py`       | 17.5 or later  |
+| C          | Conan           | `conanfile.txt`      | 17.5 or later  |
 | C++        | Conan           | `conanfile.py`       | 17.5 or later  |
 | C++        | Conan           | `conanfile.txt`      | 17.4 or later  |
 | Go         | Go Modules      | `go.mod`             | 17.4 or later  |
