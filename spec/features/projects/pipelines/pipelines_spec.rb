@@ -94,8 +94,8 @@ RSpec.describe 'Pipelines', :js, feature_category: :continuous_integration do
           wait_for_requests
         end
 
-        it 'renders "Run pipeline" link' do
-          expect(page).to have_link('Run pipeline')
+        it 'renders "Run new pipeline" link' do
+          expect(page).to have_link('Run new pipeline')
         end
       end
 
