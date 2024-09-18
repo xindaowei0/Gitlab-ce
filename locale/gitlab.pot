@@ -3621,9 +3621,6 @@ msgstr ""
 msgid "AdminAiPoweredFeatures|%{feature_name}"
 msgstr ""
 
-msgid "AdminAiPoweredFeatures|%{selected_model} is incompatible with the %{title} feature"
-msgstr ""
-
 msgid "AdminAiPoweredFeatures|AI vendor"
 msgstr ""
 
@@ -15280,9 +15277,6 @@ msgstr ""
 msgid "Continue with overages"
 msgstr ""
 
-msgid "Continue with:"
-msgstr ""
-
 msgid "Continue…"
 msgstr ""
 
@@ -16448,6 +16442,9 @@ msgid "Created On"
 msgstr ""
 
 msgid "Created a branch and a merge request to resolve this issue."
+msgstr ""
+
+msgid "Created at"
 msgstr ""
 
 msgid "Created branch '%{branch_name}' and a merge request to resolve this issue."
@@ -22641,7 +22638,7 @@ msgid_plural "Failed jobs"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Failed jobs"
+msgid "Failed jobs (%{count})"
 msgstr ""
 
 msgid "Failed on"
@@ -24502,9 +24499,6 @@ msgid "GitLab (self-managed)"
 msgstr ""
 
 msgid "GitLab / Unsubscribe"
-msgstr ""
-
-msgid "GitLab 17.5 and later will require that all network connections use OpenSSL version 3. %{link_start}Learn more%{link_end}."
 msgstr ""
 
 msgid "GitLab API"
@@ -29528,9 +29522,6 @@ msgstr ""
 msgid "InviteMembersModal|Show more (%{count})"
 msgstr ""
 
-msgid "InviteMembersModal|Some requests have been sent for administrator approval"
-msgstr ""
-
 msgid "InviteMembersModal|Something went wrong"
 msgstr ""
 
@@ -31392,9 +31383,6 @@ msgstr ""
 msgid "KubernetesDashboard|You can select an agent from a project's environment page."
 msgstr ""
 
-msgid "KubernetesDashboard|unknown"
-msgstr ""
-
 msgid "KubernetesLogs|Agent ID"
 msgstr ""
 
@@ -32181,6 +32169,9 @@ msgid "Limit the number of project or group members a user can delete per minute
 msgstr ""
 
 msgid "Limit the size of Sidekiq jobs stored in Redis."
+msgstr ""
+
+msgid "Limitation on this view"
 msgstr ""
 
 msgid "Limiting mode"
@@ -35688,9 +35679,6 @@ msgid_plural "New issues"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "New issue look"
-msgstr ""
-
 msgid "New issue title"
 msgstr ""
 
@@ -37975,6 +37963,9 @@ msgstr ""
 msgid "Options"
 msgstr ""
 
+msgid "Or create your own GitLab account"
+msgstr ""
+
 msgid "Ordered list"
 msgstr ""
 
@@ -40140,9 +40131,6 @@ msgstr ""
 msgid "Pipelines settings for '%{project_name}' were successfully updated."
 msgstr ""
 
-msgid "Pipelines| The list can only display 100 jobs. To view all jobs, %{linkStart}go to this pipeline's details page.%{linkEnd}"
-msgstr ""
-
 msgid "Pipelines|\"Hello world\" with GitLab CI"
 msgstr ""
 
@@ -40252,9 +40240,6 @@ msgid "Pipelines|Loading Pipelines"
 msgstr ""
 
 msgid "Pipelines|Loading pipelines"
-msgstr ""
-
-msgid "Pipelines|Maximum list size reached"
 msgstr ""
 
 msgid "Pipelines|Merge train"
@@ -40437,6 +40422,9 @@ msgstr ""
 msgid "Pipelines|You should review the code thoroughly before running this pipeline with the parent project's CI/CD resources."
 msgstr ""
 
+msgid "Pipelines|You will see a maximum of 100 jobs in this list. To view all failed jobs, %{linkStart}go to the details page%{linkEnd} of this pipeline."
+msgstr ""
+
 msgid "Pipelines|Your changes have been successfully committed. Now redirecting to the new merge request page."
 msgstr ""
 
@@ -40528,6 +40516,9 @@ msgid "Pipeline|Merged result pipeline"
 msgstr ""
 
 msgid "Pipeline|Merged result pipeline runs on the contents of the merge request combined with the contents of the target branch."
+msgstr ""
+
+msgid "Pipeline|No failed jobs in this pipeline 🎉"
 msgstr ""
 
 msgid "Pipeline|Only the first 100 jobs per stage are displayed"
@@ -41311,9 +41302,6 @@ msgid "Preview diagram"
 msgstr ""
 
 msgid "Preview payload"
-msgstr ""
-
-msgid "Preview the new issues experience, with real time updates and refreshed design. Some features are not yet supported, see feedback issue for details."
 msgstr ""
 
 msgid "Previous commit"
@@ -44879,6 +44867,9 @@ msgstr ""
 msgid "Register with two-factor app"
 msgstr ""
 
+msgid "Register with:"
+msgstr ""
+
 msgid "RegistrationFeatures|Enable Service Ping and register for this feature."
 msgstr ""
 
@@ -45014,6 +45005,9 @@ msgid "ReleaseAssetLinkType|Runbooks"
 msgstr ""
 
 msgid "Released"
+msgstr ""
+
+msgid "Released at"
 msgstr ""
 
 msgid "Released date"
@@ -45933,9 +45927,6 @@ msgid "Request details"
 msgstr ""
 
 msgid "Request for a Duo Code Review queued."
-msgstr ""
-
-msgid "Request queued for administrator approval."
 msgstr ""
 
 msgid "Request review from"
@@ -51473,6 +51464,9 @@ msgstr ""
 msgid "Sign up"
 msgstr ""
 
+msgid "Sign up for your free trial with:"
+msgstr ""
+
 msgid "Sign-in count:"
 msgstr ""
 
@@ -52622,6 +52616,9 @@ msgid "Started asynchronous removal of all repository check states."
 msgstr ""
 
 msgid "Started escalation for this incident."
+msgstr ""
+
+msgid "Starting with GitLab 17.5, OpenSSL 3 will be used. All TLS connections require TLS 1.2 or higher. Weaker ciphers are no longer supported. Encryption must have at least of 112 bits of security. %{link_start}Learn more%{link_end}."
 msgstr ""
 
 msgid "Starting..."
@@ -55314,7 +55311,7 @@ msgstr ""
 msgid "There was an error while fetching value stream analytics duration data."
 msgstr ""
 
-msgid "There was an error while running this job again"
+msgid "There was an error while retrying this job"
 msgstr ""
 
 msgid "There was an error with the reCAPTCHA. Please solve the reCAPTCHA again."
@@ -55567,6 +55564,9 @@ msgid "This epic cannot be added. You don't have access to perform this action."
 msgstr ""
 
 msgid "This epic does not exist or you don't have sufficient permission."
+msgstr ""
+
+msgid "This feature is not enabled yet."
 msgstr ""
 
 msgid "This feature requires local storage to be enabled"
@@ -57922,9 +57922,6 @@ msgid "Unable to save your preference"
 msgstr ""
 
 msgid "Unable to schedule a pipeline to run immediately"
-msgstr ""
-
-msgid "Unable to send approval request to administrator."
 msgstr ""
 
 msgid "Unable to sign in to group with SAML: \"%{reason}\""
