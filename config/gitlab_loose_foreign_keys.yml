@@ -144,6 +144,28 @@ ci_runners:
   - table: users
     column: creator_id
     on_delete: async_nullify
+p_ci_runners:
+  - table: users
+    column: creator_id
+    on_delete: async_nullify
+p_ci_runners_instance_type:
+  - table: users
+    column: creator_id
+    on_delete: async_nullify
+p_ci_runners_group_type:
+  - table: users
+    column: creator_id
+    on_delete: async_nullify
+  - table: namespaces
+    column: namespace_id
+    on_delete: async_delete
+p_ci_runners_project_type:
+  - table: users
+    column: creator_id
+    on_delete: async_nullify
+  - table: projects
+    column: project_id
+    on_delete: async_delete
 ci_running_builds:
   - table: projects
     column: project_id
