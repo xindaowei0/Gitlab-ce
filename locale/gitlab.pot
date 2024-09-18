@@ -3996,6 +3996,9 @@ msgstr ""
 msgid "AdminSettings|All new projects can use instance runners by default."
 msgstr ""
 
+msgid "AdminSettings|Allow contribution mapping to admins %{allow_contribution_mapping_to_admins_link_start}%{icon}%{allow_contribution_mapping_to_admins_link_end}"
+msgstr ""
+
 msgid "AdminSettings|Allow migrating GitLab groups and projects by direct transfer"
 msgstr ""
 
@@ -28184,6 +28187,9 @@ msgstr ""
 msgid "Import|No import details"
 msgstr ""
 
+msgid "Import|Only active regular or auditor users can be assigned"
+msgstr ""
+
 msgid "Import|Only active regular, auditor, or administrator users can be assigned"
 msgstr ""
 
@@ -46313,7 +46319,7 @@ msgstr ""
 msgid "Role"
 msgstr ""
 
-msgid "Roles and Permissions"
+msgid "Roles and permissions"
 msgstr ""
 
 msgid "Roll up totals may reflect child items you don’t have access to."
