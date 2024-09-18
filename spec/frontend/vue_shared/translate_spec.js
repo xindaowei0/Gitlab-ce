@@ -2,6 +2,7 @@ import { mount } from '@vue/test-utils';
 import Vue from 'vue';
 import locale from '~/locale';
 import Translate from '~/vue_shared/translate';
+import Component from './translate_spec.vue';
 
 Vue.use(Translate);
 
@@ -26,15 +27,9 @@ describe('Vue translate filter', () => {
     const translation = 'singular_translated';
     createTranslationMock(key, translation);
 
-    const wrapper = mount({
-      template: `
-          <span>
-            {{ __('${key}') }}
-          </span>
-        `,
-    });
+    const wrapper = mount(Component);
 
-    expect(wrapper.text()).toBe(translation);
+    expect(wrapper.find('#singular').text()).toBe(translation);
   });
 
   it('translate plural text (`n__`) without any substituting text', () => {
@@ -42,15 +37,9 @@ describe('Vue translate filter', () => {
     const translationPlural = 'plural_multiple translation';
     createTranslationMock(key, 'plural_singular translation', translationPlural);
 
-    const wrapper = mount({
-      template: `
-          <span>
-            {{ n__('${key}', 'plurals', 2) }}
-          </span>
-        `,
-    });
+    const wrapper = mount(Component);
 
-    expect(wrapper.text()).toBe(translationPlural);
+    expect(wrapper.find('#plural').text()).toBe(translationPlural);
   });
 
   describe('translate plural text (`n__`) with substituting %d', () => {
@@ -61,27 +50,14 @@ describe('Vue translate filter', () => {
     });
 
     it('and n === 1', () => {
-      const wrapper = mount({
-        template: `
-            <span>
-              {{ n__('${key}', '%d days', 1) }}
-            </span>
-          `,
-      });
+      const wrapper = mount(Component);
 
-      expect(wrapper.text()).toBe('1 singular translated');
+      expect(wrapper.find('#plural-sub-01').text()).toBe('1 singular translated');
     });
 
     it('and n > 1', () => {
-      const wrapper = mount({
-        template: `
-            <span>
-              {{ n__('${key}', '%d days', 2) }}
-            </span>
-          `,
-      });
-
-      expect(wrapper.text()).toBe('2 plural translated');
+      const wrapper = mount(Component);
+      expect(wrapper.find('#plural-sub-02').text()).toBe('2 plural translated');
     });
   });
 
@@ -95,27 +71,15 @@ describe('Vue translate filter', () => {
     });
 
     it('and using two parameters', () => {
-      const wrapper = mount({
-        template: `
-            <span>
-              {{ s__('Context', 'Foobar') }}
-            </span>
-          `,
-      });
+      const wrapper = mount(Component);
 
-      expect(wrapper.text()).toBe(expectation);
+      expect(wrapper.find('#context-two').text()).toBe(expectation);
     });
 
     it('and using the pipe syntax', () => {
-      const wrapper = mount({
-        template: `
-            <span>
-              {{ s__('${key}') }}
-            </span>
-          `,
-      });
+      const wrapper = mount(Component);
 
-      expect(wrapper.text()).toBe(expectation);
+      expect(wrapper.find('#context-pipe').text()).toBe(expectation);
     });
   });
 
@@ -123,18 +87,9 @@ describe('Vue translate filter', () => {
     const translation = 'multiline string translated';
     createTranslationMock('multiline string', translation);
 
-    const wrapper = mount({
-      template: `
-          <span>
-            {{ __(\`
-            multiline
-            string
-            \`) }}
-          </span>
-        `,
-    });
+    const wrapper = mount(Component);
 
-    expect(wrapper.text()).toBe(translation);
+    expect(wrapper.find('#multiline-singular').text()).toBe(translation);
   });
 
   it('translate pluralized multi line text', () => {
@@ -142,25 +97,9 @@ describe('Vue translate filter', () => {
 
     createTranslationMock('multiline string', 'multiline string singular', translation);
 
-    const wrapper = mount({
-      template: `
-          <span>
-            {{ n__(
-            \`
-            multiline
-            string
-            \`,
-            \`
-            multiline
-            strings
-            \`,
-            2
-            ) }}
-          </span>
-        `,
-    });
+    const wrapper = mount(Component);
 
-    expect(wrapper.text()).toBe(translation);
+    expect(wrapper.find('#multiline-plural').text()).toBe(translation);
   });
 
   it('translate pluralized multi line text with context', () => {
@@ -168,20 +107,8 @@ describe('Vue translate filter', () => {
 
     createTranslationMock('Context| multiline string', translation);
 
-    const wrapper = mount({
-      template: `
-          <span>
-            {{ s__(
-            \`
-            Context|
-            multiline
-            string
-            \`
-            ) }}
-          </span>
-        `,
-    });
+    const wrapper = mount(Component);
 
-    expect(wrapper.text()).toBe(translation);
+    expect(wrapper.find('#multiline-context').text()).toBe(translation);
   });
 });
