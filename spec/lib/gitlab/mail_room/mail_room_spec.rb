@@ -445,4 +445,24 @@ RSpec.describe Gitlab::MailRoom, feature_category: :build do
       end
     end
   end
+
+  describe 'mail_room' do
+    it 'parses mail_room.yml successfully' do
+      gitlab_config = Tempfile.new('gitlab.yml')
+      gitlab_config.write(configs)
+
+      command = %w[bundle exec ruby -e]
+      command << "require 'mail_room'; MailRoom::Configuration.new(config_path: 'config/mail_room.yml')"
+
+      output, status = Gitlab::Popen.popen(command, Rails.root.to_s, {
+        'MAILROOM_GITLAB_CONFIG_FILE' => gitlab_config.path
+      })
+
+      raise output if status != 0
+
+      expect(status).to eq(0)
+    ensure
+      gitlab_config.unlink
+    end
+  end
 end
