@@ -28229,6 +28229,9 @@ msgstr ""
 msgid "Improve quality with test cases"
 msgstr ""
 
+msgid "Improve this answer?"
+msgstr ""
+
 msgid "In GitLab"
 msgstr ""
 
@@ -46313,7 +46316,7 @@ msgstr ""
 msgid "Role"
 msgstr ""
 
-msgid "Roles and Permissions"
+msgid "Roles and permissions"
 msgstr ""
 
 msgid "Roll up totals may reflect child items you don’t have access to."
