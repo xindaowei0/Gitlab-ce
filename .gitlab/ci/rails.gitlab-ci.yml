@@ -938,14 +938,14 @@ rspec migration pg15:
   extends:
     - .rspec-base-pg15
     - .rspec-base-migration
-    - .rails:rules:default-branch-schedule-nightly--code-backstage
+   # - .rails:rules:default-branch-schedule-nightly--code-backstage
     - .rspec-migration-parallel
 
 rspec background_migration pg15:
   extends:
     - .rspec-base-pg15
     - .rspec-base-migration
-    - .rails:rules:default-branch-schedule-nightly--code-backstage
+   # - .rails:rules:default-branch-schedule-nightly--code-backstage
     - .rspec-background-migration-parallel
 
 rspec unit pg15:
