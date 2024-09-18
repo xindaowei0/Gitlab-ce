@@ -2,7 +2,12 @@
 
 module Ci
   class ArchiveTraceWorker # rubocop:disable Scalability/IdempotentWorker
+    # Moves 'live' traces on redis into object storage
     include ApplicationWorker
+
+    # High urgency because memory usage on redis can run out if
+    # these are not processed in a timely manner.
+    urgency :high
 
     data_consistency :sticky
 
