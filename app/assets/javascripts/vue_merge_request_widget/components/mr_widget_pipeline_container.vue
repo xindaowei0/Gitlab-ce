@@ -82,7 +82,7 @@ export default {
       :pipeline="pipeline"
       :pipeline-coverage-delta="mr.pipelineCoverageDelta"
       :pipeline-etag="mr.pipelineEtag"
-      :pipeline-iid="mr.securityReportsPipelineIid"
+      :pipeline-iid="mr.pipelineIid"
       :builds-with-coverage="mr.buildsWithCoverage"
       :ci-status="ciStatus"
       :has-ci="mr.hasCI"

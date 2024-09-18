@@ -454,10 +454,12 @@ export const mockStore = {
   targetProjectId: 1,
   iid: 1,
   retargeted: false,
+  pipelineIid: 12,
 };
 
 export const mockMergePipeline = {
   id: 127,
+  iid: 12,
   user: {
     id: 1,
     name: 'Administrator',
