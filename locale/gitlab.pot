@@ -3621,9 +3621,6 @@ msgstr ""
 msgid "AdminAiPoweredFeatures|%{feature_name}"
 msgstr ""
 
-msgid "AdminAiPoweredFeatures|%{selected_model} is incompatible with the %{title} feature"
-msgstr ""
-
 msgid "AdminAiPoweredFeatures|AI vendor"
 msgstr ""
 
@@ -14110,10 +14107,10 @@ msgstr ""
 msgid "ComplianceFrameworks|Policy name"
 msgstr ""
 
-msgid "ComplianceFrameworks|Project name"
+msgid "ComplianceFrameworks|Project description"
 msgstr ""
 
-msgid "ComplianceFrameworks|Project path"
+msgid "ComplianceFrameworks|Project name"
 msgstr ""
 
 msgid "ComplianceFrameworks|Projects"
@@ -15278,9 +15275,6 @@ msgid "Continue with GitLab Duo"
 msgstr ""
 
 msgid "Continue with overages"
-msgstr ""
-
-msgid "Continue with:"
 msgstr ""
 
 msgid "Continue…"
@@ -16448,6 +16442,9 @@ msgid "Created On"
 msgstr ""
 
 msgid "Created a branch and a merge request to resolve this issue."
+msgstr ""
+
+msgid "Created at"
 msgstr ""
 
 msgid "Created branch '%{branch_name}' and a merge request to resolve this issue."
@@ -18303,6 +18300,9 @@ msgstr ""
 msgid "Dependencies|Error exporting the dependency list. Please reload the page."
 msgstr ""
 
+msgid "Dependencies|Error parsing SBOM reports"
+msgstr ""
+
 msgid "Dependencies|Export as CSV"
 msgstr ""
 
@@ -18345,6 +18345,9 @@ msgstr ""
 msgid "Dependencies|The component dependency path is based on the lock file. There may be several paths. In these cases, the longest path is displayed."
 msgstr ""
 
+msgid "Dependencies|The following SBOM reports could not be parsed, and the list of components may be incomplete. Please investigate the provided reports and ensure they conform to %{helpPageLinkStart}the requirements for SBOM documents%{helpPageLinkEnd}."
+msgstr ""
+
 msgid "Dependencies|There may be multiple paths"
 msgstr ""
 
@@ -18376,6 +18379,9 @@ msgid "Dependencies|Unknown path"
 msgstr ""
 
 msgid "Dependencies|Vulnerable components"
+msgstr ""
+
+msgid "Dependencies|report-%{index} (%{length})"
 msgstr ""
 
 msgid "Dependencies|unknown"
@@ -22632,7 +22638,7 @@ msgid_plural "Failed jobs"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Failed jobs"
+msgid "Failed jobs (%{count})"
 msgstr ""
 
 msgid "Failed on"
@@ -24493,6 +24499,9 @@ msgid "GitLab (self-managed)"
 msgstr ""
 
 msgid "GitLab / Unsubscribe"
+msgstr ""
+
+msgid "GitLab 17.5 and later will require that all network connections use OpenSSL version 3. %{link_start}Learn more%{link_end}."
 msgstr ""
 
 msgid "GitLab API"
@@ -27590,9 +27599,6 @@ msgstr ""
 msgid "IdentityVerification|Enter a valid code."
 msgstr ""
 
-msgid "IdentityVerification|Enter a verified email address associated with this account. A new code will be sent to this address."
-msgstr ""
-
 msgid "IdentityVerification|For added security, you'll need to verify your identity."
 msgstr ""
 
@@ -27617,16 +27623,13 @@ msgstr ""
 msgid "IdentityVerification|Help us protect your account"
 msgstr ""
 
-msgid "IdentityVerification|If you don't have access to the primary email address, you can %{sendToSecondaryEmailButtonStart}%{sendToSecondaryEmailButtonEnd}, or you can %{supportLinkStart}try to verify another way.%{supportLinkEnd}"
-msgstr ""
-
 msgid "IdentityVerification|If you have not recently tried to sign into GitLab, we recommend %{password_link_start}changing your password%{link_end} and %{two_fa_link_start}setting up Two-Factor Authentication%{link_end} to keep your account safe. Your verification code expires after %{expires_in_minutes} minutes."
 msgstr ""
 
 msgid "IdentityVerification|If you have not recently tried to sign into GitLab, we recommend changing your password (%{password_link}) and setting up Two-Factor Authentication (%{two_fa_link}) to keep your account safe."
 msgstr ""
 
-msgid "IdentityVerification|If you've lost access to the email associated to this account or having trouble with the code, %{supportLinkStart}here are some other steps you can take.%{supportLinkEnd}"
+msgid "IdentityVerification|If you've lost access to the email associated to this account or having trouble with the code, %{link_start}here are some other steps you can take.%{link_end}"
 msgstr ""
 
 msgid "IdentityVerification|Maximum login attempts exceeded. Wait %{interval} and try again."
@@ -27756,9 +27759,6 @@ msgid "IdentityVerification|Your account has been successfully verified. You'll 
 msgstr ""
 
 msgid "IdentityVerification|Your verification code expires after %{expires_in_minutes} minutes."
-msgstr ""
-
-msgid "IdentityVerification|send a code to another address associated with this account"
 msgstr ""
 
 msgid "Identity|Active"
@@ -29525,9 +29525,6 @@ msgstr ""
 msgid "InviteMembersModal|Show more (%{count})"
 msgstr ""
 
-msgid "InviteMembersModal|Some requests have been sent for administrator approval"
-msgstr ""
-
 msgid "InviteMembersModal|Something went wrong"
 msgstr ""
 
@@ -30888,6 +30885,9 @@ msgstr ""
 msgid "Jobs|Jobs are the building blocks of a GitLab CI/CD pipeline. Each job has a specific task, like testing code. To set up jobs in a CI/CD pipeline, add a CI/CD configuration file to your project."
 msgstr ""
 
+msgid "Jobs|No jobs to show"
+msgstr ""
+
 msgid "Jobs|Raw text search is not currently supported for the jobs filtered search feature. Please use the available search tokens."
 msgstr ""
 
@@ -31344,9 +31344,6 @@ msgstr ""
 msgid "KubernetesDashboard|ReplicaSets"
 msgstr ""
 
-msgid "KubernetesDashboard|Resume reconciliation"
-msgstr ""
-
 msgid "KubernetesDashboard|Running"
 msgstr ""
 
@@ -31374,9 +31371,6 @@ msgstr ""
 msgid "KubernetesDashboard|Succeeded"
 msgstr ""
 
-msgid "KubernetesDashboard|Suspend reconciliation"
-msgstr ""
-
 msgid "KubernetesDashboard|Suspended"
 msgstr ""
 
@@ -31390,9 +31384,6 @@ msgid "KubernetesDashboard|View projects"
 msgstr ""
 
 msgid "KubernetesDashboard|You can select an agent from a project's environment page."
-msgstr ""
-
-msgid "KubernetesDashboard|unknown"
 msgstr ""
 
 msgid "KubernetesLogs|Agent ID"
@@ -32126,9 +32117,6 @@ msgstr ""
 msgid "LicenseManagement|Uncategorized"
 msgstr ""
 
-msgid "LicenseScanningReport|The following SBOM reports could not be parsed. Therefore the list of components and their licenses may be incomplete."
-msgstr ""
-
 msgid "Licensed Enterprise Edition features can be used if the project namespace's plan includes the feature, or if the project is public."
 msgstr ""
 
@@ -32184,6 +32172,9 @@ msgid "Limit the number of project or group members a user can delete per minute
 msgstr ""
 
 msgid "Limit the size of Sidekiq jobs stored in Redis."
+msgstr ""
+
+msgid "Limitation on this view"
 msgstr ""
 
 msgid "Limiting mode"
@@ -35691,9 +35682,6 @@ msgid_plural "New issues"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "New issue look"
-msgstr ""
-
 msgid "New issue title"
 msgstr ""
 
@@ -37978,6 +37966,9 @@ msgstr ""
 msgid "Options"
 msgstr ""
 
+msgid "Or create your own GitLab account"
+msgstr ""
+
 msgid "Ordered list"
 msgstr ""
 
@@ -40143,9 +40134,6 @@ msgstr ""
 msgid "Pipelines settings for '%{project_name}' were successfully updated."
 msgstr ""
 
-msgid "Pipelines| The list can only display 100 jobs. To view all jobs, %{linkStart}go to this pipeline's details page.%{linkEnd}"
-msgstr ""
-
 msgid "Pipelines|\"Hello world\" with GitLab CI"
 msgstr ""
 
@@ -40255,9 +40243,6 @@ msgid "Pipelines|Loading Pipelines"
 msgstr ""
 
 msgid "Pipelines|Loading pipelines"
-msgstr ""
-
-msgid "Pipelines|Maximum list size reached"
 msgstr ""
 
 msgid "Pipelines|Merge train"
@@ -40440,6 +40425,9 @@ msgstr ""
 msgid "Pipelines|You should review the code thoroughly before running this pipeline with the parent project's CI/CD resources."
 msgstr ""
 
+msgid "Pipelines|You will see a maximum of 100 jobs in this list. To view all failed jobs, %{linkStart}go to the details page%{linkEnd} of this pipeline."
+msgstr ""
+
 msgid "Pipelines|Your changes have been successfully committed. Now redirecting to the new merge request page."
 msgstr ""
 
@@ -40531,6 +40519,9 @@ msgid "Pipeline|Merged result pipeline"
 msgstr ""
 
 msgid "Pipeline|Merged result pipeline runs on the contents of the merge request combined with the contents of the target branch."
+msgstr ""
+
+msgid "Pipeline|No failed jobs in this pipeline 🎉"
 msgstr ""
 
 msgid "Pipeline|Only the first 100 jobs per stage are displayed"
@@ -41314,9 +41305,6 @@ msgid "Preview diagram"
 msgstr ""
 
 msgid "Preview payload"
-msgstr ""
-
-msgid "Preview the new issues experience, with real time updates and refreshed design. Some features are not yet supported, see feedback issue for details."
 msgstr ""
 
 msgid "Previous commit"
@@ -44882,6 +44870,9 @@ msgstr ""
 msgid "Register with two-factor app"
 msgstr ""
 
+msgid "Register with:"
+msgstr ""
+
 msgid "RegistrationFeatures|Enable Service Ping and register for this feature."
 msgstr ""
 
@@ -45017,6 +45008,9 @@ msgid "ReleaseAssetLinkType|Runbooks"
 msgstr ""
 
 msgid "Released"
+msgstr ""
+
+msgid "Released at"
 msgstr ""
 
 msgid "Released date"
@@ -45938,9 +45932,6 @@ msgstr ""
 msgid "Request for a Duo Code Review queued."
 msgstr ""
 
-msgid "Request queued for administrator approval."
-msgstr ""
-
 msgid "Request review from"
 msgstr ""
 
@@ -46316,7 +46307,7 @@ msgstr ""
 msgid "Role"
 msgstr ""
 
-msgid "Roles and permissions"
+msgid "Roles and Permissions"
 msgstr ""
 
 msgid "Roll up totals may reflect child items you don’t have access to."
@@ -47670,18 +47661,6 @@ msgid "Saving"
 msgstr ""
 
 msgid "Saving project."
-msgstr ""
-
-msgid "SbomErrors|Error parsing SBOM reports"
-msgstr ""
-
-msgid "SbomErrors|Please investigate the provided reports and ensure they conform to %{helpPageLinkStart}the requirements for SBOM documents%{helpPageLinkEnd}."
-msgstr ""
-
-msgid "SbomErrors|The following SBOM reports could not be parsed. Therefore the list of components may be incomplete."
-msgstr ""
-
-msgid "SbomErrors|report-%{index} (%{length})"
 msgstr ""
 
 msgid "Scan pushed document contents for policy breaks. %{docs_link}"
@@ -50175,9 +50154,6 @@ msgstr ""
 msgid "SecurityReports|The Vulnerability Report shows results of successful scans on your project's default branch, manually added vulnerability records, and vulnerabilities found from scanning operational environments. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
-msgid "SecurityReports|The following SBOM reports could not be parsed. Therefore the list of reported vulnerabilities may be incomplete."
-msgstr ""
-
 msgid "SecurityReports|The following security reports contain one or more vulnerability findings that could not be parsed and were not recorded. To investigate a report, download the artifacts in the job output. Ensure the security report conforms to the relevant %{helpPageLinkStart}JSON schema%{helpPageLinkEnd}."
 msgstr ""
 
@@ -51491,6 +51467,9 @@ msgstr ""
 msgid "Sign up"
 msgstr ""
 
+msgid "Sign up for your free trial with:"
+msgstr ""
+
 msgid "Sign-in count:"
 msgstr ""
 
@@ -52640,9 +52619,6 @@ msgid "Started asynchronous removal of all repository check states."
 msgstr ""
 
 msgid "Started escalation for this incident."
-msgstr ""
-
-msgid "Starting with GitLab 17.5, OpenSSL 3 will be used. All TLS connections require TLS 1.2 or higher. Weaker ciphers are no longer supported. Encryption must have at least of 112 bits of security. %{link_start}Learn more%{link_end}."
 msgstr ""
 
 msgid "Starting..."
@@ -55335,7 +55311,7 @@ msgstr ""
 msgid "There was an error while fetching value stream analytics duration data."
 msgstr ""
 
-msgid "There was an error while running this job again"
+msgid "There was an error while retrying this job"
 msgstr ""
 
 msgid "There was an error with the reCAPTCHA. Please solve the reCAPTCHA again."
@@ -55588,6 +55564,9 @@ msgid "This epic cannot be added. You don't have access to perform this action."
 msgstr ""
 
 msgid "This epic does not exist or you don't have sufficient permission."
+msgstr ""
+
+msgid "This feature is not enabled yet."
 msgstr ""
 
 msgid "This feature requires local storage to be enabled"
@@ -57945,9 +57924,6 @@ msgstr ""
 msgid "Unable to schedule a pipeline to run immediately"
 msgstr ""
 
-msgid "Unable to send approval request to administrator."
-msgstr ""
-
 msgid "Unable to sign in to group with SAML: \"%{reason}\""
 msgstr ""
 
@@ -59994,6 +59970,9 @@ msgid "VersionCheck|You are currently on version %{currentVersion}! We strongly 
 msgstr ""
 
 msgid "Versions"
+msgstr ""
+
+msgid "View"
 msgstr ""
 
 msgid "View File Metadata"
