@@ -1,0 +1,10 @@
+---
+attr: after_sign_up_text_html
+clusterwide: true
+default:
+description:
+encrypted: false
+gitlab_com_different_than_default: true
+jihu: false
+not_null: false
+type: string

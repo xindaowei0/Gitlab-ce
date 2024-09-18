@@ -1,0 +1,8 @@
+---
+attr: sign_in_text_html
+type: string
+not_null: false
+default:
+description: NOT DOCUMENTED
+jihu: false
+clusterwide:
