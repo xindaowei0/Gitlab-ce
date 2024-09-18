@@ -1146,6 +1146,14 @@
 ######################
 # Dev fixtures rules #
 ######################
+.db:rules:docs-lint:
+  rules:
+    - !reference [.rails:rules:ee-and-foss-migration, rules]
+    - if: '$ENABLE_DB_DOCS_LINT == "true"'
+
+######################
+# Dev fixtures rules #
+######################
 .dev-fixtures:rules:foss-only:
   rules:
     - <<: *if-not-foss
