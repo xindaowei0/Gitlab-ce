@@ -24,6 +24,10 @@ module API
 
           private
 
+          def version
+            object.id.to_s
+          end
+
           def name
             object.name
           end
