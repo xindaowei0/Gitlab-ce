@@ -31,21 +31,7 @@ module Gitlab
             pipeline.sha
           end
 
-          def top_level_worktree_paths
-            return pipeline.top_level_worktree_paths if reduce_gitaly_calls?
-
-            strong_memoize(:top_level_worktree_paths) do
-              project.repository.tree(sha).blobs.map(&:path)
-            end
-          end
-
-          def all_worktree_paths
-            return pipeline.all_worktree_paths if reduce_gitaly_calls?
-
-            strong_memoize(:all_worktree_paths) do
-              project.repository.ls_files(sha)
-            end
-          end
+          delegate :top_level_worktree_paths, :all_worktree_paths, to: :pipeline
 
           protected
 
