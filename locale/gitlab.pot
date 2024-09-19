@@ -3903,7 +3903,10 @@ msgstr ""
 msgid "AdminSelfHostedModels|Define your set of self-hosted models"
 msgstr ""
 
-msgid "AdminSelfHostedModels|Delete model"
+msgid "AdminSelfHostedModels|Delete"
+msgstr ""
+
+msgid "AdminSelfHostedModels|Delete self-hosted model"
 msgstr ""
 
 msgid "AdminSelfHostedModels|Deployment name"
@@ -7339,6 +7342,9 @@ msgid "Are you sure you want to lose your issue information?"
 msgstr ""
 
 msgid "Are you sure you want to merge immediately?"
+msgstr ""
+
+msgid "Are you sure you want to proceed?"
 msgstr ""
 
 msgid "Are you sure you want to re-deploy this environment?"
@@ -62155,6 +62161,9 @@ msgid "WorkItem|Work items"
 msgstr ""
 
 msgid "WorkItem|Yes, close %{workItemType}"
+msgstr ""
+
+msgid "WorkItem|You cannot add another child %{workItemType}. You’ve reached the maximum number of nested levels."
 msgstr ""
 
 msgid "WorkItem|You don't have the necessary permission to view the ancestor."
