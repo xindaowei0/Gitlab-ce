@@ -19,6 +19,8 @@ module Tooling
       }x
       # rubocop:enable Lint/MixedRegexpCaptureTypes
 
+      COMMENT_REGEX = /<!--\s*(.*?)\s*-->/m
+
       MAINTENANCE_POLICY_URL = 'https://docs.gitlab.com/ee/policy/maintenance.html'
 
       MAINTENANCE_POLICY_MESSAGE = <<~MSG
@@ -56,6 +58,11 @@ module Tooling
       Read the "QA e2e:test-on-omnibus-ee" section for more details.
       MSG
 
+      NEEDS_STABLE_BRANCH_TEMPLATE_MESSAGE = <<~MSG
+      This MR does not appear to be using the [stable branch template](https://gitlab.com/gitlab-org/gitlab/-/blob/master/.gitlab/merge_request_templates/Stable%20Branch.md).
+      Please update the description to use the correct template.
+      MSG
+
       def check!
         return unless valid_stable_branch?
 
@@ -75,6 +82,8 @@ module Tooling
         else
           warn WARN_PACKAGE_AND_TEST_MESSAGE
         end
+
+        fail NEEDS_STABLE_BRANCH_TEMPLATE_MESSAGE unless uses_stable_branch_template?
       end
 
       def encourage_package_and_qa_execution?
@@ -179,6 +188,36 @@ module Tooling
 
       def version_to_minor_string(version)
         "#{version[:major]}.#{version[:minor]}"
+      end
+
+      def description_metadata
+        # extract metadata from the MR description
+        # where metadata is defined as <!-- key: value -->
+        comments = gitlab
+          .api
+          .merge_request(helper.mr_project_id, helper.mr_iid)
+          &.description
+          &.scan(COMMENT_REGEX)
+          &.flatten
+
+        return {} unless comments
+
+        result = {}
+
+        comments.each do |comment|
+          comment.each_line do |line|
+            next if line.strip.empty? || !line.include?(':')
+
+            key, value = line.split(':', 2).map(&:strip)
+            result[key] = value
+          end
+        end
+
+        result
+      end
+
+      def uses_stable_branch_template?
+        description_metadata['Template'] == 'Stable Branch.md'
       end
     end
   end
