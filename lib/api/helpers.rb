@@ -370,6 +370,10 @@ module API
       authorize! :admin_tag, user_project
     end
 
+    def authorize_delete_tag(tag)
+      authorize! :delete_tag, tag
+    end
+
     def authorize_admin_project
       authorize! :admin_project, user_project
     end
