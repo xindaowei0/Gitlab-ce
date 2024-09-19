@@ -10,11 +10,11 @@ module Gitlab
         using Rainbow
 
         ICONS = {
-          info: "\u2139\ufe0f ", # requires an extra space
-          success: "\u2705\ufe0f",
-          warning: "\u26A0\ufe0f ", # requires an extra space
-          error: "\u274C\ufe0f",
-          debug: "\u26CF\ufe0f " # requires an extra space
+          info: "\u{2139}\u{fe0f}",
+          success: "\u{2705}\u{fe0f}",
+          warning: "\u{26A0}\u{fe0f}",
+          error: "\u{274C}\u{fe0f}",
+          debug: "\u{26CF}\u{fe0f}"
         }.freeze
 
         STATES = [
@@ -71,6 +71,13 @@ module Gitlab
           # @param [String] content
           def error(content)
             self.puts("#{ICONS[:error]} #{content}", stderr: true)
+          end
+
+          # Display debug content on a new line with default formatting (stderr)
+          #
+          # @param [String] content
+          def debug(content)
+            self.puts("#{ICONS[:debug]} #{content}", stderr: true)
           end
 
           # Display provided content in a new line with a timestamp
