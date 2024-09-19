@@ -1,0 +1,38 @@
+query workItemClient($fullPath: ID) {
+  clientProvider(fullPath: $fullPath) {
+    isSignedIn
+    defaultBranch
+    issueInitialSort
+
+    features {
+      hasIssueWeightsFeature
+      hasEpicsFeature
+      hasOkrsFeature
+      hasSubepicsFeature
+      hasScopedLabelsFeature
+      hasIterationsFeature
+      hasIssuableHealthStatusFeature
+      hasQualityManagementFeature
+    }
+
+    permissions {
+      canAdminLabel
+      canCreateEpic
+      canBulkEditEpics
+      showNewIssueLink
+    }
+
+    paths {
+      autocompleteAwardEmojisPath
+      issuesListPath
+      labelsManagePath
+      registerPath
+      signInPath
+      newCommentTemplatePaths
+      reportAbusePath
+      groupPath
+      groupIssuesPath
+      labelsFetchPath
+    }
+  }
+}
