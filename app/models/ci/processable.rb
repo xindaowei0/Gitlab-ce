@@ -9,8 +9,6 @@ module Ci
     include Ci::Metadatable
     extend ::Gitlab::Utils::Override
 
-    ACTIONABLE_WHEN = %w[manual delayed].freeze
-
     self.allow_legacy_sti_class = true
 
     has_one :resource, class_name: 'Ci::Resource', foreign_key: 'build_id', inverse_of: :processable
@@ -256,7 +254,7 @@ module Ci
     end
 
     def manual_confirmation_message
-      metadata.manual_confirmation_message if manual_job?
+      options[:manual_confirmation] if manual_job?
     end
 
     private

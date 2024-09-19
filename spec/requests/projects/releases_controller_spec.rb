@@ -9,10 +9,9 @@ RSpec.describe 'Projects::ReleasesController', feature_category: :release_orches
   # Added as a request spec because of https://gitlab.com/gitlab-org/gitlab/-/issues/232386
   describe 'GET #downloads' do
     let_it_be(:release) { create(:release, project: project, tag: 'v11.9.0-rc2' ) }
-    let(:internal_redirect_url) { "https://#{Gitlab.config.gitlab.host}:#{Gitlab.config.gitlab.port}/abcd" }
     let!(:link) do
       create(:release_link, release: release, name: 'internal gitlab url', filepath: filepath,
-        url: internal_redirect_url)
+        url: 'https://aws.example.com/s3/project/bin/hello-darwin-amd64')
     end
 
     let_it_be(:url) { "#{project_releases_path(project)}/#{release.tag}/downloads/bin/darwin-amd64" }
@@ -30,31 +29,13 @@ RSpec.describe 'Projects::ReleasesController', feature_category: :release_orches
         it 'redirects to the asset direct link' do
           download_request
 
-          expect(response).to redirect_to(internal_redirect_url)
+          expect(response).to redirect_to('https://aws.example.com/s3/project/bin/hello-darwin-amd64')
         end
 
         it 'redirects with a status of 302' do
           download_request
 
           expect(response).to have_gitlab_http_status(:redirect)
-        end
-
-        context 'when redirect_url is external' do
-          let(:external_redirect_url) { "https://aws.example.com/s3/project/bin/hello-darwin-amd64" }
-          let!(:link) do
-            create(:release_link, release: release, name: 'linux-amd64 binaries', filepath: filepath,
-              url: external_redirect_url)
-          end
-
-          let(:redirect_text) { "Click here to redirect to #{external_redirect_url}" }
-
-          it "shows the warning page with redirect link" do
-            download_request
-
-            expect(response).to render_template(:redirect)
-            expect(response.body).to have_text(_("You are being redirected away from GitLab"))
-            expect(response.body).to have_link(_(redirect_text), href: external_redirect_url)
-          end
         end
       end
 

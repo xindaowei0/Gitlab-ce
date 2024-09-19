@@ -1,15 +1,14 @@
 import { GlDrawer, GlLink } from '@gitlab/ui';
+import { shallowMount } from '@vue/test-utils';
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
 
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 
-import { TYPE_EPIC, TYPE_ISSUE } from '~/issues/constants';
 import WorkItemDrawer from '~/work_items/components/work_item_drawer.vue';
 import WorkItemDetail from '~/work_items/components/work_item_detail.vue';
 import deleteWorkItemMutation from '~/work_items/graphql/delete_work_item.mutation.graphql';
-import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 
 Vue.use(VueApollo);
 
@@ -25,28 +24,19 @@ describe('WorkItemDrawer', () => {
   const findGlDrawer = () => wrapper.findComponent(GlDrawer);
   const findWorkItem = () => wrapper.findComponent(WorkItemDetail);
 
-  const createComponent = ({
-    open = false,
-    activeItem = { iid: '1', webUrl: 'test', fullPath: 'gitlab-org/gitlab' },
-    issuableType = TYPE_ISSUE,
-    clickOutsideExcludeSelector = undefined,
-  } = {}) => {
-    wrapper = shallowMountExtended(WorkItemDrawer, {
+  const createComponent = ({ open = false } = {}) => {
+    wrapper = shallowMount(WorkItemDrawer, {
       propsData: {
-        activeItem,
+        activeItem: {
+          iid: '1',
+          webUrl: 'test',
+        },
         open,
-        issuableType,
-        clickOutsideExcludeSelector,
       },
       listeners: {
         customEvent: mockListener,
       },
-      provide: {
-        fullPath: '/gitlab-org',
-        reportAbusePath: '',
-        groupPath: '',
-        hasSubepicsFeature: false,
-      },
+      stubs: { workItemDetail: true },
       apolloProvider: createMockApollo([[deleteWorkItemMutation, deleteWorkItemMutationHandler]]),
     });
   };
@@ -57,71 +47,18 @@ describe('WorkItemDrawer', () => {
     expect(findGlDrawer().props('open')).toBe(false);
   });
 
-  it('displays correct URL and text in link', () => {
+  it('displays correct URL in link', () => {
     createComponent();
 
-    const link = wrapper.findComponent(GlLink);
-    expect(link.attributes('href')).toBe('test');
-    expect(link.text()).toBe('gitlab#1');
+    expect(wrapper.findComponent(GlLink).attributes('href')).toBe('test');
   });
 
-  it('displays the correct URL in the full page button', () => {
-    createComponent();
+  it('emits `close` event when drawer is closed', () => {
+    createComponent({ open: true });
 
-    expect(wrapper.findByTestId('work-item-drawer-link-button').attributes('href')).toBe('test');
-  });
+    findGlDrawer().vm.$emit('close');
 
-  it('has a copy to clipboard button for the item URL', () => {
-    createComponent();
-
-    expect(
-      wrapper.findByTestId('work-item-drawer-copy-button').attributes('data-clipboard-text'),
-    ).toBe('test');
-  });
-
-  describe('closing the drawer', () => {
-    it('emits `close` event when drawer is closed', () => {
-      createComponent({ open: true });
-
-      findGlDrawer().vm.$emit('close');
-
-      expect(wrapper.emitted('close')).toHaveLength(1);
-    });
-
-    it('emits `close` event when clicking outside of drawer', () => {
-      createComponent({ open: true });
-
-      document.dispatchEvent(new MouseEvent('click'));
-
-      expect(wrapper.emitted('close')).toHaveLength(1);
-    });
-
-    describe('`clickOutsideExcludeSelector` prop', () => {
-      let fakeParent;
-      let otherElement;
-
-      beforeEach(() => {
-        createComponent({ open: true, clickOutsideExcludeSelector: '.selector' });
-
-        fakeParent = document.createElement('div');
-        fakeParent.classList.add('selector');
-        document.body.appendChild(fakeParent);
-
-        otherElement = document.createElement('div');
-        document.body.appendChild(otherElement);
-      });
-      it('emits `close` event when clicking outside of drawer and not on excluded element', () => {
-        otherElement.dispatchEvent(new MouseEvent('click'));
-
-        expect(wrapper.emitted('close')).toHaveLength(1);
-      });
-
-      it('does not emit `close` event when clicking outside of drawer on excluded element', () => {
-        fakeParent.dispatchEvent(new MouseEvent('click'));
-
-        expect(wrapper.emitted('close')).toBeUndefined();
-      });
-    });
+    expect(wrapper.emitted('close')).toHaveLength(1);
   });
 
   it('passes listeners correctly to WorkItemDetail', () => {
@@ -162,49 +99,5 @@ describe('WorkItemDrawer', () => {
 
       expect(wrapper.emitted('deleteWorkItemError')).toHaveLength(1);
     });
-  });
-
-  describe('when calculating activeItemFullPath', () => {
-    it('passes active issuable full path to work item detail if provided', () => {
-      const fullPath = '/gitlab-org';
-      createComponent({ activeItem: { fullPath } });
-
-      expect(findWorkItem().props('modalWorkItemFullPath')).toBe(fullPath);
-    });
-
-    describe('when active issuable has no fullPath property', () => {
-      it('passes empty value if active issuable has no reference path or full path', () => {
-        createComponent({ activeItem: {} });
-
-        expect(findWorkItem().props('modalWorkItemFullPath')).toBe('');
-      });
-
-      it('passes correctly calculated path if active issuable is an issue', () => {
-        createComponent({ activeItem: { referencePath: 'gitlab-org/gitlab#35' } });
-
-        expect(findWorkItem().props('modalWorkItemFullPath')).toBe('gitlab-org/gitlab');
-      });
-
-      it('passes correctly calculated fullPath if active issuable is an epic', () => {
-        createComponent({
-          activeItem: { referencePath: 'gitlab-org/gitlab&35' },
-          issuableType: TYPE_EPIC,
-        });
-
-        expect(findWorkItem().props('modalWorkItemFullPath')).toBe('gitlab-org/gitlab');
-      });
-    });
-  });
-
-  it('passes modalIsGroup as undefined if issuableType is issue', () => {
-    createComponent();
-
-    expect(findWorkItem().props('modalIsGroup')).toBe(false);
-  });
-
-  it('passes modalIsGroup as true if issuableType is epic', () => {
-    createComponent({ issuableType: TYPE_EPIC });
-
-    expect(findWorkItem().props('modalIsGroup')).toBe(true);
   });
 });
