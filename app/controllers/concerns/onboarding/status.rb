@@ -2,6 +2,16 @@
 
 module Onboarding
   class Status
+    # overridden in EE
+    def self.registration_path_params(_params)
+      {}
+    end
+
+    # overridden in EE
+    def self.registration_omniauth_params(*)
+      {}
+    end
+
     def initialize(params, session, user)
       @params = params
       @session = session
