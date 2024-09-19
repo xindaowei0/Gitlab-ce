@@ -11,6 +11,7 @@
     SETUP_DB: "false"
   before_script:
     - !reference [.default-before_script, before_script]
+    - bundle config set --local without 'development'
     - cd ${WORKING_DIR:-qa} && bundle install
 
 .qa-ruby-cng-gems-cache: &qa-ruby-cng-gems-cache
