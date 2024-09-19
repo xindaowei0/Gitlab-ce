@@ -13,6 +13,7 @@ module Users
       if update_user(user)
         log_event(user)
         track_event(user)
+        ban_duplicate_users(user) if action == :ban
         success
       else
         messages = user.errors.full_messages
@@ -37,6 +38,10 @@ module Users
 
     def permission_error
       error(_("You are not allowed to %{action} a user" % { action: action.to_s }), :forbidden)
+    end
+
+    def ban_duplicate_users(user)
+      AntiAbuse::BanDuplicateUsersWorker.perform_async(user.id)
     end
 
     def log_event(user)
