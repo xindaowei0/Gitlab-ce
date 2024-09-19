@@ -38,7 +38,7 @@ class ProjectStatistics < ApplicationRecord
 
   scope :for_project_ids, ->(project_ids) { where(project_id: project_ids) }
 
-  scope :for_namespaces, ->(namespaces) { where(namespace: namespaces) }
+  scope :for_namespaces, -> (namespaces) { where(namespace: namespaces) }
 
   def total_repository_size
     repository_size + lfs_objects_size
@@ -56,7 +56,9 @@ class ProjectStatistics < ApplicationRecord
       schedule_namespace_aggregation_worker
     end
 
-    save!
+    detect_race_on_record(log_fields: { caller: __method__, attributes: columns_to_update }) do
+      save!
+    end
   end
 
   def update_commit_count
@@ -105,7 +107,9 @@ class ProjectStatistics < ApplicationRecord
   # Since this incremental update method does not update the storage_size directly,
   # we have to update the storage_size separately in an after_commit action.
   def refresh_storage_size!
-    self.class.where(id: id).update_all("storage_size = #{storage_size_sum}")
+    detect_race_on_record(log_fields: { caller: __method__, attributes: :storage_size }) do
+      self.class.where(id: id).update_all("storage_size = #{storage_size_sum}")
+    end
   end
 
   # For counter attributes, storage_size will be refreshed after the counter is flushed,

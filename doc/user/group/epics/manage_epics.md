@@ -137,7 +137,7 @@ To reorder list items, when viewing an epic:
 1. Drag the row to the new position in the list.
 1. Release the grip icon.
 
-### Bulk edit epics
+## Bulk edit epics
 
 Users with at least the Reporter role can manage epics.
 
@@ -154,73 +154,6 @@ To update multiple epics at the same time:
 1. Select the checkboxes next to each epic you want to edit.
 1. Select the appropriate fields and their values from the sidebar.
 1. Select **Update selected**.
-
-### Open epics in a drawer
-
-DETAILS:
-**Offering:** Self-managed
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/464063) in GitLab 17.4 [with a flag](../../../administration/feature_flags.md) named `issues_list_drawer`. Disabled by default.
-
-FLAG:
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
-This feature is available for testing, but not ready for production use.
-
-When this feature is enabled, when you select an epic from the list or epic board, it opens in a drawer.
-You can then edit the epic or create comments.
-
-To open the epic in full view:
-
-- Open the epic in a new tab. From the list of epics, either:
-  - Right-click the epic and open it in a new browser tab.
-  - Hold <kbd>Cmd</kbd> or <kbd>Ctrl</kbd> and click the epic.
-- From the drawer, in the top-left corner, select **Open in full view**.
-
-![Epic opened in a drawer.](img/epic_drawer_v17_4.png)
-
-## Assignees
-
-DETAILS:
-**Status:** Beta
-**Offering:** GitLab.com, Self-managed
-
-> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/4231) in GitLab 17.4 [with a flag](../../../administration/feature_flags.md) named `work_items_beta`. Disabled by default.
-
-FLAG:
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
-This feature is available for testing, but not ready for production use.
-
-If your administrator [enabled the new look for epics](epic_work_items.md),
-an epic can be assigned to one or more users.
-
-The assignees can be changed as often as needed.
-The idea is that the assignees are people responsible for the epic.
-
-If a user is not a member of a group, an epic can only be assigned to them if another group member
-assigns them.
-
-This feature is in [beta](../../../policy/experiment-beta-support.md).
-If you find a bug, use the
-[feedback issue](https://gitlab.com/gitlab-org/gitlab/-/issues/463598) to provide more details.
-
-### Change assignee on an epic
-
-Prerequisites:
-
-- Your administrator must have [enabled the new look for epics](epic_work_items.md).
-- You must have at least the Reporter role for the group.
-
-To change the assignee on an epic:
-
-1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Plan > Epics**, then select your epic to view it.
-1. On the right sidebar, in the **Assignees** section, select **Edit**.
-1. From the dropdown list, select the users to add as an assignee.
-1. Select any area outside the dropdown list.
-
-The assignee is changed without having to refresh the page.
 
 ## Delete an epic
 
@@ -332,10 +265,15 @@ To filter:
 ### Filter with the OR operator
 
 > - OR filtering for labels and authors was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/382969) in GitLab 15.9 [with a flag](../../../administration/feature_flags.md) named `or_issuable_queries`. Disabled by default.
-> - [Enabled on GitLab.com and self-managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/104292) in GitLab 15.9.
-> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/296031) in GitLab 17.0. Feature flag `or_issuable_queries` removed.
 
-You can use the OR operator (**is one of: `||`**) when you [filter the list of epics](#filter-the-list-of-epics) by:
+FLAG:
+On self-managed GitLab, by default this feature is not available.
+To make it available, an administrator can [enable the feature flag](../../../administration/feature_flags.md) named `or_issuable_queries`.
+On GitLab.com and GitLab Dedicated, this feature is not available.
+This feature is not ready for production use.
+
+When this feature is enabled, you can use the OR operator (**is one of: `||`**)
+when you [filter the list of epics](#filter-the-list-of-epics) by:
 
 - Authors
 - Labels
@@ -404,39 +342,17 @@ You can always view the issues assigned to the epic if they are in the group's c
 It's possible because the visibility setting of a project must be the same as or less restrictive than
 of its parent group.
 
-### View count and weight of issues in an epic
+### View count of issues in an epic
 
-On the **Child issues and epics** section header, the number of descendant epics and issues and their total
-weight is displayed.
+On the **Child issues and epics** section, under each epic name, hover over the total counts.
 
-To see the number of open and closed epics and issues:
+The number indicates all epics associated with the project, including issues
+you might not have permission to.
 
-- In the section header or under each epic name, hover over the total counts.
-
-The numbers reflect all child issues and epics associated with the epic, including those you might
-not have permission to view.
-
-### View epic progress
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/5163) in GitLab 17.1.
-
-On the **Child issues and epics** section header, the epic progress percentage is displayed.
-
-To see the completed and total weight of child issues:
-
-1. In the section header, hover over the percentage.
-
-The weights and progress reflect all issues associated with the epic, including issues you might
-not have permission to view.
-
-### Add an issue to an epic
-
-> - Maximum number of child issues and epics [changed](https://gitlab.com/gitlab-org/gitlab/-/issues/452111) to 5000 in GitLab 17.1.
+### Add a new issue to an epic
 
 Add an existing issue to an epic, or create a new issue that's automatically
 added to the epic.
-
-The maximum number of direct child issues and epics is 5000.
 
 #### Add an existing issue to an epic
 
@@ -475,7 +391,7 @@ while dividing work into smaller parts.
 
 You can create a new issue from an epic only in projects that are in the epic's group or one of its
 descendant subgroups.
-To create a new issue in a [project that was shared with the epic's group](../../project/members/sharing_projects_groups.md),
+To create a new issue in a [project that was shared with the epic's group](../../project/members/share_project_with_groups.md),
 first [create the issue directly in the project](../../project/issues/create_issues.md#from-a-project), and
 then [add an existing issue to an epic](#add-an-existing-issue-to-an-epic).
 

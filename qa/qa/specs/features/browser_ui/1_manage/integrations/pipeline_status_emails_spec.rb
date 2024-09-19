@@ -29,7 +29,14 @@ module QA
       let(:executor) { "qa-runner-#{Time.now.to_i}" }
       let(:emails) { %w[foo@bar.com baz@buzz.com] }
       let(:project) { create(:project, name: 'pipeline-status-project') }
-      let!(:runner) { create(:project_runner, project: project, name: executor, tags: [executor]) }
+
+      let!(:runner) do
+        Resource::ProjectRunner.fabricate! do |runner|
+          runner.project = project
+          runner.name = executor
+          runner.tags = [executor]
+        end
+      end
 
       let(:mail_hog) { Vendor::MailHog::API.new }
 
@@ -41,13 +48,11 @@ module QA
         setup_pipeline_emails(emails)
       end
 
-      describe 'when pipeline passes',
-        :blocking, testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/366240' do
+      describe 'when pipeline passes', testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/366240' do
         include_examples 'notifies on a pipeline', 0
       end
 
-      describe 'when pipeline fails',
-        :blocking, testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/366241' do
+      describe 'when pipeline fails', testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/366241' do
         include_examples 'notifies on a pipeline', 1
       end
 

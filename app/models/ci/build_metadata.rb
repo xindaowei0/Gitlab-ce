@@ -45,10 +45,10 @@ module Ci
     scope :with_exposed_artifacts, -> { where(has_exposed_artifacts: true) }
 
     enum timeout_source: {
-      unknown_timeout_source: 1,
-      project_timeout_source: 2,
-      runner_timeout_source: 3,
-      job_timeout_source: 4
+        unknown_timeout_source: 1,
+        project_timeout_source: 2,
+        runner_timeout_source: 3,
+        job_timeout_source: 4
     }
 
     def update_timeout_state
@@ -71,19 +71,6 @@ module Ci
       self.debug_trace_enabled = true
       save! if changes.any?
       true
-    end
-
-    def manual_confirmation_message
-      return unless config_options && config_options[:manual_confirmation]
-
-      variables = config_variables_to_hash
-      config_options[:manual_confirmation].gsub(/\$[A-Za-z]\w*/) do |match|
-        name = match.delete_prefix('$')
-        value = variables[name]
-        next match unless value
-
-        "$#{name}=#{value}"
-      end
     end
 
     private
@@ -122,13 +109,6 @@ module Ci
 
     def runner_timeout_set?
       build.runner&.maximum_timeout.to_i > 0
-    end
-
-    def config_variables_to_hash
-      config_variables.each_with_object({}) do |item, hash|
-        hash[item[:key]] = item[:value]
-        hash
-      end
     end
   end
 end

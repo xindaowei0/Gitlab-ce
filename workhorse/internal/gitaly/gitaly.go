@@ -2,7 +2,6 @@ package gitaly
 
 import (
 	"context"
-	"fmt"
 	"strings"
 	"sync"
 
@@ -122,22 +121,6 @@ func NewDiffClient(ctx context.Context, server api.GitalyServer) (context.Contex
 	return withOutgoingMetadata(ctx, server), &DiffClient{grpcClient}, nil
 }
 
-// NewConnection returns a Gitaly connection
-func NewConnection(server api.GitalyServer) (*grpc.ClientConn, error) {
-	conn, err := getOrCreateConnection(server)
-
-	return conn, err
-}
-
-// Sidechannel returns a Gitaly sidechannel
-func Sidechannel() (*gitalyclient.SidechannelRegistry, error) {
-	if sidechannelRegistry == nil {
-		return nil, fmt.Errorf("sidechannel is not initialized")
-	}
-
-	return sidechannelRegistry, nil
-}
-
 func getOrCreateConnection(server api.GitalyServer) (*grpc.ClientConn, error) {
 	key := getCacheKey(server)
 
@@ -152,8 +135,8 @@ func getOrCreateConnection(server api.GitalyServer) (*grpc.ClientConn, error) {
 	cache.Lock()
 	defer cache.Unlock()
 
-	if cachedConn := cache.connections[key]; cachedConn != nil {
-		return cachedConn, nil
+	if conn := cache.connections[key]; conn != nil {
+		return conn, nil
 	}
 
 	conn, err := newConnection(server)
