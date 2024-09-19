@@ -7309,6 +7309,12 @@ msgstr ""
 msgid "Are you sure you want to delete this device? This action cannot be undone."
 msgstr ""
 
+msgid "Are you sure you want to delete this one-time password authenticator?"
+msgstr ""
+
+msgid "Are you sure you want to delete this one-time password authenticator? Enter your password to continue. This action cannot be undone."
+msgstr ""
+
 msgid "Are you sure you want to delete this pipeline? Doing so will expire all pipeline caches and delete all related objects, such as builds, logs, artifacts, and triggers. This action cannot be undone."
 msgstr ""
 
@@ -18082,6 +18088,9 @@ msgid "Delete label"
 msgstr ""
 
 msgid "Delete label: %{labelName}"
+msgstr ""
+
+msgid "Delete one-time password authenticator"
 msgstr ""
 
 msgid "Delete pipeline"
@@ -36096,6 +36105,9 @@ msgstr ""
 msgid "No more than %{max_work_items} work items can be updated at the same time"
 msgstr ""
 
+msgid "No one-time password authenticator is registered for this user"
+msgstr ""
+
 msgid "No open merge requests"
 msgstr ""
 
@@ -37767,6 +37779,9 @@ msgid "One or more of your personal access tokens have expired."
 msgstr ""
 
 msgid "One or more of your personal access tokens will expire in %{days_to_expire} days or less:"
+msgstr ""
+
+msgid "One-time password authenticator has been deleted!"
 msgstr ""
 
 msgid "Online license"
