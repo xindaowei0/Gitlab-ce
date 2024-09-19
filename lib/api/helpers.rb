@@ -91,9 +91,18 @@ module API
         load_balancer_stick_request(::ApplicationRecord, :user, @current_user.id)
       end
 
+      set_current_organization(@current_user)
+
       @current_user
     end
     # rubocop:enable Gitlab/ModuleWithInstanceVariables
+
+    def set_current_organization(with_user = nil)
+      ::Current.organization = Gitlab::Current::Organization.new(
+        params: {},
+        user: with_user
+      ).organization
+    end
 
     def save_current_user_in_env(user)
       env[API_USER_ENV] = { user_id: user.id, username: user.username }
