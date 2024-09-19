@@ -56,6 +56,24 @@ RSpec.describe Gitlab::Database::LoadBalancing, :suppress_gitlab_schemas_validat
     end
   end
 
+  describe '.primary?' do
+    it 'returns true selected' do
+      described_class.each_load_balancer do |lb|
+        allow(lb).to receive(:primary_only?).and_return(lb.name == :main)
+      end
+
+      expect(described_class.primary?(:main)).to eq(true)
+    end
+
+    it 'returns false if at least one has replicas' do
+      described_class.each_load_balancer do |lb|
+        allow(lb).to receive(:primary_only?).and_return(false)
+      end
+
+      expect(described_class.primary?(:main)).to eq(false)
+    end
+  end
+
   describe '.release_hosts' do
     it 'releases the host of every load balancer' do
       described_class.each_load_balancer do |lb|

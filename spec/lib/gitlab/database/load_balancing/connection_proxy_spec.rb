@@ -110,7 +110,7 @@ RSpec.describe Gitlab::Database::LoadBalancing::ConnectionProxy do
       it 'upserts a record and marks the session to stick to the primary' do
         expect { 2.times { model_class.upsert({ name: 'test' }, unique_by: :name) } }
           .to change { model_class.count }.from(0).to(1)
-          .and change { session.use_primary? }.from(false).to(true)
+          .and change { session.use_primary?(:main) }.from(false).to(true)
       end
     end
 
@@ -118,7 +118,7 @@ RSpec.describe Gitlab::Database::LoadBalancing::ConnectionProxy do
       it 'inserts multiple records and marks the session to stick to the primary' do
         expect { model_class.insert_all([{ name: 'one' }, { name: 'two' }]) }
           .to change { model_class.count }.from(0).to(2)
-          .and change { session.use_primary? }.from(false).to(true)
+          .and change { session.use_primary?(:main) }.from(false).to(true)
       end
     end
 
@@ -126,7 +126,7 @@ RSpec.describe Gitlab::Database::LoadBalancing::ConnectionProxy do
       it 'inserts a single record and marks the session to stick to the primary' do
         expect { model_class.insert({ name: 'single' }) }
           .to change { model_class.count }.from(0).to(1)
-          .and change { session.use_primary? }.from(false).to(true)
+          .and change { session.use_primary?(:main) }.from(false).to(true)
       end
     end
   end
