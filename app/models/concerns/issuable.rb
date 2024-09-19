@@ -33,7 +33,9 @@ module Issuable
   include Import::HasImportSource
 
   TITLE_LENGTH_MAX = 255
+  TITLE_HTML_LENGTH_MAX = 800
   DESCRIPTION_LENGTH_MAX = 1.megabyte
+  DESCRIPTION_HTML_LENGTH_MAX = 5.megabytes
   SEARCHABLE_FIELDS = %w[title description].freeze
   MAX_NUMBER_OF_ASSIGNEES_OR_REVIEWERS = 200
 
@@ -556,7 +558,7 @@ module Issuable
     changes
   end
 
-  def to_hook_data(user, old_associations: {}, action: nil)
+  def to_hook_data(user, old_associations: {})
     changes = reportable_changes
 
     if old_associations.present?
@@ -564,7 +566,7 @@ module Issuable
       changes.merge!(hook_reviewer_changes(old_associations)) if allows_reviewers?
     end
 
-    Gitlab::DataBuilder::Issuable.new(self).build(user: user, changes: changes, action: action)
+    Gitlab::DataBuilder::Issuable.new(self).build(user: user, changes: changes)
   end
 
   def labels_array

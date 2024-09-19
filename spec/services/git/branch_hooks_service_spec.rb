@@ -175,12 +175,6 @@ RSpec.describe Git::BranchHooksService, :clean_gitlab_redis_shared_state, featur
         expect(event.push_event_payload.ref).to eq('master')
         expect(event.push_event_payload.commit_count).to be > 1
       end
-
-      it 'correctly marks branch as protected' do
-        execute_service
-
-        expect(ProtectedBranch.protected?(project, branch)).to eq(true)
-      end
     end
 
     context "with a new non-default branch" do
@@ -569,16 +563,8 @@ RSpec.describe Git::BranchHooksService, :clean_gitlab_redis_shared_state, featur
 
   describe '#enqueue_jira_connect_remove_branches' do
     let(:newrev) { Gitlab::Git::SHA1_BLANK_SHA }
-    let(:extracted_keys) { ['JIRA-1'] }
 
-    before do
-      allow(Atlassian::JiraIssueKeyExtractors::Branch)
-        .to receive(:has_keys?)
-        .with(project, branch)
-        .and_return(extracted_keys)
-    end
-
-    context 'when there is no jira subscription' do
+    context 'when the feature flag is not enabled' do
       it 'does not call JiraConnect' do
         expect(Integrations::JiraConnect::RemoveBranchWorker).not_to receive(:perform_async)
 
@@ -586,25 +572,53 @@ RSpec.describe Git::BranchHooksService, :clean_gitlab_redis_shared_state, featur
       end
     end
 
-    context 'when there is a jira subscription' do
+    context 'when the feature flag is enabled' do
       before do
-        allow(project).to receive(:jira_subscription_exists?).and_return(true)
+        stub_feature_flags(jira_connect_remove_branches: true)
       end
 
-      it 'calls JiraConnect' do
-        expect(Integrations::JiraConnect::RemoveBranchWorker)
-          .to receive(:perform_async)
-
-        service.execute
-      end
-
-      context 'when the branch has no Jira keys in its name' do
-        let(:extracted_keys) { nil }
-
+      context 'when there is no jira subscription' do
         it 'does not call JiraConnect' do
           expect(Integrations::JiraConnect::RemoveBranchWorker).not_to receive(:perform_async)
 
           service.execute
+        end
+      end
+
+      context 'when there is a jira subscription' do
+        context 'when the branch does not exist on jira' do
+          before do
+            allow(Atlassian::JiraIssueKeyExtractors::Branch)
+                .to receive(:has_keys?)
+                .with(project, branch)
+                .and_return(nil)
+
+            allow(project).to receive(:jira_subscription_exists?).and_return(true)
+          end
+
+          it 'does not call JiraConnect' do
+            expect(Integrations::JiraConnect::RemoveBranchWorker).not_to receive(:perform_async)
+
+            service.execute
+          end
+        end
+
+        context 'when the branch does exist on jira' do
+          before do
+            allow(Atlassian::JiraIssueKeyExtractors::Branch)
+                .to receive(:has_keys?)
+                .with(project, branch)
+                .and_return(branch)
+
+            allow(project).to receive(:jira_subscription_exists?).and_return(true)
+          end
+
+          it 'calls JiraConnect' do
+            expect(Integrations::JiraConnect::RemoveBranchWorker)
+              .to receive(:perform_async)
+
+            service.execute
+          end
         end
       end
     end
