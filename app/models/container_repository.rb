@@ -7,6 +7,7 @@ class ContainerRepository < ApplicationRecord
   include Sortable
   include AfterCommitQueue
   include Packages::Destructible
+  include IgnorableColumns
 
   WAITING_CLEANUP_STATUSES = %i[cleanup_scheduled cleanup_unfinished].freeze
   REQUIRING_CLEANUP_STATUSES = %i[cleanup_unscheduled cleanup_scheduled].freeze
@@ -20,6 +21,16 @@ class ContainerRepository < ApplicationRecord
   AUTH_TOKEN_USAGE_RESERVED_TIME_IN_SECS = 5
 
   belongs_to :project
+
+  ignore_columns %i[
+    migration_aborted_at
+    migration_import_done_at
+    migration_import_started_at
+    migration_plan
+    migration_pre_import_started_at
+    migration_pre_import_done_at
+    migration_skipped_at
+  ], remove_with: '17.3', remove_after: '2024-07-22'
 
   validates :name, length: { minimum: 0, allow_nil: false }
   validates :name, uniqueness: { scope: :project_id }
@@ -62,6 +73,10 @@ class ContainerRepository < ApplicationRecord
     ).exists?
   end
 
+  def self.all_migrated?
+    Gitlab.com_except_jh?
+  end
+
   def self.with_enabled_policy
     joins('INNER JOIN container_expiration_policies ON container_repositories.project_id = container_expiration_policies.project_id')
       .where(container_expiration_policies: { enabled: true })
@@ -84,6 +99,10 @@ class ContainerRepository < ApplicationRecord
 
   class << self
     alias_method :pending_destruction, :delete_scheduled # needed by Packages::Destructible
+  end
+
+  def migrated?
+    Gitlab.com_except_jh?
   end
 
   # rubocop: disable CodeReuse/ServiceClass
@@ -112,7 +131,7 @@ class ContainerRepository < ApplicationRecord
   # does a search of tags containing the name and we filter them
   # to find the exact match. Otherwise, we instantiate a tag.
   def tag(tag)
-    if gitlab_api_client.supports_gitlab_api?
+    if migrated_and_can_access_the_gitlab_api?
       page = tags_page(name: tag)
       return if page[:tags].blank?
 
@@ -132,7 +151,7 @@ class ContainerRepository < ApplicationRecord
 
   def tags
     strong_memoize(:tags) do
-      if gitlab_api_client.supports_gitlab_api?
+      if migrated_and_can_access_the_gitlab_api?
         result = []
         each_tags_page do |array_of_tags|
           result << array_of_tags
@@ -150,7 +169,7 @@ class ContainerRepository < ApplicationRecord
   end
 
   def each_tags_page(page_size: 100, &block)
-    raise ArgumentError, _('GitLab container registry API not supported') unless gitlab_api_client.supports_gitlab_api?
+    raise ArgumentError, 'not a migrated repository' unless migrated?
     raise ArgumentError, 'block not given' unless block
 
     # dummy uri to initialize the loop
@@ -176,7 +195,7 @@ class ContainerRepository < ApplicationRecord
   end
 
   def tags_page(before: nil, last: nil, sort: nil, name: nil, page_size: 100, referrers: nil, referrer_type: nil)
-    raise ArgumentError, _('GitLab container registry API not supported') unless gitlab_api_client.supports_gitlab_api?
+    raise ArgumentError, 'not a migrated repository' unless migrated?
 
     page = gitlab_api_client.tags(
       self.path,
@@ -294,6 +313,10 @@ class ContainerRepository < ApplicationRecord
   end
 
   private
+
+  def migrated_and_can_access_the_gitlab_api?
+    migrated? && gitlab_api_client.supports_gitlab_api?
+  end
 
   def transform_tags_page(tags_response_body)
     return [] unless tags_response_body
