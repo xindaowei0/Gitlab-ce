@@ -206,7 +206,6 @@ export default {
     async expandWidget() {
       this.isEditing = true;
       await this.$nextTick();
-      this.$refs.startDatePicker.show();
     },
     collapseWidget(event = {}) {
       // This prevents outside directive from treating
@@ -253,10 +252,7 @@ export default {
           >{{ __('Apply') }}</gl-button
         >
       </div>
-      <div
-        v-outside="collapseWidget"
-        class="gl-flex gl-flex-wrap gl-gap-2 gl-pt-2 md:gl-flex-nowrap"
-      >
+      <div v-outside="collapseWidget" class="gl-flex gl-flex-wrap gl-gap-3 gl-pt-2">
         <gl-form-group
           class="gl-m-0"
           :label="$options.i18n.startDate"
@@ -306,7 +302,7 @@ export default {
           {{ startDateValue }}
         </span>
       </p>
-      <p class="gl-m-0 gl-pb-3 gl-pt-1">
+      <p class="gl-m-0 gl-pt-1">
         {{ $options.i18n.dueDate }}:
         <span data-testid="due-date-value" :class="{ 'gl-text-secondary': !dueDate }">
           {{ dueDateValue }}
