@@ -90,7 +90,7 @@ To define a regex pattern for Jira issue keys:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Settings > Integrations**.
-1. Select **Jira**.
+1. Select **Jira issues**.
 1. Go to the **Jira issue matching** section.
 1. In the **Jira issue regex** text box, enter a regex pattern.
 1. Select **Save changes**.
@@ -108,7 +108,7 @@ To define a prefix for Jira issue keys:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Settings > Integrations**.
-1. Select **Jira**.
+1. Select **Jira issues**.
 1. Go to the **Jira issue matching** section.
 1. In the **Jira issue prefix** text box, enter a prefix.
 1. Select **Save changes**.
