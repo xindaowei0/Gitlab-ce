@@ -87,8 +87,8 @@ module QA
       let(:commits) { imported_project.commits(auto_paginate: true, attempts: 3).map { |c| c[:id] } }
       let(:labels) { imported_project.labels(auto_paginate: true, attempts: 3).map { |l| l.except(:id, :description_html) } }
       let(:milestones) { imported_project.milestones(auto_paginate: true, attempts: 3).map { |ms| ms.except(:id, :web_url, :project_id) } }
-      let(:mrs) { fetch_mrs(imported_project, api_client) }
-      let(:issues) { fetch_issues(imported_project, api_client) }
+      let(:mrs) { fetch_mrs(imported_project, api_client, transform_urls: true) }
+      let(:issues) { fetch_issues(imported_project, api_client, transform_urls: true) }
       let(:pipelines) do
         imported_project
           .pipelines(auto_paginate: true, attempts: 3)
@@ -443,7 +443,7 @@ module QA
       #
       # @return [String]
       def source_project_url
-        @source_group_url ||= "#{source_gitlab_address}/#{source_project.full_path}"
+        @source_group_url ||= "#{source_gitlab_address.chomp('/')}/#{source_project.full_path}"
       end
 
       # Imported project url
@@ -452,7 +452,7 @@ module QA
       #
       # @return [String]
       def imported_project_url
-        @imported_group_url ||= "#{Runtime::Scenario.gitlab_address}/#{imported_group.full_path}/#{source_project.path}"
+        @imported_group_url ||= "#{Runtime::Scenario.gitlab_address.chomp('/')}/#{imported_group.full_path}/#{source_project.path}"
       end
 
       # Save json as file
