@@ -1,6 +1,6 @@
 import AccessorUtilities from '~/lib/utils/accessor';
 
-const GL_EMOJI_VERSION = '0.2.0';
+const GL_EMOJI_VERSION = '0.3.0';
 
 const unicodeSupportTestMap = {
   // man, student (emojione does not have any of these yet), http://emojipedia.org/emoji-zwj-sequences/
@@ -25,6 +25,22 @@ const unicodeSupportTestMap = {
     // angel_tone5
     '\u{1F47C}\u{1F3FF}',
   ],
+  // fingerprint, http://emojipedia.org/unicode-9.0/
+  '16.0': '\u{1FAC6}',
+  // head_shaking_horizontally, http://emojipedia.org/unicode-9.0/
+  15.1: '\u{1F642}\u{200D}\u{2194}\u{FE0F}',
+  // shaking_face, http://emojipedia.org/unicode-9.0/
+  '15.0': '\u{1FAE8}',
+  // melting_face, http://emojipedia.org/unicode-9.0/
+  '14.0': '\u{1FAE0}',
+  // lungs, http://emojipedia.org/unicode-9.0/
+  '13.0': '\u{1FAC1}',
+  // yawning_face, http://emojipedia.org/unicode-9.0/
+  '12.0': '\u{1F971}',
+  // smiling_face_with_hearts, http://emojipedia.org/unicode-9.0/
+  '11.0': '\u{1F970}',
+  // face_vomiting, http://emojipedia.org/unicode-9.0/
+  '10.0': '\u{1F92E}',
   // rofl, http://emojipedia.org/unicode-9.0/
   '9.0': '\u{1F923}',
   // metal, http://emojipedia.org/unicode-8.0/
