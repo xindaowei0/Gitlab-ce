@@ -49,6 +49,7 @@ prepare-as-if-foss-env:
       scripts/setup/generate-as-if-foss-env.rb
   script:
     - install_gitlab_gem
+    - cat scripts/setup/generate-as-if-foss-env.rb
     - ruby scripts/setup/generate-as-if-foss-env.rb | tee "${BUILD_ENV}"
   artifacts:
     expire_in: 3 days
@@ -91,6 +92,7 @@ start-as-if-foss:
     ENABLE_COMPILE_STORYBOOK: $ENABLE_COMPILE_STORYBOOK
     ENABLE_COMPILE_TEST_ASSETS: $ENABLE_COMPILE_TEST_ASSETS
     ENABLE_CACHE_ASSETS: $ENABLE_CACHE_ASSETS
+    ENABLE_DB_DOCS_LINT: $ENABLE_DB_DOCS_LINT
     ENABLE_DETECT_TESTS: $ENABLE_DETECT_TESTS
     ENABLE_ESLINT: $ENABLE_ESLINT
     ENABLE_GENERATE_APOLLO_GRAPHQL_SCHEMA: $ENABLE_GENERATE_APOLLO_GRAPHQL_SCHEMA
