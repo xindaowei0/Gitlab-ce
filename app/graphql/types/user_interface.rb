@@ -236,6 +236,16 @@ module Types
       description: 'IDE settings.',
       method: :itself
 
+    field :memberships,
+      resolver: Resolvers::Users::MembershipsResolver,
+      alpha: { milestone: '17.5' },
+      description: 'Memberships of the user.'
+
+    field :membership_counts,
+      resolver: Resolvers::Users::MembershipCountsResolver,
+      alpha: { milestone: '17.5' },
+      description: 'Membership counts'
+
     definition_methods do
       def resolve_type(object, context)
         # in the absence of other information, we cannot tell - just default to

@@ -3,6 +3,10 @@
 class UserPresenter < Gitlab::View::Presenter::Delegated
   presents ::User, as: :user
 
+  def memberships
+    should_be_private? ? [] : user.members
+  end
+
   def group_memberships
     should_be_private? ? GroupMember.none : user.group_members
   end

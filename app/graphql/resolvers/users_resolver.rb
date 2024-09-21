@@ -41,14 +41,22 @@ module Resolvers
       required: false,
       description: 'Return users member of a given group.'
 
-    def resolve(ids: nil, usernames: nil, sort: nil, search: nil, admins: nil, humans: nil, active: nil, group_id: nil)
+    argument :member_role_ids, [::Types::GlobalIDType[::MemberRole]],
+      required: false,
+      description: 'Filter users by member role IDs.'
+
+    argument :access_level_ids, [GraphQL::Types::Int],
+      required: false,
+      description: 'Filter users by access level integers.'
+
+    def resolve(ids: nil, usernames: nil, sort: nil, search: nil, admins: nil, humans: nil, active: nil, group_id: nil, member_role_ids: nil, access_level_ids: nil)
       authorize!(usernames)
 
       group = group_id ? find_authorized_group!(group_id) : nil
 
       ::UsersFinder.new(
         context[:current_user],
-        finder_params(ids, usernames, sort, search, admins, group, humans, active)
+        finder_params(ids, usernames, sort, search, admins, group, humans, active, member_role_ids, access_level_ids)
       ).execute
     end
 
@@ -70,7 +78,7 @@ module Resolvers
 
     private
 
-    def finder_params(ids, usernames, sort, search, admins, group, humans, active)
+    def finder_params(ids, usernames, sort, search, admins, group, humans, active, member_role_ids, access_level_ids)
       params = {}
       params[:sort] = sort if sort
       params[:username] = usernames if usernames
@@ -82,6 +90,8 @@ module Resolvers
       params[:active] = active == true
       params[:without_active] = active == false
       params[:group] = group if group
+      params[:member_role_ids] = member_role_ids if member_role_ids
+      params[:access_levels_ids] = access_level_ids if access_level_ids
       params
     end
 

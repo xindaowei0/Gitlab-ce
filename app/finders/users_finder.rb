@@ -55,6 +55,8 @@ class UsersFinder
     users = by_custom_attributes(users)
     users = by_non_internal(users)
     users = by_without_project_bots(users)
+    users = by_member_role_ids(users)
+    users = by_access_level_ids(users)
 
     order(users)
   end
@@ -178,6 +180,22 @@ class UsersFinder
     return users unless params[:without_project_bots]
 
     users.without_project_bot
+  end
+
+  def by_member_role_ids(users)
+    member_role_ids = params[:member_role_ids]&.map(&:model_id)
+
+    return users unless member_role_ids
+
+    users.joins(:members).where(members: { member_role_id: member_role_ids }).distinct
+  end
+
+  def by_access_level_ids(users)
+    access_level_ids = params[:access_level_ids]
+
+    return users unless access_level_ids
+
+    users.joins(:members).where(members: { access_level: access_level_ids }).distinct
   end
 
   # rubocop: disable CodeReuse/ActiveRecord
