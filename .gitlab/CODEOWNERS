@@ -101,7 +101,7 @@ config/bounded_contexts.yml @fabiopitino @grzesiek @stanhu @cwoolley-gitlab @tku
 /ee/spec/finders/
 /rubocop/rubocop-migrations.yml
 
-[Pipeline configuration] @gl-quality/eng-prod @acunskis @ddavison @mlapierre
+[Pipeline configuration] @gl-quality/eng-prod
 /.gitlab-ci.yml
 /.gitlab/ci/
 /.gitlab/ci/docs.gitlab-ci.yml @gl-quality/eng-prod @gl-docsteam
@@ -1668,11 +1668,3 @@ ee/lib/gitlab/llm/completions/chat.rb
 
 [JH Technical Writer] @jihulab/maintainers/technical-writer
 /jh/doc/
-
-^[Geo]
-/doc/**/geo/ @gitlab-org/geo-team/geo-backend
-/ee/**/geo/ @gitlab-org/geo-team/geo-backend
-/qa/**/geo/ @gitlab-org/geo-team/geo-backend
-geo_* @gitlab-org/geo-team/geo-backend
-app/assets/**/geo_* @zcuddy
-frontend/**/geo_* @zcuddy

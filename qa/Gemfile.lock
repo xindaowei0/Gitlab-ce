@@ -35,6 +35,12 @@ GEM
       tzinfo (~> 2.0)
     addressable (2.8.7)
       public_suffix (>= 2.0.2, < 7.0)
+    airborne (0.3.7)
+      activesupport
+      rack
+      rack-test (>= 1.1.0, < 2.0)
+      rest-client (>= 2.0.2, < 3.0)
+      rspec (~> 3.8)
     allure-rspec (2.25.0)
       allure-ruby-commons (= 2.25.0)
       rspec-core (>= 3.8, < 4)
@@ -304,7 +310,7 @@ GEM
     sawyer (0.9.2)
       addressable (>= 2.3.5)
       faraday (>= 0.17.3, < 3)
-    selenium-webdriver (4.25.0)
+    selenium-webdriver (4.24.0)
       base64 (~> 0.2)
       logger (~> 1.4)
       rexml (~> 3.2, >= 3.2.5)
@@ -359,6 +365,7 @@ PLATFORMS
 
 DEPENDENCIES
   activesupport (~> 7.0.8.4)
+  airborne (~> 0.3.7)
   allure-rspec (~> 2.25.0)
   capybara (~> 3.40.0)
   capybara-screenshot (~> 1.0.26)
@@ -389,7 +396,7 @@ DEPENDENCIES
   rspec-parameterized (~> 1.0.2)
   rspec_junit_formatter (~> 0.6.0)
   ruby-debug-ide (~> 0.7.3)
-  selenium-webdriver (= 4.25.0)
+  selenium-webdriver (= 4.24.0)
   slack-notifier (~> 2.4)
   terminal-table (~> 3.0.2)
   warning (~> 1.4)

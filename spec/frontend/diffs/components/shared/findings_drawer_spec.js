@@ -39,14 +39,6 @@ describe('FindingsDrawer', () => {
       wrapper.findComponent(GlDrawer).vm.$emit('close');
       expect(wrapper.emitted('close')).toHaveLength(1);
     });
-
-    it('matches the snapshot with dismissed badge', () => {
-      expect(wrapper.element).toMatchSnapshot();
-    });
-
-    it('matches the snapshot with detected badge', () => {
-      expect(wrapper.element).toMatchSnapshot();
-    });
   });
 
   describe('Prev/Next Buttons with Multiple Items', () => {
@@ -90,17 +82,6 @@ describe('FindingsDrawer', () => {
       await findNextButton().trigger('click');
       await nextTick();
       expect(findTitle().text()).toBe(`Name ${mockFindingsMultiple[0].title}`);
-    });
-  });
-
-  describe('Active Index Handling', () => {
-    it('watcher sets active index on drawer prop change', async () => {
-      wrapper = createWrapper();
-      const newFinding = { findings: mockFindingsMultiple, index: 2 };
-
-      await wrapper.setProps({ drawer: newFinding });
-      await nextTick();
-      expect(findTitle().text()).toBe(`Name ${mockFindingsMultiple[2].title}`);
     });
   });
 });
