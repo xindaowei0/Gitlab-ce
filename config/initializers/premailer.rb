@@ -8,5 +8,21 @@ Premailer::Rails.config.merge!(
   remove_ids: false,
   remove_scripts: false,
   output_encoding: 'US-ASCII',
-  strategies: ::Rails.env.production? ? [:asset_pipeline] : [:asset_pipeline, :network]
+  strategies: ::Rails.env.production? ? [:asset_pipeline] : [:asset_pipeline, :vite]
 )
+
+class Premailer
+  module Rails
+    module CSSHelper
+      class << self
+        private
+
+        def find_strategy(key)
+          return Gitlab::Premailer::ViteLoader if key == :vite
+
+          super
+        end
+      end
+    end
+  end
+end
