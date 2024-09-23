@@ -8,7 +8,7 @@ import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import WorkItemParent from '~/work_items/components/work_item_parent.vue';
 import WorkItemSidebarDropdownWidget from '~/work_items/components/shared/work_item_sidebar_dropdown_widget.vue';
 import { updateParent } from '~/work_items/graphql/cache_utils';
-import updateWorkItemMutation from '~/work_items/graphql/update_parent.mutation.graphql';
+import updateWorkItemMutation from '~/work_items/graphql/update_work_item.mutation.graphql';
 import groupWorkItemsQuery from '~/work_items/graphql/group_work_items.query.graphql';
 import projectWorkItemsQuery from '~/work_items/graphql/project_work_items.query.graphql';
 import workItemsByReferencesQuery from '~/work_items/graphql/work_items_by_references.query.graphql';
@@ -18,8 +18,7 @@ import { WORK_ITEM_TYPE_ENUM_OBJECTIVE } from '~/work_items/constants';
 import {
   availableObjectivesResponse,
   mockParentWidgetResponse,
-  mockAncestorWidgetResponse,
-  mockEmptyAncestorWidgetResponse,
+  updateWorkItemMutationResponseFactory,
   searchedObjectiveResponse,
   updateWorkItemMutationErrorResponse,
   mockworkItemReferenceQueryResponse,
@@ -55,7 +54,7 @@ describe('WorkItemParent component', () => {
 
   const successUpdateWorkItemMutationHandler = jest
     .fn()
-    .mockResolvedValue(mockAncestorWidgetResponse);
+    .mockResolvedValue(updateWorkItemMutationResponseFactory({ parent: mockParentWidgetResponse }));
 
   const showDropdown = () => {
     findSidebarDropdownWidget().vm.$emit('dropdownShown');
@@ -158,7 +157,7 @@ describe('WorkItemParent component', () => {
     });
 
     it('shows loading icon when unassign is clicked', async () => {
-      createComponent({ parent: mockEmptyAncestorWidgetResponse });
+      createComponent({ parent: mockParentWidgetResponse });
       showDropdown();
 
       await waitForPromises();
@@ -388,7 +387,7 @@ describe('WorkItemParent component', () => {
     it('calls mutation when item is unassigned', async () => {
       const unAssignParentWorkItemMutationHandler = jest
         .fn()
-        .mockResolvedValue(mockEmptyAncestorWidgetResponse);
+        .mockResolvedValue(updateWorkItemMutationResponseFactory({ parent: null }));
       createComponent({
         parent: {
           iid: '1',

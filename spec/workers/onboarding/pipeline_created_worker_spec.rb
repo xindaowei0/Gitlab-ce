@@ -3,7 +3,11 @@
 require 'spec_helper'
 
 RSpec.describe Onboarding::PipelineCreatedWorker, '#perform', feature_category: :onboarding do
-  specify do
-    expect { described_class.new.perform(non_existing_record_id) }.not_to raise_error
+  let_it_be(:ci_pipeline) { create(:ci_pipeline) }
+
+  it_behaves_like 'does not record an onboarding progress action' do
+    let(:namespace) { ci_pipeline.project.namespace }
+
+    subject { described_class.new.perform(ci_pipeline.project.namespace_id) }
   end
 end
