@@ -45,6 +45,7 @@ class RegistrationsController < Devise::RegistrationsController
         track_error(new_user)
       end
     end
+
     # Devise sets a flash message on both successful & failed signups,
     # but we only want to show a message if the resource is blocked by a pending approval.
     flash[:notice] = nil unless allow_flash_content?(resource)
@@ -234,8 +235,7 @@ class RegistrationsController < Devise::RegistrationsController
   def resource
     @resource ||= Users::RegistrationsBuildService
                     .new(current_user, sign_up_params.merge({ skip_confirmation: skip_confirmation?,
-                                                              preferred_language: preferred_language,
-                                                              organization_id: Current.organization_id }))
+                                                              preferred_language: preferred_language }))
                     .execute
   end
 
@@ -295,7 +295,7 @@ class RegistrationsController < Devise::RegistrationsController
 
     return unless member
 
-    Gitlab::Tracking.event(self.class.name, 'accepted', label: 'invite_email', user: resource)
+    Gitlab::Tracking.event(self.class.name, 'accepted', label: 'invite_email', property: member.id.to_s, user: resource)
   end
 
   def context_user

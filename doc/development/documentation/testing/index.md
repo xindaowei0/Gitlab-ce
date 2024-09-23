@@ -217,18 +217,8 @@ synchronized to the other projects. In each of the [supported projects](#support
    ```shell
    # Copy markdownlint configuration file
    cp ../gitlab/.markdownlint-cli2.yaml .
-   # Remove existing Vale configuration in case some rules have been removed from the GitLab project
-   rm -r docs/.vale/gitlab
-   # Copy gitlab_base Vale configuration files for a project with documentation stored in 'docs' directory
-   cp -r ../gitlab/doc/.vale/gitlab_base docs/.vale
-   ```
-
-1. If updating `gitlab-runner`, `gitlab-omnibus`, `charts/gitlab`, or `gitlab-operator`, also copy the `gitlab-docs`
-   Vale configuration from the `gitlab` project. For example, in the root directory of the project, run:
-
-   ```shell
-   # Copy gitlab-docs Vale configuration files for a project with documentation stored in 'docs' directory
-   cp -r ../gitlab/doc/.vale/gitlab_docs docs/.vale
+   # Copy Vale configuration files for a project with documentation stored in 'docs' directory
+   cp -r ../gitlab/doc/.vale docs
    ```
 
 1. Review the diff created for `.markdownlint-cli2.yaml`. For example, run:
@@ -364,7 +354,7 @@ We also run some documentation tests in the:
   <https://gitlab.com/gitlab-org/gitlab-development-kit/-/blob/main/.gitlab/ci/test.gitlab-ci.yml>.
 - Gitaly project: <https://gitlab.com/gitlab-org/gitaly/-/blob/master/.gitlab-ci.yml>.
 - GitLab Duo Plugin for JetBrains: <https://gitlab.com/gitlab-org/editor-extensions/gitlab-jetbrains-plugin/-/blob/main/.gitlab-ci.yml>
-- GitLab Workflow extension for VS Code project: <https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/blob/main/.gitlab-ci.yml>.
+- GitLab VS Code Extension project: <https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/blob/main/.gitlab-ci.yml>.
 - GitLab Plugin for Neovim project: <https://gitlab.com/gitlab-org/editor-extensions/gitlab.vim/-/blob/main/.gitlab-ci.yml>.
 - GitLab Language Server project: <https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/blob/main/.gitlab-ci.yml>.
 - GitLab Extension for Visual Studio project: <https://gitlab.com/gitlab-org/editor-extensions/gitlab-visual-studio-extension/-/blob/main/.gitlab-ci.yml>.

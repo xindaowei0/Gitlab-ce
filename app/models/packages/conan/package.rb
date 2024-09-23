@@ -5,9 +5,9 @@ module Packages
     class Package < Packages::Package
       self.allow_legacy_sti_class = true
 
-      has_one :conan_metadatum, inverse_of: :package, class_name: 'Packages::Conan::Metadatum'
+      INSTALLABLE_STATUSES = %i[default hidden].freeze
 
-      has_many :conan_recipe_revisions, inverse_of: :package, class_name: 'Packages::Conan::RecipeRevision'
+      has_one :conan_metadatum, inverse_of: :package, class_name: 'Packages::Conan::Metadatum'
 
       accepts_nested_attributes_for :conan_metadatum
 

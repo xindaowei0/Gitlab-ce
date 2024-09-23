@@ -347,7 +347,7 @@ RSpec.describe 'GFM autocomplete', :js, feature_category: :team_planning do
       it 'suggests objects correctly' do
         fill_in 'Comment', with: object.class.reference_prefix
 
-        find_autocomplete_menu.find('li', text: object.title).click
+        find_autocomplete_menu.find('li').click
 
         expect(find_field('Comment').value).to have_text(expected_body)
       end
