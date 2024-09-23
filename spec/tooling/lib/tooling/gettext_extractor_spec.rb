@@ -43,7 +43,13 @@ RSpec.describe Tooling::GettextExtractor, feature_category: :tooling do
     allow(Open3).to receive(:capture2)
                        .with("node scripts/frontend/extract_gettext_all.js --all")
                        .and_return([
-                         '{"example.js": [ ["JS"], ["All"], ["Mango\u0000Mangoes"], ["Context|D"], ["All2"] ] }',
+                         '{"example.js": [
+                            ["JS", "example.js:1"],
+                            ["All", "example.js:2"],
+                            ["Mango\u0000Mangoes", "example.js:3"],
+                            ["Context|D", "example.js:4"],
+                            ["All2", "example.js:5"]
+                          ]}',
                          status
                        ])
   end
@@ -119,53 +125,73 @@ RSpec.describe Tooling::GettextExtractor, feature_category: :tooling do
         "Content-Transfer-Encoding: 8bit\\n"
         "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\\n"
 
+        #: https://gitlab.com/gitlab-org/gitlab/-/blame/master#{files[:rb_file]}#L1
+        #: https://gitlab.com/gitlab-org/gitlab/-/blame/master#{files[:haml_file]}#L1
+        #: https://gitlab.com/gitlab-org/gitlab/-/blame/master#{files[:erb_file]}#L1
+        #: https://gitlab.com/gitlab-org/gitlab/-/blame/master/example.js#L2
         msgid "All"
         msgstr ""
 
+        #: https://gitlab.com/gitlab-org/gitlab/-/blame/master#{files[:rb_file]}#L1
+        #: https://gitlab.com/gitlab-org/gitlab/-/blame/master#{files[:haml_file]}#L1
+        #: https://gitlab.com/gitlab-org/gitlab/-/blame/master#{files[:erb_file]}#L1
+        #: https://gitlab.com/gitlab-org/gitlab/-/blame/master/example.js#L5
         msgid "All2"
         msgstr ""
 
+        #: https://gitlab.com/gitlab-org/gitlab/-/blame/master#{files[:rb_file]}#L1
         msgid "Apple"
         msgid_plural "Apples"
         msgstr[0] ""
         msgstr[1] ""
 
+        #: https://gitlab.com/gitlab-org/gitlab/-/blame/master#{files[:haml_file]}#L1
         msgid "Cabbage"
         msgid_plural "Cabbages"
         msgstr[0] ""
         msgstr[1] ""
 
+        #: https://gitlab.com/gitlab-org/gitlab/-/blame/master#{files[:rb_file]}#L1
         msgid "Context|A"
         msgstr ""
 
+        #: https://gitlab.com/gitlab-org/gitlab/-/blame/master#{files[:erb_file]}#L1
         msgid "Context|B"
         msgstr ""
 
+        #: https://gitlab.com/gitlab-org/gitlab/-/blame/master#{files[:haml_file]}#L1
         msgid "Context|C"
         msgstr ""
 
+        #: https://gitlab.com/gitlab-org/gitlab/-/blame/master/example.js#L4
         msgid "Context|D"
         msgstr ""
 
+        #: https://gitlab.com/gitlab-org/gitlab/-/blame/master#{files[:erb_file]}#L1
         msgid "ERB"
         msgstr ""
 
+        #: https://gitlab.com/gitlab-org/gitlab/-/blame/master#{files[:haml_file]}#L1
         msgid "HAML"
         msgstr ""
 
+        #: https://gitlab.com/gitlab-org/gitlab/-/blame/master/example.js#L1
         msgid "JS"
         msgstr ""
 
+        #: https://gitlab.com/gitlab-org/gitlab/-/blame/master/example.js#L3
         msgid "Mango"
         msgid_plural "Mangoes"
         msgstr[0] ""
         msgstr[1] ""
 
+        #: https://gitlab.com/gitlab-org/gitlab/-/blame/master#{files[:erb_file]}#L1
         msgid "Pear"
         msgid_plural "Pears"
         msgstr[0] ""
         msgstr[1] ""
 
+        #: https://gitlab.com/gitlab-org/gitlab/-/blame/master#{files[:rb_file]}#L1
         msgid "RB"
         msgstr ""
       POT_FILE

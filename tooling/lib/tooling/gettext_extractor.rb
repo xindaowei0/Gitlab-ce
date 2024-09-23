@@ -9,6 +9,53 @@ require 'gettext/tools/parser/ruby'
 require 'json'
 require 'open3'
 
+module GetText
+  class POEntry
+    class Formatter
+      def make_reference_link(reference)
+        reference_parts = reference.sub(%r{.*/gitlab-development-kit/gitlab/}, '').split(':')
+        reference_parts[0] = reference_parts[0].delete_prefix('/') if reference_parts[0].start_with?('/')
+        "https://gitlab.com/gitlab-org/gitlab/-/blame/master/#{reference_parts[0]}#L#{reference_parts[1]}"
+      end
+
+      def format_reference_comment
+        formatted_reference = +''
+        # Limits the number of references to 20 as some strings are used several hundred times
+        max_reference_length = 20
+        if @options[:use_one_line_per_reference]
+          @entry.references&.each_with_index do |reference, index|
+            break if index >= max_reference_length
+
+            formatted_reference << "#{REFERENCE_COMMENT_MARK} #{make_reference_link(reference)}\n"
+          end
+        else
+          max_line_width = @options[:max_line_width]
+          if !@entry.references.nil? && !@entry.references.empty?
+            formatted_reference << REFERENCE_COMMENT_MARK
+            line_width = 2
+            @entry.references&.each_with_index do |reference, index|
+              break if index >= max_reference_length
+
+              if max_line_width > 0 &&
+                  line_width + reference.size > max_line_width
+                formatted_reference << "\n"
+                formatted_reference << "#{REFERENCE_COMMENT_MARK} #{make_reference_link(reference)}"
+                line_width = 3 + reference.size
+              else
+                formatted_reference << " #{make_reference_link(reference)}"
+                line_width += 1 + reference.size
+              end
+            end
+            formatted_reference << "\n"
+          end
+        end
+
+        formatted_reference
+      end
+    end
+  end
+end
+
 module Tooling
   class GettextExtractor < GetText::Tools::XGetText
     class HamlParser < GetText::RubyParser
@@ -35,7 +82,9 @@ module Tooling
         # No line breaks within a message
         max_line_width: -1,
         # Do not print references to files
-        include_reference_comment: false
+        include_reference_comment: true,
+        # Print one line per reference
+        use_one_line_per_reference: true
       }
     end
 
