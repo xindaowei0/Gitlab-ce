@@ -1,7 +1,6 @@
 <script>
 import { visitUrl } from '~/lib/utils/url_utility';
 import CreateWorkItem from '../components/create_work_item.vue';
-import { ROUTES } from '../constants';
 
 export default {
   name: 'CreateWorkItemPage',
@@ -10,11 +9,7 @@ export default {
   },
   methods: {
     workItemCreated(workItem) {
-      if (this.$router) {
-        this.$router.push({ name: ROUTES.workItem, params: { iid: workItem.iid } });
-      } else {
-        visitUrl(workItem.webUrl);
-      }
+      visitUrl(workItem.webUrl);
     },
     handleCancelClick() {
       this.$router.go(-1);

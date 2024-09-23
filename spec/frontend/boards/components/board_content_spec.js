@@ -65,7 +65,6 @@ describe('BoardContent', () => {
         boardLists: mockListsById,
         listQueryVariables,
         addColumnFormVisible: false,
-        useWorkItemDrawer: workItemDrawerEnabled,
         ...props,
       },
       provide: {
@@ -77,6 +76,9 @@ describe('BoardContent', () => {
         isGroupBoard: true,
         disabled: false,
         fullPath: 'project-path',
+        glFeatures: {
+          issuesListDrawer: workItemDrawerEnabled,
+        },
       },
       stubs: {
         BoardContentSidebar: stubComponent(BoardContentSidebar, {
@@ -249,10 +251,6 @@ describe('BoardContent', () => {
   describe('when work item drawer is enabled', () => {
     beforeEach(() => {
       createComponent({ workItemDrawerEnabled: true });
-    });
-
-    it('does not render board sidebar', () => {
-      expect(wrapper.findComponent(BoardContentSidebar).exists()).toBe(false);
     });
 
     it('renders board drawer wrapper', () => {
