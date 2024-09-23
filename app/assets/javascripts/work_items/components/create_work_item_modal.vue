@@ -152,14 +152,7 @@ export default {
         action: {
           text: __('View details'),
           onClick: () => {
-            if (
-              this.$router &&
-              this.$router.options.routes.some((route) => route.name === 'workItem')
-            ) {
-              this.$router.push({ name: 'workItem', params: { iid: workItem.iid } });
-            } else {
-              visitUrl(workItem.webUrl);
-            }
+            visitUrl(workItem.webUrl);
           },
         },
       });
