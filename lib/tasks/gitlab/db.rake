@@ -519,6 +519,7 @@ namespace :gitlab do
         inconsistencies.each do |inconsistency|
           puts inconsistency.display
         end
+        logger.info "This task is a diagnostic tool to be used under the guidance of GitLab Support. You should not use the task for routine checks as database inconsistencies might be expected."
       end
     end
 
