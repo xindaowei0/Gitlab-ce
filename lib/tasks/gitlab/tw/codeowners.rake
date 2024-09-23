@@ -18,7 +18,6 @@ namespace :tw do
       end
     end
 
-    # For groups without an assigned TW, comment out the line.
     CODE_OWNER_RULES = [
       # CodeOwnerRule.new('Activation', ''),
       # CodeOwnerRule.new('Acquisition', ''),
@@ -47,23 +46,22 @@ namespace :tw do
       CodeOwnerRule.new('Dynamic Analysis', '@rdickenson @phillipwells'),
       CodeOwnerRule.new('Editor Extensions', '@aqualls'),
       CodeOwnerRule.new('Environments', '@phillipwells'),
+      CodeOwnerRule.new('Foundations', '@sselhorn'),
       # CodeOwnerRule.new('Fulfillment Platform', ''),
       CodeOwnerRule.new('Fuzz Testing', '@rdickenson'),
       CodeOwnerRule.new('Geo', '@axil'),
       CodeOwnerRule.new('Gitaly', '@eread'),
       CodeOwnerRule.new('GitLab Dedicated', '@lyspin'),
       CodeOwnerRule.new('Global Search', '@ashrafkhamis'),
-      CodeOwnerRule.new('Remote Development', '@ashrafkhamis'),
+      CodeOwnerRule.new('IDE', '@ashrafkhamis'),
       CodeOwnerRule.new('Import and Integrate', '@eread'),
       CodeOwnerRule.new('Infrastructure', '@sselhorn'),
-      CodeOwnerRule.new('Knowledge', '@msedlakjakubowski'),
+      # CodeOwnerRule.new('Knowledge', ''),
       CodeOwnerRule.new('MLOps', '@sselhorn @jglassman1 @fneill'),
-      # CodeOwnerRule.new('Mobile Devops', ''),
       # CodeOwnerRule.new('Observability', ''),
       CodeOwnerRule.new('Optimize', '@lciutacu'),
       CodeOwnerRule.new('Organization', '@lciutacu'),
       CodeOwnerRule.new('Package Registry', '@phillipwells'),
-      CodeOwnerRule.new('Personal Productivity', '@sselhorn'),
       CodeOwnerRule.new('Pipeline Authoring', '@marcel.amirault @lyspin'),
       CodeOwnerRule.new('Pipeline Execution', '@marcel.amirault @lyspin'),
       CodeOwnerRule.new('Pipeline Security', '@marcel.amirault'),
@@ -78,7 +76,7 @@ namespace :tw do
       CodeOwnerRule.new('Security Policies', '@rdickenson'),
       CodeOwnerRule.new('Secret Detection', '@rdickenson'),
       CodeOwnerRule.new('Solutions Architecture', '@jfullam @brianwald @Darwinjs'),
-      CodeOwnerRule.new('Source Code', '@brendan777'),
+      CodeOwnerRule.new('Source Code', '@msedlakjakubowski'),
       CodeOwnerRule.new('Static Analysis', '@rdickenson @phillipwells'),
       # CodeOwnerRule.new('Subscription Management', ''),
       CodeOwnerRule.new('Tenant Scale', '@lciutacu'),
@@ -92,7 +90,6 @@ namespace :tw do
 
     CONTRIBUTOR_DOCS_PATH = '/doc/development/'
     CONTRIBUTOR_DOCS_CODE_OWNER_RULES = [
-      CodeOwnerRule.new('AI Framework', '@gitlab-org/ai-powered'),
       CodeOwnerRule.new('Analytics Instrumentation',
         '@gitlab-org/analytics-section/product-analytics/engineers/frontend ' \
         '@gitlab-org/analytics-section/analytics-instrumentation/engineers'),
@@ -106,10 +103,10 @@ namespace :tw do
       CodeOwnerRule.new('Distribution', '@gitlab-org/distribution'),
       CodeOwnerRule.new('Documentation Guidelines', '@sselhorn'),
       CodeOwnerRule.new('Engineering Productivity', '@gl-quality/eng-prod'),
-      CodeOwnerRule.new('Personal Productivity', '@gitlab-org/foundations/engineering'),
+      CodeOwnerRule.new('Foundations', '@gitlab-org/manage/foundations/engineering'),
       CodeOwnerRule.new('Gitaly', '@proglottis @toon'),
       CodeOwnerRule.new('Global Search', '@gitlab-org/search-team/migration-maintainers'),
-      CodeOwnerRule.new('Remote Development',
+      CodeOwnerRule.new('IDE',
         '@gitlab-org/maintainers/remote-development/backend @gitlab-org/maintainers/remote-development/frontend'),
       CodeOwnerRule.new('Pipeline Authoring', '@gitlab-org/maintainers/cicd-verify'),
       CodeOwnerRule.new('Pipeline Execution', '@gitlab-org/maintainers/cicd-verify'),

@@ -420,10 +420,7 @@ export const mockStore = {
     flags: {},
     ref: {},
   },
-  pipelineIid: 23,
   targetBranch: 'target-branch',
-  sourceProjectFullPath: '/group1/project2',
-  targetProjectFullPath: '/group2/project2',
   sourceBranch: 'source-branch',
   sourceBranchLink: 'source-branch-link',
   deployments: [
@@ -456,6 +453,7 @@ export const mockStore = {
   targetProjectId: 1,
   iid: 1,
   retargeted: false,
+  detatchedPipeline: 'DETATCHED',
 };
 
 export const mockMergePipeline = {

@@ -29,9 +29,16 @@
   }
 }
 
-// doorkeeper-authorize refers to an element rendered by 'doorkeeper' gem, do not remove unless removing doorkeeper gem
 .doorkeeper-authorize {
   max-width: px-to-rem(500px);
+}
+
+.deploy-freeze-table {
+  @media(max-width: map-get($grid-breakpoints, lg)-1) {
+    .truncated-container {
+      justify-content: flex-end;
+    }
+  }
 }
 
 .settings-section::after {
@@ -42,7 +49,7 @@
 
 .settings-section,
 .settings-section-no-bottom ~ .settings-section {
-  padding-top: 0 !important;
+  padding-top: 0;
 }
 
 // Fix for sticky header when there is no search bar.
@@ -59,7 +66,7 @@
 }
 
 .settings-section-no-bottom::after {
-  padding-bottom: 0 !important;
+  padding-bottom: 0;
 
   @include media-breakpoint-up(sm) {
     padding-bottom: $gl-spacing-scale-5;

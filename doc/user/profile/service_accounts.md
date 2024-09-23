@@ -15,7 +15,7 @@ user.
 
 A service account:
 
-- Does not use a licensed seat, but is not available on [trial versions](https://gitlab.com/-/trial_registrations/new?glm_source=docs.gitlab.com?&glm_content=free-user-limit-faq/ee/user/free_user_limit.html) on GitLab.com. It is available on trial versions on GitLab self-managed.
+- Does not use a licensed seat, but is not available on [trial versions](https://gitlab.com/-/trial_registrations/new?glm_source=docs.gitlab.com?&glm_content=free-user-limit-faq/ee/user/free_user_limit.html).
 - Is not a:
   - Billable user.
   - Bot user.
@@ -29,13 +29,6 @@ You can authenticate as a service account with a [personal access token](persona
 Service account users with a personal access token have the same abilities as a standard user.
 This includes interacting with [registries](../packages/index.md) and using the personal access
 token for [Git operations](personal_access_tokens.md#clone-repository-using-personal-access-token).
-
-[Rate limits](../../security/rate_limits.md) apply to service accounts:
-
-- On GitLab.com, there are [GitLab.com-specific rate limits](../gitlab_com/index.md#gitlabcom-specific-rate-limits).
-- On self-managed GitLab and GitLab Dedicated, there are both:
-  - [Configurable rate limits](../../security/rate_limits.md#configurable-limits).
-  - [Non-configurable rate limits](../../security/rate_limits.md#non-configurable-limits).
 
 ## Create a service account
 
@@ -54,18 +47,18 @@ Prerequisites:
 
 - You must have the Owner role in a top-level group.
 
-1. [Create a service account](../../api/group_service_accounts.md#create-a-service-account-user).
+1. [Create a service account](../../api/groups.md#create-service-account-user).
 
    This service account is associated only with your top-level group.
 
-1. [List all service account users](../../api/group_service_accounts.md#list-service-account-users).
+1. [List all service account users](../../api/groups.md#list-service-account-users).
 
-1. [Create a personal access token](../../api/group_service_accounts.md#create-a-personal-access-token-for-a-service-account-user)
+1. [Create a personal access token](../../api/groups.md#create-personal-access-token-for-service-account-user)
    for the service account user.
 
    You define the scopes for the service account by [setting the scopes for the personal access token](personal_access_tokens.md#personal-access-token-scopes).
 
-   Optional. You can [create a personal access token with no expiry date](personal_access_tokens.md#access-token-expiration).
+   Optional. You can [create a personal access token with no expiry date](personal_access_tokens.md#when-personal-access-tokens-expire).
 
    The response includes the personal access token value.
 
@@ -78,19 +71,19 @@ Prerequisites:
 
 - You must be an administrator for your self-managed instance.
 
-1. [Create a service account](../../api/user_service_accounts.md#create-a-service-account-user).
+1. [Create a service account](../../api/users.md#create-service-account-user).
 
    This service account is associated with the entire instance, not a specific group
    or project in the instance.
 
-1. [List all service account users](../../api/user_service_accounts.md#list-all-service-account-users).
+1. [List all service account users](../../api/users.md#list-service-account-users).
 
-1. [Create a personal access token](../../api/user_tokens.md#create-a-personal-access-token)
+1. [Create a personal access token](../../api/users.md#create-a-personal-access-token)
    for the service account user.
 
    You define the scopes for the service account by [setting the scopes for the personal access token](personal_access_tokens.md#personal-access-token-scopes).
 
-   Optional. You can [create a personal access token with no expiry date](personal_access_tokens.md#access-token-expiration).
+   Optional. You can [create a personal access token with no expiry date](personal_access_tokens.md#when-personal-access-tokens-expire).
 
    The response includes the personal access token value.
 
@@ -144,7 +137,7 @@ Prerequisites:
 - For GitLab.com, you must have the Owner role in a top-level group.
 - For self-managed GitLab, you must be an administrator for your self-managed instance.
 
-Use the groups API to [rotate the personal access token](../../api/group_service_accounts.md#rotate-a-personal-access-token-for-a-service-account-user) for a service account user.
+Use the groups API to [rotate the personal access token](../../api/groups.md#rotate-a-personal-access-token-for-service-account-user) for a service account user.
 
 ### Revoke a personal access token
 
@@ -165,7 +158,7 @@ Prerequisites:
 
 - You must have the Owner role in a top-level group.
 
-To delete a service account, [use the service accounts API to delete the service account user](../../api/group_service_accounts.md#delete-a-service-account-user).
+To delete a service account, [use the groups API to delete the service account user](../../api/groups.md#delete-service-account-user).
 
 #### Self-managed GitLab
 
@@ -173,7 +166,7 @@ Prerequisites:
 
 - You must be an administrator for the instance the service account is associated with.
 
-To delete a service account, [use the users API to delete the service account user](../../api/users.md#delete-a-user).
+To delete a service account, [use the users API to delete the service account user](../../api/users.md#user-deletion).
 
 ### Disable a service account
 
@@ -197,4 +190,4 @@ If you are not an administrator for the instance or group a service account is a
 - [Associated records](account/delete_account.md#associated-records)
 - [Project access tokens - bot users](../project/settings/project_access_tokens.md#bot-users-for-projects)
 - [Group access tokens - bot users](../group/settings/group_access_tokens.md#bot-users-for-groups)
-- [Internal users](../../administration/internal_users.md#internal-users)
+- [Internal users](../../development/internal_users.md#internal-users)

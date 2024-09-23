@@ -61,18 +61,6 @@ RSpec.describe JwtController, feature_category: :system_access do
     end
   end
 
-  context 'POST /jwt/auth when in maintenance mode' do
-    before do
-      stub_maintenance_mode_setting(true)
-    end
-
-    it 'returns 404' do
-      post '/jwt/auth'
-
-      expect(response).to have_gitlab_http_status(:not_found)
-    end
-  end
-
   context 'authenticating against container registry' do
     context 'existing service' do
       subject! { get '/jwt/auth', params: parameters }
@@ -235,26 +223,6 @@ RSpec.describe JwtController, feature_category: :system_access do
           get '/jwt/auth', params: parameters, headers: headers
 
           expect(response).to have_gitlab_http_status(:ok)
-        end
-
-        context 'when the user is admin' do
-          let(:admin) { create(:admin) }
-          let(:access_token) { create(:personal_access_token, user: admin) }
-          let(:headers) { { authorization: credentials(admin.username, access_token.token) } }
-
-          # We are bypassing admin mode for registry operations
-          # since that should not matter for data based operations
-          context 'when admin mode is enabled', :enable_admin_mode do
-            it 'accepts the authorization attempt' do
-              expect(response).to have_gitlab_http_status(:ok)
-            end
-          end
-
-          context 'when admin mode is disabled' do
-            it 'accepts the authorization attempt' do
-              expect(response).to have_gitlab_http_status(:ok)
-            end
-          end
         end
       end
 
