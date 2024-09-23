@@ -4,43 +4,6 @@ group: Static Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
-<style>
-table.sast-table tr:nth-child(even) {
-    background-color: transparent;
-}
-
-table.sast-table td {
-    border-left: 1px solid #dbdbdb;
-    border-right: 1px solid #dbdbdb;
-    border-bottom: 1px solid #dbdbdb;
-}
-
-table.sast-table tr td:first-child {
-    border-left: 0;
-}
-
-table.sast-table tr td:last-child {
-    border-right: 0;
-}
-
-table.sast-table ul {
-    font-size: 1em;
-    list-style-type: none;
-    padding-left: 0px;
-    margin-bottom: 0px;
-}
-
-table.no-vertical-table-lines td {
-    border-left: none;
-    border-right: none;
-    border-bottom: 1px solid #f0f0f0;
-}
-
-table.no-vertical-table-lines tr {
-    border-top: none;
-}
-</style>
-
 # Static Application Security Testing (SAST)
 
 DETAILS:
@@ -97,29 +60,23 @@ For more information about our plans for language support in SAST, see the [cate
 | Language / framework         | [Analyzer](analyzers.md) used for scanning                                                                                                | Minimum supported GitLab version  |
 |------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------|
 | .NET (all versions, C# only) | [Semgrep](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) with [GitLab-managed rules](rules.md#semgrep-based-analyzer) | 15.4                              |
-| .NET (all versions, C# only) | [Advanced SAST](gitlab_advanced_sast.md)                                      | 17.3                              |
 | Apex (Salesforce)            | [PMD](https://gitlab.com/gitlab-org/security-products/analyzers/pmd-apex)                                                                 | 12.1                              |
 | C                            | [Semgrep](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) with [GitLab-managed rules](rules.md#semgrep-based-analyzer) | 14.2                              |
 | C/C++                        | [Semgrep](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) with [GitLab-managed rules](rules.md#semgrep-based-analyzer) | 16.11                             |
 | Elixir (Phoenix)             | [Sobelow](https://gitlab.com/gitlab-org/security-products/analyzers/sobelow)                                                              | 11.1                              |
 | Go                           | [Semgrep](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) with [GitLab-managed rules](rules.md#semgrep-based-analyzer) | 14.4                              |
-| Go                           | [Advanced SAST](gitlab_advanced_sast.md)                                      | 17.3                              |
 | Groovy<sup>1</sup>           | [SpotBugs](https://gitlab.com/gitlab-org/security-products/analyzers/spotbugs) with the find-sec-bugs plugin                              | 11.3 (Gradle) & 11.9 (Maven, SBT) |
 | Helm Charts                  | [Kubesec](https://gitlab.com/gitlab-org/security-products/analyzers/kubesec)                                                              | 13.1                              |
 | Java (any build system)      | [Semgrep](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) with [GitLab-managed rules](rules.md#semgrep-based-analyzer) | 14.10                             |
 | Java (Android)               | [Semgrep](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) with [GitLab-managed rules](rules.md#semgrep-based-analyzer) | 16.11                             |
-| Java (any build system)      | [Advanced SAST](gitlab_advanced_sast.md)                                      | 17.3                              |
 | JavaScript                   | [Semgrep](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) with [GitLab-managed rules](rules.md#semgrep-based-analyzer) | 13.10                             |
-| JavaScript                   | [Advanced SAST](gitlab_advanced_sast.md)                                      | 17.3                              |
 | Kotlin (Android)             | [Semgrep](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) with [GitLab-managed rules](rules.md#semgrep-based-analyzer) | 16.11                             |
 | Kotlin (General)<sup>1</sup> | [Semgrep](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) with [GitLab-managed rules](rules.md#semgrep-based-analyzer) | 16.11                             |
 | Kubernetes manifests         | [Kubesec](https://gitlab.com/gitlab-org/security-products/analyzers/kubesec)                                                              | 12.6                              |
 | Node.js                      | [Semgrep](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) with [GitLab-managed rules](rules.md#semgrep-based-analyzer) | 16.11                             |
-| Node.js                      | [Advanced SAST](gitlab_advanced_sast.md)                                      | 17.3                              |
 | Objective-C (iOS)            | [Semgrep](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) with [GitLab-managed rules](rules.md#semgrep-based-analyzer) | 16.11                             |
 | PHP                          | [Semgrep](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) with [GitLab-managed rules](rules.md#semgrep-based-analyzer) | 16.11                             |
 | Python                       | [Semgrep](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) with [GitLab-managed rules](rules.md#semgrep-based-analyzer) | 13.9                              |
-| Python                       | [Advanced SAST](gitlab_advanced_sast.md)                                      | 17.3                              |
 | React                        | [Semgrep](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) with [GitLab-managed rules](rules.md#semgrep-based-analyzer) | 13.10                             |
 | Ruby                         | [Semgrep](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) with [GitLab-managed rules](rules.md#semgrep-based-analyzer) | 16.11                             |
 | Ruby on Rails                | [Semgrep](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) with [GitLab-managed rules](rules.md#semgrep-based-analyzer) | 16.11                             |
@@ -132,7 +89,7 @@ For more information about our plans for language support in SAST, see the [cate
 <html>
   Footnotes:
   <ol>
-    <li>The SpotBugs-based analyzer supports <a href="https://gradle.org/">Gradle</a>, <a href="https://maven.apache.org/">Maven</a>, and <a href="https://www.scala-sbt.org/">SBT</a>. It can also be used with variants like the <a href="https://docs.gradle.org/current/userguide/gradle_wrapper.html">Gradle wrapper</a>, <a href="https://grails.org/">Grails</a>, and the <a href="https://github.com/takari/maven-wrapper">Maven wrapper</a>. However, SpotBugs has <a href="https://gitlab.com/gitlab-org/gitlab/-/issues/350801">limitations</a> when used against <a href="https://ant.apache.org/">Ant</a>-based projects. You should use the Advanced SAST or Semgrep-based analyzer for Ant-based Java or Scala projects.</li>
+    <li>The SpotBugs-based analyzer supports <a href="https://gradle.org/">Gradle</a>, <a href="https://maven.apache.org/">Maven</a>, and <a href="https://www.scala-sbt.org/">SBT</a>. It can also be used with variants like the <a href="https://docs.gradle.org/current/userguide/gradle_wrapper.html">Gradle wrapper</a>, <a href="https://grails.org/">Grails</a>, and the <a href="https://github.com/takari/maven-wrapper">Maven wrapper</a>. However, SpotBugs has <a href="https://gitlab.com/gitlab-org/gitlab/-/issues/350801">limitations</a> when used against <a href="https://ant.apache.org/">Ant</a>-based projects. You should use the Semgrep-based analyzer for Ant-based Java or Scala projects.</li>
     <li>Requires a custom ruleset and an override to the semgrep-sast CI job. See <a href="https://docs.gitlab.com/ee/user/application_security/sast/index.html#scanning-rust-applications">Scanning Rust applications</a> for an example.</li>
   </ol>
 </html>
@@ -141,12 +98,7 @@ For more information about our plans for language support in SAST, see the [cate
 
 The following GitLab analyzers have reached [End of Support](../../../update/terminology.md#end-of-support)
 status and do not receive updates. They were replaced by the Semgrep-based analyzer with
-[GitLab-managed rules](rules.md).
-
-After you upgrade to GitLab 17.3.1, a one-time data migration [automatically resolves](#automatic-vulnerability-resolution) findings from the analyzers that reached End of Support.
-This includes all of the analyzers listed below except for SpotBugs, because SpotBugs still scans Groovy code.
-The migration only resolves vulnerabilities that you haven't confirmed or dismissed, and it doesn't affect vulnerabilities that were [automatically translated to Semgrep-based scanning](analyzers.md#transition-to-semgrep-based-scanning).
-For details, see [issue 444926](https://gitlab.com/gitlab-org/gitlab/-/issues/444926).
+GitLab-managed rules.
 
 | Language / framework         | [Analyzer](analyzers.md) used for scanning                                                                   | Minimum supported GitLab version         | End Of Support GitLab version                                 |
 |------------------------------|--------------------------------------------------------------------------------------------------------------| ---------------------------------        | ------------------------------------------------------------- |
@@ -185,12 +137,12 @@ Advanced vulnerability tracking is available in a subset of the [supported langu
 
 - C, in the Semgrep-based only
 - C++, in the Semgrep-based only
-- C#, in the Advanced SAST and Semgrep-based analyzer only
-- Go, in the Advanced SAST and Semgrep-based analyzer only
-- Java, in the Advanced SAST and Semgrep-based analyzer only
-- JavaScript, in the Advanced SAST and Semgrep-based analyzer only
+- C#, in the Semgrep-based analyzer only
+- Go, in the Semgrep-based analyzer only
+- Java, in the Semgrep-based analyzer only
+- JavaScript, in the Semgrep-based analyzer only
 - PHP, in the Semgrep-based analyzer only
-- Python, in the Advanced SAST and Semgrep-based analyzer only
+- Python, in the Semgrep-based analyzer only
 - Ruby, in the Semgrep-based analyzer only
 
 Support for more languages and analyzers is tracked in [this epic](https://gitlab.com/groups/gitlab-org/-/epics/5144).
@@ -235,10 +187,10 @@ include:
   - template: Jobs/SAST.gitlab-ci.yml
 ```
 
-A FIPS-compliant image is only available for the Advanced SAST and Semgrep-based analyzer.
+A FIPS-compliant image is only available for the Semgrep-based analyzer.
 
 WARNING:
-To use SAST in a FIPS-compliant manner, you must [exclude other analyzers from running](analyzers.md#customize-analyzers). If you use a FIPS-enabled image to run Advanced SAST or Semgrep in [a runner with non-root user](https://docs.gitlab.com/runner/install/kubernetes.html#running-with-non-root-user), you must update the `run_as_user` attribute under `runners.kubernetes.pod_security_context` to use the ID of `gitlab` user [created by the image](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep/-/blob/a5d822401014f400b24450c92df93467d5bbc6fd/Dockerfile.fips#L58), which is `1000`.
+To use SAST in a FIPS-compliant manner, you must [exclude other analyzers from running](analyzers.md#customize-analyzers). If you use a FIPS-enabled image to run Semgrep in [a runner with non-root user](https://docs.gitlab.com/runner/install/kubernetes.html#running-with-non-root-user), you must update the `run_as_user` attribute under `runners.kubernetes.pod_security_context` to use the ID of `gitlab` user [created by the image](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep/-/blob/a5d822401014f400b24450c92df93467d5bbc6fd/Dockerfile.fips#L58), which is `1000`.
 
 ## Output
 
@@ -310,8 +262,6 @@ To configure SAST for a project you can:
 
 You can enable SAST across many projects by [enforcing scan execution](../index.md#enforce-scan-execution).
 
-To configure Advanced SAST (for Ultimate tier) please also follow these [instructions](gitlab_advanced_sast.md#configuration).
-
 ### Configure SAST in your CI/CD YAML
 
 To enable SAST, you [include](../../../ci/yaml/index.md#includetemplate)
@@ -333,18 +283,6 @@ The results are saved as a
 [SAST report artifact](../../../ci/yaml/artifacts_reports.md#artifactsreportssast)
 that you can later download and analyze.
 When downloading, you always receive the most recent SAST artifact available.
-
-### Stable vs latest SAST templates
-
-SAST provides two templates for incorporating security testing into your CI/CD pipelines:
-
-- [`SAST.gitlab-ci.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Jobs/SAST.gitlab-ci.yml) (recommended)
-
-  The stable template offers a reliable and consistent SAST experience. You should use the stable template for most users and projects that require stability and predictable behavior in their CI/CD pipelines.
-
-- [`SAST.latest.gitlab-ci.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Jobs/SAST.latest.gitlab-ci.yml)
-
-  This template is for those who want to access and test cutting-edge features. It is not considered stable and may include breaking changes that are planned for the next major release. This template allows you to try new features and updates before they become part of the stable release, making it ideal for those comfortable with potential instability and eager to provide feedback on new functionality.
 
 ### Configure SAST by using the UI
 
@@ -368,9 +306,8 @@ To enable and configure SAST with customizations:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Secure > Security configuration**.
-1. If the latest pipeline for the default branch of the project has completed
-   and produced valid `SAST` artifacts, select **Configure SAST**, otherwise
-   select **Enable SAST** in the Static Application Security Testing (SAST) row.
+1. If the project does not have a `.gitlab-ci.yml` file, select **Enable SAST** in the Static
+   Application Security Testing (SAST) row, otherwise select **Configure SAST**.
 1. Enter the custom SAST values.
 
    Custom values are stored in the `.gitlab-ci.yml` file. For CI/CD variables not in the SAST
@@ -621,6 +558,8 @@ The following are Docker image-related CI/CD variables.
 
 #### Vulnerability filters
 
+Some analyzers make it possible to filter out vulnerabilities under a given threshold.
+
 | CI/CD variable               | Default value            | Description                                                                                                                                                                                                                 |
 |------------------------------|--------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `SAST_EXCLUDED_PATHS`        | `spec, test, tests, tmp` | Exclude vulnerabilities from output based on the paths. This is a comma-separated list of patterns. Patterns can be globs (see [`doublestar.Match`](https://pkg.go.dev/github.com/bmatcuk/doublestar/v4@v4.0.2#Match) for supported patterns), or file or folder paths (for example, `doc,spec`). Parent directories also match patterns. You might need to exclude temporary directories used by your build tool as these can generate false positives. To exclude paths, copy and paste the default excluded paths, then **add** your own paths to be excluded. If you don't specify the default excluded paths, you override the defaults and _only_ paths you specify are excluded from the SAST scans. |
@@ -663,70 +602,10 @@ To allow some customization of scanner behavior, you can add a limited set of fl
 underlying scanner. Specify the flags in the `SAST_SCANNER_ALLOWED_CLI_OPTS` CI/CD variable. These
 flags are added to the scanner's CLI options.
 
-<table class="sast-table">
-  <thead>
-    <tr>
-      <th>Analyzer</th>
-      <th>CLI option</th>
-      <th>Description</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td rowspan="3">
-        <a href="https://gitlab.com/gitlab-org/security-products/analyzers/semgrep">Semgrep</a>
-      </td>
-      <td>
-        <code>--max-memory</code>
-      </td>
-      <td>
-        Sets the maximum system memory in MB to use when running a rule on a single file.
-      </td>
-    </tr>
-    <tr>
-      <td>
-        <code>--max-target-bytes</code>
-      </td>
-      <td>
-        <p>
-          Maximum size for a file to be scanned. Any input program larger than this is ignored.
-          Set to <code>0</code> or a negative value to disable this filter. Bytes can be specified with or without a unit of measurement,
-          for example: <code>12.5kb</code>, <code>1.5MB</code>, or <code>123</code>. Defaults to <code>1000000</code> bytes.
-        </p>
-        <p>
-          <b>Note:</b>
-          You should keep this flag set to the default value. Also, avoid changing this flag to scan minified
-          JavaScript, which is unlikely to work well, <code>DLLs</code>, <code>JARs</code> or other binary files
-          because binary files are not scanned.
-        </p>
-      </td>
-    </tr>
-    <tr>
-      <td>
-        <code>--timeout</code>
-      </td>
-      <td>
-        Maximum time in seconds to spend running a rule on a single file. Set to <code>0</code> to have no time limit.
-        Timeout value must be an integer, for example: <code>10</code> or <code>15</code>. Defaults to <code>5</code>.
-      </td>
-    </tr>
-    <tr>
-      <td>
-        <a href="https://gitlab.com/gitlab-org/security-products/analyzers/spotbugs">SpotBugs</a>
-      </td>
-      <td>
-        <code>-effort</code>
-      </td>
-      <td>
-        Sets the analysis effort level. Valid values are, in increasing order of precision and ability to detect more vulnerabilities
-        <code>min</code>, <code>less</code>, <code>more</code> and <code>max</code>. Default value is set to
-        <code>max</code> which may require more memory and time to complete the scan, depending on the project's size. If you
-        face memory or performance issues, you can reduce the analysis effort level to a lower value. For example:
-        <code>-effort less</code>.
-      </td>
-    </tr>
-  </tbody>
-</table>
+| Analyzer                                                                     | CLI option         | Description |
+|------------------------------------------------------------------------------|--------------------|------------------------------------------------------------------------------|
+| [Semgrep](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) | `--max-memory`     | Sets the maximum system memory to use when running a rule on a single file. Measured in MB. |
+| [SpotBugs](https://gitlab.com/gitlab-org/security-products/analyzers/spotbugs) | `-effort` | Sets the analysis effort level. Valid values are `min`, `less`, `more` and `max`, defined in increasing order of scan's precision and ability to detect more vulnerabilities. Default value is set to `max` which may require more memory and time to complete the scan, depending on the project's size. In case you face memory or performance issues, you may reduce the analysis effort level to a lower value. For example: `-effort less`. |
 
 #### Custom CI/CD variables
 
@@ -734,34 +613,6 @@ In addition to the aforementioned SAST configuration CI/CD variables,
 all [custom variables](../../../ci/variables/index.md#define-a-cicd-variable-in-the-ui) are propagated
 to the underlying SAST analyzer images if
 [the SAST vendored template](#configuration) is used.
-
-### Exclude code from analysis
-
-You can mark individual lines, or blocks, of code to be excluded from being analyzed for
-vulnerabilities. You should manage all vulnerabilities through Vulnerability Management, or adjust the scanned file paths
-using `SAST_EXCLUDED_PATHS` before using this method of finding-by-finding comment annotation.
-
-When using the Semgrep-based analyzer, the following options are also available:
-
-- Ignore a line of code - add `// nosemgrep:` comment to the end of the line (the prefix is according to the development language).
-
-  Java example:
-
-  ```java
-  vuln_func(); // nosemgrep
-  ```
-
-  Python example:
-
-  ```python
-  vuln_func(); # nosemgrep
-  ```
-
-- Ignore a line of code for specific rule - add `// nosemgrep: RULE_ID` comment at the end of the line (the prefix is according to the development language).
-
-- Ignore a file or directory - create a `.semgrepignore` file in your repository's root directory or your project's working directory and add patterns for files and folders there.
-
-For more details see [Semgrep documentation](https://semgrep.dev/docs/ignoring-files-folders-code).
 
 ## Running SAST in an offline environment
 
@@ -791,7 +642,6 @@ import the following default SAST analyzer images from `registry.gitlab.com` int
 [local Docker container registry](../../packages/container_registry/index.md):
 
 ```plaintext
-registry.gitlab.com/security-products/gitlab-advanced-sast:1
 registry.gitlab.com/security-products/kubesec:5
 registry.gitlab.com/security-products/pmd-apex:5
 registry.gitlab.com/security-products/semgrep:5

@@ -7,12 +7,6 @@ class IssuePolicy < IssuablePolicy
 
   include CrudPolicyHelpers
 
-  # In FOSS there is no license.
-  # This method is overridden in EE
-  def epics_license_available?
-    false
-  end
-
   desc "User can read confidential issues"
   condition(:can_read_confidential) do
     @user && (@user.admin? || can?(:reporter_access) || assignee_or_author?) # rubocop:disable Cop/UserAdmin
@@ -45,14 +39,6 @@ class IssuePolicy < IssuablePolicy
     end
   end
 
-  # rubocop:disable Gitlab/FeatureFlagWithoutActor -- this is a on/off toggle
-  # group level issues license for now is equivalent to epics license. We'll have to migrate epics license to
-  # work items context once epics are fully migrated to work items.
-  condition(:group_level_issues_license_available) do
-    epics_license_available?
-  end
-  # rubocop:enable Gitlab/FeatureFlagWithoutActor
-
   rule { group_issue & can?(:read_group) }.policy do
     enable :create_note
   end
@@ -77,10 +63,6 @@ class IssuePolicy < IssuablePolicy
 
   rule { hidden & ~admin }.policy do
     prevent :read_issue
-  end
-
-  rule { can?(:read_issue) & notes_widget_enabled }.policy do
-    enable :read_note
   end
 
   rule { ~can?(:read_issue) }.policy do
@@ -144,12 +126,6 @@ class IssuePolicy < IssuablePolicy
 
   rule { can?(:reporter_access) }.policy do
     enable :mark_note_as_internal
-  end
-
-  # IMPORTANT: keep the prevent rules as last rules defined in the policy, as these are based on
-  # all abilities defined up to this point.
-  rule { group_issue & ~group_level_issues_license_available }.policy do
-    prevent(*::IssuePolicy.ability_map.map.keys)
   end
 end
 

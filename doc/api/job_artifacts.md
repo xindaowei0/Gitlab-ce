@@ -247,7 +247,7 @@ Parameters
 
 | Attribute | Type           | Required | Description |
 |-----------|----------------|----------|-------------|
-| `id`      | integer/string | Yes      | ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
+| `id`      | integer/string | Yes      | ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding) owned by the authenticated user. |
 | `job_id`  | integer        | Yes      | ID of a job. |
 
 Example request:
@@ -296,7 +296,7 @@ Delete artifacts of a job.
 
 Prerequisites:
 
-- You must have at least the maintainer role for the project.
+- Must have at least the maintainer role in the project.
 
 ```plaintext
 DELETE /projects/:id/jobs/:job_id/artifacts

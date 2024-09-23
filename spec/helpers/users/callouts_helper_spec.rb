@@ -123,9 +123,9 @@ RSpec.describe Users::CalloutsHelper, feature_category: :navigation do
     where(:version, :current_user, :user_dismissed, :controller_path, :expected_result) do
       '17.1.0'  | ref(:admin) | false | 'admin'       | true
       '17.1.0'  | ref(:admin) | false | 'admin/users' | true
-      '17.6.99' | ref(:admin) | false | 'admin'       | true
+      '17.4.99' | ref(:admin) | false | 'admin'       | true
       '17.0.0'  | ref(:admin) | false | 'admin'       | false
-      '17.7.0'  | ref(:admin) | false | 'admin'       | false
+      '17.5.0'  | ref(:admin) | false | 'admin'       | false
       '17.1.0'  | ref(:user)  | false | 'admin'       | false
       '17.1.0'  | ref(:admin) | true  | 'admin'       | false
       '17.1.0'  | ref(:admin) | false | 'admin-'      | false
@@ -191,26 +191,6 @@ RSpec.describe Users::CalloutsHelper, feature_category: :navigation do
         allow(helper).to receive(:current_user).and_return(admin)
         allow(helper).to receive(:user_dismissed?).with(described_class::SECURITY_NEWSLETTER_CALLOUT) { false }
       end
-
-      it { is_expected.to be true }
-    end
-  end
-
-  describe '.show_branch_rules_tip?' do
-    subject { helper.show_branch_rules_tip? }
-
-    before do
-      allow(helper).to receive(:user_dismissed?).with(described_class::BRANCH_RULES_TIP_CALLOUT) { dismissed }
-    end
-
-    context 'when user has dismissed callout' do
-      let(:dismissed) { true }
-
-      it { is_expected.to be false }
-    end
-
-    context 'when user has not dismissed callout' do
-      let(:dismissed) { false }
 
       it { is_expected.to be true }
     end
