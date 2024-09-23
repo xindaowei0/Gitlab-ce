@@ -16,6 +16,7 @@ RSpec/FilePath:
     - 'ee/spec/requests/api/ci/runner/jobs_put_spec.rb'
     - 'ee/spec/requests/api/ci/runner/jobs_trace_spec.rb'
     - 'ee/spec/requests/api/ee/issues/post_projects_issues_spec.rb'
+    - 'ee/spec/controllers/repositories/git_http_controller_client_spec.rb'
     - 'ee/spec/services/ci/create_pipeline_service/compliance_spec.rb'
     - 'ee/spec/services/ci/create_pipeline_service/cross_needs_artifacts_spec.rb'
     - 'ee/spec/services/ci/create_pipeline_service/dast_configuration_spec.rb'
