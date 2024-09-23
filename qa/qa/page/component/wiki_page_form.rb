@@ -72,6 +72,9 @@ module QA
           wait_until(reload: false) do
             has_element?('content-editor')
           end
+
+          # Remove once tabindex error is fixed: https://gitlab.com/gitlab-org/gitlab/-/issues/480569#note_2122722280
+          sleep 2
         end
       end
     end
