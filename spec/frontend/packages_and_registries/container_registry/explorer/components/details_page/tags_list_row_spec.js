@@ -18,8 +18,6 @@ import {
   NOT_AVAILABLE_TEXT,
   NOT_AVAILABLE_SIZE,
   COPY_IMAGE_PATH_TITLE,
-  OCI_INDEX_TOOLTIP,
-  DOCKER_MANIFEST_LIST_TOOLTIP,
 } from '~/packages_and_registries/container_registry/explorer/constants';
 import ClipboardButton from '~/vue_shared/components/clipboard_button.vue';
 import DetailsRow from '~/vue_shared/components/registry/details_row.vue';
@@ -30,8 +28,6 @@ import { ListItem } from '../../stubs';
 describe('tags list row', () => {
   let wrapper;
   const tag = tagsMock[0];
-  const tagWithOCIMediaType = tagsMock[2];
-  const tagWithListMediaType = tagsMock[3];
 
   const defaultProps = { tag, isMobile: false, index: 0 };
 
@@ -51,7 +47,6 @@ describe('tags list row', () => {
   const findAdditionalActionsMenu = () => wrapper.findComponent(GlDisclosureDropdown);
   const findDeleteButton = () => wrapper.findComponent(GlDisclosureDropdownItem);
   const findSignedBadge = () => wrapper.findComponent(GlBadge);
-  const findLabelsIcon = () => wrapper.findByTestId('labels-icon');
   const findSignatureDetailsModal = () => wrapper.findComponent(SignatureDetailsModal);
   const getTooltipFor = (component) => getBinding(component.element, 'gl-tooltip');
 
@@ -95,7 +90,7 @@ describe('tags list row', () => {
       ({ digest, disabled, isDisabled }) => {
         mountComponent({ tag: { ...tag, digest }, disabled });
 
-        expect(findCheckbox().attributes().disabled).toBe(isDisabled);
+        expect(findCheckbox().attributes('disabled')).toBe(isDisabled);
       },
     );
 
@@ -133,10 +128,10 @@ describe('tags list row', () => {
       expect(getTooltipFor(findName()).value).toBe(tag.name);
     });
 
-    it('on mobile has gl-max-w-20 class', () => {
+    it('on mobile has mw-s class', () => {
       mountComponent({ ...defaultProps, isMobile: true });
 
-      expect(findName().classes('gl-max-w-20')).toBe(true);
+      expect(findName().classes('mw-s')).toBe(true);
     });
   });
 
@@ -298,7 +293,7 @@ describe('tags list row', () => {
         toggleText: 'More actions',
         textSrOnly: true,
         category: 'tertiary',
-        placement: 'bottom-end',
+        placement: 'right',
         disabled: false,
       });
     });
@@ -333,7 +328,7 @@ describe('tags list row', () => {
 
         expect(findDeleteButton().exists()).toBe(true);
         expect(findDeleteButton().props('item').extraAttrs).toMatchObject({
-          class: '!gl-text-red-500',
+          class: 'gl-text-red-500!',
           'data-testid': 'single-delete-button',
         });
 
@@ -367,10 +362,10 @@ describe('tags list row', () => {
       });
 
       describe.each`
-        name                       | finderFunction             | text                                                                                                            | icon            | clipboard
-        ${'published date detail'} | ${findPublishedDateDetail} | ${'Published to the gitlab-org/gitlab-test/rails-12009 image repository on November 5, 2020 at 1:29:38 PM GMT'} | ${'clock'}      | ${false}
-        ${'manifest detail'}       | ${findManifestDetail}      | ${'Manifest digest: sha256:2cf3d2fdac1b04a14301d47d51cb88dcd26714c74f91440eeee99ce399089062'}                   | ${'log'}        | ${true}
-        ${'configuration detail'}  | ${findConfigurationDetail} | ${'Configuration digest: sha256:c2613843ab33aabf847965442b13a8b55a56ae28837ce182627c0716eb08c02b'}              | ${'cloud-gear'} | ${true}
+        name                       | finderFunction             | text                                                                                                    | icon            | clipboard
+        ${'published date detail'} | ${findPublishedDateDetail} | ${'Published to the gitlab-org/gitlab-test/rails-12009 image repository at 13:29:38 UTC on 2020-11-05'} | ${'clock'}      | ${false}
+        ${'manifest detail'}       | ${findManifestDetail}      | ${'Manifest digest: sha256:2cf3d2fdac1b04a14301d47d51cb88dcd26714c74f91440eeee99ce399089062'}           | ${'log'}        | ${true}
+        ${'configuration detail'}  | ${findConfigurationDetail} | ${'Configuration digest: sha256:c2613843ab33aabf847965442b13a8b55a56ae28837ce182627c0716eb08c02b'}      | ${'cloud-gear'} | ${true}
       `('$name details row', ({ finderFunction, text, icon, clipboard }) => {
         it(`has ${text} as text`, async () => {
           mountComponent();
@@ -398,7 +393,7 @@ describe('tags list row', () => {
             mountComponent({ ...defaultProps, disabled: true });
             await nextTick();
 
-            expect(finderFunction().findComponent(ClipboardButton).attributes().disabled).toBe(
+            expect(finderFunction().findComponent(ClipboardButton).attributes('disabled')).toBe(
               'true',
             );
           });
@@ -412,7 +407,7 @@ describe('tags list row', () => {
 
         it('name details row has correct text', () => {
           expect(findPublishedDateDetail().text()).toMatchInterpolatedText(
-            'Published to the gitlab-org/gitlab-test/rails-12009 image repository on November 3, 2020 at 1:29:38 PM GMT',
+            'Published to the gitlab-org/gitlab-test/rails-12009 image repository at 13:29:38 UTC on 2020-11-03',
           );
         });
       });
@@ -531,28 +526,6 @@ describe('tags list row', () => {
           });
         });
       });
-    });
-  });
-
-  describe('media type', () => {
-    it('without media type', () => {
-      mountComponent();
-
-      expect(findLabelsIcon().exists()).toBe(false);
-    });
-
-    it('with OCI index media type', () => {
-      mountComponent({ ...defaultProps, tag: tagWithOCIMediaType });
-
-      expect(findLabelsIcon().exists()).toBe(true);
-      expect(getTooltipFor(findLabelsIcon()).value).toBe(OCI_INDEX_TOOLTIP);
-    });
-
-    it('with Docker manifest list media type', () => {
-      mountComponent({ ...defaultProps, tag: tagWithListMediaType });
-
-      expect(findLabelsIcon().exists()).toBe(true);
-      expect(getTooltipFor(findLabelsIcon()).value).toBe(DOCKER_MANIFEST_LIST_TOOLTIP);
     });
   });
 });

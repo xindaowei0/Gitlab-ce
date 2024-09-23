@@ -78,6 +78,9 @@ describe('WorkItemAssignees component', () => {
     ]);
 
     wrapper = mountFn(WorkItemAssignees, {
+      provide: {
+        isGroup: false,
+      },
       propsData: {
         assignees,
         fullPath: 'test-project-path',
@@ -86,7 +89,6 @@ describe('WorkItemAssignees component', () => {
         workItemType: 'Task',
         canUpdate,
         canInviteMembers,
-        isGroup: false,
       },
       apolloProvider,
     });
@@ -267,8 +269,10 @@ describe('WorkItemAssignees component', () => {
     });
 
     it('sorts selected assignees first', async () => {
-      const [unselected, selected] =
-        projectMembersAutocompleteResponseWithCurrentUser.data.workspace.users;
+      const [
+        unselected,
+        selected,
+      ] = projectMembersAutocompleteResponseWithCurrentUser.data.workspace.users;
 
       createComponent({
         assignees: [selected],

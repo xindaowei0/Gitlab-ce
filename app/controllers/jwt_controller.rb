@@ -7,9 +7,8 @@ class JwtController < ApplicationController
 
   # Add this before other actions, since we want to have the user or project
   prepend_before_action :auth_user, :authenticate_project_or_user
-  around_action :bypass_admin_mode!, if: :auth_user
 
-  feature_category :container_registry
+  feature_category :system_access
   # https://gitlab.com/gitlab-org/gitlab/-/issues/357037
   urgency :low
 
@@ -18,9 +17,6 @@ class JwtController < ApplicationController
     ::Auth::DependencyProxyAuthenticationService::AUDIENCE => ::Auth::DependencyProxyAuthenticationService
   }.freeze
 
-  # Currently POST requests for this route return a 404 by default and are allowed through in our readonly middleware -
-  # ee/lib/ee/gitlab/middleware/read_only/controller.rb
-  # If the action here changes to allow POST requests then a check for maintenance mode should be added
   def auth
     service = SERVICES[params[:service]]
     return head :not_found unless service
@@ -112,11 +108,5 @@ class JwtController < ApplicationController
     strong_memoize(:auth_user) do
       @authentication_result.auth_user
     end
-  end
-
-  def bypass_admin_mode!(&)
-    return yield unless Gitlab::CurrentSettings.admin_mode
-
-    Gitlab::Auth::CurrentUserMode.bypass_session!(auth_user.id, &)
   end
 end

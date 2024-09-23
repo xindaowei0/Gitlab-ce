@@ -1,6 +1,6 @@
 ---
 stage: Create
-group: Remote Development
+group: IDE
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: "Configure your GitLab workspaces to manage your GitLab development environments."
 ---
@@ -35,7 +35,6 @@ To set up infrastructure for workspaces:
    1. Point [`dns_zone`](gitlab_agent_configuration.md#dns_zone) and `*.<dns_zone>`
       to the load balancer exposed by the Ingress controller.
    1. [Set up the GitLab workspaces proxy](set_up_workspaces_proxy.md).
-1. Optional. [Configure sudo access for workspace](#configure-sudo-access-for-workspace).
 
 ## Create a workspace
 
@@ -47,7 +46,7 @@ To set up infrastructure for workspaces:
 Prerequisites:
 
 - Ensure your [workspace infrastructure](#set-up-workspace-infrastructure) is already set up.
-- You must have at least the Developer role for the workspace or agent project.
+- You must have at least the Developer role in the root group.
 - In each project where you want to create a workspace, create a [devfile](index.md#devfile):
   1. On the left sidebar, select **Search or go to** and find your project.
   1. In the root directory of your project, create a file named `devfile`.
@@ -56,8 +55,11 @@ Prerequisites:
 
 To create a workspace:
 
-1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Edit > New workspace**.
+1. On the left sidebar, select **Search or go to**.
+1. Select **Your work**.
+1. Select **Workspaces**.
+1. Select **New workspace**.
+1. From the **Project** dropdown list, select a project with a [devfile](index.md#devfile).
 1. From the **Cluster agent** dropdown list, select a cluster agent owned by the group the project belongs to.
 1. From the **Git reference** dropdown list, select the branch, tag, or commit hash
    GitLab uses to create the workspace.
@@ -73,57 +75,6 @@ The workspace might take a few minutes to start.
 To open the workspace, under **Preview**, select the workspace.
 You also have access to the terminal and can install any necessary dependencies.
 
-## Configure sudo access for workspace
-
-> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/13983) in GitLab 17.4.
-
-A developer environment often requires sudo permissions to install, configure, and use development dependencies during runtime.
-There are three methods to achieve secure sudo access in a workspace:
-
-- [With Sysbox](#with-sysbox)
-- [With Kata Containers](#with-kata-containers)
-- [With User namespaces](#with-user-namespaces)
-
-Prerequisites:
-
-- Ensure the container images used in the devfile support [arbitrary user IDs](index.md#arbitrary-user-ids). Configuring sudo access for a workspace does not imply that the container image used in a [devfile](index.md#devfile) can run with user ID `0`.
-
-### With Sysbox
-
-[Sysbox](https://github.com/nestybox/sysbox) is a container runtime that enhances containers to
-improves container isolation and enables containers to run same workloads as VMs.
-
-To configure your workspace to use Sysbox:
-
-1. [Install Sysbox in the Kubernetes cluster](https://github.com/nestybox/sysbox#installation).
-1. Configure the following settings in the GitLab agent for workspaces:
-   - Set [`default_runtime_class`](gitlab_agent_configuration.md#default_runtime_class) to the runtime class set up by Sysbox. For example, `sysbox-runc`.
-   - Set [`allow_privilege_escalation`](gitlab_agent_configuration.md#allow_privilege_escalation) to `true`.
-
-### With Kata Containers
-
-[Kata Containers](https://github.com/kata-containers/kata-containers) is a standard implementation of lightweight virtual machines (VMs)
-that feel and perform like containers, but provide the workload isolation and security advantages of VMs.
-
-To configure your workspace to use Kata Containers:
-
-1. [Install Kata Containers in the Kubernetes cluster](https://github.com/kata-containers/kata-containers/tree/main/docs/install).
-1. Configure the following settings in the GitLab agent for workspaces:
-   - Set [`default_runtime_class`](gitlab_agent_configuration.md#default_runtime_class) to one of the runtime classes set up by Kata Containers. For example, `kata-qemu`.
-   - Set [`allow_privilege_escalation`](gitlab_agent_configuration.md#allow_privilege_escalation) to `true`.
-
-### With User namespaces
-
-User namespaces isolate the user running inside the container from the user in the host.
-In Kubernetes 1.30, this feature is in beta.
-
-To configure your workspace to use the user namespaces feature in Kubernetes:
-
-1. [Configure Kubernetes cluster with User namespaces](https://kubernetes.io/blog/2024/04/22/userns-beta/).
-1. Configure the following settings in GitLab agent for workspaces:
-   - Set [`use_kubernetes_user_namespaces`](gitlab_agent_configuration.md#use_kubernetes_user_namespaces) to `true`.
-   - Set [`allow_privilege_escalation`](gitlab_agent_configuration.md#allow_privilege_escalation) to `true`.
-
 ## Connect to a workspace with SSH
 
 > - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/10478) in GitLab 16.3.
@@ -134,13 +85,6 @@ Prerequisites:
 - You must have a TCP load balancer that points to the [GitLab workspaces proxy](set_up_workspaces_proxy.md).
 
 To connect to a workspace with an SSH client:
-
-1. Get the name of the workspace:
-
-   1. On the left sidebar, select **Search or go to**.
-   1. Select **Your work**.
-   1. Select **Workspaces**.
-   1. Copy the name of the workspace you want to connect to.
 
 1. Run this command:
 
@@ -202,8 +146,6 @@ USER gitlab-workspaces
 
 ## Troubleshooting
 
-When working with workspaces, you might encounter the following issues.
-
 ### `Failed to renew lease` when creating a workspace
 
 You might not be able to create a workspace due to a known issue in the GitLab agent for Kubernetes.
@@ -216,19 +158,3 @@ The following error message might appear in the agent's log:
 This issue occurs when an agent instance cannot renew its leadership lease, which results
 in the shutdown of leader-only modules including the `remote_development` module.
 To resolve this issue, restart the agent instance.
-
-### Error: `No agents available to create workspaces`
-
-When you create a workspace in a project, you might get the following error:
-
-```plaintext
-No agents available to create workspaces. Please consult Workspaces documentation for troubleshooting.
-```
-
-To resolve this issue:
-
-- If you do not have at least the Developer role for the workspace or agent project, contact your administrator.
-- If the ancestor groups of the project do not have an allowed agent,
-  [allow an agent](gitlab_agent_configuration.md#allow-a-cluster-agent-for-workspaces-in-a-group) for any of these groups.
-- If the `remote_development` module is disabled for the GitLab agent,
-  set [`enabled`](gitlab_agent_configuration.md#enabled) to `true`.

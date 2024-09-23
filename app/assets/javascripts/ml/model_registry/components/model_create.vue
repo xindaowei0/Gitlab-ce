@@ -5,91 +5,49 @@ import {
   GlForm,
   GlFormGroup,
   GlFormInput,
+  GlFormTextarea,
   GlModal,
   GlModalDirective,
 } from '@gitlab/ui';
 import { __, s__ } from '~/locale';
 import { visitUrl } from '~/lib/utils/url_utility';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
-import MarkdownEditor from '~/vue_shared/components/markdown/markdown_editor.vue';
-import { helpPagePath } from '~/helpers/help_page_helper';
-import { semverRegex, noSpacesRegex } from '~/lib/utils/regexp';
+import { uploadModel } from '../services/upload_model';
 import createModelVersionMutation from '../graphql/mutations/create_model_version.mutation.graphql';
 import createModelMutation from '../graphql/mutations/create_model.mutation.graphql';
-import { MODEL_CREATION_MODAL_ID } from '../constants';
+import { emptyArtifactFile, MODEL_CREATION_MODAL_ID } from '../constants';
 
 export default {
   name: 'ModelCreate',
   components: {
-    MarkdownEditor,
     GlAlert,
     GlButton,
     GlModal,
     GlForm,
     GlFormGroup,
     GlFormInput,
+    GlFormTextarea,
     ImportArtifactZone: () => import('./import_artifact_zone.vue'),
   },
   directives: {
     GlModal: GlModalDirective,
   },
-  inject: ['projectPath', 'maxAllowedFileSize', 'markdownPreviewPath'],
-  props: {
-    disableAttachments: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-  },
+  inject: ['projectPath', 'maxAllowedFileSize'],
   data() {
     return {
       name: null,
       version: null,
-      description: '',
-      versionDescription: '',
+      description: null,
+      versionDescription: null,
       errorMessage: null,
+      selectedFile: emptyArtifactFile,
       modelData: null,
       versionData: null,
-      markdownDocPath: helpPagePath('user/markdown'),
-      markdownEditorRestrictedToolBarItems: ['full-screen'],
     };
   },
   computed: {
     showImportArtifactZone() {
       return this.version && this.name;
-    },
-    autocompleteDataSources() {
-      return gl.GfmAutoComplete?.dataSources;
-    },
-    modelNameIsValid() {
-      return this.name && noSpacesRegex.test(this.name);
-    },
-    isSemver() {
-      return semverRegex.test(this.version);
-    },
-    isVersionValid() {
-      return !this.version || this.isSemver;
-    },
-    submitButtonDisabled() {
-      return !this.isVersionValid || !this.modelNameIsValid;
-    },
-    actionPrimary() {
-      return {
-        text: s__('MlModelRegistry|Create'),
-        attributes: { variant: 'confirm', disabled: this.submitButtonDisabled },
-      };
-    },
-    validVersionFeedback() {
-      if (this.isSemver) {
-        return this.$options.modal.versionValid;
-      }
-      return null;
-    },
-    modelNameDescription() {
-      return !this.name || this.modelNameIsValid ? this.$options.modal.nameDescription : '';
-    },
-    versionDescriptionText() {
-      return !this.version ? this.$options.modal.versionDescription : '';
     },
   },
   methods: {
@@ -135,14 +93,22 @@ export default {
             this.versionData = await this.createModelVersion(this.modelData.mlModelCreate.model.id);
           }
           const versionErrors = this.versionData?.mlModelVersionCreate?.errors || [];
+
           if (versionErrors.length) {
             this.errorMessage = versionErrors.join(', ');
             this.versionData = null;
           } else {
             // Attempt importing model artifacts
-            const { showPath, importPath } =
-              this.versionData.mlModelVersionCreate.modelVersion._links;
-            await this.$refs.importArtifactZoneRef.uploadArtifact(importPath);
+            const { importPath } = this.versionData.mlModelVersionCreate.modelVersion._links;
+            await uploadModel({
+              importPath,
+              file: this.selectedFile.file,
+              subfolder: this.selectedFile.subfolder,
+              maxAllowedFileSize: this.maxAllowedFileSize,
+              onUploadProgress: this.$refs.importArtifactZoneRef.onUploadProgress,
+            });
+
+            const { showPath } = this.versionData.mlModelVersionCreate.modelVersion._links;
             visitUrl(showPath);
           }
         } else {
@@ -152,61 +118,48 @@ export default {
       } catch (error) {
         Sentry.captureException(error);
         this.errorMessage = error;
+        this.selectedFile = emptyArtifactFile;
       }
     },
     resetModal() {
       this.name = null;
-      this.version = null;
-      this.description = '';
-      this.versionDescription = '';
-      this.errorMessage = null;
       this.modelData = null;
+      this.description = null;
+      this.version = null;
+      this.versionDescription = null;
+      this.errorMessage = null;
+      this.selectedFile = emptyArtifactFile;
       this.versionData = null;
     },
     hideAlert() {
       this.errorMessage = null;
     },
-    setDescription(newText) {
-      if (!this.isSubmitting) {
-        this.description = newText;
-      }
-    },
-    setVersionDescription(newVersionText) {
-      if (!this.isSubmitting) {
-        this.versionDescription = newVersionText;
-      }
-    },
   },
   i18n: {},
-  descriptionFormFieldProps: {
-    placeholder: s__('MlModelRegistry|Enter a model description'),
-    id: 'model-description',
-    name: 'model-description',
-  },
   modal: {
     id: MODEL_CREATION_MODAL_ID,
+    actionPrimary: {
+      text: __('Create'),
+      attributes: { variant: 'confirm' },
+    },
     actionSecondary: {
       text: __('Cancel'),
-      attributes: { variant: 'default' },
     },
-    nameDescriptionLabel: s__('MlModelRegistry|Must be unique. May not contain spaces.'),
-    nameDescription: s__('MlModelRegistry|Example: my-model'),
-    nameInvalid: s__('MlModelRegistry|May not contain spaces.'),
-    namePlaceholder: s__('MlModelRegistry|Enter a model name'),
-    versionDescription: s__('MlModelRegistry|Example: 1.0.0'),
-    versionPlaceholder: s__('MlModelRegistry|Enter a semantic version'),
-    nameDescriptionPlaceholder: s__('MlModelRegistry|Enter a model description'),
-    versionDescriptionTitle: s__('MlModelRegistry|Version description'),
-    versionDescriptionLabel: s__(
-      'MlModelRegistry|Must be a semantic version. Leave blank to skip version creation.',
+    nameDescription: s__(
+      'MlModelRegistry|Model name must not contain spaces or upper case letter.',
     ),
-    versionValid: s__('MlModelRegistry|Version is a valid semantic version.'),
-    versionInvalid: s__('MlModelRegistry|Must be a semantic version. Example: 1.0.0'),
-    versionDescriptionPlaceholder: s__('MlModelRegistry|Enter a version description'),
+    namePlaceholder: s__('MlModelRegistry|For example my-model'),
+    versionDescription: s__('MlModelRegistry|Leave empty to skip version creation.'),
+    versionPlaceholder: s__('MlModelRegistry|For example 1.0.0. Must be a semantic version.'),
+    descriptionPlaceholder: s__('MlModelRegistry|Enter a model description'),
+    versionDescriptionTitle: s__('MlModelRegistry|Version description'),
+    versionDescriptionPlaceholder: s__(
+      'MlModelRegistry|Enter a description for this version of the model.',
+    ),
     buttonTitle: s__('MlModelRegistry|Create model'),
     title: s__('MlModelRegistry|Create model, version & import artifacts'),
     modelName: s__('MlModelRegistry|Model name'),
-    modelDescription: __('Model description'),
+    modelDescription: __('Description'),
     version: __('Version'),
     uploadLabel: __('Upload artifacts'),
     modelSuccessButVersionArtifactFailAlert: {
@@ -216,34 +169,27 @@ export default {
       ),
       variant: 'warning',
     },
-    optionalText: s__('MlModelRegistry|(Optional)'),
   },
 };
 </script>
 
 <template>
   <div>
-    <gl-button v-gl-modal="$options.modal.id" variant="confirm" category="primary">
-      {{ $options.modal.buttonTitle }}
-    </gl-button>
+    <gl-button v-gl-modal="$options.modal.id">{{ $options.modal.buttonTitle }}</gl-button>
     <gl-modal
       :modal-id="$options.modal.id"
       :title="$options.modal.title"
-      :action-primary="actionPrimary"
+      :action-primary="$options.modal.actionPrimary"
       :action-secondary="$options.modal.actionSecondary"
-      size="lg"
+      size="sm"
       @primary="create"
       @secondary="resetModal"
     >
       <gl-form>
         <gl-form-group
           :label="$options.modal.modelName"
-          :label-description="$options.modal.nameDescriptionLabel"
           label-for="nameId"
-          data-testid="nameGroupId"
-          :state="modelNameIsValid"
-          :invalid-feedback="$options.modal.nameInvalid"
-          :description="modelNameDescription"
+          :description="$options.modal.nameDescription"
         >
           <gl-form-input
             id="nameId"
@@ -253,41 +199,18 @@ export default {
             :placeholder="$options.modal.namePlaceholder"
           />
         </gl-form-group>
-        <gl-form-group
-          :label="$options.modal.modelDescription"
-          data-testid="descriptionGroupId"
-          label-for="descriptionId"
-          optional
-          :optional-text="$options.modal.optionalText"
-          class="common-note-form gfm-form js-main-target-form new-note gl-grow"
-        >
-          <markdown-editor
-            ref="markdownEditor"
+        <gl-form-group :label="$options.modal.modelDescription" label-for="descriptionId">
+          <gl-form-textarea
+            id="descriptionId"
+            v-model="description"
             data-testid="descriptionId"
-            :value="description"
-            enable-autocomplete
-            :autocomplete-data-sources="autocompleteDataSources"
-            :enable-content-editor="true"
-            :form-field-props="$options.descriptionFormFieldProps"
-            :render-markdown-path="markdownPreviewPath"
-            :markdown-docs-path="markdownDocPath"
-            :disable-attachments="disableAttachments"
-            :placeholder="$options.modal.nameDescriptionPlaceholder"
-            :restricted-tool-bar-items="markdownEditorRestrictedToolBarItems"
-            @input="setDescription"
+            :placeholder="$options.modal.descriptionPlaceholder"
           />
         </gl-form-group>
         <gl-form-group
           :label="$options.modal.version"
-          :label-description="$options.modal.versionDescriptionLabel"
-          data-testid="versionGroupId"
           label-for="versionId"
-          :state="isVersionValid"
-          :invalid-feedback="$options.modal.versionInvalid"
-          :valid-feedback="validVersionFeedback"
-          :description="versionDescriptionText"
-          optional
-          :optional-text="$options.modal.optionalText"
+          :description="$options.modal.versionDescription"
         >
           <gl-form-input
             id="versionId"
@@ -300,26 +223,13 @@ export default {
         </gl-form-group>
         <gl-form-group
           :label="$options.modal.versionDescriptionTitle"
-          data-testid="versionDescriptionGroupId"
           label-for="versionDescriptionId"
-          optional
-          :optional-text="$options.modal.optionalText"
-          class="common-note-form gfm-form js-main-target-form new-note gl-grow"
         >
-          <markdown-editor
-            ref="markdownEditor"
+          <gl-form-textarea
+            id="versionDescriptionId"
+            v-model="versionDescription"
             data-testid="versionDescriptionId"
-            :value="versionDescription"
-            enable-autocomplete
-            :autocomplete-data-sources="autocompleteDataSources"
-            :enable-content-editor="true"
-            :form-field-props="$options.descriptionFormFieldProps"
-            :render-markdown-path="markdownPreviewPath"
-            :markdown-docs-path="markdownDocPath"
-            :disable-attachments="disableAttachments"
             :placeholder="$options.modal.versionDescriptionPlaceholder"
-            :restricted-tool-bar-items="markdownEditorRestrictedToolBarItems"
-            @input="setVersionDescription"
           />
         </gl-form-group>
         <gl-form-group
@@ -331,6 +241,7 @@ export default {
           <import-artifact-zone
             id="versionImportArtifactZone"
             ref="importArtifactZoneRef"
+            v-model="selectedFile"
             class="gl-px-3 gl-py-0"
             :submit-on-select="false"
           />
@@ -339,11 +250,11 @@ export default {
 
       <gl-alert
         v-if="errorMessage"
-        data-testid="modalCreateAlert"
+        data-testid="modal-create-alert"
         variant="danger"
         @dismiss="hideAlert"
-        >{{ errorMessage }}
-      </gl-alert>
+        >{{ errorMessage }}</gl-alert
+      >
     </gl-modal>
   </div>
 </template>

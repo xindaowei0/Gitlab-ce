@@ -43,14 +43,11 @@ If GitLab Duo is not turned on, information about items
 ## `Error M3003`
 
 You might get an error that states
-`I'm sorry, I can't generate a response. You might want to try again. You could also be getting this error because the items you're asking about either don't exist, you don't have access to them, or your session has expired. Error code: M3003`.
+`I'm sorry, I can't generate a response. The items you're asking about either don't exist, or you don't have access to them. Error code: M3003`.
 
-This error occurs when:
+This error occurs when you ask GitLab Duo Chat about items (like issues, epics, and merge requests) you don't have access to, or about items that do not exist.
 
-- You ask GitLab Duo Chat about items (like issues, epics, and merge requests) you don't have access to, or about items that don't exist.
-- Your session has expired.
-
-Try again, asking about items you have access to. If you continue to experience issues, it might be due to an expired session. To continue using GitLab Duo Chat, sign in again. For more information, see [Control GitLab Duo availability](../gitlab_duo/turn_on_off.md).
+Try again, asking about items you have access to. For more information, refer to [GitLab Duo Chat availability documentation](../gitlab_duo/turn_on_off.md).
 
 ## `Error M3004`
 
@@ -60,15 +57,6 @@ You might get an error that states
 This error occurs when you try to access GitLab Duo Chat but do not have the access needed.
 
 Ensure you have [access to use GitLab Duo Chat](../gitlab_duo/turn_on_off.md).
-
-## `Error M3005`
-
-You might get an error that states
-`I'm sorry, this question is not supported in your Duo Pro subscription. You might consider upgrading to Duo Enterprise. Error code: M3005`.
-
-This error occurs when you try to access a tool of GitLab Duo Chat that is not bundled in your GitLab Duo subscription tier.
-
-Ensure your [GitLab Duo subscription tier](https://about.gitlab.com/gitlab-duo/) includes the selected tool.
 
 ## `Error M4000`
 
@@ -81,8 +69,7 @@ For more information about slash commands, refer to the documentation:
 
 - [/tests](../gitlab_duo_chat/examples.md#write-tests-in-the-ide)
 - [/refactor](../gitlab_duo_chat/examples.md#refactor-code-in-the-ide)
-- [/fix](../gitlab_duo_chat/examples.md#fix-code-in-the-ide)
-- [/explain](../gitlab_duo_chat/examples.md#explain-selected-code)
+- [/explain](../gitlab_duo_chat/examples.md#explain-code-in-the-ide)
 
 ## `Error M4001`
 
@@ -117,20 +104,7 @@ This error occurs when there is a timeout during processing. Please try your req
 You might get an error that states
 `I'm sorry, I can't generate a response. Please try again. Error code: A1001`.
 
-This error means there was a problem encountered by the AI service that processed your request.
-
-Some possible reasons:
-
-- A client-side error caused by a bug in the GitLab code.
-- A server-side error caused by a bug in the Anthropic code.
-- An HTTP request that didn't reach the AI Gateway.
-
-[An issue exists](https://gitlab.com/gitlab-org/gitlab/-/issues/479465) to more clearly specify the reason for the error.
-
-To resolve the issue, try your request again.
-
-If the error persists, use the `/clear` command to reset the chat.
-If problem continues, please report the issue to the GitLab support team.
+This error occurs when there is a connection error during processing. Please try your request again.
 
 ## `Error A6000`
 
