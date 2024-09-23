@@ -3892,9 +3892,6 @@ msgstr ""
 msgid "AdminSelfHostedModels|An error occurred while loading self-hosted models. Please try again."
 msgstr ""
 
-msgid "AdminSelfHostedModels|An error occurred while updating the sefl-hosted model, please try again."
-msgstr ""
-
 msgid "AdminSelfHostedModels|By enabling self-hosted models, you accept the %{link_start}GitLab Testing Agreement%{link_end}."
 msgstr ""
 
@@ -3968,9 +3965,6 @@ msgid "AdminSelfHostedModels|Self-hosted models"
 msgstr ""
 
 msgid "AdminSelfHostedModels|Self-hosted models are an experimental feature."
-msgstr ""
-
-msgid "AdminSelfHostedModels|Successfully updated %{mainFeature} / %{title}"
 msgstr ""
 
 msgid "AdminSelfHostedModels|There was an error saving the self-hosted model. Please try again."
@@ -14229,6 +14223,9 @@ msgid "ComplianceReport|Approved by committer"
 msgstr ""
 
 msgid "ComplianceReport|Avoid creating new compliance pipelines and use pipeline execution policies instead. %{linkStart}Pipeline execution policies%{linkEnd} provide the ability to enforce CI/CD jobs, execute security scans, and better manage compliance enforcement in pipelines."
+msgstr ""
+
+msgid "ComplianceReport|Avoid creating new compliance pipelines and use pipeline execution policy actions instead. %{linkStart}Pipeline execution policy%{linkEnd} actions provide the ability to enforce CI/CD jobs, execute security scans, and better manage compliance."
 msgstr ""
 
 msgid "ComplianceReport|Choose one bulk action"
@@ -27654,9 +27651,6 @@ msgstr ""
 msgid "IdentityVerification|If you have not recently tried to sign into GitLab, we recommend changing your password (%{password_link}) and setting up Two-Factor Authentication (%{two_fa_link}) to keep your account safe."
 msgstr ""
 
-msgid "IdentityVerification|If you've lost access to the email associated to this account or having trouble with the code, %{supportLinkStart}here are some other steps you can take.%{supportLinkEnd}"
-msgstr ""
-
 msgid "IdentityVerification|Maximum login attempts exceeded. Wait %{interval} and try again."
 msgstr ""
 
@@ -33113,9 +33107,6 @@ msgstr ""
 msgid "Maximum requests to the %{api_name} API per %{timeframe} per IP address for unauthenticated requests"
 msgstr ""
 
-msgid "Maximum requests to the %{api_name} API per %{timeframe} per user"
-msgstr ""
-
 msgid "Maximum requests to the %{api_name} API per %{timeframe} per user for authenticated requests"
 msgstr ""
 
@@ -38022,9 +38013,6 @@ msgid "Organization"
 msgstr ""
 
 msgid "Organizations"
-msgstr ""
-
-msgid "Organizations API rate limits"
 msgstr ""
 
 msgid "Organization|%{linkStart}Organizations%{linkEnd} are a top-level container to hold your groups and projects."
@@ -48514,13 +48502,13 @@ msgstr ""
 msgid "Secret token."
 msgstr ""
 
-msgid "SecretDetection|Action unavailable"
-msgstr ""
-
 msgid "SecretDetection|Add exclusion"
 msgstr ""
 
 msgid "SecretDetection|Configure Secret Detection"
+msgstr ""
+
+msgid "SecretDetection|Feature not available"
 msgstr ""
 
 msgid "SecretDetection|No exclusions yet"
@@ -51214,9 +51202,6 @@ msgid "Set the per-user rate limit for getting a user by ID via the API."
 msgstr ""
 
 msgid "Set the per-user rate limit for notes created by web or API requests."
-msgstr ""
-
-msgid "Set the per-user rate limits for the requests to Organizations API."
 msgstr ""
 
 msgid "Set this issue as blocked by %{target}."
@@ -60739,9 +60724,6 @@ msgid "Vulnerability|Image and tag"
 msgstr ""
 
 msgid "Vulnerability|Image:"
-msgstr ""
-
-msgid "Vulnerability|Image: %{linkStart}%{image}%{linkEnd}"
 msgstr ""
 
 msgid "Vulnerability|Information related to how the vulnerability was discovered and its impact on the system."
