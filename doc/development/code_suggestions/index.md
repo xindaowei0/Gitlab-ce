@@ -11,7 +11,7 @@ description: "Code Suggestions documentation for developers interested in contri
 
 The recommended setup for locally developing and debugging Code Suggestions is to have all 3 different components running:
 
-- IDE Extension (e.g. GitLab Workflow extension for VS Code).
+- IDE Extension (e.g. VS Code Extension).
 - Main application configured correctly (e.g. GDK).
 - [AI Gateway](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist).
 
@@ -19,12 +19,12 @@ This should enable everyone to see locally any change in an IDE being sent to th
 
 ### Setup instructions
 
-1. Install and run locally the [GitLab Workflow extension for VS Code](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/blob/main/CONTRIBUTING.md#configuring-development-environment):
+1. Install and run locally the [VS Code Extension](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/blob/main/CONTRIBUTING.md#configuring-development-environment):
    1. Add the `"gitlab.debug": true` info to the Code Suggestions development config:
       1. In VS Code, go to the Extensions page and find "GitLab Workflow" in the list.
       1. Open the extension settings by clicking a small cog icon and select "Extension Settings" option.
       1. Check a "GitLab: Debug" checkbox.
-   1. If you'd like to test that Code Suggestions is working from inside the GitLab Workflow extension for VS Code, then follow the [steps to set up a personal access token](https://gitlab.com/gitlab-org/gitlab-vscode-extension/#setup) with your GDK inside the new window of VS Code that pops up when you run the "Run and Debug" command.
+   1. If you'd like to test that Code Suggestions is working from inside the VS Code Extension, then follow the [steps to set up a personal access token](https://gitlab.com/gitlab-org/gitlab-vscode-extension/#setup) with your GDK inside the new window of VS Code that pops up when you run the "Run and Debug" command.
       - Once you complete the steps below, to test you are hitting your local `/code_suggestions/completions` endpoint and not production, follow these steps:
         1. Inside the new window, in the built in terminal select the "Output" tab then "GitLab Language Server" from the drop down menu on the right.
         1. Open a new file inside of this VS Code window and begin typing to see Code Suggestions in action.
@@ -110,14 +110,3 @@ with the deployed staging AI Gateway. To do this:
 1. Find the newly purchased subscription card, and select from the three dots menu the option `Buy GitLab Duo Pro`
 1. Purchase the GitLab Duo Pro add-on using the same test credit card from the above steps
 1. Go back to <https://staging.gitlab.com> and verify that your group has access to Duo Pro by navigating to `Settings > GitLab Duo` and managing seats
-
-### Video demonstrations of installing and using Code Suggestions in IDEs
-
-<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
-For more guidance, see the following video demonstrations of installing
-and using Code Suggestions in:
-
-- [VS Code](https://www.youtube.com/watch?v=bJ7g9IEa48I).
-  <!-- Video published on 2024-09-03 -->
-- [IntelliJ IDEA](https://www.youtube.com/watch?v=WE9agcnGT6A).
-  <!-- Video published on 2024-09-03 -->
