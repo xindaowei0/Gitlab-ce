@@ -1052,6 +1052,9 @@ msgstr ""
 msgid "%{link_start}Communication Preference Center%{link_end}."
 msgstr ""
 
+msgid "%{link_start}Create an account first%{link_end}, and then connect it to your %{code_start}%{label}%{code_end} account."
+msgstr ""
+
 msgid "%{link}How to use SSH keys%{link_end}?"
 msgstr ""
 
@@ -16041,9 +16044,6 @@ msgid "Create %{workspace} label"
 msgstr ""
 
 msgid "Create New Directory"
-msgstr ""
-
-msgid "Create a GitLab account first, and then connect it to your %{label} account."
 msgstr ""
 
 msgid "Create a Kubernetes cluster"
@@ -34708,6 +34708,9 @@ msgstr ""
 msgid "MlModelRegistry|Deleting this model version will delete the associated artifacts."
 msgstr ""
 
+msgid "MlModelRegistry|Description"
+msgstr ""
+
 msgid "MlModelRegistry|Drop or %{linkStart}select%{linkEnd} artifacts to attach"
 msgstr ""
 
@@ -34715,6 +34718,12 @@ msgid "MlModelRegistry|Drop to start upload"
 msgstr ""
 
 msgid "MlModelRegistry|Edit model"
+msgstr ""
+
+msgid "MlModelRegistry|Edit model version"
+msgstr ""
+
+msgid "MlModelRegistry|Edit version"
 msgstr ""
 
 msgid "MlModelRegistry|Enter a model description"
@@ -51698,10 +51707,10 @@ msgstr ""
 msgid "Signing in using %{label} has been disabled"
 msgstr ""
 
-msgid "Signing in using your %{label} account has been disabled for security reasons. Please sign in to your GitLab account using another authentication method and reconnect to your %{label} account."
+msgid "Signing in using your %{code_start}%{label}%{code_end} account without a pre-existing account in %{link_start}%{simple_name}%{link_end} is not allowed."
 msgstr ""
 
-msgid "Signing in using your %{label} account without a pre-existing GitLab account is not allowed."
+msgid "Signing in using your %{label} account has been disabled for security reasons. Please sign in to your GitLab account using another authentication method and reconnect to your %{label} account."
 msgstr ""
 
 msgid "SilentMode|All outbound communications are blocked. %{link_start}Learn more%{link_end}."

@@ -9,6 +9,7 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
   include AcceptsPendingInvitations
   include Onboarding::Redirectable
   include InternalRedirect
+  include SafeFormatHelper
 
   ACTIVE_SINCE_KEY = 'active_since'
 
@@ -250,13 +251,18 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
 
   def handle_signup_error
     label = Gitlab::Auth::OAuth::Provider.label_for(oauth['provider'])
-    message = [_("Signing in using your %{label} account without a pre-existing GitLab account is not allowed.") % { label: label }]
+    code_pair = tag_pair(view_context.tag.code, :code_start, :code_end)
+    simple_name = Settings.gitlab.url.sub %r{^https?://(www\.)?}i, ''
+    link_pair = tag_pair(view_context.link_to('', Settings.gitlab.url), :link_start, :link_end)
+    signup_pair = tag_pair(view_context.link_to('', new_user_registration_path), :link_start, :link_end)
+    message = [safe_format(_("Signing in using your %{code_start}%{label}%{code_end} account without a pre-existing account in %{link_start}%{simple_name}%{link_end} is not allowed."), code_pair, link_pair, label: label, simple_name: simple_name)]
 
     if Gitlab::CurrentSettings.allow_signup?
-      message << (_("Create a GitLab account first, and then connect it to your %{label} account.") % { label: label })
+      message << (safe_format(_("%{link_start}Create an account first%{link_end}, and then connect it to your %{code_start}%{label}%{code_end} account."), signup_pair, code_pair, label: label))
     end
 
-    flash[:alert] = message.join(' ')
+    flash[:alert] = message.join(' ').html_safe # rubocop:disable Rails/OutputSafety -- Generated message is safe
+
     redirect_to new_user_session_path
   end
 
