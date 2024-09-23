@@ -74,7 +74,7 @@ module InternalEventsCli
 
       event.action = cli.ask("Define the event name: #{input_required_text}", **input_opts) do |q|
         q.required true
-        q.validate ->(input) { input =~ NAME_REGEX && cli.global.events.map(&:action).none?(input) }
+        q.validate ->(input) { input =~ /\A[a-z1-9_]+\z/ && cli.global.events.map(&:action).none?(input) }
         q.modify :trim
         q.messages[:valid?] = format_warning("Invalid event name. Only lowercase/numbers/underscores allowed. " \
                                              "Ensure %{value} is not an existing event.")
@@ -117,7 +117,7 @@ module InternalEventsCli
       available_props = [:label, :property, :value]
 
       while available_props.any?
-        disabled = format_help('(already defined)')
+        disabled = format_warning('(already defined)')
 
         # rubocop:disable Rails/NegateInclude -- this isn't Rails
         options = [
@@ -144,8 +144,7 @@ module InternalEventsCli
           "Which additional property do you want to add to the event?",
           options,
           help: format_help("(will reprompt for multiple)"),
-          **select_opts,
-          &disabled_format_callback
+          **select_opts
         )
 
         if selected_property == :none

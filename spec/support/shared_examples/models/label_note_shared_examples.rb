@@ -6,13 +6,7 @@ RSpec.shared_examples 'label note created from events' do
     resource_key = resource.class.name.underscore.to_s
     event_params[resource_key] = resource
 
-    if params[:label].nil?
-      build(:resource_label_event, event_params.merge(params)).tap do |e|
-        e.save!(validate: false)
-      end
-    else
-      create(:resource_label_event, event_params.merge(params))
-    end
+    build(:resource_label_event, event_params.merge(params))
   end
 
   def label_refs(events)
@@ -36,8 +30,8 @@ RSpec.shared_examples 'label note created from events' do
       expect(note.noteable).to eq event.issuable
       expect(note.note).to be_present
       expect(note.note_html).to be_present
-      expect(note.created_at).to be_like_time create_event.created_at
-      expect(note.updated_at).to be_like_time create_event.created_at
+      expect(note.created_at).to eq create_event.created_at
+      expect(note.updated_at).to eq create_event.created_at
     end
 
     it 'updates markdown cache if reference is not set yet' do
@@ -66,29 +60,18 @@ RSpec.shared_examples 'label note created from events' do
 
     it 'returns text note for added labels' do
       events = [create_event(created_at: time),
-        create_event(created_at: time, label: label2),
-        create_event(created_at: time, label: nil)]
+                create_event(created_at: time, label: label2),
+                create_event(created_at: time, label: nil)]
 
       note = described_class.from_events(events)
 
       expect(note.note).to eq "added #{label_refs(events)} + 1 deleted label"
     end
 
-    it 'orders label events by id' do
-      events = [
-        create_event(created_at: time, label: label),
-        create_event(created_at: time, label: label2)
-      ]
-
-      note = described_class.from_events(events.reverse)
-
-      expect(note.note).to eq "added #{label_refs(events)} labels"
-    end
-
     it 'returns text note for removed labels' do
       events = [create_event(action: :remove, created_at: time),
-        create_event(action: :remove, created_at: time, label: label2),
-        create_event(action: :remove, created_at: time, label: nil)]
+                create_event(action: :remove, created_at: time, label: label2),
+                create_event(action: :remove, created_at: time, label: nil)]
 
       note = described_class.from_events(events)
 
@@ -97,10 +80,10 @@ RSpec.shared_examples 'label note created from events' do
 
     it 'returns text note for added and removed labels' do
       add_events = [create_event(created_at: time),
-        create_event(created_at: time, label: nil)]
+                    create_event(created_at: time, label: nil)]
 
       remove_events = [create_event(action: :remove, created_at: time),
-        create_event(action: :remove, created_at: time, label: nil)]
+                       create_event(action: :remove, created_at: time, label: nil)]
 
       note = described_class.from_events(add_events + remove_events)
 

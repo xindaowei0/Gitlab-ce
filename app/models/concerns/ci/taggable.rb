@@ -80,7 +80,7 @@ module Ci
     end
 
     def tag_list_cache_set?
-      strong_memoized?(:tag_list)
+      strong_memoized?(:tag_list) && tag_list.any?
     end
 
     def save_tags
@@ -96,8 +96,6 @@ module Ci
       new_tags.each do |tag|
         taggings.create!(tag_id: tag.id, context: 'tags', taggable: self)
       end
-
-      yield(new_tags, old_tags) if block_given?
 
       true
     end
