@@ -8,6 +8,7 @@ import {
   GlModalDirective,
   GlTooltipDirective,
   GlToggle,
+  GlButton,
 } from '@gitlab/ui';
 
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
@@ -66,6 +67,7 @@ export default {
     GlModal,
     GlToggle,
     WorkItemStateToggle,
+    GlButton,
   },
   directives: {
     GlModal: GlModalDirective,
@@ -177,6 +179,7 @@ export default {
     return {
       isLockDiscussionUpdating: false,
       isDropdownVisible: false,
+      shouldShowConversionOptions: false,
     };
   },
   apollo: {
@@ -330,6 +333,35 @@ export default {
           this.isLockDiscussionUpdating = false;
         });
     },
+    async changeType() {
+      try {
+        const {
+          data: {
+            workItemConvert: { errors },
+          },
+        } = await this.$apollo.mutate({
+          mutation: convertWorkItemMutation,
+          variables: {
+            input: {
+              id: this.workItemId,
+              workItemTypeId: this.objectiveWorkItemTypeId,
+            },
+          },
+        });
+        if (errors.length > 0) {
+          this.throwConvertError();
+          return;
+        }
+        this.$toast.show(s__('WorkItem|Promoted to objective.'));
+        this.track('promote_kr_to_objective');
+        this.$emit('promotedToObjective');
+      } catch (error) {
+        this.throwConvertError();
+        Sentry.captureException(error);
+      } finally {
+        this.closeDropdown();
+      }
+    },
     async promoteToObjective() {
       try {
         const {
@@ -365,6 +397,12 @@ export default {
     hideDropdown() {
       this.isDropdownVisible = false;
     },
+    showConversionOptions() {
+      this.shouldShowConversionOptions = true;
+    },
+    hideConversionOptions() {
+      this.shouldShowConversionOptions = false;
+    },
     emitStateToggleError(error) {
       this.$emit('error', error);
     },
@@ -392,101 +430,126 @@ export default {
       @shown="showDropdown"
       @hidden="hideDropdown"
     >
-      <template v-if="$options.isLoggedIn && !hideSubscribe">
-        <gl-disclosure-dropdown-item
-          class="gl-flex gl-w-full gl-justify-end"
-          :data-testid="$options.notificationsToggleFormTestId"
+      <template v-if="shouldShowConversionOptions" #header>
+        <gl-button
+          category="tertiary"
+          class="gl-justify-start !gl-px-2 !gl-py-3 gl-font-bold"
+          icon="chevron-left"
+          @click="hideConversionOptions"
         >
-          <template #list-item>
-            <gl-toggle
-              :value="subscribedToNotifications"
-              :label="$options.i18n.notifications"
-              label-position="left"
-              class="work-item-dropdown-toggle gl-justify-between"
-              @change="toggleNotifications($event)"
-            />
-          </template>
-        </gl-disclosure-dropdown-item>
+          {{ __('Select a type') }}
+        </gl-button>
         <gl-dropdown-divider />
       </template>
-
-      <work-item-state-toggle
-        v-if="canUpdate"
-        :data-testid="$options.stateToggleTestId"
-        :work-item-id="workItemId"
-        :work-item-iid="workItemIid"
-        :work-item-state="workItemState"
-        :work-item-type="workItemType"
-        :full-path="fullPath"
-        show-as-dropdown-item
-        @error="emitStateToggleError"
-        @workItemStateUpdated="$emit('workItemStateUpdated')"
-      />
-
-      <gl-disclosure-dropdown-item
-        v-if="canPromoteToObjective"
-        :data-testid="$options.promoteActionTestId"
-        @action="promoteToObjective"
-      >
-        <template #list-item>{{ __('Promote to objective') }}</template>
-      </gl-disclosure-dropdown-item>
-
-      <gl-disclosure-dropdown-item
-        v-if="canLockWorkItem"
-        :data-testid="$options.lockDiscussionTestId"
-        @action="toggleDiscussionLock"
-      >
-        <template #list-item>
-          <gl-loading-icon v-if="isLockDiscussionUpdating" class="gl-mr-1" inline />
-          {{ lockDiscussionText }}
+      <template v-if="shouldShowConversionOptions">
+        <gl-disclosure-dropdown-item @action="changeType">
+          <template #list-item>{{ __('Key result') }}</template>
+        </gl-disclosure-dropdown-item>
+      </template>
+      <template v-else>
+        <template v-if="$options.isLoggedIn && !hideSubscribe">
+          <gl-disclosure-dropdown-item
+            class="gl-flex gl-w-full gl-justify-end"
+            :data-testid="$options.notificationsToggleFormTestId"
+          >
+            <template #list-item>
+              <gl-toggle
+                :value="subscribedToNotifications"
+                :label="$options.i18n.notifications"
+                label-position="left"
+                class="work-item-dropdown-toggle gl-justify-between"
+                @change="toggleNotifications($event)"
+              />
+            </template>
+          </gl-disclosure-dropdown-item>
+          <gl-dropdown-divider />
         </template>
-      </gl-disclosure-dropdown-item>
 
-      <gl-disclosure-dropdown-item
-        v-if="canUpdate && !isParentConfidential"
-        :data-testid="$options.confidentialityTestId"
-        @action="handleToggleWorkItemConfidentiality"
-      >
-        <template #list-item>{{ confidentialItemText }}</template>
-      </gl-disclosure-dropdown-item>
+        <work-item-state-toggle
+          v-if="canUpdate"
+          :data-testid="$options.stateToggleTestId"
+          :work-item-id="workItemId"
+          :work-item-iid="workItemIid"
+          :work-item-state="workItemState"
+          :work-item-type="workItemType"
+          :full-path="fullPath"
+          show-as-dropdown-item
+          @error="emitStateToggleError"
+          @workItemStateUpdated="$emit('workItemStateUpdated')"
+        />
 
-      <gl-disclosure-dropdown-item
-        :data-testid="$options.copyReferenceTestId"
-        :data-clipboard-text="workItemReference"
-        class="shortcut-copy-reference"
-        @action="copyToClipboard(workItemReference, $options.i18n.referenceCopied)"
-      >
-        <template #list-item>{{ $options.i18n.copyReference }}</template>
-      </gl-disclosure-dropdown-item>
-
-      <gl-disclosure-dropdown-item
-        v-if="$options.isLoggedIn && workItemCreateNoteEmail"
-        :data-testid="$options.copyCreateNoteEmailTestId"
-        :data-clipboard-text="workItemCreateNoteEmail"
-        @action="copyToClipboard(workItemCreateNoteEmail, $options.i18n.emailAddressCopied)"
-      >
-        <template #list-item>{{ i18n.copyCreateNoteEmail }}</template>
-      </gl-disclosure-dropdown-item>
-
-      <gl-dropdown-divider />
-      <gl-disclosure-dropdown-item
-        v-if="!isAuthor"
-        :data-testid="$options.reportAbuseActionTestId"
-        @action="handleToggleReportAbuseModal"
-      >
-        <template #list-item>{{ $options.i18n.reportAbuse }}</template>
-      </gl-disclosure-dropdown-item>
-
-      <template v-if="canDelete">
         <gl-disclosure-dropdown-item
-          :data-testid="$options.deleteActionTestId"
-          variant="danger"
-          @action="handleDelete"
+          v-if="canPromoteToObjective"
+          :data-testid="$options.promoteActionTestId"
+          @action="promoteToObjective"
+        >
+          <template #list-item>{{ __('Promote to objective') }}</template>
+        </gl-disclosure-dropdown-item>
+
+        <gl-disclosure-dropdown-item
+          :data-testid="$options.promoteActionTestId"
+          @action="showConversionOptions"
+        >
+          <template #list-item>{{ __('Change type') }}</template>
+        </gl-disclosure-dropdown-item>
+
+        <gl-disclosure-dropdown-item
+          v-if="canLockWorkItem"
+          :data-testid="$options.lockDiscussionTestId"
+          @action="toggleDiscussionLock"
         >
           <template #list-item>
-            <span class="gl-text-danger">{{ i18n.deleteWorkItem }}</span>
+            <gl-loading-icon v-if="isLockDiscussionUpdating" class="gl-mr-1" inline />
+            {{ lockDiscussionText }}
           </template>
         </gl-disclosure-dropdown-item>
+
+        <gl-disclosure-dropdown-item
+          v-if="canUpdate && !isParentConfidential"
+          :data-testid="$options.confidentialityTestId"
+          @action="handleToggleWorkItemConfidentiality"
+        >
+          <template #list-item>{{ confidentialItemText }}</template>
+        </gl-disclosure-dropdown-item>
+
+        <gl-disclosure-dropdown-item
+          :data-testid="$options.copyReferenceTestId"
+          :data-clipboard-text="workItemReference"
+          class="shortcut-copy-reference"
+          @action="copyToClipboard(workItemReference, $options.i18n.referenceCopied)"
+        >
+          <template #list-item>{{ $options.i18n.copyReference }}</template>
+        </gl-disclosure-dropdown-item>
+
+        <gl-disclosure-dropdown-item
+          v-if="$options.isLoggedIn && workItemCreateNoteEmail"
+          :data-testid="$options.copyCreateNoteEmailTestId"
+          :data-clipboard-text="workItemCreateNoteEmail"
+          @action="copyToClipboard(workItemCreateNoteEmail, $options.i18n.emailAddressCopied)"
+        >
+          <template #list-item>{{ i18n.copyCreateNoteEmail }}</template>
+        </gl-disclosure-dropdown-item>
+
+        <gl-dropdown-divider />
+        <gl-disclosure-dropdown-item
+          v-if="!isAuthor"
+          :data-testid="$options.reportAbuseActionTestId"
+          @action="handleToggleReportAbuseModal"
+        >
+          <template #list-item>{{ $options.i18n.reportAbuse }}</template>
+        </gl-disclosure-dropdown-item>
+
+        <template v-if="canDelete">
+          <gl-disclosure-dropdown-item
+            :data-testid="$options.deleteActionTestId"
+            variant="danger"
+            @action="handleDelete"
+          >
+            <template #list-item>
+              <span class="gl-text-danger">{{ i18n.deleteWorkItem }}</span>
+            </template>
+          </gl-disclosure-dropdown-item>
+        </template>
       </template>
     </gl-disclosure-dropdown>
 

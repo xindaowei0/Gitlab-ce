@@ -10966,6 +10966,9 @@ msgstr ""
 msgid "Change title"
 msgstr ""
 
+msgid "Change type"
+msgstr ""
+
 msgid "Change your password"
 msgstr ""
 
@@ -31201,6 +31204,9 @@ msgstr ""
 msgid "Key details"
 msgstr ""
 
+msgid "Key result"
+msgstr ""
+
 msgid "Key:"
 msgstr ""
 
@@ -50530,6 +50536,9 @@ msgid "Select a role"
 msgstr ""
 
 msgid "Select a template repository"
+msgstr ""
+
+msgid "Select a type"
 msgstr ""
 
 msgid "Select all"
