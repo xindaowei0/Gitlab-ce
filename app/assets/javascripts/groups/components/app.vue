@@ -1,6 +1,5 @@
 <script>
-import { GlLoadingIcon, GlModal } from '@gitlab/ui';
-import EmptyResult from '~/vue_shared/components/empty_result.vue';
+import { GlLoadingIcon, GlModal, GlEmptyState } from '@gitlab/ui';
 import { createAlert } from '~/alert';
 import { HTTP_STATUS_FORBIDDEN } from '~/lib/utils/http_status';
 import { mergeUrlParams, getParameterByName } from '~/lib/utils/url_utility';
@@ -11,12 +10,19 @@ import eventHub from '../event_hub';
 import GroupsComponent from './groups.vue';
 
 export default {
+  i18n: {
+    searchEmptyState: {
+      title: __('No results found'),
+      description: __('Edit your search and try again'),
+    },
+  },
   components: {
     GroupsComponent,
     GlModal,
     GlLoadingIcon,
-    EmptyResult,
+    GlEmptyState,
   },
+  inject: ['emptySearchIllustration'],
   props: {
     action: {
       type: String,
@@ -238,7 +244,13 @@ export default {
     />
     <template v-else>
       <groups-component v-if="hasGroups" :groups="groups" :page-info="pageInfo" :action="action" />
-      <empty-result v-else-if="fromSearch" data-testid="search-empty-state" />
+      <gl-empty-state
+        v-else-if="fromSearch"
+        :svg-path="emptySearchIllustration"
+        :title="$options.i18n.searchEmptyState.title"
+        :description="$options.i18n.searchEmptyState.description"
+        data-testid="search-empty-state"
+      />
       <slot v-else name="empty-state"></slot>
     </template>
     <gl-modal

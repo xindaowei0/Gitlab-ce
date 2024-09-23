@@ -7,6 +7,11 @@ export default {
     GlButton,
   },
   props: {
+    ciLintPath: {
+      type: String,
+      required: false,
+      default: null,
+    },
     isResetCacheButtonLoading: {
       type: Boolean,
       required: false,
@@ -42,6 +47,10 @@ export default {
       {{ s__('Pipelines|Clear runner caches') }}
     </gl-button>
 
+    <gl-button v-if="ciLintPath" :href="ciLintPath" class="js-ci-lint" data-testid="ci-lint-button">
+      {{ s__('Pipelines|CI lint') }}
+    </gl-button>
+
     <gl-button
       v-if="newPipelinePath"
       :href="newPipelinePath"
@@ -50,7 +59,7 @@ export default {
       class="js-run-pipeline"
       data-testid="run-pipeline-button"
     >
-      {{ s__('Pipeline|New pipeline') }}
+      {{ s__('Pipeline|Run pipeline') }}
     </gl-button>
   </div>
 </template>

@@ -67,7 +67,7 @@ export default {
     showBadgeProtected() {
       return (
         Boolean(this.glFeatures.packagesProtectedPackages) &&
-        Boolean(this.packageEntity?.protectionRuleExists)
+        Boolean(this.packageEntity?.packageProtectionRuleExists)
       );
     },
   },
@@ -89,7 +89,10 @@ export default {
     :avatar="packageIcon"
   >
     <template #sub-header>
-      <div data-testid="sub-header" class="gl-flex gl-flex-wrap gl-items-baseline gl-gap-2">
+      <div
+        data-testid="sub-header"
+        class="gl-display-flex gl-flex-wrap gl-gap-2 gl-align-items-baseline"
+      >
         <gl-sprintf :message="$options.i18n.packageInfo">
           <template #version>{{ packageEntity.version }}</template>
 
@@ -113,6 +116,7 @@ export default {
             class="gl-my-1"
             data-testid="tag-badge"
             variant="info"
+            size="sm"
           >
             {{ tag.name }}
           </gl-badge>
@@ -122,6 +126,7 @@ export default {
           v-if="showBadgeProtected"
           v-gl-tooltip="{ title: $options.i18n.badgeProtectedTooltipText }"
           icon-size="sm"
+          size="sm"
           variant="neutral"
         >
           {{ __('protected') }}
