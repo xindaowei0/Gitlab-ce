@@ -48884,6 +48884,9 @@ msgstr ""
 msgid "SecurityExclusions|Add exclusion"
 msgstr ""
 
+msgid "SecurityExclusions|Delete exclusion"
+msgstr ""
+
 msgid "SecurityExclusions|Description"
 msgstr ""
 
@@ -48905,7 +48908,22 @@ msgstr ""
 msgid "SecurityExclusions|Enter one or more rules to ignore, separated by line breaks."
 msgstr ""
 
+msgid "SecurityExclusions|Exclusion deleted successfully."
+msgstr ""
+
+msgid "SecurityExclusions|Exclusion disabled successfully."
+msgstr ""
+
+msgid "SecurityExclusions|Exclusion enabled successfully."
+msgstr ""
+
 msgid "SecurityExclusions|Exclusion has been created successfully"
+msgstr ""
+
+msgid "SecurityExclusions|Failed to delete the exclusion:"
+msgstr ""
+
+msgid "SecurityExclusions|Failed to update the exclusion:"
 msgstr ""
 
 msgid "SecurityExclusions|File or directory location"
@@ -48959,6 +48977,9 @@ msgid "SecurityExclusions|Unprocessed data"
 msgstr ""
 
 msgid "SecurityExclusions|Value"
+msgstr ""
+
+msgid "SecurityExclusions|You are about to delete the %{type} `%{value}` from the secret detection exclusions. Are you sure you want to continue?"
 msgstr ""
 
 msgid "SecurityExclusions|ex: This secret is used for testing"
@@ -60727,6 +60748,9 @@ msgid "Vulnerability|Image and tag"
 msgstr ""
 
 msgid "Vulnerability|Image:"
+msgstr ""
+
+msgid "Vulnerability|Image: %{linkStart}%{image}%{linkEnd}"
 msgstr ""
 
 msgid "Vulnerability|Information related to how the vulnerability was discovered and its impact on the system."
