@@ -9,7 +9,7 @@
  * custom merge request message
  */
 .commit-message-container {
-  background-color: $body-bg;
+  background-color: var(--gl-background-color-default);
   position: relative;
   font-family: $monospace-font;
   $left: 12px;

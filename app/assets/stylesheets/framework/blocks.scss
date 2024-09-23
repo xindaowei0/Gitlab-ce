@@ -53,7 +53,7 @@
   }
 
   &.content-component-block {
-    background-color: $body-bg;
+    background-color: var(--gl-background-color-default);
   }
 
   .title {

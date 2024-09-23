@@ -765,7 +765,7 @@ pre {
 
 code {
   &.key-fingerprint {
-    background: $body-bg;
+    background: var(--gl-background-color-default);
     color: $text-color;
   }
 }

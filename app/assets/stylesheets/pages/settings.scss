@@ -72,7 +72,7 @@ $sticky-header-z-index: 98;
 .settings-sticky-footer {
   position: sticky;
   z-index: $sticky-header-z-index;
-  background: $body-bg;
+  background: var(--gl-background-color-default);
 }
 
 .settings-sticky-header {
@@ -92,7 +92,7 @@ $sticky-header-z-index: 98;
   position: sticky;
   padding: $gl-padding-12 $gl-padding $gl-padding-8;
   margin: #{-$gl-padding} #{-$gl-padding} 0;
-  background: $body-bg;
+  background: var(--gl-background-color-default);
 }
 
 .settings-sticky-footer {
