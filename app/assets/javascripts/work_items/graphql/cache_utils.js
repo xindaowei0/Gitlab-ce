@@ -308,25 +308,6 @@ export const setNewWorkItemCache = async (
     __typename: 'WorkItemWidgetDescription',
   });
 
-  widgets.push({
-    type: WIDGET_TYPE_PARTICIPANTS,
-    participants: {
-      nodes: [
-        {
-          id: currentUserId,
-          avatarUrl: gon?.current_user_avatar_url,
-          username: gon?.current_username,
-          name: gon?.current_user_fullname,
-          webUrl: `${baseURL}/${gon?.current_username}`,
-          webPath: `/${gon?.current_username}`,
-          __typename: 'UserCore',
-        },
-      ],
-      __typename: 'UserCoreConnection',
-    },
-    __typename: 'WorkItemWidgetParticipants',
-  });
-
   workItemAttributesWrapperOrder.forEach((widgetName) => {
     if (availableWidgets.includes(widgetName)) {
       if (widgetName === WIDGET_TYPE_ASSIGNEES) {
@@ -565,4 +546,23 @@ export const optimisticUserPermissions = {
   createNote: false,
   adminWorkItemLink: false,
   __typename: 'WorkItemPermissions',
+};
+
+export const newWorkItemParticipants = () => {
+  const currentUserId = convertToGraphQLId(TYPENAME_USER, gon?.current_user_id);
+  const baseURL = getBaseURL();
+  return {
+    nodes: [
+      {
+        id: currentUserId,
+        avatarUrl: gon?.current_user_avatar_url,
+        username: gon?.current_username,
+        name: gon?.current_user_fullname,
+        webUrl: `${baseURL}/${gon?.current_username}`,
+        webPath: `/${gon?.current_username}`,
+        __typename: 'UserCore',
+      },
+    ],
+    __typename: 'UserCoreConnection',
+  };
 };

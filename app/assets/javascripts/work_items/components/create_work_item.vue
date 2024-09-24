@@ -11,7 +11,11 @@ import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { __, getPreferredLocales, s__ } from '~/locale';
 import { capitalizeFirstCharacter } from '~/lib/utils/text_utility';
 import { fetchPolicies } from '~/lib/graphql';
-import { addHierarchyChild, setNewWorkItemCache } from '~/work_items/graphql/cache_utils';
+import {
+  addHierarchyChild,
+  setNewWorkItemCache,
+  newWorkItemParticipants,
+} from '~/work_items/graphql/cache_utils';
 import { findWidget } from '~/issues/list/utils';
 import { newWorkItemFullPath } from '~/work_items/utils';
 import {
@@ -24,7 +28,6 @@ import {
   WIDGET_TYPE_COLOR,
   NEW_WORK_ITEM_IID,
   WIDGET_TYPE_HEALTH_STATUS,
-  WIDGET_TYPE_PARTICIPANTS,
   WIDGET_TYPE_DESCRIPTION,
   NEW_WORK_ITEM_GID,
   WIDGET_TYPE_LABELS,
@@ -240,10 +243,7 @@ export default {
       return this.workItem?.workItemType?.name;
     },
     workItemParticipantNodes() {
-      return this.workItemParticipants?.participants?.nodes ?? [];
-    },
-    workItemParticipants() {
-      return findWidget(WIDGET_TYPE_PARTICIPANTS, this.workItem);
+      return newWorkItemParticipants()?.nodes ?? [];
     },
     workItemAssigneeIds() {
       const assigneesWidget = findWidget(WIDGET_TYPE_ASSIGNEES, this.workItem);
