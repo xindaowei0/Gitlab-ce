@@ -158,8 +158,8 @@ RSpec.describe NamespacesHelper, feature_category: :groups_and_projects do
           result = Gitlab::Json.parse(subject)
           expect(result['locked_by_ancestor']).to be true
           expect(result['ancestor_namespace']).to eq({
-            'full_name' => project.group.name,
-            'path' => edit_group_path(project.group)
+            'full_name' => project.parent.name,
+            'path' => edit_group_path(project.parent)
           })
         end
       end

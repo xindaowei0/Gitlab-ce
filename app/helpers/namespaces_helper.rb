@@ -73,8 +73,8 @@ module NamespacesHelper
 
     data[:locked_by_ancestor] = locked_by_group
     data[:ancestor_namespace] = {
-      full_name: project.group.name,
-      path: edit_group_path(project.group)
+      full_name: project.parent.name,
+      path: edit_group_path(project.parent)
     }
   end
 
