@@ -471,7 +471,7 @@ module Gitlab
       end
 
       def find_build_by_token(token)
-        ::Gitlab::Database::LoadBalancing::Session.current.use_primary do
+        ::Gitlab::Database::LoadBalancing::SessionMap.current_all.use_primary do
           ::Ci::AuthJobFinder.new(token: token).execute
         end
       end

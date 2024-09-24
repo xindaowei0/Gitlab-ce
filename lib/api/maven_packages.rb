@@ -266,7 +266,8 @@ module API
         # so we need to skip the second FIPS check here.
         file_name, format = extract_format(params[:file_name], skip_fips_check: true)
 
-        ::Gitlab::Database::LoadBalancing::Session.current.use_primary do
+        lb_name = ::ApplicationRecord.load_balancer.name # TODO: confirm models used in scope
+        ::Gitlab::Database::LoadBalancing::SessionMap.current(lb_name).use_primary do
           result = ::Packages::Maven::FindOrCreatePackageService
                      .new(user_project, current_user, params.merge(build: current_authenticated_job)).execute
 

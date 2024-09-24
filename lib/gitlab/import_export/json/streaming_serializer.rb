@@ -249,7 +249,7 @@ module Gitlab
         end
 
         def read_from_replica_if_available(&block)
-          ::Gitlab::Database::LoadBalancing::Session.current.use_replicas_for_read_queries(&block)
+          ::Gitlab::Database::LoadBalancing::SessionMap.current_all.use_replicas_for_read_queries(&block)
         end
 
         def before_read_callback(record)

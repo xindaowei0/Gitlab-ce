@@ -466,6 +466,11 @@ RSpec.describe Gitlab::Database, feature_category: :database do
 
           yield
         end
+
+        def self.load_balancer
+          lb = Struct.new(:name)
+          lb.new(:main)
+        end
       end
     end
 
@@ -481,7 +486,7 @@ RSpec.describe Gitlab::Database, feature_category: :database do
       expect(model1.instance_variable_get(:@uncached)).to be_nil
       expect(model2.instance_variable_get(:@uncached)).to be_nil
 
-      expect(Gitlab::Database::LoadBalancing::Session.current).to receive(:use_primary).and_yield
+      expect(Gitlab::Database::LoadBalancing::SessionMap.current(:main)).to receive(:use_primary).twice.and_yield
 
       expect(model2).to receive(:uncached).and_call_original
       expect(model1).to receive(:uncached).and_call_original

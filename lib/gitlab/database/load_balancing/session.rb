@@ -11,18 +11,6 @@ module Gitlab
       class Session
         CACHE_KEY = :gitlab_load_balancer_session
 
-        def self.current
-          RequestStore[CACHE_KEY] ||= new
-        end
-
-        def self.clear_session
-          RequestStore.delete(CACHE_KEY)
-        end
-
-        def self.without_sticky_writes(&block)
-          current.ignore_writes(&block)
-        end
-
         def initialize
           @use_primary = false
           @performed_write = false

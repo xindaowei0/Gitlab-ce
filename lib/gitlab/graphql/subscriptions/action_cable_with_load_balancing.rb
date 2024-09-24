@@ -28,7 +28,7 @@ module Gitlab
           return super(subscription_id, event, object) unless wrapped_payload?(object)
 
           wal_locations = object[KEY_WAL_LOCATIONS]
-          ::Gitlab::Database::LoadBalancing::Session.current.use_primary! if use_primary?(wal_locations)
+          ::Gitlab::Database::LoadBalancing::SessionMap.current_all.use_primary! if use_primary?(wal_locations)
 
           super(subscription_id, event, object[KEY_PAYLOAD])
         end
