@@ -1123,15 +1123,6 @@ msgstr ""
 msgid "%{number_commits_behind} commits behind %{default_branch}, %{number_commits_ahead} commits ahead"
 msgstr ""
 
-msgid "%{oneMonthAgo} - %{today}"
-msgstr ""
-
-msgid "%{oneWeekAgo} - %{today}"
-msgstr ""
-
-msgid "%{oneYearAgo} - %{today}"
-msgstr ""
-
 msgid "%{openedEpics} open, %{closedEpics} closed"
 msgstr ""
 
@@ -32029,6 +32020,15 @@ msgid "License Compliance"
 msgstr ""
 
 msgid "License Compliance| Used by %{dependencies}"
+msgstr ""
+
+msgid "License does not provide access to code suggestions"
+msgstr ""
+
+msgid "License is valid to access code suggestions"
+msgstr ""
+
+msgid "License is valid to access code suggestions, but you do not have access to code suggestions"
 msgstr ""
 
 msgid "License key"
