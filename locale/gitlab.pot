@@ -1123,6 +1123,15 @@ msgstr ""
 msgid "%{number_commits_behind} commits behind %{default_branch}, %{number_commits_ahead} commits ahead"
 msgstr ""
 
+msgid "%{oneMonthAgo} - %{today}"
+msgstr ""
+
+msgid "%{oneWeekAgo} - %{today}"
+msgstr ""
+
+msgid "%{oneYearAgo} - %{today}"
+msgstr ""
+
 msgid "%{openedEpics} open, %{closedEpics} closed"
 msgstr ""
 
@@ -21475,6 +21484,9 @@ msgstr ""
 msgid "Environments|Synced"
 msgstr ""
 
+msgid "Environments|The description is displayed to anyone who can see this environment."
+msgstr ""
+
 msgid "Environments|There are no deployments for this environment yet. %{linkStart}Learn more about setting up deployments.%{linkEnd}"
 msgstr ""
 
@@ -21500,6 +21512,9 @@ msgid "Environments|Updating"
 msgstr ""
 
 msgid "Environments|View logs"
+msgstr ""
+
+msgid "Environments|Write a description or drag your files here…"
 msgstr ""
 
 msgid "Environments|by %{avatar}"
@@ -36903,15 +36918,6 @@ msgid "Notify|Read timeout:"
 msgstr ""
 
 msgid "Notify|Remote mirror"
-msgstr ""
-
-msgid "Notify|Repository history rewrite failed on %{project_url}."
-msgstr ""
-
-msgid "Notify|Repository history rewrite succeeded on %{project_url}."
-msgstr ""
-
-msgid "Notify|Repository size is now %{repository_size} MiB."
 msgstr ""
 
 msgid "Notify|Review changes"

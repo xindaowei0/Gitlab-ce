@@ -17,6 +17,7 @@ const environment = {
   id: '1',
   name: 'foo',
   externalUrl: 'https://foo.example.com',
+  description: 'this is description',
   clusterAgent: null,
   kubernetesNamespace: null,
   fluxResourcePath: null,
