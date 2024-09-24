@@ -1,0 +1,9 @@
+---
+name: terraform_extract_terraform_package_model
+feature_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/435834
+introduced_by_url:
+rollout_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/490007
+milestone: '17.5'
+group: group::package registry
+type: gitlab_com_derisk
+default_enabled: false

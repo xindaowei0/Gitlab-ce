@@ -214,6 +214,7 @@ RSpec.configure do |config|
   config.include UserWithNamespaceShim
   config.include OrphanFinalArtifactsCleanupHelpers, :orphan_final_artifacts_cleanup
   config.include ClickHouseHelpers, :click_house
+  config.include DisableNamespaceOrganizationValidationHelper
 
   config.include_context 'when rendered has no HTML escapes', type: :view
 
@@ -348,16 +349,16 @@ RSpec.configure do |config|
       # See https://gitlab.com/gitlab-org/gitlab/-/issues/457283
       stub_feature_flags(duo_chat_requires_licensed_seat_sm: false)
 
-      # This flag is for [Selectively disable by actor](https://docs.gitlab.com/ee/development/feature_flags/controls.html#selectively-disable-by-actor).
-      # Hence, it should not enable by default in test.
-      stub_feature_flags(v2_chat_agent_integration_override: false) if Gitlab.ee?
-
       # Experimental merge request dashboard
       stub_feature_flags(merge_request_dashboard: false)
 
       # Since we are very early in the Vue migration, there isn't much value in testing when the feature flag is enabled
       # Please see https://gitlab.com/gitlab-org/gitlab/-/issues/466081 for tracking revisiting this.
       stub_feature_flags(your_work_projects_vue: false)
+
+      # disable license check by default, while migrating code to account for license. We still want out specs to be
+      # able to check functionality when license is enabled or disabled.
+      stub_feature_flags(enforce_check_group_level_work_items_license: false)
     else
       unstub_all_feature_flags
     end

@@ -1,12 +1,12 @@
 # frozen_string_literal: true
 
 class Projects::EnvironmentsController < Projects::ApplicationController
-  include ProductAnalyticsTracking
-  include KasCookie
-
   MIN_SEARCH_LENGTH = 3
   ACTIVE_STATES = %i[available stopping].freeze
   SCOPES_TO_STATES = { "active" => ACTIVE_STATES, "stopped" => %i[stopped] }.freeze
+
+  include ProductAnalyticsTracking
+  include KasCookie
 
   layout 'project'
 
@@ -84,13 +84,15 @@ class Projects::EnvironmentsController < Projects::ApplicationController
   end
   # rubocop: enable CodeReuse/ActiveRecord
 
-  def show; end
+  def show
+  end
 
   def new
     @environment = project.environments.new
   end
 
-  def edit; end
+  def edit
+  end
 
   def k8s
     render action: :show

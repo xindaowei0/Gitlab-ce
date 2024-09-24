@@ -660,13 +660,6 @@ module ProjectsHelper
     }.to_json
   end
 
-  def dashboard_projects_app_data
-    {
-      initial_sort: project_list_sort_by,
-      programming_languages: programming_languages
-    }.to_json
-  end
-
   private
 
   def visibility_level_name(project)
@@ -918,16 +911,6 @@ module ProjectsHelper
     end
 
     ERB::Util.html_escape(message) % { strong_start: strong_start, strong_end: strong_end, project_name: project.name, group_name: project.group ? project.group.name : nil }
-  end
-
-  def project_permissions_data(project, target_form_id = nil)
-    data = visibility_confirm_modal_data(project, target_form_id)
-    cascading_settings_data = project_cascading_namespace_settings_tooltip_data(:duo_features_enabled, project, method(:edit_group_path))
-    data.merge!(
-      {
-        cascading_settings_data: cascading_settings_data
-      }
-    )
   end
 
   def visibility_confirm_modal_data(project, target_form_id = nil)

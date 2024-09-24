@@ -950,7 +950,7 @@ class Group < Namespace
   end
 
   # Note: this method is overridden in EE to check the work_item_epics feature flag  which also enables this feature
-  def namespace_work_items_enabled?
+  def namespace_work_items_enabled?(_user = nil)
     ::Feature.enabled?(:namespace_level_work_items, self, type: :development)
   end
 
@@ -1011,15 +1011,6 @@ class Group < Namespace
     readme_project&.repository&.readme
   end
   strong_memoize_attr :group_readme
-
-  def hook_attrs
-    {
-      group_name: name,
-      group_path: path,
-      group_id: id,
-      full_path: full_path
-    }
-  end
 
   private
 
