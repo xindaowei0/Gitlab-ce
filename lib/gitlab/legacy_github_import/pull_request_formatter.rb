@@ -78,6 +78,10 @@ module Gitlab
         state == 'opened'
       end
 
+      def project_assignee_association
+        :merge_request_assignees
+      end
+
       private
 
       def state

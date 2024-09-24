@@ -5,6 +5,8 @@ module Gitlab
     class CommentFormatter < BaseFormatter
       attr_writer :author_id
 
+      attr_accessor :gitlab_issuable
+
       def attributes
         {
           project: project,
@@ -15,14 +17,24 @@ module Gitlab
           type: type,
           created_at: raw_data[:created_at],
           updated_at: raw_data[:updated_at],
-          imported_from: imported_from
+          imported_from: imported_from,
+          noteable_type: gitlab_noteable_type,
+          noteable_id: gitlab_noteable_id
         }
+      end
+
+      def project_association
+        :notes
+      end
+
+      def find_condition
+        { noteable_type: gitlab_noteable_type, noteable_id: gitlab_noteable_id }
       end
 
       private
 
       def author
-        @author ||= UserFormatter.new(client, raw_data[:user])
+        @author ||= UserFormatter.new(client, raw_data[:user], project)
       end
 
       def author_id
@@ -66,6 +78,14 @@ module Gitlab
 
       def type
         'LegacyDiffNote' if on_diff?
+      end
+
+      def gitlab_noteable_type
+        gitlab_issuable.class.to_s if gitlab_issuable
+      end
+
+      def gitlab_noteable_id
+        gitlab_issuable&.id
       end
     end
   end

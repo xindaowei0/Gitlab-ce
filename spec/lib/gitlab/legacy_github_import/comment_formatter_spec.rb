@@ -3,9 +3,19 @@
 require 'spec_helper'
 
 RSpec.describe Gitlab::LegacyGithubImport::CommentFormatter, feature_category: :importers do
-  let_it_be(:project) { create(:project, import_type: 'gitea') }
+  let_it_be(:project) { create(:project, import_type: ::Import::SOURCE_GITEA) }
+  let_it_be(:octocat) { { id: 1234, login: 'octocat', full_name: 'Cat', email: 'octocat@example.com' } }
+  let_it_be(:import_source_user) do
+    create(
+      :import_source_user,
+      source_user_identifier: octocat[:id],
+      namespace: project.root_ancestor,
+      source_hostname: 'gitea.com',
+      import_type: ::Import::SOURCE_GITEA
+    )
+  end
+
   let(:client) { double }
-  let(:octocat) { { id: 123456, login: 'octocat', email: 'octocat@example.com' } }
   let(:created_at) { DateTime.strptime('2013-04-10T20:09:31Z') }
   let(:updated_at) { DateTime.strptime('2014-03-03T18:58:10Z') }
   let(:imported_from) { ::Import::SOURCE_GITEA }
@@ -25,23 +35,51 @@ RSpec.describe Gitlab::LegacyGithubImport::CommentFormatter, feature_category: :
 
   before do
     allow(client).to receive(:user).and_return(octocat)
+    allow(client).to receive(:host).and_return('gitea.com')
   end
 
   describe '#attributes' do
+    context 'when the note author exists on the source' do
+      let(:raw) { base }
+
+      it 'sets the note author to a placeholder user' do
+        expect(comment.attributes.fetch(:author_id)).to eq(import_source_user.placeholder_user_id)
+      end
+
+      it 'returns note without created at tag line' do
+        expect(comment.attributes.fetch(:note)).to eq("I'm having a problem with this.")
+      end
+    end
+
+    context 'when the note author has been deleted of Gitea' do
+      let(:ghost_user) { { id: -1, login: 'Ghost', email: 'ghost_user@gitea_import_dummy_email.com' } }
+      let(:raw) { base.merge(user: ghost_user) }
+
+      it 'sets the note author as the project creator' do
+        expect(comment.attributes.fetch(:author_id)).to eq(project.creator_id)
+      end
+
+      it 'returns note with "Created by:" tag line' do
+        expect(comment.attributes.fetch(:note)).to eq("*Created by: Ghost*\n\nI'm having a problem with this.")
+      end
+    end
+
     context 'when do not reference a portion of the diff' do
       let(:raw) { base }
 
       it 'returns formatted attributes' do
         expected = {
           project: project,
-          note: "*Created by: octocat*\n\nI'm having a problem with this.",
+          note: "I'm having a problem with this.",
           commit_id: nil,
           line_code: nil,
-          author_id: project.creator_id,
+          author_id: import_source_user.placeholder_user_id,
           type: nil,
           created_at: created_at,
           updated_at: updated_at,
-          imported_from: imported_from
+          imported_from: imported_from,
+          noteable_type: nil,
+          noteable_id: nil
         }
 
         expect(comment.attributes).to eq(expected)
@@ -63,58 +101,98 @@ RSpec.describe Gitlab::LegacyGithubImport::CommentFormatter, feature_category: :
       it 'returns formatted attributes' do
         expected = {
           project: project,
-          note: "*Created by: octocat*\n\nGreat stuff",
+          note: "Great stuff",
           commit_id: '6dcb09b5b57875f334f61aebed695e2e4193db5e',
           line_code: 'ce1be0ff4065a6e9415095c95f25f47a633cef2b_4_3',
-          author_id: project.creator_id,
+          author_id: import_source_user.placeholder_user_id,
           type: 'LegacyDiffNote',
           created_at: created_at,
           updated_at: updated_at,
-          imported_from: imported_from
+          imported_from: imported_from,
+          noteable_type: nil,
+          noteable_id: nil
         }
 
         expect(comment.attributes).to eq(expected)
-      end
-    end
-
-    context 'when author is a GitLab user' do
-      let(:raw) { base.merge(user: octocat) }
-
-      it 'returns GitLab user id associated with GitHub email as author_id' do
-        gl_user = create(:user, email: octocat[:email])
-
-        expect(comment.attributes.fetch(:author_id)).to eq gl_user.id
-      end
-
-      it 'returns note without created at tag line' do
-        create(:user, email: octocat[:email])
-
-        expect(comment.attributes.fetch(:note)).to eq("I'm having a problem with this.")
       end
     end
 
     context 'when importing a GitHub project' do
       let(:imported_from) { ::Import::SOURCE_GITHUB }
       let(:raw) { base }
+      let!(:import_source_user) do
+        create(
+          :import_source_user,
+          source_user_identifier: octocat[:id],
+          namespace: project.root_ancestor,
+          source_hostname: 'gitea.com',
+          import_type: imported_from
+        )
+      end
 
       before do
-        project.import_type = 'github'
+        project.import_type = imported_from
       end
 
       it 'returns formatted attributes' do
         expected = {
           project: project,
-          note: "*Created by: octocat*\n\nI'm having a problem with this.",
+          note: "I'm having a problem with this.",
           commit_id: nil,
           line_code: nil,
-          author_id: project.creator_id,
+          author_id: import_source_user.placeholder_user_id,
           type: nil,
           created_at: created_at,
           updated_at: updated_at,
-          imported_from: imported_from
+          imported_from: imported_from,
+          noteable_type: nil,
+          noteable_id: nil
         }
 
         expect(comment.attributes).to eq(expected)
+      end
+    end
+
+    context 'when a gitlab issuable record is assigned' do
+      let(:raw) { base }
+      let(:issuable) { create(:issue) }
+
+      it 'returns attributes with issuable type and id' do
+        comment.gitlab_issuable = issuable
+
+        expect(comment.attributes.slice(:noteable_type, :noteable_id)).to eq(
+          { noteable_type: issuable.class.to_s, noteable_id: issuable.id }
+        )
+      end
+    end
+
+    context 'when improved user mapping is disabled' do
+      let(:raw) { base.merge(user: octocat) }
+
+      before do
+        stub_feature_flags(gitea_user_mapping: false)
+      end
+
+      context 'when author is a GitLab user' do
+        let_it_be(:gitlab_user) { create(:user, email: octocat[:email]) }
+
+        it 'returns GitLab user id associated with GitHub email as author_id' do
+          expect(comment.attributes.fetch(:author_id)).to eq(gitlab_user.id)
+        end
+
+        it 'returns note without created at tag line' do
+          expect(comment.attributes.fetch(:note)).to eq("I'm having a problem with this.")
+        end
+      end
+
+      context 'when the author does not exist in gitlab' do
+        it 'sets the note author as the project creator' do
+          expect(comment.attributes.fetch(:author_id)).to eq(project.creator_id)
+        end
+
+        it 'returns note with "Created by:" tag line' do
+          expect(comment.attributes.fetch(:note)).to eq("*Created by: octocat*\n\nI'm having a problem with this.")
+        end
       end
     end
   end

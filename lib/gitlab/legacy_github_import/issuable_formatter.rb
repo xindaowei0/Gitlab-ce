@@ -17,6 +17,18 @@ module Gitlab
         { iid: number }
       end
 
+      def create!
+        record = super
+
+        record.method(project_assignee_association).call.each do |assignee|
+          push_placeholder_references(assignee)
+        end
+      end
+
+      def project_assignee_association
+        raise NotImplementedError
+      end
+
       private
 
       def state
@@ -28,7 +40,7 @@ module Gitlab
       end
 
       def author
-        @author ||= UserFormatter.new(client, raw_data[:user])
+        @author ||= UserFormatter.new(client, raw_data[:user], project)
       end
 
       def author_id
@@ -37,7 +49,7 @@ module Gitlab
 
       def assignee
         if assigned?
-          @assignee ||= UserFormatter.new(client, raw_data[:assignee])
+          @assignee ||= UserFormatter.new(client, raw_data[:assignee], project)
         end
       end
 

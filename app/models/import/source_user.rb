@@ -90,15 +90,23 @@ module Import
     end
 
     class << self
-      def find_source_user(source_user_identifier:, namespace:, source_hostname:, import_type:)
+      # TODO: Add specs, does this need a new index?
+      def find_source_user(
+        namespace:, source_hostname:, import_type:,
+        source_user_identifier: nil, placeholder_user_id: nil
+      )
         return unless namespace
 
-        find_by(
-          source_user_identifier: source_user_identifier,
+        attributes = {
           namespace_id: namespace.id,
           source_hostname: source_hostname,
           import_type: import_type
-        )
+        }
+
+        attributes[:source_user_identifier] = source_user_identifier if source_user_identifier
+        attributes[:placeholder_user_id] = placeholder_user_id if placeholder_user_id
+
+        find_by(attributes)
       end
 
       def search(query)

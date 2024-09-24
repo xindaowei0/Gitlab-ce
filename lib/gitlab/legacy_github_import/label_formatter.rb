@@ -15,7 +15,7 @@ module Gitlab
         :labels
       end
 
-      def create!
+      def create_record
         params  = attributes.except(:project)
         service = ::Labels::FindOrCreateService.new(nil, project, params)
         label   = service.execute(skip_authorization: true)

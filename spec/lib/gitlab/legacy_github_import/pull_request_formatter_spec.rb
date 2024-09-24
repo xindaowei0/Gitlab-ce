@@ -3,8 +3,29 @@
 require 'spec_helper'
 
 RSpec.describe Gitlab::LegacyGithubImport::PullRequestFormatter, feature_category: :importers do
-  let_it_be(:project) { create(:project, :repository, import_type: 'gitea') }
+  let_it_be(:project) do
+    create(
+      :project,
+      :repository,
+      :with_import_url,
+      import_type: ::Import::SOURCE_GITEA,
+      namespace: create(:namespace, path: 'octocat')
+    )
+  end
+
+  let_it_be(:octocat) { { id: 123456, login: 'octocat', email: 'octocat@example.com' } }
+  let_it_be(:import_source_user) do
+    create(
+      :import_source_user,
+      source_user_identifier: octocat[:id],
+      namespace: project.root_ancestor,
+      source_hostname: 'gitea.com',
+      import_type: ::Import::SOURCE_GITEA
+    )
+  end
+
   let(:client) { double }
+  let(:ghost_user) { { id: -1, login: 'Ghost' } }
   let(:source_sha) { create(:commit, project: project).id }
   let(:target_commit) { create(:commit, project: project, git_commit: RepoHelpers.another_sample_commit) }
   let(:target_sha) { target_commit.id }
@@ -18,10 +39,10 @@ RSpec.describe Gitlab::LegacyGithubImport::PullRequestFormatter, feature_categor
   let(:removed_branch) { { ref: 'removed-branch', repo: source_repo, sha: '2e5d3239642f9161dcbbc4b70a211a68e5e45e2b', user: octocat } }
   let(:forked_branch) { { ref: 'master', repo: forked_source_repo, sha: '2e5d3239642f9161dcbbc4b70a211a68e5e45e2b', user: octocat } }
   let(:branch_deleted_repo) { { ref: 'master', repo: nil, sha: '2e5d3239642f9161dcbbc4b70a211a68e5e45e2b', user: octocat } }
-  let(:octocat) { { id: 123456, login: 'octocat', email: 'octocat@example.com' } }
   let(:created_at) { DateTime.strptime('2011-01-26T19:01:12Z') }
   let(:updated_at) { DateTime.strptime('2011-01-27T19:01:12Z') }
   let(:imported_from) { ::Import::SOURCE_GITEA }
+  let(:gitea_hostname) { 'gitea.com' }
   let(:base_data) do
     {
       number: 1347,
@@ -46,6 +67,7 @@ RSpec.describe Gitlab::LegacyGithubImport::PullRequestFormatter, feature_categor
 
   before do
     allow(client).to receive(:user).and_return(octocat)
+    allow(client).to receive(:host).and_return(gitea_hostname)
   end
 
   shared_examples 'Gitlab::LegacyGithubImport::PullRequestFormatter#attributes' do
@@ -56,7 +78,7 @@ RSpec.describe Gitlab::LegacyGithubImport::PullRequestFormatter, feature_categor
         expected = {
           iid: 1347,
           title: 'New feature',
-          description: "*Created by: octocat*\n\nPlease pull these awesome changes",
+          description: "Please pull these awesome changes",
           source_project: project,
           source_branch: 'branch-merged',
           source_branch_sha: source_sha,
@@ -65,7 +87,7 @@ RSpec.describe Gitlab::LegacyGithubImport::PullRequestFormatter, feature_categor
           target_branch_sha: target_sha,
           state: 'opened',
           milestone: nil,
-          author_id: project.creator_id,
+          author_id: import_source_user.placeholder_user_id,
           assignee_id: nil,
           created_at: created_at,
           updated_at: updated_at,
@@ -83,7 +105,7 @@ RSpec.describe Gitlab::LegacyGithubImport::PullRequestFormatter, feature_categor
         expected = {
           iid: 1347,
           title: 'New feature',
-          description: "*Created by: octocat*\n\nPlease pull these awesome changes",
+          description: "Please pull these awesome changes",
           source_project: project,
           source_branch: 'branch-merged',
           source_branch_sha: source_sha,
@@ -92,7 +114,7 @@ RSpec.describe Gitlab::LegacyGithubImport::PullRequestFormatter, feature_categor
           target_branch_sha: target_sha,
           state: 'closed',
           milestone: nil,
-          author_id: project.creator_id,
+          author_id: import_source_user.placeholder_user_id,
           assignee_id: nil,
           created_at: created_at,
           updated_at: updated_at,
@@ -111,7 +133,7 @@ RSpec.describe Gitlab::LegacyGithubImport::PullRequestFormatter, feature_categor
         expected = {
           iid: 1347,
           title: 'New feature',
-          description: "*Created by: octocat*\n\nPlease pull these awesome changes",
+          description: "Please pull these awesome changes",
           source_project: project,
           source_branch: 'branch-merged',
           source_branch_sha: source_sha,
@@ -120,7 +142,7 @@ RSpec.describe Gitlab::LegacyGithubImport::PullRequestFormatter, feature_categor
           target_branch_sha: target_sha,
           state: 'merged',
           milestone: nil,
-          author_id: project.creator_id,
+          author_id: import_source_user.placeholder_user_id,
           assignee_id: nil,
           created_at: created_at,
           updated_at: updated_at,
@@ -132,36 +154,103 @@ RSpec.describe Gitlab::LegacyGithubImport::PullRequestFormatter, feature_categor
     end
 
     context 'when it is assigned to someone' do
-      let(:raw_data) { base_data.merge(assignee: octocat) }
+      context 'and the assigned user has a placeholder user in gitlab' do
+        let(:raw_data) { base_data.merge(assignee: octocat) }
 
-      it 'returns nil as assignee_id when is not a GitLab user' do
-        expect(pull_request.attributes.fetch(:assignee_id)).to be_nil
+        it 'returns an existing placeholder user id' do
+          expect(pull_request.attributes.fetch(:assignee_id)).to eq(import_source_user.placeholder_user_id)
+        end
       end
 
-      it 'returns GitLab user id associated with GitHub email as assignee_id' do
-        gl_user = create(:user, email: octocat[:email])
+      context 'and the assigned user does not already have a placeholder user' do
+        let(:octocat_2) { { id: 999999, login: 'octocat two', email: 'octocat2@example.com' } }
+        let(:raw_data) { base_data.merge(assignee: octocat_2) }
 
-        expect(pull_request.attributes.fetch(:assignee_id)).to eq gl_user.id
+        it 'creates and returns a new placeholder user id', :aggregate_failures do
+          assignee_id = pull_request.attributes.fetch(:assignee_id)
+
+          expect(User.find(assignee_id).user_type).to eq('placeholder')
+          expect(assignee_id).not_to eq(import_source_user.placeholder_user_id)
+        end
+      end
+
+      context 'and it is assigned to a deleted gitea user' do
+        let(:raw_data) { base_data.merge(assignee: ghost_user) }
+
+        it 'returns nil for assignee_id' do
+          expect(pull_request.attributes.fetch(:assignee_id)).to be_nil
+        end
+      end
+
+      context 'and user contribution mapping is disabled' do
+        let(:raw_data) { base_data.merge(assignee: octocat) }
+
+        before do
+          stub_feature_flags(gitea_user_mapping: false)
+        end
+
+        it 'returns nil as assignee_id when is not a GitLab user' do
+          expect(pull_request.attributes.fetch(:assignee_id)).to be_nil
+        end
+
+        it 'returns GitLab user id associated with GitHub email as assignee_id' do
+          gl_user = create(:user, email: octocat[:email])
+
+          expect(pull_request.attributes.fetch(:assignee_id)).to eq gl_user.id
+        end
       end
     end
 
-    context 'when author is a GitLab user' do
-      let(:raw_data) { base_data.merge(user: octocat) }
+    context 'when pull request has an author' do
+      context 'and the author has a placeholder user in gitlab' do
+        let(:raw_data) { base_data.merge(user: octocat) }
 
-      it 'returns project creator_id as author_id when is not a GitLab user' do
-        expect(pull_request.attributes.fetch(:author_id)).to eq project.creator_id
+        it 'returns an existing placeholder user id' do
+          expect(pull_request.attributes.fetch(:author_id)).to eq(import_source_user.placeholder_user_id)
+        end
       end
 
-      it 'returns GitLab user id associated with GitHub email as author_id' do
-        gl_user = create(:user, email: octocat[:email])
+      context 'and the author does not already have a placeholder user' do
+        let(:octocat_2) { { id: 999999, login: 'octocat two', email: 'octocat2@example.com' } }
+        let(:raw_data) { base_data.merge(user: octocat_2) }
 
-        expect(pull_request.attributes.fetch(:author_id)).to eq gl_user.id
+        it 'creates and returns a new placeholder user id', :aggregate_failures do
+          author_id = pull_request.attributes.fetch(:author_id)
+          expect(User.find(author_id).user_type).to eq('placeholder')
+          expect(author_id).not_to eq(import_source_user.placeholder_user_id)
+        end
       end
 
-      it 'returns description without created at tag line' do
-        create(:user, email: octocat[:email])
+      context 'and the author is a deleted gitea user' do
+        let(:raw_data) { base_data.merge(user: ghost_user) }
 
-        expect(pull_request.attributes.fetch(:description)).to eq('Please pull these awesome changes')
+        it 'returns the project creator id' do
+          expect(pull_request.attributes.fetch(:author_id)).to eq(project.creator_id)
+        end
+      end
+
+      context 'and user contribution mapping is disabled' do
+        let(:raw_data) { base_data.merge(user: octocat) }
+
+        before do
+          stub_feature_flags(gitea_user_mapping: false)
+        end
+
+        it 'returns project creator_id as author_id when is not a GitLab user' do
+          expect(pull_request.attributes.fetch(:author_id)).to eq project.creator_id
+        end
+
+        it 'returns GitLab user id associated with GitHub email as author_id' do
+          gl_user = create(:user, email: octocat[:email])
+
+          expect(pull_request.attributes.fetch(:author_id)).to eq gl_user.id
+        end
+
+        it 'returns description without created at tag line' do
+          create(:user, email: octocat[:email])
+
+          expect(pull_request.attributes.fetch(:description)).to eq('Please pull these awesome changes')
+        end
       end
     end
 
@@ -249,10 +338,21 @@ RSpec.describe Gitlab::LegacyGithubImport::PullRequestFormatter, feature_categor
   end
 
   context 'when importing a GitHub project' do
+    let_it_be(:import_source_user) do
+      create(
+        :import_source_user,
+        source_user_identifier: octocat[:id],
+        namespace: project.root_ancestor,
+        source_hostname: 'github.com',
+        import_type: ::Import::SOURCE_GITHUB
+      )
+    end
+
     let(:imported_from) { ::Import::SOURCE_GITHUB }
 
     before do
       project.import_type = 'github'
+      allow(client).to receive(:host).and_return('github.com')
     end
 
     it_behaves_like 'Gitlab::LegacyGithubImport::PullRequestFormatter#attributes'
@@ -336,6 +436,61 @@ RSpec.describe Gitlab::LegacyGithubImport::PullRequestFormatter, feature_categor
 
     it 'returns true when state is "open"' do
       expect(pull_request.opened?).to be_truthy
+    end
+  end
+
+  # TODO: This fails with :clean_gitlab_redis_shared_state but pass when run alone, these need refactor but ok for now
+  describe '#create!', :aggregate_failures, :clean_gitlab_redis_shared_state do
+    let(:raw_data) { base_data.merge(assignee: octocat) }
+    let(:store) do
+      Import::PlaceholderReferences::Store.new(import_source: imported_from, import_uid: project.import_state.id)
+    end
+
+    before do
+      allow(client).to receive(:host).and_return('gitea.com')
+    end
+
+    it 'saves the pull_request and assignees' do
+      pull_request.create!
+      created_pull_request = project.merge_requests.find_by_iid(pull_request.attributes[:iid])
+
+      expect(created_pull_request).not_to be_nil
+      expect(created_pull_request&.merge_request_assignees).not_to be_empty
+    end
+
+    it 'pushes placeholder references for user references on the pull_request' do
+      pull_request.create!
+      cached_references = store.get(100).filter_map do |item|
+        reference = Import::SourceUserPlaceholderReference.from_serialized(item)
+        reference if reference.model == 'MergeRequest'
+      end
+
+      expect(cached_references.map(&:model)).to eq(['MergeRequest'])
+      expect(cached_references.map(&:source_user_id)).to eq([import_source_user.id])
+      expect(cached_references.map(&:user_reference_column)).to eq(['author_id'])
+    end
+
+    it 'pushes placeholder references for user references on the pull_request assignees' do
+      pull_request.create!
+      cached_references = store.get(100).filter_map do |item|
+        reference = Import::SourceUserPlaceholderReference.from_serialized(item)
+        reference if reference.model == 'MergeRequestAssignee'
+      end
+
+      expect(cached_references.map(&:model)).to match_array(['MergeRequestAssignee'])
+      expect(cached_references.map(&:source_user_id).uniq).to eq([import_source_user.id])
+      expect(cached_references.map(&:user_reference_column)).to match_array(['user_id'])
+    end
+
+    context 'when user contribution mapping is disabled' do
+      before do
+        stub_feature_flags(gitea_user_mapping: false)
+      end
+
+      it 'does not push any placeholder references' do
+        pull_request.create!
+        expect(store.empty?).to eq(true)
+      end
     end
   end
 end

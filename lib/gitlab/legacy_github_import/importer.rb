@@ -245,7 +245,8 @@ module Gitlab
 
             next unless issuable
 
-            issuable.notes.create!(comment.attributes)
+            comment.gitlab_issuable = issuable
+            comment.create!
           rescue StandardError => e
             errors << { type: :comment, url: Gitlab::UrlSanitizer.sanitize(raw[:html_url]), errors: e.message }
           end
