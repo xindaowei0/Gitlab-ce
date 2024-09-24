@@ -54,6 +54,10 @@ module AntiAbuse
       def skip_project_check?
         true
       end
+
+      def editable?
+        true
+      end
     end
   end
 end
