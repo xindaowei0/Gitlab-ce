@@ -3,7 +3,7 @@ require 'fast_spec_helper'
 require 'tmpdir'
 require_relative '../../../../scripts/lib/glfm/shared'
 
-RSpec.describe Glfm::Shared, feature_category: :team_planning do
+RSpec.describe Glfm::Shared, feature_category: :markdown do
   let(:instance) do
     Class.new do
       include Glfm::Shared
