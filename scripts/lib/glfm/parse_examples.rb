@@ -103,7 +103,7 @@ module Glfm
           # The 'headers' array is new logic compared to the original Python code
 
           # reset the headers array if we found a new H1
-          headers = [] if line =~ h1_regex
+          headers = [] if h1_regex.match?(line)
 
           # headers should be size 3 or less [<H1_headertext>, <H2_headertext>, <H3_headertext>]
 

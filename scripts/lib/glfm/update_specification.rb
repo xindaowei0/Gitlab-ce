@@ -135,7 +135,7 @@ module Glfm
     end
 
     def validate_expected_spec_version!(version_line)
-      return if version_line =~ /\Aversion: #{GHFM_SPEC_VERSION}\Z/o
+      return if /\Aversion: #{GHFM_SPEC_VERSION}\Z/o.match?(version_line)
 
       raise "GitHub Flavored Markdown spec.txt version mismatch! " \
           "Expected 'version: #{GHFM_SPEC_VERSION}', got '#{version_line}'"
