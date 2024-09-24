@@ -47,5 +47,24 @@ FactoryBot.define do
 
   factory :resource_access_token, parent: :personal_access_token do
     user { association :user, :project_bot }
+
+    # rubocop:disable RSpec/FactoryBot/StrategyInCallback -- these are not direct associations of the factory created here
+    after(:create) do |token|
+      resource = create(:group)
+      member = GroupMember.new(
+        source: resource,
+        member_namespace: resource,
+        user: token.user,
+        access_level: Gitlab::Access::DEVELOPER,
+        expires_at: token.expires_at)
+      # avoid validations: expires_at could be in the past
+      member.save!(validate: false)
+
+      previous_access_token = create(:personal_access_token, :revoked, user: token.user)
+      token.previous_personal_access_token = previous_access_token
+      # avoid changing updated_at
+      token.save!(touch: false)
+    end
+    # rubocop:enable RSpec/FactoryBot/StrategyInCallback
   end
 end
