@@ -3,10 +3,12 @@ import { GlButton, GlLink, GlTooltip, GlTooltipDirective } from '@gitlab/ui';
 import { createAlert } from '~/alert';
 import { __, s__, sprintf } from '~/locale';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
+import glAbilitiesMixin from '~/vue_shared/mixins/gl_abilities_mixin';
 import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import { BRIDGE_KIND } from '~/ci/pipeline_details/graph/constants';
 import RetryMrFailedJobMutation from '~/ci/merge_requests/graphql/mutations/retry_mr_failed_job.mutation.graphql';
+import RootCauseAnalysisButton from 'ee_else_ce/ci/job_details/components/root_cause_analysis_button.vue';
 
 export default {
   components: {
@@ -14,11 +16,13 @@ export default {
     GlButton,
     GlLink,
     GlTooltip,
+    RootCauseAnalysisButton,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
     SafeHtml,
   },
+  mixins: [glAbilitiesMixin()],
   props: {
     job: {
       type: Object,
@@ -34,8 +38,14 @@ export default {
     canRetryJob() {
       return this.job.retryable && this.job.userPermissions.updateBuild && !this.isBridgeJob;
     },
+    detailedStatus() {
+      return this.job?.detailedStatus;
+    },
     detailsPath() {
-      return this.job?.detailedStatus?.detailsPath;
+      return this.detailedStatus?.detailsPath;
+    },
+    statusGroup() {
+      return this.detailedStatus?.group;
     },
     isBridgeJob() {
       return this.job.kind === BRIDGE_KIND;
@@ -110,6 +120,8 @@ export default {
         {{ tooltipErrorText }}
       </gl-tooltip>
       <div class="col-2 gl-text-right">
+        <root-cause-analysis-button :job-gid="job.id" :job-status-group="statusGroup" />
+
         <span ref="retryBtn">
           <gl-button
             v-gl-tooltip
@@ -124,6 +136,8 @@ export default {
           />
         </span>
       </div>
+
+      <root-cause-analysis-button :job-gid="job.id" :job-status-group="statusGroup" />
     </div>
   </div>
 </template>

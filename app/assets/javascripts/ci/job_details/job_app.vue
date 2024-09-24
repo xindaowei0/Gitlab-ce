@@ -137,13 +137,6 @@ export default {
     jobConfirmationMessage() {
       return this.job.status?.action?.confirmation_message;
     },
-    jobFailed() {
-      const { status } = this.job;
-
-      const failedGroups = ['failed', 'failed-with-warnings'];
-
-      return failedGroups.includes(status.group);
-    },
   },
   watch: {
     // Once the job log is loaded,
@@ -329,7 +322,7 @@ export default {
             @exitFullscreen="exitFullscreen"
           />
           <log :search-results="searchResults" />
-          <root-cause-analysis-button :job-failed="jobFailed" />
+          <root-cause-analysis-button :job-id="job.id" :job-status-group="job.status.group" />
         </div>
         <!-- EO job log -->
 
