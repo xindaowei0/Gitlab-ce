@@ -139,6 +139,9 @@ export default {
         this.hierarchyWidget?.hasChildren
       );
     },
+    childItemIid() {
+      return this.childItem?.iid;
+    },
     pageInfo() {
       return this.hierarchyWidget.pageInfo || {};
     },
@@ -260,6 +263,7 @@ export default {
           :work-item-type="workItemType"
           :show-labels="showLabels"
           :work-item-full-path="workItemFullPath"
+          :work-item-iid="childItemIid"
           :show-weight="shouldShowWeight"
           @click="$emit('click', $event)"
           @removeChild="$emit('removeChild', childItem)"

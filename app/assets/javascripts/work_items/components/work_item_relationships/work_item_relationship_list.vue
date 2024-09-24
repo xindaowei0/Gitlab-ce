@@ -218,6 +218,7 @@ export default {
           :can-update="canUpdate"
           :show-labels="showLabels"
           :work-item-full-path="workItemFullPath"
+          :work-item-iid="linkedItem.workItem.iid"
           @click="$emit('showModal', { event: $event, child: linkedItem.workItem })"
           @removeChild="$emit('removeLinkedItem', linkedItem.workItem)"
         />
