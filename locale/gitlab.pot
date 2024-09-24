@@ -1049,9 +1049,6 @@ msgstr ""
 msgid "%{linkStart}Advanced search%{linkEnd} is enabled."
 msgstr ""
 
-msgid "%{link_start}Communication Preference Center%{link_end}."
-msgstr ""
-
 msgid "%{link}How to use SSH keys%{link_end}?"
 msgstr ""
 
@@ -3892,9 +3889,6 @@ msgstr ""
 msgid "AdminSelfHostedModels|An error occurred while loading self-hosted models. Please try again."
 msgstr ""
 
-msgid "AdminSelfHostedModels|An error occurred while updating the sefl-hosted model, please try again."
-msgstr ""
-
 msgid "AdminSelfHostedModels|By enabling self-hosted models, you accept the %{link_start}GitLab Testing Agreement%{link_end}."
 msgstr ""
 
@@ -3968,9 +3962,6 @@ msgid "AdminSelfHostedModels|Self-hosted models"
 msgstr ""
 
 msgid "AdminSelfHostedModels|Self-hosted models are an experimental feature."
-msgstr ""
-
-msgid "AdminSelfHostedModels|Successfully updated %{mainFeature} / %{title}"
 msgstr ""
 
 msgid "AdminSelfHostedModels|There was an error saving the self-hosted model. Please try again."
@@ -5107,13 +5098,7 @@ msgstr ""
 msgid "AiPowered|Direct connections"
 msgstr ""
 
-msgid "AiPowered|Early Access Program banner dismissed. You will not see it again for 7 days."
-msgstr ""
-
 msgid "AiPowered|Enabling these features is your acceptance of the %{linkStart}GitLab Testing Agreement%{linkEnd}."
-msgstr ""
-
-msgid "AiPowered|Enroll in the Early Access Program"
 msgstr ""
 
 msgid "AiPowered|Features are available. However, any group, subgroup, or project can turn them off."
@@ -5123,9 +5108,6 @@ msgid "AiPowered|Features are not available and cannot be turned on for any grou
 msgstr ""
 
 msgid "AiPowered|Features are not available. However, any group, subgroup, or project can turn them on."
-msgstr ""
-
-msgid "AiPowered|Help make the next releases of GitLab better. As a member of the GitLab Early Access Program, you can take part in shaping GitLab by letting us know what you think of GitLab Duo experimental and beta features. How does this program work?"
 msgstr ""
 
 msgid "AiPowered|Ideal for lowest latency. An IDE must be able to connect to https://gitlab.com:443."
@@ -5144,9 +5126,6 @@ msgid "AiPowered|Off by default"
 msgstr ""
 
 msgid "AiPowered|On by default"
-msgstr ""
-
-msgid "AiPowered|Participate in the Early Access Program and help make GitLab better"
 msgstr ""
 
 msgid "AiPowered|Setting unavailable"
@@ -7154,6 +7133,9 @@ msgstr ""
 msgid "Approvals are optional."
 msgstr ""
 
+msgid "Approvals required"
+msgstr ""
+
 msgid "Approvals|%{count} of %{total}"
 msgstr ""
 
@@ -7596,9 +7578,6 @@ msgid "Assigned merge requests"
 msgstr ""
 
 msgid "Assigned projects"
-msgstr ""
-
-msgid "Assigned seat"
 msgstr ""
 
 msgid "Assigned to %{assigneeName}"
@@ -10332,9 +10311,6 @@ msgid "Buy subscription"
 msgstr ""
 
 msgid "By default, all projects and groups use the global notifications setting."
-msgstr ""
-
-msgid "By enrolling in the Early access program, you agree that GitLab may contact you by email and telephone about products, services, and events related to the Early Access Program. You may opt-out at any time by unsubscribing in emails or visiting our "
 msgstr ""
 
 msgid "By month"
@@ -14231,6 +14207,9 @@ msgstr ""
 msgid "ComplianceReport|Avoid creating new compliance pipelines and use pipeline execution policies instead. %{linkStart}Pipeline execution policies%{linkEnd} provide the ability to enforce CI/CD jobs, execute security scans, and better manage compliance enforcement in pipelines."
 msgstr ""
 
+msgid "ComplianceReport|Avoid creating new compliance pipelines and use pipeline execution policy actions instead. %{linkStart}Pipeline execution policy%{linkEnd} actions provide the ability to enforce CI/CD jobs, execute security scans, and better manage compliance."
+msgstr ""
+
 msgid "ComplianceReport|Choose one bulk action"
 msgstr ""
 
@@ -14678,16 +14657,10 @@ msgstr ""
 msgid "Confirm"
 msgstr ""
 
-msgid "Confirm Enrollement"
-msgstr ""
-
 msgid "Confirm approval"
 msgstr ""
 
 msgid "Confirm destroy application"
-msgstr ""
-
-msgid "Confirm enrollment in the Early Access Program"
 msgstr ""
 
 msgid "Confirm new password"
@@ -15179,7 +15152,7 @@ msgstr ""
 msgid "ContainerRegistry|Tags with names that match this regex pattern are removed. %{linkStart}View regex examples.%{linkEnd}"
 msgstr ""
 
-msgid "ContainerRegistry|The %{linkStart}next-generation container registry%{linkEnd} is now available for upgrade on self-managed instances. This upgraded registry supports online garbage collection, and has significant performance and reliability improvements."
+msgid "ContainerRegistry|The %{linkStart}next-generation container registry%{linkEnd} is now available for upgrade and testing on self-managed instances as a Beta feature. This upgraded registry supports online garbage collection, and has significant performance and reliability improvements."
 msgstr ""
 
 msgid "ContainerRegistry|The cleanup policy timed out before it could delete all tags. An administrator can %{adminLinkStart}run cleanup now manually%{adminLinkEnd} or you can wait for the next scheduled run of the cleanup policy. %{docLinkStart}More information%{docLinkEnd}"
@@ -31012,9 +30985,6 @@ msgstr ""
 msgid "Job|Keep"
 msgstr ""
 
-msgid "Job|Log timestamps in UTC."
-msgstr ""
-
 msgid "Job|Manual"
 msgstr ""
 
@@ -33113,9 +33083,6 @@ msgstr ""
 msgid "Maximum requests to the %{api_name} API per %{timeframe} per IP address for unauthenticated requests"
 msgstr ""
 
-msgid "Maximum requests to the %{api_name} API per %{timeframe} per user"
-msgstr ""
-
 msgid "Maximum requests to the %{api_name} API per %{timeframe} per user for authenticated requests"
 msgstr ""
 
@@ -34708,9 +34675,6 @@ msgstr ""
 msgid "MlModelRegistry|Deleting this model version will delete the associated artifacts."
 msgstr ""
 
-msgid "MlModelRegistry|Description"
-msgstr ""
-
 msgid "MlModelRegistry|Drop or %{linkStart}select%{linkEnd} artifacts to attach"
 msgstr ""
 
@@ -34718,12 +34682,6 @@ msgid "MlModelRegistry|Drop to start upload"
 msgstr ""
 
 msgid "MlModelRegistry|Edit model"
-msgstr ""
-
-msgid "MlModelRegistry|Edit model version"
-msgstr ""
-
-msgid "MlModelRegistry|Edit version"
 msgstr ""
 
 msgid "MlModelRegistry|Enter a model description"
@@ -36914,15 +36872,6 @@ msgstr ""
 msgid "Notify|Remote mirror"
 msgstr ""
 
-msgid "Notify|Repository history rewrite failed on %{project_url}."
-msgstr ""
-
-msgid "Notify|Repository history rewrite succeeded on %{project_url}."
-msgstr ""
-
-msgid "Notify|Repository size is now %{repository_size} MiB."
-msgstr ""
-
 msgid "Notify|Review changes"
 msgstr ""
 
@@ -38040,9 +37989,6 @@ msgid "Organization"
 msgstr ""
 
 msgid "Organizations"
-msgstr ""
-
-msgid "Organizations API rate limits"
 msgstr ""
 
 msgid "Organization|%{linkStart}Organizations%{linkEnd} are a top-level container to hold your groups and projects."
@@ -39967,9 +39913,6 @@ msgstr ""
 msgid "PipelineSchedules|Inactive"
 msgstr ""
 
-msgid "PipelineSchedules|Interval"
-msgstr ""
-
 msgid "PipelineSchedules|Interval Pattern"
 msgstr ""
 
@@ -40586,9 +40529,6 @@ msgid "Pipeline|Merged result pipeline"
 msgstr ""
 
 msgid "Pipeline|Merged result pipeline runs on the contents of the merge request combined with the contents of the target branch."
-msgstr ""
-
-msgid "Pipeline|New pipeline"
 msgstr ""
 
 msgid "Pipeline|Only the first 100 jobs per stage are displayed"
@@ -44212,9 +44152,6 @@ msgstr ""
 msgid "ProtectedEnvironments|Approvals required"
 msgstr ""
 
-msgid "ProtectedEnvironments|Approvers"
-msgstr ""
-
 msgid "ProtectedEnvironments|Create approval rule"
 msgstr ""
 
@@ -44738,9 +44675,6 @@ msgid "RapidDiffs|Original line"
 msgstr ""
 
 msgid "RapidDiffs|Original line number"
-msgstr ""
-
-msgid "Rate Duo Code Review"
 msgstr ""
 
 msgid "Rate Limits"
@@ -48538,13 +48472,13 @@ msgstr ""
 msgid "Secret token."
 msgstr ""
 
-msgid "SecretDetection|Action unavailable"
-msgstr ""
-
 msgid "SecretDetection|Add exclusion"
 msgstr ""
 
 msgid "SecretDetection|Configure Secret Detection"
+msgstr ""
+
+msgid "SecretDetection|Feature not available"
 msgstr ""
 
 msgid "SecretDetection|No exclusions yet"
@@ -49406,9 +49340,6 @@ msgstr ""
 msgid "SecurityOrchestration|Logic error"
 msgstr ""
 
-msgid "SecurityOrchestration|Maximum action limit for scan execution policies will be enabled in 18.0"
-msgstr ""
-
 msgid "SecurityOrchestration|Merge request approval"
 msgstr ""
 
@@ -49507,9 +49438,6 @@ msgstr ""
 msgid "SecurityOrchestration|Policy changes may take some time to be applied."
 msgstr ""
 
-msgid "SecurityOrchestration|Policy contains %{linkStart}deprecated syntax%{linkEnd} (%{deprecatedProperties})."
-msgstr ""
-
 msgid "SecurityOrchestration|Policy definition"
 msgstr ""
 
@@ -49576,9 +49504,6 @@ msgstr ""
 msgid "SecurityOrchestration|Save changes"
 msgstr ""
 
-msgid "SecurityOrchestration|Scan actions exceed the limit of %{maxScanExecutionPolicyActions} actions per policy."
-msgstr ""
-
 msgid "SecurityOrchestration|Scan execution"
 msgstr ""
 
@@ -49619,9 +49544,6 @@ msgid "SecurityOrchestration|Security policy projects store your organization's 
 msgstr ""
 
 msgid "SecurityOrchestration|Security policy scheduled scans maximum concurrency"
-msgstr ""
-
-msgid "SecurityOrchestration|SecurityOrchestration|Scan execution policies with more than %{maxCount} actions detected. Those policies will not work after GitLab 18.0 (May 15, 2025). Before then you must edit these policies to reduce the number of actions."
 msgstr ""
 
 msgid "SecurityOrchestration|Select a project to store your security policies in. %{linkStart}More information.%{linkEnd}"
@@ -51238,9 +51160,6 @@ msgid "Set the per-user rate limit for getting a user by ID via the API."
 msgstr ""
 
 msgid "Set the per-user rate limit for notes created by web or API requests."
-msgstr ""
-
-msgid "Set the per-user rate limits for the requests to Organizations API."
 msgstr ""
 
 msgid "Set this issue as blocked by %{target}."
@@ -54023,6 +53942,9 @@ msgid "TagsPage|Please type the following to confirm:"
 msgstr ""
 
 msgid "TagsPage|Repository has no tags yet"
+msgstr ""
+
+msgid "TagsPage|Sorry, your filter produced no results"
 msgstr ""
 
 msgid "TagsPage|Tags"
@@ -60765,9 +60687,6 @@ msgstr ""
 msgid "Vulnerability|Image:"
 msgstr ""
 
-msgid "Vulnerability|Image: %{linkStart}%{image}%{linkEnd}"
-msgstr ""
-
 msgid "Vulnerability|Information related to how the vulnerability was discovered and its impact on the system."
 msgstr ""
 
@@ -63123,9 +63042,6 @@ msgid "You have already requested access."
 msgstr ""
 
 msgid "You have been added to ticket #%{issue_iid}."
-msgstr ""
-
-msgid "You have been enrolled in the Early Access Program. Thank you for helping make GitLab better. You will receive an email with more details about the program."
 msgstr ""
 
 msgid "You have been granted access to the %{source_name} %{source_type} with the following role: %{role_name}."
@@ -65605,12 +65521,6 @@ msgid "must match one of the following file types: %{extension_list}"
 msgstr ""
 
 msgid "must match the parent organization's ID"
-msgstr ""
-
-msgid "must not be a placeholder email"
-msgstr ""
-
-msgid "must not be a placeholder user"
 msgstr ""
 
 msgid "must not be an owner of the namespace"

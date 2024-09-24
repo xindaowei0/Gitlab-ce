@@ -32,7 +32,7 @@ Prerequisites:
 
 - You must be an administrator.
 
-You can override the job timeout for instance runners on self-managed GitLab installations only.
+You can override the job timeout for instance runners on self-managed GitLab installations only. 
 
 On GitLab.com, you cannot override the job timeout for GitLab hosted instance runners and must use the [project defined timeout](../pipelines/settings.md#set-a-limit-for-how-long-jobs-can-run) instead.
 
@@ -137,9 +137,14 @@ job-artifact-upload-on-timeout:
 
 ## Protecting sensitive information
 
-The security risks are greater when using instance runners as they are available by default to all groups and projects in a GitLab instance. Depending on the runner executor used and the file system, the code that the runner executes
-and the runner authentication token might get exposed to all users who have access to the runner host environment.
-For example, users with access to the runner authentication token can use it to create a clone of
+To avoid exposing sensitive information, you can restrict the usage
+of instance runners on large GitLab instances. This ensures that you
+control access to your GitLab instances and secure [runner executors](https://docs.gitlab.com/runner/executors/).
+
+If certain executors run a job, the file system, the code the runner executes,
+and the runner authentication token may be exposed. This means that anyone who runs jobs
+on an _instance runner_ can access another user's code that runs on the runner.
+Users with access to the runner authentication token can use it to create a clone of
 a runner and submit false jobs in a vector attack. For more information, see [Security Considerations](https://docs.gitlab.com/runner/security/).
 
 ## Configuring long polling
@@ -466,7 +471,7 @@ globally or for individual jobs:
 - [`CACHE_REQUEST_TIMEOUT`](#artifact-and-cache-settings) (cache request timeout)
 - [`RUNNER_SCRIPT_TIMEOUT`](#set-script-and-after_script-timeouts)
 - [`RUNNER_AFTER_SCRIPT_TIMEOUT`](#set-script-and-after_script-timeouts)
-- [`AFTER_SCRIPT_IGNORE_ERRORS`](#ignore-errors-in-after_script)
+- [`AFTER_SCRIPT_IGNORE_ERRORS`](#Ignore errors in `after_script`)
 
 You can also use variables to configure how many times a runner
 [attempts certain stages of job execution](#job-stages-attempts).
