@@ -30,7 +30,7 @@ domains:
       - duo_chat
       - ai_abstraction_layer
       - code_suggestions # Also in CodeSuggestions
-      - cloud_connector  # Also in CloudConnector
+      - cloud_connector # Also in CloudConnector
       - duo_workflow
 
   Analytics:
@@ -333,6 +333,11 @@ domains:
 
   Vulnerabilities:
     description: Vulnerability management
+    feature_categories:
+      - vulnerability_management
+
+  VulnerabilityLocation:
+    description: Vulnerability location based on the various report types.
     feature_categories:
       - vulnerability_management
 

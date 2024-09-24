@@ -64282,6 +64282,9 @@ msgid_plural "ciReport|Browser performance test metrics: %{strong_start}%{change
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "ciReport|CVS"
+msgstr ""
+
 msgid "ciReport|Checks"
 msgstr ""
 
