@@ -19,7 +19,7 @@ export default {
     GlButton,
     WorkItemDetail: () => import('~/work_items/components/work_item_detail.vue'),
   },
-  inject: ['fullPath'],
+  inject: ['fullPath', 'isGroup'],
   inheritAttrs: false,
   props: {
     open: {
@@ -93,7 +93,7 @@ export default {
       const regex = new RegExp(`groups\/${escapedFullPath}\/-\/(work_items|epics)\/\\d+`);
       const isWorkItemPath = regex.test(workItem.webUrl);
 
-      if (isWorkItemPath) {
+      if (isWorkItemPath || !this.isGroup) {
         this.$router.push({
           name: 'workItem',
           params: {

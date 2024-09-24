@@ -41,7 +41,7 @@ export default {
         text: this.listName,
       };
 
-      if (this.glFeatures.workItemEpicsList) {
+      if (this.glFeatures.workItemEpicsList || this.glFeatures.workItemsViewPreference) {
         indexCrumb.to = { name: ROUTES.index, query: this.$route.query };
       } else {
         indexCrumb.href = this.listPath;
