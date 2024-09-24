@@ -104,4 +104,17 @@ RSpec.describe ContributedProjectsFinder, feature_category: :groups_and_projects
       end
     end
   end
+
+  context 'with programming_language_name param' do
+    let_it_be(:ruby) { create(:programming_language, name: 'Ruby') }
+    let_it_be(:repository_language) do
+      create(:repository_language, project: internal_project, programming_language: ruby)
+    end
+
+    let(:params) { { programming_language_name: 'ruby' } }
+
+    subject { finder.execute }
+
+    it { is_expected.to match_array([internal_project]) }
+  end
 end
