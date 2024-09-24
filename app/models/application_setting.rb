@@ -743,14 +743,14 @@ class ApplicationSetting < ApplicationRecord
 
   attr_encrypted :asset_proxy_secret_key,
     mode: :per_attribute_iv,
-    key: Settings.attr_encrypted_db_key_base_truncated,
+    key: Settings.db_key_base_keys_truncated,
     algorithm: 'aes-256-cbc',
     insecure_mode: true
 
   private_class_method def self.encryption_options_base_32_aes_256_gcm
     {
       mode: :per_attribute_iv,
-      key: Settings.attr_encrypted_db_key_base_32,
+      key: Settings.db_key_base_keys_32_bytes,
       algorithm: 'aes-256-gcm',
       encode: true
     }

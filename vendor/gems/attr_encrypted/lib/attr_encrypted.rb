@@ -238,6 +238,35 @@ module AttrEncrypted
   #
   #   email = User.attr_decrypt(:email, 'SOME_ENCRYPTED_EMAIL_STRING')
   def attr_decrypt(attribute, encrypted_value, options = {})
+    if Array(options[:key]).many?
+      options[:key].each.with_index do |key, index|
+        return attr_decrypt_from_gem(attribute, encrypted_value, options.merge(key: key))
+      rescue OpenSSL::Cipher::CipherError
+        raise if index == options[:key].length - 1
+      end
+    else
+      attr_decrypt_from_gem(attribute, encrypted_value, options)
+    end
+  end
+
+  # Encrypts a value for the attribute specified
+  #
+  # Example
+  #
+  #   class User
+  #     attr_encrypted :email
+  #   end
+  #
+  #   encrypted_email = User.attr_encrypt(:email, 'test@example.com')
+  def attr_encrypt(attribute, value, options = {})
+    if Array(options[:key]).many?
+      attr_encrypt_from_gem(attribute, value, options.merge(key: options[:key].last))
+    else
+      attr_encrypt_from_gem(attribute, value, options)
+    end
+  end
+
+  def attr_decrypt_from_gem(attribute, encrypted_value, options = {})
     options = attr_encrypted_attributes[attribute.to_sym].merge(options)
     if options[:if] && !options[:unless] && not_empty?(encrypted_value)
       encrypted_value = encrypted_value.unpack(options[:encode]).first if options[:encode]
@@ -254,16 +283,7 @@ module AttrEncrypted
     end
   end
 
-  # Encrypts a value for the attribute specified
-  #
-  # Example
-  #
-  #   class User
-  #     attr_encrypted :email
-  #   end
-  #
-  #   encrypted_email = User.attr_encrypt(:email, 'test@example.com')
-  def attr_encrypt(attribute, value, options = {})
+  def attr_encrypt_from_gem(attribute, value, options = {})
     options = attr_encrypted_attributes[attribute.to_sym].merge(options)
     if options[:if] && !options[:unless] && (options[:allow_empty_value] || not_empty?(value))
       value = options[:marshal] ? options[:marshaler].send(options[:dump_method], value) : value.to_s
