@@ -29,7 +29,10 @@ module Ml
     delegate :name, to: :model
 
     scope :order_by_model_id_id_desc, -> { order('model_id, id DESC') }
-    scope :latest_by_model, -> { order_by_model_id_id_desc.select('DISTINCT ON (model_id) *') }
+    scope :latest_by_model, -> {
+                              order(model_id: :desc, semver_major: :desc, semver_minor: :desc, semver_patch: :desc)
+                                .select('DISTINCT ON (model_id) *')
+                            }
     scope :by_version, ->(version) { where("version LIKE ?", "#{sanitize_sql_like(version)}%") } # rubocop:disable GitlabSecurity/SqlInjection -- we are sanitizing
     scope :for_model, ->(model) { where(project: model.project, model: model) }
     scope :including_relations, -> { includes(:project, :model, :candidate) }
@@ -60,6 +63,12 @@ module Ml
       end
 
       def by_project_id_name_and_version(project_id, name, version)
+        if version.is_a? Numeric
+          return joins(:model).find_by(model:
+                                         { name: name, project_id: project_id }, project_id: project_id, id: version
+          )
+        end
+
         joins(:model).find_by(model: { name: name, project_id: project_id }, project_id: project_id, version: version)
       end
     end
