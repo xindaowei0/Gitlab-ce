@@ -74,14 +74,11 @@ module Resolvers
     end
 
     def validate_args!(object, args)
-      # sort is always provided because of its default value so we
-      # should check the remaining args to make sure at least one filter
-      # argument was provided
-      cleaned_args = args.except(:sort)
+      unless object || args[:group_id] || args[:project_id] || args[:username] || current_user&.can_read_all_resources?
+        raise_argument_error('Non-admin users must provide either a group_id, project_id, or username')
+      end
 
-      if cleaned_args.empty? && object.nil?
-        raise_argument_error('Provide at least one argument')
-      elsif args[:start_time] && args[:start_date]
+      if args[:start_time] && args[:start_date]
         raise_argument_error('Provide either a start date or time, but not both')
       elsif args[:end_time] && args[:end_date]
         raise_argument_error('Provide either an end date or time, but not both')

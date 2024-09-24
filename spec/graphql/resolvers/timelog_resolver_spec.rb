@@ -235,7 +235,7 @@ RSpec.describe Resolvers::TimelogResolver, feature_category: :team_planning do
     let_it_be(:timelog2) { create(:issue_timelog, issue: issue, user: create(:user)) }
     let_it_be(:timelog3) { create(:merge_request_timelog, merge_request: merge_request, user: current_user) }
 
-    it 'blah' do
+    it 'returns the expected records' do
       if user_found
         expect(timelogs).to contain_exactly(timelog1, timelog3)
       else
@@ -306,7 +306,10 @@ RSpec.describe Resolvers::TimelogResolver, feature_category: :team_planning do
     let(:extra_args) { {} }
 
     it 'generates an error' do
-      expect_graphql_error_to_be_created(error_class, /Provide at least one argument/) do
+      expect_graphql_error_to_be_created(
+        error_class,
+        /Non-admin users must provide either a group_id, project_id, or username/
+      ) do
         timelogs
       end
     end
