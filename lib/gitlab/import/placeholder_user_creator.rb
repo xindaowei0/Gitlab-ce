@@ -3,15 +3,11 @@
 module Gitlab
   module Import
     class PlaceholderUserCreator
-      LAMBDA_FOR_UNIQUE_USERNAME = ->(username) { User.username_exists?(username) }.freeze
-      LAMBDA_FOR_UNIQUE_EMAIL = ->(email) { User.find_by_email(email) || ::Email.find_by_email(email) }.freeze
-
       delegate :import_type, :namespace, :source_user_identifier, :source_name, :source_username, to: :source_user,
         private: true
 
-      def self.placeholder_email_pattern
-        import_type_matcher = ::Import::HasImportSource::IMPORT_SOURCES.except(:none).keys.join('|')
-        ::Gitlab::UntrustedRegexp.new("(#{import_type_matcher})(_[0-9A-Fa-f]+_[0-9]+@#{Settings.gitlab.host})")
+      def self.placeholder_email?(email)
+        email && email.end_with?("_placeholder_user@noreply.#{Settings.gitlab.host}")
       end
 
       def initialize(source_user)
@@ -22,8 +18,8 @@ module Gitlab
         user = User.new(
           user_type: :placeholder,
           name: placeholder_name,
-          username: placeholder_username,
-          email: placeholder_email
+          username: username_and_email_generator.username,
+          email: username_and_email_generator.email
         )
 
         user.assign_personal_namespace(namespace.organization)
@@ -39,23 +35,23 @@ module Gitlab
         "Placeholder #{source_name.slice(0, 127)}"
       end
 
-      def placeholder_username
-        # Some APIs don't expose users' usernames, so set a default if it's nil
-        username_pattern = "#{valid_username_segment}_placeholder_user_%s"
-
-        uniquify_string(username_pattern, LAMBDA_FOR_UNIQUE_USERNAME)
-      end
-
       private
 
       attr_reader :source_user
 
-      def placeholder_email
-        email_pattern = "#{fallback_username_segment}_%s@#{Settings.gitlab.host}"
-
-        uniquify_string(email_pattern, LAMBDA_FOR_UNIQUE_EMAIL)
+      def username_and_email_generator
+        @generator ||= Gitlab::Utils::UsernameAndEmailGenerator.new(
+          username_prefix: username_prefix,
+          email_domain: "noreply.#{Gitlab.config.gitlab.host}",
+          random_segment: nil
+        )
       end
 
+      def username_prefix
+        "#{valid_username_segment}_placeholder_user"
+      end
+
+      # Some APIs don't expose users' usernames, so set a fallback if it's nil
       def valid_username_segment
         return fallback_username_segment unless source_username
 
@@ -65,21 +61,11 @@ module Gitlab
         sanitized_source_username.slice(0, User::MAX_USERNAME_LENGTH - 55)
       end
 
-      # Returns a string based on the import type, and digest of namespace path and source user identifier.
-      # Example: "gitlab_migration_64c4f07e"
       def fallback_username_segment
         @fallback_username_segment ||= [
           import_type,
           Zlib.crc32([namespace.path, source_user_identifier].join).to_s(16)
         ].join('_')
-      end
-
-      def uniquify_string(base_pattern, lambda_for_uniqueness)
-        uniquify = Gitlab::Utils::Uniquify.new(1)
-
-        uniquify.string(->(unique_number) { format(base_pattern, unique_number) }) do |str|
-          lambda_for_uniqueness.call(str)
-        end
       end
     end
   end

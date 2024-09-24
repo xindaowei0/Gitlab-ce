@@ -31,15 +31,15 @@ RSpec.describe Gitlab::Import::PlaceholderUserCreator, feature_category: :import
       new_placeholder_user = User.where(user_type: :placeholder).last
 
       expect(new_placeholder_user.name).to eq("Placeholder #{source_name}")
-      expect(new_placeholder_user.username).to match(/^aprycontributor_placeholder_user_\d+$/)
-      expect(new_placeholder_user.email).to match(/^#{import_type}_\h+_\d+@#{Settings.gitlab.host}$/)
+      expect(new_placeholder_user.username).to eq('aprycontributor_placeholder_user')
+      expect(new_placeholder_user.email).to eq('aprycontributor_placeholder_user@noreply.localhost')
       expect(new_placeholder_user.namespace.organization).to eq(namespace.organization)
     end
 
     context 'when there are non-unique usernames on the same import source' do
       it 'creates two unique users with different usernames and emails' do
-        placeholder_user1 = service.execute
-        placeholder_user2 = service.execute
+        placeholder_user1 = described_class.new(source_user).execute
+        placeholder_user2 = described_class.new(source_user).execute
 
         expect(placeholder_user1.username).not_to eq(placeholder_user2.username)
         expect(placeholder_user1.email).not_to eq(placeholder_user2.email)
@@ -48,14 +48,43 @@ RSpec.describe Gitlab::Import::PlaceholderUserCreator, feature_category: :import
 
     context 'when generating a unique email address' do
       it 'validates against all stored email addresses' do
-        allow(Zlib).to receive(:crc32).and_return(123)
-
-        existing_user = create(:user, email: 'github_7b_1@localhost')
-        existing_user.emails.create!(email: 'github_7b_2@localhost')
+        existing_user = create(:user, email: 'aprycontributor_placeholder_user@noreply.localhost')
+        existing_user.emails.create!(email: 'aprycontributor_placeholder_user1@noreply.localhost')
 
         placeholder_user = service.execute
 
-        expect(placeholder_user.email).to eq('github_7b_3@localhost')
+        expect(placeholder_user.email).to eq('aprycontributor_placeholder_user2@noreply.localhost')
+      end
+
+      context 'when source_username is nil' do
+        let(:source_username) { nil }
+
+        it 'generates a fallback email' do
+          placeholder_user = service.execute
+
+          expect(placeholder_user.email).to match(/^#{import_type}_\h+_placeholder_user@noreply.localhost$/)
+        end
+      end
+    end
+
+    context 'when generating a unique username' do
+      it 'validates against all paths and usernames' do
+        create(:user, username: 'aprycontributor_placeholder_user')
+        create(:group, path: 'aprycontributor_placeholder_user1')
+
+        placeholder_user = service.execute
+
+        expect(placeholder_user.username).to eq('aprycontributor_placeholder_user2')
+      end
+
+      context 'when source_username is nil' do
+        let(:source_username) { nil }
+
+        it 'generates a fallback username' do
+          placeholder_user = service.execute
+
+          expect(placeholder_user.username).to match(/^#{import_type}_\h+_placeholder_user$/)
+        end
       end
     end
 
@@ -85,7 +114,7 @@ RSpec.describe Gitlab::Import::PlaceholderUserCreator, feature_category: :import
         let(:source_username) { nil }
 
         it 'assigns a default username' do
-          expected_match = /^#{import_type}_\h+_placeholder_user_\d+$/
+          expected_match = /^#{import_type}_\h+_placeholder_user$/
 
           placeholder_user = service.execute
 
@@ -97,9 +126,9 @@ RSpec.describe Gitlab::Import::PlaceholderUserCreator, feature_category: :import
         using RSpec::Parameterized::TableSyntax
 
         where(:input_username, :expected_output) do
-          '.asdf'     | /^asdf_placeholder_user_1$/
-          'asdf^ghjk' | /^asdfghjk_placeholder_user_1$/
-          '.'         | /^#{import_type}_\h+_placeholder_user_1$/
+          '.asdf'     | /^asdf_placeholder_user$/
+          'asdf^ghjk' | /^asdfghjk_placeholder_user$/
+          '.'         | /^#{import_type}_\h+_placeholder_user$/
         end
 
         with_them do
@@ -119,7 +148,7 @@ RSpec.describe Gitlab::Import::PlaceholderUserCreator, feature_category: :import
         it 'truncates the original username to 200 characters' do
           placeholder_user = service.execute
 
-          expect(placeholder_user.username).to match(/^#{'a' * 200}_placeholder_user_\d+$/)
+          expect(placeholder_user.username).to match(/^#{'a' * 200}_placeholder_user$/)
         end
       end
     end
@@ -139,44 +168,20 @@ RSpec.describe Gitlab::Import::PlaceholderUserCreator, feature_category: :import
     end
   end
 
-  describe '#placeholder_username' do
-    it 'returns an unique placeholder username' do
-      expect(service.placeholder_username).to match(/^aprycontributor_placeholder_user_\d+$/)
-    end
-
-    context 'when source_username is nil' do
-      let(:source_username) { nil }
-
-      it 'assigns a default username' do
-        expected_match = /^#{import_type}_\h+_placeholder_user_\d+$/
-
-        expect(service.placeholder_username).to match(expected_match)
-      end
-    end
-  end
-
-  describe '.placeholder_email_pattern' do
+  describe '.placeholder_email?' do
     subject(:placeholder_email_pattern) { described_class.placeholder_email_pattern }
 
-    ::Import::HasImportSource::IMPORT_SOURCES.except(:none).each_key do |import_type|
-      it "matches the emails created for placeholder users imported from #{import_type}" do
-        import_source_user = create(:import_source_user, import_type: import_type)
-        placeholder_user = described_class.new(import_source_user).execute
+    it "matches the emails created for placeholder users" do
+      import_source_user = create(:import_source_user)
+      placeholder_user = described_class.new(import_source_user).execute
 
-        expect(placeholder_email_pattern === placeholder_user.email).to eq(true)
-      end
+      expect(described_class.placeholder_email?(placeholder_user.email)).to eq(true)
     end
 
-    it 'does not match emails without an import source' do
-      email = 'email_12e4ab78_1@gitlab.com'
+    it 'does not match other emails' do
+      email = 'placeholder_user@noreply.localhost'
 
-      expect(placeholder_email_pattern === email).to eq(false)
-    end
-
-    it 'does not match emails with domains other than the host' do
-      email = "github_12e4ab78_2@not#{Settings.gitlab.host}"
-
-      expect(placeholder_email_pattern === email).to eq(false)
+      expect(described_class.placeholder_email?(email)).to eq(false)
     end
   end
 end
