@@ -12,7 +12,7 @@ export default {
   mixins: [trackingMixin],
   inject: {
     switchDashboardPath: { default: '' },
-    dashboardLinkText: { default: __('Switch to old dashboard') },
+    dashboardLinkText: { default: __('Search merge requests') },
     experimentEnabled: { default: true },
   },
   computed: {
