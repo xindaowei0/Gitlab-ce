@@ -230,7 +230,6 @@ module API
         mount ::API::Badges
         mount ::API::Branches
         mount ::API::BulkImports
-        mount ::API::Ci::Catalog
         mount ::API::Ci::JobArtifacts
         mount ::API::Groups
         mount ::API::Ci::Jobs
@@ -306,7 +305,6 @@ module API
         mount ::API::NpmProjectPackages
         mount ::API::NugetGroupPackages
         mount ::API::NugetProjectPackages
-        mount ::API::Organizations
         mount ::API::PackageFiles
         mount ::API::Pages
         mount ::API::PagesDomains

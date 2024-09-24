@@ -1357,15 +1357,14 @@
     stylelint-declaration-strict-value "1.10.4"
     stylelint-scss "6.0.0"
 
-"@gitlab/svgs@3.117.0":
-  version "3.117.0"
-  resolved "https://registry.yarnpkg.com/@gitlab/svgs/-/svgs-3.117.0.tgz#a9a45949d73e91f278e019b46220feb63105dd48"
-  integrity sha512-nBFWh2UN+pFl7nBQUgaUtHRChrZSXdRNmv1J49QPLwyJYWuq51YEBXQW5mPAlvB1BGfiNJPSHSGxWALFZBI5WA==
+"@gitlab/svgs@3.116.0":
+  version "3.116.0"
+  resolved "https://registry.yarnpkg.com/@gitlab/svgs/-/svgs-3.116.0.tgz#281b8c4f12843172f460028b6e624e57d65496a2"
+  integrity sha512-mbOu8mI/vDqGbo+HGyZ0a4F1g/TGRbRlxBqAXNtz42KX8P8rrLERxRjjV1P/vrLCIC744hhrZ8zSTCNGGcyQPA==
 
-"@gitlab/ui@94.0.0":
+"@gitlab/ui@https://gitlab.com/gitlab-org/gitlab-ui/-/jobs/7901510811/artifacts/raw/gitlab-ui.2718-use-design-tokens-in-glcollapsiblelistbox.tgz":
   version "94.0.0"
-  resolved "https://registry.yarnpkg.com/@gitlab/ui/-/ui-94.0.0.tgz#6c17bcb37a9fbc521099a65eee8a52aba45e3163"
-  integrity sha512-qO3QaQa8nbsTM1sCwlz6QKYXYQ1DntFWj9GcmlxVolDL2Ctkl9tAf8VLooPT0fqwUr6CYsim+N/jibBlOt6xnQ==
+  resolved "https://gitlab.com/gitlab-org/gitlab-ui/-/jobs/7901510811/artifacts/raw/gitlab-ui.2718-use-design-tokens-in-glcollapsiblelistbox.tgz#93b9700833639f2e979c8b5f3137a7ff9f8ba646"
   dependencies:
     "@floating-ui/dom" "1.4.3"
     echarts "^5.3.2"

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class CreateMergeRequestMergeSchedulesShardingKeyFk < Gitlab::Database::Migration[2.2]
-  milestone '17.5'
+  milestone '17.4'
 
   disable_ddl_transaction!
 
