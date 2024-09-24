@@ -65,6 +65,31 @@ RSpec.describe RemoveExpiredMembersWorker, feature_category: :system_access do
             Users::GhostUserMigration.where(user: expired_project_bot, initiator_user: nil)
           ).to be_exists
         end
+
+        it "logs bot user deletion audit event", :sidekiq_inline do
+          allow_next_instance_of(::Gitlab::Audit::Auditor) do |auditor|
+            allow(auditor).to receive(:audit_enabled?).and_return true
+          end
+
+          perform_enqueued_jobs do
+            worker.perform
+
+            audit_event = AuditEvent.where(%q("details" LIKE '%:event_name: bot_user_scheduled_for_deletion%'))
+
+            expect(audit_event).not_to be_nil
+
+            expect(audit_event.last.details).to eq({
+              author_name: "(System)",
+              author_class: "Gitlab::Audit::UnauthenticatedAuthor",
+              event_name: 'bot_user_scheduled_for_deletion',
+              custom_message: "Bot User #{expired_project_bot.username} scheduled for deletion due to reason - Membership Expired.",
+              target_id: expired_project_bot.id,
+              system_event: true,
+              target_details: expired_project_bot.full_path,
+              target_type: "User"
+            })
+          end
+        end
       end
 
       context 'non-expired project bot' do

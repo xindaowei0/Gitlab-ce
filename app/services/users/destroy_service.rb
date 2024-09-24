@@ -58,6 +58,8 @@ module Users
       # Load the records. Groups are unavailable after membership is destroyed.
       solo_owned_groups = user.solo_owned_groups.load
 
+      user_resource = resource(user, options)
+
       user.members.each_batch { |batch| batch.destroy_all } # rubocop:disable Cop/DestroyAll
 
       solo_owned_groups.each do |group|
@@ -72,6 +74,11 @@ module Users
       yield(user) if block_given?
 
       create_ghost_user(user, options)
+
+      if user.project_bot? && user_resource.present?
+        log_bot_user_delete_audit_event(user, user_resource,
+          reason_for_deletion(options.symbolize_keys[:reason_for_deletion]))
+      end
 
       update_metrics
     end
@@ -111,6 +118,16 @@ module Users
         # less than 1000 records, count is accurate
         scheduled_records_gauge.set({}, count)
       end
+    end
+
+    def resource(user, options)
+      return unless user.project_bot?
+
+      options[:resource].presence || user.resource_bot_resource
+    end
+
+    def log_bot_user_delete_audit_event(user, resource, reason_for_deletion)
+      # defined in EE
     end
 
     def update_lag_gauge

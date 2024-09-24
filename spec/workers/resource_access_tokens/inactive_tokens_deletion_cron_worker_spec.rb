@@ -5,9 +5,18 @@ require 'spec_helper'
 RSpec.describe ResourceAccessTokens::InactiveTokensDeletionCronWorker, feature_category: :system_access do
   subject(:worker) { described_class.new }
 
+  let_it_be(:project) { create(:project) }
+
   it_behaves_like 'an idempotent worker'
 
   it_behaves_like 'worker with data consistency', described_class, data_consistency: :sticky
+
+  def assign_group(token)
+    bot_user = token.user
+    group = create(:group)
+
+    group.add_maintainer(bot_user)
+  end
 
   describe '#perform' do
     context 'when enable_inactive_tokens_deletion_cron_worker FF is disabled' do
@@ -126,29 +135,38 @@ RSpec.describe ResourceAccessTokens::InactiveTokensDeletionCronWorker, feature_c
       users_to_keep = tokens_to_keep.map(&:user)
 
       tokens_to_delete = [
-        resource_access_token_expired_before_cut_off,
-        resource_access_token_revoked_before_cut_off
+        assign_group(resource_access_token_expired_before_cut_off),
+        assign_group(resource_access_token_revoked_before_cut_off)
       ]
       users_to_delete = tokens_to_delete.map(&:user)
 
-      worker.perform
-
-      users_to_keep.each do |user|
-        expect(
-          Users::GhostUserMigration.find_by(
-            user: user,
-            initiator_user: admin_bot
-          )
-        ).not_to be_present
+      allow_next_instance_of(::Gitlab::Audit::Auditor) do |auditor|
+        allow(auditor).to receive(:audit_enabled?).and_return true
       end
 
-      users_to_delete.each do |user|
-        expect(
-          Users::GhostUserMigration.find_by(
-            user: user,
-            initiator_user: admin_bot
-          )
-        ).to be_present
+      perform_enqueued_jobs do
+        audit_event = AuditEvent.where(%q("details" LIKE '%:event_name: bot_user_scheduled_for_deletion%'))
+
+        expect { worker.perform }
+          .to change { audit_event.count }.by(users_to_delete.size)
+
+        users_to_keep.each do |user|
+          expect(
+            Users::GhostUserMigration.find_by(
+              user: user,
+              initiator_user: admin_bot
+            )
+          ).not_to be_present
+        end
+
+        users_to_delete.each do |user|
+          expect(
+            Users::GhostUserMigration.find_by(
+              user: user,
+              initiator_user: admin_bot
+            )
+          ).to be_present
+        end
       end
     end
 

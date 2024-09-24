@@ -8,7 +8,6 @@ RSpec.describe ResourceAccessTokens::RevokeService, feature_category: :system_ac
   let_it_be(:user) { create(:user) }
   let_it_be(:user_non_priviledged) { create(:user) }
   let_it_be(:resource_bot) { create(:user, :project_bot) }
-
   let(:access_token) { create(:personal_access_token, user: resource_bot) }
 
   describe '#execute', :sidekiq_inline do
@@ -45,7 +44,10 @@ RSpec.describe ResourceAccessTokens::RevokeService, feature_category: :system_ac
         it { expect(subject.message).to eq("Access token #{access_token.name} has been revoked and the bot user has been scheduled for deletion.") }
 
         it 'calls delete user worker' do
-          expect(DeleteUserWorker).to receive(:perform_async).with(user.id, resource_bot.id, skip_authorization: true)
+          expect(DeleteUserWorker).to receive(:perform_async).with(
+            user.id, resource_bot.id,
+            { skip_authorization: true, reason_for_deletion: "Access token revoked" }
+          )
 
           subject
         end
@@ -62,6 +64,34 @@ RSpec.describe ResourceAccessTokens::RevokeService, feature_category: :system_ac
           expect(
             Users::GhostUserMigration.where(user: resource_bot, initiator_user: user)
           ).to be_exists
+        end
+
+        it 'creates an audit event', :sidekiq_inline do
+          allow_next_instance_of(::Gitlab::Audit::Auditor) do |auditor|
+            allow(auditor).to receive(:audit_enabled?).and_return true
+          end
+
+          allow_next_instance_of(subject) do |revoke_service|
+            revoke_service.not_to receive(:log_event)
+          end
+
+          perform_enqueued_jobs do
+            subject
+
+            audit_event = AuditEvent.where(%q("details" LIKE '%:event_name: bot_user_scheduled_for_deletion%'))
+
+            expect(audit_event).not_to be_nil
+
+            expect(audit_event.last.details).to eq({
+              author_name: user.name,
+              author_class: user.class.name,
+              event_name: 'bot_user_scheduled_for_deletion',
+              custom_message: "Bot User #{resource_bot.username} scheduled for deletion due to reason - Access token revoked.",
+              target_id: resource_bot.id,
+              target_details: resource_bot.full_path,
+              target_type: "User"
+            })
+          end
         end
       end
     end

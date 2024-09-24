@@ -54,7 +54,11 @@ class RemoveExpiredMembersWorker # rubocop:disable Scalability/IdempotentWorker
       expired_user = member.user
 
       if expired_user.project_bot?
-        Users::DestroyService.new(nil).execute(expired_user, skip_authorization: true)
+        Users::DestroyService.new(nil).execute(expired_user, {
+          skip_authorization: true,
+          resource: context[:project],
+          reason_for_deletion: "Membership Expired"
+        })
       end
 
       @updated_count += 1
