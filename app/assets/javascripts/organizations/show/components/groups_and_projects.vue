@@ -4,16 +4,18 @@ import { isEqual } from 'lodash';
 import { s__, __ } from '~/locale';
 import GroupsView from '~/organizations/shared/components/groups_view.vue';
 import ProjectsView from '~/organizations/shared/components/projects_view.vue';
-import { onPageChange } from '~/organizations/shared/utils';
+import { onPageChange } from '~/vue_shared/components/resource_lists/utils';
 import {
   RESOURCE_TYPE_GROUPS,
   RESOURCE_TYPE_PROJECTS,
-  QUERY_PARAM_END_CURSOR,
-  QUERY_PARAM_START_CURSOR,
   SORT_CREATED_AT,
   SORT_UPDATED_AT,
   SORT_DIRECTION_DESC,
 } from '~/organizations/shared/constants';
+import {
+  QUERY_PARAM_END_CURSOR,
+  QUERY_PARAM_START_CURSOR,
+} from '~/vue_shared/components/resource_lists/constants';
 import { GROUPS_AND_PROJECTS_PER_PAGE } from '../constants';
 import { buildDisplayListboxItem } from '../utils';
 

@@ -2,6 +2,7 @@ import organizationProjectsGraphQlResponse from 'test_fixtures/graphql/organizat
 import {
   deleteParams,
   renderDeleteSuccessToast,
+  onPageChange,
 } from '~/vue_shared/components/resource_lists/utils';
 import { formatGraphQLProjects } from '~/vue_shared/components/projects_list/utils';
 import toast from '~/vue_shared/plugins/global_toast';
@@ -30,5 +31,31 @@ describe('renderDeleteSuccessToast', () => {
 describe('deleteParams', () => {
   it('returns {} always', () => {
     expect(deleteParams()).toStrictEqual({});
+  });
+});
+
+describe('onPageChange', () => {
+  const mockRouteQuery = { start_cursor: 'mockStartCursor', end_cursor: 'mockEndCursor' };
+
+  describe('when `startCursor` is defined', () => {
+    it('sets start cursor query param', () => {
+      expect(
+        onPageChange({
+          startCursor: 'newMockStartCursor',
+          routeQuery: mockRouteQuery,
+        }),
+      ).toEqual({ start_cursor: 'newMockStartCursor' });
+    });
+  });
+
+  describe('when `endCursor` is defined', () => {
+    it('sets end cursor query param', () => {
+      expect(
+        onPageChange({
+          endCursor: 'newMockEndCursor',
+          routeQuery: mockRouteQuery,
+        }),
+      ).toEqual({ end_cursor: 'newMockEndCursor' });
+    });
   });
 });
