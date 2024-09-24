@@ -3,7 +3,7 @@
 module Gitlab
   module Import
     class PlaceholderUserCreator
-      LAMBDA_FOR_UNIQUE_USERNAME = ->(username) { User.username_exists?(username) }.freeze
+      LAMBDA_FOR_UNIQUE_USERNAME = ->(username) { Namespace.by_path(username) }.freeze
       LAMBDA_FOR_UNIQUE_EMAIL = ->(email) { User.find_by_email(email) || ::Email.find_by_email(email) }.freeze
 
       delegate :import_type, :namespace, :source_user_identifier, :source_name, :source_username, to: :source_user,
