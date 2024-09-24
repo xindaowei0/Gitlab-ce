@@ -7,6 +7,9 @@ module Gitlab
         def initialize(worker, job)
           @worker = worker
           @job = job
+
+          worker_class = worker.is_a?(Class) ? worker : worker.class
+          @worker_class = worker_class.name
         end
 
         # This will continue the middleware chain if the job should be scheduled
@@ -29,12 +32,16 @@ module Gitlab
             return
           end
 
+          concurrency_service.track_execution_start(worker_class)
+
           yield
+        ensure
+          concurrency_service.track_execution_end(worker_class)
         end
 
         private
 
-        attr_reader :job, :worker
+        attr_reader :job, :worker, :worker_class
 
         def should_defer_schedule?
           return false if Feature.disabled?(:sidekiq_concurrency_limit_middleware, Feature.current_request, type: :ops)
@@ -62,8 +69,7 @@ module Gitlab
         end
 
         def has_jobs_in_queue?
-          worker_class = worker.is_a?(Class) ? worker : worker.class
-          concurrency_service.has_jobs_in_queue?(worker_class.name)
+          concurrency_service.has_jobs_in_queue?(worker_class)
         end
 
         def defer_job!

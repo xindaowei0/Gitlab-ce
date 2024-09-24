@@ -36,6 +36,7 @@ module ConcurrencyLimit
         next unless processing_limit > 0
 
         resume_processing!(worker, limit: processing_limit)
+        counter_housekeeping # perhaps this could be performed with a probability instead on every cron run
       end
 
       self.class.perform_in(RESCHEDULE_DELAY) if reschedule_job
@@ -53,6 +54,10 @@ module ConcurrencyLimit
 
     def queue_size(worker)
       Gitlab::SidekiqMiddleware::ConcurrencyLimit::ConcurrencyLimitService.queue_size(worker.name)
+    end
+
+    def counter_housekeeping(worker)
+      Gitlab::SidekiqMiddleware::ConcurrencyLimit::ConcurrencyLimitService.counter_housekeeping(worker.name)
     end
 
     def resume_processing!(worker, limit:)

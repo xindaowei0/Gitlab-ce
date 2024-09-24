@@ -27,6 +27,66 @@ module Gitlab
           def queue_size(worker_name)
             new(worker_name).queue_size
           end
+
+          def counter_housekeeping(worker_name)
+            new(worker_name).counter_housekeeping
+          end
+
+          def track_execution_start(worker_name)
+            new(worker_name).track_execution_start
+          end
+
+          def track_execution_end(worker_name)
+            new(worker_name).track_execution_end
+          end
+
+          def concurrent_worker_count(worker_name)
+            new(worker_name).concurrent_worker_count
+          end
+        end
+
+        def counter_housekeeping
+          process_thread_ids = with_queue_meta_redis do |r|
+            r.smembers(worker_executing_set_key)
+          end
+
+          return if process_thread_ids.empty?
+
+          key_exists = with_queue_meta_redis do |r|
+            keys = process_thread_ids.map { |pt| process_thread_worker_key(pt) }
+            r.mget(*keys) # rubocop:disable CodeReuse/ActiveRecord -- not AR
+          end
+
+          to_remove = process_thread_ids.zip(key_exists).filter_map { |k, v| k if v != '1' }
+          return if to_remove.empty?
+
+          with_queue_meta_redis do |r|
+            r.srem(worker_executing_set_key, to_remove)
+          end
+        end
+
+        def track_execution_start
+          with_queue_meta_redis do |r|
+            r.pipelined do |p|
+              p.sadd(worker_executing_set_key, process_thread_elem_names(sidekiq_pid, tid))
+              p.set(process_thread_worker_key, 1, ex: 600)
+            end
+          end
+        end
+
+        def track_execution_end
+          with_queue_meta_redis do |r|
+            r.pipelined do |p|
+              p.srem(worker_executing_set_key, process_thread_elem_names(sidekiq_pid, tid))
+              p.unlink(process_thread_worker_key)
+            end
+          end
+        end
+
+        def concurrent_worker_count
+          with_queue_meta_redis do |r|
+            r.scard(worker_executing_set_key).to_i
+          end
         end
 
         def add_to_queue!(args, context)
@@ -66,6 +126,10 @@ module Gitlab
           Gitlab::Redis::SharedState.with(&blk) # rubocop:disable CodeReuse/ActiveRecord -- Not active record
         end
 
+        def with_queue_meta_redis(&blk)
+          Redis::QueuesMetadata.with(&blk) # rubocop:disable CodeReuse/ActiveRecord -- Not active record
+        end
+
         def serialize(args, context)
           {
             args: args,
@@ -102,6 +166,28 @@ module Gitlab
         def deferred_job_counter
           @deferred_job_count ||= ::Gitlab::Metrics.counter(:sidekiq_concurrency_limit_deferred_jobs_total,
             'Count of jobs deferred by the concurrency limit middleware.')
+        end
+
+        def sidekiq_pid
+          Thread.current[:sidekiq_capsule].identity
+        end
+
+        def sidekiq_thread_id
+          # https://github.com/sidekiq/sidekiq/blob/2451d70080db95cb5f69effcbd74381cf3b3f727/lib/sidekiq/logger.rb#L80
+          (Thread.current.object_id ^ ::Process.pid).to_s(36)
+        end
+
+        def worker_executing_set_key
+          "gitlab:{#{worker_class}}:executing"
+        end
+
+        def process_thread_worker_key(process_thread_id = nil)
+          process_thread_id ||= process_thread_key(pid, tid)
+          "gitlab:{#{worker_class}}:#{process_thread_id}"
+        end
+
+        def process_thread_elem_names(pid, tid)
+          "#{pid}:#{tid}"
         end
       end
     end
