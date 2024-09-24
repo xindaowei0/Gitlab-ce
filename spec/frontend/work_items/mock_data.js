@@ -1343,7 +1343,6 @@ export const workItemResponseFactory = ({
               __typename: 'WorkItemWidgetHierarchy',
               type: 'HIERARCHY',
               hasChildren: true,
-              rolledUpCountsByType: [],
               hasParent,
               children: {
                 nodes: [
@@ -1613,7 +1612,6 @@ export const workItemHierarchyNoUpdatePermissionResponse = {
           type: 'HIERARCHY',
           parent: null,
           hasChildren: true,
-          depthLimitReachedByType: [],
           rolledUpCountsByType: [],
           children: {
             pageInfo: {
@@ -2152,7 +2150,6 @@ export const workItemHierarchyTreeEmptyResponse = {
           type: 'HIERARCHY',
           parent: null,
           hasChildren: true,
-          depthLimitReachedByType: [],
           rolledUpCountsByType: [],
           children: {
             pageInfo: {
@@ -2209,18 +2206,6 @@ export const mockHierarchyChildren = [
   },
 ];
 
-export const mockDepthLimitReachedByType = [
-  {
-    workItemType: {
-      id: 'gid://gitlab/WorkItems::Type/8',
-      name: 'Epic',
-      __typename: 'WorkItemType',
-    },
-    depthLimitReached: false,
-    __typename: 'WorkItemTypeDepthLimitReachedByType',
-  },
-];
-
 export const mockRolledUpCountsByType = [
   {
     countsByState: {
@@ -2270,7 +2255,6 @@ export const mockHierarchyWidget = {
   type: 'HIERARCHY',
   parent: null,
   hasChildren: true,
-  depthLimitReachedByType: mockDepthLimitReachedByType,
   rolledUpCountsByType: mockRolledUpCountsByType,
   children: {
     pageInfo: {
@@ -2738,32 +2722,6 @@ export const mockMilestoneWidgetResponse = {
   title: 'v4.0',
 };
 
-export const mockEmptyAncestorWidgetResponse = {
-  data: {
-    workItemUpdate: {
-      workItem: {
-        id: 'gid://gitlab/WorkItem/2733',
-        title: 'Objective progress child 1',
-        widgets: [
-          {
-            type: 'HIERARCHY',
-            hasParent: false,
-            parent: null,
-            ancestors: {
-              nodes: [],
-              __typename: 'WorkItemConnection',
-            },
-            __typename: 'WorkItemWidgetHierarchy',
-          },
-        ],
-        __typename: 'WorkItem',
-      },
-      errors: [],
-      __typename: 'WorkItemUpdatePayload',
-    },
-  },
-};
-
 export const mockParentWidgetResponse = {
   id: 'gid://gitlab/WorkItem/716',
   iid: '122',
@@ -2777,101 +2735,6 @@ export const mockParentWidgetResponse = {
     __typename: 'WorkItemType',
   },
   __typename: 'WorkItem',
-};
-
-export const mockAncestorWidgetResponse = {
-  data: {
-    workItemUpdate: {
-      workItem: {
-        id: 'gid://gitlab/WorkItem/2733',
-        title: 'Objective progress child 1',
-        widgets: [
-          {
-            type: 'HIERARCHY',
-            hasParent: true,
-            parent: {
-              id: 'gid://gitlab/WorkItem/1296',
-              iid: '149',
-              title: 'Objective 333',
-              confidential: false,
-              webUrl: 'http://gdk.test:3000/gitlab-org/gitlab-test/-/work_items/149',
-              workItemType: {
-                id: 'gid://gitlab/WorkItems::Type/6',
-                name: 'Objective',
-                iconName: 'issue-type-objective',
-                __typename: 'WorkItemType',
-              },
-              __typename: 'WorkItem',
-            },
-            ancestors: {
-              nodes: [
-                {
-                  id: 'gid://gitlab/WorkItem/663',
-                  iid: '71',
-                  confidential: false,
-                  workItemType: {
-                    id: 'gid://gitlab/WorkItems::Type/6',
-                    name: 'Objective',
-                    iconName: 'issue-type-objective',
-                    __typename: 'WorkItemType',
-                  },
-                  title: 'Objective 3',
-                  state: 'OPEN',
-                  reference: 'gitlab-org/gitlab-test#71',
-                  createdAt: '2023-04-24T10:48:19Z',
-                  closedAt: null,
-                  webUrl: 'http://gdk.test:3000/gitlab-org/gitlab-test/-/work_items/71',
-                  widgets: [
-                    {
-                      type: 'HIERARCHY',
-                      hasParent: false,
-                      parent: null,
-                      __typename: 'WorkItemWidgetHierarchy',
-                    },
-                  ],
-                  __typename: 'WorkItem',
-                },
-                {
-                  id: 'gid://gitlab/WorkItem/1296',
-                  iid: '149',
-                  confidential: false,
-                  workItemType: {
-                    id: 'gid://gitlab/WorkItems::Type/6',
-                    name: 'Objective',
-                    iconName: 'issue-type-objective',
-                    __typename: 'WorkItemType',
-                  },
-                  title: 'Objective 333',
-                  state: 'OPEN',
-                  reference: 'gitlab-org/gitlab-test#149',
-                  createdAt: '2023-12-18T16:54:47Z',
-                  closedAt: null,
-                  webUrl: 'http://gdk.test:3000/gitlab-org/gitlab-test/-/work_items/149',
-                  widgets: [
-                    {
-                      type: 'HIERARCHY',
-                      hasParent: true,
-                      parent: {
-                        id: 'gid://gitlab/WorkItem/663',
-                        __typename: 'WorkItem',
-                      },
-                      __typename: 'WorkItemWidgetHierarchy',
-                    },
-                  ],
-                  __typename: 'WorkItem',
-                },
-              ],
-              __typename: 'WorkItemConnection',
-            },
-            __typename: 'WorkItemWidgetHierarchy',
-          },
-        ],
-        __typename: 'WorkItem',
-      },
-      errors: [],
-      __typename: 'WorkItemUpdatePayload',
-    },
-  },
 };
 
 export const projectMilestonesResponse = {
@@ -4635,36 +4498,6 @@ export const allowedChildrenTypesResponse = {
   },
 };
 
-export const allowedParentTypesResponse = {
-  data: {
-    workItem: {
-      id: 'gid://gitlab/WorkItem/1',
-      workItemType: {
-        id: 'gid://gitlab/WorkItems::Type/6',
-        name: 'Objective',
-        widgetDefinitions: [
-          {
-            type: 'HIERARCHY',
-            allowedParentTypes: {
-              nodes: [
-                {
-                  id: 'gid://gitlab/WorkItems::Type/6',
-                  name: 'Objective',
-                  __typename: 'WorkItemType',
-                },
-              ],
-              __typename: 'WorkItemTypeConnection',
-            },
-            __typename: 'WorkItemWidgetDefinitionHierarchy',
-          },
-        ],
-        __typename: 'WorkItemType',
-      },
-      __typename: 'WorkItem',
-    },
-  },
-};
-
 export const generateWorkItemsListWithId = (count) =>
   Array.from({ length: count }, (_, i) => ({ id: `gid://gitlab/WorkItem/${i + 1}` }));
 
@@ -4824,7 +4657,6 @@ export const createWorkItemQueryResponse = {
             hasChildren: false,
             parent: null,
             hasParent: false,
-            rolledUpCountsByType: [],
             children: {
               nodes: [],
               __typename: 'WorkItemConnection',
@@ -5082,17 +4914,6 @@ export const mockMoveWorkItemMutationResponse = ({ error = undefined } = {}) => 
         userPermissions: mockUserPermissions,
       },
       errors: [error],
-    },
-  },
-});
-
-export const mockUserPreferences = (useWorkItemsView = true) => ({
-  data: {
-    currentUser: {
-      id: '1',
-      userPreferences: {
-        useWorkItemsView,
-      },
     },
   },
 });

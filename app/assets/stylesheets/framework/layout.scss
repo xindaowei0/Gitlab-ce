@@ -49,13 +49,11 @@ html {
   }
 }
 
-.alert-wrapper-top-space {
+.alert-wrapper {
   .gl-alert:first-child {
     @apply gl-mt-3;
   }
-}
 
-.alert-wrapper {
   .alert-link-group {
     float: right;
   }
