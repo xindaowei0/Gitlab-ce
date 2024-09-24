@@ -154,7 +154,9 @@ module API
 
           updated_member = result[:members].first
 
-          if result[:status] == :success
+          if result[:members_queued_for_approval].present?
+            render_api_error!({ member.user.username => _("Request queued for administrator approval.") }, :ok)
+          elsif result[:status] == :success
             present_members updated_member
           else
             render_validation_error!(updated_member)

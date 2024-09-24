@@ -109,6 +109,8 @@ module API
         # render those appropriately
         if result[:status] == :error
           render_structured_api_error!(result, :bad_request)
+        elsif result[:queued_users].present?
+          render_api_error!(result[:queued_users], :ok)
         else
           present_members(member)
         end
