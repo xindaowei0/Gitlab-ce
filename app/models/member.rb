@@ -598,6 +598,10 @@ class Member < ApplicationRecord
     false
   end
 
+  def audit_details
+    user&.name || invite_email
+  end
+
   private
 
   # TODO: https://gitlab.com/groups/gitlab-org/-/epics/7054
