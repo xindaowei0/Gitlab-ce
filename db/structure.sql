@@ -5225,6 +5225,8 @@ CREATE TABLE ai_self_hosted_models (
     name text NOT NULL,
     encrypted_api_token bytea,
     encrypted_api_token_iv bytea,
+    model_identifier text,
+    CONSTRAINT check_7e952bb8df CHECK ((char_length(model_identifier) <= 255)),
     CONSTRAINT check_a28005edb2 CHECK ((char_length(endpoint) <= 2048)),
     CONSTRAINT check_cccb37e0de CHECK ((char_length(name) <= 255))
 );
