@@ -54,5 +54,13 @@ RSpec.describe Packages::TerraformModule::Metadatum, type: :model, feature_categ
         expect(metadatum.errors.to_a).to include('Package type must be Terraform Module')
       end
     end
+
+    context 'when the parent project is destroyed' do
+      let_it_be(:metadatum) { create(:terraform_module_metadatum) }
+
+      it 'does not nullify the project_id' do
+        expect { metadatum.project.destroy! }.not_to change { metadatum.project_id }
+      end
+    end
   end
 end
