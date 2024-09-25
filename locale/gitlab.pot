@@ -47333,6 +47333,9 @@ msgstr ""
 msgid "Runners|The ID of the machine hosting the runner."
 msgstr ""
 
+msgid "Runners|The Personal Access Token is invalid"
+msgstr ""
+
 msgid "Runners|The deployment name is invalid"
 msgstr ""
 
@@ -47354,6 +47357,9 @@ msgid "Runners|The time it takes for an instance runner to pick up a job. Jobs w
 msgstr ""
 
 msgid "Runners|The user is not allowed to create a runner"
+msgstr ""
+
+msgid "Runners|The user is not allowed to provision a GKE runner"
 msgstr ""
 
 msgid "Runners|The user is not allowed to provision a cloud runner"
