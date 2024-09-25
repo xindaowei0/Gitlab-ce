@@ -379,9 +379,9 @@ module GitalySetup
     message += "- The `praefect` binary does not exist: #{praefect_binary}\n" unless File.exist?(praefect_binary)
     message += "- No `git` binaries exist\n" if git_binaries.empty?
 
-    message += read_log_file('log/gitaly-test.log')
-    message += read_log_file('log/gitaly2-test.log')
-    message += read_log_file('log/praefect-test.log')
+    message += read_log_file('log/gitaly-test.log').to_s
+    message += read_log_file('log/gitaly2-test.log').to_s
+    message += read_log_file('log/praefect-test.log').to_s
 
     unless ENV['CI']
       message += "\nIf binaries are missing, try running `make -C tmp/tests/gitaly all WITH_BUNDLED_GIT=YesPlease`.\n"

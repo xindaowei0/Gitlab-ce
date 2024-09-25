@@ -3038,9 +3038,6 @@ msgstr ""
 msgid "Activate Service Desk"
 msgstr ""
 
-msgid "Activate my trial"
-msgstr ""
-
 msgid "Activated"
 msgstr ""
 
@@ -3868,22 +3865,13 @@ msgstr ""
 msgid "AdminSelfHostedModels|API Key (optional)"
 msgstr ""
 
-msgid "AdminSelfHostedModels|API token"
-msgstr ""
-
 msgid "AdminSelfHostedModels|API token (if needed)"
 msgstr ""
 
 msgid "AdminSelfHostedModels|Add a new AI model that can be used for GitLab Duo features."
 msgstr ""
 
-msgid "AdminSelfHostedModels|Add and manage models that can be used for GitLab AI features."
-msgstr ""
-
 msgid "AdminSelfHostedModels|Add self-hosted language models to use as backups for GitLab Duo features."
-msgstr ""
-
-msgid "AdminSelfHostedModels|Add self-hosted model"
 msgstr ""
 
 msgid "AdminSelfHostedModels|Add self-hosted models"
@@ -3928,22 +3916,19 @@ msgstr ""
 msgid "AdminSelfHostedModels|Endpoint"
 msgstr ""
 
-msgid "AdminSelfHostedModels|Get started with Self‑hosted models"
-msgstr ""
-
-msgid "AdminSelfHostedModels|Manage AI models that can be used for GitLab AI features."
-msgstr ""
-
 msgid "AdminSelfHostedModels|Model"
 msgstr ""
 
-msgid "AdminSelfHostedModels|Model uses an API token"
+msgid "AdminSelfHostedModels|Model does not have API key"
 msgstr ""
 
-msgid "AdminSelfHostedModels|Name"
+msgid "AdminSelfHostedModels|Model has API key"
 msgstr ""
 
 msgid "AdminSelfHostedModels|Name the deployment (must be unique)"
+msgstr ""
+
+msgid "AdminSelfHostedModels|New model"
 msgstr ""
 
 msgid "AdminSelfHostedModels|New self-hosted model"
@@ -3965,6 +3950,9 @@ msgid "AdminSelfHostedModels|Please select a model."
 msgstr ""
 
 msgid "AdminSelfHostedModels|Select model"
+msgstr ""
+
+msgid "AdminSelfHostedModels|Self-hosted AI models can be used to power GitLab AI features."
 msgstr ""
 
 msgid "AdminSelfHostedModels|Self-hosted models"
@@ -7001,9 +6989,6 @@ msgid_plural "ApprovalRuleSummary|%{count} approvals required from %{membersCoun
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "ApprovalRules|Define target branch approval rules for new merge requests."
-msgstr ""
-
 msgid "ApprovalRule|A merge request author collaborating with a merge request approver"
 msgstr ""
 
@@ -8199,9 +8184,6 @@ msgid "Back"
 msgstr ""
 
 msgid "Back to page %{number}"
-msgstr ""
-
-msgid "Back to reference %{footnote_id}"
 msgstr ""
 
 msgid "Background Color"
@@ -18008,6 +17990,9 @@ msgstr ""
 msgid "DelayedJobs|Are you sure you want to run %{jobName} immediately? Otherwise this job will run automatically after its timer finishes."
 msgstr ""
 
+msgid "DelayedJobs|Are you sure you want to run %{job_name} immediately? This job will run automatically after it's timer finishes."
+msgstr ""
+
 msgid "DelayedJobs|Are you sure you want to run %{job_name} immediately? This job will run automatically after its timer finishes."
 msgstr ""
 
@@ -18018,6 +18003,9 @@ msgid "DelayedJobs|Start now"
 msgstr ""
 
 msgid "DelayedJobs|Unschedule"
+msgstr ""
+
+msgid "DelayedJobs|delayed"
 msgstr ""
 
 msgid "Delete"
@@ -20171,7 +20159,7 @@ msgstr ""
 msgid "DuoEnterpriseTrial|Apply your GitLab Duo Enterprise trial to an existing group"
 msgstr ""
 
-msgid "DuoEnterpriseTrial|Congratulations, your free Ultimate and GitLab Duo Enterprise trial is activated and will expire on %{exp_date}. The new license might take a minute to show on the page. To give members access to new GitLab Duo Enterprise features, %{assign_link_start}assign them%{assign_link_end} to GitLab Duo Enterprise seats."
+msgid "DuoEnterpriseTrial|Congratulations, your free GitLab Duo Enterprise trial is activated and will expire on %{exp_date}. The new license might take a minute to show on the page. To give members access to new GitLab Duo Enterprise features, %{assign_link_start}assign them%{assign_link_end} to GitLab Duo Enterprise seats."
 msgstr ""
 
 msgid "DuoEnterpriseTrial|Enhance security and remediate vulnerabilities efficiently"
@@ -22389,9 +22377,6 @@ msgid "Existing projects may be moved into a group"
 msgstr ""
 
 msgid "Existing projects will be able to use cleanup policies. Avoid enabling this if an external Container Registry is being used, as there is a performance risk if many images exist on one project."
-msgstr ""
-
-msgid "Exit full screen"
 msgstr ""
 
 msgid "Expand"
@@ -25060,9 +25045,6 @@ msgstr ""
 msgid "GlobalSearch|Archived"
 msgstr ""
 
-msgid "GlobalSearch|Branch not included"
-msgstr ""
-
 msgid "GlobalSearch|Change context %{kbdStart}↵%{kbdEnd}"
 msgstr ""
 
@@ -25186,9 +25168,6 @@ msgstr ""
 msgid "GlobalSearch|No labels found"
 msgstr ""
 
-msgid "GlobalSearch|No matching results"
-msgstr ""
-
 msgid "GlobalSearch|No results found"
 msgstr ""
 
@@ -25238,9 +25217,6 @@ msgid "GlobalSearch|Result count is over limit."
 msgstr ""
 
 msgid "GlobalSearch|Results updated. %{count} results available. Use the up and down arrow keys to navigate search results list, or ENTER to submit."
-msgstr ""
-
-msgid "GlobalSearch|Search"
 msgstr ""
 
 msgid "GlobalSearch|Search %{kbdStart}↵%{kbdEnd}"
@@ -25303,9 +25279,6 @@ msgstr ""
 msgid "GlobalSearch|Snippets"
 msgstr ""
 
-msgid "GlobalSearch|Source branch"
-msgstr ""
-
 msgid "GlobalSearch|The search term must be at least 3 characters long."
 msgstr ""
 
@@ -25313,9 +25286,6 @@ msgid "GlobalSearch|There was an error fetching search autocomplete suggestions.
 msgstr ""
 
 msgid "GlobalSearch|Tip:"
-msgstr ""
-
-msgid "GlobalSearch|Toggle if results have source branch included or excluded"
 msgstr ""
 
 msgid "GlobalSearch|Type %{kbdOpen}/%{kbdClose} to search"
@@ -26557,6 +26527,9 @@ msgid "GroupSettings|Namespace setting"
 msgstr ""
 
 msgid "GroupSettings|Organizations and contacts can be created and associated with issues."
+msgstr ""
+
+msgid "GroupSettings|Participate in the %{link_start}GitLab Early Access Program%{link_end}."
 msgstr ""
 
 msgid "GroupSettings|Please choose a group URL with no special characters or spaces."
@@ -30763,10 +30736,16 @@ msgstr ""
 msgid "Job has wrong arguments format."
 msgstr ""
 
+msgid "Job is stuck. Check runners."
+msgstr ""
+
 msgid "Job logs and artifacts"
 msgstr ""
 
 msgid "Job token permissions"
+msgstr ""
+
+msgid "Job was retried"
 msgstr ""
 
 msgid "JobAssistant|Add job"
@@ -32005,6 +31984,9 @@ msgid "Leave group"
 msgstr ""
 
 msgid "Leave project"
+msgstr ""
+
+msgid "Leave zen mode"
 msgstr ""
 
 msgid "Legacy Prometheus integrations cannot currently be removed"
@@ -34951,6 +34933,9 @@ msgid "Modal updated"
 msgstr ""
 
 msgid "Modal|Close"
+msgstr ""
+
+msgid "Model"
 msgstr ""
 
 msgid "Model description"
@@ -44746,6 +44731,9 @@ msgstr ""
 msgid "RapidDiffs|Original line number"
 msgstr ""
 
+msgid "Rate Duo Code Review"
+msgstr ""
+
 msgid "Rate Limits"
 msgstr ""
 
@@ -44756,9 +44744,6 @@ msgid "Rate limit access to specified paths."
 msgstr ""
 
 msgid "Rate limits can help reduce request volume (like from crawlers or abusive bots)."
-msgstr ""
-
-msgid "Rate the review"
 msgstr ""
 
 msgid "Raw blob request rate limit per minute"
@@ -48923,9 +48908,6 @@ msgstr ""
 msgid "SecurityExclusions|Add exclusion"
 msgstr ""
 
-msgid "SecurityExclusions|Delete exclusion"
-msgstr ""
-
 msgid "SecurityExclusions|Description"
 msgstr ""
 
@@ -48947,22 +48929,7 @@ msgstr ""
 msgid "SecurityExclusions|Enter one or more rules to ignore, separated by line breaks."
 msgstr ""
 
-msgid "SecurityExclusions|Exclusion deleted successfully."
-msgstr ""
-
-msgid "SecurityExclusions|Exclusion disabled successfully."
-msgstr ""
-
-msgid "SecurityExclusions|Exclusion enabled successfully."
-msgstr ""
-
 msgid "SecurityExclusions|Exclusion has been created successfully"
-msgstr ""
-
-msgid "SecurityExclusions|Failed to delete the exclusion:"
-msgstr ""
-
-msgid "SecurityExclusions|Failed to update the exclusion:"
 msgstr ""
 
 msgid "SecurityExclusions|File or directory location"
@@ -49016,9 +48983,6 @@ msgid "SecurityExclusions|Unprocessed data"
 msgstr ""
 
 msgid "SecurityExclusions|Value"
-msgstr ""
-
-msgid "SecurityExclusions|You are about to delete the %{type} `%{value}` from the secret detection exclusions. Are you sure you want to continue?"
 msgstr ""
 
 msgid "SecurityExclusions|ex: This secret is used for testing"
@@ -52820,9 +52784,6 @@ msgid "Start time"
 msgstr ""
 
 msgid "Start your Free Ultimate Trial"
-msgstr ""
-
-msgid "Start your Free Ultimate and GitLab Duo Enterprise Trial"
 msgstr ""
 
 msgid "Start your free trial"
@@ -57203,6 +57164,9 @@ msgstr ""
 msgid "Toggle commit list"
 msgstr ""
 
+msgid "Toggle details"
+msgstr ""
+
 msgid "Toggle emoji reaction"
 msgstr ""
 
@@ -57760,9 +57724,6 @@ msgstr ""
 msgid "Trials|Upgrade to regain access to powerful features like advanced team management for code, security, and reporting."
 msgstr ""
 
-msgid "Trials|You can apply your Ultimate and GitLab Duo Enterprise trial to a group."
-msgstr ""
-
 msgid "Trials|You can apply your trial to a new group or an existing group."
 msgstr ""
 
@@ -57781,9 +57742,6 @@ msgid "Trial|Activate my trial"
 msgstr ""
 
 msgid "Trial|Allowed characters: +, 0-9, -, and spaces."
-msgstr ""
-
-msgid "Trial|Apply your combined trial to an existing group"
 msgstr ""
 
 msgid "Trial|By clicking \"%{buttonText}\" you accept the %{gitlabSubscriptionAgreement} and acknowledge the %{privacyStatement} and %{cookiePolicy}"
@@ -57820,9 +57778,6 @@ msgid "Trial|You don't need a credit card to start a trial. After the 30-day tri
 msgstr ""
 
 msgid "Trial|Your GitLab Ultimate trial lasts for 30 days, but you can keep your free GitLab account forever. We just need some additional information to activate your trial."
-msgstr ""
-
-msgid "Trial|Your combined Ultimate and GitLab Duo Enterprise trial lasts for 60 days. We just need some additional information to activate it."
 msgstr ""
 
 msgid "Trigger"
@@ -61926,13 +61881,13 @@ msgstr ""
 msgid "WorkItem|Add %{workItemType}s"
 msgstr ""
 
+msgid "WorkItem|Add a maximum of %{MAX_WORK_ITEMS} items at a time."
+msgstr ""
+
 msgid "WorkItem|Add a title"
 msgstr ""
 
 msgid "WorkItem|Add a to do"
-msgstr ""
-
-msgid "WorkItem|Add up to %{MAX_WORK_ITEMS} items at a time."
 msgstr ""
 
 msgid "WorkItem|All activity"
@@ -63979,6 +63934,9 @@ msgstr ""
 msgid "all protected branches"
 msgstr ""
 
+msgid "allowed to fail"
+msgstr ""
+
 msgid "already assigned to an epic"
 msgstr ""
 
@@ -64555,9 +64513,6 @@ msgstr ""
 msgid "compliance violation has already been recorded"
 msgstr ""
 
-msgid "conaninfo is too large. Maximum size is %{max_size} characters"
-msgstr ""
-
 msgid "contacts can only be added to root groups"
 msgstr ""
 
@@ -65120,6 +65075,9 @@ msgid "locked by %{path_lock_user_name} %{created_at}"
 msgstr ""
 
 msgid "main"
+msgstr ""
+
+msgid "manual"
 msgstr ""
 
 msgid "math|Display anyway"
@@ -66138,6 +66096,9 @@ msgid "total must be less than or equal to %{size}"
 msgstr ""
 
 msgid "trigger token"
+msgstr ""
+
+msgid "triggered"
 msgstr ""
 
 msgid "two-factor authentication settings"
