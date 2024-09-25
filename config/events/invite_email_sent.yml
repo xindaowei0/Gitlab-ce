@@ -1,0 +1,18 @@
+---
+description: TODO
+action: invite_email_sent
+indentifiers:
+product_group: tenant_scale or project_management
+milestone: 14.2
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/166618
+distributions:
+- ce
+tiers:
+- free
+- premium
+- ultimate
+additional_properties:
+  label:
+    description: TODO (1 unique values)
+  property:
+    description: TODO (51432 unique values)

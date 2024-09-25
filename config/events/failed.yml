@@ -1,0 +1,16 @@
+---
+description: TODO
+action: failed
+indentifiers:
+- project
+- user
+product_group: pipeline_execution or anti-abuse or static_analysis
+milestone: 15.7
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/166618
+distributions:
+- ce
+- ee
+tiers:
+- free
+- premium
+- ultimate

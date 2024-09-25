@@ -1,0 +1,18 @@
+---
+description: TODO
+action: join_clicked
+indentifiers:
+product_group: acquisition or anti-abuse or authentication
+milestone: 14.0
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/166618
+distributions:
+- ce
+tiers:
+- free
+- premium
+- ultimate
+additional_properties:
+  label:
+    description: TODO (1 unique values)
+  property:
+    description: TODO (27744 unique values)

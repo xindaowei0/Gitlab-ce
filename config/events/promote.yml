@@ -1,0 +1,22 @@
+---
+description: TODO
+action: promote
+indentifiers:
+- project
+- namespace
+- user
+product_group: product_planning or project_management
+milestone: 14.0
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/166618
+distributions:
+- ce
+- ee
+tiers:
+- free
+- premium
+- ultimate
+additional_properties:
+  property:
+    description: TODO (1 unique values)
+  value:
+    description: TODO (1680 unique values)

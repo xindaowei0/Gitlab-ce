@@ -1,0 +1,17 @@
+---
+description: TODO
+action: select_abuse_category
+indentifiers:
+- user
+product_group: anti-abuse or project_management
+milestone: 15.9
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/166618
+distributions:
+- ce
+tiers:
+- free
+- premium
+- ultimate
+additional_properties:
+  property:
+    description: TODO (8 unique values)

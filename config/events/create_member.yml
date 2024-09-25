@@ -1,0 +1,20 @@
+---
+description: TODO
+action: create_member
+indentifiers:
+- user
+product_group: tenant_scale or acquisition or utilization
+milestone: 14.0
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/166618
+distributions:
+- ce
+- ee
+tiers:
+- free
+- premium
+- ultimate
+additional_properties:
+  label:
+    description: TODO (37 unique values)
+  property:
+    description: TODO (2 unique values)
