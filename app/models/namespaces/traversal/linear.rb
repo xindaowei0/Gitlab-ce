@@ -142,6 +142,7 @@ module Namespaces
         return super unless use_traversal_ids?
 
         return self.class.none if parent_id.blank?
+        return self.class.none if parent.blank?
 
         lineage(bottom: parent, hierarchy_order: hierarchy_order)
       end
