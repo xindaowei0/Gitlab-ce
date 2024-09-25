@@ -28,8 +28,8 @@ module Projects
 
       return error(deployment_validations.errors.first.full_message) unless deployment_validations.valid?
 
-      build.artifacts_file.use_file do |artifacts_path|
-        deployment = create_pages_deployment(artifacts_path, build)
+      build.artifacts_file.use_open_file do |file|
+        deployment = create_pages_deployment(file, build)
 
         break error('The uploaded artifact size does not match the expected value') unless deployment
         break error(deployment_validations.errors.first.full_message) unless deployment_validations.valid?
@@ -105,15 +105,13 @@ module Projects
     strong_memoize_attr :stage
     # rubocop: enable Performance/ActiveRecordSubtransactionMethods
 
-    def create_pages_deployment(artifacts_path, build)
-      File.open(artifacts_path) do |file|
-        attributes = pages_deployment_attributes(file, build)
-        deployment = project.pages_deployments.build(**attributes)
+    def create_pages_deployment(file, build)
+      attributes = pages_deployment_attributes(file, build)
+      deployment = project.pages_deployments.build(**attributes)
 
-        break if deployment.file.size != file.size
+      return if deployment.file.size != file.size
 
-        deployment.tap(&:save!)
-      end
+      deployment.tap(&:save!)
     end
 
     # overridden on EE
