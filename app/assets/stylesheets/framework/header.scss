@@ -132,14 +132,14 @@
     padding: 6px 8px;
     height: 32px;
     border-radius: $gl-border-radius-base;
-    color: $gray-100;
+    color: var(--gl-color-neutral-100);
     font-weight: $gl-font-weight-normal;
     font-size: $gl-font-size;
 
     &:hover,
     &:focus,
     &:active {
-      color: $white;
+      color: var(--gl-color-neutral-0);
     }
 
     &:hover,

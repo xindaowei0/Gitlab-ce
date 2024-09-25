@@ -7,18 +7,19 @@ RSpec.describe Gitlab::ColorModes, feature_category: :user_profile do
     it 'returns a mode by its ID' do
       expect(described_class.by_id(1).name).to eq 'Light'
       expect(described_class.by_id(2).name).to eq 'Dark (Experiment)'
+      expect(described_class.by_id(3).name).to eq 'Auto (Experiment)'
     end
   end
 
   describe '.default' do
     it 'use config default' do
-      expect(described_class.default.id).to eq 1
+      expect(described_class.default.id).to eq 3
     end
   end
 
   describe '.for_user' do
     it 'returns default when user is nil' do
-      expect(described_class.for_user(nil).id).to eq 1
+      expect(described_class.for_user(nil).id).to eq 3
     end
 
     it "returns user's preferred color mode" do
