@@ -23,7 +23,8 @@ module WebIdeCSP
 
     default_src = Array(request.content_security_policy.directives['default-src'] || [])
     request.content_security_policy.directives['frame-src'] ||= default_src
-    request.content_security_policy.directives['frame-src'].concat([webpack_url, 'https://*.web-ide.gitlab-static.net/'])
+    request.content_security_policy.directives['frame-src'].concat([webpack_url, 'https://*.172.16.123.1.nip.io:8080',
+      'https://*.web-ide.gitlab-static.net/'])
 
     request.content_security_policy.directives['worker-src'] ||= default_src
     request.content_security_policy.directives['worker-src'].concat([webpack_url])

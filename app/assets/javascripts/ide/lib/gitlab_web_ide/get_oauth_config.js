@@ -9,6 +9,6 @@ export const getOAuthConfig = ({ clientId }) => {
     type: 'oauth',
     clientId,
     callbackUrl: getOAuthCallbackUrl(),
-    protectRefreshToken: true,
+    protectRefreshToken: false,
   };
 };

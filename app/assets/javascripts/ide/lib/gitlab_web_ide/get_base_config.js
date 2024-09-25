@@ -9,7 +9,9 @@ const getGitLabUrl = (gitlabPath = '') => {
 
 export const getBaseConfig = () => ({
   // baseUrl - The URL which hosts the Web IDE static web assets
-  baseUrl: getGitLabUrl(process.env.GITLAB_WEB_IDE_PUBLIC_PATH),
+  baseUrl: `https://ide.172.16.123.1.nip.io:8080${process.env.GITLAB_WEB_IDE_PUBLIC_PATH}`,
   // gitlabUrl - The URL for the GitLab instance
   gitlabUrl: getGitLabUrl(''),
+  // baseExtensionsHostUrl - The URL which hosts the Extensions host and web view static assets
+  extensionsHostBaseUrl: `https://{{uuid}}.172.16.123.1.nip.io:8080${process.env.GITLAB_WEB_IDE_PUBLIC_PATH}/vscode`,
 });

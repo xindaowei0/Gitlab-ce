@@ -1,4 +1,5 @@
 const path = require('path');
+const fs = require('fs');
 
 const ROOT_PATH = path.resolve(__dirname, '..');
 const WEBPACK_OUTPUT_PATH = path.join(ROOT_PATH, 'public/assets/webpack');
@@ -9,9 +10,14 @@ const SOURCEGRAPH_PATH = path.join('sourcegraph', SOURCEGRAPH_VERSION, '/');
 const SOURCEGRAPH_OUTPUT_PATH = path.join(WEBPACK_OUTPUT_PATH, SOURCEGRAPH_PATH);
 const SOURCEGRAPH_PUBLIC_PATH = path.join(WEBPACK_PUBLIC_PATH, SOURCEGRAPH_PATH);
 
-const GITLAB_WEB_IDE_VERSION = require('@gitlab/web-ide/package.json').version;
+const GITLAB_VSCODE_VERSION = fs
+  .readFileSync(
+    path.join(ROOT_PATH, 'node_modules/@gitlab/web-ide/dist/public/vscode/COMMIT.txt'),
+    { encoding: 'utf-8' },
+  )
+  .trim();
 
-const GITLAB_WEB_IDE_PATH = path.join('gitlab-vscode', GITLAB_WEB_IDE_VERSION, '/');
+const GITLAB_WEB_IDE_PATH = path.join('gitlab-vscode', 'stable', GITLAB_VSCODE_VERSION);
 const GITLAB_WEB_IDE_OUTPUT_PATH = path.join(WEBPACK_OUTPUT_PATH, GITLAB_WEB_IDE_PATH);
 const GITLAB_WEB_IDE_PUBLIC_PATH = path.join(WEBPACK_PUBLIC_PATH, GITLAB_WEB_IDE_PATH);
 
