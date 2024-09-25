@@ -261,7 +261,7 @@ export default {
           :href="item.path || item.webUrl || ''"
           :title="item.title"
           :class="{ '!gl-text-gray-400': isLoading }"
-          class="js-no-trigger gl-text-primary hover:gl-text-gray-900"
+          class="js-no-trigger-title gl-text-primary hover:gl-text-gray-900"
           @mousemove.stop
           >{{ item.title }}</a
         >
