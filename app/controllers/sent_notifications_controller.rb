@@ -11,7 +11,7 @@ class SentNotificationsController < ApplicationController
 
     return render_404 unless unsubscribe_prerequisites_met?
 
-    unsubscribe_and_redirect if current_user || params[:force]
+    unsubscribe_and_redirect if current_user || params[:force] || request.post?
   end
 
   private
