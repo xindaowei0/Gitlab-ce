@@ -27,6 +27,8 @@ module Users
     end
 
     def execute
+      start_time = monotonic_time
+
       lease_key = "refresh_authorized_projects:#{user.id}"
       lease = Gitlab::ExclusiveLease.new(lease_key, timeout: LEASE_TIMEOUT)
 
@@ -37,6 +39,8 @@ module Users
         sleep(0.1)
       end
 
+      log_duration(:obtain_redis_lease, start_time)
+
       begin
         # We need an up to date User object that has access to all relations that
         # may have been created earlier. The only way to ensure this is to reload
@@ -46,16 +50,22 @@ module Users
       ensure
         Gitlab::ExclusiveLease.cancel(lease_key, uuid)
       end
+
+      log_duration(:execute, start_time)
     end
 
     # This method returns the updated User object.
     def execute_without_lease
+      start_time = monotonic_time
+
       remove, add = AuthorizedProjectUpdate::FindRecordsDueForRefreshService.new(
         user,
         source: source,
         incorrect_auth_found_callback: incorrect_auth_found_callback,
         missing_auth_found_callback: missing_auth_found_callback
       ).execute
+
+      log_duration(:find_records_for_refresh, start_time)
 
       update_authorizations(remove, add)
     end
@@ -65,6 +75,8 @@ module Users
     # remove - The project IDs of the authorization rows to remove.
     # add - Rows to insert in the form `[{ user_id: user_id, project_id: project_id, access_level: access_level}, ...]`
     def update_authorizations(remove = [], add = [])
+      start_time = monotonic_time
+
       log_refresh_details(remove, add)
 
       ProjectAuthorizations::Changes.new do |changes|
@@ -73,6 +85,8 @@ module Users
       end.apply!
 
       user.update!(project_authorizations_recalculated_at: Time.zone.now) if remove.any? || add.any?
+
+      log_duration(:update_authorizations, start_time)
 
       # Since we batch insert authorization rows, Rails' associations may get
       # out of sync. As such we force a reload of the User object.
@@ -94,6 +108,21 @@ module Users
         # entries to avoid flooding the logs
         'authorized_projects_refresh.rows_deleted_slice': remove.first(5),
         'authorized_projects_refresh.rows_added_slice': add.first(5).map(&:values)
+      )
+    end
+
+    def monotonic_time
+      ::Gitlab::Metrics::System.monotonic_time
+    end
+
+    def log_duration(operation_name, start_time)
+      duration = ::Gitlab::Metrics::System.monotonic_time - start_time
+
+      Gitlab::AppJsonLogger.info(
+        class: self.class.name,
+        user_id: user.id,
+        operation_name: operation_name.to_s,
+        duration_s: duration
       )
     end
   end
