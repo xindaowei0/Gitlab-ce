@@ -450,6 +450,12 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
     it { is_expected.to have_graphql_resolver(Resolvers::ReleasesResolver) }
   end
 
+  describe 'container tags expiration policy field' do
+    subject { described_class.fields['containerTagsExpirationPolicy'] }
+
+    it { is_expected.to have_graphql_type(Types::ContainerRegistry::ContainerTagsExpirationPolicyType) }
+  end
+
   describe 'container expiration policy field' do
     subject { described_class.fields['containerExpirationPolicy'] }
 
