@@ -10,6 +10,8 @@ class SemgrepResultProcessor
   ALLOWED_PROJECT_DIRS = %w[/builds/gitlab-org/gitlab].freeze
   ALLOWED_API_URLS = %w[https://gitlab.com/api/v4].freeze
 
+  LABEL_QUICK_ACTION = '/label ~"appsec-sast::commented"'
+  
   # Remove this when the feature is fully working
   MESSAGE_FOOTER = <<~FOOTER
 
@@ -21,7 +23,6 @@ class SemgrepResultProcessor
   </small>
 
 
-  /label ~"appsec-sast::commented"
   FOOTER
 
   def initialize(report_path = "#{ENV['CI_PROJECT_DIR']}/gl-sast-report.json")
@@ -35,8 +36,9 @@ class SemgrepResultProcessor
     create_inline_comments(new_path_line_message_dict)
 
   rescue StandardError => e
-    puts "An error occurred: #{e.message}"
-
+    puts "Error in processing existing comments. #{e.message}"
+    # TODO: Add action to alert AppSec
+    
     exit 0
   end
 
@@ -117,11 +119,6 @@ class SemgrepResultProcessor
     end
 
     path_line_message_dict
-  rescue StandardError
-    puts "Error in processing existing comments"
-    post_comment "Failed to remove duplicate comments. /cc @gitlab-com/gl-security/product-security/appsec for visibility."
-
-    exit 0
   end
 
   def create_inline_comments(path_line_message_dict)
@@ -146,7 +143,7 @@ class SemgrepResultProcessor
           "position[new_path]" => new_path,
           "position[old_path]" => old_path,
           "position[new_line]" => new_line,
-          "body" => message + MESSAGE_FOOTER
+          "body" => message + MESSAGE_FOOTER + LABEL_QUICK_ACTION
         )
 
         response = Net::HTTP.start(uri.hostname, uri.port, use_ssl: uri.scheme == 'https') do |http|
@@ -158,7 +155,7 @@ class SemgrepResultProcessor
 
         puts "Failed to post inline comment with status code #{response.code}: #{response.body}"
         post_comment "SAST finding at line #{new_line} in file #{path}: #{message}." \
-          "\n Ping `@gitlab-com/gl-security/product-security/appsec` if you need assistance regarding this finding" + MESSAGE_FOOTER
+          "\n Ping `@gitlab-com/gl-security/product-security/appsec` if you need assistance regarding this finding" + MESSAGE_FOOTER + LABEL_QUICK_ACTION
 
         exit 0
       end
