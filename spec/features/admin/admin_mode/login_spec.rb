@@ -174,11 +174,11 @@ RSpec.describe 'Admin Mode Login', feature_category: :system_access do
         end
 
         def sign_in_using_saml!
-          gitlab_sign_in_via('saml', user, 'my-uid', mock_saml_response)
+          gitlab_sign_in_via('SAML', user, 'my-uid', mock_saml_response)
         end
 
         def enable_admin_mode_using_saml!
-          gitlab_enable_admin_mode_sign_in_via('saml', user, 'my-uid', mock_saml_response)
+          gitlab_enable_admin_mode_sign_in_via('SAML', user, 'my-uid', mock_saml_response)
         end
       end
 

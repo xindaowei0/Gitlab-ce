@@ -465,7 +465,7 @@ RSpec.describe 'Login', :clean_gitlab_redis_sessions, :aggregate_failures, featu
       end
 
       def sign_in_using_saml!
-        gitlab_sign_in_via('saml', user, 'my-uid', mock_saml_response)
+        gitlab_sign_in_via('SAML', user, 'my-uid', mock_saml_response)
       end
     end
   end
@@ -1064,7 +1064,7 @@ RSpec.describe 'Login', :clean_gitlab_redis_sessions, :aggregate_failures, featu
         expect(authentication_metrics)
         .to increment(:user_authenticated_counter)
 
-        gitlab_sign_in_via('saml', user, 'my-uid')
+        gitlab_sign_in_via('SAML', user, 'my-uid')
 
         expect_to_be_on_terms_page
         click_button 'Accept terms'

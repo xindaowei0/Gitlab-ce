@@ -41,7 +41,7 @@ RSpec.describe 'No Password Alert', feature_category: :groups_and_projects do
 
     context 'when user has no personal access tokens' do
       it 'has a personal access token alert' do
-        gitlab_sign_in_via('saml', user, 'my-uid')
+        gitlab_sign_in_via('SAML', user, 'my-uid')
         visit project_path(project)
 
         expect(page).to have_content message_password_auth_disabled
@@ -51,7 +51,7 @@ RSpec.describe 'No Password Alert', feature_category: :groups_and_projects do
     context 'when user has a personal access token' do
       it 'shows no alert' do
         create(:personal_access_token, user: user)
-        gitlab_sign_in_via('saml', user, 'my-uid')
+        gitlab_sign_in_via('SAML', user, 'my-uid')
         visit project_path(project)
 
         expect(page).not_to have_content message_password_auth_disabled

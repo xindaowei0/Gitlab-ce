@@ -1052,6 +1052,9 @@ msgstr ""
 msgid "%{link_start}Communication Preference Center%{link_end}."
 msgstr ""
 
+msgid "%{link_start}Create an account in %{simple_url} first%{link_end}, and then %{doc_start}connect it to your %{label} account%{doc_end}."
+msgstr ""
+
 msgid "%{link}How to use SSH keys%{link_end}?"
 msgstr ""
 
@@ -8184,9 +8187,6 @@ msgid "Back"
 msgstr ""
 
 msgid "Back to page %{number}"
-msgstr ""
-
-msgid "Back to reference %{footnote_id}"
 msgstr ""
 
 msgid "Background Color"
@@ -16037,9 +16037,6 @@ msgstr ""
 msgid "Create New Directory"
 msgstr ""
 
-msgid "Create a GitLab account first, and then connect it to your %{label} account."
-msgstr ""
-
 msgid "Create a Kubernetes cluster"
 msgstr ""
 
@@ -17993,6 +17990,9 @@ msgstr ""
 msgid "DelayedJobs|Are you sure you want to run %{jobName} immediately? Otherwise this job will run automatically after its timer finishes."
 msgstr ""
 
+msgid "DelayedJobs|Are you sure you want to run %{job_name} immediately? This job will run automatically after it's timer finishes."
+msgstr ""
+
 msgid "DelayedJobs|Are you sure you want to run %{job_name} immediately? This job will run automatically after its timer finishes."
 msgstr ""
 
@@ -18003,6 +18003,9 @@ msgid "DelayedJobs|Start now"
 msgstr ""
 
 msgid "DelayedJobs|Unschedule"
+msgstr ""
+
+msgid "DelayedJobs|delayed"
 msgstr ""
 
 msgid "Delete"
@@ -22376,9 +22379,6 @@ msgstr ""
 msgid "Existing projects will be able to use cleanup policies. Avoid enabling this if an external Container Registry is being used, as there is a performance risk if many images exist on one project."
 msgstr ""
 
-msgid "Exit full screen"
-msgstr ""
-
 msgid "Expand"
 msgstr ""
 
@@ -25045,9 +25045,6 @@ msgstr ""
 msgid "GlobalSearch|Archived"
 msgstr ""
 
-msgid "GlobalSearch|Branch not included"
-msgstr ""
-
 msgid "GlobalSearch|Change context %{kbdStart}↵%{kbdEnd}"
 msgstr ""
 
@@ -25171,9 +25168,6 @@ msgstr ""
 msgid "GlobalSearch|No labels found"
 msgstr ""
 
-msgid "GlobalSearch|No matching results"
-msgstr ""
-
 msgid "GlobalSearch|No results found"
 msgstr ""
 
@@ -25223,9 +25217,6 @@ msgid "GlobalSearch|Result count is over limit."
 msgstr ""
 
 msgid "GlobalSearch|Results updated. %{count} results available. Use the up and down arrow keys to navigate search results list, or ENTER to submit."
-msgstr ""
-
-msgid "GlobalSearch|Search"
 msgstr ""
 
 msgid "GlobalSearch|Search %{kbdStart}↵%{kbdEnd}"
@@ -25288,9 +25279,6 @@ msgstr ""
 msgid "GlobalSearch|Snippets"
 msgstr ""
 
-msgid "GlobalSearch|Source branch"
-msgstr ""
-
 msgid "GlobalSearch|The search term must be at least 3 characters long."
 msgstr ""
 
@@ -25298,9 +25286,6 @@ msgid "GlobalSearch|There was an error fetching search autocomplete suggestions.
 msgstr ""
 
 msgid "GlobalSearch|Tip:"
-msgstr ""
-
-msgid "GlobalSearch|Toggle if results have source branch included or excluded"
 msgstr ""
 
 msgid "GlobalSearch|Type %{kbdOpen}/%{kbdClose} to search"
@@ -26542,6 +26527,9 @@ msgid "GroupSettings|Namespace setting"
 msgstr ""
 
 msgid "GroupSettings|Organizations and contacts can be created and associated with issues."
+msgstr ""
+
+msgid "GroupSettings|Participate in the %{link_start}GitLab Early Access Program%{link_end}."
 msgstr ""
 
 msgid "GroupSettings|Please choose a group URL with no special characters or spaces."
@@ -30748,10 +30736,16 @@ msgstr ""
 msgid "Job has wrong arguments format."
 msgstr ""
 
+msgid "Job is stuck. Check runners."
+msgstr ""
+
 msgid "Job logs and artifacts"
 msgstr ""
 
 msgid "Job token permissions"
+msgstr ""
+
+msgid "Job was retried"
 msgstr ""
 
 msgid "JobAssistant|Add job"
@@ -31990,6 +31984,9 @@ msgid "Leave group"
 msgstr ""
 
 msgid "Leave project"
+msgstr ""
+
+msgid "Leave zen mode"
 msgstr ""
 
 msgid "Legacy Prometheus integrations cannot currently be removed"
@@ -48911,9 +48908,6 @@ msgstr ""
 msgid "SecurityExclusions|Add exclusion"
 msgstr ""
 
-msgid "SecurityExclusions|Delete exclusion"
-msgstr ""
-
 msgid "SecurityExclusions|Description"
 msgstr ""
 
@@ -48935,22 +48929,7 @@ msgstr ""
 msgid "SecurityExclusions|Enter one or more rules to ignore, separated by line breaks."
 msgstr ""
 
-msgid "SecurityExclusions|Exclusion deleted successfully."
-msgstr ""
-
-msgid "SecurityExclusions|Exclusion disabled successfully."
-msgstr ""
-
-msgid "SecurityExclusions|Exclusion enabled successfully."
-msgstr ""
-
 msgid "SecurityExclusions|Exclusion has been created successfully"
-msgstr ""
-
-msgid "SecurityExclusions|Failed to delete the exclusion:"
-msgstr ""
-
-msgid "SecurityExclusions|Failed to update the exclusion:"
 msgstr ""
 
 msgid "SecurityExclusions|File or directory location"
@@ -49004,9 +48983,6 @@ msgid "SecurityExclusions|Unprocessed data"
 msgstr ""
 
 msgid "SecurityExclusions|Value"
-msgstr ""
-
-msgid "SecurityExclusions|You are about to delete the %{type} `%{value}` from the secret detection exclusions. Are you sure you want to continue?"
 msgstr ""
 
 msgid "SecurityExclusions|ex: This secret is used for testing"
@@ -51740,7 +51716,7 @@ msgstr ""
 msgid "Signing in using your %{label} account has been disabled for security reasons. Please sign in to your GitLab account using another authentication method and reconnect to your %{label} account."
 msgstr ""
 
-msgid "Signing in using your %{label} account without a pre-existing GitLab account is not allowed."
+msgid "Signing in using your %{label} account without a pre-existing account in %{simple_url} is not allowed."
 msgstr ""
 
 msgid "SilentMode|All outbound communications are blocked. %{link_start}Learn more%{link_end}."
@@ -57188,6 +57164,9 @@ msgstr ""
 msgid "Toggle commit list"
 msgstr ""
 
+msgid "Toggle details"
+msgstr ""
+
 msgid "Toggle emoji reaction"
 msgstr ""
 
@@ -61902,13 +61881,13 @@ msgstr ""
 msgid "WorkItem|Add %{workItemType}s"
 msgstr ""
 
+msgid "WorkItem|Add a maximum of %{MAX_WORK_ITEMS} items at a time."
+msgstr ""
+
 msgid "WorkItem|Add a title"
 msgstr ""
 
 msgid "WorkItem|Add a to do"
-msgstr ""
-
-msgid "WorkItem|Add up to %{MAX_WORK_ITEMS} items at a time."
 msgstr ""
 
 msgid "WorkItem|All activity"
@@ -63955,6 +63934,9 @@ msgstr ""
 msgid "all protected branches"
 msgstr ""
 
+msgid "allowed to fail"
+msgstr ""
+
 msgid "already assigned to an epic"
 msgstr ""
 
@@ -64531,9 +64513,6 @@ msgstr ""
 msgid "compliance violation has already been recorded"
 msgstr ""
 
-msgid "conaninfo is too large. Maximum size is %{max_size} characters"
-msgstr ""
-
 msgid "contacts can only be added to root groups"
 msgstr ""
 
@@ -65096,6 +65075,9 @@ msgid "locked by %{path_lock_user_name} %{created_at}"
 msgstr ""
 
 msgid "main"
+msgstr ""
+
+msgid "manual"
 msgstr ""
 
 msgid "math|Display anyway"
@@ -66114,6 +66096,9 @@ msgid "total must be less than or equal to %{size}"
 msgstr ""
 
 msgid "trigger token"
+msgstr ""
+
+msgid "triggered"
 msgstr ""
 
 msgid "two-factor authentication settings"

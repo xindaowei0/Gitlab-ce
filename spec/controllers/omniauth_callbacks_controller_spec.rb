@@ -500,7 +500,7 @@ RSpec.describe OmniauthCallbacksController, type: :controller, feature_category:
 
             post :atlassian_oauth2
 
-            expect(flash[:alert]).to start_with 'Signing in using your Atlassian account without a pre-existing GitLab account is not allowed.'
+            expect(flash[:alert]).to eq('Signing in using your Atlassian account without a pre-existing account in localhost is not allowed. <a href="/users/sign_up">Create an account in localhost first</a>, and then <a href="/help/user/profile/index.md#sign-in-services">connect it to your Atlassian account</a>.')
           end
         end
       end
@@ -671,7 +671,7 @@ RSpec.describe OmniauthCallbacksController, type: :controller, feature_category:
 
         post :saml, params: { SAMLResponse: mock_saml_response }
 
-        expect(flash[:alert]).to start_with 'Signing in using your saml account without a pre-existing GitLab account is not allowed.'
+        expect(flash[:alert]).to eq('Signing in using your SAML account without a pre-existing account in localhost is not allowed. <a href="/users/sign_up">Create an account in localhost first</a>, and then <a href="/help/user/profile/index.md#sign-in-services">connect it to your SAML account</a>.')
       end
 
       it 'logs saml_response for debugging' do
