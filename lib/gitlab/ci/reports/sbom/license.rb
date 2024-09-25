@@ -7,6 +7,8 @@ module Gitlab
         class License
           attr_accessor :spdx_identifier, :name, :url
 
+          alias_method :id, :spdx_identifier
+
           def initialize(spdx_identifier: nil, name: nil, url: nil)
             @spdx_identifier = spdx_identifier
             @name = name
