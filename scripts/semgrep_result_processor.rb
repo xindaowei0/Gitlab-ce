@@ -21,7 +21,6 @@ class SemgrepResultProcessor
   </small>
 
 
-  /label ~"appsec-sast::commented"
   FOOTER
 
   def initialize(report_path = "#{ENV['CI_PROJECT_DIR']}/gl-sast-report.json")
