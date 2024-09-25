@@ -275,23 +275,21 @@ export default {
         @setFilters="$emit('setFilters', $event)"
       />
 
-      <transition mode="out-in" name="slide" @after-enter="afterFormEnters">
-        <div v-if="!addColumnFormVisible" class="gl-inline-block gl-pl-2">
-          <board-add-new-column-trigger
-            v-if="canAdminList"
-            :is-new-list-showing="addColumnFormVisible"
-            @setAddColumnFormVisibility="$emit('setAddColumnFormVisibility', $event)"
-          />
-        </div>
-        <board-add-new-column
-          v-if="addColumnFormVisible"
-          :board-id="boardId"
-          :list-query-variables="listQueryVariables"
-          :lists="boardListsById"
+      <div v-if="!addColumnFormVisible" class="gl-inline-block gl-pl-2">
+        <board-add-new-column-trigger
+          v-if="canAdminList"
+          :is-new-list-showing="addColumnFormVisible"
           @setAddColumnFormVisibility="$emit('setAddColumnFormVisibility', $event)"
-          @highlight-list="highlightList"
         />
-      </transition>
+      </div>
+      <board-add-new-column
+        v-if="addColumnFormVisible"
+        :board-id="boardId"
+        :list-query-variables="listQueryVariables"
+        :lists="boardListsById"
+        @setAddColumnFormVisibility="$emit('setAddColumnFormVisibility', $event)"
+        @highlight-list="highlightList"
+      />
     </component>
 
     <epics-swimlanes
