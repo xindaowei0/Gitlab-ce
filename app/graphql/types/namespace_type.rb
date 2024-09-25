@@ -102,10 +102,15 @@ module Types
       null: true,
       alpha: { milestone: '17.2' },
       resolver: Resolvers::Import::SourceUsersResolver,
-      description: 'Import source users of the namespace. This field can only be resolved for one namespace in any ' \
-                   'single request.' do
-      extension(::Gitlab::Graphql::Limit::FieldCallCount, limit: 1)
-    end
+      lookup_chains: [
+        %w[namespace],
+        %w[group],
+        %w[importSourceUserReassign],
+        %w[importSourceUserCancelReassignment],
+        %w[importSourceUserKeepAsPlaceholder],
+        %w[importSourceUserResendNotification]
+      ],
+      description: 'Import source users of the namespace.'
 
     markdown_field :description_html, null: true
 

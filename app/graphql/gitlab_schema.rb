@@ -1,5 +1,31 @@
 # frozen_string_literal: true
 
+class TestQueryAnalyzer < GraphQL::Analysis::Analyzer
+  IGNORED_FIELD_NAMES = %w[edges nodes node].freeze
+
+  def initialize(query_or_multiplex)
+    super
+
+    @visits = []
+  end
+
+  def on_leave_field(_node, _parent, visitor)
+    @visits.push([visitor.field_definition, visitor.response_path])
+  end
+
+  def result
+    @visits.each do |field_definition, path|
+      lookup_chains = field_definition.try(:lookup_chains)
+      next unless lookup_chains
+
+      path.pop # Remove itself
+      next if lookup_chains.include?(path - IGNORED_FIELD_NAMES)
+
+      return GraphQL::AnalysisError.new("#{field_definition.path} cannot be queried through path: #{path.join(' > ')}.")
+    end
+  end
+end
+
 class GitlabSchema < GraphQL::Schema
   DEFAULT_MAX_COMPLEXITY = 200
   AUTHENTICATED_MAX_COMPLEXITY = 250
@@ -20,6 +46,7 @@ class GitlabSchema < GraphQL::Schema
 
   query_analyzer Gitlab::Graphql::QueryAnalyzers::AST::LoggerAnalyzer
   query_analyzer Gitlab::Graphql::QueryAnalyzers::AST::RecursionAnalyzer
+  query_analyzer TestQueryAnalyzer
 
   query Types::QueryType
   mutation Types::MutationType

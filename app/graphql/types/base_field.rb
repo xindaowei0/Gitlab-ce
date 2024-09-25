@@ -9,13 +9,14 @@ module Types
 
     DEFAULT_COMPLEXITY = 1
 
-    attr_reader :doc_reference
+    attr_reader :doc_reference, :lookup_chains
     attr_accessor :skip_type_authorization
 
     def initialize(**kwargs, &block)
       @requires_argument = kwargs.delete(:requires_argument)
       @calls_gitaly = kwargs.delete(:calls_gitaly)
       @doc_reference = kwargs.delete(:see)
+      @lookup_chains = kwargs.delete(:lookup_chains)
 
       given_complexity = kwargs[:complexity] || kwargs[:resolver_class].try(:complexity)
       @constant_complexity = given_complexity.is_a?(Integer) && given_complexity > 0
@@ -27,6 +28,8 @@ module Types
       after_connection_extensions = kwargs.delete(:late_extensions) || []
 
       super(**kwargs, &block)
+
+      describe_lookup_chains
 
       # We want to avoid the overhead of this in prod
       extension ::Gitlab::Graphql::CallsGitaly::FieldExtension if Gitlab.dev_or_test_env?
@@ -164,6 +167,15 @@ module Types
       limit_value = [args[:first], args[:last], page_size].compact.min
       multiplier  = resolver&.try(:complexity_multiplier, args).to_f
       limit_value * multiplier
+    end
+
+    def describe_lookup_chains
+      return unless lookup_chains
+
+      chains_description = "This field can only be queried through paths: "
+      chains_description += lookup_chains.map { |chain| "`#{chain.join(' > ')}`" }.to_sentence
+
+      description([description, chains_description].join(' '))
     end
   end
 end

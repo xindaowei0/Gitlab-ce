@@ -23791,7 +23791,7 @@ four standard [pagination arguments](#pagination-arguments):
 
 ##### `Group.importSourceUsers`
 
-Import source users of the namespace. This field can only be resolved for one namespace in any single request.
+Import source users of the namespace.
 
 DETAILS:
 **Introduced** in GitLab 17.2.
@@ -28056,7 +28056,7 @@ four standard [pagination arguments](#pagination-arguments):
 
 ##### `Namespace.importSourceUsers`
 
-Import source users of the namespace. This field can only be resolved for one namespace in any single request.
+Import source users of the namespace.
 
 DETAILS:
 **Introduced** in GitLab 17.2.
@@ -38670,6 +38670,8 @@ Sort options for todos.
 | <a id="todotargetenumepic"></a>`EPIC` | An Epic. |
 | <a id="todotargetenumissue"></a>`ISSUE` | Issue. |
 | <a id="todotargetenummergerequest"></a>`MERGEREQUEST` | Merge request. |
+| <a id="todotargetenumnamespace"></a>`NAMESPACE` | Namespace. |
+| <a id="todotargetenumproject"></a>`PROJECT` | Project. |
 | <a id="todotargetenumworkitem"></a>`WORKITEM` | Work item. |
 
 ### `TrainingUrlRequestStatus`
