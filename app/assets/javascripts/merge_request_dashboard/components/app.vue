@@ -54,11 +54,13 @@ export default {
                 </colgroup>
                 <thead class="gl-border-b gl-bg-gray-10">
                   <tr>
-                    <th class="gl-pb-3 gl-pl-5 gl-pr-3" :aria-label="__('Pipeline status')">
+                    <th class="gl-pb-3 gl-pl-5 gl-pr-3">
                       <gl-icon name="pipeline" />
+                      <span class="gl-sr-only">{{ __('Pipeline status') }}</span>
                     </th>
                     <th class="gl-px-3 gl-pb-3" :aria-label="__('Approvals')">
                       <gl-icon name="approval" />
+                      <span class="gl-sr-only">{{ __('Approvals') }}</span>
                     </th>
                     <th class="gl-px-3 gl-pb-3 gl-text-sm gl-text-gray-700">{{ __('Title') }}</th>
                     <th class="gl-px-3 gl-pb-3 gl-text-center gl-text-sm gl-text-gray-700">
@@ -79,6 +81,7 @@ export default {
                       :key="mergeRequest.id"
                       :merge-request="mergeRequest"
                       :is-last="index === mergeRequests.length - 1"
+                      data-testid="merge-request"
                     />
                   </template>
                   <tr v-else>
