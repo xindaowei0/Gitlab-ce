@@ -78,15 +78,6 @@
     "options": {
       "type": "object"
     },
-    "time_frame": {
-      "type": "string",
-      "enum": [
-        "7d",
-        "28d",
-        "all",
-        "none"
-      ]
-    },
     "data_source": {
       "type": "string",
       "enum": [
@@ -163,6 +154,36 @@
     "events": {
     }
   },
+  "oneOf": [
+    {
+      "properties": {
+        "time_frame": {
+          "type": "string",
+          "enum": [
+            "7d",
+            "28d",
+            "all",
+            "none"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "time_frame": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "7d",
+              "28d",
+              "all"
+            ]
+          }
+        }
+      }
+    }
+  ],
   "allOf": [
     {
       "$ref": "internal_events.json"
