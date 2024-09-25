@@ -315,6 +315,8 @@ class Group < Namespace
         order_path_asc
       when 'path_desc'
         order_path_desc
+      when ''
+        order_by('id_asc')
       else
         order_by(method)
       end
