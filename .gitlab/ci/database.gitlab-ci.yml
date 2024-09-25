@@ -167,3 +167,4 @@ db:rollback geo:
   script:
     - bundle exec rake db:migrate:geo VERSION=20170627195211
     - bundle exec rake db:migrate:geo
+
