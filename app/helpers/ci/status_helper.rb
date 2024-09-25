@@ -51,18 +51,6 @@ module Ci
     end
     # rubocop:enable Metrics/CyclomaticComplexity
 
-    def render_commit_status(commit, status, ref: nil, tooltip_placement: 'left')
-      project = commit.project
-      path = pipelines_project_commit_path(project, commit, ref: ref)
-
-      render_ci_icon(
-        status,
-        path,
-        tooltip_placement: tooltip_placement,
-        option_css_classes: 'gl-ml-3'
-      )
-    end
-
     def render_ci_icon(
       status,
       path = nil,
@@ -77,7 +65,7 @@ module Ci
       title = "#{_('Pipeline')}: #{ci_label_for_status(status)}"
       data = { toggle: 'tooltip', placement: tooltip_placement, container: container, testid: 'ci-icon' }
 
-      icon_wrapper_class = "js-ci-status-badge-legacy ci-icon-gl-icon-wrapper"
+      icon_wrapper_class = "ci-icon-gl-icon-wrapper"
 
       content_tag(content_tag_variant, href: path, class: badge_classes, title: title, data: data) do
         if show_status_text
