@@ -2,26 +2,15 @@
 
 class AddGinIndexToSbomComponents < Gitlab::Database::Migration[2.2]
   disable_ddl_transaction!
-  milestone '17.3'
+  milestone '17.5'
 
   INDEX_NAME = "idx_sbom_components_on_name_gin"
-  TABLE = "sbom_components"
-  COLUMN = "name"
-
+  # TODO: Index to be destroyed synchronously in https://gitlab.com/gitlab-org/gitlab/-/issues/490316
   def up
-    add_concurrent_index(
-      TABLE,
-      COLUMN,
-      using: "gin",
-      opclass: "gin_trgm_ops",
-      name: INDEX_NAME
-    )
+    prepare_async_index_removal :sbom_components, :name, name: INDEX_NAME
   end
 
   def down
-    remove_concurrent_index_by_name(
-      TABLE,
-      INDEX_NAME
-    )
+    unprepare_async_index :sbom_components, :name, name: INDEX_NAME
   end
 end
