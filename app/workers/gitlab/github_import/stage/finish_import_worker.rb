@@ -14,12 +14,35 @@ module Gitlab
         def import(_, project)
           @project = project
           project.after_import
+
+          if Feature.enabled?(:github_user_mapping, project.creator) &&
+              Feature.enabled?(:importer_user_mapping, project.creator)
+            ensure_reference_store_finalized(project)
+          end
+
           report_import_time
         end
 
         private
 
         attr_reader :project
+
+        def ensure_reference_store_finalized(project)
+          placeholder_reference_store = ::Import::PlaceholderReferences::Store.new(
+            import_source: ::Import::SOURCE_GITHUB,
+            import_uid: project.import_state.id
+          )
+
+          return unless placeholder_reference_store.any?
+
+          ::Import::LoadPlaceholderReferencesWorker.perform_async(
+            ::Import::SOURCE_GITHUB,
+            project.import_state.id,
+            { 'current_user_id' => project.creator.id }
+          )
+
+          self.class.perform_in(30.seconds, id)
+        end
 
         def report_import_time
           metrics.track_finished_import
