@@ -11,13 +11,13 @@ export default {
     FiltersTemplate,
   },
   computed: {
-    ...mapGetters(['hasProjectContext']),
+    ...mapGetters(['noProjectContext']),
   },
 };
 </script>
 
 <template>
   <filters-template>
-    <archived-filter v-if="hasProjectContext" class="gl-mb-5" />
+    <archived-filter v-if="noProjectContext" class="gl-mb-5" />
   </filters-template>
 </template>
