@@ -22,10 +22,15 @@ export default {
       required: false,
       default: false,
     },
+    collapse: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
   },
   data() {
     return {
-      open: true,
+      open: !this.collapse,
     };
   },
   computed: {
@@ -45,7 +50,9 @@ export default {
   },
   watch: {
     count(newVal) {
-      this.open = newVal > 0;
+      if (!this.collapse) {
+        this.open = newVal > 0;
+      }
     },
   },
   methods: {

@@ -389,6 +389,7 @@ module MergeRequestsHelper
         {
           title: _('Waiting for others'),
           query: 'assigneeOrReviewerMergeRequests',
+          collapse: true,
           variables: {
             reviewerReviewStates: %w[REVIEWED REQUESTED_CHANGES],
             assignedReviewStates: %w[UNREVIEWED UNAPPROVED REVIEW_STARTED]
@@ -397,6 +398,7 @@ module MergeRequestsHelper
         {
           title: _('Approved by you'),
           query: 'reviewRequestedMergeRequests',
+          collapse: true,
           variables: {
             reviewState: 'APPROVED'
           }
@@ -404,6 +406,7 @@ module MergeRequestsHelper
         {
           title: _('Approved by others'),
           query: 'assignedMergeRequests',
+          collapse: true,
           variables: {
             reviewState: 'APPROVED'
           }
@@ -411,6 +414,7 @@ module MergeRequestsHelper
         {
           title: _('Merged recently'),
           query: 'assigneeOrReviewerMergeRequests',
+          collapse: true,
           variables: {
             state: 'merged',
             mergedAfter: 2.weeks.ago.to_time.iso8601
