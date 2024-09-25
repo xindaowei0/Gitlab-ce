@@ -22,7 +22,7 @@ RSpec.describe VirtualRegistries::Packages::Maven::CachedResponse, type: :model,
         cached_response.save!
       end
 
-      it { is_expected.to validate_uniqueness_of(:relative_path).scoped_to(:upstream_id) }
+      it { is_expected.to validate_uniqueness_of(:relative_path).scoped_to(:upstream_id, :status) }
 
       context 'when upstream_id is nil' do
         let(:new_cached_response) { build(:virtual_registries_packages_maven_cached_response) }

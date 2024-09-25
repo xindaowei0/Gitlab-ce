@@ -10,6 +10,7 @@ FactoryBot.define do
     upstream_etag { OpenSSL::Digest.hexdigest('SHA256', 'test') }
     content_type { 'text/plain' }
     downloads_count { 5 }
+    status { :default }
 
     transient do
       file_fixture { 'spec/fixtures/bfg_object_map.txt' }
@@ -29,6 +30,10 @@ FactoryBot.define do
       after(:create) do |entry|
         entry.update_attribute(:upstream_id, nil)
       end
+    end
+
+    trait :processing do
+      status { :processing }
     end
   end
 end
