@@ -10,11 +10,12 @@ RSpec.describe Gitlab::Sessions::RedisStore, feature_category: :cell do
       described_class.new(Rails.application, { session_cookie_token_prefix: session_cookie_token_prefix })
     end
 
-    context 'when passing session_cookie_token_prefix in options' do
+    context 'when passing `session_cookie_token_prefix` in options' do
       where(:prefix, :calculated_prefix) do
         nil              | ''
         ''               | ''
         'random_prefix_' | 'random_prefix_'
+        '_random_prefix' | '_random_prefix-'
       end
 
       with_them do
@@ -29,7 +30,7 @@ RSpec.describe Gitlab::Sessions::RedisStore, feature_category: :cell do
       end
     end
 
-    context 'when not passing session_cookie_token_prefix in options' do
+    context 'when not passing `session_cookie_token_prefix` in options' do
       let(:redis_store) { described_class.new(Rails.application) }
 
       it 'generates sid that is not prefixed' do
