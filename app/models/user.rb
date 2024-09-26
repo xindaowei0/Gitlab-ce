@@ -1204,6 +1204,10 @@ class User < ApplicationRecord
   end
 
   def needs_new_otp_secret?
+    if Feature.enabled?(:delete_otp_no_webauthn)
+      return !two_factor_otp_enabled? && otp_secret_expired?
+    end
+
     !two_factor_enabled? && otp_secret_expired?
   end
 
@@ -1234,7 +1238,7 @@ class User < ApplicationRecord
   def unique_email
     email_taken = errors.added?(:email, _('has already been taken'))
 
-    if !email_taken && Email.where.not(user: self).where(email: email).exists?
+    if !email_taken && !emails.exists?(email: email) && Email.exists?(email: email)
       errors.add(:email, _('has already been taken'))
       email_taken = true
     end
