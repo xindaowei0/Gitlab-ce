@@ -6,7 +6,7 @@ import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 
-import WorkItemTodos from '~/work_items/components/work_item_todos.vue';
+import WorkItemTodosToggle from '~/work_items/components/shared/work_item_todos_toggle.vue';
 import {
   TODO_DONE_ICON,
   TODO_ADD_ICON,
@@ -16,9 +16,8 @@ import {
 import { updateGlobalTodoCount } from '~/sidebar/utils';
 import createWorkItemTodosMutation from '~/work_items/graphql/create_work_item_todos.mutation.graphql';
 import markDoneWorkItemTodosMutation from '~/work_items/graphql/mark_done_work_item_todos.mutation.graphql';
-import workItemByIidQuery from '~/work_items/graphql/work_item_by_iid.query.graphql';
 
-import { workItemResponseFactory, getTodosMutationResponse } from '../mock_data';
+import { workItemResponseFactory, getTodosMutationResponse } from '../../mock_data';
 
 jest.mock('~/sidebar/utils');
 
@@ -33,8 +32,6 @@ describe('WorkItemTodo component', () => {
   const errorMessage = 'Failed to add item';
   const workItemQueryResponse = workItemResponseFactory({ canUpdate: true });
   const mockWorkItemId = workItemQueryResponse.data.workItem.id;
-  const mockWorkItemIid = workItemQueryResponse.data.workItem.iid;
-  const mockWorkItemFullpath = workItemQueryResponse.data.workItem.namespace.fullPath;
 
   const createTodoSuccessHandler = jest
     .fn()
@@ -63,25 +60,10 @@ describe('WorkItemTodo component', () => {
   } = {}) => {
     const mockApolloProvider = createMockApollo([[mutation, currentUserTodosHandler]]);
 
-    mockApolloProvider.clients.defaultClient.cache.writeQuery({
-      query: workItemByIidQuery,
-      variables: { fullPath: mockWorkItemFullpath, iid: mockWorkItemIid },
-      data: {
-        ...workItemQueryResponse.data,
-        workspace: {
-          __typename: 'Project',
-          id: 'gid://gitlab/Project/1',
-          workItem: workItemQueryResponse.data.workItem,
-        },
-      },
-    });
-
-    wrapper = shallowMountExtended(WorkItemTodos, {
+    wrapper = shallowMountExtended(WorkItemTodosToggle, {
       apolloProvider: mockApolloProvider,
       propsData: {
-        workItemId: mockWorkItemId,
-        workItemIid: mockWorkItemIid,
-        workItemFullpath: mockWorkItemFullpath,
+        itemId: mockWorkItemId,
         currentUserTodos,
       },
     });

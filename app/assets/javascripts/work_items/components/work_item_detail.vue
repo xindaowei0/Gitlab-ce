@@ -1,5 +1,6 @@
 <script>
 import { isEmpty } from 'lodash';
+import { produce } from 'immer';
 import { GlAlert, GlButton, GlTooltipDirective, GlEmptyState } from '@gitlab/ui';
 import noAccessSvg from '@gitlab/svgs/dist/illustrations/empty-state/empty-search-md.svg';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
@@ -39,7 +40,7 @@ import { findHierarchyWidgetDefinition } from '../utils';
 
 import WorkItemTree from './work_item_links/work_item_tree.vue';
 import WorkItemActions from './work_item_actions.vue';
-import WorkItemTodos from './work_item_todos.vue';
+import WorkItemTodosToggle from './shared/work_item_todos_toggle.vue';
 import WorkItemNotificationsWidget from './work_item_notifications_widget.vue';
 import WorkItemAttributesWrapper from './work_item_attributes_wrapper.vue';
 import WorkItemCreatedUpdated from './work_item_created_updated.vue';
@@ -68,7 +69,7 @@ export default {
     GlButton,
     GlEmptyState,
     WorkItemActions,
-    WorkItemTodos,
+    WorkItemTodosToggle,
     WorkItemNotificationsWidget,
     WorkItemCreatedUpdated,
     WorkItemDescription,
@@ -514,6 +515,30 @@ export default {
       this.draftData = {};
       this.editMode = false;
     },
+    updateWorkItemCurrentTodosWidgetCache({ cache, todos }) {
+      const query = {
+        query: workItemByIidQuery,
+        variables: { fullPath: this.workItemFullpath, iid: this.workItemIid },
+      };
+
+      const sourceData = cache.readQuery(query);
+
+      if (!sourceData) {
+        return;
+      }
+
+      const newData = produce(sourceData, (draftState) => {
+        const { widgets } = draftState.workspace.workItem;
+
+        const widgetCurrentUserTodos = widgets.find(
+          (widget) => widget.type === WIDGET_TYPE_CURRENT_USER_TODOS,
+        );
+
+        widgetCurrentUserTodos.currentUserTodos.nodes = todos;
+      });
+
+      cache.writeQuery({ ...query, data: newData });
+    },
   },
   WORK_ITEM_TYPE_VALUE_OBJECTIVE,
   WORKSPACE_PROJECT,
@@ -544,6 +569,7 @@ export default {
       @toggleEditMode="enableEditMode"
       @workItemStateUpdated="$emit('workItemStateUpdated')"
       @toggleReportAbuseModal="toggleReportAbuseModal"
+      @todosUpdated="updateWorkItemCurrentTodosWidgetCache"
     />
     <section class="work-item-view">
       <section v-if="updateError" class="flash-container flash-container-page sticky">
@@ -594,12 +620,12 @@ export default {
               >
                 {{ __('Edit') }}
               </gl-button>
-              <work-item-todos
+              <work-item-todos-toggle
                 v-if="showWorkItemCurrentUserTodos"
-                :work-item-id="workItem.id"
-                :work-item-iid="workItemIid"
-                :work-item-fullpath="workItemFullPath"
+                :item-id="workItem.id"
                 :current-user-todos="currentUserTodos"
+                :todos-button-type="'secondary'"
+                @todosUpdated="updateWorkItemCurrentTodosWidgetCache"
                 @error="updateError = $event"
               />
               <work-item-notifications-widget
