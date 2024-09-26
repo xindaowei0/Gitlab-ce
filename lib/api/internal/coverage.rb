@@ -28,6 +28,11 @@ module API
 
           delete do
             ::Coverband.configuration.store.clear!
+
+            status 200
+            {
+              message: "Cleared source code paths coverage mapping"
+            }
           end
         end
       end
