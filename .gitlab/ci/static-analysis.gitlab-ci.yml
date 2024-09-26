@@ -245,3 +245,14 @@ ping-appsec-for-dependency-review:
   script:
     - docker run --interactive --rm "$DEPENDENCY_REVIEW_BOT_CI_REG:latest" -t "$DEPENDENCY_REVIEW_PAT" -p "$CI_PROJECT_ID" -m "$CI_MERGE_REQUEST_IID" -s "$DISABLE_SCORING" -a "$DISABLE_MENTIONS" -c "$DISABLE_COMMENTING"
   allow_failure: true
+
+generate-rubocop-todos:
+  extends:
+    - .default-before_script
+    - .rubocop-job-cache
+    - .use-pg16
+    - .static-analysis:rules:generate-rubocop-todos
+  needs: []
+  stage: prepare
+  script:
+    - run_timed_command "scripts/housekeeper/generate-rubocop-todos.sh"

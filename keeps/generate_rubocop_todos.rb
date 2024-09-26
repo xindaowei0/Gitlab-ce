@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require 'webmock'
+
 require_relative 'helpers/reviewer_roulette'
 
 module Keeps
@@ -41,6 +43,7 @@ module Keeps
       MARKDOWN
 
     def each_change
+      disable_web_mock
       generate_rubocop_todos
 
       if rubocop_todo_files_unchanged?
@@ -94,6 +97,11 @@ module Keeps
     def rubocop_todo_files_unchanged?
       cmd = %w[git status --short]
       ::Gitlab::Housekeeper::Shell.execute(*cmd, RUBOCOP_TODO_DIR).empty?
+    end
+
+    # Disable WebMock from test environment to enable API requests
+    def disable_web_mock
+      WebMock.allow_net_connect!
     end
   end
 end

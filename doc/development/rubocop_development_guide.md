@@ -177,6 +177,8 @@ A reviewer is randomly assigned to review the generated merge request.
 To run the keep locally follow [these steps](https://gitlab.com/gitlab-org/gitlab/-/tree/master/gems/gitlab-housekeeper#running-for-real)
 and run `bundle exec gitlab-housekeeper -k Keeps::GenerateRubocopTodos`.
 
+We run this in a weekly scheduled pipeline to automatically generate the merge request.
+
 ## Reveal existing RuboCop exceptions
 
 To reveal existing RuboCop exceptions in the code that have been excluded via `.rubocop_todo.yml` and
