@@ -29,87 +29,6 @@ RSpec.describe Onboarding::Progress, feature_category: :onboarding do
     end
   end
 
-  describe 'scopes' do
-    describe '.incomplete_actions' do
-      subject { described_class.incomplete_actions(actions) }
-
-      let!(:no_actions_completed) { create(:onboarding_progress) }
-      let!(:one_action_completed_one_action_incompleted) do
-        create(:onboarding_progress, "#{action}_at" => Time.current)
-      end
-
-      context 'when given one action' do
-        let(:actions) { action }
-
-        it { is_expected.to eq [no_actions_completed] }
-      end
-
-      context 'when given an array of actions' do
-        let(:actions) { [action, :git_write] }
-
-        it { is_expected.to eq [no_actions_completed] }
-      end
-    end
-
-    describe '.completed_actions' do
-      subject { described_class.completed_actions(actions) }
-
-      let!(:one_action_completed_one_action_incompleted) do
-        create(:onboarding_progress, "#{action}_at" => Time.current)
-      end
-
-      let!(:both_actions_completed) do
-        create(:onboarding_progress, "#{action}_at" => Time.current, git_write_at: Time.current)
-      end
-
-      context 'when given one action' do
-        let(:actions) { action }
-
-        it { is_expected.to eq [one_action_completed_one_action_incompleted, both_actions_completed] }
-      end
-
-      context 'when given an array of actions' do
-        let(:actions) { [action, :git_write] }
-
-        it { is_expected.to eq [both_actions_completed] }
-      end
-    end
-
-    describe '.completed_actions_with_latest_in_range' do
-      subject do
-        described_class.completed_actions_with_latest_in_range(
-          actions,
-          1.day.ago.beginning_of_day..1.day.ago.end_of_day
-        )
-      end
-
-      let!(:one_action_completed_in_range_one_action_incompleted) do
-        create(:onboarding_progress, "#{action}_at" => 1.day.ago.middle_of_day)
-      end
-
-      let!(:git_write_action_completed_in_range) { create(:onboarding_progress, git_write_at: 1.day.ago.middle_of_day) }
-      let!(:both_actions_completed_latest_action_out_of_range) do
-        create(:onboarding_progress, "#{action}_at" => 1.day.ago.middle_of_day, git_write_at: Time.current)
-      end
-
-      let!(:both_actions_completed_latest_action_in_range) do
-        create(:onboarding_progress, "#{action}_at" => 1.day.ago.middle_of_day, git_write_at: 2.days.ago.middle_of_day)
-      end
-
-      context 'when given one action' do
-        let(:actions) { :git_write }
-
-        it { is_expected.to eq [git_write_action_completed_in_range] }
-      end
-
-      context 'when given an array of actions' do
-        let(:actions) { [action, :git_write] }
-
-        it { is_expected.to eq [both_actions_completed_latest_action_in_range] }
-      end
-    end
-  end
-
   describe '.onboard' do
     subject(:onboard) { described_class.onboard(namespace) }
 
@@ -168,7 +87,7 @@ RSpec.describe Onboarding::Progress, feature_category: :onboarding do
         end
 
         it 'registers the action for the namespace' do
-          expect { register_action }.to change { described_class.completed?(namespace, action) }.from(false).to(true)
+          expect { register_action }.to change { completed?(namespace, action) }.from(false).to(true)
         end
 
         it 'does not override timestamp', :aggregate_failures do
@@ -184,14 +103,14 @@ RSpec.describe Onboarding::Progress, feature_category: :onboarding do
           let(:action) { :foo }
 
           it 'does not register the action for the namespace' do
-            expect { register_action }.not_to change { described_class.completed?(namespace, action) }.from(false)
+            expect { register_action }.not_to change { completed?(namespace, action) }.from(false)
           end
         end
       end
 
       context 'when the namespace was not onboarded' do
         it 'does not register the action for the namespace' do
-          expect { register_action }.not_to change { described_class.completed?(namespace, action) }.from(false)
+          expect { register_action }.not_to change { completed?(namespace, action) }.from(false)
         end
       end
     end
@@ -210,7 +129,7 @@ RSpec.describe Onboarding::Progress, feature_category: :onboarding do
 
         it 'registers the actions for the namespace' do
           expect { register_action }.to change {
-            [described_class.completed?(namespace, action1), described_class.completed?(namespace, action2)]
+            [completed?(namespace, action1), completed?(namespace, action2)]
           }.from([false, false]).to([true, true])
         end
 
@@ -230,7 +149,7 @@ RSpec.describe Onboarding::Progress, feature_category: :onboarding do
 
           it 'does not register any action for the namespace' do
             expect { register_action }.not_to change {
-              [described_class.completed?(namespace, action1), described_class.completed?(namespace, action2)]
+              [completed?(namespace, action1), completed?(namespace, action2)]
             }.from([false, false])
           end
         end
@@ -238,59 +157,11 @@ RSpec.describe Onboarding::Progress, feature_category: :onboarding do
 
       context 'when the namespace was not onboarded' do
         it 'does not register the action for the namespace' do
-          expect { register_action }.not_to change { described_class.completed?(namespace, action1) }.from(false)
+          expect { register_action }.not_to change { completed?(namespace, action1) }.from(false)
           expect do
             described_class.register(namespace, action)
-          end.not_to change { described_class.completed?(namespace, action2) }.from(false)
+          end.not_to change { completed?(namespace, action2) }.from(false)
         end
-      end
-    end
-  end
-
-  describe '.completed?' do
-    subject { described_class.completed?(namespace, action) }
-
-    context 'when the namespace has not yet been onboarded' do
-      it { is_expected.to eq(false) }
-    end
-
-    context 'when the namespace has been onboarded but not registered the action yet' do
-      before do
-        described_class.onboard(namespace)
-      end
-
-      it { is_expected.to eq(false) }
-
-      context 'when the action has been registered' do
-        before do
-          described_class.register(namespace, action)
-        end
-
-        it { is_expected.to eq(true) }
-      end
-    end
-  end
-
-  describe '.not_completed?' do
-    subject { described_class.not_completed?(namespace.id, action) }
-
-    context 'when the namespace has not yet been onboarded' do
-      it { is_expected.to be(false) }
-    end
-
-    context 'when the namespace has been onboarded but not registered the action yet' do
-      before do
-        described_class.onboard(namespace)
-      end
-
-      it { is_expected.to be(true) }
-
-      context 'when the action has been registered' do
-        before do
-          described_class.register(namespace, action)
-        end
-
-        it { is_expected.to be(false) }
       end
     end
   end
@@ -299,5 +170,14 @@ RSpec.describe Onboarding::Progress, feature_category: :onboarding do
     subject { described_class.column_name(action) }
 
     it { is_expected.to eq(:merge_request_created_at) }
+  end
+
+  def completed?(namespace, action)
+    return false if described_class::ACTIONS.exclude?(action)
+
+    described_class
+      .where(namespace: namespace)
+      .where.not(described_class.column_name(action) => nil)
+      .exists?
   end
 end

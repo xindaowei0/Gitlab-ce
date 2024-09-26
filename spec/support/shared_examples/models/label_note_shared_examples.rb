@@ -6,13 +6,19 @@ RSpec.shared_examples 'label note created from events' do
     resource_key = resource.class.name.underscore.to_s
     event_params[resource_key] = resource
 
-    build(:resource_label_event, event_params.merge(params))
+    if params[:label].nil?
+      build(:resource_label_event, event_params.merge(params)).tap do |e|
+        e.save!(validate: false)
+      end
+    else
+      create(:resource_label_event, event_params.merge(params))
+    end
   end
 
   def label_refs(events)
     labels = events.map(&:label).compact
 
-    labels.map { |l| l.to_reference }.join(' ')
+    labels.map { |l| l.to_reference }.sort.join(' ')
   end
 
   let(:time) { Time.now }
@@ -30,8 +36,8 @@ RSpec.shared_examples 'label note created from events' do
       expect(note.noteable).to eq event.issuable
       expect(note.note).to be_present
       expect(note.note_html).to be_present
-      expect(note.created_at).to eq create_event.created_at
-      expect(note.updated_at).to eq create_event.created_at
+      expect(note.created_at).to be_like_time create_event.created_at
+      expect(note.updated_at).to be_like_time create_event.created_at
     end
 
     it 'updates markdown cache if reference is not set yet' do
@@ -68,22 +74,15 @@ RSpec.shared_examples 'label note created from events' do
       expect(note.note).to eq "added #{label_refs(events)} + 1 deleted label"
     end
 
-    it 'orders label events by label name' do
-      foo_label = label.dup.tap do |l|
-        l.update_attribute(:title, 'foo')
-      end
-      bar_label = label2.dup.tap do |l|
-        l.update_attribute(:title, 'bar')
-      end
-
+    it 'orders label events by id' do
       events = [
-        create_event(created_at: time, label: foo_label),
-        create_event(created_at: time, label: bar_label)
+        create_event(created_at: time, label: label),
+        create_event(created_at: time, label: label2)
       ]
 
-      note = described_class.from_events(events)
+      note = described_class.from_events(events.reverse)
 
-      expect(note.note).to eq "added #{label_refs(events.reverse)} labels"
+      expect(note.note).to eq "added #{label_refs(events)} labels"
     end
 
     it 'returns text note for removed labels' do
