@@ -2,8 +2,6 @@
 
 module Import
   class SourceUsersController < ApplicationController
-    prepend_before_action :check_feature_flag!
-
     before_action :source_user
     before_action :check_source_user_valid!
 
@@ -51,10 +49,6 @@ module Import
       Import::SourceUser.find(params[:id])
     end
     strong_memoize_attr :source_user
-
-    def check_feature_flag!
-      not_found unless Feature.enabled?(:importer_user_mapping, current_user)
-    end
 
     def banner(partial)
       render_to_string(
