@@ -1,0 +1,9 @@
+query mergePipelineIid($fullPath: ID!, $id: CiPipelineID!) {
+  project(fullPath: $fullPath) {
+    id
+    pipeline(id: $id) {
+      id
+      iid
+    }
+  }
+}

@@ -1,5 +1,9 @@
+import Vue from 'vue';
+import VueApollo from 'vue-apollo';
 import { mount } from '@vue/test-utils';
 import MockAdapter from 'axios-mock-adapter';
+import createMockApollo from 'helpers/mock_apollo_helper';
+import waitForPromises from 'helpers/wait_for_promises';
 import { extendedWrapper } from 'helpers/vue_test_utils_helper';
 import axios from '~/lib/utils/axios_utils';
 import { HTTP_STATUS_OK } from '~/lib/utils/http_status';
@@ -7,21 +11,36 @@ import ArtifactsApp from '~/vue_merge_request_widget/components/artifacts_list_a
 import DeploymentList from '~/vue_merge_request_widget/components/deployment/deployment_list.vue';
 import MrWidgetPipeline from '~/vue_merge_request_widget/components/mr_widget_pipeline.vue';
 import MrWidgetPipelineContainer from '~/vue_merge_request_widget/components/mr_widget_pipeline_container.vue';
-import { mockStore } from '../mock_data';
+import getMergePipelineIid from '~/vue_merge_request_widget/queries/merge_pipeline_iid.query.graphql';
+import { mockStore, mockMergePipelineIidQueryResponse } from '../mock_data';
+
+Vue.use(VueApollo);
 
 describe('MrWidgetPipelineContainer', () => {
   let wrapper;
   let mock;
+  let mergePipelineIidResponse;
 
-  const factory = (props = {}) => {
+  const createComponent = async (props = {}) => {
+    const handlers = [[getMergePipelineIid, mergePipelineIidResponse]];
+    const mockApollo = createMockApollo(handlers);
+
     wrapper = extendedWrapper(
       mount(MrWidgetPipelineContainer, {
         propsData: {
           mr: { ...mockStore },
           ...props,
         },
+        apolloProvider: mockApollo,
+        provide: {
+          glFeatures: {
+            ciGraphqlPipelineMiniGraph: true,
+          },
+        },
       }),
     );
+
+    await waitForPromises();
   };
 
   beforeEach(() => {
@@ -29,19 +48,31 @@ describe('MrWidgetPipelineContainer', () => {
     mock.onGet().reply(HTTP_STATUS_OK, {});
   });
 
-  const findDeploymentList = () => wrapper.findComponent(DeploymentList);
   const findCIErrorMessage = () => wrapper.findByTestId('ci-error-message');
+  const findDeploymentList = () => wrapper.findComponent(DeploymentList);
+  const findMrWidgetPipeline = () => wrapper.findComponent(MrWidgetPipeline);
 
   describe('when pre merge', () => {
     beforeEach(() => {
-      factory();
+      createComponent();
     });
 
     it('renders pipeline', () => {
-      expect(wrapper.findComponent(MrWidgetPipeline).exists()).toBe(true);
-      expect(wrapper.findComponent(MrWidgetPipeline).props()).toMatchObject({
+      expect(findMrWidgetPipeline().exists()).toBe(true);
+    });
+
+    it('sends correct props to the pipeline widget', () => {
+      // head pipeline from GraphQL
+      const pipelineMiniGraphVariables = {
+        iid: mockStore.headPipelineIid,
+        fullPath: mockStore.headPipelineProjectPath,
+      };
+
+      expect(findMrWidgetPipeline().props()).toMatchObject({
         pipeline: mockStore.pipeline,
         pipelineCoverageDelta: mockStore.pipelineCoverageDelta,
+        pipelineEtag: mockStore.pipelineEtag,
+        pipelineMiniGraphVariables,
         ciStatus: mockStore.ciStatus,
         hasCi: mockStore.hasCI,
         sourceBranch: mockStore.sourceBranch,
@@ -70,8 +101,11 @@ describe('MrWidgetPipelineContainer', () => {
   });
 
   describe('when post merge', () => {
-    beforeEach(() => {
-      factory({
+    beforeEach(async () => {
+      mergePipelineIidResponse = jest.fn();
+      mergePipelineIidResponse.mockResolvedValue(mockMergePipelineIidQueryResponse);
+
+      await createComponent({
         isPostMerge: true,
         mr: {
           ...mockStore,
@@ -82,22 +116,41 @@ describe('MrWidgetPipelineContainer', () => {
     });
 
     it('renders pipeline', () => {
-      expect(wrapper.findComponent(MrWidgetPipeline).exists()).toBe(true);
+      expect(findMrWidgetPipeline().exists()).toBe(true);
       expect(findCIErrorMessage().exists()).toBe(false);
-      expect(wrapper.findComponent(MrWidgetPipeline).props()).toMatchObject({
-        pipeline: mockStore.mergePipeline,
-        pipelineCoverageDelta: mockStore.pipelineCoverageDelta,
-        pipelineIid: mockStore.pipelineIid,
+    });
+
+    it('fires the query', () => {
+      const queryVariables = {
+        id: `gid://gitlab/Ci::Pipeline/${mockStore.mergePipeline.id}`,
+        fullPath: mockStore.targetProjectFullPath,
+      };
+
+      expect(mergePipelineIidResponse).toHaveBeenCalledWith(queryVariables);
+    });
+
+    it('sends correct props to the pipeline widget', () => {
+      const { data } = mockMergePipelineIidQueryResponse;
+
+      const pipelineMiniGraphVariables = {
+        iid: data.project.pipeline.iid,
+        fullPath: mockStore.targetProjectFullPath,
+      };
+
+      expect(findMrWidgetPipeline().props()).toMatchObject({
         ciStatus: mockStore.mergePipeline.details.status.text,
         hasCi: mockStore.hasCI,
+        pipeline: mockStore.mergePipeline,
+        pipelineCoverageDelta: mockStore.pipelineCoverageDelta,
+        pipelineEtag: mockStore.pipelineEtag,
+        pipelineMiniGraphVariables,
         sourceBranch: mockStore.targetBranch,
         sourceBranchLink: mockStore.targetBranch,
-        sourceProjectFullPath: mockStore.sourceProjectFullPath,
       });
     });
 
     it('sanitizes the targetBranch', () => {
-      factory({
+      createComponent({
         isPostMerge: true,
         mr: {
           ...mockStore,
@@ -125,7 +178,7 @@ describe('MrWidgetPipelineContainer', () => {
 
   describe('with artifacts path', () => {
     it('renders the artifacts app', () => {
-      factory();
+      createComponent();
 
       expect(wrapper.findComponent(ArtifactsApp).isVisible()).toBe(true);
     });
