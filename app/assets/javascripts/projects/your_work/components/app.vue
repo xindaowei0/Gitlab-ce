@@ -70,13 +70,15 @@ export default {
             inactive,
           } = response;
 
-          return {
-            contributed: contributed.count,
-            starred: starred.count,
-            personal: personal.count,
-            member: member.count,
-            inactive: inactive.count,
-          };
+          return Object.entries({ contributed, starred, personal, member, inactive }).reduce(
+            (accumulator, [tab, item]) => {
+              return {
+                ...accumulator,
+                [tab]: item.count,
+              };
+            },
+            {},
+          );
         },
         error(error) {
           createAlert({ message: this.$options.i18n.projectCountError, error, captureError: true });
@@ -136,9 +138,6 @@ export default {
   },
   methods: {
     numberToMetricPrefix,
-    createSortQuery({ sortBy, isAscending }) {
-      return `${sortBy}_${isAscending ? SORT_DIRECTION_ASC : SORT_DIRECTION_DESC}`;
-    },
     pushQuery(query) {
       if (isEqual(this.$route.query, query)) {
         return;
@@ -168,12 +167,14 @@ export default {
       return this.tabCount(tab) !== undefined;
     },
     onSortDirectionChange(isAscending) {
-      const sort = this.createSortQuery({ sortBy: this.activeSortOption.value, isAscending });
+      const sort = `${this.activeSortOption.value}_${
+        isAscending ? SORT_DIRECTION_ASC : SORT_DIRECTION_DESC
+      }`;
 
       this.pushQuery({ ...this.$route.query, sort });
     },
     onSortByChange(sortBy) {
-      const sort = this.createSortQuery({ sortBy, isAscending: this.isAscending });
+      const sort = `${sortBy}_${this.isAscending ? SORT_DIRECTION_ASC : SORT_DIRECTION_DESC}`;
 
       this.pushQuery({ ...this.$route.query, sort });
     },
