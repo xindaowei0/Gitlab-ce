@@ -39,7 +39,7 @@ domains:
       - value_stream_management
       - devops_reports
       - dora_metrics
-      - product_analytics
+      - product_analytics_data_management
 
   AntiAbuse:
     description:
@@ -211,7 +211,8 @@ domains:
   Observability:
     description:
     feature_categories:
-      - observability
+      - metrics
+      - error_tracking
       - incident_management
 
   Onboarding:

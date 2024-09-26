@@ -8,7 +8,7 @@ RSpec.describe VirtualRegistries::Packages::Maven::CachedResponse, type: :model,
   it { is_expected.to include_module(FileStoreMounter) }
 
   describe 'validations' do
-    %i[group file relative_path content_type downloads_count size].each do |attr|
+    %i[group file relative_path content_type downloads_count size file_final_path].each do |attr|
       it { is_expected.to validate_presence_of(attr) }
     end
 
@@ -16,6 +16,7 @@ RSpec.describe VirtualRegistries::Packages::Maven::CachedResponse, type: :model,
       it { is_expected.to validate_length_of(attr).is_at_most(255) }
     end
     it { is_expected.to validate_numericality_of(:downloads_count).only_integer.is_greater_than(0) }
+    it { is_expected.to validate_length_of(:file_final_path).is_at_most(1024) }
 
     context 'with persisted cached response' do
       before do
@@ -81,58 +82,6 @@ RSpec.describe VirtualRegistries::Packages::Maven::CachedResponse, type: :model,
     it { is_expected.to eq(pending_destruction_cached_response) }
   end
 
-  describe 'object storage key' do
-    it 'can not be null' do
-      cached_response.object_storage_key = nil
-      cached_response.relative_path = nil
-
-      expect(cached_response).to be_invalid
-      expect(cached_response.errors.full_messages).to include("Object storage key can't be blank")
-    end
-
-    it 'can not be too large' do
-      cached_response.object_storage_key = 'a' * 256
-      cached_response.relative_path = nil
-
-      expect(cached_response).to be_invalid
-      expect(cached_response.errors.full_messages)
-        .to include('Object storage key is too long (maximum is 255 characters)')
-    end
-
-    it 'is set before saving' do
-      expect { cached_response.save! }
-        .to change { cached_response.object_storage_key }.from(nil).to(an_instance_of(String))
-    end
-
-    context 'with a persisted cached response' do
-      let(:key) { cached_response.object_storage_key }
-
-      before do
-        cached_response.save!
-      end
-
-      it 'does not change after an update' do
-        expect(key).to be_present
-
-        cached_response.update!(
-          file: CarrierWaveStringFile.new('test'),
-          size: 2.kilobytes
-        )
-
-        expect(cached_response.object_storage_key).to eq(key)
-      end
-
-      it 'is read only' do
-        expect(key).to be_present
-
-        cached_response.object_storage_key = 'new-key'
-        cached_response.save!
-
-        expect(cached_response.reload.object_storage_key).to eq(key)
-      end
-    end
-  end
-
   describe '.search_by_relative_path' do
     let_it_be(:cached_response) { create(:virtual_registries_packages_maven_cached_response) }
     let_it_be(:other_cached_response) do
@@ -160,7 +109,7 @@ RSpec.describe VirtualRegistries::Packages::Maven::CachedResponse, type: :model,
           upstream: upstream,
           group_id: upstream.group_id,
           relative_path: '/test',
-          updates: { file: file, size: size }
+          updates: { file: file, size: size, file_final_path: '2f/@final/test' }
         )
       ensure
         file.close

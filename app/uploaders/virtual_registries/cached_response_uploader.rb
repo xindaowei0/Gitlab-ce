@@ -23,7 +23,7 @@ module VirtualRegistries
     end
 
     def dynamic_segment
-      model.object_storage_key
+      model.file_final_path
     end
   end
 end
