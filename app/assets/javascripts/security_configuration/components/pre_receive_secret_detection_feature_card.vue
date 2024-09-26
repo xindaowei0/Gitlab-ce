@@ -1,7 +1,6 @@
 <script>
 import {
   GlCard,
-  GlExperimentBadge,
   GlIcon,
   GlLink,
   GlPopover,
@@ -18,7 +17,6 @@ export default {
   name: 'PreReceiveSecretDetectionFeatureCard',
   components: {
     GlCard,
-    GlExperimentBadge,
     GlIcon,
     GlLink,
     GlPopover,
@@ -172,8 +170,6 @@ export default {
         data-testid="feature-status"
         :data-qa-feature="`${feature.type}_${enabled}_status`"
       >
-        <gl-experiment-badge type="beta" popover-placement="top" class="!gl-mx-0" />
-
         <template v-if="enabled">
           <span>
             <gl-icon name="check-circle-filled" />
