@@ -67,6 +67,8 @@ class User < ApplicationRecord
     :public_email
   ].freeze
 
+  NORMALIZED_EMAIL_ACCOUNT_LIMIT = 5
+
   FORBIDDEN_SEARCH_STATES = %w[blocked banned ldap_blocked].freeze
 
   INCOMING_MAIL_TOKEN_PREFIX = 'glimt-'
@@ -613,6 +615,9 @@ class User < ApplicationRecord
   end
   scope :by_user_email, ->(emails) { iwhere(email: Array(emails)) }
   scope :by_emails, ->(emails) { joins(:emails).where(emails: { email: Array(emails).map(&:downcase) }) }
+  scope :by_detumbled_emails, ->(detumbled_emails) do
+    joins(:emails).where(emails: { detumbled_email: Array(detumbled_emails) })
+  end
   scope :for_todos, ->(todos) { where(id: todos.select(:user_id).distinct) }
   scope :with_emails, -> { preload(:emails) }
   scope :with_dashboard, ->(dashboard) { where(dashboard: dashboard) }
@@ -1251,14 +1256,25 @@ class User < ApplicationRecord
       errors.add(:email, _('is linked to an account pending deletion.'), help_page_url: help_page_url)
     end
 
-    banned_user_email_reuse_check unless errors.include?(:email)
+    return if errors.include?(:email)
+
+    if prevent_banned_user_email_reuse? || limit_normalized_email_reuse?
+      errors.add(:email, _('is not allowed. Please enter a different email address and try again.'))
+    end
   end
 
-  def banned_user_email_reuse_check
-    return unless ::Feature.enabled?(:block_banned_user_normalized_email_reuse, ::Feature.current_request)
-    return unless ::Users::BannedUser.by_detumbled_email(email).exists?
+  def prevent_banned_user_email_reuse?
+    return false unless ::Feature.enabled?(:block_banned_user_normalized_email_reuse, ::Feature.current_request)
 
-    errors.add(:email, _('is not allowed. Please enter a different email address and try again.'))
+    ::Users::BannedUser.by_detumbled_email(email).exists?
+  end
+
+  def limit_normalized_email_reuse?
+    return false unless ::Feature.enabled?(:limit_normalized_email_reuse, ::Feature.current_request)
+
+    normalized_email = ::Gitlab::Utils::Email.normalize_email(email)
+
+    User.by_detumbled_emails(normalized_email).where.not(id: self.id).count >= NORMALIZED_EMAIL_ACCOUNT_LIMIT
   end
 
   def commit_email_or_default
@@ -1733,6 +1749,10 @@ class User < ApplicationRecord
     verified_emails << private_commit_email if include_private_email
     verified_emails.concat(emails.confirmed.pluck(:email))
     verified_emails.uniq
+  end
+
+  def verified_detumbled_emails
+    emails.distinct.confirmed.pluck(:detumbled_email).compact
   end
 
   def public_verified_emails
