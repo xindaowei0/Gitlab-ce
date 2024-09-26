@@ -148,7 +148,7 @@ RSpec.describe Import::ValidateRemoteGitEndpointService, feature_category: :impo
         allow(Gitlab::HTTP).to receive(:get)
       end
 
-      let(:user) { 'u$er' }
+      let(:user) { 'u/er' }
       let(:password) { 'pa$$w@rd' }
 
       context 'when credentials are provided via params' do

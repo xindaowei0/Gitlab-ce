@@ -137,16 +137,21 @@ job-artifact-upload-on-timeout:
 
 ## Protecting sensitive information
 
-The security risks are greater when using instance runners as they are available by default to all groups and projects in a GitLab instance. Depending on the runner executor used and the file system, the code that the runner executes
-and the runner authentication token might get exposed to all users who have access to the runner host environment.
-For example, users with access to the runner authentication token can use it to create a clone of
+To avoid exposing sensitive information, you can restrict the usage
+of instance runners on large GitLab instances. This ensures that you
+control access to your GitLab instances and secure [runner executors](https://docs.gitlab.com/runner/executors/).
+
+If certain executors run a job, the file system, the code the runner executes,
+and the runner authentication token may be exposed. This means that anyone who runs jobs
+on an _instance runner_ can access another user's code that runs on the runner.
+Users with access to the runner authentication token can use it to create a clone of
 a runner and submit false jobs in a vector attack. For more information, see [Security Considerations](https://docs.gitlab.com/runner/security/).
 
 ## Configuring long polling
 
 To reduce job queueing times and load on your GitLab server, configure [long polling](long_polling.md).
 
-## Using instance runners in forked projects
+### Using instance runners in forked projects
 
 When a project is forked, the job settings related to jobs are copied. If you have instance runners
 configured for a project and a user forks that project, the instance runners serve jobs of this project.
@@ -160,7 +165,7 @@ To work around this issue, ensure that the instance runner settings are consiste
 - If instance runners are **enabled** on the forked project, then this should also be **enabled** on the new namespace.
 - If instance runners are **disabled** on the forked project, then this should also be **disabled** on the new namespace.
 
-## Reset the runner registration token for a project (deprecated)
+### Reset the runner registration token for a project (deprecated)
 
 WARNING:
 The ability to pass a runner registration token, and support for certain configuration arguments was

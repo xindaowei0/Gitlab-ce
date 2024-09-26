@@ -2,7 +2,6 @@ import { __ } from '~/locale';
 import contributedProjectsQuery from './graphql/queries/contributed_projects.query.graphql';
 import personalProjectsQuery from './graphql/queries/personal_projects.query.graphql';
 import membershipProjectsQuery from './graphql/queries/membership_projects.query.graphql';
-import starredProjectsQuery from './graphql/queries/starred_projects.query.graphql';
 
 export const CONTRIBUTED_TAB = {
   text: __('Contributed'),
@@ -14,8 +13,6 @@ export const CONTRIBUTED_TAB = {
 export const STARRED_TAB = {
   text: __('Starred'),
   value: 'starred',
-  query: starredProjectsQuery,
-  queryPath: 'currentUser.starredProjects',
 };
 
 export const PERSONAL_TAB = {

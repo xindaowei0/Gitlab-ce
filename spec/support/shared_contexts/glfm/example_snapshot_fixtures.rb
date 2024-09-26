@@ -12,7 +12,7 @@ RSpec.shared_context 'with GLFM example snapshot fixtures' do
   end
 
   let_it_be(:project_snippet) { create(:project_snippet, title: 'glfm_project_snippet', id: 88888, project: project) }
-  let_it_be(:personal_snippet) { create(:snippet, id: 99999) }
+  let_it_be(:personal_snippet) { create(:project_snippet, id: 99999) }
 
   before do
     # Set 'GITLAB_TEST_FOOTNOTE_ID' in order to override random number generation in
