@@ -65,6 +65,9 @@ export default {
       }
       return isInPast(newDate(this.dueDate)) && !this.isClosed;
     },
+    dateIcon() {
+      return this.showDueDateInRed ? 'calendar-overdue' : 'calendar';
+    },
     startDate() {
       return this.issue.widgets?.find(isStartAndDueDateWidget)?.startDate;
     },
@@ -113,11 +116,10 @@ export default {
       v-if="dueDateText"
       v-gl-tooltip
       class="issuable-due-date gl-mr-3"
-      :class="{ 'gl-text-red-500': showDueDateInRed }"
       :title="__('Due date')"
       data-testid="issuable-due-date"
     >
-      <gl-icon name="calendar" :size="12" />
+      <gl-icon :class="{ 'gl-text-red-500': showDueDateInRed }" :name="dateIcon" :size="12" />
       {{ dueDateText }}
     </span>
     <span

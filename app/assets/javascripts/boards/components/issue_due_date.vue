@@ -65,6 +65,9 @@ export default {
 
       return standardDateFormat;
     },
+    iconName() {
+      return this.isPastDue ? 'calendar-overdue' : 'calendar';
+    },
     issueDueDate() {
       return parsePikadayDate(this.date);
     },
@@ -96,14 +99,9 @@ export default {
       <gl-icon
         :class="{ 'gl-text-danger': isPastDue }"
         class="board-card-info-icon gl-mr-2"
-        name="calendar"
+        :name="iconName"
       />
-      <time
-        :class="{ 'gl-text-danger': isPastDue }"
-        datetime="date"
-        class="board-card-info-text gl-text-sm"
-        >{{ body }}</time
-      >
+      <time datetime="date" class="board-card-info-text gl-text-sm">{{ body }}</time>
     </span>
     <gl-tooltip :target="() => $refs.issueDueDate" :placement="tooltipPlacement">
       <span class="gl-font-bold">{{ __('Due date') }}</span>
