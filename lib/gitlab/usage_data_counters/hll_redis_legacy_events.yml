@@ -224,6 +224,7 @@
 - i_package_rpm_user
 - i_package_rubygems_deploy_token
 - i_package_rubygems_user
+- i_package_ml_model_user
 - i_package_terraform_module_deploy_token
 - i_package_terraform_module_user
 - i_quickactions_add_child

@@ -1,0 +1,23 @@
+---
+key_path: redis_hll_counters.user_packages.i_package_ml_model_user_monthly
+description: Monthly count of unique users that have published a ML Model package to the registry
+product_group: mlops
+performance_indicator_type: []
+value_type: number
+status: active
+milestone: '17.5'
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/167298
+time_frame: 28d
+data_source: redis_hll
+data_category: optional
+instrumentation_class: RedisHLLMetric
+options:
+  events:
+    - i_package_ml_model_user
+distribution:
+- ce
+- ee
+tier:
+- free
+- premium
+- ultimate
