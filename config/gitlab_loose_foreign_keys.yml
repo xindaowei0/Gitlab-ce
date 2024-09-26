@@ -199,13 +199,6 @@ dast_pre_scan_verifications:
   - table: projects
     column: project_id
     on_delete: async_delete
-dast_profile_schedules:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-  - table: users
-    column: user_id
-    on_delete: async_nullify
 dast_profiles:
   - table: projects
     column: project_id
@@ -428,12 +421,6 @@ packages_build_infos:
   - table: ci_pipelines
     column: pipeline_id
     on_delete: async_nullify
-packages_npm_metadata_caches:
-  - table: projects
-    column: project_id
-    on_delete: update_column_to
-    target_column: status
-    target_value: 2
 packages_package_file_build_infos:
   - table: ci_pipelines
     column: pipeline_id
@@ -644,13 +631,6 @@ vulnerability_occurrences:
     on_delete: async_nullify
   - table: ci_pipelines
     column: latest_pipeline_id
-    on_delete: async_nullify
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-vulnerability_reads:
-  - table: cluster_agents
-    column: casted_cluster_agent_id
     on_delete: async_nullify
   - table: projects
     column: project_id

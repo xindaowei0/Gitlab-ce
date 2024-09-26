@@ -1,6 +1,6 @@
 ---
 stage: Monitor
-group: Platform Insights
+group: Product Analytics
 info: For assistance with this tutorial, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments-to-other-projects-and-subjects.
 ---
 

@@ -377,8 +377,6 @@
   - 1
 - - gitlab_subscriptions_add_on_purchases_refresh_user_assignments
   - 1
-- - gitlab_subscriptions_member_management_apply_pending_member_approvals
-  - 1
 - - gitlab_subscriptions_refresh_seats
   - 1
 - - gitlab_subscriptions_trials_apply_trial
@@ -701,8 +699,6 @@
   - 1
 - - remote_mirror_notification
   - 2
-- - repositories_rewrite_history
-  - 1
 - - repository_check
   - 1
 - - repository_cleanup
@@ -753,8 +749,6 @@
   - 1
 - - search_zoekt_indexing_task
   - 1
-- - search_zoekt_initial_indexing_event
-  - 1
 - - search_zoekt_namespace_indexer
   - 1
 - - search_zoekt_namespace_initial_indexing
@@ -774,8 +768,6 @@
 - - security_create_security_policy_project
   - 1
 - - security_delete_orchestration_configuration
-  - 1
-- - security_delete_security_policy
   - 1
 - - security_generate_policy_violation_comment
   - 1
@@ -814,8 +806,6 @@
 - - security_scans
   - 2
 - - security_scans_purge_by_job_id
-  - 1
-- - security_sync_policy
   - 1
 - - security_sync_policy_violation_comment
   - 1

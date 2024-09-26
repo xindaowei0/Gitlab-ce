@@ -69,7 +69,7 @@ module Gitlab
           end
 
           def config
-            context.config(id)
+            Gitlab::Backup::Cli::SourceContext.new.config(id)
           end
 
           def object_storage?

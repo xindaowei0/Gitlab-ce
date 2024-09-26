@@ -103,16 +103,9 @@ Backup and restore recreates the entire database, including the indexes.
 1. In all PostgreSQL nodes, install the new GitLab package of the same GitLab version.
 1. In a [database console](../troubleshooting/postgresql.md#start-a-database-console), rebuild all indexes:
 
-   ```sql
+   ```shell
    SET statement_timeout = 0;
    REINDEX DATABASE gitlabhq_production;
-   ```
-
-1. After reindexing the database, the version must be refreshed for all affected collations.
-   To update the system catalog to record the current collation version:
-
-   ```sql
-   ALTER COLLATION <collation_name> REFRESH VERSION;
    ```
 
 1. In all nodes, start GitLab.
@@ -143,16 +136,9 @@ Backup and restore recreates the entire database, including the indexes.
 1. In the primary site, in a
    [database console](../troubleshooting/postgresql.md#start-a-database-console), rebuild all indexes:
 
-   ```sql
+   ```shell
    SET statement_timeout = 0;
    REINDEX DATABASE gitlabhq_production;
-   ```
-
-1. After reindexing the database, the version must be refreshed for all affected collations.
-   To update the system catalog to record the current collation version:
-
-   ```sql
-   ALTER COLLATION <collation_name> REFRESH VERSION;
    ```
 
 1. If the secondary sites receive traffic from users, then let the read-replica databases catch up
@@ -179,7 +165,7 @@ different types of indexes were handled, see the blog post about
 1. [Determine which indexes are affected](https://wiki.postgresql.org/wiki/Locale_data_changes#What_indexes_are_affected).
 1. In a [database console](../troubleshooting/postgresql.md#start-a-database-console), reindex each affected index:
 
-   ```sql
+   ```shell
    SET statement_timeout = 0;
    REINDEX INDEX <index name> CONCURRENTLY;
    ```
@@ -187,8 +173,8 @@ different types of indexes were handled, see the blog post about
 1. After reindexing bad indexes, the collation must be refreshed. To update the system catalog to
    record the current collation version:
 
-   ```sql
-   ALTER COLLATION <collation_name> REFRESH VERSION;
+   ```shell
+   ALTER COLLATION <collation_name> REFRESH VERSION
    ```
 
 1. In all nodes, start GitLab.
@@ -220,7 +206,7 @@ different types of indexes were handled, see the blog post about
 1. In the primary site, in a
    [database console](../troubleshooting/postgresql.md#start-a-database-console), reindex each affected index:
 
-   ```sql
+   ```shell
    SET statement_timeout = 0;
    REINDEX INDEX <index name> CONCURRENTLY;
    ```
@@ -228,8 +214,8 @@ different types of indexes were handled, see the blog post about
 1. After reindexing bad indexes, the collation must be refreshed. To update the system catalog to
    record the current collation version:
 
-   ```sql
-   ALTER COLLATION <collation_name> REFRESH VERSION;
+   ```shell
+   ALTER COLLATION <collation_name> REFRESH VERSION
    ```
 
 1. The existing PostgreSQL streaming replication should replicate the reindex changes to the
