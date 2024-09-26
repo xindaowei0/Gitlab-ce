@@ -195,9 +195,6 @@
 .if-dot-com-gitlab-org-default-branch: &if-dot-com-gitlab-org-default-branch
   if: '$CI_SERVER_HOST == "gitlab.com" && $CI_PROJECT_NAMESPACE == "gitlab-org" && $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE != "merge_request_event"'
 
-.if-not-dot-com-gitlab-org-default-branch: &if-not-dot-com-gitlab-org-default-branch
-  if: '$CI_SERVER_HOST != "gitlab.com" || $CI_PROJECT_NAMESPACE != "gitlab-org" || $CI_COMMIT_REF_NAME != $CI_DEFAULT_BRANCH || $CI_PIPELINE_SOURCE == "merge_request_event"'
-
 .if-dot-com-gitlab-org-merge-request: &if-dot-com-gitlab-org-merge-request
   if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_SERVER_HOST == "gitlab.com" && $CI_PROJECT_NAMESPACE == "gitlab-org"'
 
@@ -1122,9 +1119,6 @@
       when: never
     - <<: *if-not-ee
       when: never
-    # The security mirror doesn't use the package registry
-    - <<: *if-security-schedule
-      when: never
     # That would run for any project that has a "maintenance" pipeline schedule
     # but in fact, the cache package is only uploaded for gitlab.com/gitlab-org/gitlab and jihulab.com/gitlab-cn/gitlab
     - <<: *if-schedule-maintenance
@@ -1308,13 +1302,6 @@
     - !reference [.frontend:rules:default-frontend-jobs, rules]
     - <<: *if-default-refs
       changes: *docs-patterns
-
-
-.frontend:rules:upload-graphql-schema-dump:
-  rules:
-    - <<: *if-not-dot-com-gitlab-org-default-branch
-      when: never
-    - !reference [.frontend:rules:default-frontend-jobs, rules]
 
 # .frontend:rules:default-frontend-jobs, with a additional rules when MR is not approved
 .frontend:rules:frontend_fixture:
@@ -2005,8 +1992,6 @@
   rules:
     - if: '$DISABLE_DB_MULTI_VERSION_UPGRADE =~ /true|yes|1/i'
       when: never
-    - <<: *if-merge-request-targeting-stable-branch
-      when: manual
     - !reference [".rails:rules:ee-and-foss-migration", rules]
 
 .rails:rules:db-backup:

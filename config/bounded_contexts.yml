@@ -146,7 +146,6 @@ domains:
       - seat_cost_management
       - plan_provisioning
       - subscription_management
-      - add-on_provisioning
 
   Import:
     description:
@@ -242,11 +241,6 @@ domains:
     feature_categories:
       - groups_and_projects
 
-  ResourceAccessTokens:
-    description: Managing groups and projects access tokens
-    feature_categories:
-      - system_access
-
   Releases:
     description:
     feature_categories:
@@ -314,11 +308,6 @@ domains:
     description:
     feature_categories:
       - infrastructure_as_code
-
-  Todos:
-    description: User todos management
-    feature_categories:
-      - notifications
 
   Users:
     description: Behavior related to user lifecycle and profile settings. Feature specific behavior must not go here.

@@ -10,9 +10,6 @@ module VirtualRegistries
         belongs_to :group
         belongs_to :upstream, class_name: 'VirtualRegistries::Packages::Maven::Upstream', inverse_of: :cached_responses
 
-        # Used in destroying stale cached responses in DestroyOrphanCachedResponsesWorker
-        enum :status, default: 0, processing: 1, error: 3
-
         validates :group, top_level_group: true, presence: true
         validates :relative_path,
           :object_storage_key,
@@ -38,50 +35,11 @@ module VirtualRegistries
         scope :search_by_relative_path, ->(query) do
           fuzzy_search(query, [:relative_path], use_minimum_char_limit: false)
         end
-        scope :orphan, -> { where(upstream: nil) }
-        scope :pending_destruction, -> { orphan.default }
-
-        def self.next_pending_destruction
-          pending_destruction.lock('FOR UPDATE SKIP LOCKED').take
-        end
-
-        # create or update a cached response identified by the upstream, group_id and relative_path
-        # Given that we have chances that this function is not executed in isolation, we can't use
-        # safe_find_or_create_by.
-        # We are using the check existence and rescue alternative.
-        def self.create_or_update_by!(upstream:, group_id:, relative_path:, updates: {})
-          find_or_initialize_by(upstream: upstream, group_id: group_id, relative_path: relative_path).tap do |record|
-            record.increment(:downloads_count) if record.persisted?
-            record.update!(**updates)
-          end
-        rescue ActiveRecord::RecordInvalid => invalid
-          # in case of a race condition, retry the block
-          retry if invalid.record&.errors&.of_kind?(:relative_path, :taken)
-
-          # otherwise, bubble up the error
-          raise
-        end
 
         def filename
           return unless relative_path
 
           File.basename(relative_path)
-        end
-
-        # The registry parameter is there to counter a bug with has_one :through records that will fire an extra
-        # database query.
-        # See https://github.com/rails/rails/issues/51817.
-        def stale?(registry:)
-          return true unless registry
-
-          (upstream_checked_at + registry.cache_validity_hours.hours).past?
-        end
-
-        def bump_statistics(include_upstream_checked_at: false)
-          now = Time.zone.now
-          updates = { downloaded_at: now, downloads_count: downloads_count + 1 }
-          updates[:upstream_checked_at] = now if include_upstream_checked_at
-          update_columns(**updates)
         end
 
         private

@@ -18,33 +18,23 @@ export default {
     workItemType: {
       default: null,
     },
-    listPath: {
+    epicsListPath: {
       default: null,
-    },
-    isGroup: {
-      default: false,
     },
   },
   computed: {
     isEpicsList() {
       return this.workItemType === WORK_ITEM_TYPE_ENUM_EPIC;
     },
-    listName() {
-      if (this.isEpicsList) {
-        return __('Epics');
-      }
-
-      return this.isGroup ? s__('WorkItem|Work items') : __('Issues');
-    },
     crumbs() {
       const indexCrumb = {
-        text: this.listName,
+        text: this.isEpicsList ? __('Epics') : s__('WorkItem|Work items'),
       };
 
       if (this.glFeatures.workItemEpicsList) {
         indexCrumb.to = { name: ROUTES.index, query: this.$route.query };
       } else {
-        indexCrumb.href = this.listPath;
+        indexCrumb.href = this.epicsListPath;
       }
 
       const crumbs = [indexCrumb];

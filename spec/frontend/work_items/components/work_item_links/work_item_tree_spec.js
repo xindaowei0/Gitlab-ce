@@ -30,7 +30,6 @@ import {
   workItemHierarchyPaginatedTreeResponse,
   workItemHierarchyTreeEmptyResponse,
   workItemHierarchyNoUpdatePermissionResponse,
-  mockRolledUpCountsByType,
 } from '../../mock_data';
 
 jest.mock('~/alert');
@@ -63,7 +62,6 @@ describe('WorkItemTree', () => {
     canUpdateChildren = true,
     hasSubepicsFeature = true,
     workItemHierarchyTreeHandler = workItemHierarchyTreeResponseHandler,
-    shouldWaitForPromise = true,
   } = {}) => {
     wrapper = shallowMountExtended(WorkItemTree, {
       propsData: {
@@ -82,10 +80,7 @@ describe('WorkItemTree', () => {
       },
       stubs: { CrudComponent },
     });
-
-    if (shouldWaitForPromise) {
-      await waitForPromises();
-    }
+    await waitForPromises();
   };
 
   it('displays Add button', () => {
@@ -230,8 +225,8 @@ describe('WorkItemTree', () => {
       expect(findToggleFormSplitButton().exists()).toBe(false);
     });
 
-    it('passes correct `canUpdate` prop to children wrapper', () => {
-      expect(findWorkItemLinkChildrenWrapper().props('canUpdate')).toBe(false);
+    it('does not display link menu on children', () => {
+      expect(findWorkItemLinkChildrenWrapper().exists()).toBe(false);
     });
   });
 
@@ -348,20 +343,15 @@ describe('WorkItemTree', () => {
     expect(findCrudComponent().exists()).toBe(true);
   });
 
-  it('renders rolled up data only when query is loaded', async () => {
-    createComponent({ shouldWaitForPromise: false });
-
-    expect(findRolledUpData().exists()).toBe(false);
-
-    await waitForPromises();
+  it('renders rolled up data', () => {
+    createComponent();
 
     expect(findRolledUpData().exists()).toBe(true);
-
     expect(findRolledUpData().props()).toEqual({
       workItemId: 'gid://gitlab/WorkItem/2',
       workItemIid: '2',
       workItemType: 'Objective',
-      rolledUpCountsByType: mockRolledUpCountsByType,
+      rolledUpCountsByType: [],
       fullPath: 'test/project',
     });
   });
