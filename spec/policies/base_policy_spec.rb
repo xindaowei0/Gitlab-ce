@@ -43,6 +43,22 @@ RSpec.describe BasePolicy do
         is_expected.to be_allowed(ability)
       end
 
+      context 'when user from job token' do
+        before do
+          allow(current_user).to receive(:from_ci_job_token?).and_return(true)
+        end
+
+        it 'prevents when settings in admin mode' do
+          allow(Gitlab::CurrentSettings).to receive(:admin_mode).and_return(false)
+
+          is_expected.to be_disallowed(ability)
+        end
+
+        it 'prevents when user is admin' do
+          is_expected.not_to be_allowed(ability)
+        end
+      end
+
       it 'prevented when not in admin mode' do
         is_expected.not_to be_allowed(ability)
       end
