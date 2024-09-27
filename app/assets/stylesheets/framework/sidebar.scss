@@ -320,7 +320,7 @@
   position: fixed;
   bottom: calc(#{$calc-application-footer-height} + var(--mr-review-bar-height));
   right: 0;
-  background-color: $white;
+  background-color: var(--gl-background-color-default);
   z-index: 200;
   overflow: hidden;
   @apply gl-transition-width;

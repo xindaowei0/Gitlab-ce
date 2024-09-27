@@ -4,9 +4,12 @@
   min-width: $gl-new-dropdown-min-width;
   max-width: $gl-new-dropdown-max-width;
 
+  background-color: var(--gl-background-color-default);
+  color: var(--gl-text-color-default);
+  border-color: var(--gl-border-color-strong);
   border-bottom-width: $gl-border-size-1;
   border-bottom-style: solid;
-  border-bottom-color: $gray-100;
+  border-bottom-color: var(--gl-border-color-default);
   border-radius: $gl-border-radius-large;
   @include gl-shadow-md;
 
