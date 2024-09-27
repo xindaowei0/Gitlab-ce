@@ -16955,6 +16955,20 @@ CREATE SEQUENCE project_security_settings_project_id_seq
 
 ALTER SEQUENCE project_security_settings_project_id_seq OWNED BY project_security_settings.project_id;
 
+CREATE TABLE project_security_statistics (
+    project_id bigint NOT NULL,
+    vulnerability_count integer DEFAULT 0 NOT NULL
+);
+
+CREATE SEQUENCE project_security_statistics_project_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+ALTER SEQUENCE project_security_statistics_project_id_seq OWNED BY project_security_statistics.project_id;
+
 CREATE TABLE project_settings (
     project_id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
@@ -22469,6 +22483,8 @@ ALTER TABLE ONLY project_security_exclusions ALTER COLUMN id SET DEFAULT nextval
 
 ALTER TABLE ONLY project_security_settings ALTER COLUMN project_id SET DEFAULT nextval('project_security_settings_project_id_seq'::regclass);
 
+ALTER TABLE ONLY project_security_statistics ALTER COLUMN project_id SET DEFAULT nextval('project_security_statistics_project_id_seq'::regclass);
+
 ALTER TABLE ONLY project_states ALTER COLUMN id SET DEFAULT nextval('project_states_id_seq'::regclass);
 
 ALTER TABLE ONLY project_statistics ALTER COLUMN id SET DEFAULT nextval('project_statistics_id_seq'::regclass);
@@ -25055,6 +25071,9 @@ ALTER TABLE ONLY project_security_exclusions
 
 ALTER TABLE ONLY project_security_settings
     ADD CONSTRAINT project_security_settings_pkey PRIMARY KEY (project_id);
+
+ALTER TABLE ONLY project_security_statistics
+    ADD CONSTRAINT project_security_statistics_pkey PRIMARY KEY (project_id);
 
 ALTER TABLE ONLY project_settings
     ADD CONSTRAINT project_settings_pkey PRIMARY KEY (project_id);
