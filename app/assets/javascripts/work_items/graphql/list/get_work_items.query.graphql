@@ -22,11 +22,13 @@ query getWorkItems(
   $beforeCursor: String
   $firstPageSize: Int
   $lastPageSize: Int
+  $excludeProjects: Boolean
 ) {
   group(fullPath: $fullPath) {
     id
     name
     workItems(
+      excludeProjects: $excludeProjects
       includeDescendants: true
       search: $search
       sort: $sort
