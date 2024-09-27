@@ -23,6 +23,30 @@ RSpec.describe ::AuditEvents::ProjectAuditEvent, feature_category: :audit_events
     end
   end
 
+  describe '#entity' do
+    let_it_be(:project_audit_event_1) { create(:audit_events_project_audit_event) }
+
+    it 'returns project' do
+      expect(project_audit_event_1.entity).to eq(project_audit_event_1.project)
+    end
+  end
+
+  describe '#entity_type' do
+    let_it_be(:project_audit_event_1) { create(:audit_events_project_audit_event) }
+
+    it 'returns project' do
+      expect(project_audit_event_1.entity_type).to eq("Project")
+    end
+  end
+
+  describe '#present' do
+    let_it_be(:project_audit_event_1) { create(:audit_events_project_audit_event) }
+
+    it 'returns a presenter' do
+      expect(project_audit_event_1.present).to be_an_instance_of(AuditEventPresenter)
+    end
+  end
+
   describe '#root_group_entity' do
     let_it_be(:root_group) { create(:group) }
     let_it_be(:project) { create(:project, group: root_group) }

@@ -19,6 +19,22 @@ module AuditEvents
     end
     strong_memoize_attr :project
 
+    def entity
+      project
+    end
+
+    def entity_id
+      entity.id
+    end
+
+    def entity_type
+      "Project"
+    end
+
+    def present
+      AuditEventPresenter.new(self) # rubocop:disable CodeReuse/Presenter  -- This is called in AuditEventSerializer
+    end
+
     def root_group_entity
       return ::Group.find_by(id: root_group_entity_id) if root_group_entity_id.present?
       return if project.nil?
