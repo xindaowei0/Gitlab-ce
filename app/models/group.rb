@@ -1038,6 +1038,10 @@ class Group < Namespace
   end
   strong_memoize_attr :crm_group?
 
+  def has_issues_with_contacts?
+    CustomerRelations::IssueContact.joins(:issue).where(issue: { project_id: Project.where(namespace_id: self_and_descendant_ids) }).exists?
+  end
+
   private
 
   def feature_flag_enabled_for_self_or_ancestor?(feature_flag, type: :development)

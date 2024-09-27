@@ -124,24 +124,85 @@ class CustomerRelations::Contact < ApplicationRecord
     exists?(group: group)
   end
 
-  def self.move_to_root_group(group)
+  def self.move_group(old_group_id, new_group_id, was_crm_source)
+    copy_query = <<~SQL
+      WITH org_inserts AS (
+        -- Insert organizations in the target group if they don't already exist
+        INSERT INTO #{CustomerRelations::Organization.table_name} (
+          group_id,
+          created_at,
+          updated_at,
+          state,
+          default_rate,
+          name,
+          description
+        )
+        SELECT
+          :new_group_id,
+          source_organizations.created_at,
+          source_organizations.updated_at,
+          source_organizations.state,
+          source_organizations.default_rate,
+          source_organizations.name,
+          source_organizations.description
+        FROM #{CustomerRelations::Organization.table_name} source_organizations
+        LEFT JOIN #{CustomerRelations::Organization.table_name} target_organizations
+        ON target_organizations.group_id = :new_group_id AND LOWER(target_organizations.name) = LOWER(source_organizations.name)
+        WHERE source_organizations.group_id = :old_group_id AND target_organizations.id IS NULL
+        RETURNING id, name
+      ),
+      org_map AS (
+        -- Create a mapping of old organization IDs to new organization IDs
+        SELECT source_organizations.id AS old_id, target_organizations.id AS new_id
+        FROM #{CustomerRelations::Organization.table_name} source_organizations
+        JOIN #{CustomerRelations::Organization.table_name} target_organizations ON target_organizations.group_id = :new_group_id AND LOWER(target_organizations.name) = LOWER(source_organizations.name)
+        WHERE source_organizations.group_id = :old_group_id
+      )
+      -- Insert contacts linked to the new organization, deduplicating by email
+      INSERT INTO #{table_name} (
+        group_id,
+        organization_id,
+        created_at,
+        updated_at,
+        state,
+        phone,
+        first_name,
+        last_name,
+        email,
+        description
+      )
+      SELECT DISTINCT
+        :new_group_id,
+        org_map.new_id,
+        source_contacts.created_at,
+        source_contacts.updated_at,
+        source_contacts.state,
+        source_contacts.phone,
+        source_contacts.first_name,
+        source_contacts.last_name,
+        source_contacts.email,
+        source_contacts.description
+      FROM #{table_name} source_contacts
+      LEFT JOIN #{table_name} target_contacts
+      ON target_contacts.group_id = :new_group_id AND LOWER(target_contacts.email) = LOWER(source_contacts.email)
+      LEFT JOIN org_map ON org_map.old_id = source_contacts.organization_id
+      WHERE source_contacts.group_id = :old_group_id AND target_contacts.id IS NULL
+    SQL
+    connection.execute(sanitize_sql([copy_query, { old_group_id: old_group_id, new_group_id: new_group_id }]))
+
     update_query = <<~SQL
       UPDATE #{CustomerRelations::IssueContact.table_name}
-      SET contact_id = new_contacts.id
-      FROM #{table_name} AS existing_contacts
-      JOIN #{table_name} AS new_contacts ON new_contacts.group_id = :old_group_id AND LOWER(new_contacts.email) = LOWER(existing_contacts.email)
-      WHERE existing_contacts.group_id = :new_group_id AND contact_id = existing_contacts.id
+      SET contact_id = target_contacts.id
+      FROM #{table_name} AS source_contacts
+      JOIN #{table_name} AS target_contacts ON target_contacts.group_id = :new_group_id AND LOWER(target_contacts.email) = LOWER(source_contacts.email)
+      WHERE source_contacts.group_id = :old_group_id AND contact_id = source_contacts.id
     SQL
-    connection.execute(sanitize_sql([update_query, { old_group_id: group.root_ancestor.id, new_group_id: group.id }]))
+    connection.execute(sanitize_sql([update_query, { old_group_id: old_group_id, new_group_id: new_group_id }]))
 
-    dupes_query = <<~SQL
-      DELETE FROM #{table_name} AS existing_contacts
-      USING #{table_name} AS new_contacts
-      WHERE existing_contacts.group_id = :new_group_id AND new_contacts.group_id = :old_group_id AND LOWER(new_contacts.email) = LOWER(existing_contacts.email)
-    SQL
-    connection.execute(sanitize_sql([dupes_query, { old_group_id: group.root_ancestor.id, new_group_id: group.id }]))
+    return unless was_crm_source
 
-    where(group: group).update_all(group_id: group.root_ancestor.id)
+    where(group_id: old_group_id).delete_all
+    CustomerRelations::Organization.where(group_id: old_group_id).delete_all
   end
 
   def self.counts_by_state

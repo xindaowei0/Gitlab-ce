@@ -129,9 +129,10 @@ RSpec.describe CustomerRelations::Contact, type: :model, feature_category: :team
     end
   end
 
-  describe '#self.move_to_root_group' do
+  describe '#self.move_group' do
     let!(:old_root_group) { create(:group) }
     let!(:contacts) { create_list(:contact, 4, group: old_root_group) }
+    let!(:orgs) { create_list(:crm_organization, 2, group: old_root_group) }
     let!(:project) { create(:project, group: old_root_group) }
     let!(:issue) { create(:issue, project: project) }
     let!(:issue_contact1) { create(:issue_customer_relations_contact, issue: issue, contact: contacts[0]) }
@@ -139,22 +140,31 @@ RSpec.describe CustomerRelations::Contact, type: :model, feature_category: :team
     let!(:new_root_group) { create(:group) }
     let!(:dupe_contact1) { create(:contact, group: new_root_group, email: contacts[1].email) }
     let!(:dupe_contact2) { create(:contact, group: new_root_group, email: contacts[3].email.upcase) }
+    let!(:dupe_org) { create(:crm_organization, group: new_root_group, name: orgs[0].name) }
 
     before do
+      contacts[0].update!(organization: orgs[0])
+      contacts[1].update!(organization: orgs[1])
       old_root_group.update!(parent: new_root_group)
-      described_class.move_to_root_group(old_root_group)
+      described_class.move_group(old_root_group.id, new_root_group.id, true)
     end
 
-    it 'moves contacts with unique emails and deletes the rest' do
-      expect(contacts[0].reload.group_id).to eq(new_root_group.id)
-      expect(contacts[2].reload.group_id).to eq(new_root_group.id)
-      expect { contacts[1].reload }.to raise_error(ActiveRecord::RecordNotFound)
-      expect { contacts[3].reload }.to raise_error(ActiveRecord::RecordNotFound)
+    it 'moves all contacts and organizations out of old root group' do
+      expect(described_class.where(group_id: old_root_group.id)).to be_empty
+      expect(CustomerRelations::Organization.where(group_id: old_root_group.id)).to be_empty
     end
 
-    it 'updates issue_contact.contact_id for dupes and leaves the rest untouched' do
-      expect(issue_contact1.reload.contact_id).to eq(contacts[0].id)
+    it 'updates issue_contact.contact_id for dupes' do
       expect(issue_contact2.reload.contact_id).to eq(dupe_contact1.id)
+    end
+
+    it 'updates issue_contact for new contacts' do
+      expect(issue_contact1.reload.contact.group_id).to eq(new_root_group.id)
+      expect(issue_contact1.reload.contact.email).to eq(contacts[0].email)
+    end
+
+    it 'attaches dupe org to new contact with matching email' do
+      expect(dupe_org.contacts.pluck(:email)).to contain_exactly(contacts[0].email)
     end
   end
 
