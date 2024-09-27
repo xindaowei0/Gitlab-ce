@@ -82,26 +82,20 @@ RSpec.describe Gitlab::Database::LoadBalancing::Host, feature_category: :databas
       end
     end
 
-    let(:disconnect_method) { :disconnect! }
+    context 'with load_balancing_disconnect_without_verify feature flag disabled' do
+      let(:disconnect_method) { :disconnect! }
 
-    if ::Gitlab.next_rails?
+      before do
+        stub_feature_flags(load_balancing_disconnect_without_verify: false)
+      end
+
       it_behaves_like 'disconnects the pool'
-    else
-      context 'with load_balancing_disconnect_without_verify feature flag disabled' do
-        let(:disconnect_method) { :disconnect! }
+    end
 
-        before do
-          stub_feature_flags(load_balancing_disconnect_without_verify: false)
-        end
+    context 'with load_balancing_disconnect_without_verify feature flag enabled' do
+      let(:disconnect_method) { :disconnect_without_verify! }
 
-        it_behaves_like 'disconnects the pool'
-      end
-
-      context 'with load_balancing_disconnect_without_verify feature flag enabled' do
-        let(:disconnect_method) { :disconnect_without_verify! }
-
-        it_behaves_like 'disconnects the pool'
-      end
+      it_behaves_like 'disconnects the pool'
     end
   end
 
@@ -115,11 +109,7 @@ RSpec.describe Gitlab::Database::LoadBalancing::Host, feature_category: :databas
 
   describe '#offline!' do
     it 'marks the host as offline' do
-      if ::Gitlab.next_rails?
-        expect(host.pool).to receive(:disconnect!)
-      else
-        expect(host.pool).to receive(:disconnect_without_verify!)
-      end
+      expect(host.pool).to receive(:disconnect_without_verify!)
 
       expect(Gitlab::Database::LoadBalancing::Logger).to receive(:warn)
         .with(hash_including(event: :host_offline))

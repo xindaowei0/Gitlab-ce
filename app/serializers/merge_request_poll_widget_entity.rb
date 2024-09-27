@@ -4,9 +4,6 @@ class MergeRequestPollWidgetEntity < Grape::Entity
   include RequestAwareEntity
 
   expose :auto_merge_strategy
-  expose :available_auto_merge_strategies do |merge_request|
-    AutoMergeService.new(merge_request.project, current_user).available_strategies(merge_request) # rubocop: disable CodeReuse/ServiceClass
-  end
   expose :source_branch_protected do |merge_request|
     merge_request.source_project.present? && ProtectedBranch.protected?(merge_request.source_project, merge_request.source_branch)
   end
@@ -22,10 +19,6 @@ class MergeRequestPollWidgetEntity < Grape::Entity
 
   expose :default_merge_commit_message do |merge_request, options|
     merge_request.default_merge_commit_message(include_description: false, user: current_user)
-  end
-
-  expose :mergeable do |merge_request, options|
-    merge_request.mergeable?
   end
 
   expose :default_merge_commit_message_with_description do |merge_request|

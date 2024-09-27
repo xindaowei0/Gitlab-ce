@@ -10,8 +10,9 @@ DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-You can [manage your account](../user/profile/index.md) and
-[manage other users](../user/profile/account/create_accounts.md) by using the REST API.
+This documentation has information on API calls, parameters and responses for the Users API.
+
+For information on user activities that update the user event timestamps, see [get user activities](#get-user-activities).
 
 ## List users
 
@@ -879,13 +880,9 @@ parameters:
 - `provisioned_by_group_id`
 - `using_license_seat`
 
-## Get your user status
+## Get user status
 
-Get your user status.
-
-Prerequisites:
-
-- You must be authenticated.
+Get the status of the authenticated user.
 
 ```plaintext
 GET /user/status
@@ -941,13 +938,9 @@ Example response:
 }
 ```
 
-## Set your user status
+## Set user status
 
-Set your user status.
-
-Prerequisites:
-
-- You must be authenticated.
+Set the status of the current user.
 
 ```plaintext
 PUT /user/status
@@ -962,10 +955,10 @@ Supported attributes:
 | `message`            | string | no       | Message to set as a status. It can also contain emoji codes. Cannot exceed 100 characters. |
 | `clear_status_after` | string | no       | Automatically clean up the status after a given time interval, allowed values: `30_minutes`, `3_hours`, `8_hours`, `1_day`, `3_days`, `7_days`, `30_days` |
 
-Difference between `PUT` and `PATCH`:
+Difference between `PUT` and `PATCH`
 
-- When using `PUT` any parameters that are not passed are set to `null` and therefore cleared.
-- When using `PATCH` any parameters that are not passed are ignored. Explicitly pass `null` to clear a field.
+When using `PUT` any parameters that are not passed are set to `null` and therefore cleared. When using `PATCH` any
+parameters that are not passed are ignored. Explicitly pass `null` to clear a field.
 
 Example request:
 
@@ -985,13 +978,9 @@ Example response:
 }
 ```
 
-## Get your user preferences
+## Get user preferences
 
-Get your user preferences.
-
-Prerequisites:
-
-- You must be authenticated.
+Get a list of the authenticated user's preferences.
 
 ```plaintext
 GET /user/preferences
@@ -1009,13 +998,9 @@ Example response:
 }
 ```
 
-## Update your user preferences
+## User preference modification
 
-Update your user preferences.
-
-Prerequisites:
-
-- You must be authenticated.
+Update the current user's preferences.
 
 ```plaintext
 PUT /user/preferences
@@ -1039,17 +1024,23 @@ Supported attributes:
 | `show_whitespace_in_diffs`       | Yes      | Flag indicating the user sees whitespace changes in diffs. |
 | `pass_user_identities_to_ci_jwt` | Yes      | Flag indicating the user passes their external identities as CI information. This attribute does not contain enough information to identify or authorize the user in an external system. The attribute is internal to GitLab, and must not be passed to third-party services. For more information and examples, see [Token Payload](../ci/secrets/id_token_authentication.md#token-payload). |
 
-## User following
+## User follow
 
 You can [follow and unfollow a user](../user/profile/index.md#follow-users) by using the REST API. You can also get the
 details of who a user is following, and who is following them.
 
-### Follow a user
+### Follow and unfollow a user
 
 Follow a user.
 
 ```plaintext
 POST /users/:id/follow
+```
+
+Unfollow a user.
+
+```plaintext
+POST /users/:id/unfollow
 ```
 
 Supported attributes:
@@ -1078,27 +1069,7 @@ Example response:
 }
 ```
 
-### Unfollow a user
-
-Unfollow a user.
-
-```plaintext
-POST /users/:id/unfollow
-```
-
-Supported attributes:
-
-| Attribute | Type    | Required | Description |
-|:----------|:--------|:---------|:------------|
-| `id`      | integer | yes      | ID of the user to unfollow |
-
-Example request:
-
-```shell
-curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/users/3/unfollow"
-```
-
-### Get the followers of a user
+### Get details of followers of a user and who's following them
 
 Get the followers of a user.
 
@@ -1106,11 +1077,17 @@ Get the followers of a user.
 GET /users/:id/followers
 ```
 
+Get the list of users being followed.
+
+```plaintext
+GET /users/:id/following
+```
+
 Supported attributes:
 
 | Attribute | Type    | Required | Description |
 |:----------|:--------|:---------|:------------|
-| `id`      | integer | yes      | ID of the user |
+| `id`      | integer | yes      | ID of the user to follow |
 
 Example request:
 
@@ -1143,33 +1120,9 @@ Example response:
 ]
 ```
 
-### Get the users that a user is following
+## User counts
 
-Get the list of users being followed by a user.
-
-```plaintext
-GET /users/:id/following
-```
-
-Supported attributes:
-
-| Attribute | Type    | Required | Description |
-|:----------|:--------|:---------|:------------|
-| `id`      | integer | yes      | ID of the user |
-
-Example request:
-
-```shell
-curl --request GET --header "PRIVATE-TOKEN: <your_access_token>"  "https://gitlab.example.com/users/3/following"
-```
-
-## Get a count of your assigned issues, merge requests, and reviews
-
-Get a count of your assigned issues, merge requests, and reviews.
-
-Prerequisites:
-
-- You must be authenticated.
+Get the counts (same as in the upper-left menu) of the authenticated user.
 
 Supported attributes:
 
@@ -1203,9 +1156,13 @@ Example response:
 }
 ```
 
-## Get a count of a user's projects, groups, issues, and merge requests
+## List user projects
 
-Get a list of a user's count of:
+See the [list of user projects](projects.md#list-a-users-projects).
+
+## List associations count for user
+
+Get a list of a specified user's count of:
 
 - Projects.
 - Groups.
@@ -1235,7 +1192,7 @@ Example response:
 }
 ```
 
-## Get a list of a user's activity
+## Get user activities
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -1298,13 +1255,13 @@ Example response:
 
 `last_activity_at` is deprecated. Use `last_activity_on` instead.
 
-## Get a list of projects and groups that a user is a member of
+## User memberships
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** Self-managed, GitLab Dedicated
 
-Prerequisites:
+Pre-requisite:
 
 - You must be an administrator.
 
@@ -1357,7 +1314,7 @@ Returns:
 - `403 Forbidden` when not requested by an administrator.
 - `400 Bad Request` when requested type is not supported.
 
-## Disable two-factor authentication for a user
+## Disable two-factor authentication
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -1365,7 +1322,7 @@ DETAILS:
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/295260) in GitLab 15.2.
 
-Prerequisites:
+Pre-requisite:
 
 - You must be an administrator.
 
@@ -1451,15 +1408,11 @@ Example response:
 }
 ```
 
-## Upload an avatar for yourself
+## Upload a current user avatar
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/148130) in GitLab 17.0.
 
-Upload an avatar for yourself.
-
-Prerequisites:
-
-- You must be authenticated.
+Upload an avatar to current user.
 
 ```plaintext
 PUT /user/avatar

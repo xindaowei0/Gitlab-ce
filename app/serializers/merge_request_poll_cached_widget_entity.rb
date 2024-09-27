@@ -3,7 +3,6 @@
 class MergeRequestPollCachedWidgetEntity < IssuableEntity
   include MergeRequestMetricsHelper
 
-  expose :state
   expose :merged_commit_sha
   expose :short_merged_commit_sha
   expose :merge_user_id
@@ -17,9 +16,9 @@ class MergeRequestPollCachedWidgetEntity < IssuableEntity
   expose :default_squash_commit_message
   expose :merge_ongoing?, as: :merge_ongoing
   expose :remove_source_branch?, as: :remove_source_branch
-  expose :source_branch_exists?, as: :source_branch_exists
 
   expose :merge_status do |merge_request|
+    # TODO: Remove this from here and keep in GraphQL?
     merge_request.check_mergeability(async: true)
     merge_request.public_merge_status
   end
@@ -32,9 +31,6 @@ class MergeRequestPollCachedWidgetEntity < IssuableEntity
     merge_request.recent_commits.without_merge_commits
   end
 
-  expose :diff_head_sha do |merge_request|
-    merge_request.diff_head_sha.presence
-  end
   expose :metrics do |merge_request|
     metrics = build_metrics(merge_request)
 
