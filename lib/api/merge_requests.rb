@@ -305,7 +305,8 @@ module API
               mr.merge_status,
               mr.labels.map(&:cache_key),
               mr.merge_request_assignees.map(&:cache_key),
-              mr.merge_request_reviewers.map(&:cache_key)
+              mr.merge_request_reviewers.map(&:cache_key),
+              declared_params[:with_labels_details] && mr.labels.any?
             ].join(":")
           end,
           **options
