@@ -1,0 +1,9 @@
+---
+name: prompt_migration_issue_reader
+feature_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/475053
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/167401
+rollout_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/479799
+milestone: '17.5'
+group: group::custom models
+type: experiment
+default_enabled: false
