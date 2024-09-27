@@ -42575,7 +42575,7 @@ msgstr ""
 msgid "ProjectMaintenance|Blob IDs to remove"
 msgstr ""
 
-msgid "ProjectMaintenance|Blobs removed"
+msgid "ProjectMaintenance|Blobs removal is scheduled. You will receive an email notification when the process is complete."
 msgstr ""
 
 msgid "ProjectMaintenance|Cancel"
@@ -42641,7 +42641,7 @@ msgstr ""
 msgid "ProjectMaintenance|Strings to redact"
 msgstr ""
 
-msgid "ProjectMaintenance|Text redacted"
+msgid "ProjectMaintenance|Text redaction removal is scheduled. You will receive an email notification when the process is complete."
 msgstr ""
 
 msgid "ProjectMaintenance|To confirm, enter the following:"

@@ -28,7 +28,9 @@ const i18n = {
   ),
   modalConfirm: s__('ProjectMaintenance|To confirm, enter the following:'),
   redactTextError: s__('ProjectMaintenance|Something went wrong while redacting text.'),
-  successAlertTitle: s__('ProjectMaintenance|Text redacted'),
+  successAlertTitle: s__(
+    'ProjectMaintenance|Text redaction removal is scheduled. You will receive an email notification when the process is complete.',
+  ),
   successAlertContent: s__(
     'ProjectMaintenance|To remove old versions from the repository, run housekeeping.',
   ),

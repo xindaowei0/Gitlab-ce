@@ -28,7 +28,9 @@ const i18n = {
   ),
   modalConfirm: s__('ProjectMaintenance|Enter the following to confirm:'),
   removeBlobsError: s__('ProjectMaintenance|Something went wrong while removing blobs.'),
-  successAlertTitle: s__('ProjectMaintenance|Blobs removed'),
+  successAlertTitle: s__(
+    'ProjectMaintenance|Blobs removal is scheduled. You will receive an email notification when the process is complete.',
+  ),
   successAlertContent: s__(
     'ProjectMaintenance|Run housekeeping to remove old versions from repository.',
   ),

@@ -161,7 +161,8 @@ describe('Redact text', () => {
             expect(createAlert).toHaveBeenCalledWith({
               message: 'To remove old versions from the repository, run housekeeping.',
               primaryButton: { clickHandler: expect.any(Function), text: 'Go to housekeeping' },
-              title: 'Text redacted',
+              title:
+                'Text redaction removal is scheduled. You will receive an email notification when the process is complete',
               variant: VARIANT_WARNING,
             });
           });

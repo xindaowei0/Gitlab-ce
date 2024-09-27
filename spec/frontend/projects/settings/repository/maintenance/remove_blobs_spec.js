@@ -168,7 +168,8 @@ describe('Remove blobs', () => {
             expect(createAlert).toHaveBeenCalledWith({
               message: 'Run housekeeping to remove old versions from repository.',
               primaryButton: { clickHandler: expect.any(Function), text: 'Go to housekeeping' },
-              title: 'Blobs removed',
+              title:
+                'Blobs removal is scheduled. You will receive an email notification when the process is complete.',
               variant: VARIANT_WARNING,
             });
           });
