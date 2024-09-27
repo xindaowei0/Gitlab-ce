@@ -117,9 +117,6 @@
 .if-merge-request-labels-run-cs-evaluation: &if-merge-request-labels-run-cs-evaluation
   if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_MERGE_REQUEST_LABELS =~ /pipeline:run-CS-evaluation/'
 
-.if-merge-request-labels-skip-rspec-fail-fast: &if-merge-request-labels-skip-rspec-fail-fast
-  if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_MERGE_REQUEST_LABELS =~ /pipeline:skip-rspec-fail-fast/'
-
 .if-merge-request-labels-skip-undercoverage: &if-merge-request-labels-skip-undercoverage
   if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_MERGE_REQUEST_LABELS =~ /pipeline:skip-undercoverage/'
 
@@ -303,10 +300,6 @@
 
 .python-patterns: &python-patterns
   - '{Pipfile,*/Pipfile,*/*/Pipfile}'
-
-.ruby-dependency-patterns: &ruby-dependency-patterns
-  - '{Gemfile.lock,*/Gemfile.lock,*/*/Gemfile.lock}'
-  - '{Gemfile.next.lock,*/Gemfile.next.lock,*/*/Gemfile.next.lock}'
 
 .dependency-patterns: &dependency-patterns
   - '{Gemfile.lock,*/Gemfile.lock,*/*/Gemfile.lock}'
@@ -1627,8 +1620,6 @@
       allow_failure: true
     - <<: *if-dot-com-gitlab-org-schedule
       allow_failure: true
-    - <<: *if-default-branch-schedule-nightly
-      allow_failure: true
     # Rules to support .qa:rules:test-on-omnibus-ee
     - <<: *if-merge-request
       changes: *dependency-patterns
@@ -2407,8 +2398,6 @@
   rules:
     - <<: *if-not-ee
       when: never
-    - <<: *if-merge-request-labels-skip-rspec-fail-fast
-      when: never
     - <<: *if-security-merge-request
       changes: *code-backstage-patterns
     - <<: *if-dot-com-gitlab-org-merge-request
@@ -2417,8 +2406,6 @@
 .rails:rules:fail-pipeline-early:
   rules:
     - <<: *if-not-ee
-      when: never
-    - <<: *if-merge-request-labels-skip-rspec-fail-fast
       when: never
     - <<: *if-security-merge-request
       changes: *code-backstage-patterns
@@ -2502,11 +2489,6 @@
     - <<: *if-default-branch-refs
       changes: *code-backstage-patterns
       when: always
-
-.rails:rules:rails-next-dependency-check:
-  rules:
-    - <<: *if-merge-request
-      changes: *ruby-dependency-patterns
 
 #########################
 # Static analysis rules #

@@ -9,6 +9,13 @@ module WebIde
       def self.init(context)
         context => { requested_setting_names: Array => requested_setting_names }
 
+        # NOTE: We override the requested_setting_names to include *all* nested setting dependencies.
+        requested_setting_names = Gitlab::Fp::Settings::SettingsDependencyResolver.resolve(
+          requested_setting_names,
+          DefaultSettings::SETTINGS_DEPENDENCIES
+        )
+        context[:requested_setting_names] = requested_setting_names
+
         context[:settings], context[:setting_types] = Gitlab::Fp::Settings::DefaultSettingsParser.parse(
           module_name: "Web IDE",
           requested_setting_names: requested_setting_names,
