@@ -1,0 +1,14 @@
+fragment Group on Group {
+  id
+  name
+  fullName
+  fullPath
+}
+
+query searchGroups($search: String) {
+  groups(search: $search) {
+    nodes {
+      ...Group
+    }
+  }
+}

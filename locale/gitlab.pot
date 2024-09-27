@@ -57051,9 +57051,6 @@ msgstr ""
 msgid "Todos|All"
 msgstr ""
 
-msgid "Todos|Any"
-msgstr ""
-
 msgid "Todos|Any Action"
 msgstr ""
 
@@ -57067,6 +57064,9 @@ msgid "Todos|Assigned"
 msgstr ""
 
 msgid "Todos|Build failed"
+msgstr ""
+
+msgid "Todos|Category"
 msgstr ""
 
 msgid "Todos|Could not merge"
@@ -57175,6 +57175,9 @@ msgid "Todos|OKR checkin requested"
 msgstr ""
 
 msgid "Todos|Pipelines"
+msgstr ""
+
+msgid "Todos|Reason"
 msgstr ""
 
 msgid "Todos|Removed from Merge Train"
