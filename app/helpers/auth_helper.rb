@@ -33,6 +33,10 @@ module AuthHelper
     Gitlab::Auth.omniauth_enabled?
   end
 
+  def omniauth_signup_enabled?
+    Gitlab::Auth.omniauth_enabled? && Settings.omniauth.allow_single_sign_on.present?
+  end
+
   def provider_has_custom_icon?(name)
     icon_for_provider(name.to_s)
   end
