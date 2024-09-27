@@ -123,12 +123,11 @@ RSpec.describe ::Ci::CollectPipelineAnalyticsService, :click_house, :enable_admi
       end
     end
 
-    context 'when requesting hourly statistics that span more than one week' do
-      let(:from_time) { (1.hour + 1.second).before(starting_time) }
+    context 'when requesting statistics that span more than one year' do
+      let(:from_time) { (366.days + 1.second).before(starting_time) }
 
       it 'returns an error' do
-        expect(result.errors).to contain_exactly(
-          "Maximum of #{described_class::TIME_BUCKETS_LIMIT} 1-hour intervals can be requested")
+        expect(result.errors).to contain_exactly("Maximum of 366 1-day intervals can be requested")
         expect(result.error?).to eq(true)
       end
     end
