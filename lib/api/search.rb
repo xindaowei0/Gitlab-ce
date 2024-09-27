@@ -55,6 +55,7 @@ module API
             snippets: snippets?,
             num_context_lines: params[:num_context_lines],
             search_type: params[:search_type],
+            search_as_you_type: params[:search_as_you_type],
             page: params[:page],
             per_page: params[:per_page],
             order_by: params[:order_by],
@@ -168,6 +169,7 @@ module API
           values: Helpers::SearchHelpers.global_search_scopes
         optional :state, type: String, desc: 'Filter results by state', values: Helpers::SearchHelpers.search_states
         optional :confidential, type: Boolean, desc: 'Filter results by confidentiality'
+        optional :search_as_you_type, type: Boolean, desc: 'Enable real-time title search functionality'
         use :pagination
       end
       get do
@@ -192,6 +194,7 @@ module API
           values: Helpers::SearchHelpers.group_search_scopes
         optional :state, type: String, desc: 'Filter results by state', values: Helpers::SearchHelpers.search_states
         optional :confidential, type: Boolean, desc: 'Filter results by confidentiality'
+        optional :search_as_you_type, type: Boolean, desc: 'Enable real-time title search functionality'
         use :pagination
       end
       get ':id/(-/)search' do
@@ -218,6 +221,7 @@ module API
           desc: 'The name of a repository branch or tag. If not given, the default branch is used'
         optional :state, type: String, desc: 'Filter results by state', values: Helpers::SearchHelpers.search_states
         optional :confidential, type: Boolean, desc: 'Filter results by confidentiality'
+        optional :search_as_you_type, type: Boolean, desc: 'Enable real-time title search functionality'
         use :pagination
       end
       get ':id/(-/)search' do

@@ -123,6 +123,10 @@ module Gitlab
           converted_params[:include_forked] = Gitlab::Utils.to_boolean(converted_params[:include_forked])
         end
 
+        if converted_params.key?(:search_as_you_type)
+          converted_params[:search_as_you_type] = Gitlab::Utils.to_boolean(converted_params[:search_as_you_type])
+        end
+
         converted_params
       end
     end
