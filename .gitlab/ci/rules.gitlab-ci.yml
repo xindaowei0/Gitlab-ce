@@ -117,9 +117,6 @@
 .if-merge-request-labels-run-cs-evaluation: &if-merge-request-labels-run-cs-evaluation
   if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_MERGE_REQUEST_LABELS =~ /pipeline:run-CS-evaluation/'
 
-.if-merge-request-labels-skip-rspec-fail-fast: &if-merge-request-labels-skip-rspec-fail-fast
-  if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_MERGE_REQUEST_LABELS =~ /pipeline:skip-rspec-fail-fast/'
-
 .if-merge-request-labels-skip-undercoverage: &if-merge-request-labels-skip-undercoverage
   if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_MERGE_REQUEST_LABELS =~ /pipeline:skip-undercoverage/'
 
@@ -1125,9 +1122,6 @@
       when: never
     - <<: *if-not-ee
       when: never
-    # The security mirror doesn't use the package registry
-    - <<: *if-security-schedule
-      when: never
     # That would run for any project that has a "maintenance" pipeline schedule
     # but in fact, the cache package is only uploaded for gitlab.com/gitlab-org/gitlab and jihulab.com/gitlab-cn/gitlab
     - <<: *if-schedule-maintenance
@@ -1622,8 +1616,6 @@
       changes: *code-backstage-qa-patterns
       allow_failure: true
     - <<: *if-dot-com-gitlab-org-schedule
-      allow_failure: true
-    - <<: *if-default-branch-schedule-nightly
       allow_failure: true
     # Rules to support .qa:rules:test-on-omnibus-ee
     - <<: *if-merge-request
@@ -2403,8 +2395,6 @@
   rules:
     - <<: *if-not-ee
       when: never
-    - <<: *if-merge-request-labels-skip-rspec-fail-fast
-      when: never
     - <<: *if-security-merge-request
       changes: *code-backstage-patterns
     - <<: *if-dot-com-gitlab-org-merge-request
@@ -2413,8 +2403,6 @@
 .rails:rules:fail-pipeline-early:
   rules:
     - <<: *if-not-ee
-      when: never
-    - <<: *if-merge-request-labels-skip-rspec-fail-fast
       when: never
     - <<: *if-security-merge-request
       changes: *code-backstage-patterns

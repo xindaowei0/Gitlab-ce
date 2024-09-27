@@ -198,24 +198,6 @@ To change the color theme in the Web IDE:
 
 The active color theme is stored in the [user settings](#edit-settings).
 
-## Configure sync settings
-
-To configure sync settings in the Web IDE:
-
-1. Press <kbd>Shift</kbd>+<kbd>Command</kbd>+<kbd>P</kbd>.
-1. In the search box, enter `Settings Sync: Configure`.
-1. Select or clear the checkbox for:
-   - **Settings**
-   - **Keyboard shortcuts**
-   - **User snippets**
-   - **User tasks**
-   - **UI state**
-   - **Extensions**
-   - **Profiles**
-
-These settings are synced automatically across multiple Web IDE instances.
-You cannot sync user profiles or go back to an earlier version of synced settings.
-
 ## View missed notifications
 
 When you perform actions in the Web IDE, notifications appear in the lower right.
@@ -242,10 +224,9 @@ For more information, see [Remote development](../remote_development/index.md).
 ## Extension marketplace
 
 DETAILS:
-**Offering:** GitLab.com
+**Status**: Beta
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/151352) as a [beta](../../../policy/experiment-beta-support.md#beta) in GitLab 17.0 [with flags](../../../administration/feature_flags.md) named `web_ide_oauth` and `web_ide_extensions_marketplace`. Disabled by default.
-> - [Enabled on GitLab.com](https://gitlab.com/groups/gitlab-org/-/epics/11769) in GitLab 17.4.
 
 FLAG:
 The availability of this feature is controlled by feature flags.

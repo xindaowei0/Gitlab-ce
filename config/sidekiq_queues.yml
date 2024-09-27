@@ -377,7 +377,7 @@
   - 1
 - - gitlab_subscriptions_add_on_purchases_refresh_user_assignments
   - 1
-- - gitlab_subscriptions_member_management_apply_pending_member_approvals
+- - gitlab_subscriptions_members_record_last_activity
   - 1
 - - gitlab_subscriptions_refresh_seats
   - 1
