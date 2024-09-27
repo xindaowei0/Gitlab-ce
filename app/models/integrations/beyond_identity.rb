@@ -23,7 +23,7 @@ module Integrations
       help: -> {
         docs_link = ActionController::Base.helpers.link_to(
           _('service accounts'),
-          Rails.application.routes.url_helpers.help_page_url('user/profile/service_accounts'),
+          Rails.application.routes.url_helpers.help_page_url('user/profile/service_accounts.md'),
           target: '_blank', rel: 'noopener noreferrer')
 
         format(s_(
