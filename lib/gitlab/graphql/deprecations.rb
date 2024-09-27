@@ -23,6 +23,14 @@ module Gitlab
         super && ctx[:remove_deprecated] == true ? deprecation.nil? : true
       end
 
+      def deprecated?
+        deprecation.present? && !deprecation.alpha?
+      end
+
+      def alpha?
+        deprecation.present? && deprecation.alpha?
+      end
+
       private
 
       # Set deprecation, mutate the arguments

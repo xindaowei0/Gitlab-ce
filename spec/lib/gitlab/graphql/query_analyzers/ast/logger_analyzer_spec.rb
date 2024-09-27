@@ -57,7 +57,7 @@ RSpec.describe Gitlab::Graphql::QueryAnalyzers::AST::LoggerAnalyzer, feature_cat
     end
 
     it 'gracefully handles analysis errors', :aggregate_failures do
-      expect_next_instance_of(described_class::FIELD_USAGE_ANALYZER) do |instance|
+      expect_next_instance_of(described_class::COMPLEXITY_ANALYZER) do |instance|
         # pretend it times out on a nested analyzer
         expect(instance).to receive(:result).and_raise(Timeout::Error)
       end

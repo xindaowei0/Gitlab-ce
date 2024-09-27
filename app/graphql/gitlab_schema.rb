@@ -1,5 +1,83 @@
 # frozen_string_literal: true
 
+class TestQueryAnalyzer < GraphQL::Analysis::Analyzer
+  IGNORED_FIELD_NAMES = %w[edges nodes node pageInfo startCursor endCursor hasNextPage hasPreviousPage].freeze
+
+  def self.result
+    Gitlab::SafeRequestStore[:graphql_usage_analyzer_result] || {}
+  end
+
+  def initialize(query_or_multiplex)
+    super
+
+    @used_fields = Set.new
+    @used_arguments = Set.new
+
+    @used_alpha_fields = Set.new
+    @used_alpha_arguments = Set.new
+
+    @used_deprecated_fields = Set.new
+    @used_deprecated_arguments = Set.new
+  end
+
+  def analyze?
+    # skip introspection queries
+    # perhaps skip our own frontend
+    # can I skip particularly large queries?
+    true
+  end
+
+  # def visit?
+  #   true
+  # end
+
+  # TODO consider using a class or Struct
+  def on_leave_field(_node, _parent, visitor)
+    field = visitor.field_definition
+
+    return if field.graphql_name.in?(IGNORED_FIELD_NAMES)
+
+    field_name = "#{visitor.parent_type_definition.graphql_name}.#{field.graphql_name}"
+
+    @used_fields.add(field_name)
+
+    return if field.try(:deprecation).blank?
+
+    if field.alpha?
+      @used_alpha_fields.add(field_name)
+    else
+      @used_deprecated_fields.add(field_name)
+    end
+  end
+
+  def on_leave_argument(_node, _parent, visitor)
+    argument = visitor.argument_definition
+    argument_name = argument.path
+
+    @used_arguments.add(argument_name)
+
+    return if argument.try(:deprecation).blank?
+
+    if argument.alpha?
+      @used_alpha_arguments.add(argument_name)
+    else
+      @used_deprecated_arguments.add(argument_name)
+    end
+  end
+
+  def result
+    # TODO should we limit the sizes of the sets?
+    Gitlab::SafeRequestStore[:graphql_usage_analyzer_result] = {
+      used_fields: @used_fields,
+      used_arguments: @used_arguments,
+      used_alpha_fields: @used_alpha_fields,
+      used_alpha_arguments: @used_alpha_arguments,
+      used_deprecated_fields: @used_deprecated_fields,
+      used_deprecated_arguments: @used_deprecated_arguments
+    }
+  end
+end
+
 class GitlabSchema < GraphQL::Schema
   DEFAULT_MAX_COMPLEXITY = 200
   AUTHENTICATED_MAX_COMPLEXITY = 250
@@ -18,6 +96,7 @@ class GitlabSchema < GraphQL::Schema
   use Gitlab::Graphql::Pagination::Connections
   use Gitlab::Graphql::Timeout, max_seconds: Gitlab.config.gitlab.graphql_timeout
 
+  query_analyzer TestQueryAnalyzer
   query_analyzer Gitlab::Graphql::QueryAnalyzers::AST::LoggerAnalyzer
   query_analyzer Gitlab::Graphql::QueryAnalyzers::AST::RecursionAnalyzer
 

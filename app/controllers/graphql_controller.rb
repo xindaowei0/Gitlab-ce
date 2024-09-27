@@ -16,6 +16,9 @@ class GraphqlController < ApplicationController
   CACHED_INTROSPECTION_QUERY_STRING = CachedIntrospectionQuery.query_string
   INTROSPECTION_QUERY_OPERATION_NAME = 'IntrospectionQuery'
 
+  HEADER_DEPRECATION = '299 GitLab-GraphQL Deprecated-%{type}: [%{items}]'
+  HEADER_EXPERIMENTAL = '299 GitLab-GraphQL Experimental-%{type}: [%{items}]'
+
   # If a user is using their session to access GraphQL, we need to have session
   # storage, since the admin-mode check is session wide.
   # We can't enable this for anonymous users because that would cause users using
@@ -49,6 +52,9 @@ class GraphqlController < ApplicationController
   # defer it to :authorize_access_api!, we need to override the bypass session
   # callback execution order here
   around_action :sessionless_bypass_admin_mode!, if: :sessionless_user?
+
+  after_action :alpha_headers
+  after_action :deprecation_headers
 
   # The default feature category is overridden to read from request
   feature_category :not_owned # rubocop:todo Gitlab/AvoidFeatureCategoryNotOwned
@@ -343,6 +349,64 @@ class GraphqlController < ApplicationController
   def graphql_query_object
     @graphql_query_object ||= GraphQL::Query.new(GitlabSchema, query: query,
       variables: build_variables(permitted_params[:variables]))
+  end
+
+  def deprecation_headers
+    items = used_fields.slice(:used_deprecated_arguments, :used_deprecated_fields)
+
+    return if items.values.all?(&:empty?)
+
+    warnings = Array(headers['Warning'])
+
+    if items[:used_deprecated_fields].present?
+      warnings << format(
+        HEADER_DEPRECATION,
+        type: 'Fields',
+        items: items[:used_deprecated_fields].join(',')
+      )
+    end
+
+    if items[:used_deprecated_arguments].present?
+      warnings << format(
+        HEADER_DEPRECATION,
+        type: 'Arguments',
+        items: items[:used_deprecated_arguments].join(',')
+      )
+    end
+
+    response.set_header('Warning', warnings)
+    response.set_header('Deprecation', true) # TODO check the header spec
+  end
+
+  def alpha_headers
+    # Not for our frontend?
+    items = used_fields.slice(:used_alpha_arguments, :used_alpha_fields)
+
+    return if items.values.all?(&:empty?)
+
+    warnings = Array(headers['Warning'])
+
+    if items[:used_alpha_fields].present?
+      warnings << format(
+        HEADER_EXPERIMENTAL,
+        type: 'Fields',
+        items: items[:used_alpha_fields].join(',')
+      )
+    end
+
+    if items[:used_alpha_arguments].present?
+      warnings << format(
+        HEADER_EXPERIMENTAL,
+        type: 'Arguments',
+        items: items[:used_alpha_arguments].join(',')
+      )
+    end
+
+    response.set_header('Warning', warnings)
+  end
+
+  def used_fields
+    Gitlab::SafeRequestStore[:graphql_usage_analyzer_result] || {}
   end
 end
 
