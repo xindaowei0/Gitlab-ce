@@ -883,9 +883,6 @@ msgstr ""
 msgid "%{group_name}&%{epic_iid} &middot; created %{epic_created} by %{author}"
 msgstr ""
 
-msgid "%{group_name}&%{work_item_iid} &middot; created %{work_item_created} by %{author}"
-msgstr ""
-
 msgid "%{groupsLength} group"
 msgid_plural "%{groupsLength} groups"
 msgstr[0] ""
@@ -2936,27 +2933,6 @@ msgstr ""
 msgid "Account: %{account}"
 msgstr ""
 
-msgid "AccountValidation|Fix your pipelines by validating your account"
-msgstr ""
-
-msgid "AccountValidation|I'll bring my own runners"
-msgstr ""
-
-msgid "AccountValidation|In order to use free compute minutes on shared runners, you'll need to validate your account using one of our verification options. If you prefer not to, you can run pipelines by bringing your own runners and disabling shared runners for your project."
-msgstr ""
-
-msgid "AccountValidation|Learn more."
-msgstr ""
-
-msgid "AccountValidation|Looks like you'll need to validate your account to use free compute minutes"
-msgstr ""
-
-msgid "AccountValidation|Validate your account"
-msgstr ""
-
-msgid "AccountValidation|Verification is required to discourage and reduce the abuse on GitLab infrastructure. If you verify with a credit or debit card, %{strong_start}GitLab will not charge your card, it will only be used for validation.%{strong_end} %{learn_more_link}"
-msgstr ""
-
 msgid "Achievements"
 msgstr ""
 
@@ -3039,9 +3015,6 @@ msgid "Actions for"
 msgstr ""
 
 msgid "Activate Service Desk"
-msgstr ""
-
-msgid "Activate my trial"
 msgstr ""
 
 msgid "Activated"
@@ -3871,22 +3844,13 @@ msgstr ""
 msgid "AdminSelfHostedModels|API Key (optional)"
 msgstr ""
 
-msgid "AdminSelfHostedModels|API token"
-msgstr ""
-
 msgid "AdminSelfHostedModels|API token (if needed)"
 msgstr ""
 
 msgid "AdminSelfHostedModels|Add a new AI model that can be used for GitLab Duo features."
 msgstr ""
 
-msgid "AdminSelfHostedModels|Add and manage models that can be used for GitLab AI features."
-msgstr ""
-
 msgid "AdminSelfHostedModels|Add self-hosted language models to use as backups for GitLab Duo features."
-msgstr ""
-
-msgid "AdminSelfHostedModels|Add self-hosted model"
 msgstr ""
 
 msgid "AdminSelfHostedModels|Add self-hosted models"
@@ -3913,7 +3877,7 @@ msgstr ""
 msgid "AdminSelfHostedModels|Define your set of self-hosted models"
 msgstr ""
 
-msgid "AdminSelfHostedModels|Delete self-hosted model"
+msgid "AdminSelfHostedModels|Delete model"
 msgstr ""
 
 msgid "AdminSelfHostedModels|Deployment name"
@@ -3931,22 +3895,19 @@ msgstr ""
 msgid "AdminSelfHostedModels|Endpoint"
 msgstr ""
 
-msgid "AdminSelfHostedModels|Get started with Self‑hosted models"
-msgstr ""
-
-msgid "AdminSelfHostedModels|Manage AI models that can be used for GitLab AI features."
-msgstr ""
-
 msgid "AdminSelfHostedModels|Model"
 msgstr ""
 
-msgid "AdminSelfHostedModels|Model uses an API token"
+msgid "AdminSelfHostedModels|Model does not have API key"
 msgstr ""
 
-msgid "AdminSelfHostedModels|Name"
+msgid "AdminSelfHostedModels|Model has API key"
 msgstr ""
 
 msgid "AdminSelfHostedModels|Name the deployment (must be unique)"
+msgstr ""
+
+msgid "AdminSelfHostedModels|New model"
 msgstr ""
 
 msgid "AdminSelfHostedModels|New self-hosted model"
@@ -3968,6 +3929,9 @@ msgid "AdminSelfHostedModels|Please select a model."
 msgstr ""
 
 msgid "AdminSelfHostedModels|Select model"
+msgstr ""
+
+msgid "AdminSelfHostedModels|Self-hosted AI models can be used to power GitLab AI features."
 msgstr ""
 
 msgid "AdminSelfHostedModels|Self-hosted models"
@@ -6535,6 +6499,9 @@ msgstr ""
 msgid "Analytics|Use the visualization designer to create custom visualizations. After you save a visualization, you can add it to a dashboard."
 msgstr ""
 
+msgid "Analytics|Value Streams Dashboard"
+msgstr ""
+
 msgid "Analytics|View available dashboards"
 msgstr ""
 
@@ -7001,9 +6968,6 @@ msgid_plural "ApprovalRuleSummary|%{count} approvals required from %{membersCoun
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "ApprovalRules|Define target branch approval rules for new merge requests."
-msgstr ""
-
 msgid "ApprovalRule|A merge request author collaborating with a merge request approver"
 msgstr ""
 
@@ -7361,9 +7325,6 @@ msgid "Are you sure you want to lose your issue information?"
 msgstr ""
 
 msgid "Are you sure you want to merge immediately?"
-msgstr ""
-
-msgid "Are you sure you want to proceed?"
 msgstr ""
 
 msgid "Are you sure you want to re-deploy this environment?"
@@ -8840,34 +8801,10 @@ msgstr ""
 msgid "Billings|In a seat"
 msgstr ""
 
-msgid "Billings|Instance runners cannot be enabled until a valid credit card is on file."
-msgstr ""
-
 msgid "Billings|Seats in use / Seats available"
 msgstr ""
 
 msgid "Billings|Seats in use / Seats in subscription"
-msgstr ""
-
-msgid "Billings|To use free compute minutes on instance runners, you'll need to validate your account with a credit card. If you prefer not to provide one, you can run pipelines by bringing your own runners and disabling instance runners for your project. This is required to discourage and reduce abuse on GitLab infrastructure. %{strongStart}GitLab will not charge your card, it will only be used for validation.%{strongEnd} %{linkStart}Learn more%{linkEnd}."
-msgstr ""
-
-msgid "Billings|To use free compute minutes on instance runners, you'll need to validate your account with a credit card. This is required to discourage and reduce abuse on GitLab infrastructure. %{strongStart}GitLab will not charge your card, it will only be used for validation.%{strongEnd}"
-msgstr ""
-
-msgid "Billings|User validation required"
-msgstr ""
-
-msgid "Billings|Validate account"
-msgstr ""
-
-msgid "Billings|Validate user account"
-msgstr ""
-
-msgid "Billings|You'll now be able to take advantage of free compute minutes on instance runners."
-msgstr ""
-
-msgid "Billings|Your account has been validated"
 msgstr ""
 
 msgid "Billing|%d user has been successfully assigned a seat."
@@ -14036,9 +13973,6 @@ msgstr ""
 msgid "ComplianceFrameworks|A compliance frameworks CSV export for the group %{group_link} is attached to this email."
 msgstr ""
 
-msgid "ComplianceFrameworks|Action"
-msgstr ""
-
 msgid "ComplianceFrameworks|Add framework"
 msgstr ""
 
@@ -14108,6 +14042,9 @@ msgstr ""
 msgid "ComplianceFrameworks|Invalid format"
 msgstr ""
 
+msgid "ComplianceFrameworks|Linked"
+msgstr ""
+
 msgid "ComplianceFrameworks|Multiple frameworks"
 msgstr ""
 
@@ -14147,6 +14084,9 @@ msgstr ""
 msgid "ComplianceFrameworks|Project name"
 msgstr ""
 
+msgid "ComplianceFrameworks|Project path"
+msgstr ""
+
 msgid "ComplianceFrameworks|Projects"
 msgstr ""
 
@@ -14172,9 +14112,6 @@ msgid "ComplianceFrameworks|Set basic information for the compliance framework."
 msgstr ""
 
 msgid "ComplianceFrameworks|Set compliance pipeline configuration for projects that use this framework. %{linkStart}How do I create the configuration?%{linkEnd}"
-msgstr ""
-
-msgid "ComplianceFrameworks|Subgroup"
 msgstr ""
 
 msgid "ComplianceFrameworks|Summary"
@@ -15051,9 +14988,6 @@ msgstr ""
 msgid "ContainerRegistry|Manifest digest: %{digest}"
 msgstr ""
 
-msgid "ContainerRegistry|Manifest media type: %{mediaType}"
-msgstr ""
-
 msgid "ContainerRegistry|Minimum access level for delete"
 msgstr ""
 
@@ -15239,6 +15173,12 @@ msgstr ""
 msgid "ContainerRegistry|This project's cleanup policy for tags is not enabled."
 msgstr ""
 
+msgid "ContainerRegistry|This tag points to a Docker manifest list, which references multiple container images"
+msgstr ""
+
+msgid "ContainerRegistry|This tag points to a OCI index, which references multiple container images"
+msgstr ""
+
 msgid "ContainerRegistry|To widen your search, change or remove the filters above."
 msgstr ""
 
@@ -15270,9 +15210,6 @@ msgid "ContainerRegistry|You are about to remove %{item}. Are you sure?"
 msgstr ""
 
 msgid "ContainerRegistry|You can add an image to this registry with the following commands:"
-msgstr ""
-
-msgid "ContainerRegistry|index"
 msgstr ""
 
 msgid "Containers"
@@ -16578,9 +16515,6 @@ msgid "CredentialsInventory|SSH Keys"
 msgstr ""
 
 msgid "Credit card"
-msgstr ""
-
-msgid "Credit card required to be on file in order to run CI jobs"
 msgstr ""
 
 msgid "Credit card validation record saved"
@@ -20174,7 +20108,7 @@ msgstr ""
 msgid "DuoEnterpriseTrial|Apply your GitLab Duo Enterprise trial to an existing group"
 msgstr ""
 
-msgid "DuoEnterpriseTrial|Congratulations, your free Ultimate and GitLab Duo Enterprise trial is activated and will expire on %{exp_date}. The new license might take a minute to show on the page. To give members access to new GitLab Duo Enterprise features, %{assign_link_start}assign them%{assign_link_end} to GitLab Duo Enterprise seats."
+msgid "DuoEnterpriseTrial|Congratulations, your free GitLab Duo Enterprise trial is activated and will expire on %{exp_date}. The new license might take a minute to show on the page. To give members access to new GitLab Duo Enterprise features, %{assign_link_start}assign them%{assign_link_end} to GitLab Duo Enterprise seats."
 msgstr ""
 
 msgid "DuoEnterpriseTrial|Enhance security and remediate vulnerabilities efficiently"
@@ -20211,18 +20145,6 @@ msgid "DuoEnterpriseTrial|Stay on top of regulatory requirements with self-hoste
 msgstr ""
 
 msgid "DuoEnterpriseTrial|We just need some additional information to activate your trial."
-msgstr ""
-
-msgid "DuoFreeAccessEndingBanner|Buy Duo Pro"
-msgstr ""
-
-msgid "DuoFreeAccessEndingBanner|Dismiss Free Access Ending banner"
-msgstr ""
-
-msgid "DuoFreeAccessEndingBanner|Free access to GitLab Duo is ending on %{date}"
-msgstr ""
-
-msgid "DuoFreeAccessEndingBanner|Starting %{date}, all GitLab Duo features, including Duo Chat, %{link_start}require a paid add-on subscription.%{link_end} To ensure uninterrupted access to Code Suggestions and Chat, buy Duo Pro and assign seats to your users. Or, for Duo Enterprise options, contact Sales."
 msgstr ""
 
 msgid "DuoProDiscover|Accelerate your path to market"
@@ -21502,9 +21424,6 @@ msgstr ""
 msgid "Environments|Synced"
 msgstr ""
 
-msgid "Environments|The description is displayed to anyone who can see this environment."
-msgstr ""
-
 msgid "Environments|There are no deployments for this environment yet. %{linkStart}Learn more about setting up deployments.%{linkEnd}"
 msgstr ""
 
@@ -21530,9 +21449,6 @@ msgid "Environments|Updating"
 msgstr ""
 
 msgid "Environments|View logs"
-msgstr ""
-
-msgid "Environments|Write a description or drag your files here…"
 msgstr ""
 
 msgid "Environments|by %{avatar}"
@@ -26958,7 +26874,7 @@ msgstr ""
 msgid "HTTP Archive (HAR)"
 msgstr ""
 
-msgid "HTTP Basic: Access denied. If a password was provided for Git authentication, the password was incorrect or you're required to use a token instead of a password. If a token was provided, it was either incorrect, expired, or improperly scoped. See %{help_page_url}"
+msgid "HTTP Basic: Access denied. The provided password or token is incorrect or your account has 2FA enabled and you must use a personal access token instead of a password. See %{help_page_url}"
 msgstr ""
 
 msgid "HTTPS"
@@ -28323,9 +28239,6 @@ msgstr ""
 msgid "In use"
 msgstr ""
 
-msgid "InProductMarketing|%{strong_start}GitLab Inc.%{strong_end} 268 Bush Street, #350, San Francisco, CA 94104, USA"
-msgstr ""
-
 msgid "InProductMarketing|%{upper_start}Free 30-day trial%{upper_end} %{lower_start}GitLab Ultimate%{lower_end}"
 msgstr ""
 
@@ -28333,9 +28246,6 @@ msgid "InProductMarketing|%{upper_start}Free 60-day trial%{upper_end} %{lower_st
 msgstr ""
 
 msgid "InProductMarketing|Accelerate your digital transformation"
-msgstr ""
-
-msgid "InProductMarketing|Blog"
 msgstr ""
 
 msgid "InProductMarketing|Boost efficiency and collaboration"
@@ -28356,19 +28266,10 @@ msgstr ""
 msgid "InProductMarketing|Ensure compliance"
 msgstr ""
 
-msgid "InProductMarketing|Facebook"
-msgstr ""
-
 msgid "InProductMarketing|Free guest users"
 msgstr ""
 
 msgid "InProductMarketing|GitLab Duo Enterprise: AI across the software development lifecycle"
-msgstr ""
-
-msgid "InProductMarketing|If you don't want to receive marketing emails directly from GitLab, %{marketing_preference_link}."
-msgstr ""
-
-msgid "InProductMarketing|If you no longer wish to receive marketing emails from us,"
 msgstr ""
 
 msgid "InProductMarketing|Improve collaboration and visibility"
@@ -28398,28 +28299,10 @@ msgstr ""
 msgid "InProductMarketing|Team members collaborating"
 msgstr ""
 
-msgid "InProductMarketing|To opt out of these onboarding emails, %{unsubscribe_link}."
-msgstr ""
-
 msgid "InProductMarketing|Trusted by"
 msgstr ""
 
-msgid "InProductMarketing|Twitter"
-msgstr ""
-
 msgid "InProductMarketing|Want to host GitLab on your servers?"
-msgstr ""
-
-msgid "InProductMarketing|YouTube"
-msgstr ""
-
-msgid "InProductMarketing|go to about.gitlab.com"
-msgstr ""
-
-msgid "InProductMarketing|unsubscribe"
-msgstr ""
-
-msgid "InProductMarketing|you may %{unsubscribe_link} at any time."
 msgstr ""
 
 msgid "Inactive"
@@ -32103,16 +31986,6 @@ msgstr ""
 msgid "LicenseCompliance|Learn more about %{linkStart}License Approvals%{linkEnd}"
 msgstr ""
 
-msgid "LicenseCompliance|License Compliance detected %d license"
-msgid_plural "LicenseCompliance|License Compliance detected %d licenses"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "LicenseCompliance|License Compliance detected %d license and policy violation"
-msgid_plural "LicenseCompliance|License Compliance detected %d licenses and policy violations"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "LicenseCompliance|License Compliance detected %d license and policy violation for the source branch only"
 msgid_plural "LicenseCompliance|License Compliance detected %d licenses and policy violations for the source branch only"
 msgstr[0] ""
@@ -34982,6 +34855,9 @@ msgid "Modal updated"
 msgstr ""
 
 msgid "Modal|Close"
+msgstr ""
+
+msgid "Model"
 msgstr ""
 
 msgid "Model description"
@@ -44777,6 +44653,9 @@ msgstr ""
 msgid "RapidDiffs|Original line number"
 msgstr ""
 
+msgid "Rate Duo Code Review"
+msgstr ""
+
 msgid "Rate Limits"
 msgstr ""
 
@@ -44787,9 +44666,6 @@ msgid "Rate limit access to specified paths."
 msgstr ""
 
 msgid "Rate limits can help reduce request volume (like from crawlers or abusive bots)."
-msgstr ""
-
-msgid "Rate the review"
 msgstr ""
 
 msgid "Raw blob request rate limit per minute"
@@ -49146,13 +49022,7 @@ msgstr ""
 msgid "SecurityOrchestration|Actions"
 msgstr ""
 
-msgid "SecurityOrchestration|Add a numeric suffix to ensure unique job names."
-msgstr ""
-
 msgid "SecurityOrchestration|Add action"
-msgstr ""
-
-msgid "SecurityOrchestration|Add job name suffix %{suffixEditor} %{suffixIcon}"
 msgstr ""
 
 msgid "SecurityOrchestration|Add new action"
@@ -49485,9 +49355,6 @@ msgstr ""
 msgid "SecurityOrchestration|Merge request approval policy syntax changes"
 msgstr ""
 
-msgid "SecurityOrchestration|Never"
-msgstr ""
-
 msgid "SecurityOrchestration|New merge request approval policy"
 msgstr ""
 
@@ -49531,9 +49398,6 @@ msgid "SecurityOrchestration|Non-existing tags have been detected in the policy 
 msgstr ""
 
 msgid "SecurityOrchestration|Not enabled"
-msgstr ""
-
-msgid "SecurityOrchestration|On conflict"
 msgstr ""
 
 msgid "SecurityOrchestration|On runners with tag:"
@@ -49707,9 +49571,6 @@ msgid "SecurityOrchestration|Select scan type"
 msgstr ""
 
 msgid "SecurityOrchestration|Select security policy project"
-msgstr ""
-
-msgid "SecurityOrchestration|Select suffix"
 msgstr ""
 
 msgid "SecurityOrchestration|Send a bot message when the conditions match."
@@ -52868,9 +52729,6 @@ msgstr ""
 msgid "Start your Free Ultimate Trial"
 msgstr ""
 
-msgid "Start your Free Ultimate and GitLab Duo Enterprise Trial"
-msgstr ""
-
 msgid "Start your free trial"
 msgstr ""
 
@@ -55366,9 +55224,6 @@ msgstr ""
 msgid "There was a problem fetching emoji."
 msgstr ""
 
-msgid "There was a problem fetching environments."
-msgstr ""
-
 msgid "There was a problem fetching epics."
 msgstr ""
 
@@ -57809,9 +57664,6 @@ msgstr ""
 msgid "Trials|Upgrade to regain access to powerful features like advanced team management for code, security, and reporting."
 msgstr ""
 
-msgid "Trials|You can apply your Ultimate and GitLab Duo Enterprise trial to a group."
-msgstr ""
-
 msgid "Trials|You can apply your trial to a new group or an existing group."
 msgstr ""
 
@@ -57830,9 +57682,6 @@ msgid "Trial|Activate my trial"
 msgstr ""
 
 msgid "Trial|Allowed characters: +, 0-9, -, and spaces."
-msgstr ""
-
-msgid "Trial|Apply your combined trial to an existing group"
 msgstr ""
 
 msgid "Trial|By clicking \"%{buttonText}\" you accept the %{gitlabSubscriptionAgreement} and acknowledge the %{privacyStatement} and %{cookiePolicy}"
@@ -57869,9 +57718,6 @@ msgid "Trial|You don't need a credit card to start a trial. After the 30-day tri
 msgstr ""
 
 msgid "Trial|Your GitLab Ultimate trial lasts for 30 days, but you can keep your free GitLab account forever. We just need some additional information to activate your trial."
-msgstr ""
-
-msgid "Trial|Your combined Ultimate and GitLab Duo Enterprise trial lasts for 60 days. We just need some additional information to activate it."
 msgstr ""
 
 msgid "Trigger"
@@ -60159,18 +60005,6 @@ msgstr ""
 msgid "Verification status"
 msgstr ""
 
-msgid "VerificationReminder|Pipeline failing? To keep GitLab spam and abuse free we ask that you verify your identity."
-msgstr ""
-
-msgid "VerificationReminder|Until then, instance runners will be unavailable. %{validateLinkStart}Validate your account%{validateLinkEnd} or %{docsLinkStart}use your own runners%{docsLinkEnd}."
-msgstr ""
-
-msgid "VerificationReminder|Your account has been validated"
-msgstr ""
-
-msgid "VerificationReminder|You’ll now be able to take advantage of free compute minutes on instance runners."
-msgstr ""
-
 msgid "Verifications status"
 msgstr ""
 
@@ -61897,7 +61731,7 @@ msgstr ""
 msgid "With custom notification levels you receive notifications for the same events as in the Participate level, with additional selected events. For more information, see %{notificationLinkStart}notification emails%{notificationLinkEnd}."
 msgstr ""
 
-msgid "With requirements, you can set criteria to check your products against"
+msgid "With requirements, you can set criteria to check your products against."
 msgstr ""
 
 msgid "Withdraw Access Request"
@@ -64240,9 +64074,6 @@ msgid "cannot be enabled because parent group has shared Runners disabled"
 msgstr ""
 
 msgid "cannot be enabled unless all domains have TLS certificates"
-msgstr ""
-
-msgid "cannot be enabled until a valid credit card is on file"
 msgstr ""
 
 msgid "cannot be enabled until identity verification is completed"
