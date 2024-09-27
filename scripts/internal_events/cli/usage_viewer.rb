@@ -358,7 +358,7 @@ module InternalEventsCli
 
       spacer = ' ' * indent
       property_args = format_additional_properties do |property, value, _|
-        "  data-event-#{property}=#{value.tr("'", '"')}"
+        "  data-event-#{property}=#{value.try("'", '"')}"
       end
 
       args = [

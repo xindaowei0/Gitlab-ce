@@ -222,6 +222,9 @@
     - "\n" # Skip label description
     - "\e[B\e[B\n" # Select: Number (aka value)
     - "Time the CLI ran before closing (seconds)\n" # value description
+    - "\e[B\e[B\n" # Select: Add extra property (aka value)
+    - "merge_request_id\n" # Submit property name
+    - "The merge request id\n" # Submit property description
     - "\n" # Select (add props): None! Continue to next step!
     - "\n" # Skip MR URL
     - "instrumentation" # Filters to the analytics instrumentation group
