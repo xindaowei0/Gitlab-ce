@@ -9,17 +9,10 @@ RSpec.describe Onboarding::Status, feature_category: :onboarding do
 
   describe '.registration_path_params' do
     let(:params) { { some: 'thing' } }
-    let(:extra_params) { { another_extra: 'param' } }
 
     subject { described_class.registration_path_params(params: params) }
 
     it { is_expected.to eq({}) }
-
-    context 'when extra params are passed' do
-      subject { described_class.registration_path_params(params: params, extra_params: extra_params) }
-
-      it { is_expected.to eq({}) }
-    end
   end
 
   describe '#single_invite?' do

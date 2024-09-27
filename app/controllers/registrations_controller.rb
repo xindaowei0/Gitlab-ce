@@ -28,7 +28,7 @@ class RegistrationsController < Devise::RegistrationsController
 
   feature_category :instance_resiliency
 
-  helper_method :arkose_labs_enabled?, :preregistration_tracking_label
+  helper_method :arkose_labs_enabled?, :preregistration_tracking_label, :onboarding_status
 
   def new
     @resource = build_resource
@@ -147,9 +147,8 @@ class RegistrationsController < Devise::RegistrationsController
   strong_memoize_attr :onboarding_status
 
   def onboarding_status_params
-    # We'll override this in the trial registrations controller so we can add on trial param
-    # and make it so we can figure out the registration_type with the same code.
-    params.to_unsafe_h.deep_symbolize_keys
+    # Onboarding::Status does not use any params in CE, we'll override in EE
+    {}
   end
 
   def allow_flash_content?(user)
