@@ -17699,6 +17699,8 @@ Extra metadata for AI message.
 
 ### `AiMetrics`
 
+Available only on Gitlab.com.
+
 #### Fields
 
 | Name | Type | Description |
@@ -23345,11 +23347,12 @@ Returns [`AddOnPurchase`](#addonpurchase).
 
 ##### `Group.aiMetrics`
 
-AI-related metrics.
+AI-related metrics. Available only on Gitlab.com.
 
 DETAILS:
 **Introduced** in GitLab 16.11.
 **Status**: Experiment.
+
 
 Returns [`AiMetrics`](#aimetrics).
 
@@ -29714,7 +29717,7 @@ Returns [`AiAgent`](#aiagent).
 
 ##### `Project.aiMetrics`
 
-AI-related metrics.
+AI-related metrics. Available only on Gitlab.com.
 
 DETAILS:
 **Introduced** in GitLab 16.11.
