@@ -32,7 +32,7 @@ Prerequisites:
 
 - You must be an administrator.
 
-You can override the job timeout for instance runners on self-managed GitLab installations only.
+You can override the job timeout for instance runners on self-managed GitLab installations only. 
 
 On GitLab.com, you cannot override the job timeout for GitLab hosted instance runners and must use the [project defined timeout](../pipelines/settings.md#set-a-limit-for-how-long-jobs-can-run) instead.
 
@@ -100,7 +100,7 @@ To set the maximum job timeout:
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab-runner/-/merge_requests/4335) in GitLab Runner 16.4.
 
-To control the amount of time `script` and `after_script` runs before it terminates, specify a timeout value in the `.gitlab-ci.yml` file.
+To control the amount of time `script` and `after_script` runs before it terminates, you can set specify a timeout.
 
 For example, you can specify a timeout to terminate a long-running `script` early, so that artifacts and caches can still be uploaded
 before the job timeout is exceeded.
@@ -137,16 +137,21 @@ job-artifact-upload-on-timeout:
 
 ## Protecting sensitive information
 
-The security risks are greater when using instance runners as they are available by default to all groups and projects in a GitLab instance. Depending on the runner executor used and the file system, the code that the runner executes
-and the runner authentication token might get exposed to all users who have access to the runner host environment.
-For example, users with access to the runner authentication token can use it to create a clone of
+To avoid exposing sensitive information, you can restrict the usage
+of instance runners on large GitLab instances. This ensures that you
+control access to your GitLab instances and secure [runner executors](https://docs.gitlab.com/runner/executors/).
+
+If certain executors run a job, the file system, the code the runner executes,
+and the runner authentication token may be exposed. This means that anyone who runs jobs
+on an _instance runner_ can access another user's code that runs on the runner.
+Users with access to the runner authentication token can use it to create a clone of
 a runner and submit false jobs in a vector attack. For more information, see [Security Considerations](https://docs.gitlab.com/runner/security/).
 
 ## Configuring long polling
 
 To reduce job queueing times and load on your GitLab server, configure [long polling](long_polling.md).
 
-## Using instance runners in forked projects
+### Using instance runners in forked projects
 
 When a project is forked, the job settings related to jobs are copied. If you have instance runners
 configured for a project and a user forks that project, the instance runners serve jobs of this project.
@@ -160,7 +165,7 @@ To work around this issue, ensure that the instance runner settings are consiste
 - If instance runners are **enabled** on the forked project, then this should also be **enabled** on the new namespace.
 - If instance runners are **disabled** on the forked project, then this should also be **disabled** on the new namespace.
 
-## Reset the runner registration token for a project (deprecated)
+### Reset the runner registration token for a project (deprecated)
 
 WARNING:
 The ability to pass a runner registration token, and support for certain configuration arguments was
@@ -466,7 +471,7 @@ globally or for individual jobs:
 - [`CACHE_REQUEST_TIMEOUT`](#artifact-and-cache-settings) (cache request timeout)
 - [`RUNNER_SCRIPT_TIMEOUT`](#set-script-and-after_script-timeouts)
 - [`RUNNER_AFTER_SCRIPT_TIMEOUT`](#set-script-and-after_script-timeouts)
-- [`AFTER_SCRIPT_IGNORE_ERRORS`](#ignore-errors-in-after_script)
+- [`AFTER_SCRIPT_IGNORE_ERRORS`](#Ignore errors in `after_script`)
 
 You can also use variables to configure how many times a runner
 [attempts certain stages of job execution](#job-stages-attempts).

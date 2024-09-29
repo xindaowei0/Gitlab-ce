@@ -360,7 +360,7 @@ To expose the integration in the [REST API](../../api/integrations.md):
    'foo-bar' => ::Integrations::FooBar.api_arguments
    ```
 
-1. Update the reference documentation in `doc/api/integrations.md`, add a new section for your integration, and document all properties.
+1. Update the reference documentation in `doc/api/integrations.md` and `doc/api/group_integrations.md`, add a new section for your integration, and document all properties.
 
 You can also refer to our [REST API style guide](../api_styleguide.md).
 
@@ -392,18 +392,14 @@ When developing a new integration, we also recommend you gate the availability b
 
 ## Documentation
 
-Add documentation for the integration:
-
-- Add a page in `doc/user/project/integrations`.
-- Link it from the [Integrations overview](../../user/project/integrations/index.md).
-- After the documentation has merged, [add an entry](../../development/documentation/site_architecture/global_nav.md#add-a-navigation-entry)
-  to the documentation navigation under the [Integrations category title](https://gitlab.com/gitlab-org/gitlab-docs/-/blob/24c8ab629383b47a6d6351a9d48325cb43ed5287/content/_data/navigation.yaml?page=3#L2822).
-
-You can also refer to our general [documentation guidelines](../documentation/index.md).
-
 You can provide help text in the integration form, including links to off-site documentation,
 as described above in [Customize the frontend form](#customize-the-frontend-form). Refer to
 our [usability guidelines](https://design.gitlab.com/usability/contextual-help) for help text.
+
+For more detailed documentation, provide a page in `doc/user/project/integrations`,
+and link it from the [Integrations overview](../../user/project/integrations/index.md).
+
+You can also refer to our general [documentation guidelines](../documentation/index.md).
 
 ## Testing
 
@@ -451,7 +447,7 @@ In the major milestone of intended removal (M.0), disable the integration and de
 - Delete the integration model's `#execute` and `#test` methods (if defined), but keep the model.
 - Add a post-migration to delete the integration records from PostgreSQL (see [example merge request](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/114721)).
 - [Mark the integration documentation as removed](../../development/documentation/styleguide/deprecations_and_removals.md#remove-a-page).
-- [Update the integration API documentation](../../api/integrations.md).
+- Update the integration API documentation in the [Project](../../api/integrations.md) and [Group](../../api/group_integrations.md) level pages.
 
 In the next minor release (M.1):
 

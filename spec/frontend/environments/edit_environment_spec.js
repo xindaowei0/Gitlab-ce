@@ -17,7 +17,6 @@ const environment = {
   id: '1',
   name: 'foo',
   externalUrl: 'https://foo.example.com',
-  description: 'this is description',
   clusterAgent: null,
   kubernetesNamespace: null,
   fluxResourcePath: null,
@@ -79,7 +78,6 @@ describe('~/environments/components/edit.vue', () => {
   const findForm = () => wrapper.findByRole('form', { name: 'Edit environment' });
 
   const showsLoading = () => wrapper.findComponent(GlLoadingIcon).exists();
-  const showsFormLoading = () => wrapper.findByTestId('save-environment').props('loading');
 
   describe('default', () => {
     it('performs the environment apollo query', () => {
@@ -129,11 +127,11 @@ describe('~/environments/components/edit.vue', () => {
       });
 
       it('shows loader after form is submitted', async () => {
-        expect(showsFormLoading()).toBe(false);
+        expect(showsLoading()).toBe(false);
 
         await findForm().trigger('submit');
 
-        expect(showsFormLoading()).toBe(true);
+        expect(showsLoading()).toBe(true);
       });
 
       it('submits the updated environment on submit', async () => {
@@ -156,7 +154,7 @@ describe('~/environments/components/edit.vue', () => {
         await waitForPromises();
 
         expect(createAlert).toHaveBeenCalledWith({ message: 'uh oh!' });
-        expect(showsFormLoading()).toBe(false);
+        expect(showsLoading()).toBe(false);
       });
     });
   });

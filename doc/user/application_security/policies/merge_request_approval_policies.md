@@ -53,9 +53,8 @@ following when implementing a merge request approval policy:
 
 - A merge request approval policy evaluates completed pipeline jobs, ignoring manual jobs. When the
   manual jobs are run, the policy re-evaluates the merge request's jobs.
-- For a merge request approval policy that evaluates the results of security scanners, all specified
-  scanners must have output a security report. If not, approvals are enforced to minimize the risk
-  of vulnerabilities being introduced.
+- All configured scanners must be present in the merge request's latest pipeline. If not, approvals
+  are required even if some vulnerability criteria have not been met.
 - The pipeline must produce artifacts for all enabled scanners, for both the source and target
   branches. If not, there's no basis for comparison and so the policy can't be evaluated. You should
   use a scan execution policy to enforce this requirement.
@@ -482,7 +481,7 @@ Merge request approval policies do not extend beyond that scope to reach into ar
 
 Lock file tampering, for example, is outside of the scope of security policy management, but may be mitigated through use of [Code owners](../../project/codeowners/index.md#codeowners-file) or [external status checks](../../project/merge_requests/status_checks.md). For more information, see [issue 433029](https://gitlab.com/gitlab-org/gitlab/-/issues/433029).
 
-![Evaluating scan result findings](img/scan_results_evaluation_white-bg_v16_8.png)
+![Evaluating scan result findings](img/scan_results_evaluation_white-bg.png)
 
 ### Filter out policy violations with the attributes "Fix Available" or "False Positive"
 

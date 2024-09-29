@@ -12,7 +12,6 @@ import {
   OPERATOR_AFTER,
   OPERATOR_BEFORE,
   TOKEN_TYPE_APPROVED_BY,
-  TOKEN_TYPE_APPROVER,
   TOKEN_TYPE_ASSIGNEE,
   TOKEN_TYPE_REVIEWER,
   TOKEN_TYPE_AUTHOR,
@@ -38,7 +37,6 @@ import {
   TOKEN_TYPE_CLOSED,
   TOKEN_TYPE_DEPLOYED_BEFORE,
   TOKEN_TYPE_DEPLOYED_AFTER,
-  TOKEN_TYPE_ENVIRONMENT,
 } from '~/vue_shared/components/filtered_search_bar/constants';
 
 export const ISSUE_REFERENCE = /^#\d+$/;
@@ -165,16 +163,6 @@ export const filtersMap = {
       },
       [OPERATOR_NOT]: {
         [NORMAL_FILTER]: 'not[approved_by_usernames][]',
-      },
-    },
-  },
-  [TOKEN_TYPE_APPROVER]: {
-    [API_PARAM]: {
-      [NORMAL_FILTER]: 'approver',
-    },
-    [URL_PARAM]: {
-      [OPERATOR_IS]: {
-        [NORMAL_FILTER]: 'approver[]',
       },
     },
   },
@@ -490,16 +478,6 @@ export const filtersMap = {
       },
       [OPERATOR_BEFORE]: {
         [NORMAL_FILTER]: 'closed_before',
-      },
-    },
-  },
-  [TOKEN_TYPE_ENVIRONMENT]: {
-    [API_PARAM]: {
-      [NORMAL_FILTER]: 'environmentName',
-    },
-    [URL_PARAM]: {
-      [OPERATOR_IS]: {
-        [NORMAL_FILTER]: 'environment',
       },
     },
   },

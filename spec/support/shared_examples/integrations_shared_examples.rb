@@ -185,3 +185,180 @@ RSpec.shared_examples 'get an integration settings' do |endpoint:, integration:|
     expect(response).to have_gitlab_http_status(:forbidden)
   end
 end
+
+RSpec.shared_examples 'set up a group integration' do |endpoint:, integration:|
+  include_context 'with integration'
+
+  let(:integration_attrs) { attributes_for(integration_factory, :group).without(:active, :type) }
+  let(:url) { api("/groups/#{group.id}/#{endpoint}/#{dashed_integration}", user) }
+
+  subject(:request) { put url, params: integration_attrs }
+
+  before do
+    group.add_owner(user)
+  end
+
+  it "updates #{integration} settings and returns the correct fields" do
+    request
+
+    expect(response).to have_gitlab_http_status(:ok)
+    expect(json_response['slug']).to eq(dashed_integration)
+
+    current_integration = group.integrations.by_name(integration).first
+    expect(current_integration).to have_attributes(integration_attrs)
+    expect(json_response['properties'].keys).to match_array(current_integration.api_field_names)
+    expect(json_response['properties'].keys).not_to include(*current_integration.secret_fields)
+  end
+
+  context 'when all booleans are flipped' do
+    it "updates #{integration} settings and returns the correct fields" do
+      flipped_attrs = integration_attrs.transform_values do |value|
+        [true, false].include?(value) ? !value : value
+      end
+
+      put url, params: flipped_attrs
+      expect(response).to have_gitlab_http_status(:ok)
+      expect(group.integrations.by_name(integration).first).to have_attributes(flipped_attrs)
+    end
+  end
+
+  it 'returns if required fields missing' do
+    required_attributes = integration_attrs_list.select do |attr|
+      integration_klass.validators_on(attr).any? do |v|
+        v.instance_of?(ActiveRecord::Validations::PresenceValidator) &&
+          # exclude presence validators with conditional since those are not really required
+          v.options.exclude?(:if) && v.options.exclude?(:unless)
+      end
+    end
+
+    if required_attributes.empty?
+      expected_code = :ok
+    else
+      integration_attrs.delete(required_attributes.sample)
+      expected_code = :bad_request
+    end
+
+    put url, params: integration_attrs
+
+    expect(response).to have_gitlab_http_status(expected_code)
+  end
+
+  context 'when an integration is disabled' do
+    before do
+      allow(Integration).to receive(:disabled_integration_names).and_return([integration.to_param])
+    end
+
+    it 'returns bad request' do
+      put url, params: integration_attrs
+
+      expect(response).to have_gitlab_http_status(:bad_request)
+    end
+  end
+end
+
+RSpec.shared_examples 'disable a group integration' do |endpoint:, integration:|
+  include_context 'with integration'
+
+  let_it_be(:group2) do
+    create(:group)
+  end
+
+  before do
+    group_integrations_map[integration].activate!
+  end
+
+  it "deletes #{integration}" do
+    group.add_owner(user)
+    delete api("/groups/#{group.id}/#{endpoint}/#{dashed_integration}", user)
+
+    expect(response).to have_gitlab_http_status(:no_content)
+  end
+
+  it 'returns not found if integration does not exist' do
+    group2.add_owner(user)
+    delete api("/groups/#{group2.id}/#{endpoint}/#{dashed_integration}", user)
+
+    expect(response).to have_gitlab_http_status(:not_found)
+    expect(json_response['message']).to eq('404 Integration Not Found')
+  end
+end
+
+RSpec.shared_examples 'get a group integration settings' do |endpoint:, integration:|
+  include_context 'with integration'
+
+  let!(:initialized_integration) { group_integrations_map[integration] }
+
+  let_it_be(:group2) do
+    create(:group)
+  end
+
+  def deactive_integration!
+    unless initialized_integration.is_a?(::Integrations::Prometheus)
+      return initialized_integration.update!(active: false)
+    end
+
+    # Integrations::Prometheus sets `#active` itself within a `before_save`:
+    initialized_integration.manual_configuration = false
+    initialized_integration.save!
+  end
+
+  def activate_integration!
+    return initialized_integration.activate! unless initialized_integration.is_a?(::Integrations::Prometheus)
+
+    # Integrations::Prometheus sets `#active` itself within a `before_save`:
+    initialized_integration.manual_configuration = true
+    initialized_integration.save!
+  end
+
+  it 'returns authentication error when unauthenticated' do
+    get api("/groups/#{group.id}/#{endpoint}/#{dashed_integration}")
+    expect(response).to have_gitlab_http_status(:unauthorized)
+  end
+
+  context 'when the integration is active' do
+    before do
+      group.add_owner(user)
+      activate_integration!
+    end
+
+    it "returns all properties of active integration #{integration}, except password fields" do
+      get api("/groups/#{group.id}/#{endpoint}/#{dashed_integration}", user)
+
+      expect(initialized_integration).to be_active
+      expect(response).to have_gitlab_http_status(:ok)
+      expect(json_response['properties'].keys).to match_array(initialized_integration.api_field_names)
+      expect(json_response['properties'].keys).not_to include(*initialized_integration.secret_fields)
+    end
+  end
+
+  context 'when the integration is not active' do
+    before do
+      group.add_owner(user)
+      deactive_integration!
+    end
+
+    it "returns all properties of inactive integration #{integration}, except password fields" do
+      get api("/groups/#{group.id}/#{endpoint}/#{dashed_integration}", user)
+
+      expect(initialized_integration).not_to be_active
+      expect(response).to have_gitlab_http_status(:ok)
+      expect(json_response['properties'].keys).to match_array(initialized_integration.api_field_names)
+      expect(json_response['properties'].keys).not_to include(*initialized_integration.secret_fields)
+    end
+  end
+
+  it "returns not found if integration does not exist" do
+    group2.add_owner(user)
+    get api("/groups/#{group2.id}/#{endpoint}/#{dashed_integration}", user)
+
+    expect(response).to have_gitlab_http_status(:not_found)
+    expect(json_response['message']).to eq('404 Integration Not Found')
+  end
+
+  it "returns error when authenticated but not a group owner" do
+    group.add_developer(user2)
+    get api("/groups/#{group.id}/#{endpoint}/#{dashed_integration}", user2)
+
+    expect(response).to have_gitlab_http_status(:forbidden)
+  end
+end
