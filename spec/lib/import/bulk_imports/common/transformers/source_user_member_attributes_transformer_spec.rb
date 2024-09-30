@@ -91,14 +91,8 @@ RSpec.describe Import::BulkImports::Common::Transformers::SourceUserMemberAttrib
         )
       end
 
-      it 'returns placeholder membership hash' do
-        expect(subject.transform(context, data)).to eq(
-          source_user: Import::SourceUser.last,
-          access_level: 30,
-          expires_at: nil,
-          group: entity.group,
-          project: entity.project
-        )
+      it 'retuns nil' do
+        expect(subject.transform(context, data)).to eq(nil)
       end
 
       context 'when importer_user_mapping is disabled' do
@@ -121,32 +115,14 @@ RSpec.describe Import::BulkImports::Common::Transformers::SourceUserMemberAttrib
         expect { subject.transform(context, data) }.not_to change { Import::SourceUser.count }
       end
 
-      it 'returns placeholder membership hash' do
-        expect(subject.transform(context, data)).to eq(
-          source_user: import_source_user,
-          access_level: 30,
-          expires_at: nil,
-          group: entity.group,
-          project: entity.project
-        )
+      it 'retuns nil' do
+        expect(subject.transform(context, data)).to eq(nil)
       end
     end
 
     context 'when data is nil' do
       it 'returns nil' do
         expect(subject.transform(context, nil)).to eq(nil)
-      end
-    end
-
-    context 'when ActiveRecord::RecordNotUnique is raised when creating the source user' do
-      before do
-        allow_next_instance_of(Gitlab::Import::SourceUserMapper) do |mapper|
-          allow(mapper).to receive(:find_or_create_source_user).and_raise(ActiveRecord::RecordNotUnique)
-        end
-      end
-
-      it 'raises BulkImports::RetryPipelineError' do
-        expect { subject.transform(context, data) }.to raise_error { BulkImports::RetryPipelineError }
       end
     end
   end

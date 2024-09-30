@@ -10,37 +10,41 @@ DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-Manage [projects](../user/project/index.md) by using the REST API.
+Interact with [projects](../user/project/index.md) by using the REST API.
 
-Users with:
-
-- Any [default role](../user/permissions.md#roles) on a project can read the project's properties.
-- The Owner or Maintainer role on a project can also edit the project's properties.
+NOTE:
+Users with any [default role](../user/permissions.md#roles) can read project properties with the Projects API. Only users with the Owner or Maintainer role can edit project properties in the UI or with the API.
 
 ## Project visibility level
 
-A project in GitLab can have a visibility level of either:
-
-- Private
-- Internal
-- Public
-
+A project in GitLab can be private, internal, or public.
 The visibility level is determined by the `visibility` field in the project.
 
-For more information, see [Project visibility](../user/public_access.md).
+For details, see [Project visibility](../user/public_access.md).
 
 The fields returned in responses vary based on the [permissions](../user/permissions.md) of the authenticated user.
 
-## Deprecated attributes
+## Removals in API v5
 
-These attributes are deprecated and could be removed in a future version of the REST API.
-Use the alternative attributes instead.
+These attributes are deprecated, and are scheduled to be removed in v5 of the API:
 
-| Deprecated attribute     | Alternative |
-|:-------------------------|:------------|
-| `tag_list`               | `topics` attribute |
-| `marked_for_deletion_at` | `marked_for_deletion_on`. Premium and Ultimate tier only. |
-| `approvals_before_merge` | [Merge request approvals API](merge_request_approvals.md). Premium and Ultimate tier only. |
+- `tag_list`: Use the `topics` attribute instead.
+- `marked_for_deletion_at`: Use the `marked_for_deletion_on` attribute instead.
+  Available only to [GitLab Premium or Ultimate](https://about.gitlab.com/pricing/).
+- `approvals_before_merge`: Use the [Merge request approvals API](merge_request_approvals.md) instead.
+  Available only to [GitLab Premium or Ultimate](https://about.gitlab.com/pricing/).
+
+## Project merge method
+
+The `merge_method` can use these options:
+
+- `merge`: a merge commit is created for every merge, and merging is allowed if
+  no conflicts are present.
+- `rebase_merge`: a merge commit is created for every merge, but merging is only
+  allowed if fast-forward merge is possible. You can make sure that the target
+  branch would build after this merge request builds and merges.
+- `ff`: no merge commits are created and all merges are fast-forwarded. Merging
+  is only allowed if the branch could be fast-forwarded.
 
 ## List all projects
 
@@ -54,43 +58,42 @@ are returned.
 GET /projects
 ```
 
-Supported attributes:
+| Attribute                                      | Type     | Required | Description |
+|------------------------------------------------|----------|----------|-------------|
+| `archived`                                     | boolean  | No       | Limit by archived status. |
+| `id_after`                                     | integer  | No       | Limit results to projects with IDs greater than the specified ID. |
+| `id_before`                                    | integer  | No       | Limit results to projects with IDs less than the specified ID. |
+| `imported`                                     | boolean  | No       | Limit results to projects which were imported from external systems by current user. |
+| `include_hidden`                               | boolean  | No       | Include hidden projects. _(administrators only)_ Premium and Ultimate only. |
+| `include_pending_delete`                       | boolean  | No       | Include projects pending deletion. _(administrators only)_ |
+| `last_activity_after`                          | datetime | No       | Limit results to projects with last activity after specified time. Format: ISO 8601 (`YYYY-MM-DDTHH:MM:SSZ`) |
+| `last_activity_before`                         | datetime | No       | Limit results to projects with last activity before specified time. Format: ISO 8601 (`YYYY-MM-DDTHH:MM:SSZ`) |
+| `membership`                                   | boolean  | No       | Limit by projects that the current user is a member of. |
+| `min_access_level`                             | integer  | No       | Limit by current user minimal [role (`access_level`)](members.md#roles). |
+| `order_by`                                     | string   | No       | Return projects ordered by `id`, `name`, `path`, `created_at`, `updated_at`, `last_activity_at`, or `similarity` fields. `repository_size`, `storage_size`, `packages_size` or `wiki_size` fields are only allowed for administrators. `similarity` is only available when searching and is limited to projects that the current user is a member of. Default is `created_at`. |
+| `owned`                                        | boolean  | No       | Limit by projects explicitly owned by the current user. |
+| `repository_checksum_failed`                   | boolean  | No       | Limit projects where the repository checksum calculation has failed. Premium and Ultimate only. |
+| `repository_storage`                           | string   | No       | Limit results to projects stored on `repository_storage`. _(administrators only)_ |
+| `search_namespaces`                            | boolean  | No       | Include ancestor namespaces when matching search criteria. Default is `false`. |
+| `search`                                       | string   | No       | Return list of projects matching the search criteria. |
+| `simple`                                       | boolean  | No       | Return only limited fields for each project. This operation is a no-op without authentication where only simple fields are returned. |
+| `sort`                                         | string   | No       | Return projects sorted in `asc` or `desc` order. Default is `desc`. |
+| `starred`                                      | boolean  | No       | Limit by projects starred by the current user. |
+| `statistics`                                   | boolean  | No       | Include project statistics. Available only to users with at least the Reporter role. |
+| `topic_id`                                     | integer  | No       | Limit results to projects with the assigned topic given by the topic ID. |
+| `topic`                                        | string   | No       | Comma-separated topic names. Limit results to projects that match all of given topics. See `topics` attribute. |
+| `updated_after`                                | datetime | No       | Limit results to projects last updated after the specified time. Format: ISO 8601 (`YYYY-MM-DDTHH:MM:SSZ`). [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/393979) in GitLab 15.10. For this filter to work, you must also provide `updated_at` as the `order_by` attribute. |
+| `updated_before`                               | datetime | No       | Limit results to projects last updated before the specified time. Format: ISO 8601 (`YYYY-MM-DDTHH:MM:SSZ`). [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/393979) in GitLab 15.10. For this filter to work, you must also provide `updated_at` as the `order_by` attribute. |
+| `visibility`                                   | string   | No       | Limit by visibility `public`, `internal`, or `private`. |
+| `wiki_checksum_failed`                         | boolean  | No       | Limit projects where the wiki checksum calculation has failed. Premium and Ultimate only. |
+| `with_custom_attributes`                       | boolean  | No       | Include [custom attributes](custom_attributes.md) in response. _(administrator only)_ |
+| `with_issues_enabled`                          | boolean  | No       | Limit by enabled issues feature. |
+| `with_merge_requests_enabled`                  | boolean  | No       | Limit by enabled merge requests feature. |
+| `with_programming_language`                    | string   | No       | Limit by projects which use the given programming language. |
+| `marked_for_deletion_on`                       | date     | No       | Filter by date when project was marked for deletion. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/463939) in GitLab 17.1. Premium and Ultimate only. |
 
-| Attribute                     | Type     | Required | Description |
-|:------------------------------|:---------|:---------|:------------|
-| `archived`                    | boolean  | No       | Limit by archived status. |
-| `id_after`                    | integer  | No       | Limit results to projects with IDs greater than the specified ID. |
-| `id_before`                   | integer  | No       | Limit results to projects with IDs less than the specified ID. |
-| `imported`                    | boolean  | No       | Limit results to projects which were imported from external systems by current user. |
-| `include_hidden`              | boolean  | No       | Include hidden projects. _(administrators only)_ Premium and Ultimate only. |
-| `include_pending_delete`      | boolean  | No       | Include projects pending deletion. _(administrators only)_ |
-| `last_activity_after`         | datetime | No       | Limit results to projects with last activity after specified time. Format: ISO 8601 (`YYYY-MM-DDTHH:MM:SSZ`) |
-| `last_activity_before`        | datetime | No       | Limit results to projects with last activity before specified time. Format: ISO 8601 (`YYYY-MM-DDTHH:MM:SSZ`) |
-| `membership`                  | boolean  | No       | Limit by projects that the current user is a member of. |
-| `min_access_level`            | integer  | No       | Limit by current user minimal [role (`access_level`)](members.md#roles). |
-| `order_by`                    | string   | No       | Return projects ordered by `id`, `name`, `path`, `created_at`, `updated_at`, `star_count`, `last_activity_at`, or `similarity` fields. `repository_size`, `storage_size`, `packages_size` or `wiki_size` fields are only allowed for administrators. `similarity` is only available when searching and is limited to projects that the current user is a member of. Default is `created_at`. |
-| `owned`                       | boolean  | No       | Limit by projects explicitly owned by the current user. |
-| `repository_checksum_failed`  | boolean  | No       | Limit projects where the repository checksum calculation has failed. Premium and Ultimate only. |
-| `repository_storage`          | string   | No       | Limit results to projects stored on `repository_storage`. _(administrators only)_ |
-| `search_namespaces`           | boolean  | No       | Include ancestor namespaces when matching search criteria. Default is `false`. |
-| `search`                      | string   | No       | Return list of projects matching the search criteria. |
-| `simple`                      | boolean  | No       | Return only limited fields for each project. This operation is a no-op without authentication where only simple fields are returned. |
-| `sort`                        | string   | No       | Return projects sorted in `asc` or `desc` order. Default is `desc`. |
-| `starred`                     | boolean  | No       | Limit by projects starred by the current user. |
-| `statistics`                  | boolean  | No       | Include project statistics. Available only to users with at least the Reporter role. |
-| `topic_id`                    | integer  | No       | Limit results to projects with the assigned topic given by the topic ID. |
-| `topic`                       | string   | No       | Comma-separated topic names. Limit results to projects that match all of given topics. See `topics` attribute. |
-| `updated_after`               | datetime | No       | Limit results to projects last updated after the specified time. Format: ISO 8601 (`YYYY-MM-DDTHH:MM:SSZ`). [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/393979) in GitLab 15.10. For this filter to work, you must also provide `updated_at` as the `order_by` attribute. |
-| `updated_before`              | datetime | No       | Limit results to projects last updated before the specified time. Format: ISO 8601 (`YYYY-MM-DDTHH:MM:SSZ`). [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/393979) in GitLab 15.10. For this filter to work, you must also provide `updated_at` as the `order_by` attribute. |
-| `visibility`                  | string   | No       | Limit by visibility `public`, `internal`, or `private`. |
-| `wiki_checksum_failed`        | boolean  | No       | Limit projects where the wiki checksum calculation has failed. Premium and Ultimate only. |
-| `with_custom_attributes`      | boolean  | No       | Include [custom attributes](custom_attributes.md) in response. _(administrator only)_ |
-| `with_issues_enabled`         | boolean  | No       | Limit by enabled issues feature. |
-| `with_merge_requests_enabled` | boolean  | No       | Limit by enabled merge requests feature. |
-| `with_programming_language`   | string   | No       | Limit by projects which use the given programming language. |
-| `marked_for_deletion_on`      | date     | No       | Filter by date when project was marked for deletion. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/463939) in GitLab 17.1. Premium and Ultimate only. |
-
-This endpoint supports [keyset pagination](rest/index.md#keyset-based-pagination) for selected `order_by` options.
+This endpoint supports [keyset pagination](rest/index.md#keyset-based-pagination)
+for selected `order_by` options.
 
 When `simple=true` or the user is unauthenticated this returns something like:
 
@@ -143,7 +146,7 @@ Example response:
   }
 ```
 
-When the user is authenticated and `simple` is not set, this endpoint returns something like:
+When the user is authenticated and `simple` is not set this returns something like:
 
 ```json
 [
@@ -290,8 +293,7 @@ When the user is authenticated and `simple` is not set, this endpoint returns so
 ```
 
 NOTE:
-`last_activity_at` is updated based on [project activity](../user/project/working_with_projects.md#view-project-activity)
-and [project events](events.md). `updated_at` is updated whenever the project record is changed in the database.
+`last_activity_at` is updated based on [project activity](../user/project/working_with_projects.md#view-project-activity) and [project events](events.md). `updated_at` is updated whenever the project record is changed in the database.
 
 You can filter by [custom attributes](custom_attributes.md) with:
 
@@ -307,13 +309,14 @@ curl --globoff --request GET "https://gitlab.example.com/api/v4/projects?custom_
 
 ### Pagination limits
 
-You can use [offset-based pagination](rest/index.md#offset-based-pagination) to access
-[up to 50,000 projects](https://gitlab.com/gitlab-org/gitlab/-/issues/34565).
+[Offset-based pagination](rest/index.md#offset-based-pagination)
+is [limited to 50,000 records](https://gitlab.com/gitlab-org/gitlab/-/issues/34565).
+[Keyset pagination](rest/index.md#keyset-based-pagination) is required to retrieve
+projects beyond this limit.
 
-Use [keyset pagination](rest/index.md#keyset-based-pagination) to retrieve projects beyond this limit.
 Keyset pagination supports only `order_by=id`. Other sorting options aren't available.
 
-## List a user's projects
+## List user projects
 
 Get a list of visible projects owned by the given user. When accessed without
 authentication, only public projects are returned.
@@ -332,17 +335,15 @@ for selected `order_by` options.
 GET /users/:user_id/projects
 ```
 
-Supported attributes:
-
 | Attribute                     | Type     | Required | Description |
-|:------------------------------|:---------|:---------|:------------|
+|-------------------------------|----------|----------|-------------|
 | `user_id`                     | string   | Yes      | The ID or username of the user. |
 | `archived`                    | boolean  | No       | Limit by archived status. |
 | `id_after`                    | integer  | No       | Limit results to projects with IDs greater than the specified ID. |
 | `id_before`                   | integer  | No       | Limit results to projects with IDs less than the specified ID. |
 | `membership`                  | boolean  | No       | Limit by projects that the current user is a member of. |
 | `min_access_level`            | integer  | No       | Limit by current user minimal [role (`access_level`)](members.md#roles). |
-| `order_by`                    | string   | No       | Return projects ordered by `id`, `name`, `path`, `created_at`, `updated_at`, `star_count`, or `last_activity_at` fields. Default is `created_at`. |
+| `order_by`                    | string   | No       | Return projects ordered by `id`, `name`, `path`, `created_at`, `updated_at`, or `last_activity_at` fields. Default is `created_at`. |
 | `owned`                       | boolean  | No       | Limit by projects explicitly owned by the current user. |
 | `search`                      | string   | No       | Return list of projects matching the search criteria. |
 | `simple`                      | boolean  | No       | Return only limited fields for each project. Without authentication, this operation is a no-op; only simple fields are returned. |
@@ -356,8 +357,6 @@ Supported attributes:
 | `with_issues_enabled`         | boolean  | No       | Limit by enabled issues feature. |
 | `with_merge_requests_enabled` | boolean  | No       | Limit by enabled merge requests feature. |
 | `with_programming_language`   | string   | No       | Limit by projects which use the given programming language. |
-
-Example response:
 
 ```json
 [
@@ -446,7 +445,7 @@ Example response:
     "merge_commit_template": null,
     "squash_commit_template": null,
     "issue_branch_template": "gitlab/%{id}-%{title}",
-    "marked_for_deletion_at": "2020-04-03", // Deprecated in favor of marked_for_deletion_on. Planned for removal in a future version of the REST API.
+    "marked_for_deletion_at": "2020-04-03", // Deprecated and will be removed in API v5 in favor of marked_for_deletion_on
     "marked_for_deletion_on": "2020-04-03",
     "statistics": {
       "commit_count": 37,
@@ -618,16 +617,12 @@ Get a list of visible projects a given user has contributed to.
 GET /users/:user_id/contributed_projects
 ```
 
-Supported attributes:
-
 | Attribute  | Type    | Required | Description |
-|:-----------|:--------|:---------|:------------|
+|------------|---------|----------|-------------|
 | `user_id`  | string  | Yes      | The ID or username of the user. |
-| `order_by` | string  | No       | Return projects ordered by `id`, `name`, `path`, `created_at`, `updated_at`, `star_count`, or `last_activity_at` fields. Default is `created_at`. |
+| `order_by` | string  | No       | Return projects ordered by `id`, `name`, `path`, `created_at`, `updated_at`, or `last_activity_at` fields. Default is `created_at`. |
 | `simple`   | boolean | No       | Return only limited fields for each project. Without authentication, this operation is a no-op; only simple fields are returned. |
 | `sort`     | string  | No       | Return projects sorted in `asc` or `desc` order. Default is `desc`. |
-
-Example request:
 
 ```shell
 curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/users/5/contributed_projects"
@@ -867,15 +862,13 @@ authentication, only public projects are returned.
 GET /users/:user_id/starred_projects
 ```
 
-Supported attributes:
-
 | Attribute                     | Type     | Required | Description |
-|:------------------------------|:---------|:---------|:------------|
+|-------------------------------|----------|----------|-------------|
 | `user_id`                     | string   | Yes      | The ID or username of the user. |
 | `archived`                    | boolean  | No       | Limit by archived status. |
 | `membership`                  | boolean  | No       | Limit by projects that the current user is a member of. |
 | `min_access_level`            | integer  | No       | Limit by current user minimal [role (`access_level`)](members.md#roles). |
-| `order_by`                    | string   | No       | Return projects ordered by `id`, `name`, `path`, `created_at`, `updated_at`, `star_count`, or `last_activity_at` fields. Default is `created_at`. |
+| `order_by`                    | string   | No       | Return projects ordered by `id`, `name`, `path`, `created_at`, `updated_at`, or `last_activity_at` fields. Default is `created_at`. |
 | `owned`                       | boolean  | No       | Limit by projects explicitly owned by the current user. |
 | `search`                      | string   | No       | Return list of projects matching the search criteria. |
 | `simple`                      | boolean  | No       | Return only limited fields for each project. Without authentication, this operation is a no-op; only simple fields are returned. |
@@ -888,8 +881,6 @@ Supported attributes:
 | `with_custom_attributes`      | boolean  | No       | Include [custom attributes](custom_attributes.md) in response. _(administrator only)_ |
 | `with_issues_enabled`         | boolean  | No       | Limit by enabled issues feature. |
 | `with_merge_requests_enabled` | boolean  | No       | Limit by enabled merge requests feature. |
-
-Example request:
 
 ```shell
 curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/users/5/starred_projects"
@@ -1120,7 +1111,7 @@ Example response:
 ]
 ```
 
-## Get a single project
+## Get single project
 
 Get a specific project. This endpoint can be accessed without authentication if
 the project is publicly accessible.
@@ -1129,16 +1120,12 @@ the project is publicly accessible.
 GET /projects/:id
 ```
 
-Supported attributes:
-
 | Attribute                | Type              | Required | Description |
-|:-------------------------|:------------------|:---------|:------------|
+|--------------------------|-------------------|----------|-------------|
 | `id`                     | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
 | `license`                | boolean           | No       | Include project license data. |
 | `statistics`             | boolean           | No       | Include project statistics. Available only to users with at least the Reporter role. |
 | `with_custom_attributes` | boolean           | No       | Include [custom attributes](custom_attributes.md) in response. _(administrators only)_ |
-
-Example response:
 
 ```json
 {
@@ -1282,7 +1269,7 @@ Example response:
   "merge_commit_template": null,
   "squash_commit_template": null,
   "issue_branch_template": "gitlab/%{id}-%{title}",
-  "marked_for_deletion_at": "2020-04-03", // Deprecated in favor of marked_for_deletion_on. Planned for removal in a future version of the REST API.
+  "marked_for_deletion_at": "2020-04-03", // Deprecated and will be removed in API v5 in favor of marked_for_deletion_on
   "marked_for_deletion_on": "2020-04-03",
   "compliance_frameworks": [ "sox" ],
   "warn_about_potentially_unwanted_characters": true,
@@ -1399,7 +1386,7 @@ can also see the `issues_template` and `merge_requests_template` parameters for 
 }
 ```
 
-## Get a project's users
+## Get project users
 
 Get the users list of a project.
 
@@ -1407,15 +1394,11 @@ Get the users list of a project.
 GET /projects/:id/users
 ```
 
-Supported attributes:
-
 | Attribute    | Type              | Required | Description |
-|:-------------|:------------------|:---------|:------------|
+|--------------|-------------------|----------|-------------|
 | `id`         | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
 | `search`     | string            | No       | Search for specific users. |
 | `skip_users` | integer array     | No       | Filter out users with the specified IDs. |
-
-Example response:
 
 ```json
 [
@@ -1446,18 +1429,14 @@ Get a list of ancestor groups for this project.
 GET /projects/:id/groups
 ```
 
-Supported attributes:
-
 | Attribute                 | Type              | Required | Description |
-|:--------------------------|:------------------|:---------|:------------|
+|---------------------------|-------------------|----------|-------------|
 | `id`                      | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
 | `search`                  | string            | No       | Search for specific groups. |
 | `shared_min_access_level` | integer           | No       | Limit to shared groups with at least this [role (`access_level`)](members.md#roles). |
 | `shared_visible_only`     | boolean           | No       | Limit to shared groups user has access to. |
 | `skip_groups`             | array of integers | No       | Skip the group IDs passed. |
 | `with_shared`             | boolean           | No       | Include projects shared with this group. Default is `false`. |
-
-Example response:
 
 ```json
 [
@@ -1488,14 +1467,10 @@ Get a list of groups that can be shared with a project
 GET /projects/:id/share_locations
 ```
 
-Supported attributes:
-
 | Attribute | Type              | Required | Description |
-|:----------|:------------------|:---------|:------------|
+|-----------|-------------------|----------|-------------|
 | `id`      | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
 | `search`  | string            | No       | Search for specific groups. |
-
-Example response:
 
 ```json
 [
@@ -1518,25 +1493,39 @@ Example response:
 ]
 ```
 
-## Create a project
+## Get project events
+
+Refer to the [Events API documentation](events.md#list-a-projects-visible-events).
+
+## Create project
 
 > - `operations_access_level` [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/385798) in GitLab 16.0.
 > - `model_registry_access_level` [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/412734) in GitLab 16.7.
 
 Creates a new project owned by the authenticated user.
 
-If your HTTP repository isn't publicly accessible, add authentication information to the URL
-`https://username:password@gitlab.company.com/group/project.git`, where `password` is a public access key with the `api`
-scope enabled.
+If your HTTP repository isn't publicly accessible, add authentication information
+to the URL `https://username:password@gitlab.company.com/group/project.git`,
+where `password` is a public access key with the `api` scope enabled.
 
 ```plaintext
 POST /projects
 ```
 
-Supported general project attributes:
+Example request:
+
+```shell
+curl --request POST --header "PRIVATE-TOKEN: <your-token>" \
+     --header "Content-Type: application/json" --data '{
+        "name": "new_project", "description": "New Project", "path": "new_project",
+        "namespace_id": "42", "initialize_with_readme": "true"}' \
+     --url "https://gitlab.example.com/api/v4/projects/"
+```
+
+General project attributes:
 
 | Attribute                                          | Type    | Required                       | Description |
-|:---------------------------------------------------|:--------|:-------------------------------|:------------|
+|----------------------------------------------------|---------|--------------------------------|-------------|
 | `name`                                             | string  | Yes (if `path` isn't provided) | The name of the new project. Equals path if not provided. |
 | `path`                                             | string  | Yes (if `name` isn't provided) | Repository name for new project. Generated based on name if not provided (generated as lowercase with dashes). The path must not start or end with a special character and must not contain consecutive special characters. |
 | `allow_merge_on_skipped_pipeline`                  | boolean | No                             | Set whether or not merge requests can be merged with skipped jobs. |
@@ -1563,7 +1552,7 @@ Supported general project attributes:
 | `issues_enabled`                                   | boolean | No                             | _(Deprecated)_ Enable issues for this project. Use `issues_access_level` instead. |
 | `jobs_enabled`                                     | boolean | No                             | _(Deprecated)_ Enable jobs for this project. Use `builds_access_level` instead. |
 | `lfs_enabled`                                      | boolean | No                             | Enable LFS. |
-| `merge_method`                                     | string  | No                             | Set the project's [merge method](../user/project/merge_requests/methods/index.md). Can be `merge` (merge commit), `rebase_merge` (merge commit with semi-linear history), or `ff` (fast-forward merge). |
+| `merge_method`                                     | string  | No                             | Set the [merge method](#project-merge-method) used. |
 | `merge_pipelines_enabled`                          | boolean | No                             | Enable or disable merged results pipelines. |
 | `merge_requests_enabled`                           | boolean | No                             | _(Deprecated)_ Enable merge requests for this project. Use `merge_requests_access_level` instead. |
 | `merge_trains_enabled`                             | boolean | No                             | Enable or disable merge trains. |
@@ -1586,9 +1575,9 @@ Supported general project attributes:
 | `show_default_award_emojis`                        | boolean | No                             | Show default emoji reactions. |
 | `snippets_enabled`                                 | boolean | No                             | _(Deprecated)_ Enable snippets for this project. Use `snippets_access_level` instead. |
 | `squash_option`                                    | string  | No                             | One of `never`, `always`, `default_on`, or `default_off`. |
-| `tag_list`                                         | array   | No                             | The list of tags for a project; put array of tags, that should be finally assigned to a project. [Deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/328226) in GitLab 14.0. Use `topics` instead. |
+| `tag_list`                                         | array   | No                             | _([Deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/328226) in GitLab 14.0)_ The list of tags for a project; put array of tags, that should be finally assigned to a project. Use `topics` instead. |
 | `template_name`                                    | string  | No                             | When used without `use_custom_template`, name of a [built-in project template](../user/project/index.md#create-a-project-from-a-built-in-template). When used with `use_custom_template`, name of a custom project template. |
-| `template_project_id`                              | integer | No                             | When used with `use_custom_template`, project ID of a custom project template. Using a project ID is preferable to using `template_name` because `template_name` can be ambiguous. Premium and Ultimate only. |
+| `template_project_id`                              | integer | No                             | When used with `use_custom_template`, project ID of a custom project template. Using a project ID is preferable to using `template_name` since `template_name` may be ambiguous. Premium and Ultimate only. |
 | `topics`                                           | array   | No                             | The list of topics for a project; put array of topics, that should be finally assigned to a project. |
 | `use_custom_template`                              | boolean | No                             | Use either custom [instance](../administration/custom_project_templates.md) or [group](../user/group/custom_project_templates.md) (with `group_with_project_templates_id`) project template. Premium and Ultimate only. |
 | `visibility`                                       | string  | No                             | See [project visibility level](#project-visibility-level). |
@@ -1603,7 +1592,7 @@ settings with access control options can be one of:
 - `enabled`: Enable and set the feature to **Everyone with access**.
 
 | Attribute                              | Type   | Required | Description |
-|:---------------------------------------|:-------|:---------|:------------|
+|----------------------------------------|--------|----------|-------------|
 | `analytics_access_level`               | string | No       | Set visibility of [analytics](../user/analytics/index.md). |
 | `builds_access_level`                  | string | No       | Set visibility of [pipelines](../ci/pipelines/settings.md#change-which-users-can-view-your-pipelines). |
 | `container_registry_access_level`      | string | No       | Set visibility of [container registry](../user/packages/container_registry/index.md#change-visibility-of-the-container-registry). |
@@ -1624,39 +1613,25 @@ settings with access control options can be one of:
 | `snippets_access_level`                | string | No       | Set visibility of [snippets](../user/snippets.md#change-default-visibility-of-snippets). |
 | `wiki_access_level`                    | string | No       | Set visibility of [wiki](../user/project/wiki/index.md#enable-or-disable-a-project-wiki). |
 
-Example request:
-
-```shell
-curl --request POST --header "PRIVATE-TOKEN: <your-token>" \
-     --header "Content-Type: application/json" --data '{
-        "name": "new_project", "description": "New Project", "path": "new_project",
-        "namespace_id": "42", "initialize_with_readme": "true"}' \
-     --url "https://gitlab.example.com/api/v4/projects/"
-```
-
-## Create a project for a user
+## Create project for user
 
 > - `operations_access_level` [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/385798) in GitLab 16.0.
 > - `model_registry_access_level` [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/412734) in GitLab 16.7.
 
-Create a project for a user.
+Creates a new project owned by the specified user. Available only for administrators.
 
-Prerequisites:
-
-- You must be an administrator.
-
-If your HTTP repository isn't publicly accessible, add authentication information to the URL. For example,
-`https://username:password@gitlab.company.com/group/project.git` where `password` is a public access key with the `api`
-scope enabled.
+If your HTTP repository isn't publicly accessible, add authentication information
+to the URL `https://username:password@gitlab.company.com/group/project.git`,
+where `password` is a public access key with the `api` scope enabled.
 
 ```plaintext
 POST /projects/user/:user_id
 ```
 
-Supported general project attributes:
+General project attributes:
 
 | Attribute                                          | Type    | Required | Description |
-|:---------------------------------------------------|:--------|:---------|:------------|
+|----------------------------------------------------|---------|----------|-------------|
 | `name`                                             | string  | Yes      | The name of the new project. |
 | `user_id`                                          | integer | Yes      | The user ID of the project owner. |
 | `allow_merge_on_skipped_pipeline`                  | boolean | No       | Set whether or not merge requests can be merged with skipped jobs. |
@@ -1685,7 +1660,7 @@ Supported general project attributes:
 | `jobs_enabled`                                     | boolean | No       | _(Deprecated)_ Enable jobs for this project. Use `builds_access_level` instead. |
 | `lfs_enabled`                                      | boolean | No       | Enable LFS. |
 | `merge_commit_template`                            | string  | No       | [Template](../user/project/merge_requests/commit_templates.md) used to create merge commit message in merge requests. |
-| `merge_method`                                     | string  | No       | Set the project's [merge method](../user/project/merge_requests/methods/index.md). Can be `merge` (merge commit), `rebase_merge` (merge commit with semi-linear history), or `ff` (fast-forward merge). |
+| `merge_method`                                     | string  | No       | Set the [merge method](#project-merge-method) used. |
 | `merge_requests_enabled`                           | boolean | No       | _(Deprecated)_ Enable merge requests for this project. Use `merge_requests_access_level` instead. |
 | `mirror_trigger_builds`                            | boolean | No       | Pull mirroring triggers builds. Premium and Ultimate only. |
 | `mirror`                                           | boolean | No       | Enables pull mirroring in a project. Premium and Ultimate only. |
@@ -1725,7 +1700,7 @@ settings with access control options can be one of:
 - `enabled`: Enable and set the feature to **Everyone with access**.
 
 | Attribute                              | Type   | Required | Description |
-|:---------------------------------------|:-------|:---------|:------------|
+|----------------------------------------|--------|----------|-------------|
 | `analytics_access_level`               | string | No       | Set visibility of [analytics](../user/analytics/index.md). |
 | `builds_access_level`                  | string | No       | Set visibility of [pipelines](../ci/pipelines/settings.md#change-which-users-can-view-your-pipelines). |
 | `container_registry_access_level`      | string | No       | Set visibility of [container registry](../user/packages/container_registry/index.md#change-visibility-of-the-container-registry). |
@@ -1746,12 +1721,12 @@ settings with access control options can be one of:
 | `snippets_access_level`                | string | No       | Set visibility of [snippets](../user/snippets.md#change-default-visibility-of-snippets). |
 | `wiki_access_level`                    | string | No       | Set visibility of [wiki](../user/project/wiki/index.md#enable-or-disable-a-project-wiki). |
 
-## Edit a project
+## Edit project
 
 > - `operations_access_level` [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/385798) in GitLab 16.0.
 > - `model_registry_access_level` [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/412734) in GitLab 16.7.
 
-Update an existing project.
+Updates an existing project.
 
 If your HTTP repository isn't publicly accessible, add authentication information
 to the URL `https://username:password@gitlab.company.com/group/project.git`,
@@ -1761,10 +1736,19 @@ where `password` is a public access key with the `api` scope enabled.
 PUT /projects/:id
 ```
 
-Supported general project attributes:
+For example, to toggle the setting for
+[shared runners on a GitLab.com project](../ci/runners/index.md):
+
+```shell
+curl --request PUT --header "PRIVATE-TOKEN: <your-token>" \
+     --url "https://gitlab.com/api/v4/projects/<your-project-ID>" \
+     --data "shared_runners_enabled=true" # to turn off: "shared_runners_enabled=false"
+```
+
+General project attributes:
 
 | Attribute                                          | Type              | Required | Description |
-|:---------------------------------------------------|:------------------|:---------|:------------|
+|----------------------------------------------------|-------------------|----------|-------------|
 | `id`                                               | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
 | `allow_merge_on_skipped_pipeline`                  | boolean           | No       | Set whether or not merge requests can be merged with skipped jobs. |
 | `allow_pipeline_trigger_approve_deployment`        | boolean           | No       | Set whether or not a pipeline triggerer is allowed to approve deployments. Premium and Ultimate only. |
@@ -1784,8 +1768,8 @@ Supported general project attributes:
 | `ci_allow_fork_pipelines_to_run_in_parent_project` | boolean           | No       | Enable or disable [running pipelines in the parent project for merge requests from forks](../ci/pipelines/merge_request_pipelines.md#run-pipelines-in-the-parent-project). _([Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/325189) in GitLab 15.3.)_ |
 | `ci_separated_caches`                              | boolean           | No       | Set whether or not caches should be [separated](../ci/caching/index.md#cache-key-names) by branch protection status. |
 | `ci_restrict_pipeline_cancellation_role`           | string            | No       | Set the [role required to cancel a pipeline or job](../ci/pipelines/settings.md#restrict-roles-that-can-cancel-pipelines-or-jobs). One of `developer`, `maintainer`, or `no_one`. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/429921) in GitLab 16.8. Premium and Ultimate only. |
-| `ci_pipeline_variables_minimum_override_role`      | string            | No       | When `restrict_user_defined_variables` is enabled, you can specify which role can override variables. One of `owner`, `maintainer`, `developer` or `no_one_allowed`. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/440338) in GitLab 17.1. |
-| `ci_push_repository_for_job_token_allowed`         | boolean           | No       | Enable or disable the ability to push to the project repository using job token. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/389060) in GitLab 17.2. |
+| `ci_pipeline_variables_minimum_override_role`           | string            | No       | When `restrict_user_defined_variables` is enabled, you can specify which role can override variables. One of `owner`, `maintainer`, `developer` or `no_one_allowed`. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/440338) in GitLab 17.1. |
+| `ci_push_repository_for_job_token_allowed` | boolean           | No       | Enable or disable the ability to push to the project repository using job token. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/389060) in GitLab 17.2. |
 | `container_expiration_policy_attributes`           | hash              | No       | Update the image cleanup policy for this project. Accepts: `cadence` (string), `keep_n` (integer), `older_than` (string), `name_regex` (string), `name_regex_delete` (string), `name_regex_keep` (string), `enabled` (boolean). |
 | `container_registry_enabled`                       | boolean           | No       | _(Deprecated)_ Enable container registry for this project. Use `container_registry_access_level` instead. |
 | `default_branch`                                   | string            | No       | The [default branch](../user/project/repository/branches/default.md) name. |
@@ -1802,7 +1786,7 @@ Supported general project attributes:
 | `keep_latest_artifact`                             | boolean           | No       | Disable or enable the ability to keep the latest artifact for this project. |
 | `lfs_enabled`                                      | boolean           | No       | Enable LFS. |
 | `merge_commit_template`                            | string            | No       | [Template](../user/project/merge_requests/commit_templates.md) used to create merge commit message in merge requests. |
-| `merge_method`                                     | string            | No       | Set the project's [merge method](../user/project/merge_requests/methods/index.md). Can be `merge` (merge commit), `rebase_merge` (merge commit with semi-linear history), or `ff` (fast-forward merge). |
+| `merge_method`                                     | string            | No       | Set the [merge method](#project-merge-method) used. |
 | `merge_pipelines_enabled`                          | boolean           | No       | Enable or disable merged results pipelines. |
 | `merge_requests_enabled`                           | boolean           | No       | _(Deprecated)_ Enable merge requests for this project. Use `merge_requests_access_level` instead. |
 | `merge_requests_template`                          | string            | No       | Default description for merge requests. Description is parsed with GitLab Flavored Markdown. See [Templates for issues and merge requests](#templates-for-issues-and-merge-requests). Premium and Ultimate only. |
@@ -1841,14 +1825,6 @@ Supported general project attributes:
 | `warn_about_potentially_unwanted_characters`       | boolean           | No       | Enable warnings about usage of potentially unwanted characters in this project. |
 | `wiki_enabled`                                     | boolean           | No       | _(Deprecated)_ Enable wiki for this project. Use `wiki_access_level` instead. |
 
-For example, to toggle the setting for [shared runners on a GitLab.com project](../ci/runners/index.md):
-
-```shell
-curl --request PUT --header "PRIVATE-TOKEN: <your-token>" \
-     --url "https://gitlab.com/api/v4/projects/<your-project-ID>" \
-     --data "shared_runners_enabled=true" # to turn off: "shared_runners_enabled=false"
-```
-
 [Project feature visibility](../user/public_access.md#change-the-visibility-of-individual-features-in-a-project)
 settings with access control options can be one of:
 
@@ -1856,10 +1832,8 @@ settings with access control options can be one of:
 - `private`: Enable and set the feature to **Only project members**.
 - `enabled`: Enable and set the feature to **Everyone with access**.
 
-Supported project visibility attributes:
-
 | Attribute                              | Type   | Required | Description |
-|:---------------------------------------|:-------|:---------|:------------|
+|----------------------------------------|--------|----------|-------------|
 | `analytics_access_level`               | string | No       | Set visibility of [analytics](../user/analytics/index.md). |
 | `builds_access_level`                  | string | No       | Set visibility of [pipelines](../ci/pipelines/settings.md#change-which-users-can-view-your-pipelines). |
 | `container_registry_access_level`      | string | No       | Set visibility of [container registry](../user/packages/container_registry/index.md#change-visibility-of-the-container-registry). |
@@ -1880,13 +1854,9 @@ Supported project visibility attributes:
 | `snippets_access_level`                | string | No       | Set visibility of [snippets](../user/snippets.md#change-default-visibility-of-snippets). |
 | `wiki_access_level`                    | string | No       | Set visibility of [wiki](../user/project/wiki/index.md#enable-or-disable-a-project-wiki). |
 
-## Fork a project
+## Fork project
 
-Fork a project into your personal namespace or the namespace provided.
-
-Prerequisites:
-
-- You must be authenticated.
+Forks a project into the user namespace of the authenticated user or the one provided.
 
 The forking operation for a project is asynchronous and is completed in a
 background job. The request returns immediately. To determine whether the
@@ -1897,7 +1867,7 @@ POST /projects/:id/fork
 ```
 
 | Attribute                | Type              | Required | Description |
-|:-------------------------|:------------------|:---------|:------------|
+|--------------------------|-------------------|----------|-------------|
 | `id`                     | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
 | `branches`               | string            | No       | Branches to fork (empty for all branches). |
 | `description`            | string            | No       | The description assigned to the resultant project after forking. |
@@ -1911,21 +1881,20 @@ POST /projects/:id/fork
 
 ## List forks of a project
 
-List the projects accessible to you that have an established forked relationship with the specified project.
+List the projects accessible to the calling user that have an established,
+forked relationship with the specified project
 
 ```plaintext
 GET /projects/:id/forks
 ```
 
-Supported attributes:
-
 | Attribute                     | Type              | Required | Description |
-|:------------------------------|:------------------|:---------|:------------|
+|-------------------------------|-------------------|----------|-------------|
 | `id`                          | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
 | `archived`                    | boolean           | No       | Limit by archived status. |
 | `membership`                  | boolean           | No       | Limit by projects that the current user is a member of. |
 | `min_access_level`            | integer           | No       | Limit by current user minimal [role (`access_level`)](members.md#roles). |
-| `order_by`                    | string            | No       | Return projects ordered by `id`, `name`, `path`, `created_at`, `updated_at`, `star_count`, or `last_activity_at` fields. Default is `created_at`. |
+| `order_by`                    | string            | No       | Return projects ordered by `id`, `name`, `path`, `created_at`, `updated_at`, or `last_activity_at` fields. Default is `created_at`. |
 | `owned`                       | boolean           | No       | Limit by projects explicitly owned by the current user. |
 | `search`                      | string            | No       | Return list of projects matching the search criteria. |
 | `simple`                      | boolean           | No       | Return only limited fields for each project. Without authentication, this operation is a no-op; only simple fields are returned. |
@@ -1938,8 +1907,6 @@ Supported attributes:
 | `with_custom_attributes`      | boolean           | No       | Include [custom attributes](custom_attributes.md) in response. _(administrators only)_ |
 | `with_issues_enabled`         | boolean           | No       | Limit by enabled issues feature. |
 | `with_merge_requests_enabled` | boolean           | No       | Limit by enabled merge requests feature. |
-
-Example request:
 
 ```shell
 curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/5/forks"
@@ -2030,58 +1997,18 @@ Example responses:
 ]
 ```
 
-## Create a fork relationship between projects
-
-Create a fork relationship between projects.
-
-Prerequisites:
-
-- You must be an administrator or be assigned the Owner role on the project.
-
-```plaintext
-POST /projects/:id/fork/:forked_from_id
-```
-
-Supported attributes:
-
-| Attribute        | Type              | Required | Description |
-|:-----------------|:------------------|:---------|:------------|
-| `forked_from_id` | ID                | Yes      | The ID of the project that was forked from. |
-| `id`             | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
-
-## Delete a fork relationship between projects
-
-Delete a fork relationship between projects.
-
-Prerequisites:
-
-- You must be an administrator or be assigned the Owner role on the project.
-
-```plaintext
-DELETE /projects/:id/fork
-```
-
-Supported attributes:
-
-| Attribute | Type              | Required | Description |
-|:----------|:------------------|:---------|:------------|
-| `id`      | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
-
 ## Star a project
 
-Star a project.
+Stars a given project. Returns status code `304` if the project is already
+starred.
 
 ```plaintext
 POST /projects/:id/star
 ```
 
-Supported attributes:
-
 | Attribute | Type              | Required | Description |
-|:----------|:------------------|:---------|:------------|
+|-----------|-------------------|----------|-------------|
 | `id`      | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
-
-Example request:
 
 ```shell
 curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/5/star"
@@ -2178,23 +2105,17 @@ Example response:
 }
 ```
 
-Returns status code `304` if the project is already starred.
-
 ## Unstar a project
 
-Unstar a project.
+Unstars a given project. Returns status code `304` if the project is not starred.
 
 ```plaintext
 POST /projects/:id/unstar
 ```
 
-Supported attributes:
-
-| Attribute | Type              | Required | Description |
-|:----------|:------------------|:---------|:------------|
-| `id`      | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
-
-Example request:
+| Attribute | Type           | Required               | Description |
+|-----------|----------------|------------------------|-------------|
+| `id`      | integer or string | Yes | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
 
 ```shell
 curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/5/unstar"
@@ -2291,24 +2212,18 @@ Example response:
 }
 ```
 
-Returns status code `304` if the project is not starred.
+## List starrers of a project
 
-## List users who starred a project
-
-List the users who starred a project.
+List the users who starred the specified project.
 
 ```plaintext
 GET /projects/:id/starrers
 ```
 
-Supported attributes:
-
-| Attribute | Type              | Required | Description |
-|:----------|:------------------|:---------|:------------|
-| `id`      | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
-| `search`  | string            | No       | Search for specific users. |
-
-Example request:
+| Attribute | Type           | Required               | Description |
+|-----------|----------------|------------------------|-------------|
+| `id`      | integer or string | Yes | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
+| `search`  | string         | No | Search for specific users. |
 
 ```shell
 curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/5/starrers"
@@ -2343,60 +2258,17 @@ Example responses:
 ]
 ```
 
-## List a project's invited groups
+## Languages
 
-Get a list of invited groups in a project. When accessed without authentication, only public invited groups are returned.
-This endpoint is rate-limited to 60 requests per minute per:
-
-- User for authenticated users.
-- IP address for unauthenticated users.
-
-By default, this request returns 20 results at a time because the API results [are paginated](rest/index.md#pagination).
-
-```plaintext
-GET /projects/:id/invited_groups
-```
-
-Supported attributes:
-
-| Attribute                | Type             | Required | Description |
-|:-------------------------|:-----------------|:---------|:------------|
-| `id`                     | integer/string   | yes      | The ID or [URL-encoded path of the group](rest/index.md#namespaced-path-encoding) |
-| `search`                 | string           | no       | Return the list of authorized groups matching the search criteria |
-| `min_access_level`       | integer          | no       | Limit to groups where current user has at least the specified [role (`access_level`)](members.md#roles) |
-| `relation`               | array of strings | no       | Filter the groups by relation (direct or inherited) |
-| `with_custom_attributes` | boolean          | no       | Include [custom attributes](custom_attributes.md) in response (administrators only) |
-
-Example response:
-
-```json
-[
-  {
-    "id": 35,
-    "web_url": "https://gitlab.example.com/groups/twitter",
-    "name": "Twitter",
-    "avatar_url": null,
-    "full_name": "Twitter",
-    "full_path": "twitter"
-  }
-]
-```
-
-## Get a list of programming languages used in a project
-
-Get the list and usage percentage of programming languages used in a project.
+Get languages used in a project with percentage value.
 
 ```plaintext
 GET /projects/:id/languages
 ```
 
-Supported attributes:
-
 | Attribute | Type              | Required | Description |
-|:----------|:------------------|:---------|:------------|
+|-----------|-------------------|----------|-------------|
 | `id`      | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
-
-Example request:
 
 ```shell
 curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/5/languages"
@@ -2415,25 +2287,17 @@ Example response:
 
 ## Archive a project
 
-Archive a project.
-
-Prerequisites:
-
-- You must be an administrator or be assigned the Owner role on the project.
-
-This endpoint is idempotent. Archiving an already-archived project does not change the project.
+Archives the project if the user is either an administrator or the owner of this
+project. This action is idempotent, thus archiving an already archived project
+does not change the project.
 
 ```plaintext
 POST /projects/:id/archive
 ```
 
-Supported attributes:
-
 | Attribute | Type              | Required | Description |
-|:----------|:------------------|:---------|:------------|
+|-----------|-------------------|----------|-------------|
 | `id`      | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
-
-Example request:
 
 ```shell
 curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/5/archive"
@@ -2557,25 +2421,17 @@ Example response:
 
 ## Unarchive a project
 
-Unarchive a project.
-
-Prerequisites:
-
-- You must be an administrator or be assigned the Owner role on the project.
-
-This endpoint is idempotent. Unarchiving a project that isn't archived doesn't change the project.
+Unarchives the project if the user is either an administrator or the owner of
+this project. This action is idempotent, thus unarchiving a non-archived project
+doesn't change the project.
 
 ```plaintext
 POST /projects/:id/unarchive
 ```
 
-Supported attributes:
-
 | Attribute | Type              | Required | Description |
-|:----------|:------------------|:---------|:------------|
+|-----------|-------------------|----------|-------------|
 | `id`      | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
-
-Example request:
 
 ```shell
 curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/5/unarchive"
@@ -2697,69 +2553,198 @@ Example response:
 }
 ```
 
-## Delete a project
+## Delete project
 
-Delete a project. This endpoint:
+This endpoint:
 
-- Deletes a project including all associated resources, including issues and merge requests.
+- Deletes a project including all associated resources (including issues and
+  merge requests).
 - On [Premium or Ultimate](https://about.gitlab.com/pricing/) tiers,
   [delayed project deletion](../user/project/working_with_projects.md#delayed-project-deletion)
   is applied if enabled.
 - From [GitLab 15.11](https://gitlab.com/gitlab-org/gitlab/-/issues/396500) on
-  [Premium or Ultimate](https://about.gitlab.com/pricing/) tiers, deletes a project immediately if:
-  - The project is already marked for deletion.
-  - The `permanently_remove` and `full_path` parameters are passed.
+  [Premium or Ultimate](https://about.gitlab.com/pricing/) tiers, deletes a project immediately if the project is already
+  marked for deletion, and the `permanently_remove` and `full_path` parameters are passed.
 - From [GitLab 16.0](https://gitlab.com/gitlab-org/gitlab/-/issues/220382) on
   [Premium or Ultimate](https://about.gitlab.com/pricing/) tiers, delayed project deletion is enabled by default.
   The deletion happens after the number of days specified in the
   [default deletion delay](../administration/settings/visibility_and_access_controls.md#deletion-protection).
 
 WARNING:
-The option to delete projects immediately from deletion protection settings in the **Admin** area was
-[deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/389557) in GitLab 15.9 and removed in GitLab 16.0.
+The option to delete projects immediately from deletion protection settings in the **Admin** area was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/389557) in GitLab 15.9 and removed in GitLab 16.0.
 
 ```plaintext
 DELETE /projects/:id
 ```
 
-Supported attributes:
+| Attribute                              | Type              | Required | Description |
+|----------------------------------------|-------------------|----------|-------------|
+| `id`                                   | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
+| `full_path`                            | string            | no       | Full path of project to use with `permanently_remove`. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/396500) in GitLab 15.11. To find the project path, use `path_with_namespace` from [get single project](projects.md#get-single-project). Premium and Ultimate only. |
+| `permanently_remove`                   | boolean/string    | no       | Immediately deletes a project if it is marked for deletion. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/396500) in GitLab 15.11. Premium and Ultimate only. |
 
-| Attribute            | Type              | Required | Description |
-|:---------------------|:------------------|:---------|:------------|
-| `id`                 | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
-| `full_path`          | string            | no       | Full path of project to use with `permanently_remove`. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/396500) in GitLab 15.11. To find the project path, use `path_with_namespace` from [get single project](projects.md#get-a-single-project). Premium and Ultimate only. |
-| `permanently_remove` | boolean/string    | no       | Immediately deletes a project if it is marked for deletion. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/396500) in GitLab 15.11. Premium and Ultimate only. |
-
-## Restore a project that is marked for deletion
+## Restore project marked for deletion
 
 DETAILS:
 **Tier:** Premium, Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-Restore a project that is marked for deletion.
+Restores project marked for deletion.
 
 ```plaintext
 POST /projects/:id/restore
 ```
 
-Supported attributes:
+| Attribute | Type              | Required | Description |
+|-----------|-------------------|----------|-------------|
+| `id`      | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
+
+## Markdown uploads
+
+Markdown uploads are files uploaded to a project that can be referenced in Markdown text in an issue, merge request, snippet, or wiki page.
+
+### Upload a file
+
+> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/112450) in GitLab 15.10. Feature flag `enforce_max_attachment_size_upload_api` removed.
+> - `full_path` response attribute pattern [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/150939) in GitLab 17.1.
+> - `id` attribute [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/161160) in GitLab 17.3.
+
+Uploads a file to the specified project to be used in an issue or merge request
+description, or a comment.
+
+```plaintext
+POST /projects/:id/uploads
+```
 
 | Attribute | Type              | Required | Description |
-|:----------|:------------------|:---------|:------------|
+|-----------|-------------------|----------|-------------|
+| `file`    | string            | Yes      | The file to be uploaded. |
 | `id`      | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
+
+To upload a file from your file system, use the `--form` argument. This causes
+cURL to post data using the header `Content-Type: multipart/form-data`. The
+`file=` parameter must point to a file on your file system and be preceded by
+`@`. For example:
+
+```shell
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" \
+     --form "file=@dk.png" "https://gitlab.example.com/api/v4/projects/5/uploads"
+```
+
+Returned object:
+
+```json
+{
+  "id": 5,
+  "alt": "dk",
+  "url": "/uploads/66dbcd21ec5d24ed6ea225176098d52b/dk.png",
+  "full_path": "/-/project/1234/uploads/66dbcd21ec5d24ed6ea225176098d52b/dk.png",
+  "markdown": "![dk](/uploads/66dbcd21ec5d24ed6ea225176098d52b/dk.png)"
+}
+```
+
+The returned `full_path` is the absolute path to the file.
+The returned `url` can be used in Markdown contexts. The link is expanded when the format in `markdown` is used.
+
+### List uploads
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/157066) in GitLab 17.2.
+
+Get all uploads of the project sorted by `created_at` in descending order.
+
+You must have at least the Maintainer role to use this endpoint.
+
+```plaintext
+GET /projects/:id/uploads
+```
+
+| Attribute | Type              | Required | Description |
+|-----------|-------------------|----------|-------------|
+| `id`      | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
+
+Example request:
+
+```shell
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/5/uploads"
+```
+
+Returned object:
+
+```json
+[
+  {
+    "id": 1,
+    "size": 1024,
+    "filename": "image.png",
+    "created_at":"2024-06-20T15:53:03.067Z",
+    "uploaded_by": {
+      "id": 18,
+      "name" : "Alexandra Bashirian",
+      "username" : "eileen.lowe"
+    }
+  },
+  {
+    "id": 2,
+    "size": 512,
+    "filename": "other-image.png",
+    "created_at":"2024-06-19T15:53:03.067Z",
+    "uploaded_by": null
+  }
+]
+```
+
+### Download an uploaded file
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/157066) in GitLab 17.2.
+
+You must have at least the Maintainer role to use this endpoint.
+
+```plaintext
+GET /projects/:id/uploads/:upload_id
+```
+
+| Attribute   | Type              | Required | Description |
+|-------------|-------------------|----------|-------------|
+| `id`        | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
+| `upload_id` | integer           | Yes      | The ID of the upload. |
+
+Example request:
+
+```shell
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/5/uploads/1"
+```
+
+### Delete an uploaded file
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/157066) in GitLab 17.2.
+
+You must have at least the Maintainer role to use this endpoint.
+
+```plaintext
+DELETE /projects/:id/uploads/:upload_id
+```
+
+| Attribute   | Type              | Required | Description |
+|-------------|-------------------|----------|-------------|
+| `id`        | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
+| `upload_id` | integer           | Yes      | The ID of the upload. |
+
+Example request:
+
+```shell
+curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/5/uploads/1"
+```
 
 ## Upload a project avatar
 
-Upload an avatar to the specified project.
+Uploads an avatar to the specified project.
 
 ```plaintext
 PUT /projects/:id
 ```
 
-Supported attributes:
-
 | Attribute | Type              | Required | Description |
-|:----------|:------------------|:---------|:------------|
+|-----------|-------------------|----------|-------------|
 | `avatar`  | string            | Yes      | The file to be uploaded. |
 | `id`      | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
 
@@ -2775,7 +2760,7 @@ curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" \
      --form "avatar=@dk.png" "https://gitlab.example.com/api/v4/projects/5"
 ```
 
-Example response:
+Returned object:
 
 ```json
 {
@@ -2787,19 +2772,18 @@ Example response:
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/144039) in GitLab 16.9.
 
-Download a project avatar. You can access this endpoint without authentication if the project is publicly accessible.
+Get a project avatar.
+You can access this endpoint without authentication if the project is publicly accessible.
 
 ```plaintext
 GET /projects/:id/avatar
 ```
 
-Supported attributes:
-
-| Attribute | Type              | Required | Description |
-|:----------|:------------------|:---------|:------------|
+| Attribute | Type              | Required | Description           |
+| --------- | ----------------- | -------- | --------------------- |
 | `id`      | integer or string | yes      | ID or [URL-encoded path](rest/index.md#namespaced-path-encoding) of the project. |
 
-Example request:
+Example:
 
 ```shell
 curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/4/avatar"
@@ -2818,18 +2802,16 @@ curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" \
      --data "avatar=" "https://gitlab.example.com/api/v4/projects/5"
 ```
 
-## Share a project with a group
+## Share project with group
 
-Share a project with a group.
+Allow to share project with group.
 
 ```plaintext
 POST /projects/:id/share
 ```
 
-Supported attributes:
-
 | Attribute      | Type              | Required | Description |
-|:---------------|:------------------|:---------|:------------|
+|----------------|-------------------|----------|-------------|
 | `group_access` | integer           | Yes      | The [role (`access_level`)](members.md#roles) to grant the group. |
 | `group_id`     | integer           | Yes      | The ID of the group to share with. |
 | `id`           | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
@@ -2843,14 +2825,10 @@ Unshare the project from the group. Returns `204` and no content on success.
 DELETE /projects/:id/share/:group_id
 ```
 
-Supported attributes:
-
 | Attribute  | Type              | Required | Description |
-|:-----------|:------------------|:---------|:------------|
+|------------|-------------------|----------|-------------|
 | `group_id` | integer           | Yes      | The ID of the group. |
 | `id`       | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
-
-Example request:
 
 ```shell
 curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/5/share/17"
@@ -2860,23 +2838,19 @@ curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://git
 
 Import members from another project.
 
-If the importing member's role for the target project is:
+If the importing member's role in the target project is:
 
-- Maintainer, then members with the Owner role for the source project are imported with the Maintainer role.
-- Owner, then members with the Owner role for the source project are imported with the Owner role.
+- Maintainer, then members with the Owner role in the source project are imported with the Maintainer role.
+- Owner, then members with the Owner role in the source project are imported with the Owner role.
 
 ```plaintext
 POST /projects/:id/import_project_members/:project_id
 ```
 
-Supported attributes:
-
 | Attribute    | Type              | Required | Description |
-|:-------------|:------------------|:---------|:------------|
+|--------------|-------------------|----------|-------------|
 | `id`         | integer or string | Yes      | The ID or [URL-encoded path](rest/index.md#namespaced-path-encoding) of the target project to receive the members. |
 | `project_id` | integer or string | Yes      | The ID or [URL-encoded path](rest/index.md#namespaced-path-encoding) of the source project to import the members from. |
-
-Example request:
 
 ```shell
 curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/5/import_project_members/32"
@@ -2890,68 +2864,682 @@ Returns:
 
 Example responses:
 
-- When all emails were successfully sent (`200` HTTP status code):
+When all emails were successfully sent (`200` HTTP status code):
 
-  ```json
-  {  "status":  "success"  }
-  ```
+```json
+{  "status":  "success"  }
+```
 
-- When there was any error importing 1 or more members (`200` HTTP status code):
+When there was any error importing 1 or more members (`200` HTTP status code):
 
-  ```json
+```json
+{
+  "status": "error",
+  "message": {
+               "john_smith": "Some individual error message",
+               "jane_smith": "Some individual error message"
+             },
+  "total_members_count": 3
+}
+```
+
+When there is a system error (`404` and `422` HTTP status codes):
+
+```json
+{  "message":  "Import failed"  }
+```
+
+## Hooks
+
+Also called project hooks and webhooks. These are different for [system hooks](system_hooks.md)
+that are system-wide.
+
+Prerequisites:
+
+- You must be an administrator or have at least the Maintainer role for the project.
+
+### List project hooks
+
+Get a list of project hooks.
+
+```plaintext
+GET /projects/:id/hooks
+```
+
+| Attribute | Type              | Required | Description |
+|-----------|-------------------|----------|-------------|
+| `id`      | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
+
+### Get project hook
+
+Get a specific hook for a project.
+
+```plaintext
+GET /projects/:id/hooks/:hook_id
+```
+
+| Attribute | Type              | Required | Description |
+|-----------|-------------------|----------|-------------|
+| `hook_id` | integer           | Yes      | The ID of a project hook. |
+| `id`      | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
+
+```json
+{
+  "id": 1,
+  "url": "http://example.com/hook",
+  "name": "Hook name",
+  "description": "Hook description",
+  "project_id": 3,
+  "push_events": true,
+  "push_events_branch_filter": "",
+  "issues_events": true,
+  "confidential_issues_events": true,
+  "merge_requests_events": true,
+  "tag_push_events": true,
+  "note_events": true,
+  "confidential_note_events": true,
+  "job_events": true,
+  "pipeline_events": true,
+  "wiki_page_events": true,
+  "deployment_events": true,
+  "releases_events": true,
+  "enable_ssl_verification": true,
+  "repository_update_events": false,
+  "alert_status": "executable",
+  "disabled_until": null,
+  "url_variables": [ ],
+  "created_at": "2012-10-12T17:04:47Z",
+  "resource_access_token_events": true,
+  "custom_webhook_template": "{\"event\":\"{{object_kind}}\"}",
+  "custom_headers": [
+    {
+      "key": "Authorization"
+    }
+  ]
+}
+```
+
+### Get project hook events
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/151048) in GitLab 17.3.
+
+Get a list of events for a specific project hook in the past 7 days from start date.
+
+```plaintext
+GET /projects/:id/hooks/:hook_id/events
+```
+
+| Attribute | Type              | Required | Description                                                                                                                                                                                 |
+|-----------|-------------------|----------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `hook_id` | integer           | Yes      | The ID of a project hook.                                                                                                                                                                   |
+| `id`      | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding).                                                                                                        |
+ | `status` | integer or string | No | The response status code of the events, for example: `200` or `500`. You can search by status category: `successful` (200-299), `client_failure` (400-499), and `server_failure` (500-599). |
+| `page`             | integer | No | Page to retrieve. Defaults to `1`.                      |
+| `per_page`         | integer | No | Number of records to return per page. Defaults to `20`. |
+
+```json
+[
   {
-    "status": "error",
-    "message": {
-                 "john_smith": "Some individual error message",
-                 "jane_smith": "Some individual error message"
-               },
-    "total_members_count": 3
+    "id": 1,
+    "url": "https://example.net/",
+    "trigger": "push_hooks",
+    "request_headers": {
+      "Content-Type": "application/json",
+      "User-Agent": "GitLab/17.1.0-pre",
+      "Idempotency-Key": "3a427872-00df-429c-9bc9-a9475de2efe4",
+      "X-Gitlab-Event": "Push Hook",
+      "X-Gitlab-Webhook-UUID": "3c5c0404-c866-44bc-a5f6-452bb1bfc76e",
+      "X-Gitlab-Instance": "https://gitlab.example.com",
+      "X-Gitlab-Event-UUID": "9cebe914-4827-408f-b014-cfa23a47a35f",
+      "X-Gitlab-Token": "[REDACTED]"
+    },
+    "request_data": {
+      "object_kind": "push",
+      "event_name": "push",
+      "before": "468abc807a2b2572f43e72c743b76cee6db24025",
+      "after": "f15b32277d2c55c6c595845a87109b09c913c556",
+      "ref": "refs/heads/master",
+      "ref_protected": true,
+      "checkout_sha": "f15b32277d2c55c6c595845a87109b09c913c556",
+      "message": null,
+      "user_id": 1,
+      "user_name": "Administrator",
+      "user_username": "root",
+      "user_email": null,
+      "user_avatar": "https://www.gravatar.com/avatar/13efe0d4559475ba84ecc802061febbdea6e224fcbffd7ec7da9cd431845299c?s=80&d=identicon",
+      "project_id": 7,
+      "project": {
+        "id": 7,
+        "name": "Flight",
+        "description": "Incidunt ea ab officia a veniam.",
+        "web_url": "https://gitlab.example.com/flightjs/Flight",
+        "avatar_url": null,
+        "git_ssh_url": "ssh://git@gitlab.example.com:2222/flightjs/Flight.git",
+        "git_http_url": "https://gitlab.example.com/flightjs/Flight.git",
+        "namespace": "Flightjs",
+        "visibility_level": 10,
+        "path_with_namespace": "flightjs/Flight",
+        "default_branch": "master",
+        "ci_config_path": null,
+        "homepage": "https://gitlab.example.com/flightjs/Flight",
+        "url": "ssh://git@gitlab.example.com:2222/flightjs/Flight.git",
+        "ssh_url": "ssh://git@gitlab.example.com:2222/flightjs/Flight.git",
+        "http_url": "https://gitlab.example.com/flightjs/Flight.git"
+      },
+      "commits": [
+        {
+          "id": "f15b32277d2c55c6c595845a87109b09c913c556",
+          "message": "v1.5.2\n",
+          "title": "v1.5.2",
+          "timestamp": "2017-06-19T14:39:53-07:00",
+          "url": "https://gitlab.example.com/flightjs/Flight/-/commit/f15b32277d2c55c6c595845a87109b09c913c556",
+          "author": {
+            "name": "Andrew Lunny",
+            "email": "[REDACTED]"
+          },
+          "added": [],
+          "modified": [
+            "package.json"
+          ],
+          "removed": []
+        },
+        {
+          "id": "8749d49930866a4871fa086adbd7d2057fcc3ebb",
+          "message": "Merge pull request #378 from flightjs/alunny/publish_lib\n\npublish lib and index to npm",
+          "title": "Merge pull request #378 from flightjs/alunny/publish_lib",
+          "timestamp": "2017-06-16T10:26:39-07:00",
+          "url": "https://gitlab.example.com/flightjs/Flight/-/commit/8749d49930866a4871fa086adbd7d2057fcc3ebb",
+          "author": {
+            "name": "angus croll",
+            "email": "[REDACTED]"
+          },
+          "added": [],
+          "modified": [
+            "package.json"
+          ],
+          "removed": []
+        },
+        {
+          "id": "468abc807a2b2572f43e72c743b76cee6db24025",
+          "message": "publish lib and index to npm\n",
+          "title": "publish lib and index to npm",
+          "timestamp": "2017-06-16T10:23:04-07:00",
+          "url": "https://gitlab.example.com/flightjs/Flight/-/commit/468abc807a2b2572f43e72c743b76cee6db24025",
+          "author": {
+            "name": "Andrew Lunny",
+            "email": "[REDACTED]"
+          },
+          "added": [],
+          "modified": [
+            "package.json"
+          ],
+          "removed": []
+        }
+      ],
+      "total_commits_count": 3,
+      "push_options": {},
+      "repository": {
+        "name": "Flight",
+        "url": "ssh://git@gitlab.example.com:2222/flightjs/Flight.git",
+        "description": "Incidunt ea ab officia a veniam.",
+        "homepage": "https://gitlab.example.com/flightjs/Flight",
+        "git_http_url": "https://gitlab.example.com/flightjs/Flight.git",
+        "git_ssh_url": "ssh://git@gitlab.example.com:2222/flightjs/Flight.git",
+        "visibility_level": 10
+      }
+    },
+    "response_headers": {
+      "Date": "Sun, 26 May 2024 03:03:17 GMT",
+      "Content-Type": "application/json; charset=utf-8",
+      "Content-Length": "16",
+      "Connection": "close",
+      "X-Powered-By": "Express",
+      "Access-Control-Allow-Origin": "*",
+      "X-Pd-Status": "sent to primary"
+    },
+    "response_body": "{\"success\":true}",
+    "execution_duration": 1.0906479999999874,
+    "response_status": "200"
+  },
+  {
+    "id": 2,
+    "url": "https://example.net/",
+    "trigger": "push_hooks",
+    "request_headers": {
+      "Content-Type": "application/json",
+      "User-Agent": "GitLab/17.1.0-pre",
+      "Idempotency-Key": "7c6e0583-49f2-4dc5-a50b-4c0bcf3c1b27",
+      "X-Gitlab-Event": "Push Hook",
+      "X-Gitlab-Webhook-UUID": "a753eedb-1d72-4549-9ca7-eac8ea8e50dd",
+      "X-Gitlab-Instance": "https://gitlab.example.com",
+      "X-Gitlab-Event-UUID": "842d7c3e-3114-4396-8a95-66c084d53cb1",
+      "X-Gitlab-Token": "[REDACTED]"
+    },
+    "request_data": {
+      "object_kind": "push",
+      "event_name": "push",
+      "before": "468abc807a2b2572f43e72c743b76cee6db24025",
+      "after": "f15b32277d2c55c6c595845a87109b09c913c556",
+      "ref": "refs/heads/master",
+      "ref_protected": true,
+      "checkout_sha": "f15b32277d2c55c6c595845a87109b09c913c556",
+      "message": null,
+      "user_id": 1,
+      "user_name": "Administrator",
+      "user_username": "root",
+      "user_email": null,
+      "user_avatar": "https://www.gravatar.com/avatar/13efe0d4559475ba84ecc802061febbdea6e224fcbffd7ec7da9cd431845299c?s=80&d=identicon",
+      "project_id": 7,
+      "project": {
+        "id": 7,
+        "name": "Flight",
+        "description": "Incidunt ea ab officia a veniam.",
+        "web_url": "https://gitlab.example.com/flightjs/Flight",
+        "avatar_url": null,
+        "git_ssh_url": "ssh://git@gitlab.example.com:2222/flightjs/Flight.git",
+        "git_http_url": "https://gitlab.example.com/flightjs/Flight.git",
+        "namespace": "Flightjs",
+        "visibility_level": 10,
+        "path_with_namespace": "flightjs/Flight",
+        "default_branch": "master",
+        "ci_config_path": null,
+        "homepage": "https://gitlab.example.com/flightjs/Flight",
+        "url": "ssh://git@gitlab.example.com:2222/flightjs/Flight.git",
+        "ssh_url": "ssh://git@gitlab.example.com:2222/flightjs/Flight.git",
+        "http_url": "https://gitlab.example.com/flightjs/Flight.git"
+      },
+      "commits": [
+        {
+          "id": "f15b32277d2c55c6c595845a87109b09c913c556",
+          "message": "v1.5.2\n",
+          "title": "v1.5.2",
+          "timestamp": "2017-06-19T14:39:53-07:00",
+          "url": "https://gitlab.example.com/flightjs/Flight/-/commit/f15b32277d2c55c6c595845a87109b09c913c556",
+          "author": {
+            "name": "Andrew Lunny",
+            "email": "[REDACTED]"
+          },
+          "added": [],
+          "modified": [
+            "package.json"
+          ],
+          "removed": []
+        },
+        {
+          "id": "8749d49930866a4871fa086adbd7d2057fcc3ebb",
+          "message": "Merge pull request #378 from flightjs/alunny/publish_lib\n\npublish lib and index to npm",
+          "title": "Merge pull request #378 from flightjs/alunny/publish_lib",
+          "timestamp": "2017-06-16T10:26:39-07:00",
+          "url": "https://gitlab.example.com/flightjs/Flight/-/commit/8749d49930866a4871fa086adbd7d2057fcc3ebb",
+          "author": {
+            "name": "angus croll",
+            "email": "[REDACTED]"
+          },
+          "added": [],
+          "modified": [
+            "package.json"
+          ],
+          "removed": []
+        },
+        {
+          "id": "468abc807a2b2572f43e72c743b76cee6db24025",
+          "message": "publish lib and index to npm\n",
+          "title": "publish lib and index to npm",
+          "timestamp": "2017-06-16T10:23:04-07:00",
+          "url": "https://gitlab.example.com/flightjs/Flight/-/commit/468abc807a2b2572f43e72c743b76cee6db24025",
+          "author": {
+            "name": "Andrew Lunny",
+            "email": "[REDACTED]"
+          },
+          "added": [],
+          "modified": [
+            "package.json"
+          ],
+          "removed": []
+        }
+      ],
+      "total_commits_count": 3,
+      "push_options": {},
+      "repository": {
+        "name": "Flight",
+        "url": "ssh://git@gitlab.example.com:2222/flightjs/Flight.git",
+        "description": "Incidunt ea ab officia a veniam.",
+        "homepage": "https://gitlab.example.com/flightjs/Flight",
+        "git_http_url": "https://gitlab.example.com/flightjs/Flight.git",
+        "git_ssh_url": "ssh://git@gitlab.example.com:2222/flightjs/Flight.git",
+        "visibility_level": 10
+      }
+    },
+    "response_headers": {
+      "Date": "Sun, 26 May 2024 03:03:19 GMT",
+      "Content-Type": "application/json; charset=utf-8",
+      "Content-Length": "16",
+      "Connection": "close",
+      "X-Powered-By": "Express",
+      "Access-Control-Allow-Origin": "*",
+      "X-Pd-Status": "sent to primary"
+    },
+    "response_body": "{\"success\":true}",
+    "execution_duration": 1.0716120000000728,
+    "response_status": "200"
   }
-  ```
+]
+```
 
-- When there is a system error (`404` and `422` HTTP status codes):
+### Add project hook
 
-  ```json
-  {  "message":  "Import failed"  }
-  ```
+Adds a hook to a specified project.
+
+```plaintext
+POST /projects/:id/hooks
+```
+
+| Attribute                    | Type              | Required | Description |
+|------------------------------|-------------------|----------|-------------|
+| `id`                         | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
+| `url`                        | string            | Yes      | The hook URL. |
+| `name`                       | string            | No       | Name of the hook ([introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/460887) in GitLab 17.1). |
+| `description`                | string            | No       | Description of the hook ([introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/460887) in GitLab 17.1). |
+| `confidential_issues_events` | boolean           | No       | Trigger hook on confidential issues events. |
+| `confidential_note_events`   | boolean           | No       | Trigger hook on confidential note events. |
+| `deployment_events`          | boolean           | No       | Trigger hook on deployment events. |
+| `enable_ssl_verification`    | boolean           | No       | Do SSL verification when triggering the hook. |
+| `issues_events`              | boolean           | No       | Trigger hook on issues events. |
+| `job_events`                 | boolean           | No       | Trigger hook on job events. |
+| `merge_requests_events`      | boolean           | No       | Trigger hook on merge requests events. |
+| `note_events`                | boolean           | No       | Trigger hook on note events. |
+| `pipeline_events`            | boolean           | No       | Trigger hook on pipeline events. |
+| `push_events_branch_filter`  | string            | No       | Trigger hook on push events for matching branches only. |
+| `branch_filter_strategy`     | string         | No       | Filter push events by branch. Possible values are `wildcard` (default), `regex`, and `all_branches`. |
+| `push_events`                | boolean           | No       | Trigger hook on push events. |
+| `releases_events`            | boolean           | No       | Trigger hook on release events. |
+| `tag_push_events`            | boolean           | No       | Trigger hook on tag push events. |
+| `token`                      | string            | No       | Secret token to validate received payloads; the token isn't returned in the response. |
+| `wiki_page_events`           | boolean           | No       | Trigger hook on wiki events. |
+| `resource_access_token_events` | boolean         | No       | Trigger hook on project access token expiry events. |
+| `custom_webhook_template`    | string            | No       | Custom webhook template for the hook. |
+| `custom_headers`             | array             | No       | Custom headers for the hook. |
+
+### Edit project hook
+
+Edits a hook for a specified project.
+
+```plaintext
+PUT /projects/:id/hooks/:hook_id
+```
+
+| Attribute                    | Type              | Required | Description |
+|------------------------------|-------------------|----------|-------------|
+| `hook_id`                    | integer           | Yes      | The ID of the project hook. |
+| `id`                         | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
+| `url`                        | string            | Yes      | The hook URL. |
+| `name`                       | string            | No       | Name of the hook ([introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/460887) in GitLab 17.1). |
+| `description`                | string            | No       | Description of the hook ([introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/460887) in GitLab 17.1). |
+| `confidential_issues_events` | boolean           | No       | Trigger hook on confidential issues events. |
+| `confidential_note_events`   | boolean           | No       | Trigger hook on confidential note events. |
+| `deployment_events`          | boolean           | No       | Trigger hook on deployment events. |
+| `enable_ssl_verification`    | boolean           | No       | Do SSL verification when triggering the hook. |
+| `issues_events`              | boolean           | No       | Trigger hook on issues events. |
+| `job_events`                 | boolean           | No       | Trigger hook on job events. |
+| `merge_requests_events`      | boolean           | No       | Trigger hook on merge requests events. |
+| `note_events`                | boolean           | No       | Trigger hook on note events. |
+| `pipeline_events`            | boolean           | No       | Trigger hook on pipeline events. |
+| `push_events_branch_filter`  | string            | No       | Trigger hook on push events for matching branches only. |
+| `branch_filter_strategy`     | string         | No       | Filter push events by branch. Possible values are `wildcard` (default), `regex`, and `all_branches`. |
+| `push_events`                | boolean           | No       | Trigger hook on push events. |
+| `releases_events`            | boolean           | No       | Trigger hook on release events. |
+| `tag_push_events`            | boolean           | No       | Trigger hook on tag push events. |
+| `token`                      | string            | No       | Secret token to validate received payloads. Not returned in the response. When you change the webhook URL, the secret token is reset and not retained. |
+| `wiki_page_events`           | boolean           | No       | Trigger hook on wiki page events. |
+| `resource_access_token_events` | boolean         | No       | Trigger hook on project access token expiry events. |
+| `custom_webhook_template`    | string            | No       | Custom webhook template for the hook. |
+| `custom_headers`             | array             | No       | Custom headers for the hook. |
+
+### Delete project hook
+
+Removes a hook from a project. This method is idempotent, and can be called
+multiple times. Either the hook is available or not.
+
+```plaintext
+DELETE /projects/:id/hooks/:hook_id
+```
+
+| Attribute | Type              | Required | Description |
+|-----------|-------------------|----------|-------------|
+| `hook_id` | integer           | Yes      | The ID of the project hook. |
+| `id`      | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
+
+Note the JSON response differs if the hook is available or not. If the project
+hook is available before it's returned in the JSON response or an empty response
+is returned.
+
+### Trigger a test project hook
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/147656) in GitLab 16.11.
+> - Special rate limit [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/150066) in GitLab 17.0 [with a flag](../administration/feature_flags.md) named `web_hook_test_api_endpoint_rate_limit`. Enabled by default.
+
+Trigger a test hook for a specified project.
+
+In GitLab 17.0 and later, this endpoint has a special rate limit. In GitLab 17.0 the rate was three requests per minute for each project hook.
+In GitLab 17.1 this was changed to five requests per minute for each project and authenticated user.
+To disable this limit on self-managed GitLab and GitLab Dedicated, an administrator can
+[disable the feature flag](../administration/feature_flags.md) named `web_hook_test_api_endpoint_rate_limit`.
+
+```plaintext
+POST /projects/:id/hooks/:hook_id/test/:trigger
+```
+
+| Attribute | Type              | Required | Description                                                                                                                                                                                                                                                |
+|-----------|-------------------|----------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `hook_id` | integer           | Yes      | The ID of the project hook.                                                                                                                                                                                                                                |
+| `id`      | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding).                                                                                                                                                                       |
+| `trigger` | string            | Yes      | One of `push_events`, `tag_push_events`, `issues_events`, `confidential_issues_events`, `note_events`, `merge_requests_events`, `job_events`, `pipeline_events`, `wiki_page_events`, `releases_events`, `emoji_events`, or `resource_access_token_events`. |
+
+```json
+{"message":"201 Created"}
+```
+
+### Set a custom header
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/153768) in GitLab 17.1.
+
+```plaintext
+PUT /projects/:id/hooks/:hook_id/custom_headers/:key
+```
+
+| Attribute | Type              | Required | Description |
+|-----------|-------------------|----------|-------------|
+| `id`      | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
+| `hook_id` | integer           | Yes      | The ID of the project hook. |
+| `key`     | string            | Yes      | The key of the custom header. |
+| `value`   | string            | Yes      | The value of the custom header. |
+
+On success, this endpoint returns the response code `204 No Content`.
+
+### Delete a custom header
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/153768) in GitLab 17.1.
+
+```plaintext
+DELETE /projects/:id/hooks/:hook_id/custom_headers/:key
+```
+
+| Attribute | Type              | Required | Description |
+|-----------|-------------------|----------|-------------|
+| `id`      | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
+| `hook_id` | integer           | Yes      | The ID of the project hook. |
+| `key`     | string            | Yes      | The key of the custom header. |
+
+On success, this endpoint returns the response code `204 No Content`.
+
+## Fork relationship
+
+Allows modification of the forked relationship between existing projects.
+Available only for project owners and administrators.
+
+### Create a forked from/to relation between existing projects
+
+```plaintext
+POST /projects/:id/fork/:forked_from_id
+```
+
+| Attribute        | Type              | Required | Description |
+|------------------|-------------------|----------|-------------|
+| `forked_from_id` | ID                | Yes      | The ID of the project that was forked from. |
+| `id`             | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
+
+### Delete an existing forked from relationship
+
+```plaintext
+DELETE /projects/:id/fork
+```
+
+| Attribute | Type              | Required | Description |
+|-----------|-------------------|----------|-------------|
+| `id`      | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
 
 ## Search for projects by name
 
-Search for projects by name that are accessible to the authenticated user. If this endpoint is accessed without
-authentication, it lists projects that are publicly accessible.
+Search for projects by name which are accessible to the authenticated user. This
+endpoint can be accessed without authentication if the project is publicly
+accessible.
 
 ```plaintext
 GET /projects
 ```
 
-Example attributes:
-
 | Attribute  | Type   | Required | Description |
-|:-----------|:-------|:---------|:------------|
+|------------|--------|----------|-------------|
 | `search`   | string | Yes      | A string contained in the project name. |
-| `order_by` | string | No       | Return requests ordered by `id`, `name`, `created_at`, `star_count`, or `last_activity_at` fields. |
+| `order_by` | string | No       | Return requests ordered by `id`, `name`, `created_at` or `last_activity_at` fields. |
 | `sort`     | string | No       | Return requests sorted in `asc` or `desc` order. |
-
-Example request:
 
 ```shell
 curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects?search=test"
 ```
 
-## Start the housekeeping task for a project
-
-Start the [housekeeping task](../administration/housekeeping.md) for a project.
+## Start the Housekeeping task for a project
 
 ```plaintext
 POST /projects/:id/housekeeping
 ```
 
-Supported attributes:
-
 | Attribute | Type              | Required | Description |
-|:----------|:------------------|:---------|:------------|
+|-----------|-------------------|----------|-------------|
 | `id`      | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
 | `task`    | string            | No       | `prune` to trigger manual prune of unreachable objects or `eager` to trigger eager housekeeping. |
+
+## Push rules
+
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+
+### Get project push rules
+
+Get the [push rules](../user/project/repository/push_rules.md) of a
+project.
+
+```plaintext
+GET /projects/:id/push_rule
+```
+
+| Attribute | Type              | Required | Description |
+|-----------|-------------------|----------|-------------|
+| `id`      | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding) |
+
+```json
+{
+  "id": 1,
+  "project_id": 3,
+  "commit_message_regex": "Fixes \\d+\\..*",
+  "commit_message_negative_regex": "ssh\\:\\/\\/",
+  "branch_name_regex": "",
+  "deny_delete_tag": false,
+  "created_at": "2012-10-12T17:04:47Z",
+  "member_check": false,
+  "prevent_secrets": false,
+  "author_email_regex": "",
+  "file_name_regex": "",
+  "max_file_size": 5,
+  "commit_committer_check": false,
+  "commit_committer_name_check": false,
+  "reject_unsigned_commits": false,
+  "reject_non_dco_commits": false
+}
+```
+
+### Add project push rule
+
+Adds a push rule to a specified project.
+
+```plaintext
+POST /projects/:id/push_rule
+```
+
+<!-- markdownlint-disable MD056 -->
+
+| Attribute                       | Type              | Required | Description |
+|---------------------------------|-------------------|----------|-------------|
+| `id`                            | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
+| `author_email_regex`            | string            | No       | All commit author emails must match this, for example `@my-company.com$`. |
+| `branch_name_regex`             | string            | No       | All branch names must match this, for example `(feature|hotfix)\/.*`. |
+| `commit_message_negative_regex` | string            | No       | No commit message is allowed to match this, for example `ssh\:\/\/`. |
+| `commit_message_regex`          | string            | No       | All commit messages must match this, for example `Fixed \d+\..*`. |
+| `deny_delete_tag`               | boolean           | No       | Deny deleting a tag. |
+| `file_name_regex`               | string            | No       | All committed filenames must **not** match this, for example `(jar|exe)$`. |
+| `max_file_size`                 | integer           | No       | Maximum file size (MB). |
+| `member_check`                  | boolean           | No       | Restrict commits by author (email) to existing GitLab users. |
+| `prevent_secrets`               | boolean           | No       | GitLab rejects any files that are likely to contain secrets. |
+| `commit_committer_check`        | boolean           | No       | Users can only push commits to this repository if the committer email is one of their own verified emails. |
+| `commit_committer_name_check`   | boolean           | No       | Users can only push commits to this repository if the commit author name is consistent with their GitLab account name. |
+| `reject_unsigned_commits`       | boolean           | No       | Reject commit when it's not signed. |
+| `reject_non_dco_commits`        | boolean           | No       | Reject commit when it's not DCO certified. |
+
+<!-- markdownlint-enable MD056 -->
+
+### Edit project push rule
+
+Edits a push rule for a specified project.
+
+```plaintext
+PUT /projects/:id/push_rule
+```
+
+<!-- markdownlint-disable MD056 -->
+
+| Attribute                       | Type              | Required | Description |
+|---------------------------------|-------------------|----------|-------------|
+| `id`                            | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
+| `author_email_regex`            | string            | No       | All commit author emails must match this, for example `@my-company.com$`. |
+| `branch_name_regex`             | string            | No       | All branch names must match this, for example `(feature|hotfix)\/.*`. |
+| `commit_message_negative_regex` | string            | No       | No commit message is allowed to match this, for example `ssh\:\/\/`. |
+| `commit_message_regex`          | string            | No       | All commit messages must match this, for example `Fixed \d+\..*`. |
+| `deny_delete_tag`               | boolean           | No       | Deny deleting a tag. |
+| `file_name_regex`               | string            | No       | All committed filenames must **not** match this, for example `(jar|exe)$`. |
+| `max_file_size`                 | integer           | No       | Maximum file size (MB). |
+| `member_check`                  | boolean           | No       | Restrict commits by author (email) to existing GitLab users. |
+| `prevent_secrets`               | boolean           | No       | GitLab rejects any files that are likely to contain secrets. |
+| `commit_committer_check`        | boolean           | No       | Users can only push commits to this repository if the committer email is one of their own verified emails. |
+| `commit_committer_name_check`   | boolean           | No       | Users can only push commits to this repository if the commit author name is consistent with their GitLab account name. |
+| `reject_unsigned_commits`       | boolean           | No       | Reject commits when they are not signed. |
+| `reject_non_dco_commits`        | boolean           | No       | Reject commit when it's not DCO certified. |
+
+<!-- markdownlint-enable MD056 -->
+
+### Delete project push rule
+
+> - Moved to GitLab Premium in 13.9.
+
+Removes a push rule from a project.
+
+```plaintext
+DELETE /projects/:id/push_rule
+```
+
+| Attribute | Type              | Required | Description |
+|-----------|-------------------|----------|-------------|
+| `id`      | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
 
 ## Get groups to which a user can transfer a project
 
@@ -2963,10 +3551,8 @@ Retrieve a list of groups to which the user can transfer a project.
 GET /projects/:id/transfer_locations
 ```
 
-Supported attributes:
-
 | Attribute | Type              | Required | Description |
-|:----------|:------------------|:---------|:------------|
+|-----------|-------------------|----------|-------------|
 | `id`      | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
 | `search`  | string            | No       | The group names to search for. |
 
@@ -3001,19 +3587,15 @@ Example response:
 
 ## Transfer a project to a new namespace
 
-Transfer a project to a new namespace.
-
-For information on prerequisites for transferring a project, see
-[Transfer a project to another namespace](../user/project/settings/migrate_projects.md#transfer-a-project-to-another-namespace).
+See the [Project documentation](../user/project/settings/migrate_projects.md#transfer-a-project-to-another-namespace)
+for prerequisites to transfer a project.
 
 ```plaintext
 PUT /projects/:id/transfer
 ```
 
-Supported attributes:
-
 | Attribute   | Type              | Required | Description |
-|:------------|:------------------|:---------|:------------|
+|-------------|-------------------|----------|-------------|
 | `id`        | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
 | `namespace` | integer or string | Yes      | The ID or path of the namespace to transfer to project to. |
 
@@ -3136,59 +3718,21 @@ Example response:
 }
 ```
 
-## Real-time security scan
+## Branches
 
-DETAILS:
-**Tier:** Ultimate
-**Offering:** GitLab.com
-**Status:** Experiment
+Read more in the [Branches](branches.md) documentation.
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/479210) in GitLab 17.6. This feature is an [experiment](../policy/experiment-beta-support.md).
+## Project import/export
 
-Returns SAST scan results for a single file in real-time.
+Read more in the [Project import/export](project_import_export.md) documentation.
 
-```plaintext
-POST /projects/:id/security_scans/sast/scan
-```
+## Project members
 
-Supported attributes:
+Read more in the [Project members](members.md) documentation.
 
-| Attribute | Type              | Required | Description |
-|-----------|-------------------|----------|-------------|
-| `id`      | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
+## Project vulnerabilities
 
-Example request:
-
-```shell
-curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" \
- --header "Content-Type: application/json" \
- --data '{
-  "file_path":"src/main.c",
-  "content":"#include<string.h>\nint main(int argc, char **argv) {\n  char buff[128];\n  strcpy(buff, argv[1]);\n  return 0;\n}\n"
- }' \
- --url "https://gitlab.example.com/api/v4/projects/:id/security_scans/sast/scan"
-```
-
-Example response:
-
-```json
-{
-  "vulnerabilities": [
-    {
-      "name": "Insecure string processing function (strcpy)",
-      "description": "The `strcpy` family of functions do not provide the ability to limit or check buffer\nsizes before copying to a destination buffer. This can lead to buffer overflows. Consider\nusing more secure alternatives such as `strncpy` and provide the correct limit to the\ndestination buffer and ensure the string is null terminated.\n\nFor more information please see: https://linux.die.net/man/3/strncpy\n\nIf developing for C Runtime Library (CRT), more secure versions of these functions should be\nused, see:\nhttps://learn.microsoft.com/en-us/cpp/c-runtime-library/reference/strncpy-s-strncpy-s-l-wcsncpy-s-wcsncpy-s-l-mbsncpy-s-mbsncpy-s-l?view=msvc-170\n",
-      "severity": "High",
-      "location": {
-        "file": "src/main.c",
-        "start_line": 5,
-        "end_line": 5,
-        "start_column": 3,
-        "end_column": 23
-      }
-    }
-  ]
-}
-```
+Read more in the [Project vulnerabilities](project_vulnerabilities.md) documentation.
 
 ## Get a project's pull mirror details
 
@@ -3198,7 +3742,7 @@ DETAILS:
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/354506) in GitLab 15.6.
 
-Return the details of a project's [pull mirror](../user/project/repository/mirror/index.md).
+Returns the details of the project's pull mirror.
 
 ```plaintext
 GET /projects/:id/mirror/pull
@@ -3207,7 +3751,7 @@ GET /projects/:id/mirror/pull
 Supported attributes:
 
 | Attribute | Type              | Required | Description |
-|:----------|:------------------|:---------|:------------|
+|-----------|-------------------|----------|-------------|
 | `id`      | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
 
 Example request:
@@ -3240,17 +3784,18 @@ DETAILS:
 > - [Enabled by default](https://gitlab.com/gitlab-org/gitlab/-/issues/381667) in GitLab 16.0.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/410354) in GitLab 16.2. Feature flag `mirror_only_branches_match_regex` removed.
 
-Configure pull mirroring while [creating a new project](#create-a-project) or [updating an existing project](#edit-a-project)
-by using the API if the remote repository is accessible publicly or by using `username:token` authentication.
-
-If your HTTP repository is not publicly accessible, you can add the authentication information to the URL. For example,
-`https://username:token@gitlab.company.com/group/project.git` where `token` is a
-[personal access token](../user/profile/personal_access_tokens.md) with the `api` scope enabled.
-
-Supported attributes:
+Configure pull mirroring while [creating a new project](#create-project)
+or [updating an existing project](#edit-project) using the API
+if the remote repository is publicly accessible
+or via `username:token` authentication.
+In case your HTTP repository is not publicly accessible,
+you can add the authentication information to the URL:
+`https://username:token@gitlab.company.com/group/project.git`,
+where `token` is a [personal access token](../user/profile/personal_access_tokens.md)
+with the API scope enabled.
 
 | Attribute                        | Type    | Required | Description |
-|:---------------------------------|:--------|:---------|:------------|
+|----------------------------------|---------|----------|-------------|
 | `import_url`                     | string  | Yes      | URL of remote repository being mirrored (with `user:token` if needed). |
 | `mirror`                         | boolean | Yes      | Enables pull mirroring on project when set to `true`. |
 | `mirror_trigger_builds`          | boolean | No       | Trigger pipelines for mirror updates when set to `true`. |
@@ -3287,29 +3832,29 @@ curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" \
  --data "mirror=false"
 ```
 
-## Start the pull mirroring process for a project
+## Start the pull mirroring process for a Project
 
 DETAILS:
 **Tier:** Premium, Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-Start the pull mirroring process for a project.
+> - Moved to GitLab Premium in 13.9.
 
 ```plaintext
 POST /projects/:id/mirror/pull
 ```
 
-Supported attributes:
-
 | Attribute | Type              | Required | Description |
-|:----------|:------------------|:---------|:------------|
+|-----------|-------------------|----------|-------------|
 | `id`      | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
-
-Example request:
 
 ```shell
 curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/:id/mirror/pull"
 ```
+
+## Project badges
+
+Read more in the [Project Badges](project_badges.md) documentation.
 
 ## Download snapshot of a Git repository
 
@@ -3326,10 +3871,8 @@ snapshot may allow some of the data to be retrieved.
 GET /projects/:id/snapshot
 ```
 
-Supported attributes:
-
 | Attribute | Type              | Required | Description |
-|:----------|:------------------|:---------|:------------|
+|-----------|-------------------|----------|-------------|
 | `id`      | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
 | `wiki`    | boolean           | No       | Whether to download the wiki, rather than project, repository. |
 
@@ -3344,10 +3887,8 @@ Available for administrators only.
 GET /projects/:id/storage
 ```
 
-Supported attributes:
-
 | Attribute | Type              | Required | Description |
-|:----------|:------------------|:---------|:------------|
+|-----------|-------------------|----------|-------------|
 | `id`      | integer or string | Yes      | ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
 
 ```json

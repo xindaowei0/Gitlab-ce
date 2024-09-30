@@ -1,10 +1,9 @@
 <script>
 // eslint-disable-next-line no-restricted-imports
-import { mapGetters, mapState } from 'vuex';
+import { mapGetters } from 'vuex';
 import StatusFilter from './status_filter/index.vue';
 import FiltersTemplate from './filters_template.vue';
 import ArchivedFilter from './archived_filter/index.vue';
-import SourceBranchFilter from './source_branch_filter/index.vue';
 
 export default {
   name: 'MergeRequestsFilters',
@@ -12,15 +11,9 @@ export default {
     StatusFilter,
     FiltersTemplate,
     ArchivedFilter,
-    SourceBranchFilter,
   },
   computed: {
-    ...mapGetters(['hasProjectContext']),
-    ...mapState(['groupInitialJson']),
-    shouldShowSourceBranchFilter() {
-      // this will be changed https://gitlab.com/gitlab-org/gitlab/-/issues/480740
-      return !this.hasProjectContext || this.groupInitialJson?.id;
-    },
+    ...mapGetters(['showArchived']),
   },
 };
 </script>
@@ -28,7 +21,6 @@ export default {
 <template>
   <filters-template>
     <status-filter class="gl-mb-5" />
-    <archived-filter v-if="hasProjectContext" class="gl-mb-5" />
-    <source-branch-filter v-if="shouldShowSourceBranchFilter" class="gl-mb-5" />
+    <archived-filter v-if="showArchived" class="gl-mb-5" />
   </filters-template>
 </template>

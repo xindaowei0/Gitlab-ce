@@ -6,7 +6,6 @@ import {
   currentUserResponse,
   workItemByIidResponseFactory,
   allowedChildrenTypesResponse,
-  mockProjectPermissionsQueryResponse,
 } from 'jest/work_items/mock_data';
 import currentUserQuery from '~/graphql_shared/queries/current_user.query.graphql';
 import App from '~/work_items/components/app.vue';
@@ -16,7 +15,6 @@ import WorkItemsRoot from '~/work_items/pages/work_item_root.vue';
 import { createRouter } from '~/work_items/router';
 import workItemUpdatedSubscription from '~/work_items/graphql/work_item_updated.subscription.graphql';
 import getAllowedWorkItemChildTypes from '~/work_items/graphql/work_item_allowed_children.query.graphql';
-import workspacePermissionsQuery from '~/work_items/graphql/workspace_permissions.query.graphql';
 
 jest.mock('~/behaviors/markdown/render_gfm');
 
@@ -33,9 +31,6 @@ describe('Work items router', () => {
     .fn()
     .mockResolvedValue({ data: { workItemUpdated: null } });
   const allowedChildrenTypesHandler = jest.fn().mockResolvedValue(allowedChildrenTypesResponse);
-  const workspacePermissionsHandler = jest
-    .fn()
-    .mockResolvedValue(mockProjectPermissionsQueryResponse());
 
   const createComponent = async (routeArg) => {
     const router = createRouter({ fullPath: '/work_item' });
@@ -48,7 +43,6 @@ describe('Work items router', () => {
       [currentUserQuery, currentUserQueryHandler],
       [workItemUpdatedSubscription, workItemUpdatedSubscriptionHandler],
       [getAllowedWorkItemChildTypes, allowedChildrenTypesHandler],
-      [workspacePermissionsQuery, workspacePermissionsHandler],
     ];
 
     wrapper = mount(App, {
@@ -93,20 +87,20 @@ describe('Work items router', () => {
   });
 
   it('renders work item on `/1` route', async () => {
-    await createComponent('/work_items/1');
+    await createComponent('/1');
 
     expect(wrapper.findComponent(WorkItemsRoot).exists()).toBe(true);
   });
 
   it('does not render create work item page on `/new` route if `workItemsAlpha` feature flag is off', async () => {
-    await createComponent('/work_items/new');
+    await createComponent('/new');
 
     expect(wrapper.findComponent(CreateWorkItem).exists()).toBe(false);
   });
 
   it('renders create work item page on `/new` route', async () => {
     window.gon.features.workItemsAlpha = true;
-    await createComponent('/work_items/new');
+    await createComponent('/new');
 
     expect(wrapper.findComponent(CreateWorkItem).exists()).toBe(true);
   });
@@ -115,24 +109,18 @@ describe('Work items router', () => {
     gon.relative_url_root = '/my-org';
     const router = createRouter({ fullPath: '/work_item' });
 
-    expect(router.options.base).toBe('/my-org/work_item/-');
+    expect(router.options.base).toBe('/my-org/work_item/-/work_items');
   });
 
   it('includes groups in path for groups', () => {
     const router = createRouter({ fullPath: '/work_item', workspaceType: 'group' });
 
-    expect(router.options.base).toBe('/groups/work_item/-');
+    expect(router.options.base).toBe('/groups/work_item/-/work_items');
   });
 
-  it('renders work item on `/issues/1` route', async () => {
-    await createComponent('/issues/1');
+  it('includes workItemType if provided', () => {
+    const router = createRouter({ fullPath: '/work_item', workItemType: 'epics' });
 
-    expect(wrapper.findComponent(WorkItemsRoot).exists()).toBe(true);
-  });
-
-  it('renders work item on `/epics/1` route', async () => {
-    await createComponent('/epics/1');
-
-    expect(wrapper.findComponent(WorkItemsRoot).exists()).toBe(true);
+    expect(router.options.base).toBe('/work_item/-/epics');
   });
 });

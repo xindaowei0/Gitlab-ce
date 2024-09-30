@@ -1,6 +1,6 @@
 ---
 stage: Plan
-group: Knowledge
+group: Project Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
@@ -651,14 +651,14 @@ For example:
 ```markdown
 1. First ordered list item
 
-  (Paragraph of first item.)
+  Paragraph of first item.
 
 1. Another item
 ```
 
 1. First ordered list item
 
-  (Paragraph of first item.)
+  Paragraph of first item.
 
 1. Another item
 
@@ -773,6 +773,14 @@ that spans multiple lines,
 you can quote that without having to manually prepend `>` to every line!
 >>>
 ```
+
+>>>
+If you paste a message from somewhere else
+
+that spans multiple lines,
+
+you can quote that without having to manually prepend `>` to every line!
+>>>
 
 ## Code spans and blocks
 
@@ -1039,7 +1047,7 @@ $$
 
 When creating tables:
 
-- The first line contains the headers, separated by pipe characters (`|`).
+- The first line contains the headers, separated by "pipes" (`|`).
 - The second line separates the headers from the cells.
   - The cells can contain only empty spaces, hyphens, and (optionally) colons for horizontal alignment.
   - Each cell must contain at least one hyphen, but adding more hyphens to a cell does not change the cell's rendering.
@@ -2077,7 +2085,7 @@ To embed an Observability dashboard URL:
 
 ## References
 
-- The [GitLab Flavored Markdown (GLFM) development guidelines](../development/gitlab_flavored_markdown/index.md) is a developer-facing document that describes in detail the various goals, tools, implementations, and terms related to the GLFM specification.
+- The [GitLab Flavored Markdown (GLFM) Specification Guide](../development/gitlab_flavored_markdown/index.md) is a developer-facing document that describes in detail the various goals, tools, implementations, and terms related to the GLFM specification.
 - This document leveraged heavily from the [Markdown-Cheatsheet](https://github.com/adam-p/markdown-here/wiki/Markdown-Cheatsheet).
 - The original [Markdown Syntax Guide](https://daringfireball.net/projects/markdown/syntax)
   at Daring Fireball is an excellent resource for a detailed explanation of standard Markdown.

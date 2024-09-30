@@ -23,6 +23,11 @@
 
 .gl-dark {
   .gl-datepicker-theme {
+    .pika-prev,
+    .pika-next {
+      filter: invert(0.9);
+    }
+
     .is-selected > .pika-button {
       color: $gray-900;
     }
@@ -103,6 +108,9 @@ aside.right-sidebar:not(.right-sidebar-merge-requests) {
 }
 
 .gl-dark  {
+  .gl-filtered-search-token-type,
+  .gl-filtered-search-token-operator,
+  .gl-filtered-search-token-data,
   .gl-filtered-search-suggestion-active {
     background-color: $gray-100;
   }
@@ -111,6 +119,18 @@ aside.right-sidebar:not(.right-sidebar-merge-requests) {
   .gl-filtered-search-suggestion-active {
     .dropdown-item:hover {
       background-color: $gray-200;
+    }
+  }
+
+  .filtered-search-token {
+    .name, .operator, .value-container {
+      background-color: $gray-100;
+    }
+
+    &:hover {
+      .operator, .value-container {
+        background-color: $gray-200;
+      }
     }
   }
 

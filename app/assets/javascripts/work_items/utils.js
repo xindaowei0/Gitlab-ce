@@ -1,8 +1,4 @@
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
-import { queryToObject } from '~/lib/utils/url_utility';
-import AccessorUtilities from '~/lib/utils/accessor';
-import { parseBoolean } from '~/lib/utils/common_utils';
-
 import {
   NEW_WORK_ITEM_IID,
   WIDGET_TYPE_ASSIGNEES,
@@ -15,7 +11,6 @@ import {
   WIDGET_TYPE_START_AND_DUE_DATE,
   WIDGET_TYPE_WEIGHT,
   WIDGET_TYPE_AWARD_EMOJI,
-  WIDGET_TYPE_LINKED_ITEMS,
   ISSUABLE_EPIC,
   WORK_ITEMS_TYPE_MAP,
   WORK_ITEM_TYPE_ENUM_EPIC,
@@ -27,7 +22,6 @@ import {
   WORK_ITEM_TYPE_ENUM_KEY_RESULT,
   WORK_ITEM_TYPE_ENUM_REQUIREMENTS,
   NEW_WORK_ITEM_GID,
-  DEFAULT_PAGE_SIZE_CHILD_ITEMS,
 } from './constants';
 
 export const isAssigneesWidget = (widget) => widget.type === WIDGET_TYPE_ASSIGNEES;
@@ -47,9 +41,6 @@ export const isWeightWidget = (widget) => widget.type === WIDGET_TYPE_WEIGHT;
 export const findHierarchyWidgets = (widgets) =>
   widgets?.find((widget) => widget.type === WIDGET_TYPE_HIERARCHY);
 
-export const findLinkedItemsWidget = (workItem) =>
-  workItem.widgets?.find((widget) => widget.type === WIDGET_TYPE_LINKED_ITEMS);
-
 export const findAwardEmojiWidget = (workItem) =>
   workItem.widgets?.find((widget) => widget.type === WIDGET_TYPE_AWARD_EMOJI);
 
@@ -67,18 +58,6 @@ export const getWorkItemIcon = (icon) => {
   return icon;
 };
 
-/**
- * TODO: Remove this method with https://gitlab.com/gitlab-org/gitlab/-/issues/479637
- * We're currently setting children count per page based on `DEFAULT_PAGE_SIZE_CHILD_ITEMS`
- * but we need to find an ideal page size that's usable and fast enough. In order to test
- * correct page size in production with actual data, this method allows us to set page
- * size using query param (while falling back to `DEFAULT_PAGE_SIZE_CHILD_ITEMS`).
- */
-export const getDefaultHierarchyChildrenCount = () => {
-  const { children_count } = queryToObject(window.location.search);
-  return Number(children_count) || DEFAULT_PAGE_SIZE_CHILD_ITEMS;
-};
-
 export const formatAncestors = (workItem) =>
   findHierarchyWidgetAncestors(workItem).map((ancestor) => ({
     ...ancestor,
@@ -86,10 +65,8 @@ export const formatAncestors = (workItem) =>
     href: ancestor.webUrl,
   }));
 
-export const findHierarchyWidgetDefinition = (workItem) =>
-  workItem.workItemType.widgetDefinitions?.find(
-    (widgetDefinition) => widgetDefinition.type === WIDGET_TYPE_HIERARCHY,
-  );
+export const findHierarchyWidgetDefinition = (widgetDefinitions) =>
+  widgetDefinitions?.find((widgetDefinition) => widgetDefinition.type === WIDGET_TYPE_HIERARCHY);
 
 const autocompleteSourcesPath = ({ autocompleteType, fullPath, iid, workItemTypeId, isGroup }) => {
   const domain = gon.relative_url_root || '';
@@ -224,22 +201,4 @@ export const newWorkItemId = (workItemType) => {
 
   const workItemTypeLowercase = workItemType.split(' ').join('-').toLowerCase();
   return `${NEW_WORK_ITEM_GID}-${workItemTypeLowercase}`;
-};
-
-export const saveShowLabelsToLocalStorage = (showLabelsLocalStorageKey, value) => {
-  if (AccessorUtilities.canUseLocalStorage()) {
-    localStorage.setItem(showLabelsLocalStorageKey, value);
-  }
-};
-
-export const getShowLabelsFromLocalStorage = (showLabelsLocalStorageKey, defaultValue = true) => {
-  if (AccessorUtilities.canUseLocalStorage()) {
-    return parseBoolean(localStorage.getItem(showLabelsLocalStorageKey) ?? defaultValue);
-  }
-  return null;
-};
-
-export const getNewWorkItemAutoSaveKey = (fullPath, workItemType) => {
-  if (!workItemType || !fullPath) return '';
-  return `new-${fullPath}-${workItemType.toLowerCase()}-draft`;
 };

@@ -28,8 +28,6 @@ module Gitlab
 
           desc 'all', 'Creates a backup including repositories, database and local files'
           def all
-            Gitlab::Backup::Cli.update_process_title!('backup all')
-
             duration = measure_duration do
               Gitlab::Backup::Cli::Output.info("Initializing environment...")
               Gitlab::Backup::Cli.rails_environment!
@@ -58,7 +56,9 @@ module Gitlab
           private
 
           def build_context
-            ::Gitlab::Backup::Cli::Context.build
+            # TODO: When we have more then one context we need to auto-detect which one to use
+            # https://gitlab.com/gitlab-org/gitlab/-/issues/454530
+            Gitlab::Backup::Cli::SourceContext.new
           end
 
           def measure_duration

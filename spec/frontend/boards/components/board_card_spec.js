@@ -96,24 +96,12 @@ describe('Board card', () => {
   });
 
   describe('when GlLabel is clicked in BoardCardInner', () => {
-    it("doesn't call setSelectedBoardItemsMutation", async () => {
+    it("doesn't call setSelectedBoardItemsMutation", () => {
       mountComponent();
 
-      await wrapper.findComponent(GlLabel).trigger('mouseup');
+      wrapper.findComponent(GlLabel).trigger('mouseup');
 
       expect(mockSetSelectedBoardItemsResolver).toHaveBeenCalledTimes(0);
-    });
-  });
-
-  describe('when issuable title is clicked in BoardCardInner and issuesListDrawer feature is enabled', () => {
-    it('calls mockSetSelectedBoardItemsResolver', async () => {
-      mountComponent({ provide: { glFeatures: { issuesListDrawer: true } } });
-
-      await wrapper.findByTestId('board-card-title-link').trigger('click');
-
-      await waitForPromises();
-
-      expect(mockSetActiveBoardItemResolver).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -210,9 +198,9 @@ describe('Board card', () => {
       });
 
       expect(wrapper.classes()).toEqual(
-        expect.arrayContaining(['gl-pl-4', 'gl-border-l-solid', 'gl-border-l-4']),
+        expect.arrayContaining(['gl-pl-4', 'gl-border-l-solid', 'gl-border-4']),
       );
-      expect(wrapper.attributes('style')).toContain(`border-left-color: ${DEFAULT_COLOR}`);
+      expect(wrapper.attributes('style')).toContain(`border-color: ${DEFAULT_COLOR}`);
     });
 
     it('does not render border if color is not present', () => {
@@ -224,7 +212,7 @@ describe('Board card', () => {
       });
 
       expect(wrapper.classes()).not.toEqual(
-        expect.arrayContaining(['gl-pl-4', 'gl-border-l-solid', 'gl-border-l-4']),
+        expect.arrayContaining(['gl-pl-4', 'gl-border-l-solid', 'gl-border-4']),
       );
       expect(wrapper.attributes('style')).toBe(undefined);
     });

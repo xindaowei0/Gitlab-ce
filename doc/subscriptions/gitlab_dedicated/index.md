@@ -66,7 +66,7 @@ For more information, read about the [recovery plan for GitLab Dedicated](https:
 
 #### Authentication and authorization
 
-GitLab Dedicated supports instance-level [SAML OmniAuth](../../integration/saml.md) functionality using a single SAML provider. Your GitLab Dedicated instance acts as the service provider, and you must provide the necessary [configuration](../../integration/saml.md#configure-saml-support-in-gitlab) in order for GitLab to communicate with your IdP. For more information, see how to [configure SAML](../../administration/dedicated/configure_instance.md#saml) for your instance.
+GitLab Dedicated supports instance-level [SAML OmniAuth](../../integration/saml.md) functionality. Your GitLab Dedicated instance acts as the service provider, and you must provide the necessary [configuration](../../integration/saml.md#configure-saml-support-in-gitlab) in order for GitLab to communicate with your IdP. For more information, see how to [configure SAML](../../administration/dedicated/configure_instance.md#saml) for your instance.
 
 - SAML [request signing](../../integration/saml.md#sign-saml-authentication-requests-optional), [group sync](../../user/group/saml_sso/group_sync.md#configure-saml-group-sync), and [SAML groups](../../integration/saml.md#configure-users-based-on-saml-group-membership) are supported.
 
@@ -140,7 +140,7 @@ When you add a custom hostname:
 - The hostname is included in the external URL used to access your instance.
 - Any connections to your instance using the previous domain names are no longer available.
 
-To add a custom hostname after your instance is created, submit a [support ticket](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=4414917877650).
+You can add a custom hostname when you [create your tenant](../../administration/dedicated/create_instance.md#step-2-create-your-gitlab-dedicated-instance). To add a custom hostname after your instance is created, submit a [support ticket](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=4414917877650).
 
 NOTE:
 Custom hostnames for GitLab Pages are not supported. If you use GitLab Pages, the URL to access the Pages site for your GitLab Dedicated instance would be `tenant_name.gitlab-dedicated.site`.
@@ -149,21 +149,13 @@ Custom hostnames for GitLab Pages are not supported. If you use GitLab Pages, th
 
 GitLab leverages [weekly maintenance windows](../../administration/dedicated/create_instance.md#maintenance-window) to keep your instance up to date, fix security issues, and ensure the overall reliability and performance of your environment.
 
-#### Upgrades and patches
+#### Upgrades
 
-Your GitLab Dedicated instance receives regular upgrades during your preferred maintenance window. These upgrades include the latest patch release for the minor version that is one version behind the current GitLab release. For example, if the latest GitLab version is 16.8, your GitLab Dedicated instance runs on 16.7.
-For more information, see the [GitLab release and maintenance policy](../../policy/maintenance.md).
+GitLab performs monthly upgrades to your instance with the latest patch release during your preferred [maintenance window](../../administration/dedicated/create_instance.md#maintenance-window) tracking one release behind the latest GitLab release. For example, if the latest version of GitLab available is 16.8, GitLab Dedicated runs on 16.7.
 
-Monthly updates include:
+#### Unscheduled maintenance
 
-- One minor release
-- Two patch releases
-
-To view details about your instance, including upcoming scheduled maintenance and the current GitLab version, sign in to Switchboard.
-
-#### Emergency maintenance
-
-GitLab performs [emergency maintenance](../../administration/dedicated/create_instance.md#emergency-maintenance) to address high-severity issues that affect your instance's security, availability, or reliability. When critical patch releases are available, GitLab Dedicated instances are upgraded as soon as possible using emergency maintenance procedures.
+GitLab may conduct [unscheduled maintenance](../../administration/dedicated/create_instance.md#emergency-maintenance) to address high-severity issues affecting the security, availability, or reliability of your instance.
 
 ### Application
 
@@ -206,39 +198,15 @@ As an alternative to using hosted runners, you can use your own runners for your
 
 To use self-managed runners, install [GitLab Runner](https://docs.gitlab.com/runner/install/) on infrastructure that you own or manage.
 
-#### OpenID Connect
-
-You can use [GitLab as an OpenID Connect identity provider](../../integration/openid_connect_provider.md). If you use an IP allowlist to restrict access to your instance, you can [enable OpenID Connect requests](../../administration/dedicated/configure_instance.md#enable-openid-connect-for-your-ip-allowlist) while maintaining your IP restrictions.
-
 #### Migration
 
 To help you migrate your data to GitLab Dedicated, choose from the following options:
 
 1. When migrating from another GitLab instance, you can import groups and projects by either:
-   - Using [direct transfer](../../user/group/import/index.md).
-   - Using the [direct transfer](../../api/bulk_imports.md) API.
+    - Using [direct transfer](../../user/group/import/index.md).
+    - Using the [direct transfer](../../api/bulk_imports.md) API.
 1. When migrating from third-party services, you can use [the GitLab importers](../../user/project/import/index.md#supported-import-sources).
 1. You can also engage [Professional Services](../../user/project/import/index.md#migrate-by-engaging-professional-services).
-
-### Pre-production environments
-
-GitLab Dedicated supports pre-production environments that match the configuration of production environments. You can use pre-production environments to:
-
-- Test new features before implementing them in production.
-- Test configuration changes before applying them in production.
-
-Pre-production environments must be purchased as an add-on to your GitLab Dedicated subscription, with no additional licenses required.
-
-The following capabilities are available:
-
-- Flexible sizing: Match the size of your production environment or use a smaller reference architecture.
-- Version consistency: Runs the same GitLab version as your production environment.
-
-Limitations:
-
-- Single-region deployment only.
-- No SLA commitment.
-- Cannot run newer versions than production.
 
 ## Features that are not available
 
@@ -274,6 +242,7 @@ The following operational features are not available:
 - Multiple login providers
 - Support for deploying to non-AWS cloud providers, such as GCP or Azure
 - Observability Dashboard using Switchboard
+- Pre-Production Instance
 
 ### Available AWS regions
 

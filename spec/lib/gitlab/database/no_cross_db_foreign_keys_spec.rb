@@ -33,7 +33,14 @@ RSpec.describe 'cross-database foreign keys' do
       'protected_branch_merge_access_levels.user_id',            # https://gitlab.com/gitlab-org/gitlab/-/issues/431055
       'user_group_callouts.user_id',                             # https://gitlab.com/gitlab-org/gitlab/-/issues/421287
       'subscription_user_add_on_assignments.user_id',            # https://gitlab.com/gitlab-org/gitlab/-/issues/444666
-      'subscription_add_on_purchases.subscription_add_on_id'     # https://gitlab.com/gitlab-org/gitlab/-/issues/444666
+      'subscription_add_on_purchases.subscription_add_on_id',    # https://gitlab.com/gitlab-org/gitlab/-/issues/444666
+      'sbom_component_versions.component_id',                    # https://gitlab.com/gitlab-org/gitlab/-/issues/469535
+      'sbom_occurrences_vulnerabilities.sbom_occurrence_id',     # https://gitlab.com/gitlab-org/gitlab/-/issues/473014
+      'vulnerability_export_parts.vulnerability_export_id',      # https://gitlab.com/gitlab-org/gitlab/-/issues/473014
+      'vulnerability_flags.vulnerability_occurrence_id',         # https://gitlab.com/gitlab-org/gitlab/-/issues/473014
+      'vulnerability_finding_links.vulnerability_occurrence_id', # https://gitlab.com/gitlab-org/gitlab/-/issues/473014
+      'dast_site_validations.dast_site_token_id',                # https://gitlab.com/gitlab-org/gitlab/-/issues/474985
+      'dast_sites.dast_site_validation_id'                       # https://gitlab.com/gitlab-org/gitlab/-/issues/476657
     ]
   end
 

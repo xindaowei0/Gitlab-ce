@@ -74,7 +74,7 @@ or the command line. GitLab Premium and Ultimate tiers can also automate updates
 
 Prerequisites:
 
-- The fork must be created from an [unprotected branch](../repository/branches/protected.md) in upstream repository.
+- The fork must be created from an [unprotected branch](../protected_branches.md) in upstream repository.
 
 To update your fork from the GitLab UI:
 
@@ -200,7 +200,7 @@ Prerequisites:
 WARNING:
 If you remove a fork relationship, you can't send merge requests to the source.
 If anyone has forked your project, their fork also loses the relationship.
-To restore the fork relationship, [use the API](../../../api/projects.md#create-a-fork-relationship-between-projects).
+To restore the fork relationship, [use the API](../../../api/projects.md#create-a-forked-fromto-relation-between-existing-projects).
 
 To remove a fork relationship:
 

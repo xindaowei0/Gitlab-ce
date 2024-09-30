@@ -106,7 +106,6 @@ module Types
       reason: 'Underlying feature was removed in 16.0',
       milestone: '16.0'
     }
-    mount_mutation Mutations::Notes::AbuseReport::Create
     mount_mutation Mutations::Notes::Create::Note, calls_gitaly: true
     mount_mutation Mutations::Notes::Create::DiffNote, calls_gitaly: true
     mount_mutation Mutations::Notes::Create::ImageDiffNote, calls_gitaly: true
@@ -140,8 +139,6 @@ module Types
     mount_mutation Mutations::Todos::Restore
     mount_mutation Mutations::Todos::MarkAllDone
     mount_mutation Mutations::Todos::RestoreMany
-    mount_mutation Mutations::Todos::Snooze, alpha: { milestone: '17.4' }
-    mount_mutation Mutations::Todos::UnSnooze, alpha: { milestone: '17.4' }
     mount_mutation Mutations::Snippets::Destroy
     mount_mutation Mutations::Snippets::Update
     mount_mutation Mutations::Snippets::Create
@@ -213,7 +210,6 @@ module Types
     mount_mutation Mutations::WorkItems::LinkedItems::Remove, alpha: { milestone: '16.3' }
     mount_mutation Mutations::WorkItems::AddClosingMergeRequest, alpha: { milestone: '17.1' }
     mount_mutation Mutations::WorkItems::Hierarchy::Reorder, alpha: { milestone: '17.3' }
-    mount_mutation Mutations::WorkItems::BulkUpdate, alpha: { milestone: '17.4' }
     mount_mutation Mutations::Users::SavedReplies::Create
     mount_mutation Mutations::Users::SavedReplies::Update
     mount_mutation Mutations::Users::SavedReplies::Destroy
@@ -227,7 +223,6 @@ module Types
     mount_mutation Mutations::Ml::Models::Destroy, alpha: { milestone: '16.10' }
     mount_mutation Mutations::Ml::Models::Delete, alpha: { milestone: '17.0' }
     mount_mutation Mutations::Ml::ModelVersions::Create, alpha: { milestone: '17.1' }
-    mount_mutation Mutations::Ml::ModelVersions::Edit, alpha: { milestone: '17.4' }
     mount_mutation Mutations::Ml::ModelVersions::Delete, alpha: { milestone: '17.0' }
     mount_mutation Mutations::BranchRules::Delete, alpha: { milestone: '16.9' }
     mount_mutation Mutations::Pages::Deployment::Delete, alpha: { milestone: '17.1' }

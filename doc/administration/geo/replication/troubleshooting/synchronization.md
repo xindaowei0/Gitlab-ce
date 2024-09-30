@@ -302,7 +302,7 @@ end ; nil
 ## Find repository check failures in a Geo secondary site
 
 NOTE:
-All repositories data types have been migrated to the Geo Self-Service Framework in GitLab 16.3. There is an [issue to implement this functionality back in the Geo Self-Service Framework](https://gitlab.com/gitlab-org/gitlab/-/issues/426659).
+All repositories data types have been migrated to the Geo Self-Service Framework in GitLab 16.3. There is an [issue to implement this functionality back in the Geo Self-Service Framework](https://gitlab.com/gitlab-org/gitlab/-/issues/364729).
 
 For GitLab 16.2 and earlier:
 
@@ -333,4 +333,16 @@ Geo::ProjectRegistry.where(last_repository_check_failed: true).count
 
 ```ruby
 Geo::ProjectRegistry.where(last_repository_check_failed: true)
+```
+
+### Recheck repositories that failed the repository check
+
+When you run this, `fsck` is executed against each failed repository.
+
+The [`fsck` Rake command](../../../raketasks/check.md#check-project-code-repositories) can be used on the secondary site to understand why the repository check might be failing.
+
+```ruby
+Geo::ProjectRegistry.where(last_repository_check_failed: true).each do |pr|
+  RepositoryCheck::SingleRepositoryWorker.new.perform(pr.project_id)
+end
 ```

@@ -420,12 +420,6 @@ RSpec.shared_examples 'handling project level terraform module download requests
       context "with package name #{pkg_name}" do
         let(:package_name) { pkg_name }
 
-        before do
-          # TODO: remove spec once the feature flag is removed
-          # https://gitlab.com/gitlab-org/gitlab/-/issues/415460
-          stub_feature_flags(check_path_traversal_middleware_reject_requests: false)
-        end
-
         it_behaves_like 'rejects terraform module packages access', :anonymous, :not_found
       end
     end
@@ -472,24 +466,5 @@ RSpec.shared_examples 'accessing a public/internal project with another project\
 
       it_behaves_like 'returning response status', status
     end
-  end
-end
-
-RSpec.shared_examples 'allowing anyone to pull public terraform modules' do |status = :success|
-  let(:headers) { {} }
-
-  before do
-    [group, project].each { |e| e.update_column(:visibility_level, Gitlab::VisibilityLevel::PRIVATE) }
-    project.project_feature.update!(package_registry_access_level: ProjectFeature::PUBLIC)
-  end
-
-  it_behaves_like 'returning response status', status
-
-  context 'when allow_anyone_to_pull_public_terraform_modules_on_group_level FF is disabled' do
-    before do
-      stub_feature_flags(allow_anyone_to_pull_public_terraform_modules_on_group_level: false)
-    end
-
-    it_behaves_like 'rejects terraform module packages access', :anonymous, :unauthorized
   end
 end

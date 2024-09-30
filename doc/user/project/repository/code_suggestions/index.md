@@ -8,7 +8,7 @@ description: "Code Suggestions helps you write code in GitLab more efficiently b
 # Code Suggestions
 
 DETAILS:
-**Tier:** Premium with GitLab Duo Pro or Ultimate with [GitLab Duo Pro or Enterprise](https://about.gitlab.com/gitlab-duo/#pricing)
+**Tier:** Premium with GitLab Duo Pro or Ultimate with [GitLab Duo Pro or Enterprise](../../../../subscriptions/subscription-add-ons.md)
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 > - [Introduced support for Google Vertex AI Codey APIs](https://gitlab.com/groups/gitlab-org/-/epics/10562) in GitLab 16.1.
@@ -18,7 +18,7 @@ DETAILS:
 > - Subscription changed to require GitLab Duo Pro on February 15, 2024.
 
 NOTE:
-GitLab Duo requires GitLab 17.2 and later for the best user experience and results. Earlier versions may continue to work, however the experience may be degraded.
+GitLab Duo Code Suggestions requires [GitLab 16.8](https://about.gitlab.com/releases/2024/01/18/gitlab-16-8-released/) and later. Earlier GitLab versions are not supported.
 
 Write code more efficiently by using generative AI to suggest code while you're developing.
 
@@ -53,29 +53,21 @@ Code generation requests take longer than code completion requests, but provide 
 [View a click-through demo](https://gitlab.navattic.com/code-suggestions).
 <!-- Video published on 2023-12-09 --> <!-- Demo published on 2024-02-01 -->
 
-<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
-[View a code completion vs. code generation comparison demo](https://www.youtube.com/watch?v=9dsyqMt9yg4).
-  <!-- Video published on 2024-09-26 -->
-
 ## Use Code Suggestions
 
 Prerequisites:
 
 - You must have [one of the supported IDE extensions](supported_extensions.md#supported-editor-extensions).
 - Your organization must have purchased the GitLab Duo Pro add-on and
-  [assigned you a seat](../../../../subscriptions/subscription-add-ons.md#assign-gitlab-duo-seats).
+  [assigned you a seat](../../../../subscriptions/subscription-add-ons.md#assign-gitlab-duo-pro-seats).
 - For self-managed GitLab, you must have GitLab 16.8 or later, and have
   [configured proxy settings](../../../../subscriptions/subscription-add-ons.md#configure-network-and-proxy-settings).
 
 To use Code Suggestions:
 
-1. Open your Git project in a supported IDE.
-1. Add the project as a remote of your local repository using
-   [`git remote add`](../../../../topics/git/commands.md#git-remote-add).
-1. Add your project directory, including the hidden `.git/` folder, to your IDE workspace or project.
 1. Author your code.
-   As you type, suggestions are displayed. Code Suggestions provides code snippets
-   or completes the current line, depending on the cursor position.
+   As you type, suggestions are displayed. Code Suggestions provide code snippets
+   or complete the current line, depending on the cursor position.
 
 1. Describe the requirements in natural language.
    Code Suggestions generates functions and code snippets based on the context provided.
@@ -118,53 +110,43 @@ For use cases and best practices, follow the [GitLab Duo examples documentation]
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/464767) in GitLab 17.2 [with a flag](../../../../administration/feature_flags.md) named `advanced_context_resolver`. Disabled by default.
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/462750) in GitLab 17.2 [with a flag](../../../../administration/feature_flags.md) named `code_suggestions_context`. Disabled by default.
-> - [Introduced](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/issues/276) in GitLab Workflow for VS Code 4.20.0.
+> - [Introduced](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/issues/276) in GitLab VS Code Extension 4.20.0.
 > - [Introduced](https://gitlab.com/gitlab-org/editor-extensions/gitlab-jetbrains-plugin/-/issues/462) in GitLab Duo for JetBrains 2.7.0.
 > - [Added](https://gitlab.com/gitlab-org/editor-extensions/gitlab.vim/-/merge_requests/152) to the GitLab Neovim plugin on July 16, 2024.
-> - Feature flags `advanced_context_resolver` and `code_suggestions_context` [enabled on self-managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/161538) in GitLab 17.4.
 
 FLAG:
 The availability of this feature is controlled by a feature flag.
 For more information, see the history.
 
-To get more accurate and relevant results from Code Suggestions and code generation, you can use
+To get more accurate and relevant results from Code Suggestions and Code Generation, you can use
 the contents of the files open in tabs in your IDE. Similar to prompt engineering, these files
 give GitLab Duo more information about the standards and practices in your code project.
 
 ### Enable open tabs as context
 
-By default, Code Suggestions uses the open files in your IDE for context when making suggestions.
-
 Prerequisites:
 
-- You must have GitLab 17.2 or later. Earlier GitLab versions that support Code Suggestions
-  cannot weigh the content of open tabs more heavily than other files in your project.
 - GitLab Duo Code Suggestions must be enabled for your project.
-- Use a [supported code language](#advanced-context-supported-languages):
-  - Code completion: All configured languages.
-  - Code generation: Go, Java, JavaScript, Kotlin, Python, Ruby, Rust, TypeScript (`.ts` and `.tsx` files),
+- For GitLab self-managed instances, the `code_suggestions_context`and the
+  `advanced_context_resolver` [feature flags](../../../feature_flags.md) must be enabled.
+- Use a supported code language:
+  - Code Completion: All configured languages.
+  - Code Generation: Go, Java, JavaScript, Kotlin, Python, Ruby, Rust, TypeScript (`.ts` and `.tsx` files),
     Vue, and YAML.
-- For Visual Studio Code, you must have GitLab Workflow extension version 4.14.2 or later.
-
-To confirm that open tabs are used as context:
 
 ::Tabs
 
 :::TabTitle Visual Studio Code
 
-1. On the top bar, go to **Code > Settings > Extensions**.
-1. Search for GitLab Workflow in the list, and select the gear icon.
-1. Select **Extension Settings**.
-1. In your **User** settings, under **GitLab › Duo Code Suggestions: Open Tabs Context**,
-   select **Enable Open Tabs Context to improve Code Suggestions by sharing context across open tabs**.
+1. Install the [GitLab Workflow extension version 4.14.2 or later](https://marketplace.visualstudio.com/items?itemName=GitLab.gitlab-workflow)
+   from the Visual Studio Marketplace.
+1. Configure the [extension settings](https://gitlab.com/gitlab-org/gitlab-vscode-extension#extension-settings).
+1. Enable the feature by turning on the `gitlab.aiAssistedCodeSuggestions.enabledSupportedLanguages` setting.
 
 :::TabTitle JetBrains IDEs
 
-1. Go to your IDE's top menu bar and select **Settings**.
-1. On the left sidebar, expand **Tools**, then select **GitLab Duo**.
-1. Expand **GitLab Language Server**.
-1. Under **Code Completion**, select **Send open tabs as context**.
-1. Select **OK** or **Save**.
+For installation instructions for JetBrains IDEs, see the
+[GitLab JetBrains Plugin documentation](https://gitlab.com/gitlab-org/editor-extensions/gitlab-jetbrains-plugin#toggle-sending-open-tabs-as-context).
 
 ::EndTabs
 
@@ -178,29 +160,23 @@ Open the files you want to provide for context:
 When you start working in a file, GitLab Duo uses your open files
 as extra context, within [truncation limits](#truncation-of-file-content).
 
-You can adjust your code generation results by adding code comments to your file
-that explain what you want to build. Code generation treats your code comments
+You can adjust your Code Generation results by adding code comments to your file
+that explain what you want to build. Code Generation treats your code comments
 like chat. Your code comments update the `user_instruction`, and then improve
 the next results you receive.
 
+### Related topics
+
 To learn about the code that builds the prompt, see these files:
 
-- **Code generation**:
+- **Code Generation**:
   [`ee/lib/api/code_suggestions.rb`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/lib/api/code_suggestions.rb#L76)
   in the `gitlab` repository.
-- **Code completion**:
-  [`ai_gateway/code_suggestions/processing/completions.py`](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/blob/fcb3f485a8f047a86a8166aad81f93b6d82106a7/ai_gateway/code_suggestions/processing/completions.py#L273)
-  in the `modelops` repository.
+- **Code Completion**:
+  [`ai_gateway/code_suggestions/processing/completions.py`](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/blob/fcb3f485a8f047a86a8166aad81f93b6d82106a7/ai_gateway/code_suggestions/processing/completions.py#L273) in the `modelops` repository.
 
-Provide feedback about this feature in
+You can provide feedback about this feature in
 [issue 258](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/issues/258).
-
-## Advanced Context supported languages
-
-The Advanced Context feature supports these languages:
-
-- Code completion: all configured languages.
-- Code generation: Go, Java, JavaScript, Kotlin, Python, Ruby, Rust, TypeScript (`.ts` and `.tsx` files), Vue, and YAML.
 
 ## Response time
 
@@ -213,13 +189,6 @@ This API connection securely transmits a context window from your IDE/editor to 
 - For code generation:
   - Algorithms or large code blocks might take more than 10 seconds to generate.
   - Streaming of code generation responses is supported in VS Code, leading to faster average response times. Other supported IDEs offer slower response times and will return the generated code in a single block.
-
-### Use a self-hosted model
-
-Instead of using the default model to manage Code Suggestions requests, you can
-[deploy a self-hosted model](../../../../administration/self_hosted_models/index.md).
-This maximizes security and privacy by making sure nothing is sent to an
-external model.
 
 ### Disable direct connections to the AI Gateway
 
@@ -235,30 +204,12 @@ possible (for example, because of network restrictions), you can disable direct 
 code completion requests are sent indirectly through the GitLab self-managed instance, and might result in your requests
 having higher latency.
 
-::Tabs
-
-:::TabTitle In 17.4 and later
-
-In GitLab 17.4 and later, follow these instructions to disable direct connections to the gateway.
-
-1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings > General**.
-1. Expand **GitLab Duo features**.
-1. Under **Connection method** Choose an option:
-   - To minimize latency for code completion requests, select **Direct connections**.
-   - To disable direct connections for all users, select **Indirect connections through the GitLab self-managed instance**.
-1. Select **Save changes**.
-
-:::TabTitle In 17.3 and earlier
-
-In GitLab 17.3 and earlier, follow these instructions to disable direct connections to the gateway.
+To disable direct connections to the gateway:
 
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings > General**.
 1. Expand **AI-powered features**.
 1. Select the **Disable direct connections for code suggestions** checkbox.
-
-::EndTabs
 
 ## Inference window context
 
