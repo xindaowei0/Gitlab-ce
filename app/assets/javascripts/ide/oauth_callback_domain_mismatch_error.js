@@ -2,6 +2,13 @@ import Vue from 'vue';
 import OAuthDomainMismatchError from './components/oauth_domain_mismatch_error.vue';
 import { parseCallbackUrls, getOAuthCallbackUrl } from './lib/gitlab_web_ide/oauth_callback_urls';
 
+/**
+ * Makes sure that we don't display the oauth mismatch error
+ * based on case sensitive issues in the domain name.
+ * @param {String} url
+ */
+const normalizeURL = (url) => new URL(url).toString();
+
 export class OAuthCallbackDomainMismatchErrorApp {
   #el;
   #callbackUrls;
@@ -18,7 +25,7 @@ export class OAuthCallbackDomainMismatchErrorApp {
       return false;
     }
 
-    return this.#callbackUrls.every(({ url }) => url !== this.#expectedCallbackUrl);
+    return this.#callbackUrls.every(({ url }) => normalizeURL(url) !== this.#expectedCallbackUrl);
   }
 
   renderError() {
