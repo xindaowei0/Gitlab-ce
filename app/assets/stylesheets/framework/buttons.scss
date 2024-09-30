@@ -141,19 +141,6 @@
   }
 }
 
-.btn-transparent {
-  color: $gl-text-color-secondary;
-  background-color: transparent;
-  border: 0;
-
-  &:hover,
-  &:active,
-  &:focus {
-    background-color: transparent;
-    box-shadow: none;
-  }
-}
-
 .btn-group {
   &.btn-grouped {
     @include btn-with-margin;

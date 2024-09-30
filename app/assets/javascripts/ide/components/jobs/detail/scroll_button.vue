@@ -53,7 +53,7 @@ export default {
   >
     <button
       :disabled="disabled"
-      class="btn-scroll btn-transparent btn-blank"
+      class="btn-scroll btn-blank gl-border-0 !gl-bg-transparent gl-text-secondary hover:gl-shadow-none"
       type="button"
       :aria-label="tooltipTitle"
       @click="clickedScroll"

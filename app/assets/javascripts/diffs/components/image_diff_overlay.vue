@@ -110,7 +110,7 @@ export default {
     <button
       v-if="canComment"
       type="button"
-      class="btn-transparent position-absolute image-diff-overlay-add-comment js-add-image-diff-note-button gl-h-full gl-w-full"
+      class="position-absolute image-diff-overlay-add-comment js-add-image-diff-note-button gl-h-full gl-w-full gl-border-0 !gl-bg-transparent gl-text-secondary hover:gl-shadow-none"
       @click="clickedImage($event.offsetX, $event.offsetY)"
     >
       <span class="sr-only"> {{ __('Add image comment') }} </span>
