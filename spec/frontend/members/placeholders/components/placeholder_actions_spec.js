@@ -404,4 +404,25 @@ describe('PlaceholderActions', () => {
       expect(findConfirmButton().exists()).toBe(false);
     });
   });
+
+  describe('when status is FAILED with reassignmentError', () => {
+    const mockSourceUser = mockSourceUsers[1];
+    const reassignmentError = 'Reassignment failed due to error';
+
+    beforeEach(() => {
+      createComponent({
+        props: {
+          sourceUser: {
+            ...mockSourceUser,
+            status: 'FAILED',
+            reassignmentError,
+          },
+        },
+      });
+    });
+
+    it('renders reassignment error as invalid feedback', () => {
+      expect(wrapper.findByText(reassignmentError).exists()).toBe(true);
+    });
+  });
 });
