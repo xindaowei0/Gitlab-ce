@@ -10,8 +10,9 @@ DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-You can [manage your account](../user/profile/index.md) and
-[manage other users](../user/profile/account/create_accounts.md) by using the REST API.
+This documentation has information on API calls, parameters and responses for the Users API.
+
+For information on user activities that update the user event timestamps, see [get user activities](#get-user-activities).
 
 ## List users
 
@@ -635,7 +636,7 @@ Prerequisites:
 - You must be an administrator.
 
 The `email` field is the user's primary email address. You can only change this field to an already-added secondary
-email address for that user. To add more email addresses to the same user, use the [add email endpoint](user_email_addresses.md#add-an-email-address).
+email address for that user. To add more email addresses to the same user, use the [add email endpoint](#add-an-email-address).
 
 ```plaintext
 PUT /users/:id
@@ -879,13 +880,9 @@ parameters:
 - `provisioned_by_group_id`
 - `using_license_seat`
 
-## Get your user status
+## Get user status
 
-Get your user status.
-
-Prerequisites:
-
-- You must be authenticated.
+Get the status of the authenticated user.
 
 ```plaintext
 GET /user/status
@@ -941,13 +938,9 @@ Example response:
 }
 ```
 
-## Set your user status
+## Set user status
 
-Set your user status.
-
-Prerequisites:
-
-- You must be authenticated.
+Set the status of the current user.
 
 ```plaintext
 PUT /user/status
@@ -962,10 +955,10 @@ Supported attributes:
 | `message`            | string | no       | Message to set as a status. It can also contain emoji codes. Cannot exceed 100 characters. |
 | `clear_status_after` | string | no       | Automatically clean up the status after a given time interval, allowed values: `30_minutes`, `3_hours`, `8_hours`, `1_day`, `3_days`, `7_days`, `30_days` |
 
-Difference between `PUT` and `PATCH`:
+Difference between `PUT` and `PATCH`
 
-- When using `PUT` any parameters that are not passed are set to `null` and therefore cleared.
-- When using `PATCH` any parameters that are not passed are ignored. Explicitly pass `null` to clear a field.
+When using `PUT` any parameters that are not passed are set to `null` and therefore cleared. When using `PATCH` any
+parameters that are not passed are ignored. Explicitly pass `null` to clear a field.
 
 Example request:
 
@@ -985,13 +978,9 @@ Example response:
 }
 ```
 
-## Get your user preferences
+## Get user preferences
 
-Get your user preferences.
-
-Prerequisites:
-
-- You must be authenticated.
+Get a list of the authenticated user's preferences.
 
 ```plaintext
 GET /user/preferences
@@ -1009,13 +998,9 @@ Example response:
 }
 ```
 
-## Update your user preferences
+## User preference modification
 
-Update your user preferences.
-
-Prerequisites:
-
-- You must be authenticated.
+Update the current user's preferences.
 
 ```plaintext
 PUT /user/preferences
@@ -1039,13 +1024,105 @@ Supported attributes:
 | `show_whitespace_in_diffs`       | Yes      | Flag indicating the user sees whitespace changes in diffs. |
 | `pass_user_identities_to_ci_jwt` | Yes      | Flag indicating the user passes their external identities as CI information. This attribute does not contain enough information to identify or authorize the user in an external system. The attribute is internal to GitLab, and must not be passed to third-party services. For more information and examples, see [Token Payload](../ci/secrets/id_token_authentication.md#token-payload). |
 
-## Get a count of your assigned issues, merge requests, and reviews
+## User follow
 
-Get a count of your assigned issues, merge requests, and reviews.
+You can [follow and unfollow a user](../user/profile/index.md#follow-users) by using the REST API. You can also get the
+details of who a user is following, and who is following them.
 
-Prerequisites:
+### Follow and unfollow a user
 
-- You must be authenticated.
+Follow a user.
+
+```plaintext
+POST /users/:id/follow
+```
+
+Unfollow a user.
+
+```plaintext
+POST /users/:id/unfollow
+```
+
+Supported attributes:
+
+| Attribute | Type    | Required | Description |
+|:----------|:--------|:---------|:------------|
+| `id`      | integer | yes      | ID of the user to follow |
+
+Example request:
+
+```shell
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/users/3/follow"
+```
+
+Example response:
+
+```json
+{
+  "id": 1,
+  "username": "john_smith",
+  "name": "John Smith",
+  "state": "active",
+  "locked": false,
+  "avatar_url": "http://localhost:3000/uploads/user/avatar/1/cd8.jpeg",
+  "web_url": "http://localhost:3000/john_smith"
+}
+```
+
+### Get details of followers of a user and who's following them
+
+Get the followers of a user.
+
+```plaintext
+GET /users/:id/followers
+```
+
+Get the list of users being followed.
+
+```plaintext
+GET /users/:id/following
+```
+
+Supported attributes:
+
+| Attribute | Type    | Required | Description |
+|:----------|:--------|:---------|:------------|
+| `id`      | integer | yes      | ID of the user to follow |
+
+Example request:
+
+```shell
+curl --request GET --header "PRIVATE-TOKEN: <your_access_token>"  "https://gitlab.example.com/users/3/followers"
+```
+
+Example response:
+
+```json
+[
+  {
+    "id": 2,
+    "name": "Lennie Donnelly",
+    "username": "evette.kilback",
+    "state": "active",
+    "locked": false,
+    "avatar_url": "https://www.gravatar.com/avatar/7955171a55ac4997ed81e5976287890a?s=80&d=identicon",
+    "web_url": "http://127.0.0.1:3000/evette.kilback"
+  },
+  {
+    "id": 4,
+    "name": "Serena Bradtke",
+    "username": "cammy",
+    "state": "active",
+    "locked": false,
+    "avatar_url": "https://www.gravatar.com/avatar/a2daad869a7b60d3090b7b9bef4baf57?s=80&d=identicon",
+    "web_url": "http://127.0.0.1:3000/cammy"
+  }
+]
+```
+
+## User counts
+
+Get the counts (same as in the upper-left menu) of the authenticated user.
 
 Supported attributes:
 
@@ -1079,9 +1156,13 @@ Example response:
 }
 ```
 
-## Get a count of a user's projects, groups, issues, and merge requests
+## List user projects
 
-Get a list of a user's count of:
+See the [list of user projects](projects.md#list-user-projects).
+
+## List associations count for user
+
+Get a list of a specified user's count of:
 
 - Projects.
 - Groups.
@@ -1111,7 +1192,192 @@ Example response:
 }
 ```
 
-## Get a list of a user's activity
+## List email addresses
+
+Get a list of the authenticated user's email addresses.
+
+This endpoint does not return the primary email address, but [issue 25077](https://gitlab.com/gitlab-org/gitlab/-/issues/25077)
+proposes to change this behavior.
+
+```plaintext
+GET /user/emails
+```
+
+Example response:
+
+```json
+[
+  {
+    "id": 1,
+    "email": "email@example.com",
+    "confirmed_at" : "2021-03-26T19:07:56.248Z"
+  },
+  {
+    "id": 3,
+    "email": "email2@example.com",
+    "confirmed_at" : null
+  }
+]
+```
+
+## List email addresses for a user
+
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed, GitLab Dedicated
+
+Get a list of a specified user's emails.
+
+Prerequisites:
+
+- You must be an administrator.
+
+This endpoint does not return the primary email address, but [issue 25077](https://gitlab.com/gitlab-org/gitlab/-/issues/25077)
+proposes to change this behavior.
+
+```plaintext
+GET /users/:id/emails
+```
+
+Supported attributes:
+
+| Attribute | Type    | Required | Description |
+|:----------|:--------|:---------|:------------|
+| `id`      | integer | yes      | ID of specified user |
+
+## Get a single email address
+
+Get a single email address.
+
+```plaintext
+GET /user/emails/:email_id
+```
+
+Supported attributes:
+
+| Attribute  | Type    | Required | Description |
+|:-----------|:--------|:---------|:------------|
+| `email_id` | integer | yes      | Email ID    |
+
+Example response:
+
+```json
+{
+  "id": 1,
+  "email": "email@example.com",
+  "confirmed_at" : "2021-03-26T19:07:56.248Z"
+}
+```
+
+## Add an email address
+
+Creates a new email owned by the authenticated user.
+
+```plaintext
+POST /user/emails
+```
+
+Supported attributes:
+
+| Attribute | Type   | Required | Description |
+|:----------|:-------|:---------|:------------|
+| `email`   | string | yes      | Email address |
+
+```json
+{
+  "id": 4,
+  "email": "email@example.com",
+  "confirmed_at" : "2021-03-26T19:07:56.248Z"
+}
+```
+
+Returns a created email with status `201 Created` on success. If an
+error occurs a `400 Bad Request` is returned with a message explaining the error:
+
+```json
+{
+  "message": {
+    "email": [
+      "has already been taken"
+    ]
+  }
+}
+```
+
+## Add an email address for a user
+
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed, GitLab Dedicated
+
+Create a new email address owned by the specified user.
+
+Prerequisites:
+
+- You must be an administrator.
+
+```plaintext
+POST /users/:id/emails
+```
+
+Supported attributes:
+
+| Attribute           | Type    | Required | Description |
+|:--------------------|:--------|:---------|:------------|
+| `id`                | string  | yes      | ID of specified user |
+| `email`             | string  | yes      | Email address |
+| `skip_confirmation` | boolean | no       | Skip confirmation and assume email is verified - true or false (default) |
+
+## Delete an email address for the current user
+
+Delete the specified email address owned by the authenticated user. Cannot be used to delete a primary email address.
+
+If the deleted email address is used for any user emails, those user emails are sent to the primary email address instead.
+
+Because of [known issue](https://gitlab.com/gitlab-org/gitlab/-/issues/438600), group notifications are still sent to
+the deleted email address.
+
+```plaintext
+DELETE /user/emails/:email_id
+```
+
+Supported attributes:
+
+| Attribute  | Type    | Required | Description |
+|:-----------|:--------|:---------|:------------|
+| `email_id` | integer | yes      | Email ID    |
+
+Returns:
+
+- `204 No Content` if the operation was successful.
+- `404` if the resource was not found.
+
+## Delete an email address for a given user
+
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed, GitLab Dedicated
+
+Delete an email address for a given user.
+
+Prerequisites:
+
+- You must be an administrator.
+
+Deletes an email address owned by a specified user. This cannot delete a primary email address.
+
+```plaintext
+DELETE /users/:id/emails/:email_id
+```
+
+Supported attributes:
+
+| Attribute  | Type    | Required | Description |
+|:-----------|:--------|:---------|:------------|
+| `id`       | integer | yes      | ID of specified user |
+| `email_id` | integer | yes      | Email ID    |
+
+## Get user activities
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -1174,13 +1440,13 @@ Example response:
 
 `last_activity_at` is deprecated. Use `last_activity_on` instead.
 
-## Get a list of projects and groups that a user is a member of
+## User memberships
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** Self-managed, GitLab Dedicated
 
-Prerequisites:
+Pre-requisite:
 
 - You must be an administrator.
 
@@ -1233,7 +1499,7 @@ Returns:
 - `403 Forbidden` when not requested by an administrator.
 - `400 Bad Request` when requested type is not supported.
 
-## Disable two-factor authentication for a user
+## Disable two-factor authentication
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -1241,7 +1507,7 @@ DETAILS:
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/295260) in GitLab 15.2.
 
-Prerequisites:
+Pre-requisite:
 
 - You must be an administrator.
 
@@ -1327,15 +1593,11 @@ Example response:
 }
 ```
 
-## Upload an avatar for yourself
+## Upload a current user avatar
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/148130) in GitLab 17.0.
 
-Upload an avatar for yourself.
-
-Prerequisites:
-
-- You must be authenticated.
+Upload an avatar to current user.
 
 ```plaintext
 PUT /user/avatar

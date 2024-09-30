@@ -96,24 +96,12 @@ describe('Board card', () => {
   });
 
   describe('when GlLabel is clicked in BoardCardInner', () => {
-    it("doesn't call setSelectedBoardItemsMutation", async () => {
+    it("doesn't call setSelectedBoardItemsMutation", () => {
       mountComponent();
 
-      await wrapper.findComponent(GlLabel).trigger('mouseup');
+      wrapper.findComponent(GlLabel).trigger('mouseup');
 
       expect(mockSetSelectedBoardItemsResolver).toHaveBeenCalledTimes(0);
-    });
-  });
-
-  describe('when issuable title is clicked in BoardCardInner and issuesListDrawer feature is enabled', () => {
-    it('calls mockSetSelectedBoardItemsResolver', async () => {
-      mountComponent({ provide: { glFeatures: { issuesListDrawer: true } } });
-
-      await wrapper.findByTestId('board-card-title-link').trigger('click');
-
-      await waitForPromises();
-
-      expect(mockSetActiveBoardItemResolver).toHaveBeenCalledTimes(1);
     });
   });
 

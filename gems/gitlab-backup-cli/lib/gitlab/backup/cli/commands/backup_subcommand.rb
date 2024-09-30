@@ -56,7 +56,9 @@ module Gitlab
           private
 
           def build_context
-            ::Gitlab::Backup::Cli::Context.build
+            # TODO: When we have more then one context we need to auto-detect which one to use
+            # https://gitlab.com/gitlab-org/gitlab/-/issues/454530
+            Gitlab::Backup::Cli::SourceContext.new
           end
 
           def measure_duration

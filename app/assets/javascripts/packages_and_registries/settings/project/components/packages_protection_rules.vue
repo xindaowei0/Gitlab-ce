@@ -246,7 +246,7 @@ export default {
     {
       key: 'col_4_actions',
       label: __('Actions'),
-      thAlignRight: true,
+      thClass: 'gl-text-right',
       tdClass: '!gl-align-middle gl-text-right',
     },
   ],

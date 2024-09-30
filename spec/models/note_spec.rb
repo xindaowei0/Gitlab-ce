@@ -34,7 +34,6 @@ RSpec.describe Note, feature_category: :team_planning do
 
     it { is_expected.to have_one(:note_metadata).inverse_of(:note).class_name('Notes::NoteMetadata') }
     it { is_expected.to belong_to(:review).inverse_of(:notes) }
-    it { is_expected.to have_many(:events) }
   end
 
   describe 'modules' do
@@ -973,16 +972,16 @@ RSpec.describe Note, feature_category: :team_planning do
         create :note, noteable: ext_issue, project: ext_proj, note: "mentioned in merge request !1", system: true
       end
 
-      it "returns false" do
-        expect(note.system_note_visible_for?(private_user)).to be_falsey
+      it "returns true for other users" do
+        expect(note.system_note_visible_for?(private_user)).to be_truthy
       end
 
-      it "returns false if user visible reference count set" do
+      it "returns true if user visible reference count set" do
         note.user_visible_reference_count = 0
         note.total_reference_count = 0
 
         expect(note).not_to receive(:reference_mentionables)
-        expect(note.system_note_visible_for?(ext_issue.author)).to be_falsey
+        expect(note.system_note_visible_for?(ext_issue.author)).to be_truthy
       end
     end
   end
