@@ -16,6 +16,8 @@ setup-test-env:
     - .rails:rules:setup-test-env
   stage: prepare
   needs: []
+  tags:
+    - $GITLAB_LARGE_RUNNER_OPTIONAL
   variables:
     SETUP_DB: "false"
   script:
