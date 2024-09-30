@@ -24,6 +24,7 @@ module Gitlab
         scope :to_create, -> { where("definition ILIKE 'CREATE%'") }
         scope :to_drop, -> { where("definition ILIKE 'DROP%'") }
         scope :ordered, -> { order(attempts: :asc, id: :asc) }
+        scope :by_priority, -> { order(attempts: :desc) }
 
         def to_s
           definition

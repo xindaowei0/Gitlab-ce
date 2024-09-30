@@ -97,6 +97,16 @@ RSpec.describe Gitlab::Database::AsyncIndexes::PostgresAsyncIndex, type: :model,
 
       it { is_expected.to contain_exactly(async_index_destruction) }
     end
+
+    describe '.by_priority' do
+      before do
+        async_index_creation.update!(attempts: 3)
+      end
+
+      subject { described_class.by_priority.limit(1) }
+
+      it { is_expected.to contain_exactly(async_index_creation) }
+    end
   end
 
   describe '#handle_exception!' do
