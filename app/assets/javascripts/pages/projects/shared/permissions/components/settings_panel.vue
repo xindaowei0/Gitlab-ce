@@ -26,6 +26,7 @@ import { toggleHiddenClassBySelector } from '../external';
 import ProjectFeatureSetting from './project_feature_setting.vue';
 import ProjectSettingRow from './project_setting_row.vue';
 import CiCatalogSettings from './ci_catalog_settings.vue';
+import SecretManagerSettings from './secret_manager_settings.vue';
 
 const FEATURE_ACCESS_LEVEL_ANONYMOUS = [30, s__('ProjectSettings|Everyone')];
 
@@ -111,6 +112,7 @@ export default {
     CiCatalogSettings,
     ProjectFeatureSetting,
     ProjectSettingRow,
+    SecretManagerSettings,
     CascadingLockIcon,
     GlButton,
     GlIcon,
@@ -133,6 +135,11 @@ export default {
       default: false,
     },
     canAddCatalogResource: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
+    canManageSecretManager: {
       type: Boolean,
       required: false,
       default: false,
@@ -1170,6 +1177,11 @@ export default {
     </project-setting-row>
     <ci-catalog-settings
       v-if="canAddCatalogResource"
+      class="gl-mb-5"
+      :full-path="confirmationPhrase"
+    />
+    <secret-manager-settings
+      v-if="canManageSecretManager"
       class="gl-mb-5"
       :full-path="confirmationPhrase"
     />

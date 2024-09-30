@@ -415,6 +415,7 @@ module ProjectsHelper
       packagesHelpPath: help_page_path('user/packages/index'),
       currentSettings: project_permissions_settings(project),
       canAddCatalogResource: can_add_catalog_resource?(project),
+      canManageSecretManager: Feature.enabled?(:secrets_manager, project) && Feature.enabled?(:ci_tanukey_ui, project),
       canSetDiffPreviewInEmail: can_set_diff_preview_in_email?(project, current_user),
       canChangeVisibilityLevel: can_change_visibility_level?(project, current_user),
       canDisableEmails: can_disable_emails?(project, current_user),
