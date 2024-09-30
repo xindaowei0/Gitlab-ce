@@ -35,10 +35,11 @@ module BulkImports
 
     attr_reader :current_user, :params, :credentials
 
-    def initialize(current_user, params, credentials)
+    def initialize(current_user, params, credentials, migrate_memberships = true)
       @current_user = current_user
       @params = params
       @credentials = credentials
+      @migrate_memberships = migrate_memberships
     end
 
     def execute
@@ -90,7 +91,8 @@ module BulkImports
           source_version: client.instance_version,
           source_enterprise: client.instance_enterprise
         )
-        bulk_import.create_configuration!(credentials.slice(:url, :access_token))
+        bulk_import.create_configuration!(credentials.slice(:url, :access_token)
+        .merge(migrate_memberships: Gitlab::Utils.to_boolean(@migrate_memberships, default: true)))
 
         Array.wrap(params).each do |entity_params|
           track_access_level(entity_params)

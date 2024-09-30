@@ -90,6 +90,8 @@ module API
           mutually_exclusive :destination_slug, :destination_name
           at_least_one_of :destination_slug, :destination_name
         end
+
+        optional :migrate_memberships, type: Boolean, default: true, desc: 'The option to migrate memberships or not'
       end
       post do
         check_rate_limit!(:bulk_import, scope: current_user)
@@ -105,7 +107,8 @@ module API
           current_user,
           params[:entities],
           url: params[:configuration][:url],
-          access_token: params[:configuration][:access_token]
+          access_token: params[:configuration][:access_token],
+          migrate_memberships: params[:migrate_memberships]
         ).execute
 
         if response.success?

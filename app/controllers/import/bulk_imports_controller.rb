@@ -66,7 +66,7 @@ class Import::BulkImportsController < ApplicationController
         entry.delete(:destination_name)
       end
 
-      ::BulkImports::CreateService.new(current_user, entry, credentials).execute
+      ::BulkImports::CreateService.new(current_user, entry, credentials, migrate_memberships).execute
     end
 
     render json: responses.map { |response| { success: response.success?, id: response.payload[:id], message: response.message } }
@@ -148,6 +148,7 @@ class Import::BulkImportsController < ApplicationController
       destination_slug
       destination_namespace
       migrate_projects
+      migrate_memberships
     ]
   end
 

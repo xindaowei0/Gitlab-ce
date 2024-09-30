@@ -42,6 +42,7 @@ POST /bulk_imports
 | `configuration`                   | Hash   | yes      | The source GitLab instance configuration. |
 | `configuration[url]`              | String | yes      | Source GitLab instance URL. |
 | `configuration[access_token]`     | String | yes      | Access token to the source GitLab instance. |
+| `configuration[migrate_memberships]`   | Boolean | no      | Also import user memberships (if `source_type` is `group_entity`). Defaults to `true`. |
 | `entities`                        | Array  | yes      | List of entities to import. |
 | `entities[source_type]`           | String | yes      | Source entity type. Valid values are `group_entity` and `project_entity` (GitLab 15.11 and later). |
 | `entities[source_full_path]`      | String | yes      | Source full path of the entity to import. For example, `gitlab-org/gitlab`. |
@@ -56,7 +57,8 @@ curl --request POST --header "PRIVATE-TOKEN: <your_access_token_for_destination_
   --data '{
     "configuration": {
       "url": "https://source-gitlab-instance.example.com",
-      "access_token": "<your_access_token_for_source_gitlab_instance>"
+      "access_token": "<your_access_token_for_source_gitlab_instance>",
+      "migrate_memberships": true
     },
     "entities": [
       {
