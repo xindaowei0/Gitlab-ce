@@ -1,8 +1,8 @@
 import produce from 'immer';
 import { differenceBy } from 'lodash';
 import { createAlert } from '~/alert';
-
 import { findDesignWidget } from '~/work_items/utils';
+import { designArchiveError } from './constants';
 
 export const hasErrors = ({ errors = [] }) => errors?.length;
 
@@ -66,10 +66,57 @@ const addNewDesignToStore = (store, designManagementUpload, query) => {
   });
 };
 
+const addNewVersionToStore = (store, query, version) => {
+  if (!version) return;
+  const sourceData = store.readQuery(query);
+
+  const data = produce(sourceData, (draftData) => {
+    const designWidget = findDesignWidget(draftData.workItem.widgets);
+    designWidget.designCollection.versions.nodes = [
+      version,
+      ...draftData.project.issue.designCollection.versions.nodes,
+    ];
+  });
+
+  store.writeQuery({
+    ...query,
+    data,
+  });
+};
+
 export const updateStoreAfterUploadDesign = (store, data, query) => {
   if (hasErrors(data)) {
     onError(data, data.errors[0]);
   } else {
     addNewDesignToStore(store, data, query);
+  }
+};
+
+const removeDesignsFromStore = (store, query, selectedDesigns) => {
+  const sourceData = store.readQuery(query);
+
+  const data = produce(sourceData, (draftData) => {
+    const designWidget = findDesignWidget(draftData.workItem.widgets);
+    let currentDesigns = designWidget.designCollection.designs.nodes;
+
+    const changedDesigns = currentDesigns.filter(
+      (design) => !selectedDesigns.includes(design.filename),
+    );
+    currentDesigns = [...changedDesigns];
+  });
+
+  store.writeQuery({
+    ...query,
+    data,
+  });
+};
+
+// eslint-disable-next-line max-params
+export const updateStoreAfterDesignsArchive = (store, data, query, designs) => {
+  if (hasErrors(data)) {
+    onError(data, designArchiveError(designs.length));
+  } else {
+    removeDesignsFromStore(store, query, designs);
+    addNewVersionToStore(store, query, data.version);
   }
 };
