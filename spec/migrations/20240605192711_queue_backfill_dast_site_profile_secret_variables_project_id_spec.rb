@@ -3,13 +3,14 @@
 require 'spec_helper'
 require_migration!
 
-RSpec.describe QueueBackfillDastSiteProfileSecretVariablesProjectId, feature_category: :dynamic_application_security_testing do
+RSpec.describe QueueBackfillDastSiteProfileSecretVariablesProjectId, migration: :gitlab_main_cell,
+  feature_category: :dynamic_application_security_testing do
   let!(:batched_migration) { described_class::MIGRATION }
 
   it 'schedules a new batched migration' do
     reversible_migration do |migration|
       migration.before -> {
-        expect(batched_migration).not_to have_scheduled_batched_migration
+        expect(batched_migration).not_to have_scheduled_batched_migration(gitlab_schema: :gitlab_main_cell)
       }
 
       migration.after -> {

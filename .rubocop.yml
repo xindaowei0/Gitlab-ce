@@ -494,6 +494,11 @@ Migration/UnfinishedDependencies:
     - 'db/migrate/*.rb'
     - 'db/post_migrate/*.rb'
 
+BackgroundMigration/ConsistentGitlabSchema:
+  Enable: true
+  Include:
+    - 'spec/migrations/*.rb'
+
 BackgroundMigration/FeatureCategory:
   Enabled: true
   Include:

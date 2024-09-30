@@ -50,7 +50,7 @@ RSpec.describe RequeueBackfillPartitionIdCiDailyBuildGroupReportResult, migratio
       migrate!
       schema_migrate_down!
 
-      expect(migration).not_to have_scheduled_batched_migration
+      expect(migration).not_to have_scheduled_batched_migration(gitlab_schema: :gitlab_ci)
     end
   end
 end
