@@ -170,7 +170,12 @@ export default {
       return getLocationHash();
     },
     noteUrl() {
-      return this.note.url;
+      const routeParamType = this.$route.params.type;
+      const url =
+        this.note.url.indexOf(routeParamType) === -1
+          ? this.note.url.replace('work_items', routeParamType)
+          : this.note.url;
+      return url;
     },
     hasAwardEmojiPermission() {
       return this.note.userPermissions.awardEmoji;
