@@ -75,15 +75,7 @@ describeSkipVue3(skipReason, () => {
     provide = {},
     queryHandler = defaultQueryHandler,
     sortPreferenceMutationResponse = mutationHandler,
-    workItemsViewPreference = false,
   } = {}) => {
-    window.gon = {
-      ...window.gon,
-      features: {
-        workItemsViewPreference,
-      },
-      current_user_use_work_items_view: true,
-    };
     wrapper = shallowMount(WorkItemsListApp, {
       router: createRouter({ fullPath: '/work_item' }),
       apolloProvider: createMockApollo([
@@ -154,16 +146,14 @@ describeSkipVue3(skipReason, () => {
     });
 
     it('calls query to fetch work items', () => {
-      expect(defaultQueryHandler).toHaveBeenCalledWith(
-        expect.objectContaining({
-          fullPath: 'full/path',
-          includeDescendants: true,
-          sort: CREATED_DESC,
-          state: STATUS_OPEN,
-          firstPageSize: 20,
-          types: ['ISSUE', 'INCIDENT', 'TASK'],
-        }),
-      );
+      expect(defaultQueryHandler).toHaveBeenCalledWith({
+        fullPath: 'full/path',
+        includeDescendants: true,
+        sort: CREATED_DESC,
+        state: STATUS_OPEN,
+        firstPageSize: 20,
+        types: ['ISSUE', 'INCIDENT', 'TASK'],
+      });
     });
   });
 
@@ -187,21 +177,17 @@ describeSkipVue3(skipReason, () => {
   });
 
   describe('when workItemType is provided', () => {
-    it('filters work items by workItemType', async () => {
+    it('filters work items by workItemType', () => {
       const type = 'EPIC';
       mountComponent({ provide: { workItemType: type } });
 
-      await waitForPromises();
-
-      expect(defaultQueryHandler).toHaveBeenCalledWith(
-        expect.objectContaining({
-          fullPath: 'full/path',
-          includeDescendants: true,
-          sort: CREATED_DESC,
-          state: STATUS_OPEN,
-          types: type,
-        }),
-      );
+      expect(defaultQueryHandler).toHaveBeenCalledWith({
+        fullPath: 'full/path',
+        includeDescendants: true,
+        sort: CREATED_DESC,
+        state: STATUS_OPEN,
+        types: type,
+      });
     });
   });
 
@@ -230,7 +216,6 @@ describeSkipVue3(skipReason, () => {
     describe('when eeCreatedWorkItemsCount is updated', () => {
       it('refetches work items', async () => {
         mountComponent();
-        await waitForPromises();
 
         expect(defaultQueryHandler).toHaveBeenCalledTimes(1);
 
@@ -323,13 +308,17 @@ describeSkipVue3(skipReason, () => {
         ]);
         await nextTick();
 
-        expect(defaultQueryHandler).toHaveBeenCalledWith(
-          expect.objectContaining({
-            search: 'find issues',
-            authorUsername: 'homer',
-            in: 'TITLE',
-          }),
-        );
+        expect(defaultQueryHandler).toHaveBeenCalledWith({
+          fullPath: 'full/path',
+          includeDescendants: true,
+          sort: CREATED_DESC,
+          state: STATUS_OPEN,
+          search: 'find issues',
+          authorUsername: 'homer',
+          in: 'TITLE',
+          firstPageSize: 20,
+          types: ['ISSUE', 'INCIDENT', 'TASK'],
+        });
       });
     });
 
@@ -491,7 +480,7 @@ describeSkipVue3(skipReason, () => {
         });
 
         it('refetches and resets when work item is deleted', async () => {
-          expect(defaultQueryHandler).toHaveBeenCalledTimes(1);
+          expect(defaultQueryHandler).toHaveBeenCalledTimes(2);
 
           findDrawer().vm.$emit('workItemDeleted');
 
@@ -499,11 +488,11 @@ describeSkipVue3(skipReason, () => {
 
           checkThatDrawerPropsAreEmpty();
 
-          expect(defaultQueryHandler).toHaveBeenCalledTimes(2);
+          expect(defaultQueryHandler).toHaveBeenCalledTimes(3);
         });
 
         it('refetches when the selected work item is closed', async () => {
-          expect(defaultQueryHandler).toHaveBeenCalledTimes(1);
+          expect(defaultQueryHandler).toHaveBeenCalledTimes(2);
 
           // component displays open work items by default
           findDrawer().vm.$emit('work-item-updated', {
@@ -512,7 +501,7 @@ describeSkipVue3(skipReason, () => {
 
           await nextTick();
 
-          expect(defaultQueryHandler).toHaveBeenCalledTimes(2);
+          expect(defaultQueryHandler).toHaveBeenCalledTimes(3);
         });
       });
     });
