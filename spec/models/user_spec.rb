@@ -8760,18 +8760,14 @@ RSpec.describe User, feature_category: :user_profile do
   context 'banned user normalized email reuse check' do
     let_it_be(:existing_user) { create(:user) }
 
-    shared_examples 'does not perform the check' do
-      specify do
+    context 'when email has other validation errors' do
+      subject(:new_user) { build(:user, email: existing_user.email).tap(&:valid?) }
+
+      it 'does not perform the check' do
         expect(::Users::BannedUser).not_to receive(:by_detumbled_email)
 
         subject
       end
-    end
-
-    context 'when email has other validation errors' do
-      subject(:new_user) { build(:user, email: existing_user.email).tap(&:valid?) }
-
-      it_behaves_like 'does not perform the check'
     end
 
     context 'when email has no other validation errors' do
@@ -8794,14 +8790,6 @@ RSpec.describe User, feature_category: :user_profile do
         it 'does not add an error' do
           expect(new_user.errors.full_messages).not_to include(error_message)
         end
-      end
-
-      context 'when feature flag is disabled' do
-        before do
-          stub_feature_flags(block_banned_user_normalized_email_reuse: false)
-        end
-
-        it_behaves_like 'does not perform the check'
       end
     end
   end

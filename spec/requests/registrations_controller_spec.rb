@@ -47,18 +47,6 @@ RSpec.describe RegistrationsController, :with_current_organization, type: :reque
           expect(response.body).to include(_('is not allowed. Please enter a different email address and try again.'))
           expect(response).to render_template(:new)
         end
-
-        context 'when feature flag is disabled' do
-          before do
-            stub_feature_flags(block_banned_user_normalized_email_reuse: false)
-          end
-
-          it 'does not re-render the form' do
-            request
-
-            expect(response).not_to render_template(:new)
-          end
-        end
       end
     end
   end
