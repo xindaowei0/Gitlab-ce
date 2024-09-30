@@ -123,6 +123,12 @@ RSpec.describe GraphQL::Query, type: :request, feature_category: :groups_and_pro
   include JavaScriptFixturesHelpers
   include GraphqlHelpers
 
+  if Gitlab.ee?
+    include_context 'for projects fixtures [EE]'
+  else
+    include_context 'for projects fixtures'
+  end
+
   runners_token = 'runnerstoken:intabulasreferre'
 
   let_it_be(:project_variable_populated) do
@@ -170,12 +176,11 @@ RSpec.describe GraphQL::Query, type: :request, feature_category: :groups_and_pro
       create(:push_event, project: project2, author: user)
     end
 
-    base_input_path = 'projects/your_work/graphql/queries/'
     base_output_path = 'graphql/projects/your_work/'
     query_name = 'contributed_projects.query.graphql'
 
     it "#{base_output_path}#{query_name}.json" do
-      query = get_graphql_query_as_string("#{base_input_path}#{query_name}")
+      query = build_user_projects_graphql_query('contributedProjects')
 
       post_graphql(query, current_user: user)
 
@@ -191,12 +196,11 @@ RSpec.describe GraphQL::Query, type: :request, feature_category: :groups_and_pro
       sign_in(user_with_namespace)
     end
 
-    base_input_path = 'projects/your_work/graphql/queries/'
     base_output_path = 'graphql/projects/your_work/'
     query_name = 'personal_projects.query.graphql'
 
     it "#{base_output_path}#{query_name}.json" do
-      query = get_graphql_query_as_string("#{base_input_path}#{query_name}")
+      query = build_projects_graphql_query('personal: true')
 
       post_graphql(query, current_user: user_with_namespace)
 
@@ -210,12 +214,11 @@ RSpec.describe GraphQL::Query, type: :request, feature_category: :groups_and_pro
       project2.add_reporter(user)
     end
 
-    base_input_path = 'projects/your_work/graphql/queries/'
     base_output_path = 'graphql/projects/your_work/'
     query_name = 'membership_projects.query.graphql'
 
     it "#{base_output_path}#{query_name}.json" do
-      query = get_graphql_query_as_string("#{base_input_path}#{query_name}")
+      query = build_projects_graphql_query('membership: true')
 
       post_graphql(query, current_user: user)
 
@@ -234,12 +237,11 @@ RSpec.describe GraphQL::Query, type: :request, feature_category: :groups_and_pro
       user.toggle_star(project2)
     end
 
-    base_input_path = 'projects/your_work/graphql/queries/'
     base_output_path = 'graphql/projects/your_work/'
     query_name = 'starred_projects.query.graphql'
 
     it "#{base_output_path}#{query_name}.json" do
-      query = get_graphql_query_as_string("#{base_input_path}#{query_name}")
+      query = build_user_projects_graphql_query('starredProjects')
 
       post_graphql(query, current_user: user)
 
@@ -256,12 +258,11 @@ RSpec.describe GraphQL::Query, type: :request, feature_category: :groups_and_pro
       pending_deletion_project.add_reporter(user)
     end
 
-    base_input_path = 'projects/your_work/graphql/queries/'
     base_output_path = 'graphql/projects/your_work/'
     query_name = 'inactive_projects.query.graphql'
 
     it "#{base_output_path}#{query_name}.json" do
-      query = get_graphql_query_as_string("#{base_input_path}#{query_name}")
+      query = build_projects_graphql_query('archived: ONLY, membership: true')
 
       post_graphql(query, current_user: user)
 
