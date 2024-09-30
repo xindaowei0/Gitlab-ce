@@ -9,10 +9,6 @@ module API
     helpers Helpers::SettingsHelpers
 
     helpers do
-      def current_settings
-        @current_setting ||= ApplicationSetting.find_or_create_without_cache
-      end
-
       def filter_attributes_using_license(attrs)
         # This method will be redefined in EE.
         attrs
@@ -23,6 +19,7 @@ module API
       success Entities::ApplicationSetting
     end
     get "application/settings" do
+      current_settings = ApplicationSetting.find_or_create_without_cache
       present current_settings, with: Entities::ApplicationSetting
     end
 
@@ -300,7 +297,10 @@ module API
 
       attrs = filter_attributes_using_license(attrs)
 
-      if ApplicationSettings::UpdateService.new(current_settings, current_user, attrs).execute
+      response = AppConfig::UpdateSettingsService.new(current_user: current_user, params: attrs).execute
+      current_settings = response.payload[:settings]
+
+      if response.success?
         present current_settings, with: Entities::ApplicationSetting
       else
         render_validation_error!(current_settings)

@@ -5,6 +5,7 @@ class ApplicationSettingPolicy < BasePolicy # rubocop:disable Gitlab/NamespacedC
 
   rule { admin }.policy do
     enable :read_application_setting
+    enable :update_application_setting
     enable :update_runners_registration_token
   end
 

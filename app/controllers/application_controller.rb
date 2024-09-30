@@ -516,16 +516,17 @@ class ApplicationController < BaseActionController
   end
 
   def disable_usage_stats
-    application_setting_params = {
-      usage_ping_enabled: false,
-      version_check_enabled: false,
-      skip_usage_stats_user: true
-    }
-    settings = Gitlab::CurrentSettings.current_application_settings
-
-    ApplicationSettings::UpdateService
-      .new(settings, current_user, application_setting_params)
-      .execute
+    # We are not passing the current_user because this setting is not supposed to be intentionally
+    # disabled by a user. The current user may not have permissions to edit the instance settings.
+    # TODO: confirm assumptions with Jan Provaznik.
+    AppConfig::UpdateSettingsService.new(
+      current_user: nil,
+      params: {
+        usage_ping_enabled: false,
+        version_check_enabled: false,
+        skip_usage_stats_user: true
+      }
+    ).unsafe_execute!
   end
 
   def allow_gitaly_ref_name_caching

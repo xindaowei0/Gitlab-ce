@@ -214,16 +214,19 @@ class Admin::ApplicationSettingsController < Admin::ApplicationController
   end
 
   def perform_update
-    successful = ::ApplicationSettings::UpdateService
-      .new(@application_setting, current_user, application_setting_params)
-      .execute
+    response = AppConfig::UpdateSettingsService.new(
+      current_user: current_user,
+      params: application_setting_params
+    ).execute
+
+    @application_setting = response.payload.fetch(:settings)
 
     session[:ask_for_usage_stats_consent] = current_user.requires_usage_stats_consent? if recheck_user_consent?
 
     redirect_path = referer_path(request) || general_admin_application_settings_path
 
     respond_to do |format|
-      if successful
+      if response.success?
         format.json { head :ok }
         format.html { redirect_to redirect_path, notice: _('Application settings saved successfully') }
       else
