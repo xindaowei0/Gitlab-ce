@@ -1,8 +1,10 @@
 <script>
 import { GlButton, GlIcon, GlSkeletonLoader, GlTooltipDirective } from '@gitlab/ui';
+import { isLoggedIn } from '~/lib/utils/common_utils';
 import { TYPE_DESIGN } from '~/import/constants';
 import { s__ } from '~/locale';
 import ImportedBadge from '~/vue_shared/components/imported_badge.vue';
+import WorkItemTodosToggle from '../../shared/work_item_todos_toggle.vue';
 import CloseButton from './close_button.vue';
 import DesignNavigation from './design_navigation.vue';
 
@@ -19,6 +21,7 @@ export default {
     ImportedBadge,
     CloseButton,
     DesignNavigation,
+    WorkItemTodosToggle,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -49,6 +52,16 @@ export default {
       required: false,
       default: () => [],
     },
+    currentUserDesignTodos: {
+      type: Array,
+      required: false,
+      default: () => [],
+    },
+  },
+  data() {
+    return {
+      isLoggedIn: isLoggedIn(),
+    };
   },
   computed: {
     toggleCommentsButtonLabel() {
@@ -83,7 +96,15 @@ export default {
       </div>
       <close-button class="gl-ml-auto md:gl-hidden" />
     </div>
-    <div class="gl-mr-5 gl-flex gl-shrink-0 md:gl-ml-auto md:gl-flex-row">
+    <div v-if="!isLoading" class="gl-mr-5 gl-flex gl-shrink-0 md:gl-ml-auto md:gl-flex-row">
+      <work-item-todos-toggle
+        v-if="isLoggedIn"
+        :item-id="design.id"
+        :current-user-todos="currentUserDesignTodos"
+        :todos-button-type="'tertiary'"
+        @todosUpdated="$emit('todosUpdated', $event)"
+        @error="$emit('error', $event)"
+      />
       <gl-button
         v-gl-tooltip.bottom
         category="tertiary"

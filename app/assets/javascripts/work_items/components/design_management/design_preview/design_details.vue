@@ -1,5 +1,6 @@
 <!-- eslint-disable vue/multi-word-component-names -->
 <script>
+import { produce } from 'immer';
 import { GlAlert } from '@gitlab/ui';
 import { createAlert } from '~/alert';
 import { fetchPolicies } from '~/lib/graphql';
@@ -124,6 +125,9 @@ export default {
     resolvedDiscussions() {
       return this.discussions.filter((discussion) => discussion.resolved);
     },
+    currentUserDesignTodos() {
+      return this.design?.currentUserTodos?.nodes;
+    },
   },
   watch: {
     resolvedDiscussions(val) {
@@ -178,6 +182,26 @@ export default {
     toggleResolvedComments(newValue) {
       this.resolvedDiscussionsExpanded = newValue;
     },
+    updateWorkItemDesignCurrentTodosWidgetCache({ cache, todos }) {
+      const query = {
+        query: getDesignQuery,
+        variables: this.designVariables,
+      };
+
+      const sourceData = cache.readQuery(query);
+
+      if (!sourceData) {
+        return;
+      }
+
+      const newData = produce(sourceData, (draftState) => {
+        const design = extractDesign(draftState);
+
+        design.currentUserTodos.nodes = todos;
+      });
+
+      cache.writeQuery({ ...query, data: newData });
+    },
   },
 };
 </script>
@@ -194,7 +218,10 @@ export default {
         :is-loading="isLoading"
         :is-sidebar-open="isSidebarOpen"
         :all-designs="allDesigns"
+        :current-user-design-todos="currentUserDesignTodos"
         @toggle-sidebar="toggleSidebar"
+        @todosUpdated="updateWorkItemDesignCurrentTodosWidgetCache"
+        @error="errorMessage = $event"
       />
       <div class="gl-relative gl-flex gl-grow gl-flex-col gl-overflow-hidden lg:gl-flex-row">
         <div class="gl-relative gl-flex gl-grow-2 gl-flex-col gl-overflow-hidden">
