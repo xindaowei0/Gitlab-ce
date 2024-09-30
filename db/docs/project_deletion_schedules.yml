@@ -1,0 +1,7 @@
+---
+table_name: project_deletion_schedules
+
+description: User deletion schedule
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/issues/492400
+milestone: '17.5'
+gitlab_schema: gitlab_main_cell
