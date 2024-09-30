@@ -127,8 +127,10 @@ describe('content/components/wrappers/code_block', () => {
 
       await emitEditorEvent({ event: 'transaction', tiptapEditor });
       await nextTick();
+      await nextTick();
+      await nextTick();
 
-      expect(wrapper.find('img').attributes('src')).toBe('url/to/some/diagram');
+      expect(wrapper.find('img').element.src).toBe('url/to/some/diagram');
       expect(wrapper.findByTestId('sandbox-preview').attributes('contenteditable')).toBe(
         String(false),
       );
@@ -140,9 +142,8 @@ describe('content/components/wrappers/code_block', () => {
       contentEditor.renderDiagram.mockResolvedValue(alternateUrl);
 
       await emitEditorEvent({ event: 'transaction', tiptapEditor });
-      await nextTick();
 
-      expect(wrapper.find('img').attributes('src')).toBe('url/to/some/diagram');
+      expect(wrapper.find('img').element.src).toBe('url/to/some/diagram');
     });
 
     it('renders an image with preview for a plantuml/kroki diagram', async () => {
@@ -150,8 +151,10 @@ describe('content/components/wrappers/code_block', () => {
 
       await emitEditorEvent({ event: 'transaction', tiptapEditor });
       await nextTick();
+      await nextTick();
+      await nextTick();
 
-      expect(wrapper.find('img').attributes('src')).toBe('url/to/some/diagram');
+      expect(wrapper.find('img').element.src).toBe('url/to/some/diagram');
       expect(wrapper.findComponent(SandboxedMermaid).exists()).toBe(false);
     });
 
