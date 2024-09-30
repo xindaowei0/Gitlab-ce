@@ -1,16 +1,20 @@
+import { initEmojiMock } from 'helpers/emoji';
 import { getFrequentlyUsedEmojis, addToFrequentlyUsed } from '~/emoji/components/utils';
 
 describe('getFrequentlyUsedEmojis', () => {
-  it('returns null when no saved emojis set', () => {
+  initEmojiMock();
+  it('returns null when no saved emojis set', async () => {
     Storage.prototype.setItem = jest.fn();
 
-    expect(getFrequentlyUsedEmojis()).toBe(null);
+    expect(await getFrequentlyUsedEmojis()).toBe(null);
   });
 
-  it('returns frequently used emojis object', () => {
+  it('returns frequently used emojis object', async () => {
     Storage.prototype.getItem = jest.fn(() => 'thumbsup,thumbsdown');
 
-    expect(getFrequentlyUsedEmojis()).toEqual({
+    const frequentlyUsed = await getFrequentlyUsedEmojis();
+
+    expect(frequentlyUsed).toEqual({
       frequently_used: {
         emojis: [['thumbsup', 'thumbsdown']],
         top: 0,
