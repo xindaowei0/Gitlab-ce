@@ -114,7 +114,9 @@ you can use any configured agent in `top-group` and in any of its subgroups.
 | [`labels`](#labels)                                                                       | No       | `{}`                                    | Labels to apply to Kubernetes objects. |
 
 NOTE:
-If a setting has an invalid value, it's not possible to update any setting until you fix that value.
+
+- If a setting has an invalid value, it's not possible to update any setting until you fix that value.
+- Any changes to setting values (except `enabled`) do not affect any existing workspaces.
 
 ### `enabled`
 
