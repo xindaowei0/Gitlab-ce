@@ -18,7 +18,7 @@ describe('~/environments/components/empty_state.vue', () => {
       name: 'Learn more',
     });
 
-  const finfEnablingReviewButton = () =>
+  const findEnablingReviewButton = () =>
     wrapper.findByRole('button', {
       name: 'Enable review apps',
     });
@@ -59,15 +59,15 @@ describe('~/environments/components/empty_state.vue', () => {
     });
 
     it('shows a button to enable review apps', () => {
-      const button = finfEnablingReviewButton();
+      const button = findEnablingReviewButton();
 
       expect(button.exists()).toBe(true);
     });
 
     it('should emit enable review', () => {
-      const button = finfEnablingReviewButton();
+      const button = findEnablingReviewButton();
 
-      button.vm.$emit('click');
+      button.trigger('click');
 
       expect(wrapper.emitted('enable-review')).toBeDefined();
     });
@@ -103,7 +103,7 @@ describe('~/environments/components/empty_state.vue', () => {
     });
 
     it('hide a button to enable review apps', () => {
-      const button = finfEnablingReviewButton();
+      const button = findEnablingReviewButton();
 
       expect(button.exists()).toBe(false);
     });

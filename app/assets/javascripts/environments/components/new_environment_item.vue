@@ -62,7 +62,6 @@ export default {
     },
   },
   apollo: {
-    // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties
     isLastDeployment: {
       query: isLastDeployment,
       variables() {
@@ -80,7 +79,7 @@ export default {
     tierTooltip: s__('Environment|Deployment tier'),
   },
   data() {
-    return { visible: false };
+    return { visible: false, isLastDeployment: false };
   },
   computed: {
     icon() {
@@ -216,7 +215,11 @@ export default {
         >
       </div>
       <div class="gl-flex gl-items-center">
-        <p v-if="canShowAutoStopDate" class="gl-mb-0 gl-mr-5 gl-text-sm gl-text-gray-700">
+        <p
+          v-if="canShowAutoStopDate"
+          class="gl-mb-0 gl-mr-5 gl-text-sm gl-text-gray-700"
+          data-testid="auto-stop-time"
+        >
           <gl-sprintf :message="$options.i18n.autoStopIn">
             <template #time>
               <time-ago-tooltip :time="environment.autoStopAt" css-class="gl-font-bold" />
