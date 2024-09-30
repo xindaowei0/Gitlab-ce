@@ -6,10 +6,9 @@ module WorkItems
       class Base < ::WorkItems::Callbacks::Base
         attr_reader :work_item, :target_work_item, :current_user
 
-        def initialize(work_item:, target_work_item:, widget:, current_user:, params: {})
+        def initialize(work_item:, target_work_item:, current_user:, params: {})
           @work_item = work_item
           @target_work_item = target_work_item
-          @widget = widget
           @current_user = current_user
           @params = params
         end
@@ -21,6 +20,28 @@ module WorkItems
         # Has to be implemented in the specific widget class or it can be an empty implementation if it does not need to
         # cleanup any data on the original work item
         def post_move_cleanup; end
+
+        private
+
+        def target_parent
+          target_work_item.project || target_work_item.group
+        end
+
+        def project
+          target_parent if target_parent.is_a?(Project)
+        end
+
+        def group
+          if target_parent.is_a?(Group)
+            target_parent
+          elsif target_parent&.group && current_user.can?(:read_group, target_parent.group)
+            target_parent.group
+          end
+        end
+
+        def log_error(message)
+          Gitlab::AppLogger.error message
+        end
       end
     end
   end
