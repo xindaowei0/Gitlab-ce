@@ -59,11 +59,6 @@ $type-scale: (
 // stylelint-disable-next-line gitlab/no-gl-class
 .gl-h-64 { height: px-to-rem($grid-size * 8); }
 
-// Migrate this to Gitlab UI when FF is removed
-// https://gitlab.com/groups/gitlab-org/-/epics/2882
-// stylelint-disable-next-line gitlab/no-gl-class
-.gl-h-200\! { height: px-to-rem($grid-size * 25) !important; }
-
 // This utility is used to force the z-index to match that of dropdown menu's
 // stylelint-disable-next-line gitlab/no-gl-class
 .gl-z-dropdown-menu\! {
