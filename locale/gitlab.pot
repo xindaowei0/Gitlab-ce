@@ -50533,6 +50533,9 @@ msgstr ""
 msgid "SecurityReports|Undo dismiss"
 msgstr ""
 
+msgid "SecurityReports|Vulnerabilities are rated according to the OWASP Top 10 2017, which is out of date. To move to the OWASP 10 2021 ratings, run a new pipeline."
+msgstr ""
+
 msgid "SecurityReports|Vulnerability report"
 msgstr ""
 
@@ -64724,6 +64727,9 @@ msgid "denied"
 msgstr ""
 
 msgid "deploy"
+msgstr ""
+
+msgid "deprecated"
 msgstr ""
 
 msgid "design"
