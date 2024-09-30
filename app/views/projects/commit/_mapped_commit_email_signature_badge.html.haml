@@ -1,0 +1,5 @@
+- title = _('Verified commit with unlinked mapped email')
+- description = _('This commit was signed with a verified signature and committer email address. However, the commit email address and mapped email address are not linked to the user.')
+- locals = { signature: signature, title: title, description: description, label: _('⚠ Verified'), variant: 'warning' }
+
+= render partial: 'projects/commit/signature_badge', locals: locals

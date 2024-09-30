@@ -57,6 +57,16 @@ GitLab uses SSH to sign commits created through the web UI.
 To verify these commits locally, obtain the GitLab public key for signing web commits
 using the [Web Commits API](../../../../api/web_commits.md#get-public-signing-key).
 
+### Use Git mailmap with verified commits
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/425042) in GitLab 17.6 [with a flag](../../../../administration/feature_flags.md) named `check_for_mailmapped_commit_emails`. Disabled by default.
+
+The [Git mailmap](https://git-scm.com/docs/gitmailmap) feature allows users to map author names and email addresses.
+GitLab uses these email address to provide links to the user who made the commit. Using a mailmap author mapping
+it is possible to have a verified commit which has an unverified author email.
+
+In this case GitLab will display an orange verified label which includes a warning sign.
+
 ## Troubleshooting
 
 ### Fix verification problems with signed commits

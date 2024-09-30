@@ -161,6 +161,31 @@ RSpec.describe 'GPG signed commits', :js, feature_category: :source_code_managem
         expect(page).to have_content "GPG Key ID: #{GpgHelpers::User1.primary_keyid}"
       end
     end
+
+    # The below situation can occur when using the git .mailmap feature.
+    # See https://gitlab.com/gitlab-org/gitlab/-/issues/425042.
+    # this should be done with ssh instead.
+    context 'when user commit email is not verified and the commit is signed and verified' do
+      before do
+        allow_next_instance_of(Commit) do |instance|
+          allow(instance).to receive(:author_email).and_return('mail@koffeinfrei.org')
+        end
+      end
+
+      it 'is flagged as mapped verified and the gpg user does not have a gitlab profile' do
+        user_1_key
+
+        visit project_commit_path(project, GpgHelpers::SIGNED_AND_AUTHORED_SHA)
+        wait_for_all_requests
+
+        page.find('.gl-badge', text: '⚠ Verified').click
+
+        within '.popover' do
+          expect(page).to have_content 'This commit was signed with a verified signature and committer email address. However, the commit email address and mapped email address are not linked to the user.'
+          expect(page).to have_content "GPG Key ID: #{GpgHelpers::User1.primary_keyid}"
+        end
+      end
+    end
   end
 
   context 'view signed commit on the tree view' do

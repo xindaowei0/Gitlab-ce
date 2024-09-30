@@ -600,6 +600,18 @@ class Commit
     raw_diffs.any?(&:encoded_file_path)
   end
 
+  # With the use of Git mailmap its possible for the git commit author email to diverge
+  # from the signature email. In instances where the commit is verified, check that
+  # a mapped email also belongs to the signed by user.
+  # See https://gitlab.com/gitlab-org/gitlab/-/issues/425042
+  def verified_signature_and_mapped_author?
+    return false unless Feature.enabled?(:check_for_mailmapped_commit_emails, project)
+    return false unless has_signature? && signature.verified?
+
+    verified_emails = signature.signed_by_user&.verified_emails
+    verified_emails&.exclude?(author_email)
+  end
+
   private
 
   def tipping_refs(ref_prefix, limit: 0)
