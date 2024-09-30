@@ -9,7 +9,7 @@ RSpec.describe QueueBackfillDastProfilesTagsProjectId, feature_category: :dynami
   it 'schedules a new batched migration' do
     reversible_migration do |migration|
       migration.before -> {
-        expect(batched_migration).not_to have_scheduled_batched_migration
+        expect(batched_migration).not_to have_scheduled_batched_migration(gitlab_schema: :gitlab_main_cell)
       }
 
       migration.after -> {
