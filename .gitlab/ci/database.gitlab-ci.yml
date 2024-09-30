@@ -82,6 +82,8 @@ db:check-schema:
   extends:
     - .db-job-base
     - .rails:rules:ee-mr-and-default-branch-only
+  tags:
+    - $GITLAB_LARGE_RUNNER_OPTIONAL
   script:
     - run_timed_command "bundle exec rake db:drop db:create db:migrate"
 
