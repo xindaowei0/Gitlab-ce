@@ -74,8 +74,8 @@ module QA
         elsif Runtime::Scenario.attributes[:test_metadata_only]
           test_metadata_only(args)
         elsif Runtime::Env.knapsack?
-          KnapsackRunner.run(args.flatten, parallel: parallel_run?) { |status| abort if status.nonzero? }
-        elsif !rspec_retried? && parallel_run?
+          KnapsackRunner.run(args.flatten, parallel: run_in_parallel?) { |status| abort if status.nonzero? }
+        elsif run_in_parallel?
           ParallelRunner.run(args.flatten)
         elsif Runtime::Scenario.attributes[:loop]
           LoopRunner.run(args.flatten)
@@ -99,6 +99,17 @@ module QA
         puts total_examples
       rescue StandardError => e
         raise e, "Failed to detect example count, error: '#{e}'.\nOut: '#{out.string}'\nErr: #{err.string}"
+      end
+
+      # Trigger tests using parallel runner
+      #
+      # @return [Boolean]
+      def run_in_parallel?
+        return @parallel if defined?(@parallel)
+
+        # Do not use parallel with retry as parallel_tests is not capable to correctly detect
+        # groups of tests when `--only-failures` parameter is used
+        @parallel = (Runtime::Scenario.attributes[:parallel] || Runtime::Env.run_in_parallel?) && !rspec_retried?
       end
 
       def test_metadata_only(args)

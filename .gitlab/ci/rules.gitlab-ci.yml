@@ -1825,6 +1825,7 @@
         KNAPSACK_GENERATE_REPORT: "true"
         PROCESS_TEST_RESULTS: "true"
         QA_SAVE_TEST_METRICS: "true"
+        QA_RUN_IN_PARALLEL: "false" # disable single job parallelization due to incompatibility with knapsack and coverband
       allow_failure: true
     # - <<: *if-merge-request-targeting-stable-branch
     #   when: never
@@ -1836,7 +1837,7 @@
     # - !reference [".prevent-tier-2-and-below", rules]
     # - !reference [".qa:rules:e2e-blocking-base-after", rules]
     # - !reference [".qa:rules:e2e-schedule-blocking", rules]
-    # - <<: *if-merge-request
+    - <<: *if-merge-request
     #   changes: *cng-orchestrator-patterns
 
 .qa:rules:test-on-omnibus-nightly:
