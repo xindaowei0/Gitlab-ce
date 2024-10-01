@@ -29,6 +29,8 @@ module Ml
       scope: :project,
       init: AtomicInternalId.project_init(self, :internal_id)
 
+    before_destroy :stop_destroy
+
     scope :including_relationships, -> { includes(:latest_metrics, :params, :user, :package, :project, :ci_build) }
     scope :by_name, ->(name) { where("ml_candidates.name LIKE ?", "%#{sanitize_sql_like(name)}%") } # rubocop:disable GitlabSecurity/SqlInjection
     scope :without_model_version, -> { where(model_version: nil) }
@@ -77,6 +79,13 @@ module Ml
 
     def for_model?
       experiment.for_model? && !model_version_id.present?
+    end
+
+    def stop_destroy
+      return unless model_version_id
+
+      errors.add(:base, "Cannot delete a candidate associated to a model version")
+      throw :abort # rubocop:disable Cop/BanCatchThrow
     end
 
     class << self
