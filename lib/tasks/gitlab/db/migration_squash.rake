@@ -14,6 +14,8 @@ namespace :gitlab do
       new_init_structure_sql = git.show(args[:version], 'db/structure.sql')
       # Delete relevant migrations and specs
       squasher.files_to_delete.each do |filename|
+        next unless File.exist?(filename)
+
         git.remove filename
         puts "\tDeleting #{filename} from repo".red
       rescue Git::GitExecuteError
