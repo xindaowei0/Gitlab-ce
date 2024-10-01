@@ -146,6 +146,8 @@ RSpec.describe SidebarsHelper, feature_category: :navigation do
     end
 
     it 'returns sidebar values from user', :use_clean_rails_memory_store_caching do
+      stub_feature_flags(todos_vue_application: false)
+
       expect(subject).to include({
         is_logged_in: true,
         is_admin: false,
