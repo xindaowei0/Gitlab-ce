@@ -41,6 +41,7 @@ module IssuableLink
     validate :validate_max_number_of_links, on: :create
 
     scope :for_source_or_target, ->(issuable) { where(source: issuable).or(where(target: issuable)) }
+    scope :for_source_and_target, ->(source, target) { where(source: source).and(where(target: target)) }
 
     enum link_type: Enums::IssuableLink.link_types
 
