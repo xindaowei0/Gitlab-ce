@@ -49,28 +49,11 @@ export default {
         action: [],
         sort: `${SORT_OPTIONS[0].value}_DESC`,
       },
+      isLoading: false,
+      alert: null,
     };
   },
   apollo: {
-    todos: {
-      query: getTodosQuery,
-      variables() {
-        return {
-          state: STATUS_BY_TAB[this.currentTab],
-          ...this.queryFilterValues,
-          ...this.cursor,
-        };
-      },
-      update({ currentUser: { id, todos: { nodes = [], pageInfo = {} } } = {} }) {
-        this.pageInfo = pageInfo;
-        this.currentUserId = id;
-        return nodes;
-      },
-      error(error) {
-        createAlert({ message: s__('Todos|Something went wrong. Please try again.') });
-        Sentry.captureException(error);
-      },
-    },
     todosCount: {
       query: getTodosCountQuery,
       variables() {
@@ -92,9 +75,6 @@ export default {
     },
   },
   computed: {
-    isLoading() {
-      return this.$apollo.queries.todos.loading;
-    },
     isFiltered() {
       // Ignore sort value. It is always present and not really a filter.
       const { sort: _, ...filters } = this.queryFilterValues;
@@ -112,6 +92,9 @@ export default {
     fadeDoneTodo() {
       return this.currentTab === 0;
     },
+  },
+  created() {
+    this.fetchTodos();
   },
   methods: {
     nextPage(item) {
@@ -138,9 +121,47 @@ export default {
         last: null,
         before: null,
       };
+      this.fetchTodos();
+    },
+    fetchTodos() {
+      this.isLoading = true;
+      return this.$apollo
+        .query({
+          query: getTodosQuery,
+          variables: {
+            state: STATUS_BY_TAB[this.currentTab],
+            ...this.queryFilterValues,
+            ...this.cursor,
+          },
+        })
+        .then(
+          ({
+            data: {
+              currentUser: {
+                id,
+                todos: { nodes = [], pageInfo = {} },
+              },
+            },
+          }) => {
+            this.pageInfo = pageInfo;
+            this.currentUserId = id;
+            this.todos = nodes;
+          },
+        )
+        .catch((error) => {
+          this.alert = createAlert({
+            message: s__('Todos|Something went wrong. Please try again.'),
+          });
+          Sentry.captureException(error);
+        })
+        .finally(() => {
+          this.isLoading = false;
+        });
     },
     handleFiltersChanged(data) {
+      this.alert?.dismiss();
       this.queryFilterValues = { ...data };
+      this.fetchTodos();
     },
   },
 };
