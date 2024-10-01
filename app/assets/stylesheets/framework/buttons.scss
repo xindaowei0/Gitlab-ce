@@ -75,10 +75,6 @@
   }
 }
 
-@mixin btn-blue {
-  @include btn-color($blue-500, $blue-600, $blue-600, $blue-700, $blue-700, $blue-800, $white-contrast);
-}
-
 @mixin btn-red {
   @include btn-color($red-500, $red-600, $red-600, $red-700, $red-700, $red-800, $white-contrast);
 }
@@ -93,51 +89,6 @@
 
   &.inline {
     float: none;
-  }
-}
-
-.btn {
-  @include btn-default;
-  @include btn-white;
-
-  color: $gl-text-color;
-  white-space: nowrap;
-
-  &:focus:active {
-    outline: 0;
-  }
-
-  &.btn-sm {
-    padding: 4px 10px;
-    font-size: $gl-btn-small-font-size;
-    line-height: $gl-btn-small-line-height;
-  }
-
-  &.btn-inverted:not(.disabled):not(:disabled) {
-    &.btn-danger {
-      @include btn-outline($white, $red-500, $red-500, $red-100, $red-700, $red-500, $red-200, $red-600, $red-800);
-    }
-  }
-
-  &.btn-danger {
-    @include btn-red;
-  }
-
-  &.btn-grouped {
-    @include btn-with-margin;
-  }
-
-  &.btn-icon {
-    color: $gray-700;
-  }
-
-  svg {
-    height: 15px;
-    width: 15px;
-  }
-
-  svg:not(:last-child) {
-    margin-right: 5px;
   }
 }
 
