@@ -11,6 +11,13 @@ if [[ "${WITH_LOAD_BALANCER}" == "true" ]]; then
   gdk reconfigure
 fi
 
+if [[ "${WITH_GITALY_TRANSACTIONS}" == "true" ]]; then
+  gdk config set gitaly.enable_all_feature_flags true
+  gdk config set gitaly.transactions.enabled true
+  gdk config set praefect.enabled false
+  gdk reconfigure
+fi
+
 gdk start
 
 # Split logs in to multiple files when running in CI

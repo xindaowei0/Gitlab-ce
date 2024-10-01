@@ -157,6 +157,11 @@ gdk-qa-blocking-selective:
     QA_SCENARIO: Test::Instance::Blocking
     QA_RUN_TYPE: gdk-qa-blocking
 
+gdk-qa-blocking-gitaly-transactions:
+  extends: gdk-qa-blocking
+  variables:
+    WITH_GITALY_TRANSACTIONS: "true"
+
 # ------------------------------------------
 # Non Blocking tests
 # ------------------------------------------
