@@ -29,6 +29,10 @@ RSpec.configure do |config|
     gitlab_sidekiq_inline { example.run }
   end
 
+  config.before(:example, :with_sidekiq_context) do
+    allow(Sidekiq).to receive(:server?).and_return(true)
+  end
+
   # Some specs need to run mailers through Sidekiq explicitly, rather
   # than the ActiveJob test adapter. There is a Rails bug that means we
   # have to do some extra steps to make this happen:
