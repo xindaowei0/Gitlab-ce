@@ -28,15 +28,20 @@ export default {
 </script>
 
 <template>
-  <gl-card>
-    <h4 class="gl-heading-4">{{ __('Statistics') }}</h4>
+  <gl-card class="gl-h-full">
+    <h4 class="gl-heading-4 gl-mb-0">{{ __('Statistics') }}</h4>
     <slot name="footer">
       <gl-loading-icon v-if="isLoading" size="lg" class="my-3" />
       <template v-else>
         <p
-          v-for="statistic in getStatistics(statisticsLabels)"
+          v-for="(statistic, index) in getStatistics(statisticsLabels)"
           :key="statistic.key"
-          class="js-stats"
+          :class="[
+            'js-stats',
+            'gl-py-4',
+            'gl-m-0',
+            { 'gl-border-b': index !== getStatistics(statisticsLabels).length - 1 },
+          ]"
         >
           {{ statistic.label }}
           <span class="light gl-float-right">{{ statistic.value }}</span>
