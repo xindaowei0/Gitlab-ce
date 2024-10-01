@@ -36,6 +36,8 @@ include:
     - <<: *code-pattern-with-selective-enabled-knapsack-unset
       when: never
     - <<: *code-pattern-with-selective-enabled-knapsack-set
+      variables:
+        QA_TESTS: ""
     - !reference [.rules:test:qa-parallel, rules]
     - if: $QA_SUITES =~ /Test::Instance::Blocking/
     - !reference [.rules:test:manual, rules]
