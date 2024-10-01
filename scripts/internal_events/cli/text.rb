@@ -174,11 +174,19 @@ module InternalEventsCli
 
     ADDITIONAL_PROPERTIES_INTRO = <<~TEXT.freeze
       #{format_info('ADDITIONAL PROPERTIES')}
-      If you provide extra context with each triggered event, extra capabilities are enabled:
-      - Service Ping: filter metrics to a specific subset of events
-      - Snowflake: view/sort/group individual events from GitLab.com
+      A few specific attributes are available for recording the context of each event, they include 3 built-in options and 1 custom option:
 
-      A few specific attributes are available for recording the context of each event. These include 2 strings and 1 numeric value.
+      The three built options are:
+        - property (this is a string)
+        - label (this is a string)
+        - value (this is a numeric value)
+
+      The custom option (it provides a way to add a custom property to an event when the built in properties are not sufficient. This option should be used if property and label, or value are already used):
+        - Add extra property
+
+      If you provide extra context with each triggered event, extra capabilities are enabled:
+        - Service Ping: filter metrics to a specific subset of events (this only works for the built-in options)
+        - Snowflake: view/sort/group individual events from GitLab.com
 
       ex) For an event like 'change_merge_request_status', we might want to include:
 
