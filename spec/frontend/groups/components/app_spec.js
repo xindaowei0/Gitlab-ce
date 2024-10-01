@@ -49,7 +49,7 @@ describe('AppComponent', () => {
       propsData: {
         store,
         service,
-        containerId: 'js-groups-tree',
+        containerId: 'js-groups-list-with-filtered-search',
         ...propsData,
       },
       scopedSlots: {
@@ -71,7 +71,7 @@ describe('AppComponent', () => {
     setWindowLocation('?filter=foobar');
 
     document.body.innerHTML = `
-      <div id="js-groups-tree">
+      <div id="js-groups-list-with-filtered-search">
         <div class="empty-state hidden" data-testid="legacy-empty-state">
           <p>There are no projects shared with this group yet</p>
         </div>
