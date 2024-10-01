@@ -34,12 +34,23 @@ module Gitlab
       #
       def find_source_user(source_user_identifier)
         cache_from_request_store[source_user_identifier] ||= ::Import::SourceUser.uncached do
-          ::Import::SourceUser.find_source_user(
+          source_user = ::Import::SourceUser.find_source_user(
             source_user_identifier: source_user_identifier,
             namespace: namespace,
             source_hostname: source_hostname,
             import_type: import_type
           )
+
+          # If the record has no `#mapped_user_id`, the record would be unusuable for import.
+          # In this situation we reset it.
+          unless source_user.mapped_user_id
+            source_user.status = 0
+            source_user.reassign_to_user = nil
+            source_user.placeholder_user ||= create_placeholder_user(source_user)
+            source_user.save!
+          end
+
+          source_user
         end
       end
 

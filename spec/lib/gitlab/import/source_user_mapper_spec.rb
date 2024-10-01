@@ -237,5 +237,55 @@ RSpec.describe Gitlab::Import::SourceUserMapper, :request_store, feature_categor
         end
       end
     end
+
+    context 'when reassigned to user was deleted unexpectedly' do
+      let_it_be(:existing_import_source_user) do
+        create(
+          :import_source_user,
+          :completed,
+          namespace: namespace,
+          import_type: import_type,
+          source_hostname: source_hostname
+        )
+      end
+
+      before do
+        existing_import_source_user.reassign_to_user.destroy!
+      end
+
+      it 'returns the existing source user, in a reset state' do
+        expect { find_source_user }.to change { existing_import_source_user.reload.mapped_user_id }.from(nil)
+        expect(find_source_user).to eq(existing_import_source_user)
+
+        expect(find_source_user.reassign_to_user).to be_nil
+        expect(find_source_user.placeholder_user).to be_kind_of(User)
+        expect(find_source_user).to be_pending_reassignment
+      end
+    end
+
+    context 'when placeholder user was deleted unexpectedly' do
+      let_it_be(:existing_import_source_user) do
+        create(
+          :import_source_user,
+          :awaiting_approval,
+          namespace: namespace,
+          import_type: import_type,
+          source_hostname: source_hostname
+        )
+      end
+
+      before do
+        existing_import_source_user.placeholder_user.destroy!
+      end
+
+      it 'returns the existing source user, in a reset state' do
+        expect { find_source_user }.to change { existing_import_source_user.reload.mapped_user_id }.from(nil)
+        expect(find_source_user).to eq(existing_import_source_user)
+
+        expect(find_source_user.reassign_to_user).to be_nil
+        expect(find_source_user.placeholder_user).to be_kind_of(User)
+        expect(find_source_user).to be_pending_reassignment
+      end
+    end
   end
 end
