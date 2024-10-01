@@ -513,6 +513,19 @@ ai-gateway-no-license:
     - if: $QA_SUITES =~ /Test::Integration::AiGatewayNoLicense/
     - !reference [.rules:test:manual, rules]
 
+ai-gateway-with-duo-enterprise:
+  extends:
+    - .ai-gateway-base
+  variables:
+    QA_SCENARIO: Test::Integration::AiGatewayWithDuoEnterprise
+  before_script:
+    - export QA_EE_ACTIVATION_CODE= # Need to check if there is a different code
+    - !reference [.ai-gateway-base, before_script]
+  rules:
+    - !reference [.rules:test:qa, rules]
+    - if: $QA_SUITES =~ /Test::Integration::AiGatewayWithDuoEnterprise/
+    - !reference [.rules:test:manual, rules]
+
 # ========== continuous-vulnerability-scanning ===========
 
 continuous-vulnerabiity-scanning:
