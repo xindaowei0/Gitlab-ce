@@ -83,9 +83,6 @@
   @include btn-color($red-500, $red-600, $red-600, $red-700, $red-700, $red-800, $white-contrast);
 }
 
-@mixin btn-white {
-  @include btn-color($white, $gray-200, $gray-50, $gray-200, $gray-100, $gray-300, $gl-text-color);
-}
 
 @mixin btn-with-margin {
   margin-left: $gl-spacing-scale-3;
@@ -98,7 +95,7 @@
 
 .btn {
   @include btn-default;
-  @include btn-white;
+  @include btn-color($white, $gray-200, $gray-50, $gray-200, $gray-100, $gray-300, $gl-text-color);
 
   color: $gl-text-color;
   white-space: nowrap;
