@@ -58,6 +58,7 @@ class Project < ApplicationRecord
   cross_database_ignore_tables %w[routes redirect_routes], url: 'https://gitlab.com/gitlab-org/gitlab/-/issues/424277'
 
   extend Gitlab::Cache::RequestCache
+
   extend Gitlab::Utils::Override
 
   extend Gitlab::ConfigHelper
