@@ -86,7 +86,7 @@ module Gitlab
       end
 
       # Default branch in the repository
-      def root_ref(head_only: false)
+      def root_ref(head_only: true)
         wrapped_gitaly_errors do
           gitaly_ref_client.default_branch_name(head_only: head_only)
         end
