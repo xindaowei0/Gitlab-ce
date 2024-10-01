@@ -3,6 +3,7 @@
 RSpec.shared_examples 'updates namespace statistics' do
   let(:namespace_statistics_name) { described_class.namespace_statistics_name }
   let(:statistic_attribute) { described_class.statistic_attribute }
+  let(:non_statistic_attribute) { :file_name }
 
   context 'when creating' do
     before do
@@ -29,7 +30,7 @@ RSpec.shared_examples 'updates namespace statistics' do
         expect(Groups::UpdateStatisticsWorker)
           .not_to receive(:perform_async)
 
-        statistic_source.update!(file_name: 'new-file-name.txt')
+        statistic_source.update!(non_statistic_attribute => 'new-file-name.txt')
       end
     end
 

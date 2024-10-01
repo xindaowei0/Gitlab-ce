@@ -39,7 +39,11 @@ class NamespaceStatistics < ApplicationRecord # rubocop:disable Gitlab/Namespace
   def update_dependency_proxy_size
     return unless group_namespace?
 
-    self.dependency_proxy_size = namespace.dependency_proxy_manifests.sum(:size) + namespace.dependency_proxy_blobs.sum(:size)
+    manifest_size = namespace.dependency_proxy_manifests.sum(:size)
+    blob_size = namespace.dependency_proxy_blobs.sum(:size)
+    cached_response_size = ::VirtualRegistries::Packages::Maven::CachedResponse.for_groups(namespace).sum(:size)
+
+    self.dependency_proxy_size = manifest_size + blob_size + cached_response_size
   end
 
   def self.columns_to_refresh
