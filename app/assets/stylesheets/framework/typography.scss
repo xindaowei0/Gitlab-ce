@@ -448,7 +448,7 @@
     }
   }
 
-  li {
+  li:not(.gl-new-dropdown-item) {
     line-height: 1.6em;
     margin-left: 25px;
     padding-left: 3px;
