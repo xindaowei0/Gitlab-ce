@@ -81,10 +81,12 @@ export const initMembersApp = (el, context, options) => {
       context,
       reassignmentCsvPath,
       group: {
+        id: sourceId,
         name: groupName,
         path: groupPath,
       },
       project: {
+        id: sourceId,
         path: projectPath,
       },
     },
