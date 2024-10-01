@@ -64,16 +64,6 @@ table.pipeline-project-metrics tr td {
 }
 
 .explore-groups.landing {
-  .inner-content p {
-    margin: 7px 0 0;
-    max-width: 480px;
-    padding: 0 $gl-padding;
-
-    @include media-breakpoint-down(sm) {
-      margin: 0 auto;
-    }
-  }
-
   .svg-container svg {
     width: 62px;
     height: 50px;
