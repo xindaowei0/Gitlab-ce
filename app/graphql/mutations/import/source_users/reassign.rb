@@ -28,8 +28,11 @@ module Mutations
           end
 
           import_source_user = authorized_find!(id: args[:id])
-          result = ::Import::SourceUsers::ReassignService.new(import_source_user, args[:assignee_user],
-            current_user: current_user).execute
+
+          result = import_source_user.with_lock do
+            ::Import::SourceUsers::ReassignService.new(import_source_user, args[:assignee_user],
+              current_user: current_user).execute
+          end
 
           { import_source_user: result.payload, errors: result.errors }
         end

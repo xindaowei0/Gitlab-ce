@@ -54,7 +54,7 @@ RSpec.describe Import::SourceUsersController, feature_category: :importers do
   describe 'POST /accept' do
     let(:path) { accept_import_source_user_path(source_user) }
 
-    subject(:accept_invite) { post path }
+    subject(:accept_invite) { post path, params: { token: source_user.accept_reassignment_token } }
 
     context 'when signed in' do
       before do
@@ -84,6 +84,17 @@ RSpec.describe Import::SourceUsersController, feature_category: :importers do
 
         expect(response).to redirect_to(root_path)
         expect(flash[:alert]).to match(/The invitation could not be accepted/)
+      end
+
+      context 'when sending an invalid token' do
+        subject(:accept_invite) { post path, params: { token: "123" } }
+
+        it 'creates an invalid response' do
+          expect { accept_invite }.not_to change { source_user.reload.status }
+
+          expect(response).to redirect_to(root_path)
+          expect(flash[:alert]).to match(/The invitation could not be accepted/)
+        end
       end
 
       it_behaves_like 'it requires awaiting approval status'

@@ -10,7 +10,9 @@ module Import
     feature_category :importers
 
     def accept
-      result = ::Import::SourceUsers::AcceptReassignmentService.new(source_user, current_user: current_user).execute
+      result = ::Import::SourceUsers::AcceptReassignmentService.new(
+        source_user, current_user: current_user, token: params[:token]
+      ).execute
 
       if result.success?
         flash[:raw] = banner('accept_invite')
