@@ -336,9 +336,9 @@ describe('datefix', () => {
     });
   });
 
-  describe('pikadayToString', () => {
-    it('should format a UTC date into yyyy-mm-dd format', () => {
-      expect(datetimeUtility.pikadayToString(new Date('2020-01-29:00:00'))).toEqual('2020-01-29');
+  describe('toISODateFormat', () => {
+    it('should format a Date object into yyyy-mm-dd format', () => {
+      expect(datetimeUtility.toISODateFormat(new Date('2020-01-29:00:00'))).toEqual('2020-01-29');
     });
   });
 });
