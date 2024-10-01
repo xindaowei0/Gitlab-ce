@@ -80,12 +80,6 @@ aside.right-sidebar:not(.right-sidebar-merge-requests) {
   }
 }
 
-.timeline-entry.internal-note:not(.note-form) .timeline-content,
-.timeline-entry.draft-note:not(.note-form) .timeline-content {
-  // soften on darkmode
-  background-color: mix($gray-50, $orange-50, 75%) !important;
-}
-
 .gl-dark .issue-sticky-header-text .badge-muted {
   background-color: var(--gray-100);
   color: var(--gray-700);

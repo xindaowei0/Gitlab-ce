@@ -29,7 +29,7 @@
   color: var(--gl-text-color-default);
 
   &:not(.note-form).internal-note .timeline-content {
-    background-color: var(--orange-50) !important;
+    background-color: var(--timeline-entry-internal-note-background-color) !important;
   }
 
   .timeline-entry-inner {
@@ -39,7 +39,7 @@
   &:target,
   &.target {
     .timeline-content {
-      background-color: var(--blue-50) !important;
+      background-color: var(--timeline-entry-target-background-color) !important;
     }
 
     + .discussion-reply-holder {
@@ -47,7 +47,7 @@
     }
 
     &.system-note .note-body .note-text.system-note-commit-list::after {
-      background: linear-gradient(rgba(var(--blue-50), 0.1) -100px, var(--blue-50) 100%);
+      background: linear-gradient(rgba(var(--timeline-entry-target-background-color), 0.1) -100px, var(--timeline-entry-target-background-color) 100%);
     }
   }
 
