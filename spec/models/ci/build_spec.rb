@@ -2626,6 +2626,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       end
 
       before do
+        stub_feature_flags(jwt_ci_job_token: false)
         allow(Gitlab::Ci::Jwt).to receive(:for_build).and_return('ci.job.jwt')
         allow(Gitlab::Ci::JwtV2).to receive(:for_build).and_return('ci.job.jwtv2')
         build.set_token('my-token')
@@ -6064,6 +6065,10 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
     # 100.to_s(16) -> 64
     let(:ci_build) { described_class.new(partition_id: 100) }
 
+    before do
+      stub_feature_flags(jwt_ci_job_token: false)
+    end
+
     it 'is prefixed with static string and partition id' do
       ci_build.ensure_token
       expect(ci_build.token).to match(/^glcbt-64_[\w-]{20}$/)
@@ -6079,6 +6084,31 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       create(:ci_build_source, build: build, source: 'scan_execution_policy')
 
       expect(build.source).to eq('scan_execution_policy')
+    end
+  end
+
+  describe "#jwt" do
+    subject(:token) { build.jwt }
+
+    let_it_be(:private_key) { OpenSSL::PKey::RSA.generate(3072) }
+
+    before do
+      stub_application_setting(ci_jwt_signing_key: private_key.to_s)
+    end
+
+    it 'creates a valid JWT' do
+      payload, headers = JWT.decode(token, private_key.public_key, true, { algorithm: 'RS256' })
+
+      expect(headers).to match(a_hash_including(
+        'kid' => private_key.public_key.to_jwk[:kid]
+      ))
+
+      expect(payload).to match(a_hash_including(
+        'sub' => build.to_global_id.to_s,
+        'aud' => Gitlab.config.gitlab.url,
+        'iss' => Gitlab.config.gitlab.url,
+        'scope' => {}
+      ))
     end
   end
 end

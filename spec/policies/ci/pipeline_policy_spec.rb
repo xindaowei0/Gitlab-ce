@@ -6,7 +6,7 @@ RSpec.describe Ci::PipelinePolicy, :models, feature_category: :continuous_integr
   let_it_be(:user) { create(:user) }
   let(:pipeline) { create(:ci_empty_pipeline, project: project) }
 
-  let(:policy) do
+  subject(:policy) do
     described_class.new(user, pipeline)
   end
 

@@ -17,6 +17,7 @@ module Ci
         validate_job!(job)
 
         job.user.set_ci_job_token_scope!(job) if job.user
+        job_token&.store_in(Gitlab::SafeRequestStore, job&.user)
       end
     end
 
@@ -30,7 +31,12 @@ module Ci
     attr_reader :token
 
     def find_job_by_token
-      ::Ci::Build.find_by_token(token)
+      ::Ci::Build.find_by_token(token) ||
+        job_token&.subject(expected_type: ::Ci::Build)
+    end
+
+    def job_token
+      @job_token ||= ::Gitlab::Ci::JobToken.find(token)
     end
 
     def validate_job!(job)

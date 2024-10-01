@@ -1220,6 +1220,34 @@ RSpec.describe API::Ci::Pipelines, feature_category: :continuous_integration do
         expect(response).to have_gitlab_http_status(:ok)
       end
     end
+
+    context 'when authorized with a job JWT', :request_store do
+      let_it_be(:key) { OpenSSL::PKey::RSA.generate(3072) }
+      let(:user) { create(:user) }
+      let(:job) { create(:ci_build, :running, pipeline: pipeline, project: project, user: user) }
+      let(:jwt) { ::Authz::Token.jwt(subject: job, key: key, permissions: permissions) }
+      let(:permissions) do
+        {
+          build_read_project: [job.project],
+          update_pipeline: [job.project, job.pipeline]
+        }
+      end
+
+      before do
+        stub_application_setting(ci_jwt_signing_key: key.to_s)
+      end
+
+      subject(:execute) do
+        put api("/projects/#{project.id}/pipelines/#{pipeline.id}/metadata", nil, job_token: jwt), params: { name: name }
+      end
+
+      it 'allows updating the pipeline', :aggregate_failures do
+        execute
+
+        expect(response).to have_gitlab_http_status(:ok)
+        expect(pipeline.reload.name).to eq(name)
+      end
+    end
   end
 
   describe 'POST /projects/:id/pipelines/:pipeline_id/retry' do

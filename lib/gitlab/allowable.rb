@@ -2,8 +2,10 @@
 
 module Gitlab
   module Allowable
-    def can?(...)
-      Ability.allowed?(...)
+    def can?(user, ability, subject = :global, **opts)
+      return false unless ::Authz::Token.allowed?(user, ability, subject)
+
+      Ability.allowed?(user, ability, subject, **opts)
     end
 
     def can_all?(user, abilities, subject = :global, **opts)

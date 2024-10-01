@@ -16,6 +16,16 @@ RSpec.describe Ci::AuthJobFinder, feature_category: :continuous_integration do
 
     it { is_expected.to eq(job) }
 
+    context 'with a JWT' do
+      let(:token) { job.jwt }
+
+      before do
+        stub_application_setting(ci_jwt_signing_key: OpenSSL::PKey::RSA.generate(3072).to_s)
+      end
+
+      it { is_expected.to eq(job) }
+    end
+
     it 'raises error if the job is not running' do
       job.success!
 
