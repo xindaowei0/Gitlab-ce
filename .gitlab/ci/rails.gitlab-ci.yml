@@ -744,6 +744,13 @@ rspec-ee:predictive:trigger single-db-ci-connection:
     REAL_AI_REQUEST: "true"
     AI_GATEWAY_URL: http://ai-gateway:5052
 
+.rspec-ee-base-custom-models:
+  extends:
+    - .rspec-ee-base-pg14
+  variables:
+    AI_GATEWAY_URL: http://ai-gateway:5052
+    LITELLM_PROXY_URL: http://litellm-proxy:4000
+
 rspec-ee unit gitlab-duo-chat-zeroshot pg14:
   extends:
     - .rspec-ee-base-gitlab-duo
@@ -751,6 +758,13 @@ rspec-ee unit gitlab-duo-chat-zeroshot pg14:
   script:
     - !reference [.base-script, script]
     - rspec_parallelized_job "--tag zeroshot_executor"
+
+rspec-ee unit custom-models pg14:
+  extends:
+    - .rspec-ee-base-custom-models
+  script:
+    - !reference [.base-script, script]
+    - rspec_parallelized_job "--tag mock_llm_response_for_custom_models"
 
 rspec-ee unit gitlab-duo-chat-qa-fast pg14:
   extends:

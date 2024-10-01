@@ -1,0 +1,5 @@
+model_list:
+- model_name: mistral
+  litellm_params:
+    model: ollama/mistral:latest
+    mock_response: "Mock response from mistral"

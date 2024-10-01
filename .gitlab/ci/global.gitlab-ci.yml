@@ -319,12 +319,19 @@
     AIGW_FASTAPI__OPENAPI_URL: "/openapi.json"
     AIGW_FASTAPI__API_PORT: 5052
     ANTHROPIC_API_KEY: $ANTHROPIC_API_KEY_FOR_SERVICE
+    AIGW_CUSTOM_MODELS__ENABLED: true
     # CI_DEBUG_SERVICES: "true" # Enable this variable when you debug ai-gateway boot failure.
 
 .ai-gateway-services:
   services:
     - name: registry.gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/model-gateway:v1.15.0
       alias: ai-gateway
+
+.litellm-proxy-services:
+  services:
+    - name: ghcr.io/berriai/litellm:main-latest
+      alias: litellm-proxy
+      command: ["--config", ".gitlab/ci/litellm_proxy_config.yaml"]
 
 .use-pg13:
   extends:
@@ -377,6 +384,7 @@
     - !reference [.db-services-with-auto-explain, services]
     - !reference [.es7-services, services]
     - !reference [.ai-gateway-services, services]
+    - !reference [.litellm-proxy-services, services]
 
 .use-pg15-es7-ee:
   extends:
