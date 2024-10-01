@@ -6,9 +6,7 @@ module Packages
       extend ::Gitlab::Utils::Override
 
       def initialize(current_user, project_or_group, params = {})
-        if Feature.enabled?(:pypi_extract_pypi_package_model, Feature.current_request)
-          params[:packages_class] = ::Packages::Pypi::Package
-        end
+        params[:packages_class] = ::Packages::Pypi::Package
 
         super
       end
@@ -22,11 +20,7 @@ module Packages
       private
 
       def packages
-        if Feature.enabled?(:pypi_extract_pypi_package_model, Feature.current_request)
-          base.has_version
-        else
-          base.pypi.has_version
-        end
+        base.has_version
       end
 
       override :group_packages
