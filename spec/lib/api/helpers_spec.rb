@@ -1461,6 +1461,7 @@ RSpec.describe API::Helpers, feature_category: :shared do
     it 'renders error with code' do
       expect(helper).to receive(:set_status_code_in_env).with(999)
       expect(helper).to receive(:error!).with({ 'message' => 'a message - good reason' }, 999, {})
+      expect(helper).to receive(:header).with('X-GitLab-Error-Origin', 'monolith')
 
       helper.render_api_error_with_reason!(999, 'a message', 'good reason')
     end

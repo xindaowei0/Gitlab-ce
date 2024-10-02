@@ -609,6 +609,9 @@ module API
       # Use this method instead of `render_api_error!` when you have additional top-level
       # hash entries in addition to 'message' which need to be passed to `#error!`
       set_status_code_in_env(status)
+
+      # append `X-GitLab-Error-Origin` header to the response
+      header['X-GitLab-Error-Origin'] = 'monolith'
       error!(hash, status, header)
     end
 
