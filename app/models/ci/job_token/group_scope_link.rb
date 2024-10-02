@@ -15,6 +15,8 @@ module Ci
       belongs_to :target_group, class_name: '::Group'
       belongs_to :added_by, class_name: 'User'
 
+      belongs_to :job_token_permission, class_name: 'Ci::JobToken::Permission'
+
       scope :with_source, ->(project) { where(source_project: project) }
       scope :with_target, ->(group) { where(target_group: group) }
 

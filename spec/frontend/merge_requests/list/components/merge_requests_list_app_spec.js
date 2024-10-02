@@ -15,7 +15,6 @@ import { TYPENAME_USER } from '~/graphql_shared/constants';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
 import {
   TOKEN_TYPE_APPROVED_BY,
-  TOKEN_TYPE_APPROVER,
   TOKEN_TYPE_AUTHOR,
   TOKEN_TYPE_DRAFT,
   TOKEN_TYPE_LABEL,
@@ -27,7 +26,6 @@ import {
   TOKEN_TYPE_ASSIGNEE,
   TOKEN_TYPE_REVIEWER,
   TOKEN_TYPE_RELEASE,
-  TOKEN_TYPE_ENVIRONMENT,
   TOKEN_TYPE_DEPLOYED_AFTER,
   TOKEN_TYPE_DEPLOYED_BEFORE,
   OPERATOR_IS,
@@ -84,7 +82,6 @@ function createComponent({
       exportCsvPath: '',
       rssUrl: '',
       canBulkUpdate: true,
-      environmentNamesPath: '',
       ...provide,
     },
     apolloProvider,
@@ -154,7 +151,6 @@ describe('Merge requests list app', () => {
       it('does not have preloaded users when gon.current_user_id does not exist', () => {
         expect(findIssuableList().props('searchTokens')).toMatchObject([
           { type: TOKEN_TYPE_APPROVED_BY, preloadedUsers: [] },
-          { type: TOKEN_TYPE_APPROVER, preloadedUsers: [] },
           { type: TOKEN_TYPE_ASSIGNEE },
           { type: TOKEN_TYPE_REVIEWER, preloadedUsers: [] },
           { type: TOKEN_TYPE_AUTHOR, preloadedUsers: [] },
@@ -165,7 +161,6 @@ describe('Merge requests list app', () => {
           { type: TOKEN_TYPE_SOURCE_BRANCH },
           { type: TOKEN_TYPE_LABEL },
           { type: TOKEN_TYPE_RELEASE },
-          { type: TOKEN_TYPE_ENVIRONMENT },
           { type: TOKEN_TYPE_DEPLOYED_BEFORE },
           { type: TOKEN_TYPE_DEPLOYED_AFTER },
           { type: TOKEN_TYPE_MY_REACTION },
@@ -176,7 +171,6 @@ describe('Merge requests list app', () => {
     describe('when all tokens are available', () => {
       const urlParams = {
         'approved_by_usernames[]': 'anthony',
-        'approver[]': 'angus',
         assignee_username: 'bob',
         reviewer_username: 'bill',
         draft: 'yes',
@@ -214,7 +208,6 @@ describe('Merge requests list app', () => {
 
         expect(findIssuableList().props('searchTokens')).toMatchObject([
           { type: TOKEN_TYPE_APPROVED_BY, preloadedUsers },
-          { type: TOKEN_TYPE_APPROVER, preloadedUsers },
           { type: TOKEN_TYPE_ASSIGNEE },
           { type: TOKEN_TYPE_REVIEWER, preloadedUsers },
           { type: TOKEN_TYPE_AUTHOR, preloadedUsers },
@@ -225,7 +218,6 @@ describe('Merge requests list app', () => {
           { type: TOKEN_TYPE_SOURCE_BRANCH },
           { type: TOKEN_TYPE_LABEL },
           { type: TOKEN_TYPE_RELEASE },
-          { type: TOKEN_TYPE_ENVIRONMENT },
           { type: TOKEN_TYPE_DEPLOYED_BEFORE },
           { type: TOKEN_TYPE_DEPLOYED_AFTER },
           { type: TOKEN_TYPE_MY_REACTION },
@@ -235,7 +227,6 @@ describe('Merge requests list app', () => {
       it('pre-displays tokens that are in the url search parameters', () => {
         expect(findIssuableList().props('initialFilterValue')).toMatchObject([
           { type: TOKEN_TYPE_APPROVED_BY },
-          { type: TOKEN_TYPE_APPROVER },
           { type: TOKEN_TYPE_ASSIGNEE },
           { type: TOKEN_TYPE_REVIEWER },
           { type: TOKEN_TYPE_DRAFT },

@@ -413,8 +413,8 @@ command. For example:
 
 ## Toggle a feature flag
 
-See [rolling out changes](controls.md#rolling-out-changes) for more information
-about toggling feature flags.
+See [rolling out changes](controls.md#rolling-out-changes) for more information about toggling
+feature flags.
 
 ## Delete a feature flag
 
@@ -588,7 +588,7 @@ return unless Feature.enabled?(:feature_flag, project)
 project.update!(column: value)
 ```
 
-See [Use ChatOps to enable and disable feature flags](controls.md#process) for details on how to use ChatOps
+See [Feature flags in the development of GitLab](controls.md#process) for details on how to use ChatOps
 to selectively enable or disable feature flags in GitLab-provided environments, like staging and production.
 
 Flag state is not inherited from a group by its subgroups or projects.
@@ -797,9 +797,9 @@ We want to avoid introducing a changelog when features are not accessible by an 
 
   ```mermaid
   flowchart LR
-    FDOFF(Flag is currently<br>'default: off')
-    FDON(Flag is currently<br>'default: on')
-    CDO{Change to<br>'default: on'}
+    FDOFF(Flag is currently\n`default: off`)
+    FDON(Flag is currently\n`default: on`)
+    CDO{Change to\n`default: on`}
     ACF(added / changed / fixed / '...')
     RF{Remove flag}
     RF2{Remove flag}

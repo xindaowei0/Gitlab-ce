@@ -19,8 +19,6 @@ import {
   OPERATORS_IS_NOT,
   TOKEN_TITLE_APPROVED_BY,
   TOKEN_TYPE_APPROVED_BY,
-  TOKEN_TITLE_APPROVER,
-  TOKEN_TYPE_APPROVER,
   TOKEN_TITLE_AUTHOR,
   TOKEN_TYPE_AUTHOR,
   TOKEN_TITLE_DRAFT,
@@ -47,8 +45,6 @@ import {
   TOKEN_TYPE_DEPLOYED_BEFORE,
   TOKEN_TITLE_DEPLOYED_AFTER,
   TOKEN_TYPE_DEPLOYED_AFTER,
-  TOKEN_TYPE_ENVIRONMENT,
-  TOKEN_TITLE_ENVIRONMENT,
 } from '~/vue_shared/components/filtered_search_bar/constants';
 import { AutocompleteCache } from '~/issues/dashboard/utils';
 import {
@@ -88,7 +84,6 @@ const MilestoneToken = () =>
 const LabelToken = () =>
   import('~/vue_shared/components/filtered_search_bar/tokens/label_token.vue');
 const ReleaseToken = () => import('./tokens/release_client_search_token.vue');
-const EnvironmentToken = () => import('./tokens/environment_token.vue');
 const EmojiToken = () =>
   import('~/vue_shared/components/filtered_search_bar/tokens/emoji_token.vue');
 const DateToken = () => import('~/vue_shared/components/filtered_search_bar/tokens/date_token.vue');
@@ -122,7 +117,6 @@ export default {
     'newMergeRequestPath',
     'releasesEndpoint',
     'canBulkUpdate',
-    'environmentNamesPath',
   ],
   data() {
     return {
@@ -224,19 +218,6 @@ export default {
           fullPath: this.fullPath,
           isProject: true,
           recentSuggestionsStorageKey: `${this.fullPath}-merge_requests-recent-tokens-approved_by`,
-          preloadedUsers,
-          multiSelect: false,
-        },
-        {
-          type: TOKEN_TYPE_APPROVER,
-          title: TOKEN_TITLE_APPROVER,
-          icon: 'approval',
-          token: UserToken,
-          dataType: 'user',
-          operators: OPERATORS_IS,
-          fullPath: this.fullPath,
-          isProject: true,
-          recentSuggestionsStorageKey: `${this.fullPath}-merge_requests-recent-tokens-approvers`,
           preloadedUsers,
           multiSelect: false,
         },
@@ -361,16 +342,6 @@ export default {
           token: ReleaseToken,
           operators: OPERATORS_IS_NOT,
           releasesEndpoint: this.releasesEndpoint,
-        },
-        {
-          type: TOKEN_TYPE_ENVIRONMENT,
-          title: TOKEN_TITLE_ENVIRONMENT,
-          icon: 'environment',
-          token: EnvironmentToken,
-          operators: OPERATORS_IS,
-          multiselect: false,
-          unique: true,
-          environmentsEndpoint: this.environmentNamesPath,
         },
         {
           type: TOKEN_TYPE_DEPLOYED_BEFORE,

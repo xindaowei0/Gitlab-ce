@@ -52,6 +52,10 @@ ci_job_token_group_scope_links:
   - table: projects
     column: source_project_id
     on_delete: async_delete
+ci_job_token_permissions:
+  - table: projects
+    column: source_project_id
+    on_delete: async_delete
 ci_job_token_project_scope_links:
   - table: users
     column: added_by_id
@@ -199,13 +203,6 @@ dast_pre_scan_verifications:
   - table: projects
     column: project_id
     on_delete: async_delete
-dast_profile_schedules:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-  - table: users
-    column: user_id
-    on_delete: async_nullify
 dast_profiles:
   - table: projects
     column: project_id
@@ -453,10 +450,6 @@ project_security_exclusions:
   - table: projects
     column: project_id
     on_delete: async_delete
-project_security_statistics:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
 projects:
   - table: organizations
     column: organization_id
@@ -648,13 +641,6 @@ vulnerability_occurrences:
     on_delete: async_nullify
   - table: ci_pipelines
     column: latest_pipeline_id
-    on_delete: async_nullify
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-vulnerability_reads:
-  - table: cluster_agents
-    column: casted_cluster_agent_id
     on_delete: async_nullify
   - table: projects
     column: project_id

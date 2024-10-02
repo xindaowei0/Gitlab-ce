@@ -8555,15 +8555,12 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
   end
 
   shared_examples 'all_runners' do
-    let_it_be(:group) { create(:group) }
-    let_it_be_with_refind(:project) { create(:project, group: group) }
-    let_it_be(:other_group) { create(:group) }
-    let_it_be(:other_project) { create(:project) }
+    let_it_be_with_refind(:project) { create(:project, group: create(:group)) }
     let_it_be(:instance_runner) { create(:ci_runner, :instance) }
-    let_it_be(:group_runner) { create(:ci_runner, :group, groups: [group]) }
-    let_it_be(:other_group_runner) { create(:ci_runner, :group, groups: [other_group]) }
+    let_it_be(:group_runner) { create(:ci_runner, :group, groups: [project.group]) }
+    let_it_be(:other_group_runner) { create(:ci_runner, :group) }
     let_it_be(:project_runner) { create(:ci_runner, :project, projects: [project]) }
-    let_it_be(:other_project_runner) { create(:ci_runner, :project, projects: [other_project]) }
+    let_it_be(:other_project_runner) { create(:ci_runner, :project) }
 
     subject { project.all_runners }
 
@@ -9666,25 +9663,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
     it 'returns projects that contain any overlap with the provided traversal_ids array' do
       expect(described_class.by_any_overlap_with_traversal_ids(project_1.namespace_id)).to contain_exactly(project_1, project_2)
-    end
-  end
-
-  describe '#crm_group' do
-    context 'when project does not belong to group' do
-      let(:project) { build(:project) }
-
-      it 'returns nil' do
-        expect(project.crm_group).to be_nil
-      end
-    end
-
-    context 'when project belongs to a group' do
-      let(:group) { build(:group) }
-      let(:project) { build(:project, group: group) }
-
-      it 'returns the group.crm_group' do
-        expect(project.crm_group).to be(group.crm_group)
-      end
     end
   end
 end

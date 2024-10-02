@@ -361,10 +361,6 @@ class Note < ApplicationRecord
     noteable.is_a?(PersonalSnippet)
   end
 
-  def for_wiki_page?
-    noteable_type == "WikiPage::Meta"
-  end
-
   def for_project_noteable?
     !(for_personal_snippet? || for_abuse_report? || group_level_issue?)
   end
@@ -780,11 +776,13 @@ class Note < ApplicationRecord
 
     if user_visible_reference_count.present? && total_reference_count.present?
       # if they are not equal, then there are private/confidential references as well
-      user_visible_reference_count > 0 && user_visible_reference_count == total_reference_count
+      total_reference_count == 0 ||
+        (user_visible_reference_count > 0 && user_visible_reference_count == total_reference_count)
     else
       refs = all_references(user)
+      refs.all
 
-      refs.all.present? && refs.all_visible?
+      refs.all_visible?
     end
   end
 

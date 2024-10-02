@@ -13,8 +13,7 @@ import { capitalizeFirstCharacter } from '~/lib/utils/text_utility';
 import { fetchPolicies } from '~/lib/graphql';
 import { addHierarchyChild, setNewWorkItemCache } from '~/work_items/graphql/cache_utils';
 import { findWidget } from '~/issues/list/utils';
-import { newWorkItemFullPath, getNewWorkItemAutoSaveKey } from '~/work_items/utils';
-import { clearDraft } from '~/lib/utils/autosave';
+import { newWorkItemFullPath } from '~/work_items/utils';
 import {
   I18N_WORK_ITEM_CREATE_BUTTON_LABEL,
   I18N_WORK_ITEM_ERROR_CREATING,
@@ -417,9 +416,6 @@ export default {
         });
 
         this.$emit('workItemCreated', response.data.workItemCreate.workItem);
-        const workItemTypeName = this.selectedWorkItemTypeName || this.workItemTypeName;
-        const autosaveKey = getNewWorkItemAutoSaveKey(this.fullPath, workItemTypeName);
-        clearDraft(autosaveKey);
       } catch {
         this.error = this.createErrorText;
         this.loading = false;
@@ -540,7 +536,6 @@ export default {
             </template>
             <template v-if="workItemRolledupDates">
               <work-item-rolledup-dates
-                class="gl-mb-5"
                 :can-update="canUpdate"
                 :full-path="fullPath"
                 :due-date-is-fixed="workItemRolledupDates.dueDateIsFixed"

@@ -9,6 +9,7 @@ RSpec.describe Ci::JobToken::ProjectScopeLink, feature_category: :continuous_int
   it { is_expected.to belong_to(:source_project) }
   it { is_expected.to belong_to(:target_project) }
   it { is_expected.to belong_to(:added_by) }
+  it { is_expected.to belong_to(:job_token_permission) }
 
   it_behaves_like 'cleanup by a loose foreign key' do
     let!(:parent) { create(:user) }

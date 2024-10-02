@@ -344,7 +344,7 @@ Also check that the index is able to handle the index request. For example, chec
 
 #### Transfers and deletes
 
-Project and group transfers and deletes must make updates to the index to avoid orphaned data.
+Project and group transfers and deletes must make updates to the index to avoid orphaned data. 
 
 Indexes that contain a `project_id` field must use the [`Search::Elastic::DeleteWorker`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/app/workers/search/elastic/delete_worker.rb). Indexes that contain a `namespace_id` field but no `project_id` field must use [`Search::ElasticGroupAssociationDeleteWorker`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/app/workers/search/elastic_group_association_deletion_worker.rb).
 
@@ -450,44 +450,7 @@ Requires `type` field. Query with `doc_type` in options.
 }
 ```
 
-##### `by_group_level_confidentiality`
-
-Requires `current_user` and `group_ids` fields. Query based on the permissions to user to read confidential group entities.
-
-```json
-{
-  "bool": {
-    "must": [
-      {
-        "term": {
-          "confidential": {
-            "value": true,
-            "_name": "confidential:true"
-          }
-        }
-      },
-      {
-        "terms": {
-          "namespace_id": [
-            1
-          ],
-          "_name": "groups:can:read_confidential_work_items"
-        }
-      }
-    ]
-  },
-  "should": {
-    "term": {
-      "confidential": {
-        "value": false,
-        "_name": "confidential:false"
-      }
-    }
-  }
-}
-```
-
-##### `by_project_confidentiality`
+##### `by_confidentiality`
 
 Requires `confidential`, `author_id`, `assignee_id`, `project_id` fields. Query with `confidential` in options.
 
@@ -722,171 +685,6 @@ Requires `source_branch` field. Query with `source_branch` or `not_source_branch
 }
 ```
 
-##### `by_group_level_authorization`
-
-Requires `current_user`, `group_ids`, `traversal_id`, `search_level` fields. Query with `search_level` and
-filter on `namespace_visibility_level` based on permissions user has for each group.
-
-NOTE:
-Examples are shown for a logged in user. The JSON may be different for users with authorizations, admins, external, or anonymous users
-
-###### global
-
-```json
-{
-  "bool": {
-    "should": [
-      {
-        "bool": {
-          "filter": [
-            {
-              "term": {
-                "namespace_visibility_level": {
-                  "value": 20,
-                  "_name": "filters:namespace_visibility_level:public"
-                }
-              }
-            }
-          ]
-        }
-      },
-      {
-        "bool": {
-          "filter": [
-            {
-              "term": {
-                "namespace_visibility_level": {
-                  "value": 10,
-                  "_name": "filters:namespace_visibility_level:internal"
-                }
-              }
-            }
-          ]
-        }
-      },
-      {
-        "bool": {
-          "filter": [
-            {
-              "term": {
-                "namespace_visibility_level": {
-                  "value": 0,
-                  "_name": "filters:namespace_visibility_level:private"
-                }
-              }
-            },
-            {
-              "terms": {
-                "namespace_id": [
-                  33,
-                  22
-                ]
-              }
-            }
-          ]
-        }
-      }
-    ],
-    "minimum_should_match": 1
-  }
-}
-```
-
-###### group
-
-```json
-[
-  {
-    "bool": {
-      "_name": "filters:level:group",
-      "minimum_should_match": 1,
-      "should": [
-        {
-          "prefix": {
-            "traversal_ids": {
-              "_name": "filters:level:group:ancestry_filter:descendants",
-              "value": "22-"
-            }
-          }
-        }
-      ]
-    }
-  },
-  {
-    "bool": {
-      "should": [
-        {
-          "bool": {
-            "filter": [
-              {
-                "term": {
-                  "namespace_visibility_level": {
-                    "value": 20,
-                    "_name": "filters:namespace_visibility_level:public"
-                  }
-                }
-              }
-            ]
-          }
-        },
-        {
-          "bool": {
-            "filter": [
-              {
-                "term": {
-                  "namespace_visibility_level": {
-                    "value": 10,
-                    "_name": "filters:namespace_visibility_level:internal"
-                  }
-                }
-              }
-            ]
-          }
-        },
-        {
-          "bool": {
-            "filter": [
-              {
-                "term": {
-                  "namespace_visibility_level": {
-                    "value": 0,
-                    "_name": "filters:namespace_visibility_level:private"
-                  }
-                }
-              },
-              {
-                "terms": {
-                  "namespace_id": [
-                    22
-                  ]
-                }
-              }
-            ]
-          }
-        }
-      ],
-      "minimum_should_match": 1
-    }
-  },
-  {
-    "bool": {
-      "_name": "filters:level:group",
-      "minimum_should_match": 1,
-      "should": [
-        {
-          "prefix": {
-            "traversal_ids": {
-              "_name": "filters:level:group:ancestry_filter:descendants",
-              "value": "22-"
-            }
-          }
-        }
-      ]
-    }
-  }
-]
-```
-
 ##### `by_search_level_and_membership`
 
 Requires `project_id` and `traversal_id` fields. Supports feature `*_access_level` fields. Query with `search_level`
@@ -894,7 +692,7 @@ Requires `project_id` and `traversal_id` fields. Supports feature `*_access_leve
 
 Filtering is applied for:
 
-- search level for global, group, or project
+- search level for global, group, or project 
 - membership for direct membership to groups and projects or shared membership through direct access to a group
 - any feature access levels passed through `features`
 

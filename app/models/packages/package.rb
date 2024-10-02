@@ -43,11 +43,7 @@ class Packages::Package < ApplicationRecord
   has_many :installable_nuget_package_files, -> { installable.with_nuget_format }, class_name: 'Packages::PackageFile', inverse_of: :package
   has_many :dependency_links, inverse_of: :package, class_name: 'Packages::DependencyLink'
   has_many :tags, inverse_of: :package, class_name: 'Packages::Tag'
-
-  # TODO: Remove with the rollout of the FF pypi_extract_pypi_package_model
-  # https://gitlab.com/gitlab-org/gitlab/-/issues/480692
   has_one :pypi_metadatum, inverse_of: :package, class_name: 'Packages::Pypi::Metadatum'
-
   has_one :maven_metadatum, inverse_of: :package, class_name: 'Packages::Maven::Metadatum'
   has_one :nuget_metadatum, inverse_of: :package, class_name: 'Packages::Nuget::Metadatum'
   has_many :nuget_symbols, inverse_of: :package, class_name: 'Packages::Nuget::Symbol'
@@ -78,11 +74,7 @@ class Packages::Package < ApplicationRecord
   validates :name, format: { with: Gitlab::Regex.terraform_module_package_name_regex }, if: :terraform_module?
   validates :version, format: { with: Gitlab::Regex.nuget_version_regex }, if: :nuget?
   validates :version, format: { with: Gitlab::Regex.maven_version_regex }, if: -> { version? && maven? }
-
-  # TODO: Remove with the rollout of the FF pypi_extract_pypi_package_model
-  # https://gitlab.com/gitlab-org/gitlab/-/issues/480692
   validates :version, format: { with: Gitlab::Regex.pypi_version_regex }, if: :pypi?
-
   validates :version, format: { with: Gitlab::Regex.semver_regex, message: Gitlab::Regex.semver_regex_message },
     if: -> { npm? || terraform_module? }
 
@@ -90,8 +82,6 @@ class Packages::Package < ApplicationRecord
   scope :with_name, ->(name) { where(name: name) }
   scope :with_name_like, ->(name) { where(arel_table[:name].matches(name)) }
 
-  # TODO: Remove with the rollout of the FF pypi_extract_pypi_package_model
-  # https://gitlab.com/gitlab-org/gitlab/-/issues/480692
   scope :with_normalized_pypi_name, ->(name) do
     where(
       "LOWER(regexp_replace(name, ?, '-', 'g')) = ?",
@@ -134,9 +124,6 @@ class Packages::Package < ApplicationRecord
 
   scope :preload_npm_metadatum, -> { preload(:npm_metadatum) }
   scope :preload_nuget_metadatum, -> { preload(:nuget_metadatum) }
-
-  # TODO: Remove with the rollout of the FF pypi_extract_pypi_package_model
-  # https://gitlab.com/gitlab-org/gitlab/-/issues/480692
   scope :preload_pypi_metadatum, -> { preload(:pypi_metadatum) }
 
   scope :with_npm_scope, ->(scope) do
@@ -189,7 +176,7 @@ class Packages::Package < ApplicationRecord
   def self.inheritance_column = 'package_type'
 
   def self.inheritance_column_to_class_map
-    hash = {
+    {
       ml_model: 'Packages::MlModel::Package',
       golang: 'Packages::Go::Package',
       rubygems: 'Packages::Rubygems::Package',
@@ -199,13 +186,7 @@ class Packages::Package < ApplicationRecord
       composer: 'Packages::Composer::Package',
       helm: 'Packages::Helm::Package',
       generic: 'Packages::Generic::Package'
-    }
-
-    if Feature.enabled?(:pypi_extract_pypi_package_model, Feature.current_request)
-      hash[:pypi] = 'Packages::Pypi::Package'
-    end
-
-    hash
+    }.freeze
   end
 
   def self.only_maven_packages_with_path(path, use_cte: false)
@@ -329,9 +310,6 @@ class Packages::Package < ApplicationRecord
     ::Packages::MarkPackageFilesForDestructionWorker.perform_async(id)
   end
 
-  # TODO: Remove with the rollout of the FF pypi_extract_pypi_package_model
-  # https://gitlab.com/gitlab-org/gitlab/-/issues/480692
-  #
   # As defined in PEP 503 https://peps.python.org/pep-0503/#normalized-names
   def normalized_pypi_name
     return name unless pypi?

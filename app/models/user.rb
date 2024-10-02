@@ -415,6 +415,7 @@ class User < ApplicationRecord
     :tab_width, :tab_width=,
     :sourcegraph_enabled, :sourcegraph_enabled=,
     :gitpod_enabled, :gitpod_enabled=,
+    :use_web_ide_extension_marketplace, :use_web_ide_extension_marketplace=,
     :extensions_marketplace_opt_in_status, :extensions_marketplace_opt_in_status=,
     :organization_groups_projects_sort, :organization_groups_projects_sort=,
     :organization_groups_projects_display, :organization_groups_projects_display=,
@@ -613,9 +614,6 @@ class User < ApplicationRecord
   end
   scope :by_user_email, ->(emails) { iwhere(email: Array(emails)) }
   scope :by_emails, ->(emails) { joins(:emails).where(emails: { email: Array(emails).map(&:downcase) }) }
-  scope :by_detumbled_emails, ->(detumbled_emails) do
-    joins(:emails).where(emails: { detumbled_email: Array(detumbled_emails) })
-  end
   scope :for_todos, ->(todos) { where(id: todos.select(:user_id).distinct) }
   scope :with_emails, -> { preload(:emails) }
   scope :with_dashboard, ->(dashboard) { where(dashboard: dashboard) }
@@ -808,8 +806,6 @@ class User < ApplicationRecord
     # @param emails [String, Array<String>] email addresses to check
     # @param confirmed [Boolean] Only return users where the primary email is confirmed
     def by_any_email(emails, confirmed: false)
-      return none if Array(emails).all?(&:nil?)
-
       from_users = by_user_email(emails)
       from_users = from_users.confirmed if confirmed
 
@@ -1237,7 +1233,7 @@ class User < ApplicationRecord
   def unique_email
     email_taken = errors.added?(:email, _('has already been taken'))
 
-    if !email_taken && Email.where.not(user: self).where(email: email).exists?
+    if !email_taken && !emails.exists?(email: email) && Email.exists?(email: email)
       errors.add(:email, _('has already been taken'))
       email_taken = true
     end
@@ -1297,21 +1293,13 @@ class User < ApplicationRecord
       direct_groups_cte = Gitlab::SQL::CTE.new(:direct_groups, groups)
       direct_groups_cte_alias = direct_groups_cte.table.alias(Group.table_name)
 
-      groups_from_authorized_projects = Group.id_in(authorized_projects.select(:namespace_id))
-      groups_from_shares = Group.joins(:shared_with_group_links)
-                             .where(group_group_links: { shared_with_group_id: Group.from(direct_groups_cte_alias) })
-
-      if Feature.enabled?(:fix_user_authorized_groups, self)
-        groups_from_authorized_projects = groups_from_authorized_projects.self_and_ancestors
-        groups_from_shares = groups_from_shares.self_and_descendants
-      end
-
       Group
         .with(direct_groups_cte.to_arel)
         .from_union([
           Group.from(direct_groups_cte_alias).self_and_descendants,
-          groups_from_authorized_projects,
-          groups_from_shares
+          Group.id_in(authorized_projects.select(:namespace_id)),
+          Group.joins(:shared_with_group_links)
+            .where(group_group_links: { shared_with_group_id: Group.from(direct_groups_cte_alias) })
         ])
     end
   end
@@ -1744,10 +1732,6 @@ class User < ApplicationRecord
     verified_emails << private_commit_email if include_private_email
     verified_emails.concat(emails.confirmed.pluck(:email))
     verified_emails.uniq
-  end
-
-  def verified_detumbled_emails
-    emails.distinct.confirmed.pluck(:detumbled_email).compact
   end
 
   def public_verified_emails

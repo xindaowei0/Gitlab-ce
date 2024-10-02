@@ -1,0 +1,12 @@
+---
+table_name: ci_job_token_permissions
+classes:
+- Ci::JobToken::Permission
+feature_categories:
+- secrets_management
+description: 'Model which stores the permissions assigned to a CI_JOB_TOKEN in a project.'
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/166688
+milestone: '17.5'
+gitlab_schema: gitlab_ci
+sharding_key:
+  source_project_id: projects
