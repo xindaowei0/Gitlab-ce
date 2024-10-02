@@ -1405,14 +1405,6 @@ RSpec.describe User, feature_category: :user_profile do
       end
     end
 
-    describe '.by_detumbled_emails' do
-      it 'finds the users with the same detumbled email address' do
-        user = create(:user, email: 'user+gitlab@example.com')
-
-        expect(described_class.by_detumbled_emails('user@example.com')).to contain_exactly(user)
-      end
-    end
-
     describe '.with_personal_access_tokens_expired_today' do
       let_it_be(:user1) { create(:user) }
       let_it_be(:expired_today) { create(:personal_access_token, user: user1, expires_at: Date.current) }
@@ -4069,18 +4061,6 @@ RSpec.describe User, feature_category: :user_profile do
     end
   end
 
-  describe '#verified_detumbled_emails' do
-    let_it_be(:user) { create(:user, email: 'user+1@example.com') }
-
-    it 'returns only confirmed unique detumbled emails' do
-      create(:email, :confirmed,  email: 'user+2@example.com', user: user)
-      create(:email, :confirmed,  email: 'other_user+1@example.com', user: user)
-      create(:email, user: user)
-
-      expect(user.verified_detumbled_emails).to contain_exactly('user@example.com', 'other_user@example.com')
-    end
-  end
-
   describe '#public_verified_emails' do
     let(:user) { create(:user) }
 
@@ -4920,8 +4900,7 @@ RSpec.describe User, feature_category: :user_profile do
     let_it_be(:private_group) { create(:group) }
     let_it_be(:child_group) { create(:group, parent: private_group) }
 
-    let_it_be(:project_group_parent) { create(:group) }
-    let_it_be(:project_group) { create(:group, parent: project_group_parent) }
+    let_it_be(:project_group) { create(:group) }
     let_it_be(:project) { create(:project, group: project_group) }
 
     before_all do
@@ -4931,22 +4910,10 @@ RSpec.describe User, feature_category: :user_profile do
 
     subject { user.authorized_groups }
 
-    it { is_expected.to contain_exactly private_group, child_group, project_group, project_group_parent }
-
-    context 'when fix_user_authorized_groups is disabled' do
-      before do
-        stub_feature_flags(fix_user_authorized_groups: false)
-      end
-
-      it 'omits ancestor groups of projects' do
-        is_expected.to include project_group
-        is_expected.not_to include project_group_parent
-      end
-    end
+    it { is_expected.to contain_exactly private_group, child_group, project_group }
 
     context 'with shared memberships' do
       let_it_be(:shared_group) { create(:group) }
-      let_it_be(:shared_group_descendant) { create(:group, parent: shared_group) }
       let_it_be(:other_group) { create(:group) }
       let_it_be(:shared_with_project_group) { create(:group) }
 
@@ -4956,19 +4923,8 @@ RSpec.describe User, feature_category: :user_profile do
         create(:group_group_link, shared_group: shared_with_project_group, shared_with_group: project_group)
       end
 
-      it { is_expected.to include shared_group, shared_group_descendant }
+      it { is_expected.to include shared_group }
       it { is_expected.not_to include other_group, shared_with_project_group }
-
-      context 'when fix_user_authorized_groups is disabled' do
-        before do
-          stub_feature_flags(fix_user_authorized_groups: false)
-        end
-
-        it 'omits subgroups of shared groups' do
-          is_expected.to include shared_group
-          is_expected.not_to include shared_group_descendant
-        end
-      end
     end
 
     context 'when a new column is added to namespaces table' do
