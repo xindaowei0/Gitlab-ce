@@ -19,7 +19,7 @@ RSpec.describe 'Value Stream Analytics', :js, feature_category: :value_stream_ma
 
   let(:stage_table) { find(stage_table_selector) }
   let(:project) { create(:project, :repository) }
-  let(:issue) { create(:issue, project: project, created_at: 2.days.ago) }
+  let(:issue) { create(:issue, title: 'My feature', project: project, created_at: 3.weeks.ago) }
   let(:milestone) { create(:milestone, project: project) }
   let(:mr) { create_merge_request_closing_issue(user, project, issue, commit_message: "References #{issue.to_reference}") }
   let(:pipeline) { create(:ci_empty_pipeline, status: 'created', project: project, ref: mr.source_branch, sha: mr.source_branch_sha, head_pipeline_of: mr) }
@@ -63,7 +63,7 @@ RSpec.describe 'Value Stream Analytics', :js, feature_category: :value_stream_ma
       # So setting the date range to be the last 2 days should skip past the existing data
       from = 2.days.ago.to_date.iso8601
       to = 1.day.ago.to_date.iso8601
-      max_items_per_page = 20
+      max_items_per_page = 3
 
       around do |example|
         travel_to(5.days.ago) { example.run }
@@ -84,7 +84,7 @@ RSpec.describe 'Value Stream Analytics', :js, feature_category: :value_stream_ma
           merged_at: merge_request.created_at + 4.hours,
           first_deployed_to_production_at: merge_request.created_at + 5.hours
         )
-
+        stub_const('Gitlab::Analytics::CycleAnalytics::RecordsFetcher::MAX_RECORDS', max_items_per_page - 1)
         sign_in(user)
         visit project_cycle_analytics_path(project)
 
@@ -103,7 +103,7 @@ RSpec.describe 'Value Stream Analytics', :js, feature_category: :value_stream_ma
         end
       end
 
-      it 'shows data on each stage', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/338332' do
+      it 'shows data on each stage' do
         expect_issue_to_be_present
 
         click_stage('Plan')
@@ -122,19 +122,16 @@ RSpec.describe 'Value Stream Analytics', :js, feature_category: :value_stream_ma
         expect_merge_request_to_be_present
       end
 
-      it 'can sort records', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/338332' do
-        # NOTE: checking that the string changes should suffice
-        # depending on the order the tests are run we might run into problems with hard coded strings
-        original_first_title = first_stage_title
-        stage_time_column.click
+      it 'can sort records' do
+        original_first_title = issue.title
 
         expect_to_be_sorted "descending"
-        expect(first_stage_title).not_to have_text(original_first_title, exact: true)
+        expect(first_stage_title).to eq(original_first_title)
 
         stage_time_column.click
 
         expect_to_be_sorted "ascending"
-        expect(first_stage_title).to have_text(original_first_title, exact: true)
+        expect(first_stage_title).not_to eq(original_first_title)
       end
 
       it 'paginates the results' do
@@ -163,7 +160,7 @@ RSpec.describe 'Value Stream Analytics', :js, feature_category: :value_stream_ma
       end
 
       it 'can filter the metrics by date' do
-        expect(metrics_values).to match_array(%w[21 2 1])
+        expect(metrics_values).to match_array(%w[1 2 4])
 
         set_daterange(from, to)
 
