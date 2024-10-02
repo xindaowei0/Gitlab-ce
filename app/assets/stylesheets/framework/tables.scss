@@ -35,8 +35,7 @@ table {
     tr {
       td,
       th {
-        padding: 10px $gl-padding;
-        line-height: 20px;
+        padding: $gl-spacing-scale-3 $gl-spacing-scale-4;
         vertical-align: top;
       }
 
