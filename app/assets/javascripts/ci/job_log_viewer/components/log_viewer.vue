@@ -57,7 +57,7 @@ export default {
     parseTime(rawTime) {
       const DATE_PLUS_T_LENGTH = 11; // 2024-05-30T
       const TIME_LENGTH = 8; // 00:00:00
-      return `${rawTime.slice(DATE_PLUS_T_LENGTH, DATE_PLUS_T_LENGTH + TIME_LENGTH)}Z`;
+      return `${rawTime.slice(DATE_PLUS_T_LENGTH, DATE_PLUS_T_LENGTH + TIME_LENGTH)}`;
     },
   },
 };
