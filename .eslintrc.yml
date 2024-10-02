@@ -20,7 +20,6 @@ settings:
       config: './config/webpack.config.js'
 rules:
   import/no-commonjs: error
-  import/no-default-export: off
   no-underscore-dangle:
     - error
     - allow:
@@ -39,7 +38,6 @@ rules:
   no-jquery/no-animate-toggle: off
   no-jquery/no-event-shorthand: off
   no-jquery/no-serialize: error
-  promise/always-return: off
   promise/no-callback-in-promise: off
   '@gitlab/no-global-event-off': error
   '@gitlab/vue-no-new-non-primitive-in-template':
@@ -58,13 +56,10 @@ rules:
     - error
     - props: true
       ignorePropertyModificationsFor:
-        - acc
         - accumulator
         - el
         - element
         - state
-      ignorePropertyModificationsForRegex:
-        - '^draft'
   import/order:
     - error
     - groups:
@@ -191,8 +186,6 @@ overrides:
       '@gitlab/tailwind': off
       '@gitlab/vue-tailwind': off
       'require-await': error
-      'import/no-dynamic-require': off
-      'no-import-assign': off
       'no-restricted-syntax':
         - error
         - selector: CallExpression[callee.object.name=/(wrapper|vm)/][callee.property.name="setData"]
