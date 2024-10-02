@@ -13,6 +13,10 @@ FactoryBot.define do
       repository_storage { 'default' }
     end
 
+    initialize_with do
+      raise "Use personal_snippet or project_snippet factory instead!"
+    end
+
     trait :public do
       visibility_level { Snippet::PUBLIC }
     end
@@ -48,12 +52,16 @@ FactoryBot.define do
     project
     author { project.creator }
     organization { nil }
+
+    initialize_with { new }
   end
 
   factory :personal_snippet, parent: :snippet, class: :PersonalSnippet do
     author { association(:author, :with_namespace) }
     organization { author&.namespace&.organization || association(:organization) }
     project { nil }
+
+    initialize_with { new }
 
     trait :secret do
       visibility_level { Snippet::PUBLIC }
