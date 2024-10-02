@@ -599,6 +599,29 @@ RSpec.describe RegistrationsController, :with_current_organization, feature_cate
         it_behaves_like 'a user without present first name or last name'
       end
     end
+
+    context 'when a system hook is triggered (self-registered user)' do
+      let_it_be(:base_user_params) do
+        { first_name: 'first', last_name: 'last', username: 'new_username', email: 'new@user.com', password: User.random_password }
+      end
+
+      let_it_be(:user_params) { { user: base_user_params } }
+
+      let(:session_params) { {} }
+
+      subject(:post_create) { post(:create, params: user_params, session: session_params) }
+
+      before do
+        allow(controller).to receive(:apply_gitlab_system_hooks)
+        subject
+      end
+
+      it 'executes user_create system hook' do
+        created_user = User.find_by(email: 'new@user.com')
+        expect(created_user).to be_persisted
+        expect(controller).to have_received(:apply_gitlab_system_hooks).with(created_user)
+      end
+    end
   end
 
   describe '#destroy' do

@@ -145,10 +145,14 @@ RSpec.describe Users::CreateService, feature_category: :user_management do
       end
     end
 
-    context 'with nil user' do
+    context 'with nil user (self-registered)' do
       let(:params) { base_params.merge(skip_confirmation: true) }
 
       let(:service) { described_class.new(nil, params) }
+
+      it 'returns a persisted user' do
+        expect(service.execute).to be_persisted
+      end
 
       it 'persists the given attributes' do
         user = service.execute
@@ -162,6 +166,16 @@ RSpec.describe Users::CreateService, feature_category: :user_management do
           created_by_id: nil,
           admin: false
         )
+      end
+
+      it 'executes user_create system hook' do
+        system_hook_service = spy(:system_hook_service)
+
+        expect(service).to receive(:system_hook_service).and_return(system_hook_service)
+
+        user = service.execute
+
+        expect(system_hook_service).to have_received(:execute_hooks_for).with(user, :create)
       end
 
       context 'with user_detail created' do
