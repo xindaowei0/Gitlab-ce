@@ -20172,6 +20172,9 @@ msgstr ""
 msgid "DuoChat|Search %{categoryLabel}..."
 msgstr ""
 
+msgid "DuoChat|Showcase what Duo Chat can do."
+msgstr ""
+
 msgid "DuoChat|The issue, epic, or code you're viewing"
 msgstr ""
 
