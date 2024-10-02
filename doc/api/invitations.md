@@ -73,25 +73,6 @@ When there was any error sending the email:
 }
 ```
 
-NOTE:
-When the setting **Manage non-billable promotions** is enabled, new invited members with billable roles must be approved by an administrator.
-
-To enable **Manage non-billable promotions**:
-
-1. Enable the `enable_member_promotion_management` application setting.
-1. Enable the `member_promotion_management` feature flag.
-
-Example response:
-
-```json
-{
-  "queued_users": {
-    "username_1": "Request queued for administrator approval."
-  },
-  "status": "success"
-}
-```
-
 ## List all invitations pending for a group or project
 
 Gets a list of invited group or project members viewable by the authenticated user.
