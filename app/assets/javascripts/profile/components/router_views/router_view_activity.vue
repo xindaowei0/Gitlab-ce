@@ -1,17 +1,16 @@
 <script>
-import { GlTab } from '@gitlab/ui';
 import { s__ } from '~/locale';
 
 export default {
+  name: 'RouterViewActivity',
   i18n: {
     title: s__('UserProfile|Activity'),
   },
-  components: { GlTab },
 };
 </script>
 
 <template>
-  <gl-tab :title="$options.i18n.title">
-    <!-- placeholder -->
-  </gl-tab>
+  <div>
+    <h2>{{ $options.i18n.title }}</h2>
+  </div>
 </template>

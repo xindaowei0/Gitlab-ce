@@ -1,5 +1,5 @@
 <script>
-import { GlTab, GlKeysetPagination, GlEmptyState } from '@gitlab/ui';
+import { GlKeysetPagination, GlEmptyState } from '@gitlab/ui';
 import { s__, __ } from '~/locale';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
 import { TYPENAME_USER } from '~/graphql_shared/constants';
@@ -20,7 +20,6 @@ export default {
     learnMore: __('Learn more'),
   },
   components: {
-    GlTab,
     GlKeysetPagination,
     GlEmptyState,
     SnippetRow,
@@ -97,7 +96,7 @@ export default {
 </script>
 
 <template>
-  <gl-tab :title="$options.i18n.title">
+  <div>
     <template v-if="hasSnippets">
       <snippet-row
         v-for="(snippet, index) in userSnippets"
@@ -128,5 +127,5 @@ export default {
         :secondary-button-link="helpPagePath('user/snippets')"
       />
     </template>
-  </gl-tab>
+  </div>
 </template>

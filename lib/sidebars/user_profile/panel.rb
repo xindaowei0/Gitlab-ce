@@ -23,10 +23,22 @@ module Sidebars
         _('Profile')
       end
 
+      override :render?
+      def render?
+        client_rendered_menu? || super
+      end
+
       private
 
+      def client_rendered_menu?
+        # Menus are added in `app/assets/javascripts/profile/components/app.vue`
+        # when `profile_tabs_vue` feature flag is enabled.
+        Feature.enabled?(:profile_tabs_vue, context.current_user)
+      end
+
       def add_menus
-        add_menu(Sidebars::UserProfile::Menus::OverviewMenu.new(context))
+        return if client_rendered_menu?
+
         add_menu(Sidebars::UserProfile::Menus::ActivityMenu.new(context))
         add_menu(Sidebars::UserProfile::Menus::GroupsMenu.new(context))
         add_menu(Sidebars::UserProfile::Menus::ContributedProjectsMenu.new(context))

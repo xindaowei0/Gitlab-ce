@@ -1,12 +1,12 @@
 <script>
-import { GlBadge, GlTab } from '@gitlab/ui';
 import { s__ } from '~/locale';
 import { getUserFollowing } from '~/rest_api';
 import { createAlert } from '~/alert';
 import { parseIntPagination, normalizeHeaders } from '~/lib/utils/common_utils';
-import Follow from './follow.vue';
+import Follow from '~/profile/components/follow.vue';
 
 export default {
+  name: 'RouterViewFollowing',
   i18n: {
     title: s__('UserProfile|Following'),
     errorMessage: s__(
@@ -15,11 +15,7 @@ export default {
     currentUserEmptyStateTitle: s__('UserProfile|You are not following other users'),
     visitorEmptyStateTitle: s__("UserProfile|This user isn't following other users"),
   },
-  components: {
-    GlBadge,
-    GlTab,
-    Follow,
-  },
+  components: { Follow },
   inject: ['followeesCount', 'userId'],
   data() {
     return {
@@ -61,19 +57,13 @@ export default {
 </script>
 
 <template>
-  <gl-tab>
-    <template #title>
-      <span>{{ $options.i18n.title }}</span>
-      <gl-badge class="gl-ml-2">{{ followeesCount }}</gl-badge>
-    </template>
-    <follow
-      :users="following"
-      :loading="loading"
-      :page="page"
-      :total-items="totalItems"
-      :current-user-empty-state-title="$options.i18n.currentUserEmptyStateTitle"
-      :visitor-empty-state-title="$options.i18n.visitorEmptyStateTitle"
-      @pagination-input="onPaginationInput"
-    />
-  </gl-tab>
+  <follow
+    :users="following"
+    :loading="loading"
+    :page="page"
+    :total-items="totalItems"
+    :current-user-empty-state-title="$options.i18n.currentUserEmptyStateTitle"
+    :visitor-empty-state-title="$options.i18n.visitorEmptyStateTitle"
+    @pagination-input="onPaginationInput"
+  />
 </template>
