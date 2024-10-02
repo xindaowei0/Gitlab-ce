@@ -563,7 +563,7 @@ module Ci
           .concat(pipeline.persisted_variables)
           .append(key: 'CI_JOB_ID', value: id.to_s)
           .append(key: 'CI_JOB_URL', value: Gitlab::Routing.url_helpers.project_job_url(project, self))
-          .append(key: 'CI_JOB_TOKEN', value: token.to_s, public: false, masked: true)
+          .append(key: 'CI_JOB_TOKEN', value: token_value, public: false, masked: true)
           .append(key: 'CI_JOB_STARTED_AT', value: started_at&.iso8601)
           .append(key: 'CI_REGISTRY_USER', value: ::Gitlab::Auth::CI_JOB_USER)
           .append(key: 'CI_REGISTRY_PASSWORD', value: token.to_s, public: false, masked: true)
@@ -1170,6 +1170,15 @@ module Ci
     # Can be removed in Rails 7.1. Related to: Gitlab.next_rails?
     def to_partial_path
       'jobs/job'
+    end
+
+    def token_value
+      return token.to_s unless Feature.enabled?(:jwt_ci_job_token, user)
+
+      ::Gitlab::Ci::JobToken.new(self).to_jwt || token.to_s
+    rescue StandardError => error
+      Gitlab::ErrorTracking.track_exception(error, job_id: id)
+      token.to_s
     end
 
     protected
