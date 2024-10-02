@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 class AddTokenToChatNames < Gitlab::Database::Migration[2.2]
-  enable_lock_retries!
-
   milestone '16.7'
 
   # This migration was added as different filenames across GitLab

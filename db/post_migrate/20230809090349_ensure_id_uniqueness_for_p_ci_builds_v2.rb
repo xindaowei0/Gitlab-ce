@@ -4,8 +4,6 @@ class EnsureIdUniquenessForPCiBuildsV2 < Gitlab::Database::Migration[2.1]
   include Gitlab::Database::SchemaHelpers
   include Gitlab::Database::MigrationHelpers::WraparoundAutovacuum
 
-  enable_lock_retries!
-
   TABLE_NAME = :p_ci_builds
   FUNCTION_NAME = :assign_p_ci_builds_id_value
   TRIGGER_NAME = :assign_p_ci_builds_id_trigger

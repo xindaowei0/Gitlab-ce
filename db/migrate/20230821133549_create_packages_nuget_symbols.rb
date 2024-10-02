@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 class CreatePackagesNugetSymbols < Gitlab::Database::Migration[2.1]
-  enable_lock_retries!
-
   def change
     create_table :packages_nuget_symbols do |t|
       t.timestamps_with_timezone null: false

@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 class RemoveUsersEmailOptedInColumns < Gitlab::Database::Migration[2.1]
-  enable_lock_retries!
-
   def up
     remove_column :users, :email_opted_in
     remove_column :users, :email_opted_in_ip

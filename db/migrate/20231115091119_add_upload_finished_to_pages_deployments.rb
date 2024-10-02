@@ -2,7 +2,6 @@
 
 class AddUploadFinishedToPagesDeployments < Gitlab::Database::Migration[2.2]
   milestone '16.7'
-  enable_lock_retries!
 
   def change
     # Existing deployments must be considered `upload_ready` For this reason,

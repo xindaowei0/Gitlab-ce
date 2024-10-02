@@ -5,8 +5,6 @@ class AddCatalogResourceSyncEventTriggers < Gitlab::Database::Migration[2.2]
 
   include Gitlab::Database::SchemaHelpers
 
-  enable_lock_retries!
-
   EVENTS_TABLE_NAME = 'p_catalog_resource_sync_events'
   RESOURCES_TABLE_NAME = 'catalog_resources'
   PROJECTS_TABLE_NAME = 'projects'

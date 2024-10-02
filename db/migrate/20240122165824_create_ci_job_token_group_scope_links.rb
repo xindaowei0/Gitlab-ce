@@ -3,8 +3,6 @@
 class CreateCiJobTokenGroupScopeLinks < Gitlab::Database::Migration[2.2]
   milestone '16.9'
 
-  enable_lock_retries!
-
   def change
     create_table :ci_job_token_group_scope_links do |t|
       t.belongs_to :source_project, null: false, index: false

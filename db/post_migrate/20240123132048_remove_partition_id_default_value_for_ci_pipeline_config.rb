@@ -2,7 +2,6 @@
 
 class RemovePartitionIdDefaultValueForCiPipelineConfig < Gitlab::Database::Migration[2.2]
   milestone '16.9'
-  enable_lock_retries!
 
   TABLE_NAME = :ci_pipelines_config
   COLUM_NAME = :partition_id

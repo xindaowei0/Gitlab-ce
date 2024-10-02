@@ -5,8 +5,6 @@ class AddCascadingToggleSecurityPoliciesPolicyScopeSetting < Gitlab::Database::M
 
   include Gitlab::Database::MigrationHelpers::CascadingNamespaceSettings
 
-  enable_lock_retries!
-
   def up
     add_cascading_namespace_setting :toggle_security_policies_policy_scope, :boolean, default: false, null: false
   end

@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 class DropCiStagesPartitionIdDefaultV2 < Gitlab::Database::Migration[2.1]
-  enable_lock_retries!
-
   TABLE_NAME = :ci_stages
   COLUMN_NAME = :partition_id
 

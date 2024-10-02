@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 class DropColumnsFromGeoNodeStatusTable < Gitlab::Database::Migration[2.1]
-  enable_lock_retries!
-
   def up
     [
       :wikis_checksum_failed_count,

@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 class CreateInstanceGoogleCloudLoggingConfigurations < Gitlab::Database::Migration[2.1]
-  enable_lock_retries!
-
   UNIQUE_INDEX_NAME = "unique_instance_google_cloud_logging_configurations"
   UNIQUE_CONFIG_NAME_INDEX = "unique_instance_google_cloud_logging_configurations_name"
 

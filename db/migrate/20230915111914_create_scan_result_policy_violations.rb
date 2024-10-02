@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 class CreateScanResultPolicyViolations < Gitlab::Database::Migration[2.1]
-  enable_lock_retries!
-
   def up
     create_table :scan_result_policy_violations do |t|
       t.bigint :scan_result_policy_id,

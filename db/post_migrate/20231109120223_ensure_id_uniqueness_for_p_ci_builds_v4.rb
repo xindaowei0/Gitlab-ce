@@ -4,7 +4,6 @@ class EnsureIdUniquenessForPCiBuildsV4 < Gitlab::Database::Migration[2.2]
   include Gitlab::Database::SchemaHelpers
   include Gitlab::Database::MigrationHelpers::WraparoundAutovacuum
 
-  enable_lock_retries!
   milestone '16.7'
 
   TABLE_NAME = :p_ci_builds

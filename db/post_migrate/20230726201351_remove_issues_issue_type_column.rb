@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 class RemoveIssuesIssueTypeColumn < Gitlab::Database::Migration[2.1]
-  enable_lock_retries!
-
   def up
     remove_column :issues, :issue_type
   end

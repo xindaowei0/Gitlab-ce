@@ -4,7 +4,6 @@ class AssignDefaultOrganizationIdToPushRules < Gitlab::Database::Migration[2.2]
   DEFAULT_ORGANIZATION_ID = 1
 
   restrict_gitlab_migration gitlab_schema: :gitlab_main
-  enable_lock_retries!
 
   milestone '16.9'
 

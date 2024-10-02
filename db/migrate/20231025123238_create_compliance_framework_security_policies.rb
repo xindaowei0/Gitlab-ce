@@ -5,7 +5,6 @@ class CreateComplianceFrameworkSecurityPolicies < Gitlab::Database::Migration[2.
   POLICY_CONFIGURATION_INDEX_NAME = 'idx_compliance_security_policies_on_policy_configuration_id'
 
   milestone '16.6'
-  enable_lock_retries!
 
   def change
     create_table :compliance_framework_security_policies do |t|

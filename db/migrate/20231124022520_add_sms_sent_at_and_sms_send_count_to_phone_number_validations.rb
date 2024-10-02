@@ -2,7 +2,6 @@
 
 class AddSmsSentAtAndSmsSendCountToPhoneNumberValidations < Gitlab::Database::Migration[2.2]
   milestone '16.8'
-  enable_lock_retries!
 
   def up
     add_column :user_phone_number_validations, :sms_sent_at, :datetime_with_timezone, null: true

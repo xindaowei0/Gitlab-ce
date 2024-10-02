@@ -3,7 +3,6 @@
 class AddModelRegistryAccessLevelToProjectFeature < Gitlab::Database::Migration[2.2]
   OPERATIONS_DEFAULT_VALUE = 20
 
-  enable_lock_retries!
   milestone '16.7'
 
   def change

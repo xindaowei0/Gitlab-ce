@@ -2,7 +2,6 @@
 
 class RemoveUseLegacyWebIdeColumn < Gitlab::Database::Migration[2.2]
   milestone '16.7'
-  enable_lock_retries!
 
   def up
     remove_column :user_preferences, :use_legacy_web_ide

@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 class CreateActivityPubReleasesSubscriptions < Gitlab::Database::Migration[2.1]
-  enable_lock_retries!
-
   def up
     create_table :activity_pub_releases_subscriptions do |t|
       t.references :project, index: false, foreign_key: { on_delete: :cascade }, null: false

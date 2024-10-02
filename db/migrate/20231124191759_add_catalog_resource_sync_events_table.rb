@@ -3,8 +3,6 @@
 class AddCatalogResourceSyncEventsTable < Gitlab::Database::Migration[2.2]
   milestone '16.7'
 
-  enable_lock_retries!
-
   def up
     options = {
       primary_key: [:id, :partition_id],

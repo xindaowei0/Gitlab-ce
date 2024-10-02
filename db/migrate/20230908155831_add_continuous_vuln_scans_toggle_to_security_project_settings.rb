@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 class AddContinuousVulnScansToggleToSecurityProjectSettings < Gitlab::Database::Migration[2.1]
-  enable_lock_retries!
   TABLE_NAME = :project_security_settings
   COLUMN_NAME = :continuous_vulnerability_scans_enabled
 

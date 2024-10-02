@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 class CreatePackagesProtectionRules < Gitlab::Database::Migration[2.1]
-  enable_lock_retries!
-
   def change
     create_table :packages_protection_rules do |t|
       t.references :project, null: false, index: false, foreign_key: { on_delete: :cascade }

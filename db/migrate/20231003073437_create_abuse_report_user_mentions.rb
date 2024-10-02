@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 class CreateAbuseReportUserMentions < Gitlab::Database::Migration[2.1]
-  enable_lock_retries!
-
   def up
     create_table :abuse_report_user_mentions do |t|
       t.bigint :abuse_report_id, null: false

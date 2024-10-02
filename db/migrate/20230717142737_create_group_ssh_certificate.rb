@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 class CreateGroupSshCertificate < Gitlab::Database::Migration[2.1]
-  enable_lock_retries!
-
   def change
     create_table :group_ssh_certificates do |t|
       t.references :namespace, index: true, foreign_key: { on_delete: :cascade }, null: false

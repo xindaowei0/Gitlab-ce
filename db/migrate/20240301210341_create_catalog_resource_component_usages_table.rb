@@ -3,8 +3,6 @@
 class CreateCatalogResourceComponentUsagesTable < Gitlab::Database::Migration[2.2]
   milestone '16.10'
 
-  enable_lock_retries!
-
   CATALOG_RESOURCE_INDEX_NAME = 'idx_p_catalog_resource_component_usages_on_catalog_resource_id'
   UNIQUE_INDEX_NAME = 'idx_component_usages_on_component_used_by_project_and_used_date'
 

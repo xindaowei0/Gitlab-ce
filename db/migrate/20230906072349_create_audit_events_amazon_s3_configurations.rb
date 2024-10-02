@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 class CreateAuditEventsAmazonS3Configurations < Gitlab::Database::Migration[2.1]
-  enable_lock_retries!
-
   UNIQUE_NAME = "unique_amazon_s3_configurations_namespace_id_and_name"
   UNIQUE_BUCKET_NAME = "unique_amazon_s3_configurations_namespace_id_and_bucket_name"
 

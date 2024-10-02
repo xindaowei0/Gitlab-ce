@@ -3,8 +3,6 @@
 class CleanupConversionBigIntCiBuildNeedsSelfManaged < Gitlab::Database::Migration[2.1]
   include Gitlab::Database::MigrationHelpers::ConvertToBigint
 
-  enable_lock_retries!
-
   TABLE = :ci_build_needs
 
   def up

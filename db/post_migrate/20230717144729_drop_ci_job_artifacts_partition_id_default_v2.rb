@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 class DropCiJobArtifactsPartitionIdDefaultV2 < Gitlab::Database::Migration[2.1]
-  enable_lock_retries!
-
   TABLE_NAME = :ci_job_artifacts
   COLUMN_NAME = :partition_id
 

@@ -2,7 +2,6 @@
 
 class AddZoektNodes < Gitlab::Database::Migration[2.2]
   milestone '16.6'
-  enable_lock_retries!
 
   def change
     create_table :zoekt_nodes do |t|

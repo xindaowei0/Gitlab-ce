@@ -3,8 +3,6 @@
 class RetryCleanupBigintConversionForEventsForGitlabCom < Gitlab::Database::Migration[2.1]
   include Gitlab::Database::MigrationHelpers::ConvertToBigint
 
-  enable_lock_retries!
-
   TABLE = :events
   COLUMNS = [:target_id]
 
