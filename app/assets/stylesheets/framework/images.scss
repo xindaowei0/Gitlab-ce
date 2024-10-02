@@ -32,11 +32,6 @@
   }
 }
 
-@mixin svg-size($size) {
-  width: $size;
-  height: $size;
-}
-
 svg {
   fill: currentColor;
 }
@@ -47,6 +42,8 @@ svg {
   @each $svg-size in $svg-sizes {
     &.s#{$svg-size} {
       @include svg-size(#{$svg-size}px);
+      width: #{$svg-size}px;
+      height: #{$svg-size}px;
     }
   }
 
