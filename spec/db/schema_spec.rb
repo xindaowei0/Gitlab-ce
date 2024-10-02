@@ -3,7 +3,7 @@
 require 'spec_helper'
 require Rails.root.join('ee', 'spec', 'db', 'schema_support') if Gitlab.ee?
 
-RSpec.describe 'Database schema', feature_category: :database do
+RSpec.describe 'Database schema', :stackprof, feature_category: :database do
   prepend_mod_with('DB::SchemaSupport')
 
   let(:tables) { connection.tables }
@@ -219,12 +219,12 @@ RSpec.describe 'Database schema', feature_category: :database do
         next unless schemas_for_connection.include?(table_schema)
 
         describe table do
-          let(:indexes) { connection.indexes(table) }
-          let(:columns) { connection.columns(table) }
-          let(:foreign_keys) { to_foreign_keys(Gitlab::Database::PostgresForeignKey.by_constrained_table_name(table)) }
-          let(:loose_foreign_keys) { Gitlab::Database::LooseForeignKeys.definitions.group_by(&:from_table).fetch(table, []) }
+          let_it_be(:indexes) { connection.indexes(table) }
+          let_it_be(:columns) { connection.columns(table) }
+          let_it_be(:foreign_keys) { to_foreign_keys(Gitlab::Database::PostgresForeignKey.by_constrained_table_name(table)) }
+          let_it_be(:loose_foreign_keys) { Gitlab::Database::LooseForeignKeys.definitions.group_by(&:from_table).fetch(table, []) }
           let(:all_foreign_keys) { foreign_keys + loose_foreign_keys }
-          let(:composite_primary_key) { Array.wrap(connection.primary_key(table)) }
+          let_it_be(:composite_primary_key) { Array.wrap(connection.primary_key(table)) }
 
           context 'all foreign keys' do
             # for index to be effective, the FK constraint has to be at first place
@@ -395,7 +395,7 @@ RSpec.describe 'Database schema', feature_category: :database do
   end
 
   context 'existence of Postgres schemas' do
-    def get_schemas
+    let_it_be(:schemas) do
       sql = <<~SQL
         SELECT schema_name FROM
         information_schema.schemata
@@ -410,17 +410,17 @@ RSpec.describe 'Database schema', feature_category: :database do
     end
 
     it 'we have a public schema' do
-      expect(get_schemas).to include('public')
+      expect(schemas).to include('public')
     end
 
     Gitlab::Database::EXTRA_SCHEMAS.each do |schema|
       it "we have a '#{schema}' schema'" do
-        expect(get_schemas).to include(schema.to_s)
+        expect(schemas).to include(schema.to_s)
       end
     end
 
     it 'we do not have unexpected schemas' do
-      expect(get_schemas.size).to eq(Gitlab::Database::EXTRA_SCHEMAS.size + 1)
+      expect(schemas.size).to eq(Gitlab::Database::EXTRA_SCHEMAS.size + 1)
     end
   end
 
