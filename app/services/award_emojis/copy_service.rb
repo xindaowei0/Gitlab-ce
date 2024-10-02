@@ -14,10 +14,19 @@ module AwardEmojis
     end
 
     def execute
-      from_awardable.award_emoji.find_each do |award|
-        new_award = award.dup
-        new_award.awardable = to_awardable
-        new_award.save!
+      from_awardable.award_emoji.each_batch do |awards_batch|
+        new_arwards = awards_batch.map do |award|
+          new_award = award.dup.as_json
+          new_award.delete("id")
+          new_award['created_at'] = to_awardable.created_at
+          new_award['updated_at'] = to_awardable.updated_at
+          new_award['awardable_id'] = to_awardable.id
+          new_award
+        end
+
+        # rubocop:disable Gitlab/BulkInsert -- speed-up clone/move and we do not want to trigger AR callbacks
+        ApplicationRecord.legacy_bulk_insert(AwardEmoji.table_name, new_arwards)
+        # rubocop:enable Gitlab/BulkInsert
       end
 
       ServiceResponse.success
