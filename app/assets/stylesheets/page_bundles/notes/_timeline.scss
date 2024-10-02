@@ -79,7 +79,7 @@
 
     // stylelint-disable-next-line gitlab/no-gl-class
     .gl-dark .modal-body & {
-      @apply gl-bg-strong;
+      background-color: var(--gl-background-color-overlap);
     }
   }
 }
