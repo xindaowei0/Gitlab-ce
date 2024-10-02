@@ -3,10 +3,11 @@
 module VsCode
   module Settings
     class VsCodeManifestPresenter < Gitlab::View::Presenter::Simple
-      attr_reader :settings
+      attr_reader :settings, :session_id
 
-      def initialize(settings)
+      def initialize(settings, session_id = nil)
         @settings = settings
+        @session_id = session_id
       end
 
       def latest
@@ -24,7 +25,7 @@ module VsCode
       end
 
       def session
-        DEFAULT_SESSION
+        session_id || DEFAULT_SESSION
       end
     end
   end

@@ -16,7 +16,7 @@ describe('GlobalSearch MergeRequestsFilters', () => {
 
   const defaultGetters = {
     currentScope: () => 'merge_requests',
-    hasMissingProjectContext: () => true,
+    hasProjectContext: () => true,
   };
 
   const createComponent = (initialState = {}) => {
@@ -77,9 +77,9 @@ describe('GlobalSearch MergeRequestsFilters', () => {
     });
   });
 
-  describe('hasMissingProjectContext getter', () => {
+  describe('hasProjectContext getter', () => {
     beforeEach(() => {
-      defaultGetters.hasMissingProjectContext = () => false;
+      defaultGetters.hasProjectContext = () => false;
       createComponent();
     });
 

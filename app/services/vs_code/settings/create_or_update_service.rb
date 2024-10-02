@@ -13,7 +13,7 @@ module VsCode
         # machines.
         return ServiceResponse.success(payload: DEFAULT_MACHINE) if @params[:setting_type] == 'machines'
 
-        setting = VsCodeSetting.by_user(current_user).by_setting_type(params[:setting_type]).first
+        setting = VsCodeSetting.by_user(current_user, params[:session_id]).by_setting_type(params[:setting_type]).first
 
         if setting.nil?
           merged_params = params.merge(user: current_user, uuid: SecureRandom.uuid)

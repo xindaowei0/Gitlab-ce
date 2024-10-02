@@ -10,10 +10,15 @@ module API
         urgency :low
 
         helpers do
+          def get_session_id
+            headers["X-User-Session-Id"] || DEFAULT_SESSION
+          end
+
           def find_settings
             return [DEFAULT_MACHINE] if params[:resource_name] == DEFAULT_MACHINE[:setting_type]
 
-            SettingsFinder.new(current_user, [params[:resource_name]]).execute
+            session_id = get_session_id
+            SettingsFinder.new(current_user, [params[:resource_name]], session_id).execute
           end
         end
 
@@ -36,8 +41,9 @@ module API
               tags %w[vscode]
             end
             get '/v1/manifest' do
-              settings = SettingsFinder.new(current_user, SETTINGS_TYPES).execute
-              presenter = VsCodeManifestPresenter.new(settings)
+              session_id = get_session_id
+              settings = SettingsFinder.new(current_user, SETTINGS_TYPES, session_id).execute
+              presenter = VsCodeManifestPresenter.new(settings, session_id)
 
               present presenter, with: Entities::VsCodeManifest
             end
@@ -111,6 +117,7 @@ module API
               response = CreateOrUpdateService.new(current_user: current_user, params: {
                 content: params[:content],
                 version: params[:version],
+                session_id: get_session_id,
                 setting_type: params[:resource_name]
               }).execute
 

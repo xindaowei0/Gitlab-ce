@@ -189,8 +189,8 @@ you use to provision and register new values.
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/30942) in GitLab 15.3 [with a flag](../../administration/feature_flags.md) named `enforce_runner_token_expires_at`. Disabled by default.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/377902) in GitLab 15.5. Feature flag `enforce_runner_token_expires_at` removed.
 
-Each runner uses a [runner authentication token](../../api/runners.md#registration-and-authentication-tokens)
-to connect to and authenticate with a GitLab instance.
+Each runner has an [runner authentication token](../../api/runners.md#registration-and-authentication-tokens)
+to connect with the GitLab instance.
 
 To help prevent the token from being compromised, you can have the
 token rotate automatically at specified intervals. When the tokens are rotated,
@@ -203,11 +203,11 @@ For more information about token rotation, see
 If you need to manually update the runner authentication token, you can run a
 command to [reset the token](https://docs.gitlab.com/runner/commands/#gitlab-runner-reset-token).
 
-### Reset the runner configuration authentication token
+### Reset the runner authentication token
 
-If a runner's authentication token is exposed, an attacker could use it to [clone the runner](https://docs.gitlab.com/runner/security/#cloning-a-runner).
+If a runner authentication token is revealed, an attacker could use the token to [clone a runner](https://docs.gitlab.com/runner/security/#cloning-a-runner).
 
-To reset the runner configuration authentication token:
+To reset the runner authentication token:
 
 1. Delete the runner:
    - [Delete an instance runner](runners_scope.md#delete-instance-runners).
@@ -221,8 +221,8 @@ To reset the runner configuration authentication token:
 
 ### Automatically rotate runner authentication tokens
 
-You can specify an interval to rotate runner authentication tokens.
-Regularly rotating runner authentication tokens helps minimize the risk of unauthorized access to your GitLab instance through compromised tokens.
+You can specify an interval for runner authentication tokens to rotate.
+This rotation helps ensure the security of the tokens assigned to your runners.
 
 Prerequisites:
 
