@@ -41,6 +41,11 @@
 
     = render partial: 'access', locals: { f: f }
 
+    - if Feature.enabled?(:ui_for_organizations, current_user)
+      = render ::Layouts::SettingsSectionComponent.new(_('Organization')) do |c|
+        - c.with_body do
+          #js-admin-user-organization-field{ data: { app_data: new_user_organization_field_app_data } }
+
     = render_if_exists 'admin/users/namespace_plan_fieldset', f: f
 
     = render_if_exists 'admin/users/limits', f: f

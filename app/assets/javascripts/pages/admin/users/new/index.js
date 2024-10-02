@@ -1,3 +1,4 @@
-import { setupInternalUserRegexHandler } from '~/admin/users/new';
+import { setupInternalUserRegexHandler, initHomeOrganizationSetting } from '~/admin/users/new';
 
 setupInternalUserRegexHandler();
+initHomeOrganizationSetting();

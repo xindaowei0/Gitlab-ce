@@ -26,5 +26,5 @@ export const defaultOrganization = {
   id: 1,
   name: 'Default',
   web_url: '/-/organizations/default',
-  avatar_url: null,
+  avatar_url: 'avatar.jpg',
 };
