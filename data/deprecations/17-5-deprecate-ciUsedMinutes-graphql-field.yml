@@ -1,0 +1,18 @@
+- title: 'ciUsedMinutes GraphQL field renamed to ciDuration'
+  removal_milestone: '18.0'
+  announcement_milestone: '17.5'
+  breaking_change: true
+  reporter: pedropombeiro
+  stage: verify
+  issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/497364
+  # Use the impact calculator https://gitlab-com.gitlab.io/gl-infra/breaking-change-impact-calculator/?
+  impact: # Can be one of: [critical, high, medium, low]
+  scope: instance
+  resolution_role: Admin
+  manual_task: true
+  body: | # (required) Don't change this line.
+    The `ciUsedMinutes` field of the `CiRunnerUsage` and `CiRunnerUsageByProject` types has been renamed to `ciDuration`.
+    All usages of `ciUsedMinutes` from that type should be updated to `ciDuration`.
+
+  tiers: Ultimate
+  documentation_url: https://docs.gitlab.com/ee/api/graphql/reference/#cirunnerusage

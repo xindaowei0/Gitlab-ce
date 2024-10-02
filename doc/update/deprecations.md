@@ -1051,6 +1051,23 @@ The [`workflow:rules`](https://docs.gitlab.com/ee/ci/yaml/workflow.html#workflow
 This is one small step towards moving away from CI/CD templates in preference of [CI/CD components](https://docs.gitlab.com/ee/ci/components/). You can search the [CI/CD Catalog](https://docs.gitlab.com/ee/ci/components/#cicd-catalog) for a replacement, or [add `workflow:rules`](https://docs.gitlab.com/ee/ci/yaml/workflow.html) to your pipeline explicitly.
 
 </div>
+
+<div class="deprecation breaking-change" data-milestone="18.0">
+
+### ciUsedMinutes GraphQL field renamed to ciDuration
+
+<div class="deprecation-notes">
+
+- Announced in GitLab <span class="milestone">17.5</span>
+- Removal in GitLab <span class="milestone">18.0</span> ([breaking change](https://docs.gitlab.com/ee/update/terminology.html#breaking-change))
+- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/497364).
+
+</div>
+
+The `ciUsedMinutes` field of the `CiRunnerUsage` and `CiRunnerUsageByProject` types has been renamed to `ciDuration`.
+All usages of `ciUsedMinutes` from that type should be updated to `ciDuration`.
+
+</div>
 </div>
 
 <div class="milestone-wrapper" data-milestone="17.7">
