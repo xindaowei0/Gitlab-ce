@@ -1,6 +1,7 @@
 ---
 Search/NamespacedClass:
   Exclude:
+    - 'app/finders/concerns/projects/search_filter.rb'
     - 'app/controllers/concerns/search_rate_limitable.rb'
     - 'app/controllers/search_controller.rb'
     - 'app/graphql/resolvers/concerns/project_search_arguments.rb'
