@@ -252,7 +252,7 @@ gem 'kramdown', '~> 2.3.1', feature_category: :markdown
 gem 'RedCloth', '~> 4.3.3', feature_category: :markdown
 gem 'org-ruby', '~> 0.9.12', feature_category: :markdown
 gem 'creole', '~> 0.5.0', feature_category: :markdown
-gem 'wikicloth', '0.8.1', feature_category: :markdown
+gem 'wikicloth', '0.8.3', feature_category: :markdown
 gem 'asciidoctor', '~> 2.0.18', feature_category: :markdown
 gem 'asciidoctor-include-ext', '~> 0.4.0', require: false, feature_category: :markdown
 gem 'asciidoctor-plantuml', '~> 0.0.16', feature_category: :markdown

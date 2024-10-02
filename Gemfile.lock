@@ -1003,6 +1003,7 @@ GEM
       ice_cube (~> 0.16)
     ice_cube (0.16.4)
     ice_nine (0.11.2)
+    idn-ruby (0.1.5)
     imagen (0.1.8)
       parser (>= 2.5, != 2.5.1.1)
     influxdb-client (3.1.0)
@@ -1573,7 +1574,6 @@ GEM
       nokogiri
     rexml (3.3.2)
       strscan
-    rinku (2.0.0)
     rotp (6.3.0)
     rouge (4.3.0)
     rqrcode (2.2.0)
@@ -1871,6 +1871,9 @@ GEM
       tty-screen (~> 0.8)
       wisper (~> 2.0)
     tty-screen (0.8.1)
+    twitter-text (3.1.0)
+      idn-ruby
+      unf (~> 0.1.0)
     typhoeus (1.4.1)
       ethon (>= 0.9.0)
     tzinfo (2.0.6)
@@ -1945,10 +1948,12 @@ GEM
     websocket-driver (0.7.6)
       websocket-extensions (>= 0.1.0)
     websocket-extensions (0.1.5)
-    wikicloth (0.8.1)
+    wikicloth (0.8.3)
       builder
       expression_parser
-      rinku
+      htmlentities
+      nokogiri
+      twitter-text
     wisper (2.0.1)
     with_env (1.1.0)
     wmi-lite (1.0.7)
@@ -2326,7 +2331,7 @@ DEPENDENCIES
   webauthn (~> 3.0)
   webmock (~> 3.23.0)
   webrick (~> 1.8.1)
-  wikicloth (= 0.8.1)
+  wikicloth (= 0.8.3)
   yajl-ruby (~> 1.4.3)
 
 BUNDLED WITH
