@@ -52,6 +52,9 @@ module Gitlab
           # Happy case: we can read from a replica.
           return replica_strategy(worker_class, job) if databases_in_sync?(wal_locations)
 
+          # Immediately return primary without waiting for replicas to catch up for high urgency workers
+          return :primary if high_urgency?(worker_class)
+
           3.times do
             sleep REPLICA_WAIT_SLEEP_SECONDS
             break if databases_in_sync?(wal_locations)
@@ -76,6 +79,10 @@ module Gitlab
           worker_class.include?(::WorkerAttributes) &&
             worker_class.utilizes_load_balancing_capabilities? &&
             worker_class.get_data_consistency_feature_flag_enabled?
+        end
+
+        def high_urgency?(worker_class)
+          worker_class.get_urgency == :high
         end
 
         def can_retry?(worker_class, job)
