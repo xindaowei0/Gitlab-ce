@@ -15,6 +15,10 @@ module Gitlab
             worker_class = worker.is_a?(Class) ? worker : worker.class
             worker_name = worker_class.name
 
+            if ::Feature.enabled?(:use_worker_set_for_concurrency_limit, Feature.current_request)
+              return ConcurrencyLimitService.concurrent_worker_count(worker_name)
+            end
+
             workers(skip_cache: skip_cache)[worker_name].to_i
           end
 

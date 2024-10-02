@@ -17,13 +17,11 @@ module Gitlab
             return if Feature.disabled?(:sidekiq_concurrency_limit_middleware, Feature.current_request, type: :ops)
 
             worker_class = worker.is_a?(Class) ? worker : worker.class
-            data[worker_class]
+            data[worker_class]&.call
           end
 
           def over_the_limit?(worker:)
-            limit_proc = limit_for(worker: worker)
-
-            limit = limit_proc&.call.to_i
+            limit = limit_for(worker: worker).to_i
             return false if limit == 0
             return true if limit < 0
 

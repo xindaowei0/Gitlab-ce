@@ -1,0 +1,9 @@
+---
+name: use_worker_set_for_concurrency_limit
+feature_issue_url:
+introduced_by_url:
+rollout_issue_url:
+milestone: '17.5'
+group: group::scalability
+type: gitlab_com_derisk
+default_enabled: false
