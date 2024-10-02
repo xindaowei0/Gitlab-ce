@@ -57,9 +57,6 @@ You can access a project by using its ID instead of its name at `https://gitlab.
 For example, if in your personal namespace `alex` you have a project `my-project` with the ID `123456`,
 you can access the project either at `https://gitlab.example.com/alex/my-project` or `https://gitlab.example.com/projects/123456`.
 
-NOTE:
-From GitLab 17.5, you can also use `https://gitlab.example.com/-/p/<id>` for this endpoint.
-
 You might also need the project ID if you want to interact with the project using the [GitLab API](../../api/index.md).
 
 To copy the project ID:
@@ -159,7 +156,6 @@ After you delete a project:
 Prerequisites:
 
 - You must have the Owner role for a project.
-- Owners must be [allowed to delete projects](../../administration/settings/visibility_and_access_controls.md#restrict-project-deletion-to-administrators).
 
 To delete a project:
 

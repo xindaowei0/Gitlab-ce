@@ -121,14 +121,14 @@ This feature is an [experiment](../../../policy/experiment-beta-support.md). If 
 
 ### Placeholder users
 
-Instead of immediately assigning contributions and memberships to users on the destination instance, a
-placeholder user is created for any user whose contributions or memberships were imported.
+Instead of immediately attempting to assign contributions to users on the destination instance, a
+placeholder user is created for:
+
+- Each imported membership.
+- Any user whose contributions were imported.
 
 Both contributions and memberships are first assigned to these placeholder users and can be reassigned after import
-to existing users on the destination instance.
-
-Until they are reassigned, contributions display as associated with the placeholder. Placeholder memberships
-do not display in member lists.
+to existing users on destination instance.
 
 #### Placeholder user attributes
 
@@ -156,10 +156,10 @@ To preserve historical context, the placeholder user name and username are deriv
 
 Prerequisites:
 
-- You must have the Owner role for the group.
+- You must have the Owner role of the group.
 
-Placeholder users are created on the destination instance while a group or project is imported.
-To view placeholder users created during imports to a top-level group and its subgroups:
+Placeholder users are created in the top-level group on the destination instance where a group or project are imported
+to. After the import, to view placeholder users for a group:
 
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Manage > Members**.
@@ -240,9 +240,6 @@ starting.
 
 Reassigning contributions and membership to an incorrect user poses a security threat, because the user becomes a member
 of your group. They can, therefore, view information they should not be able to see.
-
-Reassigning contributions to users with administrator access is disabled by default, but you can
-[enable](../../../administration/settings/import_and_export_settings.md#allow-contribution-mapping-to-administrators) it.
 
 #### Request reassignment in UI
 

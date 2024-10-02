@@ -28,17 +28,15 @@ WARNING:
 [Backing up the GitLab secrets file](../../administration/backup_restore/backup_gitlab.md#storing-configuration-files) is required
 to avoid [complicated steps](../../administration/backup_restore/troubleshooting_backup_gitlab.md#when-the-secrets-file-is-lost) when recovering
 GitLab from backup. The secrets file is stored at `/etc/gitlab/gitlab-secrets.json` inside the container, or
-`$GITLAB_HOME/config/gitlab-secrets.json` [on the container host](installation.md#create-a-directory-for-the-volumes).
+`$GITLAB_HOME/config/gitlab-secrets.json` [on the container host](installation.md#set-up-the-volumes-location).
 
 ## Create a database backup
 
-Before upgrading GitLab, you should create a database-only backup. If you encounter issues during the GitLab upgrade, you can restore the database backup to roll back the upgrade. To create a database backup, run this command:
+A database backup is required to roll back a GitLab upgrade if you encounter issues.
 
 ```shell
 docker exec -t <container name> gitlab-backup create SKIP=artifacts,repositories,registry,uploads,builds,pages,lfs,packages,terraform_state
 ```
 
 The backup is written to `/var/opt/gitlab/backups` which should be on a
-[volume mounted by Docker](installation.md#create-a-directory-for-the-volumes).
-
-For more information on using the backup to roll back an upgrade, see [Downgrade GitLab](upgrade.md#downgrade-gitlab).
+[volume mounted by Docker](installation.md#set-up-the-volumes-location).

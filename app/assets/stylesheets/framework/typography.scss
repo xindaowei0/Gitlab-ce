@@ -39,10 +39,6 @@
     display: inline-flex;
     flex-direction: column;
     margin-bottom: $gl-spacing-scale-2;
-
-    video {
-      max-width: 100%;
-    }
   }
 
   img {
@@ -266,6 +262,7 @@
         }
       }
     }
+
 
     &.grid-rows {
       > thead > tr > th,
@@ -766,6 +763,13 @@ pre {
   }
 }
 
+code {
+  &.key-fingerprint {
+    background: $body-bg;
+    color: $text-color;
+  }
+}
+
 .monospace {
   @include gl-font-monospace;
 }
@@ -823,6 +827,7 @@ h4 {
 .idiff.addition {
   background: $line-added-dark;
 }
+
 
 /**
  * form text input i.e. search bar, comments, forms, etc.
@@ -886,12 +891,5 @@ wbr {
      p {
       margin-block-end: 0;
      }
-  }
-
-  // prevent backref character from rendering as emoji
-  .footnote-backref gl-emoji {
-    font-family: inherit;
-    font-size: 0.875em;
-    pointer-events: none;
   }
 }
