@@ -38,6 +38,7 @@ import {
   I18N_WORK_ITEM_ERROR_COPY_EMAIL,
   TEST_ID_LOCK_ACTION,
   TEST_ID_REPORT_ABUSE,
+  TEST_ID_NEW_RELATED_WORK_ITEM,
 } from '../constants';
 import updateWorkItemMutation from '../graphql/update_work_item.mutation.graphql';
 import updateWorkItemNotificationsMutation from '../graphql/update_work_item_notifications.mutation.graphql';
@@ -66,6 +67,7 @@ export default {
     GlModal,
     GlToggle,
     WorkItemStateToggle,
+    CreateWorkItemModal: () => import('./create_work_item_modal.vue'),
   },
   directives: {
     GlModal: GlModalDirective,
@@ -82,6 +84,7 @@ export default {
   lockDiscussionTestId: TEST_ID_LOCK_ACTION,
   stateToggleTestId: TEST_ID_TOGGLE_ACTION,
   reportAbuseActionTestId: TEST_ID_REPORT_ABUSE,
+  newRelatedItemTestId: TEST_ID_NEW_RELATED_WORK_ITEM,
   props: {
     fullPath: {
       type: String,
@@ -177,6 +180,7 @@ export default {
     return {
       isLockDiscussionUpdating: false,
       isDropdownVisible: false,
+      isCreateWorkItemModalVisible: false,
     };
   },
   apollo: {
@@ -410,6 +414,14 @@ export default {
         <gl-dropdown-divider />
       </template>
 
+      <gl-disclosure-dropdown-item
+        v-if="true"
+        :data-testid="$options.newRelatedItemTestId"
+        @action="isCreateWorkItemModalVisible = true"
+      >
+        <template #list-item>{{ __('New related item') }}</template>
+      </gl-disclosure-dropdown-item>
+
       <work-item-state-toggle
         v-if="canUpdate"
         :data-testid="$options.stateToggleTestId"
@@ -501,5 +513,7 @@ export default {
     >
       {{ areYouSureDeleteMessage }}
     </gl-modal>
+
+    <create-work-item-modal :visible="isCreateWorkItemModalVisible" hide-button />
   </div>
 </template>
