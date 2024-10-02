@@ -41,6 +41,10 @@ class Profiles::EmailsController < Profiles::ApplicationController
     redirect_to profile_emails_url
   end
 
+  def send_test_email
+    NotificationService.new.send_test_email(current_user)
+  end
+
   private
 
   def email_params

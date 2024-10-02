@@ -207,6 +207,10 @@ module EmailsHelper
     _('Hello, %{username}!') % { username: sanitize_name(user.name) }
   end
 
+  def test_email_text
+    _('This is a test email.')
+  end
+
   def two_factor_authentication_disabled_text
     _('Two-factor authentication has been disabled for your GitLab account.')
   end

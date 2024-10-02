@@ -195,6 +195,14 @@ module Emails
         to: @user.notification_email_or_default,
         subject: subject(s_("Achievements|%{namespace_full_path} awarded you the %{achievement_name} achievement") % { namespace_full_path: @achievement.namespace.full_path, achievement_name: @achievement.name }))
     end
+
+    def send_test_email(user)
+      return unless user
+
+      @user = user
+
+      email_with_layout(to: @user.notification_email_or_default, subject: subject(_("Test email")))
+    end
   end
 end
 

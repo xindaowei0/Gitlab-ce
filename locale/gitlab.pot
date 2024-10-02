@@ -23929,6 +23929,9 @@ msgstr ""
 msgid "Generate project access tokens scoped to this project for your applications that need access to the GitLab API."
 msgstr ""
 
+msgid "Generate secure communication code"
+msgstr ""
+
 msgid "Generate site and private keys at"
 msgstr ""
 
@@ -42054,6 +42057,9 @@ msgstr ""
 msgid "Profiles|Email addresses"
 msgstr ""
 
+msgid "Profiles|Emails sent to you will include your unique secure communication code."
+msgstr ""
+
 msgid "Profiles|Ensure you have two-factor authentication recovery codes stored in a safe place."
 msgstr ""
 
@@ -42193,6 +42199,9 @@ msgid "Profiles|Resend confirmation email"
 msgstr ""
 
 msgid "Profiles|SSH Key: %{title}"
+msgstr ""
+
+msgid "Profiles|Secure Communication Code"
 msgstr ""
 
 msgid "Profiles|Select a service to sign in with."
@@ -50896,6 +50905,9 @@ msgstr ""
 msgid "Send service data"
 msgstr ""
 
+msgid "Send test email"
+msgstr ""
+
 msgid "Sentry"
 msgstr ""
 
@@ -54484,6 +54496,9 @@ msgid_plural "Test coverage: %d hits"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "Test email"
+msgstr ""
+
 msgid "Test settings"
 msgstr ""
 
@@ -56000,6 +56015,9 @@ msgid "This is a private email address %{helpIcon} generated just for you. Anyon
 msgstr ""
 
 msgid "This is a security log of authentication events involving your account."
+msgstr ""
+
+msgid "This is a test email."
 msgstr ""
 
 msgid "This is an archived project. Repository and other project resources are read-only."

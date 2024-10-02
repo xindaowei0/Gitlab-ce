@@ -232,6 +232,10 @@ class NotifyPreview < ActionMailer::Preview
     Notify.disabled_two_factor_email(user).message
   end
 
+  def send_test_email
+    Notify.send_test_email(user).message
+  end
+
   def new_email_address_added_email
     Notify.new_email_address_added_email(user, 'someone@gitlab.com').message
   end

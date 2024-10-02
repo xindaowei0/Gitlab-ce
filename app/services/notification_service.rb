@@ -821,6 +821,10 @@ class NotificationService
     mailer.new_achievement_email(user, achievement)
   end
 
+  def send_test_email(user)
+    mailer.send_test_email(user).deliver_later
+  end
+
   protected
 
   def new_resource_email(target, current_user, method)

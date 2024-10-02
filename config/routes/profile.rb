@@ -48,6 +48,10 @@ resource :profile, only: [] do
       member do
         put :resend_confirmation_instructions
       end
+
+      collection do
+        post :send_test_email
+      end
     end
 
     resources :chat_names, only: [:index, :new, :create, :destroy] do

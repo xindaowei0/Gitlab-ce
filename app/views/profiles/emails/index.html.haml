@@ -83,3 +83,21 @@
                       icon: 'remove',
                       button_options: { class: 'has-tooltip', title: _('Remove'), data: { confirm: _('Are you sure?'), confirm_btn_variant: 'danger', testid: 'delete-email-link' } })
 
+.settings-section.js-search-settings-section
+  .settings-sticky-header
+    .settings-sticky-header-inner
+      %h4.gl-my-0
+        = s_('Profiles|Secure Communication Code')
+  %p.gl-text-secondary
+    = s_("Profiles|Emails sent to you will include your unique secure communication code.")
+  %div
+    %p
+      %span.gl-font-bold
+        #{_('Code')}: 🍎👶🎈⭐
+    = render Pajamas::ButtonComponent.new(variant: :confirm, href: profile_two_factor_auth_path, button_options: { data: { testid: 'generate-secure-communication-code-button' }}) do
+      = _('Generate secure communication code')
+
+    = render Pajamas::ButtonComponent.new(href: send_test_email_profile_emails_path,
+      method: :post,
+      button_options: { class: 'gl-mt-2' }) do
+      = _('Send test email')
