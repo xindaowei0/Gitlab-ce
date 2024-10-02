@@ -267,8 +267,7 @@ export default {
       this.$emit('cancelEditing');
       clearDraft(this.autosaveKey);
       this.conflictedDescription = '';
-      this.initialDescriptionText = this.descriptionText;
-    },
+          },
     onInput() {
       if (this.isSubmittingWithKeydown) {
         return;
@@ -281,12 +280,18 @@ export default {
 
       if (key) {
         this.isSubmittingWithKeydown = true;
+
+        if (this.hasConflicts) {
+          this.$refs.overwriteConflictsButton.$el.focus();
+          return false;
+        }
       }
 
       this.$emit('updateWorkItem', { clearDraft: () => clearDraft(this.autosaveKey) });
 
       this.conflictedDescription = '';
-      this.initialDescriptionText = this.descriptionText;
+      
+      return true;
     },
     setDescriptionText(newText) {
       this.descriptionText = newText;
@@ -348,6 +353,7 @@ export default {
             </details>
             <template #actions>
               <gl-button
+                ref="overwriteConflictsButton"
                 category="primary"
                 variant="confirm"
                 :loading="isSubmitting"

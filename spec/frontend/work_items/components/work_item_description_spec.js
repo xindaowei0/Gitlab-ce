@@ -300,6 +300,17 @@ describe('WorkItemDescription', () => {
         expect(findCancelButton().text()).toBe('Discard changes');
       });
 
+      it('focuses overwrite button when using keyboard shortcuts', async () => {
+        const focusSpy = jest.spyOn(findSubmitButton().element, 'focus');
+
+        findMarkdownEditor().vm.$emit(
+          'keydown',
+          new KeyboardEvent('keydown', { key: ENTER_KEY, ctrlKey: true }),
+        );
+
+        expect(focusSpy).toHaveBeenCalled();
+      });
+
       it('clears conflict warning on save', async () => {
         findSubmitButton().vm.$emit('click');
 
