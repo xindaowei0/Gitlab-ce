@@ -15,7 +15,8 @@ RSpec.describe Gitlab::Slug::Path, feature_category: :shared do
       'this.is.git.atom.': 'this.is',
       '#$%^.': 'blank',
       '---.git#$.atom%@atom^.': 'blank', # use default when all characters are filtered out
-      '--gitlab--hey.git#$.atom%@atom^.': 'gitlab--hey'
+      '--gitlab--hey.git#$.atom%@atom^.': 'gitlab--hey',
+      'トピック': 'トピック'
     }.each do |input, output|
       it "yields a slug #{output} when given #{input}" do
         slug = described_class.new(input).generate
