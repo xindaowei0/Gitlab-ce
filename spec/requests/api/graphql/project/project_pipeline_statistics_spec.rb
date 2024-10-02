@@ -159,6 +159,62 @@ RSpec.describe 'rendering project pipeline statistics', :aggregate_failures, :cl
         end
       end
     end
+
+    describe 'durationStatistics' do
+      let(:fields) do
+        <<~QUERY
+          aggregate {
+            durationStatistics {
+              p50
+              p75
+              p90
+              p95
+              p99
+            }
+          }
+        QUERY
+      end
+
+      subject(:perform_request) do
+        post_graphql(query, current_user: user)
+
+        graphql_data_at(:project, :pipelineAnalytics, :aggregate, :durationStatistics)
+      end
+
+      it_behaves_like 'a working graphql query' do
+        before do
+          perform_request
+        end
+      end
+
+      context 'with no pipelines in time window', time_travel_to: Time.utc(2024, 1, 1) do
+        let(:expected_duration_statistics) do
+          {
+            'p50' => nil,
+            'p75' => nil,
+            'p90' => nil,
+            'p95' => nil,
+            'p99' => nil
+          }
+        end
+
+        it { is_expected.to eq(expected_duration_statistics) }
+      end
+
+      context 'with completed pipelines', time_travel_to: Time.utc(2024, 5, 11) do
+        let(:expected_duration_statistics) do
+          {
+            'p50' => 2250.0,
+            'p75' => 3825.0,
+            'p90' => 5850.0,
+            'p95' => 6525.0,
+            'p99' => 7065.0
+          }
+        end
+
+        it { is_expected.to eq(expected_duration_statistics) }
+      end
+    end
   end
 
   describe 'week statistics', time_travel_to: Time.utc(2024, 5, 11) do

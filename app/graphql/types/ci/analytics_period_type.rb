@@ -19,8 +19,16 @@ module Types
             description: 'Filter totals by status. If not provided, the totals for all pipelines are returned.'
         end
 
+      field :duration_statistics, ::Types::Ci::DurationStatisticsType, null: true,
+        description: 'Pipeline duration statistics.',
+        alpha: { milestone: '17.5' }
+
       def count(status: :all)
         object.fetch(status, 0)
+      end
+
+      def duration_statistics
+        object.fetch(:duration_statistics)
       end
     end
     # rubocop: enable Graphql/AuthorizeTypes
