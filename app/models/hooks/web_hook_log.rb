@@ -13,7 +13,8 @@ class WebHookLog < ApplicationRecord
 
   self.primary_key = :id
 
-  partitioned_by :created_at, strategy: :monthly, retain_for: 3.months
+  partitioned_by :created_at, strategy: :monthly, retain_for: 3.months, stop_after: '2024-12-01'
+  partitioned_by :created_at, strategy: :weekly, retain_for: 3.months, start_at: '2024-12-01'
 
   belongs_to :web_hook
 

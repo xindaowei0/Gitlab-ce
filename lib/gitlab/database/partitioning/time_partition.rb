@@ -31,7 +31,11 @@ module Gitlab
         def partition_name
           return @partition_name if @partition_name
 
-          suffix = from&.strftime('%Y%m') || '000000'
+          suffix = if weekly?
+                     from&.strftime('%Y_w%V') || '000000'
+                   else
+                     from&.strftime('%Y%m') || '000000'
+                   end
 
           "#{table}_#{suffix}"
         end
@@ -71,6 +75,14 @@ module Gitlab
 
         def holds_data?
           conn.execute("SELECT 1 FROM #{fully_qualified_partition} LIMIT 1").ntuples > 0
+        end
+
+        def weekly?
+          (from..to).count < 30
+        end
+
+        def monthly?
+          !weekly?
         end
 
         private

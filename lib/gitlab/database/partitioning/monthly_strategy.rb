@@ -4,25 +4,32 @@ module Gitlab
   module Database
     module Partitioning
       class MonthlyStrategy
-        attr_reader :model, :partitioning_key, :retain_for, :retain_non_empty_partitions, :analyze_interval
+        attr_reader :model, :partitioning_key, :retain_for, :retain_non_empty_partitions, :analyze_interval, :stop_after
 
         # We create this many partitions in the future
-        HEADROOM = 6.months
+        HEADROOM = 3.months
 
         delegate :table_name, to: :model
 
         def initialize(
           model, partitioning_key, retain_for: nil, retain_non_empty_partitions: false,
-          analyze_interval: nil)
+          analyze_interval: nil, stop_after: nil)
           @model = model
           @partitioning_key = partitioning_key
           @retain_for = retain_for
           @retain_non_empty_partitions = retain_non_empty_partitions
           @analyze_interval = analyze_interval
+          @stop_after = stop_after
+        end
+
+        def last_partition
+          partition = Gitlab::Database::PostgresPartition.for_parent_table(table_name).last
+
+          TimePartition.from_sql(table_name, partition.name, partition.condition)
         end
 
         def current_partitions
-          Gitlab::Database::PostgresPartition.for_parent_table(table_name).map do |partition|
+          Gitlab::Database::PostgresPartition.for_parent_table(table_name) do |partition|
             TimePartition.from_sql(table_name, partition.name, partition.condition)
           end
         end
@@ -55,7 +62,7 @@ module Gitlab
 
             if pruning_old_partitions? && min_date <= oldest_active_date
               min_date = oldest_active_date.beginning_of_month
-            else
+            elsif !new_strategy?
               parts << partition_for(upper_bound: min_date)
             end
 
@@ -93,6 +100,11 @@ module Gitlab
 
           max_date = Date.today.end_of_month + HEADROOM
 
+          if new_strategy?
+            min_date = last_partition.to
+            max_date = last_partition.to
+          end
+
           [min_date, max_date]
         end
 
@@ -106,6 +118,10 @@ module Gitlab
 
         def oldest_active_date
           (Date.today - retain_for).beginning_of_month
+        end
+
+        def new_strategy?
+          stop_after.present?
         end
       end
     end
