@@ -2435,7 +2435,7 @@ class User < ApplicationRecord
   end
 
   def set_ci_job_token_scope!(job)
-    Gitlab::SafeRequestStore[ci_job_token_scope_cache_key] = Ci::JobToken::Scope.new(job.project)
+    Gitlab::SafeRequestStore[ci_job_token_scope_cache_key] = Ci::JobToken::Scope.new(job.project, job)
   end
 
   def from_ci_job_token?

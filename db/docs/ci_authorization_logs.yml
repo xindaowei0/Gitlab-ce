@@ -1,0 +1,12 @@
+---
+table_name: ci_authorization_logs
+classes:
+  - Ci::JobToken::AuthorizationLog
+feature_categories:
+  - continuous_integration
+description: Table to store authorizations made through ci_job_token
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/TODO
+milestone: '17.6'
+gitlab_schema: gitlab_ci
+sharding_key:
+  project_id: projects

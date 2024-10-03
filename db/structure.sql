@@ -8046,6 +8046,26 @@ CREATE SEQUENCE chat_teams_id_seq
 
 ALTER SEQUENCE chat_teams_id_seq OWNED BY chat_teams.id;
 
+CREATE TABLE ci_authorization_logs (
+    id bigint NOT NULL,
+    user_id bigint NOT NULL,
+    project_id bigint NOT NULL,
+    build_id bigint NOT NULL,
+    ability character varying(50) NOT NULL,
+    policy character varying(50) NOT NULL,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL
+);
+
+CREATE SEQUENCE ci_authorization_logs_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+ALTER SEQUENCE ci_authorization_logs_id_seq OWNED BY ci_authorization_logs.id;
+
 CREATE TABLE ci_build_needs (
     name text NOT NULL,
     artifacts boolean DEFAULT true NOT NULL,
@@ -21916,6 +21936,8 @@ ALTER TABLE ONLY chat_names ALTER COLUMN id SET DEFAULT nextval('chat_names_id_s
 
 ALTER TABLE ONLY chat_teams ALTER COLUMN id SET DEFAULT nextval('chat_teams_id_seq'::regclass);
 
+ALTER TABLE ONLY ci_authorization_logs ALTER COLUMN id SET DEFAULT nextval('ci_authorization_logs_id_seq'::regclass);
+
 ALTER TABLE ONLY ci_build_needs ALTER COLUMN id SET DEFAULT nextval('ci_build_needs_id_seq'::regclass);
 
 ALTER TABLE ONLY ci_build_pending_states ALTER COLUMN id SET DEFAULT nextval('ci_build_pending_states_id_seq'::regclass);
@@ -23872,6 +23894,9 @@ ALTER TABLE web_hook_logs
 
 ALTER TABLE projects
     ADD CONSTRAINT check_fa75869cb1 CHECK ((project_namespace_id IS NOT NULL)) NOT VALID;
+
+ALTER TABLE ONLY ci_authorization_logs
+    ADD CONSTRAINT ci_authorization_logs_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY ci_build_needs
     ADD CONSTRAINT ci_build_needs_pkey PRIMARY KEY (id);
@@ -27827,6 +27852,12 @@ CREATE INDEX index_chat_names_on_team_id_and_chat_id ON chat_names USING btree (
 CREATE INDEX index_chat_names_on_user_id ON chat_names USING btree (user_id);
 
 CREATE UNIQUE INDEX index_chat_teams_on_namespace_id ON chat_teams USING btree (namespace_id);
+
+CREATE INDEX index_ci_authorization_log_on_build_id ON ci_authorization_logs USING btree (build_id);
+
+CREATE INDEX index_ci_authorization_log_on_project_id ON ci_authorization_logs USING btree (project_id);
+
+CREATE INDEX index_ci_authorization_log_on_user_id ON ci_authorization_logs USING btree (user_id);
 
 CREATE UNIQUE INDEX index_ci_build_needs_on_build_id_and_name ON ci_build_needs USING btree (build_id, name);
 

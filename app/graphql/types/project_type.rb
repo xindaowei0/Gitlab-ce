@@ -566,6 +566,11 @@ module Types
       description: 'The CI Job Tokens scope of access.',
       resolver: Resolvers::Ci::JobTokenScopeResolver
 
+    # field :ci_job_token_scope, Types::Ci::JobToken::AuthorizationLog,
+    #   null: true,
+    #   description: 'The CI Job Token authorization log.',
+    #   resolver: Resolvers::Ci::JobTokenAuthorizationLogResolver
+
     field :timelogs, Types::TimelogType.connection_type,
       null: true,
       description: 'Time logged on issues and merge requests in the project.',

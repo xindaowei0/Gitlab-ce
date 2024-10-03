@@ -18,10 +18,11 @@
 module Ci
   module JobToken
     class Scope
-      attr_reader :current_project
+      attr_reader :current_project, :job
 
-      def initialize(current_project)
+      def initialize(current_project, job = nil)
         @current_project = current_project
+        @job = job
       end
 
       def accessible?(accessed_project)

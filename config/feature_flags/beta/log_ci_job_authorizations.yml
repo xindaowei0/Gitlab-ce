@@ -1,0 +1,9 @@
+---
+name: log_ci_job_authorizations
+feature_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/496628
+introduced_by_url:
+rollout_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/497588
+milestone: '17.5'
+group: group::authorization
+type: beta
+default_enabled: false

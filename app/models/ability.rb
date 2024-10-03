@@ -78,6 +78,12 @@ class Ability
 
       policy = policy_for(user, subject, **opts.slice(:cache))
 
+      if user&.from_ci_job_token? && Feature.enabled?(user.ci_job_token_scope.current_project)
+        params = { ability: ability, policy: policy }
+
+        Ci::JobTokenAuthorizations::LogCreator.new(user, params).execute
+      end
+
       before_check(policy, ability.to_sym, user, subject, opts)
 
       case opts[:scope]
