@@ -68,10 +68,6 @@ import WorkItemAbuseModal from './work_item_abuse_modal.vue';
 import DesignWidget from './design_management/design_management_widget.vue';
 import DesignUploadButton from './design_management/upload_button.vue';
 
-const defaultWorkspacePermissions = {
-  createDesign: false,
-};
-
 export default {
   name: 'WorkItemDetail',
   i18n,
@@ -161,7 +157,9 @@ export default {
       filesToBeSaved: [],
       allowedChildTypes: [],
       designUploadError: null,
-      workspacePermissions: defaultWorkspacePermissions,
+      workspacePermissions: {
+        createDesign: false,
+      },
     };
   },
   apollo: {
@@ -249,7 +247,7 @@ export default {
         return this.isGroupWorkItem;
       },
       update(data) {
-        return data.workspace?.userPermissions ?? defaultWorkspacePermissions;
+        return data.workspace.userPermissions;
       },
     },
   },
@@ -525,7 +523,7 @@ export default {
     updateDraft(type, value) {
       this.draftData[type] = value;
     },
-    async updateWorkItem({ clearDraft } = {}) {
+    async updateWorkItem() {
       this.updateInProgress = true;
       try {
         const {
@@ -548,10 +546,6 @@ export default {
         if (errors?.length) {
           this.updateError = errors.join('\n');
           throw new Error(this.updateError);
-        }
-
-        if (clearDraft) {
-          clearDraft();
         }
 
         this.editMode = false;
