@@ -58,7 +58,8 @@ module CrossDatabaseModification
       false
     end
 
-    def before_committed!; end
+    def before_committed!
+    end
 
     def rolledback!(force_restore_state: false, should_run_callbacks: true)
       done!
@@ -101,6 +102,8 @@ module CrossDatabaseModification
         :gitlab_main
       when 'Ci::ApplicationRecord'
         :gitlab_ci
+      when 'MainClusterwide::ApplicationRecord'
+        :gitlab_main_clusterwide
       when 'PackageMetadata::ApplicationRecord'
         :gitlab_pm
       else

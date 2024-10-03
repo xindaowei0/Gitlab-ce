@@ -50,7 +50,7 @@ This error occurs when:
 - You ask GitLab Duo Chat about items (like issues, epics, and merge requests) you don't have access to, or about items that don't exist.
 - Your session has expired.
 
-Try again, asking about items you have access to. If you continue to experience issues, it might be due to an expired session. To continue using GitLab Duo Chat, sign in again. For more information, see [Control GitLab Duo availability](../gitlab_duo/turn_on_off.md).
+Try again, asking about items you have access to. If you continue to experience issues, it might be due to an expired session. To continue using GitLab Duo Chat, log in again. For more information, see [Control GitLab Duo availability](../gitlab_duo/turn_on_off.md).
 
 ## `Error M3004`
 
@@ -68,7 +68,7 @@ You might get an error that states
 
 This error occurs when you try to access a tool of GitLab Duo Chat that is not bundled in your GitLab Duo subscription tier.
 
-Ensure your [GitLab Duo subscription tier](https://about.gitlab.com/gitlab-duo/#pricing) includes the selected tool.
+Ensure your [GitLab Duo subscription tier](https://about.gitlab.com/gitlab-duo/) includes the selected tool.
 
 ## `Error M4000`
 
@@ -81,8 +81,7 @@ For more information about slash commands, refer to the documentation:
 
 - [/tests](../gitlab_duo_chat/examples.md#write-tests-in-the-ide)
 - [/refactor](../gitlab_duo_chat/examples.md#refactor-code-in-the-ide)
-- [/fix](../gitlab_duo_chat/examples.md#fix-code-in-the-ide)
-- [/explain](../gitlab_duo_chat/examples.md#explain-selected-code)
+- [/explain](../gitlab_duo_chat/examples.md#explain-code-in-the-ide)
 
 ## `Error M4001`
 
@@ -117,20 +116,7 @@ This error occurs when there is a timeout during processing. Please try your req
 You might get an error that states
 `I'm sorry, I can't generate a response. Please try again. Error code: A1001`.
 
-This error means there was a problem encountered by the AI service that processed your request.
-
-Some possible reasons:
-
-- A client-side error caused by a bug in the GitLab code.
-- A server-side error caused by a bug in the Anthropic code.
-- An HTTP request that didn't reach the AI Gateway.
-
-[An issue exists](https://gitlab.com/gitlab-org/gitlab/-/issues/479465) to more clearly specify the reason for the error.
-
-To resolve the issue, try your request again.
-
-If the error persists, use the `/clear` command to reset the chat.
-If problem continues, please report the issue to the GitLab support team.
+This error occurs when there is a connection error during processing. Please try your request again.
 
 ## `Error A6000`
 
@@ -139,43 +125,3 @@ You might get an error that states
 
 This is a fallback error that occurs when there is a problem with GitLab Duo Chat.
 Please try a more specific request, enter `/clear` to start a new chat, or leave feedback to help us improve.
-
-## Header mismatch issue
-
-You might get an error that states `I'm sorry, I can't generate a response. Please try again`, without a specific error code.
-
-Check the Sidekiq logs to see if you find the following error:`Header mismatch 'X-Gitlab-Instance-Id'`.
-
-If you see this error, then to resolve it, contact the GitLab support team and ask them to send you a new activation code for the license.
-
-For more information, see [issue 103](https://gitlab.com/gitlab-com/enablement-sub-department/section-enable-request-for-help/-/issues/103).
-
-## Check the health of the Cloud Connector 
-
-We have created a script that verifies the status of various components related to the Cloud Connector, such as:
-
-- Access data
-- Tokens
-- Licenses
-- Host connectivity
-- Feature accessibility
-
-You can run this script in debug mode for more detailed output and to generate a report file.
-
-1. SSH into your single node instance and download the script:
-
-   ```shell
-   wget https://gitlab.com/gitlab-org/gitlab/-/snippets/3734617/raw/main/health_check.rb
-   ```
-
-1. Use Rails Runner to execute the script.
-
-   Ensure that you use the full path to the script.
-
-   ```ruby
-   Usage: gitlab-rails runner full_path/to/health_check.rb
-          --debug                     Enable debug mode
-          --output-file <file_path>   Write a report to a specified file
-          --username <username>       Provide a username to test seat assignments
-          --skip [CHECK]              Skip specific checks (options: access_data, token, license, host, features, end_to_end)
-   ```

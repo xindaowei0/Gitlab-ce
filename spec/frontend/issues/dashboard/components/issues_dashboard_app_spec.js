@@ -21,7 +21,14 @@ import {
 import { STATUS_ALL, STATUS_CLOSED, STATUS_OPEN } from '~/issues/constants';
 import IssuesDashboardApp from '~/issues/dashboard/components/issues_dashboard_app.vue';
 import getIssuesCountsQuery from '~/issues/dashboard/queries/get_issues_counts.query.graphql';
-import { CREATED_DESC, UPDATED_DESC, urlSortParams } from '~/issues/list/constants';
+import {
+  CREATED_DESC,
+  defaultTypeTokenOptions,
+  TYPE_TOKEN_KEY_RESULT_OPTION,
+  TYPE_TOKEN_OBJECTIVE_OPTION,
+  UPDATED_DESC,
+  urlSortParams,
+} from '~/issues/list/constants';
 import setSortPreferenceMutation from '~/issues/list/queries/set_sort_preference.mutation.graphql';
 import { getSortKey, getSortOptions } from '~/issues/list/utils';
 import axios from '~/lib/utils/axios_utils';
@@ -38,7 +45,6 @@ import {
   TOKEN_TYPE_CREATED,
   TOKEN_TYPE_CLOSED,
 } from '~/vue_shared/components/filtered_search_bar/constants';
-import EmptyResult from '~/vue_shared/components/empty_result.vue';
 import IssuableList from '~/vue_shared/issuable/list/components/issuable_list_root.vue';
 import {
   emptyIssuesQueryResponse,
@@ -67,8 +73,6 @@ describe('IssuesDashboardApp component', () => {
     hasIssueDateFilterFeature: true,
     hasIssuableHealthStatusFeature: true,
     hasIssueWeightsFeature: true,
-    hasOkrsFeature: true,
-    hasQualityManagementFeature: true,
     hasScopedLabelsFeature: true,
     initialSort: CREATED_DESC,
     isPublicVisibilityRestricted: false,
@@ -87,7 +91,6 @@ describe('IssuesDashboardApp component', () => {
   const findCalendarButton = () => wrapper.findByRole('link', { name: 'Subscribe to calendar' });
   const findDisclosureDropdown = () => wrapper.findComponent(GlDisclosureDropdown);
   const findEmptyState = () => wrapper.findComponent(GlEmptyState);
-  const findEmptyResult = () => wrapper.findComponent(EmptyResult);
   const findIssuableList = () => wrapper.findComponent(IssuableList);
   const findIssueCardStatistics = () => wrapper.findComponent(IssueCardStatistics);
   const findIssueCardTimeInfo = () => wrapper.findComponent(IssueCardTimeInfo);
@@ -95,6 +98,7 @@ describe('IssuesDashboardApp component', () => {
 
   const mountComponent = ({
     provide = {},
+    eeTypeTokenOptions = [],
     issuesQueryHandler = jest.fn().mockResolvedValue(defaultQueryResponse),
     issuesCountsQueryHandler = jest.fn().mockResolvedValue(issuesCountsQueryResponse),
     sortPreferenceMutationHandler = jest.fn().mockResolvedValue(setSortPreferenceMutationResponse),
@@ -108,6 +112,9 @@ describe('IssuesDashboardApp component', () => {
       provide: {
         ...defaultProvide,
         ...provide,
+      },
+      propsData: {
+        eeTypeTokenOptions,
       },
       stubs: {
         GlIntersperse: true,
@@ -227,7 +234,11 @@ describe('IssuesDashboardApp component', () => {
         });
 
         it('renders empty state', () => {
-          expect(findEmptyResult().exists()).toBe(true);
+          expect(findEmptyState().props()).toMatchObject({
+            description: 'To widen your search, change or remove filters above',
+            svgPath: defaultProvide.emptyStateWithFilterSvgPath,
+            title: 'Sorry, your filter produced no results',
+          });
         });
       });
     });
@@ -247,7 +258,8 @@ describe('IssuesDashboardApp component', () => {
 
       it('renders empty state', () => {
         expect(findEmptyState().props()).toMatchObject({
-          svgPath: defaultProvide.emptyStateWithFilterSvgPath,
+          description: null,
+          svgPath: defaultProvide.emptyStateWithoutFilterSvgPath,
           title: 'Please select at least one filter to see results',
         });
       });
@@ -378,6 +390,32 @@ describe('IssuesDashboardApp component', () => {
         { type: TOKEN_TYPE_SEARCH_WITHIN },
         { type: TOKEN_TYPE_TYPE },
       ]);
+    });
+
+    describe('additional type token options', () => {
+      it('renders default type tokens when there are no additional options provided', () => {
+        mountComponent();
+
+        expect(findIssuableList().props('searchTokens')).toMatchObject(
+          expect.arrayContaining([
+            expect.objectContaining({ type: TOKEN_TYPE_TYPE, options: defaultTypeTokenOptions }),
+          ]),
+        );
+      });
+
+      it('renders additional type tokens when there are additional options provided', () => {
+        const additionalOptions = [TYPE_TOKEN_OBJECTIVE_OPTION, TYPE_TOKEN_KEY_RESULT_OPTION];
+        mountComponent({ eeTypeTokenOptions: additionalOptions });
+
+        expect(findIssuableList().props('searchTokens')).toMatchObject(
+          expect.arrayContaining([
+            expect.objectContaining({
+              type: TOKEN_TYPE_TYPE,
+              options: [...defaultTypeTokenOptions, ...additionalOptions],
+            }),
+          ]),
+        );
+      });
     });
   });
 

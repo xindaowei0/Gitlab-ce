@@ -1,6 +1,6 @@
 ---
 stage: Monitor
-group: Platform Insights
+group: Product Analytics
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
@@ -52,7 +52,7 @@ Use custom dashboards to design and create visualizations for the metrics that a
 You can create custom dashboards with the dashboard designer.
 
 - Each project can have an unlimited number of dashboards.
-  The only limitation might be the [repository size limit](../project/repository/repository_size.md#storage-limits).
+  The only limitation might be the [repository size limit](../project/repository/reducing_the_repo_size_using_git.md#storage-limits).
 - Each dashboard can reference one or more [visualizations](#define-a-chart-visualization).
 - Visualizations are shared across dashboards.
 
@@ -90,7 +90,7 @@ You can use the visualization designer to:
 
 Prerequisites:
 
-- You must have at least the Reporter role for the project.
+- You must have at least the Developer role for the project.
 
 To view a list of dashboards (both built-in and custom) for a project:
 
@@ -169,6 +169,7 @@ To change the location of project dashboards:
    to create the project to store your dashboard files.
 1. On the left sidebar, select **Search or go to** and find the analytics project.
 1. Select **Settings > Analytics**.
+1. Select **Expand** to see custom dashboard projects.
 1. In the **Analytics Dashboards** section, select your dashboard files project.
 1. Select **Save changes**.
 
@@ -269,7 +270,7 @@ After you save a visualization, you can add it to a new or existing custom dashb
 ### Generate a custom visualization with GitLab Duo
 
 DETAILS:
-**Tier:** For a limited time, Ultimate. On October 17, 2024, Ultimate with [GitLab Duo Enterprise](https://about.gitlab.com/gitlab-duo/#pricing).
+**Tier:** For a limited time, Ultimate. In the future, [GitLab Duo Enterprise](../../subscriptions/subscription-add-ons.md).
 **Offering:** GitLab.com
 **Status:** Experiment
 
@@ -298,8 +299,6 @@ To generate a custom visualization with GitLab Duo using a natural language quer
 1. Select **Save**.
 
 After you save a visualization, you can add it to a new or existing custom dashboard in the same project.
-
-Provide feedback on this experimental feature in [issue 455363](https://gitlab.com/gitlab-org/gitlab/-/issues/455363).
 
 ### Visualization query builder
 

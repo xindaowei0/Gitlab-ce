@@ -19,27 +19,13 @@ DETAILS:
 WARNING:
 Commands that change data can cause damage if not run correctly or under the right conditions. Always run commands in a test environment first and have a backup instance ready to restore.
 
-### Reverify all uploads
+   ```ruby
+   Upload.verification_state_table_class.each_batch do |relation|
+     relation.update_all(verification_state: 0)
+   end
+   ```
 
-```ruby
-Upload.verification_state_table_class.each_batch do |relation|
-  relation.update_all(verification_state: 0)
-end
-```
-
-### Reverify failed uploads only
-
-```ruby
-Upload.verification_state_table_class.where(verification_state: 3).each_batch do |relation|
-  relation.update_all(verification_state: 0)
-end
-```
-
-### How the reverification process works
-
-When you [reverify all uploads](#reverify-all-uploads) or [reverify failed uploads only](#reverify-failed-uploads-only):
-
-1. This causes the primary to start checksumming the Uploads depending on which commands were executed.
+1. This causes the primary to start checksumming all Uploads.
 1. When a primary successfully checksums a record, then all secondaries recalculate the checksum as well, and they compare the values.
 
 You can perform a similar operation with other the Models handled by the [Geo Self-Service Framework](../../../../development/geo/framework.md) which have implemented verification:
@@ -57,7 +43,7 @@ You can perform a similar operation with other the Models handled by the [Geo Se
 
 NOTE:
 `GroupWikiRepository` is not in the previous list since verification is not implemented.
-There is an [issue to implement this functionality in the **Admin** area UI](https://gitlab.com/gitlab-org/gitlab/-/issues/364729).
+There is an [issue to implement this functionality in the Admin area UI](https://gitlab.com/gitlab-org/gitlab/-/issues/364729).
 
 ## Message: `Synchronization failed - Error syncing repository`
 
@@ -292,7 +278,7 @@ Geo::ProjectRepositoryRegistry.failed.find_each do |registry|
    begin
      puts "ID: #{registry.id}, Project ID: #{registry.project_id}, Last Sync Failure: '#{registry.last_sync_failure}'"
      registry.replicator.sync
-     puts "Sync initiated for registry ID: #{registry.id}"
+     puts "Sync initiated for registry ID: #{id}"
    rescue => e
      puts "ID: #{registry.id}, Project ID: #{registry.project_id}, Failed: '#{e}'", e.backtrace.join("\n")
    end
@@ -302,7 +288,7 @@ end ; nil
 ## Find repository check failures in a Geo secondary site
 
 NOTE:
-All repositories data types have been migrated to the Geo Self-Service Framework in GitLab 16.3. There is an [issue to implement this functionality back in the Geo Self-Service Framework](https://gitlab.com/gitlab-org/gitlab/-/issues/426659).
+All repositories data types have been migrated to the Geo Self-Service Framework in GitLab 16.3. There is an [issue to implement this functionality back in the Geo Self-Service Framework](https://gitlab.com/gitlab-org/gitlab/-/issues/364729).
 
 For GitLab 16.2 and earlier:
 
@@ -333,4 +319,16 @@ Geo::ProjectRegistry.where(last_repository_check_failed: true).count
 
 ```ruby
 Geo::ProjectRegistry.where(last_repository_check_failed: true)
+```
+
+### Recheck repositories that failed the repository check
+
+When you run this, `fsck` is executed against each failed repository.
+
+The [`fsck` Rake command](../../../raketasks/check.md#check-project-code-repositories) can be used on the secondary site to understand why the repository check might be failing.
+
+```ruby
+Geo::ProjectRegistry.where(last_repository_check_failed: true).each do |pr|
+  RepositoryCheck::SingleRepositoryWorker.new.perform(pr.project_id)
+end
 ```

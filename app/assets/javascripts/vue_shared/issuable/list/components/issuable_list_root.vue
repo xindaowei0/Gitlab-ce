@@ -1,6 +1,5 @@
 <script>
 import { GlAlert, GlBadge, GlKeysetPagination, GlSkeletonLoader, GlPagination } from '@gitlab/ui';
-import EmptyResult from '~/vue_shared/components/empty_result.vue';
 import LocalStorageSync from '~/vue_shared/components/local_storage_sync.vue';
 import PageSizeSelector from '~/vue_shared/components/page_size_selector.vue';
 import { updateHistory, setUrlParams } from '~/lib/utils/url_utility';
@@ -41,18 +40,12 @@ export default {
     VueDraggable,
     PageSizeSelector,
     LocalStorageSync,
-    EmptyResult,
   },
   mixins: [glFeatureFlagMixin()],
   props: {
     namespace: {
       type: String,
       required: true,
-    },
-    fullPath: {
-      type: String,
-      required: false,
-      default: null,
     },
     recentSearchesStorageKey: {
       type: String,
@@ -271,9 +264,6 @@ export default {
         }
       },
     },
-    showBulkEditSidebar() {
-      this.checkedIssuableIds = [];
-    },
   },
   methods: {
     isIssuableChecked(issuable) {
@@ -340,7 +330,7 @@ export default {
       :checkbox-checked="allIssuablesChecked"
       :show-friendly-text="showFilteredSearchFriendlyText"
       terms-as-tokens
-      class="row-content-block gl-grow gl-border-t-0 sm:gl-flex"
+      class="gl-grow gl-border-t-0 row-content-block max-md:-gl-ml-5 max-md:gl-w-screen max-md:gl-border-t max-md:-gl-mt-1 sm:gl-flex"
       data-testid="issuable-search-container"
       @checked-input="handleAllIssuablesCheckedInput"
       @onFilter="$emit('filter', $event)"
@@ -365,7 +355,7 @@ export default {
     </issuable-bulk-edit-sidebar>
     <slot name="list-body"></slot>
     <ul v-if="issuablesLoading" class="content-list">
-      <li v-for="n in skeletonItemCount" :key="n" class="issue !gl-px-5 !gl-py-5">
+      <li v-for="n in skeletonItemCount" :key="n" class="issue gl-px-5! gl-py-5!">
         <gl-skeleton-loader />
       </li>
     </ul>
@@ -388,7 +378,6 @@ export default {
           :issuable-symbol="issuableSymbol"
           :issuable="issuable"
           :label-filter-param="labelFilterParam"
-          :full-path="fullPath"
           :show-checkbox="showBulkEditSidebar"
           :checked="isIssuableChecked(issuable)"
           :show-work-item-type-icon="showWorkItemTypeIcon"
@@ -412,9 +401,6 @@ export default {
           <template #statistics>
             <slot name="statistics" :issuable="issuable"></slot>
           </template>
-          <template #approval-status>
-            <slot name="approval-status" :issuable="issuable"></slot>
-          </template>
           <template #pipeline-status>
             <slot name="pipeline-status" :issuable="issuable"></slot>
           </template>
@@ -426,11 +412,12 @@ export default {
       <div v-else-if="issuables.length > 0 && isGridView">
         <issuable-grid />
       </div>
-      <empty-result v-else-if="initialFilterValue.length > 0" />
       <slot v-else-if="!error" name="empty-state"></slot>
     </template>
 
-    <div class="gl-relative gl-mt-6 gl-flex gl-justify-between md:!gl-justify-center">
+    <div
+      class="gl-display-flex gl-justify-content-space-between gl-md-justify-content-center! gl-mt-6 gl-relative"
+    >
       <gl-keyset-pagination
         v-if="showPaginationControls && useKeysetPagination"
         :has-next-page="hasNextPage"
@@ -458,7 +445,7 @@ export default {
       >
         <page-size-selector
           :value="defaultPageSize"
-          class="gl-relative gl-right-0 md:gl-absolute"
+          class="gl-right-0 gl-relative md:gl-absolute"
           @input="handlePageSizeChange"
         />
       </local-storage-sync>

@@ -196,11 +196,11 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
 
   def build_auth_user(auth_user_class)
     strong_memoize_with(:build_auth_user, auth_user_class) do
-      auth_user_class.new(oauth, { organization_id: Current.organization_id })
+      auth_user_class.new(oauth)
     end
   end
 
-  # Overridden in EE
+  # Overrided in EE
   def set_session_active_since(id); end
 
   def sign_in_user_flow(auth_user_class)
