@@ -2529,6 +2529,10 @@ class User < ApplicationRecord
     false
   end
 
+  def uploads_sharding_key_id
+    nil
+  end
+
   private
 
   def optional_namespace?

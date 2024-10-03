@@ -722,6 +722,10 @@ class Namespace < ApplicationRecord
     Gitlab::UrlBuilder.build(self, only_path: only_path)
   end
 
+  def uploads_sharding_key_id
+    organization_id
+  end
+
   private
 
   def parent_organization_match

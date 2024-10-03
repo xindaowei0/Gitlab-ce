@@ -12,6 +12,12 @@ RSpec.describe AbuseReport, feature_category: :insider_threat do
 
   it { expect(subject).to be_valid }
 
+  describe '#uploads_sharding_key_id' do
+    it 'returns nil' do
+      expect(report.uploads_sharding_key_id).to be_nil
+    end
+  end
+
   describe 'associations' do
     it { is_expected.to belong_to(:reporter).class_name('User').inverse_of(:reported_abuse_reports) }
     it { is_expected.to belong_to(:resolved_by).class_name('User').inverse_of(:resolved_abuse_reports) }

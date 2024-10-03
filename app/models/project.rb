@@ -3409,6 +3409,10 @@ class Project < ApplicationRecord
     refresh_epoch_cache(lfs_file_locks_changed_epoch_cache_key)
   end
 
+  def uploads_sharding_key_id
+    namespace_id
+  end
+
   private
 
   def with_redis(&block)

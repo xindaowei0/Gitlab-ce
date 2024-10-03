@@ -30,6 +30,14 @@ RSpec.describe Appearance do
     it { expect(Appearance::ALLOWED_PWA_ICON_SCALER_WIDTHS).to match_array([192, 512]) }
   end
 
+  describe '#uploads_sharding_key_id' do
+    it 'returns nil' do
+      appearance = crate(:appearance)
+
+      expect(appearance.uploads_sharding_key_id).to be_nil
+    end
+  end
+
   describe '#single_appearance_row' do
     it 'adds an error when more than 1 row exists' do
       create(:appearance)
