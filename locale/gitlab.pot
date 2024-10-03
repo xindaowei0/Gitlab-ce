@@ -2142,6 +2142,9 @@ msgstr ""
 msgid "AI Agent was successfully deleted"
 msgstr ""
 
+msgid "AI Gateway"
+msgstr ""
+
 msgid "AI Gateway URL:"
 msgstr ""
 
@@ -13301,6 +13304,9 @@ msgstr ""
 msgid "Code Quality scans found %{findings}."
 msgstr ""
 
+msgid "Code Suggestions"
+msgstr ""
+
 msgid "Code block"
 msgstr ""
 
@@ -13455,6 +13461,12 @@ msgid "CodeSuggestions|Test Generation"
 msgstr ""
 
 msgid "CodeSuggestions|Tests are running"
+msgstr ""
+
+msgid "CodeSuggestions|The AI-Gateway url must be setup as an environment variable."
+msgstr ""
+
+msgid "CodeSuggestions|The Code Suggestions feature is available."
 msgstr ""
 
 msgid "CodeSuggestions|The active subscription must sync with customers.gitlab.com every 72 hours."
