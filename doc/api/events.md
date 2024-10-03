@@ -19,11 +19,8 @@ These options are in lowercase.
 
 ### Target Types
 
-> - Support for epics [introduced](https://gitlab.com/groups/gitlab-org/-/epics/13056) in GitLab 17.3.
-
 Available target types for the `target_type` parameter are:
 
-- `epic`
 - `issue`
 - `milestone`
 - `merge_request`
@@ -34,7 +31,7 @@ Available target types for the `target_type` parameter are:
 - `user`
 
 These options are in lowercase.
-Some epic features like child items, linked items, start dates, due dates, and health statuses are not available using the API.
+Events associated with epics are not available using the API.
 Some discussions on merge requests may be of type `DiscussionNote`. These are not available using the API.
 
 ### Date formatting
@@ -291,7 +288,7 @@ Parameters:
 
 | Attribute     | Type           | Required | Description                                                                                         |
 |---------------|----------------|----------|-----------------------------------------------------------------------------------------------------|
-| `project_id`  | integer/string | yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-paths)                 |
+| `project_id`  | integer/string | yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding)                 |
 | `action`      | string         | no       | Include only events of a particular [action type](#actions)                                         |
 | `target_type` | string         | no       | Include only events of a particular [target type](#target-types)                                    |
 | `before`      | date           | no       | Include only events created before a particular date. [View how to format dates](#date-formatting). |

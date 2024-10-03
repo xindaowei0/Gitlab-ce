@@ -1,9 +1,8 @@
 <script>
-import { GlLink, GlDrawer, GlButton, GlTooltipDirective, GlOutsideDirective } from '@gitlab/ui';
+import { GlLink, GlDrawer, GlButton, GlTooltipDirective } from '@gitlab/ui';
 import { escapeRegExp } from 'lodash';
 import { __ } from '~/locale';
 import deleteWorkItemMutation from '~/work_items/graphql/delete_work_item.mutation.graphql';
-import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { TYPE_EPIC, TYPE_ISSUE } from '~/issues/constants';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { visitUrl } from '~/lib/utils/url_utility';
@@ -12,7 +11,6 @@ export default {
   name: 'WorkItemDrawer',
   directives: {
     GlTooltip: GlTooltipDirective,
-    GlOutside: GlOutsideDirective,
   },
   components: {
     GlLink,
@@ -20,8 +18,7 @@ export default {
     GlButton,
     WorkItemDetail: () => import('~/work_items/components/work_item_detail.vue'),
   },
-  mixins: [glFeatureFlagMixin()],
-  inject: ['fullPath', 'isGroup'],
+  inject: ['fullPath'],
   inheritAttrs: false,
   props: {
     open: {
@@ -37,11 +34,6 @@ export default {
       type: String,
       required: false,
       default: TYPE_ISSUE,
-    },
-    clickOutsideExcludeSelector: {
-      type: String,
-      required: false,
-      default: null,
     },
   },
   data() {
@@ -66,13 +58,6 @@ export default {
     headerReference() {
       const path = this.activeItemFullPath.substring(this.activeItemFullPath.lastIndexOf('/') + 1);
       return `${path}#${this.activeItem.iid}`;
-    },
-    issueAsWorkItem() {
-      return (
-        !this.isGroup &&
-        this.glFeatures.workItemsViewPreference &&
-        gon.current_user_use_work_items_view
-      );
     },
   },
   methods: {
@@ -102,7 +87,7 @@ export default {
       const regex = new RegExp(`groups\/${escapedFullPath}\/-\/(work_items|epics)\/\\d+`);
       const isWorkItemPath = regex.test(workItem.webUrl);
 
-      if (isWorkItemPath || this.issueAsWorkItem) {
+      if (isWorkItemPath) {
         this.$router.push({
           name: 'workItem',
           params: {
@@ -119,46 +104,17 @@ export default {
         this.copyTooltipText = this.$options.i18n.copyTooltipText;
       }, 2000);
     },
-    handleClickOutside(event) {
-      for (const selector of this.$options.defaultExcludedSelectors) {
-        const excludedElements = document.querySelectorAll(selector);
-        for (const parent of excludedElements) {
-          if (parent.contains(event.target)) {
-            return;
-          }
-        }
-      }
-      if (this.clickOutsideExcludeSelector) {
-        const excludedElements = document.querySelectorAll(this.clickOutsideExcludeSelector);
-        for (const parent of excludedElements) {
-          if (parent.contains(event.target)) {
-            return;
-          }
-        }
-      }
-      this.$emit('close');
-    },
   },
   i18n: {
     copyTooltipText: __('Copy item URL'),
     copiedTooltipText: __('Copied'),
     openTooltipText: __('Open in full page'),
   },
-  defaultExcludedSelectors: [
-    '#confirmationModal',
-    '#create-timelog-modal',
-    '#set-time-estimate-modal',
-    '[id^="insert-comment-template-modal"]',
-    '.pika-single',
-    '.atwho-container',
-    '.tippy-content .gl-new-dropdown-panel',
-  ],
 };
 </script>
 
 <template>
   <gl-drawer
-    v-gl-outside="handleClickOutside"
     :open="open"
     data-testid="work-item-drawer"
     header-sticky

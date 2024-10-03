@@ -3,7 +3,7 @@
 class AutoMergeProcessWorker # rubocop:disable Scalability/IdempotentWorker
   include ApplicationWorker
 
-  data_consistency :sticky, feature_flag: :auto_merge_process_worker_sticky
+  data_consistency :always
 
   sidekiq_options retry: 3
 
