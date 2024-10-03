@@ -54,6 +54,7 @@ function createSuggestionPlugin({
           command: markdownLine.match(/\/\w+/)?.[0],
           cache,
           limit,
+          ...options,
         })
         .search(query);
     },
@@ -158,7 +159,7 @@ export default Node.create({
       });
 
     return [
-      createPlugin('@', 'reference', 'user', { limit: 10 }),
+      createPlugin('@', 'reference', 'user', { limit: 10, filterOnBackend: true }),
       createPlugin('#', 'reference', 'issue'),
       createPlugin('$', 'reference', 'snippet'),
       createPlugin('~', 'referenceLabel', 'label', { limit: 20 }),
