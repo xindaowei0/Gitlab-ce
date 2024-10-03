@@ -901,6 +901,36 @@ rspec-ee system pg14:
     - .rspec-ee-system-parallel
     - .rails:rules:ee-only-system
 
+.custom_models_variables:
+  variables:
+    AI_GATEWAY_URL: http://ai-gateway:5052
+    LITELLM_PROXY_URL: http://litellm-proxy:4000
+    LITELLM_CONFIG_CONTENT: |
+      model_list:
+        - model_name: codestral
+          litellm_params:
+            model: ollama/codestral
+            mock_response: "Mock response from codestral"
+
+.custom-models-services:
+  services:
+    - name: ghcr.io/berriai/litellm:main-latest
+      alias: litellm-proxy
+      entrypoint: ["/bin/sh", "-c"]
+      command:
+        - |
+          mkdir -p /tmp && echo "${LITELLM_CONFIG_CONTENT}" > /tmp/config.yaml && litellm --config /tmp/config.yaml
+
+rspec-ee system custom-models:
+  extends:
+    - .rspec-ee-base-pg14
+    - .rails:rules:ee-only-system
+    - .custom_models_variables
+    - .custom-models-services
+  script:
+    - !reference [.base-script, script]
+    - rspec_section rspec_simple_job "--tag custom_models_with_mock_response -- ee/spec/lib/ai/custom_models/code_suggestions_spec.rb"
+
 rspec-ee system pg14 es8:
   extends:
     - .rspec-ee-base-pg14-es8
