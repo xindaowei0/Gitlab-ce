@@ -1,5 +1,4 @@
 import * as testingLibrary from '@testing-library/dom';
-import * as vtu from '@vue/test-utils';
 import {
   shallowMount,
   Wrapper as VTUWrapper,
@@ -144,7 +143,6 @@ describe('Vue test utils helpers', () => {
 
       let wrapper;
       beforeEach(() => {
-        jest.spyOn(vtu, 'createWrapper');
         mockVm = new Vue({ render: (h) => h('div') }).$mount();
 
         wrapper = extendedWrapper(
@@ -174,7 +172,7 @@ describe('Vue test utils helpers', () => {
         it('returns a VTU wrapper', () => {
           const result = wrapper[findMethod](text, options);
 
-          expect(vtu.createWrapper).toHaveBeenCalledWith(mockDiv, wrapper.options);
+          expect(result.element).toBe(mockDiv);
           expect(result).toBeInstanceOf(VTUWrapper);
           expect(result.vm).toBeUndefined();
         });
@@ -188,9 +186,9 @@ describe('Vue test utils helpers', () => {
         it('returns a VTU wrapper', () => {
           const result = wrapper[findMethod](text, options);
 
-          expect(vtu.createWrapper).toHaveBeenCalledWith(mockVm, wrapper.options);
+          expect(result.element).toBe(mockVm.$el);
           expect(result).toBeInstanceOf(VTUWrapper);
-          expect(result.vm).toBeInstanceOf(Vue);
+          expect(result.vm).toBe(mockVm);
         });
       });
       describe('when multiple elements are found', () => {
@@ -202,7 +200,7 @@ describe('Vue test utils helpers', () => {
         it('returns the first element as a VTU wrapper', () => {
           const result = wrapper[findMethod](text, options);
 
-          expect(vtu.createWrapper).toHaveBeenCalledWith(mockDiv, wrapper.options);
+          expect(result.element).toBe(mockDiv);
           expect(result).toBeInstanceOf(VTUWrapper);
           expect(result.vm).toBeUndefined();
         });
@@ -219,9 +217,9 @@ describe('Vue test utils helpers', () => {
         it('returns the first element as a VTU wrapper', () => {
           const result = wrapper[findMethod](text, options);
 
-          expect(vtu.createWrapper).toHaveBeenCalledWith(mockVm, wrapper.options);
+          expect(result.element).toBe(mockVm.$el);
           expect(result).toBeInstanceOf(VTUWrapper);
-          expect(result.vm).toBeInstanceOf(Vue);
+          expect(result.vm).toBe(mockVm);
         });
       });
 
@@ -300,9 +298,9 @@ describe('Vue test utils helpers', () => {
           expect(result).toBeInstanceOf(VTUWrapperArray);
           expect(
             result.wrappers.every(
-              (resultWrapper) =>
+              (resultWrapper, i) =>
                 resultWrapper instanceof VTUWrapper &&
-                resultWrapper.vm instanceof Vue === isVueInstance &&
+                resultWrapper.vm === (isVueInstance ? mockVms[i] : undefined) &&
                 resultWrapper.options === wrapper.options,
             ),
           ).toBe(true);
@@ -326,18 +324,16 @@ describe('Vue test utils helpers', () => {
   });
 
   describe('mount extended functions', () => {
-    // eslint-disable-next-line vue/one-component-per-file
-    const FakeChildComponent = Vue.component('FakeChildComponent', {
+    const FakeChildComponent = {
       template: '<div>Bar <div data-testid="fake-id"/></div>',
-    });
+    };
 
-    // eslint-disable-next-line vue/one-component-per-file
-    const FakeComponent = Vue.component('FakeComponent', {
+    const FakeComponent = {
       components: {
         FakeChildComponent,
       },
       template: '<div>Foo <fake-child-component data-testid="fake-id" /></div>',
-    });
+    };
 
     describe('mountExtended', () => {
       it('mounts component and provides extended queries', () => {

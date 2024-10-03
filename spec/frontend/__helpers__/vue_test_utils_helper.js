@@ -7,7 +7,17 @@ import {
   shallowMount,
   WrapperArray,
 } from '@vue/test-utils';
+import Vue from 'vue';
 import { compose } from 'lodash/fp';
+//
+// eslint-disable-next-line no-underscore-dangle
+const getVueInstanceFromElementVue2 = (element) => element?.__vue__;
+const getVueInstanceFromElementVue3 = (element) =>
+  createWrapper(element).getCurrentComponent()?.proxy;
+
+const getVueInstanceFromElement = Vue.version.startsWith('3')
+  ? getVueInstanceFromElementVue3
+  : getVueInstanceFromElementVue2;
 
 /**
  * Create a VTU wrapper from an element.
@@ -19,9 +29,10 @@ import { compose } from 'lodash/fp';
  * @param {Object} options
  * @returns {Wrapper} VTU wrapper
  */
-const createWrapperFromElement = (element, options) =>
-  // eslint-disable-next-line no-underscore-dangle
-  createWrapper(element.__vue__ || element, options || {});
+const createWrapperFromElement = (element, options) => {
+  const vueInstance = getVueInstanceFromElement(element);
+  return createWrapper(vueInstance || element, options || {});
+};
 
 /**
  * Query function type
