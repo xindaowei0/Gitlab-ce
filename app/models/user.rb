@@ -1476,6 +1476,7 @@ class User < ApplicationRecord
   end
 
   def allow_user_to_create_group_and_project?
+    return true if can_admin_all_resources?
     return true if Gitlab::CurrentSettings.allow_project_creation_for_guest_and_below
 
     highest_role > Gitlab::Access::GUEST
