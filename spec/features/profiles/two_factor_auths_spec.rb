@@ -59,7 +59,7 @@ RSpec.describe 'Two factor auths', feature_category: :system_access do
           fill_in 'pin_code', with: '123'
           click_button 'Register with two-factor app'
 
-          expect(page).to have_link('Try the troubleshooting steps here.', href: help_page_path('user/profile/account/two_factor_authentication_troubleshooting.md'))
+          expect(page).to have_link('Try the troubleshooting steps here.', href: help_page_path('user/profile/account/two_factor_authentication_troubleshooting'))
         end
       end
 
@@ -128,35 +128,14 @@ RSpec.describe 'Two factor auths', feature_category: :system_access do
     end
 
     context 'when user has two-factor authentication enabled' do
-      let_it_be(:user) { create(:user, :two_factor_via_otp, :two_factor_via_webauthn) }
-
-      it 'requires the current_password to delete the OTP authenticator', :js do
-        visit profile_two_factor_auth_path
-
-        within_testid('otp') do
-          fill_in 'current_password', with: '123'
-          click_button _('Delete one-time password authenticator')
-        end
-
-        expect(page).to have_selector('.gl-alert-title', text: invalid_current_pwd_msg, count: 1)
-
-        click_button _('Delete one-time password authenticator')
-
-        within_testid('otp') do
-          fill_in 'current_password', with: user.password
-          click_button _('Delete one-time password authenticator')
-        end
-
-        expect(page).to have_content(_('One-time password authenticator has been deleted!'))
-      end
+      let_it_be(:user) { create(:user, :two_factor) }
 
       it 'requires the current_password to disable two-factor authentication', :js do
         visit profile_two_factor_auth_path
 
-        within_testid('disable_two_factor') do
-          fill_in 'current_password', with: '123'
-          click_button 'Disable two-factor authentication'
-        end
+        fill_in 'current_password', with: '123'
+
+        click_button 'Disable two-factor authentication'
 
         within_modal do
           click_button 'Disable'
@@ -164,10 +143,9 @@ RSpec.describe 'Two factor auths', feature_category: :system_access do
 
         expect(page).to have_selector('.gl-alert-title', text: invalid_current_pwd_msg, count: 1)
 
-        within_testid('disable_two_factor') do
-          fill_in 'current_password', with: user.password
-          click_button 'Disable two-factor authentication'
-        end
+        fill_in 'current_password', with: user.password
+
+        click_button 'Disable two-factor authentication'
 
         within_modal do
           click_button 'Disable'
@@ -180,31 +158,21 @@ RSpec.describe 'Two factor auths', feature_category: :system_access do
       it 'requires the current_password to regenerate recovery codes', :js do
         visit profile_two_factor_auth_path
 
-        within_testid('disable_two_factor') do
-          fill_in 'current_password', with: '123'
-          click_button 'Regenerate recovery codes'
-        end
+        fill_in 'current_password', with: '123'
+
+        click_button 'Regenerate recovery codes'
 
         expect(page).to have_selector('.gl-alert-title', text: invalid_current_pwd_msg, count: 1)
 
-        within_testid('disable_two_factor') do
-          fill_in 'current_password', with: user.password
-          click_button 'Regenerate recovery codes'
-        end
+        fill_in 'current_password', with: user.password
+
+        click_button 'Regenerate recovery codes'
 
         expect(page).to have_content('Please copy, download, or print your recovery codes before proceeding.')
       end
 
       context 'when user authenticates with an external service' do
         let_it_be(:user) { create(:omniauth_user, :two_factor) }
-
-        it 'does not require the current_password to delete the OTP authenticator', :js do
-          visit profile_two_factor_auth_path
-
-          click_button _('Delete one-time password authenticator')
-
-          expect(page).to have_content(_('One-time password authenticator has been deleted!'))
-        end
 
         it 'does not require the current_password to disable two-factor authentication', :js do
           visit profile_two_factor_auth_path

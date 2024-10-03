@@ -11,11 +11,8 @@ DETAILS:
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 > - Introduced in GitLab 17.1 as an [experiment](../../../policy/experiment-beta-support.md) for Python.
-> - Support for Go and Java added in 17.2.
 > - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/461859) to beta in GitLab 17.2.
-> - Support for JavaScript, TypeScript and C# added in 17.3.
 > - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/474094) to GA in GitLab 17.3.
-> - Support for Java Server Pages (JSP) added in GitLab 17.4.
 
 GitLab Advanced SAST is a Static Application Security Testing (SAST) analyzer
 designed to discover vulnerabilities by performing cross-function and cross-file taint analysis.
@@ -50,17 +47,14 @@ GitLab Advanced SAST includes the following features:
 - Cross-file analysis: Tracks data flow across different files, discovering vulnerabilities at a deeper level.
 - Sanitizer detection: Avoid false positive results in case the user input is properly sanitized.
 
-For a product tour, see the [GitLab Advanced SAST product tour](https://gitlab.navattic.com/advanced-sast).
-
 ## Supported languages
 
 GitLab Advanced SAST supports the following languages with cross-function and cross-file taint analysis:
 
 - Python
 - Go
-- Java (JSP files are also supported)
+- Java
 - JavaScript
-- TypeScript
 - C#
 
 ## Configuration

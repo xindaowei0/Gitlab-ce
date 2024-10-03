@@ -1,6 +1,5 @@
 <script>
 import { GlAlert, GlBadge, GlKeysetPagination, GlSkeletonLoader, GlPagination } from '@gitlab/ui';
-import EmptyResult from '~/vue_shared/components/empty_result.vue';
 import LocalStorageSync from '~/vue_shared/components/local_storage_sync.vue';
 import PageSizeSelector from '~/vue_shared/components/page_size_selector.vue';
 import { updateHistory, setUrlParams } from '~/lib/utils/url_utility';
@@ -41,18 +40,12 @@ export default {
     VueDraggable,
     PageSizeSelector,
     LocalStorageSync,
-    EmptyResult,
   },
   mixins: [glFeatureFlagMixin()],
   props: {
     namespace: {
       type: String,
       required: true,
-    },
-    fullPath: {
-      type: String,
-      required: false,
-      default: null,
     },
     recentSearchesStorageKey: {
       type: String,
@@ -388,7 +381,6 @@ export default {
           :issuable-symbol="issuableSymbol"
           :issuable="issuable"
           :label-filter-param="labelFilterParam"
-          :full-path="fullPath"
           :show-checkbox="showBulkEditSidebar"
           :checked="isIssuableChecked(issuable)"
           :show-work-item-type-icon="showWorkItemTypeIcon"
@@ -412,9 +404,6 @@ export default {
           <template #statistics>
             <slot name="statistics" :issuable="issuable"></slot>
           </template>
-          <template #approval-status>
-            <slot name="approval-status" :issuable="issuable"></slot>
-          </template>
           <template #pipeline-status>
             <slot name="pipeline-status" :issuable="issuable"></slot>
           </template>
@@ -426,7 +415,6 @@ export default {
       <div v-else-if="issuables.length > 0 && isGridView">
         <issuable-grid />
       </div>
-      <empty-result v-else-if="initialFilterValue.length > 0" />
       <slot v-else-if="!error" name="empty-state"></slot>
     </template>
 

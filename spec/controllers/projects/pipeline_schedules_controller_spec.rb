@@ -531,7 +531,7 @@ RSpec.describe Projects::PipelineSchedulesController, feature_category: :continu
         expect(response).to have_gitlab_http_status(:found)
       end
 
-      it 'prevents users from scheduling the same pipeline repeatedly', :freeze_time do
+      it 'prevents users from scheduling the same pipeline repeatedly' do
         2.times { go }
 
         expect(flash.to_a.size).to eq(2)

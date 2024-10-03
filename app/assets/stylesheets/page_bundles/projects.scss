@@ -267,10 +267,6 @@
     color: var(--gl-text-color-subtle);
     @include str-truncated(100%);
   }
-
-  mark {
-    @include str-highlighted;
-  }
 }
 
 .projects-list {
@@ -321,10 +317,6 @@
     .description {
       line-height: 1.5;
       max-height: $gl-spacing-scale-8;
-
-      a {
-        word-break: break-all;
-      }
     }
   }
 
