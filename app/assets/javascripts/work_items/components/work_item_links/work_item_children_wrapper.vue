@@ -1,6 +1,7 @@
 <script>
 import Draggable from 'vuedraggable';
-import { cloneDeep } from 'lodash';
+import { cloneDeep, throttle } from 'lodash';
+import { GlBreakpointInstance } from '@gitlab/ui/dist/utils';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 
 import { isLoggedIn } from '~/lib/utils/common_utils';
@@ -100,11 +101,12 @@ export default {
       childrenWorkItems: [],
       toParent: {},
       dragCancelled: false,
+      isMobile: false,
     };
   },
   computed: {
     canReorder() {
-      return isLoggedIn() && this.canUpdate;
+      return isLoggedIn() && this.canUpdate && !this.isMobile;
     },
     treeRootWrapper() {
       return this.canReorder ? Draggable : 'ul';
@@ -133,6 +135,18 @@ export default {
   },
   mounted() {
     this.handleDocumentKeyup = this.handleKeyUp.bind(this);
+  },
+  created() {
+    this.handleResize();
+
+    this.handleResizeThrottled = throttle(() => {
+      this.handleResize();
+    }, 400);
+
+    window.addEventListener('resize', this.handleResizeThrottled, false);
+  },
+  beforeDestroy() {
+    window.removeEventListener('resize', this.handleResizeThrottled, false);
   },
   methods: {
     async removeChild(child) {
@@ -493,6 +507,9 @@ export default {
         // natively support it, see https://github.com/SortableJS/Vue.Draggable/issues/968.
         document.dispatchEvent(new Event('mouseup'));
       }
+    },
+    handleResize() {
+      this.isMobile = GlBreakpointInstance.getBreakpointSize() === 'xs';
     },
   },
 };

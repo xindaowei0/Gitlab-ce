@@ -2,6 +2,7 @@ import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
 import Draggable from 'vuedraggable';
 
+import { GlBreakpointInstance as breakpointInstance } from '@gitlab/ui/dist/utils';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import waitForPromises from 'helpers/wait_for_promises';
@@ -158,6 +159,19 @@ describe('WorkItemChildrenWrapper', () => {
   );
 
   it('does not render draggable component when user is not logged in', () => {
+    createComponent({ canUpdate: true });
+
+    expect(findDraggable().exists()).toBe(false);
+  });
+
+  it('does not render draggable component when viewport is in the `xs` breakpoint range', () => {
+    isLoggedIn.mockReturnValue(true);
+    jest.spyOn(breakpointInstance, 'getBreakpointSize').mockReturnValue('md');
+    createComponent({ canUpdate: true });
+
+    expect(findDraggable().exists()).toBe(true);
+
+    jest.spyOn(breakpointInstance, 'getBreakpointSize').mockReturnValue('xs');
     createComponent({ canUpdate: true });
 
     expect(findDraggable().exists()).toBe(false);
