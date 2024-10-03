@@ -25,6 +25,15 @@ module Keeps
         process
       end
 
+      def each_node(type)
+        klass_nodes = source.ast.each_node(:class).first
+        klass_name = klass_nodes.identifier.short_name
+
+        klass_nodes.each_node(type) do |child|
+          yield(klass_name, child, rewriter)
+        end
+      end
+
       private
 
       attr_reader :file, :source, :rewriter, :corrector
