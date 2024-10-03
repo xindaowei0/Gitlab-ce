@@ -218,8 +218,8 @@ describe('PlaceholderActions', () => {
           });
         });
 
-        it('does not refetch sourceUsersQuery', () => {
-          expect(sourceUsersQueryHandler).toHaveBeenCalledTimes(1);
+        it('refetches sourceUsersQuery', () => {
+          expect(sourceUsersQueryHandler).toHaveBeenCalledTimes(2);
         });
 
         it('does not emit "confirm" event', async () => {

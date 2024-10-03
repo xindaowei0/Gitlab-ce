@@ -255,7 +255,7 @@ export default {
               ...(hasSelectedUser ? { userId: this.selectedUser.id } : {}),
             },
             // importSourceUsersQuery used in placeholders_table.vue
-            refetchQueries: [hasSelectedUser ? {} : importSourceUsersQuery],
+            refetchQueries: [importSourceUsersQuery],
           })
           .then(({ data }) => {
             const { errors } = getFirstPropertyValue(data);
