@@ -648,8 +648,7 @@ class ApplicationSetting < ApplicationRecord
     throttle_unauthenticated_git_http_period_in_seconds: [:integer, { default: 3600 }]
 
   jsonb_accessor :importers,
-    silent_admin_exports_enabled: [:boolean, { default: false }],
-    allow_contribution_mapping_to_admins: [:boolean, { default: false }]
+    silent_admin_exports_enabled: [:boolean, { default: false }]
 
   validates :rate_limits, json_schema: { filename: "application_setting_rate_limits" }
 
@@ -741,10 +740,6 @@ class ApplicationSetting < ApplicationRecord
     pages_extra_deployments_default_expiry_seconds: [:integer, { default: 86400 }]
 
   validates :pages, json_schema: { filename: "application_setting_pages" }
-
-  validates :enforce_ci_inbound_job_token_scope_enabled,
-    allow_nil: false,
-    inclusion: { in: [true, false], message: N_('must be a boolean value') }
 
   attr_encrypted :asset_proxy_secret_key,
     mode: :per_attribute_iv,

@@ -613,9 +613,6 @@ class User < ApplicationRecord
   end
   scope :by_user_email, ->(emails) { iwhere(email: Array(emails)) }
   scope :by_emails, ->(emails) { joins(:emails).where(emails: { email: Array(emails).map(&:downcase) }) }
-  scope :by_detumbled_emails, ->(detumbled_emails) do
-    joins(:emails).where(emails: { detumbled_email: Array(detumbled_emails) })
-  end
   scope :for_todos, ->(todos) { where(id: todos.select(:user_id).distinct) }
   scope :with_emails, -> { preload(:emails) }
   scope :with_dashboard, ->(dashboard) { where(dashboard: dashboard) }
@@ -1173,7 +1170,7 @@ class User < ApplicationRecord
   end
 
   def disable_two_factor_otp!
-    update!(
+    update(
       otp_required_for_login: false,
       encrypted_otp_secret: nil,
       encrypted_otp_secret_iv: nil,
@@ -1207,10 +1204,6 @@ class User < ApplicationRecord
   end
 
   def needs_new_otp_secret?
-    if Feature.enabled?(:delete_otp_no_webauthn)
-      return !two_factor_otp_enabled? && otp_secret_expired?
-    end
-
     !two_factor_enabled? && otp_secret_expired?
   end
 
@@ -1301,21 +1294,13 @@ class User < ApplicationRecord
       direct_groups_cte = Gitlab::SQL::CTE.new(:direct_groups, groups)
       direct_groups_cte_alias = direct_groups_cte.table.alias(Group.table_name)
 
-      groups_from_authorized_projects = Group.id_in(authorized_projects.select(:namespace_id))
-      groups_from_shares = Group.joins(:shared_with_group_links)
-                             .where(group_group_links: { shared_with_group_id: Group.from(direct_groups_cte_alias) })
-
-      if Feature.enabled?(:fix_user_authorized_groups, self)
-        groups_from_authorized_projects = groups_from_authorized_projects.self_and_ancestors
-        groups_from_shares = groups_from_shares.self_and_descendants
-      end
-
       Group
         .with(direct_groups_cte.to_arel)
         .from_union([
           Group.from(direct_groups_cte_alias).self_and_descendants,
-          groups_from_authorized_projects,
-          groups_from_shares
+          Group.id_in(authorized_projects.select(:namespace_id)),
+          Group.joins(:shared_with_group_links)
+            .where(group_group_links: { shared_with_group_id: Group.from(direct_groups_cte_alias) })
         ])
     end
   end
@@ -1748,10 +1733,6 @@ class User < ApplicationRecord
     verified_emails << private_commit_email if include_private_email
     verified_emails.concat(emails.confirmed.pluck(:email))
     verified_emails.uniq
-  end
-
-  def verified_detumbled_emails
-    emails.distinct.confirmed.pluck(:detumbled_email).compact
   end
 
   def public_verified_emails

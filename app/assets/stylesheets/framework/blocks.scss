@@ -53,7 +53,7 @@
   }
 
   &.content-component-block {
-    @apply gl-bg-default;
+    background-color: $body-bg;
   }
 
   .title {
