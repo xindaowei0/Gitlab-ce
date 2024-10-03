@@ -14775,6 +14775,9 @@ msgstr ""
 msgid "Confirmation email sent to %{email}"
 msgstr ""
 
+msgid "Confirmed"
+msgstr ""
+
 msgid "Confirmed at:"
 msgstr ""
 
