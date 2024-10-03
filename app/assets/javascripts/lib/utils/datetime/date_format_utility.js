@@ -3,7 +3,7 @@ import dateFormat from '~/lib/dateformat';
 import { roundToNearestHalf } from '~/lib/utils/common_utils';
 import { sanitize } from '~/lib/dompurify';
 import { s__, n__, __, sprintf } from '~/locale';
-import { parsePikadayDate } from './pikaday_utility';
+import { newDate } from '~/lib/utils/datetime_utility';
 
 /**
  * Returns i18n month names array.
@@ -505,8 +505,8 @@ export const formatTimezone = ({ offset, name }) => `[UTC${formatUtcOffset(offse
  * @param {Date} dueDate
  */
 export const humanTimeframe = (startDate, dueDate) => {
-  const start = startDate ? parsePikadayDate(startDate) : null;
-  const due = dueDate ? parsePikadayDate(dueDate) : null;
+  const start = startDate ? newDate(startDate) : null;
+  const due = dueDate ? newDate(dueDate) : null;
 
   if (startDate && dueDate) {
     const startDateInWords = dateInWords(start, true, start.getFullYear() === due.getFullYear());
