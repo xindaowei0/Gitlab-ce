@@ -16,24 +16,33 @@ module Gitlab
         # Error raised by helm client class
         Error = Class.new(StandardError)
 
+        # Add helm chart repository
+        #
+        # @param [String] name
+        # @param [String] repo
+        # @return [void]
+        def add_helm_chart(name, repo)
+          log("Adding helm chart '#{repo}'", :info)
+          puts run_helm(%W[repo add #{name} #{repo}])
+        rescue Error => e
+          if e.message.include?("already exists")
+            log("helm chart repo already exists, updating", :warn)
+            puts run_helm(["repo", "update", name])
+            return
+          end
+
+          raise(Error, e.message)
+        end
+
         # Add helm chart and return reference
         #
         # @param [String] sha fetch and package helm chart using specific repo sha
         # @return [String] chart reference or path to packaged chart tgz
-        def add_helm_chart(sha = nil)
+        def add_gitlab_helm_chart(sha = nil)
           return package_chart(sha) if sha
 
-          log("Adding gitlab helm chart '#{HELM_CHART}'", :info)
-          puts run_helm(%W[repo add #{HELM_CHART_PREFIX} #{HELM_CHART}])
+          add_helm_chart(HELM_CHART_PREFIX, HELM_CHART)
           "#{HELM_CHART_PREFIX}/gitlab"
-        rescue Error => e
-          if e.message.include?("already exists")
-            log("helm chart repo already exists, updating", :warn)
-            puts(run_helm(%w[repo update gitlab]))
-            return "#{HELM_CHART_PREFIX}/gitlab"
-          end
-
-          raise(Error, e.message)
         end
 
         # Run helm upgrade command with --install argument
