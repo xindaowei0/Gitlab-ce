@@ -512,7 +512,12 @@ module Ci
     end
 
     def ensure_manager(system_xid, &blk)
-      RunnerManager.safe_find_or_create_by!(runner_id: id, system_xid: system_xid.to_s, &blk) # rubocop: disable Performance/ActiveRecordSubtransactionMethods
+      RunnerManager.safe_find_or_create_by!( # rubocop: disable Performance/ActiveRecordSubtransactionMethods
+        runner_id: id,
+        runner_type: runner_type,
+        sharding_key_id: sharding_key_id,
+        system_xid: system_xid.to_s,
+        &blk)
     end
 
     def registration_available?
@@ -610,17 +615,10 @@ module Ci
       end
     end
 
-    def partition_id_prefix_in_16_bit_encode
-      # Prefix with t1 / t2 / t3 (`t` as in runner type, to allow us to easily detect how a token got prefixed).
-      # This is needed in order to ensure that tokens have unique values across partitions
-      # in the new ci_runners_e59bb2812d partitioned table.
-      "t#{self.class.runner_types[runner_type].to_s(16)}_"
-    end
-
     def prefix_for_new_and_legacy_runner
-      return partition_id_prefix_in_16_bit_encode if registration_token_registration_type?
+      return if registration_token_registration_type?
 
-      "#{CREATED_RUNNER_TOKEN_PREFIX}#{partition_id_prefix_in_16_bit_encode}"
+      CREATED_RUNNER_TOKEN_PREFIX
     end
   end
 end
