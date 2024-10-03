@@ -626,50 +626,6 @@ Example response:
 }
 ```
 
-NOTE:
-When the setting **Manage non-billable promotions** is enabled, new invited members with billable roles must be approved by an administrator.
-
-To enable **Manage Non-Billable Promotions**:
-
-1. Enable the `enable_member_promotion_management` application setting.
-1. Enable the `member_promotion_management` feature flag.
-
-Example of queueing a single user:
-
-```shell
-curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" \
-     --data "user_id=1&access_level=30" "https://gitlab.example.com/api/v4/groups/:id/members"
-curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" \
-     --data "user_id=1&access_level=30" "https://gitlab.example.com/api/v4/projects/:id/members"
-```
-
-```json
-{
-  "message":{
-    "username_1":"Request queued for administrator approval."
-  }
-}
-```
-
-Example of queueing multiple users:
-
-```shell
-curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" \
-     --data "user_id=1,2&access_level=30" "https://gitlab.example.com/api/v4/groups/:id/members"
-curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" \
-     --data "user_id=1,2&access_level=30" "https://gitlab.example.com/api/v4/projects/:id/members"
-```
-
-```json
-{
-  "queued_users": {
-    "username_1": "Request queued for administrator approval.",
-    "username_2": "Request queued for administrator approval."
-  },
-  "status": "success"
-}
-```
-
 ## Edit a member of a group or project
 
 Updates a member of a group or project.
@@ -715,24 +671,6 @@ Example response:
   "access_level": 40,
   "email": "john@example.com",
   "group_saml_identity": null
-}
-```
-
-NOTE:
-When the setting **Manage non-billable promotions** is enabled, new invited users with billable roles must be approved by an administrator.
-
-To enable **Manage non-billable promotions**:
-
-1. Enable the `enable_member_promotion_management` application setting.
-1. Enable the `member_promotion_management` feature flag.
-
-Example response:
-
-```json
-{
-  "message":{
-    "username_1":"Request queued for administrator approval."
-  }
 }
 ```
 

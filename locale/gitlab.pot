@@ -3584,6 +3584,15 @@ msgstr ""
 msgid "AdminAIPoweredFeatures|Add self-hosted model"
 msgstr ""
 
+msgid "AdminAIPoweredFeatures|An error occurred while loading AI feature settings. Please try again."
+msgstr ""
+
+msgid "AdminAIPoweredFeatures|An error occurred while loading the AI feature settings. Please try again."
+msgstr ""
+
+msgid "AdminAIPoweredFeatures|Compatible models"
+msgstr ""
+
 msgid "AdminAIPoweredFeatures|Disabled"
 msgstr ""
 
@@ -3597,9 +3606,6 @@ msgid "AdminAIPoweredFeatures|Model name"
 msgstr ""
 
 msgid "AdminAIPoweredFeatures|Select a self-hosted model"
-msgstr ""
-
-msgid "AdminAIPoweredFeatures|Self-hosted models"
 msgstr ""
 
 msgid "AdminAIPoweredFeatures|Sub feature"
@@ -3809,6 +3815,12 @@ msgstr ""
 msgid "AdminArea|total billable + total non-billable"
 msgstr ""
 
+msgid "AdminCustomModels|Custom Models"
+msgstr ""
+
+msgid "AdminCustomModels|Manage GitLab Duo by configuring and assigning self-hosted models to AI-powered features"
+msgstr ""
+
 msgid "AdminDashboard|Error loading the statistics. Please try again"
 msgstr ""
 
@@ -3855,9 +3867,6 @@ msgid "AdminProjects|Delete"
 msgstr ""
 
 msgid "AdminProjects|Delete Project %{projectName}?"
-msgstr ""
-
-msgid "AdminSelfHostedModels|A unique and descriptive name for your deployment."
 msgstr ""
 
 msgid "AdminSelfHostedModels|API Key (optional)"
@@ -3929,25 +3938,10 @@ msgstr ""
 msgid "AdminSelfHostedModels|Get started with Self‑hosted models"
 msgstr ""
 
-msgid "AdminSelfHostedModels|If necessary, provide the model identifier in the form of provider/model-name"
-msgstr ""
-
-msgid "AdminSelfHostedModels|If required, provide the API token that grants access to your self-hosted model deployment."
-msgstr ""
-
 msgid "AdminSelfHostedModels|Manage AI models that can be used for GitLab AI features."
 msgstr ""
 
 msgid "AdminSelfHostedModels|Model"
-msgstr ""
-
-msgid "AdminSelfHostedModels|Model family"
-msgstr ""
-
-msgid "AdminSelfHostedModels|Model identifier (optional)"
-msgstr ""
-
-msgid "AdminSelfHostedModels|Model identifier must be less than 255 characters."
 msgstr ""
 
 msgid "AdminSelfHostedModels|Model uses an API token"
@@ -3977,9 +3971,6 @@ msgstr ""
 msgid "AdminSelfHostedModels|Please select a model."
 msgstr ""
 
-msgid "AdminSelfHostedModels|Select an appropriate model family from the list of approved GitLab models."
-msgstr ""
-
 msgid "AdminSelfHostedModels|Select model"
 msgstr ""
 
@@ -3987,9 +3978,6 @@ msgid "AdminSelfHostedModels|Self-hosted models"
 msgstr ""
 
 msgid "AdminSelfHostedModels|Self-hosted models are an experimental feature."
-msgstr ""
-
-msgid "AdminSelfHostedModels|Specify the URL endpoint where your self-hosted model is accessible"
 msgstr ""
 
 msgid "AdminSelfHostedModels|Successfully updated %{mainFeature} / %{title}"
@@ -4517,9 +4505,6 @@ msgstr ""
 msgid "AdminUsers|Administrator"
 msgstr ""
 
-msgid "AdminUsers|Administrators"
-msgstr ""
-
 msgid "AdminUsers|An error occurred while fetching this user's contributions, and the request cannot return the number of issues, merge requests, groups, and projects linked to this user. If you proceed with deleting the user, all their contributions will still be deleted."
 msgstr ""
 
@@ -4629,9 +4614,6 @@ msgid "AdminUsers|External"
 msgstr ""
 
 msgid "AdminUsers|External users cannot see internal or private projects unless access is explicitly granted. Also, external users cannot create projects, groups, or personal snippets."
-msgstr ""
-
-msgid "AdminUsers|Filter list"
 msgstr ""
 
 msgid "AdminUsers|For more information, please refer to the %{link_start}user account deletion documentation.%{link_end}"
@@ -4848,9 +4830,6 @@ msgid "AdminUsers|Will be deleted"
 msgstr ""
 
 msgid "AdminUsers|Without projects"
-msgstr ""
-
-msgid "AdminUsers|Without two-factor authentication"
 msgstr ""
 
 msgid "AdminUsers|You are about to permanently delete the user %{username}. Issues, merge requests, and groups linked to them will be transferred to a system-wide \"Ghost-user\". To avoid data loss, consider using the %{strongStart}block user%{strongEnd} feature instead. Once you %{strongStart}Delete user%{strongEnd}, it cannot be undone or recovered."
@@ -5619,9 +5598,6 @@ msgid "All paths are relative to the GitLab URL. Do not include %{relative_url_l
 msgstr ""
 
 msgid "All paths must be unlocked"
-msgstr ""
-
-msgid "All policy rules must be satisfied."
 msgstr ""
 
 msgid "All project members"
@@ -9126,9 +9102,6 @@ msgstr ""
 msgid "Block"
 msgstr ""
 
-msgid "Block already exists"
-msgstr ""
-
 msgid "Block secrets such as keys and API tokens from being pushed to your repositories. Secret push protection is triggered when commits are pushed to a repository. If any secrets are detected, the push is blocked."
 msgstr ""
 
@@ -9156,9 +9129,6 @@ msgid "Blocking epics"
 msgstr ""
 
 msgid "Blocking issues"
-msgstr ""
-
-msgid "Blocking merge request not found"
 msgstr ""
 
 msgid "Blocks"
@@ -18173,12 +18143,6 @@ msgstr ""
 msgid "Delete label: %{labelName}"
 msgstr ""
 
-msgid "Delete offline nodes automatically after %{label}"
-msgstr ""
-
-msgid "Delete one-time password authenticator"
-msgstr ""
-
 msgid "Delete pipeline"
 msgstr ""
 
@@ -21419,6 +21383,9 @@ msgstr ""
 msgid "Environments|Edit environment"
 msgstr ""
 
+msgid "Environments|Edit your search and try again"
+msgstr ""
+
 msgid "Environments|Enable Review Apps"
 msgstr ""
 
@@ -21468,6 +21435,9 @@ msgid "Environments|New environment"
 msgstr ""
 
 msgid "Environments|No deployments yet"
+msgstr ""
+
+msgid "Environments|No results found"
 msgstr ""
 
 msgid "Environments|No selection shows all authorized resources in the cluster. %{linkStart}Learn more.%{linkEnd}"
@@ -23816,9 +23786,6 @@ msgstr ""
 msgid "Free Trial of GitLab.com Ultimate"
 msgstr ""
 
-msgid "Free Ultimate Trial with GitLab Duo Enterprise"
-msgstr ""
-
 msgid "Free groups are limited to %{free_user_limit} member and the remaining members will get a status of over-limit and lose access to the group."
 msgid_plural "Free groups are limited to %{free_user_limit} members and the remaining members will get a status of over-limit and lose access to the group."
 msgstr[0] ""
@@ -24480,9 +24447,6 @@ msgid "Geo|secondary"
 msgstr ""
 
 msgid "Get a support subscription"
-msgstr ""
-
-msgid "Get access to all Ultimate and GitLab Duo AI-powered features, free for 60 days. No credit card required."
 msgstr ""
 
 msgid "Get free trial"
@@ -26575,6 +26539,9 @@ msgstr ""
 msgid "GroupSettings|Emails are not encrypted. Concerned administrators may want to disable diff previews."
 msgstr ""
 
+msgid "GroupSettings|Enable GitLab Duo features for this group. %{link_start}Learn more%{link_end}."
+msgstr ""
+
 msgid "GroupSettings|Enable caching of hierarchical objects (subgroups and projects) to improve the performance of group-level features within a large group."
 msgstr ""
 
@@ -26708,6 +26675,9 @@ msgid "GroupSettings|This setting is applied on %{ancestor_group}. You can overr
 msgstr ""
 
 msgid "GroupSettings|Transfer group"
+msgstr ""
+
+msgid "GroupSettings|Use GitLab Duo features"
 msgstr ""
 
 msgid "GroupSettings|Users can create %{link_start_project}project access tokens%{link_end} and %{link_start_group}group access tokens%{link_end} in this group"
@@ -29467,6 +29437,9 @@ msgstr ""
 msgid "Invalid name %{input} was given for this default stage, allowed names: %{names}"
 msgstr ""
 
+msgid "Invalid period"
+msgstr ""
+
 msgid "Invalid pin code."
 msgstr ""
 
@@ -31659,7 +31632,7 @@ msgstr ""
 msgid "Labels"
 msgstr ""
 
-msgid "Labels can be applied to issues and merge requests to categorize them"
+msgid "Labels can be applied to issues and merge requests to categorize them."
 msgstr ""
 
 msgid "Labels can be applied to issues and merge requests. Group labels are available for any project within the group."
@@ -31699,12 +31672,6 @@ msgid "Labels|Promoting %{labelTitle} will make it available for all projects in
 msgstr ""
 
 msgid "Label|Assignee"
-msgstr ""
-
-msgid "Lacking permissions to the blocking merge request"
-msgstr ""
-
-msgid "Lacking permissions to update the merge request"
 msgstr ""
 
 msgid "Language"
@@ -35051,9 +35018,6 @@ msgstr ""
 msgid "Model experiments"
 msgstr ""
 
-msgid "Model identifier"
-msgstr ""
-
 msgid "Model registry"
 msgstr ""
 
@@ -36234,6 +36198,9 @@ msgstr ""
 msgid "No matching work item found. Make sure you are adding a valid ID and you have access to the item."
 msgstr ""
 
+msgid "No members found"
+msgstr ""
+
 msgid "No memberships found"
 msgstr ""
 
@@ -37327,9 +37294,6 @@ msgstr ""
 msgid "ObservabilityMetrics|Error: Failed to load metrics details. Try reloading the page."
 msgstr ""
 
-msgid "ObservabilityMetrics|Error: Unable to create metric snapshot image."
-msgstr ""
-
 msgid "ObservabilityMetrics|Failed to load metrics."
 msgstr ""
 
@@ -37941,9 +37905,6 @@ msgid "One or more of your personal access tokens have expired."
 msgstr ""
 
 msgid "One or more of your personal access tokens will expire in %{days_to_expire} days or less:"
-msgstr ""
-
-msgid "One-time password authenticator has been deleted!"
 msgstr ""
 
 msgid "Online license"
@@ -46055,7 +46016,7 @@ msgstr ""
 msgid "Repository has more than one branch."
 msgstr ""
 
-msgid "Repository has no locks"
+msgid "Repository has no locks."
 msgstr ""
 
 msgid "Repository has tags."
@@ -49198,6 +49159,9 @@ msgstr ""
 msgid "SecurityOrchestration|%{frameworkName} has %{projectLength} %{projects}"
 msgstr ""
 
+msgid "SecurityOrchestration|%{licenses} and %{lastLicense}"
+msgstr ""
+
 msgid "SecurityOrchestration|%{scanners}"
 msgstr ""
 
@@ -50339,9 +50303,6 @@ msgstr ""
 msgid "SecurityReports|Failed updating vulnerabilities with the following IDs: %{ids}"
 msgstr ""
 
-msgid "SecurityReports|GitLab Duo (AI)"
-msgstr ""
-
 msgid "SecurityReports|Group your vulnerabilities by one of the provided categories. Leave feedback or suggestions in %{feedbackIssueStart}this issue%{feedbackIssueEnd}."
 msgstr ""
 
@@ -50582,12 +50543,6 @@ msgid "SecurityReports|Unable to add %{invalidProjectsMessage}: %{errorMessage}"
 msgstr ""
 
 msgid "SecurityReports|Undo dismiss"
-msgstr ""
-
-msgid "SecurityReports|Vulnerability Resolution available"
-msgstr ""
-
-msgid "SecurityReports|Vulnerability Resolution unavailable"
 msgstr ""
 
 msgid "SecurityReports|Vulnerability report"
@@ -56391,9 +56346,6 @@ msgstr ""
 msgid "This user cannot be unlocked manually from GitLab"
 msgstr ""
 
-msgid "This user does not have a one-time password authenticator registered."
-msgstr ""
-
 msgid "This user has an unconfirmed email address (%{email}). You may force a confirmation."
 msgstr ""
 
@@ -57114,6 +57066,9 @@ msgstr ""
 msgid "Todos|All"
 msgstr ""
 
+msgid "Todos|Any"
+msgstr ""
+
 msgid "Todos|Any Action"
 msgstr ""
 
@@ -57127,9 +57082,6 @@ msgid "Todos|Assigned"
 msgstr ""
 
 msgid "Todos|Build failed"
-msgstr ""
-
-msgid "Todos|Category"
 msgstr ""
 
 msgid "Todos|Could not merge"
@@ -57172,9 +57124,6 @@ msgid "Todos|Filter by group"
 msgstr ""
 
 msgid "Todos|Filter by project"
-msgstr ""
-
-msgid "Todos|Filter to-do items"
 msgstr ""
 
 msgid "Todos|Give yourself a pat on the back!"
@@ -57241,15 +57190,6 @@ msgid "Todos|OKR checkin requested"
 msgstr ""
 
 msgid "Todos|Pipelines"
-msgstr ""
-
-msgid "Todos|Raw text search is not currently supported"
-msgstr ""
-
-msgid "Todos|Raw text search is not currently supported. Please use the available search tokens."
-msgstr ""
-
-msgid "Todos|Reason"
 msgstr ""
 
 msgid "Todos|Removed from Merge Train"
@@ -62074,11 +62014,6 @@ msgid_plural "WorkItem|%{workItemType} is blocked by %{itemCount} items"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "WorkItem|+%d more item"
-msgid_plural "WorkItem|+%d more items"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "WorkItem|A non-confidential %{workItemType} cannot be assigned to a confidential parent %{parentWorkItemType}."
 msgstr ""
 
@@ -63614,10 +63549,7 @@ msgstr ""
 msgid "You're viewing members of %{strong_start}%{group_name}%{strong_end}."
 msgstr ""
 
-msgid "You've already enabled two-factor authentication using a one-time password authenticator. In order to register a different device, you must first delete this authenticator."
-msgstr ""
-
-msgid "You've already enabled two-factor authentication using a one-time password authenticator. In order to register a different device, you must first disable two-factor authentication."
+msgid "You've already enabled two-factor authentication using one time password authenticators. In order to register a different device, you must first disable two-factor authentication."
 msgstr ""
 
 msgid "You've reached your limit of %{limit} projects created. Contact your GitLab administrator."
@@ -65746,9 +65678,6 @@ msgstr ""
 msgid "must be false when email confirmation setting is off"
 msgstr ""
 
-msgid "must be greater than or equal to 0"
-msgstr ""
-
 msgid "must be greater than start date"
 msgstr ""
 
@@ -65762,9 +65691,6 @@ msgid "must be inside the fork network"
 msgstr ""
 
 msgid "must be less than the limit of %{tag_limit} tags"
-msgstr ""
-
-msgid "must be no greater than the number of agent config versions"
 msgstr ""
 
 msgid "must be one of: %{values}"
@@ -65801,9 +65727,6 @@ msgid "must have a repository"
 msgstr ""
 
 msgid "must have a valid format and be greater than or equal to zero."
-msgstr ""
-
-msgid "must have an associated workspaces agent config"
 msgstr ""
 
 msgid "must have the 'enabled' flag set to true"

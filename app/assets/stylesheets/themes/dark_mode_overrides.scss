@@ -22,6 +22,16 @@
 }
 
 .gl-dark {
+  .gl-datepicker-theme {
+    .is-selected > .pika-button {
+      color: $gray-900;
+    }
+
+    :not(.is-selected) > .pika-button:hover {
+      background-color: $gray-200;
+    }
+  }
+
   .gl-new-dropdown-item {
     &:active,
     &:hover,
@@ -70,6 +80,11 @@
 .timeline-entry.draft-note:not(.note-form) .timeline-content {
   // soften on darkmode
   background-color: mix($gray-50, $orange-50, 75%) !important;
+}
+
+.gl-dark .issue-sticky-header-text .badge-muted {
+  background-color: var(--gray-100);
+  color: var(--gray-700);
 }
 
 .gl-dark  {

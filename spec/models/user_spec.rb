@@ -2651,69 +2651,31 @@ RSpec.describe User, feature_category: :user_profile do
   describe 'needs_new_otp_secret?', :freeze_time do
     let(:user) { create(:user) }
 
-    context 'when `delete_otp_no_webauthn` feature flag is enabled' do
-      context 'when no OTP is enabled' do
-        let(:user) { create(:user, :two_factor_via_webauthn) }
-
-        it 'returns true if otp_secret_expires_at is nil' do
-          expect(user.needs_new_otp_secret?).to eq(true)
-        end
-
-        it 'returns true if the otp_secret_expires_at has passed' do
-          user.update!(otp_secret_expires_at: 10.minutes.ago)
-
-          expect(user.reload.needs_new_otp_secret?).to eq(true)
-        end
-
-        it 'returns false if the otp_secret_expires_at has not passed' do
-          user.update!(otp_secret_expires_at: 10.minutes.from_now)
-
-          expect(user.reload.needs_new_otp_secret?).to eq(false)
-        end
+    context 'when two-factor is not enabled' do
+      it 'returns true if otp_secret_expires_at is nil' do
+        expect(user.needs_new_otp_secret?).to eq(true)
       end
 
-      context 'when OTP is enabled' do
-        let(:user) { create(:user, :two_factor_via_otp) }
+      it 'returns true if the otp_secret_expires_at has passed' do
+        user.update!(otp_secret_expires_at: 10.minutes.ago)
 
-        it 'returns false even if ttl is expired' do
-          user.otp_secret_expires_at = 10.minutes.ago
+        expect(user.reload.needs_new_otp_secret?).to eq(true)
+      end
 
-          expect(user.needs_new_otp_secret?).to eq(false)
-        end
+      it 'returns false if the otp_secret_expires_at has not passed' do
+        user.update!(otp_secret_expires_at: 10.minutes.from_now)
+
+        expect(user.reload.needs_new_otp_secret?).to eq(false)
       end
     end
 
-    context 'when `delete_otp_no_webauthn` feature flag is disabled' do
-      before do
-        stub_feature_flags(delete_otp_no_webauthn: false)
-      end
+    context 'when two-factor is enabled' do
+      let(:user) { create(:user, :two_factor) }
 
-      context 'when two-factor is not enabled' do
-        it 'returns true if otp_secret_expires_at is nil' do
-          expect(user.needs_new_otp_secret?).to eq(true)
-        end
+      it 'returns false even if ttl is expired' do
+        user.otp_secret_expires_at = 10.minutes.ago
 
-        it 'returns true if the otp_secret_expires_at has passed' do
-          user.update!(otp_secret_expires_at: 10.minutes.ago)
-
-          expect(user.reload.needs_new_otp_secret?).to eq(true)
-        end
-
-        it 'returns false if the otp_secret_expires_at has not passed' do
-          user.update!(otp_secret_expires_at: 10.minutes.from_now)
-
-          expect(user.reload.needs_new_otp_secret?).to eq(false)
-        end
-      end
-
-      context 'when two-factor is enabled' do
-        let(:user) { create(:user, :two_factor) }
-
-        it 'returns false even if ttl is expired' do
-          user.otp_secret_expires_at = 10.minutes.ago
-
-          expect(user.needs_new_otp_secret?).to eq(false)
-        end
+        expect(user.needs_new_otp_secret?).to eq(false)
       end
     end
   end
@@ -4958,8 +4920,7 @@ RSpec.describe User, feature_category: :user_profile do
     let_it_be(:private_group) { create(:group) }
     let_it_be(:child_group) { create(:group, parent: private_group) }
 
-    let_it_be(:project_group_parent) { create(:group) }
-    let_it_be(:project_group) { create(:group, parent: project_group_parent) }
+    let_it_be(:project_group) { create(:group) }
     let_it_be(:project) { create(:project, group: project_group) }
 
     before_all do
@@ -4969,22 +4930,10 @@ RSpec.describe User, feature_category: :user_profile do
 
     subject { user.authorized_groups }
 
-    it { is_expected.to contain_exactly private_group, child_group, project_group, project_group_parent }
-
-    context 'when fix_user_authorized_groups is disabled' do
-      before do
-        stub_feature_flags(fix_user_authorized_groups: false)
-      end
-
-      it 'omits ancestor groups of projects' do
-        is_expected.to include project_group
-        is_expected.not_to include project_group_parent
-      end
-    end
+    it { is_expected.to contain_exactly private_group, child_group, project_group }
 
     context 'with shared memberships' do
       let_it_be(:shared_group) { create(:group) }
-      let_it_be(:shared_group_descendant) { create(:group, parent: shared_group) }
       let_it_be(:other_group) { create(:group) }
       let_it_be(:shared_with_project_group) { create(:group) }
 
@@ -4994,19 +4943,8 @@ RSpec.describe User, feature_category: :user_profile do
         create(:group_group_link, shared_group: shared_with_project_group, shared_with_group: project_group)
       end
 
-      it { is_expected.to include shared_group, shared_group_descendant }
+      it { is_expected.to include shared_group }
       it { is_expected.not_to include other_group, shared_with_project_group }
-
-      context 'when fix_user_authorized_groups is disabled' do
-        before do
-          stub_feature_flags(fix_user_authorized_groups: false)
-        end
-
-        it 'omits subgroups of shared groups' do
-          is_expected.to include shared_group
-          is_expected.not_to include shared_group_descendant
-        end
-      end
     end
 
     context 'when a new column is added to namespaces table' do
