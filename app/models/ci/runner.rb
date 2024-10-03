@@ -512,7 +512,12 @@ module Ci
     end
 
     def ensure_manager(system_xid, &blk)
-      RunnerManager.safe_find_or_create_by!(runner_id: id, system_xid: system_xid.to_s, &blk) # rubocop: disable Performance/ActiveRecordSubtransactionMethods
+      RunnerManager.safe_find_or_create_by!( # rubocop: disable Performance/ActiveRecordSubtransactionMethods
+        runner_id: id,
+        runner_type: runner_type,
+        sharding_key_id: sharding_key_id,
+        system_xid: system_xid.to_s,
+        &blk)
     end
 
     def registration_available?
