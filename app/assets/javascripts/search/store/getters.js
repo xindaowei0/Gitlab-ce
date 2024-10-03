@@ -1,4 +1,4 @@
-import { findKey, intersection } from 'lodash';
+import { findKey, intersection, difference } from 'lodash';
 import { languageFilterData } from '~/search/sidebar/components/language_filter/data';
 import {
   LABEL_FILTER_PARAM,
@@ -16,11 +16,17 @@ import { GROUPS_LOCAL_STORAGE_KEY, PROJECTS_LOCAL_STORAGE_KEY, ICON_MAP } from '
 const queryLabelFilters = (state) => state?.query?.[LABEL_FILTER_PARAM] || [];
 const urlQueryLabelFilters = (state) => state?.urlQuery?.[LABEL_FILTER_PARAM] || [];
 
+// these labels should be in urlQuery and query
 const appliedSelectedLabelsKeys = (state) =>
   intersection(urlQueryLabelFilters(state), queryLabelFilters(state));
 
+// these labels should be in urlQuery and not in query
 const unselectedLabelsKeys = (state) =>
-  urlQueryLabelFilters(state)?.filter((label) => !queryLabelFilters(state)?.includes(label));
+  difference(urlQueryLabelFilters(state), queryLabelFilters(state));
+
+//   {
+//   return urlQueryLabelFilters(state)?.filter((label) => !queryLabelFilters(state)?.includes(label));
+// }
 
 const unappliedNewLabelKeys = (state) => {
   return state?.query?.[LABEL_FILTER_PARAM]?.filter(
@@ -66,9 +72,11 @@ export const filteredAppliedSelectedLabels = (state) =>
   filteredLabels(state)?.filter((label) => urlQueryLabelFilters(state)?.includes(label.title));
 
 export const appliedSelectedLabels = (state) => {
-  return labelAggregationBuckets(state)?.filter((label) =>
-    appliedSelectedLabelsKeys(state)?.includes(label.title),
-  );
+  console.log('appliedSelectedLabelsKeys', appliedSelectedLabelsKeys(state));
+  return labelAggregationBuckets(state)?.filter((label) => {
+    console.log(label);
+    return appliedSelectedLabelsKeys(state)?.includes(label.title);
+  });
 };
 
 export const filteredUnselectedLabels = (state) =>

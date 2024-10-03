@@ -83,7 +83,7 @@ export default {
       return this.$refs.searchLabelInputBox?.$el.querySelector('[role=searchbox]');
     },
     combinedSelectedFilters() {
-      const appliedSelectedLabelKeys = this.appliedSelectedLabels.map((label) => label.key);
+      const appliedSelectedLabelKeys = this.appliedSelectedLabels.map((label) => label.title);
       const { labels = [] } = this.query;
       return uniq([...appliedSelectedLabelKeys, ...labels]);
     },
