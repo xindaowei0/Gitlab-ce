@@ -1,0 +1,13 @@
+---
+description: tracks label checkbox events
+action: Label Checkbox
+product_group: global_search
+milestone: '16.1'
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/121063
+distributions:
+  - ce
+  - ee
+tiers:
+  - free
+  - premium
+  - ultimate
