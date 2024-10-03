@@ -1,0 +1,11 @@
+query searchTodosGroups($search: String) {
+  currentUser {
+    groups(search: $search) {
+      nodes {
+        id
+        name
+        fullName
+      }
+    }
+  }
+}
