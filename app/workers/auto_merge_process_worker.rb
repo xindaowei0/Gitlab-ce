@@ -11,8 +11,12 @@ class AutoMergeProcessWorker # rubocop:disable Scalability/IdempotentWorker
   feature_category :continuous_delivery
   worker_resource_boundary :cpu
 
-  def perform(merge_request_id)
-    MergeRequest.find_by_id(merge_request_id).try do |merge_request|
+  def perform(params = {})
+    params = { 'merge_request_id' => params } if params.is_a?(Integer)
+
+    return unless params['merge_request_id'].present?
+
+    MergeRequest.find_by_id(params['merge_request_id']).try do |merge_request|
       AutoMergeService.new(merge_request.project, merge_request.merge_user)
                       .process(merge_request)
     end
