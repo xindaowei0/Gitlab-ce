@@ -610,10 +610,14 @@ module Ci
       end
     end
 
-    def prefix_for_new_and_legacy_runner
-      return if registration_token_registration_type?
+    def partition_id_prefix_in_16_bit_encode
+      "t#{self.class.runner_types[runner_type].to_s(16)}_"
+    end
 
-      CREATED_RUNNER_TOKEN_PREFIX
+    def prefix_for_new_and_legacy_runner
+      return partition_id_prefix_in_16_bit_encode if registration_token_registration_type?
+
+      "#{CREATED_RUNNER_TOKEN_PREFIX}#{partition_id_prefix_in_16_bit_encode}"
     end
   end
 end
