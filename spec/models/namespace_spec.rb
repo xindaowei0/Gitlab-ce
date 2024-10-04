@@ -1886,6 +1886,18 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
         expect(deep_nested_group.root_ancestor).to eq(root_group)
         expect(very_deep_nested_group.root_ancestor).to eq(root_group)
       end
+
+      context 'when nested group references parent by id' do
+        let!(:nested_group) { Group.new(attributes_for(:group, parent_id: root_group.id)) }
+
+        it 'performs a single query' do
+          expect { nested_group.root_ancestor }.not_to exceed_query_limit(1)
+        end
+
+        it 'returns the root ancestor' do
+          expect(nested_group.root_ancestor).to eq root_group
+        end
+      end
     end
 
     context 'with not persisted root group' do
