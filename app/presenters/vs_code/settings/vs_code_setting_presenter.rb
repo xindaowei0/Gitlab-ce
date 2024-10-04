@@ -10,7 +10,10 @@ module VsCode
       end
 
       def content
-        @setting[:setting_type] == 'machines' ? nil : @setting.content
+        return if @setting[:setting_type] == 'machines'
+        return @setting[:content] if @setting[:setting_type] == 'profiles'
+
+        @setting.content
       end
 
       def machines

@@ -13,6 +13,8 @@ module API
           def find_settings
             return [DEFAULT_MACHINE] if params[:resource_name] == DEFAULT_MACHINE[:setting_type]
 
+            return [PROFILE_TEST] if params[:resource_name] == 'profiles'
+
             SettingsFinder.new(current_user, [params[:resource_name]]).execute
           end
         end
@@ -78,6 +80,26 @@ module API
               end
             end
 
+            get '/v1/collection/:collection_id/resource/:resource_name/:id' do
+              settings = find_settings
+
+              if settings.blank?
+                status :no_content
+                header :etag, NO_CONTENT_ETAG
+                body false
+              else
+                # This endpoint does not use the :id parameter
+                # because the first iteration of this API only
+                # supports storing a single record of a given setting_type.
+                # We can rely on obtaining the first record of the setting
+                # result.
+                setting = settings.first
+                header :etag, setting[:uuid]
+                presenter = VsCodeSettingPresenter.new setting
+                present presenter, with: Entities::VsCodeSetting
+              end
+            end
+
             desc 'Get a list of references to one or more vscode setting resources' do
               success [Entities::VsCodeSettingReference]
               failure [
@@ -91,6 +113,12 @@ module API
                 values: SETTINGS_TYPES
             end
             get '/v1/resource/:resource_name' do
+              settings = find_settings
+
+              present settings, with: Entities::VsCodeSettingReference
+            end
+
+            get '/v1/collection/:collection_id/resource/:resource_name' do
               settings = find_settings
 
               present settings, with: Entities::VsCodeSettingReference
@@ -112,6 +140,28 @@ module API
                 content: params[:content],
                 version: params[:version],
                 setting_type: params[:resource_name]
+              }).execute
+
+              if response.success?
+                header 'Access-Control-Expose-Headers', 'etag'
+                header 'Etag', response.payload[:uuid]
+                present "OK"
+              else
+                error!(response.message, 400)
+              end
+            end
+
+            post '/v1/collection' do
+              # SecureRandom.uuid
+              COLLECTION_ID
+            end
+
+            post '/v1/collection/:collection_id/resource/:resource_name' do
+              response = CreateOrUpdateService.new(current_user: current_user, params: {
+                content: params[:content],
+                version: params[:version],
+                setting_type: params[:resource_name],
+                collection_id: params[:collection_id]
               }).execute
 
               if response.success?

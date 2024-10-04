@@ -23,6 +23,15 @@ module VsCode
         latest_settings_map.merge(persisted_settings)
       end
 
+      def collections
+        {
+          "a33d77c2-6363-4fc9-9724-28e882c8a5d9": {
+            latest: latest,
+            resources: {}
+          }
+        }
+      end
+
       def session
         DEFAULT_SESSION
       end

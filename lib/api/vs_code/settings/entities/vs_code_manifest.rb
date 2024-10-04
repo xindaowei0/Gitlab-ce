@@ -5,6 +5,7 @@ module API
     module Settings
       module Entities
         class VsCodeManifest < Grape::Entity
+          expose :collections
           expose :latest
           expose :session, documentation: { type: 'string', example: '1' }
         end
