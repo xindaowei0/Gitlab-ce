@@ -27,12 +27,12 @@ export default {
 
   computed: {
     hasSelectedNamespace() {
-      return Boolean(this.selectedTransferLocation?.id);
+      return Boolean(this.selectedTransferLocation);
     },
   },
   watch: {
     selectedTransferLocation(selectedTransferLocation) {
-      this.$emit('selectTransferLocation', selectedTransferLocation.id);
+      this.$emit('selectTransferLocation', selectedTransferLocation);
     },
   },
   methods: {

@@ -42,9 +42,6 @@ export default {
     disableSubmitButton() {
       return this.isPaidGroup || !this.selectedTransferLocation;
     },
-    selectedTransferLocationId() {
-      return this.selectedTransferLocation?.id;
-    },
   },
   methods: {
     getGroupTransferLocations,
@@ -52,15 +49,15 @@ export default {
   i18n,
   additionalDropdownItems: [
     {
-      id: -1,
-      humanName: i18n.emptyNamespaceTitle,
+      value: -1,
+      text: i18n.emptyNamespaceTitle,
     },
   ],
 };
 </script>
 <template>
   <div>
-    <input type="hidden" name="new_parent_group_id" :value="selectedTransferLocationId" />
+    <input type="hidden" name="new_parent_group_id" :value="selectedTransferLocation" />
     <transfer-locations
       v-if="!isPaidGroup"
       v-model="selectedTransferLocation"
