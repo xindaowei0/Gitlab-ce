@@ -4,6 +4,7 @@ export default () => ({
   badgeInEditForm: {},
   badgeInModal: null,
   badges: [],
+  pagination: {},
   renderedBadge: null,
   isEditing: false,
   isLoading: false,

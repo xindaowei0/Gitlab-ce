@@ -7,7 +7,7 @@ export default (kind) => {
 
   if (!badgeSettingsElement) return null;
 
-  store.dispatch('loadBadges', {
+  store.dispatch('setupBadges', {
     kind,
     apiEndpointUrl: badgeSettingsElement.dataset.apiEndpointUrl,
     docsUrl: badgeSettingsElement.dataset.docsUrl,

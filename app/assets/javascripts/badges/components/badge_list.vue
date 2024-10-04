@@ -11,12 +11,10 @@ import {
 // eslint-disable-next-line no-restricted-imports
 import { mapActions, mapState } from 'vuex';
 import { __, s__ } from '~/locale';
-import { GROUP_BADGE, PROJECT_BADGE, INITIAL_PAGE, PAGE_SIZE } from '../constants';
+import { GROUP_BADGE, PROJECT_BADGE } from '../constants';
 import Badge from './badge.vue';
 
 export default {
-  PAGE_SIZE,
-  INITIAL_PAGE,
   name: 'BadgeList',
   components: {
     Badge,
@@ -36,21 +34,16 @@ export default {
     emptyGroupMessage: s__('Badges|This group has no badges. Add an existing badge or create one.'),
     emptyProjectMessage: s__('Badges|This project has no badges. Start by adding a new badge.'),
   },
-  data() {
-    return {
-      currentPage: INITIAL_PAGE,
-    };
-  },
   computed: {
-    ...mapState(['badges', 'isLoading', 'kind']),
+    ...mapState(['badges', 'pagination', 'isLoading', 'kind']),
     hasNoBadges() {
-      return !this.isLoading && (!this.badges || !this.badges.length);
+      return !this.isLoading && !this.pagination.total;
     },
     isGroupBadge() {
       return this.kind === GROUP_BADGE;
     },
     showPagination() {
-      return this.badges.length > PAGE_SIZE;
+      return Boolean(this.pagination.nextPage) || Boolean(this.pagination.previousPage);
     },
     emptyMessage() {
       return this.isGroupBadge
@@ -84,7 +77,7 @@ export default {
     },
   },
   methods: {
-    ...mapActions(['editBadge', 'updateBadgeInModal']),
+    ...mapActions(['editBadge', 'updateBadgeInModal', 'loadBadges']),
     badgeKindText(item) {
       if (item.kind === PROJECT_BADGE) {
         return s__('Badges|Project Badge');
@@ -94,6 +87,9 @@ export default {
     },
     canEditBadge(item) {
       return item.kind === this.kind;
+    },
+    onPageChange(page) {
+      this.loadBadges({ page });
     },
   },
 };
@@ -107,8 +103,6 @@ export default {
         :empty-text="emptyMessage"
         :fields="fields"
         :items="badges"
-        :per-page="$options.PAGE_SIZE"
-        :current-page="currentPage"
         stacked="md"
         show-empty
         class="b-table-fixed"
@@ -169,11 +163,12 @@ export default {
 
       <gl-pagination
         v-if="showPagination"
-        v-model="currentPage"
-        :per-page="$options.PAGE_SIZE"
-        :total-items="badges.length"
+        :value="pagination.page"
+        :per-page="pagination.perPage"
+        :total-items="pagination.total"
         align="center"
         class="gl-mt-5"
+        @input="onPageChange"
       />
     </div>
   </div>

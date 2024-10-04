@@ -28,7 +28,7 @@ export default {
     ),
   },
   computed: {
-    ...mapState(['badges', 'badgeInModal', 'isEditing', 'isSaving']),
+    ...mapState(['pagination', 'badgeInModal', 'isEditing', 'isSaving']),
     saveProps() {
       return {
         text: __('Save changes'),
@@ -79,7 +79,7 @@ export default {
     ref="badgesCrud"
     :title="$options.i18n.title"
     icon="labels"
-    :count="badges.length"
+    :count="pagination.total"
     :toggle-text="$options.i18n.addFormTitle"
     data-testid="badge-settings"
   >
