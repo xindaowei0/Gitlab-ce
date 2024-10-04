@@ -22,6 +22,9 @@ module Types
     field :expires_at, Types::TimeType, null: true,
       description: 'Date and time the membership expires.'
 
+    field :last_activity_on, Types::TimeType,
+      description: 'Date of last activity in the namespace (group or project).'
+
     field :user, Types::UserType, null: true,
       description: 'User that is associated with the member object.'
 
@@ -30,6 +33,12 @@ module Types
       description: 'Find a merge request.' do
       argument :id, ::Types::GlobalIDType[::MergeRequest], required: true, description: 'Global ID of the merge request.'
     end
+
+    field :web_url, GraphQL::Types::String,
+      description: 'Web URL of the group or project for the member.'
+
+    field :full_name, GraphQL::Types::String,
+      description: 'Full name of the group or project for the member.'
 
     definition_methods do
       def resolve_type(object, context)
@@ -48,6 +57,14 @@ module Types
       Gitlab::Graphql::Lazy.with_value(GitlabSchema.object_from_id(id, expected_class: ::MergeRequest)) do |merge_request|
         ::Users::MergeRequestInteraction.new(user: object.user, merge_request: merge_request) if merge_request
       end
+    end
+
+    def web_url
+      object.source.web_url
+    end
+
+    def full_name
+      object.source.full_name
     end
   end
 end

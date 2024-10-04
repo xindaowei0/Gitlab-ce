@@ -358,10 +358,6 @@
 .lib-gitlab-patterns: &lib-gitlab-patterns
   - "{,ee/,jh/}lib/{,ee/,jh/}gitlab/**/*"
 
-.db-docs-patterns: &db-docs-patterns
-  - "{,ee/,jh/}{app/models}/**/*"
-  - "db/docs/**/*"
-
 # Patterns to match pure Ruby code
 .ruby-patterns: &ruby-patterns
   - "**/Rakefile"
@@ -933,19 +929,6 @@
       changes: *code-backstage-patterns
     - !reference [".rails:rules:predictive-default-rules", rules]
     - !reference [".rails:rules:system:predictive-default-rules", rules]
-
-######################
-# DB rules #
-######################
-.db:rules:docs-up-to-date:
-  rules:
-    - <<: *if-not-ee
-      when: never
-    - <<: *if-merge-request-labels-pipeline-expedite
-      when: never
-    - <<: *if-merge-request-labels-run-all-rspec
-    - <<: *if-merge-request
-      changes: *db-docs-patterns
 
 ################
 # Shared rules #
@@ -1842,7 +1825,6 @@
         KNAPSACK_GENERATE_REPORT: "true"
         PROCESS_TEST_RESULTS: "true"
         QA_SAVE_TEST_METRICS: "true"
-        QA_RUN_IN_PARALLEL: "false" # disable single job parallelization due to incompatibility with knapsack and coverband
       allow_failure: true
     # - <<: *if-merge-request-targeting-stable-branch
     #   when: never
