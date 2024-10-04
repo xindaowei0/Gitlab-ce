@@ -5594,6 +5594,9 @@ msgstr ""
 msgid "All child items must be confidential in order to turn on confidentiality."
 msgstr ""
 
+msgid "All direct and inherited members of the group or project"
+msgstr ""
+
 msgid "All environments"
 msgstr ""
 
@@ -16113,9 +16116,6 @@ msgstr ""
 msgid "Create New Directory"
 msgstr ""
 
-msgid "Create a GitLab account first, and then connect it to your %{label} account."
-msgstr ""
-
 msgid "Create a Kubernetes cluster"
 msgstr ""
 
@@ -16168,6 +16168,9 @@ msgid "Create a personal access token on your account to pull or push via %{prot
 msgstr ""
 
 msgid "Create a project"
+msgstr ""
+
+msgid "Create an account in %{simple_url} first, and then %{doc_start}connect it to your %{label} account%{doc_end}."
 msgstr ""
 
 msgid "Create an incident. Incidents are created for each alert triggered."
@@ -22555,6 +22558,9 @@ msgid "Expires %{preposition} %{expires_at}"
 msgstr ""
 
 msgid "Expiring soon"
+msgstr ""
+
+msgid "Expiry notification emails about group and project access tokens should be sent to:"
 msgstr ""
 
 msgid "Explain why you're reporting the user."
@@ -34908,9 +34914,6 @@ msgstr ""
 msgid "MlModelRegistry|Manage versions of your machine learning model"
 msgstr ""
 
-msgid "MlModelRegistry|Manage versions of your machine learning modelManage versions of your machine learning model"
-msgstr ""
-
 msgid "MlModelRegistry|May not contain spaces."
 msgstr ""
 
@@ -37980,6 +37983,9 @@ msgid "Only accessible by %{membersPageLinkStart}project members%{membersPageLin
 msgstr ""
 
 msgid "Only active projects show up in the search and on the dashboard."
+msgstr ""
+
+msgid "Only direct members of the group or project"
 msgstr ""
 
 msgid "Only effective when remote storage is enabled. Set to 0 for no size limit."
@@ -45871,15 +45877,6 @@ msgstr ""
 msgid "Reports|Metrics reports are loading"
 msgstr ""
 
-msgid "Reports|Metrics reports changed on %{numberOfChanges} %{pointsString}"
-msgstr ""
-
-msgid "Reports|Metrics reports did not change"
-msgstr ""
-
-msgid "Reports|Metrics reports failed loading results"
-msgstr ""
-
 msgid "Reports|Metrics reports failed to load results"
 msgstr ""
 
@@ -49248,9 +49245,6 @@ msgstr ""
 msgid "SecurityOrchestration|Add a numeric suffix to ensure unique job names."
 msgstr ""
 
-msgid "SecurityOrchestration|Add action"
-msgstr ""
-
 msgid "SecurityOrchestration|Add job name suffix %{suffixEditor} %{suffixIcon}"
 msgstr ""
 
@@ -51903,7 +51897,7 @@ msgstr ""
 msgid "Signing in using your %{label} account has been disabled for security reasons. Please sign in to your GitLab account using another authentication method and reconnect to your %{label} account."
 msgstr ""
 
-msgid "Signing in using your %{label} account without a pre-existing GitLab account is not allowed."
+msgid "Signing in using your %{label} account without a pre-existing account in %{simple_url} is not allowed."
 msgstr ""
 
 msgid "SilentMode|All outbound communications are blocked. %{link_start}Learn more%{link_end}."
@@ -65978,11 +65972,6 @@ msgstr ""
 
 msgid "pipelineEditorWalkthrough|You can use the file tree to view your pipeline configuration files. %{linkStart}Learn more%{linkEnd}"
 msgstr ""
-
-msgid "point"
-msgid_plural "points"
-msgstr[0] ""
-msgstr[1] ""
 
 msgid "policy"
 msgid_plural "policies"
