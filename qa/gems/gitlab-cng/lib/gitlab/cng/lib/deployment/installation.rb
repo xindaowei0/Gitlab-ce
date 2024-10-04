@@ -17,6 +17,12 @@ module Gitlab
         LICENSE_SECRET = "gitlab-license"
         TROUBLESHOOTING_LINK = "https://gitlab.com/gitlab-org/gitlab/-/tree/master/qa/gems/gitlab-cng?ref_type=heads#troubleshooting"
 
+        # Ignore metrics events when logging events on deploy failure,
+        # these get generated on pod startup due to various reasons like pod not ready and don't affect deployment state
+        #
+        # @return [Array]
+        IGNORED_EVENTS = %w[FailedComputeMetricsReplicas FailedGetResourceMetric].freeze
+
         # Delete installation
         #
         # @param [String] name
@@ -161,7 +167,7 @@ module Gitlab
         # @return [String] chart reference
         def run_pre_deploy_setup
           Helpers::Spinner.spin("running pre-deployment setup") do
-            chart_reference = helm.add_helm_chart(chart_sha)
+            chart_reference = helm.add_gitlab_helm_chart(chart_sha)
             create_namespace
             create_license
 
@@ -254,6 +260,7 @@ module Gitlab
 
           events = items
             .select { |item| item[:kind] == "Event" && item[:type] == "Warning" }
+            .reject { |item| IGNORED_EVENTS.include?(item[:reason]) }
             .map do |item|
               object = item[:involvedObject]
 
