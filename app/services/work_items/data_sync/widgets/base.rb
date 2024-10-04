@@ -6,10 +6,9 @@ module WorkItems
       class Base < ::WorkItems::Callbacks::Base
         attr_reader :work_item, :target_work_item, :current_user
 
-        def initialize(work_item:, target_work_item:, widget:, current_user:, params: {})
+        def initialize(work_item:, target_work_item:, current_user:, params: {})
           @work_item = work_item
           @target_work_item = target_work_item
-          @widget = widget
           @current_user = current_user
           @params = params
         end
@@ -21,6 +20,14 @@ module WorkItems
         # Has to be implemented in the specific widget class or it can be an empty implementation if it does not need to
         # cleanup any data on the original work item
         def post_move_cleanup; end
+
+        private
+
+        def bulk_insert(table_name, data)
+          # rubocop:disable Gitlab/BulkInsert -- speed-up clone/move and we do not want to trigger AR callbacks
+          ApplicationRecord.legacy_bulk_insert(table_name, data)
+          # rubocop:enable Gitlab/BulkInsert
+        end
       end
     end
   end
