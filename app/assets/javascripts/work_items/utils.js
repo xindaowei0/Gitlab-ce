@@ -86,10 +86,8 @@ export const formatAncestors = (workItem) =>
     href: ancestor.webUrl,
   }));
 
-export const findHierarchyWidgetDefinition = (workItem) =>
-  workItem.workItemType.widgetDefinitions?.find(
-    (widgetDefinition) => widgetDefinition.type === WIDGET_TYPE_HIERARCHY,
-  );
+export const findHierarchyWidgetDefinition = (widgetDefinitions) =>
+  widgetDefinitions?.find((widgetDefinition) => widgetDefinition.type === WIDGET_TYPE_HIERARCHY);
 
 const autocompleteSourcesPath = ({ autocompleteType, fullPath, iid, workItemTypeId, isGroup }) => {
   const domain = gon.relative_url_root || '';
@@ -151,15 +149,6 @@ export const markdownPreviewPath = ({ fullPath, iid, isGroup = false }) => {
   const domain = gon.relative_url_root || '';
   const basePath = isGroup ? `groups/${fullPath}` : fullPath;
   return `${domain}/${basePath}/-/preview_markdown?target_type=WorkItem&target_id=${iid}`;
-};
-
-export const getDisplayReference = (workItemFullPath, workitemReference) => {
-  // The reference is replaced by work item fullpath in case the project and group are same.
-  // e.g., gitlab-org/gitlab-test#45 will be shown as #45
-  if (new RegExp(`${workItemFullPath}#`, 'g').test(workitemReference)) {
-    return workitemReference.replace(new RegExp(`${workItemFullPath}`, 'g'), '');
-  }
-  return workitemReference;
 };
 
 export const isReference = (input) => {
@@ -246,9 +235,4 @@ export const getShowLabelsFromLocalStorage = (showLabelsLocalStorageKey, default
     return parseBoolean(localStorage.getItem(showLabelsLocalStorageKey) ?? defaultValue);
   }
   return null;
-};
-
-export const getNewWorkItemAutoSaveKey = (fullPath, workItemType) => {
-  if (!workItemType || !fullPath) return '';
-  return `new-${fullPath}-${workItemType.toLowerCase()}-draft`;
 };

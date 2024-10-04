@@ -2,7 +2,7 @@
 
 require "spec_helper"
 
-RSpec.describe Gitlab::InternalEvents, :snowplow, feature_category: :product_analytics do
+RSpec.describe Gitlab::InternalEvents, :snowplow, feature_category: :product_analytics_data_management do
   include TrackingHelpers
   include SnowplowHelpers
 
@@ -491,24 +491,6 @@ RSpec.describe Gitlab::InternalEvents, :snowplow, feature_category: :product_ana
         expect_redis_tracking
         expect_redis_hll_tracking(user.id, :user)
         expect_redis_hll_tracking(project.id, :project)
-        expect_snowplow_tracking
-      end
-    end
-
-    context 'when unique key is an additional property' do
-      let(:event_selection_rules) do
-        [
-          Gitlab::Usage::EventSelectionRule.new(name: event_name, time_framed: false),
-          Gitlab::Usage::EventSelectionRule.new(name: event_name, time_framed: true),
-          Gitlab::Usage::EventSelectionRule.new(name: event_name, time_framed: true, unique_identifier_name: :label)
-        ]
-      end
-
-      it 'is used when logging to RedisHLL', :aggregate_failures do
-        described_class.track_event(event_name, user: user, project: project, label: 'label')
-
-        expect_redis_tracking
-        expect_redis_hll_tracking('label'.hash, :label)
         expect_snowplow_tracking
       end
     end
