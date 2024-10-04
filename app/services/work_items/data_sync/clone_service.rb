@@ -45,22 +45,20 @@ module WorkItems
       def clone_work_item
         # todo specify which widgets are to be copied during clone as not everything is copied:
         #   e.g. child items, linked items, development?
-        create_result = WorkItems::DataSync::Handlers::CopyDataHandler.new(
+        WorkItems::DataSync::Handlers::CopyDataHandler.new(
           work_item: work_item,
           target_namespace: target_namespace,
           current_user: current_user,
           target_work_item_type: work_item.work_item_type,
-          params: params,
+          params: params.merge(operation: :clone),
           overwritten_params: {
-            author: current_user, created_at: nil, updated_at: nil
+            author: current_user, created_at: nil, updated_by: current_user, updated_at: nil,
+            last_edited_at: nil, last_edited_by: nil, closed_at: nil, closed_by: nil,
+            duplicated_to_id: nil, moved_to_id: nil, promoted_to_epic_id: nil, external_key: nil,
+            upvotes_count: 0, blocking_issues_count: 0,
+            state_id: WorkItem.available_states[:opened]
           }
         ).execute
-
-        new_work_item = create_result[:work_item]
-
-        raise CloneError, create_result.errors.join(', ') if create_result.error? && new_work_item.blank?
-
-        new_work_item
       end
 
       def clone_system_notes(new_work_item)

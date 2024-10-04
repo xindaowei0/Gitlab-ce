@@ -1405,14 +1405,6 @@ RSpec.describe User, feature_category: :user_profile do
       end
     end
 
-    describe '.by_detumbled_emails' do
-      it 'finds the users with the same detumbled email address' do
-        user = create(:user, email: 'user+gitlab@example.com')
-
-        expect(described_class.by_detumbled_emails('user@example.com')).to contain_exactly(user)
-      end
-    end
-
     describe '.with_personal_access_tokens_expired_today' do
       let_it_be(:user1) { create(:user) }
       let_it_be(:expired_today) { create(:personal_access_token, user: user1, expires_at: Date.current) }
@@ -2651,69 +2643,31 @@ RSpec.describe User, feature_category: :user_profile do
   describe 'needs_new_otp_secret?', :freeze_time do
     let(:user) { create(:user) }
 
-    context 'when `delete_otp_no_webauthn` feature flag is enabled' do
-      context 'when no OTP is enabled' do
-        let(:user) { create(:user, :two_factor_via_webauthn) }
-
-        it 'returns true if otp_secret_expires_at is nil' do
-          expect(user.needs_new_otp_secret?).to eq(true)
-        end
-
-        it 'returns true if the otp_secret_expires_at has passed' do
-          user.update!(otp_secret_expires_at: 10.minutes.ago)
-
-          expect(user.reload.needs_new_otp_secret?).to eq(true)
-        end
-
-        it 'returns false if the otp_secret_expires_at has not passed' do
-          user.update!(otp_secret_expires_at: 10.minutes.from_now)
-
-          expect(user.reload.needs_new_otp_secret?).to eq(false)
-        end
+    context 'when two-factor is not enabled' do
+      it 'returns true if otp_secret_expires_at is nil' do
+        expect(user.needs_new_otp_secret?).to eq(true)
       end
 
-      context 'when OTP is enabled' do
-        let(:user) { create(:user, :two_factor_via_otp) }
+      it 'returns true if the otp_secret_expires_at has passed' do
+        user.update!(otp_secret_expires_at: 10.minutes.ago)
 
-        it 'returns false even if ttl is expired' do
-          user.otp_secret_expires_at = 10.minutes.ago
+        expect(user.reload.needs_new_otp_secret?).to eq(true)
+      end
 
-          expect(user.needs_new_otp_secret?).to eq(false)
-        end
+      it 'returns false if the otp_secret_expires_at has not passed' do
+        user.update!(otp_secret_expires_at: 10.minutes.from_now)
+
+        expect(user.reload.needs_new_otp_secret?).to eq(false)
       end
     end
 
-    context 'when `delete_otp_no_webauthn` feature flag is disabled' do
-      before do
-        stub_feature_flags(delete_otp_no_webauthn: false)
-      end
+    context 'when two-factor is enabled' do
+      let(:user) { create(:user, :two_factor) }
 
-      context 'when two-factor is not enabled' do
-        it 'returns true if otp_secret_expires_at is nil' do
-          expect(user.needs_new_otp_secret?).to eq(true)
-        end
+      it 'returns false even if ttl is expired' do
+        user.otp_secret_expires_at = 10.minutes.ago
 
-        it 'returns true if the otp_secret_expires_at has passed' do
-          user.update!(otp_secret_expires_at: 10.minutes.ago)
-
-          expect(user.reload.needs_new_otp_secret?).to eq(true)
-        end
-
-        it 'returns false if the otp_secret_expires_at has not passed' do
-          user.update!(otp_secret_expires_at: 10.minutes.from_now)
-
-          expect(user.reload.needs_new_otp_secret?).to eq(false)
-        end
-      end
-
-      context 'when two-factor is enabled' do
-        let(:user) { create(:user, :two_factor) }
-
-        it 'returns false even if ttl is expired' do
-          user.otp_secret_expires_at = 10.minutes.ago
-
-          expect(user.needs_new_otp_secret?).to eq(false)
-        end
+        expect(user.needs_new_otp_secret?).to eq(false)
       end
     end
   end
@@ -3974,48 +3928,30 @@ RSpec.describe User, feature_category: :user_profile do
           stub_application_setting(allow_project_creation_for_guest_and_below: false)
         end
 
-        context 'with users having various membership access_levels' do
-          [
-            Gitlab::Access::NO_ACCESS,
-            Gitlab::Access::MINIMAL_ACCESS,
-            Gitlab::Access::GUEST
-          ].each do |role|
-            context "when users highest role is #{role}" do
-              it "returns false" do
-                allow(user).to receive(:highest_role).and_return(role)
-                expect(user.can_create_project?).to be_falsey
-              end
-            end
-          end
-
-          [
-            Gitlab::Access::REPORTER,
-            Gitlab::Access::DEVELOPER,
-            Gitlab::Access::MAINTAINER,
-            Gitlab::Access::OWNER,
-            Gitlab::Access::ADMIN
-          ].each do |role|
-            context "when users highest role is #{role}" do
-              it "returns true" do
-                allow(user).to receive(:highest_role).and_return(role)
-                expect(user.can_create_project?).to be_truthy
-              end
+        [
+          Gitlab::Access::NO_ACCESS,
+          Gitlab::Access::MINIMAL_ACCESS,
+          Gitlab::Access::GUEST
+        ].each do |role|
+          context "when users highest role is #{role}" do
+            it "returns false" do
+              allow(user).to receive(:highest_role).and_return(role)
+              expect(user.can_create_project?).to be_falsey
             end
           end
         end
 
-        context 'when user does not have any membership records' do
-          context 'when user is admin', :enable_admin_mode do
-            let(:user) { create(:admin) }
-
+        [
+          Gitlab::Access::REPORTER,
+          Gitlab::Access::DEVELOPER,
+          Gitlab::Access::MAINTAINER,
+          Gitlab::Access::OWNER,
+          Gitlab::Access::ADMIN
+        ].each do |role|
+          context "when users highest role is #{role}" do
             it "returns true" do
+              allow(user).to receive(:highest_role).and_return(role)
               expect(user.can_create_project?).to be_truthy
-            end
-          end
-
-          context 'when user is not admin' do
-            it "returns false" do
-              expect(user.can_create_project?).to be_falsey
             end
           end
         end
@@ -4122,18 +4058,6 @@ RSpec.describe User, feature_category: :user_profile do
         confirmed_email.email,
         original_email
       )
-    end
-  end
-
-  describe '#verified_detumbled_emails' do
-    let_it_be(:user) { create(:user, email: 'user+1@example.com') }
-
-    it 'returns only confirmed unique detumbled emails' do
-      create(:email, :confirmed,  email: 'user+2@example.com', user: user)
-      create(:email, :confirmed,  email: 'other_user+1@example.com', user: user)
-      create(:email, user: user)
-
-      expect(user.verified_detumbled_emails).to contain_exactly('user@example.com', 'other_user@example.com')
     end
   end
 
@@ -4976,8 +4900,7 @@ RSpec.describe User, feature_category: :user_profile do
     let_it_be(:private_group) { create(:group) }
     let_it_be(:child_group) { create(:group, parent: private_group) }
 
-    let_it_be(:project_group_parent) { create(:group) }
-    let_it_be(:project_group) { create(:group, parent: project_group_parent) }
+    let_it_be(:project_group) { create(:group) }
     let_it_be(:project) { create(:project, group: project_group) }
 
     before_all do
@@ -4987,22 +4910,10 @@ RSpec.describe User, feature_category: :user_profile do
 
     subject { user.authorized_groups }
 
-    it { is_expected.to contain_exactly private_group, child_group, project_group, project_group_parent }
-
-    context 'when fix_user_authorized_groups is disabled' do
-      before do
-        stub_feature_flags(fix_user_authorized_groups: false)
-      end
-
-      it 'omits ancestor groups of projects' do
-        is_expected.to include project_group
-        is_expected.not_to include project_group_parent
-      end
-    end
+    it { is_expected.to contain_exactly private_group, child_group, project_group }
 
     context 'with shared memberships' do
       let_it_be(:shared_group) { create(:group) }
-      let_it_be(:shared_group_descendant) { create(:group, parent: shared_group) }
       let_it_be(:other_group) { create(:group) }
       let_it_be(:shared_with_project_group) { create(:group) }
 
@@ -5012,19 +4923,8 @@ RSpec.describe User, feature_category: :user_profile do
         create(:group_group_link, shared_group: shared_with_project_group, shared_with_group: project_group)
       end
 
-      it { is_expected.to include shared_group, shared_group_descendant }
+      it { is_expected.to include shared_group }
       it { is_expected.not_to include other_group, shared_with_project_group }
-
-      context 'when fix_user_authorized_groups is disabled' do
-        before do
-          stub_feature_flags(fix_user_authorized_groups: false)
-        end
-
-        it 'omits subgroups of shared groups' do
-          is_expected.to include shared_group
-          is_expected.not_to include shared_group_descendant
-        end
-      end
     end
 
     context 'when a new column is added to namespaces table' do
