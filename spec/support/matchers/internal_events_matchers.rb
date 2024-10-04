@@ -217,7 +217,7 @@ RSpec::Matchers.define :trigger_internal_events do |*event_names|
       to_json: include(
         schema: Gitlab::Tracking::StandardContext::GITLAB_STANDARD_SCHEMA_URL,
         data: include(
-          user_id: id_for(:user),
+          user: user,
           project_id: id_for(:project),
           namespace_id: id_for(:namespace),
           feature_enabled_by_namespace_ids: @properties[:feature_enabled_by_namespace_ids],
