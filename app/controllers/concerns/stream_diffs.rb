@@ -3,6 +3,7 @@
 module StreamDiffs
   extend ActiveSupport::Concern
   include ActionController::Live
+  include DiffHelper
 
   def diffs
     return render_404 unless rapid_diffs_enabled?
@@ -30,7 +31,7 @@ module StreamDiffs
   end
 
   def options
-    {}
+    diff_options
   end
 
   def view
