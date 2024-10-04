@@ -2616,6 +2616,10 @@ Input type: `AwardEmojiToggleInput`
 
 ### `Mutation.boardEpicCreate`
 
+DETAILS:
+**Deprecated** in GitLab 17.5.
+Replaced by work items.
+
 Input type: `BoardEpicCreateInput`
 
 #### Arguments
@@ -3609,6 +3613,10 @@ Input type: `CreateDiscussionInput`
 
 ### `Mutation.createEpic`
 
+DETAILS:
+**Deprecated** in GitLab 17.5.
+Replaced by work items.
+
 Input type: `CreateEpicInput`
 
 #### Arguments
@@ -4576,6 +4584,10 @@ Input type: `DestroyCustomEmojiInput`
 
 ### `Mutation.destroyEpicBoard`
 
+DETAILS:
+**Deprecated** in GitLab 17.5.
+Replaced by work items.
+
 Input type: `DestroyEpicBoardInput`
 
 #### Arguments
@@ -4937,6 +4949,10 @@ Input type: `EnvironmentsCanaryIngressUpdateInput`
 
 ### `Mutation.epicAddIssue`
 
+DETAILS:
+**Deprecated** in GitLab 17.5.
+Replaced by work items.
+
 Input type: `EpicAddIssueInput`
 
 #### Arguments
@@ -4959,6 +4975,10 @@ Input type: `EpicAddIssueInput`
 | <a id="mutationepicaddissueerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during execution of the mutation. |
 
 ### `Mutation.epicBoardCreate`
+
+DETAILS:
+**Deprecated** in GitLab 17.5.
+Replaced by work items.
 
 Input type: `EpicBoardCreateInput`
 
@@ -4985,6 +5005,10 @@ Input type: `EpicBoardCreateInput`
 
 ### `Mutation.epicBoardListCreate`
 
+DETAILS:
+**Deprecated** in GitLab 17.5.
+Replaced by work items.
+
 Input type: `EpicBoardListCreateInput`
 
 #### Arguments
@@ -5008,6 +5032,10 @@ Input type: `EpicBoardListCreateInput`
 
 Destroys an epic board list.
 
+DETAILS:
+**Deprecated** in GitLab 17.5.
+Replaced by work items.
+
 Input type: `EpicBoardListDestroyInput`
 
 #### Arguments
@@ -5026,6 +5054,10 @@ Input type: `EpicBoardListDestroyInput`
 | <a id="mutationepicboardlistdestroylist"></a>`list` | [`EpicList`](#epiclist) | Epic board list. `null` if the board was destroyed successfully. |
 
 ### `Mutation.epicBoardUpdate`
+
+DETAILS:
+**Deprecated** in GitLab 17.5.
+Replaced by work items.
 
 Input type: `EpicBoardUpdateInput`
 
@@ -5052,6 +5084,10 @@ Input type: `EpicBoardUpdateInput`
 
 ### `Mutation.epicMoveList`
 
+DETAILS:
+**Deprecated** in GitLab 17.5.
+Replaced by work items.
+
 Input type: `EpicMoveListInput`
 
 #### Arguments
@@ -5077,6 +5113,10 @@ Input type: `EpicMoveListInput`
 
 ### `Mutation.epicSetSubscription`
 
+DETAILS:
+**Deprecated** in GitLab 17.5.
+Replaced by work items.
+
 Input type: `EpicSetSubscriptionInput`
 
 #### Arguments
@@ -5097,6 +5137,10 @@ Input type: `EpicSetSubscriptionInput`
 | <a id="mutationepicsetsubscriptionerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during execution of the mutation. |
 
 ### `Mutation.epicTreeReorder`
+
+DETAILS:
+**Deprecated** in GitLab 17.5.
+Replaced by work items.
 
 Input type: `EpicTreeReorderInput`
 
@@ -6245,6 +6289,10 @@ Input type: `IssueSetDueDateInput`
 | <a id="mutationissuesetduedateissue"></a>`issue` | [`Issue`](#issue) | Issue after mutation. |
 
 ### `Mutation.issueSetEpic`
+
+DETAILS:
+**Deprecated** in GitLab 17.5.
+Replaced by work items.
 
 Input type: `IssueSetEpicInput`
 
@@ -8421,6 +8469,10 @@ Input type: `PrometheusIntegrationUpdateInput`
 
 ### `Mutation.promoteToEpic`
 
+DETAILS:
+**Deprecated** in GitLab 17.5.
+Replaced by work items.
+
 Input type: `PromoteToEpicInput`
 
 #### Arguments
@@ -9547,6 +9599,10 @@ Input type: `UpdateBoardInput`
 
 ### `Mutation.updateBoardEpicUserPreferences`
 
+DETAILS:
+**Deprecated** in GitLab 17.5.
+Replaced by work items.
+
 Input type: `UpdateBoardEpicUserPreferencesInput`
 
 #### Arguments
@@ -9734,6 +9790,10 @@ Input type: `UpdateDependencyProxySettingsInput`
 
 ### `Mutation.updateEpic`
 
+DETAILS:
+**Deprecated** in GitLab 17.5.
+Replaced by work items.
+
 Input type: `UpdateEpicInput`
 
 #### Arguments
@@ -9766,6 +9826,10 @@ Input type: `UpdateEpicInput`
 | <a id="mutationupdateepicerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during execution of the mutation. |
 
 ### `Mutation.updateEpicBoardList`
+
+DETAILS:
+**Deprecated** in GitLab 17.5.
+Replaced by work items.
 
 Input type: `UpdateEpicBoardListInput`
 
@@ -23276,8 +23340,8 @@ GPG signature for a signed commit.
 | <a id="groupemailsdisabled"></a>`emailsDisabled` | [`Boolean`](#boolean) | Indicates if a group has email notifications disabled. |
 | <a id="groupemailsenabled"></a>`emailsEnabled` | [`Boolean`](#boolean) | Indicates if a group has email notifications enabled. |
 | <a id="groupenforcefreeusercap"></a>`enforceFreeUserCap` | [`Boolean`](#boolean) | Indicates whether the group has limited users for a free plan. |
-| <a id="groupepicboards"></a>`epicBoards` | [`EpicBoardConnection`](#epicboardconnection) | Find epic boards. (see [Connections](#connections)) |
-| <a id="groupepicsenabled"></a>`epicsEnabled` | [`Boolean`](#boolean) | Indicates if Epics are enabled for namespace. |
+| <a id="groupepicboards"></a>`epicBoards` **{warning-solid}** | [`EpicBoardConnection`](#epicboardconnection) | **Deprecated** in GitLab 17.5. Replaced by work items. |
+| <a id="groupepicsenabled"></a>`epicsEnabled` **{warning-solid}** | [`Boolean`](#boolean) | **Deprecated** in GitLab 17.5. Replaced by work items. |
 | <a id="groupexternalauditeventdestinations"></a>`externalAuditEventDestinations` | [`ExternalAuditEventDestinationConnection`](#externalauditeventdestinationconnection) | External locations that receive audit events belonging to the group. (see [Connections](#connections)) |
 | <a id="groupexternalauditeventstreamingdestinations"></a>`externalAuditEventStreamingDestinations` **{warning-solid}** | [`GroupAuditEventStreamingDestinationConnection`](#groupauditeventstreamingdestinationconnection) | **Introduced** in GitLab 16.11. **Status**: Experiment. External destinations that receive audit events belonging to the group. |
 | <a id="groupflowmetrics"></a>`flowMetrics` **{warning-solid}** | [`GroupValueStreamAnalyticsFlowMetrics`](#groupvaluestreamanalyticsflowmetrics) | **Introduced** in GitLab 15.10. **Status**: Experiment. Flow metrics for value stream analytics. |
@@ -23781,6 +23845,10 @@ four standard [pagination arguments](#pagination-arguments):
 
 Find a single epic.
 
+DETAILS:
+**Deprecated** in GitLab 17.5.
+Replaced by work items.
+
 Returns [`Epic`](#epic).
 
 ###### Arguments
@@ -23815,6 +23883,10 @@ Returns [`Epic`](#epic).
 
 Find a single epic board.
 
+DETAILS:
+**Deprecated** in GitLab 17.5.
+Replaced by work items.
+
 Returns [`EpicBoard`](#epicboard).
 
 ###### Arguments
@@ -23826,6 +23898,10 @@ Returns [`EpicBoard`](#epicboard).
 ##### `Group.epics`
 
 Find epics.
+
+DETAILS:
+**Deprecated** in GitLab 17.5.
+Replaced by work items.
 
 Returns [`EpicConnection`](#epicconnection).
 
