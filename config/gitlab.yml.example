@@ -1453,7 +1453,8 @@ development:
 test:
   <<: *base
   openbao:
-    proxy_address: http://www.example.com
+    # This should match the listener address in `ee/spec/support/helpers/secrets_management/test_proxy.hcl`
+    proxy_address: http://127.0.0.1:9900
   object_store:
     enabled: false
   gravatar:
