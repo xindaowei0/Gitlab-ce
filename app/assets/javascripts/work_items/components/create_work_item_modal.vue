@@ -135,6 +135,14 @@ export default {
     hideModal() {
       this.$emit('hideModal');
       this.isVisible = false;
+      if (this.workItemTypes && this.workItemTypes[0]) {
+        setNewWorkItemCache(
+          this.fullPath,
+          this.workItemTypes[0]?.widgetDefinitions,
+          this.workItemTypeName,
+          this.workItemTypes[0]?.id,
+        );
+      }
     },
     showModal() {
       this.isVisible = true;
@@ -144,27 +152,11 @@ export default {
         action: {
           text: __('View details'),
           onClick: () => {
-            if (
-              !this.asDropdownItem &&
-              this.$router &&
-              this.$router.options.routes.some((route) => route.name === 'workItem')
-            ) {
-              this.$router.push({ name: 'workItem', params: { iid: workItem.iid } });
-            } else {
-              visitUrl(workItem.webUrl);
-            }
+            visitUrl(workItem.webUrl);
           },
         },
       });
       this.$emit('workItemCreated', workItem);
-      if (this.workItemTypes && this.workItemTypes[0]) {
-        setNewWorkItemCache(
-          this.fullPath,
-          this.workItemTypes[0]?.widgetDefinitions,
-          this.workItemTypeName,
-          this.workItemTypes[0]?.id,
-        );
-      }
       this.hideModal();
     },
   },
@@ -186,11 +178,11 @@ export default {
     </template>
     <gl-modal
       modal-id="create-work-item-modal"
-      modal-class="create-work-item-modal"
       :visible="isVisible"
       :title="newWorkItemText"
       size="lg"
       hide-footer
+      no-focus-on-show
       @hide="hideModal"
     >
       <create-work-item

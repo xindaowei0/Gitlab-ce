@@ -154,7 +154,7 @@ NOTE:
 The repository size limit includes repository files and LFS, but does not include artifacts, uploads,
 wiki, packages, or snippets. The repository size limit applies to both private and public projects.
 
-For details on manually purging files, see [reducing the repository size using Git](../../user/project/repository/repository_size.md#reduce-repository-size).
+For details on manually purging files, see [reducing the repository size using Git](../../user/project/repository/reducing_the_repo_size_using_git.md).
 
 ## Session duration
 
@@ -311,26 +311,6 @@ Once a lifetime for access tokens is set, GitLab:
   allowed lifetime. Three hours is given to allow administrators to change the allowed lifetime,
   or remove it, before revocation takes place.
 
-## User OAuth applications setting
-
-DETAILS:
-**Tier:** Free, Premium, Ultimate
-**Offering:** Self-managed
-
-Prerequisites:
-
-You must be an administrator.
-
-The **User OAuth applications** setting controls whether users can register applications to use GitLab as an OAuth provider. This setting affects user-owned OAuth application, but does not affect group-level OAuth applications.
-
-To toggle on or off the **User OAuth applications** setting:
-
-1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings > General**.
-1. Expand the **Account and limit** section.
-1. Select or clear the **User OAuth applications** checkbox.
-1. Select **Save changes**.
-
 ## Disable user profile name changes
 
 DETAILS:
@@ -349,7 +329,7 @@ To do this:
 NOTE:
 When this ability is disabled, GitLab administrators can still use the
 [**Admin** area](../../administration/admin_area.md#administering-users) or the
-[API](../../api/users.md#modify-a-user) to update usernames.
+[API](../../api/users.md#user-modification) to update usernames.
 
 ## Prevent users from creating organizations
 
@@ -487,4 +467,4 @@ Your push has been rejected, because this repository has exceeded its size limit
 To resolve this problem, either of these options helps in the short- to middle-term:
 
 - Increase the [repository size limit](#repository-size-limit).
-- [Reduce the repository size](../../user/project/repository/repository_size.md#reduce-repository-size).
+- [Reduce the repository size](../../user/project/repository/reducing_the_repo_size_using_git.md).

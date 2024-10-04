@@ -33,20 +33,6 @@ module AuthHelper
     Gitlab::Auth.omniauth_enabled?
   end
 
-  def enabled_button_based_providers_for_signup
-    if Gitlab.config.omniauth.allow_single_sign_on.is_a?(Array)
-      enabled_button_based_providers & Gitlab.config.omniauth.allow_single_sign_on
-    elsif Gitlab.config.omniauth.allow_single_sign_on
-      enabled_button_based_providers
-    else
-      []
-    end
-  end
-
-  def signup_button_based_providers_enabled?
-    omniauth_enabled? && enabled_button_based_providers_for_signup.any?
-  end
-
   def provider_has_custom_icon?(name)
     icon_for_provider(name.to_s)
   end
@@ -193,10 +179,10 @@ module AuthHelper
 
     if owner.is_a?(Group)
       group_link = link_to(owner.name, group_path(owner))
-      safe_format(_("%{group_link} added this OAuth application "), group_link: group_link)
+      _("%{group_link} added this OAuth application ").html_safe % { group_link: group_link }
     else
       user_link = link_to(owner.name, user_path(owner))
-      safe_format(_("%{user_link} added this OAuth application "), user_link: user_link)
+      _("%{user_link} added this OAuth application ").html_safe % { user_link: user_link }
     end
   end
 

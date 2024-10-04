@@ -346,8 +346,7 @@ export default {
     {
       key: 'size',
       label: I18N_SIZE,
-      thAlignRight: true,
-      thClass: 'gl-w-3/20',
+      thClass: 'gl-w-3/20 gl-text-right',
       tdClass: 'gl-text-right',
     },
     {
