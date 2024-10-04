@@ -84,7 +84,7 @@ module Gitlab
           service_request_check(login, password, project) ||
           build_access_token_check(login, password) ||
           lfs_token_check(login, password, project) ||
-          oauth_access_token_check(password) ||
+          oauth_access_token_check(password, project) ||
           personal_access_token_check(password, project) ||
           deploy_token_check(login, password, project) ||
           user_with_password_for_git(login, password) ||
@@ -224,11 +224,11 @@ module Gitlab
         Gitlab::Auth::Result.new(user, nil, :gitlab_or_ldap, full_authentication_abilities)
       end
 
-      def oauth_access_token_check(password)
+      def oauth_access_token_check(password, project = nil)
         if password.present?
           token = Doorkeeper::AccessToken.by_token(password)
 
-          if valid_oauth_token?(token)
+          if valid_oauth_token?(token, project)
             user = User.id_in(token.resource_owner_id).first
             return unless user && user.can_log_in_with_non_expired_password?
 
@@ -268,12 +268,21 @@ module Gitlab
         (user.project_bot? || user.service_account? || user.security_policy_bot?) && can_read_project?(user, project)
       end
 
-      def valid_oauth_token?(token)
-        token && token.accessible? && valid_scoped_token?(token, Doorkeeper.configuration.scopes)
+      def valid_oauth_token?(token, project = nil)
+        token && token.accessible? && valid_scoped_token?(token, Doorkeeper.configuration.scopes) && ai_access_enabled?(token, project)
       end
 
       def valid_scoped_token?(token, scopes)
         AccessTokenValidationService.new(token).include_any_scope?(scopes)
+      end
+
+      def ai_access_enabled?(token, project)
+        request_scopes = token&.scopes
+        if request_scopes && request_scopes.include?(::Gitlab::Auth::AI_WORKFLOW.to_s)
+          return project.project_setting.duo_features_enabled?
+        end
+
+        true
       end
 
       def abilities_for_scopes(scopes)

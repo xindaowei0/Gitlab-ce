@@ -430,6 +430,18 @@ RSpec.describe API::Notes, feature_category: :team_planning do
 
           expect(response).to have_gitlab_http_status(:created)
         end
+
+        context 'when duo_features_enabled settings is turned off' do
+          before do
+            project.project_setting.update!(duo_features_enabled: false)
+          end
+
+          it 'does not allows access' do
+            subject
+
+            expect(response).to have_gitlab_http_status(:forbidden)
+          end
+        end
       end
 
       context 'a get request returns a list of merge request notes' do
@@ -439,6 +451,18 @@ RSpec.describe API::Notes, feature_category: :team_planning do
           subject
 
           expect(response).to have_gitlab_http_status(:ok)
+        end
+
+        context 'when duo_features_enabled settings is turned off' do
+          before do
+            project.project_setting.update!(duo_features_enabled: false)
+          end
+
+          it 'does not allows access' do
+            subject
+
+            expect(response).to have_gitlab_http_status(:forbidden)
+          end
         end
       end
     end

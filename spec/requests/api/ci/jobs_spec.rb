@@ -673,6 +673,18 @@ RSpec.describe API::Ci::Jobs, feature_category: :continuous_integration do
 
           expect(response).to have_gitlab_http_status(:ok)
         end
+
+        context 'when duo_features_enabled settings is turned off' do
+          before do
+            project.project_setting.update!(duo_features_enabled: false)
+          end
+
+          it 'does not allows access' do
+            get api("/projects/#{project.id}/jobs/#{job.id}/trace", oauth_access_token: token)
+
+            expect(response).to have_gitlab_http_status(:forbidden)
+          end
+        end
       end
 
       context 'when log is in ObjectStorage' do

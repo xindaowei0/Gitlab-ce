@@ -151,6 +151,8 @@ module API
       return forbidden!("This project's CI/CD job token cannot be used to authenticate with the container registry of a different project.") unless authorized_project_scope?(project)
       return not_found!('Project') if project.nil?
 
+      return forbidden!("AI is disabled. Cannot access project information") if ai_access_disabled?(project)
+
       unless can?(current_user, read_project_ability, project)
         return unauthorized! if authenticate_non_public?
 
@@ -164,6 +166,15 @@ module API
       end
 
       project
+    end
+
+    def ai_access_disabled?(project)
+      request_scopes = access_token&.scopes
+      if request_scopes && request_scopes.include?(::Gitlab::Auth::AI_WORKFLOW.to_s)
+        return !project.project_setting.duo_features_enabled?
+      end
+
+      false
     end
 
     def read_project_ability

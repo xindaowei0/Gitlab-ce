@@ -393,6 +393,18 @@ RSpec.describe API::Ci::Pipelines, feature_category: :continuous_integration do
 
           expect(response).to have_gitlab_http_status(:ok)
         end
+
+        context 'when duo_features_enabled settings is turned off' do
+          before do
+            project.project_setting.update!(duo_features_enabled: false)
+          end
+
+          it 'does not allows access' do
+            get api("/projects/#{project.id}/pipelines/#{pipeline.id}/jobs", oauth_access_token: token), params: query
+
+            expect(response).to have_gitlab_http_status(:forbidden)
+          end
+        end
       end
 
       it 'returns correct values', :aggregate_failures do

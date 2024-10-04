@@ -630,6 +630,24 @@ RSpec.describe 'Git HTTP requests', feature_category: :source_code_management do
 
                   it_behaves_like 'pulls are allowed'
                   it_behaves_like 'pushes are allowed'
+
+                  context 'when duo_features_enabled settings is turned off' do
+                    before do
+                      project.project_setting.update!(duo_features_enabled: false)
+                    end
+
+                    it 'rejects pushes with 401 unauthorized' do
+                      push_get(path, **env)
+
+                      expect(response).to have_gitlab_http_status(:unauthorized)
+                    end
+
+                    it "rejects pulls with 401 unauthorized" do
+                      download(path, **env) do |response|
+                        expect(response).to have_gitlab_http_status(:unauthorized)
+                      end
+                    end
+                  end
                 end
 
                 context "when oauth token has api scope" do
