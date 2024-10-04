@@ -2,7 +2,7 @@ import { GlAlert } from '@gitlab/ui';
 import VueApollo from 'vue-apollo';
 import Vue from 'vue';
 import { cloneDeep } from 'lodash';
-import { mountExtended } from 'helpers/vue_test_utils_helper';
+import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import { captureException } from '~/ci/runner/sentry_utils';
 import NamespaceStorageApp from '~/usage_quotas/storage/components/namespace_storage_app.vue';
@@ -43,7 +43,7 @@ describe('NamespaceStorageApp', () => {
   const findNextButton = () => wrapper.findByTestId('nextButton');
 
   const createComponent = ({ provide = {} } = {}) => {
-    wrapper = mountExtended(NamespaceStorageApp, {
+    wrapper = shallowMountExtended(NamespaceStorageApp, {
       apolloProvider: createMockApollo([
         [getNamespaceStorageQuery, getNamespaceStorageHandler],
         [getProjectListStorageQuery, getProjectListStorageHandler],
@@ -51,6 +51,14 @@ describe('NamespaceStorageApp', () => {
       provide: {
         ...defaultNamespaceProvideValues,
         ...provide,
+      },
+      stubs: {
+        StorageUsageStatistics: true,
+        DependencyProxyUsage: true,
+        ContainerRegistryUsage: true,
+        SearchAndSortBar: true,
+        ProjectList: true,
+        GlAlert: true,
       },
     });
   };

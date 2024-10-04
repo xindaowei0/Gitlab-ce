@@ -8,7 +8,7 @@ import { GlDatepicker, GlFormCheckbox } from '@gitlab/ui';
 import originalOneReleaseForEditingQueryResponse from 'test_fixtures/graphql/releases/graphql/queries/one_release_for_editing.query.graphql.json';
 import { HTTP_STATUS_OK } from '~/lib/utils/http_status';
 import { convertOneReleaseGraphQLResponse } from '~/releases/util';
-import { mountExtended } from 'helpers/vue_test_utils_helper';
+import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import setWindowLocation from 'helpers/set_window_location_helper';
 import { TEST_HOST } from 'helpers/test_constants';
 import ReleaseEditNewApp from '~/releases/components/app_edit_new.vue';
@@ -103,10 +103,16 @@ describe('Release edit/new component', () => {
       ),
     );
 
-    wrapper = mountExtended(ReleaseEditNewApp, {
+    wrapper = shallowMountExtended(ReleaseEditNewApp, {
       store,
       provide: {
         glFeatures: featureFlags,
+      },
+      stubs: {
+        GlDatepicker: true,
+        GlFormCheckbox: true,
+        AssetLinksForm: true,
+        ConfirmDeleteModal: true,
       },
     });
 

@@ -1,5 +1,5 @@
 import { GlAlert, GlBadge, GlPagination, GlTabs, GlTab } from '@gitlab/ui';
-import { mount } from '@vue/test-utils';
+import { shallowMount } from '@vue/test-utils';
 import { nextTick } from 'vue';
 import Tracking from '~/tracking';
 import {
@@ -59,7 +59,7 @@ describe('AlertManagementEmptyState', () => {
   let wrapper;
 
   function mountComponent({ props = {} } = {}) {
-    wrapper = mount(PageWrapper, {
+    wrapper = shallowMount(PageWrapper, {
       provide: {
         projectPath: '/link',
       },
@@ -82,6 +82,14 @@ describe('AlertManagementEmptyState', () => {
         'header-actions': HeaderActionsSlot,
         title: TitleSlot,
         table: TableSlot,
+      },
+      stubs: {
+        GlAlert,
+        GlBadge,
+        GlPagination,
+        GlTabs,
+        GlTab,
+        FilteredSearchBar,
       },
     });
   }

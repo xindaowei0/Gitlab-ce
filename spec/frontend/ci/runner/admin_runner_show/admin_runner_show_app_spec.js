@@ -1,7 +1,7 @@
 import Vue from 'vue';
 import VueRouter from 'vue-router';
 import VueApollo from 'vue-apollo';
-import { mountExtended, shallowMountExtended } from 'helpers/vue_test_utils_helper';
+import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import { createAlert, VARIANT_SUCCESS } from '~/alert';
@@ -56,8 +56,8 @@ describe('AdminRunnerShowApp', () => {
     });
   };
 
-  const createComponent = ({ props = {}, mountFn = shallowMountExtended, ...options } = {}) => {
-    wrapper = mountFn(AdminRunnerShowApp, {
+  const createComponent = ({ props = {}, ...options } = {}) => {
+    wrapper = shallowMountExtended(AdminRunnerShowApp, {
       apolloProvider: createMockApollo([[runnerQuery, mockRunnerQuery]]),
       propsData: {
         runnerId: mockRunnerId,
@@ -78,7 +78,7 @@ describe('AdminRunnerShowApp', () => {
     beforeEach(async () => {
       mockRunnerQueryResult();
 
-      await createComponent({ mountFn: mountExtended });
+      await createComponent();
     });
 
     it('expect GraphQL ID to be requested', () => {
@@ -116,9 +116,7 @@ describe('AdminRunnerShowApp', () => {
 
     describe('when runner is deleted', () => {
       beforeEach(async () => {
-        await createComponent({
-          mountFn: mountExtended,
-        });
+        await createComponent();
       });
 
       it('redirects to the runner list page', () => {

@@ -1,4 +1,4 @@
-import { GlLoadingIcon, GlEmptyState, GlAlert, GlIntersectionObserver } from '@gitlab/ui';
+import { GlLoadingIcon, GlAlert, GlIntersectionObserver } from '@gitlab/ui';
 import { mount, shallowMount } from '@vue/test-utils';
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
@@ -10,8 +10,8 @@ import getAllJobsQuery from '~/ci/admin/jobs_table/graphql/queries/get_all_jobs.
 import getAllJobsCount from '~/ci/admin/jobs_table/graphql/queries/get_all_jobs_count.query.graphql';
 import getCancelableJobsQuery from '~/ci/admin/jobs_table/graphql/queries/get_cancelable_jobs_count.query.graphql';
 import AdminJobsTableApp from '~/ci/admin/jobs_table/admin_jobs_table_app.vue';
-import CancelJobs from '~/ci/admin/jobs_table/components/cancel_jobs.vue';
 import JobsTable from '~/ci/jobs_page/components/jobs_table.vue';
+import JobsTableEmptyState from '~/ci/jobs_page/components/jobs_table_empty_state.vue';
 import { createAlert } from '~/alert';
 import { TEST_HOST } from 'spec/test_constants';
 import JobsFilteredSearch from '~/ci/common/private/jobs_filtered_search/app.vue';
@@ -51,10 +51,9 @@ describe('Job table app', () => {
   const findSkeletonLoader = () => wrapper.findComponent(JobsSkeletonLoader);
   const findLoadingSpinner = () => wrapper.findComponent(GlLoadingIcon);
   const findTable = () => wrapper.findComponent(JobsTable);
-  const findEmptyState = () => wrapper.findComponent(GlEmptyState);
+  const findEmptyState = () => wrapper.findComponent(JobsTableEmptyState);
   const findAlert = () => wrapper.findComponent(GlAlert);
   const findTabs = () => wrapper.findComponent(JobsTableTabs);
-  const findCancelJobsButton = () => wrapper.findComponent(CancelJobs);
   const findFilteredSearch = () => wrapper.findComponent(JobsFilteredSearch);
 
   const mockSearchTokenRunnerType = {
@@ -277,7 +276,7 @@ describe('Job table app', () => {
 
       await waitForPromises();
 
-      expect(findCancelJobsButton().exists()).toBe(false);
+      expect(findTabs().props('showCancelJobsButton')).toBe(false);
     });
   });
 
@@ -287,7 +286,7 @@ describe('Job table app', () => {
 
       await waitForPromises();
 
-      expect(findCancelJobsButton().exists()).toBe(true);
+      expect(findTabs().props('showCancelJobsButton')).toBe(true);
     });
 
     it('should not display cancel all jobs button', async () => {
@@ -295,7 +294,7 @@ describe('Job table app', () => {
 
       await waitForPromises();
 
-      expect(findCancelJobsButton().exists()).toBe(false);
+      expect(findTabs().props('showCancelJobsButton')).toBe(false);
     });
   });
 
