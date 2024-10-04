@@ -13,7 +13,14 @@ module Gitlab
       KEY_OVERRIDES_PATH = Rails.root.join('lib/gitlab/usage_data_counters/total_counter_redis_key_overrides.yml')
 
       def increment(redis_counter_key, expiry: nil)
+        puts "increment(#{redis_counter_key}, expiry: #{expiry}) - batch_mode: #{!!@batch_mode}"
         legacy_redis_counter_key = legacy_key(redis_counter_key)
+
+        if @batch_mode
+          @batch_key_count[redis_counter_key] += 1
+          @batch_expires[redis_counter_key] = expiry
+          return
+        end
 
         Gitlab::Redis::SharedState.with do |redis|
           redis.incr(legacy_redis_counter_key)
@@ -26,6 +33,7 @@ module Gitlab
       end
 
       def increment_by(redis_counter_key, incr, expiry: nil)
+        puts "increment_by(#{redis_counter_key}, #{incr}, expiry: #{expiry})"
         legacy_redis_counter_key = legacy_key(redis_counter_key)
 
         Gitlab::Redis::SharedState.with do |redis|
@@ -41,6 +49,24 @@ module Gitlab
       def total_count(redis_counter_key)
         legacy_redis_counter_key = legacy_key(redis_counter_key)
         Gitlab::Redis::SharedState.with { |redis| redis.get(legacy_redis_counter_key).to_i }
+      end
+
+      def start_redis_batch
+        @batch_mode = true
+        @batch_key_count = Hash.new(0)
+        @batch_expires = {}
+      end
+
+      def flush_redis_batch
+        return unless @batch_mode
+
+        @batch_key_count.each do |redis_counter_key, count|
+          increment_by(redis_counter_key, count, expiry: @batch_expires[redis_counter_key])
+        end
+
+        @batch_key_count.clear
+        @batch_expires.clear
+        @batch_mode = false
       end
 
       private
