@@ -18,7 +18,7 @@ class Admin::ImpersonationTokensController < Admin::ApplicationController
 
     if @impersonation_token.save
       render json: { new_token: @impersonation_token.token,
-                     active_access_tokens: active_impersonation_tokens }, status: :ok
+                     active_access_tokens: active_impersonation_tokens, total: active_impersonation_tokens.length }, status: :ok
     else
       render json: { errors: @impersonation_token.errors.full_messages }, status: :unprocessable_entity
     end
