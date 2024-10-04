@@ -104,6 +104,7 @@ class Note < ApplicationRecord
   validates :noteable_id, presence: true, unless: [:for_commit?, :importing?]
   validates :commit_id, presence: true, if: :for_commit?
 
+  validate :ensure_noteable_type
   validate :ensure_noteable_can_have_confidential_note
   validate :ensure_note_type_can_be_confidential
   validate :ensure_confidentiality_not_changed, on: :update
@@ -820,6 +821,12 @@ class Note < ApplicationRecord
 
   ensure
     clear_memoization(:discussion)
+  end
+
+  def ensure_noteable_type
+    return unless noteable_type == ""
+
+    errors.add(:noteable_type, "is an zero-length string")
   end
 
   def ensure_noteable_can_have_confidential_note
