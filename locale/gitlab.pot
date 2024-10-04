@@ -33757,6 +33757,9 @@ msgstr ""
 msgid "Members|Search invited"
 msgstr ""
 
+msgid "Members|This instance has the approve role promotions feature enabled. An instance administrator will review these requests through the Admin area user management page. %{linkStart}Learn more%{linkEnd}."
+msgstr ""
+
 msgid "Members|User created"
 msgstr ""
 
