@@ -411,7 +411,9 @@ module Ci
     def short_sha
       return unless token
 
+      partition_prefix = partition_id_prefix_in_16_bit_encode
       start_index = authenticated_user_registration_type? ? CREATED_RUNNER_TOKEN_PREFIX.length : 0
+      start_index += partition_prefix.length if token[start_index..].start_with?(partition_prefix)
       token[start_index..start_index + RUNNER_SHORT_SHA_LENGTH]
     end
 
