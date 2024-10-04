@@ -181,18 +181,7 @@
 }
 
 .btn-blank {
-  padding: 0;
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-
-  &:hover,
-  &:active,
-  &:focus {
-    outline: 0;
-    background: transparent;
-    box-shadow: none;
-  }
+  @apply !gl-bg-transparent gl-border-none gl-rounded-none gl-p-0 !gl-outline-none !gl-shadow-none;
 }
 
 // All disabled buttons, regardless of color, type, etc
