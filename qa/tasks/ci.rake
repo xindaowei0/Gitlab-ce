@@ -51,6 +51,7 @@ namespace :ci do
     elsif tests && tests.split(' ').size > 15
       # When number of QA_TESTS exceeds threshold, set KNAPSACK_FILE_PATTERN for parallel execution
       files_pattern = "{#{tests.split(' ').join(',')}}"
+      tests = '' # Unset QA_TESTS when KNAPSACK_FILE_PATTERN is set
     end
 
     logger.info(" Files pattern for tests: #{files_pattern}")
@@ -67,6 +68,8 @@ namespace :ci do
       append_to_file(env_file, "QA_FRAMEWORK_CHANGES=true\n")
     elsif tests
       logger.info(" detected following specs to execute: '#{tests}'")
+    elsif files_pattern
+      logger.info(" detected following specs to execute in parallel: '#{files_pattern}'")
     else
       logger.info(" no specific specs to execute detected")
     end

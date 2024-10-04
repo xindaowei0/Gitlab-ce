@@ -20,6 +20,8 @@ module QA
           return ParallelRunner.run(run_args)
         end
 
+        Knapsack.logger.info("Tests allocated: #{allocator.node_tests}")
+        Knapsack.logger.info("KNAPSACK_TEST_FILE_PATTERN: #{ENV['KNAPSACK_TEST_FILE_PATTERN']}")
         status = RSpec::Core::Runner.run([*args, '--', *allocator.node_tests])
         yield status if block_given?
         status
