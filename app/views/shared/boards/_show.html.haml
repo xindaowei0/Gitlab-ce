@@ -15,5 +15,7 @@
 - page_title("#{board.name}", _("Boards"))
 - add_page_specific_style 'page_bundles/boards'
 - add_page_specific_style 'page_bundles/labels'
+= render_if_exists 'shared/dashboard/saml_reauth_notice',
+  groups_requiring_saml_reauth: user_groups_requiring_reauth
 
 #js-issuable-board-app{ data: board_data }

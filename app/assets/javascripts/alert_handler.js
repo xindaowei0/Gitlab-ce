@@ -4,6 +4,15 @@
 // https://gitlab.com/groups/gitlab-org/-/epics/4070
 import { __ } from '~/locale';
 
+const setAlertOffsetHeight = () => {
+  const alerts = [...document.querySelectorAll('.gl-alert')];
+  const totalAlertsHeight = alerts.reduce((acc, alert) => {
+    const alertHeight = alert.getBoundingClientRect().height;
+    return acc + alertHeight;
+  }, 0);
+  document.documentElement.style.setProperty('--alert-height', `${totalAlertsHeight}px`);
+};
+
 export default function initAlertHandler() {
   const DISMISSIBLE_SELECTORS = ['.gl-alert', '.gl-banner'];
   const DISMISS_LABEL = `[aria-label="${__('Dismiss')}"]`;
@@ -16,7 +25,12 @@ export default function initAlertHandler() {
       if (!button) {
         return;
       }
-      button.addEventListener('click', () => element.remove());
+      button.addEventListener('click', () => {
+        element.remove();
+        setAlertOffsetHeight();
+      });
     });
   });
+
+  setAlertOffsetHeight();
 }
