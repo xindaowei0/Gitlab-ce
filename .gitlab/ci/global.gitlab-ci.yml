@@ -387,12 +387,18 @@
     - name: elasticsearch:7.17.6
       command: ["elasticsearch", "-E", "discovery.type=single-node", "-E", "xpack.security.enabled=false", "-E", "cluster.routing.allocation.disk.threshold_enabled=false"]
 
+.custom-models-variables:
+  variables:
+    AI_GATEWAY_URL: http://ai-gateway:5052
+    LITELLM_PROXY_URL: http://litellm-proxy:4000
+
 .use-pg14-es7-ee:
   extends:
     - .use-pg14
     - .zoekt-variables
     - .ai-gateway-variables
     - .litellm-proxy-variables
+    - .custom-models-variables
   services:
     - !reference [.db-services-with-auto-explain, services]
     - !reference [.es7-services, services]
