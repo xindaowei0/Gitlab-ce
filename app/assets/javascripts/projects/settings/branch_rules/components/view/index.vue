@@ -15,7 +15,10 @@ import { helpPagePath } from '~/helpers/help_page_helper';
 import branchRulesQuery from 'ee_else_ce/projects/settings/branch_rules/queries/branch_rules_details.query.graphql';
 import { createAlert } from '~/alert';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
+import ApprovalRulesApp from 'ee/approvals/components/approval_rules_app.vue';
+import ProjectRules from 'ee/approvals/project_settings/project_rules.vue';
 import PageHeading from '~/vue_shared/components/page_heading.vue';
+import StatusChecks from 'ee/projects/settings/branch_rules/components/view/status_checks/status_checks.vue';
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
 import SettingsSection from '~/vue_shared/components/settings/settings_section.vue';
 import editBranchRuleMutation from 'ee_else_ce/projects/settings/branch_rules/mutations/edit_branch_rule.mutation.graphql';
@@ -58,8 +61,10 @@ export default {
   },
   editModalId: EDIT_RULE_MODAL_ID,
   components: {
+    ApprovalRulesApp,
     Protection,
     ProtectionToggle,
+    ProjectRules,
     GlSprintf,
     GlLink,
     GlLoadingIcon,
@@ -70,6 +75,7 @@ export default {
     PageHeading,
     CrudComponent,
     SettingsSection,
+    StatusChecks,
   },
   mixins: [glFeatureFlagsMixin()],
   inject: {
