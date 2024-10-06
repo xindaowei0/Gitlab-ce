@@ -1,7 +1,7 @@
 ---
-table_name: pm_epss
+table_name: cve_enrichment
 classes:
-- PackageMetadata::Epss
+- PackageMetadata::CveEnrichment
 feature_categories:
 - software_composition_analysis
 - container_scanning
