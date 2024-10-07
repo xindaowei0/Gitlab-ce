@@ -44,19 +44,30 @@ class Projects::CompareController < Projects::ApplicationController
   end
 
   def create
+    session[:straight] = compare_params[:straight].presence
+
     from_to_vars = {
       from: compare_params[:from].presence,
       to: compare_params[:to].presence,
-      from_project_id: compare_params[:from_project_id].presence,
-      straight: compare_params[:straight].presence
+      from_project_id: compare_params[:from_project_id].presence
     }
+
+    # if from_to_vars[:from].blank? || from_to_vars[:to].blank?
+    #   flash[:alert] = "You must select a Source and a Target revision"
+
+    #   redirect_to project_compare_index_path(source_project, from_to_vars)
+    # else
+    #   redirect_to project_compare_path(source_project, from_to_vars)
+    # end
 
     if from_to_vars[:from].blank? || from_to_vars[:to].blank?
       flash[:alert] = "You must select a Source and a Target revision"
 
       redirect_to project_compare_index_path(source_project, from_to_vars)
-    else
+    elsif session[:straight] == "true"
       redirect_to project_compare_path(source_project, from_to_vars)
+    else
+      redirect_to project_compare_three_path(source_project, from_to_vars)
     end
   end
 
@@ -121,7 +132,7 @@ class Projects::CompareController < Projects::ApplicationController
   end
 
   def straight
-    compare_params[:straight] == "true"
+    session[:straight] == "true" || compare_params[:straight] == "true"
   end
 
   def start_ref
