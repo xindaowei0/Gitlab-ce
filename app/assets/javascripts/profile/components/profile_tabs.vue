@@ -7,16 +7,14 @@ import { convertObjectPropsToCamelCase } from '~/lib/utils/common_utils';
 import { createAlert } from '~/alert';
 import { VISIBILITY_LEVEL_PUBLIC_STRING } from '~/visibility_level/constants';
 import OverviewTab from './overview_tab.vue';
-import ActivityTab from './activity_tab.vue';
 import GroupsTab from './groups_tab.vue';
 import ContributedProjectsTab from './contributed_projects_tab.vue';
-import PersonalProjectsTab from './personal_projects_tab.vue';
 import StarredProjectsTab from './starred_projects_tab.vue';
 import SnippetsTab from './snippets/snippets_tab.vue';
 import FollowersTab from './followers_tab.vue';
-import FollowingTab from './following_tab.vue';
 
 export default {
+  name: 'ProfileTabs',
   i18n: {
     personalProjectsErrorMessage: s__(
       'UserProfile|An error occurred loading the personal projects. Please refresh the page to try again.',
@@ -25,23 +23,16 @@ export default {
   components: {
     GlTabs,
     OverviewTab,
-    ActivityTab,
     GroupsTab,
     ContributedProjectsTab,
-    PersonalProjectsTab,
     StarredProjectsTab,
     SnippetsTab,
     FollowersTab,
-    FollowingTab,
   },
   tabs: [
     {
       key: 'overview',
       component: OverviewTab,
-    },
-    {
-      key: 'activity',
-      component: ActivityTab,
     },
     {
       key: 'groups',
@@ -50,10 +41,6 @@ export default {
     {
       key: 'contributedProjects',
       component: ContributedProjectsTab,
-    },
-    {
-      key: 'personalProjects',
-      component: PersonalProjectsTab,
     },
     {
       key: 'starredProjects',
@@ -66,10 +53,6 @@ export default {
     {
       key: 'followers',
       component: FollowersTab,
-    },
-    {
-      key: 'following',
-      component: FollowingTab,
     },
   ],
   inject: ['userId'],
@@ -106,7 +89,7 @@ export default {
 </script>
 
 <template>
-  <gl-tabs nav-class="gl-bg-gray-10" content-class="gl-bg-white gl-pt-5" align="center">
+  <gl-tabs nav-class="gl-bg-gray-10" content-class="gl-bg-white" align="center">
     <component
       :is="component"
       v-for="{ key, component } in $options.tabs"
