@@ -1,6 +1,6 @@
 ---
-stage: Data Stores
-group: Tenant Scale
+stage: Create
+group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
@@ -15,6 +15,7 @@ You can manage project [pull mirroring](../user/project/repository/mirror/pull.m
 ## Get a project's pull mirror details
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/354506) in GitLab 15.6.
+> - Extended response with `enabled`, `mirror_trigger_builds`, `only_mirror_protected_branches`, `mirror_overwrites_diverged_branches`, `mirror_branch_regex` in GitLab 17.5.
 
 Return the details of a project's [pull mirror](../user/project/repository/mirror/index.md).
 
@@ -44,7 +45,12 @@ Example response:
   "last_update_at": "2020-01-06T17:32:02.823Z",
   "last_update_started_at": "2020-01-06T17:31:55.864Z",
   "update_status": "finished",
-  "url": "https://*****:*****@gitlab.com/gitlab-org/security/gitlab.git"
+  "url": "https://*****:*****@gitlab.com/gitlab-org/security/gitlab.git",
+  "enabled": true,
+  "mirror_trigger_builds": true,
+  "only_mirror_protected_branches": null,
+  "mirror_overwrites_diverged_branches": false,
+  "mirror_branch_regex": null
 }
 ```
 
