@@ -24,6 +24,10 @@ export const TRACKING_ACTION_CLICK = 'search:filters:click';
 export const TRACKING_LABEL_APPLY = 'Apply Filters';
 export const TRACKING_LABEL_RESET = 'Reset Filters';
 
+export const ARCHIVED_TRACKING_NAMESPACE = 'search:archived:select';
+export const ARCHIVED_TRACKING_LABEL_CHECKBOX = 'checkbox';
+export const ARCHIVED_TRACKING_LABEL_CHECKBOX_LABEL = 'Include archived';
+
 export const SEARCH_TYPE_BASIC = 'basic';
 export const SEARCH_TYPE_ADVANCED = 'advanced';
 export const SEARCH_TYPE_ZOEKT = 'zoekt';
