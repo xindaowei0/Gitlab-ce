@@ -13,7 +13,6 @@ RSpec.describe Tooling::Danger::AiLogging, feature_category: :service_ping do
   let(:fake_danger) { DangerSpecHelper.fake_danger.include(described_class) }
   let(:fake_project_helper) { instance_double(Tooling::Danger::ProjectHelper) }
   let(:modified_files) { ['app/services/ai_service.rb'] }
-  let(:file_content) { '@logger = Gitlab::Llm::Logger.build; @logger.info("Some AI log")' }
 
   before do
     stub_const('Diff', Struct.new(:patch))
@@ -43,9 +42,19 @@ RSpec.describe Tooling::Danger::AiLogging, feature_category: :service_ping do
       end
     end
 
+    context 'when there are no AI logging issues but we are using same method name' do
+      let(:modified_files) { ['app/models/user.rb'] }
+      let(:file_content) { 'log_error("test")' }
+
+      it 'does not warn' do
+        expect(ai_logging).not_to receive(:warn)
+        check_ai_logging
+      end
+    end
+
     context 'when there are AI logging issues' do
       let(:modified_files) { ['app/services/ai_service.rb'] }
-      let(:file_content) { '@logger = Gitlab::Llm::Logger.build; @logger.info("Some AI log")' }
+      let(:file_content) { 'log_info(message: "Some AI log")' }
 
       it 'warns about non-compliant AI logging' do
         expect(ai_logging).to receive(:warn).with(Tooling::Danger::AiLogging::AI_LOGGING_WARNING)
@@ -54,11 +63,29 @@ RSpec.describe Tooling::Danger::AiLogging, feature_category: :service_ping do
         )
         check_ai_logging
       end
+
+      context 'when file content is multi-lined' do
+        let(:file_content) do
+          <<~TEXT
+            log_info(
+              message: "Some AI log"
+            )
+          TEXT
+        end
+
+        it 'warns about non-compliant AI logging' do
+          expect(ai_logging).to receive(:warn).with(Tooling::Danger::AiLogging::AI_LOGGING_WARNING)
+          expect(ai_logging).to receive(:markdown).with(
+            a_string_including(Tooling::Danger::AiLogging::AI_LOGGING_FILES_MESSAGE)
+          )
+          check_ai_logging
+        end
+      end
     end
 
     context 'when there is appropriate AI logging with expanded_ai_logging feature flag' do
       let(:modified_files) { ['app/services/ai_service.rb'] }
-      let(:file_content) { '@logger = Gitlab::Llm::Logger.build; @logger.info("Some AI log with expanded_ai_logging")' }
+      let(:file_content) { 'log_info(message: "Some AI log with expanded_ai_logging")' }
 
       it 'does not warn' do
         expect(ai_logging).not_to receive(:warn)

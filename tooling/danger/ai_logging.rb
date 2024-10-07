@@ -41,18 +41,16 @@ module Tooling
 
           content = helper.git.diff_for_file(file).patch
 
-          next unless check_logger_or_path(content, file)
+          next unless check_logger_or_path(content)
 
           !content.include?('expanded_ai_logging')
         end
       end
 
-      def check_logger_or_path(file_content, file_path)
-        logger_pattern = /@logger\s*=\s*Gitlab::Llm::Logger\.build/
-        info_or_error_pattern = /logger\.((?:info(?!_or_debug)|error))(.*)$/
+      def check_logger_or_path(file_content)
+        info_or_error_pattern = /log_(conditional_info|info|warn|error)\s*\(\s*message:/
 
-        (file_content.match?(logger_pattern) && file_content.match?(info_or_error_pattern)) ||
-          (file_path.include?("llm") && file_content.match?(info_or_error_pattern))
+        file_content.match?(info_or_error_pattern)
       end
     end
   end
