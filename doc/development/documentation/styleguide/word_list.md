@@ -1009,7 +1009,6 @@ the following are the names of GitLab Duo features:
 - GitLab Duo Merge Request Summary
 - GitLab Duo Product Analytics
 - GitLab Duo Root Cause Analysis
-- GitLab Duo Self-Hosted Models
 - GitLab Duo Test Generation
 - GitLab Duo Vulnerability Explanation
 - GitLab Duo Vulnerability Resolution
@@ -1621,16 +1620,14 @@ Instead of:
 
 Put the word **only** next to the word it modifies.
 
-In the following example, **only** modifies the noun **projects**.
-The meaning is that you can create one type of project--a private project.
-
 - You can create only private projects.
 
-In the following example, **only** modifies the verb **create**.
-The meaning is that you can't perform other actions,
-like deleting private projects, or adding users to them.
+In this example, **only** modifies the noun **projects**. The sentence means you can create one type of project--a private project.
 
 - You can only create private projects.
+
+In this example, **only** modifies the verb **create**. This sentence means that you can't perform other actions,
+like deleting private projects, or adding users to them.
 
 ## override
 
@@ -2004,16 +2001,6 @@ However, you can make an exception for **right-click** and **click-through demo*
 Use **self-hosted model** (lowercase) to refer to a language model that's hosted by a customer, rather than GitLab.
 
 The language model might be an LLM (large language model), but it might not be.
-
-## Self-Hosted Models
-
-Use title case for the **GitLab Duo Self-Hosted Models** feature.
-
-On first mention on a page, use **GitLab Duo Self-Hosted Models**.
-Thereafter, use **Self-Hosted Models** by itself.
-
-This phrase applies when specifically referring to the feature name only.
-If you're writing about [self-hosted models](#self-hosted-model), no need to use title case.
 
 ## self-managed
 

@@ -1,6 +1,6 @@
 ---
 stage: Monitor
-group: Platform Insights
+group: Observability
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 description: "Documentation for developers interested in contributing features or bugfixes for GitLab Observability."
 ---
@@ -122,8 +122,8 @@ For GDK and Docker to communicate you may need to set up a [loopback interface](
 
 ### Run GDK with mocked Observability data
 
-Apply the following [patch](https://gitlab.com/gitlab-org/opstrace/opstrace/-/snippets/3747939) to override Observability API calls with local mocks:
+Apply the following [patch](https://gitlab.com/gitlab-org/opstrace/opstrace/-/snippets/3744171) to override Observability API calls with local mocks:
 
 ```shell
-git apply < <(curl --silent "https://gitlab.com/gitlab-org/opstrace/opstrace/-/snippets/3747939/raw/main/mock.patch")
+git apply < <(curl --silent "https://gitlab.com/gitlab-org/opstrace/opstrace/-/snippets/3744171/raw/main/mock.patch")
 ```

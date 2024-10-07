@@ -3,12 +3,7 @@
 require 'spec_helper'
 require Rails.root.join('ee', 'spec', 'db', 'schema_support') if Gitlab.ee?
 
-RSpec.describe 'Database schema',
-  # These skip a bit of unnecessary setup for each spec invocation,
-  # and there are thousands of specs in this file. In total, this improves runtime by roughly 30%
-  :do_not_mock_admin_mode_setting, :do_not_stub_snowplow_by_default,
-  stackprof: { interval: 101000 },
-  feature_category: :database do
+RSpec.describe 'Database schema', feature_category: :database do
   prepend_mod_with('DB::SchemaSupport')
 
   let(:tables) { connection.tables }
@@ -82,7 +77,6 @@ RSpec.describe 'Database schema',
     ci_builds: %w[project_id runner_id user_id erased_by_id trigger_request_id partition_id auto_canceled_by_partition_id execution_config_id upstream_pipeline_partition_id],
     ci_builds_metadata: %w[partition_id project_id build_id],
     ci_build_needs: %w[project_id],
-    ci_builds_runner_session: %w[project_id],
     ci_daily_build_group_report_results: %w[partition_id],
     ci_deleted_objects: %w[project_id],
     ci_job_artifacts: %w[partition_id project_id job_id],
@@ -92,15 +86,10 @@ RSpec.describe 'Database schema',
     ci_pipelines_config: %w[partition_id],
     ci_pipeline_messages: %w[partition_id],
     ci_pipeline_metadata: %w[partition_id],
-    ci_pipeline_schedule_variables: %w[project_id],
     ci_pipeline_variables: %w[partition_id pipeline_id project_id],
     ci_pipelines: %w[partition_id auto_canceled_by_partition_id],
-    ci_secure_file_states: %w[project_id],
-    ci_unit_test_failures: %w[project_id],
-    ci_resources: %w[project_id],
     p_ci_pipelines: %w[partition_id auto_canceled_by_partition_id auto_canceled_by_id],
     p_ci_runner_machine_builds: %w[project_id],
-    ci_runners: %w[sharding_key_id], # This value is meant to populate the partitioned table, no other usage
     ci_runner_projects: %w[runner_id],
     ci_sources_pipelines: %w[partition_id source_partition_id source_job_id],
     ci_sources_projects: %w[partition_id],
@@ -127,7 +116,7 @@ RSpec.describe 'Database schema',
     gitlab_subscription_histories: %w[gitlab_subscription_id hosted_plan_id namespace_id],
     identities: %w[user_id],
     import_failures: %w[project_id],
-    issues: %w[last_edited_by_id state_id correct_work_item_type_id], # correct_work_item_type_id is a temp column
+    issues: %w[last_edited_by_id state_id],
     issue_emails: %w[email_message_id],
     jira_tracker_data: %w[jira_issue_transition_id],
     keys: %w[user_id],
@@ -193,6 +182,7 @@ RSpec.describe 'Database schema',
     vulnerability_identifiers: %w[external_id],
     vulnerability_occurrence_identifiers: %w[project_id],
     vulnerability_scanners: %w[external_id],
+    vulnerability_state_transitions: %w[state_changed_at_pipeline_id],
     security_scans: %w[pipeline_id project_id], # foreign key is not added as ci_pipeline table will be moved into different db soon
     dependency_list_exports: %w[pipeline_id], # foreign key is not added as ci_pipeline table is in different db
     vulnerability_reads: %w[cluster_agent_id namespace_id], # namespace_id is a denormalization of `project.namespace`
@@ -214,8 +204,7 @@ RSpec.describe 'Database schema',
     software_license_policies: %w[approval_policy_rule_id],
     ai_testing_terms_acceptances: %w[user_id], # testing terms only have 1 entry, and if the user is deleted the record should remain
     namespace_settings: %w[early_access_program_joined_by_id], # isn't used inside product itself. Only through Snowflake
-    workspaces_agent_config_versions: %w[item_id], # polymorphic associations
-    work_item_types: %w[correct_id] # temporary column that is not a foreign key
+    workspaces_agent_config_versions: %w[item_id] # polymorphic associations
   }.with_indifferent_access.freeze
 
   context 'for table' do
@@ -402,7 +391,7 @@ RSpec.describe 'Database schema',
   end
 
   context 'existence of Postgres schemas' do
-    let_it_be(:schemas) do
+    def get_schemas
       sql = <<~SQL
         SELECT schema_name FROM
         information_schema.schemata
@@ -417,17 +406,17 @@ RSpec.describe 'Database schema',
     end
 
     it 'we have a public schema' do
-      expect(schemas).to include('public')
+      expect(get_schemas).to include('public')
     end
 
     Gitlab::Database::EXTRA_SCHEMAS.each do |schema|
       it "we have a '#{schema}' schema'" do
-        expect(schemas).to include(schema.to_s)
+        expect(get_schemas).to include(schema.to_s)
       end
     end
 
     it 'we do not have unexpected schemas' do
-      expect(schemas.size).to eq(Gitlab::Database::EXTRA_SCHEMAS.size + 1)
+      expect(get_schemas.size).to eq(Gitlab::Database::EXTRA_SCHEMAS.size + 1)
     end
   end
 

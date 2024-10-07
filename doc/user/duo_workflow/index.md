@@ -9,7 +9,6 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 DETAILS:
 **Offering:** GitLab.com
 **Status:** Experiment
-**Tier:** Ultimate
 
 > - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/14153) in GitLab 17.4 [with a flag](../../administration/feature_flags.md) named `duo_workflow`. Enabled for GitLab team members only. This feature is an [experiment](../../policy/experiment-beta-support.md).
 
@@ -23,16 +22,8 @@ Automate tasks and help increase productivity in your development workflow by us
 GitLab Duo Workflow, as part of your IDE, takes the information you provide
 and uses AI to walk you through an implementation plan.
 
-GitLab Duo Workflow supports a wide variety of use cases. Here are a few examples:
-
-- Bootstrapping a new project
-- Writing tests
-- Fixing a failed pipeline
-- Implementing a proof of concept for an existing issue
-- Commenting on a Merge Request with suggestions
-- Optimize GitLab CI
-
-These are examples of known GitLab Duo Workflow that have successfully executed, but it can be used for many more use cases.
+For the first release, there is only one supported Workflow: write or update code to fix a broken pipeline on a merge request.
+You can do this from VS Code or by running a cURL command.
 
 ## Prerequisites
 
@@ -59,9 +50,7 @@ Before you can use GitLab Duo Workflow in VS Code:
 
 To use GitLab Duo Workflow:
 
-1. In VS Code, open the GitLab project.
-   - The namespace must have an **Ultimate** subscription.
-   - You must check out the branch for the code you would like to change.
+1. In VS Code, open the GitLab project and check out the branch for the code you would like to change.
 1. Access the Command Palette:
    - On Mac: <kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd>
    - On Windows and Linux: <kbd>Ctrl</kbd> + <kbd>P</kbd>.
@@ -79,15 +68,15 @@ Instead of running GitLab Workflow in VS Code, you can use a cURL command. See
 1. Start GitLab Workflow in a CI/CD pipeline by using the following cURL request.
 
    ```shell
-   curl POST --verbose \
-      --header "Authorization: Bearer $YOUR_GITLAB_PAT" \
-      --header "Content-Type: application/json" \
-      --data '{
-         "project_id": "$PROJECT_ID_FOR_RUNNING_WORKFLOW_AGAINST",
-         "start_workflow": true,
-         "goal": "Fix the pipeline for merge request X in project Y."
-      }' \
-      --location 'https://gitlab.com/api/v4/ai/duo_workflows/workflows'
+        curl POST --verbose \
+        --header 'Authorization: Bearer $YOUR_GITLAB_PAT' \
+        --header 'Content-Type: application/json' \
+        --data '{
+            "project_id": "$PROJECT_ID_FOR_RUNNING_WORKFLOW_AGAINST",
+            "start_workflow": true,
+            "goal": "Fix the pipeline for merge request X in project Y."
+        }' \
+        --location 'https://gitlab.com/api/v4/ai/duo_workflows/workflows'
     ```
 
 The response should be the pipeline ID. To view the pipeline execution, go to:
@@ -114,6 +103,9 @@ In addition, Duo Workflow has read-only access to:
 Duo Workflow has the following limitations:
 
 - No copy and paste functionality. For details, see [issue 380](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/issues/380).
+- Execution steps not displayed in UI.
+- Cannot push changes automatically.
+- Manual entry of merge request and project IDs required.
 - No theme support.
 - Project-specific workflow execution only.
 

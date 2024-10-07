@@ -10,8 +10,9 @@ DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-You can [manage your account](../user/profile/index.md) and
-[manage other users](../user/profile/account/create_accounts.md) by using the REST API.
+This documentation has information on API calls, parameters and responses for the Users API.
+
+For information on user activities that update the user event timestamps, see [get user activities](#get-user-activities).
 
 ## List users
 
@@ -547,7 +548,196 @@ You can include the user's [custom attributes](custom_attributes.md) in the resp
 GET /users/:id?with_custom_attributes=true
 ```
 
-## Get the current user
+## Create a user
+
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed, GitLab Dedicated
+
+> - Ability to create an auditor user was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/366404) in GitLab 15.3.
+
+Create a user.
+
+Prerequisites:
+
+- You must be an administrator.
+
+When you create a user, you must specify at least one of the following:
+
+- `password`
+- `reset_password`
+- `force_random_password`
+
+If `reset_password` and `force_random_password` are both `false`, then `password` is required.
+
+`force_random_password` and `reset_password` take priority over `password`. Also, `reset_password` and
+`force_random_password` can be used together.
+
+NOTE:
+`private_profile` defaults to the value of the
+[Set profiles of new users to private by default](../administration/settings/account_and_limit_settings.md#set-profiles-of-new-users-to-private-by-default) setting.
+`bio` defaults to `""` instead of `null`.
+
+```plaintext
+POST /users
+```
+
+Supported attributes:
+
+| Attribute                            | Required | Description |
+|:-------------------------------------|:---------|:------------|
+| `admin`                              | No       | User is an administrator. Valid values are `true` or `false`. Defaults to false. |
+| `auditor`                            | No       | User is an auditor. Valid values are `true` or `false`. Defaults to false. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/366404) in GitLab 15.3. Premium and Ultimate only. |
+| `avatar`                             | No       | Image file for user's avatar |
+| `bio`                                | No       | User's biography |
+| `can_create_group`                   | No       | User can create top-level groups - true or false |
+| `color_scheme_id`                    | No       | User's color scheme for the file viewer (for more information, see the [user preference documentation](../user/profile/preferences.md#change-the-syntax-highlighting-theme)) |
+| `commit_email`                       | No       | User's commit email address |
+| `email`                              | Yes      | Email       |
+| `extern_uid`                         | No       | External UID |
+| `external`                           | No       | Flags the user as external - true or false (default) |
+| `extra_shared_runners_minutes_limit` | No       | Can be set by administrators only. Additional compute minutes for this user. Premium and Ultimate only. |
+| `force_random_password`              | No       | Set user password to a random value - true or false (default) |
+| `group_id_for_saml`                  | No       | ID of group where SAML has been configured |
+| `linkedin`                           | No       | LinkedIn    |
+| `location`                           | No       | User's location |
+| `name`                               | Yes      | Name        |
+| `note`                               | No       | Administrator notes for this user |
+| `organization`                       | No       | Organization name |
+| `password`                           | No       | Password    |
+| `private_profile`                    | No       | User's profile is private - true or false. The default value is determined by [this](../administration/settings/account_and_limit_settings.md#set-profiles-of-new-users-to-private-by-default) setting. |
+| `projects_limit`                     | No       | Number of projects user can create |
+| `pronouns`                           | No       | User's pronouns |
+| `provider`                           | No       | External provider name |
+| `public_email`                       | No       | User's public email address |
+| `reset_password`                     | No       | Send user password reset link - true or false(default) |
+| `shared_runners_minutes_limit`       | No       | Can be set by administrators only. Maximum number of monthly compute minutes for this user. Can be `nil` (default; inherit system default), `0` (unlimited), or `> 0`. Premium and Ultimate only. |
+| `skip_confirmation`                  | No       | Skip confirmation - true or false (default) |
+| `skype`                              | No       | Skype ID    |
+| `theme_id`                           | No       | GitLab theme for the user (for more information, see the [user preference documentation](../user/profile/preferences.md#change-the-color-theme) for more information) |
+| `twitter`                            | No       | X (formerly Twitter) account |
+| `discord`                            | No       | Discord account |
+| `username`                           | Yes      | Username    |
+| `view_diffs_file_by_file`            | No       | Flag indicating the user sees only one file diff per page |
+| `website_url`                        | No       | Website URL |
+
+## Modify a user
+
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed, GitLab Dedicated
+
+> - Ability to modify an auditor user was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/366404) in GitLab 15.3.
+
+Modify an existing user.
+
+Prerequisites:
+
+- You must be an administrator.
+
+The `email` field is the user's primary email address. You can only change this field to an already-added secondary
+email address for that user. To add more email addresses to the same user, use the [add email endpoint](#add-an-email-address).
+
+```plaintext
+PUT /users/:id
+```
+
+Supported attributes:
+
+| Attribute                            | Required | Description |
+|:-------------------------------------|:---------|:------------|
+| `admin`                              | No       | User is an administrator. Valid values are `true` or `false`. Defaults to false. |
+| `auditor`                            | No       | User is an auditor. Valid values are `true` or `false`. Defaults to false. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/366404) in GitLab 15.3.(default) Premium and Ultimate only. |
+| `avatar`                             | No       | Image file for user's avatar |
+| `bio`                                | No       | User's biography |
+| `can_create_group`                   | No       | User can create groups - true or false |
+| `color_scheme_id`                    | No       | User's color scheme for the file viewer (for more information, see the [user preference documentation](../user/profile/preferences.md#change-the-syntax-highlighting-theme) for more information) |
+| `commit_email`                       | No       | User's commit email. Set to `_private` to use the private commit email. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/375148) in GitLab 15.5. |
+| `email`                              | No       | Email       |
+| `extern_uid`                         | No       | External UID |
+| `external`                           | No       | Flags the user as external - true or false (default) |
+| `extra_shared_runners_minutes_limit` | No       | Can be set by administrators only. Additional compute minutes for this user. Premium and Ultimate only. |
+| `group_id_for_saml`                  | No       | ID of group where SAML has been configured |
+| `id`                                 | Yes      | ID of the user |
+| `linkedin`                           | No       | LinkedIn    |
+| `location`                           | No       | User's location |
+| `name`                               | No       | Name        |
+| `note`                               | No       | Administration notes for this user |
+| `organization`                       | No       | Organization name |
+| `password`                           | No       | Password    |
+| `private_profile`                    | No       | User's profile is private - true or false. |
+| `projects_limit`                     | No       | Limit projects each user can create |
+| `pronouns`                           | No       | Pronouns    |
+| `provider`                           | No       | External provider name |
+| `public_email`                       | No       | Public email of the user (must be already verified) |
+| `shared_runners_minutes_limit`       | No       | Can be set by administrators only. Maximum number of monthly compute minutes for this user. Can be `nil` (default; inherit system default), `0` (unlimited) or `> 0`. Premium and Ultimate only. |
+| `skip_reconfirmation`                | No       | Skip reconfirmation - true or false (default) |
+| `skype`                              | No       | Skype ID    |
+| `theme_id`                           | No       | GitLab theme for the user (for more information, see the [user preference documentation](../user/profile/preferences.md#change-the-color-theme) for more information) |
+| `twitter`                            | No       | X (formerly Twitter) account |
+| `discord`                            | No       | Discord account |
+| `username`                           | No       | Username    |
+| `view_diffs_file_by_file`            | No       | Flag indicating the user sees only one file diff per page |
+| `website_url`                        | No       | Website URL |
+
+If you update a user's password, they are forced to change it when they next sign in.
+
+Returns a `404` error, even in cases where a `409` (Conflict) would be more appropriate.
+For example, when renaming the email address to an existing one.
+
+## Delete authentication identity from a user
+
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed, GitLab Dedicated
+
+Delete a user's authentication identity using the provider name associated with that identity.
+
+Prerequisites:
+
+- You must be an administrator.
+
+```plaintext
+DELETE /users/:id/identities/:provider
+```
+
+Supported attributes:
+
+| Attribute  | Type    | Required | Description |
+|:-----------|:--------|:---------|:------------|
+| `id`       | integer | yes      | ID of a user |
+| `provider` | string  | yes      | External provider name |
+
+## Delete a user
+
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed, GitLab Dedicated
+
+Delete a user.
+
+Prerequisites:
+
+- You must be an administrator.
+
+Returns:
+
+- `204 No Content` status code if the operation was successful.
+- `404` if the resource was not found.
+- `409` if the user cannot be soft deleted.
+
+```plaintext
+DELETE /users/:id
+```
+
+Supported attributes:
+
+| Attribute     | Type    | Required | Description |
+|:--------------|:--------|:---------|:------------|
+| `id`          | integer | yes      | ID of a user |
+| `hard_delete` | boolean | no       | If true, contributions that would usually be [moved to Ghost User](../user/profile/account/delete_account.md#associated-records) are deleted instead, as well as groups owned solely by this user. |
+
+## List the current user
 
 Get the current user.
 
@@ -690,179 +880,9 @@ parameters:
 - `provisioned_by_group_id`
 - `using_license_seat`
 
-## Create a user
+## Get user status
 
-DETAILS:
-**Tier:** Free, Premium, Ultimate
-**Offering:** Self-managed, GitLab Dedicated
-
-> - Ability to create an auditor user was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/366404) in GitLab 15.3.
-
-Create a user.
-
-Prerequisites:
-
-- You must be an administrator.
-
-When you create a user, you must specify at least one of the following:
-
-- `password`
-- `reset_password`
-- `force_random_password`
-
-If `reset_password` and `force_random_password` are both `false`, then `password` is required.
-
-`force_random_password` and `reset_password` take priority over `password`. Also, `reset_password` and
-`force_random_password` can be used together.
-
-NOTE:
-`private_profile` defaults to the value of the
-[Set profiles of new users to private by default](../administration/settings/account_and_limit_settings.md#set-profiles-of-new-users-to-private-by-default) setting.
-`bio` defaults to `""` instead of `null`.
-
-```plaintext
-POST /users
-```
-
-Supported attributes:
-
-| Attribute                            | Required | Description |
-|:-------------------------------------|:---------|:------------|
-| `admin`                              | No       | User is an administrator. Valid values are `true` or `false`. Defaults to false. |
-| `auditor`                            | No       | User is an auditor. Valid values are `true` or `false`. Defaults to false. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/366404) in GitLab 15.3. Premium and Ultimate only. |
-| `avatar`                             | No       | Image file for user's avatar |
-| `bio`                                | No       | User's biography |
-| `can_create_group`                   | No       | User can create top-level groups - true or false |
-| `color_scheme_id`                    | No       | User's color scheme for the file viewer (for more information, see the [user preference documentation](../user/profile/preferences.md#change-the-syntax-highlighting-theme)) |
-| `commit_email`                       | No       | User's commit email address |
-| `email`                              | Yes      | Email       |
-| `extern_uid`                         | No       | External UID |
-| `external`                           | No       | Flags the user as external - true or false (default) |
-| `extra_shared_runners_minutes_limit` | No       | Can be set by administrators only. Additional compute minutes for this user. Premium and Ultimate only. |
-| `force_random_password`              | No       | Set user password to a random value - true or false (default) |
-| `group_id_for_saml`                  | No       | ID of group where SAML has been configured |
-| `linkedin`                           | No       | LinkedIn    |
-| `location`                           | No       | User's location |
-| `name`                               | Yes      | Name        |
-| `note`                               | No       | Administrator notes for this user |
-| `organization`                       | No       | Organization name |
-| `password`                           | No       | Password    |
-| `private_profile`                    | No       | User's profile is private - true or false. The default value is determined by [a setting](../administration/settings/account_and_limit_settings.md#set-profiles-of-new-users-to-private-by-default). |
-| `projects_limit`                     | No       | Number of projects user can create |
-| `pronouns`                           | No       | User's pronouns |
-| `provider`                           | No       | External provider name |
-| `public_email`                       | No       | User's public email address |
-| `reset_password`                     | No       | Send user password reset link - true or false(default) |
-| `shared_runners_minutes_limit`       | No       | Can be set by administrators only. Maximum number of monthly compute minutes for this user. Can be `nil` (default; inherit system default), `0` (unlimited), or `> 0`. Premium and Ultimate only. |
-| `skip_confirmation`                  | No       | Skip confirmation - true or false (default) |
-| `skype`                              | No       | Skype ID    |
-| `theme_id`                           | No       | GitLab theme for the user (for more information, see the [user preference documentation](../user/profile/preferences.md#change-the-color-theme) for more information) |
-| `twitter`                            | No       | X (formerly Twitter) account |
-| `discord`                            | No       | Discord account |
-| `username`                           | Yes      | Username    |
-| `view_diffs_file_by_file`            | No       | Flag indicating the user sees only one file diff per page |
-| `website_url`                        | No       | Website URL |
-
-## Modify a user
-
-DETAILS:
-**Tier:** Free, Premium, Ultimate
-**Offering:** Self-managed, GitLab Dedicated
-
-> - Ability to modify an auditor user was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/366404) in GitLab 15.3.
-
-Modify an existing user.
-
-Prerequisites:
-
-- You must be an administrator.
-
-The `email` field is the user's primary email address. You can only change this field to an already-added secondary
-email address for that user. To add more email addresses to the same user, use the [add email endpoint](user_email_addresses.md#add-an-email-address).
-
-```plaintext
-PUT /users/:id
-```
-
-Supported attributes:
-
-| Attribute                            | Required | Description |
-|:-------------------------------------|:---------|:------------|
-| `admin`                              | No       | User is an administrator. Valid values are `true` or `false`. Defaults to false. |
-| `auditor`                            | No       | User is an auditor. Valid values are `true` or `false`. Defaults to false. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/366404) in GitLab 15.3.(default) Premium and Ultimate only. |
-| `avatar`                             | No       | Image file for user's avatar |
-| `bio`                                | No       | User's biography |
-| `can_create_group`                   | No       | User can create groups - true or false |
-| `color_scheme_id`                    | No       | User's color scheme for the file viewer (for more information, see the [user preference documentation](../user/profile/preferences.md#change-the-syntax-highlighting-theme) for more information) |
-| `commit_email`                       | No       | User's commit email. Set to `_private` to use the private commit email. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/375148) in GitLab 15.5. |
-| `email`                              | No       | Email       |
-| `extern_uid`                         | No       | External UID |
-| `external`                           | No       | Flags the user as external - true or false (default) |
-| `extra_shared_runners_minutes_limit` | No       | Can be set by administrators only. Additional compute minutes for this user. Premium and Ultimate only. |
-| `group_id_for_saml`                  | No       | ID of group where SAML has been configured |
-| `id`                                 | Yes      | ID of the user |
-| `linkedin`                           | No       | LinkedIn    |
-| `location`                           | No       | User's location |
-| `name`                               | No       | Name        |
-| `note`                               | No       | Administration notes for this user |
-| `organization`                       | No       | Organization name |
-| `password`                           | No       | Password    |
-| `private_profile`                    | No       | User's profile is private - true or false. |
-| `projects_limit`                     | No       | Limit projects each user can create |
-| `pronouns`                           | No       | Pronouns    |
-| `provider`                           | No       | External provider name |
-| `public_email`                       | No       | Public email of the user (must be already verified) |
-| `shared_runners_minutes_limit`       | No       | Can be set by administrators only. Maximum number of monthly compute minutes for this user. Can be `nil` (default; inherit system default), `0` (unlimited) or `> 0`. Premium and Ultimate only. |
-| `skip_reconfirmation`                | No       | Skip reconfirmation - true or false (default) |
-| `skype`                              | No       | Skype ID    |
-| `theme_id`                           | No       | GitLab theme for the user (for more information, see the [user preference documentation](../user/profile/preferences.md#change-the-color-theme) for more information) |
-| `twitter`                            | No       | X (formerly Twitter) account |
-| `discord`                            | No       | Discord account |
-| `username`                           | No       | Username    |
-| `view_diffs_file_by_file`            | No       | Flag indicating the user sees only one file diff per page |
-| `website_url`                        | No       | Website URL |
-
-If you update a user's password, they are forced to change it when they next sign in.
-
-Returns a `404` error, even in cases where a `409` (Conflict) would be more appropriate.
-For example, when renaming the email address to an existing one.
-
-## Delete a user
-
-DETAILS:
-**Tier:** Free, Premium, Ultimate
-**Offering:** Self-managed, GitLab Dedicated
-
-Delete a user.
-
-Prerequisites:
-
-- You must be an administrator.
-
-Returns:
-
-- `204 No Content` status code if the operation was successful.
-- `404` if the resource was not found.
-- `409` if the user cannot be soft deleted.
-
-```plaintext
-DELETE /users/:id
-```
-
-Supported attributes:
-
-| Attribute     | Type    | Required | Description |
-|:--------------|:--------|:---------|:------------|
-| `id`          | integer | yes      | ID of a user |
-| `hard_delete` | boolean | no       | If true, contributions that would usually be [moved to Ghost User](../user/profile/account/delete_account.md#associated-records) are deleted instead, and also groups owned solely by this user. |
-
-## Get your user status
-
-Get your user status.
-
-Prerequisites:
-
-- You must be authenticated.
+Get the status of the authenticated user.
 
 ```plaintext
 GET /user/status
@@ -918,13 +938,9 @@ Example response:
 }
 ```
 
-## Set your user status
+## Set user status
 
-Set your user status.
-
-Prerequisites:
-
-- You must be authenticated.
+Set the status of the current user.
 
 ```plaintext
 PUT /user/status
@@ -939,10 +955,10 @@ Supported attributes:
 | `message`            | string | no       | Message to set as a status. It can also contain emoji codes. Cannot exceed 100 characters. |
 | `clear_status_after` | string | no       | Automatically clean up the status after a given time interval, allowed values: `30_minutes`, `3_hours`, `8_hours`, `1_day`, `3_days`, `7_days`, `30_days` |
 
-Difference between `PUT` and `PATCH`:
+Difference between `PUT` and `PATCH`
 
-- When using `PUT` any parameters that are not passed are set to `null` and therefore cleared.
-- When using `PATCH` any parameters that are not passed are ignored. Explicitly pass `null` to clear a field.
+When using `PUT` any parameters that are not passed are set to `null` and therefore cleared. When using `PATCH` any
+parameters that are not passed are ignored. Explicitly pass `null` to clear a field.
 
 Example request:
 
@@ -962,13 +978,9 @@ Example response:
 }
 ```
 
-## Get your user preferences
+## Get user preferences
 
-Get your user preferences.
-
-Prerequisites:
-
-- You must be authenticated.
+Get a list of the authenticated user's preferences.
 
 ```plaintext
 GET /user/preferences
@@ -986,13 +998,9 @@ Example response:
 }
 ```
 
-## Update your user preferences
+## User preference modification
 
-Update your user preferences.
-
-Prerequisites:
-
-- You must be authenticated.
+Update the current user's preferences.
 
 ```plaintext
 PUT /user/preferences
@@ -1016,59 +1024,105 @@ Supported attributes:
 | `show_whitespace_in_diffs`       | Yes      | Flag indicating the user sees whitespace changes in diffs. |
 | `pass_user_identities_to_ci_jwt` | Yes      | Flag indicating the user passes their external identities as CI information. This attribute does not contain enough information to identify or authorize the user in an external system. The attribute is internal to GitLab, and must not be passed to third-party services. For more information and examples, see [Token Payload](../ci/secrets/id_token_authentication.md#token-payload). |
 
-## Upload an avatar for yourself
+## User follow
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/148130) in GitLab 17.0.
+You can [follow and unfollow a user](../user/profile/index.md#follow-users) by using the REST API. You can also get the
+details of who a user is following, and who is following them.
 
-Upload an avatar for yourself.
+### Follow and unfollow a user
 
-Prerequisites:
-
-- You must be authenticated.
+Follow a user.
 
 ```plaintext
-PUT /user/avatar
+POST /users/:id/follow
+```
+
+Unfollow a user.
+
+```plaintext
+POST /users/:id/unfollow
 ```
 
 Supported attributes:
 
-| Attribute | Type   | Required | Description |
-|:----------|:-------|:---------|:------------|
-| `avatar`  | string | Yes      | The file to be uploaded. The ideal image size is 192 x 192 pixels. The maximum file size allowed is 200 KiB. |
-
-To upload an avatar from your file system, use the `--form` argument. This causes
-cURL to post data using the header `Content-Type: multipart/form-data`. The
-`file=` parameter must point to an image file on your file system and be
-preceded by `@`. For example:
+| Attribute | Type    | Required | Description |
+|:----------|:--------|:---------|:------------|
+| `id`      | integer | yes      | ID of the user to follow |
 
 Example request:
 
 ```shell
-curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" \
-     --form "avatar=@avatar.png" \
-     --url "https://gitlab.example.com/api/v4/user/avatar"
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/users/3/follow"
 ```
 
 Example response:
 
 ```json
 {
-  "avatar_url": "http://gdk.test:3000/uploads/-/system/user/avatar/76/avatar.png",
+  "id": 1,
+  "username": "john_smith",
+  "name": "John Smith",
+  "state": "active",
+  "locked": false,
+  "avatar_url": "http://localhost:3000/uploads/user/avatar/1/cd8.jpeg",
+  "web_url": "http://localhost:3000/john_smith"
 }
 ```
 
-Returns:
+### Get details of followers of a user and who's following them
 
-- `200` if successful.
-- `400 Bad Request` for file sizes greater than 200 KiB.
+Get the followers of a user.
 
-## Get a count of your assigned issues, merge requests, and reviews
+```plaintext
+GET /users/:id/followers
+```
 
-Get a count of your assigned issues, merge requests, and reviews.
+Get the list of users being followed.
 
-Prerequisites:
+```plaintext
+GET /users/:id/following
+```
 
-- You must be authenticated.
+Supported attributes:
+
+| Attribute | Type    | Required | Description |
+|:----------|:--------|:---------|:------------|
+| `id`      | integer | yes      | ID of the user to follow |
+
+Example request:
+
+```shell
+curl --request GET --header "PRIVATE-TOKEN: <your_access_token>"  "https://gitlab.example.com/users/3/followers"
+```
+
+Example response:
+
+```json
+[
+  {
+    "id": 2,
+    "name": "Lennie Donnelly",
+    "username": "evette.kilback",
+    "state": "active",
+    "locked": false,
+    "avatar_url": "https://www.gravatar.com/avatar/7955171a55ac4997ed81e5976287890a?s=80&d=identicon",
+    "web_url": "http://127.0.0.1:3000/evette.kilback"
+  },
+  {
+    "id": 4,
+    "name": "Serena Bradtke",
+    "username": "cammy",
+    "state": "active",
+    "locked": false,
+    "avatar_url": "https://www.gravatar.com/avatar/a2daad869a7b60d3090b7b9bef4baf57?s=80&d=identicon",
+    "web_url": "http://127.0.0.1:3000/cammy"
+  }
+]
+```
+
+## User counts
+
+Get the counts (same as in the upper-left menu) of the authenticated user.
 
 Supported attributes:
 
@@ -1102,9 +1156,13 @@ Example response:
 }
 ```
 
-## Get a count of a user's projects, groups, issues, and merge requests
+## List user projects
 
-Get a list of a user's count of:
+See the [list of user projects](projects.md#list-user-projects).
+
+## List associations count for user
+
+Get a list of a specified user's count of:
 
 - Projects.
 - Groups.
@@ -1134,7 +1192,192 @@ Example response:
 }
 ```
 
-## List a user's activity
+## List email addresses
+
+Get a list of the authenticated user's email addresses.
+
+This endpoint does not return the primary email address, but [issue 25077](https://gitlab.com/gitlab-org/gitlab/-/issues/25077)
+proposes to change this behavior.
+
+```plaintext
+GET /user/emails
+```
+
+Example response:
+
+```json
+[
+  {
+    "id": 1,
+    "email": "email@example.com",
+    "confirmed_at" : "2021-03-26T19:07:56.248Z"
+  },
+  {
+    "id": 3,
+    "email": "email2@example.com",
+    "confirmed_at" : null
+  }
+]
+```
+
+## List email addresses for a user
+
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed, GitLab Dedicated
+
+Get a list of a specified user's emails.
+
+Prerequisites:
+
+- You must be an administrator.
+
+This endpoint does not return the primary email address, but [issue 25077](https://gitlab.com/gitlab-org/gitlab/-/issues/25077)
+proposes to change this behavior.
+
+```plaintext
+GET /users/:id/emails
+```
+
+Supported attributes:
+
+| Attribute | Type    | Required | Description |
+|:----------|:--------|:---------|:------------|
+| `id`      | integer | yes      | ID of specified user |
+
+## Get a single email address
+
+Get a single email address.
+
+```plaintext
+GET /user/emails/:email_id
+```
+
+Supported attributes:
+
+| Attribute  | Type    | Required | Description |
+|:-----------|:--------|:---------|:------------|
+| `email_id` | integer | yes      | Email ID    |
+
+Example response:
+
+```json
+{
+  "id": 1,
+  "email": "email@example.com",
+  "confirmed_at" : "2021-03-26T19:07:56.248Z"
+}
+```
+
+## Add an email address
+
+Creates a new email owned by the authenticated user.
+
+```plaintext
+POST /user/emails
+```
+
+Supported attributes:
+
+| Attribute | Type   | Required | Description |
+|:----------|:-------|:---------|:------------|
+| `email`   | string | yes      | Email address |
+
+```json
+{
+  "id": 4,
+  "email": "email@example.com",
+  "confirmed_at" : "2021-03-26T19:07:56.248Z"
+}
+```
+
+Returns a created email with status `201 Created` on success. If an
+error occurs a `400 Bad Request` is returned with a message explaining the error:
+
+```json
+{
+  "message": {
+    "email": [
+      "has already been taken"
+    ]
+  }
+}
+```
+
+## Add an email address for a user
+
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed, GitLab Dedicated
+
+Create a new email address owned by the specified user.
+
+Prerequisites:
+
+- You must be an administrator.
+
+```plaintext
+POST /users/:id/emails
+```
+
+Supported attributes:
+
+| Attribute           | Type    | Required | Description |
+|:--------------------|:--------|:---------|:------------|
+| `id`                | string  | yes      | ID of specified user |
+| `email`             | string  | yes      | Email address |
+| `skip_confirmation` | boolean | no       | Skip confirmation and assume email is verified - true or false (default) |
+
+## Delete an email address for the current user
+
+Delete the specified email address owned by the authenticated user. Cannot be used to delete a primary email address.
+
+If the deleted email address is used for any user emails, those user emails are sent to the primary email address instead.
+
+Because of [known issue](https://gitlab.com/gitlab-org/gitlab/-/issues/438600), group notifications are still sent to
+the deleted email address.
+
+```plaintext
+DELETE /user/emails/:email_id
+```
+
+Supported attributes:
+
+| Attribute  | Type    | Required | Description |
+|:-----------|:--------|:---------|:------------|
+| `email_id` | integer | yes      | Email ID    |
+
+Returns:
+
+- `204 No Content` if the operation was successful.
+- `404` if the resource was not found.
+
+## Delete an email address for a given user
+
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed, GitLab Dedicated
+
+Delete an email address for a given user.
+
+Prerequisites:
+
+- You must be an administrator.
+
+Deletes an email address owned by a specified user. This cannot delete a primary email address.
+
+```plaintext
+DELETE /users/:id/emails/:email_id
+```
+
+Supported attributes:
+
+| Attribute  | Type    | Required | Description |
+|:-----------|:--------|:---------|:------------|
+| `id`       | integer | yes      | ID of specified user |
+| `email_id` | integer | yes      | Email ID    |
+
+## Get user activities
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -1197,13 +1440,13 @@ Example response:
 
 `last_activity_at` is deprecated. Use `last_activity_on` instead.
 
-## List projects and groups that a user is a member of
+## User memberships
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** Self-managed, GitLab Dedicated
 
-Prerequisites:
+Pre-requisite:
 
 - You must be an administrator.
 
@@ -1256,7 +1499,7 @@ Returns:
 - `403 Forbidden` when not requested by an administrator.
 - `400 Bad Request` when requested type is not supported.
 
-## Disable two-factor authentication for a user
+## Disable two-factor authentication
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -1264,7 +1507,7 @@ DETAILS:
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/295260) in GitLab 15.2.
 
-Prerequisites:
+Pre-requisite:
 
 - You must be an administrator.
 
@@ -1350,25 +1593,44 @@ Example response:
 }
 ```
 
-## Delete authentication identity from a user
+## Upload a current user avatar
 
-DETAILS:
-**Tier:** Free, Premium, Ultimate
-**Offering:** Self-managed, GitLab Dedicated
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/148130) in GitLab 17.0.
 
-Delete a user's authentication identity using the provider name associated with that identity.
-
-Prerequisites:
-
-- You must be an administrator.
+Upload an avatar to current user.
 
 ```plaintext
-DELETE /users/:id/identities/:provider
+PUT /user/avatar
 ```
 
 Supported attributes:
 
-| Attribute  | Type    | Required | Description |
-|:-----------|:--------|:---------|:------------|
-| `id`       | integer | yes      | ID of a user |
-| `provider` | string  | yes      | External provider name |
+| Attribute | Type   | Required | Description |
+|:----------|:-------|:---------|:------------|
+| `avatar`  | string | Yes      | The file to be uploaded. The ideal image size is 192 x 192 pixels. The maximum file size allowed is 200 KiB. |
+
+To upload an avatar from your file system, use the `--form` argument. This causes
+cURL to post data using the header `Content-Type: multipart/form-data`. The
+`file=` parameter must point to an image file on your file system and be
+preceded by `@`. For example:
+
+Example request:
+
+```shell
+curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" \
+     --form "avatar=@avatar.png" \
+     --url "https://gitlab.example.com/api/v4/user/avatar"
+```
+
+Example response:
+
+```json
+{
+  "avatar_url": "http://gdk.test:3000/uploads/-/system/user/avatar/76/avatar.png",
+}
+```
+
+Returns:
+
+- `200` if successful.
+- `400 Bad Request` for file sizes greater than 200 KiB.
