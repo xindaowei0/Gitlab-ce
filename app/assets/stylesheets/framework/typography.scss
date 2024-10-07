@@ -27,12 +27,6 @@
     > code {
       font-weight: inherit;
     }
-
-    a:not(.no-attachment-icon) img {
-      // Remove bottom padding because
-      // <p> already has $gl-padding bottom
-      margin-bottom: 0;
-    }
   }
 
   .media-container {
@@ -53,10 +47,6 @@
     object-fit: contain;
     object-position: top;
     height: auto;
-  }
-
-  img:not(.emoji) {
-    margin: 0 0 8px;
   }
 
   img.lazy {
