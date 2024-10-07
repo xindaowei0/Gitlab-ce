@@ -1854,8 +1854,8 @@
     # - !reference [".prevent-tier-2-and-below", rules]
     # - !reference [".qa:rules:e2e-blocking-base-after", rules]
     # - !reference [".qa:rules:e2e-schedule-blocking", rules]
-    # - <<: *if-merge-request
-    #   changes: *cng-orchestrator-patterns
+    - <<: *if-merge-request
+      changes: *cng-orchestrator-patterns
 
 .qa:rules:test-on-omnibus-nightly:
   rules:
