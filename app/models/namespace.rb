@@ -168,6 +168,7 @@ class Namespace < ApplicationRecord
     to: :namespace_settings
   delegate :emails_enabled, :emails_enabled=,
     to: :namespace_settings, allow_nil: true
+  delegate :token_expiry_notify_inherited, :token_expiry_notify_inherited=, to: :namespace_settings
   delegate :allow_runner_registration_token,
     :allow_runner_registration_token=,
     to: :namespace_settings
@@ -720,11 +721,6 @@ class Namespace < ApplicationRecord
 
   def web_url(only_path: nil)
     Gitlab::UrlBuilder.build(self, only_path: only_path)
-  end
-
-  # there is no service desk feature for group level items
-  def service_desk_alias_address
-    nil
   end
 
   private
