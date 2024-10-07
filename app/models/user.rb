@@ -1251,7 +1251,7 @@ class User < ApplicationRecord
         User.find_by_any_email(email)&.deleted_own_account?
 
       help_page_url = Rails.application.routes.url_helpers.help_page_url(
-        'user/profile/account/delete_account.md',
+        'user/profile/account/delete_account',
         anchor: 'delete-your-own-account'
       )
 
@@ -1477,7 +1477,6 @@ class User < ApplicationRecord
 
   def allow_user_to_create_group_and_project?
     return true if Gitlab::CurrentSettings.allow_project_creation_for_guest_and_below
-    return true if can_admin_all_resources?
 
     highest_role > Gitlab::Access::GUEST
   end

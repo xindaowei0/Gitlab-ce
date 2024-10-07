@@ -21,6 +21,11 @@
   display: block;
 }
 
+@mixin set-invisible {
+  transform: translateY(-10px);
+  display: none;
+}
+
 .show.dropdown {
   .dropdown-menu {
     @include set-visible;
@@ -767,8 +772,7 @@
   @include set-visible;
 
   &.is-hidden {
-    transform: translateY(-10px);
-    display: none;
+    @include set-invisible;
     overflow: hidden;
   }
 }
