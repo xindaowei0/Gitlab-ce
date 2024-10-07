@@ -6,7 +6,6 @@ import { getUserProjects } from '~/rest_api';
 import { convertObjectPropsToCamelCase } from '~/lib/utils/common_utils';
 import { VISIBILITY_LEVEL_PUBLIC_STRING } from '~/visibility_level/constants';
 import OverviewTab from '~/profile/components/overview_tab.vue';
-import ActivityTab from '~/profile/components/activity_tab.vue';
 import GroupsTab from '~/profile/components/groups_tab.vue';
 import ContributedProjectsTab from '~/profile/components/contributed_projects_tab.vue';
 import PersonalProjectsTab from '~/profile/components/personal_projects_tab.vue';
@@ -32,7 +31,6 @@ describe('ProfileTabs', () => {
 
   it.each([
     OverviewTab,
-    ActivityTab,
     GroupsTab,
     ContributedProjectsTab,
     PersonalProjectsTab,
