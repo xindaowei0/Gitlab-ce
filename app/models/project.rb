@@ -3043,7 +3043,7 @@ class Project < ApplicationRecord
     config = Gitlab.config.incoming_email
     wildcard = Gitlab::Email::Common::WILDCARD_PLACEHOLDER
 
-    config.address&.gsub(wildcard, "#{full_path_slug}-#{default_service_desk_suffix}")
+    config.address&.gsub(wildcard, default_service_desk_subaddress_part)
   end
 
   def service_desk_alias_address
@@ -3052,6 +3052,10 @@ class Project < ApplicationRecord
     key = service_desk_setting&.project_key || default_service_desk_suffix
 
     Gitlab::Email::ServiceDeskEmail.address_for_key("#{full_path_slug}-#{key}")
+  end
+
+  def default_service_desk_subaddress_part
+    "#{full_path_slug}-#{default_service_desk_suffix}"
   end
 
   def service_desk_custom_address

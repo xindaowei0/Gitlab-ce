@@ -170,10 +170,9 @@ module Gitlab
       end
 
       def recipients_from_received_headers
-        strong_memoize :emails_from_received_headers do
-          received.filter_map { |header| header.value[RECEIVED_HEADER_REGEX, 1] }
-        end
+        received.filter_map { |header| header.value[RECEIVED_HEADER_REGEX, 1] }
       end
+      strong_memoize_attr :recipients_from_received_headers
 
       def ignore_auto_reply!
         if auto_submitted? || auto_replied?
