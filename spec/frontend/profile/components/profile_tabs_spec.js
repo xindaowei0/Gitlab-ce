@@ -6,10 +6,7 @@ import { getUserProjects } from '~/rest_api';
 import { convertObjectPropsToCamelCase } from '~/lib/utils/common_utils';
 import { VISIBILITY_LEVEL_PUBLIC_STRING } from '~/visibility_level/constants';
 import OverviewTab from '~/profile/components/overview_tab.vue';
-import ActivityTab from '~/profile/components/activity_tab.vue';
 import GroupsTab from '~/profile/components/groups_tab.vue';
-import ContributedProjectsTab from '~/profile/components/contributed_projects_tab.vue';
-import PersonalProjectsTab from '~/profile/components/personal_projects_tab.vue';
 import StarredProjectsTab from '~/profile/components/starred_projects_tab.vue';
 import SnippetsTab from '~/profile/components/snippets/snippets_tab.vue';
 import FollowersTab from '~/profile/components/followers_tab.vue';
@@ -30,21 +27,14 @@ describe('ProfileTabs', () => {
     });
   };
 
-  it.each([
-    OverviewTab,
-    ActivityTab,
-    GroupsTab,
-    ContributedProjectsTab,
-    PersonalProjectsTab,
-    StarredProjectsTab,
-    SnippetsTab,
-    FollowersTab,
-    FollowingTab,
-  ])('renders $i18n.title tab', (tab) => {
-    createComponent();
+  it.each([OverviewTab, GroupsTab, StarredProjectsTab, SnippetsTab, FollowersTab, FollowingTab])(
+    'renders $i18n.title tab',
+    (tab) => {
+      createComponent();
 
-    expect(wrapper.findComponent(tab).exists()).toBe(true);
-  });
+      expect(wrapper.findComponent(tab).exists()).toBe(true);
+    },
+  );
 
   describe('when personal projects API request is loading', () => {
     beforeEach(() => {
