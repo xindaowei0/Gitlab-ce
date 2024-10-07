@@ -93,6 +93,7 @@ export default {
   },
   mounted() {
     this.selectLine();
+    this.initSyncScrollBar();
   },
   created() {
     this.handleAppear = debounce(this.handleChunkAppear, DEFAULT_DEBOUNCE_AND_THROTTLE_MS);
@@ -100,6 +101,28 @@ export default {
     addBlobLinksTracking();
   },
   methods: {
+    syncScroll(event) {
+      const el = event.target;
+      const scrollX = el.scrollLeft;
+      const xRate = scrollX / (el.scrollWidth - el.clientWidth);
+
+      this.$refs.syncScroll.querySelectorAll('.syncscroll').forEach((elem, index) => {
+        this.$refs.syncScroll.querySelectorAll('.syncscroll')[index].scrollLeft = Math.round(
+          xRate * (elem.scrollWidth - elem.clientWidth),
+        );
+      });
+    },
+    async initSyncScrollBar() {
+      await this.$nextTick();
+
+      const lineMarginLeft =
+        this.$refs.syncScroll.querySelectorAll('code')[0].style.marginLeft || 0;
+      const lineWidth = this.$refs.syncScroll.querySelectorAll('.line')[0].clientWidth;
+
+      // Virtual scrollbar styles
+      this.$refs.syncScrollBar.style.marginLeft = lineMarginLeft;
+      this.$refs.syncScrollWidth.style.width = `${lineWidth}px`;
+    },
     async handleChunkAppear(chunkIndex, handleOverlappingChunk = true) {
       if (!this.renderedChunks.includes(chunkIndex)) {
         this.renderedChunks.push(chunkIndex);
@@ -109,6 +132,8 @@ export default {
           // request the blame information for overlapping chunk incase it is visible in the DOM
           this.handleChunkAppear(chunkIndex - 1, false);
         }
+
+        this.initSyncScrollBar();
       }
     },
     async requestBlameInfo(chunkIndex) {
@@ -141,19 +166,20 @@ export default {
 </script>
 
 <template>
-  <div class="gl-flex">
+  <div ref="syncScroll" class="gl-flex gl-flex-col">
     <blame v-if="showBlame && blameInfo.length" :blame-info="blameInfo" />
 
     <div
-      class="file-content code js-syntax-highlight blob-content blob-viewer gl-flex gl-w-full gl-flex-col gl-overflow-auto"
+      class="syncscroll file-content code js-syntax-highlight blob-content blob-viewer gl-flex gl-w-full gl-flex-col gl-overflow-auto"
       :class="$options.userColorScheme"
       data-type="simple"
       :data-path="blob.path"
       data-testid="blob-viewer-file-content"
+      @scroll="syncScroll($event)"
     >
       <codeowners-validation
         v-if="isCodeownersFile"
-        class="gl-text-gray-900"
+        class="gl-text-default"
         :current-ref="currentRef"
         :project-path="projectPath"
         :file-path="blob.path"
@@ -170,6 +196,10 @@ export default {
         :blame-path="blob.blamePath"
         @appear="() => handleAppear(index)"
       />
+    </div>
+
+    <div ref="syncScrollBar" class="syncscroll scrollbar" @scroll="syncScroll($event)">
+      <div ref="syncScrollWidth" class="scrollbar-indicator"></div>
     </div>
   </div>
 </template>
