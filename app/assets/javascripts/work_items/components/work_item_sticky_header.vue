@@ -46,11 +46,6 @@ export default {
       required: false,
       default: false,
     },
-    parentWorkItemConfidentiality: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
     showWorkItemCurrentUserTodos: {
       type: Boolean,
       required: false,
@@ -169,7 +164,6 @@ export default {
             :can-update="canUpdate"
             :is-confidential="workItem.confidential"
             :is-discussion-locked="isDiscussionLocked"
-            :is-parent-confidential="parentWorkItemConfidentiality"
             :work-item-reference="workItem.reference"
             :work-item-create-note-email="workItem.createNoteEmail"
             :work-item-state="workItem.state"

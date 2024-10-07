@@ -323,9 +323,6 @@ export default {
       // or it is in hierarchy but there is no permission to view the parent
       return this.hasParent || this.workItemHierarchy?.hasParent;
     },
-    parentWorkItemConfidentiality() {
-      return this.parentWorkItem?.confidential;
-    },
     workItemIconName() {
       return this.workItem.workItemType?.iconName;
     },
@@ -650,7 +647,6 @@ export default {
       v-if="showIntersectionObserver"
       :current-user-todos="currentUserTodos"
       :show-work-item-current-user-todos="showWorkItemCurrentUserTodos"
-      :parent-work-item-confidentiality="parentWorkItemConfidentiality"
       :update-in-progress="updateInProgress"
       :full-path="workItemFullPath"
       :is-modal="isModal"
@@ -747,7 +743,6 @@ export default {
                 :can-update="canUpdate"
                 :is-confidential="workItem.confidential"
                 :is-discussion-locked="isDiscussionLocked"
-                :is-parent-confidential="parentWorkItemConfidentiality"
                 :work-item-reference="workItem.reference"
                 :work-item-create-note-email="workItem.createNoteEmail"
                 :is-modal="isModal"

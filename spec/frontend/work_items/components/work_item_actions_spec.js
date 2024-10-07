@@ -110,7 +110,6 @@ describe('WorkItemActions component', () => {
     isConfidential = false,
     isDiscussionLocked = false,
     subscribed = false,
-    isParentConfidential = false,
     convertWorkItemMutationHandler = convertWorkItemMutationSuccessHandler,
     notificationsMutationHandler,
     lockDiscussionMutationHandler = lockDiscussionMutationResolver,
@@ -141,7 +140,6 @@ describe('WorkItemActions component', () => {
         isConfidential,
         isDiscussionLocked,
         subscribed,
-        isParentConfidential,
         workItemType,
         workItemReference,
         workItemCreateNoteEmail,
@@ -300,9 +298,8 @@ describe('WorkItemActions component', () => {
     });
 
     it.each`
-      props                             | propName                  | value
-      ${{ isParentConfidential: true }} | ${'isParentConfidential'} | ${true}
-      ${{ canUpdate: false }}           | ${'canUpdate'}            | ${false}
+      props                   | propName       | value
+      ${{ canUpdate: false }} | ${'canUpdate'} | ${false}
     `('does not render when $propName is $value', ({ props }) => {
       createComponent(props);
 

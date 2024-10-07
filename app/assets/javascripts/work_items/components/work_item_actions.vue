@@ -132,11 +132,6 @@ export default {
       required: false,
       default: false,
     },
-    isParentConfidential: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
     subscribedToNotifications: {
       type: Boolean,
       required: false,
@@ -443,7 +438,7 @@ export default {
       </gl-disclosure-dropdown-item>
 
       <gl-disclosure-dropdown-item
-        v-if="canUpdate && !isParentConfidential"
+        v-if="canUpdate"
         :data-testid="$options.confidentialityTestId"
         @action="handleToggleWorkItemConfidentiality"
       >

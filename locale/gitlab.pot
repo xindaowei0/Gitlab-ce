@@ -2073,9 +2073,6 @@ msgstr ""
 msgid "A non-confidential issue cannot have a confidential parent."
 msgstr ""
 
-msgid "A non-confidential work item cannot have a confidential parent."
-msgstr ""
-
 msgid "A parent must be provided when bulk updating issuables"
 msgstr ""
 
@@ -11536,6 +11533,9 @@ msgid "Child item removed successfully"
 msgstr ""
 
 msgid "Child items added successfully"
+msgstr ""
+
+msgid "Child items of a confidential parent must be confidential. Turn off confidentiality on the parent item first."
 msgstr ""
 
 msgid "Chinese language support using"

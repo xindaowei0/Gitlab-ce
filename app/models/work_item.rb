@@ -242,9 +242,12 @@ class WorkItem < Issue
       errors.add(:base, _('All child items must be confidential in order to turn on confidentiality.'))
     end
 
+    # rubocop:disable Layout/LineLength -- allow long error message
     if !confidential? && work_item_parent&.confidential?
-      errors.add(:base, _('A non-confidential work item cannot have a confidential parent.'))
+      errors.add(:base,
+        _('Child items of a confidential parent must be confidential. Turn off confidentiality on the parent item first.'))
     end
+    # rubocop:enable Layout/LineLength
   end
 
   def record_create_action
