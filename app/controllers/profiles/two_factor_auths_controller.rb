@@ -94,8 +94,6 @@ class Profiles::TwoFactorAuthsController < Profiles::ApplicationController
   end
 
   def destroy_otp
-    return if Feature.disabled?(:delete_otp_no_webauthn)
-
     result = TwoFactor::DestroyOtpService.new(current_user, user: current_user).execute
 
     if result[:status] == :success
@@ -135,8 +133,8 @@ class Profiles::TwoFactorAuthsController < Profiles::ApplicationController
     error_message = { message: _('You must provide a valid current password.') }
     if params[:action] == 'create_webauthn'
       @webauthn_error = error_message
-    elsif params[:action] == 'destroy_otp'
-      @destroy_error = error_message
+    elsif params[:action] == 'create'
+      @otp_error = error_message
     else
       @error = error_message
     end
