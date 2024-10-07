@@ -1,7 +1,7 @@
 import $ from 'jquery';
 import { setCookie } from '~/lib/utils/common_utils';
 import UserCallout from '~/user_callout';
-import { initProfileTabs, initUserAchievements } from '~/profile';
+import { initProfileTabs, initUserAchievements, initProfileReadme } from '~/profile';
 import { initUserActionsApp } from '~/users/profile/actions';
 import UserTabs from './user_tabs';
 
@@ -23,6 +23,8 @@ function initUserProfile(action) {
     setCookie('hide_project_limit_message', 'false');
     $(this).parents('.project-limit-message').remove();
   });
+
+  initProfileReadme();
 }
 
 const page = $('body').attr('data-page');

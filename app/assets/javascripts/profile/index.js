@@ -3,6 +3,7 @@ import VueApollo from 'vue-apollo';
 
 import createDefaultClient from '~/lib/graphql';
 
+import { renderGFM } from '~/behaviors/markdown/render_gfm';
 import ProfileTabs from './components/profile_tabs.vue';
 import UserAchievements from './components/user_achievements.vue';
 
@@ -70,4 +71,9 @@ export const initUserAchievements = () => {
       return createElement(UserAchievements);
     },
   });
+};
+
+export const initProfileReadme = () => {
+  const el = document.getElementById('js-profile-readme');
+  if (el) renderGFM(el);
 };
