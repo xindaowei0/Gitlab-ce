@@ -1116,6 +1116,7 @@ Gitlab/BoundedContexts:
     - 'app/models/merge_request/cleanup_schedule.rb'
     - 'app/models/merge_request/diff_commit_user.rb'
     - 'app/models/merge_request/metrics.rb'
+    - 'app/models/merge_request/reminder.rb'
     - 'app/models/merge_request_assignee.rb'
     - 'app/models/merge_request_context_commit.rb'
     - 'app/models/merge_request_context_commit_diff_file.rb'

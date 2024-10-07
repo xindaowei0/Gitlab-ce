@@ -1,0 +1,13 @@
+
+---
+table_name: merge_request_reminders
+classes:
+- MergeRequest::Reminder
+feature_categories:
+- code_review_workflow
+description: Upcoming reminders for merge requests
+introduced_by_url:
+milestone: '17.5'
+gitlab_schema: gitlab_main_cell
+sharding_key:
+  project_id: projects

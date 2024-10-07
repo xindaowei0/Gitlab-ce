@@ -407,6 +407,7 @@ class Project < ApplicationRecord
   has_many :project_group_links
   has_many :invited_groups, through: :project_group_links, source: :group
   has_many :todos
+  has_many :reminders, class_name: "MergeRequest::Reminder", dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
   has_many :notification_settings, as: :source, dependent: :delete_all # rubocop:disable Cop/ActiveRecordDependent
 
   has_many :internal_ids

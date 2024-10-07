@@ -214,6 +214,9 @@ class User < ApplicationRecord
   has_many :minimal_access_group_members, -> { where(access_level: [Gitlab::Access::MINIMAL_ACCESS]) }, class_name: 'GroupMember'
   has_many :minimal_access_groups, through: :minimal_access_group_members, source: :group
 
+  # Reminders
+  has_many :merge_request_reminders, class_name: "MergeRequest::Reminder", dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
+
   # Projects
   has_many :groups_projects,          through: :groups, source: :projects
   has_many :personal_projects,        through: :namespace, source: :projects
