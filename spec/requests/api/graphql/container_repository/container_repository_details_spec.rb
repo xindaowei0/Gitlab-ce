@@ -417,15 +417,13 @@ RSpec.describe 'container repository details', feature_category: :container_regi
       }
     end
 
-    context 'quarantine', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/439529' do
-      it_behaves_like 'a working graphql query' do # OK
-        before do
-          subject
-        end
+    it_behaves_like 'a working graphql query' do # OK
+      before do
+        subject
+      end
 
-        it 'matches the JSON schema' do
-          expect(container_repository_details_response).to match_schema('graphql/container_repository_details')
-        end
+      it 'matches the JSON schema' do
+        expect(container_repository_details_response).to match_schema('graphql/container_repository_details')
       end
     end
 
