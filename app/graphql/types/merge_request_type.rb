@@ -56,6 +56,8 @@ module Types
       description: 'State of the merge request.'
     field :target_branch, GraphQL::Types::String, null: false,
       description: 'Target branch of the merge request.'
+    field :target_branch_path, GraphQL::Types::String, null: false,
+      description: 'Path to the target branch of the merge request.'
     field :target_project, Types::ProjectType, null: false,
       description: 'Target project of the merge request.'
     field :target_project_id, GraphQL::Types::Int, null: false,
@@ -369,6 +371,10 @@ module Types
 
     def web_path
       ::Gitlab::Routing.url_helpers.project_merge_request_path(object.project, object)
+    end
+
+    def target_branch_path
+      ::Gitlab::Routing.url_helpers.project_commits_path(object.project, object.target_branch)
     end
   end
 end
