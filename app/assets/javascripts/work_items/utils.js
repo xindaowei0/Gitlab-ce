@@ -32,6 +32,8 @@ import {
 
 export const isAssigneesWidget = (widget) => widget.type === WIDGET_TYPE_ASSIGNEES;
 
+export const isReviewersWidget = (widget) => widget.type === WIDGET_TYPE_REVIEWERS;
+
 export const isHealthStatusWidget = (widget) => widget.type === WIDGET_TYPE_HEALTH_STATUS;
 
 export const isLabelsWidget = (widget) => widget.type === WIDGET_TYPE_LABELS;

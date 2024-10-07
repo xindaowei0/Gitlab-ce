@@ -15,12 +15,13 @@ import { isScopedLabel } from '~/lib/utils/common_utils';
 import { isExternal, setUrlFragment, visitUrl } from '~/lib/utils/url_utility';
 import { __, n__, sprintf } from '~/locale';
 import IssuableAssignees from '~/issuable/components/issue_assignees.vue';
+import MergeRequestReviewers from '~/issuable/components/merge_request_reviewers.vue';
 import timeagoMixin from '~/vue_shared/mixins/timeago';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import WorkItemTypeIcon from '~/work_items/components/work_item_type_icon.vue';
 import WorkItemPrefetch from '~/work_items/components/work_item_prefetch.vue';
 import { STATE_OPEN, STATE_CLOSED } from '~/work_items/constants';
-import { isAssigneesWidget, isLabelsWidget } from '~/work_items/utils';
+import { isAssigneesWidget, isReviewersWidget, isLabelsWidget } from '~/work_items/utils';
 
 export default {
   components: {
@@ -31,6 +32,7 @@ export default {
     GlFormCheckbox,
     GlSprintf,
     IssuableAssignees,
+    MergeRequestReviewers,
     WorkItemTypeIcon,
     WorkItemPrefetch,
   },
@@ -194,6 +196,14 @@ export default {
     },
     notesCount() {
       return this.issuable.userDiscussionsCount ?? this.issuable.userNotesCount;
+    },
+    reviewers() {
+      return (
+        this.issuable.reviewers?.nodes ||
+        this.issuable.reviewers ||
+        this.issuable.widgets?.find(isReviewersWidget)?.reviewers.nodes ||
+        []
+      );
     },
     showDiscussions() {
       return typeof this.notesCount === 'number';
@@ -475,6 +485,14 @@ export default {
         </li>
         <slot name="approval-status"></slot>
         <slot name="pipeline-status"></slot>
+        <li v-if="reviewers.length" class="!gl-mr-0">
+          <merge-request-reviewers
+            :reviewers="reviewers"
+            :icon-size="16"
+            :max-visible="4"
+            class="gl-flex gl-items-center"
+          />
+        </li>
         <li v-if="assignees.length" class="!gl-mr-0">
           <issuable-assignees
             :assignees="assignees"
