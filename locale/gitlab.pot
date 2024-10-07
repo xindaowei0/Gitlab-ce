@@ -31415,6 +31415,9 @@ msgstr ""
 msgid "KubernetesDashboard|Failed"
 msgstr ""
 
+msgid "KubernetesDashboard|Failed to connect to websocket"
+msgstr ""
+
 msgid "KubernetesDashboard|Job"
 msgstr ""
 
@@ -31506,6 +31509,9 @@ msgid "KubernetesDashboard|There was a problem fetching cluster information. Ref
 msgstr ""
 
 msgid "KubernetesDashboard|Trigger reconciliation"
+msgstr ""
+
+msgid "KubernetesDashboard|Unknown event type: %{eventType}"
 msgstr ""
 
 msgid "KubernetesDashboard|View projects"

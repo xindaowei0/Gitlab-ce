@@ -9,6 +9,7 @@ import {
 import { connectionStatus } from '~/environments/graphql/resolvers/kubernetes/constants';
 import { updateConnectionStatus } from '~/environments/graphql/resolvers/kubernetes/k8s_connection_status';
 import { s__ } from '~/locale';
+import { webSocketManager } from './websocket_helpers';
 
 export const handleClusterError = async (err) => {
   if (!err.response) {
@@ -52,6 +53,17 @@ export const mapEventItem = ({
   source,
   type,
 }) => ({ lastTimestamp, eventTime, message, reason, source, type });
+
+export const subscribeToSocket = ({ watchId, watchParams, configuration, cacheParams }) => {
+  const message = {
+    watchId,
+    watchParams,
+  };
+
+  return webSocketManager.initConnection({ message, configuration, cacheParams }).catch((err) => {
+    handleClusterError(err);
+  });
+};
 
 export const watchWorkloadItems = ({
   client,
@@ -134,15 +146,34 @@ export const getK8sPods = ({
 
   return podsApi
     .then((res) => {
-      const watchPath = buildWatchPath({ resource: 'pods', namespace });
-      watchWorkloadItems({
-        client,
-        query,
-        configuration,
-        namespace,
-        watchPath,
-        queryField,
-      });
+      if (gon?.features?.useWebsocketForK8sWatch) {
+        const watchId = namespace ? `pods-n-${namespace}` : 'pods-all-namespaces';
+        const watchParams = {
+          version: 'v1',
+          resource: 'pods',
+          namespace,
+        };
+        const variables = { configuration, namespace };
+        const cacheParams = { client, query, variables, queryField, mapFn };
+
+        subscribeToSocket({
+          watchId,
+          watchParams,
+          configuration,
+          cacheParams,
+        });
+      } else {
+        const watchPath = buildWatchPath({ resource: 'pods', namespace });
+
+        watchWorkloadItems({
+          client,
+          query,
+          configuration,
+          namespace,
+          watchPath,
+          queryField,
+        });
+      }
 
       const data = res?.items || [];
       return data.map(mapFn);

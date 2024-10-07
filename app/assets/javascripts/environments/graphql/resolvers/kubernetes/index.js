@@ -7,6 +7,7 @@ import {
   buildWatchPath,
   mapWorkloadItem,
   mapEventItem,
+  subscribeToSocket,
 } from '~/kubernetes_dashboard/graphql/helpers/resolver_helpers';
 import {
   watchFluxKustomization,
@@ -126,6 +127,7 @@ export const kubernetesMutations = {
 export const kubernetesQueries = {
   k8sPods(_, { configuration, namespace }, { client }) {
     const query = k8sPodsQuery;
+
     return getK8sPods({ client, query, configuration, namespace });
   },
   k8sServices(_, { configuration, namespace }, { client }) {
@@ -138,7 +140,30 @@ export const kubernetesQueries = {
       .then((res) => {
         const items = res?.items || [];
 
-        watchServices({ configuration, namespace, client });
+        if (gon?.features?.useWebsocketForK8sWatch) {
+          const watchId = namespace ? `services-n-${namespace}` : 'services-all-namespaces';
+          const watchParams = {
+            version: 'v1',
+            resource: 'services',
+            namespace,
+          };
+          const variables = { configuration, namespace };
+          const cacheParams = {
+            client,
+            query: k8sServicesQuery,
+            variables,
+            queryField: k8sResourceType.k8sServices,
+            mapFn: mapWorkloadItem,
+          };
+          subscribeToSocket({
+            watchId,
+            watchParams,
+            configuration,
+            cacheParams,
+          });
+        } else {
+          watchServices({ configuration, namespace, client });
+        }
 
         return items.map(mapWorkloadItem);
       })
@@ -200,8 +225,31 @@ export const kubernetesQueries = {
       .then((res) => {
         const data = res.items?.map(mapEventItem) ?? [];
 
-        watchEvents({ client, configuration, namespace, involvedObjectName, config });
-
+        if (gon?.features?.useWebsocketForK8sWatch) {
+          const watchId = `events-io-${involvedObjectName}`;
+          const watchParams = {
+            version: 'v1',
+            resource: 'events',
+            fieldSelector,
+            namespace,
+          };
+          const variables = { configuration, namespace, involvedObjectName };
+          const cacheParams = {
+            client,
+            query: k8sEventsQuery,
+            variables,
+            queryField: 'k8sEvents',
+            mapFn: mapEventItem,
+          };
+          subscribeToSocket({
+            watchId,
+            watchParams,
+            configuration,
+            cacheParams,
+          });
+        } else {
+          watchEvents({ client, configuration, namespace, involvedObjectName, config });
+        }
         return data;
       })
       .catch(async (err) => {
