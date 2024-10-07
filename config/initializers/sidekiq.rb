@@ -144,6 +144,7 @@ Gitlab::Application.configure do |config|
   config.middleware.use(Gitlab::Middleware::SidekiqShardAwarenessValidation)
 end
 
+Sidekiq::Scheduled::Poller.prepend Gitlab::Patch::SidekiqSamplingPoller
 Sidekiq::Scheduled::Poller.prepend Gitlab::Patch::SidekiqPoller
 Sidekiq::Cron::Poller.prepend Gitlab::Patch::SidekiqPoller
 Sidekiq::Cron::Poller.prepend Gitlab::Patch::SidekiqCronPoller

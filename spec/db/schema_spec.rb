@@ -3,12 +3,7 @@
 require 'spec_helper'
 require Rails.root.join('ee', 'spec', 'db', 'schema_support') if Gitlab.ee?
 
-RSpec.describe 'Database schema',
-  # These skip a bit of unnecessary setup for each spec invocation,
-  # and there are thousands of specs in this file. In total, this improves runtime by roughly 30%
-  :do_not_mock_admin_mode_setting, :do_not_stub_snowplow_by_default,
-  stackprof: { interval: 101000 },
-  feature_category: :database do
+RSpec.describe 'Database schema', feature_category: :database do
   prepend_mod_with('DB::SchemaSupport')
 
   let(:tables) { connection.tables }
@@ -92,10 +87,8 @@ RSpec.describe 'Database schema',
     ci_pipelines_config: %w[partition_id],
     ci_pipeline_messages: %w[partition_id],
     ci_pipeline_metadata: %w[partition_id],
-    ci_pipeline_schedule_variables: %w[project_id],
     ci_pipeline_variables: %w[partition_id pipeline_id project_id],
     ci_pipelines: %w[partition_id auto_canceled_by_partition_id],
-    ci_secure_file_states: %w[project_id],
     ci_unit_test_failures: %w[project_id],
     ci_resources: %w[project_id],
     p_ci_pipelines: %w[partition_id auto_canceled_by_partition_id auto_canceled_by_id],
@@ -402,7 +395,7 @@ RSpec.describe 'Database schema',
   end
 
   context 'existence of Postgres schemas' do
-    let_it_be(:schemas) do
+    def get_schemas
       sql = <<~SQL
         SELECT schema_name FROM
         information_schema.schemata
@@ -417,17 +410,17 @@ RSpec.describe 'Database schema',
     end
 
     it 'we have a public schema' do
-      expect(schemas).to include('public')
+      expect(get_schemas).to include('public')
     end
 
     Gitlab::Database::EXTRA_SCHEMAS.each do |schema|
       it "we have a '#{schema}' schema'" do
-        expect(schemas).to include(schema.to_s)
+        expect(get_schemas).to include(schema.to_s)
       end
     end
 
     it 'we do not have unexpected schemas' do
-      expect(schemas.size).to eq(Gitlab::Database::EXTRA_SCHEMAS.size + 1)
+      expect(get_schemas.size).to eq(Gitlab::Database::EXTRA_SCHEMAS.size + 1)
     end
   end
 

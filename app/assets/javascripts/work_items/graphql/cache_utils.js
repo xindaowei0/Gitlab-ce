@@ -33,7 +33,6 @@ import {
   WIDGET_TYPE_DESCRIPTION,
   WIDGET_TYPE_CRM_CONTACTS,
   NEW_WORK_ITEM_IID,
-  WIDGET_TYPE_CURRENT_USER_TODOS,
 } from '../constants';
 import workItemByIidQuery from './work_item_by_iid.query.graphql';
 import getWorkItemTreeQuery from './work_item_tree.query.graphql';
@@ -267,30 +266,6 @@ export const updateParent = ({ cache, fullPath, iid, workItem }) => {
   });
 };
 
-export const updateWorkItemCurrentTodosWidget = ({ cache, fullPath, iid, todos }) => {
-  const query = {
-    query: workItemByIidQuery,
-    variables: { fullPath, iid },
-  };
-
-  const sourceData = cache.readQuery(query);
-
-  if (!sourceData) {
-    return;
-  }
-
-  const newData = produce(sourceData, (draftState) => {
-    const { widgets } = draftState.workspace.workItem;
-    const widgetCurrentUserTodos = widgets.find(
-      (widget) => widget.type === WIDGET_TYPE_CURRENT_USER_TODOS,
-    );
-
-    widgetCurrentUserTodos.currentUserTodos.nodes = todos;
-  });
-
-  cache.writeQuery({ ...query, data: newData });
-};
-
 export const setNewWorkItemCache = async (
   fullPath,
   widgetDefinitions,
@@ -334,6 +309,25 @@ export const setNewWorkItemCache = async (
     lastEditedBy: null,
     taskCompletionStatus: null,
     __typename: 'WorkItemWidgetDescription',
+  });
+
+  widgets.push({
+    type: WIDGET_TYPE_PARTICIPANTS,
+    participants: {
+      nodes: [
+        {
+          id: currentUserId,
+          avatarUrl: gon?.current_user_avatar_url,
+          username: gon?.current_username,
+          name: gon?.current_user_fullname,
+          webUrl: `${baseURL}/${gon?.current_username}`,
+          webPath: `/${gon?.current_username}`,
+          __typename: 'UserCore',
+        },
+      ],
+      __typename: 'UserCoreConnection',
+    },
+    __typename: 'WorkItemWidgetParticipants',
   });
 
   workItemAttributesWrapperOrder.forEach((widgetName) => {

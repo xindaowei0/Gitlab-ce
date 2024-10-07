@@ -48,7 +48,8 @@ RSpec.describe 'Marginalia spec' do
         "application" => "test",
         "endpoint_id" => "MarginaliaTestController#first_user",
         "correlation_id" => correlation_id,
-        "db_config_name" => "main"
+        "db_config_name" => "main",
+        "db_config_database" => 'gitlabhq_test'
       }
     end
 
@@ -65,7 +66,8 @@ RSpec.describe 'Marginalia spec' do
           "application" => "test",
           "endpoint_id" => "MarginaliaTestController#first_ci_pipeline",
           "correlation_id" => correlation_id,
-          "db_config_name" => 'ci'
+          "db_config_name" => 'ci',
+          "db_config_database" => database_exists?(:ci) ? 'gitlabhq_test_ci' : 'gitlabhq_test'
         }
       end
 
@@ -108,7 +110,8 @@ RSpec.describe 'Marginalia spec' do
         "endpoint_id" => "MarginaliaTestJob",
         "correlation_id" => sidekiq_job['correlation_id'],
         "jid" => sidekiq_job['jid'],
-        "db_config_name" => "main"
+        "db_config_name" => "main",
+        "db_config_database" => 'gitlabhq_test'
       }
     end
 
@@ -132,7 +135,8 @@ RSpec.describe 'Marginalia spec' do
           "application" => "sidekiq",
           "endpoint_id" => "ActionMailer::MailDeliveryJob",
           "jid" => delivery_job.job_id,
-          "db_config_name" => "main"
+          "db_config_name" => "main",
+          "db_config_database" => 'gitlabhq_test'
         }
       end
 
