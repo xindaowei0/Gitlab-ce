@@ -87,11 +87,12 @@ module QA
         end
       end
 
-      context 'when merging once', testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347686' do
+      context 'when merging once',
+        :blocking, testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347686' do
         it_behaves_like 'set to auto-merge'
       end
 
-      context 'when merging several times', :transient,
+      context 'when merging several times', :blocking, :transient,
         testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347641' do
         it_behaves_like 'set to auto-merge', repeat: Runtime::Env.transient_trials
       end
