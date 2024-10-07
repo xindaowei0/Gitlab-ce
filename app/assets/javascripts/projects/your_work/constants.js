@@ -8,6 +8,12 @@ export const CONTRIBUTED_TAB = {
   query: userProjectsQuery,
   variables: { contributed: true },
   queryPath: 'currentUser.contributedProjects',
+  transformVariables(variables) {
+    return {
+      ...variables,
+      sort: variables.sort.toUpperCase(),
+    };
+  },
 };
 
 export const STARRED_TAB = {
@@ -16,6 +22,12 @@ export const STARRED_TAB = {
   query: userProjectsQuery,
   variables: { starred: true },
   queryPath: 'currentUser.starredProjects',
+  transformVariables(variables) {
+    return {
+      ...variables,
+      sort: variables.sort.toUpperCase(),
+    };
+  },
 };
 
 export const PERSONAL_TAB = {
@@ -66,3 +78,5 @@ export const CUSTOM_DASHBOARD_ROUTE_NAMES = [
 
 export const FILTERED_SEARCH_NAMESPACE = 'dashboard';
 export const FILTERED_SEARCH_TERM_KEY = 'name';
+export const FILTERED_SEARCH_TOKEN_LANGUAGE = 'language';
+export const FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL = 'min_access_level';
