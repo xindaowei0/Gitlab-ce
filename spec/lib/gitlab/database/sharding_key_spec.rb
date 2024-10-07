@@ -183,6 +183,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
     # To add a table to this list, create an issue under https://gitlab.com/groups/gitlab-org/-/epics/11670.
     # Use https://gitlab.com/gitlab-org/gitlab/-/issues/476206 as an example.
     work_in_progress = {
+      # customer_relations_contacts.organization_id does not refer to a sharding key so it cannot be removed from here
       "customer_relations_contacts" => 'https://gitlab.com/gitlab-org/gitlab/-/issues/476206',
       "dependency_list_export_parts" => 'https://gitlab.com/gitlab-org/gitlab/-/issues/476207',
       "dependency_list_exports" => 'https://gitlab.com/gitlab-org/gitlab/-/issues/476208',
