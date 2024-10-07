@@ -13,8 +13,10 @@ module Import
       end
 
       def execute
-        fetch_users_data.each do |user_data|
-          update_source_user(user_data)
+        ApplicationRecord.uncached do
+          fetch_users_data.each do |user_data|
+            update_source_user(user_data)
+          end
         end
 
         ServiceResponse.success

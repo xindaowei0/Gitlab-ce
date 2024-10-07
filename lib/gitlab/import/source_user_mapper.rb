@@ -5,7 +5,7 @@ module Gitlab
     class SourceUserMapper
       include Gitlab::ExclusiveLeaseHelpers
 
-      LRU_CACHE_SIZE = 8000
+      LRU_CACHE_SIZE = 100
       LOCK_TTL = 15.seconds.freeze
       LOCK_SLEEP = 0.3.seconds.freeze
       LOCK_RETRIES = 100
@@ -25,25 +25,19 @@ module Gitlab
       # If the source user is not present in the cache, it will query the database
       # and store the result in the cache for future use.
       #
-      # Since jobs may create source users concurrently, the ActiveRecord query
-      # cache is explicitly disabled when querying the database to ensure that
-      # we always get the latest data.
-      #
       # @param [String] source_user_identifier The identifier for the source user to find.
       # @return [Import::SourceUser, nil] The found source user object, or `nil` if no match is found.
-      #
       def find_source_user(source_user_identifier)
-        cache_from_request_store[source_user_identifier] ||= ::Import::SourceUser.uncached do
-          ::Import::SourceUser.find_source_user(
-            source_user_identifier: source_user_identifier,
-            namespace: namespace,
-            source_hostname: source_hostname,
-            import_type: import_type
-          )
-        end
+        cache_from_request_store[source_user_identifier] ||= ::Import::SourceUser.find_source_user(
+          source_user_identifier: source_user_identifier,
+          namespace: namespace,
+          source_hostname: source_hostname,
+          import_type: import_type
+        )
       end
 
-      def find_or_create_source_user(source_name:, source_username:, source_user_identifier:)
+      # Finds a source user by the provided `source_user_identifier` or create a new one
+      def find_or_create_source_user(source_name:, source_username:, source_user_identifier:, cache: true)
         source_user = find_source_user(source_user_identifier)
 
         return source_user if source_user
@@ -54,7 +48,9 @@ module Gitlab
           source_user_identifier: source_user_identifier
         )
 
-        cache_from_request_store[source_user_identifier] = source_user
+        cache_from_request_store[source_user_identifier] = source_user if cache
+
+        source_user
       end
 
       private
@@ -70,7 +66,7 @@ module Gitlab
           lock_key(source_user_identifier), ttl: LOCK_TTL, sleep_sec: LOCK_SLEEP, retries: LOCK_RETRIES
         ) do |retried|
           if retried
-            source_user = find_source_user(source_user_identifier)
+            source_user = ::Import::SourceUser.uncached { find_source_user(source_user_identifier) }
             next source_user if source_user
           end
 
