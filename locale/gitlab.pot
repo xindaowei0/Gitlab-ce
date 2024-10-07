@@ -46217,8 +46217,8 @@ msgstr ""
 msgid "Requirement|Requirements have become work items and the legacy requirement IDs are being deprecated. Update your links to reference this item's new ID %{id}. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
-msgid "Requires %d approval"
-msgid_plural "Requires %d approvals"
+msgid "Requires %d approval - "
+msgid_plural "Requires %d approvals - "
 msgstr[0] ""
 msgstr[1] ""
 
@@ -64210,6 +64210,9 @@ msgid "around"
 msgstr ""
 
 msgid "artifacts"
+msgstr ""
+
+msgid "assign"
 msgstr ""
 
 msgid "assign yourself"

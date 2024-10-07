@@ -211,14 +211,8 @@ export default {
       @remove-reviewer="removeReviewerById"
     />
     <approval-summary v-if="glFeatures.reviewerAssignDrawer" short-text class="gl-mb-2">
-      <gl-button
-        size="small"
-        category="tertiary"
-        variant="confirm"
-        class="gl-ml-3"
-        @click="toggleDrawerOpen()"
-      >
-        {{ __('Assign') }}
+      <gl-button variant="link" class="gl-ml-2 !gl-text-sm" @click="toggleDrawerOpen()">
+        {{ __('assign') }}
       </gl-button>
     </approval-summary>
     <reviewers
