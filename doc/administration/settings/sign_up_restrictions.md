@@ -245,7 +245,7 @@ To create an email domain allowlist or denylist:
 domains ending in `.io`. Domains must be separated by a whitespace,
 semicolon, comma, or a new line.
 
-   ![The domain denylist settings with the options to upload a file or enter the denylist manually.](img/domain_denylist_v14_1.png)
+   ![Domain Denylist](img/domain_denylist_v14_1.png)
 
 ## Set up LDAP user filter
 
@@ -281,10 +281,6 @@ To enable role promotion approval:
 1. Select **Settings > General**.
 1. Expand **Sign-up restrictions**.
 1. In the **Seat controls** section, select **Approve role promotions**.
-
-### Known issues
-
-When you turn on role promotion approval, the billable count can still increase if a user [requests access to a group](../../user/group/index.md) and is approved by the group Owner on a [billable role](../../subscriptions/gitlab_com/index.md#billable-users).
 
 <!-- ## Troubleshooting
 

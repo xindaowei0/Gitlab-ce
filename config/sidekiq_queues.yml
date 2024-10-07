@@ -575,8 +575,6 @@
   - 1
 - - object_storage
   - 1
-- - onboarding_add_on_seat_assignment_iterable_trigger
-  - 1
 - - onboarding_create_iterable_trigger
   - 1
 - - onboarding_create_iterable_triggers
@@ -746,8 +744,6 @@
 - - search_zoekt_delete_project_event
   - 1
 - - search_zoekt_index_marked_as_to_delete_event
-  - 1
-- - search_zoekt_index_over_watermark_event
   - 1
 - - search_zoekt_indexing_task
   - 1
