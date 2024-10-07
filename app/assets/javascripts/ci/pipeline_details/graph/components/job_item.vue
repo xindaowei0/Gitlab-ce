@@ -339,7 +339,7 @@ export default {
       :title="tooltipText"
       :class="jobClasses"
       :href="detailsPath"
-      class="menu-item gl-w-full gl-rounded-base gl-text-gray-900 hover:gl-bg-strong hover:gl-no-underline focus:gl-bg-strong focus:gl-no-underline active:gl-no-underline"
+      class="menu-item gl-w-full gl-rounded-base gl-text-gray-900 hover:gl-bg-overlap hover:gl-no-underline focus:gl-bg-overlap focus:gl-no-underline active:gl-no-underline"
       data-testid="ci-job-item-content"
       @click="jobItemClick"
       @mouseout="hideTooltips"
