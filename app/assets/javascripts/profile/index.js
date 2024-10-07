@@ -1,15 +1,60 @@
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
+import VueRouter from 'vue-router';
 
 import createDefaultClient from '~/lib/graphql';
-
-import ProfileTabs from './components/profile_tabs.vue';
+import {
+  USER_PROFILE_ROUTE_NAME_DEFAULT,
+  USER_PROFILE_ROUTE_NAME_ACTIVITY,
+  USER_PROFILE_ROUTE_NAME_PERSONAL_PROJECTS,
+  USER_PROFILE_ROUTE_NAME_GROUPS,
+} from '~/profile/constants';
+import UserProfileActivity from '~/profile/components/router_views/activity.vue';
+import UserProfilePersonalProjects from '~/profile/components/router_views/personal_projects.vue';
+import UserProfileGroups from '~/profile/components/router_views/groups.vue';
+import UserProfileApp from './components/app.vue';
 import UserAchievements from './components/user_achievements.vue';
+import ProfileTabs from './components/profile_tabs.vue';
 
 Vue.use(VueApollo);
+Vue.use(VueRouter);
 
-export const initProfileTabs = () => {
-  const el = document.getElementById('js-profile-tabs');
+export const createRouter = () => {
+  const routes = [
+    {
+      name: USER_PROFILE_ROUTE_NAME_DEFAULT,
+      path: '/:user*',
+      component: ProfileTabs,
+    },
+    {
+      name: USER_PROFILE_ROUTE_NAME_ACTIVITY,
+      path: '/users/:user*/activity',
+      component: UserProfileActivity,
+    },
+    {
+      name: USER_PROFILE_ROUTE_NAME_GROUPS,
+      path: '/users/:user*/groups',
+      component: UserProfileGroups,
+    },
+    {
+      name: USER_PROFILE_ROUTE_NAME_PERSONAL_PROJECTS,
+      path: '/users/:user*/projects',
+      component: UserProfilePersonalProjects,
+    },
+  ];
+
+  return new VueRouter({
+    routes,
+    mode: 'history',
+    base: '/',
+    scrollBehavior(to, from, savedPosition) {
+      return savedPosition || { x: 0, y: 0 };
+    },
+  });
+};
+
+export const initUserProfileApp = () => {
+  const el = document.getElementById('js-user-profile-app');
 
   if (!el) return false;
 
@@ -33,6 +78,7 @@ export const initProfileTabs = () => {
     el,
     apolloProvider,
     name: 'ProfileRoot',
+    router: createRouter(),
     provide: {
       followeesCount: parseInt(followeesCount, 10),
       followersCount: parseInt(followersCount, 10),
@@ -45,7 +91,7 @@ export const initProfileTabs = () => {
       followEmptyState,
     },
     render(createElement) {
-      return createElement(ProfileTabs);
+      return createElement(UserProfileApp);
     },
   });
 };
