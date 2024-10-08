@@ -41,5 +41,9 @@ module Layouts
     def button_text
       @expanded ? _('Collapse') : _('Expand')
     end
+
+    def icon
+      @expanded ? 'chevron-lg-up' : 'chevron-lg-down'
+    end
   end
 end
