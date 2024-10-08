@@ -1,7 +1,7 @@
 ---
 api_type: boolean
 attr: gitpod_enabled
-clusterwide: false
+clusterwide:
 column: gitpod_enabled
 db_type: boolean
 default: 'false'

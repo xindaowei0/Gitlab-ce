@@ -7,6 +7,8 @@ import {
   TOKEN_TYPE_GROUP,
   TOKEN_TITLE_PROJECT,
   TOKEN_TYPE_PROJECT,
+  TOKEN_TYPE_AUTHOR,
+  TOKEN_TITLE_AUTHOR,
   ENTITY_TYPES,
   FILTERED_SEARCH_TERM,
 } from '~/vue_shared/components/filtered_search_bar/constants';
@@ -33,6 +35,7 @@ import {
 } from '../constants';
 import GroupToken from './filtered_search_tokens/group_token.vue';
 import ProjectToken from './filtered_search_tokens/project_token.vue';
+import AuthorToken from './filtered_search_tokens/author_token.vue';
 
 export const SORT_OPTIONS = [
   {
@@ -49,83 +52,111 @@ export const SORT_OPTIONS = [
   },
 ];
 
+/**
+ * The IDs must match the ones defined in the `todo_actions_options` method in
+ * `app/helpers/todos_helper.rb`.
+ */
 export const TARGET_TYPES = [
   {
+    // eslint-disable-next-line @gitlab/require-i18n-strings
+    id: 'Issue',
     value: TODO_TARGET_TYPE_ISSUE,
     title: s__('Todos|Issue'),
   },
   {
+    id: 'WorkItem', // Note: This ID has no equivalent in `app/helpers/todos_helper.rb`.
     value: TODO_TARGET_TYPE_WORK_ITEM,
     title: s__('Todos|Work item'),
   },
   {
+    id: 'MergeRequest',
     value: TODO_TARGET_TYPE_MERGE_REQUEST,
     title: s__('Todos|Merge request'),
   },
   {
+    id: 'DesignManagement::Design',
     value: TODO_TARGET_TYPE_DESIGN,
     title: s__('Todos|Design'),
   },
   {
+    id: 'AlertManagement::Alert',
     value: TODO_TARGET_TYPE_ALERT,
     title: s__('Todos|Alert'),
   },
   {
+    // eslint-disable-next-line @gitlab/require-i18n-strings
+    id: 'Epic', // Note: This ID has no equivalent in `app/helpers/todos_helper.rb`.
     value: TODO_TARGET_TYPE_EPIC,
     title: s__('Todos|Epic'),
   },
 ];
 
+/**
+ * The IDs must match the ones defined in `app/models/todo.rb`.
+ */
 export const ACTION_TYPES = [
   {
+    id: '1',
     value: TODO_ACTION_TYPE_ASSIGNED,
     title: s__('Todos|Assigned'),
   },
   {
+    id: '2',
     value: TODO_ACTION_TYPE_MENTIONED,
     title: s__('Todos|Mentioned'),
   },
   {
+    id: '3',
     value: TODO_ACTION_TYPE_BUILD_FAILED,
     title: s__('Todos|Build failed'),
   },
   {
+    id: '4',
     value: TODO_ACTION_TYPE_MARKED,
     title: s__('Todos|Marked'),
   },
   {
+    id: '5',
     value: TODO_ACTION_TYPE_APPROVAL_REQUIRED,
     title: s__('Todos|Approval required'),
   },
   {
+    id: '6',
     value: TODO_ACTION_TYPE_UNMERGEABLE,
     title: s__('Todos|Unmergeable'),
   },
   {
+    id: '7',
     value: TODO_ACTION_TYPE_DIRECTLY_ADDRESSED,
     title: s__('Todos|Directly addressed'),
   },
   {
+    id: '8',
     value: TODO_ACTION_TYPE_MERGE_TRAIN_REMOVED,
     title: s__('Todos|Merge train removed'),
   },
   {
+    id: '9',
     value: TODO_ACTION_TYPE_REVIEW_REQUESTED,
     title: s__('Todos|Review requested'),
   },
   {
+    id: '10',
     value: TODO_ACTION_TYPE_MEMBER_ACCESS_REQUESTED,
     title: s__('Todos|Member access request'),
   },
   {
+    id: '11',
     value: TODO_ACTION_TYPE_REVIEW_SUBMITTED,
     title: s__('Todos|Review submitted'),
   },
   {
+    id: '12',
     value: TODO_ACTION_TYPE_OKR_CHECKIN_REQUESTED,
     title: s__('Todos|OKR checkin requested'),
   },
   {
+    id: '13',
     value: TODO_ACTION_TYPE_ADDED_APPROVER,
     title: s__('Todos|Added approver'),
   },
@@ -139,43 +170,62 @@ const DEFAULT_TOKEN_OPTIONS = {
 const TOKEN_TYPE_CATEGORY = 'category';
 const TOKEN_TYPE_REASON = 'reason';
 
-const FILTERED_SEARCH_TOKENS = [
+const GROUP_URL_PARAM = 'group_id';
+const PROJECT_URL_PARAM = 'project_id';
+const AUTHOR_URL_PARAM = 'author_id';
+const CATEGORY_URL_PARAM = 'type';
+const ACTION_URL_PARAM = 'action_id';
+const SORT_URL_PARAM = 'sort';
+
+const FILTERS = [
   {
-    ...DEFAULT_TOKEN_OPTIONS,
-    icon: 'group',
-    title: TOKEN_TITLE_GROUP,
-    type: TOKEN_TYPE_GROUP,
-    entityType: ENTITY_TYPES.GROUP,
-    token: GroupToken,
+    apiParam: 'groupId',
+    urlParam: GROUP_URL_PARAM,
+    tokenType: TOKEN_TYPE_GROUP,
   },
   {
-    ...DEFAULT_TOKEN_OPTIONS,
-    icon: 'project',
-    title: TOKEN_TITLE_PROJECT,
-    type: TOKEN_TYPE_PROJECT,
-    entityType: ENTITY_TYPES.PROJECT,
-    token: ProjectToken,
+    apiParam: 'projectId',
+    urlParam: PROJECT_URL_PARAM,
+    tokenType: TOKEN_TYPE_PROJECT,
   },
   {
-    ...DEFAULT_TOKEN_OPTIONS,
-    icon: 'overview',
-    title: s__('Todos|Category'),
-    type: TOKEN_TYPE_CATEGORY,
-    token: GlFilteredSearchToken,
-    options: TARGET_TYPES,
+    apiParam: 'authorId',
+    urlParam: AUTHOR_URL_PARAM,
+    tokenType: TOKEN_TYPE_AUTHOR,
   },
   {
-    ...DEFAULT_TOKEN_OPTIONS,
-    icon: 'trigger-source',
-    title: s__('Todos|Reason'),
-    type: TOKEN_TYPE_REASON,
-    token: GlFilteredSearchToken,
-    options: ACTION_TYPES,
+    apiParam: 'type',
+    urlParam: CATEGORY_URL_PARAM,
+    tokenType: TOKEN_TYPE_CATEGORY,
+    fromUrlValueResolver: (searchParams) => {
+      const { value } = TARGET_TYPES.find(
+        (option) => option.id === searchParams.get(CATEGORY_URL_PARAM),
+      );
+      return value;
+    },
+    toUrlValueResolver: (value) => {
+      const { id } = TARGET_TYPES.find((option) => option.value === value);
+      return id;
+    },
+  },
+  {
+    apiParam: 'action',
+    urlParam: ACTION_URL_PARAM,
+    tokenType: TOKEN_TYPE_REASON,
+    fromUrlValueResolver: (searchParams) => {
+      const { value } = ACTION_TYPES.find(
+        (option) => option.id === searchParams.get(ACTION_URL_PARAM),
+      );
+      return value;
+    },
+    toUrlValueResolver: (value) => {
+      const { id } = ACTION_TYPES.find((option) => option.value === value);
+      return id;
+    },
   },
 ];
 
 export default {
-  FILTERED_SEARCH_TOKENS,
   SORT_OPTIONS,
   i18n: {
     searchTextOptionLabel: s__('Todos|Raw text search is not currently supported'),
@@ -189,6 +239,12 @@ export default {
     GlFilteredSearch,
     GlAlert,
   },
+  props: {
+    todosStatus: {
+      type: Array,
+      required: true,
+    },
+  },
   data() {
     return {
       isAscending: false,
@@ -198,24 +254,98 @@ export default {
     };
   },
   computed: {
+    filteredSearchTokens() {
+      return [
+        {
+          ...DEFAULT_TOKEN_OPTIONS,
+          icon: 'group',
+          title: TOKEN_TITLE_GROUP,
+          type: TOKEN_TYPE_GROUP,
+          entityType: ENTITY_TYPES.GROUP,
+          token: GroupToken,
+        },
+        {
+          ...DEFAULT_TOKEN_OPTIONS,
+          icon: 'project',
+          title: TOKEN_TITLE_PROJECT,
+          type: TOKEN_TYPE_PROJECT,
+          entityType: ENTITY_TYPES.PROJECT,
+          token: ProjectToken,
+        },
+        {
+          ...DEFAULT_TOKEN_OPTIONS,
+          icon: 'user',
+          title: TOKEN_TITLE_AUTHOR,
+          type: TOKEN_TYPE_AUTHOR,
+          entityType: ENTITY_TYPES.AUTHOR,
+          token: AuthorToken,
+          status: this.todosStatus,
+        },
+        {
+          ...DEFAULT_TOKEN_OPTIONS,
+          icon: 'overview',
+          title: s__('Todos|Category'),
+          type: TOKEN_TYPE_CATEGORY,
+          token: GlFilteredSearchToken,
+          options: TARGET_TYPES,
+        },
+        {
+          ...DEFAULT_TOKEN_OPTIONS,
+          icon: 'trigger-source',
+          title: s__('Todos|Reason'),
+          type: TOKEN_TYPE_REASON,
+          token: GlFilteredSearchToken,
+          options: ACTION_TYPES,
+        },
+      ];
+    },
     filters() {
       return Object.fromEntries(
-        [
-          ['groupId', TOKEN_TYPE_GROUP],
-          ['projectId', TOKEN_TYPE_PROJECT],
-          ['type', TOKEN_TYPE_CATEGORY],
-          ['action', TOKEN_TYPE_REASON],
-        ].map(([param, tokenType]) => {
+        FILTERS.map(({ apiParam, tokenType }) => {
           const selectedValue = this.filterTokens.find((token) => token.type === tokenType);
-          return [param, selectedValue ? [selectedValue.value.data] : []];
+          return [apiParam, selectedValue ? [selectedValue.value.data] : []];
         }),
       );
+    },
+    isDefaultSortOrder() {
+      return this.sortBy === SORT_OPTIONS[0].value && !this.isAscending;
     },
     hasFullTextSearchToken() {
       return this.filterTokens.some(
         (token) => token.type === FILTERED_SEARCH_TERM && token.value.data.length,
       );
     },
+  },
+  created() {
+    const searchParams = new URLSearchParams(window.location.search);
+
+    FILTERS.forEach(({ urlParam, tokenType, fromUrlValueResolver }) => {
+      if (searchParams.has(urlParam)) {
+        const value = fromUrlValueResolver
+          ? fromUrlValueResolver(searchParams)
+          : searchParams.get(urlParam);
+        this.filterTokens.push({
+          type: tokenType,
+          value: { data: value },
+        });
+      }
+    });
+
+    if (searchParams.has(SORT_URL_PARAM)) {
+      const sortParam = searchParams.get(SORT_URL_PARAM).toUpperCase();
+
+      const sortDirection = sortParam.match(/\w+_(ASC|DESC)/)?.[1];
+      const sortBy = sortDirection
+        ? sortParam.substring(0, sortParam.length - sortDirection.length - 1)
+        : sortParam;
+      this.sortBy = sortBy;
+      this.isAscending = sortDirection === 'ASC';
+    }
+
+    this.$emit('filters-changed', {
+      ...this.filters,
+      sort: this.isAscending ? `${this.sortBy}_ASC` : `${this.sortBy}_DESC`,
+    });
   },
   methods: {
     onSortByChange(value) {
@@ -239,6 +369,25 @@ export default {
         ...this.filters,
         sort: this.isAscending ? `${this.sortBy}_ASC` : `${this.sortBy}_DESC`,
       });
+      this.syncUrl();
+    },
+    syncUrl() {
+      const searchParams = new URLSearchParams();
+
+      FILTERS.forEach(({ apiParam, urlParam, toUrlValueResolver }) => {
+        if (this.filters[apiParam].length) {
+          const urlValue = toUrlValueResolver
+            ? toUrlValueResolver(this.filters[apiParam][0])
+            : this.filters[apiParam][0];
+          searchParams.set(urlParam, urlValue);
+        }
+      });
+
+      if (!this.isDefaultSortOrder) {
+        searchParams.set('sort', this.isAscending ? `${this.sortBy}_ASC` : `${this.sortBy}_DESC`);
+      }
+
+      window.history.pushState(null, null, `?${searchParams.toString()}`);
     },
   },
 };
@@ -259,7 +408,7 @@ export default {
         v-model="filterTokens"
         terms-as-tokens
         :placeholder="$options.i18n.filteredSearchPlaceholder"
-        :available-tokens="$options.FILTERED_SEARCH_TOKENS"
+        :available-tokens="filteredSearchTokens"
         :search-text-option-label="$options.i18n.searchTextOptionLabel"
         @submit="sendFilterChanged"
         @clear="onFiltersCleared"

@@ -1,7 +1,7 @@
 ---
 api_type: array of strings
 attr: domain_allowlist
-clusterwide: false
+clusterwide:
 column: domain_allowlist
 db_type: text
 default:
