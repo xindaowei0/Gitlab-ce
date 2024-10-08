@@ -328,6 +328,7 @@ RSpec.describe Projects::MergeRequests::CreationsController, feature_category: :
       expect(forked_project).to have_key('name')
       expect(forked_project).to have_key('full_path')
       expect(forked_project).to have_key('refs_url')
+      expect(forked_project).to have_key('forked_from_project_id')
     end
   end
 end

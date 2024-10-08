@@ -17,4 +17,9 @@ class ProjectEntity < Grape::Entity
   expose :refs_url do |project|
     refs_project_path(project)
   end
+
+  expose :forked_from_project_id, if: ->(project, _) { project.forked? },
+    documentation: { type: 'integer', example: 1 } do |project|
+    project.forked_from_project.id
+  end
 end
