@@ -19,31 +19,15 @@ module ProtectedRefDeployKeyAccess
   end
 
   def type
-    return :deploy_key if deploy_key_id.present? || deploy_key.present?
+    return :deploy_key if deploy_key_id || deploy_key
 
     super
-  end
-
-  def humanize
-    return humanize_deploy_key if deploy_key?
-
-    super
-  end
-
-  def check_access(current_user, current_project = project)
-    super do
-      break enabled_deploy_key_for_user?(current_user) if deploy_key?
-
-      yield if block_given?
-    end
   end
 
   private
 
   def humanize_deploy_key
-    return deploy_key.title if deploy_key.present?
-
-    'Deploy key'
+    deploy_key&.title || 'Deploy key'
   end
 
   def deploy_key?
@@ -56,7 +40,7 @@ module ProtectedRefDeployKeyAccess
     errors.add(:deploy_key, 'is not enabled for this project')
   end
 
-  def enabled_deploy_key_for_user?(current_user)
+  def deploy_key_access_allowed?(current_user, _current_project)
     current_user.can?(:read_project, project) &&
       deploy_key.user_id == current_user.id &&
       project.member?(current_user) &&
