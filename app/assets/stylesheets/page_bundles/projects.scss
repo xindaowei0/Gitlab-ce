@@ -299,19 +299,7 @@
   &.admin-projects,
   &.group-settings-projects {
     .project-row {
-      .stats {
-        float: right;
-        line-height: $list-text-height;
-        color: $gl-text-color-secondary;
-
-        @include media-breakpoint-down(xs) {
-          padding-top: $gl-padding-6;
-        }
-
-        span {
-          margin-right: 15px;
-        }
-      }
+      @include basic-list-stats;
 
       .description > p {
         margin-bottom: 0;

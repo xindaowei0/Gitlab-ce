@@ -745,7 +745,7 @@ module QA
       #
       # @return [Boolean]
       def parallel_run?
-        ENV["TEST_ENV_NUMBER"].present?
+        enabled?(ENV["QA_PARALLEL_RUN"], default: false)
       end
 
       # Execute tests in multiple parallel processes
