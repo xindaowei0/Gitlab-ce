@@ -1,7 +1,7 @@
 ---
 api_type: boolean
 attr: require_personal_access_token_expiry
-clusterwide: false
+clusterwide:
 column: require_personal_access_token_expiry
 db_type: boolean
 default: 'true'

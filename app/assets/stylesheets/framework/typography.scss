@@ -454,8 +454,7 @@
     padding-left: 3px;
 
     /* Normalize the bullet position on webkit. */
-    /* stylelint-disable-next-line media-feature-name-no-vendor-prefix */
-    @media screen and (-webkit-min-device-pixel-ratio: 0) {
+    @include on-webkit-only {
       margin-left: 28px;
       padding-left: 0;
     }

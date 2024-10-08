@@ -111,7 +111,6 @@ RSpec.describe 'Database schema',
     cluster_providers_gcp: %w[gcp_project_id operation_id],
     compliance_management_frameworks: %w[group_id],
     commit_user_mentions: %w[commit_id],
-    dast_scanner_profiles_builds: %w[project_id],
     dependency_list_export_parts: %w[start_id end_id],
     dep_ci_build_trace_sections: %w[build_id],
     deploy_keys_projects: %w[deploy_key_id],
@@ -286,7 +285,7 @@ RSpec.describe 'Database schema',
             it 'only has existing indexes in the ignored duplicate indexes duplicate_indexes.yml' do
               table_ignored_indexes = (ignored_indexes[table] || {}).to_a.flatten.uniq
               indexes_by_name = indexes.map(&:name)
-              expect(indexes_by_name).to include(*table_ignored_indexes) unless table_ignored_indexes.empty?
+              expect(indexes_by_name).to include(*table_ignored_indexes)
             end
 
             it 'does not have any duplicated indexes' do
