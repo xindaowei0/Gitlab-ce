@@ -47,9 +47,10 @@ namespace :gitlab do
 
     def add_merge_request_shas(project, csv)
       logger.info "Checking merge request shas..."
-      merge_requests = MergeRequest.from_and_to_forks(project).select(:id, :merge_commit_sha)
-      merge_requests.find_each do |merge_request|
-        add_match(csv, merge_request.merge_commit_sha)
+      MergeRequest.of_projects(project).each_batch(column: :iid) do |b|
+        b.select(:merge_commit_sha).each do |merge_request|
+          add_match(csv, merge_request.merge_commit_sha)
+        end
       end
     end
 
