@@ -1,7 +1,7 @@
 ---
 api_type:
 attr: floc_enabled
-clusterwide: false
+clusterwide:
 column: floc_enabled
 db_type: boolean
 default: 'false'

@@ -41,5 +41,8 @@ fragment Todo on Todo {
     ... on AlertManagementAlert {
       alertState: status
     }
+    ... on Key {
+      title
+    }
   }
 }
