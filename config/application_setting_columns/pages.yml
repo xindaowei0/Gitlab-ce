@@ -1,7 +1,7 @@
 ---
 api_type:
 attr: pages
-clusterwide: false
+clusterwide:
 column: pages
 db_type: jsonb
 default: "'{}'::jsonb"
