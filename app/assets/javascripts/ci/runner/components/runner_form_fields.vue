@@ -9,6 +9,7 @@ import {
   GlSprintf,
   GlSkeletonLoader,
 } from '@gitlab/ui';
+import { __, s__ } from '~/locale';
 import SettingsSection from '~/vue_shared/components/settings/settings_section.vue';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import {
@@ -80,22 +81,47 @@ export default {
   HELP_LABELS_PAGE_PATH: helpPagePath('ci/runners/configure_runners', {
     anchor: 'control-jobs-that-a-runner-can-run',
   }),
+  i18n: {
+    tags: s__('Runners|Tags'),
+    description: s__('Runners|Separate multiple tags with a comma. For example, %{example}.'),
+    labelDescription: s__(
+      'Runners|Add tags to specify jobs that the runner can run. %{helpLinkStart}Learn more%{helpLinkEnd}.',
+    ),
+    runUntaggedJobs: __('Run untagged jobs'),
+    runUntaggedJobsHelpText: s__(
+      'Runners|Use the runner for jobs without tags in addition to tagged jobs.',
+    ),
+    runnersConfigHeading: s__('Runners|Configuration'),
+    runnersDescription: s__('Runners|Runner description'),
+    optional: __('(optional)'),
+    paused: __('Paused'),
+    pausedHelpText: s__('Runners|Stop the runner from accepting new jobs.'),
+    protected: __('Protected'),
+    protectedHelpText: s__('Runners|Use the runner on pipelines for protected branches only.'),
+    lockToCurrentProject: __('Lock to current projects'),
+    lockToCurrentProjectHelpText: s__(
+      'Runners|Use the runner for the currently assigned projects only. Only administrators can change the assigned projects.',
+    ),
+    maximumJobTimeout: __('Maximum job timeout'),
+    maximumJobTimeoutHelpText: s__(
+      'Runners|Maximum amount of time the runner can run before it terminates. If a project has a shorter job timeout period, the job timeout period of the instance runner is used instead.',
+    ),
+    maximumJobTimeoutDescription: s__(
+      'Runners|Enter the job timeout in seconds. Must be a minimum of 600 seconds.',
+    ),
+  },
   ACCESS_LEVEL_NOT_PROTECTED,
   ACCESS_LEVEL_REF_PROTECTED,
 };
 </script>
 <template>
   <div>
-    <settings-section :heading="s__('Runners|Tags')">
+    <settings-section :heading="$options.i18n.tags">
       <gl-skeleton-loader v-if="loading" :lines="16" />
       <template v-else-if="model">
-        <gl-form-group :label="__('Tags')" label-for="runner-tags">
+        <gl-form-group :label="$options.i18n.tags" label-for="runner-tags">
           <template #description>
-            <gl-sprintf
-              :message="
-                s__('Runners|Separate multiple tags with a comma. For example, %{example}.')
-              "
-            >
+            <gl-sprintf :message="$options.i18n.description">
               <template #example>
                 <!-- eslint-disable-next-line @gitlab/vue-require-i18n-strings -->
                 <code>macos, shared</code>
@@ -103,13 +129,7 @@ export default {
             </gl-sprintf>
           </template>
           <template #label-description>
-            <gl-sprintf
-              :message="
-                s__(
-                  'Runners|Add tags to specify jobs that the runner can run. %{helpLinkStart}Learn more%{helpLinkEnd}.',
-                )
-              "
-            >
+            <gl-sprintf :message="$options.i18n.labelDescription">
               <template #helpLink="{ content }">
                 <gl-link :href="$options.HELP_LABELS_PAGE_PATH" target="_blank">{{
                   content
@@ -120,9 +140,9 @@ export default {
           <gl-form-input id="runner-tags" v-model="model.tagList" name="tags" />
         </gl-form-group>
         <gl-form-checkbox v-model="model.runUntagged" name="run-untagged">
-          {{ __('Run untagged jobs') }}
+          {{ $options.i18n.runUntaggedJobs }}
           <template #help>
-            {{ s__('Runners|Use the runner for jobs without tags in addition to tagged jobs.') }}
+            {{ $options.i18n.runUntaggedJobsHelpText }}
           </template>
         </gl-form-checkbox>
       </template>
@@ -130,22 +150,22 @@ export default {
 
     <settings-section>
       <template #heading>
-        {{ s__('Runners|Configuration') }}
-        {{ __('(optional)') }}
+        {{ $options.i18n.runnersConfigHeading }}
+        {{ $options.i18n.optional }}
       </template>
 
       <gl-skeleton-loader v-if="loading" :lines="24" />
       <template v-else-if="model">
-        <gl-form-group :label="s__('Runners|Runner description')" label-for="runner-description">
+        <gl-form-group :label="$options.runnersDescription" label-for="runner-description">
           <gl-form-input id="runner-description" v-model="model.description" name="description" />
         </gl-form-group>
         <runner-maintenance-note-field v-model="model.maintenanceNote" class="gl-mt-5" />
 
         <div class="gl-mb-5">
           <gl-form-checkbox v-model="model.paused" name="paused">
-            {{ __('Paused') }}
+            {{ $options.i18n.paused }}
             <template #help>
-              {{ s__('Runners|Stop the runner from accepting new jobs.') }}
+              {{ $options.i18n.pausedHelpText }}
             </template>
           </gl-form-checkbox>
 
@@ -155,35 +175,25 @@ export default {
             :value="$options.ACCESS_LEVEL_REF_PROTECTED"
             :unchecked-value="$options.ACCESS_LEVEL_NOT_PROTECTED"
           >
-            {{ __('Protected') }}
+            {{ $options.i18n.protected }}
             <template #help>
-              {{ s__('Runners|Use the runner on pipelines for protected branches only.') }}
+              {{ $options.i18n.protectedHelpText }}
             </template>
           </gl-form-checkbox>
 
           <gl-form-checkbox v-if="canBeLockedToProject" v-model="model.locked" name="locked">
-            {{ __('Lock to current projects') }} <gl-icon name="lock" />
+            {{ $options.i18n.lockToCurrentProject }} <gl-icon name="lock" />
             <template #help>
-              {{
-                s__(
-                  'Runners|Use the runner for the currently assigned projects only. Only administrators can change the assigned projects.',
-                )
-              }}
+              {{ $options.i18n.lockToCurrentProjectHelpText }}
             </template>
           </gl-form-checkbox>
         </div>
 
         <gl-form-group
-          :label="__('Maximum job timeout')"
-          :label-description="
-            s__(
-              'Runners|Maximum amount of time the runner can run before it terminates. If a project has a shorter job timeout period, the job timeout period of the instance runner is used instead.',
-            )
-          "
+          :label="$options.maximumJobTimeout"
+          :label-description="$options.i18n.maximumJobTimeoutHelpText"
           label-for="runner-max-timeout"
-          :description="
-            s__('Runners|Enter the job timeout in seconds. Must be a minimum of 600 seconds.')
-          "
+          :description="$options.i18n.maximumJobTimeoutDescription"
         >
           <gl-form-input
             id="runner-max-timeout"
