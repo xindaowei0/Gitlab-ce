@@ -128,10 +128,22 @@ These stages are always available, regardless of any project's CI/CD configurati
 | `file` | `string` | true | A full file path relative to the root directory (/). The YAML files must have the `.yml` or `.yaml` extension. |
 | `ref` | `string` | false | The ref to retrieve the file from. Defaults to the HEAD of the project when not specified. |
 
-To run pipelines with injected CI/CD configuration, users must have access to the project with the CI/CD configuration.
+Use the `content` type in a policy to reference CI/CD configuration stored in another repository.
+This allows you to use the same CI/CD configuration among multiple policies, reducing the
+overhead of maintaining these configurations. For example, if you have a custom secret detection
+CI/CD configuration you want to enforce in policy A and policy B, you can reference the same
+configuration in both policies but it's stored as a single YAML file.
 
-Starting in GitLab 17.4, users can store the CI/CD configuration in a security policy project repository and grant pipeline execution access to the repository. Projects linked to the security policy project then have access to the repository as a source for security policies.
-You can configure this in the project's general settings for security policy projects.
+Prerequisites:
+
+- Users triggering pipelines run in those projects on which a policy containing the `content` type
+  is enforced must have at minimum read-only access to the project containing the CI/CD
+  configuration.
+
+  In GitLab 17.4 and later, you can grant the required read-only access for CI/CD configurations
+  stored in a security policy project by enabling the setting **Pipeline execution policies** in the security policy project's general settings.
+  Enabling this option allows the user who triggered the pipeline access to **only**
+  the read the CI/CD configuration enforced by the pipeline execution policy.
 
 ### `policy_scope` scope type
 
