@@ -245,9 +245,14 @@ export default class Shortcuts {
 
   focusFilter(e) {
     if (!this.filterInput) {
-      this.filterInput = $('input[type=search]', '.nav-controls');
+      const filterClasses = [
+        'input[type=search]',
+        '.gl-filtered-search-term-input',
+        '.filtered-search',
+      ];
+      this.filterInput = document.querySelector(filterClasses.join(','));
     }
-    this.filterInput.focus();
+    this.filterInput?.focus();
     e.preventDefault();
   }
 
