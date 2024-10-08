@@ -36,7 +36,7 @@ export default {
   i18n: {
     commitStatSummary: __('Showing %{conflict}'),
     resolveInfo: __(
-      'You can resolve the merge conflict using either the Interactive mode, by choosing %{use_ours} or %{use_theirs} buttons, or by editing the files directly. Commit these changes into %{branch_name}.',
+      'To resolve the conflicts, use interactive mode to select %{use_source_branch} or %{use_target_branch}, or edit the files inline. Commit these changes into %{branch_name}.',
     ),
   },
   computed: {
@@ -181,11 +181,11 @@ export default {
             </h4>
             <div class="gl-mb-5" data-testid="resolve-info">
               <gl-sprintf :message="$options.i18n.resolveInfo">
-                <template #use_ours>
-                  <code>{{ s__('MergeConflict|Use ours') }}</code>
+                <template #use_source_branch>
+                  <strong>{{ s__('MergeConflict|Use source branch') }}</strong>
                 </template>
-                <template #use_theirs>
-                  <code>{{ s__('MergeConflict|Use theirs') }}</code>
+                <template #use_target_branch>
+                  <strong>{{ s__('MergeConflict|Use target branch') }}</strong>
                 </template>
                 <template #branch_name>
                   <a class="ref-name" :href="sourceBranchPath">{{ conflictsData.sourceBranch }}</a>

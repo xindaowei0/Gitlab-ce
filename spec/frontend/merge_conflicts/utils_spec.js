@@ -30,13 +30,13 @@ describe('merge conflicts utils', () => {
   describe('getHeadHeaderLine', () => {
     it('decorates the id', () => {
       expect(utils.getHeadHeaderLine(1)).toStrictEqual({
-        buttonTitle: 'Use ours',
+        buttonTitle: 'Use source branch',
         id: 1,
         isHead: true,
         isHeader: true,
         isSelected: false,
         isUnselected: false,
-        richText: 'HEAD//our changes',
+        richText: '(!) Source branch changes',
         section: 'head',
         type: 'new',
       });
@@ -76,13 +76,13 @@ describe('merge conflicts utils', () => {
   describe('getOriginHeaderLine', () => {
     it('decorates the id', () => {
       expect(utils.getOriginHeaderLine(1)).toStrictEqual({
-        buttonTitle: 'Use theirs',
+        buttonTitle: 'Use target branch',
         id: 1,
         isHeader: true,
         isOrigin: true,
         isSelected: false,
         isUnselected: false,
-        richText: 'origin//their changes',
+        richText: '(!) Target branch changes',
         section: 'origin',
         type: 'old',
       });

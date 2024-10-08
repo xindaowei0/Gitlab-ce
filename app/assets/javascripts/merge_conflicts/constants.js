@@ -15,7 +15,7 @@ export const INTERACTIVE_RESOLVE_MODE = 'interactive';
 export const DEFAULT_RESOLVE_MODE = INTERACTIVE_RESOLVE_MODE;
 export const SYNTAX_HIGHLIGHT_CLASS = 'js-syntax-highlight';
 
-export const HEAD_HEADER_TEXT = s__('MergeConflict|HEAD//our changes');
-export const ORIGIN_HEADER_TEXT = s__('MergeConflict|origin//their changes');
-export const HEAD_BUTTON_TITLE = s__('MergeConflict|Use ours');
-export const ORIGIN_BUTTON_TITLE = s__('MergeConflict|Use theirs');
+export const HEAD_HEADER_TEXT = s__('MergeConflict|>>>>>>> (Incoming change)');
+export const ORIGIN_HEADER_TEXT = s__('MergeConflict|<<<<<<< HEAD (Current change)');
+export const HEAD_BUTTON_TITLE = s__('MergeConflict|Use source branch');
+export const ORIGIN_BUTTON_TITLE = s__('MergeConflict|Use target branch');

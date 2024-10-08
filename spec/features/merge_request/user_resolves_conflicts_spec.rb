@@ -17,11 +17,11 @@ RSpec.describe 'Merge request > User resolves conflicts', :js, feature_category:
   shared_examples 'conflicts are resolved in Interactive mode' do
     it 'conflicts are resolved in Interactive mode' do
       within find('.files-wrapper .diff-file', text: 'files/ruby/popen.rb') do
-        click_button 'Use ours'
+        click_button 'Use source branch'
       end
 
       within find('.files-wrapper .diff-file', text: 'files/ruby/regex.rb') do
-        all('button', text: 'Use ours').each do |button|
+        all('button', text: 'Use source branch').each do |button|
           button.send_keys(:return)
         end
       end
