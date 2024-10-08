@@ -9690,6 +9690,8 @@ CREATE TABLE compliance_requirements (
     namespace_id bigint NOT NULL,
     name text NOT NULL,
     description text NOT NULL,
+    requirement_type smallint NOT NULL,
+    expression jsonb DEFAULT '{}'::jsonb,
     CONSTRAINT check_71d7c59197 CHECK ((char_length(description) <= 255)),
     CONSTRAINT check_f1fb6fdd81 CHECK ((char_length(name) <= 255))
 );
