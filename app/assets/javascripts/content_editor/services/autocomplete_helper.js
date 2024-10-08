@@ -80,26 +80,27 @@ export function createDataSource({
   sorter = defaultSorter(searchFields),
   cache = true,
   limit = 15,
-  filterOnBackend = false,
 }) {
-  const fetchData = async (query) => {
+  const fetchData = source ? async () => (await axios.get(source)).data : () => [];
+  let items = [];
+
+  const sync = async function sync() {
     try {
-      const queryOptions = filterOnBackend ? { params: { search: query } } : {};
-      return source ? (await axios.get(source, queryOptions)).data : [];
+      items = await fetchData();
     } catch {
-      return [];
+      items = [];
     }
   };
 
   const cacheTimeoutFn = () => (cache ? 0 : Math.floor(Date.now() / 1e4));
-  const memoizedFetchData = memoize(fetchData, cacheTimeoutFn);
+  const init = memoize(sync, cacheTimeoutFn);
 
   return {
     search: async (query) => {
-      let results = filterOnBackend ? await fetchData(query) : await memoizedFetchData();
+      await init();
 
-      results = results.map(mapper);
-      if (filter) results = filter(results, query);
+      let results = items.map(mapper);
+      if (filter) results = filter(items, query);
 
       if (query) {
         results = results.filter((item) => {
@@ -208,7 +209,8 @@ export default class AutocompleteHelper {
       mapper: mappers[referenceType] || mappers.default,
       sorter: sorters[referenceType] || sorters.default,
       filter: filters[referenceType],
-      ...config,
+      cache: config.cache,
+      limit: config.limit,
     });
   };
 }

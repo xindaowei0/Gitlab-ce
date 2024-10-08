@@ -1,7 +1,7 @@
 ---
 api_type: string
 attr: snowplow_cookie_domain
-clusterwide: false
+clusterwide:
 column: snowplow_cookie_domain
 db_type: character
 default:
