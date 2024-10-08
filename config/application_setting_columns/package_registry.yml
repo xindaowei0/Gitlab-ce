@@ -1,7 +1,7 @@
 ---
 api_type:
 attr: package_registry
-clusterwide: false
+clusterwide:
 column: package_registry
 db_type: jsonb
 default: "'{}'::jsonb"
