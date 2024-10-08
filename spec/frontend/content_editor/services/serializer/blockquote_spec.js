@@ -1,4 +1,10 @@
-import { serialize, serializeWithOptions, builders } from '../../serialization_utils';
+import {
+  serialize,
+  serializeWithOptions,
+  builders,
+  sourceTag,
+  source,
+} from '../../serialization_utils';
 
 const { paragraph, blockquote, hardBreak, codeBlock, bold } = builders;
 
@@ -71,4 +77,148 @@ var y = 10;
 >>>
       `.trim(),
   );
+});
+
+it('serializes multiple levels of nested multiline blockquotes', () => {
+  expect(
+    serialize(
+      blockquote(
+        { multiline: true },
+        paragraph('some paragraph with ', bold('bold')),
+        blockquote(
+          { multiline: true },
+          paragraph('some paragraph with ', bold('bold')),
+          blockquote({ multiline: true }, paragraph('some paragraph with ', bold('bold'))),
+        ),
+      ),
+    ),
+  ).toBe(`>>>>>
+some paragraph with **bold**
+
+>>>>
+some paragraph with **bold**
+
+>>>
+some paragraph with **bold**
+
+>>>
+
+>>>>
+
+>>>>>`);
+});
+
+it('serializes a text-only blockquote with an HTML tag as inline', () => {
+  expect(serialize(blockquote(sourceTag('blockquote'), paragraph('hello')))).toBe(
+    '<blockquote>hello</blockquote>',
+  );
+});
+
+it('serializes a blockquote with an HTML tag containing markdown as block', () => {
+  expect(
+    serialize(
+      blockquote(
+        sourceTag('blockquote'),
+        paragraph('Some ', bold('bold'), ' text'),
+        codeBlock('const x = 42;'),
+      ),
+    ),
+  ).toBe(
+    `<blockquote>
+
+Some **bold** text
+
+\`\`\`
+const x = 42;
+\`\`\`
+
+</blockquote>`,
+  );
+});
+
+it('serializes blockquote with a sourcemap (inline)', () => {
+  expect(
+    serialize(
+      blockquote(source('> a\n>\n> b\n>\n> c'), paragraph('a'), paragraph('b'), paragraph('c')),
+    ),
+  ).toBe(
+    `> a
+>
+> b
+>
+> c`,
+  );
+
+  expect(
+    serializeWithOptions(
+      {
+        pristineDoc: blockquote(
+          source('> a\n> b\n> c'),
+          paragraph('a'),
+          paragraph('b'),
+          paragraph('c'),
+        ),
+      },
+      blockquote(source('> d\n\n> b\n\n> c'), paragraph('d'), paragraph('b'), paragraph('c')),
+    ),
+  ).toBe(
+    `> d
+>
+> b
+>
+> c`,
+  );
+});
+
+it('serializes blockquote with a sourcemap (multiline)', () => {
+  expect(
+    serialize(
+      blockquote(
+        { ...source('>>>\na\n\nb\n\nc\n>>>'), multiline: true },
+        paragraph('a'),
+        paragraph('b'),
+        paragraph('c'),
+      ),
+    ),
+  ).toBe(
+    `>>>
+a
+
+b
+
+c
+>>>`,
+  );
+
+  expect(
+    serializeWithOptions(
+      {
+        pristineDoc: blockquote(
+          { ...source('>>>\na\n\nb\n\nc\n>>>'), multiline: true },
+          paragraph('a'),
+          paragraph('b'),
+          paragraph('c'),
+        ),
+      },
+      blockquote(
+        { ...source('>>>\nd\n\nb\n\nc\n>>>'), multiline: true },
+        paragraph('d'),
+        paragraph('b'),
+        paragraph('c'),
+      ),
+    ),
+  ).toBe(
+    `>>>
+d
+
+b
+
+c
+
+>>>`,
+  );
+
+  it('ignores sourcemaps for any children of blockquotes', () => {
+    //
+  });
 });
