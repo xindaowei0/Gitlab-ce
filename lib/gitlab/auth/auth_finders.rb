@@ -133,7 +133,13 @@ module Gitlab
 
         ::PersonalAccessTokens::LastUsedService.new(access_token).execute
 
-        access_token.user || raise(UnauthorizedError)
+        raise UnauthorizedError unless access_token.user
+
+        if access_token.shadow_user.present?
+          ::Gitlab::Auth::Identity.new(access_token.user, access_token.shadow_user)
+        else
+          access_token.user
+        end
       end
 
       # This returns a deploy token, not a user since a deploy token does not

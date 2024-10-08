@@ -34,7 +34,9 @@ module Gitlab
       end
 
       def auth_user
-        actor.is_a?(User) ? actor : nil
+        ## TODO: this method is not being called in the test
+        #
+        actor if actor.is_a?(User) || actor.is_a?(::Gitlab::Auth::Identity)
       end
       alias_method :user, :auth_user
 
