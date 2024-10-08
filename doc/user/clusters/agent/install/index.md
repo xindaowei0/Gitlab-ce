@@ -27,7 +27,43 @@ Before you can install the agent in your cluster, you need:
   Then it is available by default at `wss://gitlab.example.com/-/kubernetes-agent/`.
   On GitLab.com, the agent server is available at `wss://kas.gitlab.com`.
 
-## Installation steps
+## Bootstrapping the agent with FluxCD support (recommended)
+
+The recommended way to install the agent is by bootstrapping it with the
+[GitLab CLI (`glab`)](../../../../editor_extensions/gitlab_cli/index.md)
+and via [GitOps](../gitops.md) using [FluxCD](https://fluxcd.io).
+
+Prerequisites:
+
+- Having the following tools available in your shell:
+  - `glab`
+  - `kubectl`
+  - `flux`
+- A local cluster connection that works with `kubectl` and `flux`.
+- Bootstrapped FluxCD into the cluster using `flux bootstrap`.
+
+You can run the `glab cluster agent bootstrap` command:
+
+```shell
+glab cluster agent bootstrap <agent-name>
+```
+
+This command by default will perform the following actions:
+
+1. Register the Agent.
+1. Configure the Agent.
+1. Configure an Environment with Dashboard for the Agent.
+1. Create an Agent Token.
+1. Create Kubernetes Secret with the Agent Token in the cluster.
+1. Create FluxCD Helm Resources.
+1. Sync FluxCD Helm Resources with the Git repository.
+1. Trigger a FluxCD reconciliation.
+
+The `glab cluster agent bootstrap` command can be customized.
+Please use the help page of the command by running
+`glab cluster agent bootstrap --help` to explore them.
+
+## Manual installation steps
 
 It takes three steps to install the agent in your cluster:
 
