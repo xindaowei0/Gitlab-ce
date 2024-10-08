@@ -7,7 +7,9 @@ RSpec.describe Ci::PipelineTriggers::CreateService, feature_category: :continuou
   let_it_be_with_reload(:user) { create(:user) }
   let_it_be_with_reload(:project) { create(:project, :public, maintainers: user, developers: developer) }
 
-  subject(:service) { described_class.new(project: project, user: user, description: description) }
+  subject(:service) do
+    described_class.new(project: project, user: user, description: description, expires_at: expires_at)
+  end
 
   describe "execute" do
     context 'when user does not have permission' do
@@ -27,6 +29,7 @@ RSpec.describe Ci::PipelineTriggers::CreateService, feature_category: :continuou
 
     context 'when user has permission' do
       let(:description) { "My snazzy pipeline trigger token" }
+      let(:expires_at) { DateTime.now + 2.weeks }
 
       it 'creates a pipeline trigger token' do
         response = service.execute
@@ -37,6 +40,7 @@ RSpec.describe Ci::PipelineTriggers::CreateService, feature_category: :continuou
         expect(trigger).to be_a(Ci::Trigger)
         expect(trigger).to be_persisted
         expect(trigger.description).to eq(description)
+        expect(trigger.expires_at).to eq(expires_at)
         expect(trigger.owner).to eq(user)
         expect(trigger.project).to eq(project)
       end

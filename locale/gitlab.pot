@@ -40452,6 +40452,9 @@ msgstr ""
 msgid "Pipelines|Editor"
 msgstr ""
 
+msgid "Pipelines|Expires"
+msgstr ""
+
 msgid "Pipelines|Failed to update. Please reload page to update the list of artifacts."
 msgstr ""
 
@@ -58090,7 +58093,13 @@ msgstr ""
 msgid "Triggerer"
 msgstr ""
 
+msgid "Trigger|By default, trigger tokens never expire if no expiration date is selected."
+msgstr ""
+
 msgid "Trigger|Description"
+msgstr ""
+
+msgid "Trigger|Expiration Date"
 msgstr ""
 
 msgid "Trigger|Trigger description"
