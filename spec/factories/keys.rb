@@ -34,6 +34,10 @@ FactoryBot.define do
       after(:build) { Gitlab::ExclusiveLease.set_skip_transaction_check_flag(true) }
       after(:create) { Gitlab::ExclusiveLease.set_skip_transaction_check_flag(nil) }
 
+      trait :owned do
+        user
+      end
+
       trait :private do
         public { false }
       end
