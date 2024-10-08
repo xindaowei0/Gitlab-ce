@@ -1,44 +1,42 @@
 import { __ } from '~/locale';
-import projectsQuery from './graphql/queries/projects.query.graphql';
-import userProjectsQuery from './graphql/queries/user_projects.query.graphql';
+import contributedProjectsQuery from './graphql/queries/contributed_projects.query.graphql';
+import personalProjectsQuery from './graphql/queries/personal_projects.query.graphql';
+import membershipProjectsQuery from './graphql/queries/membership_projects.query.graphql';
+import starredProjectsQuery from './graphql/queries/starred_projects.query.graphql';
+import inactiveProjectsQuery from './graphql/queries/inactive_projects.query.graphql';
 
 export const CONTRIBUTED_TAB = {
   text: __('Contributed'),
   value: 'contributed',
-  query: userProjectsQuery,
-  variables: { contributed: true },
+  query: contributedProjectsQuery,
   queryPath: 'currentUser.contributedProjects',
 };
 
 export const STARRED_TAB = {
   text: __('Starred'),
   value: 'starred',
-  query: userProjectsQuery,
-  variables: { starred: true },
+  query: starredProjectsQuery,
   queryPath: 'currentUser.starredProjects',
 };
 
 export const PERSONAL_TAB = {
   text: __('Personal'),
   value: 'personal',
-  query: projectsQuery,
-  variables: { personal: true },
+  query: personalProjectsQuery,
   queryPath: 'projects',
 };
 
 export const MEMBER_TAB = {
   text: __('Member'),
   value: 'member',
-  query: projectsQuery,
-  variables: { membership: true },
+  query: membershipProjectsQuery,
   queryPath: 'projects',
 };
 
 export const INACTIVE_TAB = {
   text: __('Inactive'),
   value: 'inactive',
-  query: projectsQuery,
-  variables: { archived: 'ONLY', membership: true },
+  query: inactiveProjectsQuery,
   queryPath: 'projects',
 };
 

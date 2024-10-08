@@ -2145,9 +2145,6 @@ msgstr ""
 msgid "AI Agent was successfully deleted"
 msgstr ""
 
-msgid "AI Gateway"
-msgstr ""
-
 msgid "AI Gateway URL:"
 msgstr ""
 
@@ -2329,9 +2326,6 @@ msgid "AI|The existing description will be replaced when you submit."
 msgstr ""
 
 msgid "AI|To help improve the quality of the content, send your feedback to GitLab team members."
-msgstr ""
-
-msgid "AI|Use GitLab Duo to generate a comment with a suggested solution."
 msgstr ""
 
 msgid "AI|Use GitLab Duo to generate a merge request with a suggested solution."
@@ -3911,9 +3905,6 @@ msgstr ""
 msgid "AdminSelfHostedModels|By enabling self-hosted models, you accept the %{link_start}GitLab Testing Agreement%{link_end}."
 msgstr ""
 
-msgid "AdminSelfHostedModels|Configure AI Features"
-msgstr ""
-
 msgid "AdminSelfHostedModels|Create model"
 msgstr ""
 
@@ -3977,9 +3968,6 @@ msgstr ""
 msgid "AdminSelfHostedModels|New self-hosted model"
 msgstr ""
 
-msgid "AdminSelfHostedModels|Once the model is no longer in use, you can return here to delete it."
-msgstr ""
-
 msgid "AdminSelfHostedModels|Please add a valid endpoint."
 msgstr ""
 
@@ -4014,15 +4002,6 @@ msgid "AdminSelfHostedModels|Successfully updated %{mainFeature} / %{title}"
 msgstr ""
 
 msgid "AdminSelfHostedModels|There was an error saving the self-hosted model. Please try again."
-msgstr ""
-
-msgid "AdminSelfHostedModels|This self-hosted model cannot be deleted"
-msgstr ""
-
-msgid "AdminSelfHostedModels|To remove %{boldStart}%{modelName}%{boldEnd}, you must first remove it from the following AI Feature(s):"
-msgstr ""
-
-msgid "AdminSelfHostedModels|You are about to delete the %{boldStart}%{modelName}%{boldEnd} self-hosted model. This action cannot be undone."
 msgstr ""
 
 msgid "AdminSelfHostedModels|Your self-hosted model was successfully deleted."
@@ -4979,9 +4958,6 @@ msgstr ""
 msgid "Admin|Geo"
 msgstr ""
 
-msgid "Admin|GitLab Duo"
-msgstr ""
-
 msgid "Admin|Kubernetes"
 msgstr ""
 
@@ -5162,6 +5138,12 @@ msgstr ""
 msgid "AiImpactAnalytics|Value can't be calculated due to insufficient data."
 msgstr ""
 
+msgid "AiPowered|Assign seats"
+msgstr ""
+
+msgid "AiPowered|Configuration"
+msgstr ""
+
 msgid "AiPowered|Configure AI-powered GitLab Duo features. %{linkStart}Which features?%{linkEnd}"
 msgstr ""
 
@@ -5175,6 +5157,9 @@ msgid "AiPowered|Early Access Program banner dismissed. You will not see it agai
 msgstr ""
 
 msgid "AiPowered|Enabling these features is your acceptance of the %{linkStart}GitLab Testing Agreement%{linkEnd}."
+msgstr ""
+
+msgid "AiPowered|End date: %{endDate}"
 msgstr ""
 
 msgid "AiPowered|Enroll in the Early Access Program"
@@ -5201,6 +5186,9 @@ msgstr ""
 msgid "AiPowered|Might result in requests having higher latency."
 msgstr ""
 
+msgid "AiPowered|Monitor, manage, and customize AI features to ensure efficient utilization and alignment."
+msgstr ""
+
 msgid "AiPowered|Never on"
 msgstr ""
 
@@ -5213,10 +5201,16 @@ msgstr ""
 msgid "AiPowered|Participate in the Early Access Program and help make GitLab better"
 msgstr ""
 
+msgid "AiPowered|Purchase seats"
+msgstr ""
+
 msgid "AiPowered|Setting unavailable"
 msgstr ""
 
 msgid "AiPowered|Specify how code completion requests are sent to the AI gateway."
+msgstr ""
+
+msgid "AiPowered|Start date: %{startDate}"
 msgstr ""
 
 msgid "AiPowered|These features are being developed and might be unstable. %{linkStart}What do experiment and beta mean?%{linkEnd}"
@@ -7392,12 +7386,6 @@ msgstr ""
 msgid "Are you sure you want to delete this device? This action cannot be undone."
 msgstr ""
 
-msgid "Are you sure you want to delete this one-time password authenticator?"
-msgstr ""
-
-msgid "Are you sure you want to delete this one-time password authenticator? Enter your password to continue."
-msgstr ""
-
 msgid "Are you sure you want to delete this pipeline? Doing so will expire all pipeline caches and delete all related objects, such as builds, logs, artifacts, and triggers. This action cannot be undone."
 msgstr ""
 
@@ -7414,12 +7402,6 @@ msgid "Are you sure you want to import %d repository?"
 msgid_plural "Are you sure you want to import %d repositories?"
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "Are you sure you want to invalidate your one-time password authenticator and WebAuthn devices?"
-msgstr ""
-
-msgid "Are you sure you want to invalidate your one-time password authenticator and WebAuthn devices? Enter your password to continue. This action cannot be undone."
-msgstr ""
 
 msgid "Are you sure you want to lock %{path}?"
 msgstr ""
@@ -7440,12 +7422,6 @@ msgid "Are you sure you want to proceed?"
 msgstr ""
 
 msgid "Are you sure you want to re-deploy this environment?"
-msgstr ""
-
-msgid "Are you sure you want to regenerate recovery codes?"
-msgstr ""
-
-msgid "Are you sure you want to regenerate recovery codes? Enter your password to continue."
 msgstr ""
 
 msgid "Are you sure you want to reindex?"
@@ -10895,9 +10871,6 @@ msgstr ""
 msgid "Cannot delete the default organization"
 msgstr ""
 
-msgid "Cannot have more than %{maximum_path_exclusions} path exclusions for secret push protection per project"
-msgstr ""
-
 msgid "Cannot have multiple Jira imports running at the same time"
 msgstr ""
 
@@ -11274,9 +11247,6 @@ msgid "Checking branch availability…"
 msgstr ""
 
 msgid "Checking group path availability..."
-msgstr ""
-
-msgid "Checking if merge request can be merged..."
 msgstr ""
 
 msgid "Checking username availability..."
@@ -13352,9 +13322,6 @@ msgstr ""
 msgid "Code Quality scans found %{findings}."
 msgstr ""
 
-msgid "Code Suggestions"
-msgstr ""
-
 msgid "Code block"
 msgstr ""
 
@@ -13454,9 +13421,6 @@ msgstr ""
 msgid "CodeSuggestions|Get started with these Duo Pro features:"
 msgstr ""
 
-msgid "CodeSuggestions|GitLab Duo"
-msgstr ""
-
 msgid "CodeSuggestions|GitLab Duo Enterprise"
 msgstr ""
 
@@ -13475,10 +13439,10 @@ msgstr ""
 msgid "CodeSuggestions|Introducing the GitLab Duo Pro add-on"
 msgstr ""
 
-msgid "CodeSuggestions|Manage seat assignments for %{addOnName} or run a health check to identify problems."
+msgid "CodeSuggestions|Manage seat assignments for %{addOnName} within your group."
 msgstr ""
 
-msgid "CodeSuggestions|Manage seat assignments for %{addOnName} within your group."
+msgid "CodeSuggestions|Manage seat assignments for %{addOnName}."
 msgstr ""
 
 msgid "CodeSuggestions|No health problems detected"
@@ -13509,12 +13473,6 @@ msgid "CodeSuggestions|Test Generation"
 msgstr ""
 
 msgid "CodeSuggestions|Tests are running"
-msgstr ""
-
-msgid "CodeSuggestions|The AI gateway URL must be set up as an environment variable."
-msgstr ""
-
-msgid "CodeSuggestions|The Code Suggestions feature is available."
 msgstr ""
 
 msgid "CodeSuggestions|The active subscription must sync with customers.gitlab.com every 72 hours."
@@ -23633,9 +23591,6 @@ msgstr ""
 msgid "Followed users"
 msgstr ""
 
-msgid "Following"
-msgstr ""
-
 msgid "Following tags don't exist"
 msgstr ""
 
@@ -24702,9 +24657,6 @@ msgid "GitLab Duo didn't find any reviewable files. Code Review request skipped.
 msgstr ""
 
 msgid "GitLab Duo experiment and beta features"
-msgstr ""
-
-msgid "GitLab Duo features"
 msgstr ""
 
 msgid "GitLab Enterprise Edition"
@@ -32548,9 +32500,6 @@ msgstr ""
 msgid "Loading more"
 msgstr ""
 
-msgid "Loading pipeline status"
-msgstr ""
-
 msgid "Loading snippet"
 msgstr ""
 
@@ -34030,9 +33979,6 @@ msgid "MergeChecks|This setting is configured in group %{groupName} and can only
 msgstr ""
 
 msgid "MergeChecks|View locked files"
-msgstr ""
-
-msgid "MergeChecks|View policies"
 msgstr ""
 
 msgid "MergeConflict|Commit to source branch"
@@ -38100,6 +38046,9 @@ msgid "Open"
 msgstr ""
 
 msgid "Open Selection"
+msgstr ""
+
+msgid "Open action menu"
 msgstr ""
 
 msgid "Open color picker"
@@ -49190,9 +49139,6 @@ msgid_plural "SecurityExclusions|The following errors occured while saving the e
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "SecurityExclusions|This feature is subject to the %{linkStart}GitLab Testing Agreement%{linkEnd}."
-msgstr ""
-
 msgid "SecurityExclusions|Toggle exclusion"
 msgstr ""
 
@@ -54036,6 +53982,12 @@ msgid "Switch branch"
 msgstr ""
 
 msgid "Switch branch/tag"
+msgstr ""
+
+msgid "Switch to new dashboard"
+msgstr ""
+
+msgid "Switch to old dashboard"
 msgstr ""
 
 msgid "Switch to plain text editing"

@@ -1,7 +1,7 @@
 ---
 api_type:
 attr: vertex_ai_project
-clusterwide: false
+clusterwide:
 column: vertex_ai_project
 db_type: text
 default:

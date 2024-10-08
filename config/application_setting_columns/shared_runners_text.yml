@@ -1,7 +1,7 @@
 ---
 api_type: string
 attr: shared_runners_text
-clusterwide: false
+clusterwide:
 column: shared_runners_text
 db_type: text
 default:
