@@ -35,34 +35,14 @@ module Import
 
       def error_invalid_assignee
         ServiceResponse.error(
-          message: invalid_assignee_message,
+          message: s_('Import|Only active regular, auditor, or administrator users can be assigned'),
           reason: :invalid_assignee,
           payload: import_source_user
         )
       end
 
-      def invalid_assignee_message
-        if allow_mapping_to_admins?
-          s_('UserMapping|You can assign users with regular, auditor, or administrator access only.')
-        else
-          s_('UserMapping|You can assign only active users with regular or auditor access. ' \
-            'To assign users with administrator access, ask your GitLab administrator to ' \
-            'enable the "Allow contribution mapping to admins" setting.')
-        end
-      end
-
       def valid_assignee?(user)
-        user.present? &&
-          user.human? &&
-          user.active? &&
-          # rubocop:disable Cop/UserAdmin -- This should not be affected by admin mode.
-          # We just want to know whether the user CAN have admin privileges or not.
-          (allow_mapping_to_admins? ? true : !user.admin?)
-        # rubocop:enable Cop/UserAdmin
-      end
-
-      def allow_mapping_to_admins?
-        ::Gitlab::CurrentSettings.allow_contribution_mapping_to_admins?
+        user.present? && user.human? && user.active?
       end
     end
   end
