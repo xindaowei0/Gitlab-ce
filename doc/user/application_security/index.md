@@ -438,9 +438,7 @@ The above `.gitlab-ci.yml` causes a linting error:
 
 ```plaintext
 Unable to create pipeline
-- dependency_scanning job: chosen stage does not exist; available stages are .pre
-- unit-tests
-- .post
+- dependency_scanning job: chosen stage test does not exist; Is it defined in your CI configuration?
 ```
 
 This error appears because the `test` stage used by the security scanning jobs isn't declared in the `.gitlab-ci.yml` file.
