@@ -247,7 +247,7 @@ export default {
         };
       },
       skip() {
-        return this.isGroupWorkItem || this.workItemLoading;
+        return this.isGroupWorkItem;
       },
       update(data) {
         return data.workspace?.userPermissions ?? defaultWorkspacePermissions;

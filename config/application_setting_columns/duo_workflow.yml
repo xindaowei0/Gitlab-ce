@@ -1,7 +1,7 @@
 ---
 api_type:
 attr: duo_workflow
-clusterwide: true
+clusterwide:
 column: duo_workflow
 db_type: jsonb
 default: "'{}'::jsonb"
