@@ -9,13 +9,14 @@ import {
   GlModalDirective,
 } from '@gitlab/ui';
 import { __, s__, sprintf } from '~/locale';
-import { visitUrlWithAlerts } from '~/lib/utils/url_utility';
+import { visitUrl } from '~/lib/utils/url_utility';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { semverRegex } from '~/lib/utils/regexp';
 import MarkdownEditor from '~/vue_shared/components/markdown/markdown_editor.vue';
 import { helpPagePath } from '~/helpers/help_page_helper';
+import { uploadModel } from '../services/upload_model';
 import createModelVersionMutation from '../graphql/mutations/create_model_version.mutation.graphql';
-import { MODEL_VERSION_CREATION_MODAL_ID } from '../constants';
+import { emptyArtifactFile, MODEL_VERSION_CREATION_MODAL_ID } from '../constants';
 
 export default {
   name: 'ModelVersionCreate',
@@ -41,7 +42,7 @@ export default {
     disableAttachments: {
       type: Boolean,
       required: false,
-      default: false,
+      default: true,
     },
   },
   data() {
@@ -49,11 +50,11 @@ export default {
       version: null,
       description: '',
       errorMessage: null,
+      selectedFile: emptyArtifactFile,
       versionData: null,
       submitButtonDisabled: true,
       markdownDocPath: helpPagePath('user/markdown'),
       markdownEditorRestrictedToolBarItems: ['full-screen'],
-      importErrorsText: null,
     };
   },
   computed: {
@@ -92,15 +93,6 @@ export default {
       this.submitAvailable();
       return null;
     },
-    importErrorsAlert() {
-      return {
-        id: 'import-artifact-alert',
-        variant: this.importErrorsText ? 'danger' : 'info',
-        message: this.importErrorsText
-          ? `${this.$options.i18n.someFailed} ${this.importErrorsText}`
-          : this.$options.i18n.allSucceeded,
-      };
-    },
   },
   methods: {
     submitDisabled() {
@@ -136,22 +128,30 @@ export default {
           this.errorMessage = errors.join(', ');
           this.versionData = null;
         } else {
-          const { showPath, importPath } =
-            this.versionData.mlModelVersionCreate.modelVersion._links;
-          await this.$refs.importArtifactZoneRef.uploadArtifact(importPath);
-          visitUrlWithAlerts(showPath, [this.importErrorsAlert]);
+          const { importPath } = this.versionData.mlModelVersionCreate.modelVersion._links;
+
+          await uploadModel({
+            importPath,
+            file: this.selectedFile.file,
+            subfolder: this.selectedFile.subfolder,
+            maxAllowedFileSize: this.maxAllowedFileSize,
+            onUploadProgress: this.$refs.importArtifactZoneRef.onUploadProgress,
+          });
+          const { showPath } = this.versionData.mlModelVersionCreate.modelVersion._links;
+          visitUrl(showPath);
         }
       } catch (error) {
         Sentry.captureException(error);
         this.errorMessage = error;
+        this.selectedFile = emptyArtifactFile;
       }
     },
     resetModal() {
       this.version = null;
       this.description = '';
       this.errorMessage = null;
+      this.selectedFile = emptyArtifactFile;
       this.versionData = null;
-      this.importErrorsText = null;
     },
     hideAlert() {
       this.errorMessage = null;
@@ -161,14 +161,8 @@ export default {
         this.description = newText;
       }
     },
-    onImportError(error) {
-      this.importErrorsText = error;
-    },
   },
-  i18n: {
-    allSucceeded: s__('MlModelRegistry|Artifacts uploaded successfully.'),
-    someFailed: s__('MlModelRegistry|Artifact uploads completed with errors.'),
-  },
+  i18n: {},
   descriptionFormFieldProps: {
     placeholder: s__('MlModelRegistry|Enter a model version description'),
     id: 'model-version-description',
@@ -257,9 +251,9 @@ export default {
           <import-artifact-zone
             id="versionImportArtifactZone"
             ref="importArtifactZoneRef"
+            v-model="selectedFile"
             class="gl-px-3 gl-py-0"
             :submit-on-select="false"
-            @error="onImportError"
           />
         </gl-form-group>
       </gl-form>

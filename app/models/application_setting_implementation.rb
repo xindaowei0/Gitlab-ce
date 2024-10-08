@@ -264,7 +264,6 @@ module ApplicationSettingImplementation
         bulk_import_enabled: false,
         bulk_import_max_download_file_size: 5120,
         silent_admin_exports_enabled: false,
-        allow_contribution_mapping_to_admins: false,
         allow_runner_registration_token: true,
         user_defaults_to_private_profile: false,
         projects_api_rate_limit_unauthenticated: 400,
@@ -286,7 +285,6 @@ module ApplicationSettingImplementation
         group_projects_api_limit: 600,
         group_shared_groups_api_limit: 60,
         groups_api_limit: 200,
-        create_organization_api_limit: 10,
         project_api_limit: 400,
         project_invited_groups_api_limit: 60,
         projects_api_limit: 2000,
@@ -297,8 +295,7 @@ module ApplicationSettingImplementation
         ai_action_api_rate_limit: 160,
         code_suggestions_api_rate_limit: 60,
         require_personal_access_token_expiry: true,
-        pages_extra_deployments_default_expiry_seconds: 86400,
-        scan_execution_policies_action_limit: 10
+        pages_extra_deployments_default_expiry_seconds: 86400
       }.tap do |hsh|
         hsh.merge!(non_production_defaults) unless Rails.env.production?
       end

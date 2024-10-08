@@ -9,22 +9,14 @@ RSpec.describe 'Query.runners', feature_category: :fleet_visibility do
   def create_ci_runner(version:, revision: nil, ip_address: nil, **args)
     runner_manager_args = { version: version, revision: revision, ip_address: ip_address }.compact
 
-    create(:ci_runner, **args).tap do |runner|
+    create(:ci_runner, :project, **args).tap do |runner|
       create(:ci_runner_machine, runner: runner, **runner_manager_args)
     end
   end
 
-  describe 'Query.runners', :freeze_time do
-    before_all do
-      freeze_time # Freeze time before `let_it_be` runs, so that runner statuses are frozen during execution
-    end
-
-    after :all do
-      unfreeze_time
-    end
-
+  describe 'Query.runners' do
     let_it_be(:project) { create(:project, :repository, :public) }
-    let_it_be(:instance_runner) { create(:ci_runner, :instance, :almost_offline, description: 'Instance runner') }
+    let_it_be(:instance_runner) { create(:ci_runner, :instance, :online, description: 'Instance runner') }
     let_it_be(:instance_runner_manager) do
       create(:ci_runner_machine, runner: instance_runner, version: 'abc', revision: '123', ip_address: '127.0.0.1')
     end
@@ -186,7 +178,7 @@ RSpec.describe 'Query.runners', feature_category: :fleet_visibility do
 
       context 'when filtered by creator' do
         let_it_be(:user) { create(:user) }
-        let_it_be(:runner_created_by_user) { create(:ci_runner, creator: user) }
+        let_it_be(:runner_created_by_user) { create(:ci_runner, :project, creator: user) }
 
         let(:query) do
           %(
@@ -202,7 +194,7 @@ RSpec.describe 'Query.runners', feature_category: :fleet_visibility do
           let(:creator) { user }
 
           before do
-            create(:ci_runner, creator: create(:user)) # Should not be returned
+            create(:ci_runner, :project, creator: create(:user)) # Should not be returned
           end
 
           it_behaves_like 'a working graphql query returning expected runners' do
@@ -355,7 +347,7 @@ RSpec.describe 'Query.runners', feature_category: :fleet_visibility do
   end
 end
 
-RSpec.describe 'Group.runners', feature_category: :fleet_visibility do
+RSpec.describe 'Group.runners' do
   include GraphqlHelpers
 
   let_it_be(:group) { create(:group) }

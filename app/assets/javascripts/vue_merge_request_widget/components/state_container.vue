@@ -103,17 +103,17 @@ export default {
           class="media-body gl-leading-normal"
         >
           <slot></slot>
-        </div>
-        <div
-          :class="{
-            'state-container-action-buttons gl-flex-wrap lg:gl-justify-end': !actions.length,
-            'gl-pt-3 md:gl-pt-0': hasActionsSlot,
-          }"
-          class="gl-font-size-0 gl-flex gl-gap-3"
-        >
-          <slot name="actions">
-            <actions v-if="actions.length" :tertiary-buttons="actions" />
-          </slot>
+          <div
+            :class="{
+              'state-container-action-buttons gl-flex-wrap lg:gl-justify-end': !actions.length,
+              'gl-pt-3 md:gl-pt-0': hasActionsSlot,
+            }"
+            class="gl-font-size-0 gl-flex gl-gap-3"
+          >
+            <slot name="actions">
+              <actions v-if="actions.length" :tertiary-buttons="actions" />
+            </slot>
+          </div>
         </div>
         <div
           v-if="isCollapsible"
@@ -124,7 +124,7 @@ export default {
             v-gl-tooltip
             :title="collapsed ? expandDetailsTooltip : collapseDetailsTooltip"
             :aria-label="collapsed ? expandDetailsTooltip : collapseDetailsTooltip"
-            :icon="collapsed ? 'chevron-down' : 'chevron-up'"
+            :icon="collapsed ? 'chevron-lg-down' : 'chevron-lg-up'"
             category="tertiary"
             size="small"
             class="gl-align-top"

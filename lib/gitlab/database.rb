@@ -32,6 +32,9 @@ module Gitlab
     # https://gitlab.com/gitlab-org/gitlab-foss/issues/61974
     MAX_TEXT_SIZE_LIMIT = 1_000_000
 
+    # Migrations before this version may have been removed
+    MIN_SCHEMA_GITLAB_VERSION = '17.3'
+
     # Schema we store dynamically managed partitions in (e.g. for time partitioning)
     DYNAMIC_PARTITIONS_SCHEMA = :gitlab_partitions_dynamic
 
@@ -139,18 +142,6 @@ module Gitlab
       Gitlab::Runtime.max_threads + headroom
     end
 
-    # Expose path information so that we can use it to make sure migrations are
-    # healthy
-    def self.upgrade_path
-      path_data = YAML.safe_load_file(Rails.root.join('config/upgrade_path.yml'))
-      Gitlab::Utils::UpgradePath.new(path_data, Gitlab.version_info)
-    end
-
-    # Migrations before this version may have been removed.
-    def self.min_schema_gitlab_version
-      upgrade_path.last_required_stop
-    end
-
     # Database configured. Returns true even if the database is shared
     def self.has_config?(database_name)
       ActiveRecord::Base.configurations
@@ -214,10 +205,10 @@ module Gitlab
       # Calls to #uncached only disable caching for the current connection. Since the load balancer
       # can potentially upgrade from read to read-write mode (using a different connection), we specify
       # up-front that we'll explicitly use the primary for the duration of the operation.
-      base_models = database_base_models_using_load_balancing.values
-      base_models.reduce(block) do |blk, model|
-        -> { Gitlab::Database::LoadBalancing::SessionMap.current(model.load_balancer).use_primary { model.uncached(&blk) } }
-      end.call
+      Gitlab::Database::LoadBalancing::Session.current.use_primary do
+        base_models = database_base_models_using_load_balancing.values
+        base_models.reduce(block) { |blk, model| -> { model.uncached(&blk) } }.call
+      end
     end
 
     def self.allow_cross_joins_across_databases(url:)

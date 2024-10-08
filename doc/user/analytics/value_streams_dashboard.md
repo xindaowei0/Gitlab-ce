@@ -184,20 +184,19 @@ To view the Value Streams Dashboard:
 
 - From Analytics Dashboards:
 
-  1. On the group left sidebar, select **Search or go to** and find your group.
-  1. Select **Analyze > Analytics Dashboards**.
+   1. On the group left sidebar, select **Search or go to** and find your group.
+   1. Select **Analyze > Analytics Dashboards**.
 
 - From Value Stream Analytics:
 
-  1. On the left sidebar, select **Search or go to** and find your project or group.
-  1. Select **Analyze > Value stream analytics**.
-  1. Below the **Filter results** text box, in the **Lifecycle metrics** row, select **Value Streams Dashboard / DORA**.
-  1. Optional. To open the new page, append this path `/analytics/dashboards/value_streams_dashboard` to the group URL (for example, `https://gitlab.com/groups/gitlab-org/-/analytics/dashboards/value_streams_dashboard`).
+   1. On the left sidebar, select **Search or go to** and find your project or group.
+   1. Select **Analyze > Value stream analytics**.
+   1. Below the **Filter results** text box, in the **Lifecycle metrics** row, select **Value Streams Dashboard / DORA**.
+   1. Optional. To open the new page, append this path `/analytics/dashboards/value_streams_dashboard` to the group URL (for example, `https://gitlab.com/groups/gitlab-org/-/analytics/dashboards/value_streams_dashboard`).
 
 ### View the Value Streams Dashboard for a project
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/137483) in GitLab 16.7 [with a flag](../../administration/feature_flags.md) named `project_analytics_dashboard_dynamic_vsd`. Disabled by default.
-> - Feature flag `project_analytics_dashboard_dynamic_vsd` [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/441207) in GitLab 17.5.
 
 Prerequisites:
 

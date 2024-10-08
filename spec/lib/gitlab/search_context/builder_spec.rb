@@ -85,7 +85,7 @@ RSpec.describe Gitlab::SearchContext::Builder, type: :controller do
 
   describe '#with_snippet' do
     context 'when there is a single snippet' do
-      let(:snippet) { create(:project_snippet) }
+      let(:snippet) { create(:snippet) }
 
       subject { builder.with_snippet(snippet) }
 

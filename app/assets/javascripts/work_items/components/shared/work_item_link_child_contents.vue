@@ -16,14 +16,15 @@ import RichTimestampTooltip from '~/vue_shared/components/rich_timestamp_tooltip
 import WorkItemLinkChildMetadata from 'ee_else_ce/work_items/components/shared/work_item_link_child_metadata.vue';
 import WorkItemTypeIcon from '../work_item_type_icon.vue';
 import WorkItemStateBadge from '../work_item_state_badge.vue';
-import { findLinkedItemsWidget, getDisplayReference } from '../../utils';
 import {
   STATE_OPEN,
+  WIDGET_TYPE_PROGRESS,
+  WIDGET_TYPE_HIERARCHY,
+  WIDGET_TYPE_HEALTH_STATUS,
+  WIDGET_TYPE_MILESTONE,
   WIDGET_TYPE_ASSIGNEES,
   WIDGET_TYPE_LABELS,
-  LINKED_CATEGORIES_MAP,
 } from '../../constants';
-import WorkItemRelationshipIcons from './work_item_relationship_icons.vue';
 
 export default {
   i18n: {
@@ -45,7 +46,6 @@ export default {
     WorkItemLinkChildMetadata,
     WorkItemTypeIcon,
     WorkItemStateBadge,
-    WorkItemRelationshipIcons,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -59,19 +59,15 @@ export default {
       type: Boolean,
       required: true,
     },
-    workItemFullPath: {
-      type: String,
-      required: true,
-    },
     showLabels: {
       type: Boolean,
       required: false,
       default: true,
     },
-    showWeight: {
-      type: Boolean,
+    workItemFullPath: {
+      type: String,
       required: false,
-      default: true,
+      default: '',
     },
   },
   computed: {
@@ -80,7 +76,8 @@ export default {
     },
     metadataWidgets() {
       return this.childItem.widgets?.reduce((metadataWidgets, widget) => {
-        if (widget.type) {
+        // Skip Hierarchy widget as it is not part of metadata.
+        if (widget.type && widget.type !== WIDGET_TYPE_HIERARCHY) {
           // eslint-disable-next-line no-param-reassign
           metadataWidgets[widget.type] = widget;
         }
@@ -107,15 +104,6 @@ export default {
     childItemType() {
       return this.childItem.workItemType.name;
     },
-    childItemIid() {
-      return this.childItem.iid;
-    },
-    childItemWebUrl() {
-      return this.childItem.webUrl;
-    },
-    childItemFullPath() {
-      return this.childItem.namespace?.fullPath;
-    },
     stateTimestamp() {
       return this.isChildItemOpen ? this.childItem.createdAt : this.childItem.closedAt;
     },
@@ -125,17 +113,28 @@ export default {
     childItemTypeColorClass() {
       return this.isChildItemOpen ? 'gl-text-secondary' : 'gl-text-gray-300';
     },
+    hasMetadata() {
+      if (this.metadataWidgets) {
+        return (
+          Number.isInteger(this.metadataWidgets[WIDGET_TYPE_PROGRESS]?.progress) ||
+          Boolean(this.metadataWidgets[WIDGET_TYPE_HEALTH_STATUS]?.healthStatus) ||
+          Boolean(this.metadataWidgets[WIDGET_TYPE_MILESTONE]?.milestone) ||
+          this.metadataWidgets[WIDGET_TYPE_ASSIGNEES]?.assignees?.nodes.length > 0 ||
+          this.metadataWidgets[WIDGET_TYPE_LABELS]?.labels?.nodes.length > 0
+        );
+      }
+      return false;
+    },
     displayLabels() {
       return this.showLabels && this.labels.length;
     },
     displayReference() {
-      return getDisplayReference(this.workItemFullPath, this.childItem.reference);
-    },
-    filteredLinkedChildItems() {
-      const linkedChildWorkItems = findLinkedItemsWidget(this.childItem).linkedItems?.nodes || [];
-      return linkedChildWorkItems.filter((item) => {
-        return item.linkType !== LINKED_CATEGORIES_MAP.RELATES_TO;
-      });
+      // The reference is replaced by work item fullpath in case the project and group are same.
+      // e.g., gitlab-org/gitlab-test#45 will be shown as #45
+      if (new RegExp(`${this.workItemFullPath}#`, 'g').test(this.childItem.reference)) {
+        return this.childItem.reference.replace(new RegExp(`${this.workItemFullPath}`, 'g'), '');
+      }
+      return this.childItem.reference;
     },
   },
   methods: {
@@ -181,7 +180,7 @@ export default {
             {{ childItem.title }}
           </gl-link>
         </div>
-        <div class="gl-flex gl-shrink-0 gl-items-center gl-justify-end gl-gap-3">
+        <div class="gl-flex gl-items-center gl-justify-end">
           <gl-avatars-inline
             v-if="assignees.length"
             :avatars="assignees"
@@ -190,6 +189,7 @@ export default {
             :avatar-size="16"
             badge-tooltip-prop="name"
             :badge-sr-only-text="assigneesCollapsedTooltip"
+            class="gl-mr-3 gl-whitespace-nowrap"
           >
             <template #avatar="{ avatar }">
               <gl-avatar-link v-gl-tooltip :href="avatar.webUrl" :title="avatar.name">
@@ -197,14 +197,6 @@ export default {
               </gl-avatar-link>
             </template>
           </gl-avatars-inline>
-          <work-item-relationship-icons
-            v-if="isChildItemOpen && filteredLinkedChildItems.length"
-            :work-item-type="childItemType"
-            :linked-work-items="filteredLinkedChildItems"
-            :work-item-full-path="childItemFullPath"
-            :work-item-iid="childItemIid"
-            :work-item-web-url="childItemWebUrl"
-          />
           <span
             :id="`statusIcon-${childItem.id}`"
             class="gl-cursor-help"
@@ -222,10 +214,7 @@ export default {
       <work-item-link-child-metadata
         :reference="displayReference"
         :iid="childItem.iid"
-        :is-child-item-open="isChildItemOpen"
         :metadata-widgets="metadataWidgets"
-        :show-weight="showWeight"
-        :work-item-type="childItemType"
         class="ml-xl-0"
       />
       <div v-if="displayLabels" class="gl-flex gl-flex-wrap">

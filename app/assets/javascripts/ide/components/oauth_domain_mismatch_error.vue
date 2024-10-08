@@ -1,15 +1,13 @@
 <script>
-import { GlButton, GlLink, GlSprintf, GlDisclosureDropdown } from '@gitlab/ui';
+import { GlButton, GlSprintf, GlDisclosureDropdown } from '@gitlab/ui';
 import GITLAB_LOGO_SVG_URL from '@gitlab/svgs/dist/illustrations/gitlab_logo.svg?url';
 import { s__ } from '~/locale';
 import { joinPaths, stripRelativeUrlRootFromPath } from '~/lib/utils/url_utility';
-import { helpPagePath } from '~/helpers/help_page_helper';
 
 export default {
   name: 'OAuthDomainMismatchError',
   components: {
     GlButton,
-    GlLink,
     GlSprintf,
     GlDisclosureDropdown,
   },
@@ -36,11 +34,6 @@ export default {
           };
         });
     },
-    helpPageUrl() {
-      return helpPagePath('user/project/web_ide/index', {
-        anchor: 'update-the-oauth-callback-url',
-      });
-    },
   },
   gitlabLogo: GITLAB_LOGO_SVG_URL,
   i18n: {
@@ -56,32 +49,26 @@ export default {
     ),
     expected: s__('IDE|Could not find a callback URL entry for %{expectedCallbackUrl}.'),
     contact: s__(
-      'IDE|Contact your administrator or try to open the Web IDE again with another domain. %{linkStart}How can an administrator resolve the issue%{linkEnd}?',
+      'IDE|Contact your administrator or try to open the Web IDE again with another domain.',
     ),
   },
 };
 </script>
 <template>
-  <div class="overflow-auto gl-flex gl-h-full gl-items-center gl-justify-center">
+  <div class="flex overflow-auto gl-h-full gl-items-center gl-justify-center">
     <div class="text-center gl-max-w-75 gl-p-4">
       <img :alt="$options.i18n.imgAlt" :src="$options.gitlabLogo" class="svg gl-h-12 gl-w-12" />
       <h1 class="gl-heading-display gl-my-6">{{ $options.i18n.heading }}</h1>
       <p>
         {{ $options.i18n.description }}
       </p>
+      <gl-sprintf :message="$options.i18n.expected">
+        <template #expectedCallbackUrl>
+          <code>{{ expectedCallbackUrl }}</code>
+        </template>
+      </gl-sprintf>
       <p>
-        <gl-sprintf :message="$options.i18n.expected">
-          <template #expectedCallbackUrl>
-            <code>{{ expectedCallbackUrl }}</code>
-          </template>
-        </gl-sprintf>
-      </p>
-      <p>
-        <gl-sprintf :message="$options.i18n.contact">
-          <template #link="{ content }">
-            <gl-link :href="helpPageUrl">{{ content }}</gl-link>
-          </template>
-        </gl-sprintf>
+        {{ $options.i18n.contact }}
       </p>
       <div class="gl-mt-6">
         <gl-disclosure-dropdown

@@ -764,7 +764,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
     end
   end
 
-  describe 'read_grafana', feature_category: :observability do
+  describe 'read_grafana', feature_category: :metrics do
     using RSpec::Parameterized::TableSyntax
 
     let(:policy) { :read_grafana }
@@ -793,7 +793,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
     end
   end
 
-  describe 'read_prometheus', feature_category: :observability do
+  describe 'read_prometheus', feature_category: :metrics do
     using RSpec::Parameterized::TableSyntax
 
     before do
@@ -2476,26 +2476,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         else
           expect_disallowed(*permissions_abilities(role))
         end
-      end
-    end
-  end
-
-  describe 'publish_catalog_version' do
-    using RSpec::Parameterized::TableSyntax
-
-    where(:role, :allowed) do
-      :owner      | true
-      :maintainer | true
-      :developer  | true
-      :reporter   | false
-      :guest      | false
-    end
-
-    with_them do
-      let(:current_user) { public_send(role) }
-
-      it do
-        expect(subject.can?(:publish_catalog_version)).to be(allowed)
       end
     end
   end

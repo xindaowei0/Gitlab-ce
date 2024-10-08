@@ -3,7 +3,6 @@ import { shallowMount } from '@vue/test-utils';
 import { cloneDeep } from 'lodash';
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
-import VueRouter from 'vue-router';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import IssueCardStatistics from 'ee_else_ce/issues/list/components/issue_card_statistics.vue';
 import IssueCardTimeInfo from 'ee_else_ce/issues/list/components/issue_card_time_info.vue';
@@ -40,7 +39,6 @@ import getWorkItemStateCountsQuery from '~/work_items/graphql/list/get_work_item
 import getWorkItemsQuery from '~/work_items/graphql/list/get_work_items.query.graphql';
 import WorkItemDrawer from '~/work_items/components/work_item_drawer.vue';
 import { STATE_CLOSED } from '~/work_items/constants';
-import { createRouter } from '~/work_items/router';
 import {
   groupWorkItemsQueryResponse,
   groupWorkItemStateCountsQueryResponse,
@@ -60,7 +58,6 @@ describeSkipVue3(skipReason, () => {
   let wrapper;
 
   Vue.use(VueApollo);
-  Vue.use(VueRouter);
 
   const defaultQueryHandler = jest.fn().mockResolvedValue(groupWorkItemsQueryResponse);
   const countsQueryHandler = jest.fn().mockResolvedValue(groupWorkItemStateCountsQueryResponse);
@@ -75,17 +72,8 @@ describeSkipVue3(skipReason, () => {
     provide = {},
     queryHandler = defaultQueryHandler,
     sortPreferenceMutationResponse = mutationHandler,
-    workItemsViewPreference = false,
   } = {}) => {
-    window.gon = {
-      ...window.gon,
-      features: {
-        workItemsViewPreference,
-      },
-      current_user_use_work_items_view: true,
-    };
     wrapper = shallowMount(WorkItemsListApp, {
-      router: createRouter({ fullPath: '/work_item' }),
       apolloProvider: createMockApollo([
         [getWorkItemsQuery, queryHandler],
         [getWorkItemStateCountsQuery, countsQueryHandler],
@@ -154,16 +142,14 @@ describeSkipVue3(skipReason, () => {
     });
 
     it('calls query to fetch work items', () => {
-      expect(defaultQueryHandler).toHaveBeenCalledWith(
-        expect.objectContaining({
-          fullPath: 'full/path',
-          includeDescendants: true,
-          sort: CREATED_DESC,
-          state: STATUS_OPEN,
-          firstPageSize: 20,
-          types: ['ISSUE', 'INCIDENT', 'TASK'],
-        }),
-      );
+      expect(defaultQueryHandler).toHaveBeenCalledWith({
+        fullPath: 'full/path',
+        includeDescendants: true,
+        sort: CREATED_DESC,
+        state: STATUS_OPEN,
+        firstPageSize: 20,
+        types: ['ISSUE', 'INCIDENT', 'TASK'],
+      });
     });
   });
 
@@ -187,21 +173,18 @@ describeSkipVue3(skipReason, () => {
   });
 
   describe('when workItemType is provided', () => {
-    it('filters work items by workItemType', async () => {
+    it('filters work items by workItemType', () => {
       const type = 'EPIC';
       mountComponent({ provide: { workItemType: type } });
 
-      await waitForPromises();
-
-      expect(defaultQueryHandler).toHaveBeenCalledWith(
-        expect.objectContaining({
-          fullPath: 'full/path',
-          includeDescendants: true,
-          sort: CREATED_DESC,
-          state: STATUS_OPEN,
-          types: type,
-        }),
-      );
+      expect(defaultQueryHandler).toHaveBeenCalledWith({
+        fullPath: 'full/path',
+        includeDescendants: true,
+        sort: CREATED_DESC,
+        state: STATUS_OPEN,
+        firstPageSize: 20,
+        types: type,
+      });
     });
   });
 
@@ -323,13 +306,17 @@ describeSkipVue3(skipReason, () => {
         ]);
         await nextTick();
 
-        expect(defaultQueryHandler).toHaveBeenCalledWith(
-          expect.objectContaining({
-            search: 'find issues',
-            authorUsername: 'homer',
-            in: 'TITLE',
-          }),
-        );
+        expect(defaultQueryHandler).toHaveBeenCalledWith({
+          fullPath: 'full/path',
+          includeDescendants: true,
+          sort: CREATED_DESC,
+          state: STATUS_OPEN,
+          search: 'find issues',
+          authorUsername: 'homer',
+          in: 'TITLE',
+          firstPageSize: 20,
+          types: ['ISSUE', 'INCIDENT', 'TASK'],
+        });
       });
     });
 
@@ -491,20 +478,17 @@ describeSkipVue3(skipReason, () => {
         });
 
         it('refetches and resets when work item is deleted', async () => {
-          expect(defaultQueryHandler).toHaveBeenCalledTimes(1);
-
           findDrawer().vm.$emit('workItemDeleted');
 
           await nextTick();
 
           checkThatDrawerPropsAreEmpty();
 
+          // first call when mounted, second call after deletion
           expect(defaultQueryHandler).toHaveBeenCalledTimes(2);
         });
 
         it('refetches when the selected work item is closed', async () => {
-          expect(defaultQueryHandler).toHaveBeenCalledTimes(1);
-
           // component displays open work items by default
           findDrawer().vm.$emit('work-item-updated', {
             state: STATE_CLOSED,
@@ -512,6 +496,7 @@ describeSkipVue3(skipReason, () => {
 
           await nextTick();
 
+          // first call when mounted, second call after update
           expect(defaultQueryHandler).toHaveBeenCalledTimes(2);
         });
       });

@@ -44,6 +44,8 @@ module Types
     mount_mutation Mutations::Clusters::Agents::Delete
     mount_mutation Mutations::Clusters::AgentTokens::Create
     mount_mutation Mutations::Clusters::AgentTokens::Revoke
+    mount_mutation Mutations::Clusters::AgentUrlConfigurations::Create
+    mount_mutation Mutations::Clusters::AgentUrlConfigurations::Delete
     mount_mutation Mutations::Commits::Create, calls_gitaly: true
     mount_mutation Mutations::CustomEmoji::Create
     mount_mutation Mutations::CustomEmoji::Destroy
@@ -106,7 +108,6 @@ module Types
       reason: 'Underlying feature was removed in 16.0',
       milestone: '16.0'
     }
-    mount_mutation Mutations::Notes::AbuseReport::Create
     mount_mutation Mutations::Notes::Create::Note, calls_gitaly: true
     mount_mutation Mutations::Notes::Create::DiffNote, calls_gitaly: true
     mount_mutation Mutations::Notes::Create::ImageDiffNote, calls_gitaly: true
@@ -140,8 +141,6 @@ module Types
     mount_mutation Mutations::Todos::Restore
     mount_mutation Mutations::Todos::MarkAllDone
     mount_mutation Mutations::Todos::RestoreMany
-    mount_mutation Mutations::Todos::Snooze, alpha: { milestone: '17.4' }
-    mount_mutation Mutations::Todos::UnSnooze, alpha: { milestone: '17.4' }
     mount_mutation Mutations::Snippets::Destroy
     mount_mutation Mutations::Snippets::Update
     mount_mutation Mutations::Snippets::Create

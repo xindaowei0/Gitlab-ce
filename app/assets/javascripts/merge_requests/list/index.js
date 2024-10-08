@@ -32,9 +32,6 @@ export async function mountMergeRequestListsApp() {
     exportCsvPath,
     rssUrl,
     releasesEndpoint,
-    canBulkUpdate,
-    environmentNamesPath,
-    mergeTrainsPath,
   } = el.dataset;
 
   return new Vue({
@@ -64,9 +61,6 @@ export async function mountMergeRequestListsApp() {
       exportCsvPath,
       rssUrl,
       releasesEndpoint,
-      canBulkUpdate: parseBoolean(canBulkUpdate),
-      environmentNamesPath,
-      mergeTrainsPath,
     },
     render: (createComponent) => createComponent(MergeRequestsListApp),
   });

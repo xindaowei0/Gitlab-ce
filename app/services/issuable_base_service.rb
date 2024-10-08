@@ -5,9 +5,7 @@ class IssuableBaseService < ::BaseContainerService
 
   def available_callbacks
     [
-      Issuable::Callbacks::Description,
       Issuable::Callbacks::Milestone,
-      Issuable::Callbacks::Labels,
       Issuable::Callbacks::TimeTracking
     ].freeze
   end
@@ -67,6 +65,12 @@ class IssuableBaseService < ::BaseContainerService
 
   def filter_params(issuable)
     unless can_set_issuable_metadata?(issuable)
+      params.delete(:labels)
+      params.delete(:add_label_ids)
+      params.delete(:add_labels)
+      params.delete(:remove_label_ids)
+      params.delete(:remove_labels)
+      params.delete(:label_ids)
       params.delete(:assignee_ids)
       params.delete(:assignee_id)
       params.delete(:add_assignee_ids)
@@ -82,6 +86,7 @@ class IssuableBaseService < ::BaseContainerService
     params.delete(:confidential) unless can_set_confidentiality?(issuable)
     filter_contact_params(issuable)
     filter_assignees(issuable)
+    filter_labels
     filter_severity(issuable)
     filter_escalation_status(issuable)
   end
@@ -120,6 +125,26 @@ class IssuableBaseService < ::BaseContainerService
     can?(user, ability_name, issuable.resource_parent)
   end
 
+  def filter_labels
+    label_ids_to_filter(:add_label_ids, :add_labels, false)
+    label_ids_to_filter(:remove_label_ids, :remove_labels, true)
+    label_ids_to_filter(:label_ids, :labels, false)
+  end
+
+  def label_ids_to_filter(label_id_key, label_key, find_only)
+    if params[label_id_key]
+      params[label_id_key] = labels_service.filter_labels_ids_in_param(label_id_key)
+    elsif params[label_key]
+      params[label_id_key] = labels_service.find_or_create_by_titles(label_key, find_only: find_only).map(&:id)
+    end
+
+    params.delete(label_key) if params[label_key].nil?
+  end
+
+  def labels_service
+    @labels_service ||= ::Labels::AvailableLabelsService.new(current_user, parent, params)
+  end
+
   def filter_severity(issuable)
     severity = params.delete(:severity)
     return unless severity && issuable.supports_severity?
@@ -144,6 +169,31 @@ class IssuableBaseService < ::BaseContainerService
     return unless result.success? && result[:escalation_status].present?
 
     params[:incident_management_issuable_escalation_status_attributes] = result[:escalation_status]
+  end
+
+  def process_label_ids(attributes, issuable:, existing_label_ids: nil, extra_label_ids: []) # rubocop:disable Lint/UnusedMethodArgument
+    label_ids = attributes.delete(:label_ids)
+    add_label_ids = attributes.delete(:add_label_ids)
+    remove_label_ids = attributes.delete(:remove_label_ids)
+
+    new_label_ids = label_ids || existing_label_ids || []
+    new_label_ids |= extra_label_ids
+
+    new_label_ids |= add_label_ids if add_label_ids
+    new_label_ids -= remove_label_ids if remove_label_ids
+
+    filter_locked_labels(issuable, new_label_ids.uniq, existing_label_ids)
+  end
+
+  # Filter out any locked labels that are attempting to be removed
+  def filter_locked_labels(issuable, ids, existing_label_ids)
+    return ids unless issuable.supports_lock_on_merge?
+    return ids unless existing_label_ids.present?
+
+    removed_label_ids = existing_label_ids - ids
+    removed_locked_label_ids = labels_service.filter_locked_label_ids(removed_label_ids)
+
+    ids + removed_locked_label_ids
   end
 
   def process_assignee_ids(attributes, existing_assignee_ids: nil, extra_assignee_ids: [])
@@ -186,13 +236,13 @@ class IssuableBaseService < ::BaseContainerService
   end
 
   def create(issuable, skip_system_notes: false)
-    # Set author early since this is used for ability checks
-    set_issuable_author(issuable)
-
     handle_quick_actions(issuable)
+    prepare_create_params(issuable)
     filter_params(issuable)
 
     params.delete(:state_event)
+    params[:author] ||= current_user
+    params[:label_ids] = process_label_ids(params, issuable: issuable, extra_label_ids: issuable.label_ids.to_a)
 
     if issuable.respond_to?(:assignee_ids)
       params[:assignee_ids] = process_assignee_ids(params, extra_assignee_ids: issuable.assignee_ids.to_a)
@@ -208,7 +258,6 @@ class IssuableBaseService < ::BaseContainerService
 
     issuable_saved = issuable.with_transaction_returning_status do
       @callbacks.each(&:before_create)
-
       transaction_create(issuable)
     end
 
@@ -230,19 +279,6 @@ class IssuableBaseService < ::BaseContainerService
     issuable
   end
 
-  def set_issuable_author(issuable)
-    author = params.delete(:author)
-    author_id = params.delete(:author_id)
-
-    if author
-      issuable.author = author
-    elsif author_id
-      issuable.author_id = author_id
-    else
-      issuable.author = current_user
-    end
-  end
-
   def set_crm_contacts(issuable, add_crm_contact_emails, remove_crm_contact_emails = [])
     return unless add_crm_contact_emails.present? || remove_crm_contact_emails.present?
 
@@ -261,6 +297,14 @@ class IssuableBaseService < ::BaseContainerService
     # To be overridden by subclasses
   end
 
+  def prepare_update_params(issuable)
+    # To be overridden by subclasses
+  end
+
+  def prepare_create_params(issuable)
+    # To be overridden by subclasses
+  end
+
   def after_update(issuable, old_associations)
     handle_description_updated(issuable)
     handle_label_changes(issuable, old_associations[:labels])
@@ -272,17 +316,18 @@ class IssuableBaseService < ::BaseContainerService
     GraphqlTriggers.issuable_description_updated(issuable)
   end
 
-  # rubocop:disable Metrics/AbcSize -- Method is only slightly over the limit due to decomposition method
   def update(issuable)
-    ::Gitlab::Database::LoadBalancing::SessionMap.current(issuable.load_balancer).use_primary!
+    ::Gitlab::Database::LoadBalancing::Session.current.use_primary!
 
     old_associations = associations_before_update(issuable)
 
     handle_quick_actions(issuable)
+    prepare_update_params(issuable)
     filter_params(issuable)
 
     change_additional_attributes(issuable)
 
+    assign_requested_labels(issuable)
     assign_requested_assignees(issuable)
     assign_requested_crm_contacts(issuable)
     widget_params = filter_widget_params
@@ -291,6 +336,8 @@ class IssuableBaseService < ::BaseContainerService
 
     if issuable.changed? || params.present? || widget_params.present? || @callbacks.present?
       issuable.assign_attributes(allowed_update_params(params))
+
+      assign_last_edited(issuable)
 
       before_update(issuable)
 
@@ -326,23 +373,11 @@ class IssuableBaseService < ::BaseContainerService
         invalidate_cache_counts(issuable, users: affected_assignees.compact)
         after_update(issuable, old_associations)
         issuable.create_new_cross_references!(current_user)
-        Gitlab::Database::QueryAnalyzers::PreventCrossDatabaseModification.temporary_ignore_tables_in_transaction(
-          %w[
-            internal_ids
-            issues
-            issue_user_mentions
-            issue_metrics
-            notes
-            system_note_metadata
-            vulnerability_issue_links
-          ], url: 'https://gitlab.com/gitlab-org/gitlab/-/issues/480369'
-        ) do
-          execute_hooks(
-            issuable,
-            'update',
-            old_associations: old_associations
-          )
-        end
+        execute_hooks(
+          issuable,
+          'update',
+          old_associations: old_associations
+        )
 
         issuable.update_project_counter_caches if update_project_counters
       end
@@ -352,7 +387,6 @@ class IssuableBaseService < ::BaseContainerService
 
     issuable
   end
-  # rubocop:enable Metrics/AbcSize
 
   # Overriden in child class
   def trigger_update_subscriptions(issuable, old_associations); end
@@ -361,19 +395,13 @@ class IssuableBaseService < ::BaseContainerService
     touch = opts[:save_with_touch] || false
 
     issuable.save(touch: touch).tap do |saved|
-      if saved
-        @callbacks.each(&:after_update)
-        @callbacks.each(&:after_save)
-      end
+      @callbacks.each(&:after_save) if saved
     end
   end
 
   def transaction_create(issuable)
     issuable.save.tap do |saved|
-      if saved
-        @callbacks.each(&:after_create)
-        @callbacks.each(&:after_save)
-      end
+      @callbacks.each(&:after_save) if saved
     end
   end
 
@@ -485,6 +513,14 @@ class IssuableBaseService < ::BaseContainerService
   end
   # rubocop: enable CodeReuse/ActiveRecord
 
+  def assign_requested_labels(issuable)
+    label_ids = process_label_ids(params, issuable: issuable, existing_label_ids: issuable.label_ids)
+    return unless ids_changing?(issuable.label_ids, label_ids)
+
+    params[:label_ids] = label_ids
+    issuable.touch
+  end
+
   def assign_requested_crm_contacts(issuable)
     add_crm_contact_emails = params.delete(:add_contacts)
     remove_crm_contact_emails = params.delete(:remove_contacts)
@@ -499,6 +535,12 @@ class IssuableBaseService < ::BaseContainerService
       params[:assignee_ids] = assignee_ids
       issuable.touch
     end
+  end
+
+  def assign_last_edited(issuable)
+    return unless issuable.description_changed?
+
+    issuable.assign_attributes(last_edited_at: Time.current, last_edited_by: current_user)
   end
 
   # Arrays of ids are used, but we should really use sets of ids, so
@@ -595,13 +637,16 @@ class IssuableBaseService < ::BaseContainerService
   end
 
   # override if needed
-  def handle_changes(issuable, options); end
+  def handle_changes(issuable, options)
+  end
 
   # override if needed
-  def handle_task_changes(issuable); end
+  def handle_task_changes(issuable)
+  end
 
   # override if needed
-  def execute_hooks(issuable, action = 'open', params = {}); end
+  def execute_hooks(issuable, action = 'open', params = {})
+  end
 
   def update_project_counter_caches?(issuable)
     issuable.state_id_changed?

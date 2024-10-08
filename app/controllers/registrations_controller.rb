@@ -28,7 +28,7 @@ class RegistrationsController < Devise::RegistrationsController
 
   feature_category :instance_resiliency
 
-  helper_method :arkose_labs_enabled?, :preregistration_tracking_label
+  helper_method :arkose_labs_enabled?, :registration_path_params, :preregistration_tracking_label
 
   def new
     @resource = build_resource
@@ -38,11 +38,13 @@ class RegistrationsController < Devise::RegistrationsController
   def create
     set_resource_fields
 
-    super do |new_user|
-      if new_user.persisted?
-        after_successful_create_hook(new_user)
-      else
-        track_error(new_user)
+    Namespace.with_disabled_organization_validation do
+      super do |new_user|
+        if new_user.persisted?
+          after_successful_create_hook(new_user)
+        else
+          track_error(new_user)
+        end
       end
     end
     # Devise sets a flash message on both successful & failed signups,
@@ -156,6 +158,11 @@ class RegistrationsController < Devise::RegistrationsController
     user.blocked_pending_approval? || onboarding_status.single_invite?
   end
 
+  # overridden in EE
+  def registration_path_params
+    {}
+  end
+
   def track_successful_user_creation(user)
     label = user_invited? ? 'invited' : 'signup'
     Gitlab::Tracking.event(self.class.name, 'create_user', label: label, user: user)
@@ -229,8 +236,7 @@ class RegistrationsController < Devise::RegistrationsController
   def resource
     @resource ||= Users::RegistrationsBuildService
                     .new(current_user, sign_up_params.merge({ skip_confirmation: skip_confirmation?,
-                                                              preferred_language: preferred_language,
-                                                              organization_id: Current.organization_id }))
+                                                              preferred_language: preferred_language }))
                     .execute
   end
 
@@ -290,7 +296,7 @@ class RegistrationsController < Devise::RegistrationsController
 
     return unless member
 
-    Gitlab::Tracking.event(self.class.name, 'accepted', label: 'invite_email', user: resource)
+    Gitlab::Tracking.event(self.class.name, 'accepted', label: 'invite_email', property: member.id.to_s, user: resource)
   end
 
   def context_user

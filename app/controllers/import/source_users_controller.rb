@@ -4,7 +4,9 @@ module Import
   class SourceUsersController < ApplicationController
     prepend_before_action :check_feature_flag!
 
-    before_action :check_source_user_valid!
+    before_action :source_user
+    before_action :check_current_user_matches_invite!
+    before_action :check_source_user_status!
 
     respond_to :html
     feature_category :importers
@@ -14,9 +16,9 @@ module Import
 
       if result.success?
         flash[:raw] = banner('accept_invite')
-        redirect_to(root_path)
+        redirect_to(dashboard_groups_path)
       else
-        redirect_to(root_path, alert: s_('UserMapping|The invitation could not be accepted.'))
+        redirect_to(dashboard_groups_path, alert: s_('UserMapping|The invitation could not be accepted.'))
       end
     end
 
@@ -25,9 +27,9 @@ module Import
 
       if result.success?
         flash[:raw] = banner('reject_invite')
-        redirect_to(root_path)
+        redirect_to(dashboard_groups_path)
       else
-        redirect_to(root_path, alert: s_('UserMapping|The invitation could not be declined.'))
+        redirect_to(dashboard_groups_path, alert: s_('UserMapping|The invitation could not be declined.'))
       end
     end
 
@@ -35,11 +37,17 @@ module Import
 
     private
 
-    def check_source_user_valid!
-      return if source_user.awaiting_approval? && current_user_matches_invite?
+    def check_source_user_status!
+      return if source_user.awaiting_approval?
 
-      flash[:raw] = banner('invalid_invite')
-      redirect_to(root_path)
+      redirect_to(dashboard_groups_path, alert: s_('UserMapping|The invitation is no longer valid.'))
+    end
+
+    def check_current_user_matches_invite!
+      return if current_user_matches_invite?
+
+      flash[:raw] = banner('cancel_invite')
+      redirect_to(dashboard_groups_path)
     end
 
     def current_user_matches_invite?
@@ -52,7 +60,7 @@ module Import
     strong_memoize_attr :source_user
 
     def check_feature_flag!
-      not_found unless Feature.enabled?(:importer_user_mapping, source_user.reassigned_by_user)
+      not_found unless Feature.enabled?(:importer_user_mapping, current_user)
     end
 
     def banner(partial)

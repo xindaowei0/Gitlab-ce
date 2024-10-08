@@ -55,7 +55,6 @@ export default {
   },
 
   apollo: {
-    // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties
     users: {
       query: searchUsersQuery,
       variables() {
@@ -254,7 +253,7 @@ export default {
               id: this.sourceUser.id,
               ...(hasSelectedUser ? { userId: this.selectedUser.id } : {}),
             },
-            // importSourceUsersQuery used in placeholders_table.vue
+            // importSourceUsersQuery used in app.vue
             refetchQueries: [hasSelectedUser ? {} : importSourceUsersQuery],
           })
           .then(({ data }) => {
@@ -281,13 +280,13 @@ export default {
 
 <template>
   <div class="gl-flex gl-items-start gl-gap-3">
-    <div class="gl-w-28">
+    <div>
       <gl-collapsible-listbox
         ref="userSelect"
         block
         is-check-centered
-        toggle-class="!gl-w-28"
-        :class="{ 'is-invalid': userSelectInvalid || sourceUser.reassignmentError }"
+        toggle-class="gl-w-28"
+        :class="{ 'is-invalid': userSelectInvalid }"
         :header-text="s__('UserMapping|Re-assign to')"
         :toggle-text="toggleText"
         :disabled="statusIsAwaitingApproval || statusIsReassigning"
@@ -330,9 +329,6 @@ export default {
 
       <span v-if="userSelectInvalid" class="invalid-feedback">
         {{ __('This field is required.') }}
-      </span>
-      <span v-if="sourceUser.reassignmentError" class="invalid-feedback">
-        {{ sourceUser.reassignmentError }}
       </span>
     </div>
 

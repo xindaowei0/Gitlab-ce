@@ -70,9 +70,9 @@ Administrators can enforce 2FA for administrator users in a self-managed instanc
 1. On the left sidebar, at the bottom, select **Admin**.
 1. On the left sidebar, select **Settings > General**.
 1. Expand the **Sign-in restrictions** section:
-   1. Select **Require administrators to enable 2FA**.
-   1. In **Two-factor grace period**, enter a number of hours. If you want to
-     enforce 2FA on the next sign-in attempt, enter `0`.
+    - Select **Require administrators to enable 2FA**.
+    - In **Two-factor grace period**, enter a number of hours. If you want to
+      enforce 2FA on the next sign-in attempt, enter `0`.
 1. Select **Save changes**.
 
 NOTE:
@@ -172,7 +172,7 @@ The administrator is notified that 2FA has been disabled.
 #### Non-administrators
 
 In GitLab 15.2 and later, you can use either the Rails console or the
-[API endpoint](../api/users.md#disable-two-factor-authentication-for-a-user) to disable 2FA
+[API endpoint](../api/users.md#disable-two-factor-authentication) to disable 2FA
 for a non-administrator.
 
 You can disable 2FA for your own account.

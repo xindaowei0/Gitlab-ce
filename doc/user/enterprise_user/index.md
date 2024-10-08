@@ -22,10 +22,10 @@ A user is automatically claimed as an enterprise user of a group when **both** o
 
 1. The user's primary email has a domain that has been [verified](#verified-domains-for-groups) by the paid group.
 1. The user account meets at least **one** of the following conditions:
-   - It was created February 1, 2021 or later.
-   - It has a SAML or SCIM identity tied to the organization's group.
-   - It has a `provisioned_by_group_id` value that is the same as the organization's group's ID.
-   - It is a member of the organization's group, where the subscription was purchased or renewed February 1, 2021 or later.
+    - It was created February 1, 2021 or later.
+    - It has a SAML or SCIM identity tied to the organization's group.
+    - It has a `provisioned_by_group_id` value that is the same as the organization's group's ID.
+    - It is a member of the organization's group, where the subscription was purchased or renewed February 1, 2021 or later.
 
 After the user is claimed as an enterprise user:
 
@@ -193,19 +193,16 @@ To disable 2FA:
 
 ### Enable the extension marketplace for the Web IDE and workspaces
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/161819) as a [beta](../../policy/experiment-beta-support.md#beta) in GitLab 17.0 [with flags](../../administration/feature_flags.md) named `web_ide_oauth` and `web_ide_extensions_marketplace`. Disabled by default.
-> - Feature flag `web_ide_oauth` [enabled on GitLab.com, self-managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/163181) and feature flag `web_ide_extensions_marketplace` [enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/459028) in GitLab 17.4.
-> - Feature flag `web_ide_oauth` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/167464) in GitLab 17.5.
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/161819) in GitLab 17.4 [with flags](../../administration/feature_flags.md) named `web_ide_oauth` and `web_ide_extensions_marketplace`. Disabled by default.
 
 FLAG:
-The availability of this feature is controlled by a feature flag.
+The availability of this feature is controlled by feature flags.
 For more information, see the history.
 
-If you have the Owner role for a top-level group, you can enable the
-[extension marketplace](../project/web_ide/index.md#extension-marketplace) for enterprise users.
+If you have the Owner role for a top-level group, you can
+enable the extension marketplace for enterprise users.
 
-To enable the extension marketplace for the
-[Web IDE](../project/web_ide/index.md) and [workspaces](../workspace/index.md):
+To enable the extension marketplace for the Web IDE and workspaces:
 
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings > General**.
@@ -242,10 +239,6 @@ includes users' email addresses.
 ### Remove enterprise management features from an account
 
 Changing an enterprise user's primary email to an email from a non-verified domain automatically removes the enterprise badge from the account. This does not alter any account roles or permissions for the user, but does limit the group Owner's ability to manage this account.
-
-### Disable password authentication for enterprise users
-
-A top-level group Owner can [disable password authentication for enterprise users](../group/saml_sso/index.md#disable-password-authentication-for-enterprise-users).
 
 ## Troubleshooting
 
