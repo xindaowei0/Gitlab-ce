@@ -154,7 +154,6 @@ export default class Diff {
     }
   }
 
-  // eslint-disable-next-line class-methods-use-this
   lineNumbers(line) {
     const children = line.find('.diff-line-num').toArray();
     if (children.length !== 2) {
