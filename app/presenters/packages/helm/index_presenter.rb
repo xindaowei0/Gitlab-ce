@@ -33,7 +33,7 @@ module Packages
             'digest' => package_file.file_sha256,
             'urls' => ["charts/#{package_file.file_name}"]
           }).tap do |metadata|
-            metadata['appVersion'] = format('"%s"', metadata['appVersion']) if metadata.key?('appVersion')
+            metadata['appVersion'] = format('"%s"', metadata['appVersion']) if numeric_app_version?(metadata)
           end
         end
 
@@ -55,6 +55,17 @@ module Packages
       end
 
       private
+
+      def numeric_app_version?(metadata)
+        return false unless metadata.key?('appVersion')
+
+        begin
+          Float(metadata['appVersion'])
+          true
+        rescue ArgumentError
+          false
+        end
+      end
 
       def most_recent_package_files
         ::Packages::PackageFile.most_recent_for(
