@@ -368,7 +368,7 @@ These tools are faster because they do not provide the same
 feature set as `git filter-branch` does, but focus on specific use cases.
 
 For more information about purging files from the repository history and GitLab storage,
-see [Reduce repository size](../../user/project/repository/repository_size.md#reduce-repository-size).
+see [Reduce repository size](../../user/project/repository/repository_size.md#methods-to-reduce-repository-size).
 
 ## Undo commits by removing them
 
