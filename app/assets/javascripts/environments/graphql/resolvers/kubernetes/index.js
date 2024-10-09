@@ -7,6 +7,7 @@ import {
   buildWatchPath,
   mapWorkloadItem,
   mapEventItem,
+  subscribeToSocket,
 } from '~/kubernetes_dashboard/graphql/helpers/resolver_helpers';
 import {
   watchFluxKustomization,
@@ -25,47 +26,108 @@ import { k8sLogs } from './k8s_logs';
 
 const watchServices = ({ configuration, namespace, client }) => {
   const query = k8sServicesQuery;
-  const watchPath = buildWatchPath({ resource: 'services', namespace });
   const queryField = k8sResourceType.k8sServices;
-  watchWorkloadItems({ client, query, configuration, namespace, watchPath, queryField });
+
+  const watchPath = buildWatchPath({ resource: 'services', namespace });
+  const watchParams = {
+    version: 'v1',
+    resource: 'services',
+    namespace,
+  };
+
+  watchWorkloadItems({
+    client,
+    query,
+    configuration,
+    namespace,
+    watchPath,
+    queryField,
+    watchParams,
+  });
 };
 
 const watchPods = ({ configuration, namespace, client }) => {
   const query = k8sPodsQuery;
   const watchPath = buildWatchPath({ resource: 'pods', namespace });
   const queryField = k8sResourceType.k8sPods;
-  watchWorkloadItems({ client, query, configuration, namespace, watchPath, queryField });
+
+  watchWorkloadItems({
+    client,
+    query,
+    configuration,
+    namespace,
+    watchPath,
+    queryField,
+  });
 };
 
 const watchDeployments = ({ configuration, namespace, client }) => {
   const query = k8sDeploymentsQuery;
   const watchPath = buildWatchPath({ resource: 'deployments', api: 'apis/apps/v1', namespace });
   const queryField = k8sResourceType.k8sDeployments;
+  const watchParams = {
+    group: 'apps',
+    version: 'v1',
+    resource: 'deployments',
+    namespace,
+  };
 
-  watchWorkloadItems({ client, query, configuration, namespace, watchPath, queryField });
+  watchWorkloadItems({
+    client,
+    query,
+    configuration,
+    namespace,
+    watchPath,
+    queryField,
+    watchParams,
+  });
 };
 
-const watchEvents = ({ client, configuration, namespace, involvedObjectName, config }) => {
-  const fieldSelector = `involvedObject.name=${involvedObjectName}`;
-  const watchPath = buildWatchPath({ resource: 'events', namespace });
+export const watchEvents = async ({
+  client,
+  configuration,
+  namespace,
+  involvedObjectName,
+  query,
+}) => {
+  const config = new Configuration(configuration);
   const watcherApi = new WatchApi(config);
+  const fieldSelector = `involvedObject.name=${involvedObjectName}`;
+  const queryField = 'k8sEvents';
 
-  watcherApi
-    .subscribeToStream(watchPath, { fieldSelector, watch: true })
-    .then((watcher) => {
+  const watchFunction = async () => {
+    try {
+      const watchPath = buildWatchPath({ resource: 'events', namespace });
+      const watcher = await watcherApi.subscribeToStream(watchPath, { fieldSelector, watch: true });
+      let result = [];
+
       watcher.on(EVENT_DATA, (data) => {
-        const result = data.map(mapEventItem);
-
+        result = data.map(mapEventItem);
         client.writeQuery({
-          query: k8sEventsQuery,
+          query,
           variables: { configuration, namespace, involvedObjectName },
-          data: { k8sEvents: result },
+          data: { [queryField]: result },
         });
       });
-    })
-    .catch((err) => {
-      handleClusterError(err);
-    });
+    } catch (err) {
+      await handleClusterError(err);
+    }
+  };
+
+  if (gon?.features?.useWebsocketForK8sWatch) {
+    const watchId = `events-io-${involvedObjectName}`;
+    const watchParams = { version: 'v1', resource: 'events', fieldSelector, namespace };
+    const variables = { configuration, namespace, involvedObjectName };
+    const cacheParams = { client, query, variables, queryField, mapFn: mapEventItem };
+
+    try {
+      await subscribeToSocket({ watchId, watchParams, configuration, cacheParams });
+    } catch {
+      await watchFunction();
+    }
+  } else {
+    await watchFunction();
+  }
 };
 
 const handleKubernetesMutationError = async (err) => {
@@ -126,6 +188,7 @@ export const kubernetesMutations = {
 export const kubernetesQueries = {
   k8sPods(_, { configuration, namespace }, { client }) {
     const query = k8sPodsQuery;
+
     return getK8sPods({ client, query, configuration, namespace });
   },
   k8sServices(_, { configuration, namespace }, { client }) {
@@ -200,7 +263,13 @@ export const kubernetesQueries = {
       .then((res) => {
         const data = res.items?.map(mapEventItem) ?? [];
 
-        watchEvents({ client, configuration, namespace, involvedObjectName, config });
+        watchEvents({
+          client,
+          configuration,
+          namespace,
+          involvedObjectName,
+          query: k8sEventsQuery,
+        });
 
         return data;
       })

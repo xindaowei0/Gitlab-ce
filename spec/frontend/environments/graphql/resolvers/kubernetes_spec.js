@@ -36,15 +36,16 @@ describe('~/frontend/environments/graphql/resolvers', () => {
 
   const configuration = {
     basePath: 'kas-proxy/',
-    baseOptions: {
-      headers: { 'GitLab-Agent-Id': '1' },
-    },
+    headers: { 'GitLab-Agent-Id': '1', 'X-CSRF-Token': 'token' },
   };
   const namespace = 'default';
 
   beforeEach(() => {
     mockResolvers = resolvers();
     mock = new MockAdapter(axios);
+    gon.features = {
+      useWebsocketForK8sWatch: false,
+    };
   });
 
   afterEach(() => {
@@ -65,6 +66,40 @@ describe('~/frontend/environments/graphql/resolvers', () => {
     const mockWatcher = WatchApi.prototype;
     const mockPodsListWatcherFn = jest.fn().mockImplementation(() => {
       return Promise.resolve(mockWatcher);
+    });
+
+    describe('when `useWebsocketForK8sWatch` feature is enabled', () => {
+      let webSocketSpy;
+
+      beforeEach(() => {
+        gon.features = {
+          useWebsocketForK8sWatch: true,
+        };
+
+        webSocketSpy = jest.spyOn(global, 'WebSocket').mockImplementation(jest.fn());
+        jest
+          .spyOn(CoreV1Api.prototype, 'listCoreV1NamespacedPod')
+          .mockImplementation(mockNamespacedPodsListFn);
+      });
+
+      it('calls websocket API', async () => {
+        const token = configuration.headers['X-CSRF-Token'];
+        const agentId = configuration.headers['GitLab-Agent-Id'];
+
+        await mockResolvers.Query.k8sPods(null, { configuration, namespace }, { client });
+
+        expect(webSocketSpy).toHaveBeenCalledWith(
+          `wss://kas-proxy//watch?gitlab-csrf-token=${token}&gitlab-agent-id=${agentId}`,
+          'gitlab-agent-watch-api',
+        );
+      });
+
+      it("doesn't call watch API", async () => {
+        await mockResolvers.Query.k8sPods(null, { configuration, namespace }, { client });
+
+        expect(CoreV1Api.prototype.listCoreV1NamespacedPod).toHaveBeenCalled();
+        expect(mockPodsListWatcherFn).not.toHaveBeenCalled();
+      });
     });
 
     describe('when the pods data is present', () => {
