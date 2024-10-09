@@ -1,5 +1,5 @@
 <script>
-import { GlButton, GlTooltipDirective } from '@gitlab/ui';
+import { GlTooltipDirective } from '@gitlab/ui';
 import Vue from 'vue';
 import Sortable from 'sortablejs';
 import { renderGFM } from '~/behaviors/markdown/render_gfm';
@@ -35,15 +35,9 @@ export default {
   },
   components: {
     CreateWorkItemModal: () => import('~/work_items/components/create_work_item_modal.vue'),
-    GlButton,
   },
   mixins: [trackingMixin],
   props: {
-    disableTruncation: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
     isGroup: {
       type: Boolean,
       required: false,
@@ -106,9 +100,6 @@ export default {
     isDescriptionEmpty() {
       return this.descriptionHtml?.trim() === '';
     },
-    isTruncated() {
-      return this.truncated && !this.disableTruncation;
-    },
   },
   watch: {
     descriptionHtml: {
@@ -147,18 +138,13 @@ export default {
         this.renderTaskListItemActions();
       }
 
-      this.truncateOrScrollToAnchor();
+      this.scrollToAnchor();
     },
     /**
-     * Work Item description is truncated when they exceed 40% of the viewport height (see truncateLongDescription below)
-     * Also, it is not rendered before DOMContentLoaded is complete so even if truncation is not done, anchoring
-     * to a link within description doesn't cause page to scroll, so we need handle both these scenarios manually.
-     *
      * This method checks if Work Item was opened with an anchor pointed to a link within description.
-     * If yes, it will prevent description from truncating and will scroll the page to the anchor.
-     * If no, it will truncate the description as per default behaviour.
+     * If yes, it will scroll the page to the anchor.
      */
-    truncateOrScrollToAnchor() {
+    scrollToAnchor() {
       const hash = getLocationHash();
       const hashSelector = `href="#${hash}"`;
       const isLocationHashAnchoredInDescription =
@@ -166,8 +152,6 @@ export default {
 
       if (isLocationHashAnchoredInDescription) {
         handleLocationHash();
-      } else {
-        this.truncateLongDescription();
       }
     },
     renderSortableLists() {
@@ -333,17 +317,6 @@ export default {
         this.$emit('descriptionUpdated', newDescriptionText);
       }
     },
-    truncateLongDescription() {
-      /* Truncate when description is > 80% viewport height, plus 96px buffer to avoid trivial truncations. */
-      const maxHeight = window.innerHeight * 0.8 + 96;
-      this.truncated = this.$refs['gfm-content']?.clientHeight > maxHeight;
-    },
-    showAll() {
-      this.truncated = false;
-      this.trackEvent('expand_description_on_workitem', {
-        label: this.workItemTypeName,
-      });
-    },
     stripHeadingAnchors(htmlString) {
       const regex = /(<a[^>]+?aria-hidden="true" class="anchor)(")/g;
       return htmlString?.replace(regex, '$1 after:!gl-hidden$2');
@@ -364,26 +337,9 @@ export default {
         ref="gfm-content"
         v-safe-html="descriptionHtml"
         data-testid="work-item-description"
-        :class="{ truncated: isTruncated, 'has-task-list-item-actions': hasTaskListItemActions }"
+        :class="{ 'has-task-list-item-actions': hasTaskListItemActions }"
         @change="toggleCheckboxes"
       ></div>
-      <div
-        v-if="isTruncated"
-        class="description-more gl-block gl-w-full"
-        data-test-id="description-read-more"
-      >
-        <div class="show-all-btn gl-flex gl-w-full gl-items-center gl-justify-center">
-          <gl-button
-            ref="show-all-btn"
-            variant="confirm"
-            category="tertiary"
-            class="gl-mx-4"
-            data-testid="show-all-btn"
-            @click="showAll"
-            >{{ __('Read more') }}</gl-button
-          >
-        </div>
-      </div>
     </div>
     <create-work-item-modal
       :description="childDescription"

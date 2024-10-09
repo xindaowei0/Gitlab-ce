@@ -90,7 +90,6 @@ export default {
   data() {
     return {
       workItem: {},
-      disableTruncation: false,
       isEditing: this.editMode,
       isSubmitting: false,
       isSubmittingWithKeydown: false,
@@ -236,7 +235,6 @@ export default {
     },
     async startEditing() {
       this.isEditing = true;
-      this.disableTruncation = true;
 
       this.descriptionText = this.createFlow
         ? this.workItemDescription?.description
@@ -294,7 +292,6 @@ export default {
       updateDraft(this.autosaveKey, this.descriptionText);
     },
     handleDescriptionTextUpdated(newText) {
-      this.disableTruncation = true;
       this.descriptionText = newText;
       this.$emit('updateDraft', this.descriptionText);
       this.updateWorkItem();
@@ -386,7 +383,6 @@ export default {
       :work-item-id="workItemId"
       :work-item-type="workItemType"
       :can-edit="canEdit"
-      :disable-truncation="disableTruncation"
       :is-group="isGroup"
       :is-updating="isSubmitting"
       :without-heading-anchors="withoutHeadingAnchors"

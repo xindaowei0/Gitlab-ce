@@ -1,6 +1,5 @@
 import { nextTick } from 'vue';
 import waitForPromises from 'helpers/wait_for_promises';
-import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
 import { renderGFM } from '~/behaviors/markdown/render_gfm';
 import { handleLocationHash } from '~/lib/utils/common_utils';
 import eventHub from '~/issues/show/event_hub';
@@ -31,7 +30,6 @@ describe('WorkItemDescriptionRendered', () => {
     canEdit = false,
     isGroup = false,
     workItemType = 'ISSUE',
-    mockComputed = {},
     withoutHeadingAnchors = false,
   } = {}) => {
     wrapper = shallowMountExtended(WorkItemDescriptionRendered, {
@@ -43,7 +41,6 @@ describe('WorkItemDescriptionRendered', () => {
         workItemType,
         withoutHeadingAnchors,
       },
-      computed: mockComputed,
       provide: {
         fullPath: 'full/path',
       },
@@ -56,51 +53,6 @@ describe('WorkItemDescriptionRendered', () => {
     await nextTick();
 
     expect(renderGFM).toHaveBeenCalled();
-  });
-
-  describe('with truncation', () => {
-    const { bindInternalEventDocument } = useMockInternalEventsTracking();
-    beforeEach(() => {
-      createComponent({
-        workItemDescription: {
-          description: 'This is a long description',
-          descriptionHtml: '<p>This is a long description</p>',
-        },
-        mockComputed: {
-          isTruncated() {
-            return true;
-          },
-        },
-      });
-    });
-
-    it('shows the untruncate action', () => {
-      expect(findReadMore().exists()).toBe(true);
-    });
-    it('tracks untruncate action', async () => {
-      const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
-
-      await findReadMore().vm.$emit('click');
-
-      expect(trackEventSpy).toHaveBeenCalledWith('expand_description_on_workitem', {}, undefined);
-    });
-  });
-
-  describe('without truncation', () => {
-    it('does not show the untruncate action', () => {
-      createComponent({
-        workItemDescription: {
-          description: 'This is a long description',
-          descriptionHtml: '<p>This is a long description</p>',
-        },
-        mockComputed: {
-          isTruncated() {
-            return false;
-          },
-        },
-      });
-      expect(findReadMore().exists()).toBe(false);
-    });
   });
 
   describe('with anchor to description item', () => {
@@ -117,18 +69,11 @@ describe('WorkItemDescriptionRendered', () => {
           description: 'This is a long description',
           descriptionHtml: `<p>This is a long description</p><a href="${anchorHash}">Some anchor</a>`,
         },
-        mockComputed: {
-          isTruncated() {
-            return true;
-          },
-        },
       });
-      jest.spyOn(wrapper.vm, 'truncateLongDescription');
 
       await nextTick();
 
       expect(handleLocationHash).toHaveBeenCalled();
-      expect(wrapper.vm.truncateLongDescription).not.toHaveBeenCalled();
     });
   });
 
