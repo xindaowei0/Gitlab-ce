@@ -1,0 +1,10 @@
+#import "../queries/todo.fragment.graphql"
+
+mutation markAllAsDone {
+  markAllAsDone: todosMarkAllDone(input: {}) {
+    todos {
+      ...Todo
+    }
+    errors
+  }
+}

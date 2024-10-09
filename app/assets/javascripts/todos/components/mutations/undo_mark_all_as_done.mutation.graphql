@@ -1,0 +1,10 @@
+#import "../queries/todo.fragment.graphql"
+
+mutation undoMarkAllAsDone($todoIDs: [TodoID!]!) {
+  undoMarkAllAsDone: todoRestoreMany(input: { ids: $todoIDs }) {
+    todos {
+      ...Todo
+    }
+    errors
+  }
+}
