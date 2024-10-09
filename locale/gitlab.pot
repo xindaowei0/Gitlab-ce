@@ -2124,9 +2124,6 @@ msgstr ""
 msgid "A sign-in to your account has been made from the following IP address: %{ip}"
 msgstr ""
 
-msgid "A sign-in to your account has been made from the following IP address: %{ip} (%{city}, %{country})"
-msgstr ""
-
 msgid "A template for starting a new TYPO3 project"
 msgstr ""
 
@@ -2143,9 +2140,6 @@ msgid "ACTION REQUIRED: Something went wrong while obtaining the Let's Encrypt c
 msgstr ""
 
 msgid "AI Agent was successfully deleted"
-msgstr ""
-
-msgid "AI Gateway"
 msgstr ""
 
 msgid "AI Gateway URL:"
@@ -2329,9 +2323,6 @@ msgid "AI|The existing description will be replaced when you submit."
 msgstr ""
 
 msgid "AI|To help improve the quality of the content, send your feedback to GitLab team members."
-msgstr ""
-
-msgid "AI|Use GitLab Duo to generate a comment with a suggested solution."
 msgstr ""
 
 msgid "AI|Use GitLab Duo to generate a merge request with a suggested solution."
@@ -3821,12 +3812,6 @@ msgstr ""
 msgid "AdminArea|total billable + total non-billable"
 msgstr ""
 
-msgid "AdminCustomModels|Custom Models"
-msgstr ""
-
-msgid "AdminCustomModels|Manage GitLab Duo by configuring and assigning self-hosted models to AI-powered features"
-msgstr ""
-
 msgid "AdminDashboard|Error loading the statistics. Please try again"
 msgstr ""
 
@@ -3917,9 +3902,6 @@ msgstr ""
 msgid "AdminSelfHostedModels|By enabling self-hosted models, you accept the %{link_start}GitLab Testing Agreement%{link_end}."
 msgstr ""
 
-msgid "AdminSelfHostedModels|Configure AI Features"
-msgstr ""
-
 msgid "AdminSelfHostedModels|Create model"
 msgstr ""
 
@@ -3983,9 +3965,6 @@ msgstr ""
 msgid "AdminSelfHostedModels|New self-hosted model"
 msgstr ""
 
-msgid "AdminSelfHostedModels|Once the model is no longer in use, you can return here to delete it."
-msgstr ""
-
 msgid "AdminSelfHostedModels|Please add a valid endpoint."
 msgstr ""
 
@@ -4019,19 +3998,7 @@ msgstr ""
 msgid "AdminSelfHostedModels|Successfully updated %{mainFeature} / %{title}"
 msgstr ""
 
-msgid "AdminSelfHostedModels|The self-hosted model was successfully %{action}."
-msgstr ""
-
 msgid "AdminSelfHostedModels|There was an error saving the self-hosted model. Please try again."
-msgstr ""
-
-msgid "AdminSelfHostedModels|This self-hosted model cannot be deleted"
-msgstr ""
-
-msgid "AdminSelfHostedModels|To remove %{boldStart}%{modelName}%{boldEnd}, you must first remove it from the following AI Feature(s):"
-msgstr ""
-
-msgid "AdminSelfHostedModels|You are about to delete the %{boldStart}%{modelName}%{boldEnd} self-hosted model. This action cannot be undone."
 msgstr ""
 
 msgid "AdminSelfHostedModels|Your self-hosted model was successfully deleted."
@@ -5171,15 +5138,6 @@ msgstr ""
 msgid "AiImpactAnalytics|Value can't be calculated due to insufficient data."
 msgstr ""
 
-msgid "AiPowered|AI models"
-msgstr ""
-
-msgid "AiPowered|Allow use of self-hosted models"
-msgstr ""
-
-msgid "AiPowered|By enabling self-hosted models, you agree to the %{linkStart}GitLab Testing Agreement%{linkEnd}. Please note that this action cannot be reversed."
-msgstr ""
-
 msgid "AiPowered|Configure AI-powered GitLab Duo features. %{linkStart}Which features?%{linkEnd}"
 msgstr ""
 
@@ -5247,9 +5205,6 @@ msgid "AiPowered|When you save, GitLab Duo will be turned for all groups, subgro
 msgstr ""
 
 msgid "AiPowered|When you save, GitLab Duo will be turned off for all groups, subgroups, and projects."
-msgstr ""
-
-msgid "AiPowered|You have enabled self-hosted models and agreed to the %{linkStart}GitLab Testing Agreement%{linkEnd}. Please note that this action cannot be reversed."
 msgstr ""
 
 msgid "Akismet"
@@ -5785,9 +5740,6 @@ msgid "Allow secret push protection"
 msgstr ""
 
 msgid "Allow this key to push to this repository"
-msgstr ""
-
-msgid "Allow top-level group owners to create Service accounts."
 msgstr ""
 
 msgid "Allow use of licensed EE features"
@@ -7416,12 +7368,6 @@ msgstr ""
 msgid "Are you sure you want to delete this device? This action cannot be undone."
 msgstr ""
 
-msgid "Are you sure you want to delete this one-time password authenticator?"
-msgstr ""
-
-msgid "Are you sure you want to delete this one-time password authenticator? Enter your password to continue."
-msgstr ""
-
 msgid "Are you sure you want to delete this pipeline? Doing so will expire all pipeline caches and delete all related objects, such as builds, logs, artifacts, and triggers. This action cannot be undone."
 msgstr ""
 
@@ -7438,12 +7384,6 @@ msgid "Are you sure you want to import %d repository?"
 msgid_plural "Are you sure you want to import %d repositories?"
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "Are you sure you want to invalidate your one-time password authenticator and WebAuthn devices?"
-msgstr ""
-
-msgid "Are you sure you want to invalidate your one-time password authenticator and WebAuthn devices? Enter your password to continue. This action cannot be undone."
-msgstr ""
 
 msgid "Are you sure you want to lock %{path}?"
 msgstr ""
@@ -7464,12 +7404,6 @@ msgid "Are you sure you want to proceed?"
 msgstr ""
 
 msgid "Are you sure you want to re-deploy this environment?"
-msgstr ""
-
-msgid "Are you sure you want to regenerate recovery codes?"
-msgstr ""
-
-msgid "Are you sure you want to regenerate recovery codes? Enter your password to continue."
 msgstr ""
 
 msgid "Are you sure you want to reindex?"
@@ -10910,16 +10844,10 @@ msgstr ""
 msgid "Cannot delete %{profile_name} referenced in security policy"
 msgstr ""
 
-msgid "Cannot delete a candidate associated to a model version"
-msgstr ""
-
 msgid "Cannot delete the default framework"
 msgstr ""
 
 msgid "Cannot delete the default organization"
-msgstr ""
-
-msgid "Cannot have more than %{maximum_path_exclusions} path exclusions for secret push protection per project"
 msgstr ""
 
 msgid "Cannot have multiple Jira imports running at the same time"
@@ -11298,9 +11226,6 @@ msgid "Checking branch availability…"
 msgstr ""
 
 msgid "Checking group path availability..."
-msgstr ""
-
-msgid "Checking if merge request can be merged..."
 msgstr ""
 
 msgid "Checking username availability..."
@@ -13376,9 +13301,6 @@ msgstr ""
 msgid "Code Quality scans found %{findings}."
 msgstr ""
 
-msgid "Code Suggestions"
-msgstr ""
-
 msgid "Code block"
 msgstr ""
 
@@ -13502,7 +13424,7 @@ msgstr ""
 msgid "CodeSuggestions|Manage seat assignments for %{addOnName} or run a health check to identify problems."
 msgstr ""
 
-msgid "CodeSuggestions|Manage seat assignments for %{addOnName} within your group."
+msgid "CodeSuggestions|Manage seat assignments for %{addOnName}."
 msgstr ""
 
 msgid "CodeSuggestions|No health problems detected"
@@ -13533,12 +13455,6 @@ msgid "CodeSuggestions|Test Generation"
 msgstr ""
 
 msgid "CodeSuggestions|Tests are running"
-msgstr ""
-
-msgid "CodeSuggestions|The AI gateway URL must be set up as an environment variable."
-msgstr ""
-
-msgid "CodeSuggestions|The Code Suggestions feature is available."
 msgstr ""
 
 msgid "CodeSuggestions|The active subscription must sync with customers.gitlab.com every 72 hours."
@@ -16197,6 +16113,9 @@ msgstr ""
 msgid "Create New Directory"
 msgstr ""
 
+msgid "Create a GitLab account first, and then connect it to your %{label} account."
+msgstr ""
+
 msgid "Create a Kubernetes cluster"
 msgstr ""
 
@@ -16249,9 +16168,6 @@ msgid "Create a personal access token on your account to pull or push via %{prot
 msgstr ""
 
 msgid "Create a project"
-msgstr ""
-
-msgid "Create an account in %{simple_url} first, and then %{doc_start}connect it to your %{label} account%{doc_end}."
 msgstr ""
 
 msgid "Create an incident. Incidents are created for each alert triggered."
@@ -20382,70 +20298,88 @@ msgstr ""
 msgid "DuoFreeAccessEndingBanner|Starting %{date}, all GitLab Duo features, including Duo Chat, %{link_start}require a paid add-on subscription.%{link_end} To ensure uninterrupted access to Code Suggestions and Chat, buy Duo Pro and assign seats to your users. Or, for Duo Enterprise options, contact Sales."
 msgstr ""
 
-msgid "DuoProDiscover|A single platform integrates the best AI model for each use case across the entire development workflow."
+msgid "DuoProDiscover|Accelerate your path to market"
 msgstr ""
 
-msgid "DuoProDiscover|Automate mundane tasks"
+msgid "DuoProDiscover|Access Chat from the GitLab UI or your preferred IDE."
 msgstr ""
 
-msgid "DuoProDiscover|Boost productivity with smart code assistance"
+msgid "DuoProDiscover|Adopt AI with guardrails"
 msgstr ""
 
-msgid "DuoProDiscover|Boost team collaboration"
+msgid "DuoProDiscover|Automates repetitive tasks and helps catch bugs early."
 msgstr ""
 
-msgid "DuoProDiscover|Catch bugs early in the workflow by generating tests for the selected content."
+msgid "DuoProDiscover|Automatically generate lines of code, including full functions, from single and multi-line comments as well as comment blocks."
 msgstr ""
 
-msgid "DuoProDiscover|GitLab Duo Chat"
+msgid "DuoProDiscover|Automatically generate new lines of code from a few typed characters."
 msgstr ""
 
-msgid "DuoProDiscover|GitLab Duo Code Suggestions"
+msgid "DuoProDiscover|Available in 15 languages, including C++, C#, Go, Java, JavaScript, Python, PHP, Ruby, Rust, Scala, Kotlin, and TypeScript. And you can use your favorite IDE — VS Code, Visual Studio, JetBrains' suite of IDEs, and Neovim are all supported."
 msgstr ""
 
-msgid "DuoProDiscover|GitLab Duo Test generation"
+msgid "DuoProDiscover|Chat from any location"
+msgstr ""
+
+msgid "DuoProDiscover|Code Explanation"
+msgstr ""
+
+msgid "DuoProDiscover|Code Refactoring"
+msgstr ""
+
+msgid "DuoProDiscover|Code Suggestions"
+msgstr ""
+
+msgid "DuoProDiscover|Code completion"
+msgstr ""
+
+msgid "DuoProDiscover|Code generation"
+msgstr ""
+
+msgid "DuoProDiscover|Committed to transparent AI"
+msgstr ""
+
+msgid "DuoProDiscover|Develop and deploy secure software faster with AI in every phase of the software development lifecycle — from planning and code creation to testing, security, and monitoring."
+msgstr ""
+
+msgid "DuoProDiscover|For organizations and teams to trust AI, it must be transparent. GitLab's %{link_start}AI Transparency Center%{link_end} details how we uphold ethics and transparency in our AI-powered features."
+msgstr ""
+
+msgid "DuoProDiscover|Give your developers a single platform that integrates the best AI model for each use case across the entire workflow, from understanding code to fixing security vulnerabilities."
+msgstr ""
+
+msgid "DuoProDiscover|Helps you understand code by explaining it in natural language."
 msgstr ""
 
 msgid "DuoProDiscover|Improve developer experience"
 msgstr ""
 
-msgid "DuoProDiscover|Maintain control over the data that's sent to an external large language model (LLM) service. Your organization's proprietary data or code are never used to train external AI models."
+msgid "DuoProDiscover|Language and IDE support"
 msgstr ""
 
-msgid "DuoProDiscover|Modernize code faster"
+msgid "DuoProDiscover|Launch Demo"
 msgstr ""
 
-msgid "DuoProDiscover|Privacy-first AI"
-msgstr ""
-
-msgid "DuoProDiscover|Real-time guidance"
-msgstr ""
-
-msgid "DuoProDiscover|Refactor code into modern languages with AI-powered GitLab Duo"
+msgid "DuoProDiscover|Read documentation"
 msgstr ""
 
 msgid "DuoProDiscover|Ship software faster and more securely with AI integrated into your entire DevSecOps lifecycle."
 msgstr ""
 
-msgid "DuoProDiscover|Streamline communication, facilitate knowledge sharing, and improve project management."
+msgid "DuoProDiscover|Test Generation"
 msgstr ""
 
-msgid "DuoProDiscover|Streamline the refactoring process with AI-powered recommendations to optimize code structure and improve readability."
+msgid "DuoProDiscover|What's new in GitLab Duo Chat"
 msgstr ""
 
-msgid "DuoProDiscover|The GitLab %{link_start}AI Transparency Center%{link_end} details how we uphold ethics and transparency in our AI-powered features."
+msgid "DuoProDiscover|Why GitLab Duo?"
 msgstr ""
 
-msgid "DuoProDiscover|Transparent AI"
+msgid "DuoProDiscover|With GitLab Duo, you control which users, projects, and groups can use AI-powered capabilities. Also, your organization's proprietary code and data aren't used to train AI models."
 msgstr ""
 
-msgid "DuoProDiscover|Use Chat to get up to speed on the status of projects, and quickly learn about GitLab, directly in your IDE or web interface."
-msgstr ""
-
-msgid "DuoProDiscover|Why GitLab Duo Pro?"
-msgstr ""
-
-msgid "DuoProDiscover|Write secure code faster and save time with Code Suggestions in more than 20 languages, available in your favorite IDE."
+msgid "DuoProDiscover|Work to improve existing code quality."
 msgstr ""
 
 msgid "DuoProTrial|Activate my trial"
@@ -23149,9 +23083,6 @@ msgstr ""
 msgid "Feature disabled"
 msgstr ""
 
-msgid "Feature flag"
-msgstr ""
-
 msgid "Feature flag status"
 msgstr ""
 
@@ -23658,9 +23589,6 @@ msgid "Followed Users' Activity"
 msgstr ""
 
 msgid "Followed users"
-msgstr ""
-
-msgid "Following"
 msgstr ""
 
 msgid "Following tags don't exist"
@@ -27588,9 +27516,6 @@ msgid "I'm signing up for GitLab because:"
 msgstr ""
 
 msgid "I'm sorry, I couldn't respond in time. Please try again."
-msgstr ""
-
-msgid "I'm sorry, you don't have the GitLab Duo subscription required to use Duo Chat. Please contact your administrator."
 msgstr ""
 
 msgid "I'm sorry, you've entered too many prompts. Please run /clear or /reset before asking the next question."
@@ -32575,9 +32500,6 @@ msgstr ""
 msgid "Loading more"
 msgstr ""
 
-msgid "Loading pipeline status"
-msgstr ""
-
 msgid "Loading snippet"
 msgstr ""
 
@@ -34059,9 +33981,6 @@ msgstr ""
 msgid "MergeChecks|View locked files"
 msgstr ""
 
-msgid "MergeChecks|View policies"
-msgstr ""
-
 msgid "MergeConflict|Commit to source branch"
 msgstr ""
 
@@ -34842,13 +34761,13 @@ msgstr ""
 msgid "MlModelRegistry|Artifact file is too large"
 msgstr ""
 
+msgid "MlModelRegistry|Artifact uploaded successfully."
+msgstr ""
+
 msgid "MlModelRegistry|Artifact uploads completed with errors."
 msgstr ""
 
 msgid "MlModelRegistry|Artifacts"
-msgstr ""
-
-msgid "MlModelRegistry|Artifacts uploaded successfully."
 msgstr ""
 
 msgid "MlModelRegistry|CI Info"
@@ -35007,6 +34926,9 @@ msgstr ""
 msgid "MlModelRegistry|Manage versions of your machine learning model"
 msgstr ""
 
+msgid "MlModelRegistry|Manage versions of your machine learning modelManage versions of your machine learning model"
+msgstr ""
+
 msgid "MlModelRegistry|May not contain spaces."
 msgstr ""
 
@@ -35107,6 +35029,9 @@ msgid "MlModelRegistry|User canceled upload."
 msgstr ""
 
 msgid "MlModelRegistry|Using the MLflow client"
+msgstr ""
+
+msgid "MlModelRegistry|Version candidates"
 msgstr ""
 
 msgid "MlModelRegistry|Version description"
@@ -38126,6 +38051,9 @@ msgstr ""
 msgid "Open Selection"
 msgstr ""
 
+msgid "Open action menu"
+msgstr ""
+
 msgid "Open color picker"
 msgstr ""
 
@@ -38717,6 +38645,9 @@ msgid "Package type must be NPM"
 msgstr ""
 
 msgid "Package type must be NuGet"
+msgstr ""
+
+msgid "Package type must be PyPi"
 msgstr ""
 
 msgid "Package type must be Terraform Module"
@@ -44042,6 +43973,9 @@ msgstr ""
 msgid "PromotionRequests|User promotion has been rejected. Some errors occurred"
 msgstr ""
 
+msgid "Promotions"
+msgstr ""
+
 msgid "Promotions|Add %{link_start} description templates %{link_end} to help your contributors to communicate effectively!"
 msgstr ""
 
@@ -45958,6 +45892,15 @@ msgstr ""
 msgid "Reports|Metrics reports are loading"
 msgstr ""
 
+msgid "Reports|Metrics reports changed on %{numberOfChanges} %{pointsString}"
+msgstr ""
+
+msgid "Reports|Metrics reports did not change"
+msgstr ""
+
+msgid "Reports|Metrics reports failed loading results"
+msgstr ""
+
 msgid "Reports|Metrics reports failed to load results"
 msgstr ""
 
@@ -46583,9 +46526,6 @@ msgid "Roadmap view"
 msgstr ""
 
 msgid "Role"
-msgstr ""
-
-msgid "Role promotions"
 msgstr ""
 
 msgid "Roles and permissions"
@@ -49214,9 +49154,6 @@ msgid_plural "SecurityExclusions|The following errors occured while saving the e
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "SecurityExclusions|This feature is subject to the %{linkStart}GitLab Testing Agreement%{linkEnd}."
-msgstr ""
-
 msgid "SecurityExclusions|Toggle exclusion"
 msgstr ""
 
@@ -49330,6 +49267,9 @@ msgid "SecurityOrchestration|Actions"
 msgstr ""
 
 msgid "SecurityOrchestration|Add a numeric suffix to ensure unique job names."
+msgstr ""
+
+msgid "SecurityOrchestration|Add action"
 msgstr ""
 
 msgid "SecurityOrchestration|Add job name suffix %{suffixEditor} %{suffixIcon}"
@@ -51085,9 +51025,6 @@ msgstr ""
 msgid "Service account"
 msgstr ""
 
-msgid "Service account creation"
-msgstr ""
-
 msgid "Service account generated successfully"
 msgstr ""
 
@@ -51987,7 +51924,7 @@ msgstr ""
 msgid "Signing in using your %{label} account has been disabled for security reasons. Please sign in to your GitLab account using another authentication method and reconnect to your %{label} account."
 msgstr ""
 
-msgid "Signing in using your %{label} account without a pre-existing account in %{simple_url} is not allowed."
+msgid "Signing in using your %{label} account without a pre-existing GitLab account is not allowed."
 msgstr ""
 
 msgid "SilentMode|All outbound communications are blocked. %{link_start}Learn more%{link_end}."
@@ -54063,6 +54000,12 @@ msgid "Switch branch"
 msgstr ""
 
 msgid "Switch branch/tag"
+msgstr ""
+
+msgid "Switch to new dashboard"
+msgstr ""
+
+msgid "Switch to old dashboard"
 msgstr ""
 
 msgid "Switch to plain text editing"
@@ -59057,9 +59000,6 @@ msgid "UsageQuota|Recalculate repository usage"
 msgstr ""
 
 msgid "UsageQuota|Registry"
-msgstr ""
-
-msgid "UsageQuota|Seat utilization"
 msgstr ""
 
 msgid "UsageQuota|Shared bits of code and text."
@@ -66059,6 +65999,11 @@ msgstr ""
 
 msgid "pipelineEditorWalkthrough|You can use the file tree to view your pipeline configuration files. %{linkStart}Learn more%{linkEnd}"
 msgstr ""
+
+msgid "point"
+msgid_plural "points"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "policy"
 msgid_plural "policies"

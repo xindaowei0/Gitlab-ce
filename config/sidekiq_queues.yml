@@ -381,8 +381,6 @@
   - 1
 - - gitlab_subscriptions_member_management_apply_pending_member_approvals
   - 1
-- - gitlab_subscriptions_members_record_last_activity
-  - 1
 - - gitlab_subscriptions_refresh_seats
   - 1
 - - gitlab_subscriptions_trials_apply_trial
@@ -594,8 +592,6 @@
 - - pages
   - 1
 - - pages_deactivate_mr_deployments
-  - 1
-- - pages_delete_pages_deployment
   - 1
 - - pages_domain_ssl_renewal
   - 1
@@ -824,8 +820,6 @@
 - - security_sync_policy
   - 1
 - - security_sync_policy_violation_comment
-  - 1
-- - security_sync_project_policy
   - 1
 - - security_sync_scan_policies
   - 1
