@@ -6,7 +6,8 @@ module Ci
       include Gitlab::Utils::StrongMemoize
 
       COMPONENT_PATHS = [
-        ::Gitlab::Ci::Components::InstancePath
+        ::Gitlab::Ci::Components::InstancePath,
+        ::Gitlab::Ci::Components::ExternalPath
       ].freeze
 
       def initialize(address:, current_user:)

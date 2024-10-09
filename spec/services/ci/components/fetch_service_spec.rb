@@ -151,7 +151,7 @@ RSpec.describe Ci::Components::FetchService, feature_category: :pipeline_composi
 
           it 'returns an error' do
             expect(result).to be_error
-            expect(result.reason).to eq(:content_not_found)
+            expect(result.reason).to eq(:unsupported_path)
           end
         end
       end
@@ -162,7 +162,7 @@ RSpec.describe Ci::Components::FetchService, feature_category: :pipeline_composi
 
         it 'returns an error' do
           expect(result).to be_error
-          expect(result.reason).to eq(:content_not_found)
+          expect(result.reason).to eq(:unsupported_path)
         end
       end
 
@@ -200,6 +200,25 @@ RSpec.describe Ci::Components::FetchService, feature_category: :pipeline_composi
           expect(result).to be_error
           expect(result.reason).to eq(:content_not_found)
         end
+      end
+    end
+
+    context 'when address points to an external server' do
+      let(:server) { 'http://gdk.test:3000' }
+      let(:component_path) { 'my-namespace/my-project/my-component' }
+      let(:version) { '1.0.0' }
+      let(:address) { "#{server}/#{component_path}@#{version}" }
+
+      before do
+        stub_request(
+          :get,
+          "#{server}/api/v4/projects/my-namespace%2Fmy-project/components/my-component?version=#{version}"
+        ).to_return(status: 200, body: { content: content }.to_json)
+      end
+
+      it 'returns the content' do
+        expect(result).to be_success
+        expect(result.payload[:content]).to eq(content)
       end
     end
   end

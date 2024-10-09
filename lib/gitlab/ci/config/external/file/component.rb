@@ -89,6 +89,7 @@ module Gitlab
 
             def masked_blob
               return unless component_payload
+              return unless component_payload.fetch(:project).present?
 
               context.mask_variables_from(
                 Gitlab::Routing.url_helpers.project_blob_url(

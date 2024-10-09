@@ -332,14 +332,22 @@ RSpec.describe Gitlab::Ci::Components::InstancePath, feature_category: :pipeline
   describe '.match?' do
     subject(:match) { described_class.match?(address) }
 
+    let_it_be(:project) { create(:project) }
+
     context 'when address is a valid path' do
-      let(:address) { "#{fqdn_prefix}group/project@master" }
+      let(:address) { "#{fqdn_prefix}#{project.full_path}/sast@master" }
 
       it { is_expected.to be_truthy }
     end
 
-    context 'when address is an invalid path' do
-      let(:address) { 'group/project@master' }
+    context 'when address is an invalid path because FQDN is missing' do
+      let(:address) { "#{project.full_path}/sast@master" }
+
+      it { is_expected.to be_falsey }
+    end
+
+    context 'when address is an invalid path because the project is missing' do
+      let(:address) { "#{fqdn_prefix}invalid/project/sast@master" }
 
       it { is_expected.to be_falsey }
     end
