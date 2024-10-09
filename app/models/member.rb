@@ -15,6 +15,9 @@ class Member < ApplicationRecord
   include UpdateHighestRole
   include RestrictedSignup
   include Gitlab::Experiment::Dsl
+  include IgnorableColumns
+
+  ignore_column :last_activity_on, remove_with: '17.7', remove_after: '2024-11-20'
 
   AVATAR_SIZE = 40
   ACCESS_REQUEST_APPROVERS_TO_BE_NOTIFIED_LIMIT = 10
