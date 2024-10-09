@@ -285,4 +285,34 @@ RSpec.describe WebHookLog, feature_category: :webhooks do
       end
     end
   end
+
+  describe 'partitioning' do
+    before do
+      travel_to 2.months.from_now
+    end
+
+    context 'when using the previous retention period' do
+      let(:previous_period) { 3.months }
+
+      before do
+        described_class.partitioning_strategy.instance_variable_set(:@retain_for, previous_period)
+      end
+
+      it 'return an empty array of extra partitions' do
+        expect(described_class.partitioning_strategy.extra_partitions).to be_empty
+      end
+    end
+
+    context 'when using the new retention period' do
+      let(:new_period) { 1.month }
+
+      before do
+        described_class.partitioning_strategy.instance_variable_set(:@retain_for, new_period)
+      end
+
+      it 'return 2 extra partitions' do
+        expect(described_class.partitioning_strategy.extra_partitions.size).to eq(2)
+      end
+    end
+  end
 end
