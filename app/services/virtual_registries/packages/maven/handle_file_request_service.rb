@@ -7,6 +7,7 @@ module VirtualRegistries
         alias_method :registry, :container
 
         TIMEOUT = 5
+        DIGEST_EXTENSIONS = %w[.sha1 .md5].freeze
 
         ERRORS = {
           path_not_present: ServiceResponse.error(message: 'Path not present', reason: :path_not_present),
@@ -15,6 +16,14 @@ module VirtualRegistries
           file_not_found_on_upstreams: ServiceResponse.error(
             message: 'File not found on any upstream',
             reason: :file_not_found_on_upstreams
+          ),
+          digest_not_found: ServiceResponse.error(
+            message: 'File of the requested digest not found in cached responses',
+            reason: :digest_not_found_in_cached_responses
+          ),
+          fips_unsupported_md5: ServiceResponse.error(
+            message: 'MD5 digest is not supported when FIPS is enabled',
+            reason: :fips_unsupported_md5
           ),
           upstream_not_available: ServiceResponse.error(
             message: 'Upstream not available',
@@ -31,7 +40,9 @@ module VirtualRegistries
           return ERRORS[:unauthorized] unless allowed?
           return ERRORS[:no_upstreams] unless registry.upstream.present?
 
-          if cache_response_still_valid?
+          if digest_request?
+            download_cached_response_digest
+          elsif cache_response_still_valid?
             download_cached_response
           else
             check_upstream(registry.upstream)
@@ -43,12 +54,13 @@ module VirtualRegistries
 
         private
 
-        def cached_response
+        def cached_response(override_relative_path: nil)
           # TODO change this to support multiple upstreams
           # https://gitlab.com/gitlab-org/gitlab/-/issues/480461
-          registry.upstream.cached_responses.default.find_by_relative_path(relative_path)
+          strong_memoize_with(:cached_response, override_relative_path) do
+            registry.upstream.cached_responses.default.find_by_relative_path(override_relative_path || relative_path)
+          end
         end
-        strong_memoize_attr :cached_response
 
         def cache_response_still_valid?
           return false unless cached_response.present?
@@ -81,6 +93,25 @@ module VirtualRegistries
 
         def head_upstream(url:, headers:)
           ::Gitlab::HTTP.head(url, headers: headers, follow_redirects: true, timeout: TIMEOUT)
+        end
+
+        def download_cached_response_digest
+          relative_path_without_digest, _, format = relative_path.rpartition('.')
+          cr = cached_response(override_relative_path: relative_path_without_digest)
+
+          return ERRORS[:digest_not_found] unless cr.present?
+          return ERRORS[:fips_unsupported_md5] if format == 'md5' && Gitlab::FIPS.enabled?
+
+          ServiceResponse.success(
+            payload: {
+              action: :download_digest,
+              action_params: { digest: cr["file_#{format}"] }
+            }
+          )
+        end
+
+        def digest_request?
+          DIGEST_EXTENSIONS.any? { |e| path.end_with?(e) }
         end
 
         def allowed?

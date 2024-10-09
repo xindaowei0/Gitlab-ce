@@ -31,6 +31,9 @@ module API
                     content_type: action_params[:content_type],
                     content_disposition: 'inline'
                   )
+                when :download_digest
+                  content_type 'text/plain'
+                  body action_params[:digest]
                 end
               end
 
@@ -38,7 +41,7 @@ module API
                 case service_response.reason
                 when :unauthorized
                   unauthorized!
-                when :file_not_found_on_upstreams
+                when :file_not_found_on_upstreams, :digest_not_found_in_cached_responses
                   not_found!(service_response.message)
                 else
                   bad_request!(service_response.message)
