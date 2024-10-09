@@ -3,7 +3,8 @@
 require 'spec_helper'
 require_migration!
 
-RSpec.describe QueueBackfillIssuesCorrectWorkItemTypeId, feature_category: :team_planning do
+RSpec.describe QueueBackfillSbomOccurrencesTraversalIdsAndArchived, migration: :gitlab_sec,
+  feature_category: :dependency_management do
   let!(:batched_migration) { described_class::MIGRATION }
 
   it 'schedules a new batched migration' do
@@ -14,11 +15,11 @@ RSpec.describe QueueBackfillIssuesCorrectWorkItemTypeId, feature_category: :team
 
       migration.after -> {
         expect(batched_migration).to have_scheduled_batched_migration(
-          table_name: :issues,
+          gitlab_schema: :gitlab_sec,
+          table_name: :sbom_occurrences,
           column_name: :id,
           interval: described_class::DELAY_INTERVAL,
           batch_size: described_class::BATCH_SIZE,
-          max_batch_size: described_class::MAX_BATCH_SIZE,
           sub_batch_size: described_class::SUB_BATCH_SIZE
         )
       }
