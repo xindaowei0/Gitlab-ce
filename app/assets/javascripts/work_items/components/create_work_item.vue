@@ -103,6 +103,11 @@ export default {
       required: false,
       default: null,
     },
+    isModal: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
   },
   data() {
     return {
@@ -176,6 +181,14 @@ export default {
     },
   },
   computed: {
+    buttonRowClasses() {
+      if (this.isModal) {
+        // stick to bottom and put the Confim button on the right
+        // bg-overlap to match modal bg
+        return 'gl-bg-overlap gl-z-1 gl-bottom-0 gl-justify-content-end gl-flex-row-reverse gl-sticky';
+      }
+      return null;
+    },
     newWorkItemPath() {
       return newWorkItemFullPath(this.fullPath, this.selectedWorkItemTypeName);
     },
@@ -593,19 +606,22 @@ export default {
               />
             </template>
           </aside>
-          <div class="gl-col-start-1 gl-flex gl-gap-3 gl-py-3">
-            <gl-button
-              variant="confirm"
-              :loading="loading"
-              data-testid="create-button"
-              @click="createWorkItem"
-            >
-              {{ createWorkItemText }}
-            </gl-button>
-            <gl-button type="button" data-testid="cancel-button" @click="handleCancelClick">
-              {{ __('Cancel') }}
-            </gl-button>
-          </div>
+        </div>
+        <div
+          class="gl-justify-content-end gl-col-start-1 gl-flex gl-gap-3 gl-py-3"
+          :class="buttonRowClasses"
+        >
+          <gl-button
+            variant="confirm"
+            :loading="loading"
+            data-testid="create-button"
+            @click="createWorkItem"
+          >
+            {{ createWorkItemText }}
+          </gl-button>
+          <gl-button type="button" data-testid="cancel-button" @click="handleCancelClick">
+            {{ __('Cancel') }}
+          </gl-button>
         </div>
       </div>
     </template>

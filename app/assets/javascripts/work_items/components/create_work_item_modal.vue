@@ -196,6 +196,7 @@ export default {
       <create-work-item
         :description="description"
         hide-form-title
+        is-modal
         :is-group="isGroup"
         :parent-id="parentId"
         :show-project-selector="showProjectSelector"
