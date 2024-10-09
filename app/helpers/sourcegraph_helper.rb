@@ -4,9 +4,9 @@ module SourcegraphHelper
   def sourcegraph_url_message
     message =
       if Gitlab::CurrentSettings.sourcegraph_url_is_com?
-        s_('SourcegraphPreferences|Uses %{linkStart}Sourcegraph.com%{linkEnd}.').html_safe
+        safe_format(s_('SourcegraphPreferences|Uses %{linkStart}Sourcegraph.com%{linkEnd}.'))
       else
-        s_('SourcegraphPreferences|Uses a custom %{linkStart}Sourcegraph instance%{linkEnd}.').html_safe
+        safe_format(s_('SourcegraphPreferences|Uses a custom %{linkStart}Sourcegraph instance%{linkEnd}.'))
       end
 
     experimental_message =
