@@ -3,10 +3,15 @@ import { GlButton, GlTooltipDirective } from '@gitlab/ui';
 import { __, s__ } from '~/locale';
 import { createAlert } from '~/alert';
 import { STATE_OPEN, WORK_ITEM_TYPE_VALUE_TASK } from '../../constants';
-import { findHierarchyWidgets, getDefaultHierarchyChildrenCount } from '../../utils';
+import {
+  findHierarchyWidgets,
+  getDefaultHierarchyChildrenCount,
+  findHierarchyWidgetDefinition,
+} from '../../utils';
 import toggleHierarchyTreeChildMutation from '../../graphql/client/toggle_hierarchy_tree_child.mutation.graphql';
 import isExpandedHierarchyTreeChildQuery from '../../graphql/client/is_expanded_hierarchy_tree_child.query.graphql';
 import getWorkItemTreeQuery from '../../graphql/work_item_tree.query.graphql';
+import getAllowedWorkItemChildTypes from '../../graphql/work_item_allowed_children.query.graphql';
 import WorkItemLinkChildContents from '../shared/work_item_link_child_contents.vue';
 import WorkItemChildrenLoadMore from '../shared/work_item_children_load_more.vue';
 
@@ -59,10 +64,10 @@ export default {
       required: false,
       default: false,
     },
-    allowedChildTypes: {
-      type: Array,
+    draggedItemType: {
+      type: String,
       required: false,
-      default: () => [],
+      default: null,
     },
     showTaskWeight: {
       type: Boolean,
@@ -78,9 +83,24 @@ export default {
       fetchNextPageInProgress: false,
       hierarchyWidget: {},
       childItemId: '',
+      allowedChildTypes: [],
     };
   },
   apollo: {
+    allowedChildTypes: {
+      query: getAllowedWorkItemChildTypes,
+      variables() {
+        return {
+          id: this.issuableGid,
+        };
+      },
+      skip() {
+        return !this.issuableGid;
+      },
+      update(data) {
+        return findHierarchyWidgetDefinition(data.workItem)?.allowedChildTypes?.nodes || [];
+      },
+    },
     hierarchyWidget: {
       query: getWorkItemTreeQuery,
       variables() {
@@ -180,11 +200,11 @@ export default {
     shouldShowWeight() {
       return this.childItemType === WORK_ITEM_TYPE_VALUE_TASK ? this.showTaskWeight : true;
     },
-    allowedChildren() {
-      return this.allowedChildTypes.length > 0;
+    draggedItemTypeIsAllowed() {
+      return this.allowedChildTypes.map((a) => a.name).includes(this.draggedItemType);
     },
     showChildrenDropzone() {
-      return !this.hasChildren && this.allowedChildren;
+      return !this.hasChildren && this.draggedItemTypeIsAllowed;
     },
   },
   methods: {
