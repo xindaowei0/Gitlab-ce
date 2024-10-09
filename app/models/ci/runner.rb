@@ -515,8 +515,19 @@ module Ci
       end
     end
 
-    def ensure_manager(system_xid, &blk)
-      RunnerManager.safe_find_or_create_by!(runner_id: id, system_xid: system_xid.to_s, &blk) # rubocop: disable Performance/ActiveRecordSubtransactionMethods
+    def ensure_manager(system_xid)
+      # rubocop: disable Performance/ActiveRecordSubtransactionMethods -- This is used only in API endpoints outside of transactions
+      runner_manager = RunnerManager.safe_find_or_create_by!(runner_id: id, system_xid: system_xid.to_s) do |m|
+        m.runner_type = runner_type
+        m.sharding_key_id = sharding_key_id
+      end
+      # rubocop: enable Performance/ActiveRecordSubtransactionMethods
+
+      if runner_manager.runner_type.nil? || runner_manager.sharding_key_id.nil?
+        # The validation will fill the missing values, so we can then save it directly
+        runner_manager.runner = self # NOTE: let's load runner into the association cache so the validation doesn't need to
+        runner_manager.save!
+      end
     end
 
     def registration_available?
