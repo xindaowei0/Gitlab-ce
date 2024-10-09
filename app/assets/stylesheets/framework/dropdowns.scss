@@ -21,6 +21,11 @@
   display: block;
 }
 
+@mixin set-invisible {
+  transform: translateY(-10px);
+  display: none;
+}
+
 .show.dropdown {
   .dropdown-menu {
     @include set-visible;
@@ -747,7 +752,7 @@
 
 .dropdown-toggle-text {
   &.is-default {
-    color: var(--gl-text-color-subtle);
+    color: $gl-text-color-secondary;
   }
 }
 
@@ -767,8 +772,7 @@
   @include set-visible;
 
   &.is-hidden {
-    transform: translateY(-10px);
-    display: none;
+    @include set-invisible;
     overflow: hidden;
   }
 }
