@@ -124,3 +124,7 @@ export const PLACEHOLDER_SORT_STATUS_DESC = 'STATUS_DESC';
 export const PLACEHOLDER_SORT_STATUS_ASC = 'STATUS_ASC';
 export const PLACEHOLDER_SORT_SOURCE_NAME_ASC = 'SOURCE_NAME_ASC';
 export const PLACEHOLDER_SORT_SOURCE_NAME_DESC = 'SOURCE_NAME_DESC';
+// used in tests
+export const PLACEHOLDER_SORT_STATUS = 'Status';
+export const PLACEHOLDER_SORT_SOURCE_NAME = 'Source name';
+export const ASCENDING = 'Ascending';

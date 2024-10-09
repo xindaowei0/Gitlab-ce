@@ -24,6 +24,9 @@ import {
   PLACEHOLDER_SORT_STATUS_ASC,
   PLACEHOLDER_SORT_SOURCE_NAME_DESC,
   PLACEHOLDER_STATUS_KEPT_AS_PLACEHOLDER,
+  PLACEHOLDER_SORT_STATUS,
+  PLACEHOLDER_SORT_SOURCE_NAME,
+  ASCENDING,
 } from '~/import_entities/import_groups/constants';
 import { mockSourceUsersQueryResponse, mockSourceUsers, pagination } from '../mock_data';
 
@@ -50,6 +53,7 @@ describe('PlaceholdersTabApp', () => {
     queryHandler = sourceUsersQueryHandler,
     mountFn = shallowMountExtended,
     provide = {},
+    withStubs = true,
   } = {}) => {
     store = new Vuex.Store({
       modules: {
@@ -64,7 +68,7 @@ describe('PlaceholdersTabApp', () => {
 
     mockApollo = createMockApollo([[importSourceUsersQuery, queryHandler]]);
 
-    wrapper = mountFn(PlaceholdersTabApp, {
+    const componentOptions = {
       apolloProvider: mockApollo,
       store,
       provide: {
@@ -73,7 +77,10 @@ describe('PlaceholdersTabApp', () => {
         ...provide,
       },
       mocks: { $toast },
-      stubs: {
+    };
+
+    if (withStubs) {
+      componentOptions.stubs = {
         GlTabs: stubComponent(GlTabs, {
           template: RENDER_ALL_SLOTS_TEMPLATE,
         }),
@@ -81,8 +88,10 @@ describe('PlaceholdersTabApp', () => {
         GlModal: stubComponent(GlModal, {
           template: RENDER_ALL_SLOTS_TEMPLATE,
         }),
-      },
-    });
+      };
+    }
+
+    wrapper = mountFn(PlaceholdersTabApp, componentOptions);
   };
 
   const findFilteredSearchBar = () => wrapper.findComponent(FilteredSearchBar);
@@ -136,7 +145,7 @@ describe('PlaceholdersTabApp', () => {
     describe('with status, search and sort queries present on load', () => {
       beforeEach(() => {
         setWindowLocation('?status=failed&search=foo&sort=STATUS_ASC');
-        createComponent();
+        createComponent({ mountFn: mountExtended, withStubs: false });
       });
 
       it('shows the "Unassigned" tab', () => {
@@ -149,6 +158,15 @@ describe('PlaceholdersTabApp', () => {
           queryStatuses: [PLACEHOLDER_STATUS_FAILED],
           querySort: PLACEHOLDER_SORT_STATUS_ASC,
         });
+      });
+
+      it('passes the correct sort to FilteredSearchBar', () => {
+        expect(
+          findFilteredSearchBar().find('button.sorting-direction-button').attributes('title'),
+        ).toBe(`Sort direction: ${ASCENDING}`);
+        expect(findFilteredSearchBar().find('.gl-new-dropdown-button-text').text()).toBe(
+          PLACEHOLDER_SORT_STATUS,
+        );
       });
 
       it('updates URL on new filter and search', async () => {
@@ -174,6 +192,9 @@ describe('PlaceholdersTabApp', () => {
         expect(findUnassignedTable().props('querySort')).toBe(PLACEHOLDER_SORT_SOURCE_NAME_DESC);
         expect(window.location.search).toBe(
           `?tab=placeholders&status=failed&search=foo&sort=SOURCE_NAME_DESC`,
+        );
+        expect(findFilteredSearchBar().find('.gl-new-dropdown-button-text').text()).toBe(
+          PLACEHOLDER_SORT_SOURCE_NAME,
         );
       });
     });
