@@ -85,7 +85,7 @@ Prerequisites:
 To run a health check:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **GitLab Duo**.
+1. Select **AI-Powered features > GitLab Duo**.
 1. On the upper-right corner, select **Run health check**.
 
 ### Health check tests

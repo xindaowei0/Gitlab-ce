@@ -247,7 +247,7 @@ export default {
         };
       },
       skip() {
-        return this.isGroupWorkItem || this.workItemLoading;
+        return this.isGroupWorkItem;
       },
       update(data) {
         return data.workspace?.userPermissions ?? defaultWorkspacePermissions;
@@ -722,7 +722,7 @@ export default {
                 v-if="showWorkItemCurrentUserTodos"
                 :item-id="workItem.id"
                 :current-user-todos="currentUserTodos"
-                todos-button-type="secondary"
+                :todos-button-type="'secondary'"
                 @todosUpdated="updateWorkItemCurrentTodosWidgetCache"
                 @error="updateError = $event"
               />

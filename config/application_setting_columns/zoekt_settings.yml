@@ -1,7 +1,7 @@
 ---
 api_type:
 attr: zoekt_settings
-clusterwide: false
+clusterwide:
 column: zoekt_settings
 db_type: jsonb
 default: "'{}'::jsonb"
