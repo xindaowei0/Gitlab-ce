@@ -205,10 +205,7 @@ module QA
         end
 
         Capybara::Screenshot.register_filename_prefix_formatter(:rspec) do |example|
-          ::File.join(
-            QA::Runtime::Namespace.name(reset_cache: false),
-            example.full_description.downcase.parameterize(separator: "_")[0..79]
-          )
+          ::File.join(example.full_description.downcase.parameterize(separator: "_")[0..79])
         end
 
         Capybara.configure do |config|

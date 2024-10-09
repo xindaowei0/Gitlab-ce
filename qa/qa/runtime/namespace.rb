@@ -9,23 +9,22 @@ module QA
         @time ||= Time.now
       end
 
-      def name(reset_cache: !Runtime::Env.cache_namespace_name?)
-        # If any changes are made to the name tag, following script has to be considered:
-        # https://ops.gitlab.net/gitlab-com/gl-infra/traffic-generator/blob/master/bin/janitor.bash
-        reset_name_cache if reset_cache
-        @name ||= Runtime::Env.namespace_name || "qa-test-#{time.strftime('%Y-%m-%d-%H-%M-%S')}-#{SecureRandom.hex(8)}" # rubocop:disable Gitlab/ModuleWithInstanceVariables
-      end
-
-      def reset_name_cache
-        @name = nil # rubocop:disable Gitlab/ModuleWithInstanceVariables
+      def name
+        Env.namespace_name || "qa-test-#{time.strftime('%Y-%m-%d-%H-%M-%S')}-#{SecureRandom.hex(8)}"
       end
 
       def path
-        "#{sandbox_name}/#{name(reset_cache: false)}"
+        "#{sandbox_name}/#{name}"
       end
 
       def sandbox_name
-        @sandbox_name ||= Runtime::Env.sandbox_name || "gitlab-qa-sandbox-group-#{Time.now.wday + 1}"
+        # Live environments require to use predefined top level groups due to restriction of not being able to
+        # fabricate them via api
+        if Env.running_on_dot_com?
+          Env.sandbox_name || "gitlab-qa-sandbox-group-#{Time.now.wday + 1}"
+        else
+          "gitlab-qa-sandbox-group-#{time.strftime('%Y-%m-%d-%H-%M-%S')}-#{SecureRandom.hex(8)}"
+        end
       end
     end
   end
