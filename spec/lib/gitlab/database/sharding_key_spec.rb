@@ -191,7 +191,6 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
       "organization_users" => 'https://gitlab.com/gitlab-org/gitlab/-/issues/476210',
       "projects" => 'https://gitlab.com/gitlab-org/gitlab/-/issues/476211',
       "push_rules" => 'https://gitlab.com/gitlab-org/gitlab/-/issues/476212',
-      "raw_usage_data" => 'https://gitlab.com/gitlab-org/gitlab/-/issues/476213',
       "sbom_source_packages" => 'https://gitlab.com/gitlab-org/gitlab/-/issues/476214',
       "sbom_sources" => 'https://gitlab.com/gitlab-org/gitlab/-/issues/476215',
       "snippets" => 'https://gitlab.com/gitlab-org/gitlab/-/issues/476216',
