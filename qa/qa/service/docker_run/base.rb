@@ -5,11 +5,11 @@ require 'socket'
 module QA
   module Service
     module DockerRun
-      # TODO: There are a lot of methods that reference @name yet it is not part of initializer
-      # Refactor all child implementations to remove assumption that @name will exist
-      #
       class Base
         include Service::Shellout
+
+        DEFAULT_SERVER_PORT = nil
+        DEFAULT_ADMIN_PORT = nil
 
         def self.authenticated_registries
           @authenticated_registries ||= {}
@@ -17,6 +17,8 @@ module QA
 
         def initialize
           @network = Runtime::Scenario.attributes[:network] || Runtime::Env.docker_network || 'test'
+          @name = generate_name
+          @image = nil
         end
 
         # Authenticate against a container registry
@@ -77,15 +79,90 @@ module QA
         end
 
         def register!
-          raise NotImplementedError
+          return if running?
+
+          command = build_docker_run_command
+          shell command.join(" ")
         end
 
-        def remove!
-          shell "docker rm -f #{@name}" if running?
+        def public_port
+          @public_port ||= if host_network?
+                             server_port
+                           elsif docker_network?
+                             self.class::DEFAULT_SERVER_PORT
+                           else
+                             fetch_published_port(self.class::DEFAULT_SERVER_PORT)
+                           end
         end
 
-        def running?
-          shell("docker ps -f name=#{@name}").include?(@name)
+        def admin_port
+          @admin_port ||= if host_network?
+                            admin_port
+                          elsif docker_network?
+                            self.class::DEFAULT_ADMIN_PORT
+                          else
+                            fetch_published_port(self.class::DEFAULT_ADMIN_PORT)
+                          end
+        end
+
+        private
+
+        attr_reader :name, :image
+
+        def generate_name
+          "#{self.class.name.demodulize.downcase}-service-#{SecureRandom.hex(6)}"
+        end
+
+        def server_port
+          @server_port ||= random_port
+        end
+
+        def admin_port
+          @admin_port ||= random_port
+        end
+
+        def host_network?
+          network == "host"
+        end
+
+        def docker_network?
+          host_name == "#{name}.#{network}"
+        end
+
+        def fetch_published_port(container_port)
+          port = published_ports.split("\n").find { |line| line.start_with?(container_port.to_s) }.split(':').last
+          raise("Could not find published #{container_port} port for container #{name}") unless port
+          port.to_i
+        end
+
+        def published_ports
+          @published_ports ||= shell("docker port #{name}").presence || raise(
+            "Unable to fetch published ports for container #{name}"
+          )
+        end
+
+        def random_port
+          server = TCPServer.new('127.0.0.1', 0)
+          port = server.addr[1]
+          server.close
+          port
+        end
+
+        def build_docker_run_command
+          command = %W[docker run -d --network #{network} --name #{name} --hostname #{host_name}]
+          command.push("-e", "#{server_env_var}=#{host_network? ? server_port : self.class::DEFAULT_SERVER_PORT}")
+          command.push("-e", "#{admin_env_var}=#{host_network? ? admin_port : self.class::DEFAULT_ADMIN_PORT}")
+          command.push("--publish-all") unless host_network?
+          command.push(image)
+          command
+        end
+
+        def server_env_var
+          raise NotImplementedError, "Subclasses must implement server_env_var"
+        end
+
+        def admin_env_var
+          raise NotImplementedError, "Subclasses must implement admin_env_var"
         end
 
         def read_file(file_path)
@@ -123,6 +200,14 @@ module QA
         # @param to the destination path to copy files to
         def copy(from:, to:)
           shell("docker cp #{from} #{to}")
+        end
+
+        def remove!
+          shell "docker rm -f #{@name}" if running?
+        end
+
+        def running?
+          shell("docker ps -f name=#{@name}").include?(@name)
         end
       end
     end
