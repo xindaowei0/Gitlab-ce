@@ -215,6 +215,17 @@ RSpec.describe Gitlab::Database::LoadBalancing::SessionMap, feature_category: :d
       end.to raise_error(instance_of(described_class::InvalidLoadBalancerNameError))
     end
 
+    context 'when use_load_balancing_session_map is disabled' do
+      before do
+        stub_feature_flags(use_load_balancing_session_map: false)
+      end
+
+      it 'returns Session instead of ScopedSession' do
+        expect(with_sessions)
+          .to be_an_instance_of(Gitlab::Database::LoadBalancing::Session)
+      end
+    end
+
     context 'when calling use_primary!' do
       it 'applies use_primary! to all sessions' do
         with_sessions.use_primary!

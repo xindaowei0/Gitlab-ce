@@ -17,6 +17,8 @@ module Gitlab
 
         # models - Array<ActiveRecord::Base>
         def self.with_sessions(models)
+          return Session.current unless use_session_map?
+
           dbs = models.map { |m| m.load_balancer.name }.uniq
           dbs.each { |db| cached_instance.validate_db_name(db) }
           ScopedSessions.new(dbs, cached_instance.session_map)
