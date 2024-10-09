@@ -4,12 +4,10 @@
 
 = render "projects/last_push"
 
-- if Feature.enabled?(:your_work_projects_vue, current_user)
-  #js-your-work-projects-app
-- else
-  = render 'dashboard/projects_head', project_tab_filter: :starred
+= render 'dashboard/projects_head', project_tab_filter: :starred
+= render 'dashboard/projects_nav'
 
-  - if params[:filter_projects] || any_projects?(@projects)
-    = render 'projects'
-  - else
-    = render empty_page
+- if params[:filter_projects] || any_projects?(@projects)
+  = render 'projects'
+- else
+  = render empty_page
