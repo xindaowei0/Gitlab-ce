@@ -34,7 +34,8 @@ RSpec.describe Gitlab::Auth::OAuth::IdentityLinker do
     end
 
     it 'exposes error message' do
-      expect(subject.error_message).to eq 'Extern uid has already been taken'
+      expect(subject.error_message).to eq "Extern uid has already been taken. " \
+        "Please contact your administrator to generate a unique external_uid(NameID)"
     end
   end
 
