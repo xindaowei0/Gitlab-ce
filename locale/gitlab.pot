@@ -13478,7 +13478,7 @@ msgstr ""
 msgid "CodeSuggestions|Manage seat assignments for %{addOnName} or run a health check to identify problems."
 msgstr ""
 
-msgid "CodeSuggestions|Manage seat assignments for %{addOnName} within your group."
+msgid "CodeSuggestions|Manage seat assignments for %{addOnName}."
 msgstr ""
 
 msgid "CodeSuggestions|No health problems detected"
@@ -23125,9 +23125,6 @@ msgstr ""
 msgid "Feature disabled"
 msgstr ""
 
-msgid "Feature flag"
-msgstr ""
-
 msgid "Feature flag status"
 msgstr ""
 
@@ -23634,9 +23631,6 @@ msgid "Followed Users' Activity"
 msgstr ""
 
 msgid "Followed users"
-msgstr ""
-
-msgid "Following"
 msgstr ""
 
 msgid "Following tags don't exist"
@@ -35085,6 +35079,9 @@ msgstr ""
 msgid "MlModelRegistry|Using the MLflow client"
 msgstr ""
 
+msgid "MlModelRegistry|Version candidates"
+msgstr ""
+
 msgid "MlModelRegistry|Version description"
 msgstr ""
 
@@ -38100,6 +38097,9 @@ msgid "Open"
 msgstr ""
 
 msgid "Open Selection"
+msgstr ""
+
+msgid "Open action menu"
 msgstr ""
 
 msgid "Open color picker"
@@ -54038,6 +54038,12 @@ msgstr ""
 msgid "Switch branch/tag"
 msgstr ""
 
+msgid "Switch to new dashboard"
+msgstr ""
+
+msgid "Switch to old dashboard"
+msgstr ""
+
 msgid "Switch to plain text editing"
 msgstr ""
 
@@ -59030,9 +59036,6 @@ msgid "UsageQuota|Recalculate repository usage"
 msgstr ""
 
 msgid "UsageQuota|Registry"
-msgstr ""
-
-msgid "UsageQuota|Seat utilization"
 msgstr ""
 
 msgid "UsageQuota|Shared bits of code and text."

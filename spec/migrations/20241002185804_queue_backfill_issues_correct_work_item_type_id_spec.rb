@@ -3,7 +3,7 @@
 require 'spec_helper'
 require_migration!
 
-RSpec.describe QueueFixProjectSettingsHasVulnerabilities, feature_category: :vulnerability_management do
+RSpec.describe QueueBackfillIssuesCorrectWorkItemTypeId, feature_category: :team_planning do
   let!(:batched_migration) { described_class::MIGRATION }
 
   it 'schedules a new batched migration' do
@@ -14,12 +14,11 @@ RSpec.describe QueueFixProjectSettingsHasVulnerabilities, feature_category: :vul
 
       migration.after -> {
         expect(batched_migration).to have_scheduled_batched_migration(
-          gitlab_schema: :gitlab_sec,
-          table_name: :vulnerability_reads,
-          column_name: :project_id,
-          batch_class_name: 'LooseIndexScanBatchingStrategy',
+          table_name: :issues,
+          column_name: :id,
           interval: described_class::DELAY_INTERVAL,
           batch_size: described_class::BATCH_SIZE,
+          max_batch_size: described_class::MAX_BATCH_SIZE,
           sub_batch_size: described_class::SUB_BATCH_SIZE
         )
       }
