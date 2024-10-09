@@ -166,7 +166,7 @@ export default {
         </gl-button>
       </template>
 
-      <template #header>
+      <template v-if="isVisible" #header>
         <gl-search-box-by-type
           ref="searchValue"
           v-model="searchValue"
@@ -180,6 +180,7 @@ export default {
       </template>
 
       <div
+        v-if="isVisible"
         v-show="!searchValue"
         class="award-list gl-flex gl-border-b-1 gl-border-gray-100 gl-border-b-solid"
       >
