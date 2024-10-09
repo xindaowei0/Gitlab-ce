@@ -249,13 +249,14 @@ module CommitsHelper
       end
 
     link_options = {
-      class: "commit-#{options[:source]}-link"
+      class: ["commit-#{options[:source]}-link", options[:class]].compact.join(' '),
+      data: { user_id: user&.id }
     }
 
     if user.nil?
       mail_to(source_email, text, link_options)
     else
-      link_to(text, user_path(user), { class: "commit-#{options[:source]}-link js-user-link", data: { user_id: user.id } })
+      link_to(text, user_path(user), link_options.merge(class: "#{link_options[:class]} js-user-link"))
     end
   end
 
