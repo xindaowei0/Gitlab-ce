@@ -38,9 +38,9 @@ export default {
       todos: [],
       currentTab: 0,
       todosCount: {
-        pending: 0,
-        done: 0,
-        all: 0,
+        pending: null,
+        done: null,
+        all: null,
       },
       queryFilterValues: {
         groupId: [],
