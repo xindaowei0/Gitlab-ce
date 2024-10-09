@@ -21,10 +21,9 @@ RSpec.describe Gitlab::ImportExport::Json::StreamingSerializer, :clean_gitlab_re
   end
 
   let_it_be(:issue) do
-    # TODO: .reload can be removed after the migration https://gitlab.com/gitlab-org/gitlab/-/issues/497857
     create(:issue,
       assignees: [user],
-      project: exportable).reload
+      project: exportable)
   end
 
   let(:exportable_path) { 'project' }
@@ -309,12 +308,7 @@ RSpec.describe Gitlab::ImportExport::Json::StreamingSerializer, :clean_gitlab_re
 
     describe 'load balancing' do
       it 'reads from replica' do
-        expect(Gitlab::Database::LoadBalancing::SessionMap)
-          .to receive(:with_sessions).with(Gitlab::Database::LoadBalancing.base_models).and_call_original
-
-        expect_next_instance_of(Gitlab::Database::LoadBalancing::ScopedSessions) do |inst|
-          expect(inst).to receive(:use_replicas_for_read_queries).and_call_original
-        end
+        expect(Gitlab::Database::LoadBalancing::Session.current).to receive(:use_replicas_for_read_queries).and_call_original
 
         subject.execute
       end
@@ -322,8 +316,7 @@ RSpec.describe Gitlab::ImportExport::Json::StreamingSerializer, :clean_gitlab_re
 
     describe 'with inaccessible associations' do
       let_it_be(:milestone) { create(:milestone, project: exportable) }
-      # TODO: .reload can be removed after the migration https://gitlab.com/gitlab-org/gitlab/-/issues/497857
-      let_it_be(:issue) { create(:issue, assignees: [user], project: exportable, milestone: milestone).reload }
+      let_it_be(:issue) { create(:issue, assignees: [user], project: exportable, milestone: milestone) }
       let_it_be(:label1) { create(:label, project: exportable) }
       let_it_be(:label2) { create(:label, project: exportable) }
       let_it_be(:link1) { create(:label_link, label: label1, target: issue) }

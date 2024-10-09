@@ -1,7 +1,7 @@
 ---
 api_type:
 attr: feishu_integration_enabled
-clusterwide: false
+clusterwide:
 column: feishu_integration_enabled
 db_type: boolean
 default: 'false'

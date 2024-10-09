@@ -1,7 +1,7 @@
 ---
 api_type:
 attr: spp_repository_pipeline_access
-clusterwide: false
+clusterwide:
 column: spp_repository_pipeline_access
 db_type: boolean
 default: 'false'

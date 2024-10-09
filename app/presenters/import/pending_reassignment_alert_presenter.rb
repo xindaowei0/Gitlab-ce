@@ -31,7 +31,7 @@ module Import
     end
 
     def source_hostname
-      Gitlab::Utils.parse_url(bulk_import.configuration.url).host
+      bulk_import.configuration.source_hostname
     end
 
     def title
