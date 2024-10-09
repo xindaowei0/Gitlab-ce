@@ -209,6 +209,12 @@ export default {
           @prev="prevPage"
           @next="nextPage"
         />
+
+        <div class="gl-mt-6 gl-text-center">
+          <a href="https://gitlab.com/gitlab-org/gitlab/-/issues/498315" target="_blank">{{
+            s__('Todos|Leave feedback')
+          }}</a>
+        </div>
       </div>
     </div>
   </div>
