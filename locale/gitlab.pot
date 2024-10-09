@@ -2145,9 +2145,6 @@ msgstr ""
 msgid "AI Agent was successfully deleted"
 msgstr ""
 
-msgid "AI Gateway"
-msgstr ""
-
 msgid "AI Gateway URL:"
 msgstr ""
 
@@ -2329,9 +2326,6 @@ msgid "AI|The existing description will be replaced when you submit."
 msgstr ""
 
 msgid "AI|To help improve the quality of the content, send your feedback to GitLab team members."
-msgstr ""
-
-msgid "AI|Use GitLab Duo to generate a comment with a suggested solution."
 msgstr ""
 
 msgid "AI|Use GitLab Duo to generate a merge request with a suggested solution."
@@ -3821,6 +3815,12 @@ msgstr ""
 msgid "AdminArea|total billable + total non-billable"
 msgstr ""
 
+msgid "AdminCustomModels|Custom Models"
+msgstr ""
+
+msgid "AdminCustomModels|Manage GitLab Duo by configuring and assigning self-hosted models to AI-powered features"
+msgstr ""
+
 msgid "AdminDashboard|Error loading the statistics. Please try again"
 msgstr ""
 
@@ -3911,9 +3911,6 @@ msgstr ""
 msgid "AdminSelfHostedModels|By enabling self-hosted models, you accept the %{link_start}GitLab Testing Agreement%{link_end}."
 msgstr ""
 
-msgid "AdminSelfHostedModels|Configure AI Features"
-msgstr ""
-
 msgid "AdminSelfHostedModels|Create model"
 msgstr ""
 
@@ -3977,9 +3974,6 @@ msgstr ""
 msgid "AdminSelfHostedModels|New self-hosted model"
 msgstr ""
 
-msgid "AdminSelfHostedModels|Once the model is no longer in use, you can return here to delete it."
-msgstr ""
-
 msgid "AdminSelfHostedModels|Please add a valid endpoint."
 msgstr ""
 
@@ -4014,15 +4008,6 @@ msgid "AdminSelfHostedModels|Successfully updated %{mainFeature} / %{title}"
 msgstr ""
 
 msgid "AdminSelfHostedModels|There was an error saving the self-hosted model. Please try again."
-msgstr ""
-
-msgid "AdminSelfHostedModels|This self-hosted model cannot be deleted"
-msgstr ""
-
-msgid "AdminSelfHostedModels|To remove %{boldStart}%{modelName}%{boldEnd}, you must first remove it from the following AI Feature(s):"
-msgstr ""
-
-msgid "AdminSelfHostedModels|You are about to delete the %{boldStart}%{modelName}%{boldEnd} self-hosted model. This action cannot be undone."
 msgstr ""
 
 msgid "AdminSelfHostedModels|Your self-hosted model was successfully deleted."
@@ -10895,9 +10880,6 @@ msgstr ""
 msgid "Cannot delete the default organization"
 msgstr ""
 
-msgid "Cannot have more than %{maximum_path_exclusions} path exclusions for secret push protection per project"
-msgstr ""
-
 msgid "Cannot have multiple Jira imports running at the same time"
 msgstr ""
 
@@ -13352,9 +13334,6 @@ msgstr ""
 msgid "Code Quality scans found %{findings}."
 msgstr ""
 
-msgid "Code Suggestions"
-msgstr ""
-
 msgid "Code block"
 msgstr ""
 
@@ -13478,7 +13457,7 @@ msgstr ""
 msgid "CodeSuggestions|Manage seat assignments for %{addOnName} or run a health check to identify problems."
 msgstr ""
 
-msgid "CodeSuggestions|Manage seat assignments for %{addOnName} within your group."
+msgid "CodeSuggestions|Manage seat assignments for %{addOnName}."
 msgstr ""
 
 msgid "CodeSuggestions|No health problems detected"
@@ -13509,12 +13488,6 @@ msgid "CodeSuggestions|Test Generation"
 msgstr ""
 
 msgid "CodeSuggestions|Tests are running"
-msgstr ""
-
-msgid "CodeSuggestions|The AI gateway URL must be set up as an environment variable."
-msgstr ""
-
-msgid "CodeSuggestions|The Code Suggestions feature is available."
 msgstr ""
 
 msgid "CodeSuggestions|The active subscription must sync with customers.gitlab.com every 72 hours."
@@ -23125,9 +23098,6 @@ msgstr ""
 msgid "Feature disabled"
 msgstr ""
 
-msgid "Feature flag"
-msgstr ""
-
 msgid "Feature flag status"
 msgstr ""
 
@@ -23634,9 +23604,6 @@ msgid "Followed Users' Activity"
 msgstr ""
 
 msgid "Followed users"
-msgstr ""
-
-msgid "Following"
 msgstr ""
 
 msgid "Following tags don't exist"
@@ -34035,9 +34002,6 @@ msgstr ""
 msgid "MergeChecks|View locked files"
 msgstr ""
 
-msgid "MergeChecks|View policies"
-msgstr ""
-
 msgid "MergeConflict|Commit to source branch"
 msgstr ""
 
@@ -35083,6 +35047,9 @@ msgid "MlModelRegistry|User canceled upload."
 msgstr ""
 
 msgid "MlModelRegistry|Using the MLflow client"
+msgstr ""
+
+msgid "MlModelRegistry|Version candidates"
 msgstr ""
 
 msgid "MlModelRegistry|Version description"
@@ -38100,6 +38067,9 @@ msgid "Open"
 msgstr ""
 
 msgid "Open Selection"
+msgstr ""
+
+msgid "Open action menu"
 msgstr ""
 
 msgid "Open color picker"
@@ -54038,6 +54008,12 @@ msgstr ""
 msgid "Switch branch/tag"
 msgstr ""
 
+msgid "Switch to new dashboard"
+msgstr ""
+
+msgid "Switch to old dashboard"
+msgstr ""
+
 msgid "Switch to plain text editing"
 msgstr ""
 
@@ -59030,9 +59006,6 @@ msgid "UsageQuota|Recalculate repository usage"
 msgstr ""
 
 msgid "UsageQuota|Registry"
-msgstr ""
-
-msgid "UsageQuota|Seat utilization"
 msgstr ""
 
 msgid "UsageQuota|Shared bits of code and text."
