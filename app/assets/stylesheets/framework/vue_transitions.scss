@@ -42,3 +42,198 @@
 .slide-leave {
   transform: translateX(0);
 }
+
+$max-invite-modal-height: 600px;
+
+.invite-modal-transition-enter-active,
+.invite-modal-transition-leave-active {
+  transition-property: max-height, opacity;
+  transition-timing-function: ease-in-out;
+
+  @apply gl-transition-all;
+  @apply gl-duration-slow;
+
+  overflow: hidden;
+}
+
+.invite-modal-transition-enter,
+.invite-modal-transition-leave-to {
+  max-height: 0;
+  opacity: 0;
+}
+
+.invite-modal-transition-enter-to,
+.invite-modal-transition-leave {
+  max-height: px-to-rem($max-invite-modal-height);
+}
+
+.upload-dropzone-fade-enter-active,
+.upload-dropzone-fade-leave-active {
+  @apply gl-transition-opacity;
+  @apply gl-duration-fast;
+  @apply gl-ease-linear;
+}
+
+.upload-dropzone-fade-enter,
+.upload-dropzone-fade-leave-to {
+  opacity: 0;
+}
+
+.sidebar-help-wrap {
+  .help-state-toggle-enter-active {
+    transition: all 0.8s ease;
+  }
+
+  .help-state-toggle-leave-active {
+    transition: all 0.5s ease;
+  }
+
+  .help-state-toggle-enter,
+  .help-state-toggle-leave-active {
+    opacity: 0;
+  }
+}
+
+.slide-down-enter-active {
+  transition: transform 0.2s;
+}
+
+.slide-down-enter,
+.slide-down-leave-to {
+  transform: translateY(-30%);
+}
+
+.slide-in-fwd-bottom-enter-active {
+  animation: slide-in-fwd-bottom 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+}
+
+.slide-in-fwd-bottom-leave-active {
+  animation: slide-in-fwd-bottom 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) both reverse;
+}
+
+.design-disclosure-enter-to {
+  transform: translateX(0);
+}
+
+.design-disclosure-enter,
+.design-disclosure-leave-to {
+  transform: translateX(100%);
+}
+
+.design-disclosure-enter-active,
+.design-disclosure-leave-active {
+  transition: all .2s ease;
+}
+
+
+.commit-form-slide-up-enter-active,
+.commit-form-slide-up-leave-active {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  transition: all 0.3s ease;
+}
+
+.is-full .commit-form-slide-up-enter,
+.is-compact .commit-form-slide-up-leave-to {
+  transform: translateY(100%);
+}
+
+.is-full .commit-form-slide-up-enter-to,
+.is-compact .commit-form-slide-up-leave {
+  transform: translateY(0);
+}
+
+.fade-enter,
+.fade-leave-to,
+.commit-form-slide-up-enter,
+.commit-form-slide-up-leave-to {
+  opacity: 0;
+}
+
+.survey-slide-up-enter {
+  transform: translateY(10px);
+  opacity: 0;
+}
+
+.survey-slide-up-enter-active {
+  @apply gl-transition-all;
+  @apply gl-duration-slow;
+}
+
+.issuable-header-slide-enter-active,
+.issuable-header-slide-leave-active {
+  @apply gl-transition-all;
+}
+
+.issuable-header-slide-enter,
+.issuable-header-slide-leave-to {
+  transform: translateY(-100%);
+}
+
+.inline-findings-transition-container {
+  .more-count-enter,
+  .more-count-leave-to {
+    &.more-count {
+      opacity: 0;
+      transform: translateX(0);
+    }
+  }
+
+  .more-count {
+    // Each icon is 10px per $x-pos above, we currently only ever show 3 additional icons
+    // See `codequalityCountThreshold` in  `inline_findings_gutter-icon.vue` or `inline_findings_gutter_icon_dropdown.vue`
+    transform: translateX(30px);
+    z-index: 3;
+    transition: opacity 0.1s, transform 0.2s;
+  }
+
+  .more-count-enter-to,
+  .more-count-leave {
+    &.more-count {
+      // Each icon is 10px per $x-pos above, we currently only ever show 3 additional icons
+      // See `codequalityCountThreshold` in  `code_quality_gutter-icon.vue`
+      transform: translateX(30px);
+    }
+  }
+
+  .icons-enter,
+  .icons-leave-to {
+    &.inline-findings-severity-icon {
+      opacity: 0;
+      transform: translateX(0);
+    }
+  }
+
+  .inline-findings-severity-icon {
+    transition: opacity 0.1s, transform 0.2s;
+  }
+
+  .icons-enter-to,
+  .icons-leave {
+    &.inline-findings-severity-icon {
+      @for $i from 1 through 4 {
+        $x-pos: 10px;
+        &:nth-child(#{$i}) {
+          transform: translateX((($i * $x-pos)));
+        }
+      }
+    }
+  }
+}
+
+.cve-id-request {
+  .help-state-toggle-enter-active {
+    transition: all 0.8s ease;
+  }
+
+  .help-state-toggle-leave-active {
+    transition: all 0.5s ease;
+  }
+
+  .help-state-toggle-enter,
+  .help-state-toggle-leave-active {
+    opacity: 0;
+  }
+}

@@ -702,32 +702,6 @@ $ide-commit-header-height: 48px;
   }
 }
 
-.commit-form-slide-up-enter-active,
-.commit-form-slide-up-leave-active {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  transition: all 0.3s ease;
-}
-
-.is-full .commit-form-slide-up-enter,
-.is-compact .commit-form-slide-up-leave-to {
-  transform: translateY(100%);
-}
-
-.is-full .commit-form-slide-up-enter-to,
-.is-compact .commit-form-slide-up-leave {
-  transform: translateY(0);
-}
-
-.fade-enter,
-.fade-leave-to,
-.commit-form-slide-up-enter,
-.commit-form-slide-up-leave-to {
-  opacity: 0;
-}
-
 .ide-review-header {
   flex-direction: column;
   align-items: flex-start;

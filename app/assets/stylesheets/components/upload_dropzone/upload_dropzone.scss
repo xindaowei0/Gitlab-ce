@@ -50,15 +50,3 @@
   pointer-events: none;
   opacity: 1;
 }
-
-.upload-dropzone-fade-enter-active,
-.upload-dropzone-fade-leave-active {
-  @apply gl-transition-opacity;
-  @apply gl-duration-fast;
-  @apply gl-ease-linear;
-}
-
-.upload-dropzone-fade-enter,
-.upload-dropzone-fade-leave-to {
-  opacity: 0;
-}

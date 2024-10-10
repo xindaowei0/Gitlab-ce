@@ -274,16 +274,6 @@ $comparison-empty-state-height: 62px;
   }
 }
 
-.survey-slide-up-enter {
-  transform: translateY(10px);
-  opacity: 0;
-}
-
-.survey-slide-up-enter-active {
-  @apply gl-transition-all;
-  @apply gl-duration-slow;
-}
-
 .mr-compare-dropdown {
   width: 100%;
 
