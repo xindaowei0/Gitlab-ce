@@ -17,7 +17,7 @@ class SecretsInitializer
 
   def secrets_from_file
     @secrets_from_file ||= begin
-      YAML.safe_load_file(secrets_file_path)
+      YAML.safe_load_file(secrets_file_path, permitted_classes: [Symbol])
     rescue Errno::ENOENT
       {}
     end
@@ -56,11 +56,19 @@ class SecretsInitializer
   end
 
   def set_missing_from_defaults!
+    # https://github.com/rails/rails/blob/7-1-stable/activerecord/lib/active_record/railties/databases.rake#L533-L545
+    active_record_encryption = {
+      'primary_key' => [generate_new_secure_random_alphanumeric],
+      'deterministic_key' => [generate_new_secure_random_alphanumeric],
+      'key_derivation_salt' => generate_new_secure_random_alphanumeric
+    }
+
     defaults = {
       secret_key_base: generate_new_secure_token,
       otp_key_base: generate_new_secure_token,
       db_key_base: generate_new_secure_token,
-      openid_connect_signing_key: generate_new_rsa_private_key
+      openid_connect_signing_key: generate_new_rsa_private_key,
+      active_record_encryption: active_record_encryption
     }
 
     # encrypted_settings_key_base is optional for now
@@ -80,6 +88,10 @@ class SecretsInitializer
     OpenSSL::PKey::RSA.new(2048).to_pem
   end
 
+  def generate_new_secure_random_alphanumeric
+    SecureRandom.alphanumeric(32)
+  end
+
   def warn_missing_secret(secret)
     return if rails_env.test?
 
@@ -92,6 +104,8 @@ class SecretsInitializer
       next if Rails.application.credentials.public_send(key).present?
 
       warn_missing_secret(key)
+
+      default = default.deep_symbolize_keys if default.respond_to?(:deep_symbolize_keys)
       missing[key] = Rails.application.credentials[key] = default
     end
   end

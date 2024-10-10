@@ -27,11 +27,11 @@ RSpec.describe SecretsInitializer do
   describe 'ensure acknowledged secrets in any installations' do
     let(:acknowledged_secrets) do
       %w[secret_key_base otp_key_base db_key_base openid_connect_signing_key encrypted_settings_key_base
-        rotated_encrypted_settings_key_base]
+        rotated_encrypted_settings_key_base active_record_encryption]
     end
 
     it 'does not allow to add a new secret without a proper handling' do
-      secrets_hash = YAML.safe_load_file(Rails.root.join('config/secrets.yml'))
+      secrets_hash = YAML.safe_load_file(Rails.root.join('config/secrets.yml'), permitted_classes: [Symbol])
 
       secrets_hash.each_value do |secrets|
         new_secrets = secrets.keys - acknowledged_secrets
@@ -84,11 +84,13 @@ RSpec.describe SecretsInitializer do
         db_key_base
         otp_key_base
         openid_connect_signing_key
+        active_record_encryption
       ]
     end
 
-    let(:hex_key) { /\h{128}/ }
-    let(:rsa_key) { /\A-----BEGIN RSA PRIVATE KEY-----\n.+\n-----END RSA PRIVATE KEY-----\n\Z/m }
+    let(:hex_key) { /\A\h{128}\z/ }
+    let(:rsa_key) { /\A-----BEGIN RSA PRIVATE KEY-----\n.+\n-----END RSA PRIVATE KEY-----\n\z/m }
+    let(:alphanumeric_key) { /\A[A-Za-z0-9]{32}\z/m }
 
     around do |example|
       original_credentials = Rails.application.credentials
@@ -129,6 +131,14 @@ RSpec.describe SecretsInitializer do
         expect(keys).to all(match(rsa_key))
       end
 
+      it 'generates alphanumeric keys for active_record_encryption items' do
+        initializer.execute!
+
+        expect(Rails.application.credentials.active_record_encryption[:primary_key]).to all(match(alphanumeric_key))
+        expect(Rails.application.credentials.active_record_encryption[:deterministic_key]).to all(match(alphanumeric_key))
+        expect(Rails.application.credentials.active_record_encryption[:key_derivation_salt]).to match(alphanumeric_key)
+      end
+
       it 'warns about the secrets to add to secrets.yml' do
         allowed_keys.each do |key|
           expect(initializer).to receive(:warn_missing_secret).with(key)
@@ -139,7 +149,7 @@ RSpec.describe SecretsInitializer do
 
       it 'writes the secrets to secrets.yml' do
         expect(File).to receive(:write).with(fake_secret_file.path, any_args) do |_filename, contents, _options|
-          new_secrets = YAML.safe_load(contents)[rails_env_name]
+          new_secrets = YAML.safe_load(contents, permitted_classes: [Symbol])[rails_env_name]
 
           allowed_keys.each do |key|
             expect(new_secrets[key]).to eq(Rails.application.credentials.values_at(key.to_sym).first)
@@ -163,7 +173,7 @@ RSpec.describe SecretsInitializer do
         it 'writes the encrypted_settings_key_base secret' do
           expect(initializer).to receive(:warn_missing_secret).with('encrypted_settings_key_base')
           expect(File).to receive(:write).with(fake_secret_file.path, any_args) do |_filename, contents, _options|
-            new_secrets = YAML.safe_load(contents)[rails_env_name]
+            new_secrets = YAML.safe_load(contents, permitted_classes: [Symbol])[rails_env_name]
 
             expect(new_secrets['encrypted_settings_key_base']).to eq(Rails.application.credentials.encrypted_settings_key_base)
           end
@@ -235,7 +245,14 @@ RSpec.describe SecretsInitializer do
 
     context 'with some secrets missing, some in ENV, some in Rails.application.credentials, some in secrets.yml' do
       let(:rails_env_name) { 'foo' }
-      let(:secrets_hash) { { rails_env_name => { 'otp_key_base' => 'otp_key_base' } } }
+      let(:secrets_hash) do
+        {
+          rails_env_name => {
+            'otp_key_base' => 'otp_key_base',
+            'active_record_encryption' => { 'primary_key' => 'primary_key' }
+          }
+        }
+      end
 
       before do
         stub_env('SECRET_KEY_BASE', 'env_key')
@@ -244,7 +261,7 @@ RSpec.describe SecretsInitializer do
 
       it 'sets Rails.application.credentials properly, issue a warning and writes config.secrets.yml' do
         expect(File).to receive(:write).with(fake_secret_file.path, any_args) do |_filename, contents, _options|
-          new_secrets = YAML.safe_load(contents)[rails_env_name]
+          new_secrets = YAML.safe_load(contents, permitted_classes: [Symbol])[rails_env_name]
 
           expect(new_secrets['otp_key_base']).to eq('otp_key_base')
           expect(new_secrets['openid_connect_signing_key']).to match(rsa_key)
