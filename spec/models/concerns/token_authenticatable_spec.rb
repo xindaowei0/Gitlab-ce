@@ -58,6 +58,37 @@ RSpec.describe TokenAuthenticatable, feature_category: :shared do
       it { is_expected.to contain_exactly(:super_secret) }
     end
   end
+
+  describe '#ensure_token' do
+    let(:random_bytes) { 'random-bytes' }
+
+    before do
+      allow(SecureRandom).to receive(:random_bytes).and_return(random_bytes)
+    end
+
+    context 'with routable_token option' do
+      let(:test_class) do
+        Struct.new(:name, :super_secret) do
+          include TokenAuthenticatable
+
+          def read_attribute(attr)
+            public_send(attr)
+          end
+
+          add_authentication_token_field :super_secret,
+            unique: false, # avoid having to define AR methods...
+            routable_token: { n: ->(instance) { instance.name } }
+        end
+      end
+
+      it 'generates a routable token' do
+        object = test_class.new(name: 'foo')
+        object.ensure_super_secret
+
+        expect(Base64.urlsafe_decode64(object.super_secret)).to eq("n:foo\nr:random-bytes")
+      end
+    end
+  end
 end
 
 RSpec.shared_examples 'TokenAuthenticatable' do

@@ -109,7 +109,7 @@ module TokenAuthenticatableStrategies
     end
 
     def write_new_token(instance)
-      new_token = generate_available_token
+      new_token = generate_available_token(instance)
       formatted_token = format_token(instance, new_token)
       set_token(instance, formatted_token)
 
@@ -122,15 +122,29 @@ module TokenAuthenticatableStrategies
       @options.fetch(:unique, true)
     end
 
-    def generate_available_token
+    def generate_available_token(instance)
       loop do
-        token = generate_token
+        token = generate_token(instance)
         break token unless unique && find_token_authenticatable(token, true)
       end
     end
 
-    def generate_token
-      @options[:token_generator] ? @options[:token_generator].call : Devise.friendly_token
+    def generate_token(instance)
+      if @options[:token_generator]
+        @options[:token_generator].call
+      elsif @options[:routable_token]
+        generate_routable_payload(@options[:routable_token], instance)
+      else
+        Devise.friendly_token
+      end
+    end
+
+    def generate_routable_payload(payload_parts, instance)
+      payload = payload_parts.each_with_object({ r: SecureRandom.random_bytes(16) }) do |(key, generator), memo|
+        memo[key] = generator.call(instance)
+      end
+
+      Base64.urlsafe_encode64(payload.sort.map { |k, v| "#{k}:#{v}" }.join("\n"), padding: false)
     end
 
     def relation(unscoped)
