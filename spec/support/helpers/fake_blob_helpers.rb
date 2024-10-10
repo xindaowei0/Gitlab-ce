@@ -4,14 +4,24 @@ module FakeBlobHelpers
   class FakeBlob
     include BlobLike
 
-    attr_reader :path, :size, :data, :lfs_oid, :lfs_size, :mode
+    attr_reader :path, :lfs_oid, :lfs_size, :mode, :commit_id
+    attr_accessor :size, :data, :binary
 
-    def initialize(path: 'file.txt', size: 1.kilobyte, data: 'foo', binary: false, lfs: nil, mode: nil)
+    def initialize(
+      path: 'file.txt',
+      size: 1.kilobyte,
+      data: 'foo',
+      binary: false,
+      lfs: nil,
+      mode: nil,
+      commit_id: "11111111"
+    )
       @path = path
       @size = size
       @data = data
       @binary = binary
       @mode = mode
+      @commit_id = commit_id
 
       @lfs_pointer = lfs.present?
       if @lfs_pointer
@@ -24,10 +34,6 @@ module FakeBlobHelpers
 
     def id
       "00000000"
-    end
-
-    def commit_id
-      "11111111"
     end
 
     def binary_in_repo?

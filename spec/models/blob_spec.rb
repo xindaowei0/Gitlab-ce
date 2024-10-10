@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Blob do
+RSpec.describe Blob, feature_category: :shared do
   include FakeBlobHelpers
 
   using RSpec::Parameterized::TableSyntax
@@ -243,27 +243,76 @@ RSpec.describe Blob do
 
   describe '#symlink?' do
     it 'is true for symlinks' do
-      symlink_blob = fake_blob(path: 'file', mode: '120000')
+      symlink_blob = fake_blob(path: 'file', mode: Blob::MODE_SYMLINK)
 
       expect(symlink_blob.symlink?).to eq true
     end
 
     it 'is false for non-symlinks' do
-      non_symlink_blob = fake_blob(path: 'file', mode: '100755')
+      non_symlink_blob = fake_blob(path: 'file', mode: Blob::MODE_EXECUTABLE)
 
       expect(non_symlink_blob.symlink?).to eq false
     end
   end
 
+  describe '#linked_path' do
+    let(:base_dir) { 'app/models/' }
+    let(:path) { 'LINKED_README.md' }
+    let(:blob) { fake_blob(data: data, path: File.join(base_dir, path).to_s, mode: mode) }
+    let(:data) { '' }
+
+    subject(:linked_path) { blob.linked_path }
+
+    context 'when symlink?' do
+      let(:mode) { Blob::MODE_SYMLINK }
+
+      context 'when path does not start with . or /' do
+        let(:data) { 'README.md' }
+
+        it { is_expected.to eq('app/models/README.md') }
+      end
+
+      context 'when path includes current dir dot (./)' do
+        let(:data) { './README.md' }
+
+        it { is_expected.to eq('app/models/README.md') }
+      end
+
+      context 'when path includes parent dir dots (../)' do
+        let(:data) { '../README.md' }
+
+        it { is_expected.to eq('app/README.md') }
+      end
+
+      context 'when path includes multiple parent dir dots (../)' do
+        let(:data) { '../../README.md' }
+
+        it { is_expected.to eq('README.md') }
+      end
+
+      context 'when linked path links outside the git repo' do
+        let(:data) { '../../../README.md' }
+
+        it { is_expected.to be_nil }
+      end
+    end
+
+    context 'when not symlink?' do
+      let(:mode) { Blob::MODE_EXECUTABLE }
+
+      it { is_expected.to be_nil }
+    end
+  end
+
   describe '#executable?' do
     it 'is true for executables' do
-      executable_blob = fake_blob(path: 'file', mode: '100755')
+      executable_blob = fake_blob(path: 'file', mode: Blob::MODE_EXECUTABLE)
 
       expect(executable_blob.executable?).to eq true
     end
 
     it 'is false for non-executables' do
-      non_executable_blob = fake_blob(path: 'file', mode: '100655')
+      non_executable_blob = fake_blob(path: 'file', mode: Blob::MODE_SYMLINK)
 
       expect(non_executable_blob.executable?).to eq false
     end

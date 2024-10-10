@@ -3,6 +3,7 @@
 module Resolvers
   class BlobsResolver < BaseResolver
     include Gitlab::Graphql::Authorize::AuthorizeResource
+    include ::Repositories::BlobDataLinker
 
     type Types::Tree::BlobType.connection_type, null: true
     authorize :read_code
@@ -41,6 +42,7 @@ module Resolvers
       repository.blobs_at(paths.map { |path| [ref, path] }).tap do |blobs|
         blobs.each do |blob|
           blob.ref_type = ref_type
+          load_linked_data(blob)
         end
       end
     end
@@ -48,9 +50,9 @@ module Resolvers
     private
 
     def validate_ref(ref)
-      unless Gitlab::GitRefValidator.validate(ref, skip_head_ref_check: true)
-        raise Gitlab::Graphql::Errors::ArgumentError, 'Ref is not valid'
-      end
+      return if Gitlab::GitRefValidator.validate(ref, skip_head_ref_check: true)
+
+      raise Gitlab::Graphql::Errors::ArgumentError, 'Ref is not valid'
     end
   end
 end

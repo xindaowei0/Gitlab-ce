@@ -89,7 +89,7 @@ workflow:
   needs:
     - build-cng
     - download-knapsack-report
-  parallel: 10
+  parallel: 5
 
 # ==========================================
 # Pre stage

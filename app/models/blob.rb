@@ -71,8 +71,11 @@ class Blob < SimpleDelegator
     BlobViewer::YarnLock
   ].freeze
 
+  SourceBlobNotSymlinkError = Class.new(StandardError)
+
   attr_reader :container
   attr_accessor :ref_type
+  attr_writer :data
 
   delegate :repository, to: :container, allow_nil: true
   delegate :project, to: :repository, allow_nil: true
@@ -118,11 +121,31 @@ class Blob < SimpleDelegator
   # If the blob is a text based blob the content is converted to UTF-8 and any
   # invalid byte sequences are replaced.
   def data
-    if binary_in_repo?
-      super
-    else
-      @data ||= super.encode(Encoding::UTF_8, invalid: :replace, undef: :replace)
+    @data ||= if binary_in_repo?
+                super
+              else
+                super.encode(Encoding::UTF_8, invalid: :replace, undef: :replace)
+              end
+  end
+
+  # allow us to override the underlying values for symlinked blobs
+  def size
+    @size ||= super
+  end
+
+  def binary
+    @binary ||= super
+  end
+
+  def symlink_content!(target_blob)
+    raise SourceBlobNotSymlinkError unless symlink?
+
+    @data = target_blob.data.tap do |raw_data|
+      raw_data.encode(Encoding::UTF_8, invalid: :replace, undef: :replace) unless target_blob.binary?
     end
+    @size = target_blob.size
+    @binary = target_blob.binary?
+    self
   end
 
   def load_all_data!
@@ -166,23 +189,30 @@ class Blob < SimpleDelegator
   # text-based rich blob viewer matched on the file's extension. Otherwise, this
   # depends on the type of the blob itself.
   def binary?
-    if stored_externally?
-      if rich_viewer
-        rich_viewer.binary?
-      elsif known_extension?
-        false
-      elsif _mime_type
-        _mime_type.binary?
-      else
-        true
-      end
-    else
-      binary_in_repo?
-    end
+    return @binary if defined?(@binary)
+
+    return binary_in_repo? unless stored_externally?
+
+    return rich_viewer.binary? if rich_viewer
+    return false if known_extension?
+    return _mime_type.binary? if _mime_type
+
+    true
   end
 
   def symlink?
     mode == MODE_SYMLINK
+  end
+
+  def linked_path
+    return unless symlink?
+
+    relative_target_path = Pathname.new(data.strip).cleanpath
+    source_dir_path = Pathname.new(path).parent
+    absolute_target_path = source_dir_path.join(relative_target_path).to_s
+
+    # Files that link to paths outside of the git folder aren't reachable.
+    absolute_target_path unless absolute_target_path.start_with?('.')
   end
 
   def executable?

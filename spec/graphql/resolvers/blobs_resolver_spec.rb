@@ -5,6 +5,7 @@ require 'spec_helper'
 RSpec.describe Resolvers::BlobsResolver, feature_category: :source_code_management do
   include GraphqlHelpers
   include RepoHelpers
+  include FakeBlobHelpers
 
   describe '.resolver_complexity' do
     it 'adds one per path being resolved' do
@@ -50,6 +51,201 @@ RSpec.describe Resolvers::BlobsResolver, feature_category: :source_code_manageme
 
         it 'returns the specified blobs for HEAD' do
           is_expected.to contain_exactly(have_attributes(path: 'README.md'))
+        end
+
+        context 'with a path to a symlinked file' do
+          let(:path) { 'text-to-symlink.txt' }
+          let(:paths) { [path] }
+          let(:ref) { 'diff-files-text-to-symlink' }
+          let(:target_blob) { repository.blob_at(ref, 'README') }
+
+          context 'when the symlink has zero hops' do
+            it 'proxies the size, data, and binary values from the target blob' do
+              is_expected.to contain_exactly(
+                have_attributes(
+                  path: path,
+                  data: target_blob.data,
+                  size: target_blob.size,
+                  binary: target_blob.binary?
+                )
+              )
+            end
+          end
+
+          context 'when the symlink has 2 hops' do
+            let(:path) { 'one' }
+            let(:intermidiate_path) { 'two' }
+            let(:target_path) { 'three' }
+            let(:target_data) { 'target_data' }
+            let(:blob) do
+              fake_blob(
+                path: path,
+                data: "./#{intermidiate_path}\n",
+                binary: false,
+                size: 10,
+                mode: Blob::MODE_SYMLINK,
+                commit_id: ref
+              )
+            end
+
+            let(:intermediate_blob) do
+              fake_blob(
+                path: intermidiate_path,
+                data: "./#{target_path}\n",
+                binary: false,
+                size: 10,
+                mode: Blob::MODE_SYMLINK,
+                commit_id: ref
+              )
+            end
+
+            let(:target_blob) do
+              fake_blob(
+                path: target_path,
+                data: target_data,
+                binary: false,
+                size: 150000,
+                commit_id: ref
+              )
+            end
+
+            before do
+              allow(repository).to receive(:blobs_at).with([[ref, path]]).and_return([blob])
+              allow(repository).to receive(:blob_at).with(ref, intermidiate_path).and_return(intermediate_blob)
+              allow(repository).to receive(:blob_at).with(ref, target_path).and_return(target_blob)
+            end
+
+            it 'proxies the size, data, and binary values from the target blob' do
+              is_expected.to contain_exactly(
+                have_attributes(
+                  path: path,
+                  data: target_blob.data,
+                  size: target_blob.size,
+                  binary: target_blob.binary?
+                )
+              )
+            end
+          end
+
+          context 'when the symlink has 3 hops' do
+            let(:path) { 'one' }
+            let(:intermediate_path_1) { 'two' }
+            let(:intermidiate_path_2) { 'three' }
+            let(:target_path) { 'four' }
+            let(:target_data) { 'target_data' }
+            let(:blob) do
+              fake_blob(
+                path: path,
+                data: "./#{intermidiate_path_1}\n",
+                binary: false,
+                size: 10,
+                mode: Blob::MODE_SYMLINK,
+                commit_id: ref
+              )
+            end
+
+            let(:intermediate_blob_1) do
+              fake_blob(
+                path: intermidiate_path_1,
+                data: "./#{intermidiate_path_2}\n",
+                binary: false,
+                size: 10,
+                mode: Blob::MODE_SYMLINK,
+                commit_id: ref
+              )
+            end
+
+            let(:intermediate_blob_2) do
+              fake_blob(
+                path: intermidiate_path_2,
+                data: "./#{target_path}\n",
+                binary: false,
+                size: 10,
+                mode: Blob::MODE_SYMLINK,
+                commit_id: ref
+              )
+            end
+
+            let(:target_blob) do
+              fake_blob(
+                path: target_path,
+                data: target_data,
+                binary: false,
+                size: 150000,
+                commit_id: ref
+              )
+            end
+
+            before do
+              allow(repository).to receive(:blobs_at).with([[ref, path]]).and_return([blob])
+              allow(repository).to receive(:blob_at).with(ref, intermidiate_path_1).and_return(intermediate_blob_1)
+              allow(repository).to receive(:blob_at).with(ref, intermidiate_path_2).and_return(intermediate_blob_2)
+              allow(repository).to receive(:blob_at).with(ref, target_path).and_return(target_blob)
+            end
+
+            it "returns the original blob's data" do
+              is_expected.to contain_exactly(
+                have_attributes(
+                  path: path,
+                  data: blob.data,
+                  size: blob.size,
+                  binary: blob.binary?
+                )
+              )
+            end
+          end
+
+          context 'when the symlink has a circular reference' do
+            let(:path) { 'README' }
+            let(:target_path) { 'text-to-symlink.txt' }
+            let(:blob) do
+              fake_blob(
+                path: path,
+                data: "./#{target_path}\n",
+                binary: false,
+                size: 10,
+                mode: Blob::MODE_SYMLINK,
+                commit_id: ref
+              )
+            end
+
+            before do
+              allow(repository).to receive(:blobs_at).with([[ref, path]]).and_return([blob])
+            end
+
+            it 'returns the original blob' do
+              is_expected.to contain_exactly(
+                have_attributes(path: blob.path, data: blob.data, size: blob.size, binary: blob.binary?)
+              )
+            end
+          end
+
+          context 'when the symlink is self-referencing' do
+            let(:path) { 'README' }
+            let(:target_path) { 'README' }
+            let(:blob) do
+              fake_blob(
+                path: path,
+                data: "./#{target_path}\n",
+                binary: false,
+                size: 10,
+                mode: Blob::MODE_SYMLINK,
+                commit_id: ref
+              )
+            end
+
+            before do
+              allow(repository).to receive(:blobs_at).with([[ref, path]]).and_return([blob])
+              allow(repository).to receive(:blob_at)
+            end
+
+            it 'returns the original blob' do
+              is_expected.to contain_exactly(
+                have_attributes(path: blob.path, data: blob.data, size: blob.size, binary: blob.binary?)
+              )
+              expect(repository).not_to have_received(:blob_at)
+            end
+          end
         end
 
         context 'specifying a non-existent blob' do

@@ -56,8 +56,9 @@ module Types
       field :base64_encoded_blob, GraphQL::Types::String, null: true,
         alpha: { milestone: '17.1' }, description: 'Content of blob is encoded base64. Returns `null` if the `unicode_escaped_data` feature flag is disabled.'
 
-      field :raw_text_blob, GraphQL::Types::String, null: true, method: :text_only_data,
-        description: 'Raw content of the blob, if the blob is text data.'
+      field :raw_text_blob, GraphQL::Types::String, null: true,
+        description: 'Raw content of the blob, if the blob is text data.',
+        calls_gitaly: true
 
       field :stored_externally, GraphQL::Types::Boolean, null: true, method: :stored_externally?,
         description: "Whether the blob's content is stored externally (for instance, in LFS)."
