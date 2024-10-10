@@ -132,7 +132,7 @@ module API
           requires :token, type: String, desc: 'The current authentication token of the runner'
         end
         post '/reset_authentication_token', urgency: :low, feature_category: :runner do
-          authenticate_runner!
+          authenticate_runner!(allow_orphaned: false)
 
           current_runner.reset_token!
           present current_runner.token_with_expiration, with: Entities::Ci::ResetTokenResult
@@ -187,6 +187,13 @@ module API
 
         post '/request', urgency: :low, feature_category: :continuous_integration do
           authenticate_runner!
+
+          if current_runner.orphaned?
+            # Avoid generating lots of 403 Forbidden errors and potentially triggering rate limiting
+            # if there are lots of orphaned runners
+            header 'X-GitLab-Last-Update', current_runner.ensure_runner_queue_value
+            break no_content!
+          end
 
           unless current_runner.active?
             header 'X-GitLab-Last-Update', current_runner.ensure_runner_queue_value

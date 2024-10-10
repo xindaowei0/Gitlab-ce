@@ -282,6 +282,14 @@ module Ci
       STALE_TIMEOUT.ago
     end
 
+    def self.find_by_token(token, allow_orphaned: false)
+      # TODO: Remove this method once all project/group ci_runners records are known to have a sharding_key_id value
+      runner = super.find_by_token(token)
+      return unless allow_orphaned || !runner.orphaned?
+
+      runner
+    end
+
     def self.recent_queue_deadline
       # we add queue expiry + online
       # - contacted_at can be updated at any time within this interval
@@ -484,6 +492,22 @@ module Ci
 
       merge_cache_attributes(cleared_attributes)
       update_columns(cleared_attributes)
+    end
+
+    def orphaned?
+      # TODO: Remove this method once all project/group ci_runners records are known to have a sharding_key_id value
+      case runner_type
+      when 'group_type'
+        return false unless Feature.enabled?(:hide_group_runners_without_sharding_key, Feature.current_request)
+
+        sharding_key.nil?
+      when 'project_type'
+        return false unless Feature.enabled?(:hide_project_runners_without_sharding_key, Feature.current_request)
+
+        sharding_key.nil?
+      else
+        false
+      end
     end
 
     def pick_build!(build)

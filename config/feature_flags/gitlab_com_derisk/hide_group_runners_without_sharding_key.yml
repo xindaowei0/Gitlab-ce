@@ -1,0 +1,9 @@
+---
+name: hide_group_runners_without_sharding_key
+feature_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/498019
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/168841
+rollout_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/498715
+milestone: '17.5'
+group: group::runner
+type: gitlab_com_derisk
+default_enabled: false
