@@ -59,16 +59,15 @@ RSpec.describe 'Internal Events matchers', :clean_gitlab_redis_shared_state, fea
           "received: 0 times"
     end
 
-    it 'bubbles up failure messages for negated matcher',
-      quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/463147' do
+    it 'bubbles up failure messages for negated matcher' do
       expect do
         expect { track_event }.not_to trigger_internal_events('g_edit_by_sfe')
       end.to raise_error RSpec::Expectations::ExpectationNotMetError,
-        "(Gitlab::InternalEvents).track_event(\"g_edit_by_sfe\", " \
+        matching("(Gitlab::InternalEvents).track_event(\"g_edit_by_sfe\", " \
           "{:namespace=>#<Group id:#{group_1.id} @group1>, :user=>#<User id:#{user_1.id} @user1>})\n    " \
           "expected: 0 times with arguments: (\"g_edit_by_sfe\", anything)\n    " \
           "received: 1 time with arguments: (\"g_edit_by_sfe\", " \
-          "{:namespace=>#<Group id:#{group_1.id} @group1>, :user=>#<User id:#{user_1.id} @user1>})"
+          "{:namespace=>#<Group id:#{group_1.id} @group1>, :user=>#<User id:#{user_1.id} @user1>})")
     end
 
     it 'handles events that should not be triggered' do
