@@ -459,7 +459,7 @@
   }
 
   .form-control {
-    @include gl-font-monospace;
+    @apply gl-font-monospace;
     background-color: var(--white, $white);
     border-color: var(--gl-border-color-default);
     font-size: 14px;
