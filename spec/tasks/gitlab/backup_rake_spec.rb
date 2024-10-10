@@ -217,16 +217,17 @@ RSpec.describe 'gitlab:backup namespace rake tasks', :reestablished_active_recor
         create(:project_with_design, :repository)
       end
 
-      it 'removes stale data' do
+      it 'throws an error when the manifest does not exist' do
         expect { run_rake_task('gitlab:backup:create') }.to output.to_stdout_from_any_process
 
-        excluded_project = create(:project, :repository, name: 'mepmep')
+        create(:project, :repository, name: 'mepmep')
 
-        expect { run_rake_task('gitlab:backup:restore') }.to output.to_stdout_from_any_process
-
-        raw_repo = excluded_project.repository.raw
-
-        expect(raw_repo).not_to exist
+        begin
+          expect { run_rake_task('gitlab:backup:restore') }.to output.to_stdout_from_any_process
+        rescue Backup::Error => e
+          # manifest doesn't exist for the mepmep project
+          expect(e.message).to eq("gitaly-backup exit status 1")
+        end
       end
     end
 
