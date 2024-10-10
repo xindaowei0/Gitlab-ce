@@ -2,13 +2,13 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::Database::BackgroundMigration::BatchedJob, type: :model do
+RSpec.describe Gitlab::Database::BackgroundMigration::BatchedJob, type: :model, feature_category: :database do
   it_behaves_like 'having unique enum values'
 
   it { is_expected.to be_a Gitlab::Database::SharedModel }
 
   specify do
-    expect(described_class::TIMEOUT_EXCEPTIONS).to contain_exactly(
+    expect(described_class::DATABASE_EXCEPTIONS).to contain_exactly(
       ActiveRecord::StatementTimeout,
       ActiveRecord::ConnectionTimeoutError,
       ActiveRecord::AdapterTimeout,
@@ -16,6 +16,19 @@ RSpec.describe Gitlab::Database::BackgroundMigration::BatchedJob, type: :model d
       ActiveRecord::QueryCanceled
     )
   end
+
+  specify do
+    expect(described_class::TIMEOUT_EXCEPTIONS).to contain_exactly(
+      ActiveRecord::StatementTimeout,
+      ActiveRecord::ConnectionTimeoutError,
+      ActiveRecord::AdapterTimeout,
+      ActiveRecord::LockWaitTimeout,
+      ActiveRecord::QueryCanceled,
+      Sidekiq::Shutdown
+    )
+  end
+
+  specify { expect(described_class::SIDEKIQ_EXCEPTIONS).to contain_exactly(Sidekiq::Shutdown) }
 
   describe 'associations' do
     it { is_expected.to belong_to(:batched_migration).with_foreign_key(:batched_background_migration_id) }
