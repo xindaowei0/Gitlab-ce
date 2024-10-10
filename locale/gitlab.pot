@@ -4034,6 +4034,9 @@ msgstr ""
 msgid "AdminSelfHostedModels|You are about to delete the %{boldStart}%{modelName}%{boldEnd} self-hosted model. This action cannot be undone."
 msgstr ""
 
+msgid "AdminSelfHostedModels|You do not currently have any self-hosted models. Add a self-hosted model to get started."
+msgstr ""
+
 msgid "AdminSelfHostedModels|Your self-hosted model was successfully deleted."
 msgstr ""
 
