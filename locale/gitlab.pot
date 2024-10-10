@@ -49518,7 +49518,7 @@ msgstr ""
 msgid "SecurityOrchestration|Enabled"
 msgstr ""
 
-msgid "SecurityOrchestration|Enforce %{linkStart}security policies%{linkEnd} for this group."
+msgid "SecurityOrchestration|Enforce %{linkStart}security policies%{linkEnd} for all projects in this group."
 msgstr ""
 
 msgid "SecurityOrchestration|Enforce %{linkStart}security policies%{linkEnd} for this project."
@@ -49910,9 +49910,6 @@ msgstr ""
 msgid "SecurityOrchestration|Something went wrong, unable to fetch policies"
 msgstr ""
 
-msgid "SecurityOrchestration|Sorry, your filter produced no results."
-msgstr ""
-
 msgid "SecurityOrchestration|Source"
 msgstr ""
 
@@ -49992,9 +49989,6 @@ msgid "SecurityOrchestration|This view only shows scan results for the agent %{a
 msgstr ""
 
 msgid "SecurityOrchestration|Timezone is invalid"
-msgstr ""
-
-msgid "SecurityOrchestration|To widen your search, change filters above or select a different security policy project."
 msgstr ""
 
 msgid "SecurityOrchestration|Turn off default mode to edit scope."
@@ -57280,6 +57274,9 @@ msgid "Todos|It's how you always know what to work on next."
 msgstr ""
 
 msgid "Todos|Label priority"
+msgstr ""
+
+msgid "Todos|Leave feedback"
 msgstr ""
 
 msgid "Todos|Mark all as done"
