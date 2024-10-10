@@ -2,7 +2,7 @@
 
 RSpec.shared_examples 'WikiPages::CreateService#execute' do |container_type|
   let(:container) { create(container_type, :wiki_repo) }
-  let(:user) { create(:user, :with_namespace) }
+  let(:user) { create(:user) }
   let(:page_title) { 'Title' }
   let(:container_key) { container.is_a?(Group) ? :namespace_id : :project_id }
 
@@ -43,27 +43,12 @@ RSpec.shared_examples 'WikiPages::CreateService#execute' do |container_type|
     service.execute
   end
 
-  describe 'internal event tracking' do
+  it_behaves_like 'internal event tracking' do
+    let(:event) { 'create_wiki_page' }
     let(:project) { container if container.is_a?(Project) }
     let(:namespace) { container.is_a?(Group) ? container : container.namespace }
 
     subject(:track_event) { service.execute }
-
-    it_behaves_like 'internal event tracking' do
-      let(:event) { 'create_wiki_page' }
-    end
-
-    context 'with group container', if: container_type == :group do
-      it_behaves_like 'internal event tracking' do
-        let(:event) { 'create_group_wiki_page' }
-      end
-    end
-
-    context 'with project container', if: container_type == :project do
-      it_behaves_like 'internal event not tracked' do
-        let(:event) { 'create_group_wiki_page' }
-      end
-    end
   end
 
   context 'when the new page is a template' do

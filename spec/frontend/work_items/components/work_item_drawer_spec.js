@@ -9,71 +9,43 @@ import { TYPE_EPIC, TYPE_ISSUE } from '~/issues/constants';
 import WorkItemDrawer from '~/work_items/components/work_item_drawer.vue';
 import WorkItemDetail from '~/work_items/components/work_item_detail.vue';
 import deleteWorkItemMutation from '~/work_items/graphql/delete_work_item.mutation.graphql';
-import workspacePermissionsQuery from '~/work_items/graphql/workspace_permissions.query.graphql';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
-import { visitUrl } from '~/lib/utils/url_utility';
-import { mockProjectPermissionsQueryResponse } from '../mock_data';
-
-jest.mock('~/lib/utils/url_utility');
 
 Vue.use(VueApollo);
 
 const deleteWorkItemMutationHandler = jest
   .fn()
   .mockResolvedValue({ data: { workItemDelete: { errors: [] } } });
-const workspacePermissionsHandler = jest
-  .fn()
-  .mockResolvedValue(mockProjectPermissionsQueryResponse());
 
 describe('WorkItemDrawer', () => {
   let wrapper;
 
   const mockListener = jest.fn();
-  const mockRouterPush = jest.fn();
 
   const findGlDrawer = () => wrapper.findComponent(GlDrawer);
   const findWorkItem = () => wrapper.findComponent(WorkItemDetail);
-  const findLinkButton = () => wrapper.findByTestId('work-item-drawer-link-button');
 
   const createComponent = ({
     open = false,
     activeItem = { iid: '1', webUrl: 'test', fullPath: 'gitlab-org/gitlab' },
     issuableType = TYPE_ISSUE,
-    clickOutsideExcludeSelector = undefined,
-    isGroup = true,
-    workItemsViewPreference = false,
   } = {}) => {
-    window.gon.current_user_use_work_items_view = true;
-
     wrapper = shallowMountExtended(WorkItemDrawer, {
       propsData: {
         activeItem,
         open,
         issuableType,
-        clickOutsideExcludeSelector,
       },
       listeners: {
         customEvent: mockListener,
       },
       provide: {
-        fullPath: 'gitlab-org/gitlab',
+        fullPath: '/gitlab-org',
         reportAbusePath: '',
         groupPath: '',
         hasSubepicsFeature: false,
-        isGroup,
-        glFeatures: {
-          workItemsViewPreference,
-        },
       },
-      mocks: {
-        $router: {
-          push: mockRouterPush,
-        },
-      },
-      apolloProvider: createMockApollo([
-        [deleteWorkItemMutation, deleteWorkItemMutationHandler],
-        [workspacePermissionsQuery, workspacePermissionsHandler],
-      ]),
+      apolloProvider: createMockApollo([[deleteWorkItemMutation, deleteWorkItemMutationHandler]]),
     });
   };
 
@@ -105,49 +77,12 @@ describe('WorkItemDrawer', () => {
     ).toBe('test');
   });
 
-  describe('closing the drawer', () => {
-    it('emits `close` event when drawer is closed', () => {
-      createComponent({ open: true });
+  it('emits `close` event when drawer is closed', () => {
+    createComponent({ open: true });
 
-      findGlDrawer().vm.$emit('close');
+    findGlDrawer().vm.$emit('close');
 
-      expect(wrapper.emitted('close')).toHaveLength(1);
-    });
-
-    it('emits `close` event when clicking outside of drawer', () => {
-      createComponent({ open: true });
-
-      document.dispatchEvent(new MouseEvent('click'));
-
-      expect(wrapper.emitted('close')).toHaveLength(1);
-    });
-
-    describe('`clickOutsideExcludeSelector` prop', () => {
-      let fakeParent;
-      let otherElement;
-
-      beforeEach(() => {
-        createComponent({ open: true, clickOutsideExcludeSelector: '.selector' });
-
-        fakeParent = document.createElement('div');
-        fakeParent.classList.add('selector');
-        document.body.appendChild(fakeParent);
-
-        otherElement = document.createElement('div');
-        document.body.appendChild(otherElement);
-      });
-      it('emits `close` event when clicking outside of drawer and not on excluded element', () => {
-        otherElement.dispatchEvent(new MouseEvent('click'));
-
-        expect(wrapper.emitted('close')).toHaveLength(1);
-      });
-
-      it('does not emit `close` event when clicking outside of drawer on excluded element', () => {
-        fakeParent.dispatchEvent(new MouseEvent('click'));
-
-        expect(wrapper.emitted('close')).toBeUndefined();
-      });
-    });
+    expect(wrapper.emitted('close')).toHaveLength(1);
   });
 
   it('passes listeners correctly to WorkItemDetail', () => {
@@ -232,37 +167,5 @@ describe('WorkItemDrawer', () => {
     createComponent({ issuableType: TYPE_EPIC });
 
     expect(findWorkItem().props('modalIsGroup')).toBe(true);
-  });
-
-  describe('when redirecting to full screen view', () => {
-    it('calls `visitUrl` when link is not a work item path', () => {
-      createComponent();
-      findLinkButton().vm.$emit('click', new MouseEvent('click'));
-
-      expect(visitUrl).toHaveBeenCalledWith('test');
-    });
-
-    it('calls `router.push` when link is a work item path', () => {
-      createComponent({
-        activeItem: {
-          iid: '1',
-          webUrl: '/groups/gitlab-org/gitlab/-/work_items/1',
-          fullPath: 'gitlab-org/gitlab',
-        },
-      });
-      findLinkButton().vm.$emit('click', new MouseEvent('click'));
-
-      expect(visitUrl).not.toHaveBeenCalled();
-      expect(mockRouterPush).toHaveBeenCalledWith({ name: 'workItem', params: { iid: '1' } });
-    });
-
-    it('calls `router.push` when issue as work item view is enabled', () => {
-      createComponent({ isGroup: false, workItemsViewPreference: true });
-
-      findLinkButton().vm.$emit('click', new MouseEvent('click'));
-
-      expect(visitUrl).not.toHaveBeenCalled();
-      expect(mockRouterPush).toHaveBeenCalledWith({ name: 'workItem', params: { iid: '1' } });
-    });
   });
 });
