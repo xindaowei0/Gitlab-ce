@@ -598,12 +598,13 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
       it_behaves_like 'appearance header and footer enabled'
       it_behaves_like 'appearance header and footer not enabled'
 
-      it 'contains all the useful information' do
+      it 'contains all the useful information', :aggregate_failures do
         is_expected.to have_subject "Access to the #{project.full_name} project was granted"
         is_expected.to have_body_text project.full_name
         is_expected.to have_body_text project.web_url
+        is_expected.to have_body_text project.organization.name
+        is_expected.to have_body_text project.organization.web_url
         is_expected.to have_body_text project_member.human_access
-        is_expected.to have_body_text 'default role'
         is_expected.to have_body_text 'leave the project'
         is_expected.to have_body_text project_url(project, leave: 1)
       end
@@ -1627,10 +1628,12 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
       it_behaves_like 'appearance header and footer enabled'
       it_behaves_like 'appearance header and footer not enabled'
 
-      it 'contains all the useful information' do
+      it 'contains all the useful information', :aggregate_failures do
         is_expected.to have_subject "Access to the #{group.name} group was granted"
         is_expected.to have_body_text group.name
         is_expected.to have_body_text group.web_url
+        is_expected.to have_body_text group.organization.name
+        is_expected.to have_body_text group.organization.web_url
         is_expected.to have_body_text group_member.human_access
         is_expected.to have_body_text 'leave the group'
         is_expected.to have_body_text group_url(group, leave: 1)

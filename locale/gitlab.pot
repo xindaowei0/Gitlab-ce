@@ -28036,6 +28036,12 @@ msgstr ""
 msgid "If this was a mistake you can leave the %{source_type}."
 msgstr ""
 
+msgid "If this was a mistake, you can leave the %{leave_link_start}%{source_name}%{link_end} %{source_type} or the %{organization_name} organization."
+msgstr ""
+
+msgid "If this was a mistake, you can leave the %{source_name} %{source_type} or the %{organization_name} organization."
+msgstr ""
+
 msgid "If using GitHub, you’ll see pipeline statuses on GitHub for your commits and pull requests. %{more_info_link}"
 msgstr ""
 
@@ -63426,6 +63432,9 @@ msgid "You have been enrolled in the Early Access Program. Thank you for helping
 msgstr ""
 
 msgid "You have been granted access to the %{source_name} %{source_type} with the following role: %{role_name}."
+msgstr ""
+
+msgid "You have been granted access to the %{source_name} %{source_type}, which is part of the %{organization_name} organization with the following role: %{role_name}."
 msgstr ""
 
 msgid "You have been invited by %{link_to_inviter} to join %{source_name} %{strong_open}%{link_to_source}%{strong_close} as %{role}"
