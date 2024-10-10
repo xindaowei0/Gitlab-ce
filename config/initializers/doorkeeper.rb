@@ -32,6 +32,13 @@ Doorkeeper.configure do
     Gitlab::Auth.find_with_user_password(params[:username], params[:password], increment_failed_attempts: true)
   end
 
+  resource_owner_from_assertion do
+    secret_key = '$3cr3t'
+    jwt = JWT.decode(params[:assertion], secret_key, true, { algorithm: 'HS256' })
+
+    User.find(jwt.first['user_id'])
+  end
+
   # If you want to restrict access to the web interface for adding oauth authorized applications, you need to declare the block below.
   # admin_authenticator do
   #   # Put your admin authentication logic here.
@@ -102,7 +109,7 @@ Doorkeeper.configure do
   # "password"           => Resource Owner Password Credentials Grant Flow
   # "client_credentials" => Client Credentials Grant Flow
   #
-  grant_flows %w[authorization_code password client_credentials device_code]
+  grant_flows %w[authorization_code password client_credentials device_code assertion]
 
   # Under some circumstances you might want to have applications auto-approved,
   # so that the user skips the authorization step.
