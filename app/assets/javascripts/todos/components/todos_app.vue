@@ -45,12 +45,10 @@ export default {
       queryFilterValues: {
         groupId: [],
         projectId: [],
-        authorId: [],
         type: [],
         action: [],
         sort: `${SORT_OPTIONS[0].value}_DESC`,
       },
-      alert: null,
     };
   },
   apollo: {
@@ -58,7 +56,7 @@ export default {
       query: getTodosQuery,
       variables() {
         return {
-          state: this.statusByTab,
+          state: STATUS_BY_TAB[this.currentTab],
           ...this.queryFilterValues,
           ...this.cursor,
         };
@@ -69,7 +67,7 @@ export default {
         return nodes;
       },
       error(error) {
-        this.alert = createAlert({ message: s__('Todos|Something went wrong. Please try again.') });
+        createAlert({ message: s__('Todos|Something went wrong. Please try again.') });
         Sentry.captureException(error);
       },
     },
@@ -94,9 +92,6 @@ export default {
     },
   },
   computed: {
-    statusByTab() {
-      return STATUS_BY_TAB[this.currentTab];
-    },
     isLoading() {
       return this.$apollo.queries.todos.loading;
     },
@@ -145,7 +140,6 @@ export default {
       };
     },
     handleFiltersChanged(data) {
-      this.alert?.dismiss();
       this.queryFilterValues = { ...data };
     },
   },
@@ -185,7 +179,7 @@ export default {
       </div>
     </div>
 
-    <todos-filter-bar :todos-status="statusByTab" @filters-changed="handleFiltersChanged" />
+    <todos-filter-bar @filters-changed="handleFiltersChanged" />
 
     <div>
       <div class="gl-flex gl-flex-col">
