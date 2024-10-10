@@ -649,7 +649,7 @@ RSpec.describe Gitlab::Ci::Variables::Builder, :clean_gitlab_redis_cache, featur
     let(:project_deployment_variables) { double }
 
     subject(:deployment_variables) do
-      builder.deployment_variables(environment: environment, kubernetes_namespace: -> { kubernetes_namespace })
+      builder.deployment_variables(environment, -> { kubernetes_namespace })
     end
 
     before do
