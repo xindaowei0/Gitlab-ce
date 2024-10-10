@@ -38,7 +38,7 @@ const i18n = {
 export default {
   i18n,
   DRAWER_Z_INDEX,
-  removeBlobsHelpLink: helpPagePath('/user/project/repository/repository_size', {
+  removeBlobsHelpLink: helpPagePath('/user/project/repository/reducing_the_repo_size_using_git', {
     anchor: 'get-a-list-of-object-ids',
   }),
   modalCancel: { text: i18n.modalCancelText },
@@ -168,7 +168,7 @@ export default {
         <gl-form-textarea
           id="blobs"
           v-model.trim="blobIDs"
-          class="gl-mb-3 !gl-font-monospace"
+          class="!gl-font-monospace gl-mb-3"
           :disabled="isLoading"
           autofocus
         />

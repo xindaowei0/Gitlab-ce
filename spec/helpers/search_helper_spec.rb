@@ -1067,7 +1067,7 @@ RSpec.describe SearchHelper, feature_category: :global_search do
 
     context 'snippet' do
       context 'when searching from snippets' do
-        let(:snippet) { create(:project_snippet) }
+        let(:snippet) { create(:snippet) }
 
         it 'adds :for_snippets true correctly to hash' do
           expect(header_search_context[:for_snippets]).to eq(true)
@@ -1189,12 +1189,8 @@ RSpec.describe SearchHelper, feature_category: :global_search do
   end
 
   describe '#should_show_zoekt_results?' do
-    before do
-      allow(self).to receive(:current_user).and_return(nil)
-    end
-
     it 'returns false for any scope and search type' do
-      expect(should_show_zoekt_results?(:some_scope, :some_type)).to be false
+      expect(should_show_zoekt_results?(:any_scope, :any_type)).to be false
     end
   end
 end

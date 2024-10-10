@@ -187,13 +187,8 @@ For a quick overview, items that are exported include:
 - Protected branches and tags
 - Push rules
 - Emoji reactions
-- Direct project members
-  (if you have at least the Maintainer role for the exported project's group)
-- Inherited project members as direct project members
-  (if you have the Owner role for the exported project's group or administrator access to the instance)
-- Some merge request approval rules:
-  - [Approvals for protected branches](../merge_requests/approvals/rules.md#approvals-for-protected-branches)
-  - [Eligible approvers](../merge_requests/approvals/rules.md#eligible-approvers)
+- Project and inherited group members, as long as the user has the Maintainer role in the
+  exported project's group or is an administrator
 
 #### Project items that are not exported
 
