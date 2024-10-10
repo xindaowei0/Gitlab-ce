@@ -636,6 +636,9 @@ msgstr[1] ""
 msgid "%{chartTitle} no data series"
 msgstr ""
 
+msgid "%{client_name} is requesting access to your account on %{title}."
+msgstr ""
+
 msgid "%{codeStart}$%{codeEnd} will be treated as the start of a reference to another variable."
 msgstr ""
 
@@ -1359,9 +1362,6 @@ msgid "%{strong_start}%{branch_count}%{strong_end} Branch"
 msgid_plural "%{strong_start}%{branch_count}%{strong_end} Branches"
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "%{strong_start}%{client_name}%{strong_end} is requesting access to your account on %{title}."
-msgstr ""
 
 msgid "%{strong_start}%{commit_count}%{strong_end} Commit"
 msgid_plural "%{strong_start}%{commit_count}%{strong_end} Commits"
@@ -13478,6 +13478,9 @@ msgstr ""
 msgid "CodeSuggestions|Get started with these Duo Pro features:"
 msgstr ""
 
+msgid "CodeSuggestions|GitLab Duo"
+msgstr ""
+
 msgid "CodeSuggestions|GitLab Duo Enterprise"
 msgstr ""
 
@@ -20284,9 +20287,6 @@ msgid "DuoChat|How to use GitLab"
 msgstr ""
 
 msgid "DuoChat|Included references"
-msgstr ""
-
-msgid "DuoChat|Learn what Duo Chat can do."
 msgstr ""
 
 msgid "DuoChat|No results found"
@@ -32776,7 +32776,7 @@ msgstr ""
 msgid "Make sure you save it - you won't be able to access it again."
 msgstr ""
 
-msgid "Make sure you trust %{strong_start}%{client_name}%{strong_end} before authorizing."
+msgid "Make sure you trust %{client_name} before authorizing."
 msgstr ""
 
 msgid "Makes this %{type} confidential."
@@ -43098,7 +43098,7 @@ msgstr ""
 msgid "ProjectSettings|Allow skipping the merge train"
 msgstr ""
 
-msgid "ProjectSettings|Allow users and tokens read-only access to fetch security policy configurations in this project to enforce policies. %{linkStart}Learn more%{linkEnd}."
+msgid "ProjectSettings|Allow users and tokens read-only access to fetch security policy configurations within this project to enforce policies. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
 msgid "ProjectSettings|Always show thumbs-up and thumbs-down emoji buttons on issues, merge requests, and snippets."
@@ -43263,7 +43263,7 @@ msgstr ""
 msgid "ProjectSettings|Global"
 msgstr ""
 
-msgid "ProjectSettings|Grant access to the CI/CD configurations for projects linked to this security policy project as the source for security policies."
+msgid "ProjectSettings|Grant access to this repository for projects linked to it as the security policy project source for security policies."
 msgstr ""
 
 msgid "ProjectSettings|Highlight the usage of hidden unicode characters. These have innocent uses for right-to-left languages, but can also be used in potential exploits."
@@ -50451,6 +50451,9 @@ msgid "SecurityReports|Has issue"
 msgstr ""
 
 msgid "SecurityReports|Has merge request"
+msgstr ""
+
+msgid "SecurityReports|Hide dismissed"
 msgstr ""
 
 msgid "SecurityReports|Historical view of open vulnerabilities in the default branch. Excludes vulnerabilities that were resolved or dismissed. %{linkStart}Learn more.%{linkEnd}"
@@ -61276,6 +61279,9 @@ msgstr ""
 msgid "We've detected unusual activity"
 msgstr ""
 
+msgid "We've found no vulnerabilities"
+msgstr ""
+
 msgid "Web IDE"
 msgstr ""
 
@@ -61772,6 +61778,9 @@ msgid "Which emoji events trigger webhooks"
 msgstr ""
 
 msgid "Which project or group access token events trigger webhooks"
+msgstr ""
+
+msgid "While it's rare to have no vulnerabilities, it can happen. In any event, we ask that you please double check your settings to make sure you've set up your dashboard correctly."
 msgstr ""
 
 msgid "Who can approve?"
@@ -62996,7 +63005,7 @@ msgstr ""
 msgid "You are already impersonating another user"
 msgstr ""
 
-msgid "You are an administrator, which means authorizing access to %{strong_start}%{client_name}%{strong_end} will allow it to interact with GitLab as an administrator as well."
+msgid "You are an administrator, which means authorizing access to %{client_name} will allow it to interact with GitLab as an administrator as well."
 msgstr ""
 
 msgid "You are attempting to delete a file that has been previously updated."
@@ -63599,7 +63608,7 @@ msgstr ""
 msgid "You tried to fork %{link_to_the_project} but it failed for the following reason:"
 msgstr ""
 
-msgid "You will be redirected to %{strong_start}%{domain}%{strong_end} after authorizing."
+msgid "You will be redirected to %{domain} after authorizing."
 msgstr ""
 
 msgid "You will be the author of all events in the activity feed that are the result of an update, like new branches being created or new commits being pushed to existing branches."
