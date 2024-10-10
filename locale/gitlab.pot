@@ -13460,6 +13460,9 @@ msgstr ""
 msgid "CodeSuggestions|Code Suggestions"
 msgstr ""
 
+msgid "CodeSuggestions|Download Report"
+msgstr ""
+
 msgid "CodeSuggestions|Enhance your coding experience with intelligent recommendations. %{linkStart}GitLab Duo%{linkEnd} offers features that use generative AI to suggest code."
 msgstr ""
 
@@ -49518,7 +49521,7 @@ msgstr ""
 msgid "SecurityOrchestration|Enabled"
 msgstr ""
 
-msgid "SecurityOrchestration|Enforce %{linkStart}security policies%{linkEnd} for this group."
+msgid "SecurityOrchestration|Enforce %{linkStart}security policies%{linkEnd} for all projects in this group."
 msgstr ""
 
 msgid "SecurityOrchestration|Enforce %{linkStart}security policies%{linkEnd} for this project."
@@ -55603,6 +55606,9 @@ msgstr ""
 msgid "There was a problem fetching the latest pipeline status."
 msgstr ""
 
+msgid "There was a problem fetching the merge pipeline."
+msgstr ""
+
 msgid "There was a problem fetching the pipeline mini graph."
 msgstr ""
 
@@ -57280,6 +57286,9 @@ msgid "Todos|It's how you always know what to work on next."
 msgstr ""
 
 msgid "Todos|Label priority"
+msgstr ""
+
+msgid "Todos|Leave feedback"
 msgstr ""
 
 msgid "Todos|Mark all as done"
