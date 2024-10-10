@@ -139,17 +139,19 @@ class Projects::BlobController < Projects::ApplicationController
   attr_reader :branch_name
 
   def blob
-    @blob ||= @repository.blob_at(@commit.id, @path)
+    @blob = @repository.blob_at(@commit.id, @path)
+    return redirect_to_project_tree_path unless @blob
 
-    if @blob
-      @blob
-    else
-      if tree = @repository.tree(@commit.id, @path)
-        return redirect_to project_tree_path(@project, File.join(@ref, @path)) if tree.entries.any?
-      end
+    @blob
+  end
+  strong_memoize_attr :blob
 
-      redirect_to_tree_root_for_missing_path(@project, @ref, @path)
+  def redirect_to_project_tree_path
+    if @repository.tree(@commit.id, @path).entries.any?
+      return redirect_to(project_tree_path(@project, File.join(@ref, @path)))
     end
+
+    redirect_to_tree_root_for_missing_path(@project, @ref, @path)
   end
 
   def check_for_ambiguous_ref
@@ -254,7 +256,7 @@ class Projects::BlobController < Projects::ApplicationController
     set_last_commit_sha
 
     json = {
-      id: @blob.id,
+      id: blob.id,
       last_commit_sha: @last_commit_sha,
       path: blob.path,
       name: blob.name,
@@ -273,7 +275,7 @@ class Projects::BlobController < Projects::ApplicationController
       permalink: project_blob_path(project, File.join(@commit.id, @path))
     }
 
-    json.merge!(blob_json(@blob) || {}) unless params[:viewer] == 'none'
+    json.merge!(blob_json(blob) || {}) unless params[:viewer] == 'none'
 
     render json: json
   end
