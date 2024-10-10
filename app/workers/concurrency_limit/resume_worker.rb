@@ -93,6 +93,35 @@ module ConcurrencyLimit
         'Current number of concurrent running jobs.',
         {})
       concurrency_metric.set({ worker: worker.name }, currently_executing)
+
+      return unless Feature.enabled?(:sidekiq_concurrency_limit_metric_counter, Feature.current_request, type: :ops)
+
+      # Use counters for clearer aggregation in grafana.
+      #
+      # Tracking these sizes using a gauge across multiple worker processes would result in
+      # stale values being reported and misreport the actual sizes depending on how the data is
+      # aggregated.
+      if queue_size > 0
+        queue_size_counter = Gitlab::Metrics.counter(:sidekiq_concurrency_limit_queue_jobs_total,
+          'Number of jobs queued by the concurrency limit middleware.'
+        )
+        queue_size_counter.increment({ worker: worker.name }, queue_size)
+      end
+
+      limit = BATCH_SIZE if limit == 0
+      if limit > 0
+        limit_counter = Gitlab::Metrics.counter(:sidekiq_concurrency_limit_max_concurrent_jobs_total,
+          'Max number of concurrent running jobs.'
+        )
+        limit_counter.increment({ worker: worker.name }, limit)
+      end
+
+      return unless currently_executing > 0
+
+      concurrency_counter = Gitlab::Metrics.counter(:sidekiq_concurrency_limit_current_concurrent_jobs_total,
+        'Current number of concurrent running jobs.'
+      )
+      concurrency_counter.increment({ worker: worker.name }, currently_executing)
     end
   end
 end
