@@ -4,6 +4,9 @@ class Route < ApplicationRecord
   include CaseSensitivity
   include Gitlab::SQL::Pattern
   include EachBatch
+  include CellsUniqueness
+
+  cell_cluster_unique_attributes :path
 
   belongs_to :source, polymorphic: true, inverse_of: :route # rubocop:disable Cop/PolymorphicAssociations
   belongs_to :namespace, inverse_of: :namespace_route
