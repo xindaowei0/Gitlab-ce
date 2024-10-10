@@ -2701,6 +2701,21 @@ RETURN NEW;
 END
 $$;
 
+CREATE FUNCTION update_issue_correct_work_item_type_id_where_missing() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+if OLD.correct_work_item_type_id = 0 then
+  SELECT "correct_id"
+  INTO NEW."correct_work_item_type_id"
+  FROM "work_item_types"
+  WHERE "work_item_types"."id" = NEW."work_item_type_id";
+end if;
+RETURN NEW;
+
+END
+$$;
+
 CREATE FUNCTION update_location_from_vulnerability_occurrences() RETURNS trigger
     LANGUAGE plpgsql
     AS $$
@@ -20658,7 +20673,8 @@ CREATE TABLE vulnerability_namespace_historical_statistics (
     unknown integer DEFAULT 0 NOT NULL,
     info integer DEFAULT 0 NOT NULL,
     date date NOT NULL,
-    letter_grade smallint NOT NULL
+    letter_grade smallint NOT NULL,
+    migrating boolean DEFAULT false NOT NULL
 );
 
 CREATE SEQUENCE vulnerability_namespace_historical_statistics_id_seq
@@ -33902,6 +33918,8 @@ CREATE TRIGGER trigger_cac7c0698291 BEFORE INSERT OR UPDATE ON evidences FOR EAC
 CREATE TRIGGER trigger_catalog_resource_sync_event_on_project_update AFTER UPDATE ON projects FOR EACH ROW WHEN ((((old.name)::text IS DISTINCT FROM (new.name)::text) OR (old.description IS DISTINCT FROM new.description) OR (old.visibility_level IS DISTINCT FROM new.visibility_level))) EXECUTE FUNCTION insert_catalog_resource_sync_event();
 
 CREATE TRIGGER trigger_cf646a118cbb BEFORE INSERT OR UPDATE ON milestone_releases FOR EACH ROW EXECUTE FUNCTION trigger_cf646a118cbb();
+
+CREATE TRIGGER trigger_correct_work_item_type_id_on_update_for_all_rows BEFORE UPDATE ON issues FOR EACH ROW EXECUTE FUNCTION update_issue_correct_work_item_type_id_where_missing();
 
 CREATE TRIGGER trigger_correct_work_item_type_id_sync_event_on_issue_update BEFORE INSERT OR UPDATE OF work_item_type_id ON issues FOR EACH ROW EXECUTE FUNCTION update_issue_correct_work_item_type_id_sync_event();
 
