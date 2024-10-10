@@ -75,10 +75,6 @@ export default {
       required: false,
       default: false,
     },
-    columnIndex: {
-      type: Number,
-      required: true,
-    },
   },
   data() {
     return {
@@ -93,7 +89,6 @@ export default {
     };
   },
   apollo: {
-    // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties
     boardList: {
       query: listQuery,
       variables() {
@@ -620,7 +615,7 @@ export default {
 <template>
   <div
     v-show="!list.collapsed"
-    class="board-list-component gl-relative gl-flex gl-h-full gl-min-h-0 gl-flex-col"
+    class="board-list-component gl-relative gl-h-full gl-display-flex gl-flex-direction-column gl-min-h-0"
     data-testid="board-list-cards-area"
   >
     <div
@@ -653,14 +648,13 @@ export default {
       :data-board="list.id"
       :data-board-type="list.listType"
       :class="{
-        'gl-rounded-bl-base gl-rounded-br-base gl-bg-red-50': boardItemsSizeExceedsMax,
+        'gl-bg-red-50 gl-rounded-bottom-left-base gl-rounded-bottom-right-base':
+          boardItemsSizeExceedsMax,
         'gl-overflow-hidden': disableScrollingWhenMutationInProgress,
         'gl-overflow-y-auto': !disableScrollingWhenMutationInProgress,
-        'list-empty': !listItemsCount,
-        'list-collapsed': list.collapsed,
       }"
-      :draggable="canMoveIssue ? '.board-card' : false"
-      class="board-list gl-mb-0 gl-h-full gl-w-full gl-list-none gl-overflow-x-hidden gl-p-3 gl-pt-2"
+      draggable=".board-card"
+      class="board-list gl-w-full gl-h-full gl-list-none gl-mb-0 gl-p-3 gl-pt-0 gl-overflow-x-hidden"
       data-testid="tree-root-wrapper"
       @start="handleDragOnStart"
       @end="handleDragOnEnd"
@@ -672,7 +666,6 @@ export default {
         :index="index"
         :list="list"
         :item="item"
-        :column-index="columnIndex"
         :data-draggable-item-type="$options.draggableItemTypes.card"
         :show-work-item-type-icon="!isEpicBoard"
         @setFilters="$emit('setFilters', $event)"
@@ -696,13 +689,11 @@ export default {
         v-for="(item, index) in afterCutLine"
         ref="issue"
         :key="item.id"
-        :index="index + list.maxIssueCount"
+        :index="index"
         :list="list"
         :item="item"
-        :column-index="columnIndex"
         :data-draggable-item-type="$options.draggableItemTypes.card"
         :show-work-item-type-icon="!isEpicBoard"
-        :list-items-length="boardListItems.length"
         @setFilters="$emit('setFilters', $event)"
       >
         <board-card-move-to-position
@@ -723,7 +714,7 @@ export default {
         <!-- for supporting previous structure with intersection observer -->
         <li
           v-if="showCount"
-          class="board-list-count gl-py-4 gl-text-center gl-text-secondary"
+          class="board-list-count gl-text-center gl-text-secondary gl-py-4"
           data-issue-id="-1"
         >
           <gl-loading-icon

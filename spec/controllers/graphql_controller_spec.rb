@@ -682,35 +682,6 @@ RSpec.describe GraphqlController, feature_category: :integrations do
         expect(GraphiQL::Rails::VERSION).to eq("1.10.0")
       end
     end
-
-    context 'when X_GITLAB_DISABLE_SQL_QUERY_LIMIT is set' do
-      let(:issue_url) { "http://some/issue/url" }
-      let(:limit) { 205 }
-
-      context 'and it specifies a new query limit' do
-        let(:header_value) { "#{limit},#{issue_url}" }
-
-        it 'respects the new query limit' do
-          expect(Gitlab::QueryLimiting).to receive(:disable!).with(issue_url, new_threshold: limit)
-
-          request.env['HTTP_X_GITLAB_DISABLE_SQL_QUERY_LIMIT'] = header_value
-
-          post :execute
-        end
-      end
-
-      context 'and it does not specify a new limit' do
-        let(:header_value) { issue_url }
-
-        it 'disables limit' do
-          expect(Gitlab::QueryLimiting).to receive(:disable!).with(issue_url)
-
-          request.env['HTTP_X_GITLAB_DISABLE_SQL_QUERY_LIMIT'] = header_value
-
-          post :execute
-        end
-      end
-    end
   end
 
   describe 'Admin Mode' do
@@ -813,7 +784,7 @@ RSpec.describe GraphqlController, feature_category: :integrations do
       post :execute, params: { _json: graphql_queries }
 
       expect(controller).to have_received(:append_info_to_payload)
-      expect(log_payload[:exception_object]).to eq(exception)
+      expect(log_payload.dig(:exception_object)).to eq(exception)
     end
   end
 end
