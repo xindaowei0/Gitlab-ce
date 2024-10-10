@@ -377,18 +377,11 @@ To add a secondary contact for your subscription:
    [Customers Portal](https://customers.gitlab.com/customers/sign_in) for the user you want to add.
 1. [Create a ticket with the Support team](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=360000071293). Include any relevant material in your request.
 
-## Compute
+## Compute minutes
 
-Compute is the resource consumed when running [pipelines](../../ci/pipelines/index.md)
-on GitLab instance runners.
-
-Refer to [Compute usage](../../ci/pipelines/compute_minutes.md)
-for more information.
-
-### Purchase additional compute minutes
-
-You can [purchase additional compute minutes](../../ci/pipelines/compute_minutes.md#purchase-additional-compute-minutes)
-for your personal or group namespace. Compute minutes are a **one-time purchase**, so they do not renew.
+[Compute minutes](../../ci/pipelines/compute_minutes.md) is the resource consumed when running
+[CI/CD pipelines](../../ci/index.md) on GitLab instance runners. If you run out of compute minutes,
+you can [purchase additional compute minutes](compute_minutes.md).
 
 ## Add-on subscription for additional Storage
 
