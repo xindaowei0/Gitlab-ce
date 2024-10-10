@@ -153,6 +153,14 @@ export const markdownPreviewPath = ({ fullPath, iid, isGroup = false }) => {
   return `${domain}/${basePath}/-/preview_markdown?target_type=WorkItem&target_id=${iid}`;
 };
 
+// the path for creating a new work item of that type, e.g. /groups/gitlab-org/-/epics/new
+export const newWorkItemPath = ({ fullPath, isGroup = false, workItemTypeName }) => {
+  const domain = gon.relative_url_root || '';
+  const basePath = isGroup ? `groups/${fullPath}` : fullPath;
+  const type = WORK_ITEMS_TYPE_MAP[workItemTypeName]?.routeParamName || 'work_items';
+  return `${domain}/${basePath}/-/${type}/new`;
+};
+
 export const getDisplayReference = (workItemFullPath, workitemReference) => {
   // The reference is replaced by work item fullpath in case the project and group are same.
   // e.g., gitlab-org/gitlab-test#45 will be shown as #45

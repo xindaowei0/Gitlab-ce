@@ -3,7 +3,8 @@ import { GlButton, GlModal, GlDisclosureDropdownItem } from '@gitlab/ui';
 import { visitUrl } from '~/lib/utils/url_utility';
 import { __ } from '~/locale';
 import { setNewWorkItemCache } from '~/work_items/graphql/cache_utils';
-import { isWorkItemItemValidEnum } from '~/work_items/utils';
+import { isMetaClick } from '~/lib/utils/common_utils';
+import { isWorkItemItemValidEnum, newWorkItemPath } from '~/work_items/utils';
 import {
   I18N_NEW_WORK_ITEM_BUTTON_LABEL,
   I18N_WORK_ITEM_CREATED,
@@ -110,17 +111,18 @@ export default {
     },
   },
   computed: {
+    newWorkItemPath() {
+      return newWorkItemPath({
+        fullPath: this.fullPath,
+        isGroup: this.isGroup,
+        workItemTypeName: this.workItemTypeName,
+      });
+    },
     newWorkItemText() {
       return sprintfWorkItem(I18N_NEW_WORK_ITEM_BUTTON_LABEL, this.workItemTypeName);
     },
     workItemCreatedText() {
       return sprintfWorkItem(I18N_WORK_ITEM_CREATED, this.workItemTypeName);
-    },
-    dropdownItem() {
-      return {
-        text: this.newWorkItemText,
-        action: this.showModal,
-      };
     },
   },
   watch: {
@@ -136,7 +138,16 @@ export default {
       this.$emit('hideModal');
       this.isVisible = false;
     },
-    showModal() {
+    // eslint-disable-next-line consistent-return
+    showModal(event) {
+      if (isMetaClick(event)) {
+        // opening in a new tab
+        return false;
+      }
+
+      // don't follow the link for normal clicks - open in modal
+      event.preventDefault();
+
       this.isVisible = true;
     },
     handleCreated(workItem) {
@@ -174,12 +185,21 @@ export default {
 <template>
   <div>
     <template v-if="!hideButton">
-      <gl-disclosure-dropdown-item v-if="asDropdownItem" :item="dropdownItem" />
+      <!-- overriding default slow because using item.action doesn't pass the click event, so can't prevent href nav -->
+      <gl-disclosure-dropdown-item v-if="asDropdownItem">
+        <!-- using an a instead of gl-link to prevent unwanted underline style when active -->
+        <template #default
+          ><a class="gl-new-dropdown-item-content" :href="newWorkItemPath" @click="showModal"
+            ><span class="gl-new-dropdown-item-text-wrapper">{{ newWorkItemText }}</span></a
+          ></template
+        >
+      </gl-disclosure-dropdown-item>
       <gl-button
         v-else
         category="primary"
         variant="confirm"
         data-testid="new-epic-button"
+        href="newWorkItemPath"
         @click="showModal"
         >{{ newWorkItemText }}
       </gl-button>

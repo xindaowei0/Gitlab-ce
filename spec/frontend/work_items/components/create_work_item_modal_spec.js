@@ -100,16 +100,32 @@ describe('CreateWorkItemModal', () => {
   });
 
   describe('default trigger', () => {
-    it('opens modal on trigger click', async () => {
+    it('opens modal and prevents following link on click', async () => {
       createComponent();
 
       await waitForPromises();
 
-      findTrigger().vm.$emit('click');
+      const mockEvent = { preventDefault: jest.fn() };
+      findTrigger().vm.$emit('click', mockEvent);
 
       await nextTick();
 
       expect(findModal().props('visible')).toBe(true);
+      expect(mockEvent.preventDefault).toHaveBeenCalled();
+    });
+
+    it('does not open modal or prevent link default on ctrl+click', async () => {
+      createComponent();
+
+      await waitForPromises();
+
+      const mockEvent = { preventDefault: jest.fn(), ctrlKey: true };
+      findTrigger().vm.$emit('click', mockEvent);
+
+      await nextTick();
+
+      expect(findModal().props('visible')).toBe(false);
+      expect(mockEvent.preventDefault).not.toHaveBeenCalled();
     });
 
     it('does not render when hideButton=true', () => {
