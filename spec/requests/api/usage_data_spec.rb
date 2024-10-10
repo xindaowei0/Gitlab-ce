@@ -442,18 +442,33 @@ RSpec.describe API::UsageData, feature_category: :service_ping do
 
   describe 'GET /usage_data/metric_definitions' do
     let(:endpoint) { '/usage_data/metric_definitions' }
+    let(:include_paths) { false }
     let(:metric_yaml) do
       { 'key_path' => 'counter.category.event', 'description' => 'Metric description' }.to_yaml
     end
 
     context 'without authentication' do
       it 'returns a YAML file', :aggregate_failures do
-        allow(Gitlab::Usage::MetricDefinition).to receive(:dump_metrics_yaml).and_return(metric_yaml)
+        allow(Gitlab::Usage::MetricDefinition).to(
+          receive(:dump_metrics_yaml).with(include_paths: include_paths).and_return(metric_yaml)
+        )
 
-        get api(endpoint)
+        get(api(endpoint), params: { include_paths: include_paths })
 
         expect(response).to have_gitlab_http_status(:ok)
         expect(response.media_type).to eq('application/yaml')
+        expect(response.body).to eq(metric_yaml)
+      end
+    end
+
+    context "without include_paths passed" do
+      it 'uses false include_paths by default', :aggregate_failures do
+        allow(Gitlab::Usage::MetricDefinition).to(
+          receive(:dump_metrics_yaml).with(include_paths: false).and_return(metric_yaml)
+        )
+
+        get(api(endpoint))
+
         expect(response.body).to eq(metric_yaml)
       end
     end

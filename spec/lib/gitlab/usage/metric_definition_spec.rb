@@ -500,6 +500,7 @@ RSpec.describe Gitlab::Usage::MetricDefinition, feature_category: :service_ping 
   end
 
   describe 'dump_metrics_yaml' do
+    let(:include_paths) { false }
     let(:other_attributes) do
       {
         description: 'Test metric definition',
@@ -528,6 +529,9 @@ RSpec.describe Gitlab::Usage::MetricDefinition, feature_category: :service_ping 
           File.join(metric2, '**', '*.yml')
         ]
       )
+
+      write_metric(metric1, path, yaml_content)
+      write_metric(metric2, other_path, other_yaml_content)
     end
 
     after do
@@ -535,13 +539,29 @@ RSpec.describe Gitlab::Usage::MetricDefinition, feature_category: :service_ping 
       FileUtils.rm_rf(metric2)
     end
 
-    subject { described_class.dump_metrics_yaml }
+    subject { described_class.dump_metrics_yaml(include_paths: include_paths) }
 
     it 'returns a YAML with both metrics in a sequence' do
-      write_metric(metric1, path, yaml_content)
-      write_metric(metric2, other_path, other_yaml_content)
-
       is_expected.to eq([attributes, other_attributes].map(&:deep_stringify_keys).to_yaml)
+    end
+
+    context "with true include_paths" do
+      let(:include_paths) { true }
+
+      it 'returns a YAML including filepaths' do
+        metrics = YAML.safe_load(subject)
+        [
+          [path, attributes],
+          [other_path, other_attributes]
+        ].each_with_index do |setup, index|
+          file_path, attrs = setup
+          serialized_metric = metrics[index]
+
+          expect(serialized_metric).to include(attrs.deep_stringify_keys)
+          expect(serialized_metric.keys - attrs.keys.map(&:to_s)).to eq ['path']
+          expect(serialized_metric['path']).to end_with(file_path)
+        end
+      end
     end
   end
 end
