@@ -1,13 +1,18 @@
 <script>
-import { GlButton, GlBadge } from '@gitlab/ui';
+import { GlBadge } from '@gitlab/ui';
+import CrudComponent from '~/vue_shared/components/crud_component.vue';
 import { __, sprintf } from '~/locale';
 
 export default {
   components: {
-    GlButton,
     GlBadge,
+    CrudComponent,
   },
   props: {
+    id: {
+      type: String,
+      required: true,
+    },
     title: {
       type: String,
       required: true,
@@ -29,18 +34,35 @@ export default {
     };
   },
   computed: {
-    toggleButtonIcon() {
-      return this.open ? 'chevron-down' : 'chevron-right';
-    },
     toggleButtonLabel() {
       return sprintf(
-        this.open
+        this.hasCount
           ? __('Collapse %{section} merge requests')
           : __('Expand %{section} merge requests'),
         {
           section: this.title.toLowerCase(),
         },
       );
+    },
+    emptyStateMessage() {
+      switch (this.id) {
+        case 'returned_to_you':
+          return __('There are currently no Merge requests returned to you 🎉.');
+        case 'reviews_requested':
+          return __('There are currently no Merge requests reviews requested.');
+        case 'assigned_to_you':
+          return __('There are currently no Merge requests assigned to you.');
+        case 'waikting_for_others':
+          return __('There are currently no Merge requests waiting for others.');
+        case 'approved_by_you':
+          return __('There are currently no Merge requests approved by you.');
+        case 'approved_by_others':
+          return __('There are currently no Merge requests approved by others.');
+        case 'merged_recently':
+          return __('There are no recently merged Merge requests.');
+        default:
+          return __('No Merge requests match this filter.');
+      }
     },
   },
   watch: {
@@ -51,42 +73,25 @@ export default {
       immediate: true,
     },
   },
-  methods: {
-    toggleOpen() {
-      this.open = !this.open;
-    },
-  },
 };
 </script>
 
 <template>
-  <div>
-    <section class="gl-border gl-rounded-base">
-      <header
-        :class="{ 'gl-rounded-base': !open }"
-        class="gl-rounded-tl-base gl-rounded-tr-base gl-bg-gray-10 gl-px-5 gl-py-4"
-      >
-        <h5 class="gl-m-0">
-          <gl-button
-            :icon="toggleButtonIcon"
-            size="small"
-            category="tertiary"
-            class="gl-mr-2"
-            :aria-label="toggleButtonLabel"
-            :disabled="count === 0"
-            data-testid="section-toggle-button"
-            @click="toggleOpen"
-          />
-          {{ title }}
-          <gl-badge v-if="!loading || count" class="gl-ml-1" variant="neutral" size="sm">{{
-            count
-          }}</gl-badge>
-        </h5>
-      </header>
-      <div v-if="open" data-testid="section-content">
-        <slot></slot>
-      </div>
-    </section>
-    <slot v-if="open" name="pagination"></slot>
-  </div>
+  <crud-component :is-loading="loading" is-collapsible :toggle-aria-label="toggleButtonLabel">
+    <template #title>
+      {{ title }}
+      <gl-badge v-if="!loading || count" variant="neutral" size="sm">{{ count }}</gl-badge>
+    </template>
+
+    <template v-if="open" #default>
+      <slot></slot>
+    </template>
+    <template v-else #empty>
+      {{ emptyStateMessage }}
+    </template>
+
+    <template v-if="open" #pagination>
+      <slot name="pagination"></slot>
+    </template>
+  </crud-component>
 </template>

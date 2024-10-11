@@ -371,6 +371,7 @@ module MergeRequestsHelper
           key: '',
           lists: [
             {
+              id: 'returned_to_you',
               title: _('Returned to you'),
               query: 'assignedMergeRequests',
               variables: {
@@ -378,6 +379,7 @@ module MergeRequestsHelper
               }
             },
             {
+              id: 'reviews_requested',
               title: _('Reviews requested'),
               query: 'reviewRequestedMergeRequests',
               variables: {
@@ -385,6 +387,7 @@ module MergeRequestsHelper
               }
             },
             {
+              id: 'assigned_to_you',
               title: _('Assigned to you'),
               query: 'assignedMergeRequests',
               variables: {
@@ -398,6 +401,7 @@ module MergeRequestsHelper
           key: 'following',
           lists: [
             {
+              id: 'waikting_for_others',
               title: _('Waiting for others'),
               query: 'assigneeOrReviewerMergeRequests',
               variables: {
@@ -406,6 +410,7 @@ module MergeRequestsHelper
               }
             },
             {
+              id: 'approved_by_you',
               title: _('Approved by you'),
               query: 'reviewRequestedMergeRequests',
               variables: {
@@ -413,6 +418,7 @@ module MergeRequestsHelper
               }
             },
             {
+              id: 'approved_by_others',
               title: _('Approved by others'),
               query: 'assignedMergeRequests',
               variables: {
@@ -420,6 +426,7 @@ module MergeRequestsHelper
               }
             },
             {
+              id: 'merged_recently',
               title: _('Merged recently'),
               query: 'assigneeOrReviewerMergeRequests',
               variables: {

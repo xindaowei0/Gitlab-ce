@@ -53,10 +53,15 @@ export default {
           :key="`list_${i}`"
           :query="list.query"
           :variables="list.variables"
-          :class="{ 'gl-mb-4': i !== tab.lists.length - 1 }"
+          :class="{ '!gl-mt-3': i === 0 }"
         >
           <template #default="{ mergeRequests, count, hasNextPage, loadMore, loading, error }">
-            <collapsible-section :count="count" :loading="loading || error" :title="list.title">
+            <collapsible-section
+              :id="list.id"
+              :count="count"
+              :loading="loading || error"
+              :title="list.title"
+            >
               <div>
                 <div class="gl-overflow-x-auto">
                   <table class="gl-w-full">
