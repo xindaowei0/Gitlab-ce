@@ -6,4 +6,4 @@ rollout_issue_url:
 milestone: '17.1'
 group: group::product planning
 type: wip
-default_enabled: false
+default_enabled: true
