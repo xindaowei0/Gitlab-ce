@@ -737,7 +737,7 @@ GEM
       mime-types
       net-http-persistent (~> 4.0)
       nokogiri (~> 1, >= 1.10.8)
-    gitlab-glfm-markdown (0.0.21)
+    gitlab-glfm-markdown (0.0.20)
       rb_sys (= 0.9.94)
     gitlab-kas-grpc (17.4.0.pre.rc1)
       grpc (~> 1.0)
@@ -919,7 +919,7 @@ GEM
       faraday (~> 2.0)
       graphql-client
     graphlyte (1.0.0)
-    graphql (2.3.17)
+    graphql (2.3.16)
       base64
       fiber-storage
     graphql-client (0.23.0)
@@ -1429,7 +1429,7 @@ GEM
     prime (0.1.2)
       forwardable
       singleton
-    prism (1.1.0)
+    prism (0.29.0)
     proc_to_ast (0.1.0)
       coderay
       parser
@@ -1659,15 +1659,15 @@ GEM
     ruby-fogbugz (0.3.0)
       crack (~> 0.4)
       multipart-post (~> 2.0)
-    ruby-lsp (0.19.1)
+    ruby-lsp (0.17.15)
       language_server-protocol (~> 3.17.0)
-      prism (>= 1.1, < 2.0)
+      prism (>= 0.29.0, < 0.31)
       rbs (>= 3, < 4)
       sorbet-runtime (>= 0.5.10782)
-    ruby-lsp-rails (0.3.17)
-      ruby-lsp (>= 0.19.0, < 0.20.0)
-    ruby-lsp-rspec (0.1.15)
-      ruby-lsp (~> 0.19.0)
+    ruby-lsp-rails (0.3.15)
+      ruby-lsp (>= 0.17.12, < 0.18.0)
+    ruby-lsp-rspec (0.1.12)
+      ruby-lsp (~> 0.17.0)
     ruby-magic (0.6.0)
       mini_portile2 (~> 2.8)
     ruby-openai (3.7.0)
@@ -2068,7 +2068,7 @@ DEPENDENCIES
   gitlab-duo-workflow-service-client (~> 0.1)!
   gitlab-experiment (~> 0.9.1)
   gitlab-fog-azure-rm (~> 2.1.0)
-  gitlab-glfm-markdown (~> 0.0.21)
+  gitlab-glfm-markdown (~> 0.0.20)
   gitlab-housekeeper!
   gitlab-http!
   gitlab-kas-grpc (~> 17.4.0.pre.rc1)
@@ -2265,7 +2265,7 @@ DEPENDENCIES
   rspec_profiling (~> 0.0.9)
   rubocop
   ruby-fogbugz (~> 0.3.0)
-  ruby-lsp (~> 0.19.0)
+  ruby-lsp (~> 0.17.0)
   ruby-lsp-rails (~> 0.3.6)
   ruby-lsp-rspec (~> 0.1.10)
   ruby-magic (~> 0.6)
