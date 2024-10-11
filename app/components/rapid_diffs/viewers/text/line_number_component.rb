@@ -22,7 +22,17 @@ module RapidDiffs
           @diff_file.line_code(@line)
         end
 
+        def change_type
+          return unless @line
+
+          return 'added' if @line.added?
+
+          'removed' if @line.removed?
+        end
+
         def visible?
+          return false unless @line
+
           case @position
           when :old then !@line.added?
           when :new then !@line.removed?

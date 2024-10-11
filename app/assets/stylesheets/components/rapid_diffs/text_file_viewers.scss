@@ -1,0 +1,137 @@
+@use 'highlight/common';
+
+.rd-text-view-root {
+  font-family: $monospace-font;
+  line-height: $code-line-height;
+  font-size: $code-font-size;
+}
+
+.rd-text-view-root,
+.rd-text-view-content {
+  display: block;
+}
+
+.rd-text-match,
+.rd-text-lines {
+  display: grid;
+}
+
+.rd-text-match {
+  border-top: 1px solid var(--rd-text-match-border-color, $gray-100);
+  border-bottom: 1px solid var(--rd-text-match-border-color, $gray-100);
+  background-color: var(--rd-text-match-background-color, $gray-50);
+  color: var(--rd-text-match-color, $gray-400);
+
+  &:first-child {
+    border-top: 0;
+  }
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.rd-text-match-parallel,
+.rd-text-lines-parallel, {
+  grid-template-columns: 50px 1fr 50px 1fr;
+}
+
+// Select text only within one side of the parallel diff
+.rd-diff-file:has([data-position=new]:where(:active, :focus)) [data-position=old],
+.rd-diff-file:has([data-position=old]:where(:active, :focus)) [data-position=new], {
+  user-select: none;
+}
+
+.rd-text-match-inline {
+  grid-template-columns: 100px 1fr;
+}
+
+.rd-text-lines-inline {
+  grid-template-columns: 50px 50px 1fr;
+}
+
+.rd-text-match-buttons {
+  display: grid;
+  grid-auto-flow: row;
+  padding: 0;
+}
+
+.rd-expand-lines-button {
+  @include common.diff-expansion($gray-100, $gray-700, $gray-200, $gray-800);
+
+  display: block;
+  border: 0;
+
+  background-color: var(--rd-expand-lines-button-background-color, $gray-100);
+  color: var(--rd-expand-lines-button-color, $gray-700);
+
+  &:hover,
+  &:focus {
+    background-color: var(--rd-expand-lines-button-hover-background-color, $gray-200);
+    color: var(--rd-expand-lines-button-hover-color, $gray-800);
+  }
+}
+
+.rd-line-number {
+  padding: 0 10px 0 5px;
+  text-align: right;
+  background-color: var(--rd-line-number-background-color, $gray-10);
+}
+
+.rd-line-number-adjacent {
+  border-right: 1px solid var(--rd-line-number-adjacent-border-color, rgba(0, 0, 0, 0.1));
+}
+
+.rd-line-link {
+  display: block;
+  color: var(--rd-line-link-color, $gray-400);
+}
+
+.rd-line-link::before {
+  content: attr(data-line-number);
+}
+
+.rd-line-content,
+.rd-text-match-content {
+  padding: 0 1.5em;
+  word-break: break-all;
+}
+
+.rd-line-content {
+  white-space: break-spaces;
+}
+
+.rd-text-match-content {
+  align-self: center;
+}
+
+.rd-line-number[data-change=removed] {
+  background-color: var(--rd-line-number-removed-background-color, $line-number-old);
+}
+
+.rd-line-number[data-change=added] {
+  background-color: var(--rd-line-number-added-background-color, $line-number-new);
+}
+
+.rd-line-content::before {
+  position: absolute;
+  margin-left: -14px;
+}
+
+.rd-line-content[data-change=removed] {
+  background-color: var(--rd-line-content-removed-background-color, $line-removed);
+}
+
+.rd-line-content[data-change=removed]::before {
+  content: "-";
+  color: var(--rd-line-content-removed-pseudo-color, scale-color($line-number-old, $red: -30%, $green: -30%, $blue: -30%));
+}
+
+.rd-line-content[data-change=added] {
+  background-color: var(--rd-line-content-added-background-color, $line-added);
+}
+
+.rd-line-content[data-change=added]::before {
+  content: "+";
+  color: var(--rd-line-content-added-pseudo-color, scale-color($line-number-new, $red: -30%, $green: -30%, $blue: -30%));
+}
