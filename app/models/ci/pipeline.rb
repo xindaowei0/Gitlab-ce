@@ -40,6 +40,8 @@ module Ci
 
     sha_attribute :source_sha
     sha_attribute :target_sha
+
+    query_constraints :id, :partition_id
     partitionable scope: ->(pipeline) { Ci::Pipeline.current_partition_value(pipeline.project) }
     # Ci::CreatePipelineService returns Ci::Pipeline so this is the only place
     # where we can pass additional information from the service. This accessor
@@ -128,10 +130,12 @@ module Ci
       inverse_of: :auto_canceled_by
     has_many :auto_canceled_jobs, class_name: 'CommitStatus', foreign_key: :auto_canceled_by_id,
       inverse_of: :auto_canceled_by
-    has_many :sourced_pipelines, class_name: 'Ci::Sources::Pipeline', foreign_key: :source_pipeline_id,
-      inverse_of: :source_pipeline
 
-    has_one :source_pipeline, class_name: 'Ci::Sources::Pipeline', inverse_of: :pipeline
+    has_many :sourced_pipelines, ->(pipeline) { in_partition(pipeline) }, class_name: 'Ci::Sources::Pipeline', foreign_key: :source_pipeline_id,
+      partition_foreign_key: :partition_id,
+      inverse_of: :source_pipeline
+    has_one :source_pipeline, ->(pipeline) { in_partition(pipeline) }, class_name: 'Ci::Sources::Pipeline', partition_foreign_key: :partition_id,
+      inverse_of: :pipeline
 
     has_one :chat_data, class_name: 'Ci::PipelineChatData'
 

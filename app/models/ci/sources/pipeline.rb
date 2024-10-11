@@ -9,14 +9,24 @@ module Ci
       self.table_name = "ci_sources_pipelines"
 
       belongs_to :project, class_name: "::Project"
-      belongs_to :pipeline, class_name: "Ci::Pipeline", inverse_of: :source_pipeline
-      belongs_to :build, class_name: 'Ci::Build', foreign_key: :source_job_id, inverse_of: :sourced_pipelines
+      belongs_to :pipeline, class_name: "Ci::Pipeline", inverse_of: :source_pipeline,
+        partition_foreign_key: :partition_id
+      belongs_to :build, class_name: 'Ci::Build', inverse_of: :sourced_pipelines,
+        foreign_key: :source_job_id,
+        partition_foreign_key: :partition_id
 
       belongs_to :source_project, class_name: "::Project", foreign_key: :source_project_id
-      belongs_to :source_job, class_name: "CommitStatus", foreign_key: :source_job_id
-      belongs_to :source_bridge, class_name: "Ci::Bridge", foreign_key: :source_job_id
-      belongs_to :source_pipeline, class_name: "Ci::Pipeline", foreign_key: :source_pipeline_id
+      belongs_to :source_job, ->(pipeline) { in_partition(pipeline) }, class_name: "CommitStatus",
+        foreign_key: :source_job_id,
+        partition_foreign_key: :partition_id
+      belongs_to :source_bridge, ->(pipeline) { in_partition(pipeline) }, class_name: "Ci::Bridge",
+        foreign_key: :source_job_id,
+        partition_foreign_key: :partition_id
+      belongs_to :source_pipeline, ->(pipeline) { in_partition(pipeline) }, class_name: "Ci::Pipeline",
+        foreign_key: :source_pipeline_id,
+        partition_foreign_key: :partition_id
 
+      query_constraints :id, :partition_id
       partitionable scope: :pipeline
 
       before_validation :set_source_partition_id, on: :create
