@@ -481,12 +481,40 @@ function define_trigger_branch_in_build_env() {
 
 function log_disk_usage() {
   local collapsed="${1:-true}"
-  section_start "log_disk_usage" "Disk usage" "${collapsed}"
+  local exit_on_low_space="${2:-false}"
+  local space_threshold_in_mb=2048000000000000000
 
+  available_space=$(df -h | awk 'NR==2 {print $4}') # value at the 2nd row 4th column of the df -h output
+
+  echo "Total available disk space is ${available_space}"
+
+  section_start "log_disk_usage" "Disk usage detail" "${collapsed}"
   echo -e "df -h"
   df -h
 
   echo -e "du -h -d 1"
   du -h -d 1
   section_end "log_disk_usage"
+
+  if [[ "$exit_on_low_space" = "true" ]]; then
+    # Convert available space to a numeric value in MB
+    if [[ "$available_space" == *G* ]]; then
+      available_space_mb=$(echo $available_space | sed 's/G//' | awk '{print $1 * 1024}')
+    elif [[ "$avail_space" == *M* ]]; then
+      available_space_mb=$(echo $available_space | sed 's/M//' | awk '{print $1}')
+    else
+      available_space_mb=space_threshold_in_mb
+    fi
+
+    # Check if available space is less than 2GB (2048 MB)
+    if (( $(echo "$available_space_mb < $space_threshold_in_mb" | bc -l) )); then
+      echo "********************************************************************"
+      echo "This job requires a minimum of ${space_threshold_in_mb}MB available disk space."
+      echo "The runner only has ${available_space_mb}MB space available."
+      echo "Existing now in anticipation of a 'no space left on device' error."
+      echo "If this problem persists, please contact #g_hosted_runners team."
+      echo "********************************************************************"
+      exit 111
+    fi
+  fi
 }
