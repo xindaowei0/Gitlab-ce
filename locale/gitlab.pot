@@ -636,6 +636,9 @@ msgstr[1] ""
 msgid "%{chartTitle} no data series"
 msgstr ""
 
+msgid "%{client_name} is requesting access to your account on %{title}."
+msgstr ""
+
 msgid "%{codeStart}$%{codeEnd} will be treated as the start of a reference to another variable."
 msgstr ""
 
@@ -1359,9 +1362,6 @@ msgid "%{strong_start}%{branch_count}%{strong_end} Branch"
 msgid_plural "%{strong_start}%{branch_count}%{strong_end} Branches"
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "%{strong_start}%{client_name}%{strong_end} is requesting access to your account on %{title}."
-msgstr ""
 
 msgid "%{strong_start}%{commit_count}%{strong_end} Commit"
 msgid_plural "%{strong_start}%{commit_count}%{strong_end} Commits"
@@ -2937,6 +2937,27 @@ msgstr ""
 msgid "Account: %{account}"
 msgstr ""
 
+msgid "AccountValidation|Fix your pipelines by validating your account"
+msgstr ""
+
+msgid "AccountValidation|I'll bring my own runners"
+msgstr ""
+
+msgid "AccountValidation|In order to use free compute minutes on shared runners, you'll need to validate your account using one of our verification options. If you prefer not to, you can run pipelines by bringing your own runners and disabling shared runners for your project."
+msgstr ""
+
+msgid "AccountValidation|Learn more."
+msgstr ""
+
+msgid "AccountValidation|Looks like you'll need to validate your account to use free compute minutes"
+msgstr ""
+
+msgid "AccountValidation|Validate your account"
+msgstr ""
+
+msgid "AccountValidation|Verification is required to discourage and reduce the abuse on GitLab infrastructure. If you verify with a credit or debit card, %{strong_start}GitLab will not charge your card, it will only be used for validation.%{strong_end} %{learn_more_link}"
+msgstr ""
+
 msgid "Achievements"
 msgstr ""
 
@@ -3932,9 +3953,6 @@ msgstr ""
 msgid "AdminSelfHostedModels|Manage AI models that can be used for GitLab AI features."
 msgstr ""
 
-msgid "AdminSelfHostedModels|Manage GitLab Duo by configuring and assigning self-hosted models to AI-powered features"
-msgstr ""
-
 msgid "AdminSelfHostedModels|Model"
 msgstr ""
 
@@ -3993,9 +4011,6 @@ msgid "AdminSelfHostedModels|Specify the URL endpoint where your self-hosted mod
 msgstr ""
 
 msgid "AdminSelfHostedModels|Successfully updated %{mainFeature} / %{title}"
-msgstr ""
-
-msgid "AdminSelfHostedModels|The self-hosted model was successfully %{action}."
 msgstr ""
 
 msgid "AdminSelfHostedModels|There was an error saving the self-hosted model. Please try again."
@@ -4928,6 +4943,9 @@ msgstr ""
 msgid "Administrators are not permitted to connect applications with these scopes: %{code_open}api%{code_close}, %{code_open}read_api%{code_close}, %{code_open}read_repository%{code_close}, %{code_open}write_repository%{code_close}, %{code_open}write_registry%{code_close}, %{code_open}read_registry%{code_close}, and %{code_open}sudo%{code_close}. To permit this, change the %{code_open}disable_admin_oauth_scopes%{code_close} setting using the API."
 msgstr ""
 
+msgid "Admin|AI-powered features"
+msgstr ""
+
 msgid "Admin|Abuse reports"
 msgstr ""
 
@@ -4953,6 +4971,9 @@ msgid "Admin|Credentials"
 msgstr ""
 
 msgid "Admin|Deploy keys"
+msgstr ""
+
+msgid "Admin|Features"
 msgstr ""
 
 msgid "Admin|Geo"
@@ -5141,15 +5162,6 @@ msgstr ""
 msgid "AiImpactAnalytics|Value can't be calculated due to insufficient data."
 msgstr ""
 
-msgid "AiPowered|AI models"
-msgstr ""
-
-msgid "AiPowered|Allow use of self-hosted models"
-msgstr ""
-
-msgid "AiPowered|By enabling self-hosted models, you agree to the %{linkStart}GitLab Testing Agreement%{linkEnd}. Please note that this action cannot be reversed."
-msgstr ""
-
 msgid "AiPowered|Configure AI-powered GitLab Duo features. %{linkStart}Which features?%{linkEnd}"
 msgstr ""
 
@@ -5217,9 +5229,6 @@ msgid "AiPowered|When you save, GitLab Duo will be turned for all groups, subgro
 msgstr ""
 
 msgid "AiPowered|When you save, GitLab Duo will be turned off for all groups, subgroups, and projects."
-msgstr ""
-
-msgid "AiPowered|You have enabled self-hosted models and agreed to the %{linkStart}GitLab Testing Agreement%{linkEnd}. Please note that this action cannot be reversed."
 msgstr ""
 
 msgid "Akismet"
@@ -5755,9 +5764,6 @@ msgid "Allow secret push protection"
 msgstr ""
 
 msgid "Allow this key to push to this repository"
-msgstr ""
-
-msgid "Allow top-level group owners to create Service accounts."
 msgstr ""
 
 msgid "Allow use of licensed EE features"
@@ -13439,9 +13445,6 @@ msgstr ""
 msgid "CodeSuggestions|Code Suggestions"
 msgstr ""
 
-msgid "CodeSuggestions|Download Report"
-msgstr ""
-
 msgid "CodeSuggestions|Enhance your coding experience with intelligent recommendations. %{linkStart}GitLab Duo%{linkEnd} offers features that use generative AI to suggest code."
 msgstr ""
 
@@ -13449,6 +13452,9 @@ msgid "CodeSuggestions|Get started with GitLab Duo Pro today to boost your effic
 msgstr ""
 
 msgid "CodeSuggestions|Get started with these Duo Pro features:"
+msgstr ""
+
+msgid "CodeSuggestions|GitLab Duo"
 msgstr ""
 
 msgid "CodeSuggestions|GitLab Duo Enterprise"
@@ -13472,7 +13478,7 @@ msgstr ""
 msgid "CodeSuggestions|Manage seat assignments for %{addOnName} or run a health check to identify problems."
 msgstr ""
 
-msgid "CodeSuggestions|Manage seat assignments for %{addOnName} within your group."
+msgid "CodeSuggestions|Manage seat assignments for %{addOnName}."
 msgstr ""
 
 msgid "CodeSuggestions|No health problems detected"
@@ -19820,9 +19826,6 @@ msgstr ""
 msgid "Disable group runners"
 msgstr ""
 
-msgid "Disable password authentication for users with an SSO identity"
-msgstr ""
-
 msgid "Disable personal access tokens"
 msgstr ""
 
@@ -19925,10 +19928,18 @@ msgstr ""
 msgid "Dismiss"
 msgstr ""
 
+msgid "Dismiss %d selected vulnerability as"
+msgid_plural "Dismiss %d selected vulnerabilities as"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "Dismiss Alert"
 msgstr ""
 
 msgid "Dismiss merge request promotion"
+msgstr ""
+
+msgid "Dismiss selected"
 msgstr ""
 
 msgid "Dismiss trial promotion"
@@ -20252,9 +20263,6 @@ msgid "DuoChat|How to use GitLab"
 msgstr ""
 
 msgid "DuoChat|Included references"
-msgstr ""
-
-msgid "DuoChat|Learn what Duo Chat can do."
 msgstr ""
 
 msgid "DuoChat|No results found"
@@ -21175,9 +21183,6 @@ msgid "Engine"
 msgstr ""
 
 msgid "Enhance security by storing service account keys in secret managers - learn more about %{docLinkStart}secret management with GitLab%{docLinkEnd}"
-msgstr ""
-
-msgid "Ensure users with SSO identities cannot sign in with password even when password authentication is enabled."
 msgstr ""
 
 msgid "Ensure your %{linkStart}environment is part of the deploy stage%{linkEnd} of your CI pipeline to track deployments to your cluster."
@@ -23099,6 +23104,9 @@ msgstr ""
 msgid "Failure"
 msgstr ""
 
+msgid "False positive"
+msgstr ""
+
 msgid "Fast timeout"
 msgstr ""
 
@@ -23115,9 +23123,6 @@ msgid "Feature Flags"
 msgstr ""
 
 msgid "Feature disabled"
-msgstr ""
-
-msgid "Feature flag"
 msgstr ""
 
 msgid "Feature flag status"
@@ -23626,9 +23631,6 @@ msgid "Followed Users' Activity"
 msgstr ""
 
 msgid "Followed users"
-msgstr ""
-
-msgid "Following"
 msgstr ""
 
 msgid "Following tags don't exist"
@@ -28439,6 +28441,9 @@ msgstr ""
 msgid "In use"
 msgstr ""
 
+msgid "InProductMarketing|%{strong_start}GitLab Inc.%{strong_end} 268 Bush Street, #350, San Francisco, CA 94104, USA"
+msgstr ""
+
 msgid "InProductMarketing|%{upper_start}Free 30-day trial%{upper_end} %{lower_start}GitLab Ultimate%{lower_end}"
 msgstr ""
 
@@ -28446,6 +28451,9 @@ msgid "InProductMarketing|%{upper_start}Free 60-day trial%{upper_end} %{lower_st
 msgstr ""
 
 msgid "InProductMarketing|Accelerate your digital transformation"
+msgstr ""
+
+msgid "InProductMarketing|Blog"
 msgstr ""
 
 msgid "InProductMarketing|Boost efficiency and collaboration"
@@ -28466,10 +28474,19 @@ msgstr ""
 msgid "InProductMarketing|Ensure compliance"
 msgstr ""
 
+msgid "InProductMarketing|Facebook"
+msgstr ""
+
 msgid "InProductMarketing|Free guest users"
 msgstr ""
 
 msgid "InProductMarketing|GitLab Duo Enterprise: AI across the software development lifecycle"
+msgstr ""
+
+msgid "InProductMarketing|If you don't want to receive marketing emails directly from GitLab, %{marketing_preference_link}."
+msgstr ""
+
+msgid "InProductMarketing|If you no longer wish to receive marketing emails from us,"
 msgstr ""
 
 msgid "InProductMarketing|Improve collaboration and visibility"
@@ -28499,10 +28516,28 @@ msgstr ""
 msgid "InProductMarketing|Team members collaborating"
 msgstr ""
 
+msgid "InProductMarketing|To opt out of these onboarding emails, %{unsubscribe_link}."
+msgstr ""
+
 msgid "InProductMarketing|Trusted by"
 msgstr ""
 
+msgid "InProductMarketing|Twitter"
+msgstr ""
+
 msgid "InProductMarketing|Want to host GitLab on your servers?"
+msgstr ""
+
+msgid "InProductMarketing|YouTube"
+msgstr ""
+
+msgid "InProductMarketing|go to about.gitlab.com"
+msgstr ""
+
+msgid "InProductMarketing|unsubscribe"
+msgstr ""
+
+msgid "InProductMarketing|you may %{unsubscribe_link} at any time."
 msgstr ""
 
 msgid "Inactive"
@@ -32711,7 +32746,7 @@ msgstr ""
 msgid "Make sure you save it - you won't be able to access it again."
 msgstr ""
 
-msgid "Make sure you trust %{strong_start}%{client_name}%{strong_end} before authorizing."
+msgid "Make sure you trust %{client_name} before authorizing."
 msgstr ""
 
 msgid "Makes this %{type} confidential."
@@ -33776,9 +33811,6 @@ msgstr ""
 msgid "Members|Role change request was sent to the administrator."
 msgstr ""
 
-msgid "Members|Role promotions must be approved by an administrator. This setting can be changed in the Admin area. %{linkStart}Learn more%{linkEnd}."
-msgstr ""
-
 msgid "Members|Role updated successfully."
 msgstr ""
 
@@ -33995,9 +34027,6 @@ msgid "MergeChecks|This setting is configured in group %{groupName} and can only
 msgstr ""
 
 msgid "MergeChecks|View locked files"
-msgstr ""
-
-msgid "MergeChecks|View policies"
 msgstr ""
 
 msgid "MergeConflict|Commit to source branch"
@@ -35045,6 +35074,9 @@ msgid "MlModelRegistry|User canceled upload."
 msgstr ""
 
 msgid "MlModelRegistry|Using the MLflow client"
+msgstr ""
+
+msgid "MlModelRegistry|Version candidates"
 msgstr ""
 
 msgid "MlModelRegistry|Version description"
@@ -38064,6 +38096,9 @@ msgstr ""
 msgid "Open Selection"
 msgstr ""
 
+msgid "Open action menu"
+msgstr ""
+
 msgid "Open color picker"
 msgstr ""
 
@@ -38993,6 +39028,9 @@ msgstr ""
 msgid "PackageRegistry|Other versions"
 msgstr ""
 
+msgid "PackageRegistry|Package Registry"
+msgstr ""
+
 msgid "PackageRegistry|Package asset deleted successfully"
 msgstr ""
 
@@ -39017,9 +39055,6 @@ msgid "PackageRegistry|Package protection rule deleted."
 msgstr ""
 
 msgid "PackageRegistry|Package protection rule updated."
-msgstr ""
-
-msgid "PackageRegistry|Package registry"
 msgstr ""
 
 msgid "PackageRegistry|Package updated by commit %{link} on branch %{branch}, built by pipeline %{pipeline}, and published to the registry %{datetime}"
@@ -40628,9 +40663,6 @@ msgid "Pipelines|Validate"
 msgstr ""
 
 msgid "Pipelines|Validating GitLab CI configuration…"
-msgstr ""
-
-msgid "Pipelines|View analytics"
 msgstr ""
 
 msgid "Pipelines|View merge train details"
@@ -43036,7 +43068,7 @@ msgstr ""
 msgid "ProjectSettings|Allow skipping the merge train"
 msgstr ""
 
-msgid "ProjectSettings|Allow users and tokens read-only access to fetch security policy configurations in this project to enforce policies. %{linkStart}Learn more%{linkEnd}."
+msgid "ProjectSettings|Allow users and tokens read-only access to fetch security policy configurations within this project to enforce policies. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
 msgid "ProjectSettings|Always show thumbs-up and thumbs-down emoji buttons on issues, merge requests, and snippets."
@@ -43201,7 +43233,7 @@ msgstr ""
 msgid "ProjectSettings|Global"
 msgstr ""
 
-msgid "ProjectSettings|Grant access to the CI/CD configurations for projects linked to this security policy project as the source for security policies."
+msgid "ProjectSettings|Grant access to this repository for projects linked to it as the security policy project source for security policies."
 msgstr ""
 
 msgid "ProjectSettings|Highlight the usage of hidden unicode characters. These have innocent uses for right-to-left languages, but can also be used in potential exploits."
@@ -43981,6 +44013,9 @@ msgid "PromotionRequests|User promotion has been rejected"
 msgstr ""
 
 msgid "PromotionRequests|User promotion has been rejected. Some errors occurred"
+msgstr ""
+
+msgid "Promotions"
 msgstr ""
 
 msgid "Promotions|Add %{link_start} description templates %{link_end} to help your contributors to communicate effectively!"
@@ -45853,6 +45888,9 @@ msgstr ""
 msgid "Reports|Accessibility scanning results are being parsed"
 msgstr ""
 
+msgid "Reports|Actions"
+msgstr ""
+
 msgid "Reports|An error occurred while loading %{name} results"
 msgstr ""
 
@@ -45887,6 +45925,9 @@ msgstr ""
 msgid "Reports|Head report parsing error:"
 msgstr ""
 
+msgid "Reports|Identifier"
+msgstr ""
+
 msgid "Reports|Metrics report scanning detected no new changes"
 msgstr ""
 
@@ -45902,6 +45943,12 @@ msgstr ""
 msgid "Reports|New"
 msgstr ""
 
+msgid "Reports|Scanner"
+msgstr ""
+
+msgid "Reports|Severity"
+msgstr ""
+
 msgid "Reports|Test summary"
 msgstr ""
 
@@ -45912,6 +45959,9 @@ msgid "Reports|Test summary results are loading"
 msgstr ""
 
 msgid "Reports|Tool"
+msgstr ""
+
+msgid "Reports|Vulnerability"
 msgstr ""
 
 msgid "Reports|Vulnerability Name"
@@ -46509,9 +46559,6 @@ msgid "Roadmap view"
 msgstr ""
 
 msgid "Role"
-msgstr ""
-
-msgid "Role promotions"
 msgstr ""
 
 msgid "Roles and permissions"
@@ -49450,7 +49497,7 @@ msgstr ""
 msgid "SecurityOrchestration|Enabled"
 msgstr ""
 
-msgid "SecurityOrchestration|Enforce %{linkStart}security policies%{linkEnd} for all projects in this group."
+msgid "SecurityOrchestration|Enforce %{linkStart}security policies%{linkEnd} for this group."
 msgstr ""
 
 msgid "SecurityOrchestration|Enforce %{linkStart}security policies%{linkEnd} for this project."
@@ -50286,6 +50333,9 @@ msgstr ""
 msgid "SecurityReports|Create Jira issue"
 msgstr ""
 
+msgid "SecurityReports|Create issue"
+msgstr ""
+
 msgid "SecurityReports|Detection"
 msgstr ""
 
@@ -50373,6 +50423,9 @@ msgstr ""
 msgid "SecurityReports|Has merge request"
 msgstr ""
 
+msgid "SecurityReports|Hide dismissed"
+msgstr ""
+
 msgid "SecurityReports|Historical view of open vulnerabilities in the default branch. Excludes vulnerabilities that were resolved or dismissed. %{linkStart}Learn more.%{linkEnd}"
 msgstr ""
 
@@ -50385,7 +50438,13 @@ msgstr ""
 msgid "SecurityReports|Issue"
 msgstr ""
 
+msgid "SecurityReports|Issue Created"
+msgstr ""
+
 msgid "SecurityReports|Issues created from a vulnerability cannot be removed."
+msgstr ""
+
+msgid "SecurityReports|Jira Issue Created"
 msgstr ""
 
 msgid "SecurityReports|Learn more about security configuration"
@@ -50419,6 +50478,9 @@ msgid "SecurityReports|Monitor vulnerabilities in your project"
 msgstr ""
 
 msgid "SecurityReports|Monitored projects"
+msgstr ""
+
+msgid "SecurityReports|More info"
 msgstr ""
 
 msgid "SecurityReports|New feature: Grouping"
@@ -50467,6 +50529,9 @@ msgid "SecurityReports|Scan details"
 msgstr ""
 
 msgid "SecurityReports|Security dashboard"
+msgstr ""
+
+msgid "SecurityReports|Security reports can only be accessed by authorized users."
 msgstr ""
 
 msgid "SecurityReports|Security scans have run"
@@ -50573,15 +50638,6 @@ msgstr ""
 msgid "SecurityReports|These vulnerabilities were detected in external sources. They are not necessarily tied to your GitLab project. For example, running containers, URLs, and so on."
 msgstr ""
 
-msgid "SecurityReports|This project has reached the maximum number of vulnerabilities it can contain and some of the vulnerabilities couldn't be ingested."
-msgstr ""
-
-msgid "SecurityReports|This project has reached the maximum number of vulnerabilities it can contain. New vulnerabilities will not be created."
-msgstr ""
-
-msgid "SecurityReports|This project is reaching the maximum number of vulnerabilities it can contain."
-msgstr ""
-
 msgid "SecurityReports|This selection is required."
 msgstr ""
 
@@ -50607,6 +50663,12 @@ msgid "SecurityReports|Vulnerability report"
 msgstr ""
 
 msgid "SecurityReports|Warning parsing security reports"
+msgstr ""
+
+msgid "SecurityReports|You do not have sufficient permissions to access this report"
+msgstr ""
+
+msgid "SecurityReports|You must sign in as an authorized user to see this report"
 msgstr ""
 
 msgid "SecurityReports|scanned resources"
@@ -50994,9 +51056,6 @@ msgid "Service access token expiration"
 msgstr ""
 
 msgid "Service account"
-msgstr ""
-
-msgid "Service account creation"
 msgstr ""
 
 msgid "Service account generated successfully"
@@ -53976,6 +54035,12 @@ msgstr ""
 msgid "Switch branch/tag"
 msgstr ""
 
+msgid "Switch to new dashboard"
+msgstr ""
+
+msgid "Switch to old dashboard"
+msgstr ""
+
 msgid "Switch to plain text editing"
 msgstr ""
 
@@ -55454,9 +55519,6 @@ msgstr ""
 msgid "There was a problem fetching CRM organizations."
 msgstr ""
 
-msgid "There was a problem fetching authors."
-msgstr ""
-
 msgid "There was a problem fetching branches."
 msgstr ""
 
@@ -55521,9 +55583,6 @@ msgid "There was a problem fetching the keep latest artifacts setting."
 msgstr ""
 
 msgid "There was a problem fetching the latest pipeline status."
-msgstr ""
-
-msgid "There was a problem fetching the merge pipeline."
 msgstr ""
 
 msgid "There was a problem fetching the pipeline mini graph."
@@ -57203,9 +57262,6 @@ msgid "Todos|It's how you always know what to work on next."
 msgstr ""
 
 msgid "Todos|Label priority"
-msgstr ""
-
-msgid "Todos|Leave feedback"
 msgstr ""
 
 msgid "Todos|Mark all as done"
@@ -58977,9 +59033,6 @@ msgid "UsageQuota|Recalculate repository usage"
 msgstr ""
 
 msgid "UsageQuota|Registry"
-msgstr ""
-
-msgid "UsageQuota|Seat utilization"
 msgstr ""
 
 msgid "UsageQuota|Shared bits of code and text."
@@ -61202,6 +61255,9 @@ msgstr ""
 msgid "We've detected unusual activity"
 msgstr ""
 
+msgid "We've found no vulnerabilities"
+msgstr ""
+
 msgid "Web IDE"
 msgstr ""
 
@@ -61700,6 +61756,9 @@ msgstr ""
 msgid "Which project or group access token events trigger webhooks"
 msgstr ""
 
+msgid "While it's rare to have no vulnerabilities, it can happen. In any event, we ask that you please double check your settings to make sure you've set up your dashboard correctly."
+msgstr ""
+
 msgid "Who can approve?"
 msgstr ""
 
@@ -62022,6 +62081,9 @@ msgid "With requirements, you can set criteria to check your products against"
 msgstr ""
 
 msgid "Withdraw Access Request"
+msgstr ""
+
+msgid "Won't fix / Accept risk"
 msgstr ""
 
 msgid "Work Item type with id %{id} was not found"
@@ -62919,7 +62981,7 @@ msgstr ""
 msgid "You are already impersonating another user"
 msgstr ""
 
-msgid "You are an administrator, which means authorizing access to %{strong_start}%{client_name}%{strong_end} will allow it to interact with GitLab as an administrator as well."
+msgid "You are an administrator, which means authorizing access to %{client_name} will allow it to interact with GitLab as an administrator as well."
 msgstr ""
 
 msgid "You are attempting to delete a file that has been previously updated."
@@ -63522,7 +63584,7 @@ msgstr ""
 msgid "You tried to fork %{link_to_the_project} but it failed for the following reason:"
 msgstr ""
 
-msgid "You will be redirected to %{strong_start}%{domain}%{strong_end} after authorizing."
+msgid "You will be redirected to %{domain} after authorizing."
 msgstr ""
 
 msgid "You will be the author of all events in the activity feed that are the result of an update, like new branches being created or new commits being pushed to existing branches."
@@ -64078,6 +64140,9 @@ msgid "Zoom meeting removed"
 msgstr ""
 
 msgid "Zoom out"
+msgstr ""
+
+msgid "[No reason]"
 msgstr ""
 
 msgid "[REDACTED]"
@@ -66409,6 +66474,9 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "vulnerability|Add a comment"
+msgstr ""
+
+msgid "vulnerability|dismissed"
 msgstr ""
 
 msgid "was set to auto-merge by"

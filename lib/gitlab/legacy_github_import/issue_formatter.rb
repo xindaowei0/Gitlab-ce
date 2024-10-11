@@ -30,6 +30,10 @@ module Gitlab
       def pull_request?
         raw_data[:pull_request].present?
       end
+
+      def project_assignee_association
+        :issue_assignees
+      end
     end
   end
 end

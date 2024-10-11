@@ -3,6 +3,9 @@
 module Gitlab
   module LegacyGithubImport
     class Importer
+      PLACEHOLDER_LOAD_SLEEP = 3
+      PLACEHOLDER_LOAD_TIMEOUT = 300
+
       def self.refmap
         Gitlab::GithubImport.refmap
       end
@@ -67,6 +70,7 @@ module Gitlab
         # 2) https://gitlab.com/gitlab-org/gitlab/-/merge_requests/89694/diffs#dfc4a8141aa296465ea3c50b095a30292fb6ebc4_180_182
         import_releases unless project.gitea_import?
 
+        wait_for_placeholder_references
         handle_errors
 
         true
@@ -100,6 +104,7 @@ module Gitlab
         end
 
         cache_labels!
+        load_placeholder_references
       end
 
       def import_milestones
@@ -111,6 +116,8 @@ module Gitlab
             errors << { type: :milestone, url: Gitlab::UrlSanitizer.sanitize(gh_milestone.url), errors: e.message }
           end
         end
+
+        load_placeholder_references
       end
 
       # rubocop: disable CodeReuse/ActiveRecord
@@ -118,7 +125,7 @@ module Gitlab
         fetch_resources(:issues, repo, state: :all, sort: :created, direction: :asc, per_page: 100) do |issues|
           issues.each do |raw|
             raw = raw.to_h
-            gh_issue = IssueFormatter.new(project, raw, client)
+            gh_issue = IssueFormatter.new(project, raw, client, source_user_mapper)
 
             begin
               issuable =
@@ -129,11 +136,13 @@ module Gitlab
                 end
 
               apply_labels(issuable, raw)
-            rescue StandardError => e
-              errors << { type: :issue, url: Gitlab::UrlSanitizer.sanitize(gh_issue.url), errors: e.message }
+              # rescue StandardError => e
+              #   errors << { type: :issue, url: Gitlab::UrlSanitizer.sanitize(gh_issue.url), errors: e.message }
             end
           end
         end
+
+        load_placeholder_references
       end
       # rubocop: enable CodeReuse/ActiveRecord
 
@@ -141,7 +150,7 @@ module Gitlab
         fetch_resources(:pull_requests, repo, state: :all, sort: :created, direction: :asc, per_page: 100) do |prs|
           prs.each do |raw|
             raw = raw.to_h
-            gh_pull_request = PullRequestFormatter.new(project, raw, client)
+            gh_pull_request = PullRequestFormatter.new(project, raw, client, source_user_mapper)
 
             next unless gh_pull_request.valid?
 
@@ -153,12 +162,12 @@ module Gitlab
 
               # Gitea doesn't return PR in the Issue API endpoint, so labels must be assigned at this stage
               apply_labels(merge_request, raw) if project.gitea_import?
-            rescue StandardError => e
-              errors << {
-                type: :pull_request,
-                url: Gitlab::UrlSanitizer.sanitize(gh_pull_request.url),
-                errors: e.message
-              }
+            # rescue StandardError => e
+            #   errors << {
+            #     type: :pull_request,
+            #     url: Gitlab::UrlSanitizer.sanitize(gh_pull_request.url),
+            #     errors: e.message
+            #   }
             ensure
               clean_up_restored_branches(gh_pull_request)
             end
@@ -166,6 +175,7 @@ module Gitlab
         end
 
         project.repository.after_remove_branch
+        load_placeholder_references
       end
 
       def restore_source_branch(pull_request)
@@ -223,6 +233,8 @@ module Gitlab
 
           create_comments(comments)
         end
+
+        load_placeholder_references
       end
       # rubocop: enable CodeReuse/ActiveRecord
 
@@ -232,7 +244,7 @@ module Gitlab
           comments.each do |raw|
             raw = raw.to_h
 
-            comment = CommentFormatter.new(project, raw, client)
+            comment = CommentFormatter.new(project, raw, client, source_user_mapper)
 
             # GH does not return info about comment's parent, so we guess it by checking its URL!
             *_, parent, iid = URI(raw[:html_url]).path.split('/')
@@ -245,9 +257,10 @@ module Gitlab
 
             next unless issuable
 
-            issuable.notes.create!(comment.attributes)
-          rescue StandardError => e
-            errors << { type: :comment, url: Gitlab::UrlSanitizer.sanitize(raw[:html_url]), errors: e.message }
+            comment.gitlab_issuable = issuable
+            comment.create!
+            # rescue StandardError => e
+            #   errors << { type: :comment, url: Gitlab::UrlSanitizer.sanitize(raw[:html_url]), errors: e.message }
           end
         end
       end
@@ -257,7 +270,7 @@ module Gitlab
         last_note_attrs = nil
 
         cut_off_index = comments.find_index do |raw|
-          comment           = CommentFormatter.new(project, raw.to_h)
+          comment           = CommentFormatter.new(project, raw.to_h, nil, source_user_mapper)
           comment_attrs     = comment.attributes
           last_note_attrs ||= last_note.slice(*comment_attrs.keys)
 
@@ -293,6 +306,8 @@ module Gitlab
             errors << { type: :release, url: Gitlab::UrlSanitizer.sanitize(gh_release.url), errors: e.message }
           end
         end
+
+        load_placeholder_references
       end
 
       def cache_labels!
@@ -316,12 +331,70 @@ module Gitlab
         errors << { type: resource_type, errors: e.message }
       end
 
+      def source_user_mapper
+        @source_user_mapper ||= Gitlab::Import::SourceUserMapper.new(
+          namespace: project.root_ancestor,
+          import_type: project.import_type,
+          source_hostname: client.host
+        )
+      end
+
+      def load_placeholder_references
+        return unless user_mapping_enabled
+
+        ::Import::LoadPlaceholderReferencesWorker.perform_async(
+          project.import_type,
+          project.import_state.id,
+          'current_user_id' => project.creator_id
+        )
+      end
+
+      def placeholder_references_loaded?
+        return true unless user_mapping_enabled
+
+        store = ::Import::PlaceholderReferences::Store.new(
+          import_source: project.import_type,
+          import_uid: project.import_state.id
+        )
+
+        return true if store.empty?
+
+        ::Import::Framework::Logger.info(
+          message: 'Placeholder references not finished loading to database',
+          import_source: project.import_type,
+          import_uid: project.import_state.id,
+          placeholder_reference_store_count: store.count
+        )
+
+        false
+      end
+
+      def wait_for_placeholder_references
+        # Since this importer is synchronous, wait until all placeholder references have been saved
+        # to the database before completing the import
+        time_waited = 0
+
+        until time_waited >= PLACEHOLDER_LOAD_TIMEOUT || placeholder_references_loaded?
+          Kernel.sleep PLACEHOLDER_LOAD_SLEEP
+          time_waited += PLACEHOLDER_LOAD_SLEEP
+        end
+
+        return if placeholder_references_loaded?
+
+        errors << { type: :placeholder_references, errors: 'Placeholder references failed to save.' }
+      end
+
       def imported?(resource_type)
         Rails.cache.read("#{cache_key_prefix}:#{resource_type}:imported")
       end
 
       def imported!(resource_type)
         Rails.cache.write("#{cache_key_prefix}:#{resource_type}:imported", true, ex: 1.day)
+      end
+
+      def user_mapping_enabled
+        Feature.enabled?(:importer_user_mapping,
+          project.creator) && Feature.enabled?(:gitea_user_mapping, project.creator)
       end
 
       def increment_page(resource_type)

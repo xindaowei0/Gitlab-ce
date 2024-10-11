@@ -17,6 +17,21 @@ module Gitlab
         { iid: number }
       end
 
+      def create!
+        record = super
+
+        if assigned?
+          assignee_record = record.method(project_assignee_association).call.first
+          push_placeholder_references(assignee_record, original_references)
+        end
+
+        record
+      end
+
+      def project_assignee_association
+        raise NotImplementedError
+      end
+
       private
 
       def state
@@ -27,8 +42,14 @@ module Gitlab
         raw_data[:assignee].present?
       end
 
+      def original_references
+        {
+          author_id: author.id
+        }
+      end
+
       def author
-        @author ||= UserFormatter.new(client, raw_data[:user])
+        @author ||= UserFormatter.new(client, raw_data[:user], source_user_mapper)
       end
 
       def author_id
@@ -37,7 +58,7 @@ module Gitlab
 
       def assignee
         if assigned?
-          @assignee ||= UserFormatter.new(client, raw_data[:assignee])
+          @assignee ||= UserFormatter.new(client, raw_data[:assignee], source_user_mapper)
         end
       end
 
@@ -45,6 +66,14 @@ module Gitlab
         return @assignee_id if defined?(@assignee_id)
 
         @assignee_id = assignee.try(:gitlab_id)
+      end
+
+      def original_assignee_references
+        if assigned?
+          {
+            user_id: assignee.id
+          }
+        end
       end
 
       def body

@@ -196,6 +196,10 @@ If these limits are not sufficient for your import, [contact GitLab Support](htt
 
 The above limits are for GitLab.com. Self-managed GitLab has no placeholder limits by default. A self-managed instance administrator can [set a placeholder limit](../../../administration/instance_limits.md#import-placeholder-user-limits) for their installation.
 
+#### Imported ghost users
+
+Placeholder users are not created for projects imported from [Gitea](gitea.md) and the user has been deleted on Gitea before the import. Instead, ghost user contributions are mapped to the importing user.
+
 ### Reassign contributions and memberships
 
 Reassignment of contributions and memberships from placeholder users to existing active (non-bot) users occurs on
@@ -243,21 +247,6 @@ of your group. They can, therefore, view information they should not be able to 
 
 Reassigning contributions to users with administrator access is disabled by default, but you can
 [enable](../../../administration/settings/import_and_export_settings.md#allow-contribution-mapping-to-administrators) it.
-
-##### Membership security considerations
-
-Because of the GitLab permissions model, when a group or project is imported into an existing parent group, members of
-the parent group are granted [inherited membership](../members/index.md#membership-types) of the imported group or project.
-
-Selecting a user for contribution and membership reassignment who already has an
-existing inherited membership of the imported group or project can affect how memberships
-are reassigned to them.
-
-GitLab does not allow a membership in a child project or group to have a lower role
-than an inherited membership. If an imported membership for an assigned user has a lower role 
-than their existing inherited membership, the imported membership is not reassigned to the user.
-
-This results in their membership for the imported group or project being higher than it was on the source.
 
 #### Request reassignment in UI
 
