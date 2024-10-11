@@ -19,9 +19,23 @@ module ResourceAccessTokens
       runtime_limiter = Gitlab::Metrics::RuntimeLimiter.new(MAX_RUNTIME)
 
       User.project_bot.where('"users"."id" > ?', cursor || 0).each_batch(of: BATCH_SIZE) do |relation| # rubocop:disable CodeReuse/ActiveRecord -- each_batch
-        initiate_users_deletion(
-          relation.select(:id, :username).left_joins(:personal_access_tokens).where(personal_access_tokens: PersonalAccessToken.expired_before(cut_off).or(PersonalAccessToken.revoked_before(cut_off))).load # rubocop:disable CodeReuse/ActiveRecord -- each_batch
-        )
+        # rubocop:disable CodeReuse/ActiveRecord -- each_batch
+        project_bot_users_with_all_tokens_became_inactive_before_cut_off_date_or_without_tokens =
+          relation
+            .select(:id, :username)
+            .where(
+              'NOT EXISTS (?)',
+              PersonalAccessToken
+                .select(1)
+                .where('"personal_access_tokens"."user_id" = "users"."id"')
+                .and(
+                  PersonalAccessToken.expired_before(cut_off).or(PersonalAccessToken.revoked_before(cut_off))
+                    .invert_where
+                )
+            )
+        # rubocop:enable CodeReuse/ActiveRecord -- each_batch
+
+        initiate_deletion_for(project_bot_users_with_all_tokens_became_inactive_before_cut_off_date_or_without_tokens)
 
         if runtime_limiter.over_time? # rubocop:disable Style/Next -- we must break iteration
           self.class.perform_in(2.minutes, relation.maximum(:id))
@@ -33,7 +47,7 @@ module ResourceAccessTokens
 
     private
 
-    def initiate_users_deletion(users)
+    def initiate_deletion_for(users)
       return if users.empty?
 
       DeleteUserWorker.bulk_perform_async_with_contexts(

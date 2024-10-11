@@ -108,6 +108,12 @@ RSpec.describe ResourceAccessTokens::InactiveTokensDeletionCronWorker, feature_c
       resource_access_token_with_rotated_token_after_cut_off =
         create(:resource_access_token, :with_rotated_token, rotated_at: cut_off + 1.second)
 
+      user_1_without_any_tokens = create(:user)
+      user_2_without_any_tokens = create(:user)
+
+      project_bot_1_without_any_tokens = create(:user, :project_bot)
+      project_bot_2_without_any_tokens = create(:user, :project_bot)
+
       tokens_to_keep = [
         active_personal_access_token,
         personal_access_token_expired_before_cut_off,
@@ -128,19 +134,25 @@ RSpec.describe ResourceAccessTokens::InactiveTokensDeletionCronWorker, feature_c
         non_revoked_resource_access_token_updated_before_cut_off,
         non_revoked_resource_access_token_updated_at_cut_off,
         non_revoked_resource_access_token_updated_after_cut_off,
+        resource_access_token_with_rotated_token_before_cut_off,
         resource_access_token_with_rotated_token_at_cut_off,
         resource_access_token_with_rotated_token_after_cut_off
       ]
       users_to_keep = tokens_to_keep.map(&:user)
+      users_to_keep.push(
+        user_1_without_any_tokens,
+        user_2_without_any_tokens
+      )
 
       tokens_to_delete = [
         resource_access_token_expired_before_cut_off,
-        resource_access_token_revoked_before_cut_off,
-        # This token should be kept.
-        # See bug related to https://gitlab.com/gitlab-org/gitlab/-/issues/492871
-        resource_access_token_with_rotated_token_before_cut_off
+        resource_access_token_revoked_before_cut_off
       ]
       users_to_delete = tokens_to_delete.map(&:user)
+      users_to_delete.push(
+        project_bot_1_without_any_tokens,
+        project_bot_2_without_any_tokens
+      )
 
       worker.perform
 
