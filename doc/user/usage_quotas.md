@@ -82,10 +82,6 @@ The **Storage** tab of the **Usage Quotas** page displays the following:
 - Projects that are read-only because purchased storage available is zero. Read-only projects are
   marked with an information icon (**{information-o}**) beside their name.
 
-The total storage includes the free and excess storage purchased.
-The remaining excess storage is expressed as a percentage and calculated as:
-100 % - ((excess storage used - excess storage purchased) * 100).
-
 ### Excess storage example
 
 The following example describes an excess storage scenario for projects in a namespace:
@@ -103,21 +99,17 @@ example, no additional storage has yet been purchased.
 
 To remove the read-only state from the Red and Green projects, 50 GiB additional storage is purchased.
 
-If some projects' repositories and LFS grow past the 10 GiB quota, the available purchased storage decreases.
+Assuming the Green and Red projects' repositories and LFS grow past the 10 GiB quota, the purchased storage
+available decreases. All projects no longer have the read-only status because 40 GiB purchased storage is available:
+50 GiB (purchased storage) - 10 GiB (total excess storage used).
 
 | Repository | Storage used | Excess storage | Quota   | Status            |
 |------------|--------------|----------------|---------|-------------------|
-| Red        | 15 GiB        | 5 GiB         | 10 GiB  | Not read-only     |
-| Blue       | 14 GiB        | 4 GiB         | 10 GiB  | Not read-only     |
-| Green      | 11 GiB        | 1 GiB         | 10 GiB  | Not read-only     |
-| Yellow     | 5 GiB         | 0 GiB         | 10 GiB  | Not read-only     |
-| **Totals** | **45 GiB**    | **10 GiB**    | -       | -                 |
-
-In this example:
-
-- Available purchased storage is 40 GiB: 50 GiB (purchased storage) - 10 GiB (total excess storage used). Consequently, the projects are no longer read-only.
-- Excess storage usage is 20%: 10 GiB / 50 GiB * 100.
-- Remaining purchased storage is 80%.
+| Red        | 15 GiB        | 5 GiB           | 10 GiB   | Not read-only     |
+| Blue       | 14 GiB        | 4 GiB           | 10 GiB   | Not read-only     |
+| Green      | 11 GiB        | 1 GiB           | 10 GiB   | Not read-only     |
+| Yellow     | 5 GiB         | 0 GiB           | 10 GiB   | Not read-only     |
+| **Totals** | **45 GiB**    | **10 GiB**      | -       | -                 |
 
 ## Manage storage usage
 
@@ -125,7 +117,7 @@ To manage your storage, if you are a namespace Owner, you can [purchase more sto
 
 Depending on your role, you can also use the following methods to manage or reduce your storage:
 
-- [Reduce repository size](project/repository/repository_size.md#reduce-repository-size).
+- [Reduce repository size](project/repository/reducing_the_repo_size_using_git.md).
 
 To automate storage usage analysis and management, see [storage management automation](storage_management_automation.md).
 
@@ -138,7 +130,7 @@ In addition to managing your storage usage you can consider these options for in
 - Consider a [self-managed subscription](../subscriptions/self_managed/index.md), which does not have storage limits.
 - [Talk to an expert](https://page.gitlab.com/usage_limits_help.html) for more information about your options.
 
-## Related topics
+## Related Topics
 
 - [Automate storage management](storage_management_automation.md)
 - [Purchase storage](../subscriptions/gitlab_com/index.md#purchase-more-storage)

@@ -58,24 +58,6 @@ export const getQueryResponse = {
             },
             milestone: null,
             headPipeline: null,
-            commitCount: 1,
-            conflicts: false,
-            sourceBranchExists: true,
-            targetBranchExists: true,
-            targetBranch: 'main',
-            targetBranchPath: '/target-branch',
-            approved: false,
-            approvedBy: {
-              nodes: [
-                {
-                  id: 1,
-                },
-              ],
-            },
-            taskCompletionStatus: {
-              completedCount: 0,
-              count: 1,
-            },
           },
         ],
       },
