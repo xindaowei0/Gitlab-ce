@@ -4,30 +4,22 @@ import {
   GlFormGroup,
   GlFormInput,
   GlFormTextarea,
-  GlToggle,
+  GlFormRadio,
+  GlFormRadioGroup,
   GlForm,
   GlSprintf,
   GlLink,
 } from '@gitlab/ui';
 import csrf from '~/lib/utils/csrf';
 import { __, s__ } from '~/locale';
-import validation from '~/vue_shared/directives/validation';
+import validation, { initFormField } from '~/vue_shared/directives/validation';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import {
   SECONDARY_OPTIONS_TEXT,
   COMMIT_LABEL,
-  TARGET_BRANCH_LABEL,
-  TOGGLE_CREATE_MR_LABEL,
   COMMIT_MESSAGE_SUBJECT_MAX_LENGTH,
   COMMIT_MESSAGE_BODY_MAX_LENGTH,
 } from '../constants';
-
-const initFormField = ({ value, required = true, skipValidation = false }) => ({
-  value,
-  required,
-  state: skipValidation ? true : null,
-  feedback: null,
-});
 
 export default {
   csrf,
@@ -35,13 +27,22 @@ export default {
     GlModal,
     GlFormGroup,
     GlFormInput,
+    GlFormRadio,
+    GlFormRadioGroup,
     GlFormTextarea,
-    GlToggle,
     GlForm,
     GlSprintf,
     GlLink,
   },
   i18n: {
+    BRANCH: __('Branch'),
+    COMMIT_CHANGES: __('Commit changes'),
+    COMMIT_LABEL,
+    COMMIT_MESSAGE_HINT: __(
+      'Try to keep the first line under 52 characters and the others under 72.',
+    ),
+    CURRENT_BRANCH_LABEl: __('Commit to current branch:'),
+    NEW_BRANCH_LABEl: __('Commit to new branch and create a merge request'),
     LFS_WARNING_TITLE: __("The file you're about to delete is tracked by LFS"),
     LFS_WARNING_PRIMARY_CONTENT: s__(
       'BlobViewer|If you delete the file, it will be removed from the branch %{branch}.',
@@ -51,24 +52,16 @@ export default {
     ),
     LFS_CONTINUE_TEXT: __('Continue…'),
     LFS_CANCEL_TEXT: __('Cancel'),
-    PRIMARY_OPTIONS_TEXT: __('Delete file'),
     SECONDARY_OPTIONS_TEXT,
-    COMMIT_LABEL,
-    TARGET_BRANCH_LABEL,
-    TOGGLE_CREATE_MR_LABEL,
-    COMMIT_MESSAGE_HINT: __(
-      'Try to keep the first line under 52 characters and the others under 72.',
-    ),
+    emailConfirmationSettingsOffLabel: s__('ApplicationSettings|Off'),
+    emailConfirmationSettingsSoftLabel: s__('ApplicationSettings|Soft'),
+    emailConfirmationSettingsHardLabel: s__('ApplicationSettings|Hard'),
   },
   directives: {
     validation: validation(),
   },
   props: {
     modalId: {
-      type: String,
-      required: true,
-    },
-    modalTitle: {
       type: String,
       required: true,
     },
@@ -113,23 +106,25 @@ export default {
       fields: {
         // fields key must match case of form name for validation directive to work
         commit_message: initFormField({ value: this.commitMessage }),
-        branch_name: initFormField({ value: this.targetBranch, skipValidation: !this.canPushCode }),
+        branch_name: initFormField({
+          value: this.targetBranch,
+          skipValidation: true,
+        }),
       },
     };
     return {
       lfsWarningDismissed: false,
       loading: false,
-      createNewMr: true,
-      error: '',
+      createNewMr: false,
       form,
     };
   },
   computed: {
     primaryOptions() {
       const defaultOptions = {
-        text: this.$options.i18n.PRIMARY_OPTIONS_TEXT,
+        text: this.$options.i18n.COMMIT_CHANGES,
         attributes: {
-          variant: 'danger',
+          variant: 'confirm',
           loading: this.loading,
           disabled: this.loading || !this.form.state,
         },
@@ -149,12 +144,6 @@ export default {
           disabled: this.loading,
         },
       };
-    },
-    showCreateNewMrToggle() {
-      return this.canPushCode && this.form.fields.branch_name.value !== this.originalBranch;
-    },
-    formCompleted() {
-      return this.form.fields.commit_message.value && this.form.fields.branch_name.value;
     },
     showHint() {
       const splitCommitMessageByLineBreak = this.form.fields.commit_message.value
@@ -177,10 +166,23 @@ export default {
       return this.isUsingLfs && !this.lfsWarningDismissed;
     },
     title() {
-      return this.showLfsWarning ? this.$options.i18n.LFS_WARNING_TITLE : this.modalTitle;
+      return this.showLfsWarning
+        ? this.$options.i18n.LFS_WARNING_TITLE
+        : this.$options.i18n.COMMIT_CHANGES;
     },
     showDeleteForm() {
       return !this.isUsingLfs || (this.isUsingLfs && this.lfsWarningDismissed);
+    },
+  },
+  watch: {
+    createNewMr: {
+      handler(newValue) {
+        if (newValue) {
+          this.form.fields.branch_name.value = '';
+        } else {
+          this.form.fields.branch_name.value = this.originalBranch;
+        }
+      },
     },
   },
   methods: {
@@ -258,7 +260,7 @@ export default {
           <input type="hidden" name="branch_name" :value="originalBranch" class="js-branch-name" />
         </template>
         <template v-else>
-          <input type="hidden" name="original_branch" :value="originalBranch" />
+          <input name="original_branch" type="hidden" :value="originalBranch" />
           <input
             v-if="createNewMr || !canPushToBranch"
             type="hidden"
@@ -288,26 +290,54 @@ export default {
           </gl-form-group>
           <gl-form-group
             v-if="canPushCode"
-            :label="$options.i18n.TARGET_BRANCH_LABEL"
-            label-for="branch_name"
-            :invalid-feedback="form.fields['branch_name'].feedback"
+            :label="$options.i18n.BRANCH"
+            label-for="branch_selection"
           >
-            <gl-form-input
-              id="branch_name"
-              v-model="form.fields['branch_name'].value"
-              v-validation:[form.showValidation]
-              :state="form.fields['branch_name'].state"
-              :disabled="loading"
-              name="branch_name"
-              required
-            />
+            <template v-if="canPushToBranch">
+              <gl-form-radio-group
+                v-model="createNewMr"
+                name="branch_selection"
+                :label="$options.i18n.BRANCH"
+              >
+                <gl-form-radio :value="false">
+                  <span>
+                    {{ $options.i18n.CURRENT_BRANCH_LABEl }}
+                    <code>{{ originalBranch }}</code>
+                  </span>
+                </gl-form-radio>
+                <gl-form-radio :value="true">
+                  {{ $options.i18n.NEW_BRANCH_LABEl }}
+                </gl-form-radio>
+              </gl-form-radio-group>
+              <gl-form-input
+                v-if="createNewMr"
+                v-model="form.fields['branch_name'].value"
+                v-validation:[form.showValidation]
+                :state="form.fields['branch_name'].state"
+                :disabled="loading"
+                name="branch_name"
+                required
+                :placeholder="__(`example-branch-name`)"
+                class="gl-mt-3"
+              />
+            </template>
+
+            <template v-else>
+              <span>
+                {{ $options.i18n.NEW_BRANCH_LABEl }}
+              </span>
+              <gl-form-input
+                v-model="form.fields['branch_name'].value"
+                v-validation:[form.showValidation]
+                :state="form.fields['branch_name'].state"
+                :disabled="loading"
+                name="branch_name"
+                required
+                :placeholder="__(`example-branch-name`)"
+                class="gl-mt-3"
+              />
+            </template>
           </gl-form-group>
-          <gl-toggle
-            v-if="showCreateNewMrToggle"
-            v-model="createNewMr"
-            :disabled="loading"
-            :label="$options.i18n.TOGGLE_CREATE_MR_LABEL"
-          />
         </template>
       </gl-form>
     </div>

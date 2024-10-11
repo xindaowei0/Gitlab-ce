@@ -1,16 +1,15 @@
-import { GlFormTextarea, GlModal, GlFormInput, GlToggle, GlForm, GlSprintf } from '@gitlab/ui';
+import { GlFormTextarea, GlModal, GlFormInput, GlForm, GlSprintf, GlFormRadio } from '@gitlab/ui';
 import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import { RENDER_ALL_SLOTS_TEMPLATE, stubComponent } from 'helpers/stub_component';
-import DeleteBlobModal from '~/repository/components/delete_blob_modal.vue';
+import CommitChangesModal from '~/repository/components/commit_changes_modal.vue';
 import { sprintf } from '~/locale';
 
 jest.mock('~/lib/utils/csrf', () => ({ token: 'mock-csrf-token' }));
 
 const initialProps = {
   modalId: 'Delete-blob',
-  modalTitle: 'Delete File',
   deletePath: 'some/path',
   commitMessage: 'Delete File',
   targetBranch: 'some-target-branch',
@@ -20,15 +19,15 @@ const initialProps = {
   emptyRepo: false,
 };
 
-const { i18n } = DeleteBlobModal;
+const { i18n } = CommitChangesModal;
 
-describe('DeleteBlobModal', () => {
+describe('CommitChangesModal', () => {
   let wrapper;
 
   const createComponentFactory =
     (mountFn) =>
     (props = {}) => {
-      wrapper = mountFn(DeleteBlobModal, {
+      wrapper = mountFn(CommitChangesModal, {
         propsData: {
           ...initialProps,
           ...props,
@@ -50,6 +49,9 @@ describe('DeleteBlobModal', () => {
   const findModal = () => wrapper.findComponent(GlModal);
   const findForm = () => findModal().findComponent(GlForm);
   const findCommitTextarea = () => findForm().findComponent(GlFormTextarea);
+  const findRadioGroup = () => wrapper.findAllComponents(GlFormRadio);
+  const findCurrentBranchRadioOption = () => findRadioGroup().at(0);
+  const findNewBranchRadioOption = () => findRadioGroup().at(1);
   const findTargetInput = () => findForm().findComponent(GlFormInput);
   const findCommitHint = () => wrapper.find('[data-testid="hint"]');
 
@@ -92,13 +94,10 @@ describe('DeleteBlobModal', () => {
   it('renders Modal component', () => {
     createComponent();
 
-    const { modalTitle: title } = initialProps;
-
     expect(findModal().props()).toMatchObject({
-      title,
       size: 'md',
       actionPrimary: {
-        text: 'Delete file',
+        text: 'Commit changes',
       },
       actionCancel: {
         text: 'Cancel',
@@ -112,32 +111,31 @@ describe('DeleteBlobModal', () => {
       expect(findForm().attributes('action')).toBe(initialProps.deletePath);
     });
 
-    it.each`
-      component         | defaultValue                  | canPushCode | targetBranch                 | originalBranch                 | exist
-      ${GlFormTextarea} | ${initialProps.commitMessage} | ${true}     | ${initialProps.targetBranch} | ${initialProps.originalBranch} | ${true}
-      ${GlFormInput}    | ${initialProps.targetBranch}  | ${true}     | ${initialProps.targetBranch} | ${initialProps.originalBranch} | ${true}
-      ${GlFormInput}    | ${undefined}                  | ${false}    | ${initialProps.targetBranch} | ${initialProps.originalBranch} | ${false}
-      ${GlToggle}       | ${'true'}                     | ${true}     | ${initialProps.targetBranch} | ${initialProps.originalBranch} | ${true}
-      ${GlToggle}       | ${undefined}                  | ${true}     | ${'same-branch'}             | ${'same-branch'}               | ${false}
-    `(
-      'has the correct form fields',
-      ({ component, defaultValue, canPushCode, targetBranch, originalBranch, exist }) => {
-        createComponent({
-          canPushCode,
-          targetBranch,
-          originalBranch,
-        });
-        const formField = wrapper.findComponent(component);
+    it('shows the correct form fields when commit to current branch', () => {
+      createComponent();
+      expect(findCommitTextarea().exists()).toBe(true);
+      expect(findRadioGroup()).toHaveLength(2);
+      expect(findCurrentBranchRadioOption().text()).toContain(initialProps.originalBranch);
+      expect(findNewBranchRadioOption().text()).toBe(
+        'Commit to new branch and create a merge request',
+      );
+    });
 
-        if (!exist) {
-          expect(formField.exists()).toBe(false);
-          return;
-        }
+    it('shows the correct form fields when commit to new branch', async () => {
+      createComponent();
+      expect(findTargetInput().exists()).toBe(false);
 
-        expect(formField.exists()).toBe(true);
-        expect(formField.attributes('value')).toBe(defaultValue);
-      },
-    );
+      // eslint-disable-next-line no-restricted-syntax
+      await wrapper.setData({ createNewMr: true });
+      expect(findTargetInput().exists()).toBe(true);
+    });
+
+    it('shows the correct form fields when `canPushToBranch` is `false`', () => {
+      createComponent({ canPushToBranch: false, canPushCode: true });
+      expect(findCommitTextarea().exists()).toBe(true);
+      expect(findRadioGroup().exists()).toBe(false);
+      expect(findTargetInput().exists()).toBe(true);
+    });
 
     it.each`
       input                     | value                          | emptyRepo | canPushCode | canPushToBranch | exist
@@ -154,12 +152,15 @@ describe('DeleteBlobModal', () => {
       ${'create_merge_request'} | ${undefined}                   | ${true}   | ${false}    | ${true}         | ${false}
     `(
       'passes $input as a hidden input with the correct value',
-      ({ input, value, emptyRepo, canPushCode, canPushToBranch, exist }) => {
+      async ({ input, value, emptyRepo, canPushCode, canPushToBranch, exist }) => {
         createComponent({
           emptyRepo,
           canPushCode,
           canPushToBranch,
         });
+
+        // eslint-disable-next-line no-restricted-syntax
+        await wrapper.setData({ createNewMr: true });
 
         const inputMethod = findForm().find(`input[name="${input}"]`);
 
@@ -182,6 +183,8 @@ describe('DeleteBlobModal', () => {
     beforeEach(async () => {
       createFullComponent();
       await nextTick();
+      // eslint-disable-next-line no-restricted-syntax
+      await wrapper.setData({ createNewMr: true });
     });
 
     it.each`
@@ -219,6 +222,8 @@ describe('DeleteBlobModal', () => {
 
     describe('invalid form', () => {
       beforeEach(async () => {
+        // eslint-disable-next-line no-restricted-syntax
+        await wrapper.setData({ createNewMr: true });
         await fillForm({ targetText: '', commitText: '' });
       });
 
@@ -236,6 +241,8 @@ describe('DeleteBlobModal', () => {
 
     describe('valid form', () => {
       beforeEach(async () => {
+        // eslint-disable-next-line no-restricted-syntax
+        await wrapper.setData({ createNewMr: true });
         await fillForm({
           targetText: 'some valid target branch',
           commitText: 'some valid commit message',

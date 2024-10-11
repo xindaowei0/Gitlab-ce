@@ -13827,6 +13827,12 @@ msgstr ""
 msgid "Commit statistics for %{ref} %{start_time} - %{end_time}"
 msgstr ""
 
+msgid "Commit to current branch:"
+msgstr ""
+
+msgid "Commit to new branch and create a merge request"
+msgstr ""
+
 msgid "CommitBoxTitle|Commit"
 msgstr ""
 
@@ -18201,9 +18207,6 @@ msgid "Delete diagram"
 msgstr ""
 
 msgid "Delete epic"
-msgstr ""
-
-msgid "Delete file"
 msgstr ""
 
 msgid "Delete group"
@@ -64980,6 +64983,9 @@ msgid "estimateCommand|%{slash_command} overwrites the total estimated time."
 msgstr ""
 
 msgid "event"
+msgstr ""
+
+msgid "example-branch-name"
 msgstr ""
 
 msgid "example.com"
