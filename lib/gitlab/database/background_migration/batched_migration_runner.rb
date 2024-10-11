@@ -91,10 +91,20 @@ module Gitlab
         attr_reader :connection, :migration_wrapper
 
         def find_or_create_next_batched_job(active_migration)
-          if next_batch_range = find_next_batch_range(active_migration)
-            active_migration.create_batched_job!(next_batch_range.min, next_batch_range.max)
+          # Run the cursor-based batching strategy logic instead if this is cursor-based.
+          next_batch_range = if active_migration.cursor_based?
+                               find_next_cursor_batch_range(active_migration)
+                             else
+                               find_next_batch_range(active_migration)
+                             end
+
+          return active_migration.batched_jobs.retriable.first unless next_batch_range
+
+          if active_migration.cursor_based?
+            (min_cursor, max_cursor) = next_batch_range
+            active_migration.create_cursor_batched_job!(min_cursor, max_cursor)
           else
-            active_migration.batched_jobs.retriable.first
+            active_migration.create_batched_job!(next_batch_range.min, next_batch_range.max)
           end
         end
 
@@ -125,6 +135,33 @@ module Gitlab
           (min_value..max_value)
         end
 
+        def find_next_cursor_batch_range(active_migration)
+          batching_strategy = active_migration.batch_class.new(connection: connection)
+          prev_batch_end_cursor = active_migration.prev_batch_ending_cursor
+
+          next_batch_bounds = batching_strategy.next_cursor_batch_range(
+            active_migration.table_name,
+            prev_batch_end_cursor: prev_batch_end_cursor,
+            batch_size: active_migration.batch_size,
+            job_arguments: active_migration.job_arguments,
+            job_class: active_migration.job_class
+          )
+
+          return if next_batch_bounds.nil?
+
+          clamped_cursor_batch_range(active_migration, next_batch_bounds)
+        end
+
+        def clamped_cursor_batch_range(active_migration, next_bounds)
+          min_batch_cursor, max_batch_cursor = next_bounds
+
+          return if min_batch_cursor > active_migration.max_cursor
+
+          max_batch_cursor = active_migration.max_cursor if max_batch_cursor > active_migration.max_cursor
+
+          [min_batch_cursor, max_batch_cursor]
+        end
+
         def finish_active_migration(active_migration)
           return if active_migration.batched_jobs.active.exists?
 
@@ -139,7 +176,11 @@ module Gitlab
           while migration.status_name == status
             run_migration_job(migration)
 
-            migration.reload_last_job
+            if migration.cursor_based?
+              migration.reload_last_job_by_cursor
+            else
+              migration.reload_last_job
+            end
           end
         end
 

@@ -34,8 +34,11 @@ module RuboCop
     end
 
     def in_background_migration?(node)
-      filepath(node).include?('/lib/gitlab/background_migration/') ||
-        in_ee_background_migration?(node)
+      !filepath(node).end_with?('/cursor_batched_migration_job.rb') &&
+        (
+          filepath(node).include?('/lib/gitlab/background_migration/') ||
+            in_ee_background_migration?(node)
+        )
     end
 
     def in_ee_background_migration?(node)

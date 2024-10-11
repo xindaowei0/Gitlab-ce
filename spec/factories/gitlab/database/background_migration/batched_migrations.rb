@@ -6,6 +6,7 @@ FactoryBot.define do
     batch_size { 5 }
     sub_batch_size { 1 }
     interval { 2.minutes }
+    batch_class_name { 'PrimaryKeyBatchingStrategy' }
     job_class_name { 'CopyColumnUsingBackgroundMigrationJob' }
     table_name { :events }
     column_name { :id }
@@ -13,6 +14,8 @@ FactoryBot.define do
     total_tuple_count { 10_000 }
     pause_ms { 100 }
     gitlab_schema { :gitlab_main }
+    min_cursor { {} }
+    max_cursor { {} }
 
     trait(:paused) do
       status { 0 }

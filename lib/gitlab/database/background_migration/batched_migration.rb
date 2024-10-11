@@ -12,8 +12,18 @@ module Gitlab
 
         self.table_name = :batched_background_migrations
 
+        attribute :min_cursor, Gitlab::Database::Type::Cursor.new
+        attribute :max_cursor, Gitlab::Database::Type::Cursor.new
+
         has_many :batched_jobs, foreign_key: :batched_background_migration_id
         has_one :last_job, -> { order(max_value: :desc) },
+          class_name: 'Gitlab::Database::BackgroundMigration::BatchedJob',
+          foreign_key: :batched_background_migration_id
+
+        has_one :last_job_by_cursor, -> {
+                                       where(Arel.sql("max_cursor->>'ordering_key' is not null"))
+                                            .order(Arel.sql("max_cursor->>'ordering_key' DESC"))
+                                     },
           class_name: 'Gitlab::Database::BackgroundMigration::BatchedJob',
           foreign_key: :batched_background_migration_id
 
@@ -147,6 +157,18 @@ module Gitlab
           )
         end
 
+        def create_cursor_batched_job!(min_cursor, max_cursor)
+          batched_jobs.create!(
+            min_value: 0, # min_value/max_value don't make sense here, we can/should migrate to only cursors
+            max_value: 0,
+            min_cursor: min_cursor,
+            max_cursor: max_cursor,
+            batch_size: batch_size,
+            sub_batch_size: sub_batch_size,
+            pause_ms: pause_ms
+          )
+        end
+
         def retry_failed_jobs!
           batched_jobs.with_status(:failed).each_batch(of: 100) do |batch|
             self.class.transaction do
@@ -172,6 +194,19 @@ module Gitlab
 
         def next_min_value
           last_job&.max_value&.next || min_value
+        end
+
+        def cursor_based?
+          batch_class < Gitlab::BackgroundMigration::BatchingStrategies::BaseCursorBatchingStrategy
+        end
+
+        def prev_batch_ending_cursor
+          # This mirrors next_min_value with a subtle off-by-one change: we return the end of the last batch instead
+          # of bumping it by 1 with .next because this class doesn't know what's in the cursor. It delegates the
+          # increment-by-one to the batching strategy instead.
+          # This also means that the min_cursor here must be logically before the beginning of the batching, not just
+          # equal to the first row (if it's equal it'll make batching skip the first row)
+          last_job_by_cursor&.max_cursor || min_cursor
         end
 
         def job_class

@@ -33,7 +33,7 @@ module Gitlab
         rescue Exception => error # rubocop:disable Lint/RescueException
           batch_tracking_record.failure!(error: error)
 
-          raise
+          raise unless BatchedJob::TIMEOUT_EXCEPTIONS.include?(error.class)
         ensure
           metrics.track(batch_tracking_record)
         end
@@ -67,16 +67,30 @@ module Gitlab
         end
 
         def execute_batched_migration_job(job_class, tracking_record)
-          job_instance = job_class.new(
-            start_id: tracking_record.min_value,
-            end_id: tracking_record.max_value,
-            batch_table: tracking_record.migration_table_name,
-            batch_column: tracking_record.migration_column_name,
-            sub_batch_size: tracking_record.sub_batch_size,
-            pause_ms: tracking_record.pause_ms,
-            job_arguments: tracking_record.migration_job_arguments,
-            connection: connection,
-            sub_batch_exception: ::Gitlab::Database::BackgroundMigration::SubBatchTimeoutError)
+          job_instance =
+            if job_class < Gitlab::BackgroundMigration::CursorBatchedMigrationJob
+              job_class.new(
+                start_cursor: tracking_record.min_cursor,
+                end_cursor: tracking_record.max_cursor,
+                batch_table: tracking_record.migration_table_name,
+                batch_column: tracking_record.migration_column_name,
+                sub_batch_size: tracking_record.sub_batch_size,
+                pause_ms: tracking_record.pause_ms,
+                job_arguments: tracking_record.migration_job_arguments,
+                connection: connection,
+                sub_batch_exception: ::Gitlab::Database::BackgroundMigration::SubBatchTimeoutError)
+            else
+              job_class.new(
+                start_id: tracking_record.min_value,
+                end_id: tracking_record.max_value,
+                batch_table: tracking_record.migration_table_name,
+                batch_column: tracking_record.migration_column_name,
+                sub_batch_size: tracking_record.sub_batch_size,
+                pause_ms: tracking_record.pause_ms,
+                job_arguments: tracking_record.migration_job_arguments,
+                connection: connection,
+                sub_batch_exception: ::Gitlab::Database::BackgroundMigration::SubBatchTimeoutError)
+            end
 
           job_instance.perform
 

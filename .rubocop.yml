@@ -629,6 +629,9 @@ RSpec/AvoidTestProf:
     - 'spec/lib/gitlab/background_migration/**/*.rb'
     - 'ee/spec/lib/gitlab/background_migration/**/*.rb'
     - 'ee/spec/lib/ee/gitlab/background_migration/**/*.rb'
+  Exclude:
+    - 'spec/lib/gitlab/background_migration/batching_strategies/*.rb'
+    - 'ee/spec/lib/ee/gitlab/background_migration/batching_strategies/*.rb'
 
 RSpec/AvoidConditionalStatements:
   Enabled: true
@@ -642,8 +645,10 @@ RSpec/FactoriesInMigrationSpecs:
     - 'spec/migrations/**/*.rb'
     - 'ee/spec/migrations/**/*.rb'
     - 'spec/lib/gitlab/background_migration/**/*.rb'
-    - 'spec/lib/ee/gitlab/background_migration/**/*.rb'
     - 'ee/spec/lib/ee/gitlab/background_migration/**/*.rb'
+  Exclude:
+    - 'spec/lib/gitlab/background_migration/batching_strategies/*.rb'
+    - 'ee/spec/lib/ee/gitlab/background_migration/batching_strategies/*.rb'
 
 RSpec/FeatureCategory:
   Enabled: true
