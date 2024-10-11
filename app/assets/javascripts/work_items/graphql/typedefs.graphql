@@ -67,6 +67,7 @@ input LocalUpdateNewWorkItemInput {
   labels: [LocalLabelInput]
   rolledUpDates: [LocalRolledUpDatesInput]
   crmContacts: [LocalCrmContactsInput]
+  weight: Int
 }
 
 extend type Mutation {

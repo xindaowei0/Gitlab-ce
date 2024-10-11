@@ -12,6 +12,7 @@ import {
   WIDGET_TYPE_HEALTH_STATUS,
   WIDGET_TYPE_DESCRIPTION,
   WIDGET_TYPE_CRM_CONTACTS,
+  WIDGET_TYPE_WEIGHT,
   NEW_WORK_ITEM_IID,
   CLEAR_VALUE,
 } from '../constants';
@@ -55,6 +56,13 @@ const updateRolledUpDatesWidget = (draftData, rolledUpDates) => {
   });
 };
 
+const updateWeightWidget = (draftData, weight) => {
+  if (!weight) return;
+
+  const widget = findWidget(WIDGET_TYPE_WEIGHT, draftData.workspace.workItem);
+  set(widget, 'weight', weight);
+};
+
 export const updateNewWorkItemCache = (input, cache) => {
   const {
     healthStatus,
@@ -68,6 +76,7 @@ export const updateNewWorkItemCache = (input, cache) => {
     labels,
     rolledUpDates,
     crmContacts,
+    weight,
   } = input;
 
   const query = workItemByIidQuery;
@@ -104,6 +113,11 @@ export const updateNewWorkItemCache = (input, cache) => {
           newData: description,
           nodePath: 'description',
         },
+        {
+          widgetType: WIDGET_TYPE_WEIGHT,
+          newData: weight,
+          nodePath: 'weight',
+        },
       ];
 
       widgetUpdates.forEach(({ widgetType, newData, nodePath }) => {
@@ -112,6 +126,7 @@ export const updateNewWorkItemCache = (input, cache) => {
 
       updateRolledUpDatesWidget(draftData, rolledUpDates);
       updateHealthStatusWidget(draftData, healthStatus);
+      updateWeightWidget(draftData, weight);
 
       if (title) draftData.workspace.workItem.title = title;
       if (confidential !== undefined) draftData.workspace.workItem.confidential = confidential;

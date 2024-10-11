@@ -220,6 +220,7 @@ export default {
       <work-item-weight
         class="work-item-attributes-item"
         :can-update="canUpdate"
+        :full-path="fullPath"
         :weight="workItemWeight.weight"
         :work-item-id="workItem.id"
         :work-item-iid="workItem.iid"
