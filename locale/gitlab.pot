@@ -2937,6 +2937,27 @@ msgstr ""
 msgid "Account: %{account}"
 msgstr ""
 
+msgid "AccountValidation|Fix your pipelines by validating your account"
+msgstr ""
+
+msgid "AccountValidation|I'll bring my own runners"
+msgstr ""
+
+msgid "AccountValidation|In order to use free compute minutes on shared runners, you'll need to validate your account using one of our verification options. If you prefer not to, you can run pipelines by bringing your own runners and disabling shared runners for your project."
+msgstr ""
+
+msgid "AccountValidation|Learn more."
+msgstr ""
+
+msgid "AccountValidation|Looks like you'll need to validate your account to use free compute minutes"
+msgstr ""
+
+msgid "AccountValidation|Validate your account"
+msgstr ""
+
+msgid "AccountValidation|Verification is required to discourage and reduce the abuse on GitLab infrastructure. If you verify with a credit or debit card, %{strong_start}GitLab will not charge your card, it will only be used for validation.%{strong_end} %{learn_more_link}"
+msgstr ""
+
 msgid "Achievements"
 msgstr ""
 
@@ -19820,9 +19841,6 @@ msgstr ""
 msgid "Disable group runners"
 msgstr ""
 
-msgid "Disable password authentication for users with an SSO identity"
-msgstr ""
-
 msgid "Disable personal access tokens"
 msgstr ""
 
@@ -19925,10 +19943,18 @@ msgstr ""
 msgid "Dismiss"
 msgstr ""
 
+msgid "Dismiss %d selected vulnerability as"
+msgid_plural "Dismiss %d selected vulnerabilities as"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "Dismiss Alert"
 msgstr ""
 
 msgid "Dismiss merge request promotion"
+msgstr ""
+
+msgid "Dismiss selected"
 msgstr ""
 
 msgid "Dismiss trial promotion"
@@ -21175,9 +21201,6 @@ msgid "Engine"
 msgstr ""
 
 msgid "Enhance security by storing service account keys in secret managers - learn more about %{docLinkStart}secret management with GitLab%{docLinkEnd}"
-msgstr ""
-
-msgid "Ensure users with SSO identities cannot sign in with password even when password authentication is enabled."
 msgstr ""
 
 msgid "Ensure your %{linkStart}environment is part of the deploy stage%{linkEnd} of your CI pipeline to track deployments to your cluster."
@@ -23097,6 +23120,9 @@ msgid "Failed to upload object map file"
 msgstr ""
 
 msgid "Failure"
+msgstr ""
+
+msgid "False positive"
 msgstr ""
 
 msgid "Fast timeout"
@@ -28439,6 +28465,9 @@ msgstr ""
 msgid "In use"
 msgstr ""
 
+msgid "InProductMarketing|%{strong_start}GitLab Inc.%{strong_end} 268 Bush Street, #350, San Francisco, CA 94104, USA"
+msgstr ""
+
 msgid "InProductMarketing|%{upper_start}Free 30-day trial%{upper_end} %{lower_start}GitLab Ultimate%{lower_end}"
 msgstr ""
 
@@ -28446,6 +28475,9 @@ msgid "InProductMarketing|%{upper_start}Free 60-day trial%{upper_end} %{lower_st
 msgstr ""
 
 msgid "InProductMarketing|Accelerate your digital transformation"
+msgstr ""
+
+msgid "InProductMarketing|Blog"
 msgstr ""
 
 msgid "InProductMarketing|Boost efficiency and collaboration"
@@ -28466,10 +28498,19 @@ msgstr ""
 msgid "InProductMarketing|Ensure compliance"
 msgstr ""
 
+msgid "InProductMarketing|Facebook"
+msgstr ""
+
 msgid "InProductMarketing|Free guest users"
 msgstr ""
 
 msgid "InProductMarketing|GitLab Duo Enterprise: AI across the software development lifecycle"
+msgstr ""
+
+msgid "InProductMarketing|If you don't want to receive marketing emails directly from GitLab, %{marketing_preference_link}."
+msgstr ""
+
+msgid "InProductMarketing|If you no longer wish to receive marketing emails from us,"
 msgstr ""
 
 msgid "InProductMarketing|Improve collaboration and visibility"
@@ -28499,10 +28540,28 @@ msgstr ""
 msgid "InProductMarketing|Team members collaborating"
 msgstr ""
 
+msgid "InProductMarketing|To opt out of these onboarding emails, %{unsubscribe_link}."
+msgstr ""
+
 msgid "InProductMarketing|Trusted by"
 msgstr ""
 
+msgid "InProductMarketing|Twitter"
+msgstr ""
+
 msgid "InProductMarketing|Want to host GitLab on your servers?"
+msgstr ""
+
+msgid "InProductMarketing|YouTube"
+msgstr ""
+
+msgid "InProductMarketing|go to about.gitlab.com"
+msgstr ""
+
+msgid "InProductMarketing|unsubscribe"
+msgstr ""
+
+msgid "InProductMarketing|you may %{unsubscribe_link} at any time."
 msgstr ""
 
 msgid "Inactive"
@@ -38993,6 +39052,9 @@ msgstr ""
 msgid "PackageRegistry|Other versions"
 msgstr ""
 
+msgid "PackageRegistry|Package Registry"
+msgstr ""
+
 msgid "PackageRegistry|Package asset deleted successfully"
 msgstr ""
 
@@ -39017,9 +39079,6 @@ msgid "PackageRegistry|Package protection rule deleted."
 msgstr ""
 
 msgid "PackageRegistry|Package protection rule updated."
-msgstr ""
-
-msgid "PackageRegistry|Package registry"
 msgstr ""
 
 msgid "PackageRegistry|Package updated by commit %{link} on branch %{branch}, built by pipeline %{pipeline}, and published to the registry %{datetime}"
@@ -40628,9 +40687,6 @@ msgid "Pipelines|Validate"
 msgstr ""
 
 msgid "Pipelines|Validating GitLab CI configuration…"
-msgstr ""
-
-msgid "Pipelines|View analytics"
 msgstr ""
 
 msgid "Pipelines|View merge train details"
@@ -45853,6 +45909,9 @@ msgstr ""
 msgid "Reports|Accessibility scanning results are being parsed"
 msgstr ""
 
+msgid "Reports|Actions"
+msgstr ""
+
 msgid "Reports|An error occurred while loading %{name} results"
 msgstr ""
 
@@ -45887,6 +45946,9 @@ msgstr ""
 msgid "Reports|Head report parsing error:"
 msgstr ""
 
+msgid "Reports|Identifier"
+msgstr ""
+
 msgid "Reports|Metrics report scanning detected no new changes"
 msgstr ""
 
@@ -45902,6 +45964,12 @@ msgstr ""
 msgid "Reports|New"
 msgstr ""
 
+msgid "Reports|Scanner"
+msgstr ""
+
+msgid "Reports|Severity"
+msgstr ""
+
 msgid "Reports|Test summary"
 msgstr ""
 
@@ -45912,6 +45980,9 @@ msgid "Reports|Test summary results are loading"
 msgstr ""
 
 msgid "Reports|Tool"
+msgstr ""
+
+msgid "Reports|Vulnerability"
 msgstr ""
 
 msgid "Reports|Vulnerability Name"
@@ -46672,6 +46743,12 @@ msgstr ""
 msgid "Runners|1. Environment"
 msgstr ""
 
+msgid "Runners|1.2 Node Pools"
+msgstr ""
+
+msgid "Runners|1.2 Set up the Node pools for your Kubernetes cluster."
+msgstr ""
+
 msgid "Runners|2. Install and register GitLab Runner"
 msgstr ""
 
@@ -46989,6 +47066,18 @@ msgstr ""
 msgid "Runners|Idle"
 msgstr ""
 
+msgid "Runners|Image Type"
+msgstr ""
+
+msgid "Runners|Image Type help"
+msgstr ""
+
+msgid "Runners|Image Type is required."
+msgstr ""
+
+msgid "Runners|Image Type must have the right format."
+msgstr ""
+
 msgid "Runners|In GitLab Runner 15.6, the use of registration tokens and runner parameters in the 'register' command was deprecated. They have been replaced by authentication tokens. %{linkStart}How does this impact my current registration workflow?%{linkEnd}"
 msgstr ""
 
@@ -47145,6 +47234,30 @@ msgstr ""
 msgid "Runners|No, keep instance runners enabled"
 msgstr ""
 
+msgid "Runners|Node count"
+msgstr ""
+
+msgid "Runners|Node count help"
+msgstr ""
+
+msgid "Runners|Node count is required."
+msgstr ""
+
+msgid "Runners|Node count must have the right format."
+msgstr ""
+
+msgid "Runners|Node pool name"
+msgstr ""
+
+msgid "Runners|Node pool name help"
+msgstr ""
+
+msgid "Runners|Node pool name is required."
+msgstr ""
+
+msgid "Runners|Node pool name must have the right format."
+msgstr ""
+
 msgid "Runners|Not accepting jobs"
 msgstr ""
 
@@ -47187,6 +47300,9 @@ msgid "Runners|Permanently delete runner"
 msgid_plural "Runners|Permanently delete %d runners"
 msgstr[0] ""
 msgstr[1] ""
+
+msgid "Runners|Plan the node count size to ensure you can accomodate your workload"
+msgstr ""
 
 msgid "Runners|Platform"
 msgstr ""
@@ -47413,6 +47529,9 @@ msgstr ""
 msgid "Runners|Something went wrong while fetching the tags suggestions"
 msgstr ""
 
+msgid "Runners|Specific Image for the Nodes in the Node Pool to use"
+msgstr ""
+
 msgid "Runners|Specific geographical location where you can run your resources."
 msgstr ""
 
@@ -47461,6 +47580,9 @@ msgstr ""
 msgid "Runners|The deployment name is invalid"
 msgstr ""
 
+msgid "Runners|The name of node pool"
+msgstr ""
+
 msgid "Runners|The project, group or instance where the runner was registered. Instance runners are always owned by Administrator."
 msgstr ""
 
@@ -47479,6 +47601,9 @@ msgid "Runners|The time it takes for an instance runner to pick up a job. Jobs w
 msgstr ""
 
 msgid "Runners|The user is not allowed to create a runner"
+msgstr ""
+
+msgid "Runners|The user is not allowed to provision a GKE runner"
 msgstr ""
 
 msgid "Runners|The user is not allowed to provision a cloud runner"
@@ -50286,6 +50411,9 @@ msgstr ""
 msgid "SecurityReports|Create Jira issue"
 msgstr ""
 
+msgid "SecurityReports|Create issue"
+msgstr ""
+
 msgid "SecurityReports|Detection"
 msgstr ""
 
@@ -50385,7 +50513,13 @@ msgstr ""
 msgid "SecurityReports|Issue"
 msgstr ""
 
+msgid "SecurityReports|Issue Created"
+msgstr ""
+
 msgid "SecurityReports|Issues created from a vulnerability cannot be removed."
+msgstr ""
+
+msgid "SecurityReports|Jira Issue Created"
 msgstr ""
 
 msgid "SecurityReports|Learn more about security configuration"
@@ -50419,6 +50553,9 @@ msgid "SecurityReports|Monitor vulnerabilities in your project"
 msgstr ""
 
 msgid "SecurityReports|Monitored projects"
+msgstr ""
+
+msgid "SecurityReports|More info"
 msgstr ""
 
 msgid "SecurityReports|New feature: Grouping"
@@ -62024,6 +62161,9 @@ msgstr ""
 msgid "Withdraw Access Request"
 msgstr ""
 
+msgid "Won't fix / Accept risk"
+msgstr ""
+
 msgid "Work Item type with id %{id} was not found"
 msgstr ""
 
@@ -64078,6 +64218,9 @@ msgid "Zoom meeting removed"
 msgstr ""
 
 msgid "Zoom out"
+msgstr ""
+
+msgid "[No reason]"
 msgstr ""
 
 msgid "[REDACTED]"
@@ -66409,6 +66552,9 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "vulnerability|Add a comment"
+msgstr ""
+
+msgid "vulnerability|dismissed"
 msgstr ""
 
 msgid "was set to auto-merge by"
