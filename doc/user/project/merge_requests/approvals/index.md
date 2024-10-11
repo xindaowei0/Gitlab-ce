@@ -132,7 +132,7 @@ Without the approvals, the work cannot merge. Required approvals enable multiple
   database, for all proposed code changes.
 - Use the [code owners of changed files](rules.md#code-owners-as-eligible-approvers),
   to determine who should review the work.
-- Require an [approval before merging code that causes test coverage to decline](../../../../ci/testing/code_coverage.md#add-a-coverage-check-approval-rule).
+- Require an [approval before merging code that causes test coverage to decline](../../../../ci/testing/code_coverage.md#coverage-check-approval-rule).
 - Users on GitLab Ultimate can also [require approval from a security team](../../../application_security/index.md#security-approvals-in-merge-requests)
   before merging code that could introduce a vulnerability.
 
@@ -171,7 +171,7 @@ When an approval rule is impossible to satisfy, GitLab shows the rule as
 - The number of required approvals is greater than the number of eligible approvers.
 
 These rules are automatically approved to unblock their respective merge requests, unless you
-created them through a [merge request approval policy](../../../application_security/policies/merge_request_approval_policies.md).
+created them through a [merge request approval policy](../../../application_security/policies/scan-result-policies.md).
 Invalid approval rules created through a merge request approval policy are:
 
 - Shown with **Action required**.

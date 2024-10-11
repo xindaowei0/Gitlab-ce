@@ -35,7 +35,6 @@ const getTrialStatusWidgetData = (sidebarData) => {
     return {
       showTrialStatusWidget: true,
       showDuoProTrialStatusWidget: false,
-      showTrialWidget: false,
       trialDaysUsed: Number(trialDaysUsed),
       trialDuration: Number(trialDuration),
       navIconImagePath,
@@ -56,63 +55,34 @@ const getTrialStatusWidgetData = (sidebarData) => {
       trialDaysUsed,
       trialDuration,
       percentageComplete,
+      widgetUrl,
       groupId,
       featureId,
       dismissEndpoint,
     } = convertObjectPropsToCamelCase(sidebarData.duo_pro_trial_status_widget_data_attrs);
 
-    const { daysRemaining, trialEndDate, purchaseNowUrl, learnAboutButtonUrl } =
-      convertObjectPropsToCamelCase(sidebarData.duo_pro_trial_status_popover_data_attrs);
+    const { daysRemaining, trialEndDate, purchaseNowUrl } = convertObjectPropsToCamelCase(
+      sidebarData.duo_pro_trial_status_popover_data_attrs,
+    );
 
     return {
       showDuoProTrialStatusWidget: true,
       showTrialStatusWidget: false,
-      showTrialWidget: false,
       trialDaysUsed: Number(trialDaysUsed),
       trialDuration: Number(trialDuration),
       percentageComplete: Number(percentageComplete),
+      widgetUrl,
       groupId,
       featureId,
       dismissEndpoint,
       daysRemaining,
       trialEndDate: new Date(trialEndDate),
       purchaseNowUrl,
-      learnAboutButtonUrl,
+      learnAboutButtonUrl: widgetUrl,
     };
   }
 
-  if (sidebarData.trial_widget_data_attrs) {
-    const {
-      trialType,
-      daysRemaining,
-      percentageComplete,
-      groupId,
-      trialDiscoverPagePath,
-      purchaseNowUrl,
-      featureId,
-      dismissEndpoint,
-    } = convertObjectPropsToCamelCase(sidebarData.trial_widget_data_attrs);
-
-    return {
-      showTrialWidget: true,
-      showTrialStatusWidget: false,
-      showDuoProTrialStatusWidget: false,
-      trialType,
-      daysRemaining: Number(daysRemaining),
-      percentageComplete: Number(percentageComplete),
-      groupId,
-      trialDiscoverPagePath,
-      purchaseNowUrl,
-      featureId,
-      dismissEndpoint,
-    };
-  }
-
-  return {
-    showTrialWidget: false,
-    showTrialStatusWidget: false,
-    showDuoProTrialStatusWidget: false,
-  };
+  return { showTrialStatusWidget: false, showDuoProTrialStatusWidget: false };
 };
 
 export const initSuperSidebar = () => {
@@ -120,7 +90,7 @@ export const initSuperSidebar = () => {
 
   if (!el) return false;
 
-  const { rootPath, sidebar, forceDesktopExpandedSidebar, commandPalette, isSaas } = el.dataset;
+  const { rootPath, sidebar, forceDesktopExpandedSidebar, commandPalette } = el.dataset;
 
   bindSuperSidebarCollapsedEvents(forceDesktopExpandedSidebar);
   initSuperSidebarCollapsedState(parseBoolean(forceDesktopExpandedSidebar));
@@ -168,7 +138,6 @@ export const initSuperSidebar = () => {
       canAdminLabel: parseBoolean(sidebarData.work_items?.can_admin_label),
       labelsManagePath: sidebarData.work_items?.labels_manage_path,
       isGroup,
-      isSaas: parseBoolean(isSaas),
     },
     store: createStore({
       searchPath,
