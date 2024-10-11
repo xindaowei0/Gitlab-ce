@@ -51,6 +51,26 @@ RSpec.describe GraphqlController, feature_category: :integrations do
       )
     end
 
+    it 'handles Gitlab::Auth::DpopValidationError' do
+      user = create(:user)
+      user.dpop_enabled = false
+      personal_access_token = create(:personal_access_token, user: user, scopes: [:api])
+      request.headers[HTTP_PRIVATE_TOKEN] = personal_access_token.token
+
+      allow(subject).to receive(:execute) do
+        raise Gitlab::Auth::DpopValidationError, 'DPoP is not enabled for the user'
+      end
+
+      post :execute
+
+      expect(json_response).to include(
+                                 'errors' => include(
+                                   a_hash_including('message' => 'DPoP validation error: DPoP is not enabled for the user')
+                                 )
+                               )
+      expect(response).to have_gitlab_http_status(:unauthorized)
+    end
+
     it 'handles Gitlab::Auth::TooManyIps', :aggregate_failures do
       allow(controller).to receive(:execute) do
         raise Gitlab::Auth::TooManyIps.new(150, '123.123.123.123', 10)
@@ -813,7 +833,7 @@ RSpec.describe GraphqlController, feature_category: :integrations do
       post :execute, params: { _json: graphql_queries }
 
       expect(controller).to have_received(:append_info_to_payload)
-      expect(log_payload[:exception_object]).to eq(exception)
+      expect(log_payload.dig(:exception_object)).to eq(exception)
     end
   end
 end

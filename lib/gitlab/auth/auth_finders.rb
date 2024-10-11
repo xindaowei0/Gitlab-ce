@@ -10,6 +10,12 @@ module Gitlab
     ImpersonationDisabled = Class.new(AuthenticationError)
     UnauthorizedError = Class.new(AuthenticationError)
 
+    class DpopValidationError < AuthenticationError
+      def initialize(msg)
+        super("DPoP validation error: #{msg}")
+      end
+    end
+
     class InsufficientScopeError < AuthenticationError
       attr_reader :scopes
 
@@ -218,6 +224,17 @@ module Gitlab
           parsed_oauth_token.present?
       end
 
+      def get_personal_access_token
+        token =
+          current_request.params[PRIVATE_TOKEN_PARAM].presence ||
+          current_request.env[PRIVATE_TOKEN_HEADER].presence ||
+          parsed_oauth_token
+
+        return unless token
+
+        token
+      end
+
       private
 
       def save_current_token_in_env
@@ -278,7 +295,16 @@ module Gitlab
         return unless token
 
         # Expiration, revocation and scopes are verified in `validate_access_token!`
-        PersonalAccessToken.find_by_token(token.to_s) || raise(UnauthorizedError)
+        personal_access_token = PersonalAccessToken.find_by_token(token.to_s) || raise(UnauthorizedError)
+
+        # authenticate_graphql in GraphqlController already calls find_personal_access_token
+        # via authenticate_sessionless_user!
+        unless graphql_request?
+          ::Auth::DpopAuthenticationService.new(personal_access_token.user, get_personal_access_token,
+            request).execute
+        end
+
+        personal_access_token
       end
 
       def find_oauth_access_token

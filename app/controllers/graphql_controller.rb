@@ -12,6 +12,10 @@ class GraphqlController < ApplicationController
   # Max size of the query text in characters
   MAX_QUERY_SIZE = 10_000
 
+  # Headers to read private tokens in requests
+  PRIVATE_TOKEN_HEADER = 'HTTP_PRIVATE_TOKEN'
+  PRIVATE_TOKEN_PARAM = :private_token
+
   # The query string of a standard IntrospectionQuery, used to compare incoming requests for caching
   CACHED_INTROSPECTION_QUERY_STRING = CachedIntrospectionQuery.query_string
   INTROSPECTION_QUERY_OPERATION_NAME = 'IntrospectionQuery'
@@ -31,6 +35,7 @@ class GraphqlController < ApplicationController
 
   # must come first: current_user is set up here
   before_action(only: [:execute]) { authenticate_sessionless_user!(:graphql_api) }
+  before_action(only: [:execute]) { check_dpop }
 
   before_action :authorize_access_api!
   before_action :set_user_last_activity
@@ -82,6 +87,12 @@ class GraphqlController < ApplicationController
     end
   end
 
+  rescue_from Gitlab::Auth::DpopValidationError do |exception|
+    log_exception(exception)
+
+    render_error(exception.message, status: :unauthorized)
+  end
+
   rescue_from Gitlab::Auth::TooManyIps do |exception|
     log_exception(exception)
 
@@ -116,6 +127,11 @@ class GraphqlController < ApplicationController
   end
 
   private
+
+  def check_dpop
+    ::Auth::DpopAuthenticationService.new(current_user, request_authenticator.get_personal_access_token,
+      request).execute
+  end
 
   def permitted_params
     @permitted_params ||= multiplex? ? permitted_multiplex_params : permitted_standalone_query_params

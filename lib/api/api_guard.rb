@@ -186,6 +186,11 @@ module API
                 :insufficient_scope,
                 Rack::OAuth2::Server::Resource::ErrorMethods::DEFAULT_DESCRIPTION[:insufficient_scope],
                 { scope: e.scopes })
+
+            when Gitlab::Auth::DpopValidationError
+              Rack::OAuth2::Server::Resource::Bearer::Unauthorized.new(
+                :dpop_error,
+                e)
             end
 
           status, headers, body = response.finish

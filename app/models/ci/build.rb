@@ -386,15 +386,13 @@ module Ci
       after_transition any => [:failed] do |build|
         next unless build.project
 
-        build.run_after_commit do
-          if build.auto_retry_allowed?
-            begin
-              # rubocop: disable CodeReuse/ServiceClass -- https://gitlab.com/gitlab-org/gitlab/-/issues/494865
-              Ci::RetryJobService.new(build.project, build.user).execute(build)
-              # rubocop: enable CodeReuse/ServiceClass
-            rescue Gitlab::Access::AccessDeniedError => e
-              Gitlab::AppLogger.error "Unable to auto-retry job #{build.id}: #{e}"
-            end
+        if build.auto_retry_allowed?
+          begin
+            # rubocop: disable CodeReuse/ServiceClass
+            Ci::RetryJobService.new(build.project, build.user).execute(build)
+            # rubocop: enable CodeReuse/ServiceClass
+          rescue Gitlab::Access::AccessDeniedError => e
+            Gitlab::AppLogger.error "Unable to auto-retry job #{build.id}: #{e}"
           end
         end
       end
@@ -460,12 +458,8 @@ module Ci
     end
 
     def pages_generator?
-      return Gitlab.config.pages.enabled && name == 'pages' unless ::Feature.enabled?(:customizable_pages_job_name, project)
-
-      return false unless Gitlab.config.pages.enabled
-      return true if options[:pages].is_a?(Hash) || options[:pages] == true
-
-      options[:pages] != false && name == 'pages' # Legacy behaviour
+      Gitlab.config.pages.enabled &&
+        name == 'pages'
     end
 
     # Overriden on EE
@@ -964,7 +958,7 @@ module Ci
     end
 
     def multi_build_steps?
-      options[:release]&.any?
+      options.dig(:release)&.any?
     end
 
     def hide_secrets(data, metrics = ::Gitlab::Ci::Trace::Metrics.new)
