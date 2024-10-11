@@ -74,6 +74,11 @@
 
   details {
     margin-bottom: $gl-padding;
+    color: $blue-700;
+
+    // summary:hover {
+    //   text-decoration: underline;
+    // }
 
     > *:not(summary) {
       margin-left: $gl-spacing-scale-5;
@@ -84,8 +89,8 @@
     margin-bottom: $gl-padding;
   }
 
-  // Shift the anchor link for a heading inside a details summary to the left
-  // to make room for the summary toggle
+  Shift the anchor link for a heading inside a details summary to the left
+  to make room for the summary toggle
   details summary {
     h1, h2, h3, h4, h5, h6 {
       a.anchor {
