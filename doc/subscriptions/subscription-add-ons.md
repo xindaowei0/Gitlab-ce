@@ -45,6 +45,7 @@ To use GitLab Duo features in any project or group, you must assign the user to 
 
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings > GitLab Duo**.
+1. Select **Assign seats** on the **Seat utilization** card.
 1. To the right of the user, turn on the toggle to assign a GitLab Duo seat.
 
 The user is sent a confirmation email.
@@ -56,12 +57,13 @@ Prerequisites:
 - You must be an administrator.
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **GitLab Duo**.
+1. Select **AI-powered features > GitLab Duo**.
    - If the **GitLab Duo** menu item is not available, synchronize your subscription
      after purchase:
      1. On the left sidebar, select **Subscription**.
      1. In **Subscription details**, to the right of **Last sync**, select
         synchronize subscription (**{retry}**).
+1. Select **Assign seats** on the **Seat utilization** card.
 1. To the right of the user, turn on the toggle to assign a GitLab Duo seat.
 
 The user is sent a confirmation email.
