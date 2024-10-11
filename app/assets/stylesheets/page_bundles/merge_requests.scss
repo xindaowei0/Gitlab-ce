@@ -169,7 +169,7 @@
     grid-template-columns: 1fr 1fr;
 
     .content + .content {
-      @apply gl-border-t;
+      @include gl-border-t;
     }
 
     .notes-content {
@@ -556,7 +556,7 @@
   }
 
   .label-branch {
-    @apply gl-font-monospace;
+    @include gl-font-monospace;
     overflow: hidden;
     word-break: break-all;
   }
