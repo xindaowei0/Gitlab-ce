@@ -22,7 +22,6 @@ RSpec.describe Ci::RunnerManager, feature_category: :fleet_visibility, type: :mo
     it { is_expected.to validate_presence_of(:system_xid) }
     it { is_expected.to validate_length_of(:system_xid).is_at_most(64) }
     it { is_expected.to validate_presence_of(:runner_type).on(:create) }
-    it { is_expected.to validate_presence_of(:sharding_key_id).on(:create) }
     it { is_expected.to validate_length_of(:version).is_at_most(2048) }
     it { is_expected.to validate_length_of(:revision).is_at_most(255) }
     it { is_expected.to validate_length_of(:platform).is_at_most(255) }
@@ -88,14 +87,10 @@ RSpec.describe Ci::RunnerManager, feature_category: :fleet_visibility, type: :mo
 
         context 'when sharding_key_id is not present' do
           before do
-            runner.sharding_key_id = nil
             runner_manager.sharding_key_id = nil
           end
 
-          it 'adds error to model', :aggregate_failures do
-            expect(runner_manager).not_to be_valid
-            expect(runner_manager.errors[:sharding_key_id]).to contain_exactly("can't be blank")
-          end
+          it { expect(runner_manager).to be_valid }
         end
       end
 
@@ -106,13 +101,10 @@ RSpec.describe Ci::RunnerManager, feature_category: :fleet_visibility, type: :mo
 
         context 'when sharding_key_id is not present' do
           before do
-            runner.sharding_key_id = nil
+            runner_manager.sharding_key_id = nil
           end
 
-          it 'adds error to model', :aggregate_failures do
-            expect(runner_manager).not_to be_valid
-            expect(runner_manager.errors[:sharding_key_id]).to contain_exactly("can't be blank")
-          end
+          it { expect(runner_manager).to be_valid }
         end
       end
     end
@@ -666,7 +658,7 @@ RSpec.describe Ci::RunnerManager, feature_category: :fleet_visibility, type: :mo
     end
   end
 
-  describe '#set_runner_type_and_sharding_key_id' do
+  describe '#copy_runner_fields' do
     let(:runner_manager) { build(:ci_runner_machine, runner: runner) }
 
     before do
