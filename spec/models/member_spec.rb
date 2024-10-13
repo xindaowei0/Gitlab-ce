@@ -436,6 +436,14 @@ RSpec.describe Member, feature_category: :groups_and_projects do
       it { is_expected.to include(expiring_in_5_days, expiring_in_7_days) }
     end
 
+    describe '.confirmed' do
+      it { expect(described_class.confirmed).to include @maintainer }
+      it { expect(described_class.confirmed).not_to include @invited_member }
+      it { expect(described_class.confirmed).to include @accepted_invite_member }
+      it { expect(described_class.confirmed).not_to include @requested_member }
+      it { expect(described_class.confirmed).to include @accepted_request_member }
+    end
+
     describe '.created_today' do
       let_it_be(:now) { Time.current }
       let_it_be(:created_today) { create(:group_member, created_at: now.beginning_of_day) }

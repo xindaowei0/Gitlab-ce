@@ -22,6 +22,11 @@ FactoryBot.define do
       end
     end
 
+    trait(:confirmed) do
+      invite_token { nil }
+      requested_at { nil }
+    end
+
     trait(:created_by) do
       created_by { association(:user) }
     end

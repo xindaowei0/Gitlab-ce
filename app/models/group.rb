@@ -21,6 +21,7 @@ class Group < Namespace
   include RunnerTokenExpirationInterval
   include Importable
   include IdInOrdered
+  include Members::Enumerable
 
   extend ::Gitlab::Utils::Override
 
