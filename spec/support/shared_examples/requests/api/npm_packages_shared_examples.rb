@@ -637,24 +637,61 @@ RSpec.shared_examples 'handling delete dist tag requests' do |scope: :project|
   end
 end
 
+RSpec.shared_examples 'handles non-existent packages, for tags create or delete' do |non_guest_role:, action:, scope: :project|
+  using RSpec::Parameterized::TableSyntax
+
+  let(:package_name) { 'non-existing-package' }
+  let(:headers) do
+    user_role ? build_token_auth_header(personal_access_token.token) : {}
+  end
+
+  before do
+    project.add_role(user, user_role)
+  end
+
+  context 'with project scope', if: scope == :project do
+    where(:user_role, :expected_result, :expected_status) do
+      :guest         | "reject #{action} package tag request" | :forbidden
+      non_guest_role | "reject #{action} package tag request" | :not_found
+    end
+
+    with_them do
+      it_behaves_like params[:expected_result], status: params[:expected_status]
+    end
+  end
+
+  context 'with group scope', if: scope == :group do
+    let(:user_role) { :guest }
+
+    it_behaves_like 'returning response status with error', status: :not_found
+  end
+
+  context 'with instance scope', if: scope == :instance do
+    let(:user_role) { :guest }
+
+    it_behaves_like "reject #{action} package tag request", status: :not_found
+  end
+end
+
 RSpec.shared_examples 'handling different package names, visibilities and user roles for tags create or delete' do |action:, scope: :project|
   using RSpec::Parameterized::TableSyntax
 
   role = action == :create ? :developer : :maintainer
 
+  it_behaves_like 'handles non-existent packages, for tags create or delete', non_guest_role: role, action: action, scope: scope
+  #it_behaves_like 'rejects unauthenticated requests'
+  #it_behaves_like 'handles authenticated requests'
+
   where(:auth, :package_name_type, :visibility, :user_role, :expected_result, :expected_status) do
     nil                    | :scoped_naming_convention    | :public   | nil    | :reject   | :unauthorized
     nil                    | :scoped_no_naming_convention | :public   | nil    | :reject   | :unauthorized
     nil                    | :unscoped                    | :public   | nil    | :reject   | :unauthorized
-    nil                    | :non_existing                | :public   | nil    | :reject   | :unauthorized
     nil                    | :scoped_naming_convention    | :private  | nil    | :reject   | :unauthorized
     nil                    | :scoped_no_naming_convention | :private  | nil    | :reject   | :unauthorized
     nil                    | :unscoped                    | :private  | nil    | :reject   | :unauthorized
-    nil                    | :non_existing                | :private  | nil    | :reject   | :unauthorized
     nil                    | :scoped_naming_convention    | :internal | nil    | :reject   | :unauthorized
     nil                    | :scoped_no_naming_convention | :internal | nil    | :reject   | :unauthorized
     nil                    | :unscoped                    | :internal | nil    | :reject   | :unauthorized
-    nil                    | :non_existing                | :internal | nil    | :reject   | :unauthorized
 
     :oauth                 | :scoped_naming_convention    | :public   | :guest | :reject   | :forbidden
     :oauth                 | :scoped_naming_convention    | :public   | role   | :accept   | :ok
@@ -662,24 +699,18 @@ RSpec.shared_examples 'handling different package names, visibilities and user r
     :oauth                 | :scoped_no_naming_convention | :public   | role   | :accept   | :ok
     :oauth                 | :unscoped                    | :public   | :guest | :reject   | :forbidden
     :oauth                 | :unscoped                    | :public   | role   | :accept   | :ok
-    :oauth                 | :non_existing                | :public   | :guest | :reject   | :forbidden
-    :oauth                 | :non_existing                | :public   | role   | :reject   | :not_found
     :oauth                 | :scoped_naming_convention    | :private  | :guest | :reject   | :forbidden
     :oauth                 | :scoped_naming_convention    | :private  | role   | :accept   | :ok
     :oauth                 | :scoped_no_naming_convention | :private  | :guest | :reject   | :forbidden
     :oauth                 | :scoped_no_naming_convention | :private  | role   | :accept   | :ok
     :oauth                 | :unscoped                    | :private  | :guest | :reject   | :forbidden
     :oauth                 | :unscoped                    | :private  | role   | :accept   | :ok
-    :oauth                 | :non_existing                | :private  | :guest | :reject   | :forbidden
-    :oauth                 | :non_existing                | :private  | role   | :reject   | :not_found
     :oauth                 | :scoped_naming_convention    | :internal | :guest | :reject   | :forbidden
     :oauth                 | :scoped_naming_convention    | :internal | role   | :accept   | :ok
     :oauth                 | :scoped_no_naming_convention | :internal | :guest | :reject   | :forbidden
     :oauth                 | :scoped_no_naming_convention | :internal | role   | :accept   | :ok
     :oauth                 | :unscoped                    | :internal | :guest | :reject   | :forbidden
     :oauth                 | :unscoped                    | :internal | role   | :accept   | :ok
-    :oauth                 | :non_existing                | :internal | :guest | :reject   | :forbidden
-    :oauth                 | :non_existing                | :internal | role   | :reject   | :not_found
 
     :personal_access_token | :scoped_naming_convention    | :public   | :guest | :reject   | :forbidden
     :personal_access_token | :scoped_naming_convention    | :public   | role   | :accept   | :ok
@@ -687,50 +718,38 @@ RSpec.shared_examples 'handling different package names, visibilities and user r
     :personal_access_token | :scoped_no_naming_convention | :public   | role   | :accept   | :ok
     :personal_access_token | :unscoped                    | :public   | :guest | :reject   | :forbidden
     :personal_access_token | :unscoped                    | :public   | role   | :accept   | :ok
-    :personal_access_token | :non_existing                | :public   | :guest | :reject   | :forbidden
-    :personal_access_token | :non_existing                | :public   | role   | :reject   | :not_found
     :personal_access_token | :scoped_naming_convention    | :private  | :guest | :reject   | :forbidden
     :personal_access_token | :scoped_naming_convention    | :private  | role   | :accept   | :ok
     :personal_access_token | :scoped_no_naming_convention | :private  | :guest | :reject   | :forbidden
     :personal_access_token | :scoped_no_naming_convention | :private  | role   | :accept   | :ok
     :personal_access_token | :unscoped                    | :private  | :guest | :reject   | :forbidden
     :personal_access_token | :unscoped                    | :private  | role   | :accept   | :ok
-    :personal_access_token | :non_existing                | :private  | :guest | :reject   | :forbidden
-    :personal_access_token | :non_existing                | :private  | role   | :reject   | :not_found
     :personal_access_token | :scoped_naming_convention    | :internal | :guest | :reject   | :forbidden
     :personal_access_token | :scoped_naming_convention    | :internal | role   | :accept   | :ok
     :personal_access_token | :scoped_no_naming_convention | :internal | :guest | :reject   | :forbidden
     :personal_access_token | :scoped_no_naming_convention | :internal | role   | :accept   | :ok
     :personal_access_token | :unscoped                    | :internal | :guest | :reject   | :forbidden
     :personal_access_token | :unscoped                    | :internal | role   | :accept   | :ok
-    :personal_access_token | :non_existing                | :internal | :guest | :reject   | :forbidden
-    :personal_access_token | :non_existing                | :internal | role   | :reject   | :not_found
 
     :job_token             | :scoped_naming_convention    | :public   | role   | :accept   | :ok
     :job_token             | :scoped_no_naming_convention | :public   | role   | :accept   | :ok
     :job_token             | :unscoped                    | :public   | role   | :accept   | :ok
-    :job_token             | :non_existing                | :public   | role   | :reject   | :not_found
     :job_token             | :scoped_naming_convention    | :private  | role   | :accept   | :ok
     :job_token             | :scoped_no_naming_convention | :private  | role   | :accept   | :ok
     :job_token             | :unscoped                    | :private  | role   | :accept   | :ok
-    :job_token             | :non_existing                | :private  | role   | :reject   | :not_found
     :job_token             | :scoped_naming_convention    | :internal | role   | :accept   | :ok
     :job_token             | :scoped_no_naming_convention | :internal | role   | :accept   | :ok
     :job_token             | :unscoped                    | :internal | role   | :accept   | :ok
-    :job_token             | :non_existing                | :internal | role   | :reject   | :not_found
 
     :deploy_token          | :scoped_naming_convention    | :public   | nil    | :accept   | :ok
     :deploy_token          | :scoped_no_naming_convention | :public   | nil    | :accept   | :ok
     :deploy_token          | :unscoped                    | :public   | nil    | :accept   | :ok
-    :deploy_token          | :non_existing                | :public   | nil    | :reject   | :not_found
     :deploy_token          | :scoped_naming_convention    | :private  | nil    | :accept   | :ok
     :deploy_token          | :scoped_no_naming_convention | :private  | nil    | :accept   | :ok
     :deploy_token          | :unscoped                    | :private  | nil    | :accept   | :ok
-    :deploy_token          | :non_existing                | :private  | nil    | :reject   | :not_found
     :deploy_token          | :scoped_naming_convention    | :internal | nil    | :accept   | :ok
     :deploy_token          | :scoped_no_naming_convention | :internal | nil    | :accept   | :ok
     :deploy_token          | :unscoped                    | :internal | nil    | :accept   | :ok
-    :deploy_token          | :non_existing                | :internal | nil    | :reject   | :not_found
   end
 
   with_them do
