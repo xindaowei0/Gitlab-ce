@@ -48,6 +48,32 @@ module Gitlab
         GitalyClient::BlobsStitcher.new(GitalyClient::ListBlobsAdapter.new(response))
       end
 
+      def find_oversized_blobs(file_size_limit_megabytes: 100, limit: nil, bytes_limit: 0, dynamic_timeout: nil, ignore_alternate_object_directories: false)
+        repository = @gitaly_repo
+
+        if ignore_alternate_object_directories
+          repository = @gitaly_repo.dup.tap do |g_repo|
+            g_repo.git_alternate_object_directories = Google::Protobuf::RepeatedField.new(:string)
+          end
+        end
+
+        request = Gitaly::ListAllBlobsRequest.new(
+          repository: repository,
+          limit: limit,
+          bytes_limit: bytes_limit
+        )
+
+        timeout =
+          if dynamic_timeout
+            [dynamic_timeout, GitalyClient.medium_timeout].min
+          else
+            GitalyClient.medium_timeout
+          end
+
+        response = Gitlab::GitalyClient.call(repository.storage_name, :blob_service, :list_all_blobs, request, timeout: timeout)
+        filter_oversized_blobs(GitalyClient::ListBlobsAdapter.new(response), file_size_limit_megabytes: file_size_limit_megabytes)
+      end
+
       def list_blobs(revisions, limit: 0, bytes_limit: 0, with_paths: false, dynamic_timeout: nil)
         request = Gitaly::ListBlobsRequest.new(
           repository: @gitaly_repo,
@@ -157,6 +183,22 @@ module Gitlab
       end
 
       private
+
+      def filter_oversized_blobs(list_blobs_adapter, file_size_limit_megabytes: 100)
+        file_size_limit_bytes = ::Gitlab::Utils.try_megabytes_to_bytes(file_size_limit_megabytes)
+        oversized_blobs = []
+
+        list_blobs_adapter.each do |msg|
+          next if msg.oid.blank? & msg.data.blank?
+
+          if msg.size > file_size_limit_bytes
+            oversized_blobs << Gitlab::Git::Blob.new(
+              id: msg.oid, size: msg.size)
+          end
+        end
+
+        oversized_blobs
+      end
 
       def create_new_lfs_pointers_request(revisions, limit, not_in)
         # If the check happens for a change which is using a quarantine

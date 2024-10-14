@@ -13,13 +13,9 @@ module Gitlab
 
         def find(timeout: nil)
           if ignore_alternate_directories?
-            blobs = repository.list_all_blobs(bytes_limit: 0, dynamic_timeout: timeout,
-              ignore_alternate_object_directories: true).to_a
-
-            blobs.select! do |blob|
-              ::Gitlab::Utils.bytes_to_megabytes(blob.size) > file_size_limit_megabytes
-            end
-            filter_existing(blobs)
+            oversized_blobs = repository.find_oversized_blobs(bytes_limit: 0, dynamic_timeout: timeout,
+              ignore_alternate_object_directories: true, file_size_limit_megabytes: file_size_limit_megabytes)
+            filter_existing(oversized_blobs)
           else
             any_oversize_blobs.find(timeout: timeout)
           end
