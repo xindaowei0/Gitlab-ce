@@ -28,6 +28,8 @@ module Gitlab
 
         GRAPHQL_URL = '/api/graphql'
 
+        USAGE_TRACKING_URL = '/api/v4/usage_data/track_event'
+
         def initialize(app, env)
           @app = app
           @env = env
@@ -104,7 +106,7 @@ module Gitlab
 
         # Overridden in EE module
         def allowlisted_routes
-          workhorse_passthrough_route? || internal_route? || lfs_batch_route? || compare_git_revisions_route? || sidekiq_route? || session_route? || graphql_query?
+          tracking_route? || workhorse_passthrough_route? || internal_route? || lfs_batch_route? || compare_git_revisions_route? || sidekiq_route? || session_route? || graphql_query?
         end
 
         # URL for requests passed through gitlab-workhorse to rails-web
@@ -151,6 +153,10 @@ module Gitlab
 
         def graphql_query?
           request.post? && request.path.start_with?(File.join(relative_url, GRAPHQL_URL))
+        end
+
+        def tracking_route?
+          request.post? && request_path.end_with?(USAGE_TRACKING_URL)
         end
       end
     end
