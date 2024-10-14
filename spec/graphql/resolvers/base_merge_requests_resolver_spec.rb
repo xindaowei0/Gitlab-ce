@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Resolvers::MergeRequestsResolver, feature_category: :code_review_workflow do
+RSpec.describe Resolvers::BaseMergeRequestsResolver, feature_category: :code_review_workflow do
   include GraphqlHelpers
   include SortingHelper
   include MrResolverHelpers

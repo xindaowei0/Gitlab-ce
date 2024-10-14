@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Resolvers
-  class ProjectMergeRequestsResolver < MergeRequestsResolver
+  class ProjectMergeRequestsResolver < BaseMergeRequestsResolver
     type ::Types::MergeRequestType.connection_type, null: true
     accept_assignee
     accept_author

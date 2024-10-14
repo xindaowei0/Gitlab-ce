@@ -925,7 +925,7 @@ RSpec/BeforeAllRoleAssignment:
     - 'spec/graphql/resolvers/group_members/notification_email_resolver_spec.rb'
     - 'spec/graphql/resolvers/group_releases_resolver_spec.rb'
     - 'spec/graphql/resolvers/merge_requests_count_resolver_spec.rb'
-    - 'spec/graphql/resolvers/merge_requests_resolver_spec.rb'
+    - 'spec/graphql/resolvers/base_merge_requests_resolver_spec.rb'
     - 'spec/graphql/resolvers/nested_groups_resolver_spec.rb'
     - 'spec/graphql/resolvers/project_issues_resolver_spec.rb'
     - 'spec/graphql/resolvers/project_milestones_resolver_spec.rb'

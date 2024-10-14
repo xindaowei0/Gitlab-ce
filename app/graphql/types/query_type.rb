@@ -94,6 +94,12 @@ module Types
       description: 'Find a merge request.' do
       argument :id, ::Types::GlobalIDType[::MergeRequest], required: true, description: 'Global ID of the merge request.'
     end
+    field :merge_requests,
+      null: true,
+      alpha: { milestone: '17.6' },
+      resolver: Resolvers::MergeRequestsResolver,
+      description: 'Find merge requests visible to the current user. ' \
+                   'At least one filter must be provided.'
     field :metadata, Types::MetadataType,
       null: true,
       resolver: Resolvers::MetadataResolver,

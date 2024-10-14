@@ -314,6 +314,7 @@ Gitlab/BoundedContexts:
     - 'app/graphql/resolvers/merge_request_resolver.rb'
     - 'app/graphql/resolvers/merge_requests_count_resolver.rb'
     - 'app/graphql/resolvers/merge_requests_resolver.rb'
+    - 'app/graphql/resolvers/base_merge_requests_resolver.rb'
     - 'app/graphql/resolvers/metadata_resolver.rb'
     - 'app/graphql/resolvers/milestones_resolver.rb'
     - 'app/graphql/resolvers/namespace_projects_resolver.rb'

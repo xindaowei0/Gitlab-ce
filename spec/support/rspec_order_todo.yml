@@ -3928,7 +3928,7 @@
 - './spec/graphql/resolvers/last_commit_resolver_spec.rb'
 - './spec/graphql/resolvers/merge_request_pipelines_resolver_spec.rb'
 - './spec/graphql/resolvers/merge_requests_count_resolver_spec.rb'
-- './spec/graphql/resolvers/merge_requests_resolver_spec.rb'
+- './spec/graphql/resolvers/base_merge_requests_resolver_spec.rb'
 - './spec/graphql/resolvers/metadata_resolver_spec.rb'
 - './spec/graphql/resolvers/namespace_projects_resolver_spec.rb'
 - './spec/graphql/resolvers/package_details_resolver_spec.rb'

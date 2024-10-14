@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Resolvers
-  class UserMergeRequestsResolverBase < MergeRequestsResolver
+  class UserMergeRequestsResolverBase < BaseMergeRequestsResolver
     include ResolvesProject
 
     argument :group_id,

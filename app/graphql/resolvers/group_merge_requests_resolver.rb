@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Resolvers
-  class GroupMergeRequestsResolver < MergeRequestsResolver
+  class GroupMergeRequestsResolver < BaseMergeRequestsResolver
     def self.issuable_collection_name
       'merge requests'
     end
