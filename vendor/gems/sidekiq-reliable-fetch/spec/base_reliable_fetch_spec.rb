@@ -3,6 +3,7 @@ require 'fetch_shared_examples'
 require 'sidekiq/base_reliable_fetch'
 require 'sidekiq/reliable_fetch'
 require 'sidekiq/semi_reliable_fetch'
+require 'sidekiq/interruptions_exhausted'
 require 'sidekiq/capsule'
 
 describe Sidekiq::BaseReliableFetch do
@@ -72,6 +73,34 @@ describe Sidekiq::BaseReliableFetch do
     end
 
     it 'puts jobs into interrupted queue' do
+      uow = described_class::UnitOfWork
+      interrupted_job = Sidekiq.dump_json(class: 'Bob', args: [1, 2, 'foo'], interrupted_count: 3)
+      jobs = [ uow.new('queue:foo', interrupted_job), uow.new('queue:foo', job), uow.new('queue:bar', job) ]
+      described_class.new(capsule).bulk_requeue(jobs)
+
+      expect(queue1.size).to eq 1
+      expect(queue2.size).to eq 1
+      expect(Sidekiq::InterruptedSet.new.size).to eq 1
+    end
+
+    it 'calls sidekiq_interruption_exhausted' do
+      stub_const 'Bob', Class.new
+
+      Bob.class_eval do
+        include Sidekiq::InterruptionsExhausted
+
+        sidekiq_interruptions_exhausted do |msg|
+          self.handle_interruptions_exhausted(msg)
+        end
+
+        # mock method to simulate interruptions exhausted behavior
+        def self.handle_interruptions_exhausted(msg); end
+      end
+
+      expect(Bob).to receive(:handle_interruptions_exhausted).with(
+        { 'args' => [1, 2, 'foo'], 'class' => 'Bob', 'interrupted_count' => 4 }
+      )
+
       uow = described_class::UnitOfWork
       interrupted_job = Sidekiq.dump_json(class: 'Bob', args: [1, 2, 'foo'], interrupted_count: 3)
       jobs = [ uow.new('queue:foo', interrupted_job), uow.new('queue:foo', job), uow.new('queue:bar', job) ]
