@@ -129,9 +129,7 @@ RSpec.describe 'Editing file blob', :js, feature_category: :source_code_manageme
         click_link 'Preview changes'
         wait_for_requests
 
-        new_line_count = page.all('.line_holder.new').size
-
-        expect(new_line_count).to be > 0
+        expect(page).to have_css('.line_holder.new')
       end
     end
 
