@@ -737,6 +737,9 @@ msgid_plural "%{count} more releases"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "%{count} more reviewers"
+msgstr ""
+
 msgid "%{count} of %{required} approvals from %{name}"
 msgstr ""
 
@@ -31764,6 +31767,9 @@ msgstr ""
 msgid "Label|Assignee"
 msgstr ""
 
+msgid "Label|Reviewer"
+msgstr ""
+
 msgid "Lacking permissions to the blocking merge request"
 msgstr ""
 
@@ -46436,6 +46442,9 @@ msgstr ""
 msgid "Review changes"
 msgstr ""
 
+msgid "Review requested from %{reviewerName}"
+msgstr ""
+
 msgid "Review requests"
 msgstr ""
 
@@ -55160,6 +55169,9 @@ msgid "The project was successfully imported."
 msgstr ""
 
 msgid "The project-group link could not be removed."
+msgstr ""
+
+msgid "The provided params did not update the note."
 msgstr ""
 
 msgid "The related CI build failed."
