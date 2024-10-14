@@ -267,7 +267,7 @@ export default {
     {
       key: 'rowActions',
       label: __('Actions'),
-      thAlignRight: true,
+      thClass: 'gl-text-right',
       tdClass: '!gl-align-middle gl-text-right',
     },
   ],

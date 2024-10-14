@@ -5,16 +5,14 @@ module QA
     describe 'Email Notification' do
       include Support::API
 
-      let!(:user) { create(:user) }
+      let!(:user) do
+        Resource::User.fabricate_or_use(Runtime::Env.gitlab_qa_username_1, Runtime::Env.gitlab_qa_password_1)
+      end
 
       let(:project) { create(:project, name: 'email-notification-test') }
 
       before do
         Flow::Login.sign_in
-      end
-
-      after do
-        user.remove_via_api!
       end
 
       it 'is received by a user for project invitation', :blocking, testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347961' do
@@ -27,7 +25,7 @@ module QA
 
         expect(page).to have_content("@#{user.username}")
 
-        mailhog_items = mailhog_json['items']
+        mailhog_items = mailhog_json.dig('items')
 
         expect(mailhog_items).to include(an_object_satisfying { |o| mailhog_item_subject(o)&.include?('project was granted') })
       end
@@ -41,8 +39,8 @@ module QA
           mailhog_response = get QA::Runtime::MailHog.api_messages_url
 
           mailhog_data = JSON.parse(mailhog_response.body)
-          total = mailhog_data['total']
-          subjects = mailhog_data['items']
+          total = mailhog_data.dig('total')
+          subjects = mailhog_data.dig('items')
             .map { |item| mailhog_item_subject(item) }
 
           Runtime::Logger.debug(%(Total number of emails: #{total}))
