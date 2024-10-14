@@ -208,6 +208,7 @@ export default {
         <gl-button
           v-if="showSettingsButton"
           v-gl-tooltip.left.viewport="$options.i18n.settingsButtonTooltip"
+          :disabled="isToggleDisabled"
           icon="settings"
           category="secondary"
           :href="secretDetectionConfigurationPath"

@@ -111,6 +111,10 @@ describe('PreReceiveSecretDetectionFeatureCard component', () => {
       expect(findLockIcon().exists()).toBe(false);
     });
 
+    it('renders settings button', () => {
+      expect(findSettingsButton().props('disabled')).toBe(false);
+    });
+
     it('calls mutation on toggle change with correct payload', async () => {
       expect(findToggle().props('value')).toBe(false);
       findToggle().vm.$emit('change', true);
@@ -145,6 +149,10 @@ describe('PreReceiveSecretDetectionFeatureCard component', () => {
 
       it('should show disabled toggle', () => {
         expect(findToggle().props('disabled')).toBe(true);
+      });
+
+      it('should show disabled settings button', () => {
+        expect(findSettingsButton().props('disabled')).toBe(true);
       });
 
       it('renders lock icon', () => {
