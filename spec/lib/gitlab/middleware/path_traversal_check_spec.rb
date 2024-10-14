@@ -9,6 +9,8 @@ RSpec.describe ::Gitlab::Middleware::PathTraversalCheck, feature_category: :shar
   let(:fake_response) { [fake_response_status, { 'Content-Type' => 'text/plain' }, ['OK']] }
   let(:fake_app) { ->(_) { fake_response } }
   let(:middleware) { described_class.new(fake_app) }
+  let(:duration_metric_double) { instance_double(Prometheus::Client::Histogram) }
+  let(:counter_metric_double) { instance_double(Prometheus::Client::Counter) }
 
   describe '#call' do
     let(:fullpath) { ::Rack::Request.new(env).fullpath }
@@ -37,6 +39,11 @@ RSpec.describe ::Gitlab::Middleware::PathTraversalCheck, feature_category: :shar
                 .with(decoded_fullpath, match_new_line: false)
                 .and_call_original
         expect(::Gitlab::AppLogger).not_to receive(:warn)
+        expect(::Gitlab::Metrics).to receive(:histogram).with(*described_class::DURATION_HISTOGRAM_DEFINITION)
+          .and_return(duration_metric_double)
+        expect(duration_metric_double).to receive(:observe).with({ path_traversal_attempt: false },
+          an_instance_of(Float))
+        expect(::Gitlab::Metrics).not_to receive(:counter)
         expect(subject).to eq(fake_response)
       end
     end
@@ -56,6 +63,13 @@ RSpec.describe ::Gitlab::Middleware::PathTraversalCheck, feature_category: :shar
                   method: method.upcase,
                   path_traversal_attempt_rejected: true
                 }).and_call_original
+        expect(::Gitlab::Metrics).to receive(:histogram).with(*described_class::DURATION_HISTOGRAM_DEFINITION)
+          .and_return(duration_metric_double)
+        expect(duration_metric_double).to receive(:observe).with({ path_traversal_attempt: true },
+          an_instance_of(Float))
+        expect(::Gitlab::Metrics).to receive(:counter).with(*described_class::COUNTER_METRIC_DEFINITION)
+          .and_return(counter_metric_double)
+        expect(counter_metric_double).to receive(:increment)
 
         expect(subject).to eq(described_class::REJECT_RESPONSE)
       end
@@ -158,6 +172,8 @@ RSpec.describe ::Gitlab::Middleware::PathTraversalCheck, feature_category: :shar
 
             it 'does not check for path traversals' do
               expect(::Gitlab::PathTraversal).not_to receive(:path_traversal?)
+              expect(::Gitlab::Metrics).not_to receive(:histogram)
+              expect(::Gitlab::Metrics).not_to receive(:counter)
 
               subject
             end
@@ -186,6 +202,11 @@ RSpec.describe ::Gitlab::Middleware::PathTraversalCheck, feature_category: :shar
                     method: method.upcase,
                     status: fake_response_status
                   }).and_call_original
+          expect(::Gitlab::Metrics).to receive(:histogram).with(*described_class::DURATION_HISTOGRAM_DEFINITION)
+          .and_return(duration_metric_double)
+          expect(duration_metric_double).to receive(:observe).with({ path_traversal_attempt: true },
+            an_instance_of(Float))
+          expect(::Gitlab::Metrics).not_to receive(:counter)
 
           expect(subject).to eq(fake_response)
         end

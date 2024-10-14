@@ -27,6 +27,17 @@ module Gitlab
         [PATH_TRAVERSAL_MESSAGE]
       ].freeze
 
+      DURATION_HISTOGRAM_DEFINITION = [
+        :gitlab_middleware_path_traversal_check_duration_seconds,
+        'Duration of the path traversal check middleware',
+        {},
+        [0.0002, 0.0005, 0.001, 0.002, 0.005, 0.01, 0.02]
+      ].freeze
+      COUNTER_METRIC_DEFINITION = [
+        :gitlab_middleware_path_traversal_check_rejected_requests,
+        'The number of requests rejected by the path traversal check middleware'
+      ].freeze
+
       def initialize(app)
         @app = app
       end
@@ -40,6 +51,7 @@ module Gitlab
         return @app.call(env) unless path_traversal_attempt?(request, log_params)
 
         if Feature.enabled?(:check_path_traversal_middleware_reject_requests, Feature.current_request)
+          counter_metric.increment
           result = REJECT_RESPONSE
           log_params[:path_traversal_attempt_rejected] = true
         else
@@ -55,18 +67,25 @@ module Gitlab
       private
 
       def path_traversal_attempt?(request, log_params)
-        original_fullpath = request.fullpath
-        exclude_query_parameters(request)
+        with_duration_metric do |metric_labels|
+          original_fullpath = request.fullpath
+          exclude_query_parameters(request)
 
-        decoded_fullpath = CGI.unescape(request.fullpath)
+          decoded_fullpath = CGI.unescape(request.fullpath)
 
-        return false unless Gitlab::PathTraversal.path_traversal?(decoded_fullpath, match_new_line: false)
+          if Gitlab::PathTraversal.path_traversal?(decoded_fullpath, match_new_line: false)
+            metric_labels[:path_traversal_attempt] = true
 
-        log_params[:method] = request.request_method
-        log_params[:fullpath] = original_fullpath
-        log_params[:message] = PATH_TRAVERSAL_MESSAGE
+            log_params[:method] = request.request_method
+            log_params[:fullpath] = original_fullpath
+            log_params[:message] = PATH_TRAVERSAL_MESSAGE
 
-        true
+            true
+          else
+            metric_labels[:path_traversal_attempt] = false
+            false
+          end
+        end
       end
 
       def exclude_query_parameters(request)
@@ -89,6 +108,32 @@ module Gitlab
         Gitlab::AppLogger.warn(
           payload.merge(class_name: self.class.name)
         )
+      end
+
+      def with_duration_metric
+        result = nil
+        labels = {}
+
+        duration = Benchmark.realtime do
+          result = yield(labels)
+        end
+
+        duration_metric.observe(labels, duration)
+        result
+      end
+
+      # TODO: move this into the initialize method and an instance variable
+      # when check_path_traversal_middleware is cleaned up.
+      # https://gitlab.com/gitlab-org/gitlab/-/issues/415460
+      def duration_metric
+        ::Gitlab::Metrics.histogram(*DURATION_HISTOGRAM_DEFINITION)
+      end
+
+      # TODO: move this into the initialize method and an instance variable
+      # when check_path_traversal_middleware is cleaned up.
+      # https://gitlab.com/gitlab-org/gitlab/-/issues/415460
+      def counter_metric
+        ::Gitlab::Metrics.counter(*COUNTER_METRIC_DEFINITION)
       end
     end
   end
