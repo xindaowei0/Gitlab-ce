@@ -6,13 +6,16 @@ module BulkImports
 
     BATCH_SIZE = 1000
 
+    scope :started, -> { with_status(:started) }
+
     belongs_to :export, class_name: 'BulkImports::Export'
     has_one :upload, class_name: 'BulkImports::ExportUpload', foreign_key: :batch_id, inverse_of: :batch
 
     validates :batch_number, presence: true, uniqueness: { scope: :export_id }
 
-    state_machine :status, initial: :started do
-      state :started, value: 0
+    state_machine :status, initial: :created do
+      state :created, value: 0
+      state :started, value: 2
       state :finished, value: 1
       state :failed, value: -1
 
