@@ -10,3 +10,4 @@ milestone: '15.11'
 gitlab_schema: gitlab_main_cell
 sharding_key:
   namespace_id_non_nullable: namespaces
+table_size: small
