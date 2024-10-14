@@ -1,6 +1,7 @@
 ---
 hostname: gdk.test
 sshd:
+  enabled: true
   additional_config: 'AcceptEnv GIT_PROTOCOL'
 webpack:
   enabled: false
@@ -32,4 +33,4 @@ tracer:
     enabled: false
 # https://gitlab.com/gitlab-org/gitlab/-/issues/471172
 gitlab_http_router:
-  enabled: false
+  enabled: true
