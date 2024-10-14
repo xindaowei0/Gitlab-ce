@@ -111,4 +111,16 @@ RSpec.describe BulkImports::RelationExportWorker, feature_category: :importers d
       expect(export.error.size).to eq(255)
     end
   end
+
+  describe '.sidekiq_interruptions_exhausted' do
+    let!(:export) { create(:bulk_import_export, group: group, relation: relation) }
+
+    it 'sets export status to failed' do
+      job = { 'args' => job_args }
+
+      described_class.interruptions_exhausted_block.call(job)
+      expect(export.reload).to be_failed
+      expect(export.error).to eq('Export process reached the maximum number of interruptions')
+    end
+  end
 end

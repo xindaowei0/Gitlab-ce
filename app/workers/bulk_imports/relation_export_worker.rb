@@ -4,6 +4,7 @@ module BulkImports
   class RelationExportWorker
     include ApplicationWorker
     include ExceptionBacktrace
+    include Sidekiq::InterruptionsExhausted
 
     idempotent!
     deduplicate :until_executed
@@ -14,6 +15,18 @@ module BulkImports
     worker_resource_boundary :memory
 
     sidekiq_retries_exhausted do |job, exception|
+      perform_failure(job, exception)
+    end
+
+    sidekiq_interruptions_exhausted do |job|
+      perform_failure(job,
+        Import::Exceptions::SidekiqExhaustedInterruptionsError.new(
+          "Export process reached the maximum number of interruptions"
+        )
+      )
+    end
+
+    def self.perform_failure(job, exception)
       _user_id, portable_id, portable_type, relation, batched = job['args']
       portable = portable(portable_id, portable_type)
 
