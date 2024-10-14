@@ -758,7 +758,7 @@ pre {
 }
 
 .monospace {
-  @apply gl-font-monospace;
+  @include gl-font-monospace;
 }
 
 .weight-normal {

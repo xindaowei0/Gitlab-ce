@@ -737,9 +737,6 @@ msgid_plural "%{count} more releases"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "%{count} more reviewers"
-msgstr ""
-
 msgid "%{count} of %{required} approvals from %{name}"
 msgstr ""
 
@@ -3195,6 +3192,9 @@ msgstr ""
 msgid "Add approval rule"
 msgstr ""
 
+msgid "Add approvers"
+msgstr ""
+
 msgid "Add branch or merge request"
 msgstr ""
 
@@ -3932,7 +3932,7 @@ msgstr ""
 msgid "AdminSelfHostedModels|Manage AI models that can be used for GitLab AI features."
 msgstr ""
 
-msgid "AdminSelfHostedModels|Manage GitLab Duo by configuring and assigning self-hosted models to AI-powered features."
+msgid "AdminSelfHostedModels|Manage GitLab Duo by configuring and assigning self-hosted models to AI-powered features"
 msgstr ""
 
 msgid "AdminSelfHostedModels|Model"
@@ -5141,7 +5141,13 @@ msgstr ""
 msgid "AiImpactAnalytics|Value can't be calculated due to insufficient data."
 msgstr ""
 
-msgid "AiPowered|By turning on self-hosted AI models, you agree to the %{linkStart}GitLab Testing Agreement%{linkEnd}. This action cannot be reversed."
+msgid "AiPowered|AI models"
+msgstr ""
+
+msgid "AiPowered|Allow use of self-hosted models"
+msgstr ""
+
+msgid "AiPowered|By enabling self-hosted models, you agree to the %{linkStart}GitLab Testing Agreement%{linkEnd}. Please note that this action cannot be reversed."
 msgstr ""
 
 msgid "AiPowered|Configure AI-powered GitLab Duo features. %{linkStart}Which features?%{linkEnd}"
@@ -5195,9 +5201,6 @@ msgstr ""
 msgid "AiPowered|Participate in the Early Access Program and help make GitLab better"
 msgstr ""
 
-msgid "AiPowered|Self-hosted AI models"
-msgstr ""
-
 msgid "AiPowered|Setting unavailable"
 msgstr ""
 
@@ -5205,9 +5208,6 @@ msgid "AiPowered|Specify how code completion requests are sent to the AI gateway
 msgstr ""
 
 msgid "AiPowered|These features are being developed and might be unstable. %{linkStart}What do experiment and beta mean?%{linkEnd}"
-msgstr ""
-
-msgid "AiPowered|Turn on self-hosted models"
 msgstr ""
 
 msgid "AiPowered|When GitLab Duo is not available, experiment and beta features cannot be turned on."
@@ -5219,7 +5219,7 @@ msgstr ""
 msgid "AiPowered|When you save, GitLab Duo will be turned off for all groups, subgroups, and projects."
 msgstr ""
 
-msgid "AiPowered|You have turned on self-hosted AI models and agreed to the %{linkStart}GitLab Testing Agreement%{linkEnd}. This action cannot be reversed."
+msgid "AiPowered|You have enabled self-hosted models and agreed to the %{linkStart}GitLab Testing Agreement%{linkEnd}. Please note that this action cannot be reversed."
 msgstr ""
 
 msgid "Akismet"
@@ -18388,6 +18388,9 @@ msgstr ""
 msgid "Deloyment|Something went wrong starting the deployment. Please try again later."
 msgstr ""
 
+msgid "Denied"
+msgstr ""
+
 msgid "Denied authorization of chat nickname %{user_name}."
 msgstr ""
 
@@ -20343,7 +20346,7 @@ msgstr ""
 msgid "DuoEnterpriseTrial|We just need some additional information to activate your trial."
 msgstr ""
 
-msgid "DuoEnterpriseTrial|You have successfully started a Duo Enterprise trial that will expire on %{exp_date}. To give members access to new GitLab Duo Enterprise features, %{assign_link_start}assign them%{assign_link_end} to GitLab Duo Enterprise seats."
+msgid "DuoEnterpriseTrial|You have successfully created a trial subscription from GitLab Duo Enterprise. To get started, enable the GitLab Duo Enterprise add-on for team members on this page by turning on the toggle for each team member. The subscription may take a minute to sync, so refresh the page if it's not visible yet."
 msgstr ""
 
 msgid "DuoFreeAccessEndingBanner|Buy Duo Pro"
@@ -20493,7 +20496,7 @@ msgstr ""
 msgid "DuoProTrial|You do not have access to trial GitLab Duo"
 msgstr ""
 
-msgid "DuoProTrial|You have successfully started a Duo Pro trial that will expire on %{exp_date}. To give members access to new GitLab Duo Pro features, %{assign_link_start}assign them%{assign_link_end} to GitLab Duo Pro seats."
+msgid "DuoProTrial|You have successfully created a trial subscription from GitLab Duo Pro. To get started, enable the GitLab Duo Pro add-on for team members on this page by turning on the toggle for each team member. The subscription may take a minute to sync, so refresh the page if it's not visible yet."
 msgstr ""
 
 msgid "DuoProTrial|You no longer have access to GitLab Duo Pro features"
@@ -26611,9 +26614,6 @@ msgstr ""
 msgid "GroupSettings|Change group URL"
 msgstr ""
 
-msgid "GroupSettings|Change saved."
-msgstr ""
-
 msgid "GroupSettings|Changing a group's URL can have unintended side effects."
 msgstr ""
 
@@ -26669,9 +26669,6 @@ msgid "GroupSettings|Experiment"
 msgstr ""
 
 msgid "GroupSettings|Export group"
-msgstr ""
-
-msgid "GroupSettings|Failed to save changes."
 msgstr ""
 
 msgid "GroupSettings|Git abuse rate limit"
@@ -26731,12 +26728,6 @@ msgstr ""
 msgid "GroupSettings|Reporting"
 msgstr ""
 
-msgid "GroupSettings|Retry"
-msgstr ""
-
-msgid "GroupSettings|Saving..."
-msgstr ""
-
 msgid "GroupSettings|Select a project"
 msgstr ""
 
@@ -26786,9 +26777,6 @@ msgid "GroupSettings|This setting is applied on %{ancestor_group}. You can overr
 msgstr ""
 
 msgid "GroupSettings|Transfer group"
-msgstr ""
-
-msgid "GroupSettings|Undo"
 msgstr ""
 
 msgid "GroupSettings|Users can create %{link_start_project}project access tokens%{link_end} and %{link_start_group}group access tokens%{link_end} in this group"
@@ -27584,9 +27572,6 @@ msgstr ""
 msgid "I'm signing up for GitLab because:"
 msgstr ""
 
-msgid "I'm sorry, Duo Chat agent reached the limit before finding an answer for your question. Please try a different prompt or clear your conversation history with /clear."
-msgstr ""
-
 msgid "I'm sorry, I couldn't respond in time. Please try again."
 msgstr ""
 
@@ -27842,6 +27827,9 @@ msgid "IdentityVerification|If you have not recently tried to sign into GitLab, 
 msgstr ""
 
 msgid "IdentityVerification|If you have not recently tried to sign into GitLab, we recommend changing your password (%{password_link}) and setting up Two-Factor Authentication (%{two_fa_link}) to keep your account safe."
+msgstr ""
+
+msgid "IdentityVerification|If you've lost access to the email associated to this account or having trouble with the code, %{supportLinkStart}here are some other steps you can take.%{supportLinkEnd}"
 msgstr ""
 
 msgid "IdentityVerification|Maximum login attempts exceeded. Wait %{interval} and try again."
@@ -28523,9 +28511,6 @@ msgid "InProductMarketing|Start a Self-Managed trial"
 msgstr ""
 
 msgid "InProductMarketing|Start your 30-day free trial"
-msgstr ""
-
-msgid "InProductMarketing|Start your 60-day free trial"
 msgstr ""
 
 msgid "InProductMarketing|Team members collaborating"
@@ -29624,9 +29609,6 @@ msgid "InviteMembersBanner|We noticed that you haven't invited anyone to this gr
 msgstr ""
 
 msgid "InviteMembersModal| To get more members, the owner of this top-level group can %{trialLinkStart}start a trial%{trialLinkEnd} or %{upgradeLinkStart}upgrade%{upgradeLinkEnd} to a paid tier."
-msgstr ""
-
-msgid "InviteMembersModal|%{linkStart}Read more%{linkEnd} about access expiration"
 msgstr ""
 
 msgid "InviteMembersModal|%{linkStart}Read more%{linkEnd} about role permissions"
@@ -31764,9 +31746,6 @@ msgstr ""
 msgid "Label|Assignee"
 msgstr ""
 
-msgid "Label|Reviewer"
-msgstr ""
-
 msgid "Lacking permissions to the blocking merge request"
 msgstr ""
 
@@ -32206,13 +32185,40 @@ msgstr ""
 msgid "License overview"
 msgstr ""
 
+msgid "LicenseCompliance|%{docLinkStart}License Approvals%{docLinkEnd} are active"
+msgstr ""
+
+msgid "LicenseCompliance|%{docLinkStart}License Approvals%{docLinkEnd} are inactive"
+msgstr ""
+
 msgid "LicenseCompliance|Acceptable for use in this project"
+msgstr ""
+
+msgid "LicenseCompliance|Acceptable license to be used in the project"
+msgstr ""
+
+msgid "LicenseCompliance|Add license and related policy"
+msgstr ""
+
+msgid "LicenseCompliance|Add license policy"
+msgstr ""
+
+msgid "LicenseCompliance|Allow"
 msgstr ""
 
 msgid "LicenseCompliance|Allowed"
 msgstr ""
 
 msgid "LicenseCompliance|Denied"
+msgstr ""
+
+msgid "LicenseCompliance|Deny"
+msgstr ""
+
+msgid "LicenseCompliance|Disallow merge request if detected and will instruct developer to remove"
+msgstr ""
+
+msgid "LicenseCompliance|Learn more about %{linkStart}License Approvals%{linkEnd}"
 msgstr ""
 
 msgid "LicenseCompliance|License Compliance detected %d license"
@@ -32261,13 +32267,37 @@ msgstr ""
 msgid "LicenseCompliance|License Compliance detected no new licenses"
 msgstr ""
 
+msgid "LicenseCompliance|License name"
+msgstr ""
+
 msgid "LicenseCompliance|No policy matches this license"
 msgstr ""
 
 msgid "LicenseCompliance|Out-of-compliance with the project's policies and should be removed"
 msgstr ""
 
+msgid "LicenseCompliance|Remove license"
+msgstr ""
+
+msgid "LicenseCompliance|Remove license?"
+msgstr ""
+
+msgid "LicenseCompliance|There are currently no policies in this project."
+msgstr ""
+
+msgid "LicenseCompliance|There are currently no policies that match in this project."
+msgstr ""
+
+msgid "LicenseCompliance|This license already exists in this project."
+msgstr ""
+
 msgid "LicenseCompliance|Uncategorized"
+msgstr ""
+
+msgid "LicenseCompliance|Update approvals"
+msgstr ""
+
+msgid "LicenseCompliance|You are about to remove the license, %{name}, from this project."
 msgstr ""
 
 msgid "LicenseManagement|Allowed"
@@ -32294,6 +32324,9 @@ msgstr ""
 msgid "Licenses"
 msgstr ""
 
+msgid "Licenses|Acceptable license to be used in the project"
+msgstr ""
+
 msgid "Licenses|Drag your license file here or %{linkStart}select a file to upload%{linkEnd}."
 msgstr ""
 
@@ -32303,7 +32336,16 @@ msgstr ""
 msgid "Licenses|Error: You are trying to upload something other than a file"
 msgstr ""
 
+msgid "Licenses|Name"
+msgstr ""
+
+msgid "Licenses|Policy"
+msgstr ""
+
 msgid "Licenses|The file could not be uploaded."
+msgstr ""
+
+msgid "Licenses|Unacceptable license, if detected it will disallow a merge request until it's removed"
 msgstr ""
 
 msgid "Limit display of time tracking units to hours."
@@ -35911,9 +35953,6 @@ msgid "New public deploy key"
 msgstr ""
 
 msgid "New related %{issueType}"
-msgstr ""
-
-msgid "New related Epic"
 msgstr ""
 
 msgid "New release"
@@ -39892,9 +39931,6 @@ msgid "PipelineCharts|CI/CD Analytics"
 msgstr ""
 
 msgid "PipelineCharts|Failure rate"
-msgstr ""
-
-msgid "PipelineCharts|Pipelines"
 msgstr ""
 
 msgid "PipelineCharts|Success rate"
@@ -46437,9 +46473,6 @@ msgid "Review App|View latest app"
 msgstr ""
 
 msgid "Review changes"
-msgstr ""
-
-msgid "Review requested from %{reviewerName}"
 msgstr ""
 
 msgid "Review requests"
@@ -55168,9 +55201,6 @@ msgstr ""
 msgid "The project-group link could not be removed."
 msgstr ""
 
-msgid "The provided params did not update the note."
-msgstr ""
-
 msgid "The related CI build failed."
 msgstr ""
 
@@ -57150,9 +57180,6 @@ msgstr ""
 msgid "Todos|Could not merge"
 msgstr ""
 
-msgid "Todos|Could not restore to-dos."
-msgstr ""
-
 msgid "Todos|Created"
 msgstr ""
 
@@ -57222,9 +57249,6 @@ msgstr ""
 msgid "Todos|Mark all as done"
 msgstr ""
 
-msgid "Todos|Mark all as done failed. Try again later."
-msgstr ""
-
 msgid "Todos|Mark as done"
 msgstr ""
 
@@ -57233,11 +57257,6 @@ msgstr ""
 
 msgid "Todos|Marked"
 msgstr ""
-
-msgid "Todos|Marked 1 to-do as done"
-msgid_plural "Todos|Marked %d to-dos as done"
-msgstr[0] ""
-msgstr[1] ""
 
 msgid "Todos|Member access request"
 msgstr ""
@@ -57283,11 +57302,6 @@ msgstr ""
 
 msgid "Todos|Removed from Merge Train"
 msgstr ""
-
-msgid "Todos|Restored 1 to-do"
-msgid_plural "Todos|Restored %d to-dos"
-msgstr[0] ""
-msgstr[1] ""
 
 msgid "Todos|Review requested"
 msgstr ""
@@ -58691,6 +58705,9 @@ msgstr ""
 msgid "Update appearance settings"
 msgstr ""
 
+msgid "Update approvers"
+msgstr ""
+
 msgid "Update failed"
 msgstr ""
 
@@ -59638,9 +59655,6 @@ msgid "UserMapping|Pending approval"
 msgstr ""
 
 msgid "UserMapping|Placeholder %{name} (@%{username}) kept as placeholder."
-msgstr ""
-
-msgid "UserMapping|Placeholder deleted"
 msgstr ""
 
 msgid "UserMapping|Placeholder user"
@@ -60842,6 +60856,9 @@ msgstr ""
 msgid "VulnerabilityManagement|Name is a required field"
 msgstr ""
 
+msgid "VulnerabilityManagement|Needs triage"
+msgstr ""
+
 msgid "VulnerabilityManagement|Read more about related issues"
 msgstr ""
 
@@ -60915,9 +60932,6 @@ msgid "VulnerabilityStatusTypes|Confirmed"
 msgstr ""
 
 msgid "VulnerabilityStatusTypes|Dismissed"
-msgstr ""
-
-msgid "VulnerabilityStatusTypes|Mark as..."
 msgstr ""
 
 msgid "VulnerabilityStatusTypes|Needs triage"
@@ -62422,9 +62436,6 @@ msgstr ""
 msgid "WorkItem|Related to"
 msgstr ""
 
-msgid "WorkItem|Relates to %{workItemType} %{workItemReference}"
-msgstr ""
-
 msgid "WorkItem|Remove"
 msgstr ""
 
@@ -62973,7 +62984,7 @@ msgstr ""
 msgid "You are about to incur additional charges"
 msgstr ""
 
-msgid "You are about to transfer %{codeStart}%{groupName}%{codeEnd} to another namespace. This action changes the %{groupLinkStart}group's path%{groupLinkEnd} and can lead to %{documentationLinkStart}data loss%{documentationLinkEnd}."
+msgid "You are about to transfer %{codeStart}%{groupName}%{codeEnd} to another namespace. This action changes the %{projectLinkStart}project's path%{projectLinkEnd} and can lead to %{documentationLinkStart}data loss%{documentationLinkEnd}."
 msgstr ""
 
 msgid "You are about to transfer %{code_start}%{project_full_name}%{code_end} to another namespace. This action changes the %{link_to_namespace_change_doc} and can lead to %{link_to_data_loss_doc}."
@@ -63813,9 +63824,6 @@ msgid "Your GitLab group"
 msgstr ""
 
 msgid "Your GitLab instance allows anyone to register for an account, which is a security risk on public-facing GitLab instances. You should deactivate new sign ups if public users aren't expected to register for an account."
-msgstr ""
-
-msgid "Your GitLab instance is currently being updated. Please try again later."
 msgstr ""
 
 msgid "Your GitLab version"
@@ -65359,6 +65367,9 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "load it anyway"
+msgstr ""
+
+msgid "loading"
 msgstr ""
 
 msgid "locked by %{path_lock_user_name} %{created_at}"
