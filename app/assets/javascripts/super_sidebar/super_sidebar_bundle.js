@@ -18,37 +18,6 @@ Vue.use(GlToast);
 Vue.use(VueApollo);
 
 const getTrialStatusWidgetData = (sidebarData) => {
-  if (sidebarData.trial_status_widget_data_attrs && sidebarData.trial_status_popover_data_attrs) {
-    const {
-      trialDaysUsed,
-      trialDuration,
-      navIconImagePath,
-      percentageComplete,
-      planName,
-      plansHref,
-      trialDiscoverPagePath,
-    } = convertObjectPropsToCamelCase(sidebarData.trial_status_widget_data_attrs);
-
-    const { daysRemaining, trialEndDate } = convertObjectPropsToCamelCase(
-      sidebarData.trial_status_popover_data_attrs,
-    );
-
-    return {
-      showTrialStatusWidget: true,
-      showDuoProTrialStatusWidget: false,
-      showTrialWidget: false,
-      trialDaysUsed: Number(trialDaysUsed),
-      trialDuration: Number(trialDuration),
-      navIconImagePath,
-      percentageComplete: Number(percentageComplete),
-      planName,
-      plansHref,
-      daysRemaining,
-      trialEndDate: new Date(trialEndDate),
-      trialDiscoverPagePath,
-    };
-  }
-
   if (
     sidebarData.duo_pro_trial_status_widget_data_attrs &&
     sidebarData.duo_pro_trial_status_popover_data_attrs
@@ -67,7 +36,6 @@ const getTrialStatusWidgetData = (sidebarData) => {
 
     return {
       showDuoProTrialStatusWidget: true,
-      showTrialStatusWidget: false,
       showTrialWidget: false,
       trialDaysUsed: Number(trialDaysUsed),
       trialDuration: Number(trialDuration),
@@ -96,7 +64,6 @@ const getTrialStatusWidgetData = (sidebarData) => {
 
     return {
       showTrialWidget: true,
-      showTrialStatusWidget: false,
       showDuoProTrialStatusWidget: false,
       trialType,
       daysRemaining: Number(daysRemaining),
