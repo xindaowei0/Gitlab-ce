@@ -11,7 +11,7 @@
 
   .system-note {
     .note-text {
-      color: var(--gl-text-color-default);
+      @apply gl-text-default;
     }
   }
 
@@ -26,7 +26,7 @@
 }
 
 .timeline-entry {
-  color: var(--gl-text-color-default);
+  @apply gl-text-default;
 
   &:not(.note-form).internal-note .timeline-content {
     background-color: var(--orange-50) !important;
