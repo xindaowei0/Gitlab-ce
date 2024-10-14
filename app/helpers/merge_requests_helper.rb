@@ -372,6 +372,7 @@ module MergeRequestsHelper
           lists: [
             {
               title: _('Returned to you'),
+              helpContent: _('Includes all merge requests you are assigned to and an assigned reviewer has left feedback or requested changes.'),
               query: 'assignedMergeRequests',
               variables: {
                 reviewStates: %w[REVIEWED REQUESTED_CHANGES]
@@ -379,6 +380,7 @@ module MergeRequestsHelper
             },
             {
               title: _('Reviews requested'),
+              helpContent: _('Includes all merge requests you are assigned as a reviewer to and have not reviewed.'),
               query: 'reviewRequestedMergeRequests',
               variables: {
                 reviewStates: %w[UNAPPROVED UNREVIEWED REVIEW_STARTED]
@@ -386,6 +388,7 @@ module MergeRequestsHelper
             },
             {
               title: _('Assigned to you'),
+              helpContent: _('Includes all merge requests you are assigned to and that has no assigned reviewers.'),
               query: 'assignedMergeRequests',
               variables: {
                 reviewerWildcardId: 'NONE'
@@ -399,6 +402,7 @@ module MergeRequestsHelper
           lists: [
             {
               title: _('Waiting for others'),
+              helpContent: _('Includes all merge requests you are an assignee of and waiting for reviewers to review and merge requests you are a reviewer of and have left feedback or requested changes.'),
               query: 'assigneeOrReviewerMergeRequests',
               variables: {
                 reviewerReviewStates: %w[REVIEWED REQUESTED_CHANGES],
@@ -407,6 +411,7 @@ module MergeRequestsHelper
             },
             {
               title: _('Approved by you'),
+              helpContent: _('Includes all merge requests you are assigned as a reviewer and have approved.'),
               query: 'reviewRequestedMergeRequests',
               variables: {
                 reviewState: 'APPROVED'
@@ -414,6 +419,7 @@ module MergeRequestsHelper
             },
             {
               title: _('Approved by others'),
+              helpContent: _('Includes all merge requests you are assigned to and a reviewer has approved.'),
               query: 'assignedMergeRequests',
               variables: {
                 reviewState: 'APPROVED'
@@ -421,6 +427,7 @@ module MergeRequestsHelper
             },
             {
               title: _('Merged recently'),
+              helpContent: _('Includes all merge requests you are assigned to or assigned as a reviewer and that was merged after %{date}.') % { date: 2.weeks.ago.to_date.to_formatted_s(:long) },
               query: 'assigneeOrReviewerMergeRequests',
               variables: {
                 state: 'merged',

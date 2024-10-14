@@ -1,16 +1,23 @@
 <script>
 import { GlButton, GlBadge } from '@gitlab/ui';
 import { __, sprintf } from '~/locale';
+import HelpPopover from '~/vue_shared/components/help_popover.vue';
 
 export default {
   components: {
     GlButton,
     GlBadge,
+    HelpPopover,
   },
   props: {
     title: {
       type: String,
       required: true,
+    },
+    helpContent: {
+      type: String,
+      required: false,
+      default: '',
     },
     count: {
       type: Number,
@@ -41,6 +48,12 @@ export default {
           section: this.title.toLowerCase(),
         },
       );
+    },
+    popoverContent() {
+      return {
+        title: this.title,
+        content: this.helpContent,
+      };
     },
   },
   watch: {
@@ -76,6 +89,10 @@ export default {
             :disabled="count === 0"
             data-testid="section-toggle-button"
             @click="toggleOpen"
+          />
+          <help-popover
+            class="gl-relative gl-top-2 gl-mr-2 gl-inline-flex"
+            :options="popoverContent"
           />
           {{ title }}
           <gl-badge v-if="!loading || count" class="gl-ml-1" variant="neutral" size="sm">{{
