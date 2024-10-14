@@ -32,6 +32,7 @@ import {
   WIDGET_TYPE_ROLLEDUP_DATES,
   WIDGET_TYPE_CRM_CONTACTS,
   WIDGET_TYPE_LINKED_ITEMS,
+  WIDGET_TYPE_MILESTONE,
 } from '../constants';
 import createWorkItemMutation from '../graphql/create_work_item.mutation.graphql';
 import namespaceWorkItemTypesQuery from '../graphql/namespace_work_item_types.query.graphql';
@@ -43,6 +44,7 @@ import WorkItemTitle from './work_item_title.vue';
 import WorkItemDescription from './work_item_description.vue';
 import WorkItemAssignees from './work_item_assignees.vue';
 import WorkItemLabels from './work_item_labels.vue';
+import WorkItemMilestone from './work_item_milestone.vue';
 import WorkItemLoading from './work_item_loading.vue';
 import WorkItemCrmContacts from './work_item_crm_contacts.vue';
 
@@ -58,6 +60,7 @@ export default {
     WorkItemTitle,
     WorkItemAssignees,
     WorkItemLabels,
+    WorkItemMilestone,
     WorkItemLoading,
     WorkItemCrmContacts,
     WorkItemProjectsListbox,
@@ -196,6 +199,9 @@ export default {
     workItemAssignees() {
       return findWidget(WIDGET_TYPE_ASSIGNEES, this.workItem);
     },
+    workItemMilestone() {
+      return findWidget(WIDGET_TYPE_MILESTONE, this.workItem);
+    },
     workItemLabels() {
       return findWidget(WIDGET_TYPE_LABELS, this.workItem);
     },
@@ -261,6 +267,10 @@ export default {
     workItemLabelIds() {
       const labelsWidget = findWidget(WIDGET_TYPE_LABELS, this.workItem);
       return labelsWidget?.labels?.nodes?.map((label) => label.id) || [];
+    },
+    workItemMilestoneId() {
+      const milestoneWidget = findWidget(WIDGET_TYPE_MILESTONE, this.workItem);
+      return milestoneWidget?.milestone?.id || null;
     },
     workItemCrmContactIds() {
       return this.workItemCrmContacts?.contacts?.nodes?.map((item) => item.id) || [];
@@ -396,6 +406,12 @@ export default {
       if (this.isWidgetSupported(WIDGET_TYPE_LABELS)) {
         workItemCreateInput.labelsWidget = {
           labelIds: this.workItemLabelIds,
+        };
+      }
+
+      if (this.isWidgetSupported(WIDGET_TYPE_MILESTONE)) {
+        workItemCreateInput.milestoneWidget = {
+          milestoneId: this.workItemMilestoneId,
         };
       }
 
@@ -578,6 +594,18 @@ export default {
                 :work-item-id="workItemId"
                 :work-item-iid="workItemIid"
                 :work-item-type="selectedWorkItemTypeName"
+                @error="$emit('error', $event)"
+              />
+            </template>
+            <template v-if="workItemMilestone">
+              <work-item-milestone
+                class="js-milestone work-item-attributes-item"
+                :full-path="fullPath"
+                :work-item-id="workItemId"
+                :work-item-iid="workItemIid"
+                :work-item-milestone="workItemMilestone.milestone"
+                :work-item-type="selectedWorkItemTypeName"
+                :can-update="canUpdate"
                 @error="$emit('error', $event)"
               />
             </template>

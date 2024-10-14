@@ -31,6 +31,16 @@ input LocalLabelInput {
   title: String
 }
 
+input LocalMilestoneInput {
+  expired: Boolean
+  id: ID!
+  title: String
+  state: String
+  dueDate: String
+  webUrl: String
+  webPath: String
+}
+
 input LocalCrmContactsInput {
   firstName: String
   lastName: String
@@ -65,6 +75,7 @@ input LocalUpdateNewWorkItemInput {
   description: String
   confidential: Boolean
   labels: [LocalLabelInput]
+  milestone: [LocalMilestoneInput]
   rolledUpDates: [LocalRolledUpDatesInput]
   crmContacts: [LocalCrmContactsInput]
 }

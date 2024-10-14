@@ -14,6 +14,7 @@ import {
   WIDGET_TYPE_CRM_CONTACTS,
   NEW_WORK_ITEM_IID,
   CLEAR_VALUE,
+  WIDGET_TYPE_MILESTONE,
 } from '../constants';
 import workItemByIidQuery from './work_item_by_iid.query.graphql';
 
@@ -68,6 +69,7 @@ export const updateNewWorkItemCache = (input, cache) => {
     labels,
     rolledUpDates,
     crmContacts,
+    milestone,
   } = input;
 
   const query = workItemByIidQuery;
@@ -103,6 +105,11 @@ export const updateNewWorkItemCache = (input, cache) => {
           widgetType: WIDGET_TYPE_DESCRIPTION,
           newData: description,
           nodePath: 'description',
+        },
+        {
+          widgetType: WIDGET_TYPE_MILESTONE,
+          newData: milestone,
+          nodePath: 'milestone',
         },
       ];
 
