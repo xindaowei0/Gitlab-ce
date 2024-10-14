@@ -99,6 +99,9 @@ term_agreements:
 todos:
   index_todos_on_author_id_and_created_at:
   - index_todos_on_author_id
+vulnerability_namespace_historical_statistics:
+  index_vuln_namespace_hist_statistics_for_traversal_ids_update:
+  - index_vuln_namespace_historical_statistics_on_namespace_id
 work_item_hierarchy_restrictions:
   index_work_item_hierarchy_restrictions_on_parent_and_child:
   - index_work_item_hierarchy_restrictions_on_parent_type_id
