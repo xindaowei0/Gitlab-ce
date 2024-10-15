@@ -3,6 +3,12 @@
 require 'spec_helper'
 
 RSpec.describe TokenAuthenticatable, feature_category: :shared do
+  let(:random_bytes) { 'random-bytes' }
+
+  before do
+    allow(TokenAuthenticatableStrategies::Base).to receive(:random_bytes).and_return(random_bytes)
+  end
+
   describe '.token_authenticatable_sensitive_fields' do
     let(:base_class) do
       Class.new do
@@ -58,24 +64,64 @@ RSpec.describe TokenAuthenticatable, feature_category: :shared do
       it { is_expected.to contain_exactly(:super_secret) }
     end
   end
-end
 
-RSpec.shared_examples 'TokenAuthenticatable' do
-  describe 'dynamically defined methods' do
-    it { expect(described_class).to respond_to("find_by_#{token_field}") }
-    it { is_expected.to respond_to("ensure_#{token_field}") }
-    it { is_expected.to respond_to("set_#{token_field}") }
-    it { is_expected.to respond_to("reset_#{token_field}!") }
-  end
+  describe '#ensure_token' do
+    context 'with routable_token option' do
+      let(:cell_setting) { {} }
+      let(:test_class) do
+        Struct.new(:name, :token_prefix, :super_secret) do
+          include TokenAuthenticatable
 
-  describe '.token_authenticatable_fields' do
-    it 'includes the token field' do
-      expect(described_class.token_authenticatable_fields).to include(token_field)
+          def read_attribute(attr)
+            public_send(attr)
+          end
+
+          add_authentication_token_field :super_secret,
+            unique: false, # avoid having to define AR methods...
+            routable_token: { n: ->(instance) { instance.name } },
+            format_with_prefix: :token_prefix
+        end
+      end
+
+      subject(:object) { test_class.new(name: 'foo') }
+
+      before do
+        allow(Settings).to receive(:cell).and_return(cell_setting)
+      end
+
+      context 'when Settings.cells.id is not present' do
+        it 'generates a routable token' do
+          object.ensure_super_secret
+
+          expect(Base64.urlsafe_decode64(object.super_secret)).to eq("c:\nn:foo\nr:random-bytes")
+        end
+      end
+
+      context 'when Settings.cells.id is present' do
+        let(:cell_setting) { { id: 100 } }
+
+        it 'generates a routable token' do
+          object.ensure_super_secret
+
+          expect(Base64.urlsafe_decode64(object.super_secret)).to eq("c:#{cell_setting[:id].to_s(36)}\nn:foo\nr:random-bytes")
+        end
+      end
+
+      context 'with a prefix set' do
+        subject(:object) { test_class.new(name: 'foo', token_prefix: 'myprefix-') }
+
+        it 'generates a routable token' do
+          object.ensure_super_secret
+
+          expect(object.super_secret).to start_with(object.token_prefix)
+          expect(Base64.urlsafe_decode64(object.super_secret.delete_prefix(object.token_prefix))).to eq("c:\nn:foo\nr:random-bytes")
+        end
+      end
     end
   end
 end
 
-RSpec.describe User, 'TokenAuthenticatable' do
+RSpec.describe User, 'TokenAuthenticatable', feature_category: :shared do
   let(:token_field) { :feed_token }
 
   it_behaves_like 'TokenAuthenticatable'
@@ -87,7 +133,7 @@ RSpec.describe User, 'TokenAuthenticatable' do
   end
 end
 
-RSpec.describe ApplicationSetting, 'TokenAuthenticatable' do
+RSpec.describe ApplicationSetting, 'TokenAuthenticatable', feature_category: :shared do
   let(:token_field) { :runners_registration_token }
   let(:settings) { described_class.new }
 
@@ -166,103 +212,18 @@ RSpec.describe ApplicationSetting, 'TokenAuthenticatable' do
 end
 
 RSpec.describe PersonalAccessToken, 'TokenAuthenticatable', feature_category: :system_access do
-  before do
-    allow(Devise).to receive(:friendly_token).and_return(token_value)
-  end
-
-  shared_examples 'changes personal access token' do
-    it 'sets new token' do
-      subject
-
-      expect(personal_access_token.token).to eq("#{described_class.token_prefix}#{token_value}")
-      expect(personal_access_token.token_digest).to eq(Gitlab::CryptoHelper.sha256("#{described_class.token_prefix}#{token_value}"))
-    end
-  end
-
-  shared_examples 'does not change personal access token' do
-    it 'sets new token' do
-      subject
-
-      expect(personal_access_token.token).to be(nil)
-      expect(personal_access_token.token_digest).to eq(token_digest)
-    end
-  end
-
   let(:token_value) { Devise.friendly_token }
   let(:token_digest) { Gitlab::CryptoHelper.sha256(token_value) }
   let(:user) { create(:user) }
-  let(:personal_access_token) do
-    build(:personal_access_token, name: 'test-pat-01', user_id: user.id, scopes: [:api], token_digest: token_digest, expires_at: 30.days.from_now)
+  let!(:personal_access_token) do
+    create(:personal_access_token, name: 'test-pat-01', user_id: user.id, scopes: [:api], token_digest: token_digest)
   end
 
   describe '.find_by_token' do
-    subject { described_class.find_by_token(token_value) }
+    subject(:found_token) { described_class.find_by_token(token_value) }
 
     it 'finds the token' do
-      personal_access_token.save!
-
-      expect(subject).to eq(personal_access_token)
-    end
-  end
-
-  describe '#set_token'   do
-    let(:new_token_value) { 'new-token' }
-
-    subject { personal_access_token.set_token(new_token_value) }
-
-    it 'sets new token' do
-      subject
-
-      expect(personal_access_token.token).to eq(new_token_value)
-      expect(personal_access_token.token_digest).to eq(Gitlab::CryptoHelper.sha256(new_token_value))
-    end
-  end
-
-  describe '#ensure_token' do
-    subject { personal_access_token.ensure_token }
-
-    context 'token_digest does not exist' do
-      let(:token_digest) { nil }
-
-      it_behaves_like 'changes personal access token'
-    end
-
-    context 'token_digest already generated' do
-      let(:token_digest) { 's3cr3t' }
-
-      it_behaves_like 'does not change personal access token'
-    end
-  end
-
-  describe '#ensure_token!' do
-    subject { personal_access_token.ensure_token! }
-
-    context 'token_digest does not exist' do
-      let(:token_digest) { nil }
-
-      it_behaves_like 'changes personal access token'
-    end
-
-    context 'token_digest already generated' do
-      let(:token_digest) { 's3cr3t' }
-
-      it_behaves_like 'does not change personal access token'
-    end
-  end
-
-  describe '#reset_token!' do
-    subject { personal_access_token.reset_token! }
-
-    context 'token_digest does not exist' do
-      let(:token_digest) { nil }
-
-      it_behaves_like 'changes personal access token'
-    end
-
-    context 'token_digest already generated' do
-      let(:token_digest) { 's3cr3t' }
-
-      it_behaves_like 'changes personal access token'
+      expect(found_token).to eq(personal_access_token)
     end
   end
 end

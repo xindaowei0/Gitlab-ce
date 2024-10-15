@@ -13,7 +13,11 @@ class PersonalAccessToken < ApplicationRecord
 
   add_authentication_token_field :token,
     digest: true,
-    format_with_prefix: :prefix_from_application_current_settings
+    format_with_prefix: :prefix_from_application_current_settings,
+    routable_token: {
+      o: ->(instance) { instance&.user&.user_preference&.home_organization_id&.to_s(36) },
+      u: ->(instance) { instance&.user_id&.to_s(36) }
+    }
 
   columns_changing_default :organization_id
 

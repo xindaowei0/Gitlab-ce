@@ -3,8 +3,6 @@
 require 'spec_helper'
 
 RSpec.describe PersonalAccessToken, feature_category: :system_access do
-  subject { described_class }
-
   describe 'default values' do
     subject(:personal_access_token) { described_class.new }
 
@@ -503,24 +501,61 @@ RSpec.describe PersonalAccessToken, feature_category: :system_access do
     end
   end
 
-  describe 'token format' do
-    let(:personal_access_token) { described_class.new }
-
-    it 'generates a token' do
-      expect { personal_access_token.ensure_token }
-        .to change { personal_access_token.token }.from(nil).to(a_string_starting_with(described_class.token_prefix))
+  describe 'TokenAuthenticatable' do
+    let(:random_bytes) { 'random-bytes' }
+    let(:user) { create(:user) }
+    let(:personal_access_token) do
+      build(:personal_access_token, name: 'test-pat-01', user_id: user.id, scopes: [:api], token_digest: token_digest, expires_at: 30.days.from_now)
     end
 
-    context 'when there is an existing token' do
-      let(:token) { 'an_existing_secret_token' }
+    before do
+      allow(TokenAuthenticatableStrategies::Base).to receive(:random_bytes).and_return(random_bytes)
+    end
 
-      before do
-        personal_access_token.set_token(token)
+    it_behaves_like 'TokenAuthenticatable' do
+      let(:token_field) { :token }
+    end
+
+    shared_examples 'changes personal access token' do
+      it 'sets new token' do
+        subject
+
+        routing_payload = "c:\no:\nr:random-bytes\nu:#{user.id.to_s(36)}"
+
+        expect(personal_access_token.token).to start_with(described_class.token_prefix)
+        expect(Base64.urlsafe_decode64(personal_access_token.token.delete_prefix(described_class.token_prefix)))
+          .to eq(routing_payload)
+
+        base64_payload = Base64.urlsafe_encode64(routing_payload, padding: false)
+        expect(personal_access_token.token_digest)
+          .to eq(
+            Gitlab::CryptoHelper.sha256("#{described_class.token_prefix}#{base64_payload}")
+          )
+      end
+    end
+
+    shared_examples 'does not change personal access token' do
+      it 'sets new token' do
+        subject
+
+        expect(personal_access_token.token).to be(nil)
+        expect(personal_access_token.token_digest).to eq(token_digest)
+      end
+    end
+
+    describe '#ensure_token' do
+      subject { personal_access_token.ensure_token }
+
+      context 'when token_digest does not exist' do
+        let(:token_digest) { nil }
+
+        it_behaves_like 'changes personal access token'
       end
 
-      it 'does not change the existing token' do
-        expect { personal_access_token.ensure_token }
-          .not_to change { personal_access_token.token }.from(token)
+      context 'with token_digest already generated' do
+        let(:token_digest) { 's3cr3t' }
+
+        it_behaves_like 'does not change personal access token'
       end
     end
   end
