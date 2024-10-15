@@ -24,7 +24,8 @@ module Gitlab
               project: project,
               user: current_user,
               additional_properties: {
-                label: component.id.to_s,
+                label: component.project.full_path,
+                property: "#{component.name}@#{component.version.name}",
                 value: component.resource_type_before_type_cast
               }
             )
@@ -34,8 +35,8 @@ module Gitlab
 
           def included_catalog_components
             command.yaml_processor_result.included_components.filter_map do |hash|
-              ::Ci::Catalog::ComponentsProject.new(hash[:project], hash[:sha])
-                .find_catalog_component(hash[:name])
+              ::Ci::Catalog::ComponentsProject.new(hash[:component_project], hash[:component_sha])
+                .find_catalog_component(hash[:component_name])
             end
           end
         end

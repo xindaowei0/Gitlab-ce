@@ -63,11 +63,9 @@ resource :profile, only: [] do
         post :codes
         patch :skip
         post :create_webauthn
-        delete :destroy_otp
-        delete :destroy_webauthn, path: 'destroy_webauthn/:id'
       end
     end
 
-    resources :usage_quotas, only: [:index]
+    resources :webauthn_registrations, only: [:destroy]
   end
 end

@@ -19,9 +19,7 @@ RSpec.describe API::GenericPackages, feature_category: :package_registry do
 
   let(:user) { personal_access_token.user }
   let(:ci_build) { create(:ci_build, :running, user: user, project: project) }
-  let(:snowplow_gitlab_standard_context) do
-    { user: user, project: project, namespace: project.namespace, property: 'i_package_generic_user' }
-  end
+  let(:snowplow_gitlab_standard_context) { { user: user, project: project, namespace: project.namespace, property: 'i_package_generic_user' } }
 
   def auth_header
     return {} if user_role == :anonymous
@@ -31,8 +29,6 @@ RSpec.describe API::GenericPackages, feature_category: :package_registry do
       personal_access_token_header
     when :job_token
       job_token_header
-    when :job_basic_auth
-      job_basic_auth_header
     when :invalid_personal_access_token
       personal_access_token_header('wrong token')
     when :invalid_job_token
@@ -65,10 +61,6 @@ RSpec.describe API::GenericPackages, feature_category: :package_registry do
     { Gitlab::Auth::AuthFinders::JOB_TOKEN_HEADER => value || ci_build.token }
   end
 
-  def job_basic_auth_header(value = nil)
-    basic_auth_header(Gitlab::Auth::CI_JOB_USER, value || ci_build.token)
-  end
-
   def deploy_token_header(value)
     { Gitlab::Auth::AuthFinders::DEPLOY_TOKEN_HEADER => value }
   end
@@ -85,7 +77,7 @@ RSpec.describe API::GenericPackages, feature_category: :package_registry do
     end
   end
 
-  describe 'PUT /api/v4/projects/:id/packages/generic/:package_name/:package_version/(*path)/:file_name/authorize' do
+  describe 'PUT /api/v4/projects/:id/packages/generic/:package_name/:package_version/:file_name/authorize' do
     context 'with valid project' do
       where(:project_visibility, :user_role, :member?, :authenticate_with, :expected_status) do
         'PUBLIC'  | :developer | true  | :personal_access_token         | :success
@@ -172,9 +164,7 @@ RSpec.describe API::GenericPackages, feature_category: :package_registry do
       end
 
       with_them do
-        subject do
-          authorize_upload_file(workhorse_headers.merge(personal_access_token_header), param_name => param_value)
-        end
+        subject { authorize_upload_file(workhorse_headers.merge(personal_access_token_header), param_name => param_value) }
 
         it_behaves_like 'secure endpoint'
       end
@@ -201,7 +191,7 @@ RSpec.describe API::GenericPackages, feature_category: :package_registry do
     end
   end
 
-  describe 'PUT /api/v4/projects/:id/packages/generic/:package_name/:package_version/(*path)/:file_name' do
+  describe 'PUT /api/v4/projects/:id/packages/generic/:package_name/:package_version/:file_name' do
     include WorkhorseHelpers
 
     let(:file_upload) { fixture_file_upload('spec/fixtures/packages/generic/myfile.tar.gz') }
@@ -401,36 +391,6 @@ RSpec.describe API::GenericPackages, feature_category: :package_registry do
             end
           end
         end
-
-        context 'when file has path' do
-          let(:params) { super().merge(path: 'path/to') }
-
-          it 'creates a package and package file with path' do
-            headers = workhorse_headers.merge(auth_header)
-
-            upload_file(params, headers)
-
-            aggregate_failures do
-              package = project.packages.generic.last
-              expect(response).to have_gitlab_http_status(:created)
-              expect(package.package_files.last.file_name).to eq('path%2Fto%2Fmyfile.tar.gz')
-            end
-          end
-        end
-
-        context 'when there is + sign is in filename' do
-          it 'creates a package and package file with filename' do
-            headers = workhorse_headers.merge(auth_header)
-
-            upload_file(params, headers, file_name: 'my+file.tar.gz')
-
-            aggregate_failures do
-              package = project.packages.generic.last
-              expect(response).to have_gitlab_http_status(:created)
-              expect(package.package_files.last.file_name).to eq('my+file.tar.gz')
-            end
-          end
-        end
       end
 
       context 'when valid personal access token is used' do
@@ -470,9 +430,7 @@ RSpec.describe API::GenericPackages, feature_category: :package_registry do
       context 'with existing package' do
         let_it_be(:package_name) { 'mypackage' }
         let_it_be(:package_version) { '1.2.3' }
-        let_it_be_with_reload(:existing_package) do
-          create(:generic_package, name: package_name, version: package_version, project: project)
-        end
+        let_it_be_with_reload(:existing_package) { create(:generic_package, name: package_name, version: package_version, project: project) }
 
         let(:headers) { workhorse_headers.merge(personal_access_token_header) }
 
@@ -545,17 +503,13 @@ RSpec.describe API::GenericPackages, feature_category: :package_registry do
       end
 
       with_them do
-        subject do
-          upload_file(params, workhorse_headers.merge(personal_access_token_header), param_name => param_value)
-        end
+        subject { upload_file(params, workhorse_headers.merge(personal_access_token_header), param_name => param_value) }
 
         it_behaves_like 'secure endpoint'
       end
     end
 
-    def upload_file(
-      params, request_headers, send_rewritten_field: true, package_name: 'mypackage',
-      package_version: '0.0.1', file_name: 'myfile.tar.gz')
+    def upload_file(params, request_headers, send_rewritten_field: true, package_name: 'mypackage', package_version: '0.0.1', file_name: 'myfile.tar.gz')
       url = "/projects/#{project.id}/packages/generic/#{package_name}/#{package_version}/#{file_name}"
 
       workhorse_finalize(
@@ -569,7 +523,7 @@ RSpec.describe API::GenericPackages, feature_category: :package_registry do
     end
   end
 
-  describe 'GET /api/v4/projects/:id/packages/generic/:package_name/:package_version/(*path)/:file_name' do
+  describe 'GET /api/v4/projects/:id/packages/generic/:package_name/:package_version/:file_name' do
     let_it_be(:package) { create(:generic_package, project: project) }
     let_it_be(:package_file) { create(:package_file, :generic, package: package) }
 
@@ -610,16 +564,12 @@ RSpec.describe API::GenericPackages, feature_category: :package_registry do
         'PRIVATE' | :guest     | false | :invalid_user_basic_auth       | :unauthorized
         'PRIVATE' | :anonymous | false | :none                          | :unauthorized
         'PUBLIC'  | :developer | true  | :job_token                     | :success
-        'PUBLIC'  | :developer | true  | :job_basic_auth                | :success
         'PUBLIC'  | :developer | true  | :invalid_job_token             | :unauthorized
         'PUBLIC'  | :developer | false | :job_token                     | :success
-        'PUBLIC'  | :developer | false | :job_basic_auth                | :success
         'PUBLIC'  | :developer | false | :invalid_job_token             | :unauthorized
         'PRIVATE' | :developer | true  | :job_token                     | :success
-        'PRIVATE' | :developer | true  | :job_basic_auth                | :success
         'PRIVATE' | :developer | true  | :invalid_job_token             | :unauthorized
         'PRIVATE' | :developer | false | :job_token                     | :not_found
-        'PRIVATE' | :developer | false | :job_basic_auth                | :not_found
         'PRIVATE' | :developer | false | :invalid_job_token             | :unauthorized
       end
 
@@ -777,83 +727,6 @@ RSpec.describe API::GenericPackages, feature_category: :package_registry do
       download_file(personal_access_token_header, file_name: 'no-such-file')
 
       expect(response).to have_gitlab_http_status(:not_found)
-    end
-
-    context 'when file has path' do
-      let_it_be(:file_path) { "path/to/#{package_file.file_name}" }
-
-      before do
-        project.add_developer(user)
-        package_file.update_column(:file_name, URI.encode_uri_component(file_path))
-      end
-
-      it 'responds with 200 OK' do
-        download_file(personal_access_token_header, file_name: file_path)
-
-        expect(response).to have_gitlab_http_status(:success)
-      end
-    end
-
-    context 'when there is + sign is in filename' do
-      let(:file_name) { 'my+file.tar.gz' }
-
-      before do
-        project.add_developer(user)
-        package_file.update_column(:file_name, file_name)
-      end
-
-      it 'responds with 200 OK' do
-        download_file(personal_access_token_header, file_name: file_name)
-
-        expect(response).to have_gitlab_http_status(:success)
-      end
-    end
-
-    context 'when object storage is enabled' do
-      let(:package_file) { create(:package_file, :generic, :object_storage, package: package) }
-
-      subject(:download) { download_file(personal_access_token_header) }
-
-      before do
-        project.add_developer(user)
-      end
-
-      context 'when direct download is enabled' do
-        let(:disposition_param) do
-          "response-content-disposition=attachment%3B%20filename%3D%22#{package_file.file_name}"
-        end
-
-        before do
-          stub_package_file_object_storage
-        end
-
-        it 'includes response-content-disposition and filename in the redirect file URL' do
-          download
-
-          expect(response.parsed_body).to include(disposition_param)
-          expect(response).to have_gitlab_http_status(:redirect)
-        end
-      end
-
-      context 'when direct download is disabled' do
-        let(:dispositon_header) do
-          "attachment; filename=\"#{package_file.file_name}\"; filename*=UTF-8\'\'#{package_file.file_name}"
-        end
-
-        before do
-          stub_package_file_object_storage(proxy_download: true)
-        end
-
-        it 'sends a file with response-content-disposition and filename' do
-          expect(::Gitlab::Workhorse).to receive(:send_url)
-            .with(instance_of(String), { response_headers: { 'Content-Disposition' => dispositon_header } })
-            .and_call_original
-
-          download
-
-          expect(response).to have_gitlab_http_status(:ok)
-        end
-      end
     end
 
     def download_file(request_headers, package_name: nil, file_name: nil)

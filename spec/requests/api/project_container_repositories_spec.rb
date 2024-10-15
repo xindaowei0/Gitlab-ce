@@ -5,14 +5,12 @@ require 'spec_helper'
 RSpec.describe API::ProjectContainerRepositories, feature_category: :container_registry do
   include ExclusiveLeaseHelpers
 
-  include_context 'container registry client stubs'
-
   let_it_be(:project) { create(:project, :private) }
   let_it_be(:project2) { create(:project, :public) }
-  let_it_be(:maintainer) { create(:user, maintainer_of: [project, project2]) }
-  let_it_be(:developer) { create(:user, developer_of: [project, project2]) }
-  let_it_be(:reporter) { create(:user, reporter_of: [project, project2]) }
-  let_it_be(:guest) { create(:user, guest_of: [project, project2]) }
+  let_it_be(:maintainer) { create(:user) }
+  let_it_be(:developer) { create(:user) }
+  let_it_be(:reporter) { create(:user) }
+  let_it_be(:guest) { create(:user) }
 
   let(:root_repository) { create(:container_repository, :root, project: project) }
   let(:test_repository) { create(:container_repository, project: project) }
@@ -38,6 +36,18 @@ RSpec.describe API::ProjectContainerRepositories, feature_category: :container_r
   let(:snowplow_gitlab_standard_context) do
     { user: api_user, project: project, namespace: project.namespace,
       property: 'i_package_container_user' }
+  end
+
+  before_all do
+    project.add_maintainer(maintainer)
+    project.add_developer(developer)
+    project.add_reporter(reporter)
+    project.add_guest(guest)
+
+    project2.add_maintainer(maintainer)
+    project2.add_developer(developer)
+    project2.add_reporter(reporter)
+    project2.add_guest(guest)
   end
 
   before do
@@ -76,17 +86,6 @@ RSpec.describe API::ProjectContainerRepositories, feature_category: :container_r
 
   describe 'GET /projects/:id/registry/repositories' do
     let(:url) { "/projects/#{project.id}/registry/repositories" }
-
-    context 'using job token' do
-      include_context 'using job token' do
-        context "when requested project is not equal job's project" do
-          let(:url) { "/projects/#{project2.id}/registry/repositories" }
-
-          it_behaves_like 'rejected container repository access',
-            :maintainer, :forbidden, "403 Forbidden - This project's CI/CD job token cannot be used to authenticate with the container registry of a different project."
-        end
-      end
-    end
 
     ['using API user', 'using job token'].each do |context|
       context context do
@@ -179,7 +178,7 @@ RSpec.describe API::ProjectContainerRepositories, feature_category: :container_r
           context 'when pagination is set to keyset' do
             let(:url) { "/projects/#{project.id}/registry/repositories/#{root_repository.id}/tags?pagination=keyset" }
 
-            context 'when the GitLab API is supported' do
+            context 'when repository is migrated', :saas do
               let_it_be(:tags_response) do
                 [
                   {
@@ -214,7 +213,9 @@ RSpec.describe API::ProjectContainerRepositories, feature_category: :container_r
               end
 
               before do
-                stub_container_registry_gitlab_api_support(supported: true) do |client|
+                allow(ContainerRegistry::GitlabApiClient).to receive(:supports_gitlab_api?).and_return(true)
+
+                allow_next_instance_of(ContainerRegistry::GitlabApiClient) do |client|
                   allow(client).to receive(:tags).and_return(response_body)
                 end
               end
@@ -232,9 +233,7 @@ RSpec.describe API::ProjectContainerRepositories, feature_category: :container_r
                 let(:url) { "/projects/#{project.id}/registry/repositories/#{root_repository.id}/tags?pagination=keyset&#{parameter}" }
 
                 it "passes the parameters correctly to the Container Registry API" do
-                  expect_next_instances_of(ContainerRegistry::GitlabApiClient, 1) do |client|
-                    allow(client).to receive(:supports_gitlab_api?).and_return(true)
-
+                  expect_next_instance_of(ContainerRegistry::GitlabApiClient) do |client|
                     expect(client).to receive(:tags).with(
                       root_repository.path,
                       page_size: per_page,
@@ -285,11 +284,7 @@ RSpec.describe API::ProjectContainerRepositories, feature_category: :container_r
               end
             end
 
-            context 'when the GitLab API is not supported' do
-              before do
-                stub_container_registry_gitlab_api_support(supported: false)
-              end
-
+            context 'when the repository is not migrated' do
               it 'returns method not allowed' do
                 subject
                 expect(response).to have_gitlab_http_status(:method_not_allowed)
@@ -490,81 +485,112 @@ RSpec.describe API::ProjectContainerRepositories, feature_category: :container_r
 
           let(:api_user) { reporter }
 
-          context 'when the Gitlab API is supported' do
-            before do
-              stub_container_registry_gitlab_api_support(supported: true) do |client|
-                allow(client).to receive(:tags).and_return(response_body)
+          context 'when the repository is migrated', :saas do
+            context 'when the Gitlab API is supported' do
+              before do
+                allow(ContainerRegistry::GitlabApiClient).to receive(:supports_gitlab_api?).and_return(true)
+              end
+
+              context 'when the Gitlab API returns a tag' do
+                let_it_be(:tags_response) do
+                  [
+                    {
+                      name: 'rootA',
+                      digest: 'sha256:4c8e63ca4cb663ce6c688cb06f1c372b088dac5b6d7ad7d49cd620d85cf72a15',
+                      config_digest: 'sha256:d7a513a663c1a6dcdba9ed832ca53c02ac2af0c333322cd6ca92936d1d9917ac',
+                      size_bytes: 2319870,
+                      created_at: 1.minute.ago
+                    }
+                  ]
+                end
+
+                let_it_be(:response_body) do
+                  {
+                    pagination: {},
+                    response_body: ::Gitlab::Json.parse(tags_response.to_json)
+                  }
+                end
+
+                before do
+                  allow_next_instance_of(ContainerRegistry::GitlabApiClient) do |client|
+                    allow(client).to receive(:tags).and_return(response_body)
+                  end
+                end
+
+                it_behaves_like 'returning the tag'
+              end
+
+              context 'when the Gitlab API returns multiple tags matching the name' do
+                let_it_be(:tags_response) do
+                  [
+                    {
+                      name: 'rootA',
+                      digest: 'sha256:4c8e63ca4cb663ce6c688cb06f1c372b088dac5b6d7ad7d49cd620d85cf72a15',
+                      config_digest: 'sha256:d7a513a663c1a6dcdba9ed832ca53c02ac2af0c333322cd6ca92936d1d9917ac',
+                      size_bytes: 2319870,
+                      created_at: 1.minute.ago
+                    },
+                    {
+                      name: 'rootA-1',
+                      digest: 'sha256:4c8e63ca4cb663ce6c688cb06f1c372b088dac5b6d7ad7d49cd620d85cf72a15',
+                      config_digest: 'sha256:d7a513a663c1a6dcdba9ed832ca53c02ac2af0c333322cd6ca92936d1d9917ac',
+                      size_bytes: 2319870,
+                      created_at: 1.minute.ago
+                    },
+                    {
+                      name: '1-rootA',
+                      digest: 'sha256:4c8e63ca4cb663ce6c688cb06f1c372b088dac5b6d7ad7d49cd620d85cf72a15',
+                      config_digest: 'sha256:d7a513a663c1a6dcdba9ed832ca53c02ac2af0c333322cd6ca92936d1d9917ac',
+                      size_bytes: 2319870,
+                      created_at: 1.minute.ago
+                    }
+                  ]
+                end
+
+                let_it_be(:response_body) do
+                  {
+                    pagination: {},
+                    response_body: ::Gitlab::Json.parse(tags_response.to_json)
+                  }
+                end
+
+                before do
+                  allow_next_instance_of(ContainerRegistry::GitlabApiClient) do |client|
+                    allow(client).to receive(:tags).and_return(response_body)
+                  end
+                end
+
+                it_behaves_like 'returning the tag'
+              end
+
+              context 'when the Gitlab API does not return a tag' do
+                before do
+                  allow_next_instance_of(ContainerRegistry::GitlabApiClient) do |client|
+                    allow(client).to receive(:tags).and_return({ pagination: {}, response_body: {} })
+                  end
+                end
+
+                it 'returns not found' do
+                  subject
+
+                  expect(response).to have_gitlab_http_status(:not_found)
+                  expect(json_response['message']).to include('Tag Not Found')
+                end
               end
             end
 
-            let(:response_body) do
-              {
-                pagination: {},
-                response_body: ::Gitlab::Json.parse(tags_response.to_json)
-              }
-            end
-
-            context 'when the Gitlab API returns a tag' do
-              let_it_be(:tags_response) do
-                [
-                  {
-                    name: 'rootA',
-                    digest: 'sha256:4c8e63ca4cb663ce6c688cb06f1c372b088dac5b6d7ad7d49cd620d85cf72a15',
-                    config_digest: 'sha256:d7a513a663c1a6dcdba9ed832ca53c02ac2af0c333322cd6ca92936d1d9917ac',
-                    size_bytes: 2319870,
-                    created_at: 1.minute.ago
-                  }
-                ]
+            context 'when the Gitlab API is not supported' do
+              before do
+                allow(ContainerRegistry::GitlabApiClient).to receive(:supports_gitlab_api?).and_return(false)
+                stub_container_registry_tags(repository: root_repository.path, tags: %w[rootA], with_manifest: true)
               end
 
               it_behaves_like 'returning the tag'
-            end
-
-            context 'when the Gitlab API returns multiple tags matching the name' do
-              let_it_be(:tags_response) do
-                [
-                  {
-                    name: 'rootA',
-                    digest: 'sha256:4c8e63ca4cb663ce6c688cb06f1c372b088dac5b6d7ad7d49cd620d85cf72a15',
-                    config_digest: 'sha256:d7a513a663c1a6dcdba9ed832ca53c02ac2af0c333322cd6ca92936d1d9917ac',
-                    size_bytes: 2319870,
-                    created_at: 1.minute.ago
-                  },
-                  {
-                    name: 'rootA-1',
-                    digest: 'sha256:4c8e63ca4cb663ce6c688cb06f1c372b088dac5b6d7ad7d49cd620d85cf72a15',
-                    config_digest: 'sha256:d7a513a663c1a6dcdba9ed832ca53c02ac2af0c333322cd6ca92936d1d9917ac',
-                    size_bytes: 2319870,
-                    created_at: 1.minute.ago
-                  },
-                  {
-                    name: '1-rootA',
-                    digest: 'sha256:4c8e63ca4cb663ce6c688cb06f1c372b088dac5b6d7ad7d49cd620d85cf72a15',
-                    config_digest: 'sha256:d7a513a663c1a6dcdba9ed832ca53c02ac2af0c333322cd6ca92936d1d9917ac',
-                    size_bytes: 2319870,
-                    created_at: 1.minute.ago
-                  }
-                ]
-              end
-
-              it_behaves_like 'returning the tag'
-            end
-
-            context 'when the Gitlab API does not return a tag' do
-              let_it_be(:tags_response) { {} }
-
-              it 'returns not found' do
-                subject
-
-                expect(response).to have_gitlab_http_status(:not_found)
-                expect(json_response['message']).to include('Tag Not Found')
-              end
             end
           end
 
-          context 'when the Gitlab API is not supported' do
+          context 'when the repository is not migrated' do
             before do
-              stub_container_registry_gitlab_api_support(supported: false)
               stub_container_registry_tags(repository: root_repository.path, tags: %w[rootA], with_manifest: true)
             end
 

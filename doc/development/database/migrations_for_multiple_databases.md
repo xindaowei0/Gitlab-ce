@@ -6,6 +6,8 @@ info: Any user with at least the Maintainer role can merge updates to this conte
 
 # Migrations for Multiple databases
 
+> - Support for describing migration purposes was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/73756) in GitLab 14.8.
+
 This document describes how to properly write database migrations
 for [the decomposed GitLab application using multiple databases](https://gitlab.com/groups/gitlab-org/-/epics/6168).
 For more information, see [Multiple databases](multiple_databases.md).
@@ -36,7 +38,6 @@ The DDL migrations are all migrations that:
 1. Create or drop trigger functions (for example, `create_trigger_function`).
 1. Attach or detach triggers from tables (for example, `track_record_deletions`, `untrack_record_deletions`).
 1. Prepare or not asynchronous indexes (for example, `prepare_async_index`, `unprepare_async_index_by_name`).
-1. Truncate a table (for example using the `truncate_tables!` helper method).
 
 As such DDL migrations **CANNOT**:
 
@@ -81,9 +82,9 @@ end
    introduced_by_url: Merge request link
    milestone: Milestone example
    feature_categories:
-   - Feature category example
+    - Feature category example
    classes:
-   - Class example
+    - Class example
    gitlab_schema: gitlab_main
    ```
 

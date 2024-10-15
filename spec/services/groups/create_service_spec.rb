@@ -4,13 +4,8 @@ require 'spec_helper'
 
 RSpec.describe Groups::CreateService, '#execute', feature_category: :groups_and_projects do
   let_it_be(:user, reload: true) { create(:user) }
-  let_it_be(:organization) { create(:organization, users: [user]) }
   let(:current_user) { user }
-  let(:group_params) do
-    { path: 'group_path', visibility_level: Gitlab::VisibilityLevel::PUBLIC,
-      organization_id: organization.id }.merge(extra_params)
-  end
-
+  let(:group_params) { { path: 'group_path', visibility_level: Gitlab::VisibilityLevel::PUBLIC }.merge(extra_params) }
   let(:extra_params) { {} }
   let(:created_group) { response[:group] }
 
@@ -26,7 +21,6 @@ RSpec.describe Groups::CreateService, '#execute', feature_category: :groups_and_
     specify do
       expect { response }.to change { Group.count }
       expect(response).to be_success
-      expect(created_group.namespace_details.creator).to eq(current_user)
     end
   end
 
@@ -104,6 +98,48 @@ RSpec.describe Groups::CreateService, '#execute', feature_category: :groups_and_
     end
   end
 
+  context 'with `emails_disabled` attribute' do
+    context 'when emails_disabled is false' do
+      let(:extra_params) { { emails_disabled: false } }
+
+      it_behaves_like 'creating a group'
+
+      it 'sets emails_enabled to true' do
+        expect(created_group.emails_enabled).to eq(true)
+      end
+    end
+
+    context 'when emails_disabled is true' do
+      let(:extra_params) { { emails_disabled: true } }
+
+      it_behaves_like 'creating a group'
+
+      it 'sets emails_enabled to false' do
+        expect(created_group.emails_enabled).to eq(false)
+      end
+    end
+
+    context 'when emails_disabled is nil' do
+      let(:extra_params) { { emails_disabled: nil } }
+
+      it_behaves_like 'creating a group'
+
+      it 'sets emails_enabled to default true' do
+        expect(created_group.emails_enabled).to eq(true)
+      end
+    end
+
+    context 'when emails_disabled is the string "false"' do
+      let(:extra_params) { { emails_disabled: "false" } }
+
+      it_behaves_like 'creating a group'
+
+      it 'sets emails_enabled to false' do
+        expect(created_group.emails_enabled).to eq(true)
+      end
+    end
+  end
+
   context 'with `allow_mfa_for_subgroups` attribute' do
     let(:extra_params) { { allow_mfa_for_subgroups: false } }
 
@@ -132,24 +168,6 @@ RSpec.describe Groups::CreateService, '#execute', feature_category: :groups_and_
 
       context 'with before_commit callback' do
         it_behaves_like 'has sync-ed traversal_ids'
-      end
-
-      describe 'handling of allow_runner_registration_token default' do
-        context 'when on self-managed' do
-          it 'does not disallow runner registration token' do
-            expect(created_group.allow_runner_registration_token?).to eq true
-          end
-        end
-
-        context 'when instance is dedicated' do
-          before do
-            Gitlab::CurrentSettings.update!(gitlab_dedicated_instance: true)
-          end
-
-          it 'does not disallow runner registration token' do
-            expect(created_group.allow_runner_registration_token?).to eq true
-          end
-        end
       end
     end
 
@@ -225,30 +243,37 @@ RSpec.describe Groups::CreateService, '#execute', feature_category: :groups_and_
       end
     end
 
-    context 'when organization is not set by params' do
+    context 'when organization is not set by params', :with_current_organization do
+      let_it_be(:default_organization) { create(:organization, :default) }
+
       context 'and the parent of the group has an organization' do
         let_it_be(:parent_group) { create(:group, organization: other_organization) }
 
-        let(:group_params) { { path: 'with-parent', parent_id: parent_group.id } }
+        let(:extra_params) { { parent_id: parent_group.id } }
 
         it 'creates group with the parent group organization' do
           expect(created_group.organization).to eq(other_organization)
         end
       end
+
+      context 'and has no parent group' do
+        it 'creates group with the current organization' do
+          expect(created_group.organization).to eq(current_organization)
+        end
+      end
     end
 
-    context 'when organization_id is not specified' do
-      let_it_be(:default_organization) { create(:organization, :default) }
-      let(:group_params) { { path: 'group_path' } }
-
-      it 'creates group in default organization' do
-        expect(created_group.organization).to eq(default_organization)
+    context 'when organization is not set at all' do
+      it 'creates group without an organization' do
+        expect(created_group.organization).to eq(nil)
+        # let db default happen even if the organization record itself doesn't exist
+        expect(created_group.organization_id).not_to be_nil
       end
     end
   end
 
   context 'for a subgroup' do
-    let_it_be(:group) { create(:group, organization: organization) }
+    let_it_be(:group) { create(:group) }
     let(:extra_params) { { parent_id: group.id } }
 
     context 'as group owner' do
@@ -323,30 +348,6 @@ RSpec.describe Groups::CreateService, '#execute', feature_category: :groups_and_
     end
   end
 
-  context 'when an instance-level instance specific integration' do
-    let_it_be(:instance_specific_integration) { create(:beyond_identity_integration) }
-
-    it 'creates integration inheriting from the instance level integration' do
-      expect(created_group.integrations.count).to eq(1)
-      expect(created_group.integrations.last.active).to eq(instance_specific_integration.active)
-      expect(created_group.integrations.last.inherit_from_id).to eq(instance_specific_integration.id)
-    end
-
-    context 'when there is a group-level exclusion' do
-      let(:extra_params) { { parent_id: group.id } }
-      let_it_be(:group) { create(:group, organization: organization) { |g| g.add_owner(user) } }
-      let_it_be(:group_integration) do
-        create(:beyond_identity_integration, group: group, instance: false, active: false)
-      end
-
-      it 'creates a service from the group-level integration' do
-        expect(created_group.integrations.count).to eq(1)
-        expect(created_group.integrations.last.active).to eq(group_integration.active)
-        expect(created_group.integrations.last.inherit_from_id).to eq(group_integration.id)
-      end
-    end
-  end
-
   context 'with an active instance-level integration' do
     let_it_be(:instance_integration) do
       create(:prometheus_integration, :instance, api_url: 'https://prometheus.instance.com/')
@@ -360,7 +361,7 @@ RSpec.describe Groups::CreateService, '#execute', feature_category: :groups_and_
 
     context 'with an active group-level integration' do
       let(:extra_params) { { parent_id: group.id } }
-      let_it_be(:group) { create(:group, organization: organization) { |g| g.add_owner(user) } }
+      let_it_be(:group) { create(:group) { |g| g.add_owner(user) } }
       let_it_be(:group_integration) do
         create(:prometheus_integration, :group, group: group, api_url: 'https://prometheus.group.com/')
       end

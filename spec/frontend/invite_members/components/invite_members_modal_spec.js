@@ -35,7 +35,6 @@ import {
   reloadOnInvitationSuccess,
 } from '~/invite_members/utils/trigger_successful_invite_alert';
 import { captureException } from '~/ci/runner/sentry_utils';
-import { helpPagePath } from '~/helpers/help_page_helper';
 import { GROUPS_INVITATIONS_PATH, invitationsApiResponse } from '../mock_data/api_responses';
 import {
   propsData,
@@ -69,12 +68,11 @@ describe('InviteMembersModal', () => {
       property,
     });
 
-  const createComponent = (props = {}, stubs = {}, provide = {}) => {
+  const createComponent = (props = {}, stubs = {}) => {
     wrapper = shallowMountExtended(InviteMembersModal, {
       provide: {
         newProjectPath,
         name: propsData.name,
-        ...provide,
       },
       propsData: {
         usersLimitDataset: {},
@@ -113,10 +111,8 @@ describe('InviteMembersModal', () => {
     usersLimitDataset = {},
     activeTrialDataset = {},
     stubs = {},
-    provide = {},
-    // eslint-disable-next-line max-params
   ) => {
-    createComponent({ usersLimitDataset, activeTrialDataset, isProject: false }, stubs, provide);
+    createComponent({ usersLimitDataset, activeTrialDataset, isProject: false }, stubs);
   };
 
   beforeEach(() => {
@@ -144,6 +140,7 @@ describe('InviteMembersModal', () => {
   };
   const findActionButton = () => wrapper.findByTestId('invite-modal-submit');
   const findCancelButton = () => wrapper.findByTestId('invite-modal-cancel');
+
   const emitClickFromModal = (findButton) => () =>
     findButton().vm.$emit('click', { preventDefault: jest.fn() });
 
@@ -181,26 +178,6 @@ describe('InviteMembersModal', () => {
 
       expect(findBase().props('accessLevels')).toMatchObject({
         validRoles: propsData.accessLevels,
-      });
-    });
-
-    describe('when inviting users to a project', () => {
-      it('set accessExpirationHelpLink for projects', () => {
-        createInviteMembersToProjectWrapper();
-
-        expect(findBase().props('accessExpirationHelpLink')).toBe(
-          helpPagePath('user/project/members/index', { anchor: 'add-users-to-a-project' }),
-        );
-      });
-    });
-
-    describe('when inviting users to a group', () => {
-      it('set accessExpirationHelpLink for groups', () => {
-        createInviteMembersToGroupWrapper();
-
-        expect(findBase().props('accessExpirationHelpLink')).toBe(
-          helpPagePath('user/group/index', { anchor: 'add-users-to-a-group' }),
-        );
       });
     });
   });
@@ -856,24 +833,14 @@ describe('InviteMembersModal', () => {
     });
 
     describe('blocked seat overage error notifications', () => {
-      it('shows the notification alert when seat overage limit is reached and the purchase seats href is present', async () => {
-        createInviteMembersToGroupWrapper({}, {}, {}, { addSeatsHref: 'url_to_add_seats' });
-        await triggerMembersTokenSelect([user1]);
-        mockInvitationsApi(HTTP_STATUS_CREATED, invitationsApiResponse.ERROR_SEAT_LIMIT_REACHED);
-        clickInviteButton();
-        await waitForPromises();
-
-        expect(findSeatOveragesAlert().exists()).toBe(true);
-      });
-
-      it('does not show the notification alert when seat overage limit is reached and the purchase seats href is absent', async () => {
+      it('shows the notification alert when seat overage limit is reached', async () => {
         createInviteMembersToGroupWrapper();
         await triggerMembersTokenSelect([user1]);
         mockInvitationsApi(HTTP_STATUS_CREATED, invitationsApiResponse.ERROR_SEAT_LIMIT_REACHED);
         clickInviteButton();
         await waitForPromises();
 
-        expect(findSeatOveragesAlert().exists()).toBe(false);
+        expect(findSeatOveragesAlert().exists()).toBe(true);
       });
     });
   });

@@ -19,7 +19,7 @@ and password information.
 
 NOTE:
 [Pull mirrors](../user/project/repository/mirror/pull.md) use
-[a different API endpoint](project_pull_mirroring.md#configure-pull-mirroring-for-a-project) to
+[a different API endpoint](projects.md#configure-pull-mirroring-for-a-project) to
 display and update them.
 
 ## List a project's remote mirrors
@@ -58,6 +58,8 @@ Example response:
 
 ## Get a single project's remote mirror
 
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/82770) in GitLab 14.10.
+
 Returns a remote mirror and its statuses:
 
 ```plaintext
@@ -89,8 +91,7 @@ Example response:
 
 ## Create a pull mirror
 
-Learn how to [configure a pull mirror](project_pull_mirroring.md#configure-pull-mirroring-for-a-project) by using the
-project pull mirroring API.
+Learn how to [configure a pull mirror](projects.md#configure-pull-mirroring-for-a-project) using the Projects API.
 
 ## Create a push mirror
 
@@ -198,10 +199,10 @@ Supported attributes:
 
 | Attribute   | Type              | Required | Description                                                                          |
 |-------------|-------------------|----------|--------------------------------------------------------------------------------------|
-| `id`        | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-paths). |
+| `id`        | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
 | `mirror_id` | Integer           | Yes      | The remote mirror ID.                                                                |
 
-If successful, returns [`204`](rest/troubleshooting.md#status-codes).
+If successful, returns [`204`](rest/index.md#status-codes).
 
 Example request:
 
@@ -214,6 +215,8 @@ Example response:
 An empty response with a HTTP response code 204.
 
 ## Delete a remote mirror
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/82778) in GitLab 14.10.
 
 Delete a remote mirror.
 

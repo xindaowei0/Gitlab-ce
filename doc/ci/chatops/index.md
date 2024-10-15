@@ -10,6 +10,10 @@ DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/4466) in GitLab Ultimate 10.6.
+> - [Moved](https://gitlab.com/gitlab-org/gitlab-foss/-/merge_requests/24780) to GitLab Free in 11.9.
+> - `CHAT_USER_ID` [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/341798) in GitLab 14.4.
+
 Use GitLab ChatOps to interact with CI/CD jobs through chat services
 like Slack.
 
@@ -130,4 +134,4 @@ ChatOps schedules a pipeline that contains only the specified job.
 - [GitLab for Slack app](../../user/project/integrations/gitlab_slack_application.md)
 - [Slack slash commands](../../user/project/integrations/slack_slash_commands.md)
 - [Mattermost slash commands](../../user/project/integrations/mattermost_slash_commands.md)
-- [The official GitLab ChatOps icon](img/gitlab-chatops-icon_v11_0.png)
+- [The official GitLab ChatOps icon](img/gitlab-chatops-icon.png)

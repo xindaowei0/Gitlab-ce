@@ -34,13 +34,13 @@ RSpec.shared_examples 'policy editor' do
   it "can create a policy when a policy project exists" do
     visit(path_to_policy_editor)
     page.within(".gl-card:nth-child(1)") do
-      click_link _('Select policy')
+      click_button _('Select policy')
     end
     fill_in _('Name'), with: 'Prevent vulnerabilities'
     click_button _('Select scan type')
     select_listbox_item _('Security Scan')
     page.within(find_by_testid('actions-section')) do
-      click_button _('Remove'), match: :first
+      click_button _('Remove')
     end
     click_button _('Configure with a merge request')
     expect(page).to have_current_path(project_merge_request_path(policy_management_project, 1))

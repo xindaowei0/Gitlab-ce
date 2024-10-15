@@ -11,16 +11,16 @@ module Resolvers
     alias_method :repository, :object
 
     argument :paths, [GraphQL::Types::String],
-      required: true,
-      description: 'Array of desired blob paths.'
+             required: true,
+             description: 'Array of desired blob paths.'
     argument :ref, GraphQL::Types::String,
-      required: false,
-      default_value: nil,
-      description: 'Commit ref to get the blobs from. Default value is HEAD.'
+             required: false,
+             default_value: nil,
+             description: 'Commit ref to get the blobs from. Default value is HEAD.'
     argument :ref_type, Types::RefTypeEnum,
-      required: false,
-      default_value: nil,
-      description: 'Type of ref.'
+             required: false,
+             default_value: nil,
+             description: 'Type of ref.'
 
     # We fetch blobs from Gitaly efficiently but it still scales O(N) with the
     # number of paths being fetched, so apply a scaling limit to that.
@@ -48,9 +48,9 @@ module Resolvers
     private
 
     def validate_ref(ref)
-      return if Gitlab::GitRefValidator.validate(ref, skip_head_ref_check: true)
-
-      raise Gitlab::Graphql::Errors::ArgumentError, 'Ref is not valid'
+      unless Gitlab::GitRefValidator.validate(ref, skip_head_ref_check: true)
+        raise Gitlab::Graphql::Errors::ArgumentError, 'Ref is not valid'
+      end
     end
   end
 end

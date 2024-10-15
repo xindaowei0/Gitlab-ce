@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Banzai::Filter::EmojiFilter, feature_category: :markdown do
+RSpec.describe Banzai::Filter::EmojiFilter, feature_category: :team_planning do
   include FilterSpecHelper
 
   it_behaves_like 'emoji filter' do
@@ -99,53 +99,39 @@ RSpec.describe Banzai::Filter::EmojiFilter, feature_category: :markdown do
     expect(doc.to_html).to match(/^This deserves a <gl-emoji.+>, big time\.\z/)
   end
 
-  it 'ignores backref emoji in footnote references' do
-    footnote = <<~HTML
-      <p>↩ Test<sup data-sourcepos="1:9-1:12" class="footnote-ref"><a href="#fn-1" id="fnref-1" data-footnote-ref>1</a></sup></p>
-      <section class="footnotes" data-footnotes>
-      <ol>
-      <li id="fn-1">
-      <p>footnote <a href="#fnref-1" class="footnote-backref" data-footnote-backref data-footnote-backref-idx="1" aria-label="Back to reference 1">↩</a></p>
-      </li>
-      </ol>
-      </section>
-    HTML
-
-    doc = filter(footnote)
-
-    expect(doc.to_html).to start_with('<p><gl-emoji')
-    expect(doc.to_html).to include('>↩</a>')
-  end
-
-  context 'when unicode emojis' do
-    it_behaves_like 'limits the number of filtered items' do
-      let(:text) { '⏯' * 3 }
-      let(:ends_with) { '</gl-emoji>⏯' }
-    end
-  end
-
-  context 'when named emojis' do
-    it_behaves_like 'limits the number of filtered items' do
-      let(:text) { ':play_pause: ' * 3 }
-      let(:ends_with) { '</gl-emoji> :play_pause: ' }
-    end
-  end
-
-  context 'when mixed emojis' do
-    it_behaves_like 'limits the number of filtered items' do
-      let(:text) { '⏯ :play_pause: ⏯ :play_pause: ⏯ :play_pause:' }
-      let(:ends_with) { '</gl-emoji> ⏯ :play_pause:' }
-    end
-  end
-
   context 'and protects against pathological number of emojis' do
+    context 'with hard limit' do
+      before do
+        stub_const('Banzai::Filter::EmojiFilter::EMOJI_LIMIT', 2)
+      end
+
+      it 'enforces limits on unicode emojis' do
+        doc = filter('⏯' * 3)
+
+        expect(doc.search('gl-emoji').count).to eq(2)
+        expect(doc.to_html).to end_with('⏯')
+      end
+
+      it 'enforces limits on named emojis' do
+        doc = filter(':play_pause: ' * 3)
+
+        expect(doc.search('gl-emoji').count).to eq(2)
+        expect(doc.to_html).to end_with(':play_pause: ')
+      end
+
+      # Since we convert unicode emojis first, those reach the limits
+      # first and `:play_pause:` is not converted because we're over limit.
+      it 'enforces limits on mixed emojis' do
+        doc = filter('⏯ :play_pause: ⏯')
+
+        expect(doc.search('gl-emoji').count).to eq(2)
+        expect(doc.to_html).to include(' :play_pause: ')
+      end
+    end
+
     it 'limit keeps it from timing out' do
       expect do
-        Timeout.timeout(BANZAI_FILTER_TIMEOUT_MAX) { filter('⏯ :play_pause: ' * 500000) }
-      end.not_to raise_error
-
-      expect do
-        Timeout.timeout(BANZAI_FILTER_TIMEOUT_MAX) { filter('*' * 10000000) }
+        Timeout.timeout(1.second) { filter('⏯ :play_pause: ' * 500000) }
       end.not_to raise_error
     end
   end

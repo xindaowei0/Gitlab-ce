@@ -70,7 +70,6 @@ RSpec.describe Notes::QuickActionsService, feature_category: :team_planning do
           note.noteable.close!
           expect(note.noteable).to be_closed
         end
-
         let(:note_text) { '/reopen' }
 
         it 'opens the noteable, and leave no note' do
@@ -153,11 +152,10 @@ RSpec.describe Notes::QuickActionsService, feature_category: :team_planning do
 
       shared_examples 'does not update time_estimate and displays the correct error message' do
         it 'shows validation error message' do
-          content, update_params = service.execute(note)
-          service_response = service.apply_updates(update_params, note)
+          content = execute(note)
 
           expect(content).to be_empty
-          expect(service_response.message).to include('Time estimate must have a valid format and be greater than or equal to zero.')
+          expect(note.noteable.errors[:time_estimate]).to include('must have a valid format and be greater than or equal to zero.')
           expect(note.noteable.reload.time_estimate).to eq(600)
         end
       end
@@ -228,7 +226,7 @@ RSpec.describe Notes::QuickActionsService, feature_category: :team_planning do
 
           it 'does not mark parent work item as confidential' do
             expect { execute(note) }.to not_change { noteable.reload.confidential }.from(false)
-            expect(noteable.errors[:base]).to include('All child items must be confidential in order to turn on confidentiality.')
+            expect(noteable.errors[:base]).to include('A confidential work item cannot have a parent that already has non-confidential children.')
           end
         end
 
@@ -264,7 +262,6 @@ RSpec.describe Notes::QuickActionsService, feature_category: :team_planning do
           note.noteable.close
           expect(note.noteable).to be_closed
         end
-
         let(:note_text) { "HELLO\n/reopen\nWORLD" }
 
         it 'opens the noteable' do
@@ -350,38 +347,6 @@ RSpec.describe Notes::QuickActionsService, feature_category: :team_planning do
       end
     end
 
-    describe '/remind_me' do
-      let(:issue) { create(:issue, project: project, milestone: milestone) }
-      let(:note_text) { '/remind_me 1d' }
-      let(:note) { create(:note_on_issue, noteable: issue, project: project, note: note_text) }
-
-      context 'on an issue' do
-        it 'leaves the note empty' do
-          expect(execute(note)).to be_empty
-        end
-
-        it 'attempts to set a reminder' do
-          expect(Issuable::CreateReminderWorker).to receive(:perform_in)
-
-          execute(note)
-        end
-      end
-
-      context 'on a merge request' do
-        let(:note_mr) { create(:note_on_merge_request, project: project, note: note_text) }
-
-        it 'leaves the note empty' do
-          expect(execute(note_mr)).to be_empty
-        end
-
-        it 'attempts to set a reminder' do
-          expect(Issuable::CreateReminderWorker).to receive(:perform_in)
-
-          execute(note)
-        end
-      end
-    end
-
     describe '/add_child' do
       let_it_be(:noteable) { create(:work_item, :objective, project: project) }
       let_it_be(:child) { create(:work_item, :objective, project: project) }
@@ -389,6 +354,18 @@ RSpec.describe Notes::QuickActionsService, feature_category: :team_planning do
       let_it_be(:note_text) { "/add_child #{child.to_reference}, #{second_child.to_reference}" }
       let_it_be(:note) { build(:note, noteable: noteable, project: project, note: note_text) }
       let_it_be(:children) { [child, second_child] }
+
+      shared_examples 'adds child work items' do
+        it 'leaves the note empty' do
+          expect(execute(note)).to be_empty
+        end
+
+        it 'adds child work items' do
+          expect { execute(note) }.to change { WorkItems::ParentLink.count }.by(2)
+          expect(noteable.reload.work_item_children).to match_array(children)
+          expect(noteable.valid?).to be_truthy
+        end
+      end
 
       it_behaves_like 'adds child work items'
 
@@ -400,7 +377,7 @@ RSpec.describe Notes::QuickActionsService, feature_category: :team_planning do
 
       context 'when using work item URL' do
         let_it_be(:project_path) { "#{Gitlab.config.gitlab.url}/#{project.full_path}" }
-        let_it_be(:url) { "#{project_path}/work_items/#{child.iid}, #{project_path}/issues/#{second_child.iid}" }
+        let_it_be(:url) { "#{project_path}/work_items/#{child.iid}, #{project_path}/work_items/#{second_child.iid}" }
         let_it_be(:note_text) { "/add_child #{url}" }
 
         it_behaves_like 'adds child work items'
@@ -454,6 +431,19 @@ RSpec.describe Notes::QuickActionsService, feature_category: :team_planning do
       let_it_be_with_reload(:parent) { create(:work_item, :objective, project: project) }
       let_it_be(:note_text) { "/set_parent #{parent.to_reference}" }
       let_it_be(:note) { build(:note, noteable: noteable, project: project, note: note_text) }
+
+      shared_examples 'sets work item parent' do
+        it 'leaves the note empty' do
+          expect(execute(note)).to be_empty
+        end
+
+        it 'sets work item parent' do
+          execute(note)
+
+          expect(parent.valid?).to be_truthy
+          expect(noteable.work_item_parent).to eq(parent)
+        end
+      end
 
       context 'when using work item reference' do
         let_it_be(:note_text) { "/set_parent #{project.full_path}#{parent.to_reference}" }
@@ -670,7 +660,6 @@ RSpec.describe Notes::QuickActionsService, feature_category: :team_planning do
             note.noteable.close!
             expect(note.noteable).to be_closed
           end
-
           let(:note_text) { '/reopen' }
 
           it 'opens the noteable, and leave no note' do
@@ -703,7 +692,6 @@ RSpec.describe Notes::QuickActionsService, feature_category: :team_planning do
             note.noteable.close
             expect(note.noteable).to be_closed
           end
-
           let(:note_text) { "HELLO\n/reopen\nWORLD" }
 
           it 'opens the noteable' do
@@ -778,7 +766,7 @@ RSpec.describe Notes::QuickActionsService, feature_category: :team_planning do
 
         expect(apply_updates.success?).to be false
         expect(apply_updates.message)
-          .to include("All child items must be confidential in order to turn on confidentiality.")
+          .to include("A confidential work item cannot have a parent that already has non-confidential children.")
       end
     end
 

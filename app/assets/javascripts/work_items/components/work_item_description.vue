@@ -1,5 +1,6 @@
 <script>
 import { GlAlert, GlButton, GlForm, GlFormGroup, GlFormTextarea } from '@gitlab/ui';
+import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import { getDraft, clearDraft, updateDraft } from '~/lib/utils/autosave';
 import { confirmAction } from '~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal';
@@ -7,19 +8,11 @@ import { __, s__ } from '~/locale';
 import EditedAt from '~/issues/show/components/edited.vue';
 import Tracking from '~/tracking';
 import MarkdownEditor from '~/vue_shared/components/markdown/markdown_editor.vue';
-import {
-  newWorkItemId,
-  newWorkItemFullPath,
-  autocompleteDataSources,
-  markdownPreviewPath,
-} from '~/work_items/utils';
+import { autocompleteDataSources, markdownPreviewPath } from '../utils';
+import updateWorkItemMutation from '../graphql/update_work_item.mutation.graphql';
+import groupWorkItemByIidQuery from '../graphql/group_work_item_by_iid.query.graphql';
 import workItemByIidQuery from '../graphql/work_item_by_iid.query.graphql';
-import {
-  i18n,
-  NEW_WORK_ITEM_IID,
-  TRACKING_CATEGORY_SHOW,
-  WIDGET_TYPE_DESCRIPTION,
-} from '../constants';
+import { i18n, TRACKING_CATEGORY_SHOW, WIDGET_TYPE_DESCRIPTION } from '../constants';
 import WorkItemDescriptionRendered from './work_item_description_rendered.vue';
 
 export default {
@@ -36,51 +29,29 @@ export default {
   mixins: [Tracking.mixin()],
   inject: ['isGroup'],
   props: {
-    description: {
-      type: String,
-      required: false,
-      default: '',
-    },
     fullPath: {
       type: String,
       required: true,
     },
     workItemId: {
       type: String,
-      required: false,
-      default: '',
+      required: true,
     },
     workItemIid: {
       type: String,
+      required: true,
+    },
+    disableInlineEditing: {
+      type: Boolean,
       required: false,
-      default: '',
+      default: false,
     },
     editMode: {
       type: Boolean,
       required: false,
       default: false,
     },
-    autofocus: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
     updateInProgress: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    showButtonsBelowField: {
-      type: Boolean,
-      required: false,
-      default: true,
-    },
-    workItemTypeName: {
-      type: String,
-      required: false,
-      default: '',
-    },
-    withoutHeadingAnchors: {
       type: Boolean,
       required: false,
       default: false,
@@ -94,8 +65,7 @@ export default {
       isEditing: this.editMode,
       isSubmitting: false,
       isSubmittingWithKeydown: false,
-      descriptionText: this.description,
-      initialDescriptionText: this.description,
+      descriptionText: '',
       conflictedDescription: '',
       formFieldProps: {
         'aria-label': __('Description'),
@@ -107,25 +77,21 @@ export default {
   },
   apollo: {
     workItem: {
-      query: workItemByIidQuery,
-      skip() {
-        return !this.workItemIid;
+      query() {
+        return this.isGroup ? groupWorkItemByIidQuery : workItemByIidQuery;
       },
       variables() {
         return {
-          fullPath: this.workItemFullPath,
+          fullPath: this.fullPath,
           iid: this.workItemIid,
         };
       },
       update(data) {
-        return data?.workspace?.workItem || {};
+        return data.workspace.workItems.nodes[0];
       },
       result() {
-        if (this.isEditing && !this.createFlow) {
+        if (this.isEditing) {
           this.checkForConflicts();
-        }
-        if (this.isEditing && this.createFlow) {
-          this.startEditing();
         }
       },
       error() {
@@ -134,16 +100,8 @@ export default {
     },
   },
   computed: {
-    createFlow() {
-      return this.workItemId === newWorkItemId(this.workItemTypeName);
-    },
-    workItemFullPath() {
-      return this.createFlow
-        ? newWorkItemFullPath(this.fullPath, this.workItemTypeName)
-        : this.fullPath;
-    },
     autosaveKey() {
-      return this.workItemId || `new-${this.workItemType}-description-draft`;
+      return this.workItemId;
     },
     canEdit() {
       return this.workItem?.userPermissions?.updateWorkItem || false;
@@ -170,9 +128,6 @@ export default {
     workItemType() {
       return this.workItem?.workItemType?.name;
     },
-    taskCompletionStatus() {
-      return this.workItemDescription?.taskCompletionStatus;
-    },
     lastEditedAt() {
       return this.workItemDescription?.lastEditedAt;
     },
@@ -181,12 +136,6 @@ export default {
     },
     lastEditedByPath() {
       return this.workItemDescription?.lastEditedBy?.webPath;
-    },
-    isGroupWorkItem() {
-      return this.workItemNamespaceId.includes('Group');
-    },
-    workItemNamespaceId() {
-      return this.workItem?.namespace?.id || '';
     },
     markdownPreviewPath() {
       const {
@@ -197,24 +146,21 @@ export default {
       return markdownPreviewPath({ fullPath, iid, isGroup });
     },
     autocompleteDataSources() {
-      const isNewWorkItemInGroup = this.isGroup && this.workItemIid === NEW_WORK_ITEM_IID;
-      return autocompleteDataSources({
-        fullPath: this.fullPath,
-        isGroup: this.isGroupWorkItem || isNewWorkItemInGroup,
-        iid: this.workItemIid,
-        workItemTypeId: this.workItem?.workItemType?.id,
-      });
+      const {
+        fullPath,
+        isGroup,
+        workItem: { iid },
+      } = this;
+      return autocompleteDataSources({ fullPath, iid, isGroup });
     },
     saveButtonText() {
       return this.editMode ? __('Save changes') : __('Save');
     },
     formGroupClass() {
       return {
-        'common-note-form': true,
+        'gl-border-t gl-pt-6': !this.disableInlineEditing,
+        'gl-mb-5 common-note-form': true,
       };
-    },
-    showEditedAt() {
-      return (this.taskCompletionStatus || this.lastEditedAt) && !this.editMode;
     },
   },
   watch: {
@@ -230,7 +176,7 @@ export default {
   },
   methods: {
     checkForConflicts() {
-      if (this.initialDescriptionText.trim() !== this.workItemDescription?.description.trim()) {
+      if (this.descriptionText !== this.workItemDescription?.description) {
         this.conflictedDescription = this.workItemDescription?.description;
       }
     },
@@ -238,10 +184,7 @@ export default {
       this.isEditing = true;
       this.disableTruncation = true;
 
-      this.descriptionText = this.createFlow
-        ? this.workItemDescription?.description
-        : getDraft(this.autosaveKey) || this.workItemDescription?.description;
-      this.initialDescriptionText = this.descriptionText;
+      this.descriptionText = getDraft(this.autosaveKey) || this.workItemDescription?.description;
 
       await this.$nextTick();
 
@@ -266,8 +209,6 @@ export default {
       this.isEditing = false;
       this.$emit('cancelEditing');
       clearDraft(this.autosaveKey);
-      this.conflictedDescription = '';
-      this.initialDescriptionText = this.descriptionText;
     },
     onInput() {
       if (this.isSubmittingWithKeydown) {
@@ -283,20 +224,56 @@ export default {
         this.isSubmittingWithKeydown = true;
       }
 
-      this.$emit('updateWorkItem', { clearDraft: () => clearDraft(this.autosaveKey) });
+      if (this.disableInlineEditing) {
+        this.$emit('updateWorkItem');
+        return;
+      }
 
-      this.conflictedDescription = '';
-      this.initialDescriptionText = this.descriptionText;
+      this.isSubmitting = true;
+
+      try {
+        this.track('updated_description');
+
+        const {
+          data: { workItemUpdate },
+        } = await this.$apollo.mutate({
+          mutation: updateWorkItemMutation,
+          variables: {
+            input: {
+              id: this.workItem.id,
+              descriptionWidget: {
+                description: this.descriptionText,
+              },
+            },
+          },
+        });
+
+        if (workItemUpdate.errors?.length) {
+          throw new Error(workItemUpdate.errors[0]);
+        }
+
+        this.isEditing = false;
+        clearDraft(this.autosaveKey);
+        this.conflictedDescription = '';
+      } catch (error) {
+        this.$emit('error', error.message);
+        Sentry.captureException(error);
+      }
+
+      this.isSubmitting = false;
     },
     setDescriptionText(newText) {
       this.descriptionText = newText;
-      this.$emit('updateDraft', this.descriptionText);
+      if (this.disableInlineEditing) {
+        this.$emit('updateDraft', this.descriptionText);
+      }
       updateDraft(this.autosaveKey, this.descriptionText);
     },
     handleDescriptionTextUpdated(newText) {
-      this.disableTruncation = true;
       this.descriptionText = newText;
-      this.$emit('updateDraft', this.descriptionText);
+      if (this.disableInlineEditing) {
+        this.$emit('updateDraft', this.descriptionText);
+      }
       this.updateWorkItem();
     },
   },
@@ -309,10 +286,11 @@ export default {
       <gl-form-group
         :class="formGroupClass"
         :label="__('Description')"
-        label-sr-only
+        :label-sr-only="disableInlineEditing"
         label-for="work-item-description"
       >
         <markdown-editor
+          class="gl-mb-5"
           :value="descriptionText"
           :render-markdown-path="markdownPreviewPath"
           :markdown-docs-path="$options.markdownDocsPath"
@@ -321,18 +299,13 @@ export default {
           :autocomplete-data-sources="autocompleteDataSources"
           enable-autocomplete
           supports-quick-actions
-          :autofocus="autofocus"
+          autofocus
           @input="setDescriptionText"
           @keydown.meta.enter="updateWorkItem"
           @keydown.ctrl.enter="updateWorkItem"
         />
-        <div class="gl-flex">
-          <gl-alert
-            v-if="hasConflicts"
-            :dismissible="false"
-            variant="danger"
-            class="gl-mt-5 gl-w-full"
-          >
+        <div class="gl-display-flex">
+          <gl-alert v-if="hasConflicts" :dismissible="false" variant="danger" class="gl-w-full">
             <p>
               {{
                 s__(
@@ -341,12 +314,11 @@ export default {
               }}
             </p>
             <details class="gl-mb-5">
-              <summary class="gl-text-link">{{ s__('WorkItem|View current version') }}</summary>
+              <summary class="gl-text-blue-500">{{ s__('WorkItem|View current version') }}</summary>
               <gl-form-textarea
-                class="js-gfm-input js-autosize markdown-area !gl-font-monospace"
+                class="js-gfm-input js-autosize markdown-area gl-font-monospace!"
                 data-testid="conflicted-description"
                 readonly
-                no-resize
                 :value="conflictedDescription"
               />
             </details>
@@ -368,7 +340,7 @@ export default {
               </gl-button>
             </template>
           </gl-alert>
-          <div v-else-if="showButtonsBelowField" class="gl-mt-5">
+          <template v-else>
             <gl-button
               category="primary"
               variant="confirm"
@@ -380,26 +352,21 @@ export default {
             <gl-button category="secondary" class="gl-ml-3" data-testid="cancel" type="reset"
               >{{ __('Cancel') }}
             </gl-button>
-          </div>
+          </template>
         </div>
       </gl-form-group>
     </gl-form>
     <work-item-description-rendered
       v-else
+      :disable-inline-editing="disableInlineEditing"
       :work-item-description="workItemDescription"
-      :work-item-id="workItemId"
-      :work-item-type="workItemType"
       :can-edit="canEdit"
       :disable-truncation="disableTruncation"
-      :is-group="isGroup"
-      :is-updating="isSubmitting"
-      :without-heading-anchors="withoutHeadingAnchors"
       @startEditing="startEditing"
       @descriptionUpdated="handleDescriptionTextUpdated"
     />
     <edited-at
-      v-if="showEditedAt"
-      :task-completion-status="taskCompletionStatus"
+      v-if="lastEditedAt && !editMode"
       :updated-at="lastEditedAt"
       :updated-by-name="lastEditedByName"
       :updated-by-path="lastEditedByPath"

@@ -1,8 +1,6 @@
 import $ from 'jquery';
 import { flatten } from 'lodash';
 import Vue from 'vue';
-import { InternalEvents } from '~/tracking';
-import { FIND_FILE_SHORTCUT_CLICK } from '~/tracking/constants';
 import { Mousetrap, addStopCallback } from '~/lib/mousetrap';
 import { getCookie, setCookie, parseBoolean } from '~/lib/utils/common_utils';
 import { waitForElement } from '~/lib/utils/dom_utils';
@@ -87,20 +85,8 @@ export default class Shortcuts {
       [GO_TO_YOUR_TODO_LIST, () => findAndFollowLink('.shortcuts-todos')],
       [GO_TO_ACTIVITY_FEED, () => findAndFollowLink('.dashboard-shortcuts-activity')],
       [GO_TO_YOUR_ISSUES, () => findAndFollowLink('.dashboard-shortcuts-issues')],
-      [
-        GO_TO_YOUR_MERGE_REQUESTS,
-        () =>
-          findAndFollowLink(
-            '.dashboard-shortcuts-merge_requests, .js-merge-request-dashboard-shortcut',
-          ),
-      ],
-      [
-        GO_TO_YOUR_REVIEW_REQUESTS,
-        () =>
-          findAndFollowLink(
-            '.dashboard-shortcuts-review_requests, .js-merge-request-dashboard-shortcut',
-          ),
-      ],
+      [GO_TO_YOUR_MERGE_REQUESTS, () => findAndFollowLink('.dashboard-shortcuts-merge_requests')],
+      [GO_TO_YOUR_REVIEW_REQUESTS, () => findAndFollowLink('.dashboard-shortcuts-review_requests')],
       [GO_TO_YOUR_PROJECTS, () => findAndFollowLink('.dashboard-shortcuts-projects')],
       [GO_TO_YOUR_GROUPS, () => findAndFollowLink('.dashboard-shortcuts-groups')],
       [GO_TO_MILESTONE_LIST, () => findAndFollowLink('.dashboard-shortcuts-milestones')],
@@ -265,7 +251,6 @@ export default class Shortcuts {
 
   static focusSearch(e) {
     document.querySelector('#super-sidebar-search')?.click();
-    InternalEvents.trackEvent('press_keyboard_shortcut_to_activate_command_palette');
 
     if (e.preventDefault) {
       e.preventDefault();
@@ -273,18 +258,13 @@ export default class Shortcuts {
   }
 
   static async focusSearchFile(e) {
-    if (e?.key) {
-      InternalEvents.trackEvent(FIND_FILE_SHORTCUT_CLICK);
-    }
     e?.preventDefault();
     document.querySelector('#super-sidebar-search')?.click();
 
     const searchInput = await waitForElement('#super-sidebar-search-modal #search');
     if (!searchInput) return;
 
-    const currentPath = document.querySelector('.js-repo-breadcrumbs')?.dataset.currentPath;
-
-    searchInput.value = `~${currentPath ? `${currentPath}/` : ''}`;
+    searchInput.value = '~';
     searchInput.dispatchEvent(new Event('input'));
   }
 

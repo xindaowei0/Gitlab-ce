@@ -16,16 +16,14 @@ at a time, for example, from 14.6 to 14.7, then to 14.8, etc.
 
 If you want to upgrade to more than one minor release at a time (for example, from 14.6 to 14.9),
 you must take your GitLab instance offline, which implies downtime.
-Before starting this process, verify the version-specific upgrading instructions relevant to your [upgrade path](upgrade_paths.md):
-
-- [GitLab 17 changes](versions/gitlab_17_changes.md)
-- [GitLab 16 changes](versions/gitlab_16_changes.md)
-- [GitLab 15 changes](versions/gitlab_15_changes.md)
+Before starting this process, verify the
+[version specific upgrading instructions](index.md#version-specific-upgrading-instructions)
+relevant to your [upgrade path](index.md#upgrade-paths).
 
 For a single node installation, you must only [upgrade the GitLab package](package/index.md).
 
 The process for upgrading a number of components of a multi-node GitLab
-installation is the same as for zero-downtime upgrades.
+installation is the same as for zero downtime upgrades.
 The differences relate to the servers running Rails (Puma/Sidekiq) and
 the order of events.
 
@@ -96,7 +94,7 @@ following principles when upgrading those servers:
 
 ## Upgrade the Gitaly nodes (Praefect / Gitaly Cluster)
 
-If you're running Gitaly cluster, follow the [zero-downtime process](zero_downtime.md)
+If you're running Gitaly cluster, follow the [zero downtime process](zero_downtime.md)
 for Gitaly cluster.
 
 If you are using Amazon Machine Images (AMIs) on AWS, you can either upgrade the Gitaly nodes
@@ -111,7 +109,7 @@ through the AMI process, or upgrade the package itself:
   and a redeployment using AMIs issues the nodes with new hostnames. Even though
   the storage is the same, Gitaly Cluster does not work when the hostnames change.
 
-The Praefect nodes, however, can be upgraded by using an AMI redeployment process:
+The Praefect nodes, however, can be upgraded via an AMI redeployment process:
 
   1. The AMI redeployment process must include `gitlab-ctl reconfigure`.
      Set `praefect['auto_migrate'] = false` on the AMI so all nodes get this. This
@@ -132,7 +130,7 @@ using NFS, it doesn't matter in which order you upgrade the Gitaly servers.
 
 ## Upgrade the PostgreSQL nodes
 
-For non-clustered PostgreSQL servers:
+For unclustered PostgreSQL servers:
 
 1. [Upgrade the GitLab package](package/index.md#upgrade-to-a-specific-version-using-the-official-repositories).
 
@@ -201,7 +199,7 @@ DETAILS:
 **Tier:** Premium, Ultimate
 **Offering:** Self-managed
 
-Follow [the zero-downtime instructions](zero_downtime.md)
+Follow [the zero downtime instructions](zero_downtime.md)
 for upgrading your Redis HA cluster.
 
 ## Upgrade the Rails components
@@ -247,7 +245,7 @@ running all database migrations. On the deploy node:
    1. Update `gitlab.rb` on the deploy node. Change `gitlab_rails['db_host']`
       and `gitlab_rails['db_port']` to either:
 
-      - The host and port for your database server (non-clustered PostgreSQL).
+      - The host and port for your database server (unclustered PostgreSQL).
       - The host and port for your cluster leader if you're running Patroni.
 
    1. Apply the changes:

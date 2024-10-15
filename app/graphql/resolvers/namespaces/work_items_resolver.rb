@@ -4,24 +4,10 @@ module Resolvers
   module Namespaces
     # rubocop:disable Graphql/ResolverType -- inherited from Resolvers::WorkItemsResolver
     class WorkItemsResolver < ::Resolvers::WorkItemsResolver
-      argument :include_ancestors, GraphQL::Types::Boolean,
-        required: false,
-        default_value: false,
-        description: 'Include work items from ancestor groups.'
-
-      argument :include_descendants, GraphQL::Types::Boolean,
-        required: false,
-        default_value: false,
-        description: 'Include work items from descendant groups and projects.'
-
-      argument :exclude_projects, GraphQL::Types::Boolean,
-        required: false,
-        default_value: false,
-        description: 'Exclude work items from projects within the group.',
-        alpha: { milestone: '17.5' }
-
       def ready?(**args)
-        super && resource_parent.namespace_work_items_enabled?
+        return false if Feature.disabled?(:namespace_level_work_items, resource_parent)
+
+        super
       end
 
       private

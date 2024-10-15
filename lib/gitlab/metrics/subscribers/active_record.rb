@@ -16,7 +16,7 @@ module Gitlab
         TRANSACTION_DURATION_BUCKET = [0.1, 0.25, 1].freeze
 
         DB_LOAD_BALANCING_ROLES = %i[replica primary].freeze
-        DB_LOAD_BALANCING_COUNTERS = %i[txn_count count write_count cached_count wal_count wal_cached_count].freeze
+        DB_LOAD_BALANCING_COUNTERS = %i[txn_count count cached_count wal_count wal_cached_count].freeze
         DB_LOAD_BALANCING_DURATIONS = %i[txn_max_duration_s txn_duration_s duration_s].freeze
 
         SQL_WAL_LOCATION_REGEX = /(pg_current_wal_insert_lsn\(\)::text|pg_last_wal_replay_lsn\(\)::text)/
@@ -40,8 +40,8 @@ module Gitlab
           duration = convert_ms_to_s(event.duration)
           increment_duration_key(compose_metric_key(:txn_duration_s), duration)
           increment_duration_key(compose_metric_key(:txn_duration_s, nil, db_config_name), duration)
-          update_max_duration_key(:txn_max_duration_s, duration)
-          update_max_duration_key(:txn_max_duration_s, duration, db_config_name)
+          update_max_duration_key(compose_metric_key(:txn_max_duration_s), duration)
+          update_max_duration_key(compose_metric_key(:txn_max_duration_s, nil, db_config_name), duration)
         end
 
         def sql(event)
@@ -54,12 +54,9 @@ module Gitlab
           return if ignored_query?(payload)
 
           db_config_name = db_config_name(event.payload)
-          cached_query = cached_query?(payload)
-          select_sql_command = select_sql_command?(payload)
-
           increment(:count, db_config_name: db_config_name)
-          increment(:cached_count, db_config_name: db_config_name) if cached_query
-          increment(:write_count, db_config_name: db_config_name) unless select_sql_command
+          increment(:cached_count, db_config_name: db_config_name) if cached_query?(payload)
+          increment(:write_count, db_config_name: db_config_name) unless select_sql_command?(payload)
 
           observe(:gitlab_sql_duration_seconds, event) do
             buckets SQL_DURATION_BUCKET
@@ -68,7 +65,7 @@ module Gitlab
           db_role = ::Gitlab::Database::LoadBalancing.db_role_for_connection(payload[:connection])
           return if db_role.blank?
 
-          increment_db_role_counters(db_role, payload, cached_query: cached_query, select_sql_command: select_sql_command)
+          increment_db_role_counters(db_role, payload)
           observe_db_role_duration(db_role, event)
         end
 
@@ -98,16 +95,17 @@ module Gitlab
           payload[:sql].match(SQL_WAL_LOCATION_REGEX)
         end
 
-        def increment_db_role_counters(db_role, payload, cached_query:, select_sql_command:)
+        def increment_db_role_counters(db_role, payload)
+          cached = cached_query?(payload)
+
           db_config_name = db_config_name(payload)
 
           increment(:count, db_role: db_role, db_config_name: db_config_name)
-          increment(:cached_count, db_role: db_role, db_config_name: db_config_name) if cached_query
-          increment(:write_count, db_role: db_role, db_config_name: db_config_name) unless select_sql_command
+          increment(:cached_count, db_role: db_role, db_config_name: db_config_name) if cached
 
           if wal_command?(payload)
             increment(:wal_count, db_role: db_role, db_config_name: db_config_name)
-            increment(:wal_cached_count, db_role: db_role, db_config_name: db_config_name) if cached_query
+            increment(:wal_cached_count, db_role: db_role, db_config_name: db_config_name) if cached
           end
         end
 
@@ -226,15 +224,8 @@ module Gitlab
           ::Gitlab::SafeRequestStore[duration_key] = (::Gitlab::SafeRequestStore[duration_key].presence || 0) + duration
         end
 
-        def update_max_duration_key(duration_key, duration, db_config_name = nil)
-          metric_key = compose_metric_key(duration_key, nil, db_config_name)
-          ::Gitlab::SafeRequestStore[metric_key] = [::Gitlab::SafeRequestStore[metric_key].to_f, duration].max
-
-          return if db_config_name.nil?
-
-          txn_duration_key = Gitlab::Metrics::DatabaseTransactionSlis::REQUEST_STORE_KEY
-          ::Gitlab::SafeRequestStore[txn_duration_key] ||= {}
-          ::Gitlab::SafeRequestStore[txn_duration_key][db_config_name] = ::Gitlab::SafeRequestStore[metric_key]
+        def update_max_duration_key(duration_key, duration)
+          ::Gitlab::SafeRequestStore[duration_key] = [::Gitlab::SafeRequestStore[duration_key].to_f, duration].max
         end
 
         def convert_ms_to_s(duration)

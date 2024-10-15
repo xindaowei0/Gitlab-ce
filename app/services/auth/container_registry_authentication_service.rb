@@ -14,6 +14,10 @@ module Auth
       :build_destroy_container_image
     ].freeze
 
+    FORBIDDEN_IMPORTING_SCOPES = %w[push delete *].freeze
+
+    ActiveImportError = Class.new(StandardError)
+
     def execute(authentication_abilities:)
       @authentication_abilities = authentication_abilities
 
@@ -30,11 +34,21 @@ module Auth
       end
 
       { token: authorized_token(*scopes).encoded }
+    rescue ActiveImportError
+      error(
+        'DENIED',
+        status: 403,
+        message: 'Your repository is currently being migrated to a new platform and writes are temporarily disabled. Go to https://gitlab.com/groups/gitlab-org/-/epics/5523 to learn more.'
+      )
     end
 
     def self.full_access_token(*names)
       names_and_actions = names.index_with { %w[*] }
       access_token(names_and_actions)
+    end
+
+    def self.import_access_token
+      access_token({ 'import' => %w[*] }, 'registry')
     end
 
     def self.pull_access_token(*names)
@@ -59,24 +73,11 @@ module Auth
           name => %w[pull push],
           "#{name}/*" => %w[pull]
         },
-        use_key_as_project_path: true
+        override_project_path: name
       )
     end
 
-    def self.push_pull_move_repositories_access_token(name, new_namespace)
-      name = name.chomp('/')
-
-      access_token(
-        {
-          name => %w[pull push],
-          "#{name}/*" => %w[pull],
-          "#{new_namespace}/*" => %w[push]
-        },
-        use_key_as_project_path: true
-      )
-    end
-
-    def self.access_token(names_and_actions, type = 'repository', use_key_as_project_path: false)
+    def self.access_token(names_and_actions, type = 'repository', override_project_path: nil)
       registry = Gitlab.config.registry
       token = JSONWebToken::RSAToken.new(registry.key)
       token.issuer = registry.issuer
@@ -88,7 +89,7 @@ module Auth
           type: type,
           name: name,
           actions: actions,
-          meta: access_metadata(path: name, use_key_as_project_path: use_key_as_project_path)
+          meta: access_metadata(path: name, override_project_path: override_project_path)
         }.compact
       end
 
@@ -99,8 +100,8 @@ module Auth
       Time.current + Gitlab::CurrentSettings.container_registry_token_expire_delay.minutes
     end
 
-    def self.access_metadata(project: nil, path: nil, use_key_as_project_path: false)
-      return { project_path: path.chomp('/*').downcase } if use_key_as_project_path
+    def self.access_metadata(project: nil, path: nil, override_project_path: nil)
+      return { project_path: override_project_path.downcase } if override_project_path
 
       # If the project is not given, try to infer it from the provided path
       if project.nil?
@@ -193,6 +194,8 @@ module Auth
     def process_repository_access(type, path, actions)
       return unless path.valid?
 
+      raise ActiveImportError if actively_importing?(actions, path)
+
       requested_project = path.repository_project
 
       return unless requested_project
@@ -217,6 +220,15 @@ module Auth
       }
     end
 
+    def actively_importing?(actions, path)
+      return false if FORBIDDEN_IMPORTING_SCOPES.intersection(actions).empty?
+
+      container_repository = ContainerRepository.find_by_path(path)
+      return false unless container_repository
+
+      container_repository.migration_importing?
+    end
+
     ##
     # Because we do not have two way communication with registry yet,
     # we create a container repository image resource when push to the
@@ -226,11 +238,6 @@ module Auth
       return if path.has_repository?
       return unless actions.include?('push')
 
-      find_or_create_repository_from_path(path)
-    end
-
-    # Overridden in EE
-    def find_or_create_repository_from_path(path)
       ContainerRepository.find_or_create_from_path!(path)
     end
 
@@ -328,8 +335,7 @@ module Auth
     end
 
     def repository_path_push_protected?
-      return false if Feature.disabled?(:container_registry_protected_containers, project&.root_ancestor)
-      return false if current_user&.can_admin_all_resources?
+      return false if Feature.disabled?(:container_registry_protected_containers, project)
 
       push_scopes = scopes.select { |scope| scope[:actions].include?('push') || scope[:actions].include?('*') }
 
@@ -354,8 +360,6 @@ module Auth
     end
 
     def deploy_token
-      return unless Gitlab::ExternalAuthorization.allow_deploy_tokens_and_deploy_keys?
-
       params[:deploy_token]
     end
 

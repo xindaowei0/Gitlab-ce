@@ -3,7 +3,6 @@
 module Integrations
   class Phorge < BaseIssueTracker
     include HasIssueTrackerFields
-    include HasAvatar
 
     PHORGE_FIELDS = %w[project_url issues_url].freeze
 
@@ -41,7 +40,7 @@ module Integrations
     def self.help
       docs_link = ActionController::Base.helpers.link_to(
         '',
-        Rails.application.routes.url_helpers.help_page_url('user/project/integrations/phorge.md'),
+        Rails.application.routes.url_helpers.help_page_url('user/project/integrations/phorge'),
         target: '_blank',
         rel: 'noopener noreferrer'
       )

@@ -157,7 +157,7 @@ If you cannot [provide GitLab with your Jenkins server URL and authentication in
 1. Under **Secret Token**, select **Generate**.
 1. Copy the token, and save the job configuration.
 1. In GitLab:
-   - [Create a webhook for your project](../user/project/integrations/webhooks.md#configure-webhooks-in-gitlab).
+   - [Create a webhook for your project](../user/project/integrations/webhooks.md#configure-a-webhook-in-gitlab).
    - Enter the trigger URL (such as `https://JENKINS_URL/project/YOUR_JOB`).
    - Paste the token in **Secret Token**.
 1. To test the webhook, select **Test**.
@@ -171,9 +171,9 @@ If you cannot [provide GitLab with your Jenkins server URL and authentication in
 
 ## Troubleshooting
 
-### Error: `Connection failed. Please check your settings`
+### Error during GitLab configuration - "Connection failed. Please check your settings"
 
-When you configure GitLab, you might get an error that states `Connection failed. Please check your settings`.
+While configuring GitLab, you might get an error that states "Connection failed. Please check your settings".
 
 This issue has multiple possible causes and solutions:
 
@@ -184,7 +184,7 @@ This issue has multiple possible causes and solutions:
 | The credentials for the Jenkins instance do not have sufficient access or are invalid.| Grant the credentials sufficient access or create valid credentials.  |
 |The **Enable authentication for `/project` end-point** checkbox is not selected in your [Jenkins plugin configuration](#configure-the-jenkins-server)| Select the checkbox.  |
 
-### Error: `Could not connect to the CI server`
+### Error in merge requests - "Could not connect to the CI server"
 
 You might get an error that states `Could not connect to the CI server` in a merge
 request if GitLab did not receive a build status update from Jenkins through the
@@ -202,7 +202,8 @@ To fix this issue:
 
 ### Merge request event does not trigger a Jenkins pipeline
 
-This issue might occur when the request exceeds the [webhook timeout limit](../user/gitlab_com/index.md#webhooks),
+This issue can occur when the request exceeds the
+[webhook timeout](../user/project/integrations/webhooks.md#webhook-fails-or-multiple-webhook-requests-are-triggered),
 which is set to 10 seconds by default.
 
 For this issue, check:

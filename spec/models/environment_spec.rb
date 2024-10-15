@@ -17,7 +17,6 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
   it { is_expected.to nullify_if_blank(:external_url) }
   it { is_expected.to nullify_if_blank(:kubernetes_namespace) }
   it { is_expected.to nullify_if_blank(:flux_resource_path) }
-  it { is_expected.to nullify_if_blank(:description) }
 
   it { is_expected.to belong_to(:project).required }
   it { is_expected.to belong_to(:merge_request).optional }
@@ -40,8 +39,6 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
   it { is_expected.to validate_length_of(:external_url).is_at_most(255) }
   it { is_expected.to validate_length_of(:kubernetes_namespace).is_at_most(63) }
   it { is_expected.to validate_length_of(:flux_resource_path).is_at_most(255) }
-  it { is_expected.to validate_length_of(:description).is_at_most(10000) }
-  it { is_expected.to validate_length_of(:description_html).is_at_most(50000) }
 
   describe 'validation' do
     it 'does not become invalid record when external_url is empty' do
@@ -85,27 +82,6 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
           expect(env).to validate_presence_of(:tier).on(:create)
           expect(env).to validate_presence_of(:tier).on(:update)
         end
-      end
-    end
-
-    context 'with cluster agent related fields' do
-      let(:cluster_agent) { create(:cluster_agent, project: project) }
-
-      it 'fails when configuring kubernetes namespace without cluster agent is invalid' do
-        environment.kubernetes_namespace = 'default'
-
-        environment.valid?
-
-        expect(environment.errors[:kubernetes_namespace].first).to eq('cannot be set without a cluster agent')
-      end
-
-      it 'fails when configuring flux resource path without kubernetes namespace is invalid' do
-        environment.cluster_agent_id = cluster_agent.id
-        environment.flux_resource_path = 'HelmRelease/default'
-
-        environment.valid?
-
-        expect(environment.errors[:flux_resource_path].first).to eq('cannot be set without a kubernetes namespace')
       end
     end
   end
@@ -801,7 +777,7 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
   describe '#stop_with_actions!' do
     let(:user) { create(:user) }
 
-    subject { environment.stop_with_actions! }
+    subject { environment.stop_with_actions!(user) }
 
     shared_examples_for 'stop with playing a teardown job' do
       before do
@@ -931,24 +907,6 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
               expect(close_action.reload.processed).to be_truthy
             end
 
-            context "when 'no_locking_for_stop_actions' is disabled" do
-              before do
-                stub_feature_flags(no_locking_for_stop_actions: false)
-                allow(Gitlab::OptimisticLocking).to receive(:retry_lock).and_call_original
-              end
-
-              it 'plays the job with locking' do
-                skip unless factory_type == :ci_build
-                # Since job is droped.
-                expect(close_action.processed).to be_falsey
-                # it encounters the StaleObjectError at first, but reloads the object and runs `job.play`
-                expect { subject }.not_to raise_error
-                expect(Gitlab::OptimisticLocking).to have_received(:retry_lock).exactly(3).times
-                # Now the job should be processed.
-                expect(close_action.reload.processed).to be_truthy
-              end
-            end
-
             it 'does nothing when bridge job' do
               skip unless factory_type == :ci_bridge
 
@@ -1022,20 +980,23 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
 
     it_behaves_like 'stop with playing a teardown job' do
       let(:factory_type) { :ci_build }
-      let(:factory_options) { { user: user } }
+      let(:factory_options) { {} }
     end
 
     it_behaves_like 'stop with playing a teardown job' do
       let(:factory_type) { :ci_bridge }
-      let(:factory_options) { { user: user, downstream: project } }
+      let(:factory_options) { { downstream: project } }
     end
   end
 
   describe '#stop_actions' do
     subject do
-      # Environment#stop_actions is strong-memoized,
-      # so we need to reload the `environment` to make sure
-      # that the updated `stop_actions` records are being fetched
+      # since we are toggling the jobs being fetched according to the
+      # `environment_stop_actions_include_all_finished_deployments` FF
+      # and the `stop_actions` method is strong_memoized, we need to reload
+      # the environment every time we fetch stop_actions
+      # TODO: switch to a simple `environment.stop_actions` when FF is removed
+      #       - https://gitlab.com/gitlab-org/gitlab/-/issues/435132
       reloaded_environment = described_class.find(environment.id)
       reloaded_environment.stop_actions
     end
@@ -1078,6 +1039,16 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
         )
       end
 
+      context 'when :environment_stop_actions_include_all_finished_deployments FF is disabled' do
+        before do
+          stub_feature_flags(environment_stop_actions_include_all_finished_deployments: false)
+        end
+
+        it 'returns the stop actions of the last successful pipeline' do
+          expect(subject).to contain_exactly(successful_pipeline_stop)
+        end
+      end
+
       context 'when the last finished pipeline has a successful deployment' do
         let_it_be(:finished_pipeline_stop_c) { create_deployment_with_stop_action(:success, finished_pipeline, 'finished_pipeline_stop_c') }
 
@@ -1088,6 +1059,51 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
             finished_pipeline_stop_c
           )
         end
+
+        context 'when :environment_stop_actions_include_all_finished_deployments FF is disabled' do
+          before do
+            stub_feature_flags(environment_stop_actions_include_all_finished_deployments: false)
+          end
+
+          it 'returns the stop actions of the successful deployment in the last finished pipeline' do
+            expect(subject).to contain_exactly(finished_pipeline_stop_c)
+          end
+        end
+      end
+    end
+  end
+
+  describe '#last_deployment_group' do
+    subject { environment.last_deployment_group }
+
+    context 'when there are no deployments and builds' do
+      it do
+        is_expected.to eq(Deployment.none)
+      end
+    end
+
+    context 'when there are deployments for multiple pipelines' do
+      let(:pipeline_a) { create(:ci_pipeline, project: project) }
+      let(:pipeline_b) { create(:ci_pipeline, project: project) }
+      let(:ci_build_a) { create(:ci_build, :success, project: project, pipeline: pipeline_a) }
+      let(:ci_build_b) { create(:ci_build, :failed, project: project, pipeline: pipeline_b) }
+      let(:ci_build_c) { create(:ci_build, :success, project: project, pipeline: pipeline_a) }
+      let(:ci_build_d) { create(:ci_build, :failed, project: project, pipeline: pipeline_a) }
+
+      # Successful deployments for pipeline_a
+      let!(:deployment_a) { create(:deployment, :success, project: project, environment: environment, deployable: ci_build_a) }
+      let!(:deployment_b) { create(:deployment, :success, project: project, environment: environment, deployable: ci_build_c) }
+
+      before do
+        # Failed deployment for pipeline_a
+        create(:deployment, :failed, project: project, environment: environment, deployable: ci_build_d)
+
+        # Failed deployment for pipeline_b
+        create(:deployment, :failed, project: project, environment: environment, deployable: ci_build_b)
+      end
+
+      it 'returns the successful deployment jobs for the last deployment pipeline' do
+        expect(subject.pluck(:id)).to contain_exactly(deployment_a.id, deployment_b.id)
       end
     end
   end
@@ -1262,6 +1278,48 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
           expect(subject.id).to eq(ci_build_a.id)
         end
       end
+    end
+  end
+
+  describe '#last_deployment_pipeline' do
+    subject { environment.last_deployment_pipeline }
+
+    let(:pipeline_a) { create(:ci_pipeline, project: project) }
+    let(:pipeline_b) { create(:ci_pipeline, project: project) }
+    let(:ci_build_a) { create(:ci_build, project: project, pipeline: pipeline_a) }
+    let(:ci_build_b) { create(:ci_build, project: project, pipeline: pipeline_b) }
+
+    before do
+      create(:deployment, :success, project: project, environment: environment, deployable: ci_build_a)
+      create(:deployment, :failed, project: project, environment: environment, deployable: ci_build_b)
+    end
+
+    it 'does not join across databases' do
+      with_cross_joins_prevented do
+        expect(subject.id).to eq(pipeline_a.id)
+      end
+    end
+  end
+
+  describe '#latest_successful_jobs' do
+    subject { environment.latest_successful_jobs }
+
+    let(:pipeline_a) { create(:ci_pipeline, project: project) }
+    let(:pipeline_b) { create(:ci_pipeline, project: project) }
+    let(:ci_build_a_1) { create(:ci_build, :success, project: project, pipeline: pipeline_a) }
+    let(:ci_build_a_2) { create(:ci_build, :success, project: project, pipeline: pipeline_a) }
+    let(:ci_build_a_3) { create(:ci_build, :failed, project: project, pipeline: pipeline_a) }
+    let(:ci_build_b_1) { create(:ci_build, :failed, project: project, pipeline: pipeline_b) }
+
+    before do
+      create(:deployment, :success, project: project, environment: environment, deployable: ci_build_a_1)
+      create(:deployment, :success, project: project, environment: environment, deployable: ci_build_a_2)
+      create(:deployment, :failed, project: project, environment: environment, deployable: ci_build_a_3)
+      create(:deployment, :failed, project: project, environment: environment, deployable: ci_build_b_1)
+    end
+
+    it 'fetches the latest successful jobs through the last pipeline with a successful deployment' do
+      is_expected.to contain_exactly(ci_build_a_1, ci_build_a_2)
     end
   end
 
@@ -1890,7 +1948,7 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
     where(:value, :expected_result) do
       '2 days'   | 2.days.to_i
       '1 week'   | 1.week.to_i
-      '2h20min'  | (2.hours.to_i + 20.minutes.to_i)
+      '2h20min'  | 2.hours.to_i + 20.minutes.to_i
       'abcdef'   | ChronicDuration::DurationParseError
       ''         | nil
       nil        | nil
@@ -2214,9 +2272,7 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
     end
 
     it 'caches the freeze periods' do
-      allow(Gitlab::SafeRequestStore).to receive(:fetch).and_call_original
-
-      expect(Gitlab::SafeRequestStore).to receive(:fetch).with("project:#{project.id}:freeze_periods_for_environments")
+      expect(Gitlab::SafeRequestStore).to receive(:fetch)
         .at_least(:once)
         .and_return([freeze_period])
 

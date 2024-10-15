@@ -2,10 +2,6 @@
 # important planned changes at least three releases prior to removal.
 # Breaking changes must happen in a major release.
 #
-# Copy this template into a new file in /data/deprecations, and name the file similar to:
-# `16-9-deprecated-feature.yml`, where `16-9` is the announcement milestone,
-# not the removal milestone.
-#
 # See the deprecation guidelines to confirm your understanding of GitLab's definitions:
 # https://docs.gitlab.com/ee/development/deprecation_guidelines/#terminology
 #
@@ -31,7 +27,6 @@
   reporter: exampleuser
   stage: stage
   issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/000000
-  # Use the impact calculator https://gitlab-com.gitlab.io/gl-infra/breaking-change-impact-calculator/?
   impact:  # Can be one of: [critical, high, medium, low]
   scope:  # Can be one or a combination of: [instance, group, project]
   resolution_role:  # Can be one of: [Admin, Owner, Maintainer, Developer]
