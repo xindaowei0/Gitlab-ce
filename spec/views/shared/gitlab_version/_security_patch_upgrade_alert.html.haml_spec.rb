@@ -3,8 +3,12 @@
 require 'spec_helper'
 
 RSpec.describe 'shared/gitlab_version/_security_patch_upgrade_alert' do
+  let_it_be(:user) { build_stubbed(:user) }
+
   describe 'when show_security_patch_upgrade_alert? is true' do
     before do
+      allow(view).to receive(:current_user).and_return(user)
+      allow(user).to receive(:admin?).and_return(true)
       allow(view).to receive(:show_security_patch_upgrade_alert?).and_return(true)
       render
     end
