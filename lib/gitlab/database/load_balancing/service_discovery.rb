@@ -136,23 +136,39 @@ module Gitlab
           wait_time
         end
 
-        # Replaces all the hosts in the load balancer with the new ones,
-        # disconnecting the old connections.
+        # Replace the hosts in the load balancer with the new ones from the provided adddresses.
+        # Reuse existing host objects where the hostname and port remain unchanged.
+        #
+        # Disconnect the old connections no longer in use
         #
         # addresses - An Array of Address structs to use for the new hosts.
         def replace_hosts(addresses)
           old_hosts = load_balancer.host_list.hosts
 
-          load_balancer.host_list.hosts = addresses.map do |addr|
-            Host.new(addr.hostname, load_balancer, port: addr.port)
+          # create a key-value store of the old_hosts
+          old_hosts_lookup = old_hosts.index_by { |host| "#{host.host}:#{host.port}" }
+
+          new_hosts = addresses.map do |addr|
+            # use the old_hosts_lookup to find existing host objects
+            key = "#{addr.hostname}:#{addr.port}"
+
+            existing_host = old_hosts_lookup[key]
+
+            existing_host || Host.new(addr.hostname, load_balancer, port: addr.port)
           end
+
+          load_balancer.host_list.hosts = new_hosts
+
+          # find the old hosts that are no longer present
+          # in the new host list
+          hosts_to_disconnect = old_hosts - new_hosts
 
           # We must explicitly disconnect the old connections, otherwise we may
           # leak database connections over time. For example, if a request
           # started just before we added the new hosts it will use an old
           # host/connection. While this connection will be checked in and out,
           # it won't be explicitly disconnected.
-          disconnect_old_hosts(old_hosts)
+          disconnect_old_hosts(hosts_to_disconnect)
         end
 
         # Returns an Array containing:

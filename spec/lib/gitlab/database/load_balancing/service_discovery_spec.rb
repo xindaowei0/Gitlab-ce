@@ -215,6 +215,14 @@ RSpec.describe Gitlab::Database::LoadBalancing::ServiceDiscovery, feature_catego
       expect(load_balancer.host_list.host_names_and_ports).to eq([['bar', nil]])
     end
 
+    it 'reuses existing hosts when hostname and port are unchanged' do
+      existing_host = load_balancer.host_list.hosts.first
+      service.replace_hosts([address_foo, address_bar])
+
+      expect(load_balancer.host_list.hosts).to include(existing_host)
+      expect(load_balancer.host_list.hosts.size).to eq(2)
+    end
+
     it 'disconnects the old connections gracefully if possible' do
       host = load_balancer.host_list.hosts.first
 
