@@ -3,13 +3,11 @@
 module Gitlab
   module Metrics
     module Subscribers
-      # - Adds logging for all Rack Attack blocks and throttling events.
-      # - Instrument the cache operations of RackAttack to use in structured
-      # logs. Two fields are exposed:
-      #   + rack_attack_redis_count: the number of redis calls triggered by
-      #   RackAttack in a request.
-      #   + rack_attack_redis_duration_s: the total duration of all redis calls
-      #   triggered by RackAttack in a request.
+
+      # ● Adds logging for all Rack Attack blocks and throttling events.
+      # ● Instrument the cache operations of RackAttack to use in structured logs. Two fields are exposed:
+      #     ○ rack_attack_redis_count: the number of redis calls triggered by RackAttack in a request.
+      #     ○ rack_attack_redis_duration_s: the total duration of all redis calls triggered by RackAttack in a request.
       class RackAttack < ActiveSupport::Subscriber
         attach_to 'rack_attack'
 
@@ -34,14 +32,17 @@ module Gitlab
 
         def throttle(event)
           log_into_auth_logger(event, status: 429)
+          increment_counter(throttle_counter, event)
         end
 
         def blocklist(event)
           log_into_auth_logger(event, status: 403)
+          increment_counter(block_counter, event)
         end
 
         def track(event)
           log_into_auth_logger(event, status: nil)
+          increment_counter(track_counter, event)
         end
 
         private
@@ -75,7 +76,6 @@ module Gitlab
 
           if discriminator.starts_with?('user:')
             user = User.find_by(id: discriminator_id) # rubocop:disable CodeReuse/ActiveRecord
-
             rack_attack_info[:user_id] = discriminator_id.to_i
             rack_attack_info['meta.user'] = user.username unless user.nil?
           elsif discriminator.starts_with?('deploy_token:')
@@ -87,8 +87,52 @@ module Gitlab
           logger.error(rack_attack_info)
         end
 
+        def increment_counter(counter, event)
+          # req is a Rack::Attack::Request inherited from Rack::Request
+          # See https://rubydoc.info/gems/rack/Rack/Request
+          req = event.payload[:request]
+
+          type = req.env['rack.attack.match_type'].to_s
+          data = req.env['rack.attack.match_data']
+
+          labels = {
+            name: req.env['rack.attack.matched'],
+          }
+
+          if type == "throttle" || type == "track"
+            labels[:period] = data[:period].to_s
+            labels[:limit] = data[:limit].to_s
+          end
+
+          counter.increment(labels)
+        end
+
         def logger
           Gitlab::AuthLogger
+        end
+
+        def throttle_counter
+          @counter ||= ::Gitlab::Metrics.counter(
+            :gitlab_rack_attack_throttle_total,
+            'Total number of requests throttled by Rack Attack',
+            {name: nil, period: nil, limit: nil}
+          )
+        end
+
+        def block_counter
+          @counter ||= ::Gitlab::Metrics.counter(
+            :gitlab_rack_attack_block_total,
+            'Total number of requests blocked by Rack Attack',
+            {name: nil}
+          )
+        end
+
+        def track_counter
+          @counter ||= ::Gitlab::Metrics.counter(
+            :gitlab_rack_attack_track_total,
+            'Total number of requests tracked by Rack Attack',
+            {name: nil, period: nil, limit: nil}
+          )
         end
       end
     end
