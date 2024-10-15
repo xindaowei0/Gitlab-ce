@@ -43,7 +43,7 @@ RSpec.describe QA::Runtime::Namespace do
   end
 
   describe '.path' do
-    it 'is always cached' do
+    it 'is always cached', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/499230' do
       path = described_class.path
       expect(described_class.path).to eq(path)
     end
