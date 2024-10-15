@@ -92,7 +92,7 @@ export default {
         </div>
         <gl-button
           :disabled="disabled"
-          category="primary"
+          category="secondary"
           variant="confirm"
           :href="template.link"
           data-testid="template-link"
