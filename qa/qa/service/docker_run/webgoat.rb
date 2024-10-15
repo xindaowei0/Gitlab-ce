@@ -20,9 +20,9 @@ module QA
           return if running?
 
           command = %W[docker run -d --rm --network #{network} --name #{name} --hostname #{host_name}]
-          command.push("-e", "WEBGOAT_PORT=#{host_network? ? server_port : DEFAULT_SERVER_PORT}")
-          command.push("-e", "WEBGOAT_SSRF_PORT=#{host_network? ? admin_port : DEFAULT_ADMIN_PORT}")
-          command.push("-p", DEFAULT_SERVER_PORT, "-p", WEBGOAT_SSRF_PORT) unless host_network?
+          command.push("-e", "WEBGOAT_PORT=#{host_network? ? server_port_host : DEFAULT_SERVER_PORT}")
+          command.push("-e", "WEBGOAT_SSRF_PORT=#{host_network? ? admin_port_host : DEFAULT_ADMIN_PORT}")
+          command.push("-p", DEFAULT_SERVER_PORT, "-p", DEFAULT_ADMIN_PORT) unless host_network?
           command.push(image)
 
           shell command.join(" ")
@@ -37,7 +37,7 @@ module QA
 
         def public_port
           @public_port ||= if host_network?
-                             server_port
+                             server_port_host
                            elsif docker_network?
                              DEFAULT_SERVER_PORT
                            else
@@ -47,7 +47,7 @@ module QA
 
         def admin_port
           @admin_port ||= if host_network?
-                            admin_port_random
+                            admin_port_host
                           elsif docker_network?
                             DEFAULT_ADMIN_PORT
                           else
@@ -59,11 +59,11 @@ module QA
 
         attr_reader :name, :image
 
-        def server_port
+        def server_port_host
           @server_port ||= random_port
         end
 
-        def admin_port_random
+        def admin_port_host
           @admin_port_random ||= random_port
         end
 
