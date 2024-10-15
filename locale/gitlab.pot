@@ -19308,6 +19308,9 @@ msgstr ""
 msgid "DesignManagement|Download design"
 msgstr ""
 
+msgid "DesignManagement|Drag your designs here or %{linkStart}click to upload%{linkEnd}."
+msgstr ""
+
 msgid "DesignManagement|Edit description"
 msgstr ""
 

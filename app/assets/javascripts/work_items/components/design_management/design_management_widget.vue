@@ -1,11 +1,19 @@
 <script>
-import { GlAlert, GlButton, GlFormCheckbox, GlTooltipDirective } from '@gitlab/ui';
+import {
+  GlAlert,
+  GlButton,
+  GlFormCheckbox,
+  GlTooltipDirective,
+  GlLink,
+  GlSprintf,
+} from '@gitlab/ui';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { s__ } from '~/locale';
 import { TYPENAME_DESIGN_VERSION } from '~/graphql_shared/constants';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
 import { findDesignWidget } from '~/work_items/utils';
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
+import DesignDropzone from '~/vue_shared/components/upload_dropzone/upload_dropzone.vue';
 import { designArchiveError } from './constants';
 import { updateStoreAfterDesignsArchive } from './cache_updates';
 import { findVersionId } from './utils';
@@ -21,10 +29,13 @@ export default {
     GlAlert,
     GlButton,
     GlFormCheckbox,
+    GlLink,
+    GlSprintf,
     Design,
     DesignVersionDropdown,
     ArchiveDesignButton,
     CrudComponent,
+    DesignDropzone,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -204,6 +215,9 @@ export default {
     },
   },
   i18n: {
+    dropzoneDescriptionText: s__(
+      'DesignManagement|Drag your designs here or %{linkStart}click to upload%{linkEnd}.',
+    ),
     designLoadingError: s__(
       'DesignManagement|An error occurred while loading designs. Please try again.',
     ),
@@ -274,6 +288,23 @@ export default {
       </p>
 
       <ol v-else class="list-unstyled row -gl-my-1 gl-flex gl-gap-y-5 gl-p-3">
+        <li class="col-12 col-md-6 col-lg-3 gl-flex-col" data-testid="design-dropzone-wrapper">
+          <design-dropzone
+            class="design-list-item"
+            :display-as-card="hasDesigns"
+            data-testid="design-dropzone-content"
+            @change="$emit('upload', $event)"
+            @error="$emit('error')"
+          >
+            <template #upload-text="{ openFileUpload }">
+              <gl-sprintf :message="$options.i18n.dropzoneDescriptionText">
+                <template #link="{ content }">
+                  <gl-link @click.stop="openFileUpload">{{ content }}</gl-link>
+                </template>
+              </gl-sprintf>
+            </template>
+          </design-dropzone>
+        </li>
         <li
           v-for="design in designs"
           :key="design.id"

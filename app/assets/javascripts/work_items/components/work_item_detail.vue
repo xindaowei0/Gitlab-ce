@@ -821,6 +821,7 @@ export default {
                   :is-saving="isSaving"
                   data-testid="design-upload-button"
                   @upload="onUploadDesign"
+                  @error="onUploadDesignError"
                 />
               </div>
             </section>
@@ -846,6 +847,7 @@ export default {
               :work-item-id="workItem.id"
               :work-item-iid="workItemIid"
               :upload-error="designUploadError"
+              @upload="onUploadDesign"
               @dismissError="designUploadError = null"
             />
 
