@@ -5,13 +5,13 @@ module Projects
     class IntegrationsController < Projects::ApplicationController
       include ::Integrations::Params
       include ::InternalRedirect
+      include ::Integrations::Actions
 
       before_action :authorize_admin_integrations!
-      before_action :ensure_integration_enabled, only: [:edit, :update, :test]
-      before_action :integration, only: [:edit, :update, :test]
+      before_action :ensure_integration_enabled, only: [:edit, :update]
+      before_action :integration, only: [:edit, :update]
       before_action :default_integration, only: [:edit, :update]
       before_action :web_hook_logs, only: [:edit, :update]
-      before_action -> { check_test_rate_limit! }, only: :test
 
       before_action :render_404, only: [:edit, :update, :test], if: -> do
         integration.is_a?(::Integrations::Prometheus) && Feature.enabled?(:remove_monitor_metrics)
@@ -22,7 +22,6 @@ module Projects
       layout "project_settings"
 
       feature_category :integrations
-      urgency :low, [:test]
 
       def index
         @integrations = @project.find_or_initialize_integrations
@@ -62,14 +61,6 @@ module Projects
         end
       end
 
-      def test
-        if integration.testable?
-          render json: integration_test_response, status: :ok
-        else
-          render json: {}, status: :not_found
-        end
-      end
-
       private
 
       def redirect_path
@@ -77,35 +68,8 @@ module Projects
           edit_project_settings_integration_path(project, integration)
       end
 
-      def integration_test_response
-        unless integration.update(integration_params[:integration])
-          return {
-            error: true,
-            message: _('Validations failed.'),
-            service_response: integration.errors.full_messages.join(', '),
-            test_failed: false
-          }
-        end
-
-        result = ::Integrations::Test::ProjectService.new(integration, current_user, params[:event]).execute
-
-        unless result[:success]
-          return {
-            error: true,
-            message: s_('Integrations|Connection failed. Check your integration settings.'),
-            service_response: result[:result].to_s,
-            test_failed: true
-          }
-        end
-
-        result[:data].presence || {}
-      rescue *Gitlab::HTTP::HTTP_ERRORS => e
-        {
-          error: true,
-          message: s_('Integrations|Connection failed. Check your integration settings.'),
-          service_response: e.message,
-          test_failed: true
-        }
+      def test_service
+        ::Integrations::Test::ProjectService
       end
 
       def success_message
@@ -142,15 +106,6 @@ module Projects
 
       def use_inherited_settings?(attributes)
         default_integration && attributes[:inherit_from_id] == default_integration.id.to_s
-      end
-
-      def check_test_rate_limit!
-        check_rate_limit!(:project_testing_integration, scope: [@project, current_user]) do
-          render json: {
-            error: true,
-            message: _('This endpoint has been requested too many times. Try again later.')
-          }, status: :ok
-        end
       end
     end
   end

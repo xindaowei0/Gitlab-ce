@@ -69,7 +69,7 @@ module Gitlab
           temporary_email_failure: { threshold: 300, interval: 1.day },
           permanent_email_failure: { threshold: 5, interval: 1.day },
           notification_emails: { threshold: 1000, interval: 1.day },
-          project_testing_integration: { threshold: 5, interval: 1.minute },
+          integration_test: { threshold: 5, interval: 1.minute },
           email_verification: { threshold: 10, interval: 10.minutes },
           email_verification_code_send: { threshold: 10, interval: 1.hour },
           phone_verification_send_code: { threshold: 5, interval: 1.day },

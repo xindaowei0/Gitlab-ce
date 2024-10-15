@@ -89,6 +89,7 @@ RSpec.shared_examples Integrations::Actions do
 
       it 'returns 404 Not Found' do
         expect(response).to have_gitlab_http_status(:not_found)
+        expect(json_response).to eq({})
       end
     end
 
@@ -102,8 +103,89 @@ RSpec.shared_examples Integrations::Actions do
         put :test, params: routing_params
       end
 
-      it 'returns 200' do
-        expect(response).to have_gitlab_http_status(:ok)
+      it 'returns success if test is successful' do
+        put :test, params: routing_params
+
+        expect(response).to be_successful
+        expect(json_response).to eq({})
+      end
+
+      it 'returns extra given data if test is successful' do
+        allow_next_found_instance_of(integration.class) do |integration|
+          allow(integration).to receive(:testable?).and_return(true)
+          allow(integration).to receive(:test)
+            .and_return({ success: true, data: { my_payload: true } })
+        end
+
+        put :test, params: routing_params
+
+        expect(response).to be_successful
+        expect(json_response).to eq({ 'my_payload' => true })
+      end
+
+      it 'returns an error response if the test is not successful' do
+        allow_next_found_instance_of(integration.class) do |integration|
+          allow(integration).to receive(:testable?).and_return(true)
+          allow(integration).to receive(:test)
+            .and_return({ success: false })
+        end
+
+        put :test, params: routing_params
+
+        expect(response).to be_successful
+        expect(json_response).to eq(
+          'error' => true,
+          'message' => 'Connection failed. Check your integration settings.',
+          'service_response' => '',
+          'test_failed' => true
+        )
+      end
+
+      it 'returns extra given message if the test is not successful' do
+        allow_next_found_instance_of(integration.class) do |integration|
+          allow(integration).to receive(:testable?).and_return(true)
+          allow(integration).to receive(:test)
+            .and_return({ success: false, result: 'Result of test' })
+        end
+
+        put :test, params: routing_params
+
+        expect(response).to be_successful
+        expect(json_response).to eq(
+          'error' => true,
+          'message' => 'Connection failed. Check your integration settings.',
+          'service_response' => 'Result of test',
+          'test_failed' => true
+        )
+      end
+
+      it 'returns an error response if a network exception is raised' do
+        allow_next_found_instance_of(integration.class) do |integration|
+          allow(integration).to receive(:testable?).and_return(true)
+          allow(integration).to receive(:test).and_raise(Errno::ECONNREFUSED)
+        end
+
+        put :test, params: routing_params
+
+        expect(response).to be_successful
+        expect(json_response).to eq(
+          'error' => true,
+          'message' => 'Connection failed. Check your integration settings.',
+          'service_response' => 'Connection refused',
+          'test_failed' => true
+        )
+      end
+
+      it 'returns error messages in JSON response if validations fail' do
+        params = { active: 'true', api_url: '' }
+
+        put :test, params: routing_params.merge(integration: params)
+
+        expect(json_response['message']).to eq 'Validations failed.'
+        expect(json_response['service_response']).to eq(
+          "Api key can't be blank, Api key is invalid"
+        )
+        expect(response).to be_successful
       end
     end
   end
