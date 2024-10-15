@@ -117,6 +117,20 @@ class GraphqlController < ApplicationController
 
   private
 
+  ##
+  # We try to skip `Devise::Controllers::Helpers#handle_unverified_request` here, and call directly the unverified
+  # request strategy defined in `protect_from_forgery with: :null_session`. Here it would just nullify the session.
+  #
+  # We skip Device because after the session gets nullified by
+  # `ActionController::RequestForgeryProtection::ProtectionMethods::NullSession`
+  # it still tries to sign_out_all_scopes for the user. Session has been nullified so the `raw_session` is gone, and the
+  # user is NOT going to be signed out, but we will still perform a database query to invalidate their
+  # remember_user_token cookie, what will prevent their session from being renewed after browser restart.
+  #
+  def handle_unverified_request
+    forgery_protection_strategy.new(self).handle_unverified_request
+  end
+
   def permitted_params
     @permitted_params ||= multiplex? ? permitted_multiplex_params : permitted_standalone_query_params
   end

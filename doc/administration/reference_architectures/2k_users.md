@@ -444,8 +444,8 @@ Be sure to note the following items:
 - A GitLab server can use one or more Gitaly server nodes.
 - Gitaly addresses must be specified to be correctly resolvable for *all*
   Gitaly clients.
-- Gitaly servers must not be exposed to the public internet, as network traffic
-  on Gitaly is unencrypted by default. The use of a firewall is highly recommended
+- Gitaly servers must not be exposed to the public internet, as Gitaly's network
+  traffic is unencrypted by default. The use of a firewall is highly recommended
   to restrict access to the Gitaly server. Another option is to
   [use TLS](#gitaly-tls-support).
 
@@ -1061,7 +1061,7 @@ in the future.
 
 GitLab Runner returns job logs in chunks which the Linux package caches temporarily on disk in `/var/opt/gitlab/gitlab-ci/builds` by default, even when using consolidated object storage. With default configuration, this directory needs to be shared through NFS on any GitLab Rails and Sidekiq nodes.
 
-While sharing the job logs through NFS is supported, it's recommended to avoid the need to use NFS by enabling [incremental logging](../cicd/job_logs.md#incremental-logging-architecture) (required when no NFS node has been deployed). Incremental logging uses Redis instead of disk space for temporary caching of job logs.
+While sharing the job logs through NFS is supported, it's recommended to avoid the need to use NFS by enabling [incremental logging](../job_logs.md#incremental-logging-architecture) (required when no NFS node has been deployed). Incremental logging uses Redis instead of disk space for temporary caching of job logs.
 
 ## Configure advanced search
 

@@ -98,7 +98,6 @@ events:
 - group
 - target
 - push_event_payload
-- personal_namespace
 notes:
 - award_emoji
 - project
@@ -464,7 +463,6 @@ builds:
 - tag_links
 - tag_taggings
 - tags
-- simple_tags
 - security_scans
 - dast_site_profiles_build
 - dast_site_profile
