@@ -7754,6 +7754,12 @@ msgstr ""
 msgid "Attempted to update the pipeline trigger token but failed"
 msgstr ""
 
+msgid "Attribute 'container-overrides' is not yet supported"
+msgstr ""
+
+msgid "Attribute 'pod-overrides' is not yet supported"
+msgstr ""
+
 msgid "Audit events"
 msgstr ""
 
@@ -29005,6 +29011,9 @@ msgid "Insert a quote"
 msgstr ""
 
 msgid "Insert code"
+msgstr ""
+
+msgid "Insert code change summary"
 msgstr ""
 
 msgid "Insert column left"
@@ -53728,9 +53737,6 @@ msgid "Suggestions:"
 msgstr ""
 
 msgid "Suite"
-msgstr ""
-
-msgid "Summarize code changes"
 msgstr ""
 
 msgid "Summarize comments"
