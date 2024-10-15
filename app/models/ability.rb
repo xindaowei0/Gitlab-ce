@@ -71,6 +71,8 @@ class Ability
     end
 
     def allowed?(user, ability, subject = :global, **opts)
+      return false if user&.from_ci_job_token? && !user.ci_job_token_scope.allowed?(subject, ability, user)
+
       if subject.is_a?(Hash)
         opts = subject
         subject = :global

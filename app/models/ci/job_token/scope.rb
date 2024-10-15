@@ -34,6 +34,19 @@ module Ci
         true
       end
 
+      def allowed?(subject, ability, user)
+        return true unless Feature.enabled?(:ci_job_allowlist_permissions, user)
+        return true unless subject.is_a?(Project)
+        return false unless accessible?(subject)
+
+        policy = ability.to_sym
+        return true if policy.in?(Ci::JobToken::Policies::FIXED)
+
+        inbound_permissions = inbound_allowlist.inbound_permissions(subject).presence ||
+          Ci::JobToken::Policies::ALLOWED
+        policy.in?(inbound_permissions)
+      end
+
       def outbound_projects
         outbound_allowlist.projects
       end
