@@ -3,7 +3,6 @@ import { shallowMount } from '@vue/test-utils';
 import { cloneDeep } from 'lodash';
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
-import VueRouter from 'vue-router';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import IssueCardStatistics from 'ee_else_ce/issues/list/components/issue_card_statistics.vue';
 import IssueCardTimeInfo from 'ee_else_ce/issues/list/components/issue_card_time_info.vue';
@@ -15,13 +14,11 @@ import {
   setSortPreferenceMutationResponseWithErrors,
 } from 'jest/issues/list/mock_data';
 import { TYPENAME_USER } from '~/graphql_shared/constants';
-import setWindowLocation from 'helpers/set_window_location_helper';
-import { convertToGraphQLId, getIdFromGraphQLId } from '~/graphql_shared/utils';
-import { STATUS_CLOSED, STATUS_OPEN, TYPE_ISSUE } from '~/issues/constants';
+import { convertToGraphQLId } from '~/graphql_shared/utils';
+import { STATUS_CLOSED, STATUS_OPEN } from '~/issues/constants';
 import { CREATED_DESC, UPDATED_DESC } from '~/issues/list/constants';
 import setSortPreferenceMutation from '~/issues/list/queries/set_sort_preference.mutation.graphql';
 import { scrollUp } from '~/lib/utils/scroll_utils';
-import { getParameterByName, updateHistory, removeParams } from '~/lib/utils/url_utility';
 import {
   FILTERED_SEARCH_TERM,
   OPERATOR_IS,
@@ -41,8 +38,7 @@ import { sortOptions, urlSortParams } from '~/work_items/pages/list/constants';
 import getWorkItemStateCountsQuery from '~/work_items/graphql/list/get_work_item_state_counts.query.graphql';
 import getWorkItemsQuery from '~/work_items/graphql/list/get_work_items.query.graphql';
 import WorkItemDrawer from '~/work_items/components/work_item_drawer.vue';
-import { STATE_CLOSED, DETAIL_VIEW_QUERY_PARAM_NAME } from '~/work_items/constants';
-import { createRouter } from '~/work_items/router';
+import { STATE_CLOSED } from '~/work_items/constants';
 import {
   groupWorkItemsQueryResponse,
   groupWorkItemStateCountsQueryResponse,
@@ -50,7 +46,6 @@ import {
 
 jest.mock('~/lib/utils/scroll_utils', () => ({ scrollUp: jest.fn() }));
 jest.mock('~/sentry/sentry_browser_wrapper');
-jest.mock('~/lib/utils/url_utility');
 
 const skipReason = new SkipReason({
   name: 'WorkItemsListApp component',
@@ -63,7 +58,6 @@ describeSkipVue3(skipReason, () => {
   let wrapper;
 
   Vue.use(VueApollo);
-  Vue.use(VueRouter);
 
   const defaultQueryHandler = jest.fn().mockResolvedValue(groupWorkItemsQueryResponse);
   const countsQueryHandler = jest.fn().mockResolvedValue(groupWorkItemStateCountsQueryResponse);
@@ -78,17 +72,8 @@ describeSkipVue3(skipReason, () => {
     provide = {},
     queryHandler = defaultQueryHandler,
     sortPreferenceMutationResponse = mutationHandler,
-    workItemsViewPreference = false,
   } = {}) => {
-    window.gon = {
-      ...window.gon,
-      features: {
-        workItemsViewPreference,
-      },
-      current_user_use_work_items_view: true,
-    };
     wrapper = shallowMount(WorkItemsListApp, {
-      router: createRouter({ fullPath: '/work_item' }),
       apolloProvider: createMockApollo([
         [getWorkItemsQuery, queryHandler],
         [getWorkItemStateCountsQuery, countsQueryHandler],
@@ -157,20 +142,14 @@ describeSkipVue3(skipReason, () => {
     });
 
     it('calls query to fetch work items', () => {
-      expect(defaultQueryHandler).toHaveBeenCalledWith(
-        expect.objectContaining({
-          fullPath: 'full/path',
-          includeDescendants: true,
-          sort: CREATED_DESC,
-          state: STATUS_OPEN,
-          firstPageSize: 20,
-          types: ['ISSUE', 'INCIDENT', 'TASK'],
-        }),
-      );
-    });
-
-    it('calls `getParameterByName` to get the `show` param', () => {
-      expect(getParameterByName).toHaveBeenCalledWith(DETAIL_VIEW_QUERY_PARAM_NAME);
+      expect(defaultQueryHandler).toHaveBeenCalledWith({
+        fullPath: 'full/path',
+        includeDescendants: true,
+        sort: CREATED_DESC,
+        state: STATUS_OPEN,
+        firstPageSize: 20,
+        types: ['ISSUE', 'INCIDENT', 'TASK'],
+      });
     });
   });
 
@@ -194,21 +173,18 @@ describeSkipVue3(skipReason, () => {
   });
 
   describe('when workItemType is provided', () => {
-    it('filters work items by workItemType', async () => {
+    it('filters work items by workItemType', () => {
       const type = 'EPIC';
       mountComponent({ provide: { workItemType: type } });
 
-      await waitForPromises();
-
-      expect(defaultQueryHandler).toHaveBeenCalledWith(
-        expect.objectContaining({
-          fullPath: 'full/path',
-          includeDescendants: true,
-          sort: CREATED_DESC,
-          state: STATUS_OPEN,
-          types: type,
-        }),
-      );
+      expect(defaultQueryHandler).toHaveBeenCalledWith({
+        fullPath: 'full/path',
+        includeDescendants: true,
+        sort: CREATED_DESC,
+        state: STATUS_OPEN,
+        firstPageSize: 20,
+        types: type,
+      });
     });
   });
 
@@ -307,9 +283,6 @@ describeSkipVue3(skipReason, () => {
   describe('events', () => {
     describe('when "click-tab" event is emitted by IssuableList', () => {
       beforeEach(async () => {
-        getParameterByName.mockImplementation((args) =>
-          jest.requireActual('~/lib/utils/url_utility').getParameterByName(args),
-        );
         mountComponent();
         await waitForPromises();
 
@@ -333,13 +306,17 @@ describeSkipVue3(skipReason, () => {
         ]);
         await nextTick();
 
-        expect(defaultQueryHandler).toHaveBeenCalledWith(
-          expect.objectContaining({
-            search: 'find issues',
-            authorUsername: 'homer',
-            in: 'TITLE',
-          }),
-        );
+        expect(defaultQueryHandler).toHaveBeenCalledWith({
+          fullPath: 'full/path',
+          includeDescendants: true,
+          sort: CREATED_DESC,
+          state: STATUS_OPEN,
+          search: 'find issues',
+          authorUsername: 'homer',
+          in: 'TITLE',
+          firstPageSize: 20,
+          types: ['ISSUE', 'INCIDENT', 'TASK'],
+        });
       });
     });
 
@@ -349,9 +326,6 @@ describeSkipVue3(skipReason, () => {
       ${'previous-page'} | ${{ beforeCursor: 'startCursor', lastPageSize: 20 }}
     `('when "$event" event is emitted by IssuableList', ({ event, params }) => {
       beforeEach(async () => {
-        getParameterByName.mockImplementation((args) =>
-          jest.requireActual('~/lib/utils/url_utility').getParameterByName(args),
-        );
         mountComponent();
         await waitForPromises();
 
@@ -504,20 +478,17 @@ describeSkipVue3(skipReason, () => {
         });
 
         it('refetches and resets when work item is deleted', async () => {
-          expect(defaultQueryHandler).toHaveBeenCalledTimes(1);
-
           findDrawer().vm.$emit('workItemDeleted');
 
           await nextTick();
 
           checkThatDrawerPropsAreEmpty();
 
+          // first call when mounted, second call after deletion
           expect(defaultQueryHandler).toHaveBeenCalledTimes(2);
         });
 
         it('refetches when the selected work item is closed', async () => {
-          expect(defaultQueryHandler).toHaveBeenCalledTimes(1);
-
           // component displays open work items by default
           findDrawer().vm.$emit('work-item-updated', {
             state: STATE_CLOSED,
@@ -525,58 +496,9 @@ describeSkipVue3(skipReason, () => {
 
           await nextTick();
 
+          // first call when mounted, second call after update
           expect(defaultQueryHandler).toHaveBeenCalledTimes(2);
         });
-      });
-    });
-
-    describe('When the `show` parameter matches an item in the list', () => {
-      it('displays the item in the drawer', async () => {
-        const issue = groupWorkItemsQueryResponse.data.group.workItems.nodes[0];
-        const showParams = {
-          id: getIdFromGraphQLId(issue.id),
-          iid: issue.iid,
-          full_path: issue.namespace.fullPath,
-        };
-        const show = btoa(JSON.stringify(showParams));
-        setWindowLocation(`?${DETAIL_VIEW_QUERY_PARAM_NAME}=${show}`);
-        getParameterByName.mockReturnValue(show);
-        mountComponent({
-          provide: {
-            workItemType: TYPE_ISSUE,
-            glFeatures: {
-              issuesListDrawer: true,
-            },
-          },
-        });
-        await waitForPromises();
-        await nextTick();
-        expect(findDrawer().props('open')).toBe(true);
-        expect(findDrawer().props('activeItem')).toMatchObject(issue);
-      });
-    });
-
-    describe('When the `show` parameter does not match an item in the list', () => {
-      beforeEach(async () => {
-        const showParams = { id: 9999, iid: '9999', full_path: 'does/not/match' };
-        const show = btoa(JSON.stringify(showParams));
-        setWindowLocation(`?${DETAIL_VIEW_QUERY_PARAM_NAME}=${show}`);
-        getParameterByName.mockReturnValue(show);
-        mountComponent({
-          provide: {
-            workItemType: TYPE_ISSUE,
-            glFeatures: {
-              issuesListDrawer: true,
-            },
-          },
-        });
-        await waitForPromises();
-      });
-      it('calls `updateHistory', () => {
-        expect(updateHistory).toHaveBeenCalled();
-      });
-      it('calls `removeParams` to remove the `show` param', () => {
-        expect(removeParams).toHaveBeenCalledWith([DETAIL_VIEW_QUERY_PARAM_NAME]);
       });
     });
   });

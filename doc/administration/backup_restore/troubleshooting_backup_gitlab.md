@@ -206,7 +206,7 @@ You should verify that the secrets are the root cause before deleting any data.
 
 ## Container registry is not restored
 
-If you restore a backup from an environment that uses the [container registry](../../user/packages/container_registry/index.md)
+If you restore a backup from an environment that uses the [container registry](../../user/packages/container_registry/index.md) 
 to a newly installed environment where the container registry is not enabled, the container registry is not restored.
 
 To also restore the container registry, you need to [enable it](../packages/container_registry.md#enable-the-container-registry) in the new
@@ -375,7 +375,7 @@ Truncate the filenames in the `uploads` table:
 
       Where:
 
-      - `current_filename`: a filename that is more than 246 characters long.
+      - `current_filename`: a filename that is currently more than 246 characters long.
       - `new_filename`: a filename that has been truncated to 246 characters maximum.
       - `new_path`: new path considering the `new_filename` (truncated).
 

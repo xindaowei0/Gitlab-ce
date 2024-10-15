@@ -5,8 +5,8 @@
 
 fragment MergeRequestDashboardFragment on MergeRequest {
   id
-  reference(full: true)
-  title
+  reference
+  titleHtml
   webUrl
   author {
     ...User

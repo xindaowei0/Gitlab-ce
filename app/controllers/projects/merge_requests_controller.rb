@@ -37,7 +37,7 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
     push_frontend_feature_flag(:mr_approved_filter, type: :ops)
   end
 
-  before_action only: [:show, :diffs, :rapid_diffs, :reports] do
+  before_action only: [:show, :diffs, :rapid_diffs] do
     push_frontend_feature_flag(:core_security_mr_widget_counts, project)
     push_frontend_feature_flag(:mr_experience_survey, project)
     push_frontend_feature_flag(:ci_job_failures_in_mr, project)
@@ -45,10 +45,6 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
     push_frontend_feature_flag(:ci_graphql_pipeline_mini_graph, project)
     push_frontend_feature_flag(:notifications_todos_buttons, current_user)
     push_frontend_feature_flag(:reviewer_assign_drawer, current_user)
-    push_frontend_feature_flag(:vulnerability_code_flow, project)
-    push_frontend_feature_flag(:pipeline_vulnerability_code_flow, project)
-    push_frontend_feature_flag(:issue_autocomplete_backend_filtering, project)
-    push_frontend_feature_flag(:realtime_issuable_todo, current_user)
   end
 
   around_action :allow_gitaly_ref_name_caching, only: [:index, :show, :diffs, :rapid_diffs, :discussions]
@@ -112,10 +108,6 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
 
   def rapid_diffs
     return render_404 unless ::Feature.enabled?(:rapid_diffs, current_user, type: :wip)
-
-    streaming_offset = 5
-    @stream_url = diffs_stream_url(@merge_request, streaming_offset, diff_view)
-    @diffs_slice = @merge_request.first_diffs_slice(streaming_offset)
 
     show_merge_request
   end
@@ -480,7 +472,6 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
   def get_diffs_count
     return @merge_request.context_commits_diff.raw_diffs.size if show_only_context_commits?
     return @merge_request.merge_request_diffs.find_by_id(params[:diff_id])&.size if params[:diff_id]
-    return @merge_request.merge_head_diff.size if @merge_request.diffable_merge_ref? && params[:start_sha].blank?
 
     @merge_request.diff_size
   end

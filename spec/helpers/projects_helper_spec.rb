@@ -247,7 +247,7 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
   describe '#show_no_ssh_key_message?' do
     context 'user has no keys' do
       it 'returns true' do
-        expect(helper.show_no_ssh_key_message?(project)).to be_truthy
+        expect(helper.show_no_ssh_key_message?).to be_truthy
       end
     end
 
@@ -255,7 +255,7 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
       it 'returns false' do
         create(:personal_key, user: user)
 
-        expect(helper.show_no_ssh_key_message?(project)).to be_falsey
+        expect(helper.show_no_ssh_key_message?).to be_falsey
       end
     end
   end
@@ -952,7 +952,7 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
     end
 
     it 'includes project_permissions_settings' do
-      settings = subject[:currentSettings]
+      settings = subject.dig(:currentSettings)
 
       expect(settings).to include(
         packagesEnabled: !!project.packages_enabled,
@@ -1952,17 +1952,6 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
           'initial_sort' => 'created_desc',
           'programming_languages' => ProgrammingLanguage.most_popular,
           'paths_to_exclude_sort_on' => [starred_explore_projects_path, explore_root_path]
-        }
-      )
-    end
-  end
-
-  describe '#dashboard_projects_app_data' do
-    it 'returns expected json' do
-      expect(Gitlab::Json.parse(helper.dashboard_projects_app_data)).to eq(
-        {
-          'initial_sort' => 'created_desc',
-          'programming_languages' => ProgrammingLanguage.most_popular
         }
       )
     end

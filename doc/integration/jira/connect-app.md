@@ -65,7 +65,6 @@ You can now [configure the GitLab for Jira Cloud app](#configure-the-gitlab-for-
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For an overview, see
 [Configure the GitLab for Jira Cloud app from the Atlassian Marketplace](https://youtu.be/SwR-g1s1zTo).
-<!-- Video published on 2020-02-01 -->
 
 ## Configure the GitLab for Jira Cloud app
 
@@ -93,12 +92,7 @@ To configure the GitLab for Jira Cloud app:
 1. Optional. To link a self-managed GitLab instance with Jira, select **Change GitLab version**.
    1. Select all checkboxes, then select **Next**.
    1. Enter your **GitLab instance URL**, then select **Save**.
-1. Select **Sign in to GitLab**.
-
-   NOTE:
-   [Enterprise users](../../user/enterprise_user/index.md) with [disabled password authentication for their group](../../user/group/saml_sso/index.md#disable-password-authentication-for-enterprise-users)
-   must first sign in to GitLab with their group's single sign-on URL.
-
+1. Select **Sign in to GitLab**, then enter your username and password. The integration doesn't support single-sign on such as SAML during configuration.
 1. Select **Authorize**. A list of groups is now visible.
 1. Select **Link groups**.
 1. To link to a group, select **Link**.
@@ -120,12 +114,12 @@ After you link to a GitLab group:
 Prerequisites:
 
 - The GitLab for Jira Cloud app must be [installed](#install-the-gitlab-for-jira-cloud-app).
-- A [GitLab group to be linked](#configure-the-gitlab-for-jira-cloud-app) in the GitLab for Jira Cloud app configuration.
+- A [GitLab group to be linked](#configure-jira-service-management) in the GitLab for Jira Cloud app configuration.
 
 You can connect GitLab to your IT service project to track your deployments.
 
 Configuration happens in GitLab, in the GitLab for
-Jira Cloud app integration. The integration is enabled for a group, its subgroups, and projects in GitLab after a [GitLab group has been linked](#configure-the-gitlab-for-jira-cloud-app).
+Jira Cloud app integration. The integration is enabled for a group, its subgroups, and projects in GitLab after a [GitLab group has been linked](#configure-jira-service-management).
 
 Enabling and disabling the GitLab for Jira Cloud app integration happens entirely automatically through group linking,
 and not through the GitLab integrations form or API.
@@ -139,7 +133,7 @@ In GitLab:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Settings > Integrations**.
-1. Select **GitLab for Jira Cloud app**. If the integration is disabled, first [link a GitLab group](#configure-the-gitlab-for-jira-cloud-app)
+1. Select **GitLab for Jira Cloud app**. If the integration is disabled, first [link a GitLab group](#configure-jira-service-management)
    which enables the GitLab for Jira Cloud app integration for the group, its subgroups, and projects.
 1. In the **Service ID** field, enter the service ID that you want to map into this project. To use multiple service IDs,
    add a comma between each service ID.
@@ -197,7 +191,7 @@ When working with the GitLab for Jira Cloud app, you might encounter the followi
 
 For administrator documentation, see [GitLab for Jira Cloud app administration](../../administration/settings/jira_cloud_app_troubleshooting.md).
 
-### Error: `Failed to link group`
+### Error when connecting the app
 
 When you connect the GitLab for Jira Cloud app, you might get this error:
 

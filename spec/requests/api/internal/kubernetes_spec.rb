@@ -87,20 +87,6 @@ RSpec.describe API::Internal::Kubernetes, feature_category: :deployment_manageme
         expect(response).to have_gitlab_http_status(:no_content)
       end
 
-      it 'uses batched Redis updates when feature flag is enabled' do
-        expect(Gitlab::InternalEvents).to receive(:with_batched_redis_writes)
-
-        send_request(params: { counters: { k8s_api_proxy_request: 5 } })
-      end
-
-      it 'does not use batched Redis updates when feature flag is disabled' do
-        stub_feature_flags(batched_redis_updates_for_kubernetes_agent_events: false)
-
-        expect(Gitlab::InternalEvents).not_to receive(:with_batched_redis_writes)
-
-        send_request(params: { counters: { k8s_api_proxy_request: 5 } })
-      end
-
       it 'returns no_content for counts of zero' do
         counters = { k8s_api_proxy_request: 0 }
         unique_counters = { k8s_api_proxy_requests_unique_users_via_ci_access: [] }
@@ -358,6 +344,43 @@ RSpec.describe API::Internal::Kubernetes, feature_category: :deployment_manageme
           expect(response).to have_gitlab_http_status(:bad_request)
         end
       end
+    end
+  end
+
+  describe 'GET /internal/kubernetes/receptive_agents' do
+    def send_request(headers: {})
+      get api('/internal/kubernetes/receptive_agents'), headers: headers.reverse_merge(jwt_auth_headers)
+    end
+
+    let_it_be(:project) { create(:project) }
+    let_it_be(:receptive_agent1) do
+      agent = create(:cluster_agent, project: project, is_receptive: true)
+      create(:cluster_agent_url_configuration, :certificate_auth, agent: agent)
+
+      agent
+    end
+
+    let_it_be(:receptive_agent2) do
+      agent = create(:cluster_agent, project: project, is_receptive: true)
+      create(:cluster_agent_url_configuration, :public_key_auth, agent: agent)
+
+      agent
+    end
+
+    include_examples 'authorization'
+    include_examples 'error handling'
+
+    it 'returns all receptive agents' do
+      send_request
+
+      expect(response).to have_gitlab_http_status(:ok)
+      expect(json_response).to include('agents')
+      agents = json_response['agents']
+      expect(agents.count).to eq(2)
+      expect(agents).to contain_exactly(
+        hash_including('id' => receptive_agent1.id),
+        hash_including('id' => receptive_agent2.id)
+      )
     end
   end
 

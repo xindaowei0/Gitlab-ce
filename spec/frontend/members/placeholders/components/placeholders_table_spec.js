@@ -23,9 +23,6 @@ import waitForPromises from 'helpers/wait_for_promises';
 import {
   PLACEHOLDER_STATUS_FAILED,
   PLACEHOLDER_USER_STATUS,
-  PLACEHOLDER_SORT_SOURCE_NAME_ASC,
-  PLACEHOLDER_SORT_SOURCE_NAME_DESC,
-  PLACEHOLDER_SORT_STATUS_ASC,
 } from '~/import_entities/import_groups/constants';
 
 import importSourceUsersQuery from '~/members/placeholders/graphql/queries/import_source_users.query.graphql';
@@ -47,17 +44,12 @@ describe('PlaceholdersTable', () => {
   const defaultProps = {
     queryStatuses: PLACEHOLDER_USER_STATUS.UNASSIGNED,
     reassigned: false,
-    querySort: PLACEHOLDER_SORT_SOURCE_NAME_ASC,
   };
 
   const sourceUsersQueryHandler = jest.fn().mockResolvedValue(mockSourceUsersQueryResponse());
   const $toast = {
     show: jest.fn(),
   };
-
-  const GlTableStub = stubComponent(GlTable, {
-    props: ['fields', 'items', 'busy'],
-  });
 
   const createComponent = ({
     mountFn = shallowMount,
@@ -133,7 +125,6 @@ describe('PlaceholdersTable', () => {
         before: null,
         fullPath: mockGroup.path,
         search: null,
-        sort: PLACEHOLDER_SORT_SOURCE_NAME_ASC,
         first: 20,
         statuses: PLACEHOLDER_USER_STATUS.UNASSIGNED,
       });
@@ -169,8 +160,7 @@ describe('PlaceholdersTable', () => {
       await waitForPromises();
 
       expect(findTableRows().at(0).text()).toContain(mockSourceUsers[0].sourceHostname);
-      expect(findTableRows().at(0).text()).toContain(mockSourceUsers[0].sourceName);
-      expect(findTableRows().at(0).text()).toContain(`@${mockSourceUsers[0].sourceUsername}`);
+      expect(findTableRows().at(0).text()).toContain(mockSourceUsers[0].sourceUsername);
     });
 
     it('renders status badge with tooltip', async () => {
@@ -206,11 +196,17 @@ describe('PlaceholdersTable', () => {
       expect(actions.props('sourceUser')).toEqual(mockSourceUsers[0]);
     });
 
-    it('renders "Placeholder deleted" text when item status is COMPLETED', async () => {
+    it('renders avatar for reassignToUser when item status is COMPLETED', async () => {
       await waitForPromises();
 
       const reassignedItemRow = findTableRows().at(6);
-      expect(reassignedItemRow.text()).toContain('Placeholder deleted');
+      const actionsAvatar = reassignedItemRow.findAllComponents(GlAvatarLabeled).at(1);
+      const { reassignToUser } = mockSourceUsers[6];
+
+      expect(actionsAvatar.props()).toMatchObject({
+        label: reassignToUser.name,
+        subLabel: `@${reassignToUser.username}`,
+      });
     });
 
     it('table actions emit "confirm" event with item', () => {
@@ -309,6 +305,7 @@ describe('PlaceholdersTable', () => {
     describe('when search is too short (less than 3 characters)', () => {
       beforeEach(() => {
         createComponent({
+          mountFn: shallowMount,
           queryHandler: sourceUsersSearchQueryHandler,
           props: { querySearch: 'ab' },
         });
@@ -332,6 +329,7 @@ describe('PlaceholdersTable', () => {
           .mockResolvedValue(mockSourceUsersQueryResponse({ nodes: [] }));
 
         createComponent({
+          mountFn: shallowMount,
           queryHandler: sourceUsersNoResultsQueryHandler,
           props: { querySearch: 'nonexistent' },
         });
@@ -345,6 +343,7 @@ describe('PlaceholdersTable', () => {
     describe('when search has results', () => {
       beforeEach(() => {
         createComponent({
+          mountFn: shallowMount,
           queryHandler: sourceUsersSearchQueryHandler,
           props: { querySearch: 'abc' },
         });
@@ -357,67 +356,10 @@ describe('PlaceholdersTable', () => {
           before: null,
           fullPath: mockGroup.path,
           search: 'abc',
-          sort: PLACEHOLDER_SORT_SOURCE_NAME_ASC,
           first: 20,
           statuses: PLACEHOLDER_USER_STATUS.UNASSIGNED,
         });
       });
-    });
-  });
-
-  describe('when querySort is passed', () => {
-    beforeEach(() => {
-      createComponent({
-        props: { querySort: PLACEHOLDER_SORT_SOURCE_NAME_DESC },
-        options: {
-          stubs: {
-            GlTable: GlTableStub,
-          },
-        },
-      });
-    });
-
-    it('requests a sorted list of placeholder users', () => {
-      expect(sourceUsersQueryHandler).toHaveBeenCalledWith({
-        after: null,
-        before: null,
-        fullPath: mockGroup.path,
-        search: null,
-        sort: PLACEHOLDER_SORT_SOURCE_NAME_DESC,
-        first: 20,
-        statuses: PLACEHOLDER_USER_STATUS.UNASSIGNED,
-      });
-    });
-  });
-
-  describe('when sort is changed', () => {
-    beforeEach(async () => {
-      createComponent({
-        queryHandler: sourceUsersQueryHandler,
-        props: {
-          querySort: PLACEHOLDER_SORT_STATUS_ASC,
-        },
-      });
-
-      await waitForPromises();
-    });
-
-    it('refetches data when sort changes', async () => {
-      expect(sourceUsersQueryHandler).toHaveBeenCalledTimes(1);
-      expect(sourceUsersQueryHandler).toHaveBeenCalledWith(
-        expect.objectContaining({
-          sort: PLACEHOLDER_SORT_STATUS_ASC,
-        }),
-      );
-
-      await wrapper.setProps({ querySort: PLACEHOLDER_SORT_SOURCE_NAME_DESC });
-
-      expect(sourceUsersQueryHandler).toHaveBeenCalledTimes(2);
-      expect(sourceUsersQueryHandler).toHaveBeenCalledWith(
-        expect.objectContaining({
-          sort: PLACEHOLDER_SORT_SOURCE_NAME_DESC,
-        }),
-      );
     });
   });
 
@@ -428,11 +370,14 @@ describe('PlaceholdersTable', () => {
 
     beforeEach(async () => {
       createComponent({
+        mountFn: shallowMount,
         queryHandler: sourceUsersFailureQueryHandler,
         props: { queryStatuses: [PLACEHOLDER_STATUS_FAILED] },
         options: {
           stubs: {
-            GlTable: GlTableStub,
+            GlTable: stubComponent(GlTable, {
+              props: ['fields', 'items', 'busy'],
+            }),
           },
         },
       });
@@ -448,7 +393,6 @@ describe('PlaceholdersTable', () => {
         before: null,
         fullPath: mockGroup.path,
         search: null,
-        sort: PLACEHOLDER_SORT_SOURCE_NAME_ASC,
         first: 20,
         statuses: [PLACEHOLDER_STATUS_FAILED],
       });
@@ -464,11 +408,14 @@ describe('PlaceholdersTable', () => {
 
     beforeEach(async () => {
       createComponent({
+        mountFn: shallowMount,
         queryHandler: reassignedQueryHandler,
         props: { reassigned: true, queryStatus: PLACEHOLDER_USER_STATUS.REASSIGNED },
         options: {
           stubs: {
-            GlTable: GlTableStub,
+            GlTable: stubComponent(GlTable, {
+              props: ['fields', 'items', 'busy'],
+            }),
           },
         },
       });

@@ -9,14 +9,15 @@ import {
   GlModalDirective,
 } from '@gitlab/ui';
 import { __, s__ } from '~/locale';
-import { visitUrlWithAlerts } from '~/lib/utils/url_utility';
+import { visitUrl } from '~/lib/utils/url_utility';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import MarkdownEditor from '~/vue_shared/components/markdown/markdown_editor.vue';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import { semverRegex, noSpacesRegex } from '~/lib/utils/regexp';
+import { uploadModel } from '../services/upload_model';
 import createModelVersionMutation from '../graphql/mutations/create_model_version.mutation.graphql';
 import createModelMutation from '../graphql/mutations/create_model.mutation.graphql';
-import { MODEL_CREATION_MODAL_ID } from '../constants';
+import { emptyArtifactFile, MODEL_CREATION_MODAL_ID } from '../constants';
 
 export default {
   name: 'ModelCreate',
@@ -38,7 +39,7 @@ export default {
     disableAttachments: {
       type: Boolean,
       required: false,
-      default: false,
+      default: true,
     },
   },
   data() {
@@ -48,11 +49,11 @@ export default {
       description: '',
       versionDescription: '',
       errorMessage: null,
+      selectedFile: emptyArtifactFile,
       modelData: null,
       versionData: null,
       markdownDocPath: helpPagePath('user/markdown'),
       markdownEditorRestrictedToolBarItems: ['full-screen'],
-      importErrorsText: null,
     };
   },
   computed: {
@@ -91,15 +92,6 @@ export default {
     },
     versionDescriptionText() {
       return !this.version ? this.$options.modal.versionDescription : '';
-    },
-    importErrorsAlert() {
-      return {
-        id: 'import-artifact-alert',
-        variant: this.importErrorsText ? 'danger' : 'info',
-        message: this.importErrorsText
-          ? `${this.$options.i18n.someFailed} ${this.importErrorsText}`
-          : this.$options.i18n.allSucceeded,
-      };
     },
   },
   methods: {
@@ -145,23 +137,32 @@ export default {
             this.versionData = await this.createModelVersion(this.modelData.mlModelCreate.model.id);
           }
           const versionErrors = this.versionData?.mlModelVersionCreate?.errors || [];
+
           if (versionErrors.length) {
             this.errorMessage = versionErrors.join(', ');
             this.versionData = null;
           } else {
             // Attempt importing model artifacts
-            const { showPath, importPath } =
-              this.versionData.mlModelVersionCreate.modelVersion._links;
-            await this.$refs.importArtifactZoneRef.uploadArtifact(importPath);
-            visitUrlWithAlerts(showPath, [this.importErrorsAlert]);
+            const { importPath } = this.versionData.mlModelVersionCreate.modelVersion._links;
+            await uploadModel({
+              importPath,
+              file: this.selectedFile.file,
+              subfolder: this.selectedFile.subfolder,
+              maxAllowedFileSize: this.maxAllowedFileSize,
+              onUploadProgress: this.$refs.importArtifactZoneRef.onUploadProgress,
+            });
+
+            const { showPath } = this.versionData.mlModelVersionCreate.modelVersion._links;
+            visitUrl(showPath);
           }
         } else {
           const { showPath } = this.modelData.mlModelCreate.model._links;
-          visitUrlWithAlerts(showPath, [this.importErrorsAlert]);
+          visitUrl(showPath);
         }
       } catch (error) {
         Sentry.captureException(error);
         this.errorMessage = error;
+        this.selectedFile = emptyArtifactFile;
       }
     },
     resetModal() {
@@ -170,9 +171,9 @@ export default {
       this.description = '';
       this.versionDescription = '';
       this.errorMessage = null;
+      this.selectedFile = emptyArtifactFile;
       this.modelData = null;
       this.versionData = null;
-      this.importErrorsText = null;
     },
     hideAlert() {
       this.errorMessage = null;
@@ -187,14 +188,8 @@ export default {
         this.versionDescription = newVersionText;
       }
     },
-    onImportError(error) {
-      this.importErrorsText = error;
-    },
   },
-  i18n: {
-    allSucceeded: s__('MlModelRegistry|Artifacts uploaded successfully.'),
-    someFailed: s__('MlModelRegistry|Artifact uploads completed with errors.'),
-  },
+  i18n: {},
   descriptionFormFieldProps: {
     placeholder: s__('MlModelRegistry|Enter a model description'),
     id: 'model-description',
@@ -240,9 +235,7 @@ export default {
 
 <template>
   <div>
-    <gl-button v-gl-modal="$options.modal.id" variant="confirm" category="primary">
-      {{ $options.modal.buttonTitle }}
-    </gl-button>
+    <gl-button v-gl-modal="$options.modal.id">{{ $options.modal.buttonTitle }}</gl-button>
     <gl-modal
       :modal-id="$options.modal.id"
       :title="$options.modal.title"
@@ -348,9 +341,9 @@ export default {
           <import-artifact-zone
             id="versionImportArtifactZone"
             ref="importArtifactZoneRef"
+            v-model="selectedFile"
             class="gl-px-3 gl-py-0"
             :submit-on-select="false"
-            @error="onImportError"
           />
         </gl-form-group>
       </gl-form>

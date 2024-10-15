@@ -15,7 +15,6 @@ import blobInfoQuery from 'shared_queries/repository/blob_info.query.graphql';
 import highlightMixin from '~/repository/mixins/highlight_mixin';
 import projectInfoQuery from '../queries/project_info.query.graphql';
 import getRefMixin from '../mixins/get_ref';
-import { getRefType } from '../utils/ref_type';
 import { DEFAULT_BLOB_INFO, TEXT_FILE_TYPE, LFS_STORAGE, LEGACY_FILE_TYPES } from '../constants';
 import BlobButtonGroup from './blob_button_group.vue';
 import ForkSuggestion from './fork_suggestion.vue';
@@ -40,7 +39,6 @@ export default {
     explainCodeAvailable: { default: false },
   },
   apollo: {
-    // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties
     projectInfo: {
       query: projectInfoQuery,
       variables() {
@@ -63,7 +61,7 @@ export default {
           projectPath: this.projectPath,
           filePath: [this.path],
           ref: this.currentRef,
-          refType: getRefType(this.refType),
+          refType: this.refType?.toUpperCase() || null,
           shouldFetchRawText: true,
         };
 

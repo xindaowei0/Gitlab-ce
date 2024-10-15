@@ -3,7 +3,7 @@ import VueApollo from 'vue-apollo';
 import { GlAlert, GlModal } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
-import { visitUrlWithAlerts } from '~/lib/utils/url_utility';
+import { visitUrl } from '~/lib/utils/url_utility';
 import ModelVersionCreate from '~/ml/model_registry/components/model_version_create.vue';
 import ImportArtifactZone from '~/ml/model_registry/components/import_artifact_zone.vue';
 import UploadDropzone from '~/vue_shared/components/upload_dropzone/upload_dropzone.vue';
@@ -21,11 +21,11 @@ Vue.use(VueApollo);
 
 jest.mock('~/lib/utils/url_utility', () => ({
   ...jest.requireActual('~/lib/utils/url_utility'),
-  visitUrlWithAlerts: jest.fn(),
+  visitUrl: jest.fn(),
 }));
 
 jest.mock('~/ml/model_registry/services/upload_model', () => ({
-  uploadModel: jest.fn(() => Promise.resolve()),
+  uploadModel: jest.fn(),
 }));
 
 describe('ModelVersionCreate', () => {
@@ -33,8 +33,6 @@ describe('ModelVersionCreate', () => {
   let apolloProvider;
 
   const file = { name: 'file.txt', size: 1024 };
-  const anotherFile = { name: 'another file.txt', size: 10 };
-  const files = [file, anotherFile];
 
   beforeEach(() => {
     jest.spyOn(Sentry, 'captureException').mockImplementation();
@@ -126,6 +124,7 @@ describe('ModelVersionCreate', () => {
         expect(findImportArtifactZone().props()).toEqual({
           path: null,
           submitOnSelect: false,
+          value: { file: null, subfolder: '' },
         });
       });
 
@@ -239,7 +238,7 @@ describe('ModelVersionCreate', () => {
       createWrapper();
       findVersionInput().vm.$emit('input', '1.0.0');
       findDescriptionInput().vm.$emit('input', 'My model version description');
-      zone().vm.$emit('change', files);
+      zone().vm.$emit('change', file);
       jest.spyOn(apolloProvider.defaultClient, 'mutate');
 
       await submitForm();
@@ -266,7 +265,6 @@ describe('ModelVersionCreate', () => {
         subfolder: '',
         maxAllowedFileSize: 99999,
         onUploadProgress: expect.any(Function),
-        cancelToken: expect.any(Object),
       });
     });
 
@@ -275,13 +273,7 @@ describe('ModelVersionCreate', () => {
 
       await submitForm();
 
-      expect(visitUrlWithAlerts).toHaveBeenCalledWith('/some/project/-/ml/models/1/versions/1', [
-        {
-          id: 'import-artifact-alert',
-          message: 'Artifacts uploaded successfully.',
-          variant: 'info',
-        },
-      ]);
+      expect(visitUrl).toHaveBeenCalledWith('/some/project/-/ml/models/1/versions/1');
     });
 
     it('clicking on secondary button clears the form', async () => {
@@ -305,12 +297,29 @@ describe('ModelVersionCreate', () => {
       expect(findGlAlert().text()).toBe('Version is invalid');
     });
 
+    it('Displays an alert upon an exception', async () => {
+      createWrapper();
+      uploadModel.mockRejectedValueOnce('Runtime error');
+
+      await submitForm();
+
+      expect(findGlAlert().text()).toBe('Runtime error');
+    });
+
+    it('Logs to sentry upon an exception', async () => {
+      createWrapper();
+      uploadModel.mockRejectedValueOnce('Runtime error');
+
+      await submitForm();
+
+      expect(Sentry.captureException).toHaveBeenCalledWith('Runtime error');
+    });
+
     describe('Failed flow with file upload retried', () => {
       beforeEach(async () => {
         createWrapper();
         findVersionInput().vm.$emit('input', '1.0.0');
-        zone().vm.$emit('change', files);
-        await nextTick();
+        zone().vm.$emit('change', file);
         uploadModel.mockRejectedValueOnce('Artifact import error.');
 
         await submitForm();
@@ -319,13 +328,7 @@ describe('ModelVersionCreate', () => {
       it('Visits the model versions page upon successful create mutation', async () => {
         await submitForm();
 
-        expect(visitUrlWithAlerts).toHaveBeenCalledWith('/some/project/-/ml/models/1/versions/1', [
-          {
-            id: 'import-artifact-alert',
-            message: 'Artifact uploads completed with errors. file.txt: Artifact import error.',
-            variant: 'danger',
-          },
-        ]);
+        expect(visitUrl).toHaveBeenCalledWith('/some/project/-/ml/models/1/versions/1');
       });
 
       it('Uploads the model upon retry', async () => {
@@ -337,7 +340,6 @@ describe('ModelVersionCreate', () => {
           subfolder: '',
           maxAllowedFileSize: 99999,
           onUploadProgress: expect.any(Function),
-          cancelToken: expect.any(Object),
         });
       });
     });

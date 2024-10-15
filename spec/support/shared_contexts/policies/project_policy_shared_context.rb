@@ -26,7 +26,7 @@ RSpec.shared_context 'ProjectPolicy context' do
     %i[
       award_emoji create_issue create_note
       create_project read_issue_board read_issue read_issue_iid read_issue_link
-      read_label read_issue_board_list read_milestone read_note read_project
+      read_label read_planning_hierarchy read_issue_board_list read_milestone read_note read_project
       read_project_for_iids read_project_member read_release read_snippet
       read_wiki upload_file
     ]
@@ -127,7 +127,6 @@ RSpec.shared_context 'ProjectPolicy context' do
       project.add_reporter(reporter)
       project.add_developer(developer)
       project.add_maintainer(maintainer)
-      project.add_owner(owner)
     end
   end
 end

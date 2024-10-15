@@ -10,5 +10,7 @@ module Users
     validates :user_id, presence: true
 
     scope :consume_order, -> { order(:consume_after, :id) }
+    scope :scheduled_for, ->(initiator_user, user) do
+    end
   end
 end
