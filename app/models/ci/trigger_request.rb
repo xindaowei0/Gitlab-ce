@@ -3,11 +3,14 @@
 module Ci
   class TriggerRequest < Ci::ApplicationRecord
     belongs_to :trigger
+    belongs_to :project
     belongs_to :pipeline, foreign_key: :commit_id
     has_many :builds
 
     delegate :short_token, to: :trigger, prefix: true, allow_nil: true
 
+    validates :trigger, presence: true
+    validates :project_id, presence: true
     # We switched to Ci::PipelineVariable from Ci::TriggerRequest.variables.
     # Ci::TriggerRequest doesn't save variables anymore.
     validates :variables, absence: true
