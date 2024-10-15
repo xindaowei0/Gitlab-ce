@@ -21,6 +21,8 @@ import getAgentsQuery from '~/clusters_list/graphql/queries/get_agents.query.gra
 import getAgentConfigurations from '~/clusters_list/graphql/queries/agent_configurations.query.graphql';
 import createAgentMutation from '~/clusters_list/graphql/mutations/create_agent.mutation.graphql';
 import createAgentTokenMutation from '~/clusters_list/graphql/mutations/create_agent_token.mutation.graphql';
+import ModalCopyButton from '~/vue_shared/components/modal_copy_button.vue';
+import CodeBlockHighlighted from '~/vue_shared/components/code_block_highlighted.vue';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import {
@@ -47,6 +49,7 @@ describe('InstallAgentModal', () => {
   let apolloProvider;
   let trackingSpy;
 
+  const glabCommand = 'glab cluster agent bootstrap <agent-name>';
   const configurations = [{ agentName: 'agent-name' }];
   const apolloQueryResponse = (configurationsNodes = configurations) => ({
     data: {
@@ -81,6 +84,8 @@ describe('InstallAgentModal', () => {
   const findActionButton = () => findButtonByVariant('confirm');
   const findCancelButton = () => findButtonByVariant('default');
   const findPrimaryButton = () => wrapper.findByTestId('agent-primary-button');
+  const findModalCopyButton = () => wrapper.findComponent(ModalCopyButton);
+  const findCodeBlock = () => wrapper.findComponent(CodeBlockHighlighted);
 
   const expectDisabledAttribute = (element, disabled) => {
     if (disabled) {
@@ -142,6 +147,48 @@ describe('InstallAgentModal', () => {
     describe('initial state', () => {
       beforeEach(() => {
         createWrapper();
+      });
+
+      it('renders a title for bootstrap with Flux block', () => {
+        expect(findModal().text()).toContain(i18n.bootstrapWithFluxTitle);
+      });
+
+      it('renders a description for bootstrap with Flux block', () => {
+        expect(findModal().text()).toContain(i18n.bootstrapWithFluxDescription);
+      });
+
+      it('renders a code block with a bootstrap with Flux CLI command', () => {
+        expect(findCodeBlock().props('language')).toBe('shell');
+        expect(findCodeBlock().props('code')).toBe(glabCommand);
+      });
+
+      it('renders a button to copy a bootstrap with Flux CLI command', () => {
+        expect(findModalCopyButton().props()).toMatchObject({
+          text: glabCommand,
+          modalId: INSTALL_AGENT_MODAL_ID,
+        });
+      });
+
+      it('renders a command to list available bootstrap with Flux options', () => {
+        expect(findModal().text()).toContain(
+          sprintf(i18n.bootstrapWithFluxOptions, {
+            codeStart: '',
+            codeEnd: '',
+          }),
+        );
+      });
+
+      it('renders a link to the bootstrap agent with Flux help page', () => {
+        expect(findModal().text()).toContain(
+          sprintf(i18n.bootstrapWithFluxDocs, {
+            linkStart: '',
+            linkEnd: '',
+          }),
+        );
+      });
+
+      it('renders a title for bootstrap with the UI block', () => {
+        expect(findModal().text()).toContain(i18n.bootstrapWithUITitle);
       });
 
       it('renders the dropdown for available agents', () => {
