@@ -78,7 +78,7 @@ stages:
     - .qa-base
   stage: test
   tags:
-    - e2e
+    - e2e-runner2
   variables:
     QA_GENERATE_ALLURE_REPORT: "true"
     QA_CAN_TEST_PRAEFECT: "false"
