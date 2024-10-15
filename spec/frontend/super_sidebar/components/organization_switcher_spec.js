@@ -9,7 +9,7 @@ import {
   pageInfoEmpty,
   defaultOrganization as currentOrganization,
 } from 'jest/organizations/mock_data';
-import organizationsQuery from '~/organizations/shared/graphql/queries/organizations.query.graphql';
+import organizationsQuery from '~/organizations/shared/graphql/queries/current_user_organizations.query.graphql';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';

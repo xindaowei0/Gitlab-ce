@@ -7,7 +7,7 @@ import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import { createAlert } from '~/alert';
 import { DEFAULT_PER_PAGE } from '~/api';
-import organizationsQuery from '~/organizations/shared/graphql/queries/organizations.query.graphql';
+import currentUserOrganizationsQuery from '~/organizations/shared/graphql/queries/current_user_organizations.query.graphql';
 import OrganizationsIndexApp from '~/organizations/index/components/app.vue';
 import OrganizationsView from '~/organizations/shared/components/organizations_view.vue';
 import { pageInfoEmpty } from 'jest/organizations/mock_data';
@@ -35,7 +35,7 @@ describe('OrganizationsIndexApp', () => {
   const successHandler = jest.fn().mockResolvedValue(organizationsGraphQlResponse);
 
   const createComponent = (handler = successHandler) => {
-    mockApollo = createMockApollo([[organizationsQuery, handler]]);
+    mockApollo = createMockApollo([[currentUserOrganizationsQuery, handler]]);
 
     wrapper = shallowMountExtended(OrganizationsIndexApp, {
       apolloProvider: mockApollo,
