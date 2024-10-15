@@ -3,8 +3,6 @@
 require 'spec_helper'
 
 RSpec.shared_examples "a measurable object" do
-  let(:part_type) { :range }
-
   context 'when the table is not allowed' do
     let(:source_table) { :_test_this_table_is_not_allowed }
 
@@ -64,7 +62,7 @@ RSpec.shared_examples "a measurable object" do
       expect(connection.table_exists?(partitioned_table)).to be(true)
       expect(connection.primary_key(partitioned_table)).to eq(new_primary_key)
 
-      expect_table_partitioned_by(partitioned_table, [partition_column_name], part_type: part_type)
+      expect_table_partitioned_by(partitioned_table, [partition_column_name])
     end
 
     it 'requires the migration helper to be run in DDL mode' do
@@ -75,7 +73,7 @@ RSpec.shared_examples "a measurable object" do
       expect(connection.table_exists?(partitioned_table)).to be(true)
       expect(connection.primary_key(partitioned_table)).to eq(new_primary_key)
 
-      expect_table_partitioned_by(partitioned_table, [partition_column_name], part_type: part_type)
+      expect_table_partitioned_by(partitioned_table, [partition_column_name])
     end
 
     it 'changes the primary key datatype to bigint' do
@@ -195,7 +193,6 @@ RSpec.describe Gitlab::Database::PartitioningMigrationHelpers::TableManagementHe
 
   before do
     allow(migration).to receive(:puts)
-    allow(described_class).to receive(:allowed_gitlab_schemas).and_return([:gitlab_main])
 
     migration.create_table source_table do |t|
       t.string :name, null: false
@@ -337,7 +334,7 @@ RSpec.describe Gitlab::Database::PartitioningMigrationHelpers::TableManagementHe
         }
       end
 
-      let(:new_table_definition) do
+      let(:new_table_defition) do
         {
           new_path: { default: 'test', null: true, sql_type: 'text' },
           merge_request_diff_id: { default: nil, null: false, sql_type: 'bigint' },
@@ -364,34 +361,27 @@ RSpec.describe Gitlab::Database::PartitioningMigrationHelpers::TableManagementHe
       end
 
       it 'creates a composite primary key' do
-        migration.partition_table_by_int_range(
-          table_name, partition_column_name, partition_size: partition_size, primary_key: primary_key
-        )
+        migration.partition_table_by_int_range(table_name, partition_column_name, partition_size: partition_size, primary_key: primary_key)
 
-        expect(connection.primary_key(partitioned_table))
-          .to eql(%w[merge_request_diff_id relative_order])
+        expect(connection.primary_key(:_test_migration_partitioned_table)).to eql(%w[merge_request_diff_id relative_order])
       end
 
       it 'applies the correct column schema for the new table' do
-        migration.partition_table_by_int_range(
-          table_name, partition_column_name, partition_size: partition_size, primary_key: primary_key
-        )
+        migration.partition_table_by_int_range(table_name, partition_column_name, partition_size: partition_size, primary_key: primary_key)
 
-        columns = connection.columns(partitioned_table)
+        columns = connection.columns(:_test_migration_partitioned_table)
 
         columns.each do |column|
-          column_definition = new_table_definition[column.name.to_sym]
+          column_name = column.name.to_sym
 
-          expect(column.default).to eql(column_definition[:default])
-          expect(column.null).to eql(column_definition[:null])
-          expect(column.sql_type).to eql(column_definition[:sql_type])
+          expect(column.default).to eql(new_table_defition[column_name][:default])
+          expect(column.null).to eql(new_table_defition[column_name][:null])
+          expect(column.sql_type).to eql(new_table_defition[column_name][:sql_type])
         end
       end
 
       it 'creates multiple partitions' do
-        migration.partition_table_by_int_range(
-          table_name, partition_column_name, partition_size: 500, primary_key: primary_key
-        )
+        migration.partition_table_by_int_range(table_name, partition_column_name, partition_size: 500, primary_key: primary_key)
 
         expect_range_partitions_for(partitioned_table, {
           '1' => %w[1 501],
@@ -436,9 +426,7 @@ RSpec.describe Gitlab::Database::PartitioningMigrationHelpers::TableManagementHe
         end
 
         it 'defaults the min_id to 1 and the max_id to 7' do
-          migration.partition_table_by_int_range(
-            table_name, partition_column_name, partition_size: partition_size, primary_key: primary_key
-          )
+          migration.partition_table_by_int_range(table_name, partition_column_name, partition_size: partition_size, primary_key: primary_key)
 
           expect_range_partitions_for(partitioned_table, partitions.merge(buffer_partitions))
         end
@@ -450,9 +438,7 @@ RSpec.describe Gitlab::Database::PartitioningMigrationHelpers::TableManagementHe
 
       it 'raises an error' do
         expect do
-          migration.partition_table_by_int_range(
-            source_table, invalid_column, partition_size: partition_size, primary_key: ['id']
-          )
+          migration.partition_table_by_int_range(source_table, invalid_column, partition_size: partition_size, primary_key: ['id'])
         end.to raise_error(/partition column #{invalid_column} does not exist/)
       end
     end
@@ -469,13 +455,10 @@ RSpec.describe Gitlab::Database::PartitioningMigrationHelpers::TableManagementHe
 
     context 'when the partitioned table already exists' do
       before do
-        migration.send(
-          :create_range_id_partitioned_copy,
-          source_table,
+        migration.send(:create_range_id_partitioned_copy, source_table,
           migration.send(:make_partitioned_table_name, source_table),
           connection.columns(source_table).find { |c| c.name == partition_column2 },
-          connection.columns(source_table).select { |c| new_primary_key.include?(c.name) }
-        )
+          connection.columns(source_table).select { |c| new_primary_key.include?(c.name) })
       end
 
       it 'raises an error' do
@@ -492,9 +475,8 @@ RSpec.describe Gitlab::Database::PartitioningMigrationHelpers::TableManagementHe
     let(:partition_column_name) { 'created_at' }
     let(:partitioned_model) { Class.new(ActiveRecord::Base) }
     let(:timestamp) { Time.utc(2019, 12, 1, 12).round }
-    let(:opts) { { min_date: min_date, max_date: max_date } }
 
-    subject { migration.partition_table_by_date source_table, partition_column, **opts }
+    subject { migration.partition_table_by_date source_table, partition_column, min_date: min_date, max_date: max_date }
 
     include_examples "a measurable object"
 
@@ -502,7 +484,9 @@ RSpec.describe Gitlab::Database::PartitioningMigrationHelpers::TableManagementHe
       let(:max_date) { Time.utc(2019, 6) }
 
       it 'raises an error' do
-        expect { subject }.to raise_error(/max_date #{max_date} must be greater than min_date #{min_date}/)
+        expect do
+          migration.partition_table_by_date source_table, partition_column, min_date: min_date, max_date: max_date
+        end.to raise_error(/max_date #{max_date} must be greater than min_date #{min_date}/)
       end
     end
 
@@ -510,7 +494,9 @@ RSpec.describe Gitlab::Database::PartitioningMigrationHelpers::TableManagementHe
       let(:max_date) { min_date }
 
       it 'raises an error' do
-        expect { subject }.to raise_error(/max_date #{max_date} must be greater than min_date #{min_date}/)
+        expect do
+          migration.partition_table_by_date source_table, partition_column, min_date: min_date, max_date: max_date
+        end.to raise_error(/max_date #{max_date} must be greater than min_date #{min_date}/)
       end
     end
 
@@ -519,9 +505,7 @@ RSpec.describe Gitlab::Database::PartitioningMigrationHelpers::TableManagementHe
 
       it 'raises an error' do
         expect do
-          migration.partition_table_by_date(
-            source_table, invalid_column, min_date: min_date, max_date: max_date
-          )
+          migration.partition_table_by_date source_table, invalid_column, min_date: min_date, max_date: max_date
         end.to raise_error(/partition column #{invalid_column} does not exist/)
       end
     end
@@ -539,9 +523,7 @@ RSpec.describe Gitlab::Database::PartitioningMigrationHelpers::TableManagementHe
         let(:old_primary_key) { 'identifier' }
 
         it 'does not change the primary key datatype' do
-          migration.partition_table_by_date(
-            non_int_table, partition_column, min_date: min_date, max_date: max_date
-          )
+          migration.partition_table_by_date non_int_table, partition_column, min_date: min_date, max_date: max_date
 
           original_pk_column = connection.columns(non_int_table).find { |c| c.name == old_primary_key }
           pk_column = connection.columns(partitioned_table).find { |c| c.name == old_primary_key }
@@ -552,7 +534,7 @@ RSpec.describe Gitlab::Database::PartitioningMigrationHelpers::TableManagementHe
       end
 
       it 'creates a partition spanning over each month in the range given' do
-        subject
+        migration.partition_table_by_date source_table, partition_column, min_date: min_date, max_date: max_date
 
         expect_range_partitions_for(partitioned_table, {
           '000000' => ['MINVALUE', "'2019-12-01 00:00:00'"],
@@ -564,8 +546,6 @@ RSpec.describe Gitlab::Database::PartitioningMigrationHelpers::TableManagementHe
       end
 
       context 'when min_date is not given' do
-        let(:opts) { { max_date: max_date } }
-
         context 'with records present already' do
           before do
             source_model.create!(name: 'Test', age: 10, created_at: Date.parse('2019-11-05'))
@@ -574,7 +554,7 @@ RSpec.describe Gitlab::Database::PartitioningMigrationHelpers::TableManagementHe
           it 'creates a partition spanning over each month from the first record' do
             expect(Gitlab::Database::QueryAnalyzers::RestrictAllowedSchemas).to receive(:with_suppressed).and_yield
 
-            subject
+            migration.partition_table_by_date source_table, partition_column, max_date: max_date
 
             expect_range_partitions_for(partitioned_table, {
               '000000' => ['MINVALUE', "'2019-11-01 00:00:00'"],
@@ -591,7 +571,7 @@ RSpec.describe Gitlab::Database::PartitioningMigrationHelpers::TableManagementHe
           it 'creates the catchall partition plus two actual partition' do
             expect(Gitlab::Database::QueryAnalyzers::RestrictAllowedSchemas).to receive(:with_suppressed).and_yield
 
-            subject
+            migration.partition_table_by_date source_table, partition_column, max_date: max_date
 
             expect_range_partitions_for(partitioned_table, {
               '000000' => ['MINVALUE', "'2020-02-01 00:00:00'"],
@@ -603,13 +583,11 @@ RSpec.describe Gitlab::Database::PartitioningMigrationHelpers::TableManagementHe
       end
 
       context 'when max_date is not given' do
-        let(:opts) { { min_date: min_date } }
-
         it 'creates partitions including the next month from today' do
           today = Date.new(2020, 5, 8)
 
           travel_to(today) do
-            subject
+            migration.partition_table_by_date source_table, partition_column, min_date: min_date
 
             expect_range_partitions_for(partitioned_table, {
               '000000' => ['MINVALUE', "'2019-12-01 00:00:00'"],
@@ -626,12 +604,10 @@ RSpec.describe Gitlab::Database::PartitioningMigrationHelpers::TableManagementHe
       end
 
       context 'without min_date, max_date' do
-        let(:opts) { {} }
-
         it 'creates partitions for the current and next month' do
           current_date = Date.new(2020, 05, 22)
           travel_to(current_date.to_time) do
-            subject
+            migration.partition_table_by_date source_table, partition_column
 
             expect_range_partitions_for(partitioned_table, {
               '000000' => ['MINVALUE', "'2020-05-01 00:00:00'"],
@@ -644,211 +620,9 @@ RSpec.describe Gitlab::Database::PartitioningMigrationHelpers::TableManagementHe
     end
   end
 
-  describe '#partition_table_by_list' do
-    let(:table_name) { source_table }
-    let(:old_primary_key) { 'id' }
-    let(:new_primary_key) { ['id', partition_column2] }
-    let(:partition_column_name) { partition_column2 }
-    let(:partitioned_model) { Class.new(ActiveRecord::Base) }
-    let(:timestamp) { Time.utc(2019, 12, 1, 12).round }
-    let(:opts) { { partition_mappings: partitions } }
-    let(:partition_name_format) { "_test_migration_%{partition_name}_partitioned_table" }
-    let(:partitions) do
-      { a: 1, b: 2, c: 3 }
-    end
-
-    subject(:partition_table_by_list) do
-      migration.partition_table_by_list(table_name, partition_column_name, primary_key: new_primary_key,
-        partition_name_format: partition_name_format, **opts)
-    end
-
-    include_examples "a measurable object" do
-      let(:part_type) { :list }
-    end
-
-    context 'simulates the ci_runners migration' do
-      let(:table_name) { '_test_ci_runners' }
-      let(:new_primary_key) { %w[id runner_type] }
-      let(:partition_column_name) { :runner_type }
-      let(:partitions) do
-        { instance_type: 1, group_type: 2, project_type: 3 }
-      end
-
-      let(:new_table_definition) do
-        {
-          name: { default: 'test', null: true, sql_type: 'text' },
-          id: { default: nil, null: false, sql_type: 'bigint' }, # The primary key columns get added last to the table
-          runner_type: { default: nil, null: false, sql_type: 'integer' }
-        }
-      end
-
-      before do
-        migration.create_table table_name, primary_key: new_primary_key do |t|
-          t.integer :id, null: false, default: 1
-          t.text :name, null: true, default: 'test'
-          t.integer :runner_type, null: false
-        end
-
-        source_model.table_name = table_name
-      end
-
-      shared_examples 'a correct list partitioning method' do
-        it 'creates the partitions' do
-          partition_table_by_list
-
-          expect_list_partitions_for(partitioned_table, partitions, partition_name_format: partition_name_format)
-        end
-
-        it 'creates a composite primary key' do
-          partition_table_by_list
-
-          expect(connection.primary_key(partitioned_table)).to eql(new_primary_key)
-        end
-
-        it 'applies the correct column schema for the new table' do
-          partition_table_by_list
-
-          columns = connection.columns(partitioned_table)
-          expect(columns.map(&:name)).to eq(new_table_definition.keys.map(&:to_s))
-
-          columns.each do |column|
-            column_definition = new_table_definition[column.name.to_sym]
-
-            expect(column.default).to eql(column_definition[:default])
-            expect(column.null).to eql(column_definition[:null])
-            expect(column.sql_type).to eql(column_definition[:sql_type])
-          end
-        end
-      end
-
-      it_behaves_like 'a correct list partitioning method'
-
-      context 'when create_partitioned_table_fn is specified' do
-        let(:partitioned_table_opts) { 'PARTITION BY LIST (runner_type)' }
-        let(:opts) do
-          { partition_mappings: partitions, create_partitioned_table_fn: ->(name) { create_partitioned_table(name) } }
-        end
-
-        # the new partition should be created with the column order specified in create_partitioned_table
-        let(:new_table_definition) do
-          {
-            id: { default: nil, null: false, sql_type: 'integer' },
-            runner_type: { default: nil, null: false, sql_type: 'integer' },
-            name: { default: 'test', null: true, sql_type: 'text' }
-          }
-        end
-
-        def create_partitioned_table(name)
-          migration.create_table name, primary_key: new_primary_key, options: partitioned_table_opts do |t|
-            t.integer :id, null: false
-            t.integer :runner_type, null: false
-            t.text :name, null: true, default: 'test'
-          end
-        end
-
-        it_behaves_like 'a correct list partitioning method'
-
-        context 'when partitioned table is already present' do
-          before do
-            create_partitioned_table(partitioned_table)
-          end
-
-          it 'raises an error' do
-            expect(Gitlab::AppLogger).to receive(:warn).with(
-              /\APartitioned table not created because it already exists.*table_name: _test_migration_partitioned_table/)
-
-            partition_table_by_list
-
-            expect_total_partitions(partitioned_table, 3, schema: :public)
-          end
-        end
-
-        context 'when new table is not partitioned' do
-          let(:partitioned_table_opts) { '' }
-
-          it 'raises an error' do
-            expect do
-              partition_table_by_list
-            end.to raise_error(ActiveRecord::StatementInvalid, /"_test_migration_partitioned_table" is not partitioned/)
-          end
-        end
-      end
-
-      context 'with different partitions' do
-        let(:partitions) do
-          { group_type: 2, project_type: 3 }
-        end
-
-        it 'creates multiple partitions' do
-          partition_table_by_list
-
-          expect_list_partitions_for(partitioned_table, partitions, partition_name_format: partition_name_format)
-        end
-      end
-
-      context 'when the table is not empty' do
-        before do
-          source_model.create!(id: 1, runner_type: 2)
-          source_model.create!(id: 2, runner_type: 3)
-        end
-
-        let(:opts) { {} }
-        let(:partition_name_format) { nil }
-        let(:partitions) do
-          {
-            2 => 2,
-            3 => 3
-          }
-        end
-
-        it 'defaults the partitions to the existing runner types' do
-          partition_table_by_list
-
-          expect_list_partitions_for(partitioned_table, partitions)
-        end
-      end
-    end
-
-    context 'when an invalid partition column is given' do
-      let(:partition_column_name) { :_this_is_not_real }
-
-      it 'raises an error' do
-        expect { partition_table_by_list }.to raise_error(/partition column #{partition_column_name} does not exist/)
-      end
-    end
-
-    context 'when partitions has less than 2 partitions' do
-      let(:partitions) { { a: 1 } }
-
-      it 'raises an error' do
-        expect do
-          partition_table_by_list
-        end.to raise_error('partition_mappings must contain more than one partition')
-      end
-    end
-
-    context 'when the partitioned table already exists' do
-      before do
-        migration.send(
-          :create_list_partitioned_copy,
-          source_table,
-          migration.send(:make_partitioned_table_name, source_table),
-          connection.columns(source_table).find { |c| c.name == partition_column2 },
-          connection.columns(source_table).select { |c| new_primary_key.include?(c.name) }
-        )
-      end
-
-      it 'raises an error' do
-        expect(Gitlab::AppLogger).to receive(:warn).with(/Partitioned table not created because it already exists/)
-        expect { partition_table_by_list }.not_to raise_error
-      end
-    end
-  end
-
   describe '#drop_partitioned_table_for' do
-    let(:parent_table) { partitioned_table.to_s }
     let(:expected_tables) do
-      %w[000000 201912 202001 202002].map { |suffix| "#{Gitlab::Database::DYNAMIC_PARTITIONS_SCHEMA}.#{parent_table}_#{suffix}" }.unshift(parent_table)
+      %w[000000 201912 202001 202002].map { |suffix| "#{Gitlab::Database::DYNAMIC_PARTITIONS_SCHEMA}.#{partitioned_table}_#{suffix}" }.unshift(partitioned_table)
     end
 
     let(:migration_class) { 'Gitlab::Database::PartitioningMigrationHelpers::BackfillPartitionedTable' }
@@ -860,35 +634,35 @@ RSpec.describe Gitlab::Database::PartitioningMigrationHelpers::TableManagementHe
         expect(migration).to receive(:assert_table_is_allowed).with(source_table).and_call_original
 
         expect do
-          migration.drop_partitioned_table_for(source_table)
+          migration.drop_partitioned_table_for source_table
         end.to raise_error(/#{source_table} is not allowed for use/)
       end
     end
 
     it 'drops the trigger syncing to the partitioned table' do
-      migration.partition_table_by_date(
-        source_table, partition_column, min_date: min_date, max_date: max_date
-      )
+      migration.partition_table_by_date source_table, partition_column, min_date: min_date, max_date: max_date
 
       expect_function_to_exist(function_name)
       expect_valid_function_trigger(source_table, trigger_name, function_name, after: %w[delete insert update])
 
-      migration.drop_partitioned_table_for(source_table)
+      migration.drop_partitioned_table_for source_table
 
       expect_function_not_to_exist(function_name)
       expect_trigger_not_to_exist(source_table, trigger_name)
     end
 
     it 'drops the partitioned copy and all partitions' do
-      migration.partition_table_by_date(
-        source_table, partition_column, min_date: min_date, max_date: max_date
-      )
+      migration.partition_table_by_date source_table, partition_column, min_date: min_date, max_date: max_date
 
-      expect(expected_tables.select { |table| connection.table_exists?(table) }).to eq(expected_tables)
+      expected_tables.each do |table|
+        expect(connection.table_exists?(table)).to be(true)
+      end
 
-      migration.drop_partitioned_table_for(source_table)
+      migration.drop_partitioned_table_for source_table
 
-      expect(expected_tables.select { |table| connection.table_exists?(table) }).to be_empty
+      expected_tables.each do |table|
+        expect(connection.table_exists?(table)).to be(false)
+      end
     end
   end
 
@@ -900,7 +674,7 @@ RSpec.describe Gitlab::Database::PartitioningMigrationHelpers::TableManagementHe
         expect(migration).to receive(:assert_table_is_allowed).with(source_table).and_call_original
 
         expect do
-          migration.enqueue_partitioning_data_migration(source_table)
+          migration.enqueue_partitioning_data_migration source_table
         end.to raise_error(/#{source_table} is not allowed for use/)
       end
     end
@@ -910,7 +684,7 @@ RSpec.describe Gitlab::Database::PartitioningMigrationHelpers::TableManagementHe
         expect(migration).to receive(:transaction_open?).and_return(true)
 
         expect do
-          migration.enqueue_partitioning_data_migration(source_table)
+          migration.enqueue_partitioning_data_migration source_table
         end.to raise_error(/can not be run inside a transaction/)
       end
     end
@@ -928,12 +702,10 @@ RSpec.describe Gitlab::Database::PartitioningMigrationHelpers::TableManagementHe
       end
 
       it 'enqueues jobs to copy each batch of data' do
-        migration.partition_table_by_date(
-          source_table, partition_column, min_date: min_date, max_date: max_date
-        )
+        migration.partition_table_by_date source_table, partition_column, min_date: min_date, max_date: max_date
 
         Sidekiq::Testing.fake! do
-          migration.enqueue_partitioning_data_migration(source_table)
+          migration.enqueue_partitioning_data_migration source_table
 
           expect(migration_class).to have_scheduled_batched_migration(
             table_name: source_table,
@@ -955,7 +727,7 @@ RSpec.describe Gitlab::Database::PartitioningMigrationHelpers::TableManagementHe
         expect(migration).to receive(:assert_table_is_allowed).with(source_table).and_call_original
 
         expect do
-          migration.cleanup_partitioning_data_migration(source_table)
+          migration.cleanup_partitioning_data_migration source_table
         end.to raise_error(/#{source_table} is not allowed for use/)
       end
     end
@@ -1036,7 +808,7 @@ RSpec.describe Gitlab::Database::PartitioningMigrationHelpers::TableManagementHe
         expect(migration).to receive(:assert_table_is_allowed).with(source_table).and_call_original
 
         expect do
-          migration.finalize_backfilling_partitioned_table(source_table)
+          migration.finalize_backfilling_partitioned_table source_table
         end.to raise_error(/#{source_table} is not allowed for use/)
       end
     end
@@ -1046,7 +818,7 @@ RSpec.describe Gitlab::Database::PartitioningMigrationHelpers::TableManagementHe
         expect(migration).to receive(:table_exists?).with(partitioned_table).and_return(false)
 
         expect do
-          migration.finalize_backfilling_partitioned_table(source_table)
+          migration.finalize_backfilling_partitioned_table source_table
         end.to raise_error(/could not find partitioned table for #{source_table}/)
       end
     end
@@ -1078,7 +850,7 @@ RSpec.describe Gitlab::Database::PartitioningMigrationHelpers::TableManagementHe
         expect(migration).to receive(:disable_statement_timeout).and_call_original
         expect(migration).to receive(:execute).with("VACUUM FREEZE ANALYZE #{partitioned_table}")
 
-        migration.finalize_backfilling_partitioned_table(source_table)
+        migration.finalize_backfilling_partitioned_table source_table
       end
     end
   end
@@ -1087,9 +859,7 @@ RSpec.describe Gitlab::Database::PartitioningMigrationHelpers::TableManagementHe
     let(:archived_table) { "#{source_table}_archived" }
 
     before do
-      migration.partition_table_by_date(
-        source_table, partition_column, min_date: min_date, max_date: max_date
-      )
+      migration.partition_table_by_date source_table, partition_column, min_date: min_date, max_date: max_date
     end
 
     it 'replaces the original table with the partitioned table' do
@@ -1123,11 +893,9 @@ RSpec.describe Gitlab::Database::PartitioningMigrationHelpers::TableManagementHe
     let(:archived_table) { "#{source_table}_archived" }
 
     before do
-      migration.partition_table_by_date(
-        source_table, partition_column, min_date: min_date, max_date: max_date
-      )
+      migration.partition_table_by_date source_table, partition_column, min_date: min_date, max_date: max_date
 
-      migration.replace_with_partitioned_table(source_table)
+      migration.replace_with_partitioned_table source_table
     end
 
     it 'replaces the partitioned table with the non-partitioned table' do
@@ -1158,15 +926,12 @@ RSpec.describe Gitlab::Database::PartitioningMigrationHelpers::TableManagementHe
   end
 
   describe '#drop_nonpartitioned_archive_table' do
-    subject { migration.drop_nonpartitioned_archive_table(source_table) }
+    subject { migration.drop_nonpartitioned_archive_table source_table }
 
     let(:archived_table) { "#{source_table}_archived" }
 
     before do
-      migration.partition_table_by_date(
-        source_table, partition_column, min_date: min_date, max_date: max_date
-      )
-
+      migration.partition_table_by_date source_table, partition_column, min_date: min_date, max_date: max_date
       migration.replace_with_partitioned_table source_table
     end
 
@@ -1204,7 +969,6 @@ RSpec.describe Gitlab::Database::PartitioningMigrationHelpers::TableManagementHe
       migration.create_table target_table do |t|
         t.string :name, null: false
         t.integer :age, null: false
-        t.boolean "binary"
         t.datetime partition_column
         t.datetime :updated_at
       end

@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Banzai::Filter::PlantumlFilter, feature_category: :markdown do
+RSpec.describe Banzai::Filter::PlantumlFilter, feature_category: :team_planning do
   include FilterSpecHelper
 
   it 'replaces plantuml pre tag with img tag' do
@@ -44,6 +44,4 @@ RSpec.describe Banzai::Filter::PlantumlFilter, feature_category: :markdown do
 
     expect(doc.to_s).to eq output
   end
-
-  it_behaves_like 'pipeline timing check'
 end

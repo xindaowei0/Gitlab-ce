@@ -1,12 +1,8 @@
 # frozen_string_literal: true
 
-require 'bundler/setup'
-Bundler.require(:default, :development, :test)
-
-require 'thor'
-require 'gitlab/rspec/next_instance_of'
-
-ENV["RAILS_ENV"] ||= "test"
+require "gitlab/backup/cli"
+require 'tmpdir'
+require 'fileutils'
 
 # Load spec support code
 Dir['spec/support/**/*.rb'].each { |f| load f }

@@ -33,20 +33,6 @@ export const getQueryResponse = {
                   name: 'Marge Simpson',
                   username: 'msimpson',
                   webUrl: 'url/msimpson',
-                  webPath: '/msimpson',
-                },
-              ],
-            },
-            reviewers: {
-              nodes: [
-                {
-                  __typename: 'UserCore',
-                  id: 'gid://gitlab/User/789',
-                  avatarUrl: 'avatar/url',
-                  name: 'Bart Simpson',
-                  username: 'bsimpson',
-                  webUrl: 'url/bsimpson',
-                  webPath: '/bsimpson',
                 },
               ],
             },
@@ -57,7 +43,6 @@ export const getQueryResponse = {
               name: 'Homer Simpson',
               username: 'hsimpson',
               webUrl: 'url/hsimpson',
-              webPath: '/hsimpson',
             },
             labels: {
               nodes: [
@@ -71,24 +56,6 @@ export const getQueryResponse = {
             },
             milestone: null,
             headPipeline: null,
-            commitCount: 1,
-            conflicts: false,
-            sourceBranchExists: true,
-            targetBranchExists: true,
-            targetBranch: 'main',
-            targetBranchPath: '/target-branch',
-            approved: false,
-            approvedBy: {
-              nodes: [
-                {
-                  id: 1,
-                },
-              ],
-            },
-            taskCompletionStatus: {
-              completedCount: 0,
-              count: 1,
-            },
           },
         ],
       },

@@ -2,7 +2,6 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: "Fork a Git repository when you want to contribute changes back to an upstream repository you don't have permission to contribute to directly."
 ---
 
 # Forks
@@ -27,11 +26,16 @@ can access the object pool connected to the source project.
 
 ## Create a fork
 
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/15013) a new form in GitLab 13.11 [with a flag](../../../user/feature_flags.md) named `fork_project_form`. Disabled by default.
+> - [Enabled on GitLab.com and self-managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/77181) in GitLab 14.8. Feature flag `fork_project_form` removed.
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/24894) in GitLab 16.6.
 
 To fork an existing project in GitLab:
 
-1. On the project's homepage, in the upper-right corner, select **Fork** (**{fork}**).
+1. On the project's homepage, in the upper-right corner, select **Fork** (**{fork}**):
+
+   ![Fork this project](img/forking_workflow_fork_button_v13_10.png)
+
 1. Optional. Edit the **Project name**.
 1. For **Project URL**, select the [namespace](../../namespace/index.md)
    your fork should belong to.
@@ -69,9 +73,9 @@ or the command line. GitLab Premium and Ultimate tiers can also automate updates
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/330243) in GitLab 15.11 [with a flag](../../../administration/feature_flags.md) named `synchronize_fork`. Disabled by default, but enabled for projects in the `gitlab-org/gitlab` and `gitlab-com/www-gitlab-com` namespaces only.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/330243) in GitLab 16.0. Feature flag `synchronize_fork` removed.
 
-Prerequisites:
+Prerequisite:
 
-- The fork must be created from an [unprotected branch](../repository/branches/protected.md) in upstream repository.
+- The fork must be created from an [unprotected branch](../protected_branches.md) in upstream repository.
 
 To update your fork from the GitLab UI:
 
@@ -102,7 +106,7 @@ To update your fork from the command line, first ensure that you have configured
 an `upstream` remote repository for your fork:
 
 1. Clone your fork locally, if you have not already done so. For more information, see
-   [Cloning Git repositories](../../../topics/git/clone.md).
+   [Clone a repository](../../../gitlab-basics/start-using-git.md#clone-a-repository).
 1. View the remotes configured for your fork:
 
    ```shell
@@ -197,7 +201,7 @@ Prerequisites:
 WARNING:
 If you remove a fork relationship, you can't send merge requests to the source.
 If anyone has forked your project, their fork also loses the relationship.
-To restore the fork relationship, [use the API](../../../api/project_forks.md#create-a-fork-relationship-between-projects).
+To restore the fork relationship, [use the API](../../../api/projects.md#create-a-forked-fromto-relation-between-existing-projects).
 
 To remove a fork relationship:
 

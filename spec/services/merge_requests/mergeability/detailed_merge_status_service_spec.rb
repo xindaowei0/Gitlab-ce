@@ -83,8 +83,6 @@ RSpec.describe ::MergeRequests::Mergeability::DetailedMergeStatusService, featur
     end
 
     context 'when pipeline exists' do
-      using RSpec::Parameterized::TableSyntax
-
       before do
         create(
           :ci_pipeline,
@@ -96,18 +94,26 @@ RSpec.describe ::MergeRequests::Mergeability::DetailedMergeStatusService, featur
         )
       end
 
-      where(:ci_status, :expected_detailed_merge_status) do
-        :created   | :ci_still_running
-        :pending   | :ci_still_running
-        :running   | :ci_still_running
-        :manual    | :ci_still_running
-        :scheduled | :ci_still_running
-        :failed    | :ci_must_pass
-        :success   | :mergeable
+      context 'when the pipeline is running' do
+        let(:ci_status) { :running }
+
+        it 'returns the failed check' do
+          expect(detailed_merge_status).to eq(:ci_still_running)
+        end
       end
 
-      with_them do
-        it { expect(detailed_merge_status).to eq(expected_detailed_merge_status) }
+      context 'when the pipeline is pending' do
+        let(:ci_status) { :pending }
+
+        it { expect(detailed_merge_status).to eq(:ci_still_running) }
+      end
+
+      context 'when the pipeline is not running' do
+        let(:ci_status) { :failed }
+
+        it 'returns the failed check' do
+          expect(detailed_merge_status).to eq(:ci_must_pass)
+        end
       end
     end
   end

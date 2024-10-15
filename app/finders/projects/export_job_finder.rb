@@ -3,16 +3,15 @@
 module Projects
   class ExportJobFinder
     InvalidExportJobStatusError = Class.new(StandardError)
-    attr_reader :project, :user, :params
+    attr_reader :project, :params
 
-    def initialize(project, user, params = {})
+    def initialize(project, params = {})
       @project = project
-      @user = user
       @params = params
     end
 
     def execute
-      export_jobs = project.export_jobs.by_user_id(user.id)
+      export_jobs = project.export_jobs
       by_status(export_jobs)
     end
 
@@ -20,10 +19,7 @@ module Projects
 
     def by_status(export_jobs)
       return export_jobs unless params[:status]
-
-      unless ProjectExportJob.state_machines[:status].states.map(&:name).include?(params[:status])
-        raise InvalidExportJobStatusError, 'Invalid export job status'
-      end
+      raise InvalidExportJobStatusError, 'Invalid export job status' unless ProjectExportJob.state_machines[:status].states.map(&:name).include?(params[:status])
 
       export_jobs.with_status(params[:status])
     end

@@ -18,7 +18,6 @@ module Users
     def execute
       build_user
       build_identity
-      build_user_detail
       update_canonical_email
 
       user
@@ -26,7 +25,7 @@ module Users
 
     private
 
-    attr_reader :identity_params, :user_params, :user, :organization_id
+    attr_reader :identity_params, :user_params, :user
 
     def identity_attributes
       [:extern_uid, :provider]
@@ -39,9 +38,9 @@ module Users
         standard_build_user
       end
 
-      organization = Organizations::Organization.find_by_id(organization_id) if organization_id
-
-      user.assign_personal_namespace(organization)
+      user.assign_personal_namespace(
+        Organizations::Organization.find_by_id(@organization_id)
+      )
     end
 
     def admin?
@@ -140,11 +139,6 @@ module Users
       return if identity_params.empty?
 
       user.identities.build(identity_params)
-    end
-
-    def build_user_detail
-      # This will ensure we either load an existing record or create it.
-      user.user_detail
     end
 
     def update_canonical_email

@@ -3,17 +3,12 @@ query getEnvironmentClusterAgent($projectFullPath: ID!, $environmentName: String
     id
     environment(name: $environmentName) {
       id
-      deploymentsDisplayCount
       fluxResourcePath
       kubernetesNamespace
       clusterAgent {
         id
         name
         webPath
-        project {
-          id
-          fullPath
-        }
         tokens {
           nodes {
             id

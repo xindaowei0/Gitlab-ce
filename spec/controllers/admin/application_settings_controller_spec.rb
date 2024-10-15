@@ -222,13 +222,6 @@ RSpec.describe Admin::ApplicationSettingsController, :do_not_mock_admin_mode_set
       expect(ApplicationSetting.current.default_branch_name).to eq("example_branch_name")
     end
 
-    it "updates default_branch_protection_defaults" do
-      put :update, params: { application_setting: { default_branch_protection_defaults: ::Gitlab::Access::BranchProtection.protected_against_developer_pushes.deep_stringify_keys } }
-
-      expect(response).to redirect_to(general_admin_application_settings_path)
-      expect(ApplicationSetting.current.default_branch_protection_defaults).to eq(::Gitlab::Access::BranchProtection.protected_against_developer_pushes.deep_stringify_keys)
-    end
-
     it 'updates valid_runner_registrars setting' do
       put :update, params: { application_setting: { valid_runner_registrars: ['project', ''] } }
 
@@ -276,7 +269,6 @@ RSpec.describe Admin::ApplicationSettingsController, :do_not_mock_admin_mode_set
       it_behaves_like 'updates boolean attribute', :admin_mode
       it_behaves_like 'updates boolean attribute', :require_admin_approval_after_user_signup
       it_behaves_like 'updates boolean attribute', :remember_me_enabled
-      it_behaves_like 'updates boolean attribute', :require_personal_access_token_expiry
     end
 
     context "personal access token prefix settings" do
@@ -445,7 +437,7 @@ RSpec.describe Admin::ApplicationSettingsController, :do_not_mock_admin_mode_set
     end
   end
 
-  describe 'PUT #reset_error_tracking_access_token', feature_category: :observability do
+  describe 'PUT #reset_error_tracking_access_token', feature_category: :error_tracking do
     before do
       sign_in(admin)
     end

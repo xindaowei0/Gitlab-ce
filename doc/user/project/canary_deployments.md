@@ -10,6 +10,9 @@ DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/1659) in GitLab 9.1.
+> - [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/212320) from GitLab Premium to GitLab Free in 13.8.
+
 Canary deployments are a popular [continuous deployment](https://en.wikipedia.org/wiki/Continuous_deployment)
 strategy, where a small portion of the fleet is updated to the new version of
 your application.
@@ -73,6 +76,10 @@ Here's an example setup flow from scratch:
 
 ### Show Canary Ingress deployments on deploy boards (deprecated)
 
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/215501) in GitLab 13.6.
+> - [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/212320) from GitLab Premium to GitLab Free in 13.8.
+> - [Deprecated](https://gitlab.com/groups/gitlab-org/configure/-/epics/8) in GitLab 14.5.
+
 WARNING:
 This feature was [deprecated](https://gitlab.com/groups/gitlab-org/configure/-/epics/8) in GitLab 14.5.
 
@@ -96,7 +103,7 @@ quick and clear insight into the status of each environment and deployment.
 Canary deployments are marked with a yellow dot in the deploy board so that you
 can quickly notice them.
 
-![Canary deployments on deploy board](img/deploy_boards_canary_deployments_v9_2.png)
+![Canary deployments on deploy board](img/deploy_boards_canary_deployments.png)
 
 #### How to check the current traffic weight on a Canary Ingress (deprecated)
 
@@ -106,7 +113,7 @@ This feature was [deprecated](https://gitlab.com/groups/gitlab-org/configure/-/e
 1. Visit the [deploy board](../../user/project/deploy_boards.md).
 1. View the current weights on the right.
 
-   ![Rollout Status Canary Ingress](img/canary_weight_v13_7.png)
+   ![Rollout Status Canary Ingress](img/canary_weight.png)
 
 #### How to change the traffic weight on a Canary Ingress (deprecated)
 

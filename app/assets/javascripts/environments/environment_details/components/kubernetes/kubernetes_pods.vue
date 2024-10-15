@@ -7,9 +7,7 @@ import {
   STATUS_SUCCEEDED,
   STATUS_FAILED,
   STATUS_LABELS,
-  PODS_TABLE_FIELDS,
 } from '~/kubernetes_dashboard/constants';
-import { DELETE_POD_ACTION } from '~/environments/constants';
 import { getAge } from '~/kubernetes_dashboard/helpers/k8s_integration_helper';
 import WorkloadStats from '~/kubernetes_dashboard/components/workload_stats.vue';
 import WorkloadTable from '~/kubernetes_dashboard/components/workload_table.vue';
@@ -32,21 +30,15 @@ export default {
           namespace: this.namespace,
         };
       },
+
       update(data) {
         return (
           data?.k8sPods?.map((pod) => {
             return {
-              name: pod.metadata.name,
-              namespace: pod.metadata.namespace,
+              name: pod.metadata?.name,
+              namespace: pod.metadata?.namespace,
               status: pod.status.phase,
-              age: getAge(pod.metadata.creationTimestamp),
-              labels: pod.metadata.labels,
-              annotations: pod.metadata.annotations,
-              kind: s__('KubernetesDashboard|Pod'),
-              spec: pod.spec,
-              fullStatus: pod.status,
-              containers: pod.spec.containers,
-              actions: [DELETE_POD_ACTION],
+              age: getAge(pod.metadata?.creationTimestamp),
             };
           }) || []
         );
@@ -73,8 +65,6 @@ export default {
   data() {
     return {
       error: '',
-      filterOption: '',
-      k8sPods: [],
     };
   },
   computed: {
@@ -106,12 +96,6 @@ export default {
     podsCount() {
       return this.k8sPods?.length || 0;
     },
-    filteredPods() {
-      if (!this.k8sPods) return [];
-      if (!this.filterOption) return this.k8sPods;
-
-      return this.k8sPods.filter((pod) => pod.status === this.filterOption);
-    },
   },
   methods: {
     countPodsByPhase(phase) {
@@ -122,42 +106,30 @@ export default {
 
       return filteredPods.length;
     },
-    onItemSelect(item) {
-      this.$emit('select-item', item);
-    },
-    filterPods(status) {
-      this.filterOption = status;
-    },
-    onDeletePod(pod) {
-      this.$emit('delete-pod', pod);
-    },
   },
   i18n: {
     podsTitle: s__('Environment|Pods'),
   },
   PAGE_SIZE: 10,
-  PODS_TABLE_FIELDS,
 };
 </script>
 <template>
   <gl-tab>
     <template #title>
       {{ $options.i18n.podsTitle }}
-      <gl-badge class="gl-tab-counter-badge">{{ podsCount }}</gl-badge>
+      <gl-badge size="sm" class="gl-tab-counter-badge">{{ podsCount }}</gl-badge>
     </template>
 
     <gl-loading-icon v-if="loading" />
 
     <template v-else-if="!error">
-      <workload-stats v-if="podStats" :stats="podStats" class="gl-mt-3" @select="filterPods" />
+      <workload-stats v-if="podStats" :stats="podStats" class="gl-mt-3" />
       <workload-table
         v-if="k8sPods"
-        :items="filteredPods"
+        :items="k8sPods"
         :page-size="$options.PAGE_SIZE"
-        :fields="$options.PODS_TABLE_FIELDS"
+        :row-clickable="false"
         class="gl-mt-8"
-        @select-item="onItemSelect"
-        @delete-pod="onDeletePod"
       />
     </template>
   </gl-tab>

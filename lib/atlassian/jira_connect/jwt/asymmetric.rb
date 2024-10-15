@@ -39,9 +39,7 @@ module Atlassian
             public_key        = retrieve_public_key(jwt_headers['kid'])
 
             decoded_claims(public_key)
-          rescue JWT::DecodeError, OpenSSL::PKey::PKeyError, KeyFetchError => e
-            Gitlab::ErrorTracking.track_exception(e)
-            nil
+          rescue JWT::DecodeError, OpenSSL::PKey::PKeyError, KeyFetchError
           end
         end
 

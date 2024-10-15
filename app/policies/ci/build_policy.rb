@@ -16,7 +16,7 @@ module Ci
       end
     end
 
-    condition(:unprotected_ref, scope: :subject) do
+    condition(:unprotected_ref) do
       if @subject.tag?
         !ProtectedTag.protected?(@subject.project, @subject.ref)
       else
@@ -40,10 +40,6 @@ module Ci
       @subject.artifacts_public?
     end
 
-    condition(:artifacts_none, scope: :subject) do
-      @subject.artifacts_no_access?
-    end
-
     condition(:terminal, scope: :subject) do
       @subject.has_terminal?
     end
@@ -56,11 +52,11 @@ module Ci
       @subject.debug_mode?
     end
 
-    condition(:can_read_project_build) do
+    condition(:can_read_project_build, scope: :subject) do
       can?(:read_build, @subject.project)
     end
 
-    condition(:project_update_build) do
+    condition(:project_update_build, scope: :subject) do
       can?(:update_build, @subject.project)
     end
 
@@ -120,7 +116,7 @@ module Ci
       prevent :create_build_service_proxy
     end
 
-    rule { can_read_project_build & ~artifacts_none }.enable :read_job_artifacts
+    rule { can_read_project_build }.enable :read_job_artifacts
     rule { ~artifacts_public & ~project_developer }.prevent :read_job_artifacts
   end
 end

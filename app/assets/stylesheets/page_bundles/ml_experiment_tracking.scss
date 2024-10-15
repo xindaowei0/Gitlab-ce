@@ -8,12 +8,11 @@ table.ml-candidate-table {
 
     > * {
       display: block;
-      @apply gl-truncate;
+      @include gl-text-truncate;
     }
   }
 }
 
-.experiment-metadata table,
 table.candidate-details {
   td {
     padding: $gl-spacing-scale-3 $gl-spacing-scale-3 $gl-spacing-scale-3 0;

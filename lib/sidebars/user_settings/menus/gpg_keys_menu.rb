@@ -8,7 +8,7 @@ module Sidebars
 
         override :link
         def link
-          user_settings_gpg_keys_path
+          profile_gpg_keys_path
         end
 
         override :title

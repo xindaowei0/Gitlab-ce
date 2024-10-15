@@ -6,15 +6,15 @@ RSpec.describe Gitlab::Ci::Components::InstancePath, feature_category: :pipeline
   let_it_be(:user) { create(:user) }
 
   let(:path) { described_class.new(address: address) }
-  let(:settings) { GitlabSettings::Options.build({ 'server_fqdn' => server_fqdn }) }
-  let(:server_fqdn) { 'acme.com' }
-  let(:fqdn_prefix) { "#{server_fqdn}/" }
+  let(:settings) { GitlabSettings::Options.build({ 'component_fqdn' => component_fqdn }) }
+  let(:component_fqdn) { 'acme.com' }
+  let(:fqdn_prefix) { "#{component_fqdn}/" }
 
   before do
     allow(::Settings).to receive(:gitlab_ci).and_return(settings)
   end
 
-  describe '#fetch_content!' do
+  describe 'FQDN path' do
     let(:version) { 'master' }
     let(:project_path) { project.full_path }
     let(:address) { "acme.com/#{project_path}/secret-detection@#{version}" }
@@ -105,105 +105,60 @@ RSpec.describe Gitlab::Ci::Components::InstancePath, feature_category: :pipeline
         it_behaves_like 'does not find the component'
       end
 
-      context 'when fetching the latest release' do
-        let(:version) { '~latest' }
-
-        context 'when there is no project' do
-          it_behaves_like 'does not find the component'
+      context 'when fetching the latest version of a component' do
+        let_it_be(:project) do
+          create(
+            :project, :custom_repo,
+            files: {
+              'templates/secret-detection.yml' => 'image: alpine_1'
+            }
+          )
         end
 
-        context 'when the project is not a catalog resource' do
-          let_it_be(:project) { create(:project, :repository) }
+        let(:version) { '~latest' }
 
-          it_behaves_like 'does not find the component'
+        let(:latest_sha) do
+          project.repository.commit('master').id
+        end
+
+        before do
+          create(:release, project: project, sha: project.repository.root_ref_sha,
+            released_at: Time.zone.now - 1.day)
+
+          project.repository.update_file(
+            user, 'templates/secret-detection.yml', 'image: alpine_2',
+            message: 'Updates image', branch_name: project.default_branch
+          )
+
+          create(:release, project: project, sha: latest_sha,
+            released_at: Time.zone.now)
+        end
+
+        it 'returns the component content of the latest project release', :aggregate_failures do
+          result = path.fetch_content!(current_user: user)
+          expect(result.content).to eq('image: alpine_2')
+          expect(result.path).to eq('templates/secret-detection.yml')
+          expect(path.project).to eq(project)
+          expect(path.sha).to eq(latest_sha)
         end
 
         context 'when the project is a catalog resource' do
-          let_it_be(:project) do
-            create(
-              :project, :custom_repo,
-              files: {
-                'templates/secret-detection.yml' => 'image: alpine_1'
-              }
-            )
-          end
-
           let_it_be(:resource) { create(:ci_catalog_resource, project: project) }
 
-          let_it_be(:v2_6_0) do
-            sha = project.repository.commit('master').id
-            release = create(:release, project: project, tag: '2.6.0', sha: sha, released_at: Date.yesterday)
-
-            create(:ci_catalog_resource_version, catalog_resource: resource, release: release, semver: '2.6.0')
+          before do
+            project.releases.each do |release|
+              create(:ci_catalog_resource_version, catalog_resource: resource, release: release)
+            end
+            project.catalog_resource.versions.first.update!(version: '1.0.0')
+            project.catalog_resource.versions.last.update!(version: '2.0.0')
           end
 
-          let_it_be(:v1_1_2) do
-            sha = project.repository.update_file(
-              user, 'templates/secret-detection.yml', 'image: alpine_2',
-              message: 'Updates image', branch_name: project.default_branch
-            )
-            release = create(:release, project: project, tag: '1.1.2', sha: sha, released_at: Date.today)
-
-            create(:ci_catalog_resource_version, catalog_resource: resource, release: release, semver: '1.1.2')
-          end
-
-          let_it_be(:v6_0_0_pre) do
-            sha = project.repository.update_file(
-              user, 'templates/secret-detection.yml', 'image: alpine_6',
-              message: 'Updates release', branch_name: project.default_branch
-            )
-            release = create(:release, project: project, tag: '6.0.0-pre', sha: sha, released_at: Date.today)
-
-            create(:ci_catalog_resource_version, catalog_resource: resource, release: release, semver: '6.0.0-pre')
-          end
-
-          it 'returns the component content of the latest semantic version', :aggregate_failures do
+          it 'returns the component content of the latest catalog resource version', :aggregate_failures do
             result = path.fetch_content!(current_user: user)
-
-            expect(result.content).to eq('image: alpine_1')
+            expect(result.content).to eq('image: alpine_2')
             expect(result.path).to eq('templates/secret-detection.yml')
             expect(path.project).to eq(project)
-            expect(path.sha).to eq(v2_6_0.sha)
-          end
-
-          context 'when fetching the version with shorthand' do
-            context 'when it is one digit' do
-              let(:version) { '1' }
-
-              it 'returns the component content of the latest for that version', :aggregate_failures do
-                result = path.fetch_content!(current_user: user)
-
-                expect(result.content).to eq('image: alpine_2')
-              end
-            end
-
-            context 'when it is two digits' do
-              let(:version) { '2.6' }
-
-              it 'returns the component content of the latest for that version', :aggregate_failures do
-                result = path.fetch_content!(current_user: user)
-
-                expect(result.content).to eq('image: alpine_1')
-              end
-            end
-
-            context 'when the version does not match' do
-              let(:version) { '3' }
-
-              it 'returns nil' do
-                result = path.fetch_content!(current_user: user)
-                expect(result).to be_nil
-              end
-            end
-
-            context 'when the version matches a pre-release' do
-              let(:version) { '6' }
-
-              it 'returns nil as shorthand should not fetch pre-release versions' do
-                result = path.fetch_content!(current_user: user)
-                expect(result).to be_nil
-              end
-            end
+            expect(path.sha).to eq(latest_sha)
           end
         end
       end
@@ -220,7 +175,7 @@ RSpec.describe Gitlab::Ci::Components::InstancePath, feature_category: :pipeline
 
       context 'when current GitLab instance is installed on a relative URL' do
         let(:address) { "acme.com/gitlab/#{project_path}/secret-detection@#{version}" }
-        let(:server_fqdn) { 'acme.com/gitlab' }
+        let(:component_fqdn) { 'acme.com/gitlab' }
 
         it 'fetches the component content', :aggregate_failures do
           result = path.fetch_content!(current_user: user)
@@ -243,8 +198,8 @@ RSpec.describe Gitlab::Ci::Components::InstancePath, feature_category: :pipeline
           project.repository.add_tag(user, version, commit.id)
         end
 
-        context 'when there is a release' do
-          context 'when the version matches' do
+        context 'when project has a release' do
+          context 'when version match' do
             let_it_be(:release) do
               create(
                 :release, :with_catalog_resource_version,
@@ -283,7 +238,7 @@ RSpec.describe Gitlab::Ci::Components::InstancePath, feature_category: :pipeline
           end
         end
 
-        context 'when there are no releases' do
+        context 'when project does not have any releases' do
           it 'returns project commit sha' do
             result = path.fetch_content!(current_user: user)
 
@@ -294,37 +249,6 @@ RSpec.describe Gitlab::Ci::Components::InstancePath, feature_category: :pipeline
             expect(path.project).to eq(project)
           end
         end
-      end
-    end
-  end
-
-  describe '#invalid_usage_for_latest?' do
-    let_it_be(:project) { create(:project) }
-    let(:project_path) { project.full_path }
-    let(:address) { "acme.com/#{project_path}/secret-detection@#{version}" }
-
-    context 'when the version is ~latest and the project is not a catalog resource' do
-      let(:version) { '~latest' }
-
-      it 'returns true and therefore is valid' do
-        expect(path.invalid_usage_for_latest?).to be_truthy
-      end
-    end
-
-    context 'when the version is not ~latest' do
-      let(:version) { '1.0.0' }
-
-      it 'returns false' do
-        expect(path.invalid_usage_for_latest?).to be_falsey
-      end
-    end
-
-    context 'when the project is a catalog resource' do
-      let(:version) { '~latest' }
-      let!(:catalog_resource) { create(:ci_catalog_resource, project: project) }
-
-      it 'returns false' do
-        expect(path.invalid_usage_for_latest?).to be_falsey
       end
     end
   end
@@ -348,6 +272,6 @@ RSpec.describe Gitlab::Ci::Components::InstancePath, feature_category: :pipeline
   describe '.fqdn_prefix' do
     subject(:fqdn_prefix) { described_class.fqdn_prefix }
 
-    it { is_expected.to eq("#{server_fqdn}/") }
+    it { is_expected.to eq("#{component_fqdn}/") }
   end
 end

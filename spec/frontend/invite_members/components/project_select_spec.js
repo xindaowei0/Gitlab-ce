@@ -33,7 +33,7 @@ describe('ProjectSelect', () => {
       loading: false,
       multiple: false,
       noResultsText: 'No matching results',
-      placement: 'bottom-start',
+      placement: 'left',
       searchPlaceholder: 'Search projects',
       searchable: true,
       searching: false,

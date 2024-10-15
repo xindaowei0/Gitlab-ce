@@ -57,7 +57,9 @@ module Users
     end
 
     def terms
-      redirect_to redirect_path unless @term = Gitlab::CurrentSettings.current_application_settings.latest_terms
+      unless @term = Gitlab::CurrentSettings.current_application_settings.latest_terms
+        redirect_to redirect_path
+      end
     end
 
     def redirect_path

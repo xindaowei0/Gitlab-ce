@@ -71,7 +71,7 @@ window.addEventListener(
 
 gl.lazyLoader = new LazyLoader({
   scrollContainer: window,
-  observerNode: 'body',
+  observerNode: '#content-body',
 });
 
 initRails();
@@ -227,7 +227,7 @@ requestIdleCallback(deferredInitialisation);
 
 // initialize hiding of tooltip after clicking on dropdown's links and buttons
 document
-  .querySelectorAll('a[data-toggle="dropdown"], button[data-toggle="dropdown"], a.has-tooltip')
+  .querySelectorAll('a[data-toggle="dropdown"], button[data-toggle="dropdown"]')
   .forEach((element) => {
     element.addEventListener('click', () => tooltips.hide(element));
   });

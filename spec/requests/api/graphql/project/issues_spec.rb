@@ -8,7 +8,7 @@ RSpec.describe 'getting an issue list for a project', feature_category: :team_pl
   let_it_be(:group) { create(:group) }
   let_it_be(:project) { create(:project, :repository, :public, group: group) }
   let_it_be(:current_user) { create(:user) }
-  let_it_be(:another_user) { create(:user, reporter_of: group) }
+  let_it_be(:another_user) { create(:user).tap { |u| group.add_reporter(u) } }
   let_it_be(:milestone1) { create(:milestone, project: project, due_date: 10.days.from_now) }
   let_it_be(:milestone2) { create(:milestone, project: project, due_date: 20.days.from_now) }
   let_it_be(:milestone3) { create(:milestone, project: project, due_date: 30.days.from_now) }
@@ -72,11 +72,6 @@ RSpec.describe 'getting an issue list for a project', feature_category: :team_pl
     )
   end
 
-  let_it_be(:subscription) { create(:subscription, subscribable: issue_a, user: current_user, subscribed: true) }
-  let_it_be(:unsubscription) do
-    create(:subscription, subscribable: issue_b, user: current_user, subscribed: false)
-  end
-
   let_it_be(:issues, reload: true) { [issue_a, issue_b, issue_c, issue_d, issue_e] }
 
   let(:issue_nodes_path) { %w[project issues nodes] }
@@ -105,8 +100,6 @@ RSpec.describe 'getting an issue list for a project', feature_category: :team_pl
     let(:confidential_issues) { [issue_e] }
     let(:non_confidential_issues) { [issue_a, issue_b, issue_c, issue_d] }
     let(:public_non_confidential_issues) { non_confidential_issues }
-    let(:subscribed_issues) { [issue_a] }
-    let(:unsubscribed_issues) { [issue_b] }
 
     # sorting
     let(:data_path) { [:project, :issues] }

@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::BitbucketImport::Importers::PullRequestNotesImporter, :clean_gitlab_redis_shared_state, feature_category: :importers do
+RSpec.describe Gitlab::BitbucketImport::Importers::PullRequestNotesImporter, :clean_gitlab_redis_cache, feature_category: :importers do
   let_it_be(:project) do
     create(:project, :repository, :import_started,
       import_data_attributes: {
@@ -14,12 +14,11 @@ RSpec.describe Gitlab::BitbucketImport::Importers::PullRequestNotesImporter, :cl
   let_it_be(:merge_request) { create(:merge_request, source_project: project) }
   let_it_be(:merge_request_diff) { create(:merge_request_diff, :external, merge_request: merge_request) }
   let_it_be(:bitbucket_user) { create(:user) }
-  let_it_be(:identity) { create(:identity, user: bitbucket_user, extern_uid: '{123}', provider: :bitbucket) }
+  let_it_be(:identity) { create(:identity, user: bitbucket_user, extern_uid: 'bitbucket_user', provider: :bitbucket) }
   let(:hash) { { iid: merge_request.iid } }
   let(:client) { Bitbucket::Client.new({}) }
   let(:ref_converter) { Gitlab::BitbucketImport::RefConverter.new(project) }
   let(:user_finder) { Gitlab::BitbucketImport::UserFinder.new(project) }
-  let(:mentions_converter) { Gitlab::Import::MentionsConverter.new('bitbucket', project) }
   let(:note_body) { 'body' }
   let(:comments) { [Bitbucket::Representation::PullRequestComment.new(note_hash)] }
   let(:created_at) { Date.today - 2.days }
@@ -27,7 +26,7 @@ RSpec.describe Gitlab::BitbucketImport::Importers::PullRequestNotesImporter, :cl
   let(:note_hash) do
     {
       'id' => 12,
-      'user' => { 'nickname' => 'bitbucket_user', 'uuid' => '{123}' },
+      'user' => { 'nickname' => 'bitbucket_user' },
       'content' => { 'raw' => note_body },
       'created_on' => created_at,
       'updated_on' => updated_at
@@ -40,7 +39,6 @@ RSpec.describe Gitlab::BitbucketImport::Importers::PullRequestNotesImporter, :cl
     allow(Bitbucket::Client).to receive(:new).and_return(client)
     allow(Gitlab::BitbucketImport::RefConverter).to receive(:new).and_return(ref_converter)
     allow(Gitlab::BitbucketImport::UserFinder).to receive(:new).and_return(user_finder)
-    allow(Gitlab::Import::MentionsConverter).to receive(:new).and_return(mentions_converter)
     allow(client).to receive(:pull_request_comments).and_return(comments)
   end
 
@@ -48,12 +46,6 @@ RSpec.describe Gitlab::BitbucketImport::Importers::PullRequestNotesImporter, :cl
     context 'for standalone pr comments' do
       it 'calls RefConverter' do
         expect(ref_converter).to receive(:convert_note).once.and_call_original
-
-        importer.execute
-      end
-
-      it 'converts mentions in the comment' do
-        expect(mentions_converter).to receive(:convert).once.and_call_original
 
         importer.execute
       end
@@ -67,7 +59,6 @@ RSpec.describe Gitlab::BitbucketImport::Importers::PullRequestNotesImporter, :cl
         expect(note.author).to eq(bitbucket_user)
         expect(note.created_at).to eq(created_at)
         expect(note.updated_at).to eq(updated_at)
-        expect(note.imported_from).to eq('bitbucket')
       end
 
       context 'when the author does not have a bitbucket identity' do
@@ -89,7 +80,7 @@ RSpec.describe Gitlab::BitbucketImport::Importers::PullRequestNotesImporter, :cl
         let(:note_hash) do
           {
             'id' => 12,
-            'user' => { 'nickname' => 'bitbucket_user', 'uuid' => '{123}' },
+            'user' => { 'nickname' => 'bitbucket_user' },
             'content' => { 'raw' => note_body },
             'deleted' => true,
             'created_on' => created_at,
@@ -122,7 +113,7 @@ RSpec.describe Gitlab::BitbucketImport::Importers::PullRequestNotesImporter, :cl
             'to' => 1
           },
           'parent' => { 'id' => 13 },
-          'user' => { 'nickname' => 'bitbucket_user', 'uuid' => '{123}' },
+          'user' => { 'nickname' => 'bitbucket_user' },
           'content' => { 'raw' => reply_body },
           'created_on' => created_at,
           'updated_on' => updated_at
@@ -137,7 +128,7 @@ RSpec.describe Gitlab::BitbucketImport::Importers::PullRequestNotesImporter, :cl
             'from' => nil,
             'to' => 1
           },
-          'user' => { 'nickname' => 'non_existent_user', 'uuid' => '{456}' },
+          'user' => { 'nickname' => 'non_existent_user' },
           'content' => { 'raw' => note_body },
           'created_on' => created_at,
           'updated_on' => updated_at
@@ -172,7 +163,7 @@ RSpec.describe Gitlab::BitbucketImport::Importers::PullRequestNotesImporter, :cl
               'to' => nil
             },
             'parent' => { 'id' => 13 },
-            'user' => { 'nickname' => 'bitbucket_user', 'uuid' => '{123}' },
+            'user' => { 'nickname' => 'bitbucket_user' },
             'content' => { 'raw' => reply_body },
             'created_on' => created_at,
             'updated_on' => updated_at
@@ -187,7 +178,7 @@ RSpec.describe Gitlab::BitbucketImport::Importers::PullRequestNotesImporter, :cl
               'from' => nil,
               'to' => nil
             },
-            'user' => { 'nickname' => 'bitbucket_user', 'uuid' => '{123}' },
+            'user' => { 'nickname' => 'bitbucket_user' },
             'content' => { 'raw' => note_body },
             'created_on' => created_at,
             'updated_on' => updated_at
@@ -214,7 +205,7 @@ RSpec.describe Gitlab::BitbucketImport::Importers::PullRequestNotesImporter, :cl
       context 'when an error is raised for one note' do
         before do
           allow(user_finder).to receive(:gitlab_user_id).and_call_original
-          allow(user_finder).to receive(:gitlab_user_id).with(project, '{123}').and_raise(StandardError)
+          allow(user_finder).to receive(:gitlab_user_id).with(project, 'bitbucket_user').and_raise(StandardError)
         end
 
         it 'tracks the error and continues to import other notes' do

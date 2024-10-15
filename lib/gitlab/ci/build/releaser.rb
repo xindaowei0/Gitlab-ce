@@ -8,11 +8,10 @@ module Gitlab
         SINGLE_FLAGS = %i[name description tag_name tag_message ref released_at].freeze
         ARRAY_FLAGS = %i[milestones].freeze
 
-        attr_reader :job, :config
+        attr_reader :config
 
-        def initialize(job:)
-          @job = job
-          @config = job.options[:release]
+        def initialize(config:)
+          @config = config
         end
 
         def script
@@ -20,7 +19,6 @@ module Gitlab
           single_flags.each { |k, v| command.concat(" --#{k.to_s.dasherize} \"#{v}\"") }
           array_commands.each { |k, v| v.each { |elem| command.concat(" --#{k.to_s.singularize.dasherize} \"#{elem}\"") } }
           asset_links.each { |link| command.concat(" --assets-link #{stringified_json(link)}") }
-          command.concat(" --catalog-publish") if catalog_publish?
 
           [command.freeze]
         end
@@ -40,13 +38,7 @@ module Gitlab
         end
 
         def stringified_json(object)
-          object.to_json.to_json.to_s
-        end
-
-        def catalog_publish?
-          return false if ::Feature.disabled?(:ci_release_cli_catalog_publish_option, job.project)
-
-          job.project.catalog_resource
+          "#{object.to_json.to_json}"
         end
       end
     end

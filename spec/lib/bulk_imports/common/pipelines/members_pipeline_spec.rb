@@ -3,9 +3,8 @@
 require 'spec_helper'
 
 RSpec.describe BulkImports::Common::Pipelines::MembersPipeline, feature_category: :importers do
-  let_it_be(:default_organization) { create(:organization, :default) }
   let_it_be(:user) { create(:user) }
-  let_it_be(:bulk_import) { create(:bulk_import, :with_configuration, user: user) }
+  let_it_be(:bulk_import) { create(:bulk_import, user: user) }
   let_it_be(:member_user1) { create(:user, email: 'email1@email.com') }
   let_it_be(:member_user2) { create(:user, email: 'email2@email.com') }
   let_it_be(:member_data) do
@@ -30,7 +29,7 @@ RSpec.describe BulkImports::Common::Pipelines::MembersPipeline, feature_category
     allow(pipeline).to receive(:set_source_objects_counter)
   end
 
-  def extracted_data(email: '', id: 1, has_next_page: false)
+  def extracted_data(email:, has_next_page: false)
     data = {
       'created_at' => '2020-01-01T00:00:00Z',
       'updated_at' => '2020-01-02T00:00:00Z',
@@ -39,10 +38,7 @@ RSpec.describe BulkImports::Common::Pipelines::MembersPipeline, feature_category
         'integer_value' => 30
       },
       'user' => {
-        'user_gid' => "gid://gitlab/User/#{id}",
-        'public_email' => email,
-        'name' => 'source_name',
-        'username' => 'source_username'
+        'public_email' => email
       }
     }
 
@@ -74,112 +70,6 @@ RSpec.describe BulkImports::Common::Pipelines::MembersPipeline, feature_category
           { user_id: member_user1.id, access_level: 30 },
           { user_id: member_user2.id, access_level: 30 }
         )
-      end
-
-      context 'when importer_user_mapping is enabled' do
-        let!(:import_source_user) do
-          create(:import_source_user,
-            namespace: context.portable.root_ancestor,
-            source_hostname: bulk_import.configuration.url,
-            import_type: Import::SOURCE_DIRECT_TRANSFER,
-            source_user_identifier: '101'
-          )
-        end
-
-        let!(:reassigned_import_source_user) do
-          create(:import_source_user,
-            :completed,
-            namespace: context.portable.root_ancestor,
-            source_hostname: bulk_import.configuration.url,
-            import_type: Import::SOURCE_DIRECT_TRANSFER,
-            source_user_identifier: '102'
-          )
-        end
-
-        before do
-          allow(context).to receive(:importer_user_mapping_enabled?).and_return(true)
-          allow_next_instance_of(BulkImports::Common::Extractors::GraphqlExtractor) do |extractor|
-            allow(extractor).to receive(:extract).and_return(page)
-          end
-        end
-
-        context 'when an import source user with a source_user_identifier equal to the source member user ID exists' do
-          let(:page) { extracted_data(id: import_source_user.source_user_identifier) }
-
-          it 'does not create an import source user and creates a placeholder membership' do
-            expect { pipeline.run }.to change { Import::Placeholders::Membership.count }.by(1)
-              .and not_change { Import::SourceUser.count }
-              .and not_change { portable.members.count }
-
-            expect(Import::Placeholders::Membership.last).to have_attributes(
-              source_user_id: import_source_user.id,
-              access_level: 30,
-              expires_at: nil,
-              project_id: portable.is_a?(Project) ? portable.id : nil,
-              group_id: portable.is_a?(Group) ? portable.id : nil
-            )
-          end
-        end
-
-        context 'when an import source user with a source_user_identifier equal to the source member user ID does not ' \
-          'exist' do
-          let(:page) { extracted_data(id: 103) }
-
-          it 'creates an import source user and creates a placeholder membership' do
-            expect { pipeline.run }.to change { Import::Placeholders::Membership.count }.by(1)
-              .and change { Import::SourceUser.count }.by(1)
-              .and not_change { portable.members.count }
-
-            import_source_user = Import::SourceUser.last
-
-            expect(import_source_user).to have_attributes(
-              source_user_identifier: '103',
-              namespace: context.portable.root_ancestor,
-              source_hostname: bulk_import.configuration.url,
-              import_type: Import::SOURCE_DIRECT_TRANSFER.to_s
-            )
-
-            expect(Import::Placeholders::Membership.last).to have_attributes(
-              source_user_id: import_source_user.id,
-              access_level: 30,
-              expires_at: nil,
-              project_id: portable.is_a?(Project) ? portable.id : nil,
-              group_id: portable.is_a?(Group) ? portable.id : nil
-            )
-          end
-        end
-
-        context 'when placeholder membership fails to be created' do
-          let(:page) { extracted_data(id: import_source_user.source_user_identifier) }
-
-          before do
-            allow_next_instance_of(Import::PlaceholderMemberships::CreateService) do |service|
-              allow(service).to receive(:execute).and_return(ServiceResponse.error(message: 'Error!'))
-            end
-          end
-
-          it 'does not create a placeholder membership and logs the import failure' do
-            expect { pipeline.run }.to not_change { Import::Placeholders::Membership.count }
-              .and change { BulkImports::Failure.count }.by(1)
-
-            expect(BulkImports::Failure.last).to have_attributes(
-              exception_message: 'Error!'
-            )
-          end
-        end
-
-        context 'when import source user is mapped to a user' do
-          let(:page) { extracted_data(id: reassigned_import_source_user.source_user_identifier) }
-
-          it 'creates membership for the reassigned user' do
-            expect { pipeline.run }.to change { portable.members.count }.by(1)
-              .and not_change { Import::Placeholders::Membership.count }
-
-            expect(members).to contain_exactly(
-              { user_id: reassigned_import_source_user.reassign_to_user.id, access_level: 30 }
-            )
-          end
-        end
       end
     end
 
@@ -238,7 +128,7 @@ RSpec.describe BulkImports::Common::Pipelines::MembersPipeline, feature_category
           end
         end
 
-        context 'when membership has higher access level than membership in parent group' do
+        context 'when membership with higher access level exists in parent group' do
           it 'creates new direct membership' do
             data = member_data.merge(access_level: Gitlab::Access::MAINTAINER)
 
@@ -250,7 +140,7 @@ RSpec.describe BulkImports::Common::Pipelines::MembersPipeline, feature_category
           end
         end
 
-        context 'when membership has lower access level than membership in parent group' do
+        context 'when membership with lower access level exists in parent group' do
           it 'does not create new membership' do
             data = member_data.merge(access_level: Gitlab::Access::GUEST)
 
@@ -258,126 +148,24 @@ RSpec.describe BulkImports::Common::Pipelines::MembersPipeline, feature_category
           end
         end
       end
-
-      context 'when source_user key is present' do
-        let(:source_user) { build(:import_source_user) }
-        let(:data) do
-          {
-            source_user: source_user,
-            access_level: 30,
-            expires_at: '2020-01-01T00:00:00Z',
-            group: portable.is_a?(Group) ? portable : nil,
-            project: portable.is_a?(Project) ? portable : nil
-          }
-        end
-
-        it 'creates a placeholder user membership' do
-          expect_next_instance_of(Import::PlaceholderMemberships::CreateService,
-            source_user: source_user,
-            access_level: 30,
-            expires_at: '2020-01-01T00:00:00Z',
-            group: portable.is_a?(Group) ? portable : nil,
-            project: portable.is_a?(Project) ? portable : nil) do |service|
-              expect(service).to receive(:execute).and_return(ServiceResponse.success)
-            end
-
-          pipeline.load(context, data)
-        end
-      end
     end
   end
 
   context 'when importing to group' do
-    let_it_be(:portable) { create(:group) }
-
+    let(:portable) { create(:group) }
     let(:portable_with_parent) { create(:group, parent: parent) }
     let(:entity) { create(:bulk_import_entity, :group_entity, group: portable, bulk_import: bulk_import) }
     let(:entity_with_parent) { create(:bulk_import_entity, :group_entity, group: portable_with_parent, bulk_import: bulk_import) }
 
     include_examples 'members import'
-
-    context 'when user is a member of group through group sharing' do
-      before_all do
-        group = create(:group)
-        group.add_developer(member_user1)
-        create(:group_group_link, shared_group: portable, shared_with_group: group)
-      end
-
-      it 'does not create new membership' do
-        expect { pipeline.load(context, member_data) }.not_to change(Member, :count)
-      end
-
-      context 'when membership is a higher access level' do
-        it 'creates new direct membership' do
-          data = member_data.merge(access_level: Gitlab::Access::MAINTAINER)
-
-          expect { pipeline.load(context, data) }.to change(portable.members, :count).by(1)
-
-          member = portable.members.find_by_user_id(member_user1.id)
-
-          expect(member.access_level).to eq(Gitlab::Access::MAINTAINER)
-        end
-      end
-    end
   end
 
   context 'when importing to project' do
-    let_it_be(:portable) { create(:project) }
-
+    let(:portable) { create(:project) }
     let(:portable_with_parent) { create(:project, namespace: parent) }
     let(:entity) { create(:bulk_import_entity, :project_entity, project: portable, bulk_import: bulk_import) }
     let(:entity_with_parent) { create(:bulk_import_entity, :project_entity, project: portable_with_parent, bulk_import: bulk_import) }
 
     include_examples 'members import'
-
-    context 'when project is shared with a group, and user is a direct member of the group' do
-      before_all do
-        group = create(:group)
-        group.add_developer(member_user1)
-        create(:project_group_link, project: portable, group: group)
-      end
-
-      it 'does not create new membership' do
-        expect { pipeline.load(context, member_data) }.not_to change(Member, :count)
-      end
-
-      context 'when membership is a higher access level' do
-        it 'creates new direct membership' do
-          data = member_data.merge(access_level: Gitlab::Access::MAINTAINER)
-
-          expect { pipeline.load(context, data) }.to change(portable.members, :count).by(1)
-
-          member = portable.members.find_by_user_id(member_user1.id)
-
-          expect(member.access_level).to eq(Gitlab::Access::MAINTAINER)
-        end
-      end
-    end
-
-    context 'when parent group is shared with other group, and user is a member of other group' do
-      let(:tracker) { create(:bulk_import_tracker, entity: entity_with_parent) }
-
-      before do
-        group = create(:group)
-        group.add_developer(member_user1)
-        create(:group_group_link, shared_group: parent, shared_with_group: group)
-      end
-
-      it 'does not create new membership' do
-        expect { pipeline.load(context, member_data) }.not_to change(Member, :count)
-      end
-
-      context 'when membership is a higher access level' do
-        it 'creates new direct membership' do
-          data = member_data.merge(access_level: Gitlab::Access::MAINTAINER)
-
-          expect { pipeline.load(context, data) }.to change(portable_with_parent.members, :count).by(1)
-
-          member = portable_with_parent.members.find_by_user_id(member_user1.id)
-
-          expect(member.access_level).to eq(Gitlab::Access::MAINTAINER)
-        end
-      end
-    end
   end
 end

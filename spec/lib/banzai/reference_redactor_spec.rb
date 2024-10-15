@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Banzai::ReferenceRedactor, feature_category: :markdown do
+RSpec.describe Banzai::ReferenceRedactor, feature_category: :team_planning do
   let(:user) { create(:user) }
   let(:project) { build(:project) }
   let(:redactor) { described_class.new(Banzai::RenderContext.new(project, user)) }
@@ -101,18 +101,6 @@ RSpec.describe Banzai::ReferenceRedactor, feature_category: :markdown do
         expect(redacted_data.map { |data| data[:visible_reference_count] }).to eq([1, 1])
         expect(doc1.to_html).to eq(doc1_html)
         expect(doc2.to_html).to eq(doc2_html)
-      end
-    end
-
-    context 'when reference is a gollum wiki page link that is not visible to user' do
-      it 'redacts the wiki page title and href' do
-        doc = Nokogiri::HTML.fragment('<a class="gfm" href="https://gitlab.com/path/to/project/-/wikis/foo" data-reference-type="wiki_page" data-gollum="true">foo</a>')
-
-        expect(redactor).to receive(:nodes_visible_to_user).and_return([])
-
-        redactor.redact([doc])
-
-        expect(doc.to_html).to eq('[redacted]')
       end
     end
   end

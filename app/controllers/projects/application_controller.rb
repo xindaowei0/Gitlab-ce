@@ -48,7 +48,9 @@ class Projects::ApplicationController < ApplicationController
   end
 
   def authorize_action!(action)
-    access_denied! unless can?(current_user, action, project)
+    unless can?(current_user, action, project)
+      access_denied!
+    end
   end
 
   def check_project_feature_available!(feature)
@@ -57,7 +59,7 @@ class Projects::ApplicationController < ApplicationController
 
   def check_issuables_available!
     render_404 unless project.feature_available?(:issues, current_user) ||
-      project.feature_available?(:merge_requests, current_user)
+        project.feature_available?(:merge_requests, current_user)
   end
 
   def method_missing(method_sym, *arguments, &block)
@@ -91,16 +93,20 @@ class Projects::ApplicationController < ApplicationController
   end
 
   def check_issues_available!
-    render_404 unless @project.feature_available?(:issues, current_user)
+    return render_404 unless @project.feature_available?(:issues, current_user)
   end
 
   def set_is_ambiguous_ref
     return @is_ambiguous_ref if defined? @is_ambiguous_ref
 
-    @is_ambiguous_ref = ExtractsRef::RequestedRef
+    @is_ambiguous_ref = if Feature.enabled?(:ambiguous_ref_modal, @project)
+                          ExtractsRef::RequestedRef
                                                 .new(@project.repository, ref_type: ref_type, ref: @ref)
                                                 .find
                                                 .fetch(:ambiguous, false)
+                        else
+                          false
+                        end
   end
 
   def handle_update_result(result)

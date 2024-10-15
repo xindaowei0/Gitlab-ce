@@ -4,7 +4,7 @@ require 'spec_helper'
 
 RSpec.describe API::Tags, feature_category: :source_code_management do
   let(:user) { create(:user) }
-  let(:guest) { create(:user, guest_of: project) }
+  let(:guest) { create(:user).tap { |u| project.add_guest(u) } }
   let(:project) { create(:project, :repository, creator: user, path: 'my.project') }
   let(:tag_name) { project.repository.find_tag('v1.1.0').name }
   let(:tag_message) { project.repository.find_tag('v1.1.0').message }
@@ -171,16 +171,6 @@ RSpec.describe API::Tags, feature_category: :source_code_management do
         expected_tag = json_response.find { |r| r['name'] == tag_name }
         expect(expected_tag['message']).to eq(tag_message)
         expect(expected_tag['release']['description']).to eq(description)
-      end
-    end
-
-    context 'with releases preload' do
-      it 'does not cause N+1 problem' do
-        control = ActiveRecord::QueryRecorder.new do
-          get api(route, user)
-        end
-
-        expect(control.log).to include(/SELECT "releases"/).once
       end
     end
 
@@ -537,57 +527,13 @@ RSpec.describe API::Tags, feature_category: :source_code_management do
       end
     end
 
-    context 'when authenticated as a guest' do
-      let(:current_user) { create(:user, guest_of: project) }
-
-      it_behaves_like '403 response' do
-        let(:request) { delete api(route, current_user) }
-      end
-    end
-
-    context 'when authenticated as a developer' do
-      let(:current_user) { create(:user, developer_of: project) }
+    context 'when authenticated', 'as a maintainer' do
+      let(:current_user) { user }
 
       it_behaves_like 'repository delete tag'
 
       context 'requesting with the escaped project full path' do
         let(:project_id) { CGI.escape(project.full_path) }
-
-        it_behaves_like 'repository delete tag'
-      end
-
-      context 'when the tag is protected' do
-        before do
-          create(:protected_tag, project: project, name: tag_name)
-        end
-
-        it_behaves_like '403 response' do
-          let(:request) { delete api(route, current_user) }
-        end
-      end
-    end
-
-    context 'when authenticated as a maintainer' do
-      let(:current_user) { create(:user, maintainer_of: project) }
-
-      it_behaves_like 'repository delete tag'
-
-      context 'when the tag is protected' do
-        before do
-          create(:protected_tag, project: project, name: tag_name)
-        end
-
-        it_behaves_like 'repository delete tag'
-      end
-    end
-
-    context 'when authenticated as an owner' do
-      let(:current_user) { create(:user, owner_of: project) }
-
-      context 'when the tag is protected' do
-        before do
-          create(:protected_tag, project: project, name: tag_name)
-        end
 
         it_behaves_like 'repository delete tag'
       end

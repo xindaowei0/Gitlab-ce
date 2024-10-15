@@ -1,18 +1,17 @@
 def save(settings, topic)
   if settings.save
-    puts Rainbow("Saved #{topic}").green
+    puts "Saved #{topic}".color(:green)
   else
-    puts Rainbow("Could not save #{topic}").red
+    puts "Could not save #{topic}".color(:red)
     puts
     settings.errors.full_messages.map do |message|
-      puts Rainbow("--> #{message}").red
+      puts "--> #{message}".color(:red)
     end
     puts
     exit(1)
   end
 end
 
-# NOTE: Will be removed in 18.0, see https://gitlab.com/gitlab-org/gitlab/-/issues/453949
 if ENV['GITLAB_SHARED_RUNNERS_REGISTRATION_TOKEN'].present?
   settings = Gitlab::CurrentSettings.current_application_settings
   settings.set_runners_registration_token(ENV['GITLAB_SHARED_RUNNERS_REGISTRATION_TOKEN'])

@@ -109,6 +109,11 @@ export default {
     },
   },
   watch: {
+    'noteData.approve': function noteDataApproveWatch() {
+      setTimeout(() => {
+        this.repositionDropdown();
+      });
+    },
     dropdownVisible(val) {
       if (!val) {
         this.userPermissions = {};
@@ -126,61 +131,38 @@ export default {
     this.noteData.noteable_id = this.getNoteableData.id;
   },
   methods: {
-    ...mapActions('batchComments', ['publishReview', 'clearDrafts']),
+    ...mapActions('batchComments', ['publishReview']),
     repositionDropdown() {
       this.$refs.submitDropdown?.$refs.dropdown?.updatePopper();
     },
     async submitReview() {
       this.isSubmitting = true;
-      if (this.userLastNoteWatcher) this.userLastNoteWatcher();
 
       trackSavedUsingEditor(this.$refs.markdownEditor.isContentEditorActive, 'MergeRequest_review');
 
       try {
-        const { note, reviewer_state: reviewerState } = this.noteData;
-
         await this.publishReview(this.noteData);
 
-        markdownEditorEventHub.$emit(CLEAR_AUTOSAVE_ENTRY_EVENT, this.autosaveKey);
+        markdownEditorEventHub.$emit(CLEAR_AUTOSAVE_ENTRY_EVENT, this.descriptionAutosaveKey);
 
-        this.noteData.note = '';
-        this.noteData.reviewer_state = 'reviewed';
-        this.noteData.approval_password = '';
-
-        if (note) {
-          this.userLastNoteWatcher = this.$watch(
-            'getCurrentUserLastNote',
-            () => {
-              if (note) {
-                window.location.hash = `note_${this.getCurrentUserLastNote.id}`;
-              }
-
-              window.mrTabs?.tabShown('show');
-
-              setTimeout(() => {
-                scrollToElement(document.getElementById(`note_${this.getCurrentUserLastNote.id}`));
-
-                this.clearDrafts();
-              });
-
-              this.userLastNoteWatcher();
-            },
-            { deep: true },
-          );
-        } else {
-          if (reviewerState === 'approved') {
-            window.mrTabs?.tabShown('show');
+        if (window.mrTabs && (this.noteData.note || this.noteData.approve)) {
+          if (this.noteData.note) {
+            window.location.hash = `note_${this.getCurrentUserLastNote.id}`;
           }
 
-          this.clearDrafts();
+          window.mrTabs.tabShown('show');
+
+          setTimeout(() =>
+            scrollToElement(document.getElementById(`note_${this.getCurrentUserLastNote.id}`)),
+          );
         }
       } catch (e) {
         if (e.data?.message) {
           createAlert({ message: e.data.message, captureError: true });
         }
-
-        this.isSubmitting = false;
       }
+
+      this.isSubmitting = false;
     },
     updateNote(note) {
       this.noteData.note = note;
@@ -206,7 +188,7 @@ export default {
 <template>
   <gl-disclosure-dropdown
     ref="submitDropdown"
-    placement="bottom-end"
+    placement="right"
     class="submit-review-dropdown"
     :class="{ 'submit-review-dropdown-animated': shouldAnimateReviewButton }"
     data-testid="submit-review-dropdown"
@@ -227,7 +209,7 @@ export default {
         data-testid="submit-gl-form"
         @submit.prevent="submitReview"
       >
-        <div class="gl-mb-4 gl-flex gl-items-center">
+        <div class="gl-display-flex gl-mb-4 gl-align-items-center">
           <label for="review-note-body" class="gl-mb-0">
             {{ __('Summary comment (optional)') }}
           </label>
@@ -267,12 +249,12 @@ export default {
         />
         <approval-password
           v-if="userPermissions.canApprove && getNoteableData.require_password_to_approve"
-          v-show="noteData.reviewer_state === 'approved'"
+          v-show="noteData.approve || noteData.reviewer_state === 'approved'"
           v-model="noteData.approval_password"
           class="gl-mt-3"
           data-testid="approve_password"
         />
-        <div class="gl-mt-4 gl-flex gl-justify-start">
+        <div class="gl-display-flex gl-justify-content-start gl-mt-4">
           <gl-button
             :loading="isSubmitting"
             variant="confirm"

@@ -1,5 +1,5 @@
 ---
-stage: Foundations
+stage: Manage
 group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
@@ -13,8 +13,8 @@ DETAILS:
 Prerequisites:
 
 - You must disable [GitLab internal issue tracking](../issues/index.md) in the project. For more information about the steps and consequences of disabling
-  GitLab issues, see [Change project visibility](../../../user/public_access.md#change-project-visibility), and also
-  [Configure project features and permissions](../settings/index.md#configure-project-features-and-permissions).
+  GitLab issues, see [Change project visibility](../../../user/public_access.md#change-project-visibility), and also 
+  [Configure project features and permissions](../settings/project_features_permissions.md#configure-project-features-and-permissions).
 
 You can use [Redmine](https://www.redmine.org/) as an external issue tracker.
 To enable the Redmine integration in a project:

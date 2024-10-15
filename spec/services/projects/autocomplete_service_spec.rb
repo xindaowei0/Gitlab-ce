@@ -5,8 +5,12 @@ require 'spec_helper'
 RSpec.describe Projects::AutocompleteService, feature_category: :groups_and_projects do
   let_it_be(:group) { create(:group) }
   let_it_be(:project) { create(:project, :public, group: group) }
-  let_it_be(:owner) { create(:user, owner_of: project) }
+  let_it_be(:owner) { create(:user) }
   let_it_be(:issue) { create(:issue, project: project, title: 'Issue 1') }
+
+  before_all do
+    project.add_owner(owner)
+  end
 
   describe '#issues' do
     describe 'confidential issues' do
@@ -17,13 +21,6 @@ RSpec.describe Projects::AutocompleteService, feature_category: :groups_and_proj
       let(:admin) { create(:admin) }
       let!(:security_issue_1) { create(:issue, :confidential, project: project, title: 'Security issue 1', author: author) }
       let!(:security_issue_2) { create(:issue, :confidential, title: 'Security issue 2', project: project, assignees: [assignee]) }
-
-      it 'includes work item icons in list' do
-        autocomplete = described_class.new(project, nil)
-        issues = autocomplete.issues.map(&:icon_name)
-
-        expect(issues).to include 'issue-type-issue'
-      end
 
       it 'does not list project confidential issues for guests' do
         autocomplete = described_class.new(project, nil)
@@ -113,23 +110,6 @@ RSpec.describe Projects::AutocompleteService, feature_category: :groups_and_proj
         end
       end
     end
-
-    context 'when search param is given' do
-      let_it_be(:issue_8) { create(:issue, project: project, iid: 8) }
-      let_it_be(:issue_80) { create(:issue, project: project, iid: 80) }
-      let_it_be(:issue_800) { create(:issue, project: project, iid: 800) }
-      let_it_be(:issue_8000) { create(:issue, project: project, iid: 8000) }
-      let_it_be(:issue_80000) { create(:issue, project: project, iid: 80000) }
-      let_it_be(:issue_90000) { create(:issue, project: project, title: 'gitlab issue 8', iid: 90000) }
-
-      it 'returns limited list of matching issues' do
-        autocomplete = described_class.new(project, owner, { search: '8' })
-
-        issue_iids = autocomplete.issues.map(&:iid)
-
-        expect(issue_iids).to eq([90000, 80000, 8000, 800, 80])
-      end
-    end
   end
 
   describe '#milestones' do
@@ -169,45 +149,6 @@ RSpec.describe Projects::AutocompleteService, feature_category: :groups_and_proj
         expect(milestone_titles).to match_array(
           [project_milestone.title, group_milestone2.title, group_milestone1.title, subgroup_milestone.title]
         )
-      end
-    end
-  end
-
-  describe '#wikis' do
-    let_it_be(:user) { create(:user) }
-    let_it_be(:group) { create(:group, :public) }
-    let_it_be(:project) { create(:project, :public, group: group) }
-    let_it_be(:wiki) { create(:project_wiki, project: project) }
-    let_it_be(:page1) { create(:wiki_page, wiki: wiki, title: 'page1', content: 'content1') }
-    let_it_be(:page2_template) { create(:wiki_page, wiki: wiki, title: 'templates/page2', content: 'content2') }
-    let_it_be(:page3) { create(:wiki_page, wiki: wiki, title: 'page3', content: "---\ntitle: Real title\n---\ncontent3") }
-
-    context 'when user can read wiki' do
-      it 'returns wiki pages (except templates)' do
-        service = described_class.new(project, user)
-        results = service.wikis
-
-        expect(results.size).to eq(2)
-        expect(results.first).to include(path: "/#{project.full_path}/-/wikis/page1", slug: 'page1', title: 'page1')
-      end
-
-      it 'loads real title of the page from frontmatter if present' do
-        service = described_class.new(project, user)
-        results = service.wikis
-
-        expect(results.size).to eq(2)
-        expect(results.last).to include(path: "/#{project.full_path}/-/wikis/page3", slug: 'page3', title: 'Real title')
-      end
-    end
-
-    context 'when user cannot read wiki' do
-      it 'returns empty array' do
-        project.project_feature.update!(wiki_access_level: ProjectFeature::PRIVATE)
-
-        service = described_class.new(project, nil)
-        results = service.wikis
-
-        expect(results).to be_empty
       end
     end
   end
@@ -264,7 +205,7 @@ RSpec.describe Projects::AutocompleteService, feature_category: :groups_and_proj
   describe '#labels_as_hash' do
     def expect_labels_to_equal(labels, expected_labels)
       expect(labels.size).to eq(expected_labels.size)
-      extract_title = ->(label) { label['title'] }
+      extract_title = lambda { |label| label['title'] }
       expect(labels.map(&extract_title)).to match_array(expected_labels.map(&extract_title))
     end
 

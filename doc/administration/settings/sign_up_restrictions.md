@@ -25,32 +25,29 @@ you do not expect public users to sign up for an account.
 
 To disable sign ups:
 
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Settings > General**.
 1. Expand **Sign-up restrictions**.
 1. Clear the **Sign-up enabled** checkbox, then select **Save changes**.
 
-You can also disable new sign ups with the [Rails console](../operations/rails_console.md) by running the following command:
-
-```ruby
-::Gitlab::CurrentSettings.update!(signup_enabled: false)
-```
-
 ## Require administrator approval for new sign ups
 
-This setting is enabled by default for new GitLab instances.
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/4491) in GitLab 13.5.
+> - [Enabled by default](https://gitlab.com/gitlab-org/gitlab/-/issues/267568) in GitLab 13.6.
+
 When this setting is enabled, any user visiting your GitLab domain and signing up for a new account using the registration form
 must be explicitly [approved](../../administration/moderate_users.md#approve-or-reject-a-user-sign-up) by an
-administrator before they can start using their account. It is only applicable if sign ups are enabled.
+administrator before they can start using their account. In GitLab 13.6 and later, this setting is
+enabled by default for new GitLab instances. It is only applicable if sign ups are enabled.
 
 To require administrator approval for new sign ups:
 
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Settings > General**.
 1. Expand **Sign-up restrictions**.
 1. Select the **Require admin approval for new sign-ups** checkbox, then select **Save changes**.
 
-If an administrator disables this setting, the users in pending approval state are
+In [GitLab 13.7 and later](https://gitlab.com/gitlab-org/gitlab/-/issues/273258), if an administrator disables this setting, the users in pending approval state are
 automatically approved in a background job.
 
 NOTE:
@@ -62,6 +59,7 @@ A [user cap](#user-cap) can also be used to enforce approvals for new users.
 
 ## Confirm user email
 
+> - Soft email confirmation [introduced](https://gitlab.com/gitlab-org/gitlab-foss/-/issues/47003) in GitLab 12.2 [with a flag](../../operations/feature_flags.md) named `soft_email_confirmation`.
 > - Soft email confirmation [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/107302/diffs) from a feature flag to an application setting in GitLab 15.9.
 
 You can send confirmation emails during sign up and require that users confirm
@@ -69,14 +67,14 @@ their email address before they are allowed to sign in.
 
 To enforce confirmation of the email address used for new sign ups:
 
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Settings > General**.
 1. Expand **Sign-up restrictions**.
 1. Under **Email confirmation settings**, select **Hard**.
 
 The following settings are available:
 
-- **Hard** - Send a confirmation email during sign up. New users must confirm their email address before they can sign in.
+- **Hard** - Send a confirmation email during sign up. New users must confirm their email address before they can log in.
 - **Soft** - Send a confirmation email during sign up. New users can sign in immediately, but must confirm their email in three days. After three days, the user is not able to sign in until they confirm their email.
 - **Off** - New users can sign up without confirming their email address.
 
@@ -111,7 +109,7 @@ Prerequisites:
 
 To set a user cap:
 
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Settings > General**.
 1. Expand **Sign-up restrictions**.
 1. Enter a number in **User cap**.
@@ -130,59 +128,15 @@ Prerequisites:
 
 To remove the user cap:
 
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Settings > General**.
 1. Expand **Sign-up restrictions**.
 1. Remove the number from **User cap**.
 1. Select **Save changes**.
 
-## Turn on restricted access
-
-DETAILS:
-**Tier:** Premium, Ultimate
-**Offering:** GitLab.com
-**Status:** Beta
-
-> - Introduced in GitLab 17.5.
-
-This feature is in [beta](../../policy/experiment-beta-support.md).
-
-Use restricted access to prevent overage fees. Overage fees occur when you exceed the number of seats
-in your subscription, and must be paid at the next [quarterly reconciliation](../../subscriptions/quarterly_reconciliation.md).
-
-When you turn on restricted access, groups cannot add new billable users when there are no seats
-left in the subscription.
-
-Prerequisites:
-
-- You must have the Owner role for the group.
-- The group or one of its subgroups or projects must not be shared externally.
-
-To turn on restricted access:
-
-1. On the left sidebar, select **Settings > General**.
-1. Expand **Permissions and group features**.
-1. Under **Seat controls**, select **Restricted access**.
-
-### Known issues
-
-When you turn on restricted access, the following known issues might occur and result in overages:
-
-- The number of seats can still be exceeded if:
-  - You use SAML or SCIM to add new members, and have exceeded the number of seats in the subscription.
-  - Multiple users with the Owner role add members simultaneously.
-  - New billable members delay accepting an invitation.
-  - You change from using the user cap to restricted access, and have members pending approval
-    from before you changed to restricted access. In this case, those members remain in a pending state. If
-    pending members are approved while using restricted access, you might exceed the number of seats in your subscription.
-- If you renew your subscription through the GitLab Sales Team for less users than your current
-subscription, you will incur an overage fee. To avoid this fee, remove additional users before your
-renewal starts. For example:
-  - You have 20 users.
-  - You renew your subscription for 15 users.
-  - You will be charged overages for the five additional users.
-
 ## Minimum password length limit
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/20661) in GitLab 12.6
 
 You can [change](../../security/password_length_limits.md#modify-minimum-password-length)
 the minimum number of characters a user must have in their password using the GitLab UI.
@@ -203,7 +157,7 @@ You can add additional complexity requirements. Changes to password complexity r
 
 Existing passwords are unaffected. To change password complexity requirements:
 
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Settings > General**.
 1. Expand **Sign-up restrictions**.
 1. Under **Minimum password length (number of characters)**, select additional password complexity requirements. You can require numbers, uppercase letters, lowercase letters,
@@ -232,7 +186,7 @@ reduce the risk of malicious users creating spam accounts with disposable email 
 
 To create an email domain allowlist or denylist:
 
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Settings > General**.
 1. Expand **Sign-up restrictions**.
 1. For the allowlist, you must enter the list manually. For the denylist, you can enter the list
@@ -243,46 +197,13 @@ To create an email domain allowlist or denylist:
 domains ending in `.io`. Domains must be separated by a whitespace,
 semicolon, comma, or a new line.
 
-   ![The domain denylist settings with the options to upload a file or enter the denylist manually.](img/domain_denylist_v14_1.png)
+   ![Domain Denylist](img/domain_denylist_v14_1.png)
 
 ## Set up LDAP user filter
 
 You can limit GitLab access to a subset of the LDAP users on your LDAP server.
 
 See the [documentation on setting up an LDAP user filter](../auth/ldap/index.md#set-up-ldap-user-filter) for more information.
-
-## Enable role promotion approval
-
-DETAILS:
-**Tier:** Ultimate
-**Offering:** Self-managed, GitLab Dedicated
-**Status:** Beta
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/433166) in GitLab 16.9 [with a flag](../feature_flags.md) named `member_promotion_management`.
-> - Feature flag `member_promotion_management` [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/167757/) from `wip` to `beta` and enabled by default in GitLab 17.5.
-
-FLAG:
-The availability of this feature is controlled by a feature flag.
-
-In the **Ultimate** tier, [non billable roles](../../subscriptions/gitlab_com/index.md#billable-users), can be promoted to a billable role in any Project or Group, resulting in the increase of billable seats, without admins having any control on this promotion.
-To prevent existing users of the subscription from being promoted to a billable role, you can enable role promotion approval.
-
-When this setting is enabled, any existing user of the subscription when added to a [group](../../user/group/index.md#add-users-to-a-group) or [project](../../user/project/members/index.md#add-users-to-a-project) on a [billable role](../../subscriptions/gitlab_com/index.md#billable-users) will be [pending administrator approval](../moderate_users.md#view-users-pending-role-promotion).
-
-Promotions or updates of user roles for users that already occupy a billable seat do not require administrator approval.
-
-If the user is added to a group or project by an administrator, any membership requests for this user to any other group or project will be approved automatically.
-
-To enable role promotion approval:
-
-1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings > General**.
-1. Expand **Sign-up restrictions**.
-1. In the **Seat controls** section, select **Approve role promotions**.
-
-### Known issues
-
-When you turn on role promotion approval, the billable count can still increase if a user [requests access to a group](../../user/group/index.md) and is approved by the group Owner on a [billable role](../../subscriptions/gitlab_com/index.md#billable-users).
 
 <!-- ## Troubleshooting
 

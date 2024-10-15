@@ -2,15 +2,15 @@
 import { GlTokenSelector, GlAvatar, GlAvatarLabeled, GlIcon, GlSprintf } from '@gitlab/ui';
 import { debounce, isEmpty } from 'lodash';
 import { __ } from '~/locale';
-import { getUsers } from '~/rest_api';
+import { getUsers, getGroupUsers } from '~/rest_api';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { memberName } from '../utils/member_utils';
 import {
   SEARCH_DELAY,
   USERS_FILTER_ALL,
   USERS_FILTER_SAML_PROVIDER_ID,
   VALID_TOKEN_BACKGROUND,
-  WARNING_TOKEN_BACKGROUND,
   INVALID_TOKEN_BACKGROUND,
 } from '../constants';
 
@@ -22,6 +22,7 @@ export default {
     GlIcon,
     GlSprintf,
   },
+  mixins: [glFeatureFlagsMixin()],
   props: {
     placeholder: {
       type: String,
@@ -47,11 +48,6 @@ export default {
       required: false,
       default: null,
     },
-    usersWithWarning: {
-      type: Object,
-      required: false,
-      default: () => ({}),
-    },
     invalidMembers: {
       type: Object,
       required: true,
@@ -60,6 +56,10 @@ export default {
       type: String,
       required: false,
       default: '',
+    },
+    groupId: {
+      type: String,
+      required: true,
     },
   },
   data() {
@@ -85,15 +85,22 @@ export default {
     },
     queryOptions() {
       if (this.usersFilter === USERS_FILTER_SAML_PROVIDER_ID) {
+        if (!this.glFeatures.groupUserSaml) {
+          return {
+            saml_provider_id: this.filterId,
+            ...this.$options.defaultQueryOptions,
+          };
+        }
         return {
-          saml_provider_id: this.filterId,
-          ...this.$options.defaultQueryOptions,
+          active: true,
+          include_saml_users: true,
+          include_service_accounts: true,
         };
       }
       return this.$options.defaultQueryOptions;
     },
-    hasErrorOrWarning() {
-      return !isEmpty(this.invalidMembers) || !isEmpty(this.usersWithWarning);
+    hasInvalidMembers() {
+      return !isEmpty(this.invalidMembers);
     },
     textInputAttrs() {
       return {
@@ -107,10 +114,10 @@ export default {
     // tied to the specific `selectedToken` such that if the token is removed and re-added, this
     // state is reset.
     // See https://gitlab.com/gitlab-org/gitlab/-/merge_requests/90076#note_1027165312
-    hasErrorOrWarning: {
-      handler(newValue) {
-        // Only update tokens if we receive users with error or warning
-        if (!newValue) {
+    hasInvalidMembers: {
+      handler(updatedInvalidMembers) {
+        // Only update tokens if we receive invalid members
+        if (!updatedInvalidMembers) {
           return;
         }
 
@@ -119,7 +126,6 @@ export default {
     },
   },
   methods: {
-    memberName,
     handleTextInput(inputQuery) {
       this.originalInput = inputQuery;
       this.query = inputQuery.trim();
@@ -133,6 +139,10 @@ export default {
       }));
     },
     retrieveUsersRequest() {
+      if (this.usersFilter === USERS_FILTER_SAML_PROVIDER_ID && this.glFeatures.groupUserSaml) {
+        return getGroupUsers(this.query, this.groupId, this.queryOptions);
+      }
+
       return getUsers(this.query, this.queryOptions);
     },
     retrieveUsers: debounce(async function debouncedRetrieveUsers() {
@@ -153,10 +163,6 @@ export default {
     tokenClass(token) {
       if (this.hasError(token)) {
         return INVALID_TOKEN_BACKGROUND;
-      }
-
-      if (this.hasWarning(token)) {
-        return WARNING_TOKEN_BACKGROUND;
       }
 
       // assume success for this token
@@ -185,11 +191,8 @@ export default {
         this.$refs.tokenSelector.handleEnter();
       }
     },
-    hasWarning(token) {
-      return Object.prototype.hasOwnProperty.call(this.usersWithWarning, memberName(token));
-    },
     hasError(token) {
-      return Object.prototype.hasOwnProperty.call(this.invalidMembers, memberName(token));
+      return Object.keys(this.invalidMembers).includes(memberName(token));
     },
   },
   defaultQueryOptions: { without_project_bots: true, active: true },
@@ -224,18 +227,10 @@ export default {
         class="gl-mr-2"
         :data-testid="`error-icon-${token.id}`"
       />
-      <gl-icon
-        v-else-if="hasWarning(token)"
-        name="warning"
-        :size="16"
-        class="gl-mr-2"
-        :data-testid="`warning-icon-${token.id}`"
-      />
       <gl-avatar
         v-else-if="token.avatar_url"
         :src="token.avatar_url"
         :size="16"
-        :alt="memberName(token)"
         data-testid="token-avatar"
       />
       {{ token.name }}

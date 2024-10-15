@@ -6,10 +6,8 @@ class ApplicationRecord < ActiveRecord::Base
   include Transactions
   include LegacyBulkInsert
   include CrossDatabaseModification
-  include Gitlab::SensitiveAttributes
-  include Gitlab::SensitiveSerializableHash
+  include SensitiveSerializableHash
   include ResetOnColumnErrors
-  include HasCheckConstraints
 
   self.abstract_class = true
 
@@ -130,17 +128,6 @@ class ApplicationRecord < ActiveRecord::Base
   # However, application relies on it in case-when usages with objects wrapped in presenters
   def self.===(object)
     object.is_a?(self)
-  end
-
-  def self.nullable_column?(column_name)
-    columns.find { |column| column.name == column_name }.null &&
-      !not_null_check?(column_name)
-  end
-
-  def require_organization?
-    return false unless Feature.enabled?(:require_organization, Feature.current_request)
-
-    Gitlab::SafeRequestStore.fetch(:require_organization) { true } # rubocop:disable Style/RedundantFetchBlock -- This fetch has a different interface
   end
 
   def readable_by?(user)

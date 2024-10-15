@@ -18,22 +18,11 @@ export const variableOptions = [
   { value: variableTypes.fileType, text: __('File') },
 ];
 
-export const VISIBILITY_HIDDEN = 'MASKED_AND_HIDDEN';
-export const VISIBILITY_MASKED = 'MASKED';
-export const VISIBILITY_VISIBLE = 'VISIBLE';
-
-export const visibilityToAttributesMap = {
-  [VISIBILITY_HIDDEN]: { masked: true, hidden: true },
-  [VISIBILITY_MASKED]: { masked: true, hidden: false },
-  [VISIBILITY_VISIBLE]: { masked: false, hidden: false },
-};
-
 export const defaultVariableState = {
   description: null,
   environmentScope: '*',
   key: '',
   masked: false,
-  hidden: false,
   protected: false,
   raw: false,
   value: '',
@@ -102,5 +91,8 @@ export const EXPANDED_VARIABLES_NOTE = __(
   '%{codeStart}$%{codeEnd} will be treated as the start of a reference to another variable.',
 );
 
+export const environmentFetchErrorText = __(
+  'There was an error fetching the environments information.',
+);
 export const genericMutationErrorText = __('Something went wrong on our end. Please try again.');
 export const variableFetchErrorText = __('There was an error fetching the variables.');

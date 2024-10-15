@@ -293,11 +293,9 @@ RSpec.describe API::CommitStatuses, :clean_gitlab_redis_cache, feature_category:
           end
 
           context 'when merge request exists for given branch' do
-            let!(:merge_request) do
-              create(:merge_request, source_project: project, head_pipeline_id: nil)
-            end
+            let!(:merge_request) { create(:merge_request, source_project: project, source_branch: 'master', target_branch: 'develop') }
 
-            it 'sets head pipeline', :sidekiq_inline do
+            it 'sets head pipeline' do
               subject
 
               expect(response).to have_gitlab_http_status(:created)
@@ -544,13 +542,13 @@ RSpec.describe API::CommitStatuses, :clean_gitlab_redis_cache, feature_category:
         end
       end
 
-      context 'with partitions' do
+      context 'with partitions', :ci_partitionable do
         include Ci::PartitioningHelpers
 
-        let(:current_partition_id) { ci_testing_partition_id }
+        let(:current_partition_id) { ci_testing_partition_id_for_check_constraints }
 
         before do
-          stub_current_partition_id(ci_testing_partition_id)
+          stub_current_partition_id(ci_testing_partition_id_for_check_constraints)
         end
 
         it 'creates records in the current partition' do

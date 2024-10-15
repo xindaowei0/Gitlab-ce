@@ -35,20 +35,18 @@ class Groups::MilestonesController < Groups::ApplicationController
     end
   end
 
-  def show; end
+  def show
+  end
 
-  def edit; end
+  def edit
+  end
 
   def update
     Milestones::UpdateService.new(@milestone.parent, current_user, milestone_params).execute(@milestone)
 
     respond_to do |format|
       format.html do
-        if @milestone.valid?
-          redirect_to milestone_path(@milestone)
-        else
-          render :edit
-        end
+        redirect_to milestone_path(@milestone)
       end
 
       format.json do
@@ -91,7 +89,7 @@ class Groups::MilestonesController < Groups::ApplicationController
   private
 
   def authorize_admin_milestones!
-    render_404 unless can?(current_user, :admin_milestone, group)
+    return render_404 unless can?(current_user, :admin_milestone, group)
   end
 
   def milestone_params

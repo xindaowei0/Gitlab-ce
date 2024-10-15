@@ -19,12 +19,8 @@ module Ci
 
         enum resource_type: { template: 1 }
 
-        validates :spec, json_schema: { filename: 'catalog_resource_component_spec' }
+        validates :inputs, json_schema: { filename: 'catalog_resource_component_inputs' }
         validates :version, :catalog_resource, :project, :name, presence: true
-
-        def include_path
-          "$CI_SERVER_FQDN/#{project.full_path}/#{name}@#{version.name}"
-        end
       end
     end
   end

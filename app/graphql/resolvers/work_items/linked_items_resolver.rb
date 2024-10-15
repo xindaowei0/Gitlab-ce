@@ -10,8 +10,8 @@ module Resolvers
       argument :filter, Types::WorkItems::RelatedLinkTypeEnum,
         required: false,
         description: "Filter by link type. " \
-          "Supported values: #{Types::WorkItems::RelatedLinkTypeEnum.values.keys.to_sentence}. " \
-          'Returns all types if omitted.'
+                     "Supported values: #{Types::WorkItems::RelatedLinkTypeEnum.values.keys.to_sentence}. " \
+                     'Returns all types if omitted.'
 
       type Types::WorkItems::LinkedItemType.connection_type, null: true
 
@@ -22,6 +22,8 @@ module Resolvers
       private
 
       def related_work_items(args)
+        return WorkItem.none unless work_item.resource_parent.linked_work_items_feature_flag_enabled?
+
         offset_pagination(
           work_item.linked_work_items(authorize: false, link_type: args[:filter])
         )

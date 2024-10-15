@@ -112,10 +112,10 @@ RSpec.describe Ci::CreateCommitStatusService, :clean_gitlab_redis_cache, feature
 
       context 'when merge request exists for given branch' do
         let!(:merge_request) do
-          create(:merge_request, source_project: project, head_pipeline: nil)
+          create(:merge_request, source_project: project, source_branch: 'master', target_branch: 'develop')
         end
 
-        it 'sets head pipeline', :sidekiq_inline do
+        it 'sets head pipeline' do
           expect { response }
             .to change { ::Ci::Pipeline.count }.by(1)
             .and change { ::Ci::Stage.count }.by(1)
@@ -123,34 +123,6 @@ RSpec.describe Ci::CreateCommitStatusService, :clean_gitlab_redis_cache, feature
 
           expect(response).to be_success
           expect(merge_request.reload.head_pipeline).not_to be_nil
-        end
-
-        context 'when the MR has a branch head pipeline' do
-          let!(:merge_request) do
-            create(:merge_request, :with_head_pipeline, source_project: project)
-          end
-
-          it 'adds the status to the existing pipeline' do
-            expect { response }.not_to change { ::Ci::Pipeline.count }
-            expect(response.payload[:job].pipeline_id).to eq(merge_request.head_pipeline_id)
-          end
-        end
-
-        context 'when the MR has a merged result head pipeline' do
-          let!(:merge_request) do
-            create(:merge_request, source_project: project, head_pipeline: head_pipeline)
-          end
-
-          let(:head_pipeline) { create(:ci_pipeline, :merged_result_pipeline) }
-
-          it 'creates a new branch pipeline but does not change the head pipeline' do
-            expect { response }
-              .to change { ::Ci::Pipeline.count }.by(1)
-              .and change { ::Ci::Stage.count }.by(1)
-              .and change { ::CommitStatus.count }.by(1)
-
-            expect(merge_request.reload.head_pipeline_id).to eq(head_pipeline.id)
-          end
         end
       end
     end
@@ -257,31 +229,9 @@ RSpec.describe Ci::CreateCommitStatusService, :clean_gitlab_redis_cache, feature
         }
       end
 
-      before do
-        stub_const("#{described_class}::DEFAULT_LIMIT_PIPELINES", 3)
-      end
-
       it 'update the correct pipeline', :sidekiq_might_not_need_inline do
         expect { response }
           .to not_change { ::Ci::Pipeline.count }.from(2)
-          .and change { ::Ci::Stage.count }.by(1)
-          .and change { ::CommitStatus.count }.by(1)
-
-        expect(first_pipeline.reload.status).to eq('created')
-        expect(other_pipeline.reload.status).to eq('success')
-      end
-
-      it 'create a status on an old pipeline', :sidekiq_might_not_need_inline do
-        # 3 pipelines more are created to validate that it is possible to set a status on the 4th.
-        (0..2).each do |_|
-          project.ci_pipelines.build(source: :push, sha: commit.id, ref: 'master', status: 'created').tap do |p|
-            p.ensure_project_iid!
-            p.save!
-          end
-        end
-
-        expect { response }
-          .to not_change { ::Ci::Pipeline.count }.from(5)
           .and change { ::Ci::Stage.count }.by(1)
           .and change { ::CommitStatus.count }.by(1)
 
@@ -503,14 +453,14 @@ RSpec.describe Ci::CreateCommitStatusService, :clean_gitlab_redis_cache, feature
     end
   end
 
-  context 'with partitions' do
+  context 'with partitions', :ci_partitionable do
     include Ci::PartitioningHelpers
 
-    let(:current_partition_id) { ci_testing_partition_id }
+    let(:current_partition_id) { ci_testing_partition_id_for_check_constraints }
     let(:params) { { state: 'running' } }
 
     before do
-      stub_current_partition_id(ci_testing_partition_id)
+      stub_current_partition_id(ci_testing_partition_id_for_check_constraints)
     end
 
     it 'creates records in the current partition' do

@@ -16,7 +16,7 @@ RSpec.describe 'CI/CD Catalog details page', :js, feature_category: :pipeline_co
       end
 
       it 'navigates to the details page' do
-        expect(page).to have_content('Readme')
+        expect(page).to have_content('Go to the project')
       end
     end
 
@@ -29,7 +29,7 @@ RSpec.describe 'CI/CD Catalog details page', :js, feature_category: :pipeline_co
 
       it 'returns a 404' do
         expect(page).to have_title('Not Found')
-        expect(page).to have_content('Page not found')
+        expect(page).to have_content('Page Not Found')
       end
     end
   end

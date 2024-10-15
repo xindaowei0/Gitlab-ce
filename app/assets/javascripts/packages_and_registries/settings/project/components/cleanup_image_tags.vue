@@ -11,7 +11,6 @@ import {
   UNAVAILABLE_ADMIN_FEATURE_TEXT,
 } from '~/packages_and_registries/settings/project/constants';
 import expirationPolicyQuery from '~/packages_and_registries/settings/project/graphql/queries/get_expiration_policy.query.graphql';
-import SettingsSection from '~/vue_shared/components/settings/settings_section.vue';
 
 import ContainerExpirationPolicyForm from './container_expiration_policy_form.vue';
 
@@ -21,7 +20,6 @@ export default {
     GlSprintf,
     GlLink,
     ContainerExpirationPolicyForm,
-    SettingsSection,
   },
   inject: ['projectPath', 'isAdmin', 'adminSettingsPath', 'enableHistoricEntries', 'helpPagePath'],
   i18n: {
@@ -79,18 +77,15 @@ export default {
 </script>
 
 <template>
-  <settings-section
-    :heading="$options.i18n.CONTAINER_CLEANUP_POLICY_TITLE"
-    data-testid="container-expiration-policy-project-settings"
-    class="!gl-pt-5"
-  >
-    <template #description>
+  <div data-testid="container-expiration-policy-project-settings">
+    <h4 data-testid="title">{{ $options.i18n.CONTAINER_CLEANUP_POLICY_TITLE }}</h4>
+    <p data-testid="description">
       <gl-sprintf :message="$options.i18n.CONTAINER_CLEANUP_POLICY_DESCRIPTION">
         <template #link="{ content }">
           <gl-link :href="helpPagePath">{{ content }}</gl-link>
         </template>
       </gl-sprintf>
-    </template>
+    </p>
     <container-expiration-policy-form
       v-if="isEnabled"
       v-model="workingCopy"
@@ -116,5 +111,5 @@ export default {
         <gl-sprintf :message="$options.i18n.FETCH_SETTINGS_ERROR_MESSAGE" />
       </gl-alert>
     </template>
-  </settings-section>
+  </div>
 </template>

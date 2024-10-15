@@ -6,7 +6,7 @@ RSpec.describe Mutations::Users::SetNamespaceCommitEmail, feature_category: :use
   include GraphqlHelpers
 
   let(:current_user) { create(:user) }
-  let(:group) { create(:group, :private) }
+  let(:group) { create(:group) }
   let(:email) { create(:email, user: current_user) }
   let(:input) { {} }
   let(:namespace_id) { group.to_global_id }
@@ -21,7 +21,7 @@ RSpec.describe Mutations::Users::SetNamespaceCommitEmail, feature_category: :use
 
   describe '#resolve' do
     subject(:resolve_mutation) do
-      described_class.new(object: nil, context: query_context, field: nil).resolve(
+      described_class.new(object: nil, context: { current_user: current_user }, field: nil).resolve(
         namespace_id: namespace_id,
         email_id: email_id
       )
@@ -71,5 +71,5 @@ RSpec.describe Mutations::Users::SetNamespaceCommitEmail, feature_category: :use
     end
   end
 
-  specify { expect(described_class).to require_graphql_authorizations(:read_namespace) }
+  specify { expect(described_class).to require_graphql_authorizations(:read_namespace_via_membership) }
 end

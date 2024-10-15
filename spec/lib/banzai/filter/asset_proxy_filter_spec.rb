@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Banzai::Filter::AssetProxyFilter, feature_category: :markdown do
+RSpec.describe Banzai::Filter::AssetProxyFilter, feature_category: :team_planning do
   include FilterSpecHelper
 
   def image(path)
@@ -102,6 +102,4 @@ RSpec.describe Banzai::Filter::AssetProxyFilter, feature_category: :markdown do
       end
     end
   end
-
-  it_behaves_like 'pipeline timing check', context: { disable_asset_proxy: true }
 end

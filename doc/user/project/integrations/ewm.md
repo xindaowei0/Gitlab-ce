@@ -1,5 +1,5 @@
 ---
-stage: Foundations
+stage: Manage
 group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
@@ -26,7 +26,7 @@ To enable the EWM integration, in a project:
 
    - **Project URL**: The URL to the EWM project area.
 
-     To obtain your project area URL, go to the
+     To obtain your project area URL, navigate to the
      path `/ccm/web/projects` and copy the listed project's URL. For example, `https://example.com/ccm/web/Example%20Project`.
    - **Issue URL**: The URL to the work item editor in the EWM project area.
 

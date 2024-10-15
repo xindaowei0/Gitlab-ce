@@ -49,6 +49,8 @@ export default {
     GlDisclosureDropdownGroup,
     SidebarSubscriptionsWidget,
     AbuseCategorySelector,
+    SummaryNotesToggle: () =>
+      import('ee_component/merge_requests/components/summary_notes_toggle.vue'),
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -57,6 +59,9 @@ export default {
   inject: {
     reportAbusePath: {
       default: '',
+    },
+    showSummaryNotesToggle: {
+      default: false,
     },
   },
   props: {
@@ -130,7 +135,6 @@ export default {
       isLoadingDraft: false,
       isLoadingClipboard: false,
       isReportAbuseDrawerOpen: false,
-      isDropdownVisible: false,
     };
   },
   computed: {
@@ -148,9 +152,6 @@ export default {
         text: this.$options.i18n.edit,
         href: this.editUrl,
       };
-    },
-    showDropdownTooltip() {
-      return !this.isDropdownVisible ? this.$options.i18n.mergeRequestActions : '';
     },
   },
   methods: {
@@ -211,48 +212,37 @@ export default {
     showReopenMergeRequestOption() {
       return !this.sourceProjectMissing && !this.isOpen;
     },
-    showDropdown() {
-      this.isDropdownVisible = true;
-    },
-    hideDropdown() {
-      this.isDropdownVisible = false;
-    },
   },
 };
 </script>
 
 <template>
-  <div class="gl-flex gl-w-full gl-justify-end" data-testid="merge-request-actions">
+  <div
+    class="gl-display-flex gl-justify-content-end gl-w-full gl-relative"
+    data-testid="merge-request-actions"
+  >
     <gl-disclosure-dropdown
       id="new-actions-header-dropdown"
       ref="mrMoreActionsDropdown"
-      v-gl-tooltip="showDropdownTooltip"
-      :title="$options.i18n.mergeRequestActions"
       data-testid="dropdown-toggle"
-      placement="bottom-end"
-      block
-      class="gl-w-full"
+      placement="right"
       :auto-close="false"
-      @shown="showDropdown"
-      @hidden="hideDropdown"
     >
       <template #toggle>
-        <div class="gl-mb-2 gl-min-h-7 sm:!gl-mb-0">
+        <div class="gl-min-h-7 gl-mb-2 gl-md-mb-0!">
           <gl-button
-            class="gl-new-dropdown-toggle gl-w-full sm:!gl-hidden"
-            button-text-classes="gl-flex gl-justify-between gl-w-full"
+            class="gl-md-display-none! gl-new-dropdown-toggle gl-absolute gl-top-0 gl-left-0 gl-w-full"
             category="secondary"
-            tabindex="0"
             :aria-label="$options.i18n.mergeRequestActions"
+            :title="$options.i18n.mergeRequestActions"
           >
             <span class="">{{ $options.i18n.mergeRequestActions }}</span>
             <gl-icon class="dropdown-chevron" name="chevron-down" />
           </gl-button>
           <gl-button
-            class="gl-new-dropdown-toggle gl-new-dropdown-icon-only gl-new-dropdown-toggle-no-caret gl-hidden sm:!gl-flex"
+            class="gl-display-none gl-md-display-flex! gl-new-dropdown-toggle gl-new-dropdown-icon-only gl-new-dropdown-toggle-no-caret gl-ml-3"
             category="tertiary"
             icon="ellipsis_v"
-            tabindex="0"
             :aria-label="$options.i18n.mergeRequestActions"
             :title="$options.i18n.mergeRequestActions"
           />
@@ -270,12 +260,12 @@ export default {
       <gl-disclosure-dropdown-group
         bordered
         :class="{
-          '!gl-mt-0 !gl-border-t-0 !gl-pt-0': !isLoggedIn || isNotificationsTodosButtons,
+          'gl-mt-0! gl-pt-0! gl-border-t-0!': !isLoggedIn || isNotificationsTodosButtons,
         }"
       >
         <gl-disclosure-dropdown-item
           v-if="canUpdateMergeRequest"
-          class="sm:!gl-hidden"
+          class="gl-md-display-none!"
           data-testid="edit-merge-request"
           :item="editItem"
         />
@@ -346,12 +336,14 @@ export default {
             {{ $options.i18n.copyReferenceText }}
           </template>
         </gl-disclosure-dropdown-item>
+
+        <summary-notes-toggle v-if="showSummaryNotesToggle" @action="closeActionsDropdown" />
       </gl-disclosure-dropdown-group>
 
       <gl-disclosure-dropdown-group
         v-if="!isCurrentUser"
         bordered
-        :class="{ '!gl-mt-0 !gl-border-t-0 !gl-pt-0': !canUpdateMergeRequest }"
+        :class="{ 'gl-mt-0! gl-pt-0! gl-border-t-0!': !canUpdateMergeRequest }"
       >
         <gl-disclosure-dropdown-item
           class="js-report-abuse-dropdown-item"

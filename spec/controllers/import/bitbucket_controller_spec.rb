@@ -171,7 +171,7 @@ RSpec.describe Import::BitbucketController, feature_category: :importers do
     end
   end
 
-  describe "POST create", :with_current_organization do
+  describe "POST create" do
     let(:bitbucket_username) { user.username }
 
     let(:bitbucket_user) do
@@ -185,7 +185,6 @@ RSpec.describe Import::BitbucketController, feature_category: :importers do
     let(:project) { create(:project) }
 
     before do
-      current_organization.users << user
       allow_any_instance_of(Bitbucket::Client).to receive(:repo).and_return(bitbucket_repo)
       allow_any_instance_of(Bitbucket::Client).to receive(:user).and_return(bitbucket_user)
       assign_session_tokens
@@ -458,7 +457,7 @@ RSpec.describe Import::BitbucketController, feature_category: :importers do
     end
 
     context 'when user can not import projects' do
-      let!(:other_namespace) { create(:group, name: 'other_namespace', developers: user) }
+      let!(:other_namespace) { create(:group, name: 'other_namespace').tap { |other_namespace| other_namespace.add_developer(user) } }
 
       it 'returns 422 response' do
         post :create, params: { target_namespace: other_namespace.name }, format: :json

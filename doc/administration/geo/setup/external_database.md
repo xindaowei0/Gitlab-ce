@@ -89,7 +89,7 @@ When your read-only replica is set up, you can skip to [configure your secondary
 WARNING:
 The use of logical replication methods such as [AWS Database Migration Service](https://aws.amazon.com/dms/)
 or [Google Cloud Database Migration Service](https://cloud.google.com/database-migration) to, for instance,
-replicate from an on-premise primary database to an RDS secondary are not supported.
+replicate from an on-premise primary database to an RDS secondary are not supported.  
 
 #### Manually configure the primary database for replication
 
@@ -180,7 +180,7 @@ To configure the connection to the external read-replica database and enable Log
 
    # note this is shared between both databases,
    # make sure you define the same password in both
-   gitlab_rails['db_password'] = '<your_primary_db_password_here>'
+   gitlab_rails['db_password'] = '<your_password_here>'
 
    gitlab_rails['db_username'] = 'gitlab'
    gitlab_rails['db_host'] = '<database_read_replica_host>'
@@ -225,7 +225,7 @@ the tracking database on port 5432.
 Create and configure the tracking database in your PostgreSQL instance:
 
 1. Set up PostgreSQL according to the
-   [database requirements document](../../../install/requirements.md#postgresql).
+   [database requirements document](../../../install/requirements.md#database).
 1. Set up a `gitlab_geo` user with a password of your choice, create the `gitlabhq_geo_production` database, and make the user an owner of the database.
    You can see an example of this setup in the [self-compiled installation documentation](../../../install/installation.md#7-database).
 1. If you are **not** using a cloud-managed PostgreSQL database, ensure that your secondary
@@ -257,7 +257,7 @@ Configure GitLab to use this database. These steps are for Linux package and Doc
 
    ```ruby
    geo_secondary['db_username'] = 'gitlab_geo'
-   geo_secondary['db_password'] = '<your_tracking_db_password_here>'
+   geo_secondary['db_password'] = '<your_password_here>'
 
    geo_secondary['db_host'] = '<tracking_database_host>'
    geo_secondary['db_port'] = <tracking_database_port>      # change to the correct port

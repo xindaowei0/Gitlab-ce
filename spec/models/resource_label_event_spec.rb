@@ -14,7 +14,6 @@ RSpec.describe ResourceLabelEvent, feature_category: :team_planning, type: :mode
   it_behaves_like 'having unique enum values'
 
   it_behaves_like 'a resource event'
-  it_behaves_like 'a resource event that responds to imported'
   it_behaves_like 'a resource event for issues'
   it_behaves_like 'a resource event for merge requests'
   it_behaves_like 'a note for work item resource event'
@@ -85,13 +84,13 @@ RSpec.describe ResourceLabelEvent, feature_category: :team_planning, type: :mode
     end
 
     it 'returns true if markdown is outdated' do
-      subject.attributes = { cached_markdown_version: Gitlab::MarkdownCache::CACHE_COMMONMARK_VERSION_SHIFTED + 1 }
+      subject.attributes = { cached_markdown_version: ((Gitlab::MarkdownCache::CACHE_COMMONMARK_VERSION - 1) << 16) | 0 }
 
       expect(subject.outdated_markdown?).to be true
     end
 
     it 'returns false if label and reference are set' do
-      subject.attributes = { reference: 'whatever', cached_markdown_version: Gitlab::MarkdownCache::CACHE_COMMONMARK_VERSION_SHIFTED }
+      subject.attributes = { reference: 'whatever', cached_markdown_version: Gitlab::MarkdownCache::CACHE_COMMONMARK_VERSION << 16 }
 
       expect(subject.outdated_markdown?).to be false
     end

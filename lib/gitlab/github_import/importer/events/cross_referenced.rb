@@ -15,20 +15,18 @@ module Gitlab
 
             user_id = author_id(issue_event)
             note_body = cross_reference_note_content(mentioned_in_record.gfm_reference(project))
-
-            note = create_note(issue_event, note_body, user_id)
-
-            track_activity(mentioned_in_record_class, note.author)
+            track_activity(mentioned_in_record_class, user_id)
+            create_note(issue_event, note_body, user_id)
           end
 
           private
 
-          def track_activity(mentioned_in_class, author)
+          def track_activity(mentioned_in_class, user_id)
             return if mentioned_in_class != Issue
 
-            Gitlab::UsageDataCounters::IssueActivityUniqueCounter.track_issue_cross_referenced_action(
-              author: author,
-              project: project
+            Gitlab::UsageDataCounters::HLLRedisCounter.track_event(
+              Gitlab::UsageDataCounters::IssueActivityUniqueCounter::ISSUE_CROSS_REFERENCED,
+              values: user_id
             )
           end
 
@@ -42,8 +40,7 @@ module Gitlab
               author_id: user_id,
               note: note_body,
               system_note_metadata: SystemNoteMetadata.new(action: 'cross_reference'),
-              created_at: issue_event.created_at,
-              imported_from: imported_from
+              created_at: issue_event.created_at
             )
           end
 

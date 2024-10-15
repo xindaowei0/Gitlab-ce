@@ -48,7 +48,7 @@ RSpec.describe MergeRequestPresenter do
       let(:pipeline) { build_stubbed(:ci_pipeline) }
 
       before do
-        allow(resource).to receive(:diff_head_pipeline).and_return(pipeline)
+        allow(resource).to receive(:actual_head_pipeline).and_return(pipeline)
       end
 
       context 'success with warnings' do
@@ -686,29 +686,6 @@ RSpec.describe MergeRequestPresenter do
 
       it 'returns nil' do
         expect(subject).to be_nil
-      end
-    end
-  end
-
-  describe '#jenkins_integration_active' do
-    subject do
-      described_class.new(resource, current_user: user)
-        .jenkins_integration_active
-    end
-
-    context 'when Jenkins integration is active' do
-      it 'returns true' do
-        allow(resource.source_project).to receive(:jenkins_integration_active?).and_return(true)
-
-        is_expected.to eq(true)
-      end
-    end
-
-    context 'when Jenkins integration is not active' do
-      it 'returns false' do
-        allow(resource.source_project).to receive(:jenkins_integration_active?).and_return(false)
-
-        is_expected.to eq(false)
       end
     end
   end

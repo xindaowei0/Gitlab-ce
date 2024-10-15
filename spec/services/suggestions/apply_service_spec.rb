@@ -68,31 +68,13 @@ RSpec.describe Suggestions::ApplyService, feature_category: :code_review_workflo
       apply(suggestions)
 
       commit = project.repository.commit
+      author = suggestions.first.note.author
 
       expect(user.commit_email).not_to eq(user.email)
-      expect(commit.author_email).to eq(user.commit_email)
+      expect(commit.author_email).to eq(author.commit_email_or_default)
       expect(commit.committer_email).to eq(user.commit_email)
-      expect(commit.author_name).to eq(user.name)
+      expect(commit.author_name).to eq(author.name)
       expect(commit.committer_name).to eq(user.name)
-    end
-
-    context 'when web_ui_commit_author_change feature flag is disabled' do
-      before do
-        stub_feature_flags(web_ui_commit_author_change: false)
-      end
-
-      it 'created commit has users email and name' do
-        apply(suggestions)
-
-        commit = project.repository.commit
-        author = suggestions.first.note.author
-
-        expect(user.commit_email).not_to eq(user.email)
-        expect(commit.author_email).to eq(author.commit_email_or_default)
-        expect(commit.committer_email).to eq(user.commit_email)
-        expect(commit.author_name).to eq(author.name)
-        expect(commit.committer_name).to eq(user.name)
-      end
     end
 
     it 'tracks apply suggestion event' do
@@ -114,13 +96,9 @@ RSpec.describe Suggestions::ApplyService, feature_category: :code_review_workflo
         let(:message) { '' }
 
         it 'uses the default commit message' do
-          message = project.repository.commit.message
-          expect(message).to match(
-            /Apply #{suggestions.size} suggestion\(s\) to \d+ file\(s\)/
+          expect(project.repository.commit.message).to(
+            match(/\AApply #{suggestions.size} suggestion\(s\) to \d+ file\(s\)\z/)
           )
-
-          author = suggestion.note.author
-          expect(message).to include("Co-authored-by: #{author.name} <#{author.email}>")
         end
       end
 
@@ -372,9 +350,9 @@ RSpec.describe Suggestions::ApplyService, feature_category: :code_review_workflo
           it 'created commit has authors info and commiters info' do
             expect(user.commit_email).not_to eq(user.email)
             expect(author).not_to eq(user)
-            expect(commit.author_email).to eq(user.commit_email)
+            expect(commit.author_email).to eq(author.commit_email_or_default)
             expect(commit.committer_email).to eq(user.commit_email)
-            expect(commit.author_name).to eq(user.name)
+            expect(commit.author_name).to eq(author.name)
             expect(commit.committer_name).to eq(user.name)
           end
         end
@@ -392,7 +370,7 @@ RSpec.describe Suggestions::ApplyService, feature_category: :code_review_workflo
 
           it 'uses first authors information' do
             expect(author_emails).to include(first_author.commit_email_or_default).exactly(3)
-            expect(commit.author_email).to eq(user.commit_email)
+            expect(commit.author_email).to eq(first_author.commit_email_or_default)
           end
         end
 
@@ -457,7 +435,7 @@ RSpec.describe Suggestions::ApplyService, feature_category: :code_review_workflo
           expected_suggestion1_diff = <<-CONTENT.strip_heredoc
             @@ -10,7 +10,7 @@ module Popen
                  end
-            #{' '}
+             
                  path ||= Dir.pwd
             -
             +# v1 change
@@ -467,7 +445,7 @@ RSpec.describe Suggestions::ApplyService, feature_category: :code_review_workflo
           CONTENT
           expected_suggestion2_diff = <<-CONTENT.strip_heredoc
             @@ -28,7 +28,7 @@ module Popen
-            #{' '}
+             
                  Open3.popen3(vars, *cmd, options) do |stdin, stdout, stderr, wait_thr|
                    @cmd_output << stdout.read
             -      @cmd_output << stderr.read

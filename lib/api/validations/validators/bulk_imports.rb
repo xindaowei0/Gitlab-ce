@@ -6,11 +6,12 @@ module API
       module BulkImports
         class DestinationSlugPath < Grape::Validations::Validators::Base
           def validate_param!(attr_name, params)
-            return if Gitlab::Regex.oci_repository_path_regex.match?(params[attr_name])
+            return if params[attr_name] =~ Gitlab::Regex.oci_repository_path_regex
 
             raise Grape::Exceptions::Validation.new(
               params: [@scope.full_name(attr_name)],
               message: "#{Gitlab::Regex.oci_repository_path_regex_message} " \
+                       "It can only contain alphanumeric characters, periods, underscores, and dashes. " \
                        "For example, 'destination_namespace' not 'destination/namespace'"
             )
           end

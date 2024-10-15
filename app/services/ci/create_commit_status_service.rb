@@ -8,9 +8,6 @@ module Ci
 
     delegate :sha, to: :commit
 
-    # Default number of pipelines to return
-    DEFAULT_LIMIT_PIPELINES = 100
-
     def execute(optional_commit_status_params:)
       in_lock(pipeline_lock_key, **pipeline_lock_params) do
         @optional_commit_status_params = optional_commit_status_params
@@ -38,6 +35,7 @@ module Ci
 
       return bad_request(response.message) if response.error?
 
+      update_merge_request_head_pipeline
       response
     end
 
@@ -63,8 +61,7 @@ module Ci
     strong_memoize_attr :commit
 
     def first_matching_pipeline
-      limit = params[:pipeline_id] ? nil : DEFAULT_LIMIT_PIPELINES
-      pipelines = project.ci_pipelines.newest_first(sha: sha, limit: limit)
+      pipelines = project.ci_pipelines.newest_first(sha: sha)
       pipelines = pipelines.for_ref(params[:ref]) if params[:ref]
       pipelines = pipelines.id_in(params[:pipeline_id]) if params[:pipeline_id]
       pipelines.first
@@ -85,10 +82,6 @@ module Ci
       ).tap do |new_pipeline|
         new_pipeline.ensure_project_iid!
         new_pipeline.save!
-
-        Gitlab::EventStore.publish(
-          Ci::PipelineCreatedEvent.new(data: { pipeline_id: new_pipeline.id })
-        )
       end
     end
 
@@ -120,6 +113,14 @@ module Ci
       ::Ci::Pipelines::AddJobService.new(pipeline).execute!(commit_status) do |job|
         apply_job_state!(job)
       end
+    end
+
+    def update_merge_request_head_pipeline
+      return unless pipeline.latest?
+
+      ::MergeRequest
+        .from_project(project).from_source_branches(ref)
+        .update_all(head_pipeline_id: pipeline.id)
     end
 
     def apply_job_state!(job)

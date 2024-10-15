@@ -11,9 +11,8 @@ module Packages
       enum :status, default: 0, processing: 1, error: 3
 
       belongs_to :package, -> { where(package_type: :nuget) }, inverse_of: :nuget_symbols
-      belongs_to :project
 
-      delegate :project_id, :project, to: :package
+      delegate :project_id, to: :package
 
       validates :package, :file, :file_path, :signature, :object_storage_key, :size, presence: true
       validates :signature, uniqueness: { scope: :file_path }

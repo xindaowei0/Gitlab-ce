@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::GithubImport::ReschedulingMethods, :clean_gitlab_redis_shared_state, feature_category: :importers do
+RSpec.describe Gitlab::GithubImport::ReschedulingMethods, feature_category: :importers do
   let(:worker) do
     Class.new do
       def self.name
@@ -32,7 +32,7 @@ RSpec.describe Gitlab::GithubImport::ReschedulingMethods, :clean_gitlab_redis_sh
       end
     end
 
-    context 'with an existing project' do
+    context 'with an existing project', :clean_gitlab_redis_cache do
       let(:project) { create(:project, import_url: 'https://t0ken@github.com/repo/repo.git') }
 
       before do
@@ -76,7 +76,7 @@ RSpec.describe Gitlab::GithubImport::ReschedulingMethods, :clean_gitlab_redis_sh
 
         expect(worker.class)
           .to receive(:perform_in)
-          .with(15.06, project.id, { 'number' => 2 }, '123')
+          .with(15.012, project.id, { 'number' => 2 }, '123')
 
         worker.perform(project.id, { 'number' => 2 }, '123')
       end

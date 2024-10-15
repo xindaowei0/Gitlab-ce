@@ -3,7 +3,7 @@
 module Admin
   class SlacksController < Admin::ApplicationController
     before_action do
-      render_404 if Feature.disabled?(:gitlab_for_slack_app_instance_and_group_level, type: :beta)
+      render_404 if Feature.disabled?(:gitlab_for_slack_app_instance_and_group_level, type: :wip)
     end
 
     include ::Integrations::SlackControllerSettings
@@ -21,7 +21,7 @@ module Admin
     end
 
     def installation_service
-      Integrations::SlackInstallation::InstanceService.new(current_user: current_user, params: params.permit(:code))
+      Integrations::SlackInstallation::InstanceService.new(current_user: current_user, params: params)
     end
   end
 end

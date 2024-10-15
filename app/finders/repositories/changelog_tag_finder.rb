@@ -35,36 +35,26 @@ module Repositories
       tags = {}
 
       # Custom regex matcher extracts versions from repository tags
-      # This format is defined by the user and applied to repository tags only
-      # https://docs.gitlab.com/ee/user/project/changelogs.html#customize-the-tag-format-when-extracting-versions
       custom_regex_matcher = matcher(@regex)
 
-      # Default regex macher extracts the user provided version
-      # The regex is different here, because it must match API documentation requirements
-      # https://gitlab.com/gitlab-org/gitlab/-/blob/44ab4e5bccdea01642b2f42bcccef706409ebfec/doc/api/repositories.md#L338
-      default_regex_matcher = matcher(Gitlab::Changelog::Config::DEFAULT_TAG_REGEX)
+      if Feature.enabled?(:update_changelog_logic, @project)
+        # Default regex macher extracts the user provided version
+        default_regex_matcher = matcher(Gitlab::Changelog::Config::DEFAULT_TAG_REGEX)
 
-      version_components = default_regex_matcher.match(new_version)
-      requested_version = assemble_version(version_components)
+        requested_version = extract_version(new_version, default_regex_matcher)
 
-      unless requested_version
-        raise Gitlab::Changelog::Error,
-          _("The requested `version` attribute format is not correct. Use formats such as `1.0.0` or `v1.0.0`.")
+        unless requested_version
+          raise Gitlab::Changelog::Error,
+            _("The requested `version` attribute format is not correct. Use formats such as `1.0.0` or `v1.0.0`.")
+        end
+      else
+        requested_version = new_version
       end
 
       versions = [requested_version]
 
       @project.repository.tags.each do |tag|
-        version_components = custom_regex_matcher.match(tag.name)
-
-        next unless version_components
-
-        # When using this class for generating changelog data for a range of
-        # commits, we want to compare against the tag of the last _stable_
-        # release; not some random RC that came after that
-        next if version_components[:pre]
-
-        version = assemble_version(version_components)
+        version = extract_version(tag.name, custom_regex_matcher)
 
         next unless version
 
@@ -94,9 +84,15 @@ module Repositories
       )
     end
 
-    # Builds a version string based on regex matcher's output
-    def assemble_version(matches)
-      return if matches.blank?
+    def extract_version(string, version_matcher)
+      matches = version_matcher.match(string)
+
+      return unless matches
+
+      # When using this class for generating changelog data for a range of
+      # commits, we want to compare against the tag of the last _stable_
+      # release; not some random RC that came after that.
+      return if matches[:pre]
 
       major = matches[:major]
       minor = matches[:minor]

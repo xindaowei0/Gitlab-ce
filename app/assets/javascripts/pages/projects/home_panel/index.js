@@ -22,10 +22,8 @@ const initHomePanel = () => {
 
   const {
     // HomePanel component
-    adminPath,
     canReadProject,
     isProjectEmpty,
-    projectAvatar,
     projectId,
 
     // Dropdown component
@@ -59,21 +57,6 @@ const initHomePanel = () => {
     starCount,
     starred,
     starrersPath,
-
-    // Home Panel Heading
-    projectName,
-    projectVisibilityLevel,
-    isProjectArchived,
-    isProjectMarkedForDeletion,
-
-    // Compliance Badge
-    complianceFrameworkBadgeColor,
-    complianceFrameworkBadgeName,
-    complianceFrameworkBadgeTitle,
-    hasComplianceFrameworkFeature,
-
-    // CI/CD Catalogue Badge
-    cicdCatalogPath,
   } = container.dataset;
 
   return new Vue({
@@ -82,11 +65,9 @@ const initHomePanel = () => {
     name: 'HomePanelRoot',
     provide: {
       // HomePanel component
-      adminPath,
       canReadProject: parseBoolean(canReadProject),
       isProjectEmpty: parseBoolean(isProjectEmpty),
-      projectAvatar,
-      projectId: parseInt(projectId, 10),
+      projectId,
 
       // Dropdown component
       groupOrProjectId: projectId,
@@ -96,7 +77,7 @@ const initHomePanel = () => {
       requestAccessPath,
       withdrawConfirmMessage,
       withdrawPath,
-      canEdit: parseBoolean(canEdit),
+      canEdit,
       editPath,
 
       // Fork component
@@ -121,21 +102,6 @@ const initHomePanel = () => {
       starCount: parseInt(starCount, 10) || 0,
       starred: parseBoolean(starred),
       starrersPath,
-
-      // Home Panel Heading
-      projectName,
-      projectVisibilityLevel,
-      isProjectArchived: parseBoolean(isProjectArchived),
-      isProjectMarkedForDeletion: parseBoolean(isProjectMarkedForDeletion),
-
-      // Compliance Badge
-      complianceFrameworkBadgeColor,
-      complianceFrameworkBadgeName,
-      complianceFrameworkBadgeTitle,
-      hasComplianceFrameworkFeature: parseBoolean(hasComplianceFrameworkFeature),
-
-      // CI/CD Catalogue Badge
-      cicdCatalogPath,
     },
     render: (createElement) => createElement(HomePanel),
   });

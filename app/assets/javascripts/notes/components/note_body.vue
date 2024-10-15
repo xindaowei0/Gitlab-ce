@@ -18,8 +18,6 @@ export default {
     NoteAttachment,
     NoteForm,
     Suggestions,
-    DuoCodeReviewFeedback: () =>
-      import('ee_component/notes/components/duo_code_review_feedback.vue'),
   },
   directives: {
     SafeHtml,
@@ -86,13 +84,10 @@ export default {
       const batchFilePaths = this.getSuggestionsFilePaths();
       const filePaths = batchFilePaths.length ? batchFilePaths : [this.file.file_path];
       const filesCount = filePaths.length;
-      // Can be potentially replaced by calculated co-authors of a particular suggestion or batched suggestion
-      const coAuthoredByTrailer = __('Co-authored-by: ...');
       const suggestion = this.suggestionCommitMessage({
         file_paths: filePaths.join(', '),
         suggestions_count: suggestionsCount,
         files_count: filesCount,
-        co_authored_by: coAuthoredByTrailer,
       });
 
       return escape(suggestion);
@@ -114,7 +109,6 @@ export default {
     renderGFM() {
       renderGFM(this.$refs['note-body']);
     },
-    // eslint-disable-next-line max-params
     handleFormUpdate(noteText, parentElement, callback, resolveDiscussion) {
       this.$emit('handleFormUpdate', { noteText, parentElement, callback, resolveDiscussion });
     },
@@ -174,11 +168,6 @@ export default {
       @removeFromBatch="removeSuggestionFromBatch"
     />
     <div v-else v-safe-html:[$options.safeHtmlConfig]="note.note_html" class="note-text md"></div>
-    <duo-code-review-feedback
-      v-if="note.author.user_type === 'duo_code_review_bot' && note.type !== 'DiffNote'"
-      class="gl-mt-3"
-      data-testid="code-review-feedback"
-    />
     <note-form
       v-if="isEditing"
       ref="noteForm"

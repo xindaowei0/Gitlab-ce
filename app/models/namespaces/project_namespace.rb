@@ -14,8 +14,7 @@ module Namespaces
     has_one :project, inverse_of: :project_namespace
 
     delegate :execute_hooks, :execute_integrations, :group, to: :project, allow_nil: true
-    delegate :external_references_supported?, :default_issues_tracker?, :pending_delete?, to: :project
-    delegate :service_desk_alias_address, to: :project
+    delegate :external_references_supported?, :default_issues_tracker?, to: :project
 
     def self.sti_name
       'Project'
@@ -36,11 +35,9 @@ module Namespaces
     end
 
     def sync_attributes_from_project(project)
-      attribute_list = %w[name path namespace_id namespace visibility_level shared_runners_enabled organization_id]
-
       attributes_to_sync = project
                              .changes
-                             .slice(*attribute_list)
+                             .slice(*%w[name path namespace_id namespace visibility_level shared_runners_enabled])
                              .transform_values { |val| val[1] }
 
       # if visibility_level is not set explicitly for project, it defaults to 0,

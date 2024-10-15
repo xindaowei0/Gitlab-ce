@@ -32,11 +32,6 @@ export default {
     'canEdit',
     'editPath',
   ],
-  data() {
-    return {
-      isDropdownVisible: false,
-    };
-  },
   computed: {
     namespaceType() {
       return this.isGroup ? WORKSPACE_GROUP : WORKSPACE_PROJECT;
@@ -71,7 +66,7 @@ export default {
           'data-confirm-btn-variant': 'danger',
           'data-testid': `leave-${this.namespaceType}-link`,
           rel: 'nofollow',
-          class: '!gl-text-red-500 js-leave-link',
+          class: 'gl-text-red-500! js-leave-link',
         },
       };
     },
@@ -118,20 +113,9 @@ export default {
         },
       };
     },
-    showDropdownTooltip() {
-      return !this.isDropdownVisible ? this.$options.i18n.actionsLabel : '';
-    },
-  },
-  methods: {
-    showDropdown() {
-      this.isDropdownVisible = true;
-    },
-    hideDropdown() {
-      this.isDropdownVisible = false;
-    },
   },
   i18n: {
-    actionsLabel: __('More actions'),
+    actionsLabel: __('Actions'),
     groupCopiedToClipboard: s__('GroupPage|Group ID copied to clipboard.'),
     projectCopiedToClipboard: s__('ProjectPage|Project ID copied to clipboard.'),
     groupLeaveTitle: __('Leave group'),
@@ -148,21 +132,19 @@ export default {
 
 <template>
   <gl-disclosure-dropdown
-    v-gl-tooltip="showDropdownTooltip"
+    v-gl-tooltip.hover="$options.i18n.actionsLabel"
     category="tertiary"
     icon="ellipsis_v"
     no-caret
     :toggle-text="$options.i18n.actionsLabel"
     text-sr-only
     data-testid="groups-projects-more-actions-dropdown"
-    class="gl-relative gl-w-full sm:gl-w-auto"
-    @shown="showDropdown"
-    @hidden="hideDropdown"
+    class="gl-relative gl-w-full gl-sm-w-auto"
   >
     <template #toggle>
       <div class="gl-min-h-7">
         <gl-button
-          class="gl-new-dropdown-toggle gl-absolute gl-left-0 gl-top-0 gl-w-full sm:gl-w-auto md:!gl-hidden"
+          class="gl-md-display-none! gl-new-dropdown-toggle gl-absolute gl-top-0 gl-left-0 gl-w-full gl-sm-w-auto"
           button-text-classes="gl-w-full"
           category="secondary"
           :aria-label="$options.i18n.actionsLabel"
@@ -173,7 +155,7 @@ export default {
         </gl-button>
         <gl-button
           ref="moreActionsDropdown"
-          class="gl-new-dropdown-toggle gl-new-dropdown-icon-only gl-new-dropdown-toggle-no-caret gl-hidden md:!gl-flex"
+          class="gl-display-none gl-md-display-flex! gl-new-dropdown-toggle gl-new-dropdown-icon-only gl-new-dropdown-toggle-no-caret"
           category="tertiary"
           icon="ellipsis_v"
           :aria-label="$options.i18n.actionsLabel"

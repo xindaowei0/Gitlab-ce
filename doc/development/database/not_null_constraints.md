@@ -6,6 +6,8 @@ info: Any user with at least the Maintainer role can merge updates to this conte
 
 # `NOT NULL` constraints
 
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/38358) in GitLab 13.0.
+
 All attributes that should not have `NULL` as a value, should be defined as `NOT NULL`
 columns in the database.
 
@@ -35,7 +37,7 @@ end
 
 ## Add a `NOT NULL` column to an existing table
 
-With PostgreSQL 11 being the minimum version in GitLab, adding columns with `NULL` and/or
+With PostgreSQL 11 being the minimum version in GitLab 13.0 and later, adding columns with `NULL` and/or
 default values has become much easier and the standard `add_column` helper should be used in all cases.
 
 For example, consider a migration that adds a new `NOT NULL` column `active` to table `db_guides`,
@@ -318,28 +320,6 @@ scheduled after the background migration has completed, which could be several r
      end
      ```
 
-   - **Optional.** For partitioned table, use:
-
-     ```ruby
-     # db/post_migrate/
-
-     PARTITIONED_TABLE_NAME = :p_ci_builds
-     CONSTRAINT_NAME = 'check_9aa9432137'
-
-     # Partitioned check constraint to be validated in https://gitlab.com/gitlab-org/gitlab/-/issues/XXXXX
-     def up
-       prepare_partitioned_async_check_constraint_validation PARTITIONED_TABLE_NAME, name: CONSTRAINT_NAME
-     end
-
-     def down
-       unprepare_partitioned_async_check_constraint_validation PARTITIONED_TABLE_NAME, name: CONSTRAINT_NAME
-     end
-     ```
-
-     NOTE:
-     `prepare_partitioned_async_check_constraint_validation` only validates the existing `NOT VALID` check constraint asynchronously for all the partitions.
-     It doesn't create or validate the check constraint for the partitioned table.
-
 1. **Optional.** If the constraint was validated asynchronously, validate the `NOT NULL` constraint once validation is complete:
 
    ```ruby
@@ -360,69 +340,3 @@ scheduled after the background migration has completed, which could be several r
 For these cases, consult the database team early in the update cycle. The `NOT NULL`
 constraint may not be required or other options could exist that do not affect really large
 or frequently accessed tables.
-
-## `NOT NULL` constraints for multiple columns
-
-Sometimes we want to ensure a set of columns contains a specific number of `NOT NULL` values. A common example
-is a table that can belong to either a project or a group, and therefore `project_id` or `group_id` must
-be present. To enforce this, follow the steps for your use case above, but instead use the
-`add_multi_column_not_null_constraint` helper.
-
-In this example, `labels` must belong to either a project or a group, but not both. We can add
-a check constraint to enforce this:
-
-```ruby
-class AddLabelsNullConstraint < Gitlab::Database::Migration[2.2]
-  disable_ddl_transaction!
-  milestone '16.10'
-
-  def up
-    add_multi_column_not_null_constraint(:labels, :group_id, :project_id)
-  end
-
-  def down
-    remove_multi_column_not_null_constraint(:labels, :group_id, :project_id)
-  end
-end
-```
-
-This will add the following constraint to `labels`:
-
-```sql
-CREATE TABLE labels (
-    ...
-    CONSTRAINT check_45e873b2a8 CHECK ((num_nonnulls(group_id, project_id) = 1))
-);
-```
-
-`num_nonnulls` returns the number of supplied arguments that are non-null. Checking this value
-equals `1` in the constraint means that only one of `group_id` and `project_id` should contain
-a non-null value in a row, but not both.
-
-### Custom limits and operators
-
-If we want to customize the number of non-nulls required, we can use a different `limit` and/or `operator`:
-
-```ruby
-class AddLabelsNullConstraint < Gitlab::Database::Migration[2.2]
-  disable_ddl_transaction!
-  milestone '16.10'
-
-  def up
-    add_multi_column_not_null_constraint(:labels, :group_id, :project_id, limit: 0, operator: '>')
-  end
-
-  def down
-    remove_multi_column_not_null_constraint(:labels, :group_id, :project_id)
-  end
-end
-```
-
-This is then reflected in the constraint, allowing both `project_id` and `group_id` to be present:
-
-```sql
-CREATE TABLE labels (
-    ...
-    CONSTRAINT check_45e873b2a8 CHECK ((num_nonnulls(group_id, project_id) > 0))
-);
-```
