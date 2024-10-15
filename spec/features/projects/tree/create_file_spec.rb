@@ -10,6 +10,7 @@ RSpec.describe 'Multi-file editor new file', :js, feature_category: :web_ide do
 
   before do
     stub_feature_flags(vscode_web_ide: false)
+    stub_feature_flags(common_repository_blob_header_app: false)
 
     project.add_maintainer(user)
     sign_in(user)

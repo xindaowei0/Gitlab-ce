@@ -87,10 +87,6 @@
     "CiBuildNeed",
     "CiJob"
   ],
-  "LabelInterface": [
-    "AbuseReportLabel",
-    "Label"
-  ],
   "MemberInterface": [
     "GroupMember",
     "PendingGroupMember",
@@ -186,7 +182,6 @@
     "EpicIssue",
     "Group",
     "Issue",
-    "Key",
     "MergeRequest",
     "Namespace",
     "Project",

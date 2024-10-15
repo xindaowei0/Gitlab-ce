@@ -9,6 +9,7 @@ RSpec.describe 'Projects > Show > Collaboration links', :js, feature_category: :
   let_it_be(:user) { create(:user) }
 
   before do
+    stub_feature_flags(common_repository_blob_header_app: false)
     sign_in(user)
   end
 

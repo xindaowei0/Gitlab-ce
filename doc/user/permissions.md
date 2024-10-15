@@ -320,7 +320,7 @@ Project permissions for [project features](project/organize_work_with_projects.m
 | Edit comments (posted by any user)                                        |       |          |           |     ✓      |   ✓   |       |
 | Add [deploy keys](project/deploy_keys/index.md)                           |       |          |           |     ✓      |   ✓   |       |
 | Manage [Project Operations](../operations/index.md)                       |       |          |           |     ✓      |   ✓   |       |
-| View [Usage Quotas](storage_usage_quotas.md) page                         |       |          |           |     ✓      |   ✓   |       |
+| View [Usage Quotas](usage_quotas.md) page                                 |       |          |           |     ✓      |   ✓   |       |
 | Globally delete [snippets](snippets.md)                                   |       |          |           |     ✓      |   ✓   |       |
 | Globally edit [snippets](snippets.md)                                     |       |          |           |     ✓      |   ✓   |       |
 | Archive project                                                           |       |          |           |            |   ✓   |       |
@@ -478,8 +478,8 @@ Group permissions for [group features](../user/group/index.md):
 | Create subgroup                                                                            |       |          |           | ✓          | ✓     | Maintainers: Only if users with the Maintainer role [can create subgroups](group/subgroups/index.md#change-who-can-create-subgroups). |
 | Edit [epic](group/epics/index.md) comments (posted by any user)                            |       |          |           | ✓          | ✓     |       |
 | Fork project into a group                                                                  |       |          |           | ✓          | ✓     |       |
-| View [Billing](../subscriptions/gitlab_com/index.md#view-gitlabcom-subscription)      |       |          |           |            | ✓     | Does not apply to subgroups |
-| View group [Usage Quotas](storage_usage_quotas.md) page                                            |       |          |           |            | ✓     | Does not apply to subgroups |
+| View [Billing](../subscriptions/gitlab_com/index.md#view-your-gitlabcom-subscription)      |       |          |           |            | ✓     | Does not apply to subgroups |
+| View group [Usage Quotas](usage_quotas.md) page                                            |       |          |           |            | ✓     | Does not apply to subgroups |
 | [Migrate group](group/import/index.md)                                                    |       |          |           |            | ✓     |       |
 | Delete group                                                                               |       |          |           |            | ✓     |       |
 | Manage [subscriptions, storage, and compute minutes](../subscriptions/gitlab_com/index.md) |       |          |           |            | ✓     |       |

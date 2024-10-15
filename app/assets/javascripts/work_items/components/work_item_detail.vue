@@ -482,7 +482,7 @@ export default {
       });
     },
     openInModal({ event, modalWorkItem, context }) {
-      if (!this.workItemsAlphaEnabled || context === LINKED_ITEMS_ANCHOR || this.isDrawer) {
+      if (!this.workItemsAlphaEnabled || context === LINKED_ITEMS_ANCHOR) {
         return;
       }
 
@@ -754,7 +754,6 @@ export default {
                 :work-item-state="workItem.state"
                 :has-children="hasChildren"
                 :work-item-author-id="workItemAuthorId"
-                :can-create-related-item="workItemLinkedItems !== undefined"
                 @deleteWorkItem="$emit('deleteWorkItem', { workItemType, workItemId: workItem.id })"
                 @toggleWorkItemConfidentiality="toggleConfidentiality"
                 @error="updateError = $event"
@@ -897,7 +896,7 @@ export default {
       </section>
     </section>
     <work-item-detail-modal
-      v-if="!isModal && !isDrawer"
+      v-if="!isModal"
       ref="modal"
       :parent-id="workItem.id"
       :work-item-id="modalWorkItemId"
