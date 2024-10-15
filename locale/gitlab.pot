@@ -202,11 +202,6 @@ msgid_plural "%d child epics"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "%d code quality issue"
-msgid_plural "%d code quality issues"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "%d comment"
 msgid_plural "%d comments"
 msgstr[0] ""
@@ -64599,16 +64594,10 @@ msgstr ""
 msgid "ciReport|Failed to load %{reportName} report"
 msgstr ""
 
-msgid "ciReport|Failed to load Code Quality report"
-msgstr ""
-
 msgid "ciReport|Fixed"
 msgstr ""
 
 msgid "ciReport|Fixed:"
-msgstr ""
-
-msgid "ciReport|Found %{issuesWithCount}"
 msgstr ""
 
 msgid "ciReport|Full report"
@@ -64643,9 +64632,6 @@ msgstr ""
 msgid "ciReport|Loading %{reportName} report"
 msgstr ""
 
-msgid "ciReport|Loading Code Quality report"
-msgstr ""
-
 msgid "ciReport|Manage licenses"
 msgstr ""
 
@@ -64653,9 +64639,6 @@ msgid "ciReport|Manually added"
 msgstr ""
 
 msgid "ciReport|New vulnerabilities are vulnerabilities that the security scan detects in the merge request that are different to existing vulnerabilities in the default branch."
-msgstr ""
-
-msgid "ciReport|No code quality issues found"
 msgstr ""
 
 msgid "ciReport|Parsing schema failed. Check the validity of your .gitlab-ci.yml content."
@@ -64697,9 +64680,6 @@ msgstr ""
 msgid "ciReport|Security scanning is loading"
 msgstr ""
 
-msgid "ciReport|Showing %{fetchedItems} of %{totalItems} items"
-msgstr ""
-
 msgid "ciReport|Solution"
 msgstr ""
 
@@ -64716,9 +64696,6 @@ msgid "ciReport|TTFB P95"
 msgstr ""
 
 msgid "ciReport|There was an error creating the merge request. Please try again."
-msgstr ""
-
-msgid "ciReport|This report contains all Code Quality issues in the source branch."
 msgstr ""
 
 msgid "ciReport|Use GitLab Duo AI to generate a merge request with a suggested solution"

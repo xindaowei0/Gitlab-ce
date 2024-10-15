@@ -69,7 +69,6 @@ RSpec/FeatureCategory:
     - 'ee/spec/frontend/fixtures/analytics/value_streams_review_stage.rb'
     - 'ee/spec/frontend/fixtures/analytics/value_streams_staging_stage.rb'
     - 'ee/spec/frontend/fixtures/analytics/value_streams_test_stage.rb'
-    - 'ee/spec/frontend/fixtures/codequality_report.rb'
     - 'ee/spec/frontend/fixtures/dast_profiles.rb'
     - 'ee/spec/frontend/fixtures/deployments.rb'
     - 'ee/spec/frontend/fixtures/dora/metrics.rb'

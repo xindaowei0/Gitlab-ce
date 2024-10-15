@@ -209,20 +209,6 @@
   box-shadow: 0 1px 5px $t-gray-a-24;
 }
 
-.codequality-report {
-  .media {
-    padding: $gl-padding;
-  }
-
-  .media-body {
-    flex-direction: row;
-  }
-
-  .report-block-container {
-    height: auto !important;
-  }
-}
-
 .progress-bar.bg-primary {
   background-color: var(--blue-500, $blue-500) !important;
 }
