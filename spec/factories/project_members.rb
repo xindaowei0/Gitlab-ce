@@ -8,6 +8,7 @@ FactoryBot.define do
     maintainer
 
     trait(:guest) { access_level { ProjectMember::GUEST } }
+    trait(:planner) { access_level { ProjectMember::PLANNER } }
     trait(:reporter) { access_level { ProjectMember::REPORTER } }
     trait(:developer) { access_level { ProjectMember::DEVELOPER } }
     trait(:maintainer) { access_level { ProjectMember::MAINTAINER } }

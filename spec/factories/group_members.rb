@@ -8,6 +8,7 @@ FactoryBot.define do
     user
 
     trait(:guest)     { access_level { GroupMember::GUEST } }
+    trait(:planner)   { access_level { GroupMember::PLANNER } }
     trait(:reporter)  { access_level { GroupMember::REPORTER } }
     trait(:developer) { access_level { GroupMember::DEVELOPER } }
     trait(:maintainer) { access_level { GroupMember::MAINTAINER } }
