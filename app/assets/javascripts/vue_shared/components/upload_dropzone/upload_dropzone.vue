@@ -1,14 +1,14 @@
 <script>
-import { GlIcon, GlLink, GlSprintf } from '@gitlab/ui';
+import { GlLink, GlSprintf, GlAnimatedUploadIcon } from '@gitlab/ui';
 import { __ } from '~/locale';
 import { VALID_DATA_TRANSFER_TYPE, VALID_IMAGE_FILE_MIMETYPE } from './constants';
 import { isValidImage } from './utils';
 
 export default {
   components: {
-    GlIcon,
     GlLink,
     GlSprintf,
+    GlAnimatedUploadIcon,
   },
   props: {
     displayAsCard: {
@@ -66,6 +66,7 @@ export default {
     return {
       dragCounter: 0,
       isDragDataValid: true,
+      animateUploadIcon: false,
     };
   },
   computed: {
@@ -162,13 +163,19 @@ export default {
         class="card upload-dropzone-card upload-dropzone-border gl-mb-0 gl-h-full gl-w-full gl-items-center gl-justify-center gl-px-5 gl-py-4"
         type="button"
         @click="openFileUpload"
+        @mouseenter="animateUploadIcon = true"
+        @mouseleave="animateUploadIcon = false"
       >
         <div
           :class="{ 'gl-flex-col': displayAsCard }"
           class="gl-flex gl-items-center gl-justify-center gl-text-center"
           data-testid="dropzone-area"
         >
-          <gl-icon name="upload" :size="iconStyles.size" :class="iconStyles.class" />
+          <gl-animated-upload-icon
+            :is-on="animateUploadIcon"
+            :size="iconStyles.size"
+            :class="iconStyles.class"
+          />
           <p class="gl-mb-0" data-testid="upload-text">
             <slot name="upload-text" :open-file-upload="openFileUpload">
               <gl-sprintf
