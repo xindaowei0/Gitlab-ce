@@ -32,7 +32,6 @@ export default {
       mlflowTrackingUrl: this.mlflowTrackingUrl,
       projectPath: this.projectPath,
       maxAllowedFileSize: this.maxAllowedFileSize,
-      markdownPreviewPath: this.markdownPreviewPath,
     };
   },
   props: {
@@ -52,10 +51,6 @@ export default {
     },
     maxAllowedFileSize: {
       type: Number,
-      required: true,
-    },
-    markdownPreviewPath: {
-      type: String,
       required: true,
     },
   },
@@ -136,7 +131,7 @@ export default {
   <div>
     <title-area>
       <template #title>
-        <div class="gl-flex gl-grow gl-items-center">
+        <div class="gl-flex-grow-1 gl-display-flex gl-align-items-center">
           <span>{{ $options.i18n.TITLE_LABEL }}</span>
           <gl-experiment-badge :help-page-url="$options.docHref" type="beta" />
         </div>

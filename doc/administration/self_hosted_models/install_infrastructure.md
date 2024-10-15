@@ -1,16 +1,16 @@
 ---
 stage: AI-Powered
 group: Custom Models
-description: Set up your self-hosted model infrastructure
+description: Setup your Self-Hosted Model Deployment infrastructure
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
-# Set up your self-hosted model infrastructure
+# Set up your self-hosted model deployment infrastructure
 
 DETAILS:
-**Tier:** For a limited time, Ultimate. On October 17, 2024, Ultimate with [GitLab Duo Enterprise](https://about.gitlab.com/gitlab-duo/#pricing).
+**Tier:** For a limited time, Premium and Ultimate. In the future, [GitLab Duo Enterprise](../../subscriptions/subscription-add-ons.md).
 **Offering:** Self-managed
-**Status:** Beta
+**Status:** Experiment
 
 > - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/12972) in GitLab 17.1 [with a flag](../../administration/feature_flags.md) named `ai_custom_model`. Disabled by default.
 
@@ -18,162 +18,157 @@ FLAG:
 The availability of this feature is controlled by a feature flag.
 For more information, see the history.
 
-By self-hosting the model, AI Gateway, and GitLab instance, there are no calls to
-external architecture, ensuring maximum levels of security.
+WARNING:
+This feature is considered [experimental](../../policy/experiment-beta-support.md) and is not intended for customer usage outside of initial design partners. We expect major changes to this feature.
 
-To set up your self-hosted model infrastructure:
+DISCLAIMER:
+This page contains information related to upcoming products, features, and functionality.
+It is important to note that the information presented is for informational purposes only.
+Please do not rely on this information for purchasing or planning purposes.
+The development, release, and timing of any products, features, or functionality may be subject to change or delay and remain at the
+sole discretion of GitLab Inc.
+
+By self-hosting the model, AI Gateway, and GitLab instance, there are no calls to external architecture, ensuring maximum levels of security.
+
+To set up your self-hosted model deployment infrastructure:
 
 1. Install the large language model (LLM) serving infrastructure.
-1. Configure your GitLab instance.
 1. Install the GitLab AI Gateway.
 
-## Install large language model serving infrastructure
+- [Installation video guide](https://youtu.be/UNmD9-sgUvw)
+- [Installation video guide (French version)](https://www.youtube.com/watch?v=aU5vnzO-MSM)
+
+## Step 1: Install LLM serving infrastructure
 
 Install one of the following GitLab-approved LLM models:
 
-<!-- vale gitlab_base.Spelling = NO -->
+- [Mistral-7B-v0.1](https://huggingface.co/mistralai/Mistral-7B-v0.1).
+- [Mixtral-8x7B-instruct](https://huggingface.co/mistralai/Mixtral-8x7B-Instruct-v0.1).
+- [Mixtral 8x22B](https://huggingface.co/mistral-community/Mixtral-8x22B-v0.1).
+- [CodeGemma 7B IT](https://huggingface.co/google/codegemma-7b-it).
+- [CodeGemma 2B](https://huggingface.co/google/codegemma-2b).
 
-| Model family | Model                                                                              | Code completion | Code generation | GitLab Duo Chat |
-|--------------|------------------------------------------------------------------------------------|-----------------|-----------------|---------|
-| Mistral      | [Codestral 22B](https://huggingface.co/mistralai/Codestral-22B-v0.1) (see [setup instructions](litellm_proxy_setup.md#example-setup-for-codestral-with-ollama))                                         | **{check-circle}** Yes               | **{check-circle}** Yes               | **{dotted-circle}** No        |
-| Mistral      | [Mistral 7B](https://huggingface.co/mistralai/Mistral-7B-v0.1)                     | **{dotted-circle}** No                | **{check-circle}** Yes               | **{check-circle}** Yes        |
-| Mistral      | [Mixtral 8x22B](https://huggingface.co/mistral-community/Mixtral-8x22B-v0.1)       | **{dotted-circle}** No                | **{check-circle}** Yes               | **{check-circle}** Yes        |
-| Mistral      | [Mixtral 8x7B](https://huggingface.co/mistralai/Mixtral-8x7B-Instruct-v0.1)        | **{dotted-circle}** No                | **{check-circle}** Yes               | **{check-circle}** Yes        |
-| Mistral      | [Mistral 7B Text](https://huggingface.co/mistralai/Mistral-7B-v0.3)                     | **{check-circle}** Yes                | **{dotted-circle}** No               |**{dotted-circle}** No        |
-| Mistral      | [Mixtral 8x22B Text](https://huggingface.co/mistralai/Mixtral-8x22B-v0.1)       | **{check-circle}** Yes                | **{dotted-circle}** No               | **{dotted-circle}** No        |
-| Mistral      | [Mixtral 8x7B Text](https://huggingface.co/mistralai/Mixtral-8x7B-v0.1)        | **{check-circle}** Yes                | **{dotted-circle}** No               | **{dotted-circle}** No        |
-| Claude 3     | [Claude 3.5 Sonnet](https://www.anthropic.com/news/claude-3-5-sonnet)        | **{check-circle}** No                | **{check-circle}** Yes               | **{check-circle}** Yes        |
+### Recommended serving architectures
 
-The following models are under evaluation, and support is limited:
+For Mistral, you should use one of the following architectures:
 
-| Model family  | Model                                                                              | Code completion | Code generation | GitLab Duo Chat |
-|---------------|---------------------------------------------------------------------|-----------------|-----------------|---------|
-| CodeGemma     | [CodeGemma 2b](https://huggingface.co/google/codegemma-2b)                         | **{check-circle}** Yes               | **{dotted-circle}** No               | **{dotted-circle}** No        |
-| CodeGemma     | [CodeGemma 7b-it](https://huggingface.co/google/codegemma-7b-it) (Instruction)     | **{dotted-circle}** No                | **{check-circle}** Yes               | **{dotted-circle}** No        |
-| CodeGemma     | [CodeGemma 7b-code](https://huggingface.co/google/codegemma-7b) (Code)             | **{check-circle}** Yes               | **{dotted-circle}** No               | **{dotted-circle}** No        |
-| CodeLlama     | [Code-Llama 13b-code](https://huggingface.co/meta-llama/CodeLlama-13b-hf)          | **{check-circle}** Yes               | **{dotted-circle}** No               | **{dotted-circle}** No        |
-| CodeLlama     | [Code-Llama 13b](https://huggingface.co/meta-llama/CodeLlama-13b-Instruct-hf)      | **{dotted-circle}** No                | **{check-circle}** Yes               | **{dotted-circle}** No        |
-| DeepSeekCoder | [DeepSeek Coder 33b Instruct](https://huggingface.co/deepseek-ai/deepseek-coder-33b-instruct)        | **{check-circle}** Yes                | **{check-circle}** Yes               | **{dotted-circle}** No        |
-| DeepSeekCoder | [DeepSeek Coder 33b Base](https://huggingface.co/deepseek-ai/deepseek-coder-33b-base)        | **{check-circle}** Yes                | **{dotted-circle}** No               | **{dotted-circle}** No        |
-| GPT  | [GPT-3.5-Turbo](https://learn.microsoft.com/en-us/azure/ai-services/openai/concepts/models?tabs=python-secure#gpt-35)        | **{check-circle}** No                | **{dotted-circle}** Yes               | **{dotted-circle}** No        |
-| GPT  | [GPT-4](https://learn.microsoft.com/en-us/azure/ai-services/openai/concepts/models?tabs=python-secure#gpt-4)        | **{check-circle}** No                | **{dotted-circle}** Yes               | **{dotted-circle}** No        |
-| GPT  | [GPT-4 Turbo](https://learn.microsoft.com/en-us/azure/ai-services/openai/concepts/models?tabs=python-secure#gpt-4)        | **{check-circle}** No                | **{dotted-circle}** Yes               | **{dotted-circle}** No        |
-| GPT  | [GPT-4o](https://learn.microsoft.com/en-us/azure/ai-services/openai/concepts/models?tabs=python-secure#gpt-4o-and-gpt-4-turbo)        | **{check-circle}** No                | **{dotted-circle}** Yes               | **{dotted-circle}** No        |
-| GPT  | [GPT-4o-mini](https://learn.microsoft.com/en-us/azure/ai-services/openai/concepts/models?tabs=python-secure#gpt-4o-and-gpt-4-turbo)        | **{check-circle}** No                | **{dotted-circle}** Yes               | **{dotted-circle}** No        |
+- [vLLM](https://docs.vllm.ai/en/stable/)
+- [TensorRT-LLM](https://docs.mistral.ai/deployment/self-deployment/overview/)
 
-<!-- vale gitlab_base.Spelling = YES -->
+## Step 2: Install the GitLab AI Gateway
 
-### Use a serving architecture
-
-To host your models, you should use:
-
-- For non-cloud on-premise deployments, [vLLM](https://docs.vllm.ai/en/stable/).
-- For cloud deployments, AWS Bedrock or Azure as a cloud providers.
-
-## Configure your GitLab instance
+### Install by using Docker
 
 Prerequisites:
 
-- Upgrade to the latest version of GitLab.
+- You must [install Docker](https://docs.docker.com/engine/install/#server).
+- Use a valid hostname accessible within your network. Do not use `localhost`.
 
-1. The GitLab instance must be able to access the AI Gateway.
+The GitLab AI Gateway Docker image contains all necessary code and dependencies in a single container.
 
-   1. Where your GitLab instance is installed, update the `/etc/gitlab/gitlab.rb` file.
+Find the GitLab official Docker image at:
 
-      ```shell
-      sudo vim /etc/gitlab/gitlab.rb
-      ```
+- [AI Gateway Docker image on Container Registry](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/container_registry/).
+- [Release process for self-hosted AI Gateway](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/blob/main/docs/release.md).
 
-   1. Add and save the following environment variables.
+WARNING:
+Docker for Windows is not officially supported. There are known issues with volume
+permissions, and potentially other unknown issues. If you are trying to run on Docker
+for Windows, see the [getting help page](https://about.gitlab.com/get-help/) for links
+to community resources (such as IRC or forums) to seek help from other users.
 
-      ```.rb
-      gitlab_rails['env'] = {
-      'GITLAB_LICENSE_MODE' => 'production',
-      'CUSTOMER_PORTAL_URL' => 'https://customers.gitlab.com',
-      'AI_GATEWAY_URL' => '<path_to_your_ai_gateway>:<port>'
-      }
-      ```
+#### Set up the volumes location
 
-   1. Run reconfigure:
-
-      ```shell
-      sudo gitlab-ctl reconfigure
-      ```
-
-## GitLab AI Gateway
-
-[Install the GitLab AI Gateway](../../install/install_ai_gateway.md).
-
-## Enable logging
-
-Prerequisites:
-
-- You must be an administrator for your self-managed instance.
-
-To enable logging and access the logs, enable the feature flag:
-
-```ruby
-Feature.enable(:expanded_ai_logging)
-```
-
-Disabling the feature flag stops logs from being written.
-
-### Logs in your GitLab installation
-
-In your instance log directory, a file called `llm.log` is populated.
-
-For more information on:
-
-- Logged events and their properties, see the [logged event documentation](../../development/ai_features/logged_events.md).
-- How to rotate, manage, export and visualize the logs in `llm.log`, see the [log system documentation](../logs/index.md).
-
-### Logs in your AI Gateway container
-
-To specify the location of logs generated by AI Gateway, run:
+Create a directory where the logs will reside on the Docker host. It can be under your user's home directory (for example
+`~/gitlab-agw`), or in a directory like `/srv/gitlab-agw`. To create that directory, run:
 
 ```shell
-docker run -e AIGW_GITLAB_URL=<your_gitlab_instance> \
- -e AIGW_GITLAB_API_URL=https://<your_gitlab_domain>/api/v4/ \
- -e AIGW_GITLAB_API_URL=https://<your_gitlab_domain>/api/v4/ \
- -e AIGW_LOGGING__TO_FILE="aigateway.log" \
- -v <your_file_path>:"aigateway.log"
- <image>
+sudo mkdir -p /srv/gitlab-agw
 ```
 
-If you do not specify a file name, logs are streamed to the output.
+If you're running Docker with a user other than `root`, ensure appropriate
+permissions have been granted to that directory.
 
-Additionally, the outputs of the AI Gateway execution can also be useful for debugging issues. To access them:
+#### Find the AI Gateway release
 
-- When using Docker:
+In a production environment, you should set your deployment to a specific
+GitLab AI Gateway release. Find the release to use in [GitLab AI Gateway releases](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/releases), for example:
 
-  ```shell
-  docker logs <container-id>
-  ```
+```shell
+docker run -p 5000:500 -e AIGW_CUSTOM_MODELS__ENABLED=true registry.gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/model-gateway:v1.4.0`
+```
 
-- When using Kubernetes:
+To set your deployment to the latest stable release, use the `latest` tag to run the latest stable release:
 
-  ```shell
-  kubectl logs <container-name>
-  ```
+```shell
+docker run -p 5000:500 -e AIGW_CUSTOM_MODELS__ENABLED=true registry.gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/model-gateway:latest`
+```
 
-To ingest these logs into the logging solution, see your logging provider documentation.
+NOTE:
+We do not yet support multi-arch image, only `linux/amd64`. If you try to run this on Apple chip, adding `--platform linux/amd64` to the `docker run` command will help.
 
-### Logs in your inference service provider
+### Install by using Docker Engine
 
-GitLab does not manage logs generated by your inference service provider. Please refer to the documentation of your inference service
-provider on how to use their logs.
+1. For the AI Gateway to access the API, it must know where the GitLab instance
+   is located. To do this, set the environment variables `AIGW_GITLAB_URL` and
+   `AIGW_GITLAB_API_URL`:
 
-### Cross-referencing logs between AI Gateway and GitLab
+   ```shell
+   AIGW_GITLAB_URL=https://<your_gitlab_domain>
+   AIGW_GITLAB_API_URL=https://<your_gitlab_domain>/api/v4/
+   ```
 
-The property `correlation_id` is assigned to every request and is carried across different components that respond to a
-request. For more information, see the [documentation on finding logs with a correlation ID](../logs/tracing_correlation_id.md).
+1. For the GitLab instance to know where AI Gateway is located so it can access
+   the gateway, set the environment variable `AI_GATEWAY_URL` inside your GitLab
+   instance environment variables:
 
-Correlation ID is not available in your model provider logs.
+   ```shell
+   AI_GATEWAY_URL=https://<your_ai_gitlab_domain>
+   ```
 
-## Troubleshooting
+1. After you've set up the environment variables, run the image. For example:
 
-First, run the [debugging scripts](troubleshooting.md#use-debugging-scripts) to
-verify your self-hosted model setup.
+   ```shell
+   docker run -p 5000:500 -e AIGW_CUSTOM_MODELS__ENABLED=true registry.gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/model-gateway:latest
+   ```
 
-For more information on other actions to take, see the
-[troubleshooting documentation](troubleshooting.md).
+   This command downloads and starts a AI Gateway container, and
+   [publishes ports](https://docs.docker.com/network/#published-ports) needed to
+   access SSH, HTTP and HTTPS.
+
+1. Track the initialization process:
+
+   ```shell
+   sudo docker logs -f gitlab-aigw
+   ```
+
+After starting the container, visit `gitlab-aigw.example.com`. It might take
+a while before the Docker container starts to respond to queries.
+
+## Upgrade the AI Gateway
+
+To upgrade the AI Gateway, download the newest Docker image tag.
+
+1. Stop the running container:
+
+   ```shell
+   sudo docker stop gitlab-aigw
+   ```
+
+1. Remove the existing container:
+
+   ```shell
+   sudo docker rm gitlab-aigw
+   ```
+
+1. Pull the new image:
+
+   ```shell
+   docker run -p 5000:500 -e AIGW_CUSTOM_MODELS__ENABLED=true registry.gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/model-gateway:latest
+   ```
+
+1. Ensure that the environment variables are all set correctly
+
+## Alternative installation methods
+
+For information on alternative ways to install the AI Gateway, see [issue 463773](https://gitlab.com/gitlab-org/gitlab/-/issues/463773).

@@ -175,6 +175,12 @@ class Projects::BlobController < Projects::ApplicationController
     render_404
   end
 
+  def rectify_renamed_default_branch!
+    @commit ||= @repository.commit(@ref)
+
+    super
+  end
+
   # rubocop: disable CodeReuse/ActiveRecord
   def after_edit_path
     from_merge_request = MergeRequestsFinder.new(current_user, project_id: @project.id).find_by(iid: params[:from_merge_request_iid])
@@ -214,7 +220,7 @@ class Projects::BlobController < Projects::ApplicationController
   end
 
   def fetch_file_path
-    file_params = params.permit(:file, :file_name, :file_path)
+    file_params = params.permit(:file, :file_name)
 
     if action_name.to_s == 'create'
       file_name = file_params[:file].present? ? file_params[:file].original_filename : file_params[:file_name]
