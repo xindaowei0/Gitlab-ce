@@ -45,6 +45,9 @@ export default {
     currentGroupVisibility: {
       default: '',
     },
+    markedForDeletion: {
+      default: false,
+    },
   },
   props: {
     parentGroup: {
@@ -247,7 +250,7 @@ export default {
             </span>
           </div>
         </div>
-        <div v-if="group.pendingRemoval">
+        <div v-if="group.pendingRemoval || parentGroup.pendingRemoval || markedForDeletion">
           <gl-badge variant="warning">{{ __('Pending deletion') }}</gl-badge>
         </div>
         <div v-else-if="group.archived">

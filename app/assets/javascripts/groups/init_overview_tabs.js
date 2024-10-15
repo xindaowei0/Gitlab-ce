@@ -55,6 +55,7 @@ export const initGroupOverviewTabs = () => {
     sharedProjectsEndpoint,
     inactiveProjectsEndpoint,
     initialSort,
+    markedForDeletion,
   } = el.dataset;
 
   return new Vue({
@@ -78,6 +79,7 @@ export const initGroupOverviewTabs = () => {
         [ACTIVE_TAB_INACTIVE]: inactiveProjectsEndpoint,
       },
       initialSort,
+      markedForDeletion: parseBoolean(markedForDeletion),
     },
     render(createElement) {
       return createElement(OverviewTabs);

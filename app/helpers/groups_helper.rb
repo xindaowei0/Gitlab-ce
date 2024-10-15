@@ -220,7 +220,8 @@ module GroupsHelper
       empty_search_illustration: image_path('illustrations/empty-state/empty-search-md.svg'),
       render_empty_state: 'true',
       can_create_subgroups: can?(current_user, :create_subgroup, group).to_s,
-      can_create_projects: can?(current_user, :create_projects, group).to_s
+      can_create_projects: can?(current_user, :create_projects, group).to_s,
+      marked_for_deletion: @group&.self_or_ancestor_marked_for_deletion ? 'true' : 'false'
     }
   end
 
