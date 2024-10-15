@@ -2571,7 +2571,7 @@ class Project < ApplicationRecord
       break unless pages_enabled?
 
       variables.append(key: 'CI_PAGES_DOMAIN', value: Gitlab.config.pages.host)
-      variables.append(key: 'CI_PAGES_URL', value: Gitlab::Pages::UrlBuilder.new(self).pages_url(with_unique_domain: true))
+      variables.append(key: 'CI_PAGES_URL', value: pages_base_url)
     end
   end
 
@@ -3411,6 +3411,10 @@ class Project < ApplicationRecord
 
   def refresh_lfs_file_locks_changed_epoch
     refresh_epoch_cache(lfs_file_locks_changed_epoch_cache_key)
+  end
+
+  def pages_base_url
+    Gitlab::Pages::UrlBuilder.new(self).pages_url(with_unique_domain: true)
   end
 
   private
