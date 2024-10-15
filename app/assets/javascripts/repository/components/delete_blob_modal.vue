@@ -4,10 +4,10 @@ import {
   GlFormGroup,
   GlFormInput,
   GlFormTextarea,
-  GlToggle,
   GlForm,
   GlSprintf,
   GlLink,
+  GlFormCheckbox,
 } from '@gitlab/ui';
 import csrf from '~/lib/utils/csrf';
 import { __, s__ } from '~/locale';
@@ -36,10 +36,10 @@ export default {
     GlFormGroup,
     GlFormInput,
     GlFormTextarea,
-    GlToggle,
     GlForm,
     GlSprintf,
     GlLink,
+    GlFormCheckbox,
   },
   i18n: {
     LFS_WARNING_TITLE: __("The file you're about to delete is tracked by LFS"),
@@ -302,12 +302,9 @@ export default {
               required
             />
           </gl-form-group>
-          <gl-toggle
-            v-if="showCreateNewMrToggle"
-            v-model="createNewMr"
-            :disabled="loading"
-            :label="$options.i18n.TOGGLE_CREATE_MR_LABEL"
-          />
+          <gl-form-checkbox v-if="showCreateNewMrToggle" v-model="createNewMr" :disabled="loading">
+            {{ $options.i18n.TOGGLE_CREATE_MR_LABEL }}
+          </gl-form-checkbox>
         </template>
       </gl-form>
     </div>

@@ -1,4 +1,11 @@
-import { GlFormTextarea, GlModal, GlFormInput, GlToggle, GlForm, GlSprintf } from '@gitlab/ui';
+import {
+  GlFormTextarea,
+  GlModal,
+  GlFormInput,
+  GlFormCheckbox,
+  GlForm,
+  GlSprintf,
+} from '@gitlab/ui';
 import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
@@ -113,15 +120,23 @@ describe('DeleteBlobModal', () => {
     });
 
     it.each`
-      component         | defaultValue                  | canPushCode | targetBranch                 | originalBranch                 | exist
-      ${GlFormTextarea} | ${initialProps.commitMessage} | ${true}     | ${initialProps.targetBranch} | ${initialProps.originalBranch} | ${true}
-      ${GlFormInput}    | ${initialProps.targetBranch}  | ${true}     | ${initialProps.targetBranch} | ${initialProps.originalBranch} | ${true}
-      ${GlFormInput}    | ${undefined}                  | ${false}    | ${initialProps.targetBranch} | ${initialProps.originalBranch} | ${false}
-      ${GlToggle}       | ${'true'}                     | ${true}     | ${initialProps.targetBranch} | ${initialProps.originalBranch} | ${true}
-      ${GlToggle}       | ${undefined}                  | ${true}     | ${'same-branch'}             | ${'same-branch'}               | ${false}
+      component         | defaultValue                  | canPushCode | targetBranch                 | originalBranch                 | exist    | attributes
+      ${GlFormTextarea} | ${initialProps.commitMessage} | ${true}     | ${initialProps.targetBranch} | ${initialProps.originalBranch} | ${true}  | ${'value'}
+      ${GlFormInput}    | ${initialProps.targetBranch}  | ${true}     | ${initialProps.targetBranch} | ${initialProps.originalBranch} | ${true}  | ${'value'}
+      ${GlFormInput}    | ${undefined}                  | ${false}    | ${initialProps.targetBranch} | ${initialProps.originalBranch} | ${false} | ${'value'}
+      ${GlFormCheckbox} | ${'true'}                     | ${true}     | ${initialProps.targetBranch} | ${initialProps.originalBranch} | ${true}  | ${'checked'}
+      ${GlFormCheckbox} | ${undefined}                  | ${true}     | ${'same-branch'}             | ${'same-branch'}               | ${false} | ${'checked'}
     `(
       'has the correct form fields',
-      ({ component, defaultValue, canPushCode, targetBranch, originalBranch, exist }) => {
+      ({
+        component,
+        defaultValue,
+        canPushCode,
+        targetBranch,
+        originalBranch,
+        exist,
+        attributes,
+      }) => {
         createComponent({
           canPushCode,
           targetBranch,
@@ -135,7 +150,7 @@ describe('DeleteBlobModal', () => {
         }
 
         expect(formField.exists()).toBe(true);
-        expect(formField.attributes('value')).toBe(defaultValue);
+        expect(formField.attributes(attributes)).toBe(defaultValue);
       },
     );
 
