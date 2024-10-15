@@ -481,7 +481,8 @@ function define_trigger_branch_in_build_env() {
 
 function log_disk_usage() {
   local exit_on_low_space="${1:-false}"
-  local space_threshold_gb=2 # 2GB
+  local space_threshold_gb=2000
+  # local space_threshold_gb=2 # 2GB
 
   available_space=$(df -h | awk 'NR==2 {print $4}') # value at the 2nd row 4th column of the df -h output
 
@@ -510,6 +511,7 @@ function log_disk_usage() {
       echo "This job requires ${space_threshold_gb}G free disk space, but the runner only has ${available_space}."
       echo "Exiting now in anticipation of a 'no space left on device' error."
       echo "If this problem persists, please contact #g_hosted_runners team."
+      echo "NOTE: This job will be retried automatically."
       echo "********************************************************************"
       exit 111
     fi
