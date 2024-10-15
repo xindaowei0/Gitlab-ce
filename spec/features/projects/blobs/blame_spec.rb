@@ -35,7 +35,7 @@ RSpec.describe 'File blame', :js, feature_category: :source_code_management do
   it 'displays the blame page without pagination' do
     visit_blob_blame(path)
 
-    within_testid 'blob-content-holder' do
+    within '[data-testid="blob-content-holder"]' do
       expect(page).to have_css('.blame-commit')
       expect(page).not_to have_css('.gl-pagination')
       expect(page).not_to have_link _('Show full blame')
@@ -50,14 +50,14 @@ RSpec.describe 'File blame', :js, feature_category: :source_code_management do
     it 'displays two first lines of the file with pagination' do
       visit_blob_blame(path)
 
-      within_testid 'blob-content-holder' do
+      within '[data-testid="blob-content-holder"]' do
         expect(page).to have_css('.blame-commit')
         expect(page).to have_css('.gl-pagination')
         expect(page).to have_link _('Show full blame')
 
         expect(page).to have_css('#L1')
         expect(page).not_to have_css('#L3')
-        expect(find('[data-testid="kaminari-pagination-item"].active')).to have_text('1')
+        expect(find('.page-link.active')).to have_text('1')
       end
     end
 
@@ -65,22 +65,22 @@ RSpec.describe 'File blame', :js, feature_category: :source_code_management do
       before do
         visit_blob_blame(path)
 
-        find_by_testid('kaminari-pagination-next').click
+        find('.js-next-button').click
       end
 
       it 'displays next two lines of the file with pagination' do
-        within_testid 'blob-content-holder' do
+        within '[data-testid="blob-content-holder"]' do
           expect(page).not_to have_css('#L1')
           expect(page).to have_css('#L3')
-          expect(find('[data-testid="kaminari-pagination-item"].active')).to have_text('2')
+          expect(find('.page-link.active')).to have_text('2')
         end
       end
 
       it 'correctly redirects to the prior blame page' do
-        within_testid 'blob-content-holder' do
+        within '[data-testid="blob-content-holder"]' do
           find('.version-link').click
 
-          expect(find('[data-testid="kaminari-pagination-item"].active')).to have_text('2')
+          expect(find('.page-link.active')).to have_text('2')
         end
       end
     end
@@ -93,7 +93,7 @@ RSpec.describe 'File blame', :js, feature_category: :source_code_management do
         end
 
         it 'displays the blame page without pagination' do
-          within_testid 'blob-content-holder' do
+          within '[data-testid="blob-content-holder"]' do
             expect(page).to have_css('#L1')
             expect(page).to have_css('#L667')
             expect(page).not_to have_css('.gl-pagination')
@@ -115,6 +115,22 @@ RSpec.describe 'File blame', :js, feature_category: :source_code_management do
         expect(page).to have_text('Loading full blame...')
       end
     end
+
+    context 'when feature flag disabled' do
+      before do
+        stub_feature_flags(blame_page_pagination: false)
+      end
+
+      it 'displays the blame page without pagination' do
+        visit_blob_blame(path)
+
+        within '[data-testid="blob-content-holder"]' do
+          expect(page).to have_css('.blame-commit')
+          expect(page).not_to have_css('.gl-pagination')
+          expect(page).not_to have_link _('Show full blame')
+        end
+      end
+    end
   end
 
   context 'when blob length is over global max page limit' do
@@ -127,13 +143,13 @@ RSpec.describe 'File blame', :js, feature_category: :source_code_management do
     it 'displays two hundred lines of the file with pagination' do
       visit_blob_blame(path)
 
-      within_testid 'blob-content-holder' do
+      within '[data-testid="blob-content-holder"]' do
         expect(page).to have_css('.blame-commit')
         expect(page).to have_css('.gl-pagination')
 
         expect(page).to have_css('#L1')
         expect(page).not_to have_css('#L201')
-        expect(find('[data-testid="kaminari-pagination-item"].active')).to have_text('1')
+        expect(find('.page-link.active')).to have_text('1')
       end
     end
 
@@ -143,12 +159,12 @@ RSpec.describe 'File blame', :js, feature_category: :source_code_management do
       end
 
       it 'displays next two hundred lines of the file with pagination' do
-        within_testid 'blob-content-holder' do
-          find_by_testid('kaminari-pagination-next').click
+        within '[data-testid="blob-content-holder"]' do
+          find('.js-next-button').click
 
           expect(page).not_to have_css('#L1')
           expect(page).to have_css('#L201')
-          expect(find('[data-testid="kaminari-pagination-item"].active')).to have_text('2')
+          expect(find('.page-link.active')).to have_text('2')
         end
       end
     end

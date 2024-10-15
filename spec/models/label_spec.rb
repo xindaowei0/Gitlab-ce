@@ -19,10 +19,33 @@ RSpec.describe Label, feature_category: :team_planning do
     it { is_expected.to have_many(:priorities).class_name('LabelPriority') }
   end
 
-  it_behaves_like 'BaseLabel'
-
   describe 'validation' do
     it { is_expected.to validate_uniqueness_of(:title).scoped_to([:group_id, :project_id]) }
+
+    it 'validates color code' do
+      is_expected.not_to allow_value('G-ITLAB').for(:color)
+      is_expected.not_to allow_value('AABBCC').for(:color)
+      is_expected.not_to allow_value('#AABBCCEE').for(:color)
+      is_expected.not_to allow_value('GGHHII').for(:color)
+      is_expected.not_to allow_value('#').for(:color)
+      is_expected.not_to allow_value('').for(:color)
+
+      is_expected.to allow_value('#AABBCC').for(:color)
+      is_expected.to allow_value('#abcdef').for(:color)
+    end
+
+    it 'validates title' do
+      is_expected.not_to allow_value('G,ITLAB').for(:title)
+      is_expected.not_to allow_value('').for(:title)
+      is_expected.not_to allow_value('s' * 256).for(:title)
+
+      is_expected.to allow_value('GITLAB').for(:title)
+      is_expected.to allow_value('gitlab').for(:title)
+      is_expected.to allow_value('G?ITLAB').for(:title)
+      is_expected.to allow_value('G&ITLAB').for(:title)
+      is_expected.to allow_value("customer's request").for(:title)
+      is_expected.to allow_value('s' * 255).for(:title)
+    end
 
     describe 'description length' do
       let(:invalid_description) { 'x' * (::Label::DESCRIPTION_LENGTH_MAX + 1) }
@@ -185,20 +208,6 @@ RSpec.describe Label, feature_category: :team_planning do
   end
 
   describe 'scopes' do
-    describe '.on_board' do
-      let(:board) { create(:board, project: project) }
-      let!(:list1) { create(:list, board: board, label: development) }
-      let!(:list2) { create(:list, board: board, label: testing) }
-
-      let!(:development) { create(:label, project: project, name: 'Development') }
-      let!(:testing) { create(:label, project: project, name: 'Testing') }
-      let!(:regression) { create(:label, project: project, name: 'Regression') }
-
-      it 'returns only the board labels' do
-        expect(described_class.on_board(board.id)).to match_array([development, testing])
-      end
-    end
-
     describe '.with_lock_on_merge' do
       let(:label) { create(:label, project: project, name: 'Label') }
       let(:label_locked) { create(:label, project: project, name: 'Label locked', lock_on_merge: true) }
@@ -229,38 +238,53 @@ RSpec.describe Label, feature_category: :team_planning do
     end
   end
 
-  describe '#hook_attrs' do
-    let_it_be(:label) { build_stubbed(:label) }
+  describe '#color' do
+    it 'strips color' do
+      label = described_class.new(color: '   #abcdef   ')
+      label.valid?
 
-    subject(:attrs) { label.hook_attrs }
-
-    it 'has the expected attributes' do
-      is_expected.to match(
-        {
-          id: label.id,
-          title: label.title,
-          color: label.color,
-          project_id: label.project.id,
-          created_at: be_like_time(label.created_at),
-          updated_at: be_like_time(label.updated_at),
-          template: label.template,
-          description: label.description,
-          type: label.type,
-          group_id: nil
-        }
-      )
+      expect(label.color).to be_color('#abcdef')
     end
 
-    context 'when label has a group' do
-      let_it_be(:group) { build_stubbed(:group) }
+    it 'uses default color if color is missing' do
+      label = described_class.new(color: nil)
 
-      before do
-        label.group_id = group.id
-      end
+      expect(label.color).to be_color(Label::DEFAULT_COLOR)
+    end
+  end
 
-      it 'has the group ID' do
-        is_expected.to include(group_id: group.id)
-      end
+  describe '#text_color' do
+    it 'uses default color if color is missing' do
+      label = described_class.new(color: nil)
+
+      expect(label.text_color).to eq(Label::DEFAULT_COLOR.contrast)
+    end
+  end
+
+  describe '#title' do
+    it 'sanitizes title' do
+      label = described_class.new(title: '<b>foo & bar?</b>')
+      expect(label.title).to eq('foo & bar?')
+    end
+
+    it 'strips title' do
+      label = described_class.new(title: '   label   ')
+      label.valid?
+
+      expect(label.title).to eq('label')
+    end
+  end
+
+  describe '#description' do
+    it 'sanitizes description' do
+      label = described_class.new(description: '<b>foo & bar?</b>')
+      expect(label.description).to eq('foo & bar?')
+    end
+
+    it 'accepts an empty string' do
+      label = described_class.new(title: 'foo', description: 'bar')
+      label.update!(description: '')
+      expect(label.description).to eq('')
     end
   end
 
@@ -320,6 +344,22 @@ RSpec.describe Label, feature_category: :team_planning do
     end
   end
 
+  describe '.search' do
+    let(:label) { create(:label, title: 'bug', description: 'incorrect behavior') }
+
+    it 'returns labels with a partially matching title' do
+      expect(described_class.search(label.title[0..2])).to eq([label])
+    end
+
+    it 'returns labels with a partially matching description' do
+      expect(described_class.search(label.description[0..5])).to eq([label])
+    end
+
+    it 'returns nothing' do
+      expect(described_class.search('feature')).to be_empty
+    end
+  end
+
   describe '.subscribed_by' do
     let!(:user)   { create(:user) }
     let!(:label)  { create(:label) }
@@ -360,17 +400,6 @@ RSpec.describe Label, feature_category: :team_planning do
       top_labels = described_class.top_labels_by_target(merge_requests)
 
       expect(top_labels).to match_array([popular_label])
-    end
-  end
-
-  describe '.sorted_by_similarity_desc' do
-    context 'when sorted by similarity' do
-      it 'returns most relevant labels first' do
-        label1 = create(:label, title: 'exact')
-        label2 = create(:label, title: 'less exact')
-        label3 = create(:label, title: 'other', description: 'mentions exact')
-        expect(described_class.sorted_by_similarity_desc('exact')).to eq([label1, label2, label3])
-      end
     end
   end
 

@@ -6,14 +6,14 @@ RSpec.describe API::Issues, feature_category: :team_planning do
   using RSpec::Parameterized::TableSyntax
 
   let_it_be(:user) { create(:user) }
-  let_it_be(:project, reload: true) { create(:project, :public, :repository, creator_id: user.id, namespace: user.namespace, reporters: user) }
+  let_it_be(:project, reload: true) { create(:project, :public, :repository, creator_id: user.id, namespace: user.namespace) }
   let_it_be(:private_mrs_project) do
-    create(:project, :public, :repository, creator_id: user.id, namespace: user.namespace, merge_requests_access_level: ProjectFeature::PRIVATE, reporters: user)
+    create(:project, :public, :repository, creator_id: user.id, namespace: user.namespace, merge_requests_access_level: ProjectFeature::PRIVATE)
   end
 
   let_it_be(:user2) { create(:user) }
   let_it_be(:non_member) { create(:user) }
-  let_it_be(:guest)       { create(:user, guest_of: [project, private_mrs_project]) }
+  let_it_be(:guest)       { create(:user) }
   let_it_be(:author)      { create(:author) }
   let_it_be(:assignee)    { create(:assignee) }
   let_it_be(:admin) { create(:user, :admin) }
@@ -23,43 +23,37 @@ RSpec.describe API::Issues, feature_category: :team_planning do
   let_it_be(:objective) { create(:issue, :objective, author: user, project: project) }
 
   let_it_be(:closed_issue) do
-    create(
-      :closed_issue,
-      author: user,
-      assignees: [user],
-      project: project,
-      state: :closed,
-      milestone: milestone,
-      created_at: generate(:past_time),
-      updated_at: 3.hours.ago,
-      closed_at: 1.hour.ago
-    )
+    create :closed_issue,
+           author: user,
+           assignees: [user],
+           project: project,
+           state: :closed,
+           milestone: milestone,
+           created_at: generate(:past_time),
+           updated_at: 3.hours.ago,
+           closed_at: 1.hour.ago
   end
 
   let_it_be(:confidential_issue) do
-    create(
-      :issue,
-      :confidential,
-      project: project,
-      author: author,
-      assignees: [assignee],
-      created_at: generate(:past_time),
-      updated_at: 2.hours.ago
-    )
+    create :issue,
+           :confidential,
+           project: project,
+           author: author,
+           assignees: [assignee],
+           created_at: generate(:past_time),
+           updated_at: 2.hours.ago
   end
 
   let_it_be(:issue) do
-    create(
-      :issue,
-      author: user,
-      assignees: [user],
-      project: project,
-      milestone: milestone,
-      created_at: generate(:past_time),
-      updated_at: 1.hour.ago,
-      title: 'foo',
-      description: 'bar'
-    )
+    create :issue,
+           author: user,
+           assignees: [user],
+           project: project,
+           milestone: milestone,
+           created_at: generate(:past_time),
+           updated_at: 1.hour.ago,
+           title: 'foo',
+           description: 'bar'
   end
 
   let_it_be(:label) do
@@ -71,6 +65,13 @@ RSpec.describe API::Issues, feature_category: :team_planning do
 
   let(:no_milestone_title) { 'None' }
   let(:any_milestone_title) { 'Any' }
+
+  before_all do
+    project.add_reporter(user)
+    project.add_guest(guest)
+    private_mrs_project.add_reporter(user)
+    private_mrs_project.add_guest(guest)
+  end
 
   before do
     stub_licensed_features(multiple_issue_assignees: false, issue_weights: false)
@@ -582,7 +583,6 @@ RSpec.describe API::Issues, feature_category: :team_planning do
             create(:label_link, label: label_b, target: issue)
             create(:label_link, label: label_c, target: issue)
           end
-
           it 'tests N+1' do
             control = ActiveRecord::QueryRecorder.new do
               get api('/issues', user), params: { labels: [label.title, label_b.title, label_c.title] }
@@ -846,17 +846,15 @@ RSpec.describe API::Issues, feature_category: :team_planning do
 
         context 'with 2 issues with same created_at' do
           let!(:closed_issue2) do
-            create(
-              :closed_issue,
-              author: user,
-              assignees: [user],
-              project: project,
-              milestone: milestone,
-              created_at: closed_issue.created_at,
-              updated_at: 1.hour.ago,
-              title: 'foo',
-              description: 'bar'
-            )
+            create :closed_issue,
+                   author: user,
+                   assignees: [user],
+                   project: project,
+                   milestone: milestone,
+                   created_at: closed_issue.created_at,
+                   updated_at: 1.hour.ago,
+                   title: 'foo',
+                   description: 'bar'
           end
 
           it 'page breaks first page correctly' do
@@ -1069,56 +1067,26 @@ RSpec.describe API::Issues, feature_category: :team_planning do
 
     context "when returns issue merge_requests_count for different access levels" do
       let!(:merge_request1) do
-        create(
-          :merge_request,
-          :simple,
-          author: user,
-          source_project: private_mrs_project,
-          target_project: private_mrs_project,
-          description: "closes #{issue.to_reference(private_mrs_project)}"
-        )
+        create(:merge_request,
+               :simple,
+               author: user,
+               source_project: private_mrs_project,
+               target_project: private_mrs_project,
+               description: "closes #{issue.to_reference(private_mrs_project)}")
       end
 
       let!(:merge_request2) do
-        create(
-          :merge_request,
-          :simple,
-          author: user,
-          source_project: project,
-          target_project: project,
-          description: "closes #{issue.to_reference}"
-        )
+        create(:merge_request,
+               :simple,
+               author: user,
+               source_project: project,
+               target_project: project,
+               description: "closes #{issue.to_reference}")
       end
 
       it_behaves_like 'accessible merge requests count' do
         let(:api_url) { "/issues" }
         let(:target_issue) { issue }
-      end
-    end
-
-    context 'when authenticated with a token that has the ai_workflows scope' do
-      let(:oauth_token) { create(:oauth_access_token, user: user, scopes: [:ai_workflows]) }
-
-      subject(:get_issues) { get api('/issues', oauth_access_token: oauth_token) }
-
-      it 'is successful' do
-        get_issues
-
-        expect(response).to have_gitlab_http_status(:ok)
-      end
-    end
-  end
-
-  describe 'GET /projects/:id/issues' do
-    context 'when authenticated with a token that has the ai_workflows scope' do
-      let(:oauth_token) { create(:oauth_access_token, user: user, scopes: [:ai_workflows]) }
-
-      subject(:get_project_issues) { get api("/projects/#{project.id}/issues", oauth_access_token: oauth_token) }
-
-      it 'is successful' do
-        get_project_issues
-
-        expect(response).to have_gitlab_http_status(:ok)
       end
     end
   end
@@ -1198,18 +1166,6 @@ RSpec.describe API::Issues, feature_category: :team_planning do
         expect(json_response['message']).to eq('some error')
       end
     end
-
-    context 'when authenticated with a token that has the ai_workflows scope' do
-      let(:oauth_token) { create(:oauth_access_token, user: user, scopes: [:ai_workflows]) }
-
-      subject(:create_issue) { post api("/projects/#{project.id}/issues", oauth_access_token: oauth_token), params: { title: 'new issue' } }
-
-      it 'is successful' do
-        create_issue
-
-        expect(response).to have_gitlab_http_status(:created)
-      end
-    end
   end
 
   describe 'PUT /projects/:id/issues/:issue_iid' do
@@ -1255,18 +1211,6 @@ RSpec.describe API::Issues, feature_category: :team_planning do
         put api("/projects/#{project.id}/issues/#{issue.iid}", user), params: { issue_type: 'incident' }
 
         expect(issue.reload.work_item_type.incident?).to be(true)
-      end
-    end
-
-    context 'when authenticated with a token that has the ai_workflows scope' do
-      let(:oauth_token) { create(:oauth_access_token, user: user, scopes: [:ai_workflows]) }
-
-      subject(:update_issue) { put api("/projects/#{project.id}/issues/#{issue.iid}", oauth_access_token: oauth_token), params: { title: 'updated issue' } }
-
-      it 'is successful' do
-        update_issue
-
-        expect(response).to have_gitlab_http_status(:ok)
       end
     end
   end

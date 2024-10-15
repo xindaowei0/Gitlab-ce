@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Ci::UnlockPipelineService, :unlock_pipelines, :clean_gitlab_redis_shared_state, feature_category: :job_artifacts do
+RSpec.describe Ci::UnlockPipelineService, :unlock_pipelines, :clean_gitlab_redis_shared_state, feature_category: :build_artifacts do
   describe '#execute', :aggregate_failures do
     let(:service) { described_class.new(pipeline) }
 
@@ -115,9 +115,7 @@ RSpec.describe Ci::UnlockPipelineService, :unlock_pipelines, :clean_gitlab_redis
           before do
             mock_relation = instance_double('Ci::JobArtifact::ActiveRecord_Relation')
             allow(Ci::JobArtifact).to receive(:where).and_call_original
-            allow(Ci::JobArtifact).to receive(:where)
-                                        .with(id: [last_artifact.id], partition_id: last_artifact.partition_id)
-                                        .and_return(mock_relation)
+            allow(Ci::JobArtifact).to receive(:where).with(id: [last_artifact.id]).and_return(mock_relation)
             allow(mock_relation).to receive(:update_all).and_raise('An error')
           end
 

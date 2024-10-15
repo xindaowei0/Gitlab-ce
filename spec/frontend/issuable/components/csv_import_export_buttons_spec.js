@@ -11,7 +11,7 @@ describe('CsvImportExportButtons', () => {
   const exportCsvPath = '/gitlab-org/gitlab-test/-/issues/export_csv';
   const issuableCount = 10;
 
-  function createComponent(injectedProperties = {}, props = {}) {
+  function createComponent(injectedProperties = {}) {
     glModalDirective = jest.fn();
     return mountExtended(CsvImportExportButtons, {
       directives: {
@@ -28,7 +28,6 @@ describe('CsvImportExportButtons', () => {
       propsData: {
         exportCsvPath,
         issuableCount,
-        ...props,
       },
     });
   }

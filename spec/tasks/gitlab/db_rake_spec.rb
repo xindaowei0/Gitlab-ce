@@ -376,6 +376,14 @@ RSpec.describe 'gitlab:db namespace rake task', :silence_stdout, feature_categor
         run_rake_task('gitlab:db:configure')
       end
 
+      it 'does not run clickhouse migrations if feature flag is disabled' do
+        stub_feature_flags(run_clickhouse_migrations_automatically: false)
+
+        expect(Rake::Task['gitlab:clickhouse:migrate']).not_to receive(:invoke)
+
+        run_rake_task('gitlab:db:configure')
+      end
+
       it 'does not fail if clickhouse is not configured' do
         allow(::ClickHouse::Client).to receive(:configuration).and_return(::ClickHouse::Client::Configuration.new)
 
@@ -404,23 +412,19 @@ RSpec.describe 'gitlab:db namespace rake task', :silence_stdout, feature_categor
       ]
     end
 
+    let(:rake_output) do
+      <<~MSG
+        index_statement_1
+        index_statement_2
+      MSG
+    end
+
     before do
       allow(Gitlab::Schema::Validation::Runner).to receive(:new).and_return(runner)
     end
 
-    it 'prints the inconsistency message along with the log info' do
-      expected_messages = [
-        'index_statement_1',
-        'index_statement_2',
-        'This task is a diagnostic tool to be used under the guidance of GitLab Support. You should not use the task for routine checks as database inconsistencies might be expected.'
-      ]
-
-      expect { run_rake_task('gitlab:db:schema_checker:run') }
-        .to output { |output|
-          expected_messages.each do |message|
-            expect(output).to include(message)
-          end
-        }.to_stdout
+    it 'prints the inconsistency message' do
+      expect { run_rake_task('gitlab:db:schema_checker:run') }.to output(rake_output).to_stdout
     end
   end
 

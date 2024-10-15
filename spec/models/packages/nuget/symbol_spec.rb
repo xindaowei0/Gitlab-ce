@@ -11,7 +11,6 @@ RSpec.describe Packages::Nuget::Symbol, type: :model, feature_category: :package
 
   describe 'relationships' do
     it { is_expected.to belong_to(:package).inverse_of(:nuget_symbols) }
-    it { is_expected.to belong_to(:project) }
   end
 
   describe 'validations' do
@@ -26,7 +25,6 @@ RSpec.describe Packages::Nuget::Symbol, type: :model, feature_category: :package
 
   describe 'delegations' do
     it { is_expected.to delegate_method(:project_id).to(:package) }
-    it { is_expected.to delegate_method(:project).to(:package) }
   end
 
   describe 'scopes' do

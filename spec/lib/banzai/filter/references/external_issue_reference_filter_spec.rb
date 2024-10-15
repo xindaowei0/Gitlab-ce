@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Banzai::Filter::References::ExternalIssueReferenceFilter, feature_category: :markdown do
+RSpec.describe Banzai::Filter::References::ExternalIssueReferenceFilter, feature_category: :team_planning do
   include FilterSpecHelper
 
   let_it_be_with_refind(:project) { create(:project) }
@@ -114,11 +114,6 @@ RSpec.describe Banzai::Filter::References::ExternalIssueReferenceFilter, feature
         # Links must be the same
         expect(cached[:output].css('a').first[:href]).to eq(not_cached[:output].css('a').first[:href])
       end
-    end
-
-    it_behaves_like 'limits the number of filtered items' do
-      let(:text) { "#{reference} #{reference} #{reference}" }
-      let(:ends_with) { "</a> #{reference}" }
     end
   end
 
@@ -324,23 +319,6 @@ RSpec.describe Banzai::Filter::References::ExternalIssueReferenceFilter, feature
 
     context "bug keyword" do
       let(:issue) { ExternalIssue.new("bug 123", project) }
-      let(:reference) { issue.to_reference }
-
-      it_behaves_like "external issue tracker"
-    end
-  end
-
-  context "phorge project" do
-    before_all do
-      create(:phorge_integration, project: project)
-    end
-
-    before do
-      project.update!(issues_enabled: false)
-    end
-
-    context "with right markdown" do
-      let(:issue) { ExternalIssue.new("T123", project) }
       let(:reference) { issue.to_reference }
 
       it_behaves_like "external issue tracker"

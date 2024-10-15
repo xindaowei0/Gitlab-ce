@@ -1,19 +1,29 @@
 <script>
 import { createAlert, VARIANT_SUCCESS } from '~/alert';
-import { visitUrl } from '~/lib/utils/url_utility';
+import { visitUrl, setUrlParams } from '~/lib/utils/url_utility';
 import { s__ } from '~/locale';
-import { InternalEvents } from '~/tracking';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
+import RegistrationCompatibilityAlert from '~/ci/runner/components/registration/registration_compatibility_alert.vue';
+import RunnerPlatformsRadioGroup from '~/ci/runner/components/runner_platforms_radio_group.vue';
+import RunnerCloudConnectionForm from '~/ci/runner/components/runner_cloud_connection_form.vue';
 import RunnerCreateForm from '~/ci/runner/components/runner_create_form.vue';
-import { DEFAULT_PLATFORM, GROUP_TYPE } from '../constants';
+import {
+  DEFAULT_PLATFORM,
+  GOOGLE_CLOUD_PLATFORM,
+  GROUP_TYPE,
+  PARAM_KEY_PLATFORM,
+} from '../constants';
 import { saveAlertToLocalStorage } from '../local_storage_alert/save_alert_to_local_storage';
 
 export default {
   name: 'GroupNewRunnerApp',
   components: {
+    RegistrationCompatibilityAlert,
+    RunnerPlatformsRadioGroup,
+    RunnerCloudConnectionForm,
     RunnerCreateForm,
   },
-  mixins: [glFeatureFlagsMixin(), InternalEvents.mixin()],
+  mixins: [glFeatureFlagsMixin()],
   props: {
     groupId: {
       type: String,
@@ -25,15 +35,24 @@ export default {
       platform: DEFAULT_PLATFORM,
     };
   },
+  computed: {
+    gcpEnabled() {
+      return this.glFeatures.gcpRunner;
+    },
+    showCloudForm() {
+      return this.platform === GOOGLE_CLOUD_PLATFORM && this.gcpEnabled;
+    },
+  },
   methods: {
     onSaved(runner) {
-      this.trackEvent('click_create_group_runner_button');
+      const params = { [PARAM_KEY_PLATFORM]: this.platform };
+      const ephemeralRegisterUrl = setUrlParams(params, runner.ephemeralRegisterUrl);
 
       saveAlertToLocalStorage({
         message: s__('Runners|Runner created.'),
         variant: VARIANT_SUCCESS,
       });
-      visitUrl(runner.ephemeralRegisterUrl);
+      visitUrl(ephemeralRegisterUrl);
     },
     onError(error) {
       createAlert({ message: error.message });
@@ -44,8 +63,10 @@ export default {
 </script>
 
 <template>
-  <div class="gl-mt-5">
-    <h1 class="gl-heading-1">{{ s__('Runners|New group runner') }}</h1>
+  <div>
+    <h1 class="gl-font-size-h2">{{ s__('Runners|New group runner') }}</h1>
+
+    <registration-compatibility-alert :alert-key="groupId" />
 
     <p>
       {{
@@ -57,7 +78,18 @@ export default {
 
     <hr aria-hidden="true" />
 
+    <h2 class="gl-font-size-h2 gl-my-5">
+      {{ s__('Runners|Platform') }}
+    </h2>
+
+    <runner-platforms-radio-group v-model="platform" />
+
+    <hr aria-hidden="true" />
+
+    <runner-cloud-connection-form v-if="showCloudForm" />
+
     <runner-create-form
+      v-else
       :runner-type="$options.GROUP_TYPE"
       :group-id="groupId"
       @saved="onSaved"

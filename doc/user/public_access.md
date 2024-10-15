@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 Projects and groups in GitLab can be private, internal, or public.
 
@@ -27,10 +27,10 @@ For private projects, only members of the private project or group can:
 
 Users with the Guest role cannot clone the project.
 
-Private groups can have only private subgroups and projects.
+Private groups can have only private subgroups.
 
 NOTE:
-When you [share a private group with another group](project/members/sharing_projects_groups.md#invite-a-group-to-a-group),
+When you [share a private group with another group](group/manage.md#share-a-group-with-another-group),
 users who don't have access to the private group can view a list of users who have access to the inviting group
 through the endpoint `https://gitlab.com/groups/<inviting-group-name>/-/autocomplete_sources/members`.
 However, the name and path of the private group are masked, and the users' membership source is not displayed.
@@ -39,7 +39,7 @@ However, the name and path of the private group are masked, and the users' membe
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** Self-managed, GitLab Dedicated
+**Offering:** Self-managed
 
 For internal projects, **any authenticated user**, including users with the Guest role, can:
 
@@ -50,7 +50,7 @@ Only internal members can view internal content.
 
 [External users](../administration/external_users.md) cannot clone the project.
 
-Internal groups can have internal or private subgroups and projects.
+Internal groups can have internal or private subgroups.
 
 ## Public projects and groups
 
@@ -59,7 +59,7 @@ For public projects, **unauthenticated users**, including users with the Guest r
 - Clone the project.
 - View the public access directory (`/public`).
 
-Public groups can have public, internal, or private subgroups and projects.
+Public groups can have public, internal, or private subgroups.
 
 NOTE:
 If an administrator restricts the
@@ -119,7 +119,7 @@ Prerequisites:
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** Self-managed, GitLab Dedicated
+**Offering:** Self-managed
 
 Administrators can restrict which visibility levels users can choose when they create a project or a snippet.
 This setting can help prevent users from publicly exposing their repositories by accident.

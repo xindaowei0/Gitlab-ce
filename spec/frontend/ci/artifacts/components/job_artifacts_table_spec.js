@@ -1,11 +1,4 @@
-import {
-  GlSkeletonLoader,
-  GlTable,
-  GlLink,
-  GlPagination,
-  GlModal,
-  GlFormCheckbox,
-} from '@gitlab/ui';
+import { GlLoadingIcon, GlTable, GlLink, GlPagination, GlModal, GlFormCheckbox } from '@gitlab/ui';
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
 import getJobArtifactsResponse from 'test_fixtures/graphql/ci/artifacts/graphql/queries/get_job_artifacts.query.graphql.json';
@@ -45,7 +38,7 @@ describe('JobArtifactsTable component', () => {
 
   const mockToastShow = jest.fn();
 
-  const findSkeletonLoader = () => wrapper.findComponent(GlSkeletonLoader);
+  const findLoadingState = () => wrapper.findComponent(GlLoadingIcon);
   const findTable = () => wrapper.findComponent(GlTable);
   const findDetailsRows = () => wrapper.findAllComponents(ArtifactsTableRowDetails);
   const findDetailsInRow = (i) =>
@@ -118,24 +111,6 @@ describe('JobArtifactsTable component', () => {
   };
 
   const job = getJobArtifactsResponse.data.project.jobs.nodes[0];
-  const emptyJob = {
-    ...job,
-    artifacts: { nodes: [] },
-  };
-
-  const getJobArtifactsResponseWithEmptyJob = {
-    data: {
-      ...getJobArtifactsResponse.data,
-      project: {
-        ...getJobArtifactsResponse.data.project,
-        jobs: {
-          nodes: [emptyJob],
-          pageInfo: { ...getJobArtifactsResponse.data.project.jobs.pageInfo },
-        },
-      },
-    },
-  };
-
   const archiveArtifact = job.artifacts.nodes.find(
     (artifact) => artifact.fileType === ARCHIVE_FILE_TYPE,
   );
@@ -190,11 +165,10 @@ describe('JobArtifactsTable component', () => {
     });
   };
 
-  it('when loading, shows a skeleton loader', () => {
+  it('when loading, shows a loading state', () => {
     createComponent();
 
-    expect(findTable().attributes('aria-busy')).toBe('true');
-    expect(findSkeletonLoader().exists()).toBe(true);
+    expect(findLoadingState().exists()).toBe(true);
   });
 
   it('on error, shows an alert', async () => {
@@ -214,8 +188,7 @@ describe('JobArtifactsTable component', () => {
 
     await waitForPromises();
 
-    expect(findTable().attributes('aria-busy')).toBe('false');
-    expect(findSkeletonLoader().exists()).toBe(false);
+    expect(findTable().exists()).toBe(true);
   });
 
   describe('job details', () => {
@@ -232,8 +205,7 @@ describe('JobArtifactsTable component', () => {
     it('shows the job status as an icon for a successful job', () => {
       expect(findCiIcon().props()).toMatchObject({
         status: {
-          text: 'Passed',
-          icon: 'status_success',
+          group: 'success',
         },
         showStatusText: false,
       });
@@ -825,47 +797,6 @@ describe('JobArtifactsTable component', () => {
       await waitForPromises();
 
       expect(findAnyCheckbox().exists()).toBe(false);
-    });
-  });
-
-  describe('refetch behavior', () => {
-    describe('without no empty jobs', () => {
-      const query = jest.fn().mockResolvedValue(getJobArtifactsResponse);
-
-      beforeEach(async () => {
-        createComponent({
-          handlers: {
-            getJobArtifactsQuery: query,
-          },
-        });
-
-        await waitForPromises();
-      });
-
-      it('only fetches artifacts once', () => {
-        expect(query).toHaveBeenCalledTimes(1);
-      });
-    });
-
-    describe('with an empty job', () => {
-      const query = jest
-        .fn()
-        .mockResolvedValueOnce(getJobArtifactsResponseWithEmptyJob)
-        .mockResolvedValue(getJobArtifactsResponse);
-
-      beforeEach(async () => {
-        createComponent({
-          handlers: {
-            getJobArtifactsQuery: query,
-          },
-        });
-
-        await waitForPromises();
-      });
-
-      it('refetches to clear empty jobs', () => {
-        expect(query).toHaveBeenCalledTimes(2);
-      });
     });
   });
 

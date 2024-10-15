@@ -9,6 +9,21 @@
   "then": {
     "properties": {
       "instrumentation_class": false,
+      "options": {
+        "type": "object",
+        "properties": {
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "events"
+        ],
+        "additionalProperties": false
+      },
       "events": {
         "type": "array",
         "items": {
@@ -25,26 +40,8 @@
               "enum": [
                 "user.id",
                 "project.id",
-                "namespace.id",
-                "label",
-                "property",
-                "value"
+                "namespace.id"
               ]
-            },
-            "filter": {
-              "type": "object",
-              "properties": {
-                "label": {
-                  "type": "string"
-                },
-                "property": {
-                  "type": "string"
-                },
-                "value": {
-                  "type": "number"
-                }
-              },
-              "additionalProperties": false
             }
           },
           "additionalProperties": false
@@ -52,7 +49,8 @@
       }
     },
     "required": [
-      "events"
+      "events",
+      "options"
     ]
   }
 }

@@ -41,15 +41,16 @@ RSpec.describe 'Project group variables', :js, feature_category: :secrets_manage
 
   shared_examples 'renders correct column headers' do
     it "shows inherited CI variables table with correct columns" do
-      within_testid('inherited-ci-variable-table') do
+      page.within('[data-testid="inherited-ci-variable-table"]') do
         # Wait for vue app to load
         wait_for_requests
 
         columns = find_all('[role=columnheader]')
 
         expect(columns[0].text).to eq('Key')
-        expect(columns[1].text).to eq('Environments')
-        expect(columns[2].text).to eq('Group')
+        expect(columns[1].text).to eq('Attributes')
+        expect(columns[2].text).to eq('Environments')
+        expect(columns[3].text).to eq('Group')
       end
     end
   end

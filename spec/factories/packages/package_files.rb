@@ -235,10 +235,7 @@ FactoryBot.define do
 
       after :create do |package_file, evaluator|
         unless evaluator.without_loaded_metadatum
-          create :helm_file_metadatum,
-            package_file: package_file,
-            channel: evaluator.channel,
-            description: evaluator.description
+          create :helm_file_metadatum, package_file: package_file, channel: evaluator.channel, description: evaluator.description
         end
       end
     end
@@ -280,13 +277,8 @@ FactoryBot.define do
     end
 
     trait(:terraform_module) do
-      transient do
-        zip { false }
-      end
-
-      package { association(:terraform_module_package, without_package_files: true) }
-      file_fixture { "spec/fixtures/packages/terraform_module/module-system-v1.0.0.#{zip ? 'zip' : 'tgz'}" }
-      file_name { "module-system-v1.0.0.#{zip ? 'zip' : 'tgz'}" }
+      file_fixture { 'spec/fixtures/packages/terraform_module/module-system-v1.0.0.tgz' }
+      file_name { 'module-system-v1.0.0.tgz' }
       file_sha1 { 'abf850accb1947c0c0e3ef4b441b771bb5c9ae3c' }
       size { 806.bytes }
     end
@@ -367,13 +359,6 @@ FactoryBot.define do
 
     trait(:object_storage) do
       file_store { Packages::PackageFileUploader::Store::REMOTE }
-    end
-
-    trait(:ml_model) do
-      package
-      file_fixture { 'spec/fixtures/packages/ml_model/MLmodel' }
-      file_name { 'MLmodel' }
-      size { 527.bytes }
     end
 
     factory :package_file_with_file, traits: [:jar]

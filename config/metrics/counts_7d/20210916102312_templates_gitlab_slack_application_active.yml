@@ -1,7 +1,9 @@
 ---
 key_path: counts.templates_gitlab_slack_application_active
 description: Count templates with active slack application
-product_group: import_and_integrate
+product_section: dev
+product_stage: manage
+product_group: integrations
 value_type: number
 status: removed
 milestone: "14.3"

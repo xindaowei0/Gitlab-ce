@@ -5,13 +5,6 @@ require 'spec_helper'
 RSpec.describe PersonalAccessToken, feature_category: :system_access do
   subject { described_class }
 
-  describe 'default values' do
-    subject(:personal_access_token) { described_class.new }
-
-    it { expect(personal_access_token.organization_id).to eq(Organizations::Organization::DEFAULT_ORGANIZATION_ID) }
-    it { expect(personal_access_token.organization).to eq(Organizations::Organization.default_organization) }
-  end
-
   describe '.build' do
     let(:personal_access_token) { build(:personal_access_token) }
     let(:invalid_personal_access_token) { build(:personal_access_token, :invalid) }
@@ -32,7 +25,6 @@ RSpec.describe PersonalAccessToken, feature_category: :system_access do
     subject(:project_access_token) { create(:personal_access_token) }
 
     it { is_expected.to belong_to(:previous_personal_access_token).class_name('PersonalAccessToken') }
-    it { is_expected.to belong_to(:organization).class_name('Organizations::Organization') }
   end
 
   describe 'scopes' do
@@ -178,16 +170,6 @@ RSpec.describe PersonalAccessToken, feature_category: :system_access do
 
       it { is_expected.to contain_exactly(old_unused_token, old_formerly_used_token) }
     end
-
-    describe ".for_organization" do
-      let_it_be(:organization) { create(:organization) }
-      let_it_be(:personal_access_token) { create(:personal_access_token, organization: organization) }
-      let_it_be(:personal_access_token_2) { create(:personal_access_token) }
-
-      it "returns personal access tokens for the specified organization only" do
-        expect(described_class.for_organization(organization)).to contain_exactly(personal_access_token)
-      end
-    end
   end
 
   describe ".active?" do
@@ -215,20 +197,6 @@ RSpec.describe PersonalAccessToken, feature_category: :system_access do
       active_personal_access_token.revoke!
 
       expect(active_personal_access_token).to be_revoked
-    end
-
-    it 'updates updated_at timestamp', :aggregate_failures do
-      previous_updated_at = active_personal_access_token.updated_at
-
-      timestamp_of_token_revocation = 3.days.from_now.change(usec: 0)
-
-      travel_to(timestamp_of_token_revocation) do
-        active_personal_access_token.revoke!
-      end
-
-      expect(active_personal_access_token.updated_at).not_to eq(previous_updated_at)
-
-      expect(active_personal_access_token.updated_at).to eq(timestamp_of_token_revocation)
     end
   end
 
@@ -322,18 +290,6 @@ RSpec.describe PersonalAccessToken, feature_category: :system_access do
           )
         end
       end
-
-      context 'when application settings does not enforce expiry' do
-        before do
-          stub_application_setting(require_personal_access_token_expiry: false)
-        end
-
-        it 'is valid' do
-          personal_access_token.expires_at = nil
-
-          expect(personal_access_token).to be_valid
-        end
-      end
     end
   end
 
@@ -371,28 +327,6 @@ RSpec.describe PersonalAccessToken, feature_category: :system_access do
       end
     end
 
-    describe '.expiring_and_not_notified_without_impersonation' do
-      let_it_be(:expired_token) { create(:personal_access_token, expires_at: 2.days.ago) }
-      let_it_be(:revoked_token) { create(:personal_access_token, revoked: true) }
-      let_it_be(:valid_token_and_notified) { create(:personal_access_token, expires_at: 2.days.from_now, expire_notification_delivered: true) }
-      let_it_be(:valid_token) { create(:personal_access_token, expires_at: 2.days.from_now, impersonation: false) }
-      let_it_be(:long_expiry_token) { create(:personal_access_token, expires_at: described_class::MAX_PERSONAL_ACCESS_TOKEN_LIFETIME_IN_DAYS.days.from_now) }
-
-      context 'when token is there to be notified' do
-        it "has only unnotified tokens" do
-          expect(described_class.expiring_and_not_notified_without_impersonation).to contain_exactly(valid_token)
-        end
-      end
-
-      context 'when no token is there to be notified' do
-        it "return empty array" do
-          valid_token.update!(impersonation: true)
-
-          expect(described_class.expiring_and_not_notified_without_impersonation).to be_empty
-        end
-      end
-    end
-
     describe '.expired_today_and_not_notified' do
       let_it_be(:active) { create(:personal_access_token) }
       let_it_be(:expired_yesterday) { create(:personal_access_token, expires_at: Date.yesterday) }
@@ -402,20 +336,6 @@ RSpec.describe PersonalAccessToken, feature_category: :system_access do
 
       it 'returns tokens that have expired today' do
         expect(described_class.expired_today_and_not_notified).to contain_exactly(expired_today)
-      end
-    end
-
-    describe '.expired_before' do
-      let_it_be(:cut_off) { 3.days.ago }
-
-      let_it_be(:active_token) { create(:personal_access_token) }
-
-      let_it_be(:token_expired_before_cut_off) { create(:personal_access_token, expires_at: cut_off - 1.day) }
-      let_it_be(:token_expired_at_cut_off) { create(:personal_access_token, expires_at: cut_off) }
-      let_it_be(:token_expired_after_cut_off) { create(:personal_access_token, expires_at: cut_off + 1.day) }
-
-      it 'returns tokens that are expired before date passed in' do
-        expect(described_class.expired_before(cut_off)).to contain_exactly(token_expired_before_cut_off)
       end
     end
 
@@ -439,22 +359,6 @@ RSpec.describe PersonalAccessToken, feature_category: :system_access do
 
       describe '.not_revoked' do
         it { expect(described_class.not_revoked).to contain_exactly(non_revoked_token, non_revoked_token2) }
-      end
-
-      describe '.revoked_before' do
-        let_it_be(:cut_off) { 3.days.ago }
-
-        let_it_be(:token_revoked_before_cut_off) { create(:personal_access_token, :revoked, updated_at: cut_off - 1.second) }
-        let_it_be(:token_revoked_at_cut_off) { create(:personal_access_token, :revoked, updated_at: cut_off) }
-        let_it_be(:token_revoked_after_cut_off) { create(:personal_access_token, :revoked, updated_at: cut_off + 1.second) }
-
-        let_it_be(:non_revoked_token_updated_before_cut_off) { create(:personal_access_token, updated_at: cut_off - 1.second) }
-        let_it_be(:non_revoked_token_updated_at_cut_off) { create(:personal_access_token, updated_at: cut_off) }
-        let_it_be(:non_revoked_token_updated_after_cut_off) { create(:personal_access_token, updated_at: cut_off + 1.second) }
-
-        it 'returns tokens that are revoked before date passed in' do
-          expect(described_class.revoked_before(cut_off)).to contain_exactly(token_revoked_before_cut_off)
-        end
       end
     end
   end

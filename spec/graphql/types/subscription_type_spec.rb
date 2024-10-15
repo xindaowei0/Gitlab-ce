@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe GitlabSchema.types['Subscription'], feature_category: :subscription_management do
+RSpec.describe GitlabSchema.types['Subscription'] do
   it 'has the expected fields' do
     expected_fields = %i[
       issuable_assignees_updated
@@ -17,7 +17,6 @@ RSpec.describe GitlabSchema.types['Subscription'], feature_category: :subscripti
       merge_request_approval_state_updated
       merge_request_diff_generated
       work_item_updated
-      issuable_todo_updated
     ]
 
     expect(described_class).to include_graphql_fields(*expected_fields)

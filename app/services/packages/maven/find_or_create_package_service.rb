@@ -1,5 +1,4 @@
 # frozen_string_literal: true
-
 module Packages
   module Maven
     class FindOrCreatePackageService < BaseService
@@ -13,7 +12,9 @@ module Packages
           ::Packages::Maven::PackageFinder.new(current_user, project, path: path)
           .execute&.last
 
-        return ServiceResponse.error(message: 'Duplicate package is not allowed') if duplicate_error?(package)
+        unless Namespace::PackageSetting.duplicates_allowed?(package)
+          return ServiceResponse.error(message: 'Duplicate package is not allowed') if target_package_is_duplicate?(package)
+        end
 
         unless package
           # Maven uploads several files during `mvn deploy` in next order:
@@ -48,13 +49,9 @@ module Packages
             version: version
           }
 
-          service_response =
+          package =
             ::Packages::Maven::CreatePackageService.new(project, current_user, package_params)
                                                    .execute
-
-          return service_response if service_response.error?
-
-          package = service_response[:package]
         end
 
         package.create_build_infos!(params[:build])
@@ -63,13 +60,6 @@ module Packages
       end
 
       private
-
-      def duplicate_error?(package)
-        return false if Namespace::PackageSetting.duplicates_allowed_for_package?(package)
-        return false if Namespace::PackageSetting.matches_duplicate_exception?(package)
-
-        target_package_is_duplicate?(package)
-      end
 
       def file_name_too_long?
         return false unless file_name
@@ -104,7 +94,7 @@ module Packages
         match_data = file_name.match(Gitlab::Regex::Packages::MAVEN_SNAPSHOT_DYNAMIC_PARTS)
 
         if match_data
-          file_name.gsub(match_data.captures.last, '')
+          file_name.gsub(match_data.captures.last, "")
         else
           file_name
         end

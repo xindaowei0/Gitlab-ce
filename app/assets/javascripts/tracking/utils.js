@@ -7,7 +7,6 @@ import {
   URLS_CACHE_STORAGE_KEY,
   REFERRER_TTL,
   INTERNAL_EVENTS_SELECTOR,
-  BASE_ADDITIONAL_PROPERTIES,
 } from './constants';
 
 export const addExperimentContext = (opts) => {
@@ -72,35 +71,9 @@ export const createEventPayload = (el, { suffix = '' } = {}) => {
 };
 
 export const createInternalEventPayload = (el) => {
-  const {
-    eventTracking,
-    eventLabel,
-    eventProperty,
-    eventValue,
-    eventAdditional = '{}',
-  } = el?.dataset || {};
+  const { eventTracking } = el?.dataset || {};
 
-  let parsedEventAdditional = {};
-
-  try {
-    parsedEventAdditional = JSON.parse(eventAdditional);
-  } catch (error) {
-    // eslint-disable-next-line no-console
-    console.error('Failed to parse eventAdditional attribute:', eventAdditional);
-  }
-
-  return {
-    event: eventTracking,
-    additionalProperties: omitBy(
-      {
-        label: eventLabel,
-        property: eventProperty,
-        value: parseInt(eventValue, 10) || undefined,
-        ...parsedEventAdditional,
-      },
-      isUndefined,
-    ),
-  };
+  return eventTracking;
 };
 
 export const InternalEventHandler = (e, func) => {
@@ -109,9 +82,9 @@ export const InternalEventHandler = (e, func) => {
   if (!el) {
     return;
   }
-  const { event, additionalProperties = {} } = createInternalEventPayload(el);
+  const event = createInternalEventPayload(el);
 
-  func(event, additionalProperties);
+  func(event);
 };
 
 export const eventHandler = (e, func, opts = {}) => {
@@ -165,48 +138,3 @@ export const addReferrersCacheEntry = (cache, entry) => {
 
   window.localStorage.setItem(URLS_CACHE_STORAGE_KEY, referrers);
 };
-
-function validateProperty(obj, key, allowedTypes) {
-  if (!obj[key]) return;
-  if (obj[key] === null) return;
-
-  const isValidType = allowedTypes.includes(typeof obj[key]);
-
-  if (!isValidType) {
-    throw new Error(
-      `${key} should be of type: ${allowedTypes.join(', ')}. Provided type is: ${typeof obj[key]}.`,
-    );
-  }
-}
-
-export const validateAdditionalProperties = (additionalProperties) => {
-  const baseKeys = Object.keys(BASE_ADDITIONAL_PROPERTIES);
-
-  baseKeys.forEach((key) => {
-    if (additionalProperties[key]) {
-      validateProperty(additionalProperties, key, BASE_ADDITIONAL_PROPERTIES[key]);
-    }
-  });
-};
-
-function filterProperties(additionalProperties, predicate) {
-  return Object.keys(additionalProperties).reduce((acc, key) => {
-    if (predicate(key)) {
-      return { ...acc, [key]: additionalProperties[key] };
-    }
-    return acc;
-  }, {});
-}
-
-export function getCustomAdditionalProperties(additionalProperties) {
-  return filterProperties(
-    additionalProperties,
-    (key) => !Object.keys(BASE_ADDITIONAL_PROPERTIES).includes(key),
-  );
-}
-
-export function getBaseAdditionalProperties(additionalProperties) {
-  return filterProperties(additionalProperties, (key) =>
-    Object.keys(BASE_ADDITIONAL_PROPERTIES).includes(key),
-  );
-}

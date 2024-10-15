@@ -40,7 +40,7 @@ module Feature
         raise Feature::InvalidFeatureFlagError, "Feature flag is missing name"
       end
 
-      unless VALID_FEATURE_NAME.match?(name)
+      unless VALID_FEATURE_NAME =~ name
         raise Feature::InvalidFeatureFlagError, "Feature flag '#{name}' is invalid"
       end
 
@@ -58,10 +58,6 @@ module Feature
 
       if File.basename(path, ".yml") != name || File.basename(File.dirname(path)) != type
         raise Feature::InvalidFeatureFlagError, "Feature flag '#{name}' has an invalid path: '#{path}'. Ensure to update #{path}"
-      end
-
-      unless milestone.nil? || milestone.is_a?(String)
-        raise InvalidFeatureFlagError, "Feature flag '#{name}' milestone must be a string"
       end
 
       validate_default_enabled!
@@ -85,7 +81,7 @@ module Feature
         raise Feature::InvalidFeatureFlagError,
           "The given `type: :#{type_in_code}` for `#{key}` is not equal to the " \
           ":#{type} set in its definition file. Ensure to use a valid type in #{path} or ensure that you use " \
-          "a valid syntax:\n\n#{TYPES.dig(type.to_sym, :example)}"
+          "a valid syntax: #{TYPES.dig(type, :example)}"
       end
     end
 

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require_relative '../../migration_helpers'
-require_relative '../../../lib/gitlab/utils/batched_background_migrations_dictionary'
+require_relative '../../batched_background_migrations_dictionary'
 
 URL_PATTERN = %r{\Ahttps://gitlab\.com/gitlab-org/gitlab/-/merge_requests/\d+\z}
 
@@ -51,10 +51,6 @@ module RuboCop
           add_offense(node, message: format(MSG[error_code], msg_params))
         end
 
-        def external_dependency_checksum
-          ::Gitlab::Utils::BatchedBackgroundMigrationsDictionary.checksum
-        end
-
         private
 
         def valid_url?(url)
@@ -78,11 +74,13 @@ module RuboCop
             return [:missing_dictionary, { file_name: dictionary_file_path(migration_name) }]
           end
 
-          bbm_dictionary = ::Gitlab::Utils::BatchedBackgroundMigrationsDictionary.new(version(node))
+          bbm_dictionary = RuboCop::BatchedBackgroundMigrationsDictionary.new(version(node))
 
           return [:missing_key, { key: :milestone }] unless bbm_dictionary.milestone.present?
 
           return [:invalid_milestone, { key: :milestone }] unless valid_milestone?(bbm_dictionary.milestone)
+
+          return [:missing_key, { key: :finalize_after }] unless bbm_dictionary.finalize_after.present?
 
           return [:missing_key, { key: :introduced_by_url }] unless bbm_dictionary.introduced_by_url.present?
 

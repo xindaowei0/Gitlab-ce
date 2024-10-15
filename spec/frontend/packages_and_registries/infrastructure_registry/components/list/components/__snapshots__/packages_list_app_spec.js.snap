@@ -4,12 +4,12 @@ exports[`packages_list_app renders 1`] = `
 <div>
   <infrastructure-title-stub
     count="1"
-    helpurl="/help/user/packages/terraform_module_registry/index"
+    helpurl="foo"
   />
   <infrastructure-search-stub />
   <div>
     <section
-      class="gl-empty-state gl-flex gl-flex-col gl-text-center"
+      class="gl-display-flex gl-empty-state gl-flex-direction-column gl-text-center"
     >
       <div
         class="gl-max-w-full"
@@ -26,7 +26,7 @@ exports[`packages_list_app renders 1`] = `
         data-testid="gl-empty-state-content"
       >
         <h1
-          class="gl-leading-36 gl-mb-0 gl-mt-0 gl-text-size-h-display h4"
+          class="gl-font-size-h-display gl-line-height-36 gl-mb-0 gl-mt-0 h4"
         >
           You have no Terraform modules in your project
         </h1>
@@ -36,7 +36,7 @@ exports[`packages_list_app renders 1`] = `
           Learn how to
           <b-link-stub
             class="gl-link"
-            href="/help/user/packages/terraform_module_registry/index"
+            href="helpUrl"
             target="_blank"
           >
             publish and share your packages
@@ -44,7 +44,7 @@ exports[`packages_list_app renders 1`] = `
           with GitLab.
         </p>
         <div
-          class="gl-flex gl-flex-wrap gl-justify-center gl-mt-5"
+          class="gl-display-flex gl-flex-wrap gl-justify-content-center gl-mt-5"
         />
       </div>
     </section>

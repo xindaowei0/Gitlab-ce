@@ -108,9 +108,7 @@ class Gitlab::Seeder::Pipelines # rubocop:disable Style/ClassAndModuleChildren
 
       pipeline.update_duration
 
-      Gitlab::ExclusiveLease.skipping_transaction_check do
-        ::Ci::ProcessPipelineService.new(pipeline).execute
-      end
+      ::Ci::ProcessPipelineService.new(pipeline).execute
     end
 
     ::Gitlab::Seeders::Ci::DailyBuildGroupReportResult.new(@project).seed if @project.last_pipeline
@@ -244,9 +242,7 @@ class Gitlab::Seeder::Pipelines # rubocop:disable Style/ClassAndModuleChildren
   def setup_build_log(build)
     return unless %w[running success failed].include?(build.status)
 
-    Gitlab::ExclusiveLease.skipping_transaction_check do
-      build.trace.set(FFaker::Lorem.paragraphs(6).join("\n\n"))
-    end
+    build.trace.set(FFaker::Lorem.paragraphs(6).join("\n\n"))
   end
 
   def generic_commit_status_create!(pipeline, stage, opts = {})

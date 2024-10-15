@@ -5,19 +5,16 @@ require 'spec_helper'
 RSpec.describe Ci::PipelineSchedules::CreateService, feature_category: :continuous_integration do
   let_it_be(:reporter) { create(:user) }
   let_it_be_with_reload(:user) { create(:user) }
-  let_it_be_with_reload(:project) { create(:project, :public, :repository, maintainers: user, reporters: reporter) }
-  let_it_be_with_reload(:repository) { project.repository }
+  let_it_be_with_reload(:project) { create(:project, :public, :repository) }
 
   subject(:service) { described_class.new(project, user, params) }
 
-  describe "execute" do
-    before_all do
-      repository.add_branch(project.creator, 'patch-x', 'master')
-      repository.add_branch(project.creator, 'ambiguous', 'master')
-      repository.add_branch(project.creator, '1/nested/branch-name', 'master')
-      repository.add_tag(project.creator, 'ambiguous', 'master')
-    end
+  before_all do
+    project.add_maintainer(user)
+    project.add_reporter(reporter)
+  end
 
+  describe "execute" do
     context 'when user does not have permission' do
       subject(:service) { described_class.new(project, reporter, {}) }
 
@@ -34,11 +31,10 @@ RSpec.describe Ci::PipelineSchedules::CreateService, feature_category: :continuo
     end
 
     context 'when user has permission' do
-      let(:ref) { 'patch-x' }
       let(:params) do
         {
           description: 'desc',
-          ref: ref,
+          ref: 'patch-x',
           active: false,
           cron: '*/1 * * * *',
           cron_timezone: 'UTC'
@@ -52,7 +48,7 @@ RSpec.describe Ci::PipelineSchedules::CreateService, feature_category: :continuo
 
         expect(result.payload).to have_attributes(
           description: 'desc',
-          ref: "#{Gitlab::Git::BRANCH_REF_PREFIX}patch-x",
+          ref: 'patch-x',
           active: false,
           cron: '*/1 * * * *',
           cron_timezone: 'UTC'
@@ -66,38 +62,8 @@ RSpec.describe Ci::PipelineSchedules::CreateService, feature_category: :continuo
         expect(result.success?).to be(true)
       end
 
-      context 'when the ref is ambiguous' do
-        let(:ref) { 'ambiguous' }
-
-        it 'returns ambiguous ref error' do
-          result = service.execute
-
-          expect(result).to be_a(ServiceResponse)
-          expect(result.error?).to be(true)
-          expect(result.message).to match_array(['Ref is ambiguous'])
-          expect(result.payload.errors.full_messages).to match_array(['Ref is ambiguous'])
-        end
-      end
-
-      context 'when the branch name is nested' do
-        let(:ref) { '1/nested/branch-name' }
-
-        it 'saves values with passed params' do
-          result = service.execute
-
-          expect(result.payload).to have_attributes(
-            description: 'desc',
-            ref: "#{Gitlab::Git::BRANCH_REF_PREFIX}1/nested/branch-name",
-            active: false,
-            cron: '*/1 * * * *',
-            cron_timezone: 'UTC'
-          )
-        end
-      end
-
       context 'when schedule save fails' do
-        # The ref validation happens on a service level, so it needs to pass to get to the model validation
-        subject(:service) { described_class.new(project, user, { ref: "#{Gitlab::Git::BRANCH_REF_PREFIX}master" }) }
+        subject(:service) { described_class.new(project, user, {}) }
 
         before do
           errors = ActiveModel::Errors.new(project)

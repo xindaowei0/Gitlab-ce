@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 This tutorial teaches you how to package your Kubernetes manifests into an [OCI](https://opencontainers.org/)
 artifact and deploy them to your cluster using Flux. You'll set up a sample manifest project, configure it to
@@ -69,7 +69,7 @@ First, create a repository for your Kubernetes manifests:
 Next, configure [GitLab CI/CD](../../../../ci/index.md) to package your manifests into an OCI artifact,
 and push the artifact to the [GitLab container registry](../../../packages/container_registry/index.md):
 
-1. In the root of `web-app-manifests`, create and push a `.gitlab-ci.yml` file with the following contents:
+1. In the root of `web-app-manifests`, create and push a [`.gitlab-ci.yml`](../../../../ci/index.md#the-gitlab-ciyml-file) file with the following contents:
 
    ```yaml
    package:
@@ -83,7 +83,7 @@ and push the artifact to the [GitLab container registry](../../../packages/conta
        - |
          flux push artifact oci://$CI_REGISTRY_IMAGE:latest \
            --path="./manifests" \
-           --source="${CI_PROJECT_URL}.git" \
+           --source="$CI_REPOSITORY_URL" \
            --revision="$CI_COMMIT_SHORT_SHA" \
            --creds="$CI_REGISTRY_USER:$CI_REGISTRY_PASSWORD" \
            --annotations="org.opencontainers.image.url=$CI_PROJECT_URL" \
@@ -143,7 +143,7 @@ To configure, create an [`OCIRepository`](https://fluxcd.io/flux/components/sour
      targetNamespace: default
    ```
 
-   This file adds a [Kustomization](https://fluxcd.io/flux/components/kustomize/kustomizations/) resource that tells Flux to sync the manifests in the artifact fetched from the registry.
+   This file adds a [Kustomization](https://fluxcd.io/flux/components/kustomize/kustomization/) resource that tells Flux to sync the manifests in the artifact fetched from the registry.
 
 1. Commit the new files and push.
 

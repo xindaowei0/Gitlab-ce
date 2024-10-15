@@ -1,9 +1,6 @@
 <script>
 import Participants from '~/sidebar/components/participants/participants.vue';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import { ListType } from '~/boards/constants';
-import * as Sentry from '~/sentry/sentry_browser_wrapper';
-
 import {
   WIDGET_TYPE_ASSIGNEES,
   WIDGET_TYPE_HEALTH_STATUS,
@@ -14,47 +11,51 @@ import {
   WIDGET_TYPE_PARTICIPANTS,
   WIDGET_TYPE_PROGRESS,
   WIDGET_TYPE_START_AND_DUE_DATE,
-  WIDGET_TYPE_TIME_TRACKING,
-  WIDGET_TYPE_ROLLEDUP_DATES,
   WIDGET_TYPE_WEIGHT,
   WIDGET_TYPE_COLOR,
-  WIDGET_TYPE_CRM_CONTACTS,
-  WORK_ITEM_TYPE_VALUE_EPIC,
+  WORK_ITEM_TYPE_VALUE_KEY_RESULT,
+  WORK_ITEM_TYPE_VALUE_OBJECTIVE,
+  WORK_ITEM_TYPE_VALUE_TASK,
 } from '../constants';
-import workItemParticipantsQuery from '../graphql/work_item_participants.query.graphql';
-
-import WorkItemAssignees from './work_item_assignees.vue';
-import WorkItemDueDate from './work_item_due_date.vue';
+import WorkItemAssigneesInline from './work_item_assignees_inline.vue';
+import WorkItemAssigneesWithEdit from './work_item_assignees_with_edit.vue';
+import WorkItemDueDateInline from './work_item_due_date_inline.vue';
+import WorkItemDueDateWithEdit from './work_item_due_date_with_edit.vue';
 import WorkItemLabels from './work_item_labels.vue';
-import WorkItemMilestone from './work_item_milestone.vue';
-import WorkItemParent from './work_item_parent.vue';
-import WorkItemTimeTracking from './work_item_time_tracking.vue';
-import WorkItemDevelopment from './work_item_development/work_item_development.vue';
-import WorkItemCrmContacts from './work_item_crm_contacts.vue';
+import WorkItemMilestoneInline from './work_item_milestone_inline.vue';
+import WorkItemMilestoneWithEdit from './work_item_milestone_with_edit.vue';
+import WorkItemParentInline from './work_item_parent_inline.vue';
+import WorkItemParent from './work_item_parent_with_edit.vue';
 
 export default {
-  ListType,
   components: {
     Participants,
     WorkItemLabels,
-    WorkItemMilestone,
-    WorkItemAssignees,
-    WorkItemDueDate,
+    WorkItemMilestoneInline,
+    WorkItemMilestoneWithEdit,
+    WorkItemAssigneesInline,
+    WorkItemAssigneesWithEdit,
+    WorkItemDueDateInline,
+    WorkItemDueDateWithEdit,
     WorkItemParent,
-    WorkItemTimeTracking,
-    WorkItemDevelopment,
-    WorkItemCrmContacts,
-    WorkItemWeight: () => import('ee_component/work_items/components/work_item_weight.vue'),
+    WorkItemParentInline,
+    WorkItemWeightInline: () =>
+      import('ee_component/work_items/components/work_item_weight_inline.vue'),
+    WorkItemWeight: () =>
+      import('ee_component/work_items/components/work_item_weight_with_edit.vue'),
     WorkItemProgress: () => import('ee_component/work_items/components/work_item_progress.vue'),
-    WorkItemIteration: () => import('ee_component/work_items/components/work_item_iteration.vue'),
+    WorkItemIterationInline: () =>
+      import('ee_component/work_items/components/work_item_iteration_inline.vue'),
+    WorkItemIteration: () =>
+      import('ee_component/work_items/components/work_item_iteration_with_edit.vue'),
     WorkItemHealthStatus: () =>
-      import('ee_component/work_items/components/work_item_health_status.vue'),
-    WorkItemColor: () => import('ee_component/work_items/components/work_item_color.vue'),
-    WorkItemRolledupDates: () =>
-      import('ee_component/work_items/components/work_item_rolledup_dates.vue'),
+      import('ee_component/work_items/components/work_item_health_status_with_edit.vue'),
+    WorkItemHealthStatusInline: () =>
+      import('ee_component/work_items/components/work_item_health_status_inline.vue'),
+    WorkItemColorInline: () =>
+      import('ee_component/work_items/components/work_item_color_inline.vue'),
   },
   mixins: [glFeatureFlagMixin()],
-  inject: ['hasSubepicsFeature'],
   props: {
     fullPath: {
       type: String,
@@ -63,45 +64,6 @@ export default {
     workItem: {
       type: Object,
       required: true,
-    },
-    groupPath: {
-      type: String,
-      required: false,
-      default: '',
-    },
-    isGroup: {
-      type: Boolean,
-      required: true,
-    },
-  },
-  data() {
-    return {
-      workItemParticipants: [],
-    };
-  },
-  apollo: {
-    workItemParticipants: {
-      query: workItemParticipantsQuery,
-      variables() {
-        return {
-          fullPath: this.fullPath,
-          iid: this.workItem.iid,
-        };
-      },
-      skip() {
-        return !this.workItem.iid;
-      },
-      update({ workspace }) {
-        if (!workspace?.workItem) return [];
-
-        return (
-          this.isWidgetPresent(WIDGET_TYPE_PARTICIPANTS, workspace.workItem)?.participants?.nodes ||
-          []
-        );
-      },
-      error(e) {
-        Sentry.captureException(e);
-      },
     },
   },
   computed: {
@@ -123,14 +85,11 @@ export default {
     workItemDueDate() {
       return this.isWidgetPresent(WIDGET_TYPE_START_AND_DUE_DATE);
     },
-    workItemRolledupDates() {
-      return this.isWidgetPresent(WIDGET_TYPE_ROLLEDUP_DATES);
-    },
     workItemWeight() {
       return this.isWidgetPresent(WIDGET_TYPE_WEIGHT);
     },
-    isWorkItemWeightEditable() {
-      return this.workItemWeight?.widgetDefinition?.editable;
+    workItemParticipants() {
+      return this.isWidgetPresent(WIDGET_TYPE_PARTICIPANTS);
     },
     workItemProgress() {
       return this.isWidgetPresent(WIDGET_TYPE_PROGRESS);
@@ -147,36 +106,23 @@ export default {
     workItemMilestone() {
       return this.isWidgetPresent(WIDGET_TYPE_MILESTONE);
     },
-    showRolledupDates() {
+    showWorkItemParent() {
       return (
-        this.glFeatures.workItemsRolledupDates && this.workItemType === WORK_ITEM_TYPE_VALUE_EPIC
+        this.workItemType === WORK_ITEM_TYPE_VALUE_OBJECTIVE ||
+        this.workItemType === WORK_ITEM_TYPE_VALUE_KEY_RESULT ||
+        this.workItemType === WORK_ITEM_TYPE_VALUE_TASK
       );
-    },
-    showParent() {
-      return this.workItemType === WORK_ITEM_TYPE_VALUE_EPIC ? this.hasSubepicsFeature : true;
     },
     workItemParent() {
       return this.isWidgetPresent(WIDGET_TYPE_HIERARCHY)?.parent;
     },
-    workItemTimeTracking() {
-      return this.isWidgetPresent(WIDGET_TYPE_TIME_TRACKING);
-    },
     workItemColor() {
       return this.isWidgetPresent(WIDGET_TYPE_COLOR);
     },
-    workItemAuthor() {
-      return this.workItem?.author;
-    },
-    hasParent() {
-      return this.workItemHierarchy?.hasParent;
-    },
-    workItemCrmContacts() {
-      return this.isWidgetPresent(WIDGET_TYPE_CRM_CONTACTS) && this.glFeatures.workItemsAlpha;
-    },
   },
   methods: {
-    isWidgetPresent(type, workItem = this.workItem) {
-      return workItem?.widgets?.find((widget) => widget.type === type);
+    isWidgetPresent(type) {
+      return this.workItem?.widgets?.find((widget) => widget.type === type);
     },
   },
 };
@@ -185,40 +131,94 @@ export default {
 <template>
   <div class="work-item-attributes-wrapper">
     <template v-if="workItemAssignees">
-      <work-item-assignees
-        class="js-assignee work-item-attributes-item"
+      <work-item-assignees-with-edit
+        v-if="glFeatures.workItemsMvc2"
+        class="gl-mb-5"
         :can-update="canUpdate"
         :full-path="fullPath"
-        :is-group="isGroup"
         :work-item-id="workItem.id"
         :assignees="workItemAssignees.assignees.nodes"
-        :participants="workItemParticipants"
-        :work-item-author="workItemAuthor"
         :allows-multiple-assignees="workItemAssignees.allowsMultipleAssignees"
         :work-item-type="workItemType"
         :can-invite-members="workItemAssignees.canInviteMembers"
         @error="$emit('error', $event)"
-        @assigneesUpdated="
-          $emit('attributesUpdated', { type: $options.ListType.assignee, ids: $event })
-        "
       />
-    </template>
-    <template v-if="workItemLabels">
-      <work-item-labels
-        class="js-labels work-item-attributes-item"
+      <work-item-assignees-inline
+        v-else
         :can-update="canUpdate"
         :full-path="fullPath"
-        :is-group="isGroup"
+        :work-item-id="workItem.id"
+        :assignees="workItemAssignees.assignees.nodes"
+        :allows-multiple-assignees="workItemAssignees.allowsMultipleAssignees"
+        :work-item-type="workItemType"
+        :can-invite-members="workItemAssignees.canInviteMembers"
+        @error="$emit('error', $event)"
+      />
+    </template>
+    <work-item-labels
+      v-if="workItemLabels"
+      :can-update="canUpdate"
+      :full-path="fullPath"
+      :work-item-id="workItem.id"
+      :work-item-iid="workItem.iid"
+      @error="$emit('error', $event)"
+    />
+    <template v-if="workItemDueDate">
+      <work-item-due-date-with-edit
+        v-if="glFeatures.workItemsMvc2"
+        :can-update="canUpdate"
+        :due-date="workItemDueDate.dueDate"
+        :start-date="workItemDueDate.startDate"
+        :work-item-type="workItemType"
+        :work-item="workItem"
+        @error="$emit('error', $event)"
+      />
+      <work-item-due-date-inline
+        v-else
+        :can-update="canUpdate"
+        :due-date="workItemDueDate.dueDate"
+        :start-date="workItemDueDate.startDate"
+        :work-item-id="workItem.id"
+        :work-item-type="workItemType"
+        @error="$emit('error', $event)"
+      />
+    </template>
+    <template v-if="workItemMilestone">
+      <work-item-milestone-with-edit
+        v-if="glFeatures.workItemsMvc2"
+        class="gl-mb-5"
+        :full-path="fullPath"
+        :work-item-id="workItem.id"
+        :work-item-milestone="workItemMilestone.milestone"
+        :work-item-type="workItemType"
+        :can-update="canUpdate"
+        @error="$emit('error', $event)"
+      />
+      <work-item-milestone-inline
+        v-else
+        class="gl-mb-5"
+        :full-path="fullPath"
+        :work-item-id="workItem.id"
+        :work-item-milestone="workItemMilestone.milestone"
+        :work-item-type="workItemType"
+        :can-update="canUpdate"
+        @error="$emit('error', $event)"
+      />
+    </template>
+    <template v-if="workItemWeight">
+      <work-item-weight
+        v-if="glFeatures.workItemsMvc2"
+        class="gl-mb-5"
+        :can-update="canUpdate"
+        :weight="workItemWeight.weight"
         :work-item-id="workItem.id"
         :work-item-iid="workItem.iid"
         :work-item-type="workItemType"
         @error="$emit('error', $event)"
-        @labelsUpdated="$emit('attributesUpdated', { type: $options.ListType.label, ids: $event })"
       />
-    </template>
-    <template v-if="isWorkItemWeightEditable">
-      <work-item-weight
-        class="work-item-attributes-item"
+      <work-item-weight-inline
+        v-else
+        class="gl-mb-5"
         :can-update="canUpdate"
         :weight="workItemWeight.weight"
         :work-item-id="workItem.id"
@@ -227,39 +227,19 @@ export default {
         @error="$emit('error', $event)"
       />
     </template>
-    <template v-if="workItemRolledupDates && showRolledupDates">
-      <work-item-rolledup-dates
-        class="work-item-attributes-item"
-        :can-update="canUpdate"
-        :full-path="fullPath"
-        :due-date-is-fixed="workItemRolledupDates.dueDateIsFixed"
-        :due-date-fixed="workItemRolledupDates.dueDateFixed"
-        :due-date-inherited="workItemRolledupDates.dueDate"
-        :start-date-is-fixed="workItemRolledupDates.startDateIsFixed"
-        :start-date-fixed="workItemRolledupDates.startDateFixed"
-        :start-date-inherited="workItemRolledupDates.startDate"
-        :work-item-type="workItemType"
-        :work-item="workItem"
-        @error="$emit('error', $event)"
-      />
-    </template>
-    <template v-if="workItemMilestone">
-      <work-item-milestone
-        class="js-milestone work-item-attributes-item"
-        :full-path="fullPath"
-        :work-item-id="workItem.id"
-        :work-item-milestone="workItemMilestone.milestone"
-        :work-item-type="workItemType"
-        :can-update="canUpdate"
-        @error="$emit('error', $event)"
-        @milestoneUpdated="
-          $emit('attributesUpdated', { type: $options.ListType.milestone, ids: [$event] })
-        "
-      />
-    </template>
+    <work-item-progress
+      v-if="workItemProgress"
+      class="gl-mb-5"
+      :can-update="canUpdate"
+      :progress="workItemProgress.progress"
+      :work-item-id="workItem.id"
+      :work-item-type="workItemType"
+      @error="$emit('error', $event)"
+    />
     <template v-if="workItemIteration">
       <work-item-iteration
-        class="work-item-attributes-item"
+        v-if="glFeatures.workItemsMvc2"
+        class="gl-mb-5"
         :full-path="fullPath"
         :iteration="workItemIteration.iteration"
         :can-update="canUpdate"
@@ -267,95 +247,73 @@ export default {
         :work-item-iid="workItem.iid"
         :work-item-type="workItemType"
         @error="$emit('error', $event)"
-        @iterationUpdated="
-          $emit('attributesUpdated', { type: $options.ListType.iteration, ids: [$event] })
-        "
       />
-    </template>
-    <template v-if="workItemDueDate && !showRolledupDates">
-      <work-item-due-date
-        class="work-item-attributes-item"
-        :can-update="canUpdate"
-        :due-date="workItemDueDate.dueDate"
-        :start-date="workItemDueDate.startDate"
-        :work-item-type="workItemType"
+      <work-item-iteration-inline
+        v-else
+        class="gl-mb-5"
         :full-path="fullPath"
-        :work-item="workItem"
-        @error="$emit('error', $event)"
-      />
-    </template>
-    <template v-if="workItemProgress">
-      <work-item-progress
-        class="work-item-attributes-item"
+        :iteration="workItemIteration.iteration"
         :can-update="canUpdate"
-        :progress="workItemProgress.progress"
         :work-item-id="workItem.id"
+        :work-item-iid="workItem.iid"
         :work-item-type="workItemType"
         @error="$emit('error', $event)"
       />
     </template>
     <template v-if="workItemHealthStatus">
       <work-item-health-status
-        class="work-item-attributes-item"
+        v-if="glFeatures.workItemsMvc2"
+        class="gl-mb-5"
+        :health-status="workItemHealthStatus.healthStatus"
+        :can-update="canUpdate"
         :work-item-id="workItem.id"
         :work-item-iid="workItem.iid"
         :work-item-type="workItemType"
-        :full-path="fullPath"
         @error="$emit('error', $event)"
       />
-    </template>
-    <template v-if="workItemColor">
-      <work-item-color
-        class="work-item-attributes-item"
-        :work-item="workItem"
-        :full-path="fullPath"
+      <work-item-health-status-inline
+        v-else
+        class="gl-mb-5"
+        :health-status="workItemHealthStatus.healthStatus"
         :can-update="canUpdate"
+        :work-item-id="workItem.id"
+        :work-item-iid="workItem.iid"
+        :work-item-type="workItemType"
         @error="$emit('error', $event)"
       />
     </template>
-    <template v-if="workItemHierarchy && showParent">
+    <template v-if="showWorkItemParent">
       <work-item-parent
-        class="work-item-attributes-item"
+        v-if="glFeatures.workItemsMvc2"
+        class="gl-mb-5"
         :can-update="canUpdate"
         :work-item-id="workItem.id"
         :work-item-type="workItemType"
         :parent="workItemParent"
-        :has-parent="hasParent"
-        :group-path="groupPath"
-        :is-group="isGroup"
+        @error="$emit('error', $event)"
+      />
+      <work-item-parent-inline
+        v-else
+        class="gl-mb-5"
+        :can-update="canUpdate"
+        :work-item-id="workItem.id"
+        :work-item-type="workItemType"
+        :parent="workItemParent"
         @error="$emit('error', $event)"
       />
     </template>
-    <work-item-development
-      :work-item-iid="workItem.iid"
-      :work-item-id="workItem.id"
-      :work-item-full-path="fullPath"
+    <work-item-color-inline
+      v-if="workItemColor"
+      class="gl-mb-5"
+      :work-item="workItem"
+      :can-update="canUpdate"
       @error="$emit('error', $event)"
     />
-    <work-item-time-tracking
-      v-if="workItemTimeTracking"
-      class="work-item-attributes-item"
-      :can-update="canUpdate"
-      :time-estimate="workItemTimeTracking.timeEstimate"
-      :timelogs="workItemTimeTracking.timelogs.nodes"
-      :total-time-spent="workItemTimeTracking.totalTimeSpent"
-      :work-item-id="workItem.id"
-      :work-item-iid="workItem.iid"
-      :work-item-type="workItemType"
-    />
-    <template v-if="workItemCrmContacts">
-      <work-item-crm-contacts
-        class="gl-border-t gl-mb-5 gl-border-gray-50 gl-pt-5"
-        :full-path="fullPath"
-        :work-item-id="workItem.id"
-        :work-item-iid="workItem.iid"
-        :work-item-type="workItemType"
-      />
-    </template>
     <participants
-      v-if="workItemParticipants.length"
-      class="work-item-attributes-item"
-      :participants="workItemParticipants"
+      v-if="workItemParticipants && glFeatures.workItemsMvc"
+      class="gl-mb-5"
+      :number-of-less-participants="10"
+      :participants="workItemParticipants.participants.nodes"
     />
   </div>
 </template>

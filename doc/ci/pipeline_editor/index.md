@@ -8,7 +8,10 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
+
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/4540) in GitLab 13.8.
+> - [Feature flag removed](https://gitlab.com/gitlab-org/gitlab/-/issues/270059) in GitLab 13.10.
 
 The pipeline editor is the primary place to edit the GitLab CI/CD configuration in
 the `.gitlab-ci.yml` file in the root of your repository. To access the editor, go to **Build > Pipeline editor**.
@@ -23,6 +26,9 @@ From the pipeline editor page you can:
 - See a [visualization](#visualize-ci-configuration) of the current configuration.
 - View the [full configuration](#view-full-configuration), which displays the configuration with any configuration from `include` added.
 - [Commit](#commit-changes-to-ci-configuration) the changes to a specific branch.
+
+In GitLab 13.9 and earlier, you must already have [a `.gitlab-ci.yml` file](../quick_start/index.md#create-a-gitlab-ciyml-file)
+on the default branch of your project to use the editor.
 
 ## Validate CI configuration
 
@@ -52,7 +58,7 @@ This tool checks for syntax and logical errors but goes into more detail than th
 automatic [validation](#validate-ci-configuration) in the editor.
 
 The results are updated in real-time. Any changes you make to the configuration are
-reflected in the CI lint. It displays the same results as the existing [CI Lint tool](../yaml/lint.md).
+reflected in the CI lint. It displays the same results as the existing [CI Lint tool](../lint.md).
 
 ![Linting errors in a CI configuration](img/pipeline_editor_lint_v13_8.png)
 
@@ -63,7 +69,7 @@ reflected in the CI lint. It displays the same results as the existing [CI Lint 
 To look for pipeline syntax and logic issues, you can simulate the creation of a
 GitLab CI/CD pipeline in the **Validate** tab. A pipeline simulation can help find
 problems such as incorrect `rules` and `needs` job dependencies, and is similar to
-simulations in the [CI Lint tool](../yaml/lint.md#simulate-a-pipeline).
+simulations in the [CI Lint tool](../lint.md#simulate-a-pipeline).
 
 ## View included CI/CD configuration
 
@@ -76,6 +82,10 @@ to see a list of all included configuration files. Selected files open in a new 
 for review.
 
 ## Visualize CI configuration
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/241722) in GitLab 13.5.
+> - [Moved to **Build > Pipeline editor**](https://gitlab.com/gitlab-org/gitlab/-/issues/263141) in GitLab 13.7.
+> - [Feature flag removed](https://gitlab.com/gitlab-org/gitlab/-/issues/290117) in GitLab 13.12.
 
 To view a visualization of your `.gitlab-ci.yml` configuration, in your project,
 go to **Build > Pipeline editor**, and then select the **Visualize** tab. The
@@ -94,6 +104,8 @@ each job depends only on the previous stage being completed successfully.
 
 ## View full configuration
 
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/246801) in GitLab 13.9.
+> - [Feature flag removed](https://gitlab.com/gitlab-org/gitlab/-/issues/301103) in GitLab 13.12.
 > - **View merged YAML** tab [renamed to **Full configuration**](https://gitlab.com/gitlab-org/gitlab/-/issues/377404) in GitLab 16.0.
 
 To view the fully expanded CI/CD configuration as one combined file, go to the

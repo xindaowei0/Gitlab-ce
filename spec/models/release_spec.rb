@@ -39,14 +39,6 @@ RSpec.describe Release, feature_category: :release_orchestration do
       end
     end
 
-    it 'validates sha is not changed on update' do
-      release.sha = "new_sha"
-
-      release.validate
-
-      expect(release.errors.full_messages).to include("Sha cannot be changed")
-    end
-
     describe 'scopes' do
       let_it_be(:another_project) { create(:project) }
       let_it_be(:release) { create(:release, project: project, author: user, tag: 'v1') }
@@ -178,7 +170,7 @@ RSpec.describe Release, feature_category: :release_orchestration do
 
       context 'when there are no releases' do
         it 'returns nil' do
-          project.releases.delete_all(:delete_all)
+          project.releases.delete_all
 
           expect(latest).to eq(nil)
         end
@@ -214,8 +206,8 @@ RSpec.describe Release, feature_category: :release_orchestration do
 
       context 'when there are no releases' do
         it 'returns empty response' do
-          project.releases.delete_all(:delete_all)
-          project2.releases.delete_all(:delete_all)
+          project.releases.delete_all
+          project2.releases.delete_all
 
           expect(latest_for_projects).to be_empty
         end
@@ -279,7 +271,7 @@ RSpec.describe Release, feature_category: :release_orchestration do
           { links_attributes: [{ name: 'test', url: 'https://www.google.com/' }] }
         end
 
-        it 'creates a link successfully' do
+        it 'creates a link successfuly' do
           is_expected.to eq(true)
 
           expect(release.links.count).to eq(1)
@@ -315,7 +307,7 @@ RSpec.describe Release, feature_category: :release_orchestration do
           { links_attributes: [{ id: link1.id, _destroy: true }] }
         end
 
-        it 'removes the link successfully' do
+        it 'removes the link successfuly' do
           is_expected.to eq(true)
 
           expect(release.links.count).to eq(1)

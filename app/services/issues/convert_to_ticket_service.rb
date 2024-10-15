@@ -11,6 +11,7 @@ module Issues
     end
 
     def execute
+      return error_feature_flag unless Feature.enabled?(:convert_to_ticket_quick_action, target.project, type: :beta)
       return error_underprivileged unless current_user.can?(:"admin_#{target.to_ability_name}", target)
       return error_already_ticket if ticket?
       return error_invalid_email unless valid_email?
@@ -29,7 +30,7 @@ module Issues
       target.update!(
         service_desk_reply_to: email,
         author: Users::Internal.support_bot,
-        confidential: target_confidentiality
+        confidential: true
       )
 
       # Migrate to IssueEmailParticipants::CreateService
@@ -41,9 +42,9 @@ module Issues
     def add_note
       message = s_(
         "ServiceDesk|This issue has been converted to a Service Desk ticket. " \
-          "The email address `%{email}` is the new author of this issue. " \
-          "GitLab didn't send a `thank_you` Service Desk email. " \
-          "The original author of this issue was `%{original_author}`."
+        "The email address `%{email}` is the new author of this issue. " \
+        "GitLab didn't send a `thank_you` Service Desk email. " \
+        "The original author of this issue was `%{original_author}`."
       )
 
       ::Notes::CreateService.new(
@@ -63,17 +64,13 @@ module Issues
       email.present? && IssueEmailParticipant.new(issue: target, email: email).valid?
     end
 
-    def target_confidentiality
-      return true if project.service_desk_setting.nil?
-      # This quick action runs on existing issues so
-      # don't change the confidentiality of an already confidential issue.
-      return true if target.confidential?
-
-      project.service_desk_setting.tickets_confidential_by_default?
-    end
-
     def error(message)
       ServiceResponse.error(message: message)
+    end
+
+    def error_feature_flag
+      # Don't translate feature flag error because it's temporary.
+      error("Feature flag convert_to_ticket_quick_action is not enabled for this project.")
     end
 
     def error_underprivileged

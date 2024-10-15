@@ -1,5 +1,6 @@
 <script>
 import { sprintf, s__, __ } from '~/locale';
+import { getParameterValues } from '~/lib/utils/url_utility';
 
 import ImportDetailsTable from '~/import/details/components/import_details_table.vue';
 
@@ -13,12 +14,12 @@ export default {
     {
       key: 'relation',
       label: __('Type'),
-      tdClass: 'gl-whitespace-nowrap',
+      tdClass: 'gl-white-space-nowrap',
     },
     {
       key: 'source_title',
       label: __('Title'),
-      tdClass: 'md:gl-w-30 gl-break-anywhere',
+      tdClass: 'gl-md-w-30 gl-word-break-word',
     },
     {
       key: 'error',
@@ -34,29 +35,11 @@ export default {
 
   gitlabLogo: window.gon.gitlab_logo,
 
-  props: {
-    id: {
-      type: String,
-      required: false,
-      default: null,
-    },
-    entityId: {
-      type: String,
-      required: false,
-      default: null,
-    },
-    fullPath: {
-      type: String,
-      required: false,
-      default: null,
-    },
-  },
-
   computed: {
     title() {
-      return sprintf(s__('BulkImport|Items that failed to be imported for %{id}'), {
-        id: this.fullPath || this.entityId,
-      });
+      const id = getParameterValues('entity_id')[0];
+
+      return sprintf(s__('BulkImport|Items that failed to be imported for %{id}'), { id });
     },
   },
 };
@@ -64,15 +47,13 @@ export default {
 
 <template>
   <div>
-    <h1 class="gl-my-0 gl-flex gl-items-center gl-gap-3 gl-py-4 gl-text-size-h1">
-      <img :src="$options.gitlabLogo" class="gl-h-6 gl-w-6" />
+    <h1 class="gl-font-size-h1 gl-my-0 gl-py-4 gl-display-flex gl-align-items-center gl-gap-3">
+      <img :src="$options.gitlabLogo" class="gl-w-6 gl-h-6" />
       <span>{{ title }}</span>
     </h1>
 
     <import-details-table
-      :id="id"
       bulk-import
-      :entity-id="entityId"
       :fields="$options.fields"
       :local-storage-key="$options.LOCAL_STORAGE_KEY"
     />

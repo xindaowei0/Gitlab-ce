@@ -25,7 +25,8 @@ class Import::BitbucketServerController < Import::BaseController
   VALID_BITBUCKET_PROJECT_CHARS = /\A~?[\w\-\.\s]+\z/
   VALID_BITBUCKET_CHARS = /\A[\w\-\.\s]+\z/
 
-  def new; end
+  def new
+  end
 
   def create
     repo = client.repo(@project_key, @repo_slug)
@@ -34,7 +35,7 @@ class Import::BitbucketServerController < Import::BaseController
       return render json: { errors: _("Project %{project_repo} could not be found") % { project_repo: "#{@project_key}/#{@repo_slug}" } }, status: :unprocessable_entity
     end
 
-    result = Import::BitbucketServerService.new(client, current_user, params.merge({ organization_id: Current.organization_id })).execute(credentials)
+    result = Import::BitbucketServerService.new(client, current_user, params).execute(credentials)
 
     if result[:status] == :success
       render json: ProjectSerializer.new.represent(result[:project], serializer: :import)
@@ -47,6 +48,9 @@ class Import::BitbucketServerController < Import::BaseController
     session[personal_access_token_key] = params[:personal_access_token]
     session[bitbucket_server_username_key] = params[:bitbucket_server_username]
     session[bitbucket_server_url_key] = params[:bitbucket_server_url]
+
+    experiment(:default_to_import_tab, actor: current_user)
+      .track(:authentication, property: provider_name)
 
     redirect_to status_import_bitbucket_server_path(namespace_id: params[:namespace_id])
   end
@@ -103,8 +107,7 @@ class Import::BitbucketServerController < Import::BaseController
     return render_validation_error('Missing project key') unless @project_key.present? && @repo_slug.present?
     return render_validation_error('Missing repository slug') unless @repo_slug.present?
     return render_validation_error('Invalid project key') unless VALID_BITBUCKET_PROJECT_CHARS.match?(@project_key)
-
-    render_validation_error('Invalid repository slug') unless VALID_BITBUCKET_CHARS.match?(@repo_slug)
+    return render_validation_error('Invalid repository slug') unless VALID_BITBUCKET_CHARS.match?(@repo_slug)
   end
 
   def render_validation_error(message)

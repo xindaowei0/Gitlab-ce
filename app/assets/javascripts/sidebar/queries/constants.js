@@ -1,5 +1,5 @@
 import updateIssueLabelsMutation from '~/boards/graphql/issue_set_labels.mutation.graphql';
-import userAutocompleteQuery from '~/graphql_shared/queries/workspace_autocomplete_users.query.graphql';
+import userAutocompleteQuery from '~/graphql_shared/queries/project_autocomplete_users.query.graphql';
 import userAutocompleteWithMRPermissionsQuery from '~/graphql_shared/queries/project_autocomplete_users_with_mr_permissions.query.graphql';
 import issuableDatesUpdatedSubscription from '~/graphql_shared/subscriptions/work_item_dates.subscription.graphql';
 import {
@@ -42,7 +42,6 @@ import mergeRequestReferenceQuery from './merge_request_reference.query.graphql'
 import mergeRequestSubscribed from './merge_request_subscribed.query.graphql';
 import mergeRequestTimeTrackingQuery from './merge_request_time_tracking.query.graphql';
 import mergeRequestTodoQuery from './merge_request_todo.query.graphql';
-import mergeRequestTodoSubscription from './merge_request_todo.subscription.graphql';
 import todoCreateMutation from './todo_create.mutation.graphql';
 import todoMarkDoneMutation from './todo_mark_done.mutation.graphql';
 import updateEpicConfidentialMutation from './update_epic_confidential.mutation.graphql';
@@ -279,7 +278,6 @@ export const todoQueries = {
   },
   [TYPE_MERGE_REQUEST]: {
     query: mergeRequestTodoQuery,
-    subscription: mergeRequestTodoSubscription,
   },
 };
 

@@ -18,18 +18,14 @@ module InternalEventsCli
 
         options.sort_by do |option|
           category = events.dig(option[:value], 'category')
-          internal_events = events.dig(option[:value], 'internal_events')
-
-          event_sort_param(internal_events, category, option[:name])
+          event_sort_param(category, option[:name])
         end
       end
 
       def events_by_filepath(event_paths = [])
-        events = cli.global.events.to_h { |event| [event.file_path, event] } # rubocop:disable Rails/IndexBy -- not rails
+        event_paths = load_event_paths if event_paths.none?
 
-        return events if event_paths.none?
-
-        events.slice(*event_paths)
+        get_existing_events_for_paths(event_paths)
       end
 
       private
@@ -41,22 +37,45 @@ module InternalEventsCli
       end
 
       def format_event_name(event)
-        if event.internal_events || event.category == 'default'
+        case event.category
+        when 'InternalEventTracking', 'default'
           event.action
         else
           "#{event.category}:#{event.action}"
         end
       end
 
-      def event_sort_param(internal_events, category, name)
-        return "0#{name}" if internal_events
-        return "1#{name}" if category == 'default'
+      def event_sort_param(category, name)
+        case category
+        when 'InternalEventTracking'
+          "0#{name}"
+        when 'default'
+          "1#{name}"
+        else
+          "2#{category}#{name}"
+        end
+      end
 
-        "2#{category}#{name}"
+      def get_existing_events_for_paths(event_paths)
+        event_paths.each_with_object({}) do |filepath, events|
+          details = YAML.safe_load(File.read(filepath))
+          fields = InternalEventsCli::NEW_EVENT_FIELDS.map(&:to_s)
+
+          events[filepath] = Event.new(**details.slice(*fields))
+        rescue StandardError => e
+          cli.say format_error "Encountered an error while loading #{filepath}: #{e.message}"
+        end
       end
 
       def duplicate_events?(action, events)
         events.count { |event| action == event.action } > 1
+      end
+
+      def load_event_paths
+        [
+          Dir["config/events/*.yml"],
+          Dir["ee/config/events/*.yml"]
+        ].flatten
       end
     end
   end

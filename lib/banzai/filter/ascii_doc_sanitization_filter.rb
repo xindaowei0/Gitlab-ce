@@ -29,7 +29,7 @@ module Banzai
 
       ELEMENT_CLASSES_ALLOWLIST = {
         span: %w[big small underline overline line-through].freeze,
-        div: ALIGNMENT_BUILTINS_CLASSES + %w[openblock exampleblock sidebarblock admonitionblock].freeze,
+        div: ALIGNMENT_BUILTINS_CLASSES + ['admonitionblock'].freeze,
         td: ['icon'].freeze,
         i: ADMONITION_CLASSES + CALLOUT_CLASSES + CHECKLIST_CLASSES,
         ul: LIST_CLASSES,
@@ -71,16 +71,16 @@ module Banzai
 
       class << self
         def remove_disallowed_ids
-          ->(env) do
+          lambda do |env|
             node = env[:node]
 
             return unless node.name == 'a' || node.name == 'div' || SECTION_HEADINGS.any?(node.name)
             return unless node.has_attribute?('id')
 
-            return if PREFIXED_ID_PATTERN.match?(node['id'])
+            return if node['id'] =~ PREFIXED_ID_PATTERN
 
             if (pattern = FOOTNOTE_LINK_ID_PATTERNS[node.name.to_sym])
-              return if node['id']&.match?(pattern)
+              return if node['id'] =~ pattern
             end
 
             node.remove_attribute('id')
@@ -88,7 +88,7 @@ module Banzai
         end
 
         def remove_element_classes
-          ->(env) do
+          lambda do |env|
             node = env[:node]
 
             return unless (classes_allowlist = ELEMENT_CLASSES_ALLOWLIST[node.name.to_sym])

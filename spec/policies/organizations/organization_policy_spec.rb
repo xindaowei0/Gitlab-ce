@@ -3,9 +3,7 @@
 require 'spec_helper'
 
 RSpec.describe Organizations::OrganizationPolicy, feature_category: :cell do
-  let_it_be_with_refind(:private_organization) { create(:organization) }
-  let_it_be_with_refind(:organization) { private_organization }
-  let_it_be(:public_organization) { create(:organization, :public) }
+  let_it_be(:organization) { create(:organization) }
   let_it_be(:current_user) { create :user }
 
   subject(:policy) { described_class.new(current_user, organization) }
@@ -13,17 +11,8 @@ RSpec.describe Organizations::OrganizationPolicy, feature_category: :cell do
   context 'when the user is anonymous' do
     let_it_be(:current_user) { nil }
 
+    it { is_expected.to be_allowed(:read_organization) }
     it { is_expected.to be_disallowed(:admin_organization) }
-
-    context 'when the organization is private' do
-      it { is_expected.to be_disallowed(:read_organization) }
-    end
-
-    context 'when the organization is public' do
-      let(:organization) { public_organization }
-
-      it { is_expected.to be_allowed(:read_organization) }
-    end
   end
 
   context 'when the user is an admin' do
@@ -38,16 +27,7 @@ RSpec.describe Organizations::OrganizationPolicy, feature_category: :cell do
 
     context 'when admin mode is disabled' do
       it { is_expected.to be_disallowed(:admin_organization) }
-
-      context 'when the organization is private' do
-        it { is_expected.to be_disallowed(:read_organization) }
-      end
-
-      context 'when the organization is public' do
-        let_it_be(:organization) { public_organization }
-
-        it { is_expected.to be_allowed(:read_organization) }
-      end
+      it { is_expected.to be_allowed(:read_organization) }
     end
   end
 
@@ -77,15 +57,8 @@ RSpec.describe Organizations::OrganizationPolicy, feature_category: :cell do
     it { is_expected.to be_disallowed(:admin_organization) }
     it { is_expected.to be_disallowed(:create_group) }
     it { is_expected.to be_disallowed(:read_organization_user) }
-
-    context 'when the organization is private' do
-      it { is_expected.to be_disallowed(:read_organization) }
-    end
-
-    context 'when the organization is public' do
-      let_it_be(:organization) { public_organization }
-
-      it { is_expected.to be_allowed(:read_organization) }
-    end
+    # All organizations are currently public, and hence they are allowed to be read
+    # even if the user is not a part of the organization.
+    it { is_expected.to be_allowed(:read_organization) }
   end
 end

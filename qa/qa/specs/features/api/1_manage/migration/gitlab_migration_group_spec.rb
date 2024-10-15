@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe "Manage", :blocking, product_group: :import_and_integrate do
+  RSpec.describe "Manage", :reliable, product_group: :import_and_integrate do
     include_context "with gitlab group migration"
 
     describe "Gitlab migration" do
@@ -31,10 +31,6 @@ module QA
 
         it(
           'successfully imports groups and labels',
-          quarantine: {
-            issue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/475036',
-            type: :investigating
-          },
           testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347674'
         ) do
           expect_group_import_finished_successfully
@@ -55,7 +51,12 @@ module QA
         before do
           source_milestone
 
-          create(:group_badge, api_client: source_admin_api_client, group: source_group)
+          Resource::GroupBadge.fabricate_via_api! do |badge|
+            badge.api_client = source_admin_api_client
+            badge.group = source_group
+            badge.link_url = "http://example.com/badge"
+            badge.image_url = "http://shields.io/badge"
+          end
 
           imported_group # trigger import
         end

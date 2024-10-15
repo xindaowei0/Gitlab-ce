@@ -14,7 +14,7 @@ RSpec.describe 'Merge request > User sees revert modal', :js, :sidekiq_might_not
 
       wait_for_requests
 
-      within_testid('modal-commit') do
+      page.within('[data-testid="modal-commit"]') do
         expect(page).to have_content 'Revert this merge request'
       end
     end

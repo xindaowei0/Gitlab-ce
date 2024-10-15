@@ -91,7 +91,7 @@ module Members
 
     def delete_member_associations(member, skip_subresources, skip_saml_identity)
       if member.request? && member.user != current_user
-        Members::AccessDeniedMailer.with(member: member).email.deliver_later # rubocop:disable CodeReuse/ActiveRecord -- false positive
+        notification_service.decline_access_request(member)
       end
 
       delete_subresources(member) unless skip_subresources
@@ -206,15 +206,9 @@ module Members
 
     def enqueue_unassign_issuables(member)
       source_type = member.is_a?(GroupMember) ? 'Group' : 'Project'
-      current_user_id = current_user.id
 
       member.run_after_commit_or_now do
-        MembersDestroyer::UnassignIssuablesWorker.perform_async(
-          member.user_id,
-          member.source_id,
-          source_type,
-          current_user_id
-        )
+        MembersDestroyer::UnassignIssuablesWorker.perform_async(member.user_id, member.source_id, source_type)
       end
     end
   end

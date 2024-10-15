@@ -4,7 +4,6 @@ require 'spec_helper'
 
 RSpec.describe 'User creates release', :js, feature_category: :continuous_delivery do
   include Features::ReleasesHelpers
-  include MobileHelpers
 
   let_it_be(:project) { create(:project, :repository) }
   let_it_be(:milestone_1) { create(:milestone, project: project, title: '1.1') }
@@ -15,8 +14,6 @@ RSpec.describe 'User creates release', :js, feature_category: :continuous_delive
   let(:tag_name) { 'new-tag' }
 
   before do
-    resize_window(1920, 1080)
-
     project.add_developer(user)
 
     sign_in(user)
@@ -26,18 +23,14 @@ RSpec.describe 'User creates release', :js, feature_category: :continuous_delive
     wait_for_requests
   end
 
-  after do
-    restore_window_size
-  end
-
   it 'renders the breadcrumbs', :aggregate_failures do
-    within_testid('breadcrumb-links') do
-      expect(page).to have_content("#{project.creator.name} #{project.name} Releases New release")
+    within('.breadcrumbs') do
+      expect(page).to have_content("#{project.creator.name} #{project.name} Releases New")
 
       expect(page).to have_link(project.creator.name, href: user_path(project.creator))
       expect(page).to have_link(project.name, href: project_path(project))
       expect(page).to have_link('Releases', href: project_releases_path(project))
-      expect(page).to have_link('New release', href: new_project_release_path(project))
+      expect(page).to have_link('New', href: new_project_release_path(project))
     end
   end
 
@@ -45,9 +38,7 @@ RSpec.describe 'User creates release', :js, feature_category: :continuous_delive
     select_new_tag_name(tag_name)
 
     expect(page).to have_button(project.default_branch)
-    within_testid('create-from-field') do
-      expect(page.find('.ref-selector button')).to have_content(project.default_branch)
-    end
+    expect(page.find('[data-testid="create-from-field"] .ref-selector button')).to have_content(project.default_branch)
   end
 
   context 'when the "Save release" button is clicked' do
@@ -124,7 +115,7 @@ RSpec.describe 'User creates release', :js, feature_category: :continuous_delive
     end
 
     it 'renders a preview of the release notes markdown' do
-      within_testid('release-notes') do
+      within('[data-testid="release-notes"]') do
         expect(page).to have_text('some markdown content')
       end
     end

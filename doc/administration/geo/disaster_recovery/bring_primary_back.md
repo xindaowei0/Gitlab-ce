@@ -80,10 +80,6 @@ site back online as well by repeating the first step
 ([configure the former **primary** site to be a **secondary** site](#configure-the-former-primary-site-to-be-a-secondary-site))
 for the **secondary** site.
 
-### Restoring additional **secondary** sites
-
-If there is more than one **secondary** site, the remaining sites can be brought online now. For each of the remaining sites, [initiate the replication process](../setup/database.md#step-3-initiate-the-replication-process) with the **primary** site.
-
 ## Skipping re-transfer of data on a **secondary** site
 
 When a secondary site is added, if it contains data that would otherwise be synced from the primary, then Geo avoids re-transferring the data.
@@ -109,7 +105,7 @@ Use-cases:
 
 FLAG:
 On self-managed GitLab, by default this feature is available.
-On GitLab.com and GitLab Dedicated, this feature is not available.
+On GitLab.com, this feature is not available.
 
 When you add a secondary site which has preexisting file data, then the secondary Geo site will avoid re-transferring that data. This applies to:
 

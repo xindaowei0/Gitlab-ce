@@ -2,6 +2,7 @@ package objectstore
 
 import (
 	"context"
+	"fmt"
 	"strings"
 	"testing"
 	"time"
@@ -37,10 +38,6 @@ func TestGoCloudObjectUpload(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, []byte(test.ObjectContent), received)
 
-	attr, err := bucket.Attributes(ctx, objectName)
-	require.NoError(t, err)
-	require.Equal(t, "", attr.ContentType)
-
 	cancel()
 
 	require.Eventually(t, func() bool {
@@ -48,5 +45,5 @@ func TestGoCloudObjectUpload(t *testing.T) {
 		require.NoError(t, err)
 
 		return !exists
-	}, 5*time.Second, time.Millisecond, "file %s is still present", objectName)
+	}, 5*time.Second, time.Millisecond, fmt.Sprintf("file %s is still present", objectName))
 }

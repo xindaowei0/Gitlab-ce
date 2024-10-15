@@ -20,9 +20,7 @@ module Gitlab
       end
 
       def convert_inline_anchor(node)
-        if node.id && !node.id.start_with?(Banzai::Renderer::USER_CONTENT_ID_PREFIX)
-          node.id = "#{Banzai::Renderer::USER_CONTENT_ID_PREFIX}#{node.id}"
-        end
+        node.id = "user-content-#{node.id}" if node.id && !node.id.start_with?('user-content-')
 
         super(node)
       end

@@ -30,13 +30,7 @@ RSpec.describe IdeController, feature_category: :web_ide do
     shared_examples 'user access rights check' do
       context 'when user can read project' do
         it 'increases the views counter' do
-          expect(Gitlab::InternalEvents).to receive(:track_event)
-            .with(
-              'web_ide_viewed',
-              user: user,
-              project: project,
-              namespace: project.namespace
-            ).once
+          expect(Gitlab::UsageDataCounters::WebIdeCounter).to receive(:increment_views_count)
 
           subject
         end
@@ -147,6 +141,19 @@ RSpec.describe IdeController, feature_category: :web_ide do
         end
       end
 
+      describe 'Snowplow view event', :snowplow do
+        it 'is tracked' do
+          subject
+
+          expect_snowplow_event(
+            category: described_class.to_s,
+            action: 'web_ide_views',
+            namespace: project.namespace,
+            user: user
+          )
+        end
+      end
+
       describe 'legacy Web IDE' do
         before do
           stub_feature_flags(vscode_web_ide: false)
@@ -176,6 +183,20 @@ RSpec.describe IdeController, feature_category: :web_ide do
           subject
 
           expect(response).to render_template('layouts/fullscreen')
+        end
+      end
+
+      describe 'with web_ide_oauth flag off' do
+        before do
+          stub_feature_flags(web_ide_oauth: false)
+        end
+
+        it 'does not create oauth application' do
+          expect(Doorkeeper::Application).not_to receive(:new)
+
+          subject
+
+          expect(web_ide_oauth_application).to be_nil
         end
       end
 
@@ -245,6 +266,14 @@ RSpec.describe IdeController, feature_category: :web_ide do
 
       it 'with vscode_web_ide flag off, returns not_found' do
         stub_feature_flags(vscode_web_ide: false)
+
+        oauth_redirect
+
+        expect(response).to have_gitlab_http_status(:not_found)
+      end
+
+      it 'with web_ide_oauth flag off, returns not_found' do
+        stub_feature_flags(web_ide_oauth: false)
 
         oauth_redirect
 

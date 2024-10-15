@@ -4,11 +4,12 @@ import VueApollo from 'vue-apollo';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 
-import { formType } from '~/boards/constants';
 import BoardTopBar from '~/boards/components/board_top_bar.vue';
+import BoardAddNewColumnTrigger from '~/boards/components/board_add_new_column_trigger.vue';
 import BoardsSelector from '~/boards/components/boards_selector.vue';
 import ConfigToggle from '~/boards/components/config_toggle.vue';
 import IssueBoardFilteredSearch from '~/boards/components/issue_board_filtered_search.vue';
+import NewBoardButton from '~/boards/components/new_board_button.vue';
 import ToggleFocus from '~/boards/components/toggle_focus.vue';
 import * as cacheUpdates from '~/boards/graphql/cache_updates';
 import { WORKSPACE_GROUP, WORKSPACE_PROJECT } from '~/issues/constants';
@@ -22,8 +23,6 @@ Vue.use(VueApollo);
 describe('BoardTopBar', () => {
   let wrapper;
   let mockApollo;
-
-  const findBoardsSelector = () => wrapper.findComponent(BoardsSelector);
 
   const projectBoardQueryHandlerSuccess = jest.fn().mockResolvedValue(mockProjectBoardResponse);
   const groupBoardQueryHandlerSuccess = jest.fn().mockResolvedValue(mockGroupBoardResponse);
@@ -46,10 +45,10 @@ describe('BoardTopBar', () => {
         boardId: 'gid://gitlab/Board/1',
         isSwimlanesOn: false,
         addColumnFormVisible: false,
-        filters: {},
       },
       provide: {
         swimlanesFeatureAvailable: false,
+        canAdminList: false,
         isSignedIn: false,
         fullPath: 'gitlab-org',
         boardType: 'group',
@@ -77,11 +76,15 @@ describe('BoardTopBar', () => {
     });
 
     it('renders BoardsSelector component', () => {
-      expect(findBoardsSelector().exists()).toBe(true);
+      expect(wrapper.findComponent(BoardsSelector).exists()).toBe(true);
     });
 
     it('renders IssueBoardFilteredSearch component', () => {
       expect(wrapper.findComponent(IssueBoardFilteredSearch).exists()).toBe(true);
+    });
+
+    it('renders NewBoardButton component', () => {
+      expect(wrapper.findComponent(NewBoardButton).exists()).toBe(true);
     });
 
     it('renders ConfigToggle component', () => {
@@ -92,20 +95,28 @@ describe('BoardTopBar', () => {
       expect(wrapper.findComponent(ToggleFocus).exists()).toBe(true);
     });
 
+    it('does not render BoardAddNewColumnTrigger component', () => {
+      expect(wrapper.findComponent(BoardAddNewColumnTrigger).exists()).toBe(false);
+    });
+
     it('emits setFilters when setFilters is emitted by filtered search', () => {
       wrapper.findComponent(IssueBoardFilteredSearch).vm.$emit('setFilters');
       expect(wrapper.emitted('setFilters')).toHaveLength(1);
     });
 
     it('emits updateBoard when updateBoard is emitted by boards selector', () => {
-      findBoardsSelector().vm.$emit('updateBoard');
+      wrapper.findComponent(BoardsSelector).vm.$emit('updateBoard');
       expect(wrapper.emitted('updateBoard')).toHaveLength(1);
     });
+  });
 
-    it('passes current form to BoardsSelector when showBoardModal is emitted by config toggle', async () => {
-      wrapper.findComponent(ConfigToggle).vm.$emit('showBoardModal', formType.edit);
-      await nextTick();
-      expect(findBoardsSelector().props('boardModalForm')).toEqual(formType.edit);
+  describe('when user can admin list', () => {
+    beforeEach(() => {
+      createComponent({ provide: { canAdminList: true } });
+    });
+
+    it('renders BoardAddNewColumnTrigger component', () => {
+      expect(wrapper.findComponent(BoardAddNewColumnTrigger).exists()).toBe(true);
     });
   });
 

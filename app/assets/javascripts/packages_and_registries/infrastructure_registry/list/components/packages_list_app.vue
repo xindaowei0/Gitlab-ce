@@ -5,7 +5,6 @@ import { mapActions, mapState } from 'vuex';
 import { createAlert, VARIANT_INFO } from '~/alert';
 import { historyReplaceState } from '~/lib/utils/common_utils';
 import { s__ } from '~/locale';
-import { helpPagePath } from '~/helpers/help_page_helper';
 import { SHOW_DELETE_SUCCESS_ALERT } from '~/packages_and_registries/shared/constants';
 
 import { getQueryParams, extractFilterAndSorting } from '~/packages_and_registries/shared/utils';
@@ -25,15 +24,6 @@ export default {
     InfrastructureSearch,
   },
   inject: {
-    isGroupPage: {
-      default: false,
-    },
-    emptyListIllustration: {
-      default: '',
-    },
-    resourceId: {
-      default: '',
-    },
     noResultsText: {
       from: 'noResultsText',
       default: s__(
@@ -43,8 +33,12 @@ export default {
   },
   computed: {
     ...mapState({
+      emptyListIllustration: (state) => state.config.emptyListIllustration,
+      emptyListHelpUrl: (state) => state.config.emptyListHelpUrl,
       filter: (state) => state.filter,
+      isGroupPage: (state) => state.config.isGroupPage,
       selectedType: (state) => state.selectedType,
+      packageHelpUrl: (state) => state.config.packageHelpUrl,
       packagesCount: (state) => state.pagination?.total,
     }),
     emptySearch() {
@@ -63,12 +57,12 @@ export default {
         : s__('PackageRegistry|Sorry, your filter produced no results');
     },
   },
-  created() {
+  mounted() {
     const queryParams = getQueryParams(window.document.location.search);
     const { sorting, filters } = extractFilterAndSorting(queryParams);
     this.setSorting(sorting);
     this.setFilter(filters);
-    this.requestPackagesList({ isGroupPage: this.isGroupPage, resourceId: this.resourceId });
+    this.requestPackagesList();
     this.checkDeleteAlert();
   },
   methods: {
@@ -80,18 +74,10 @@ export default {
       'setFilter',
     ]),
     onPageChanged(page) {
-      return this.requestPackagesList({
-        page,
-        isGroupPage: this.isGroupPage,
-        resourceId: this.resourceId,
-      });
+      return this.requestPackagesList({ page });
     },
     onPackageDeleteRequest(item) {
-      return this.requestDeletePackage({
-        _links: item._links,
-        isGroupPage: this.isGroupPage,
-        resourceId: this.resourceId,
-      });
+      return this.requestDeletePackage(item);
     },
     checkDeleteAlert() {
       const urlParams = new URLSearchParams(window.location.search);
@@ -102,25 +88,17 @@ export default {
         historyReplaceState(cleanUrl);
       }
     },
-    searchPackages() {
-      this.requestPackagesList({ isGroupPage: this.isGroupPage, resourceId: this.resourceId });
-    },
   },
   i18n: {
     widenFilters: s__('PackageRegistry|To widen your search, change or remove the filters above.'),
   },
-  terraformRegistryHelpUrl: helpPagePath('user/packages/terraform_module_registry/index'),
 };
 </script>
 
 <template>
   <div>
-    <infrastructure-title
-      v-if="packagesCount > 0"
-      :help-url="$options.terraformRegistryHelpUrl"
-      :count="packagesCount"
-    />
-    <infrastructure-search v-if="packagesCount > 0" @update="searchPackages" />
+    <infrastructure-title :help-url="packageHelpUrl" :count="packagesCount" />
+    <infrastructure-search v-if="packagesCount > 0" @update="requestPackagesList" />
 
     <package-list @page:changed="onPageChanged" @package:delete="onPackageDeleteRequest">
       <template #empty-state>
@@ -129,9 +107,7 @@ export default {
             <gl-sprintf v-if="!emptySearch" :message="$options.i18n.widenFilters" />
             <gl-sprintf v-else :message="noResultsText">
               <template #noPackagesLink="{ content }">
-                <gl-link :href="$options.terraformRegistryHelpUrl" target="_blank">{{
-                  content
-                }}</gl-link>
+                <gl-link :href="emptyListHelpUrl" target="_blank">{{ content }}</gl-link>
               </template>
             </gl-sprintf>
           </template>

@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Banzai::Filter::MermaidFilter, feature_category: :markdown do
+RSpec.describe Banzai::Filter::MermaidFilter, feature_category: :team_planning do
   include FilterSpecHelper
 
   it 'adds `js-render-mermaid` class to the `code` tag' do
@@ -11,6 +11,4 @@ RSpec.describe Banzai::Filter::MermaidFilter, feature_category: :markdown do
 
     expect(result[:class]).to include('js-render-mermaid')
   end
-
-  it_behaves_like 'pipeline timing check'
 end

@@ -27,7 +27,6 @@ module Gitlab
               validates :name, length: { maximum: 255 }
 
               validates :config, mutually_exclusive_keys: %i[script trigger]
-              validates :config, mutually_exclusive_keys: %i[run trigger]
 
               validates :config, disallowed_keys: {
                   in: %i[only except start_in],
@@ -60,7 +59,7 @@ module Gitlab
               inherit: false,
               metadata: {
                 allowed_when: %w[on_success on_failure always never manual delayed].freeze,
-                allowed_keys: %i[if changes exists when start_in allow_failure variables needs interruptible].freeze
+                allowed_keys: %i[if changes exists when start_in allow_failure variables needs].freeze
               }
 
             entry :variables, ::Gitlab::Ci::Config::Entry::Variables,

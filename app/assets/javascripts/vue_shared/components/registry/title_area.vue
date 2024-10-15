@@ -1,7 +1,6 @@
 <script>
 import { GlAvatar, GlSprintf, GlLink, GlSkeletonLoader } from '@gitlab/ui';
 import { isEqual } from 'lodash';
-import PageHeading from '~/vue_shared/components/page_heading.vue';
 import { AVATAR_SHAPE_OPTION_RECT } from '~/vue_shared/constants';
 
 export default {
@@ -11,7 +10,6 @@ export default {
     GlSprintf,
     GlLink,
     GlSkeletonLoader,
-    PageHeading,
   },
   props: {
     avatar: {
@@ -63,21 +61,42 @@ export default {
 </script>
 
 <template>
-  <div class="gl-flex gl-flex-col">
-    <page-heading>
-      <template #heading>
-        <slot name="title">{{ title }}</slot>
-        <gl-avatar v-if="avatar" :src="avatar" :shape="$options.AVATAR_SHAPE_OPTION_RECT" />
-      </template>
+  <div class="gl-display-flex gl-flex-direction-column">
+    <div
+      class="gl-display-flex gl-flex-direction-column gl-sm-flex-direction-row gl-justify-content-space-between gl-py-3"
+    >
+      <div class="gl-flex-direction-column gl-flex-grow-1">
+        <div class="gl-display-flex">
+          <gl-avatar
+            v-if="avatar"
+            :src="avatar"
+            :shape="$options.AVATAR_SHAPE_OPTION_RECT"
+            class="gl-align-self-center gl-mr-4"
+          />
 
-      <template #description>
-        <slot name="sub-header"></slot>
-        <div v-if="metadataSlots.length > 0" class="gl-flex gl-flex-wrap gl-items-center">
+          <div class="gl-display-flex gl-flex-direction-column">
+            <h2 class="gl-font-size-h1 gl-mt-3 gl-mb-0" data-testid="title">
+              <slot name="title">{{ title }}</slot>
+            </h2>
+
+            <div
+              v-if="$scopedSlots['sub-header']"
+              class="gl-display-flex gl-align-items-center gl-text-gray-500 gl-mt-3"
+            >
+              <slot name="sub-header"></slot>
+            </div>
+          </div>
+        </div>
+
+        <div
+          v-if="metadataSlots.length > 0"
+          class="gl-display-flex gl-flex-wrap gl-align-items-center gl-mt-3"
+        >
           <template v-if="!metadataLoading">
             <div
               v-for="(row, metadataIndex) in metadataSlots"
               :key="metadataIndex"
-              class="gl-mr-5 gl-flex gl-items-center"
+              class="gl-display-flex gl-align-items-center gl-mr-5"
             >
               <slot :name="row"></slot>
             </div>
@@ -91,14 +110,12 @@ export default {
             </div>
           </template>
         </div>
-      </template>
-
-      <template #actions>
+      </div>
+      <div v-if="$scopedSlots['right-actions']" class="gl-mt-3">
         <slot name="right-actions"></slot>
-      </template>
-    </page-heading>
-
-    <p v-if="infoMessages.length">
+      </div>
+    </div>
+    <p>
       <span
         v-for="(message, index) in infoMessages"
         :key="index"
@@ -112,7 +129,6 @@ export default {
         </gl-sprintf>
       </span>
     </p>
-
     <slot></slot>
   </div>
 </template>

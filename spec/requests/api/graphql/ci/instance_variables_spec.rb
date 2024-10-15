@@ -29,14 +29,8 @@ RSpec.describe 'Query.ciVariables', feature_category: :secrets_management do
     let_it_be(:user) { create(:admin) }
 
     it "returns the instance's CI variables" do
-      variable = create(
-        :ci_instance_variable,
-        key: 'TEST_VAR',
-        value: 'test',
-        masked: false,
-        protected: true,
-        raw: true
-      )
+      variable = create(:ci_instance_variable, key: 'TEST_VAR', value: 'test',
+                                               masked: false, protected: true, raw: true)
 
       post_graphql(query, current_user: user)
 
@@ -62,7 +56,7 @@ RSpec.describe 'Query.ciVariables', feature_category: :secrets_management do
 
       post_graphql(query, current_user: user)
 
-      expect(graphql_data['ciVariables']).to be_nil
+      expect(graphql_data.dig('ciVariables')).to be_nil
     end
   end
 
@@ -74,7 +68,7 @@ RSpec.describe 'Query.ciVariables', feature_category: :secrets_management do
 
       post_graphql(query, current_user: user)
 
-      expect(graphql_data['ciVariables']).to be_nil
+      expect(graphql_data.dig('ciVariables')).to be_nil
     end
   end
 

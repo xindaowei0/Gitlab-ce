@@ -30,7 +30,7 @@ This method ignores all the errors silently (including the ones related to `GITA
 
 A convenient script, [`bin/import-project`](https://gitlab.com/gitlab-org/quality/performance/blob/master/bin/import-project), is provided with [performance](https://gitlab.com/gitlab-org/quality/performance) project to import the Project tarball into a GitLab environment via API from the terminal.
 
-It requires some preparation to use the script if you haven't done so already:
+Note that to use the script, it requires some preparation if you haven't done so already:
 
 1. First, set up [`Ruby`](https://www.ruby-lang.org/en/documentation/installation/) and [`Ruby Bundler`](https://bundler.io) if they aren't already available on the machine.
 1. Next, install the required Ruby Gems via Bundler with `bundle install`.
@@ -53,7 +53,7 @@ There is also an option to [import the project via GitHub](../user/project/impor
 This method takes longer to import than the other methods and depends on several factors. It's recommended to use the other methods.
 
 To test importing from GitHub Enterprise (GHE) to GitLab, you need a GHE instance. You can request a
-[GitHub Enterprise Server trial](https://docs.github.com/en/enterprise-cloud@latest/admin/overview/setting-up-a-trial-of-github-enterprise-server) and install it on Google Cloud Platform.
+[GitHub Enterprise Server trial](https://docs.github.com/en/get-started/signing-up-for-github/setting-up-a-trial-of-github-enterprise-server) and install it on Google Cloud Platform.
 
 - GitLab team members can use [Sandbox Cloud Realm](https://handbook.gitlab.com/handbook/infrastructure-standards/realms/sandbox/) for this purpose.
 - Others can request a [Google Cloud Platforms free trial](https://cloud.google.com/free).

@@ -1,5 +1,5 @@
 import Vue from 'vue';
-import WebhookFormApp from './components/webhook_form_app.vue';
+import FormUrlApp from './components/form_url_app.vue';
 import TestDropdown from './components/test_dropdown.vue';
 
 export default () => {
@@ -9,17 +9,16 @@ export default () => {
     return null;
   }
 
-  const { url: initialUrl, urlVariables, customHeaders } = el.dataset;
+  const { url: initialUrl, urlVariables } = el.dataset;
 
   return new Vue({
     el,
     name: 'WebhookFormRoot',
     render(createElement) {
-      return createElement(WebhookFormApp, {
+      return createElement(FormUrlApp, {
         props: {
           initialUrl,
           initialUrlVariables: JSON.parse(urlVariables),
-          initialCustomHeaders: JSON.parse(customHeaders),
         },
       });
     },

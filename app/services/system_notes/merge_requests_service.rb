@@ -2,30 +2,6 @@
 
 module SystemNotes
   class MergeRequestsService < ::SystemNotes::BaseService
-    # Called when the auto merge is executed
-    def merge_when_checks_pass(sha)
-      body = "enabled an automatic merge when all merge checks for #{sha} pass"
-
-      create_note(NoteSummary.new(noteable, project, author, body, action: 'merge'))
-    end
-
-    # Called when the auto merge is canceled
-    def cancel_auto_merge
-      body = 'canceled the automatic merge'
-
-      create_note(NoteSummary.new(noteable, project, author, body, action: 'merge'))
-    end
-
-    # Called when the auto merge is aborted
-    def abort_auto_merge(reason)
-      body = "aborted the automatic merge because #{format_reason(reason)}"
-
-      ##
-      # TODO: Abort message should be sent by the system, not a particular user.
-      # See https://gitlab.com/gitlab-org/gitlab-foss/issues/63187.
-      create_note(NoteSummary.new(noteable, project, author, body, action: 'merge'))
-    end
-
     # Called when 'merge when pipeline succeeds' is executed
     def merge_when_pipeline_succeeds(sha)
       body = "enabled an automatic merge when the pipeline for #{sha} succeeds"
@@ -42,7 +18,7 @@ module SystemNotes
 
     # Called when 'merge when pipeline succeeds' is aborted
     def abort_merge_when_pipeline_succeeds(reason)
-      body = "aborted the automatic merge because #{format_reason(reason)}"
+      body = "aborted the automatic merge because #{reason}"
 
       ##
       # TODO: Abort message should be sent by the system, not a particular user.
@@ -202,23 +178,6 @@ module SystemNotes
       body = "unapproved this merge request"
 
       create_note(NoteSummary.new(noteable, project, author, body, action: 'unapproved'))
-    end
-
-    def requested_changes
-      body = "requested changes"
-
-      create_note(NoteSummary.new(noteable, project, author, body, action: 'requested_changes'))
-    end
-
-    private
-
-    def format_reason(reason)
-      return if reason.blank?
-
-      formatted_reason = +reason
-      formatted_reason[0] = formatted_reason[0].downcase
-
-      formatted_reason
     end
   end
 end

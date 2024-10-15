@@ -210,11 +210,11 @@ RSpec.describe API::PersonalAccessTokens, :aggregate_failures, feature_category:
         with_them do
           it "returns all valid tokens" do
             get api(path, personal_access_token: current_users_token),
-              params: { created_before: created_before, created_after: created_after }
+            params: { created_before: created_before, created_after: created_after }
 
             expect(response).to have_gitlab_http_status(status)
 
-            expect(json_response.map { |pat| pat['id'] }).to include(*result) if status == :ok && !result.empty?
+            expect(json_response.map { |pat| pat['id'] }).to include(*result) if status == :ok
           end
         end
       end
@@ -233,11 +233,11 @@ RSpec.describe API::PersonalAccessTokens, :aggregate_failures, feature_category:
         with_them do
           it "returns all valid tokens" do
             get api(path, personal_access_token: current_users_token),
-              params: { last_used_before: last_used_before, last_used_after: last_used_after }
+             params: { last_used_before: last_used_before, last_used_after: last_used_after }
 
             expect(response).to have_gitlab_http_status(status)
 
-            expect(json_response.map { |pat| pat['id'] }).to include(*result) if status == :ok && !result.empty?
+            expect(json_response.map { |pat| pat['id'] }).to include(*result) if status == :ok
           end
         end
       end
@@ -470,22 +470,6 @@ RSpec.describe API::PersonalAccessTokens, :aggregate_failures, feature_category:
         expect(response).to have_gitlab_http_status(:ok)
         expect(json_response['token']).not_to eq(token.token)
         expect(json_response['expires_at']).to eq(expiry_date.to_s)
-      end
-    end
-
-    context 'when require_token_expiry is false' do
-      before do
-        stub_application_setting(require_personal_access_token_expiry: false)
-      end
-
-      context 'when expiry is not defined' do
-        it "rotates user's own token with no expiration", :freeze_time do
-          post(api(path, token.user))
-
-          expect(response).to have_gitlab_http_status(:ok)
-          expect(json_response['token']).not_to eq(token.token)
-          expect(json_response['expires_at']).to be_nil
-        end
       end
     end
 

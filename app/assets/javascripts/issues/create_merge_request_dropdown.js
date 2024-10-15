@@ -16,7 +16,6 @@ import {
   humanizeBranchValidationErrors,
 } from '~/lib/utils/text_utility';
 import api from '~/api';
-import { NON_INPUT_KEYS } from './constants';
 
 // Todo: Remove this when fixing issue in input_setter plugin
 const InputSetter = { ...ISetter };
@@ -232,7 +231,7 @@ export default class CreateMergeRequestDropdown {
   }
 
   setLoading(loading) {
-    this.createMergeRequestLoading.classList.toggle('gl-hidden', !loading);
+    this.createMergeRequestLoading.classList.toggle('gl-display-none', !loading);
   }
 
   disableCreateAction() {
@@ -379,17 +378,6 @@ export default class CreateMergeRequestDropdown {
   }
 
   onChangeInput(event) {
-    // If the user was holding a meta key, released a meta key, or released or pressed esc, do nothing.
-    if (
-      event.altKey ||
-      event.ctrlKey ||
-      event.metaKey ||
-      event.shiftKey ||
-      NON_INPUT_KEYS.includes(event.keyCode)
-    ) {
-      return undefined;
-    }
-
     this.disable();
     let target;
     let value;
@@ -506,10 +494,10 @@ export default class CreateMergeRequestDropdown {
 
   setUnavailableButtonState(isLoading = true) {
     if (isLoading) {
-      this.unavailableButtonSpinner.classList.remove('gl-hidden');
+      this.unavailableButtonSpinner.classList.remove('gl-display-none');
       this.unavailableButtonText.textContent = __('Checking branch availability...');
     } else {
-      this.unavailableButtonSpinner.classList.add('gl-hidden');
+      this.unavailableButtonSpinner.classList.add('gl-display-none');
       this.unavailableButtonText.textContent = __('New branch unavailable');
     }
   }

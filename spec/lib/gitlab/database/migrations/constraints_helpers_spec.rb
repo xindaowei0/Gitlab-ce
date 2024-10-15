@@ -43,14 +43,6 @@ RSpec.describe Gitlab::Database::Migrations::ConstraintsHelpers do
         .to be_check_constraint_exists(:projects, 'check_1', connection: model.connection)
     end
 
-    it 'returns true if a constraint exists in the specified non-current schema' do
-      expect(model)
-        .to be_check_constraint_exists('new_test_schema.projects', 'check_2')
-
-      expect(described_class)
-        .to be_check_constraint_exists('new_test_schema.projects', 'check_2', connection: model.connection)
-    end
-
     it 'returns false if a constraint does not exist' do
       expect(model)
         .not_to be_check_constraint_exists(:projects, 'this_does_not_exist')
@@ -158,21 +150,6 @@ RSpec.describe Gitlab::Database::Migrations::ConstraintsHelpers do
             'check_name_not_null',
             validate: false
           )
-        end
-
-        context 'with a schema-prefixed table' do
-          it 'includes the schema in the ADD CONSTRAINT query' do
-            expect(model).to receive(:with_lock_retries).and_call_original
-            expect(model).to receive(:execute).with(/ALTER TABLE other_schema.test_table\s+ADD CONSTRAINT/)
-
-            # setting validate: false to only focus on the ADD CONSTRAINT command
-            model.add_check_constraint(
-              'other_schema.test_table',
-              'char_length(name) <= 255',
-              'check_name_not_null',
-              validate: false
-            )
-          end
         end
       end
 
@@ -540,7 +517,7 @@ RSpec.describe Gitlab::Database::Migrations::ConstraintsHelpers do
 
   describe '#add_not_null_constraint' do
     context 'when it is called with the default options' do
-      it 'calls add_check_constraint with an inferred constraint name and validate: true' do
+      it 'calls add_check_constraint with an infered constraint name and validate: true' do
         constraint_name = model.check_constraint_name(:test_table, :name, 'not_null')
         check = "name IS NOT NULL"
 
@@ -657,101 +634,6 @@ RSpec.describe Gitlab::Database::Migrations::ConstraintsHelpers do
                      .with(:test_table, constraint_name)
 
         model.check_not_null_constraint_exists?(:test_table, :name, constraint_name: constraint_name)
-      end
-    end
-  end
-
-  describe '#add_multi_column_not_null_constraint' do
-    context 'when it is called with the default options' do
-      it 'calls add_check_constraint with an infered constraint name and validate: true' do
-        constraint_name = model.check_constraint_name(:test_table, 'email_name', 'num_nonnulls')
-        check = 'num_nonnulls(email, name) = 1'
-
-        expect(model).to receive(:check_constraint_name).and_call_original
-        expect(model).to receive(:add_check_constraint)
-                     .with(:test_table, check, constraint_name, validate: true)
-
-        model.add_multi_column_not_null_constraint(:test_table, :name, :email)
-      end
-    end
-
-    context 'when all parameters are provided' do
-      it 'calls add_check_constraint with the correct parameters' do
-        constraint_name = 'check_test_table_num_nonnulls'
-        check = 'num_nonnulls(email, name) >= 2'
-
-        expect(model).not_to receive(:check_constraint_name)
-        expect(model).to receive(:add_check_constraint)
-                     .with(:test_table, check, constraint_name, validate: false)
-
-        model.add_multi_column_not_null_constraint(
-          :test_table,
-          :name, :email,
-          limit: 2,
-          operator: '>=',
-          constraint_name: constraint_name,
-          validate: false
-        )
-      end
-    end
-
-    context 'when only one column is supplied' do
-      it 'raises an error' do
-        expect do
-          model.add_multi_column_not_null_constraint(:test_table, :name)
-        end.to raise_error('Expected multiple columns, use add_not_null_constraint for a single column')
-      end
-    end
-  end
-
-  describe '#validate_multi_column_not_null_constraint' do
-    context 'when constraint_name is not provided' do
-      it 'calls validate_check_constraint with an infered constraint name' do
-        constraint_name = model.check_constraint_name(:test_table, 'email_name', 'num_nonnulls')
-
-        expect(model).to receive(:check_constraint_name).and_call_original
-        expect(model).to receive(:validate_check_constraint)
-                     .with(:test_table, constraint_name)
-
-        model.validate_multi_column_not_null_constraint(:test_table, :name, :email)
-      end
-    end
-
-    context 'when constraint_name is provided' do
-      it 'calls validate_check_constraint with the correct parameters' do
-        constraint_name = 'check_name_email_num_nonnulls'
-
-        expect(model).not_to receive(:check_constraint_name)
-        expect(model).to receive(:validate_check_constraint)
-                     .with(:test_table, constraint_name)
-
-        model.validate_multi_column_not_null_constraint(:test_table, :name, :email, constraint_name: constraint_name)
-      end
-    end
-  end
-
-  describe '#remove_multi_column_not_null_constraint' do
-    context 'when constraint_name is not provided' do
-      it 'calls remove_check_constraint with an infered constraint name' do
-        constraint_name = model.check_constraint_name(:test_table, 'email_name', 'num_nonnulls')
-
-        expect(model).to receive(:check_constraint_name).and_call_original
-        expect(model).to receive(:remove_check_constraint)
-                     .with(:test_table, constraint_name)
-
-        model.remove_multi_column_not_null_constraint(:test_table, :name, :email)
-      end
-    end
-
-    context 'when constraint_name is provided' do
-      it 'calls remove_check_constraint with the correct parameters' do
-        constraint_name = 'check_name_email_num_nonnulls'
-
-        expect(model).not_to receive(:check_constraint_name)
-        expect(model).to receive(:remove_check_constraint)
-                     .with(:test_table, constraint_name)
-
-        model.remove_multi_column_not_null_constraint(:test_table, :name, :email, constraint_name: constraint_name)
       end
     end
   end

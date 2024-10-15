@@ -1,23 +1,12 @@
 <script>
-import {
-  GlAlert,
-  GlBadge,
-  GlButton,
-  GlLink,
-  GlModalDirective,
-  GlSprintf,
-  GlTooltipDirective,
-} from '@gitlab/ui';
+import { GlAlert, GlBadge, GlButton, GlModalDirective, GlSprintf } from '@gitlab/ui';
 import { isEmpty } from 'lodash';
 // eslint-disable-next-line no-restricted-imports
 import { mapState, mapActions } from 'vuex';
 
-import { n__, s__ } from '~/locale';
-import { helpPagePath } from '~/helpers/help_page_helper';
 import { buildUrlWithCurrentLocation, historyPushState } from '~/lib/utils/common_utils';
 import { getParameterByName } from '~/lib/utils/url_utility';
 import TablePagination from '~/vue_shared/components/pagination/table_pagination.vue';
-import PromoPageLink from '~/vue_shared/components/promo_page_link/promo_page_link.vue';
 import ConfigureFeatureFlagsModal from './configure_feature_flags_modal.vue';
 import EmptyState from './empty_state.vue';
 import FeatureFlagsTable from './feature_flags_table.vue';
@@ -27,17 +16,14 @@ export default {
     ConfigureFeatureFlagsModal,
     EmptyState,
     FeatureFlagsTable,
-    PromoPageLink,
     GlAlert,
     GlBadge,
     GlButton,
-    GlLink,
     GlSprintf,
     TablePagination,
   },
   directives: {
     GlModal: GlModalDirective,
-    GlTooltip: GlTooltipDirective,
   },
   inject: {
     userListPath: { default: '' },
@@ -49,6 +35,7 @@ export default {
   data() {
     return {
       page: getParameterByName('page') || '1',
+      shouldShowFeatureFlagsLimitWarning: this.featureFlagsLimitExceeded,
     };
   },
   computed: {
@@ -66,7 +53,7 @@ export default {
       'rotateEndpoint',
     ]),
     topAreaBaseClasses() {
-      return ['gl-flex', 'gl-flex-col'];
+      return ['gl-display-flex', 'gl-flex-direction-column'];
     },
     canUserRotateToken() {
       return this.rotateEndpoint !== '';
@@ -90,31 +77,6 @@ export default {
     },
     hasNewPath() {
       return !isEmpty(this.newFeatureFlagPath);
-    },
-    isFeatureFlagsLimitSet() {
-      return Boolean(Number(this.featureFlagsLimit));
-    },
-    countBadgeContents() {
-      return this.isFeatureFlagsLimitSet ? `${this.count}/${this.featureFlagsLimit}` : this.count;
-    },
-    countBadgeTooltipMessage() {
-      return this.isFeatureFlagsLimitSet
-        ? n__(
-            'FeatureFlags|Current plan allows for %d feature flag.',
-            'FeatureFlags|Current plan allows for %d feature flags.',
-            this.featureFlagsLimit,
-          )
-        : '';
-    },
-    limitExceededAlertMessage() {
-      return s__(
-        "FeatureFlags|You've reached your %{docLinkStart}feature flag limit%{docLinkEnd} (%{featureFlagsLimit}). To add more, delete at least one feature flag, or %{pricingLinkStart}upgrade to a higher tier%{pricingLinkEnd}.",
-      );
-    },
-    documentationLink() {
-      return helpPagePath('operations/feature_flags', {
-        anchor: 'maximum-number-of-feature-flags',
-      });
     },
   },
   created() {
@@ -147,21 +109,33 @@ export default {
       this.setFeatureFlagsOptions(parameters);
       this.fetchFeatureFlags();
     },
+    onDismissFeatureFlagsLimitWarning() {
+      this.shouldShowFeatureFlagsLimitWarning = false;
+    },
+    onNewFeatureFlagCLick() {
+      if (this.featureFlagsLimitExceeded) {
+        this.shouldShowFeatureFlagsLimitWarning = true;
+      }
+    },
   },
 };
 </script>
 <template>
   <div>
-    <gl-alert v-if="featureFlagsLimitExceeded" :dismissible="false" variant="warning">
-      <gl-sprintf :message="limitExceededAlertMessage">
-        <template #docLink="{ content }">
-          <gl-link :href="documentationLink" target="_blank">{{ content }}</gl-link>
-        </template>
+    <gl-alert
+      v-if="shouldShowFeatureFlagsLimitWarning"
+      variant="warning"
+      @dismiss="onDismissFeatureFlagsLimitWarning"
+    >
+      <gl-sprintf
+        :message="
+          s__(
+            'FeatureFlags|Feature flags limit reached (%{featureFlagsLimit}). Delete one or more feature flags before adding new ones.',
+          )
+        "
+      >
         <template #featureFlagsLimit>
           <span>{{ featureFlagsLimit }}</span>
-        </template>
-        <template #pricingLink="{ content }">
-          <promo-page-link path="/pricing" target="_blank">{{ content }}</promo-page-link>
         </template>
       </gl-sprintf>
     </gl-alert>
@@ -175,7 +149,7 @@ export default {
       @token="rotateInstanceId()"
     />
     <div :class="topAreaBaseClasses">
-      <div class="gl-flex gl-flex-col md:!gl-hidden">
+      <div class="gl-display-flex gl-flex-direction-column gl-md-display-none!">
         <gl-button
           v-if="userListPath"
           :href="userListPath"
@@ -198,28 +172,26 @@ export default {
 
         <gl-button
           v-if="hasNewPath"
-          :href="newFeatureFlagPath"
-          :disabled="featureFlagsLimitExceeded"
+          :href="featureFlagsLimitExceeded ? '' : newFeatureFlagPath"
           variant="confirm"
           data-testid="ff-new-button"
+          @click="onNewFeatureFlagCLick"
         >
           {{ s__('FeatureFlags|New feature flag') }}
         </gl-button>
       </div>
-      <div class="gl-mt-6 gl-flex gl-flex-row gl-items-baseline gl-justify-between">
-        <div class="gl-flex gl-items-center">
-          <h2 class="page-title gl-my-0 gl-text-size-h-display">
+      <div
+        class="gl-display-flex gl-align-items-baseline gl-flex-direction-row gl-justify-content-space-between gl-mt-6"
+      >
+        <div class="gl-display-flex gl-align-items-center">
+          <h2 class="page-title gl-font-size-h-display gl-my-0">
             {{ s__('FeatureFlags|Feature flags') }}
           </h2>
-          <gl-badge
-            v-if="count"
-            v-gl-tooltip="{ disabled: !isFeatureFlagsLimitSet }"
-            :title="countBadgeTooltipMessage"
-            class="gl-ml-4"
-            >{{ countBadgeContents }}</gl-badge
-          >
+          <gl-badge v-if="count" class="gl-ml-4">{{ count }}</gl-badge>
         </div>
-        <div class="gl-hidden gl-items-center gl-justify-end md:gl-flex">
+        <div
+          class="gl-display-none gl-md-display-flex gl-align-items-center gl-justify-content-end"
+        >
           <gl-button
             v-if="userListPath"
             :href="userListPath"
@@ -243,10 +215,10 @@ export default {
 
           <gl-button
             v-if="hasNewPath"
-            :href="newFeatureFlagPath"
-            :disabled="featureFlagsLimitExceeded"
+            :href="featureFlagsLimitExceeded ? '' : newFeatureFlagPath"
             variant="confirm"
             data-testid="ff-new-button"
+            @click="onNewFeatureFlagCLick"
           >
             {{ s__('FeatureFlags|New feature flag') }}
           </gl-button>

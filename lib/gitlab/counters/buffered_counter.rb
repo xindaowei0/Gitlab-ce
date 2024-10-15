@@ -81,8 +81,7 @@ module Gitlab
           redis.eval(LUA_INCREMENT_WITH_DEDUPLICATION_SCRIPT, **increment_args(increment)).to_i
         end
 
-        FlushCounterIncrementsWorker.perform_in(WORKER_DELAY, counter_record.class.name, counter_record.id,
-          attribute.to_s)
+        FlushCounterIncrementsWorker.perform_in(WORKER_DELAY, counter_record.class.name, counter_record.id, attribute)
 
         result
       end
@@ -96,8 +95,7 @@ module Gitlab
           end
         end
 
-        FlushCounterIncrementsWorker.perform_in(WORKER_DELAY, counter_record.class.name, counter_record.id,
-          attribute.to_s)
+        FlushCounterIncrementsWorker.perform_in(WORKER_DELAY, counter_record.class.name, counter_record.id, attribute)
 
         result.last.to_i
       end
@@ -129,8 +127,7 @@ module Gitlab
           redis.eval(LUA_FINALIZE_REFRESH_SCRIPT, keys: [key, refresh_key, refresh_indicator_key])
         end
 
-        FlushCounterIncrementsWorker.perform_in(WORKER_DELAY, counter_record.class.name, counter_record.id,
-          attribute.to_s)
+        FlushCounterIncrementsWorker.perform_in(WORKER_DELAY, counter_record.class.name, counter_record.id, attribute)
         ::Counters::CleanupRefreshWorker.perform_async(counter_record.class.name, counter_record.id, attribute)
       end
 
@@ -150,9 +147,8 @@ module Gitlab
           flush_amount = amount_to_be_flushed
           next if flush_amount == 0
 
-          # We need the transaction so we can rollback the counter update if `remove_flushed_key` fails.
           counter_record.transaction do
-            counter_record.update_counters({ attribute => flush_amount })
+            counter_record.update_counters_with_lease({ attribute => flush_amount })
             remove_flushed_key
           end
 

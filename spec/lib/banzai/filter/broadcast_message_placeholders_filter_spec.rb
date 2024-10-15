@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Banzai::Filter::BroadcastMessagePlaceholdersFilter, feature_category: :markdown do
+RSpec.describe Banzai::Filter::BroadcastMessagePlaceholdersFilter, feature_category: :team_planning do
   include FilterSpecHelper
 
   subject { filter(text, current_user: user, broadcast_message_placeholders: true).to_html }
@@ -86,6 +86,4 @@ RSpec.describe Banzai::Filter::BroadcastMessagePlaceholdersFilter, feature_categ
       it { expect(subject).to eq("Email: ") }
     end
   end
-
-  it_behaves_like 'pipeline timing check'
 end

@@ -1,8 +1,7 @@
 #import "~/graphql_shared/fragments/user.fragment.graphql"
 #import "~/graphql_shared/fragments/user_availability.fragment.graphql"
-#import "ee_else_ce/sidebar/queries/reviewer_applicable_approval_rules.fragment.graphql"
 
-query mergeRequestReviewers($fullPath: ID!, $iid: String!) {
+query mergeRequestReviewers($fullPath: ID!, $iid: String!, $mrRequestChanges: Boolean!) {
   workspace: project(fullPath: $fullPath) {
     id
     issuable: mergeRequest(iid: $iid) {
@@ -15,9 +14,8 @@ query mergeRequestReviewers($fullPath: ID!, $iid: String!) {
             canMerge
             canUpdate
             approved
-            reviewState
-
-            ...ReviewersApplicableApprovalRules
+            reviewed @skip(if: $mrRequestChanges)
+            reviewState @include(if: $mrRequestChanges)
           }
         }
       }

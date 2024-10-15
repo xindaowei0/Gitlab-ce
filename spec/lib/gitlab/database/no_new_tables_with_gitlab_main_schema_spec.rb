@@ -12,7 +12,8 @@ RSpec.describe 'new tables with gitlab_main schema', feature_category: :cell do
   # Specific tables can be exempted from this requirement, and such tables must be added to the `exempted_tables` list.
   let!(:exempted_tables) do
     [
-      "oauth_device_grants"                              # https://gitlab.com/gitlab-org/gitlab/-/issues/463785
+      "audit_events_instance_amazon_s3_configurations", # https://gitlab.com/gitlab-org/gitlab/-/issues/431327
+      "sbom_source_packages"                            # https://gitlab.com/gitlab-org/gitlab/-/issues/437718
     ]
   end
 
@@ -43,7 +44,7 @@ RSpec.describe 'new tables with gitlab_main schema', feature_category: :cell do
       `gitlab_main_clusterwide` schema.
 
       To choose an appropriate schema for this table from among `gitlab_main_cell` and `gitlab_main_clusterwide`, please refer
-      to our guidelines at https://docs.gitlab.com/ee/development/cells/index.html#guidelines-on-choosing-between-gitlab_main_cell-and-gitlab_main_clusterwide-schema, or consult with the Tenant Scale group.
+      to our guidelines at https://docs.gitlab.com/ee/development/database/multiple_databases.html#guidelines-on-choosing-between-gitlab_main_cell-and-gitlab_main_clusterwide-schema, or consult with the Tenant Scale group.
 
       Please see issue https://gitlab.com/gitlab-org/gitlab/-/issues/424990 to understand why this change is being enforced.
     HEREDOC
@@ -51,7 +52,7 @@ RSpec.describe 'new tables with gitlab_main schema', feature_category: :cell do
 
   def tables_having_gitlab_main_schema(starting_from_milestone:)
     gitlab_main_schema_tables.filter_map do |entry|
-      entry.table_name if entry.milestone_greater_than_or_equal_to?(starting_from_milestone)
+      entry.table_name if entry.milestone.to_f >= starting_from_milestone
     end
   end
 

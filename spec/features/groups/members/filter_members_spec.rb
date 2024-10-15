@@ -69,14 +69,14 @@ RSpec.describe 'Groups > Members > Filter members', :js, feature_category: :grou
     end
   end
 
-  it 'shows only indirect members' do
+  it 'shows only inherited members' do
     visit_members_list(nested_group, with_inherited_permissions: 'only')
     expect(member(0)).to include(user.name)
     expect(member(1)).to include(user_with_2fa.name)
     expect(all_rows.size).to eq(2)
 
     within filtered_search_bar_selector do
-      expect(page).to have_content 'Membership = Indirect'
+      expect(page).to have_content 'Membership = Inherited'
     end
   end
 

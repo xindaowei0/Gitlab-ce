@@ -8,13 +8,13 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 Without cleanup, package registries become large over time. When a large number of packages and
 their assets are added:
 
 - Fetching the list of packages becomes slower.
-- They take up a large amount of storage space on the server.
+- They take up a large amount of storage space on the server, impacting your [storage usage quota](../../usage_quotas.md).
 
 We recommend deleting unnecessary packages and assets. This page offers examples of how to do so.
 

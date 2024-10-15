@@ -41,10 +41,10 @@ Consider copying the `tsconfig.json` and `.eslintrc.json` from there.
 
 For `tsconfig.json`:
 
-- Use [`"strict": true`](https://www.typescriptlang.org/tsconfig/#strict).
+- Use [`"strict": true`](https://www.typescriptlang.org/tsconfig#strict).
   This enforces the strongest type-checking capabilities in the project and
   prohibits overriding type-safety.
-- Use [`"skipLibCheck": true`](https://www.typescriptlang.org/tsconfig/#skipLibCheck).
+- Use [`"skipLibCheck": true`](https://www.typescriptlang.org/tsconfig#skipLibCheck).
   This improves compile time by only checking references `.d.ts`
   files as opposed to all `.d.ts` files in `node_modules`.
 
@@ -53,11 +53,11 @@ For `.eslintrc.json` (or `.eslintrc.js`):
 - Make sure that TypeScript-specific parsing and linting are placed in an `overrides`
   for `**/*.ts` files. This way, linting regular `.js` files
   remains unaffected by the TypeScript-specific rules.
-- Extend from [`plugin:@typescript-eslint/recommended`](https://typescript-eslint.io/rules/?supported-rules=recommended)
+- Extend from [`plugin:@typescript-eslint/recommended`](https://typescript-eslint.io/rules?supported-rules=recommended)
   which has some very sensible defaults, such as:
   - [`"@typescript-eslint/no-explicit-any": "error"`](https://typescript-eslint.io/rules/no-explicit-any/)
   - [`"@typescript-eslint/no-unsafe-assignment": "error"`](https://typescript-eslint.io/rules/no-unsafe-assignment/)
-  - [`"@typescript-eslint/no-unsafe-return": "error"`](https://typescript-eslint.io/rules/no-unsafe-return/)
+  - [`"@typescript-eslint/no-unsafe-return": "error"`](https://typescript-eslint.io/rules/no-unsafe-return)
 
 ### Avoid `any`
 

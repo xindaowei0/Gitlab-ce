@@ -6,21 +6,32 @@ module QA
       module ClonePanel
         extend QA::Page::PageConcern
 
+        def self.included(base)
+          super
+
+          base.view 'app/views/projects/buttons/_code.html.haml' do
+            element 'clone-dropdown'
+            element 'clone-dropdown-content'
+            element 'ssh-clone-url-content'
+            element 'http-clone-url-content'
+          end
+        end
+
         def repository_clone_http_location
-          repository_clone_location('copy-http-url-input')
+          repository_clone_location('http-clone-url-content')
         end
 
         def repository_clone_ssh_location
-          repository_clone_location('copy-ssh-url-input')
+          repository_clone_location('ssh-clone-url-content')
         end
 
         private
 
         def repository_clone_location(kind)
           wait_until(reload: false) do
-            click_element 'code-dropdown'
+            click_element 'clone-dropdown'
 
-            within_element 'code-dropdown' do
+            within_element 'clone-dropdown-content' do
               Git::Location.new(find_element(kind).value)
             end
           end

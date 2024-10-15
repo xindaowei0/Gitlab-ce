@@ -1,61 +1,44 @@
 import VueApollo from 'vue-apollo';
 import Vue from 'vue';
-import { GlLoadingIcon, GlKeysetPagination } from '@gitlab/ui';
-import organizationProjectsGraphQlResponse from 'test_fixtures/graphql/organizations/projects.query.graphql.json';
+import { GlLoadingIcon, GlEmptyState, GlKeysetPagination } from '@gitlab/ui';
 import ProjectsView from '~/organizations/shared/components/projects_view.vue';
-import { SORT_DIRECTION_ASC, SORT_ITEM_NAME } from '~/organizations/shared/constants';
 import NewProjectButton from '~/organizations/shared/components/new_project_button.vue';
-import GroupsAndProjectsEmptyState from '~/organizations/shared/components/groups_and_projects_empty_state.vue';
 import projectsQuery from '~/organizations/shared/graphql/queries/projects.query.graphql';
+import { formatProjects } from '~/organizations/shared/utils';
 import ProjectsList from '~/vue_shared/components/projects_list/projects_list.vue';
-import { formatGraphQLProjects } from '~/vue_shared/components/projects_list/utils';
-import { TIMESTAMP_TYPE_CREATED_AT } from '~/vue_shared/components/resource_lists/constants';
 import { createAlert } from '~/alert';
 import { DEFAULT_PER_PAGE } from '~/api';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import {
-  pageInfoMultiplePages,
+  organizationProjects as nodes,
+  pageInfo,
   pageInfoEmpty,
   pageInfoOnePage,
-} from 'jest/organizations/mock_data';
+} from '~/organizations/mock_data';
 
 jest.mock('~/alert');
-jest.mock(
-  '@gitlab/svgs/dist/illustrations/empty-state/empty-projects-md.svg?url',
-  () => 'empty-projects-md.svg',
-);
 
 Vue.use(VueApollo);
-
-const {
-  data: {
-    organization: {
-      projects: { nodes },
-    },
-  },
-} = organizationProjectsGraphQlResponse;
 
 describe('ProjectsView', () => {
   let wrapper;
   let mockApollo;
 
   const defaultProvide = {
+    projectsEmptyStateSvgPath: 'illustrations/empty-state/empty-projects-md.svg',
     newProjectPath: '/projects/new',
     organizationGid: 'gid://gitlab/Organizations::Organization/1',
   };
 
   const defaultPropsData = {
     listItemClass: 'gl-px-5',
-    search: 'foo',
-    sortName: SORT_ITEM_NAME.value,
-    sortDirection: SORT_DIRECTION_ASC,
   };
 
   const projects = {
     nodes,
-    pageInfo: pageInfoMultiplePages,
+    pageInfo,
   };
 
   const successHandler = jest.fn().mockResolvedValue({
@@ -82,7 +65,7 @@ describe('ProjectsView', () => {
 
   const findPagination = () => wrapper.findComponent(GlKeysetPagination);
   const findLoadingIcon = () => wrapper.findComponent(GlLoadingIcon);
-  const findEmptyState = () => wrapper.findComponent(GroupsAndProjectsEmptyState);
+  const findEmptyState = () => wrapper.findComponent(GlEmptyState);
   const findProjectsList = () => wrapper.findComponent(ProjectsList);
   const findNewProjectButton = () => wrapper.findComponent(NewProjectButton);
 
@@ -132,8 +115,8 @@ describe('ProjectsView', () => {
             title: "You don't have any projects yet.",
             description:
               'Projects are where you can store your code, access issues, wiki, and other features of GitLab.',
-            svgPath: 'empty-projects-md.svg',
-            search: 'foo',
+            svgHeight: 144,
+            svgPath: defaultProvide.projectsEmptyStateSvgPath,
           });
 
           expect(findNewProjectButton().exists()).toBe(shouldShowEmptyStateButtons);
@@ -146,28 +129,13 @@ describe('ProjectsView', () => {
         createComponent();
       });
 
-      it('calls GraphQL query with correct variables', async () => {
-        await waitForPromises();
-
-        expect(successHandler).toHaveBeenCalledWith({
-          id: defaultProvide.organizationGid,
-          search: defaultPropsData.search,
-          sort: 'name_asc',
-          last: null,
-          first: DEFAULT_PER_PAGE,
-          before: null,
-          after: null,
-        });
-      });
-
       it('renders `ProjectsList` component and passes correct props', async () => {
         await waitForPromises();
 
         expect(findProjectsList().props()).toMatchObject({
-          projects: formatGraphQLProjects(nodes),
+          projects: formatProjects(nodes),
           showProjectIcon: true,
           listItemClass: defaultPropsData.listItemClass,
-          timestampType: TIMESTAMP_TYPE_CREATED_AT,
         });
       });
     });
@@ -197,9 +165,24 @@ describe('ProjectsView', () => {
 
     describe('when there is a next page of projects', () => {
       const mockEndCursor = 'mockEndCursor';
+      const handler = jest.fn().mockResolvedValue({
+        data: {
+          organization: {
+            id: defaultProvide.organizationGid,
+            projects: {
+              nodes,
+              pageInfo: {
+                ...pageInfo,
+                hasNextPage: true,
+                hasPreviousPage: false,
+              },
+            },
+          },
+        },
+      });
 
       beforeEach(async () => {
-        createComponent();
+        createComponent({ handler });
         await waitForPromises();
       });
 
@@ -213,7 +196,7 @@ describe('ProjectsView', () => {
         });
 
         it('emits `page-change` event', () => {
-          expect(wrapper.emitted('page-change')[0]).toEqual([
+          expect(wrapper.emitted('page-change')[1]).toEqual([
             {
               endCursor: mockEndCursor,
               startCursor: null,
@@ -229,14 +212,12 @@ describe('ProjectsView', () => {
         });
 
         it('calls query with correct variables', () => {
-          expect(successHandler).toHaveBeenCalledWith({
+          expect(handler).toHaveBeenCalledWith({
             after: mockEndCursor,
             before: null,
             first: DEFAULT_PER_PAGE,
             id: defaultProvide.organizationGid,
             last: null,
-            search: defaultPropsData.search,
-            sort: 'name_asc',
           });
         });
       });
@@ -244,9 +225,24 @@ describe('ProjectsView', () => {
 
     describe('when there is a previous page of projects', () => {
       const mockStartCursor = 'mockStartCursor';
+      const handler = jest.fn().mockResolvedValue({
+        data: {
+          organization: {
+            id: defaultProvide.organizationGid,
+            projects: {
+              nodes,
+              pageInfo: {
+                ...pageInfo,
+                hasNextPage: false,
+                hasPreviousPage: true,
+              },
+            },
+          },
+        },
+      });
 
       beforeEach(async () => {
-        createComponent();
+        createComponent({ handler });
         await waitForPromises();
       });
 
@@ -260,7 +256,7 @@ describe('ProjectsView', () => {
         });
 
         it('emits `page-change` event', () => {
-          expect(wrapper.emitted('page-change')[0]).toEqual([
+          expect(wrapper.emitted('page-change')[1]).toEqual([
             {
               endCursor: null,
               startCursor: mockStartCursor,
@@ -276,14 +272,12 @@ describe('ProjectsView', () => {
         });
 
         it('calls query with correct variables', () => {
-          expect(successHandler).toHaveBeenCalledWith({
+          expect(handler).toHaveBeenCalledWith({
             after: null,
             before: mockStartCursor,
             first: null,
             id: defaultProvide.organizationGid,
             last: DEFAULT_PER_PAGE,
-            search: defaultPropsData.search,
-            sort: 'name_asc',
           });
         });
       });
@@ -305,18 +299,6 @@ describe('ProjectsView', () => {
         error,
         captureError: true,
       });
-    });
-  });
-
-  describe('when project delete is complete', () => {
-    beforeEach(async () => {
-      createComponent();
-      await waitForPromises();
-      findProjectsList().vm.$emit('delete-complete');
-    });
-
-    it('refetches list', () => {
-      expect(successHandler).toHaveBeenCalledTimes(2);
     });
   });
 });

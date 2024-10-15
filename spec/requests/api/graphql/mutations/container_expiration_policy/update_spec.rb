@@ -20,24 +20,22 @@ RSpec.describe 'Updating the container expiration policy', feature_category: :co
   end
 
   let(:mutation) do
-    graphql_mutation(
-      :update_container_expiration_policy,
-      params,
-      <<~QL
-        containerTagsExpirationPolicy {
-          cadence
-          keepN
-          nameRegexKeep
-          nameRegex
-          olderThan
-        }
-        errors
-      QL
+    graphql_mutation(:update_container_expiration_policy, params,
+                     <<~QL
+                       containerExpirationPolicy {
+                         cadence
+                         keepN
+                         nameRegexKeep
+                         nameRegex
+                         olderThan
+                       }
+                       errors
+                     QL
     )
   end
 
   let(:mutation_response) { graphql_mutation_response(:update_container_expiration_policy) }
-  let(:container_expiration_policy_response) { mutation_response['containerTagsExpirationPolicy'] }
+  let(:container_expiration_policy_response) { mutation_response['containerExpirationPolicy'] }
 
   RSpec.shared_examples 'returning a success' do
     it_behaves_like 'returning response status', :success

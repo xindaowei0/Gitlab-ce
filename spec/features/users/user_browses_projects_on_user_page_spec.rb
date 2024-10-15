@@ -42,8 +42,8 @@ RSpec.describe 'Users > User browses projects on user page', :js, feature_catego
   end
 
   it 'paginates projects', :js do
-    project = create(:project, namespace: user.namespace, last_activity_at: 2.minutes.since)
-    project2 = create(:project, namespace: user.namespace, last_activity_at: 1.minute.since)
+    project = create(:project, namespace: user.namespace, updated_at: 2.minutes.since)
+    project2 = create(:project, namespace: user.namespace, updated_at: 1.minute.since)
     allow(Project).to receive(:default_per_page).and_return(1)
 
     sign_in(user)
@@ -77,7 +77,7 @@ RSpec.describe 'Users > User browses projects on user page', :js, feature_catego
       visit user_path(user)
       click_nav_link('Personal projects')
 
-      expect(page).to have_css('.user-profile-content #js-legacy-tabs-container')
+      expect(page).to have_css('.tab-content #projects.active')
       expect(title).to start_with(user.name)
 
       expect(page).to have_content(public_project.name)
@@ -142,7 +142,7 @@ RSpec.describe 'Users > User browses projects on user page', :js, feature_catego
 
           click_nav_link('Contributed projects')
 
-          page.within '#js-legacy-tabs-container' do
+          page.within '#contributed' do
             expect(page).to have_content(contributed_project.name)
           end
         end

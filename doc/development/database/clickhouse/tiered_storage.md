@@ -13,14 +13,14 @@ for details on setup and further explanation.
 
 Quoting from the [MergeTree documentation](https://clickhouse.com/docs/en/engines/table-engines/mergetree-family/mergetree#table_engine-mergetree-multiple-volumes):
 
-<!-- vale gitlab_base.Simplicity = NO -->
+<!-- vale gitlab.Simplicity = NO -->
 
 > MergeTree family table engines can store data on multiple block devices. For example,
 > it can be useful when the data of a certain table are implicitly split into "hot" and "cold".
 > The most recent data is regularly requested but requires only a small amount of space.
 > On the contrary, the fat-tailed historical data is requested rarely.
 
-<!-- vale gitlab_base.Simplicity = YES -->
+<!-- vale gitlab.Simplicity = YES -->
 
 When used with remote storage backends such as
 [Amazon S3](https://clickhouse.com/docs/en/engines/table-engines/mergetree-family/mergetree#table_engine-mergetree-s3),
@@ -85,11 +85,11 @@ In this storage policy, the move happens implicitly. It is also possible to keep
 _hot_ data on local disks for a fixed period of time and then move them as _cold_.
 
 This approach is possible with
-[Table TTLs](https://clickhouse.com/docs/en/engines/table-engines/mergetree-family/mergetree#mergetree-table-ttl),
+[Table TTLs](https://clickhouse.com/docs/en/engines/table-engines/mergetree-family/mergetree/#mergetree-table-ttl),
 which are also available with MergeTree table engine.
 
 The ClickHouse documentation shows this feature in detail, in the example of
-[implementing a hot - warm - cold architecture](https://clickhouse.com/docs/en/guides/developer/ttl#implementing-a-hotwarmcold-architecture).
+[implementing a hot - warm - cold architecture](https://clickhouse.com/docs/en/guides/developer/ttl/#implementing-a-hotwarmcold-architecture).
 
 You can take a similar approach for the example shown above. First, adjust the storage policy:
 
@@ -134,5 +134,5 @@ You can drop the data altogether, which can be a regulatory requirement.
 
 We don't mention modifying TTLs in this guide, but that is possible as well.
 See ClickHouse documentation for
-[modifying TTL](https://clickhouse.com/docs/en/sql-reference/statements/alter/ttl#modify-ttl)
+[modifying TTL](https://clickhouse.com/docs/en/sql-reference/statements/alter/ttl/#modify-ttl)
 for details.

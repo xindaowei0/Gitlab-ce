@@ -3,8 +3,6 @@
 require 'spec_helper'
 
 RSpec.describe Organizations::OrganizationUser, type: :model, feature_category: :cell do
-  using RSpec::Parameterized::TableSyntax
-
   describe 'associations' do
     it { is_expected.to belong_to(:organization).inverse_of(:organization_users).required }
     it { is_expected.to belong_to(:user).inverse_of(:organization_users).required }
@@ -19,41 +17,6 @@ RSpec.describe Organizations::OrganizationUser, type: :model, feature_category: 
 
     it 'does not allow invalid enum value' do
       expect { build(:organization_user, access_level: '_invalid_') }.to raise_error(ArgumentError)
-    end
-
-    context 'on destroy' do
-      let(:user) { create(:user, :without_default_org) }
-
-      subject(:organization_user) { create(:organization_user, user: user) }
-
-      it 'prevents user leaving all organizations' do
-        organization_user.destroy!
-
-        expect(organization_user.errors[:base]).to include(_('A user must associate with at least one organization'))
-      end
-
-      context 'when user is in multiple organizations' do
-        let!(:other_organization_user) { create(:organization_user, user: user) }
-
-        it 'does not prevent user from leaving organization' do
-          organization_user.destroy!
-
-          expect(organization_user.errors[:base]).to be_empty
-        end
-      end
-
-      context 'when user is not available' do
-        before do
-          user.destroy!
-        end
-
-        it 'does not prevent deletion' do
-          organization_user.reload
-
-          expect { organization_user.destroy! }.not_to raise_error
-          expect(organization_user).to be_destroyed
-        end
-      end
     end
   end
 
@@ -71,53 +34,12 @@ RSpec.describe Organizations::OrganizationUser, type: :model, feature_category: 
     end
   end
 
-  describe 'scopes' do
-    describe '.owners' do
-      it 'returns the owners of the organization' do
-        organization_user = create(:organization_user, :owner)
-        create(:organization_user)
+  describe '.owners' do
+    it 'returns the owners of the organization' do
+      organization_user = create(:organization_user, :owner)
+      create(:organization_user)
 
-        expect(described_class.owners).to match([organization_user])
-      end
-    end
-
-    describe '.in_organization' do
-      let_it_be(:organization) { create(:organization) }
-      let_it_be(:organization_users) { create_pair(:organization_user, organization: organization) }
-
-      before do
-        create(:organization_user)
-      end
-
-      subject { described_class.in_organization(organization) }
-
-      it { is_expected.to match_array(organization_users) }
-    end
-
-    describe '#with_active_users' do
-      let_it_be(:active_organization_user) { create(:organization_user) }
-      let_it_be(:inactive_organization_user) { create(:organization_user) { |org_user| org_user.user.block! } }
-
-      subject(:active_user) { described_class.with_active_users }
-
-      it { is_expected.to include(active_organization_user).and exclude(inactive_organization_user) }
-    end
-
-    describe '.by_user' do
-      # This implicitly creates default organization
-      let_it_be(:user) { create(:user) }
-      let_it_be(:another_user) { create(:user) }
-      let_it_be(:organization_1) { create(:organization, users: [user]) }
-      let_it_be(:organization_2) { create(:organization, users: [user, another_user]) }
-      let_it_be(:organization_3) { create(:organization, users: [another_user]) }
-
-      subject(:scope_by_user) { described_class.by_user(user) }
-
-      it 'returns the records for the user' do
-        expect(scope_by_user.map(&:organization)).to contain_exactly(
-          Organizations::Organization.default_organization, organization_1, organization_2
-        )
-      end
+      expect(described_class.owners).to match([organization_user])
     end
   end
 
@@ -178,6 +100,52 @@ RSpec.describe Organizations::OrganizationUser, type: :model, feature_category: 
     end
   end
 
+  describe '.update_default_organization_record_for' do
+    let_it_be(:default_organization) { create(:organization, :default) }
+    let_it_be(:user) { create(:user, :without_default_org) }
+    let_it_be(:user_id) { user.id }
+    let(:user_is_admin) { false }
+
+    subject(:update_default_organization_record) do
+      described_class.update_default_organization_record_for(user_id, user_is_admin: user_is_admin)
+    end
+
+    context 'when record does not exist yet' do
+      it 'creates record with correct attributes' do
+        expect { update_default_organization_record }.to change { described_class.count }.by(1)
+        expect(default_organization.user?(user)).to be(true)
+      end
+    end
+
+    context 'when entry already exists' do
+      let_it_be(:organization_user) { create(:organization_user, user: user, organization: default_organization) }
+
+      it 'does not create or update existing record' do
+        expect { update_default_organization_record }.not_to change { described_class.count }
+      end
+
+      context 'when access_level changes' do
+        let(:user_is_admin) { true }
+
+        it 'changes access_level on the existing record' do
+          expect(default_organization.owner?(user)).to be(false)
+
+          expect { update_default_organization_record }.not_to change { described_class.count }
+
+          expect(default_organization.owner?(user)).to be(true)
+        end
+      end
+    end
+
+    context 'when creating with invalid user_id' do
+      let(:user_id) { nil }
+
+      it 'does not add a new record' do
+        expect { update_default_organization_record }.not_to change { described_class.count }
+      end
+    end
+  end
+
   describe '.default_organization_access_level' do
     let(:user_is_admin) { true }
 
@@ -229,45 +197,6 @@ RSpec.describe Organizations::OrganizationUser, type: :model, feature_category: 
         expect { create_organization_record }.to change { described_class.count }.by(1)
         expect(organization.user?(user)).to be(true)
         expect(organization.owner?(user)).to be(false)
-      end
-    end
-  end
-
-  describe '#last_owner?' do
-    subject(:last_owner?) { organization_user.last_owner? }
-
-    context 'when user is not the owner' do
-      let(:organization_user) { build(:organization_user) }
-
-      it { is_expected.to eq(false) }
-    end
-
-    context 'when user is the owner' do
-      let_it_be(:organization_user, reload: true) { create(:organization_owner) }
-      let_it_be(:organization) { organization_user.organization }
-
-      context 'when another owner does not exist' do
-        it { is_expected.to eq(true) }
-      end
-
-      context 'when another owner exists' do
-        let_it_be(:another_owner, reload: true) { create(:organization_owner, organization: organization) }
-
-        where(:current_owner_active?, :another_owner_active?, :last_owner?) do
-          true  | true  | false
-          true  | false | true
-          false | true  | false
-          false | false | false
-        end
-
-        with_them do
-          before do
-            organization_user.user.block! unless current_owner_active?
-            another_owner.user.block! unless another_owner_active?
-          end
-
-          it { is_expected.to eq(last_owner?) }
-        end
       end
     end
   end

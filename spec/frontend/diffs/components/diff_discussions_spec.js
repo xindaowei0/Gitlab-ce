@@ -14,12 +14,12 @@ describe('DiffDiscussions', () => {
   let wrapper;
   const getDiscussionsMockData = () => [{ ...discussionsMockData }];
 
-  const createComponent = (props, discussions = getDiscussionsMockData()) => {
+  const createComponent = (props) => {
     store = createStore();
     wrapper = mount(DiffDiscussions, {
       store,
       propsData: {
-        discussions,
+        discussions: getDiscussionsMockData(),
         ...props,
       },
     });
@@ -43,9 +43,7 @@ describe('DiffDiscussions', () => {
     const findDiffNotesToggle = () => wrapper.find('.js-diff-notes-toggle');
 
     it('renders collapsible discussion button', () => {
-      const discussions = getDiscussionsMockData();
-      discussions[0].expandedOnDiff = true;
-      createComponent({ shouldCollapseDiscussions: true }, discussions);
+      createComponent({ shouldCollapseDiscussions: true });
       const diffNotesToggle = findDiffNotesToggle();
 
       expect(diffNotesToggle.exists()).toBe(true);
@@ -54,31 +52,31 @@ describe('DiffDiscussions', () => {
     });
 
     it('dispatches toggleDiscussion when clicking collapse button', () => {
-      const discussions = getDiscussionsMockData();
-      discussions[0].expandedOnDiff = true;
-      createComponent({ shouldCollapseDiscussions: true }, discussions);
+      createComponent({ shouldCollapseDiscussions: true });
       jest.spyOn(store, 'dispatch').mockImplementation();
 
       findDiffNotesToggle().trigger('click');
 
-      expect(store.dispatch).toHaveBeenCalledWith('diffs/toggleFileDiscussion', discussions[0]);
+      expect(store.dispatch).toHaveBeenCalledWith('toggleDiscussion', {
+        discussionId: discussionsMockData.id,
+      });
     });
 
     it('renders expand button when discussion is collapsed', () => {
       const discussions = getDiscussionsMockData();
-      discussions[0].expandedOnDiff = false;
+      discussions[0].expanded = false;
       createComponent({ discussions, shouldCollapseDiscussions: true });
       const diffNotesToggle = findDiffNotesToggle();
 
       expect(diffNotesToggle.text().trim()).toBe('1');
       expect(diffNotesToggle.classes()).toEqual(
-        expect.arrayContaining(['js-diff-notes-toggle', '-gl-translate-x-1/2', 'design-note-pin']),
+        expect.arrayContaining(['js-diff-notes-toggle', 'gl-translate-x-n50', 'design-note-pin']),
       );
     });
 
     it('hides discussion when collapsed', () => {
       const discussions = getDiscussionsMockData();
-      discussions[0].expandedOnDiff = false;
+      discussions[0].expanded = false;
       createComponent({ discussions, shouldCollapseDiscussions: true });
 
       expect(findNoteableDiscussion().isVisible()).toBe(false);

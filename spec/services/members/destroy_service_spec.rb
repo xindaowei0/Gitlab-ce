@@ -25,7 +25,7 @@ RSpec.describe Members::DestroyService, feature_category: :groups_and_projects d
     before do
       type = member.is_a?(GroupMember) ? 'Group' : 'Project'
       expect(TodosDestroyer::EntityLeaveWorker).to receive(:perform_in).with(Todo::WAIT_FOR_DELETE, member.user_id, member.source_id, type)
-      expect(MembersDestroyer::UnassignIssuablesWorker).to receive(:perform_async).with(member.user_id, member.source_id, type, current_user.id) if opts[:unassign_issuables]
+      expect(MembersDestroyer::UnassignIssuablesWorker).to receive(:perform_async).with(member.user_id, member.source_id, type) if opts[:unassign_issuables]
     end
 
     it 'destroys the member' do
@@ -88,12 +88,10 @@ RSpec.describe Members::DestroyService, feature_category: :groups_and_projects d
   shared_examples 'a service destroying an access request of another user' do
     it_behaves_like 'a service destroying a member'
 
-    it 'calls the access denied mailer' do
-      allow(Members::AccessDeniedMailer).to receive(:email).with(member: member).and_call_original
+    it 'calls Member#after_decline_request' do
+      expect_any_instance_of(NotificationService).to receive(:decline_access_request).with(member)
 
-      expect do
-        described_class.new(current_user).execute(member, **opts)
-      end.to have_enqueued_mail(Members::AccessDeniedMailer, :email)
+      described_class.new(current_user).execute(member, **opts)
     end
   end
 
@@ -101,10 +99,10 @@ RSpec.describe Members::DestroyService, feature_category: :groups_and_projects d
     it_behaves_like 'a service destroying a member'
 
     context 'when current user is the member' do
-      it 'does not call the access denied mailer' do
-        expect do
-          described_class.new(current_user).execute(member, **opts)
-        end.not_to have_enqueued_mail(Members::AccessDeniedMailer, :email)
+      it 'does not call Member#after_decline_request' do
+        expect_any_instance_of(NotificationService).not_to receive(:decline_access_request).with(member)
+
+        described_class.new(current_user).execute(member, **opts)
       end
     end
   end

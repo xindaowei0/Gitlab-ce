@@ -4,14 +4,13 @@ require 'spec_helper'
 
 RSpec.describe Gitlab::BackgroundMigration::Redis::BackfillProjectPipelineStatusTtl,
   :clean_gitlab_redis_cache, feature_category: :redis do
-  let(:redis) { ::Gitlab::Redis::Cache.redis }
+  let(:redis) { ::Redis.new(::Gitlab::Redis::Cache.params) }
   let(:keys) { ["cache:gitlab:project:1:pipeline_status", "cache:gitlab:project:2:pipeline_status"] }
   let(:invalid_keys) { ["cache:gitlab:project:pipeline_status:1", "cache:gitlab:project:pipeline_status:2"] }
 
   subject { described_class.new }
 
   before do
-    subject.redis.ping # initialise RedisClient::Cluster's @router
     (keys + invalid_keys).each { |key| redis.set(key, 1) }
   end
 

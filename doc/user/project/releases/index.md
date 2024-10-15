@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 In GitLab, a release enables you to create a snapshot of your project for your users, including
 installation packages and release notes. You can create a GitLab release on any branch. Creating a
@@ -59,38 +59,6 @@ switch between ascending or descending order, select **Sort order**.
 
 ![Sort releases dropdown list options](img/releases_sort_v13_6.png)
 
-### Permanent link to latest release
-
-Latest release page is accessible through a permanent URL.
-GitLab redirects to the latest release page URL when it is visited.
-
-The format of the URL is:
-
-```plaintext
-https://gitlab.example.com/namespace/project/-/releases/permalink/latest
-```
-
-We also support, suffix path carry forward on the redirect to the latest release.
-Example if release `v14.8.0-ee` is the latest release and has a readable link `https://gitlab.example.com/namespace/project/-/releases/v14.8.0-ee#release` then it can be addressed as `https://gitlab.example.com/namespace/project/-/releases/permalink/latest#release`.
-
-Refer [permanent links to latest release assets](release_fields.md#permanent-links-to-latest-release-assets) section to understand more about the suffix path carry forward usage.
-
-#### Sorting preferences
-
-By default, GitLab fetches the release using `released_at` time. The use of the query parameter `?order_by=released_at` is optional, and support for `?order_by=semver` is tracked [in this issue](https://gitlab.com/gitlab-org/gitlab/-/issues/352945).
-
-### Track releases with an RSS feed
-
-GitLab provides an RSS feed of a project's releases, in Atom format. To view the feed:
-
-1. For projects you are a member of:
-   1. On the left sidebar, select **Search or go to** and find your project.
-   1. Select **Deploy > Releases**.
-1. For all projects:
-   1. Go to the **Project overview** page.
-   1. On the right sidebar, select **Releases** (**{rocket-launch}**).
-1. In the upper-right corner, select the feed symbol (**{rss}**).
-
 ## Create a release
 
 You can create a release:
@@ -98,6 +66,8 @@ You can create a release:
 - [Using a job in your CI/CD pipeline](#creating-a-release-by-using-a-cicd-job).
 - [In the Releases page](#create-a-release-in-the-releases-page).
 - Using the [Releases API](../../../api/releases/index.md#create-a-release).
+
+You should create a release as one of the last steps in your CI/CD pipeline.
 
 ### Create a release in the Releases page
 
@@ -131,12 +101,11 @@ To create a release in the Releases page:
 
 You can create a release directly as part of the GitLab CI/CD pipeline by using the
 [`release` keyword](../../../ci/yaml/index.md#release) in the job definition.
-You should likely create a release as one of the last steps in your CI/CD pipeline.
 
 The release is created only if the job processes without error. If the API returns an error during
 release creation, the release job fails.
 
-The following links show typical example configurations for creating a release using a CI/CD job:
+Methods for creating a release using a CI/CD job include:
 
 - [Create a release when a Git tag is created](release_cicd_examples.md#create-a-release-when-a-git-tag-is-created).
 - [Create a release when a commit is merged to the default branch](release_cicd_examples.md#create-a-release-when-a-commit-is-merged-to-the-default-branch).
@@ -200,6 +169,8 @@ project.
 
 ## Upcoming releases
 
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab-foss/-/issues/38105) in GitLab 12.1.
+
 You can create a release ahead of time by using the [Releases API](../../../api/releases/index.md#upcoming-releases).
 When you set a future `released_at` date, an **Upcoming Release** badge is displayed next to the
 release tag. When the `released_at` date and time has passed, the badge is automatically removed.
@@ -238,7 +209,6 @@ In the UI:
 
 When you delete a release, its assets are also deleted. However, the associated
 Git tag is not deleted.
-Deleting a Git tag associated with a release also deletes the release.
 
 Prerequisites:
 
@@ -257,6 +227,9 @@ In the UI:
 1. Select **Delete release**.
 
 ## Associate milestones with a release
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/29020) in GitLab 12.5.
+> - [Updated](https://gitlab.com/gitlab-org/gitlab/-/issues/39467) to edit milestones in the UI in GitLab 13.0.
 
 You can associate a release with one or more [project milestones](../milestones/index.md#project-milestones-and-group-milestones).
 
@@ -291,6 +264,8 @@ more, read issue #328054,
 
 ## Get notified when a release is created
 
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/26001) in GitLab 12.4.
+
 You can be notified by email when a new release is created for your project.
 
 To subscribe to notifications for releases:
@@ -302,6 +277,9 @@ To subscribe to notifications for releases:
 1. Close the dialog box to save.
 
 ## Prevent unintentional releases by setting a deploy freeze
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/29382) in GitLab 13.0.
+> - The ability to delete freeze periods through the UI was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/212451) in GitLab 14.3.
 
 Prevent unintended production releases during a period of time you specify by
 setting a [*deploy freeze* period](../../../ci/environments/deployment_safety.md).
@@ -363,7 +341,11 @@ For more information, see [Deployment safety](../../../ci/environments/deploymen
 
 ## Release permissions
 
+> - Fixes to the permission model for create, update and delete actions [were introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/327505) in GitLab 14.1.
+
 ### View a release and download assets
+
+> - Changes to the Guest role [were introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/335209) in GitLab 14.5.
 
 - Users with at least the Reporter role
   have read and download access to the project releases.
@@ -382,7 +364,7 @@ Releases can be made accessible to non-project members while keeping repository-
 projects that use releases as a way to give access to new versions of software but do not want the source code to
 be public.
 
-To make releases available publicly, set the following [project settings](../settings/index.md#configure-project-features-and-permissions):
+To make releases available publicly, set the following [project settings](../settings/project_features_permissions.md#configure-project-features-and-permissions):
 
 - Repository is enabled and set to **Only Project Members**
 - Releases is enabled and set to **Everyone With Access**
@@ -403,7 +385,7 @@ and set **Maintainer** in the **Allowed to create** column.
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, Self-managed
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/259703) in GitLab Premium 13.9.
 
@@ -427,14 +409,10 @@ You can copy the example project to your own group or instance for testing. More
 
 ## Troubleshooting
 
-### Errors when creating, updating or deleting releases and their assets
+### Getting `403 Forbidden` or `Something went wrong while creating a new release` errors when creating, updating or deleting releases and their assets
 
 If the release is associated with a [protected tag](../protected_tags.md),
-the UI/API request might result in an authorization failures, such as:
-
-- `403 Forbidden`
-- `Something went wrong while creating a new release`
-
+the UI/API request might result in an authorization failure.
 Make sure that the user or a service/bot account is allowed to
 [create the protected tag](../protected_tags.md#configuring-protected-tags) too.
 

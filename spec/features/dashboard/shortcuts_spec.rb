@@ -2,35 +2,29 @@
 
 require 'spec_helper'
 
-RSpec.describe 'Dashboard shortcuts', :js, feature_category: :navigation do
+RSpec.describe 'Dashboard shortcuts', :js, feature_category: :shared do
   context 'logged in' do
-    let_it_be(:group) { create(:group, :private) }
-    let_it_be(:project) { create(:project, group: group) }
-    let_it_be(:user) { create(:user) }
-    let_it_be(:issue) { create(:issue, title: 'Issue 1', project: project) }
-    let_it_be(:todo) { create(:todo, target: issue, user: user) }
-
-    before_all do
-      group.add_developer(user)
-    end
+    let(:user) { create(:user) }
+    let(:project) { create(:project) }
 
     before do
+      project.add_developer(user)
       sign_in(user)
       visit root_dashboard_path
     end
 
-    it 'navigates to pages' do
+    it 'navigate to tabs' do
       find('body').send_keys([:shift, 'I'])
 
       check_page_title('Issues')
 
       find('body').send_keys([:shift, 'M'])
 
-      check_page_title('Merge requests')
+      check_page_title('Assigned merge requests')
 
       find('body').send_keys([:shift, 'R'])
 
-      check_page_title('Merge requests')
+      check_page_title('Review requests')
 
       find('body').send_keys([:shift, 'T'])
 
@@ -59,26 +53,24 @@ RSpec.describe 'Dashboard shortcuts', :js, feature_category: :navigation do
       visit explore_root_path
     end
 
-    it 'navigates to pages' do
+    it 'navigate to tabs' do
       find('body').send_keys([:shift, 'G'])
 
-      expect(page).to have_content('No public or internal groups')
+      expect(page).to have_content('No public groups')
 
       find('body').send_keys([:shift, 'S'])
 
-      expect(page).to have_content('There are no snippets found')
+      find('.nothing-here-block')
+      expect(page).to have_content('No snippets found')
 
       find('body').send_keys([:shift, 'P'])
 
       find('.nothing-here-block')
-      expect(page).to have_content('Explore public groups to find projects to contribute to')
+      expect(page).to have_content('Explore public groups to find projects to contribute to.')
     end
   end
 
   def check_page_title(title)
-    expect(find_by_testid('page-heading')).to have_content(title)
-
-    # Ensure pages are loaded before doing the next check
-    wait_for_requests
+    expect(find('.page-title')).to have_content(title)
   end
 end

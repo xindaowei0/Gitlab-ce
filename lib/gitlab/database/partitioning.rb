@@ -26,12 +26,7 @@ module Gitlab
           # ignore - happens when Rake tasks yet have to create a database, e.g. for testing
         end
 
-        def sync_partitions(
-          models_to_sync = registered_for_sync,
-          only_on: nil,
-          analyze: true,
-          owner_db_only: Rails.env.production?
-        )
+        def sync_partitions(models_to_sync = registered_for_sync, only_on: nil, analyze: true)
           return if Feature.enabled?(:disallow_database_ddl_feature_flags, type: :ops)
 
           return unless Feature.enabled?(:partition_manager_sync_partitions, type: :ops)
@@ -42,7 +37,7 @@ module Gitlab
             PartitionManager.new(model).sync_partitions(analyze: analyze)
           end
 
-          unless owner_db_only || only_on
+          unless only_on
             models_to_sync.each do |model|
               next if model < ::Gitlab::Database::SharedModel && !(model < TableWithoutModel)
 
@@ -96,12 +91,10 @@ module Gitlab
           end
         end
 
-        def table_without_model(
-          table_name:, partitioned_column:, strategy:, limit_connection_names: nil,
-          **strategy_args)
+        def table_without_model(table_name:, partitioned_column:, strategy:, limit_connection_names: nil)
           Class.new(TableWithoutModel).tap do |klass|
             klass.table_name = table_name
-            klass.partitioned_by(partitioned_column, strategy: strategy, **strategy_args)
+            klass.partitioned_by(partitioned_column, strategy: strategy)
             klass.limit_connection_names = limit_connection_names
           end
         end

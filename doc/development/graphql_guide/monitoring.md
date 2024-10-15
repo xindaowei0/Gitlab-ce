@@ -1,5 +1,5 @@
 ---
-stage: Foundations
+stage: Manage
 group: Import and Integrate
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 ---
@@ -13,7 +13,7 @@ In Kibana we can inspect two kinds of GraphQL logs:
 
 - Logs of each GraphQL query executed within the request.
 - Logs of the full request, which due to [query multiplexing](https://graphql-ruby.org/queries/multiplex.html)
-  may have executed multiple queries.
+   may have executed multiple queries.
 
 ## Logs of each GraphQL query
 

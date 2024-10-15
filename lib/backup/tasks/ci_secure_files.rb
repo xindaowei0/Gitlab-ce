@@ -9,13 +9,15 @@ module Backup
 
       def destination_path = 'ci_secure_files.tar.gz'
 
-      private
-
       def target
-        @target ||= ::Backup::Targets::Files.new(progress, storage_path, options: options, excludes: ['tmp'])
+        excludes = ['tmp']
+
+        ::Backup::Targets::Files.new(progress, app_files_dir, options: options, excludes: excludes)
       end
 
-      def storage_path
+      private
+
+      def app_files_dir
         Settings.ci_secure_files.storage_path
       end
     end

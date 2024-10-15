@@ -6,22 +6,15 @@ import { extendedWrapper } from 'helpers/vue_test_utils_helper';
 import { createAlert, VARIANT_DANGER } from '~/alert';
 import IntegrationView from '~/profile/preferences/components/integration_view.vue';
 import ProfilePreferences from '~/profile/preferences/components/profile_preferences.vue';
-import ExtensionsMarketplaceWarning from '~/profile/preferences/components/extensions_marketplace_warning.vue';
-import {
-  i18n,
-  INTEGRATION_EXTENSIONS_MARKETPLACE,
-  INTEGRATION_VIEW_CONFIGS,
-} from '~/profile/preferences/constants';
+import { i18n } from '~/profile/preferences/constants';
 import {
   integrationViews,
   userFields,
   bodyClasses,
-  colorModes,
-  lightColorModeId,
-  darkColorModeId,
-  autoColorModeId,
   themes,
-  themeId1,
+  lightModeThemeId1,
+  darkModeThemeId,
+  lightModeThemeId2,
 } from '../mock_data';
 
 jest.mock('~/alert');
@@ -35,7 +28,6 @@ describe('ProfilePreferences component', () => {
     integrationViews: [],
     userFields,
     bodyClasses,
-    colorModes,
     themes,
     profilePreferencesPath: '/update-profile',
     formEl: document.createElement('form'),
@@ -69,16 +61,7 @@ describe('ProfilePreferences component', () => {
     return wrapper.findComponent(GlButton);
   }
 
-  function createModeInput(modeId = lightColorModeId) {
-    const input = document.createElement('input');
-    input.setAttribute('name', 'user[color_mode_id]');
-    input.setAttribute('type', 'radio');
-    input.setAttribute('value', modeId.toString());
-    input.setAttribute('checked', 'checked');
-    return input;
-  }
-
-  function createThemeInput(themeId = themeId1) {
+  function createThemeInput(themeId = lightModeThemeId1) {
     const input = document.createElement('input');
     input.setAttribute('name', 'user[theme_id]');
     input.setAttribute('type', 'radio');
@@ -87,13 +70,11 @@ describe('ProfilePreferences component', () => {
     return input;
   }
 
-  function createForm(inputs = [createModeInput(), createThemeInput()]) {
+  function createForm(themeInput = createThemeInput()) {
     const form = document.createElement('form');
     form.setAttribute('url', expectedUrl);
     form.setAttribute('method', 'put');
-    inputs.forEach((input) => {
-      form.appendChild(input);
-    });
+    form.appendChild(themeInput);
     return form;
   }
 
@@ -191,8 +172,7 @@ describe('ProfilePreferences component', () => {
     });
   });
 
-  describe('color mode changes', () => {
-    let colorModeInput;
+  describe('theme changes', () => {
     let themeInput;
     let form;
 
@@ -200,8 +180,8 @@ describe('ProfilePreferences component', () => {
       wrapper = createComponent({ provide: { formEl: form }, attachTo: document.body });
     }
 
-    function selectColorModeId(modeId) {
-      colorModeInput.setAttribute('value', modeId.toString());
+    function selectThemeId(themeId) {
+      themeInput.setAttribute('value', themeId.toString());
     }
 
     function dispatchBeforeSendEvent() {
@@ -216,16 +196,15 @@ describe('ProfilePreferences component', () => {
 
     beforeEach(() => {
       setupBody();
-      colorModeInput = createModeInput();
       themeInput = createThemeInput();
-      form = createForm([colorModeInput, themeInput]);
+      form = createForm(themeInput);
     });
 
     it('reloads the page when switching from light to dark mode', async () => {
-      selectColorModeId(lightColorModeId);
+      selectThemeId(lightModeThemeId1);
       setupWrapper();
 
-      selectColorModeId(darkColorModeId);
+      selectThemeId(darkModeThemeId);
       dispatchBeforeSendEvent();
       await nextTick();
 
@@ -236,10 +215,10 @@ describe('ProfilePreferences component', () => {
     });
 
     it('reloads the page when switching from dark to light mode', async () => {
-      selectColorModeId(darkColorModeId);
+      selectThemeId(darkModeThemeId);
       setupWrapper();
 
-      selectColorModeId(lightColorModeId);
+      selectThemeId(lightModeThemeId1);
       dispatchBeforeSendEvent();
       await nextTick();
 
@@ -249,61 +228,18 @@ describe('ProfilePreferences component', () => {
       expect(window.location.reload).toHaveBeenCalledTimes(1);
     });
 
-    it('reloads the page when switching from auto to light mode', async () => {
-      selectColorModeId(autoColorModeId);
+    it('does not reload the page when switching between light mode themes', async () => {
+      selectThemeId(lightModeThemeId1);
       setupWrapper();
 
-      selectColorModeId(lightColorModeId);
+      selectThemeId(lightModeThemeId2);
       dispatchBeforeSendEvent();
       await nextTick();
 
       dispatchSuccessEvent();
       await nextTick();
 
-      expect(window.location.reload).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  describe('with extensions marketplace integration view', () => {
-    beforeEach(() => {
-      wrapper = createComponent({
-        provide: {
-          integrationViews: [
-            {
-              name: INTEGRATION_EXTENSIONS_MARKETPLACE,
-              help_link: 'http://foo.com/help-extensions-marketplace',
-              message: 'Click %{linkStart}Foo%{linkEnd}!',
-              message_url: 'http://foo.com',
-            },
-          ],
-        },
-      });
-    });
-
-    it('renders view with 2-way-bound value', async () => {
-      const integrationView = wrapper.findComponent(IntegrationView);
-
-      expect(integrationView.props()).toMatchObject({
-        value: false,
-        config: INTEGRATION_VIEW_CONFIGS[INTEGRATION_EXTENSIONS_MARKETPLACE],
-      });
-
-      await integrationView.vm.$emit('input', true);
-
-      expect(integrationView.props('value')).toBe(true);
-    });
-
-    it('renders extensions marketplace warning with 2-way-bound value', async () => {
-      const warning = wrapper.findComponent(ExtensionsMarketplaceWarning);
-
-      expect(warning.props()).toEqual({
-        helpUrl: 'http://foo.com/help-extensions-marketplace',
-        value: false,
-      });
-
-      await warning.vm.$emit('input', true);
-
-      expect(warning.props('value')).toBe(true);
+      expect(window.location.reload).not.toHaveBeenCalled();
     });
   });
 });

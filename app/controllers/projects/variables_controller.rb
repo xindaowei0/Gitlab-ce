@@ -1,8 +1,7 @@
 # frozen_string_literal: true
 
 class Projects::VariablesController < Projects::ApplicationController
-  before_action :authorize_admin_build!, except: :update
-  before_action :authorize_admin_cicd_variables!, only: :update
+  before_action :authorize_admin_build!
 
   feature_category :secrets_management
 
@@ -48,6 +47,6 @@ class Projects::VariablesController < Projects::ApplicationController
   end
 
   def variable_params_attributes
-    %i[id variable_type key description secret_value protected masked hidden raw environment_scope _destroy]
+    %i[id variable_type key description secret_value protected masked raw environment_scope _destroy]
   end
 end

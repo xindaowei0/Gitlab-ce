@@ -11,7 +11,7 @@ module Sidebars
 
         override :title
         def title
-          _('Access tokens')
+          _('Access Tokens')
         end
 
         override :sprite_icon
@@ -21,10 +21,7 @@ module Sidebars
 
         override :render?
         def render?
-          return false unless context.current_user
-          return false if Gitlab::CurrentSettings.personal_access_tokens_disabled?
-
-          true
+          !!context.current_user && !Gitlab::CurrentSettings.personal_access_tokens_disabled?
         end
 
         override :active_routes
@@ -40,5 +37,3 @@ module Sidebars
     end
   end
 end
-
-Sidebars::UserSettings::Menus::AccessTokensMenu.prepend_mod

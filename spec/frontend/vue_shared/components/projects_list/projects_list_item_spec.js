@@ -1,62 +1,30 @@
-import { nextTick } from 'vue';
 import { GlAvatarLabeled, GlBadge, GlIcon, GlPopover } from '@gitlab/ui';
 import uniqueId from 'lodash/uniqueId';
 import projects from 'test_fixtures/api/users/projects/get.json';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
-import ProjectListItemInactiveBadge from 'ee_else_ce/vue_shared/components/projects_list/project_list_item_inactive_badge.vue';
 import ProjectsListItem from '~/vue_shared/components/projects_list/projects_list_item.vue';
 import ListActions from '~/vue_shared/components/list_actions/list_actions.vue';
 import { ACTION_EDIT, ACTION_DELETE } from '~/vue_shared/components/list_actions/constants';
 import { convertObjectPropsToCamelCase } from '~/lib/utils/common_utils';
 import { createMockDirective, getBinding } from 'helpers/vue_mock_directive';
-import waitForPromises from 'helpers/wait_for_promises';
 import {
   VISIBILITY_TYPE_ICON,
   VISIBILITY_LEVEL_PRIVATE_STRING,
   PROJECT_VISIBILITY_TYPE,
 } from '~/visibility_level/constants';
-import { ACCESS_LEVEL_LABELS, ACCESS_LEVEL_NO_ACCESS_INTEGER } from '~/access_level/constants';
+import { ACCESS_LEVEL_LABELS } from '~/access_level/constants';
 import { FEATURABLE_DISABLED, FEATURABLE_ENABLED } from '~/featurable/constants';
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 import DeleteModal from '~/projects/components/shared/delete_modal.vue';
-import {
-  TIMESTAMP_TYPE_CREATED_AT,
-  TIMESTAMP_TYPE_UPDATED_AT,
-} from '~/vue_shared/components/resource_lists/constants';
-import {
-  renderDeleteSuccessToast,
-  deleteParams,
-} from 'ee_else_ce/vue_shared/components/resource_lists/utils';
-import { deleteProject } from '~/api/projects_api';
-import { createAlert } from '~/alert';
-
-const MOCK_DELETE_PARAMS = {
-  testParam: true,
-};
 
 jest.mock('lodash/uniqueId');
-jest.mock('ee_else_ce/vue_shared/components/resource_lists/utils', () => ({
-  ...jest.requireActual('ee_else_ce/vue_shared/components/resource_lists/utils'),
-  renderDeleteSuccessToast: jest.fn(),
-  deleteParams: jest.fn(() => MOCK_DELETE_PARAMS),
-}));
-jest.mock('~/alert');
-jest.mock('~/api/projects_api');
 
 describe('ProjectsListItem', () => {
   let wrapper;
 
-  const [{ permissions, ...project }] = convertObjectPropsToCamelCase(projects, { deep: true });
+  const [project] = convertObjectPropsToCamelCase(projects, { deep: true });
 
-  const defaultPropsData = {
-    project: {
-      ...project,
-      accessLevel: {
-        integerValue: permissions.projectAccess.accessLevel,
-      },
-      avatarUrl: 'avatar.jpg',
-    },
-  };
+  const defaultPropsData = { project };
 
   const createComponent = ({ propsData = {} } = {}) => {
     wrapper = mountExtended(ProjectsListItem, {
@@ -77,14 +45,6 @@ describe('ProjectsListItem', () => {
   const findProjectDescription = () => wrapper.findByTestId('project-description');
   const findVisibilityIcon = () => findAvatarLabeled().findComponent(GlIcon);
   const findListActions = () => wrapper.findComponent(ListActions);
-  const findAccessLevelBadge = () => wrapper.findByTestId('access-level-badge');
-  const findInactiveBadge = () => wrapper.findComponent(ProjectListItemInactiveBadge);
-  const findTimeAgoTooltip = () => wrapper.findComponent(TimeAgoTooltip);
-  const findDeleteModal = () => wrapper.findComponent(DeleteModal);
-  const deleteModalFirePrimaryEvent = async () => {
-    findDeleteModal().vm.$emit('primary');
-    await nextTick();
-  };
 
   beforeEach(() => {
     uniqueId.mockImplementation(jest.requireActual('lodash/uniqueId'));
@@ -103,7 +63,6 @@ describe('ProjectsListItem', () => {
     expect(avatarLabeled.attributes()).toMatchObject({
       'entity-id': project.id.toString(),
       'entity-name': project.name,
-      src: defaultPropsData.project.avatarUrl,
       shape: 'rect',
     });
   });
@@ -131,44 +90,33 @@ describe('ProjectsListItem', () => {
     });
   });
 
-  it('renders access level badge', () => {
+  it('renders access role badge', () => {
     createComponent();
 
-    expect(findAccessLevelBadge().text()).toBe(
-      ACCESS_LEVEL_LABELS[defaultPropsData.project.accessLevel.integerValue],
+    expect(findAvatarLabeled().findComponent(GlBadge).text()).toBe(
+      ACCESS_LEVEL_LABELS[project.permissions.projectAccess.accessLevel],
     );
   });
 
-  describe('when access level is not available', () => {
-    beforeEach(() => {
-      createComponent({
-        propsData: { project },
-      });
-    });
-
-    it('does not render access level badge', () => {
-      expect(findAccessLevelBadge().exists()).toBe(false);
-    });
-  });
-
-  describe('when access level is `No access`', () => {
+  describe('if project is archived', () => {
     beforeEach(() => {
       createComponent({
         propsData: {
-          project: { ...project, accessLevel: { integerValue: ACCESS_LEVEL_NO_ACCESS_INTEGER } },
+          project: {
+            ...project,
+            archived: true,
+          },
         },
       });
     });
 
-    it('does not render access level badge', () => {
-      expect(findAccessLevelBadge().exists()).toBe(false);
+    it('renders the archived badge', () => {
+      expect(
+        wrapper
+          .findAllComponents(GlBadge)
+          .wrappers.find((badge) => badge.text() === ProjectsListItem.i18n.archived),
+      ).not.toBeUndefined();
     });
-  });
-
-  it('renders inactive badge', () => {
-    createComponent();
-
-    expect(findInactiveBadge().exists()).toBe(true);
   });
 
   it('renders stars count', () => {
@@ -183,41 +131,22 @@ describe('ProjectsListItem', () => {
     expect(starsLink.findComponent(GlIcon).props('name')).toBe('star-o');
   });
 
-  describe.each`
-    timestampType                | expectedText | expectedTimeProp
-    ${TIMESTAMP_TYPE_CREATED_AT} | ${'Created'} | ${project.createdAt}
-    ${TIMESTAMP_TYPE_UPDATED_AT} | ${'Updated'} | ${project.updatedAt}
-    ${undefined}                 | ${'Created'} | ${project.createdAt}
-  `(
-    'when `timestampType` prop is $timestampType',
-    ({ timestampType, expectedText, expectedTimeProp }) => {
-      beforeEach(() => {
-        createComponent({
-          propsData: {
-            timestampType,
-          },
-        });
-      });
+  it('renders updated at', () => {
+    createComponent();
 
-      it('displays correct text and passes correct `time` prop to `TimeAgoTooltip`', () => {
-        expect(wrapper.findByText(expectedText).exists()).toBe(true);
-        expect(findTimeAgoTooltip().props('time')).toBe(expectedTimeProp);
-      });
-    },
-  );
+    expect(wrapper.findComponent(TimeAgoTooltip).props('time')).toBe(project.updatedAt);
+  });
 
-  describe('when timestamp type is not available in project data', () => {
-    beforeEach(() => {
-      const { createdAt, ...projectWithoutCreatedAt } = project;
+  describe('when updated at is not available', () => {
+    it('does not render updated at', () => {
+      const { updatedAt, ...projectWithoutUpdatedAt } = project;
       createComponent({
         propsData: {
-          project: projectWithoutCreatedAt,
+          project: projectWithoutUpdatedAt,
         },
       });
-    });
 
-    it('does not render timestamp', () => {
-      expect(findTimeAgoTooltip().exists()).toBe(false);
+      expect(wrapper.findComponent(TimeAgoTooltip).exists()).toBe(false);
     });
   });
 
@@ -238,7 +167,7 @@ describe('ProjectsListItem', () => {
       expect(tooltip.value).toBe(ProjectsListItem.i18n.mergeRequests);
       expect(mergeRequestsLink.attributes('href')).toBe(`${project.webUrl}/-/merge_requests`);
       expect(mergeRequestsLink.text()).toBe('5');
-      expect(mergeRequestsLink.findComponent(GlIcon).props('name')).toBe('merge-request');
+      expect(mergeRequestsLink.findComponent(GlIcon).props('name')).toBe('git-merge');
     });
   });
 
@@ -431,17 +360,15 @@ describe('ProjectsListItem', () => {
   describe('when project has actions', () => {
     const editPath = '/foo/bar/edit';
 
-    const projectWithActions = {
-      ...project,
-      availableActions: [ACTION_EDIT, ACTION_DELETE],
-      isForked: true,
-      editPath,
-    };
-
     beforeEach(() => {
       createComponent({
         propsData: {
-          project: projectWithActions,
+          project: {
+            ...project,
+            availableActions: [ACTION_EDIT, ACTION_DELETE],
+            isForked: true,
+            editPath,
+          },
         },
       });
     });
@@ -473,53 +400,16 @@ describe('ProjectsListItem', () => {
           issuesCount: '0',
           forksCount: '0',
           starsCount: '0',
-          confirmLoading: false,
         });
       });
 
       describe('when deletion is confirmed', () => {
-        describe('when API call is successful', () => {
-          it('calls deleteProject, properly sets loading state, and emits delete-complete event', async () => {
-            deleteProject.mockResolvedValueOnce();
-
-            await deleteModalFirePrimaryEvent();
-            expect(deleteParams).toHaveBeenCalledWith(projectWithActions);
-            expect(deleteProject).toHaveBeenCalledWith(projectWithActions.id, MOCK_DELETE_PARAMS);
-            expect(findDeleteModal().props('confirmLoading')).toBe(true);
-
-            await waitForPromises();
-
-            expect(findDeleteModal().props('confirmLoading')).toBe(false);
-            expect(wrapper.emitted('delete-complete')).toEqual([[]]);
-            expect(renderDeleteSuccessToast).toHaveBeenCalledWith(projectWithActions, 'Project');
-            expect(createAlert).not.toHaveBeenCalled();
-          });
+        beforeEach(() => {
+          wrapper.findComponent(DeleteModal).vm.$emit('primary');
         });
 
-        describe('when API call is not successful', () => {
-          const error = new Error();
-
-          it('calls deleteProject, properly sets loading state, and shows error alert', async () => {
-            deleteProject.mockRejectedValue(error);
-            await deleteModalFirePrimaryEvent();
-
-            expect(deleteParams).toHaveBeenCalledWith(projectWithActions);
-            expect(deleteProject).toHaveBeenCalledWith(projectWithActions.id, MOCK_DELETE_PARAMS);
-            expect(findDeleteModal().props('confirmLoading')).toBe(true);
-
-            await waitForPromises();
-
-            expect(findDeleteModal().props('confirmLoading')).toBe(false);
-
-            expect(wrapper.emitted('delete-complete')).toBeUndefined();
-            expect(createAlert).toHaveBeenCalledWith({
-              message:
-                'An error occurred deleting the project. Please refresh the page to try again.',
-              error,
-              captureError: true,
-            });
-            expect(renderDeleteSuccessToast).not.toHaveBeenCalled();
-          });
+        it('emits `delete` event', () => {
+          expect(wrapper.emitted('delete')).toMatchObject([[project]]);
         });
       });
     });

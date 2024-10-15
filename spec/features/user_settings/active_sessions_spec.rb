@@ -15,6 +15,10 @@ RSpec.describe 'Profile > Active Sessions', :clean_gitlab_redis_shared_state, fe
 
   it 'user sees their active sessions' do
     travel_to(Time.zone.parse('2018-03-12 09:06')) do
+      Capybara::Session.new(:session1)
+      Capybara::Session.new(:session2)
+      Capybara::Session.new(:session3)
+
       # note: headers can only be set on the non-js (aka. rack-test) driver
       using_session :session1 do
         Capybara.page.driver.header(
@@ -78,23 +82,10 @@ RSpec.describe 'Profile > Active Sessions', :clean_gitlab_redis_shared_state, fe
     end
   end
 
-  it 'admin sees if the session is with admin mode', :enable_admin_mode do
-    using_session :admin_session do
-      gitlab_sign_in(admin)
-      visit user_settings_active_sessions_path
-      expect(page).to have_content('with Admin Mode')
-    end
-  end
-
-  it 'does not display admin mode text in case its not' do
-    using_session :admin_session do
-      gitlab_sign_in(admin)
-      visit user_settings_active_sessions_path
-      expect(page).not_to have_content('with Admin Mode')
-    end
-  end
-
   it 'user can revoke a session', :js do
+    Capybara::Session.new(:session1)
+    Capybara::Session.new(:session2)
+
     # set an additional session in another browser
     using_session :session2 do
       gitlab_sign_in(user)
@@ -118,21 +109,5 @@ RSpec.describe 'Profile > Active Sessions', :clean_gitlab_redis_shared_state, fe
 
       expect(page).to have_content('You need to sign in or sign up before continuing.')
     end
-  end
-
-  it 'load_raw_session does load known attributes only' do
-    new_session = ActiveSession.send(:load_raw_session,
-      'v2:{"ip_address": "127.0.0.1", "browser": "Firefox", "os": "Debian",' \
-      '"device_type": "desktop", "session_id": "8f62cc7383c",' \
-      '"new_attribute": "unknown attribute"}'
-    )
-
-    expect(new_session).to have_attributes(
-      ip_address: "127.0.0.1",
-      browser: "Firefox",
-      os: "Debian",
-      device_type: "desktop",
-      session_id: "8f62cc7383c"
-    )
   end
 end

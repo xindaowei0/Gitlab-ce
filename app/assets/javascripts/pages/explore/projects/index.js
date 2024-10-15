@@ -1,6 +1,3 @@
-import { initProjectsFilteredSearchAndSort } from '~/projects/filtered_search_and_sort';
+import ProjectsList from '~/projects_list';
 
-initProjectsFilteredSearchAndSort({
-  sortEventName: 'use_sort_projects_explore',
-  filterEventName: 'use_filter_bar_projects_explore',
-});
+new ProjectsList(); // eslint-disable-line no-new

@@ -14,13 +14,10 @@ RSpec.describe UserDetail, feature_category: :system_access do
     context 'for onboarding_status json schema' do
       let(:step_url) { '_some_string_' }
       let(:email_opt_in) { true }
-      let(:registration_type) { 'free' }
       let(:onboarding_status) do
         {
           step_url: step_url,
-          email_opt_in: email_opt_in,
-          initial_registration_type: registration_type,
-          registration_type: registration_type
+          email_opt_in: email_opt_in
         }
       end
 
@@ -53,38 +50,6 @@ RSpec.describe UserDetail, feature_category: :system_access do
 
         context "when 'email_opt_in' is invalid" do
           let(:email_opt_in) { 'true' }
-
-          it { is_expected.not_to allow_value(onboarding_status).for(:onboarding_status) }
-        end
-      end
-
-      context 'for initial_registration_type' do
-        let(:onboarding_status) do
-          {
-            initial_registration_type: registration_type
-          }
-        end
-
-        it { is_expected.to allow_value(onboarding_status).for(:onboarding_status) }
-
-        context "when 'initial_registration_type' is invalid" do
-          let(:registration_type) { [] }
-
-          it { is_expected.not_to allow_value(onboarding_status).for(:onboarding_status) }
-        end
-      end
-
-      context 'for registration_type' do
-        let(:onboarding_status) do
-          {
-            registration_type: registration_type
-          }
-        end
-
-        it { is_expected.to allow_value(onboarding_status).for(:onboarding_status) }
-
-        context "when 'registration_type' is invalid" do
-          let(:registration_type) { [] }
 
           it { is_expected.not_to allow_value(onboarding_status).for(:onboarding_status) }
         end
@@ -159,50 +124,6 @@ RSpec.describe UserDetail, feature_category: :system_access do
       end
     end
 
-    describe '#bluesky' do
-      context 'when bluesky is set' do
-        let_it_be(:user_detail) { build(:user_detail) }
-
-        let(:value) { 'did:plc:ewvi7nxzyoun6zhxrhs64oiz' }
-
-        before do
-          user_detail.bluesky = value
-        end
-
-        it 'accepts a valid bluesky did id' do
-          expect(user_detail).to be_valid
-        end
-
-        shared_examples 'throws an error' do
-          it do
-            expect(user_detail).not_to be_valid
-            expect(user_detail.errors.full_messages)
-              .to match_array([_('Bluesky must contain only a bluesky did:plc identifier.')])
-          end
-        end
-
-        context 'when bluesky is set to a wrong format' do
-          context 'when bluesky did:plc is too long' do
-            let(:value) { 'a' * 33 }
-
-            it_behaves_like 'throws an error'
-          end
-
-          context 'when bluesky did:plc is wrong' do
-            let(:value) { 'did:plc:ewvi7nxzyoun6zhxrhs64OIZ' }
-
-            it_behaves_like 'throws an error'
-          end
-
-          context 'when bluesky other bluesky did: formats are used' do
-            let(:value) { 'did:web:example.com' }
-
-            it_behaves_like 'throws an error'
-          end
-        end
-      end
-    end
-
     describe '#mastodon' do
       it { is_expected.to validate_length_of(:mastodon).is_at_most(500) }
 
@@ -220,7 +141,7 @@ RSpec.describe UserDetail, feature_category: :system_access do
 
           expect(user_detail).not_to be_valid
           expect(user_detail.errors.full_messages)
-            .to match_array([_('Mastodon must contain only a mastodon handle.')])
+            .to match_array([_('Mastodon must contain only a mastodon username.')])
         end
       end
     end
@@ -263,7 +184,6 @@ RSpec.describe UserDetail, feature_category: :system_access do
         discord: '1234567890123456789',
         linkedin: 'linkedin',
         location: 'location',
-        bluesky: 'did:plc:ewvi7nxzyoun6zhxrhs64oiz',
         mastodon: '@robin@example.com',
         organization: 'organization',
         skype: 'skype',
@@ -285,7 +205,6 @@ RSpec.describe UserDetail, feature_category: :system_access do
     it_behaves_like 'prevents `nil` value', :discord
     it_behaves_like 'prevents `nil` value', :linkedin
     it_behaves_like 'prevents `nil` value', :location
-    it_behaves_like 'prevents `nil` value', :bluesky
     it_behaves_like 'prevents `nil` value', :mastodon
     it_behaves_like 'prevents `nil` value', :organization
     it_behaves_like 'prevents `nil` value', :skype

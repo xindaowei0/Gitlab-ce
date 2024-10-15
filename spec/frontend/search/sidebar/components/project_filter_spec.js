@@ -7,7 +7,7 @@ import { MOCK_PROJECT, MOCK_QUERY, CURRENT_SCOPE } from 'jest/search/mock_data';
 import { visitUrl, setUrlParams } from '~/lib/utils/url_utility';
 import { PROJECTS_LOCAL_STORAGE_KEY } from '~/search/store/constants';
 import ProjectFilter from '~/search/sidebar/components/project_filter.vue';
-import SearchableDropdown from '~/search/sidebar/components/shared/searchable_dropdown.vue';
+import SearchableDropdown from '~/search/sidebar/components/searchable_dropdown.vue';
 import { ANY_OPTION, GROUP_DATA, PROJECT_DATA } from '~/search/sidebar/constants';
 
 Vue.use(Vuex);
@@ -80,7 +80,6 @@ describe('ProjectFilter', () => {
 
         it('calls setUrlParams with null, no group id, nav_source null, then calls visitUrl', () => {
           expect(setUrlParams).toHaveBeenCalledWith({
-            include_archived: null,
             [PROJECT_DATA.queryParam]: null,
             nav_source: null,
             scope: CURRENT_SCOPE,
@@ -101,7 +100,6 @@ describe('ProjectFilter', () => {
         it('calls setUrlParams with project id, group id, nav_source null, then calls visitUrl', () => {
           expect(setUrlParams).toHaveBeenCalledWith({
             [GROUP_DATA.queryParam]: MOCK_PROJECT.namespace.id,
-            include_archived: null,
             [PROJECT_DATA.queryParam]: MOCK_PROJECT.id,
             nav_source: null,
             scope: CURRENT_SCOPE,
@@ -147,7 +145,7 @@ describe('ProjectFilter', () => {
         });
 
         it('sets selectedProject to the initialData', () => {
-          expect(wrapper.vm.selectedProject).toEqual(MOCK_PROJECT);
+          expect(wrapper.vm.selectedProject).toBe(MOCK_PROJECT);
         });
       });
     });

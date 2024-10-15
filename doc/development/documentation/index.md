@@ -6,42 +6,30 @@ info: For assistance with this Style Guide page, see https://handbook.gitlab.com
 
 # Contribute to the GitLab documentation
 
-The GitLab documentation is the single source of truth (SSoT)
+The GitLab documentation is the single source of truth (SSOT)
 for information about how to configure, use, and troubleshoot GitLab.
 Everyone is welcome to contribute to the GitLab documentation.
 
-The following instructions are for community contributors.
+## Work without an issue
 
-## Update the documentation
+You don't need an issue to update the documentation.
 
-Prerequisites:
+On <https://docs.gitlab.com>, at the bottom of any page,
+you can select **View page source** or **Edit in Web IDE** and [get started with a merge request](#open-your-merge-request).
 
-- [Request access to the GitLab community fork](https://gitlab.com/groups/gitlab-community/community-members/-/group_members/request_access).
-  The community fork is a shared copy of the main GitLab repository.
- When you make the request, you'll be asked to answer a few questions. Let them know
- that you're interested in contributing to the GitLab documentation.
+You can alternately:
 
-To update the documentation:
+- Choose a page [in the `/doc` directory](https://gitlab.com/gitlab-org/gitlab/-/tree/master/doc)
+  and edit it from there.
+- Try installing and running the [Vale linting tool](testing.md#vale)
+  and fixing the resulting issues.
 
-1. Go to the GitLab community fork [`/doc` directory](https://gitlab.com/gitlab-community/gitlab/-/tree/master/doc).
-1. Find the documentation page you want to update. If you're not sure where the page is,
-   look at the URL of the page on <https://docs.gitlab.com>.
-   The path is listed there.
-1. In the upper right, select **Edit > Edit single file**.
-1. Make your updates.
-1. When you're done, in the **Commit message** text box, enter a commit message.
-   Use 3-5 words, start the first word with a capital letter, and do not end the phrase with a period.
-1. Select **Commit changes**.
-1. A new merge request opens.
-1. On the **New merge request** page, select the **Documentation** template and select **Apply template**.
-1. In the description, write a brief summary of the changes and link to the related issue, if there is one.
-1. Select **Create merge request**.
+When you're developing code, the workflow for updating docs is slightly different.
+For details, see the [merge request workflow](../contributing/merge_request_workflow.md).
 
-After your merge request is created, look for a message from **GitLab Bot**. This message has instructions for what to do when you're ready for review.
+## Search available issues
 
-## What to work on
-
-You don't need an issue to update the documentation, but if you're looking for open issues to work on,
+If you're looking for an open issue, you can
 [review the list of documentation issues curated specifically for new contributors](https://gitlab.com/gitlab-org/gitlab/-/issues/?sort=created_date&state=opened&label_name%5B%5D=documentation&label_name%5B%5D=docs-only&label_name%5B%5D=Seeking%20community%20contributions&first_page_size=20).
 
 When you find an issue you'd like to work on:
@@ -53,8 +41,29 @@ When you find an issue you'd like to work on:
   @docs-hackathon I would like to work on this issue
   ```
 
-You can try installing and running the [Vale linting tool](testing/vale.md)
-and fixing the resulting issues.
+- Do not ask for more than three issues at a time.
+
+## Open your merge request
+
+When you are ready to update the documentation:
+
+1. Go to the [GitLab repository](https://gitlab.com/gitlab-org/gitlab).
+1. In the upper-right corner, select **Fork**. Forking makes a copy of the repository on GitLab.com.
+1. In your fork, find the documentation page in the `\doc` directory.
+1. If you know Git, make your changes and open a merge request.
+   If not, follow these steps:
+   1. In the upper right, select **Edit > Edit single file**.
+   1. Make your changes.
+   1. When you're ready to submit your changes, in the **Commit message** text box, enter a commit message.
+      Use 3-5 words, start with a capital letter, and do not end with a period.
+   1. Select **Commit changes**.
+   1. On the left sidebar, select **Code > Merge requests**.
+   1. Select **New merge request**.
+   1. For the source branch, select your fork and branch. If you did not create a branch, select `master`.
+      For the target branch, select the [GitLab repository](https://gitlab.com/gitlab-org/gitlab) `master` branch.
+   1. Select **Compare branches and continue**. A new merge request opens.
+   1. Select the **Documentation** template. In the description, write a brief summary of the changes and link to the related issue, if there is one.
+   1. Select **Create merge request**.
 
 ## Ask for help
 
@@ -74,32 +83,16 @@ To identify someone who can help you:
 
 If you are a member of the GitLab Slack workspace, you can request help in the `#docs` channel.
 
-## Edit a document from your own fork
+## Branch naming
 
-If you already have your own fork of the GitLab repository, you can use it,
-rather than using the GitLab community fork.
+The [CI/CD pipeline for the main GitLab project](../pipelines/index.md) is configured to
+run shorter, faster pipelines on merge requests that contain only documentation changes.
 
-1. On <https://docs.gitlab.com>, scroll to the bottom of the page you want to edit.
-1. Select **View page source**.
-1. In the upper-right corner, select **Edit > Edit single file**.
-1. Make your updates.
-1. When you're done, in the **Commit message** text box, enter a commit message.
-   Use 3-5 words, start the first word with a capital letter, and do not end the phrase with a period.
-1. Select **Commit changes**.
-1. Note the name of your branch and then select **Commit changes**.
+If you submit documentation-only changes to Omnibus, Charts, or Operator,
+to make the shorter pipeline run, you must follow these guidelines when naming your branch:
 
-The changes were added to GitLab in your forked repository, in a branch with the name noted in the last step.
-
-Now, create a merge request. This merge request is how the changes from your branch
-will be merged into the GitLab `master` branch.
-
-1. On the left sidebar, select **Code > Merge requests**.
-1. Select **New merge request**.
-1. For the source branch, select your fork and branch.
-1. For the target branch, select the [GitLab repository](https://gitlab.com/gitlab-org/gitlab) `master` branch.
-1. Select **Compare branches and continue**. A new merge request opens.
-1. On the **New merge request** page, select the **Documentation** template and select **Apply template**.
-1. In the description, write a brief summary of the changes and link to the related issue, if there is one.
-1. Select **Create merge request**.
-
-After your merge request is created, look for a message from **GitLab Bot**. This message has instructions for what to do when you're ready for review.
+| Branch name           | Valid example                |
+|:----------------------|:-----------------------------|
+| Starting with `docs/` | `docs/update-api-issues`     |
+| Starting with `docs-` | `docs-update-api-issues`     |
+| Ending in `-docs`     | `123-update-api-issues-docs` |

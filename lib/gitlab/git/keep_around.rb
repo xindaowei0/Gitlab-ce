@@ -10,43 +10,26 @@
 module Gitlab
   module Git
     class KeepAround
-      def self.execute(repository, shas, source:)
-        new(repository).execute(shas, source: source)
+      def self.execute(repository, shas)
+        new(repository).execute(shas)
       end
 
       def initialize(repository)
         @repository = repository
-        @keeparound_requested_counter = Gitlab::Metrics.counter(
-          :gitlab_keeparound_refs_requested_total,
-          'Counts the number of keep-around refs requested to be created'
-        )
-        @keeparound_created_counter = Gitlab::Metrics.counter(
-          :gitlab_keeparound_refs_created_total,
-          'Counts the number of keep-around refs actually created'
-        )
       end
 
-      def execute(shas, source:)
+      def execute(shas)
         return if disabled?
-
-        labels = project_labels.merge(source: source)
 
         shas.uniq.each do |sha|
           next unless sha.present? && commit_by(oid: sha)
-
-          @keeparound_requested_counter.increment(labels)
-          Gitlab::AppLogger.info(message: 'Requesting keep-around reference', object_id: sha)
 
           next if kept_around?(sha)
 
           # This will still fail if the file is corrupted (e.g. 0 bytes)
           raw_repository.write_ref(keep_around_ref_name(sha), sha)
-
-          @keeparound_created_counter.increment(labels)
-          Gitlab::AppLogger.info(message: 'Created keep-around reference', object_id: sha)
-
         rescue Gitlab::Git::CommandError => ex
-          Gitlab::ErrorTracking.track_exception(ex, object_id: sha)
+          Gitlab::AppLogger.error "Unable to create keep-around reference for repository #{disk_path}: #{ex}"
         end
       end
 
@@ -60,17 +43,6 @@ module Gitlab
       private :commit_by, :raw_repository, :ref_exists?, :disk_path
 
       private
-
-      def project_labels
-        return { full_path: '' } unless add_project_labels?
-
-        { full_path: @repository.full_path }
-      end
-
-      def add_project_labels?
-        Feature.enabled?(:label_keep_around_ref_metrics, @repository, type: :ops) ||
-          (@repository.project && Feature.enabled?(:label_keep_around_ref_metrics, @repository.project, type: :ops))
-      end
 
       def disabled?
         Feature.enabled?(:disable_keep_around_refs, @repository, type: :ops) ||

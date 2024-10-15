@@ -32,14 +32,13 @@ module Ci
       end
     end
 
-    def has_outdated_deployment?
+    def outdated_deployment?
       deployment_job? &&
         project.ci_forward_deployment_enabled? &&
         (!project.ci_forward_deployment_rollback_allowed? || incomplete?) &&
-        deployment&.persisted? &&
         deployment&.older_than_last_successful_deployment?
     end
-    strong_memoize_attr :has_outdated_deployment?
+    strong_memoize_attr :outdated_deployment?
 
     # Virtual deployment status depending on the environment status.
     def deployment_status
@@ -66,7 +65,14 @@ module Ci
       return unless has_environment_keyword?
 
       strong_memoize(:persisted_environment) do
-        project.batch_loaded_environment_by_name(expanded_environment_name)
+        # This code path has caused N+1s in the past, since environments are only indirectly
+        # associated to builds and pipelines; see https://gitlab.com/gitlab-org/gitlab/-/issues/326445
+        # We therefore batch-load them to prevent dormant N+1s until we found a proper solution.
+        BatchLoader.for(expanded_environment_name).batch(key: project_id) do |names, loader, args|
+          Environment.where(name: names, project: args[:key]).find_each do |environment|
+            loader.call(environment.name, environment)
+          end
+        end
       end
     end
 

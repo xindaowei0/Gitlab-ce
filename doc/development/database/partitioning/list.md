@@ -221,6 +221,7 @@ class ConvertTableToListPartitioning < Gitlab::Database::Migration[2.1]
   disable_ddl_transaction!
 
   TABLE_NAME = :table_name
+  TABLE_FK = :table_references_by_fk
   PARENT_TABLE_NAME = :p_table_name
   FIRST_PARTITION = 100
   PARTITION_COLUMN = :partition_id
@@ -230,7 +231,8 @@ class ConvertTableToListPartitioning < Gitlab::Database::Migration[2.1]
       table_name: TABLE_NAME,
       partitioning_column: PARTITION_COLUMN,
       parent_table_name: PARENT_TABLE_NAME,
-      initial_partitioning_value: FIRST_PARTITION
+      initial_partitioning_value: FIRST_PARTITION,
+      lock_tables: [TABLE_FK, TABLE_NAME]
     )
   end
 
@@ -333,14 +335,19 @@ class EnsureIdUniquenessForPCiBuilds < Gitlab::Database::Migration[2.1]
   enable_lock_retries!
 
   TABLE_NAME = :p_ci_builds
-  SEQ_NAME = :ci_builds_id_seq
+  FUNCTION_NAME = :assign_p_ci_builds_id_value
 
   def up
-    ensure_unique_id(TABLE_NAME, seq: SEQ_NAME)
+    ensure_unique_id(TABLE_NAME)
   end
 
   def down
-    revert_ensure_unique_id(TABLE_NAME, seq: SEQ_NAME)
+    execute(<<~SQL.squish)
+      ALTER TABLE #{TABLE_NAME}
+        ALTER COLUMN id SET DEFAULT nextval('ci_builds_id_seq'::regclass);
+
+      DROP FUNCTION IF EXISTS #{FUNCTION_NAME} CASCADE;
+    SQL
   end
 end
 ```

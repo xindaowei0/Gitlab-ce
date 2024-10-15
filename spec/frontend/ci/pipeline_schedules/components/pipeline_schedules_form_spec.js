@@ -231,7 +231,7 @@ describe('Pipeline schedules form', () => {
   describe('Button text', () => {
     it.each`
       editing  | expectedText
-      ${true}  | ${'Save changes'}
+      ${true}  | ${'Edit pipeline schedule'}
       ${false} | ${'Create pipeline schedule'}
     `(
       'button text is $expectedText when editing is $editing',

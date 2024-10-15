@@ -6,7 +6,7 @@ module Gitlab
     # method as the entry point for the job's execution.
     #
     # Job arguments needed must be defined explicitly,
-    # see https://docs.gitlab.com/ee/development/database/batched_background_migrations.html#use-job-arguments.
+    # see https://docs.gitlab.com/ee/development/database/batched_background_migrations.html#job-arguments.
     # rubocop:disable Metrics/ClassLength
     # rubocop:disable Metrics/ParameterLists
     class BatchedMigrationJob
@@ -16,7 +16,7 @@ module Gitlab
       DEFAULT_FEATURE_CATEGORY = :database
 
       class << self
-        def generic_instance(batch_table:, batch_column:, connection:, job_arguments: [])
+        def generic_instance(batch_table:, batch_column:, job_arguments: [], connection:)
           new(
             batch_table: batch_table, batch_column: batch_column,
             job_arguments: job_arguments, connection: connection,
@@ -62,7 +62,7 @@ module Gitlab
       end
 
       def initialize(
-        start_id:, end_id:, batch_table:, batch_column:, sub_batch_size:, pause_ms:, connection:, job_arguments: [],
+        start_id:, end_id:, batch_table:, batch_column:, sub_batch_size:, pause_ms:, job_arguments: [], connection:,
         sub_batch_exception: nil
       )
 

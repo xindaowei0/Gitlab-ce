@@ -8,21 +8,21 @@ module Gitlab
         # Entry that represents a CI/CD variable.
         #
         class Variable < ::Gitlab::Config::Entry::Simplifiable
-          strategy :SimpleVariable, if: ->(config) { SimpleVariable.applies_to?(config) }
-          strategy :ComplexVariable, if: ->(config) { ComplexVariable.applies_to?(config) }
+          strategy :SimpleVariable, if: -> (config) { SimpleVariable.applies_to?(config) }
+          strategy :ComplexVariable, if: -> (config) { ComplexVariable.applies_to?(config) }
 
           class SimpleVariable < ::Gitlab::Config::Entry::Node
             include ::Gitlab::Config::Entry::Validatable
 
             class << self
               def applies_to?(config)
-                Gitlab::Config::Entry::Validators::ScalarValidator.validate(config)
+                Gitlab::Config::Entry::Validators::AlphanumericValidator.validate(config)
               end
             end
 
             validations do
               validates :key, alphanumeric: true
-              validates :config, scalar: true
+              validates :config, alphanumeric: true
             end
 
             def value
@@ -52,7 +52,7 @@ module Gitlab
 
             validations do
               validates :key, alphanumeric: true
-              validates :config_value, scalar: true, allow_nil: true
+              validates :config_value, alphanumeric: true, allow_nil: true
               validates :config_description, alphanumeric: true, allow_nil: true
               validates :config_expand, boolean: true, allow_nil: true
               validates :config_options, array_of_strings: true, allow_nil: true

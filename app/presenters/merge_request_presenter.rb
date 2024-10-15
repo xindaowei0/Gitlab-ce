@@ -246,10 +246,6 @@ class MergeRequestPresenter < Gitlab::View::Presenter::Delegated
     '%.2f' % merge_request.pipeline_coverage_delta
   end
 
-  def jenkins_integration_active
-    project.jenkins_integration_active?
-  end
-
   private
 
   def cached_can_be_reverted?
@@ -265,7 +261,7 @@ class MergeRequestPresenter < Gitlab::View::Presenter::Delegated
   end
 
   def pipeline
-    @pipeline ||= diff_head_pipeline
+    @pipeline ||= actual_head_pipeline
   end
 
   def issues_sentence(project, issues)

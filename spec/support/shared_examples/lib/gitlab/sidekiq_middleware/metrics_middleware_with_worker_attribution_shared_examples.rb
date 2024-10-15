@@ -12,8 +12,7 @@ RSpec.shared_examples 'metrics middleware with worker attribution' do
       boundary: "",
       external_dependencies: "no",
       feature_category: "",
-      urgency: "low",
-      destination_shard_redis: "main" }
+      urgency: "low" }
   end
 
   context "when workers are not attributed" do

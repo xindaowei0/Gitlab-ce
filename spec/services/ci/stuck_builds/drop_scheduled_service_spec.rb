@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Ci::StuckBuilds::DropScheduledService, feature_category: :continuous_integration do
+RSpec.describe Ci::StuckBuilds::DropScheduledService, feature_category: :fleet_visibility do
   let_it_be(:runner) { create :ci_runner }
 
   let!(:job) { create :ci_build, :scheduled, scheduled_at: scheduled_at, runner: runner }
@@ -14,7 +14,6 @@ RSpec.describe Ci::StuckBuilds::DropScheduledService, feature_category: :continu
       let(:scheduled_at) { 2.hours.ago }
 
       it_behaves_like 'job is dropped with failure reason', 'stale_schedule'
-      it_behaves_like 'when invalid dooms the job bypassing validations'
     end
 
     context 'for less than 1 hour ago' do

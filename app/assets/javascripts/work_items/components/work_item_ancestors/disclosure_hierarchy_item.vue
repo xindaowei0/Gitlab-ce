@@ -2,7 +2,6 @@
 <script>
 import iconSpriteInfo from '@gitlab/svgs/dist/icons.json';
 import { GlIcon, GlLink } from '@gitlab/ui';
-import { ISSUABLE_EPIC } from '../../constants';
 
 export default {
   components: {
@@ -16,7 +15,6 @@ export default {
      * {
      *   title:    String, required
      *   icon:     String, optional
-     *   ancestorNotAvailable: Boolean, optional
      * }
      * ```
      */
@@ -33,7 +31,6 @@ export default {
   },
   methods: {
     shouldDisplayIcon(icon) {
-      if (icon === ISSUABLE_EPIC) return true;
       return icon && iconSpriteInfo.icons.includes(icon);
     },
   },
@@ -41,19 +38,18 @@ export default {
 </script>
 
 <template>
-  <li class="disclosure-hierarchy-item gl-flex gl-min-w-0">
+  <li class="disclosure-hierarchy-item gl-display-flex gl-min-w-0">
     <gl-link
       :id="itemId"
       :href="item.webUrl"
-      class="disclosure-hierarchy-button gl-text-gray-900 hover:gl-no-underline active:!gl-no-underline"
-      :class="{ 'gl-cursor-help': item.ancestorNotAvailable }"
+      class="disclosure-hierarchy-button gl-text-gray-900 gl-hover-text-decoration-none gl-active-text-decoration-none!"
     >
       <gl-icon
         v-if="shouldDisplayIcon(item.icon)"
         :name="item.icon"
-        class="gl-mx-2 gl-shrink-0 gl-text-gray-600"
+        class="gl-mx-2 gl-text-gray-600 gl-flex-shrink-0"
       />
-      <span class="gl-z-200 gl-truncate">{{ item.title }}</span>
+      <span class="gl-z-index-200 gl-text-truncate">{{ item.title }}</span>
     </gl-link>
     <!--
       @slot Additional content to be displayed in an item.

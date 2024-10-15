@@ -66,7 +66,9 @@ module Repositories
         if lfs_object = existing_oids[object[:oid]]
           object[:actions] = download_actions(object, lfs_object)
 
-          object[:authenticated] = true if guest_can_download
+          if guest_can_download
+            object[:authenticated] = true
+          end
         else
           object[:error] = {
             code: 404,
@@ -85,7 +87,9 @@ module Repositories
         if existing_oids.include?(object[:oid])
           object[:actions] = proxy_download_actions(object)
 
-          object[:authenticated] = true if ::Users::Anonymous.can?(:download_code, project)
+          if ::Users::Anonymous.can?(:download_code, project)
+            object[:authenticated] = true
+          end
         else
           object[:error] = {
             code: 404,
@@ -195,7 +199,7 @@ module Repositories
     def lfs_auth_header
       return unless user
 
-      Gitlab::LfsToken.new(user, project).basic_encoding
+      Gitlab::LfsToken.new(user).basic_encoding
     end
 
     def should_auto_link?

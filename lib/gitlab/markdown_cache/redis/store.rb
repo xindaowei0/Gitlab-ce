@@ -11,7 +11,7 @@ module Gitlab
 
           data = Gitlab::Redis::Cache.with do |r|
             Gitlab::Instrumentation::RedisClusterValidator.allow_cross_slot_commands do
-              r.pipelined do |pipeline|
+              Gitlab::Redis::CrossSlot::Pipeline.new(r).pipelined do |pipeline|
                 subjects.each do |subject|
                   new(subject).read(pipeline)
                 end
@@ -66,7 +66,7 @@ module Gitlab
         def markdown_cache_key
           unless @subject.respond_to?(:cache_key)
             raise Gitlab::MarkdownCache::UnsupportedClassError,
-              "This class has no cache_key to use for caching"
+                  "This class has no cache_key to use for caching"
           end
 
           "markdown_cache:#{@subject.cache_key}"

@@ -1,7 +1,7 @@
 import { GlAlert, GlButton, GlFormInputGroup, GlSprintf } from '@gitlab/ui';
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
-import { sprintf } from '~/locale';
+import { sprintf, s__ } from '~/locale';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import { mockTracking } from 'helpers/tracking_helper';
 import AvailableAgentsDropdown from '~/clusters_list/components/available_agents_dropdown.vue';
@@ -81,6 +81,7 @@ describe('InstallAgentModal', () => {
   const findActionButton = () => findButtonByVariant('confirm');
   const findCancelButton = () => findButtonByVariant('default');
   const findPrimaryButton = () => wrapper.findByTestId('agent-primary-button');
+  const findImage = () => wrapper.findByRole('img', { alt: i18n.altText });
 
   const expectDisabledAttribute = (element, disabled) => {
     if (disabled) {
@@ -187,7 +188,7 @@ describe('InstallAgentModal', () => {
         await waitForPromises();
 
         expect(findAlert().text()).toMatchInterpolatedText(
-          'To manage more agents, %{linkStart}use Terraform%{linkEnd}.',
+          s__('ClusterAgents|To manage more agents, %{linkStart}use Terraform%{linkEnd}.'),
         );
       });
 
@@ -203,7 +204,9 @@ describe('InstallAgentModal', () => {
         createWrapper(mockApolloProvider);
         await waitForPromises();
 
-        expect(findAlert().text()).toContain('We only support 100 agents on the UI.');
+        expect(findAlert().text()).toContain(
+          s__('ClusterAgents|We only support 100 agents on the UI.'),
+        );
       });
     });
 
@@ -308,6 +311,10 @@ describe('InstallAgentModal', () => {
 
       createWrapper(mockApolloProvider);
       await waitForPromises();
+    });
+
+    it('renders empty state image', () => {
+      expect(findImage().attributes('src')).toBe(emptyStateImage);
     });
 
     it('renders an instruction to enable the KAS', () => {

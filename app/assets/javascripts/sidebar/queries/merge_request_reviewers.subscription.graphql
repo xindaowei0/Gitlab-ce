@@ -1,8 +1,7 @@
 #import "~/graphql_shared/fragments/user.fragment.graphql"
 #import "~/graphql_shared/fragments/user_availability.fragment.graphql"
-#import "ee_else_ce/sidebar/queries/reviewer_applicable_approval_rules.fragment.graphql"
 
-subscription mergeRequestReviewersUpdated($issuableId: IssuableID!) {
+subscription mergeRequestReviewersUpdated($issuableId: IssuableID!, $mrRequestChanges: Boolean!) {
   mergeRequestReviewersUpdated(issuableId: $issuableId) {
     ... on MergeRequest {
       id
@@ -14,9 +13,8 @@ subscription mergeRequestReviewersUpdated($issuableId: IssuableID!) {
             canMerge
             canUpdate
             approved
-            reviewState
-
-            ...ReviewersApplicableApprovalRules
+            reviewed @skip(if: $mrRequestChanges)
+            reviewState @include(if: $mrRequestChanges)
           }
         }
       }

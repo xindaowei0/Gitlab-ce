@@ -1,7 +1,5 @@
 <script>
-import { GlAlert } from '@gitlab/ui';
 import Autosize from 'autosize';
-import { __ } from '~/locale';
 import axios from '~/lib/utils/axios_utils';
 import LocalStorageSync from '~/vue_shared/components/local_storage_sync.vue';
 import { updateDraft, clearDraft, getDraft } from '~/lib/utils/autosave';
@@ -33,7 +31,6 @@ async function waitFor(getEl, interval = 10, timeout = 2000) {
 
 export default {
   components: {
-    GlAlert,
     LocalStorageSync,
     MarkdownField,
     ContentEditor: () =>
@@ -68,6 +65,7 @@ export default {
     formFieldProps: {
       type: Object,
       required: true,
+      validator: (prop) => prop.id && prop.name,
     },
     autofocus: {
       type: Boolean,
@@ -119,17 +117,11 @@ export default {
       required: false,
       default: () => ({}),
     },
-    restrictedToolBarItems: {
-      type: Array,
-      required: false,
-      default: () => [],
-    },
   },
   data() {
     const editingMode =
       localStorage.getItem(this.$options.EDITING_MODE_KEY) || EDITING_MODE_MARKDOWN_FIELD;
     return {
-      alert: null,
       markdown: this.value || (this.autosaveKey ? getDraft(this.autosaveKey) : '') || '',
       editingMode,
       autofocused: false,
@@ -144,13 +136,16 @@ export default {
       return this.autofocus && !this.autofocused ? 'end' : false;
     },
     markdownFieldRestrictedToolBarItems() {
-      const restrictAttachments = this.disableAttachments ? ['attach-file'] : [];
-
-      return [...this.restrictedToolBarItems, ...restrictAttachments];
+      return this.disableAttachments ? ['attach-file'] : [];
     },
   },
   watch: {
-    value: 'updateValue',
+    value(val) {
+      this.markdown = val;
+
+      this.saveDraft();
+      this.autosizeTextarea();
+    },
   },
   mounted() {
     this.autofocusTextarea();
@@ -173,45 +168,11 @@ export default {
       return this.markdown;
     },
     setValue(value) {
-      this.$emit('input', value);
-      this.updateValue(value);
-    },
-    updateValue(value) {
       this.markdown = value;
+      this.$emit('input', value);
+
       this.saveDraft();
       this.autosizeTextarea();
-    },
-    append(value) {
-      if (!value) {
-        this.focus();
-        return;
-      }
-      const newValue = [this.markdown.trim(), value].filter(Boolean).join('\n\n');
-      this.updateValue(`${newValue}\n\n`);
-      this.$nextTick(() => {
-        this.focus();
-      });
-    },
-    setTemplate(template, force = false) {
-      if (!this.markdown || force) {
-        this.setValue(template);
-      } else {
-        const dismiss = () => {
-          this.alert = null;
-        };
-        this.alert = {
-          message: this.$options.i18n.applyTemplateAlert.message,
-          variant: 'warning',
-          primaryButtonText: this.$options.i18n.applyTemplateAlert.primaryButtonText,
-          secondaryButtonText: this.$options.i18n.applyTemplateAlert.secondaryButtonText,
-          primaryAction: () => {
-            this.setValue(template, true);
-            dismiss();
-          },
-          secondaryAction: dismiss,
-          dismiss,
-        };
-      }
     },
     updateMarkdownFromContentEditor({ markdown }) {
       this.markdown = markdown;
@@ -231,12 +192,7 @@ export default {
         { render_quick_actions: this.supportsQuickActions },
         joinPaths(window.location.origin, this.renderMarkdownPath),
       );
-      return axios
-        .post(url, { text: markdown })
-        .then(({ data: { html, body, ...otherData } = {} } = {}) => ({
-          body: body || html,
-          ...otherData,
-        }));
+      return axios.post(url, { text: markdown }).then(({ data }) => data.body || data.html);
     },
     onEditingModeChange(editingMode) {
       this.editingMode = editingMode;
@@ -266,13 +222,6 @@ export default {
       if (this.autofocus && this.editingMode === EDITING_MODE_MARKDOWN_FIELD) {
         this.$refs.textarea.focus();
         this.setEditorAsAutofocused();
-      }
-    },
-    focus() {
-      if (this.editingMode === EDITING_MODE_MARKDOWN_FIELD) {
-        this.$refs.textarea.focus();
-      } else {
-        this.$refs.contentEditor.focus();
       }
     },
     setEditorAsAutofocused() {
@@ -308,37 +257,16 @@ export default {
     },
   },
   EDITING_MODE_KEY,
-  i18n: {
-    applyTemplateAlert: {
-      message: __(
-        'Applying a template will replace the existing content. Any changes you have made will be lost.',
-      ),
-      primaryButtonText: __('Apply template'),
-      secondaryButtonText: __('Cancel'),
-    },
-  },
 };
 </script>
 <template>
-  <div class="!gl-px-0">
+  <div class="gl-px-0!">
     <local-storage-sync
       :value="editingMode"
       as-string
       :storage-key="$options.EDITING_MODE_KEY"
       @input="onEditingModeRestored"
     />
-    <gl-alert
-      v-if="alert"
-      class="gl-mb-4"
-      :variant="alert.variant"
-      :primary-button-text="alert.primaryButtonText"
-      :secondary-button-text="alert.secondaryButtonText"
-      @primaryAction="alert.primaryAction"
-      @secondaryAction="alert.secondaryAction"
-      @dismiss="alert.dismiss"
-    >
-      {{ alert.message }}
-    </gl-alert>
     <markdown-field
       v-if="!isContentEditorActive"
       ref="markdownField"

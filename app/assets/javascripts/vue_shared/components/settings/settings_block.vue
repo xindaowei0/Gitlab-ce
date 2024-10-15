@@ -1,53 +1,69 @@
 <script>
-import { GlButton, GlCollapse } from '@gitlab/ui';
+import { GlButton } from '@gitlab/ui';
 import { uniqueId } from 'lodash';
 
 import { __ } from '~/locale';
 
 export default {
-  components: { GlButton, GlCollapse },
+  components: { GlButton },
   props: {
-    title: {
-      type: String,
+    slideAnimated: {
+      type: Boolean,
+      default: true,
       required: false,
-      default: null,
-    },
-    id: {
-      type: String,
-      required: false,
-      default: null,
     },
     defaultExpanded: {
       type: Boolean,
       default: false,
       required: false,
     },
+    collapsible: {
+      type: Boolean,
+      default: true,
+      required: false,
+    },
   },
   data() {
+    const forceOpen = !this.collapsible || this.defaultExpanded;
     return {
-      expanded: window.location.hash?.replace('#', '') === this.id || this.defaultExpanded,
+      // Non-collapsible sections should always be expanded.
+      // For collapsible sections, fall back to defaultExpanded.
+      sectionExpanded: forceOpen,
+      initialised: forceOpen,
+      animating: false,
     };
   },
   computed: {
-    ariaExpanded() {
-      return this.expanded ? 'true' : 'false';
+    toggleText() {
+      const { collapseText, expandText } = this.$options.i18n;
+      return this.sectionExpanded ? collapseText : expandText;
     },
-    toggleButtonText() {
-      return this.expanded ? this.$options.i18n.collapseText : this.$options.i18n.expandText;
+    settingsContentId() {
+      return uniqueId('settings_content_');
+    },
+    settingsLabelId() {
+      return uniqueId('settings_label_');
     },
     toggleButtonAriaLabel() {
-      return `${this.toggleButtonText} ${this.$scopedSlots.title || this.title}`;
+      const { collapseAriaLabel, expandAriaLabel } = this.$options.i18n;
+      return this.sectionExpanded ? collapseAriaLabel : expandAriaLabel;
     },
-    expandedClass() {
-      return this.expanded ? 'expanded' : '';
-    },
-    collapseId() {
-      return this.id || uniqueId('settings-block-');
+    ariaExpanded() {
+      return String(this.sectionExpanded);
     },
   },
   methods: {
-    toggleExpanded() {
-      this.expanded = !this.expanded;
+    toggleSectionExpanded() {
+      this.sectionExpanded = !this.sectionExpanded;
+
+      if (!this.initialised) {
+        this.initialised = true;
+      }
+
+      if (this.sectionExpanded) {
+        this.animating = true;
+        this.$refs.settingsContent.focus();
+      }
     },
   },
   i18n: {
@@ -60,43 +76,54 @@ export default {
 </script>
 
 <template>
-  <section :id="id" class="vue-settings-block settings no-animate" :class="expandedClass">
-    <div class="gl-flex gl-items-start gl-justify-between gl-gap-x-3">
-      <div class="-gl-mr-3 gl-shrink-0 gl-px-2 gl-py-0 sm:gl-mr-0 sm:gl-p-2">
-        <gl-button
-          category="tertiary"
-          size="small"
-          class="settings-toggle gl-shrink-0 !gl-pl-2 !gl-pr-0"
-          icon="chevron-lg-right"
-          button-text-classes="gl-sr-only"
-          :aria-label="toggleButtonAriaLabel"
-          :aria-expanded="ariaExpanded"
-          :aria-controls="collapseId"
-          data-testid="settings-block-toggle"
-          @click="toggleExpanded"
-        >
-          {{ toggleButtonText }}
-        </gl-button>
-      </div>
-      <div class="gl-grow">
-        <h2
+  <section
+    class="settings"
+    :class="{ 'no-animate': !slideAnimated, expanded: sectionExpanded, animating }"
+  >
+    <div class="settings-header">
+      <h4>
+        <span
+          v-if="collapsible"
+          :id="settingsLabelId"
           role="button"
-          tabindex="-1"
-          class="gl-heading-2 !gl-mb-2 gl-cursor-pointer"
+          tabindex="0"
+          class="gl-cursor-pointer"
+          :aria-controls="settingsContentId"
           :aria-expanded="ariaExpanded"
-          :aria-controls="collapseId"
-          data-testid="settings-block-title"
-          @click="toggleExpanded"
+          data-testid="section-title-button"
+          @click="toggleSectionExpanded"
+          @keydown.enter.space="toggleSectionExpanded"
         >
-          {{ title }}
-        </h2>
-        <p class="gl-m-0 gl-text-subtle"><slot name="description"></slot></p>
-      </div>
+          <slot name="title"></slot>
+        </span>
+        <template v-else>
+          <slot name="title"></slot>
+        </template>
+      </h4>
+      <gl-button
+        v-if="collapsible"
+        :aria-controls="settingsContentId"
+        :aria-expanded="ariaExpanded"
+        :aria-label="toggleButtonAriaLabel"
+        @click="toggleSectionExpanded"
+      >
+        {{ toggleText }}
+      </gl-button>
+      <p>
+        <slot name="description"></slot>
+      </p>
     </div>
-    <gl-collapse :id="collapseId" v-model="expanded" data-testid="settings-block-content">
-      <div class="gl-pl-7 gl-pt-5 sm:gl-pl-8">
-        <slot></slot>
-      </div>
-    </gl-collapse>
+    <div
+      v-show="initialised"
+      :id="settingsContentId"
+      ref="settingsContent"
+      :aria-labelledby="settingsLabelId"
+      tabindex="-1"
+      role="region"
+      class="settings-content"
+      @animationend="animating = false"
+    >
+      <slot></slot>
+    </div>
   </section>
 </template>

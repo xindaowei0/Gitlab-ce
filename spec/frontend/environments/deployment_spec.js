@@ -5,13 +5,14 @@ import { mountExtended } from 'helpers/vue_test_utils_helper';
 import { useFakeDate } from 'helpers/fake_date';
 import { stubTransition } from 'helpers/stub_transition';
 import { localeDateFormat } from '~/lib/utils/datetime_utility';
+import { __, s__ } from '~/locale';
 import ClipboardButton from '~/vue_shared/components/clipboard_button.vue';
 import Deployment from '~/environments/components/deployment.vue';
 import Commit from '~/environments/components/commit.vue';
-import DeploymentStatusLink from '~/environments/components/deployment_status_link.vue';
-import createMockApollo from 'helpers/mock_apollo_helper';
-import waitForPromises from 'helpers/wait_for_promises';
-import getDeploymentDetails from '~/environments/graphql/queries/deployment_details.query.graphql';
+import DeploymentStatusBadge from '~/environments/components/deployment_status_badge.vue';
+import createMockApollo from '../__helpers__/mock_apollo_helper';
+import waitForPromises from '../__helpers__/wait_for_promises';
+import getDeploymentDetails from '../../../app/assets/javascripts/environments/graphql/queries/deployment_details.query.graphql';
 import { resolvedEnvironment, resolvedDeploymentDetails } from './graphql/mock_data';
 
 describe('~/environments/components/deployment.vue', () => {
@@ -48,13 +49,9 @@ describe('~/environments/components/deployment.vue', () => {
   });
 
   describe('status', () => {
-    it('should pass the deployable status to the link', () => {
+    it('should pass the deployable status to the badge', () => {
       wrapper = createWrapper();
-      expect(wrapper.findComponent(DeploymentStatusLink).props()).toEqual({
-        status: deployment.status,
-        deploymentJob: deployment.deployable,
-        deployment,
-      });
+      expect(wrapper.findComponent(DeploymentStatusBadge).props('status')).toBe(deployment.status);
     });
   });
 
@@ -62,7 +59,7 @@ describe('~/environments/components/deployment.vue', () => {
     it('should show a badge if the deployment is latest', () => {
       wrapper = createWrapper({ propsData: { latest: true } });
 
-      const badge = wrapper.findByText('Latest Deployed');
+      const badge = wrapper.findByText(s__('Deployment|Latest Deployed'));
 
       expect(badge.exists()).toBe(true);
     });
@@ -70,14 +67,14 @@ describe('~/environments/components/deployment.vue', () => {
     it('should not show a badge if the deployment is not latest', () => {
       wrapper = createWrapper();
 
-      const badge = wrapper.findByText('Latest Deployed');
+      const badge = wrapper.findByText(s__('Deployment|Latest Deployed'));
 
       expect(badge.exists()).toBe(false);
     });
   });
 
   describe('iid', () => {
-    const findIid = () => wrapper.findByTitle('Deployment ID');
+    const findIid = () => wrapper.findByTitle(s__('Deployment|Deployment ID'));
     const findDeploymentIcon = () => wrapper.findComponent({ ref: 'deployment-iid-icon' });
 
     describe('is present', () => {
@@ -120,7 +117,7 @@ describe('~/environments/components/deployment.vue', () => {
       });
 
       it('shows the short SHA for the commit of the deployment', () => {
-        const sha = wrapper.findByRole('link', { name: 'Commit SHA' });
+        const sha = wrapper.findByRole('link', { name: __('Commit SHA') });
 
         expect(sha.exists()).toBe(true);
         expect(sha.text()).toBe(deployment.commit.shortId);
@@ -136,7 +133,7 @@ describe('~/environments/components/deployment.vue', () => {
         const button = wrapper.findComponent(ClipboardButton);
         expect(button.props()).toMatchObject({
           text: deployment.commit.shortId,
-          title: 'Copy commit SHA',
+          title: __('Copy commit SHA'),
         });
       });
     });
@@ -156,22 +153,16 @@ describe('~/environments/components/deployment.vue', () => {
       });
     });
   });
-  describe('deployedAt', () => {
+
+  describe('created at time', () => {
     describe('is present', () => {
       it('shows the timestamp the deployment was deployed at', () => {
         wrapper = createWrapper();
-        const date = wrapper.findByTestId('deployment-timestamp');
-        expect(date.text()).toBe('Deployed 1 day ago');
-      });
-    });
-  });
-  describe('created at time', () => {
-    describe('is present and deploymentAt is null', () => {
-      it('shows the timestamp the deployment was created at', () => {
-        wrapper = createWrapper({ propsData: { deployment: { ...deployment, deployedAt: null } } });
+        const date = wrapper.findByTitle(
+          localeDateFormat.asDateTimeFull.format(deployment.createdAt),
+        );
 
-        const date = wrapper.findByTestId('deployment-timestamp');
-        expect(date.text()).toBe('Created 1 day ago');
+        expect(date.text()).toBe('1 day ago');
       });
     });
     describe('is not present', () => {
@@ -223,31 +214,31 @@ describe('~/environments/components/deployment.vue', () => {
       expect(username.attributes('href')).toBe(deployment.user.path);
       const job = wrapper.findByRole('link', { name: deployment.deployable.name });
       expect(job.attributes('href')).toBe(deployment.deployable.buildPath);
-      const apiBadge = wrapper.findByText('API');
+      const apiBadge = wrapper.findByText(__('API'));
       expect(apiBadge.exists()).toBe(false);
 
-      const branchLabel = wrapper.findByText('Branch');
+      const branchLabel = wrapper.findByText(__('Branch'));
       expect(branchLabel.exists()).toBe(true);
-      const tagLabel = wrapper.findByText('Tag');
+      const tagLabel = wrapper.findByText(__('Tag'));
       expect(tagLabel.exists()).toBe(false);
       const ref = wrapper.findByRole('link', { name: deployment.ref.name });
       expect(ref.attributes('href')).toBe(deployment.ref.refPath);
     });
 
     it('shows information about tags related to the deployment', async () => {
-      expect(wrapper.findByText('Tags').exists()).toBe(true);
+      expect(wrapper.findByText(__('Tags')).exists()).toBe(true);
       expect(wrapper.findComponent(GlLoadingIcon).exists()).toBe(true);
 
       await waitForPromises();
 
       for (let i = 1; i < 6; i += 1) {
-        const tagName = `testTag${i}`;
+        const tagName = __(`testTag${i}`);
         const testTag = wrapper.findByText(tagName);
         expect(testTag.exists()).toBe(true);
         expect(testTag.attributes('href')).toBe(`tags/${tagName}`);
       }
-      expect(wrapper.findByText('testTag6').exists()).toBe(false);
-      expect(wrapper.findByText('Tag').exists()).toBe(false);
+      expect(wrapper.findByText(__('testTag6')).exists()).toBe(false);
+      expect(wrapper.findByText(__('Tag')).exists()).toBe(false);
       // with more than 5 tags, show overflow marker
       expect(wrapper.findByText('...').exists()).toBe(true);
     });
@@ -259,10 +250,10 @@ describe('~/environments/components/deployment.vue', () => {
     });
 
     it('shows tags instead of branch', () => {
-      const refLabel = wrapper.findByText('Tags');
+      const refLabel = wrapper.findByText(__('Tags'));
       expect(refLabel.exists()).toBe(true);
 
-      const branchLabel = wrapper.findByText('Branch');
+      const branchLabel = wrapper.findByText(__('Branch'));
       expect(branchLabel.exists()).toBe(false);
     });
   });
@@ -273,7 +264,7 @@ describe('~/environments/components/deployment.vue', () => {
     });
 
     it('shows API instead of a job name', () => {
-      const apiBadge = wrapper.findByText('API');
+      const apiBadge = wrapper.findByText(__('API'));
       expect(apiBadge.exists()).toBe(true);
     });
   });

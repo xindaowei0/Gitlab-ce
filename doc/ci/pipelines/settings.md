@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 You can customize how pipelines run for your project.
 
@@ -67,7 +67,7 @@ To change the pipeline visibility for non-project members:
    - **Everyone With Access**: Non-project members can also view pipelines.
 1. Select **Save changes**.
 
-The [CI/CD permissions table](../../user/permissions.md#cicd)
+The [CI/CD permissions table](../../user/permissions.md#gitlab-cicd-permissions)
 lists the pipeline features non-project members can access when **Everyone With Access**
 is selected.
 
@@ -82,12 +82,13 @@ You can set pending or running pipelines to cancel automatically when a pipeline
 1. Select **Save changes**.
 
 Use the [`interruptible`](../yaml/index.md#interruptible) keyword to indicate if a
-running job can be canceled before it completes. After a job with
+running job can be cancelled before it completes. After a job with
 `interruptible: false` starts, the entire pipeline is no longer considered interruptible.
 
 ## Prevent outdated deployment jobs
 
-> - Also preventing outdated manual or retried deployment jobs from running [added](https://gitlab.com/gitlab-org/gitlab/-/issues/363328) in GitLab 15.5.
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/25276) in GitLab 12.9.
+> - In GitLab 15.5, the behavior was [changed](https://gitlab.com/gitlab-org/gitlab/-/issues/363328) to prevent outdated job runs.
 
 Your project may have multiple concurrent deployment jobs that are
 scheduled to run in the same time frame.
@@ -110,7 +111,7 @@ For more information, see [Deployment safety](../environments/deployment_safety.
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/137301) in GitLab 16.7.
 
@@ -129,6 +130,8 @@ To change the permissions to cancel pipelines or jobs:
 1. Select **Save changes**.
 
 ## Specify a custom CI/CD configuration file
+
+> - Support for external `.gitlab-ci.yml` locations [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/14376) in GitLab 12.6.
 
 GitLab expects to find the CI/CD configuration file (`.gitlab-ci.yml`) in the project's root
 directory. However, you can specify an alternate filename path, including locations outside the project.
@@ -199,6 +202,9 @@ in the `.gitlab-ci.yml` file.
 
 ## Limit the number of changes fetched during clone
 
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab-foss/-/merge_requests/28919) in GitLab 12.0.
+> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/77576) `git depth` value in GitLab 14.7.
+
 You can limit the number of changes that GitLab CI/CD fetches when it clones
 a repository.
 
@@ -209,7 +215,8 @@ a repository.
    The maximum value is `1000`. To disable shallow clone and make GitLab CI/CD
    fetch all branches and tags each time, keep the value empty or set to `0`.
 
-Newly created projects have a default `git depth` value of `20`.
+In GitLab versions 14.7 and later, newly created projects have a default `git depth`
+value of `20`. GitLab versions 14.6 and earlier have a default `git depth` value of `50`.
 
 This value can be overridden by the [`GIT_DEPTH` variable](../../user/project/repository/monorepos/index.md#shallow-cloning)
 in the `.gitlab-ci.yml` file.
@@ -239,7 +246,7 @@ test coverage of your projects. These badges are determined by the latest succes
 GitLab CI/CD pipelines are enabled by default on all new projects. If you use an external CI/CD server like
 Jenkins or Drone CI, you can disable GitLab CI/CD to avoid conflicts with the commits status API.
 
-You can disable GitLab CI/CD per project or [for all new projects on an instance](../../administration/cicd/index.md).
+You can disable GitLab CI/CD per project or [for all new projects on an instance](../../administration/cicd.md).
 
 When you disable GitLab CI/CD:
 

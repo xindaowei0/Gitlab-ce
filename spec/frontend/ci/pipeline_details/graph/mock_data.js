@@ -1,11 +1,6 @@
 import mockPipelineResponse from 'test_fixtures/pipelines/pipeline_details.json';
 import { unwrapPipelineData } from '~/ci/pipeline_details/graph/utils';
-import {
-  BUILD_KIND,
-  BRIDGE_KIND,
-  RETRY_ACTION_TITLE,
-  MANUAL_ACTION_TITLE,
-} from '~/ci/pipeline_details/graph/constants';
+import { BUILD_KIND, BRIDGE_KIND, RETRY_ACTION_TITLE } from '~/ci/pipeline_details/graph/constants';
 
 // We mock this instead of using fixtures for performance reason.
 const mockPipelineResponseCopy = JSON.parse(JSON.stringify(mockPipelineResponse));
@@ -31,7 +26,6 @@ export const downstream = {
         group: 'success',
         label: 'passed',
         icon: 'status_success',
-        text: 'Success',
         __typename: 'DetailedStatus',
       },
       sourceJob: {
@@ -63,7 +57,6 @@ export const downstream = {
         group: 'success',
         label: 'passed',
         icon: 'status_success',
-        text: 'Success',
         __typename: 'DetailedStatus',
       },
       sourceJob: {
@@ -98,7 +91,6 @@ export const upstream = {
     group: 'success',
     label: 'passed',
     icon: 'status_success',
-    text: 'Success',
     __typename: 'DetailedStatus',
   },
   sourceJob: null,
@@ -152,7 +144,6 @@ export const wrappedPipelineReturn = {
             group: 'success',
             label: 'passed',
             icon: 'status_success',
-            text: 'Success',
           },
           sourceJob: {
             name: 'test_c',
@@ -191,7 +182,6 @@ export const wrappedPipelineReturn = {
                       label: 'passed',
                       group: 'success',
                       icon: 'status_success',
-                      text: 'Success',
                     },
                     name: 'build_n',
                     size: 1,
@@ -216,7 +206,6 @@ export const wrappedPipelineReturn = {
                             __typename: 'DetailedStatus',
                             id: '84',
                             icon: 'status_success',
-                            text: 'Success',
                             tooltip: 'passed',
                             label: 'passed',
                             hasDetails: true,
@@ -229,7 +218,6 @@ export const wrappedPipelineReturn = {
                               icon: 'retry',
                               path: '/root/elemenohpee/-/jobs/1662/retry',
                               title: 'Retry',
-                              confirmationMessage: null,
                             },
                           },
                         },
@@ -288,7 +276,6 @@ export const delayedJob = {
     hasDetails: true,
     detailsPath: '/root/kinder-pipe/-/jobs/5339',
     group: 'scheduled',
-    text: 'Success',
     action: {
       __typename: 'StatusAction',
       icon: 'time-out',
@@ -360,20 +347,6 @@ export const triggerJob = {
   },
 };
 
-export const triggerManualJob = {
-  ...triggerJob,
-  status: {
-    ...triggerJob.status,
-    action: {
-      icon: 'play',
-      title: MANUAL_ACTION_TITLE,
-      path: '/root/ci-mock/builds/4259/play',
-      method: 'post',
-      confirmationMessage: null,
-    },
-  },
-};
-
 export const triggerJobWithRetryAction = {
   ...triggerJob,
   status: {
@@ -383,7 +356,6 @@ export const triggerJobWithRetryAction = {
       title: RETRY_ACTION_TITLE,
       path: '/root/ci-mock/builds/4259/retry',
       method: 'post',
-      confirmationMessage: null,
     },
   },
 };

@@ -142,31 +142,17 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_trace_chunks, feature_catego
             expect(job.reload.trace.raw).to eq 'BUILD TRACE appended appended'
           end
 
-          context 'when canceling is supported' do
-            include_context 'when canceling support'
-
-            context 'when job is cancelled' do
-              before do
-                job.cancel
-              end
-
-              it 'patching the trace is allowed' do
-                patch_the_trace
-
-                expect(response).to have_gitlab_http_status(:accepted)
-              end
+          context 'when job is cancelled' do
+            before do
+              job.cancel
             end
-          end
 
-          context 'when canceling is not supported' do
-            context 'when job is canceled' do
+            context 'when trace is patched' do
               before do
-                job.cancel
+                patch_the_trace
               end
 
-              it 'patching the trace returns forbidden' do
-                patch_the_trace
-
+              it 'returns Forbidden' do
                 expect(response).to have_gitlab_http_status(:forbidden)
               end
             end
@@ -217,22 +203,13 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_trace_chunks, feature_catego
           end
         end
 
-        context 'when canceling is supported' do
-          include_context 'when canceling support'
-
-          it 'receives status in header' do
+        context 'when the job is canceled' do
+          before do
             job.cancel
             patch_the_trace
-
-            expect(response.header['Job-Status']).to eq 'canceling'
           end
-        end
 
-        context 'when canceling is not supported' do
           it 'receives status in header' do
-            job.cancel
-            patch_the_trace
-
             expect(response.header['Job-Status']).to eq 'canceled'
           end
         end

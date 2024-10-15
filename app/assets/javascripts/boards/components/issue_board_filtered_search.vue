@@ -34,21 +34,17 @@ import EmojiToken from '~/vue_shared/components/filtered_search_bar/tokens/emoji
 import LabelToken from '~/vue_shared/components/filtered_search_bar/tokens/label_token.vue';
 import MilestoneToken from '~/vue_shared/components/filtered_search_bar/tokens/milestone_token.vue';
 import ReleaseToken from '~/vue_shared/components/filtered_search_bar/tokens/release_token.vue';
-import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 
 export default {
   types: {
     ISSUE: 'ISSUE',
     INCIDENT: 'INCIDENT',
-    TASK: 'TASK',
   },
   i18n: {
     incident: __('Incident'),
     issue: __('Issue'),
-    task: __('Task'),
   },
   components: { BoardFilteredSearch },
-  mixins: [glFeatureFlagMixin()],
   inject: ['isSignedIn', 'releasesFetchPath', 'fullPath', 'isGroupBoard'],
   props: {
     board: {
@@ -61,25 +57,12 @@ export default {
       required: false,
       default: false,
     },
-    filters: {
-      type: Object,
-      required: true,
-    },
   },
   computed: {
     tokensCE() {
-      const { issue, incident, task } = this.$options.i18n;
+      const { issue, incident } = this.$options.i18n;
       const { types } = this.$options;
       const { fetchLabels } = issueBoardFilters(this.$apollo, this.fullPath, this.isGroupBoard);
-
-      const typeOptions = [
-        { icon: 'issue-type-issue', value: types.ISSUE, title: issue },
-        { icon: 'issue-type-incident', value: types.INCIDENT, title: incident },
-      ];
-
-      if (this.glFeatures.workItemsBeta) {
-        typeOptions.push({ icon: 'issue-type-task', value: types.TASK, title: task });
-      }
 
       const tokens = [
         {
@@ -114,7 +97,6 @@ export default {
           operators: OPERATORS_IS_NOT,
           token: LabelToken,
           unique: false,
-          recentSuggestionsStorageKey: `${this.fullPath}-board-recent-tokens-label`,
           symbol: '~',
           fetchLabels,
         },
@@ -159,7 +141,7 @@ export default {
         {
           type: TOKEN_TYPE_MILESTONE,
           title: TOKEN_TITLE_MILESTONE,
-          icon: 'milestone',
+          icon: 'clock',
           symbol: '%',
           token: MilestoneToken,
           unique: true,
@@ -173,7 +155,10 @@ export default {
           type: TOKEN_TYPE_TYPE,
           token: GlFilteredSearchToken,
           unique: true,
-          options: typeOptions,
+          options: [
+            { icon: 'issue-type-issue', value: types.ISSUE, title: issue },
+            { icon: 'issue-type-incident', value: types.INCIDENT, title: incident },
+          ],
         },
         {
           type: TOKEN_TYPE_RELEASE,
@@ -225,7 +210,6 @@ export default {
     :tokens="tokens"
     :board="board"
     :is-swimlanes-on="isSwimlanesOn"
-    :filters="filters"
     @setFilters="$emit('setFilters', $event)"
   />
 </template>

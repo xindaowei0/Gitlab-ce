@@ -31,45 +31,6 @@ For example:
 If it is important that a documentation update is present in that month's release,
 merge it as early as possible.
 
-## Page mapping
-
-Requests to `/help` can be [redirected](../../administration/settings/help_page.md#redirect-help-pages). If redirection
-is turned off, `/help` maps requests for help pages to specific files in the `doc`
-directory. For example:
-
-- Requested URLs: `<gdk_instance>/help/topics/plan_and_track.md`, `<gdk_instance>/help/topics/plan_and_track.html`
-  and `<gdk_instance>/help/topics/plan_and_track`.
-- Mapping: `doc/topics/plan_and_track.md`.
-
-### `_index.md` files
-
-> - Support for `_index.md` files [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/144419) in GitLab 16.10.
-
-The Hugo static site generator makes use of `_index.md` files. To allow for index pages to be
-named either `index.md` or `_index.md` in `/help`, GitLab maps requests for `index.md`, `index.html`, or `index`:
-
-- To `index.md` if the file exists at the requested location.
-- Otherwise, to `_index.md`.
-
-For example:
-
-- Requested URLs: `<gdk_instance>/help/user/index.md`, `<gdk_instance>/help/user/index.html`, and
-  `<gdk_instance>/help/user/index`.
-- Mapping:
-  - `doc/user/index.md` if it exists.
-  - Otherwise, to `doc/user/_index.md`.
-
-## Source files
-
-`/help` can render Markdown files with the level 1 heading either:
-
-- Specified in YAML front matter using `title`. For example, `title: My Markdown file`.
-  [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/145627) in GitLab 16.10.
-- Specified in the Markdown itself. For example, `# My Markdown file`.
-
-You should not specify the level 1 heading for a page using both methods at the same time, otherwise the level 1 heading
-is repeated.
-
 ## Linking to `/help`
 
 When you're building a new feature, you may need to link to the documentation
@@ -80,7 +41,8 @@ The `help_page_path` contains the path to the document you want to link to,
 with the following conventions:
 
 - It's relative to the `doc/` directory in the GitLab repository.
-- For clarity, it should end with the `.md` file extension.
+- It omits the `.md` extension.
+- It doesn't end with a forward slash (`/`).
 
 The help text follows the [Pajamas guidelines](https://design.gitlab.com/usability/contextual-help#formatting-help-content).
 
@@ -93,14 +55,14 @@ is inside `_()` so it can be translated:
   link to the `/help` page is:
 
   ```haml
-  = link_to _('Learn more.'), help_page_path('user/permissions.md'), target: '_blank', rel: 'noopener noreferrer'
+  = link_to _('Learn more.'), help_page_path('user/permissions'), target: '_blank', rel: 'noopener noreferrer'
   ```
 
 - Linking to an anchor link. Use `anchor` as part of the `help_page_path`
   method:
 
   ```haml
-  = link_to _('Learn more.'), help_page_path('user/permissions.md', anchor: 'anchor-link'), target: '_blank', rel: 'noopener noreferrer'
+  = link_to _('Learn more.'), help_page_path('user/permissions', anchor: 'anchor-link'), target: '_blank', rel: 'noopener noreferrer'
   ```
 
 - Using links inline of some text. First, define the link, and then use it. In
@@ -108,7 +70,7 @@ is inside `_()` so it can be translated:
   link:
 
   ```haml
-  - link = link_to('', help_page_path('user/permissions.md'), target: '_blank', rel: 'noopener noreferrer')
+  - link = link_to('', help_page_path('user/permissions'), target: '_blank', rel: 'noopener noreferrer')
   %p= safe_format(_("This is a text describing the option/feature in a sentence. %{link_start}Learn more.%{link_end}"), tag_pair(link, :link_start, :link_end))
   ```
 
@@ -116,8 +78,7 @@ is inside `_()` so it can be translated:
   the rest of the page layout:
 
   ```haml
-  = render Pajamas::ButtonComponent.new(variant: :default, href: help_page_path('user/group/import/index.md'), target: '_blank') do
-      = _('Learn more')
+  = link_to _('Learn more.'), help_page_path('user/permissions'),  class: 'btn btn-info', target: '_blank', rel: 'noopener noreferrer'
   ```
 
 ### Linking to `/help` in JavaScript
@@ -127,7 +88,7 @@ To link to the documentation from a JavaScript or a Vue component, use the `help
 ```javascript
 import { helpPagePath } from '~/helpers/help_page_helper';
 
-helpPagePath('user/permissions.md', { anchor: 'anchor-link' })
+helpPagePath('user/permissions', { anchor: 'anchor-link' })
 // evaluates to '/help/user/permissions#anchor-link' for GitLab.com
 ```
 
@@ -139,7 +100,7 @@ To link to the documentation from within Ruby code, use the following code block
 be translated:
 
 ```ruby
-docs_link = link_to _('Learn more.'), help_page_url('user/permissions.md', anchor: 'anchor-link'), target: '_blank', rel: 'noopener noreferrer'
+docs_link = link_to _('Learn more.'), help_page_url('user/permissions', anchor: 'anchor-link'), target: '_blank', rel: 'noopener noreferrer'
 safe_format(_('This is a text describing the option/feature in a sentence. %{docs_link}'), docs_link: docs_link)
 ```
 
@@ -147,7 +108,7 @@ In cases where you need to generate a link from outside of views/helpers, where 
 as a guide where the methods are fully qualified:
 
 ```ruby
-docs_link = ActionController::Base.helpers.link_to _('Learn more.'), Rails.application.routes.url_helpers.help_page_url('user/permissions.md', anchor: 'anchor-link'), target: '_blank', rel: 'noopener noreferrer'
+docs_link = ActionController::Base.helpers.link_to _('Learn more.'), Rails.application.routes.url_helpers.help_page_url('user/permissions', anchor: 'anchor-link'), target: '_blank', rel: 'noopener noreferrer'
 safe_format(_('This is a text describing the option/feature in a sentence. %{docs_link}'), docs_link: docs_link)
 ```
 

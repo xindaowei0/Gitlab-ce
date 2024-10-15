@@ -74,19 +74,6 @@ export const mockEscapedMilestone = {
   title: '5.0 RC1',
 };
 
-export const mockDuplicateMilestones = [
-  {
-    id: 99,
-    name: '99.0',
-    title: '99.0',
-  },
-  {
-    id: 100,
-    name: '99.0',
-    title: '99.0',
-  },
-];
-
 export const mockMilestones = [
   {
     id: 2,
@@ -290,7 +277,7 @@ export const mockLabelToken = {
 
 export const mockMilestoneToken = {
   type: TOKEN_TYPE_MILESTONE,
-  icon: 'milestone',
+  icon: 'clock',
   title: TOKEN_TITLE_MILESTONE,
   unique: true,
   symbol: '%',

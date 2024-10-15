@@ -26,13 +26,9 @@ module Network
     def collect_commits
       # https://gitlab.com/gitlab-org/gitlab-foss/issues/58013
       Gitlab::GitalyClient.allow_n_plus_1_calls do
-        # Decorate with app/model/network/commit.rb
-        if Feature.enabled?(:use_list_commits_rpc_network_graph, @project, type: :gitlab_com_derisk)
-          list_commits.map { |commit| Network::Commit.new(commit) }
-        else
-          find_commits(count_to_display_commit_in_center).map do |commit|
-            Network::Commit.new(commit)
-          end
+        find_commits(count_to_display_commit_in_center).map do |commit|
+          # Decorate with app/model/network/commit.rb
+          Network::Commit.new(commit)
         end
       end
     end
@@ -66,9 +62,6 @@ module Network
       days
     end
 
-    # TODO: `skip` is not a valid parameter for `ListCommitsRequest` RPC
-    # Issue: https://gitlab.com/gitlab-org/gitlab/-/issues/481720
-
     # Skip count that the target commit is displayed in center.
     def count_to_display_commit_in_center
       offset = -1
@@ -95,7 +88,7 @@ module Network
 
       if self.class.max_count / 2 < offset
         # get max index that commit is displayed in the center.
-        offset - (self.class.max_count / 2)
+        offset - self.class.max_count / 2
       else
         0
       end
@@ -112,26 +105,6 @@ module Network
         opts[:ref] = @commit.id if @filter_ref
 
         Gitlab::Git::Commit.find_all(@repo.raw_repository, opts)
-      end
-    end
-
-    def list_commits
-      Gitlab::SafeRequestStore.fetch([@project, :network_graph_commits, @commit.id]) do
-        opts = {
-          revisions: %w[--tags --branches],
-          pagination_params: { limit: self.class.max_count },
-          reverse: false,
-          order: :date
-        }
-
-        if @filter_ref
-          opts[:ref] = @commit.id
-          opts[:before] = @commit.committed_date
-        else
-          opts[:ref] = @ref
-        end
-
-        Gitlab::Git::Commit.list_all(@repo.raw_repository, opts)
       end
     end
 

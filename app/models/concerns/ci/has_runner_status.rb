@@ -18,7 +18,7 @@ module Ci
 
     class_methods do
       def available_statuses
-        self::AVAILABLE_STATUSES_INCL_DEPRECATED
+        self::AVAILABLE_STATUSES
       end
 
       def online_contact_time_deadline
@@ -32,7 +32,7 @@ module Ci
 
     def status
       return :stale if stale?
-      return :never_contacted unless finished_creation_state?
+      return :never_contacted unless contacted_at
 
       online? ? :online : :offline
     end

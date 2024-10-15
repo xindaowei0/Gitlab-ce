@@ -4,7 +4,7 @@ require 'spec_helper'
 
 RSpec.describe API::Ml::Mlflow::RegisteredModels, feature_category: :mlops do
   let_it_be(:project) { create(:project) }
-  let_it_be(:developer) { create(:user, developer_of: project) }
+  let_it_be(:developer) { create(:user).tap { |u| project.add_developer(u) } }
   let_it_be(:model) do
     create(:ml_models, :with_metadata, project: project)
   end
@@ -178,7 +178,7 @@ RSpec.describe API::Ml::Mlflow::RegisteredModels, feature_category: :mlops do
       is_expected.to have_gitlab_http_status(:ok)
       is_expected.to match_response_schema('ml/get_latest_versions')
       expect(json_response["model_versions"][0]["name"]).to eq(model_name)
-      expect(json_response["model_versions"][0]["version"]).to eq(version2.id.to_s)
+      expect(json_response["model_versions"][0]["version"]).to eq(version2.version)
     end
 
     describe 'Error States' do
@@ -215,8 +215,7 @@ RSpec.describe API::Ml::Mlflow::RegisteredModels, feature_category: :mlops do
     describe 'Error States' do
       context 'when destroy fails' do
         it 'returns an error' do
-          allow(Ml::DestroyModelService).to receive_message_chain(:new,
-            :execute).and_return(ServiceResponse.error(message: ""))
+          allow(Ml::DestroyModelService).to receive_message_chain(:new, :execute).and_return(false)
 
           is_expected.to have_gitlab_http_status(:bad_request)
           expect(json_response["message"]).to eq("Model could not be deleted")

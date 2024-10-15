@@ -132,20 +132,22 @@ export default {
 };
 </script>
 <template>
-  <div class="release-block-milestone-info gl-flex gl-flex-wrap gl-gap-6">
+  <div class="release-block-milestone-info gl-display-flex gl-flex-wrap">
     <div
       v-gl-tooltip
-      class="milestone-progress-bar-container js-milestone-progress-bar-container gl-flex gl-flex-col"
+      class="milestone-progress-bar-container js-milestone-progress-bar-container gl-display-flex gl-flex-direction-column gl-mr-6 gl-mb-5"
       :title="__('Closed issues')"
     >
       <span class="gl-mb-3">{{ percentCompleteText }}</span>
       <span class="gl-w-full">
-        <gl-progress-bar :value="issueCounts.closed" :max="issueCounts.total" />
+        <gl-progress-bar :value="issueCounts.closed" :max="issueCounts.total" variant="success" />
       </span>
     </div>
-    <div class="js-milestone-list-container gl-flex gl-flex-col">
+    <div
+      class="gl-display-flex gl-flex-direction-column gl-mr-6 gl-mb-5 js-milestone-list-container"
+    >
       <span class="gl-mb-2">{{ milestoneLabelText }}</span>
-      <div class="gl-flex gl-flex-wrap gl-items-end">
+      <div class="gl-display-flex gl-flex-wrap gl-align-items-flex-end">
         <template v-for="(milestone, index) in milestonesToDisplay">
           <gl-link
             :key="milestone.id"

@@ -19,11 +19,7 @@ module Import
 
       return current_user.namespace if namespace == owner
 
-      group = Groups::NestedCreateService.new(
-        current_user,
-        organization_id: params[:organization_id],
-        group_path: namespace
-      ).execute
+      group = Groups::NestedCreateService.new(current_user, group_path: namespace).execute
 
       group.errors.any? ? current_user.namespace : group
     rescue StandardError => e
@@ -36,8 +32,8 @@ module Import
       project.errors.full_messages.join(', ')
     end
 
-    def success(project, warning: nil)
-      super().merge(project: project, status: :success, warning: warning)
+    def success(project)
+      super().merge(project: project, status: :success)
     end
 
     def track_access_level(import_type)

@@ -210,17 +210,15 @@ describe('Filter bar', () => {
       ],
       ['rootUser', 'secondaryUser'],
     ],
-    // eslint-disable-next-line max-params
   ])('with a %s updates the %s url parameter', (stateKey, paramKey, payload, result) => {
     beforeEach(() => {
       commonUtils.historyPushState = jest.fn();
       urlUtils.mergeUrlParams = jest.fn();
 
       mock = new MockAdapter(axios);
-      store = storeConfig();
-      wrapper = createComponent(store);
+      wrapper = createComponent(storeConfig());
 
-      store.dispatch('filters/setFilters', {
+      wrapper.vm.$store.dispatch('filters/setFilters', {
         ...initialFilterBarState,
         [stateKey]: payload,
       });

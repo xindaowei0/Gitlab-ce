@@ -1,57 +1,59 @@
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { ACTION_EDIT, ACTION_DELETE } from '~/vue_shared/components/list_actions/constants';
-import {
-  TIMESTAMP_TYPE_CREATED_AT,
-  TIMESTAMP_TYPE_UPDATED_AT,
-} from '~/vue_shared/components/resource_lists/constants';
-import { SORT_CREATED_AT, SORT_UPDATED_AT } from './constants';
+import { QUERY_PARAM_END_CURSOR, QUERY_PARAM_START_CURSOR } from './constants';
 
-const availableGroupActions = (userPermissions) => {
-  const baseActions = [];
-
-  if (userPermissions.viewEditPage) {
-    baseActions.push(ACTION_EDIT);
-  }
-
-  if (userPermissions.removeGroup) {
-    baseActions.push(ACTION_DELETE);
-  }
-
-  return baseActions;
-};
-
-export const formatGroups = (groups) =>
-  groups.map(
+export const formatProjects = (projects) =>
+  projects.map(
     ({
       id,
-      fullName,
+      nameWithNamespace,
+      mergeRequestsAccessLevel,
+      issuesAccessLevel,
+      forkingAccessLevel,
       webUrl,
-      parent,
-      maxAccessLevel: accessLevel,
-      userPermissions,
-      organizationEditPath: editPath,
-      ...group
+      ...project
     }) => ({
-      ...group,
+      ...project,
       id: getIdFromGraphQLId(id),
-      name: fullName,
-      fullName,
+      name: nameWithNamespace,
+      mergeRequestsAccessLevel: mergeRequestsAccessLevel.stringValue,
+      issuesAccessLevel: issuesAccessLevel.stringValue,
+      forkingAccessLevel: forkingAccessLevel.stringValue,
       webUrl,
-      parent: parent?.id || null,
-      accessLevel,
-      editPath,
-      availableActions: availableGroupActions(userPermissions),
-      actionLoadingStates: {
-        [ACTION_DELETE]: false,
-      },
+      isForked: false,
+      editPath: `${webUrl}/edit`,
+      availableActions: [ACTION_EDIT, ACTION_DELETE],
     }),
   );
 
-export const timestampType = (sortName) => {
-  const SORT_MAP = {
-    [SORT_CREATED_AT]: TIMESTAMP_TYPE_CREATED_AT,
-    [SORT_UPDATED_AT]: TIMESTAMP_TYPE_UPDATED_AT,
-  };
+export const formatGroups = (groups) =>
+  groups.map(({ id, webUrl, parent, ...group }) => ({
+    ...group,
+    id: getIdFromGraphQLId(id),
+    webUrl,
+    parent: parent?.id || null,
+    editPath: `${webUrl}/-/edit`,
+    availableActions: [ACTION_EDIT, ACTION_DELETE],
+  }));
 
-  return SORT_MAP[sortName] || TIMESTAMP_TYPE_CREATED_AT;
+export const onPageChange = ({
+  startCursor,
+  endCursor,
+  routeQuery: { start_cursor, end_cursor, ...routeQuery },
+}) => {
+  if (startCursor) {
+    return {
+      ...routeQuery,
+      [QUERY_PARAM_START_CURSOR]: startCursor,
+    };
+  }
+
+  if (endCursor) {
+    return {
+      ...routeQuery,
+      [QUERY_PARAM_END_CURSOR]: endCursor,
+    };
+  }
+
+  return routeQuery;
 };

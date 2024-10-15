@@ -6,9 +6,8 @@ import {
   MEMBER_MODEL_TYPE_GROUP_MEMBER,
   MEMBER_MODEL_TYPE_PROJECT_MEMBER,
 } from '~/members/constants';
-import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { I18N } from './constants';
-import LeaveDropdownItem from './leave_dropdown_item.vue';
+import LeaveGroupDropdownItem from './leave_group_dropdown_item.vue';
 import RemoveMemberDropdownItem from './remove_member_dropdown_item.vue';
 
 export default {
@@ -22,7 +21,7 @@ export default {
       ),
     LdapOverrideDropdownItem: () =>
       import('ee_component/members/components/action_dropdowns/ldap_override_dropdown_item.vue'),
-    LeaveDropdownItem,
+    LeaveGroupDropdownItem,
     RemoveMemberDropdownItem,
     BanMemberDropdownItem: () =>
       import('ee_component/members/components/action_dropdowns/ban_member_dropdown_item.vue'),
@@ -30,7 +29,6 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
-  mixins: [glFeatureFlagMixin()],
   props: {
     member: {
       type: Object,
@@ -90,17 +88,8 @@ export default {
     showLeaveOrRemove() {
       return this.permissions.canRemove || this.permissions.canRemoveBlockedByLastOwner;
     },
-    leaveDropdownItemText() {
-      return this.member.type === MEMBER_MODEL_TYPE_PROJECT_MEMBER
-        ? this.$options.i18n.leaveProject
-        : this.$options.i18n.leaveGroup;
-    },
     showLdapOverride() {
-      return (
-        !this.glFeatures.showRoleDetailsInDrawer &&
-        this.permissions.canOverride &&
-        !this.member.isOverridden
-      );
+      return this.permissions.canOverride && !this.member.isOverridden;
     },
     showBan() {
       return !this.isCurrentUser && this.permissions.canBan;
@@ -118,7 +107,7 @@ export default {
     icon="ellipsis_v"
     category="tertiary"
     no-caret
-    placement="bottom-end"
+    placement="right"
     data-testid="user-action-dropdown"
   >
     <disable-two-factor-dropdown-item
@@ -130,9 +119,9 @@ export default {
     </disable-two-factor-dropdown-item>
 
     <template v-if="showLeaveOrRemove">
-      <leave-dropdown-item v-if="isCurrentUser" :member="member" :permissions="permissions">{{
-        leaveDropdownItemText
-      }}</leave-dropdown-item>
+      <leave-group-dropdown-item v-if="isCurrentUser" :member="member" :permissions="permissions">{{
+        $options.i18n.leaveGroup
+      }}</leave-group-dropdown-item>
 
       <remove-member-dropdown-item
         v-else

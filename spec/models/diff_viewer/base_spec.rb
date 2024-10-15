@@ -100,38 +100,6 @@ RSpec.describe DiffViewer::Base do
     end
   end
 
-  describe '#expandable?' do
-    subject(:expandable) { viewer.expandable? }
-
-    let(:too_large) { false }
-    let(:text) { true }
-
-    before do
-      allow(viewer).to receive(:too_large?).and_return(too_large)
-      allow(viewer).to receive(:text?).and_return(text)
-    end
-
-    it 'is expandable' do
-      expect(expandable).to be_truthy
-    end
-
-    context 'when it is too large' do
-      let(:too_large) { true }
-
-      it 'is not expandable' do
-        expect(expandable).to be_falsey
-      end
-    end
-
-    context 'when it is not text' do
-      let(:text) { false }
-
-      it 'is not expandable' do
-        expect(expandable).to be_falsey
-      end
-    end
-  end
-
   describe '#generated?' do
     before do
       allow(diff_file).to receive(:generated?).and_return(generated)

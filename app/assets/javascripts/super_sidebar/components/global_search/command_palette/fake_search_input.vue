@@ -23,12 +23,12 @@ export default {
 </script>
 
 <template>
-  <div class="fake-input gl-pointer-events-none gl-flex">
+  <div class="gl-display-flex gl-pointer-events-none fake-input">
     <span class="gl-opacity-0" data-testid="search-scope">{{ scope }}&nbsp;</span>
     <span
       v-if="!userInput"
       data-testid="search-scope-placeholder"
-      class="gl-pointer-events-none gl-text-gray-500"
+      class="gl-text-gray-500 gl-pointer-events-none"
       >{{ placeholder }}</span
     >
   </div>
@@ -36,7 +36,6 @@ export default {
 
 <style scoped>
 .fake-input {
-  position: absolute;
   top: 14px;
   left: 39px;
 }

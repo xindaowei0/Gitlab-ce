@@ -5,10 +5,14 @@ require 'spec_helper'
 RSpec.describe WorkItems::Callbacks::AwardEmoji, feature_category: :team_planning do
   let_it_be(:reporter) { create(:user) }
   let_it_be(:unauthorized_user) { create(:user) }
-  let_it_be(:project) { create(:project, :private, reporters: reporter) }
+  let_it_be(:project) { create(:project, :private) }
   let_it_be(:work_item) { create(:work_item, project: project) }
 
   let(:current_user) { reporter }
+
+  before_all do
+    project.add_reporter(reporter)
+  end
 
   describe '#before_update' do
     subject do
@@ -16,8 +20,8 @@ RSpec.describe WorkItems::Callbacks::AwardEmoji, feature_category: :team_plannin
         .before_update
     end
 
-    shared_examples 'raises a callback error' do
-      it { expect { subject }.to raise_error(::Issuable::Callbacks::Base::Error, message) }
+    shared_examples 'raises a WidgetError' do
+      it { expect { subject }.to raise_error(::WorkItems::Widgets::BaseService::WidgetError, message) }
     end
 
     context 'when awarding an emoji' do
@@ -45,7 +49,7 @@ RSpec.describe WorkItems::Callbacks::AwardEmoji, feature_category: :team_plannin
         context 'when the name is incorrect' do
           let(:params) { { action: :add, name: 'foo' } }
 
-          it_behaves_like 'raises a callback error' do
+          it_behaves_like 'raises a WidgetError' do
             let(:message) { 'Name is not a valid emoji name' }
           end
         end
@@ -53,7 +57,7 @@ RSpec.describe WorkItems::Callbacks::AwardEmoji, feature_category: :team_plannin
         context 'when the action is incorrect' do
           let(:params) { { action: :foo, name: 'star' } }
 
-          it_behaves_like 'raises a callback error' do
+          it_behaves_like 'raises a WidgetError' do
             let(:message) { 'foo is not a valid action.' }
           end
         end
@@ -81,7 +85,7 @@ RSpec.describe WorkItems::Callbacks::AwardEmoji, feature_category: :team_plannin
         context 'when work item does not have the emoji' do
           let(:params) { { action: :remove, name: 'star' } }
 
-          it_behaves_like 'raises a callback error' do
+          it_behaves_like 'raises a WidgetError' do
             let(:message) { 'User has not awarded emoji of type star on the awardable' }
           end
         end

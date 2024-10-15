@@ -89,89 +89,17 @@ RSpec.describe Ci::Stage, :models, feature_category: :continuous_integration do
       from_status_names.product(to_status_names)
     end
 
-    let(:not_transitionable) do
-      [
-        { from_status: :canceled, to_status: :canceling }
-      ]
-    end
-
     with_them do
       it do
         stage.status = from_status.to_s
 
-        if from_status != to_status && transitionable?(from_status, to_status)
+        if from_status != to_status
           expect(stage.set_status(to_status.to_s))
             .to eq(true)
         else
           expect(stage.set_status(to_status.to_s))
             .to eq(false), "loopback transitions are not allowed"
         end
-      end
-    end
-
-    def transitionable?(from, to)
-      not_transitionable.each do |exclusion|
-        return false if from.to_sym == exclusion[:from_status].to_sym && to.to_sym == exclusion[:to_status].to_sym
-      end
-
-      true
-    end
-  end
-
-  describe '#start_cancel' do
-    it 'transitions to canceling' do
-      stage = create(:ci_stage, pipeline: pipeline, project: pipeline.project, status: 'running')
-      create(:ci_build, :success, stage_id: stage.id)
-      create(:ci_build, :running, stage_id: stage.id)
-
-      expect { stage.start_cancel }.to change { stage.status }.from('running').to('canceling')
-    end
-  end
-
-  describe 'ordered statuses in stage' do
-    let_it_be(:stage) { create(:ci_stage, pipeline: pipeline, name: 'test') }
-
-    describe '#ordered_latest_statuses' do
-      context 'with expected job order' do
-        let_it_be(:bridge_job) { create(:ci_bridge, :success, ci_stage: stage, name: 'bridge_job') }
-        let_it_be(:another_job) { create(:ci_build, ci_stage: stage, status: :manual, name: 'another_job') }
-        let_it_be(:job) { create(:ci_build, :success, ci_stage: stage, name: 'job') }
-        let_it_be(:another_job_2) { create(:ci_build, ci_stage: stage, status: :skipped, name: 'another_job_2') }
-
-        it 'returns the stage with jobs in the correct order' do
-          job_names = stage.ordered_latest_statuses
-          expected_order = [another_job, bridge_job, job, another_job_2]
-
-          expect(job_names).to eq(expected_order)
-        end
-      end
-    end
-
-    describe '#ordered_retried_statuses' do
-      let_it_be(:retried_job_1) do
-        create(:ci_build, :retried, ci_stage: stage, status: :success, name: 'retried_job_1')
-      end
-
-      let_it_be(:retried_job_2) { create(:ci_build, :retried, ci_stage: stage, status: :failed, name: 'retried_job_2') }
-      let_it_be(:retried_job_3) do
-        create(:ci_build, :retried, ci_stage: stage, status: :canceled, name: 'retried_job_3')
-      end
-
-      let_it_be(:retried_job_4) do
-        create(:ci_build, :retried, ci_stage: stage, status: :running, name: 'retried_job_4')
-      end
-
-      let_it_be(:retried_job_5) do
-        create(:ci_build, :retried, ci_stage: stage, status: :pending, name: 'retried_job_5')
-      end
-
-      it 'returns retried statuses in the correct order based on ORDERED_STATUSES' do
-        ordered_statuses = stage.ordered_retried_statuses
-
-        expected_order = %w[failed pending running canceled success]
-        expect(ordered_statuses.map(&:status)).to eq(expected_order)
-        expect(ordered_statuses.map(&:name)).to eq(%w[retried_job_2 retried_job_5 retried_job_4 retried_job_3
-          retried_job_1])
       end
     end
   end
@@ -486,26 +414,6 @@ RSpec.describe Ci::Stage, :models, feature_category: :continuous_integration do
       it 'does not change the partition_id value' do
         expect { stage.valid? }.not_to change(stage, :partition_id)
       end
-    end
-  end
-
-  describe 'confirm_manual_job?' do
-    context 'when a stage has a `manual`-status playable job with manual_confirmation_message' do
-      before do
-        create(:ci_build, :success, pipeline: pipeline, stage_id: stage.id)
-        create(:ci_build, :manual, :with_manual_confirmation, pipeline: pipeline, stage_id: stage.id)
-      end
-
-      it { expect(stage.confirm_manual_job?).to be_truthy }
-    end
-
-    context 'when a stage does not have a `manual`-status playable job' do
-      before do
-        create(:ci_build, :success, pipeline: pipeline, stage_id: stage.id)
-        create(:ci_build, status: :skipped, pipeline: pipeline, stage_id: stage.id)
-      end
-
-      it { expect(stage.confirm_manual_job?).to be_falsy }
     end
   end
 end

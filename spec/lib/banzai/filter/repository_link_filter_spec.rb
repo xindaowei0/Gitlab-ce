@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Banzai::Filter::RepositoryLinkFilter, feature_category: :markdown do
+RSpec.describe Banzai::Filter::RepositoryLinkFilter, feature_category: :team_planning do
   include RepoHelpers
 
   def filter(doc, contexts = {})
@@ -390,6 +390,4 @@ RSpec.describe Banzai::Filter::RepositoryLinkFilter, feature_category: :markdown
 
     include_examples 'valid repository'
   end
-
-  it_behaves_like 'pipeline timing check'
 end

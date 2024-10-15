@@ -47,7 +47,7 @@ Cannot install package gitlab-ee-11.8.3-ee.0.el6.x86_64. It is obsoleted by inst
 To avoid this issue, either:
 
 - Use the same instructions provided in the
-  [Upgrade using a manually-downloaded package](index.md#download-a-package-manually) section.
+  [Upgrade using a manually-downloaded package](index.md#upgrade-using-a-manually-downloaded-package) section.
 - Temporarily disable this checking in yum by adding `--setopt=obsoletes=0` to the options given to the command.
 
 ## 500 error when accessing Project > Settings > Repository
@@ -76,8 +76,16 @@ To fix this issue:
 
 1. Start a database console:
 
+   In GitLab 14.2 and later:
+
    ```shell
    sudo gitlab-rails dbconsole --database main
+   ```
+
+   In GitLab 14.1 and earlier:
+
+   ```shell
+   sudo gitlab-rails dbconsole
    ```
 
 1. Manually add the missing `commit_message_negative_regex` column:
@@ -95,27 +103,13 @@ To fix this issue:
    sudo gitlab-ctl restart
    ```
 
-## 500 errors with `PG::UndefinedColumn: ERROR:..` message in logs
+## Error `Failed to connect to the internal GitLab API` on a separate GitLab Pages server
 
-After upgrading, if you start getting `500` errors in the logs showings messages similar to `PG::UndefinedColumn: ERROR:...`, these errors could be cause by either:
+See [GitLab Pages administration troubleshooting](../../administration/pages/troubleshooting.md#failed-to-connect-to-the-internal-gitlab-api).
 
-- [Database migrations](../background_migrations.md) not being complete. Wait until migrations are completed.
-- Database migrations being complete, but GitLab needing to load the new schema. To load the new schema, [restart GitLab](../../administration/restart_gitlab.md).
+## Error `An error occurred during the signature verification` when running `apt-get update`
 
-## Error: Failed to connect to the internal GitLab API
-
-If you receive the error `Failed to connect to the internal GitLab API` on a separate GitLab Pages server,
-see the [GitLab Pages administration troubleshooting](../../administration/pages/troubleshooting.md#failed-to-connect-to-the-internal-gitlab-api)
-
-## An error occurred during the signature verification
-
-If you receive this error when running `apt-get update`:
-
-```plaintext
-An error occurred during the signature verification
-```
-
-Update the GPG key of the GitLab packages server with this command:
+To update the GPG key of the GitLab packages server run:
 
 ```shell
 curl --silent "https://packages.gitlab.com/gpg.key" | apt-key add -
@@ -176,15 +170,6 @@ Potential causes and fixes:
 - [Remove duplicate sprockets files](#duplicate-sprockets-files)
 - [The installation is incomplete](#incomplete-installation)
 - [NGINX Gzip support is disabled](#nginx-gzip-support)
-
-## ActiveRecord::LockWaitTimeout error, retrying after sleep
-
-In rare cases, Sidekiq is busy and locks the table that migrations is trying to alter.
-To resolve this issue, you should put GitLab in read-only mode and stop Sidekiq.
-
-```shell
-gitlab-ctl stop sidekiq
-```
 
 ### Old processes
 

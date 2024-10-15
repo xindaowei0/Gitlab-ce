@@ -104,71 +104,6 @@ class Gitlab::Seeder::Projects
     SQL
   end
 
-  def self.create_real_project!(url: nil, force_latest_storage: false, project_path: nil, group_path: nil)
-    if url
-      group_path, project_path = url.split('/')[-2..-1]
-    end
-
-    group = Group.find_by(path: group_path)
-
-    unless group
-      group = Group.new(
-        name: group_path.titleize,
-        path: group_path
-      )
-      group.description = FFaker::Lorem.sentence
-      group.save!
-
-      group.add_owner(User.first)
-      group.create_namespace_settings
-    end
-
-    project_path.gsub!(".git", "")
-    project = Project.find_by_name(project_path.titleize)
-
-    if project
-      puts "Project #{project.full_path} already exists, skipping"
-      return
-    end
-
-    params = {
-      import_url: url,
-      namespace_id: group.id,
-      name: project_path.titleize,
-      description: FFaker::Lorem.sentence,
-      visibility_level: Gitlab::VisibilityLevel.values.sample,
-      skip_disk_validation: true
-    }
-
-    if force_latest_storage
-      params[:storage_version] = Project::LATEST_STORAGE_VERSION
-    end
-
-    Gitlab::ExclusiveLease.skipping_transaction_check do
-      Sidekiq::Worker.skipping_transaction_check do
-        project = ::Projects::CreateService.new(User.first, params).execute
-
-        # Seed-Fu runs this entire fixture in a transaction, so the `after_commit`
-        # hook won't run until after the fixture is loaded. That is too late
-        # since the Sidekiq::Testing block has already exited. Force clearing
-        # the `after_commit` queue to ensure the job is run now.
-        project.send(:_run_after_commit_queue)
-        project.import_state&.send(:_run_after_commit_queue)
-
-        # Expire repository cache after import to ensure
-        # valid_repo? call below returns a correct answer
-        project.repository.expire_all_method_caches
-      end
-    end
-
-    if project.valid? && project.valid_repo?
-      print '.'
-    else
-      puts project.errors.full_messages
-      print 'F'
-    end
-  end
-
   private
 
   def create_real_projects!
@@ -176,16 +111,14 @@ class Gitlab::Seeder::Projects
     size = ENV['SIZE'].present? ? ENV['SIZE'].to_i : 8
 
     PROJECT_URLS.first(size).each_with_index do |url, i|
-      self.class.create_real_project!(url: url, force_latest_storage: i.even?)
+      create_real_project!(url, force_latest_storage: i.even?)
     end
   end
 
   def create_large_projects!
     return unless ENV['LARGE_PROJECTS'].present?
 
-    LARGE_PROJECT_URLS.each do |url|
-      self.class.create_real_project!(url: url)
-    end
+    LARGE_PROJECT_URLS.each(&method(:create_real_project!))
 
     if ENV['FORK'].present?
       puts "\nGenerating forks"
@@ -214,6 +147,63 @@ class Gitlab::Seeder::Projects
           print 'F'
         end
       end
+    end
+  end
+
+  def create_real_project!(url, force_latest_storage: false)
+    group_path, project_path = url.split('/')[-2..-1]
+
+    group = Group.find_by(path: group_path)
+
+    unless group
+      group = Group.new(
+        name: group_path.titleize,
+        path: group_path
+      )
+      group.description = FFaker::Lorem.sentence
+      group.save!
+
+      group.add_owner(User.first)
+      group.create_namespace_settings
+    end
+
+    project_path.gsub!(".git", "")
+
+    params = {
+      import_url: url,
+      namespace_id: group.id,
+      name: project_path.titleize,
+      description: FFaker::Lorem.sentence,
+      visibility_level: Gitlab::VisibilityLevel.values.sample,
+      skip_disk_validation: true
+    }
+
+    if force_latest_storage
+      params[:storage_version] = Project::LATEST_STORAGE_VERSION
+    end
+
+    project = nil
+
+    Sidekiq::Worker.skipping_transaction_check do
+      project = ::Projects::CreateService.new(User.first, params).execute
+
+      # Seed-Fu runs this entire fixture in a transaction, so the `after_commit`
+      # hook won't run until after the fixture is loaded. That is too late
+      # since the Sidekiq::Testing block has already exited. Force clearing
+      # the `after_commit` queue to ensure the job is run now.
+      project.send(:_run_after_commit_queue)
+      project.import_state.send(:_run_after_commit_queue)
+
+      # Expire repository cache after import to ensure
+      # valid_repo? call below returns a correct answer
+      project.repository.expire_all_method_caches
+    end
+
+    if project.valid? && project.valid_repo?
+      print '.'
+    else
+      puts project.errors.full_messages
+      print 'F'
     end
   end
 

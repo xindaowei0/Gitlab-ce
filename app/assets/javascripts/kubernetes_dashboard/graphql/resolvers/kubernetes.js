@@ -4,8 +4,12 @@ import {
   getK8sPods,
   handleClusterError,
   mapWorkloadItem,
+  mapSetItem,
   buildWatchPath,
   watchWorkloadItems,
+  mapJobItem,
+  mapCronJobItem,
+  mapServicesItems,
 } from '../helpers/resolver_helpers';
 import k8sDashboardPodsQuery from '../queries/k8s_dashboard_pods.query.graphql';
 import k8sDashboardDeploymentsQuery from '../queries/k8s_dashboard_deployments.query.graphql';
@@ -17,14 +21,13 @@ import k8sCronJobsQuery from '../queries/k8s_dashboard_cron_jobs.query.graphql';
 import k8sServicesQuery from '../queries/k8s_dashboard_services.query.graphql';
 
 export default {
-  k8sDashboardPods(_, { configuration }, { client }) {
+  k8sPods(_, { configuration }, { client }) {
     const query = k8sDashboardPodsQuery;
     const enableWatch = true;
-    const queryField = 'k8sDashboardPods';
-    return getK8sPods({ client, query, configuration, enableWatch, queryField });
+    return getK8sPods({ client, query, configuration, enableWatch });
   },
 
-  k8sDashboardDeployments(_, { configuration, namespace = '' }, { client }) {
+  k8sDeployments(_, { configuration, namespace = '' }, { client }) {
     const config = new Configuration(configuration);
 
     const appsV1api = new AppsV1Api(config);
@@ -81,11 +84,12 @@ export default {
           namespace,
           watchPath,
           queryField: 'k8sStatefulSets',
+          mapFn: mapSetItem,
         });
 
         const data = res?.items || [];
 
-        return data.map(mapWorkloadItem);
+        return data.map(mapSetItem);
       })
       .catch(async (err) => {
         try {
@@ -117,11 +121,12 @@ export default {
           namespace,
           watchPath,
           queryField: 'k8sReplicaSets',
+          mapFn: mapSetItem,
         });
 
         const data = res?.items || [];
 
-        return data.map(mapWorkloadItem);
+        return data.map(mapSetItem);
       })
       .catch(async (err) => {
         try {
@@ -189,11 +194,12 @@ export default {
           namespace,
           watchPath,
           queryField: 'k8sJobs',
+          mapFn: mapJobItem,
         });
 
         const data = res?.items || [];
 
-        return data.map(mapWorkloadItem);
+        return data.map(mapJobItem);
       })
       .catch(async (err) => {
         try {
@@ -225,11 +231,12 @@ export default {
           namespace,
           watchPath,
           queryField: 'k8sCronJobs',
+          mapFn: mapCronJobItem,
         });
 
         const data = res?.items || [];
 
-        return data.map(mapWorkloadItem);
+        return data.map(mapCronJobItem);
       })
       .catch(async (err) => {
         try {
@@ -240,7 +247,7 @@ export default {
       });
   },
 
-  k8sDashboardServices(_, { configuration, namespace = '' }, { client }) {
+  k8sServices(_, { configuration, namespace = '' }, { client }) {
     const config = new Configuration(configuration);
 
     const coreV1Api = new CoreV1Api(config);
@@ -259,12 +266,13 @@ export default {
           configuration,
           namespace,
           watchPath,
-          queryField: 'k8sDashboardServices',
+          queryField: 'k8sServices',
+          mapFn: mapServicesItems,
         });
 
         const data = res?.items || [];
 
-        return data.map(mapWorkloadItem);
+        return data.map(mapServicesItems);
       })
       .catch(async (err) => {
         try {

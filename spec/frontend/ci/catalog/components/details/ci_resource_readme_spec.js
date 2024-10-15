@@ -13,6 +13,7 @@ jest.mock('~/alert');
 Vue.use(VueApollo);
 
 const versionedReadmeHtml = '<h1>This is version one readme</h1>';
+const latestReadmeHtml = '<h1>This is the lastest version readme</h1>';
 const resourceId = 'gid://gitlab/Ci::Catalog::Resource/1';
 
 describe('CiResourceReadme', () => {
@@ -33,14 +34,15 @@ describe('CiResourceReadme', () => {
             },
           ],
         },
+        latestVersion: {
+          id: 'gid://gitlab/Ci::Catalog::Resources::Version/2',
+          readmeHtml: latestReadmeHtml,
+        },
       },
     },
   };
 
-  const defaultProps = {
-    resourcePath: readmeMockData.data.ciCatalogResource.webPath,
-    version: readmeMockData.data.ciCatalogResource.versions.nodes[0].name,
-  };
+  const defaultProps = { resourcePath: readmeMockData.data.ciCatalogResource.webPath };
 
   const createComponent = ({ props = {}, data = {} } = {}) => {
     const handlers = [[getCiCatalogResourceReadme, mockReadmeResponse]];
@@ -52,6 +54,7 @@ describe('CiResourceReadme', () => {
       },
       data() {
         return {
+          useLatestVersion: true,
           ...data,
         };
       },
@@ -73,7 +76,7 @@ describe('CiResourceReadme', () => {
 
     it('renders only a loading icon', () => {
       expect(findLoadingIcon().exists()).toBe(true);
-      expect(wrapper.html()).not.toContain(versionedReadmeHtml);
+      expect(wrapper.html()).not.toContain(latestReadmeHtml);
     });
   });
 
@@ -85,13 +88,22 @@ describe('CiResourceReadme', () => {
       await waitForPromises();
     });
 
-    it('renders a versioned readme', () => {
+    it('renders the latest version readme', () => {
       expect(findLoadingIcon().exists()).toBe(false);
-      expect(wrapper.html()).toContain(versionedReadmeHtml);
+      expect(wrapper.html()).toContain(latestReadmeHtml);
     });
 
     it('does not render an error', () => {
       expect(createAlert).not.toHaveBeenCalled();
+    });
+
+    describe('versioned readme', () => {
+      it('renders a versioned readme', async () => {
+        createComponent({ data: { useLatestVersion: false, version: '1.0.1' } });
+        await waitForPromises();
+
+        expect(wrapper.html()).toContain(versionedReadmeHtml);
+      });
     });
   });
 

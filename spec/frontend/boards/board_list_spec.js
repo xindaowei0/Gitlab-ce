@@ -2,24 +2,19 @@ import { GlIntersectionObserver } from '@gitlab/ui';
 import Draggable from 'vuedraggable';
 import { nextTick } from 'vue';
 import { DraggableItemTypes, ListType } from 'ee_else_ce/boards/constants';
-import { DETAIL_VIEW_QUERY_PARAM_NAME } from '~/work_items/constants';
 import { useFakeRequestAnimationFrame } from 'helpers/fake_request_animation_frame';
 import waitForPromises from 'helpers/wait_for_promises';
 import createComponent from 'jest/boards/board_list_helper';
 import { ESC_KEY_CODE } from '~/lib/utils/keycodes';
 import BoardCard from '~/boards/components/board_card.vue';
 import BoardCutLine from '~/boards/components/board_cut_line.vue';
+import eventHub from '~/boards/eventhub';
 import BoardCardMoveToPosition from '~/boards/components/board_card_move_to_position.vue';
 import listIssuesQuery from '~/boards/graphql/lists_issues.query.graphql';
-import { getParameterByName } from '~/lib/utils/url_utility';
-import setWindowLocation from 'helpers/set_window_location_helper';
 
-import { mockIssues, mockIssuesMore, mockGroupIssuesResponse } from './mock_data';
-
-jest.mock('~/lib/utils/url_utility');
+import { mockIssues, mockList, mockIssuesMore, mockGroupIssuesResponse } from './mock_data';
 
 describe('Board list component', () => {
-  /** @type {import('@vue/test-utils').Wrapper} */
   let wrapper;
 
   const findByTestId = (testId) => wrapper.find(`[data-testid="${testId}"]`);
@@ -27,7 +22,6 @@ describe('Board list component', () => {
   const findMoveToPositionComponent = () => wrapper.findComponent(BoardCardMoveToPosition);
   const findIntersectionObserver = () => wrapper.findComponent(GlIntersectionObserver);
   const findBoardListCount = () => wrapper.find('.board-list-count');
-  const findBoardCardButtons = () => wrapper.findAll('button.board-card-button');
 
   const maxIssueCountWarningClass = '.gl-bg-red-50';
 
@@ -81,10 +75,8 @@ describe('Board list component', () => {
       expect(wrapper.find('.board-card').attributes('data-item-id')).toBe('gid://gitlab/Issue/436');
     });
 
-    it('shows new issue form when showNewForm prop is true', async () => {
-      wrapper = createComponent({
-        componentProps: { showNewForm: true },
-      });
+    it('shows new issue form after eventhub event', async () => {
+      eventHub.$emit(`toggle-issue-form-${mockList.id}`);
 
       await nextTick();
       expect(wrapper.find('.board-new-issue-form').exists()).toBe(true);
@@ -95,10 +87,12 @@ describe('Board list component', () => {
         listProps: {
           listType: ListType.closed,
         },
-        componentProps: { showNewForm: true },
       });
       await waitForPromises();
 
+      eventHub.$emit(`toggle-issue-form-${mockList.id}`);
+
+      await nextTick();
       expect(wrapper.find('.board-new-issue-form').exists()).toBe(false);
     });
 
@@ -160,8 +154,8 @@ describe('Board list component', () => {
         const block = wrapper.find(maxIssueCountWarningClass);
 
         expect(block.exists()).toBe(true);
-        expect(block.attributes('class').split(' ')).toEqual(
-          expect.arrayContaining(['gl-rounded-bl-base', 'gl-rounded-br-base']),
+        expect(block.attributes('class')).toContain(
+          'gl-rounded-bottom-left-base gl-rounded-bottom-right-base',
         );
       });
       it('shows cut line', () => {
@@ -317,88 +311,6 @@ describe('Board list component', () => {
 
       it('Board card move to position is not visible', () => {
         expect(findMoveToPositionComponent().exists()).toBe(false);
-      });
-    });
-  });
-
-  describe('when using keyboard', () => {
-    beforeEach(async () => {
-      wrapper = createComponent({
-        apolloQueryHandlers: [
-          [
-            listIssuesQuery,
-            jest
-              .fn()
-              .mockResolvedValue(mockGroupIssuesResponse('gid://gitlab/List/1', mockIssuesMore)),
-          ],
-        ],
-        mountOptions: { attachTo: document.body },
-      });
-      await waitForPromises();
-    });
-
-    it('traverses up and down cards in list', async () => {
-      findBoardCardButtons().at(0).trigger('focusin');
-      await findBoardCardButtons().at(0).trigger('keydown.down');
-      expect(document.activeElement).toEqual(findBoardCardButtons().at(1).element);
-      await findBoardCardButtons().at(1).trigger('keydown.up');
-      expect(document.activeElement).toEqual(findBoardCardButtons().at(0).element);
-    });
-  });
-
-  describe('when the URL contains a `show` parameter', () => {
-    const mutationHandler = jest.fn();
-    const listResolver = jest.fn().mockResolvedValue(mockGroupIssuesResponse());
-    const { id, iid, referencePath } = mockIssues[0];
-    const mountForShowParamTests = async (showParams = { id, iid, full_path: referencePath }) => {
-      const show = btoa(JSON.stringify(showParams));
-      setWindowLocation(`?${DETAIL_VIEW_QUERY_PARAM_NAME}=${show}`);
-
-      getParameterByName.mockReturnValue(show);
-
-      wrapper = createComponent({
-        apolloQueryHandlers: [[listIssuesQuery, listResolver]],
-        apolloResolvers: {
-          Mutation: {
-            setActiveBoardItem: mutationHandler,
-          },
-        },
-      });
-      await waitForPromises();
-    };
-    it('calls `getParameterByName` to get the `show` parameter', async () => {
-      await mountForShowParamTests();
-      expect(getParameterByName).toHaveBeenCalledWith(DETAIL_VIEW_QUERY_PARAM_NAME);
-    });
-
-    describe('when the item is found in the list', () => {
-      it('calls the `setActiveWorkItem` mutation', async () => {
-        await mountForShowParamTests();
-        expect(mutationHandler).toHaveBeenCalled();
-      });
-    });
-
-    describe('when the item is not found in the list', () => {
-      it('emits `cannot-find-active-item`', async () => {
-        await mountForShowParamTests({
-          id: 'gid://gitlab/Issue/9999',
-          iid: '9999',
-          full_path: 'does-not-match/at-all',
-        });
-        expect(wrapper.emitted('cannot-find-active-item')).toHaveLength(1);
-      });
-    });
-
-    describe('when the list component has already tried to find the show parameter item in the list', () => {
-      it('does not call `getParameterName` to get the `show` parameter', async () => {
-        await mountForShowParamTests({
-          id: 'gid://gitlab/Issue/9999',
-          iid: '9999',
-          full_path: 'does-not-match/at-all',
-        });
-        await wrapper.setProps({ filterParams: { first: 50 } });
-        expect(listResolver).toHaveBeenCalledTimes(2);
-        expect(getParameterByName).toHaveBeenCalledTimes(1);
       });
     });
   });

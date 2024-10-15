@@ -8,12 +8,11 @@ module WikiPages
       # this class is not thread safe!
       @old_slug = page.slug
 
-      if page.update(@params)
+      if page.wiki.capture_git_error(event_action) { page.update(@params) }
         execute_hooks(page)
         ServiceResponse.success(payload: { page: page })
       else
-        message = page.template? ? _('Could not update wiki template') : _('Could not update wiki page')
-        raise UpdateError, message
+        raise UpdateError, _('Could not update wiki page')
       end
     rescue UpdateError, WikiPage::PageChangedError, WikiPage::PageRenameError => e
       page.update_attributes(@params) # rubocop:disable Rails/ActiveRecordAliases
@@ -24,8 +23,8 @@ module WikiPages
       )
     end
 
-    def internal_event_name
-      'update_wiki_page'
+    def usage_counter_action
+      :update
     end
 
     def external_action
@@ -41,5 +40,3 @@ module WikiPages
     end
   end
 end
-
-WikiPages::UpdateService.prepend_mod_with('WikiPages::UpdateService')

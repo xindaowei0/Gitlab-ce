@@ -15,7 +15,7 @@ RSpec.describe 'GitlabSchema configurations', feature_category: :integrations do
 
           subject
 
-          expect_graphql_errors_to_include(/Timeout/)
+          expect_graphql_errors_to_include /Timeout/
         end
       end
     end
@@ -27,7 +27,7 @@ RSpec.describe 'GitlabSchema configurations', feature_category: :integrations do
 
           subject
 
-          expect_graphql_errors_to_include(/which exceeds max complexity of 1/)
+          expect_graphql_errors_to_include /which exceeds max complexity of 1/
         end
       end
     end
@@ -39,7 +39,7 @@ RSpec.describe 'GitlabSchema configurations', feature_category: :integrations do
 
           subject
 
-          expect_graphql_errors_to_include(/exceeds max depth/)
+          expect_graphql_errors_to_include /exceeds max depth/
         end
       end
 
@@ -178,7 +178,7 @@ RSpec.describe 'GitlabSchema configurations', feature_category: :integrations do
 
   context 'when IntrospectionQuery' do
     it 'is not too complex nor recursive' do
-      query = CachedIntrospectionQuery.query_string
+      query = File.read(Rails.root.join('spec/fixtures/api/graphql/introspection.graphql'))
 
       post_graphql(query, current_user: nil)
 
@@ -187,7 +187,7 @@ RSpec.describe 'GitlabSchema configurations', feature_category: :integrations do
   end
 
   context 'logging' do
-    let(:query) { CachedIntrospectionQuery.query_string }
+    let(:query) { File.read(Rails.root.join('spec/fixtures/api/graphql/introspection.graphql')) }
 
     it 'logs the query complexity and depth' do
       expect_any_instance_of(Gitlab::Graphql::QueryAnalyzers::AST::LoggerAnalyzer).to receive(:duration).and_return(7)
@@ -196,8 +196,8 @@ RSpec.describe 'GitlabSchema configurations', feature_category: :integrations do
         hash_including(
           trace_type: 'execute_query',
           "query_analysis.duration_s" => 7,
-          "query_analysis.complexity" => an_instance_of(Integer),
-          "query_analysis.depth" => an_instance_of(Integer),
+          "query_analysis.complexity" => 181,
+          "query_analysis.depth" => 13,
           "query_analysis.used_deprecated_fields" => an_instance_of(Array),
           "query_analysis.used_deprecated_arguments" => an_instance_of(Array),
           "query_analysis.used_fields" => an_instance_of(Array)
@@ -216,10 +216,8 @@ RSpec.describe 'GitlabSchema configurations', feature_category: :integrations do
 
   context "global id's" do
     it 'uses GlobalID to expose ids' do
-      post_graphql(
-        graphql_query_for('project', { 'fullPath' => project.full_path }, %w[id]),
-        current_user: project.first_owner
-      )
+      post_graphql(graphql_query_for('project', { 'fullPath' => project.full_path }, %w[id]),
+                   current_user: project.first_owner)
 
       parsed_id = GlobalID.parse(graphql_data['project']['id'])
 
@@ -235,7 +233,8 @@ RSpec.describe 'GitlabSchema configurations', feature_category: :integrations do
         query(Class.new(::Types::BaseObject) do
           graphql_name 'Query'
 
-          field :foo, GraphQL::Types::Boolean, deprecated: { milestone: '0.1', reason: :renamed }
+          field :foo, GraphQL::Types::Boolean,
+                    deprecated: { milestone: '0.1', reason: :renamed }
 
           field :bar, (Class.new(::Types::BaseEnum) do
             graphql_name 'BarEnum'

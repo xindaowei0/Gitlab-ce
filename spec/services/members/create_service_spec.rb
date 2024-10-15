@@ -21,8 +21,10 @@ RSpec.describe Members::CreateService, :aggregate_failures, :clean_gitlab_redis_
     case source
     when Project
       source.add_maintainer(user)
+      Onboarding::Progress.onboard(source.namespace)
     when Group
       source.add_owner(user)
+      Onboarding::Progress.onboard(source)
     end
   end
 
@@ -69,6 +71,7 @@ RSpec.describe Members::CreateService, :aggregate_failures, :clean_gitlab_redis_
     it 'adds a user to members' do
       expect(execute_service[:status]).to eq(:success)
       expect(source.users).to include member
+      expect(Onboarding::Progress.completed?(source.namespace, :user_added)).to be(true)
     end
 
     context 'when user_id is passed as an integer' do
@@ -77,6 +80,7 @@ RSpec.describe Members::CreateService, :aggregate_failures, :clean_gitlab_redis_
       it 'successfully creates member' do
         expect(execute_service[:status]).to eq(:success)
         expect(source.users).to include member
+        expect(Onboarding::Progress.completed?(source.namespace, :user_added)).to be(true)
       end
     end
 
@@ -86,6 +90,7 @@ RSpec.describe Members::CreateService, :aggregate_failures, :clean_gitlab_redis_
       it 'successfully creates members' do
         expect(execute_service[:status]).to eq(:success)
         expect(source.users).to include(member, user_invited_by_id)
+        expect(Onboarding::Progress.completed?(source.namespace, :user_added)).to be(true)
       end
     end
 
@@ -95,6 +100,7 @@ RSpec.describe Members::CreateService, :aggregate_failures, :clean_gitlab_redis_
       it 'successfully creates members' do
         expect(execute_service[:status]).to eq(:success)
         expect(source.users).to include(member, user_invited_by_id)
+        expect(Onboarding::Progress.completed?(source.namespace, :user_added)).to be(true)
       end
     end
 
@@ -104,6 +110,7 @@ RSpec.describe Members::CreateService, :aggregate_failures, :clean_gitlab_redis_
       it 'adds a user to members' do
         expect(execute_service[:status]).to eq(:success)
         expect(source).to have_user(member)
+        expect(Onboarding::Progress.completed?(source, :user_added)).to be(true)
       end
 
       it 'triggers a members added event' do
@@ -133,6 +140,21 @@ RSpec.describe Members::CreateService, :aggregate_failures, :clean_gitlab_redis_
                 .and_call_original
 
         execute_service
+      end
+
+      context 'when feature flag "add_policy_approvers_to_rules" is disabled' do
+        before do
+          stub_feature_flags(add_policy_approvers_to_rules: false)
+        end
+
+        it 'triggers the authorizations changed event' do
+          expect(Gitlab::EventStore)
+            .to receive(:publish)
+                  .with(an_instance_of(ProjectAuthorizations::AuthorizationsChangedEvent))
+                  .and_call_original
+
+          execute_service
+        end
       end
 
       it 'triggers the members added event' do
@@ -185,8 +207,8 @@ RSpec.describe Members::CreateService, :aggregate_failures, :clean_gitlab_redis_
 
       expect(execute_service[:status]).to eq(:error)
       expect(execute_service[:message]).to eq(s_('AddMember|No users specified.'))
-      expect(execute_service[:reason]).to eq(:blank_invites_error)
       expect(source.users).not_to include member
+      expect(Onboarding::Progress.completed?(source.namespace, :user_added)).to be(false)
     end
   end
 
@@ -200,8 +222,8 @@ RSpec.describe Members::CreateService, :aggregate_failures, :clean_gitlab_redis_
 
       expect(execute_service[:status]).to eq(:error)
       expect(execute_service[:message]).to be_present
-      expect(execute_service[:reason]).to eq(:too_many_invites_error)
       expect(source.users).not_to include member
+      expect(Onboarding::Progress.completed?(source.namespace, :user_added)).to be(false)
     end
   end
 
@@ -212,6 +234,7 @@ RSpec.describe Members::CreateService, :aggregate_failures, :clean_gitlab_redis_
       expect(execute_service[:status]).to eq(:error)
       expect(execute_service[:message]).to include("#{member.username}: Access level is not included in the list")
       expect(source.users).not_to include member
+      expect(Onboarding::Progress.completed?(source.namespace, :user_added)).to be(false)
     end
   end
 
@@ -223,6 +246,7 @@ RSpec.describe Members::CreateService, :aggregate_failures, :clean_gitlab_redis_
     it 'allows already invited members to be re-invited by email and updates the member access' do
       expect(execute_service[:status]).to eq(:success)
       expect(invited_member.reset.access_level).to eq ProjectMember::MAINTAINER
+      expect(Onboarding::Progress.completed?(source.namespace, :user_added)).to be(true)
     end
   end
 
@@ -240,6 +264,7 @@ RSpec.describe Members::CreateService, :aggregate_failures, :clean_gitlab_redis_
         expect(execute_service[:status]).to eq(:error)
         expect(execute_service[:http_status]).to eq(:unauthorized)
         expect(execute_service[:message]).to eq("#{project_bot.username}: not authorized to update member")
+        expect(Onboarding::Progress.completed?(source.namespace, :user_added)).to be(false)
       end
     end
 
@@ -247,6 +272,7 @@ RSpec.describe Members::CreateService, :aggregate_failures, :clean_gitlab_redis_
       it 'adds the member' do
         expect(execute_service[:status]).to eq(:success)
         expect(source.users).to include project_bot
+        expect(Onboarding::Progress.completed?(source.namespace, :user_added)).to be(true)
       end
     end
   end
@@ -307,29 +333,6 @@ RSpec.describe Members::CreateService, :aggregate_failures, :clean_gitlab_redis_
           property: 'net_new_user',
           user: user
         )
-      end
-    end
-  end
-
-  context 'with raised errors' do
-    using RSpec::Parameterized::TableSyntax
-
-    where(:error, :stubbed_method, :reason) do
-      described_class::BlankInvitesError      | :validate_invite_source! | :blank_invites_error
-      described_class::TooManyInvitesError    | :validate_invitable!     | :too_many_invites_error
-      described_class::MembershipLockedError  | :add_members             | :membership_locked_error
-      described_class::SeatLimitExceededError | :add_members             | :seat_limit_exceeded_error
-    end
-
-    with_them do
-      before do
-        allow_next_instance_of(described_class) do |service|
-          allow(service).to receive(stubbed_method).and_raise(error)
-        end
-      end
-
-      it 'returns the correct reason' do
-        expect(execute_service[:reason]).to eq(reason)
       end
     end
   end

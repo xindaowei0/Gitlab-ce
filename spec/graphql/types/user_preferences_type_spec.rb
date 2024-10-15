@@ -8,11 +8,8 @@ RSpec.describe Types::UserPreferencesType, feature_category: :user_profile do
   it 'exposes the expected fields' do
     expected_fields = %i[
       issues_sort
-      use_work_items_view
       visibility_pipeline_id_type
-      extensions_marketplace_opt_in_status
-      organization_groups_projects_sort
-      organization_groups_projects_display
+      use_web_ide_extension_marketplace
     ]
 
     expect(described_class).to have_graphql_fields(*expected_fields)

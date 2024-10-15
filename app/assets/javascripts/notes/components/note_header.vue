@@ -1,17 +1,15 @@
 <script>
-import { GlBadge, GlLoadingIcon, GlTooltipDirective } from '@gitlab/ui';
+import { GlIcon, GlBadge, GlLoadingIcon, GlTooltipDirective } from '@gitlab/ui';
 // eslint-disable-next-line no-restricted-imports
 import { mapActions } from 'vuex';
-import { isGid, getIdFromGraphQLId } from '~/graphql_shared/utils';
-import { TYPE_ACTIVITY, TYPE_COMMENT } from '~/import/constants';
-import { s__ } from '~/locale';
-import ImportedBadge from '~/vue_shared/components/imported_badge.vue';
+import { getIdFromGraphQLId } from '~/graphql_shared/utils';
+import { __, s__ } from '~/locale';
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 
 export default {
   components: {
-    ImportedBadge,
     TimeAgoTooltip,
+    GlIcon,
     GlBadge,
     GlLoadingIcon,
   },
@@ -44,17 +42,22 @@ export default {
       required: false,
       default: '',
     },
+    includeToggle: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
+    expanded: {
+      type: Boolean,
+      required: false,
+      default: true,
+    },
     showSpinner: {
       type: Boolean,
       required: false,
       default: true,
     },
     isInternalNote: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    isImported: {
       type: Boolean,
       required: false,
       default: false,
@@ -87,18 +90,13 @@ export default {
     authorHref() {
       return this.author.path || this.author.webUrl;
     },
+    toggleChevronIconName() {
+      return this.expanded ? 'chevron-up' : 'chevron-down';
+    },
     noteTimestampLink() {
       if (this.noteUrl) return this.noteUrl;
 
-      if (this.noteId) {
-        let { noteId } = this;
-
-        if (isGid(noteId)) noteId = getIdFromGraphQLId(noteId);
-
-        return `#note_${noteId}`;
-      }
-
-      return undefined;
+      return this.noteId ? `#note_${getIdFromGraphQLId(this.noteId)}` : undefined;
     },
     hasAuthor() {
       return this.author && Object.keys(this.author).length;
@@ -115,7 +113,7 @@ export default {
         'author-name-link': true,
         'js-user-link': true,
         'gl-overflow-hidden': true,
-        'gl-break-words': true,
+        'gl-overflow-wrap-break': true,
       };
     },
     authorName() {
@@ -124,12 +122,12 @@ export default {
     internalNoteTooltip() {
       return s__('Notes|This internal note will always remain confidential');
     },
-    importableType() {
-      return this.isSystemNote ? TYPE_ACTIVITY : TYPE_COMMENT;
-    },
   },
   methods: {
     ...mapActions(['setTargetNoteHash']),
+    handleToggle() {
+      this.$emit('toggleHandler');
+    },
     updateTargetNoteHash() {
       if (this.$store) {
         this.setTargetNoteHash(this.noteTimestampLink);
@@ -144,15 +142,35 @@ export default {
       this.isUsernameLinkHovered = false;
     },
   },
+  i18n: {
+    showThread: __('Show thread'),
+    hideThread: __('Hide thread'),
+  },
 };
 </script>
 
 <template>
   <div class="note-header-info">
+    <div v-if="includeToggle" ref="discussionActions" class="discussion-actions">
+      <button
+        class="note-action-button discussion-toggle-button js-vue-toggle-button"
+        type="button"
+        data-testid="thread-toggle"
+        @click="handleToggle"
+      >
+        <gl-icon ref="chevronIcon" :name="toggleChevronIconName" />
+        <template v-if="expanded">
+          {{ $options.i18n.hideThread }}
+        </template>
+        <template v-else>
+          {{ $options.i18n.showThread }}
+        </template>
+      </button>
+    </div>
     <template v-if="hasAuthor">
       <span
         v-if="emailParticipant"
-        class="note-header-author-name gl-font-bold"
+        class="note-header-author-name gl-font-weight-bold"
         data-testid="author-name"
         v-text="authorName"
       ></span>
@@ -165,14 +183,14 @@ export default {
         :data-username="author.username"
       >
         <span
-          class="note-header-author-name gl-font-bold"
+          class="note-header-author-name gl-font-weight-bold"
           data-testid="author-name"
           v-text="authorName"
         ></span>
       </a>
       <span
         v-if="!isSystemNote && !emailParticipant"
-        class="text-nowrap author-username gl-truncate"
+        class="text-nowrap author-username gl-text-truncate"
       >
         <a
           ref="authorUsernameLink"
@@ -180,7 +198,7 @@ export default {
           :href="authorHref"
           @mouseenter="handleUsernameMouseEnter"
           @mouseleave="handleUsernameMouseLeave"
-          ><span class="note-headline-light gl-hidden md:gl-inline">@{{ author.username }}</span>
+          ><span class="note-headline-light">@{{ author.username }}</span>
         </a>
         <slot name="note-header-info"></slot>
       </span>
@@ -208,17 +226,12 @@ export default {
         </a>
         <time-ago-tooltip v-else ref="noteTimestamp" :time="createdAt" tooltip-placement="bottom" />
       </template>
-
-      <template v-if="isImported">
-        <span v-if="isSystemNote">&middot;</span>
-        <imported-badge :text-only="isSystemNote" :importable-type="importableType" />
-      </template>
-
       <gl-badge
         v-if="isInternalNote"
         v-gl-tooltip:tooltipcontainer.bottom
         data-testid="internal-note-indicator"
         variant="warning"
+        size="sm"
         class="gl-ml-2"
         :title="internalNoteTooltip"
       >

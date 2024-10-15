@@ -38,12 +38,9 @@ export default {
     },
   },
   methods: {
-    ...mapActions('diffs', ['toggleFileDiscussion']),
+    ...mapActions(['toggleDiscussion']),
     isExpanded(discussion) {
-      return this.shouldCollapseDiscussions ? discussion.expandedOnDiff : true;
-    },
-    toggleVisibility(discussion) {
-      this.toggleFileDiscussion(discussion);
+      return this.shouldCollapseDiscussions ? discussion.expanded : true;
     },
   },
 };
@@ -62,11 +59,11 @@ export default {
       <ul :data-discussion-id="discussion.id" class="notes">
         <template v-if="shouldCollapseDiscussions">
           <button
-            v-if="discussion.expandedOnDiff"
+            v-if="discussion.expanded"
             class="diff-notes-collapse js-diff-notes-toggle"
             type="button"
             :aria-label="__('Show comments')"
-            @click="toggleVisibility(discussion)"
+            @click="toggleDiscussion({ discussionId: discussion.id })"
           >
             <gl-icon name="collapse" class="collapse-icon" />
           </button>
@@ -75,8 +72,8 @@ export default {
             :label="index + 1"
             :is-resolved="discussion.resolved"
             size="sm"
-            class="js-diff-notes-toggle -gl-translate-x-1/2"
-            @click="toggleVisibility(discussion)"
+            class="js-diff-notes-toggle gl-translate-x-n50"
+            @click="toggleDiscussion({ discussionId: discussion.id })"
           />
         </template>
         <noteable-discussion

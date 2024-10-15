@@ -153,7 +153,7 @@ RSpec.describe "User creates issue", feature_category: :team_planning do
       it "doesn't add double newline to end of a single attachment markdown" do
         dropzone_file Rails.root.join('spec', 'fixtures', 'banana_sample.gif')
 
-        expect(page.find_field("issue_description").value).not_to match(/\n\n$/)
+        expect(page.find_field("issue_description").value).not_to match /\n\n$/
       end
 
       it "cancels a file upload correctly", :capybara_ignore_server_errors do
@@ -318,13 +318,7 @@ RSpec.describe "User creates issue", feature_category: :team_planning do
       visit(new_project_issue_path(project))
     end
 
-    it_behaves_like 'rich text editor - autocomplete'
-    it_behaves_like 'rich text editor - code blocks'
-    it_behaves_like 'rich text editor - common'
-    it_behaves_like 'rich text editor - copy/paste'
-    it_behaves_like 'rich text editor - links'
-    it_behaves_like 'rich text editor - media'
-    it_behaves_like 'rich text editor - selection'
+    it_behaves_like 'edits content using the content editor'
   end
 
   context "when signed in as user with special characters in their name" do

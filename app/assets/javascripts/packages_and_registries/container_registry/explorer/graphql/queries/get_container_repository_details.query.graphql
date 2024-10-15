@@ -5,10 +5,10 @@ query getContainerRepositoryDetails($id: ContainerRepositoryID!) {
     path
     status
     location
+    canDelete
     createdAt
     expirationPolicyStartedAt
     expirationPolicyCleanupStatus
-    protectionRuleExists
     project {
       id
       visibility
@@ -17,9 +17,6 @@ query getContainerRepositoryDetails($id: ContainerRepositoryID!) {
         enabled
         nextRunAt
       }
-    }
-    userPermissions {
-      destroyContainerRepository
     }
   }
 }

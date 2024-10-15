@@ -6,11 +6,9 @@ module Gitlab
 
     class << self
       def regex
-        Gitlab::SafeRequestStore.fetch(:private_commit_email_regex) do
-          hostname_regexp = Regexp.escape(Gitlab::CurrentSettings.current_application_settings.commit_email_hostname)
+        hostname_regexp = Regexp.escape(Gitlab::CurrentSettings.current_application_settings.commit_email_hostname)
 
-          /\A(?<id>([0-9]+))\-([^@]+)@#{hostname_regexp}\z/
-        end
+        /\A(?<id>([0-9]+))\-([^@]+)@#{hostname_regexp}\z/
       end
 
       def user_id_for_email(email)

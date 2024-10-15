@@ -6,14 +6,19 @@ module DiffFileConflictType
 
   included do
     expose :conflict_type do |diff_file, options|
-      next unless options[:conflicts]
+      conflict_file = conflict_file(options, diff_file)
 
-      diff_file_conflict_type = options[:conflicts][diff_file.new_path]
+      next unless conflict_file
 
-      next unless diff_file_conflict_type.present?
-      next diff_file_conflict_type[:conflict_type] unless diff_file.renamed_file?
+      conflict_file.conflict_type(diff_file)
+    end
+  end
 
-      diff_file_conflict_type[:conflict_type_when_renamed]
+  private
+
+  def conflict_file(options, diff_file)
+    strong_memoize(:conflict_file) do
+      options[:conflicts] && options[:conflicts][diff_file.new_path]
     end
   end
 end

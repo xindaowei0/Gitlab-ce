@@ -80,7 +80,7 @@ frequently.
 
 You can change how often Gitaly is asked to optimize a repository.
 
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Settings > Repository**.
 1. Expand **Repository maintenance**.
 1. In the **Housekeeping** section, configure the housekeeping options.
@@ -136,10 +136,6 @@ If a concurrent process (like `git push`) has created an object but hasn't creat
 a reference to the object yet, your repository can become corrupted if a reference
 to the object is added after the object is deleted. The grace period exists to
 reduce the likelihood of such race conditions.
-For example, if pushing many large objects frequently over a sometimes very slow connection,
-then the risk that comes with pruning unreachable objects is much higher than in a corporate
-environment where the project can be accessed only from inside the company with a performant
-connection. Consider the project usage profile when using this option and select a quiet period.
 
 To trigger a manual prune of unreachable objects:
 
@@ -177,7 +173,7 @@ staggered across Gitaly nodes so the scheduled housekeeping is not running
 simultaneously on multiple nodes.
 
 If a scheduled housekeeping run reaches the `duration` specified, the running tasks are
-gracefully canceled. On subsequent scheduled housekeeping runs, Gitaly randomly shuffles
+gracefully cancelled. On subsequent scheduled housekeeping runs, Gitaly randomly shuffles
 the repository list to process.
 
 The following snippet enables daily background repository maintenance starting at
@@ -252,7 +248,7 @@ of a repository. When creating the first fork, we:
 
 1. Create an object pool repository that contains all objects of the repository
    that is about to be forked.
-1. Link the repository to this new object pool by using the alternates mechanism of Git.
+1. Link the repository to this new object pool via the alternates mechanism of Git.
 1. Repack the repository so that it uses objects from the object pool. It thus
    can drop its own copy of the objects.
 

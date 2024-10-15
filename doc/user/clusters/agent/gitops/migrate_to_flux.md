@@ -8,9 +8,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
-Most users can migrate from their legacy agent-based GitOps solution
+Most users can migrate from their [legacy agent-based GitOps solution](agent.md)
 to Flux without additional work or downtime. In most cases, Flux can
 take over existing workloads without any restarts.
 

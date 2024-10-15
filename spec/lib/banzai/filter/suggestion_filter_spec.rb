@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Banzai::Filter::SuggestionFilter, feature_category: :markdown do
+RSpec.describe Banzai::Filter::SuggestionFilter, feature_category: :team_planning do
   include FilterSpecHelper
 
   let(:input) { %(<pre class="code highlight js-syntax-highlight language-suggestion"><code>foo\n</code></pre>) }
@@ -35,6 +35,4 @@ RSpec.describe Banzai::Filter::SuggestionFilter, feature_category: :markdown do
       expect(pre[data_attr]).to eq('-3+2')
     end
   end
-
-  it_behaves_like 'pipeline timing check'
 end

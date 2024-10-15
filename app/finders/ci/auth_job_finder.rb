@@ -16,7 +16,9 @@ module Ci
 
         validate_job!(job)
 
-        job.user.set_ci_job_token_scope!(job) if job.user
+        if job.user
+          job.user.set_ci_job_token_scope!(job)
+        end
       end
     end
 
@@ -38,8 +40,6 @@ module Ci
       validate_job_not_erased!(job)
       validate_project_presence!(job)
 
-      log_successful_job_auth(job)
-
       true
     end
 
@@ -52,17 +52,9 @@ module Ci
     end
 
     def validate_project_presence!(job)
-      raise DeletedProjectError, 'Project has been deleted!' if job.project.nil? || job.project.pending_delete?
-    end
-
-    def log_successful_job_auth(job)
-      Gitlab::AppLogger.info({
-        class: self.class,
-        job_id: job.id,
-        job_user_id: job.user_id,
-        job_project_id: job.project_id,
-        message: "successful job token auth"
-      }.merge(Gitlab::ApplicationContext.current))
+      if job.project.nil? || job.project.pending_delete?
+        raise DeletedProjectError, 'Project has been deleted!'
+      end
     end
   end
 end

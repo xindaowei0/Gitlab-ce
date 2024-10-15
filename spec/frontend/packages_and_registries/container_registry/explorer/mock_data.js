@@ -1,9 +1,3 @@
-const userPermissionsData = {
-  userPermissions: {
-    destroyContainerRepository: true,
-  },
-};
-
 export const imagesListResponse = [
   {
     __typename: 'ContainerRepository',
@@ -13,17 +7,14 @@ export const imagesListResponse = [
     status: null,
     migrationState: 'default',
     location: '0.0.0.0:5000/gitlab-org/gitlab-test/rails-12009',
-    createdAt: '2020-05-17T14:23:32Z',
+    canDelete: true,
+    createdAt: '2020-11-03T13:29:21Z',
     expirationPolicyStartedAt: null,
     expirationPolicyCleanupStatus: 'UNSCHEDULED',
     project: {
       id: 'gid://gitlab/Project/22',
-      name: 'gitlab-test',
       path: 'GITLAB-TEST',
-      webUrl: 'http://localhost:3000/gitlab-org/gitlab-test',
     },
-    protectionRuleExists: false,
-    ...userPermissionsData,
   },
   {
     __typename: 'ContainerRepository',
@@ -33,17 +24,14 @@ export const imagesListResponse = [
     status: null,
     migrationState: 'default',
     location: '0.0.0.0:5000/gitlab-org/gitlab-test/rails-20572',
+    canDelete: true,
     createdAt: '2020-09-21T06:57:43Z',
     expirationPolicyStartedAt: null,
     expirationPolicyCleanupStatus: 'UNSCHEDULED',
     project: {
       id: 'gid://gitlab/Project/22',
-      name: 'gitlab-test',
-      path: 'GITLAB-TEST',
-      webUrl: 'http://localhost:3000/gitlab-org/gitlab-test',
+      path: 'gitlab-test',
     },
-    protectionRuleExists: false,
-    ...userPermissionsData,
   },
 ];
 
@@ -137,10 +125,10 @@ export const containerRepositoryMock = {
   path: 'gitlab-org/gitlab-test/rails-12009',
   status: null,
   location: 'host.docker.internal:5000/gitlab-org/gitlab-test/rails-12009',
+  canDelete: true,
   createdAt: '2020-11-03T13:29:21Z',
   expirationPolicyStartedAt: null,
   expirationPolicyCleanupStatus: 'UNSCHEDULED',
-  protectionRuleExists: false,
   project: {
     visibility: 'public',
     path: 'gitlab-test',
@@ -151,7 +139,6 @@ export const containerRepositoryMock = {
     },
     __typename: 'Project',
   },
-  ...userPermissionsData,
 };
 
 export const tagsPageInfo = {
@@ -173,11 +160,7 @@ export const tagsMock = [
     createdAt: '2020-11-03T13:29:38+00:00',
     publishedAt: '2020-11-05T13:29:38+00:00',
     totalSize: '1099511627776',
-    referrers: null,
-    mediaType: null,
-    userPermissions: {
-      destroyContainerRepositoryTag: true,
-    },
+    canDelete: true,
     __typename: 'ContainerRepositoryTag',
   },
   {
@@ -190,62 +173,21 @@ export const tagsMock = [
     createdAt: '2020-11-03T13:29:32+00:00',
     publishedAt: '2020-11-05T13:29:32+00:00',
     totalSize: '536870912000',
-    referrers: null,
-    mediaType: null,
-    userPermissions: {
-      destroyContainerRepositoryTag: true,
-    },
-    __typename: 'ContainerRepositoryTag',
-  },
-  {
-    digest: 'sha256:2cf3d2fdac1b04a14301d47d51cb88dcd26714c74f91440eeee99ce399089062',
-    location: 'host.docker.internal:5000/gitlab-org/gitlab-test/rails-12009:beta-24753',
-    path: 'gitlab-org/gitlab-test/rails-12009:beta-24753',
-    name: 'beta-24753',
-    revision: 'c2613843ab33aabf847965442b13a8b55a56ae28837ce182627c0716eb08c02b',
-    shortRevision: 'c2613843a',
-    createdAt: '2020-11-03T13:29:38+00:00',
-    publishedAt: '2020-11-05T13:29:38+00:00',
-    totalSize: '1099511627776',
-    referrers: null,
-    mediaType: 'application/vnd.oci.image.index.v1+json',
-    userPermissions: {
-      destroyContainerRepositoryTag: true,
-    },
-    __typename: 'ContainerRepositoryTag',
-  },
-  {
-    digest: 'sha256:2cf3d2fdac1b04a14301d47d51cb88dcd26714c74f91440eeee99ce399089062',
-    location: 'host.docker.internal:5000/gitlab-org/gitlab-test/rails-12009:beta-24753',
-    path: 'gitlab-org/gitlab-test/rails-12009:beta-24753',
-    name: 'beta-24753',
-    revision: 'c2613843ab33aabf847965442b13a8b55a56ae28837ce182627c0716eb08c02b',
-    shortRevision: 'c2613843a',
-    createdAt: '2020-11-03T13:29:38+00:00',
-    publishedAt: '2020-11-05T13:29:38+00:00',
-    totalSize: '1099511627776',
-    referrers: null,
-    mediaType: 'application/vnd.docker.distribution.manifest.list.v2+json',
-    userPermissions: {
-      destroyContainerRepositoryTag: true,
-    },
+    canDelete: true,
     __typename: 'ContainerRepositoryTag',
   },
 ];
 
-export const imageTagsMock = ({ nodes = tagsMock, userPermissions = {} } = {}) => ({
+export const imageTagsMock = ({ nodes = tagsMock, canDelete = true } = {}) => ({
   data: {
     containerRepository: {
       id: containerRepositoryMock.id,
       tagsCount: nodes.length,
+      canDelete,
       tags: {
         nodes,
         pageInfo: { ...tagsPageInfo },
         __typename: 'ContainerRepositoryTagConnection',
-      },
-      userPermissions: {
-        ...userPermissionsData.userPermissions,
-        ...userPermissions,
       },
       __typename: 'ContainerRepositoryDetails',
     },
@@ -258,8 +200,6 @@ export const imageTagsCountMock = (override) => ({
       id: containerRepositoryMock.id,
       tagsCount: 13,
       size: null,
-      lastPublishedAt: '2020-11-05T13:29:32+00:00',
-      protectionRuleExists: false,
       ...override,
     },
   },

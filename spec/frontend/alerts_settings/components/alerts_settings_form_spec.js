@@ -8,7 +8,7 @@ import {
   GlLink,
   GlModal,
 } from '@gitlab/ui';
-import { mount, shallowMount } from '@vue/test-utils';
+import { mount } from '@vue/test-utils';
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
 import { extendedWrapper } from 'helpers/vue_test_utils_helper';
@@ -16,7 +16,6 @@ import waitForPromises from 'helpers/wait_for_promises';
 import MappingBuilder from '~/alerts_settings/components/alert_mapping_builder.vue';
 import AlertsSettingsForm from '~/alerts_settings/components/alerts_settings_form.vue';
 import { typeSet } from '~/alerts_settings/constants';
-import parseSamplePayloadQuery from '~/alerts_settings/graphql/queries/parse_sample_payload.query.graphql';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import parsedMapping from '../mocks/parsed_mapping.json';
 import alertFields from '../mocks/alert_fields.json';
@@ -30,21 +29,11 @@ describe('AlertsSettingsForm', () => {
   let wrapper;
   const mockToastShow = jest.fn();
   let apolloProvider;
-  const parseSamplePayloadSpy = jest.fn().mockResolvedValue({
-    data: {
-      project: {
-        id: '1',
-        alertManagementPayloadFields: [{ path: 'Foo', label: 'title', type: 'STRING' }],
-      },
-    },
-  });
 
   const createComponent = async ({
-    mountFn = mount,
     props = {},
     multiIntegrations = true,
     currentIntegration = null,
-    mockParseSamplePayloadQuery = parseSamplePayloadSpy,
   } = {}) => {
     const mockResolvers = {
       Query: {
@@ -54,13 +43,10 @@ describe('AlertsSettingsForm', () => {
       },
     };
 
-    apolloProvider = createMockApollo(
-      [[parseSamplePayloadQuery, mockParseSamplePayloadQuery]],
-      mockResolvers,
-    );
+    apolloProvider = createMockApollo([], mockResolvers);
 
     wrapper = extendedWrapper(
-      mountFn(AlertsSettingsForm, {
+      mount(AlertsSettingsForm, {
         apolloProvider,
         propsData: {
           loading: false,
@@ -91,7 +77,7 @@ describe('AlertsSettingsForm', () => {
   const findSubmitButton = () => wrapper.findByTestId('integration-form-submit');
   const findMultiSupportText = () => wrapper.findByTestId('multi-integrations-not-supported');
   const findJsonTestSubmit = () => wrapper.findByTestId('send-test-alert');
-  const findJsonTextArea = () => wrapper.findByTestId('test-payload-field');
+  const findJsonTextArea = () => wrapper.find(`[id = "test-payload"]`);
   const findActionBtn = () => wrapper.findByTestId('payload-action-btn');
   const findTabs = () => wrapper.findAllComponents(GlTab);
 
@@ -131,7 +117,7 @@ describe('AlertsSettingsForm', () => {
     });
 
     it('disables the dropdown and shows help text when multi integrations are not supported', async () => {
-      await createComponent({ mountFn: shallowMount, props: { canAddIntegration: false } });
+      await createComponent({ props: { canAddIntegration: false } });
 
       expect(findSelect().attributes('disabled')).toBeDefined();
       expect(findMultiSupportText().exists()).toBe(true);
@@ -300,15 +286,16 @@ describe('AlertsSettingsForm', () => {
   describe('Test payload section for HTTP integration', () => {
     const validSamplePayload = JSON.stringify(alertFields);
     const emptySamplePayload = '{}';
-    const currentIntegration = {
-      id: '1',
-      name: 'Test',
-      type: typeSet.http,
-      payloadExample: emptySamplePayload,
-      payloadAttributeMappings: [],
-    };
 
     beforeEach(async () => {
+      const currentIntegration = {
+        id: '1',
+        name: 'Test',
+        type: typeSet.http,
+        payloadExample: emptySamplePayload,
+        payloadAttributeMappings: [],
+      };
+
       await createComponent({
         currentIntegration,
         props: { alertFields },
@@ -329,7 +316,7 @@ describe('AlertsSettingsForm', () => {
       const validPayloadMsg = payload === emptySamplePayload ? 'not valid' : 'valid';
 
       it(`textarea should be ${enabledState} when payload reset ${payloadResetMsg} and payload is ${validPayloadMsg}`, async () => {
-        const updatedCurrentIntegration = {
+        const currentIntegration = {
           id: '1',
           name: 'Test',
           type: typeSet.http,
@@ -338,7 +325,7 @@ describe('AlertsSettingsForm', () => {
         };
 
         await createComponent({
-          currentIntegration: updatedCurrentIntegration,
+          currentIntegration,
           props: { alertFields },
         });
 
@@ -368,14 +355,14 @@ describe('AlertsSettingsForm', () => {
           : 'was not confirmed';
 
         it(`shows ${caption} button when sample payload ${samplePayloadMsg} and payload reset ${payloadResetMsg}`, async () => {
-          const updatedCurrentIntegration = {
+          const currentIntegration = {
             type: typeSet.http,
             payloadExample,
             payloadAttributeMappings: [],
           };
 
           await createComponent({
-            currentIntegration: updatedCurrentIntegration,
+            currentIntegration,
             props: { alertFields },
           });
 
@@ -391,7 +378,13 @@ describe('AlertsSettingsForm', () => {
 
     describe('Parsing payload', () => {
       it('displays a toast message on successful parse', async () => {
+        jest.spyOn(wrapper.vm.$apollo, 'query').mockResolvedValue({
+          data: {
+            project: { alertManagementPayloadFields: [] },
+          },
+        });
         findActionBtn().vm.$emit('click');
+
         await waitForPromises();
 
         expect(mockToastShow).toHaveBeenCalledWith(
@@ -401,12 +394,7 @@ describe('AlertsSettingsForm', () => {
 
       it('displays an error message under payload field on unsuccessful parse', async () => {
         const errorMessage = 'Error parsing paylod';
-        const mockParseSamplePayloadQuery = jest.fn().mockRejectedValue({ message: errorMessage });
-        await createComponent({
-          currentIntegration,
-          props: { alertFields },
-          mockParseSamplePayloadQuery,
-        });
+        jest.spyOn(wrapper.vm.$apollo, 'query').mockRejectedValue({ message: errorMessage });
         findActionBtn().vm.$emit('click');
 
         await waitForPromises();

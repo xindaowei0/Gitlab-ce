@@ -10,33 +10,17 @@ RSpec.describe Gitlab::Ci::Config::External::File::Component, feature_category: 
 
   let(:context) { Gitlab::Ci::Config::External::Context.new(**context_params) }
   let(:external_resource) { described_class.new(params, context) }
-  let(:params) { { component: 'gitlab.com/acme/components/my-component@1.0.0' } }
+  let(:params) { { component: 'gitlab.com/acme/components/my-component@1.0' } }
   let(:fetch_service) { instance_double(::Ci::Components::FetchService) }
+  let(:response) { ServiceResponse.error(message: 'some error message') }
 
   let(:context_params) do
     {
       project: context_project,
-      sha: 'context_sha',
+      sha: '12345',
       user: user,
       variables: project_variables
     }
-  end
-
-  let(:content) do
-    <<~COMPONENT
-    job:
-      script: echo
-    COMPONENT
-  end
-
-  let(:response) do
-    ServiceResponse.success(payload: {
-      content: content,
-      path: 'templates/my_component.yml',
-      project: project,
-      sha: 'my_component_sha',
-      name: 'my_component'
-    })
   end
 
   before do
@@ -105,6 +89,22 @@ RSpec.describe Gitlab::Ci::Config::External::File::Component, feature_category: 
       end
 
       context 'when component is found' do
+        let(:content) do
+          <<~COMPONENT
+          job:
+            script: echo
+          COMPONENT
+        end
+
+        let(:response) do
+          ServiceResponse.success(payload: {
+            content: content,
+            path: 'templates/component.yml',
+            project: project,
+            sha: '12345'
+          })
+        end
+
         it 'is valid' do
           expect(subject).to be_truthy
           expect(external_resource.content).to eq(content)
@@ -124,6 +124,22 @@ RSpec.describe Gitlab::Ci::Config::External::File::Component, feature_category: 
 
   describe '#content' do
     context 'when component is valid' do
+      let(:content) do
+        <<~COMPONENT
+        job:
+        script: echo
+        COMPONENT
+      end
+
+      let(:response) do
+        ServiceResponse.success(payload: {
+          content: content,
+          path: 'templates/component.yml',
+          project: project,
+          sha: '12345'
+        })
+      end
+
       it 'tracks the event' do
         expect(::Gitlab::UsageDataCounters::HLLRedisCounter).to receive(:track_event).with('cicd_component_usage',
           values: external_resource.context.user.id)
@@ -143,9 +159,7 @@ RSpec.describe Gitlab::Ci::Config::External::File::Component, feature_category: 
     end
 
     context 'when component is invalid' do
-      let(:response) do
-        ServiceResponse.error(message: 'Content not found')
-      end
+      let(:content) { 'the-content' }
 
       it 'does not track the event' do
         expect(::Gitlab::UsageDataCounters::HLLRedisCounter).not_to receive(:track_event)
@@ -158,31 +172,34 @@ RSpec.describe Gitlab::Ci::Config::External::File::Component, feature_category: 
   describe '#metadata' do
     subject(:metadata) { external_resource.metadata }
 
+    let(:response) do
+      ServiceResponse.success(payload: { path: 'my-component/template.yml', project: project, sha: '12345' })
+    end
+
     it 'returns the metadata' do
       is_expected.to include(
         context_project: context_project.full_path,
         context_sha: context.sha,
         type: :component,
-        location: 'gitlab.com/acme/components/my-component@1.0.0',
-        blob: a_string_ending_with("#{project.full_path}/-/blob/my_component_sha/templates/my_component.yml"),
+        location: 'gitlab.com/acme/components/my-component@1.0',
+        blob: a_string_ending_with("#{project.full_path}/-/blob/12345/my-component/template.yml"),
         raw: nil,
-        extra: {},
-        component: {
-          project: project,
-          sha: 'my_component_sha',
-          name: 'my_component'
-        }
+        extra: {}
       )
     end
   end
 
   describe '#expand_context' do
+    let(:response) do
+      ServiceResponse.success(payload: { path: 'templates/component.yml', project: project, sha: '12345' })
+    end
+
     subject { external_resource.send(:expand_context_attrs) }
 
     it 'inherits user and variables while changes project and sha' do
       is_expected.to include(
         project: project,
-        sha: 'my_component_sha',
+        sha: '12345',
         user: context.user,
         variables: context.variables)
     end
@@ -190,6 +207,11 @@ RSpec.describe Gitlab::Ci::Config::External::File::Component, feature_category: 
 
   describe '#to_hash' do
     context 'when interpolation is being used' do
+      let(:response) do
+        ServiceResponse.success(payload: { content: content, path: 'templates/component.yml', project: project,
+                                           sha: '12345' })
+      end
+
       let(:content) do
         <<~YAML
           spec:
@@ -208,28 +230,6 @@ RSpec.describe Gitlab::Ci::Config::External::File::Component, feature_category: 
       it 'correctly interpolates the content' do
         expect(external_resource.to_hash).to eq({ deploy: { script: 'deploy production' } })
       end
-    end
-  end
-
-  describe '#load_and_validate_expanded_hash!' do
-    let(:logger) { instance_double(::Gitlab::Ci::Pipeline::Logger, :instrument) }
-
-    let(:context_params) do
-      {
-        project: context_project,
-        sha: 'context_sha',
-        user: user,
-        variables: project_variables,
-        logger: logger
-      }
-    end
-
-    it 'tracks the content load time' do
-      expect(logger).to receive(:instrument).once.ordered.with(:config_component_fetch_content_hash).and_yield
-      expect(logger).to receive(:instrument).once.ordered.with(:config_file_fetch_content_hash).and_yield
-      expect(logger).to receive(:instrument).once.ordered.with(:config_file_expand_content_includes).and_yield
-
-      external_resource.load_and_validate_expanded_hash!
     end
   end
 end

@@ -10,7 +10,6 @@ RSpec.describe 'User adds pages domain', :js, feature_category: :pages do
   let(:user) { create(:user) }
 
   before do
-    stub_feature_flags(new_pages_ui: false)
     allow(Gitlab.config.pages).to receive(:enabled).and_return(true)
 
     project.add_maintainer(user)
@@ -24,7 +23,7 @@ RSpec.describe 'User adds pages domain', :js, feature_category: :pages do
         visit new_project_pages_domain_path(project)
 
         fill_in 'Domain', with: 'my.test.domain.com'
-        click_button 'Create new domain'
+        click_button 'Create New Domain'
 
         expect(page).to have_content('my.test.domain.com')
       end
@@ -33,7 +32,7 @@ RSpec.describe 'User adds pages domain', :js, feature_category: :pages do
     it 'allows to add new domain' do
       visit project_pages_path(project)
 
-      expect(page).to have_content('New domain')
+      expect(page).to have_content('New Domain')
     end
 
     it_behaves_like 'adds new domain'
@@ -58,7 +57,7 @@ RSpec.describe 'User adds pages domain', :js, feature_category: :pages do
 
       it 'does not adds new domain and renders error message' do
         fill_in 'Domain', with: 'my.test.domain.com'
-        click_button 'Create new domain'
+        click_button 'Create New Domain'
 
         expect(page).to have_content('Domain has already been taken')
       end
@@ -81,7 +80,7 @@ RSpec.describe 'User adds pages domain', :js, feature_category: :pages do
 
       fill_in 'Certificate (PEM)', with: certificate_pem
       fill_in 'Key (PEM)', with: certificate_key
-      click_button 'Create new domain'
+      click_button 'Create New Domain'
 
       expect(page).to have_content('my.test.domain.com')
     end
@@ -97,7 +96,7 @@ RSpec.describe 'User adds pages domain', :js, feature_category: :pages do
 
       fill_in 'Certificate (PEM)', with: certificate_pem
       fill_in 'Key (PEM)', with: certificate_key
-      click_button 'Create new domain'
+      click_button 'Create New Domain'
 
       expect(page).to have_content('my.test.domain.com')
     end
@@ -108,18 +107,9 @@ RSpec.describe 'User adds pages domain', :js, feature_category: :pages do
       visit new_project_pages_domain_path(project)
 
       fill_in 'Domain', with: 'my.test.domain.com'
-      click_button 'Create new domain'
+      click_button 'Create New Domain'
 
       expect(page).to have_content('Domain has already been taken')
-    end
-
-    it 'shows warning message if auto ssl is failed' do
-      stub_lets_encrypt_settings
-      create(:pages_domain, project: project, auto_ssl_failed: true)
-
-      visit project_pages_path(project)
-
-      expect(page).to have_content("Something went wrong while obtaining the Let's Encrypt certificate")
     end
 
     describe 'with dns verification enabled' do
@@ -135,14 +125,6 @@ RSpec.describe 'User adds pages domain', :js, feature_category: :pages do
         within('#content-body') { click_link 'Edit' }
         expect(page).to have_field :domain_verification, with: "#{domain.verification_domain} TXT #{domain.keyed_verification_code}"
       end
-
-      it 'shows verification warning if domain is not verified' do
-        create(:pages_domain, :unverified, project: project, domain: 'my.test.domain.com')
-
-        visit project_pages_path(project)
-
-        expect(page).to have_content('my.test.domain.com is not verified')
-      end
     end
 
     describe 'updating the certificate for an existing domain' do
@@ -154,7 +136,7 @@ RSpec.describe 'User adds pages domain', :js, feature_category: :pages do
         visit project_pages_path(project)
 
         within('#content-body') { click_link 'Edit' }
-        click_button 'Save changes'
+        click_button 'Save Changes'
 
         expect(page).to have_content('Domain was updated')
       end
@@ -170,7 +152,7 @@ RSpec.describe 'User adds pages domain', :js, feature_category: :pages do
           within('#content-body') { click_link 'Edit' }
 
           fill_in 'Certificate (PEM)', with: 'invalid data'
-          click_button 'Save changes'
+          click_button 'Save Changes'
 
           expect(page).to have_content('Certificate must be a valid PEM certificate')
           expect(page).to have_content("Key doesn't match the certificate")
@@ -182,7 +164,7 @@ RSpec.describe 'User adds pages domain', :js, feature_category: :pages do
 
         within('#content-body') { click_link 'Edit' }
 
-        accept_gl_confirm(button_text: 'Remove certificate') { find_by_testid('remove-certificate').click }
+        accept_gl_confirm(button_text: 'Remove certificate') { click_link 'Remove' }
 
         expect(page).to have_field('Certificate (PEM)', with: '')
         expect(page).to have_field('Key (PEM)', with: '')

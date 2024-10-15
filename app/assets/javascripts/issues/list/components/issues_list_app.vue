@@ -6,6 +6,8 @@ import {
   GlDisclosureDropdownGroup,
   GlFilteredSearchToken,
   GlTooltipDirective,
+  GlDrawer,
+  GlLink,
 } from '@gitlab/ui';
 
 import produce from 'immer';
@@ -16,20 +18,6 @@ import IssueCardStatistics from 'ee_else_ce/issues/list/components/issue_card_st
 import IssueCardTimeInfo from 'ee_else_ce/issues/list/components/issue_card_time_info.vue';
 import getIssuesQuery from 'ee_else_ce/issues/list/queries/get_issues.query.graphql';
 import getIssuesCountsQuery from 'ee_else_ce/issues/list/queries/get_issues_counts.query.graphql';
-import {
-  convertToApiParams,
-  convertToSearchQuery,
-  convertToUrlParams,
-  deriveSortKey,
-  getDefaultWorkItemTypes,
-  getFilterTokens,
-  getInitialPageParams,
-  getSortOptions,
-  getTypeTokenOptions,
-  groupMultiSelectFilterTokens,
-  mapWorkItemWidgetsToIssuableFields,
-  updateUpvotesCount,
-} from 'ee_else_ce/issues/list/utils';
 import LocalStorageSync from '~/vue_shared/components/local_storage_sync.vue';
 import { createAlert, VARIANT_INFO } from '~/alert';
 import { TYPENAME_USER } from '~/graphql_shared/constants';
@@ -42,21 +30,15 @@ import {
   STATUS_OPEN,
   WORKSPACE_GROUP,
   WORKSPACE_PROJECT,
-  TYPE_ISSUE,
 } from '~/issues/constants';
 import axios from '~/lib/utils/axios_utils';
 import { fetchPolicies } from '~/lib/graphql';
 import { isPositiveInteger } from '~/lib/utils/number_utils';
 import { scrollUp } from '~/lib/utils/scroll_utils';
-import {
-  getParameterByName,
-  joinPaths,
-  removeParams,
-  updateHistory,
-} from '~/lib/utils/url_utility';
-import { __ } from '~/locale';
+import { getParameterByName, joinPaths } from '~/lib/utils/url_utility';
 import {
   OPERATORS_IS,
+  OPERATORS_IS_NOT,
   OPERATORS_IS_NOT_OR,
   OPERATORS_AFTER_BEFORE,
   TOKEN_TITLE_ASSIGNEE,
@@ -90,14 +72,13 @@ import IssuableList from '~/vue_shared/issuable/list/components/issuable_list_ro
 import { DEFAULT_PAGE_SIZE, issuableListTabs } from '~/vue_shared/issuable/list/constants';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import NewResourceDropdown from '~/vue_shared/components/new_resource_dropdown/new_resource_dropdown.vue';
-import {
-  WORK_ITEM_TYPE_ENUM_OBJECTIVE,
-  DETAIL_VIEW_QUERY_PARAM_NAME,
-} from '~/work_items/constants';
-import WorkItemDrawer from '~/work_items/components/work_item_drawer.vue';
-import { makeDrawerUrlParam } from '~/work_items/utils';
+import WorkItemDetail from '~/work_items/components/work_item_detail.vue';
+import deleteWorkItemMutation from '~/work_items/graphql/delete_work_item.mutation.graphql';
+import { WORK_ITEM_TYPE_ENUM_OBJECTIVE } from '~/work_items/constants';
 import {
   CREATED_DESC,
+  defaultTypeTokenOptions,
+  defaultWorkItemTypes,
   i18n,
   ISSUE_REFERENCE,
   ISSUES_GRID_VIEW_KEY,
@@ -118,6 +99,19 @@ import eventHub from '../eventhub';
 import reorderIssuesMutation from '../queries/reorder_issues.mutation.graphql';
 import searchLabelsQuery from '../queries/search_labels.query.graphql';
 import setSortPreferenceMutation from '../queries/set_sort_preference.mutation.graphql';
+import {
+  convertToApiParams,
+  convertToSearchQuery,
+  convertToUrlParams,
+  getFilterTokens,
+  getInitialPageParams,
+  getSortKey,
+  getSortOptions,
+  groupMultiSelectFilterTokens,
+  isSortKey,
+  mapWorkItemWidgetsToIssueFields,
+  updateUpvotesCount,
+} from '../utils';
 import { hasNewIssueDropdown } from '../has_new_issue_dropdown_mixin';
 import EmptyStateWithAnyIssues from './empty_state_with_any_issues.vue';
 import EmptyStateWithoutAnyIssues from './empty_state_without_any_issues.vue';
@@ -138,10 +132,8 @@ const CrmOrganizationToken = () =>
 const DateToken = () => import('~/vue_shared/components/filtered_search_bar/tokens/date_token.vue');
 
 export default {
-  name: 'IssuesListAppCE',
   i18n,
   issuableListTabs,
-  issuableType: TYPE_ISSUE.toUpperCase(),
   ISSUES_VIEW_TYPE_KEY,
   ISSUES_GRID_VIEW_KEY,
   ISSUES_LIST_VIEW_KEY,
@@ -153,13 +145,15 @@ export default {
     EmptyStateWithoutAnyIssues,
     GlButton,
     GlButtonGroup,
+    GlDrawer,
     IssuableByEmail,
     IssuableList,
     IssueCardStatistics,
     IssueCardTimeInfo,
     NewResourceDropdown,
     LocalStorageSync,
-    WorkItemDrawer,
+    WorkItemDetail,
+    GlLink,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -169,7 +163,6 @@ export default {
     'autocompleteAwardEmojisPath',
     'calendarPath',
     'canBulkUpdate',
-    'canCreateIssue',
     'canReadCrmContact',
     'canReadCrmOrganization',
     'exportCsvPath',
@@ -180,8 +173,6 @@ export default {
     'hasIssuableHealthStatusFeature',
     'hasIssueDateFilterFeature',
     'hasIssueWeightsFeature',
-    'hasOkrsFeature',
-    'hasQualityManagementFeature',
     'hasScopedLabelsFeature',
     'initialEmail',
     'initialSort',
@@ -197,6 +188,16 @@ export default {
   ],
   props: {
     eeSearchTokens: {
+      type: Array,
+      required: false,
+      default: () => [],
+    },
+    eeTypeTokenOptions: {
+      type: Array,
+      required: false,
+      default: () => [],
+    },
+    eeWorkItemTypes: {
       type: Array,
       required: false,
       default: () => [],
@@ -219,12 +220,12 @@ export default {
       subscribeDropdownOptions: {
         items: [
           {
-            text: __('Subscribe to RSS feed'),
+            text: i18n.rssLabel,
             href: this.rssPath,
             extraAttrs: { 'data-testid': 'subscribe-rss' },
           },
           {
-            text: __('Subscribe to calendar'),
+            text: i18n.calendarLabel,
             href: this.calendarPath,
             extraAttrs: { 'data-testid': 'subscribe-calendar' },
           },
@@ -253,7 +254,6 @@ export default {
         }
         this.pageInfo = data[this.namespace]?.issues.pageInfo ?? {};
         this.exportCsvPathWithQuery = this.getExportCsvPathWithQuery();
-        this.checkDrawerParams();
       },
       error(error) {
         this.issuesError = this.$options.i18n.errorFetchingIssues;
@@ -301,10 +301,13 @@ export default {
       return this.isProject ? WORKSPACE_PROJECT : WORKSPACE_GROUP;
     },
     defaultWorkItemTypes() {
-      return getDefaultWorkItemTypes({
-        hasOkrsFeature: this.hasOkrsFeature,
-        hasQualityManagementFeature: this.hasQualityManagementFeature,
-      });
+      return [...defaultWorkItemTypes, ...this.eeWorkItemTypes];
+    },
+    typeTokenOptions() {
+      return [...defaultTypeTokenOptions, ...this.eeTypeTokenOptions];
+    },
+    hasOrFeature() {
+      return this.glFeatures.orIssuableQueries;
     },
     hasSearch() {
       return Boolean(
@@ -327,7 +330,7 @@ export default {
       return this.isProject && this.isSignedIn;
     },
     showIssuableByEmail() {
-      return this.initialEmail && this.canCreateIssue;
+      return this.initialEmail && this.isSignedIn;
     },
     showNewIssueDropdown() {
       return !this.isProject && this.hasAnyProjects;
@@ -377,12 +380,12 @@ export default {
           token: UserToken,
           dataType: 'user',
           defaultUsers: [],
-          operators: OPERATORS_IS_NOT_OR,
+          operators: this.hasOrFeature ? OPERATORS_IS_NOT_OR : OPERATORS_IS_NOT,
           fullPath: this.fullPath,
           isProject: this.isProject,
           recentSuggestionsStorageKey: `${this.fullPath}-issues-recent-tokens-author`,
           preloadedUsers,
-          multiSelect: true,
+          multiSelect: this.glFeatures.groupMultiSelectTokens,
         },
         {
           type: TOKEN_TYPE_ASSIGNEE,
@@ -390,17 +393,17 @@ export default {
           icon: 'user',
           token: UserToken,
           dataType: 'user',
-          operators: OPERATORS_IS_NOT_OR,
+          operators: this.hasOrFeature ? OPERATORS_IS_NOT_OR : OPERATORS_IS_NOT,
           fullPath: this.fullPath,
           isProject: this.isProject,
           recentSuggestionsStorageKey: `${this.fullPath}-issues-recent-tokens-assignee`,
           preloadedUsers,
-          multiSelect: true,
+          multiSelect: this.glFeatures.groupMultiSelectTokens,
         },
         {
           type: TOKEN_TYPE_MILESTONE,
           title: TOKEN_TITLE_MILESTONE,
-          icon: 'milestone',
+          icon: 'clock',
           token: MilestoneToken,
           recentSuggestionsStorageKey: `${this.fullPath}-issues-recent-tokens-milestone`,
           shouldSkipSort: true,
@@ -412,11 +415,10 @@ export default {
           title: TOKEN_TITLE_LABEL,
           icon: 'labels',
           token: LabelToken,
-          operators: OPERATORS_IS_NOT_OR,
+          operators: this.hasOrFeature ? OPERATORS_IS_NOT_OR : OPERATORS_IS_NOT,
           fetchLabels: this.fetchLabels,
           fetchLatestLabels: this.glFeatures.frontendCaching ? this.fetchLatestLabels : null,
           recentSuggestionsStorageKey: `${this.fullPath}-issues-recent-tokens-label`,
-          multiSelect: true,
         },
         {
           type: TOKEN_TYPE_TYPE,
@@ -518,10 +520,10 @@ export default {
       return tokens;
     },
     showPaginationControls() {
-      return !this.isLoading && (this.pageInfo.hasNextPage || this.pageInfo.hasPreviousPage);
+      return this.issues.length > 0 && (this.pageInfo.hasNextPage || this.pageInfo.hasPreviousPage);
     },
-    showPageSizeSelector() {
-      return this.issues.length > 0;
+    showPageSizeControls() {
+      return this.currentTabCount > DEFAULT_PAGE_SIZE;
     },
     sortOptions() {
       return getSortOptions({
@@ -538,20 +540,11 @@ export default {
         [STATUS_ALL]: allIssues?.count,
       };
     },
-    typeTokenOptions() {
-      return getTypeTokenOptions({
-        hasOkrsFeature: this.hasOkrsFeature,
-        hasQualityManagementFeature: this.hasQualityManagementFeature,
-      });
-    },
     currentTabCount() {
       return this.tabCounts[this.state] ?? 0;
     },
     urlParams() {
-      const show = this.activeIssuable
-        ? makeDrawerUrlParam(this.activeIssuable, this.fullPath)
-        : undefined;
-      const base = {
+      return {
         sort: urlSortParams[this.sortKey],
         state: this.state,
         ...this.urlFilterParams,
@@ -560,10 +553,6 @@ export default {
         page_after: this.pageParams.afterCursor ?? undefined,
         page_before: this.pageParams.beforeCursor ?? undefined,
       };
-      if (show) {
-        return { ...base, show };
-      }
-      return base;
     },
     // due to the issues with cache-and-network, we need this hack to check if there is any data for the query in the cache.
     // if we have cached data, we disregard the loading state
@@ -594,11 +583,6 @@ export default {
       if (newValue.fullPath !== oldValue.fullPath) {
         this.updateData(getParameterByName(PARAM_SORT));
       }
-      if (newValue.query.show) {
-        this.checkDrawerParams();
-      } else {
-        this.activeIssuable = null;
-      }
     },
   },
   created() {
@@ -612,7 +596,6 @@ export default {
     eventHub.$off('issuables:toggleBulkEdit', this.toggleBulkEditSidebar);
   },
   methods: {
-    // eslint-disable-next-line max-params
     fetchWithCache(path, cacheName, searchKey, search) {
       if (this.cache[cacheName]) {
         const data = search
@@ -750,7 +733,7 @@ export default {
           });
         })
         .catch((error) => {
-          this.issuesError = __('An error occurred while reordering issues.');
+          this.issuesError = this.$options.i18n.reorderError;
           Sentry.captureException(error);
         });
     },
@@ -797,35 +780,46 @@ export default {
     toggleBulkEditSidebar(showBulkEditSidebar) {
       this.showBulkEditSidebar = showBulkEditSidebar;
     },
-    handlePageSizeChange(pageSize) {
-      this.pageSize = pageSize;
-      this.pageParams = getInitialPageParams(pageSize);
+    handlePageSizeChange(newPageSize) {
+      const pageParam = getParameterByName(PARAM_LAST_PAGE_SIZE) ? 'lastPageSize' : 'firstPageSize';
+      this.pageParams[pageParam] = newPageSize;
+      this.pageSize = newPageSize;
       scrollUp();
 
       this.$router.push({ query: this.urlParams });
     },
-    updateData(sort) {
+    updateData(sortValue) {
       const firstPageSize = getParameterByName(PARAM_FIRST_PAGE_SIZE);
       const lastPageSize = getParameterByName(PARAM_LAST_PAGE_SIZE);
       const state = getParameterByName(PARAM_STATE);
 
-      let sortKey = deriveSortKey({ sort, state });
+      const defaultSortKey = state === STATUS_CLOSED ? UPDATED_DESC : CREATED_DESC;
+      const dashboardSortKey = getSortKey(sortValue);
+      const graphQLSortKey = isSortKey(sortValue?.toUpperCase()) && sortValue.toUpperCase();
+
+      // The initial sort is an old enum value when it is saved on the Haml dashboard issues page.
+      // The initial sort is a GraphQL enum value when it is saved on the Vue group/project issues page.
+      let sortKey = dashboardSortKey || graphQLSortKey || defaultSortKey;
 
       if (this.isIssueRepositioningDisabled && sortKey === RELATIVE_POSITION_ASC) {
         this.showIssueRepositioningMessage();
-        sortKey = state === STATUS_CLOSED ? UPDATED_DESC : CREATED_DESC;
+        sortKey = defaultSortKey;
       }
 
       const tokens = getFilterTokens(window.location.search);
-      this.filterTokens = groupMultiSelectFilterTokens(tokens, this.searchTokens);
+      if (this.glFeatures.groupMultiSelectTokens) {
+        this.filterTokens = groupMultiSelectFilterTokens(tokens, this.searchTokens);
+      } else {
+        this.filterTokens = tokens;
+      }
 
       this.exportCsvPathWithQuery = this.getExportCsvPathWithQuery();
       this.pageParams = getInitialPageParams(
         this.pageSize,
         isPositiveInteger(firstPageSize) ? parseInt(firstPageSize, 10) : undefined,
         isPositiveInteger(lastPageSize) ? parseInt(lastPageSize, 10) : undefined,
-        getParameterByName(PARAM_PAGE_AFTER) ?? undefined,
-        getParameterByName(PARAM_PAGE_BEFORE) ?? undefined,
+        getParameterByName(PARAM_PAGE_AFTER),
+        getParameterByName(PARAM_PAGE_BEFORE),
       );
       this.sortKey = sortKey;
       this.state = state || STATUS_OPEN;
@@ -840,9 +834,7 @@ export default {
       this.viewType = ISSUES_LIST_VIEW_KEY;
     },
     handleSelectIssuable(issuable) {
-      this.activeIssuable = {
-        ...issuable,
-      };
+      this.activeIssuable = issuable;
     },
     updateIssuablesCache(workItem) {
       const client = this.$apollo.provider.clients.defaultClient;
@@ -851,13 +843,9 @@ export default {
         variables: this.queryVariables,
       });
 
-      const activeIssuable = issuesList[this.namespace].issues.nodes.find(
-        (issue) => getIdFromGraphQLId(issue.id) === getIdFromGraphQLId(workItem.id),
+      const activeIssuable = issuesList.project.issues.nodes.find(
+        (issue) => issue.iid === workItem.iid,
       );
-
-      if (!activeIssuable) {
-        return;
-      }
 
       // when we change issuable state, it's moved to a different tab
       // to ensure that we show 20 items of the first page, we need to refetch issuables
@@ -867,12 +855,7 @@ export default {
       }
 
       // handle all other widgets
-      const data = mapWorkItemWidgetsToIssuableFields({
-        list: issuesList,
-        workItem,
-        namespace: this.namespace,
-        type: 'issue',
-      });
+      const data = mapWorkItemWidgetsToIssueFields(issuesList, workItem);
 
       client.writeQuery({ query: getIssuesQuery, variables: this.queryVariables, data });
     },
@@ -881,7 +864,7 @@ export default {
 
       cache.updateQuery({ query: getIssuesQuery, variables: this.queryVariables }, (issuesList) =>
         produce(issuesList, (draftData) => {
-          const activeItem = draftData[this.namespace].issues.nodes.find(
+          const activeItem = draftData.project.issues.nodes.find(
             (issue) => issue.iid === workItemIid,
           );
 
@@ -893,9 +876,23 @@ export default {
       this.$apollo.queries.issues.refetch();
       this.$apollo.queries.issuesCounts.refetch();
     },
-    deleteIssuable() {
-      this.activeIssuable = null;
-      this.refetchIssuables();
+    deleteIssuable({ workItemId }) {
+      this.$apollo
+        .mutate({
+          mutation: deleteWorkItemMutation,
+          variables: { input: { id: workItemId } },
+        })
+        .then(({ data }) => {
+          if (data.workItemDelete.errors?.length) {
+            throw new Error(data.workItemDelete.errors[0]);
+          }
+          this.activeIssuable = null;
+          this.refetchIssuables();
+        })
+        .catch((error) => {
+          this.issuesError = this.$options.i18n.deleteError;
+          Sentry.captureException(error);
+        });
     },
     updateIssuableEmojis(workItem) {
       const client = this.$apollo.provider.clients.defaultClient;
@@ -904,32 +901,9 @@ export default {
         variables: this.queryVariables,
       });
 
-      const data = updateUpvotesCount({ list: issuesList, workItem, namespace: this.namespace });
+      const data = updateUpvotesCount(issuesList, workItem);
 
       client.writeQuery({ query: getIssuesQuery, variables: this.queryVariables, data });
-    },
-    checkDrawerParams() {
-      const queryParam = getParameterByName(DETAIL_VIEW_QUERY_PARAM_NAME);
-
-      if (this.activeIssuable || !queryParam) {
-        return;
-      }
-
-      const params = JSON.parse(atob(queryParam));
-      if (params.id) {
-        const issue = this.issues.find((i) => getIdFromGraphQLId(i.id) === params.id);
-        if (issue) {
-          this.activeIssuable = {
-            ...issue,
-            // we need fullPath here to prevent cache invalidation
-            fullPath: params.full_path,
-          };
-        } else {
-          updateHistory({
-            url: removeParams([DETAIL_VIEW_QUERY_PARAM_NAME]),
-          });
-        }
-      }
     },
   },
 };
@@ -937,24 +911,34 @@ export default {
 
 <template>
   <div>
-    <work-item-drawer
+    <gl-drawer
       v-if="issuesDrawerEnabled"
       :open="isIssuableSelected"
-      :active-item="activeIssuable"
-      :issuable-type="$options.issuableType"
-      click-outside-exclude-selector=".issuable-list"
+      header-height="calc(var(--top-bar-height) + var(--performance-bar-height))"
+      class="gl-w-full gl-sm-w-40p gl-reset-line-height"
       @close="activeIssuable = null"
-      @work-item-updated="updateIssuablesCache"
-      @work-item-emoji-updated="updateIssuableEmojis"
-      @addChild="refetchIssuables"
-      @deleteWorkItemError="issuesError = __('An error occurred while deleting an issuable.')"
-      @workItemDeleted="deleteIssuable"
-      @promotedToObjective="promoteToObjective"
-    />
+    >
+      <template #title>
+        <gl-link :href="activeIssuable.webUrl" class="gl-text-black-normal">{{
+          __('Open full view')
+        }}</gl-link>
+      </template>
+      <template #default>
+        <work-item-detail
+          :key="activeIssuable.iid"
+          :work-item-iid="activeIssuable.iid"
+          class="gl-pt-0!"
+          @work-item-updated="updateIssuablesCache"
+          @work-item-emoji-updated="updateIssuableEmojis"
+          @addChild="refetchIssuables"
+          @deleteWorkItem="deleteIssuable"
+          @promotedToObjective="promoteToObjective"
+        />
+      </template>
+    </gl-drawer>
     <issuable-list
       v-if="hasAnyIssues"
       :namespace="fullPath"
-      :full-path="fullPath"
       recent-searches-storage-key="issues"
       :search-tokens="searchTokens"
       :has-scoped-labels-feature="hasScopedLabelsFeature"
@@ -973,12 +957,12 @@ export default {
       :show-bulk-edit-sidebar="showBulkEditSidebar"
       :show-pagination-controls="showPaginationControls"
       :default-page-size="pageSize"
-      show-filtered-search-friendly-text
       sync-filter-and-sort
       use-keyset-pagination
-      :show-page-size-selector="showPageSizeSelector"
+      :show-page-size-change-controls="showPageSizeControls"
       :has-next-page="pageInfo.hasNextPage"
       :has-previous-page="pageInfo.hasPreviousPage"
+      :show-filtered-search-friendly-text="hasOrFeature"
       :is-grid-view="isGridView"
       :active-issuable="activeIssuable"
       show-work-item-type-icon
@@ -995,78 +979,68 @@ export default {
       @select-issuable="handleSelectIssuable"
     >
       <template #nav-actions>
-        <div class="gl-flex gl-gap-3">
-          <local-storage-sync
-            v-if="gridViewFeatureEnabled"
-            :value="viewType"
-            :storage-key="$options.ISSUES_VIEW_TYPE_KEY"
-            @input="switchViewType"
-          >
-            <gl-button-group>
-              <gl-button
-                :variant="isGridView ? 'default' : 'confirm'"
-                data-testid="list-view-type"
-                @click="switchViewType($options.ISSUES_LIST_VIEW_KEY)"
-              >
-                {{ __('List') }}
-              </gl-button>
-              <gl-button
-                :variant="isGridView ? 'confirm' : 'default'"
-                data-testid="grid-view-type"
-                @click="switchViewType($options.ISSUES_GRID_VIEW_KEY)"
-              >
-                {{ __('Grid') }}
-              </gl-button>
-            </gl-button-group>
-          </local-storage-sync>
-
-          <gl-button
-            v-if="canBulkUpdate"
-            :disabled="isBulkEditButtonDisabled"
-            class="gl-grow"
-            @click="handleBulkUpdateClick"
-          >
-            {{ __('Bulk edit') }}
-          </gl-button>
-          <slot name="new-issuable-button">
+        <local-storage-sync
+          v-if="gridViewFeatureEnabled"
+          :value="viewType"
+          :storage-key="$options.ISSUES_VIEW_TYPE_KEY"
+          @input="switchViewType"
+        >
+          <gl-button-group>
             <gl-button
-              v-if="showNewIssueLink"
-              :href="newIssuePath"
-              variant="confirm"
-              class="gl-grow"
+              :variant="isGridView ? 'default' : 'confirm'"
+              data-testid="list-view-type"
+              @click="switchViewType($options.ISSUES_LIST_VIEW_KEY)"
             >
-              {{ __('New issue') }}
+              {{ $options.i18n.listLabel }}
             </gl-button>
-          </slot>
-          <new-resource-dropdown
-            v-if="showNewIssueDropdown"
-            :query="$options.searchProjectsQuery"
-            :query-variables="newIssueDropdownQueryVariables"
-            :extract-projects="extractProjects"
-            :group-id="groupId"
+            <gl-button
+              :variant="isGridView ? 'confirm' : 'default'"
+              data-testid="grid-view-type"
+              @click="switchViewType($options.ISSUES_GRID_VIEW_KEY)"
+            >
+              {{ $options.i18n.gridLabel }}
+            </gl-button>
+          </gl-button-group>
+        </local-storage-sync>
+
+        <gl-button
+          v-if="canBulkUpdate"
+          :disabled="isBulkEditButtonDisabled"
+          @click="handleBulkUpdateClick"
+        >
+          {{ $options.i18n.editIssues }}
+        </gl-button>
+        <slot name="new-issuable-button">
+          <gl-button v-if="showNewIssueLink" :href="newIssuePath" variant="confirm">
+            {{ $options.i18n.newIssueLabel }}
+          </gl-button>
+        </slot>
+        <new-resource-dropdown
+          v-if="showNewIssueDropdown"
+          :query="$options.searchProjectsQuery"
+          :query-variables="newIssueDropdownQueryVariables"
+          :extract-projects="extractProjects"
+          :group-id="groupId"
+        />
+        <gl-disclosure-dropdown
+          v-gl-tooltip.hover="$options.i18n.actionsLabel"
+          category="tertiary"
+          icon="ellipsis_v"
+          no-caret
+          :toggle-text="$options.i18n.actionsLabel"
+          text-sr-only
+          data-testid="issues-list-more-actions-dropdown"
+        >
+          <csv-import-export-buttons
+            v-if="showCsvButtons"
+            :export-csv-path="exportCsvPathWithQuery"
+            :issuable-count="currentTabCount"
           />
-          <gl-disclosure-dropdown
-            v-gl-tooltip.hover="$options.i18n.actionsLabel"
-            category="tertiary"
-            icon="ellipsis_v"
-            no-caret
-            :toggle-text="$options.i18n.actionsLabel"
-            text-sr-only
-            data-testid="issues-list-more-actions-dropdown"
-            toggle-class="!gl-m-0 gl-h-full"
-            class="!gl-w-7"
-          >
-            <csv-import-export-buttons
-              v-if="showCsvButtons"
-              :export-csv-path="exportCsvPathWithQuery"
-              :issuable-count="currentTabCount"
-            />
-            <gl-disclosure-dropdown-group
-              :bordered="showCsvButtons"
-              :group="subscribeDropdownOptions"
-            />
-          </gl-disclosure-dropdown>
-        </div>
+          <gl-disclosure-dropdown-group
+            :bordered="showCsvButtons"
+            :group="subscribeDropdownOptions"
+          />
+        </gl-disclosure-dropdown>
       </template>
 
       <template #timeframe="{ issuable = {} }">
@@ -1088,10 +1062,6 @@ export default {
       <template #list-body>
         <slot name="list-body"></slot>
       </template>
-
-      <template #title-icons="{ issuable }">
-        <slot name="title-icons" v-bind="{ issuable, apiFilterParams }"></slot>
-      </template>
     </issuable-list>
 
     <empty-state-without-any-issues
@@ -1102,11 +1072,6 @@ export default {
       :show-new-issue-dropdown="showNewIssueDropdown"
     />
 
-    <issuable-by-email
-      v-if="showIssuableByEmail"
-      class="gl-pb-7 gl-pt-5 gl-text-center"
-      data-track-action="click_email_issue_project_issues_empty_list_page"
-      data-track-label="email_issue_project_issues_empty_list"
-    />
+    <issuable-by-email v-if="showIssuableByEmail" class="gl-text-center gl-pt-5 gl-pb-7" />
   </div>
 </template>

@@ -10,6 +10,7 @@ import {
 } from 'helpers/vue_test_utils_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import { createAlert } from '~/alert';
+import { s__ } from '~/locale';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { updateHistory } from '~/lib/utils/url_utility';
 import { upgradeStatusTokenConfig } from 'ee_else_ce/ci/runner/components/search_tokens/upgrade_status_token_config';
@@ -57,6 +58,8 @@ import {
   groupRunnersDataPaginated,
   groupRunnersCountData,
   runnerJobCountData,
+  onlineContactTimeoutSecs,
+  staleTimeoutSecs,
   mockRegistrationToken,
   newRunnerPath,
   emptyPageInfo,
@@ -87,13 +90,13 @@ describe('GroupRunnersApp', () => {
   const findRunnerStats = () => wrapper.findComponent(RunnerStats);
   const findRunnerActionsCell = () => wrapper.findComponent(RunnerActionsCell);
   const findRegistrationDropdown = () => wrapper.findComponent(RegistrationDropdown);
-  const findNewRunnerBtn = () => wrapper.findByText('New group runner');
+  const findNewRunnerBtn = () => wrapper.findByText(s__('Runners|New group runner'));
   const findRunnerTypeTabs = () => wrapper.findComponent(RunnerTypeTabs);
   const findRunnerList = () => wrapper.findComponent(RunnerList);
   const findRunnerListEmptyState = () => wrapper.findComponent(RunnerListEmptyState);
   const findRunnerRow = (id) => extendedWrapper(wrapper.findByTestId(`runner-row-${id}`));
   const findRunnerPagination = () => extendedWrapper(wrapper.findComponent(RunnerPagination));
-  const findRunnerPaginationNext = () => findRunnerPagination().findByText('Next');
+  const findRunnerPaginationNext = () => findRunnerPagination().findByText(s__('Pagination|Next'));
   const findRunnerFilteredSearchBar = () => wrapper.findComponent(RunnerFilteredSearchBar);
   const findRunnerMembershipToggle = () => wrapper.findComponent(RunnerMembershipToggle);
 
@@ -121,6 +124,8 @@ describe('GroupRunnersApp', () => {
       },
       provide: {
         localMutations,
+        onlineContactTimeoutSecs,
+        staleTimeoutSecs,
         ...provide,
       },
       mocks: {
@@ -478,15 +483,10 @@ describe('GroupRunnersApp', () => {
     it('shows the register group runner button', () => {
       createComponent({
         props: {
-          allowRegistrationToken: true,
           registrationToken: mockRegistrationToken,
         },
       });
-      expect(findRegistrationDropdown().props()).toEqual({
-        allowRegistrationToken: true,
-        registrationToken: mockRegistrationToken,
-        type: GROUP_TYPE,
-      });
+      expect(findRegistrationDropdown().exists()).toBe(true);
     });
 
     it('shows the create runner button', () => {
@@ -501,6 +501,15 @@ describe('GroupRunnersApp', () => {
   });
 
   describe('when user has no permission to register group runner', () => {
+    it('does not show the register group runner button', () => {
+      createComponent({
+        props: {
+          registrationToken: null,
+        },
+      });
+      expect(findRegistrationDropdown().exists()).toBe(false);
+    });
+
     it('shows the create runner button', () => {
       createComponent({
         props: {

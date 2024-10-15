@@ -37,9 +37,6 @@ const createComponent = ({
       isEditing: false,
       ...props,
     },
-    stubs: {
-      DuoCodeReviewFeedback: true,
-    },
   });
 };
 
@@ -51,7 +48,7 @@ describe('issue_note_body component', () => {
   });
 
   it('should render the note', () => {
-    expect(wrapper.text()).toBe(note.note);
+    expect(wrapper.find('.note-text').html()).toContain(note.note_html);
   });
 
   it('should render awards list', () => {
@@ -103,7 +100,7 @@ describe('issue_note_body component', () => {
             namespaced: true,
             state: {
               defaultSuggestionCommitMessage:
-                '*** %{branch_name} %{project_path} %{project_name} %{username} %{user_full_name} %{file_paths} %{suggestions_count} %{files_count} %{co_authored_by}',
+                '%{branch_name}%{project_path}%{project_name}%{username}%{user_full_name}%{file_paths}%{suggestions_count}%{files_count}',
             },
             getters: { suggestionCommitMessage },
           },
@@ -135,28 +132,7 @@ describe('issue_note_body component', () => {
     it('passes the correct default placeholder commit message for a suggestion to the suggestions component', () => {
       const commitMessage = wrapper.findComponent(Suggestions).attributes('defaultcommitmessage');
 
-      expect(commitMessage).toBe(
-        '*** branch /path name user user userton abc 1 1 Co-authored-by: ...',
-      );
+      expect(commitMessage).toBe('branch/pathnameuseruser usertonabc11');
     });
-  });
-
-  describe('duo code review feedback', () => {
-    it.each`
-      userType                 | type                | exists   | existsText
-      ${'duo_code_review_bot'} | ${null}             | ${true}  | ${'renders'}
-      ${'duo_code_review_bot'} | ${'DiscussionNote'} | ${true}  | ${'renders'}
-      ${'duo_code_review_bot'} | ${'DiffNote'}       | ${false} | ${'does not render'}
-      ${'human'}               | ${null}             | ${false} | ${'does not render'}
-    `(
-      '$existsText code review feedback component when author type is "$userType" and note type is "$type"',
-      ({ userType, type, exists }) => {
-        wrapper = createComponent({
-          props: { note: { ...note, type, author: { ...note.author, user_type: userType } } },
-        });
-
-        expect(wrapper.findByTestId('code-review-feedback').exists()).toBe(exists);
-      },
-    );
   });
 });

@@ -4,6 +4,14 @@ module Gitlab
   module GithubImport
     class Settings
       OPTIONAL_STAGES = {
+        single_endpoint_issue_events_import: {
+          label: 'Import issue and pull request events',
+          selected: false,
+          details: <<-TEXT.split("\n").map(&:strip).join(' ')
+            For example, opened or closed, renamed, and labeled or unlabeled.
+            Time required to import these events depends on how many issues or pull requests your project has.
+          TEXT
+        },
         single_endpoint_notes_import: {
           label: 'Use alternative comments import method',
           selected: false,
@@ -30,8 +38,13 @@ module Gitlab
         }
       }.freeze
 
-      def self.stages_array(_current_user)
-        OPTIONAL_STAGES.map do |stage_name, data|
+      def self.stages_array(current_user)
+        deprecated_options = %i[single_endpoint_issue_events_import]
+
+        OPTIONAL_STAGES.filter_map do |stage_name, data|
+          next if deprecated_options.include?(stage_name) &&
+            Feature.enabled?(:github_import_extended_events, current_user)
+
           {
             name: stage_name.to_s,
             label: s_(format("GitHubImport|%{text}", text: data[:label])),
@@ -53,7 +66,9 @@ module Gitlab
         import_data = project.build_or_assign_import_data(
           data: {
             optional_stages: optional_stages,
-            timeout_strategy: user_settings[:timeout_strategy]
+            timeout_strategy: user_settings[:timeout_strategy],
+            extended_events: user_settings[:extended_events],
+            prioritize_collaborators: user_settings[:prioritize_collaborators]
           },
           credentials: project.import_data&.credentials
         )
@@ -67,6 +82,14 @@ module Gitlab
 
       def disabled?(stage_name)
         !enabled?(stage_name)
+      end
+
+      def extended_events?
+        !!project.import_data&.data&.dig('extended_events')
+      end
+
+      def prioritize_collaborators?
+        !!project.import_data&.data&.dig('prioritize_collaborators')
       end
 
       private

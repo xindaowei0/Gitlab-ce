@@ -8,9 +8,6 @@ module Ci
 
     delegate :sha, to: :commit
 
-    # Default number of pipelines to return
-    DEFAULT_LIMIT_PIPELINES = 100
-
     def execute(optional_commit_status_params:)
       in_lock(pipeline_lock_key, **pipeline_lock_params) do
         @optional_commit_status_params = optional_commit_status_params
@@ -23,8 +20,9 @@ module Ci
     attr_reader :pipeline, :stage, :commit_status, :optional_commit_status_params
 
     def unsafe_execute
-      result = validate
-      return result if result&.error?
+      return not_found('Commit') if commit.blank?
+      return bad_request('State is required') if params[:state].blank?
+      return not_found('References for commit') if ref.blank?
 
       @pipeline = first_matching_pipeline || create_pipeline
       return forbidden unless ::Ability.allowed?(current_user, :update_pipeline, pipeline)
@@ -38,17 +36,8 @@ module Ci
 
       return bad_request(response.message) if response.error?
 
+      update_merge_request_head_pipeline
       response
-    end
-
-    def validate
-      return not_found('Commit') if commit.blank?
-      return bad_request('State is required') if params[:state].blank?
-      return not_found('References for commit') if ref.blank?
-
-      return unless params[:pipeline_id] && !first_matching_pipeline
-
-      not_found("Pipeline for pipeline_id, sha and ref")
     end
 
     def ref
@@ -63,8 +52,7 @@ module Ci
     strong_memoize_attr :commit
 
     def first_matching_pipeline
-      limit = params[:pipeline_id] ? nil : DEFAULT_LIMIT_PIPELINES
-      pipelines = project.ci_pipelines.newest_first(sha: sha, limit: limit)
+      pipelines = project.ci_pipelines.newest_first(sha: sha)
       pipelines = pipelines.for_ref(params[:ref]) if params[:ref]
       pipelines = pipelines.id_in(params[:pipeline_id]) if params[:pipeline_id]
       pipelines.first
@@ -85,10 +73,6 @@ module Ci
       ).tap do |new_pipeline|
         new_pipeline.ensure_project_iid!
         new_pipeline.save!
-
-        Gitlab::EventStore.publish(
-          Ci::PipelineCreatedEvent.new(data: { pipeline_id: new_pipeline.id })
-        )
       end
     end
 
@@ -120,6 +104,14 @@ module Ci
       ::Ci::Pipelines::AddJobService.new(pipeline).execute!(commit_status) do |job|
         apply_job_state!(job)
       end
+    end
+
+    def update_merge_request_head_pipeline
+      return unless pipeline.latest?
+
+      ::MergeRequest
+        .from_project(project).from_source_branches(ref)
+        .update_all(head_pipeline_id: pipeline.id)
     end
 
     def apply_job_state!(job)

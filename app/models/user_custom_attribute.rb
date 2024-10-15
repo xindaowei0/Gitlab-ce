@@ -9,13 +9,12 @@ class UserCustomAttribute < ApplicationRecord
   scope :by_key, ->(key) { where(key: key) }
   scope :by_user_id, ->(user_id) { where(user_id: user_id) }
   scope :by_updated_at, ->(updated_at) { where(updated_at: updated_at) }
-  scope :arkose_sessions, -> { by_key(ARKOSE_SESSION) }
+  scope :arkose_sessions, -> { by_key('arkose_session') }
   scope :trusted_with_spam, -> { by_key(TRUSTED_BY) }
 
   BLOCKED_BY = 'blocked_by'
   UNBLOCKED_BY = 'unblocked_by'
   ARKOSE_RISK_BAND = 'arkose_risk_band'
-  ARKOSE_SESSION = 'arkose_session'
   AUTO_BANNED_BY_ABUSE_REPORT_ID = 'auto_banned_by_abuse_report_id'
   AUTO_BANNED_BY_SPAM_LOG_ID = 'auto_banned_by_spam_log_id'
   TRUSTED_BY = 'trusted_by'
@@ -59,10 +58,6 @@ class UserCustomAttribute < ApplicationRecord
       return unless spam_log
 
       upsert_custom_attribute(user_id: spam_log.user_id, key: AUTO_BANNED_BY_SPAM_LOG_ID, value: spam_log.id)
-    end
-
-    def set_auto_banned_by(user:, reason:)
-      upsert_custom_attribute(user_id: user.id, key: AUTO_BANNED_BY, value: reason)
     end
 
     def set_trusted_by(user:, trusted_by:)

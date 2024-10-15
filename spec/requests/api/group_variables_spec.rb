@@ -5,6 +5,7 @@ require 'spec_helper'
 RSpec.describe API::GroupVariables, feature_category: :secrets_management do
   let_it_be(:group) { create(:group) }
   let_it_be(:user) { create(:user) }
+  let_it_be(:variable) { create(:ci_group_variable, group: group) }
 
   let(:access_level) {}
 
@@ -47,72 +48,15 @@ RSpec.describe API::GroupVariables, feature_category: :secrets_management do
     context 'authorized user with proper permissions' do
       let(:access_level) { :owner }
 
-      context 'when variable is hidden' do
-        let_it_be(:variable) { create(:ci_group_variable, group: group, hidden: true, masked: true) }
+      it 'returns group variable details' do
+        get api("/groups/#{group.id}/variables/#{variable.key}", user)
 
-        it 'returns group variable details and cuts the value' do
-          get api("/groups/#{group.id}/variables/#{variable.key}", user)
-
-          expect(response).to have_gitlab_http_status(:ok)
-          expect(json_response['value']).to be_nil
-          expect(json_response['protected']).to eq(variable.protected?)
-          expect(json_response['hidden']).to eq(true)
-          expect(json_response['variable_type']).to eq(variable.variable_type)
-          expect(json_response['environment_scope']).to eq(variable.environment_scope)
-          expect(json_response['description']).to be_nil
-        end
-
-        context 'and feature flag `ci_hidden_variables is disabled`' do
-          before do
-            stub_feature_flags(ci_hidden_variables: false)
-          end
-
-          it 'returns group variable details without changes' do
-            get api("/groups/#{group.id}/variables/#{variable.key}", user)
-
-            expect(response).to have_gitlab_http_status(:ok)
-            expect(json_response['value']).to eq(variable.value)
-            expect(json_response['protected']).to eq(variable.protected?)
-            expect(json_response['hidden']).to eq(true)
-            expect(json_response['variable_type']).to eq(variable.variable_type)
-            expect(json_response['environment_scope']).to eq(variable.environment_scope)
-            expect(json_response['description']).to be_nil
-          end
-        end
-      end
-
-      context 'when variable is not hidden' do
-        let_it_be(:variable) { create(:ci_group_variable, group: group) }
-
-        it 'returns group variable details' do
-          get api("/groups/#{group.id}/variables/#{variable.key}", user)
-
-          expect(response).to have_gitlab_http_status(:ok)
-          expect(json_response['value']).to eq(variable.value)
-          expect(json_response['protected']).to eq(variable.protected?)
-          expect(json_response['hidden']).to eq(false)
-          expect(json_response['variable_type']).to eq(variable.variable_type)
-          expect(json_response['environment_scope']).to eq(variable.environment_scope)
-          expect(json_response['description']).to be_nil
-        end
-
-        context 'and feature flag `ci_hidden_variables is disabled`' do
-          before do
-            stub_feature_flags(ci_hidden_variables: false)
-          end
-
-          it 'returns group variable details' do
-            get api("/groups/#{group.id}/variables/#{variable.key}", user)
-
-            expect(response).to have_gitlab_http_status(:ok)
-            expect(json_response['value']).to eq(variable.value)
-            expect(json_response['protected']).to eq(variable.protected?)
-            expect(json_response['hidden']).to eq(false)
-            expect(json_response['variable_type']).to eq(variable.variable_type)
-            expect(json_response['environment_scope']).to eq(variable.environment_scope)
-            expect(json_response['description']).to be_nil
-          end
-        end
+        expect(response).to have_gitlab_http_status(:ok)
+        expect(json_response['value']).to eq(variable.value)
+        expect(json_response['protected']).to eq(variable.protected?)
+        expect(json_response['variable_type']).to eq(variable.variable_type)
+        expect(json_response['environment_scope']).to eq(variable.environment_scope)
+        expect(json_response['description']).to be_nil
       end
 
       it 'responds with 404 Not Found if requesting non-existing variable' do
@@ -124,7 +68,6 @@ RSpec.describe API::GroupVariables, feature_category: :secrets_management do
 
     context 'authorized user with invalid permissions' do
       let(:access_level) { :maintainer }
-      let_it_be(:variable) { create(:ci_group_variable, group: group, hidden: true, masked: true) }
 
       it 'does not return group variable details' do
         get api("/groups/#{group.id}/variables/#{variable.key}", user)
@@ -134,8 +77,6 @@ RSpec.describe API::GroupVariables, feature_category: :secrets_management do
     end
 
     context 'unauthorized user' do
-      let_it_be(:variable) { create(:ci_group_variable, group: group, hidden: true, masked: true) }
-
       it 'does not return group variable details' do
         get api("/groups/#{group.id}/variables/#{variable.key}")
 
@@ -145,8 +86,6 @@ RSpec.describe API::GroupVariables, feature_category: :secrets_management do
   end
 
   describe 'POST /groups/:id/variables' do
-    let_it_be(:variable) { create(:ci_group_variable, group: group) }
-
     context 'authorized user with proper permissions' do
       let(:access_level) { :owner }
 
@@ -160,23 +99,6 @@ RSpec.describe API::GroupVariables, feature_category: :secrets_management do
           expect(json_response['key']).to eq('TEST_VARIABLE_2')
           expect(json_response['value']).to eq('PROTECTED_VALUE_2')
           expect(json_response['protected']).to be_truthy
-          expect(json_response['hidden']).to eq(false)
-          expect(json_response['masked']).to be_truthy
-          expect(json_response['variable_type']).to eq('env_var')
-          expect(json_response['environment_scope']).to eq('*')
-          expect(json_response['raw']).to be_truthy
-        end
-
-        it 'creates variable with masked and hidden' do
-          expect do
-            post api("/groups/#{group.id}/variables", user), params: { key: 'TEST_VARIABLE_2', value: 'PROTECTED_VALUE_2', protected: true, masked_and_hidden: true, raw: true }
-          end.to change { group.variables.count }.by(1)
-
-          expect(response).to have_gitlab_http_status(:created)
-          expect(json_response['key']).to eq('TEST_VARIABLE_2')
-          expect(json_response['value']).to be_nil
-          expect(json_response['protected']).to be_truthy
-          expect(json_response['hidden']).to eq(true)
           expect(json_response['masked']).to be_truthy
           expect(json_response['variable_type']).to eq('env_var')
           expect(json_response['environment_scope']).to eq('*')
@@ -201,7 +123,6 @@ RSpec.describe API::GroupVariables, feature_category: :secrets_management do
           expect(json_response['key']).to eq('TEST_VARIABLE_2')
           expect(json_response['value']).to eq('VALUE_2')
           expect(json_response['protected']).to be_falsey
-          expect(json_response['hidden']).to eq(false)
           expect(json_response['masked']).to be_falsey
           expect(json_response['raw']).to be_falsey
           expect(json_response['variable_type']).to eq('file')
@@ -259,72 +180,50 @@ RSpec.describe API::GroupVariables, feature_category: :secrets_management do
     context 'authorized user with proper permissions' do
       let(:access_level) { :owner }
 
-      context 'when variable is not hidden' do
-        let_it_be(:variable) { create(:ci_group_variable, group: group, hidden: false) }
+      it 'updates variable data' do
+        initial_variable = group.variables.reload.first
+        value_before = initial_variable.value
 
-        it 'updates variable data' do
-          initial_variable = group.variables.reload.first
-          value_before = initial_variable.value
+        put api("/groups/#{group.id}/variables/#{variable.key}", user), params: { variable_type: 'file', value: 'VALUE_1_UP', protected: true, masked: true, raw: true, description: 'updated' }
 
-          put api("/groups/#{group.id}/variables/#{variable.key}", user), params: { variable_type: 'file', value: 'VALUE_1_UP', protected: true, masked: true, raw: true, description: 'updated' }
+        updated_variable = group.variables.reload.first
 
-          updated_variable = group.variables.reload.first
-
-          expect(response).to have_gitlab_http_status(:ok)
-          expect(value_before).to eq(variable.value)
-          expect(updated_variable.value).to eq('VALUE_1_UP')
-          expect(updated_variable).to be_protected
-          expect(json_response['variable_type']).to eq('file')
-          expect(json_response['masked']).to be_truthy
-          expect(json_response['raw']).to be_truthy
-          expect(json_response['description']).to eq('updated')
-        end
-
-        it 'masks the new value when logging' do
-          masked_params = { 'value' => '[FILTERED]', 'protected' => 'true', 'masked' => 'true' }
-
-          expect(::API::API::LOGGER).to receive(:info).with(include(params: include(masked_params)))
-
-          put api("/groups/#{group.id}/variables/#{variable.key}", user),
-            params: { value: 'SENSITIVE', protected: true, masked: true }
-        end
-
-        it 'responds with 404 Not Found if requesting non-existing variable' do
-          put api("/groups/#{group.id}/variables/non_existing_variable", user)
-
-          expect(response).to have_gitlab_http_status(:not_found)
-        end
-
-        it 'responds with 400 if the update fails' do
-          put api("/groups/#{group.id}/variables/#{variable.key}", user), params: { value: 'shrt', masked: true }
-
-          expect(response).to have_gitlab_http_status(:bad_request)
-          expect(variable.reload.masked).to eq(false)
-          expect(json_response['message']).to eq('value' => ['is invalid'])
-        end
+        expect(response).to have_gitlab_http_status(:ok)
+        expect(value_before).to eq(variable.value)
+        expect(updated_variable.value).to eq('VALUE_1_UP')
+        expect(updated_variable).to be_protected
+        expect(json_response['variable_type']).to eq('file')
+        expect(json_response['masked']).to be_truthy
+        expect(json_response['raw']).to be_truthy
+        expect(json_response['description']).to eq('updated')
       end
 
-      context 'when variable is hidden' do
-        let_it_be(:variable) { create(:ci_group_variable, group: group, hidden: true, masked: true) }
+      it 'masks the new value when logging' do
+        masked_params = { 'value' => '[FILTERED]', 'protected' => 'true', 'masked' => 'true' }
 
-        it 'unable to update masked attribute' do
-          put api("/groups/#{group.id}/variables/#{variable.key}", user), params: { variable_type: 'file', value: 'VALUE_1_UP', protected: true, masked: false, raw: true, description: 'updated' }
+        expect(::API::API::LOGGER).to receive(:info).with(include(params: include(masked_params)))
 
-          updated_variable = group.variables.reload.first
+        put api("/groups/#{group.id}/variables/#{variable.key}", user),
+          params: { value: 'SENSITIVE', protected: true, masked: true }
+      end
 
-          expect(response).to have_gitlab_http_status(:bad_request)
+      it 'responds with 404 Not Found if requesting non-existing variable' do
+        put api("/groups/#{group.id}/variables/non_existing_variable", user)
 
-          expected_error_message = 'Updating masked attribute is not allowed on updates for hidden variables.'
+        expect(response).to have_gitlab_http_status(:not_found)
+      end
 
-          expect(json_response['message']['base']).to contain_exactly(expected_error_message)
-          expect(updated_variable).to be_masked
-        end
+      it 'responds with 400 if the update fails' do
+        put api("/groups/#{group.id}/variables/#{variable.key}", user), params: { value: 'shrt', masked: true }
+
+        expect(response).to have_gitlab_http_status(:bad_request)
+        expect(variable.reload.masked).to eq(false)
+        expect(json_response['message']).to eq('value' => ['is invalid'])
       end
     end
 
     context 'authorized user with invalid permissions' do
       let(:access_level) { :maintainer }
-      let_it_be(:variable) { create(:ci_group_variable, group: group) }
 
       it 'does not update variable' do
         put api("/groups/#{group.id}/variables/#{variable.key}", user)
@@ -334,8 +233,6 @@ RSpec.describe API::GroupVariables, feature_category: :secrets_management do
     end
 
     context 'unauthorized user' do
-      let_it_be(:variable) { create(:ci_group_variable, group: group) }
-
       it 'does not update variable' do
         put api("/groups/#{group.id}/variables/#{variable.key}")
 
@@ -345,8 +242,6 @@ RSpec.describe API::GroupVariables, feature_category: :secrets_management do
   end
 
   describe 'DELETE /groups/:id/variables/:key' do
-    let_it_be(:variable) { create(:ci_group_variable, group: group) }
-
     context 'authorized user with proper permissions' do
       let(:access_level) { :owner }
 

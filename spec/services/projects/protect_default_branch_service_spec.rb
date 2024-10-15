@@ -6,18 +6,6 @@ RSpec.describe Projects::ProtectDefaultBranchService, feature_category: :source_
   let(:service) { described_class.new(project) }
   let(:project) { create(:project) }
 
-  let(:allowed_to_push) { Gitlab::Access::MAINTAINER }
-  let(:allowed_to_merge) { Gitlab::Access::MAINTAINER }
-
-  let(:protection_settings) do
-    {
-      allowed_to_push: [{ 'access_level' => allowed_to_push }],
-      allowed_to_merge: [{ 'access_level' => allowed_to_merge }],
-      allow_force_push: false,
-      developer_can_initial_push: false
-    }
-  end
-
   describe '#execute' do
     before do
       allow(service)
@@ -28,7 +16,7 @@ RSpec.describe Projects::ProtectDefaultBranchService, feature_category: :source_
       it 'does nothing' do
         allow(service)
           .to receive(:default_branch)
-                .and_return(nil)
+          .and_return(nil)
 
         service.execute
 
@@ -41,7 +29,7 @@ RSpec.describe Projects::ProtectDefaultBranchService, feature_category: :source_
       it 'protects the default branch' do
         allow(service)
           .to receive(:default_branch)
-                .and_return('master')
+          .and_return('master')
 
         service.execute
 
@@ -55,11 +43,11 @@ RSpec.describe Projects::ProtectDefaultBranchService, feature_category: :source_
     before do
       allow(service)
         .to receive(:default_branch)
-              .and_return('master')
+        .and_return('master')
 
       allow(project)
         .to receive(:change_head)
-              .with('master')
+        .with('master')
 
       allow(service)
         .to receive(:create_protected_branch)
@@ -69,7 +57,7 @@ RSpec.describe Projects::ProtectDefaultBranchService, feature_category: :source_
       before do
         allow(service)
           .to receive(:protect_branch?)
-                .and_return(true)
+          .and_return(true)
 
         allow(service)
           .to receive(:create_protected_branch)
@@ -94,7 +82,7 @@ RSpec.describe Projects::ProtectDefaultBranchService, feature_category: :source_
       before do
         allow(service)
           .to receive(:protect_branch?)
-                .and_return(false)
+          .and_return(false)
       end
 
       it 'changes the HEAD of the project' do
@@ -168,43 +156,33 @@ RSpec.describe Projects::ProtectDefaultBranchService, feature_category: :source_
       params = {
         name: 'master',
         push_access_levels_attributes: [{ access_level: access_level }],
-        merge_access_levels_attributes: [{ access_level: access_level }],
-        code_owner_approval_required: false,
-        allow_force_push: false
+        merge_access_levels_attributes: [{ access_level: access_level }]
       }
 
       allow(project)
         .to receive(:creator)
-              .and_return(creator)
+        .and_return(creator)
 
       allow(ProtectedBranches::CreateService)
         .to receive(:new)
-              .with(project, creator, params)
-              .and_return(create_service)
+        .with(project, creator, params)
+        .and_return(create_service)
 
       allow(service)
         .to receive(:push_access_level)
-              .and_return(access_level)
+        .and_return(access_level)
 
       allow(service)
         .to receive(:merge_access_level)
-              .and_return(access_level)
+        .and_return(access_level)
 
       allow(service)
         .to receive(:default_branch)
-              .and_return('master')
-
-      allow(service)
-        .to receive(:code_owner_approval_required?)
-              .and_return(false)
-
-      allow(service)
-        .to receive(:allow_force_push?)
-              .and_return(false)
+        .and_return('master')
 
       allow(create_service)
         .to receive(:execute)
-              .with(skip_authorization: true)
+        .with(skip_authorization: true)
 
       service.create_protected_branch
 
@@ -217,8 +195,8 @@ RSpec.describe Projects::ProtectDefaultBranchService, feature_category: :source_
     context 'when default branch protection is disabled' do
       it 'returns false' do
         allow(project.namespace)
-          .to receive(:default_branch_protection_settings)
-                .and_return(Gitlab::Access::BranchProtection.protection_none)
+          .to receive(:default_branch_protection)
+          .and_return(Gitlab::Access::PROTECTION_NONE)
 
         expect(service.protect_branch?).to eq(false)
       end
@@ -227,19 +205,19 @@ RSpec.describe Projects::ProtectDefaultBranchService, feature_category: :source_
     context 'when default branch protection is enabled' do
       before do
         allow(project.namespace)
-          .to receive(:default_branch_protection_settings)
-                .and_return(Gitlab::Access::BranchProtection.protected_against_developer_pushes)
+          .to receive(:default_branch_protection)
+          .and_return(Gitlab::Access::PROTECTION_DEV_CAN_MERGE)
 
         allow(service)
           .to receive(:default_branch)
-                .and_return('master')
+          .and_return('master')
       end
 
       it 'returns false if the branch is already protected' do
         allow(ProtectedBranch)
           .to receive(:protected?)
-                .with(project, 'master')
-                .and_return(true)
+          .with(project, 'master')
+          .and_return(true)
 
         expect(service.protect_branch?).to eq(false)
       end
@@ -247,8 +225,8 @@ RSpec.describe Projects::ProtectDefaultBranchService, feature_category: :source_
       it 'returns true if the branch is not yet protected' do
         allow(ProtectedBranch)
           .to receive(:protected?)
-                .with(project, 'master')
-                .and_return(false)
+          .with(project, 'master')
+          .and_return(false)
 
         expect(service.protect_branch?).to eq(true)
       end
@@ -257,8 +235,14 @@ RSpec.describe Projects::ProtectDefaultBranchService, feature_category: :source_
 
   describe '#protected_branch_exists?' do
     let_it_be(:group) { create(:group) }
-    let_it_be_with_reload(:project) { create(:project, :repository, group: group) }
-    let_it_be(:protected_branch) { create(:protected_branch, project: nil, group: group, name: project.default_branch) }
+    let_it_be(:project) { create(:project, group: group) }
+
+    let(:default_branch) { "default-branch" }
+
+    before do
+      allow(project).to receive(:default_branch).and_return(default_branch)
+      create(:protected_branch, project: nil, group: group, name: default_branch)
+    end
 
     context 'when feature flag `group_protected_branches` disabled' do
       before do
@@ -287,7 +271,7 @@ RSpec.describe Projects::ProtectDefaultBranchService, feature_category: :source_
     it 'returns the default branch of the project' do
       allow(project)
         .to receive(:default_branch)
-              .and_return('master')
+        .and_return('master')
 
       expect(service.default_branch).to eq('master')
     end
@@ -297,46 +281,20 @@ RSpec.describe Projects::ProtectDefaultBranchService, feature_category: :source_
     context 'when developers can push' do
       it 'returns the DEVELOPER access level' do
         allow(project.namespace)
-          .to receive(:default_branch_protection_settings)
-                .and_return(Gitlab::Access::BranchProtection.protection_partial)
+          .to receive(:default_branch_protection)
+          .and_return(Gitlab::Access::PROTECTION_DEV_CAN_PUSH)
 
         expect(service.push_access_level).to eq(Gitlab::Access::DEVELOPER)
       end
     end
 
-    context 'when maintainer can push' do
-      let(:allowed_to_push) { Gitlab::Access::MAINTAINER }
-
+    context 'when developers can not push' do
       it 'returns the MAINTAINER access level' do
         allow(project.namespace)
-          .to receive(:default_branch_protection_settings)
-                .and_return(protection_settings)
+          .to receive(:default_branch_protection)
+          .and_return(Gitlab::Access::PROTECTION_DEV_CAN_MERGE)
 
         expect(service.push_access_level).to eq(Gitlab::Access::MAINTAINER)
-      end
-    end
-
-    context 'when no one can push' do
-      let(:allowed_to_push) { Gitlab::Access::NO_ACCESS }
-
-      it 'returns the NO_ACCESS access level' do
-        allow(project.namespace)
-          .to receive(:default_branch_protection_settings)
-                .and_return(protection_settings)
-
-        expect(service.push_access_level).to eq(Gitlab::Access::NO_ACCESS)
-      end
-    end
-
-    context 'when admin can push' do
-      let(:allowed_to_push) { Gitlab::Access::ADMIN }
-
-      it 'returns the ADMIN access level' do
-        allow(project.namespace)
-          .to receive(:default_branch_protection_settings)
-                .and_return(protection_settings)
-
-        expect(service.push_access_level).to eq(Gitlab::Access::ADMIN)
       end
     end
   end
@@ -345,68 +303,21 @@ RSpec.describe Projects::ProtectDefaultBranchService, feature_category: :source_
     context 'when developers can merge' do
       it 'returns the DEVELOPER access level' do
         allow(project.namespace)
-          .to receive(:default_branch_protection_settings)
-                .and_return(Gitlab::Access::BranchProtection.protected_against_developer_pushes)
+          .to receive(:default_branch_protection)
+          .and_return(Gitlab::Access::PROTECTION_DEV_CAN_MERGE)
 
         expect(service.merge_access_level).to eq(Gitlab::Access::DEVELOPER)
       end
     end
 
-    context 'when maintainers can merge' do
+    context 'when developers can not merge' do
       it 'returns the MAINTAINER access level' do
         allow(project.namespace)
-          .to receive(:default_branch_protection_settings)
-                .and_return(Gitlab::Access::BranchProtection.protection_partial)
+          .to receive(:default_branch_protection)
+          .and_return(Gitlab::Access::PROTECTION_DEV_CAN_PUSH)
 
         expect(service.merge_access_level).to eq(Gitlab::Access::MAINTAINER)
       end
-    end
-
-    context 'when no one can merge' do
-      let(:allowed_to_merge) { Gitlab::Access::NO_ACCESS }
-
-      it 'returns the NO_ACCESS access level' do
-        allow(project.namespace)
-          .to receive(:default_branch_protection_settings)
-                .and_return(protection_settings)
-
-        expect(service.merge_access_level).to eq(Gitlab::Access::NO_ACCESS)
-      end
-    end
-
-    context 'when admin can merge' do
-      let(:allowed_to_merge) { Gitlab::Access::ADMIN }
-
-      it 'returns the ADMIN access level' do
-        allow(project.namespace)
-          .to receive(:default_branch_protection_settings)
-                .and_return(protection_settings)
-
-        expect(service.merge_access_level).to eq(Gitlab::Access::ADMIN)
-      end
-    end
-  end
-
-  describe '#allow_force_push?' do
-    before do
-      allow(project.namespace)
-        .to receive(:default_branch_protection_settings)
-              .and_return(Gitlab::Access::BranchProtection.protected_against_developer_pushes)
-    end
-
-    it 'calls allow_force_push? method of Gitlab::Access::DefaultBranchProtection and returns correct value',
-      :aggregate_failures do
-      expect_next_instance_of(Gitlab::Access::DefaultBranchProtection) do |instance|
-        expect(instance).to receive(:allow_force_push?)
-      end
-
-      expect(service.allow_force_push?).to be_falsey
-    end
-  end
-
-  describe '#code_owner_approval_required?' do
-    it 'is falsey' do
-      expect(service.code_owner_approval_required?).to be_falsey
     end
   end
 end

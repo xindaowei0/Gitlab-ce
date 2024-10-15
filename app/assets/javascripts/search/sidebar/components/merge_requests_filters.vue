@@ -1,11 +1,11 @@
 <script>
 // eslint-disable-next-line no-restricted-imports
-import { mapGetters, mapState } from 'vuex';
-import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
+import { mapGetters } from 'vuex';
+import { statusFilterData } from './status_filter/data';
 import StatusFilter from './status_filter/index.vue';
 import FiltersTemplate from './filters_template.vue';
+import { archivedFilterData } from './archived_filter/data';
 import ArchivedFilter from './archived_filter/index.vue';
-import SourceBranchFilter from './source_branch_filter/index.vue';
 
 export default {
   name: 'MergeRequestsFilters',
@@ -13,17 +13,14 @@ export default {
     StatusFilter,
     FiltersTemplate,
     ArchivedFilter,
-    SourceBranchFilter,
   },
-  mixins: [glFeatureFlagsMixin()],
   computed: {
-    ...mapGetters(['hasMissingProjectContext']),
-    ...mapState(['groupInitialJson']),
-    shouldShowSourceBranchFilter() {
-      return (
-        this.glFeatures.searchMrFilterSourceBranch &&
-        (!this.hasMissingProjectContext || this.groupInitialJson?.id)
-      );
+    ...mapGetters(['currentScope']),
+    showArchivedFilter() {
+      return archivedFilterData.scopes.includes(this.currentScope);
+    },
+    showStatusFilter() {
+      return Object.values(statusFilterData.scopes).includes(this.currentScope);
     },
   },
 };
@@ -31,8 +28,7 @@ export default {
 
 <template>
   <filters-template>
-    <status-filter class="gl-mb-5" />
-    <archived-filter v-if="hasMissingProjectContext" class="gl-mb-5" />
-    <source-branch-filter v-if="shouldShowSourceBranchFilter" class="gl-mb-5" />
+    <status-filter v-if="showStatusFilter" class="gl-mb-5" />
+    <archived-filter v-if="showArchivedFilter" class="gl-mb-5" />
   </filters-template>
 </template>
