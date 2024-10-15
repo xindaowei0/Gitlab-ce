@@ -43,7 +43,7 @@ export default {
         <gl-button variant="confirm" category="primary" @click="reload">{{
           $options.i18n.primaryButtonText
         }}</gl-button>
-        <gl-button category="secondary" class="gl-ml-3" data-method="post" :href="signOutPath">
+        <gl-button category="secondary" class="sm:gl-ml-3" data-method="post" :href="signOutPath">
           {{ $options.i18n.secondaryButtonText }}
         </gl-button>
       </template>

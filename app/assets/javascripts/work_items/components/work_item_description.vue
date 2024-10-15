@@ -361,7 +361,7 @@ export default {
               </gl-button>
               <gl-button
                 category="secondary"
-                class="gl-ml-3"
+                class="sm:gl-ml-3"
                 data-testid="cancel"
                 @click="cancelEditing"
                 >{{ s__('WorkItem|Discard changes') }}

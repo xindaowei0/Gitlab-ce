@@ -23,9 +23,9 @@ module Diffs
       text = _("Plain diff")
 
       if commit?
-        link_button_to text, project_commit_path(@project, @commit, format: :diff), class: 'gl-mr-3'
+        link_button_to text, project_commit_path(@project, @commit, format: :diff), class: 'sm:gl-mr-3'
       elsif merge_request?
-        link_button_to text, merge_request_path(@merge_request, format: :diff), class: 'gl-mr-3'
+        link_button_to text, merge_request_path(@merge_request, format: :diff), class: 'sm:gl-mr-3'
       end
     end
 
