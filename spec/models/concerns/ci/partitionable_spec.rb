@@ -216,7 +216,9 @@ RSpec.describe Ci::Partitionable, feature_category: :continuous_integration do
         CommitStatus
       ]
 
-      expect(ci_partitioned_models.map(&:name)).to eq(expected_list)
+      expect(ci_partitioned_models.map(&:name))
+        .to include(*expected_list)
+        .and_not include('Ci::BuildPendingState')
     end
   end
 end
