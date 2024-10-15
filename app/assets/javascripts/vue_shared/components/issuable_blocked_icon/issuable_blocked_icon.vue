@@ -1,10 +1,11 @@
 <script>
-import { GlIcon, GlLink, GlPopover, GlLoadingIcon } from '@gitlab/ui';
+import { GlIcon } from '@gitlab/ui';
 import { TYPENAME_ISSUE, TYPENAME_EPIC } from '~/graphql_shared/constants';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
 import { TYPE_EPIC, TYPE_ISSUE } from '~/issues/constants';
 import { truncate } from '~/lib/utils/text_utility';
 import { __, n__, s__, sprintf } from '~/locale';
+import IssuableRelationshipPopover from './issuable_relationship_popover.vue';
 import { blockingIssuablesQueries } from './constants';
 
 export default {
@@ -25,9 +26,7 @@ export default {
   textTruncateWidth: 80,
   components: {
     GlIcon,
-    GlPopover,
-    GlLink,
-    GlLoadingIcon,
+    IssuableRelationshipPopover,
   },
   props: {
     item: {
@@ -118,11 +117,11 @@ export default {
         },
       );
     },
-    blockIcon() {
-      return this.issuableType === TYPE_ISSUE ? 'entity-blocked' : 'entity-blocked';
+    itemsBlockedByIconId() {
+      return `issuable-blocked-by-icon-${this.uniqueId}}`;
     },
-    glIconId() {
-      return `blocked-icon-${this.uniqueId}`;
+    itemsBlocksIconId() {
+      return `issuable-blocks-icon-${this.uniqueId}`;
     },
     hasMoreIssuables() {
       return this.item.blockedByCount > this.$options.defaultDisplayLimit;
@@ -155,6 +154,26 @@ export default {
         issuableType: this.issuableTypeText,
       });
     },
+    blockedByLabel() {
+      return sprintf(
+        n__(
+          'Boards|%{issuableType} is blocked by 1 item',
+          'Boards|%{issuableType} is blocked by %{itemCount} items',
+          this.item.blockedByCount,
+        ),
+        { itemCount: this.item.blockedByCount, issuableType: this.issuableTypeText },
+      );
+    },
+    blocksLabel() {
+      return sprintf(
+        n__(
+          'Boards|%{issuableType} blocks 1 item',
+          'Boards|%{issuableType} blocks %{itemCount} items',
+          this.item.blockingCount,
+        ),
+        { itemCount: this.item.blockingCount, issuableType: this.issuableTypeText },
+      );
+    },
   },
   methods: {
     handleMouseEnter() {
@@ -164,51 +183,47 @@ export default {
 };
 </script>
 <template>
-  <div class="gl-inline">
-    <gl-icon
-      :id="glIconId"
-      ref="icon"
-      :name="blockIcon"
-      class="issuable-blocked-icon gl-mr-2 gl-cursor-pointer gl-text-red-500"
-      data-testid="issuable-blocked-icon"
-      @mouseenter="handleMouseEnter"
-    />
-    <gl-popover :target="glIconId" placement="top">
-      <template #title
-        ><span data-testid="popover-title">{{ blockedLabel }}</span></template
+  <div class="gl-ml-3 gl-flex gl-gap-3 gl-whitespace-nowrap">
+    <template v-if="item.blockedByCount > 0">
+      <span
+        :id="itemsBlockedByIconId"
+        :aria-label="blockedByLabel"
+        tabIndex="0"
+        class="gl-cursor-pointer gl-text-sm gl-text-secondary"
+        data-testid="issuable-blocked-by-icon"
+        @mouseenter="handleMouseEnter"
       >
-      <template v-if="loading">
-        <gl-loading-icon size="sm" />
-        <p class="gl-mb-0 gl-mt-4">{{ loadingMessage }}</p>
-      </template>
-      <template v-else>
-        <ul class="gl-mb-0 gl-list-none gl-p-0">
-          <li v-for="(issuable, index) in displayedIssuables" :key="issuable.id">
-            <gl-link :href="issuable.webUrl" class="gl-text-sm !gl-text-link">{{
-              issuable.reference
-            }}</gl-link>
-            <p
-              class="!gl-block"
-              :class="{
-                'gl-mb-3': index < displayedIssuables.length - 1,
-                'gl-mb-0': index === displayedIssuables.length - 1,
-              }"
-              data-testid="issuable-title"
-            >
-              {{ issuable.title }}
-            </p>
-          </li>
-        </ul>
-        <div v-if="hasMoreIssuables" class="gl-mt-4">
-          <p class="gl-mb-3" data-testid="hidden-blocking-count">{{ moreIssuablesText }}</p>
-          <gl-link
-            data-testid="view-all-issues"
-            :href="`${item.webUrl}#related-issues`"
-            class="gl-text-sm !gl-text-link"
-            >{{ viewAllIssuablesText }}</gl-link
-          >
-        </div>
-      </template>
-    </gl-popover>
+        <gl-icon
+          name="entity-blocked"
+          class="issuable-blocked-icon gl-cursor-pointer gl-text-sm gl-text-red-500"
+        />
+        {{ item.blockedByCount }}
+      </span>
+      <issuable-relationship-popover
+        :target="itemsBlockedByIconId"
+        :title="s__('Boards|Blocked by')"
+        :linked-issuables="blockingIssuables"
+        :loading="loading"
+        :item-web-url="item.webUrl"
+        :item-type="item.type"
+      />
+    </template>
+
+    <template v-if="item.blockingCount > 0">
+      <span
+        :id="itemsBlocksIconId"
+        :aria-label="blocksLabel"
+        tabIndex="0"
+        class="gl-cursor-pointer gl-text-sm gl-text-secondary"
+        data-testid="issuable-blocks-icon"
+        @mouseenter="handleMouseEnter"
+      >
+        <gl-icon
+          name="entity-blocking"
+          class="issuable-blocked-icon gl-cursor-pointer gl-text-sm gl-text-orange-500"
+        />
+        {{ item.blockingCount }}
+      </span>
+    </template>
   </div>
 </template>

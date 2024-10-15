@@ -235,13 +235,6 @@ export default {
         class="board-card-title gl-mb-0 gl-mt-0 gl-min-w-0 gl-hyphens-auto gl-break-words gl-text-base"
         :class="{ 'gl-mr-6': hasActions }"
       >
-        <issuable-blocked-icon
-          v-if="item.blocked"
-          :item="item"
-          :unique-id="`${item.id}${list.id}`"
-          :issuable-type="issuableType"
-          @blocking-issuables-error="setError"
-        />
         <gl-icon
           v-if="item.confidential"
           v-gl-tooltip
@@ -375,6 +368,13 @@ export default {
           >{{ assigneeCounterLabel }}</span
         >
       </div>
+      <issuable-blocked-icon
+        v-if="item.blocked || item.blockingCount"
+        :item="item"
+        :unique-id="`${item.id}${list.id}`"
+        :issuable-type="issuableType"
+        @blocking-issuables-error="setError"
+      />
     </div>
   </div>
 </template>

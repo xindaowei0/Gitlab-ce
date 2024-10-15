@@ -9330,8 +9330,26 @@ msgstr ""
 msgid "Boards and board lists"
 msgstr ""
 
+msgid "Boards|%{count} more assignees"
+msgstr ""
+
+msgid "Boards|%{issuableType} blocks 1 item"
+msgid_plural "Boards|%{issuableType} blocks %{itemCount} items"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Boards|%{issuableType} is blocked by 1 item"
+msgid_plural "Boards|%{issuableType} is blocked by %{itemCount} items"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "Boards|+ %{displayedIssuablesCount} more %{issuableType}"
 msgid_plural "Boards|+ %{displayedIssuablesCount} more %{issuableType}s"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Boards|+%d more item"
+msgid_plural "Boards|+%d more items"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -9408,6 +9426,9 @@ msgid "Boards|An error occurred while updating the list. Please try again."
 msgstr ""
 
 msgid "Boards|Are you sure you want to delete this board?"
+msgstr ""
+
+msgid "Boards|Blocked by"
 msgstr ""
 
 msgid "Boards|Blocked by %{blockedByCount} %{issuableType}"

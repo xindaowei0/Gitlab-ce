@@ -1,3 +1,6 @@
+#import "~/graphql_shared/fragments/milestone.fragment.graphql"
+#import "~/graphql_shared/fragments/user.fragment.graphql"
+
 query BlockingIssues($id: IssueID!) {
   issuable: issue(id: $id) {
     id
@@ -6,8 +9,29 @@ query BlockingIssues($id: IssueID!) {
         id
         iid
         title
-        reference(full: true)
+        weight
+        dueDate
+        closedAt
+        referencePath: reference(full: true)
         webUrl
+        assignees {
+          nodes {
+            ...User
+          }
+        }
+        milestone {
+          ...MilestoneFragment
+        }
+        iteration {
+          id
+          title
+          startDate
+          dueDate
+          iterationCadence {
+            id
+            title
+          }
+        }
       }
     }
   }
