@@ -467,7 +467,7 @@ class ProjectPresenter < Gitlab::View::Presenter::Delegated
   end
 
   def cicd_missing?
-    current_user && can_current_user_push_code? && !project.has_ci?
+    current_user && can_current_user_push_code? && !project.has_ci? && !project.ci_config_path?
   end
 
   def can_instantiate_cluster?
