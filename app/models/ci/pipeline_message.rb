@@ -6,8 +6,10 @@ module Ci
 
     MAX_CONTENT_LENGTH = 10_000
 
+    belongs_to :project
     belongs_to :pipeline
 
+    validates :project_id, presence: true
     validates :content, presence: true
 
     partitionable scope: :pipeline
