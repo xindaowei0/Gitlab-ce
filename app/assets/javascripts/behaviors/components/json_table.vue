@@ -1,11 +1,13 @@
 <script>
 import { GlTable, GlFormInput } from '@gitlab/ui';
 import { __ } from '~/locale';
+import JsonTableFieldContent from './json_table_field_content.vue';
 
 export default {
   components: {
     GlTable,
     GlFormInput,
+    JsonTableFieldContent,
   },
   props: {
     fields: {
@@ -43,8 +45,14 @@ export default {
           label: field.label,
           sortable: field.sortable || false,
           class: field.class || [],
+          markdown: field.markdown,
         };
       });
+    },
+  },
+  methods: {
+    cellSlot(field) {
+      return `cell(${field.key})`;
     },
   },
 };
@@ -64,6 +72,13 @@ export default {
       show-empty
       class="!gl-mt-0"
     >
+      <template v-for="field in cleanedFields" #[cellSlot(field)]="data">
+        <json-table-field-content
+          :key="field.key"
+          :content="data.value"
+          :is-markdown="field.markdown"
+        />
+      </template>
       <template v-if="caption" #table-caption>
         <small>{{ caption }}</small>
       </template>
