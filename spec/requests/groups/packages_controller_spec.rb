@@ -9,15 +9,6 @@ RSpec.describe Groups::PackagesController, feature_category: :package_registry d
   shared_examples 'having the feature flag "packagesProtectedPackages"' do
     it { is_expected.to have_gitlab_http_status(:ok) }
     it { is_expected.to have_attributes(body: have_pushed_frontend_feature_flags(packagesProtectedPackages: true)) }
-
-    context 'when feature flag "packages_protected_packages" is disabled' do
-      before do
-        stub_feature_flags(packages_protected_packages: false)
-      end
-
-      it { is_expected.to have_gitlab_http_status(:ok) }
-      it { is_expected.to have_attributes(body: have_pushed_frontend_feature_flags(packagesProtectedPackages: false)) }
-    end
   end
 
   describe 'GET #index' do

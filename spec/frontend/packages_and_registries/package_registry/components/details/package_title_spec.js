@@ -269,13 +269,5 @@ describe('PackageTitle', () => {
         expect(findProtectedBadge().exists()).toBe(false);
       });
     });
-
-    describe('when feature flag ":packages_protected_packages" is disabled', () => {
-      it('does not show badge', () => {
-        createComponentForBadgeProtected({ glFeaturesPackagesProtectedPackages: false });
-
-        expect(findProtectedBadge().exists()).toBe(false);
-      });
-    });
   });
 });

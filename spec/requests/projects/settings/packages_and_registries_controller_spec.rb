@@ -27,24 +27,6 @@ RSpec.describe Projects::Settings::PackagesAndRegistriesController, feature_cate
         allow(ContainerRegistry::GitlabApiClient).to receive(:supports_gitlab_api?).and_return(true)
       end
 
-      it 'pushes the feature flag "packages_protected_packages" to the view' do
-        subject
-
-        expect(response.body).to have_pushed_frontend_feature_flags(packagesProtectedPackages: true)
-      end
-
-      context 'when feature flag "packages_protected_packages" is disabled' do
-        before do
-          stub_feature_flags(packages_protected_packages: false)
-        end
-
-        it 'does not push the feature flag "packages_protected_packages" to the view' do
-          subject
-
-          expect(response.body).not_to have_pushed_frontend_feature_flags(packagesProtectedPackages: true)
-        end
-      end
-
       it 'pushes the feature flag "container_registry_protected_containers" to the view' do
         subject
 

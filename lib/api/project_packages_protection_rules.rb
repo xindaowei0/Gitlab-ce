@@ -6,10 +6,6 @@ module API
     helpers ::API::Helpers::PackagesHelpers
 
     after_validation do
-      if Feature.disabled?(:packages_protected_packages, user_project)
-        render_api_error!("'packages_protected_packages' feature flag is disabled", :not_found)
-      end
-
       authenticate!
       authorize_admin_package!
     end

@@ -10,17 +10,6 @@ RSpec.describe Projects::Packages::PackagesController, feature_category: :packag
       is_expected.to have_gitlab_http_status(:ok)
       is_expected.to have_attributes(body: have_pushed_frontend_feature_flags(packagesProtectedPackages: true))
     end
-
-    context 'when feature flag "packages_protected_packages" is disabled' do
-      before do
-        stub_feature_flags(packages_protected_packages: false)
-      end
-
-      it 'does not pushes the feature flag to the view' do
-        is_expected.to have_gitlab_http_status(:ok)
-        is_expected.to have_attributes(body: have_pushed_frontend_feature_flags(packagesProtectedPackages: false))
-      end
-    end
   end
 
   describe 'GET #index' do
