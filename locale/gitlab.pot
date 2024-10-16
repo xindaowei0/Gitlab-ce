@@ -5136,6 +5136,9 @@ msgstr ""
 msgid "AiImpactAnalytics|Value can't be calculated due to insufficient data."
 msgstr ""
 
+msgid "AiPowered|Assign seats"
+msgstr ""
+
 msgid "AiPowered|By turning on self-hosted AI models, you agree to the %{linkStart}GitLab Testing Agreement%{linkEnd}. This action cannot be reversed."
 msgstr ""
 
@@ -5152,6 +5155,9 @@ msgid "AiPowered|Early Access Program banner dismissed. You will not see it agai
 msgstr ""
 
 msgid "AiPowered|Enabling these features is your acceptance of the %{linkStart}GitLab Testing Agreement%{linkEnd}."
+msgstr ""
+
+msgid "AiPowered|End date: %{endDate}"
 msgstr ""
 
 msgid "AiPowered|Enroll in the Early Access Program"
@@ -5178,6 +5184,9 @@ msgstr ""
 msgid "AiPowered|Might result in requests having higher latency."
 msgstr ""
 
+msgid "AiPowered|Monitor, manage, and customize AI features to ensure efficient utilization and alignment."
+msgstr ""
+
 msgid "AiPowered|Never on"
 msgstr ""
 
@@ -5190,6 +5199,9 @@ msgstr ""
 msgid "AiPowered|Participate in the Early Access Program and help make GitLab better"
 msgstr ""
 
+msgid "AiPowered|Purchase seats"
+msgstr ""
+
 msgid "AiPowered|Self-hosted AI models"
 msgstr ""
 
@@ -5197,6 +5209,9 @@ msgid "AiPowered|Setting unavailable"
 msgstr ""
 
 msgid "AiPowered|Specify how code completion requests are sent to the AI gateway."
+msgstr ""
+
+msgid "AiPowered|Start date: %{startDate}"
 msgstr ""
 
 msgid "AiPowered|These features are being developed and might be unstable. %{linkStart}What do experiment and beta mean?%{linkEnd}"
@@ -20827,9 +20842,6 @@ msgstr ""
 msgid "Email the pipeline status to a list of recipients."
 msgstr ""
 
-msgid "Email updates (optional)"
-msgstr ""
-
 msgid "Email:"
 msgstr ""
 
@@ -27556,6 +27568,9 @@ msgstr ""
 msgid "HttpDestinationValidator validates only http external audit event destinations."
 msgstr ""
 
+msgid "I agree that by clicking continue or registering through a third party GitLab may contact me via email and telephone about its product, services and events."
+msgstr ""
+
 msgid "I forgot my password"
 msgstr ""
 
@@ -27572,9 +27587,6 @@ msgid "I want to store my code"
 msgstr ""
 
 msgid "I want to use GitLab CI with my existing repository"
-msgstr ""
-
-msgid "I'd like to receive updates about GitLab via email"
 msgstr ""
 
 msgid "I'm signing up for GitLab because:"
@@ -36448,9 +36460,6 @@ msgstr ""
 msgid "Not adopted"
 msgstr ""
 
-msgid "Not all browsers support WebAuthn. Therefore, we require that you set up a two-factor authentication app first. That way you'll always be able to sign in, even from an unsupported browser."
-msgstr ""
-
 msgid "Not all browsers support WebAuthn. You must save your recovery codes after you first register a two-factor authenticator to be able to sign in, even from an unsupported browser."
 msgstr ""
 
@@ -39804,9 +39813,6 @@ msgid "PhoneVerification|You've reached the maximum number of tries. Wait %{inte
 msgstr ""
 
 msgid "Pick a group or project"
-msgstr ""
-
-msgid "Pick a name"
 msgstr ""
 
 msgid "Pipeline"
@@ -63540,9 +63546,6 @@ msgid "You need git-lfs version %{min_git_lfs_version} (or greater) to continue.
 msgstr ""
 
 msgid "You need permission."
-msgstr ""
-
-msgid "You need to register a two-factor authentication app before you can set up a device."
 msgstr ""
 
 msgid "You need to set terms to be enforced"
