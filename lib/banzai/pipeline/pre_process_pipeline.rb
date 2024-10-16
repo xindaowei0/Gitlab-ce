@@ -6,6 +6,7 @@ module Banzai
       def self.filters
         FilterArray[
           Filter::NormalizeSourceFilter,
+          Filter::IncludeFilter,
           Filter::TruncateSourceFilter,
           Filter::FrontMatterFilter,
         ]
