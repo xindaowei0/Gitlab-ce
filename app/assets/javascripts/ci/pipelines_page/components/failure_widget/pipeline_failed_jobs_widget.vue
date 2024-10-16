@@ -45,6 +45,9 @@ export default {
     bodyClasses() {
       return this.isExpanded ? '' : 'gl-hidden';
     },
+    failedJobsCountLabel() {
+      return `(${this.isMaximumJobLimitReached ? '100+' : this.currentFailedJobsCount})`;
+    },
     iconName() {
       return this.isExpanded ? 'chevron-down' : 'chevron-right';
     },
@@ -91,7 +94,7 @@ export default {
         <span class="gl-font-bold gl-text-secondary">
           {{ $options.i18n.failedJobsLabel }}
         </span>
-        <span> ({{ currentFailedJobsCount }}) </span>
+        <span> {{ failedJobsCountLabel }} </span>
       </gl-button>
     </template>
     <failed-jobs-list

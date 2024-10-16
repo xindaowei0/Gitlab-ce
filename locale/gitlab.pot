@@ -40085,10 +40085,13 @@ msgstr ""
 msgid "PipelineSchedules|Delete pipeline schedule"
 msgstr ""
 
+msgid "PipelineSchedules|Delete scheduled pipeline"
+msgstr ""
+
 msgid "PipelineSchedules|Description"
 msgstr ""
 
-msgid "PipelineSchedules|Edit pipeline schedule"
+msgid "PipelineSchedules|Edit scheduled pipeline"
 msgstr ""
 
 msgid "PipelineSchedules|Explore plan limits"
@@ -40136,7 +40139,7 @@ msgstr ""
 msgid "PipelineSchedules|Provide a short description for this pipeline"
 msgstr ""
 
-msgid "PipelineSchedules|Run pipeline schedule"
+msgid "PipelineSchedules|Run scheduled pipeline"
 msgstr ""
 
 msgid "PipelineSchedules|Runs for a specific branch or tag."
