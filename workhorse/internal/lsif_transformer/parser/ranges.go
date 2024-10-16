@@ -15,16 +15,16 @@ type Ranges struct {
 	Cache      *cache
 }
 
-// RawRange represents a raw range with an ID and start position
+// RawRange represents a raw range with an ID and fullRange
 type RawRange struct {
-	ID   ID    `json:"id"`
-	Data Range `json:"start"`
+	ID        ID        `json:"id"`
+	Start Position `json:"start"`
+	End Position `json:"end"`
 }
 
-// Range represents a range with line and character positions
-type Range struct {
-	Line        int32 `json:"line"`
-	Character   int32 `json:"character"`
+type Position struct {
+	Line      int32 `json:"line"`
+	Character int32 `json:"character"`
 	ResultSetID ID
 }
 
@@ -46,6 +46,8 @@ type Item struct {
 type SerializedRange struct {
 	StartLine      int32                 `json:"start_line"`
 	StartChar      int32                 `json:"start_char"`
+	EndLine      int32                   `json:"end_line"`
+	EndChar      int32                   `json:"end_char"`
 	DefinitionPath string                `json:"definition_path,omitempty"`
 	Hover          json.RawMessage       `json:"hover"`
 	References     []SerializedReference `json:"references,omitempty"`
@@ -63,7 +65,7 @@ func NewRanges() (*Ranges, error) {
 		return nil, err
 	}
 
-	cache, err := newCache("ranges", Range{})
+	cache, err := newCache("ranges", RawRange{})
 	if err != nil {
 		return nil, err
 	}
@@ -110,11 +112,13 @@ func (r *Ranges) Serialize(f io.Writer, rangeIDs []ID, docs map[ID]string) error
 		}
 
 		serializedRange := SerializedRange{
-			StartLine:      entry.Line,
-			StartChar:      entry.Character,
-			DefinitionPath: r.definitionPathFor(docs, entry.ResultSetID),
-			Hover:          r.ResultSet.Hovers.For(entry.ResultSetID),
-			References:     r.References.For(docs, entry.ResultSetID),
+			StartLine:      entry.Start.Line,
+			StartChar:      entry.Start.Character,
+			EndLine:        entry.End.Line,
+			EndChar: 				entry.End.Character,
+			DefinitionPath: r.definitionPathFor(docs, entry.Start.ResultSetID),
+			Hover:          r.ResultSet.Hovers.For(entry.Start.ResultSetID),
+			References:     r.References.For(docs, entry.Start.ResultSetID),
 		}
 		if err := encoder.Encode(serializedRange); err != nil {
 			return err
@@ -164,7 +168,7 @@ func (r *Ranges) addRange(line []byte) error {
 		return err
 	}
 
-	return r.Cache.SetEntry(rg.ID, &rg.Data)
+	return r.Cache.SetEntry(rg.ID, &rg)
 }
 
 func (r *Ranges) addItem(line []byte) error {
@@ -189,14 +193,14 @@ func (r *Ranges) addItem(line []byte) error {
 			break
 		}
 
-		rg.ResultSetID = resultSetRef.ID
+		rg.Start.ResultSetID = resultSetRef.ID
 
 		if err := r.Cache.SetEntry(rangeID, rg); err != nil {
 			return err
 		}
 
 		item := Item{
-			Line:  rg.Line + 1,
+			Line:  rg.Start.Line + 1,
 			DocID: rawItem.DocID,
 		}
 
@@ -219,8 +223,8 @@ func (r *Ranges) addItem(line []byte) error {
 	return nil
 }
 
-func (r *Ranges) getRange(rangeID ID) (*Range, error) {
-	var rg Range
+func (r *Ranges) getRange(rangeID ID) (*RawRange, error) {
+	var rg RawRange
 	if err := r.Cache.Entry(rangeID, &rg); err != nil {
 		return nil, err
 	}
