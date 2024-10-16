@@ -120,26 +120,24 @@ RSpec.describe PersonalAccessToken, feature_category: :system_access do
     end
 
     describe '.last_used_before' do
-      context 'last_used_*' do
-        let_it_be(:date) { DateTime.new(2022, 01, 01) }
-        let_it_be(:token) { create(:personal_access_token, last_used_at: date) }
-        # This token should never occur in the following tests and indicates that filtering was done correctly with it
-        let_it_be(:never_used_token) { create(:personal_access_token) }
+      let_it_be(:date) { DateTime.new(2022, 01, 01) }
+      let_it_be(:token) { create(:personal_access_token, last_used_at: date) }
+      # This token should never occur in the following tests and indicates that filtering was done correctly with it
+      let_it_be(:never_used_token) { create(:personal_access_token) }
 
-        describe '.last_used_before' do
-          it 'returns personal access tokens used before the specified date only' do
-            expect(described_class.last_used_before(date + 1)).to contain_exactly(token)
-          end
+      describe '.last_used_before' do
+        it 'returns personal access tokens used before the specified date only' do
+          expect(described_class.last_used_before(date + 1)).to contain_exactly(token)
         end
+      end
 
-        it 'does not return token that is last_used_at after given date' do
-          expect(described_class.last_used_before(date + 1)).not_to contain_exactly(never_used_token)
-        end
+      it 'does not return token that is last_used_at after given date' do
+        expect(described_class.last_used_before(date + 1)).not_to contain_exactly(never_used_token)
+      end
 
-        describe '.last_used_after' do
-          it 'returns personal access tokens used after the specified date only' do
-            expect(described_class.last_used_after(date - 1)).to contain_exactly(token)
-          end
+      describe '.last_used_after' do
+        it 'returns personal access tokens used after the specified date only' do
+          expect(described_class.last_used_after(date - 1)).to contain_exactly(token)
         end
       end
     end
@@ -188,156 +186,7 @@ RSpec.describe PersonalAccessToken, feature_category: :system_access do
         expect(described_class.for_organization(organization)).to contain_exactly(personal_access_token)
       end
     end
-  end
 
-  describe ".active?" do
-    let(:active_personal_access_token) { build(:personal_access_token) }
-    let(:revoked_personal_access_token) { build(:personal_access_token, :revoked) }
-    let(:expired_personal_access_token) { build(:personal_access_token, :expired) }
-
-    it "returns false if the personal_access_token is revoked" do
-      expect(revoked_personal_access_token).not_to be_active
-    end
-
-    it "returns false if the personal_access_token is expired" do
-      expect(expired_personal_access_token).not_to be_active
-    end
-
-    it "returns true if the personal_access_token is not revoked and not expired" do
-      expect(active_personal_access_token).to be_active
-    end
-  end
-
-  describe 'revoke!' do
-    let(:active_personal_access_token) { create(:personal_access_token) }
-
-    it 'revokes the token' do
-      active_personal_access_token.revoke!
-
-      expect(active_personal_access_token).to be_revoked
-    end
-
-    it 'updates updated_at timestamp', :aggregate_failures do
-      previous_updated_at = active_personal_access_token.updated_at
-
-      timestamp_of_token_revocation = 3.days.from_now.change(usec: 0)
-
-      travel_to(timestamp_of_token_revocation) do
-        active_personal_access_token.revoke!
-      end
-
-      expect(active_personal_access_token.updated_at).not_to eq(previous_updated_at)
-
-      expect(active_personal_access_token.updated_at).to eq(timestamp_of_token_revocation)
-    end
-  end
-
-  context "validations" do
-    let(:personal_access_token) { build(:personal_access_token) }
-
-    it "requires at least one scope" do
-      personal_access_token.scopes = []
-
-      expect(personal_access_token).not_to be_valid
-      expect(personal_access_token.errors[:scopes].first).to eq "can't be blank"
-    end
-
-    it "allows creating a token with API scopes" do
-      personal_access_token.scopes = [:api, :read_user]
-
-      expect(personal_access_token).to be_valid
-    end
-
-    it "allows creating a token with `admin_mode` scope" do
-      personal_access_token.scopes = [:api, :admin_mode]
-
-      expect(personal_access_token).to be_valid
-    end
-
-    context 'when registry is disabled' do
-      before do
-        stub_container_registry_config(enabled: false)
-      end
-
-      it "rejects creating a token with read_registry scope" do
-        personal_access_token.scopes = [:read_registry]
-
-        expect(personal_access_token).not_to be_valid
-        expect(personal_access_token.errors[:scopes].first).to eq "can only contain available scopes"
-      end
-
-      it "allows revoking a token with read_registry scope" do
-        personal_access_token.scopes = [:read_registry]
-
-        personal_access_token.revoke!
-
-        expect(personal_access_token).to be_revoked
-      end
-    end
-
-    context 'when registry is enabled' do
-      before do
-        stub_container_registry_config(enabled: true)
-      end
-
-      it "allows creating a token with read_registry scope" do
-        personal_access_token.scopes = [:read_registry]
-
-        expect(personal_access_token).to be_valid
-      end
-    end
-
-    it "rejects creating a token with unavailable scopes" do
-      personal_access_token.scopes = [:openid, :api]
-
-      expect(personal_access_token).not_to be_valid
-      expect(personal_access_token.errors[:scopes].first).to eq "can only contain available scopes"
-    end
-
-    context 'validates expires_at' do
-      let(:max_expiration_date) { Date.current + described_class::MAX_PERSONAL_ACCESS_TOKEN_LIFETIME_IN_DAYS }
-
-      it "can't be blank" do
-        personal_access_token.expires_at = nil
-
-        expect(personal_access_token).not_to be_valid
-        expect(personal_access_token.errors[:expires_at].first).to eq("can't be blank")
-      end
-
-      context 'when expires_in is less than MAX_PERSONAL_ACCESS_TOKEN_LIFETIME_IN_DAYS days' do
-        it 'is valid' do
-          personal_access_token.expires_at = max_expiration_date - 1.day
-
-          expect(personal_access_token).to be_valid
-        end
-      end
-
-      context 'when expires_in is more than MAX_PERSONAL_ACCESS_TOKEN_LIFETIME_IN_DAYS days', :freeze_time do
-        it 'is invalid' do
-          personal_access_token.expires_at = max_expiration_date + 1.day
-
-          expect(personal_access_token).not_to be_valid
-          expect(personal_access_token.errors.full_messages.to_sentence).to eq(
-            "Expiration date must be before #{max_expiration_date}"
-          )
-        end
-      end
-
-      context 'when application settings does not enforce expiry' do
-        before do
-          stub_application_setting(require_personal_access_token_expiry: false)
-        end
-
-        it 'is valid' do
-          personal_access_token.expires_at = nil
-
-          expect(personal_access_token).to be_valid
-        end
-      end
-    end
-  end
-
-  describe 'scopes' do
     describe '.active' do
       let_it_be(:revoked_token) { create(:personal_access_token, :revoked) }
       let_it_be(:not_revoked_false_token) { create(:personal_access_token, revoked: false) }
@@ -457,6 +306,135 @@ RSpec.describe PersonalAccessToken, feature_category: :system_access do
         end
       end
     end
+
+    describe 'ordering by expires_at' do
+      let_it_be(:earlier_token) { create(:personal_access_token, expires_at: 2.days.ago) }
+      let_it_be(:later_token) { create(:personal_access_token, expires_at: 1.day.ago) }
+
+      describe '.order_expires_at_asc_id_desc' do
+        let_it_be(:earlier_token_2) { create(:personal_access_token, expires_at: 2.days.ago) }
+
+        it 'returns ordered list in combination of expires_at ascending and id descending' do
+          expect(described_class.order_expires_at_asc_id_desc).to eq [earlier_token_2, earlier_token, later_token]
+        end
+      end
+    end
+  end
+
+  describe 'validations' do
+    let(:personal_access_token) { build(:personal_access_token) }
+
+    describe 'name' do
+      it "requires a name" do
+        personal_access_token.name = nil
+
+        expect(personal_access_token).not_to be_valid
+        expect(personal_access_token.errors[:name].first).to eq "can't be blank"
+      end
+    end
+
+    describe 'scopes' do
+      it "requires at least one scope" do
+        personal_access_token.scopes = []
+
+        expect(personal_access_token).not_to be_valid
+        expect(personal_access_token.errors[:scopes].first).to eq "can't be blank"
+      end
+
+      it "allows creating a token with API scopes" do
+        personal_access_token.scopes = [:api, :read_user]
+
+        expect(personal_access_token).to be_valid
+      end
+
+      it "allows creating a token with `admin_mode` scope" do
+        personal_access_token.scopes = [:api, :admin_mode]
+
+        expect(personal_access_token).to be_valid
+      end
+
+      context 'when registry is disabled' do
+        before do
+          stub_container_registry_config(enabled: false)
+        end
+
+        it "rejects creating a token with read_registry scope" do
+          personal_access_token.scopes = [:read_registry]
+
+          expect(personal_access_token).not_to be_valid
+          expect(personal_access_token.errors[:scopes].first).to eq "can only contain available scopes"
+        end
+
+        it "allows revoking a token with read_registry scope" do
+          personal_access_token.scopes = [:read_registry]
+
+          personal_access_token.revoke!
+
+          expect(personal_access_token).to be_revoked
+        end
+      end
+
+      context 'when registry is enabled' do
+        before do
+          stub_container_registry_config(enabled: true)
+        end
+
+        it "allows creating a token with read_registry scope" do
+          personal_access_token.scopes = [:read_registry]
+
+          expect(personal_access_token).to be_valid
+        end
+      end
+
+      it "rejects creating a token with unavailable scopes" do
+        personal_access_token.scopes = [:openid, :api]
+
+        expect(personal_access_token).not_to be_valid
+        expect(personal_access_token.errors[:scopes].first).to eq "can only contain available scopes"
+      end
+    end
+
+    describe 'expires_at' do
+      let(:max_expiration_date) { Date.current + described_class::MAX_PERSONAL_ACCESS_TOKEN_LIFETIME_IN_DAYS }
+
+      it "can't be blank" do
+        personal_access_token.expires_at = nil
+
+        expect(personal_access_token).not_to be_valid
+        expect(personal_access_token.errors[:expires_at].first).to eq("can't be blank")
+      end
+
+      context 'when expires_in is less than MAX_PERSONAL_ACCESS_TOKEN_LIFETIME_IN_DAYS days' do
+        it 'is valid' do
+          personal_access_token.expires_at = max_expiration_date - 1.day
+
+          expect(personal_access_token).to be_valid
+        end
+      end
+
+      context 'when expires_in is more than MAX_PERSONAL_ACCESS_TOKEN_LIFETIME_IN_DAYS days', :freeze_time do
+        it 'is invalid' do
+          personal_access_token.expires_at = max_expiration_date + 1.day
+
+          expect(personal_access_token).not_to be_valid
+          expect(personal_access_token.errors.full_messages.to_sentence).to eq(
+            "Expiration date must be before #{max_expiration_date}"
+          )
+        end
+      end
+
+      context 'when application settings does not enforce expiry' do
+        before do
+          stub_application_setting(require_personal_access_token_expiry: false)
+        end
+
+        it 'is valid' do
+          personal_access_token.expires_at = nil
+
+          expect(personal_access_token).to be_valid
+        end
+      end
+    end
   end
 
   describe '.simple_sorts' do
@@ -465,41 +443,45 @@ RSpec.describe PersonalAccessToken, feature_category: :system_access do
     end
   end
 
-  describe 'ordering by expires_at' do
-    let_it_be(:earlier_token) { create(:personal_access_token, expires_at: 2.days.ago) }
-    let_it_be(:later_token) { create(:personal_access_token, expires_at: 1.day.ago) }
+  describe '#active?' do
+    let(:active_personal_access_token) { build(:personal_access_token) }
+    let(:revoked_personal_access_token) { build(:personal_access_token, :revoked) }
+    let(:expired_personal_access_token) { build(:personal_access_token, :expired) }
 
-    describe '.order_expires_at_asc_id_desc' do
-      let_it_be(:earlier_token_2) { create(:personal_access_token, expires_at: 2.days.ago) }
+    it "returns false if the personal_access_token is revoked" do
+      expect(revoked_personal_access_token).not_to be_active
+    end
 
-      it 'returns ordered list in combination of expires_at ascending and id descending' do
-        expect(described_class.order_expires_at_asc_id_desc).to eq [earlier_token_2, earlier_token, later_token]
-      end
+    it "returns false if the personal_access_token is expired" do
+      expect(expired_personal_access_token).not_to be_active
+    end
+
+    it "returns true if the personal_access_token is not revoked and not expired" do
+      expect(active_personal_access_token).to be_active
     end
   end
 
-  # During the implementation of Admin Mode for API, tokens of
-  # administrators should automatically get the `admin_mode` scope as well
-  # See https://gitlab.com/gitlab-org/gitlab/-/issues/42692
-  describe '`admin_mode scope' do
-    subject { create(:personal_access_token, user: user, scopes: ['api']) }
+  describe '#revoke!' do
+    let(:active_personal_access_token) { create(:personal_access_token) }
 
-    context 'with feature flag enabled' do
-      context 'with administrator user' do
-        let_it_be(:user) { create(:user, :admin) }
+    it 'revokes the token' do
+      active_personal_access_token.revoke!
 
-        it 'does not add `admin_mode` scope before created' do
-          expect(subject.scopes).to contain_exactly('api')
-        end
+      expect(active_personal_access_token).to be_revoked
+    end
+
+    it 'updates updated_at timestamp', :aggregate_failures do
+      previous_updated_at = active_personal_access_token.updated_at
+
+      timestamp_of_token_revocation = 3.days.from_now.change(usec: 0)
+
+      travel_to(timestamp_of_token_revocation) do
+        active_personal_access_token.revoke!
       end
 
-      context 'with normal user' do
-        let_it_be(:user) { create(:user) }
+      expect(active_personal_access_token.updated_at).not_to eq(previous_updated_at)
 
-        it 'does not add `admin_mode` scope before created' do
-          expect(subject.scopes).to contain_exactly('api')
-        end
-      end
+      expect(active_personal_access_token.updated_at).to eq(timestamp_of_token_revocation)
     end
   end
 
