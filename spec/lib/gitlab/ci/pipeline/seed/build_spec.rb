@@ -73,6 +73,14 @@ RSpec.describe Gitlab::Ci::Pipeline::Seed::Build, feature_category: :pipeline_co
         )
       end
 
+      it 'creates tracking event' do
+        expect { subject }.to trigger_internal_events("use_run_keyword_in_cicd_yaml")
+          .with(
+            project: pipeline.project,
+            user: pipeline.user
+          )
+      end
+
       context 'when job:run attribute is not specified' do
         let(:attributes) do
           {

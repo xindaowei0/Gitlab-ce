@@ -6,6 +6,7 @@ module Gitlab
       module Seed
         class Build < Seed::Base
           include Gitlab::Utils::StrongMemoize
+          include Gitlab::InternalEventsTracking
 
           delegate :dig, to: :@seed_attributes
 
@@ -98,6 +99,12 @@ module Gitlab
 
           def build_execution_config_attribute
             return {} unless @execution_config_attribute
+
+            track_internal_event(
+              'use_run_keyword_in_cicd_yaml',
+              project: @pipeline.project,
+              user: @pipeline.user
+            )
 
             execution_config = @context.find_or_build_execution_config(@execution_config_attribute)
             { execution_config: execution_config }
