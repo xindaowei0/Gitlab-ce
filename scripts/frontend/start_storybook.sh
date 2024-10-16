@@ -7,5 +7,6 @@ if ! [[ -d storybook/node_modules ]] ; then
   yarn storybook:install
 fi
 
+./scripts/frontend/download_fixtures.sh
 yarn tailwindcss:build
 yarn --cwd ./storybook start
