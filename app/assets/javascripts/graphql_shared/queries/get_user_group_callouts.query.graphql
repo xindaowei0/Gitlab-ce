@@ -1,0 +1,11 @@
+query getUser {
+  currentUser {
+    id
+    callouts {
+      nodes {
+        group
+        featureName
+      }
+    }
+  }
+}
