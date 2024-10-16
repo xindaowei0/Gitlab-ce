@@ -36,6 +36,14 @@ module QA
             click_element('single-delete-button')
             find_button('Delete').click
           end
+
+          def has_non_zero_counts?
+            within_element('counts') do
+              has_text?(%r{\b[1-9]\d*\s+critical\b}) ||
+                has_text?(%r{\b[1-9]\d*\s+high\b}) ||
+                has_text?(%r{\b[1-9]\d*\s+other\b})
+            end
+          end
         end
       end
     end

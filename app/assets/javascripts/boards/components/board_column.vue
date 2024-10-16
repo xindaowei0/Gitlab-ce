@@ -51,10 +51,6 @@ export default {
       required: false,
       default: false,
     },
-    columnIndex: {
-      type: Number,
-      required: true,
-    },
   },
   data() {
     return {
@@ -130,10 +126,8 @@ export default {
           :list="list"
           :filter-params="filters"
           :show-new-form="showNewForm"
-          :column-index="columnIndex"
           @toggleNewForm="toggleNewForm"
           @setFilters="$emit('setFilters', $event)"
-          @cannot-find-active-item="$emit('cannot-find-active-item')"
         />
       </div>
       <div

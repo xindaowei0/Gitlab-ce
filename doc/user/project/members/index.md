@@ -102,8 +102,9 @@ To add a user to a project:
    seven days before their access expires.
 
    WARNING:
-   Maintainers have full permissions until their role expires, including the ability to
-   extend their own access expiration date.
+   If you give a member the Maintainer role and select an expiration date, that member
+   has full permissions for the time they are in the role. This includes the ability
+   to extend their own time in the Maintainer role.
 
 1. Select **Invite**.
    If you invited the user using their:
@@ -131,9 +132,9 @@ To view users pending promotion:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Manage > Members**.
-1. Select **Role promotions** tab.
+1. Select **Promotions** tab.
 
-If the **Role promotions** tab is not displayed, the project has no pending promotions.
+If the **Promotions** tab is not displayed, the project has no pending promotions.
 
 ## Updating expiration and role
 
@@ -205,8 +206,8 @@ To remove a member from a project:
 
 ## Ensure removed users cannot invite themselves back
 
-Users with the Maintainer or Owner role could exploit a race condition that allows
-them to rejoin groups or projects after an administrator removes them.
+Malicious users with the Maintainer or Owner role could exploit a race condition that allows
+them to invite themselves back to a group or project that a GitLab administrator has removed them from.
 
 To avoid this problem, GitLab administrators can:
 
@@ -274,7 +275,8 @@ Up to ten project Maintainers or Owners are notified.
 Any project Owner or Maintainer can approve or decline the request.
 Project Maintainers cannot approve Owner role access requests.
 
-If a project does not have any direct Owners or Maintainers, the most recently active Owners of the project's parent group receive the notification.
+If a project does not have any direct Owners or Maintainers, the notification is sent to the
+most recently active Owners of the project's parent group.
 
 ### Withdraw an access request to a project
 

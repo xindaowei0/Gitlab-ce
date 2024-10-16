@@ -2651,9 +2651,7 @@ RSpec.describe User, feature_category: :user_profile do
   describe 'needs_new_otp_secret?', :freeze_time do
     let(:user) { create(:user) }
 
-    context 'when no OTP is enabled' do
-      let(:user) { create(:user, :two_factor_via_webauthn) }
-
+    context 'when two-factor is not enabled' do
       it 'returns true if otp_secret_expires_at is nil' do
         expect(user.needs_new_otp_secret?).to eq(true)
       end
@@ -2671,8 +2669,8 @@ RSpec.describe User, feature_category: :user_profile do
       end
     end
 
-    context 'when OTP is enabled' do
-      let(:user) { create(:user, :two_factor_via_otp) }
+    context 'when two-factor is enabled' do
+      let(:user) { create(:user, :two_factor) }
 
       it 'returns false even if ttl is expired' do
         user.otp_secret_expires_at = 10.minutes.ago
@@ -3938,48 +3936,30 @@ RSpec.describe User, feature_category: :user_profile do
           stub_application_setting(allow_project_creation_for_guest_and_below: false)
         end
 
-        context 'with users having various membership access_levels' do
-          [
-            Gitlab::Access::NO_ACCESS,
-            Gitlab::Access::MINIMAL_ACCESS,
-            Gitlab::Access::GUEST
-          ].each do |role|
-            context "when users highest role is #{role}" do
-              it "returns false" do
-                allow(user).to receive(:highest_role).and_return(role)
-                expect(user.can_create_project?).to be_falsey
-              end
-            end
-          end
-
-          [
-            Gitlab::Access::REPORTER,
-            Gitlab::Access::DEVELOPER,
-            Gitlab::Access::MAINTAINER,
-            Gitlab::Access::OWNER,
-            Gitlab::Access::ADMIN
-          ].each do |role|
-            context "when users highest role is #{role}" do
-              it "returns true" do
-                allow(user).to receive(:highest_role).and_return(role)
-                expect(user.can_create_project?).to be_truthy
-              end
+        [
+          Gitlab::Access::NO_ACCESS,
+          Gitlab::Access::MINIMAL_ACCESS,
+          Gitlab::Access::GUEST
+        ].each do |role|
+          context "when users highest role is #{role}" do
+            it "returns false" do
+              allow(user).to receive(:highest_role).and_return(role)
+              expect(user.can_create_project?).to be_falsey
             end
           end
         end
 
-        context 'when user does not have any membership records' do
-          context 'when user is admin', :enable_admin_mode do
-            let(:user) { create(:admin) }
-
+        [
+          Gitlab::Access::REPORTER,
+          Gitlab::Access::DEVELOPER,
+          Gitlab::Access::MAINTAINER,
+          Gitlab::Access::OWNER,
+          Gitlab::Access::ADMIN
+        ].each do |role|
+          context "when users highest role is #{role}" do
             it "returns true" do
+              allow(user).to receive(:highest_role).and_return(role)
               expect(user.can_create_project?).to be_truthy
-            end
-          end
-
-          context 'when user is not admin' do
-            it "returns false" do
-              expect(user.can_create_project?).to be_falsey
             end
           end
         end
@@ -6123,8 +6103,6 @@ RSpec.describe User, feature_category: :user_profile do
   end
 
   describe '#allow_password_authentication_for_web?' do
-    subject(:allow_password_authentication_for_web?) { user.allow_password_authentication_for_web? }
-
     context 'regular user' do
       let(:user) { build(:user) }
 
@@ -6144,13 +6122,9 @@ RSpec.describe User, feature_category: :user_profile do
 
       expect(user.allow_password_authentication_for_web?).to be_falsey
     end
-
-    it_behaves_like 'OmniAuth user password authentication'
   end
 
   describe '#allow_password_authentication_for_git?' do
-    subject(:allow_password_authentication_for_git?) { user.allow_password_authentication_for_git? }
-
     context 'regular user' do
       let(:user) { build(:user) }
 
@@ -6170,8 +6144,6 @@ RSpec.describe User, feature_category: :user_profile do
 
       expect(user.allow_password_authentication_for_git?).to be_falsey
     end
-
-    it_behaves_like 'OmniAuth user password authentication'
   end
 
   describe '#assigned_open_merge_requests_count' do
@@ -7417,40 +7389,35 @@ RSpec.describe User, feature_category: :user_profile do
   describe '#valid_password?' do
     subject(:validate_password) { user.valid_password?(password) }
 
-    let(:password) { user.password }
-
     context 'user with disallowed password' do
       let(:user) { create(:user, :disallowed_password) }
+      let(:password) { user.password }
 
       it { is_expected.to eq(false) }
     end
 
     context 'using a correct password' do
-      context 'with a regular user' do
-        let(:user) { create(:user) }
-        let(:password) { user.password }
+      let(:user) { create(:user) }
+      let(:password) { user.password }
 
-        it { is_expected.to eq(true) }
+      it { is_expected.to eq(true) }
 
-        context 'when password authentication for web is disabled' do
-          before do
-            stub_application_setting(password_authentication_enabled_for_web: false)
-            stub_application_setting(password_authentication_enabled_for_git: true)
-          end
-
-          it { is_expected.to eq(false) }
+      context 'when password authentication is disabled' do
+        before do
+          stub_application_setting(password_authentication_enabled_for_web: false)
+          stub_application_setting(password_authentication_enabled_for_git: false)
         end
 
-        context 'when user with LDAP identity' do
-          before do
-            create(:identity, provider: 'ldapmain', user: user)
-          end
-
-          it { is_expected.to eq(false) }
-        end
+        it { is_expected.to eq(false) }
       end
 
-      it_behaves_like 'OmniAuth user password authentication'
+      context 'when user with LDAP identity' do
+        before do
+          create(:identity, provider: 'ldapmain', user: user)
+        end
+
+        it { is_expected.to eq(false) }
+      end
     end
 
     context 'using a wrong password' do

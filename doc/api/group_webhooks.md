@@ -68,7 +68,6 @@ Example response:
     "wiki_page_events": false,
     "job_events": false,
     "deployment_events": false,
-    "feature_flag_events": false,
     "releases_events": false,
     "subgroup_events": false,
     "emoji_events": false,
@@ -127,7 +126,6 @@ Example response:
   "pipeline_events": true,
   "wiki_page_events": true,
   "deployment_events": true,
-  "feature_flag_events": false,
   "releases_events": true,
   "subgroup_events": true,
   "member_events": true,
@@ -489,7 +487,6 @@ Supported attributes:
 | `pipeline_events`            | boolean        | no       | Trigger hook on pipeline events. |
 | `wiki_page_events`           | boolean        | no       | Trigger hook on wiki page events. |
 | `deployment_events`          | boolean        | no       | Trigger hook on deployment events. |
-| `feature_flag_events`        | boolean        | no       | Trigger hook on feature flag events. |
 | `releases_events`            | boolean        | no       | Trigger hook on release events. |
 | `subgroup_events`            | boolean        | no       | Trigger hook on subgroup events. |
 | `member_events`              | boolean        | no       | Trigger hook on member events. |
@@ -531,7 +528,6 @@ Example response:
   "pipeline_events": true,
   "wiki_page_events": true,
   "deployment_events": true,
-  "feature_flag_events": true,
   "releases_events": true,
   "subgroup_events": true,
   "member_events": true,
@@ -576,7 +572,6 @@ Supported attributes:
 | `pipeline_events`            | boolean        | no       | Trigger hook on pipeline events. |
 | `wiki_page_events`           | boolean        | no       | Trigger hook on wiki page events. |
 | `deployment_events`          | boolean        | no       | Trigger hook on deployment events. |
-| `feature_flag_events`        | boolean        | no       | Trigger hook on feature flag events. |
 | `releases_events`            | boolean        | no       | Trigger hook on release events. |
 | `subgroup_events`            | boolean        | no       | Trigger hook on subgroup events. |
 | `member_events`              | boolean        | no       | Trigger hook on member events. |
@@ -619,7 +614,6 @@ Example response:
   "pipeline_events": true,
   "wiki_page_events": true,
   "deployment_events": true,
-  "feature_flag_events": true,
   "releases_events": true,
   "subgroup_events": true,
   "member_events": true,
@@ -745,55 +739,6 @@ Example request:
 
 ```shell
 curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/3/hooks/1/custom_headers/header_key"
-```
-
-On success, no message is returned.
-
-## Set a URL variable
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/90310) in GitLab 15.2.
-
-```plaintext
-PUT /groups/:id/hooks/:hook_id/url_variables/:key
-```
-
-Supported attributes:
-
-| Attribute | Type              | Required | Description |
-|-----------|-------------------|----------|-------------|
-| `id`      | integer or string | Yes      | The ID or [URL-encoded path of the group](rest/index.md#namespaced-paths). |
-| `hook_id` | integer           | Yes      | The ID of the group hook. |
-| `key`     | string            | Yes      | The key of the URL variable. |
-| `value`   | string            | Yes      | The value of the URL variable. |
-
-Example request:
-
-```shell
-curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/3/hooks/1/url_variables/my_key?value='my_key_value'"
-```
-
-On success, no message is returned.
-
-## Delete a URL variable
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/90310) in GitLab 15.2.
-
-```plaintext
-DELETE /groups/:id/hooks/:hook_id/url_variables/:key
-```
-
-Supported attributes:
-
-| Attribute | Type              | Required | Description |
-|-----------|-------------------|----------|-------------|
-| `id`      | integer or string | Yes      | The ID or [URL-encoded path of the group](rest/index.md#namespaced-paths). |
-| `hook_id` | integer           | Yes      | The ID of the group hook. |
-| `key`     | string            | Yes      | The key of the URL variable. |
-
-Example request:
-
-```shell
-curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/3/hooks/1/url_variables/my_key"
 ```
 
 On success, no message is returned.

@@ -68,7 +68,6 @@ Example response:
   "wiki_page_events": true,
   "deployment_events": true,
   "releases_events": true,
-  "feature_flag_events": true,
   "enable_ssl_verification": true,
   "repository_update_events": false,
   "alert_status": "executable",
@@ -407,7 +406,6 @@ Supported attributes:
 | `confidential_note_events`     | boolean           | No       | Trigger project webhook on confidential note events. |
 | `deployment_events`            | boolean           | No       | Trigger project webhook on deployment events. |
 | `enable_ssl_verification`      | boolean           | No       | Do SSL verification when triggering the webhook. |
-| `feature_flag_events`          | boolean           | No       | Trigger project webhook on feature flag events. |
 | `issues_events`                | boolean           | No       | Trigger project webhook on issues events. |
 | `job_events`                   | boolean           | No       | Trigger project webhook on job events. |
 | `merge_requests_events`        | boolean           | No       | Trigger project webhook on merge requests events. |
@@ -447,7 +445,6 @@ Supported attributes:
 | `confidential_note_events`     | boolean           | No       | Trigger project webhook on confidential note events. |
 | `deployment_events`            | boolean           | No       | Trigger project webhook on deployment events. |
 | `enable_ssl_verification`      | boolean           | No       | Do SSL verification when triggering the hook. |
-| `feature_flag_events`          | boolean           | No       | Trigger project webhook on feature flag events. |
 | `issues_events`                | boolean           | No       | Trigger project webhook on issues events. |
 | `job_events`                   | boolean           | No       | Trigger project webhook on job events. |
 | `merge_requests_events`        | boolean           | No       | Trigger project webhook on merge requests events. |
@@ -551,42 +548,5 @@ Supported attributes:
 | `id`      | integer or string | Yes      | ID or [URL-encoded path of the project](rest/index.md#namespaced-paths). |
 | `hook_id` | integer           | Yes      | ID of the project webhook. |
 | `key`     | string            | Yes      | Key of the custom header. |
-
-On success, this endpoint returns the response code `204 No Content`.
-
-## Set a URL variable
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/90310) in GitLab 15.2.
-
-```plaintext
-PUT /projects/:id/hooks/:hook_id/url_variables/:key
-```
-
-Supported attributes:
-
-| Attribute | Type              | Required | Description |
-|:----------|:------------------|:---------|:------------|
-| `id`      | integer or string | Yes      | ID or [URL-encoded path of the project](rest/index.md#namespaced-paths). |
-| `hook_id` | integer           | Yes      | ID of the project webhook. |
-| `key`     | string            | Yes      | Key of the URL variable. |
-| `value`   | string            | Yes      | Value of the URL variable. |
-
-On success, this endpoint returns the response code `204 No Content`.
-
-## Delete a URL variable
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/90310) in GitLab 15.2.
-
-```plaintext
-DELETE /projects/:id/hooks/:hook_id/url_variables/:key
-```
-
-Supported attributes:
-
-| Attribute | Type              | Required | Description |
-|:----------|:------------------|:---------|:------------|
-| `id`      | integer or string | Yes      | ID or [URL-encoded path of the project](rest/index.md#namespaced-paths). |
-| `hook_id` | integer           | Yes      | ID of the project webhook. |
-| `key`     | string            | Yes      | Key of the URL variable. |
 
 On success, this endpoint returns the response code `204 No Content`.

@@ -1,6 +1,6 @@
 ---
 stage: AI-powered
-group: Duo Workflow
+group: AI Framework
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
@@ -9,7 +9,6 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 DETAILS:
 **Offering:** GitLab.com
 **Status:** Experiment
-**Tier:** Ultimate
 
 > - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/14153) in GitLab 17.4 [with a flag](../../administration/feature_flags.md) named `duo_workflow`. Enabled for GitLab team members only. This feature is an [experiment](../../policy/experiment-beta-support.md).
 
@@ -38,61 +37,28 @@ These are examples of known GitLab Duo Workflow that have successfully executed,
 
 Before you can use GitLab Duo Workflow in VS Code:
 
+1. Enable the feature `duo_workflow` feature flag for yourself.
+   - In Slack, in the `#production` channel, type: `/chatops run feature set --user=myusername duo_workflow true`
+   - Or, post a request in the `#f_duo_workflow` Slack channel.
 1. Install the [GitLab Workflow extension for VS Code](https://marketplace.visualstudio.com/items?itemName=GitLab.gitlab-workflow).
    Minimum version 5.8.0.
 1. In VS Code, [set the Docker socket file path](#install-docker-and-set-the-socket-file-path).
 
 ### Install Docker and set the socket file path
 
-Duo Workflow needs an execution platform where it can execute arbitrary code,
-read and write files, and make API calls to GitLab.
-
-#### Automated setup
-
-Installs Docker, Colima, and sets Docker socket path in VS Code settings.
-You can run the script with the `--dry-run` flag to check the dependencies
-that get installed with the script.
-
-1. Download the [script](https://gitlab.com/-/snippets/3745948).
+1. Download the [script](https://gitlab.com/-/snippets/3745948). This downloads Docker, Colima, pulls workflow generic image and updates VS code settings to update Docker context for Duo Workflow. You will need to [Authenticate with the GitLab container registry](../packages/container_registry/authenticate_with_container_registry.md) to pull the generic workflow image. You can run the script with `--dry-run` flag to know the dependencies that will be installed with the script.
 1. Run the script.
 
    ```shell
-   chmod +x duo_workflow_runtime.sh
-   ./duo_workflow_runtime.sh
-   ```
-
-#### Manual setup
-
-Sets socket path if you have
-[Docker or Docker alternatives](https://handbook.gitlab.com/handbook/tools-and-tips/mac/#docker-desktop)
-installed already.
-
-1. Access VS Code settings:
-   - On Mac: <kbd>Cmd</kbd> + <kbd>,</kbd>
-   - On Windows and Linux: <kbd>Ctrl</kbd> + <kbd>,</kbd>
-1. In the upper-right corner, select the **Open Settings (JSON)** icon.
-1. Ensure the Docker socket settings are configured. If not, add this line to `settings.json` and save:
-
-   - For Rancher Desktop
-
-     ```json
-     "gitlab.duoWorkflow.dockerSocket": "/Users/<username>/.rd/docker.sock"
-     ```
-
-   - For Colima
-
-     ```json
-     "gitlab.duoWorkflow.dockerSocket":
-     "/Users/<username>/.colima/default/docker.sock"
-     ```
+        chmod +x duo_workflow_runtime.sh
+        ./duo_workflow_runtime.sh
+    ```
 
 ## Use GitLab Duo Workflow in VS Code
 
 To use GitLab Duo Workflow:
 
-1. In VS Code, open the GitLab project.
-   - The namespace must have an **Ultimate** subscription.
-   - You must check out the branch for the code you would like to change.
+1. In VS Code, open the GitLab project and check out the branch for the code you would like to change.
 1. Access the Command Palette:
    - On Mac: <kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd>
    - On Windows and Linux: <kbd>Ctrl</kbd> + <kbd>P</kbd>.
@@ -155,7 +121,7 @@ If you encounter issues:
 1. Check that your open project in VS Code corresponds to the GitLab project you want to interact with.
 1. Ensure that you've checked out the branch as well.
 1. Check your Docker and Docker socket configuration:
-   1. Try [manual](#manual-setup) Docker socket configuration.
+   1. Follow the setup instructions again.
    1. If using Colima and encountering issues, try restarting it:
 
       ```shell

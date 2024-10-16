@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "parallel_tests"
 require "etc"
 
 module QA
@@ -25,8 +26,6 @@ module QA
 
           args.push("--", *rspec_args) unless rspec_args.empty?
 
-          Runtime::Logger.debug("Using parallel runner to trigger tests with arguments: '#{args}'")
-
           set_environment!
           perform_global_setup!
 
@@ -42,6 +41,7 @@ module QA
 
         def set_environment!
           ENV.store("NO_KNAPSACK", "true")
+          ENV.store("QA_PARALLEL_RUN", "true")
 
           return if ENV["QA_GITLAB_URL"].present?
 
