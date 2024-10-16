@@ -15,10 +15,13 @@
           - c.with_label do
             = _("Delete source branch when merge request is accepted.")
 
+    / # TODO: Do we need to check if SquashOption is applicable here?
     - if !project.squash_never?
       .form-check.gl-pl-0
+        / # TODO: and here
         - if project.squash_always?
           = hidden_field_tag 'merge_request[squash]', '1', id: nil
+          / # TODO: and here
           = render Pajamas::CheckboxTagComponent.new(name: 'merge_request[squash]', checked: project.squash_enabled_by_default?, value: '1', checkbox_options: { class: 'js-form-update', disabled: true }) do |c|
             - c.with_label do
               = _("Squash commits when merge request is accepted.")
@@ -27,6 +30,7 @@
               = _('Required in this project.')
         - else
           = hidden_field_tag 'merge_request[squash]', '0', id: nil
+          / # TODO: and here
           = render Pajamas::CheckboxTagComponent.new(name: 'merge_request[squash]', checked: issuable_squash_option?(issuable, project), value: '1', checkbox_options: { class: 'js-form-update' }) do |c|
             - c.with_label do
               = _("Squash commits when merge request is accepted.")

@@ -38,6 +38,7 @@ module MergeRequests
       false
     end
 
+    # TODO: Check squash option
     def squash_forbidden?
       target_project.squash_never?
     end

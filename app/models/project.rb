@@ -509,6 +509,8 @@ class Project < ApplicationRecord
   has_one :ci_project_mirror, class_name: 'Ci::ProjectMirror'
   has_many :sync_events, class_name: 'Projects::SyncEvent'
 
+  has_many :squash_options
+
   has_one :build_artifacts_size_refresh, class_name: 'Projects::BuildArtifactsSizeRefresh'
 
   accepts_nested_attributes_for :variables, allow_destroy: true

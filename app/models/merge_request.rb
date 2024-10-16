@@ -1656,8 +1656,9 @@ class MergeRequest < ApplicationRecord
   end
 
   def squash_on_merge?
-    return true if target_project.squash_always?
-    return false if target_project.squash_never?
+    squash_setting = squash_option || target_project
+    return true if squash_setting.squash_always?
+    return false if squash_setting.squash_never?
 
     squash?
   end
@@ -2353,8 +2354,29 @@ class MergeRequest < ApplicationRecord
   end
 
   def missing_required_squash?
-    !squash && target_project.squash_always?
+    return false if squash
+    return target_project.squash_always? if squash_option.blank?
+
+    squash_option.squash_always?
   end
+
+  def squash_option
+    # TODO: Refactor this
+    for_all_protected_branches = target_project.squash_options.for_all_protected_branches.take
+    protected_branches = if for_all_protected_branches.present?
+                           target_project.all_protected_branches
+                         else
+                           target_project.all_protected_branches.joins(:squash_option)
+                         end
+
+    return unless protected_branches.present?
+
+    # TODO: How should we handle multiple matches?
+    matching_branch = ProtectedBranch.matching(target_branch, protected_refs: protected_branches).first
+
+    matching_branch.squash_option || for_all_protected_branches
+  end
+  strong_memoize_attr :squash_option
 
   def current_patch_id_sha
     merge_request_diff.get_patch_id_sha

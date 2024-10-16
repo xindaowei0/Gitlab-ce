@@ -1,0 +1,11 @@
+---
+table_name: squash_options
+classes:
+- SquashOption
+- SquashOptions
+feature_categories:
+- todo
+description: TODO
+introduced_by_url: TODO
+milestone: '17.5'
+gitlab_schema: gitlab_main
