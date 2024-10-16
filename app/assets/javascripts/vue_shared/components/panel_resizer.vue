@@ -99,7 +99,7 @@ export default {
   <div
     :class="className"
     :style="cursorStyle"
-    class="position-absolute position-top-0 position-bottom-0 drag-handle"
+    class="drag-handle gl-absolute gl-bottom-0 gl-top-0"
     @mousedown="startDrag"
     @dblclick="resetSize"
   ></div>

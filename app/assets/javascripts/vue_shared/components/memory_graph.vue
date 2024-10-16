@@ -32,7 +32,7 @@ export default {
 </script>
 
 <template>
-  <div class="memory-graph-container p-1" :style="{ width: `${width}px` }">
+  <div class="memory-graph-container gl-p-2" :style="{ width: `${width}px` }">
     <gl-sparkline-chart
       :height="height"
       :tooltip-label="__('MB')"

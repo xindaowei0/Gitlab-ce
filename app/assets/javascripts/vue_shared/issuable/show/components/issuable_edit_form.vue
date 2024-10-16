@@ -152,7 +152,7 @@ export default {
         @keydown="handleKeydown($event, 'description')"
       />
     </gl-form-group>
-    <div data-testid="actions" class="col-12 clearfix gl-mb-3 gl-mt-3 gl-flex gl-gap-3 gl-px-0">
+    <div data-testid="actions" class="col-12 gl-mb-3 gl-mt-3 gl-flex gl-gap-3 gl-px-0 gl-clearfix">
       <slot
         name="edit-form-actions"
         :issuable-title="title"

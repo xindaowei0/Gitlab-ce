@@ -253,7 +253,7 @@ export default {
       :class="{ 'pr-sm-8': sidebarStatus }"
     >
       <div
-        class="py-3 py-md-4 gl-flex gl-flex-col gl-items-center gl-justify-between gl-border-b-1 gl-border-b-gray-100 gl-px-1 gl-border-b-solid sm:gl-flex-row"
+        class="gl-flex gl-flex-col gl-items-center gl-justify-between gl-border-b-1 gl-border-b-gray-100 gl-px-1 gl-py-5 gl-border-b-solid sm:gl-flex-row md:gl-py-6"
       >
         <div data-testid="alert-header">
           <gl-badge class="gl-mr-3">
@@ -270,7 +270,7 @@ export default {
         </div>
         <gl-button
           v-if="alert.issue"
-          class="mt-sm-0 align-self-center align-self-sm-baseline alert-details-incident-button gl-mt-3"
+          class="alert-details-incident-button gl-mt-3 gl-self-center sm:gl-mt-0 sm:gl-self-baseline"
           data-testid="viewIncidentBtn"
           :href="incidentPath(alert.issue.iid)"
           category="primary"
@@ -280,7 +280,7 @@ export default {
         </gl-button>
         <gl-button
           v-else
-          class="mt-sm-0 align-self-center align-self-sm-baseline alert-details-incident-button gl-mt-3"
+          class="alert-details-incident-button gl-mt-3 gl-self-center sm:gl-mt-0 sm:gl-self-baseline"
           data-testid="createIncidentBtn"
           :loading="incidentCreationInProgress"
           category="primary"
@@ -293,7 +293,7 @@ export default {
           :aria-label="__('Toggle sidebar')"
           category="primary"
           variant="default"
-          class="d-sm-none toggle-sidebar-mobile-button gl-absolute"
+          class="toggle-sidebar-mobile-button gl-absolute sm:gl-hidden"
           type="button"
           icon="chevron-double-lg-left"
           @click="toggleSidebar"

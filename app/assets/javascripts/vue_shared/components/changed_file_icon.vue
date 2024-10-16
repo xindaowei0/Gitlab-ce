@@ -45,7 +45,7 @@ export default {
       return `${getCommitIconMap(this.file).icon}${suffix}`;
     },
     changedIconClass() {
-      return `${this.changedIcon} float-left gl-block`;
+      return `${this.changedIcon} gl-float-left gl-block`;
     },
     tooltipTitle() {
       if (!this.showTooltip) {
@@ -80,7 +80,7 @@ export default {
   <span
     v-gl-tooltip.right
     :title="tooltipTitle"
-    :class="{ 'ml-auto': isCentered }"
+    :class="{ 'gl-ml-auto': isCentered }"
     class="file-changed-icon gl-inline-block"
   >
     <gl-icon v-if="showIcon" :name="changedIcon" :size="size" :class="changedIconClass" />

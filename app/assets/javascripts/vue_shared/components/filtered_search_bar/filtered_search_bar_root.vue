@@ -379,7 +379,7 @@ export default {
       :show-friendly-text="showFriendlyText"
       :show-search-button="showSearchButton"
       :terms-as-tokens="termsAsTokens"
-      class="flex-grow-1"
+      class="gl-grow"
       @history-item-selected="handleHistoryItemSelected"
       @clear="onClear"
       @clear-history="handleClearHistory"

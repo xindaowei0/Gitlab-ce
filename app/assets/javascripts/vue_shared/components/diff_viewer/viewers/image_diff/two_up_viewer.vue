@@ -35,14 +35,14 @@ export default {
       :file-size="oldSize"
       :render-info="true"
       inner-css-classes="frame deleted"
-      class="wrap w-50"
+      class="wrap gl-w-1/2"
     />
     <image-viewer
       :path="newPath"
       :file-size="newSize"
       :render-info="true"
       :inner-css-classes="['frame', 'added']"
-      class="wrap w-50"
+      class="wrap gl-w-1/2"
     >
       <template #image-overlay="{ renderedWidth, renderedHeight }">
         <slot
