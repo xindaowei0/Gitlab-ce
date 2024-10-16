@@ -101,7 +101,7 @@ To use GitLab Duo Workflow:
    - Merge request ID: In GitLab, the ID is in the merge request URL.
    - Project ID: In GitLab, the ID is on the project overview page. In the upper-right corner, select the vertical ellipsis (**{ellipsis_v}**) to view it.
 
-## Use cURL to run GitLab Duo Workflow against a CI/CD pipeline
+## Use cURL to run GitLab Duo Workflow against a CI/CD pipeline (currently unavailable)
 
 Instead of running GitLab Workflow in VS Code, you can use a cURL command. See
 [the handbook](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/duo_workflow/#with-remote-ci-pipeline-execution) for details.
