@@ -45,6 +45,7 @@ RSpec.describe Server, feature_category: :service_ping do
       end
 
       it 'successfully parses event' do
+        expect(response).to be_present
         expect(response.code).to eq('200')
         expect(events).to contain_exactly(expected_event)
       end
@@ -70,6 +71,7 @@ RSpec.describe Server, feature_category: :service_ping do
       end
 
       it 'successfully parses event' do
+        expect(response).to be_present
         expect(response.code).to eq('200')
         expect(events).to contain_exactly(expected_event)
       end
@@ -98,6 +100,7 @@ RSpec.describe Server, feature_category: :service_ping do
       end
 
       it 'successfully parses event' do
+        expect(response).to be_present
         expect(response.code).to eq('200')
         expect(events).to contain_exactly(expected_event)
       end
@@ -137,6 +140,7 @@ RSpec.describe Server, feature_category: :service_ping do
       end
 
       it 'successfully parses event' do
+        expect(response).to be_present
         expect(response.code).to eq('200')
         expect(events).to match_array(expected_events)
       end
@@ -161,6 +165,7 @@ RSpec.describe Server, feature_category: :service_ping do
       end
 
       it 'successfully parses event' do
+        expect(response).to be_present
         expect(response.code).to eq('200')
         expect(events).to contain_exactly(expected_event)
       end
@@ -170,6 +175,7 @@ RSpec.describe Server, feature_category: :service_ping do
       let(:body) { internal_event_fixture('snowplow_events/non_internal_event_structured.json') }
 
       it 'ignores the event' do
+        expect(response).to be_present
         expect(response.code).to eq('200')
         expect(events).to be_empty
       end
@@ -182,6 +188,7 @@ RSpec.describe Server, feature_category: :service_ping do
     end
 
     it 'applies the correct headers' do
+      expect(response).to be_present
       expect(response.code).to eq('200')
       expect(response.header['Access-Control-Allow-Credentials']).to eq('true')
       expect(response.header['Access-Control-Allow-Headers']).to eq('Content-Type')
@@ -193,6 +200,7 @@ RSpec.describe Server, feature_category: :service_ping do
     subject(:response) { with_retry { Net::HTTP.get_response url_for("/micro/good") } }
 
     it 'successfully returns tracked events' do
+      expect(response).to be_present
       expect(response.code).to eq('200')
       expect(response.body).to eq("[]")
     end
@@ -205,6 +213,7 @@ RSpec.describe Server, feature_category: :service_ping do
       end
 
       it 'successfully returns tracked events' do
+        expect(response).to be_present
         expect(response.code).to eq('200')
         expect(response.body).to eq([{
           event: {
@@ -224,12 +233,11 @@ RSpec.describe Server, feature_category: :service_ping do
 
   private
 
-  def with_retry(retried: false)
+  def with_retry(retries: 2)
     yield
   rescue Errno::ECONNREFUSED, Errno::EADDRNOTAVAIL
-    return if retried
-
-    retried = true
+    retries -= 1
+    return if retries < 0
 
     retry
   end
