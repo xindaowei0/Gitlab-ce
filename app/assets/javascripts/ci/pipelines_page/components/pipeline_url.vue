@@ -123,6 +123,21 @@ export default {
     pipelineName() {
       return this.pipeline?.name;
     },
+    scheduleDescription() {
+      return this.pipeline?.pipeline_schedule?.description;
+    },
+    pipelineIdentifier() {
+      if (this.scheduleDescription) {
+        return {
+          text: this.scheduleDescription,
+          link: this.pipeline?.pipeline_schedule?.path,
+        };
+      }
+      return {
+        text: this.pipelineName,
+        link: this.pipeline.path,
+      };
+    },
   },
   methods: {
     trackClick(action) {
@@ -133,12 +148,22 @@ export default {
 </script>
 <template>
   <div class="pipeline-tags" data-testid="pipeline-url-table-cell">
-    <div v-if="pipelineName" class="gl-mb-2" data-testid="pipeline-name-container">
+    <div
+      v-if="pipelineName || scheduleDescription"
+      class="gl-mb-2"
+      data-testid="pipeline-identifier-container"
+    >
       <span class="gl-flex">
-        <tooltip-on-truncate :title="pipelineName" class="gl-grow gl-truncate gl-text-gray-900">
-          <gl-link :href="pipeline.path" class="!gl-text-link" data-testid="pipeline-url-link">{{
-            pipelineName
-          }}</gl-link>
+        <tooltip-on-truncate
+          :title="pipelineIdentifier.text"
+          class="gl-grow gl-truncate gl-text-gray-900"
+        >
+          <gl-link
+            :href="pipelineIdentifier.link"
+            class="!gl-text-link"
+            data-testid="pipeline-identifier-link"
+            >{{ pipelineIdentifier.text }}</gl-link
+          >
         </tooltip-on-truncate>
       </span>
     </div>
@@ -162,6 +187,7 @@ export default {
         __("Can't find HEAD commit for this branch")
       }}</span>
     </div>
+
     <div class="gl-mb-2">
       <gl-link
         :href="pipeline.path"
@@ -200,6 +226,7 @@ export default {
           >
         </tooltip-on-truncate>
       </div>
+
       <div class="gl-inline-block gl-rounded-base gl-bg-gray-50 gl-px-2 gl-text-sm gl-text-default">
         <gl-icon
           v-gl-tooltip
@@ -217,6 +244,7 @@ export default {
           >{{ commitShortSha }}</gl-link
         >
       </div>
+
       <user-avatar-link
         v-if="commitAuthor"
         :link-href="commitAuthor.path"
