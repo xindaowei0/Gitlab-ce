@@ -1,4 +1,4 @@
-fragment ContainerTagsExpirationPolicyFields on ContainerTagsExpirationPolicy {
+fragment ContainerExpirationPolicyFields on ContainerExpirationPolicy {
   cadence
   enabled
   keepN
