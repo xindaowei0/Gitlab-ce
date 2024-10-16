@@ -11,7 +11,8 @@ import TodosFilterBar, { SORT_OPTIONS } from './todos_filter_bar.vue';
 import TodosMarkAllDoneButton from './todos_mark_all_done_button.vue';
 
 const ENTRIES_PER_PAGE = 20;
-const STATUS_BY_TAB = [['pending'], ['done'], ['pending', 'done']];
+const STATUS_BY_TAB = [['pending'], ['done']];
+const POLL_INTERVAL = 10000; // ms
 
 export default {
   components: {
@@ -42,7 +43,6 @@ export default {
       todosCount: {
         pending: '-',
         done: '-',
-        all: '-',
       },
       queryFilterValues: {
         groupId: [],
@@ -53,11 +53,15 @@ export default {
         sort: `${SORT_OPTIONS[0].value}_DESC`,
       },
       alert: null,
+      pollInterval: POLL_INTERVAL,
     };
   },
   apollo: {
     todos: {
       query: getTodosQuery,
+      pollInterval() {
+        return this.pollInterval;
+      },
       variables() {
         return {
           state: this.statusByTab,
@@ -80,17 +84,10 @@ export default {
       variables() {
         return this.queryFilterValues;
       },
-      update({
-        currentUser: {
-          pending: { count: pending },
-          done: { count: done },
-          all: { count: all },
-        } = {},
-      }) {
+      update({ currentUser: { pending: { count: pending }, done: { count: done } } = {} }) {
         return {
           pending,
           done,
-          all,
         };
       },
     },
@@ -98,6 +95,9 @@ export default {
   computed: {
     statusByTab() {
       return STATUS_BY_TAB[this.currentTab];
+    },
+    todosFilteredByTab() {
+      return this.todos.filter((todo) => todo.state === this.statusByTab[0]);
     },
     isLoading() {
       return this.$apollo.queries.todos.loading;
@@ -116,9 +116,12 @@ export default {
     showMarkAllAsDone() {
       return this.currentTab === 0 && !this.showEmptyState;
     },
-    fadeDoneTodo() {
-      return this.currentTab === 0;
-    },
+  },
+  mounted() {
+    document.addEventListener('visibilitychange', this.handleVisibilityChanged);
+  },
+  beforeDestroy() {
+    document.removeEventListener('visibilitychange', this.handleVisibilityChanged);
   },
   methods: {
     nextPage(item) {
@@ -145,10 +148,22 @@ export default {
         last: null,
         before: null,
       };
+      this.$nextTick(() => {
+        this.$apollo.queries.todos.refetch();
+        this.$apollo.queries.todosCount.refetch();
+      });
     },
     handleFiltersChanged(data) {
       this.alert?.dismiss();
       this.queryFilterValues = { ...data };
+    },
+    handleVisibilityChanged() {
+      if (document.hidden) {
+        this.pollInterval = null; // stops polling
+      } else {
+        this.$apollo.queries.todos.refetch();
+        this.pollInterval = POLL_INTERVAL;
+      }
     },
     updateCounts() {
       this.$apollo.queries.todosCount.refetch();
@@ -175,12 +190,6 @@ export default {
             <gl-badge pill size="sm" class="gl-tab-counter-badge"> {{ todosCount.done }} </gl-badge>
           </template>
         </gl-tab>
-        <gl-tab>
-          <template #title>
-            <span>{{ s__('Todos|All') }}</span>
-            <gl-badge pill size="sm" class="gl-tab-counter-badge"> {{ todosCount.all }} </gl-badge>
-          </template>
-        </gl-tab>
       </gl-tabs>
 
       <div v-if="showMarkAllAsDone" class="gl-my-3 gl-mr-5 gl-flex gl-items-center gl-justify-end">
@@ -194,13 +203,14 @@ export default {
       <div class="gl-flex gl-flex-col">
         <gl-loading-icon v-if="isLoading" size="lg" class="gl-mt-5" />
         <ul v-else class="gl-m-0 gl-border-collapse gl-list-none gl-p-0">
-          <todo-item
-            v-for="todo in todos"
-            :key="todo.id"
-            :todo="todo"
-            :current-user-id="currentUserId"
-            :fade-done-todo="fadeDoneTodo"
-          />
+          <transition-group name="todos">
+            <todo-item
+              v-for="todo in todosFilteredByTab"
+              :key="todo.id"
+              :todo="todo"
+              :current-user-id="currentUserId"
+            />
+          </transition-group>
         </ul>
 
         <todos-empty-state v-if="showEmptyState" :is-filtered="isFiltered" />
@@ -222,3 +232,17 @@ export default {
     </div>
   </div>
 </template>
+
+<style>
+.todos-leave-active {
+  transition: transform 0.5s;
+  position: absolute;
+}
+.todos-leave-to {
+  opacity: 0;
+  transform: translateY(-100px);
+}
+.todos-move {
+  transition: transform 0.5s;
+}
+</style>
