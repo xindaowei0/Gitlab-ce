@@ -23,17 +23,6 @@ export const defaultNamespaceProvideValues = {
   defaultPerPage: 20,
   customSortKey: null,
   helpLinks: storageTypeHelpPaths,
-  // only used in EE
-  purchaseStorageUrl: undefined,
-  buyAddonTargetAttr: undefined,
-  namespacePlanName: undefined,
-  isInNamespaceLimitsPreEnforcement: undefined,
-  perProjectStorageLimit: undefined,
-  namespaceStorageLimit: undefined,
-  totalRepositorySizeExcess: undefined,
-  isUsingProjectEnforcementWithLimits: undefined,
-  isUsingProjectEnforcementWithNoLimits: undefined,
-  isUsingNamespaceEnforcement: undefined,
 };
 
 export const storageTypes = [
