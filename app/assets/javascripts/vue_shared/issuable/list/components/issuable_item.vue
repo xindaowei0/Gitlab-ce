@@ -15,7 +15,6 @@ import { isScopedLabel } from '~/lib/utils/common_utils';
 import { isExternal, setUrlFragment, visitUrl } from '~/lib/utils/url_utility';
 import { __, n__, sprintf } from '~/locale';
 import IssuableAssignees from '~/issuable/components/issue_assignees.vue';
-
 import timeagoMixin from '~/vue_shared/mixins/timeago';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import WorkItemTypeIcon from '~/work_items/components/work_item_type_icon.vue';
@@ -101,9 +100,7 @@ export default {
       return this.issuable.iid;
     },
     workItemFullPath() {
-      return (
-        this.issuable.namespace?.fullPath || this.issuable.reference?.split(this.issuableSymbol)[0]
-      );
+      return this.issuable.namespace?.fullPath;
     },
     author() {
       return this.issuable.author || {};
@@ -270,7 +267,6 @@ export default {
         return;
       }
       this.$emit('select-issuable', {
-        id: this.issuable.id,
         iid: this.issuableIid,
         webUrl: this.issuable.webUrl,
         fullPath: this.workItemFullPath,
@@ -448,7 +444,6 @@ export default {
             </gl-sprintf>
           </span>
           <slot name="timeframe"></slot>
-          <slot name="target-branch"></slot>
         </span>
         <p
           v-if="labels.length"
@@ -488,7 +483,6 @@ export default {
             class="gl-flex gl-items-center"
           />
         </li>
-        <slot name="reviewers"></slot>
         <li
           v-if="showDiscussions && notesCount"
           class="!gl-mr-0 gl-hidden sm:gl-block"

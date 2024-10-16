@@ -25,6 +25,7 @@ class UpdateFinishStatusForBbmMigrations < Gitlab::Database::Migration[2.2]
     BackfillEpicDatesToWorkItemDatesSources
     BackfillEpicIssuesIntoWorkItemParentLinks
     BackfillFindingIdInVulnerabilities
+    BackfillFindingInitialPipelineId
     BackfillHasIssuesForExternalIssueLinks
     BackfillHasRemediationsOfVulnerabilityReads
     BackfillIssueSearchDataNamespaceId
@@ -35,6 +36,7 @@ class UpdateFinishStatusForBbmMigrations < Gitlab::Database::Migration[2.2]
     BackfillNugetNormalizedVersion
     BackfillOnboardingStatusStepUrl
     BackfillOrDropCiPipelineOnProjectId
+    BackfillOwaspTopTenOfVulnerabilityReads
     BackfillPackagesTagsProjectId
     BackfillPartitionIdCiPipelineArtifact
     BackfillPartitionIdCiPipelineChatData

@@ -128,6 +128,29 @@ To add additional text to deactivation emails:
 1. Enter your text in the **Additional text for deactivation email** field.
 1. Select **Save changes**.
 
+## Group and project access token expiry emails to inherited members
+
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
+
+> - Notifications to inherited group members [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/463016) in GitLab 17.6 [with a flag](../feature_flags.md) named `pat_expiry_inherited_members_notification`. Disabled by default.
+
+FLAG:
+The availability of emails to inherited project and group members is controlled by a feature flag. For more information, see the history.
+
+Group owners will receive emails about group access tokens that will expire soon. See [the group access tokens documentation](../../user/group/settings/group_access_tokens.md#group-access-token-expiry-emails) for more information. In GitLab 17.6 and later, members who inherit the "Owner" role for the group will receive notification emails about access tokens that are expiring soon, in addition to direct members of the group. You can restrict emails to only direct members by changing the setting for the instance.
+
+This will also apply to project access tokens for projects that belong to groups. See [the project access tokens documentation](../../user/project/settings/project_access_tokens.md#project-access-token-expiry-emails) for more information. In GitLab 17.6 and later, project members who inherit the "Owner" or "Maintainer" role for the project from the group hierarchy will receive notification emails about project access tokens that are expiring soon. You can restrict emails to only direct members by changing the setting for the instance.
+
+To restrict token expiration emails to only direct members of projects and groups under a group hierarchy:
+
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > Preferences**.
+1. Expand **Email**.
+1. Under **Expiry notification emails about group and project access tokens should be sent to:**, select **Only direct members of the group or project**.
+1. Select **Save changes**.
+
 <!-- ## Troubleshooting
 
 Include any troubleshooting steps that you can foresee. If you know beforehand what issues

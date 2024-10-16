@@ -1,7 +1,7 @@
 ---
 api_type:
 attr: future_subscriptions
-clusterwide: false
+clusterwide:
 column: future_subscriptions
 db_type: jsonb
 default: "'[]'::jsonb"

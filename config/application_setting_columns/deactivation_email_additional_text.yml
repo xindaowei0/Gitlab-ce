@@ -1,7 +1,7 @@
 ---
 api_type:
 attr: deactivation_email_additional_text
-clusterwide: true
+clusterwide:
 column: deactivation_email_additional_text
 db_type: text
 default:

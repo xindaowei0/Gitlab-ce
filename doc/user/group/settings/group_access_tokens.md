@@ -222,6 +222,20 @@ automatically applied:
 - 17.1.3
 - 17.2.1
 
+### Group access token expiry emails
+
+> - Sixty and thirty day expiry notification emails [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/464040) in GitLab 17.6 [with a flag](../../../administration/feature_flags.md) named `expiring_pats_30d_60d_notifications`. Disabled by default.
+> - Notifications to inherited group members [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/463016) in GitLab 17.6 [with a flag](../../../administration/feature_flags.md) named `pat_expiry_inherited_members_notification`. Disabled by default.
+
+FLAG:
+The availability of the sixty and thirty day expiry notification emails, and emails to inherited group members is controlled by a feature flag. For more information, see the history.
+
+GitLab runs a check every day at 1:00 AM UTC to identify group access tokens that are expiring in the near future. Members of the group with the Owner role are notified by email when these tokens expire in a certain number of days. The number of days differs depending on the version of GitLab:
+
+- In GitLab 17.6 and later, group Owners are notified by email when the check identifies their group access tokens as expiring in the next sixty days. An additional email is sent when the check identifies their group access tokens as expiring in the next thirty days.
+- Group Owners are notified by email when the check identifies their group access tokens as expiring in the next seven days.
+- In GitLab 17.6 and later, members with an inherited role of Owner in the group will also receive notification emails. This can be disabled by [changing the group setting](../manage.md#expiry-emails-for-group-and-project-access-tokens), or on self-managed, the instance setting for self-managed.
+
 ## Bot users for groups
 
 Bot users for groups are [GitLab-created non-billable users](../../../subscriptions/self_managed/index.md#billable-users).

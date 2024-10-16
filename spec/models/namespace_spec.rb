@@ -275,72 +275,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     end
   end
 
-  describe 'default values' do
-    context 'organzation_id' do
-      context 'when feature flag namespace_model_default_org is enabled' do
-        context 'and database has a default value' do
-          before do
-            described_class.connection.execute("ALTER TABLE namespaces ALTER COLUMN organization_id SET DEFAULT 100")
-            described_class.reset_column_information
-          end
-
-          after do
-            described_class.connection.execute("ALTER TABLE namespaces ALTER COLUMN organization_id SET DEFAULT 1")
-            described_class.reset_column_information
-          end
-
-          it 'uses value from model' do
-            expect(described_class.new.organization_id).to eq(1)
-          end
-        end
-
-        context 'and database has no default value' do
-          before do
-            described_class.connection.execute("ALTER TABLE namespaces ALTER COLUMN organization_id DROP DEFAULT")
-            described_class.reset_column_information
-          end
-
-          after do
-            described_class.connection.execute("ALTER TABLE namespaces ALTER COLUMN organization_id SET DEFAULT 1")
-            described_class.reset_column_information
-          end
-
-          it 'uses value from model' do
-            expect(described_class.new.organization_id).to eq(1)
-          end
-        end
-      end
-
-      context 'when feature flag namespace_model_default_org is disabled' do
-        before do
-          stub_feature_flags(namespace_model_default_org: false)
-        end
-
-        context 'and database has a default value' do
-          before do
-            described_class.connection.execute("ALTER TABLE namespaces ALTER COLUMN organization_id SET DEFAULT 100")
-            described_class.reset_column_information
-          end
-
-          it 'uses database value' do
-            expect(described_class.new.organization_id).to eq(100)
-          end
-        end
-
-        context 'and database has no default value' do
-          before do
-            described_class.connection.execute("ALTER TABLE namespaces ALTER COLUMN organization_id DROP DEFAULT")
-            described_class.reset_column_information
-          end
-
-          it 'is nil' do
-            expect(described_class.new.organization_id).to be_nil
-          end
-        end
-      end
-    end
-  end
-
   describe "ReferencePatternValidation" do
     subject { described_class.reference_pattern }
 
@@ -654,6 +588,8 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     it { is_expected.to delegate_method(:math_rendering_limits_enabled).to(:namespace_settings) }
     it { is_expected.to delegate_method(:math_rendering_limits_enabled?).to(:namespace_settings) }
     it { is_expected.to delegate_method(:lock_math_rendering_limits_enabled?).to(:namespace_settings) }
+    it { is_expected.to delegate_method(:token_expiry_notify_inherited).to(:namespace_settings) }
+    it { is_expected.to delegate_method(:token_expiry_notify_inherited=).to(:namespace_settings).with_arguments(:args) }
     it { is_expected.to delegate_method(:add_creator).to(:namespace_details) }
     it { is_expected.to delegate_method(:pending_delete).to(:namespace_details) }
     it { is_expected.to delegate_method(:pending_delete=).to(:namespace_details).with_arguments(:args) }
@@ -1929,7 +1865,7 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
 
   describe '#root_ancestor' do
     context 'with persisted root group' do
-      let_it_be(:root_group) { create(:group) }
+      let!(:root_group) { create(:group) }
 
       it 'returns root_ancestor for root group without a query' do
         expect { root_group.root_ancestor }.not_to exceed_query_limit(0)
@@ -1951,19 +1887,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
         expect(nested_group.root_ancestor).to eq(root_group)
         expect(deep_nested_group.root_ancestor).to eq(root_group)
         expect(very_deep_nested_group.root_ancestor).to eq(root_group)
-      end
-
-      context 'when nested group references parent by id' do
-        let_it_be(:nested_group) { create(:group, parent: root_group) }
-        let_it_be(:deep_nested_group) { Group.new(attributes_for(:group, parent_id: nested_group.id)) }
-
-        it 'performs a single query' do
-          expect { deep_nested_group.root_ancestor }.not_to exceed_query_limit(1)
-        end
-
-        it 'returns the root ancestor' do
-          expect(deep_nested_group.root_ancestor).to eq root_group
-        end
       end
     end
 
@@ -2218,6 +2141,74 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
       group.emails_enabled = false
 
       expect(group.emails_disabled?).to be_truthy
+    end
+  end
+
+  context 'with token_expiry_notify_inherited settings' do
+    let_it_be_with_reload(:grandparent_namespace) { create(:group) }
+    let_it_be_with_reload(:parent_namespace) { create(:group, parent: grandparent_namespace) }
+    let_it_be_with_reload(:child_namespace) { create(:group, parent: parent_namespace) }
+
+    describe '.token_expiry_notify_inherited?' do
+      subject { child_namespace.token_expiry_notify_inherited? }
+
+      # setting defaults to true for all namespace settings
+      it { is_expected.to eq(true) }
+
+      context 'when parent namespace has setting disabled' do
+        before do
+          parent_namespace.namespace_settings.update!(token_expiry_notify_inherited: false)
+        end
+
+        it { is_expected.to eq(false) }
+      end
+
+      context 'when grandparent namespace has setting disabled' do
+        before do
+          grandparent_namespace.namespace_settings.update!(token_expiry_notify_inherited: false)
+        end
+
+        it { is_expected.to eq(false) }
+      end
+
+      context 'when current token_expiry_notify_inherited is set to false' do
+        before do
+          child_namespace.namespace_settings.update!(token_expiry_notify_inherited: false)
+        end
+
+        it { is_expected.to eq(false) }
+      end
+    end
+
+    describe '.can_modify_token_expiry_notify_inherited?' do
+      subject { child_namespace.can_modify_token_expiry_notify_inherited? }
+
+      # setting defaults to true for all namespace settings
+      it { is_expected.to eq(true) }
+
+      context 'when parent namespace has setting disabled' do
+        before do
+          parent_namespace.namespace_settings.update!(token_expiry_notify_inherited: false)
+        end
+
+        it { is_expected.to eq(false) }
+      end
+
+      context 'when grandparent namespace has setting disabled' do
+        before do
+          grandparent_namespace.namespace_settings.update!(token_expiry_notify_inherited: false)
+        end
+
+        it { is_expected.to eq(false) }
+      end
+
+      context 'when current token_expiry_notify_inherited is set to false' do
+        before do
+          child_namespace.namespace_settings.update!(token_expiry_notify_inherited: false)
+        end
+
+        it { is_expected.to eq(true) }
+      end
     end
   end
 

@@ -76,10 +76,11 @@ class NotificationService
   end
 
   def bot_resource_access_token_about_to_expire(bot_user, token_name)
-    recipients = bot_user.resource_bot_owners_and_maintainers.select { |user| user.can?(:receive_notifications) }
     resource = bot_user.resource_bot_resource
 
-    recipients.each do |recipient|
+    bot_resource_access_token_about_to_expire_recipients(bot_user) do |recipient|
+      next unless recipient.can?(:receive_notifications)
+
       log_info("Notifying resource access token owner about expiring tokens", recipient)
 
       mailer.bot_resource_access_token_about_to_expire_email(
@@ -137,10 +138,10 @@ class NotificationService
 
   # Notify a user when a previously unknown IP or device is used to
   # sign in to their account
-  def unknown_sign_in(user, ip, time, request_info)
+  def unknown_sign_in(user, ip, time)
     return unless user.can?(:receive_notifications)
 
-    mailer.unknown_sign_in_email(user, ip, time, country: request_info.country, city: request_info.city).deliver_later
+    mailer.unknown_sign_in_email(user, ip, time).deliver_later
   end
 
   # Notify a user when a wrong 2FA OTP has been entered to
@@ -950,6 +951,43 @@ class NotificationService
 
   def project_maintainers_recipients(target, action:)
     NotificationRecipients::BuildService.build_project_maintainers_recipients(target, action: action)
+  end
+
+  def bot_resource_access_token_about_to_expire_recipients(bot_user)
+    resource = bot_user.resource_bot_resource
+
+    if send_bot_rat_expiry_to_inherited?(resource)
+      memberships = case resource
+                    when Group
+                      GroupMembersFinder.new(resource, bot_user, params: { access_levels: [Gitlab::Access::OWNER, Gitlab::Access::ADMIN], non_invite: true }).execute(include_relations: [:direct, :inherited])
+                        .non_minimal_access
+                    when Project
+                      MembersFinder
+                        .new(resource, bot_user, params: { owners_and_maintainers: true })
+                        .execute(
+                          include_relations: [:inherited, :direct, :invited_groups, :shared_into_ancestors]
+                        )
+                    else
+                      raise ArgumentError, "#{bot_user} is not connected to a Group or Project"
+                    end
+
+      memberships.find_each do |membership|
+        yield membership.user
+      end
+    else
+      bot_user.resource_bot_owners_and_maintainers.find_each do |user|
+        yield user
+      end
+    end
+  end
+
+  def send_bot_rat_expiry_to_inherited?(group_or_project)
+    root_ancestor = group_or_project.root_ancestor
+    namespace = group_or_project.is_a?(Namespace) ? group_or_project : group_or_project.namespace
+
+    Feature.enabled?(:pat_expiry_inherited_members_notification, root_ancestor) &&
+      namespace.token_expiry_notify_inherited? &&
+      Gitlab::CurrentSettings.resource_token_expiry_inherited_members
   end
 
   def notifiable?(...)

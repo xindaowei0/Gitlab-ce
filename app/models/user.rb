@@ -95,13 +95,13 @@ class User < ApplicationRecord
   attribute :color_mode_id, default: -> { Gitlab::ColorModes::APPLICATION_DEFAULT }
 
   attr_encrypted :otp_secret,
-    key: Gitlab::Application.credentials.otp_key_base,
+    key: Gitlab::Application.secrets.otp_key_base,
     mode: :per_attribute_iv_and_salt,
     insecure_mode: true,
     algorithm: 'aes-256-cbc'
 
   devise :two_factor_authenticatable,
-    otp_secret_encryption_key: Gitlab::Application.credentials.otp_key_base
+    otp_secret_encryption_key: Gitlab::Application.secrets.otp_key_base
 
   devise :two_factor_backupable, otp_number_of_backup_codes: 10
   devise :two_factor_backupable_pbkdf2
@@ -1106,7 +1106,7 @@ class User < ApplicationRecord
   def valid_password?(password)
     return false unless password_allowed?(password)
     return false if password_automatically_set?
-    return false unless allow_password_authentication_for_web?
+    return false unless allow_password_authentication?
 
     super
   end
@@ -1207,7 +1207,11 @@ class User < ApplicationRecord
   end
 
   def needs_new_otp_secret?
-    !two_factor_otp_enabled? && otp_secret_expired?
+    if Feature.enabled?(:delete_otp_no_webauthn)
+      return !two_factor_otp_enabled? && otp_secret_expired?
+    end
+
+    !two_factor_enabled? && otp_secret_expired?
   end
 
   def otp_secret_expired?
@@ -1247,7 +1251,7 @@ class User < ApplicationRecord
         User.find_by_any_email(email)&.deleted_own_account?
 
       help_page_url = Rails.application.routes.url_helpers.help_page_url(
-        'user/profile/account/delete_account.md',
+        'user/profile/account/delete_account',
         anchor: 'delete-your-own-account'
       )
 
@@ -1451,17 +1455,16 @@ class User < ApplicationRecord
   end
 
   def allow_password_authentication_for_web?
-    return false if ldap_user?
-    return false if disable_password_authentication_for_sso_users?
-
-    Gitlab::CurrentSettings.password_authentication_enabled_for_web?
+    Gitlab::CurrentSettings.password_authentication_enabled_for_web? && !ldap_user?
   end
 
   def allow_password_authentication_for_git?
-    return false if password_based_omniauth_user?
-    return false if disable_password_authentication_for_sso_users?
+    Gitlab::CurrentSettings.password_authentication_enabled_for_git? && !password_based_omniauth_user?
+  end
 
-    Gitlab::CurrentSettings.password_authentication_enabled_for_git?
+  # method overriden in EE
+  def password_based_login_forbidden?
+    false
   end
 
   def can_change_username?
@@ -2528,14 +2531,6 @@ class User < ApplicationRecord
   end
 
   private
-
-  def disable_password_authentication_for_sso_users?
-    ::Gitlab::CurrentSettings.disable_password_authentication_for_users_with_sso_identities? && omniauth_user?
-  end
-
-  def omniauth_user?
-    identities.any?
-  end
 
   def optional_namespace?
     Feature.enabled?(:optional_personal_namespace, self)

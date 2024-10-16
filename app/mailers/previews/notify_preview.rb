@@ -217,7 +217,7 @@ class NotifyPreview < ActionMailer::Preview
   end
 
   def unknown_sign_in_email
-    Notify.unknown_sign_in_email(user, '127.0.0.1', Time.current, country: 'Germany', city: 'Frankfurt').message
+    Notify.unknown_sign_in_email(user, '127.0.0.1', Time.current).message
   end
 
   def two_factor_otp_attempt_failed_email
@@ -328,10 +328,6 @@ class NotifyPreview < ActionMailer::Preview
 
   def project_was_exported_email
     Notify.project_was_exported_email(user, project).message
-  end
-
-  def repository_cleanup_success_email
-    Notify.repository_cleanup_success_email(project, user).message
   end
 
   def request_review_merge_request_email

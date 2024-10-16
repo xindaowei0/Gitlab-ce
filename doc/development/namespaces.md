@@ -217,7 +217,7 @@ namespace_object.recursive_self_and_hierarchy
 
 ### Search using trie data structure
 
-`Namespaces::Traversal::TrieNode` implements a trie data structure to efficiently search within
+`Namespaces::Traversal::TrieNode` implements a trie data structure to efficiently search within 
 `namespaces.traveral_ids` hierarchy for a set of Namespaces.
 
 ```ruby
@@ -229,7 +229,7 @@ trie = Namespaces::Traversal::TrieNode.build(traversal_ids)
 trie.prefix_search([9970]) # returns [[9970, 123], [9970, 456]] 
 
 trie.covered?([9970]) # returns false
-trie.covered?([9970, 123]) # returns true
+trie.covered?([9970, 123]) # returns false
 trie.covered?([9970, 123, 789]) # returns true
 ```
 

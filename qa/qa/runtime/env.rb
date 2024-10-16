@@ -141,11 +141,8 @@ module QA
       end
 
       def running_on_dot_com?
-        URI.parse(Runtime::Scenario.gitlab_address).host.include?('.com')
-      end
-
-      def running_on_release?
-        URI.parse(Runtime::Scenario.gitlab_address).host.include?('release.gitlab.net')
+        uri = URI.parse(Runtime::Scenario.gitlab_address)
+        uri.host.include?('.com')
       end
 
       def running_on_dev?
@@ -748,7 +745,7 @@ module QA
       #
       # @return [Boolean]
       def parallel_run?
-        ENV["TEST_ENV_NUMBER"].present?
+        enabled?(ENV["QA_PARALLEL_RUN"], default: false)
       end
 
       # Execute tests in multiple parallel processes

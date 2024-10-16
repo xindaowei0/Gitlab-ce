@@ -1,7 +1,7 @@
 ---
 api_type: boolean
 attr: suggest_pipeline_enabled
-clusterwide: false
+clusterwide:
 column: suggest_pipeline_enabled
 db_type: boolean
 default: 'true'

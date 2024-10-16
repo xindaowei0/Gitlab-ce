@@ -89,7 +89,7 @@ workflow:
   needs:
     - build-cng
     - download-knapsack-report
-  parallel: 10
+  parallel: 5
 
 # ==========================================
 # Pre stage
@@ -105,6 +105,11 @@ build-cng:
   variables:
     # use larger runner for complex rails build jobs
     HIGH_CAPACITY_RUNNER_TAG: e2e
+  # quality specific fork, see: https://gitlab.com/gitlab-org/quality/quality-engineering/team-tasks/-/issues/2839
+  trigger:
+    project: ${CI_PROJECT_NAMESPACE}/quality/quality-engineering/CNG-mirror
+    branch: $TRIGGER_BRANCH
+    strategy: depend
 
 download-knapsack-report:
   extends:
@@ -126,6 +131,7 @@ cng-instance:
   variables:
     DEPLOYMENT_TYPE: kind
     EXTRA_DEPLOY_VALUES: --env COVERBAND_ENABLED=${COVERBAND_ENABLED}
+  allow_failure: true
 
 # Test run against environment with minimum supported redis version defined in lib/system_check/app/redis_version_check.rb
 cng-qa-min-redis-version:
@@ -164,6 +170,6 @@ notify-slack:
 upload-knapsack-report:
   extends:
     - .upload-knapsack-report
-    - .rules:report:upload-knapsack-report
+    - .rules:report:process-results
   variables:
     QA_KNAPSACK_REPORT_FILE_PATTERN: $CI_PROJECT_DIR/qa/tmp/knapsack/*/*.json

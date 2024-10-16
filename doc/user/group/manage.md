@@ -172,6 +172,25 @@ To disable diff previews for all projects in a group:
 1. Clear **Include diff previews**.
 1. Select **Save changes**.
 
+## Expiry emails for group and project access tokens
+
+> - Notifications to inherited group members [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/463016) in GitLab 17.6 [with a flag](../../administration/feature_flags.md) named `pat_expiry_inherited_members_notification`. Disabled by default.
+
+FLAG:
+The availability of emails to inherited project and group members is controlled by a feature flag. For more information, see the history.
+
+Group owners will receive emails about group access tokens that will expire soon. See [the group access tokens documentation](settings/group_access_tokens.md#group-access-token-expiry-emails) for more information. In GitLab 17.6 and later, members who inherit the "Owner" role for the group will receive notification emails about access tokens that are expiring soon, in addition to direct members of the group. You can restrict emails to only direct members by changing the setting for the group or any parent group.
+
+This will also apply to project access tokens for projects that belong to the group. See [the project access tokens documentation](../project/settings/project_access_tokens.md) for more information. In GitLab 17.6 and later, project members who inherit the "Owner" or "Maintainer" role for the project from the group hierarchy will receive notification emails about project access tokens that are expiring soon. You can restrict emails to only direct members by changing the setting for the project's group or any parent group.
+
+To restrict token expiration emails to only direct members of projects and groups under a group hierarchy:
+
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Settings > General**.
+1. Expand the **Permissions and group features** section.
+1. Under **Expiry notification emails about group and project access tokens within this group should be sent to:** , select **Only direct members of the group or project**.
+1. Select **Save changes**.
+
 ## Disable group mentions
 
 You can prevent users from being added to a conversation and getting notified when
