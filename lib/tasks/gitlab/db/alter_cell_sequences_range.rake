@@ -1,0 +1,14 @@
+# frozen_string_literal: true
+
+# rubocop:disable Gitlab/AvoidGitlabInstanceChecks -- We want to set sequence limits only on Gitlab instances
+namespace :gitlab do
+  namespace :db do
+    desc 'Alters sequence limits for cell specific tables'
+    task :alter_cell_sequences_range, [:minval, :maxval] => :environment do |_t, args|
+      return unless Gitlab.com_except_jh? || Gitlab.dev_or_test_env? # rubocop:disable Cop/AvoidReturnFromBlocks -- valid case
+
+      Gitlab::Database::AlterCellSequencesRange.new(args.minval&.to_i, args.maxval&.to_i).execute
+    end
+  end
+end
+# rubocop:enable Gitlab/AvoidGitlabInstanceChecks

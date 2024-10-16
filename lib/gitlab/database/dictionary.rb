@@ -8,57 +8,7 @@ module Gitlab
       delegate :each, to: :@dictionary_entries
 
       ALL_SCOPES = ['', 'views', 'deleted_tables'].freeze
-
-      def initialize(dictionary_entries)
-        @dictionary_entries = dictionary_entries
-      end
-
-      def to_name_and_schema_mapping
-        @dictionary_entries.map(&:name_and_schema).to_h
-      end
-
-      def find_by_table_name(name)
-        @dictionary_entries.find { |entry| entry.key_name == name }
-      end
-
-      def find_all_by_schema(schema_name)
-        @dictionary_entries.select { |entry| entry.schema?(schema_name) }
-      end
-
-      def find_all_having_desired_sharding_key_migration_job
-        @dictionary_entries.select { |entry| entry.desired_sharding_key_migration_job_name.present? }
-      end
-
-      def self.entries(scope = '')
-        @entries ||= {}
-        @entries[scope] ||= new(
-          Dir.glob(dictionary_path_globs(scope)).map do |file_path|
-            Entry.new(file_path).tap(&:validate!)
-          end
-        )
-      end
-
-      def self.any_entry(name)
-        ALL_SCOPES.each do |scope|
-          e = entry(name, scope)
-          return e if e
-        end
-
-        nil
-      end
-
-      def self.entry(name, scope = '')
-        entries(scope).find_by_table_name(name)
-      end
-
-      private_class_method def self.dictionary_path_globs(scope)
-        dictionary_paths.map { |path| Rails.root.join(path, scope, '*.yml') }
-      end
-
-      private_class_method def self.dictionary_paths
-        ::Gitlab::Database.all_database_connections
-          .values.map(&:db_docs_dir).uniq
-      end
+      CLUSTERWIDE_SCHEMAS = %w[gitlab_main_clusterwide].freeze
 
       class Entry
         def initialize(file_path)
@@ -144,7 +94,7 @@ module Gitlab
           raise(
             GitlabSchema::UnknownSchemaError,
             "#{file_path} must specify a valid gitlab_schema for #{key_name}. " \
-            "See #{help_page_url}"
+              "See #{help_page_url}"
           )
         end
 
@@ -161,6 +111,61 @@ module Gitlab
           'https://docs.gitlab.com/ee/development/database/database_dictionary.html'
           # rubocop:enable Gitlab/DocUrl
         end
+      end
+
+      def self.entries(scope = '')
+        @entries ||= {}
+        @entries[scope] ||= new(
+          Dir.glob(dictionary_path_globs(scope)).map do |file_path|
+            Entry.new(file_path).tap(&:validate!)
+          end
+        )
+      end
+
+      def self.any_entry(name)
+        ALL_SCOPES.each do |scope|
+          e = entry(name, scope)
+          return e if e
+        end
+
+        nil
+      end
+
+      def self.entry(name, scope = '')
+        entries(scope).find_by_table_name(name)
+      end
+
+      private_class_method def self.dictionary_path_globs(scope)
+        dictionary_paths.map { |path| Rails.root.join(path, scope, '*.yml') }
+      end
+
+      private_class_method def self.dictionary_paths
+        ::Gitlab::Database.all_database_connections
+                          .values.map(&:db_docs_dir).uniq
+      end
+
+      def initialize(dictionary_entries)
+        @dictionary_entries = dictionary_entries
+      end
+
+      def to_name_and_schema_mapping
+        @dictionary_entries.map(&:name_and_schema).to_h
+      end
+
+      def find_by_table_name(name)
+        @dictionary_entries.find { |entry| entry.key_name == name }
+      end
+
+      def find_all_by_schema(schema_name)
+        @dictionary_entries.select { |entry| entry.schema?(schema_name) }
+      end
+
+      def find_all_cell_entries
+        @dictionary_entries.select { |entry| CLUSTERWIDE_SCHEMAS.exclude?(entry.gitlab_schema) }
+      end
+
+      def find_all_having_desired_sharding_key_migration_job
+        @dictionary_entries.select { |entry| entry.desired_sharding_key_migration_job_name.present? }
       end
     end
   end
