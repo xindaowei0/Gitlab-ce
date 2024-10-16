@@ -1010,6 +1010,11 @@ class Project < ApplicationRecord
     )
   end
 
+  scope :preload_for_indexing, -> do
+    includes(:project_feature, :route, :catalog_resource, :fork_network,
+      :repository_languages, :group, namespace: :owner)
+  end
+
   class << self
     # Searches for a list of projects based on the query given in `query`.
     #

@@ -9386,6 +9386,24 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
+  describe '.preload_for_indexing' do
+    let_it_be(:primary_project) { create(:project, :empty_repo) }
+    let_it_be(:forked_project) { create(:project, :fork_repository, forked_from_project: primary_project) }
+
+    it 'preloads association data', :aggregate_failures do
+      record = described_class.preload_for_indexing.first
+
+      expect(record.association(:project_feature)).to be_loaded
+      expect(record.association(:route)).to be_loaded
+      expect(record.association(:catalog_resource)).to be_loaded
+      expect(record.association(:fork_network)).to be_loaded
+      expect(record.association(:repository_languages)).to be_loaded
+      expect(record.association(:group)).to be_loaded
+      expect(record.association(:namespace)).to be_loaded
+      expect(record.namespace.association(:owner)).to be_loaded
+    end
+  end
+
   describe '#created_and_owned_by_banned_user?' do
     subject { project.created_and_owned_by_banned_user? }
 
