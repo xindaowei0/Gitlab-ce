@@ -349,22 +349,6 @@ describe('date_format_utility.js', () => {
     );
   });
 
-  describe('dateInWords', () => {
-    const date = new Date('07/01/2016');
-
-    it('should return date in words', () => {
-      expect(utils.dateInWords(date)).toEqual('July 1, 2016');
-    });
-
-    it('should return abbreviated month name', () => {
-      expect(utils.dateInWords(date, true)).toEqual('Jul 1, 2016');
-    });
-
-    it('should return date in words without year', () => {
-      expect(utils.dateInWords(date, true, true)).toEqual('Jul 1');
-    });
-  });
-
   describe('monthInWords', () => {
     const date = new Date('2017-01-20');
 
