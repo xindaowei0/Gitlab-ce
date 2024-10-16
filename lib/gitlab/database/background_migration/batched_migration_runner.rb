@@ -118,11 +118,26 @@ module Gitlab
         def clamped_batch_range(active_migration, next_bounds)
           min_value, max_value = next_bounds
 
-          return if min_value > active_migration.max_value
+          if active_migration.job_class.cursor?
+            return if min_value > active_migration.max_cursor
+            max_value = active_migration.max_cursor if max_value > active_migration.max_cursor
+            klass = Class.new(Array) do
+              def min
+                first
+              end
 
-          max_value = max_value.clamp(min_value, active_migration.max_value)
+              def max
+                last
+              end
+            end
 
-          (min_value..max_value)
+            klass.new([min_value, max_value].sort)
+          else
+            return if min_value > active_migration.max_value
+            max_value = max_value.clamp(min_value, active_migration.max_value)
+
+            (min_value..max_value)
+          end
         end
 
         def finish_active_migration(active_migration)

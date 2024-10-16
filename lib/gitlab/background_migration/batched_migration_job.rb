@@ -59,6 +59,24 @@ module Gitlab
             get_class_attribute(:feature_category) || DEFAULT_FEATURE_CATEGORY
           end
         end
+
+        def cursor_columns
+          []
+        end
+
+        def cursor?
+          cursor_columns.count > 1
+        end
+
+        def cursor(*args)
+          define_singleton_method(:cursor_columns) do
+            args
+          end
+
+          define_singleton_method(:cursor?) do
+            args.count > 0
+          end
+        end
       end
 
       def initialize(

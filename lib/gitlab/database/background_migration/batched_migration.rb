@@ -138,12 +138,29 @@ module Gitlab
         end
 
         def create_batched_job!(min, max)
+          attrs = if job_class.cursor?
+                    {
+                      min_value: 0,
+                      max_value: 0,
+                      min_cursor: min,
+                      max_cursor: max
+                    }
+                  else
+                    {
+                      min_value: min,
+                      max_value: max
+                    }
+                  end
+
+          end
           batched_jobs.create!(
-            min_value: min,
-            max_value: max,
-            batch_size: batch_size,
-            sub_batch_size: sub_batch_size,
-            pause_ms: pause_ms
+            attrs.merge(
+              {
+                batch_size: batch_size,
+                sub_batch_size: sub_batch_size,
+                pause_ms: pause_ms
+              }
+            )
           )
         end
 
@@ -171,7 +188,11 @@ module Gitlab
         end
 
         def next_min_value
-          last_job&.max_value&.next || min_value
+          if cursor?
+            last_job_by_cursor&.max_cursor || min_cursor
+          else
+            last_job&.max_value&.next || min_value
+          end
         end
 
         def job_class
