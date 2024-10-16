@@ -47,7 +47,7 @@ export default {
 </script>
 
 <template>
-  <div class="gl-flex gl-justify-between">
+  <div class="gl-justify-between sm:gl-flex">
     <div class="gl-flex gl-flex-wrap gl-items-center gl-gap-3 gl-text-sm gl-text-secondary">
       <span>{{ reference }}</span>
       <work-item-rolled-up-count
