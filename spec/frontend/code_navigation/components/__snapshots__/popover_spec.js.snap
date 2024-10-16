@@ -48,6 +48,12 @@ exports[`Code navigation popover component renders popover 1`] = `
               </span>
               <br />
             </span>
+            <span
+              class="line"
+              lang="javascript"
+            >
+              <br />
+            </span>
           </pre>
         </div>
       </div>
