@@ -36,10 +36,14 @@ module Sidebars
         def pill_count
           strong_memoize(:pill_count) do
             count_service = ::Groups::OpenIssuesCountService
-            count = count_service.new(context.group, context.current_user).count
+
+            count = ApplicationRecord.with_fast_read_statement_timeout do # rubocop:disable Performance/ActiveRecordSubtransactionMethods -- this is called outside a transaction
+              count_service.new(context.group, context.current_user).count
+            end
 
             format_cached_count(count_service::CACHED_COUNT_THRESHOLD, count)
           end
+        rescue ActiveRecord::QueryCanceled # rubocop:disable Database/RescueQueryCanceled -- used with fast_read_statement_timeout to prevent counts from slowing down the request
         end
 
         override :pill_html_options
