@@ -138,6 +138,24 @@ RSpec.describe Banzai::Filter::EmojiFilter, feature_category: :markdown do
     end
   end
 
+  context 'when using TanukiEmoji' do
+    # the regex doesn't find emoji components, and they are not really meant to be used
+    # by themselves, so ignore them.
+    let(:exclude_components) { "🏻🏼🏽🏾🏿" }
+
+    it 'finds all unicode emoji codepoints with regex' do
+      TanukiEmoji.index.all.each do |emoji| # rubocop:disable Rails/FindEach -- not a Rails model
+        next if exclude_components.include?(emoji.codepoints)
+
+        expect(described_class.emoji_unicode_pattern.match?(emoji.codepoints)).to be_truthy
+
+        emoji.codepoints_alternates.each do |alternate|
+          expect(described_class.emoji_unicode_pattern.match?(alternate)).to be_truthy
+        end
+      end
+    end
+  end
+
   context 'and protects against pathological number of emojis' do
     it 'limit keeps it from timing out' do
       expect do
