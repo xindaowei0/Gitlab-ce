@@ -30,6 +30,7 @@ const PERSISTENT_USER_CALLOUTS = [
   '.js-period-in-terraform-state-name-alert',
   '.js-duo-free-access-ending-banner',
   '.js-expired-trial-widget',
+  '.js-new-mr-dashboard-banner',
 ];
 
 const initCallouts = () => {

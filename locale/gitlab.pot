@@ -19694,6 +19694,9 @@ msgstr ""
 msgid "Did not delete the source branch."
 msgstr ""
 
+msgid "Did you know we released a brand new way of overseeing all the Merge Requests you're involved with from start to finish? Check out our new homepage in the tabs: Needs Attention / Following."
+msgstr ""
+
 msgid "Didn't receive a confirmation email?"
 msgstr ""
 
@@ -33803,6 +33806,9 @@ msgstr ""
 msgid "Merge Requests created"
 msgstr ""
 
+msgid "Merge Requests have a new homepage!"
+msgstr ""
+
 msgid "Merge Requests in Review"
 msgstr ""
 
@@ -39908,9 +39914,6 @@ msgstr ""
 msgid "PipelineEditorTutorial|If you’re using a self-managed GitLab instance, %{linkStart}make sure your instance has runners available.%{linkEnd}"
 msgstr ""
 
-msgid "PipelineEditorTutorial|Learn how to set up and use GitLab CI/CD with guided tutorials, videos, and best practices in %{linkStart}GitLab University%{linkEnd}."
-msgstr ""
-
 msgid "PipelineEditorTutorial|Learn more about %{linkStart}GitLab CI/CD concepts%{linkEnd}"
 msgstr ""
 
@@ -39939,9 +39942,6 @@ msgid "PipelineEditorTutorial|View %{linkStart}.gitlab-ci.yml syntax reference%{
 msgstr ""
 
 msgid "PipelineEditorTutorial|⚙️ Pipeline configuration reference"
-msgstr ""
-
-msgid "PipelineEditorTutorial|🎓 Learn CI/CD with GitLab University"
 msgstr ""
 
 msgid "PipelineEditorTutorial|💡 Tip: Visualize and validate your pipeline"
@@ -60622,6 +60622,9 @@ msgstr ""
 msgid "VisibilityLevel|Unknown"
 msgstr ""
 
+msgid "Visit new homepage"
+msgstr ""
+
 msgid "Visual Studio Code (HTTPS)"
 msgstr ""
 
@@ -64398,6 +64401,9 @@ msgid "cannot be enabled because parent group has shared Runners disabled"
 msgstr ""
 
 msgid "cannot be enabled unless all domains have TLS certificates"
+msgstr ""
+
+msgid "cannot be enabled until a valid credit card is on file"
 msgstr ""
 
 msgid "cannot be enabled until identity verification is completed"
