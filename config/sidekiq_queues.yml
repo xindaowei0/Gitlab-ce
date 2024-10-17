@@ -827,8 +827,6 @@
   - 1
 - - security_sync_policy_violation_comment
   - 1
-- - security_sync_project_policies
-  - 1
 - - security_sync_project_policy
   - 1
 - - security_sync_scan_policies
@@ -878,6 +876,8 @@
 - - upload_checksum
   - 1
 - - users_experimental_communication_opt_in
+  - 1
+- - users_record_last_activity
   - 1
 - - users_track_namespace_visits
   - 1
