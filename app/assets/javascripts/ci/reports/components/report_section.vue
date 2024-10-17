@@ -203,13 +203,13 @@ export default {
 
         <div
           v-if="isCollapsible"
-          class="gl-ml-3 gl-border-l-1 gl-border-gray-100 gl-pl-3 gl-border-l-solid"
+          class="gl-ml-3 gl-border-l-1 gl-border-section gl-pl-3 gl-border-l-solid"
         >
           <gl-button
             data-testid="report-section-expand-button"
             category="tertiary"
             size="small"
-            :icon="isExpanded ? 'chevron-lg-up' : 'chevron-lg-down'"
+            :icon="isExpanded ? 'chevron-up' : 'chevron-down'"
             @click="toggleCollapsed"
           />
         </div>
