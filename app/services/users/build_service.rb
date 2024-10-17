@@ -11,7 +11,6 @@ module Users
     def initialize(current_user, params = {})
       @current_user = current_user
       @params = params.dup
-      @organization_id = params.delete(:organization_id)
       @identity_params = params.slice(*identity_attributes)
     end
 
@@ -26,7 +25,7 @@ module Users
 
     private
 
-    attr_reader :identity_params, :user_params, :user, :organization_id
+    attr_reader :identity_params, :user_params, :user
 
     def identity_attributes
       [:extern_uid, :provider]
@@ -39,6 +38,7 @@ module Users
         standard_build_user
       end
 
+      organization_id = params[:organization_users_attributes]&.first&.dig(:organization_id)
       organization = Organizations::Organization.find_by_id(organization_id) if organization_id
 
       user.assign_personal_namespace(organization)
@@ -186,7 +186,8 @@ module Users
         :public_email,
         :user_type,
         :note,
-        :view_diffs_file_by_file
+        :view_diffs_file_by_file,
+        :organization_users_attributes
       ]
     end
 
@@ -201,7 +202,8 @@ module Users
         :username,
         :user_type,
         :first_name,
-        :last_name
+        :last_name,
+        :organization_users_attributes
       ]
     end
   end

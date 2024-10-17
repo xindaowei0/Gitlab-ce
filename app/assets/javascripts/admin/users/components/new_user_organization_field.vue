@@ -6,8 +6,9 @@ import { s__ } from '~/locale';
 import OrganizationRoleField from './organization_role_field.vue';
 
 export default {
+  name: 'NewUserOrganizationField',
   AVATAR_SHAPE_OPTION_RECT,
-  inputName: 'user[organization_id]',
+  inputName: 'user[organization_users_attributes][][organization_id]',
   inputId: 'user_organization_id',
   i18n: {
     organizationSelectLabel: s__('Organization|Select an organization'),

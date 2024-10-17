@@ -210,13 +210,12 @@ class Admin::UsersController < Admin::ApplicationController
   end
 
   def create
-    opts = {
-      reset_password: true,
-      skip_confirmation: true,
-      organization_id: Current.organization&.id
-    }
+    opts = user_params.merge(reset_password: true, skip_confirmation: true)
+    if opts[:organization_users_attributes].blank?
+      opts[:organization_users_attributes] = [{ organization_id: Current.organization&.id }]
+    end
 
-    @user = Users::CreateService.new(current_user, user_params.merge(opts)).execute
+    @user = Users::CreateService.new(current_user, opts).execute
 
     respond_to do |format|
       if @user.persisted?
@@ -393,7 +392,8 @@ class Admin::UsersController < Admin::ApplicationController
       :twitter,
       :username,
       :website_url,
-      { credit_card_validation_attributes: [:credit_card_validated_at] }
+      { credit_card_validation_attributes: [:credit_card_validated_at] },
+      { organization_users_attributes: [:organization_id, :access_level] }
     ]
   end
 

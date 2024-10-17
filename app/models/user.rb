@@ -458,6 +458,7 @@ class User < ApplicationRecord
   accepts_nested_attributes_for :user_preference, update_only: true
   accepts_nested_attributes_for :user_detail, update_only: true
   accepts_nested_attributes_for :credit_card_validation, update_only: true, allow_destroy: true
+  accepts_nested_attributes_for :organization_users
 
   state_machine :state, initial: :active do
     # state_machine uses this method at class loading time to fetch the default
@@ -2772,6 +2773,8 @@ class User < ApplicationRecord
   end
 
   def create_default_organization_user
+    return unless organizations.empty?
+
     Organizations::OrganizationUser.create_default_organization_record_for(id, user_is_admin: admin?)
   end
 
