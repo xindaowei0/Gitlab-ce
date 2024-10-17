@@ -17,6 +17,7 @@ RSpec.describe QA::Tools::ReadinessCheck do
     allow(QA::Runtime::Env).to receive(:running_on_dot_com?).and_return(dot_com)
     allow(QA::Support::GitlabAddress).to receive(:address_with_port).with(with_default_port: false).and_return(url)
     allow(readiness_check).to receive(:get).with("#{url}/users/sign_in").and_return(response)
+    allow(QA::Runtime::Scenario).to receive(:gitlab_address).and_return("http://gitlab.test")
   end
 
   context "with successfull response" do
