@@ -1227,6 +1227,22 @@ RETURN NEW;
 END
 $$;
 
+CREATE FUNCTION trigger_2fcae8a24757() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+IF NEW."project_id" IS NULL THEN
+  SELECT "project_id"
+  INTO NEW."project_id"
+  FROM "merge_request_diffs"
+  WHERE "merge_request_diffs"."id" = NEW."merge_request_diff_id";
+END IF;
+
+RETURN NEW;
+
+END
+$$;
+
 CREATE FUNCTION trigger_30209d0fba3e() RETURNS trigger
     LANGUAGE plpgsql
     AS $$
@@ -13720,7 +13736,8 @@ CREATE TABLE merge_request_diff_commits (
     message text,
     trailers jsonb DEFAULT '{}'::jsonb NOT NULL,
     commit_author_id bigint,
-    committer_id bigint
+    committer_id bigint,
+    project_id bigint
 );
 
 CREATE TABLE merge_request_diff_details (
@@ -33881,6 +33898,8 @@ CREATE TRIGGER trigger_2a994bb5629f BEFORE INSERT OR UPDATE ON incident_manageme
 CREATE TRIGGER trigger_2b8fdc9b4a4e BEFORE INSERT OR UPDATE ON ml_experiment_metadata FOR EACH ROW EXECUTE FUNCTION trigger_2b8fdc9b4a4e();
 
 CREATE TRIGGER trigger_2dafd0d13605 BEFORE INSERT OR UPDATE ON pages_domain_acme_orders FOR EACH ROW EXECUTE FUNCTION trigger_2dafd0d13605();
+
+CREATE TRIGGER trigger_2fcae8a24757 BEFORE INSERT OR UPDATE ON merge_request_diff_commits FOR EACH ROW EXECUTE FUNCTION trigger_2fcae8a24757();
 
 CREATE TRIGGER trigger_30209d0fba3e BEFORE INSERT OR UPDATE ON alert_management_alert_user_mentions FOR EACH ROW EXECUTE FUNCTION trigger_30209d0fba3e();
 

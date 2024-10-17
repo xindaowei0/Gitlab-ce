@@ -1,0 +1,8 @@
+---
+migration_job_name: BackfillMergeRequestDiffCommitsProjectId
+description: Backfills sharding key `merge_request_diff_commits.project_id` from `merge_request_diffs`.
+feature_category: code_review_workflow
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169599
+milestone: '17.6'
+queued_migration_version: 20241017130547
+finalized_by: # version of the migration that finalized this BBM
