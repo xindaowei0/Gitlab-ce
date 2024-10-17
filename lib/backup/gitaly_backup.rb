@@ -37,7 +37,7 @@ module Backup
       end
     end
 
-    def finish!
+    def finish
       return unless started?
 
       @input_stream.close
@@ -46,7 +46,7 @@ module Backup
 
       @thread = nil
 
-      raise Error, "gitaly-backup exit status #{status.exitstatus}" if status.exitstatus != 0
+      status.exitstatus
     end
 
     def enqueue(container, repo_type)

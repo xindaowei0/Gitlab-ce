@@ -43,7 +43,8 @@ module Backup
         enqueue_consecutive
 
       ensure
-        strategy.finish!
+        status_code = strategy.finish
+        logger.error "#{backup_id}: gitaly-backup exit status  #{status_code}" if status_code != 0
 
         restore_object_pools
       end
