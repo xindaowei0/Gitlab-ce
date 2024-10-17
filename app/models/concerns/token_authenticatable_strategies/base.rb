@@ -40,9 +40,8 @@ module TokenAuthenticatableStrategies
     # Otherwise, default implementation returns the token as-is
     def format_token(instance, token)
       prefix = prefix_for(instance)
-      prefixed_token = prefix ? "#{prefix}#{token}" : token
 
-      instance.send("format_#{@token_field}", prefixed_token) # rubocop:disable GitlabSecurity/PublicSend
+      prefix ? "#{prefix}#{token}" : token
     end
 
     def ensure_token(instance)

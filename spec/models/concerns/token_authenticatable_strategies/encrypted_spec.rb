@@ -3,52 +3,48 @@
 require 'spec_helper'
 
 RSpec.describe TokenAuthenticatableStrategies::Encrypted, feature_category: :system_access do
-  let(:model) { double(:model) }
-  let(:instance) { double(:instance) }
-  let(:original_token) { 'my-value' }
-  let(:resource) { double(:resource) }
-  let(:options) { other_options.merge(encrypted: encrypted_option) }
-  let(:other_options) { {} }
-
-  let(:encrypted) do
-    TokenAuthenticatableStrategies::EncryptionHelper.encrypt_token(original_token)
-  end
-
-  let(:encrypted_with_static_iv) do
-    Gitlab::CryptoHelper.aes256_gcm_encrypt(original_token)
-  end
-
-  subject(:strategy) do
-    described_class.new(model, 'some_field', options)
-  end
-
-  describe '#token_fields' do
-    let(:encrypted_option) { :required }
-
-    it 'includes the encrypted field' do
-      expect(strategy.token_fields).to contain_exactly('some_field', 'some_field_encrypted')
+  let(:field) { 'token' }
+  let(:encrypted_field) { 'token_encrypted' }
+  let(:encrypted_option) { :required }
+  let(:options) { { encrypted: encrypted_option } }
+  let(:test_class) do
+    Struct.new(:name, field, encrypted_field) do
+      alias_method :read_attribute, :[]
     end
   end
 
-  describe '#sensitive_fields' do
-    let(:encrypted_option) { :required }
+  let(:original_token) { 'my-value' }
+  let(:encrypted_token) do
+    TokenAuthenticatableStrategies::EncryptionHelper.encrypt_token(original_token)
+  end
 
+  let(:encrypted_token_with_static_iv) do
+    Gitlab::CryptoHelper.aes256_gcm_encrypt(original_token)
+  end
+
+  let(:instance) { test_class.new }
+
+  subject(:strategy) do
+    described_class.new(test_class, field, options)
+  end
+
+  describe '#token_fields' do
     it 'includes the encrypted field' do
-      expect(strategy.sensitive_fields).to contain_exactly('some_field', 'some_field_encrypted')
+      expect(strategy.token_fields).to contain_exactly(field, encrypted_field)
     end
   end
 
   describe '#find_token_authenticatable' do
     shared_examples 'finds the resource' do
       it 'finds the resource by cleartext' do
-        expect(subject.find_token_authenticatable(original_token))
-          .to eq(resource)
+        expect(strategy.find_token_authenticatable(original_token))
+          .to eq(instance)
       end
     end
 
     shared_examples 'does not find any resource' do
       it 'does not find any resource by cleartext' do
-        expect(subject.find_token_authenticatable(original_token))
+        expect(strategy.find_token_authenticatable(original_token))
           .to be_nil
       end
     end
@@ -58,10 +54,12 @@ RSpec.describe TokenAuthenticatableStrategies::Encrypted, feature_category: :sys
       it_behaves_like 'finds the resource'
 
       context 'when a require_prefix_for_validation is provided' do
-        let(:other_options) { { format_with_prefix: :format_with_prefix_method, require_prefix_for_validation: true } }
+        let(:options) do
+          super().merge(format_with_prefix: :format_with_prefix_method, require_prefix_for_validation: true)
+        end
 
         before do
-          allow(resource).to receive(:format_with_prefix_method).and_return(standard_runner_token_prefix)
+          allow(instance).to receive(:format_with_prefix_method).and_return(standard_runner_token_prefix)
         end
 
         it_behaves_like 'does not find any resource'
@@ -75,15 +73,12 @@ RSpec.describe TokenAuthenticatableStrategies::Encrypted, feature_category: :sys
     end
 
     context 'when encryption is required' do
-      let(:encrypted_option) { :required }
-      let(:resource) { double(:encrypted_resource) }
-
       before do
-        allow(model).to receive(:where)
-          .and_return(model)
-        allow(model).to receive(:find_by)
-          .with('some_field_encrypted' => [encrypted, encrypted_with_static_iv])
-          .and_return(resource)
+        allow(test_class).to receive(:where)
+          .and_return(test_class)
+        allow(test_class).to receive(:find_by)
+          .with(encrypted_field => [encrypted_token, encrypted_token_with_static_iv])
+          .and_return(instance)
       end
 
       it_behaves_like 'finds the resource with/without setting require_prefix_for_validation'
@@ -91,44 +86,42 @@ RSpec.describe TokenAuthenticatableStrategies::Encrypted, feature_category: :sys
 
     context 'when encryption is optional' do
       let(:encrypted_option) { :optional }
-      let(:resource) { double(:encrypted_resource) }
 
       before do
-        allow(model).to receive(:where)
-          .and_return(model)
-        allow(model).to receive(:find_by)
-          .with('some_field_encrypted' => [encrypted, encrypted_with_static_iv])
-          .and_return(resource)
+        allow(test_class).to receive(:where)
+          .and_return(test_class)
+        allow(test_class).to receive(:find_by)
+          .with(encrypted_field => [encrypted_token, encrypted_token_with_static_iv])
+          .and_return(instance)
       end
 
       it_behaves_like 'finds the resource with/without setting require_prefix_for_validation'
 
       it 'uses insecure strategy when encrypted token cannot be found' do
-        allow(subject.send(:insecure_strategy))
+        allow(strategy.send(:insecure_strategy))
           .to receive(:find_token_authenticatable)
           .and_return('plaintext resource')
 
-        allow(model).to receive(:where)
-          .and_return(model)
-        allow(model).to receive(:find_by)
-          .with('some_field_encrypted' => [encrypted, encrypted_with_static_iv])
+        allow(test_class).to receive(:where)
+          .and_return(test_class)
+        allow(test_class).to receive(:find_by)
+          .with(encrypted_field => [encrypted_token, encrypted_token_with_static_iv])
           .and_return(nil)
 
-        expect(subject.find_token_authenticatable('my-value'))
+        expect(strategy.find_token_authenticatable('my-value'))
           .to eq 'plaintext resource'
       end
     end
 
     context 'when encryption is migrating' do
       let(:encrypted_option) { :migrating }
-      let(:resource) { double(:cleartext_resource) }
 
       before do
-        allow(model).to receive(:where)
-          .and_return(model)
-        allow(model).to receive(:find_by)
-          .with('some_field' => original_token)
-          .and_return(resource)
+        allow(test_class).to receive(:where)
+          .and_return(test_class)
+        allow(test_class).to receive(:find_by)
+          .with(field => original_token)
+          .and_return(instance)
       end
 
       it_behaves_like 'finds the resource with/without setting require_prefix_for_validation'
@@ -137,22 +130,20 @@ RSpec.describe TokenAuthenticatableStrategies::Encrypted, feature_category: :sys
 
   describe '#get_token' do
     context 'when encryption is required' do
-      let(:encrypted_option) { :required }
-
       it 'returns decrypted token when an encrypted with static iv token is present' do
         allow(instance).to receive(:read_attribute)
-          .with('some_field_encrypted')
+          .with(encrypted_field)
           .and_return(Gitlab::CryptoHelper.aes256_gcm_encrypt('my-test-value'))
 
-        expect(subject.get_token(instance)).to eq 'my-test-value'
+        expect(strategy.get_token(instance)).to eq 'my-test-value'
       end
 
       it 'returns decrypted token when an encrypted token is present' do
         allow(instance).to receive(:read_attribute)
-          .with('some_field_encrypted')
-          .and_return(encrypted)
+          .with(encrypted_field)
+          .and_return(encrypted_token)
 
-        expect(subject.get_token(instance)).to eq 'my-value'
+        expect(strategy.get_token(instance)).to eq 'my-value'
       end
     end
 
@@ -161,30 +152,30 @@ RSpec.describe TokenAuthenticatableStrategies::Encrypted, feature_category: :sys
 
       it 'returns decrypted token when an encrypted token is present' do
         allow(instance).to receive(:read_attribute)
-          .with('some_field_encrypted')
-          .and_return(encrypted)
+          .with(encrypted_field)
+          .and_return(encrypted_token)
 
-        expect(subject.get_token(instance)).to eq 'my-value'
+        expect(strategy.get_token(instance)).to eq 'my-value'
       end
 
       it 'returns decrypted token when an encrypted with static iv token is present' do
         allow(instance).to receive(:read_attribute)
-          .with('some_field_encrypted')
+          .with(encrypted_field)
           .and_return(Gitlab::CryptoHelper.aes256_gcm_encrypt('my-test-value'))
 
-        expect(subject.get_token(instance)).to eq 'my-test-value'
+        expect(strategy.get_token(instance)).to eq 'my-test-value'
       end
 
       it 'returns the plaintext token when encrypted token is not present' do
         allow(instance).to receive(:read_attribute)
-          .with('some_field_encrypted')
+          .with(encrypted_field)
           .and_return(nil)
 
         allow(instance).to receive(:read_attribute)
-          .with('some_field')
+          .with(field)
           .and_return('cleartext value')
 
-        expect(subject.get_token(instance)).to eq 'cleartext value'
+        expect(strategy.get_token(instance)).to eq 'cleartext value'
       end
     end
 
@@ -193,39 +184,37 @@ RSpec.describe TokenAuthenticatableStrategies::Encrypted, feature_category: :sys
 
       it 'returns cleartext token when an encrypted token is present' do
         allow(instance).to receive(:read_attribute)
-          .with('some_field_encrypted')
-          .and_return(encrypted)
+          .with(encrypted_field)
+          .and_return(encrypted_token)
 
         allow(instance).to receive(:read_attribute)
-          .with('some_field')
+          .with(field)
           .and_return('my-cleartext-value')
 
-        expect(subject.get_token(instance)).to eq 'my-cleartext-value'
+        expect(strategy.get_token(instance)).to eq 'my-cleartext-value'
       end
 
       it 'returns the cleartext token when encrypted token is not present' do
         allow(instance).to receive(:read_attribute)
-          .with('some_field_encrypted')
+          .with(encrypted_field)
           .and_return(nil)
 
         allow(instance).to receive(:read_attribute)
-          .with('some_field')
+          .with(field)
           .and_return('cleartext value')
 
-        expect(subject.get_token(instance)).to eq 'cleartext value'
+        expect(strategy.get_token(instance)).to eq 'cleartext value'
       end
     end
   end
 
   describe '#set_token' do
     context 'when encryption is required' do
-      let(:encrypted_option) { :required }
-
       it 'writes encrypted token and returns it' do
         expect(instance).to receive(:[]=)
-          .with('some_field_encrypted', encrypted)
+          .with(encrypted_field, encrypted_token)
 
-        expect(subject.set_token(instance, 'my-value')).to eq 'my-value'
+        expect(strategy.set_token(instance, 'my-value')).to eq 'my-value'
       end
     end
 
@@ -234,11 +223,11 @@ RSpec.describe TokenAuthenticatableStrategies::Encrypted, feature_category: :sys
 
       it 'writes encrypted token and removes plaintext token and returns it' do
         expect(instance).to receive(:[]=)
-          .with('some_field_encrypted', encrypted)
+          .with(encrypted_field, encrypted_token)
         expect(instance).to receive(:[]=)
-          .with('some_field', nil)
+          .with(field, nil)
 
-        expect(subject.set_token(instance, 'my-value')).to eq 'my-value'
+        expect(strategy.set_token(instance, 'my-value')).to eq 'my-value'
       end
     end
 
@@ -247,11 +236,11 @@ RSpec.describe TokenAuthenticatableStrategies::Encrypted, feature_category: :sys
 
       it 'writes encrypted token and writes plaintext token' do
         expect(instance).to receive(:[]=)
-          .with('some_field_encrypted', encrypted)
+          .with(encrypted_field, encrypted_token)
         expect(instance).to receive(:[]=)
-          .with('some_field', 'my-value')
+          .with(field, 'my-value')
 
-        expect(subject.set_token(instance, 'my-value')).to eq 'my-value'
+        expect(strategy.set_token(instance, 'my-value')).to eq 'my-value'
       end
     end
   end
