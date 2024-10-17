@@ -151,6 +151,21 @@
         ]
       }
     },
+    "tiers": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "free",
+          "starter",
+          "premium",
+          "ultimate",
+          "bronze",
+          "silver",
+          "gold"
+        ]
+      }
+    },
     "value_json_schema": {
       "type": "string"
     },
