@@ -94,7 +94,7 @@
     margin-bottom: 0;
 
     tr {
-      border-bottom: 1px solid var(--gray-50, $gray-50);
+      border-bottom: 1px solid var(--gl-border-color-section);
 
       td,
       th {
@@ -106,22 +106,30 @@
       }
 
       td {
-        border-color: var(--gl-border-color-default);
+        border-color: var(--gl-border-color-section);
       }
 
       &:hover:not(.tree-truncated-warning) {
         td {
-          background-color: var(--blue-50, $blue-50);
+          @apply gl-bg-blue-50 dark:gl-bg-section;
           background-clip: padding-box;
-          border-top: 1px solid var(--blue-200, $blue-200);
-          border-bottom: 1px solid var(--blue-200, $blue-200);
+          border-top: 1px solid var(--gl-action-selected-border-color-default);
+          border-bottom: 1px solid var(--gl-action-selected-border-color-default);
           cursor: pointer;
+
+          &:first-of-type {
+            box-shadow: inset 1px 0 0 0 var(--gl-action-selected-border-color-default);
+          }
+
+          &:last-of-type {
+            box-shadow: inset -1px 0 0 0 var(--gl-action-selected-border-color-default);
+          }
         }
       }
 
       &.selected {
         td {
-          background: var(--gray-50, $gray-50);
+          @apply gl-bg-strong dark:gl-bg-section;
           border-top: 1px solid var(--gl-border-color-default);
           border-bottom: 1px solid var(--gl-border-color-default);
         }

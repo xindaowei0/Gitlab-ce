@@ -15,6 +15,7 @@ table {
   .md &:not(.code),
   &.table:not(.gl-table) {
     margin-bottom: $gl-padding;
+    @apply dark:gl-bg-subtle dark:gl-shadow-lg;
 
     .dropdown-menu a {
       text-decoration: none;
@@ -41,7 +42,7 @@ table {
       }
 
       th {
-        background-color: $gray-10;
+        @apply gl-bg-subtle dark:gl-bg-section;
         border-bottom: 0;
 
         &.wide {
@@ -53,7 +54,7 @@ table {
 
     .thead-white {
       th {
-        color: $gl-text-color-secondary;
+        @apply gl-text-subtle;
         border-top: 0;
       }
     }
