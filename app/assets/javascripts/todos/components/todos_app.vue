@@ -11,7 +11,7 @@ import TodosFilterBar, { SORT_OPTIONS } from './todos_filter_bar.vue';
 import TodosMarkAllDoneButton from './todos_mark_all_done_button.vue';
 
 const ENTRIES_PER_PAGE = 20;
-const STATUS_BY_TAB = [['pending'], ['done'], ['pending', 'done']];
+const STATUS_BY_TAB = [['pending'], ['done']];
 
 export default {
   components: {
@@ -42,7 +42,6 @@ export default {
       todosCount: {
         pending: '-',
         done: '-',
-        all: '-',
       },
       queryFilterValues: {
         groupId: [],
@@ -80,17 +79,10 @@ export default {
       variables() {
         return this.queryFilterValues;
       },
-      update({
-        currentUser: {
-          pending: { count: pending },
-          done: { count: done },
-          all: { count: all },
-        } = {},
-      }) {
+      update({ currentUser: { pending: { count: pending }, done: { count: done } } = {} }) {
         return {
           pending,
           done,
-          all,
         };
       },
     },
@@ -173,12 +165,6 @@ export default {
           <template #title>
             <span>{{ s__('Todos|Done') }}</span>
             <gl-badge pill size="sm" class="gl-tab-counter-badge"> {{ todosCount.done }} </gl-badge>
-          </template>
-        </gl-tab>
-        <gl-tab>
-          <template #title>
-            <span>{{ s__('Todos|All') }}</span>
-            <gl-badge pill size="sm" class="gl-tab-counter-badge"> {{ todosCount.all }} </gl-badge>
           </template>
         </gl-tab>
       </gl-tabs>

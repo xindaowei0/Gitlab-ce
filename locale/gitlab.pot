@@ -57065,9 +57065,6 @@ msgstr ""
 msgid "Todos|Alert"
 msgstr ""
 
-msgid "Todos|All"
-msgstr ""
-
 msgid "Todos|Any Action"
 msgstr ""
 

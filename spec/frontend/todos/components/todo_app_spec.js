@@ -64,7 +64,7 @@ describe('TodosApp', () => {
   it.each`
     tabIndex | status
     ${1}     | ${['done']}
-    ${2}     | ${['pending', 'done']}
+    ${0}     | ${['pending']}
   `('updates the filter bar status when the tab changes', async ({ tabIndex, status }) => {
     createComponent();
     findGlTabs().vm.$emit('input', tabIndex);
