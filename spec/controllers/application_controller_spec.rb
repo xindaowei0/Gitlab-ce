@@ -57,9 +57,10 @@ RSpec.describe ApplicationController, feature_category: :shared do
   end
 
   describe '#set_current_organization' do
-    let_it_be(:current_organization) { create(:organization, :default) }
+    let_it_be(:current_organization) { create(:organization) }
 
     before do
+      current_organization.users << user
       sign_in user
     end
 
@@ -68,7 +69,9 @@ RSpec.describe ApplicationController, feature_category: :shared do
     end
 
     it 'sets current organization' do
-      expect { get :index, format: :json }.to change { Current.organization }.from(nil).to(current_organization)
+      get :index, format: :json
+
+      expect(Current.organization).to eq(current_organization)
     end
 
     context 'when multiple calls in one example are done' do

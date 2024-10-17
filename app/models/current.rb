@@ -1,6 +1,13 @@
 # frozen_string_literal: true
 
-class Current < ActiveSupport::CurrentAttributes # rubocop:disable Gitlab/NamespacedClass -- We want this to be top level due to scope of use and no namespace due to ease of calling
+# rubocop:disable Gitlab/NamespacedClass -- We want this to be top level due to scope of use and no namespace due to ease of calling
+class Current < ActiveSupport::CurrentAttributes
+  class OrganizationNotAssignedError < RuntimeError
+    def message
+      'Assign an organization to Current.organization before calling it.'
+    end
+  end
+
   # watch background jobs need to reset on each job if using
   attribute :organization, :lock_organization
 
@@ -21,6 +28,12 @@ class Current < ActiveSupport::CurrentAttributes # rubocop:disable Gitlab/Namesp
     super(value)
   end
 
+  def organization
+    Gitlab::ErrorTracking.track_and_raise_for_dev_exception(OrganizationNotAssignedError.new) unless lock_organization
+
+    super
+  end
+
   def organization_id
     organization&.id
   end
@@ -32,3 +45,4 @@ class Current < ActiveSupport::CurrentAttributes # rubocop:disable Gitlab/Namesp
     lock_organization || super(lock)
   end
 end
+# rubocop:enable Gitlab/NamespacedClass

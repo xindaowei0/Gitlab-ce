@@ -82,6 +82,7 @@ RSpec.describe Gitlab::GonHelper, feature_category: :shared do
     context 'when ui_for_organizations feature flag is enabled' do
       context 'when current_organization is set' do
         before do
+          allow(::Current).to receive(:lock_organization).and_return(true)
           allow(::Current).to receive(:organization).and_return(organization)
         end
 

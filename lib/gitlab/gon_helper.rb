@@ -157,6 +157,8 @@ module Gitlab
     # which has similar properties.
     # rubocop:disable Gitlab/AvoidCurrentOrganization -- This method follows the spirit of the rule
     def current_organization
+      return unless ::Current.lock_organization
+
       ::Current.organization
     end
     # rubocop:enable Gitlab/AvoidCurrentOrganization

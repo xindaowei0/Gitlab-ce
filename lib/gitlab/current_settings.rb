@@ -30,12 +30,21 @@ module Gitlab
 
         return application_settings.send(name, *args, **kwargs, &block) if application_settings.respond_to?(name)
 
+        # We need an Current organization for Organization Settings
+        raise NoMethodError unless ::Current.lock_organization
+
         Organizations::OrganizationSetting.for(::Current.organization_id).send(name, *args, **kwargs, &block)
       end
       # rubocop:enable GitlabSecurity/PublicSend
 
       def respond_to_missing?(name, include_private = false)
-        current_application_settings.respond_to?(name, include_private) || Organizations::OrganizationSetting.for(::Current.organization_id).respond_to?(name, include_private) || super
+        current_application_settings.respond_to?(name, include_private) || respond_to_organization_setting?(name, include_private) || super
+      end
+
+      def respond_to_organization_setting?(name, include_private)
+        return false unless ::Current.lock_organization
+
+        ::Organizations::OrganizationSetting.for(::Current.organization_id).respond_to?(name, include_private)
       end
     end
   end
