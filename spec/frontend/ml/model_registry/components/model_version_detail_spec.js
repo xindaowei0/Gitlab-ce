@@ -9,6 +9,7 @@ import createMockApollo from 'helpers/mock_apollo_helper';
 import { convertCandidateFromGraphql } from '~/ml/model_registry/utils';
 import getPackageFiles from '~/packages_and_registries/package_registry/graphql/queries/get_package_files.query.graphql';
 import { packageFilesQuery } from 'jest/packages_and_registries/package_registry/mock_data';
+import { EMPTY_VERSION_CARD_DESCRIPTION } from '~/ml/model_registry/translations';
 import { modelVersionWithCandidate } from '../graphql_mock_data';
 
 Vue.use(VueApollo);
@@ -46,7 +47,6 @@ const findCandidateDetail = () => wrapper.findComponent(CandidateDetail);
 const findImportArtifactZone = () => wrapper.findComponent(ImportArtifactZone);
 const artifactLabel = () => wrapper.findByTestId('uploadHeader');
 const findDescription = () => wrapper.findByTestId('description');
-const findEmptyDescriptionState = () => wrapper.findByTestId('emptyDescriptionState');
 
 describe('ml/model_registry/components/model_version_detail.vue', () => {
   describe('base behaviour', () => {
@@ -57,7 +57,6 @@ describe('ml/model_registry/components/model_version_detail.vue', () => {
         descriptionHtml: 'A model version description',
         titleHtml: undefined,
       });
-      expect(findEmptyDescriptionState().exists()).toBe(false);
     });
 
     it('shows the candidate', () => {
@@ -133,10 +132,12 @@ describe('ml/model_registry/components/model_version_detail.vue', () => {
       createWrapper(makeGraphqlModelVersion({ description: null, descriptionHtml: null })),
     );
 
-    it('renders no description provided label', () => {
-      expect(findDescription().exists()).toBe(false);
-      expect(findEmptyDescriptionState().exists()).toBe(true);
-      expect(findEmptyDescriptionState().text()).toContain('No description provided');
+    it('renders an empty state description', () => {
+      expect(findDescription().exists()).toBe(true);
+      expect(findDescription().props('issuable')).toMatchObject({
+        descriptionHtml: EMPTY_VERSION_CARD_DESCRIPTION,
+        titleHtml: undefined,
+      });
     });
   });
 });

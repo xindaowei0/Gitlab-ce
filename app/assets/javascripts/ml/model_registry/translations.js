@@ -51,3 +51,7 @@ export const makeLoadCandidatesErrorMessage = (message) =>
   });
 
 export const CREATE_MODEL_LINK_TITLE = s__('MlModelRegistry|Create model');
+
+export const EMPTY_VERSION_CARD_DESCRIPTION = s__(
+  'MlModelRegistry|No description available. To add a description, click "Edit model version" above.',
+);

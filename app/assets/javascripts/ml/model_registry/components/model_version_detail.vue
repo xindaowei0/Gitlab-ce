@@ -64,6 +64,12 @@ export default {
         descriptionHtml: this.modelVersion.descriptionHtml,
       };
     },
+    emptyIssuable() {
+      return {
+        titleHtml: this.modelVersion.name,
+        descriptionHtml: this.$options.i18n.EMPTY_VERSION_CARD_DESCRIPTION,
+      };
+    },
   },
   i18n,
 };
@@ -74,21 +80,15 @@ export default {
     <h3 class="gl-mt-5 gl-text-lg">{{ $options.i18n.DESCRIPTION_LABEL }}</h3>
 
     <div class="issue-details issuable-details">
-      <div
-        v-if="modelVersion.descriptionHtml"
-        class="detail-page-description js-detail-page-description content-block gl-pt-4"
-      >
+      <div class="detail-page-description js-detail-page-description content-block gl-pt-4">
         <issuable-description
           data-testid="description"
-          :issuable="issuable"
+          :issuable="issuable.descriptionHtml ? issuable : emptyIssuable"
           :enable-task-list="enableTaskList"
           :can-edit="canEditRequirement"
           :data-update-url="dataUpdateUrl"
           :task-list-update-path="taskListUpdatePath"
         />
-      </div>
-      <div v-else class="gl-text-secondary" data-testid="emptyDescriptionState">
-        {{ $options.i18n.NO_DESCRIPTION_PROVIDED_LABEL }}
       </div>
     </div>
 
