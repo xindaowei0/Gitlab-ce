@@ -20,24 +20,43 @@ module Gitlab
         # job_arguments - The migration job arguments
         # job_class - The migration job class
         def next_batch(table_name, column_name, batch_min_value:, batch_size:, job_arguments:, job_class: nil)
-          model_class = define_batchable_model(table_name, connection: connection)
-
-          arel_column = model_class.arel_table[column_name]
-          relation = model_class.where(arel_column.gteq(batch_min_value))
-
-          if job_class
-            relation = filter_batch(relation,
-              table_name: table_name, column_name: column_name,
-              job_class: job_class, job_arguments: job_arguments
-            )
-          end
-
+          model_class = define_batchable_model(table_name, connection: connection, base_class: ApplicationRecord)
           next_batch_bounds = nil
 
-          relation.each_batch(of: batch_size, column: column_name) do |batch| # rubocop:disable Lint/UnreachableLoop
-            next_batch_bounds = batch.pick(arel_column.minimum, arel_column.maximum)
+          if job_class&.cursor?
+            cursor_columns = job_class.cursor_columns
 
-            break
+            Gitlab::Pagination::Keyset::Iterator.new( # rubocop:disable Lint/UnreachableLoop -- pulling one batch out
+              scope: model_class.order(cursor_columns),
+              cursor: job_class.cursor_columns.zip(batch_min_value).to_h
+            ).each_batch(of: batch_size) do |batch|
+              first_record = batch.first
+              last_record = batch.last
+
+              # If for some reason the batch is empty, skip
+              break unless first_record && last_record
+
+              first_cursor = first_record.values_at(cursor_columns)
+              last_cursor = last_record.values_at(cursor_columns)
+              next_batch_bounds = [first_cursor, last_cursor]
+              break
+            end
+          else
+            arel_column = model_class.arel_table[column_name]
+            relation = model_class.where(arel_column.gteq(batch_min_value))
+
+            if job_class
+              relation = filter_batch(relation,
+                table_name: table_name, column_name: column_name,
+                job_class: job_class, job_arguments: job_arguments
+              )
+            end
+
+            relation.each_batch(of: batch_size, column: column_name) do |batch| # rubocop:disable Lint/UnreachableLoop
+              next_batch_bounds = batch.pick(arel_column.minimum, arel_column.maximum)
+
+              break
+            end
           end
 
           next_batch_bounds

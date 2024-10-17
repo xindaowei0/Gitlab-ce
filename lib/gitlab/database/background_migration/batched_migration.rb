@@ -4,6 +4,10 @@ module Gitlab
   module Database
     module BackgroundMigration
       class BatchedMigration < SharedModel
+        include SafelyChangeColumnDefault
+
+        columns_changing_default :min_value
+
         JOB_CLASS_MODULE = 'Gitlab::BackgroundMigration'
         BATCH_CLASS_MODULE = "#{JOB_CLASS_MODULE}::BatchingStrategies"
         MAXIMUM_FAILED_RATIO = 0.5
@@ -16,6 +20,10 @@ module Gitlab
         has_one :last_job, -> { order(max_value: :desc) },
           class_name: 'Gitlab::Database::BackgroundMigration::BatchedJob',
           foreign_key: :batched_background_migration_id
+
+        has_one :last_job_by_cursor, -> { where('max_cursor IS NOT NULL').order(max_cursor: :desc) },
+                class_name: 'Gitlab::Database::BackgroundMigration::BatchedJob',
+                foreign_key: :batched_background_migration_id
 
         validates :job_arguments, uniqueness: {
           scope: [:job_class_name, :table_name, :column_name]
@@ -138,13 +146,21 @@ module Gitlab
         end
 
         def create_batched_job!(min, max)
-          batched_jobs.create!(
-            min_value: min,
-            max_value: max,
+          job_arguments = {
             batch_size: batch_size,
             sub_batch_size: sub_batch_size,
             pause_ms: pause_ms
-          )
+          }
+
+          if job_class.cursor?
+            job_arguments[:min_cursor] = min
+            job_arguments[:max_cursor] = max
+          else
+            job_arguments[:min_value] = min
+            job_arguments[:max_value] = max
+          end
+
+          batched_jobs.create!(job_arguments)
         end
 
         def retry_failed_jobs!
@@ -171,7 +187,11 @@ module Gitlab
         end
 
         def next_min_value
-          last_job&.max_value&.next || min_value
+          if job_class.cursor?
+            last_job_by_cursor&.max_cursor  || min_cursor
+          else
+            last_job&.max_value&.next || min_value
+          end
         end
 
         def job_class

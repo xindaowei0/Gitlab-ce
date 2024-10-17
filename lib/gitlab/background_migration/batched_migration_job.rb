@@ -59,15 +59,44 @@ module Gitlab
             get_class_attribute(:feature_category) || DEFAULT_FEATURE_CATEGORY
           end
         end
+
+        def cursor_columns
+          []
+        end
+
+        def cursor?
+          cursor_columns.count > 1
+        end
+
+        def cursor(*args)
+          define_singleton_method(:cursor_columns) do
+            args
+          end
+
+          define_singleton_method(:cursor?) do
+            args.count > 0
+          end
+        end
       end
 
       def initialize(
-        start_id:, end_id:, batch_table:, batch_column:, sub_batch_size:, pause_ms:, connection:, job_arguments: [],
+        start_id: nil,
+        end_id: nil,
+        start_cursor: nil,
+        end_cursor: nil,
+        batch_table:,
+        batch_column:,
+        sub_batch_size:,
+        pause_ms:,
+        connection:,
+        job_arguments: [],
         sub_batch_exception: nil
       )
 
         @start_id = start_id
         @end_id = end_id
+        @start_cursor = start_cursor
+        @end_cursor = end_cursor
         @batch_table = batch_table
         @batch_column = batch_column
         @sub_batch_size = sub_batch_size
@@ -91,25 +120,36 @@ module Gitlab
 
       private
 
-      attr_reader :start_id, :end_id, :batch_table, :batch_column, :sub_batch_size,
+      attr_reader :start_id, :end_id, :start_cursor, :end_cursor, :batch_table, :batch_column, :sub_batch_size,
         :pause_ms, :connection, :sub_batch_exception
 
       def each_sub_batch(batching_arguments: {}, batching_scope: nil)
-        all_batching_arguments = { column: batch_column, of: sub_batch_size }.merge(batching_arguments)
+        if self.class.cursor?
+          model_class = define_batchable_model(batch_table, connection: connection, base_class: ApplicationRecord)
 
-        relation = filter_batch(base_relation)
-        sub_batch_relation = filter_sub_batch(relation, batching_scope)
+          order = Gitlab::Pagination::Keyset::Order.extract_keyset_order_object(model_class.order(self.class.cursor_columns))
 
-        sub_batch_relation.each_batch(**all_batching_arguments) do |relation|
-          batch_metrics.instrument_operation(operation_name) do
-            yield relation
-          rescue *Gitlab::Database::BackgroundMigration::BatchedJob::TIMEOUT_EXCEPTIONS => exception
-            exception_class = sub_batch_exception || exception.class
-
-            raise exception_class, exception
+          Gitlab::Pagination::Keyset::Iterator.new(scope: base_relation.order(order))
+                                              .each_batch(of: sub_batch_size) do |sub_batch|
+            yield sub_batch
           end
+        else
+          all_batching_arguments = { column: batch_column, of: sub_batch_size }.merge(batching_arguments)
 
-          sleep([pause_ms, 0].max * 0.001)
+          relation = filter_batch(base_relation)
+          sub_batch_relation = filter_sub_batch(relation, batching_scope)
+
+          sub_batch_relation.each_batch(**all_batching_arguments) do |relation|
+            batch_metrics.instrument_operation(operation_name) do
+              yield relation
+            rescue *Gitlab::Database::BackgroundMigration::BatchedJob::TIMEOUT_EXCEPTIONS => exception
+              exception_class = sub_batch_exception || exception.class
+
+              raise exception_class, exception
+            end
+
+            sleep([pause_ms, 0].max * 0.001)
+          end
         end
       end
 
@@ -130,8 +170,31 @@ module Gitlab
       end
 
       def base_relation
-        define_batchable_model(batch_table, connection: connection, primary_key: batch_column)
-          .where(batch_column => start_id..end_id)
+        if self.class.cursor?
+          model_class = define_batchable_model(batch_table, connection: connection)
+
+          cursor_expression = Arel::Nodes::Grouping.new(
+            self.class.cursor_columns.map { |column| model_class.arel_table[column] }
+          )
+
+          cursor_gteq_start = cursor_expression.gteq(arel_for_cursor(start_cursor, model_class.arel_table))
+          cursor_lteq_end = cursor_expression.lteq(arel_for_cursor(end_cursor, model_class.arel_table))
+
+          where_condition = Arel::Nodes::And.new([cursor_gteq_start, cursor_lteq_end])
+
+          model_class.where(where_condition)
+        else
+          define_batchable_model(batch_table, connection: connection, primary_key: batch_column)
+            .where(batch_column => start_id..end_id)
+        end
+      end
+
+      def arel_for_cursor(cursor, arel_table)
+        Arel::Nodes::Grouping.new(
+          self.class.cursor_columns.zip(cursor).map do |column, value|
+            Arel::Nodes.build_quoted(value, arel_table[column])
+          end
+        )
       end
 
       def filter_sub_batch(relation, batching_scope = nil)
