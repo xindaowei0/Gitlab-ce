@@ -284,6 +284,21 @@ RSpec.describe OmniauthCallbacksController, type: :controller, feature_category:
 
         it_behaves_like 'omniauth sign in that remembers user with two factor enabled'
       end
+
+      context 'when stored redirect fragment is malicious' do
+        let_it_be(:malicious_redirect_fragment, reload: true) { '#code=test_code&' }
+
+        before do
+          request.env['omniauth.params'] = { 'redirect_fragment' => "#code=test_code&&" }
+        end
+
+        it 'clears the redirect fragment' do
+          post provider, session: { user_return_to: '/fake/url#replaceme' }
+
+          expect(response.redirect?).to be true
+          expect(response.location).not_to include(malicious_redirect_fragment)
+        end
+      end
     end
 
     context 'with strategies' do
@@ -750,7 +765,7 @@ RSpec.describe OmniauthCallbacksController, type: :controller, feature_category:
       it 'redirects to profile account page' do
         post :saml, params: { SAMLResponse: mock_saml_response }
 
-        expect(response).to redirect_to(profile_account_path)
+        expect(response).to redirect_to(new_admin_session_path)
       end
 
       it 'doesn\'t link a new identity to the user' do

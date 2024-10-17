@@ -12,6 +12,7 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
   include SafeFormatHelper
 
   ACTIVE_SINCE_KEY = 'active_since'
+  MALICIOUS_FRAGEMENT_PARAMS = %w[code id_token state].freeze
 
   after_action :verify_known_sign_in
 
@@ -99,6 +100,15 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
   end
 
   private
+
+  def clean_redirect_fragment(fragment)
+    # MALICIOUS_FRAGEMENT_PARAMS.each do |sub_fragment|
+    #   fragment.gsub(/&#{sub_fragment}=\w*\d*&*/, "&")
+    # end
+    fragment.clear if MALICIOUS_FRAGEMENT_PARAMS.any? { |s| fragement.include? s }
+
+    fragment
+  end
 
   def track_event(user, provider, status)
     log_audit_event(user, with: provider)
@@ -339,8 +349,9 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
   def store_redirect_fragment(redirect_fragment)
     key = stored_location_key_for(:user)
     location = session[key]
+
     if uri = parse_uri(location)
-      uri.fragment = redirect_fragment
+      uri.fragment = clean_redirect_fragment(redirect_fragment)
       store_location_for(:user, uri.to_s)
     end
   end
