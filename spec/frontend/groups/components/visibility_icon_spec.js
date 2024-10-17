@@ -1,6 +1,6 @@
 import { GlIcon } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
-import VisibilityIcon from '~/vue_shared/components/visibility_icon.vue';
+import VisibilityIcon from '~/groups/components/visibility_icon.vue';
 import {
   GROUP_VISIBILITY_TYPE,
   PROJECT_VISIBILITY_TYPE,
