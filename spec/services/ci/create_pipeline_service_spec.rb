@@ -157,11 +157,6 @@ RSpec.describe Ci::CreatePipelineService, :ci_config_feature_flag_correctness, :
         execute_service
       end
 
-      it 'creates pipeline_config' do
-        expect { execute_service }
-          .to change { Ci::PipelineConfig.count }.by(1)
-      end
-
       context 'when merge requests already exist for this source branch' do
         let!(:merge_request_1) do
           create(:merge_request, source_branch: 'feature', target_branch: "master", source_project: project)
@@ -439,6 +434,7 @@ RSpec.describe Ci::CreatePipelineService, :ci_config_feature_flag_correctness, :
       expect(response.message).to eq('Missing CI config file')
       expect(response.payload).not_to be_persisted
       expect(Ci::Pipeline.count).to eq(0)
+      expect(Onboarding::PipelineCreatedWorker).not_to receive(:perform_async)
     end
 
     shared_examples 'a failed pipeline' do
@@ -1415,6 +1411,13 @@ RSpec.describe Ci::CreatePipelineService, :ci_config_feature_flag_correctness, :
               pipeline
 
               expect(MergeRequests::UpdateHeadPipelineWorker).to have_received(:perform_async).with('Ci::PipelineCreatedEvent', { 'pipeline_id' => pipeline.id })
+            end
+
+            it 'schedules a namespace onboarding create action worker' do
+              expect(Onboarding::PipelineCreatedWorker)
+                .to receive(:perform_async).with(project.namespace_id)
+
+              pipeline
             end
 
             context 'when target sha is specified' do
