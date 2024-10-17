@@ -2,6 +2,7 @@
 
 class AbuseReportsController < ApplicationController
   before_action :set_user, only: [:add_category]
+  before_action :authenticate_user!, only: [:my_reports]
 
   feature_category :insider_threat
 
@@ -46,6 +47,18 @@ class AbuseReportsController < ApplicationController
     end
   end
 
+  def my_reports
+    @abuse_reports = current_user.abuse_reports.order(created_at: :desc)
+
+    Gitlab::Tracking.event(
+      'ReportAbuse',
+      'view_my_reports',
+      user: current_user
+    )
+
+    render :my_reports
+  end
+
   private
 
   def report_params
@@ -55,7 +68,7 @@ class AbuseReportsController < ApplicationController
 
   # rubocop: disable CodeReuse/ActiveRecord
   def set_user
-    @user = User.find_by(id: params.permit(:user_id)[:user_id])
+    @user = User.find_by(id: params[:user_id])
 
     if @user.nil?
       redirect_to root_path, alert: _("Cannot create the abuse report. The user has been deleted.")
