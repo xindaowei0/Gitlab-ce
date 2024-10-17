@@ -21,9 +21,10 @@ export const containerRegistryPopover = {
   content: s__(
     'UsageQuotas|Container Registry storage statistics are not used to calculate the total project storage. Total project storage is calculated after namespace container deduplication, where the total of all unique containers is added to the namespace storage total.',
   ),
+  // eslint-disable-next-line local-rules/require-valid-help-page-path
   docsLink: helpPagePath(
     'user/packages/container_registry/reduce_container_registry_storage.html',
-    { anchor: 'view-container-registry-usage' },
+    { anchor: 'check-container-registry-storage-use' },
   ),
 };
 
@@ -34,12 +35,14 @@ export const usageQuotasHelpPaths = {
   repositorySizeLimit: helpPagePath('administration/settings/account_and_limit_settings', {
     anchor: 'repository-size-limit',
   }),
-  usageQuotas: helpPagePath('user/storage_usage_quotas'),
-  usageQuotasProjectStorageLimit: helpPagePath('user/storage_usage_quotas', {
-    anchor: 'view-storage',
+  usageQuotas: helpPagePath('user/usage_quotas'),
+  // eslint-disable-next-line local-rules/require-valid-help-page-path
+  usageQuotasProjectStorageLimit: helpPagePath('user/usage_quotas', {
+    anchor: 'project-storage-limit',
   }),
-  usageQuotasNamespaceStorageLimit: helpPagePath('user/storage_usage_quotas', {
-    anchor: 'view-storage',
+  // eslint-disable-next-line local-rules/require-valid-help-page-path
+  usageQuotasNamespaceStorageLimit: helpPagePath('user/usage_quotas', {
+    anchor: 'namespace-storage-limit',
   }),
 };
 
@@ -90,7 +93,7 @@ export const NAMESPACE_STORAGE_TYPES = [
 ];
 
 export const storageTypeHelpPaths = {
-  lfsObjects: helpPagePath('/user/project/repository/repository_size', {
+  lfsObjects: helpPagePath('/user/project/repository/reducing_the_repo_size_using_git', {
     anchor: 'repository-cleanup',
   }),
   containerRegistry: helpPagePath(
@@ -102,7 +105,7 @@ export const storageTypeHelpPaths = {
   packages: helpPagePath('user/packages/package_registry/index.md', {
     anchor: 'reduce-storage-usage',
   }),
-  repository: helpPagePath('user/project/repository/repository_size'),
+  repository: helpPagePath('user/project/repository/reducing_the_repo_size_using_git'),
   snippets: helpPagePath('user/snippets', {
     anchor: 'reduce-snippets-repository-size',
   }),

@@ -5,11 +5,11 @@ module Ci
     class AddGroupService < ::BaseService
       include EditScopeValidations
 
-      def execute(target_group, policies: [])
+      def execute(target_group)
         validate_group_add!(project, target_group, current_user)
 
         link = allowlist
-          .add_group!(target_group, policies: policies, user: current_user)
+          .add_group!(target_group, user: current_user)
 
         ServiceResponse.success(payload: { group_link: link })
 
@@ -29,5 +29,3 @@ module Ci
     end
   end
 end
-
-Ci::JobTokenScope::AddGroupService.prepend_mod_with('Ci::JobTokenScope::AddGroupService')
