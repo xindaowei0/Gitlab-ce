@@ -11,7 +11,7 @@ module Users
     def initialize(current_user, params = {})
       @current_user = current_user
       @params = params.dup
-      @organization_id = params.delete(:organization_id)
+      @organization_params = params.delete(:organization_params)
       @identity_params = params.slice(*identity_attributes)
     end
 
@@ -26,7 +26,7 @@ module Users
 
     private
 
-    attr_reader :identity_params, :user_params, :user, :organization_id
+    attr_reader :identity_params, :user_params, :user, :organization_params
 
     def identity_attributes
       [:extern_uid, :provider]
@@ -38,8 +38,6 @@ module Users
       else
         standard_build_user
       end
-
-      organization = Organizations::Organization.find_by_id(organization_id) if organization_id
 
       user.assign_personal_namespace(organization)
     end
@@ -65,13 +63,25 @@ module Users
 
     def build_user_params_for_admin
       @user_params = params.slice(*admin_create_params)
+      @user_params[:organization_users_attributes] = organization_users_attributes if organization_users_attributes
       @user_params.merge!(force_random_password: true, password_expires_at: nil) if params[:reset_password]
+    end
+
+    def organization_users_attributes
+      return if organization_params.blank?
+
+      [{ organization_id: organization_params[:id], access_level: organization_params[:access_level] }.compact_blank]
     end
 
     def init_user
       assign_common_user_params
 
       @user = User.new(user_params)
+    end
+
+    def organization
+      organization_id = organization_params&.dig(:id)
+      @organization ||= Organizations::Organization.find_by_id(organization_id) if organization_id
     end
 
     def assign_common_user_params

@@ -10,7 +10,7 @@ RSpec.describe Users::AuthorizedBuildService, feature_category: :user_management
     let(:base_params) do
       build_stubbed(:user)
         .slice(:first_name, :last_name, :name, :username, :email, :password)
-        .merge(organization_id: organization.id)
+        .merge(organization_params: { id: organization.id })
     end
 
     let(:params) { base_params }

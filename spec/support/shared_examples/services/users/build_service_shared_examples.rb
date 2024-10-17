@@ -13,14 +13,12 @@ RSpec.shared_examples 'common user build items' do
     user
   end
 
-  context 'when organization_id is in the params' do
-    it 'creates personal namespace in specified organization' do
-      expect(user.namespace.organization).to eq(organization)
-    end
+  it 'creates personal namespace in specified organization' do
+    expect(user.namespace.organization).to eq(organization)
   end
 
-  context 'when organization_id is not in the params' do
-    let(:params) { base_params.except(:organization_id) }
+  context 'when organization_params is not in the params' do
+    let(:params) { base_params.except(:organization_params) }
 
     it 'does not assign organization' do
       expect(user.namespace.organization).to eq(nil)

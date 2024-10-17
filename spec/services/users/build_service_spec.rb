@@ -8,11 +8,12 @@ RSpec.describe Users::BuildService, feature_category: :user_management do
   describe '#execute' do
     let_it_be(:current_user) { nil }
     let_it_be(:organization) { create(:organization) }
+    let_it_be(:organization_params) { { id: organization.id, access_level: 'owner' } }
 
     let(:base_params) do
       build_stubbed(:user)
         .slice(:first_name, :last_name, :name, :username, :email, :password)
-        .merge(organization_id: organization.id)
+        .merge(organization_params: organization_params)
     end
 
     let(:params) { base_params }
@@ -135,12 +136,11 @@ RSpec.describe Users::BuildService, feature_category: :user_management do
             public_email: 1,
             user_type: 'project_bot',
             note: 1,
-            view_diffs_file_by_file: 1,
-            organization_id: organization.id
+            view_diffs_file_by_file: 1
           }
         end
 
-        let(:user_params) { params.except(:organization_id) }
+        let(:user_params) { params }
 
         it 'sets all allowed attributes' do
           expect(User).to receive(:new).with(hash_including(user_params)).and_call_original
@@ -195,6 +195,21 @@ RSpec.describe Users::BuildService, feature_category: :user_management do
           it 'sets the value of Gitlab::CurrentSettings.user_default_external' do
             expect(user.external).to eq(result)
           end
+        end
+      end
+
+      it 'create organization_user record based on the organization parameters', :aggregate_failures do
+        organization_user_data = user.organization_users.first
+
+        expect(organization_user_data.organization_id).to eq(organization_params[:id])
+        expect(organization_user_data.access_level).to eq(organization_params[:access_level])
+      end
+
+      context 'when organization_params is blank' do
+        let(:params) { base_params.except(:organization_params) }
+
+        it 'does not create organization_user record' do
+          expect(user.organization_users.count).to eq(0)
         end
       end
     end

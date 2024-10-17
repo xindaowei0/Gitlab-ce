@@ -210,13 +210,13 @@ class Admin::UsersController < Admin::ApplicationController
   end
 
   def create
-    opts = {
+    opts = user_params.merge(
       reset_password: true,
       skip_confirmation: true,
-      organization_id: Current.organization&.id
-    }
+      organization_params: organization_params
+    )
 
-    @user = Users::CreateService.new(current_user, user_params.merge(opts)).execute
+    @user = Users::CreateService.new(current_user, opts).execute
 
     respond_to do |format|
       if @user.persisted?
@@ -395,6 +395,19 @@ class Admin::UsersController < Admin::ApplicationController
       :website_url,
       { credit_card_validation_attributes: [:credit_card_validated_at] }
     ]
+  end
+
+  def organization_params
+    params[:organization]&.permit([:id, :access_level]) || default_organization_params
+  end
+
+  def default_organization_params
+    return if Current.organization
+
+    default_params = { id: Current.organization.id }
+    default_params[:access_level] = 'owner' if user_params[:access_level] == 'admin'
+
+    default_params
   end
 
   def update_user(&block)
