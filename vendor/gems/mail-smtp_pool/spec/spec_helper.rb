@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'mail/smtp_pool'
+# change
 
 # Based on https://github.com/mikel/mail/blob/2.8.1/spec/spec_helper.rb#L73-L155
 class Net::SMTP
