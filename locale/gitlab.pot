@@ -14200,6 +14200,9 @@ msgstr ""
 msgid "ComplianceFrameworks|Compliance frameworks that are linked to an active policy can't be deleted"
 msgstr ""
 
+msgid "ComplianceFrameworks|Compliance frameworks that have a scoped policy can't be deleted"
+msgstr ""
+
 msgid "ComplianceFrameworks|Compliance pipeline configuration (optional)"
 msgstr ""
 
@@ -22932,6 +22935,9 @@ msgstr ""
 msgid "Failed to generate description"
 msgstr ""
 
+msgid "Failed to generate export"
+msgstr ""
+
 msgid "Failed to generate export, please try again later."
 msgstr ""
 
@@ -30101,13 +30107,7 @@ msgstr ""
 msgid "IssuesAnalytics|Closed"
 msgstr ""
 
-msgid "IssuesAnalytics|Create issues for projects in your group to track and see metrics for them."
-msgstr ""
-
 msgid "IssuesAnalytics|Failed to load chart. Please try again."
-msgstr ""
-
-msgid "IssuesAnalytics|Get started with issue analytics"
 msgstr ""
 
 msgid "IssuesAnalytics|Issues Opened vs Closed"
@@ -41426,6 +41426,9 @@ msgstr ""
 msgid "Preferences|Tab width"
 msgstr ""
 
+msgid "Preferences|Text editor"
+msgstr ""
+
 msgid "Preferences|This feature is experimental and translations are not yet complete."
 msgstr ""
 
@@ -41436,6 +41439,12 @@ msgid "Preferences|Time preferences"
 msgstr ""
 
 msgid "Preferences|Turns on or off the ability to follow or be followed by other users."
+msgstr ""
+
+msgid "Preferences|Type in plain text, using Markdown."
+msgstr ""
+
+msgid "Preferences|Type in rich text, as you see it."
 msgstr ""
 
 msgid "Preferences|Use exact code search instead of advanced search to search for code in GitLab."
@@ -54619,6 +54628,12 @@ msgid "Text added to the body of user deactivation email messages. 1000 characte
 msgstr ""
 
 msgid "Text style"
+msgstr ""
+
+msgid "TextEditor|Plain text editor"
+msgstr ""
+
+msgid "TextEditor|Rich text editor"
 msgstr ""
 
 msgid "Thank you for your business."
