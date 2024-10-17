@@ -13,17 +13,15 @@ export default {
       type: String,
       required: true,
     },
+    elementType: {
+      type: String,
+      default: 'div',
+      required: false,
+      validator: (value) => ['div', 'span'].includes(value),
+    },
   },
   methods: {
     target() {
-      /**
-       * BVPopover retrieves the target during the `beforeDestroy` hook to deregister attached
-       * events. Since during `beforeDestroy` refs are `undefined`, it throws a warning in the
-       * console because we're trying to access the `$el` property of `undefined`. Optional
-       * chaining is not working in templates, which is why the method is used.
-       *
-       * See more on https://gitlab.com/gitlab-org/gitlab/-/merge_requests/49628#note_464803276
-       */
       return this.$refs.badge?.$el;
     },
   },
@@ -31,10 +29,10 @@ export default {
 </script>
 
 <template>
-  <div>
-    <gl-badge ref="badge" href="#" variant="neutral" class="gl-cursor-pointer">{{
-      label
-    }}</gl-badge>
+  <component :is="elementType">
+    <gl-badge ref="badge" href="#" variant="neutral" class="gl-cursor-pointer">
+      {{ label }}
+    </gl-badge>
     <gl-popover
       triggers="hover focus click"
       :show-close-button="true"
@@ -43,5 +41,5 @@ export default {
     >
       <slot></slot>
     </gl-popover>
-  </div>
+  </component>
 </template>
