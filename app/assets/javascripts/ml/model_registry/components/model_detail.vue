@@ -53,9 +53,18 @@ export default {
         descriptionHtml: this.model.descriptionHtml,
       };
     },
+    emptyIssuable() {
+      return {
+        titleHtml: this.model.name,
+        descriptionHtml: this.$options.emptyState.modelCardDescription,
+      };
+    },
   },
   emptyState: {
     title: s__('MlModelRegistry|Manage versions of your machine learning model'),
+    modelCardDescription: s__(
+      'MlModelRegistry|No description available. To add a description, click "Edit model" above.',
+    ),
     description: s__('MlModelRegistry|Use versions to track performance, parameters, and metadata'),
     primaryText: s__('MlModelRegistry|Create model version'),
   },
@@ -73,12 +82,9 @@ export default {
         </gl-link>
       </h3>
     </div>
-    <div
-      v-if="model.descriptionHtml"
-      class="detail-page-description js-detail-page-description content-block gl-pt-4"
-    >
+    <div class="detail-page-description js-detail-page-description content-block gl-pt-4">
       <issuable-description
-        :issuable="issuable"
+        :issuable="issuable.descriptionHtml ? issuable : emptyIssuable"
         :enable-task-list="enableTaskList"
         :can-edit="canEditRequirement"
         :data-update-url="dataUpdateUrl"
@@ -86,7 +92,7 @@ export default {
       />
     </div>
     <empty-state
-      v-else
+      v-if="!model.latestVersion"
       :title="$options.emptyState.title"
       :description="$options.emptyState.description"
       :primary-text="$options.emptyState.primaryText"
