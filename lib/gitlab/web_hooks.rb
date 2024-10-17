@@ -5,6 +5,8 @@ module Gitlab
     GITLAB_EVENT_HEADER = 'X-Gitlab-Event'
     GITLAB_INSTANCE_HEADER = 'X-Gitlab-Instance'
     GITLAB_UUID_HEADER = 'X-Gitlab-Webhook-UUID'
+    GITLAB_SIGNATURE = 'X-Gitlab-Signature'
+    GITLAB_SIGNATURE_TIMESTAMP = 'X-Gitlab-Signature-Timestamp'
 
     class << self
       def prepare_data(data)

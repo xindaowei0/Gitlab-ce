@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'spec_helper'
+require 'gitlab/web_hooks/request_signer'
 
 RSpec.describe WebHookService, :request_store, :clean_gitlab_redis_shared_state, feature_category: :webhooks do
   include StubRequests
@@ -782,6 +783,70 @@ RSpec.describe WebHookService, :request_store, :clean_gitlab_redis_shared_state,
             end.to raise_error(Gitlab::SidekiqMiddleware::SizeLimiter::ExceedLimitError)
           end
         end
+      end
+    end
+
+    context 'when signing_token is set' do
+      let(:signing_token) { OpenSSL::Digest::MD5.hexdigest(SecureRandom.uuid) } # rubocop:disable Fips/MD5 -- signing_token is a random md5
+      let(:timestamp) { Time.now.to_i.to_s }
+
+      before do
+        project_hook.update!(signing_token: signing_token)
+        allow(Time).to receive(:now).and_return(Time.zone.at(timestamp.to_i))
+        stub_full_request(project_hook.url, method: :post)
+      end
+
+      it 'adds HMAC signature headers to the request' do
+        signer = Gitlab::WebHooks::RequestSigner.new(data.to_json, signing_token)
+        expected_signature = signer.headers[Gitlab::WebHooks::GITLAB_SIGNATURE]
+
+        service_instance.execute
+
+        expect(WebMock).to have_requested(:post, stubbed_hostname(project_hook.url)).with(
+          headers: headers.merge({
+            Gitlab::WebHooks::GITLAB_SIGNATURE => expected_signature,
+            Gitlab::WebHooks::GITLAB_SIGNATURE_TIMESTAMP => timestamp
+          })
+        ).once
+      end
+
+      it 'includes HMAC signature headers in the log data' do
+        signer = Gitlab::WebHooks::RequestSigner.new(data.to_json, signing_token)
+        expected_signature = signer.headers[Gitlab::WebHooks::GITLAB_SIGNATURE]
+
+        expect(WebHooks::LogExecutionWorker).to receive(:perform_async) do |_, log_data, _, _|
+          expect(log_data['request_headers']).to include(
+            Gitlab::WebHooks::GITLAB_SIGNATURE => expected_signature,
+            Gitlab::WebHooks::GITLAB_SIGNATURE_TIMESTAMP => timestamp
+          )
+        end
+
+        service_instance.execute
+      end
+    end
+
+    context 'when signing_token is not set' do
+      before do
+        project_hook.update!(signing_token: nil)
+        stub_full_request(project_hook.url, method: :post)
+      end
+
+      it 'does not add HMAC signature headers to the request' do
+        service_instance.execute
+
+        expect(WebMock).to have_requested(:post, stubbed_hostname(project_hook.url)).with { |req|
+          expect(req.headers).not_to include(Gitlab::WebHooks::GITLAB_SIGNATURE)
+          expect(req.headers).not_to include(Gitlab::WebHooks::GITLAB_SIGNATURE_TIMESTAMP)
+        }
+      end
+
+      it 'does not include HMAC signature headers in the log data' do
+        expect(WebHooks::LogExecutionWorker).to receive(:perform_async) do |_, log_data, _, _|
+          expect(log_data['request_headers']).not_to include(Gitlab::WebHooks::GITLAB_SIGNATURE)
+          expect(log_data['request_headers']).not_to include(Gitlab::WebHooks::GITLAB_SIGNATURE_TIMESTAMP)
+        end
+
+        service_instance.execute
       end
     end
   end

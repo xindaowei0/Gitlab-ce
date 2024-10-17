@@ -36,11 +36,19 @@ class WebHook < ApplicationRecord
     encode: false,
     encode_iv: false
 
+  attr_encrypted :signing_token,
+    mode: :per_attribute_iv,
+    key: Settings.attr_encrypted_db_key_base_32,
+    algorithm: 'aes-256-gcm',
+    encode: false,
+    encode_iv: false
+
   has_many :web_hook_logs
 
   validates :url, presence: true
   validates :url, public_url: true, unless: ->(hook) { hook.is_a?(SystemHook) || hook.url_variables? }
 
+  validates :signing_token, format: { with: /\A[0-9a-f]{32}\z/ }, allow_blank: true
   validates :token, format: { without: /\n/ }
   after_initialize :initialize_url_variables
   after_initialize :initialize_custom_headers

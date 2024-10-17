@@ -362,7 +362,7 @@ RSpec.describe WebHook, feature_category: :webhooks do
   describe 'encrypted attributes' do
     subject { described_class.attr_encrypted_attributes.keys }
 
-    it { is_expected.to contain_exactly(:token, :url, :url_variables, :custom_headers) }
+    it { is_expected.to contain_exactly(:token, :url, :url_variables, :custom_headers, :signing_token) }
   end
 
   describe 'execute' do
