@@ -36,7 +36,7 @@ module Packages
 
       def packages
         ::Packages::Npm::PackageFinder
-          .new(package_name, project: project)
+          .new({ name: package_name }, project: project)
           .execute
       end
 

@@ -1,28 +1,30 @@
 # frozen_string_literal: true
+
 module Packages
   module Npm
     class PackageFinder
-      delegate :find_by_version, to: :execute
       delegate :last, to: :execute
 
-      def initialize(package_name, project: nil, namespace: nil)
-        @package_name = package_name
+      def initialize(params, project: nil, namespace: nil)
+        @params = params
         @project = project
         @namespace = namespace
       end
 
       def execute
-        base.npm
-            .with_name(@package_name)
-            .installable
+        packages = base.npm.installable
+        packages = by_name(packages)
+        by_version(packages)
       end
 
       private
 
+      attr_reader :params, :project, :namespace
+
       def base
-        if @project
+        if project
           packages_for_project
-        elsif @namespace
+        elsif namespace
           packages_for_namespace
         else
           ::Packages::Package.none
@@ -30,11 +32,23 @@ module Packages
       end
 
       def packages_for_project
-        @project.packages
+        project.packages
       end
 
       def packages_for_namespace
-        ::Packages::Package.for_projects(@namespace.all_projects)
+        ::Packages::Package.for_projects(namespace.all_projects)
+      end
+
+      def by_name(packages)
+        return packages unless params[:name].present?
+
+        packages.with_name(params[:name])
+      end
+
+      def by_version(packages)
+        return packages unless params[:version].present?
+
+        packages.with_version(params[:version])
       end
     end
   end
