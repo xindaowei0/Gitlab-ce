@@ -26,7 +26,7 @@ Use Pipeline execution policies to enforce CI/CD jobs for all applicable project
 
 The YAML file with pipeline execution policies consists of an array of objects matching pipeline execution
 policy schema nested under the `pipeline_execution_policy` key. You can configure a maximum of five
-policies under the `pipeline_execution_policy` key per security policy project. Any other policies configured after
+policies under the `pipeline_execution_policy` key. Any other policies configured after
 the first five are not applied.
 
 When you save a new policy, GitLab validates its contents against [this JSON schema](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/app/validators/json_schemas/security_orchestration_policy.json).
@@ -46,8 +46,8 @@ the following sections and tables provide an alternative.
 | `enabled` | `boolean` | true | Flag to enable (`true`) or disable (`false`) the policy. |
 | `content` | `object` of [`content`](#content-type) | true | Reference to the CI/CD configuration to inject into project pipelines. |
 | `pipeline_config_strategy` | `string` | false | Can either be `inject_ci` or `override_project_ci`. See [Pipeline strategies](#pipeline-strategies) for more information. |
-| `policy_scope` | `object` of [`policy_scope`](index.md#scope) | false | Scopes the policy based on projects, groups, or compliance framework labels you specify. |
 | `suffix` | `string` | false | Can either be `on_conflict` (default), or `never`. Defines the behavior for handling job naming conflicts. `on_conflict` applies a unique suffix to the job names for jobs that would break the uniqueness. `never` causes the pipeline to fail if the job names across the project and all applicable policies are not unique. |
+| `policy_scope` | `object` of [`policy_scope`](#policy_scope-scope-type) | false | Scopes the policy based on compliance framework labels or projects you define. |
 
 Note the following:
 
@@ -128,27 +128,49 @@ These stages are always available, regardless of any project's CI/CD configurati
 | `file` | `string` | true | A full file path relative to the root directory (/). The YAML files must have the `.yml` or `.yaml` extension. |
 | `ref` | `string` | false | The ref to retrieve the file from. Defaults to the HEAD of the project when not specified. |
 
-Use the `content` type in a policy to reference a CI/CD configuration stored in another repository.
-This allows you to reuse the same CI/CD configuration across multiple policies, reducing the
-overhead of maintaining these configurations. For example, if you have a custom secret detection
-CI/CD configuration you want to enforce in policy A and policy B, you can create a single YAML configuration file and reference the configuration in both policies.
+To run pipelines with injected CI/CD configuration, users must have access to the project with the CI/CD configuration.
 
-Prerequisites:
+Starting in GitLab 17.4, users can store the CI/CD configuration in a security policy project repository and grant pipeline execution access to the repository. Projects linked to the security policy project then have access to the repository as a source for security policies.
+You can configure this in the project's general settings for security policy projects.
 
-- Users triggering pipelines run in those projects on which a policy containing the `content` type
-  is enforced must have at minimum read-only access to the project containing the CI/CD
-- In projects that enforce pipeline execution policies, users must have at least read-only access to the project that contains the CI/CD configuration to trigger the pipeline. 
+### `policy_scope` scope type
 
-  In GitLab 17.4 and later, you can grant the required read-only access for the CI/CD configuration file
-  specified in a security policy project using the `content` type. To do so, enable the setting **Pipeline execution policies** in the general settings of the security policy project.
-  Enabling this setting grants the user who triggered the pipeline access to 
-  read the CI/CD configuration file enforced by the pipeline execution policy. This setting does not grant the user access to any other parts of the project where the configuration file is stored.
+> - Scoping by group [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/468384) in GitLab 17.4.
 
-### Policy scope schema
+| Field | Type | Possible values | Description |
+|-------|------|-----------------|-------------|
+| `compliance_frameworks` | `array` |  | List of IDs of the compliance frameworks in scope of enforcement, in an array of objects with key `id`. |
+| `projects` | `object` | `including`, `excluding` | Use `excluding:` or `including:` then list the IDs of the projects you wish to include or exclude, in an array of objects with key `id`. |
+| `groups` | `object` | `including` | Use `including:` then list the IDs of the groups you wish to include, in an array of objects with key `id`. |
 
-To customize policy enforcement, you can define a policy's scope to either include, or exclude,
-specified projects, groups, or compliance framework labels. For more details, see
-[Scope](index.md#scope).
+For example:
+
+Projects with a specific compliance framework:
+
+```yaml
+ policy_scope:
+  compliance_frameworks:
+    - id: 1020076
+```
+
+Only a specific set of projects:
+
+```yaml
+policy_scope:
+  projects:
+    including:
+      - id: 61213118
+      - id: 59560885
+ ```
+
+All projects except one specific project:
+
+```yaml
+policy_scope:
+  projects:
+    excluding:
+      - id: 59560885
+```
 
 ## Pipeline strategies
 
@@ -195,13 +217,6 @@ include:
 compliance_job:
  ...
 ```
-
-NOTE:
-Jobs from the project configuration that are defined for a custom
-`stage` are excluded from the final pipeline.
-To include a job in the final configuration, define it for a
-[default pipeline stage](../../../ci/yaml/index.md#stages) or a reserved
-stage (`.pipeline-policy-pre` or `.pipeline-policy-post`).
 
 ## CI/CD variables
 

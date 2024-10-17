@@ -211,7 +211,7 @@ The 3 status items are defined as follows:
 To find more details about failed items, check
 [the `gitlab-rails/geo.log` file](../../../logs/log_parsing.md#find-most-common-geo-sync-errors)
 
-If you notice synchronization or verification failures, you can try to [resolve them](replication.md).
+If you notice replication or verification failures, you can try to [resolve them](replication.md#fixing-non-postgresql-replication-failures).
 
 If there are Repository check failures, you can try to [resolve them](synchronization.md#find-repository-check-failures-in-a-geo-secondary-site).
 
@@ -632,9 +632,8 @@ You may face the following error when running the [health check Rake task](commo
 Can connect to the primary node ... no
 Reason:
 end of file reached
-```
 
-It might happen if the incorrect URL to the primary site was specified in the setting. To troubleshoot it,
+It might happen if the incorrect URL to the primary site was specified in the setting. To troubleshoot it, 
 run the following commands in [the Rails Console](../../../operations/rails_console.md):
 
 ```ruby

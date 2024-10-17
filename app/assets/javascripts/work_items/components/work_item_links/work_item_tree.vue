@@ -24,7 +24,6 @@ import {
   getShowLabelsFromLocalStorage,
 } from '../../utils';
 import getWorkItemTreeQuery from '../../graphql/work_item_tree.query.graphql';
-import namespaceWorkItemTypesQuery from '../../graphql/namespace_work_item_types.query.graphql';
 import WorkItemChildrenLoadMore from '../shared/work_item_children_load_more.vue';
 import WorkItemMoreActions from '../shared/work_item_more_actions.vue';
 import WorkItemActionsSplitButton from './work_item_actions_split_button.vue';
@@ -109,12 +108,10 @@ export default {
       workItem: {},
       disableContent: false,
       showLabelsLocalStorageKey: WORKITEM_TREE_SHOWLABELS_LOCALSTORAGEKEY,
-      workItemTypes: [],
-      hierarchyWidget: null,
-      draggedItemType: null,
     };
   },
   apollo: {
+    // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties
     hierarchyWidget: {
       query: getWorkItemTreeQuery,
       variables() {
@@ -142,20 +139,6 @@ export default {
         }
       },
     },
-    workItemTypes: {
-      query: namespaceWorkItemTypesQuery,
-      variables() {
-        return {
-          fullPath: this.fullPath,
-        };
-      },
-      update(data) {
-        return data.workspace?.workItemTypes?.nodes;
-      },
-      skip() {
-        return !this.canUpdate;
-      },
-    },
   },
   computed: {
     workItemHierarchy() {
@@ -163,9 +146,6 @@ export default {
     },
     rolledUpCountsByType() {
       return this.workItemHierarchy?.rolledUpCountsByType || [];
-    },
-    depthLimitReachedByType() {
-      return this.workItemHierarchy?.depthLimitReachedByType || [];
     },
     childrenIds() {
       return this.children.map((c) => c.id);
@@ -185,20 +165,11 @@ export default {
       const reorderedChildTypes = childTypes.slice().sort((a, b) => a.id.localeCompare(b.id));
       return reorderedChildTypes.map((type) => {
         const enumType = WORK_ITEM_TYPE_VALUE_MAP[type.name];
-        const depthLimitByType =
-          this.depthLimitReachedByType?.find(
-            (item) => item.workItemType?.name.toUpperCase() === enumType,
-          ) || {};
-
         return {
           name: WORK_ITEMS_TYPE_MAP[enumType].name,
-          atDepthLimit: depthLimitByType.depthLimitReached,
           items: this.genericActionItems(type.name).map((item) => ({
             text: item.title,
             action: item.action,
-            extraAttrs: {
-              disabled: depthLimitByType.depthLimitReached,
-            },
           })),
         };
       });
@@ -234,17 +205,6 @@ export default {
     },
     showTaskWeight() {
       return this.workItemType !== WORK_ITEM_TYPE_VALUE_EPIC;
-    },
-    allowedChildrenByType() {
-      return this.workItemTypes.reduce((acc, type) => {
-        const definition = type.widgetDefinitions?.find(
-          (widgetDefinition) => widgetDefinition.type === WIDGET_TYPE_HIERARCHY,
-        );
-        if (definition?.allowedChildTypes?.nodes?.length > 0) {
-          acc[type.name] = definition.allowedChildTypes.nodes.map((a) => a.name);
-        }
-        return acc;
-      }, {});
     },
   },
   mounted() {
@@ -382,12 +342,9 @@ export default {
           :work-item-type="workItemType"
           :show-labels="showLabels"
           :disable-content="disableContent"
+          :allowed-child-types="allowedChildTypes"
           :show-task-weight="showTaskWeight"
           :has-indirect-children="hasIndirectChildren"
-          :allowed-children-by-type="allowedChildrenByType"
-          :dragged-item-type="draggedItemType"
-          @drag="draggedItemType = $event"
-          @drop="draggedItemType = null"
           @error="error = $event"
           @show-modal="showModal"
         />
