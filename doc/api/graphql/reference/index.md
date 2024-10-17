@@ -509,6 +509,19 @@ Returns [`GeoNode`](#geonode).
 | ---- | ---- | ----------- |
 | <a id="querygeonodename"></a>`name` | [`String`](#string) | Name of the Geo node. Defaults to the current Geo node name. |
 
+### `Query.getSlashCommands`
+
+Get available slash commands for a user in a given context.
+
+Returns [`[SlashCommand!]`](#slashcommand).
+
+#### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="querygetslashcommandsurl"></a>`url` | [`String!`](#string) | URL of the page the user is currently on. |
+| <a id="querygetslashcommandsuserid"></a>`userId` | [`UserID!`](#userid) | Global ID of user to be assigned. |
+
 ### `Query.gitpodEnabled`
 
 Whether Gitpod is enabled in application settings.
@@ -33597,6 +33610,16 @@ State of a Sentry error.
 | ---- | ---- | ----------- |
 | <a id="sentryerrortagslevel"></a>`level` | [`String`](#string) | Severity level of the Sentry Error. |
 | <a id="sentryerrortagslogger"></a>`logger` | [`String`](#string) | Logger of the Sentry Error. |
+
+### `SlashCommand`
+
+Duo Chat slash command.
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="slashcommandname"></a>`name` | [`String`](#string) | Name of the slash command. |
 
 ### `Snippet`
 
