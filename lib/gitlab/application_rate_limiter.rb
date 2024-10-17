@@ -177,7 +177,10 @@ module Gitlab
         end
 
         throttled?(key, scope: scope, **options).tap do |throttled|
-          log_request(request, "#{key}_request_limit".to_sym, current_user) if throttled
+          return unless throttled
+
+          report_metrics(key)
+          log_request(request, "#{key}_request_limit".to_sym, current_user)
         end
       end
 
@@ -192,6 +195,18 @@ module Gitlab
       # @return [Boolean] Whether or not a request is currently throttled
       def peek(key, scope:, threshold: nil, interval: nil, users_allowlist: nil)
         throttled?(key, peek: true, scope: scope, threshold: threshold, interval: interval, users_allowlist: users_allowlist)
+      end
+
+      def report_metrics(key)
+        throttle_counter.increment({ throttle_key: key })
+      end
+
+      def throttle_counter
+        @throttle_counter ||= ::Gitlab::Metrics.counter(
+          :gitlab_application_rate_limiter_throttles_total,
+          'The total number of requests throttled by GitLab Application Rate Limiter',
+          { throttle_key: nil }
+        )
       end
 
       # Logs request using provided logger

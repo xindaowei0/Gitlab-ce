@@ -189,6 +189,7 @@ The following metrics are available:
 | `search_advanced_index_repair_total` | Counter | 17.3 | Counts the number of index repair operations | `document_type` |
 | `search_advanced_boolean_settings` | Gauge | 17.3 | Current state of Advanced search boolean settings | `name` |
 | `gitlab_http_router_rule_total` | Counter | 17.4 | Counts occurrences of HTTP Router rule's `rule_action` and `rule_type` | `rule_action`, `rule_type` |
+| `gitlab_application_rate_limiter_throttles_total` | Counter | 17.6 | Counts the total number of requests throttled by GitLab Application Rate Limiter. | `throttle_key` |
 
 ## Metrics controlled by a feature flag
 
