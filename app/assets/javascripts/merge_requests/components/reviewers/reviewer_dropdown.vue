@@ -42,6 +42,11 @@ export default {
       required: false,
       default: () => [],
     },
+    visibleReviewers: {
+      type: Array,
+      required: false,
+      default: () => [],
+    },
   },
   data() {
     return {
@@ -55,12 +60,15 @@ export default {
   computed: {
     mappedUsers() {
       const items = [];
+      const visibleReviewers = this.selectedReviewers.filter((user) =>
+        this.visibleReviewers.map((gqlUser) => gqlUser.id).includes(user.id),
+      );
       let users;
 
-      if (this.selectedReviewers.length && !this.search) {
+      if (visibleReviewers.length && !this.search) {
         items.push({
           text: __('Reviewers'),
-          options: this.selectedReviewers.map((user) => this.mapUser(user)),
+          options: visibleReviewers.map((user) => this.mapUser(user)),
         });
       }
 
