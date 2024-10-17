@@ -151,6 +151,27 @@ RSpec.describe 'Internal Events matchers', :clean_gitlab_redis_shared_state, fea
 
         it_behaves_like 'raises error for unexpected event args'
       end
+
+      it 'accepts chained event counts like #receive for multiple different events with additional properties' do
+        expect do
+          # #track_event and #trigger_internal_events should be order independent
+          Gitlab::InternalEvents.track_event('g_edit_by_sfe', user: user_1, additional_properties: { property: 'group_1' })
+          Gitlab::InternalEvents.track_event('g_edit_by_sfe', user: user_2, additional_properties: { property: 'group_2' })
+          Gitlab::InternalEvents.track_event('web_ide_viewed', user: user_2, additional_properties: { property: 'group_2' })
+          Gitlab::InternalEvents.track_event('web_ide_viewed', user: user_2, additional_properties: { property: 'group_2' })
+          Gitlab::InternalEvents.track_event('g_edit_by_sfe', user: user_1, additional_properties: { property: 'group_1' })
+          Gitlab::InternalEvents.track_event('g_edit_by_sfe', user: user_2, additional_properties: { property: 'group_2' })
+          Gitlab::InternalEvents.track_event('g_edit_by_sfe', user: user_2, additional_properties: { property: 'group_2' })
+        end.to trigger_internal_events('g_edit_by_sfe')
+            .with(user: user_1, additional_properties: { property: 'group_1' })
+            .at_least(:once)
+          .and trigger_internal_events('web_ide_viewed')
+            .with(user: user_2, additional_properties: { property: 'group_2' })
+            .exactly(2).times
+          .and trigger_internal_events('g_edit_by_sfe')
+            .with(user: user_2, additional_properties: { property: 'group_2' })
+            .exactly(3).times
+      end
     end
   end
 
