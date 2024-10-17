@@ -42,8 +42,7 @@ $command-palette-spacing: px-to-rem(14px);
   --super-sidebar-hr-mix-blend-mode: multiply;
 
   .gl-dark & {
-    --super-sidebar-bg: var(--gl-background-color-default);
-    --super-sidebar-border-color: var(--gl-color-alpha-light-8);
+    --super-sidebar-border-color: var(--gl-border-color-section);
     --super-sidebar-user-bar-bg: var(--gl-color-alpha-light-4);
 
     --super-sidebar-user-bar-button-bg: var(--gl-background-color-default);
@@ -92,7 +91,7 @@ $command-palette-spacing: px-to-rem(14px);
 
   &.gl-dark {
     @include super-sidebar-theme(
-      $background: var(--gl-background-color-default),
+      $background: var(--gl-background-color-subtle),
       $user-bar-background: var(--gl-color-theme-blue-900),
       $user-bar-button-color: var(--gl-color-theme-blue-50),
       $context-header: var(--gl-color-theme-blue-500),
@@ -112,7 +111,7 @@ $command-palette-spacing: px-to-rem(14px);
 
   &.gl-dark {
     @include super-sidebar-theme(
-      $background: var(--gl-background-color-default),
+      $background: var(--gl-background-color-subtle),
       $user-bar-background: var(--gl-color-neutral-900),
       $user-bar-button-color: var(--gl-color-neutral-50),
       $context-header: var(--gl-color-neutral-500),
@@ -132,7 +131,7 @@ $command-palette-spacing: px-to-rem(14px);
 
   &.gl-dark {
     @include super-sidebar-theme(
-      $background: var(--gl-background-color-default),
+      $background: var(--gl-background-color-subtle),
       $user-bar-background: var(--gl-color-theme-green-900),
       $user-bar-button-color: var(--gl-color-theme-green-50),
       $context-header: var(--gl-color-theme-green-500),
@@ -152,7 +151,7 @@ $command-palette-spacing: px-to-rem(14px);
 
   &.gl-dark {
     @include super-sidebar-theme(
-      $background: var(--gl-background-color-default),
+      $background: var(--gl-background-color-subtle),
       $user-bar-background: var(--gl-color-theme-indigo-900),
       $user-bar-button-color: var(--gl-color-theme-indigo-50),
       $context-header: var(--gl-color-theme-indigo-500),
@@ -172,7 +171,7 @@ $command-palette-spacing: px-to-rem(14px);
 
   &.gl-dark {
     @include super-sidebar-theme(
-      $background: var(--gl-background-color-default),
+      $background: var(--gl-background-color-subtle),
       $user-bar-background: var(--gl-color-theme-light-blue-800),
       $user-bar-button-color: var(--gl-color-theme-light-blue-50),
       $context-header: var(--gl-color-theme-light-blue-500),
@@ -192,7 +191,7 @@ $command-palette-spacing: px-to-rem(14px);
 
   &.gl-dark {
     @include super-sidebar-theme(
-      $background: var(--gl-background-color-default),
+      $background: var(--gl-background-color-subtle),
       $user-bar-background: var(--gl-color-theme-green-800),
       $user-bar-button-color: var(--gl-color-theme-green-50),
       $context-header: var(--gl-color-theme-green-500),
@@ -212,7 +211,7 @@ $command-palette-spacing: px-to-rem(14px);
 
   &.gl-dark {
     @include super-sidebar-theme(
-      $background: var(--gl-background-color-default),
+      $background: var(--gl-background-color-subtle),
       $user-bar-background: var(--gl-color-theme-indigo-700),
       $user-bar-button-color: var(--gl-color-theme-indigo-50),
       $context-header: var(--gl-color-theme-indigo-500),
@@ -232,7 +231,7 @@ $command-palette-spacing: px-to-rem(14px);
 
   &.gl-dark {
     @include super-sidebar-theme(
-      $background: var(--gl-background-color-default),
+      $background: var(--gl-background-color-subtle),
       $user-bar-background: var(--gl-color-theme-light-red-700),
       $user-bar-button-color: var(--gl-color-theme-light-red-50),
       $context-header: var(--gl-color-theme-light-red-500),
@@ -252,7 +251,7 @@ $command-palette-spacing: px-to-rem(14px);
 
   &.gl-dark {
     @include super-sidebar-theme(
-      $background: var(--gl-background-color-default),
+      $background: var(--gl-background-color-subtle),
       $user-bar-background: var(--gl-color-theme-red-900),
       $user-bar-button-color: var(--gl-color-theme-red-50),
       $context-header: var(--gl-color-theme-red-500),
