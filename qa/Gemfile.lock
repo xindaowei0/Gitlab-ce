@@ -1,3 +1,18 @@
+GIT
+  remote: https://gitlab.com/gitlab-org/gitlab-qa.git
+  revision: 562784809370703e17bdfd2d971b141b7bfc3350
+  branch: jmd/add-ai-upgrade-scenario
+  specs:
+    gitlab-qa (14.17.0)
+      activesupport (>= 6.1, < 7.2)
+      gitlab (~> 4.19)
+      http (~> 5.0)
+      nokogiri (~> 1.10)
+      parallel (>= 1, < 2)
+      rainbow (>= 3, < 4)
+      table_print (= 1.5.7)
+      zeitwerk (>= 2, < 3)
+
 PATH
   remote: ../gems/gitlab-utils
   specs:
@@ -116,15 +131,6 @@ GEM
     gitlab (4.19.0)
       httparty (~> 0.20)
       terminal-table (>= 1.5.1)
-    gitlab-qa (14.17.0)
-      activesupport (>= 6.1, < 7.2)
-      gitlab (~> 4.19)
-      http (~> 5.0)
-      nokogiri (~> 1.10)
-      parallel (>= 1, < 2)
-      rainbow (>= 3, < 4)
-      table_print (= 1.5.7)
-      zeitwerk (>= 2, < 3)
     gitlab_quality-test_tooling (1.39.0)
       activesupport (>= 7.0, < 7.2)
       amatch (~> 0.4.1)
@@ -367,7 +373,7 @@ DEPENDENCIES
   fog-core (= 2.1.0)
   fog-google (~> 1.24, >= 1.24.1)
   gitlab-cng!
-  gitlab-qa (~> 14, >= 14.17.0)
+  gitlab-qa!
   gitlab-utils!
   gitlab_quality-test_tooling (~> 1.39.0)
   googleauth (~> 1.9.0)

@@ -567,6 +567,44 @@ update-ee-to-ce:
     - !reference [.rules:test:update, rules]
     - !reference [.rules:test:manual, rules]
 
+update-minor-ee-ai-components:
+  extends:
+    - .qa
+  variables:
+    UPDATE_TYPE: minor
+    UPDATE_FROM_EDITION: ee
+    QA_RSPEC_TAGS: --tag ai_gateway
+    CLOUD_CONNECTOR_BASE_URL: 'https://cloud.staging.gitlab.com'
+    CUSTOMER_PORTAL_URL: 'https://customers.staging.gitlab.com'
+  rules:
+    - !reference [.rules:test:ce-only, rules]
+    - !reference [.rules:test:update, rules]
+    - !reference [.rules:test:manual, rules]
+  script:
+    - !reference [.bundle-prefix]
+    - export QA_COMMAND="$BUNDLE_PREFIX gitlab-qa Test::Omnibus::UpdateFromPreviousAi $RELEASE $GITLAB_SEMVER_VERSION $UPDATE_TYPE $UPDATE_FROM_EDITION -- $QA_RSPEC_TAGS $RSPEC_REPORT_OPTS"
+    - echo "Running - '$QA_COMMAND'"
+    - eval "$QA_COMMAND"
+
+update-major-ee-ai-components:
+  extends:
+    - .qa
+  variables:
+    UPDATE_TYPE: major
+    UPDATE_FROM_EDITION: ee
+    QA_RSPEC_TAGS: --tag ai_gateway
+    CLOUD_CONNECTOR_BASE_URL: 'https://cloud.staging.gitlab.com'
+    CUSTOMER_PORTAL_URL: 'https://customers.staging.gitlab.com'
+  rules:
+    - !reference [.rules:test:ce-only, rules]
+    - !reference [.rules:test:update, rules]
+    - !reference [.rules:test:manual, rules]
+  script:
+    - !reference [.bundle-prefix]
+    - export QA_COMMAND="$BUNDLE_PREFIX gitlab-qa Test::Omnibus::UpdateFromPreviousAi $RELEASE $GITLAB_SEMVER_VERSION $UPDATE_TYPE $UPDATE_FROM_EDITION -- $QA_RSPEC_TAGS $RSPEC_REPORT_OPTS"
+    - echo "Running - '$QA_COMMAND'"
+    - eval "$QA_COMMAND"
+
 # ==========================================
 # Post test stage
 # ==========================================
