@@ -1023,7 +1023,7 @@ RSpec.describe API::Helpers, feature_category: :shared do
 
       expect(Gitlab::ErrorTracking).to receive(:track_exception)
         .with(
-          instance_of(Gitlab::Tracking::EventValidator::UnknownEventError),
+          instance_of(Gitlab::InternalEvents::UnknownEventError),
           event_name: unknown_event
         )
       expect(helper).to receive(:unprocessable_entity!).with("Unknown event: #{unknown_event}")

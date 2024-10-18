@@ -2,166 +2,62 @@
 
 module Gitlab
   module InternalEvents
-    SNOWPLOW_EMITTER_BUFFER_SIZE = 100
-    DEFAULT_BUFFER_SIZE = 1
-    KEY_EXPIRY_LENGTH = Gitlab::UsageDataCounters::HLLRedisCounter::KEY_EXPIRY_LENGTH
+    UnknownEventError = Class.new(StandardError)
+    InvalidPropertyError = Class.new(StandardError)
+    InvalidPropertyTypeError = Class.new(StandardError)
+
+    # Tracks an internal event. This is the recommended entrypoint for internal events.
+    # Requires a corresponding definition to exist in config/events or ee/config/events.
+    #
+    # Example usage:
+    #
+    #     include Gitlab::InternalEventsTracking
+    #
+    #     def update
+    #       work_item.save!
+    #
+    #       track_internal_event(
+    #         'save_work_item',
+    #         user: current_user,
+    #         project: issue.project,
+    #         additional_properties: {
+    #            label: work_item.name
+    #         }
+    #       )
+    #     end
+    #
+    # param: event_name [String, Symbol] (required)
+    # kwarg: category [String] default is the class name of the caller
+    # kwarg: user [User]
+    # kwarg: project [Project]
+    # kwarg: namespace [Namespaces::UserNamespace, Group] default is project.namespace
+    # kwarg: send_snowplow_event [Boolean] default is true
+    # kwarg: additional_properties [Hash]
+    #  --> label [String], property [String], value [Numeric], <anything> [Anything]
+    def track_internal_event(event_name, event_args)
+      Gitlab::InternalEvents.track_event(event_name, category: self.class.name, **event_args)
+    end
 
     class << self
-      include Gitlab::Tracking::Helpers
-      include Gitlab::Utils::StrongMemoize
-      include Gitlab::UsageDataCounters::RedisCounter
+      # Tracks an internal event. Prefer Gitlab::InternalEventsTracking#track_internal_event where possible.
+      #
+      # param: event_name [String, Symbol]
+      # kwarg: category [String] (optional) default is 'InternalEventTracking'
+      # kwarg: user [User] (optional)
+      # kwarg: project [Project] (optional)
+      # kwarg: namespace [Namespaces::UserNamespace, Group] (optional) default is project.namespace
+      # kwarg: send_snowplow_event [Boolean] (optional) default is true
+      # kwarg: additional_properties [Hash] (optional)
+      #  --> label [String], property [String], value [Numeric], <anything> [Anything]
+      def track_event(event_name, send_snowplow_event: true, **event_args)
+        excluded_classes = []
 
-      def track_event(
-        event_name, category: nil, send_snowplow_event: true,
-        additional_properties: {}, **kwargs)
-
-        Gitlab::Tracking::EventValidator.new(event_name, additional_properties, kwargs).validate!
-
-        extra = custom_additional_properties(additional_properties)
-        additional_properties = additional_properties.slice(*base_additional_properties.keys)
-
-        project = kwargs[:project]
-        kwargs[:namespace] ||= project.namespace if project
-
-        update_redis_values(event_name, additional_properties, kwargs)
-        trigger_snowplow_event(event_name, category, additional_properties, extra, kwargs) if send_snowplow_event
-        send_application_instrumentation_event(event_name, additional_properties, kwargs) if send_snowplow_event
-
-        if Feature.enabled?(:early_access_program, kwargs[:user], type: :wip)
-          create_early_access_program_event(event_name, category, additional_properties[:label], kwargs)
-        end
-      rescue StandardError => e
-        extra = {}
-        kwargs.each_key do |k|
-          extra[k] = kwargs[k].is_a?(::ApplicationRecord) ? kwargs[k].try(:id) : kwargs[k]
-        end
-        Gitlab::ErrorTracking.track_and_raise_for_dev_exception(
-          e,
-          event_name: event_name,
-          additional_properties: additional_properties,
-          kwargs: extra
-        )
-        nil
-      end
-
-      private
-
-      def update_redis_values(event_name, additional_properties, kwargs)
-        event_definition = Gitlab::Tracking::EventDefinition.find(event_name)
-
-        return unless event_definition
-
-        event_definition.event_selection_rules.each do |event_selection_rule|
-          matches_filter = event_selection_rule.matches?(additional_properties)
-
-          next unless matches_filter
-
-          if event_selection_rule.total_counter?
-            update_total_counter(event_selection_rule)
-          else
-            update_unique_counter(event_selection_rule, **kwargs, **additional_properties)
-          end
-        end
-      end
-
-      def custom_additional_properties(additional_properties)
-        additional_properties.except(*base_additional_properties.keys)
-      end
-
-      def update_total_counter(event_selection_rule)
-        expiry = event_selection_rule.time_framed? ? KEY_EXPIRY_LENGTH : nil
-
-        # Overrides for legacy keys of total counters are handled in `increment`
-        increment(event_selection_rule.redis_key_for_date, expiry: expiry)
-      end
-
-      def update_unique_counter(event_selection_rule, properties)
-        identifier_name = event_selection_rule.unique_identifier_name
-
-        unless properties[identifier_name]
-          message = "#{event_selection_rule.name} should be triggered with a named parameter '#{identifier_name}'."
-          Gitlab::AppJsonLogger.warn(message: message)
-          return
+        unless send_snowplow_event
+          excluded_classes << Types::Snowplow
+          excluded_classes << Types::ApplicationInstrumentation
         end
 
-        # Use id for ActiveRecord objects, else normalize size of stored value
-        unique_value = properties[identifier_name].try(:id) || properties[identifier_name].hash
-
-        # Overrides for legacy keys of unique counters are handled in `event_selection_rule.redis_key_for_date`
-        Gitlab::Redis::HLL.add(
-          key: event_selection_rule.redis_key_for_date,
-          value: unique_value,
-          expiry: KEY_EXPIRY_LENGTH
-        )
-      end
-
-      def trigger_snowplow_event(event_name, category, additional_properties, extra, kwargs)
-        user = kwargs[:user]
-        project = kwargs[:project]
-        namespace = kwargs[:namespace]
-        feature_enabled_by_namespace_ids = kwargs[:feature_enabled_by_namespace_ids]
-
-        standard_context = Tracking::StandardContext.new(
-          project_id: project&.id,
-          user: user,
-          namespace_id: namespace&.id,
-          plan_name: namespace&.actual_plan_name,
-          feature_enabled_by_namespace_ids: feature_enabled_by_namespace_ids,
-          **extra
-        ).to_context
-
-        service_ping_context = Tracking::ServicePingContext.new(
-          data_source: :redis_hll,
-          event: event_name
-        ).to_context
-
-        contexts = [standard_context, service_ping_context]
-        track_struct_event(event_name, category, contexts: contexts, additional_properties: additional_properties)
-      end
-
-      def track_struct_event(event_name, category, contexts:, additional_properties:)
-        category ||= 'InternalEventTracking'
-        tracker = Gitlab::Tracking.tracker
-        tracker.event(category, event_name, context: contexts, **additional_properties)
-      rescue StandardError => error
-        Gitlab::ErrorTracking
-          .track_and_raise_for_dev_exception(error, snowplow_category: category, snowplow_action: event_name)
-      end
-
-      def send_application_instrumentation_event(event_name, additional_properties, kwargs)
-        return if gitlab_sdk_client.nil?
-
-        user = kwargs[:user]
-
-        gitlab_sdk_client.identify(user&.id)
-
-        tracked_attributes = { project_id: kwargs[:project]&.id, namespace_id: kwargs[:namespace]&.id }
-        tracked_attributes[:additional_properties] = additional_properties unless additional_properties.empty?
-        gitlab_sdk_client.track(event_name, tracked_attributes)
-      end
-
-      def create_early_access_program_event(event_name, category, event_label, kwargs)
-        user, namespace = kwargs.values_at(:user, :namespace)
-        return if user.nil? || !namespace&.namespace_settings&.early_access_program_participant?
-
-        ::EarlyAccessProgram::TrackingEvent.create(
-          user: user, event_name: event_name.to_s, event_label: event_label, category: category
-        )
-      end
-
-      def gitlab_sdk_client
-        app_id = ENV['GITLAB_ANALYTICS_ID']
-        host = ENV['GITLAB_ANALYTICS_URL']
-
-        return unless app_id.present? && host.present?
-
-        buffer_size = Feature.enabled?(:internal_events_batching) ? SNOWPLOW_EMITTER_BUFFER_SIZE : DEFAULT_BUFFER_SIZE
-        GitlabSDK::Client.new(app_id: app_id, host: host, buffer_size: buffer_size)
-      end
-      strong_memoize_attr :gitlab_sdk_client
-
-      def base_additional_properties
-        Gitlab::Tracking::EventValidator::BASE_ADDITIONAL_PROPERTIES
+        Gitlab::InternalEvents::Event.new(event_name, **event_args).track_event(excluded_classes: excluded_classes)
       end
     end
   end

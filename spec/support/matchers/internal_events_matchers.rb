@@ -280,7 +280,7 @@ RSpec::Matchers.define :trigger_internal_events do |*event_names|
 
   def product_analytics_spy
     find_or_init_instance_spy(GitlabSDK::Client) do |spy|
-      allow(Gitlab::InternalEvents).to receive(:gitlab_sdk_client).and_return(spy)
+      allow(Gitlab::InternalEvents::Types::ApplicationInstrumentation).to receive(:gitlab_sdk_client).and_return(spy)
     end
   end
 

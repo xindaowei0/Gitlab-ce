@@ -19,10 +19,11 @@ RSpec.describe Gitlab::InternalEvents, :snowplow, feature_category: :product_ana
     allow(Gitlab::Redis::SharedState).to receive(:with).and_yield(redis)
     allow(Gitlab::Tracking).to receive(:tracker).and_return(fake_snowplow)
     allow(Gitlab::Tracking::EventDefinition).to receive(:find).and_return(event_definition)
-    allow_next_instance_of(Gitlab::Tracking::EventValidator) do |instance|
+    allow_next_instance_of(Gitlab::InternalEvents::Event) do |instance|
       allow(instance).to receive(:validate!)
     end
     allow(event_definition).to receive(:event_selection_rules).and_return(event_selection_rules)
+    allow(event_definition).to receive(:to_h).and_return({})
     allow(fake_snowplow).to receive(:event)
   end
 
@@ -37,7 +38,8 @@ RSpec.describe Gitlab::InternalEvents, :snowplow, feature_category: :product_ana
     end
 
     expect(redis).to have_received(:pfadd).with(key_expectations, [expected_value])
-    expect(redis).to have_received(:expire).with(key_expectations, described_class::KEY_EXPIRY_LENGTH)
+    expect(redis).to have_received(:expire).with(key_expectations,
+      described_class::Types::ServicePing::KEY_EXPIRY_LENGTH)
   end
 
   def expect_no_redis_hll_tracking
@@ -257,7 +259,7 @@ RSpec.describe Gitlab::InternalEvents, :snowplow, feature_category: :product_ana
         end
 
         before do
-          described_class.clear_memoization(:key_overrides)
+          described_class::Types::ServicePing.clear_memoization(:key_overrides)
           allow(File).to receive(:read).and_call_original
           allow(File).to receive(:read)
             .with(Gitlab::UsageDataCounters::RedisCounter::KEY_OVERRIDES_PATH)
@@ -265,7 +267,7 @@ RSpec.describe Gitlab::InternalEvents, :snowplow, feature_category: :product_ana
         end
 
         after do
-          described_class.clear_memoization(:key_overrides)
+          described_class::Types::ServicePing.clear_memoization(:key_overrides)
         end
 
         it 'updates the matching redis keys' do
@@ -343,20 +345,6 @@ RSpec.describe Gitlab::InternalEvents, :snowplow, feature_category: :product_ana
         expect(standard_context[:data][:feature_enabled_by_namespace_ids]).to eq(feature_enabled_by_namespace_ids)
       end
     end
-  end
-
-  it 'calls the event validator' do
-    fake_validator = instance_double(Gitlab::Tracking::EventValidator, validate!: nil)
-    additional_properties = { label: 'label_name', value: 16.17, property: "lang" }
-    kwargs = { user: user, project: project }
-
-    expect(Gitlab::Tracking::EventValidator)
-      .to receive(:new)
-      .with(event_name, additional_properties, kwargs)
-      .and_return(fake_validator)
-    expect(fake_validator).to receive(:validate!)
-
-    described_class.track_event(event_name, additional_properties: additional_properties, **kwargs)
   end
 
   it 'updates Redis, RedisHLL and Snowplow', :aggregate_failures do
@@ -505,7 +493,7 @@ RSpec.describe Gitlab::InternalEvents, :snowplow, feature_category: :product_ana
     let(:send_snowplow_event) { true }
 
     before do
-      described_class.clear_memoization(:gitlab_sdk_client)
+      described_class::Types::ApplicationInstrumentation.clear_memoization(:gitlab_sdk_client)
 
       stub_env('GITLAB_ANALYTICS_ID', app_id)
       stub_env('GITLAB_ANALYTICS_URL', url)
@@ -514,12 +502,13 @@ RSpec.describe Gitlab::InternalEvents, :snowplow, feature_category: :product_ana
 
       allow(GitlabSDK::Client)
         .to receive(:new)
-        .with(app_id: app_id, host: url, buffer_size: described_class::SNOWPLOW_EMITTER_BUFFER_SIZE)
+        .with(app_id: app_id, host: url,
+          buffer_size: described_class::Types::ApplicationInstrumentation::SNOWPLOW_EMITTER_BUFFER_SIZE)
         .and_return(sdk_client)
     end
 
     after do
-      described_class.clear_memoization(:gitlab_sdk_client)
+      described_class::Types::ApplicationInstrumentation.clear_memoization(:gitlab_sdk_client)
     end
 
     subject(:track_event) do
@@ -593,7 +582,8 @@ RSpec.describe Gitlab::InternalEvents, :snowplow, feature_category: :product_ana
       it 'passes buffer_size 1 to SDK client' do
         expect(GitlabSDK::Client)
           .to receive(:new)
-                .with(app_id: app_id, host: url, buffer_size: described_class::DEFAULT_BUFFER_SIZE)
+                .with(app_id: app_id, host: url, buffer_size:
+                  Gitlab::InternalEvents::Types::ApplicationInstrumentation::DEFAULT_BUFFER_SIZE)
 
         track_event
       end

@@ -9,10 +9,6 @@ RSpec.describe 'Internal Events matchers', :clean_gitlab_redis_shared_state, fea
   let_it_be(:group_2) { create(:group) }
   let_it_be(:project_1) { create(:project, namespace: group_1) }
 
-  before do
-    allow(Gitlab::Tracking::EventValidator).to receive_message_chain(:new, :validate!)
-  end
-
   def track_event(event: nil, user: nil, group: nil)
     Gitlab::InternalEvents.track_event(
       event || 'g_edit_by_sfe',
@@ -108,8 +104,8 @@ RSpec.describe 'Internal Events matchers', :clean_gitlab_redis_shared_state, fea
 
       subject(:assertion) do
         expect do
-          Gitlab::InternalEvents.track_event('g_edit_by_sfe', **tracked_params)
-        end.to trigger_internal_events('g_edit_by_sfe')
+          Gitlab::InternalEvents.track_event('cvs_on_sbom_change', **tracked_params)
+        end.to trigger_internal_events('cvs_on_sbom_change')
             .with(expected_params)
             .once
       end
@@ -126,7 +122,7 @@ RSpec.describe 'Internal Events matchers', :clean_gitlab_redis_shared_state, fea
       end
 
       context 'with extra attributes' do
-        let(:tracked_params) { super().deep_merge(additional_properties: { other_property: 'other_prop' }) }
+        let(:tracked_params) { super().deep_merge(additional_properties: { start_time: 'other_prop' }) }
 
         it 'accepts correct extra attributes' do
           assertion
@@ -140,14 +136,14 @@ RSpec.describe 'Internal Events matchers', :clean_gitlab_redis_shared_state, fea
       end
 
       context 'with extra attributes expected but not tracked' do
-        let(:expected_params) { tracked_params.deep_merge(additional_properties: { other_property: 'other_prop' }) }
+        let(:expected_params) { tracked_params.deep_merge(additional_properties: { start_time: 'other_prop' }) }
 
         it_behaves_like 'raises error for unexpected event args'
       end
 
       context 'with extra attributes tracked but not expected' do
         let(:expected_params) { { user: user_1, namespace: group_1, additional_properties: additional_properties } }
-        let(:tracked_params) { expected_params.deep_merge(additional_properties: { other_property: 'other_prop' }) }
+        let(:tracked_params) { expected_params.deep_merge(additional_properties: { start_time: 'other_prop' }) }
 
         it_behaves_like 'raises error for unexpected event args'
       end
