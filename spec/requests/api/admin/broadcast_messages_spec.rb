@@ -133,6 +133,23 @@ RSpec.describe API::Admin::BroadcastMessages, :aggregate_failures, feature_categ
         expect(json_response['dismissable']).to eq true
       end
 
+      it 'accepts a theme' do
+        attrs = { message: 'new message', theme: 'red' }
+
+        post api(path, admin, admin_mode: true), params: attrs
+
+        expect(response).to have_gitlab_http_status(:created)
+        expect(json_response['theme']).to eq 'red'
+      end
+
+      it 'errors for an invalid theme' do
+        attrs = attributes_for(:broadcast_message, theme: 'unicorn-rainbow')
+
+        post api(path, admin, admin_mode: true), params: attrs
+
+        expect(response).to have_gitlab_http_status(:bad_request)
+      end
+
       context 'when create does not persist record' do
         let_it_be(:message) { build(:broadcast_message) }.freeze
         let_it_be(:stubbed_errors) { ActiveModel::Errors.new(double).tap { |e| e.add(:base, 'error') } }.freeze
@@ -239,6 +256,23 @@ RSpec.describe API::Admin::BroadcastMessages, :aggregate_failures, feature_categ
 
         expect(response).to have_gitlab_http_status(:ok)
         expect(json_response['dismissable']).to eq true
+      end
+
+      it 'accepts a theme' do
+        attrs = { message: 'new message', theme: 'red' }
+
+        put api(path, admin, admin_mode: true), params: attrs
+
+        expect(response).to have_gitlab_http_status(:ok)
+        expect(json_response['theme']).to eq 'red'
+      end
+
+      it 'errors for an invalid theme' do
+        attrs = attributes_for(:broadcast_message, theme: 'unicorn-rainbow')
+
+        put api(path, admin, admin_mode: true), params: attrs
+
+        expect(response).to have_gitlab_http_status(:bad_request)
       end
 
       context 'when update fails' do
