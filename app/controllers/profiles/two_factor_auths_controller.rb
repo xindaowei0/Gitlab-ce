@@ -230,8 +230,8 @@ class Profiles::TwoFactorAuthsController < Profiles::ApplicationController
       execute_action_for_2fa_reason(two_factor_auth_actions)
 
       unless two_factor_grace_period_expired?
-        grace_period_deadline = current_user.otp_grace_period_started_at + two_factor_grace_period.hours
-        flash.now[:alert] = flash.now[:alert] + (_(" You need to do this before %{grace_period_deadline}.") % { grace_period_deadline: l(grace_period_deadline) })
+        flash.now[:alert] += configure_2fa_later
+        flash.now[:alert] = flash.now[:alert].html_safe
       end
     end
 
@@ -239,5 +239,14 @@ class Profiles::TwoFactorAuthsController < Profiles::ApplicationController
     @account_string = account_string
 
     setup_webauthn_registration
+  end
+
+  def configure_2fa_later
+    grace_period_deadline = current_user.otp_grace_period_started_at + two_factor_grace_period.hours
+    message = _(" You need to do this before %{grace_period_deadline}.") % { grace_period_deadline: l(grace_period_deadline) }
+    message += '<div class="gl-alert-actions">'
+    message += view_context.link_button_to(_('Configure it later'), skip_profile_two_factor_auth_path, { variant: :confirm, method: :patch, data: { testid: 'configure-it-later-button' } })
+    message += '</div>'
+    message
   end
 end
