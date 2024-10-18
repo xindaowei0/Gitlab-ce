@@ -21,20 +21,19 @@ module Gitlab
           # Initiate a backup
           #
           # @param [Pathname] backup_path a path where to store the backups
-          # @param [String] backup_id
-          def backup!(backup_path, backup_id)
+          def backup!(backup_path)
             backup_output = backup_path.join(destination_path)
 
             # During test, we ensure storage exists so we can run against `RAILS_ENV=test` environment
             FileUtils.mkdir_p(storage_path) if context.env.test? && respond_to?(:storage_path, true)
 
-            target.dump(backup_output, backup_id)
+            target.dump(backup_output)
           end
 
-          def restore!(archive_directory, backup_id)
+          def restore!(archive_directory)
             archived_data_location = Pathname(archive_directory).join(destination_path)
 
-            target.restore(archived_data_location, backup_id)
+            target.restore(archived_data_location)
           end
 
           # Key string that identifies the task

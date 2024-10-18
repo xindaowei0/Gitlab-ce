@@ -49,7 +49,7 @@ RSpec.describe Gitlab::Backup::Cli::Tasks::Task do
       expect(task).to receive(:destination_path).and_return(tmpdir.join('test_task'))
       expect(task).to receive_message_chain(:target, :dump)
 
-      task.backup!(tmpdir, metadata.backup_id)
+      task.backup!(tmpdir)
     end
   end
 
@@ -59,7 +59,7 @@ RSpec.describe Gitlab::Backup::Cli::Tasks::Task do
       expect(task).to receive(:destination_path).and_return(tmpdir.join('test_task'))
       expect(task).to receive_message_chain(:target, :restore)
 
-      task.restore!(archive_directory, options.backup_id)
+      task.restore!(archive_directory)
     end
   end
 end
