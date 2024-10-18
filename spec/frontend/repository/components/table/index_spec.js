@@ -99,6 +99,11 @@ function factory({
       hasMore,
       commits,
     },
+    data() {
+      return {
+        ref,
+      };
+    },
     apolloProvider: createMockApolloProvider(ref),
   });
 }
