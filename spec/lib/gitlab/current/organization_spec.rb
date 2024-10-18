@@ -46,8 +46,8 @@ RSpec.describe Gitlab::Current::Organization, feature_category: :cell do
     context 'when no organization can be derived' do
       subject(:current_organization) { described_class.new(params: params, user: nil).organization }
 
-      it 'falls back to default organization' do
-        expect(current_organization).to eq(default_organization)
+      it 'falls back to first organization in the instance' do
+        expect(current_organization).to eq(Organizations::Organization.first)
       end
     end
   end
