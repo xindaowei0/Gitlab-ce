@@ -186,7 +186,7 @@ RSpec::Matchers.define :trigger_internal_events do |*event_names|
   end
 
   def expect_internal_event(event_name)
-    expect(Gitlab::InternalEvents).to receive_expected_count_of(:track_event).with(event_name, any_args)
+    expect(Gitlab::InternalEvents).to receive(:track_event).with(event_name, any_args)
   end
 
   def expect_no_internal_event(event_name)
