@@ -11,6 +11,8 @@ class NamespaceSetting < ApplicationRecord
   ignore_columns %i[toggle_security_policy_custom_ci lock_toggle_security_policy_custom_ci], remove_with: '17.6', remove_after: '2024-10-17'
 
   cascading_attr :math_rendering_limits_enabled
+  cascading_attr :enable_all_integrations
+  cascading_attr :enabled_integrations
 
   scope :for_namespaces, ->(namespaces) { where(namespace: namespaces) }
 

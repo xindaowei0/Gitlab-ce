@@ -278,6 +278,8 @@ module ApplicationSettingsHelper
       :email_author_in_body,
       :email_confirmation_setting,
       :enabled_git_access_protocol,
+      :enable_all_integrations,
+      :enabled_integrations_raw,
       :enforce_terms,
       :error_tracking_enabled,
       :error_tracking_api_url,

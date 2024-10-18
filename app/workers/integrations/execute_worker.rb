@@ -18,6 +18,7 @@ module Integrations
       data = Gitlab::WebHooks.prepare_data(data)
       integration = Integration.find_by_id(hook_id)
       return unless integration
+      return if integration.blocked_by_settings?
 
       begin
         integration.execute(data)

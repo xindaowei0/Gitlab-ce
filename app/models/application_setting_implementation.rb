@@ -92,6 +92,8 @@ module ApplicationSettingImplementation
         external_pipeline_validation_service_timeout: nil,
         external_pipeline_validation_service_token: nil,
         external_pipeline_validation_service_url: nil,
+        enable_all_integrations: true,
+        enabled_integrations: [],
         failed_login_attempts_unlock_period_in_minutes: nil,
         first_day_of_week: 0,
         floc_enabled: false,
@@ -420,6 +422,14 @@ module ApplicationSettingImplementation
 
   def protected_paths_for_get_request_raw=(values)
     self.protected_paths_for_get_request = strings_to_array(values)
+  end
+
+  def enabled_integrations_raw
+    array_to_string(enabled_integrations)
+  end
+
+  def enabled_integrations_raw=(values)
+    self.enabled_integrations = strings_to_array(values)
   end
 
   def notes_create_limit_allowlist_raw

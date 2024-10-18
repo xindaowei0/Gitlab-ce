@@ -337,6 +337,12 @@ class Integration < ApplicationRecord
     names.concat(instance_specific_integration_names) if include_instance_specific
     names.concat(project_and_group_specific_integration_names) if include_project_specific || include_group_specific
     names -= disabled_integration_names unless include_disabled
+    # I don't think we can enforce this on this level, it always need to be contextual
+    # in terms of whether properties were set on group
+    # But if it's globally locked then we can do this.
+    if !Gitlab::CurrentSettings.enable_all_integrations? && Gitlab::CurrentSettings.lock_enable_all_integrations?
+      names &= Gitlab::CurrentSettings.enabled_integrations
+    end
 
     names.sort_by(&:downcase)
   end
@@ -530,6 +536,7 @@ class Integration < ApplicationRecord
     ])
   end
 
+  # Perhaps we should add blocked_by_settings? to either `#activated?` or `#operating?`
   def activated?
     active
   end
@@ -687,7 +694,7 @@ class Integration < ApplicationRecord
   # Disable test for instance-level and group-level integrations.
   # https://gitlab.com/gitlab-org/gitlab/-/issues/213138
   def testable?
-    project_level?
+    project_level? && !blocked_by_settings?
   end
 
   def project_level?
@@ -733,7 +740,31 @@ class Integration < ApplicationRecord
       return
     end
 
+    return if blocked_by_settings?
+
     Integrations::ExecuteWorker.perform_async(id, data.deep_stringify_keys)
+  end
+
+  # Check the cascading settings whether this integration is allowed to execute.
+  def blocked_by_settings?
+    case parent
+    when Project
+      # Check project's group settings
+      !parent.group.namespace_settings.enable_all_integrations? &&
+        parent.group.namespace_settings.enabled_integrations.exclude?(to_param)
+    when Group
+      # Check group settings
+      !parent.namespace_settings.enable_all_integrations? &&
+        parent.namespace_settings.enabled_integrations.exclude?(to_param)
+    when nil
+      # Check instance settings
+      !Gitlab::CurrentSettings.enable_all_integrations? &&
+        Gitlab::CurrentSettings.enabled_integrations.exclude?(to_param)
+    else
+      # Raise dev exception
+      Gitlab::ErrorTracking.track_and_raise_for_dev_exception(StandardError.new('Unknown parent'))
+      true
+    end
   end
 
   # override if needed

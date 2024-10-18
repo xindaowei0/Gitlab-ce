@@ -10,7 +10,7 @@ class Admin::ApplicationSettingsController < Admin::ApplicationController
   # ApplicationSetting model uses Gitlab::ProcessMemoryCache for caching and the
   # cache might be stale immediately after an update.
   # https://gitlab.com/gitlab-org/gitlab-foss/-/merge_requests/30233
-  before_action :set_application_setting, except: :integrations
+  before_action :set_application_setting
 
   before_action :disable_query_limiting, only: [:usage_data]
   before_action :prerecorded_service_ping_data, only: [:metrics_and_profiling] # rubocop:disable Rails/LexicallyScopedActionFilter
@@ -56,7 +56,13 @@ class Admin::ApplicationSettingsController < Admin::ApplicationController
 
     @integrations = Integration.find_or_initialize_all_non_project_specific(
       Integration.for_instance, include_instance_specific: true
-    ).sort_by(&:title)
+    )
+
+    unless Gitlab::CurrentSettings.enable_all_integrations?
+      @integrations.filter! { |integration| integration.to_param.in?(Gitlab::CurrentSettings.enabled_integrations) }
+    end
+
+    @integrations.sort_by!(&:title)
   end
 
   def update

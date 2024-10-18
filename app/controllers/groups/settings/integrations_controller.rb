@@ -11,10 +11,10 @@ module Groups
 
       layout 'group_settings'
 
+      # TODO check API - ah, this is being added in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/148283
+      # which uses the method we're adding
       def index
-        @integrations = Integration
-          .find_or_initialize_all_non_project_specific(Integration.for_group(group))
-          .sort_by(&:title)
+        @integrations = group.find_or_initialize_all_integrations.sort_by(&:title)
       end
 
       def edit
@@ -26,7 +26,7 @@ module Groups
       private
 
       def find_or_initialize_non_project_specific_integration(name)
-        Integration.find_or_initialize_non_project_specific_integration(name, group_id: group.id)
+        group.find_or_initialize_integration(name)
       end
     end
   end

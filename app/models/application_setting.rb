@@ -832,6 +832,9 @@ class ApplicationSetting < ApplicationRecord
   validates :require_admin_two_factor_authentication,
     inclusion: { in: [true, false], message: N_('must be a boolean value') }
 
+  # TODO validation that `enable_all_integrations` must be false if `enabled_integrations` has anything in it
+  # TODO validation that each item in `enabled_integrations` is an integration
+
   before_validation :ensure_uuid!
   before_validation :coerce_repository_storages_weighted, if: :repository_storages_weighted_changed?
   before_validation :normalize_default_branch_name

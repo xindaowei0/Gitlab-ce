@@ -5,7 +5,36 @@
 
 %div{ data: { event_tracking_load: 'true', event_tracking: 'view_admin_application_settings_integrations_pageload' } }
 
+-# NOTES
+-# Having the disabled + tooltip could be a future iteration, as punching holes in our logic isn't simple without making a mess in classes that already need a refactor.
+-#   Instead, if we know there are some integrations disabled by settings when viewing a group or integration page,
+-#   we could add a flash notice to the top of the page that the list has been restricted by the group owners/admin settings.
+-# TODO Where would we put this setting in the UI, would it be a tab on this page, or a separate page, or an option in
+-# the settings elsewhere and on this page we would link to it from here and the groups page?
+-# TODO Needs design.
+-# TODO I think we lack a cascading widget to be able to specify integrations. This would be extra FE work.
+-# https://docs.gitlab.com/ee/development/cascading_settings.html
+-# TODO Perhaps process %is:
+-# BE adds migrations and BE controller support for saving the settings (flagged), FE adds settings widgets using cascading UI (flagged)
+-# BE adds logic around disabling/enabling integrations based on the settings (flagged). We remove flag.
+
+
 %h3= s_('Integrations|Instance-level integration management')
+
+= gitlab_ui_form_for @application_setting, url: general_admin_application_settings_path(anchor: 'js-terminal-settings'), html: { class: 'fieldset-form', id: 'terminal-settings' } do |f|
+  = form_errors(@application_setting)
+
+  %fieldset
+    .form-group
+      = f.radio_button :enable_all_integrations, true
+      = _('Allow all integrations')
+    .form-group
+      = f.radio_button :enable_all_integrations, false
+      = _('Only allow the following integrations')
+    .form-group
+      = f.text_area :enabled_integrations_raw
+
+  = f.submit _('Save changes'), pajamas_button: true
 
 - integrations_link_start = '<a href="%{url}" target="_blank" rel="noopener noreferrer">'.html_safe % { url: integrations_help_page_path }
 %p= s_("Integrations|GitLab administrators can set up integrations that all groups and projects inherit and use by default. These integrations apply to all groups and projects that don't already use custom settings. You can override custom settings for a group or project if the settings are necessary at that level. Learn more about %{integrations_link_start}instance-level integration management%{link_end}.").html_safe % { integrations_link_start: integrations_link_start, link_end: "</a>".html_safe }

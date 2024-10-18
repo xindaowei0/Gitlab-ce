@@ -349,6 +349,7 @@ module IntegrationsHelper
     {
       id: integration.id,
       active: integration.activated?,
+      blocked_by_settings: integration.blocked_by_settings?,
       configured: integration.persisted?,
       title: integration.title,
       description: integration.description,

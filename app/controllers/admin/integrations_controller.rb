@@ -22,6 +22,10 @@ class Admin::IntegrationsController < Admin::ApplicationController
   private
 
   def find_or_initialize_non_project_specific_integration(name)
+    unless Gitlab::CurrentSettings.enable_all_integrations? || name.in?(Gitlab::CurrentSettings.enabled_integrations)
+      return
+    end
+
     Integration.find_or_initialize_non_project_specific_integration(name, instance: true)
   end
 end

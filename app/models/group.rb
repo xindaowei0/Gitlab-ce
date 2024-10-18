@@ -856,6 +856,20 @@ class Group < Namespace
     end
   end
 
+  # This method is being added in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/148283
+  def find_or_initialize_integration(name)
+    return unless namespace_settings.enable_all_integrations? || name.in?(namespace_settings.enabled_integrations)
+
+    Integration.find_or_initialize_non_project_specific_integration(name, group_id: id)
+  end
+
+  def find_or_initialize_all_integrations
+    integrations = Integration.find_or_initialize_all_non_project_specific(Integration.for_group(self))
+    return integrations if namespace_settings.enable_all_integrations?
+
+    integrations.filter { |integration| integration.to_param.in?(namespace_settings.enabled_integrations) }
+  end
+
   def preload_shared_group_links
     ActiveRecord::Associations::Preloader.new(
       records: [self],

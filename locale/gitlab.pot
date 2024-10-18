@@ -5710,6 +5710,9 @@ msgstr ""
 msgid "Allow access to the following IP addresses"
 msgstr ""
 
+msgid "Allow all integrations"
+msgstr ""
+
 msgid "Allow commits from members who can merge to the target branch. %{link_start}About this feature.%{link_end}"
 msgstr ""
 
@@ -37985,6 +37988,9 @@ msgid "Only accessible by %{membersPageLinkStart}project members%{membersPageLin
 msgstr ""
 
 msgid "Only active projects show up in the search and on the dashboard."
+msgstr ""
+
+msgid "Only allow the following integrations"
 msgstr ""
 
 msgid "Only effective when remote storage is enabled. Set to 0 for no size limit."

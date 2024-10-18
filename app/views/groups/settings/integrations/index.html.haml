@@ -2,6 +2,22 @@
 - page_title s_('Integrations|Group-level integration management')
 - @force_desktop_expanded_sidebar = true
 
+-# TODO POST to a better URL
+= gitlab_ui_form_for @group.namespace_settings, url: group_settings_merge_requests_path(@group), html: { multipart: true, class: 'merge-request-settings-form js-mr-settings-form' }, authenticity_token: true do |f|
+  %input{ name: 'update_section', type: 'hidden', value: 'js-merge-request-settings' }
+
+  %fieldset
+    .form-group
+      = f.radio_button :enable_all_integrations, true
+      = _('Allow all integrations')
+    .form-group
+      = f.radio_button :enable_all_integrations, false
+      = _('Only allow the following integrations')
+    .form-group
+      = f.text_area :enabled_integrations
+
+  = f.submit _('Save changes'), pajamas_button: true
+
 %section.js-search-settings-section
   = render ::Layouts::PageHeadingComponent.new(s_('Integrations|Group-level integration management')) do |c|
     - c.with_description do

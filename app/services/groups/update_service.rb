@@ -8,7 +8,9 @@ module Groups
       :allow_mfa_for_subgroups,
       :remove_dormant_members,
       :remove_dormant_members_period,
-      :early_access_program_participant
+      :early_access_program_participant,
+      :enable_all_integrations,
+      :enabled_integrations
     ].freeze
 
     def execute

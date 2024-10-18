@@ -44,6 +44,8 @@ module API
       end
     end
 
+    # TODO look at what needs to be supported in the API.
+    #
     # The API officially documents only the `:id/integrations` API paths.
     # We support the older `id:/services` path for backwards-compatibility in API V4.
     # The support for `:id/services` can be dropped if we create an API V5.

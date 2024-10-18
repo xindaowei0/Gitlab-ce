@@ -1834,9 +1834,13 @@ class Project < ApplicationRecord
   end
 
   def find_or_initialize_integrations
-    Integration
-      .available_integration_names(include_instance_specific: false)
-      .difference(disabled_integrations)
+    available = Integration.available_integration_names(include_instance_specific: false)
+
+    unless group.namespace_settings.enable_all_integrations?
+      available &= group.namespace_settings.enabled_integrations
+    end
+
+    available.difference(disabled_integrations)
       .map { find_or_initialize_integration(_1) }
       .sort_by(&:title)
   end
@@ -1851,6 +1855,7 @@ class Project < ApplicationRecord
 
   def find_or_initialize_integration(name)
     return if disabled_integrations.include?(name)
+    return unless group.namespace_settings.enable_all_integrations? || group.namespace_settings.enabled_integrations.include?(name)
     return if Integration.available_integration_names(include_instance_specific: false).exclude?(name)
 
     find_integration(integrations, name) || build_from_instance(name) || build_integration(name)
@@ -1960,6 +1965,10 @@ class Project < ApplicationRecord
   def execute_integrations(data, hooks_scope = :push_hooks, skip_ci: false)
     # Call only service hooks that are active for this scope
     run_after_commit_or_now do
+      # Ideally we could force-disable-cascade all integrations
+      # So, if we change instance or group settings to only allow certain integrations
+      # We would switch any that aren't in that list to inactive and force cascade that downwards.
+      # In the meantime we can at least block integrations from executing.
       association("#{hooks_scope}_integrations").reader.each do |integration|
         next if skip_ci && integration.ci?
 
