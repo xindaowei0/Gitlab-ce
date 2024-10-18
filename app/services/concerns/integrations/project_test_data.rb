@@ -110,6 +110,43 @@ module Integrations
       Gitlab::DataBuilder::ResourceAccessToken.build(resource_access_token, :expiring, project)
     end
 
+    def vulnerability_events_data
+      # FIXME: Needed?
+      # vulnerability_scanner = Vulnerabilities::Scanner.new(
+      #   id: 1,
+      #   external_id: 1,
+      #   project: project,
+      #   name: 'vulnerability_scanner_for_webhook_event',
+      #   created_at: Time.zone.now,
+      #   updated_at: Time.zone.now
+      # )
+
+      vulnerability_finding = Vulnerabilities::Finding.new(
+        id: 1,
+        project: project,
+        name: 'vulnerability_finding_for_webhook_event',
+        severity: :low,
+        report_type: :sast,
+        metadata_version: 'sast:1.0',
+        created_at: Time.zone.now,
+        updated_at: Time.zone.now
+      )
+
+      vulnerability = Vulnerability.new(
+        id: 1,
+        author: current_user,
+        project: project,
+        title: 'vulnerability_for_webhook_event',
+        severity: :low,
+        report_type: :sast,
+        vulnerability_finding: vulnerability_finding,
+        created_at: Time.zone.now,
+        updated_at: Time.zone.now
+      )
+
+      Gitlab::DataBuilder::Vulnerability.build(vulnerability, project)
+    end
+
     def current_user_events_data
       {
         current_user: current_user

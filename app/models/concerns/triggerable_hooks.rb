@@ -19,7 +19,8 @@ module TriggerableHooks
     member_hooks: :member_events,
     subgroup_hooks: :subgroup_events,
     emoji_hooks: :emoji_events,
-    resource_access_token_hooks: :resource_access_token_events
+    resource_access_token_hooks: :resource_access_token_events,
+    vulnerability_hooks: :vulnerability_events
   }.freeze
 
   extend ActiveSupport::Concern

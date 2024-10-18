@@ -25,7 +25,8 @@ class ProjectHook < WebHook
     :feature_flag_hooks,
     :release_hooks,
     :emoji_hooks,
-    :resource_access_token_hooks
+    :resource_access_token_hooks,
+    :vulnerability_hooks
   ]
 
   belongs_to :project

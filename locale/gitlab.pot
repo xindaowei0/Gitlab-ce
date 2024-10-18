@@ -11761,6 +11761,9 @@ msgstr ""
 msgid "CiCatalog|The project will be findable in the CI/CD Catalog after the project has at least one release."
 msgstr ""
 
+msgid "CiCatalog|There was a problem fetching the CI/CD Catalog releases."
+msgstr ""
+
 msgid "CiCatalog|There was a problem fetching the CI/CD Catalog setting."
 msgstr ""
 
@@ -61351,6 +61354,9 @@ msgstr ""
 msgid "Webhooks|A new tag is pushed to the repository."
 msgstr ""
 
+msgid "Webhooks|A new vulnerability has been discovered."
+msgstr ""
+
 msgid "Webhooks|A pipeline's status changes."
 msgstr ""
 
@@ -61544,6 +61550,9 @@ msgid "Webhooks|URL preview"
 msgstr ""
 
 msgid "Webhooks|Used to validate received payloads. Sent with the request in the %{code_start}X-Gitlab-Token%{code_end} HTTP header."
+msgstr ""
+
+msgid "Webhooks|Vulnerability events"
 msgstr ""
 
 msgid "Webhooks|Webhook disabled"
