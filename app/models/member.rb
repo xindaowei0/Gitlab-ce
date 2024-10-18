@@ -87,6 +87,14 @@ class Member < ApplicationRecord
     where.not(user_id: user_ids)
   end
 
+  scope :count_by_standard_role, ->(group) do
+    where(member_role_id: nil)
+      .where(source_type: ProjectMember::SOURCE_TYPE, source_id: group.all_projects_except_soft_deleted.select(:id))
+      .or(Member.where(source_type: GroupMember::SOURCE_TYPE, source_id: group.self_and_descendants.select(:id)))
+      .group(:access_level)
+      .count
+  end
+
   # This scope encapsulates (most of) the conditions a row in the member table
   # must satisfy if it is a valid permission. Of particular note:
   #

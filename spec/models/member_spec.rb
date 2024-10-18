@@ -859,6 +859,48 @@ RSpec.describe Member, feature_category: :groups_and_projects do
         expect(group.members.excluding_users(active_group_member.user_id)).not_to include active_group_member
       end
     end
+
+    describe ".count_by_standard_role" do
+      subject(:results) { described_class.count_by_standard_role(group_a) }
+
+      let_it_be(:other_group) { create(:group, name: "other") }
+      let_it_be(:other_project) { create(:project, group: other_group) }
+      let_it_be(:group_a) { create(:group, name: "group-a") }
+      let_it_be(:group_aa) { create(:group, parent: group_a, name: "group-aa") }
+      let_it_be(:group_aaa) { create(:group, parent: group_aa, name: "group-aaa") }
+      let_it_be(:group_ab) { create(:group, parent: group_a, name: "group-ab") }
+      let_it_be(:group_aba) { create(:group, parent: group_ab, name: "group-aba") }
+      let_it_be(:group_b) { create(:group, name: "group-b") }
+      let_it_be(:project_a) { create(:project, group: group_a, name: "a") }
+      let_it_be(:project_aa) { create(:project, group: group_aa, name: "aa") }
+      let_it_be(:project_aaa) { create(:project, group: group_aaa, name: "aaa") }
+      let_it_be(:project_ab) { create(:project, group: group_ab, name: "ab") }
+      let_it_be(:project_aba) { create(:project, group: group_aba, name: "aba") }
+
+      it 'returns the correct counts efficiently' do
+        create_list(:group_member, 2, :guest, group: other_group)
+        create_list(:project_member, 2, :guest, project: other_project)
+
+        create_list(:group_member, 2, :guest, group: group_a)
+        create_list(:group_member, 2, :reporter, group: group_aa)
+        create_list(:group_member, 2, :developer, group: group_aaa)
+        create_list(:group_member, 2, :maintainer, group: group_ab)
+        create_list(:group_member, 2, :owner, group: group_aba)
+        create_list(:project_member, 1, :guest, project: project_a)
+        create_list(:project_member, 1, :reporter, project: project_aa)
+        create_list(:project_member, 1, :developer, project: project_aaa)
+        create_list(:project_member, 1, :maintainer, project: project_ab)
+        create_list(:project_member, 1, :owner, project: project_aba)
+
+        expect(results).to eql({
+          ::Gitlab::Access::GUEST => 2 + 1,
+          ::Gitlab::Access::REPORTER => 2 + 1,
+          ::Gitlab::Access::DEVELOPER => 2 + 1,
+          ::Gitlab::Access::MAINTAINER => 2 + 1,
+          ::Gitlab::Access::OWNER => 2 + 1
+        })
+      end
+    end
   end
 
   describe 'Delegate methods' do
