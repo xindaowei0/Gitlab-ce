@@ -5,10 +5,11 @@ import { TEST_HOST } from 'helpers/test_constants';
 import { shallowMountExtended as shallowMount } from 'helpers/vue_test_utils_helper';
 import IssuableItem from '~/vue_shared/issuable/list/components/issuable_item.vue';
 import WorkItemTypeIcon from '~/work_items/components/work_item_type_icon.vue';
+import WorkItemRelationshipIcons from '~/work_items/components/shared/work_item_relationship_icons.vue';
 import IssuableAssignees from '~/issuable/components/issue_assignees.vue';
 
 import { localeDateFormat } from '~/lib/utils/datetime/locale_dateformat';
-import { mockIssuable, mockRegularLabel } from '../mock_data';
+import { mockIssuable, mockRegularLabel, mockLinkedItems } from '../mock_data';
 
 const createComponent = ({
   hasScopedLabelsFeature = false,
@@ -52,6 +53,7 @@ describe('IssuableItem', () => {
   const findIssuableItemWrapper = () => wrapper.findByTestId('issuable-item-wrapper');
   const findIssuablePrefetchTrigger = () => wrapper.findByTestId('issuable-prefetch-trigger');
   const findStatusEl = () => wrapper.findByTestId('issuable-status');
+  const findRelationshipIcons = () => wrapper.findComponent(WorkItemRelationshipIcons);
 
   describe('computed', () => {
     describe('author', () => {
@@ -574,6 +576,13 @@ describe('IssuableItem', () => {
         iconSize: 16,
         maxVisible: 4,
       });
+    });
+
+    it('renders relationship icons if linked item widget is available', () => {
+      const issuableWithLinkedItems = { ...mockIssuable, widgets: [mockLinkedItems] };
+      wrapper = createComponent({ issuable: issuableWithLinkedItems });
+
+      expect(findRelationshipIcons().exists()).toBe(true);
     });
 
     it('renders issuable updatedAt info', () => {

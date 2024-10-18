@@ -3,6 +3,7 @@ import {
   mockLabelToken,
   mockSortOptions,
 } from 'jest/vue_shared/components/filtered_search_bar/mock_data';
+import { WIDGET_TYPE_LINKED_ITEMS } from '~/work_items/constants';
 
 export const mockAuthor = {
   __typename: 'UserCore',
@@ -165,4 +166,72 @@ export const mockIssuableListProps = {
   tabs: mockTabs,
   tabCounts: mockTabCounts,
   currentTab: 'opened',
+};
+
+export const mockLinkedItems = {
+  type: WIDGET_TYPE_LINKED_ITEMS,
+  linkedItems: {
+    nodes: [
+      {
+        linkId: 'gid://gitlab/WorkItems::RelatedWorkItemLink/9',
+        linkType: 'is_blocked_by',
+        workItem: {
+          id: 'gid://gitlab/WorkItem/646',
+          iid: '55',
+          confidential: true,
+          workItemType: {
+            id: 'gid://gitlab/WorkItems::Type/6',
+            name: 'Objective',
+            iconName: 'issue-type-objective',
+            __typename: 'WorkItemType',
+          },
+          namespace: {
+            id: 'gid://gitlab/Group/2',
+            fullPath: 'test-project-path',
+            __typename: 'Namespace',
+          },
+          reference: 'test-project-path#55',
+          title: 'Multilevel Objective 1',
+          state: 'OPEN',
+          createdAt: '2023-03-28T10:50:16Z',
+          closedAt: null,
+          webUrl: '/gitlab-org/gitlab-test/-/work_items/55',
+          widgets: [],
+          __typename: 'WorkItem',
+        },
+        __typename: 'LinkedWorkItemType',
+      },
+      {
+        linkId: 'gid://gitlab/WorkItems::RelatedWorkItemLink/10',
+        linkType: 'blocks',
+        workItem: {
+          id: 'gid://gitlab/WorkItem/647',
+          iid: '56',
+          confidential: true,
+          workItemType: {
+            id: 'gid://gitlab/WorkItems::Type/6',
+            name: 'Objective',
+            iconName: 'issue-type-objective',
+            __typename: 'WorkItemType',
+          },
+          namespace: {
+            id: 'gid://gitlab/Group/3',
+            fullPath: 'test-project-path',
+            __typename: 'Namespace',
+          },
+          reference: 'test-project-path#56',
+          title: 'Multilevel Objective 2',
+          state: 'OPEN',
+          createdAt: '2023-03-28T10:50:16Z',
+          closedAt: null,
+          webUrl: '/gitlab-org/gitlab-test/-/work_items/56',
+          widgets: [],
+          __typename: 'WorkItem',
+        },
+        __typename: 'LinkedWorkItemType',
+      },
+    ],
+    __typename: 'LinkedWorkItemTypeConnection',
+  },
+  __typename: 'WorkItemWidgetLinkedItems',
 };
