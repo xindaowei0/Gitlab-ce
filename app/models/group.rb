@@ -146,6 +146,10 @@ class Group < Namespace
 
   has_many :protected_branches, inverse_of: :group, foreign_key: :namespace_id
 
+  has_many :external_streaming_destinations,
+    class_name: "AuditEvents::Group::ExternalStreamingDestination",
+    inverse_of: :group
+
   has_one :group_feature, inverse_of: :group, class_name: 'Groups::FeatureSetting'
 
   delegate :prevent_sharing_groups_outside_hierarchy, :new_user_signups_cap, :setup_for_company, :jobs_to_be_done, :seat_control, to: :namespace_settings
