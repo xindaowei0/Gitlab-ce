@@ -45,6 +45,22 @@ RSpec.describe Gitlab::GithubImport::Settings, feature_category: :importers do
     end
   end
 
+  describe '.user_mapping_enabled?' do
+    it 'returns the correct setting for user_mapping' do
+      expect(described_class.user_mapping_enabled?(project)).to eq true
+    end
+
+    context 'when user_mapping is disabled' do
+      before do
+        Feature.disable(:github_user_mapping)
+      end
+
+      it 'returns false' do
+        expect(described_class.user_mapping_enabled?(project)).to eq false
+      end
+    end
+  end
+
   describe '#write' do
     let(:data_input) do
       {

@@ -41,6 +41,11 @@ module Gitlab
         end
       end
 
+      def self.user_mapping_enabled?(project)
+        Feature.enabled?(:importer_user_mapping, project.creator) &&
+          Feature.enabled?(:github_user_mapping, project.creator)
+      end
+
       def initialize(project)
         @project = project
       end
