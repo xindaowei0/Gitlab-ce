@@ -79,6 +79,12 @@ class Issue < ApplicationRecord
   belongs_to :closed_by, class_name: 'User'
   belongs_to :work_item_type, class_name: 'WorkItems::Type', inverse_of: :work_items
 
+  # TODO: https://gitlab.com/gitlab-org/gitlab/-/issues/499911
+  belongs_to :correct_work_item_type, # rubocop:disable Rails/InverseOf -- Temp association to the same record
+    class_name: 'WorkItems::Type',
+    foreign_key: :correct_work_item_type_id,
+    primary_key: :correct_id
+
   belongs_to :moved_to, class_name: 'Issue', inverse_of: :moved_from
   has_one :moved_from, class_name: 'Issue', foreign_key: :moved_to_id, inverse_of: :moved_to
 
@@ -330,6 +336,13 @@ class Issue < ApplicationRecord
 
   def self.participant_includes
     [:assignees] + super
+  end
+
+  # TODO: https://gitlab.com/gitlab-org/gitlab/-/issues/499911
+  def work_item_type
+    return super if Feature.disabled?(:issues_use_correct_work_item_type_id, :instance)
+
+    correct_work_item_type
   end
 
   def next_object_by_relative_position(ignoring: nil, order: :asc)
