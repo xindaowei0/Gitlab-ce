@@ -3,6 +3,16 @@
 module ServiceDesk
   module CustomEmailVerifications
     class CreateService < BaseService
+      SMTP_HOST_ERRORS = [
+        SocketError,
+        OpenSSL::SSL::SSLError,
+        Net::SMTPServerBusy,
+        Net::SMTPSyntaxError,
+        Net::SMTPFatalError,
+        Net::SMTPUnsupportedCommand,
+        Net::SMTPUnknownError
+      ].freeze
+
       attr_reader :ramp_up_error
 
       def execute
@@ -46,15 +56,20 @@ module ServiceDesk
       def send_verification_email_and_catch_delivery_errors
         # Send this synchronously as we need to get direct feedback on delivery errors.
         Notify.service_desk_custom_email_verification_email(settings).deliver
-      rescue SocketError, OpenSSL::SSL::SSLError
+      rescue *SMTP_HOST_ERRORS => error
         # e.g. host not found or host certificate issues
-        @ramp_up_error = :smtp_host_issue
-      rescue Net::SMTPAuthenticationError
+        assign_and_log_delivery_error(:smtp_host_issue, error)
+      rescue Net::SMTPAuthenticationError => error
         # incorrect username or password
-        @ramp_up_error = :invalid_credentials
-      rescue Net::ReadTimeout
+        assign_and_log_delivery_error(:invalid_credentials, error)
+      rescue Net::ReadTimeout => error
         # Server is slow to respond
-        @ramp_up_error = :read_timeout
+        assign_and_log_delivery_error(:read_timeout, error)
+      end
+
+      def assign_and_log_delivery_error(error_type, error)
+        @ramp_up_error = error_type
+        log_warning(error_message: error.message, error_class: error.class.to_s)
       end
 
       def handle_error_case
