@@ -441,19 +441,15 @@ export default {
       >
         <scroll-scrim class="gl-grow !gl-overflow-x-hidden" data-testid="nav-container">
           <div class="gl-pb-3">
+            <global-search-scoped-items v-if="showScopedSearchItems" />
             <command-palette-items
               v-if="isCommandMode"
               :search-query="commandPaletteQuery"
               :handle="commandChar"
               @updated="highlightFirstCommand"
             />
-
             <global-search-default-items v-else-if="showDefaultItems" />
-
-            <template v-else>
-              <global-search-autocomplete-items />
-              <global-search-scoped-items v-if="showScopedSearchItems" />
-            </template>
+            <global-search-autocomplete-items v-else />
           </div>
         </scroll-scrim>
       </div>
