@@ -5,8 +5,8 @@ class UploaderFinder
   # FileUploader can be opened via .open agnostic of storage type
   # Arguments correspond to Upload.secret, Upload.model_type and Upload.file_path
   # Returns a FileUploader with uploaded file retrieved into the object state
-  def initialize(project, secret, file_path)
-    @project = project
+  def initialize(parent, secret, file_path)
+    @parent = parent
     @secret = secret
     @file_path = file_path
   end
@@ -29,6 +29,10 @@ class UploaderFinder
   end
 
   def uploader
-    @uploader ||= FileUploader.new(@project, secret: @secret)
+    @uploader ||= uploader_klass.new(@parent, secret: @secret)
+  end
+
+  def uploader_klass
+    @parent.is_a?(Namespace) ? NamespaceFileUploader : FileUploader
   end
 end
