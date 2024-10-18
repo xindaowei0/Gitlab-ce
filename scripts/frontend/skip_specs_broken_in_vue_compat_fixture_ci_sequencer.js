@@ -1,18 +1,15 @@
-const { readFile } = require('node:fs/promises');
-const { relative, join } = require('node:path');
+const { relative } = require('node:path');
 const { setTimeout: setTimeoutPromise } = require('node:timers/promises');
 const axios = require('axios');
+const {
+  parse,
+  getLocalQuarantinedFiles,
+  getChangedFiles,
+} = require('./jest_vue3_quarantine_utils');
 const FixtureCISequencer = require('./fixture_ci_sequencer');
 
 const url =
   'https://gitlab-org.gitlab.io/frontend/playground/fast-jest-vue-3-quarantine/gitlab.txt';
-
-function parse(quarantineFileContent) {
-  return quarantineFileContent
-    .split('\n')
-    .map((line) => line.trim())
-    .filter((line) => line && !line.startsWith('#'));
-}
 
 // See https://gitlab.com/gitlab-org/frontend/playground/fast-jest-vue-3-quarantine for details
 // about how to fast quarantine files.
@@ -34,30 +31,27 @@ async function getFastQuarantinedFiles(n = 0, maxRetries = 3) {
   }
 }
 
-async function getLocalQuarantinedFiles() {
-  const content = await readFile(join(__dirname, 'quarantined_vue3_specs.txt'), {
-    encoding: 'UTF-8',
-  });
-
-  return parse(content);
-}
-
-async function getQuarantinedFiles() {
+async function getQuarantinedUnchangedFiles() {
   const results = await Promise.all([getFastQuarantinedFiles(), getLocalQuarantinedFiles()]);
-  return new Set(results.flat());
+  const changedFiles = await getChangedFiles();
+
+  return changedFiles.reduce((acc, changedFile) => {
+    acc.remove(changedFile);
+    return acc;
+  }, new Set(results.flat()));
 }
 
 class SkipSpecsBrokenInVueCompatFixtureCISequencer extends FixtureCISequencer {
-  #quarantinedFiles = getQuarantinedFiles();
+  #quarantinedUnchangedFiles = getQuarantinedUnchangedFiles();
 
   async shard(tests, options) {
-    const quarantinedFiles = await this.#quarantinedFiles;
+    const quarantinedUnchangedFiles = await this.#quarantinedUnchangedFiles;
     console.warn(
-      `Skipping ${quarantinedFiles.size} quarantined specs:\n${[...quarantinedFiles].join('\n')}`,
+      `Skipping ${quarantinedUnchangedFiles.size} quarantined and unchanged specs:\n${[...quarantinedUnchangedFiles].join('\n')}`,
     );
 
     const testsExcludingQuarantined = tests.filter(
-      (test) => !quarantinedFiles.has(relative(test.context.config.rootDir, test.path)),
+      (test) => !quarantinedUnchangedFiles.has(relative(test.context.config.rootDir, test.path)),
     );
 
     return super.shard(testsExcludingQuarantined, options);

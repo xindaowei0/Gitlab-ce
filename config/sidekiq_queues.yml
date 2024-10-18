@@ -23,6 +23,12 @@
 #     chance = (queue weight / total weight of all queues) * 100
 ---
 :queues:
+- - abuse_new_abuse_report
+  - 1
+- - abuse_spam_abuse_events
+  - 1
+- - abuse_trust_score
+  - 1
 - - activity_pub
   - 1
 - - adjourned_project_deletion
@@ -876,10 +882,6 @@
 - - users_track_namespace_visits
   - 1
 - - vulnerabilities_mark_dropped_as_resolved
-  - 1
-- - vulnerabilities_namespace_historical_statistics_process_transfer_events
-  - 1
-- - vulnerabilities_namespace_historical_statistics_update_traversal_ids
   - 1
 - - vulnerabilities_process_archived_events
   - 1

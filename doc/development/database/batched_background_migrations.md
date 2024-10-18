@@ -367,31 +367,17 @@ Namespace.each_batch(of: 100) do |relation|
 end
 ```
 
-#### Using a composite or partial index to iterate a subset of the table
-
-When applying additional filters, it is important to ensure they are properly
-[covered by an index](iterating_tables_in_batches.md#example-2-iteration-with-filters)
-to optimize `EachBatch` performance.
-In the below examples we need an index on `(type, id)` or `id WHERE type IS NULL`
-to support the filters. See
-the [`EachBatch` documentation](iterating_tables_in_batches.md) for more information.
-
-If you have a suitable index and you want to iterate only a subset of the table
-you can apply a `where` clause before the `each_batch` like:
+In some cases, only a subset of records must be examined. If only 10% of the 1000 records
+need examination, apply a filter to the initial relation when the jobs are created:
 
 ```ruby
-# Works well if there is an index like either of:
-#  - `id WHERE type IS NULL`
-#  - `(type, id)`
-# Does not work well otherwise.
 Namespace.where(type: nil).each_batch(of: 100) do |relation|
   relation.update_all(type: 'User')
 end
 ```
 
-An advantage of this approach is that you get consistent batch sizes. But it is
-only suitable where there is an index that matches the `where` clauses as well
-as the batching strategy.
+In the first example, we don't know how many records will be updated in each batch.
+In the second (filtered) example, we know exactly 100 will be updated with each batch.
 
 `BatchedMigrationJob` provides a `scope_to` helper method to apply additional filters and achieve this:
 
@@ -399,11 +385,6 @@ as the batching strategy.
 
    ```ruby
    class BackfillNamespaceType < BatchedMigrationJob
-
-     # Works well if there is an index like either of:
-     #  - `id WHERE type IS NULL`
-     #  - `(type, id)`
-     # Does not work well otherwise.
      scope_to ->(relation) { relation.where(type: nil) }
      operation_name :update_all
      feature_category :source_code_management
@@ -443,6 +424,10 @@ as the batching strategy.
      end
    end
    ```
+
+NOTE:
+When applying additional filters, it is important to ensure they are properly covered by an index to optimize `EachBatch` performance.
+In the example above we need an index on `(type, id)` to support the filters. See [the `EachBatch` documentation for more information](iterating_tables_in_batches.md).
 
 ### Access data for multiple databases
 

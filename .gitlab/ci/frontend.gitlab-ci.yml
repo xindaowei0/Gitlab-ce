@@ -356,10 +356,11 @@ jest-with-fixtures vue3:
 jest vue3 mr:
   extends:
     - .frontend-test-base
-    - .frontend:rules:jest
+    - .frontend:rules:jest-vue3-only-merge-requests
     - .vue3
   needs:
     - !reference [.with-jest-build-cache-vue3-ensure-compilable-sfcs-needs, needs]
+    - "detect-tests"
   artifacts:
     name: vue3-mr-junit
     expire_in: 31d
@@ -380,6 +381,7 @@ jest-with-fixtures vue3 mr:
     # it's ok to wait for the repo artifact as we're waiting for the fixtures (which wait for the repo artifact) anyway
     - !reference [.repo-from-artifacts, needs]
     - !reference [.with-fixtures-needs, needs]
+    - "detect-tests"
   artifacts:
     name: vue3-mr-junit
     expire_in: 31d
@@ -417,7 +419,6 @@ jest vue3 predictive:
     - .frontend:rules:jest:predictive
   needs:
     - !reference [jest vue3 mr, needs]
-    - "detect-tests"
   script:
     - if [[ -s "$RSPEC_CHANGED_FILES_PATH" ]] || [[ -s "$RSPEC_MATCHING_JS_FILES_PATH" ]]; then run_timed_command "yarn jest:ci:vue3-mr:predictive-without-fixtures"; fi
 
@@ -427,10 +428,29 @@ jest-with-fixtures vue3 predictive:
     - .frontend:rules:jest:predictive
   needs:
     - !reference [jest-with-fixtures vue3 mr, needs]
-    - "detect-tests"
   script:
     - if [[ -s "$RSPEC_CHANGED_FILES_PATH" ]] || [[ -s "$RSPEC_MATCHING_JS_FILES_PATH" ]]; then run_timed_command "yarn jest:ci:vue3-mr:predictive-with-fixtures"; fi
   allow_failure: false
+
+jest vue3 check quarantined:
+  extends:
+    - jest vue3 mr
+    - .frontend:rules:jest-vue3-only-merge-requests
+  needs:
+    - !reference [jest vue3 mr, needs]
+  script:
+    - if [[ -s "$RSPEC_CHANGED_FILES_PATH" ]] || [[ -s "$RSPEC_MATCHING_JS_FILES_PATH" ]]; then run_timed_command "yarn jest:ci:vue3-mr:check-quarantined-without-fixtures"; fi
+  parallel: 1
+
+jest-with-fixtures vue3 check quarantined:
+  extends:
+    - jest-with-fixtures vue3 mr
+    - .frontend:rules:jest-vue3-only-merge-requests
+  needs:
+    - !reference [jest-with-fixtures vue3 mr, needs]
+  script:
+    - if [[ -s "$RSPEC_CHANGED_FILES_PATH" ]] || [[ -s "$RSPEC_MATCHING_JS_FILES_PATH" ]]; then run_timed_command "yarn jest:ci:vue3-mr:check-quarantined-with-fixtures"; fi
+  parallel: 1
 
 jest-integration:
   extends:
