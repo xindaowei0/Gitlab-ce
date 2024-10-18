@@ -292,11 +292,11 @@ We should follow these best practices for end-to-end tests:
 
 Continued reading:
 
-- [Beginner's Guide](beginners_guide/index.md)
+- [Beginner's Guide](beginners_guide.md)
 - [Style Guide](style_guide.md)
 - [Best Practices](best_practices.md)
 - [Testing with feature flags](feature_flags.md)
-- [Flows](beginners_guide/flows.md)
+- [Flows](flows.md)
 - [RSpec metadata/tags](rspec_metadata_tests.md)
 - [Execution context selection](execution_context_selection.md)
 - [Troubleshooting](troubleshooting.md)
