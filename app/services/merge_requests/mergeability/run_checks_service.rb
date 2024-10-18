@@ -29,7 +29,7 @@ module MergeRequests
         return ServiceResponse.success(payload: { results: results }) if all_results_success?
 
         ServiceResponse.error(
-          message: 'Checks failed.',
+          message: 'Checks were not successful',
           payload: {
             results: results,
             failed_check: failed_check
@@ -65,13 +65,13 @@ module MergeRequests
       end
 
       def all_results_success?
-        results.none?(&:failed?)
+        results.none? { |result| result.failed? || result.checking? }
       end
 
       def failed_check
         # NOTE: the identifier could be string when we retrieve it from the cache
         # so let's make sure we always return symbols here.
-        results.find(&:failed?)&.payload&.fetch(:identifier)&.to_sym
+        results.find { |result| result.failed? || result.checking? }&.payload&.fetch(:identifier)&.to_sym
       end
     end
   end

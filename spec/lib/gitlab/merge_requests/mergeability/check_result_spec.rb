@@ -63,6 +63,28 @@ RSpec.describe Gitlab::MergeRequests::Mergeability::CheckResult, feature_categor
     end
   end
 
+  describe '.checking' do
+    subject(:checking) { check_result.checking(payload: payload) }
+
+    let(:payload) { {} }
+
+    it 'creates a checking result' do
+      expect(checking.status).to eq described_class::CHECKING_STATUS
+    end
+
+    it 'uses the default payload' do
+      expect(checking.payload).to eq described_class.default_payload
+    end
+
+    context 'when given a payload' do
+      let(:payload) { { last_run_at: time + 1.day, test: 'test' } }
+
+      it 'uses the payload passed' do
+        expect(checking.payload).to eq payload
+      end
+    end
+  end
+
   describe '.inactive' do
     subject(:inactive) { check_result.inactive(payload: payload) }
 
