@@ -34,6 +34,8 @@ export default {
     GlEmptyState,
     GlLink,
     GlSprintf,
+    PackageErrorsCount: () =>
+      import('~/packages_and_registries/package_registry/components/list/package_errors_count.vue'),
     PackageList,
     PackageTitle,
     PackageSearch,
@@ -145,8 +147,9 @@ export default {
     isLoading() {
       return this.$apollo.queries.packagesResource.loading || this.isDeleteInProgress;
     },
-    isFilteredByErrorStatus() {
-      return this.filters?.packageStatus?.toUpperCase() === PACKAGE_ERROR_STATUS;
+    isNotFilteredByErrorStatus() {
+      const packageStatus = this.filters?.packageStatus?.toUpperCase();
+      return this.packagesCount > 0 && packageStatus !== PACKAGE_ERROR_STATUS;
     },
     refetchQueriesData() {
       return [
@@ -210,8 +213,6 @@ export default {
         />
       </template>
     </package-title>
-    <package-search @update="handleSearchUpdate" />
-
     <delete-packages
       :refetch-queries="refetchQueriesData"
       show-success-alert
@@ -219,32 +220,38 @@ export default {
       @end="isDeleteInProgress = false"
     >
       <template #default="{ deletePackages }">
-        <package-list
-          :hide-error-alert="isFilteredByErrorStatus"
-          :group-settings="groupSettings"
-          :list="packages.nodes"
-          :is-loading="isLoading"
-          @delete="deletePackages"
-        >
-          <template #empty-state>
-            <gl-empty-state
-              :title="emptyStateTitle"
-              :svg-path="emptyListIllustration"
-              :svg-height="150"
-            >
-              <template #description>
-                <gl-sprintf v-if="hasFilters" :message="$options.i18n.widenFilters" />
-                <gl-sprintf v-else :message="$options.i18n.noResultsText">
-                  <template #noPackagesLink="{ content }">
-                    <gl-link :href="$options.links.EMPTY_LIST_HELP_URL" target="_blank">{{
-                      content
-                    }}</gl-link>
-                  </template>
-                </gl-sprintf>
-              </template>
-            </gl-empty-state>
-          </template>
-        </package-list>
+        <div>
+          <package-errors-count
+            v-if="isNotFilteredByErrorStatus"
+            @confirm-delete="deletePackages"
+          />
+          <package-search @update="handleSearchUpdate" />
+          <package-list
+            :group-settings="groupSettings"
+            :list="packages.nodes"
+            :is-loading="isLoading"
+            @delete="deletePackages"
+          >
+            <template #empty-state>
+              <gl-empty-state
+                :title="emptyStateTitle"
+                :svg-path="emptyListIllustration"
+                :svg-height="150"
+              >
+                <template #description>
+                  <gl-sprintf v-if="hasFilters" :message="$options.i18n.widenFilters" />
+                  <gl-sprintf v-else :message="$options.i18n.noResultsText">
+                    <template #noPackagesLink="{ content }">
+                      <gl-link :href="$options.links.EMPTY_LIST_HELP_URL" target="_blank">{{
+                        content
+                      }}</gl-link>
+                    </template>
+                  </gl-sprintf>
+                </template>
+              </gl-empty-state>
+            </template>
+          </package-list>
+        </div>
       </template>
     </delete-packages>
     <div v-if="!isDeleteInProgress" class="gl-flex gl-justify-center">

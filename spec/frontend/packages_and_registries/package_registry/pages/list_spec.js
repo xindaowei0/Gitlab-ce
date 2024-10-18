@@ -4,10 +4,12 @@ import VueApollo from 'vue-apollo';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
+import { stubComponent } from 'helpers/stub_component';
 import waitForPromises from 'helpers/wait_for_promises';
 import { createMockDirective, getBinding } from 'helpers/vue_mock_directive';
 import { WORKSPACE_GROUP, WORKSPACE_PROJECT } from '~/issues/constants';
 import ListPage from '~/packages_and_registries/package_registry/pages/list.vue';
+import OriginalPackageErrorsCount from '~/packages_and_registries/package_registry/components/list/package_errors_count.vue';
 import PackageTitle from '~/packages_and_registries/package_registry/components/list/package_title.vue';
 import PackageSearch from '~/packages_and_registries/package_registry/components/list/package_search.vue';
 import OriginalPackageList from '~/packages_and_registries/package_registry/components/list/packages_list.vue';
@@ -60,7 +62,10 @@ describe('PackagesListApp', () => {
     },
   };
 
+  const PackageErrorsCount = stubComponent(OriginalPackageErrorsCount);
+
   const findPackageTitle = () => wrapper.findComponent(PackageTitle);
+  const findPackageErrorsCount = () => wrapper.findComponent(PackageErrorsCount);
   const findSearch = () => wrapper.findComponent(PackageSearch);
   const findListComponent = () => wrapper.findComponent(PackageList);
   const findEmptyState = () => wrapper.findComponent(GlEmptyState);
@@ -91,6 +96,7 @@ describe('PackagesListApp', () => {
         GlLoadingIcon,
         GlSprintf,
         GlLink,
+        PackageErrorsCount,
         PackageTitle,
         PackageList,
         DeletePackages,
@@ -221,7 +227,6 @@ describe('PackagesListApp', () => {
       expect(findListComponent().props()).toMatchObject({
         list: expect.arrayContaining([expect.objectContaining({ id: packageData().id })]),
         isLoading: false,
-        hideErrorAlert: false,
         groupSettings: expect.objectContaining({
           mavenPackageRequestsForwarding: true,
           npmPackageRequestsForwarding: true,
@@ -230,14 +235,21 @@ describe('PackagesListApp', () => {
       });
     });
 
+    it('renders PackageErrorsCount component', async () => {
+      findSearch().vm.$emit('update', searchPayload);
+      await waitForPromises();
+
+      expect(findPackageErrorsCount().exists()).toBe(true);
+    });
+
     describe('when packageStatus filter is set to error', () => {
       beforeEach(async () => {
         findSearch().vm.$emit('update', { filters: { packageStatus: 'error' } });
         await nextTick();
       });
 
-      it('sets hideErrorAlert prop', () => {
-        expect(findListComponent().props('hideErrorAlert')).toBe(true);
+      it('does not render PackageErrorsCount component', () => {
+        expect(findPackageErrorsCount().exists()).toBe(false);
       });
     });
 
@@ -437,6 +449,16 @@ describe('PackagesListApp', () => {
       findListComponent().vm.$emit('delete', [{ id: 1 }]);
 
       expect(findDeletePackages().emitted('start')).toEqual([[]]);
+    });
+
+    it('deletePackages is bound to package-errors-count delete event', async () => {
+      mountComponent();
+
+      await waitForFirstRequest();
+
+      findPackageErrorsCount().vm.$emit('confirm-delete', [{ id: 1 }]);
+
+      expect(findDeletePackages().emitted('start')).toHaveLength(1);
     });
 
     it('start and end event set loading correctly', async () => {
