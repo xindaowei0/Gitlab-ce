@@ -5665,9 +5665,6 @@ msgstr ""
 msgid "All protected branches"
 msgstr ""
 
-msgid "All required approvals given"
-msgstr ""
-
 msgid "All required approvals must be given."
 msgstr ""
 
@@ -11761,9 +11758,6 @@ msgstr ""
 msgid "CiCatalog|The project will be findable in the CI/CD Catalog after the project has at least one release."
 msgstr ""
 
-msgid "CiCatalog|There was a problem fetching the CI/CD Catalog releases."
-msgstr ""
-
 msgid "CiCatalog|There was a problem fetching the CI/CD Catalog setting."
 msgstr ""
 
@@ -14204,9 +14198,6 @@ msgid "ComplianceFrameworks|Compliance frameworks applied to %{projectName}"
 msgstr ""
 
 msgid "ComplianceFrameworks|Compliance frameworks that are linked to an active policy can't be deleted"
-msgstr ""
-
-msgid "ComplianceFrameworks|Compliance frameworks that have a scoped policy can't be deleted"
 msgstr ""
 
 msgid "ComplianceFrameworks|Compliance pipeline configuration (optional)"
@@ -22941,9 +22932,6 @@ msgstr ""
 msgid "Failed to generate description"
 msgstr ""
 
-msgid "Failed to generate export"
-msgstr ""
-
 msgid "Failed to generate export, please try again later."
 msgstr ""
 
@@ -30113,7 +30101,13 @@ msgstr ""
 msgid "IssuesAnalytics|Closed"
 msgstr ""
 
+msgid "IssuesAnalytics|Create issues for projects in your group to track and see metrics for them."
+msgstr ""
+
 msgid "IssuesAnalytics|Failed to load chart. Please try again."
+msgstr ""
+
+msgid "IssuesAnalytics|Get started with issue analytics"
 msgstr ""
 
 msgid "IssuesAnalytics|Issues Opened vs Closed"
@@ -34956,9 +34950,6 @@ msgid "MlModelRegistry|Must be unique. May not contain spaces."
 msgstr ""
 
 msgid "MlModelRegistry|New model"
-msgstr ""
-
-msgid "MlModelRegistry|No description available. To add a description, click \"Edit model\" above."
 msgstr ""
 
 msgid "MlModelRegistry|No description provided"
@@ -39917,9 +39908,6 @@ msgstr ""
 msgid "PipelineEditorTutorial|If you’re using a self-managed GitLab instance, %{linkStart}make sure your instance has runners available.%{linkEnd}"
 msgstr ""
 
-msgid "PipelineEditorTutorial|Learn how to set up and use GitLab CI/CD with guided tutorials, videos, and best practices in %{linkStart}GitLab University%{linkEnd}."
-msgstr ""
-
 msgid "PipelineEditorTutorial|Learn more about %{linkStart}GitLab CI/CD concepts%{linkEnd}"
 msgstr ""
 
@@ -39948,9 +39936,6 @@ msgid "PipelineEditorTutorial|View %{linkStart}.gitlab-ci.yml syntax reference%{
 msgstr ""
 
 msgid "PipelineEditorTutorial|⚙️ Pipeline configuration reference"
-msgstr ""
-
-msgid "PipelineEditorTutorial|🎓 Learn CI/CD with GitLab University"
 msgstr ""
 
 msgid "PipelineEditorTutorial|💡 Tip: Visualize and validate your pipeline"
@@ -64407,6 +64392,9 @@ msgid "cannot be enabled because parent group has shared Runners disabled"
 msgstr ""
 
 msgid "cannot be enabled unless all domains have TLS certificates"
+msgstr ""
+
+msgid "cannot be enabled until a valid credit card is on file"
 msgstr ""
 
 msgid "cannot be enabled until identity verification is completed"
