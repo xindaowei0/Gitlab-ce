@@ -5,27 +5,6 @@ module API
     class Token < ::API::Base
       feature_category :system_access
 
-      helpers do
-        def identify_token(token)
-          if token.start_with?(Gitlab::CurrentSettings.current_application_settings.personal_access_token_prefix,
-            ApplicationSetting.defaults[:personal_access_token_prefix])
-            handle_personal_access_token(token)
-          elsif token.start_with?(DeployToken::DEPLOY_TOKEN_PREFIX)
-            handle_deploy_token(token)
-          else
-            raise ArgumentError, 'Token type not supported.'
-          end
-        end
-
-        def handle_personal_access_token(token)
-          PersonalAccessToken.find_by_token(token)
-        end
-
-        def handle_deploy_token(token)
-          DeployToken.find_by_token(token)
-        end
-      end
-
       before do
         authenticated_as_admin!
 
@@ -55,7 +34,7 @@ module API
           requires :token, type: String, desc: 'The token that information is requested about.'
         end
         post 'token' do
-          identified_token = identify_token(params[:token])
+          identified_token = handle_plaintext(params[:token])
 
           render_api_error!({ error: 'Not found' }, :not_found) if identified_token.nil?
 
