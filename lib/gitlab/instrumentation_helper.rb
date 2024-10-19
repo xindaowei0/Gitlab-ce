@@ -157,7 +157,7 @@ module Gitlab
     # @param [Hash] job a Sidekiq job, represented as a hash
     def self.queue_duration_for_job(job)
       # Old gitlab-shell messages don't provide enqueued_at/created_at attributes
-      enqueued_at = job['enqueued_at'] || job['created_at']
+      enqueued_at = job['concurrency_limit_buffered_at'] || job['enqueued_at'] || job['created_at']
       return unless enqueued_at
 
       enqueued_at_time = convert_to_time(enqueued_at)
