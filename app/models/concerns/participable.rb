@@ -91,6 +91,7 @@ module Participable
     end
   end
 
+  # rubocop: disable Metrics/CyclomaticComplexity
   def raw_participants(current_user = nil, verify_access: false)
     extractor = Gitlab::ReferenceExtractor.new(project, current_user)
 
@@ -114,8 +115,9 @@ module Participable
 
         source.class.participant_attrs.each do |attr|
           if attr.respond_to?(:call)
-            ext = use_internal_notes_extractor_for?(source) ? internal_notes_extractor : extractor
+            next if use_stored_user_mentions?
 
+            ext = use_internal_notes_extractor_for?(source) ? internal_notes_extractor : extractor
             source.instance_exec(current_user, ext, &attr)
           else
             process << source.__send__(attr) # rubocop:disable GitlabSecurity/PublicSend
@@ -131,8 +133,10 @@ module Participable
     end
 
     participants.merge(users_that_can_read_internal_notes(internal_notes_extractor))
+    participants.merge(self.referenced_users) if use_stored_user_mentions?
     participants.merge(extractor.users)
   end
+  # rubocop: enable Metrics/CyclomaticComplexity
 
   def skippable_system_notes?(source, participants)
     source.is_a?(Note) &&
@@ -197,6 +201,12 @@ module Participable
     name =  participable_source.try(:to_ability_name) || participable_source.model_name.element
 
     { name: "read_#{name}".to_sym, subject: participable_source }
+  end
+
+  def use_stored_user_mentions?
+    return false unless self.is_a?(Mentionable)
+
+    Feature.enabled?(:participants_with_stored_user_mentions, (project || try(:namespace)))
   end
 end
 

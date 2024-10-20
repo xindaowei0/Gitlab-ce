@@ -93,6 +93,47 @@ RSpec.describe Participable, feature_category: :team_planning do
         expect(user_arg).to eq(user1)
         expect(ext_arg).to be_an_instance_of(Gitlab::ReferenceExtractor)
       end
+
+      context 'when participable is a mentionable' do
+        let_it_be(:current_user) { build(:user) }
+        let_it_be(:project) { build(:project, :public) }
+        let_it_be(:note) { build(:note, author: current_user) }
+        let(:model) { Issue }
+        let(:instance) { model.new(author: current_user, project: project, title: 'title') }
+
+        before do
+          allow(instance).to receive(:notes_with_associations).and_return([note])
+        end
+
+        it 'calls #referenced_users to fetch mentioned users' do
+          allow(instance).to receive(:referenced_users).and_return([])
+          expect(instance).to receive(:referenced_users).once
+          expect(instance).not_to receive(:instance_exec)
+
+          expect_next_instance_of(Gitlab::ReferenceExtractor) do |extractor|
+            expect(extractor).not_to receive(:users)
+          end
+
+          instance.participants(current_user)
+        end
+
+        context 'when participants_with_stored_user_mentions feature flag is disabled' do
+          before do
+            stub_feature_flags(participants_with_stored_user_mentions: false)
+          end
+
+          it 'calls ReferenceExtractor to fetch mentioned users' do
+            expect(instance).not_to receive(:referenced_users)
+
+            expect_any_instance_of(Gitlab::ReferenceExtractor) do |extractor|
+              allow(extractor).to receive(:users).and_return([])
+              expect(extractor).to receive(:users).once
+            end
+
+            instance.participants(current_user)
+          end
+        end
+      end
     end
 
     context 'participable is a personal snippet' do
@@ -360,6 +401,124 @@ RSpec.describe Participable, feature_category: :team_planning do
           expect(instance.participant?(user1)).to be false
         end
       end
+    end
+  end
+end
+
+RSpec.describe Issue, 'Participable', feature_category: :team_planning do
+  include_context 'for Participable with mentions'
+
+  describe '#participants' do
+    it_behaves_like 'includes users mentioned in notes' do
+      let_it_be(:issue) do
+        create(:issue, title: 'Issue 1', project: project, author: author)
+      end
+
+      let_it_be(:note) do
+        create(:note, noteable: issue, project: project, author: author, note: note_desc)
+      end
+
+      let(:participable) { note.noteable }
+    end
+  end
+end
+
+RSpec.describe MergeRequest, 'Participable', feature_category: :source_code_management do
+  include_context 'for Participable with mentions'
+
+  describe '#participants' do
+    it_behaves_like 'includes users mentioned in notes' do
+      let_it_be(:merge_request) do
+        create(
+          :merge_request,
+          source_project: project,
+          target_project: project,
+          author: author
+        )
+      end
+
+      let_it_be(:note) do
+        create(
+          :note_on_merge_request,
+          noteable: merge_request,
+          project: merge_request.project,
+          note: note_desc,
+          author: author
+        )
+      end
+
+      let(:participable) { note.noteable }
+    end
+  end
+end
+
+RSpec.describe Commit, 'Participable', feature_category: :source_code_management do
+  include_context 'for Participable with mentions'
+
+  describe '#participants' do
+    it_behaves_like 'includes users mentioned in notes' do
+      let_it_be(:note) { create(:note_on_commit, project: project, note: note_desc, author: author) }
+
+      let(:participable) { note.noteable }
+    end
+  end
+end
+
+RSpec.describe Snippet, 'Mentionable', feature_category: :source_code_management do
+  include_context 'for Participable with mentions'
+
+  describe '#participants' do
+    it_behaves_like 'includes users mentioned in notes' do
+      let_it_be(:note) do
+        create(
+          :note,
+          project: project,
+          author: author,
+          noteable: create(:project_snippet, :public, :repository, project: project, author: author),
+          note: note_desc
+        )
+      end
+
+      let(:participable) { note.noteable }
+    end
+  end
+end
+
+RSpec.describe PersonalSnippet, 'Mentionable', feature_category: :source_code_management do
+  include_context 'for Participable with mentions'
+
+  describe '#participants' do
+    it_behaves_like 'includes users mentioned in notes' do
+      let_it_be(:note) do
+        create(
+          :note,
+          author: author,
+          noteable: create(:personal_snippet, :public, author: author),
+          note: note_desc
+        )
+      end
+
+      let(:participable) { note.noteable }
+    end
+  end
+end
+
+RSpec.describe DesignManagement::Design, 'Mentionable', feature_category: :team_planning do
+  include_context 'for Participable with mentions'
+
+  describe '#participants' do
+    it_behaves_like 'includes users mentioned in notes' do
+      let_it_be(:note) do
+        create(
+          :diff_note_on_design,
+          project: project,
+          author: author,
+          noteable: create(:design, :with_versions),
+          note: note_desc
+        )
+      end
+
+      let(:participable) { note.noteable }
     end
   end
 end

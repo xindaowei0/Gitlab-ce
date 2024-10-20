@@ -1,0 +1,9 @@
+---
+name: participants_with_stored_user_mentions
+feature_issue_url:
+introduced_by_url:
+rollout_issue_url:
+milestone: '17.6'
+group: group::product planning
+type: gitlab_com_derisk
+default_enabled: false

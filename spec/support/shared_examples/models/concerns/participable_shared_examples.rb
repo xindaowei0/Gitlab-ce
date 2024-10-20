@@ -46,3 +46,31 @@ RSpec.shared_examples 'visible participants for issuable with read ability' do |
     it_behaves_like 'check for participables read ability', :read_note, ability_source: :participable_source
   end
 end
+
+RSpec.shared_context 'for Participable with mentions' do
+  let_it_be(:author) { create(:user, username: 'note_author') }
+  let_it_be(:user1) { create(:user, username: 'user1') }
+  let_it_be(:user2) { create(:user, username: 'user2') }
+  let_it_be(:project) { create(:project, :public, :repository, developers: [author, user1, user2]) }
+  let_it_be(:note_desc) { "Mentions #{user1.to_reference} and #{user2.to_reference}" }
+end
+
+RSpec.shared_examples 'includes users mentioned in notes' do
+  context 'when participable contain notes with mentions' do
+    it 'participants include user mentioned in notes' do
+      expect(participable).to receive(:referenced_users).once
+      expect(participable.participants).to match_array([author, user1, user2])
+    end
+
+    context 'when participants_with_stored_user_mentions FF is disabled' do
+      before do
+        stub_feature_flags(participants_with_stored_user_mentions: false)
+      end
+
+      it 'participants include user mentioned in notes' do
+        expect(participable).not_to receive(:referenced_users)
+        expect(participable.participants).to match_array([author, user1, user2])
+      end
+    end
+  end
+end
