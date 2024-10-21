@@ -29,12 +29,8 @@ const i18n = {
   ),
   modalConfirm: s__('ProjectMaintenance|To confirm, enter the following:'),
   redactTextError: s__('ProjectMaintenance|Something went wrong while redacting text.'),
-  successAlertTitle: s__('ProjectMaintenance|Text redacted'),
   scheduledRedactionSuccessAlertTitle: s__(
     'ProjectMaintenance|Text redaction removal is scheduled.',
-  ),
-  successAlertContent: s__(
-    'ProjectMaintenance|To remove old versions from the repository, run housekeeping.',
   ),
   scheduledSuccessAlertContent: s__(
     'ProjectMaintenance|You will receive an email notification when the process is complete. To remove old versions from the repository, run housekeeping.',
@@ -78,14 +74,10 @@ export default {
       return this.confirmInput === this.projectPath;
     },
     alertTitle() {
-      return this.glFeatures.asyncRewriteHistory
-        ? this.$options.i18n.scheduledRedactionSuccessAlertTitle
-        : this.$options.i18n.successAlertTitle;
+      return this.$options.i18n.scheduledRedactionSuccessAlertTitle;
     },
     alertBody() {
-      return this.glFeatures.asyncRewriteHistory
-        ? this.$options.i18n.scheduledSuccessAlertContent
-        : this.$options.i18n.successAlertContent;
+      return this.$options.i18n.scheduledSuccessAlertContent;
     },
   },
   methods: {

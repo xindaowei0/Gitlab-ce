@@ -29,11 +29,7 @@ const i18n = {
   ),
   modalConfirm: s__('ProjectMaintenance|Enter the following to confirm:'),
   removeBlobsError: s__('ProjectMaintenance|Something went wrong while removing blobs.'),
-  successAlertTitle: s__('ProjectMaintenance|Blobs removed'),
   scheduledRemovalSuccessAlertTitle: s__('ProjectMaintenance|Blobs removal is scheduled.'),
-  successAlertContent: s__(
-    'ProjectMaintenance|Run housekeeping to remove old versions from repository.',
-  ),
   scheduledSuccessAlertContent: s__(
     'ProjectMaintenance|You will receive an email notification when the process is complete. Run housekeeping to remove old versions from repository.',
   ),
@@ -79,14 +75,10 @@ export default {
       return this.confirmInput === this.projectPath;
     },
     alertTitle() {
-      return this.glFeatures.asyncRewriteHistory
-        ? this.$options.i18n.scheduledRemovalSuccessAlertTitle
-        : this.$options.i18n.successAlertTitle;
+      return this.$options.i18n.scheduledRemovalSuccessAlertTitle;
     },
     alertBody() {
-      return this.glFeatures.asyncRewriteHistory
-        ? this.$options.i18n.scheduledSuccessAlertContent
-        : this.$options.i18n.successAlertContent;
+      return this.$options.i18n.scheduledSuccessAlertContent;
     },
   },
   methods: {
