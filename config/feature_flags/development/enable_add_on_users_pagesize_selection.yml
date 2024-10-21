@@ -1,0 +1,8 @@
+---
+name: enable_add_on_users_pagesize_selection
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/issues/500068
+rollout_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/500069
+milestone: '17.6'
+type: development
+group: group::provision
+default_enabled: false
