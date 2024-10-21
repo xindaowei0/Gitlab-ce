@@ -23,5 +23,10 @@ FactoryBot.define do
       issue { raise ArgumentError, '`issue` is manadatory' }
       contact { association(:contact, group: issue.project.root_ancestor) }
     end
+
+    trait :for_work_item do
+      issue { raise ArgumentError, '`issue` is manadatory' }
+      contact { association(:contact, group: issue.namespace.root_ancestor) }
+    end
   end
 end

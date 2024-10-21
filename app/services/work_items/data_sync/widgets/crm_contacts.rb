@@ -5,14 +5,10 @@ module WorkItems
     module Widgets
       class CrmContacts < Base
         def after_save_commit
-          # copy contacts, e.g.
-          # return unless work_item.namespace.root_ancestor == target_work_item.namespace.root_ancestor
-          #
-          # target_work_item.customer_relations_contacts = work_item.customer_relations_contacts
-        end
+          return unless target_work_item.get_widget(:crm_contacts)
+          return unless work_item.namespace.root_ancestor == target_work_item.namespace.root_ancestor
 
-        def post_move_cleanup
-          # do it
+          target_work_item.customer_relations_contacts = work_item.customer_relations_contacts
         end
       end
     end
