@@ -21,6 +21,7 @@ module Gitlab
         @attributes[:key_path]
       end
       alias_method :key_path, :key
+
       def events
         events_from_new_structure || events_from_old_structure || {}
       end
