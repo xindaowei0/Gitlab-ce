@@ -1053,9 +1053,7 @@ RSpec.describe API::Members, feature_category: :groups_and_projects do
     it_behaves_like 'GET /:source_type/:id/members/(all)', 'group', all do
       let(:source) { group }
     end
-  end
 
-  [false, true].each do |all|
     it_behaves_like 'GET /:source_type/:id/members/(all/):user_id', 'project', all do
       let(:source) { all ? create(:project, :public, group: group) : project }
     end

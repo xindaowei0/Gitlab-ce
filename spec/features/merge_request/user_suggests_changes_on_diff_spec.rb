@@ -149,9 +149,7 @@ RSpec.describe 'User comments on a diff', :js, feature_category: :code_review_wo
             wait_for_requests
           end
         end
-      end
 
-      files.each_with_index do |file, index|
         page.within("[id='#{file[:hash]}']") do
           expect(page).not_to have_content('Applied')
 
