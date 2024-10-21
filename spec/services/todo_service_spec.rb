@@ -1285,6 +1285,18 @@ RSpec.describe TodoService, feature_category: :team_planning do
         should_not_create_todo(user: guest, target: mentioned_mr, action: Todo::MENTIONED)
       end
     end
+
+    describe '#new_review' do
+      it 'marks related pending todos to the target MR for the user as done' do
+        first_todo = create(:todo, :assigned, user: john_doe, project: project, target: mentioned_mr, author: author)
+        second_todo = create(:todo, :review_requested, user: john_doe, project: project, target: mentioned_mr, author: author)
+        review = Review.new(merge_request: mentioned_mr)
+        service.new_review(review, john_doe)
+
+        expect(first_todo.reload).to be_done
+        expect(second_todo.reload).to be_done
+      end
+    end
   end
 
   describe 'Designs' do
