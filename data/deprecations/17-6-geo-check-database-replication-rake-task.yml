@@ -1,0 +1,9 @@
+- title: "Geo Check Database Replication Working Rake task"
+  removal_milestone: "18.0"
+  announcement_milestone: "17.6"
+  breaking_change: true
+  reporter: s_murray
+  stage: enablement
+  issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/495128
+  body: |
+    The `gitlab:geo:check_database_replication_working` rake task is not used and will be removed in GitLab 18.0.
