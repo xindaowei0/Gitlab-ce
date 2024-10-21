@@ -13,6 +13,10 @@ FactoryBot.define do
     expires_at { 5.days.from_now.to_datetime }
     deploy_token_type { DeployToken.deploy_token_types[:project_type] }
 
+    before(:create) do |record|
+      record.project_id ||= create(:project).id # rubocop:disable RSpec/FactoryBot/StrategyInCallback -- Does not use an ActiveRecord association
+    end
+
     trait :revoked do
       revoked { true }
     end
@@ -27,6 +31,10 @@ FactoryBot.define do
 
     trait :group do
       deploy_token_type { DeployToken.deploy_token_types[:group_type] }
+
+      before(:create) do |record|
+        record.group_id ||= create(:group).id # rubocop:disable RSpec/FactoryBot/StrategyInCallback -- Does not use an ActiveRecord association
+      end
     end
 
     trait :project do
