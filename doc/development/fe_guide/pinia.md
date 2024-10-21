@@ -81,6 +81,11 @@ Try to split all your migrations into two steps:
 1. Refactor just the Vuex API: Don't change the store structure, make sure it works in Pinia ([example](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/149489)).
 1. Refactor the structure: Split your store into multiple smaller, single purpose stores.
 
+### Codemods
+
+You can use Vuex-to-Pinia codemods to ease migration.
+Follow the guidance located in the `/tooling/codemods/vuex-to-pinia/README.md`.
+
 ### Migrating stores with nested modules
 
 It is not trivial to iteratively migrate stores with nested modules that have dependencies between them.

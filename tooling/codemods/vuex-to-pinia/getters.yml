@@ -1,0 +1,36 @@
+id: arrow-statement-to-function
+language: JavaScript
+rule:
+  pattern: export const $GETTER = ($$$) => $BODY
+constraints: { BODY: { kind: statement_block } }
+fix: export function $GETTER() $BODY
+
+---
+
+id: arrow-call-expression-to-function
+language: JavaScript
+rule:
+  pattern: export const $GETTER = ($$$) => $BODY
+constraints:
+  BODY:
+    any:
+      - kind: call_expression
+      - kind: binary_expression
+      - kind: member_expression
+      - kind: arrow_function
+fix: |-
+  export function $GETTER() {
+    return $BODY
+  }
+
+---
+
+id: strip-first-argument
+language: JavaScript
+rule:
+  any:
+    - pattern: export function $GETTER ($$$) { $$$BODY }
+fix: |-
+  export function $GETTER() {
+    $$$BODY
+  }
