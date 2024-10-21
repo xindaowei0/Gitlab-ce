@@ -29736,6 +29736,8 @@ CREATE INDEX index_member_roles_on_namespace_id ON member_roles USING btree (nam
 
 CREATE UNIQUE INDEX index_member_roles_on_namespace_id_name_unique ON member_roles USING btree (namespace_id, name) WHERE (namespace_id IS NOT NULL);
 
+CREATE INDEX index_member_roles_on_namespace_id_occupies_seat ON member_roles USING btree (namespace_id, occupies_seat);
+
 CREATE INDEX index_member_roles_on_occupies_seat ON member_roles USING btree (occupies_seat);
 
 CREATE INDEX index_member_roles_on_permissions ON member_roles USING gin (permissions);
