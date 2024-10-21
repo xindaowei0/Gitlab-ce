@@ -10578,6 +10578,12 @@ msgstr ""
 msgid "CICD|Allow Git push requests to the repository"
 msgstr ""
 
+msgid "CICD|Authentication events from the last 30 days. %{linkStart}Learn more.%{linkEnd}"
+msgstr ""
+
+msgid "CICD|Authentication log"
+msgstr ""
+
 msgid "CICD|Authorized groups and projects"
 msgstr ""
 
@@ -10660,6 +10666,9 @@ msgid "CICD|The Auto DevOps pipeline runs if no alternative CI configuration fil
 msgstr ""
 
 msgid "CICD|There are several CI/CD limits in place."
+msgstr ""
+
+msgid "CICD|There was a problem fetching authentication logs."
 msgstr ""
 
 msgid "CICD|Unprotected branches will not have access to the cache from protected branches."
@@ -13734,9 +13743,6 @@ msgid "CommandPalette|Project files"
 msgstr ""
 
 msgid "CommandPalette|Settings"
-msgstr ""
-
-msgid "CommandPalette|Type %{commandHandle} for command, %{userHandle} for user, %{projectHandle} for project, %{pathHandle} for project file, or perform generic search..."
 msgstr ""
 
 msgid "CommandPalette|command"
@@ -25502,6 +25508,9 @@ msgid "GlobalSearch|Type for new suggestions to appear below."
 msgstr ""
 
 msgid "GlobalSearch|Type to filter labels."
+msgstr ""
+
+msgid "GlobalSearch|Type to search..."
 msgstr ""
 
 msgid "GlobalSearch|Users"
