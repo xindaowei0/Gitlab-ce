@@ -110,6 +110,11 @@ class Issue < ApplicationRecord
   has_one :sentry_issue
   has_one :alert_management_alert, class_name: 'AlertManagement::Alert'
   has_one :incident_management_issuable_escalation_status, class_name: 'IncidentManagement::IssuableEscalationStatus'
+  has_one :dates_source,
+    class_name: 'WorkItems::DatesSource',
+    inverse_of: :work_item,
+    autosave: true
+
   has_many :alert_management_alerts, class_name: 'AlertManagement::Alert', inverse_of: :issue, validate: false
   has_many :issue_customer_relations_contacts, class_name: 'CustomerRelations::IssueContact', inverse_of: :issue
   has_many :customer_relations_contacts, through: :issue_customer_relations_contacts, source: :contact, class_name: 'CustomerRelations::Contact', inverse_of: :issues
@@ -253,7 +258,7 @@ class Issue < ApplicationRecord
 
   scope :with_work_item_type, -> { joins(:work_item_type) }
 
-  before_validation :ensure_namespace_id, :ensure_work_item_type
+  before_validation :ensure_namespace_id, :ensure_work_item_type, :ensure_dates_source
 
   after_save :ensure_metrics!, unless: :skip_metrics?
   after_commit :expire_etag_cache, unless: :importing?
@@ -330,6 +335,14 @@ class Issue < ApplicationRecord
 
   def self.participant_includes
     [:assignees] + super
+  end
+
+  def due_date
+    dates_source&.due_date || read_attribute(:due_date)
+  end
+
+  def start_date
+    dates_source&.start_date || read_attribute(:start_date)
   end
 
   def next_object_by_relative_position(ignoring: nil, order: :asc)
@@ -903,6 +916,12 @@ class Issue < ApplicationRecord
 
   def validate_due_date?
     true
+  end
+
+  def ensure_dates_source
+    return if dates_source.present?
+
+    build_dates_source(start_date: start_date, due_date: due_date)
   end
 end
 
