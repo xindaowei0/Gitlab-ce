@@ -13736,9 +13736,6 @@ msgstr ""
 msgid "CommandPalette|Settings"
 msgstr ""
 
-msgid "CommandPalette|Type %{commandHandle} for command, %{userHandle} for user, %{projectHandle} for project, %{pathHandle} for project file, or perform generic search..."
-msgstr ""
-
 msgid "CommandPalette|command"
 msgstr ""
 
@@ -25504,6 +25501,9 @@ msgstr ""
 msgid "GlobalSearch|Type to filter labels."
 msgstr ""
 
+msgid "GlobalSearch|Type to search..."
+msgstr ""
+
 msgid "GlobalSearch|Users"
 msgstr ""
 
@@ -31610,9 +31610,6 @@ msgid "LDAP uid:"
 msgstr ""
 
 msgid "LDAP|(Inactive because syncing with an LDAP user filter is not included in the current license)"
-msgstr ""
-
-msgid "LDAP|Active synchronizations"
 msgstr ""
 
 msgid "LDAP|Active synchronizations (%{count})"
