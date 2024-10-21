@@ -29460,9 +29460,6 @@ msgstr ""
 msgid "Introducing Your DevOps Reports"
 msgstr ""
 
-msgid "Introducing: Summarize code changes"
-msgstr ""
-
 msgid "Invalid 'schemaVersion' '%{schema_version}'"
 msgstr ""
 
@@ -49672,6 +49669,9 @@ msgstr ""
 msgid "SecurityOrchestration|Policy exceeds the maximum of %{limit} actions"
 msgstr ""
 
+msgid "SecurityOrchestration|Policy has reached the maximum of %{actionsCount} %{actions}"
+msgstr ""
+
 msgid "SecurityOrchestration|Policy is invalid"
 msgstr ""
 
@@ -50575,9 +50575,6 @@ msgid "SecurityTxt|Content for security.txt"
 msgstr ""
 
 msgid "SecurityTxt|When present, this will be publicly available at %{codeOpen}https://gitlab.example.com/.well-known/security.txt%{codeClose}. Maximum 2048 characters."
-msgstr ""
-
-msgid "See an AI-generated summary of your code changes."
 msgstr ""
 
 msgid "See example DevOps Score page in our documentation."
@@ -64131,6 +64128,11 @@ msgstr[1] ""
 
 msgid "access:"
 msgstr ""
+
+msgid "action"
+msgid_plural "actions"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "active project"
 msgstr ""
