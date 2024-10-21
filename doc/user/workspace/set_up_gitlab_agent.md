@@ -5,10 +5,10 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 description: "Set up the GitLab agent to create and manage workspaces in a project."
 ---
 
-# Tutorial: Set up the GitLab agent for workspaces
+# Tutorial: Set up the GitLab agent
 
-This tutorial shows you how to set up the GitLab agent
-so users can create and manage workspaces in a project.
+This tutorial shows you how to set up the GitLab agent so users
+can create and manage workspaces in a project.
 For this tutorial, the following hierarchy is used:
 
 ```mermaid
@@ -31,7 +31,7 @@ graph TD;
     class workspaceProject active;
 ```
 
-To set up the GitLab agent for workspaces, you're going to:
+To set up the GitLab agent, you're going to:
 
 1. [Configure the `remote_development` module in the agent project](#configure-the-remote_development-module-in-the-agent-project).
 1. [Allow the GitLab agent in a group](#allow-the-gitlab-agent-in-a-group).
@@ -39,8 +39,7 @@ To set up the GitLab agent for workspaces, you're going to:
 
 ## Prerequisites
 
-- You must install the GitLab agent.
-  For more information, see [set up workspace infrastructure](configuration.md#set-up-workspace-infrastructure).
+- You must [set up workspace infrastructure](configuration.md#set-up-workspace-infrastructure).
 - You must have administrator access to the instance or the Owner role for the group.
 
 ## Configure the `remote_development` module in the agent project

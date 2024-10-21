@@ -166,7 +166,7 @@ docker exec -it <ai-gateway-container> sh
 curl '<your-aigateway-endpoint>/monitoring/healthz'
 ```
 
-If the response is not `200`, this means that AI Gateway is not installed correctly. To resolve, follow the [documentation on how to install AI Gateway](install_infrastructure.md).
+If the response is not `200`, this means that AI Gateway is not installed correctly. To resolve, follow the [documentation on how to install AI Gateway](../../install/install_ai_gateway.md).
 
 ## Check that AI Gateway environmental variables are set up correctly
 
@@ -216,3 +216,114 @@ To resolve this:
 ```shell
 docker run --network host -e AIGW_GITLAB_URL=<your-gitlab-endpoint> -e AIGW_FASTAPI__METRICS_PORT=8083 <image>
 ```
+
+## vLLM 404 Error
+
+If you encounter a **404 error** while using vLLM, follow these steps to resolve the issue:
+
+1. **Specify the Model Name**
+   When running the vLLM command, ensure you specify the `--served-model-name`. Here’s an example command:
+
+   ```shell
+   vllm serve "mistralai/Mistral-7B-Instruct-v0.3" --port <port> --max-model-len 17776 --served-model-name mistral --chat-template chat_template.jinja
+   ```
+
+1. **Create the Chat Template**
+   Create a file named `chat_template.jinja` with the following content:
+
+   ```jinja
+   {%- for message in messages %}
+     {%- if message["role"] == "user" %}
+       {{- "[INST] " + message["content"] + "[/INST]" }}
+     {%- elif message["role"] == "assistant" %}
+       {{- message["content"] }}
+     {%- elif message["role"] == "system" %}
+       {{- bos_token }}{{- message["content"] }}
+     {%- endif %}
+   {%- endfor %}
+   ```
+
+1. **Check the Server URL**
+   Make sure the URL to the vLLM server in the GitLab UI includes the `/v1` suffix. The correct format is:
+
+   ```shell
+   http(s)://<your-host>:<your-port>/v1
+   ```
+
+## Code Suggestions Access Error
+
+If you are experiencing issues accessing **Code Suggestions** after setup, try the following steps:
+
+1. **Verify License Parameters**
+   In the Rails console, check the license parameters:
+
+   ```shell
+   sudo gitlab-rails console
+   user = User.find(id) # Replace id with the user provisioned with GitLab Duo Enterprise seat
+   Ability.allowed?(user, :access_code_suggestions) # Must return true
+   ```
+
+1. **Confirm Feature Availability**
+   Check if the necessary features are enabled:
+
+   ```shell
+   Feature.enabled?(:self_hosted_models_beta_ended) # Should be false
+   ::Ai::FeatureSetting.code_suggestions_self_hosted? # Should be true
+   ```
+
+1. **Disable Features if Necessary**
+   If any feature is enabled unexpectedly, disable it:
+
+   ```ruby
+   Feature.disable(:self_hosted_models_beta_ended)
+   ```
+
+## Verifying GitLab Setup
+
+To verify your GitLab self-managed setup, run the following command:
+
+```shell
+gitlab-rake gitlab:duo:verify_self_hosted_setup
+```
+
+## No Logs Generated in AI Gateway Server
+
+If no logs are generated in the **AI Gateway server**, follow these steps to troubleshoot:
+
+1. **Enable Expanded AI Logging**
+   Ensure the `expanded_ai_logging` feature flag is enabled:
+
+   ```ruby
+   Feature.enable(:expanded_ai_logging)
+   ```
+
+1. **Check GitLab Rails Logs**
+   Run the following commands to view logs for any errors:
+
+   ```shell
+   sudo gitlab-ctl tail
+   sudo gitlab-ctl tail sidekiq
+   ```
+
+1. **Search for Errors**
+   Look for keywords like "Error" or "Exception" in the logs to identify any underlying issues.
+
+## SSL Certificate Errors and Key Deserialization Issue in AI Gateway Container
+
+When attempting to initiate a Duo Chat inside the AI Gateway container, SSL certificate errors and key deserialization issues may occur.
+
+### Error Description
+
+The system encounters issues loading the PEM file, resulting in errors like:
+
+```plaintext
+JWKError: Could not deserialize key data. The data may be in an incorrect format, the provided password may be incorrect, or it may be encrypted with an unsupported algorithm.
+```
+
+### Resolution
+
+To resolve the SSL certificate error:
+
+- Set the appropriate certificate bundle path in the Docker container using the following environment variables:
+  - `SSL_CERT_FILE=/path/to/ca-bundle.pem`
+  - `REQUESTS_CA_BUNDLE=/path/to/ca-bundle.pem`

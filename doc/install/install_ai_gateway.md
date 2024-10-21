@@ -46,6 +46,26 @@ docker run -p 5052:5052 \
 From the container host, accessing `http://localhost:5052/docs`
 should open the AI Gateway API documentation.
 
+Ensure that port **5052** is forwarded to the container from the host and is included in the `AI_GATEWAY_URL` environment variable.
+
+If you encounter issues loading the PEM file, resulting in errors like **JWKError**, you may need to resolve an SSL certificate error. To fix this, follow these steps:
+
+1. Set the appropriate certificate bundle path in the Docker container by using the following environment variables:
+   - `SSL_CERT_FILE=/path/to/ca-bundle.pem`
+   - `REQUESTS_CA_BUNDLE=/path/to/ca-bundle.pem`
+
+Replace `/path/to/ca-bundle.pem` with the actual path to your certificate bundle.
+
+#### Additional Configuration
+
+If you encounter authentication issues during health checks, you can bypass the auth temporarily by setting the following environment variable:
+
+```shell
+-e AIGW_AUTH__BYPASS_EXTERNAL=true
+```
+
+This can be helpful for troubleshooting purposes, but it is recommended to disable this after fixing the issues.
+
 ### Install by using the AI Gateway Helm chart
 
 Prerequisites:
@@ -111,6 +131,10 @@ https://gitlab.com/api/v4/projects/gitlab-org%2fcharts%2fai-gateway-helm-chart/p
 This step can take will take a few seconds in order for all resources to be allocated
 and the AI Gateway to start.
 
+You may need to set up your own **Ingress Controller** for the AI Gateway if your existing `nginx` Ingress controller does not serve services in a different namespace. Ensure the correct Ingress setup for multi-namespace deployments.
+
+For versions of the `ai-gateway` Helm chart, use `helm search repo ai-gateway --versions` to find the appropriate chart version.
+
 Wait for your pods to get up and running:
 
 ```shell
@@ -147,3 +171,15 @@ To upgrade the AI Gateway, download the newest Docker image tag.
 
 For information on alternative ways to install the AI Gateway, see
 [issue 463773](https://gitlab.com/gitlab-org/gitlab/-/issues/463773).
+
+## Health Check and Debugging
+
+To debug issues with your self-hosted Duo installation, run the following command:
+
+```shell
+sudo gitlab-rake gitlab:duo:verify_self_hosted_setup
+```
+
+Ensure that the environment variable `AI_GATEWAY_URL` is correctly set, and that Duo access has been explicitly enabled for the root user via `/admin/code_suggestions`. If access issues persist, check that authentication is correctly configured, and that the health check passes.
+
+In case of persistent issues, the error message may suggest bypassing authentication with `AIGW_AUTH__BYPASS_EXTERNAL=true`, but only do this for troubleshooting.
