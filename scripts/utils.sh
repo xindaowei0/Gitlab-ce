@@ -142,8 +142,13 @@ function assets_compile_script() {
 
 function setup_database_yml() {
   if [ "$DECOMPOSED_DB" == "true" ]; then
-    echo "Using decomposed database config (config/database.yml.decomposed-postgresql)"
-    cp config/database.yml.decomposed-postgresql config/database.yml
+    if [ "$DECOMPOSED_DB" == "true" ]; then
+      echo "Using SEC decomposed database config (config/database.yml.decomposed-sec-postgresql)"
+      cp config/database.yml.decomposed-sec-postgresql config/database.yml
+    else
+      echo "Using decomposed database config (config/database.yml.decomposed-postgresql)"
+      cp config/database.yml.decomposed-postgresql config/database.yml
+    fi
   else
     echo "Using two connections, single database config (config/database.yml.postgresql)"
     cp config/database.yml.postgresql config/database.yml
@@ -152,6 +157,12 @@ function setup_database_yml() {
       echo "Disabling ci connection in config/database.yml"
       sed -i "/ci:$/, /geo:$/ {s|^|#|;s|#  geo:|  geo:|;}" config/database.yml
     fi
+
+    # Don't know if we need this.
+    # if [ "$SEC_CONNECTION_DB" != "true" ]; then
+    #   echo "Disabling sec connection in config/database.yml"
+    #   sed -i "/sec:$/, /geo:$/ {s|^|#|;s|#  geo:|  geo:|;}" config/database.yml
+    # fi    
   fi
 
   # Set up Geo database if the job name matches `rspec-ee` or `geo`.
