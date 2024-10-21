@@ -268,7 +268,13 @@ RSpec.describe 'GraphQL', feature_category: :shared do
             .to increment(:user_authenticated_counter)
             .and increment(:user_session_override_counter)
             .and increment(:user_sessionless_authentication_counter)
-            .and increment(:user_csrf_token_invalid_counter) # TODO: is that expected?
+
+          ##
+          # TODO: protect_from_forgery hooks are being called before we sign in a sessionless user, hence this actually
+          # incrementrs the counter with `user: :unauthenticated` label.
+          #
+          expect(metrics.user_csrf_token_invalid_counter)
+            .to receive(:increment).with(user: :sessionless)
         end
 
         post_graphql(query, headers: { 'PRIVATE-TOKEN' => token.token })

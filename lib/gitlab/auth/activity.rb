@@ -63,10 +63,27 @@ module Gitlab
       end
 
       def user_csrf_token_mismatch!
-        label = @opts[:controller].class.name
-        label = 'other' unless label == 'GraphqlController'
+        controller = @opts[:controller]
+        controller_label = controller.class.name
+        controller_label = 'other' unless controller_label == 'GraphqlController'
 
-        self.class.user_csrf_token_invalid_counter.increment(controller: label)
+        binding.pry
+
+        user_auth_type_label = controller.then do
+          case
+          when controller.sessionless_user?
+            :sessionless
+          when controller.user_signed_in?
+            :signed_in
+          when !controller.user_signed_in?
+            :unauthenticated
+          else
+            :unknown
+          end
+        end
+
+        self.class.user_csrf_token_invalid_counter
+          .increment(controller: controller_label, user: user_auth_type_label)
       end
 
       def self.each_counter
