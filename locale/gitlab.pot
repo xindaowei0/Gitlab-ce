@@ -3855,6 +3855,9 @@ msgstr ""
 msgid "AdminSelfHostedModels|API token (if needed)"
 msgstr ""
 
+msgid "AdminSelfHostedModels|Accept GitLab Testing Agreement"
+msgstr ""
+
 msgid "AdminSelfHostedModels|Add a new AI model that can be used for GitLab Duo features."
 msgstr ""
 
@@ -3882,13 +3885,10 @@ msgstr ""
 msgid "AdminSelfHostedModels|An error occurred while updating the sefl-hosted model, please try again."
 msgstr ""
 
-msgid "AdminSelfHostedModels|By enabling self-hosted models, you accept the %{link_start}GitLab Testing Agreement%{link_end}."
-msgstr ""
-
 msgid "AdminSelfHostedModels|Configure AI Features"
 msgstr ""
 
-msgid "AdminSelfHostedModels|Configure GitLab Duo by adding and managing your own self-hosted models."
+msgid "AdminSelfHostedModels|Configure GitLab Duo by adding and managing your own %{link_start}self-hosted models%{link_end}."
 msgstr ""
 
 msgid "AdminSelfHostedModels|Create model"
@@ -3910,9 +3910,6 @@ msgid "AdminSelfHostedModels|Edit self-hosted model"
 msgstr ""
 
 msgid "AdminSelfHostedModels|Edit the AI model that can be used for GitLab Duo features."
-msgstr ""
-
-msgid "AdminSelfHostedModels|Enable self-hosted models"
 msgstr ""
 
 msgid "AdminSelfHostedModels|Endpoint"
@@ -4000,6 +3997,9 @@ msgid "AdminSelfHostedModels|There was an error saving the self-hosted model. Pl
 msgstr ""
 
 msgid "AdminSelfHostedModels|This self-hosted model cannot be deleted"
+msgstr ""
+
+msgid "AdminSelfHostedModels|To get started, you must first accept the %{link_start}GitLab Testing Agreement%{link_end}."
 msgstr ""
 
 msgid "AdminSelfHostedModels|To remove %{boldStart}%{modelName}%{boldEnd}, you must first remove it from the following AI Feature(s):"
