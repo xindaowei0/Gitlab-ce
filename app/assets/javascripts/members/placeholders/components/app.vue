@@ -8,6 +8,8 @@ import {
   GlButton,
   GlModalDirective,
   GlFilteredSearchToken,
+  GlDisclosureDropdown,
+  GlDisclosureDropdownItem,
 } from '@gitlab/ui';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { s__, __, sprintf } from '~/locale';
@@ -34,8 +36,10 @@ import {
 } from '~/vue_shared/components/filtered_search_bar/constants';
 import PlaceholdersTable from './placeholders_table.vue';
 import CsvUploadModal from './csv_upload_modal.vue';
+import KeepAllPlaceholdersModal from './keep_all_placeholders_modal.vue';
 
 const UPLOAD_CSV_PLACEHOLDERS_MODAL_ID = 'upload-placeholders-csv-modal';
+const KEEP_ALL_PLACEHOLDERS_MODAL_ID = 'keep-all-placeholders-modal';
 
 export default {
   name: 'PlaceholdersTabApp',
@@ -44,9 +48,12 @@ export default {
     GlTab,
     GlTabs,
     GlButton,
+    GlDisclosureDropdown,
+    GlDisclosureDropdownItem,
     FilteredSearchBar,
     PlaceholdersTable,
     CsvUploadModal,
+    KeepAllPlaceholdersModal,
   },
   directives: {
     GlModal: GlModalDirective,
@@ -245,6 +252,7 @@ export default {
     },
   },
   uploadCsvModalId: UPLOAD_CSV_PLACEHOLDERS_MODAL_ID,
+  keepAllPlaceholdersModalId: KEEP_ALL_PLACEHOLDERS_MODAL_ID,
   PLACEHOLDER_USER_REASSIGNED_STATUS_OPTIONS,
 };
 </script>
@@ -317,16 +325,35 @@ export default {
       </gl-tab>
 
       <template #tabs-end>
-        <div v-if="isCsvReassignmentEnabled" class="gl-ml-auto">
-          <gl-button
+        <div class="gl-ml-auto gl-flex">
+          <template v-if="isCsvReassignmentEnabled">
+            <gl-button
+              v-gl-modal="$options.uploadCsvModalId"
+              variant="link"
+              icon="media"
+              data-testid="reassign-csv-button"
+            >
+              {{ s__('UserMapping|Reassign with CSV file') }}
+            </gl-button>
+            <csv-upload-modal :modal-id="$options.uploadCsvModalId" />
+          </template>
+          <gl-disclosure-dropdown
             v-gl-modal="$options.uploadCsvModalId"
-            variant="link"
-            icon="media"
-            data-testid="reassign-csv-button"
+            icon="ellipsis_v"
+            placement="bottom-end"
+            category="tertiary"
+            no-caret
+            block
+            :auto-close="false"
+            class="gl-ml-2"
           >
-            {{ s__('UserMapping|Reassign with CSV file') }}
-          </gl-button>
-          <csv-upload-modal :modal-id="$options.uploadCsvModalId" />
+            <gl-disclosure-dropdown-item v-gl-modal="$options.keepAllPlaceholdersModalId">
+              <template #list-item>
+                {{ s__('UserMapping|Keep all as placeholder') }}
+              </template>
+            </gl-disclosure-dropdown-item>
+          </gl-disclosure-dropdown>
+          <keep-all-placeholders-modal :modal-id="$options.keepAllPlaceholdersModalId" />
         </div>
       </template>
     </gl-tabs>

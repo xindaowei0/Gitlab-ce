@@ -1,0 +1,10 @@
+#import "../fragments/import_source_user.fragment.graphql"
+
+mutation keepAllAsPlaceholder($id: ImportSourceUserID!) {
+  importSourceUserKeepAllAsPlaceholder(input: { id: $id }) {
+    errors
+    importSourceUser {
+      ...ImportSourceUser
+    }
+  }
+}
