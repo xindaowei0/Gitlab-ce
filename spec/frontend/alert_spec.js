@@ -359,6 +359,25 @@ describe('Flash', () => {
           expect(messageLinks).toHaveLength(0);
         });
       });
+
+      describe('when rendered as HTML', () => {
+        const findMessageHTML = () => document.querySelector('.gl-alert-body div').innerHTML;
+
+        it('renders the given message as HTML', () => {
+          alert = createAlert({
+            message: '<strong>strong message</strong>',
+            renderMessageHTML: true,
+          });
+
+          expect(findMessageHTML()).toBe('<strong>strong message</strong>');
+        });
+
+        it('does not render malicious HTML', () => {
+          alert = createAlert({ message: '<script>alert("a");</script>', renderMessageHTML: true });
+
+          expect(findMessageHTML()).toBe('');
+        });
+      });
     });
   });
 });
