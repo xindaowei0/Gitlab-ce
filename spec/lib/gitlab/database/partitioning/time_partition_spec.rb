@@ -44,34 +44,52 @@ RSpec.describe Gitlab::Database::Partitioning::TimePartition, feature_category: 
   end
 
   describe '#partition_name' do
-    subject { described_class.new(table, from, to, partition_name: partition_name).partition_name }
+    subject(:partition_name) { described_class.new(table, from, to, partition_name: name).partition_name }
 
     let(:table) { 'foo' }
     let(:from) { '2020-04-01 00:00:00' }
     let(:to) { '2020-05-01 00:00:00' }
-    let(:partition_name) { nil }
+    let(:name) { nil }
 
     it 'uses table as prefix' do
-      expect(subject).to start_with(table)
+      expect(partition_name).to start_with(table)
     end
 
     it 'uses Year-Month (from) as suffix' do
-      expect(subject).to end_with("_202004")
+      expect(partition_name).to end_with("_202004")
     end
 
     context 'without from date' do
       let(:from) { nil }
 
       it 'uses 000000 as suffix for first partition' do
-        expect(subject).to end_with("_000000")
+        expect(partition_name).to end_with("_000000")
       end
     end
 
     context 'with partition name explicitly given' do
-      let(:partition_name) { "foo_bar" }
+      let(:name) { "foo_bar" }
 
       it 'uses given partition name' do
-        expect(subject).to eq(partition_name)
+        expect(partition_name).to eq(name)
+      end
+    end
+
+    context 'when from and to date is less than a day' do
+      let(:from) { '2020-04-01 00:00:00' }
+      let(:to) { '2020-04-01 23:59:59' }
+
+      it 'uses Year-Month-Day (from) as suffix' do
+        expect(partition_name).to end_with("_20200401")
+      end
+    end
+
+    context 'when from and to date is less than a week' do
+      let(:from) { '2020-04-01 00:00:00' }
+      let(:to) { '2020-04-07 00:00:00' }
+
+      it 'uses Year-W-week_number (from) as suffix' do
+        expect(partition_name).to end_with("_2020_w14")
       end
     end
   end

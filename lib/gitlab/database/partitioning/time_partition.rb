@@ -31,7 +31,15 @@ module Gitlab
         def partition_name
           return @partition_name if @partition_name
 
-          suffix = from&.strftime('%Y%m') || '000000'
+          suffix = if monthly?
+                     from.strftime('%Y%m')
+                   elsif weekly?
+                     from.strftime('%Y_w%V')
+                   elsif daily?
+                     from.strftime('%Y%m%d')
+                   else
+                     '000000'
+                   end
 
           "#{table}_#{suffix}"
         end
@@ -74,6 +82,24 @@ module Gitlab
         end
 
         private
+
+        def daily?
+          range_size == 1
+        end
+
+        def weekly?
+          range_size == 7
+        end
+
+        def monthly?
+          (28..32).cover?(range_size)
+        end
+
+        def range_size
+          return 0 unless from
+
+          (from..to).count
+        end
 
         def date_or_nil(obj)
           return unless obj
