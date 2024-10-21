@@ -233,9 +233,13 @@ export default {
       const node = el.nodeType === Node.TEXT_NODE ? el.parentNode : el;
       return node.closest('.js-noteable-discussion');
     },
-    async quoteReply() {
+    async quoteReply(event) {
       const discussionEl = this.getDiscussionInSelection();
       const text = await CopyAsGFM.selectionToGfm();
+
+      // Prevent 'r' being written.
+      event.preventDefault();
+
       if (!discussionEl) {
         this.replyInMainEditor(text);
       } else {
