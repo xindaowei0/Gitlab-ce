@@ -1,10 +1,14 @@
 import { getByRole } from '@testing-library/dom';
+import Vue from 'vue';
 import { mount } from '@vue/test-utils';
 import { mockTracking, unmockTracking } from 'helpers/tracking_helper';
-import PipelineConfigReferenceCard from '~/ci/pipeline_editor/components/drawer/cards/pipeline_config_reference_card.vue';
+import PipelineConfigReferenceSection from '~/ci/pipeline_editor/components/drawer/sections/pipeline_config_reference_section.vue';
 import { pipelineEditorTrackingOptions } from '~/ci/pipeline_editor/constants';
+import SectionComponent from '~/ci/pipeline_editor/components/drawer/pipeline_editor_drawer_section.vue';
 
-describe('Pipeline config reference card', () => {
+Vue.config.ignoredElements = ['gl-emoji'];
+
+describe('Pipeline config reference section', () => {
   let wrapper;
   let trackingSpy;
 
@@ -16,7 +20,7 @@ describe('Pipeline config reference card', () => {
   };
 
   const createComponent = () => {
-    wrapper = mount(PipelineConfigReferenceCard, {
+    wrapper = mount(PipelineConfigReferenceSection, {
       provide: {
         ...defaultProvide,
       },
@@ -28,13 +32,18 @@ describe('Pipeline config reference card', () => {
   const findCiIntroLink = () => getLinkByName(/GitLab CI\/CD concepts/i);
   const findNeedsLink = () => getLinkByName(/Needs keyword/i);
   const findYmlSyntaxLink = () => getLinkByName(/.gitlab-ci.yml syntax reference/i);
+  const findSectionComponent = () => wrapper.findComponent(SectionComponent);
 
   beforeEach(() => {
     createComponent();
   });
 
-  it('renders the title', () => {
-    expect(wrapper.text()).toContain(wrapper.vm.$options.i18n.title);
+  it('assigns the correct emoji and title', () => {
+    expect(findSectionComponent().exists()).toBe(true);
+    expect(findSectionComponent().props()).toMatchObject({
+      emoji: 'gear',
+      title: 'Pipeline configuration reference',
+    });
   });
 
   it('renders the content', () => {
