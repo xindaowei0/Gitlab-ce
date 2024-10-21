@@ -1432,6 +1432,32 @@ production: &base
   openbao:
     proxy_address: http://127.0.0.1:8100
 
+  cloud_connector:
+    test: 123
+    jwt_certificate: |
+      -----BEGIN CERTIFICATE-----
+      MIIDojCCAoqgAwIBAgIURYaGDPPe7aSY2zXHPwEcmyP/cdkwDQYJKoZIhvcNAQEL
+      BQAwbzELMAkGA1UEBhMCVVMxFTATBgNVBAcMDERlZmF1bHQgQ2l0eTEUMBIGA1UE
+      CgwLR2l0TGFiIEluYy4xGDAWBgNVBAsMD0Nsb3VkIENvbm5lY3RvcjEZMBcGA1UE
+      AwwQY2xvdWQuZ2l0bGFiLmNvbTAeFw0yNDEwMTcxMzA0MTdaFw0yNDExMTYxMzA0
+      MTdaMGMxCzAJBgNVBAYTAlVTMQ8wDQYDVQQHDAZSZW1vdGUxFDASBgNVBAoMC0dp
+      dExhYiBJbmMuMRgwFgYDVQQLDA9DbG91ZCBDb25uZWN0b3IxEzARBgNVBAMMCmdp
+      dGxhYi5jb20wggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQCshYYACJL5
+      t69BieWRktcjhlycTfIWHRlLVrcCIstE+Na655EmR1/LkGsLOkshprKZiKnZ7sqC
+      VJsuw5zjqVuDiJraKoD+Xtu01440/m7lvK0f40lvvVURdogMiUynXgcriOhyvRDm
+      I3Z9d1hSjJmJmUNm96sEc6Ds/t4MWf6mvKoNLwQFRLqIs+EQSZdnwkHl4ke8ffUE
+      yldtF6TuV6EomZjxGrxB5T4kLvc0e0+uJpOjPqWUQqe9QdG1QBrE0yuAzKtL42t1
+      gvfBi4bxzJUPm1Os1Gc2nz09pzA5KZiC8+IeGitoEZWiZAKqlc3MUpRwPkdITvHC
+      70BvDtvkgKaJAgMBAAGjQjBAMB0GA1UdDgQWBBRidA3excBSL+vFkg7sytc64kgM
+      3zAfBgNVHSMEGDAWgBTRTi0xz1NCqiRUlAjpAWpwWBO6AjANBgkqhkiG9w0BAQsF
+      AAOCAQEAdbjp4Ilpky163i700Nst2GtJs49m+9oJFY5YOWivz0xffBWMQ1QccaGQ
+      9L4gSxPaU6oB9ov9kscwxExBmRz52CU2pDyNiQYZouyq6kcbuFk4YugxSWC9/kAl
+      LZM8MOefsxxXcuZXhdr7FS+a3Y7+WMPFKcXk2yZTJA6OvoBRSFD+Zw15xQifVw9+
+      XSrMDfZjmJK42/Sg2q3+9Ex39VX0+oW7XoOiL9FSk7FY2Psh/qiF8/COxVaSAhTk
+      omqV74ObVqyoclIz/eaZj1e/RKyQtA6FrA7OGHxZ57Oe7qsrIP1bv2bZKY6b0L+L
+      vLUYOk+sNZbKA7MZzQEtNHh4HxRyLQ==
+      -----END CERTIFICATE-----
+
 development:
   <<: *base
 
