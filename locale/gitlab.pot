@@ -5851,6 +5851,9 @@ msgstr ""
 msgid "AmbiguousRef|Which reference would you like to view?"
 msgstr ""
 
+msgid "Amount of times to retry Elasticsearch requests. Only recommened when multiple Elasticsearch hosts are configured."
+msgstr ""
+
 msgid "An %{link_start}alert%{link_end} with the same fingerprint is already open. To change the status of this alert, resolve the linked alert."
 msgstr ""
 
@@ -16153,10 +16156,7 @@ msgstr ""
 msgid "Couldn't find event type filters where audit event type(s): %{missing_filters}"
 msgstr ""
 
-msgid "Couldn't link %{issuable}. You must have at least the Reporter role in both projects."
-msgstr ""
-
-msgid "Couldn't link epics. You must have at least the Guest role in the epic's group."
+msgid "Couldn't link %{issuables}. You must have at least the Guest role in both %{issuable}'s %{projects_or_groups}."
 msgstr ""
 
 msgid "Couldn't link issues. You must have at least the Guest role in both projects."
@@ -46390,6 +46390,9 @@ msgstr ""
 msgid "Retry migration"
 msgstr ""
 
+msgid "Retry on failure"
+msgstr ""
+
 msgid "Retry verification"
 msgstr ""
 
@@ -56881,6 +56884,9 @@ msgid "To continue, you need to select the link in the confirmation email we sen
 msgstr ""
 
 msgid "To define internal users, first enable new users set to external"
+msgstr ""
+
+msgid "To disable, set this value to 0."
 msgstr ""
 
 msgid "To edit the pipeline configuration, you must go to the project or external site that hosts the file."
