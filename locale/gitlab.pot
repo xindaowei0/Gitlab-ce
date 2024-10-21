@@ -13736,9 +13736,6 @@ msgstr ""
 msgid "CommandPalette|Settings"
 msgstr ""
 
-msgid "CommandPalette|Type %{commandHandle} for command, %{userHandle} for user, %{projectHandle} for project, %{pathHandle} for project file, or perform generic search..."
-msgstr ""
-
 msgid "CommandPalette|command"
 msgstr ""
 
@@ -25502,6 +25499,9 @@ msgid "GlobalSearch|Type for new suggestions to appear below."
 msgstr ""
 
 msgid "GlobalSearch|Type to filter labels."
+msgstr ""
+
+msgid "GlobalSearch|Type to search..."
 msgstr ""
 
 msgid "GlobalSearch|Users"
@@ -57920,6 +57920,9 @@ msgstr ""
 msgid "Trials|Compare all plans"
 msgstr ""
 
+msgid "Trials|Create a new group and start your trial of Ultimate with GitLab Duo Enterprise."
+msgstr ""
+
 msgid "Trials|Create a new group to start your GitLab Ultimate trial."
 msgstr ""
 
@@ -57961,7 +57964,10 @@ msgstr ""
 msgid "Trial|Allowed characters: +, 0-9, -, and spaces."
 msgstr ""
 
-msgid "Trial|Apply your combined trial to an existing group"
+msgid "Trial|Apply your trial to a new group"
+msgstr ""
+
+msgid "Trial|Apply your trial to a new or existing group"
 msgstr ""
 
 msgid "Trial|By clicking \"%{buttonText}\" you accept the %{gitlabSubscriptionAgreement} and acknowledge the %{privacyStatement} and %{cookiePolicy}"
