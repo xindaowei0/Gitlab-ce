@@ -1731,9 +1731,9 @@
   variables:
     CREATE_TEST_FAILURE_ISSUES: "true"
     PROCESS_TEST_RESULTS: "true"
-    KNAPSACK_GENERATE_REPORT: "true"
+    KNAPSACK_GENERATE_REPORT: "false"
     QA_SAVE_TEST_METRICS: "true"
-    QA_RUN_IN_PARALLEL: "false" # disable single job parallelization due to incompatibility with knapsack and coverband
+    QA_RUN_IN_PARALLEL: "true"
 
 .qa:rules:e2e-schedule-blocking:
   rules:
@@ -1873,6 +1873,7 @@
         PROCESS_TEST_RESULTS: "true"
         CREATE_TEST_FAILURE_ISSUES: "true"
         QA_SAVE_TEST_METRICS: "true"
+        QA_RUN_IN_PARALLEL: "false"
 
 # These provide a manual way to trigger follow-up:e2e:test-on-omnibus-ee
 # It is fine if they're overlapping with the automatic ones.
