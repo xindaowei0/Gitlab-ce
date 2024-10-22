@@ -36,10 +36,7 @@ export default {
     SidebarPortalTarget,
     ScrollScrim,
     TrialWidget: () => import('ee_component/contextual_sidebar/components/trial_widget.vue'),
-    TrialStatusWidget: () =>
-      import('ee_component/contextual_sidebar/components/trial_status_widget.vue'),
-    TrialStatusPopover: () =>
-      import('ee_component/contextual_sidebar/components/trial_status_popover.vue'),
+    TrialStatus: () => import('jh_else_ce/super_sidebar/components/trial_status.vue'),
   },
   mixins: [Tracking.mixin()],
   i18n: {
@@ -226,12 +223,8 @@ export default {
         {{ $options.i18n.primaryNavigation }}
       </h2>
       <user-bar ref="userBar" :has-collapse-button="!showOverlay" :sidebar-data="sidebarData" />
-      <div v-if="showTrialStatusWidget" class="gl-p-2">
-        <trial-status-widget
-          class="super-sidebar-nav-item gl-relative gl-mb-1 gl-flex gl-items-center gl-rounded-base gl-p-3 gl-leading-normal !gl-text-default !gl-no-underline"
-        />
-        <trial-status-popover />
-      </div>
+      <!-- This component is extracted for JiHu to override the component on their side -->
+      <trial-status v-if="showTrialStatusWidget" />
       <div class="contextual-nav gl-flex gl-grow gl-flex-col gl-overflow-hidden">
         <div
           v-if="sidebarData.current_context_header"
