@@ -692,15 +692,10 @@ RSpec.describe GroupsController, :with_current_organization, factory_default: :k
         sign_in(user)
       end
 
-      it 'schedules a group destroy', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/469091' do
+      it 'schedules a group destroy and redirects to the root path' do
         Sidekiq::Testing.fake! do
           expect { delete :destroy, params: { id: group.to_param } }.to change(GroupDestroyWorker.jobs, :size).by(1)
         end
-      end
-
-      it 'redirects to the root path' do
-        delete :destroy, params: { id: group.to_param }
-
         expect(flash[:toast]).to eq(format(_("Group '%{group_name}' is being deleted."), group_name: group.full_name))
         expect(response).to redirect_to(root_path)
       end
