@@ -1,6 +1,7 @@
 ---
 hostname: gdk.test
 sshd:
+  enabled: true
   additional_config: 'AcceptEnv GIT_PROTOCOL'
 webpack:
   enabled: false
