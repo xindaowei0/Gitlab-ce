@@ -29,7 +29,7 @@ import {
   WIDGET_TYPE_DESCRIPTION,
   NEW_WORK_ITEM_GID,
   WIDGET_TYPE_LABELS,
-  WIDGET_TYPE_ROLLEDUP_DATES,
+  WIDGET_TYPE_START_AND_DUE_DATE,
   WIDGET_TYPE_CRM_CONTACTS,
   WIDGET_TYPE_LINKED_ITEMS,
 } from '../constants';
@@ -290,20 +290,11 @@ export default {
       const descriptionWidget = findWidget(WIDGET_TYPE_DESCRIPTION, this.workItem);
       return descriptionWidget?.description || this.description;
     },
-    workItemRolledupDates() {
-      return findWidget(WIDGET_TYPE_ROLLEDUP_DATES, this.workItem);
+    workItemStartAndDueDate() {
+      return findWidget(WIDGET_TYPE_START_AND_DUE_DATE, this.workItem);
     },
-    workItemDueDateFixed() {
-      return this.workItemRolledupDates?.dueDateFixed;
-    },
-    workItemStartDateFixed() {
-      return this.workItemRolledupDates?.startDateFixed;
-    },
-    workItemDueDateIsFixed() {
-      return this.workItemRolledupDates?.dueDateIsFixed;
-    },
-    workItemStartDateIsFixed() {
-      return this.workItemRolledupDates?.startDateIsFixed;
+    canWorkItemRollUp() {
+      return this.workItemStartAndDueDate?.rollUp;
     },
     workItemId() {
       return this.workItem?.id;
@@ -406,12 +397,10 @@ export default {
         };
       }
 
-      if (this.isWidgetSupported(WIDGET_TYPE_ROLLEDUP_DATES)) {
-        workItemCreateInput.rolledupDatesWidget = {
-          dueDateIsFixed: this.workItemDueDateIsFixed,
-          startDateIsFixed: this.workItemStartDateIsFixed,
-          startDateFixed: this.workItemStartDateFixed,
-          dueDateFixed: this.workItemDueDateFixed,
+      if (this.isWidgetSupported(WIDGET_TYPE_START_AND_DUE_DATE)) {
+        workItemCreateInput.startAndDueDateWidget = {
+          isFixed: this.workItemStartAndDueDate.isFixed,
+          rollUp: this.canWorkItemRollUp,
         };
       }
 
@@ -588,18 +577,14 @@ export default {
                 @error="$emit('error', $event)"
               />
             </template>
-            <template v-if="workItemRolledupDates">
+            <template v-if="workItemStartAndDueDate">
               <work-item-rolledup-dates
                 class="work-item-attributes-item"
                 :can-update="canUpdate"
                 :full-path="fullPath"
-                :due-date-is-fixed="workItemRolledupDates.dueDateIsFixed"
-                :due-date-fixed="workItemRolledupDates.dueDateFixed"
-                :due-date-inherited="workItemRolledupDates.dueDate"
-                :start-date-is-fixed="workItemRolledupDates.startDateIsFixed"
-                :start-date-fixed="workItemRolledupDates.startDateFixed"
-                :start-date-inherited="workItemRolledupDates.startDate"
-                :work-item-type="selectedWorkItemTypeName"
+                :start-date="workItemStartAndDueDate.startDate"
+                :due-date="workItemStartAndDueDate.dueDate"
+                :is-fixed="workItemStartAndDueDate.isFixed"
                 :work-item="workItem"
                 @error="$emit('error', $event)"
               />
