@@ -110,6 +110,12 @@ class Issue < ApplicationRecord
   has_one :sentry_issue
   has_one :alert_management_alert, class_name: 'AlertManagement::Alert'
   has_one :incident_management_issuable_escalation_status, class_name: 'IncidentManagement::IssuableEscalationStatus'
+
+  has_one :dates_source,
+    class_name: 'WorkItems::DatesSource',
+    inverse_of: :work_item,
+    autosave: true
+
   has_many :alert_management_alerts, class_name: 'AlertManagement::Alert', inverse_of: :issue, validate: false
   has_many :issue_customer_relations_contacts, class_name: 'CustomerRelations::IssueContact', inverse_of: :issue
   has_many :customer_relations_contacts, through: :issue_customer_relations_contacts, source: :contact, class_name: 'CustomerRelations::Contact', inverse_of: :issues
@@ -144,12 +150,51 @@ class Issue < ApplicationRecord
 
   scope :non_archived, -> { left_joins(:project).where(project_id: nil).or(where(projects: { archived: false })) }
 
-  scope :with_due_date, -> { where.not(due_date: nil) }
-  scope :without_due_date, -> { where(due_date: nil) }
-  scope :due_before, ->(date) { where('issues.due_date < ?', date) }
-  scope :due_between, ->(from_date, to_date) { where('issues.due_date >= ?', from_date).where('issues.due_date <= ?', to_date) }
-  scope :due_today, -> { where(due_date: Date.current) }
-  scope :due_tomorrow, -> { where(due_date: Date.tomorrow) }
+  scope :due_today, -> do
+    value = Date.current
+
+    joins(:dates_source)
+      .where(due_date: value)
+      .or(where(WorkItems::DatesSource.arel_table[:due_date].eq(value)))
+  end
+
+  scope :due_tomorrow, -> do
+    value = Date.tomorrow
+
+    joins(:dates_source)
+      .where(due_date: value)
+      .or(where(WorkItems::DatesSource.arel_table[:due_date].eq(value)))
+  end
+
+  scope :without_due_date, -> do
+    joins(:dates_source)
+      .where(due_date: nil)
+      .or(where(WorkItems::DatesSource.arel_table[:due_date].eq(nil)))
+  end
+
+  scope :with_due_date, -> do
+    joins(:dates_source)
+      .where.not(due_date: nil)
+      .or(where.not(WorkItems::DatesSource.arel_table[:due_date].eq(nil)))
+  end
+
+  scope :due_before, ->(date) do
+    joins(:dates_source)
+      .where(Issue.arel_table[:due_date].lt(date))
+      .or(where(WorkItems::DatesSource.arel_table[:due_date].lt(date)))
+  end
+
+  scope :due_after, ->(date) do
+    joins(:dates_source)
+      .where(Issue.arel_table[:due_date].gt(date))
+      .or(where(WorkItems::DatesSource.arel_table[:due_date].gt(date)))
+  end
+
+  scope :due_between, ->(from_date, to_date) do
+    joins(:dates_source)
+      .where(Issue.arel_table[:due_date].between(from_date..to_date))
+      .or(where(WorkItems::DatesSource.arel_table[:due_date].between(from_date..to_date)))
+  end
 
   scope :not_authored_by, ->(user) { where.not(author_id: user) }
 
@@ -330,6 +375,14 @@ class Issue < ApplicationRecord
 
   def self.participant_includes
     [:assignees] + super
+  end
+
+  def start_date=(value)
+    (dates_source || build_dates_source).start_date = value
+  end
+
+  def due_date=(value)
+    (dates_source || build_dates_source).due_date = value
   end
 
   def next_object_by_relative_position(ignoring: nil, order: :asc)

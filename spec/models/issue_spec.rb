@@ -36,6 +36,12 @@ RSpec.describe Issue, feature_category: :team_planning do
     it { is_expected.to have_many(:incident_management_timeline_events) }
     it { is_expected.to have_many(:assignment_events).class_name('ResourceEvents::IssueAssignmentEvent').inverse_of(:issue) }
 
+    it 'has one `dates_source`' do
+      is_expected.to have_one(:dates_source)
+        .class_name('WorkItems::DatesSource')
+        .inverse_of(:work_item)
+    end
+
     describe 'versions.most_recent' do
       it 'returns the most recent version' do
         issue = create(:issue, project: reusable_project)

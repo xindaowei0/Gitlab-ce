@@ -650,7 +650,10 @@ SET
   start_date = NEW.start_date,
   due_date = NEW.due_date
 WHERE
-  issues.id = NEW.issue_id;
+  issues.id = NEW.issue_id AND (
+    issues.start_date <> NEW.start_date OR
+    issues.due_date <> NEW.due_date
+  );
 
 RETURN NULL;
 

@@ -8,7 +8,10 @@ module WorkItems
 
     # namespace is required as the sharding key
     belongs_to :namespace, inverse_of: :work_items_dates_source
-    belongs_to :work_item, foreign_key: 'issue_id', inverse_of: :dates_source
+    belongs_to :work_item,
+      class_name: 'Issue',
+      foreign_key: 'issue_id',
+      inverse_of: :dates_source
 
     belongs_to :due_date_sourcing_work_item, class_name: 'WorkItem'
     belongs_to :start_date_sourcing_work_item, class_name: 'WorkItem'
