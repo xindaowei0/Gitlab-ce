@@ -102,7 +102,7 @@ export default {
       >
         <template v-if="showImportArtifactZone" #upload="{ refetch }">
           <h3 data-testid="uploadHeader" class="gl-mt-5 gl-text-lg">
-            {{ __('Upload artifacts') }}
+            {{ __('Version artifacts') }}
           </h3>
           <import-artifact-zone :path="importPath" @change="refetch" />
         </template>

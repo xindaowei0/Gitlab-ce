@@ -92,7 +92,7 @@ describe('ml/model_registry/components/model_version_detail.vue', () => {
     });
 
     it('renders artifact label', () => {
-      expect(artifactLabel().text()).toContain('Upload artifacts');
+      expect(artifactLabel().text()).toContain('Version artifacts');
     });
   });
 

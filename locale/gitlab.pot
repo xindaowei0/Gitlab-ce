@@ -60399,6 +60399,9 @@ msgstr ""
 msgid "Version %{versionNumber} (latest)"
 msgstr ""
 
+msgid "Version artifacts"
+msgstr ""
+
 msgid "Version must be semantic version"
 msgstr ""
 
