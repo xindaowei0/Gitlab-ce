@@ -63,11 +63,6 @@ export default {
       required: false,
       default: null,
     },
-    titleClass: {
-      type: [String, Object],
-      required: false,
-      default: null,
-    },
     bodyClass: {
       type: [String, Object],
       required: false,
@@ -134,11 +129,11 @@ export default {
   <section
     :id="anchorId"
     ref="crudComponent"
-    class="crud gl-border gl-rounded-base gl-border-section gl-bg-subtle"
+    class="crud gl-border gl-rounded-base gl-border-default gl-bg-subtle"
     :class="{ 'gl-mt-5': isCollapsible }"
   >
     <header
-      class="crud-header gl-border-b gl-flex gl-flex-wrap gl-justify-between gl-gap-x-5 gl-gap-y-2 gl-rounded-t-base gl-border-section gl-bg-section gl-px-5 gl-py-4"
+      class="crud-header gl-border-b gl-flex gl-flex-wrap gl-justify-between gl-gap-x-5 gl-gap-y-2 gl-rounded-t-base gl-border-default gl-bg-default gl-px-5 gl-py-4"
       :class="[
         headerClass,
         {
@@ -149,8 +144,7 @@ export default {
     >
       <div class="gl-flex gl-flex-col gl-self-center">
         <h2
-          class="gl-m-0 gl-inline-flex gl-items-center gl-gap-3 gl-text-base gl-font-bold gl-leading-normal"
-          :class="titleClass"
+          class="gl-m-0 gl-inline-flex gl-items-start gl-gap-3 gl-text-base gl-font-bold gl-leading-normal"
           data-testid="crud-title"
         >
           <gl-link
@@ -164,7 +158,7 @@ export default {
 
           <span
             v-if="displayedCount || $scopedSlots.count"
-            class="crud-count gl-inline-flex gl-items-center gl-gap-2 gl-self-start gl-text-sm gl-text-subtle"
+            class="gl-inline-flex gl-items-center gl-gap-2 gl-text-sm gl-text-subtle"
             data-testid="crud-count"
           >
             <template v-if="displayedCount">
@@ -195,7 +189,7 @@ export default {
         >
         <div
           v-if="isCollapsible"
-          class="gl-border-l gl-absolute gl-right-5 gl-top-4 gl-h-6 gl-border-l-section gl-pl-3"
+          class="gl-border-l gl-absolute gl-right-5 gl-top-4 gl-h-6 gl-pl-3"
         >
           <gl-button
             v-gl-tooltip
@@ -216,7 +210,7 @@ export default {
 
     <div
       v-if="isFormUsedAndVisible"
-      class="gl-border-b gl-border-section gl-bg-section gl-p-5 gl-pt-4"
+      class="gl-border-b gl-border-default gl-bg-default gl-p-5 gl-pt-4"
       data-testid="crud-form"
     >
       <slot name="form"></slot>
@@ -245,7 +239,7 @@ export default {
 
     <footer
       v-if="$scopedSlots.footer"
-      class="gl-border-t gl-rounded-b-base gl-border-section gl-bg-section gl-px-5 gl-py-4"
+      class="gl-border-t gl-rounded-b-base gl-border-default gl-bg-default gl-px-5 gl-py-4"
       data-testid="crud-footer"
     >
       <slot name="footer"></slot>

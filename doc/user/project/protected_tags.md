@@ -27,8 +27,8 @@ This feature evolved out of [protected branches](repository/branches/protected.m
 
 By default:
 
-- To create or delete tags, you must have the Maintainer role.
-- Protected tags [can only be deleted](#delete-a-protected-tag) using the UI or API.
+- To create tags, you must have the Maintainer role.
+- No one can update or delete tags.
 
 ## Configuring protected tags
 
@@ -75,7 +75,7 @@ In that case, if _any_ of these protected tags have a setting like
 If you select a protected tag's name, GitLab displays a list of
 all matching tags:
 
-![Protected tag matches](img/protected_tag_matches_v9_1.png)
+![Protected tag matches](img/protected_tag_matches.png)
 
 ## Prevent tag creation with the same name as branches
 
@@ -103,7 +103,9 @@ Users can still create branches, but not tags, with the protected names.
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/325415) in GitLab 15.11.
 
-You can permit a [deploy key](deploy_keys/index.md) to create protected tags.
+You can permit the owner of a [deploy key](deploy_keys/index.md) to create protected tags.
+The deploy key works, even if the user isn't a member of the related project. However, the owner of the deploy
+key must have at least read access to the project.
 
 Prerequisites:
 
@@ -113,8 +115,6 @@ Prerequisites:
   project.
 - The deploy key must have [write access](deploy_keys/index.md#permissions) to your project
   repository.
-- The owner of the deploy key must have at least read access to the project.
-- The owner of the deploy key must also be a member of the project.
 
 To allow a deploy key to create a protected tag:
 

@@ -53,9 +53,8 @@ following when implementing a merge request approval policy:
 
 - A merge request approval policy evaluates completed pipeline jobs, ignoring manual jobs. When the
   manual jobs are run, the policy re-evaluates the merge request's jobs.
-- For a merge request approval policy that evaluates the results of security scanners, all specified
-  scanners must have output a security report. If not, approvals are enforced to minimize the risk
-  of vulnerabilities being introduced.
+- All configured scanners must be present in the merge request's latest pipeline. If not, approvals
+  are required even if some vulnerability criteria have not been met.
 - The pipeline must produce artifacts for all enabled scanners, for both the source and target
   branches. If not, there's no basis for comparison and so the policy can't be evaluated. You should
   use a scan execution policy to enforce this requirement.
@@ -121,9 +120,9 @@ When you save a new policy, GitLab validates its contents against [this JSON sch
 If you're not familiar with how to read [JSON schemas](https://json-schema.org/),
 the following sections and tables provide an alternative.
 
-| Field             | Type                                     | Required | Description                                          |
-|-------------------|------------------------------------------|----------|------------------------------------------------------|
-| `approval_policy` | `array` of merge request approval policy objects | true     | List of merge request approval policies (maximum 5). |
+| Field             | Type                          | Required | Possible values | Description                               |
+|-------------------|-------------------------------|----------|-----------------|-------------------------------------------|
+| `approval_policy` | `array` of Merge Request Approval Policy | true     |                 | List of merge request approval policies (maximum 5). |
 
 ## Merge request approval policy schema
 
@@ -138,7 +137,6 @@ the following sections and tables provide an alternative.
 | `actions`           | `array` of actions | false    |                 | List of actions that the policy enforces.                |
 | `approval_settings` | `object`           | false    |                 | Project settings that the policy overrides.              |
 | `fallback_behavior` | `object`           | false    |                 | Settings that affect invalid or unenforceable rules.     |
-| `policy_scope`      | `object` of [`policy_scope`](index.md#scope) | false |  | Defines the scope of the policy based on the projects, groups, or compliance framework labels you specify. |
 
 ## `scan_finding` rule type
 
@@ -278,11 +276,70 @@ On self-managed GitLab, by default the `fallback_behavior` field is available. T
 |--------|----------|----------|--------------------|----------------------------------------------------------------------------------------------------------------------|
 | `fail` | `string` | false    | `open` or `closed` | `closed` (default): Invalid or unenforceable rules of a policy require approval. `open`: Invalid or unenforceable rules of a policy do not require approval. |
 
-## Policy scope schema
+## Security policy scopes
 
-To customize policy enforcement, you can define a policy's scope to either include or exclude
-specified projects, groups, or compliance framework labels. For more details, see
-[Scope](index.md#scope).
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/135398) in GitLab 16.7 [with a flag](../../../administration/feature_flags.md) named `security_policies_policy_scope`. Enabled by default.
+> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/443594) in GitLab 16.11. Feature flag `security_policies_policy_scope` removed.
+> - Scoping by group [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/468384) in GitLab 17.4.
+
+Security policy enforcement depends first on establishing a link between the group, subgroup, or
+project on which you want to enforce policies, and the security policy project that contains the
+policies. For example, if you are linking policies to a group, a group owner must create the link to
+the security policy project. Then, all policies in the security policy project are inherited by all
+projects in the group.
+
+You can refine a security policy's scope to:
+
+- _Include_ only projects containing a compliance framework label.
+- _Include_ or _exclude_ selected projects from enforcement.
+- _Include_ selected groups. Optionally use this with the `projects` object to exclude selected projects.
+
+### Policy scope schema
+
+| Field | Type | Required | Possible values | Description |
+|-------|------|----------|-----------------|-------------|
+| `policy_scope` | `object` | false | `compliance_frameworks`, `projects`, `groups` | Scopes the policy based on compliance framework labels, projects, or groups you define. |
+
+### `policy_scope` scope type
+
+| Field | Type | Possible values | Description |
+|-------|------|-----------------|-------------|
+| `compliance_frameworks` | `array` |  | List of IDs of the compliance frameworks in scope of enforcement, in an array of objects with key `id`. |
+| `projects` | `object` |  `including`, `excluding` | Use `excluding:` or `including:` then list the IDs of the projects you wish to include or exclude, in an array of objects with key `id`. |
+| `groups` | `object` | `including` | Use `including:` then list the IDs of the groups you wish to include, in an array of objects with key `id`. |
+
+### Example `policy.yml` with security policy scopes
+
+```yaml
+---
+approval_policy:
+- name: critical vulnerability CS approvals
+  description: critical severity level only for container scanning
+  enabled: true
+  rules:
+  - type: scan_finding
+    branches:
+    - main
+    scanners:
+    - container_scanning
+    vulnerabilities_allowed: 1
+    severity_levels:
+    - critical
+    vulnerability_states: []
+  actions:
+  - type: require_approval
+    approvals_required: 1
+    user_approvers:
+    - adalberto.dare
+  policy_scope:
+    compliance_frameworks:
+      - id: 2
+      - id: 11
+    projects:
+      including:
+        - id: 24
+        - id: 27
+```
 
 ## Example security merge request approval policies project
 
@@ -424,7 +481,7 @@ Merge request approval policies do not extend beyond that scope to reach into ar
 
 Lock file tampering, for example, is outside of the scope of security policy management, but may be mitigated through use of [Code owners](../../project/codeowners/index.md#codeowners-file) or [external status checks](../../project/merge_requests/status_checks.md). For more information, see [issue 433029](https://gitlab.com/gitlab-org/gitlab/-/issues/433029).
 
-![Evaluating scan result findings](img/scan_results_evaluation_white-bg_v16_8.png)
+![Evaluating scan result findings](img/scan_results_evaluation_white-bg.png)
 
 ### Filter out policy violations with the attributes "Fix Available" or "False Positive"
 
@@ -495,35 +552,6 @@ To resolve this you can:
 
 - Manually edit the `policy.yml` file that defines the policy so that it becomes valid again.
 - Unassign and re-assign the security policy projects where the `policy.yml` file is stored.
-
-### Missing security scans
-
-When using merge request approval policies, you may encounter situations where merge requests are blocked, including in new projects or when certain security scans are not executed. This behavior is by design to reduce the risk of introducing vulnerabilities into your system.
-
-Example scenarios:
-
-- Missing scans on source or target branches
-
-  If security scans are missing on either the source or target branch, GitLab cannot effectively evaluate whether the merge request is introducing new vulnerabilities. In such cases, approval is required as a precautionary measure.
-
-- New projects
-
-  For new projects where security scans have not yet been set up or executed on the target branch, all merge requests require approval. This ensures that security checks are active from the project's inception.
-
-- Projects with no files to scan
-
-  Even in projects that contain no files relevant to the selected security scans, the approval requirement is still enforced. This maintains consistent security practices across all projects.
-
-- First merge request
-
-  The very first merge request in a new project may be blocked if the default branch doesn't have a security scan, even if the source branch has no vulnerabilities.
-
-To resolve these issues:
-
-- Ensure that all required security scans are configured and running successfully on both source and target branches.
-- For new projects, set up and run the necessary security scans on the default branch before creating merge requests.
-- Consider using scan execution policies or pipeline execution policies to ensure consistent execution of security scans across all branches.
-- Consider using [`fallback_behavior`](#fallback_behavior) with `open` to prevent invalid or unenforceable rules in a policy from requiring approval.
 
 ### Support request for debugging of merge request approval policy
 
