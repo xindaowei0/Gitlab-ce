@@ -825,6 +825,17 @@ RETURN NEW;
 END
 $$;
 
+CREATE FUNCTION trigger_06680edca0eb() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+  NEW."id_convert_to_bigint" := NEW."id";
+  NEW."trigger_id_convert_to_bigint" := NEW."trigger_id";
+  NEW."commit_id_convert_to_bigint" := NEW."commit_id";
+  RETURN NEW;
+END;
+$$;
+
 CREATE FUNCTION trigger_0a1b0adcf686() RETURNS trigger
     LANGUAGE plpgsql
     AS $$
@@ -9377,7 +9388,10 @@ CREATE TABLE ci_trigger_requests (
     variables text,
     created_at timestamp without time zone,
     updated_at timestamp without time zone,
-    commit_id bigint
+    commit_id bigint,
+    id_convert_to_bigint bigint DEFAULT 0 NOT NULL,
+    trigger_id_convert_to_bigint bigint DEFAULT 0 NOT NULL,
+    commit_id_convert_to_bigint bigint
 );
 
 CREATE SEQUENCE ci_trigger_requests_id_seq
@@ -33823,6 +33837,8 @@ CREATE TRIGGER trigger_02450faab875 BEFORE INSERT OR UPDATE ON vulnerability_occ
 CREATE TRIGGER trigger_038fe84feff7 BEFORE INSERT OR UPDATE ON approvals FOR EACH ROW EXECUTE FUNCTION trigger_038fe84feff7();
 
 CREATE TRIGGER trigger_05ce163deddf BEFORE INSERT OR UPDATE ON status_check_responses FOR EACH ROW EXECUTE FUNCTION trigger_05ce163deddf();
+
+CREATE TRIGGER trigger_06680edca0eb BEFORE INSERT OR UPDATE ON ci_trigger_requests FOR EACH ROW EXECUTE FUNCTION trigger_06680edca0eb();
 
 CREATE TRIGGER trigger_0a1b0adcf686 BEFORE INSERT OR UPDATE ON packages_debian_project_components FOR EACH ROW EXECUTE FUNCTION trigger_0a1b0adcf686();
 

@@ -2,6 +2,14 @@
 
 module Ci
   class TriggerRequest < Ci::ApplicationRecord
+    include IgnorableColumns
+
+    ignore_columns %i[
+      id_convert_to_bigint
+      trigger_id_convert_to_bigint
+      commit_id_convert_to_bigint
+    ], remove_with: '17.10', remove_after: '2025-3-22'
+
     belongs_to :trigger
     belongs_to :pipeline, foreign_key: :commit_id
     has_many :builds
