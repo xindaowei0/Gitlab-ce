@@ -37,6 +37,16 @@ module Types
         def can_invite_members?
           Ability.allowed?(current_user, :admin_project_member, object.work_item.project)
         end
+
+        def assignees
+          relation = object.assignees
+          # reset necessary as it will fail to sort correctly if relation was already loaded. This might happen during
+          # work item authorization as assignees is used for authorization
+          # TODO: https://gitlab.com/gitlab-org/gitlab/-/issues/500356
+          relation.reset if relation.loaded?
+
+          relation
+        end
       end
       # rubocop:enable Graphql/AuthorizeTypes
     end
