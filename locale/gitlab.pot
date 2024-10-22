@@ -13849,6 +13849,12 @@ msgstr ""
 msgid "Commit statistics for %{ref} %{start_time} - %{end_time}"
 msgstr ""
 
+msgid "Commit to a new branch"
+msgstr ""
+
+msgid "Commit to the current %{branchName} branch"
+msgstr ""
+
 msgid "CommitBoxTitle|Commit"
 msgstr ""
 
@@ -14170,6 +14176,9 @@ msgstr ""
 msgid "ComplianceFrameworks|Action"
 msgstr ""
 
+msgid "ComplianceFrameworks|Add a new control"
+msgstr ""
+
 msgid "ComplianceFrameworks|Add framework"
 msgstr ""
 
@@ -14183,6 +14192,9 @@ msgid "ComplianceFrameworks|Basic information"
 msgstr ""
 
 msgid "ComplianceFrameworks|Cancel"
+msgstr ""
+
+msgid "ComplianceFrameworks|Choose a standard control"
 msgstr ""
 
 msgid "ComplianceFrameworks|Compliance framework created"
@@ -14206,7 +14218,22 @@ msgstr ""
 msgid "ComplianceFrameworks|Configuration not found"
 msgstr ""
 
+msgid "ComplianceFrameworks|Configure requirements set forth by laws, regulations, and industry standards."
+msgstr ""
+
+msgid "ComplianceFrameworks|Controls"
+msgstr ""
+
+msgid "ComplianceFrameworks|Controls are pre-defined rules that are configured for GitLab resources."
+msgstr ""
+
 msgid "ComplianceFrameworks|Create framework"
+msgstr ""
+
+msgid "ComplianceFrameworks|Create new requirement"
+msgstr ""
+
+msgid "ComplianceFrameworks|Create requirement"
 msgstr ""
 
 msgid "ComplianceFrameworks|Default framework will be applied automatically to any new project created in the group or sub group."
@@ -14228,6 +14255,9 @@ msgid "ComplianceFrameworks|Edit compliance framework"
 msgstr ""
 
 msgid "ComplianceFrameworks|Edit compliance framework: %{frameworkName}"
+msgstr ""
+
+msgid "ComplianceFrameworks|Edit requirement"
 msgstr ""
 
 msgid "ComplianceFrameworks|Error fetching compliance frameworks data. Please refresh the page or try a different framework"
@@ -14260,6 +14290,9 @@ msgstr ""
 msgid "ComplianceFrameworks|New framework"
 msgstr ""
 
+msgid "ComplianceFrameworks|New requirement"
+msgstr ""
+
 msgid "ComplianceFrameworks|No framework"
 msgstr ""
 
@@ -14284,10 +14317,19 @@ msgstr ""
 msgid "ComplianceFrameworks|Projects"
 msgstr ""
 
+msgid "ComplianceFrameworks|Remove control"
+msgstr ""
+
 msgid "ComplianceFrameworks|Required"
 msgstr ""
 
 msgid "ComplianceFrameworks|Required format: %{codeStart}path/file.y[a]ml@group-name/project-name%{codeEnd}. %{linkStart}See some examples%{linkEnd}."
+msgstr ""
+
+msgid "ComplianceFrameworks|Requirement name"
+msgstr ""
+
+msgid "ComplianceFrameworks|Requirements"
 msgstr ""
 
 msgid "ComplianceFrameworks|Requires Ultimate subscription"
@@ -15778,6 +15820,15 @@ msgstr ""
 msgid "Control which projects can use CI/CD job tokens to authenticate with this project."
 msgstr ""
 
+msgid "Control1"
+msgstr ""
+
+msgid "Control2"
+msgstr ""
+
+msgid "Control3"
+msgstr ""
+
 msgid "Converts item to %{type}. Widgets not supported in new type are removed."
 msgstr ""
 
@@ -16202,6 +16253,9 @@ msgid "Create a merge request"
 msgstr ""
 
 msgid "Create a merge request branch target."
+msgstr ""
+
+msgid "Create a merge request for this change"
 msgstr ""
 
 msgid "Create a merge request, or edit your criteria and try again."
@@ -18229,9 +18283,6 @@ msgid "Delete diagram"
 msgstr ""
 
 msgid "Delete epic"
-msgstr ""
-
-msgid "Delete file"
 msgstr ""
 
 msgid "Delete group"
@@ -41507,7 +41558,13 @@ msgstr ""
 msgid "Prev"
 msgstr ""
 
+msgid "Prevent author as approvers"
+msgstr ""
+
 msgid "Prevent auto-stopping"
+msgstr ""
+
+msgid "Prevent committers as approvers"
 msgstr ""
 
 msgid "Prevent environment from auto-stopping"
@@ -58162,6 +58219,9 @@ msgstr ""
 msgid "Turn on confidentiality"
 msgstr ""
 
+msgid "Two approvals"
+msgstr ""
+
 msgid "Two-Factor Authentication"
 msgstr ""
 
@@ -64974,6 +65034,9 @@ msgid "estimateCommand|%{slash_command} overwrites the total estimated time."
 msgstr ""
 
 msgid "event"
+msgstr ""
+
+msgid "example-branch-name"
 msgstr ""
 
 msgid "example.com"
