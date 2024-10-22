@@ -4521,6 +4521,9 @@ msgstr ""
 msgid "AdminUsers|Active"
 msgstr ""
 
+msgid "AdminUsers|Additional compute minutes"
+msgstr ""
+
 msgid "AdminUsers|Adjust the user cap setting on your instance"
 msgstr ""
 
@@ -4756,6 +4759,9 @@ msgid "AdminUsers|Stop monitoring %{username} for possible spam?"
 msgstr ""
 
 msgid "AdminUsers|The maximum compute minutes that jobs in this namespace can use on instance runners each month. Set 0 for unlimited. Set empty to inherit the global setting of %{minutes}"
+msgstr ""
+
+msgid "AdminUsers|The number of extra compute minutes that can be added to the monthly quota for jobs in this namespace on instance runners. These additional minutes are used after the regular quota is exhausted."
 msgstr ""
 
 msgid "AdminUsers|The user can create issues, notes, snippets, and merge requests that appear to be spam without being blocked."
