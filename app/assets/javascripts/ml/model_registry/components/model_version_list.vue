@@ -12,12 +12,10 @@ import {
 } from '../constants';
 import SearchableList from './searchable_list.vue';
 import EmptyState from './model_list_empty_state.vue';
-import ModelVersionRow from './model_version_row.vue';
 
 export default {
   components: {
     EmptyState,
-    ModelVersionRow,
     SearchableList,
   },
   inject: ['createModelVersionPath'],
@@ -105,10 +103,11 @@ export default {
   <searchable-list
     show-search
     :page-info="pageInfo"
-    :items="versions"
+    :model-versions="versions"
     :error-message="errorMessage"
     :is-loading="isLoading"
     :sortable-fields="$options.sortableFields"
+    can-write-model-registry
     @fetch-page="fetchPage"
   >
     <template #empty-state>
@@ -118,10 +117,6 @@ export default {
         :primary-text="$options.emptyState.primaryText"
         :primary-link="createModelVersionPath"
       />
-    </template>
-
-    <template #item="{ item }">
-      <model-version-row :model-version="item" />
     </template>
   </searchable-list>
 </template>

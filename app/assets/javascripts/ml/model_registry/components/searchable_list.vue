@@ -1,18 +1,35 @@
 <script>
-import RegistryList from '~/packages_and_registries/shared/components/registry_list.vue';
+import { GlKeysetPagination, GlTooltip } from '@gitlab/ui';
 import RegistrySearch from '~/vue_shared/components/registry/registry_search.vue';
 import { GRAPHQL_PAGE_SIZE, LIST_KEY_CREATED_AT } from '~/ml/model_registry/constants';
 import { queryToObject, setUrlParams, updateHistory } from '~/lib/utils/url_utility';
 import { FILTERED_SEARCH_TERM } from '~/vue_shared/components/filtered_search_bar/constants';
 import LoadOrErrorOrShow from '~/ml/model_registry/components/load_or_error_or_show.vue';
+import ModelVersionsTable from '~/ml/model_registry/components/model_versions_table.vue';
+import ModelsTable from '~/ml/model_registry/components/models_table.vue';
 
 export default {
   name: 'SearchableList',
-  components: { RegistryList, RegistrySearch, LoadOrErrorOrShow },
+  components: {
+    RegistrySearch,
+    LoadOrErrorOrShow,
+    GlKeysetPagination,
+    ModelVersionsTable,
+    ModelsTable,
+  },
+  directives: {
+    GlTooltip,
+  },
   props: {
-    items: {
+    models: {
       type: Array,
-      required: true,
+      required: false,
+      default: () => [],
+    },
+    modelVersions: {
+      type: Array,
+      required: false,
+      default: () => [],
     },
     pageInfo: {
       type: Object,
@@ -38,6 +55,11 @@ export default {
       required: false,
       default: () => [],
     },
+    canWriteModelRegistry: {
+      type: Boolean,
+      required: true,
+      default: false,
+    },
   },
   data() {
     const query = queryToObject(window.location.search);
@@ -55,8 +77,14 @@ export default {
     };
   },
   computed: {
+    isModelsEmpty() {
+      return this.models && this.models.length === 0;
+    },
+    isModelVersionsEmpty() {
+      return this.modelVersions && this.modelVersions.length === 0;
+    },
     isListEmpty() {
-      return this.items.length === 0;
+      return this.isModelsEmpty || this.isModelVersionsEmpty;
     },
     parsedQuery() {
       const name = this.filters
@@ -126,6 +154,7 @@ export default {
       :filters="filters"
       :sorting="sorting"
       :sortable-fields="sortableFields"
+      class="mt-2"
       @sorting:changed="updateSortingAndEmitUpdate"
       @filter:changed="updateFilters"
       @filter:submit="submitFilters"
@@ -133,19 +162,15 @@ export default {
     />
     <load-or-error-or-show :is-loading="isLoading" :error-message="errorMessage">
       <slot v-if="isListEmpty" name="empty-state"></slot>
-      <registry-list
-        v-else
-        :hidden-delete="true"
-        :is-loading="isLoading"
-        :items="items"
-        :pagination="pageInfo"
-        @prev-page="prevPage"
-        @next-page="nextPage"
-      >
-        <template #default="{ item }">
-          <slot name="item" :item="item"></slot>
-        </template>
-      </registry-list>
+      <model-versions-table v-else-if="modelVersions" :items="modelVersions" />
+      <models-table v-else-if="models" :items="models" />
+      <gl-keyset-pagination
+        v-if="pageInfo.hasPreviousPage || pageInfo.hasNextPage"
+        v-bind="pageInfo"
+        class="gl-mt-3 gl-self-center"
+        @prev="prevPage"
+        @next="nextPage"
+      />
     </load-or-error-or-show>
   </div>
 </template>

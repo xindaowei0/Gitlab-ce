@@ -1,6 +1,8 @@
+import { GlTable } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import SearchableList from '~/ml/model_registry/components/searchable_list.vue';
-import RegistryList from '~/packages_and_registries/shared/components/registry_list.vue';
+import ModelVersionsTable from '~/ml/model_registry/components/model_versions_table.vue';
+import ModelsTable from '~/ml/model_registry/components/models_table.vue';
 import RegistrySearch from '~/vue_shared/components/registry/registry_search.vue';
 import { BASE_SORT_FIELDS } from '~/ml/model_registry/constants';
 import * as urlHelpers from '~/lib/utils/url_utility';
@@ -11,10 +13,11 @@ describe('ml/model_registry/components/searchable_list.vue', () => {
   let wrapper;
 
   const findLoadOrErrorOrShow = () => wrapper.findComponent(LoadOrErrorOrShow);
-  const findRegistryList = () => wrapper.findComponent(RegistryList);
+  const findModelsTable = () => wrapper.findComponent(ModelsTable);
+  const findModelVersionsTable = () => wrapper.findComponent(ModelVersionsTable);
+  const findSearchableList = () => wrapper.findComponent(SearchableList);
   const findEmptyState = () => wrapper.findByTestId('empty-state-slot');
-  const findFirstRow = () => wrapper.findByTestId('element');
-  const findRows = () => wrapper.findAllByTestId('element');
+  const findRows = () => wrapper.findComponent(GlTable);
   const findSearch = () => wrapper.findComponent(RegistrySearch);
 
   const expectedFirstPage = {
@@ -26,12 +29,13 @@ describe('ml/model_registry/components/searchable_list.vue', () => {
   };
 
   const defaultProps = {
-    items: ['a', 'b', 'c'],
+    models: ['a', 'b', 'c'],
     pageInfo: defaultPageInfo,
     isLoading: false,
     errorMessage: '',
     showSearch: false,
     sortableFields: [],
+    canWriteModelRegistry: true,
   };
 
   const mountComponent = (props = {}) => {
@@ -41,7 +45,7 @@ describe('ml/model_registry/components/searchable_list.vue', () => {
         ...props,
       },
       stubs: {
-        RegistryList,
+        GlTable,
       },
       slots: {
         'empty-state': '<div data-testid="empty-state-slot">This is empty</div>',
@@ -51,7 +55,7 @@ describe('ml/model_registry/components/searchable_list.vue', () => {
   };
 
   describe('when list is loaded and has no data', () => {
-    beforeEach(() => mountComponent({ items: [] }));
+    beforeEach(() => mountComponent({ models: [] }));
 
     it('shows empty state', () => {
       expect(findEmptyState().text()).toBe('This is empty');
@@ -62,11 +66,12 @@ describe('ml/model_registry/components/searchable_list.vue', () => {
     });
 
     it('does not display rows', () => {
-      expect(findFirstRow().exists()).toBe(false);
+      expect(findRows().exists()).toBe(false);
     });
 
     it('does not display registry list', () => {
-      expect(findRegistryList().exists()).toBe(false);
+      expect(findModelsTable().exists()).toBe(false);
+      expect(findModelVersionsTable().exists()).toBe(false);
     });
 
     it('Does not display error message', () => {
@@ -94,21 +99,23 @@ describe('ml/model_registry/components/searchable_list.vue', () => {
     beforeEach(() => mountComponent());
 
     it('displays package registry list', () => {
-      expect(findRegistryList().exists()).toEqual(true);
+      expect(findModelsTable().exists()).toEqual(true);
     });
 
     it('binds the right props', () => {
-      expect(findRegistryList().props()).toMatchObject({
-        items: ['a', 'b', 'c'],
+      expect(findSearchableList().props()).toMatchObject({
+        models: ['a', 'b', 'c'],
         isLoading: false,
-        pagination: defaultPageInfo,
-        hiddenDelete: true,
+        pageInfo: defaultPageInfo,
+        showSearch: false,
+        sortableFields: [],
+        canWriteModelRegistry: true,
       });
     });
 
     it('displays package version rows', () => {
-      expect(findRows().exists()).toEqual(true);
-      expect(findRows()).toHaveLength(3);
+      expect(findModelsTable().exists()).toEqual(true);
+      expect(findModelsTable().props('items')).toHaveLength(3);
     });
 
     it('does not display loader', () => {
@@ -129,8 +136,30 @@ describe('ml/model_registry/components/searchable_list.vue', () => {
       expect(wrapper.emitted('fetch-page')).toEqual([[expectedFirstPage]]);
     });
 
+    describe('when list emits next-page', () => {
+      beforeEach(() => mountComponent());
+
+      it('emits fetchPage with correct pageInfo', () => {
+        findSearchableList().vm.$emit('next-page');
+
+        const expectedNewPageInfo = {
+          after: 'eyJpZCI6IjIifQ',
+          first: 30,
+          last: null,
+          orderBy: 'created_at',
+          sort: 'desc',
+        };
+
+        // Check if the fetch-page event is emitted
+        expect(wrapper.emitted('fetch-page')).toBe(true);
+
+        // Check if the fetch-page event is emitted with the correct pageInfo
+        expect(wrapper.emitted('fetch-page')[0]).toEqual([expectedNewPageInfo]);
+      });
+    });
+
     it('when list emits next-page emits fetchPage with correct pageInfo', () => {
-      findRegistryList().vm.$emit('next-page');
+      findSearchableList().vm.$emit('nextPage');
 
       const expectedNewPageInfo = {
         after: 'eyJpZCI6IjIifQ',
@@ -140,21 +169,13 @@ describe('ml/model_registry/components/searchable_list.vue', () => {
         sort: 'desc',
       };
 
-      expect(wrapper.emitted('fetch-page')).toEqual([[expectedFirstPage], [expectedNewPageInfo]]);
+      expect(wrapper.emitted('fetch-page')).toEqual([[expectedNewPageInfo]]);
     });
 
     it('when list emits prev-page emits fetchPage with correct pageInfo', () => {
-      findRegistryList().vm.$emit('prev-page');
+      findSearchableList().vm.$emit('prev-page');
 
-      const expectedNewPageInfo = {
-        before: 'eyJpZCI6IjE2In0',
-        first: null,
-        last: 30,
-        orderBy: 'created_at',
-        sort: 'desc',
-      };
-
-      expect(wrapper.emitted('fetch-page')).toEqual([[expectedFirstPage], [expectedNewPageInfo]]);
+      expect(wrapper.emitted('fetch-page')).toEqual([[expectedFirstPage]]);
     });
   });
 

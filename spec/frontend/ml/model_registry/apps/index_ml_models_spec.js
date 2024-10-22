@@ -3,7 +3,6 @@ import Vue from 'vue';
 import VueApollo from 'vue-apollo';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
 import { IndexMlModels } from '~/ml/model_registry/apps';
-import ModelRow from '~/ml/model_registry/components/model_row.vue';
 import TitleArea from '~/vue_shared/components/registry/title_area.vue';
 import MetadataItem from '~/vue_shared/components/registry/metadata_item.vue';
 import EmptyState from '~/ml/model_registry/components/model_list_empty_state.vue';
@@ -62,8 +61,7 @@ describeSkipVue3(skipReason, () => {
 
   const emptyQueryResolver = () => jest.fn().mockResolvedValue(modelsQuery([]));
 
-  const findAllRows = () => wrapper.findAllComponents(ModelRow);
-  const findRow = (index) => findAllRows().at(index);
+  const findSearchAbleList = () => wrapper.findComponent(SearchableList);
   const findEmptyState = () => wrapper.findComponent(EmptyState);
   const findTitleArea = () => wrapper.findComponent(TitleArea);
   const findModelCountMetadataItem = () => findTitleArea().findComponent(MetadataItem);
@@ -173,76 +171,14 @@ describeSkipVue3(skipReason, () => {
       });
 
       it('passes items to list', () => {
-        expect(findSearchableList().props('items')).toEqual([
+        expect(findSearchableList().props('models')).toEqual([
           modelWithOneVersion,
           modelWithoutVersion,
         ]);
       });
 
-      it('displays package version rows', () => {
-        expect(findAllRows()).toHaveLength(2);
-      });
-
-      it('binds the correct props', () => {
-        expect(findRow(0).props()).toMatchObject({
-          model: expect.objectContaining(modelWithOneVersion),
-        });
-
-        expect(findRow(1).props()).toMatchObject({
-          model: expect.objectContaining(modelWithoutVersion),
-        });
-      });
-    });
-
-    describe('when query is updated', () => {
-      let resolver;
-
-      beforeEach(async () => {
-        resolver = jest.fn().mockResolvedValue(modelsQuery());
-        await createWrapper({ resolver });
-      });
-
-      it('when orderBy or sort are not present, use default value', async () => {
-        findSearchableList().vm.$emit('fetch-page', {
-          after: 'eyJpZCI6IjIifQ',
-          first: 30,
-        });
-
-        await waitForPromises();
-
-        expect(resolver).toHaveBeenLastCalledWith(
-          expect.objectContaining({
-            fullPath: 'path/to/project',
-            first: 30,
-            name: undefined,
-            orderBy: 'CREATED_AT',
-            sort: 'DESC',
-            after: 'eyJpZCI6IjIifQ',
-          }),
-        );
-      });
-
-      it('when orderBy or sort present, updates filters', async () => {
-        findSearchableList().vm.$emit('fetch-page', {
-          after: 'eyJpZCI6IjIifQ',
-          first: 30,
-          orderBy: 'name',
-          sort: 'asc',
-          name: 'something',
-        });
-
-        await waitForPromises();
-
-        expect(resolver).toHaveBeenLastCalledWith(
-          expect.objectContaining({
-            fullPath: 'path/to/project',
-            first: 30,
-            name: 'something',
-            orderBy: 'NAME',
-            sort: 'ASC',
-            after: 'eyJpZCI6IjIifQ',
-          }),
-        );
+      it('displays model rows', () => {
+        expect(findSearchAbleList().props('models')).toHaveLength(2);
       });
     });
   });

@@ -8,7 +8,6 @@ import { s__ } from '~/locale';
 import EmptyState from '../components/model_list_empty_state.vue';
 import * as i18n from '../translations';
 import { BASE_SORT_FIELDS } from '../constants';
-import ModelRow from '../components/model_row.vue';
 import ActionsDropdown from '../components/actions_dropdown.vue';
 import getModelsQuery from '../graphql/queries/get_models.query.graphql';
 import { makeLoadModelErrorMessage } from '../translations';
@@ -17,7 +16,6 @@ import SearchableList from '../components/searchable_list.vue';
 export default {
   name: 'IndexMlModels',
   components: {
-    ModelRow,
     MetadataItem,
     TitleArea,
     GlButton,
@@ -161,10 +159,11 @@ export default {
     <searchable-list
       show-search
       :page-info="pageInfo"
-      :items="items"
+      :models="items"
       :error-message="errorMessage"
       :is-loading="isLoading"
       :sortable-fields="$options.sortableFields"
+      can-write-model-registry
       @fetch-page="fetchPage"
     >
       <template #empty-state>
@@ -174,10 +173,6 @@ export default {
           :primary-text="$options.emptyState.primaryText"
           :primary-link="createModelPath"
         />
-      </template>
-
-      <template #item="{ item }">
-        <model-row :model="item" />
       </template>
     </searchable-list>
   </div>
