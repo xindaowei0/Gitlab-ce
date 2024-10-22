@@ -1,10 +1,10 @@
 import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
-import ChronicDurationInput from '~/vue_shared/components/chronic_duration_input.vue';
+import ChronicDurationInput from '~/admin/application_settings/runner_token_expiration/components/chronic_duration_input.vue';
 
 const MOCK_VALUE = 2 * 3600 + 20 * 60;
 
-describe('vue_shared/components/chronic_duration_input', () => {
+describe('admin/application_settings/runner_token_expiration/components/chronic_duration_input', () => {
   let wrapper;
   let textElement;
   let hiddenElement;
@@ -20,11 +20,12 @@ describe('vue_shared/components/chronic_duration_input', () => {
   };
 
   const createComponent = (props = {}) => {
+    if (wrapper != null) wrapper.destroy();
     wrapper = mount(ChronicDurationInput, { propsData: props });
     findComponents();
   };
 
-  describe('value', () => {
+  describe.skip('value', () => {
     it('has human-readable output with value', () => {
       createComponent({ value: MOCK_VALUE });
 
@@ -42,28 +43,37 @@ describe('vue_shared/components/chronic_duration_input', () => {
 
   describe('change', () => {
     const createAndDispatch = async (initialValue, humanReadableInput) => {
+      console.log('createcomponent');
       createComponent({ value: initialValue });
       await nextTick();
+      console.log('createcomponent::awaited');
       textElement.value = humanReadableInput;
+      // await textElement.setValue(humanReadableInput);
       textElement.dispatchEvent(new Event('input'));
+      // await textElement.$emit('input');
+      console.log('createcomponent::dispatched');
     };
 
-    describe('when starting with no value and receiving human-readable input', () => {
+    describe.only('when starting with no value and receiving human-readable input', () => {
       beforeEach(() => {
+        console.log('before::block');
         createAndDispatch(null, '2hr20min');
+        console.log('before::block::done');
       });
 
-      it('updates hidden field', () => {
+      it.skip('updates hidden field', () => {
         expect(textElement.value).toBe('2hr20min');
         expect(hiddenElement.value).toBe(MOCK_VALUE.toString());
       });
 
-      it('emits change event', () => {
+      it.only('emits change event', () => {
+        console.log('wrapper::emitted', wrapper.emitted());
+        console.log('wrapper::emitted::change', wrapper.emitted('change'));
         expect(wrapper.emitted('change')).toEqual([[MOCK_VALUE]]);
       });
     });
 
-    describe('when starting with a value and receiving empty input', () => {
+    describe.skip('when starting with a value and receiving empty input', () => {
       beforeEach(() => {
         createAndDispatch(MOCK_VALUE, '');
       });

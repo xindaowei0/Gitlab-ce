@@ -46,6 +46,7 @@ export default {
         return this.numberData;
       },
       set(value) {
+        console.log('numberValue::set')
         if (this.numberData !== value) {
           this.numberData = value;
           this.humanReadableData = this.convertDuration(value);
@@ -59,6 +60,7 @@ export default {
         return this.humanReadableData;
       },
       set(value) {
+        console.log('humanReadableValue::set')
         this.humanReadableData = value;
         try {
           if (value === '') {
@@ -112,6 +114,7 @@ export default {
     },
     emitEvents(emitChange = false) {
       if (emitChange && this.isValueValid !== false && this.isValidDecimal) {
+        console.log('emit::change', this.numberData);
         this.$emit('change', this.numberData);
       }
       const { feedback } = this;
