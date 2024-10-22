@@ -5,8 +5,9 @@ module Gitlab
     module Importer
       class NoteImporter
         include Gitlab::Import::UsernameMentionRewriter
+        include Gitlab::GithubImport::PushPlaceholderReferences
 
-        attr_reader :note, :project, :client, :user_finder
+        attr_reader :note, :project, :client, :user_finder, :user_mapper, :import_settings
 
         # note - An instance of `Gitlab::GithubImport::Representation::Note`.
         # project - An instance of `Project`.
@@ -16,6 +17,8 @@ module Gitlab
           @project = project
           @client = client
           @user_finder = GithubImport::UserFinder.new(project, client)
+          @user_mapper = Gitlab::GithubImport::ContributionsMapper.new(project).user_mapper
+          @import_settings = Gitlab::GithubImport::Settings.new(project)
         end
 
         def execute
@@ -47,7 +50,9 @@ module Gitlab
           # Note: if you're going to replace `legacy_bulk_insert` with something that trigger callback
           # to generate HTML version - you also need to regenerate it in
           # Gitlab::GithubImport::Importer::NoteAttachmentsImporter.
-          ApplicationRecord.legacy_bulk_insert(Note.table_name, [attributes]) # rubocop:disable Gitlab/BulkInsert
+          ids = ApplicationRecord.legacy_bulk_insert(Note.table_name, [attributes], return_ids: true) # rubocop:disable Gitlab/BulkInsert
+
+          push_note_refs_with_ids(ids, user_mapper) if import_settings.user_mapping_enabled?
         end
 
         # Returns the ID of the issue or merge request to create the note for.

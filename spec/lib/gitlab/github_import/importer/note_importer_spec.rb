@@ -4,11 +4,22 @@ require 'spec_helper'
 
 RSpec.describe Gitlab::GithubImport::Importer::NoteImporter, feature_category: :importers do
   let(:client) { double(:client) }
-  let(:project) { create(:project) }
+  let(:project) { create(:project, :with_import_url) }
   let(:user) { create(:user) }
   let(:created_at) { Time.new(2017, 1, 1, 12, 00) }
   let(:updated_at) { Time.new(2017, 1, 1, 12, 15) }
   let(:note_body) { 'This is my note' }
+  let(:import_state) { create(:import_state, :started, project: project) }
+  let(:source_user) do
+    create(:import_source_user,
+      placeholder_user_id: user.id,
+      namespace_id: project.root_ancestor.id,
+      source_user_identifier: '4',
+      source_hostname: project.import_url,
+      source_name: nil
+    )
+  end
+
   let_it_be(:imported_from) { ::Import::HasImportSource::IMPORT_SOURCES[:github] }
 
   let(:github_note) do
@@ -25,6 +36,10 @@ RSpec.describe Gitlab::GithubImport::Importer::NoteImporter, feature_category: :
 
   let(:importer) { described_class.new(github_note, project, client) }
 
+  before do
+    project.build_or_assign_import_data(data: { user_contribution_mapping_enabled: true })
+  end
+
   describe '#execute' do
     context 'when the noteable exists' do
       let!(:issue_row) { create(:issue, project: project, iid: 1) }
@@ -33,10 +48,19 @@ RSpec.describe Gitlab::GithubImport::Importer::NoteImporter, feature_category: :
         allow(importer)
           .to receive(:find_noteable_id)
           .and_return(issue_row.id)
+
+        allow(importer.user_finder)
+          .to receive(:source_user)
+          .and_return(source_user)
       end
 
       context 'when the author could be found' do
-        it 'imports the note with the found author as the note author' do
+        before do
+          allow(::Import::PlaceholderReferences::PushService)
+            .to receive_message_chain(:new, :execute)
+        end
+
+        it 'imports the note with the found author as the note author and pushes a placeholder reference' do
           expect(importer.user_finder)
             .to receive(:author_id_for)
             .with(github_note)
@@ -60,9 +84,21 @@ RSpec.describe Gitlab::GithubImport::Importer::NoteImporter, feature_category: :
                   updated_at: updated_at,
                   imported_from: imported_from
                 }
-              ]
+              ],
+              { return_ids: true }
             )
             .and_call_original
+
+          expect(::Import::PlaceholderReferences::PushService)
+            .to receive(:new)
+            .with(
+              import_source: ::Import::SOURCE_GITHUB.to_s,
+              import_uid: project.import_state.id,
+              source_user_id: source_user.id,
+              source_user_namespace_id: project.root_ancestor.id,
+              model: Note,
+              user_reference_column: :author_id,
+              numeric_key: an_instance_of(Integer))
 
           importer.execute
         end
@@ -93,7 +129,10 @@ RSpec.describe Gitlab::GithubImport::Importer::NoteImporter, feature_category: :
                   updated_at: updated_at,
                   imported_from: imported_from
                 }
-              ]
+              ],
+              {
+                return_ids: true
+              }
             )
             .and_call_original
 

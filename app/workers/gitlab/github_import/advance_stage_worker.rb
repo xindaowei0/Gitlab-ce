@@ -41,10 +41,29 @@ module Gitlab
         ProjectImportState.find(id)
       end
 
+      def proceed_to_next_stage(import_state_jid, next_stage, project_id)
+        @project = Project.find_by_id(project_id)
+
+        load_references(@project) if import_settings.user_mapping_enabled?
+
+        super
+      end
+
       private
 
       def next_stage_worker(next_stage)
         STAGES.fetch(next_stage.to_sym)
+      end
+
+      def load_references(project)
+        ::Import::LoadPlaceholderReferencesWorker.perform_async(
+          ::Import::SOURCE_GITHUB,
+          project.import_state.id,
+          { 'current_user_id' => project.creator.id })
+      end
+
+      def import_settings
+        @import_settings ||= Gitlab::GithubImport::Settings.new(@project)
       end
     end
   end

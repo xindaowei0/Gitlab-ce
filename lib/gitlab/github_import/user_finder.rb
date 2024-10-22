@@ -14,7 +14,7 @@ module Gitlab
     class UserFinder
       include Gitlab::ExclusiveLeaseHelpers
 
-      attr_reader :project, :client
+      attr_reader :project, :client, :user_mapper, :import_settings
 
       # The base cache key to use for caching user IDs for a given GitHub user ID.
       ID_CACHE_KEY = 'github-import/user-finder/user-id/%s'
@@ -38,9 +38,12 @@ module Gitlab
 
       # project - An instance of `Project`
       # client - An instance of `Gitlab::GithubImport::Client`
+      # user_mapper - An instance of `Gitlab::Import::SourceUserMapper``
       def initialize(project, client)
         @project = project
         @client = client
+        @user_mapper = Gitlab::GithubImport::ContributionsMapper.new(project).user_mapper
+        @import_settings = Gitlab::GithubImport::Settings.new(project)
       end
 
       # Returns the GitLab user ID of an object's author.
@@ -80,7 +83,24 @@ module Gitlab
       #
       # user - An instance of `Gitlab::GithubImport::Representation::User` or `Hash`.
       def user_id_for(user)
-        find(user[:id], user[:login]) if user.present?
+        return unless user.present?
+
+        if import_settings.user_mapping_enabled?
+          source_user(user).mapped_user_id
+        else
+          find(user[:id], user[:login])
+        end
+      end
+
+      # Returns the GitLab user ID from placeholder or reassigned_to user.
+      def source_user(user)
+        return unless user.present?
+
+        user_mapper.find_or_create_source_user(
+          source_name: nil,
+          source_username: user[:login],
+          source_user_identifier: user[:id]
+        )
       end
 
       # Returns the GitLab ID for the given GitHub ID or username.

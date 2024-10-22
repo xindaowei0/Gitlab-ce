@@ -7,12 +7,17 @@ RSpec.describe Gitlab::GithubImport::UserFinder, :clean_gitlab_redis_shared_stat
     create(
       :project,
       import_type: 'github',
-      import_url: 'https://api.github.com/user/repo'
+      import_url: 'https://api.github.com'
     )
   end
 
   let(:client) { double(:client) }
   let(:finder) { described_class.new(project, client) }
+  let(:settings) { Gitlab::GithubImport::Settings.new }
+
+  before do
+    project.build_or_assign_import_data(data: { user_contribution_mapping_enabled: true })
+  end
 
   describe '#author_id_for' do
     context 'with default author_key' do
@@ -100,15 +105,48 @@ RSpec.describe Gitlab::GithubImport::UserFinder, :clean_gitlab_redis_shared_stat
   end
 
   describe '#user_id_for' do
-    it 'returns the user ID for the given user' do
-      user = { id: 4, login: 'kittens' }
+    context 'when user mapping is disabled' do
+      before do
+        project.build_or_assign_import_data(data: { user_contribution_mapping_enabled: false })
+      end
 
-      expect(finder).to receive(:find).with(user[:id], user[:login]).and_return(42)
-      expect(finder.user_id_for(user)).to eq(42)
+      it 'returns the user ID for the given user' do
+        user = { id: 4, login: 'kittens' }
+
+        expect(finder).to receive(:find).with(user[:id], user[:login]).and_return(42)
+        expect(finder.user_id_for(user)).to eq(42)
+      end
     end
 
-    it 'does not fail with empty input' do
-      expect(finder.user_id_for(nil)).to eq(nil)
+    context 'when user mapping is enabled' do
+      let(:existing_user) { create(:user) }
+
+      let(:source_user) do
+        create(:import_source_user,
+          placeholder_user_id: existing_user.id,
+          namespace_id: project.root_ancestor.id,
+          source_user_identifier: '7',
+          source_username: 'turtles',
+          source_hostname: project.import_url,
+          source_name: nil
+        )
+      end
+
+      it 'returns the user ID for a known user' do
+        user = { id: 7, login: 'turtles' }
+        source_user
+        expect(finder.user_id_for(user)).to eq(existing_user.id)
+      end
+
+      it 'creates a placeholder user for an unknown user' do
+        user = { id: 5, login: 'puppies' }
+
+        expect(finder.user_id_for(user)).to eq(User.last.id)
+      end
+
+      it 'does not fail with empty input' do
+        expect(finder.user_id_for(nil)).to eq(nil)
+      end
     end
   end
 
