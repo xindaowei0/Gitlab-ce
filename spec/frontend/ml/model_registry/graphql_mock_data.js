@@ -104,6 +104,13 @@ export const candidate = {
 
 export const modelVersionWithCandidate = {
   id: 'gid://gitlab/Ml::ModelVersion/1',
+  author: {
+    id: 'gid://gitlab/User/1',
+    name: 'name',
+    avatarUrl: 'path/to/avatar',
+    webUrl: 'path/to/user',
+  },
+  createdAt: '2023-12-06T12:41:48Z',
   version: '1.0.4999',
   packageId: 'gid://gitlab/Packages::Package/12',
   description: 'A model version description',
@@ -324,6 +331,13 @@ export const modelWithoutVersion = {
 
 export const model = {
   id: 'gid://gitlab/Ml::Model/1',
+  createdAt: '2023-12-06T12:41:48Z',
+  author: {
+    id: 'gid://gitlab/User/1',
+    name: 'Root',
+    avatarUrl: 'path/to/avatar',
+    webUrl: 'path/to/user',
+  },
   description: 'A model description',
   descriptionHtml: 'A model description',
   name: 'gitlab_amazing_model',
