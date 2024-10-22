@@ -410,40 +410,23 @@ export default {
                   class="gl-text-blue-500"
                 />
               </gl-form-checkbox>
-              <template v-if="hasDrafts">
-                <comment-type-dropdown
-                  v-model="noteType"
-                  class="gl-mr-3"
-                  data-testid="add-to-review-dropdown"
-                  :disabled="disableSubmitButton"
-                  :tracking-label="trackingLabel"
-                  is-review-dropdown
-                  :noteable-display-name="noteableDisplayName"
-                  :discussions-require-resolution="discussionsRequireResolution"
-                  @click="handleSaveDraft()"
-                />
-                <gl-button
-                  :disabled="disableSubmitButton"
-                  data-testid="add-comment-now-button"
-                  category="secondary"
-                  class="gl-mr-3"
-                  @click.prevent="handleSave()"
-                  >{{ commentNowButtonTitle }}</gl-button
-                >
-              </template>
-              <template v-else>
-                <comment-type-dropdown
-                  v-model="noteType"
-                  class="gl-mr-3"
-                  data-testid="comment-button"
-                  :disabled="disableSubmitButton"
-                  :tracking-label="trackingLabel"
-                  :is-internal-note="noteIsInternal"
-                  :noteable-display-name="noteableDisplayName"
-                  :discussions-require-resolution="discussionsRequireResolution"
-                  @click="handleSave"
-                />
-              </template>
+              <gl-button
+                :disabled="disableSubmitButton"
+                data-testid="add-to-review-button"
+                category="primary"
+                variant="confirm"
+                class="gl-mr-3"
+                @click="handleSaveDraft()"
+                >{{ $options.i18n.addToReviewButton.saveComment }}</gl-button
+              >
+              <gl-button
+                :disabled="disableSubmitButton"
+                data-testid="add-comment-now-button"
+                category="secondary"
+                class="gl-mr-3"
+                @click.prevent="handleSave()"
+                >{{ commentNowButtonTitle }}</gl-button
+              >
               <gl-button
                 v-if="canToggleIssueState"
                 :loading="isToggleStateButtonLoading"
