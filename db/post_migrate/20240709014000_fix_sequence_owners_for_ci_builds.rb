@@ -624,7 +624,6 @@ class FixSequenceOwnersForCiBuilds < Gitlab::Database::Migration[2.2]
     ['vulnerability_issue_links_id_seq', 'vulnerability_issue_links.id'],
     ['vulnerability_merge_request_links_id_seq', 'vulnerability_merge_request_links.id'],
     ['vulnerability_occurrence_identifiers_id_seq', 'vulnerability_occurrence_identifiers.id'],
-    ['vulnerability_occurrence_pipelines_id_seq', 'vulnerability_occurrence_pipelines.id'],
     ['vulnerability_occurrences_id_seq', 'vulnerability_occurrences.id'],
     ['vulnerability_reads_id_seq', 'vulnerability_reads.id'],
     ['vulnerability_remediations_id_seq', 'vulnerability_remediations.id'],
