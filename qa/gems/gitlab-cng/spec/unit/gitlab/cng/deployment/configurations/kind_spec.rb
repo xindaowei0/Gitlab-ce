@@ -90,6 +90,11 @@ RSpec.describe Gitlab::Cng::Deployment::Configurations::Kind do
           }
         }
       },
+      gitlab: {
+        sidekiq: {
+          replicas: 2
+        }
+      },
       "nginx-ingress": {
         controller: {
           replicaCount: 1,

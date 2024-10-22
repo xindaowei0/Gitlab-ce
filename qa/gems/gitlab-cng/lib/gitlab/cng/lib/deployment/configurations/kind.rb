@@ -76,6 +76,11 @@ module Gitlab
                   }
                 }
               },
+              gitlab: {
+                sidekiq: {
+                  replicas: 2
+                }
+              },
               "nginx-ingress": {
                 controller: {
                   replicaCount: 1,
