@@ -12,10 +12,11 @@ import RefSelector from '~/ref/components/ref_selector.vue';
 import HighlightWorker from '~/vue_shared/components/source_viewer/workers/highlight_worker?worker';
 import CodeDropdown from '~/vue_shared/components/code_dropdown/code_dropdown.vue';
 import App from './components/app.vue';
-import Breadcrumbs from './components/breadcrumbs.vue';
+import Breadcrumbs from './components/header_area/breadcrumbs.vue';
 import ForkInfo from './components/fork_info.vue';
 import LastCommit from './components/last_commit.vue';
-import BlobControls from './components/blob_controls.vue';
+import BlobControls from './components/header_area/blob_controls.vue';
+import HeaderArea from './components/header_area.vue';
 import apolloProvider from './graphql';
 import commitsQuery from './queries/commits.query.graphql';
 import projectPathQuery from './queries/project_path.query.graphql';
@@ -206,6 +207,66 @@ export default function setupVueRepositoryList() {
     setTitle(path, ref, fullName);
   });
 
+  const headerEl = document.getElementById('js-repository-blob-header-app');
+  if (headerEl) {
+    const {
+      historyLink,
+      refType,
+      projectId,
+      breadcrumbsCanCollaborate,
+      breadcrumbsCanEditTree,
+      breadcrumbsCanPushCode,
+      breadcrumbsSelectedBranch,
+      breadcrumbsNewBranchPath,
+      breadcrumbsNewTagPath,
+      breadcrumbsNewBlobPath,
+      breadcrumbsForkNewBlobPath,
+      breadcrumbsForkNewDirectoryPath,
+      breadcrumbsForkUploadBlobPath,
+      breadcrumbsUploadPath,
+      breadcrumbsNewDirPath,
+      projectRootPath,
+      comparePath,
+    } = headerEl.dataset;
+
+    // eslint-disable-next-line no-new
+    new Vue({
+      el: headerEl,
+      provide: {
+        canCollaborate: parseBoolean(breadcrumbsCanCollaborate),
+        canEditTree: parseBoolean(breadcrumbsCanEditTree),
+        canPushCode: parseBoolean(breadcrumbsCanPushCode),
+        originalBranch: ref,
+        selectedBranch: breadcrumbsSelectedBranch,
+        newBranchPath: breadcrumbsNewBranchPath,
+        newTagPath: breadcrumbsNewTagPath,
+        newBlobPath: breadcrumbsNewBlobPath,
+        forkNewBlobPath: breadcrumbsForkNewBlobPath,
+        forkNewDirectoryPath: breadcrumbsForkNewDirectoryPath,
+        forkUploadBlobPath: breadcrumbsForkUploadBlobPath,
+        uploadPath: breadcrumbsUploadPath,
+        newDirPath: breadcrumbsNewDirPath,
+        projectRootPath,
+        comparePath,
+      },
+      apolloProvider,
+      router,
+      render(h) {
+        return h(HeaderArea, {
+          props: {
+            refType,
+            historyLink,
+            // BlobControls:
+            projectPath,
+            // RefSelector:
+            projectId,
+            refSelectorValue: refType ? joinPaths('refs', refType, ref) : ref,
+          },
+        });
+      },
+    });
+  }
+
   const breadcrumbEl = document.getElementById('js-repo-breadcrumb');
 
   if (breadcrumbEl) {
@@ -258,31 +319,33 @@ export default function setupVueRepositoryList() {
   }
 
   const treeHistoryLinkEl = document.getElementById('js-tree-history-link');
-  const { historyLink } = treeHistoryLinkEl.dataset;
-  // eslint-disable-next-line no-new
-  new Vue({
-    el: treeHistoryLinkEl,
-    router,
-    render(h) {
-      const url = new URL(window.location.href);
-      url.pathname = `${historyLink}/${
-        this.$route.params.path ? escapeFileUrl(this.$route.params.path) : ''
-      }`;
-      url.searchParams.set('ref_type', this.$route.meta.refType || this.$route.query.ref_type);
-      return h(
-        GlButton,
-        {
-          attrs: {
-            href: url.href,
-            // Ideally passing this class to `props` should work
-            // But it doesn't work here. :(
-            class: 'btn btn-default btn-md gl-button',
+  if (treeHistoryLinkEl) {
+    const { historyLink } = treeHistoryLinkEl.dataset;
+    // eslint-disable-next-line no-new
+    new Vue({
+      el: treeHistoryLinkEl,
+      router,
+      render(h) {
+        const url = new URL(window.location.href);
+        url.pathname = `${historyLink}/${
+          this.$route.params.path ? escapeFileUrl(this.$route.params.path) : ''
+        }`;
+        url.searchParams.set('ref_type', this.$route.meta.refType || this.$route.query.ref_type);
+        return h(
+          GlButton,
+          {
+            attrs: {
+              href: url.href,
+              // Ideally passing this class to `props` should work
+              // But it doesn't work here. :(
+              class: 'btn btn-default btn-md gl-button',
+            },
           },
-        },
-        [__('History')],
-      );
-    },
-  });
+          [__('History')],
+        );
+      },
+    });
+  }
 
   initWebIdeLink({ el: document.getElementById('js-tree-web-ide-link'), router });
 

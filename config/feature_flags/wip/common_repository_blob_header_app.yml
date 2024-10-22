@@ -1,0 +1,9 @@
+---
+name: common_repository_blob_header_app
+feature_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/497051
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/167906
+rollout_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/497345
+milestone: '17.5'
+group: group::source code
+type: wip
+default_enabled: false

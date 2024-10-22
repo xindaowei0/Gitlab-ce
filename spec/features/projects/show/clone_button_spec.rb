@@ -10,6 +10,7 @@ RSpec.describe 'Projects > Show > Code button', feature_category: :groups_and_pr
   describe 'when checking project main page user' do
     context 'with an admin role' do
       before do
+        stub_feature_flags(common_repository_blob_header_app: false)
         project.add_owner(admin)
         sign_in(admin)
         visit project_path(project)

@@ -7,6 +7,7 @@ RSpec.describe 'Projects > Files > User searches for files', feature_category: :
   let_it_be(:project) { create(:project, :repository, namespace: user.namespace) }
 
   before do
+    stub_feature_flags(common_repository_blob_header_app: false)
     sign_in(user)
   end
 

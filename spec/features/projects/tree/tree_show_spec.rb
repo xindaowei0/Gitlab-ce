@@ -16,6 +16,7 @@ RSpec.describe 'Projects tree', :js, feature_category: :web_ide do
 
   before do
     stub_application_setting(gravatar_enabled: gravatar_enabled)
+    stub_feature_flags(common_repository_blob_header_app: false)
 
     project.add_maintainer(user)
     sign_in(user)
