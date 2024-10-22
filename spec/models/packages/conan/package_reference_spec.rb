@@ -19,6 +19,11 @@ RSpec.describe Packages::Conan::PackageReference, type: :model, feature_category
       is_expected.to have_many(:package_revisions).inverse_of(:package_reference)
         .class_name('Packages::Conan::PackageRevision')
     end
+
+    it do
+      is_expected.to have_many(:file_metadata).inverse_of(:package_reference)
+        .class_name('Packages::Conan::FileMetadatum')
+    end
   end
 
   describe 'validations' do
