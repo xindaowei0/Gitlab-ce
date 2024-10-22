@@ -2,9 +2,9 @@
 
 require 'spec_helper'
 
-RSpec.describe ::InstanceMetadata::Kas do
+RSpec.describe AppConfig::KasMetadata, feature_category: :api do
   it 'has InstanceMetadataPolicy as declarative policy' do
-    expect(described_class.declarative_policy_class).to eq("InstanceMetadataPolicy")
+    expect(described_class.declarative_policy_class).to eq("AppConfig::InstanceMetadataPolicy")
   end
 
   context 'when KAS is enabled' do

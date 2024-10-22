@@ -1,15 +1,15 @@
 # frozen_string_literal: true
 
 require 'fast_spec_helper'
-require_relative '../../app/models/instance_metadata'
-require_relative '../../app/models/instance_metadata/kas'
+require_relative '../../../app/models/app_config/instance_metadata'
+require_relative '../../../app/models/app_config/kas_metadata'
 
-RSpec.describe InstanceMetadata do
+RSpec.describe AppConfig::InstanceMetadata, feature_category: :api do
   it 'has the correct properties' do
     expect(subject).to have_attributes(
       version: Gitlab::VERSION,
       revision: Gitlab.revision,
-      kas: kind_of(::InstanceMetadata::Kas),
+      kas: kind_of(AppConfig::KasMetadata),
       enterprise: Gitlab.ee?
     )
   end
