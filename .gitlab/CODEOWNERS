@@ -1319,6 +1319,7 @@ lib/gitlab/checks/**
 /app/views/shared/access_tokens/
 /app/views/shared/members/_two_factor_auth_badge.html.haml
 /app/views/shared/tokens/
+/app/workers/authorized_keys_worker.rb
 /app/workers/authorized_project_update/
 /app/workers/authorized_projects_worker.rb
 /app/workers/personal_access_tokens/
@@ -1630,13 +1631,6 @@ ee/lib/gitlab/llm/chain/agents/zero_shot/
 ee/lib/gitlab/llm/chain/agents/single_action_executor.rb
 ee/lib/gitlab/llm/chain/streamed_zero_shot_answer.rb
 ee/lib/gitlab/llm/completions/chat.rb
-
-[Code Suggestions] @code-creation-team/backend-engineers
-ee/lib/api/code_suggestions.rb
-ee/lib/code_suggestions/
-ee/lib/ai/context/dependencies/
-ee/app/services/ai/repository_xray/
-ee/app/workers/ai/repository_xray/
 
 # Fulfillment::Utilization
 ^[Usage Quotas] @gitlab-org/fulfillment/utilization/fe
