@@ -28,7 +28,7 @@ export default {
       </div>
       <div
         v-if="$scopedSlots.description"
-        class="gl-mt-2 gl-w-full gl-text-secondary"
+        class="gl-text-color-subtle gl-mt-2 gl-w-full"
         data-testid="page-heading-description"
       >
         <slot name="description"></slot>
