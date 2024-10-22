@@ -133,6 +133,81 @@ RSpec.describe Gitlab::I18n::TranslationEntry do
     end
   end
 
+  describe '#translation_contains_namespace' do
+    it 'is true when the msgstr contains namespace' do
+      data = {
+        msgid: '404|Not found',
+        msgstr: '404|No encontrado'
+      }
+      entry = described_class.new(entry_data: data, nplurals: 2)
+
+      expect(entry.translation_contains_namespace?).to be_truthy
+    end
+
+    it 'is true when one plural translation contains namespace' do
+      data = {
+        msgid: 'Test|hello world',
+        msgid_plural: 'Test|hello worlds',
+        "msgstr[0]" => 'Test|hello world',
+        "msgstr[1]" => 'hello worlds'
+      }
+      entry = described_class.new(entry_data: data, nplurals: 2)
+
+      expect(entry.translation_contains_namespace?).to be_truthy
+    end
+
+    it 'is true when all plural translation contains namespace' do
+      data = {
+        msgid: 'Test|hello world',
+        msgid_plural: 'Test|hello worlds',
+        "msgstr[0]" => 'Test|hello world',
+        "msgstr[1]" => 'Test|hello worlds'
+      }
+      entry = described_class.new(entry_data: data, nplurals: 2)
+
+      expect(entry.translation_contains_namespace?).to be_truthy
+    end
+
+    it "is false when the msgstr doesn't contain namespace" do
+      data = {
+        msgid: '404|Not found',
+        msgstr: 'No encontrado'
+      }
+      entry = described_class.new(entry_data: data, nplurals: 2)
+
+      expect(entry.translation_contains_namespace?).to be_falsy
+    end
+
+    it "is false when the msgstr contains namespace but source is from list of false positives" do
+      data = {
+        msgid: 'Example: (jar|exe)$',
+        msgstr: 'Ejemplo: (jar|exe)$'
+      }
+      entry = described_class.new(entry_data: data, nplurals: 2)
+
+      data_two = {
+        msgid: 'Example: (feature|hotfix)\\\\/.*',
+        msgstr: 'Ejemplo: (feature|hotfix)\\\\/.*'
+      }
+      entry_two = described_class.new(entry_data: data_two, nplurals: 2)
+
+      expect(entry_two.translation_contains_namespace?).to be_falsy
+      expect(entry.translation_contains_namespace?).to be_falsy
+    end
+
+    it 'is false when no plural translation contains namespace' do
+      data = {
+        msgid: 'Test|hello world',
+        msgid_plural: 'Test|hello worlds',
+        "msgstr[0]" => 'hello world',
+        "msgstr[1]" => 'hello worlds'
+      }
+      entry = described_class.new(entry_data: data, nplurals: 2)
+
+      expect(entry.translation_contains_namespace?).to be_falsy
+    end
+  end
+
   describe '#contains_unescaped_chars' do
     let(:data) { { msgid: '' } }
     let(:entry) { described_class.new(entry_data: data, nplurals: 2) }

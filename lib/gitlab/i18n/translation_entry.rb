@@ -5,6 +5,7 @@ module Gitlab
     class TranslationEntry
       PERCENT_REGEX = /(?:^|[^%])%(?!{\w*}|[a-z%])/
       ANGLE_BRACKET_REGEX = /[<>]/
+      NAMESPACE_CHECK_SRC_STRING_FALSE_POSITIVES = ['Example: (feature|hotfix)\\\\/.*', 'Example: (jar|exe)$'].freeze
 
       attr_reader :nplurals, :entry_data
 
@@ -66,6 +67,12 @@ module Gitlab
 
       def translations_have_multiple_lines?
         translation_entries.any?(Array)
+      end
+
+      def translation_contains_namespace?
+        all_translations.any? do |translation|
+          translation.include?('|') && NAMESPACE_CHECK_SRC_STRING_FALSE_POSITIVES.exclude?(msgid)
+        end
       end
 
       def msgid_contains_unescaped_chars?
