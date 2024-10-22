@@ -4,6 +4,9 @@ import { s__, __ } from '~/locale';
 export const RESOURCE_TYPE_GROUPS = 'groups';
 export const RESOURCE_TYPE_PROJECTS = 'projects';
 
+export const ACCESS_LEVEL_DEFAULT_STRING = 'DEFAULT';
+export const ACCESS_LEVEL_OWNER_STRING = 'OWNER';
+
 export const ORGANIZATION_ROOT_ROUTE_NAME = 'root';
 
 export const FORM_FIELD_NAME = 'name';
