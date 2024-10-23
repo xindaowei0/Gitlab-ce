@@ -4,13 +4,32 @@ module WorkItems
   module DataSync
     module Widgets
       class AwardEmoji < Base
-        def after_save_commit
-          # copy emoji, e.g.
-          # AwardEmojis::CopyService.new(work_item, target_work_item).execute
+        def after_create
+          return unless params[:operation] == :move
+          return unless target_work_item.get_widget(:award_emoji)
+
+          work_item.award_emoji.each_batch do |awards_batch|
+            ::AwardEmoji.insert_all(new_work_item_award_emoji(awards_batch))
+          end
         end
 
         def post_move_cleanup
-          # do it
+          work_item.award_emoji.delete_all
+        end
+
+        private
+
+        def new_work_item_award_emoji(awards_batch)
+          awards_batch.map do |award|
+            new_award = award.dup.as_json
+
+            new_award.delete("id")
+            new_award['created_at'] = award.created_at
+            new_award['updated_at'] = award.updated_at
+            new_award['awardable_id'] = target_work_item.id
+
+            new_award
+          end
         end
       end
     end

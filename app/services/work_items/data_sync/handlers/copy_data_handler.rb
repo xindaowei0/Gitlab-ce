@@ -4,6 +4,8 @@ module WorkItems
   module DataSync
     module Handlers
       class CopyDataHandler
+        CopyDataError = Class.new(StandardError)
+
         attr_reader :work_item, :target_namespace, :target_work_item_type, :current_user, :params, :create_params
 
         # rubocop:disable Layout/LineLength -- Keyword arguments are making the line a bit longer
@@ -47,13 +49,19 @@ module WorkItems
 
         def execute
           # create the new work item
-          ::WorkItems::DataSync::BaseCreateService.new(
+          create_result = ::WorkItems::DataSync::BaseCreateService.new(
             original_work_item: work_item,
             operation: params[:operation],
             container: target_namespace,
             current_user: current_user,
             params: create_params
           ).execute(skip_system_notes: true)
+
+          new_work_item = create_result[:work_item]
+
+          raise CopyDataError, create_result.errors.join(', ') if create_result.error? || new_work_item.blank?
+
+          new_work_item
         end
 
         private

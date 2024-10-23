@@ -350,6 +350,30 @@ module SystemNotes
       create_note(NoteSummary.new(noteable, project, author, body, action: 'cloned', created_at: created_at))
     end
 
+    # Called when noteable has been cloned
+    #
+    # noteable_ref - Referenced noteable
+    # direction    - symbol, :to or :from
+    # created_at   - timestamp for the system note, defaults to current time
+    #
+    # Example Note text:
+    #
+    #   "cloned to some_namespace/project_new#11"
+    #
+    # Returns the created Note object
+    def noteable_transfered(noteable_ref, direction, created_at: nil)
+      unless [:to, :from].include?(direction)
+        raise ArgumentError, "Invalid direction `#{direction}`"
+      end
+
+      cross_reference = noteable_ref.to_reference(project)
+      body = "cloned #{direction} #{cross_reference}"
+
+      track_issue_event(:track_issue_cloned_action) if direction == :to
+
+      create_note(NoteSummary.new(noteable, project, author, body, action: 'cloned', created_at: created_at))
+    end
+
     # Called when the confidentiality changes
     #
     # Example Note text:

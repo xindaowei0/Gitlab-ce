@@ -293,6 +293,15 @@ module SystemNoteService
     ::SystemNotes::IssuablesService.new(noteable: noteable, project: project, author: author).noteable_cloned(noteable_ref, direction, created_at: created_at)
   end
 
+  def noteable_transferred(noteable, project, noteable_ref, author, operation:, direction:, status:, created_at: nil)
+    raise ArgumentError, "Invalid operation `#{operation}`" unless [:cloned, :moved].include?(operation)
+    raise ArgumentError, "Invalid status `#{status}`" unless [:started, :complete].include?(status)
+
+    ::SystemNotes::IssuablesService.new(noteable: noteable, project: project, author: author).noteable_cloned(
+      noteable_ref, direction, created_at: created_at
+    )
+  end
+
   def mark_duplicate_issue(noteable, project, author, canonical_issue)
     ::SystemNotes::IssuablesService.new(noteable: noteable, project: project, author: author).mark_duplicate_issue(canonical_issue)
   end
