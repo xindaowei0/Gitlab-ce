@@ -855,6 +855,8 @@
   - 1
 - - terraform
   - 1
+- - test
+  - 1
 - - todos_destroyer
   - 1
 - - unassign_issuables

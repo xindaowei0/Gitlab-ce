@@ -13,7 +13,8 @@ export default {
     },
     canWriteModelRegistry: {
       type: Boolean,
-      required: true,
+      required: false,
+      default: false,
     },
     markdownPreviewPath: {
       type: String,

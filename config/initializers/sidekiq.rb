@@ -107,6 +107,11 @@ Sidekiq.configure_server do |config|
     end
   end
 
+  config.on(:quiet) do
+    Gitlab::SidekiqQuietState.instance.set_quiet(true)
+    puts "Sidekiq is now in quiet mode."
+  end
+
   config.on(:shutdown) do
     Gitlab::Cluster::LifecycleEvents.do_worker_stop
   end
