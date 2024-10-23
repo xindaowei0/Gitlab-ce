@@ -179,49 +179,55 @@ export default {
 </script>
 
 <template>
-  <div
-    ref="issuableFormWrapper"
-    :class="{ focus: isInputFocused }"
-    class="add-issuable-form-input-wrapper form-control gl-field-error-outline gl-h-auto gl-px-3 gl-pb-0 gl-pt-2"
-    @click="onIssuableFormWrapperClick"
-  >
-    <ul class="gl-m-0 gl-flex gl-list-none gl-flex-wrap gl-items-baseline gl-p-0">
-      <li
-        v-for="(reference, index) in references"
-        :key="reference"
-        class="gl-mb-2 gl-mr-2 gl-max-w-full"
-      >
-        <issue-token
-          :id-key="index"
-          :display-reference="reference.text || reference"
-          can-remove
-          is-condensed
-          :path-id-separator="pathIdSeparator"
-          event-namespace="pendingIssuable"
-          @pendingIssuableRemoveRequest="
-            (params) => {
-              $emit('pendingIssuableRemoveRequest', params);
-            }
-          "
-        />
-      </li>
-      <li class="gl-mb-2 gl-grow">
-        <input
-          :id="inputId"
-          ref="input"
-          :value="inputValue"
-          :placeholder="inputPlaceholder"
-          :aria-label="inputPlaceholder"
-          type="text"
-          class="gl-w-full gl-border-none gl-outline-none"
-          data-testid="add-issue-field"
-          autocomplete="off"
-          @input="onInput"
-          @focus="onFocus"
-          @blur="onBlur"
-          @keyup.escape.exact="$emit('addIssuableFormCancel')"
-        />
-      </li>
-    </ul>
+  <div class="gl-form-group">
+    <div
+      ref="issuableFormWrapper"
+      :class="{ focus: isInputFocused }"
+      class="add-issuable-form-input-wrapper form-control gl-field-error-outline gl-h-auto gl-px-3 gl-pb-0 gl-pt-2"
+      @click="onIssuableFormWrapperClick"
+    >
+      <ul class="gl-m-0 gl-flex gl-list-none gl-flex-wrap gl-items-baseline gl-p-0">
+        <li
+          v-for="(reference, index) in references"
+          :key="reference"
+          class="gl-mb-2 gl-mr-2 gl-max-w-full"
+        >
+          <issue-token
+            :id-key="index"
+            :display-reference="reference.text || reference"
+            can-remove
+            is-condensed
+            :path-id-separator="pathIdSeparator"
+            event-namespace="pendingIssuable"
+            @pendingIssuableRemoveRequest="
+              (params) => {
+                $emit('pendingIssuableRemoveRequest', params);
+              }
+            "
+          />
+        </li>
+        <li class="gl-mb-2 gl-grow">
+          <input
+            :id="inputId"
+            ref="input"
+            :aria-describedby="`${inputId}-description`"
+            :value="inputValue"
+            :placeholder="inputPlaceholder"
+            :aria-label="inputPlaceholder"
+            type="text"
+            class="gl-w-full gl-border-none gl-outline-none"
+            data-testid="add-issue-field"
+            autocomplete="off"
+            @input="onInput"
+            @focus="onFocus"
+            @blur="onBlur"
+            @keyup.escape.exact="$emit('addIssuableFormCancel')"
+          />
+        </li>
+      </ul>
+    </div>
+    <small :id="`${inputId}-description`" class="form-text text-muted">{{
+      __('Note: currently only issues can be added with this form')
+    }}</small>
   </div>
 </template>

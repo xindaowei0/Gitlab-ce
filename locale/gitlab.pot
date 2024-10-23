@@ -36535,6 +36535,9 @@ msgstr ""
 msgid "Note: current forks will keep their visibility level."
 msgstr ""
 
+msgid "Note: currently only issues can be added with this form"
+msgstr ""
+
 msgid "NoteForm|Note"
 msgstr ""
 
