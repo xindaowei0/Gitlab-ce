@@ -21,6 +21,11 @@ export default {
       type: String,
       required: true,
     },
+    deleteConfirmationNote: {
+      type: String,
+      required: false,
+      default: '',
+    },
     actionPrimaryText: {
       type: String,
       required: true,
@@ -74,6 +79,10 @@ export default {
       >
         <p>
           {{ deleteConfirmationText }}
+        </p>
+        <p v-if="deleteConfirmationNote" data-testid="confirmation-note">
+          <strong>{{ __('Note:') }}</strong>
+          {{ deleteConfirmationNote }}
         </p>
       </gl-modal>
     </template>

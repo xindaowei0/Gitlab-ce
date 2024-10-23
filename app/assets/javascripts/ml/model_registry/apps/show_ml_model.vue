@@ -219,10 +219,13 @@ export default {
               <delete-disclosure-dropdown-item
                 v-if="canWriteModelRegistry"
                 :action-primary-text="s__('MlModelRegistry|Delete model')"
-                :modal-title="s__('MlModelRegistry|Delete model?')"
+                :modal-title="s__('MlModelRegistry|Delete model')"
                 :delete-confirmation-text="
+                  s__('MlExperimentTracking|Are you sure you would like to delete this model?')
+                "
+                :delete-confirmation-note="
                   s__(
-                    'MlExperimentTracking|Deleting this model will delete the associated model versions, candidates and artifacts.',
+                    'MlExperimentTracking|Deleting this model also deletes all its versions, including any imported or uploaded  artifacts, and their associated settings.',
                   )
                 "
                 @confirm-deletion="deleteModel"

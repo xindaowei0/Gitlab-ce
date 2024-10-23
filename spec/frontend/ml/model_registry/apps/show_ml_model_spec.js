@@ -137,7 +137,13 @@ describe('ml/model_registry/apps/show_ml_model', () => {
       it('displays create button', () => {
         createWrapper();
 
-        expect(findDeleteButton().props('actionPrimaryText')).toBe('Delete model');
+        expect(findDeleteButton().props()).toEqual({
+          actionPrimaryText: 'Delete model',
+          deleteConfirmationNote:
+            'Deleting this model also deletes all its versions, including any imported or uploaded  artifacts, and their associated settings.',
+          deleteConfirmationText: 'Are you sure you would like to delete this model?',
+          modalTitle: 'Delete model',
+        });
       });
     });
 
