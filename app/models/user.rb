@@ -671,6 +671,12 @@ class User < ApplicationRecord
   scope :left_join_user_detail, -> { left_joins(:user_detail) }
   scope :preload_user_detail, -> { preload(:user_detail) }
 
+  scope :group_hierarchy_project_bots, ->(group) do
+    joins(:user_detail)
+      .where(user_detail: { bot_namespace: group.self_and_descendants(include_project_namespaces: true) })
+      .project_bot
+  end
+
   def self.supported_keyset_orderings
     {
       id: [:asc, :desc],

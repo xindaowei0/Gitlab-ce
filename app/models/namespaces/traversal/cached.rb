@@ -11,12 +11,18 @@ module Namespaces
       end
 
       override :self_and_descendant_ids
-      def self_and_descendant_ids
+      def self_and_descendant_ids(include_project_namespaces: false)
         return super unless attempt_to_use_cached_data?
+
+        skope = if include_project_namespaces
+                  Namespace
+                else
+                  self.class
+                end
 
         scope_with_cached_ids(
           super,
-          self.class,
+          skope,
           Namespaces::Descendants.arel_table[:self_and_descendant_group_ids]
         )
       end

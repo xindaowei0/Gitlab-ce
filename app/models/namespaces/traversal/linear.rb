@@ -120,16 +120,22 @@ module Namespaces
         all_projects.select(:id)
       end
 
-      def self_and_descendants
+      def self_and_descendants(include_project_namespaces: false)
         return super unless use_traversal_ids?
 
-        lineage(top: self)
+        skope = if include_project_namespaces
+                  Namespace
+                else
+                  self.class
+                end
+
+        lineage(top: self, skope: skope)
       end
 
-      def self_and_descendant_ids
+      def self_and_descendant_ids(include_project_namespaces: false)
         return super unless use_traversal_ids?
 
-        self_and_descendants.as_ids
+        self_and_descendants(include_project_namespaces: include_project_namespaces).as_ids
       end
 
       def descendants
@@ -265,10 +271,8 @@ module Namespaces
       end
 
       # Search this namespace's lineage. Bound inclusively by top node.
-      def lineage(top: nil, bottom: nil, hierarchy_order: nil)
+      def lineage(top: nil, bottom: nil, hierarchy_order: nil, skope: self.class)
         raise UnboundedSearch, 'Must bound search by either top or bottom' unless top || bottom
-
-        skope = self.class
 
         if top
           skope = skope.where("traversal_ids @> ('{?}')", top.id)

@@ -73,12 +73,12 @@ module Namespaces
       end
       alias_method :recursive_descendants, :descendants
 
-      def self_and_descendants
+      def self_and_descendants(*)
         object_hierarchy(self.class.where(id: id)).base_and_descendants
       end
       alias_method :recursive_self_and_descendants, :self_and_descendants
 
-      def self_and_descendant_ids
+      def self_and_descendant_ids(*)
         object_hierarchy(self.class.where(id: id)).base_and_descendant_ids
       end
       alias_method :recursive_self_and_descendant_ids, :self_and_descendant_ids
