@@ -156,7 +156,8 @@ You should not use the GitLab domain to serve user pages. For more information s
 Depending on your needs, you can set up GitLab Pages in 4 different ways.
 
 The following examples are listed from the easiest setup to the most
-advanced one.
+advanced one. The absolute minimum requirement is to set up the wildcard DNS
+because that is needed in all configurations.
 
 ### Wildcard domains
 
@@ -497,7 +498,7 @@ In that case, the Pages daemon is running, NGINX still proxies requests to
 the daemon but the daemon is also able to receive requests from the outside
 world. Custom domains and TLS are supported.
 
-1. Place the wildcard TLS certificate for `*.example.io` and the key inside `/etc/gitlab/ssl`.
+1. Place the wildcard LTS certificate for `*.example.io` and the key inside `/etc/gitlab/ssl`.
 1. In `/etc/gitlab/gitlab.rb` specify the following configuration:
 
    ```ruby
@@ -560,7 +561,7 @@ To enable it:
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings > Preferences**.
 1. Expand **Pages**.
-1. Enter the email address for receiving notifications and accept the Terms of Service for Let's Encrypt.
+1. Enter the email address for receiving notifications and accept Let's Encrypt's Terms of Service.
 1. Select **Save changes**.
 
 ### Access control
@@ -743,7 +744,7 @@ opened) it's refreshed. This extends the time the archive remains in memory from
 After an archive reaches `zip_cache_expiration`, it's marked as expired and removed on the next
 `zip_cache_cleanup` interval.
 
-![A timeline shows the ZIP cache refresh extends the ZIP cache expiration time.](img/zip_cache_configuration_v13_7.png)
+![A timeline shows the ZIP cache refresh extends the ZIP cache expiration time.](img/zip_cache_configuration.png)
 
 ### HTTP Strict Transport Security (HSTS) support
 

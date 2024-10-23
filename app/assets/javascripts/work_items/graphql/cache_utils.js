@@ -1,6 +1,6 @@
 import { produce } from 'immer';
 import VueApollo from 'vue-apollo';
-import { isEmpty, map, pick, isEqual } from 'lodash';
+import { isEmpty } from 'lodash';
 import { apolloProvider } from '~/graphql_shared/issuable_client';
 import { issuesListClient } from '~/issues/list';
 import { TYPENAME_USER } from '~/graphql_shared/constants';
@@ -34,7 +34,6 @@ import {
   WIDGET_TYPE_CRM_CONTACTS,
   NEW_WORK_ITEM_IID,
   WIDGET_TYPE_CURRENT_USER_TODOS,
-  WIDGET_TYPE_LINKED_ITEMS,
 } from '../constants';
 import workItemByIidQuery from './work_item_by_iid.query.graphql';
 import getWorkItemTreeQuery from './work_item_tree.query.graphql';
@@ -309,7 +308,6 @@ export const setNewWorkItemCache = async (
     WIDGET_TYPE_START_AND_DUE_DATE,
     WIDGET_TYPE_PROGRESS,
     WIDGET_TYPE_HEALTH_STATUS,
-    WIDGET_TYPE_LINKED_ITEMS,
     WIDGET_TYPE_COLOR,
     WIDGET_TYPE_HIERARCHY,
     WIDGET_TYPE_TIME_TRACKING,
@@ -322,7 +320,7 @@ export const setNewWorkItemCache = async (
   }
 
   const workItemTitleCase = convertEachWordToTitleCase(workItemType.split('_').join(' '));
-  const availableWidgets = widgetDefinitions?.flatMap((i) => i.type) || [];
+  const availableWidgets = widgetDefinitions?.flatMap((i) => i.type);
   const currentUserId = convertToGraphQLId(TYPENAME_USER, gon?.current_user_id);
   const baseURL = getBaseURL();
 
@@ -353,16 +351,6 @@ export const setNewWorkItemCache = async (
             __typename: 'UserCoreConnection',
           },
           __typename: 'WorkItemWidgetAssignees',
-        });
-      }
-
-      if (widgetName === WIDGET_TYPE_LINKED_ITEMS) {
-        widgets.push({
-          type: WIDGET_TYPE_LINKED_ITEMS,
-          linkedItems: {
-            nodes: [],
-          },
-          __typename: 'WorkItemWidgetLinkedItems',
         });
       }
 
@@ -522,21 +510,8 @@ export const setNewWorkItemCache = async (
 
   const draftData = JSON.parse(getDraft(autosaveKey));
 
-  // get the widgets stored in draft data
-  const draftDataWidgets = map(draftData?.workspace?.workItem?.widgets, pick('type')) || [];
-
-  // this is to fix errors when we are introducing a new widget and the cache always updates from the old widgets
-  // Like if we we introduce a new widget , the user might always see the cached data until hits cancel
-  const draftWidgetsAreSameAsCacheDigits = isEqual(
-    draftDataWidgets.sort(),
-    availableWidgets.sort(),
-  );
-
   const isValidDraftData =
-    draftData?.workspace?.workItem &&
-    getStorageDraftString &&
-    draftData?.workspace?.workItem &&
-    isEmpty(draftWidgetsAreSameAsCacheDigits);
+    !isEmpty(draftData) && getStorageDraftString && draftData?.workspace?.workItem;
 
   /** check in case of someone plays with the localstorage, we need to be sure */
   if (!isValidDraftData) {

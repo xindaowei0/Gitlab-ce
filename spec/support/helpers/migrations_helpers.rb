@@ -153,6 +153,8 @@ module MigrationsHelpers
     if metadata_schema == :latest
       migrations.last.version
     elsif self.class.metadata[:level] == :background_migration
+      raise "Schema cannot be specified for background migrations" if ENV[CI].nil? && metadata_schema.any?
+
       metadata_schema || finalized_by_version || migrations.last.version
     else
       metadata_schema || previous_migration.version

@@ -1,7 +1,7 @@
 ---
 api_type:
 attr: dashboard_limit_enabled
-clusterwide: true
+clusterwide:
 column: dashboard_limit_enabled
 db_type: boolean
 default: 'false'

@@ -9,7 +9,7 @@ description: "Documentation for developers interested in contributing features o
 
 ## GitLab Observability development setup
 
-There are two options for developing and debugging GitLab Observability:
+There are two options for developing and debugging GitLab Observablity:
 
 - [Run GDK locally and connect to the staging instance](#run-gdk-and-connect-to-the-staging-instance-of-gitlab-observability-backend) of [GitLab Observability Backend](https://gitlab.com/gitlab-org/opstrace/opstrace). This is the simplest and recommended approach for those looking to make changes, or verify changes to Rails, Sidekiq or Workhorse.
 - [Use the purpose built `devvm`](#use-the-purpose-built-devvm). This is more involved but includes a development deployment of the [GitLab Observability Backend](https://gitlab.com/gitlab-org/opstrace/opstrace). This is recommended for those who want to make changes to the GitLab Observability Backend component.
@@ -37,8 +37,7 @@ How to enable:
    export GITLAB_SIMULATE_SAAS=0
    export GITLAB_LICENSE_MODE=test
    export CUSTOMER_PORTAL_URL=https://customers.staging.gitlab.com
-   export OVERRIDE_OBSERVABILITY_QUERY_URL=https://observe.staging.gitlab.com
-   export OVERRIDE_OBSERVABILITY_INGEST_URL=https://observe.staging.gitlab.com
+   export OVERRIDE_OBSERVABILITY_URL=https://observe.staging.gitlab.com
    ```
 
    On a non-GDK/GCK instance, you can set the variables using `gitlab_rails['env']` in the `gitlab.rb` file:
@@ -47,8 +46,7 @@ How to enable:
    gitlab_rails['env'] = {
    'GITLAB_LICENSE_MODE' => 'test',
    'CUSTOMER_PORTAL_URL' => 'https://customers.staging.gitlab.com',
-   'OVERRIDE_OBSERVABILITY_QUERY_URL' => 'https://observe.staging.gitlab.com',
-   'OVERRIDE_OBSERVABILITY_INGEST_URL' => 'https://observe.staging.gitlab.com'
+   'OVERRIDE_OBSERVABILITY_URL' => 'https://observe.staging.gitlab.com'
    }
    ```
 

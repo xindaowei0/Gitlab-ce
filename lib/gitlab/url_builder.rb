@@ -62,8 +62,6 @@ module Gitlab
           design_url(object, **options)
         when ::Packages::Package
           package_url(object, **options)
-        when ::Key
-          instance.user_settings_ssh_key_url(object)
         else
           raise NotImplementedError, "No URL builder defined for #{object.inspect}"
         end
@@ -157,7 +155,7 @@ module Gitlab
       def package_url(package, **options)
         project = package.project
 
-        if package.terraform_module?
+        if package.infrastructure_package?
           return instance.project_infrastructure_registry_url(project, package,
 **options)
         end

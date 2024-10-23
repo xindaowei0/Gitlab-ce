@@ -47,7 +47,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
   it { is_expected.to have_many(:report_results).with_foreign_key(:build_id) }
   it { is_expected.to have_many(:pages_deployments).with_foreign_key(:ci_build_id) }
   it { is_expected.to have_many(:tag_links).with_foreign_key(:build_id).class_name('Ci::BuildTag').inverse_of(:build) }
-  it { is_expected.to have_many(:simple_tags).class_name('Ci::Tag').through(:tag_links).source(:tag) }
 
   it { is_expected.to have_one(:runner_manager).through(:runner_manager_build) }
   it { is_expected.to have_one(:runner_session).with_foreign_key(:build_id) }
@@ -1659,6 +1658,14 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
       it { is_expected.to match(/^new \[MASKED\]x+ data$/) }
 
+      context 'when consistent_ci_variable_masking feature is disabled' do
+        before do
+          stub_feature_flags(consistent_ci_variable_masking: false)
+        end
+
+        it { is_expected.to match(/^new x+ data$/) }
+      end
+
       it 'increments trace mutation metric' do
         build.hide_secrets(data, metrics)
 
@@ -1674,6 +1681,14 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       let(:data) { "new #{build.token} data" }
 
       it { is_expected.to match(/^new \[MASKED\]x+ data$/) }
+
+      context 'when consistent_ci_variable_masking feature is disabled' do
+        before do
+          stub_feature_flags(consistent_ci_variable_masking: false)
+        end
+
+        it { is_expected.to match(/^new x+ data$/) }
+      end
 
       it 'increments trace mutation metric' do
         build.hide_secrets(data, metrics)
@@ -4316,22 +4331,17 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
   end
 
   describe '#pages_generator?', feature_category: :pages do
-    where(:name, :pages_config, :enabled, :result) do
-      'foo' | nil | false | false
-      'pages' | nil | false | false
-      'pages:preview' | nil | true | false
-      'pages' | nil | true | true
-      'foo' | true | true | true
-      'foo' | { expire_in: '1 day' } | true | true
-      'foo' | false | true | false
-      'pages' | false | true | false
+    where(:name, :enabled, :result) do
+      'foo' | false | false
+      'pages' | false | false
+      'pages:preview' | true | false
+      'pages' | true | true
     end
 
     with_them do
       before do
         stub_pages_setting(enabled: enabled)
-        build.update!(name: name, options: { pages: pages_config })
-        stub_feature_flags(customizable_pages_job_name: true)
+        build.update!(name: name)
       end
 
       subject { build.pages_generator? }
@@ -5368,7 +5378,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
       it 'wraps around to max size of a signed smallint' do
         expect { drop_with_exit_code }
-        .to change { build.reload.metadata&.exit_code }.from(nil).to(32767)
+        .to change { build.reload.metadata&.exit_code }.from(nil).to(2)
       end
     end
   end
@@ -5524,14 +5534,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
         end
 
         it { expect(matchers).to all be_protected }
-      end
-
-      context 'with use_new_queue_tags disabled' do
-        before do
-          stub_feature_flags(use_new_queue_tags: false)
-        end
-
-        it { expect(matchers.map(&:tag_list)).to match_array([[], %w[tag1 tag2]]) }
       end
     end
   end
@@ -6077,24 +6079,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       create(:ci_build_source, build: build, source: 'scan_execution_policy')
 
       expect(build.source).to eq('scan_execution_policy')
-    end
-  end
-
-  describe '#tags_ids_relation' do
-    let(:tag_list) { %w[ruby postgres docker] }
-
-    before do
-      build.update!(tag_list: tag_list)
-    end
-
-    it { expect(build.tags_ids_relation.pluck(:name)).to match_array(tag_list) }
-
-    context 'with use_new_queue_tags disabled' do
-      before do
-        stub_feature_flags(use_new_queue_tags: false)
-      end
-
-      it { expect(build.tags_ids_relation.pluck(:name)).to match_array(tag_list) }
     end
   end
 end

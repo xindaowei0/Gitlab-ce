@@ -82,6 +82,8 @@ $gl-font-weight-bold: 600;
 $gl-text-color: $gray-900;
 $gl-text-color-secondary: $gray-500 !default;
 $gl-text-color-tertiary: $gray-400;
+$gl-text-color-inverted: $white;
+$gl-text-color-secondary-inverted: rgba($white, 0.85);
 $gl-text-color-disabled: $gray-400;
 $link-color: var(--gl-text-color-link) !default;
 $link-hover-color: var(--gl-text-color-link) !default;
@@ -215,8 +217,7 @@ $dark-diff-match-color: rgba($white, 0.1);
 $diff-image-info-color: #808080;
 $diff-view-modes-color: #808080;
 $diff-view-modes-border: #c1c1c1;
-$diff-jagged-border-gradient-color: $gray-200;
-$diff-jagged-bg-color: var(--gl-background-color-subtle);
+$diff-jagged-border-gradient-color: $gray-100;
 
 /*
  * Fonts

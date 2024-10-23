@@ -9,31 +9,29 @@ module Gitlab
         InvalidLoadBalancerNameError = Class.new(StandardError)
 
         # lb - Gitlab::Database::LoadBalancing::LoadBalancer instance
-        def self.current(load_balancer)
-          return Session.current unless use_session_map?
+        def self.current(lb)
+          return cached_instance.lookup(lb) if use_session_map?
 
-          cached_instance.lookup(load_balancer)
+          Session.current
         end
 
         # models - Array<ActiveRecord::Base>
         def self.with_sessions(models)
-          return Session.current unless use_session_map?
-
           dbs = models.map { |m| m.load_balancer.name }.uniq
           dbs.each { |db| cached_instance.validate_db_name(db) }
           ScopedSessions.new(dbs, cached_instance.session_map)
         end
 
         def self.clear_session
-          return Session.clear_session unless use_session_map?
+          return RequestStore.delete(CACHE_KEY) if use_session_map?
 
-          RequestStore.delete(CACHE_KEY)
+          Session.clear_session
         end
 
         def self.without_sticky_writes(&)
-          return Session.without_sticky_writes(&) unless use_session_map?
+          return with_sessions(Gitlab::Database::LoadBalancing.base_models).ignore_writes(&) if use_session_map?
 
-          with_sessions(Gitlab::Database::LoadBalancing.base_models).ignore_writes(&)
+          Session.without_sticky_writes(&)
         end
 
         def self.use_session_map?
@@ -42,9 +40,6 @@ module Gitlab
           Gitlab::Database::QueryAnalyzers::Base::QueryAnalyzerError
           # If the feature_gates table is missing, we should default to a false.
           # In a migration scope, we also rescue and default to false.
-          false
-        rescue StandardError => e
-          ::Gitlab::ErrorTracking.track_exception(e)
           false
         end
         private_class_method :use_session_map?
@@ -64,8 +59,8 @@ module Gitlab
           @session_map[:primary] = Gitlab::Database::LoadBalancing::Session.new
         end
 
-        def lookup(load_balancer)
-          name = load_balancer.name
+        def lookup(lb)
+          name = lb.name
           validate_db_name(name)
           session_map[name]
         end

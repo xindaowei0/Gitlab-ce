@@ -1,7 +1,7 @@
 ---
 api_type: string
 attr: rate_limiting_response_text
-clusterwide: true
+clusterwide:
 column: rate_limiting_response_text
 db_type: text
 default:

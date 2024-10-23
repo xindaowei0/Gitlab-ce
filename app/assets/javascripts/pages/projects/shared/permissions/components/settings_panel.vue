@@ -1,6 +1,5 @@
 <script>
 import { GlButton, GlIcon, GlSprintf, GlLink, GlFormCheckbox, GlToggle } from '@gitlab/ui';
-import SecretManagerSettings from 'ee_component/pages/projects/shared/permissions/components/secret_manager_settings.vue';
 import ConfirmDanger from '~/vue_shared/components/confirm_danger/confirm_danger.vue';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import settingsMixin from 'ee_else_ce/pages/projects/shared/permissions/mixins/settings_pannel_mixin';
@@ -95,10 +94,10 @@ export default {
     ),
     pipelineExecutionPoliciesLabel: s__('ProjectSettings|Pipeline execution policies'),
     sppRepositoryPipelineAccessLabel: s__(
-      'ProjectSettings|Grant access to the CI/CD configurations for projects linked to this security policy project as the source for security policies.',
+      'ProjectSettings|Grant access to this repository for projects linked to it as the security policy project source for security policies.',
     ),
     sppRepositoryPipelineAccessHelpText: s__(
-      'ProjectSettings|Allow users and tokens read-only access to fetch security policy configurations in this project to enforce policies. %{linkStart}Learn more%{linkEnd}.',
+      'ProjectSettings|Allow users and tokens read-only access to fetch security policy configurations within this project to enforce policies. %{linkStart}Learn more%{linkEnd}.',
     ),
   },
   VISIBILITY_LEVEL_PRIVATE_INTEGER,
@@ -120,7 +119,6 @@ export default {
     GlFormCheckbox,
     GlToggle,
     ConfirmDanger,
-    SecretManagerSettings,
     OtherProjectSettings: () =>
       import(
         'jh_component/pages/projects/shared/permissions/components/other_project_settings.vue'
@@ -135,11 +133,6 @@ export default {
       default: false,
     },
     canAddCatalogResource: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    canManageSecretManager: {
       type: Boolean,
       required: false,
       default: false,
@@ -1177,11 +1170,6 @@ export default {
     </project-setting-row>
     <ci-catalog-settings
       v-if="canAddCatalogResource"
-      class="gl-mb-5"
-      :full-path="confirmationPhrase"
-    />
-    <secret-manager-settings
-      v-if="canManageSecretManager"
       class="gl-mb-5"
       :full-path="confirmationPhrase"
     />

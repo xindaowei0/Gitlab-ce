@@ -20,7 +20,6 @@ import TaskList from '~/task_list';
 import mrWidgetEventHub from '~/vue_merge_request_widget/event_hub';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
 import { TYPENAME_NOTE } from '~/graphql_shared/constants';
-import { useBatchComments } from '~/batch_comments/store';
 import notesEventHub from '../../event_hub';
 
 import promoteTimelineEvent from '../../graphql/promote_timeline_event.mutation.graphql';
@@ -29,8 +28,8 @@ import * as constants from '../../constants';
 import * as types from '../../stores/mutation_types';
 import * as utils from '../../stores/utils';
 
-export function updateLockedAttribute({ locked, fullPath }) {
-  const { iid, targetType } = this.getNoteableData;
+export const updateLockedAttribute = ({ commit, getters }, { locked, fullPath }) => {
+  const { iid, targetType } = getters.getNoteableData;
 
   return utils.gqClient
     .mutate({
@@ -50,133 +49,117 @@ export function updateLockedAttribute({ locked, fullPath }) {
           ? data.issueSetLocked.issue.discussionLocked
           : data.mergeRequestSetLocked.mergeRequest.discussionLocked;
 
-      this[types.SET_ISSUABLE_LOCK](discussionLocked);
+      commit(types.SET_ISSUABLE_LOCK, discussionLocked);
     });
-}
+};
 
-export function expandDiscussion(data) {
+export const expandDiscussion = ({ commit, dispatch }, data) => {
   if (data.discussionId) {
-    // tryStore only used for migration, refactor the store to avoid using this helper
-    this.tryStore('legacyDiffs').renderFileForDiscussionId(data.discussionId);
+    dispatch('diffs/renderFileForDiscussionId', data.discussionId, { root: true });
   }
 
-  this[types.EXPAND_DISCUSSION](data);
-}
+  commit(types.EXPAND_DISCUSSION, data);
+};
 
-export function collapseDiscussion(data) {
-  return this[types.COLLAPSE_DISCUSSION](data);
-}
+export const collapseDiscussion = ({ commit }, data) => commit(types.COLLAPSE_DISCUSSION, data);
 
-export function setNotesData(data) {
-  return this[types.SET_NOTES_DATA](data);
-}
+export const setNotesData = ({ commit }, data) => commit(types.SET_NOTES_DATA, data);
 
-export function setNoteableData(data) {
-  return this[types.SET_NOTEABLE_DATA](data);
-}
+export const setNoteableData = ({ commit }, data) => commit(types.SET_NOTEABLE_DATA, data);
 
-export function setConfidentiality(data) {
-  return this[types.SET_ISSUE_CONFIDENTIAL](data);
-}
+export const setConfidentiality = ({ commit }, data) => commit(types.SET_ISSUE_CONFIDENTIAL, data);
 
-export function setUserData(data) {
-  return this[types.SET_USER_DATA](data);
-}
+export const setUserData = ({ commit }, data) => commit(types.SET_USER_DATA, data);
 
-export function setLastFetchedAt(data) {
-  return this[types.SET_LAST_FETCHED_AT](data);
-}
+export const setLastFetchedAt = ({ commit }, data) => commit(types.SET_LAST_FETCHED_AT, data);
 
-export function setInitialNotes(discussions) {
-  return this[types.ADD_OR_UPDATE_DISCUSSIONS](discussions);
-}
+export const setInitialNotes = ({ commit }, discussions) =>
+  commit(types.ADD_OR_UPDATE_DISCUSSIONS, discussions);
 
-export function setTargetNoteHash(data) {
-  return this[types.SET_TARGET_NOTE_HASH](data);
-}
+export const setTargetNoteHash = ({ commit }, data) => commit(types.SET_TARGET_NOTE_HASH, data);
 
-export function setNotesFetchedState(state) {
-  return this[types.SET_NOTES_FETCHED_STATE](state);
-}
+export const setNotesFetchedState = ({ commit }, state) =>
+  commit(types.SET_NOTES_FETCHED_STATE, state);
 
-export function toggleDiscussion(data) {
-  return this[types.TOGGLE_DISCUSSION](data);
-}
+export const toggleDiscussion = ({ commit }, data) => commit(types.TOGGLE_DISCUSSION, data);
 
-export function toggleAllDiscussions() {
-  const expanded = this.allDiscussionsExpanded;
-  this[types.SET_EXPAND_ALL_DISCUSSIONS](!expanded);
-}
+export const toggleAllDiscussions = ({ commit, getters }) => {
+  const expanded = getters.allDiscussionsExpanded;
+  commit(types.SET_EXPAND_ALL_DISCUSSIONS, !expanded);
+};
 
-export function fetchDiscussions({ path, filter, persistFilter }) {
+export const fetchDiscussions = (
+  { commit, dispatch, getters },
+  { path, filter, persistFilter },
+) => {
   let config =
     filter !== undefined
       ? { params: { notes_filter: filter, persist_filter: persistFilter } }
       : null;
 
-  if (this.noteableType === constants.MERGE_REQUEST_NOTEABLE_TYPE) {
+  if (getters.noteableType === constants.MERGE_REQUEST_NOTEABLE_TYPE) {
     config = { params: { notes_filter: 0, persist_filter: false } };
   }
 
   if (
-    this.noteableType === constants.ISSUE_NOTEABLE_TYPE ||
-    this.noteableType === constants.MERGE_REQUEST_NOTEABLE_TYPE
+    getters.noteableType === constants.ISSUE_NOTEABLE_TYPE ||
+    getters.noteableType === constants.MERGE_REQUEST_NOTEABLE_TYPE
   ) {
-    return this.fetchDiscussionsBatch({ path, config, perPage: 20 });
+    return dispatch('fetchDiscussionsBatch', { path, config, perPage: 20 });
   }
 
   return axios.get(path, config).then(({ data }) => {
-    this[types.ADD_OR_UPDATE_DISCUSSIONS](data);
-    this[types.SET_FETCHING_DISCUSSIONS](false);
+    commit(types.ADD_OR_UPDATE_DISCUSSIONS, data);
+    commit(types.SET_FETCHING_DISCUSSIONS, false);
 
-    this.updateResolvableDiscussionsCounts();
+    dispatch('updateResolvableDiscussionsCounts');
   });
-}
+};
 
-export function fetchNotes() {
-  if (this.isFetching) return null;
+export const fetchNotes = ({ dispatch, getters }) => {
+  if (getters.isFetching) return null;
 
-  this.setFetchingState(true);
+  dispatch('setFetchingState', true);
 
-  return this.fetchDiscussions(this.getFetchDiscussionsConfig)
-    .then(() => this.initPolling())
+  return dispatch('fetchDiscussions', getters.getFetchDiscussionsConfig)
+    .then(() => dispatch('initPolling'))
     .then(() => {
-      this.setLoadingState(false);
-      this.setNotesFetchedState(true);
+      dispatch('setLoadingState', false);
+      dispatch('setNotesFetchedState', true);
       notesEventHub.$emit('fetchedNotesData');
-      this.setFetchingState(false);
+      dispatch('setFetchingState', false);
     })
     .catch(() => {
-      this.setLoadingState(false);
-      this.setNotesFetchedState(true);
+      dispatch('setLoadingState', false);
+      dispatch('setNotesFetchedState', true);
       createAlert({
         message: __('Something went wrong while fetching comments. Please try again.'),
       });
     });
-}
+};
 
-export function initPolling() {
-  if (this.isPollingInitialized) {
+export const initPolling = ({ state, dispatch, getters, commit }) => {
+  if (state.isPollingInitialized) {
     return;
   }
 
-  this.setLastFetchedAt(this.getNotesDataByProp('lastFetchedAt'));
+  dispatch('setLastFetchedAt', getters.getNotesDataByProp('lastFetchedAt'));
 
   const debouncedFetchUpdatedNotes = debounce(() => {
-    this.fetchUpdatedNotes();
+    dispatch('fetchUpdatedNotes');
   }, constants.FETCH_UPDATED_NOTES_DEBOUNCE_TIMEOUT);
 
   actionCable.subscriptions.create(
     {
       channel: 'Noteable::NotesChannel',
-      project_id: this.notesData.projectId,
-      group_id: this.notesData.groupId,
-      noteable_type: this.notesData.noteableType,
-      noteable_id: this.notesData.noteableId,
+      project_id: state.notesData.projectId,
+      group_id: state.notesData.groupId,
+      noteable_type: state.notesData.noteableType,
+      noteable_id: state.notesData.noteableId,
     },
     {
       connected() {
-        this.fetchUpdatedNotes();
+        dispatch('fetchUpdatedNotes');
       },
       received(data) {
         if (data.event === 'updated') {
@@ -186,10 +169,10 @@ export function initPolling() {
     },
   );
 
-  this[types.SET_IS_POLLING_INITIALIZED](true);
-}
+  commit(types.SET_IS_POLLING_INITIALIZED, true);
+};
 
-export function fetchDiscussionsBatch({ path, config, cursor, perPage }) {
+export const fetchDiscussionsBatch = ({ commit, dispatch }, { path, config, cursor, perPage }) => {
   const params = { ...config?.params, per_page: perPage };
 
   if (cursor) {
@@ -197,7 +180,7 @@ export function fetchDiscussionsBatch({ path, config, cursor, perPage }) {
   }
 
   return axios.get(path, { params }).then(({ data, headers }) => {
-    this[types.ADD_OR_UPDATE_DISCUSSIONS](data);
+    commit(types.ADD_OR_UPDATE_DISCUSSIONS, data);
 
     if (headers && headers['x-next-page-cursor']) {
       const nextConfig = { ...config };
@@ -207,7 +190,7 @@ export function fetchDiscussionsBatch({ path, config, cursor, perPage }) {
         delete nextConfig.params.persist_filter;
       }
 
-      return this.fetchDiscussionsBatch({
+      return dispatch('fetchDiscussionsBatch', {
         path,
         config: nextConfig,
         cursor: headers['x-next-page-cursor'],
@@ -215,102 +198,104 @@ export function fetchDiscussionsBatch({ path, config, cursor, perPage }) {
       });
     }
 
-    this[types.SET_DONE_FETCHING_BATCH_DISCUSSIONS](true);
-    this[types.SET_FETCHING_DISCUSSIONS](false);
-    this.updateResolvableDiscussionsCounts();
+    commit(types.SET_DONE_FETCHING_BATCH_DISCUSSIONS, true);
+    commit(types.SET_FETCHING_DISCUSSIONS, false);
+    dispatch('updateResolvableDiscussionsCounts');
 
     return undefined;
   });
-}
+};
 
-export function updateDiscussion(discussion) {
-  this[types.UPDATE_DISCUSSION](discussion);
+export const updateDiscussion = ({ commit, state }, discussion) => {
+  commit(types.UPDATE_DISCUSSION, discussion);
 
-  return utils.findNoteObjectById(this.discussions, discussion.id);
-}
+  return utils.findNoteObjectById(state.discussions, discussion.id);
+};
 
-export function setDiscussionSortDirection({ direction, persist = true }) {
-  this[types.SET_DISCUSSIONS_SORT]({ direction, persist });
-}
+export const setDiscussionSortDirection = ({ commit }, { direction, persist = true }) => {
+  commit(types.SET_DISCUSSIONS_SORT, { direction, persist });
+};
 
-export function setTimelineView(enabled) {
-  this[types.SET_TIMELINE_VIEW](enabled);
-}
+export const setTimelineView = ({ commit }, enabled) => {
+  commit(types.SET_TIMELINE_VIEW, enabled);
+};
 
-export function setSelectedCommentPosition(position) {
-  this[types.SET_SELECTED_COMMENT_POSITION](position);
-}
+export const setSelectedCommentPosition = ({ commit }, position) => {
+  commit(types.SET_SELECTED_COMMENT_POSITION, position);
+};
 
-export function setSelectedCommentPositionHover(position) {
-  this[types.SET_SELECTED_COMMENT_POSITION_HOVER](position);
-}
+export const setSelectedCommentPositionHover = ({ commit }, position) => {
+  commit(types.SET_SELECTED_COMMENT_POSITION_HOVER, position);
+};
 
-export function removeNote(note) {
-  const discussion = this.discussions.find(({ id }) => id === note.discussion_id);
+export const removeNote = ({ commit, dispatch, state }, note) => {
+  const discussion = state.discussions.find(({ id }) => id === note.discussion_id);
 
-  this[types.DELETE_NOTE](note);
+  commit(types.DELETE_NOTE, note);
 
-  this.updateMergeRequestWidget();
-  this.updateResolvableDiscussionsCounts();
+  dispatch('updateMergeRequestWidget');
+  dispatch('updateResolvableDiscussionsCounts');
 
   if (isInMRPage()) {
-    // tryStore only used for migration, refactor the store to avoid using this helper
-    this.tryStore('legacyDiffs').removeDiscussionsFromDiff(discussion);
+    dispatch('diffs/removeDiscussionsFromDiff', discussion);
   }
-}
+};
 
-export function deleteNote(note) {
-  return axios.delete(note.path).then(() => {
-    this.removeNote(note);
+export const deleteNote = ({ dispatch }, note) =>
+  axios.delete(note.path).then(() => {
+    dispatch('removeNote', note);
   });
-}
 
-export function updateNote({ endpoint, note }) {
-  return axios.put(endpoint, note).then(({ data }) => {
-    this[types.UPDATE_NOTE](data);
-    this.startTaskList();
+export const updateNote = ({ commit, dispatch }, { endpoint, note }) =>
+  axios.put(endpoint, note).then(({ data }) => {
+    commit(types.UPDATE_NOTE, data);
+    dispatch('startTaskList');
   });
-}
 
-export function updateOrCreateNotes(notes) {
+export const updateOrCreateNotes = ({ commit, state, getters, dispatch }, notes) => {
+  const { notesById } = getters;
   const debouncedFetchDiscussions = (isFetching) => {
     if (!isFetching) {
-      this[types.SET_FETCHING_DISCUSSIONS](true);
-      this.fetchDiscussions({ path: this.notesData.discussionsPath });
+      commit(types.SET_FETCHING_DISCUSSIONS, true);
+      dispatch('fetchDiscussions', { path: state.notesData.discussionsPath });
     } else {
       if (isFetching !== true) {
-        clearTimeout(this.currentlyFetchingDiscussions);
+        clearTimeout(state.currentlyFetchingDiscussions);
       }
 
-      this[types.SET_FETCHING_DISCUSSIONS](
+      commit(
+        types.SET_FETCHING_DISCUSSIONS,
         setTimeout(() => {
-          this.fetchDiscussions({ path: this.notesData.discussionsPath });
+          dispatch('fetchDiscussions', { path: state.notesData.discussionsPath });
         }, constants.DISCUSSION_FETCH_TIMEOUT),
       );
     }
   };
 
   notes.forEach((note) => {
-    if (this.notesById[note.id]) {
-      this[types.UPDATE_NOTE](note);
+    if (notesById[note.id]) {
+      commit(types.UPDATE_NOTE, note);
     } else if (note.type === constants.DISCUSSION_NOTE || note.type === constants.DIFF_NOTE) {
-      const discussion = utils.findNoteObjectById(this.discussions, note.discussion_id);
+      const discussion = utils.findNoteObjectById(state.discussions, note.discussion_id);
 
       if (discussion) {
-        this[types.ADD_NEW_REPLY_TO_DISCUSSION](note);
+        commit(types.ADD_NEW_REPLY_TO_DISCUSSION, note);
       } else if (note.type === constants.DIFF_NOTE && !note.base_discussion) {
-        debouncedFetchDiscussions(this.currentlyFetchingDiscussions);
+        debouncedFetchDiscussions(state.currentlyFetchingDiscussions);
       } else {
-        this[types.ADD_NEW_NOTE](note);
+        commit(types.ADD_NEW_NOTE, note);
       }
     } else {
-      this[types.ADD_NEW_NOTE](note);
+      commit(types.ADD_NEW_NOTE, note);
     }
   });
-}
+};
 
-export function promoteCommentToTimelineEvent({ noteId, addError, addGenericError }) {
-  this[types.SET_PROMOTE_COMMENT_TO_TIMELINE_PROGRESS](true); // Set loading state
+export const promoteCommentToTimelineEvent = (
+  { commit },
+  { noteId, addError, addGenericError },
+) => {
+  commit(types.SET_PROMOTE_COMMENT_TO_TIMELINE_PROGRESS, true); // Set loading state
   return utils.gqClient
     .mutate({
       mutation: promoteTimelineEvent,
@@ -350,48 +335,47 @@ export function promoteCommentToTimelineEvent({ noteId, addError, addGenericErro
       });
     })
     .finally(() => {
-      this[types.SET_PROMOTE_COMMENT_TO_TIMELINE_PROGRESS](false); // Revert loading state
+      commit(types.SET_PROMOTE_COMMENT_TO_TIMELINE_PROGRESS, false); // Revert loading state
     });
-}
+};
 
-export function replyToDiscussion({ endpoint, data: reply }) {
-  return axios.post(endpoint, reply).then(({ data }) => {
+export const replyToDiscussion = (
+  { commit, state, getters, dispatch },
+  { endpoint, data: reply },
+) =>
+  axios.post(endpoint, reply).then(({ data }) => {
     if (data.discussion) {
-      this[types.UPDATE_DISCUSSION](data.discussion);
+      commit(types.UPDATE_DISCUSSION, data.discussion);
 
-      this.updateOrCreateNotes(data.discussion.notes);
+      updateOrCreateNotes({ commit, state, getters, dispatch }, data.discussion.notes);
 
-      this.updateMergeRequestWidget();
-      this.startTaskList();
-      this.updateResolvableDiscussionsCounts();
+      dispatch('updateMergeRequestWidget');
+      dispatch('startTaskList');
+      dispatch('updateResolvableDiscussionsCounts');
     } else {
-      this[types.ADD_NEW_REPLY_TO_DISCUSSION](data);
+      commit(types.ADD_NEW_REPLY_TO_DISCUSSION, data);
     }
 
     return data;
   });
-}
 
-export function createNewNote({ endpoint, data: reply }) {
-  return axios.post(endpoint, reply).then(({ data }) => {
+export const createNewNote = ({ commit, dispatch }, { endpoint, data: reply }) =>
+  axios.post(endpoint, reply).then(({ data }) => {
     if (!data.errors) {
-      this[types.ADD_NEW_NOTE](data);
+      commit(types.ADD_NEW_NOTE, data);
 
-      this.updateMergeRequestWidget();
-      this.startTaskList();
-      this.updateResolvableDiscussionsCounts();
+      dispatch('updateMergeRequestWidget');
+      dispatch('startTaskList');
+      dispatch('updateResolvableDiscussionsCounts');
     }
     return data;
   });
-}
 
-export function removePlaceholderNotes() {
-  return this[types.REMOVE_PLACEHOLDER_NOTES]();
-}
+export const removePlaceholderNotes = ({ commit }) => commit(types.REMOVE_PLACEHOLDER_NOTES);
 
-export function resolveDiscussion({ discussionId }) {
-  const discussion = utils.findNoteObjectById(this.discussions, discussionId);
-  const isResolved = this.isDiscussionResolved(discussionId);
+export const resolveDiscussion = ({ state, dispatch, getters }, { discussionId }) => {
+  const discussion = utils.findNoteObjectById(state.discussions, discussionId);
+  const isResolved = getters.isDiscussionResolved(discussionId);
 
   if (!discussion) {
     return Promise.reject();
@@ -400,70 +384,69 @@ export function resolveDiscussion({ discussionId }) {
     return Promise.resolve();
   }
 
-  return this.toggleResolveNote({
+  return dispatch('toggleResolveNote', {
     endpoint: discussion.resolve_path,
     isResolved,
     discussion: true,
   });
-}
+};
 
-export function toggleResolveNote({ endpoint, isResolved, discussion }) {
+export const toggleResolveNote = ({ commit, dispatch }, { endpoint, isResolved, discussion }) => {
   const method = isResolved
     ? constants.UNRESOLVE_NOTE_METHOD_NAME
     : constants.RESOLVE_NOTE_METHOD_NAME;
   const mutationType = discussion ? types.UPDATE_DISCUSSION : types.UPDATE_NOTE;
 
   return axios[method](endpoint).then(({ data }) => {
-    this[mutationType](data);
+    commit(mutationType, data);
 
-    this.updateResolvableDiscussionsCounts();
+    dispatch('updateResolvableDiscussionsCounts');
 
-    this.updateMergeRequestWidget();
+    dispatch('updateMergeRequestWidget');
   });
-}
+};
 
-export function closeIssuable() {
-  this.toggleStateButtonLoading(true);
-  return axios.put(this.notesData.closePath).then(({ data }) => {
-    this[types.CLOSE_ISSUE]();
-    this.emitStateChangedEvent(data);
-    this.toggleStateButtonLoading(false);
+export const closeIssuable = ({ commit, dispatch, state }) => {
+  dispatch('toggleStateButtonLoading', true);
+  return axios.put(state.notesData.closePath).then(({ data }) => {
+    commit(types.CLOSE_ISSUE);
+    dispatch('emitStateChangedEvent', data);
+    dispatch('toggleStateButtonLoading', false);
   });
-}
+};
 
-export function reopenIssuable() {
-  this.toggleStateButtonLoading(true);
-  return axios.put(this.notesData.reopenPath).then(({ data }) => {
-    this[types.REOPEN_ISSUE]();
-    this.emitStateChangedEvent(data);
-    this.toggleStateButtonLoading(false);
+export const reopenIssuable = ({ commit, dispatch, state }) => {
+  dispatch('toggleStateButtonLoading', true);
+  return axios.put(state.notesData.reopenPath).then(({ data }) => {
+    commit(types.REOPEN_ISSUE);
+    dispatch('emitStateChangedEvent', data);
+    dispatch('toggleStateButtonLoading', false);
   });
-}
+};
 
-export function toggleStateButtonLoading(value) {
-  return this[types.TOGGLE_STATE_BUTTON_LOADING](value);
-}
+export const toggleStateButtonLoading = ({ commit }, value) =>
+  commit(types.TOGGLE_STATE_BUTTON_LOADING, value);
 
-export function emitStateChangedEvent(data) {
+export const emitStateChangedEvent = ({ getters }, data) => {
   const event = new CustomEvent(EVENT_ISSUABLE_VUE_APP_CHANGE, {
     detail: {
       data,
-      isClosed: this.openState === STATUS_CLOSED,
+      isClosed: getters.openState === STATUS_CLOSED,
     },
   });
 
   document.dispatchEvent(event);
-}
+};
 
-export function toggleIssueLocalState(newState) {
+export const toggleIssueLocalState = ({ commit }, newState) => {
   if (newState === STATUS_CLOSED) {
-    this[types.CLOSE_ISSUE]();
+    commit(types.CLOSE_ISSUE);
   } else if (newState === STATUS_REOPENED) {
-    this[types.REOPEN_ISSUE]();
+    commit(types.REOPEN_ISSUE);
   }
-}
+};
 
-export function saveNote(noteData) {
+export const saveNote = ({ commit, dispatch }, noteData) => {
   // For MR discussuions we need to post as `note[note]` and issue we use `note.note`.
   // For batch comments, we use draft_note
   const note = noteData.data.draft_note || noteData.data['note[note]'] || noteData.data.note.note;
@@ -474,32 +457,32 @@ export function saveNote(noteData) {
   const postData = { ...noteData };
   if (postData.isDraft === true) {
     methodToDispatch = replyId
-      ? useBatchComments().addDraftToDiscussion
-      : useBatchComments().createNewDraft;
+      ? 'batchComments/addDraftToDiscussion'
+      : 'batchComments/createNewDraft';
     if (!postData.draft_note && noteData.note) {
       postData.draft_note = postData.note;
       delete postData.note;
     }
   } else {
-    methodToDispatch = replyId ? this.replyToDiscussion : this.createNewNote;
+    methodToDispatch = replyId ? 'replyToDiscussion' : 'createNewNote';
   }
 
   $('.notes-form .flash-container').hide(); // hide previous flash notification
-  this[types.REMOVE_PLACEHOLDER_NOTES](); // remove previous placeholders
+  commit(types.REMOVE_PLACEHOLDER_NOTES); // remove previous placeholders
 
   if (hasQuickActions) {
     placeholderText = utils.stripQuickActions(placeholderText);
   }
 
   if (placeholderText.length) {
-    this[types.SHOW_PLACEHOLDER_NOTE]({
+    commit(types.SHOW_PLACEHOLDER_NOTE, {
       noteBody: placeholderText,
       replyId,
     });
   }
 
   if (hasQuickActions) {
-    this[types.SHOW_PLACEHOLDER_NOTE]({
+    commit(types.SHOW_PLACEHOLDER_NOTE, {
       isSystemNote: true,
       noteBody: utils.getQuickActionText(note),
       replyId,
@@ -517,7 +500,7 @@ export function saveNote(noteData) {
     const message = commandsOnly;
 
     if (commandNames?.indexOf('submit_review') >= 0) {
-      useBatchComments().clearDrafts();
+      dispatch('batchComments/clearDrafts');
     }
 
     /*
@@ -583,21 +566,37 @@ export function saveNote(noteData) {
   };
 
   const removePlaceholder = (res) => {
-    this[types.REMOVE_PLACEHOLDER_NOTES]();
+    commit(types.REMOVE_PLACEHOLDER_NOTES);
 
     return res;
   };
 
-  return methodToDispatch(postData)
+  return dispatch(methodToDispatch, postData, { root: true })
     .then(processQuickActions)
     .then(processEmojiAward)
     .then(processTimeTracking)
     .then(removePlaceholder);
-}
+};
 
-export function setFetchingState(fetchingState) {
-  return this[types.SET_NOTES_FETCHING_STATE](fetchingState);
-}
+export const setFetchingState = ({ commit }, fetchingState) =>
+  commit(types.SET_NOTES_FETCHING_STATE, fetchingState);
+
+// eslint-disable-next-line max-params
+const pollSuccessCallBack = async (resp, commit, state, getters, dispatch) => {
+  if (state.isResolvingDiscussion) {
+    return null;
+  }
+
+  if (resp.notes?.length) {
+    await dispatch('updateOrCreateNotes', resp.notes);
+    dispatch('startTaskList');
+    dispatch('updateResolvableDiscussionsCounts');
+  }
+
+  commit(types.SET_LAST_FETCHED_AT, resp.last_fetched_at);
+
+  return resp;
+};
 
 const getFetchDataParams = (state) => {
   const endpoint = state.notesData.notesPath;
@@ -610,99 +609,88 @@ const getFetchDataParams = (state) => {
   return { endpoint, options };
 };
 
-export function fetchUpdatedNotes() {
-  const { endpoint, options } = getFetchDataParams(this);
+export const fetchUpdatedNotes = ({ commit, state, getters, dispatch }) => {
+  const { endpoint, options } = getFetchDataParams(state);
 
   return axios
     .get(endpoint, options)
-    .then(async ({ data }) => {
-      if (this.isResolvingDiscussion) {
-        return null;
-      }
-
-      if (data.notes?.length) {
-        await this.updateOrCreateNotes(data.notes);
-        this.startTaskList();
-        this.updateResolvableDiscussionsCounts();
-      }
-
-      this[types.SET_LAST_FETCHED_AT](data.last_fetched_at);
-
-      return undefined;
+    .then(({ data }) => {
+      pollSuccessCallBack(data, commit, state, getters, dispatch);
     })
     .catch(() => {});
-}
+};
 
-export function toggleAward({ awardName, noteId }) {
-  this[types.TOGGLE_AWARD]({ awardName, note: this.notesById[noteId] });
-}
+export const toggleAward = ({ commit, getters }, { awardName, noteId }) => {
+  commit(types.TOGGLE_AWARD, { awardName, note: getters.notesById[noteId] });
+};
 
-export function toggleAwardRequest(data) {
+export const toggleAwardRequest = ({ dispatch }, data) => {
   const { endpoint, awardName } = data;
 
   return axios.post(endpoint, { name: awardName }).then(() => {
-    this.toggleAward(data);
+    dispatch('toggleAward', data);
   });
-}
+};
 
-export function fetchDiscussionDiffLines(discussion) {
-  return axios.get(discussion.truncated_diff_lines_path).then(({ data }) => {
-    this[types.SET_DISCUSSION_DIFF_LINES]({
+export const fetchDiscussionDiffLines = ({ commit }, discussion) =>
+  axios.get(discussion.truncated_diff_lines_path).then(({ data }) => {
+    commit(types.SET_DISCUSSION_DIFF_LINES, {
       discussionId: discussion.id,
       diffLines: data.truncated_diff_lines,
     });
   });
-}
 
 export const updateMergeRequestWidget = () => {
   mrWidgetEventHub.$emit('mr.discussion.updated');
 };
 
-export function setLoadingState(data) {
-  this[types.SET_NOTES_LOADING_STATE](data);
-}
+export const setLoadingState = ({ commit }, data) => {
+  commit(types.SET_NOTES_LOADING_STATE, data);
+};
 
-export function filterDiscussion({ path, filter, persistFilter }) {
-  this[types.CLEAR_DISCUSSIONS]();
-  this.setLoadingState(true);
-  this.fetchDiscussions({ path, filter, persistFilter })
+export const filterDiscussion = ({ commit, dispatch }, { path, filter, persistFilter }) => {
+  commit(types.CLEAR_DISCUSSIONS);
+  dispatch('setLoadingState', true);
+  dispatch('fetchDiscussions', { path, filter, persistFilter })
     .then(() => {
-      this.setLoadingState(false);
-      this.setNotesFetchedState(true);
+      dispatch('setLoadingState', false);
+      dispatch('setNotesFetchedState', true);
     })
     .catch(() => {
-      this.setLoadingState(false);
-      this.setNotesFetchedState(true);
+      dispatch('setLoadingState', false);
+      dispatch('setNotesFetchedState', true);
       createAlert({
         message: __('Something went wrong while fetching comments. Please try again.'),
       });
     });
-}
+};
 
-export function setCommentsDisabled(data) {
-  this[types.DISABLE_COMMENTS](data);
-}
+export const setCommentsDisabled = ({ commit }, data) => {
+  commit(types.DISABLE_COMMENTS, data);
+};
 
-export function startTaskList() {
-  return Vue.nextTick(
+export const startTaskList = ({ dispatch }) =>
+  Vue.nextTick(
     () =>
       new TaskList({
         dataType: 'note',
         fieldName: 'note',
         selector: '.notes .is-editable',
-        onSuccess: () => this.startTaskList(),
+        onSuccess: () => dispatch('startTaskList'),
       }),
   );
-}
 
-export function updateResolvableDiscussionsCounts() {
-  return this[types.UPDATE_RESOLVABLE_DISCUSSIONS_COUNTS]();
-}
+export const updateResolvableDiscussionsCounts = ({ commit }) =>
+  commit(types.UPDATE_RESOLVABLE_DISCUSSIONS_COUNTS);
 
-export function submitSuggestion({ discussionId, suggestionId, flashContainer, message }) {
-  const dispatchResolveDiscussion = () => this.resolveDiscussion({ discussionId }).catch(() => {});
+export const submitSuggestion = (
+  { commit, dispatch },
+  { discussionId, suggestionId, flashContainer, message },
+) => {
+  const dispatchResolveDiscussion = () =>
+    dispatch('resolveDiscussion', { discussionId }).catch(() => {});
 
-  this[types.SET_RESOLVING_DISCUSSION](true);
+  commit(types.SET_RESOLVING_DISCUSSION, true);
 
   return Api.applySuggestion(suggestionId, message)
     .then(dispatchResolveDiscussion)
@@ -721,25 +709,25 @@ export function submitSuggestion({ discussionId, suggestionId, flashContainer, m
       });
     })
     .finally(() => {
-      this[types.SET_RESOLVING_DISCUSSION](false);
+      commit(types.SET_RESOLVING_DISCUSSION, false);
     });
-}
+};
 
-export function submitSuggestionBatch({ message, flashContainer }) {
-  const suggestionIds = this.batchSuggestionsInfo.map(({ suggestionId }) => suggestionId);
+export const submitSuggestionBatch = ({ commit, dispatch, state }, { message, flashContainer }) => {
+  const suggestionIds = state.batchSuggestionsInfo.map(({ suggestionId }) => suggestionId);
 
   const resolveAllDiscussions = () =>
-    this.batchSuggestionsInfo.map((suggestionInfo) => {
+    state.batchSuggestionsInfo.map((suggestionInfo) => {
       const { discussionId } = suggestionInfo;
-      return this.resolveDiscussion({ discussionId }).catch(() => {});
+      return dispatch('resolveDiscussion', { discussionId }).catch(() => {});
     });
 
-  this[types.SET_APPLYING_BATCH_STATE](true);
-  this[types.SET_RESOLVING_DISCUSSION](true);
+  commit(types.SET_APPLYING_BATCH_STATE, true);
+  commit(types.SET_RESOLVING_DISCUSSION, true);
 
   return Api.applySuggestionBatch(suggestionIds, message)
     .then(() => Promise.all(resolveAllDiscussions()))
-    .then(() => this[types.CLEAR_SUGGESTION_BATCH]())
+    .then(() => commit(types.CLEAR_SUGGESTION_BATCH))
     .catch((err) => {
       const defaultMessage = __(
         'Something went wrong while applying the batch of suggestions. Please try again.',
@@ -755,77 +743,75 @@ export function submitSuggestionBatch({ message, flashContainer }) {
       });
     })
     .finally(() => {
-      this[types.SET_APPLYING_BATCH_STATE](false);
-      this[types.SET_RESOLVING_DISCUSSION](false);
+      commit(types.SET_APPLYING_BATCH_STATE, false);
+      commit(types.SET_RESOLVING_DISCUSSION, false);
     });
-}
+};
 
-export function addSuggestionInfoToBatch({ suggestionId, noteId, discussionId }) {
-  return this[types.ADD_SUGGESTION_TO_BATCH]({ suggestionId, noteId, discussionId });
-}
+export const addSuggestionInfoToBatch = ({ commit }, { suggestionId, noteId, discussionId }) =>
+  commit(types.ADD_SUGGESTION_TO_BATCH, { suggestionId, noteId, discussionId });
 
-export function removeSuggestionInfoFromBatch(suggestionId) {
-  return this[types.REMOVE_SUGGESTION_FROM_BATCH](suggestionId);
-}
+export const removeSuggestionInfoFromBatch = ({ commit }, suggestionId) =>
+  commit(types.REMOVE_SUGGESTION_FROM_BATCH, suggestionId);
 
-export function convertToDiscussion(noteId) {
-  return this[types.CONVERT_TO_DISCUSSION](noteId);
-}
+export const convertToDiscussion = ({ commit }, noteId) =>
+  commit(types.CONVERT_TO_DISCUSSION, noteId);
 
-export function removeConvertedDiscussion(noteId) {
-  return this[types.REMOVE_CONVERTED_DISCUSSION](noteId);
-}
+export const removeConvertedDiscussion = ({ commit }, noteId) =>
+  commit(types.REMOVE_CONVERTED_DISCUSSION, noteId);
 
-export function setCurrentDiscussionId(discussionId) {
-  return this[types.SET_CURRENT_DISCUSSION_ID](discussionId);
-}
+export const setCurrentDiscussionId = ({ commit }, discussionId) =>
+  commit(types.SET_CURRENT_DISCUSSION_ID, discussionId);
 
-export function fetchDescriptionVersion({ endpoint, startingVersion, versionId }) {
+export const fetchDescriptionVersion = ({ dispatch }, { endpoint, startingVersion, versionId }) => {
   let requestUrl = endpoint;
 
   if (startingVersion) {
     requestUrl = mergeUrlParams({ start_version_id: startingVersion }, requestUrl);
   }
-  this.requestDescriptionVersion();
+  dispatch('requestDescriptionVersion');
 
   return axios
     .get(requestUrl)
     .then((res) => {
-      this.receiveDescriptionVersion({ descriptionVersion: res.data, versionId });
+      dispatch('receiveDescriptionVersion', { descriptionVersion: res.data, versionId });
     })
     .catch((error) => {
-      this.receiveDescriptionVersionError(error);
+      dispatch('receiveDescriptionVersionError', error);
       createAlert({
         message: __('Something went wrong while fetching description changes. Please try again.'),
       });
     });
-}
+};
 
-export function requestDescriptionVersion() {
-  this[types.REQUEST_DESCRIPTION_VERSION]();
-}
-export function receiveDescriptionVersion(descriptionVersion) {
-  this[types.RECEIVE_DESCRIPTION_VERSION](descriptionVersion);
-}
-export function receiveDescriptionVersionError(error) {
-  this[types.RECEIVE_DESCRIPTION_VERSION_ERROR](error);
-}
+export const requestDescriptionVersion = ({ commit }) => {
+  commit(types.REQUEST_DESCRIPTION_VERSION);
+};
+export const receiveDescriptionVersion = ({ commit }, descriptionVersion) => {
+  commit(types.RECEIVE_DESCRIPTION_VERSION, descriptionVersion);
+};
+export const receiveDescriptionVersionError = ({ commit }, error) => {
+  commit(types.RECEIVE_DESCRIPTION_VERSION_ERROR, error);
+};
 
-export function softDeleteDescriptionVersion({ endpoint, startingVersion, versionId }) {
+export const softDeleteDescriptionVersion = (
+  { dispatch },
+  { endpoint, startingVersion, versionId },
+) => {
   let requestUrl = endpoint;
 
   if (startingVersion) {
     requestUrl = mergeUrlParams({ start_version_id: startingVersion }, requestUrl);
   }
-  this.requestDeleteDescriptionVersion();
+  dispatch('requestDeleteDescriptionVersion');
 
   return axios
     .delete(requestUrl)
     .then(() => {
-      this.receiveDeleteDescriptionVersion(versionId);
+      dispatch('receiveDeleteDescriptionVersion', versionId);
     })
     .catch((error) => {
-      this.receiveDeleteDescriptionVersionError(error);
+      dispatch('receiveDeleteDescriptionVersionError', error);
       createAlert({
         message: __('Something went wrong while deleting description changes. Please try again.'),
       });
@@ -834,26 +820,25 @@ export function softDeleteDescriptionVersion({ endpoint, startingVersion, versio
       //  needs to know if the request failed to reset its internal state.
       throw new Error();
     });
-}
+};
 
-export function requestDeleteDescriptionVersion() {
-  this[types.REQUEST_DELETE_DESCRIPTION_VERSION]();
-}
-export function receiveDeleteDescriptionVersion(versionId) {
-  this[types.RECEIVE_DELETE_DESCRIPTION_VERSION]({ [versionId]: __('Deleted') });
-}
-export function receiveDeleteDescriptionVersionError(error) {
-  this[types.RECEIVE_DELETE_DESCRIPTION_VERSION_ERROR](error);
-}
+export const requestDeleteDescriptionVersion = ({ commit }) => {
+  commit(types.REQUEST_DELETE_DESCRIPTION_VERSION);
+};
+export const receiveDeleteDescriptionVersion = ({ commit }, versionId) => {
+  commit(types.RECEIVE_DELETE_DESCRIPTION_VERSION, { [versionId]: __('Deleted') });
+};
+export const receiveDeleteDescriptionVersionError = ({ commit }, error) => {
+  commit(types.RECEIVE_DELETE_DESCRIPTION_VERSION_ERROR, error);
+};
 
-export function updateAssignees(assignees) {
-  this[types.UPDATE_ASSIGNEES](assignees);
-}
+export const updateAssignees = ({ commit }, assignees) => {
+  commit(types.UPDATE_ASSIGNEES, assignees);
+};
 
-export function updateDiscussionPosition(updatedPosition) {
-  this[types.UPDATE_DISCUSSION_POSITION](updatedPosition);
-}
+export const updateDiscussionPosition = ({ commit }, updatedPosition) => {
+  commit(types.UPDATE_DISCUSSION_POSITION, updatedPosition);
+};
 
-export function updateMergeRequestFilters(newFilters) {
-  return this[types.SET_MERGE_REQUEST_FILTERS](newFilters);
-}
+export const updateMergeRequestFilters = ({ commit }, newFilters) =>
+  commit(types.SET_MERGE_REQUEST_FILTERS, newFilters);

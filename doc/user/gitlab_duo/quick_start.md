@@ -3,7 +3,6 @@ stage: AI-powered
 group: AI Framework
 description: AI-powered features and functionality.
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-ignore_in_report: true
 ---
 
 # Get started with GitLab Duo Code Suggestions
@@ -29,7 +28,7 @@ Code Suggestions is made up of code completion and code generation. These are tw
 To ensure your preferred tooling is supported, review the:
 
 [Supported languages](../project/repository/code_suggestions/supported_extensions.md#supported-languages)
-[Supported editors](../project/repository/code_suggestions/supported_extensions.md#supported-editor-extensions)
+[Supported editors](../project/repository/code_suggestions/supported_extensions.md#supported-editor-extensions) 
 
 ## Step 3: Enable Code Suggestions
 

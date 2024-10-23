@@ -1,5 +1,4 @@
 import { WIDGET_TYPE_LINKED_ITEMS, NEW_WORK_ITEM_IID } from '~/work_items/constants';
-import { EMOJI_THUMBS_UP, EMOJI_THUMBS_DOWN } from '~/emoji/constants';
 
 export const mockAssignees = [
   {
@@ -109,7 +108,7 @@ export const mockMilestone = {
 };
 
 export const mockAwardEmojiThumbsUp = {
-  name: EMOJI_THUMBS_UP,
+  name: 'thumbsup',
   __typename: 'AwardEmoji',
   user: {
     id: 'gid://gitlab/User/5',
@@ -119,7 +118,7 @@ export const mockAwardEmojiThumbsUp = {
 };
 
 export const mockAwardEmojiThumbsDown = {
-  name: EMOJI_THUMBS_DOWN,
+  name: 'thumbsdown',
   __typename: 'AwardEmoji',
   user: {
     id: 'gid://gitlab/User/5',
@@ -699,13 +698,6 @@ export const mockBlockedByLinkedItem = {
   __typename: 'WorkItemWidgetLinkedItems',
 };
 
-export const mockNoLinkedItems = {
-  type: WIDGET_TYPE_LINKED_ITEMS,
-  linkedItems: {
-    nodes: [],
-  },
-};
-
 export const mockLinkedItems = {
   type: WIDGET_TYPE_LINKED_ITEMS,
   linkedItems: {
@@ -893,20 +885,6 @@ export const workItemSingleLinkedItemResponse = {
   },
 };
 
-export const workItemNoBlockedByLinkedItemsResponse = {
-  data: {
-    workspace: {
-      __typename: 'Namespace',
-      id: 'gid://gitlab/Group/1',
-      workItem: {
-        id: 'gid://gitlab/WorkItem/2',
-        widgets: [mockNoLinkedItems],
-        __typename: 'WorkItem',
-      },
-    },
-  },
-};
-
 export const workItemBlockedByLinkedItemsResponse = {
   data: {
     workspace: {
@@ -921,7 +899,7 @@ export const workItemBlockedByLinkedItemsResponse = {
   },
 };
 
-export const workItemDevelopmentMRNodes = [
+export const workItemDevelopmentNodes = [
   {
     fromMrDescription: true,
     mergeRequest: {
@@ -1106,47 +1084,15 @@ export const workItemDevelopmentMRNodes = [
   },
 ];
 
-export const workItemDevelopmentFeatureFlagNodes = [
-  {
-    active: true,
-    id: 'gid://gitlab/Operations::FeatureFlag/1',
-    name: 'flag1',
-    path: 'http://127.0.0.1:3000/flightjs/Flight/-/feature_flags/1/edit',
-    reference: '[feature_flag:1]',
-    __typename: 'FeatureFlag',
-  },
-  {
-    active: false,
-    id: 'gid://gitlab/Operations::FeatureFlag/2',
-    name: 'flag2',
-    path: 'http://127.0.0.1:3000/flightjs/Flight/-/feature_flags/2/edit',
-    reference: '[feature_flag:2]',
-    __typename: 'FeatureFlag',
-  },
-  {
-    active: false,
-    id: 'gid://gitlab/Operations::FeatureFlag/3',
-    name: 'flag3',
-    path: 'http://127.0.0.1:3000/flightjs/Flight/-/feature_flags/3/edit',
-    reference: '[feature_flag:3]',
-    __typename: 'FeatureFlag',
-  },
-];
-
 export const workItemDevelopmentFragmentResponse = (
-  mrNodes = workItemDevelopmentMRNodes,
+  nodes = workItemDevelopmentNodes,
   willAutoCloseByMergeRequest = false,
-  featureFlagNodes = workItemDevelopmentFeatureFlagNodes,
 ) => {
   return {
     type: 'DEVELOPMENT',
     willAutoCloseByMergeRequest,
-    featureFlags: {
-      nodes: featureFlagNodes,
-      __typename: 'FeatureFlagConnection',
-    },
     closingMergeRequests: {
-      nodes: mrNodes,
+      nodes,
       __typename: 'WorkItemClosingMergeRequestConnection',
     },
     __typename: 'WorkItemWidgetDevelopment',
@@ -2102,7 +2048,6 @@ export const workItemObjectiveWithChild = {
     iconName: 'issue-type-objective',
     __typename: 'WorkItemType',
   },
-  webUrl: 'http://gdk.test/gitlab-org/gitlab/-/issues/1',
   namespace: {
     __typename: 'Project',
     id: '1',
@@ -2158,7 +2103,6 @@ export const workItemObjectiveWithoutChild = {
     iconName: 'issue-type-objective',
     __typename: 'WorkItemType',
   },
-  webUrl: 'http://gdk.test/gitlab-org/gitlab/-/issues/1',
   namespace: {
     __typename: 'Project',
     id: '1',
@@ -2316,7 +2260,6 @@ export const mockDepthLimitReachedByType = [
 export const mockRolledUpCountsByType = [
   {
     countsByState: {
-      opened: 0,
       all: 3,
       closed: 0,
       __typename: 'WorkItemStateCountsType',
@@ -2331,7 +2274,6 @@ export const mockRolledUpCountsByType = [
   },
   {
     countsByState: {
-      opened: 0,
       all: 5,
       closed: 2,
       __typename: 'WorkItemStateCountsType',
@@ -2346,7 +2288,6 @@ export const mockRolledUpCountsByType = [
   },
   {
     countsByState: {
-      opened: 0,
       all: 2,
       closed: 1,
       __typename: 'WorkItemStateCountsType',
@@ -2380,138 +2321,6 @@ export const mockHierarchyWidget = {
     __typename: 'WorkItemConnection',
   },
   __typename: 'WorkItemWidgetHierarchy',
-};
-
-export const mockOpenChildrenCount = {
-  data: {
-    namespace: {
-      id: 'gid://gitlab/Group/33',
-      workItem: {
-        id: 'gid://gitlab/WorkItem/843',
-        widgets: [
-          {
-            type: 'HIERARCHY',
-            rolledUpCountsByType: [
-              {
-                countsByState: {
-                  opened: 0,
-                  all: 0,
-                  closed: 0,
-                  __typename: 'WorkItemStateCountsType',
-                },
-                workItemType: {
-                  id: 'gid://gitlab/WorkItems::Type/8',
-                  name: 'Epic',
-                  iconName: 'issue-type-epic',
-                  __typename: 'WorkItemType',
-                },
-                __typename: 'WorkItemTypeCountsByState',
-              },
-              {
-                countsByState: {
-                  opened: 1,
-                  all: 1,
-                  closed: 0,
-                  __typename: 'WorkItemStateCountsType',
-                },
-                workItemType: {
-                  id: 'gid://gitlab/WorkItems::Type/1',
-                  name: 'Issue',
-                  iconName: 'issue-type-issue',
-                  __typename: 'WorkItemType',
-                },
-                __typename: 'WorkItemTypeCountsByState',
-              },
-              {
-                countsByState: {
-                  opened: 0,
-                  all: 0,
-                  closed: 0,
-                  __typename: 'WorkItemStateCountsType',
-                },
-                workItemType: {
-                  id: 'gid://gitlab/WorkItems::Type/5',
-                  name: 'Task',
-                  iconName: 'issue-type-task',
-                  __typename: 'WorkItemType',
-                },
-                __typename: 'WorkItemTypeCountsByState',
-              },
-            ],
-            __typename: 'WorkItemWidgetHierarchy',
-          },
-        ],
-        __typename: 'WorkItem',
-      },
-      __typename: 'Namespace',
-    },
-  },
-};
-
-export const mockNoOpenChildrenCount = {
-  data: {
-    namespace: {
-      id: 'gid://gitlab/Group/33',
-      workItem: {
-        id: 'gid://gitlab/WorkItem/843',
-        widgets: [
-          {
-            type: 'HIERARCHY',
-            rolledUpCountsByType: [
-              {
-                countsByState: {
-                  opened: 0,
-                  all: 0,
-                  closed: 0,
-                  __typename: 'WorkItemStateCountsType',
-                },
-                workItemType: {
-                  id: 'gid://gitlab/WorkItems::Type/8',
-                  name: 'Epic',
-                  iconName: 'issue-type-epic',
-                  __typename: 'WorkItemType',
-                },
-                __typename: 'WorkItemTypeCountsByState',
-              },
-              {
-                countsByState: {
-                  opened: 0,
-                  all: 0,
-                  closed: 0,
-                  __typename: 'WorkItemStateCountsType',
-                },
-                workItemType: {
-                  id: 'gid://gitlab/WorkItems::Type/1',
-                  name: 'Issue',
-                  iconName: 'issue-type-issue',
-                  __typename: 'WorkItemType',
-                },
-                __typename: 'WorkItemTypeCountsByState',
-              },
-              {
-                countsByState: {
-                  opened: 0,
-                  all: 0,
-                  closed: 0,
-                  __typename: 'WorkItemStateCountsType',
-                },
-                workItemType: {
-                  id: 'gid://gitlab/WorkItems::Type/5',
-                  name: 'Task',
-                  iconName: 'issue-type-task',
-                  __typename: 'WorkItemType',
-                },
-                __typename: 'WorkItemTypeCountsByState',
-              },
-            ],
-            __typename: 'WorkItemWidgetHierarchy',
-          },
-        ],
-        __typename: 'WorkItem',
-      },
-      __typename: 'Namespace',
-    },
-  },
 };
 
 export const workItemHierarchyTreeResponse = {
@@ -3405,7 +3214,6 @@ export const mockWorkItemNotesByIidResponse = {
           },
           {
             type: 'NOTES',
-            discussionLocked: false,
             discussions: {
               pageInfo: {
                 hasNextPage: true,
@@ -3641,7 +3449,6 @@ export const mockMoreWorkItemNotesResponse = {
           },
           {
             type: 'NOTES',
-            discussionLocked: false,
             discussions: {
               pageInfo: {
                 hasNextPage: true,
@@ -3999,7 +3806,6 @@ export const mockWorkItemNotesResponseWithComments = (resolved = false) => {
             },
             {
               type: 'NOTES',
-              discussionLocked: false,
               discussions: {
                 pageInfo: {
                   hasNextPage: false,
@@ -4423,7 +4229,6 @@ export const workItemNotesWithSystemNotesWithChangedDescription = {
           },
           {
             type: 'NOTES',
-            discussionLocked: false,
             discussions: {
               pageInfo: {
                 hasNextPage: false,
@@ -5425,100 +5230,5 @@ export const mockUploadErrorDesignMutationResponse = {
   ],
   data: {
     designManagementUpload: null,
-  },
-};
-
-export const namespaceWorkItemTypesQueryResponse = {
-  data: {
-    workspace: {
-      id: 'gid://gitlab/Namespaces/1',
-      workItemTypes: {
-        nodes: [
-          {
-            __typename: 'WorkItemType',
-            id: 'gid://gitlab/WorkItems::Type/1',
-            name: 'Issue',
-            widgetDefinitions: [
-              {
-                type: 'HIERARCHY',
-                allowedChildTypes: {
-                  nodes: [
-                    {
-                      id: 'gid://gitlab/WorkItems::Type/5',
-                      name: 'Task',
-                      __typename: 'WorkItemType',
-                    },
-                  ],
-                  __typename: 'WorkItemTypeConnection',
-                },
-                __typename: 'WorkItemWidgetDefinitionHierarchy',
-              },
-            ],
-          },
-        ],
-      },
-    },
-  },
-};
-
-export const workItemHierarchyNoChildrenTreeResponse = {
-  data: {
-    workItem: {
-      id: 'gid://gitlab/WorkItem/3',
-      iid: '3',
-      archived: false,
-      workItemType: {
-        id: 'gid://gitlab/WorkItems::Type/2411',
-        name: 'Objective',
-        iconName: 'issue-type-objective',
-        __typename: 'WorkItemType',
-      },
-      title: 'New title without children',
-      userPermissions: {
-        deleteWorkItem: true,
-        updateWorkItem: true,
-        setWorkItemMetadata: true,
-        adminParentLink: true,
-        createNote: true,
-        adminWorkItemLink: true,
-        __typename: 'WorkItemPermissions',
-      },
-      confidential: false,
-      reference: 'test-project-path#2',
-      namespace: {
-        __typename: 'Project',
-        id: '1',
-        fullPath: 'test-project-path',
-        name: 'Project name',
-        fullName: 'Project name',
-      },
-      widgets: [
-        {
-          type: 'DESCRIPTION',
-          __typename: 'WorkItemWidgetDescription',
-        },
-        {
-          type: 'HIERARCHY',
-          parent: null,
-          hasChildren: false,
-          depthLimitReachedByType: [],
-          rolledUpCountsByType: [],
-          children: {
-            pageInfo: {
-              hasNextPage: false,
-              hasPreviousPage: false,
-              startCursor: null,
-              endCursor: null,
-              __typename: 'PageInfo',
-            },
-            count: 0,
-            nodes: [],
-            __typename: 'WorkItemConnection',
-          },
-          __typename: 'WorkItemWidgetHierarchy',
-        },
-      ],
-      __typename: 'WorkItem',
-    },
   },
 };

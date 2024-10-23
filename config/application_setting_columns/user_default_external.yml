@@ -1,7 +1,7 @@
 ---
 api_type: boolean
 attr: user_default_external
-clusterwide: false
+clusterwide:
 column: user_default_external
 db_type: boolean
 default: 'false'

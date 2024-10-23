@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require 'spec_helper'
-require Rails.root.join('ee/spec/db/schema_support') if Gitlab.ee?
+require Rails.root.join('ee', 'spec', 'db', 'schema_support') if Gitlab.ee?
 
 RSpec.describe 'Database schema',
   # These skip a bit of unnecessary setup for each spec invocation,
@@ -30,7 +30,6 @@ RSpec.describe 'Database schema',
     ci_sources_pipelines: [%w[source_partition_id source_pipeline_id], %w[partition_id pipeline_id]],
     ci_sources_projects: [%w[partition_id pipeline_id]], # index on pipeline_id is sufficient
     ci_stages: [%w[partition_id pipeline_id]], # the index on pipeline_id is sufficient
-    issues: [%w[correct_work_item_type_id]],
     notes: %w[namespace_id], # this index is added in an async manner, hence it needs to be ignored in the first phase.
     p_ci_build_trace_metadata: [%w[partition_id build_id], %w[partition_id trace_artifact_id]], # the index on build_id is enough
     p_ci_builds: [%w[partition_id stage_id], %w[partition_id execution_config_id], %w[auto_canceled_by_partition_id auto_canceled_by_id], %w[upstream_pipeline_partition_id upstream_pipeline_id], %w[partition_id commit_id]], # https://gitlab.com/gitlab-org/gitlab/-/merge_requests/142804#note_1745483081
@@ -61,20 +60,13 @@ RSpec.describe 'Database schema',
     abuse_reports: %w[reporter_id user_id],
     abuse_report_notes: %w[discussion_id],
     ai_code_suggestion_events: %w[user_id],
-    application_settings: %w[performance_bar_allowed_group_id slack_app_id snowplow_app_id eks_account_id
-      eks_access_key_id],
+    application_settings: %w[performance_bar_allowed_group_id slack_app_id snowplow_app_id eks_account_id eks_access_key_id],
     approvals: %w[user_id project_id],
     approver_groups: %w[target_id],
     approvers: %w[target_id user_id],
-    analytics_cycle_analytics_aggregations: %w[last_full_issues_id last_full_merge_requests_id
-      last_incremental_issues_id last_full_run_issues_id last_full_run_merge_requests_id
-      last_incremental_merge_requests_id last_consistency_check_issues_stage_event_hash_id
-      last_consistency_check_issues_issuable_id last_consistency_check_merge_requests_stage_event_hash_id
-      last_consistency_check_merge_requests_issuable_id],
-    analytics_cycle_analytics_merge_request_stage_events: %w[author_id group_id merge_request_id milestone_id
-      project_id stage_event_hash_id state_id],
-    analytics_cycle_analytics_issue_stage_events: %w[author_id group_id issue_id milestone_id project_id
-      stage_event_hash_id state_id sprint_id],
+    analytics_cycle_analytics_aggregations: %w[last_full_issues_id last_full_merge_requests_id last_incremental_issues_id last_full_run_issues_id last_full_run_merge_requests_id last_incremental_merge_requests_id last_consistency_check_issues_stage_event_hash_id last_consistency_check_issues_issuable_id last_consistency_check_merge_requests_stage_event_hash_id last_consistency_check_merge_requests_issuable_id],
+    analytics_cycle_analytics_merge_request_stage_events: %w[author_id group_id merge_request_id milestone_id project_id stage_event_hash_id state_id],
+    analytics_cycle_analytics_issue_stage_events: %w[author_id group_id issue_id milestone_id project_id stage_event_hash_id state_id sprint_id],
     analytics_cycle_analytics_stage_event_hashes: %w[organization_id],
     audit_events: %w[author_id entity_id target_id],
     user_audit_events: %w[author_id user_id target_id],
@@ -87,8 +79,7 @@ RSpec.describe 'Database schema',
     broadcast_messages: %w[namespace_id],
     chat_names: %w[chat_id team_id user_id],
     chat_teams: %w[team_id],
-    ci_builds: %w[project_id runner_id user_id erased_by_id trigger_request_id partition_id
-      auto_canceled_by_partition_id execution_config_id upstream_pipeline_partition_id],
+    ci_builds: %w[project_id runner_id user_id erased_by_id trigger_request_id partition_id auto_canceled_by_partition_id execution_config_id upstream_pipeline_partition_id],
     ci_builds_metadata: %w[partition_id project_id build_id],
     ci_build_needs: %w[project_id],
     ci_builds_runner_session: %w[project_id],
@@ -97,12 +88,12 @@ RSpec.describe 'Database schema',
     ci_job_artifacts: %w[partition_id project_id job_id],
     ci_namespace_monthly_usages: %w[namespace_id],
     ci_pipeline_artifacts: %w[partition_id],
-    ci_pipeline_chat_data: %w[partition_id project_id],
-    ci_pipeline_messages: %w[partition_id project_id],
+    ci_pipeline_chat_data: %w[partition_id],
+    ci_pipelines_config: %w[partition_id],
+    ci_pipeline_messages: %w[partition_id],
     ci_pipeline_metadata: %w[partition_id],
     ci_pipeline_schedule_variables: %w[project_id],
     ci_pipeline_variables: %w[partition_id pipeline_id project_id],
-    ci_pipelines_config: %w[partition_id project_id],
     ci_pipelines: %w[partition_id auto_canceled_by_partition_id],
     ci_secure_file_states: %w[project_id],
     ci_unit_test_failures: %w[project_id],
@@ -110,7 +101,6 @@ RSpec.describe 'Database schema',
     p_ci_pipelines: %w[partition_id auto_canceled_by_partition_id auto_canceled_by_id],
     p_ci_runner_machine_builds: %w[project_id],
     ci_runners: %w[sharding_key_id], # This value is meant to populate the partitioned table, no other usage
-    ci_runner_machines: %w[sharding_key_id], # This value is meant to populate the partitioned table, no other usage
     ci_runner_projects: %w[runner_id],
     ci_sources_pipelines: %w[partition_id source_partition_id source_job_id],
     ci_sources_projects: %w[partition_id],
@@ -121,9 +111,6 @@ RSpec.describe 'Database schema',
     cluster_providers_gcp: %w[gcp_project_id operation_id],
     compliance_management_frameworks: %w[group_id],
     commit_user_mentions: %w[commit_id],
-    dast_site_profiles_builds: %w[project_id],
-    dast_scanner_profiles_builds: %w[project_id],
-    dast_profiles_pipelines: %w[project_id],
     dependency_list_export_parts: %w[start_id end_id],
     dep_ci_build_trace_sections: %w[build_id],
     deploy_keys_projects: %w[deploy_key_id],
@@ -140,7 +127,7 @@ RSpec.describe 'Database schema',
     gitlab_subscription_histories: %w[gitlab_subscription_id hosted_plan_id namespace_id],
     identities: %w[user_id],
     import_failures: %w[project_id],
-    issues: %w[last_edited_by_id state_id correct_work_item_type_id],
+    issues: %w[last_edited_by_id state_id correct_work_item_type_id], # correct_work_item_type_id is a temp column
     issue_emails: %w[email_message_id],
     jira_tracker_data: %w[jira_issue_transition_id],
     keys: %w[user_id],
@@ -166,10 +153,8 @@ RSpec.describe 'Database schema',
     oauth_access_tokens: %w[resource_owner_id application_id],
     oauth_applications: %w[owner_id],
     oauth_device_grants: %w[resource_owner_id application_id],
-    packages_nuget_symbols: %w[project_id],
     packages_package_files: %w[project_id],
-    p_ci_builds: %w[erased_by_id trigger_request_id partition_id auto_canceled_by_partition_id execution_config_id
-      upstream_pipeline_partition_id],
+    p_ci_builds: %w[erased_by_id trigger_request_id partition_id auto_canceled_by_partition_id execution_config_id upstream_pipeline_partition_id],
     p_ci_builds_metadata: %w[project_id build_id partition_id],
     p_batched_git_ref_updates_deletions: %w[project_id partition_id],
     p_catalog_resource_sync_events: %w[catalog_resource_id project_id partition_id],
@@ -179,7 +164,6 @@ RSpec.describe 'Database schema',
     p_ci_job_annotations: %w[partition_id job_id project_id],
     p_ci_job_artifacts: %w[partition_id project_id job_id],
     p_ci_pipeline_variables: %w[partition_id pipeline_id project_id],
-    p_ci_pipelines_config: %w[partition_id project_id],
     p_ci_builds_execution_configs: %w[partition_id],
     p_ci_stages: %w[partition_id project_id pipeline_id],
     project_build_artifacts_size_refreshes: %w[last_job_artifact_id],
@@ -190,7 +174,6 @@ RSpec.describe 'Database schema',
     redirect_routes: %w[source_id],
     repository_languages: %w[programming_language_id],
     routes: %w[source_id],
-    security_findings: %w[project_id],
     sent_notifications: %w[project_id noteable_id recipient_id commit_id in_reply_to_discussion_id],
     slack_integrations: %w[team_id user_id bot_user_id], # these are external Slack IDs
     snippets: %w[author_id],
@@ -246,14 +229,11 @@ RSpec.describe 'Database schema',
           let(:indexes) { connection.indexes(table) }
           let(:columns) { connection.columns(table) }
           let(:foreign_keys) { to_foreign_keys(Gitlab::Database::PostgresForeignKey.by_constrained_table_name(table)) }
-          let(:loose_foreign_keys) do
-            Gitlab::Database::LooseForeignKeys.definitions.group_by(&:from_table).fetch(table, [])
-          end
-
+          let(:loose_foreign_keys) { Gitlab::Database::LooseForeignKeys.definitions.group_by(&:from_table).fetch(table, []) }
           let(:all_foreign_keys) { foreign_keys + loose_foreign_keys }
           let(:composite_primary_key) { Array.wrap(connection.primary_key(table)) }
 
-          context 'with all foreign keys' do
+          context 'all foreign keys' do
             # for index to be effective, the FK constraint has to be at first place
             it 'are indexed' do
               indexed_columns = indexes.filter_map do |index|
@@ -280,7 +260,7 @@ RSpec.describe 'Database schema',
             end
           end
 
-          context 'with columns ending with _id' do
+          context 'columns ending with _id' do
             let(:column_names) { columns.map(&:name) }
             let(:column_names_with_id) { column_names.select { |column_name| column_name.ends_with?('_id') } }
             let(:ignored_columns) { ignored_fk_columns(table) }
@@ -301,11 +281,11 @@ RSpec.describe 'Database schema',
             end
           end
 
-          context 'with btree indexes' do
+          context 'btree indexes' do
             it 'only has existing indexes in the ignored duplicate indexes duplicate_indexes.yml' do
               table_ignored_indexes = (ignored_indexes[table] || {}).to_a.flatten.uniq
               indexes_by_name = indexes.map(&:name)
-              expect(indexes_by_name).to include(*table_ignored_indexes) unless table_ignored_indexes.empty?
+              expect(indexes_by_name).to include(*table_ignored_indexes)
             end
 
             it 'does not have any duplicated indexes' do
@@ -421,7 +401,7 @@ RSpec.describe 'Database schema',
     end
   end
 
-  context 'with existence of Postgres schemas' do
+  context 'existence of Postgres schemas' do
     let_it_be(:schemas) do
       sql = <<~SQL
         SELECT schema_name FROM
@@ -451,7 +431,7 @@ RSpec.describe 'Database schema',
     end
   end
 
-  context 'with primary keys' do
+  context 'primary keys' do
     it 'expects every table to have a primary key defined' do
       Gitlab::Database::EachDatabase.each_connection do |connection, _|
         schemas_for_connection = Gitlab::Database.gitlab_schemas_for_connection(connection)
@@ -490,21 +470,19 @@ RSpec.describe 'Database schema',
     end
   end
 
-  context 'with index names' do
+  context 'index names' do
     it 'disallows index names with a _ccnew[0-9]* suffix' do
       # During REINDEX operations, Postgres generates a temporary index with a _ccnew[0-9]* suffix
-      # Since indexes are being considered temporary and subject to removal if they stick around for longer.
-      # See Gitlab::Database::Reindexing.
+      # Since indexes are being considered temporary and subject to removal if they stick around for longer. See Gitlab::Database::Reindexing.
       #
       # Hence we disallow adding permanent indexes with this suffix.
-      problematic_indexes = Gitlab::Database::PostgresIndex.match(
-        "#{Gitlab::Database::Reindexing::ReindexConcurrently::TEMPORARY_INDEX_PATTERN}$").all
+      problematic_indexes = Gitlab::Database::PostgresIndex.match("#{Gitlab::Database::Reindexing::ReindexConcurrently::TEMPORARY_INDEX_PATTERN}$").all
 
       expect(problematic_indexes).to be_empty
     end
   end
 
-  context 'with ID columns' do
+  context 'ID columns' do
     it_behaves_like 'All IDs are bigint'
   end
 

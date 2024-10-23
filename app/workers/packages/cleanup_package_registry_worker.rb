@@ -54,7 +54,7 @@ module Packages
 
     def use_replica_if_available(&block)
       ::Gitlab::Database::LoadBalancing::SessionMap
-        .with_sessions([Packages::PackageFile, Packages::Cleanup::Policy])
+        .with_sessions([::ApplicationRecord, ::Ci::ApplicationRecord])
         .use_replicas_for_read_queries(&block)
     end
   end

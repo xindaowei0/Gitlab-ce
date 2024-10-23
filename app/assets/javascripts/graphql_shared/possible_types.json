@@ -24,7 +24,6 @@
     "Note"
   ],
   "CiRunnerCloudProvisioning": [
-    "CiRunnerGkeProvisioning",
     "CiRunnerGoogleCloudProvisioning"
   ],
   "CiVariable": [
@@ -88,14 +87,9 @@
     "CiBuildNeed",
     "CiJob"
   ],
-  "LabelInterface": [
-    "AbuseReportLabel",
-    "Label"
-  ],
   "MemberInterface": [
     "GroupMember",
     "PendingGroupMember",
-    "PendingProjectMember",
     "ProjectMember"
   ],
   "NoteableInterface": [
@@ -132,10 +126,6 @@
     "NugetMetadata",
     "PypiMetadata",
     "TerraformModuleMetadata"
-  ],
-  "PendingMemberInterface": [
-    "PendingGroupMember",
-    "PendingProjectMember"
   ],
   "Registrable": [
     "CiSecureFileRegistry",
@@ -187,7 +177,6 @@
     "EpicIssue",
     "Group",
     "Issue",
-    "Key",
     "MergeRequest",
     "Namespace",
     "Project",

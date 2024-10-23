@@ -13,9 +13,7 @@ a base64-encoded ASCII text file with a `.gitlab-license` extension.
 The first time you sign in to your GitLab instance, a note with a
 link to the **Add license** page should be displayed.
 
-Otherwise, add your license in the Admin area.
-
-## Add license in the Admin area
+Otherwise, to add your license:
 
 1. Sign in to GitLab as an administrator.
 1. On the left sidebar, at the bottom, select **Admin**.
@@ -213,7 +211,7 @@ License.current # check to make sure it applied
 ```
 
 These snippets can be saved to a file and executed [using the Rails Runner](operations/rails_console.md#using-the-rails-runner) so the
-license can be applied through shell automation scripts.
+license can be applied via shell automation scripts.
 
 This is needed for example in a known edge-case with
 [expired license and multiple LDAP servers](../administration/auth/ldap/ldap-troubleshooting.md#expired-license-causes-errors-with-multiple-ldap-servers).

@@ -178,7 +178,7 @@ For more information, see [user deactivation emails](../administration/settings/
 To deactivate users with the GitLab API, see [deactivate user](../api/user_moderation.md#deactivate-a-user). For information about permanent user restrictions, see [block and unblock users](#block-and-unblock-users).
 
 To remove a user from a GitLab.com subscription, see
-[Remove users from your subscription](../subscriptions/gitlab_com/index.md#remove-users-from-subscription).
+[Remove users from your subscription](../subscriptions/gitlab_com/index.md#remove-users-from-your-subscription).
 
 ### Automatically deactivate dormant users
 
@@ -255,7 +255,7 @@ The user's state is set to active and they consume a
 [seat](../subscriptions/self_managed/index.md#billable-users).
 
 NOTE:
-A deactivated user can also activate their account themselves by logging back in through the UI.
+A deactivated user can also activate their account themselves by logging back in via the UI.
 Users can also be activated using the [GitLab API](../api/user_moderation.md#activate-a-user).
 
 ## Ban and unban users

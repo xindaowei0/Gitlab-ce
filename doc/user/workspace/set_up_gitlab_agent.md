@@ -5,10 +5,10 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 description: "Set up the GitLab agent to create and manage workspaces in a project."
 ---
 
-# Tutorial: Set up the GitLab agent for workspaces
+# Tutorial: Set up the GitLab agent
 
-This tutorial shows you how to set up the GitLab agent
-so users can create and manage workspaces in a project.
+This tutorial shows you how to set up the GitLab agent so users
+can create and manage workspaces in a project.
 For this tutorial, the following hierarchy is used:
 
 ```mermaid
@@ -31,7 +31,7 @@ graph TD;
     class workspaceProject active;
 ```
 
-To set up the GitLab agent for workspaces, you're going to:
+To set up the GitLab agent, you're going to:
 
 1. [Configure the `remote_development` module in the agent project](#configure-the-remote_development-module-in-the-agent-project).
 1. [Allow the GitLab agent in a group](#allow-the-gitlab-agent-in-a-group).
@@ -39,8 +39,7 @@ To set up the GitLab agent for workspaces, you're going to:
 
 ## Prerequisites
 
-- You must install the GitLab agent.
-  For more information, see [set up workspace infrastructure](configuration.md#set-up-workspace-infrastructure).
+- Your [workspace infrastructure](configuration.md#set-up-workspace-infrastructure) must be set up.
 - You must have administrator access to the instance or the Owner role for the group.
 
 ## Configure the `remote_development` module in the agent project
@@ -49,7 +48,7 @@ To configure the `remote_development` module in the agent project:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. In your project, create a `.gitlab/agents/<agentName>/config.yaml` file.
-   `agentName` is the name of the agent you configured when you set up workspace infrastructure.
+   `agentName` is the name of the agent you configured when you set up the workspace infrastructure.
 1. In `config.yaml`, use the following configuration for [workspace settings](gitlab_agent_configuration.md#workspace-settings):
 
    ```yaml
@@ -77,7 +76,7 @@ Now it's time to grant workspace users the necessary permissions to create and m
 
 ## Grant workspace users the necessary permissions
 
-You can grant users with at least the Developer role for the workspace and agent projects
+You can now grant users with at least the Developer role for the workspace and agent projects
 the necessary permissions to create and manage workspaces.
 
 To grant workspace users the necessary permissions, see:
