@@ -1621,6 +1621,14 @@ RSpec.describe User, feature_category: :user_profile do
     it { is_expected.to respond_to(:external?) }
   end
 
+  describe 'after_initialize callbacks' do
+    it 'creates the user_detail record' do
+      user = create(:user)
+
+      expect(UserDetail.exists?(user.id)).to be(true)
+    end
+  end
+
   describe 'before save hook' do
     context 'when saving an external user' do
       let(:user)          { create(:user) }

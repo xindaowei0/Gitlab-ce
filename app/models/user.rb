@@ -359,6 +359,7 @@ class User < ApplicationRecord
   validates :project_view, presence: true
 
   after_initialize :set_projects_limit
+  after_initialize :build_user_detail
   before_validation :sanitize_attrs
   before_validation :ensure_namespace_correct
   after_validation :set_username_errors
