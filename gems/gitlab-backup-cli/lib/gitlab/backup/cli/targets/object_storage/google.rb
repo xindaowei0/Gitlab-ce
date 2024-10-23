@@ -12,9 +12,9 @@ module Gitlab
 
             attr_accessor :object_type, :backup_bucket, :client, :config, :results
 
-            def initialize(object_type, options, config)
+            def initialize(object_type, remote_directory, config)
               @object_type = object_type
-              @backup_bucket = options.remote_directory
+              @backup_bucket = remote_directory
               @config = config
               @client = ::Google::Cloud::StorageTransfer.storage_transfer_service
             end

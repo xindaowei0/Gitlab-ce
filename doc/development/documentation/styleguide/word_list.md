@@ -55,7 +55,7 @@ thereafter. If the first word in a sentence, do not capitalize `factor` or `auth
 ## ability, able
 
 Avoid using **ability** because it focuses more on the user's
-capabilities rather than the product's features or functions,
+capabilities rather than the product's features or functions, 
 which makes it vague and ambiguous.
 
 Do not use **ability** or **able** to refer to permissions or rights that a user needs to perform a task.
@@ -134,7 +134,7 @@ Use title case for **Admin Mode**. The UI uses title case.
 
 Use **administrator access** instead of **admin** when talking about a user's access level.
 
-![admin access level](img/admin_access_level_v15_9.png)
+![admin access level](img/admin_access_level.png)
 
 An **administrator** is not a [role](#roles) or [permission](#permissions).
 
@@ -436,7 +436,7 @@ For example:
 
 - Your instance must be able to synchronize your subscription data with GitLab.
 
-## cloud-native
+## cloud native
 
 When you're talking about using a Kubernetes cluster to host GitLab, you're talking about a **cloud-native version of GitLab**.
 This version is different than the larger, more monolithic **Linux package** that is used to deploy GitLab.
@@ -1029,7 +1029,6 @@ the following are the names of GitLab Duo features:
 - GitLab Duo AI Impact Dashboard
 - GitLab Duo Chat
 - GitLab Duo Code Explanation
-- GitLab Duo Code Review
 - GitLab Duo Code Review Summary
 - GitLab Duo Code Suggestions
 - GitLab Duo for the CLI
@@ -1728,18 +1727,6 @@ Examples:
 - parent pipeline
 
 See also: [child](#child), and [subgroup](#subgroup).
-
-## per
-
-Do not use **per** because it can have several different meanings.
-
-Use the specific prepositional phrase instead:
-
-- for each
-- through
-- by
-- every
-- according to
 
 ## permissions
 

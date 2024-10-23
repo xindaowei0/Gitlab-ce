@@ -5,8 +5,6 @@ module Gitlab
     module Cli
       module Targets
         class Database < Target
-          attr_reader :force, :errors
-
           IGNORED_ERRORS = [
             # Ignore warnings
             /WARNING:/,
@@ -17,11 +15,8 @@ module Gitlab
           ].freeze
           IGNORED_ERRORS_REGEXP = Regexp.union(IGNORED_ERRORS).freeze
 
-          def initialize(options:)
-            super(options: options)
-
-            @errors = []
-            @force = options.force?
+          def initialize(context)
+            super(context)
           end
 
           def dump(destination)
@@ -39,9 +34,9 @@ module Gitlab
 
               schemas = []
 
-              if Gitlab.config.backup.pg_schema
-                schemas << Gitlab.config.backup.pg_schema
-                schemas.push(*Gitlab::Database::EXTRA_SCHEMAS.map(&:to_s))
+              if context.backup_pg_schema
+                schemas << context.backup_pg_schema
+                schemas.push(*::Gitlab::Backup::Cli::Database::Database::EXTRA_SCHEMAS.map(&:to_s))
               end
 
               pg_dump = ::Gitlab::Backup::Cli::Utils::PgDump.new(
@@ -50,7 +45,8 @@ module Gitlab
                 schemas: schemas,
                 env: pg_env)
 
-              success = ::Backup::Dump::Postgres.new.dump(dump_file_name, pg_dump)
+                # TODO
+              success = ::Gitlab::Backup::Cli::Database::Postgres.new.dump(dump_file_name, pg_dump)
 
               backup_connection.release_snapshot! if backup_connection.snapshot_id
 
@@ -60,10 +56,10 @@ module Gitlab
             end
           ensure
             if multiple_databases?
-              ::Gitlab::Database::EachDatabase.each_connection(
+              ::Gitlab::Backup::Cli::Database::EachDatabase.each_connection(
                 only: base_models_for_backup.keys, include_shared: false
               ) do |_, database_connection_name|
-                backup_connection = ::Backup::DatabaseConnection.new(database_connection_name)
+                backup_connection = ::Gitlab::Backup::Cli::Database::DatabaseConnection.new(database_connection_name)
                 backup_connection.restore_timeouts!
               rescue ActiveRecord::ConnectionNotEstablished
                 raise DatabaseBackupError.new(
@@ -75,10 +71,8 @@ module Gitlab
           end
 
           def restore(source)
-            @errors = []
-
             base_models_for_backup.each do |database_name, _|
-              backup_connection = ::Backup::DatabaseConnection.new(database_name)
+              backup_connection = ::Gitlab::Backup::Cli::Database::DatabaseConnection.new(database_name)
 
               config = backup_connection.database_configuration.activerecord_variables
 
@@ -87,7 +81,7 @@ module Gitlab
 
               unless File.exist?(db_file_name)
                 if main_database?(database_name)
-                  raise(::Backup::Error, "Source database file does not exist #{db_file_name}")
+                  raise(DatabaseBackupError, "Source database file does not exist #{db_file_name}")
                 end
 
                 Gitlab::Backup::Cli::Output.warning(
@@ -97,55 +91,34 @@ module Gitlab
                 return false
               end
 
-              unless force
-                Gitlab::Backup::Cli::Output.warning(
-                  'Removing all tables. Press `Ctrl-C` within 5 seconds to abort'
-                )
-
-                sleep(5)
-              end
+              Gitlab::Backup::Cli::Output.warning('Removing all tables.')
 
               # Drop all tables Load the schema to ensure we don't have any newer tables
               # hanging out from a failed upgrade
               drop_tables(database_name)
-
-              tracked_errors = []
               pg_env = backup_connection.database_configuration.pg_env_variables
               success = with_transient_pg_env(pg_env) do
-                decompress_rd, decompress_wr = IO.pipe
+                pipeline = Gitlab::Backup::Cli::Shell::Pipeline.new(
+                  decompression_cmd,
+                  pg_restore_cmd(database)
+                )
 
-                decompress_pid = spawn(decompression_cmd, out: decompress_wr, in: db_file_name)
-                decompress_wr.close
+                Gitlab::Backup::Cli::Output.print_info "Restoring PostgreSQL database #{database} ... "
 
-                status, tracked_errors =
-                  case config[:adapter]
-                  when "postgresql"
-                    Gitlab::Backup::Cli::Output.print_info "Restoring PostgreSQL database #{database} ... "
-                    execute_and_track_errors(pg_restore_cmd(database), decompress_rd)
-                  end
-                decompress_rd.close
-
-                Process.waitpid(decompress_pid)
-                $CHILD_STATUS.success? && status.success?
-              end
-
-              unless tracked_errors.empty?
-                Gitlab::Backup::Cli::Output.error "------ BEGIN ERRORS -----"
-                Gitlab::Backup::Cli::Output.print(tracked_errors.join, stderr: true)
-                Gitlab::Backup::Cli::Output.error "------ END ERRORS -------"
-
-                @errors += tracked_errors
+                pipeline_status = pipeline.run!(input: db_file_name)
+                pipeline_status.success?
               end
 
               report_success(success)
-              raise ::Backup::Error, 'Restore failed' unless success
+
+              raise DatabaseBackupError, 'Restore failed' unless success
             end
           end
 
           protected
 
           def base_models_for_backup
-            @base_models_for_backup ||= ::Gitlab::Database.database_base_models_with_gitlab_shared
+            @base_models_for_backup ||= ::Gitlab::Backup::Cli::Database::Database.database_base_models_with_gitlab_shared
           end
 
           def main_database?(database_name)
@@ -162,35 +135,6 @@ module Gitlab
             IGNORED_ERRORS_REGEXP.match?(line)
           end
 
-          def execute_and_track_errors(cmd, decompress_rd)
-            errors = []
-
-            Open3.popen3(ENV, *cmd) do |stdin, stdout, stderr, thread|
-              stdin.binmode
-
-              out_reader = Thread.new do
-                data = stdout.read
-                $stdout.write(data) # rubocop:disable Rails/Output
-              end
-
-              err_reader = Thread.new do
-                until (raw_line = stderr.gets).nil?
-                  warn(raw_line)
-                  errors << raw_line unless ignore_error?(raw_line)
-                end
-              end
-
-              begin
-                IO.copy_stream(decompress_rd, stdin)
-              rescue Errno::EPIPE
-              end
-
-              stdin.close
-              [thread, out_reader, err_reader].each(&:join)
-              [thread.value, errors]
-            end
-          end
-
           private
 
           def decompression_cmd
@@ -204,6 +148,7 @@ module Gitlab
           def drop_tables(database_name)
             Gitlab::Backup::Cli::Output.info 'Cleaning the database ... '
 
+            # TODO
             if Rake::Task.task_defined? "gitlab:db:drop_tables:#{database_name}"
               Rake::Task["gitlab:db:drop_tables:#{database_name}"].invoke
             else
@@ -234,7 +179,7 @@ module Gitlab
             # and reject the ones that are shared, so we don't get duplicates
             #
             # we consider a connection to be shared when it has `database_tasks: false`
-            ::Gitlab::Database::EachDatabase.each_connection(
+            ::Gitlab::Backup::Cli::Database::EachDatabase.each_connection(
               only: base_models_for_backup.keys, include_shared: false
             ) do |_, database_connection_name|
               backup_connection = ::Backup::DatabaseConnection.new(database_connection_name)
@@ -257,7 +202,7 @@ module Gitlab
           end
 
           def multiple_databases?
-            ::Gitlab::Database.database_mode == ::Gitlab::Database::MODE_MULTIPLE_DATABASES
+            ::Gitlab::Backup::Cli::Database::Database.database_mode == ::Gitlab::Backup::Cli::Database::Database::MODE_MULTIPLE_DATABASES
           end
         end
       end
