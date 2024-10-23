@@ -77,13 +77,13 @@ can find the reason:
 
 In each place, if you hover over the failed job you can see the reason it failed.
 
-![Pipeline detail](img/job_failure_reason_v10_7.png)
+![Pipeline detail](img/job_failure_reason.png)
 
 You can also see the reason it failed on the Job detail page.
 
-### Troubleshoot a failed job with Root Cause Analysis
+### Troubleshoot a failed job with root cause analysis
 
-You can use GitLab Duo Root Cause Analysis in GitLab Duo Chat to [troubleshoot failed CI/CD jobs](../../user/gitlab_duo_chat/examples.md#troubleshoot-failed-cicd-jobs-with-root-cause-analysis).
+You can use root cause analysis in GitLab Duo Chat to [troubleshoot failed CI/CD jobs](../../user/gitlab_duo_chat/examples.md#troubleshoot-failed-cicd-jobs-with-root-cause-analysis).
 
 ## The order of jobs in a pipeline
 
@@ -309,8 +309,6 @@ For example, if you start rolling out new code and:
 You can view the contents of a job log in full screen mode by clicking **Show full screen**.
 
 To use full screen mode, your web browser must also support it. If your web browser does not support full screen mode, then the option is not available.
-
-Job logs divided into sections can be collapsed or expanded. For more details, see [Expand and collapse job log sections](../yaml/script.md#expand-and-collapse-job-log-sections).
 
 ## Deployment jobs
 

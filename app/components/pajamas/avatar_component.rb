@@ -9,8 +9,6 @@ module Pajamas
   class AvatarComponent < Pajamas::Component
     include Gitlab::Utils::StrongMemoize
 
-    SIZE_OPTIONS = [16, 24, 32, 48, 64, 96].freeze
-
     # @param item [User, Project, Group, AvatarEmail, String]
     # @param alt [String] text for the alt attribute
     # @param class [String] custom CSS class(es)
@@ -24,19 +22,21 @@ module Pajamas
       @avatar_options = avatar_options
     end
 
+    SIZE_OPTIONS = [16, 24, 32, 48, 64, 96].freeze
+
     private
 
     def avatar_classes
-      classes = ["gl-avatar", "gl-avatar-s#{@size}", @class] # rubocop:disable Tailwind/StringInterpolation -- Not a CSS utility class
+      classes = ["gl-avatar", "gl-avatar-s#{@size}", @class]
       if @item.is_a?(User) || @item.is_a?(AvatarEmail)
         classes.push("gl-avatar-circle")
       else
-        classes.push("!gl-rounded-base")
+        classes.push("gl-rounded-base!")
       end
 
       unless src
         classes.push("gl-avatar-identicon")
-        classes.push("gl-avatar-identicon-bg#{((@item.id || 0) % 7) + 1}") # rubocop:disable Tailwind/StringInterpolation -- Not a CSS utility class
+        classes.push("gl-avatar-identicon-bg#{((@item.id || 0) % 7) + 1}")
       end
 
       classes.join(' ')

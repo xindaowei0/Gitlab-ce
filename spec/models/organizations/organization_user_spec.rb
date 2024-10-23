@@ -42,13 +42,16 @@ RSpec.describe Organizations::OrganizationUser, type: :model, feature_category: 
         end
       end
 
-      context 'when user is destroyed' do
-        it 'destroys the organization_user record' do
-          organization_user_id = organization_user.id
-
+      context 'when user is not available' do
+        before do
           user.destroy!
+        end
 
-          expect(described_class.exists?(organization_user_id)).to be_falsy
+        it 'does not prevent deletion' do
+          organization_user.reload
+
+          expect { organization_user.destroy! }.not_to raise_error
+          expect(organization_user).to be_destroyed
         end
       end
     end
@@ -58,6 +61,13 @@ RSpec.describe Organizations::OrganizationUser, type: :model, feature_category: 
     it_behaves_like 'cleanup by a loose foreign key' do
       let_it_be(:parent) { create(:organization) }
       let_it_be(:model) { create(:organization_user, organization: parent) }
+    end
+  end
+
+  context 'with loose foreign key on organization_users.user_id' do
+    it_behaves_like 'cleanup by a loose foreign key' do
+      let_it_be(:parent) { create(:user) }
+      let_it_be(:model) { create(:organization_user, user: parent) }
     end
   end
 
@@ -164,6 +174,52 @@ RSpec.describe Organizations::OrganizationUser, type: :model, feature_category: 
 
       it 'raises and error' do
         expect { create_entry }.to raise_error(ActiveRecord::NotNullViolation)
+      end
+    end
+  end
+
+  describe '.update_default_organization_record_for' do
+    let_it_be(:default_organization) { create(:organization, :default) }
+    let_it_be(:user) { create(:user, :without_default_org) }
+    let_it_be(:user_id) { user.id }
+    let(:user_is_admin) { false }
+
+    subject(:update_default_organization_record) do
+      described_class.update_default_organization_record_for(user_id, user_is_admin: user_is_admin)
+    end
+
+    context 'when record does not exist yet' do
+      it 'creates record with correct attributes' do
+        expect { update_default_organization_record }.to change { described_class.count }.by(1)
+        expect(default_organization.user?(user)).to be(true)
+      end
+    end
+
+    context 'when entry already exists' do
+      let_it_be(:organization_user) { create(:organization_user, user: user, organization: default_organization) }
+
+      it 'does not create or update existing record' do
+        expect { update_default_organization_record }.not_to change { described_class.count }
+      end
+
+      context 'when access_level changes' do
+        let(:user_is_admin) { true }
+
+        it 'changes access_level on the existing record' do
+          expect(default_organization.owner?(user)).to be(false)
+
+          expect { update_default_organization_record }.not_to change { described_class.count }
+
+          expect(default_organization.owner?(user)).to be(true)
+        end
+      end
+    end
+
+    context 'when creating with invalid user_id' do
+      let(:user_id) { nil }
+
+      it 'does not add a new record' do
+        expect { update_default_organization_record }.not_to change { described_class.count }
       end
     end
   end

@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class UserDetail < ApplicationRecord
+  include IgnorableColumns
   extend ::Gitlab::Utils::Override
 
   ignore_column :requires_credit_card_verification, remove_with: '16.1', remove_after: '2023-06-22'
@@ -93,7 +94,7 @@ end
 def mastodon_format
   return if mastodon.blank? || mastodon =~ UserDetail::MASTODON_VALIDATION_REGEX
 
-  errors.add(:mastodon, _('must contain only a mastodon handle.'))
+  errors.add(:mastodon, _('must contain only a mastodon username.'))
 end
 
 UserDetail.prepend_mod_with('UserDetail')
