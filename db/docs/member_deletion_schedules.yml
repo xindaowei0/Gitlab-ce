@@ -1,0 +1,10 @@
+---
+table_name: member_deletion_schedules
+classes:
+- MemberDeletionSchedule
+feature_categories:
+- todo
+description: TODO
+introduced_by_url: TODO
+milestone: '17.6'
+gitlab_schema: gitlab_main
