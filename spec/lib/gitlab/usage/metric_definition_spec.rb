@@ -11,12 +11,11 @@ RSpec.describe Gitlab::Usage::MetricDefinition, feature_category: :service_ping 
       milestone: '14.1',
       introduced_by_url: 'http://gdk.test',
       key_path: 'uuid',
-      product_group: 'platform_insights',
+      product_group: 'product_analytics',
       time_frame: 'none',
       data_source: 'database',
       distribution: %w[ee ce],
-      tier: %w[free starter premium ultimate],
-      tiers: %w[free premium ultimate],
+      tier: %w[free starter premium ultimate bronze silver gold],
       data_category: 'standard',
       removed_by_url: 'http://gdk.test'
     }
@@ -508,7 +507,7 @@ RSpec.describe Gitlab::Usage::MetricDefinition, feature_category: :service_ping 
         status: 'active',
         milestone: '14.1',
         key_path: 'counter.category.event',
-        product_group: 'platform_insights',
+        product_group: 'product_analytics',
         time_frame: 'none',
         data_source: 'database',
         distribution: %w[ee ce],

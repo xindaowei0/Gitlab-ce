@@ -4,8 +4,8 @@ import dateFormat from '~/lib/dateformat';
 import {
   getDayDifference,
   getTimeago,
-  localeDateFormat,
-  newDate,
+  dateInWords,
+  parsePikadayDate,
 } from '~/lib/utils/datetime_utility';
 import { __ } from '~/locale';
 
@@ -66,7 +66,7 @@ export default {
       return standardDateFormat;
     },
     issueDueDate() {
-      return newDate(this.date);
+      return parsePikadayDate(this.date);
     },
     timeDifference() {
       const today = new Date();
@@ -78,9 +78,9 @@ export default {
     },
     standardDateFormat() {
       const today = new Date();
-      return today.getFullYear() === this.issueDueDate.getFullYear()
-        ? localeDateFormat.asDateWithoutYear.format(this.issueDueDate)
-        : localeDateFormat.asDate.format(this.issueDueDate);
+      const isDueInCurrentYear = today.getFullYear() === this.issueDueDate.getFullYear();
+
+      return dateInWords(this.issueDueDate, true, isDueInCurrentYear);
     },
   },
 };
