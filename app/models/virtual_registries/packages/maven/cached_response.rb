@@ -22,7 +22,6 @@ module VirtualRegistries
         validates :relative_path,
           :object_storage_key,
           :content_type,
-          :downloads_count,
           :size,
           :file_sha1,
           presence: true
@@ -32,7 +31,6 @@ module VirtualRegistries
           :content_type,
           length: { maximum: 255 }
         validates :file_final_path, length: { maximum: 1024 }
-        validates :downloads_count, numericality: { greater_than: 0, only_integer: true }
         validates :relative_path,
           uniqueness: { scope: [:upstream_id, :status] },
           if: -> { upstream.present? && default? }
@@ -65,7 +63,6 @@ module VirtualRegistries
             group_id: group_id,
             relative_path: relative_path
           ).tap do |record|
-            record.increment(:downloads_count) if record.persisted?
             record.update!(**updates)
           end
         rescue ActiveRecord::RecordInvalid => invalid
@@ -93,7 +90,7 @@ module VirtualRegistries
 
         def bump_statistics(include_upstream_checked_at: false)
           now = Time.zone.now
-          updates = { downloaded_at: now, downloads_count: downloads_count + 1 }
+          updates = { downloaded_at: now }
           updates[:upstream_checked_at] = now if include_upstream_checked_at
           update_columns(**updates)
         end
