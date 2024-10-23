@@ -81,10 +81,12 @@ describe('TokenAccess component', () => {
     return createMockApollo(requestHandlers);
   };
 
-  const createComponent = (requestHandlers, mountFn = shallowMountExtended) => {
+  const createComponent = (requestHandlers, mountFn = shallowMountExtended, provide = {}) => {
     wrapper = mountFn(InboundTokenAccess, {
       provide: {
         fullPath: projectPath,
+        enforceAllowlist: false,
+        ...provide,
       },
       apolloProvider: createMockApolloProvider(requestHandlers),
       mocks: {
@@ -210,10 +212,12 @@ describe('TokenAccess component', () => {
           {
             value: false,
             text: 'All groups and projects',
+            disabled: false,
           },
           {
             value: true,
             text: 'Only this project and any groups and projects in the allowlist',
+            disabled: false,
           },
         ];
 
@@ -574,6 +578,41 @@ describe('TokenAccess component', () => {
       await waitForPromises();
 
       expect(createAlert).toHaveBeenCalledWith({ message });
+    });
+  });
+
+  describe('when allowlist is enforced by admin', () => {
+    beforeEach(async () => {
+      const requestHandlers = [
+        [inboundGetCIJobTokenScopeQuery, inboundJobTokenScopeDisabledResponseHandler],
+        [
+          inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery,
+          inboundGroupsAndProjectsWithScopeResponseHandler,
+        ],
+      ];
+      const provide = { enforceAllowlist: true };
+
+      createComponent(requestHandlers, shallowMountExtended, provide);
+      await waitForPromises();
+    });
+
+    it('disables options', () => {
+      expect(findRadioGroup().props('options')).toEqual([
+        {
+          value: false,
+          text: 'All groups and projects',
+          disabled: true,
+        },
+        {
+          value: true,
+          text: 'Only this project and any groups and projects in the allowlist',
+          disabled: true,
+        },
+      ]);
+    });
+
+    it('hides submit button', () => {
+      expect(findSaveChangesBtn().exists()).toBe(false);
     });
   });
 });

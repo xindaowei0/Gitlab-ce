@@ -48,16 +48,6 @@ export default {
     projectInScopeError: s__('CICD|Target project is already in the job token scope.'),
     saveButtonTitle: __('Save Changes'),
   },
-  inboundJobTokenScopeOptions: [
-    {
-      value: false,
-      text: s__('CICD|All groups and projects'),
-    },
-    {
-      value: true,
-      text: s__('CICD|Only this project and any groups and projects in the allowlist'),
-    },
-  ],
   components: {
     GlAlert,
     GlButton,
@@ -75,11 +65,7 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
-  inject: {
-    fullPath: {
-      default: '',
-    },
-  },
+  inject: ['enforceAllowlist', 'fullPath'],
   apollo: {
     inboundJobTokenScopeEnabled: {
       query: inboundGetCIJobTokenScopeQuery,
@@ -131,6 +117,20 @@ export default {
     };
   },
   computed: {
+    inboundJobTokenScopeOptions() {
+      return [
+        {
+          value: false,
+          text: s__('CICD|All groups and projects'),
+          disabled: this.enforceAllowlist,
+        },
+        {
+          value: true,
+          text: s__('CICD|Only this project and any groups and projects in the allowlist'),
+          disabled: this.enforceAllowlist,
+        },
+      ];
+    },
     isGroupOrProjectPathEmpty() {
       return this.groupOrProjectPath === '';
     },
@@ -278,7 +278,7 @@ export default {
     <template v-else>
       <gl-form-radio-group
         v-model="inboundJobTokenScopeEnabled"
-        :options="$options.inboundJobTokenScopeOptions"
+        :options="inboundJobTokenScopeOptions"
         stacked
       >
         <template #first>
@@ -308,6 +308,7 @@ export default {
       </gl-alert>
 
       <gl-button
+        v-if="!enforceAllowlist"
         variant="confirm"
         class="gl-mt-3"
         data-testid="save-ci-job-token-scope-changes-btn"

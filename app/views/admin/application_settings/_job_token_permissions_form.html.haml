@@ -1,0 +1,15 @@
+= gitlab_ui_form_for @application_setting, url: ci_cd_admin_application_settings_path(anchor: 'js-runner-settings'), html: { class: 'fieldset-form' } do |f|
+  = form_errors(@application_setting)
+
+  %fieldset
+    .form-group.gl-mb-0
+      %h5
+        = s_('CICD|Authorized groups and projects')
+      %span.form-text.gl-mb-3.gl-mt-0
+        - enforce_allowlist_text = s_('CICD|Enforce the %{strongStart}Only this project and any groups and projects in the allowlist setting%{strongEnd} for all projects').html_safe % { strongStart: '<strong>'.html_safe, strongEnd: '</strong>'.html_safe }
+        - help_text = s_('CICD|When enabled, projects only allow access to allow-listed requests. When disabled, the project setting is used.')
+        - learn_more_link = link_to _('Learn more.'), help_page_path('ci/runners/runners_scope.md', anchor: 'determine-which-runners-need-to-be-upgraded'), target: '_blank', rel: 'noopener noreferrer'
+        = f.gitlab_ui_checkbox_component :enforce_ci_inbound_job_token_scope_enabled,
+          enforce_allowlist_text, help_text: '%{help_text} %{learn_more_link}'.html_safe % { help_text: help_text, learn_more_link: learn_more_link}
+
+  = f.submit _('Save changes'), pajamas_button: true
