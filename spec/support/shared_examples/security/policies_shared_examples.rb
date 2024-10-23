@@ -48,7 +48,35 @@ RSpec.shared_examples 'merge request approval policy editor' do
 end
 
 # Requires the url to the policy editor:
-# - path_to_merge_request_approval_policy_editor
+# - path_to_policy_editor
+RSpec.shared_examples 'existing policy editor' do
+  before do
+    allow_next_found_instance_of(Security::OrchestrationPolicyConfiguration) do |policy|
+      allow(policy).to receive_messages(policy_configuration_valid?: true, policy_hash: policy_yaml,
+        policy_last_updated_at: Time.current)
+    end
+
+    sign_in(owner)
+    stub_licensed_features(security_orchestration_policies: true)
+
+    visit(path_to_policies_list)
+
+    within_testid('policies-list') do
+      find_by_testid('base-dropdown-toggle', match: :first).click
+      click_link 'Edit'
+    end
+  end
+
+  it "fails to save existing policy without name field" do
+    fill_in _('Name'), with: ''
+
+    click_button _('Configure with a merge request')
+
+    expect(page).to have_content('Empty policy name')
+  end
+end
+
+# Requires the url to the policy editor:
 # - path_to_merge_request_approval_policy_editor
 RSpec.shared_examples 'merge request approval policy invalid policy properties' do
   let(:merge_request_approval_policy_with_exceeding_number_of_rules) do
