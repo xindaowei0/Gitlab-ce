@@ -770,6 +770,9 @@ module Gitlab
           raise format(PENDING_INT_IDS_ERROR_MSG, table: table, int_ids: pending_int_ids)
         end
 
+        columns -= exclude_bigint_columns(table, columns)
+        return unless columns.present?
+
         mappings = columns.map do |c|
           {
             c => {
@@ -799,6 +802,10 @@ module Gitlab
       # columns - The name, or array of names, of the column(s) that we're converting to bigint.
       def revert_initialize_conversion_of_integer_to_bigint(table, columns)
         columns = Array.wrap(columns)
+
+        columns -= exclude_bigint_columns(table, columns)
+        return unless columns.present?
+
         temporary_columns = columns.map { |column| convert_to_bigint_column(column) }
 
         trigger_name = rename_trigger_name(table, columns, temporary_columns)
@@ -820,7 +827,12 @@ module Gitlab
       # columns - The name, or array of names, of the column(s) that we have converted to bigint.
       # primary_key - The name of the primary key column (most often :id)
       def restore_conversion_of_integer_to_bigint(table, columns, primary_key: :id)
-        mappings = Array(columns).map do |c|
+        columns = Array(columns)
+
+        columns -= exclude_bigint_columns(table, columns)
+        return unless columns.present?
+
+        mappings = columns.map do |c|
           {
             c => {
               from_type: :bigint,
@@ -892,7 +904,11 @@ module Gitlab
           raise "Column #{primary_key} does not exist on #{table}"
         end
 
-        conversions = Array.wrap(columns).to_h do |column|
+        columns = Array.wrap(columns)
+        columns -= exclude_bigint_columns(table, columns)
+        return unless columns.present?
+
+        conversions = columns.to_h do |column|
           raise ArgumentError, "Column #{column} does not exist on #{table}" unless column_exists?(table, column)
 
           temporary_name = convert_to_bigint_column(column)
@@ -920,6 +936,9 @@ module Gitlab
       # primary_key - The name of the primary key column (most often :id)
       def revert_backfill_conversion_of_integer_to_bigint(table, columns, primary_key: :id)
         columns = Array.wrap(columns)
+
+        columns -= exclude_bigint_columns(table, columns)
+        return unless columns.present?
 
         conditions = ActiveRecord::Base.sanitize_sql(
           [
@@ -1431,6 +1450,18 @@ into similar problems in the future (e.g. when new tables are created).
 
         Gitlab::VersionInfo.parse_from_milestone(milestone) >
           Gitlab::VersionInfo.parse_from_milestone(ENFORCE_INITIALIZE_ALL_INT_IDS_FROM_MILESTONE)
+      end
+
+      def exclude_bigint_columns(table, columns)
+        columns_list = columns.map { |col| "'#{col}'" }.join(', ')
+
+        bigint_columns_sql = <<-SQL
+          SELECT column_name FROM information_schema.columns
+          WHERE table_name = '#{table}' column_name IN (#{columns_list})
+          AND data_type = 'bigint';
+        SQL
+
+        connection.select_rows(bigint_columns_sql).flatten
       end
     end
   end
