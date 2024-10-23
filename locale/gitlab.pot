@@ -34760,7 +34760,7 @@ msgstr ""
 msgid "MlModelRegistry|An error has occurred when saving the model."
 msgstr ""
 
-msgid "MlModelRegistry|Are you sure you want to delete model version %{versionName}?"
+msgid "MlModelRegistry|Are you sure you want to delete this model version?"
 msgstr ""
 
 msgid "MlModelRegistry|Artifact file creation failed"
@@ -34832,7 +34832,16 @@ msgstr ""
 msgid "MlModelRegistry|Delete model?"
 msgstr ""
 
+msgid "MlModelRegistry|Delete version"
+msgstr ""
+
+msgid "MlModelRegistry|Delete version %{versionName}"
+msgstr ""
+
 msgid "MlModelRegistry|Deleting this model version will delete the associated artifacts."
+msgstr ""
+
+msgid "MlModelRegistry|Deleting this version also deletes all of its imported or uploaded arrtifacts and its settings."
 msgstr ""
 
 msgid "MlModelRegistry|Description"
@@ -36518,6 +36527,9 @@ msgid "Note creation requests"
 msgstr ""
 
 msgid "Note parameters are invalid: %{errors}"
+msgstr ""
+
+msgid "Note:"
 msgstr ""
 
 msgid "Note: As an administrator you may like to configure %{github_integration_link}, which will allow login via GitHub and allow importing repositories without generating a personal access token."
