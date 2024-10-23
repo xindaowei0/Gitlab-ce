@@ -1381,10 +1381,9 @@
   resolved "https://registry.yarnpkg.com/@gitlab/svgs/-/svgs-3.119.0.tgz#becbeea7e7ee241baecdad02b9ad04de7a8aed04"
   integrity sha512-Os/PF37pCY75uLA0dmGaZe13BmirzlWH+pFLinCAPRChEC7KhHCJtIy0efRAxzkA4uatmHpJHxftuTc7NeiSNQ==
 
-"@gitlab/ui@97.3.0":
-  version "97.3.0"
-  resolved "https://registry.yarnpkg.com/@gitlab/ui/-/ui-97.3.0.tgz#8d3a59666e4d463032dd6e18ee38f14f7785fd06"
-  integrity sha512-4TqMBdHspR9+y83LEqLs+87wUSqOZIOKm9UQr9xJQszKBLdhd6TlhgAR4tsErw35d6CmSuMc4jbuGzckkoDLKA==
+"@gitlab/ui@https://gitlab.com/gitlab-org/gitlab-ui/-/jobs/8155242810/artifacts/raw/gitlab-ui.4c3d5b98-revert-buttons-update-darkmode-tokens.tgz":
+  version "98.1.1"
+  resolved "https://gitlab.com/gitlab-org/gitlab-ui/-/jobs/8155242810/artifacts/raw/gitlab-ui.4c3d5b98-revert-buttons-update-darkmode-tokens.tgz#f566d0f7a5ea2e9a68320e9045f70431578ac4cc"
   dependencies:
     "@floating-ui/dom" "1.4.3"
     echarts "^5.3.2"
