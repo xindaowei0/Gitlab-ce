@@ -399,4 +399,26 @@ RSpec.describe CommitsHelper do
       end
     end
   end
+
+  describe '#diffs_stream_url' do
+    let_it_be(:offset) { 5 }
+    let_it_be(:sha) { "913c66a37b4a45b9769037c55c2d238bd0942d2e" }
+    let(:project) { create(:project, :repository) }
+    let(:commit) { project.commit_by(oid: sha) }
+
+    subject { diffs_stream_url(commit, offset) }
+
+    it 'returns diffs stream url with offset' do
+      url = "/#{project.full_path}/-/commit/#{commit.id}/diffs_stream?offset=#{offset}"
+      expect(subject).to eq(url)
+    end
+
+    context 'when offset is greater than the number of diffs' do
+      let_it_be(:offset) { 9999 }
+
+      it 'returns nil' do
+        expect(subject).to be_nil
+      end
+    end
+  end
 end

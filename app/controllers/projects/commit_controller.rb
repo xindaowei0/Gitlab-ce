@@ -9,6 +9,7 @@ class Projects::CommitController < Projects::ApplicationController
   include DiffForPath
   include DiffHelper
   include SourcegraphDecorator
+  include CommitsHelper
 
   # Authorize
   before_action :require_non_empty_project
@@ -154,10 +155,25 @@ class Projects::CommitController < Projects::ApplicationController
   def rapid_diffs
     return render_404 unless ::Feature.enabled?(:rapid_diffs, current_user, type: :wip)
 
+    streaming_offset = 5
+    @stream_url = diffs_stream_url(@commit, streaming_offset)
+
+    opts = diff_options
+    opts[:max_files] = streaming_offset
+
+    @diffs_slice = @commit.diffs(opts.merge(commit_diff_options))
+
     show
   end
 
   private
+
+  def commit_diff_options
+    opts = {}
+    opts[:ignore_whitespace_change] = true if params[:format] == 'diff'
+    opts[:use_extra_viewer_as_main] = false
+    opts
+  end
 
   def create_new_branch?
     params[:create_merge_request].present? || !can?(current_user, :push_code, @project)
@@ -188,11 +204,7 @@ class Projects::CommitController < Projects::ApplicationController
     return git_not_found! unless commit
 
     opts = diff_options
-    opts[:ignore_whitespace_change] = true if params[:format] == 'diff'
-    opts[:use_extra_viewer_as_main] = false
-
-    @diffs = commit.diffs(opts)
-
+    @diffs = commit.diffs(opts.merge(commit_diff_options))
     @environment = ::Environments::EnvironmentsByDeploymentsFinder.new(@project, current_user, commit: @commit, find_latest: true).execute.last
   end
 
