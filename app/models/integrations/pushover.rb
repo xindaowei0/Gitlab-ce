@@ -3,6 +3,7 @@
 module Integrations
   class Pushover < Integration
     include HasAvatar
+
     BASE_URI = 'https://api.pushover.net/1'
 
     validates :api_key, :user_key, :priority, presence: true, if: :activated?

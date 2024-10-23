@@ -3,6 +3,7 @@
 module Integrations
   class Telegram < BaseChatNotification
     include HasAvatar
+
     TELEGRAM_HOSTNAME = "%{hostname}/bot%{token}/sendMessage"
 
     field :hostname,
