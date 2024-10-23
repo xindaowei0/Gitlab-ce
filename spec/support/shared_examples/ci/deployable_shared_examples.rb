@@ -281,6 +281,35 @@ RSpec.shared_examples 'a deployable job' do
     end
   end
 
+  describe "#expanded_deployment_tier" do
+    subject { job.expanded_deployment_tier }
+
+    context 'when deployment_tier is set' do
+      let(:options) do
+        {
+          variables: {
+            DEPLOYMENT_TIER: 'production'
+          },
+          environment: {
+            name: 'production',
+            deployment_tier: '$DEPLOYMENT_TIER'
+          }
+        }
+      end
+
+      let(:job) { create(factory_type, environment: 'production', options: options, pipeline: pipeline) }
+
+      it { is_expected.to eq('production') }
+    end
+
+    context 'when variable is not set' do
+      let(:options) { { environment: { deployment_tier: '$DEPLOYMENT_TIER' } } }
+      let(:job) { create(factory_type, environment: 'production', options: options, pipeline: pipeline) }
+
+      it { is_expected.to be_nil }
+    end
+  end
+
   describe '#environment_tier_from_options' do
     subject { job.environment_tier_from_options }
 

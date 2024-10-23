@@ -123,6 +123,15 @@ module Ci
       options.fetch(:environment, {}).fetch(:action, 'start') if options
     end
 
+    def expanded_deployment_tier
+      deployment_tier = environment_tier_from_options
+      return unless deployment_tier.present?
+
+      strong_memoize(:expanded_deployment_tier) do
+        ExpandVariables.expand(deployment_tier, -> { simple_variables })
+      end
+    end
+
     def environment_tier_from_options
       options.dig(:environment, :deployment_tier) if options
     end
