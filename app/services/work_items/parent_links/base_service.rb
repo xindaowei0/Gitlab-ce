@@ -18,7 +18,7 @@ module WorkItems
       end
 
       def linkable_issuables(work_items)
-        @linkable_issuables ||= if can_admin_link?(issuable)
+        @linkable_issuables ||= if can?(current_user, :read_work_item, issuable)
                                   work_items.select { |work_item| linkable?(work_item) }
                                 else
                                   []
