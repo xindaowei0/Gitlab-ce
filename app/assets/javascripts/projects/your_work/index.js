@@ -1,3 +1,4 @@
+import { DefaultApolloClient } from '@vue/apollo-composable';
 import Vue from 'vue';
 import VueRouter from 'vue-router';
 import VueApollo from 'vue-apollo';
@@ -41,6 +42,7 @@ export const initYourWorkProjects = () => {
     provide: {
       initialSort,
       programmingLanguages,
+      [DefaultApolloClient]: createDefaultClient(),
     },
     render(createElement) {
       return createElement(YourWorkProjectsApp);
