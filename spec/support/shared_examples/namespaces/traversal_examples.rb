@@ -282,6 +282,17 @@ RSpec.shared_examples 'namespace traversal' do
     it 'does not include project namespaces' do
       expect(group.self_and_descendants.to_a).not_to include(project_namespace)
     end
+
+    it 'includes project namespaces when specified' do
+      expect(very_deep_nested_group.self_and_descendants(include_project_namespaces: true))
+        .to contain_exactly(very_deep_nested_group)
+      expect(deep_nested_group.self_and_descendants(include_project_namespaces: true))
+        .to contain_exactly(deep_nested_group, very_deep_nested_group)
+      expect(nested_group.self_and_descendants(include_project_namespaces: true))
+        .to contain_exactly(nested_group, deep_nested_group, very_deep_nested_group, project_namespace)
+      expect(group.self_and_descendants(include_project_namespaces: true))
+        .to contain_exactly(group, nested_group, deep_nested_group, very_deep_nested_group, project_namespace)
+    end
   end
 
   describe 'all_project_ids' do
