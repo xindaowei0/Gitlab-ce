@@ -171,6 +171,7 @@ export default {
             workItemType?.widgetDefinitions,
             workItemType.name,
             workItemType.id,
+            workItemType.iconName,
           );
           this.selectedWorkItemTypeId = workItemType?.id;
         } else {
@@ -180,6 +181,7 @@ export default {
               workItemType?.widgetDefinitions,
               workItemType.name,
               workItemType.id,
+              workItemType.iconName,
             );
           });
           this.showWorkItemTypeSelect = true;
@@ -469,6 +471,7 @@ export default {
         this.workItemTypes[0]?.widgetDefinitions,
         this.selectedWorkItemTypeName,
         this.workItemTypes[0]?.id,
+        this.workItemTypes[0]?.iconName,
       );
     },
   },
