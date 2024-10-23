@@ -292,6 +292,11 @@ msgid_plural "%d file deletions"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "%d finding must be resolved"
+msgid_plural "%d findings must be resolved"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "%d fork"
 msgid_plural "%d forks"
 msgstr[0] ""
@@ -891,6 +896,9 @@ msgid "%{human_readable_key} exceeds %{max_value_length} characters"
 msgstr ""
 
 msgid "%{human_readable_key} is less than %{min_value_length} characters"
+msgstr ""
+
+msgid "%{icon} %{severity} - %{name}"
 msgstr ""
 
 msgid "%{integrations_link_start}Integrations%{link_end} enable you to make third-party applications part of your GitLab workflow. If the available integrations don't meet your needs, consider using a %{webhooks_link_start}webhook%{link_end}."
@@ -36311,6 +36319,9 @@ msgstr ""
 msgid "No policy matches this license"
 msgstr ""
 
+msgid "No policy violations found"
+msgstr ""
+
 msgid "No preview for this file type"
 msgstr ""
 
@@ -41160,6 +41171,17 @@ msgid "Policies"
 msgstr ""
 
 msgid "Policy '%{escalation_policy_name}' does not exist."
+msgstr ""
+
+msgid "Policy `%{policyName}` found %d violation"
+msgid_plural "Policy `%{policyName}` found %d violations"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Policy `%{policyName}` is being evaluated"
+msgstr ""
+
+msgid "Policy `%{policyName}` passed"
 msgstr ""
 
 msgid "Policy management project does not have any policies in %{policy_path}"
@@ -46397,6 +46419,9 @@ msgid "Restricted shift times are not available for hourly shifts"
 msgstr ""
 
 msgid "Results limit reached"
+msgstr ""
+
+msgid "Results pending..."
 msgstr ""
 
 msgid "Resume"
@@ -57941,6 +57966,18 @@ msgstr ""
 msgid "TrialWidget|See upgrade options"
 msgstr ""
 
+msgid "TrialWidget|Ultimate"
+msgstr ""
+
+msgid "TrialWidget|Ultimate Trial"
+msgstr ""
+
+msgid "TrialWidget|Ultimate with GitLab Duo Enterprise"
+msgstr ""
+
+msgid "TrialWidget|Ultimate with GitLab Duo Enterprise Trial"
+msgstr ""
+
 msgid "TrialWidget|Upgrade"
 msgstr ""
 
@@ -57950,45 +57987,19 @@ msgstr ""
 msgid "TrialWidget|Your trial of GitLab Duo Pro has ended"
 msgstr ""
 
-msgid "Trials|%{planName} Trial"
+msgid "TrialWidget|Your trial of Ultimate has ended"
 msgstr ""
 
-msgid "Trials|Compare all plans"
+msgid "TrialWidget|Your trial of Ultimate with GitLab Duo Enterprise has ended"
 msgstr ""
 
 msgid "Trials|Create a new group to start your GitLab Ultimate trial."
-msgstr ""
-
-msgid "Trials|Day %{daysUsed}/%{duration}"
-msgstr ""
-
-msgid "Trials|Don't lose out on additional GitLab features"
-msgstr ""
-
-msgid "Trials|Learn about features"
-msgstr ""
-
-msgid "Trials|Looking to do more with GitLab?"
-msgstr ""
-
-msgid "Trials|Upgrade to regain access to powerful features like advanced team management for code, security, and reporting."
 msgstr ""
 
 msgid "Trials|You can apply your Ultimate and GitLab Duo Enterprise trial to a group."
 msgstr ""
 
 msgid "Trials|You can apply your trial to a new group or an existing group."
-msgstr ""
-
-msgid "Trials|You've got %{daysRemaining} day remaining on GitLab %{planName}!"
-msgid_plural "Trials|You've got %{daysRemaining} days remaining on GitLab %{planName}!"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "Trials|Your 30-day trial has ended"
-msgstr ""
-
-msgid "Trials|Your trial ends on %{strongStart}%{trialEndDate}%{strongEnd}. We hope you’re enjoying the features of GitLab %{planName}. To keep those features after your trial ends, you’ll need to buy a subscription. (You can also choose GitLab Premium if it meets your needs.)"
 msgstr ""
 
 msgid "Trial|Activate my trial"
