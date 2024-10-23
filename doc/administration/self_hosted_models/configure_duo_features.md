@@ -47,7 +47,7 @@ To configure a self-hosted model:
    - For **Endpoint**, select the self-hosted model endpoint. For example, the
      server hosting the model.
    - Optional. For **API token**, add an API key if you need one to access the model.
-   - Optional. For **Model identifier**, enter the cloud provider where the model is hosted, and the name the cloud provider uses for that model (for example: `anthropic/claude-3-5-sonnet-20240620`).
+   - Optional. For **Model identifier**, enter the cloud provider where the model is hosted, and the name the cloud provider uses for that model (for example: `anthropic/claude-3-5-sonnet-20241022`).
 1. Select **Create model**.
 
 ## Configure GitLab Duo features to use self-hosted models
