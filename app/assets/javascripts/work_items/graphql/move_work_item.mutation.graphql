@@ -1,4 +1,4 @@
-#import "./work_item_hierarchy.fragment.graphql"
+#import "~/graphql_shared/fragments/page_info.fragment.graphql"
 
 mutation workItemMove(
   $input: workItemsHierarchyReorderInput!
@@ -7,10 +7,76 @@ mutation workItemMove(
 ) {
   workItemsHierarchyReorder(input: $input) {
     workItem {
-      ...WorkItemHierarchy
+      id
+      title
+      confidential
+      userPermissions {
+        deleteWorkItem
+        updateWorkItem
+        adminParentLink
+        setWorkItemMetadata
+        createNote
+        adminWorkItemLink
+      }
+      workItemType {
+        id
+        name
+        iconName
+      }
+      widgets {
+        type
+        ... on WorkItemWidgetHierarchy {
+          type
+          hasChildren
+          parent {
+            id
+          }
+          children(first: $pageSize, after: $endCursor) {
+            pageInfo {
+              ...PageInfo
+            }
+            nodes {
+              id
+            }
+          }
+        }
+      }
     }
     parentWorkItem {
-      ...WorkItemHierarchy
+      id
+      title
+      confidential
+      userPermissions {
+        deleteWorkItem
+        updateWorkItem
+        adminParentLink
+        setWorkItemMetadata
+        createNote
+        adminWorkItemLink
+      }
+      workItemType {
+        id
+        name
+        iconName
+      }
+      widgets {
+        type
+        ... on WorkItemWidgetHierarchy {
+          type
+          hasChildren
+          parent {
+            id
+          }
+          children(first: $pageSize, after: $endCursor) {
+            pageInfo {
+              ...PageInfo
+            }
+            nodes {
+              id
+            }
+          }
+        }
+      }
     }
     errors
   }

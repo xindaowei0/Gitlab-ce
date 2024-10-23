@@ -5288,7 +5288,7 @@ export const mockToggleResolveDiscussionResponse = {
 const mockUserPermissions = {
   deleteWorkItem: true,
   updateWorkItem: true,
-  adminParentLin: true,
+  adminParentLink: true,
   setWorkItemMetadata: true,
   createNote: true,
   adminWorkItemLink: true,
@@ -5304,6 +5304,32 @@ export const mockMoveWorkItemMutationResponse = ({ error = undefined } = {}) => 
         title: 'Objective 18',
         confidential: false,
         userPermissions: mockUserPermissions,
+        widgets: [
+          {
+            type: 'DESCRIPTION',
+            __typename: 'WorkItemWidgetDescription',
+          },
+          {
+            type: 'HIERARCHY',
+            parent: null,
+            hasChildren: false,
+            depthLimitReachedByType: [],
+            rolledUpCountsByType: [],
+            children: {
+              pageInfo: {
+                hasNextPage: false,
+                hasPreviousPage: false,
+                startCursor: null,
+                endCursor: null,
+                __typename: 'PageInfo',
+              },
+              count: 0,
+              nodes: [],
+              __typename: 'WorkItemConnection',
+            },
+            __typename: 'WorkItemWidgetHierarchy',
+          },
+        ],
       },
       parentWorkItem: {
         id: 'gid://gitlab/WorkItem/5',
@@ -5311,6 +5337,32 @@ export const mockMoveWorkItemMutationResponse = ({ error = undefined } = {}) => 
         title: 'Objective 19',
         confidential: false,
         userPermissions: mockUserPermissions,
+        widgets: [
+          {
+            type: 'DESCRIPTION',
+            __typename: 'WorkItemWidgetDescription',
+          },
+          {
+            type: 'HIERARCHY',
+            parent: null,
+            hasChildren: false,
+            depthLimitReachedByType: [],
+            rolledUpCountsByType: [],
+            children: {
+              pageInfo: {
+                hasNextPage: false,
+                hasPreviousPage: false,
+                startCursor: null,
+                endCursor: null,
+                __typename: 'PageInfo',
+              },
+              count: 0,
+              nodes: [],
+              __typename: 'WorkItemConnection',
+            },
+            __typename: 'WorkItemWidgetHierarchy',
+          },
+        ],
       },
       errors: [error],
     },
