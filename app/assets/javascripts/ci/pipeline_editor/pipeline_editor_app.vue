@@ -139,6 +139,7 @@ export default {
           projectPath: this.projectFullPath,
           sha: this.commitSha,
           content: this.currentCiFileContent,
+          executionPolicyMode: true,
         };
       },
       update(data) {

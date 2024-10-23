@@ -25,13 +25,14 @@ module Gitlab
 
       LOG_MAX_DURATION_THRESHOLD = 2.seconds
 
-      def initialize(project:, current_user:, sha: nil, verify_project_sha: true)
+      def initialize(project:, current_user:, sha: nil, verify_project_sha: true, execution_policy_mode: false)
         @project = project
         @current_user = current_user
         # If the `sha` is not provided, the default is the project's head commit (or nil). In such case, we
         # don't need to call `YamlProcessor.verify_project_sha!`, which prevents redundant calls to Gitaly.
         @verify_project_sha = verify_project_sha && sha.present?
         @sha = sha || project&.repository&.commit&.sha
+        @execution_policy_mode = execution_policy_mode
       end
 
       def validate(content, dry_run: false, ref: project&.default_branch)
@@ -44,7 +45,7 @@ module Gitlab
 
       private
 
-      attr_accessor :project, :sha, :verify_project_sha, :current_user
+      attr_accessor :project, :sha, :verify_project_sha, :current_user, :execution_policy_mode
 
       def simulate_pipeline_creation(content, ref)
         pipeline = ::Ci::CreatePipelineService
@@ -84,8 +85,19 @@ module Gitlab
             ref: RefFinder.new(project).find_by_sha(sha),
             sha: sha,
             verify_project_sha: verify_project_sha,
-            logger: logger).execute
+            logger: logger,
+            **yaml_processor_opts
+          ).execute
         end
+      end
+
+      def yaml_processor_opts
+        return {} unless execution_policy_mode
+
+        {
+          pipeline_policy_context: ::Gitlab::Ci::Pipeline::PipelineExecutionPolicies::LintPipelineContext
+                                     .new(project: project)
+        }
       end
 
       def dry_run_convert_to_jobs(stages)

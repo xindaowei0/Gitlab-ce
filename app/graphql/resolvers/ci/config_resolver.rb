@@ -30,6 +30,10 @@ module Resolvers
         required: false,
         description: 'Run pipeline creation simulation, or only do static check.'
 
+      argument :execution_policy_mode, GraphQL::Types::Boolean,
+        required: false,
+        description: 'Lint as Pipeline execution policy.'
+
       argument :skip_verify_project_sha, GraphQL::Types::Boolean,
         required: false,
         alpha: { milestone: '16.5' },
@@ -38,12 +42,14 @@ module Resolvers
           "validation error is returned. Otherwise, verification passes, even if the `sha` is " \
           "invalid. Set to `true` to skip this verification process."
 
-      def resolve(project_path:, content:, sha: nil, dry_run: false, skip_verify_project_sha: false)
+      def resolve(
+        project_path:, content:, sha: nil, dry_run: false, skip_verify_project_sha: false,
+        execution_policy_mode: false)
         project = authorized_find!(project_path: project_path)
 
         result = ::Gitlab::Ci::Lint
           .new(project: project, current_user: context[:current_user], sha: sha,
-            verify_project_sha: !skip_verify_project_sha)
+            verify_project_sha: !skip_verify_project_sha, execution_policy_mode: execution_policy_mode)
           .validate(content, dry_run: dry_run)
 
         response(result)
