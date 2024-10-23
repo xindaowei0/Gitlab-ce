@@ -1,0 +1,11 @@
+---
+table_name: ai_messages
+classes:
+- Ai::Message
+feature_categories:
+- ai_framework
+- duo_chat
+description: Threads of messages for GitLab Duo features.
+introduced_by_url: TODO
+milestone: '17.6'
+gitlab_schema: gitlab_main_clusterwide
