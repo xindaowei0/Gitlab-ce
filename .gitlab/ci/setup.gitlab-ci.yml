@@ -49,9 +49,13 @@ clone-gitlab-repo:
     - .setup:rules:clone-gitlab-repo
   stage: sync
   script:
-    - echo OK
+    - wget https://gitlab.com/gitlab-org/gitlab/-/archive/$CI_COMMIT_SHA/gitlab-master.zip
+    - unzip -q gitlab-master.zip
+    - rm gitlab-master.zip
+    - mv gitlab-master/* .
+    - rmdir gitlab-master
   variables:
-    GIT_STRATEGY: clone
+    GIT_STRATEGY: none
   artifacts:
     paths:
       - '*'
