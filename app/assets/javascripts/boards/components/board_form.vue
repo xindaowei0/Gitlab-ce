@@ -1,5 +1,5 @@
 <script>
-import { GlForm, GlModal, GlAlert, GlButton } from '@gitlab/ui';
+import { GlForm, GlModal, GlAlert, GlButton, GlSprintf } from '@gitlab/ui';
 import { visitUrl } from '~/lib/utils/url_utility';
 import { __, s__ } from '~/locale';
 import { formType } from '../constants';
@@ -25,6 +25,12 @@ const boardDefaults = {
   hideClosedList: false,
 };
 
+const parentTypes = {
+  project: __('project'),
+  group: __('group'),
+  default: __('scope'),
+};
+
 export default {
   i18n: {
     [formType.new]: { title: s__('Boards|Create new board'), btnText: s__('Boards|Create board') },
@@ -36,6 +42,9 @@ export default {
     deleteErrorMessage: s__('Boards|Failed to delete board. Please try again.'),
     saveErrorMessage: __('Unable to save your changes. Please try again.'),
     deleteConfirmationMessage: s__('Boards|Are you sure you want to delete this board?'),
+    lastBoardMessage: s__(
+      'Boards|Since this is the only board in this %{parent}, a new default Development board will be created when this board is deleted.',
+    ),
     titleFieldLabel: __('Title'),
     titleFieldPlaceholder: s__('Boards|Enter board name'),
   },
@@ -46,6 +55,7 @@ export default {
     BoardConfigurationOptions,
     GlAlert,
     GlForm,
+    GlSprintf,
   },
   inject: {
     fullPath: {
@@ -84,10 +94,15 @@ export default {
       type: String,
       required: true,
     },
-    showDelete: {
+    isLastBoard: {
       type: Boolean,
       required: false,
       default: false,
+    },
+    parentType: {
+      type: String,
+      required: false,
+      default: null,
     },
   },
   data() {
@@ -179,7 +194,12 @@ export default {
       return this.baseMutationVariables;
     },
     canDelete() {
-      return this.canAdminBoard && this.showDelete && this.isEditForm;
+      return this.canAdminBoard && this.isEditForm;
+    },
+    parentTypeName() {
+      return this.parentType
+        ? parentTypes?.[this.parentType] || parentTypes.default
+        : parentTypes.default;
     },
   },
   mounted() {
@@ -321,9 +341,16 @@ export default {
     >
       {{ error }}
     </gl-alert>
-    <p v-if="isDeleteForm" data-testid="delete-confirmation-message">
-      {{ $options.i18n.deleteConfirmationMessage }}
-    </p>
+    <div v-if="isDeleteForm">
+      <p data-testid="delete-confirmation-message">
+        {{ $options.i18n.deleteConfirmationMessage }}
+      </p>
+      <p v-if="isLastBoard" data-testid="delete-last-board-message">
+        <gl-sprintf :message="$options.i18n.lastBoardMessage">
+          <template #parent>{{ parentTypeName }}</template>
+        </gl-sprintf>
+      </p>
+    </div>
     <gl-form v-else data-testid="board-form-wrapper" @submit.prevent="submit">
       <div v-if="!readonly" class="gl-mb-5" data-testid="board-form">
         <label class="gl-text-lg gl-font-bold" for="board-new-name">

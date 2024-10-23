@@ -1,4 +1,4 @@
-import { GlModal, GlForm } from '@gitlab/ui';
+import { GlModal, GlForm, GlSprintf } from '@gitlab/ui';
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
 import setWindowLocation from 'helpers/set_window_location_helper';
@@ -47,6 +47,7 @@ describe('BoardForm', () => {
   const findForm = () => wrapper.findByTestId('board-form');
   const findFormWrapper = () => wrapper.findByTestId('board-form-wrapper');
   const findDeleteConfirmation = () => wrapper.findByTestId('delete-confirmation-message');
+  const findDeleteLastBoardMessage = () => wrapper.findByTestId('delete-last-board-message');
   const findInput = () => wrapper.find('#board-new-name');
   const findInputFormWrapper = () => wrapper.findComponent(GlForm);
   const findDeleteButton = () => wrapper.findByTestId('delete-board-button');
@@ -89,7 +90,7 @@ describe('BoardForm', () => {
     props,
     provide,
     handlers = defaultHandlers,
-    stubs = { GlForm },
+    stubs = { GlForm, GlSprintf },
   } = {}) => {
     wrapper = shallowMountExtended(BoardForm, {
       apolloProvider: createMockApolloProvider(handlers),
@@ -364,6 +365,33 @@ describe('BoardForm', () => {
       });
       expect(findDeleteConfirmation().exists()).toBe(true);
     });
+
+    it('lets user know they are deleting the last board when isLastBoard is true', () => {
+      createComponent({
+        props: { canAdminBoard: true, currentPage: formType.delete, isLastBoard: true },
+      });
+      expect(findDeleteLastBoardMessage().exists()).toBe(true);
+    });
+
+    it.each`
+      parentType   | expected
+      ${'project'} | ${'project'}
+      ${'group'}   | ${'group'}
+      ${null}      | ${'scope'}
+    `(
+      'tells the user they are deleting the last board in the $expected when the parentType is $parentType',
+      ({ parentType, expected }) => {
+        createComponent({
+          props: {
+            canAdminBoard: true,
+            currentPage: formType.delete,
+            isLastBoard: true,
+            parentType,
+          },
+        });
+        expect(findDeleteLastBoardMessage().text()).toContain(expected);
+      },
+    );
 
     it('calls a correct GraphQL mutation and redirects to correct page after deleting board', async () => {
       createComponent({
