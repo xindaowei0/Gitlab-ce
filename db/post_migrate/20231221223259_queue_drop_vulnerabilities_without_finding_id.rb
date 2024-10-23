@@ -8,24 +8,21 @@ class QueueDropVulnerabilitiesWithoutFindingId < Gitlab::Database::Migration[2.2
   BATCH_SIZE = 1000
   SUB_BATCH_SIZE = 100
 
-  restrict_gitlab_migration gitlab_schema: :gitlab_main
+  # gitlab_schema changed from gitlab_main to gitlab_sec. Both need to be finalized
+  restrict_gitlab_migration gitlab_schema: :gitlab_sec
 
   def up
-    Gitlab::Database::QueryAnalyzers::RestrictAllowedSchemas.with_suppressed do
-      queue_batched_background_migration(
-        MIGRATION,
-        :vulnerabilities,
-        :id,
-        job_interval: DELAY_INTERVAL,
-        batch_size: BATCH_SIZE,
-        sub_batch_size: SUB_BATCH_SIZE
-      )
-    end
+    queue_batched_background_migration(
+      MIGRATION,
+      :vulnerabilities,
+      :id,
+      job_interval: DELAY_INTERVAL,
+      batch_size: BATCH_SIZE,
+      sub_batch_size: SUB_BATCH_SIZE
+    )
   end
 
   def down
-    Gitlab::Database::QueryAnalyzers::RestrictAllowedSchemas.with_suppressed do
-      delete_batched_background_migration(MIGRATION, :vulnerabilities, :id, [])
-    end
+    delete_batched_background_migration(MIGRATION, :vulnerabilities, :id, [])
   end
 end
