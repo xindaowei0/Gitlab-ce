@@ -32349,9 +32349,6 @@ msgstr[1] ""
 msgid "Line changes"
 msgstr ""
 
-msgid "Line number %{number}"
-msgstr ""
-
 msgid "Link"
 msgstr ""
 
@@ -32782,9 +32779,6 @@ msgid "Manifest file import"
 msgstr ""
 
 msgid "Manifest import"
-msgstr ""
-
-msgid "ManifestImport|Import manifest files cannot exceed %{size} MB"
 msgstr ""
 
 msgid "Manual"
@@ -34856,6 +34850,9 @@ msgstr ""
 msgid "MlModelRegistry|Edit model version"
 msgstr ""
 
+msgid "MlModelRegistry|Edit version"
+msgstr ""
+
 msgid "MlModelRegistry|Enter a model description"
 msgstr ""
 
@@ -35034,9 +35031,6 @@ msgid "MlModelRegistry|User canceled upload."
 msgstr ""
 
 msgid "MlModelRegistry|Using the MLflow client"
-msgstr ""
-
-msgid "MlModelRegistry|Version created %{timeAgo} by %{author}"
 msgstr ""
 
 msgid "MlModelRegistry|Version description"
@@ -49580,9 +49574,6 @@ msgstr ""
 msgid "SecurityOrchestration|Invalid policy type"
 msgstr ""
 
-msgid "SecurityOrchestration|Invalid syntax"
-msgstr ""
-
 msgid "SecurityOrchestration|Latest scan run against %{agent}"
 msgstr ""
 
@@ -49715,9 +49706,6 @@ msgid "SecurityOrchestration|Policy editor"
 msgstr ""
 
 msgid "SecurityOrchestration|Policy exceeds the maximum of %{limit} actions"
-msgstr ""
-
-msgid "SecurityOrchestration|Policy has reached the maximum of %{actionsCount} %{actions}"
 msgstr ""
 
 msgid "SecurityOrchestration|Policy is invalid"
@@ -49889,12 +49877,6 @@ msgid "SecurityOrchestration|Summary of syntax changes:"
 msgstr ""
 
 msgid "SecurityOrchestration|The compliance pipeline will continue to override the new pipeline execution policy until it is removed from the compliance framework configuration."
-msgstr ""
-
-msgid "SecurityOrchestration|The current YAML syntax is invalid so you cannot edit the actions in rule mode. To resolve the issue, switch to YAML mode and fix the syntax."
-msgstr ""
-
-msgid "SecurityOrchestration|The current YAML syntax is invalid so you cannot edit the conditions in rule mode. To resolve the issue, switch to YAML mode and fix the syntax."
 msgstr ""
 
 msgid "SecurityOrchestration|The following branches do not exist on this development project: %{branches}. Please review all protected branches to ensure the values are accurate before updating this policy."
@@ -57944,18 +57926,6 @@ msgstr ""
 msgid "TrialWidget|See upgrade options"
 msgstr ""
 
-msgid "TrialWidget|Ultimate"
-msgstr ""
-
-msgid "TrialWidget|Ultimate Trial"
-msgstr ""
-
-msgid "TrialWidget|Ultimate with GitLab Duo Enterprise"
-msgstr ""
-
-msgid "TrialWidget|Ultimate with GitLab Duo Enterprise Trial"
-msgstr ""
-
 msgid "TrialWidget|Upgrade"
 msgstr ""
 
@@ -57965,22 +57935,45 @@ msgstr ""
 msgid "TrialWidget|Your trial of GitLab Duo Pro has ended"
 msgstr ""
 
-msgid "TrialWidget|Your trial of Ultimate has ended"
+msgid "Trials|%{planName} Trial"
 msgstr ""
 
-msgid "TrialWidget|Your trial of Ultimate with GitLab Duo Enterprise has ended"
-msgstr ""
-
-msgid "Trials|Create a new group and start your trial of Ultimate with GitLab Duo Enterprise."
+msgid "Trials|Compare all plans"
 msgstr ""
 
 msgid "Trials|Create a new group to start your GitLab Ultimate trial."
 msgstr ""
 
-msgid "Trials|You can apply your trial of Ultimate with GitLab Duo Enterprise to a group."
+msgid "Trials|Day %{daysUsed}/%{duration}"
+msgstr ""
+
+msgid "Trials|Don't lose out on additional GitLab features"
+msgstr ""
+
+msgid "Trials|Learn about features"
+msgstr ""
+
+msgid "Trials|Looking to do more with GitLab?"
+msgstr ""
+
+msgid "Trials|Upgrade to regain access to powerful features like advanced team management for code, security, and reporting."
+msgstr ""
+
+msgid "Trials|You can apply your Ultimate and GitLab Duo Enterprise trial to a group."
 msgstr ""
 
 msgid "Trials|You can apply your trial to a new group or an existing group."
+msgstr ""
+
+msgid "Trials|You've got %{daysRemaining} day remaining on GitLab %{planName}!"
+msgid_plural "Trials|You've got %{daysRemaining} days remaining on GitLab %{planName}!"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Trials|Your 30-day trial has ended"
+msgstr ""
+
+msgid "Trials|Your trial ends on %{strongStart}%{trialEndDate}%{strongEnd}. We hope you’re enjoying the features of GitLab %{planName}. To keep those features after your trial ends, you’ll need to buy a subscription. (You can also choose GitLab Premium if it meets your needs.)"
 msgstr ""
 
 msgid "Trial|Activate my trial"
@@ -57989,10 +57982,7 @@ msgstr ""
 msgid "Trial|Allowed characters: +, 0-9, -, and spaces."
 msgstr ""
 
-msgid "Trial|Apply your trial to a new group"
-msgstr ""
-
-msgid "Trial|Apply your trial to a new or existing group"
+msgid "Trial|Apply your combined trial to an existing group"
 msgstr ""
 
 msgid "Trial|By clicking \"%{buttonText}\" you accept the %{gitlabSubscriptionAgreement} and acknowledge the %{privacyStatement} and %{cookiePolicy}"
@@ -64171,11 +64161,6 @@ msgstr[1] ""
 
 msgid "access:"
 msgstr ""
-
-msgid "action"
-msgid_plural "actions"
-msgstr[0] ""
-msgstr[1] ""
 
 msgid "active project"
 msgstr ""

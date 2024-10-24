@@ -4866,43 +4866,11 @@ RSpec.describe User, feature_category: :user_profile do
   end
 
   describe '#solo_owned_organizations' do
-    let_it_be_with_refind(:user) { create(:user) }
+    let_it_be(:organization_owner) { create(:user) }
 
-    subject(:solo_owned_organizations) { user.solo_owned_organizations }
+    subject { organization_owner.solo_owned_organizations }
 
-    context 'no owned organizations' do
-      it { is_expected.to be_empty }
-    end
-
-    context 'has owned organizations' do
-      let(:organization) { create(:organization) }
-
-      before do
-        organization.add_owner(user)
-      end
-
-      context 'not solo owner' do
-        let_it_be(:user2) { create(:user) }
-
-        before do
-          organization.add_owner(user2)
-        end
-
-        it { is_expected.to be_empty }
-      end
-
-      context 'solo owner' do
-        it { is_expected.to include(organization) }
-      end
-
-      context 'solo owner with other members' do
-        before do
-          create(:organization_user, organization: organization)
-        end
-
-        it { is_expected.to include(organization) }
-      end
-    end
+    it_behaves_like 'resolves user solo-owned organizations'
   end
 
   describe '#can_remove_self?' do
@@ -8836,19 +8804,12 @@ RSpec.describe User, feature_category: :user_profile do
 
   context 'normalized email reuse check' do
     let(:error_message) { 'Email is not allowed. Please enter a different email address and try again.' }
-    let(:new_user) { build(:user, email: tumbled_email) }
 
-    subject(:validate) { new_user.validate }
+    subject(:new_user) { build(:user, email: tumbled_email).tap(&:valid?) }
 
-    shared_examples 'adds a validation error' do |reason|
+    shared_examples 'adds a validation error' do
       specify do
-        expect(::Gitlab::AppLogger).to receive(:info).with(
-          message: 'Email failed validation check',
-          reason: reason,
-          username: new_user.username
-        )
-
-        validate
+        subject
 
         expect(new_user.errors.full_messages).to include(error_message)
       end
@@ -8864,7 +8825,7 @@ RSpec.describe User, feature_category: :user_profile do
           create(:user, email: tumbled_email.split('@').join('1@'))
         end
 
-        it_behaves_like 'adds a validation error', 'Detumbled email has reached the reuse limit'
+        it_behaves_like 'adds a validation error'
 
         it 'performs the normalized email limit check' do
           expect(Email).to receive(:users_by_detumbled_email_count).and_call_original
@@ -8880,16 +8841,12 @@ RSpec.describe User, feature_category: :user_profile do
         end
 
         it 'does not add an error' do
-          validate
-
           expect(new_user.errors).to be_empty
         end
       end
 
       context 'when the normalized email limit has not been reached' do
         it 'does not add an error' do
-          validate
-
           expect(new_user.errors).to be_empty
         end
       end
@@ -8908,7 +8865,7 @@ RSpec.describe User, feature_category: :user_profile do
     end
 
     context 'when email has other validation errors' do
-      subject { build(:user, email: 'invalid-email').tap(&:valid?) }
+      subject(:new_user) { build(:user, email: 'invalid-email').tap(&:valid?) }
 
       it 'does not perform the normalized email checks' do
         expect(::Users::BannedUser).not_to receive(:by_detumbled_email)
@@ -8938,7 +8895,7 @@ RSpec.describe User, feature_category: :user_profile do
           create(:user, :banned, email: normalized_email)
         end
 
-        it_behaves_like 'adds a validation error', 'Detumbled email is associated with a banned user'
+        it_behaves_like 'adds a validation error'
 
         it 'performs the banned user check' do
           expect(::Users::BannedUser).to receive(:by_detumbled_email).and_call_original
@@ -8956,8 +8913,6 @@ RSpec.describe User, feature_category: :user_profile do
           let(:tumbled_email) { 'unique+tumbled@email.com' }
 
           it 'does not add an error' do
-            validate
-
             expect(new_user.errors).to be_empty
           end
         end
@@ -8985,9 +8940,6 @@ RSpec.describe User, feature_category: :user_profile do
 
         it 'performs the check and does not add an error' do
           expect(::Users::BannedUser).to receive(:by_detumbled_email).and_call_original
-
-          validate
-
           expect(new_user.errors).to be_empty
         end
 
