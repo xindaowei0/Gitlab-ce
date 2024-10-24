@@ -5,6 +5,8 @@ class PartitionCiPipelinesConfig < Gitlab::Database::Migration[2.2]
   disable_ddl_transaction!
 
   def up
+    return if Gitlab::Database::PostgresPartition.for_parent_table(:p_ci_pipelines).any?
+
     with_lock_retries do
       lock_tables(:p_ci_pipelines, :ci_pipelines_config, mode: :access_exclusive)
 
