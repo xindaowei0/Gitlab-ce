@@ -20,7 +20,7 @@ module Gitlab
 
           ******************************************************************************
             You are using PostgreSQL #{database.version} for the #{name} database, but this version of GitLab requires PostgreSQL >= <%= Gitlab::Database::MINIMUM_POSTGRES_VERSION %>.
-            <% if Rails.env.development? || Rails.env.test? %>
+            <% if Rails.env.local? %>
             If using gitlab-development-kit, please find the relevant steps here:
               https://gitlab.com/gitlab-org/gitlab-development-kit/-/blob/main/doc/howto/postgresql.md#upgrade-postgresql
             <% end %>

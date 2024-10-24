@@ -12,7 +12,7 @@
 # restricted to test and development environments at the moment. Only
 # add to the allow list if you know that the object should be handled
 # gracefully in a mixed deployment.
-return unless Rails.env.test? || Rails.env.development?
+return unless Rails.env.local?
 
 module Rack
   module Session

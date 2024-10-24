@@ -42,9 +42,7 @@ module Gitlab
         # This method is intended to be used in a test/dev environment to execute the background
         # migration inline. It should NOT be used in a real environment for any non-trivial migrations.
         def run_entire_migration(migration)
-          unless Rails.env.development? || Rails.env.test?
-            raise 'this method is not intended for use in real environments'
-          end
+          raise 'this method is not intended for use in real environments' unless Rails.env.local?
 
           run_migration_while(migration, :active)
         end

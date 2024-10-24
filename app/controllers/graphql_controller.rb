@@ -75,7 +75,7 @@ class GraphqlController < ApplicationController
 
     log_exception(exception)
 
-    if Rails.env.test? || Rails.env.development?
+    if Rails.env.local?
       render_error("Internal server error: #{exception.message}", raised_at: exception.backtrace[0..10].join(' <-- '))
     else
       render_error("Internal server error")

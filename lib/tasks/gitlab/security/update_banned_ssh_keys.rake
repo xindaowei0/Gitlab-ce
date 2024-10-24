@@ -24,7 +24,7 @@ namespace :gitlab do
       require_relative '../../../../config/environment'
       logger = Logger.new($stdout)
       begin
-        exit 0 unless Rails.env.test? || Rails.env.development?
+        exit 0 unless Rails.env.local?
         name = args.git_url.rpartition('/').last.delete_suffix('.git')
         tmp_path = Dir.mktmpdir
         logger.info "start to clone the git repository at #{tmp_path}/#{name}"

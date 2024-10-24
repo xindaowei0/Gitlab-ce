@@ -4,7 +4,7 @@ require Rails.root.join('metrics_server', 'metrics_server')
 
 # Keep separate directories for separate processes
 def metrics_temp_dir
-  return unless Rails.env.development? || Rails.env.test?
+  return unless Rails.env.local?
 
   if Gitlab::Runtime.sidekiq?
     Rails.root.join('tmp/prometheus_multiproc_dir/sidekiq')

@@ -228,7 +228,7 @@ module Gitlab
         end
 
         def raise_cross_slot_validation_errors?
-          Rails.env.development? || Rails.env.test?
+          Rails.env.local?
         end
       end
     end

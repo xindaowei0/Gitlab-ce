@@ -13,7 +13,7 @@ module Gitlab
 
       class << self
         def default_enabled
-          Rails.env.development? || Rails.env.test?
+          Rails.env.local?
         end
 
         def default_directives

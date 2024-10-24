@@ -10,7 +10,7 @@ load_license = ->(dir:, license_name:) do
   end
 
   begin
-    if Rails.env.development? || Rails.env.test? || ENV['GITLAB_LICENSE_MODE'] == 'test'
+    if Rails.env.local? || ENV['GITLAB_LICENSE_MODE'] == 'test'
       fallback_key_file = File.read(Rails.root.join(dir, ".test_license_encryption_key.pub"))
       fallback_key = OpenSSL::PKey::RSA.new(fallback_key_file)
       Gitlab::License.fallback_decryption_keys = [fallback_key]

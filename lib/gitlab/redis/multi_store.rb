@@ -390,7 +390,7 @@ module Gitlab
       def log_method_missing(command_name, *_args)
         return if SKIP_LOG_METHOD_MISSING_FOR_COMMANDS.include?(command_name)
 
-        raise MethodMissingError, command_name if Rails.env.test? || Rails.env.development?
+        raise MethodMissingError, command_name if Rails.env.local?
 
         log_error(MethodMissingError.new(command_name), command_name)
         increment_method_missing_count(command_name)

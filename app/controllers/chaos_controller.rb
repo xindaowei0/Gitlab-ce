@@ -91,6 +91,6 @@ class ChaosController < BaseActionController
   end
 
   def development_or_test?
-    Rails.env.development? || Rails.env.test?
+    Rails.env.local?
   end
 end

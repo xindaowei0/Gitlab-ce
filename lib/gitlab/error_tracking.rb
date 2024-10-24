@@ -209,7 +209,7 @@ module Gitlab
       end
 
       def should_raise_for_dev?
-        Rails.env.development? || Rails.env.test?
+        Rails.env.local?
       end
 
       # Group common, mostly non-actionable exceptions by type and message,

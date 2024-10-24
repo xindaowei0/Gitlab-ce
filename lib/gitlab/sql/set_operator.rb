@@ -19,7 +19,7 @@ module Gitlab
     #     Project.where("id IN (#{sql})")
     class SetOperator
       def initialize(relations, remove_duplicates: true, remove_order: true)
-        verify_select_values!(relations) if Rails.env.test? || Rails.env.development?
+        verify_select_values!(relations) if Rails.env.local?
         @relations = relations
         @remove_duplicates = remove_duplicates
         @remove_order = remove_order

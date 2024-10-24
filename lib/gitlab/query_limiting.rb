@@ -7,7 +7,7 @@ module Gitlab
     # This is only enabled in development and test to ensure we don't produce
     # any errors that users of other environments can't do anything about themselves.
     def self.enabled_for_env?
-      Rails.env.development? || Rails.env.test?
+      Rails.env.local?
     end
 
     def self.enabled?

@@ -102,7 +102,7 @@ module Gitlab
   end
 
   def self.dev_or_test_env?
-    Rails.env.development? || Rails.env.test?
+    Rails.env.local?
   end
 
   def self.http_proxy_env?

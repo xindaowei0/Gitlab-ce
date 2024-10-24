@@ -192,7 +192,7 @@ InitializerConnections.raise_if_new_database_connection do
         draw :global_jh
       end
 
-      if ENV['GITLAB_CHAOS_SECRET'] || Rails.env.development? || Rails.env.test?
+      if ENV['GITLAB_CHAOS_SECRET'] || Rails.env.local?
         resource :chaos, only: [] do
           get :leakmem
           get :cpu_spin
