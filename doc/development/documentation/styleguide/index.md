@@ -1116,13 +1116,6 @@ For example:
 1. Recommended. Enter a description for the job.
 ```
 
-### Documenting keyboard shortcuts and commands
-
-Write UI instructions instead of keyboard commands when both options exist.
-This guideline applies to GitLab and third-party applications, like VS Code.
-
-Keyboard commands for GitLab are documented in [GitLab keyboard shortcuts](../../../user/shortcuts.md).
-
 ### Documenting multiple fields at once
 
 If the UI text sufficiently explains the fields in a section, do not include a task step for every field.
@@ -1206,7 +1199,7 @@ If you need to emphasize an area in a screenshot, use an arrow.
 - Use the arrow style shown in the following image.
 - If you have multiple arrows, make them parallel when possible.
 
-![callout example](img/callouts_v14_6.png)
+![callout example](img/callouts.png)
 
 #### Image requirements
 
@@ -1413,7 +1406,6 @@ To create accessible and easily maintainable diagrams, follow these guidelines:
 - Include a title and brief description for the diagram.
 - For complex processes, consider creating multiple simple diagrams instead of one large diagram.
 - Validate diagrams work well when viewed on different devices and screen sizes.
-- Do not include links. Links embedded in diagrams with [`click` actions](https://mermaid.js.org/syntax/classDiagram.html#interaction) are not testable with our link checking tools.
 - Update diagrams along with documentation or code when processes change to maintain accuracy.
 
 #### Create a diagram

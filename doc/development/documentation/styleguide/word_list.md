@@ -55,7 +55,7 @@ thereafter. If the first word in a sentence, do not capitalize `factor` or `auth
 ## ability, able
 
 Avoid using **ability** because it focuses more on the user's
-capabilities rather than the product's features or functions,
+capabilities rather than the product's features or functions, 
 which makes it vague and ambiguous.
 
 Do not use **ability** or **able** to refer to permissions or rights that a user needs to perform a task.
@@ -134,7 +134,7 @@ Use title case for **Admin Mode**. The UI uses title case.
 
 Use **administrator access** instead of **admin** when talking about a user's access level.
 
-![admin access level](img/admin_access_level_v15_9.png)
+![admin access level](img/admin_access_level.png)
 
 An **administrator** is not a [role](#roles) or [permission](#permissions).
 
@@ -1029,7 +1029,6 @@ the following are the names of GitLab Duo features:
 - GitLab Duo AI Impact Dashboard
 - GitLab Duo Chat
 - GitLab Duo Code Explanation
-- GitLab Duo Code Review
 - GitLab Duo Code Review Summary
 - GitLab Duo Code Suggestions
 - GitLab Duo for the CLI
@@ -1123,8 +1122,6 @@ Use **GitLab.com** to refer to the URL or product offering. GitLab.com is the in
 
 Use **GitLab Workflow extension for VS Code** to refer to the extension.
 You can also use **GitLab Workflow for VS Code** or **GitLab Workflow**.
-
-For terms in VS Code, see [VS Code user interface](#vs-code-user-interface)
 
 ## group access token
 
@@ -1506,15 +1503,6 @@ Do not use bold.
 
 Do not use **Minimal Access permissions**. A user who is assigned the Minimal Access role has a set of associated permissions.
 
-## model registry
-
-When documenting the GitLab model registry features and functionality, use lowercase.
-
-Use:
-
-- The GitLab model registry supports A, B, and C.
-- You can publish a model to your project's model registry.
-
 ## n/a, N/A, not applicable
 
 When possible, use **not applicable**. Spelling out the phrase helps non-English speaking users and avoids
@@ -1739,18 +1727,6 @@ Examples:
 - parent pipeline
 
 See also: [child](#child), and [subgroup](#subgroup).
-
-## per
-
-Do not use **per** because it can have several different meanings.
-
-Use the specific prepositional phrase instead:
-
-- for each
-- through
-- by
-- every
-- according to
 
 ## permissions
 
@@ -2407,12 +2383,6 @@ Pay attention to spacing by the letter **v**. In semantic versioning, no space e
 
 Do not use Latin abbreviations. Use **with**, **through**, or **by using** instead. ([Vale](../testing/vale.md) rule: [`LatinTerms.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/.vale/gitlab_base/LatinTerms.yml))
 
-## VS Code user interface
-
-When describing the user interface of VS Code and the Web IDE, follow the usage and capitalization of the
-[VS Code documentation](https://code.visualstudio.com/docs/getstarted/userinterface), such as Command Palette
-and Primary Side Bar.
-
 ## Vulnerability Explanation
 
 Use title case for **Vulnerability Explanation**.
@@ -2438,10 +2408,6 @@ Use:
 Instead of:
 
 - We created a feature for you to add widgets.
-
-## Web IDE user interface
-
-See [VS Code user interface](#vs-code-user-interface).
 
 ## workaround
 
