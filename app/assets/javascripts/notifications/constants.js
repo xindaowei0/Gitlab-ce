@@ -6,7 +6,7 @@ export const i18n = {
   notificationTitles: {
     participating: s__('NotificationLevel|Participate'),
     mention: s__('NotificationLevel|On mention'),
-    watch: s__('NotificationLevel|Watch'),
+    watch: s__('NotificationLevel|All'),
     global: s__('NotificationLevel|Global'),
     disabled: s__('NotificationLevel|Disabled'),
     custom: s__('NotificationLevel|Custom'),

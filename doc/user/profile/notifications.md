@@ -79,7 +79,7 @@ For each project and group you can select one of the following levels:
 | Level       | Description                                                 |
 | ----------- | ----------------------------------------------------------- |
 | Global      | Your global settings apply.                                 |
-| Watch       | Receive notifications for any activity.                     |
+| All         | Receive notifications for any activity.                     |
 | Participate | Receive notifications for threads you have participated in. |
 | On mention  | Receive notifications when you are [mentioned](../discussions/index.md#mentions) in a comment. |
 | Disabled    | Receive no notifications.                                   |

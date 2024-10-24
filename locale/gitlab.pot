@@ -36741,6 +36741,9 @@ msgstr ""
 msgid "NotificationEvent|You are added as an approver on a merge request"
 msgstr ""
 
+msgid "NotificationLevel|All"
+msgstr ""
+
 msgid "NotificationLevel|Custom"
 msgstr ""
 
@@ -36754,9 +36757,6 @@ msgid "NotificationLevel|On mention"
 msgstr ""
 
 msgid "NotificationLevel|Participate"
-msgstr ""
-
-msgid "NotificationLevel|Watch"
 msgstr ""
 
 msgid "Notifications"
