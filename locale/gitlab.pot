@@ -22905,6 +22905,9 @@ msgstr ""
 msgid "Failed to create branch target"
 msgstr ""
 
+msgid "Failed to create compliance requirement"
+msgstr ""
+
 msgid "Failed to create framework"
 msgstr ""
 
@@ -49717,9 +49720,6 @@ msgstr ""
 msgid "SecurityOrchestration|Policy exceeds the maximum of %{limit} actions"
 msgstr ""
 
-msgid "SecurityOrchestration|Policy has reached the maximum of %{actionsCount} %{actions}"
-msgstr ""
-
 msgid "SecurityOrchestration|Policy is invalid"
 msgstr ""
 
@@ -57971,13 +57971,10 @@ msgstr ""
 msgid "TrialWidget|Your trial of Ultimate with GitLab Duo Enterprise has ended"
 msgstr ""
 
-msgid "Trials|Create a new group and start your trial of Ultimate with GitLab Duo Enterprise."
-msgstr ""
-
 msgid "Trials|Create a new group to start your GitLab Ultimate trial."
 msgstr ""
 
-msgid "Trials|You can apply your trial of Ultimate with GitLab Duo Enterprise to a group."
+msgid "Trials|You can apply your Ultimate and GitLab Duo Enterprise trial to a group."
 msgstr ""
 
 msgid "Trials|You can apply your trial to a new group or an existing group."
@@ -57989,10 +57986,7 @@ msgstr ""
 msgid "Trial|Allowed characters: +, 0-9, -, and spaces."
 msgstr ""
 
-msgid "Trial|Apply your trial to a new group"
-msgstr ""
-
-msgid "Trial|Apply your trial to a new or existing group"
+msgid "Trial|Apply your combined trial to an existing group"
 msgstr ""
 
 msgid "Trial|By clicking \"%{buttonText}\" you accept the %{gitlabSubscriptionAgreement} and acknowledge the %{privacyStatement} and %{cookiePolicy}"
@@ -64171,11 +64165,6 @@ msgstr[1] ""
 
 msgid "access:"
 msgstr ""
-
-msgid "action"
-msgid_plural "actions"
-msgstr[0] ""
-msgstr[1] ""
 
 msgid "active project"
 msgstr ""
