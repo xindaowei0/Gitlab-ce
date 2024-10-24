@@ -1,0 +1,25 @@
+---
+key_path: counts.count_total_runner_created_with_maintenance_note_weekly
+description: Weekly count of runners created with maintenance note
+product_group: runner
+performance_indicator_type: []
+value_type: number
+status: active
+milestone: '17.6'
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/170483
+time_frame: 7d
+data_source: internal_events
+data_category: optional
+distribution:
+- ce
+- ee
+tier:
+- free
+- premium
+- ultimate
+tiers:
+- free
+- premium
+- ultimate
+events:
+- name: runner_created_with_maintenance_note
