@@ -955,7 +955,8 @@ const Api = {
       url,
       { event, project_id, namespace_id, additional_properties: additionalProperties },
       { headers },
-    );
+    )
+    .catch((error) => {});
   },
 
   buildUrl(url) {
