@@ -1719,4 +1719,10 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
       end
     end
   end
+
+  describe 'DNS rebinding protection' do
+    it 'defaults to true' do
+      expect(subject.dns_rebinding_protection_enabled).to eq(true)
+    end
+  end
 end
