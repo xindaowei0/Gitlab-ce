@@ -1,7 +1,7 @@
 <script>
 import { GlAlert } from '@gitlab/ui';
 // eslint-disable-next-line no-restricted-imports
-import { mapState, mapGetters } from 'vuex';
+import { mapState, mapGetters, mapActions } from 'vuex';
 import { __, s__ } from '~/locale';
 import getBlobSearchQuery from '~/search/graphql/blob_search_zoekt.query.graphql';
 import { SCOPE_BLOB, SEARCH_TYPE_ZOEKT } from '~/search/sidebar/constants/index';
@@ -50,6 +50,7 @@ export default {
         this.hasError = false;
         this.blobSearch = data?.blobSearch;
         this.hasResults = data?.blobSearch?.files?.length > 0;
+        this.setMultiResultCount(data?.blobSearch?.matchCount);
       },
       debounce: 500,
       error() {
@@ -75,6 +76,7 @@ export default {
     },
   },
   methods: {
+    ...mapActions(['setMultiResultCount']),
     clearErrors() {
       this.hasError = false;
     },

@@ -24,6 +24,10 @@ describe('GlobalSearchResultsApp', () => {
     currentScope: jest.fn(() => 'blobs'),
   };
 
+  const actionSpies = {
+    setMultiResultCount: jest.fn(),
+  };
+
   const blobSearchHandler = jest.fn().mockResolvedValue(mockGetBlobSearchQuery);
   const mockQueryLoading = jest.fn().mockReturnValue(new Promise(() => {}));
   const mockQueryEmpty = jest.fn().mockReturnValue(mockGetBlobSearchQueryEmpty);
@@ -42,6 +46,7 @@ describe('GlobalSearchResultsApp', () => {
         ...initialState,
       },
       getters: getterSpies,
+      actions: actionSpies,
     });
     wrapper = shallowMountExtended(GlobalSearchResultsApp, {
       apolloProvider,
@@ -115,6 +120,10 @@ describe('GlobalSearchResultsApp', () => {
         createComponent({ initialState: { query: { scope }, searchType } });
         jest.advanceTimersByTime(500);
         await waitForPromises();
+      });
+
+      it(`${isRendered ? 'calls' : 'does not call'} setMultiResultCount action`, () => {
+        expect(actionSpies.setMultiResultCount).toHaveBeenCalled();
       });
 
       it(`correctly renders components`, () => {

@@ -202,3 +202,7 @@ export const fetchAllAggregation = ({ commit, state }) => {
       commit(types.RECEIVE_AGGREGATIONS_ERROR);
     });
 };
+
+export const setMultiResultCount = ({ commit }, { value }) => {
+  commit(types.RECEIVE_NAVIGATION_COUNT, { key: 'blobs', count: value });
+};
