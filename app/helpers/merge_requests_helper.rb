@@ -421,6 +421,7 @@ module MergeRequestsHelper
             },
             {
               title: _('Merged recently'),
+              excludeCountFromTab: true,
               query: 'assigneeOrReviewerMergeRequests',
               variables: {
                 state: 'merged',
