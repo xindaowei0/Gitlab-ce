@@ -116,6 +116,10 @@ class WorkItem < Issue
     end
   end
 
+  def create_dates_source(*_args, &_block)
+    dates_source.create(due_date: due_date, start_date: start_date)
+  end
+
   def noteable_target_type_name
     'issue'
   end
