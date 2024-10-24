@@ -10,7 +10,7 @@ window.gl = window.gl || {};
 
 let awardsHandler = null;
 
-describe('AwardsHandler', () => {
+describe('AwardsHandler Spec', () => {
   useFakeRequestAnimationFrame();
 
   const emojiData = [
