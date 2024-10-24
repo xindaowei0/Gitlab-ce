@@ -3870,9 +3870,6 @@ msgstr ""
 msgid "AdminSelfHostedModels|By enabling self-hosted models, you accept the %{link_start}GitLab Testing Agreement%{link_end}."
 msgstr ""
 
-msgid "AdminSelfHostedModels|Configure AI Features"
-msgstr ""
-
 msgid "AdminSelfHostedModels|Configure GitLab Duo by adding and managing your own self-hosted models."
 msgstr ""
 
