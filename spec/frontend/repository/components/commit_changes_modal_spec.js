@@ -19,7 +19,7 @@ jest.mock('~/lib/utils/csrf', () => ({ token: 'mock-csrf-token' }));
 
 const initialProps = {
   modalId: 'Delete-blob',
-  deletePath: 'some/path',
+  actionPath: 'some/path',
   commitMessage: 'Delete File',
   targetBranch: 'some-target-branch',
   originalBranch: 'main',
@@ -119,7 +119,7 @@ describe('CommitChangesModal', () => {
   describe('form', () => {
     it('gets passed the path for action attribute', () => {
       createComponent();
-      expect(findForm().attributes('action')).toBe(initialProps.deletePath);
+      expect(findForm().attributes('action')).toBe(initialProps.actionPath);
     });
 
     it('shows the correct form fields when commit to current branch', () => {
@@ -171,25 +171,30 @@ describe('CommitChangesModal', () => {
     });
 
     it.each`
-      input                     | value                          | emptyRepo | canPushCode | canPushToBranch | exist
-      ${'authenticity_token'}   | ${'mock-csrf-token'}           | ${false}  | ${true}     | ${true}         | ${true}
-      ${'authenticity_token'}   | ${'mock-csrf-token'}           | ${true}   | ${false}    | ${true}         | ${true}
-      ${'_method'}              | ${'delete'}                    | ${false}  | ${true}     | ${true}         | ${true}
-      ${'_method'}              | ${'delete'}                    | ${true}   | ${false}    | ${true}         | ${true}
-      ${'original_branch'}      | ${initialProps.originalBranch} | ${false}  | ${true}     | ${true}         | ${true}
-      ${'original_branch'}      | ${undefined}                   | ${true}   | ${true}     | ${true}         | ${false}
-      ${'create_merge_request'} | ${'1'}                         | ${false}  | ${false}    | ${true}         | ${true}
-      ${'create_merge_request'} | ${'1'}                         | ${false}  | ${true}     | ${true}         | ${true}
-      ${'create_merge_request'} | ${'1'}                         | ${false}  | ${false}    | ${false}        | ${true}
-      ${'create_merge_request'} | ${'1'}                         | ${false}  | ${false}    | ${true}         | ${true}
-      ${'create_merge_request'} | ${undefined}                   | ${true}   | ${false}    | ${true}         | ${false}
+      input                     | value                          | emptyRepo | canPushCode | canPushToBranch | method      | fileContent           | exist
+      ${'authenticity_token'}   | ${'mock-csrf-token'}           | ${false}  | ${true}     | ${true}         | ${'delete'} | ${''}                 | ${true}
+      ${'authenticity_token'}   | ${'mock-csrf-token'}           | ${true}   | ${false}    | ${true}         | ${'delete'} | ${''}                 | ${true}
+      ${'_method'}              | ${'delete'}                    | ${false}  | ${true}     | ${true}         | ${'delete'} | ${''}                 | ${true}
+      ${'_method'}              | ${'delete'}                    | ${true}   | ${false}    | ${true}         | ${'delete'} | ${''}                 | ${true}
+      ${'_method'}              | ${'put'}                       | ${false}  | ${true}     | ${true}         | ${'put'}    | ${''}                 | ${true}
+      ${'_method'}              | ${'put'}                       | ${true}   | ${false}    | ${true}         | ${'put'}    | ${''}                 | ${true}
+      ${'original_branch'}      | ${initialProps.originalBranch} | ${false}  | ${true}     | ${true}         | ${'delete'} | ${''}                 | ${true}
+      ${'original_branch'}      | ${undefined}                   | ${true}   | ${true}     | ${true}         | ${'delete'} | ${''}                 | ${false}
+      ${'create_merge_request'} | ${'1'}                         | ${false}  | ${false}    | ${true}         | ${'delete'} | ${''}                 | ${true}
+      ${'create_merge_request'} | ${'1'}                         | ${false}  | ${true}     | ${true}         | ${'delete'} | ${''}                 | ${true}
+      ${'create_merge_request'} | ${'1'}                         | ${false}  | ${false}    | ${false}        | ${'delete'} | ${''}                 | ${true}
+      ${'create_merge_request'} | ${'1'}                         | ${false}  | ${false}    | ${true}         | ${'delete'} | ${''}                 | ${true}
+      ${'create_merge_request'} | ${undefined}                   | ${true}   | ${false}    | ${true}         | ${'delete'} | ${''}                 | ${false}
+      ${'content'}              | ${'some new content'}          | ${false}  | ${false}    | ${true}         | ${'put'}    | ${'some new content'} | ${true}
     `(
       'passes $input as a hidden input with the correct value',
-      ({ input, value, emptyRepo, canPushCode, canPushToBranch, exist }) => {
+      ({ input, value, emptyRepo, canPushCode, canPushToBranch, exist, method, fileContent }) => {
         createComponent({
           emptyRepo,
           canPushCode,
           canPushToBranch,
+          method,
+          fileContent,
         });
 
         const inputMethod = findForm().find(`input[name="${input}"]`);

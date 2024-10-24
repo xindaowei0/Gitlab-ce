@@ -308,6 +308,20 @@ module BlobHelper
       can_download_code: can?(current_user, :download_code, project).to_s
     }
   end
+
+  def edit_blob_app_data(project)
+    {
+      update_path: project_update_blob_path(@project, @id),
+      cancel_path: project_blob_path(@project, @id),
+      original_branch: @ref,
+      target_branch: selected_branch,
+      can_push_code: can?(current_user, :push_code, project).to_s,
+      can_push_to_branch: @project.present(current_user: current_user).can_current_user_push_to_branch?(selected_branch).to_s,
+      empty_repo: project.empty_repo?.to_s,
+      is_using_lfs: @blob.stored_externally?.to_s,
+      blob_name: @blob.name
+    }
+  end
 end
 
 BlobHelper.prepend_mod_with('BlobHelper')

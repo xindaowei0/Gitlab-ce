@@ -65,7 +65,7 @@ export default {
       type: String,
       required: true,
     },
-    deletePath: {
+    actionPath: {
       type: String,
       required: true,
     },
@@ -97,6 +97,16 @@ export default {
       type: Boolean,
       required: false,
       default: false,
+    },
+    method: {
+      type: String,
+      required: false,
+      default: 'delete',
+    },
+    fileContent: {
+      type: String,
+      required: false,
+      default: null,
     },
   },
   data() {
@@ -207,6 +217,7 @@ export default {
       this.$refs.message?.$el.focus();
     },
     async handlePrimaryAction(e) {
+      window.onbeforeunload = null;
       e.preventDefault(); // Prevent modal from closing
 
       if (this.showLfsWarning) {
@@ -261,8 +272,9 @@ export default {
       </p>
     </div>
     <div v-if="showDeleteForm">
-      <gl-form ref="form" novalidate :action="deletePath" method="post">
-        <input type="hidden" name="_method" value="delete" />
+      <gl-form ref="form" novalidate :action="actionPath" method="post">
+        <input type="hidden" name="_method" :value="method" />
+        <input type="hidden" name="content" :value="fileContent" />
         <input :value="$options.csrf.token" type="hidden" name="authenticity_token" />
         <template v-if="emptyRepo">
           <input type="hidden" name="branch_name" :value="originalBranch" class="js-branch-name" />
