@@ -1,15 +1,16 @@
-import { GlBadge, GlTab, GlTabs, GlIcon, GlSprintf, GlLink } from '@gitlab/ui';
+import { GlBadge, GlTab, GlTabs } from '@gitlab/ui';
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
 import VueRouter from 'vue-router';
-import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 import { mountExtended, shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import { ShowMlModel } from '~/ml/model_registry/apps';
 import ModelVersionList from '~/ml/model_registry/components/model_version_list.vue';
 import CandidateList from '~/ml/model_registry/components/candidate_list.vue';
 import TitleArea from '~/vue_shared/components/registry/title_area.vue';
+import MetadataItem from '~/vue_shared/components/registry/metadata_item.vue';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import ModelDetail from '~/ml/model_registry/components/model_detail.vue';
+import ModelEdit from '~/ml/model_registry/components/model_edit.vue';
 import waitForPromises from 'helpers/wait_for_promises';
 import setWindowLocation from 'helpers/set_window_location_helper';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
@@ -86,15 +87,14 @@ describe('ml/model_registry/apps/show_ml_model', () => {
         modelName: 'MyModel',
         projectPath: 'project/path',
         indexModelsPath: 'index/path',
-        editModelPath: 'edit/modal/path',
         mlflowTrackingUrl: 'path/to/tracking',
         canWriteModelRegistry,
         maxAllowedFileSize: 99999,
-        latestVersion: '1.0.0',
+        latestVersion: '',
         markdownPreviewPath: '/markdown-preview',
         createModelVersionPath: 'project/path/create/model/version',
       },
-      stubs: { GlTab, DeleteModel, LoadOrErrorOrShow, GlSprintf, TimeAgoTooltip },
+      stubs: { GlTab, DeleteModel, LoadOrErrorOrShow },
     });
 
     return waitForPromises();
@@ -108,14 +108,13 @@ describe('ml/model_registry/apps/show_ml_model', () => {
   const findModelDetail = () => wrapper.findComponent(ModelDetail);
   const findCandidateList = () => wrapper.findComponent(CandidateList);
   const findTitleArea = () => wrapper.findComponent(TitleArea);
-  const findModelMetadata = () => wrapper.findByTestId('metadata');
+  const findVersionCountMetadataItem = () => findTitleArea().findComponent(MetadataItem);
   const findActionsDropdown = () => wrapper.findComponent(ActionsDropdown);
   const findDeleteButton = () => wrapper.findComponent(DeleteDisclosureDropdownItem);
   const findDeleteModel = () => wrapper.findComponent(DeleteModel);
   const findModelVersionCreateButton = () => wrapper.findByTestId('model-version-create-button');
   const findLoadOrErrorOrShow = () => wrapper.findComponent(LoadOrErrorOrShow);
-  const findModelEditButton = () => wrapper.findByTestId('edit-model-button');
-  const findTimeAgoTooltip = () => wrapper.findComponent(TimeAgoTooltip);
+  const findModelEdit = () => wrapper.findComponent(ModelEdit);
 
   describe('Title', () => {
     beforeEach(() => createWrapper());
@@ -124,16 +123,8 @@ describe('ml/model_registry/apps/show_ml_model', () => {
       expect(findTitleArea().props('title')).toBe('MyModel');
     });
 
-    it('sets model metadata correctly', () => {
-      expect(findModelMetadata().findComponent(GlIcon).props('name')).toBe('machine-learning');
-      expect(findModelMetadata().text()).toBe('Model created in 3 years by Root');
-
-      expect(findTimeAgoTooltip().props('time')).toBe(model.createdAt);
-      expect(findTimeAgoTooltip().props('tooltipPlacement')).toBe('top');
-      expect(findTimeAgoTooltip().vm.tooltipText).toBe('December 6, 2023 at 12:41:48 PM GMT');
-
-      expect(findModelMetadata().findComponent(GlLink).attributes('href')).toBe('path/to/user');
-      expect(findModelMetadata().findComponent(GlLink).text()).toBe('Root');
+    it('sets version metadata item to version count', () => {
+      expect(findVersionCountMetadataItem().props('text')).toBe(`${model.versionCount} version`);
     });
 
     it('renders the extra actions button', () => {
@@ -143,7 +134,7 @@ describe('ml/model_registry/apps/show_ml_model', () => {
 
   describe('Delete button', () => {
     describe('when user has permission to write model registry', () => {
-      it('displays delete button', () => {
+      it('displays create button', () => {
         createWrapper();
 
         expect(findDeleteButton().props('actionPrimaryText')).toBe('Delete model');
@@ -175,20 +166,18 @@ describe('ml/model_registry/apps/show_ml_model', () => {
     });
   });
 
-  describe('Model edit button', () => {
+  describe('ModelEdit', () => {
     beforeEach(() => createWrapper());
 
     it('displays model edit button', () => {
-      expect(findModelEditButton().props()).toMatchObject({
-        variant: 'confirm',
-        category: 'primary',
-      });
+      expect(findModelEdit().props('model')).toEqual(model);
+      expect(findModelEdit().props('disableAttachments')).toBe(false);
     });
 
     describe('when user has no permission to write model registry', () => {
       it('does not display model edit button', () => {
         createWrapper({ canWriteModelRegistry: false });
-        expect(findModelEditButton().exists()).toBe(false);
+        expect(findModelEdit().exists()).toBe(false);
       });
     });
   });

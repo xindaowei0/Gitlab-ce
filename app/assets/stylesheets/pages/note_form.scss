@@ -41,10 +41,6 @@
   }
 }
 
-.gfm-form .note-textarea, .md .ProseMirror {
-  resize: vertical !important;
-}
-
 .note-image-attach {
   margin-left: 45px;
   float: none;
@@ -70,7 +66,7 @@
 
     &:hover,
     &:focus-within {
-      @apply gl-shadow-md;
+      @include gl-shadow-md;
     }
 
     &:hover {
@@ -101,7 +97,7 @@
       }
 
       &:focus {
-        @apply gl-focus;
+        @include gl-focus;
       }
     }
 
