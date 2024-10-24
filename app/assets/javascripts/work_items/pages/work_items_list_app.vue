@@ -158,6 +158,7 @@ export default {
         this.pageInfo = data?.[this.namespace].workItems.pageInfo ?? {};
 
         if (data?.[this.namespace]) {
+          this.hasAnyIssues = Boolean(data[this.namespace].workItems?.nodes?.length);
           if (this.isGroup) {
             const rootBreadcrumbName =
               this.workItemType === WORK_ITEM_TYPE_ENUM_EPIC
@@ -197,7 +198,7 @@ export default {
         }
       },
       error(error) {
-        this.error = s__('WorkItem|An error occurred while getting work item counts.');
+        this.isInitialLoadComplete = true;
         Sentry.captureException(error);
       },
     },
