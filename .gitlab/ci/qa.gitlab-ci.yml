@@ -155,6 +155,7 @@ e2e:test-on-omnibus-ee:
     QA_RUN_TYPE: e2e-test-on-omnibus
     RELEASE: "${REGISTRY_HOST}/${REGISTRY_GROUP}/build/omnibus-gitlab-mirror/gitlab-ee:${RELEASE_IMAGE_TAG}"
     PIPELINE_NAME: E2E Omnibus GitLab EE
+    COVERBAND_ENABLED: "true"
 
 # Same as e2e:test-on-omnibus-ee but runs automatically after manual:e2e-test-pipeline-generate
 follow-up:e2e:test-on-omnibus-ee:
