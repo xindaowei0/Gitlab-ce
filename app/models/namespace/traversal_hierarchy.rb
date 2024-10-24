@@ -111,7 +111,8 @@ class Namespace
         .new(Namespace.where(id: namespace))
         .base_and_ancestors
         .reorder(nil)
-        .find_by(parent_id: nil)
+        .top_level
+        .take
     end
 
     def db_query_timeout_counter
