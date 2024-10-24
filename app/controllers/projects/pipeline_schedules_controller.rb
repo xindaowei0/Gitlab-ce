@@ -49,7 +49,10 @@ class Projects::PipelineSchedulesController < Projects::ApplicationController
 
     if job_id
       pipelines_link_start = "<a href=\"#{project_pipelines_path(@project)}\">"
-      message = _("Successfully scheduled a pipeline to run. Go to the %{pipelines_link_start}Pipelines page%{pipelines_link_end} for details.") % { pipelines_link_start: pipelines_link_start, pipelines_link_end: "</a>" }
+      message = _("Successfully scheduled a pipeline to run. Go to the %{pipelines_link_start}Pipelines " \
+        "page%{pipelines_link_end} for details.") % {
+          pipelines_link_start: pipelines_link_start, pipelines_link_end: "</a>"
+        }
       flash[:notice] = message.html_safe
     else
       flash[:alert] = _('Unable to schedule a pipeline to run immediately')
@@ -72,7 +75,8 @@ class Projects::PipelineSchedulesController < Projects::ApplicationController
     if schedule.destroy
       redirect_to pipeline_schedules_path(@project), status: :found
     else
-      redirect_to pipeline_schedules_path(@project), status: :forbidden, alert: _("Failed to remove the pipeline schedule")
+      redirect_to pipeline_schedules_path(@project), status: :forbidden,
+        alert: _("Failed to remove the pipeline schedule")
     end
   end
 

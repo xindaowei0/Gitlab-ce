@@ -43,7 +43,8 @@ module Projects
         Projects::UpdateService.new(project, current_user, update_params).tap do |service|
           result = service.execute
           if result[:status] == :success
-            flash[:toast] = _("Pipelines settings for '%{project_name}' were successfully updated.") % { project_name: @project.name }
+            flash[:toast] =
+              _("Pipelines settings for '%{project_name}' were successfully updated.") % { project_name: @project.name }
 
             run_autodevops_pipeline(service)
 
@@ -131,7 +132,8 @@ module Projects
           :build_timeout_human_readable, :public_builds, :ci_separated_caches,
           :auto_cancel_pending_pipelines, :ci_config_path, :auto_rollback_enabled,
           { auto_devops_attributes: [:id, :domain, :enabled, :deploy_strategy],
-            ci_cd_settings_attributes: [:default_git_depth, :forward_deployment_enabled, :forward_deployment_rollback_allowed] }
+            ci_cd_settings_attributes: [:default_git_depth, :forward_deployment_enabled,
+              :forward_deployment_rollback_allowed] }
         ].tap do |list|
           list << :max_artifacts_size if can?(current_user, :update_max_artifacts_size, project)
         end
@@ -141,12 +143,18 @@ module Projects
         return unless service.run_auto_devops_pipeline?
 
         if @project.empty_repo?
-          flash[:notice] = _("This repository is currently empty. A new Auto DevOps pipeline will be created after a new file has been pushed to a branch.")
+          flash[:notice] = _("This repository is currently empty. A new Auto DevOps pipeline will be created after " \
+            "a new file has been pushed to a branch.")
           return
         end
 
         # rubocop:disable CodeReuse/Worker
-        CreatePipelineWorker.perform_async(project.id, current_user.id, project.default_branch, :web, ignore_skip_ci: true, save_on_errors: false)
+        CreatePipelineWorker.perform_async(project.id,
+          current_user.id,
+          project.default_branch,
+          :web,
+          ignore_skip_ci: true,
+          save_on_errors: false)
         # rubocop:enable CodeReuse/Worker
 
         flash[:toast] = _("A new Auto DevOps pipeline has been created, go to the Pipelines page for details")
@@ -161,7 +169,11 @@ module Projects
       end
 
       def define_runners_variables
-        @project_runners = @project.runners.ordered.page(params[:project_page]).per(NUMBER_OF_RUNNERS_PER_PAGE).with_tags
+        @project_runners = @project.runners
+                                   .ordered
+                                   .page(params[:project_page])
+                                   .per(NUMBER_OF_RUNNERS_PER_PAGE)
+                                   .with_tags
 
         @assignable_runners = current_user
           .ci_owned_runners
@@ -172,11 +184,15 @@ module Projects
 
         active_shared_runners = ::Ci::Runner.instance_type.active
         @shared_runners_count = active_shared_runners.count
-        @shared_runners = active_shared_runners.page(params[:shared_runners_page]).per(NUMBER_OF_RUNNERS_PER_PAGE).with_tags
+        @shared_runners = active_shared_runners.page(params[:shared_runners_page])
+                                               .per(NUMBER_OF_RUNNERS_PER_PAGE)
+                                               .with_tags
 
         parent_group_runners = ::Ci::Runner.belonging_to_parent_groups_of_project(@project.id)
         @group_runners_count = parent_group_runners.count
-        @group_runners = parent_group_runners.page(params[:group_runners_page]).per(NUMBER_OF_RUNNERS_PER_PAGE).with_tags
+        @group_runners = parent_group_runners.page(params[:group_runners_page])
+                                             .per(NUMBER_OF_RUNNERS_PER_PAGE)
+                                             .with_tags
       end
 
       def define_ci_variables

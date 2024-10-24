@@ -43,10 +43,16 @@ class Projects::PipelinesController < Projects::ApplicationController
     destinations: %i[redis_hll snowplow]
 
   track_internal_event :charts, name: 'p_analytics_ci_cd_pipelines', conditions: -> { should_track_ci_cd_pipelines? }
-  track_internal_event :charts, name: 'p_analytics_ci_cd_deployment_frequency', conditions: -> { should_track_ci_cd_deployment_frequency? }
+  track_internal_event :charts, name: 'p_analytics_ci_cd_deployment_frequency', conditions: -> {
+    should_track_ci_cd_deployment_frequency?
+  }
   track_internal_event :charts, name: 'p_analytics_ci_cd_lead_time', conditions: -> { should_track_ci_cd_lead_time? }
-  track_internal_event :charts, name: 'visit_ci_cd_time_to_restore_service_tab', conditions: -> { should_track_visit_ci_cd_time_to_restore_service_tab? }
-  track_internal_event :charts, name: 'visit_ci_cd_failure_rate_tab', conditions: -> { should_track_visit_ci_cd_change_failure_tab? }
+  track_internal_event :charts, name: 'visit_ci_cd_time_to_restore_service_tab', conditions: -> {
+    should_track_visit_ci_cd_time_to_restore_service_tab?
+  }
+  track_internal_event :charts, name: 'visit_ci_cd_failure_rate_tab', conditions: -> {
+    should_track_visit_ci_cd_change_failure_tab?
+  }
 
   wrap_parameters Ci::Pipeline
 

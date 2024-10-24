@@ -28,7 +28,8 @@ class ProjectsController < Projects::ApplicationController
 
   # Authorize
   before_action :authorize_view_edit_page!, only: :edit
-  before_action :authorize_admin_project!, only: [:update, :housekeeping, :download_export, :export, :remove_export, :generate_new_export]
+  before_action :authorize_admin_project!,
+    only: [:update, :housekeeping, :download_export, :export, :remove_export, :generate_new_export]
   before_action :authorize_archive_project!, only: [:archive, :unarchive]
   before_action :event_filter, only: [:show, :activity]
 
@@ -102,7 +103,8 @@ class ProjectsController < Projects::ApplicationController
   end
 
   def create
-    @project = ::Projects::CreateService.new(current_user, project_params(attributes: project_params_create_attributes)).execute
+    @project = ::Projects::CreateService.new(current_user,
+      project_params(attributes: project_params_create_attributes)).execute
 
     if @project.saved?
       redirect_to(
@@ -273,7 +275,8 @@ class ProjectsController < Projects::ApplicationController
       else
         redirect_to(
           edit_project_path(@project, anchor: 'js-project-advanced-settings'),
-          alert: _("The file containing the export is not available yet; it may still be transferring. Please try again later.")
+          alert: _("The file containing the export is not available yet; it may still be " \
+            "transferring. Please try again later.")
         )
       end
     else

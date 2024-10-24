@@ -27,7 +27,8 @@ module Projects
         result = Projects::CleanupService.enqueue(project, current_user, bfg_object_map)
 
         if result[:status] == :success
-          flash[:notice] = _('Repository cleanup has started. You will receive an email once the cleanup operation is complete.')
+          flash[:notice] =
+            _('Repository cleanup has started. You will receive an email once the cleanup operation is complete.')
         else
           flash[:alert] = result.fetch(:message, _('Failed to upload object map file'))
         end
@@ -99,7 +100,9 @@ module Projects
         @protected_branch = @project.protected_branches.new
         @protected_tag = @project.protected_tags.new
 
-        @protected_tags_count = @protected_tags.reduce(0) { |sum, tag| sum + tag.matching(@project.repository.tag_names).size }
+        @protected_tags_count = @protected_tags.reduce(0) do |sum, tag|
+          sum + tag.matching(@project.repository.tag_names).size
+        end
         load_gon_index
       end
       # rubocop: enable CodeReuse/ActiveRecord
@@ -113,7 +116,8 @@ module Projects
       end
 
       def deploy_token_params
-        params.require(:deploy_token).permit(:name, :expires_at, :read_repository, :read_registry, :write_registry, :read_package_registry, :write_package_registry, :username)
+        params.require(:deploy_token).permit(:name, :expires_at, :read_repository, :read_registry, :write_registry,
+          :read_package_registry, :write_package_registry, :username)
       end
 
       def project_params

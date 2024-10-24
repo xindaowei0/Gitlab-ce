@@ -19,7 +19,9 @@ class Projects::IssuesController < Projects::ApplicationController
   before_action :disable_query_limiting, only: [:create_merge_request, :move, :bulk_update]
   before_action :check_issues_available!
   before_action :issue, unless: ->(c) { ISSUES_EXCEPT_ACTIONS.include?(c.action_name.to_sym) }
-  before_action :redirect_if_work_item, unless: ->(c) { work_item_redirect_except_actions.include?(c.action_name.to_sym) }
+  before_action :redirect_if_work_item, unless: ->(c) {
+    work_item_redirect_except_actions.include?(c.action_name.to_sym)
+  }
   before_action :require_incident_for_incident_routes, only: :show
 
   after_action :log_issue_show, only: :show
@@ -120,7 +122,8 @@ class Projects::IssuesController < Projects::ApplicationController
     build_params = issue_params.merge(
       merge_request_to_resolve_discussions_of: params[:merge_request_to_resolve_discussions_of],
       discussion_to_resolve: params[:discussion_to_resolve],
-      observability_links: { metrics: params[:observability_metric_details], logs: params[:observability_log_details], tracing: params[:observability_trace_details] },
+      observability_links: { metrics: params[:observability_metric_details], logs: params[:observability_log_details],
+                             tracing: params[:observability_trace_details] },
       confidential: !!Gitlab::Utils.to_boolean(issue_params[:confidential])
     )
     service = ::Issues::BuildService.new(container: project, current_user: current_user, params: build_params)
@@ -132,7 +135,8 @@ class Projects::IssuesController < Projects::ApplicationController
     @merge_request_to_resolve_discussions_of = service.merge_request_to_resolve_discussions_of
 
     if params[:discussion_to_resolve]
-      Gitlab::UsageDataCounters::MergeRequestActivityUniqueCounter.track_resolve_thread_in_issue_action(user: current_user)
+      Gitlab::UsageDataCounters::MergeRequestActivityUniqueCounter
+        .track_resolve_thread_in_issue_action(user: current_user)
       @discussion_to_resolve = service.discussions_to_resolve.first
     end
 
@@ -248,7 +252,8 @@ class Projects::IssuesController < Projects::ApplicationController
   def create_merge_request
     create_params = params.slice(:branch_name, :ref).merge(issue_iid: issue.iid)
     create_params[:target_project_id] = params[:target_project_id]
-    result = ::MergeRequests::CreateFromIssueService.new(project: project, current_user: current_user, mr_params: create_params).execute
+    result = ::MergeRequests::CreateFromIssueService.new(project: project, current_user: current_user,
+      mr_params: create_params).execute
 
     if result[:status] == :success
       render json: MergeRequestCreateSerializer.new.represent(result[:merge_request])
@@ -261,7 +266,9 @@ class Projects::IssuesController < Projects::ApplicationController
     IssuableExportCsvWorker.perform_async(:issue, current_user.id, project.id, finder_options.to_h) # rubocop:disable CodeReuse/Worker
 
     index_path = project_issues_path(project)
-    message = _('Your CSV export has started. It will be emailed to %{email} when complete.') % { email: current_user.notification_email_or_default }
+    message = _('Your CSV export has started. It will be emailed to %{email} when complete.') % {
+      email: current_user.notification_email_or_default
+    }
     redirect_to(index_path, notice: message)
   end
 
