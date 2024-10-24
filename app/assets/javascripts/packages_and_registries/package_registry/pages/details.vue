@@ -1,5 +1,6 @@
 <script>
 import {
+  GlAlert,
   GlBadge,
   GlButton,
   GlLink,
@@ -25,6 +26,7 @@ import PackageHistory from '~/packages_and_registries/package_registry/component
 import PackageTitle from '~/packages_and_registries/package_registry/components/details/package_title.vue';
 import DeletePackages from '~/packages_and_registries/package_registry/components/functional/delete_packages.vue';
 import {
+  PACKAGE_DEPRECATED_STATUS,
   PACKAGE_TYPE_NUGET,
   PACKAGE_TYPE_COMPOSER,
   PACKAGE_TYPE_CONAN,
@@ -53,6 +55,7 @@ import Tracking from '~/tracking';
 export default {
   name: 'PackagesApp',
   components: {
+    GlAlert,
     GlBadge,
     GlButton,
     GlEmptyState,
@@ -190,6 +193,9 @@ export default {
     showDependencies() {
       return this.packageType === PACKAGE_TYPE_NUGET;
     },
+    showDeprecationAlert() {
+      return this.packageEntity.status === PACKAGE_DEPRECATED_STATUS;
+    },
     showFiles() {
       return this.packageType !== PACKAGE_TYPE_COMPOSER;
     },
@@ -276,6 +282,9 @@ export default {
     :svg-height="null"
   />
   <div v-else-if="projectName" class="packages-app">
+    <gl-alert v-if="showDeprecationAlert" :dismissible="false" variant="warning">
+      {{ s__('PackageRegistry|This package version has been deprecated.') }}
+    </gl-alert>
     <package-title :package-entity="packageEntity">
       <template #delete-button>
         <gl-button
