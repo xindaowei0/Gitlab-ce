@@ -1618,6 +1618,9 @@ msgstr ""
 msgid "(Limited to %{quota} compute minutes per month)"
 msgstr ""
 
+msgid "(No changes)"
+msgstr ""
+
 msgid "(UTC %{offset})"
 msgstr ""
 
@@ -3840,9 +3843,6 @@ msgstr ""
 msgid "AdminSelfHostedModels|API token (if needed)"
 msgstr ""
 
-msgid "AdminSelfHostedModels|Accept GitLab Testing Agreement"
-msgstr ""
-
 msgid "AdminSelfHostedModels|Add a new AI model that can be used for GitLab Duo features."
 msgstr ""
 
@@ -3870,10 +3870,13 @@ msgstr ""
 msgid "AdminSelfHostedModels|An error occurred while updating the sefl-hosted model, please try again."
 msgstr ""
 
+msgid "AdminSelfHostedModels|By enabling self-hosted models, you accept the %{link_start}GitLab Testing Agreement%{link_end}."
+msgstr ""
+
 msgid "AdminSelfHostedModels|Configure AI Features"
 msgstr ""
 
-msgid "AdminSelfHostedModels|Configure GitLab Duo by adding and managing your own %{self_hosted_models_link_start}self-hosted models%{self_hosted_models_link_end}. To get started, you must first accept the %{gitlab_testing_agreement_link_start}GitLab Testing Agreement%{gitlab_testing_agreement_link_end}."
+msgid "AdminSelfHostedModels|Configure GitLab Duo by adding and managing your own self-hosted models."
 msgstr ""
 
 msgid "AdminSelfHostedModels|Create model"
@@ -3895,6 +3898,9 @@ msgid "AdminSelfHostedModels|Edit self-hosted model"
 msgstr ""
 
 msgid "AdminSelfHostedModels|Edit the AI model that can be used for GitLab Duo features."
+msgstr ""
+
+msgid "AdminSelfHostedModels|Enable self-hosted models"
 msgstr ""
 
 msgid "AdminSelfHostedModels|Endpoint"
@@ -5734,7 +5740,7 @@ msgstr ""
 msgid "Allow projects and subgroups to override the group setting"
 msgstr ""
 
-msgid "Allow projects to enable secret push protection. This does not enable secret push protection."
+msgid "Allow projects to enable secret push protection. This does not enable secret push protection. When you enable this feature, you accept the %{link_start}GitLab Testing Agreement%{link_end}."
 msgstr ""
 
 msgid "Allow public access to pipelines and job details, including output logs and artifacts."
@@ -8914,10 +8920,34 @@ msgstr ""
 msgid "Billings|In a seat"
 msgstr ""
 
+msgid "Billings|Instance runners cannot be enabled until a valid credit card is on file."
+msgstr ""
+
 msgid "Billings|Seats in use / Seats available"
 msgstr ""
 
 msgid "Billings|Seats in use / Seats in subscription"
+msgstr ""
+
+msgid "Billings|To use free compute minutes on instance runners, you'll need to validate your account with a credit card. If you prefer not to provide one, you can run pipelines by bringing your own runners and disabling instance runners for your project. This is required to discourage and reduce abuse on GitLab infrastructure. %{strongStart}GitLab will not charge your card, it will only be used for validation.%{strongEnd} %{linkStart}Learn more%{linkEnd}."
+msgstr ""
+
+msgid "Billings|To use free compute minutes on instance runners, you'll need to validate your account with a credit card. This is required to discourage and reduce abuse on GitLab infrastructure. %{strongStart}GitLab will not charge your card, it will only be used for validation.%{strongEnd}"
+msgstr ""
+
+msgid "Billings|User validation required"
+msgstr ""
+
+msgid "Billings|Validate account"
+msgstr ""
+
+msgid "Billings|Validate user account"
+msgstr ""
+
+msgid "Billings|You'll now be able to take advantage of free compute minutes on instance runners."
+msgstr ""
+
+msgid "Billings|Your account has been validated"
 msgstr ""
 
 msgid "Billing|%d user has been successfully assigned a seat."
@@ -13819,12 +13849,6 @@ msgstr ""
 msgid "Commit statistics for %{ref} %{start_time} - %{end_time}"
 msgstr ""
 
-msgid "Commit to a new branch"
-msgstr ""
-
-msgid "Commit to the current %{branchName} branch"
-msgstr ""
-
 msgid "CommitBoxTitle|Commit"
 msgstr ""
 
@@ -16180,9 +16204,6 @@ msgstr ""
 msgid "Create a merge request branch target."
 msgstr ""
 
-msgid "Create a merge request for this change"
-msgstr ""
-
 msgid "Create a merge request, or edit your criteria and try again."
 msgstr ""
 
@@ -16688,6 +16709,9 @@ msgid "CredentialsInventory|SSH Keys"
 msgstr ""
 
 msgid "Credit card"
+msgstr ""
+
+msgid "Credit card required to be on file in order to run CI jobs"
 msgstr ""
 
 msgid "Credit card validation record saved"
@@ -18205,6 +18229,9 @@ msgid "Delete diagram"
 msgstr ""
 
 msgid "Delete epic"
+msgstr ""
+
+msgid "Delete file"
 msgstr ""
 
 msgid "Delete group"
@@ -23533,7 +23560,7 @@ msgstr ""
 msgid "Filter users"
 msgstr ""
 
-msgid "Filter: %{filter_name}"
+msgid "Filter: %{filter_name})"
 msgstr ""
 
 msgid "Finalizing"
@@ -29100,6 +29127,9 @@ msgstr ""
 msgid "Instance overview"
 msgstr ""
 
+msgid "Instance runners enabled cannot be enabled until a valid credit card is on file"
+msgstr ""
+
 msgid "Instance runners help link"
 msgstr ""
 
@@ -32346,9 +32376,6 @@ msgstr[1] ""
 msgid "Line changes"
 msgstr ""
 
-msgid "Line number %{number}"
-msgstr ""
-
 msgid "Link"
 msgstr ""
 
@@ -32779,9 +32806,6 @@ msgid "Manifest file import"
 msgstr ""
 
 msgid "Manifest import"
-msgstr ""
-
-msgid "ManifestImport|Import manifest files cannot exceed %{size} MB"
 msgstr ""
 
 msgid "Manual"
@@ -33369,6 +33393,9 @@ msgstr ""
 msgid "MemberRole|Are you sure you want to delete this custom role?"
 msgstr ""
 
+msgid "MemberRole|Assign role to group or project member"
+msgstr ""
+
 msgid "MemberRole|Base role"
 msgstr ""
 
@@ -33558,10 +33585,16 @@ msgstr ""
 msgid "MemberRole|Use LDAP sync role"
 msgstr ""
 
+msgid "MemberRole|Users are assigned a role when they are added as members to a group or project. Invite a user to a group or project, or change an existing %{groupStart}group%{groupEnd} or %{projectStart}project%{projectEnd} member's role."
+msgstr ""
+
 msgid "MemberRole|View permissions"
 msgstr ""
 
 msgid "MemberRole|You must fill out all required fields."
+msgstr ""
+
+msgid "MemberRole|You're viewing users with an assigned role of %{role}. Make changes to a user's role in the group or project member page."
 msgstr ""
 
 msgid "MemberRole|can't be changed"
@@ -34853,6 +34886,9 @@ msgstr ""
 msgid "MlModelRegistry|Edit model version"
 msgstr ""
 
+msgid "MlModelRegistry|Edit version"
+msgstr ""
+
 msgid "MlModelRegistry|Enter a model description"
 msgstr ""
 
@@ -34940,9 +34976,6 @@ msgstr ""
 msgid "MlModelRegistry|Model card"
 msgstr ""
 
-msgid "MlModelRegistry|Model created %{timeAgo} by %{author}"
-msgstr ""
-
 msgid "MlModelRegistry|Model deleted successfully"
 msgstr ""
 
@@ -34971,9 +35004,6 @@ msgid "MlModelRegistry|Must be unique. May not contain spaces."
 msgstr ""
 
 msgid "MlModelRegistry|New model"
-msgstr ""
-
-msgid "MlModelRegistry|No description available. To add a description, click \"Edit model version\" above."
 msgstr ""
 
 msgid "MlModelRegistry|No description available. To add a description, click \"Edit model\" above."
@@ -35034,9 +35064,6 @@ msgid "MlModelRegistry|User canceled upload."
 msgstr ""
 
 msgid "MlModelRegistry|Using the MLflow client"
-msgstr ""
-
-msgid "MlModelRegistry|Version created %{timeAgo} by %{author}"
 msgstr ""
 
 msgid "MlModelRegistry|Version description"
@@ -38658,7 +38685,7 @@ msgstr ""
 msgid "PackageRegistry|%{count} packages were not published to the registry. Remove these packages and try again."
 msgstr ""
 
-msgid "PackageRegistry|%{linkStart}Wildcards%{linkEnd} such as `my-package-*` are supported."
+msgid "PackageRegistry|%{linkStart}Wildcards%{linkEnd} such as `@my-scope/my-package-*` are supported."
 msgstr ""
 
 msgid "PackageRegistry|%{name} version %{version} was first created %{datetime}"
@@ -49580,9 +49607,6 @@ msgstr ""
 msgid "SecurityOrchestration|Invalid policy type"
 msgstr ""
 
-msgid "SecurityOrchestration|Invalid syntax"
-msgstr ""
-
 msgid "SecurityOrchestration|Latest scan run against %{agent}"
 msgstr ""
 
@@ -49715,9 +49739,6 @@ msgid "SecurityOrchestration|Policy editor"
 msgstr ""
 
 msgid "SecurityOrchestration|Policy exceeds the maximum of %{limit} actions"
-msgstr ""
-
-msgid "SecurityOrchestration|Policy has reached the maximum of %{actionsCount} %{actions}"
 msgstr ""
 
 msgid "SecurityOrchestration|Policy is invalid"
@@ -49889,12 +49910,6 @@ msgid "SecurityOrchestration|Summary of syntax changes:"
 msgstr ""
 
 msgid "SecurityOrchestration|The compliance pipeline will continue to override the new pipeline execution policy until it is removed from the compliance framework configuration."
-msgstr ""
-
-msgid "SecurityOrchestration|The current YAML syntax is invalid so you cannot edit the actions in rule mode. To resolve the issue, switch to YAML mode and fix the syntax."
-msgstr ""
-
-msgid "SecurityOrchestration|The current YAML syntax is invalid so you cannot edit the conditions in rule mode. To resolve the issue, switch to YAML mode and fix the syntax."
 msgstr ""
 
 msgid "SecurityOrchestration|The following branches do not exist on this development project: %{branches}. Please review all protected branches to ensure the values are accurate before updating this policy."
@@ -57944,18 +57959,6 @@ msgstr ""
 msgid "TrialWidget|See upgrade options"
 msgstr ""
 
-msgid "TrialWidget|Ultimate"
-msgstr ""
-
-msgid "TrialWidget|Ultimate Trial"
-msgstr ""
-
-msgid "TrialWidget|Ultimate with GitLab Duo Enterprise"
-msgstr ""
-
-msgid "TrialWidget|Ultimate with GitLab Duo Enterprise Trial"
-msgstr ""
-
 msgid "TrialWidget|Upgrade"
 msgstr ""
 
@@ -57965,22 +57968,45 @@ msgstr ""
 msgid "TrialWidget|Your trial of GitLab Duo Pro has ended"
 msgstr ""
 
-msgid "TrialWidget|Your trial of Ultimate has ended"
+msgid "Trials|%{planName} Trial"
 msgstr ""
 
-msgid "TrialWidget|Your trial of Ultimate with GitLab Duo Enterprise has ended"
-msgstr ""
-
-msgid "Trials|Create a new group and start your trial of Ultimate with GitLab Duo Enterprise."
+msgid "Trials|Compare all plans"
 msgstr ""
 
 msgid "Trials|Create a new group to start your GitLab Ultimate trial."
 msgstr ""
 
-msgid "Trials|You can apply your trial of Ultimate with GitLab Duo Enterprise to a group."
+msgid "Trials|Day %{daysUsed}/%{duration}"
+msgstr ""
+
+msgid "Trials|Don't lose out on additional GitLab features"
+msgstr ""
+
+msgid "Trials|Learn about features"
+msgstr ""
+
+msgid "Trials|Looking to do more with GitLab?"
+msgstr ""
+
+msgid "Trials|Upgrade to regain access to powerful features like advanced team management for code, security, and reporting."
+msgstr ""
+
+msgid "Trials|You can apply your Ultimate and GitLab Duo Enterprise trial to a group."
 msgstr ""
 
 msgid "Trials|You can apply your trial to a new group or an existing group."
+msgstr ""
+
+msgid "Trials|You've got %{daysRemaining} day remaining on GitLab %{planName}!"
+msgid_plural "Trials|You've got %{daysRemaining} days remaining on GitLab %{planName}!"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Trials|Your 30-day trial has ended"
+msgstr ""
+
+msgid "Trials|Your trial ends on %{strongStart}%{trialEndDate}%{strongEnd}. We hope you’re enjoying the features of GitLab %{planName}. To keep those features after your trial ends, you’ll need to buy a subscription. (You can also choose GitLab Premium if it meets your needs.)"
 msgstr ""
 
 msgid "Trial|Activate my trial"
@@ -57989,10 +58015,7 @@ msgstr ""
 msgid "Trial|Allowed characters: +, 0-9, -, and spaces."
 msgstr ""
 
-msgid "Trial|Apply your trial to a new group"
-msgstr ""
-
-msgid "Trial|Apply your trial to a new or existing group"
+msgid "Trial|Apply your combined trial to an existing group"
 msgstr ""
 
 msgid "Trial|By clicking \"%{buttonText}\" you accept the %{gitlabSubscriptionAgreement} and acknowledge the %{privacyStatement} and %{cookiePolicy}"
@@ -60334,6 +60357,18 @@ msgstr ""
 msgid "Verification status"
 msgstr ""
 
+msgid "VerificationReminder|Pipeline failing? To keep GitLab spam and abuse free we ask that you verify your identity."
+msgstr ""
+
+msgid "VerificationReminder|Until then, instance runners will be unavailable. %{validateLinkStart}Validate your account%{validateLinkEnd} or %{docsLinkStart}use your own runners%{docsLinkEnd}."
+msgstr ""
+
+msgid "VerificationReminder|Your account has been validated"
+msgstr ""
+
+msgid "VerificationReminder|You’ll now be able to take advantage of free compute minutes on instance runners."
+msgstr ""
+
 msgid "Verifications status"
 msgstr ""
 
@@ -62167,9 +62202,6 @@ msgstr ""
 msgid "WorkItem|Are you sure you want to cancel editing?"
 msgstr ""
 
-msgid "WorkItem|Are you sure you want to close this %{workItemType}?"
-msgstr ""
-
 msgid "WorkItem|Are you sure you want to close this blocked %{workItemType}?"
 msgstr ""
 
@@ -62189,9 +62221,6 @@ msgid "WorkItem|Cancel"
 msgstr ""
 
 msgid "WorkItem|Child items"
-msgstr ""
-
-msgid "WorkItem|Child items of a confidential parent must be confidential. Turn off confidentiality on the parent item first."
 msgstr ""
 
 msgid "WorkItem|Child removal reverted"
@@ -62552,9 +62581,6 @@ msgid "WorkItem|The current objective"
 msgstr ""
 
 msgid "WorkItem|The current task"
-msgstr ""
-
-msgid "WorkItem|This %{workItemType} has open child items. If you close this %{workItemType}, they will remain open."
 msgstr ""
 
 msgid "WorkItem|This %{workItemType} is confidential and should only be visible to team members with at least Reporter access"
@@ -64172,11 +64198,6 @@ msgstr[1] ""
 msgid "access:"
 msgstr ""
 
-msgid "action"
-msgid_plural "actions"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "active project"
 msgstr ""
 
@@ -64962,9 +64983,6 @@ msgid "estimateCommand|%{slash_command} overwrites the total estimated time."
 msgstr ""
 
 msgid "event"
-msgstr ""
-
-msgid "example-branch-name"
 msgstr ""
 
 msgid "example.com"
@@ -65912,9 +65930,6 @@ msgid "my-topic"
 msgstr ""
 
 msgid "n/a"
-msgstr ""
-
-msgid "name: %{name} exists in more than one image pull secret, image pull secrets must have a unique 'name'"
 msgstr ""
 
 msgid "needs to be between 10 minutes and 1 month"

@@ -94,9 +94,9 @@ module Types
       description: 'Find a merge request.' do
       argument :id, ::Types::GlobalIDType[::MergeRequest], required: true, description: 'Global ID of the merge request.'
     end
-    field :metadata, Types::AppConfig::InstanceMetadataType,
+    field :metadata, Types::MetadataType,
       null: true,
-      resolver: Resolvers::AppConfig::InstanceMetadataResolver,
+      resolver: Resolvers::MetadataResolver,
       description: 'Metadata about GitLab.'
     field :milestone, ::Types::MilestoneType,
       null: true,
