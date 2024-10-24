@@ -143,4 +143,11 @@ fragment WorkItemWidgets on WorkItemWidget {
       }
     }
   }
+  ... on WorkItemWidgetEmailParticipants {
+    emailParticipants {
+      nodes {
+        email
+      }
+    }
+  }
 }

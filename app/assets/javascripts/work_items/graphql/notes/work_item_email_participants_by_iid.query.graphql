@@ -1,0 +1,21 @@
+query workItemEmailParticipantsByIid($fullPath: ID!, $iid: String!) {
+  workspace: namespace(fullPath: $fullPath) {
+    id
+    workItem(iid: $iid) {
+      id
+      iid
+      namespace {
+        id
+      }
+      widgets {
+        ... on WorkItemWidgetEmailParticipants {
+          emailParticipants {
+            nodes {
+              email
+            }
+          }
+        }
+      }
+    }
+  }
+}

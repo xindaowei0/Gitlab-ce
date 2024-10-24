@@ -36,6 +36,11 @@ export default {
       required: false,
       default: false,
     },
+    emailParticipants: {
+      type: Array,
+      required: false,
+      default: () => [],
+    },
   },
   computed: {
     isLocked() {
@@ -47,11 +52,13 @@ export default {
     hasWarning() {
       return this.isConfidential || this.isLocked;
     },
-    emailParticipants() {
-      return this.noteableData.issue_email_participants?.map(({ email }) => email) || [];
+    emailParticipantsArray() {
+      const emailParticipantsData =
+        this.emailParticipants.length > 0 || this.noteableData.issue_email_participants;
+      return emailParticipantsData?.map(({ email }) => email) || [];
     },
     showEmailParticipantsWarning() {
-      return this.emailParticipants.length && !this.isInternalNote;
+      return this.emailParticipantsArray.length && !this.isInternalNote;
     },
     showAttachmentWarning() {
       return this.showEmailParticipantsWarning && this.containsLink;
@@ -90,7 +97,7 @@ export default {
         '-gl-mt-3 gl-pb-3 gl-pt-4': !showAttachmentWarning,
         'gl-mt-1 gl-py-3': showAttachmentWarning,
       }"
-      :emails="emailParticipants"
+      :emails="emailParticipantsArray"
     />
   </div>
 </template>

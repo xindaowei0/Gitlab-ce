@@ -9,6 +9,7 @@ import { confirmAction } from '~/lib/utils/confirm_via_gl_modal/confirm_via_gl_m
 import MarkdownEditor from '~/vue_shared/components/markdown/markdown_editor.vue';
 import WorkItemStateToggle from '~/work_items/components/work_item_state_toggle.vue';
 import CommentFieldLayout from '~/notes/components/comment_field_layout.vue';
+import workItemEmailParticipantsByIidQuery from '../../graphql/notes/work_item_email_participants_by_iid.query.graphql';
 
 const DOCS_WORK_ITEM_LOCKED_TASKS_PATH = helpPagePath('user/tasks.html', {
   anchor: 'lock-discussion',
@@ -143,6 +144,7 @@ export default {
       updateInProgress: false,
       isNoteInternal: false,
       toggleResolveChecked: this.isDiscussionResolved,
+      emailParticipants: null,
     };
   },
   computed: {
@@ -183,6 +185,32 @@ export default {
     },
     resolveCheckboxLabel() {
       return this.isDiscussionResolved ? __('Unresolve thread') : __('Resolve thread');
+    },
+  },
+  apollo: {
+    emailParticipants: {
+      query: workItemEmailParticipantsByIidQuery,
+      variables() {
+        return {
+          fullPath: this.fullPath,
+          iid: this.workItemIid,
+        };
+      },
+      skip() {
+        return !this.workItemIid;
+      },
+      error() {},
+      result({ data }) {
+        if (data && data?.workspace?.workItem) {
+          const widget = data.workspace.workItem.widgets.find(
+            // eslint-disable-next-line no-underscore-dangle
+            (w) => w.__typename === 'WorkItemWidgetEmailParticipants',
+          );
+          if (widget) {
+            this.emailParticipants = widget?.emailParticipants?.nodes;
+          }
+        }
+      },
     },
   },
   methods: {
@@ -240,6 +268,7 @@ export default {
           :with-alert-container="isWorkItemConfidential"
           :noteable-data="getWorkItemData"
           :noteable-type="workItemTypeKey"
+          :email-participants="emailParticipants"
         >
           <markdown-editor
             :value="commentText"
