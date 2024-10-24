@@ -1,0 +1,12 @@
+---
+table_name: subscription_add_on_purchase_versions
+description: Stores add-on purchase versioning data
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169180
+milestone: '17.6'
+feature_categories:
+- subscription_management
+classes:
+- GitlabSubscriptions::AddOnPurchaseVersion
+gitlab_schema: gitlab_main_cell
+sharding_key:
+  organization_id: organizations

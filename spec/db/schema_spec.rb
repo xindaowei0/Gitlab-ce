@@ -203,7 +203,6 @@ RSpec.describe 'Database schema',
     user_agent_details: %w[subject_id],
     users: %w[color_mode_id color_scheme_id created_by_id theme_id managing_group_id],
     users_star_projects: %w[user_id],
-    vulnerability_occurrence_pipelines: %w[project_id],
     vulnerability_finding_links: %w[project_id],
     vulnerability_identifiers: %w[external_id],
     vulnerability_occurrence_identifiers: %w[project_id],
@@ -230,6 +229,8 @@ RSpec.describe 'Database schema',
     ai_testing_terms_acceptances: %w[user_id], # testing terms only have 1 entry, and if the user is deleted the record should remain
     namespace_settings: %w[early_access_program_joined_by_id], # isn't used inside product itself. Only through Snowflake
     workspaces_agent_config_versions: %w[item_id], # polymorphic associations
+    subscription_user_add_on_assignment_versions: %w[item_id], # Managed by paper_trail gem, no need for FK on the historical data
+    subscription_add_on_purchase_versions: %w[item_id], # Managed by paper_trail gem, no need for FK on the historical data
     work_item_types: %w[correct_id] # temporary column that is not a foreign key
   }.with_indifferent_access.freeze
 
@@ -399,7 +400,9 @@ RSpec.describe 'Database schema',
     "Releases::Evidence" => %w[summary],
     "Vulnerabilities::Finding::Evidence" => %w[data], # Validation work in progress
     "Ai::DuoWorkflows::Checkpoint" => %w[checkpoint metadata], # https://gitlab.com/gitlab-org/gitlab/-/issues/468632
-    "RemoteDevelopment::WorkspacesAgentConfigVersion" => %w[object object_changes] # Managed by paper_trail gem
+    "RemoteDevelopment::WorkspacesAgentConfigVersion" => %w[object object_changes], # Managed by paper_trail gem
+    "GitlabSubscriptions::AddOnPurchaseVersion" => %w[object], # Managed by paper_trail gem
+    "GitlabSubscriptions::UserAddOnAssignmentVersion" => %w[object] # Managed by paper_trail gem
   }.freeze
 
   # We are skipping GEO models for now as it adds up complexity
