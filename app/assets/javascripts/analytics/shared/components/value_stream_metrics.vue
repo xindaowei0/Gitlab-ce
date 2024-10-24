@@ -1,23 +1,22 @@
 <script>
 import { GlSkeletonLoader } from '@gitlab/ui';
-import { isEqual, keyBy } from 'lodash';
-import { createAlert } from '~/alert';
-import { sprintf, s__ } from '~/locale';
-import { fetchMetricsData, removeFlash } from '../utils';
+import { isEqual } from 'lodash';
+import FlowMetricsQuery from '../graphql/flow_metrics.query.graphql';
 import ValueStreamsDashboardLink from './value_streams_dashboard_link.vue';
 import MetricTile from './metric_tile.vue';
 
 const extractMetricsGroupData = (keyList = [], data = []) => {
-  if (!keyList.length || !data.length) return [];
-  const kv = keyBy(data, 'identifier');
-  return keyList.map((id) => kv[id] || null).filter((obj) => Boolean(obj));
+  if (!keyList.length || !Object.keys(data).some((key) => keyList.includes(key))) return [];
+  return keyList.map((id) => data[id] || null).filter((obj) => Boolean(obj));
 };
 
 const groupRawMetrics = (groups = [], rawData = []) => {
+  // TODO: replace nulls with `-`
   return groups.map((curr) => {
     const { keys, ...rest } = curr;
+    const extracted = extractMetricsGroupData(keys, rawData);
     return {
-      data: extractMetricsGroupData(keys, rawData),
+      data: extracted,
       keys,
       ...rest,
     };
@@ -62,14 +61,18 @@ export default {
   },
   data() {
     return {
-      metrics: [],
-      groupedMetrics: [],
-      isLoading: false,
+      flowMetrics: {},
     };
   },
   computed: {
     hasGroupedMetrics() {
       return Boolean(this.groupBy.length);
+    },
+    isLoading() {
+      return this.$apollo.queries.flowMetrics.loading;
+    },
+    groupedMetrics() {
+      return groupRawMetrics(this.groupBy, this.flowMetrics);
     },
   },
   watch: {
@@ -79,38 +82,29 @@ export default {
       }
     },
   },
-  mounted() {
-    this.fetchData();
+  apollo: {
+    flowMetrics: {
+      query: FlowMetricsQuery,
+      variables() {
+        // TODO: add support for all filters available
+        // fullPath: this.namespace,
+        // startDate,
+        // endDate,
+        const { created_after: startDate, created_before: endDate } = this.requestParams;
+        // TODO: Fix the path thats is passed in
+        return { startDate, endDate, fullPath: this.requestPath.replace('groups/', '') };
+      },
+      update({ group, project } = {}) {
+        if (group?.flowMetrics) return group.flowMetrics;
+        if (project?.flowMetrics) return project.flowMetrics;
+        return null;
+      },
+    },
   },
   methods: {
     shouldDisplayDashboardLink(index) {
       // When we have groups of metrics, we should only display the link for the first group
       return index === 0 && this.dashboardsPath;
-    },
-    fetchData() {
-      removeFlash();
-      this.isLoading = true;
-      return fetchMetricsData(this.requests, this.requestPath, this.requestParams)
-        .then((data) => {
-          this.metrics = this.filterFn ? this.filterFn(data) : data;
-
-          if (this.hasGroupedMetrics) {
-            this.groupedMetrics = groupRawMetrics(this.groupBy, this.metrics);
-          }
-
-          this.isLoading = false;
-        })
-        .catch((err) => {
-          const message = sprintf(
-            s__(
-              'ValueStreamAnalytics|There was an error while fetching value stream analytics %{requestTypeName} data.',
-            ),
-            { requestTypeName: err.message },
-          );
-
-          createAlert({ message });
-          this.isLoading = false;
-        });
     },
   },
 };
