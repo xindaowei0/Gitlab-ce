@@ -21,6 +21,7 @@
 #     author_id: integer
 #     author_username: string
 #     assignee_id: integer or 'None' or 'Any'
+#     closed_by_id: integer or 'None' or 'Any'
 #     assignee_username: string
 #     search: string
 #     in: 'title', 'description', or a string joining them with comma
@@ -61,6 +62,7 @@ class IssuableFinder
     def scalar_params
       @scalar_params ||= %i[
         assignee_id
+        closed_by_id
         assignee_username
         author_id
         author_username
@@ -138,6 +140,7 @@ class IssuableFinder
     items = by_closed_at(items)
     items = by_state(items)
     items = by_assignee(items)
+    items = by_closed_by(items)
     items = by_author(items)
     items = by_non_archived(items)
     items = by_iids(items)
@@ -386,6 +389,21 @@ class IssuableFinder
   def assignee_filter
     strong_memoize(:assignee_filter) do
       Issuables::AssigneeFilter.new(
+        params: original_params
+      )
+    end
+  end
+
+def by_closed_by(items)
+  # Only use this filter if closed issues have been requested
+  return items unless params[:state].to_s == 'closed'
+
+  closed_by_filter.filter(items)
+end
+
+  def closed_by_filter
+    strong_memoize(:closed_by_filter) do
+      Issuables::ClosedByFilter.new(
         params: original_params
       )
     end
