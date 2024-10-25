@@ -465,9 +465,7 @@ module Ci
     end
 
     def exit_code=(value)
-      return unless value
-
-      ensure_metadata.exit_code = value.to_i.clamp(0, Gitlab::Database::MAX_SMALLINT_VALUE)
+      ensure_metadata.exit_code = value
     end
 
     def auto_retry_expected?
