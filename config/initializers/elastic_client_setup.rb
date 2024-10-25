@@ -41,7 +41,7 @@ Gitlab.ee do
       module Searching
         class SearchRequest
           def execute!
-            response = klass.client.search(@definition)
+            response = klass.client(:search).search(@definition)
             raise Elastic::TimeoutError if response['timed_out']
 
             response
