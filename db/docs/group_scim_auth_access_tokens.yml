@@ -1,0 +1,12 @@
+---
+table_name: group_scim_auth_access_tokens
+milestone: '17.6'
+classes:
+- GroupScimAuthAccessToken
+feature_categories:
+- system_access
+description: TODO
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/commit/e9b2253fe3538234d1c4d173c4549a955233d836
+gitlab_schema: gitlab_main_cell
+sharding_key:
+  group_id: namespaces
