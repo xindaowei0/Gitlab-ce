@@ -321,16 +321,14 @@ describe('WorkItemActions component', () => {
       expect(wrapper.emitted('toggleWorkItemConfidentiality')[0]).toEqual([true]);
     });
 
-    it('does not render when canUpdate is false', () => {
-      createComponent({ canUpdate: false });
-      expect(findConfidentialityToggleButton().exists()).toBe(false);
-    });
+    it.each`
+      props                             | propName                  | value
+      ${{ isParentConfidential: true }} | ${'isParentConfidential'} | ${true}
+      ${{ canUpdate: false }}           | ${'canUpdate'}            | ${false}
+    `('does not render when $propName is $value', ({ props }) => {
+      createComponent(props);
 
-    it('is disabled when item has confidential parent', () => {
-      createComponent({ isParentConfidential: true });
-      expect(findConfidentialityToggleButton().props('item')).toMatchObject({
-        extraAttrs: { disabled: true },
-      });
+      expect(findConfidentialityToggleButton().exists()).toBe(false);
     });
   });
 
