@@ -1,5 +1,5 @@
 <script>
-import { GlButton, GlSprintf, GlIcon, GlLink } from '@gitlab/ui';
+import { GlAvatar, GlButton, GlSprintf, GlIcon, GlLink } from '@gitlab/ui';
 import TitleArea from '~/vue_shared/components/registry/title_area.vue';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { createAlert, VARIANT_DANGER } from '~/alert';
@@ -18,6 +18,7 @@ import ModelVersionActionsDropdown from '../components/model_version_actions_dro
 export default {
   name: 'ShowMlModelVersionApp',
   components: {
+    GlAvatar,
     GlButton,
     LoadOrErrorOrShow,
     ModelVersionDetail,
@@ -142,6 +143,9 @@ export default {
     showCreatedDetail() {
       return this.modelVersion?.author && this.modelVersion?.createdAt;
     },
+    showAuthor() {
+      return this.modelVersion?.author;
+    },
   },
   methods: {
     handleError(error) {
@@ -187,6 +191,7 @@ export default {
   },
   i18n: {
     editModelVersionButtonLabel: s__('MlModelRegistry|Edit model version'),
+    authorTitle: s__('MlModelRegistry|Publisher'),
   },
 };
 </script>
@@ -233,8 +238,33 @@ export default {
       </div>
     </div>
 
-    <load-or-error-or-show :is-loading="isLoading" :error-message="errorMessage">
-      <model-version-detail :model-version="modelVersion" allow-artifact-import />
-    </load-or-error-or-show>
+    <div class="gl-grid gl-grid-cols-4 gl-gap-3">
+      <div class="gl-col-span-3 gl-p-4">
+        <load-or-error-or-show :is-loading="isLoading" :error-message="errorMessage">
+          <model-version-detail :model-version="modelVersion" allow-artifact-import />
+        </load-or-error-or-show>
+      </div>
+
+      <div class="gl-col-span-1 gl-p-4">
+        <div>
+          <div class="gl-font-bold">{{ $options.i18n.authorTitle }}</div>
+          <div class="gl-mt-2 gl-text-gray-500">
+            <gl-link
+              v-if="showAuthor"
+              data-testid="sidebar-author-link"
+              class="js-user-link gl-font-bold !gl-text-gray-500"
+              :href="modelVersion.author.webUrl"
+            >
+              <gl-avatar
+                :label="modelVersion.author.name"
+                :src="modelVersion.author.avatarUrl"
+                :size="24"
+              />
+              {{ modelVersion.author.name }}
+            </gl-link>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
