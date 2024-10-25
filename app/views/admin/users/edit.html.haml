@@ -5,4 +5,7 @@
 
 %h1.page-title.gl-text-size-h-display
   = _("Edit user: %{user_name}") % { user_name: @user.name }
+
+- content_for :organization_section do
+  #js-admin-edit-user-organization-field{ data: { app_data: admin_edit_user_organization_field_app_data(@user) } }
 = render 'form'

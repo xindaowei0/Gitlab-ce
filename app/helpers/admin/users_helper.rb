@@ -2,11 +2,11 @@
 
 module Admin
   module UsersHelper
-    def show_new_user_organization_field?
-      ::Organizations::Organization.exists?
+    def show_admin_user_organization_field?
+      Feature.enabled?(:ui_for_organizations, current_user) && ::Organizations::Organization.exists?
     end
 
-    def new_user_organization_field_app_data
+    def admin_new_user_organization_field_app_data
       initial_organization = ::Organizations::Organization.first
 
       {
@@ -15,6 +15,14 @@ module Admin
           :id,
           :name
         ).merge({ avatar_url: initial_organization.avatar_url(size: 96) })
+      }.to_json
+    end
+
+    def admin_edit_user_organization_field_app_data(user)
+      organization_user = user.organization_users.by_user(user).first
+
+      {
+        access_level: organization_user.access_level
       }.to_json
     end
   end
