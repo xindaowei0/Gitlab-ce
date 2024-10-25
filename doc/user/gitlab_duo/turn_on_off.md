@@ -117,7 +117,16 @@ When GitLab Duo is turned off for a group, project, or instance:
 
 - GitLab Duo features that access resources, like code, issues, and vulnerabilities, are not available.
 - Code Suggestions is not available.
-- Duo Chat is not available. 
+
+However, GitLab Duo Chat works differently. When you turn off GitLab Duo:
+
+- For a group or project:
+  - You can still ask questions of GitLab Duo Chat. These questions must be generic, like
+    asking about GitLab or asking general questions about code. GitLab Duo Chat will not access group or
+    project resources, and will reject questions about them.
+
+- For an instance:
+  - The **GitLab Duo Chat** button is not available anywhere in the UI.
 
 ### Turn off for a group
 
@@ -332,10 +341,6 @@ You can use command-line tools such as `curl` to verify the connectivity.
     curl --verbose --proxy "http://USERNAME:PASSWORD@example.com:8080" "https://cloud.gitlab.com"
     curl --verbose --proxy "http://USERNAME:PASSWORD@example.com:8080" "https://customers.gitlab.com"
     ```
-
-1. Optional. If you are using a [proxy server](#allow-outbound-connections-from-the-gitlab-instance) between the GitLab 
-   application and the public internet,
-   [disable DNS rebinding protection](../../security/webhooks.md#enforce-dns-rebinding-attack-protection).
 
 1. [Manually synchronize subscription data](../../subscriptions/self_managed/index.md#manually-synchronize-subscription-data).
    - Verify that the GitLab instance [synchronizes your subscription data with GitLab](https://about.gitlab.com/pricing/licensing-faq/cloud-licensing/).

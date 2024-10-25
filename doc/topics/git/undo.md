@@ -7,7 +7,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 # Undo changes
 
 Git provides options for undoing changes. You can undo changes at any point in the
-[Git workflow](get_started.md#understand-the-git-workflow).
+[Git workflow](get_started.md#step-3-understand-the-git-workflow).
 
 The method to use to undo changes depends on if the changes are:
 
@@ -241,7 +241,7 @@ provides a clear timeline and development structure. However, you
 only need this procedure if your work was merged into a branch that
 other developers use as the base for their work.
 
-![Use revert to keep branch flowing](img/revert_v14_0.png)
+![Use revert to keep branch flowing](img/revert.png)
 
 To revert changes introduced in a specific commit `B`:
 
@@ -257,7 +257,7 @@ Even with an updated history, old commits can still be
 accessed by commit SHA. This is the case at least until all the automated cleanup
 of detached commits is performed, or a cleanup is run manually. Even the cleanup might not remove old commits if there are still refs pointing to them.
 
-![Modifying history causes problems on remote branch](img/rebase_reset_v10_0.png)
+![Modifying history causes problems on remote branch](img/rebase_reset.png)
 
 ### When changing history is acceptable
 
@@ -326,7 +326,7 @@ it's no longer accessible in your repository's history.
 Replaces a list of strings with `***REMOVED***`.
 
 Alternatively, to completely delete specific files from a repository, see
-[Remove blobs](../../user/project/repository/repository_size.md#remove-files).
+[Remove blobs](../../user/project/repository/repository_size.md#remove-blobs).
 
 Prerequisites:
 
@@ -368,7 +368,7 @@ These tools are faster because they do not provide the same
 feature set as `git filter-branch` does, but focus on specific use cases.
 
 For more information about purging files from the repository history and GitLab storage,
-see [Reduce repository size](../../user/project/repository/repository_size.md#methods-to-reduce-repository-size).
+see [Reduce repository size](../../user/project/repository/repository_size.md#reduce-repository-size).
 
 ## Undo commits by removing them
 
@@ -529,7 +529,7 @@ git checkout -- <file>
 
 These commands remove the file from current branches, but do not expunge it from your repository's history.
 To completely remove all traces of the file, past and present, from your repository, see
-[Remove blobs](../../user/project/repository/repository_size.md#remove-files).
+[Remove blobs](../../user/project/repository/repository_size.md#remove-blobs).
 
 ## Related topics
 
