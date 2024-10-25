@@ -10,7 +10,7 @@ module.exports = {
    * @returns {Object} The merged visitor.
    */
   defineTemplateBodyVisitor(context, templateBodyVisitor, scriptVisitor) {
-    if (context.parserServices.defineTemplateBodyVisitor == null) {
+    if (context.sourceCode.parserServices.defineTemplateBodyVisitor == null) {
       context.report({
         loc: { line: 1, column: 0 },
         message:
@@ -18,6 +18,9 @@ module.exports = {
       });
       return {};
     }
-    return context.parserServices.defineTemplateBodyVisitor(templateBodyVisitor, scriptVisitor);
+    return context.sourceCode.parserServices.defineTemplateBodyVisitor(
+      templateBodyVisitor,
+      scriptVisitor,
+    );
   },
 };
