@@ -412,15 +412,13 @@ To restore a stopped deployment that has not been deleted yet, see
 Parallel Pages deployments, created by a merge request with a `path_prefix`, are automatically deleted when the
 merge request is closed or merged.
 
-## User-defined job names
+## User defined job names
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/232505) in GitLab 17.5 with a flag `customizable_pages_job_name`, disabled by default.
-> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169095) in GitLab 17.6. Feature flag `customizable_pages_job_name` removed.
+> - [Feature flag removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169095) in GitLab 17.6.
 
-To trigger a Pages deployment from any job, include the `pages` property in the
-job definition. It can either be a Boolean set to `true` or a hash.
-
-For example, using `true`:
+To trigger a pages deployment from any job, include the `pages` property in the
+job definition. It can either be a hash or simply a boolean set to `true`
 
 ```yaml
 deploy-my-pages-site:
@@ -430,10 +428,10 @@ deploy-my-pages-site:
   pages: true
   artifacts:
     paths:
-      - public
+    - public
 ```
 
-For example, using a hash:
+This also works:
 
 ```yaml
 deploy-pages-review-app:
@@ -448,7 +446,7 @@ deploy-pages-review-app:
 ```
 
 If the `pages` property of a job named `pages` is set to `false`, no
-deployment is triggered:
+deployment will be triggered.
 
 ```yaml
 pages:

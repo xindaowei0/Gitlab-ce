@@ -324,12 +324,8 @@ module Ci
 
       after_transition any => ::Ci::Pipeline.completed_statuses do |pipeline|
         pipeline.run_after_commit do
-          if Feature.enabled?(:auto_merge_process_worker_pipeline, pipeline.project)
-            AutoMergeProcessWorker.perform_async({ 'pipeline_id' => self.id })
-          else
-            pipeline.all_merge_requests.with_auto_merge_enabled.each do |merge_request|
-              AutoMergeProcessWorker.perform_async(merge_request.id)
-            end
+          pipeline.all_merge_requests.with_auto_merge_enabled.each do |merge_request|
+            AutoMergeProcessWorker.perform_async(merge_request.id)
           end
 
           if pipeline.auto_devops_source?

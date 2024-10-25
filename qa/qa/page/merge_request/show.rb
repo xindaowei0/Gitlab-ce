@@ -234,7 +234,7 @@ module QA
 
         def expand_merge_checks
           within_element('.mr-widget-section') do
-            click_element('chevron-lg-down-icon')
+            click_element('chevron-down-icon')
           end
         end
 
@@ -320,10 +320,6 @@ module QA
           wait_until_ready_to_merge
 
           click_element('merge-button', text: 'Set to auto-merge')
-        end
-
-        def auto_mergeable?
-          has_element?('merge-button', text: 'Set to auto-merge', wait: 10)
         end
 
         def merged?

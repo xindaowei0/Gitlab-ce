@@ -170,6 +170,77 @@ RSpec.describe Users::UpdateService, feature_category: :user_profile do
       end.not_to raise_error
     end
 
+    context 'when updating organization data' do
+      let_it_be(:organization) { create(:organization, organization_users: create_list(:organization_owner, 3)) }
+      let_it_be(:organization_user) { organization.organization_users.first }
+      let_it_be(:current_user) { organization_user.user }
+
+      Organizations::OrganizationUser.access_levels.each_key do |organization_access_level|
+        context "when organization_access_level param is #{organization_access_level}" do
+          it "updates organization access level to #{organization_access_level}", :aggregate_failures do
+            result = update_user(
+              current_user,
+              organization_id: organization.id,
+              organization_access_level: organization_access_level
+            )
+
+            expect(result).to eq(status: :success)
+            expect(organization_user.reload.access_level).to eq(organization_access_level)
+          end
+        end
+      end
+
+      context 'when user does not belong to organization' do
+        let_it_be(:current_user) { create(:user) }
+
+        subject(:result) do
+          update_user(current_user, organization_id: organization.id, organization_access_level: 'owner')
+        end
+
+        it 'returns not found error message', :aggregate_failures do
+          expect(result[:status]).to eq(:error)
+          expect(result[:message]).to eq('Organization user not found')
+        end
+
+        it 'adds not found error message to user object' do
+          expect(current_user.errors.full_messages).to contain_exactly('Organization user not found')
+        end
+      end
+
+      context 'when updating organization user fails' do
+        subject(:execute) do
+          update_user(
+            current_user,
+            organization_id: organization.id,
+            organization_access_level: 'default',
+            username: 'foo'
+          )
+        end
+
+        before do
+          allow_next_instance_of(Organizations::OrganizationUsers::UpdateService) do |service|
+            allow(service)
+              .to receive(:execute).and_return(ServiceResponse.error(message: ['Update failed']))
+          end
+        end
+
+        it 'returns error with message from service', :aggregate_failures do
+          result = execute
+
+          expect(result[:status]).to eq(:error)
+          expect(result[:message]).to eq('Update failed')
+        end
+
+        it 'adds service error to the user object' do
+          expect(current_user.errors.full_messages).to contain_exactly('Update failed')
+        end
+
+        it 'does not persist other user updates' do
+          expect { execute }.not_to change { current_user.reload.username }
+        end
+      end
+    end
+
     describe 'updates the enabled_following' do
       let(:user) { create(:user) }
 

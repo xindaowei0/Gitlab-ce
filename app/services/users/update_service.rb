@@ -3,10 +3,12 @@
 module Users
   class UpdateService < BaseService
     include NewUserNotifier
-    attr_reader :user, :identity_params
+    attr_reader :user, :identity_params, :organization_params
 
     ATTRS_REQUIRING_PASSWORD_CHECK = %w[email].freeze
     BATCH_SIZE = 100
+
+    ServiceError = Class.new(StandardError)
 
     def initialize(current_user, params = {})
       @current_user = current_user
@@ -14,6 +16,7 @@ module Users
       @user = params.delete(:user)
       @status_params = params.delete(:status)
       @identity_params = params.slice(*identity_attributes)
+      @organization_params = params.extract!(*organization_attributes)
       @params = params.dup
     end
 
@@ -33,12 +36,7 @@ module Users
       assign_identity
       reset_unconfirmed_email
 
-      if @user.save(validate: validate) && update_status
-        after_update(user_exists)
-      else
-        messages = @user.errors.full_messages + Array(@user.status&.errors&.full_messages)
-        error(messages.uniq.join('. '))
-      end
+      save(validate, user_exists)
     end
 
     def execute!(*args, **kargs, &block)
@@ -50,6 +48,19 @@ module Users
     end
 
     private
+
+    def save(validate, user_exists)
+      @user.transaction do
+        @user.save!(validate: validate)
+        update_organization_user
+        update_status
+      end
+      after_update(user_exists)
+    rescue ActiveRecord::RecordInvalid, ServiceError
+      error_messages = @user.errors.full_messages
+      error_messages += Array(@user.status&.errors&.full_messages)
+      error(error_messages.uniq.join('. '))
+    end
 
     def require_password_check?
       return false unless @user.persisted?
@@ -67,9 +78,41 @@ module Users
     end
 
     def update_status
-      return true unless @status_params
+      return unless @status_params
 
-      Users::SetStatusService.new(current_user, @status_params.merge(user: @user)).execute
+      status_updated = Users::SetStatusService.new(
+        current_user,
+        @status_params.merge(user: @user)
+      ).execute
+
+      raise ServiceError unless status_updated
+    end
+
+    def update_organization_user
+      return unless organization_params.present?
+
+      organization_user = find_organization_user!(organization_params[:organization_id]&.to_i)
+
+      result = Organizations::OrganizationUsers::UpdateService.new(
+        organization_user,
+        current_user: current_user,
+        params: { access_level: organization_params[:organization_access_level] }
+      ).execute
+
+      # Bubbles up service-specific errors to the user object.
+      # Helpful for displaying the error in the HAML view with the `form_error` helper.
+      result.message&.each { |message| @user.errors.add(:base, message) }
+
+      raise ServiceError if result.error?
+    end
+
+    def find_organization_user!(organization_id)
+      organization_user = @user.organization_users.find { |o| o.organization_id == organization_id }
+
+      return organization_user if organization_user
+
+      @user.errors.add(:organization_user, 'not found')
+      raise ServiceError
     end
 
     def notify_success(user_exists)
@@ -105,6 +148,10 @@ module Users
 
     def identity_attributes
       [:provider, :extern_uid]
+    end
+
+    def organization_attributes
+      [:organization_id, :organization_access_level]
     end
 
     def provider_attributes

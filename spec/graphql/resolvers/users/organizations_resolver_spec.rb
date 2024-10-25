@@ -5,18 +5,10 @@ require 'spec_helper'
 RSpec.describe Resolvers::Users::OrganizationsResolver, feature_category: :navigation do
   include GraphqlHelpers
 
-  let_it_be(:user) { create(:user) }
-  let_it_be(:organization) do
-    create(:organization).tap do |o|
-      create(:organization_user, organization: o, user: user)
-    end
-  end
+  let_it_be(:organization) { create(:organization) }
+  let_it_be(:organization_2) { create(:organization) }
 
-  let_it_be(:organization_2) do
-    create(:organization).tap do |o|
-      create(:organization_user, organization: o, user: user)
-    end
-  end
+  let_it_be(:user) { create(:user, organizations: [organization, organization_2]) }
 
   context 'with `read_user_organizations` ability' do
     let(:current_user) { user }
