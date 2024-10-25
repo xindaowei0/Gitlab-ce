@@ -145,8 +145,21 @@ module TokenAuthenticatableStrategies
       end
     end
 
-    def generate_routable_token?(instance)
-      @options[:routable_token] && instance.respond_to?(:user) && Feature.enabled?(:routable_token, instance.user)
+    def generate_routable_token?(token_owner_record)
+      return false unless @options[:routable_token]
+
+      case token_owner_record
+      when PersonalAccessToken
+        return Feature.enabled?(:routable_token, token_owner_record.user)
+      when Ci::Runner
+        if token_owner_record.creator_id?
+          return Feature.enabled?(:routable_token, token_owner_record.creator)
+        elsif token_owner_record.group_type?
+          return Feature.enabled?(:routable_token, token_owner_record.groups.first)
+        end
+      end
+
+      Feature.enabled?(:routable_token, :instance)
     end
 
     def default_routing_payload_hash

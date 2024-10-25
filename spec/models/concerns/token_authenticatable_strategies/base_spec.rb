@@ -129,11 +129,13 @@ RSpec.describe TokenAuthenticatableStrategies::Base, feature_category: :system_a
     let(:token_generator) { nil }
     let(:instance) { test_class.new(name: 'foo', token_prefix: token_prefix) }
     let(:random_bytes) { 'random-bytes' }
+    let(:friendly_token) { 'friendly-token' }
 
     subject(:token) { strategy.ensure_token(instance) }
 
     before do
       allow(described_class).to receive(:random_bytes).and_return(random_bytes)
+      allow(Devise).to receive(:friendly_token).and_return(friendly_token)
     end
 
     describe ':format_with_prefix option' do
@@ -148,9 +150,7 @@ RSpec.describe TokenAuthenticatableStrategies::Base, feature_category: :system_a
         let(:options) { super().merge(format_with_prefix: :token_prefix) }
 
         it 'generates a random token' do
-          expect(Devise).to receive(:friendly_token).and_return('devise_token')
-
-          expect(token).to eq("#{token_prefix}devise_token")
+          expect(token).to eq("#{token_prefix}#{friendly_token}")
         end
       end
 
@@ -186,20 +186,19 @@ RSpec.describe TokenAuthenticatableStrategies::Base, feature_category: :system_a
         allow(Settings).to receive(:cell).and_return(cell_setting)
       end
 
-      context 'when instance does not respond to #user' do
-        it 'generates a non routable token' do
-          expect(Devise).to receive(:friendly_token).and_return('devise_token')
+      context 'when :routable_token feature flag is disabled' do
+        before do
+          stub_feature_flags(routable_token: false)
+        end
 
-          expect(token).to eq('devise_token')
+        it 'generates a non-routable token' do
+          expect(token).to eq(friendly_token)
         end
       end
 
-      context 'when instance responds to #user' do
-        let(:user) { build(:user) }
-
+      context 'when :routable_token feature flag is enabled globally' do
         before do
-          stub_feature_flags(routable_token: user)
-          allow(instance).to receive(:user).and_return(user)
+          stub_feature_flags(routable_token: true)
         end
 
         context 'when Settings.cells.id is not present' do

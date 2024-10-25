@@ -1663,50 +1663,182 @@ RSpec.describe Ci::Runner, type: :model, feature_category: :runner do
   end
 
   describe '#token' do
-    subject(:token) { runner.token }
-
-    let(:runner_type) { :instance_type }
+    let_it_be(:user) { create(:user) }
     let(:attrs) { {} }
-    let(:runner) { create(:ci_runner, runner_type, registration_type: registration_type, **attrs) }
+    let(:token_owner_record) { create(:ci_runner, runner_type: runner_type, registration_type: registration_type, **attrs).reload }
+    let(:random_bytes) { 'random-bytes' }
+    let(:friendly_token) { 'friendly-token' }
+
+    subject(:token) { token_owner_record.token }
+
+    before do
+      allow(TokenAuthenticatableStrategies::Base).to receive(:random_bytes).and_return(random_bytes)
+      allow(Devise).to receive(:friendly_token).and_return(friendly_token)
+    end
+
+    shared_examples 'an encrypted token' do |prefix|
+      it 'generates an encrypted token' do
+        full_token = "#{prefix}#{token_payload}"
+        encrypted_token = TokenAuthenticatableStrategies::EncryptionHelper.encrypt_token(full_token)
+
+        expect(token).to eq(full_token)
+        expect(token_owner_record.token_encrypted).to eq(encrypted_token)
+      end
+    end
+
+    shared_examples 'an encrypted routable token' do |prefix|
+      it_behaves_like 'an encrypted token', prefix do
+        let(:token_payload) { Base64.urlsafe_encode64(raw_payload, padding: false) }
+      end
+    end
+
+    shared_examples 'an instance runner encrypted token' do |prefix|
+      let(:runner_type) { :instance_type }
+
+      context 'when :routable_token feature flag is disabled' do
+        before do
+          stub_feature_flags(routable_token: false)
+        end
+
+        it_behaves_like 'an encrypted token', prefix do
+          let(:token_payload) { friendly_token }
+        end
+      end
+
+      context 'when :routable_token feature flag is enabled for the instance' do
+        before do
+          stub_feature_flags(routable_token: Feature.gitlab_instance)
+        end
+
+        it_behaves_like 'an encrypted routable token', prefix do
+          let(:raw_payload) { "r:#{random_bytes}" }
+        end
+      end
+
+      context 'when :routable_token feature flag is enabled globally' do
+        before do
+          stub_feature_flags(routable_token: true)
+        end
+
+        it_behaves_like 'an encrypted routable token', prefix do
+          let(:raw_payload) { "r:#{random_bytes}" }
+        end
+
+        context 'with a creator given' do
+          let(:attrs) { super().merge(creator: user) }
+
+          it_behaves_like 'an encrypted routable token', prefix do
+            let(:raw_payload) { "r:#{random_bytes}\nu:#{user.id.to_s(36)}" }
+          end
+        end
+      end
+    end
+
+    shared_examples 'a group runner encrypted token' do |prefix|
+      let(:runner_type) { :group_type }
+      let(:attrs) { { groups: [group] } }
+
+      context 'when :routable_token feature flag is disabled' do
+        before do
+          stub_feature_flags(routable_token: false)
+        end
+
+        it_behaves_like 'an encrypted token', prefix do
+          let(:token_payload) { friendly_token }
+        end
+      end
+
+      context 'when :routable_token feature flag is enabled for the group' do
+        before do
+          stub_feature_flags(routable_token: group)
+        end
+
+        it_behaves_like 'an encrypted routable token', prefix do
+          let(:raw_payload) { "g:#{group.id.to_s(36)}\nr:#{random_bytes}" }
+        end
+      end
+
+      context 'when :routable_token feature flag is enabled globally' do
+        before do
+          stub_feature_flags(routable_token: true)
+        end
+
+        it_behaves_like 'an encrypted routable token', prefix do
+          let(:raw_payload) { "g:#{group.id.to_s(36)}\nr:#{random_bytes}" }
+        end
+
+        context 'with a creator given' do
+          let(:attrs) { super().merge(creator: user) }
+
+          it_behaves_like 'an encrypted routable token', prefix do
+            let(:raw_payload) { "g:#{group.id.to_s(36)}\nr:#{random_bytes}\nu:#{user.id.to_s(36)}" }
+          end
+        end
+      end
+    end
+
+    shared_examples 'a project runner encrypted token' do |prefix|
+      let(:runner_type) { :project_type }
+      let(:attrs) { { projects: [project] } }
+
+      context 'when :routable_token feature flag is disabled' do
+        before do
+          stub_feature_flags(routable_token: false)
+        end
+
+        it_behaves_like 'an encrypted token', prefix do
+          let(:token_payload) { friendly_token }
+        end
+      end
+
+      context 'when :routable_token feature flag is enabled globally' do
+        before do
+          stub_feature_flags(routable_token: true)
+        end
+
+        it_behaves_like 'an encrypted routable token', prefix do
+          let(:raw_payload) { "r:#{random_bytes}" }
+        end
+
+        context 'with a creator given' do
+          let(:attrs) { super().merge(creator: user) }
+
+          it_behaves_like 'an encrypted routable token', prefix do
+            let(:raw_payload) { "r:#{random_bytes}\nu:#{user.id.to_s(36)}" }
+          end
+        end
+      end
+    end
 
     context 'when runner is registered' do
       let(:registration_type) { :registration_token }
 
-      it { is_expected.not_to start_with('glrt-') }
-      it { is_expected.to start_with('t1_') }
+      context 'when runner is instance type' do
+        it_behaves_like 'an instance runner encrypted token', 't1_'
+      end
 
       context 'when runner is group type' do
-        let(:runner_type) { :group_type }
-        let(:attrs) { { groups: [group] } }
-
-        it { is_expected.to start_with('t2_') }
+        it_behaves_like 'a group runner encrypted token', 't2_'
       end
 
       context 'when runner is project type' do
-        let(:runner_type) { :project_type }
-        let(:attrs) { { projects: [project] } }
-
-        it { is_expected.to start_with('t3_') }
+        it_behaves_like 'a project runner encrypted token', 't3_'
       end
     end
 
     context 'when runner is created via UI' do
       let(:registration_type) { :authenticated_user }
 
-      it { is_expected.to start_with('glrt-t1_') }
+      context 'when runner is instance type' do
+        it_behaves_like 'an instance runner encrypted token', 'glrt-t1_'
+      end
 
       context 'when runner is group type' do
-        let(:runner_type) { :group_type }
-        let(:attrs) { { groups: [group] } }
-
-        it { is_expected.to start_with('glrt-t2_') }
+        it_behaves_like 'a group runner encrypted token', 'glrt-t2_'
       end
 
       context 'when runner is project type' do
-        let(:runner_type) { :project_type }
-        let(:attrs) { { projects: [project] } }
-
-        it { is_expected.to start_with('glrt-t3_') }
+        it_behaves_like 'a project runner encrypted token', 'glrt-t3_'
       end
     end
   end

@@ -22,7 +22,13 @@ module Ci
     add_authentication_token_field :token,
       encrypted: :optional,
       expires_at: :compute_token_expiration,
-      format_with_prefix: :prefix_for_new_and_legacy_runner
+      format_with_prefix: :prefix_for_new_and_legacy_runner,
+      routable_token: {
+        # Will only be set when `runner_type == :group_type`
+        g: ->(token_owner_record) { token_owner_record.groups&.first&.id&.to_s(36) },
+        # Creator is optional
+        u: ->(token_owner_record) { token_owner_record.creator_id&.to_s(36) }
+      }
 
     enum access_level: {
       not_protected: 0,
