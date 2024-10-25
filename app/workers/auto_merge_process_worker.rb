@@ -6,6 +6,7 @@ class AutoMergeProcessWorker # rubocop:disable Scalability/IdempotentWorker
   data_consistency :sticky, feature_flag: :auto_merge_process_worker_sticky
 
   sidekiq_options retry: 3
+  deduplicate :until_executing
 
   queue_namespace :auto_merge
   feature_category :continuous_delivery
