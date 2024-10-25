@@ -2,7 +2,8 @@ import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
 import ChronicDurationInput from '~/vue_shared/components/chronic_duration_input.vue';
 
-const MOCK_VALUE = 2 * 3600 + 20 * 60;
+const TIME_STRING = '2hr20min';
+const TIME_IN_SECONDS = 2 * 3600 + 20 * 60;
 
 describe('vue_shared/components/chronic_duration_input', () => {
   let wrapper;
@@ -26,10 +27,10 @@ describe('vue_shared/components/chronic_duration_input', () => {
 
   describe('value', () => {
     it('has human-readable output with value', () => {
-      createComponent({ value: MOCK_VALUE });
+      createComponent({ value: TIME_IN_SECONDS });
 
       expect(textElement.value).toBe('2 hrs 20 mins');
-      expect(hiddenElement.value).toBe(MOCK_VALUE.toString());
+      expect(hiddenElement.value).toBe(TIME_IN_SECONDS.toString());
     });
 
     it('has empty output with no value', () => {
@@ -50,22 +51,22 @@ describe('vue_shared/components/chronic_duration_input', () => {
 
     describe('when starting with no value and receiving human-readable input', () => {
       beforeEach(() => {
-        createAndDispatch(null, '2hr20min');
+        createAndDispatch(null, TIME_STRING);
       });
 
       it('updates hidden field', () => {
-        expect(textElement.value).toBe('2hr20min');
-        expect(hiddenElement.value).toBe(MOCK_VALUE.toString());
+        expect(textElement.value).toBe(TIME_STRING);
+        expect(hiddenElement.value).toBe(TIME_IN_SECONDS.toString());
       });
 
       it('emits change event', () => {
-        expect(wrapper.emitted('change')).toEqual([[MOCK_VALUE]]);
+        expect(wrapper.emitted('change')).toEqual([[TIME_IN_SECONDS]]);
       });
     });
 
     describe('when starting with a value and receiving empty input', () => {
       beforeEach(() => {
-        createAndDispatch(MOCK_VALUE, '');
+        createAndDispatch(TIME_IN_SECONDS, '');
       });
 
       it('updates hidden field', () => {
@@ -80,12 +81,12 @@ describe('vue_shared/components/chronic_duration_input', () => {
 
     describe('when starting with a value and receiving invalid input', () => {
       beforeEach(() => {
-        createAndDispatch(MOCK_VALUE, 'gobbledygook');
+        createAndDispatch(TIME_IN_SECONDS, 'gobbledygook');
       });
 
       it('does not update hidden field', () => {
         expect(textElement.value).toBe('gobbledygook');
-        expect(hiddenElement.value).toBe(MOCK_VALUE.toString());
+        expect(hiddenElement.value).toBe(TIME_IN_SECONDS.toString());
       });
 
       it('does not emit change event', () => {
@@ -97,7 +98,7 @@ describe('vue_shared/components/chronic_duration_input', () => {
   describe('valid', () => {
     describe('initial value', () => {
       beforeEach(() => {
-        createComponent({ value: MOCK_VALUE });
+        createComponent({ value: TIME_IN_SECONDS });
       });
 
       it('emits valid with initial value', () => {
@@ -180,11 +181,12 @@ describe('vue_shared/components/chronic_duration_input', () => {
       });
 
       it('emits valid with updated value', async () => {
-        wrapper.setProps({ value: MOCK_VALUE });
+        wrapper.setProps({ value: TIME_IN_SECONDS });
         await nextTick();
 
         expect(wrapper.emitted('valid')).toEqual([
           [{ valid: null, feedback: '' }],
+          [{ valid: true, feedback: '' }],
           [{ valid: true, feedback: '' }],
         ]);
         expect(textElement.validity.valid).toBe(true);
@@ -203,11 +205,11 @@ describe('vue_shared/components/chronic_duration_input', () => {
         });
 
         it('emits valid when input is integer', async () => {
-          textElement.value = '2hr20min';
+          textElement.value = TIME_STRING;
           textElement.dispatchEvent(new Event('input'));
           await nextTick();
 
-          expect(wrapper.emitted('change')).toEqual([[MOCK_VALUE]]);
+          expect(wrapper.emitted('change')).toEqual([[TIME_IN_SECONDS]]);
           expect(wrapper.emitted('valid')).toEqual([
             [{ valid: null, feedback: '' }],
             [{ valid: true, feedback: '' }],
@@ -245,11 +247,11 @@ describe('vue_shared/components/chronic_duration_input', () => {
         });
 
         it('emits valid when input is integer', async () => {
-          textElement.value = '2hr20min';
+          textElement.value = TIME_STRING;
           textElement.dispatchEvent(new Event('input'));
           await nextTick();
 
-          expect(wrapper.emitted('change')).toEqual([[MOCK_VALUE]]);
+          expect(wrapper.emitted('change')).toEqual([[TIME_IN_SECONDS]]);
           expect(wrapper.emitted('valid')).toEqual([
             [{ valid: null, feedback: '' }],
             [{ valid: true, feedback: '' }],
@@ -310,24 +312,24 @@ describe('vue_shared/components/chronic_duration_input', () => {
       });
 
       it('passes updated prop via v-model', async () => {
-        textElement.value = '2hr20min';
+        textElement.value = TIME_STRING;
         textElement.dispatchEvent(new Event('input'));
         await nextTick();
 
-        expect(textElement.value).toBe('2hr20min');
-        expect(hiddenElement.value).toBe(MOCK_VALUE.toString());
+        expect(textElement.value).toBe(TIME_STRING);
+        expect(hiddenElement.value).toBe(TIME_IN_SECONDS.toString());
       });
     });
 
     describe('change', () => {
       it('passes user input to parent via v-model', async () => {
-        textElement.value = '2hr20min';
+        textElement.value = TIME_STRING;
         textElement.dispatchEvent(new Event('input'));
         await nextTick();
 
-        expect(wrapper.findComponent(ChronicDurationInput).props('value')).toBe(MOCK_VALUE);
-        expect(textElement.value).toBe('2hr20min');
-        expect(hiddenElement.value).toBe(MOCK_VALUE.toString());
+        expect(wrapper.findComponent(ChronicDurationInput).props('value')).toBe(TIME_IN_SECONDS);
+        expect(textElement.value).toBe(TIME_STRING);
+        expect(hiddenElement.value).toBe(TIME_IN_SECONDS.toString());
       });
     });
   });
@@ -349,7 +351,7 @@ describe('vue_shared/components/chronic_duration_input', () => {
   describe('form submission', () => {
     beforeEach(() => {
       wrapper = mount({
-        template: `<form data-testid="myForm"><chronic-duration-input name="myInput" :value="${MOCK_VALUE}"/></form>`,
+        template: `<form data-testid="myForm"><chronic-duration-input name="myInput" :value="${TIME_IN_SECONDS}"/></form>`,
         components: {
           ChronicDurationInput,
         },
@@ -362,7 +364,7 @@ describe('vue_shared/components/chronic_duration_input', () => {
       const iter = formData.entries();
 
       expect(iter.next()).toEqual({
-        value: ['myInput', MOCK_VALUE.toString()],
+        value: ['myInput', TIME_IN_SECONDS.toString()],
         done: false,
       });
       expect(iter.next()).toEqual({ value: undefined, done: true });

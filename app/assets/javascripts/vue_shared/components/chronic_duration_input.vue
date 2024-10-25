@@ -78,7 +78,6 @@ export default {
             Sentry.captureException(e);
           }
         }
-        this.emitEvents(true);
       },
     },
     isValidDecimal() {
@@ -101,6 +100,9 @@ export default {
   watch: {
     value() {
       this.numberValue = this.value;
+    },
+    humanReadableData() {
+      this.emitEvents(true);
     },
   },
   mounted() {
