@@ -186,7 +186,6 @@ spec/frontend/alerts_settings/components/alerts_settings_form_spec.js
 spec/frontend/analytics/shared/components/date_ranges_dropdown_spec.js
 spec/frontend/authentication/two_factor_auth/components/recovery_codes_spec.js
 spec/frontend/authentication/two_factor_auth/index_spec.js
-spec/frontend/awards_handler_spec.js
 spec/frontend/blob/components/blob_header_spec.js
 spec/frontend/boards/board_list_spec.js
 spec/frontend/boards/components/board_content_sidebar_spec.js
