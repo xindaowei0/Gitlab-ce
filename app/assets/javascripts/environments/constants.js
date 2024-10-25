@@ -244,3 +244,19 @@ export const FLUX_RESUME_ACTION = {
   text: s__('KubernetesDashboard|Resume reconciliation'),
   icon: 'play',
 };
+
+export const DEPLOYMENTS_SORT_OPTIONS = [
+  {
+    value: 'createdAt',
+    text: s__('Environment|Created on'),
+  },
+  {
+    value: 'finishedAt',
+    text: s__('Environment|Deployed on'),
+  },
+];
+
+export const DIRECTION_DESCENDING = 'DESC';
+export const DIRECTION_ASCENDING = 'ASC';
+
+export const DEPLOYED_STATUS = 'SUCCESS';

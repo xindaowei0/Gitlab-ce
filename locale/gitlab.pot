@@ -21697,7 +21697,13 @@ msgstr ""
 msgid "Environment|Cluster agent not found."
 msgstr ""
 
+msgid "Environment|Created on"
+msgstr ""
+
 msgid "Environment|Dashboard"
+msgstr ""
+
+msgid "Environment|Deployed on"
 msgstr ""
 
 msgid "Environment|Deployment tier"
