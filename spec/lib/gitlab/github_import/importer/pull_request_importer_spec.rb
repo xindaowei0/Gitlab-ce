@@ -6,6 +6,7 @@ RSpec.describe Gitlab::GithubImport::Importer::PullRequestImporter, :clean_gitla
   let(:project) { create(:project, :repository) }
   let(:client) { double(:client) }
   let(:user) { create(:user) }
+  let(:assignee) { create(:merge_request_assignee, user_id: user.id) }
   let(:created_at) { Time.new(2017, 1, 1, 12, 00) }
   let(:updated_at) { Time.new(2017, 1, 1, 12, 15) }
   let(:merged_at) { Time.new(2017, 1, 1, 12, 17) }
@@ -44,7 +45,11 @@ RSpec.describe Gitlab::GithubImport::Importer::PullRequestImporter, :clean_gitla
   let(:importer) { described_class.new(pull_request, project, client) }
 
   describe '#execute' do
-    let(:mr) { double(:merge_request, id: 10, merged?: false) }
+    let(:mr) { double(:merge_request, id: 10, author_id: user.id, merged?: false) }
+
+    before do
+      allow(mr).to receive_messages(persisted?: true, assignees: [assignee])
+    end
 
     it 'imports the pull request' do
       expect(importer)

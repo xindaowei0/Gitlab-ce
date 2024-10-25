@@ -7,12 +7,18 @@ RSpec.describe Gitlab::GithubImport::UserFinder, :clean_gitlab_redis_shared_stat
     create(
       :project,
       import_type: 'github',
-      import_url: 'https://api.github.com/user/repo'
+      import_url: 'https://api.github.com'
     )
   end
 
   let(:client) { double(:client) }
   let(:finder) { described_class.new(project, client) }
+  let(:settings) { Gitlab::GithubImport::Settings.new }
+  let(:user_mapping_enabled) { true }
+
+  before do
+    project.build_or_assign_import_data(data: { user_contribution_mapping_enabled: user_mapping_enabled })
+  end
 
   describe '#author_id_for' do
     context 'with default author_key' do
@@ -100,15 +106,42 @@ RSpec.describe Gitlab::GithubImport::UserFinder, :clean_gitlab_redis_shared_stat
   end
 
   describe '#user_id_for' do
-    it 'returns the user ID for the given user' do
-      user = { id: 4, login: 'kittens' }
+    context 'when user mapping is disabled' do
+      let(:user_mapping_enabled) { false }
 
-      expect(finder).to receive(:find).with(user[:id], user[:login]).and_return(42)
-      expect(finder.user_id_for(user)).to eq(42)
+      it 'returns the user ID for the given user' do
+        user = { id: 4, login: 'kittens' }
+
+        expect(finder).to receive(:find).with(user[:id], user[:login]).and_return(42)
+        expect(finder.user_id_for(user)).to eq(42)
+      end
     end
 
-    it 'does not fail with empty input' do
-      expect(finder.user_id_for(nil)).to eq(nil)
+    context 'when user mapping is enabled' do
+      let!(:source_user) do
+        create(:import_source_user,
+          namespace_id: project.root_ancestor.id,
+          source_user_identifier: '7',
+          source_hostname: project.import_url
+        )
+      end
+
+      it 'returns the mapped_user_id of source user with matching user identifier' do
+        user = { id: 7, login: 'anything' }
+
+        expect(finder.user_id_for(user)).to eq(source_user.mapped_user_id)
+      end
+
+      it 'creates a new source user when user identifier does not match' do
+        user = { id: 6, login: 'anything' }
+
+        expect { finder.user_id_for(user) }.to change { Import::SourceUser.count }.by(1)
+        expect(finder.user_id_for(user)).not_to eq(source_user.mapped_user_id)
+      end
+
+      it 'does not fail with empty input' do
+        expect(finder.user_id_for(nil)).to eq(nil)
+      end
     end
   end
 
