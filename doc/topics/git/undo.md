@@ -162,7 +162,7 @@ which clashes with what other developers have locally.
 ### Undo staged local changes with history modification
 
 The following sections document tasks that rewrite Git history. For more information, see
-[What happens during rebase](git_rebase.md#what-happens-during-rebase).
+[Rebase and resolve conflicts](git_rebase.md).
 
 #### Delete a specific commit
 
