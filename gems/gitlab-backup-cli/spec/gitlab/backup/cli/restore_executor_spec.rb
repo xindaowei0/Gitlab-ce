@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 RSpec.describe Gitlab::Backup::Cli::RestoreExecutor do
-  let(:context) { build_fake_context }
+  let(:context) { Gitlab::Backup::Cli::Context.build }
   let(:backup_id) { "1715018771_2024_05_06_17.0.0-pre" }
 
   subject(:executor) do

@@ -35,11 +35,11 @@ module Gitlab
           TASKS.values
         end
 
-        def self.build_each(**init_args)
-          return enum_for(__method__, **init_args) unless block_given?
+        def self.build_each
+          return enum_for(__method__) unless block_given?
 
           all.each do |task_class|
-            yield(task_class.new(**init_args))
+            yield(task_class.new)
           end
         end
       end

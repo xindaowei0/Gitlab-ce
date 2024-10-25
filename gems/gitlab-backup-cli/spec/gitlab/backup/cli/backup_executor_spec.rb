@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 RSpec.describe Gitlab::Backup::Cli::BackupExecutor do
-  let(:context) { build_fake_context }
+  let(:context) { Gitlab::Backup::Cli::Context.build }
 
   subject(:executor) { described_class.new(context: context) }
 

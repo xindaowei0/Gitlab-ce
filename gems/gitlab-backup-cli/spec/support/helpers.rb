@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 module GitlabBackupHelpers
-  FakeContext = Struct.new(:gitlab_version, :backup_basedir, :env, keyword_init: true)
-
   # Specs basepath
   # @return [Pathname]
   def spec_path
@@ -23,14 +21,6 @@ module GitlabBackupHelpers
 
   def stub_env(var, return_value)
     stub_const('ENV', ENV.to_hash.merge(var => return_value))
-  end
-
-  def build_fake_context
-    FakeContext.new(
-      gitlab_version: '16.10',
-      backup_basedir: temp_path.join('backups'),
-      env: ActiveSupport::EnvironmentInquirer.new('test')
-    )
   end
 end
 

@@ -5,7 +5,7 @@ require 'spec_helper'
 RSpec.describe 'gitlab-backup-cli restore subcommand', type: :thor do
   subject(:cli) { Gitlab::Backup::Cli::Runner }
 
-  let(:context) { build_fake_context }
+  let(:context) { Gitlab::Backup::Cli::Context.build }
 
   let(:expected_help_output) do
     <<~COMMAND
