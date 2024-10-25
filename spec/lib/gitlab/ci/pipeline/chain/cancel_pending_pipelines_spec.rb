@@ -13,7 +13,9 @@ RSpec.describe Gitlab::Ci::Pipeline::Chain::CancelPendingPipelines, feature_cate
     subject(:perform) { step.perform! }
 
     it 'enqueues CancelRedundantPipelinesWorker' do
-      expect(Ci::CancelRedundantPipelinesWorker).to receive(:perform_async).with(pipeline.id)
+      expect(Ci::CancelRedundantPipelinesWorker)
+        .to receive(:perform_async)
+        .with(pipeline.id, { 'partition_id' => pipeline.partition_id })
 
       subject
     end
