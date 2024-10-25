@@ -98,7 +98,7 @@ export default {
         </div>
       </template>
       <template #description>
-        <p class="gl-text-secondary">
+        <p class="gl-text-subtle">
           {{ $options.i18n[tokenType].description }}
           {{ $options.i18n.canNotAccessOtherData }}
         </p>

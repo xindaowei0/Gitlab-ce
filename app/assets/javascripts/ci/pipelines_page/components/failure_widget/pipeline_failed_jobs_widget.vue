@@ -88,7 +88,7 @@ export default {
         @click="toggleWidget"
       >
         <gl-icon :name="iconName" class="gl-mr-2" />
-        <span class="gl-font-bold gl-text-secondary">
+        <span class="gl-font-bold gl-text-subtle">
           {{ $options.i18n.failedJobsLabel }}
         </span>
         <span> ({{ currentFailedJobsCount }}) </span>

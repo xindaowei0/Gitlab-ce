@@ -91,7 +91,7 @@ export default {
     <span
       ref="issueDueDate"
       :class="cssClass"
-      class="board-card-info gl-mr-3 gl-cursor-help gl-text-secondary"
+      class="board-card-info gl-mr-3 gl-cursor-help gl-text-subtle"
     >
       <gl-icon
         :class="{ 'gl-text-danger': isPastDue }"

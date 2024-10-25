@@ -19,7 +19,7 @@
       .settings-sticky-header-inner
         %h4.gl-my-0
           = s_('Preferences|Appearance')
-    %p.gl-text-secondary
+    %p.gl-text-subtle
       = s_('Preferences|Choose the appearance of the application.')
     - Gitlab::ColorModes.each do |mode|
       = f.gitlab_ui_radio_component :color_mode_id, mode.id,
@@ -31,7 +31,7 @@
       .settings-sticky-header-inner
         %h4.gl-my-0
           = s_('Preferences|Navigation theme')
-    %p.gl-text-secondary
+    %p.gl-text-subtle
       = s_('Preferences|Choose the navigation theme.')
     .application-theme.row
       - Gitlab::Themes.each do |theme|
@@ -46,7 +46,7 @@
       .settings-sticky-header-inner
         %h4.gl-my-0
           = s_('Preferences|Syntax highlighting theme')
-    %p.gl-text-secondary
+    %p.gl-text-subtle
       = s_('Preferences|Customize the appearance of the syntax.')
       = succeed '.' do
         = link_to _('Learn more'), help_page_path('user/profile/preferences.md', anchor: 'change-the-syntax-highlighting-theme'), target: '_blank', rel: 'noopener noreferrer'
@@ -63,7 +63,7 @@
       .settings-sticky-header-inner
         %h4.gl-my-0
           = s_('Preferences|Diff colors')
-    %p.gl-text-secondary
+    %p.gl-text-subtle
       = s_('Preferences|Customize the colors of removed and added lines in diffs.')
     .form-group
       #js-profile-preferences-diffs-colors-app{ data: user_diffs_colors }
@@ -73,7 +73,7 @@
       .settings-sticky-header-inner
         %h4.gl-my-0
           = s_('Preferences|Behavior')
-    %p.gl-text-secondary
+    %p.gl-text-subtle
       = s_('Preferences|Customize the behavior of the system layout and default views.')
       = succeed '.' do
         = link_to _('Learn more'), help_page_path('user/profile/preferences.md', anchor: 'behavior'), target: '_blank', rel: 'noopener noreferrer'
@@ -126,10 +126,10 @@
     .form-group
       = f.label :tab_width, s_('Preferences|Tab width'), class: 'label-bold'
       = f.number_field :tab_width,
-                      class: 'form-control gl-form-input gl-max-w-15',
-                      min: Gitlab::TabWidth::MIN,
-                      max: Gitlab::TabWidth::MAX,
-                      required: true
+        class: 'form-control gl-form-input gl-max-w-15',
+        min: Gitlab::TabWidth::MIN,
+        max: Gitlab::TabWidth::MAX,
+        required: true
       .form-text.text-muted
         = s_('Preferences|Must be a number between %{min} and %{max}') % { min: Gitlab::TabWidth::MIN, max: Gitlab::TabWidth::MAX }
 
@@ -138,7 +138,7 @@
       .settings-sticky-header-inner
         %h4.gl-my-0
           = _('Localization')
-    %p.gl-text-secondary
+    %p.gl-text-subtle
       = _('Customize language and region related settings.')
       = succeed '.' do
         = link_to _('Learn more'), help_page_path('user/profile/preferences.md', anchor: 'localization'), target: '_blank', rel: 'noopener noreferrer'
@@ -159,7 +159,7 @@
       .settings-sticky-header-inner
         %h4.gl-my-0
           = s_('Preferences|Time preferences')
-    %p.gl-text-secondary
+    %p.gl-text-subtle
       = s_('Preferences|Configure how dates and times display for you.')
       = succeed '.' do
         = link_to _('Learn more'), help_page_path('user/profile/preferences.md', anchor: 'show-exact-times-instead-of-relative-times'), target: '_blank', rel: 'noopener noreferrer'
@@ -178,13 +178,13 @@
       .settings-sticky-header-inner
         %h4.gl-my-0
           = s_('Preferences|Enable follow users feature')
-    %p.gl-text-secondary
+    %p.gl-text-subtle
       = s_('Preferences|Turns on or off the ability to follow or be followed by other users.')
       = succeed '.' do
         = link_to _('Learn more'), help_page_path('user/profile/index.md', anchor: 'follow-users'), target: '_blank', rel: 'noopener noreferrer'
     .form-group
       = f.gitlab_ui_checkbox_component :enabled_following,
-      s_('Preferences|Enable follow users')
+        s_('Preferences|Enable follow users')
   = render_if_exists 'profiles/preferences/zoekt_settings', form: f
 
   #js-profile-preferences-app{ data: data_attributes }

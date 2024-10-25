@@ -20,7 +20,7 @@
     .settings-sticky-header-inner
       %h4.gl-my-0
         = s_('Profiles|Two-factor authentication')
-  %p.gl-text-secondary
+  %p.gl-text-subtle
     = s_("Profiles|Increase your account's security by enabling two-factor authentication (2FA).")
   %div
     %p
@@ -40,7 +40,7 @@
       .settings-sticky-header-inner
         %h4.gl-my-0
           = s_('Profiles|Service sign-in')
-    %p.gl-text-secondary
+    %p.gl-text-subtle
       = s_('Profiles|Connect a service for sign-in.')
     = render 'providers', providers: button_based_providers, group_saml_identities: local_assigns[:group_saml_identities]
 
@@ -50,7 +50,7 @@
       .settings-sticky-header-inner
         %h4.gl-my-0.warning-title
           = s_('Profiles|Change username')
-    %p.gl-text-secondary
+    %p.gl-text-subtle
       = s_('Profiles|Changing your username can have unintended side effects.')
       = succeed '.' do
         = link_to _('Learn more'), help_page_path('user/profile/index.md', anchor: 'change-your-username'), target: '_blank', rel: 'noopener noreferrer'
@@ -63,7 +63,7 @@
       .settings-sticky-header-inner
         %h4.gl-my-0.danger-title
           = s_('Profiles|Delete account')
-    %p.gl-text-secondary
+    %p.gl-text-subtle
       = s_('Profiles|Account deletion is not allowed by your administrator.')
 - else
   .settings-section.js-search-settings-section
@@ -72,7 +72,7 @@
         %h4.gl-mt-0.danger-title
           = s_('Profiles|Delete account')
     - if current_user.can_be_removed? && can?(current_user, :destroy_user, current_user)
-      %p.gl-text-secondary
+      %p.gl-text-subtle
         = s_('Profiles|Deleting an account has the following effects:')
       = render 'users/deletion_guidance', user: current_user
 

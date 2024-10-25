@@ -36,7 +36,7 @@ const CALENDAR_TEMPLATE = `
           </g>
         </svg>
       </div>
-      <div class="calendar-hint gl-text-sm gl-text-secondary"></div>
+      <div class="calendar-hint gl-text-sm gl-text-subtle"></div>
     </div>
   </div>
 `;

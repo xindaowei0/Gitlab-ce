@@ -36,7 +36,7 @@ export default {
 
 <template>
   <span>
-    <span ref="issueTimeEstimate" class="board-card-info gl-mr-3 gl-cursor-help gl-text-secondary">
+    <span ref="issueTimeEstimate" class="board-card-info gl-mr-3 gl-cursor-help gl-text-subtle">
       <gl-icon name="hourglass" class="board-card-info-icon gl-mr-2" />
       <time class="board-card-info-text gl-text-sm">{{ timeEstimate }}</time>
     </span>

@@ -12,8 +12,8 @@ import {
 } from '@gitlab/ui';
 import { __, s__, sprintf } from '~/locale';
 import { isScopedLabel } from '~/lib/utils/common_utils';
+import RichTimestampTooltip from '~/vue_shared/components/rich_timestamp_tooltip.vue';
 import WorkItemLinkChildMetadata from 'ee_else_ce/work_items/components/shared/work_item_link_child_metadata.vue';
-import RichTimestampTooltip from '../rich_timestamp_tooltip.vue';
 import WorkItemTypeIcon from '../work_item_type_icon.vue';
 import WorkItemStateBadge from '../work_item_state_badge.vue';
 import { findLinkedItemsWidget, getDisplayReference } from '../../utils';
@@ -123,7 +123,7 @@ export default {
       return this.isChildItemOpen ? this.$options.i18n.created : this.$options.i18n.closed;
     },
     childItemTypeColorClass() {
-      return this.isChildItemOpen ? 'gl-text-secondary' : 'gl-text-gray-300';
+      return this.isChildItemOpen ? 'gl-text-subtle' : 'gl-text-gray-300';
     },
     displayLabels() {
       return this.showLabels && this.labels.length;
@@ -172,7 +172,7 @@ export default {
           </span>
           <gl-link
             :href="childItem.webUrl"
-            :class="{ '!gl-text-secondary': !isChildItemOpen }"
+            :class="{ '!gl-text-subtle': !isChildItemOpen }"
             class="gl-hyphens-auto gl-break-words gl-font-semibold"
             @click.exact="$emit('click', $event)"
             @mouseover="$emit('mouseover')"

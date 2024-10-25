@@ -274,7 +274,7 @@ export default {
     <div class="gl-grow md:gl-flex">
       <div class="gl-flex gl-grow gl-items-start">
         <div v-if="showProjectIcon" class="gl-mr-3 gl-flex gl-h-9 gl-shrink-0 gl-items-center">
-          <gl-icon class="gl-text-secondary" name="project" />
+          <gl-icon class="gl-text-subtle" name="project" />
         </div>
         <gl-avatar-labeled
           :entity-id="project.id"
@@ -293,7 +293,7 @@ export default {
                     v-if="visibility"
                     v-gl-tooltip="visibilityTooltip"
                     :name="visibilityIcon"
-                    class="gl-text-secondary"
+                    class="gl-text-subtle"
                   />
                 </div>
                 <div class="gl-px-2">
@@ -318,7 +318,7 @@ export default {
           >
             <div
               v-safe-html="project.descriptionHtml"
-              class="md gl-text-sm gl-text-secondary"
+              class="md gl-text-sm gl-text-subtle"
               data-testid="project-description"
             ></div>
           </gl-truncate-text>
@@ -326,7 +326,7 @@ export default {
             <div
               class="-gl-mx-2 -gl-my-2 gl-inline-flex gl-w-full gl-flex-wrap gl-items-center gl-text-base gl-font-normal"
             >
-              <span class="gl-p-2 gl-text-sm gl-text-secondary">{{ $options.i18n.topics }}:</span>
+              <span class="gl-p-2 gl-text-sm gl-text-subtle">{{ $options.i18n.topics }}:</span>
               <div v-for="topic in visibleTopics" :key="topic" class="gl-p-2">
                 <gl-badge v-gl-tooltip="topicTooltipTitle(topic)" :href="topicPath(topic)">
                   {{ topicTitle(topic) }}
@@ -335,7 +335,7 @@ export default {
               <template v-if="popoverTopics.length">
                 <div
                   :id="topicsPopoverTarget"
-                  class="gl-p-2 gl-text-sm gl-text-secondary"
+                  class="gl-p-2 gl-text-sm gl-text-subtle"
                   role="button"
                   tabindex="0"
                 >
@@ -367,7 +367,7 @@ export default {
             v-gl-tooltip="$options.i18n.stars"
             :href="starsHref"
             :aria-label="$options.i18n.stars"
-            class="gl-text-secondary"
+            class="gl-text-subtle"
           >
             <gl-icon name="star-o" />
             <span>{{ starCount }}</span>
@@ -377,7 +377,7 @@ export default {
             v-gl-tooltip="$options.i18n.forks"
             :href="forksHref"
             :aria-label="$options.i18n.forks"
-            class="gl-text-secondary"
+            class="gl-text-subtle"
           >
             <gl-icon name="fork" />
             <span>{{ forksCount }}</span>
@@ -387,7 +387,7 @@ export default {
             v-gl-tooltip="$options.i18n.mergeRequests"
             :href="mergeRequestsHref"
             :aria-label="$options.i18n.mergeRequests"
-            class="gl-text-secondary"
+            class="gl-text-subtle"
           >
             <gl-icon name="merge-request" />
             <span>{{ openMergeRequestsCount }}</span>
@@ -397,7 +397,7 @@ export default {
             v-gl-tooltip="$options.i18n.issues"
             :href="issuesHref"
             :aria-label="$options.i18n.issues"
-            class="gl-text-secondary"
+            class="gl-text-subtle"
           >
             <gl-icon name="issues" />
             <span>{{ openIssuesCount }}</span>
@@ -405,7 +405,7 @@ export default {
         </div>
         <div
           v-if="timestamp"
-          class="gl-mt-3 gl-whitespace-nowrap gl-text-sm gl-text-secondary md:-gl-mt-2"
+          class="gl-mt-3 gl-whitespace-nowrap gl-text-sm gl-text-subtle md:-gl-mt-2"
         >
           <span>{{ timestampText }}</span>
           <time-ago-tooltip :time="timestamp" />

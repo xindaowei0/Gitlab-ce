@@ -360,7 +360,7 @@ export default {
                 v-if="errorSearchQuery.length > 0"
                 v-gl-tooltip.hover
                 :title="__('Clear')"
-                class="clear-search gl-text-secondary"
+                class="clear-search gl-text-subtle"
                 name="clear"
                 icon="close"
                 @click="errorSearchQuery = ''"
@@ -446,7 +446,7 @@ export default {
               >
                 <strong class="gl-truncate">{{ errors.item.title.trim() }}</strong>
               </gl-link>
-              <span class="gl-max-w-full gl-truncate gl-text-secondary">
+              <span class="gl-max-w-full gl-truncate gl-text-subtle">
                 {{ errors.item.culprit }}
               </span>
             </div>
@@ -469,7 +469,7 @@ export default {
           </template>
 
           <template #cell(lastSeen)="errors">
-            <time-ago :time="errors.item.lastSeen" class="gl-text-secondary" />
+            <time-ago :time="errors.item.lastSeen" class="gl-text-subtle" />
           </template>
 
           <template #cell(status)="errors">

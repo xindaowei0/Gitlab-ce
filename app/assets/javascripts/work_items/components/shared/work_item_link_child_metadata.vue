@@ -48,7 +48,7 @@ export default {
 
 <template>
   <div class="gl-flex gl-justify-between">
-    <div class="gl-flex gl-flex-wrap gl-items-center gl-gap-3 gl-text-sm gl-text-secondary">
+    <div class="gl-flex gl-flex-wrap gl-items-center gl-gap-3 gl-text-sm gl-text-subtle">
       <span>{{ reference }}</span>
       <work-item-rolled-up-count
         v-if="showRolledUpCounts"

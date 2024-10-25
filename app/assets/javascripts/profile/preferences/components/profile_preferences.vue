@@ -139,7 +139,7 @@ export default {
           </h4>
         </div>
       </div>
-      <p class="gl-text-secondary">
+      <p class="gl-text-subtle">
         {{ $options.i18n.integrationsDescription }}
       </p>
       <div>

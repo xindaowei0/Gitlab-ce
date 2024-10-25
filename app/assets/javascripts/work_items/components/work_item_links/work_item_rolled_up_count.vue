@@ -113,7 +113,7 @@ export default {
         :filtered-roll-up-counts-by-type="filteredRollUpCountsByType"
       />
       <div
-        class="gl-text-secondary"
+        class="gl-text-subtle"
         :class="{ 'gl-mt-3': totalCountAllByType > 0 }"
         data-testid="badge-warning"
       >

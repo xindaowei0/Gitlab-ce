@@ -9,7 +9,7 @@
     .settings-sticky-header-inner
       %h4.gl-my-0
         = page_title
-  %p.gl-text-secondary
+  %p.gl-text-subtle
     - help_link_start = '<a href="%{url}" target="_blank" rel="noopener noreferrer">'.html_safe % { url: help_page_path('user/project/settings/project_access_tokens.md') }
     - if current_user.can?(:create_resource_access_tokens, @project)
       = _('Generate project access tokens scoped to this project for your applications that need access to the GitLab API.')
