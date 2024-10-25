@@ -115,6 +115,7 @@ namespace :gitlab do
 
       return unless databases_loaded.present? && databases_loaded.all?
 
+      Rake::Task["gitlab:db:alter_cell_sequences_range[#{sequence_range.join(',')}]"] if sequence_range.present?
       Rake::Task["gitlab:db:lock_writes"].invoke
       Rake::Task['db:seed_fu'].invoke
     end
@@ -612,6 +613,13 @@ namespace :gitlab do
 
         path = Gitlab::Database.all_database_connections.fetch(database).db_docs_dir
         File.join(path, sub_directory, "#{source_name}.yml")
+      end
+
+      def sequence_range
+        cell_info = Gitlab::TopologyServiceClient::CellService.new.get_cell_info
+        return unless cell_info.present? && cell_info.sequence_range.present?
+
+        [cell_info.sequence_range.minval, cell_info.sequence_range.minval]
       end
 
       Rake::Task['db:migrate'].enhance do
