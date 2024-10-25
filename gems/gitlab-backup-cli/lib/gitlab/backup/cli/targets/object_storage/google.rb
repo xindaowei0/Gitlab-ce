@@ -12,9 +12,9 @@ module Gitlab
 
             attr_accessor :object_type, :backup_bucket, :client, :config, :results
 
-            def initialize(object_type, options, config)
+            def initialize(object_type, remote_directory, config)
               @object_type = object_type
-              @backup_bucket = options.remote_directory
+              @backup_bucket = remote_directory
               @config = config
               @client = ::Google::Cloud::StorageTransfer.storage_transfer_service
             end
@@ -43,7 +43,7 @@ module Gitlab
 
             def backup_job_spec(backup_id)
               job_spec(
-                config.object_store.remote_directory,
+                config[:object_store][:remote_directory],
                 backup_bucket,
                 operation: "backup",
                 destination_path: backup_path(backup_id)
@@ -53,7 +53,7 @@ module Gitlab
             def restore_job_spec(backup_id)
               job_spec(
                 backup_bucket,
-                config.object_store.remote_directory,
+                config[:object_store][:remote_directory],
                 operation: "restore",
                 source_path: backup_path(backup_id)
               )
@@ -76,7 +76,7 @@ module Gitlab
 
             def job_spec(source, destination, operation:, source_path: nil, destination_path: nil)
               {
-                project_id: config.object_store.connection.google_project,
+                project_id: config[:object_store][:connection][:google_project],
                 name: job_name(operation),
                 transfer_spec: {
                   gcs_data_source: {
@@ -107,7 +107,7 @@ module Gitlab
               begin
                 name = job_name(operation)
                 response = client.get_transfer_job(
-                  job_name: name, project_id: config.object_store.connection.google_project
+                  job_name: name, project_id: config[:object_store][:connection][:google_project]
                 )
                 log.info("Existing job for #{object_type} found, using")
                 job_update = find_job_spec(backup_id, operation)
@@ -115,7 +115,7 @@ module Gitlab
 
                 client.update_transfer_job(
                   job_name: name,
-                  project_id: config.object_store.connection.google_project,
+                  project_id: config[:object_store][:connection][:google_project],
                   transfer_job: job_update
                 )
               rescue ::Google::Cloud::NotFoundError

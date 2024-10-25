@@ -17,11 +17,13 @@ module Gitlab
           ].freeze
           IGNORED_ERRORS_REGEXP = Regexp.union(IGNORED_ERRORS).freeze
 
-          def initialize(options:)
-            super(options: options)
-
+          def initialize
             @errors = []
-            @force = options.force?
+
+            # This flag will be removed as part of https://gitlab.com/gitlab-org/gitlab/-/issues/494209
+            # This option will be reintroduced as part of
+            # https://gitlab.com/gitlab-org/gitlab/-/issues/498453
+            @force = false
           end
 
           def dump(destination_dir, _)

@@ -13,11 +13,11 @@ module Gitlab
             "Google"
           ].freeze
 
-          def self.find_task(object_type, options, config)
+          def self.find_task(object_type, remote_directory, config)
             # For objects that don't use the consolidated config (like the registry), try the global
             # object_store for connection information. This will go away with a config file
             # https://gitlab.com/gitlab-org/gitlab/-/issues/475114
-            const_get(config.object_store.connection.provider, false).new(object_type, options, config)
+            const_get(config.object_store.connection.provider, false).new(object_type, remote_directory, config)
           end
         end
       end
