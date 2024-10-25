@@ -1,12 +1,13 @@
+import { GlAlert, GlButton } from '@gitlab/ui';
 import { nextTick } from 'vue';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
+import { TEST_HOST } from 'spec/test_constants';
 import { stubComponent } from 'helpers/stub_component';
 import PackagesListRow from '~/packages_and_registries/package_registry/components/list/package_list_row.vue';
 import PackagesListLoader from '~/packages_and_registries/shared/components/packages_list_loader.vue';
 import DeleteModal from '~/packages_and_registries/package_registry/components/delete_modal.vue';
 import RegistryList from '~/packages_and_registries/shared/components/registry_list.vue';
-import PackageErrorsCount from '~/packages_and_registries/package_registry/components/list/package_errors_count.vue';
-
+import setWindowLocation from 'helpers/set_window_location_helper';
 import {
   DELETE_PACKAGE_TRACKING_ACTION,
   DELETE_PACKAGES_TRACKING_ACTION,
@@ -51,7 +52,8 @@ describe('packages_list', () => {
   const findEmptySlot = () => wrapper.findComponent(EmptySlotStub);
   const findRegistryList = () => wrapper.findComponent(RegistryList);
   const findPackagesListRow = () => wrapper.findComponent(PackagesListRow);
-  const findPackageErrorsCount = () => wrapper.findComponent(PackageErrorsCount);
+  const findErrorPackageAlert = () => wrapper.findComponent(GlAlert);
+  const findErrorAlertButton = () => findErrorPackageAlert().findComponent(GlButton);
   const findDeletePackagesModal = () => wrapper.findComponent(DeleteModal);
 
   const showMock = jest.fn();
@@ -136,8 +138,8 @@ describe('packages_list', () => {
       expect(findDeletePackagesModal().props('showRequestForwardingContent')).toBe(false);
     });
 
-    it('renders PackageErrorsCount component', () => {
-      expect(findPackageErrorsCount().props('errorPackages')).toEqual([]);
+    it('does not have an error alert displayed', () => {
+      expect(findErrorPackageAlert().exists()).toBe(false);
     });
   });
 
@@ -282,23 +284,51 @@ describe('packages_list', () => {
     });
   });
 
-  describe('when error packages are present', () => {
+  describe('when an error package is present', () => {
     beforeEach(() => {
       mountComponent({ props: { list: [firstPackage, errorPackage] } });
     });
 
-    it('renders PackageErrorsCount component with props', () => {
-      expect(findPackageErrorsCount().props('errorPackages')).toStrictEqual([errorPackage]);
+    it('should display an alert with default body message', () => {
+      expect(findErrorPackageAlert().exists()).toBe(true);
+      expect(findErrorPackageAlert().props('title')).toBe(
+        'There was an error publishing a error package package',
+      );
+      expect(findErrorPackageAlert().text()).toBe(
+        'There was a timeout and the package was not published. Delete this package and try again.',
+      );
     });
 
-    it('and PackageErrorsCount component emits `confirm-delete`, modal component is shown', async () => {
-      findPackageErrorsCount().vm.$emit('confirm-delete', [errorPackage]);
+    it('should display alert body with message set in `statusMessage`', () => {
+      mountComponent({
+        props: { list: [firstPackage, { ...errorPackage, statusMessage: 'custom error message' }] },
+      });
 
-      expect(showMock).toHaveBeenCalledTimes(1);
+      expect(findErrorPackageAlert().exists()).toBe(true);
+      expect(findErrorPackageAlert().props('title')).toBe(
+        'There was an error publishing a error package package',
+      );
+      expect(findErrorPackageAlert().text()).toBe('custom error message');
+    });
 
-      await nextTick();
+    describe('`Delete this package` button', () => {
+      beforeEach(() => {
+        mountComponent({ props: { list: [firstPackage, errorPackage] }, stubs: { GlAlert } });
+      });
 
-      expect(findDeletePackagesModal().props('itemsToBeDeleted')).toStrictEqual([errorPackage]);
+      it('displays the button within the alert', () => {
+        expect(findErrorAlertButton().text()).toBe('Delete this package');
+      });
+
+      it('should display the deletion modal when clicked on the `Delete this package` button', async () => {
+        findErrorAlertButton().vm.$emit('click');
+
+        await nextTick();
+
+        expect(showMock).toHaveBeenCalledTimes(1);
+
+        expect(findDeletePackagesModal().props('itemsToBeDeleted')).toStrictEqual([errorPackage]);
+      });
     });
 
     describe('when `hideErrorAlert` is true', () => {
@@ -309,7 +339,43 @@ describe('packages_list', () => {
       });
 
       it('does not display alert message', () => {
-        expect(findPackageErrorsCount().exists()).toBe(false);
+        expect(findErrorPackageAlert().exists()).toBe(false);
+      });
+    });
+  });
+
+  describe('when multiple error packages are present', () => {
+    beforeEach(() => {
+      mountComponent({
+        props: { list: [{ ...firstPackage, status: errorPackage.status }, errorPackage] },
+      });
+    });
+
+    it('should display an alert with default body message', () => {
+      expect(findErrorPackageAlert().props('title')).toBe(
+        'There was an error publishing 2 packages',
+      );
+      expect(findErrorPackageAlert().text()).toBe(
+        '2 packages were not published to the registry. Remove these packages and try again.',
+      );
+    });
+
+    describe('`Show packages with errors` button', () => {
+      beforeEach(() => {
+        setWindowLocation(`${TEST_HOST}/foo?type=maven&after=1234`);
+        mountComponent({
+          props: {
+            list: [{ ...firstPackage, status: errorPackage.status }, errorPackage],
+          },
+          stubs: { GlAlert },
+        });
+      });
+
+      it('is shown with correct href within the alert', () => {
+        expect(findErrorAlertButton().text()).toBe('Show packages with errors');
+        expect(findErrorAlertButton().attributes('href')).toBe(
+          `${TEST_HOST}/foo?type=maven&status=error`,
+        );
       });
     });
   });

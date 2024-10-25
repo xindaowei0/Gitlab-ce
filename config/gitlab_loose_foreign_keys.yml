@@ -420,9 +420,6 @@ p_ci_runner_machine_builds:
   - table: ci_runner_machines
     column: runner_machine_id
     on_delete: async_delete
-  - table: projects
-    column: project_id
-    on_delete: async_delete
 p_ci_stages:
   - table: projects
     column: project_id
@@ -551,14 +548,7 @@ user_details:
 virtual_registries_packages_maven_cached_responses:
   - table: virtual_registries_packages_maven_upstreams
     column: upstream_id
-    on_delete: update_column_to
-    target_column: status
-    target_value: 2
-  - table: namespaces
-    column: group_id
-    on_delete: update_column_to
-    target_column: status
-    target_value: 2
+    on_delete: async_nullify
 vulnerabilities:
   - table: users
     column: dismissed_by_id
@@ -659,6 +649,10 @@ vulnerability_merge_request_links:
 vulnerability_namespace_historical_statistics:
   - table: namespaces
     column: namespace_id
+    on_delete: async_delete
+vulnerability_occurrence_pipelines:
+  - table: ci_pipelines
+    column: pipeline_id
     on_delete: async_delete
 vulnerability_occurrences:
   - table: ci_pipelines

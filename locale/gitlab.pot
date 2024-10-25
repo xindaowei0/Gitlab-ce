@@ -3840,9 +3840,6 @@ msgstr ""
 msgid "AdminSelfHostedModels|API token (if needed)"
 msgstr ""
 
-msgid "AdminSelfHostedModels|Accept GitLab Testing Agreement"
-msgstr ""
-
 msgid "AdminSelfHostedModels|Add a new AI model that can be used for GitLab Duo features."
 msgstr ""
 
@@ -3870,10 +3867,13 @@ msgstr ""
 msgid "AdminSelfHostedModels|An error occurred while updating the sefl-hosted model, please try again."
 msgstr ""
 
+msgid "AdminSelfHostedModels|By enabling self-hosted models, you accept the %{link_start}GitLab Testing Agreement%{link_end}."
+msgstr ""
+
 msgid "AdminSelfHostedModels|Configure AI Features"
 msgstr ""
 
-msgid "AdminSelfHostedModels|Configure GitLab Duo by adding and managing your own %{self_hosted_models_link_start}self-hosted models%{self_hosted_models_link_end}. To get started, you must first accept the %{gitlab_testing_agreement_link_start}GitLab Testing Agreement%{gitlab_testing_agreement_link_end}."
+msgid "AdminSelfHostedModels|Configure GitLab Duo by adding and managing your own self-hosted models."
 msgstr ""
 
 msgid "AdminSelfHostedModels|Create model"
@@ -3895,6 +3895,9 @@ msgid "AdminSelfHostedModels|Edit self-hosted model"
 msgstr ""
 
 msgid "AdminSelfHostedModels|Edit the AI model that can be used for GitLab Duo features."
+msgstr ""
+
+msgid "AdminSelfHostedModels|Enable self-hosted models"
 msgstr ""
 
 msgid "AdminSelfHostedModels|Endpoint"
@@ -4725,9 +4728,6 @@ msgstr ""
 msgid "AdminUsers|Role Promotions"
 msgstr ""
 
-msgid "AdminUsers|Role promotions"
-msgstr ""
-
 msgid "AdminUsers|Search by name, email, or username"
 msgstr ""
 
@@ -4819,9 +4819,6 @@ msgid "AdminUsers|Users can still be invited to your instance and/or add themsel
 msgstr ""
 
 msgid "AdminUsers|Validate user account"
-msgstr ""
-
-msgid "AdminUsers|View"
 msgstr ""
 
 msgid "AdminUsers|View pending member requests"
@@ -22908,9 +22905,6 @@ msgstr ""
 msgid "Failed to create branch target"
 msgstr ""
 
-msgid "Failed to create compliance requirement"
-msgstr ""
-
 msgid "Failed to create framework"
 msgstr ""
 
@@ -33189,9 +33183,6 @@ msgstr ""
 msgid "Maximum number of mirrors that can be synchronizing at the same time."
 msgstr ""
 
-msgid "Maximum number of possible retries for Elasticsearch search requests."
-msgstr ""
-
 msgid "Maximum number of projects."
 msgstr ""
 
@@ -34657,9 +34648,6 @@ msgstr ""
 msgid "MlExperimentTracking|-"
 msgstr ""
 
-msgid "MlExperimentTracking|Are you sure you would like to delete this model?"
-msgstr ""
-
 msgid "MlExperimentTracking|Artifacts"
 msgstr ""
 
@@ -34696,7 +34684,7 @@ msgstr ""
 msgid "MlExperimentTracking|Deleting this experiment will also delete its candidates and their associated metadata."
 msgstr ""
 
-msgid "MlExperimentTracking|Deleting this model also deletes all its versions, including any imported or uploaded artifacts, and their associated settings."
+msgid "MlExperimentTracking|Deleting this model will delete the associated model versions, candidates and artifacts."
 msgstr ""
 
 msgid "MlExperimentTracking|Details"
@@ -34778,7 +34766,7 @@ msgstr ""
 msgid "MlModelRegistry|An error has occurred when saving the model."
 msgstr ""
 
-msgid "MlModelRegistry|Are you sure you want to delete this model version?"
+msgid "MlModelRegistry|Are you sure you want to delete model version %{versionName}?"
 msgstr ""
 
 msgid "MlModelRegistry|Artifact file creation failed"
@@ -34847,16 +34835,10 @@ msgstr ""
 msgid "MlModelRegistry|Delete model version?"
 msgstr ""
 
-msgid "MlModelRegistry|Delete version"
-msgstr ""
-
-msgid "MlModelRegistry|Delete version %{versionName}"
+msgid "MlModelRegistry|Delete model?"
 msgstr ""
 
 msgid "MlModelRegistry|Deleting this model version will delete the associated artifacts."
-msgstr ""
-
-msgid "MlModelRegistry|Deleting this version also deletes all of its imported or uploaded artifacts and its settings."
 msgstr ""
 
 msgid "MlModelRegistry|Description"
@@ -34959,9 +34941,6 @@ msgid "MlModelRegistry|Metadata"
 msgstr ""
 
 msgid "MlModelRegistry|Model card"
-msgstr ""
-
-msgid "MlModelRegistry|Model created %{timeAgo} by %{author}"
 msgstr ""
 
 msgid "MlModelRegistry|Model deleted successfully"
@@ -35107,19 +35086,10 @@ msgstr ""
 msgid "Model version not found"
 msgstr ""
 
-msgid "ModelRegistry|Created"
-msgstr ""
-
-msgid "ModelRegistry|Created by"
-msgstr ""
-
 msgid "ModelRegistry|Model registry"
 msgstr ""
 
 msgid "ModelRegistry|New model"
-msgstr ""
-
-msgid "ModelRegistry|Version"
 msgstr ""
 
 msgid "Modified"
@@ -36556,9 +36526,6 @@ msgstr ""
 msgid "Note parameters are invalid: %{errors}"
 msgstr ""
 
-msgid "Note:"
-msgstr ""
-
 msgid "Note: As an administrator you may like to configure %{github_integration_link}, which will allow login via GitHub and allow importing repositories without generating a personal access token."
 msgstr ""
 
@@ -36614,9 +36581,6 @@ msgid "Notes|This comment has changed since you started editing, please review t
 msgstr ""
 
 msgid "Notes|This internal note will always remain confidential"
-msgstr ""
-
-msgid "Notes|Uploaded files will be accessible to anyone with the file URL. Use caution when sharing file URLs."
 msgstr ""
 
 msgid "Notes|You're only seeing %{boldStart}other activity%{boldEnd} in the feed. To add a comment, switch to one of the following options."
@@ -38691,6 +38655,9 @@ msgstr ""
 msgid "Package type must be Terraform Module"
 msgstr ""
 
+msgid "PackageRegistry|%{count} packages were not published to the registry. Remove these packages and try again."
+msgstr ""
+
 msgid "PackageRegistry|%{linkStart}Wildcards%{linkEnd} such as `my-package-*` are supported."
 msgstr ""
 
@@ -38902,9 +38869,6 @@ msgid "PackageRegistry|Failed to load the package data"
 msgstr ""
 
 msgid "PackageRegistry|Failed to load version data"
-msgstr ""
-
-msgid "PackageRegistry|Failed to publish %{count} packages. Delete these packages and try again."
 msgstr ""
 
 msgid "PackageRegistry|For more information on Composer packages in GitLab, %{linkStart}see the documentation.%{linkEnd}"
@@ -39218,7 +39182,7 @@ msgstr ""
 msgid "PackageRegistry|There was an error publishing %{count} packages"
 msgstr ""
 
-msgid "PackageRegistry|There was an error publishing %{packageName}"
+msgid "PackageRegistry|There was an error publishing a %{packageName} package"
 msgstr ""
 
 msgid "PackageRegistry|This NuGet package has no dependencies."
@@ -42410,7 +42374,7 @@ msgstr ""
 msgid "Profiles|You must transfer ownership or delete groups you are an owner of before you can delete your account"
 msgstr ""
 
-msgid "Profiles|You must transfer ownership or delete these groups before you can delete your account."
+msgid "Profiles|You must transfer ownership or delete these before you can delete your account."
 msgstr ""
 
 msgid "Profiles|Your Discord user ID."
@@ -42419,7 +42383,7 @@ msgstr ""
 msgid "Profiles|Your LinkedIn profile name from linkedin.com/in/profilename"
 msgstr ""
 
-msgid "Profiles|Your account is currently an owner in these groups:"
+msgid "Profiles|Your account is currently the sole owner in the following:"
 msgstr ""
 
 msgid "Profiles|Your email address was automatically set based on your %{provider_label} account"
@@ -44394,6 +44358,9 @@ msgid "ProtectedEnvironments|Add approval rules"
 msgstr ""
 
 msgid "ProtectedEnvironments|Add deployment rules"
+msgstr ""
+
+msgid "ProtectedEnvironments|Allowed to approve"
 msgstr ""
 
 msgid "ProtectedEnvironments|Allowed to deploy"
@@ -46450,9 +46417,6 @@ msgstr ""
 msgid "Retry migration"
 msgstr ""
 
-msgid "Retry on failure"
-msgstr ""
-
 msgid "Retry verification"
 msgstr ""
 
@@ -46715,12 +46679,6 @@ msgstr ""
 msgid "Runners|1. Environment"
 msgstr ""
 
-msgid "Runners|1.2 Node Pools"
-msgstr ""
-
-msgid "Runners|1.2 Set up the Node pools for your Kubernetes cluster."
-msgstr ""
-
 msgid "Runners|2. Install and register GitLab Runner"
 msgstr ""
 
@@ -46752,9 +46710,6 @@ msgid "Runners|Active"
 msgstr ""
 
 msgid "Runners|Active runners"
-msgstr ""
-
-msgid "Runners|Add Node Pool"
 msgstr ""
 
 msgid "Runners|Add notes such as the runner owner or what it should be used for."
@@ -47041,18 +46996,6 @@ msgstr ""
 msgid "Runners|Idle"
 msgstr ""
 
-msgid "Runners|Image Type"
-msgstr ""
-
-msgid "Runners|Image Type help"
-msgstr ""
-
-msgid "Runners|Image Type is required."
-msgstr ""
-
-msgid "Runners|Image Type must have the right format."
-msgstr ""
-
 msgid "Runners|In GitLab Runner 15.6, the use of registration tokens and runner parameters in the 'register' command was deprecated. They have been replaced by authentication tokens. %{linkStart}How does this impact my current registration workflow?%{linkEnd}"
 msgstr ""
 
@@ -47209,39 +47152,6 @@ msgstr ""
 msgid "Runners|No, keep instance runners enabled"
 msgstr ""
 
-msgid "Runners|Node count"
-msgstr ""
-
-msgid "Runners|Node count help"
-msgstr ""
-
-msgid "Runners|Node count is required."
-msgstr ""
-
-msgid "Runners|Node count must have the right format."
-msgstr ""
-
-msgid "Runners|Node pool label key"
-msgstr ""
-
-msgid "Runners|Node pool label value"
-msgstr ""
-
-msgid "Runners|Node pool labels"
-msgstr ""
-
-msgid "Runners|Node pool name"
-msgstr ""
-
-msgid "Runners|Node pool name help"
-msgstr ""
-
-msgid "Runners|Node pool name is required."
-msgstr ""
-
-msgid "Runners|Node pool name must have the right format."
-msgstr ""
-
 msgid "Runners|Not accepting jobs"
 msgstr ""
 
@@ -47284,9 +47194,6 @@ msgid "Runners|Permanently delete runner"
 msgid_plural "Runners|Permanently delete %d runners"
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "Runners|Plan the node count size to ensure you can accomodate your workload"
-msgstr ""
 
 msgid "Runners|Platform"
 msgstr ""
@@ -47355,15 +47262,6 @@ msgid "Runners|Registration token"
 msgstr ""
 
 msgid "Runners|Registration token copied!"
-msgstr ""
-
-msgid "Runners|Remove Node Pool"
-msgstr ""
-
-msgid "Runners|Remove Node pool"
-msgstr ""
-
-msgid "Runners|Remove Node pool label"
 msgstr ""
 
 msgid "Runners|Reset token"
@@ -47522,9 +47420,6 @@ msgstr ""
 msgid "Runners|Something went wrong while fetching the tags suggestions"
 msgstr ""
 
-msgid "Runners|Specific Image for the Nodes in the Node Pool to use"
-msgstr ""
-
 msgid "Runners|Specific geographical location where you can run your resources."
 msgstr ""
 
@@ -47571,9 +47466,6 @@ msgid "Runners|The ID of the machine hosting the runner."
 msgstr ""
 
 msgid "Runners|The deployment name is invalid"
-msgstr ""
-
-msgid "Runners|The name of node pool"
 msgstr ""
 
 msgid "Runners|The project, group or instance where the runner was registered. Instance runners are always owned by Administrator."
@@ -49727,16 +49619,10 @@ msgstr ""
 msgid "SecurityOrchestration|New merge request approval policy"
 msgstr ""
 
-msgid "SecurityOrchestration|New pipeline execution policy"
-msgstr ""
-
 msgid "SecurityOrchestration|New policy"
 msgstr ""
 
 msgid "SecurityOrchestration|New scan execution policy"
-msgstr ""
-
-msgid "SecurityOrchestration|New vulnerability management policy"
 msgstr ""
 
 msgid "SecurityOrchestration|No actions defined - policy will not run."
@@ -49829,9 +49715,6 @@ msgid "SecurityOrchestration|Policy editor"
 msgstr ""
 
 msgid "SecurityOrchestration|Policy exceeds the maximum of %{limit} actions"
-msgstr ""
-
-msgid "SecurityOrchestration|Policy has reached the maximum of %{actionsCount} %{actions}"
 msgstr ""
 
 msgid "SecurityOrchestration|Policy is invalid"
@@ -56337,9 +56220,6 @@ msgstr ""
 msgid "This merge request is from an internal project to a public project."
 msgstr ""
 
-msgid "This merge request is hidden because its author has been banned."
-msgstr ""
-
 msgid "This merge request was merged. To apply this suggestion, edit this file directly."
 msgstr ""
 
@@ -57043,9 +56923,6 @@ msgid "To continue, you need to select the link in the confirmation email we sen
 msgstr ""
 
 msgid "To define internal users, first enable new users set to external"
-msgstr ""
-
-msgid "To disable the setting, set this value to 0."
 msgstr ""
 
 msgid "To edit the pipeline configuration, you must go to the project or external site that hosts the file."
@@ -58091,13 +57968,10 @@ msgstr ""
 msgid "TrialWidget|Your trial of Ultimate with GitLab Duo Enterprise has ended"
 msgstr ""
 
-msgid "Trials|Create a new group and start your trial of Ultimate with GitLab Duo Enterprise."
-msgstr ""
-
 msgid "Trials|Create a new group to start your GitLab Ultimate trial."
 msgstr ""
 
-msgid "Trials|You can apply your trial of Ultimate with GitLab Duo Enterprise to a group."
+msgid "Trials|You can apply your Ultimate and GitLab Duo Enterprise trial to a group."
 msgstr ""
 
 msgid "Trials|You can apply your trial to a new group or an existing group."
@@ -58109,10 +57983,7 @@ msgstr ""
 msgid "Trial|Allowed characters: +, 0-9, -, and spaces."
 msgstr ""
 
-msgid "Trial|Apply your trial to a new group"
-msgstr ""
-
-msgid "Trial|Apply your trial to a new or existing group"
+msgid "Trial|Apply your combined trial to an existing group"
 msgstr ""
 
 msgid "Trial|By clicking \"%{buttonText}\" you accept the %{gitlabSubscriptionAgreement} and acknowledge the %{privacyStatement} and %{cookiePolicy}"
@@ -61814,7 +61685,7 @@ msgstr ""
 msgid "When enabled, job logs are collected by Datadog and displayed along with pipeline execution traces."
 msgstr ""
 
-msgid "When left blank, default value of {max_personal_access_token_lifetime_in_days} is applied. When set, value must be {max_personal_access_token_lifetime_in_days} or less. When changed, existing access tokens with an expiration date beyond the maximum allowable lifetime are revoked."
+msgid "When left blank, default value of 365 is applied. When set, value must be 365 or less. When changed, existing access tokens with an expiration date beyond the maximum allowable lifetime are revoked."
 msgstr ""
 
 msgid "When merge requests and commits in the default branch close, any issues they reference also close."
@@ -64291,11 +64162,6 @@ msgstr[1] ""
 
 msgid "access:"
 msgstr ""
-
-msgid "action"
-msgid_plural "actions"
-msgstr[0] ""
-msgstr[1] ""
 
 msgid "active project"
 msgstr ""

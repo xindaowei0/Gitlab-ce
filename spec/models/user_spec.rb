@@ -4866,41 +4866,42 @@ RSpec.describe User, feature_category: :user_profile do
   end
 
   describe '#solo_owned_organizations' do
-    let_it_be(:user) { create(:user) }
+    let_it_be_with_refind(:user) { create(:user) }
 
-    subject { user.solo_owned_organizations }
+    subject(:solo_owned_organizations) { user.solo_owned_organizations }
 
     context 'no owned organizations' do
       it { is_expected.to be_empty }
     end
 
     context 'has owned organizations' do
-      let_it_be(:solo_owned_organizations) { create_list(:organization_owner, 2, user: user).map(&:organization) }
-      let_it_be(:multi_owned_organization) do
-        create(:organization, organization_users: [
-          create(:organization_owner, user: user),
-          create(:organization_owner, user: create(:user))
-        ])
+      let(:organization) { create(:organization) }
+
+      before do
+        organization.add_owner(user)
       end
 
-      it 'returns solo-owned organizations' do
-        is_expected.to match_array(solo_owned_organizations)
+      context 'not solo owner' do
+        let_it_be(:user2) { create(:user) }
+
+        before do
+          organization.add_owner(user2)
+        end
+
+        it { is_expected.to be_empty }
       end
 
-      it 'does not return multi owned organizations' do
-        is_expected.not_to include(multi_owned_organization)
-      end
-    end
-
-    context 'solo owner with other members' do
-      let_it_be(:organization) do
-        create(:organization, organization_users: [
-          create(:organization_owner, user: user),
-          create(:organization_user, user: create(:user))
-        ])
+      context 'solo owner' do
+        it { is_expected.to include(organization) }
       end
 
-      it { is_expected.to include(organization) }
+      context 'solo owner with other members' do
+        before do
+          create(:organization_user, organization: organization)
+        end
+
+        it { is_expected.to include(organization) }
+      end
     end
   end
 
@@ -4952,6 +4953,17 @@ RSpec.describe User, feature_category: :user_profile do
 
     it { is_expected.to contain_exactly private_group, child_group, project_group, project_group_parent }
 
+    context 'when fix_user_authorized_groups is disabled' do
+      before do
+        stub_feature_flags(fix_user_authorized_groups: false)
+      end
+
+      it 'omits ancestor groups of projects' do
+        is_expected.to include project_group
+        is_expected.not_to include project_group_parent
+      end
+    end
+
     context 'with shared memberships' do
       let_it_be(:shared_group) { create(:group) }
       let_it_be(:shared_group_descendant) { create(:group, parent: shared_group) }
@@ -4966,6 +4978,17 @@ RSpec.describe User, feature_category: :user_profile do
 
       it { is_expected.to include shared_group, shared_group_descendant }
       it { is_expected.not_to include other_group, shared_with_project_group }
+
+      context 'when fix_user_authorized_groups is disabled' do
+        before do
+          stub_feature_flags(fix_user_authorized_groups: false)
+        end
+
+        it 'omits subgroups of shared groups' do
+          is_expected.to include shared_group
+          is_expected.not_to include shared_group_descendant
+        end
+      end
     end
 
     context 'when a new column is added to namespaces table' do
@@ -8813,19 +8836,12 @@ RSpec.describe User, feature_category: :user_profile do
 
   context 'normalized email reuse check' do
     let(:error_message) { 'Email is not allowed. Please enter a different email address and try again.' }
-    let(:new_user) { build(:user, email: tumbled_email) }
 
-    subject(:validate) { new_user.validate }
+    subject(:new_user) { build(:user, email: tumbled_email).tap(&:valid?) }
 
-    shared_examples 'adds a validation error' do |reason|
+    shared_examples 'adds a validation error' do
       specify do
-        expect(::Gitlab::AppLogger).to receive(:info).with(
-          message: 'Email failed validation check',
-          reason: reason,
-          username: new_user.username
-        )
-
-        validate
+        subject
 
         expect(new_user.errors.full_messages).to include(error_message)
       end
@@ -8841,7 +8857,7 @@ RSpec.describe User, feature_category: :user_profile do
           create(:user, email: tumbled_email.split('@').join('1@'))
         end
 
-        it_behaves_like 'adds a validation error', 'Detumbled email has reached the reuse limit'
+        it_behaves_like 'adds a validation error'
 
         it 'performs the normalized email limit check' do
           expect(Email).to receive(:users_by_detumbled_email_count).and_call_original
@@ -8857,16 +8873,12 @@ RSpec.describe User, feature_category: :user_profile do
         end
 
         it 'does not add an error' do
-          validate
-
           expect(new_user.errors).to be_empty
         end
       end
 
       context 'when the normalized email limit has not been reached' do
         it 'does not add an error' do
-          validate
-
           expect(new_user.errors).to be_empty
         end
       end
@@ -8885,7 +8897,7 @@ RSpec.describe User, feature_category: :user_profile do
     end
 
     context 'when email has other validation errors' do
-      subject { build(:user, email: 'invalid-email').tap(&:valid?) }
+      subject(:new_user) { build(:user, email: 'invalid-email').tap(&:valid?) }
 
       it 'does not perform the normalized email checks' do
         expect(::Users::BannedUser).not_to receive(:by_detumbled_email)
@@ -8915,7 +8927,7 @@ RSpec.describe User, feature_category: :user_profile do
           create(:user, :banned, email: normalized_email)
         end
 
-        it_behaves_like 'adds a validation error', 'Detumbled email is associated with a banned user'
+        it_behaves_like 'adds a validation error'
 
         it 'performs the banned user check' do
           expect(::Users::BannedUser).to receive(:by_detumbled_email).and_call_original
@@ -8933,8 +8945,6 @@ RSpec.describe User, feature_category: :user_profile do
           let(:tumbled_email) { 'unique+tumbled@email.com' }
 
           it 'does not add an error' do
-            validate
-
             expect(new_user.errors).to be_empty
           end
         end
@@ -8962,9 +8972,6 @@ RSpec.describe User, feature_category: :user_profile do
 
         it 'performs the check and does not add an error' do
           expect(::Users::BannedUser).to receive(:by_detumbled_email).and_call_original
-
-          validate
-
           expect(new_user.errors).to be_empty
         end
 
