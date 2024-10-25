@@ -6,4 +6,4 @@ rollout_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/479799
 milestone: '17.4'
 group: group::custom models
 type: experiment
-default_enabled: false
+default_enabled: true
