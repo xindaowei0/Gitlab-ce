@@ -9,11 +9,13 @@ RSpec.describe Gitlab::BackgroundMigration::BatchedMigrationJob, feature_categor
     it 'defines generic instance with only some of the attributes set' do
       generic_instance = described_class.generic_instance(
         batch_table: 'projects', batch_column: 'id',
+        parent_table_primary_key: 'group_id',
         job_arguments: %w[x y], connection: connection
       )
 
       expect(generic_instance.send(:batch_table)).to eq('projects')
       expect(generic_instance.send(:batch_column)).to eq('id')
+      expect(generic_instance.send(:parent_table_primary_key)).to eq('group_id')
       expect(generic_instance.instance_variable_get(:@job_arguments)).to eq(%w[x y])
       expect(generic_instance.send(:connection)).to eq(connection)
 

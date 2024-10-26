@@ -21,6 +21,7 @@ RSpec.shared_examples 'desired sharding key backfill job' do
       start_id: starting_id,
       end_id: end_id,
       batch_table: batch_table,
+      parent_table_primary_key: parent_table_primary_key,
       batch_column: batch_column,
       sub_batch_size: 10,
       pause_ms: 2,

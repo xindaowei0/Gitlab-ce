@@ -16,9 +16,10 @@ module Gitlab
       DEFAULT_FEATURE_CATEGORY = :database
 
       class << self
-        def generic_instance(batch_table:, batch_column:, connection:, job_arguments: [])
+        def generic_instance(batch_table:, batch_column:, connection:, parent_table_primary_key:, job_arguments: [])
           new(
             batch_table: batch_table, batch_column: batch_column,
+            parent_table_primary_key: parent_table_primary_key,
             job_arguments: job_arguments, connection: connection,
             start_id: 0, end_id: 0, sub_batch_size: 0, pause_ms: 0
           )
@@ -62,14 +63,15 @@ module Gitlab
       end
 
       def initialize(
-        start_id:, end_id:, batch_table:, batch_column:, sub_batch_size:, pause_ms:, connection:, job_arguments: [],
-        sub_batch_exception: nil
+        start_id:, end_id:, batch_table:, batch_column:, sub_batch_size:, pause_ms:,
+        connection:, job_arguments: [], sub_batch_exception: nil, parent_table_primary_key: nil
       )
 
         @start_id = start_id
         @end_id = end_id
         @batch_table = batch_table
         @batch_column = batch_column
+        @parent_table_primary_key = parent_table_primary_key
         @sub_batch_size = sub_batch_size
         @pause_ms = pause_ms
         @job_arguments = job_arguments
@@ -92,7 +94,7 @@ module Gitlab
       private
 
       attr_reader :start_id, :end_id, :batch_table, :batch_column, :sub_batch_size,
-        :pause_ms, :connection, :sub_batch_exception
+        :pause_ms, :connection, :sub_batch_exception, :parent_table_primary_key
 
       def each_sub_batch(batching_arguments: {}, batching_scope: nil)
         all_batching_arguments = { column: batch_column, of: sub_batch_size }.merge(batching_arguments)
