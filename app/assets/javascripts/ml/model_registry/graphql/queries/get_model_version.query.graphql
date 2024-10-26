@@ -4,13 +4,6 @@ query getModelVersion($modelId: MlModelID!, $modelVersionId: MlModelVersionID!) 
     name
     version(modelVersionId: $modelVersionId) {
       id
-      createdAt
-      author {
-        id
-        name
-        avatarUrl
-        webUrl
-      }
       version
       packageId
       description

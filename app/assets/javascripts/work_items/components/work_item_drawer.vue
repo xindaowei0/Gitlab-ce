@@ -108,7 +108,7 @@ export default {
       const regex = new RegExp(`groups\/${escapedFullPath}\/-\/(work_items|epics)\/\\d+`);
       const isWorkItemPath = regex.test(workItem.webUrl);
 
-      if (this.$router && (isWorkItemPath || this.issueAsWorkItem)) {
+      if (isWorkItemPath || this.issueAsWorkItem) {
         this.$router.push({
           name: 'workItem',
           params: {
@@ -169,8 +169,6 @@ export default {
     '.pika-single',
     '.atwho-container',
     '.tippy-content .gl-new-dropdown-panel',
-    '#blocked-by-issues-modal',
-    '#open-children-warning-modal',
   ],
 };
 </script>
