@@ -985,7 +985,6 @@ lib/gitlab/checks/**
 /doc/solutions/integrations/index.md @jfullam @brianwald @Darwinjs
 /doc/solutions/integrations/servicenow.md @ashrafkhamis
 /doc/subscriptions/ @fneill
-/doc/subscriptions/gitlab_com/ @lyspin
 /doc/subscriptions/gitlab_dedicated/ @lyspin
 /doc/topics/ @msedlakjakubowski
 /doc/topics/autodevops/ @phillipwells
@@ -1047,7 +1046,6 @@ lib/gitlab/checks/**
 /doc/user/get_started/get_started_projects.md @lciutacu
 /doc/user/gitlab_duo/ @sselhorn @jglassman1 @fneill
 /doc/user/gitlab_duo_chat/ @sselhorn @jglassman1 @fneill
-/doc/user/glql/ @msedlakjakubowski
 /doc/user/group/access_and_permissions.md @lciutacu
 /doc/user/group/clusters/ @phillipwells
 /doc/user/group/compliance_frameworks.md @eread
@@ -1169,9 +1167,9 @@ lib/gitlab/checks/**
 /doc/user/ssh.md @jglassman1
 /doc/user/ssh_troubleshooting.md @jglassman1
 /doc/user/storage_management_automation.md @fneill
-/doc/user/storage_usage_quotas.md @fneill
 /doc/user/tasks.md @msedlakjakubowski
 /doc/user/todos.md @sselhorn
+/doc/user/storage_usage_quotas.md @fneill
 /doc/user/workspace/ @ashrafkhamis
 # End rake-managed-docs-block
 
@@ -1319,6 +1317,7 @@ lib/gitlab/checks/**
 /app/views/shared/access_tokens/
 /app/views/shared/members/_two_factor_auth_badge.html.haml
 /app/views/shared/tokens/
+/app/workers/authorized_keys_worker.rb
 /app/workers/authorized_project_update/
 /app/workers/authorized_projects_worker.rb
 /app/workers/personal_access_tokens/
@@ -1631,13 +1630,6 @@ ee/lib/gitlab/llm/chain/agents/single_action_executor.rb
 ee/lib/gitlab/llm/chain/streamed_zero_shot_answer.rb
 ee/lib/gitlab/llm/completions/chat.rb
 
-[Code Suggestions] @code-creation-team/backend-engineers
-ee/lib/api/code_suggestions.rb
-ee/lib/code_suggestions/
-ee/lib/ai/context/dependencies/
-ee/app/services/ai/repository_xray/
-ee/app/workers/ai/repository_xray/
-
 # Fulfillment::Utilization
 ^[Usage Quotas] @gitlab-org/fulfillment/utilization/fe
 /**/javascripts/usage_quotas/
@@ -1743,12 +1735,10 @@ ee/app/workers/ai/repository_xray/
 [JH Technical Writer] @jihulab/maintainers/technical-writer
 /jh/doc/
 
-[Geo]
+^[Geo]
 /doc/**/geo/ @gitlab-org/geo-team/geo-backend
 /ee/**/geo/ @gitlab-org/geo-team/geo-backend
 /qa/**/geo/ @gitlab-org/geo-team/geo-backend
 geo_* @gitlab-org/geo-team/geo-backend
-
-^[Geo Frontend]
 app/assets/**/geo_* @zcuddy
 frontend/**/geo_* @zcuddy

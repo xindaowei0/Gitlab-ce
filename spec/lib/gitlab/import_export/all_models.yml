@@ -349,6 +349,7 @@ ci_pipelines:
 - parent_pipeline
 - downstream_bridges
 - job_artifacts
+- vulnerabilities_finding_pipelines
 - vulnerability_findings
 - pipeline_config
 - security_scans
@@ -882,7 +883,7 @@ project:
 - dora_performance_scores
 - xray_reports
 - member_approvals
-- zoekt_repositories
+- zoekt_repository
 - security_policy_management_project_linked_configurations
 - security_policy_project_linked_projects
 - security_policy_project_linked_namespaces

@@ -7,9 +7,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 # GitLab Duo Workflow
 
 DETAILS:
-**Tier:** Ultimate
 **Offering:** GitLab.com
 **Status:** Experiment
+**Tier:** Ultimate
 
 > - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/14153) in GitLab 17.4 [with a flag](../../administration/feature_flags.md) named `duo_workflow`. Enabled for GitLab team members only. This feature is an [experiment](../../policy/experiment-beta-support.md).
 
@@ -39,7 +39,7 @@ These are examples of known GitLab Duo Workflow that have successfully executed,
 Before you can use GitLab Duo Workflow in VS Code:
 
 1. Install the [GitLab Workflow extension for VS Code](https://marketplace.visualstudio.com/items?itemName=GitLab.gitlab-workflow).
-   Minimum version 5.16.0.
+   Minimum version 5.8.0.
 1. In VS Code, [set the Docker socket file path](#install-docker-and-set-the-socket-file-path).
 
 ### Install Docker and set the socket file path
@@ -101,6 +101,32 @@ To use GitLab Duo Workflow:
    - Merge request ID: In GitLab, the ID is in the merge request URL.
    - Project ID: In GitLab, the ID is on the project overview page. In the upper-right corner, select the vertical ellipsis (**{ellipsis_v}**) to view it.
 
+## Use cURL to run GitLab Duo Workflow against a CI/CD pipeline
+
+Instead of running GitLab Workflow in VS Code, you can use a cURL command. See
+[the handbook](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/duo_workflow/#with-remote-ci-pipeline-execution) for details.
+
+1. Create a personal access token with the `api` scope, or create an OAuth access token with the `ai_workflows` scope.
+1. Start GitLab Workflow in a CI/CD pipeline by using the following cURL request.
+
+   ```shell
+   curl POST --verbose \
+      --header "Authorization: Bearer $YOUR_GITLAB_PAT" \
+      --header "Content-Type: application/json" \
+      --data '{
+         "project_id": "$PROJECT_ID_FOR_RUNNING_WORKFLOW_AGAINST",
+         "start_workflow": true,
+         "goal": "Fix the pipeline for merge request X in project Y."
+      }' \
+      --location 'https://gitlab.com/api/v4/ai/duo_workflows/workflows'
+    ```
+
+The response should be the pipeline ID. To view the pipeline execution, go to:
+
+```http
+https://gitlab.com/$namespace/$project/-/pipelines/$pipeline_id
+```
+
 ## The context Duo Workflow is aware of
 
 GitLab Duo Workflow is aware of the context you're working in, specifically:
@@ -126,7 +152,6 @@ Duo Workflow has the following limitations:
 
 If you encounter issues:
 
-1. Ensure that you have the latest version of the GitLab Workflow extension.
 1. Check that your open project in VS Code corresponds to the GitLab project you want to interact with.
 1. Ensure that you've checked out the branch as well.
 1. Check your Docker and Docker socket configuration:

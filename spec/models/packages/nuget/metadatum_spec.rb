@@ -6,11 +6,31 @@ RSpec.describe Packages::Nuget::Metadatum, type: :model, feature_category: :pack
   it { is_expected.to be_a Packages::Nuget::VersionNormalizable }
 
   describe 'relationships' do
-    it { is_expected.to belong_to(:package).inverse_of(:nuget_metadatum) }
+    it { is_expected.to belong_to(:package).class_name('Packages::Nuget::Package').inverse_of(:nuget_metadatum) }
+
+    # TODO: Remove with the rollout of the FF nuget_extract_nuget_package_model
+    # https://gitlab.com/gitlab-org/gitlab/-/issues/499602
+    it do
+      is_expected.to belong_to(:legacy_package).conditions(package_type: :nuget).class_name('Packages::Package')
+        .inverse_of(:nuget_metadatum).with_foreign_key(:package_id)
+    end
   end
 
   describe 'validations' do
     it { is_expected.to validate_presence_of(:package) }
+
+    # TODO: Remove with the rollout of the FF nuget_extract_nuget_package_model
+    # https://gitlab.com/gitlab-org/gitlab/-/issues/499602
+    it { is_expected.not_to validate_presence_of(:legacy_package) }
+
+    context 'when nuget_extract_nuget_package_model is disabled' do
+      before do
+        stub_feature_flags(nuget_extract_nuget_package_model: false)
+      end
+
+      it { is_expected.to validate_presence_of(:legacy_package) }
+      it { is_expected.not_to validate_presence_of(:package) }
+    end
 
     it { is_expected.to validate_presence_of(:authors) }
     it { is_expected.to validate_length_of(:authors).is_at_most(described_class::MAX_AUTHORS_LENGTH) }
@@ -36,14 +56,33 @@ RSpec.describe Packages::Nuget::Metadatum, type: :model, feature_category: :pack
         it { is_expected.not_to allow_value('sandbox.com').for(url) }
       end
 
-      describe '#ensure_nuget_package_type' do
-        subject { build(:nuget_metadatum) }
+      describe '#ensure_nuget_package_type', :aggregate_failures do
+        subject(:nuget_metadatum) { build(:nuget_metadatum) }
 
-        it 'rejects if not linked to a nuget package' do
-          subject.package = build(:npm_package)
+        it 'builds a valid metadatum' do
+          expect { nuget_metadatum }.not_to raise_error
+          expect(nuget_metadatum).to be_valid
+        end
 
-          expect(subject).not_to be_valid
-          expect(subject.errors).to contain_exactly('Package type must be NuGet')
+        context 'with a different package type' do
+          let(:package) { build(:package) }
+
+          it 'raises the error' do
+            expect { build(:nuget_metadatum, package: package) }.to raise_error(ActiveRecord::AssociationTypeMismatch)
+          end
+
+          context 'when nuget_extract_nuget_package_model is disabled' do
+            before do
+              stub_feature_flags(nuget_extract_nuget_package_model: false)
+            end
+
+            it 'adds the validation error' do
+              nuget_metadatum = build(:nuget_metadatum, legacy_package: package, package: nil)
+
+              expect(nuget_metadatum).not_to be_valid
+              expect(nuget_metadatum.errors.to_a).to include('Package type must be NuGet')
+            end
+          end
         end
       end
     end

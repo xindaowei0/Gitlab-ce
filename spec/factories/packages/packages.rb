@@ -62,9 +62,7 @@ FactoryBot.define do
       end
     end
 
-    # TODO: Remove with the rollout of the FF terraform_extract_terraform_package_model
-    # https://gitlab.com/gitlab-org/gitlab/-/issues/490007
-    factory :terraform_module_package_legacy do
+    factory :terraform_module_package do
       sequence(:name) { |n| "module-#{n}/system" }
       version { '1.0.0' }
       package_type { :terraform_module }
@@ -89,7 +87,9 @@ FactoryBot.define do
       end
     end
 
-    factory :nuget_package do
+    # TODO: Remove with the rollout of the FF nuget_extract_nuget_package_model
+    # https://gitlab.com/gitlab-org/gitlab/-/issues/499602
+    factory :nuget_package_legacy do
       sequence(:name) { |n| "NugetPackage#{n}" }
       sequence(:version) { |n| "1.0.#{n}" }
       package_type { :nuget }

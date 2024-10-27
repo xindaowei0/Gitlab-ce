@@ -2,14 +2,26 @@
 
 class Packages::Nuget::Metadatum < ApplicationRecord
   include Packages::Nuget::VersionNormalizable
+  include Gitlab::Utils::StrongMemoize
 
   MAX_AUTHORS_LENGTH = 255
   MAX_DESCRIPTION_LENGTH = 4000
   MAX_URL_LENGTH = 255
 
-  belongs_to :package, -> { where(package_type: :nuget) }, inverse_of: :nuget_metadatum
+  belongs_to :package, class_name: 'Packages::Nuget::Package', inverse_of: :nuget_metadatum
 
-  validates :package, presence: true
+  # TODO: Remove with the rollout of the FF nuget_extract_nuget_package_model
+  # https://gitlab.com/gitlab-org/gitlab/-/issues/499602
+  belongs_to :legacy_package, -> {
+    where(package_type: :nuget)
+  }, inverse_of: :nuget_metadatum, class_name: 'Packages::Package', foreign_key: :package_id
+
+  validates :package, presence: true, if: -> { nuget_extract_nuget_package_model_enabled? }
+
+  # TODO: Remove with the rollout of the FF nuget_extract_nuget_package_model
+  # https://gitlab.com/gitlab-org/gitlab/-/issues/499602
+  validates :legacy_package, presence: true, unless: -> { nuget_extract_nuget_package_model_enabled? }
+
   validate :ensure_valid_urls
   with_options if: :url_validation_enabled?, public_url: { allow_blank: true } do
     validates :license_url
@@ -25,7 +37,7 @@ class Packages::Nuget::Metadatum < ApplicationRecord
   validates :description, presence: true, length: { maximum: MAX_DESCRIPTION_LENGTH }
   validates :normalized_version, presence: true
 
-  validate :ensure_nuget_package_type
+  validate :ensure_nuget_package_type, unless: -> { nuget_extract_nuget_package_model_enabled? }
 
   delegate :version, to: :package, prefix: true
 
@@ -38,7 +50,7 @@ class Packages::Nuget::Metadatum < ApplicationRecord
   end
 
   def ensure_nuget_package_type
-    return if package&.nuget?
+    return if legacy_package&.nuget?
 
     errors.add(:base, _('Package type must be NuGet'))
   end
@@ -52,4 +64,9 @@ class Packages::Nuget::Metadatum < ApplicationRecord
       errors.add(field, _('is an invalid URL')) unless Gitlab::UrlSanitizer.valid_web?(value)
     end
   end
+
+  def nuget_extract_nuget_package_model_enabled?
+    Feature.enabled?(:nuget_extract_nuget_package_model, Feature.current_request)
+  end
+  strong_memoize_attr :nuget_extract_nuget_package_model_enabled?
 end
