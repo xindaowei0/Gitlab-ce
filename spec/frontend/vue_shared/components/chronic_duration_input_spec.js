@@ -1,14 +1,12 @@
 import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
-import { GlFormInput } from '@gitlab/ui';
-import ChronicDurationInput from '~/admin/application_settings/runner_token_expiration/components/chronic_duration_input.vue';
+import ChronicDurationInput from '~/vue_shared/components/chronic_duration_input.vue';
 
 const MOCK_VALUE = 2 * 3600 + 20 * 60;
 
-describe('admin/application_settings/runner_token_expiration/components/chronic_duration_input', () => {
+describe('vue_shared/components/chronic_duration_input', () => {
   let wrapper;
   let textElement;
-  let textFormInput;
   let hiddenElement;
 
   afterEach(() => {
@@ -17,10 +15,8 @@ describe('admin/application_settings/runner_token_expiration/components/chronic_
   });
 
   const findComponents = () => {
-    textElement = wrapper.findComponent(GlFormInput).element;
+    textElement = wrapper.find('input[type=text]').element;
     hiddenElement = wrapper.find('input[type=hidden]').element;
-
-    textFormInput = wrapper.findComponent(GlFormInput);
   };
 
   const createComponent = (props = {}) => {
@@ -48,7 +44,8 @@ describe('admin/application_settings/runner_token_expiration/components/chronic_
     const createAndDispatch = async (initialValue, humanReadableInput) => {
       createComponent({ value: initialValue });
       await nextTick();
-      textFormInput.vm.$emit('input', humanReadableInput);
+      textElement.value = humanReadableInput;
+      textElement.dispatchEvent(new Event('input'));
     };
 
     describe('when starting with no value and receiving human-readable input', () => {
@@ -114,7 +111,8 @@ describe('admin/application_settings/runner_token_expiration/components/chronic_
       });
 
       it('emits valid with user input', async () => {
-        textFormInput.vm.$emit('input', '1m10s');
+        textElement.value = '1m10s';
+        textElement.dispatchEvent(new Event('input'));
         await nextTick();
 
         expect(wrapper.emitted('valid')).toEqual([
@@ -128,7 +126,8 @@ describe('admin/application_settings/runner_token_expiration/components/chronic_
         expect(hiddenElement.validity.customError).toBe(false);
         expect(hiddenElement.validationMessage).toBe('');
 
-        textFormInput.vm.$emit('input', '');
+        textElement.value = '';
+        textElement.dispatchEvent(new Event('input'));
         await nextTick();
 
         expect(wrapper.emitted('valid')).toEqual([
@@ -145,7 +144,8 @@ describe('admin/application_settings/runner_token_expiration/components/chronic_
       });
 
       it('emits invalid with user input', async () => {
-        textFormInput.vm.$emit('input', 'gobbledygook');
+        textElement.value = 'gobbledygook';
+        textElement.dispatchEvent(new Event('input'));
         await nextTick();
 
         expect(wrapper.emitted('valid')).toEqual([
@@ -203,7 +203,8 @@ describe('admin/application_settings/runner_token_expiration/components/chronic_
         });
 
         it('emits valid when input is integer', async () => {
-          textFormInput.vm.$emit('input', '2hr20min');
+          textElement.value = '2hr20min';
+          textElement.dispatchEvent(new Event('input'));
           await nextTick();
 
           expect(wrapper.emitted('change')).toEqual([[MOCK_VALUE]]);
@@ -220,7 +221,8 @@ describe('admin/application_settings/runner_token_expiration/components/chronic_
         });
 
         it('emits valid when input is decimal', async () => {
-          textFormInput.vm.$emit('input', '1.5s');
+          textElement.value = '1.5s';
+          textElement.dispatchEvent(new Event('input'));
           await nextTick();
 
           expect(wrapper.emitted('change')).toEqual([[1.5]]);
@@ -243,7 +245,8 @@ describe('admin/application_settings/runner_token_expiration/components/chronic_
         });
 
         it('emits valid when input is integer', async () => {
-          textFormInput.vm.$emit('input', '2hr20min');
+          textElement.value = '2hr20min';
+          textElement.dispatchEvent(new Event('input'));
           await nextTick();
 
           expect(wrapper.emitted('change')).toEqual([[MOCK_VALUE]]);
@@ -260,7 +263,8 @@ describe('admin/application_settings/runner_token_expiration/components/chronic_
         });
 
         it('emits invalid when input is decimal', async () => {
-          textFormInput.vm.$emit('input', '1.5s');
+          textElement.value = '1.5s';
+          textElement.dispatchEvent(new Event('input'));
           await nextTick();
 
           expect(wrapper.emitted('change')).toBeUndefined();
@@ -306,7 +310,8 @@ describe('admin/application_settings/runner_token_expiration/components/chronic_
       });
 
       it('passes updated prop via v-model', async () => {
-        textFormInput.vm.$emit('input', '2hr20min');
+        textElement.value = '2hr20min';
+        textElement.dispatchEvent(new Event('input'));
         await nextTick();
 
         expect(textElement.value).toBe('2hr20min');
@@ -316,7 +321,8 @@ describe('admin/application_settings/runner_token_expiration/components/chronic_
 
     describe('change', () => {
       it('passes user input to parent via v-model', async () => {
-        textFormInput.vm.$emit('input', '2hr20min');
+        textElement.value = '2hr20min';
+        textElement.dispatchEvent(new Event('input'));
         await nextTick();
 
         expect(wrapper.findComponent(ChronicDurationInput).props('value')).toBe(MOCK_VALUE);
@@ -363,7 +369,8 @@ describe('admin/application_settings/runner_token_expiration/components/chronic_
     });
 
     it('creates form data with user-specified value', async () => {
-      textFormInput.vm.$emit('input', '1m10s');
+      textElement.value = '1m10s';
+      textElement.dispatchEvent(new Event('input'));
       await nextTick();
 
       const formData = new FormData(wrapper.find('[data-testid=myForm]').element);

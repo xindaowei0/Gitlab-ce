@@ -49,10 +49,8 @@ export default {
     WorkItemRolledUpData,
   },
   inject: ['hasSubepicsFeature'],
-  provide() {
-    return {
-      [INJECTION_LINK_CHILD_PREVENT_ROUTER_NAVIGATION]: !this.isDrawer,
-    };
+  provide: {
+    [INJECTION_LINK_CHILD_PREVENT_ROUTER_NAVIGATION]: true,
   },
   props: {
     fullPath: {
@@ -101,11 +99,6 @@ export default {
       type: Array,
       required: false,
       default: () => [],
-    },
-    isDrawer: {
-      type: Boolean,
-      required: false,
-      default: false,
     },
   },
   data() {
