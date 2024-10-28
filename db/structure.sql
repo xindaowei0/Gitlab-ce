@@ -1949,6 +1949,17 @@ RETURN NEW;
 END
 $$;
 
+CREATE FUNCTION trigger_8fac4595c961() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+  NEW."mentioned_groups_ids_convert_to_bigint" := NEW."mentioned_groups_ids";
+  NEW."mentioned_projects_ids_convert_to_bigint" := NEW."mentioned_projects_ids";
+  NEW."mentioned_users_ids_convert_to_bigint" := NEW."mentioned_users_ids";
+  RETURN NEW;
+END;
+$$;
+
 CREATE FUNCTION trigger_8fbb044c64ad() RETURNS trigger
     LANGUAGE plpgsql
     AS $$
@@ -5772,7 +5783,10 @@ CREATE TABLE alert_management_alert_user_mentions (
     mentioned_users_ids bigint[],
     mentioned_projects_ids bigint[],
     mentioned_groups_ids bigint[],
-    project_id bigint
+    project_id bigint,
+    mentioned_groups_ids_convert_to_bigint bigint,
+    mentioned_projects_ids_convert_to_bigint bigint,
+    mentioned_users_ids_convert_to_bigint bigint
 );
 
 CREATE SEQUENCE alert_management_alert_user_mentions_id_seq
@@ -33924,6 +33938,8 @@ CREATE TRIGGER trigger_8d002f38bdef BEFORE INSERT OR UPDATE ON packages_debian_g
 CREATE TRIGGER trigger_8d17725116fe BEFORE INSERT OR UPDATE ON merge_request_reviewers FOR EACH ROW EXECUTE FUNCTION trigger_8d17725116fe();
 
 CREATE TRIGGER trigger_8e66b994e8f0 BEFORE INSERT OR UPDATE ON audit_events_streaming_event_type_filters FOR EACH ROW EXECUTE FUNCTION trigger_8e66b994e8f0();
+
+CREATE TRIGGER trigger_8fac4595c961 BEFORE INSERT OR UPDATE ON alert_management_alert_user_mentions FOR EACH ROW EXECUTE FUNCTION trigger_8fac4595c961();
 
 CREATE TRIGGER trigger_8fbb044c64ad BEFORE INSERT OR UPDATE ON design_management_designs FOR EACH ROW EXECUTE FUNCTION trigger_8fbb044c64ad();
 
