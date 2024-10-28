@@ -61154,6 +61154,9 @@ msgstr ""
 msgid "Vulnerability|Detection method"
 msgstr ""
 
+msgid "Vulnerability|EPSS: %{score}"
+msgstr ""
+
 msgid "Vulnerability|Enter the associated CVE or CWE entries for this vulnerability."
 msgstr ""
 
@@ -64533,6 +64536,9 @@ msgid "can not be true if shared runners are enabled"
 msgstr ""
 
 msgid "can only be changed by a group admin."
+msgstr ""
+
+msgid "can only have a maximum of %{limit} active custom fields."
 msgstr ""
 
 msgid "can only have one escalation policy"
