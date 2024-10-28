@@ -8,10 +8,8 @@ description: "Troubleshooting tips for common problems in Code Suggestions."
 # Troubleshooting Code Suggestions
 
 DETAILS:
-**Tier:** Premium with GitLab Duo Pro, Ultimate with GitLab Duo Pro or Enterprise - [Start a trial](https://about.gitlab.com/solutions/gitlab-duo-pro/sales/?type=free-trial)
+**Tier:** Premium with GitLab Duo Pro or Ultimate with [GitLab Duo Pro or Enterprise](https://about.gitlab.com/gitlab-duo/#pricing)
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
-
-> - GitLab Duo add-on required in GitLab 17.6 and later.
 
 When working with GitLab Duo Code Suggestions, you might encounter the following issues.
 
