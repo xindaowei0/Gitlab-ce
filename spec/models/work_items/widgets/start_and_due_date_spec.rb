@@ -55,7 +55,21 @@ RSpec.describe WorkItems::Widgets::StartAndDueDate, feature_category: :team_plan
         end
       end
 
-      context 'and work_item does have a dates_source' do
+      context 'and work_item does have an empty dates_source' do
+        before do
+          work_item.build_dates_source
+        end
+
+        describe '#start_date' do
+          specify { expect(widget.start_date).to eq(work_item.start_date) }
+        end
+
+        describe '#due_date' do
+          specify { expect(widget.due_date).to eq(work_item.due_date) }
+        end
+      end
+
+      context 'and work_item does have a non empty dates_source' do
         let!(:dates_source) do
           work_item.build_dates_source(
             start_date_fixed: work_item.start_date - 1.day,
