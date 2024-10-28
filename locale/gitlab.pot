@@ -49939,6 +49939,9 @@ msgstr ""
 msgid "SecurityOrchestration|Scope"
 msgstr ""
 
+msgid "SecurityOrchestration|Secure your groups and projects with policies"
+msgstr ""
+
 msgid "SecurityOrchestration|Security Approvals"
 msgstr ""
 
@@ -50008,9 +50011,6 @@ msgstr ""
 msgid "SecurityOrchestration|Something went wrong, unable to fetch policies"
 msgstr ""
 
-msgid "SecurityOrchestration|Sorry, your filter produced no results."
-msgstr ""
-
 msgid "SecurityOrchestration|Source"
 msgstr ""
 
@@ -50048,12 +50048,6 @@ msgid "SecurityOrchestration|There are no exception branches yet."
 msgstr ""
 
 msgid "SecurityOrchestration|There was a problem creating the new security policy"
-msgstr ""
-
-msgid "SecurityOrchestration|This %{namespaceType} does not contain any security policies."
-msgstr ""
-
-msgid "SecurityOrchestration|This %{namespaceType} is not linked to a security policy project"
 msgstr ""
 
 msgid "SecurityOrchestration|This applies to following compliance frameworks:"
@@ -50096,9 +50090,6 @@ msgid "SecurityOrchestration|This view only shows scan results for the agent %{a
 msgstr ""
 
 msgid "SecurityOrchestration|Timezone is invalid"
-msgstr ""
-
-msgid "SecurityOrchestration|To widen your search, change filters above or select a different security policy project."
 msgstr ""
 
 msgid "SecurityOrchestration|Turn off default mode to edit scope."
@@ -58680,9 +58671,6 @@ msgid "Unknown Error"
 msgstr ""
 
 msgid "Unknown data source: %{source}"
-msgstr ""
-
-msgid "Unknown encryption strategy: %{encrypted_strategy}!"
 msgstr ""
 
 msgid "Unknown format"
