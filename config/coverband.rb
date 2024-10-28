@@ -10,6 +10,6 @@ Coverband.configure do |config|
     config/application.rb config/boot.rb config/initializers/.* db/post_migrate/.*
     config/puma.rb bin/.* config/environments/.* db/migrate/.*]
 
-  config.verbose = false # this spams logfile a lot, set to true for debugging locally
+  config.verbose = true # this spams logfile a lot, set to true for debugging locally
   config.logger = Gitlab::AppLogger.primary_logger
 end

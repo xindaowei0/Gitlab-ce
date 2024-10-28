@@ -233,6 +233,7 @@ e2e:test-on-cng:
     PIPELINE_NAME: E2E CNG
     DYNAMIC_PIPELINE_YML: test-on-cng-pipeline.yml
     SKIP_MESSAGE: Skipping test-on-cng due to mr containing only quarantine changes!
+    COVERBAND_ENABLED: "true"
 
 e2e:code-suggestions-eval:
   extends:
