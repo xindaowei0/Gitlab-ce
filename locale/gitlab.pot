@@ -2056,9 +2056,6 @@ msgstr ""
 msgid "A maximum of %{limit} projects can be searched for at one time."
 msgstr ""
 
-msgid "A member of the abuse team will review your report as soon as possible."
-msgstr ""
-
 msgid "A new Auto DevOps pipeline has been created, go to the Pipelines page for details"
 msgstr ""
 
@@ -41198,7 +41195,7 @@ msgstr ""
 msgid "Please use an email address or domain you control."
 msgstr ""
 
-msgid "Please use this form to report to the administrator users who create spam issues, comments or behave inappropriately."
+msgid "Please use this form to report to the administrator users who create spam issues, comments or behave inappropriately. A member of the abuse team will review your report as soon as possible."
 msgstr ""
 
 msgid "Please wait a few moments while we load the file history for this line."
@@ -45848,9 +45845,6 @@ msgid "ReportAbuse|Report abuse"
 msgstr ""
 
 msgid "ReportAbuse|Screenshot"
-msgstr ""
-
-msgid "ReportAbuse|Screenshot of abuse"
 msgstr ""
 
 msgid "ReportAbuse|Something else."
@@ -58680,6 +58674,9 @@ msgid "Unknown Error"
 msgstr ""
 
 msgid "Unknown data source: %{source}"
+msgstr ""
+
+msgid "Unknown encryption strategy: %{encrypted_strategy}!"
 msgstr ""
 
 msgid "Unknown format"
