@@ -49829,7 +49829,7 @@ msgstr "Verknüpfung des Sicherheitsrichtlinienprojekts wird bald aufgehoben"
 msgid "SecurityOrchestration|Security policy projects store your organization's security policies. They are identified when policies are created, or when a project is linked as a security policy project. %{linkStart}Learn more%{linkEnd}."
 msgstr "In Sicherheitsrichtlinienprojekten werden die Sicherheitsrichtlinien deiner Organisation gespeichert. Sie werden identifiziert, wenn Richtlinien erstellt werden oder wenn ein Projekt als Sicherheitsrichtlinienprojekt verknüpft wird. %{linkStart}Erfahre mehr%{linkEnd}."
 
-msgid "SecurityOrchestration|Security policy scheduled scans maximum concurrency"
+msgid "SecurityOrchestration|Security policy scheduled scans maximum top-level group concurrency"
 msgstr "Maximale Parallelität bei geplanten Sicherheitsrichtlinien-Scans "
 
 msgid "SecurityOrchestration|SecurityOrchestration|Scan execution policies with more than %{maxCount} actions detected. Those policies will not work after GitLab 18.0 (May 15, 2025). Before then you must edit these policies to reduce the number of actions."

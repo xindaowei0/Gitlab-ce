@@ -49500,7 +49500,7 @@ msgstr "まもなくセキュリティポリシープロジェクトのリンク
 msgid "SecurityOrchestration|Security policy projects store your organization's security policies. They are identified when policies are created, or when a project is linked as a security policy project. %{linkStart}Learn more%{linkEnd}."
 msgstr "セキュリティポリシープロジェクトでは、組織のセキュリティポリシーが管理されます。これらのプロジェクトは、ポリシーが作成された際、またはプロジェクトがセキュリティポリシープロジェクトとしてリンクされた際に識別可能になります。%{linkStart}詳しく見る%{linkEnd}"
 
-msgid "SecurityOrchestration|Security policy scheduled scans maximum concurrency"
+msgid "SecurityOrchestration|Security policy scheduled scans maximum top-level group concurrency"
 msgstr "セキュリティポリシーでスケジュールされたスキャンの最大並行処理数"
 
 msgid "SecurityOrchestration|SecurityOrchestration|Scan execution policies with more than %{maxCount} actions detected. Those policies will not work after GitLab 18.0 (May 15, 2025). Before then you must edit these policies to reduce the number of actions."

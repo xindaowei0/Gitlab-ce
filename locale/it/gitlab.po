@@ -49829,7 +49829,7 @@ msgstr "Il progetto dei criteri di sicurezza verrà scollegato a breve"
 msgid "SecurityOrchestration|Security policy projects store your organization's security policies. They are identified when policies are created, or when a project is linked as a security policy project. %{linkStart}Learn more%{linkEnd}."
 msgstr "I progetti dei criteri di sicurezza archiviano i criteri di sicurezza dell'organizzazione. Vengono identificati quando vengono creati i criteri o quando un progetto è collegato come progetto dei criteri di sicurezza. %{linkStart}Scopri di più%{linkEnd}."
 
-msgid "SecurityOrchestration|Security policy scheduled scans maximum concurrency"
+msgid "SecurityOrchestration|Security policy scheduled scans maximum top-level group concurrency"
 msgstr "Simultaneità massima delle analisi pianificate per i criteri di sicurezza"
 
 msgid "SecurityOrchestration|SecurityOrchestration|Scan execution policies with more than %{maxCount} actions detected. Those policies will not work after GitLab 18.0 (May 15, 2025). Before then you must edit these policies to reduce the number of actions."

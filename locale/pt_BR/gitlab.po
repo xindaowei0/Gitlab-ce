@@ -49829,7 +49829,7 @@ msgstr "SecurityOrchestration|O projeto de política de segurança será desvinc
 msgid "SecurityOrchestration|Security policy projects store your organization's security policies. They are identified when policies are created, or when a project is linked as a security policy project. %{linkStart}Learn more%{linkEnd}."
 msgstr "SecurityOrchestration|Os projetos de política de segurança armazenam as políticas de segurança da sua organização. Eles são identificados quando as políticas são criadas ou quando um projeto é vinculado como um projeto de política de segurança. %{linkStart}Saiba mais%{linkEnd}."
 
-msgid "SecurityOrchestration|Security policy scheduled scans maximum concurrency"
+msgid "SecurityOrchestration|Security policy scheduled scans maximum top-level group concurrency"
 msgstr "Concorrência máxima de verificações programadas para a política de segurança"
 
 msgid "SecurityOrchestration|SecurityOrchestration|Scan execution policies with more than %{maxCount} actions detected. Those policies will not work after GitLab 18.0 (May 15, 2025). Before then you must edit these policies to reduce the number of actions."

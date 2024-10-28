@@ -49829,7 +49829,7 @@ msgstr "Le projet de stratégie de sécurité sera bientôt dissocié"
 msgid "SecurityOrchestration|Security policy projects store your organization's security policies. They are identified when policies are created, or when a project is linked as a security policy project. %{linkStart}Learn more%{linkEnd}."
 msgstr "Les projets de stratégie de sécurité stockent les stratégies de sécurité de votre organisation. Ils sont identifiés lors de la création de stratégies ou lorsqu'un projet est associé en tant que projet de stratégie de sécurité. %{linkStart}En savoir plus%{linkEnd}."
 
-msgid "SecurityOrchestration|Security policy scheduled scans maximum concurrency"
+msgid "SecurityOrchestration|Security policy scheduled scans maximum top-level group concurrency"
 msgstr "La stratégie de sécurité planifiée analyse la simultanéité maximale"
 
 msgid "SecurityOrchestration|SecurityOrchestration|Scan execution policies with more than %{maxCount} actions detected. Those policies will not work after GitLab 18.0 (May 15, 2025). Before then you must edit these policies to reduce the number of actions."
