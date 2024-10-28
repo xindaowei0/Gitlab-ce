@@ -182,7 +182,7 @@ class User < ApplicationRecord
 
   # Followers
   has_many :followed_users, foreign_key: :follower_id, class_name: 'Users::UserFollowUser'
-  has_many :followees, -> { active }, through: :followed_users
+  has_many :followees, through: :followed_users
 
   has_many :following_users, foreign_key: :followee_id, class_name: 'Users::UserFollowUser'
   has_many :followers, -> { active }, through: :following_users
@@ -1665,8 +1665,7 @@ class User < ApplicationRecord
 
     counts = Organizations::OrganizationUser
       .owners
-      .where('organization_users.organization_id = organizations.id')
-      .group(:organization_id)
+      .joins('INNER JOIN ownerships ON ownerships.organization_id = organization_users.organization_id')
       .having('count(organization_users.user_id) = 1')
 
     Organizations::Organization

@@ -3504,6 +3504,15 @@
   :weight: 1
   :idempotent: true
   :tags: []
+- :name: members_scheduled_destruction
+  :worker_name: Members::ScheduledDestructionWorker
+  :feature_category: :seat_cost_management
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: true
+  :tags: []
 - :name: merge
   :worker_name: MergeWorker
   :feature_category: :code_review_workflow

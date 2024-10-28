@@ -375,8 +375,6 @@
   - 1
 - - gitlab_subscriptions_member_management_apply_pending_member_approvals
   - 1
-- - gitlab_subscriptions_members_added
-  - 1
 - - gitlab_subscriptions_members_destroyed
   - 1
 - - gitlab_subscriptions_members_record_last_activity
@@ -500,6 +498,8 @@
 - - members_groups_base_memberships_export
   - 1
 - - members_groups_export_detailed_memberships
+  - 1
+- - members_scheduled_destruction
   - 1
 - - merge
   - 5
