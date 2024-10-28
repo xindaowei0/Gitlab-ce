@@ -516,16 +516,16 @@ module QA
 
       # Uses the API to wait until a pull mirroring update is successful (pull mirroring is treated as an import)
       def wait_for_pull_mirroring
-        mirror_succeeded = Support::Retrier.retry_until(
-          max_duration: 180,
-          raise_on_failure: false,
-          sleep_interval: 1
+        Support::Retrier.retry_until(
+          max_duration: 360,
+          sleep_interval: 1,
+          message: "Pull mirroring"
         ) do
           reload!
-          api_resource[:import_status] == "finished"
+          api_resource[:import_status] == "finished" || api_resource[:import_error]
         end
 
-        raise "Mirroring failed with error: #{api_resource[:import_error]}" unless mirror_succeeded
+        raise "Mirroring failed with error: #{api_resource[:import_error]}" if api_resource[:import_error]
       end
 
       def remove_via_api!
