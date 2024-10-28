@@ -1128,7 +1128,7 @@ If a job times out, the `after_script` commands do not execute.
 - You can [ignore non-zero exit codes](script.md#ignore-non-zero-exit-codes).
 - [Use color codes with `after_script`](script.md#add-color-codes-to-script-output)
   to make job logs easier to review.
-- [Create custom collapsible sections](../jobs/job_logs.md#custom-collapsible-sections)
+- [Create custom collapsible sections](script.md#custom-collapsible-sections)
   to simplify job log output.
 
 ### `allow_failure`
@@ -1643,7 +1643,7 @@ job:
 - You can [ignore non-zero exit codes](script.md#ignore-non-zero-exit-codes).
 - [Use color codes with `before_script`](script.md#add-color-codes-to-script-output)
   to make job logs easier to review.
-- [Create custom collapsible sections](../jobs/job_logs.md#custom-collapsible-sections)
+- [Create custom collapsible sections](script.md#custom-collapsible-sections)
   to simplify job log output.
 
 ### `cache`
@@ -2345,10 +2345,8 @@ Every time the review app is deployed, that lifetime is also reset to `1 day`.
 
 #### `environment:kubernetes`
 
-> - `agent` keyword [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/467912) in GitLab 17.6.
-
-Use the `kubernetes` keyword to configure the [dashboard for Kubernetes](../environments/kubernetes_dashboard.md)
-for an environment.
+Use the `kubernetes` keyword to configure deployments to a
+[Kubernetes cluster](../../user/infrastructure/clusters/index.md) that is associated with your project.
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
@@ -2361,19 +2359,21 @@ deploy:
   environment:
     name: production
     kubernetes:
-      agent: path/to/agent/project:agent-name
+      namespace: production
 ```
 
 This configuration sets up the `deploy` job to deploy to the `production`
-environment, and associates the [agent](../../user/clusters/agent/index.md)
-named `agent-name` with the environment.
+environment, using the `production`
+[Kubernetes namespace](https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/).
 
 **Additional details**:
 
-- To use the dashboard, you must
-  [install the GitLab agent for Kubernetes](../../user/clusters/agent/install/index.md) and
-  [configure `user_access`](../../user/clusters/agent/user_access.md)
-  for the environment's project or its parent group.
+- Kubernetes configuration is not supported for Kubernetes clusters
+  [managed by GitLab](../../user/project/clusters/gitlab_managed_clusters.md).
+
+**Related topics**:
+
+- [Available settings for `kubernetes`](../environments/configure_kubernetes_deployments.md).
 
 #### `environment:deployment_tier`
 
@@ -4046,7 +4046,6 @@ test:
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/430037) in GitLab 16.10 [with a flag](../../administration/feature_flags.md) named `ci_retry_on_exit_codes`. Disabled by default.
 > - [Enabled on GitLab.com and self-managed](https://gitlab.com/gitlab-org/gitlab/-/issues/430037) in GitLab 16.11.
-> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/452412) in GitLab 17.5. Feature flag `ci_retry_on_exit_codes` removed.
 
 Use `retry:exit_codes` with `retry:max` to retry jobs for only specific failure cases.
 `retry:max` is the maximum number of retries, like [`retry`](#retry), and can be
@@ -4761,7 +4760,7 @@ job2:
 - You can [ignore non-zero exit codes](script.md#ignore-non-zero-exit-codes).
 - [Use color codes with `script`](script.md#add-color-codes-to-script-output)
   to make job logs easier to review.
-- [Create custom collapsible sections](../jobs/job_logs.md#custom-collapsible-sections)
+- [Create custom collapsible sections](script.md#custom-collapsible-sections)
   to simplify job log output.
 
 ### `secrets`

@@ -37,11 +37,9 @@ Before migrating by using direct transfer, see the following prerequisites.
 
 To maximize the chance of a successful and performant migration, you should:
 
-- Upgrade both the source and destination instances to GitLab 16.8 or later to use bulk import and export of relations.
-  For more information, see [epic 9036](https://gitlab.com/groups/gitlab-org/-/epics/9036).
+- To take advantage of [batched exports and imports](https://gitlab.com/groups/gitlab-org/-/epics/9036) of relations, update the source and destination instances to GitLab 16.8 or later.
 - Migrate between versions that are as new as possible. Update the source and destination instances to as late a version
   as possible to take advantage of bug fixes and improvements added over time.
-- [Configure Sidekiq](../../project/import/index.md#sidekiq-configuration) properly.
 
 We have successfully tested migrations between a source instance running GitLab 16.2 and a destination instance running
 GitLab 16.8.
@@ -73,6 +71,7 @@ GitLab 16.8.
 ## User contributions and membership mapping
 
 DETAILS:
+**Tier:** Free, Premium, Ultimate
 **Offering:** Self-managed, GitLab Dedicated
 
 > - Mapping of shared and inherited shared members as direct members was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/129017) in GitLab 16.3.

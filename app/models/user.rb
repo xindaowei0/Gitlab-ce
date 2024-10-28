@@ -182,7 +182,7 @@ class User < ApplicationRecord
 
   # Followers
   has_many :followed_users, foreign_key: :follower_id, class_name: 'Users::UserFollowUser'
-  has_many :followees, -> { active }, through: :followed_users
+  has_many :followees, through: :followed_users
 
   has_many :following_users, foreign_key: :followee_id, class_name: 'Users::UserFollowUser'
   has_many :followers, -> { active }, through: :following_users
@@ -1288,10 +1288,14 @@ class User < ApplicationRecord
       direct_groups_cte = Gitlab::SQL::CTE.new(:direct_groups, groups)
       direct_groups_cte_alias = direct_groups_cte.table.alias(Group.table_name)
 
-      groups_from_authorized_projects = Group.id_in(authorized_projects.select(:namespace_id)).self_and_ancestors
+      groups_from_authorized_projects = Group.id_in(authorized_projects.select(:namespace_id))
       groups_from_shares = Group.joins(:shared_with_group_links)
                              .where(group_group_links: { shared_with_group_id: Group.from(direct_groups_cte_alias) })
-                             .self_and_descendants
+
+      if Feature.enabled?(:fix_user_authorized_groups, self)
+        groups_from_authorized_projects = groups_from_authorized_projects.self_and_ancestors
+        groups_from_shares = groups_from_shares.self_and_descendants
+      end
 
       Group
         .with(direct_groups_cte.to_arel)
@@ -1665,8 +1669,7 @@ class User < ApplicationRecord
 
     counts = Organizations::OrganizationUser
       .owners
-      .where('organization_users.organization_id = organizations.id')
-      .group(:organization_id)
+      .joins('INNER JOIN ownerships ON ownerships.organization_id = organization_users.organization_id')
       .having('count(organization_users.user_id) = 1')
 
     Organizations::Organization
