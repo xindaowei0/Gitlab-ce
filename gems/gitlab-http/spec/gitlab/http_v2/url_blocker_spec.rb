@@ -400,16 +400,10 @@ RSpec.describe Gitlab::HTTP_V2::UrlBlocker, :stub_invalid_dns_only, feature_cate
           let(:expected_use_proxy) { true }
         end
 
-        context 'when domain is in no_proxy env' do
-          before do
-            stub_env('no_proxy', 'a.192.168.0.120.3times.127.0.0.1.1time.repeat.rebind.network')
-          end
+        it 'does not attempt to resolve host to IP address' do
+          expect(Addrinfo).not_to receive(:getaddrinfo)
 
-          it_behaves_like 'validates URI and hostname' do
-            let(:expected_uri) { 'http://192.168.0.120:9121/scrape?target=unix:///var/opt/gitlab/redis/redis.socket&amp;check-keys=*' }
-            let(:expected_hostname) { 'a.192.168.0.120.3times.127.0.0.1.1time.repeat.rebind.network' }
-            let(:expected_use_proxy) { false }
-          end
+          described_class.blocked_url?(import_url, **options)
         end
       end
     end
@@ -785,16 +779,18 @@ RSpec.describe Gitlab::HTTP_V2::UrlBlocker, :stub_invalid_dns_only, feature_cate
             it_behaves_like 'allows local requests',
               { allow_localhost: false, allow_local_network: false, schemes: %w[http https] }
 
-            it 'allows IP when dns_rebind_protection is disabled' do
-              url = "http://example.com"
-              attrs = url_blocker_attributes.merge(dns_rebind_protection: false)
+            context 'with dns_rebind_protection disabled' do
+              let(:url) { "http://example.com" }
+              let(:attrs) { url_blocker_attributes.merge(dns_rebind_protection: false) }
 
-              stub_domain_resolv('example.com', '192.168.1.2') do
-                expect(described_class).not_to be_blocked_url(url, **attrs)
+              it 'does not attempt to resolve host to IP address' do
+                expect(Addrinfo).not_to receive(:getaddrinfo)
+
+                described_class.blocked_url?(url, **attrs)
               end
 
-              stub_domain_resolv('example.com', '192.168.1.3') do
-                expect(described_class).to be_blocked_url(url, **attrs)
+              it 'does not block the URI' do
+                expect(described_class).not_to be_blocked_url(url, **attrs)
               end
             end
 

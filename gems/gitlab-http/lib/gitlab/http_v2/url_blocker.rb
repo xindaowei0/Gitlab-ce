@@ -120,29 +120,24 @@ module Gitlab
           dns_rebind_protection:,
           outbound_local_requests_allowlist:
         )
+          proxy_in_use = uri_under_proxy_setting?(uri, nil)
+
+          unless enforce_dns_rebind_protection?(
+            uri,
+            dns_rebind_protection,
+            deny_all_requests_except_allowed,
+            outbound_local_requests_allowlist)
+            return Result.new(uri, nil, proxy_in_use)
+          end
+
+          # Attempt to detect if DNS rebinding occurred.
           begin
             address_info = get_address_info(uri)
           rescue SocketError
-            proxy_in_use = uri_under_proxy_setting?(uri, nil)
-
-            unless enforce_address_info_retrievable?(uri,
-              dns_rebind_protection,
-              deny_all_requests_except_allowed,
-              outbound_local_requests_allowlist)
-              return Result.new(uri, nil, proxy_in_use)
-            end
-
             raise BlockedUrlError, 'Host cannot be resolved or invalid'
           end
 
           ip_address = ip_address(address_info)
-          proxy_in_use = uri_under_proxy_setting?(uri, ip_address)
-
-          # Ignore DNS rebind protection when a proxy is being used, as DNS
-          # rebinding is expected behavior.
-          dns_rebind_protection &&= !proxy_in_use
-          return Result.new(uri, nil, proxy_in_use) if domain_in_allow_list?(uri, outbound_local_requests_allowlist)
-
           protected_uri_with_hostname = enforce_uri_hostname(ip_address, uri, dns_rebind_protection, proxy_in_use)
 
           if ip_in_allow_list?(ip_address, outbound_local_requests_allowlist, port: get_port(uri))
@@ -230,20 +225,21 @@ module Gitlab
           raise BlockedUrlError, "Host is too long (maximum is 1024 characters)"
         end
 
-        def enforce_address_info_retrievable?(
+        def enforce_dns_rebind_protection?(
           uri, dns_rebind_protection, deny_all_requests_except_allowed,
           outbound_local_requests_allowlist)
+          # Do not enforce if DNS rebinding protection is disabled
+          return false unless dns_rebind_protection
+
+          # Do not enforce if proxy is used. DNS rebinding protection requires us
+          # to resolve the host IP manually, which can fail when proxies are used.
+          return false if http_proxy_env?
+
           # Do not enforce if URI is in the allow list
           return false if domain_in_allow_list?(uri, outbound_local_requests_allowlist)
 
           # Enforce if the instance should block requests
           return true if deny_all_requests_except_allowed?(deny_all_requests_except_allowed)
-
-          # Do not enforce if DNS rebinding protection is disabled
-          return false unless dns_rebind_protection
-
-          # Do not enforce if proxy is used
-          return false if http_proxy_env?
 
           # In the test suite we use a lot of mocked urls that are either invalid or
           # don't exist. In order to avoid modifying a ton of tests and factories
