@@ -1,0 +1,13 @@
+---
+table_name: instance_type_ci_runner_tags
+classes:
+- Ci::RunnerTag
+feature_categories:
+- runner
+- fleet_visibility
+- hosted_runners
+description: Table holding information for instance runner tags
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/158327
+milestone: '17.6'
+gitlab_schema: gitlab_ci
+exempt_from_sharding: true

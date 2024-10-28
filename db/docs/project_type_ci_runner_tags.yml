@@ -1,0 +1,13 @@
+---
+table_name: project_type_ci_runner_tags
+classes:
+- Ci::RunnerTag
+feature_categories:
+- runner
+- fleet_visibility
+description: Table holding information for project runner tags
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/158327
+milestone: '17.6'
+gitlab_schema: gitlab_ci
+sharding_key:
+  sharding_key_id: projects
