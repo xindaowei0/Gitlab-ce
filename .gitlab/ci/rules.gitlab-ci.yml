@@ -1860,6 +1860,7 @@
         KNAPSACK_GENERATE_REPORT: "false"
         QA_SAVE_TEST_METRICS: "true"
         QA_RUN_IN_PARALLEL: "true"
+        COVERBAND_ENABLED: "true"
 
 .qa:rules:test-on-omnibus-nightly:
   rules:

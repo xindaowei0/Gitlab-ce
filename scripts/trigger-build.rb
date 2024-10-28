@@ -57,6 +57,7 @@ module Trigger
 
     def simple_forwarded_variables
       {
+        'COVERBAND_ENABLED' => ENV['COVERBAND_ENABLED'],
         'TRIGGER_SOURCE' => ENV['CI_JOB_URL'],
         'TOP_UPSTREAM_SOURCE_PROJECT' => ENV['CI_PROJECT_PATH'],
         'TOP_UPSTREAM_SOURCE_REF' => ENV['CI_COMMIT_REF_NAME'],
