@@ -21,6 +21,33 @@ RSpec.describe Organizations::OrganizationUser, type: :model, feature_category: 
       expect { build(:organization_user, access_level: '_invalid_') }.to raise_error(ArgumentError)
     end
 
+    context 'when changing access level of owner' do
+      let_it_be(:organization_user) { create(:organization_owner) }
+
+      context 'when last owner' do
+        it 'prevents changing access level' do
+          error_message = 'Validation failed: Cannot change the access level of the last owner from the organization'
+
+          expect { organization_user.update!(access_level: 'default') }
+            .to raise_error(ActiveRecord::RecordInvalid, error_message)
+        end
+      end
+
+      context 'when has multiple owner' do
+        let_it_be(:other_owner) { create(:organization_owner, organization: organization_user.organization) }
+
+        it 'does not raise validation error' do
+          expect { organization_user.update!(access_level: 'default') }.not_to raise_error
+        end
+      end
+
+      context 'when new access level is also owner' do
+        it 'does not raise validation error' do
+          expect { organization_user.update!(access_level: 'owner') }.not_to raise_error
+        end
+      end
+    end
+
     context 'on destroy' do
       let(:user) { create(:user, :without_default_org) }
 

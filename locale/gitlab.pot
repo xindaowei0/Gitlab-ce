@@ -10866,6 +10866,9 @@ msgstr ""
 msgid "Cannot be merged automatically"
 msgstr ""
 
+msgid "Cannot change the access level of the last owner from the organization"
+msgstr ""
+
 msgid "Cannot create the abuse report. The reported user was invalid. Please try again or contact support."
 msgstr ""
 
@@ -29149,6 +29152,9 @@ msgid "Insufficient permissions for dast_configuration keyword"
 msgstr ""
 
 msgid "Insufficient permissions to update relation"
+msgstr ""
+
+msgid "Insufficient permissions to update the organization user"
 msgstr ""
 
 msgid "Integration"
@@ -63417,9 +63423,6 @@ msgstr ""
 msgid "You cannot assign or unassign frameworks to a project that has more than one associated framework."
 msgstr ""
 
-msgid "You cannot change the access of the last owner from the organization"
-msgstr ""
-
 msgid "You cannot combine replace_ids with add_ids or remove_ids"
 msgstr ""
 
@@ -63643,9 +63646,6 @@ msgid "You have insufficient permissions to update an on-call schedule for this 
 msgstr ""
 
 msgid "You have insufficient permissions to update the organization"
-msgstr ""
-
-msgid "You have insufficient permissions to update the organization user"
 msgstr ""
 
 msgid "You have insufficient permissions to update this HTTP integration"
