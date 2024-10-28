@@ -139,6 +139,21 @@ RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publi
     end
   end
 
+  context 'when the deleting user does not have access' do
+    before do
+      project.update!(pending_delete: true)
+    end
+
+    it 'unmarks the project as pending_delete' do
+      destroy_project(project, create(:user))
+
+      project.reload
+
+      expect(project.pending_delete).to be_falsey
+      expect(Project.exists?(project.id)).to be(true)
+    end
+  end
+
   context "deleting a project with merge requests" do
     let!(:merge_request) { create(:merge_request, source_project: project) }
 
