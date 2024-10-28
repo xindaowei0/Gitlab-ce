@@ -5806,9 +5806,6 @@ msgstr ""
 msgid "Allows projects to track errors using an Opstrace integration."
 msgstr ""
 
-msgid "Almost there"
-msgstr ""
-
 msgid "Almost there..."
 msgstr ""
 
@@ -8752,9 +8749,6 @@ msgstr ""
 msgid "BillingPlans|Introducing GitLab Duo Enterprise"
 msgstr ""
 
-msgid "BillingPlans|Learn more about each plan by reading our %{faq_link}, or start a free 30-day trial of GitLab.com Ultimate."
-msgstr ""
-
 msgid "BillingPlans|Learn more about each plan by visiting our %{pricing_page_link}."
 msgstr ""
 
@@ -8800,9 +8794,6 @@ msgstr ""
 msgid "BillingPlans|Priority support"
 msgstr ""
 
-msgid "BillingPlans|Ready to explore the value of paid features today?"
-msgstr ""
-
 msgid "BillingPlans|Recommended"
 msgstr ""
 
@@ -8819,12 +8810,6 @@ msgid "BillingPlans|Start a free GitLab Duo Enterprise Trial"
 msgstr ""
 
 msgid "BillingPlans|Start a free GitLab Duo Pro trial"
-msgstr ""
-
-msgid "BillingPlans|Start a free Ultimate trial"
-msgstr ""
-
-msgid "BillingPlans|Start a free Ultimate trial. No credit card required."
 msgstr ""
 
 msgid "BillingPlans|Start an Ultimate trial with GitLab Duo Enterprise to try the complete set of features from GitLab. GitLab Duo Enterprise gives you access to the full product offering from GitLab, including AI-powered features."
@@ -8903,9 +8888,6 @@ msgid "BillingPlans|Your current plan"
 msgstr ""
 
 msgid "BillingPlans|billed annually at %{price_per_year}"
-msgstr ""
-
-msgid "BillingPlans|frequently asked questions"
 msgstr ""
 
 msgid "BillingPlans|group"
@@ -21190,9 +21172,6 @@ msgstr ""
 msgid "Enabled OAuth authentication sources"
 msgstr ""
 
-msgid "Enables a free GitLab Ultimate trial when you create a new project."
-msgstr ""
-
 msgid "Enables a free Ultimate + GitLab Duo Enterprise trial when you create a new project."
 msgstr ""
 
@@ -23939,9 +23918,6 @@ msgid "Framework successfully deleted"
 msgstr ""
 
 msgid "Frameworks"
-msgstr ""
-
-msgid "Free Trial of GitLab.com Ultimate"
 msgstr ""
 
 msgid "Free Ultimate Trial with GitLab Duo Enterprise"
@@ -28539,25 +28515,13 @@ msgstr ""
 msgid "In use"
 msgstr ""
 
-msgid "InProductMarketing|%{upper_start}Free 30-day trial%{upper_end} %{lower_start}GitLab Ultimate%{lower_end}"
-msgstr ""
-
 msgid "InProductMarketing|%{upper_start}Free 60-day trial%{upper_end} %{lower_start}GitLab Ultimate & GitLab Duo Enterprise%{lower_end} %{last_start}Sign up for a free trial of the most comprehensive AI-powered DevSecOps Platform%{last_end}"
-msgstr ""
-
-msgid "InProductMarketing|Accelerate your digital transformation"
 msgstr ""
 
 msgid "InProductMarketing|Boost efficiency and collaboration"
 msgstr ""
 
-msgid "InProductMarketing|Build in security"
-msgstr ""
-
 msgid "InProductMarketing|Built-in security"
-msgstr ""
-
-msgid "InProductMarketing|Deliver software faster"
 msgstr ""
 
 msgid "InProductMarketing|End-to-end security and compliance"
@@ -28570,9 +28534,6 @@ msgid "InProductMarketing|Free guest users"
 msgstr ""
 
 msgid "InProductMarketing|GitLab Duo Enterprise: AI across the software development lifecycle"
-msgstr ""
-
-msgid "InProductMarketing|Improve collaboration and visibility"
 msgstr ""
 
 msgid "InProductMarketing|Invite unlimited colleagues"
@@ -28591,9 +28552,6 @@ msgid "InProductMarketing|Ship secure software faster"
 msgstr ""
 
 msgid "InProductMarketing|Start a Self-Managed trial"
-msgstr ""
-
-msgid "InProductMarketing|Start your 30-day free trial"
 msgstr ""
 
 msgid "InProductMarketing|Start your 60-day free trial"
@@ -43954,6 +43912,12 @@ msgstr ""
 msgid "Projects|An error occurred deleting the project. Please refresh the page to try again."
 msgstr ""
 
+msgid "Projects|Projects are where you can store your code, access issues, wiki, and other features of GitLab."
+msgstr ""
+
+msgid "Projects|You don't have any projects yet."
+msgstr ""
+
 msgid "Project|already in use"
 msgstr ""
 
@@ -48633,6 +48597,9 @@ msgstr ""
 msgid "Search milestones"
 msgstr ""
 
+msgid "Search must be at least 3 characters."
+msgstr ""
+
 msgid "Search or filter commits"
 msgstr ""
 
@@ -53099,9 +53066,6 @@ msgid "Start thread"
 msgstr ""
 
 msgid "Start time"
-msgstr ""
-
-msgid "Start your Free Ultimate Trial"
 msgstr ""
 
 msgid "Start your Free Ultimate and GitLab Duo Enterprise Trial"
@@ -58148,13 +58112,7 @@ msgstr ""
 msgid "Trials|Create a new group and start your trial of Ultimate with GitLab Duo Enterprise."
 msgstr ""
 
-msgid "Trials|Create a new group to start your GitLab Ultimate trial."
-msgstr ""
-
 msgid "Trials|You can apply your trial of Ultimate with GitLab Duo Enterprise to a group."
-msgstr ""
-
-msgid "Trials|You can apply your trial to a new group or an existing group."
 msgstr ""
 
 msgid "Trial|Activate my trial"
@@ -58190,9 +58148,6 @@ msgstr ""
 msgid "Trial|Select state or province"
 msgstr ""
 
-msgid "Trial|Start free GitLab Ultimate trial"
-msgstr ""
-
 msgid "Trial|Start free Ultimate + GitLab Duo Enterprise trial"
 msgstr ""
 
@@ -58200,12 +58155,6 @@ msgid "Trial|State or province"
 msgstr ""
 
 msgid "Trial|To activate your trial, we need additional details from you."
-msgstr ""
-
-msgid "Trial|You don't need a credit card to start a trial. After the 30-day trial period, your account automatically becomes a GitLab Free account. You can use your GitLab Free account forever, or upgrade to a paid tier."
-msgstr ""
-
-msgid "Trial|Your GitLab Ultimate trial lasts for 30 days, but you can keep your free GitLab account forever. We just need some additional information to activate your trial."
 msgstr ""
 
 msgid "Trial|Your combined Ultimate and GitLab Duo Enterprise trial lasts for 60 days. We just need some additional information to activate it."
@@ -58281,9 +58230,6 @@ msgid "Try again"
 msgstr ""
 
 msgid "Try again?"
-msgstr ""
-
-msgid "Try all GitLab has to offer for 30 days. No credit card required."
 msgstr ""
 
 msgid "Try grouping with different labels"
