@@ -1252,11 +1252,11 @@ Parameters:
 
 | Parameter | Type | Required | Description |
 | --------- | ---- | -------- | ----------- |
-| `jenkins_url` | string | yes | Jenkins URL like `http://jenkins.example.com`. |
+| `jenkins_url` | string | yes | The URL of the Jenkins server. |
 | `enable_ssl_verification` | boolean | no | Enable SSL verification. Defaults to `true` (enabled). |
-| `project_name` | string | yes | The URL-friendly project name. Example: `my_project_name`. |
-| `username` | string | no | Username for authentication with the Jenkins server, if authentication is required by the server. |
-| `password` | string | no | Password for authentication with the Jenkins server, if authentication is required by the server. |
+| `project_name` | string | yes | The name of the Jenkins project. Copy the name from the end of the URL to the project. |
+| `username` | string | no | The username for the Jenkins server. |
+| `password` | string | no | The password for the Jenkins server. |
 | `push_events` | boolean | no | Enable notifications for push events. |
 | `merge_requests_events` | boolean | no | Enable notifications for merge request events. |
 | `tag_push_events` | boolean | no | Enable notifications for tag push events. |
