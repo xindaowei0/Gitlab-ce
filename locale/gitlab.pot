@@ -14506,6 +14506,12 @@ msgstr ""
 msgid "ComplianceStandardsAdherence|Checks"
 msgstr ""
 
+msgid "ComplianceStandardsAdherence|DAST scan"
+msgstr ""
+
+msgid "ComplianceStandardsAdherence|DAST scanner is not configured in the pipeline config for the default branch."
+msgstr ""
+
 msgid "ComplianceStandardsAdherence|Date since last status change"
 msgstr ""
 
@@ -14516,6 +14522,12 @@ msgid "ComplianceStandardsAdherence|Filter by"
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Group by"
+msgstr ""
+
+msgid "ComplianceStandardsAdherence|Have DAST scanner configured in the pipeline config"
+msgstr ""
+
+msgid "ComplianceStandardsAdherence|Have SAST scanner configured in the pipeline config"
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Have a valid rule that prevents author-approved merge requests from being merged"
@@ -14579,6 +14591,12 @@ msgid "ComplianceStandardsAdherence|Raw text search is not currently supported. 
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Requirement"
+msgstr ""
+
+msgid "ComplianceStandardsAdherence|SAST scan"
+msgstr ""
+
+msgid "ComplianceStandardsAdherence|SAST scanner is not configured in the pipeline config for the default branch."
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Standard"
@@ -58680,9 +58698,6 @@ msgid "Unknown Error"
 msgstr ""
 
 msgid "Unknown data source: %{source}"
-msgstr ""
-
-msgid "Unknown encryption strategy: %{encrypted_strategy}!"
 msgstr ""
 
 msgid "Unknown format"
