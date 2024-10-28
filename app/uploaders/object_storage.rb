@@ -134,6 +134,8 @@ module ObjectStorage
       base.include(ObjectStorage)
 
       after :migrate, :delete_migrated_file
+
+      delegate :proxy_download_enabled?, :direct_download_enabled?, to: base
     end
 
     class_methods do
