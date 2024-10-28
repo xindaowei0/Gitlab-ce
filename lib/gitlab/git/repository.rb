@@ -1263,13 +1263,25 @@ module Gitlab
       end
       # rubocop: enable CodeReuse/ActiveRecord
 
-      def diffs_by_changed_paths(diff_refs, offset, batch_size = 30)
+      def diffs_by_changed_paths(diff_refs, offset, batch_size = 30, single_stream = true)
         changed_paths = find_changed_paths(
           [Gitlab::Git::DiffTree.new(diff_refs.base_sha, diff_refs.head_sha)],
           find_renames: true
         )
 
-        changed_paths.drop(offset).each_slice(batch_size) do |batched_changed_paths|
+        if single_stream
+          changed_paths.drop(offset).each_slice(batch_size.to_i) do |batched_changed_paths|
+            blob_pairs = batched_changed_paths.map do |changed_path|
+              Gitaly::DiffBlobsRequest::BlobPair.new(
+                left_blob: changed_path.old_blob_id,
+                right_blob: changed_path.new_blob_id
+              )
+            end
+
+            yield diff_files_by_blob_pairs(blob_pairs, batched_changed_paths, diff_refs)
+          end
+        else
+          batched_changed_paths = changed_paths.drop(offset).first(batch_size.to_i)
           blob_pairs = batched_changed_paths.map do |changed_path|
             Gitaly::DiffBlobsRequest::BlobPair.new(
               left_blob: changed_path.old_blob_id,

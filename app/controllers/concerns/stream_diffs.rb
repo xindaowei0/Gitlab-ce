@@ -31,7 +31,12 @@ module StreamDiffs
   end
 
   def streaming_diff_options
-    diff_options
+    single_stream = ActiveModel::Type::Boolean.new.cast(params[:single_stream])
+
+    diff_options.merge(
+      batch_size: params[:batch_size],
+      single_stream: single_stream
+    )
   end
 
   def view

@@ -856,9 +856,12 @@ class MergeRequest < ApplicationRecord
     diff = diffable_merge_ref? ? merge_head_diff : merge_request_diff
 
     offset = diff_options[:offset_index].to_i || 0
+    batch_size = diff_options[:batch_size].presence || 30
+    single_stream = diff_options[:single_stream]
+    single_stream = true if single_stream.nil?
 
     if block_given?
-      source_project.repository.diffs_by_changed_paths(diff.diff_refs, offset, &)
+      source_project.repository.diffs_by_changed_paths(diff.diff_refs, offset, batch_size, single_stream, &)
     else
       diff.diffs(diff_options)
     end
