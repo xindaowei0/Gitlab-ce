@@ -101,7 +101,8 @@ module Gitlab
             {
               gitlab_main: prometheus_alert_db_indicators_settings[sli_query_key][:main],
               gitlab_main_cell: prometheus_alert_db_indicators_settings[sli_query_key][:main_cell],
-              gitlab_ci: prometheus_alert_db_indicators_settings[sli_query_key][:ci]
+              gitlab_ci: prometheus_alert_db_indicators_settings[sli_query_key][:ci],
+              gitlab_sec: prometheus_alert_db_indicators_settings[sli_query_key][:sec]
             }.fetch(gitlab_schema)
           end
           strong_memoize_attr :sli_query
@@ -110,7 +111,8 @@ module Gitlab
             {
               gitlab_main: prometheus_alert_db_indicators_settings[slo_key][:main],
               gitlab_main_cell: prometheus_alert_db_indicators_settings[slo_key][:main_cell],
-              gitlab_ci: prometheus_alert_db_indicators_settings[slo_key][:ci]
+              gitlab_ci: prometheus_alert_db_indicators_settings[slo_key][:ci],
+              gitlab_sec: prometheus_alert_db_indicators_settings[slo_key][:sec]
             }.fetch(gitlab_schema)
           end
           strong_memoize_attr :slo
