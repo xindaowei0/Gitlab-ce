@@ -878,9 +878,6 @@ msgstr[1] ""
 msgid "%{host} connection failed: %{error}."
 msgstr ""
 
-msgid "%{host} could not be reached. %{cta}"
-msgstr ""
-
 msgid "%{host} reachable."
 msgstr ""
 
@@ -26245,6 +26242,9 @@ msgid "Group comment templates"
 msgstr ""
 
 msgid "Group compute minutes were successfully reset."
+msgstr ""
+
+msgid "Group deletion is in progress"
 msgstr ""
 
 msgid "Group description (optional)"
