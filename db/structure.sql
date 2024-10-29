@@ -8641,8 +8641,7 @@ CREATE TABLE ci_deleted_objects (
     store_dir text NOT NULL,
     file text NOT NULL,
     project_id bigint,
-    CONSTRAINT check_5e151d6912 CHECK ((char_length(store_dir) <= 1024)),
-    CONSTRAINT check_98f90d6c53 CHECK ((project_id IS NOT NULL))
+    CONSTRAINT check_5e151d6912 CHECK ((char_length(store_dir) <= 1024))
 );
 
 CREATE SEQUENCE ci_deleted_objects_id_seq
@@ -14810,7 +14809,6 @@ CREATE TABLE namespace_settings (
     spp_repository_pipeline_access boolean,
     lock_spp_repository_pipeline_access boolean DEFAULT false NOT NULL,
     archived boolean DEFAULT false NOT NULL,
-    token_expiry_notify_inherited boolean DEFAULT true NOT NULL,
     CONSTRAINT check_0ba93c78c7 CHECK ((char_length(default_branch_name) <= 255)),
     CONSTRAINT namespace_settings_unique_project_download_limit_alertlist_size CHECK ((cardinality(unique_project_download_limit_alertlist) <= 100)),
     CONSTRAINT namespace_settings_unique_project_download_limit_allowlist_size CHECK ((cardinality(unique_project_download_limit_allowlist) <= 100))

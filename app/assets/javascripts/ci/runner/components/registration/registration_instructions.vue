@@ -153,10 +153,10 @@ export default {
       return this.platform === GOOGLE_KUBERNETES_ENGINE;
     },
     gkeRegistrationProject() {
-      return this.glFeatures.gkeRunnersFf && this.projectPath.length > 0;
+      return this.projectPath.length > 0;
     },
     gkeRegistrationGroup() {
-      return this.glFeatures.gkeRunnersFfGroup && this.groupPath.length > 0;
+      return this.groupPath.length > 0;
     },
     displayGkeRegistration() {
       return this.gkeRegistrationGroup || this.gkeRegistrationProject;

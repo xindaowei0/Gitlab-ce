@@ -2056,6 +2056,9 @@ msgstr ""
 msgid "A maximum of %{limit} projects can be searched for at one time."
 msgstr ""
 
+msgid "A member of the abuse team will review your report as soon as possible."
+msgstr ""
+
 msgid "A new Auto DevOps pipeline has been created, go to the Pipelines page for details"
 msgstr ""
 
@@ -2084,9 +2087,6 @@ msgid "A non-confidential issue cannot have a confidential parent."
 msgstr ""
 
 msgid "A non-confidential work item cannot have a confidential parent."
-msgstr ""
-
-msgid "A parent group has selected \"Only direct members.\" It cannot be overridden by this group."
 msgstr ""
 
 msgid "A parent must be provided when bulk updating issuables"
@@ -3576,6 +3576,9 @@ msgstr ""
 msgid "AdminAIPoweredFeatures|AI-powered features"
 msgstr ""
 
+msgid "AdminAIPoweredFeatures|AI-powered features that can be enabled, disabled, or linked to a cloud-based or self-hosted model."
+msgstr ""
+
 msgid "AdminAIPoweredFeatures|Add self-hosted model"
 msgstr ""
 
@@ -3586,6 +3589,9 @@ msgid "AdminAIPoweredFeatures|Compatible models"
 msgstr ""
 
 msgid "AdminAIPoweredFeatures|Disabled"
+msgstr ""
+
+msgid "AdminAIPoweredFeatures|Features that can be enabled, disabled, or linked to a cloud-based or self-hosted model."
 msgstr ""
 
 msgid "AdminAIPoweredFeatures|Main feature"
@@ -3600,16 +3606,40 @@ msgstr ""
 msgid "AdminAIPoweredFeatures|Sub feature"
 msgstr ""
 
+msgid "AdminAiPoweredFeatures|%{feature_name}"
+msgstr ""
+
 msgid "AdminAiPoweredFeatures|%{selected_model} is incompatible with the %{title} feature"
 msgstr ""
 
 msgid "AdminAiPoweredFeatures|AI vendor"
 msgstr ""
 
+msgid "AdminAiPoweredFeatures|AI-powered features"
+msgstr ""
+
+msgid "AdminAiPoweredFeatures|Choose the AI model to use with %{feature_name}."
+msgstr ""
+
 msgid "AdminAiPoweredFeatures|Disabled"
 msgstr ""
 
+msgid "AdminAiPoweredFeatures|Model provider"
+msgstr ""
+
 msgid "AdminAiPoweredFeatures|Self-hosted model"
+msgstr ""
+
+msgid "AdminAiPoweredFeatures|Turn off"
+msgstr ""
+
+msgid "AdminAiPoweredFeatures|Turn off %{feature_name} for the instance."
+msgstr ""
+
+msgid "AdminAiPoweredFeatures|Turn on %{feature_name}, powered by a GitLab-selected AI Vendor. The model must be configured for the instance."
+msgstr ""
+
+msgid "AdminAiPoweredFeatures|Turn on %{feature_name}, powered by a self-hosted model."
 msgstr ""
 
 msgid "AdminArea|%{billable_users_link_start}Learn more%{billable_users_link_end} about what defines a billable user"
@@ -20287,7 +20317,7 @@ msgstr ""
 msgid "DuoChat|Search %{categoryLabel}..."
 msgstr ""
 
-msgid "DuoChat|The issue, epic, merge request, or code you're viewing"
+msgid "DuoChat|The issue, epic, or code you're viewing"
 msgstr ""
 
 msgid "DuoChat|There was an error communicating with GitLab Duo Chat. Please try again later."
@@ -22658,9 +22688,6 @@ msgstr ""
 msgid "Expiry notification emails about group and project access tokens should be sent to:"
 msgstr ""
 
-msgid "Expiry notification emails about group and project access tokens within this group should be sent to:"
-msgstr ""
-
 msgid "Explain current vulnerability."
 msgstr ""
 
@@ -23188,6 +23215,9 @@ msgid "Feature flag was not removed."
 msgstr ""
 
 msgid "Feature flag was successfully removed."
+msgstr ""
+
+msgid "Feature settings updated successfully"
 msgstr ""
 
 msgid "FeatureFlags|%d user"
@@ -28900,9 +28930,6 @@ msgid "Include the name of the author of the issue, merge request or comment in 
 msgstr ""
 
 msgid "Includes LFS objects. It can be overridden per group, or per project. Set to 0 for no limit."
-msgstr ""
-
-msgid "Includes all merge requests you are assigned to and a reviewer has approved."
 msgstr ""
 
 msgid "Includes an MVC structure to help you get started"
@@ -41198,7 +41225,7 @@ msgstr ""
 msgid "Please use an email address or domain you control."
 msgstr ""
 
-msgid "Please use this form to report to the administrator users who create spam issues, comments or behave inappropriately. A member of the abuse team will review your report as soon as possible."
+msgid "Please use this form to report to the administrator users who create spam issues, comments or behave inappropriately."
 msgstr ""
 
 msgid "Please wait a few moments while we load the file history for this line."
@@ -45868,6 +45895,9 @@ msgstr ""
 msgid "ReportAbuse|Screenshot"
 msgstr ""
 
+msgid "ReportAbuse|Screenshot of abuse"
+msgstr ""
+
 msgid "ReportAbuse|Something else."
 msgstr ""
 
@@ -45890,6 +45920,9 @@ msgid "ReportAbuse|They're posting spam."
 msgstr ""
 
 msgid "ReportAbuse|They're violating a copyright or trademark."
+msgstr ""
+
+msgid "ReportAbuse|URL of this user posting spam"
 msgstr ""
 
 msgid "ReportAbuse|Why are you reporting this user?"
@@ -46543,9 +46576,6 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "Reviewers"
-msgstr ""
-
-msgid "Reviewers left feedback, or requested changes from you, on these merge requests."
 msgstr ""
 
 msgid "Reviewing"
@@ -55866,12 +55896,6 @@ msgstr ""
 msgid "These guidelines for public avatars are displayed on the user settings page."
 msgstr ""
 
-msgid "These merge requests merged after %{date}. You were an assignee or a reviewer."
-msgstr ""
-
-msgid "These merge requests need a review from you."
-msgstr ""
-
 msgid "These runners are shared across projects in this group."
 msgstr ""
 
@@ -63831,9 +63855,6 @@ msgstr ""
 msgid "You're about to reduce the visibility of the project %{strong_start}%{project_name}%{strong_end}."
 msgstr ""
 
-msgid "You're assigned to these merge requests, but they don't have reviewers yet."
-msgstr ""
-
 msgid "You're at the first commit"
 msgstr ""
 
@@ -63892,9 +63913,6 @@ msgid "You've reached your limit of %{limit} projects created. Contact your GitL
 msgstr ""
 
 msgid "You've rejected %{user}"
-msgstr ""
-
-msgid "You've reviewed and approved these merge requests."
 msgstr ""
 
 msgid "You've successfully purchased the %{plan} plan subscription for 1 user and you'll receive a receipt by email. Your purchase may take a minute to sync, refresh the page if your subscription details haven't displayed yet."
@@ -64089,9 +64107,6 @@ msgid "Your activity"
 msgstr ""
 
 msgid "Your applications"
-msgstr ""
-
-msgid "Your assigned merge requests that are waiting for approvals, and reviews you have requested changes for."
 msgstr ""
 
 msgid "Your authorized applications"
@@ -66214,9 +66229,6 @@ msgstr ""
 msgid "organizations can only be added to root groups and groups configured as CRM targets"
 msgstr ""
 
-msgid "overdue"
-msgstr ""
-
 msgid "packages"
 msgstr ""
 
@@ -66238,9 +66250,6 @@ msgid "parent must be in the same project or group as child."
 msgstr ""
 
 msgid "password"
-msgstr ""
-
-msgid "past due"
 msgstr ""
 
 msgid "pending comment"
@@ -66623,9 +66632,6 @@ msgid "unicode domains should use IDNA encoding"
 msgstr ""
 
 msgid "unsubscribed %{emails}"
-msgstr ""
-
-msgid "upcoming"
 msgstr ""
 
 msgid "updated"
