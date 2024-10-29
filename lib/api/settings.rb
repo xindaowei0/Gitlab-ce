@@ -26,6 +26,16 @@ module API
       present current_settings, with: Entities::ApplicationSetting
     end
 
+    params do
+      optional :attributes, type: Array[String], coerce_with: Validations::Types::CommaSeparatedToArray.coerce, desc: 'List of attributes to return.'
+    end
+    desc 'Get the current cluster-level application settings' do
+      success Entities::ClusterLevelApplicationSetting
+    end
+    get "application/cluster_level_settings" do
+      present current_settings, with: Entities::ClusterLevelApplicationSetting, attributes: params[:attributes]
+    end
+
     desc 'Modify application settings' do
       success Entities::ApplicationSetting
     end

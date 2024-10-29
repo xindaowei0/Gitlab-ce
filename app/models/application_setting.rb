@@ -44,6 +44,13 @@ class ApplicationSetting < ApplicationRecord
 
   INACTIVE_RESOURCE_ACCESS_TOKENS_DELETE_AFTER_DAYS = 30
 
+  DEFINITION_FILES = Dir.glob(File.expand_path("../../config/application_setting_columns/*.yml", __dir__))
+  CLUSTERWIDE_ATTRIBUTES_KEYS =
+    DEFINITION_FILES.filter_map do |path|
+      definition = YAML.safe_load_file(path)
+      definition['attr'].to_sym if definition['clusterwide']
+    end
+
   enum whats_new_variant: { all_tiers: 0, current_tier: 1, disabled: 2 }, _prefix: true
   enum email_confirmation_setting: { off: 0, soft: 1, hard: 2 }, _prefix: true
 
