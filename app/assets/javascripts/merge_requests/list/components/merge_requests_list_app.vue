@@ -353,7 +353,7 @@ export default {
           title: TOKEN_TITLE_SOURCE_BRANCH,
           icon: 'branch',
           token: BranchToken,
-          operators: OPERATORS_IS,
+          operators: OPERATORS_IS_NOT,
           fullPath: this.fullPath,
           isProject: true,
           fetchBranches: this.fetchSourceBranches,
