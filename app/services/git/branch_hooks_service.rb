@@ -83,7 +83,7 @@ module Git
 
       branch_create_hooks if creating_branch?
       branch_change_hooks if creating_branch? || updating_branch?
-      branch_remove_hooks if removing_branch?
+      branch_remove_hooks if removing_ref?
 
       track_process_commit_limit_overflow
     end
@@ -222,11 +222,7 @@ module Git
     end
 
     def updating_branch?
-      !creating_branch? && !removing_branch?
-    end
-
-    def removing_branch?
-      Gitlab::Git.blank_ref?(newrev)
+      !creating_branch? && !removing_ref?
     end
 
     def creating_default_branch?
