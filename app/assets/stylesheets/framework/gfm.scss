@@ -50,3 +50,16 @@
     border: 1px solid $t-gray-a-24;
   }
 }
+
+/** Prevent references in markdown from being split across a line break 
+ * (cf. https://gitlab.com/gitlab-org/gitlab/-/issues/21356)
+ */
+.gfm-commit,
+.gfm-commit_range,
+.gfm-epic,
+.gfm-issue,
+.gfm-merge_request,
+.gfm-milestone,
+.gfm-project_member {
+  display: inline-block;
+}
