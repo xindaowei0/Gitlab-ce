@@ -338,6 +338,10 @@ RSpec.configure do |config|
       # Keep-around refs should only be turned off for specific projects/repositories.
       stub_feature_flags(disable_keep_around_refs: false)
 
+      # The Vue version of the merge request list app is missing a lot of information
+      # disabling this for now whilst we work on it across multiple merge requests
+      stub_feature_flags(vue_merge_request_list: false)
+
       # Work in progress reviewer sidebar that does not have most of the features yet
       stub_feature_flags(reviewer_assign_drawer: false)
 
@@ -365,10 +369,6 @@ RSpec.configure do |config|
 
       # This feature flag allows enabling self-hosted features on Staging Ref: https://gitlab.com/gitlab-org/gitlab/-/issues/497784
       stub_feature_flags(allow_self_hosted_features_for_com: false)
-
-      # Our test suite is setup to test plain text editor by default with separate tests just
-      # for the rich text editor. Switch the flag off to continue testing the same way as before
-      stub_feature_flags(rich_text_editor_as_default: false)
     else
       unstub_all_feature_flags
     end

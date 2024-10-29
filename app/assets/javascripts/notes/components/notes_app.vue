@@ -112,7 +112,7 @@ export default {
       return this.noteableData.noteableType;
     },
     previewNoteId() {
-      if (!this.isLoading || !this.targetNoteHash?.startsWith('note_')) return null;
+      if (!this.isLoading || !this.targetNoteHash) return null;
       return this.targetNoteHash.replace('note_', '');
     },
     allDiscussions() {
@@ -199,7 +199,7 @@ export default {
     }
 
     eventHub.$on('notesApp.updateIssuableConfidentiality', this.setConfidentiality);
-    Mousetrap.bind(keysFor(ISSUABLE_COMMENT_OR_REPLY), (e) => this.quoteReply(e));
+    Mousetrap.bind(keysFor(ISSUABLE_COMMENT_OR_REPLY), this.quoteReply);
   },
   updated() {
     this.$nextTick(() => {
@@ -233,15 +233,9 @@ export default {
       const node = el.nodeType === Node.TEXT_NODE ? el.parentNode : el;
       return node.closest('.js-noteable-discussion');
     },
-    async quoteReply(e) {
+    async quoteReply() {
       const discussionEl = this.getDiscussionInSelection();
       const text = await CopyAsGFM.selectionToGfm();
-
-      // Prevent 'r' being written.
-      if (e && typeof e.preventDefault === 'function') {
-        e.preventDefault();
-      }
-
       if (!discussionEl) {
         this.replyInMainEditor(text);
       } else {
