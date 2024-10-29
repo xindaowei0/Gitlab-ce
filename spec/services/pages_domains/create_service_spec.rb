@@ -58,5 +58,42 @@ RSpec.describe ::PagesDomains::CreateService, feature_category: :pages do
         expect(pages_domain).not_to be_persisted
       end
     end
+
+    context 'when domain already exists' do
+      let_it_be(:existing_project) { create(:project) }
+      let_it_be(:existing_domain) { create(:pages_domain, project: existing_project) }
+      let(:params) { { domain: existing_domain.domain } }
+      let(:service) { described_class.new(project, user, params) }
+
+      subject(:result) { service.execute }
+
+      before do
+        allow(PagesDomain).to receive(:find_by_domain_case_insensitive)
+          .with(params[:domain])
+          .and_return(existing_domain)
+      end
+
+      context 'when user can view the existing domain project' do
+        before do
+          existing_project.add_maintainer(user)
+        end
+
+        it 'returns domain with appropriate error message' do
+          expect(result).to be_a(PagesDomain)
+          expect(result).not_to be_persisted
+          expect(result.errors[:domain])
+            .to include("is already in use by project #{existing_domain.project.full_path}")
+        end
+      end
+
+      context 'when user cannot view the existing domain project' do
+        it 'returns domain with generic error message' do
+          expect(result).to be_a(PagesDomain)
+          expect(result).not_to be_persisted
+          expect(result.errors[:domain])
+            .to include("is already in use by another project")
+        end
+      end
+    end
   end
 end
