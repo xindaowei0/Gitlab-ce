@@ -37,8 +37,7 @@ How to enable:
    export GITLAB_SIMULATE_SAAS=0
    export GITLAB_LICENSE_MODE=test
    export CUSTOMER_PORTAL_URL=https://customers.staging.gitlab.com
-   export OVERRIDE_OBSERVABILITY_QUERY_URL=https://observe.staging.gitlab.com
-   export OVERRIDE_OBSERVABILITY_INGEST_URL=https://observe.staging.gitlab.com
+   export OVERRIDE_OBSERVABILITY_URL=https://observe.staging.gitlab.com
    ```
 
    On a non-GDK/GCK instance, you can set the variables using `gitlab_rails['env']` in the `gitlab.rb` file:
@@ -47,8 +46,7 @@ How to enable:
    gitlab_rails['env'] = {
    'GITLAB_LICENSE_MODE' => 'test',
    'CUSTOMER_PORTAL_URL' => 'https://customers.staging.gitlab.com',
-   'OVERRIDE_OBSERVABILITY_QUERY_URL' => 'https://observe.staging.gitlab.com',
-   'OVERRIDE_OBSERVABILITY_INGEST_URL' => 'https://observe.staging.gitlab.com'
+   'OVERRIDE_OBSERVABILITY_URL' => 'https://observe.staging.gitlab.com'
    }
    ```
 
@@ -61,7 +59,6 @@ How to enable:
 1. Restart your instance (e.g. `gdk restart`).
 1. Follow the [instructions to activate your new license](../../administration/license.md#activate-gitlab-ee).
 1. Test out the GitLab Observability feature by navigating to a project and selecting Tracing, Metrics, or Logs from the Monitor section of the navigation menu.
-1. If you are seeing 404 errors you might need to manually [refresh](../../subscriptions/self_managed/index.md#manually-synchronize-subscription-data) your license data.
 
 ### Use the purpose built `devvm`
 

@@ -851,21 +851,22 @@ RSpec.describe Member, feature_category: :groups_and_projects do
       end
     end
 
-    describe '.including_user_ids' do
-      let_it_be(:active_group_member) { create(:group_member, group: group) }
-
-      it 'includes members with given user ids' do
-        expect(group.members.including_user_ids(active_group_member.user_id)).to include active_group_member
-        expect(group.members.including_user_ids(non_existing_record_id)).to be_empty
-      end
-    end
-
     describe '.excluding_users' do
       let_it_be(:active_group_member) { create(:group_member, group: group) }
 
       it 'excludes members with given user ids' do
         expect(group.members.excluding_users([])).to include active_group_member
         expect(group.members.excluding_users(active_group_member.user_id)).not_to include active_group_member
+      end
+    end
+
+    describe '.no_activity_today' do
+      let_it_be(:active_group_member) { create(:group_member, group: group) }
+      let_it_be(:inactive_group_member) { create(:group_member, group: group, last_activity_on: 1.month.ago) }
+
+      it 'returns members with no activity today' do
+        expect(group.members.no_activity_today).to include inactive_group_member
+        expect(group.members.no_activity_today).not_to include active_group_member
       end
     end
   end
