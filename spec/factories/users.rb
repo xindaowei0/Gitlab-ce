@@ -12,6 +12,7 @@ FactoryBot.define do
     can_create_group { true }
     color_scheme_id { 1 }
     color_mode_id { 1 }
+    bot_namespace { nil }
 
     after(:build) do |user, evaluator|
       # UserWithNamespaceShim is not defined in gdk reset-data. We assume the shim is enabled in this case.
@@ -107,6 +108,7 @@ FactoryBot.define do
 
     trait :project_bot do
       user_type { :project_bot }
+      after(:create) { |user, _| user.bot_namespace = create(:group) unless user.bot_namespace }
     end
 
     trait :service_account do

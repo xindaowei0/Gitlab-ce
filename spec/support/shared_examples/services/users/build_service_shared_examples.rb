@@ -23,11 +23,14 @@ RSpec.shared_examples 'common user build items' do
 
   context 'when user_type is provided' do
     context 'when project_bot' do
+      let_it_be(:group) { create(:group) }
+
       before do
-        params.merge!({ user_type: :project_bot })
+        params.merge!({ user_type: :project_bot, bot_namespace: group })
       end
 
       it { expect(user.project_bot?).to be true }
+      it { expect(user.bot_namespace).to eq(group) }
     end
 
     context 'when not a project_bot' do

@@ -6,5 +6,6 @@ FactoryBot.define do
     job_title { 'VP of Sales' }
     pronouns { nil }
     pronunciation { nil }
+    bot_namespace { nil }
   end
 end
