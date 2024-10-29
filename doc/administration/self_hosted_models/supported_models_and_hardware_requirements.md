@@ -14,7 +14,7 @@ DETAILS:
 
 > - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/12972) in GitLab 17.1 [with a flag](../../administration/feature_flags.md) named `ai_custom_model`. Disabled by default.
 > - [Enabled on self-managed](https://gitlab.com/groups/gitlab-org/-/epics/15176) in GitLab 17.6.
-> - Changed to require GitLab Duo add-on in GitLab 17.6 and later.
+> - GitLab Duo add-on required in GitLab 17.6 and later.
 
 The following table shows the supported models along with their specific features and hardware requirements to help you select the model that best fits your infrastructure needs for optimal performance.
 
@@ -56,9 +56,9 @@ The following models are under evaluation, and support is limited:
 
 ## Hardware Requirements
 
-For optimal performance, the following hardware specifications are recommended as baselines for hosting these models. Hosting requirements may vary depending model to model, so we recommend checking model vendor documentation as well:
+For optimal performance, the following hardware specifications are recommended for hosting these models:
 
 - **CPU**: Minimum 8 cores (16 threads recommended).
 - **RAM**: At least 32 GB (64 GB or more recommended for larger models).
-- **GPU**: 2x NVIDIA A100 or equivalent for optimal inference performance.
+- **GPU**: NVIDIA A100 or equivalent for optimal inference performance.
 - **Storage**: SSD with sufficient space for model weights and data.
