@@ -245,6 +245,9 @@ export default {
       this.updateInProgress = true;
       const { localAssigneeIds } = this;
 
+      // let parent know that widget was updated
+      this.$emit('widgetUpdated');
+
       if (this.workItemId === newWorkItemId(this.workItemType)) {
         this.$apollo.mutate({
           mutation: updateNewWorkItemMutation,

@@ -190,6 +190,9 @@ export default {
       this.updateInProgress = true;
       let newSelectedItems;
 
+      // let parent know that widget was updated
+      this.$emit('widgetUpdated');
+
       const differingItems = xor(newSelectedItemIds, this.selectedItemIds);
 
       if (differingItems === 0) return;

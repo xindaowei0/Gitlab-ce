@@ -289,6 +289,7 @@ export default {
       this.initialDescriptionText = this.descriptionText;
     },
     setDescriptionText(newText) {
+      console.log('heo');
       this.descriptionText = newText;
       this.$emit('updateDraft', this.descriptionText);
       updateDraft(this.autosaveKey, this.descriptionText);

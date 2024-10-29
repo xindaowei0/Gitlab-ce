@@ -86,6 +86,11 @@ export default {
       required: false,
       default: false,
     },
+    isModal: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
     parentId: {
       type: String,
       required: false,
@@ -112,6 +117,16 @@ export default {
       validator: (i) => i.id && i.type && i.reference,
       default: null,
     },
+    shouldDiscardDraft: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
+    isFormEdited: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
   },
   data() {
     return {
@@ -124,6 +139,7 @@ export default {
       selectedWorkItemTypeId: null,
       loading: false,
       showWorkItemTypeSelect: false,
+      hasUserEditedWidgets: false,
     };
   },
   apollo: {
@@ -337,6 +353,24 @@ export default {
         this.relatedItem?.id
       );
     },
+    isTitleDescriptionFilled() {
+      const isTitleFilled = Boolean(this.workItemTitle) && this.workItemTitle !== '';
+      const isDescriptionFilled =
+        Boolean(this.workItemDescription) && this.workItemDescription !== '';
+
+      return isTitleFilled || isDescriptionFilled;
+    },
+  },
+  watch: {
+    shouldDiscardDraft: {
+      immediate: true,
+      handler(shouldDiscardDraft) {
+        // if component is rendered in a modal and user added data, discard draft once clicked on discard modal confirmation
+        if (shouldDiscardDraft && this.isModal) {
+          this.handleDiscardDraft();
+        }
+      },
+    },
   },
   methods: {
     isWidgetSupported(widgetType) {
@@ -348,9 +382,17 @@ export default {
       const title = newValue || this.workItemTitle;
       this.isTitleValid = Boolean(title.trim());
     },
+    updatedItemWidget() {
+      this.hasUserEditedWidgets = true;
+      this.$emit('formUpdated');
+    },
     async updateDraftData(type, value) {
       if (type === 'title') {
         this.validate(value);
+      }
+
+      if (this.isTitleDescriptionFilled) {
+        this.$emit('formUpdated');
       }
 
       try {
@@ -479,7 +521,20 @@ export default {
       }
     },
     handleCancelClick() {
-      this.$emit('cancel');
+      // if component is rendered in a modal and user modified data, ask to confirm discarding draft
+      // isFormEdited is a parent prop that saves the form state when this component is closed to show confirmation modal
+      if (
+        this.isModal &&
+        (this.isFormEdited || this.hasUserEditedWidgets || this.isTitleDescriptionFilled)
+      ) {
+        this.$emit('confirmCancel');
+      } else {
+        this.$emit('discard');
+        this.handleDiscardDraft();
+      }
+      this.hasUserEditedWidgets = false;
+    },
+    handleDiscardDraft() {
       const workItemTypeName = this.selectedWorkItemTypeName || this.workItemTypeName;
       const autosaveKey = getNewWorkItemAutoSaveKey(this.fullPath, workItemTypeName);
       clearDraft(autosaveKey);
@@ -597,6 +652,7 @@ export default {
                 :allows-multiple-assignees="workItemAssignees.allowsMultipleAssignees"
                 :work-item-type="selectedWorkItemTypeName"
                 :can-invite-members="workItemAssignees.canInviteMembers"
+                @widgetUpdated="updatedItemWidget"
                 @error="$emit('error', $event)"
               />
             </template>
@@ -609,6 +665,7 @@ export default {
                 :work-item-id="workItemId"
                 :work-item-iid="workItemIid"
                 :work-item-type="selectedWorkItemTypeName"
+                @widgetUpdated="updatedItemWidget"
                 @error="$emit('error', $event)"
               />
             </template>
@@ -622,6 +679,7 @@ export default {
                 :work-item-id="workItemId"
                 :work-item-iid="workItemIid"
                 :work-item-type="selectedWorkItemTypeName"
+                @widgetUpdated="updatedItemWidget"
                 @error="$emit('error', $event)"
               />
             </template>
@@ -638,6 +696,7 @@ export default {
                 :start-date-inherited="workItemRolledupDates.startDate"
                 :work-item-type="selectedWorkItemTypeName"
                 :work-item="workItem"
+                @widgetUpdated="updatedItemWidget"
                 @error="$emit('error', $event)"
               />
             </template>
@@ -648,6 +707,7 @@ export default {
                 :work-item-iid="workItemIid"
                 :work-item-type="selectedWorkItemTypeName"
                 :full-path="fullPath"
+                @widgetUpdated="updatedItemWidget"
                 @error="$emit('error', $event)"
               />
             </template>
@@ -657,6 +717,7 @@ export default {
                 :work-item="workItem"
                 :full-path="fullPath"
                 :can-update="canUpdate"
+                @widgetUpdated="updatedItemWidget"
                 @error="$emit('error', $event)"
               />
             </template>
@@ -667,6 +728,7 @@ export default {
                 :work-item-id="workItemId"
                 :work-item-iid="workItemIid"
                 :work-item-type="selectedWorkItemTypeName"
+                @widgetUpdated="updatedItemWidget"
                 @error="$emit('error', $event)"
               />
             </template>

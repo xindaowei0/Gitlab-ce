@@ -1,7 +1,7 @@
 <script>
 import { GlButton, GlModal, GlDisclosureDropdownItem } from '@gitlab/ui';
 import { visitUrl } from '~/lib/utils/url_utility';
-import { __ } from '~/locale';
+import { __, s__, sprintf } from '~/locale';
 import { setNewWorkItemCache } from '~/work_items/graphql/cache_utils';
 import { isWorkItemItemValidEnum } from '~/work_items/utils';
 import {
@@ -76,7 +76,10 @@ export default {
   },
   data() {
     return {
-      isVisible: false,
+      isCreateModalVisible: false,
+      isCancelConfirmationModalVisible: false,
+      shouldDiscardDraft: false,
+      isFormEdited: false,
       workItemTypes: [],
     };
   },
@@ -126,25 +129,54 @@ export default {
     dropdownItem() {
       return {
         text: this.newWorkItemText,
-        action: this.showModal,
+        action: this.toggleCreateModalVisibility(true),
       };
+    },
+    cancelConfirmationText() {
+      return sprintf(s__('WorkItem|Are you sure you want to cancel this %{workItemType}?'), {
+        workItemType: this.workItemTypeName.toLocaleLowerCase(),
+      });
     },
   },
   watch: {
     visible: {
       immediate: true,
       handler(visible) {
-        this.isVisible = visible;
+        this.isCreateModalVisible = visible;
       },
     },
   },
   methods: {
-    hideModal() {
-      this.$emit('hideModal');
-      this.isVisible = false;
+    toggleCreateModalVisibility(value) {
+      this.isCreateModalVisible = value;
+
+      if (!value) {
+        this.$emit('hideModal');
+      }
     },
-    showModal() {
-      this.isVisible = true;
+    toggleCancelConfirmationModalVisibility(value) {
+      this.isCancelConfirmationModalVisible = value;
+    },
+    handleConfirmCancelation() {
+      this.toggleCreateModalVisibility(false);
+      this.toggleCancelConfirmationModalVisibility(true);
+    },
+    handleDiscardClick() {
+      this.toggleCreateModalVisibility(false);
+    },
+    handleCancelConfirmationAction(decision) {
+      if (decision === 'continueEditing') {
+        this.shouldDiscardDraft = false;
+        this.toggleCancelConfirmationModalVisibility(false);
+        this.toggleCreateModalVisibility(true);
+      } else {
+        // trigger discard draft function on create work item component
+        this.shouldDiscardDraft = true;
+        this.toggleCancelConfirmationModalVisibility(false);
+      }
+    },
+    handleIsFormEdited(value) {
+      this.isFormEdited = value;
     },
     handleCreated(workItem) {
       this.$toast.show(this.workItemCreatedText, {
@@ -188,31 +220,64 @@ export default {
         category="primary"
         variant="confirm"
         data-testid="new-epic-button"
-        @click="showModal"
+        @click="toggleCreateModalVisibility(true)"
         >{{ newWorkItemText }}
       </gl-button>
     </template>
     <gl-modal
       modal-id="create-work-item-modal"
       modal-class="create-work-item-modal"
-      :visible="isVisible"
+      :visible="isCreateModalVisible"
       :title="newWorkItemText"
       size="lg"
       hide-footer
-      @hide="hideModal"
+      @hide="
+        {
+          isFormEdited ? handleConfirmCancelation() : toggleCreateModalVisibility(false);
+        }
+      "
     >
       <create-work-item
         :description="description"
         hide-form-title
         :is-group="isGroup"
+        :is-modal="true"
         :parent-id="parentId"
         :show-project-selector="showProjectSelector"
         :title="title"
         :work-item-type-name="workItemTypeName"
         :related-item="relatedItem"
-        @cancel="hideModal"
+        :should-discard-draft="shouldDiscardDraft"
+        :is-form-edited="isFormEdited"
+        @formUpdated="handleIsFormEdited(true)"
+        @confirmCancel="handleConfirmCancelation"
+        @discard="handleDiscardClick"
         @workItemCreated="handleCreated"
       />
+    </gl-modal>
+    <gl-modal
+      modal-id="create-work-item-cancel-confirmation-modal"
+      modal-class="create-work-item-cancel-confirmation-modal"
+      :visible="isCancelConfirmationModalVisible"
+      :scrollable="false"
+      no-close-on-esc
+      no-close-on-backdrop
+      hide-header
+      hide-header-close
+    >
+      <p class="gl-mb-0 gl-mt-4">{{ cancelConfirmationText }}</p>
+
+      <template #modal-footer>
+        <gl-button type="button" @click="handleCancelConfirmationAction('continueEditing')">{{
+          s__('WorkItem|Continue editing')
+        }}</gl-button>
+        <gl-button
+          type="button"
+          variant="confirm"
+          @click="handleCancelConfirmationAction('discard')"
+          >{{ s__('WorkItem|Discard changes') }}</gl-button
+        >
+      </template>
     </gl-modal>
   </div>
 </template>
