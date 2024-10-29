@@ -206,6 +206,7 @@ gdk-qa-non-blocking:
       - qa/tmp/*.txt
       - qa/tmp/*.log
       - qa/tmp/qa-test-*/*
+      - qa/tmp/failure_screenshots/*
     reports:
       dotenv: ""
   rules:
