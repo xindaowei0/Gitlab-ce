@@ -6,6 +6,7 @@ module Types
     description 'Access level of a group or project member'
 
     value 'GUEST', value: Gitlab::Access::GUEST, description: 'Guest access.'
+    value 'PLANNER', value: Gitlab::Access::PLANNER, description: 'Planner access.'
     value 'REPORTER', value: Gitlab::Access::REPORTER, description: 'Reporter access.'
     value 'DEVELOPER', value: Gitlab::Access::DEVELOPER, description: 'Developer access.'
     value 'MAINTAINER', value: Gitlab::Access::MAINTAINER, description: 'Maintainer access.'
