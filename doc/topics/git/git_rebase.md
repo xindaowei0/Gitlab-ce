@@ -260,7 +260,7 @@ you can't approve a merge request if you have rebased it.
 
 ## Related topics
 
-- [Revert and undo changes](undo.md)
+- [Numerous undo possibilities in Git](undo.md#undo-staged-local-changes-without-modifying-history)
 - [Git documentation for branches and rebases](https://git-scm.com/book/en/v2/Git-Branching-Rebasing)
 - [Project squash and merge settings](../../user/project/merge_requests/squash_and_merge.md#configure-squash-options-for-a-project)
 
@@ -274,9 +274,11 @@ If, after using the `/rebase`
 [quick action](../../user/project/quick_actions.md#issues-merge-requests-and-epics),
 you see this error, a rebase cannot be scheduled:
 
+<!-- vale gitlab_base.CurrentStatus  = NO -->
 ```plaintext
 This merge request is currently in an unmergeable state, and cannot be rebased.
 ```
+<!-- vale gitlab_base.CurrentStatus  = YES -->
 
 This error occurs if any of these conditions are true:
 

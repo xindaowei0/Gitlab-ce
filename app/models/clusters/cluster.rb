@@ -324,7 +324,9 @@ module Clusters
         .where(environment_scope: environment_scope)
         .where.not(id: id)
 
-      errors.add(:environment_scope, 'cannot add duplicated environment scope') if duplicate_management_clusters.any?
+      if duplicate_management_clusters.any?
+        errors.add(:environment_scope, 'cannot add duplicated environment scope')
+      end
     end
 
     def unique_environment_scope
@@ -393,11 +395,15 @@ module Clusters
     end
 
     def no_groups
-      errors.add(:cluster, 'cannot have groups assigned') if groups.any?
+      if groups.any?
+        errors.add(:cluster, 'cannot have groups assigned')
+      end
     end
 
     def no_projects
-      errors.add(:cluster, 'cannot have projects assigned') if projects.any?
+      if projects.any?
+        errors.add(:cluster, 'cannot have projects assigned')
+      end
     end
   end
 end
