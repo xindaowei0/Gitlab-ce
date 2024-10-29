@@ -10575,9 +10575,6 @@ msgstr ""
 msgid "CICD|CI/CD job token can be used to authenticate a Git push to this repository, using the permissions of the user that started the job."
 msgstr ""
 
-msgid "CICD|Configure CI/CD job token settings for all projects."
-msgstr ""
-
 msgid "CICD|Continuous deployment to production"
 msgstr ""
 
@@ -10597,9 +10594,6 @@ msgid "CICD|Developer"
 msgstr ""
 
 msgid "CICD|Disabling this feature is a permanent change."
-msgstr ""
-
-msgid "CICD|Enable and enforce job token allowlist for all projects."
 msgstr ""
 
 msgid "CICD|Enable feature to limit job token access to the following projects."
@@ -10656,16 +10650,10 @@ msgstr ""
 msgid "CICD|Use separate caches for protected branches"
 msgstr ""
 
-msgid "CICD|When enabled, all projects must use their allowlist to control CI/CD job token access between projects. The option to allow access from all groups and projects is hidden. %{link_start}Learn More.%{link_end}"
-msgstr ""
-
 msgid "CICD|group enabled"
 msgstr ""
 
 msgid "CICD|instance enabled"
-msgstr ""
-
-msgid "CID|Job token permissions"
 msgstr ""
 
 msgid "CODEOWNERS rule violation"
@@ -35072,9 +35060,6 @@ msgstr ""
 msgid "MlModelRegistry|Provide the max allowed file size"
 msgstr ""
 
-msgid "MlModelRegistry|Publisher"
-msgstr ""
-
 msgid "MlModelRegistry|Save changes"
 msgstr ""
 
@@ -35093,9 +35078,6 @@ msgstr ""
 msgid "MlModelRegistry|This model has no candidates"
 msgstr ""
 
-msgid "MlModelRegistry|Total versions"
-msgstr ""
-
 msgid "MlModelRegistry|Triggered by"
 msgstr ""
 
@@ -35106,9 +35088,6 @@ msgid "MlModelRegistry|User canceled upload."
 msgstr ""
 
 msgid "MlModelRegistry|Using the MLflow client"
-msgstr ""
-
-msgid "MlModelRegistry|Version card"
 msgstr ""
 
 msgid "MlModelRegistry|Version created %{timeAgo} by %{author}"
@@ -38418,9 +38397,6 @@ msgstr ""
 msgid "Organization|Organization overview"
 msgstr ""
 
-msgid "Organization|Organization role"
-msgstr ""
-
 msgid "Organization|Organization settings"
 msgstr ""
 
@@ -40028,10 +40004,7 @@ msgstr ""
 msgid "PipelineEditorTutorial|If you’re using a self-managed GitLab instance, %{linkStart}make sure your instance has runners available.%{linkEnd}"
 msgstr ""
 
-msgid "PipelineEditorTutorial|Learn CI/CD with GitLab University"
-msgstr ""
-
-msgid "PipelineEditorTutorial|Learn how to set up and use GitLab CI/CD with guided tutorials, videos, and best practices in %{linkStart}GitLab University.%{linkEnd}"
+msgid "PipelineEditorTutorial|Learn how to set up and use GitLab CI/CD with guided tutorials, videos, and best practices in %{linkStart}GitLab University%{linkEnd}."
 msgstr ""
 
 msgid "PipelineEditorTutorial|Learn more about %{linkStart}GitLab CI/CD concepts%{linkEnd}"
@@ -40040,13 +40013,7 @@ msgstr ""
 msgid "PipelineEditorTutorial|Make your pipeline more efficient with the %{linkStart}Needs keyword%{linkEnd}"
 msgstr ""
 
-msgid "PipelineEditorTutorial|Pipeline configuration reference"
-msgstr ""
-
 msgid "PipelineEditorTutorial|Resources to help with your CI/CD configuration:"
-msgstr ""
-
-msgid "PipelineEditorTutorial|Run your first pipeline"
 msgstr ""
 
 msgid "PipelineEditorTutorial|Select the pipeline ID to view the full details about your first pipeline run."
@@ -40061,13 +40028,22 @@ msgstr ""
 msgid "PipelineEditorTutorial|This template creates a simple test pipeline. To use it:"
 msgstr ""
 
-msgid "PipelineEditorTutorial|Tip: Visualize and validate your pipeline"
-msgstr ""
-
 msgid "PipelineEditorTutorial|Use the Visualize and Lint tabs in the pipeline editor to visualize your pipeline and check for any errors or warnings before committing your changes."
 msgstr ""
 
 msgid "PipelineEditorTutorial|View %{linkStart}.gitlab-ci.yml syntax reference%{linkEnd}"
+msgstr ""
+
+msgid "PipelineEditorTutorial|⚙️ Pipeline configuration reference"
+msgstr ""
+
+msgid "PipelineEditorTutorial|🎓 Learn CI/CD with GitLab University"
+msgstr ""
+
+msgid "PipelineEditorTutorial|💡 Tip: Visualize and validate your pipeline"
+msgstr ""
+
+msgid "PipelineEditorTutorial|🚀 Run your first pipeline"
 msgstr ""
 
 msgid "PipelineEditor|Configuration content has changed. Re-run validation for updated results."
@@ -41417,9 +41393,6 @@ msgstr ""
 msgid "Preferences|Choose the appearance of the application."
 msgstr ""
 
-msgid "Preferences|Choose the default editor for writing content. You can switch editors temporarily when editing."
-msgstr ""
-
 msgid "Preferences|Choose the navigation theme."
 msgstr ""
 
@@ -41457,9 +41430,6 @@ msgid "Preferences|Customize the behavior of the system layout and default views
 msgstr ""
 
 msgid "Preferences|Customize the colors of removed and added lines in diffs."
-msgstr ""
-
-msgid "Preferences|Default text editor"
 msgstr ""
 
 msgid "Preferences|Diff colors"
@@ -41562,12 +41532,6 @@ msgid "Preferences|Time preferences"
 msgstr ""
 
 msgid "Preferences|Turns on or off the ability to follow or be followed by other users."
-msgstr ""
-
-msgid "Preferences|Type in plain text, using Markdown."
-msgstr ""
-
-msgid "Preferences|Type in rich text, as you see it."
 msgstr ""
 
 msgid "Preferences|Use exact code search instead of advanced search to search for code in GitLab."
@@ -54849,12 +54813,6 @@ msgstr ""
 msgid "Text style"
 msgstr ""
 
-msgid "TextEditor|Plain text editor"
-msgstr ""
-
-msgid "TextEditor|Rich text editor"
-msgstr ""
-
 msgid "Thank you for your business."
 msgstr ""
 
@@ -60732,9 +60690,6 @@ msgstr ""
 msgid "View members"
 msgstr ""
 
-msgid "View merge requests you're involved with from start to finish by highlighting those that Needs Attention and those you are Following."
-msgstr ""
-
 msgid "View milestones"
 msgstr ""
 
@@ -60861,9 +60816,6 @@ msgid "VisibilityLevel|This visibility level is not allowed because the parent g
 msgstr ""
 
 msgid "VisibilityLevel|Unknown"
-msgstr ""
-
-msgid "Visit new homepage"
 msgstr ""
 
 msgid "Visual Studio Code (HTTPS)"
@@ -64196,9 +64148,6 @@ msgid "Your membership in %{project_or_group} %{project_or_group_name} will expi
 msgstr ""
 
 msgid "Your membership will expire in %{days_to_expire} days"
-msgstr ""
-
-msgid "Your merge requests have a new homepage!"
 msgstr ""
 
 msgid "Your name"

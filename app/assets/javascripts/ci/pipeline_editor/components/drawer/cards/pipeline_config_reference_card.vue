@@ -9,7 +9,6 @@ import {
   CI_YAML_LINK,
   pipelineEditorTrackingOptions,
 } from '../../../constants';
-import PipelineEditorDrawerSection from '../pipeline_editor_drawer_section.vue';
 
 export default {
   CI_EXAMPLES_LINK,
@@ -17,7 +16,7 @@ export default {
   CI_NEEDS_LINK,
   CI_YAML_LINK,
   i18n: {
-    title: s__('PipelineEditorTutorial|Pipeline configuration reference'),
+    title: s__('PipelineEditorTutorial|⚙️ Pipeline configuration reference'),
     firstParagraph: s__('PipelineEditorTutorial|Resources to help with your CI/CD configuration:'),
     browseExamples: s__(
       'PipelineEditorTutorial|Browse %{linkStart}CI/CD examples and templates%{linkEnd}',
@@ -35,7 +34,6 @@ export default {
   components: {
     GlLink,
     GlSprintf,
-    PipelineEditorDrawerSection,
   },
   mixins: [Tracking.mixin()],
   inject: ['ciExamplesHelpPagePath', 'ciHelpPagePath', 'needsHelpPagePath', 'ymlHelpPagePath'],
@@ -48,7 +46,8 @@ export default {
 };
 </script>
 <template>
-  <pipeline-editor-drawer-section emoji="gear" :title="$options.i18n.title">
+  <div>
+    <h3 class="gl-mb-5 gl-mt-0 gl-text-lg">{{ $options.i18n.title }}</h3>
     <p class="gl-mb-3">{{ $options.i18n.firstParagraph }}</p>
     <ul class="gl-mb-0">
       <li>
@@ -57,7 +56,6 @@ export default {
             <gl-link
               :href="ciExamplesHelpPagePath"
               target="_blank"
-              data-testid="ci-examples-link"
               @click="trackHelpPageClick($options.CI_EXAMPLES_LINK)"
             >
               {{ content }}
@@ -71,7 +69,6 @@ export default {
             <gl-link
               :href="ymlHelpPagePath"
               target="_blank"
-              data-testid="ci-yaml-link"
               @click="trackHelpPageClick($options.CI_YAML_LINK)"
             >
               {{ content }}
@@ -85,7 +82,6 @@ export default {
             <gl-link
               :href="ciHelpPagePath"
               target="_blank"
-              data-testid="ci-help-link"
               @click="trackHelpPageClick($options.CI_HELP_LINK)"
             >
               {{ content }}
@@ -99,7 +95,6 @@ export default {
             <gl-link
               :href="needsHelpPagePath"
               target="_blank"
-              data-testid="ci-needs-link"
               @click="trackHelpPageClick($options.CI_NEEDS_LINK)"
             >
               {{ content }}
@@ -108,5 +103,5 @@ export default {
         </gl-sprintf>
       </li>
     </ul>
-  </pipeline-editor-drawer-section>
+  </div>
 </template>

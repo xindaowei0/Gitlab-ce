@@ -1,7 +1,6 @@
 <script>
 import { GlSprintf } from '@gitlab/ui';
 import { s__ } from '~/locale';
-import PipelineEditorDrawerSection from '../pipeline_editor_drawer_section.vue';
 
 export default {
   i18n: {
@@ -15,12 +14,12 @@ export default {
   },
   components: {
     GlSprintf,
-    PipelineEditorDrawerSection,
   },
 };
 </script>
 <template>
-  <pipeline-editor-drawer-section emoji="wave" :title="$options.i18n.title">
+  <div>
+    <h3 class="gl-mb-5 gl-mt-0 gl-text-lg">{{ $options.i18n.title }}</h3>
     <p class="gl-mb-3">{{ $options.i18n.firstParagraph }}</p>
     <p class="gl-mb-0">
       <gl-sprintf :message="$options.i18n.secondParagraph">
@@ -29,5 +28,5 @@ export default {
         </template>
       </gl-sprintf>
     </p>
-  </pipeline-editor-drawer-section>
+  </div>
 </template>
