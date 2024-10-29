@@ -277,12 +277,6 @@ Customers Portal:
 - Hostname
 - Instance ID
 
-Additionally, we also send add-on metrics such as:
-
-- Add-on type
-- Purchased seats
-- Assigned seats
-
 Example of a license sync request:
 
 ```json
@@ -330,14 +324,7 @@ Example of a license sync request:
   "max_historical_user_count": 75,
   "billable_users_count": 75,
   "hostname": "gitlab.example.com",
-  "instance_id": "9367590b-82ad-48cb-9da7-938134c29088",
-  "add_on_metrics": [
-    {
-      "add_on_type": "duo_enterprise",
-      "purchased_seats": 100,
-      "assigned_seats": 50
-    }
-  ]
+  "instance_id": "9367590b-82ad-48cb-9da7-938134c29088"
 }
 ```
 
@@ -452,7 +439,7 @@ If you want to renew with fewer seats, you can do either of the following:
 
 ### Renew subscription manually
 
-15 days before a subscription expires, a banner with the subscription expiry date displays for
+30 days before a subscription expires, a banner with the subscription expiry date displays for
 administrators in the GitLab user interface.
 
 You cannot manually renew your subscription more than 15 days before the subscription

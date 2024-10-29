@@ -8,8 +8,6 @@ module Gitlab
   module ApplicationRateLimiter
     InvalidKeyError = Class.new(StandardError)
 
-    LIMIT_USAGE_BUCKET = [0.25, 0.5, 0.75, 1].freeze
-
     class << self
       # Application rate limits
       #
@@ -36,7 +34,6 @@ module Gitlab
           group_projects_api: { threshold: -> { application_settings.group_projects_api_limit }, interval: 1.minute },
           groups_api: { threshold: -> { application_settings.groups_api_limit }, interval: 1.minute },
           project_api: { threshold: -> { application_settings.project_api_limit }, interval: 1.minute },
-          create_organization_api: { threshold: -> { application_settings.create_organization_api_limit }, interval: 1.minute },
           project_invited_groups_api: { threshold: -> { application_settings.project_invited_groups_api_limit }, interval: 1.minute },
           projects_api: { threshold: -> { application_settings.projects_api_limit }, interval: 10.minutes },
           user_contributed_projects_api: { threshold: -> { application_settings.user_contributed_projects_api_limit }, interval: 1.minute },
@@ -148,8 +145,6 @@ module Gitlab
                   strategy.increment(cache_key, expiry)
                 end
 
-        report_metrics(key, value, threshold_value, peek)
-
         value > threshold_value
       end
 
@@ -196,27 +191,6 @@ module Gitlab
       # @return [Boolean] Whether or not a request is currently throttled
       def peek(key, scope:, threshold: nil, interval: nil, users_allowlist: nil)
         throttled?(key, peek: true, scope: scope, threshold: threshold, interval: interval, users_allowlist: users_allowlist)
-      end
-
-      def report_metrics(key, value, threshold, peek)
-        return if Feature.disabled?(:emit_application_rate_limiter_histogram, Feature.current_request)
-        return if threshold == 0 # guard against div-by-zero
-
-        label = {
-          throttle_key: key,
-          peek: peek,
-          feature_category: Gitlab::ApplicationContext.current_context_attribute(:feature_category)
-        }
-        application_rate_limiter_histogram.observe(label, value / threshold.to_f)
-      end
-
-      def application_rate_limiter_histogram
-        @application_rate_limiter_histogram ||= Gitlab::Metrics.histogram(
-          :gitlab_application_rate_limiter_throttle_utilization_ratio,
-          "The utilization-ratio of a throttle.",
-          { peek: nil, throttle_key: nil, feature_category: nil },
-          LIMIT_USAGE_BUCKET
-        )
       end
 
       # Logs request using provided logger

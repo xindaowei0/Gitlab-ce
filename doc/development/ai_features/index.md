@@ -68,16 +68,6 @@ In SaaS mode, membership to a group with Duo features enabled is what enables
 many AI features. Make sure that your test user is a member of the group with
 Duo features enabled (`test-group-name`).
 
-This Rake task creates Duo Enterprise add-on attached to that group.
-
-In case you need Duo Pro add-on attached, please use:
-
-```shell
-GITLAB_SIMULATE_SAAS=1 bundle exec 'rake gitlab:duo:setup[test-group-name,duo_pro]'
-```
-
-Duo Pro add-on serves smaller scope of features. Usage of add-on depends on what features you want to use.
-
 #### Option B: in Self-managed Mode
 
 **Why:** If you want to test something specific to self-managed, such as Custom
@@ -88,22 +78,12 @@ Models.
 Run the Rake task to set up Duo features for the instance:
 
 ```shell
-GITLAB_SIMULATE_SAAS=0 bundle exec 'rake gitlab:duo:setup_instance'
+GITLAB_SIMULATE_SAAS=0 bundle exec 'rake gitlab:duo:setup'
 ```
 
 ```shell
 gdk restart
 ```
-
-This Rake task creates Duo Enterprise add-on attached to your instance.
-
-In case you need Duo Pro add-on attached, please use:
-
-```shell
-GITLAB_SIMULATE_SAAS=0 bundle exec 'rake gitlab:duo:setup_instance[duo_pro]'
-```
-
-Duo Pro add-on serves smaller scope of features. Usage of add-on depends on what features you want to use.
 
 ### Recommended: Set `CLOUD_CONNECTOR_SELF_SIGN_TOKENS` environment variable
 
@@ -379,16 +359,14 @@ J --> K[::GitlabSchema.subscriptions.trigger]
 
 ## How to implement a new action
 
-Implementing a new AI action will require changes across different components.
+Implementing a new AI action will require changes in the GitLab monolith as well as in the AI Gateway.
 We'll use the example of wanting to implement an action that allows users to rewrite issue descriptions according to
 a given prompt.
 
 ### 1. Add your action to the Cloud Connector feature list
 
 The Cloud Connector configuration stores the permissions needed to access your service, as well as additional metadata.
-If there's still not an entry for your feature, you'll need to add one in two places:
-
-- In the GitLab monolith:
+For more information, see [Cloud Connector: Configuration](../cloud_connector/configuration.md).
 
 ```yaml
 # ee/config/cloud_connector/access_data.yml
@@ -402,23 +380,6 @@ services:
         unit_primitives:
           - rewrite_issue_description
 ```
-
-- In [`customers-gitlab-com`](https://gitlab.com/gitlab-org/customers-gitlab-com):
-
-```yaml
-# config/cloud_connector.yml
-
-services:
-  # ...
-  rewrite_description:
-    backend: 'gitlab-ai-gateway'
-    bundled_with:
-      duo_enterprise:
-        unit_primitives:
-          - rewrite_issue_description
-```
-
-For more information, see [Cloud Connector: Configuration](../cloud_connector/configuration.md).
 
 ### 2. Create an Agent definition in the AI Gateway
 
@@ -575,9 +536,7 @@ class AiFeaturesCatalogue
   }.freeze
 ```
 
-1. Create `prompt_migration_#{feature_name}` feature flag (e.g `prompt_migration_generate_description`)
-
-When the feature flag is enabled, the `aigw_service_class` will be used to process the AI action.
+When the feature flag `ai_gateway_agents` is enabled, the `aigw_service_class` will be used to process the AI action.
 Once you've validated the correct functioning of your action, you can remove the `aigw_service_class` key and replace
 the `service_class` with the new `AiGateway::Completions` class to make it the permanent provider.
 
@@ -750,10 +709,6 @@ Gitlab::Llm::Anthropic::Client.new(user, unit_primitive: 'your_feature')
 
 In addition to standard logging in the GitLab Rails Monolith instance, specialized logging is available for features based on large language models (LLMs).
 
-### Logged events
-
-Currently logged events are documented [here](logged_events.md).
-
 ### Implementation
 
 #### Logger Class
@@ -767,10 +722,10 @@ To implement LLM-specific logging, use the `Gitlab::Llm::Logger` class.
 ### Feature Flag
 
 A feature flag named `expanded_ai_logging` controls the logging of sensitive data.
-Use the `conditional_info` helper method for conditional logging based on the feature flag status:
+Use the `info_or_debug` helper method for conditional logging based on the feature flag status:
 
 - If the feature flag is enabled for the current user, it logs the information on `info` level (logs are accessible in Kibana).
-- If the feature flag is disabled for the current user, it logs the information on `info` level, but without optional parameters (logs are accessible in Kibana, but only obligatory fields).
+- If the feature flag is disabled for the current user, it logs the information on `debug` level (logs are not accessible in Kibana).
 
 ### Best Practices
 
@@ -778,20 +733,20 @@ When implementing logging for LLM features, consider the following:
 
 - Identify critical information for debugging purposes.
 - Ensure compliance with privacy requirements by not logging sensitive user data without proper authorization.
-- Use the `conditional_info` helper method to respect the `expanded_ai_logging` feature flag.
+- Use the `info_or_debug` helper method to respect the `expanded_ai_logging` feature flag.
 - Structure your logs to provide meaningful insights for troubleshooting and analysis.
 
 ### Example Usage
 
 ```ruby
-# including concern that handles logging
-include Gitlab::Llm::Concerns::Logger
+# Logging non-sensitive information
+Gitlab::Llm::Logger.build.info("LLM feature initialized")
 
 # Logging potentially sensitive information
-log_conditional_info(user, message:"User prompt processed", event_name: 'ai_event', ai_component: 'abstraction_layer', prompt: sanitized_prompt)
+Gitlab::Llm::Logger.build.info_or_debug(user, message:"User prompt processed: #{sanitized_prompt}")
 
 # Logging application error information
-log_error(user, message: "System application error", event_name: 'ai_event', ai_component: 'abstraction_layer', error_message: sanitized_error_message)
+Gitlab::Llm::Logger.build.error(user, message: "System application error: #{sanitized_error_message}")
 ```
 
 **Important**: Please familiarize yourself with our [Data Retention Policy](../../user/gitlab_duo/data_usage.md#data-retention) and remember

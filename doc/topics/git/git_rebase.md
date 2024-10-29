@@ -23,7 +23,7 @@ When you rebase:
 1. Git stacks the commits you have in your branch on top of all
    the commits it imported from that branch:
 
-   ![Git rebase illustration](img/git_rebase_illustration.png)
+   ![Git rebase illustration](img/git_rebase_v13_5.png)
 
 While most rebases are performed against `main`, you can rebase against any other
 branch, such as `release-15-3`. You can also specify a different remote repository
@@ -260,7 +260,7 @@ you can't approve a merge request if you have rebased it.
 
 ## Related topics
 
-- [Revert and undo changes](undo.md)
+- [Numerous undo possibilities in Git](undo.md#undo-staged-local-changes-without-modifying-history)
 - [Git documentation for branches and rebases](https://git-scm.com/book/en/v2/Git-Branching-Rebasing)
 - [Project squash and merge settings](../../user/project/merge_requests/squash_and_merge.md#configure-squash-options-for-a-project)
 

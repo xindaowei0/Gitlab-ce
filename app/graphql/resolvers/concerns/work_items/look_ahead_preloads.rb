@@ -34,7 +34,7 @@ module WorkItems
     def widget_preloads
       {
         last_edited_by: :last_edited_by,
-        assignees: :assignees_by_name_and_id,
+        assignees: :assignees,
         participants: WorkItem.participant_includes,
         parent: :work_item_parent,
         children: { work_item_children_by_relative_position: [:author, { project: :project_feature }] },
@@ -42,8 +42,6 @@ module WorkItems
         milestone: { milestone: [:project, :group] },
         subscribed: [:assignees, :award_emoji, { notes: [:author, :award_emoji] }],
         award_emoji: { award_emoji: :awardable },
-        due_date: :dates_source,
-        start_date: :dates_source,
         closing_merge_requests: { merge_requests_closing_issues: { merge_request: [:target_project, :author] } }
       }
     end

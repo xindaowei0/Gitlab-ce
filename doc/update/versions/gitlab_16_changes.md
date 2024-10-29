@@ -124,9 +124,9 @@ see [Packaged PostgreSQL deployed in an HA/Geo Cluster](https://docs.gitlab.com/
   | ----------------------- | ----------------------- | -------- |
   | 16.5                    |  All                    | None     |
   | 16.6                    |  All                    | None     |
-  | 16.7                    |  16.7.0 - 16.7.7        | 16.7.8   |
-  | 16.8                    |  16.8.0 - 16.8.7        | 16.8.8   |
-  | 16.9                    |  16.9.0 - 16.9.8        | 16.9.9   |
+  | 16.7                    |  All                    | None     |
+  | 16.8                    |  All                    | None     |
+  | 16.9                    |  All                    | None     |
   | 16.10                   |  16.10.0 - 16.10.6      | 16.10.7  |
   | 16.11                   |  16.11.0 - 16.11.3      | 16.11.4  |
 
@@ -201,9 +201,9 @@ For more information on the changes introduced between version 2.1.0 and version
   | ----------------------- | ----------------------- | -------- |
   | 16.5                    |  All                    | None     |
   | 16.6                    |  All                    | None     |
-  | 16.7                    |  16.7.0 - 16.7.7        | 16.7.8   |
-  | 16.8                    |  16.8.0 - 16.8.7        | 16.8.8   |
-  | 16.9                    |  16.9.0 - 16.9.8        | 16.9.9   |
+  | 16.7                    |  All                    | None     |
+  | 16.8                    |  All                    | None     |
+  | 16.9                    |  All                    | None     |
   | 16.10                   |  16.10.0 - 16.10.6      | 16.10.7  |
   | 16.11                   |  16.11.0 - 16.11.3      | 16.11.4  |
 
@@ -259,9 +259,9 @@ planned for release in 16.9.1.
   | ----------------------- | ----------------------- | -------- |
   | 16.5                    |  All                    | None     |
   | 16.6                    |  All                    | None     |
-  | 16.7                    |  16.7.0 - 16.7.7        | 16.7.8   |
-  | 16.8                    |  16.8.0 - 16.8.7        | 16.8.8   |
-  | 16.9                    |  16.9.0 - 16.9.8        | 16.9.9   |
+  | 16.7                    |  All                    | None     |
+  | 16.8                    |  All                    | None     |
+  | 16.9                    |  All                    | None     |
   | 16.10                   |  16.10.0 - 16.10.6      | 16.10.7  |
   | 16.11                   |  16.11.0 - 16.11.3      | 16.11.4  |
 
@@ -337,9 +337,9 @@ planned for release in 16.9.1.
   | ----------------------- | ----------------------- | -------- |
   | 16.5                    |  All                    | None     |
   | 16.6                    |  All                    | None     |
-  | 16.7                    |  16.7.0 - 16.7.7        | 16.7.8   |
-  | 16.8                    |  16.8.0 - 16.8.7        | 16.8.8   |
-  | 16.9                    |  16.9.0 - 16.9.8        | 16.9.9   |
+  | 16.7                    |  All                    | None     |
+  | 16.8                    |  All                    | None     |
+  | 16.9                    |  All                    | None     |
   | 16.10                   |  16.10.0 - 16.10.6      | 16.10.7  |
   | 16.11                   |  16.11.0 - 16.11.3      | 16.11.4  |
 
@@ -427,9 +427,9 @@ Specific information applies to Linux package installations:
   | ----------------------- | ----------------------- | -------- |
   | 16.5                    |  All                    | None     |
   | 16.6                    |  All                    | None     |
-  | 16.7                    |  16.7.0 - 16.7.7        | 16.7.8   |
-  | 16.8                    |  16.8.0 - 16.8.7        | 16.8.8   |
-  | 16.9                    |  16.9.0 - 16.9.8        | 16.9.9   |
+  | 16.7                    |  All                    | None     |
+  | 16.8                    |  All                    | None     |
+  | 16.9                    |  All                    | None     |
   | 16.10                   |  16.10.0 - 16.10.6      | 16.10.7  |
   | 16.11                   |  16.11.0 - 16.11.3      | 16.11.4  |
 
@@ -516,9 +516,9 @@ Specific information applies to Linux package installations:
   | ----------------------- | ----------------------- | -------- |
   | 16.5                    |  All                    | None     |
   | 16.6                    |  All                    | None     |
-  | 16.7                    |  16.7.0 - 16.7.7        | 16.7.8   |
-  | 16.8                    |  16.8.0 - 16.8.7        | 16.8.8   |
-  | 16.9                    |  16.9.0 - 16.9.8        | 16.9.9   |
+  | 16.7                    |  All                    | None     |
+  | 16.8                    |  All                    | None     |
+  | 16.9                    |  All                    | None     |
   | 16.10                   |  16.10.0 - 16.10.6      | 16.10.7  |
   | 16.11                   |  16.11.0 - 16.11.3      | 16.11.4  |
 
@@ -672,9 +672,9 @@ Specific information applies to installations using Geo:
   | ----------------------- | ----------------------- | -------- |
   | 16.5                    |  All                    | None     |
   | 16.6                    |  All                    | None     |
-  | 16.7                    |  16.7.0 - 16.7.7        | 16.7.8   |
-  | 16.8                    |  16.8.0 - 16.8.7        | 16.8.8   |
-  | 16.9                    |  16.9.0 - 16.9.8        | 16.9.9   |
+  | 16.7                    |  All                    | None     |
+  | 16.8                    |  All                    | None     |
+  | 16.9                    |  All                    | None     |
   | 16.10                   |  16.10.0 - 16.10.6      | 16.10.7  |
   | 16.11                   |  16.11.0 - 16.11.3      | 16.11.4  |
 
@@ -867,7 +867,7 @@ Specific information applies to installations using Geo:
 - A `BackfillCiPipelineVariablesForPipelineIdBigintConversion` background migration is finalized with
   the `EnsureAgainBackfillForCiPipelineVariablesPipelineIdIsFinished` post-deploy migration.
   GitLab 16.2.0 introduced a [batched background migration](../background_migrations.md#batched-background-migrations) to
-  [backfill `bigint` `pipeline_id` values on the `ci_pipeline_variables` table](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/123132). This
+  [backfill bigint `pipeline_id` values on the `ci_pipeline_variables` table](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/123132). This
   migration may take a long time to complete on larger GitLab instances (4 hours to process 50 million rows reported in one case).
   To avoid a prolonged upgrade downtime, make sure the migration has completed successfully before upgrading to 16.3.
 
@@ -1107,7 +1107,7 @@ Workaround: A possible workaround is to [disable proxying](../../administration/
 - A `BackfillCiPipelineVariablesForBigintConversion` background migration is finalized with
   the `EnsureBackfillBigintIdIsCompleted` post-deploy migration.
   GitLab 16.0.0 introduced a [batched background migration](../background_migrations.md#batched-background-migrations) to
-  [backfill `bigint` `id` values on the `ci_pipeline_variables` table](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/118878). This
+  [backfill bigint `id` values on the `ci_pipeline_variables` table](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/118878). This
   migration may take a long time to complete on larger GitLab instances (4 hours to process 50 million rows reported in one case).
   To avoid a prolonged upgrade downtime, make sure the migration has completed successfully before upgrading to 16.1.
 

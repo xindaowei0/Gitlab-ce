@@ -36,6 +36,7 @@ places. This can be done by defining the columns to ignore. For example, in rele
 
 ```ruby
 class User < ApplicationRecord
+  include IgnorableColumns
   ignore_column :updated_at, remove_with: '12.7', remove_after: '2019-12-22'
 end
 ```
@@ -147,6 +148,10 @@ The steps:
 1. [Add a post-deployment migration](#add-a-post-deployment-migration-release-m) (release M)
 1. [Remove the ignore rule](#remove-the-ignore-rule-release-m1) (release M+1)
 
+NOTE:
+It's not possible to rename columns with default values. For more details, see
+[this merge request](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/52032#default-values).
+
 ### Add the regular migration (release M)
 
 First we need to create the regular migration. This migration should use
@@ -183,6 +188,7 @@ This step is similar to [the first step when column is dropped](#ignoring-the-co
 
 ```ruby
 class User < ApplicationRecord
+  include IgnorableColumns
   ignore_column :updated_at, remove_with: '12.7', remove_after: '2019-12-22'
 end
 ```
@@ -461,6 +467,7 @@ Ignore the new `bigint` columns:
 # frozen_string_literal: true
 
 class MergeRequest::Metrics < ApplicationRecord
+  include IgnorableColumns
   ignore_column :id_convert_to_bigint, remove_with: '16.0', remove_after: '2023-05-22'
 end
 ```

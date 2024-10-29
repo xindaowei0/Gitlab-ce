@@ -1,22 +1,14 @@
-import {
-  NEW_WORK_ITEM_IID,
-  WORK_ITEM_TYPE_ENUM_ISSUE,
-  WORK_ITEM_TYPE_ENUM_EPIC,
-} from '~/work_items/constants';
+import { NEW_WORK_ITEM_IID } from '~/work_items/constants';
 import {
   autocompleteDataSources,
   markdownPreviewPath,
-  newWorkItemPath,
   isReference,
   getWorkItemIcon,
   workItemRoadmapPath,
   saveShowLabelsToLocalStorage,
   getShowLabelsFromLocalStorage,
-  makeDrawerUrlParam,
-  makeDrawerItemFullPath,
 } from '~/work_items/utils';
 import { useLocalStorageSpy } from 'helpers/local_storage_helper';
-import { TYPE_EPIC } from '~/issues/constants';
 
 describe('autocompleteDataSources', () => {
   beforeEach(() => {
@@ -117,34 +109,6 @@ describe('markdownPreviewPath', () => {
   });
 });
 
-describe('newWorkItemPath', () => {
-  beforeEach(() => {
-    gon.relative_url_root = '/foobar';
-  });
-
-  it('returns correct path', () => {
-    expect(newWorkItemPath({ fullPath: 'group/project' })).toBe(
-      '/foobar/group/project/-/work_items/new',
-    );
-  });
-
-  it('returns correct path for workItemType', () => {
-    expect(
-      newWorkItemPath({ fullPath: 'group/project', workItemTypeName: WORK_ITEM_TYPE_ENUM_ISSUE }),
-    ).toBe('/foobar/group/project/-/issues/new');
-  });
-
-  it('returns correct data sources with group context', () => {
-    expect(
-      newWorkItemPath({
-        fullPath: 'group',
-        isGroup: true,
-        workItemTypeName: WORK_ITEM_TYPE_ENUM_EPIC,
-      }),
-    ).toBe('/foobar/groups/group/-/epics/new');
-  });
-});
-
 describe('getWorkItemIcon', () => {
   it.each(['epic', 'issue-type-epic'])('returns epic icon in case of %s', (icon) => {
     expect(getWorkItemIcon(icon)).toBe('epic');
@@ -233,48 +197,5 @@ describe('utils for remembering user showLabel preferences', () => {
       expect(localStorage.getItem).toHaveBeenCalled();
       expect(newResult).toBe(false);
     });
-  });
-});
-
-describe('`makeDrawerItemFullPath`', () => {
-  it('returns the items `fullPath` if present', () => {
-    const result = makeDrawerItemFullPath(
-      { fullPath: 'this/should/be/returned' },
-      'this/should/not',
-    );
-    expect(result).toBe('this/should/be/returned');
-  });
-  it('returns the fallback `fullPath` if `activeItem` does not have a `referencePath`', () => {
-    const result = makeDrawerItemFullPath({}, 'this/should/be/returned');
-    expect(result).toBe('this/should/be/returned');
-  });
-  describe('when `activeItem` has a `referencePath`', () => {
-    it('handles the default `issuableType` of `ISSUE`', () => {
-      const result = makeDrawerItemFullPath(
-        { referencePath: 'this/should/be/returned#100' },
-        'this/should/not',
-      );
-      expect(result).toBe('this/should/be/returned');
-    });
-    it('handles case where `issuableType` is an `EPIC`', () => {
-      const result = makeDrawerItemFullPath(
-        { referencePath: 'this/should/be/returned&100' },
-        'this/should/not',
-        TYPE_EPIC,
-      );
-      expect(result).toBe('this/should/be/returned');
-    });
-  });
-});
-
-describe('`makeDrawerUrlParam`', () => {
-  it('returns iid, full_path, and id', () => {
-    const result = makeDrawerUrlParam(
-      { id: 'gid://gitlab/Issue/1', iid: '123', fullPath: 'gitlab-org/gitlab' },
-      'gitlab-org/gitlab',
-    );
-    expect(result).toEqual(
-      btoa(JSON.stringify({ iid: '123', full_path: 'gitlab-org/gitlab', id: 1 })),
-    );
   });
 });

@@ -23,9 +23,9 @@ the tiers are no longer mentioned in GitLab documentation:
   - [Setting a default template for merge requests and issues](../user/project/description_templates.md#set-a-default-template-for-merge-requests-and-issues)
 - [Email from GitLab](../administration/email_from_gitlab.md)
 - Groups:
-  - [Creating group memberships with a CN](../user/group/access_and_permissions.md#create-group-links-with-a-cn)
+  - [Creating group memberships via CN](../user/group/access_and_permissions.md#create-group-links-via-cn)
   - [Group push rules](../user/group/access_and_permissions.md#group-push-rules)
-  - [Managing group memberships with LDAP](../user/group/access_and_permissions.md#manage-group-memberships-with-ldap)
+  - [Managing group memberships via LDAP](../user/group/access_and_permissions.md#manage-group-memberships-via-ldap)
   - [Member locking](../user/group/access_and_permissions.md#prevent-members-from-being-added-to-projects-in-a-group)
   - [Overriding user permissions](../user/group/access_and_permissions.md#override-user-permissions)
   - [User contribution analytics](../user/group/contribution_analytics/index.md)
@@ -105,19 +105,19 @@ the tiers are no longer mentioned in GitLab documentation:
   - [Filtering merge requests](../user/project/merge_requests/index.md#filter-the-list-of-merge-requests) by "approved by"
   - [Advanced search (Elasticsearch)](../user/search/advanced_search.md)
 - [Service Desk](../user/project/service_desk/index.md)
-- [Storage usage statistics](../user/storage_usage_quotas.md)
+- [Storage usage statistics](../user/usage_quotas.md)
 
 The following developer features continue to be available to Starter and
 Bronze-level subscribers:
 
 - APIs:
   - LDAP synchronization:
-    - Certain fields in the [group details API](../api/groups.md#get-a-single-group)
-    - [syncing groups](../api/groups.md#sync-a-group-with-ldap)
+    - Certain fields in the [group details API](../api/groups.md#details-of-a-group)
+    - [syncing groups](../api/groups.md#sync-group-with-ldap)
     - Listing, adding, and deleting [group links](../api/group_ldap_links.md)
     - [Push rules](../api/group_push_rules.md)
     - [Audit events](../api/audit_events.md), including
-      [group audit events](../api/groups.md#list-audit-events) and
+      [group audit events](../api/groups.md#group-audit-events) and
       [project audit events](../api/audit_events.md#project-audit-events)
   - Projects API: certain fields in the [Create project API](../api/projects.md)
   - [Resource iteration events API](../api/resource_iteration_events.md)

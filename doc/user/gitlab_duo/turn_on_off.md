@@ -90,23 +90,12 @@ To run a health check:
 
 ### Health check tests
 
-To verify if your instance meets the requirements to use GitLab Duo, the health check performs tests
-for online and offline environments.
-
-#### For online environments
+The health check performs the following tests to verify if your instance meets the requirements to use GitLab Duo. 
 
 | Test | Description |
 |-----------------|-------------|
 | Network | Tests whether your instance can connect to `customers.gitlab.com` and `cloud.gitlab.com`.<br><br>If your instance cannot connect to either destination, ensure that your firewall or proxy server settings [allow connection](#configure-gitlab-duo-on-a-self-managed-instance). |
 | Synchronization | Tests whether your subscription: <br>- Has been activated with an activation code and can be synchronized with `customers.gitlab.com`.<br>- Has correct access credentials.<br>- Has been synchronized recently. If it hasn't or the access credentials are missing or expired, you can [manually synchronize](../../subscriptions/self_managed/index.md#manually-synchronize-subscription-data) your subscription data. |
-| System exchange | Tests whether Code Suggestions can be used in your instance. If the system exchange assessment fails, users might not be able to use GitLab Duo features. |
-
-#### For offline environments
-
-| Test | Description |
-|-----------------|-------------|
-| Network | Tests whether: <br>- The environment variable `AI_GATEWAY_URL` has been set to a valid URL.<br> - Your instance can connect to the URL specified by `AI_GATEWAY_URL`.<br><br>If your instance cannot connect to the URL, ensure that your firewall or proxy server settings [allow connection](#configure-gitlab-duo-on-a-self-managed-instance). |
-| License | Tests whether your license has the ability to access Code Suggestions feature. |
 | System exchange | Tests whether Code Suggestions can be used in your instance. If the system exchange assessment fails, users might not be able to use GitLab Duo features. |
 
 ## Turn off GitLab Duo features
@@ -117,7 +106,16 @@ When GitLab Duo is turned off for a group, project, or instance:
 
 - GitLab Duo features that access resources, like code, issues, and vulnerabilities, are not available.
 - Code Suggestions is not available.
-- Duo Chat is not available. 
+
+However, GitLab Duo Chat works differently. When you turn off GitLab Duo:
+
+- For a group or project:
+  - You can still ask questions of GitLab Duo Chat. These questions must be generic, like
+    asking about GitLab or asking general questions about code. GitLab Duo Chat will not access group or
+    project resources, and will reject questions about them.
+
+- For an instance:
+  - The **GitLab Duo Chat** button is not available anywhere in the UI.
 
 ### Turn off for a group
 
@@ -332,10 +330,6 @@ You can use command-line tools such as `curl` to verify the connectivity.
     curl --verbose --proxy "http://USERNAME:PASSWORD@example.com:8080" "https://cloud.gitlab.com"
     curl --verbose --proxy "http://USERNAME:PASSWORD@example.com:8080" "https://customers.gitlab.com"
     ```
-
-1. Optional. If you are using a [proxy server](#allow-outbound-connections-from-the-gitlab-instance) between the GitLab 
-   application and the public internet,
-   [disable DNS rebinding protection](../../security/webhooks.md#enforce-dns-rebinding-attack-protection).
 
 1. [Manually synchronize subscription data](../../subscriptions/self_managed/index.md#manually-synchronize-subscription-data).
    - Verify that the GitLab instance [synchronizes your subscription data with GitLab](https://about.gitlab.com/pricing/licensing-faq/cloud-licensing/).

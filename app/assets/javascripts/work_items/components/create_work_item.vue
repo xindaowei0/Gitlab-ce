@@ -8,13 +8,12 @@ import {
   GlFormSelect,
 } from '@gitlab/ui';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
-import { __, getPreferredLocales, s__, sprintf } from '~/locale';
+import { __, getPreferredLocales, s__ } from '~/locale';
 import { capitalizeFirstCharacter } from '~/lib/utils/text_utility';
 import { fetchPolicies } from '~/lib/graphql';
 import { addHierarchyChild, setNewWorkItemCache } from '~/work_items/graphql/cache_utils';
 import { findWidget } from '~/issues/list/utils';
-import { newWorkItemFullPath, getNewWorkItemAutoSaveKey } from '~/work_items/utils';
-import { clearDraft } from '~/lib/utils/autosave';
+import { newWorkItemFullPath } from '~/work_items/utils';
 import {
   I18N_WORK_ITEM_CREATE_BUTTON_LABEL,
   I18N_WORK_ITEM_ERROR_CREATING,
@@ -31,8 +30,6 @@ import {
   WIDGET_TYPE_LABELS,
   WIDGET_TYPE_ROLLEDUP_DATES,
   WIDGET_TYPE_CRM_CONTACTS,
-  WIDGET_TYPE_LINKED_ITEMS,
-  WIDGET_TYPE_ITERATION,
 } from '../constants';
 import createWorkItemMutation from '../graphql/create_work_item.mutation.graphql';
 import namespaceWorkItemTypesQuery from '../graphql/namespace_work_item_types.query.graphql';
@@ -67,7 +64,6 @@ export default {
     WorkItemColor: () => import('ee_component/work_items/components/work_item_color.vue'),
     WorkItemRolledupDates: () =>
       import('ee_component/work_items/components/work_item_rolledup_dates.vue'),
-    WorkItemIteration: () => import('ee_component/work_items/components/work_item_iteration.vue'),
   },
   inject: ['fullPath'],
   props: {
@@ -106,18 +102,11 @@ export default {
       required: false,
       default: null,
     },
-    relatedItem: {
-      type: Object,
-      required: false,
-      validator: (i) => i.id && i.type && i.reference,
-      default: null,
-    },
   },
   data() {
     return {
       isTitleValid: true,
       isConfidential: false,
-      isRelatedToItem: true,
       error: null,
       workItemTypes: [],
       selectedProjectFullPath: null,
@@ -167,15 +156,7 @@ export default {
           return;
         }
         if (this.workItemTypes?.length === 1) {
-          const workItemType = this.workItemTypes[0];
-          await setNewWorkItemCache(
-            this.fullPath,
-            workItemType?.widgetDefinitions,
-            workItemType.name,
-            workItemType.id,
-            workItemType.iconName,
-          );
-          this.selectedWorkItemTypeId = workItemType?.id;
+          this.selectedWorkItemTypeId = this.workItemTypes[0]?.id;
         } else {
           this.workItemTypes.forEach(async (workItemType) => {
             await setNewWorkItemCache(
@@ -183,7 +164,6 @@ export default {
               workItemType?.widgetDefinitions,
               workItemType.name,
               workItemType.id,
-              workItemType.iconName,
             );
           });
           this.showWorkItemTypeSelect = true;
@@ -210,9 +190,6 @@ export default {
     workItemLabels() {
       return findWidget(WIDGET_TYPE_LABELS, this.workItem);
     },
-    workItemIteration() {
-      return findWidget(WIDGET_TYPE_ITERATION, this.workItem);
-    },
     workItemHealthStatus() {
       return findWidget(WIDGET_TYPE_HEALTH_STATUS, this.workItem);
     },
@@ -235,9 +212,6 @@ export default {
     },
     selectedWorkItemTypeName() {
       return this.selectedWorkItemType?.name;
-    },
-    selectedWorkItemTypeIconName() {
-      return this.selectedWorkItemType?.iconName;
     },
     formOptions() {
       return [{ value: null, text: s__('WorkItem|Select type') }, ...this.workItemTypesForSelect];
@@ -315,27 +289,11 @@ export default {
     workItemStartDateIsFixed() {
       return this.workItemRolledupDates?.startDateIsFixed;
     },
-    workItemIterationId() {
-      return this.workItemIteration?.iteration?.id;
-    },
     workItemId() {
       return this.workItem?.id;
     },
     workItemIid() {
       return this.workItem?.iid;
-    },
-    relatedItemText() {
-      return sprintf(s__('WorkItem|Relates to %{workItemType} %{workItemReference}'), {
-        workItemType: this.relatedItem.type,
-        workItemReference: this.relatedItem.reference,
-      });
-    },
-    shouldIncludeRelatedItem() {
-      return (
-        this.isWidgetSupported(WIDGET_TYPE_LINKED_ITEMS) &&
-        this.isRelatedToItem &&
-        this.relatedItem?.id
-      );
     },
   },
   methods: {
@@ -419,12 +377,6 @@ export default {
         };
       }
 
-      if (this.isWidgetSupported(WIDGET_TYPE_ITERATION)) {
-        workItemCreateInput.iterationWidget = {
-          iterationId: this.workItemIterationId,
-        };
-      }
-
       if (this.isWidgetSupported(WIDGET_TYPE_ROLLEDUP_DATES)) {
         workItemCreateInput.rolledupDatesWidget = {
           dueDateIsFixed: this.workItemDueDateIsFixed,
@@ -437,12 +389,6 @@ export default {
       if (this.isWidgetSupported(WIDGET_TYPE_CRM_CONTACTS)) {
         workItemCreateInput.crmContactsWidget = {
           contactIds: this.workItemCrmContactIds,
-        };
-      }
-
-      if (this.shouldIncludeRelatedItem) {
-        workItemCreateInput.linkedItemsWidget = {
-          workItemsIds: [this.relatedItem.id],
         };
       }
 
@@ -470,9 +416,6 @@ export default {
         });
 
         this.$emit('workItemCreated', response.data.workItemCreate.workItem);
-        const workItemTypeName = this.selectedWorkItemTypeName || this.workItemTypeName;
-        const autosaveKey = getNewWorkItemAutoSaveKey(this.fullPath, workItemTypeName);
-        clearDraft(autosaveKey);
       } catch {
         this.error = this.createErrorText;
         this.loading = false;
@@ -480,19 +423,6 @@ export default {
     },
     handleCancelClick() {
       this.$emit('cancel');
-      const workItemTypeName = this.selectedWorkItemTypeName || this.workItemTypeName;
-      const autosaveKey = getNewWorkItemAutoSaveKey(this.fullPath, workItemTypeName);
-      clearDraft(autosaveKey);
-
-      const selectedWorkItemWidgets = this.selectedWorkItemType.widgetDefinitions || [];
-
-      setNewWorkItemCache(
-        this.fullPath,
-        selectedWorkItemWidgets,
-        this.selectedWorkItemTypeName,
-        this.selectedWorkItemTypeId,
-        this.selectedWorkItemTypeIconName,
-      );
     },
   },
   NEW_WORK_ITEM_IID,
@@ -531,7 +461,6 @@ export default {
           <gl-form-select
             id="work-item-type"
             v-model="selectedWorkItemTypeId"
-            data-testid="work-item-types-select"
             :options="formOptions"
           />
         </gl-form-group>
@@ -560,33 +489,26 @@ export default {
               @error="updateError = $event"
               @updateDraft="updateDraftData('description', $event)"
             />
-            <gl-form-checkbox
-              id="work-item-confidential"
-              v-model="isConfidential"
-              data-testid="confidential-checkbox"
-              @change="updateDraftData('confidential', $event)"
-            >
-              {{ makeConfidentialText }}
-            </gl-form-checkbox>
-            <gl-form-checkbox
-              v-if="relatedItem"
-              id="work-item-relates-to"
-              v-model="isRelatedToItem"
-              class="gl-mt-3"
-              data-testid="relates-to-checkbox"
-            >
-              {{ relatedItemText }}
-            </gl-form-checkbox>
+            <gl-form-group :label="__('Confidentiality')" label-for="work-item-confidential">
+              <gl-form-checkbox
+                id="work-item-confidential"
+                v-model="isConfidential"
+                data-testid="confidential-checkbox"
+                @change="updateDraftData('confidential', $event)"
+              >
+                {{ makeConfidentialText }}
+              </gl-form-checkbox>
+            </gl-form-group>
           </section>
           <aside
             v-if="hasWidgets"
             data-testid="work-item-overview-right-sidebar"
-            class="work-item-overview-right-sidebar gl-px-3"
+            class="work-item-overview-right-sidebar"
             :class="{ 'is-modal': true }"
           >
             <template v-if="workItemAssignees">
               <work-item-assignees
-                class="js-assignee work-item-attributes-item"
+                class="js-assignee gl-mb-5"
                 :can-update="canUpdate"
                 :full-path="fullPath"
                 :is-group="isGroup"
@@ -602,23 +524,10 @@ export default {
             </template>
             <template v-if="workItemLabels">
               <work-item-labels
-                class="js-labels work-item-attributes-item"
+                class="js-labels gl-mb-5"
                 :can-update="canUpdate"
                 :full-path="fullPath"
                 :is-group="isGroup"
-                :work-item-id="workItemId"
-                :work-item-iid="workItemIid"
-                :work-item-type="selectedWorkItemTypeName"
-                @error="$emit('error', $event)"
-              />
-            </template>
-            <template v-if="workItemIteration">
-              <work-item-iteration
-                class="work-item-attributes-item"
-                :full-path="fullPath"
-                :is-group="isGroup"
-                :iteration="workItemIteration.iteration"
-                :can-update="canUpdate"
                 :work-item-id="workItemId"
                 :work-item-iid="workItemIid"
                 :work-item-type="selectedWorkItemTypeName"
@@ -627,7 +536,6 @@ export default {
             </template>
             <template v-if="workItemRolledupDates">
               <work-item-rolledup-dates
-                class="work-item-attributes-item"
                 :can-update="canUpdate"
                 :full-path="fullPath"
                 :due-date-is-fixed="workItemRolledupDates.dueDateIsFixed"
@@ -643,7 +551,7 @@ export default {
             </template>
             <template v-if="workItemHealthStatus">
               <work-item-health-status
-                class="work-item-attributes-item"
+                class="gl-mb-5"
                 :work-item-id="workItemId"
                 :work-item-iid="workItemIid"
                 :work-item-type="selectedWorkItemTypeName"
@@ -653,7 +561,7 @@ export default {
             </template>
             <template v-if="workItemColor">
               <work-item-color
-                class="work-item-attributes-item"
+                class="gl-mb-5"
                 :work-item="workItem"
                 :full-path="fullPath"
                 :can-update="canUpdate"
@@ -662,7 +570,7 @@ export default {
             </template>
             <template v-if="workItemCrmContacts">
               <work-item-crm-contacts
-                class="work-item-attributes-item"
+                class="gl-mb-5"
                 :full-path="fullPath"
                 :work-item-id="workItemId"
                 :work-item-iid="workItemIid"

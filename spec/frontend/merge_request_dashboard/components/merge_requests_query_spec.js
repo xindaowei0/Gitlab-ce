@@ -32,7 +32,7 @@ describe('Merge requests query component', () => {
               startCursor: null,
               endCursor: null,
             },
-            nodes: [createMockMergeRequest({ title: 'reviewer' })],
+            nodes: [createMockMergeRequest({ titleHtml: 'reviewer' })],
           },
         },
       },
@@ -49,7 +49,7 @@ describe('Merge requests query component', () => {
               endCursor: null,
               __typename: 'PageInfo',
             },
-            nodes: [createMockMergeRequest({ title: 'assignee' })],
+            nodes: [createMockMergeRequest({ titleHtml: 'assignee' })],
           },
         },
       },
@@ -93,11 +93,7 @@ describe('Merge requests query component', () => {
 
     await waitForPromises();
 
-    expect(reviewerQueryMock).toHaveBeenCalledWith({
-      perPage: 20,
-      state: 'opened',
-      sort: 'UPDATED_DESC',
-    });
+    expect(reviewerQueryMock).toHaveBeenCalledWith({ perPage: 20, state: 'opened' });
   });
 
   it('calls assigneeQueryMock for assignee query', async () => {
@@ -105,17 +101,13 @@ describe('Merge requests query component', () => {
 
     await waitForPromises();
 
-    expect(assigneeQueryMock).toHaveBeenCalledWith({
-      perPage: 20,
-      state: 'opened',
-      sort: 'UPDATED_DESC',
-    });
+    expect(assigneeQueryMock).toHaveBeenCalledWith({ perPage: 20, state: 'opened' });
   });
 
   it.each([
     ['reviewRequestedMergeRequests', 'reviewer'],
     ['assignedMergeRequests', 'assignee'],
-  ])('sets merge request prop for %p', async (query, title) => {
+  ])('sets merge request prop for %p', async (query, titleHtml) => {
     createComponent({ query, variables: { state: 'opened' } });
 
     await waitForPromises();
@@ -124,7 +116,7 @@ describe('Merge requests query component', () => {
       expect.objectContaining({
         mergeRequests: expect.arrayContaining([
           expect.objectContaining({
-            title,
+            titleHtml,
           }),
         ]),
       }),

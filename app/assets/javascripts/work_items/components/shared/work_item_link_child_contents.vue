@@ -10,22 +10,14 @@ import {
   GlTooltip,
   GlTooltipDirective,
 } from '@gitlab/ui';
-import { escapeRegExp } from 'lodash';
 import { __, s__, sprintf } from '~/locale';
 import { isScopedLabel } from '~/lib/utils/common_utils';
-import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
+import RichTimestampTooltip from '~/vue_shared/components/rich_timestamp_tooltip.vue';
 import WorkItemLinkChildMetadata from 'ee_else_ce/work_items/components/shared/work_item_link_child_metadata.vue';
-import RichTimestampTooltip from '../rich_timestamp_tooltip.vue';
 import WorkItemTypeIcon from '../work_item_type_icon.vue';
 import WorkItemStateBadge from '../work_item_state_badge.vue';
-import { findLinkedItemsWidget, getDisplayReference } from '../../utils';
-import {
-  STATE_OPEN,
-  WIDGET_TYPE_ASSIGNEES,
-  WIDGET_TYPE_LABELS,
-  LINKED_CATEGORIES_MAP,
-  INJECTION_LINK_CHILD_PREVENT_ROUTER_NAVIGATION,
-} from '../../constants';
+import { findLinkedItemsWidget } from '../../utils';
+import { STATE_OPEN, WIDGET_TYPE_ASSIGNEES, WIDGET_TYPE_LABELS } from '../../constants';
 import WorkItemRelationshipIcons from './work_item_relationship_icons.vue';
 
 export default {
@@ -53,14 +45,6 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
-  mixins: [glFeatureFlagMixin()],
-  inject: {
-    preventRouterNav: {
-      from: INJECTION_LINK_CHILD_PREVENT_ROUTER_NAVIGATION,
-      default: false,
-    },
-    isGroup: {},
-  },
   props: {
     childItem: {
       type: Object,
@@ -70,14 +54,15 @@ export default {
       type: Boolean,
       required: true,
     },
-    workItemFullPath: {
-      type: String,
-      required: true,
-    },
     showLabels: {
       type: Boolean,
       required: false,
       default: true,
+    },
+    workItemFullPath: {
+      type: String,
+      required: false,
+      default: '',
     },
     showWeight: {
       type: Boolean,
@@ -118,15 +103,6 @@ export default {
     childItemType() {
       return this.childItem.workItemType.name;
     },
-    childItemIid() {
-      return this.childItem.iid;
-    },
-    childItemWebUrl() {
-      return this.childItem.webUrl;
-    },
-    childItemFullPath() {
-      return this.childItem.namespace?.fullPath;
-    },
     stateTimestamp() {
       return this.isChildItemOpen ? this.childItem.createdAt : this.childItem.closedAt;
     },
@@ -140,47 +116,20 @@ export default {
       return this.showLabels && this.labels.length;
     },
     displayReference() {
-      return getDisplayReference(this.workItemFullPath, this.childItem.reference);
+      // The reference is replaced by work item fullpath in case the project and group are same.
+      // e.g., gitlab-org/gitlab-test#45 will be shown as #45
+      if (new RegExp(`${this.workItemFullPath}#`, 'g').test(this.childItem.reference)) {
+        return this.childItem.reference.replace(new RegExp(`${this.workItemFullPath}`, 'g'), '');
+      }
+      return this.childItem.reference;
     },
-    filteredLinkedChildItems() {
-      const linkedChildWorkItems = findLinkedItemsWidget(this.childItem).linkedItems?.nodes || [];
-      return linkedChildWorkItems.filter((item) => {
-        return item.linkType !== LINKED_CATEGORIES_MAP.RELATES_TO;
-      });
-    },
-    issueAsWorkItem() {
-      return (
-        !this.isGroup &&
-        this.glFeatures.workItemsViewPreference &&
-        gon.current_user_use_work_items_view
-      );
+    linkedChildWorkItems() {
+      return findLinkedItemsWidget(this.childItem).linkedItems?.nodes || [];
     },
   },
   methods: {
     showScopedLabel(label) {
       return isScopedLabel(label) && this.allowsScopedLabels;
-    },
-    handleTitleClick(e) {
-      const workItem = this.childItem;
-      if (e.metaKey || e.ctrlKey) {
-        return;
-      }
-      const escapedFullPath = escapeRegExp(this.workItemFullPath);
-      // eslint-disable-next-line no-useless-escape
-      const regex = new RegExp(`groups\/${escapedFullPath}\/-\/(work_items|epics)\/\\d+`);
-      const isWorkItemPath = regex.test(workItem.webUrl);
-
-      if (!(isWorkItemPath || this.issueAsWorkItem) || this.preventRouterNav) {
-        this.$emit('click', e);
-      } else {
-        e.preventDefault();
-        this.$router.push({
-          name: 'workItem',
-          params: {
-            iid: workItem.iid,
-          },
-        });
-      }
     },
   },
 };
@@ -211,10 +160,10 @@ export default {
             />
           </span>
           <gl-link
-            :href="childItemWebUrl"
+            :href="childItem.webUrl"
             :class="{ '!gl-text-secondary': !isChildItemOpen }"
             class="gl-hyphens-auto gl-break-words gl-font-semibold"
-            @click.exact="handleTitleClick"
+            @click.exact="$emit('click', $event)"
             @mouseover="$emit('mouseover')"
             @mouseout="$emit('mouseout')"
           >
@@ -238,12 +187,9 @@ export default {
             </template>
           </gl-avatars-inline>
           <work-item-relationship-icons
-            v-if="isChildItemOpen && filteredLinkedChildItems.length"
+            v-if="isChildItemOpen && linkedChildWorkItems.length"
             :work-item-type="childItemType"
-            :linked-work-items="filteredLinkedChildItems"
-            :work-item-full-path="childItemFullPath"
-            :work-item-iid="childItemIid"
-            :work-item-web-url="childItemWebUrl"
+            :linked-work-items="linkedChildWorkItems"
           />
           <span
             :id="`statusIcon-${childItem.id}`"
@@ -284,7 +230,7 @@ export default {
     <div v-if="canUpdate">
       <gl-button
         v-gl-tooltip
-        class="-gl-mr-2 -gl-mt-1"
+        class="-gl-mr-1 -gl-mt-1"
         category="tertiary"
         size="small"
         icon="close"

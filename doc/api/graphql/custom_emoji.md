@@ -21,7 +21,7 @@ Parameters:
 
 | Attribute    | Type           | Required               | Description                                                               |
 | :----------- | :------------- | :--------------------- | :------------------------------------------------------------------------ |
-| `group_path` | integer/string | Yes | ID or [URL-encoded path of the top-level group](../rest/index.md#namespaced-paths) |
+| `group_path` | integer/string | Yes | ID or [URL-encoded path of the top-level group](../rest/index.md#namespaced-path-encoding) |
 | `name`       | string         | Yes | Name of the custom emoji.                                                 |
 | `file`       | string         | Yes | URL of the custom emoji image.                                            |
 
@@ -84,7 +84,7 @@ explorer. GraphiQL explorer is available for:
 1. Paste the `query` listed above into the left window of your GraphiQL explorer tool.
 1. Select **Play** to get the result shown here:
 
-![GraphiQL explore custom emoji query](img/custom_emoji_query_example_v14_1.png)
+![GraphiQL explore custom emoji query](img/custom_emoji_query_example.png)
 
 For more information on:
 

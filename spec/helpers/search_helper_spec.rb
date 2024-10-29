@@ -561,14 +561,6 @@ RSpec.describe SearchHelper, feature_category: :global_search do
         expect(projects_autocomplete(search_term).pluck(:id)).to eq([project_2.id])
       end
 
-      context 'when the search term is Gitlab::Search::Params::MIN_TERM_LENGTH characters long' do
-        let(:search_term) { 'te' }
-
-        it 'returns the project' do
-          expect(projects_autocomplete(search_term).pluck(:id)).to eq([project_2.id])
-        end
-      end
-
       context 'when a project namespace matches the search term but the project does not' do
         let_it_be(:group) { create(:group, name: 'test group') }
         let_it_be(:project_3) { create(:project, name: 'nothing', namespace: group) }
@@ -579,37 +571,6 @@ RSpec.describe SearchHelper, feature_category: :global_search do
 
         it 'returns all projects matching the term' do
           expect(projects_autocomplete(search_term).pluck(:id)).to match_array([project_2.id, project_3.id])
-        end
-      end
-
-      context 'with feature flag autocomplete_projects_use_search_service disabled' do
-        before do
-          stub_feature_flags(autocomplete_projects_use_search_service: false)
-        end
-
-        it 'returns the project' do
-          expect(projects_autocomplete(search_term).pluck(:id)).to eq([project_2.id])
-        end
-
-        context 'when the search term is Gitlab::Search::Params::MIN_TERM_LENGTH characters long' do
-          let(:search_term) { 'te' }
-
-          it 'returns the project' do
-            expect(projects_autocomplete(search_term).pluck(:id)).to eq([project_2.id])
-          end
-        end
-
-        context 'when a project namespace matches the search term but the project does not' do
-          let_it_be(:group) { create(:group, name: 'test group') }
-          let_it_be(:project_3) { create(:project, name: 'nothing', namespace: group) }
-
-          before do
-            group.add_owner(user)
-          end
-
-          it 'returns all projects matching the term' do
-            expect(projects_autocomplete(search_term).pluck(:id)).to match_array([project_2.id, project_3.id])
-          end
         end
       end
     end
@@ -1106,7 +1067,7 @@ RSpec.describe SearchHelper, feature_category: :global_search do
 
     context 'snippet' do
       context 'when searching from snippets' do
-        let(:snippet) { create(:project_snippet) }
+        let(:snippet) { create(:snippet) }
 
         it 'adds :for_snippets true correctly to hash' do
           expect(header_search_context[:for_snippets]).to eq(true)
@@ -1234,36 +1195,6 @@ RSpec.describe SearchHelper, feature_category: :global_search do
 
     it 'returns false for any scope and search type' do
       expect(should_show_zoekt_results?(:some_scope, :some_type)).to be false
-    end
-  end
-
-  describe '#formatted_count' do
-    context 'when @timeout is set' do
-      it 'returns "0"' do
-        @timeout = true
-        @scope = 'projects'
-
-        expect(formatted_count(@scope)).to eq("0")
-      end
-    end
-
-    context 'when @search_results is defined' do
-      it 'delegates formatted_count to @search_results' do
-        @scope = 'projects'
-        @search_results = double
-
-        allow(@search_results).to receive(:formatted_count).with(@scope)
-        expect(@search_results).to receive(:formatted_count).with(@scope)
-
-        formatted_count(@scope)
-      end
-    end
-
-    context 'when @search_results is not defined' do
-      it 'returns "0"' do
-        @scope = 'projects'
-        expect(formatted_count(@scope)).to eq("0")
-      end
     end
   end
 end

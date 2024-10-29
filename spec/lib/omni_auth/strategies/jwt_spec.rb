@@ -142,8 +142,18 @@ RSpec.describe OmniAuth::Strategies::Jwt do
         }
       end
 
-      it 'raises error', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/482939' do
+      it 'raises error' do
         expect { jwt_strategy.decoded }.to raise_error(OmniAuth::Strategies::Jwt::JwtTooLarge)
+      end
+
+      context 'when the feature flag is disabled' do
+        before do
+          stub_feature_flags(omniauth_validate_email_length: false)
+        end
+
+        it 'does not raise an error' do
+          expect { jwt_strategy.decoded }.not_to raise_error
+        end
       end
     end
   end
