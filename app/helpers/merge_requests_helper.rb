@@ -306,10 +306,6 @@ module MergeRequestsHelper
     data
   end
 
-  def show_mr_dashboard_banner?
-    request.query_string.present? && merge_request_dashboard_enabled?(current_user) && current_page?(merge_requests_search_dashboard_path) && show_new_mr_dashboard_banner?
-  end
-
   private
 
   def review_requested_merge_requests_count
@@ -446,6 +442,18 @@ module MergeRequestsHelper
         }
       ]
     }
+  end
+
+  def diffs_stream_url(merge_request, offset, diff_view)
+    return if offset > merge_request.diffs_for_streaming.diff_files.count
+
+    diffs_stream_namespace_project_merge_request_path(
+      id: merge_request.iid,
+      project_id: merge_request.project.to_param,
+      namespace_id: merge_request.project.namespace.to_param,
+      offset: offset,
+      view: diff_view
+    )
   end
 end
 

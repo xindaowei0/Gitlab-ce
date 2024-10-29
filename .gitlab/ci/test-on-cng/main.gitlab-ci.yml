@@ -98,7 +98,6 @@ workflow:
         --admin-password "${GITLAB_ADMIN_PASSWORD}" \
         --admin-token "${GITLAB_QA_ADMIN_ACCESS_TOKEN}" \
         --chart-sha "${GITLAB_HELM_CHART_REF}" \
-        --retry 1 \
         --ci \
         ${EXTRA_DEPLOY_VALUES}
   after_script:
@@ -223,14 +222,6 @@ export-test-metrics:
     - .rules:report:process-results
   variables:
     QA_METRICS_REPORT_FILE_PATTERN: $CI_PROJECT_DIR/qa/tmp/test-metrics-*.json
-
-export-code-paths-mapping:
-  extends:
-    - .export-code-paths-mapping
-  variables:
-    QA_CODE_PATHS_MAPPING_FILE_PATTERN: $CI_PROJECT_DIR/qa/tmp/test-code-paths-mapping-*.json
-  rules:
-    - if: '$COVERBAND_ENABLED == "true"'
 
 notify-slack:
   extends:
