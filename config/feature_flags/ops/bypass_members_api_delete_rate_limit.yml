@@ -1,0 +1,9 @@
+---
+name: bypass_members_api_delete_rate_limit
+feature_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/486951#note_2182378629
+introduced_by_url:
+rollout_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/501289
+milestone: '17.6'
+group: group::utilization
+type: ops
+default_enabled: false

@@ -986,6 +986,8 @@ RSpec.describe API::Members, feature_category: :groups_and_projects do
           let(:another_member) { create(:user) }
 
           before do
+            stub_feature_flags(bypass_members_api_delete_rate_limit: false)
+
             source.add_developer(another_member)
           end
 
@@ -1002,6 +1004,22 @@ RSpec.describe API::Members, feature_category: :groups_and_projects do
 
             delete delete_member_path
           end
+        end
+
+        it 'bypasses the rate limit when the feature flag is enabled' do
+          stub_feature_flags(bypass_members_api_delete_rate_limit: true)
+
+          another_member = create(:user)
+
+          source.add_developer(another_member)
+
+          allow(Gitlab::ApplicationRateLimiter).to receive(:threshold).with(:members_delete).and_return(1)
+
+          delete api("/#{source_type.pluralize}/#{source.id}/members/#{developer.id}", maintainer)
+
+          delete api("/#{source_type.pluralize}/#{source.id}/members/#{another_member.id}", maintainer)
+
+          expect(response).to have_gitlab_http_status(:no_content)
         end
 
         it_behaves_like '412 response' do
