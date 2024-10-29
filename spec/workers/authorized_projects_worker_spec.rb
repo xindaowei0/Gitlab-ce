@@ -14,4 +14,16 @@ RSpec.describe AuthorizedProjectsWorker, feature_category: :permissions do
   end
 
   it_behaves_like "refreshes user's project authorizations"
+
+  context 'when running the worker' do
+    let_it_be(:user) { create(:user) }
+
+    it 'prints each of the SQL queries' do
+      control = ActiveRecord::QueryRecorder.new do
+        expect(described_class.new.perform(user.id)).to be_present
+      end
+
+      puts control.log_message
+    end
+  end
 end
