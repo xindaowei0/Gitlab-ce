@@ -1,4 +1,4 @@
-import { GlAvatar, GlBadge, GlTab, GlTabs, GlIcon, GlSprintf, GlLink } from '@gitlab/ui';
+import { GlBadge, GlTab, GlTabs, GlIcon, GlSprintf, GlLink } from '@gitlab/ui';
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
 import VueRouter from 'vue-router';
@@ -17,7 +17,7 @@ import { visitUrlWithAlerts } from '~/lib/utils/url_utility';
 import destroyModelMutation from '~/ml/model_registry/graphql/mutations/destroy_model.mutation.graphql';
 import getModelQuery from '~/ml/model_registry/graphql/queries/get_model.query.graphql';
 import ActionsDropdown from '~/ml/model_registry/components/actions_dropdown.vue';
-import DeleteModelDisclosureDropdownItem from '~/ml/model_registry/components/delete_model_disclosure_dropdown_item.vue';
+import DeleteDisclosureDropdownItem from '~/ml/model_registry/components/delete_disclosure_dropdown_item.vue';
 import DeleteModel from '~/ml/model_registry/components/functional/delete_model.vue';
 import LoadOrErrorOrShow from '~/ml/model_registry/components/load_or_error_or_show.vue';
 import { destroyModelResponses, model, modelDetailQuery } from '../graphql_mock_data';
@@ -110,7 +110,7 @@ describe('ml/model_registry/apps/show_ml_model', () => {
   const findTitleArea = () => wrapper.findComponent(TitleArea);
   const findModelMetadata = () => wrapper.findByTestId('metadata');
   const findActionsDropdown = () => wrapper.findComponent(ActionsDropdown);
-  const findDeleteButton = () => wrapper.findComponent(DeleteModelDisclosureDropdownItem);
+  const findDeleteButton = () => wrapper.findComponent(DeleteDisclosureDropdownItem);
   const findDeleteModel = () => wrapper.findComponent(DeleteModel);
   const findModelVersionCreateButton = () => wrapper.findByTestId('model-version-create-button');
   const findLoadOrErrorOrShow = () => wrapper.findComponent(LoadOrErrorOrShow);
@@ -146,7 +146,7 @@ describe('ml/model_registry/apps/show_ml_model', () => {
       it('displays delete button', () => {
         createWrapper();
 
-        expect(findDeleteButton().exists()).toBe(true);
+        expect(findDeleteButton().props('actionPrimaryText')).toBe('Delete model');
       });
     });
 
@@ -302,52 +302,6 @@ describe('ml/model_registry/apps/show_ml_model', () => {
         await waitForPromises();
 
         expect(visitUrlWithAlerts).not.toHaveBeenCalled();
-      });
-    });
-  });
-
-  describe('Sidebar', () => {
-    beforeEach(() => createWrapper());
-
-    const findSidebarAuthorLink = () => wrapper.findByTestId('sidebar-author-link');
-    const findAvatar = () => wrapper.findComponent(GlAvatar);
-    const findLatestVersionLink = () => wrapper.findByTestId('sidebar-latest-version-link');
-    const findVersionCount = () => wrapper.findByTestId('sidebar-version-count');
-
-    it('displays sidebar author link', () => {
-      expect(findSidebarAuthorLink().attributes('href')).toBe('path/to/user');
-      expect(findSidebarAuthorLink().text()).toBe('Root');
-    });
-
-    it('displays sidebar avatar', () => {
-      expect(findAvatar().props('src')).toBe('path/to/avatar');
-    });
-
-    it('displays sidebar latest version link', () => {
-      expect(findLatestVersionLink().attributes('href')).toBe(
-        '/root/test-project/-/ml/models/1/versions/5000',
-      );
-      expect(findLatestVersionLink().text()).toBe('1.0.4999');
-    });
-
-    it('displays sidebar version count', () => {
-      expect(findVersionCount().text()).toBe('1');
-    });
-
-    describe('when model does not get loaded', () => {
-      const error = new Error('Failure!');
-      beforeEach(() => createWrapper({ modelDetailsResolver: jest.fn().mockRejectedValue(error) }));
-
-      it('does not display sidebar author link', () => {
-        expect(findSidebarAuthorLink().exists()).toBe(false);
-      });
-
-      it('does not display sidebar latest version link', () => {
-        expect(findLatestVersionLink().exists()).toBe(false);
-      });
-
-      it('does not display sidebar version count', () => {
-        expect(findVersionCount().exists()).toBe(false);
       });
     });
   });

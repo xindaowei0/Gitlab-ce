@@ -83,7 +83,7 @@ RSpec.describe BoardPolicy do
 
       context 'when user can admin project issues' do
         it 'allows to add non backlog issues from issue board' do
-          project.add_reporter(current_user)
+          project.add_planner(current_user)
 
           expect_allowed(:create_non_backlog_issues)
         end
@@ -108,15 +108,15 @@ RSpec.describe BoardPolicy do
 
       it_behaves_like 'with admin'
 
-      context 'when user is at least reporter in one of the child projects' do
+      context 'when user is at least planner in one of the child projects' do
         it 'allows to add non backlog issues from issue board' do
-          project_2.add_reporter(current_user)
+          project_2.add_planner(current_user)
 
           expect_allowed(:create_non_backlog_issues)
         end
       end
 
-      context 'when user is not a reporter from any child projects' do
+      context 'when user is not a planner from any child projects' do
         it 'does not allow to add non backlog issues from issue board' do
           project_2.add_guest(current_user)
 

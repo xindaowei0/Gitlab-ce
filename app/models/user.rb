@@ -182,7 +182,7 @@ class User < ApplicationRecord
 
   # Followers
   has_many :followed_users, foreign_key: :follower_id, class_name: 'Users::UserFollowUser'
-  has_many :followees, -> { active }, through: :followed_users
+  has_many :followees, through: :followed_users
 
   has_many :following_users, foreign_key: :followee_id, class_name: 'Users::UserFollowUser'
   has_many :followers, -> { active }, through: :following_users
@@ -434,7 +434,6 @@ class User < ApplicationRecord
     :home_organization, :home_organization_id, :home_organization_id=,
     :dpop_enabled, :dpop_enabled=,
     :use_work_items_view, :use_work_items_view=,
-    :text_editor, :text_editor=,
     to: :user_preference
 
   delegate :path, to: :namespace, allow_nil: true, prefix: true
@@ -1405,7 +1404,7 @@ class User < ApplicationRecord
   #
   # This logic is duplicated from `Ability#project_abilities` into a SQL form.
   def projects_where_can_admin_issues
-    authorized_projects(Gitlab::Access::REPORTER).non_archived.with_issues_enabled
+    authorized_projects(Gitlab::Access::GUEST).non_archived.with_issues_enabled
   end
 
   # rubocop: disable CodeReuse/ServiceClass
@@ -1666,8 +1665,7 @@ class User < ApplicationRecord
 
     counts = Organizations::OrganizationUser
       .owners
-      .where('organization_users.organization_id = organizations.id')
-      .group(:organization_id)
+      .joins('INNER JOIN ownerships ON ownerships.organization_id = organization_users.organization_id')
       .having('count(organization_users.user_id) = 1')
 
     Organizations::Organization
