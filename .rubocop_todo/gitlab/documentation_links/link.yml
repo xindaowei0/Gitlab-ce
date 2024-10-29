@@ -39,7 +39,6 @@ Gitlab/DocumentationLinks/Link:
     - 'ee/spec/support/shared_contexts/secrets_check_shared_contexts.rb'
     - 'lib/backup/tasks/database.rb'
     - 'lib/gitlab/security/features.rb'
-    - 'lib/gitlab/usage_data_counters/hll_redis_counter.rb'
     - 'lib/slack/block_kit/app_home_opened.rb'
     - 'lib/system_check/helpers.rb'
     - 'lib/users/internal.rb'
