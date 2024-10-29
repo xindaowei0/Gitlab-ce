@@ -45,7 +45,7 @@ const defaultProps = {
   lfsAvailable: true,
   lfsHelpPath: '/help/topics/git/lfs/index',
   lfsObjectsExist: false,
-  lfsObjectsRemovalHelpPath: `/help/topics/git/lfs/index#removing-objects-from-lfs`,
+  lfsObjectsRemovalHelpPath: `/topics/git/lfs/index#delete-a-git-lfs-file-from-repository-history`,
   pagesAvailable: true,
   pagesAccessControlEnabled: false,
   pagesAccessControlForced: false,

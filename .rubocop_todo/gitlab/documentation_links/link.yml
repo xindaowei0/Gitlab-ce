@@ -8,7 +8,6 @@ Gitlab/DocumentationLinks/Link:
     - 'app/controllers/jwt_controller.rb'
     - 'app/helpers/ci/jobs_helper.rb'
     - 'app/helpers/ide_helper.rb'
-    - 'app/helpers/projects_helper.rb'
     - 'app/helpers/releases_helper.rb'
     - 'app/models/integration.rb'
     - 'app/presenters/clusters/cluster_presenter.rb'
