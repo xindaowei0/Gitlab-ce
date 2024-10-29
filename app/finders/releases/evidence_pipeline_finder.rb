@@ -15,12 +15,15 @@ module Releases
       # TODO: remove this with the release creation moved to it's own form https://gitlab.com/gitlab-org/gitlab/-/issues/214245
       return params[:evidence_pipeline] if params[:evidence_pipeline]
 
-      sha = existing_tag&.dereferenced_target&.sha
-      sha ||= repository&.commit(ref)&.sha
-
       return unless sha
 
-      project.ci_pipelines.for_sha(sha).last
+      cache_key = "project:#{project.id}:latest_ci_pipeline:#{sha}"
+
+      cached_attributes = Rails.cache.fetch(cache_key, expires_in: 1.hour) do
+        project.ci_pipelines.for_sha(sha).last&.attributes
+      end
+
+      ::Ci::Pipeline.new(cached_attributes) if cached_attributes
     end
 
     private
@@ -32,7 +35,9 @@ module Releases
     end
 
     def existing_tag
-      repository.find_tag(tag_name)
+      strong_memoize(:existing_tag) do
+        repository.find_tag(tag_name)
+      end
     end
 
     def tag_name
@@ -41,6 +46,12 @@ module Releases
 
     def ref
       params[:ref]
+    end
+
+    def sha
+      strong_memoize(:sha) do
+        existing_tag&.dereferenced_target&.sha || repository&.commit(ref)&.sha
+      end
     end
   end
 end

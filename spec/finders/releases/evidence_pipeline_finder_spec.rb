@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Releases::EvidencePipelineFinder, '#execute' do
+RSpec.describe Releases::EvidencePipelineFinder, '#execute', feature_category: :release_evidence do
   let(:params) { {} }
   let(:project) { create(:project, :repository) }
   let(:tag_name) { project.repository.tag_names.first }
@@ -39,6 +39,36 @@ RSpec.describe Releases::EvidencePipelineFinder, '#execute' do
 
     it 'returns the passed evidence pipeline' do
       expect(subject).to eq(pipeline)
+    end
+  end
+
+  context 'with caching attributes' do
+    let(:params) { { tag: tag_name } }
+    let(:cache_key) { "project:#{project.id}:latest_ci_pipeline:#{sha}" }
+    let(:repository) { project.repository }
+    let(:mock_tag) { repository.find_tag(tag_name) }
+
+    it 'caches the pipeline lookup' do
+      expect(Rails.cache).to receive(:fetch).with(cache_key, { expires_in: 1.hour }).and_call_original
+
+      expect(subject).to eq(pipeline)
+    end
+
+    it 'memoizes sha and tag lookup' do
+      expect(repository).to receive(:find_tag).once.and_return(mock_tag)
+      expect(mock_tag).to receive(:dereferenced_target).once.and_call_original
+
+      3.times { subject }
+    end
+
+    context 'with ref instead of tag' do
+      let(:params) { { ref: sha } }
+
+      it 'memoizes sha with commit instead of target' do
+        expect(repository).to receive(:commit).once.and_call_original
+
+        3.times { subject }
+      end
     end
   end
 end
