@@ -13,6 +13,10 @@ class Dashboard::TodosController < Dashboard::ApplicationController
   urgency :low
 
   def index
+    push_frontend_feature_flag(:todos_vue_application, current_user)
+
+    render :vue if Feature.enabled?(:todos_vue_application, current_user)
+
     @sort = pagination_params[:sort]
     @todos = @todos.page(pagination_params[:page])
     @todos = @todos.with_entity_associations
@@ -20,10 +24,6 @@ class Dashboard::TodosController < Dashboard::ApplicationController
     return if redirect_out_of_range(@todos, todos_page_count(@todos))
 
     @allowed_todos = ::Todos::AllowedTargetFilterService.new(@todos, current_user).execute
-  end
-
-  def vue
-    redirect_to(dashboard_todos_path, status: :found) unless Feature.enabled?(:todos_vue_application, current_user)
   end
 
   def destroy
