@@ -103,7 +103,7 @@ RspecProfiling.configure do |config|
     RspecProfiling::VCS::Git.prepend(RspecProfilingExt::Git)
     RspecProfiling::Run.prepend(RspecProfilingExt::Run)
     RspecProfiling::Example.prepend(RspecProfilingExt::Example)
-    FileUtils.mkdir_p(File.dirname(ENV['RSPEC_PROFILING_FOLDER_PATH']))
+    FileUtils.mkdir_p(File.dirname(ENV['RSPEC_PROFILING_FOLDER_PATH'])) if ENV.key?('RSPEC_PROFILING_FOLDER_PATH')
 
     config.collector = RspecProfilingExt::Collectors::CSVWithTimestamps
     config.csv_path = -> do
