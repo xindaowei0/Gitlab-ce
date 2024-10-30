@@ -27,3 +27,8 @@ module QA
     end
   end
 end
+
+QA::Page::Admin::Settings::Component::SignUpRestrictions.prepend_mod_with( # rubocop:disable Cop/InjectEnterpriseEditionModule -- module name is too big
+  'Page::Admin::Settings::Component::SignUpRestrictions',
+  namespace: QA
+)

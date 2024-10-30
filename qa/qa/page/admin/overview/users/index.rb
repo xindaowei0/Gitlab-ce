@@ -54,3 +54,5 @@ module QA
     end
   end
 end
+
+QA::Page::Admin::Overview::Users::Index.prepend_mod_with('Page::Admin::Overview::Users::Index', namespace: QA)

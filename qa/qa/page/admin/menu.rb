@@ -23,6 +23,10 @@ module QA
         def go_to_applications
           click_element('nav-item-link', submenu_item: 'Applications')
         end
+
+        def go_to_overview_users
+          open_submenu('Overview', 'Users')
+        end
       end
     end
   end
