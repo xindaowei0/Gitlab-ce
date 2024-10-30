@@ -17,6 +17,8 @@ module Namespaces
     delegate :external_references_supported?, :default_issues_tracker?, :pending_delete?, to: :project
     delegate :service_desk_alias_address, to: :project
 
+    delegate_missing_to :project
+
     def self.sti_name
       'Project'
     end
