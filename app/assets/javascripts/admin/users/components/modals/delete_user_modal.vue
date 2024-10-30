@@ -6,6 +6,7 @@ import AssociationsList from '../associations/associations_list.vue';
 import eventHub, { EVENT_OPEN_DELETE_USER_MODAL } from './delete_user_modal_event_hub';
 
 export default {
+  name: 'DeleteUserModal',
   components: {
     GlModal,
     GlButton,
@@ -138,6 +139,7 @@ export default {
     <template #modal-footer>
       <gl-button @click="onCancel">{{ __('Cancel') }}</gl-button>
       <gl-button
+        v-if="!!blockPath"
         :disabled="!canSubmit"
         category="secondary"
         variant="danger"
@@ -145,9 +147,9 @@ export default {
       >
         {{ secondaryButtonLabel }}
       </gl-button>
-      <gl-button :disabled="!canSubmit" category="primary" variant="danger" @click="onSubmit">{{
-        i18n.primaryButtonLabel
-      }}</gl-button>
+      <gl-button :disabled="!canSubmit" category="primary" variant="danger" @click="onSubmit"
+        >{{ i18n.primaryButtonLabel }}
+      </gl-button>
     </template>
   </gl-modal>
 </template>

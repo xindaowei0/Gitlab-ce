@@ -6,9 +6,13 @@ import {
   FIELD_ORGANIZATION_ROLE,
   FIELD_CREATED_AT,
   FIELD_LAST_ACTIVITY_ON,
+  FIELD_SETTINGS,
 } from '~/vue_shared/components/users_table/constants';
 import { ACCESS_LEVEL_DEFAULT, ACCESS_LEVEL_OWNER } from '~/organizations/shared/constants';
 import { __ } from '~/locale';
+import DeleteUserModal from '~/admin/users/components/modals/delete_user_modal.vue';
+import UserActions from '~/organizations/users/components/user_actions.vue';
+import crsf from '~/lib/utils/csrf';
 
 export default {
   name: 'UsersView',
@@ -17,6 +21,8 @@ export default {
     GlKeysetPagination,
     GlCollapsibleListbox,
     UsersTable,
+    UserActions,
+    DeleteUserModal,
   },
   inject: ['paths'],
   roleListboxItems: [
@@ -30,7 +36,13 @@ export default {
     },
   ],
   usersTable: {
-    fieldsToRender: [FIELD_NAME, FIELD_ORGANIZATION_ROLE, FIELD_CREATED_AT, FIELD_LAST_ACTIVITY_ON],
+    fieldsToRender: [
+      FIELD_NAME,
+      FIELD_ORGANIZATION_ROLE,
+      FIELD_CREATED_AT,
+      FIELD_LAST_ACTIVITY_ON,
+      FIELD_SETTINGS,
+    ],
     columnWidths: {
       [FIELD_ORGANIZATION_ROLE]: 'gl-w-20',
     },
@@ -50,6 +62,11 @@ export default {
       required: false,
       default: false,
     },
+  },
+  data() {
+    return {
+      csrfToken: crsf.token,
+    };
   },
   methods: {
     roleListboxItemText(accessLevel) {
@@ -79,10 +96,14 @@ export default {
           />
           <span v-else>{{ roleListboxItemText(user.accessLevel.stringValue) }}</span>
         </template>
+        <template #user-actions="{ user }">
+          <user-actions :user="user" />
+        </template>
       </users-table>
       <div class="gl-flex gl-justify-center">
         <gl-keyset-pagination v-bind="pageInfo" @prev="$emit('prev')" @next="$emit('next')" />
       </div>
+      <delete-user-modal :csrf-token="csrfToken" />
     </template>
   </div>
 </template>

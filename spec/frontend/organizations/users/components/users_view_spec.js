@@ -1,9 +1,13 @@
 import { GlLoadingIcon, GlKeysetPagination, GlCollapsibleListbox } from '@gitlab/ui';
+import DeleteUserModal from '~/admin/users/components/modals/delete_user_modal.vue';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
+import UserActions from '~/organizations/users/components/user_actions.vue';
 import UsersView from '~/organizations/users/components/users_view.vue';
 import UsersTable from '~/vue_shared/components/users_table/users_table.vue';
 import { pageInfoMultiplePages } from 'jest/organizations/mock_data';
 import { MOCK_PATHS, MOCK_USERS_FORMATTED } from '../mock_data';
+
+jest.mock('~/lib/utils/csrf', () => ({ token: 'mock-csrf-token' }));
 
 describe('UsersView', () => {
   let wrapper;
@@ -25,6 +29,8 @@ describe('UsersView', () => {
   const findGlLoading = () => wrapper.findComponent(GlLoadingIcon);
   const findUsersTable = () => wrapper.findComponent(UsersTable);
   const findGlKeysetPagination = () => wrapper.findComponent(GlKeysetPagination);
+  const findDeleteUserModal = () => wrapper.findComponent(DeleteUserModal);
+  const findUserActions = () => wrapper.findAllComponents(UserActions);
 
   describe.each`
     description                            | loading  | usersData
@@ -47,6 +53,20 @@ describe('UsersView', () => {
     it(`does ${!loading ? '' : 'not '}render pagination`, () => {
       expect(findGlKeysetPagination().exists()).toBe(Boolean(!loading));
     });
+
+    it(`does ${!loading ? '' : 'not '}render deleter user modal`, () => {
+      expect(findDeleteUserModal().exists()).toBe(!loading);
+    });
+  });
+
+  it('renders user actions with correct props', () => {
+    createComponent();
+
+    const renderedUserProps = findUserActions().wrappers.map((component) =>
+      component.props('user'),
+    );
+
+    expect(renderedUserProps).toMatchObject(MOCK_USERS_FORMATTED);
   });
 
   describe('Pagination', () => {

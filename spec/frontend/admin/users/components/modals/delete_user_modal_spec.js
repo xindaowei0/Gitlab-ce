@@ -26,6 +26,7 @@ describe('Delete user modal', () => {
   const findUsernameInput = () => wrapper.findComponent(GlFormInput);
   const findPrimaryButton = () => findButton('danger', 'primary');
   const findSecondaryButton = () => findButton('danger', 'secondary');
+  const findBlockUserButton = () => wrapper.findByText('Block user');
   const findAuthenticityToken = () => new FormData(findForm().element).get('authenticity_token');
   const getUsername = () => findUsernameInput().attributes('value');
   const getMethodParam = () => new FormData(findForm().element).get('_method');
@@ -85,7 +86,26 @@ describe('Delete user modal', () => {
 
     it('has disabled buttons', () => {
       expect(findPrimaryButton().attributes('disabled')).toBeDefined();
-      expect(findSecondaryButton().attributes('disabled')).toBeDefined();
+    });
+  });
+
+  describe('on open', () => {
+    beforeEach(() => {
+      createComponent();
+    });
+
+    it('renders secondary "block user" button', async () => {
+      await emitOpenModalEvent(mockModalData);
+
+      expect(findBlockUserButton().exists()).toBe(true);
+    });
+
+    describe('when blockPath is falsy', () => {
+      it('does not render secondary "block user" button', async () => {
+        await emitOpenModalEvent({ ...mockModalData, blockPath: '' });
+
+        expect(findBlockUserButton().exists()).toBe(false);
+      });
     });
   });
 

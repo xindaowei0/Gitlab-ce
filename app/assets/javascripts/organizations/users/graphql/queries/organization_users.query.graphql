@@ -30,6 +30,7 @@ query getOrganizationUsers(
         }
         userPermissions {
           adminOrganization
+          deleteUser
         }
       }
       pageInfo {
