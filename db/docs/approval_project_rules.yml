@@ -2,6 +2,7 @@
 table_name: approval_project_rules
 classes:
 - ApprovalProjectRule
+- MergeRequests::ApprovalProjectRule
 feature_categories:
 - source_code_management
 description: Keeps approval project rules

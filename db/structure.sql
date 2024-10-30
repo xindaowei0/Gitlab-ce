@@ -14222,6 +14222,76 @@ CREATE TABLE merge_requests (
     CONSTRAINT check_970d272570 CHECK ((lock_version IS NOT NULL))
 );
 
+CREATE TABLE merge_requests_approval_group_rules (
+    id bigint NOT NULL,
+    merge_requests_approval_rule_id bigint,
+    group_id bigint,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL
+);
+
+CREATE SEQUENCE merge_requests_approval_group_rules_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+ALTER SEQUENCE merge_requests_approval_group_rules_id_seq OWNED BY merge_requests_approval_group_rules.id;
+
+CREATE TABLE merge_requests_approval_merge_request_rules (
+    id bigint NOT NULL,
+    merge_requests_approval_rule_id bigint,
+    merge_request_id bigint,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL
+);
+
+CREATE SEQUENCE merge_requests_approval_merge_request_rules_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+ALTER SEQUENCE merge_requests_approval_merge_request_rules_id_seq OWNED BY merge_requests_approval_merge_request_rules.id;
+
+CREATE TABLE merge_requests_approval_project_rules (
+    id bigint NOT NULL,
+    merge_requests_approval_rule_id bigint,
+    project_id bigint,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL
+);
+
+CREATE SEQUENCE merge_requests_approval_project_rules_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+ALTER SEQUENCE merge_requests_approval_project_rules_id_seq OWNED BY merge_requests_approval_project_rules.id;
+
+CREATE TABLE merge_requests_approval_rules (
+    id bigint NOT NULL,
+    merge_request_id bigint,
+    approvals_required integer,
+    name character varying,
+    rule_type integer,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL
+);
+
+CREATE SEQUENCE merge_requests_approval_rules_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+ALTER SEQUENCE merge_requests_approval_rules_id_seq OWNED BY merge_requests_approval_rules.id;
+
 CREATE TABLE merge_requests_closing_issues (
     id bigint NOT NULL,
     merge_request_id bigint NOT NULL,
@@ -14672,7 +14742,8 @@ CREATE TABLE namespace_details (
     description text,
     description_html text,
     creator_id bigint,
-    pending_delete boolean DEFAULT false NOT NULL
+    pending_delete boolean DEFAULT false NOT NULL,
+    deleted_at timestamp with time zone
 );
 
 CREATE TABLE namespace_import_users (
@@ -22905,6 +22976,14 @@ ALTER TABLE ONLY merge_request_user_mentions ALTER COLUMN id SET DEFAULT nextval
 
 ALTER TABLE ONLY merge_requests ALTER COLUMN id SET DEFAULT nextval('merge_requests_id_seq'::regclass);
 
+ALTER TABLE ONLY merge_requests_approval_group_rules ALTER COLUMN id SET DEFAULT nextval('merge_requests_approval_group_rules_id_seq'::regclass);
+
+ALTER TABLE ONLY merge_requests_approval_merge_request_rules ALTER COLUMN id SET DEFAULT nextval('merge_requests_approval_merge_request_rules_id_seq'::regclass);
+
+ALTER TABLE ONLY merge_requests_approval_project_rules ALTER COLUMN id SET DEFAULT nextval('merge_requests_approval_project_rules_id_seq'::regclass);
+
+ALTER TABLE ONLY merge_requests_approval_rules ALTER COLUMN id SET DEFAULT nextval('merge_requests_approval_rules_id_seq'::regclass);
+
 ALTER TABLE ONLY merge_requests_closing_issues ALTER COLUMN id SET DEFAULT nextval('merge_requests_closing_issues_id_seq'::regclass);
 
 ALTER TABLE ONLY merge_requests_compliance_violations ALTER COLUMN id SET DEFAULT nextval('merge_requests_compliance_violations_id_seq'::regclass);
@@ -25256,6 +25335,18 @@ ALTER TABLE ONLY merge_request_reviewers
 
 ALTER TABLE ONLY merge_request_user_mentions
     ADD CONSTRAINT merge_request_user_mentions_pkey PRIMARY KEY (id);
+
+ALTER TABLE ONLY merge_requests_approval_group_rules
+    ADD CONSTRAINT merge_requests_approval_group_rules_pkey PRIMARY KEY (id);
+
+ALTER TABLE ONLY merge_requests_approval_merge_request_rules
+    ADD CONSTRAINT merge_requests_approval_merge_request_rules_pkey PRIMARY KEY (id);
+
+ALTER TABLE ONLY merge_requests_approval_project_rules
+    ADD CONSTRAINT merge_requests_approval_project_rules_pkey PRIMARY KEY (id);
+
+ALTER TABLE ONLY merge_requests_approval_rules
+    ADD CONSTRAINT merge_requests_approval_rules_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY merge_requests_closing_issues
     ADD CONSTRAINT merge_requests_closing_issues_pkey PRIMARY KEY (id);
@@ -28186,6 +28277,8 @@ CREATE INDEX index_approval_group_rules_users_on_group_id ON approval_group_rule
 
 CREATE INDEX index_approval_group_rules_users_on_user_id ON approval_group_rules_users USING btree (user_id);
 
+CREATE INDEX index_approval_merge_request_rule_on_merge_request ON merge_requests_approval_merge_request_rules USING btree (merge_request_id);
+
 CREATE UNIQUE INDEX index_approval_merge_request_rule_sources_1 ON approval_merge_request_rule_sources USING btree (approval_merge_request_rule_id);
 
 CREATE INDEX index_approval_merge_request_rule_sources_2 ON approval_merge_request_rule_sources USING btree (approval_project_rule_id);
@@ -28201,6 +28294,8 @@ CREATE UNIQUE INDEX index_approval_merge_request_rules_groups_1 ON approval_merg
 CREATE INDEX index_approval_merge_request_rules_groups_2 ON approval_merge_request_rules_groups USING btree (group_id);
 
 CREATE INDEX index_approval_merge_request_rules_on_approval_policy_rule_id ON approval_merge_request_rules USING btree (approval_policy_rule_id);
+
+CREATE INDEX index_approval_merge_request_rules_on_approval_rule_id ON merge_requests_approval_merge_request_rules USING btree (merge_requests_approval_rule_id);
 
 CREATE INDEX index_approval_merge_request_rules_on_project_id ON approval_merge_request_rules USING btree (project_id);
 
@@ -28221,6 +28316,8 @@ CREATE UNIQUE INDEX index_approval_project_rules_groups_1 ON approval_project_ru
 CREATE INDEX index_approval_project_rules_groups_2 ON approval_project_rules_groups USING btree (group_id);
 
 CREATE INDEX index_approval_project_rules_on_approval_policy_rule_id ON approval_project_rules USING btree (approval_policy_rule_id);
+
+CREATE INDEX index_approval_project_rules_on_approval_rule_id ON merge_requests_approval_project_rules USING btree (merge_requests_approval_rule_id);
 
 CREATE INDEX index_approval_project_rules_on_id_with_regular_type ON approval_project_rules USING btree (id) WHERE (rule_type = 0);
 
@@ -30117,6 +30214,12 @@ CREATE INDEX index_merge_request_reviewers_on_project_id ON merge_request_review
 CREATE INDEX index_merge_request_reviewers_on_user_id ON merge_request_reviewers USING btree (user_id);
 
 CREATE UNIQUE INDEX index_merge_request_user_mentions_on_note_id ON merge_request_user_mentions USING btree (note_id) WHERE (note_id IS NOT NULL);
+
+CREATE INDEX index_merge_requests_approval_group_rules_on_group_id ON merge_requests_approval_group_rules USING btree (group_id);
+
+CREATE INDEX index_merge_requests_approval_project_rules_on_project_id ON merge_requests_approval_project_rules USING btree (project_id);
+
+CREATE INDEX index_merge_requests_approval_rules_on_merge_request_id ON merge_requests_approval_rules USING btree (merge_request_id);
 
 CREATE INDEX index_merge_requests_closing_issues_on_issue_id ON merge_requests_closing_issues USING btree (issue_id);
 
@@ -36228,6 +36331,9 @@ ALTER TABLE ONLY packages_debian_group_distributions
 ALTER TABLE ONLY packages_conan_file_metadata
     ADD CONSTRAINT fk_rails_0afabd9328 FOREIGN KEY (package_file_id) REFERENCES packages_package_files(id) ON DELETE CASCADE;
 
+ALTER TABLE ONLY merge_requests_approval_merge_request_rules
+    ADD CONSTRAINT fk_rails_0b5ace4255 FOREIGN KEY (merge_requests_approval_rule_id) REFERENCES merge_requests_approval_rules(id);
+
 ALTER TABLE ONLY related_epic_links
     ADD CONSTRAINT fk_rails_0b72027748 FOREIGN KEY (target_id) REFERENCES epics(id) ON DELETE CASCADE;
 
@@ -36251,6 +36357,9 @@ ALTER TABLE ONLY audit_events_google_cloud_logging_configurations
 
 ALTER TABLE ONLY geo_node_statuses
     ADD CONSTRAINT fk_rails_0ecc699c2a FOREIGN KEY (geo_node_id) REFERENCES geo_nodes(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY merge_requests_approval_merge_request_rules
+    ADD CONSTRAINT fk_rails_0f06ebd650 FOREIGN KEY (merge_request_id) REFERENCES merge_requests(id);
 
 ALTER TABLE ONLY user_synced_attributes_metadata
     ADD CONSTRAINT fk_rails_0f4aa0981f FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
@@ -36369,6 +36478,9 @@ ALTER TABLE ONLY issuable_slas
 ALTER TABLE ONLY board_assignees
     ADD CONSTRAINT fk_rails_1c0ff59e82 FOREIGN KEY (assignee_id) REFERENCES users(id) ON DELETE CASCADE;
 
+ALTER TABLE ONLY merge_requests_approval_group_rules
+    ADD CONSTRAINT fk_rails_1c1190a413 FOREIGN KEY (group_id) REFERENCES namespaces(id) ON DELETE CASCADE;
+
 ALTER TABLE ONLY epic_user_mentions
     ADD CONSTRAINT fk_rails_1c65976a49 FOREIGN KEY (note_id) REFERENCES notes(id) ON DELETE CASCADE;
 
@@ -36464,6 +36576,9 @@ ALTER TABLE ONLY resource_state_events
 
 ALTER TABLE ONLY reviews
     ADD CONSTRAINT fk_rails_29e6f859c4 FOREIGN KEY (author_id) REFERENCES users(id) ON DELETE SET NULL;
+
+ALTER TABLE ONLY merge_requests_approval_project_rules
+    ADD CONSTRAINT fk_rails_2a541f65d4 FOREIGN KEY (project_id) REFERENCES projects(id);
 
 ALTER TABLE ONLY draft_notes
     ADD CONSTRAINT fk_rails_2a8dac9901 FOREIGN KEY (author_id) REFERENCES users(id) ON DELETE CASCADE;
@@ -36966,6 +37081,9 @@ ALTER TABLE ONLY ml_model_version_metadata
 ALTER TABLE ONLY term_agreements
     ADD CONSTRAINT fk_rails_6ea6520e4a FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
 
+ALTER TABLE ONLY merge_requests_approval_rules
+    ADD CONSTRAINT fk_rails_6eaf7990e8 FOREIGN KEY (merge_request_id) REFERENCES merge_requests(id);
+
 ALTER TABLE ONLY project_compliance_framework_settings
     ADD CONSTRAINT fk_rails_6f5294f16c FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
@@ -37226,6 +37344,9 @@ ALTER TABLE p_ci_pipelines_config
 
 ALTER TABLE ONLY approval_project_rules_groups
     ADD CONSTRAINT fk_rails_9071e863d1 FOREIGN KEY (approval_project_rule_id) REFERENCES approval_project_rules(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY merge_requests_approval_group_rules
+    ADD CONSTRAINT fk_rails_9106b7832e FOREIGN KEY (merge_requests_approval_rule_id) REFERENCES merge_requests_approval_rules(id);
 
 ALTER TABLE ONLY project_error_tracking_settings
     ADD CONSTRAINT fk_rails_910a2b8bd9 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
@@ -37616,6 +37737,9 @@ ALTER TABLE ONLY project_settings
 
 ALTER TABLE ONLY container_expiration_policies
     ADD CONSTRAINT fk_rails_c7360f09ad FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY merge_requests_approval_project_rules
+    ADD CONSTRAINT fk_rails_c7a09b457b FOREIGN KEY (merge_requests_approval_rule_id) REFERENCES merge_requests_approval_rules(id);
 
 ALTER TABLE ONLY wiki_page_meta
     ADD CONSTRAINT fk_rails_c7a0c59cf1 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
