@@ -64,10 +64,17 @@ module Import
 
     def reassign_placeholder_references
       Import::SourceUserPlaceholderReference.model_groups_for_source_user(import_source_user).each do |reference_group|
-        model = reference_group.model
-        user_reference_column = reference_group.user_reference_column
+        model = reference_group.aliased_model
+        user_reference_column = reference_group.aliased_user_reference_column
 
-        begin
+        if model.nil?
+          ::Import::Framework::Logger.error(
+            message: "#{reference_group.model} is not a model, #{user_reference_column} cannot be reassigned.",
+            source_user_id: import_source_user.id
+          )
+
+          next
+        else
           Import::SourceUserPlaceholderReference.model_relations_for_source_user_reference(
             model: model,
             source_user: import_source_user,
@@ -78,14 +85,6 @@ module Import
             # TODO: Remove with https://gitlab.com/gitlab-org/gitlab/-/issues/493977
             Kernel.sleep RELATION_BATCH_SLEEP
           end
-        rescue NameError => e
-          ::Import::Framework::Logger.error(
-            message: "#{model} is not a model, #{user_reference_column} cannot be reassigned.",
-            error: e.message,
-            source_user_id: import_source_user.id
-          )
-
-          next
         end
       end
     end

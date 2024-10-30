@@ -22,8 +22,8 @@ module Import
 
     scope :model_groups_for_source_user, ->(source_user) do
       where(source_user: source_user)
-        .select(:model, :user_reference_column)
-        .group(:model, :user_reference_column)
+        .select(:model, :user_reference_column, :alias_version)
+        .group(:model, :user_reference_column, :alias_version)
     end
 
     MODEL_BATCH_LIMIT = 500
@@ -62,9 +62,11 @@ module Import
     end
 
     def model_record
-      model_class = model.constantize
+      model_class = aliased_model
+      return if model_class.nil?
+
       model_relation = numeric_key? ? model_class.primary_key_in(numeric_key) : model_class.where(composite_key)
-      model_relation.where({ user_reference_column => source_user.placeholder_user_id }).first
+      model_relation.where({ aliased_user_reference_column => source_user.placeholder_user_id }).first
     end
 
     class << self
@@ -80,9 +82,6 @@ module Import
 
       # Model relations are yielded in a block to ensure all relations will be batched, regardless of the model
       def model_relations_for_source_user_reference(model:, source_user:, user_reference_column:)
-        # Look up model from alias after https://gitlab.com/gitlab-org/gitlab/-/issues/467522
-        model = model.constantize
-
         where(
           source_user: source_user,
           model: model.to_s,

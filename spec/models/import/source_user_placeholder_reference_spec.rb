@@ -357,8 +357,12 @@ RSpec.describe Import::SourceUserPlaceholderReference, feature_category: :import
           )
         end
 
-        it 'raises an error' do
-          expect { invalid_placeholder_reference.model_record }.to raise_error(NameError)
+        it 'reports a missing alias error and returns nil' do
+          expect(Gitlab::ErrorTracking).to receive(:track_and_raise_for_dev_exception).with(
+            an_instance_of(Import::PlaceholderReferences::AliasResolver::MissingAlias)
+          )
+
+          expect(invalid_placeholder_reference.model_record).to be_nil
         end
       end
     end
@@ -367,7 +371,7 @@ RSpec.describe Import::SourceUserPlaceholderReference, feature_category: :import
       it 'yields numeric pkey model relations and placeholder reference relation' do
         expect do |block|
           described_class.model_relations_for_source_user_reference(
-            model: 'Issue', source_user: source_user_1, user_reference_column: 'author_id', &block
+            model: Issue, source_user: source_user_1, user_reference_column: 'author_id', &block
           )
         end.to yield_with_args(
           [
@@ -380,7 +384,7 @@ RSpec.describe Import::SourceUserPlaceholderReference, feature_category: :import
       it 'yields composite key model relation and placeholder reference relation' do
         expect do |block|
           described_class.model_relations_for_source_user_reference(
-            model: 'IssueAssignee', source_user: source_user_1, user_reference_column: 'user_id', &block
+            model: IssueAssignee, source_user: source_user_1, user_reference_column: 'user_id', &block
           )
         end.to yield_with_args(
           [
@@ -400,7 +404,7 @@ RSpec.describe Import::SourceUserPlaceholderReference, feature_category: :import
         it 'does not yield the record' do
           expect do |block|
             described_class.model_relations_for_source_user_reference(
-              model: 'Issue', source_user: source_user_1, user_reference_column: 'closed_by_id', &block
+              model: Issue, source_user: source_user_1, user_reference_column: 'closed_by_id', &block
             )
           end.not_to yield_control
         end

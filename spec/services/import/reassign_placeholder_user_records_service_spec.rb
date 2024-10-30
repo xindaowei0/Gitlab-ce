@@ -506,6 +506,39 @@ RSpec.describe Import::ReassignPlaceholderUserRecordsService, feature_category: 
       end
     end
 
+    context 'when a placeholder reference model and column have been renamed' do
+      let_it_be(:old_model) { 'OldModel' }
+      let_it_be(:old_user_reference_column) { 'olduser_id' }
+
+      let_it_be(:outdated_placeholder_reference) do
+        create(
+          :import_source_user_placeholder_reference,
+          source_user: source_user,
+          model: old_model,
+          alias_version: 1,
+          user_reference_column: old_user_reference_column
+        )
+      end
+
+      before do
+        allow(Import::PlaceholderReferences::AliasResolver).to receive(:aliased_model).and_call_original
+        allow(Import::PlaceholderReferences::AliasResolver).to receive(:aliased_column).and_call_original
+
+        allow(Import::PlaceholderReferences::AliasResolver).to receive(:aliased_model)
+          .with('OldModel', version: 1).and_return(MergeRequest)
+
+        allow(Import::PlaceholderReferences::AliasResolver).to receive(:aliased_column)
+          .with('OldModel', 'olduser_id', version: 1).and_return('author_id')
+      end
+
+      it 'reassigns the right record' do
+        expect { service.execute }
+          .to change { merge_requests[0].reload.author_id }.from(placeholder_user_id).to(real_user_id)
+          .and change { merge_requests[1].reload.author_id }.from(placeholder_user_id).to(real_user_id)
+          .and change { merge_requests[2].reload.author_id }.from(placeholder_user_id).to(real_user_id)
+      end
+    end
+
     context 'when a placeholder reference is for a nonexistant model' do
       let_it_be(:invalid_model) { 'ThisWillNeverMapToARealModel' }
       let_it_be(:user_reference_column) { 'user_id' }
@@ -519,7 +552,15 @@ RSpec.describe Import::ReassignPlaceholderUserRecordsService, feature_category: 
         )
       end
 
-      it 'logs an error' do
+      before do
+        allow(Gitlab::ErrorTracking).to receive(:track_and_raise_for_dev_exception)
+      end
+
+      it 'logs errors' do
+        expect(Gitlab::ErrorTracking).to receive(:track_and_raise_for_dev_exception).with(
+          an_instance_of(Import::PlaceholderReferences::AliasResolver::MissingAlias)
+        ).twice
+
         expect(::Import::Framework::Logger).to receive(:error).with(
           hash_including(
             message: "#{invalid_model} is not a model, #{user_reference_column} cannot be reassigned.",
