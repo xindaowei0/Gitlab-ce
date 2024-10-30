@@ -25588,6 +25588,9 @@ msgstr ""
 msgid "GlobalSearch|Wiki"
 msgstr ""
 
+msgid "GlobalSearch|Work items"
+msgstr ""
+
 msgid "GlobalSearch|Your work"
 msgstr ""
 
@@ -48753,6 +48756,11 @@ msgstr ""
 msgid "SearchError|To resolve the problem, check the query syntax and try again."
 msgstr ""
 
+msgid "SearchResults|Issue"
+msgid_plural "SearchResults|Issues"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "SearchResults|Showing %{count} %{scope} for %{term_element}"
 msgstr ""
 
@@ -48782,11 +48790,6 @@ msgstr[1] ""
 
 msgid "SearchResults|epic"
 msgid_plural "SearchResults|epics"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "SearchResults|issue"
-msgid_plural "SearchResults|issues"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -62307,6 +62310,9 @@ msgid "Work in progress limit: %{wipLimit}"
 msgstr ""
 
 msgid "Work item not supported"
+msgstr ""
+
+msgid "Work items"
 msgstr ""
 
 msgid "WorkItems|An error occurred while fetching children"
