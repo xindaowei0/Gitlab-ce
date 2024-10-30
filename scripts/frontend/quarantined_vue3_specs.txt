@@ -140,6 +140,7 @@ ee/spec/frontend/security_orchestration/components/policy_editor/scan_result/rul
 ee/spec/frontend/security_orchestration/components/policy_editor/scan_result/rule/scan_filters/status_filters_spec.js
 ee/spec/frontend/security_orchestration/components/policy_editor/section_layout_spec.js
 ee/spec/frontend/sidebar/components/sidebar_dropdown_widget_spec.js
+ee/spec/frontend/status_checks/components/actions_spec.js
 ee/spec/frontend/status_checks/components/modal_create_spec.js
 ee/spec/frontend/status_checks/mount_spec.js
 ee/spec/frontend/subscriptions/buy_addons_shared/components/checkout/addon_purchase_details_spec.js
@@ -284,6 +285,7 @@ spec/frontend/ide/components/merge_requests/item_spec.js
 spec/frontend/ide/components/merge_requests/list_spec.js
 spec/frontend/ide/components/nav_dropdown_button_spec.js
 spec/frontend/ide/components/new_dropdown/index_spec.js
+spec/frontend/ide/components/shared/commit_message_field_spec.js
 spec/frontend/ide/ide_router_extension_spec.js
 spec/frontend/ide/ide_router_spec.js
 spec/frontend/ide/sync_router_and_store_spec.js
@@ -452,6 +454,7 @@ spec/frontend/vue_shared/components/markdown/markdown_editor_spec.js
 spec/frontend/vue_shared/components/markdown/suggestion_diff_row_spec.js
 spec/frontend/vue_shared/components/markdown_drawer/markdown_drawer_spec.js
 spec/frontend/vue_shared/components/metric_images/metric_image_details_modal_spec.js
+spec/frontend/vue_shared/components/notes/noteable_warning_spec.js
 spec/frontend/vue_shared/components/page_heading_spec.js
 spec/frontend/vue_shared/components/paginated_table_with_search_and_tabs/paginated_table_with_search_and_tabs_spec.js
 spec/frontend/vue_shared/components/project_selector/project_selector_spec.js
