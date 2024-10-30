@@ -2,6 +2,9 @@
 
 class ProjectCiCdSetting < ApplicationRecord
   include ChronicDurationAttribute
+  include SafelyChangeColumnDefault
+
+  columns_changing_default :pipeline_variables_minimum_override_role, :restrict_user_defined_variables
 
   belongs_to :project, inverse_of: :ci_cd_settings
 

@@ -306,7 +306,7 @@ The value of the variable must:
 - Be a single line with no spaces.
 - Be 8 characters or longer.
 - Not match the name of an existing predefined or custom CI/CD variable.
-- Not include non-alpha-numeric characters other than `@`, `_`, `-`, `:`, or `+`.
+- Not include non-alphanumeric characters other than `@`, `_`, `-`, `:`, or `+`.
 
 Additionally, if [variable expansion](#prevent-cicd-variable-expansion) is enabled,
 the value can contain only:
@@ -809,10 +809,12 @@ When other users try to run a pipeline with overridden variables, they receive t
 `Insufficient permissions to set pipeline variables` error message.
 
 Enable this feature by using [the projects API](../../api/projects.md#edit-a-project)
-to enable the `restrict_user_defined_variables` setting. The setting is `disabled` by default.
+to enable the `restrict_user_defined_variables` setting. The setting is `enabled` by default.
 
 If you [store your CI/CD configurations in a different repository](../../ci/pipelines/settings.md#specify-a-custom-cicd-configuration-file),
 use this setting for control over the environment the pipeline runs in.
+
+The `restrict_user_defined_variables` setting is `enabled` by default, limiting variable overrides, and the `ci_pipeline_variables_minimum_override_role` is set to `no_one_allowed`, preventing any user from overriding variables.
 
 #### By minimum role
 
