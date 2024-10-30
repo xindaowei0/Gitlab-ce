@@ -160,6 +160,17 @@ due to a [known issue](https://gitlab.com/gitlab-org/gitlab/-/issues/388943). To
    Feature.disable(:jira_connect_oauth_self_managed)
    ```
 
+### Reverse proxy configuration
+
+If you are using a [reverse proxy](jira_cloud_app.md#using-a-reverse-proxy), the [exceptions_json](../../administration/logs/index.md#exceptions_jsonlog)
+may contain a message like:
+
+```plaintext
+Invalid audience. Expected https://proxy.example.com/-/jira_connect, received https://gitlab.example.com/-/jira_connect
+```
+
+To resolve this issue, [add the reverse proxy FQDN as an additional JWT token audience](jira_cloud_app.md#setting-an-additional-jwt-token-audience).
+
 ### Debugging Jira Connect Proxy issues
 
 If you set **Jira Connect Proxy URL** to `https://gitlab.com` when you

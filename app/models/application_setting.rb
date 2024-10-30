@@ -516,6 +516,14 @@ class ApplicationSetting < ApplicationRecord
     allow_blank: true,
     public_url: ADDRESSABLE_URL_VALIDATION_OPTIONS
 
+  jsonb_accessor :jira_connect_settings,
+    jira_connect_additional_audience_url: :string
+
+  validates :jira_connect_additional_audience_url,
+    length: { maximum: 255, message: N_('is too long (maximum is %{count} characters)') },
+    allow_blank: true,
+    public_url: ADDRESSABLE_URL_VALIDATION_OPTIONS
+
   with_options(presence: true, if: :slack_app_enabled?) do
     validates :slack_app_id
     validates :slack_app_secret

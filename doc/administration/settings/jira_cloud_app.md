@@ -412,3 +412,21 @@ You must use the reverse proxy FQDN only to connect Jira Cloud to GitLab.
 You must continue to access GitLab from the internal GitLab FQDN.
 If you access GitLab from the reverse proxy FQDN, GitLab might not work as expected.
 For more information, see [issue 21319](https://gitlab.com/gitlab-org/gitlab/-/issues/21319).
+
+### Setting an additional JWT token audience
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/498587) in GitLab 17.6.
+
+When GitLab receives the JWT token from Jira, it verifies the token by checking the JWT token audience.
+
+By default, the audience is derived from your internal GitLab FQDN
+
+In some reverse proxy configurations, the JWT token audience may not be set correctly.
+
+To address this, you can set an additional JWT token audience:
+
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > General**.
+1. Expand **GitLab for Jira App**.
+1. In **Jira Connect Additional Audience URL**, enter the additional audience ie. `https://gitlab.mycompany.com`.
+1. Select **Save changes**.
