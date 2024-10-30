@@ -384,14 +384,23 @@ module Ci
       end
     end
 
-    def owner_project
-      return unless project_type?
+    def owner
+      case runner_type
+      when 'instance_type'
+        User.find_by_id(creator_id)
+      when 'group_type'
+        Group.find_by_id(sharding_key_id)
+      when 'project_type'
+        Project.find_by_id(sharding_key_id)
+      end
+    end
 
-      runner_projects.order(:id).first&.project
+    def owner_project
+      owner if project_type?
     end
 
     def belongs_to_one_project?
-      runner_projects.count == 1
+      runner_projects.limit(2).count(:all) == 1
     end
 
     def belongs_to_more_than_one_project?
