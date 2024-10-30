@@ -27,7 +27,7 @@
   margin-bottom: 0;
   @apply gl-border-t;
   @apply gl-border-b;
-  @apply gl-text-default;
+  @apply gl-bg-white gl-bg-black;
 
   &.top-block {
     border-top: 0;
