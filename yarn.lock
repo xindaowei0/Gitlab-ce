@@ -1401,10 +1401,9 @@
   resolved "https://registry.yarnpkg.com/@gitlab/svgs/-/svgs-3.119.0.tgz#becbeea7e7ee241baecdad02b9ad04de7a8aed04"
   integrity sha512-Os/PF37pCY75uLA0dmGaZe13BmirzlWH+pFLinCAPRChEC7KhHCJtIy0efRAxzkA4uatmHpJHxftuTc7NeiSNQ==
 
-"@gitlab/ui@99.0.0":
-  version "99.0.0"
-  resolved "https://registry.yarnpkg.com/@gitlab/ui/-/ui-99.0.0.tgz#068f4defb9fe80264d0bd54e32df7b25892b710b"
-  integrity sha512-f5g4dk43ZjqjxSGee44JvB4Nh9m0GybcFEMtLwvgoKQl60oEdLD7hQZv/fh1+IVcXbp0RgOEyy3wsSW9/iItKg==
+"@gitlab/ui@https://gitlab.com/gitlab-org/gitlab-ui/-/jobs/8216214394/artifacts/raw/gitlab-ui.1787-move-segmented-control-button-group-from-main-gitlab-proje.tgz":
+  version "101.0.0"
+  resolved "https://gitlab.com/gitlab-org/gitlab-ui/-/jobs/8216214394/artifacts/raw/gitlab-ui.1787-move-segmented-control-button-group-from-main-gitlab-proje.tgz#7b01ea41f6faa24f59dd9a7d8af7398227c4b1a1"
   dependencies:
     "@floating-ui/dom" "1.4.3"
     echarts "^5.3.2"
