@@ -1,7 +1,6 @@
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
 import { GlAlert, GlLoadingIcon } from '@gitlab/ui';
-import namespaceWorkItemTypesQueryResponse from 'test_fixtures/graphql/work_items/namespace_work_item_types.query.graphql.json';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
@@ -14,7 +13,6 @@ import WorkItemActionsSplitButton from '~/work_items/components/work_item_links/
 import WorkItemMoreActions from '~/work_items/components/shared/work_item_more_actions.vue';
 import WorkItemRolledUpData from '~/work_items/components/work_item_links/work_item_rolled_up_data.vue';
 import getWorkItemTreeQuery from '~/work_items/graphql/work_item_tree.query.graphql';
-import namespaceWorkItemTypesQuery from '~/work_items/graphql/namespace_work_item_types.query.graphql';
 import {
   FORM_TYPES,
   WORK_ITEM_TYPE_ENUM_OBJECTIVE,
@@ -45,9 +43,6 @@ describe('WorkItemTree', () => {
   const workItemHierarchyTreeResponseHandler = jest
     .fn()
     .mockResolvedValue(workItemHierarchyTreeResponse);
-  const namespaceWorkItemTypesQueryHandler = jest
-    .fn()
-    .mockResolvedValue(namespaceWorkItemTypesQueryResponse);
 
   const findEmptyState = () => wrapper.findByTestId('crud-empty');
   const findLoadingIcon = () => wrapper.findComponent(GlLoadingIcon);
@@ -81,10 +76,7 @@ describe('WorkItemTree', () => {
         canUpdate,
         canUpdateChildren,
       },
-      apolloProvider: createMockApollo([
-        [getWorkItemTreeQuery, workItemHierarchyTreeHandler],
-        [namespaceWorkItemTypesQuery, namespaceWorkItemTypesQueryHandler],
-      ]),
+      apolloProvider: createMockApollo([[getWorkItemTreeQuery, workItemHierarchyTreeHandler]]),
       provide: {
         hasSubepicsFeature,
       },
@@ -371,21 +363,6 @@ describe('WorkItemTree', () => {
       workItemType: 'Objective',
       rolledUpCountsByType: mockRolledUpCountsByType,
       fullPath: 'test/project',
-    });
-  });
-
-  it('fetches widget definitions and passes formatted allowed children by type to children wrapper', async () => {
-    await createComponent();
-
-    expect(namespaceWorkItemTypesQueryHandler).toHaveBeenCalled();
-    await nextTick();
-
-    expect(findWorkItemLinkChildrenWrapper().props('allowedChildrenByType')).toEqual({
-      Epic: ['Epic', 'Issue'],
-      Incident: ['Task'],
-      Issue: ['Task'],
-      Objective: ['Key Result', 'Objective'],
-      Ticket: ['Task'],
     });
   });
 });

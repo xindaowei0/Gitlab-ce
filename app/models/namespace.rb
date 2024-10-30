@@ -18,6 +18,7 @@ class Namespace < ApplicationRecord
   include Ci::NamespaceSettings
   include Referable
   include CrossDatabaseIgnoredTables
+  include IgnorableColumns
   include UseSqlFunctionForPrimaryKeyLookups
   include Todoable
 
@@ -157,12 +158,6 @@ class Namespace < ApplicationRecord
   validate :changing_allow_descendants_override_disabled_shared_runners_is_allowed, unless: -> { project_namespace? }
   validate :parent_organization_match, if: :require_organization?
 
-  attribute :organization_id, :integer, default: -> do
-    return 1 if Feature.enabled?(:namespace_model_default_org, Feature.current_request)
-
-    columns_hash['organization_id'].default
-  end
-
   delegate :name, to: :owner, allow_nil: true, prefix: true
   delegate :avatar_url, to: :owner, allow_nil: true
   delegate :prevent_sharing_groups_outside_hierarchy, :prevent_sharing_groups_outside_hierarchy=,
@@ -173,7 +168,6 @@ class Namespace < ApplicationRecord
     to: :namespace_settings
   delegate :emails_enabled, :emails_enabled=,
     to: :namespace_settings, allow_nil: true
-  delegate :token_expiry_notify_inherited, :token_expiry_notify_inherited=, to: :namespace_settings
   delegate :allow_runner_registration_token,
     :allow_runner_registration_token=,
     to: :namespace_settings
@@ -617,14 +611,6 @@ class Namespace < ApplicationRecord
     self_and_ancestors(hierarchy_order: :asc)
       .find { |n| !n.read_attribute(name).nil? }
       .try(name)
-  end
-
-  def can_modify_token_expiry_notify_inherited?
-    ancestors.all?(&:token_expiry_notify_inherited)
-  end
-
-  def token_expiry_notify_inherited?
-    self_and_ancestors.all?(&:token_expiry_notify_inherited)
   end
 
   def actual_plan

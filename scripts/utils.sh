@@ -206,6 +206,10 @@ function install_tff_gem() {
   run_timed_command "gem install test_file_finder --no-document --version 0.3.1"
 }
 
+function install_activesupport_gem() {
+  run_timed_command "gem install activesupport --no-document --version 6.1.7.2"
+}
+
 function install_junit_merge_gem() {
   run_timed_command "gem install junit_merge --no-document --version 0.1.2"
 }
@@ -506,7 +510,6 @@ function log_disk_usage() {
       echo "This job requires ${space_threshold_gb}G free disk space, but the runner only has ${available_space}."
       echo "Exiting now in anticipation of a 'no space left on device' error."
       echo "If this problem persists, please contact #g_hosted_runners team."
-      echo "NOTE: This job will be retried automatically."
       echo "********************************************************************"
       exit 111
     fi

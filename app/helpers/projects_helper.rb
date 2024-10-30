@@ -110,11 +110,11 @@ module ProjectsHelper
   end
 
   def link_to_namespace_change_doc
-    link_to _('project\'s path'), help_page_path('user/group/manage.md', anchor: 'change-a-groups-path'), target: '_blank', rel: 'noopener'
+    link_to _('project\'s path'), help_page_path('user/group/manage.html', anchor: 'change-a-groups-path'), target: '_blank', rel: 'noopener'
   end
 
   def link_to_data_loss_doc
-    link_to _('data loss'), help_page_path('user/project/repository/index.md', anchor: 'what-happens-when-a-repository-path-changes'), target: '_blank', rel: 'noopener'
+    link_to _('data loss'), help_page_path('user/project/repository/index.html', anchor: 'what-happens-when-a-repository-path-changes'), target: '_blank', rel: 'noopener'
   end
 
   def transfer_project_message(project)
@@ -663,21 +663,8 @@ module ProjectsHelper
   def dashboard_projects_app_data
     {
       initial_sort: project_list_sort_by,
-      programming_languages: programming_languages,
-      empty_state_projects_svg_path: image_path('illustrations/empty-state/empty-projects-md.svg'),
-      empty_state_search_svg_path: image_path('illustrations/empty-state/empty-search-md.svg')
+      programming_languages: programming_languages
     }.to_json
-  end
-
-  def show_dashboard_projects_welcome_page?
-    dashboard_projects_landing_paths = [
-      root_path,
-      root_dashboard_path,
-      dashboard_projects_path,
-      contributed_dashboard_projects_path
-    ]
-
-    dashboard_projects_landing_paths.include?(request.path) && !current_user.authorized_projects.present?
   end
 
   private
