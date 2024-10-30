@@ -4,72 +4,45 @@ group: Pipeline Authoring
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
-# CI/CD Jobs
+# Jobs
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-CI/CD jobs are the fundamental elements of a [GitLab CI/CD pipeline](../pipelines/index.md).
-Jobs are configured in the `.gitlab-ci.yml` file with a list of commands to execute
-to accomplish tasks like building, testing, or deploying code.
+Jobs are fundamental elements of a GitLab CI/CD pipeline. Jobs are configured in the `.gitlab-ci.yml` file
+with a list of commands to run to accomplish tasks like building, testing, or deploying code.
 
-Jobs:
+Jobs are:
 
-- Are defined at the top-level of the YAML configuration.
-- Must have a unique name.
-- Must have either a [`script`](../yaml/index.md#script) section defining commands to run,
-  or a [`trigger`](../yaml/index.md#trigger) section to trigger a [downstream pipeline](../pipelines/downstream_pipelines.md)
-  to run.
-- Execute on a [runner](../runners/index.md), for example in a Docker container.
-- Run independently from other jobs.
-- Have a [job log](job_logs.md) with the full execution log for the job.
+- Defined with constraints stating under what conditions they should be executed.
+- Top-level elements with an arbitrary name and must contain at least the [`script`](../yaml/index.md#script) clause.
+- Not limited in how many can be defined.
 
 For example:
 
 ```yaml
-my-ruby-job:
-  script:
-    - bundle install
-    - bundle exec my_ruby_command
+job1:
+  script: "execute-script-for-job1"
 
-my-shell-script-job:
-  script:
-    - my_shell_script.sh
+job2:
+  script: "execute-script-for-job2"
 ```
 
-Jobs can be defined with [YAML keywords](../yaml/index.md) that define all aspects
-of the job's execution, including:
+The above example is the simplest possible CI/CD configuration with two separate
+jobs, where each of the jobs executes a different command.
+Of course a command can execute code directly (`./configure;make;make install`)
+or run a script (`test.sh`) in the repository.
 
-- [Controlling](job_control.md) in which pipelines jobs should run.
-- Grouping jobs together in collections called [stages](../yaml/index.md#stages).
-  Stages run in sequence, while all jobs in a stage can run in parallel.
-- Using [caching](../caching/index.md) to speed up job execution.
-- Saving files as [artifacts](job_artifacts.md) which can be used by other jobs,
-  including in deployments.
+Jobs are picked up by [runners](../runners/index.md) and executed in the
+environment of the runner. What is important is that each job is run
+independently from each other.
 
 ## View jobs in a pipeline
 
 When you access a pipeline, you can see the related jobs for that pipeline.
 
-The order of jobs in a pipeline depends on the type of pipeline graph.
-
-- For [full pipeline graphs](../pipelines/index.md#pipeline-details), jobs are sorted by name.
-- For [pipeline mini graphs](../pipelines/index.md#pipeline-mini-graphs), jobs are sorted by status, and then by name.
-  The job status order is:
-
-  1. failed
-  1. warning
-  1. pending
-  1. running
-  1. manual
-  1. scheduled
-  1. canceled
-  1. success
-  1. skipped
-  1. created
-
-Selecting an individual job shows you its [job log](job_logs.md), and allows you to:
+Selecting an individual job shows you its job log, and allows you to:
 
 - Cancel the job.
 - Retry the job, if it failed.
@@ -91,7 +64,7 @@ To view the full list of jobs that ran in a project:
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Build > Jobs**.
 
-You can filter the list by [job status](#view-jobs-in-a-pipeline) and [job name](#job-name-limitations).
+You can filter the list by [job status](#the-order-of-jobs-in-a-pipeline) and [job name](#job-name-limitations).
 
 ## See why a job failed
 
@@ -111,6 +84,26 @@ You can also see the reason it failed on the Job detail page.
 ### Troubleshoot a failed job with Root Cause Analysis
 
 You can use GitLab Duo Root Cause Analysis in GitLab Duo Chat to [troubleshoot failed CI/CD jobs](../../user/gitlab_duo_chat/examples.md#troubleshoot-failed-cicd-jobs-with-root-cause-analysis).
+
+## The order of jobs in a pipeline
+
+The order of jobs in a pipeline depends on the type of pipeline graph.
+
+- For [full pipeline graphs](../pipelines/index.md#pipeline-details), jobs are sorted by name.
+- For [pipeline mini graphs](../pipelines/index.md#pipeline-mini-graphs), jobs are sorted by status, and then by name.
+
+The job status order is:
+
+- failed
+- warning
+- pending
+- running
+- manual
+- scheduled
+- canceled
+- success
+- skipped
+- created
 
 ## Job name limitations
 
@@ -309,6 +302,16 @@ For example, if you start rolling out new code and:
 
 ![Pipelines example](img/pipeline_delayed_job_v14_2.png)
 
+## View job logs in full screen mode
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/363617) in GitLab 16.7.
+
+You can view the contents of a job log in full screen mode by clicking **Show full screen**.
+
+To use full screen mode, your web browser must also support it. If your web browser does not support full screen mode, then the option is not available.
+
+Job logs divided into sections can be collapsed or expanded. For more details, see [Expand and collapse job log sections](../yaml/script.md#expand-and-collapse-job-log-sections).
+
 ## Deployment jobs
 
 Deployment jobs are a specific kind of CI job in that they deploy code to
@@ -334,6 +337,12 @@ The behavior of deployment jobs can be controlled with
 and [ensuring only one deployment job runs at a time](../environments/deployment_safety.md#ensure-only-one-deployment-job-runs-at-a-time).
 
 ## Troubleshooting
+
+### Job log slow to update
+
+When you visit the job log page for a running job, there could be a delay of up to
+60 seconds before a log update. The default refresh time is 60 seconds, but after
+the log is viewed in the UI one time, log updates should occur every 3 seconds.
 
 ### `get_sources` job section fails because of an HTTP/2 problem
 

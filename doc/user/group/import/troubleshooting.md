@@ -6,10 +6,6 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 # Troubleshooting direct transfer migrations
 
-DETAILS:
-**Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
-
 In a [rails console session](../../../administration/operations/rails_console.md#starting-a-rails-console-session),
 you can find the failure or error messages for the group import attempt using:
 
@@ -118,7 +114,7 @@ To solve this, you must change the source group path to include a non-numerical 
   1. Expand **Advanced**.
   1. Under **Change group URL**, change the group URL to include non-numeric characters.
 
-- The [Groups API](../../../api/groups.md#update-group-attributes).
+- The [Groups API](../../../api/groups.md#update-group).
 
 ## Other `404` errors
 

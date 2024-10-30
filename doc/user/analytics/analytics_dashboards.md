@@ -274,7 +274,6 @@ DETAILS:
 **Status:** Experiment
 
 > - Introduced in GitLab 16.11 as an [experiment](../../policy/experiment-beta-support.md#experiment) feature [with a flag](../../administration/feature_flags.md) named `generate_cube_query`. Disabled by default.
-> - Changed to require GitLab Duo add-on in GitLab 17.6 and later.
 
 Prerequisites:
 

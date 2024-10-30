@@ -82,10 +82,6 @@ class Member < ApplicationRecord
     Member.default_scoped.from_union([group_members, project_members]).merge(self)
   end
 
-  scope :including_user_ids, ->(user_ids) do
-    where(user_id: user_ids)
-  end
-
   scope :excluding_users, ->(user_ids) do
     where.not(user_id: user_ids)
   end
@@ -176,6 +172,7 @@ class Member < ApplicationRecord
   scope :has_access, -> { active.where('access_level > 0') }
 
   scope :guests, -> { active.where(access_level: GUEST) }
+  scope :planners, -> { active.where(access_level: PLANNER) }
   scope :reporters, -> { active.where(access_level: REPORTER) }
   scope :developers, -> { active.where(access_level: DEVELOPER) }
   scope :maintainers, -> { active.where(access_level: MAINTAINER) }
