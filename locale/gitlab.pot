@@ -29745,6 +29745,9 @@ msgstr ""
 msgid "InviteMembersModal|Review the invite errors and try again:"
 msgstr ""
 
+msgid "InviteMembersModal|Role promotion requests have been queued for administrator approval"
+msgstr ""
+
 msgid "InviteMembersModal|Search for a group to invite"
 msgstr ""
 
@@ -29761,9 +29764,6 @@ msgid "InviteMembersModal|Show less"
 msgstr ""
 
 msgid "InviteMembersModal|Show more (%{count})"
-msgstr ""
-
-msgid "InviteMembersModal|Some requests have been sent for administrator approval"
 msgstr ""
 
 msgid "InviteMembersModal|Something went wrong"
