@@ -21,6 +21,10 @@ module MergeRequests
         user.invalidate_merge_request_cache_counts if user.merge_request_dashboard_enabled?
         current_user.invalidate_merge_request_cache_counts if current_user.merge_request_dashboard_enabled?
 
+        if user == ::Users::Internal.duo_code_review_bot
+          ::Llm::ReviewMergeRequestService.new(current_user, merge_request).execute
+        end
+
         success
       else
         error("Reviewer not found")
