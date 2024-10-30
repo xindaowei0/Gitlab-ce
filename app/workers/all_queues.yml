@@ -282,6 +282,15 @@
   :weight: 1
   :idempotent: true
   :tags: []
+- :name: cronjob:ci_organize_old_pipelines_removal_cron
+  :worker_name: Ci::OrganizeOldPipelinesRemovalCronWorker
+  :feature_category: :continuous_integration
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: true
+  :tags: []
 - :name: cronjob:ci_partitioning
   :worker_name: Ci::PartitioningWorker
   :feature_category: :ci_scaling
@@ -2876,6 +2885,15 @@
   :tags: []
 - :name: ci_delete_objects
   :worker_name: Ci::DeleteObjectsWorker
+  :feature_category: :continuous_integration
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: true
+  :tags: []
+- :name: ci_destroy_old_pipelines
+  :worker_name: Ci::DestroyOldPipelinesWorker
   :feature_category: :continuous_integration
   :has_external_dependencies: false
   :urgency: :low

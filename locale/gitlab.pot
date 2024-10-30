@@ -18216,6 +18216,9 @@ msgstr ""
 msgid "Delete offline nodes automatically after %{label}"
 msgstr ""
 
+msgid "Delete old pipelines "
+msgstr ""
+
 msgid "Delete one-time password authenticator"
 msgstr ""
 
@@ -40449,6 +40452,9 @@ msgid "Pipelines charts"
 msgstr ""
 
 msgid "Pipelines for new changes cause older pending or running pipelines on the same branch to be cancelled."
+msgstr ""
+
+msgid "Pipelines older than the configured time are deleted. Leave empty to never delete pipelines automatically. The default unit is in days, but you can use other units, for example %{code_open}15 days%{code_close}, %{code_open}1 month%{code_close}, %{code_open}2 years%{code_close}. Minimum value is 1 day."
 msgstr ""
 
 msgid "Pipelines settings for '%{project_name}' were successfully updated."
