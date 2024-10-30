@@ -2,7 +2,6 @@
 
 module Gitlab
   module BackgroundMigration
-    # rubocop: disable Style/Documentation
     class CreateComplianceStandardsAdherence < BatchedMigrationJob
       feature_category :compliance_management
 

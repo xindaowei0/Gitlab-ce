@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# rubocop:disable Style/Documentation -- not needed
+# -- not needed
 module Gitlab
   module BackgroundMigration
     class MigrateVulnerabilitiesFeedbackToVulnerabilitiesStateTransition < BatchedMigrationJob

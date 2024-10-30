@@ -45,10 +45,9 @@ module Gitlab
           @ansi_stack = ansi_stack
         end
 
+        # -- we want to call dynamic methods based on ANSI codes
         def changes
-          # rubocop:disable GitlabSecurity/PublicSend -- we want to call dynamic methods based on ANSI codes
           try("on_#{@command}", @ansi_stack)
-          # rubocop:enable GitlabSecurity/PublicSend
         end
 
         # rubocop:disable Style/SingleLineMethods

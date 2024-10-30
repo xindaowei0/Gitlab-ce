@@ -2,7 +2,6 @@
 
 module Gitlab
   module BackgroundMigration
-    # rubocop:disable Style/Documentation
     class PopulateDenormalizedColumnsForSbomOccurrences < BatchedMigrationJob
       feature_category :dependency_management
 

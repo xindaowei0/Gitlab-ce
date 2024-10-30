@@ -16,7 +16,6 @@ module Gitlab
       operation_name :delete_all
       feature_category :database
 
-      # rubocop: disable Style/Documentation
       class ApprovalMergeRequestRuleSource < ::ApplicationRecord
         # rubocop: enable Style/Documentation
 

@@ -7,7 +7,6 @@ module Gitlab
     class FixFirstMentionedInCommitAt
       SUB_BATCH_SIZE = 500
 
-      # rubocop: disable Style/Documentation
       class TmpIssueMetrics < ActiveRecord::Base
         include EachBatch
 

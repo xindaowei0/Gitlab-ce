@@ -91,7 +91,7 @@ module Gitlab
         def optionally_run_in_admin_mode(user)
           raise NonSidekiqEnvironmentError unless Gitlab::Runtime.sidekiq?
 
-          unless Gitlab::CurrentSettings.admin_mode && user.admin? # rubocop:disable Cop/UserAdmin -- policy checks should be enforced further down the stack
+          unless Gitlab::CurrentSettings.admin_mode && user.admin? # -- policy checks should be enforced further down the stack
             return yield
           end
 

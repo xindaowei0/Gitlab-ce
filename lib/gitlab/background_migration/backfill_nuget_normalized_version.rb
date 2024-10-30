@@ -9,7 +9,6 @@ module Gitlab
 
       scope_to ->(relation) { relation.where(normalized_version: nil) }
 
-      # rubocop: disable Style/Documentation
       class Package < ApplicationRecord
         self.table_name = 'packages_packages'
       end
