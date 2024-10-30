@@ -31,9 +31,7 @@ module SnippetsHelper
   end
 
   def snippet_badge_attributes(snippet)
-    if snippet.private?
-      ['lock', _('private')]
-    end
+    ['lock', _('private')] if snippet.private?
   end
 
   def snippet_report_abuse_path(snippet)

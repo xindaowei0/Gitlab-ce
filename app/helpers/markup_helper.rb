@@ -48,9 +48,7 @@ module MarkupHelper
     end
 
     # Add any custom CSS classes to the GFM-generated reference links
-    if html_options[:class]
-      fragment.css('a.gfm').add_class(html_options[:class])
-    end
+    fragment.css('a.gfm').add_class(html_options[:class]) if html_options[:class]
 
     fragment.to_html.html_safe
   end

@@ -24,9 +24,7 @@ module ReleasesHelper
       documentation_path: releases_help_page_path,
       atom_feed_path: project_releases_path(@project, rss_url_options)
     }.tap do |data|
-      if can?(current_user, :create_release, @project)
-        data[:new_release_path] = new_project_release_path(@project)
-      end
+      data[:new_release_path] = new_project_release_path(@project) if can?(current_user, :create_release, @project)
     end
   end
 

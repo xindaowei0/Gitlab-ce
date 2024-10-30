@@ -8,9 +8,7 @@ module PageLayoutHelper
 
     @page_title.push(*titles.compact) if titles.any?
 
-    if titles.any? && !defined?(@breadcrumb_title)
-      @breadcrumb_title = @page_title.last
-    end
+    @breadcrumb_title = @page_title.last if titles.any? && !defined?(@breadcrumb_title)
 
     # Segments are separated by middot
     @page_title.join(" · ")
@@ -139,13 +137,9 @@ module PageLayoutHelper
   def container_class
     css_class = ["container-fluid"]
 
-    unless fluid_layout
-      css_class << "container-limited"
-    end
+    css_class << "container-limited" unless fluid_layout
 
-    if blank_container
-      css_class << "container-blank"
-    end
+    css_class << "container-blank" if blank_container
 
     css_class.join(' ')
   end

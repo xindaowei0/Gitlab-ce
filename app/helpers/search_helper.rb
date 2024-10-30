@@ -221,7 +221,9 @@ module SearchHelper
       if search_has_project?
         hash[:project] = { id: @project.id, name: @project.name }
         hash[:project_metadata] = { mr_path: project_merge_requests_path(@project) }
-        hash[:project_metadata][:issues_path] = project_issues_path(@project) if @project.feature_available?(:issues, current_user)
+        if @project.feature_available?(:issues, current_user)
+          hash[:project_metadata][:issues_path] = project_issues_path(@project)
+        end
 
         hash[:code_search] = search_scope.nil?
         hash[:ref] = @ref if @ref && can?(current_user, :read_code, @project)
@@ -242,9 +244,7 @@ module SearchHelper
     elsif current_controller?(:commits)
       'commits'
     elsif current_controller?(:groups)
-      if %w[issues merge_requests].include?(controller.action_name)
-        controller.action_name
-      end
+      controller.action_name if %w[issues merge_requests].include?(controller.action_name)
     end
   end
 
@@ -472,9 +472,7 @@ module SearchHelper
 
     result = { label: label, scope: scope_name, data: data, link: search_path(search_params), active: active_scope }
 
-    if active_scope
-      result[:count] = formatted_count(scope_name)
-    end
+    result[:count] = formatted_count(scope_name) if active_scope
 
     result[:count_link] = search_count_path(search_params) unless active_scope
 
