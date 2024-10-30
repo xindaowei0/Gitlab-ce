@@ -1479,7 +1479,7 @@
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
     - <<: *if-merge-request
-      when: never
+      changes: *code-backstage-patterns
     - <<: *if-default-branch-refs
       changes: *code-backstage-patterns
 
@@ -1717,7 +1717,6 @@
         <<: *qa-e2e-test-schedule-variables
         KNAPSACK_GENERATE_REPORT: "true"
         QA_RUN_IN_PARALLEL: "false"
-        COVERBAND_ENABLED: "true"
     - <<: *if-dot-com-gitlab-org-schedule
       variables:
         <<: *qa-e2e-test-schedule-variables
@@ -3351,25 +3350,14 @@
     - <<: *if-merge-request-labels-run-observability-e2e-tests-current-branch
       when: never
     - <<: *if-merge-request-labels-run-observability-e2e-tests-main-branch
-      allow_failure: true
     - <<: *if-merge-request
       changes: *observability-code-patterns
-      allow_failure: true
-    - <<: *if-merge-request
-      changes: *code-patterns
-      when: manual
-      allow_failure: true
 
 .observability-backend-current-branch:rules:
   rules:
     - <<: *if-merge-request-labels-run-observability-e2e-tests-main-branch
       when: never
     - <<: *if-merge-request-labels-run-observability-e2e-tests-current-branch
-      allow_failure: true
-    - <<: *if-merge-request
-      changes: *code-patterns
-      when: manual
-      allow_failure: true
 
 ##########################
 # Pre-merge checks rules #
