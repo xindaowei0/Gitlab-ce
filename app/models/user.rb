@@ -1477,7 +1477,9 @@ class User < ApplicationRecord
   end
 
   def can?(action, subject = :global, **opts)
-    Ability.allowed?(self, action, subject, **opts)
+    ::Gitlab::Auth::User
+      .new(self)
+      .can?(action, subject, **opts)
   end
 
   def confirm_deletion_with_password?
