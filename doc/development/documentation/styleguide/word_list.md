@@ -1126,17 +1126,6 @@ You can also use **GitLab Workflow for VS Code** or **GitLab Workflow**.
 
 For terms in VS Code, see [VS Code user interface](#vs-code-user-interface)
 
-## GraphiQL
-
-Use **GraphiQL** or **GraphQL explorer** to refer to this tool.
-
-In most cases, you should use **GraphiQL** on its own with no descriptor.
-
-Do not use:
-
-- GraphiQL explorer tool
-- GraphiQL explorer
-
 ## group access token
 
 Use sentence case for **group access token**.
@@ -1337,12 +1326,6 @@ Instead of:
 - This setting is turned on at the instance level.
 - This setting is turned on at the group level.
 - This is a project-level setting.
-
-## lifecycle, life cycle, life-cycle
-
-Use one word for **lifecycle**. Do not use **life cycle** or **life-cycle**.
-
-([Vale](../testing/vale.md) rule: [`SubstitutionWarning.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/.vale/gitlab_base/SubstitutionWarning.yml))
 
 ## list
 

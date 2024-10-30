@@ -33,17 +33,16 @@ you can follow the steps below to configure the `pgai` Gem:
 1. Add the following snippet to your SSH configuration file at `~/.ssh/config`, replacing the variable values:
 
    ```plaintext
-   # lab servers
-   Host <postgresai-servers>
+   Host pgai-proxy
+     HostName <postgresai-proxy>
      User <postgresai-user>
      IdentityFile ~/.ssh/id_ed25519
+   ```
 
-   # lab boxes
-   Host <postgresai-servers>
-     User <postgresai-user>
-     PreferredAuthentications publickey
-     IdentityFile ~/.ssh/id_ed25519
-     ProxyCommand ssh <postgresai-servers> -W %h:%p
+1. Run the following command so you can accept the server key fingerprint:
+
+   ```shell
+   ssh pgai-proxy
    ```
 
 1. Run the following commands:

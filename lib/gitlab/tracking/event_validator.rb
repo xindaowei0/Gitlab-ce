@@ -43,8 +43,7 @@ module Gitlab
         return if hash[key].nil?
         return if class_names.include?(hash[key].class)
 
-        error = InvalidPropertyTypeError.new("#{key} should be an instance of #{class_names.join(', ')}")
-        log_invalid_property(error)
+        raise InvalidPropertyTypeError, "#{key} should be an instance of #{class_names.join(', ')}"
       end
 
       def validate_additional_properties!
@@ -59,23 +58,13 @@ module Gitlab
         custom_properties = additional_properties.except(*BASE_ADDITIONAL_PROPERTIES.keys)
         event_definition_attributes = Gitlab::Tracking::EventDefinition.find(event_name).to_h
         allowed_types = CUSTOM_PROPERTIES_CLASSES
-
         custom_properties.each_key do |key|
-          unless event_definition_attributes[:additional_properties]&.include?(key)
-            error = InvalidPropertyError.new("Unknown additional property: #{key} for event_name: #{event_name}")
-            log_invalid_property(error)
+          unless event_definition_attributes[:additional_properties].include?(key)
+            raise InvalidPropertyError, "Unknown additional property: #{key}"
           end
 
           validate_property!(custom_properties, key, *allowed_types)
         end
-      end
-
-      def log_invalid_property(error)
-        Gitlab::ErrorTracking.track_and_raise_for_dev_exception(
-          error,
-          event_name: event_name,
-          additional_properties: additional_properties
-        )
       end
     end
   end

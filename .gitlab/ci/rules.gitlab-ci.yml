@@ -1479,7 +1479,7 @@
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
     - <<: *if-merge-request
-      when: never
+      changes: *code-backstage-patterns
     - <<: *if-default-branch-refs
       changes: *code-backstage-patterns
 
@@ -1706,22 +1706,16 @@
         MR_CODE_PATTERNS: "true"
 
 .qa:e2e-test-schedule-variables: &qa-e2e-test-schedule-variables
-  CREATE_TEST_FAILURE_ISSUES: "true"
-  PROCESS_TEST_RESULTS: "true"
-  QA_SAVE_TEST_METRICS: "true"
+  variables:
+    CREATE_TEST_FAILURE_ISSUES: "true"
+    PROCESS_TEST_RESULTS: "true"
+    KNAPSACK_GENERATE_REPORT: "true"
+    QA_SAVE_TEST_METRICS: "true"
+    QA_RUN_IN_PARALLEL: "false" # disable single job parallelization due to incompatibility with knapsack and coverband
 
 .qa:rules:e2e-schedule-blocking:
   rules:
-    - <<: *if-default-branch-schedule-nightly
-      variables:
-        <<: *qa-e2e-test-schedule-variables
-        KNAPSACK_GENERATE_REPORT: "true"
-        QA_RUN_IN_PARALLEL: "false"
-        COVERBAND_ENABLED: "true"
-    - <<: *if-dot-com-gitlab-org-schedule
-      variables:
-        <<: *qa-e2e-test-schedule-variables
-        KNAPSACK_GENERATE_REPORT: "false"
+    - <<: [*if-dot-com-gitlab-org-schedule, *qa-e2e-test-schedule-variables]
 
 .qa:rules:code-suggestions-eval-base:
   rules:
@@ -1833,10 +1827,11 @@
       changes: *gdk-component-patterns
     - <<: *if-dot-com-gitlab-org-schedule
       variables:
-        <<: *qa-e2e-test-schedule-variables
+        CREATE_TEST_FAILURE_ISSUES: "true"
+        PROCESS_TEST_RESULTS: "true"
         KNAPSACK_GENERATE_REPORT: "true"
+        QA_SAVE_TEST_METRICS: "true"
         COVERBAND_ENABLED: "true"
-        QA_RUN_IN_PARALLEL: "false"
 
 .qa:rules:e2e:test-on-cng:
   rules:
@@ -1851,7 +1846,20 @@
     - !reference [".qa:rules:e2e-blocking-base-before", rules]
     - !reference [".prevent-tier-2-and-below", rules]
     - !reference [".qa:rules:e2e-blocking-base-after", rules]
-    - !reference [".qa:rules:e2e-schedule-blocking", rules]
+    - <<: *if-default-branch-schedule-nightly
+      variables:
+        CREATE_TEST_FAILURE_ISSUES: "true"
+        PROCESS_TEST_RESULTS: "true"
+        KNAPSACK_GENERATE_REPORT: "true"
+        QA_SAVE_TEST_METRICS: "true"
+        QA_RUN_IN_PARALLEL: "false" # disable single job parallelization due to incompatibility with knapsack
+    - <<: *if-dot-com-gitlab-org-schedule
+      variables:
+        CREATE_TEST_FAILURE_ISSUES: "true"
+        PROCESS_TEST_RESULTS: "true"
+        KNAPSACK_GENERATE_REPORT: "false"
+        QA_SAVE_TEST_METRICS: "true"
+        QA_RUN_IN_PARALLEL: "true"
 
 .qa:rules:test-on-omnibus-nightly:
   rules:
@@ -1861,9 +1869,10 @@
     - <<: *if-default-branch-schedule-nightly
       allow_failure: true
       variables:
-        <<: *qa-e2e-test-schedule-variables
         KNAPSACK_GENERATE_REPORT: "true"
-        QA_RUN_IN_PARALLEL: "false"
+        PROCESS_TEST_RESULTS: "true"
+        CREATE_TEST_FAILURE_ISSUES: "true"
+        QA_SAVE_TEST_METRICS: "true"
 
 .qa:rules:fulfillment-e2e-quarantine-report:
   rules:
@@ -3351,25 +3360,14 @@
     - <<: *if-merge-request-labels-run-observability-e2e-tests-current-branch
       when: never
     - <<: *if-merge-request-labels-run-observability-e2e-tests-main-branch
-      allow_failure: true
     - <<: *if-merge-request
       changes: *observability-code-patterns
-      allow_failure: true
-    - <<: *if-merge-request
-      changes: *code-patterns
-      when: manual
-      allow_failure: true
 
 .observability-backend-current-branch:rules:
   rules:
     - <<: *if-merge-request-labels-run-observability-e2e-tests-main-branch
       when: never
     - <<: *if-merge-request-labels-run-observability-e2e-tests-current-branch
-      allow_failure: true
-    - <<: *if-merge-request
-      changes: *code-patterns
-      when: manual
-      allow_failure: true
 
 ##########################
 # Pre-merge checks rules #
