@@ -4,7 +4,7 @@ require 'spec_helper'
 
 RSpec.describe Gitlab::Database::BackgroundMigration::BatchOptimizer do
   describe '#optimize' do
-    subject { described_class.new(migration, number_of_jobs: number_of_jobs, ema_alpha: ema_alpha).optimize! }
+    subject { described_class.new(migration, number_of_jobs: number_of_jobs, ema_experiment: ema_alpha).optimize! }
 
     let(:migration_params) { {} }
     let(:migration) do
@@ -20,7 +20,7 @@ RSpec.describe Gitlab::Database::BackgroundMigration::BatchOptimizer do
     let_it_be(:target_efficiency) { described_class::TARGET_EFFICIENCY.max }
 
     def mock_efficiency(eff)
-      expect(migration).to receive(:smoothed_time_efficiency).with(number_of_jobs: number_of_jobs, alpha: ema_alpha).and_return(eff)
+      expect(migration).to receive(:smoothed_time_efficiency).with(number_of_jobs: number_of_jobs, experiment: ema_alpha).and_return(eff)
     end
 
     it 'with unknown time efficiency, it keeps the batch size' do

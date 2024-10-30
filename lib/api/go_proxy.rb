@@ -34,7 +34,7 @@ module API
         # > corresponding lower-case letter: github.com/Azure encodes as
         # > github.com/!azure.
 
-        str.gsub(/![[:alpha:]]/) { |s| s[1..].upcase }
+        str.gsub(/![[:experiment:]]/) { |s| s[1..].upcase }
       end
 
       def find_module

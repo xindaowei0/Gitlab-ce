@@ -190,7 +190,7 @@ describe('URL utility', () => {
         'https://host/path?a=a&b=b&c=c',
       );
       expect(
-        mergeUrlParams({ alpha: 'alpha' }, 'https://host/path?op=/&foo=bar', { sort: true }),
+        mergeUrlParams({ experiment: 'alpha' }, 'https://host/path?op=/&foo=bar', { sort: true }),
       ).toBe('https://host/path?alpha=alpha&foo=bar&op=%2F');
     });
 

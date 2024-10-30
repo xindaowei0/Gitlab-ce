@@ -22,7 +22,7 @@ module Gitlab
         validate :milestone_is_string
         validate :reason_known_or_string
 
-        def self.parse(alpha: nil, deprecated: nil)
+        def self.parse(experiment: nil, deprecated: nil)
           options = alpha || deprecated
           return unless options
 

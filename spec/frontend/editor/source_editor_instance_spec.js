@@ -92,8 +92,8 @@ describe('Source Editor Instance', () => {
       ${'prop'}        | ${undefined}         | ${undefined}
       ${'prop'}        | ${[]}                | ${undefined}
       ${'prop'}        | ${{}}                | ${undefined}
-      ${'prop'}        | ${{ alpha: 'beta' }} | ${undefined}
-      ${'prop'}        | ${{ alpha: 'beta' }} | ${defSetupOptions}
+      ${'prop'}        | ${{ experiment: 'beta' }} | ${undefined}
+      ${'prop'}        | ${{ experiment: 'beta' }} | ${defSetupOptions}
       ${'prop'}        | ${undefined}         | ${defSetupOptions}
       ${undefined}     | ${undefined}         | ${defSetupOptions}
       ${''}            | ${{}}                | ${defSetupOptions}

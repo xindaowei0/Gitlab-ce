@@ -34,7 +34,7 @@ module Gitlab
 
         attr_reader :migration, :number_of_jobs, :ema_alpha
 
-        def initialize(migration, number_of_jobs: NUMBER_OF_JOBS, ema_alpha: EMA_ALPHA)
+        def initialize(migration, number_of_jobs: NUMBER_OF_JOBS, ema_experiment: EMA_ALPHA)
           @migration = migration
           @number_of_jobs = number_of_jobs
           @ema_alpha = ema_alpha
@@ -56,7 +56,7 @@ module Gitlab
         private
 
         def batch_size_multiplier
-          efficiency = migration.smoothed_time_efficiency(number_of_jobs: number_of_jobs, alpha: ema_alpha)
+          efficiency = migration.smoothed_time_efficiency(number_of_jobs: number_of_jobs, experiment: ema_alpha)
 
           return if efficiency.nil? || efficiency == 0
 

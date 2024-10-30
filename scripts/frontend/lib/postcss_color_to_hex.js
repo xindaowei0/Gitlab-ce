@@ -7,7 +7,7 @@ extend([namesPlugin, minifyPlugin]);
 const hexify = (value) => {
   const newValue = colord(value);
   if (newValue.isValid()) {
-    // value has an alpha: return as rgba
+    // value has an experiment: return as rgba
     if (newValue.alpha() < 1) {
       return newValue.minify({
         rgb: true,

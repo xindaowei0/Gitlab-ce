@@ -38,7 +38,7 @@ RSpec.describe ::Gitlab::Graphql::Deprecations::Deprecation, feature_category: :
     end
 
     context 'with an `alpha` argument' do
-      let(:options) { { alpha: { milestone: '10.10' } } }
+      let(:options) { { experiment: { milestone: '10.10' } } }
 
       it 'parses as an alpha' do
         expect(parsed_deprecation).to be_valid
@@ -50,7 +50,7 @@ RSpec.describe ::Gitlab::Graphql::Deprecations::Deprecation, feature_category: :
 
     context 'with both `deprecated` and `alpha` arguments' do
       let(:options) do
-        { alpha: { milestone: '10.10' }, deprecated: { reason: :renamed, milestone: '10.10' } }
+        { experiment: { milestone: '10.10' }, deprecated: { reason: :renamed, milestone: '10.10' } }
       end
 
       it 'raises an error' do

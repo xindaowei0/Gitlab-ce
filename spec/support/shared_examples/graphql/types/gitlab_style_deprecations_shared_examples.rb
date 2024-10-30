@@ -62,7 +62,7 @@ RSpec.shared_examples 'Gitlab-style deprecations' do
   end
 
   it 'supports :alpha' do
-    deprecable = subject(alpha: { milestone: '1.10' })
+    deprecable = subject(experiment: { milestone: '1.10' })
 
     expect(deprecable.deprecation_reason).to eq(
       '**Status**: Experiment. Introduced in GitLab 1.10.'
@@ -71,7 +71,7 @@ RSpec.shared_examples 'Gitlab-style deprecations' do
 
   it 'does not allow :alpha and :deprecated together' do
     expect do
-      subject(alpha: { milestone: '1.10' }, deprecated: { milestone: '1.10', reason: 'my reason' } )
+      subject(experiment: { milestone: '1.10' }, deprecated: { milestone: '1.10', reason: 'my reason' } )
     end.to raise_error(
       ArgumentError,
       eq("`alpha` and `deprecated` arguments cannot be passed at the same time")

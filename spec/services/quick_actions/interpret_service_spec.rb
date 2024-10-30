@@ -2447,7 +2447,7 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
 
         context 'when feature flag disabled' do
           before do
-            stub_feature_flags(work_items_alpha: false)
+            stub_feature_flags(work_items_experiment: false)
           end
 
           it 'is not available' do
