@@ -66,7 +66,7 @@ RSpec.describe Mutations::Organizations::OrganizationUsers::Update, feature_cate
       it 'returns an error' do
         update_organization_user
 
-        error_message = _('You cannot change the access of the last owner from the organization')
+        error_message = _('You cannot change the access of the last owner of this organization.')
         expect(mutation_response['errors']).to contain_exactly(error_message)
       end
     end

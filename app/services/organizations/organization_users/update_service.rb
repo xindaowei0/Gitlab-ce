@@ -35,9 +35,9 @@ module Organizations
 
       def error_response
         error_message = if can_admin_organization? && organization_user.last_owner?
-                          _('You cannot change the access of the last owner from the organization')
+                          _('You cannot change the access of the last owner of this organization.')
                         else
-                          _('You have insufficient permissions to update the organization user')
+                          _('You have insufficient permissions to update the organization user.')
                         end
 
         ServiceResponse.error(message: [error_message])

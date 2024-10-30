@@ -20,7 +20,7 @@ RSpec.describe Organizations::OrganizationUsers::UpdateService, feature_category
         expect(response).to be_error
 
         error_message = response.message
-        expect(error_message).to match_array([_('You have insufficient permissions to update the organization user')])
+        expect(error_message).to match_array([_('You have insufficient permissions to update the organization user.')])
       end
     end
 
@@ -45,7 +45,7 @@ RSpec.describe Organizations::OrganizationUsers::UpdateService, feature_category
         it 'returns an error' do
           expect(response).to be_error
 
-          error_message = _('You cannot change the access of the last owner from the organization')
+          error_message = _('You cannot change the access of the last owner of this organization.')
           expect(response.message).to contain_exactly(error_message)
         end
       end
