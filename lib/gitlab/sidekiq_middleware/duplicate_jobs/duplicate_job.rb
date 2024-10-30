@@ -274,7 +274,10 @@ module Gitlab
         end
 
         def get_cookie
-          with_redis { |redis| MessagePack.unpack(redis.get(cookie_key) || "\x80") }
+          cookie = with_redis { |redis| MessagePack.unpack(redis.get(cookie_key) || "\x80") }
+
+          # Running cmsgpack.unpack and cmsgpack.pack would convert empty hashes into arrays
+          cookie.transform_values { |v| v.is_a?(Array) && v.empty? ? {} : v }
         end
 
         def idempotency_hash
