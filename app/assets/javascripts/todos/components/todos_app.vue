@@ -54,6 +54,7 @@ export default {
         sort: `${SORT_OPTIONS[0].value}_DESC`,
       },
       alert: null,
+      isRefetching: false,
     };
   },
   apollo: {
@@ -111,6 +112,12 @@ export default {
       return this.currentTab === 0;
     },
   },
+  mounted() {
+    document.addEventListener('visibilitychange', this.handleVisibilityChanged);
+  },
+  beforeDestroy() {
+    document.removeEventListener('visibilitychange', this.handleVisibilityChanged);
+  },
   methods: {
     nextPage(item) {
       this.cursor = {
@@ -144,8 +151,16 @@ export default {
       this.alert?.dismiss();
       this.queryFilterValues = { ...data };
     },
+    async handleVisibilityChanged() {
+      if (!document.hidden) {
+        this.isRefetching = true;
+        this.updateCounts();
+        await this.$apollo.queries.todos.refetch();
+        this.isRefetching = false;
+      }
+    },
     updateCounts() {
-      this.$apollo.queries.todosCount.refetch();
+      this.$apollo.queries.pendingTodosCount.refetch();
     },
   },
 };
@@ -184,7 +199,7 @@ export default {
 
     <div>
       <div class="gl-flex gl-flex-col">
-        <gl-loading-icon v-if="isLoading" size="lg" class="gl-mt-5" />
+        <gl-loading-icon v-if="isLoading && !isRefetching" size="lg" class="gl-mt-5" />
         <ul v-else class="gl-m-0 gl-border-collapse gl-list-none gl-p-0">
           <todo-item
             v-for="todo in todos"
