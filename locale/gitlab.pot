@@ -15217,7 +15217,7 @@ msgstr ""
 msgid "ContainerRegistry|Set cleanup rules"
 msgstr ""
 
-msgid "ContainerRegistry|Set rules to automatically remove unused packages to save storage space."
+msgid "ContainerRegistry|Set rules to automatically remove unused image tags to save storage space."
 msgstr ""
 
 msgid "ContainerRegistry|Set up cleanup"
@@ -53432,6 +53432,9 @@ msgid "Storage"
 msgstr ""
 
 msgid "Storage nodes for new repositories"
+msgstr ""
+
+msgid "Storage size"
 msgstr ""
 
 msgid "Storage:"
