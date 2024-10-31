@@ -58,7 +58,6 @@ import WorkItemAttributesWrapper from './work_item_attributes_wrapper.vue';
 import WorkItemCreatedUpdated from './work_item_created_updated.vue';
 import WorkItemDescription from './work_item_description.vue';
 import WorkItemNotes from './work_item_notes.vue';
-import WorkItemDetailModal from './work_item_detail_modal.vue';
 import WorkItemAwardEmoji from './work_item_award_emoji.vue';
 import WorkItemRelationships from './work_item_relationships/work_item_relationships.vue';
 import WorkItemStickyHeader from './work_item_sticky_header.vue';
@@ -66,6 +65,7 @@ import WorkItemAncestors from './work_item_ancestors/work_item_ancestors.vue';
 import WorkItemTitle from './work_item_title.vue';
 import WorkItemLoading from './work_item_loading.vue';
 import WorkItemAbuseModal from './work_item_abuse_modal.vue';
+import WorkItemDrawer from './work_item_drawer.vue';
 import DesignWidget from './design_management/design_management_widget.vue';
 import DesignUploadButton from './design_management/upload_button.vue';
 
@@ -95,13 +95,13 @@ export default {
     WorkItemAttributesWrapper,
     WorkItemTree,
     WorkItemNotes,
-    WorkItemDetailModal,
     WorkItemRelationships,
     WorkItemStickyHeader,
     WorkItemAncestors,
     WorkItemTitle,
     WorkItemLoading,
     WorkItemAbuseModal,
+    WorkItemDrawer,
   },
   mixins: [glFeatureFlagMixin()],
   inject: ['fullPath', 'reportAbusePath', 'groupPath', 'hasSubepicsFeature'],
@@ -163,6 +163,7 @@ export default {
       allowedChildTypes: [],
       designUploadError: null,
       workspacePermissions: defaultWorkspacePermissions,
+      activeChildItem: null,
     };
   },
   apollo: {
@@ -421,14 +422,9 @@ export default {
     iid() {
       return this.workItemIid || this.workItem.iid;
     },
-  },
-  mounted() {
-    if (this.modalWorkItemId) {
-      this.openInModal({
-        event: undefined,
-        modalWorkItem: { id: this.modalWorkItemId },
-      });
-    }
+    isItemSelected() {
+      return !isEmpty(this.activeChildItem);
+    },
   },
   methods: {
     enableEditMode() {
@@ -484,15 +480,13 @@ export default {
         replace: true,
       });
     },
-    openInModal({ event, modalWorkItem, context }) {
+    openContextualView({ event, modalWorkItem, context }) {
       if (!this.workItemsAlphaEnabled || context === LINKED_ITEMS_ANCHOR || this.isDrawer) {
         return;
       }
 
       if (event) {
         event.preventDefault();
-
-        this.updateUrl(modalWorkItem);
       }
 
       if (this.isModal) {
@@ -500,13 +494,15 @@ export default {
         return;
       }
 
-      this.modalWorkItemId = modalWorkItem.id;
-      this.modalWorkItemIid = modalWorkItem.iid;
-      this.modalWorkItemNamespaceFullPath = modalWorkItem?.reference?.replace(
-        `#${modalWorkItem.iid}`,
-        '',
-      );
-      this.$refs.modal.show();
+      this.activeChildItem = modalWorkItem;
+
+      // this.modalWorkItemId = modalWorkItem.id;
+      // this.modalWorkItemIid = modalWorkItem.iid;
+      // this.modalWorkItemNamespaceFullPath = modalWorkItem?.reference?.replace(
+      //   `#${modalWorkItem.iid}`,
+      //   '',
+      // );
+      // this.$refs.modal.show();
     },
     openReportAbuseModal(reply) {
       if (this.isModal) {
@@ -865,7 +861,7 @@ export default {
               :confidential="workItem.confidential"
               :allowed-child-types="allowedChildTypes"
               :is-drawer="isDrawer"
-              @show-modal="openInModal"
+              @show-modal="openContextualView"
               @addChild="$emit('addChild')"
               @childrenLoaded="hasChildren = $event"
             />
@@ -877,7 +873,7 @@ export default {
               :work-item-full-path="workItemFullPath"
               :work-item-type="workItem.workItemType.name"
               :can-admin-work-item-link="canAdminWorkItemLink"
-              @showModal="openInModal"
+              @showModal="openContextualView"
             />
             <work-item-notes
               v-if="workItemNotes"
@@ -900,7 +896,7 @@ export default {
         </div>
       </section>
     </section>
-    <work-item-detail-modal
+    <!-- <work-item-detail-modal
       v-if="!isModal && !isDrawer"
       ref="modal"
       :parent-id="workItem.id"
@@ -910,6 +906,15 @@ export default {
       :show="true"
       @close="updateUrl"
       @openReportAbuse="toggleReportAbuseModal(true, $event)"
+    /> -->
+    <work-item-drawer
+      v-if="workItemsAlphaEnabled && !isDrawer"
+      :active-item="activeChildItem"
+      :open="isItemSelected"
+      :issuable-type="activeWorkItemType"
+      click-outside-exclude-selector=".issuable-list"
+      @close="activeChildItem = null"
+      @workItemDeleted="deleteItem"
     />
     <work-item-abuse-modal
       v-if="isReportModalOpen"
