@@ -16,6 +16,9 @@ distribution:
 tier:
 - premium
 - ultimate
+tiers:
+- premium
+- ultimate
 events:
   - name: visit_ci_cd_failure_rate_tab
     unique: user.id
