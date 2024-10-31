@@ -160,6 +160,9 @@ module Resolvers
         as: :assignee_username,
         required: false,
         description: 'Usernames of the assignee to exclude.'
+      argument :author_username, GraphQL::Types::String,
+        required: false,
+        description: 'Username of the author to exclude.'
       argument :labels, [GraphQL::Types::String],
         required: false,
         as: :label_name,
