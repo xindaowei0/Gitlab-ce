@@ -4,6 +4,8 @@ import Tracking from '~/tracking';
 import { s__ } from '~/locale';
 import {
   BOARD_CARD_MOVE_TO_POSITIONS_OPTIONS,
+  BOARD_CARD_MOVE_TO_POSITIONS_PREV_OPTION,
+  BOARD_CARD_MOVE_TO_POSITIONS_NEXT_OPTION,
   BOARD_CARD_MOVE_TO_POSITIONS_START_OPTION,
 } from '../constants';
 
@@ -80,11 +82,33 @@ export default {
         positionInList: -1,
       });
     },
+    moveUp() {
+      this.track('click_increment_button_in_board_card', {
+        label: 'move_up',
+      });
+      if (this.isFirstItmInList) {
+        return;
+      }
+      this.$emit('incrementPosition', 'up');
+    },
+    moveDown() {
+      this.track('click_increment_button_in_board_card', {
+        label: 'move_down',
+      });
+      if (this.isLastItemInList) {
+        return;
+      }
+      this.$emit('incrementPosition', 'down');
+    },
     moveToPosition({ positionInList }) {
       this.$emit('moveToPosition', positionInList);
     },
     selectMoveAction({ text }) {
-      if (text === BOARD_CARD_MOVE_TO_POSITIONS_START_OPTION) {
+      if (text === BOARD_CARD_MOVE_TO_POSITIONS_PREV_OPTION) {
+        this.moveUp();
+      } else if (text === BOARD_CARD_MOVE_TO_POSITIONS_NEXT_OPTION) {
+        this.moveDown();
+      } else if (text === BOARD_CARD_MOVE_TO_POSITIONS_START_OPTION) {
         this.moveToStart();
       } else {
         this.moveToEnd();

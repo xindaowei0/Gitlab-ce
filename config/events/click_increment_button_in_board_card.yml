@@ -1,0 +1,20 @@
+---
+description: Board card moved using increment button
+internal_events: true
+action: click_increment_button_in_board_card
+identifiers:
+- namespace
+- user
+additional_properties:
+  label:
+    description: Direction
+product_group: product_planning
+milestone: '17.6'
+introduced_by_url: TODO
+distributions:
+- ce
+- ee
+tiers:
+- free
+- premium
+- ultimate

@@ -3,6 +3,7 @@ import Tracking from '~/tracking';
 import setSelectedBoardItemsMutation from '~/boards/graphql/client/set_selected_board_items.mutation.graphql';
 import unsetSelectedBoardItemsMutation from '~/boards/graphql/client/unset_selected_board_items.mutation.graphql';
 import selectedBoardItemsQuery from '~/boards/graphql/client/selected_board_items.query.graphql';
+import { shouldDisableShortcuts } from '~/behaviors/shortcuts/shortcuts_toggle';
 import setActiveBoardItemMutation from 'ee_else_ce/boards/graphql/client/set_active_board_item.mutation.graphql';
 import activeBoardItemQuery from 'ee_else_ce/boards/graphql/client/active_board_item.query.graphql';
 import BoardCardInner from './board_card_inner.vue';
@@ -199,6 +200,11 @@ export default {
     focusRight(e) {
       this.changeFocusInRow(e.target, 1);
     },
+    incrementPosition(direction) {
+      if (!shouldDisableShortcuts()) {
+        this.$emit('incrementPosition', direction);
+      }
+    },
   },
 };
 </script>
@@ -222,6 +228,7 @@ export default {
     class="board-card gl-border gl-relative gl-mb-3 gl-rounded-base gl-leading-normal hover:gl-bg-gray-10"
   >
     <button
+      ref="cardButton"
       :class="[
         {
           'focus:gl-bg-gray-10': showFocusBackground,
@@ -239,6 +246,10 @@ export default {
       @keydown.right.exact.prevent="focusRight"
       @keydown.down.exact.prevent="focusNext"
       @keydown.up.exact.prevent="focusPrev"
+      @keydown.alt.down.exact.prevent="incrementPosition('down')"
+      @keydown.alt.up.exact.prevent="incrementPosition('up')"
+      @keydown.alt.left.exact.prevent="incrementPosition('left')"
+      @keydown.alt.right.exact.prevent="incrementPosition('right')"
     >
       <board-card-inner
         :list="list"

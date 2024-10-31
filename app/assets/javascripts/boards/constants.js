@@ -192,6 +192,8 @@ export default {
 
 export const DEFAULT_BOARD_LIST_ITEMS_SIZE = 10;
 
+export const BOARD_CARD_MOVE_TO_POSITIONS_PREV_OPTION = s__('Boards|Move up');
+export const BOARD_CARD_MOVE_TO_POSITIONS_NEXT_OPTION = s__('Boards|Move down');
 export const BOARD_CARD_MOVE_TO_POSITIONS_START_OPTION = s__('Boards|Move to start of list');
 export const BOARD_CARD_MOVE_TO_POSITIONS_END_OPTION = s__('Boards|Move to end of list');
 
@@ -200,6 +202,14 @@ export const BOARD_CARD_MOVE_TO_POSITIONS_END_OPTION = s__('Boards|Move to end o
  * for GlDisclosureDropdown items property
  */
 export const BOARD_CARD_MOVE_TO_POSITIONS_OPTIONS = [
+  {
+    text: BOARD_CARD_MOVE_TO_POSITIONS_PREV_OPTION,
+    action: () => {},
+  },
+  {
+    text: BOARD_CARD_MOVE_TO_POSITIONS_NEXT_OPTION,
+    action: () => {},
+  },
   {
     text: BOARD_CARD_MOVE_TO_POSITIONS_START_OPTION,
     action: () => {},

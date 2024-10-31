@@ -332,25 +332,7 @@ export default {
       sortableStart();
       this.track('drag_card', { label: 'board' });
     },
-    async handleDragOnEnd({
-      newIndex: originalNewIndex,
-      oldIndex,
-      from,
-      to,
-      item: {
-        dataset: { draggableItemType, itemId, itemIid },
-      },
-    }) {
-      if (draggableItemType !== DraggableItemTypes.card) {
-        return;
-      }
-
-      // Detach listener as soon as drag ends.
-      document.removeEventListener('keyup', this.handleKeyUp.bind(this));
-      // Drag was cancelled, prevent reordering.
-      if (this.dragCancelled) return;
-
-      sortableEnd();
+    async handleMove({ originalNewIndex, oldIndex, from, to, itemId, itemIid }) {
       let newIndex = originalNewIndex;
       let { children } = to;
       let moveBeforeId;
@@ -401,6 +383,28 @@ export default {
       ).finally(() => {
         this.updateIssueOrderInProgress = false;
       });
+    },
+    handleDragOnEnd({
+      newIndex: originalNewIndex,
+      oldIndex,
+      from,
+      to,
+      item: {
+        dataset: { draggableItemType, itemId, itemIid },
+      },
+    }) {
+      if (draggableItemType) {
+        if (draggableItemType !== DraggableItemTypes.card) {
+          return;
+        }
+        // Detach listener as soon as drag ends.
+        document.removeEventListener('keyup', this.handleKeyUp.bind(this));
+        // Drag was cancelled, prevent reordering.
+        if (this.dragCancelled) return;
+
+        sortableEnd();
+      }
+      this.handleMove({ originalNewIndex, oldIndex, from, to, itemId, itemIid });
     },
     /**
      * This implementation is needed to support `Esc` key press to cancel drag.
@@ -518,6 +522,33 @@ export default {
         });
       }
     },
+    incrementPosition(direction, oldIndex, item) {
+      if (!this.canMoveIssue) return;
+
+      const i = direction === 'left' || direction === 'up' ? -1 : 1;
+      const from = this.$refs.list.$el;
+      let to = from;
+      let newIndex = oldIndex;
+      if (direction === 'left' || direction === 'right') {
+        const lists = [...document.querySelectorAll(`ul.board-list:not(.list-collapsed)`)];
+        const currentIndex = lists.indexOf(from);
+        if (currentIndex + i < 0 || currentIndex + i > lists.length - 1) {
+          return;
+        }
+        to = lists[currentIndex + i];
+      } else {
+        newIndex = oldIndex + i;
+      }
+      this.handleMove({
+        originalNewIndex: newIndex,
+        oldIndex,
+        from,
+        to,
+        itemId: item.id,
+        itemIid: item.iid,
+      });
+    },
+
     async moveToPosition(positionInList, oldIndex, item) {
       try {
         await this.$apollo.mutate({
@@ -703,6 +734,8 @@ export default {
         :column-index="columnIndex"
         :data-draggable-item-type="$options.draggableItemTypes.card"
         :show-work-item-type-icon="!isEpicBoard"
+        :list-items-length="boardListItems.length"
+        @incrementPosition="incrementPosition($event, index, item)"
         @setFilters="$emit('setFilters', $event)"
       >
         <board-card-move-to-position
@@ -711,6 +744,7 @@ export default {
           :index="index"
           :list="list"
           :list-items-length="boardListItems.length"
+          @incrementPosition="incrementPosition($event, index, item)"
           @moveToPosition="moveToPosition($event, index, item)"
         />
         <gl-intersection-observer
@@ -731,6 +765,7 @@ export default {
         :data-draggable-item-type="$options.draggableItemTypes.card"
         :show-work-item-type-icon="!isEpicBoard"
         :list-items-length="boardListItems.length"
+        @incrementPosition="incrementPosition($event, index, item)"
         @setFilters="$emit('setFilters', $event)"
       >
         <board-card-move-to-position
@@ -739,6 +774,7 @@ export default {
           :index="index"
           :list="list"
           :list-items-length="boardListItems.length"
+          @incrementPosition="incrementPosition($event, index, item)"
           @moveToPosition="moveToPosition($event, index, item)"
         />
         <gl-intersection-observer
