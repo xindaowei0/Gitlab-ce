@@ -16,13 +16,19 @@ import ModelVersionDetail from '../components/model_version_detail.vue';
 import ModelVersionPerformance from '../components/model_version_performance.vue';
 import LoadOrErrorOrShow from '../components/load_or_error_or_show.vue';
 import ModelVersionActionsDropdown from '../components/model_version_actions_dropdown.vue';
-import { ROUTE_DETAILS, ROUTE_PERFORMANCE } from '../constants';
+import ModelVersionArtifacts from '../components/model_version_artifacts.vue';
+import { ROUTE_DETAILS, ROUTE_PERFORMANCE, ROUTE_ARTIFACTS } from '../constants';
 
 const routes = [
   {
     path: '/',
     name: ROUTE_DETAILS,
     component: ModelVersionDetail,
+  },
+  {
+    path: '/artifacts',
+    name: ROUTE_ARTIFACTS,
+    component: ModelVersionArtifacts,
   },
   {
     path: '/performance',
@@ -218,6 +224,7 @@ export default {
     editModelVersionButtonLabel: s__('MlModelRegistry|Edit model version'),
   },
   ROUTE_DETAILS,
+  ROUTE_ARTIFACTS,
   ROUTE_PERFORMANCE,
 };
 </script>
@@ -270,6 +277,11 @@ export default {
           :title="s__('MlModelRegistry|Version card')"
           @click="goTo($options.ROUTE_DETAILS)"
         />
+        <gl-tab @click="goTo($options.ROUTE_ARTIFACTS)">
+          <template #title>
+            {{ s__('MlModelRegistry|Artifacts') }}
+          </template>
+        </gl-tab>
         <gl-tab
           :title="s__('MlModelRegistry|Performance')"
           @click="goTo($options.ROUTE_PERFORMANCE)"
