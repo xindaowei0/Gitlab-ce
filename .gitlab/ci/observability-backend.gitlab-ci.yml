@@ -3,14 +3,21 @@
 # of opstrace being brought in through an acquisition.
 .e2e-observability-backend-base:
   stage: test
+  image: curlimages/curl:latest
   needs: []
-  inherit:
-    variables: false
-  variables:
-    TEST_GITLAB_COMMIT: $CI_COMMIT_SHA
-  trigger:
-    project: gitlab-org/opstrace/opstrace
-    strategy: depend
+  rules:
+    - if: '$SKIP_GITLAB_OBSERVABILITY_BACKEND_TRIGGER'
+      when: never
+    - if: '$GITLAB_OBSERVABILITY_BACKEND_PIPELINE_TRIGGER_TOKEN == null'
+      when: never
+    - when: always  
+  script:
+      - |
+        curl -X POST --fail \
+          -F "token=${GITLAB_OBSERVABILITY_BACKEND_PIPELINE_TRIGGER_TOKEN}" \
+          -F "ref=${OPSTRACE_REF}" \
+          -F "variables[TEST_GITLAB_COMMIT]=${CI_COMMIT_TAG}" \
+          "https://gitlab.com/api/v4/projects/32149347/trigger/pipeline"
 
 # e2e:observability-backend uses $CI_COMMIT_REF_NAME to
 # checkout a branch in gitlab-org/opstrace/opstrace with
@@ -21,21 +28,17 @@ e2e:observability-backend:
   extends:
     - .e2e-observability-backend-base
     - .observability-backend-current-branch:rules
-  trigger:
-    project: gitlab-org/opstrace/opstrace
-    branch: $CI_COMMIT_REF_NAME
+  variables:
+    OPSTRACE_REF: $CI_COMMIT_REF_NAME
+
 
 # e2e:observability-backend-main-branch will trigger
 # an e2e test pipeline that checks out GitLab to
 # $CI_COMMIT_SHA and Opstrace to the latest commit
-# on main branch. Devs run this manually on local
-# installs today periodically during development
-# and this manual job increases dev velocity
-# and testing reliablity.
+# on main branch.
 e2e:observability-backend-main-branch:
   extends:
     - .e2e-observability-backend-base
     - .observability-backend-main-branch:rules
-  trigger:
-    project: gitlab-org/opstrace/opstrace
-    branch: main
+  variables:
+    OPSTRACE_REF: main
