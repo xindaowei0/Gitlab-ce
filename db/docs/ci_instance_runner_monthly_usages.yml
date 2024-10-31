@@ -1,0 +1,12 @@
+---
+table_name: ci_instance_runner_monthly_usages
+classes:
+- Ci::Minutes::InstanceRunnerMonthlyUsages
+feature_categories:
+- continuous_integration
+description: Per month CI usage data at the runner and project level meant to stor instance runner usage except hosted runners on dedicated
+introduced_by_url: 
+milestone: '17.6'
+gitlab_schema: gitlab_ci
+sharding_key:
+  namespace_id: namespaces # TODO, what sharding key, we likely can't shard the data by namespace since this supports a multi-namespace viz
