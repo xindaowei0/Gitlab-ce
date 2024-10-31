@@ -17,6 +17,10 @@ tier:
 - free
 - premium
 - ultimate
+tiers:
+- free
+- premium
+- ultimate
 events:
 - name: select_source_branch_filter_on_merge_request_page
   unique: user.id

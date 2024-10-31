@@ -16,6 +16,9 @@ distribution:
 tier:
 - premium
 - ultimate
+tiers:
+- premium
+- ultimate
 events:
 - name: view_admin_geo_settings_pageload
   unique: user.id

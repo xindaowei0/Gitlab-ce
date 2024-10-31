@@ -15,6 +15,9 @@ distribution:
 tier:
 - premium
 - ultimate
+tiers:
+- premium
+- ultimate
 events:
 - name: delete_group_wiki_page
   unique: user.id

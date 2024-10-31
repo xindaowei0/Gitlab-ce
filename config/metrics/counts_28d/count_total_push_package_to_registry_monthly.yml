@@ -17,5 +17,9 @@ tier:
 - free
 - premium
 - ultimate
+tiers:
+- free
+- premium
+- ultimate
 events:
 - name: push_package_to_registry

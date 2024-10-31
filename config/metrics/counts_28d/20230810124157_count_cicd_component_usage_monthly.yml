@@ -16,6 +16,9 @@ distribution:
 tier:
 - premium
 - ultimate
+tiers:
+- premium
+- ultimate
 options:
   events:
     - cicd_component_usage

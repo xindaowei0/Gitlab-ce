@@ -17,6 +17,10 @@ tier:
 - free
 - premium
 - ultimate
+tiers:
+- free
+- premium
+- ultimate
 events:
 - name: click_recent_epic_result_in_command_palette
   unique: user.id

@@ -17,6 +17,10 @@ tier:
 - free
 - premium
 - ultimate
+tiers:
+- free
+- premium
+- ultimate
 events:
   - name: i_code_review_saved_replies_use
     unique: user.id

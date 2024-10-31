@@ -14,6 +14,8 @@ distribution:
 - ce
 tier:
 - free
+tiers:
+- free
 events:
 - name: protect_branch
   unique: user.id
