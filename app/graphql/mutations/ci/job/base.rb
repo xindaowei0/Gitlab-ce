@@ -4,7 +4,7 @@ module Mutations
   module Ci
     module Job
       class Base < BaseMutation
-        JobID = ::Types::GlobalIDType[::Ci::Build]
+        JobID = ::Types::GlobalIDType[::Ci::Processable]
 
         argument :id, JobID,
           required: true,
