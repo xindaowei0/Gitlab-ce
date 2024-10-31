@@ -38,5 +38,4 @@ export const UPLOAD_STATUS = {
   SUCCEEDED: 4,
 };
 
-export const ROUTE_DETAILS = 'details';
-export const ROUTE_PERFORMANCE = 'performance';
+export const TYPENAME_MODEL_VERSION = 'Ml::ModelVersion';
