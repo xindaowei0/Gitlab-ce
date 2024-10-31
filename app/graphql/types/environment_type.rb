@@ -67,12 +67,14 @@ module Types
     field :latest_opened_most_severe_alert,
       Types::AlertManagement::AlertType,
       null: true,
-      description: 'Most severe open alert for the environment. If multiple alerts have equal severity, the most recent is returned.'
+      description: 'Most severe open alert for the environment. If multiple alerts ' \
+        'have equal severity, the most recent is returned.'
 
     field :deployments,
       Types::DeploymentType.connection_type,
       null: true,
-      description: 'Deployments of the environment. This field can only be resolved for one environment in any single request.',
+      description: 'Deployments of the environment. This field can only be resolved ' \
+        'for one environment in any single request.',
       resolver: Resolvers::DeploymentsResolver do
       extension ::Gitlab::Graphql::Limit::FieldCallCount, limit: 1
     end

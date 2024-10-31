@@ -297,7 +297,8 @@ module Types
     field :data_transfer, Types::DataTransfer::GroupDataTransferType,
       null: true,
       resolver: Resolvers::DataTransfer::GroupDataTransferResolver,
-      description: 'Data transfer data point for a specific period. This is mocked data under a development feature flag.'
+      description: 'Data transfer data point for a specific period. ' \
+        'This is mocked data under a development feature flag.'
 
     field :work_items,
       null: true,

@@ -68,7 +68,8 @@ module Types
 
     field :related_merge_requests, Types::MergeRequestType.connection_type,
       null: true,
-      description: 'Merge requests related to the issue. This field can only be resolved for one issue in any single request.' do
+      description: 'Merge requests related to the issue. This field can only be ' \
+        'resolved for one issue in any single request.' do
       extension ::Gitlab::Graphql::Limit::FieldCallCount, limit: 1
     end
 
@@ -92,12 +93,14 @@ module Types
 
     field :emails_disabled, GraphQL::Types::Boolean, null: false,
       method: :parent_emails_disabled?,
-      description: 'Indicates if the parent project or group has email notifications disabled: `true` if email notifications are disabled.',
+      description: 'Indicates if the parent project or group has email notifications disabled: ' \
+        '`true` if email notifications are disabled.',
       deprecated: { reason: 'Use `emails_enabled`', milestone: '16.3' }
 
     field :emails_enabled, GraphQL::Types::Boolean, null: false,
       method: :parent_emails_enabled?,
-      description: 'Indicates if the parent project or group has email notifications disabled: `false` if email notifications are disabled.'
+      description: 'Indicates if the parent project or group has email notifications disabled: ' \
+        '`false` if email notifications are disabled.'
 
     field :human_time_estimate, GraphQL::Types::String, null: true,
       description: 'Human-readable time estimate of the issue.'
@@ -171,7 +174,10 @@ module Types
     field :escalation_status, Types::IncidentManagement::EscalationStatusEnum, null: true,
       description: 'Escalation status of the issue.'
 
-    field :external_author, GraphQL::Types::String, null: true, description: 'Email address of non-GitLab user reporting the issue. For guests, the email address is obfuscated.'
+    field :external_author,
+      GraphQL::Types::String,
+      null: true,
+      description: 'Email address of non-GitLab user reporting the issue. For guests, the email address is obfuscated.'
 
     markdown_field :title_html, null: true
     markdown_field :description_html, null: true

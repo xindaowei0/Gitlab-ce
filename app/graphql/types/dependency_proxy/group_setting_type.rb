@@ -8,6 +8,9 @@ module Types
 
     authorize :admin_dependency_proxy
 
-    field :enabled, GraphQL::Types::Boolean, null: false, description: 'Indicates whether the dependency proxy is enabled for the group.'
+    field :enabled,
+      GraphQL::Types::Boolean,
+      null: false,
+      description: 'Indicates whether the dependency proxy is enabled for the group.'
   end
 end

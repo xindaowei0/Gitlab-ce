@@ -7,7 +7,9 @@ module Types
       description 'Issue escalation status values'
 
       ::IncidentManagement::IssuableEscalationStatus.status_names.each do |status|
-        value status.to_s.upcase, value: status, description: "#{::IncidentManagement::IssuableEscalationStatus::STATUS_DESCRIPTIONS[status]}."
+        value status.to_s.upcase,
+          value: status,
+          description: "#{::IncidentManagement::IssuableEscalationStatus::STATUS_DESCRIPTIONS[status]}."
       end
     end
   end
