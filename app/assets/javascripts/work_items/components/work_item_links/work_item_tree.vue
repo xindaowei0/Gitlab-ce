@@ -16,7 +16,6 @@ import {
   WORKITEM_TREE_SHOWLABELS_LOCALSTORAGEKEY,
   WORK_ITEM_TYPE_VALUE_EPIC,
   WIDGET_TYPE_HIERARCHY,
-  INJECTION_LINK_CHILD_PREVENT_ROUTER_NAVIGATION,
 } from '../../constants';
 import {
   findHierarchyWidgets,
@@ -32,7 +31,6 @@ import WorkItemActionsSplitButton from './work_item_actions_split_button.vue';
 import WorkItemLinksForm from './work_item_links_form.vue';
 import WorkItemChildrenWrapper from './work_item_children_wrapper.vue';
 import WorkItemRolledUpData from './work_item_rolled_up_data.vue';
-import WorkItemRolledUpCount from './work_item_rolled_up_count.vue';
 
 export default {
   FORM_TYPES,
@@ -48,14 +46,8 @@ export default {
     WorkItemChildrenLoadMore,
     WorkItemMoreActions,
     WorkItemRolledUpData,
-    WorkItemRolledUpCount,
   },
   inject: ['hasSubepicsFeature'],
-  provide() {
-    return {
-      [INJECTION_LINK_CHILD_PREVENT_ROUTER_NAVIGATION]: !this.isDrawer,
-    };
-  },
   props: {
     fullPath: {
       type: String,
@@ -103,11 +95,6 @@ export default {
       type: Array,
       required: false,
       default: () => [],
-    },
-    isDrawer: {
-      type: Boolean,
-      required: false,
-      default: false,
     },
   },
   data() {
@@ -333,28 +320,12 @@ export default {
     data-testid="work-item-tree"
   >
     <template #count>
-      <work-item-rolled-up-count
+      <work-item-rolled-up-data
         v-if="!isLoadingChildren"
-        class="gl-ml-2 sm:gl-ml-0"
+        :work-item-id="workItemId"
+        :work-item-iid="workItemIid"
+        :work-item-type="workItemType"
         :rolled-up-counts-by-type="rolledUpCountsByType"
-      />
-      <work-item-rolled-up-data
-        v-if="!isLoadingChildren"
-        class="gl-hidden sm:gl-flex"
-        :work-item-id="workItemId"
-        :work-item-iid="workItemIid"
-        :work-item-type="workItemType"
-        :full-path="fullPath"
-      />
-    </template>
-
-    <template #description>
-      <work-item-rolled-up-data
-        v-if="!isLoadingChildren"
-        class="gl-mt-2 sm:gl-hidden"
-        :work-item-id="workItemId"
-        :work-item-iid="workItemIid"
-        :work-item-type="workItemType"
         :full-path="fullPath"
       />
     </template>

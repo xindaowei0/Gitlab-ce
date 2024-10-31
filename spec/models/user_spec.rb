@@ -114,9 +114,6 @@ RSpec.describe User, feature_category: :user_profile do
     it { is_expected.to delegate_method(:use_work_items_view).to(:user_preference) }
     it { is_expected.to delegate_method(:use_work_items_view=).to(:user_preference).with_arguments(:args) }
 
-    it { is_expected.to delegate_method(:text_editor).to(:user_preference) }
-    it { is_expected.to delegate_method(:text_editor=).to(:user_preference).with_arguments(:args) }
-
     it { is_expected.to delegate_method(:job_title).to(:user_detail).allow_nil }
     it { is_expected.to delegate_method(:job_title=).to(:user_detail).with_arguments(:args).allow_nil }
 
@@ -1190,16 +1187,6 @@ RSpec.describe User, feature_category: :user_profile do
   end
 
   describe 'scopes' do
-    describe '.ordered_by_name_asc_id_desc' do
-      it 'returns users ordered by name ASC, id DESC' do
-        user1 = create(:user, name: 'BBB')
-        user2 = create(:user, name: 'AAA')
-        user3 = create(:user, name: 'BBB')
-
-        expect(described_class.ordered_by_name_asc_id_desc).to match([user2, user3, user1])
-      end
-    end
-
     context 'blocked users' do
       let_it_be(:active_user) { create(:user) }
       let_it_be(:blocked_user) { create(:user, :blocked) }
@@ -2366,10 +2353,6 @@ RSpec.describe User, feature_category: :user_profile do
           .and change { user.projects_limit }.to(0)
       end
     end
-  end
-
-  it_behaves_like 'TokenAuthenticatable' do
-    let(:token_field) { :feed_token }
   end
 
   describe 'feed token' do
@@ -4499,32 +4482,6 @@ RSpec.describe User, feature_category: :user_profile do
       expect(user.followees).to contain_exactly(followee1, followee2)
     end
 
-    it 'provides the number of followers' do
-      user = create :user
-      follower1 = create :user
-      follower2 = create :user
-
-      expect(follower1.follow(user)).to be_truthy
-      expect(follower2.follow(user)).to be_truthy
-
-      follower1.block!
-
-      expect(user.followers).to contain_exactly(follower2)
-    end
-
-    it 'provides the number of followees' do
-      user = create :user
-      followee1 = create(:user)
-      followee2 = create(:user)
-
-      expect(user.follow(followee1)).to be_truthy
-      expect(user.follow(followee2)).to be_truthy
-
-      followee1.block!
-
-      expect(user.followees).to contain_exactly(followee2)
-    end
-
     it 'follow itself is not possible' do
       user = create :user
 
@@ -4909,11 +4866,43 @@ RSpec.describe User, feature_category: :user_profile do
   end
 
   describe '#solo_owned_organizations' do
-    let_it_be(:organization_owner) { create(:user) }
+    let_it_be_with_refind(:user) { create(:user) }
 
-    subject { organization_owner.solo_owned_organizations }
+    subject(:solo_owned_organizations) { user.solo_owned_organizations }
 
-    it_behaves_like 'resolves user solo-owned organizations'
+    context 'no owned organizations' do
+      it { is_expected.to be_empty }
+    end
+
+    context 'has owned organizations' do
+      let(:organization) { create(:organization) }
+
+      before do
+        organization.add_owner(user)
+      end
+
+      context 'not solo owner' do
+        let_it_be(:user2) { create(:user) }
+
+        before do
+          organization.add_owner(user2)
+        end
+
+        it { is_expected.to be_empty }
+      end
+
+      context 'solo owner' do
+        it { is_expected.to include(organization) }
+      end
+
+      context 'solo owner with other members' do
+        before do
+          create(:organization_user, organization: organization)
+        end
+
+        it { is_expected.to include(organization) }
+      end
+    end
   end
 
   describe '#can_remove_self?' do
@@ -4964,6 +4953,17 @@ RSpec.describe User, feature_category: :user_profile do
 
     it { is_expected.to contain_exactly private_group, child_group, project_group, project_group_parent }
 
+    context 'when fix_user_authorized_groups is disabled' do
+      before do
+        stub_feature_flags(fix_user_authorized_groups: false)
+      end
+
+      it 'omits ancestor groups of projects' do
+        is_expected.to include project_group
+        is_expected.not_to include project_group_parent
+      end
+    end
+
     context 'with shared memberships' do
       let_it_be(:shared_group) { create(:group) }
       let_it_be(:shared_group_descendant) { create(:group, parent: shared_group) }
@@ -4978,6 +4978,17 @@ RSpec.describe User, feature_category: :user_profile do
 
       it { is_expected.to include shared_group, shared_group_descendant }
       it { is_expected.not_to include other_group, shared_with_project_group }
+
+      context 'when fix_user_authorized_groups is disabled' do
+        before do
+          stub_feature_flags(fix_user_authorized_groups: false)
+        end
+
+        it 'omits subgroups of shared groups' do
+          is_expected.to include shared_group
+          is_expected.not_to include shared_group_descendant
+        end
+      end
     end
 
     context 'when a new column is added to namespaces table' do

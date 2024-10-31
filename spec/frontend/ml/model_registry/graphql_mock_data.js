@@ -8,12 +8,6 @@ export const graphqlPageInfo = {
 export const graphqlModelVersions = [
   {
     createdAt: '2021-08-10T09:33:54Z',
-    author: {
-      id: 'gid://gitlab/User/1',
-      name: 'Root',
-      avatarUrl: 'path/to/avatar',
-      webUrl: 'path/to/user',
-    },
     id: 'gid://gitlab/Ml::ModelVersion/243',
     version: '1.0.1',
     _links: {
@@ -23,12 +17,6 @@ export const graphqlModelVersions = [
   },
   {
     createdAt: '2021-08-10T09:33:54Z',
-    author: {
-      id: 'gid://gitlab/User/1',
-      name: 'Root',
-      avatarUrl: 'path/to/avatar',
-      webUrl: 'path/to/user',
-    },
     id: 'gid://gitlab/Ml::ModelVersion/244',
     version: '1.0.2',
     _links: {
@@ -330,12 +318,6 @@ export const modelWithOneVersion = {
   name: 'model_2',
   versionCount: 1,
   createdAt: '2023-12-06T12:41:48Z',
-  author: {
-    id: 'gid://gitlab/User/1',
-    name: 'name',
-    avatarUrl: 'avatarUrl',
-    webUrl: 'webUrl',
-  },
   latestVersion: {
     id: 'gid://gitlab/Ml::ModelVersion/1',
     version: '1.0.0',
@@ -354,12 +336,6 @@ export const modelWithoutVersion = {
   versionCount: 0,
   latestVersion: null,
   createdAt: '2023-12-06T12:41:48Z',
-  author: {
-    id: 'gid://gitlab/User/1',
-    name: 'name',
-    avatarUrl: 'avatarUrl',
-    webUrl: 'webUrl',
-  },
   _links: {
     showPath: '/my_project/-/ml/models/3',
   },
@@ -367,19 +343,12 @@ export const modelWithoutVersion = {
 
 export const model = {
   id: 'gid://gitlab/Ml::Model/1',
-  createdAt: '2023-12-06T12:41:48Z',
-  author: {
-    id: 'gid://gitlab/User/1',
-    name: 'Root',
-    avatarUrl: 'path/to/avatar',
-    webUrl: 'path/to/user',
-  },
   description: 'A model description',
   descriptionHtml: 'A model description',
   name: 'gitlab_amazing_model',
   versionCount: 1,
   candidateCount: 0,
-  latestVersion: modelVersionWithCandidateAndAuthor,
+  latestVersion: modelVersionWithCandidate,
 };
 
 export const modelDetailQuery = {
@@ -471,5 +440,3 @@ export const createModelVersionResponses = {
     },
   },
 };
-
-export const graphqlModels = [model];

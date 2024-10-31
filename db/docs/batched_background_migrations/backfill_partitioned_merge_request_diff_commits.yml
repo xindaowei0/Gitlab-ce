@@ -1,0 +1,9 @@
+---
+migration_job_name: BackfillPartitionedMergeRequestDiffCommits
+description: Backfills the partitioned merge_request_diff_commits from the original table
+feature_category: code_review_workflow
+introduced_by_url:
+milestone: '17.6'
+queued_migration_version: 20241010183609
+finalize_after: '2024-12-31'
+finalized_by:

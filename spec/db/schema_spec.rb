@@ -38,6 +38,9 @@ RSpec.describe 'Database schema',
     p_ci_pipelines: [%w[auto_canceled_by_partition_id auto_canceled_by_id]], # index on auto_canceled_by_id is sufficient
     p_ci_pipeline_variables: [%w[partition_id pipeline_id]], # index on pipeline_id is sufficient
     p_ci_stages: [%w[partition_id pipeline_id]], # the index on pipeline_id is sufficient
+    # `search_index_id index_type` is the composite foreign key configured for `search_namespace_index_assignments`,
+    # but in Search::NamespaceIndexAssignment model, only `search_index_id` is used as foreign key and indexed
+    search_namespace_index_assignments: [%w[search_index_id index_type]],
     slack_integrations_scopes: [%w[slack_api_scope_id]],
     snippets: %w[organization_id], # this index is added in an async manner, hence it needs to be ignored in the first phase.
     users: [%w[accepted_term_id]],
@@ -49,8 +52,7 @@ RSpec.describe 'Database schema',
   # See: https://docs.gitlab.com/ee/development/migration_style_guide.html#dropping-a-database-table
   REMOVED_FKS = {
     # example_table: %w[example_column]
-    alert_management_alerts: %w[prometheus_alert_id],
-    search_namespace_index_assignments: [%w[search_index_id index_type]]
+    alert_management_alerts: %w[prometheus_alert_id]
   }.with_indifferent_access.freeze
 
   # List of columns historically missing a FK, don't add more columns
@@ -101,7 +103,7 @@ RSpec.describe 'Database schema',
     ci_pipeline_schedule_variables: %w[project_id],
     ci_pipeline_variables: %w[partition_id pipeline_id project_id],
     ci_pipelines_config: %w[partition_id project_id],
-    ci_pipelines: %w[partition_id auto_canceled_by_partition_id project_id user_id merge_request_id], # LFKs are defined on the routing table
+    ci_pipelines: %w[partition_id auto_canceled_by_partition_id],
     ci_secure_file_states: %w[project_id],
     ci_unit_test_failures: %w[project_id],
     ci_resources: %w[project_id],
@@ -109,17 +111,11 @@ RSpec.describe 'Database schema',
     p_ci_runner_machine_builds: %w[project_id],
     ci_runners: %w[sharding_key_id], # This value is meant to populate the partitioned table, no other usage
     ci_runner_machines: %w[sharding_key_id], # This value is meant to populate the partitioned table, no other usage
-    ci_runner_machines_687967fa8a: %w[runner_id sharding_key_id], # This field is only used in the partitions, and has the appropriate FKs. runner_id temporarily ignored due to incident 18792
-    instance_type_ci_runner_machines_687967fa8a: %w[runner_id sharding_key_id], # This field is always NULL in this partition. runner_id temporarily ignored due to incident 18792
-    group_type_ci_runner_machines_687967fa8a: %w[runner_id sharding_key_id], # No need for LFK, rows will be deleted by the FK to ci_runners. runner_id temporarily ignored due to incident 18792
-    project_type_ci_runner_machines_687967fa8a: %w[runner_id sharding_key_id], # No need for LFK, rows will be deleted by the FK to ci_runners. runner_id temporarily ignored due to incident 18792
     ci_runner_projects: %w[runner_id],
-    ci_runners_e59bb2812d: %w[sharding_key_id], # This field is only used in the partitions, and has the appropriate FKs
-    instance_type_ci_runners_e59bb2812d: %w[sharding_key_id], # This field is always NULL in this partition
     ci_sources_pipelines: %w[partition_id source_partition_id source_job_id],
     ci_sources_projects: %w[partition_id],
     ci_stages: %w[partition_id project_id pipeline_id],
-    ci_trigger_requests: %w[commit_id project_id],
+    ci_trigger_requests: %w[commit_id],
     ci_job_artifact_states: %w[partition_id project_id],
     cluster_providers_aws: %w[security_group_id vpc_id access_key_id],
     cluster_providers_gcp: %w[gcp_project_id operation_id],
@@ -209,6 +205,7 @@ RSpec.describe 'Database schema',
     user_agent_details: %w[subject_id],
     users: %w[color_mode_id color_scheme_id created_by_id theme_id managing_group_id],
     users_star_projects: %w[user_id],
+    vulnerability_occurrence_pipelines: %w[project_id],
     vulnerability_finding_links: %w[project_id],
     vulnerability_identifiers: %w[external_id],
     vulnerability_occurrence_identifiers: %w[project_id],
@@ -235,8 +232,7 @@ RSpec.describe 'Database schema',
     ai_testing_terms_acceptances: %w[user_id], # testing terms only have 1 entry, and if the user is deleted the record should remain
     namespace_settings: %w[early_access_program_joined_by_id], # isn't used inside product itself. Only through Snowflake
     workspaces_agent_config_versions: %w[item_id], # polymorphic associations
-    work_item_types: %w[correct_id], # temporary column that is not a foreign key
-    instance_integrations: %w[project_id group_id inherit_from_id] # these columns are not used in instance integrations
+    work_item_types: %w[correct_id] # temporary column that is not a foreign key
   }.with_indifferent_access.freeze
 
   context 'for table' do

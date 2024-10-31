@@ -12,6 +12,7 @@ module RuboCop
           BatchedMigrationJob
           BackfillDesiredShardingKeyJob
           BackfillDesiredShardingKeyPartitionJob
+          CursorBatchedMigrationJob
         ].to_set.freeze
 
         def_node_search :top_level_module?, <<~PATTERN

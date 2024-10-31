@@ -22,22 +22,48 @@ module Gitlab
               .to_h do |migration|
               batching_strategy = migration.batch_class.new(connection: connection)
 
-              smallest_batch_start = migration.next_min_value
+              is_cursor = migration.cursor_based?
 
-              table_max_value = define_batchable_model(migration.table_name, connection: connection)
-                                  .maximum(migration.column_name)
+              # Dark voodoo begins here, we are going to pretend every migration is a cursor migration and unwrap the
+              # curosr if it is not
+              cursor_columns = is_cursor ? migration.job_class.cursor_columns : [migration.column_name]
 
-              largest_batch_start = [table_max_value - migration.batch_size, smallest_batch_start].max
+              # Dark voodoo continues, we wrap the single result into an array (that we pretend is a cursor) if this
+              # is not a cursor migration. (next_min_value has an if check on cursor? and returns either array or int)
+              table_min_cursor = Array.wrap(migration.next_min_value)
+
+
+              ordering = cursor_columns.map { |c| { c => :desc } }
+
+              rows_ordered_backwards = define_batchable_model(migration.table_name, connection: connection)
+                                        .order(*ordering)
+              # If only one column, pluck.first returns a single value for that column instead of an array of all (1) column(s)
+              # So wrap the result for consistency with
+              table_max_cursor = Array.wrap(rows_ordered_backwards.limit(1).pluck(*cursor_columns).first)
+
+              largest_batch_start = rows_ordered_backwards.offset(migration.batch_size).limit(1).pluck(*cursor_columns).first
 
               # variance is the portion of the batch range that we shrink between variance * 0 and variance * 1
               # to pick actual batches to sample.
-              variance = largest_batch_start - smallest_batch_start
+
+              # Here we're going to do something that is explicitly WRONG, but good enough - we assume that we can
+              # just scale the first element of the cursor to get a reasonable percentage of the way through the table.
+              # This is really not true at all, but it's close enough for testing.
+              # For the rest of our example cursors, we'll just use the rest of the min cursor
+              variance = table_max_cursor[0] - table_min_cursor[0]
 
               batch_starts = uniform_fractions
                                .lazy # frac varies from 0 to 1, values in smallest_batch_start..largest_batch_start
-                               .map { |frac| (variance * frac).to_i + smallest_batch_start }
+                               .map do |frac|
+                cursor = table_min_cursor.dup
+                cursor[0] += (variance * frac).to_i
+                cursor
+              end
 
               # Track previously run batches so that we stop sampling if a new batch would intersect an older one
+              # TODO: Better document that this is an array of ranges where the range edges are cursors (which are arrays)
+              # And this works because Range#cover? works if the range parts implement <=> and
+              # Array implements <=> lexicographically
               completed_batches = []
 
               jobs_to_sample = batch_starts
@@ -51,7 +77,7 @@ module Gitlab
                   next_bounds = batching_strategy.next_batch(
                     migration.table_name,
                     migration.column_name,
-                    batch_min_value: batch_start,
+                    batch_min_value: is_cursor ? batch_start : batch_start[0],
                     batch_size: migration.batch_size,
                     job_class: migration.job_class,
                     job_arguments: migration.job_arguments
@@ -67,7 +93,12 @@ module Gitlab
                   if next_bounds.nil?
                     # If the migration has no work to do across the entire table, sampling can get stuck
                     # in a loop if we don't mark the attempted batches as completed
-                    completed_batches << (batch_start..(batch_start + migration.batch_size))
+                    # We need to guess a size for this. The batch size of the migration is way too big in all
+                    # cases with a 2-element or more cursor, but it doesn't really matter so we just guess that.
+                    synthetic_cursor_offset = migration.batch_size
+                    batch_end = batch_start.dup
+                    batch_end[0] += synthetic_cursor_offset
+                    completed_batches << (batch_start..batch_end)
                     next
                   end
 
@@ -75,7 +106,11 @@ module Gitlab
 
                   job = migration.create_batched_job!(batch_min, batch_max)
 
-                  completed_batches << (batch_min..batch_max)
+                  if is_cursor
+                    completed_batches << (batch_min..batch_max)
+                  else
+                    completed_batches << ([batch_min]..[batch_max])
+                  end
 
                   job
                 end
@@ -152,6 +187,7 @@ module Gitlab
             ::Gitlab::Database::Migrations::Observers::BatchDetails
           ]
         end
+
       end
     end
   end

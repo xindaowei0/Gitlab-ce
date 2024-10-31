@@ -5,7 +5,6 @@ issues:
 - own_award_emoji
 - author
 - assignees
-- assignees_by_name_and_id
 - updated_by
 - milestone
 - iteration
@@ -350,6 +349,7 @@ ci_pipelines:
 - parent_pipeline
 - downstream_bridges
 - job_artifacts
+- vulnerabilities_finding_pipelines
 - vulnerability_findings
 - pipeline_config
 - security_scans

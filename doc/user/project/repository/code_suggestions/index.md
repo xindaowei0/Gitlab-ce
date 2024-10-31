@@ -16,7 +16,6 @@ DETAILS:
 > - [Introduced support for Code Generation](https://gitlab.com/gitlab-org/gitlab/-/issues/415583) in GitLab 16.3.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/435271) in GitLab 16.7.
 > - Subscription changed to require GitLab Duo Pro on February 15, 2024.
-> - Changed to require GitLab Duo add-on in GitLab 17.6 and later.
 
 NOTE:
 GitLab Duo requires GitLab 17.2 and later for the best user experience and results. Earlier versions may continue to work, however the experience may be degraded.
@@ -86,6 +85,9 @@ To use Code Suggestions:
    - To accept a partial suggestion, press either <kbd>Control</kbd>+<kbd>Right arrow</kbd> or <kbd>Command</kbd>+<kbd>Right arrow</kbd>.
    - To reject a suggestion, press <kbd>Esc</kbd>.
    - To ignore a suggestion, keep typing as you usually would.
+
+AI is non-deterministic, so you may not get the same suggestion every time with the same input.
+To generate quality code, write clear, descriptive, specific tasks.
 
 All editor extensions from GitLab, except Neovim, add an icon to your IDE's status bar. For example, in
 Visual Studio:

@@ -1,5 +1,5 @@
-import { GlLoadingIcon, GlKeysetPagination, GlCollapsibleListbox } from '@gitlab/ui';
-import { mountExtended } from 'helpers/vue_test_utils_helper';
+import { GlLoadingIcon, GlKeysetPagination } from '@gitlab/ui';
+import { shallowMount } from '@vue/test-utils';
 import UsersView from '~/organizations/users/components/users_view.vue';
 import UsersTable from '~/vue_shared/components/users_table/users_table.vue';
 import { pageInfoMultiplePages } from 'jest/organizations/mock_data';
@@ -9,7 +9,7 @@ describe('UsersView', () => {
   let wrapper;
 
   const createComponent = (props = {}) => {
-    wrapper = mountExtended(UsersView, {
+    wrapper = shallowMount(UsersView, {
       propsData: {
         loading: false,
         users: MOCK_USERS_FORMATTED,
@@ -64,28 +64,6 @@ describe('UsersView', () => {
       findGlKeysetPagination().vm.$emit('prev');
 
       expect(wrapper.emitted('prev')).toHaveLength(1);
-    });
-  });
-
-  describe('Organization role', () => {
-    beforeEach(() => {
-      createComponent();
-    });
-
-    it('renders listbox with role options', () => {
-      expect(wrapper.findComponent(GlCollapsibleListbox).props()).toMatchObject({
-        items: [
-          {
-            text: 'User',
-            value: 'DEFAULT',
-          },
-          {
-            text: 'Owner',
-            value: 'OWNER',
-          },
-        ],
-        selected: MOCK_USERS_FORMATTED[0].accessLevel.stringValue,
-      });
     });
   });
 });

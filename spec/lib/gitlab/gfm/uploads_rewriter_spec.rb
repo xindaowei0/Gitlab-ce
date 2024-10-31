@@ -19,7 +19,7 @@ RSpec.describe Gitlab::Gfm::UploadsRewriter do
     end
 
     let(:text) do
-      "Text and #{image_uploader.markdown_link} and #{zip_uploader.markdown_link}".freeze
+      "Text and #{image_uploader.markdown_link} and #{zip_uploader.markdown_link}".freeze # rubocop:disable Style/RedundantFreeze
     end
 
     def referenced_files(text, project)
@@ -101,7 +101,7 @@ RSpec.describe Gitlab::Gfm::UploadsRewriter do
     it 'does not rewrite plain links as embedded' do
       embedded_link = image_uploader.markdown_link
       plain_image_link = embedded_link.delete_prefix('!')
-      text = "#{plain_image_link} and #{embedded_link}"
+      text = +"#{plain_image_link} and #{embedded_link}"
 
       moved_text = described_class.new(text, nil, old_project, user).rewrite(new_project)
 
