@@ -10,6 +10,7 @@ module Gitlab
 
     LOG_KEY = Labkit::Context::LOG_KEY
     KNOWN_KEYS = [
+      :organization_id,
       :user,
       :user_id,
       :project,
@@ -137,7 +138,9 @@ module Gitlab
         assign_hash_if_value(hash, :auth_fail_token_id)
         assign_hash_if_value(hash, :http_router_rule_action)
         assign_hash_if_value(hash, :http_router_rule_type)
+        assign_hash_if_value(hash, :bulk_import_entity_id)
 
+        hash[:organization_id] = -> { organization_id } if include_organization?
         hash[:user] = -> { username } if include_user?
         hash[:user_id] = -> { user_id } if include_user?
         hash[:project] = -> { project_path } if include_project?
@@ -146,7 +149,6 @@ module Gitlab
         hash[:pipeline_id] = -> { job&.pipeline_id } if set_values.include?(:job)
         hash[:job_id] = -> { job&.id } if set_values.include?(:job)
         hash[:artifact_size] = -> { artifact&.size } if set_values.include?(:artifact)
-        hash[:bulk_import_entity_id] = -> { bulk_import_entity_id } if set_values.include?(:bulk_import_entity_id)
       end
     end
     # rubocop: enable Metrics/AbcSize
@@ -186,6 +188,11 @@ module Gitlab
       associated_routable&.full_path
     end
 
+    def organization_id
+      associated_entity = namespace || project || job_project || runner_project
+      associated_entity&.organization_id || user_organization&.id
+    end
+
     def username
       associated_user = user || job_user
       associated_user&.username
@@ -219,6 +226,10 @@ module Gitlab
 
     def include_project?
       set_values.include?(:project) || set_values.include?(:runner) || set_values.include?(:job)
+    end
+
+    def include_organization?
+      set_values.include?(:namespace) || include_project? || include_user?
     end
 
     def client
@@ -257,6 +268,14 @@ module Gitlab
     def job_user
       strong_memoize(:job_user) do
         job&.user
+      end
+    end
+
+    def user_organization
+      strong_memoize(:user_organization) do
+        # For Cells 1.0, users can only belong to a single organization.
+        # TODO: Add issue link for a follow up for Cells 1.5.
+        user&.organizations&.first || job_user&.organizations&.first
       end
     end
   end

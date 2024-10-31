@@ -3,6 +3,8 @@
 require 'spec_helper'
 
 RSpec.describe Gitlab::ApplicationContext, feature_category: :shared do
+  using RSpec::Parameterized::TableSyntax
+
   describe '.allowed_job_keys' do
     it 'includes known keys but omits Web-specific keys' do
       expect(described_class.allowed_job_keys).to include(:user, :user_id, :project, :root_namespace, :client_id)
@@ -56,7 +58,7 @@ RSpec.describe Gitlab::ApplicationContext, feature_category: :shared do
   describe '.push' do
     it 'passes the expected context on to labkit' do
       fake_proc = duck_type(:call)
-      expected_context = { user: fake_proc, user_id: fake_proc, client_id: fake_proc }
+      expected_context = { user: fake_proc, user_id: fake_proc, client_id: fake_proc, organization_id: fake_proc }
 
       expect(Labkit::Context).to receive(:push).with(expected_context)
 
@@ -236,6 +238,31 @@ RSpec.describe Gitlab::ApplicationContext, feature_category: :shared do
         context = described_class.new(bulk_import_entity_id: 1)
 
         expect(result(context)).to include(bulk_import_entity_id: 1)
+      end
+    end
+
+    context 'when using entity associated to organizations' do
+      let_it_be(:job_with_user) { create(:ci_build, user: user) }
+      let_it_be(:job_with_project) { create(:ci_build, project: project) }
+      let_it_be(:runner_with_project) { create(:ci_runner, :project, projects: [project]) }
+
+      let_it_be(:organization_user) { user.organization_users.first }
+
+      where(:name, :organization_source, :params) do
+        'Namespace'      | ref(:namespace)         | { namespace: ref(:namespace) }
+        'Project'        | ref(:project)           | { project: ref(:project) }
+        'Job Project'    | ref(:project)           | { job: ref(:job_with_project) }
+        'Runner Project' | ref(:project)           | { runner: ref(:runner_with_project) }
+        'User'           | ref(:organization_user) | { user: ref(:user) }
+        'Job User'       | ref(:organization_user) | { job: ref(:job_with_user) }
+      end
+
+      with_them do
+        it "derives organization id from #{name}" do
+          context = described_class.new(**params)
+
+          expect(result(context)).to include(organization_id: organization_source.organization_id)
+        end
       end
     end
   end
