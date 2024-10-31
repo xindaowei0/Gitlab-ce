@@ -821,7 +821,7 @@ export default {
           </span>
 
           <span class="gl-ml-3">
-            <gl-icon name="information-o" :size="12" class="gl-text-blue-600" />
+            <gl-icon name="information-o" :size="12" variant="info" />
             <gl-sprintf
               :message="
                 s__(
