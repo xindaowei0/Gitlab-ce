@@ -458,7 +458,7 @@ export default {
       />
 
       <gl-disclosure-dropdown-item
-        v-if="canCreateRelatedItem && canUpdate && isEpic"
+        v-if="canCreateRelatedItem && canUpdate"
         :data-testid="$options.newRelatedItemTestId"
         @action="isCreateWorkItemModalVisible = true"
       >
@@ -547,7 +547,8 @@ export default {
     <create-work-item-modal
       :visible="isCreateWorkItemModalVisible"
       :related-item="relatedItemData"
-      :work-item-type-name="$options.WORK_ITEM_TYPE_ENUM_EPIC"
+      :initial-work-item-type-id="workItemTypeId"
+      :show-project-selector="!isEpic"
       hide-button
       @hideModal="isCreateWorkItemModalVisible = false"
     />

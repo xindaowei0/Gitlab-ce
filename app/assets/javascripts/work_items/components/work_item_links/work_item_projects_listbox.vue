@@ -59,6 +59,8 @@ export default {
         };
       },
       update(data) {
+        // eslint-disable-next-line
+        console.log(data.namespace?.projects?.nodes);
         return data.namespace?.projects?.nodes;
       },
       result() {

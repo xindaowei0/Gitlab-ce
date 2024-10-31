@@ -78,6 +78,11 @@ export default {
       validator: (i) => i.id && i.type && i.reference,
       default: null,
     },
+    initialWorkItemTypeId: {
+      type: String,
+      required: false,
+      default: null,
+    },
   },
   data() {
     return {
@@ -181,7 +186,7 @@ export default {
         },
       });
       this.$emit('workItemCreated', workItem);
-      if (this.workItemTypes && this.workItemTypes[0]) {
+      if (this.workItemTypes && this.workItemTypes[0] && this.workItemTypeName) {
         setNewWorkItemCache(
           this.fullPath,
           this.workItemTypes[0]?.widgetDefinitions,
@@ -266,6 +271,7 @@ export default {
         :title="title"
         :work-item-type-name="workItemTypeName"
         :related-item="relatedItem"
+        :initial-work-item-type-id="initialWorkItemTypeId"
         @cancel="hideModal"
         @workItemCreated="handleCreated"
       />

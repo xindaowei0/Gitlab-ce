@@ -47,6 +47,10 @@ import WorkItemLabels from './work_item_labels.vue';
 import WorkItemLoading from './work_item_loading.vue';
 import WorkItemCrmContacts from './work_item_crm_contacts.vue';
 
+const findWorkItemType = (workItemTypes, type) => {
+  return workItemTypes.find((workItemType) => workItemType.name === type);
+};
+
 export default {
   components: {
     GlButton,
@@ -112,6 +116,11 @@ export default {
       validator: (i) => i.id && i.type && i.reference,
       default: null,
     },
+    initialWorkItemTypeId: {
+      type: String,
+      required: false,
+      default: null,
+    },
   },
   data() {
     return {
@@ -120,8 +129,8 @@ export default {
       isRelatedToItem: true,
       error: null,
       workItemTypes: [],
-      selectedProjectFullPath: null,
-      selectedWorkItemTypeId: null,
+      selectedProjectFullPath: this.fullPath || null,
+      selectedWorkItemTypeId: this.initialWorkItemTypeId || null,
       loading: false,
       showWorkItemTypeSelect: false,
     };
@@ -167,7 +176,9 @@ export default {
           return;
         }
         if (this.workItemTypes?.length === 1) {
-          const workItemType = this.workItemTypes[0];
+          const workItemType = this.initialWorkItemType
+            ? findWorkItemType(this.workItemTypes, this.initialWorkItemType)
+            : this.workItemTypes[0];
           await setNewWorkItemCache(
             this.fullPath,
             workItemType?.widgetDefinitions,
