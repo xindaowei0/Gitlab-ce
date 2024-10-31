@@ -39,9 +39,14 @@ Prerequisites:
 1. Expand **Visibility and access controls**.
 1. For **Default project creation protection**, select the desired roles:
    - No one.
+   - Administrators.
    - Maintainers.
    - Developers and Maintainers.
 1. Select **Save changes**.
+
+NOTE:
+If **Administrators** is selected and [admin mode is enabled](sign_in_restrictions.md#enable-admin-mode-for-your-instance)
+the admin needs to enter admin mode to create new projects.
 
 ## Restrict project deletion to administrators
 
