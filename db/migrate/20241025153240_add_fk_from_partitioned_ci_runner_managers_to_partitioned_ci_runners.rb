@@ -15,19 +15,7 @@ class AddFkFromPartitionedCiRunnerManagersToPartitionedCiRunners < Gitlab::Datab
   FK_NAME = :fk_rails_3f92913d27
 
   def up
-    Gitlab::Database::PostgresPartitionedTable.each_partition(SOURCE_TABLE_NAME) do |partition|
-      add_partitioned_foreign_key(partition)
-    end
-
-    add_concurrent_foreign_key(SOURCE_TABLE_NAME, TARGET_TABLE_NAME,
-      name: FK_NAME,
-      column: COLUMN,
-      target_column: TARGET_COLUMN,
-      validate: true,
-      on_update: :cascade,
-      on_delete: :cascade,
-      reverse_lock_order: true,
-      allow_partitioned: true)
+    # no-op
   end
 
   def down
@@ -51,17 +39,5 @@ class AddFkFromPartitionedCiRunnerManagersToPartitionedCiRunners < Gitlab::Datab
   def partitioned_target_table_name(source)
     runner_type = source.match(/(.+?_type).+/)[1]
     "#{runner_type}_#{TARGET_TABLE_NAME}"
-  end
-
-  def add_partitioned_foreign_key(partition)
-    source = partition.to_s
-    add_concurrent_foreign_key(source, partitioned_target_table_name(source),
-      name: FK_NAME,
-      column: COLUMN,
-      target_column: TARGET_COLUMN,
-      validate: true,
-      on_update: :cascade,
-      on_delete: :cascade,
-      reverse_lock_order: true)
   end
 end
