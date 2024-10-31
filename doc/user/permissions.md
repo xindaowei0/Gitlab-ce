@@ -221,6 +221,7 @@ Project permissions for [issues](project/issues/index.md):
 | Update metadata on issues                                             |       |    ✓     |     ✓     |     ✓      |   ✓   | Metadata includes labels, assignees, milestones, epics, weight, confidentiality, time tracking, and more.<br /><br />Guest users can only set metadata when creating an issue. They cannot change the metadata on existing issues. |
 | Close / reopen issues                                                 |       |    ✓     |     ✓     |     ✓      |   ✓   | Authors and assignees can close and reopen issues even if they don't have the Reporter role. |
 | Manage [design management](project/issues/design_management.md) files |       |    ✓     |     ✓     |     ✓      |   ✓   |       |
+| View email addresses of [external participants](project/service_desk/external_participants.md) |       |    ✓     |     ✓     |     ✓      |   ✓   | Email addresses of external participants are obfuscated for Guest users and non-members. |
 | Manage [issue boards](project/issue_board.md)                         |       |    ✓     |     ✓     |     ✓      |   ✓   |       |
 | Manage [milestones](project/milestones/index.md)                      |       |    ✓     |     ✓     |     ✓      |   ✓   |       |
 | Archive or reopen [requirements](project/requirements/index.md)       |       |    ✓     |     ✓     |     ✓      |   ✓   | Authors and assignees can archive and re-open even if they don't have the Reporter role. |
@@ -587,7 +588,7 @@ DETAILS:
 
 Users with the Minimal Access role do not:
 
-- Automatically have access to projects and subgroups in that root group.
+- Automatically have access to projects and subgroups in that top-level group.
 - Count as licensed seats on self-managed Ultimate subscriptions or any GitLab.com subscriptions, provided the user has no other role anywhere in the instance or in the GitLab.com namespace.
 
 Owners must explicitly add these users to the specific subgroups and
@@ -595,7 +596,7 @@ projects.
 
 You can use the Minimal Access role with [SAML SSO for GitLab.com groups](group/saml_sso/index.md)
 to control access to groups and projects in the group hierarchy. You can set the default role to
-Minimal Access for members automatically added to the root group through SSO.
+Minimal Access for members automatically added to the top-level group through SSO.
 
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings > SAML SSO**.
