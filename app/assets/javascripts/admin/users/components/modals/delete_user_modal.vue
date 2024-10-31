@@ -2,6 +2,8 @@
 import { GlModal, GlButton, GlFormInput, GlSprintf } from '@gitlab/ui';
 import { s__, sprintf } from '~/locale';
 import UserDeletionObstaclesList from '~/vue_shared/components/user_deletion_obstacles/user_deletion_obstacles_list.vue';
+import OrganizationsSoloOwnedMessage from '~/organizations/shared/components/solo_owned_message.vue';
+import { SOLO_OWNED_ORGANIZATIONS_EMPTY } from '~/admin/users/constants';
 import AssociationsList from '../associations/associations_list.vue';
 import eventHub, { EVENT_OPEN_DELETE_USER_MODAL } from './delete_user_modal_event_hub';
 
@@ -13,6 +15,7 @@ export default {
     GlSprintf,
     UserDeletionObstaclesList,
     AssociationsList,
+    OrganizationsSoloOwnedMessage,
   },
   props: {
     csrfToken: {
@@ -28,6 +31,7 @@ export default {
       deletePath: '',
       userDeletionObstacles: [],
       associationsCount: {},
+      organizations: SOLO_OWNED_ORGANIZATIONS_EMPTY,
       i18n: {
         title: '',
         primaryButtonLabel: '',
@@ -48,6 +52,9 @@ export default {
     secondaryButtonLabel() {
       return s__('AdminUsers|Block user');
     },
+    showOrganizationsSoloOwnedMessage() {
+      return (this.organizations?.count || 0) > 0;
+    },
   },
   mounted() {
     eventHub.$on(EVENT_OPEN_DELETE_USER_MODAL, this.onOpenEvent);
@@ -62,6 +69,7 @@ export default {
       deletePath,
       userDeletionObstacles,
       associationsCount = {},
+      organizations = SOLO_OWNED_ORGANIZATIONS_EMPTY,
       i18n,
     }) {
       this.username = username;
@@ -69,6 +77,7 @@ export default {
       this.deletePath = deletePath;
       this.userDeletionObstacles = userDeletionObstacles;
       this.associationsCount = associationsCount;
+      this.organizations = organizations;
       this.i18n = i18n;
       this.openModal();
     },
@@ -94,60 +103,67 @@ export default {
 </script>
 <template>
   <gl-modal ref="modal" modal-id="delete-user-modal" :title="modalTitle" kind="danger">
-    <p>
-      <gl-sprintf :message="i18n.messageBody">
-        <template #username>
-          <strong data-testid="message-username">{{ trimmedUsername }}</strong>
-        </template>
-        <template #strong="{ content }">
-          <strong>{{ content }}</strong>
-        </template>
-      </gl-sprintf>
-    </p>
-
-    <user-deletion-obstacles-list
-      v-if="userDeletionObstacles.length"
-      :obstacles="userDeletionObstacles"
-      :user-name="trimmedUsername"
+    <organizations-solo-owned-message
+      v-if="showOrganizationsSoloOwnedMessage"
+      :organizations="organizations"
     />
+    <template v-else>
+      <p>
+        <gl-sprintf :message="i18n.messageBody">
+          <template #username>
+            <strong data-testid="message-username">{{ trimmedUsername }}</strong>
+          </template>
+          <template #strong="{ content }">
+            <strong>{{ content }}</strong>
+          </template>
+        </gl-sprintf>
+      </p>
 
-    <associations-list :associations-count="associationsCount" />
-
-    <p>
-      <gl-sprintf :message="s__('AdminUsers|To confirm, type %{username}.')">
-        <template #username>
-          <code data-testid="confirm-username" class="gl-whitespace-pre-wrap">{{
-            trimmedUsername
-          }}</code>
-        </template>
-      </gl-sprintf>
-    </p>
-
-    <form ref="form" :action="deletePath" method="post" @submit.prevent>
-      <input ref="method" type="hidden" name="_method" value="delete" />
-      <input :value="csrfToken" type="hidden" name="authenticity_token" />
-      <gl-form-input
-        v-model="enteredUsername"
-        autofocus
-        type="text"
-        name="username"
-        autocomplete="off"
+      <user-deletion-obstacles-list
+        v-if="userDeletionObstacles.length"
+        :obstacles="userDeletionObstacles"
+        :user-name="trimmedUsername"
       />
-    </form>
 
+      <associations-list :associations-count="associationsCount" />
+
+      <p>
+        <gl-sprintf :message="s__('AdminUsers|To confirm, type %{username}.')">
+          <template #username>
+            <code data-testid="confirm-username" class="gl-whitespace-pre-wrap">{{
+              trimmedUsername
+            }}</code>
+          </template>
+        </gl-sprintf>
+      </p>
+
+      <form ref="form" :action="deletePath" method="post" @submit.prevent>
+        <input ref="method" type="hidden" name="_method" value="delete" />
+        <input :value="csrfToken" type="hidden" name="authenticity_token" />
+        <gl-form-input
+          v-model="enteredUsername"
+          autofocus
+          type="text"
+          name="username"
+          autocomplete="off"
+        />
+      </form>
+    </template>
     <template #modal-footer>
-      <gl-button @click="onCancel">{{ __('Cancel') }}</gl-button>
-      <gl-button
-        :disabled="!canSubmit"
-        category="secondary"
-        variant="danger"
-        @click="onSecondaryAction"
-      >
-        {{ secondaryButtonLabel }}
-      </gl-button>
-      <gl-button :disabled="!canSubmit" category="primary" variant="danger" @click="onSubmit">{{
-        i18n.primaryButtonLabel
-      }}</gl-button>
+      <gl-button data-testid="cancel-button" @click="onCancel">{{ __('Cancel') }}</gl-button>
+      <template v-if="!showOrganizationsSoloOwnedMessage">
+        <gl-button
+          :disabled="!canSubmit"
+          category="secondary"
+          variant="danger"
+          @click="onSecondaryAction"
+        >
+          {{ secondaryButtonLabel }}
+        </gl-button>
+        <gl-button :disabled="!canSubmit" category="primary" variant="danger" @click="onSubmit">{{
+          i18n.primaryButtonLabel
+        }}</gl-button>
+      </template>
     </template>
   </gl-modal>
 </template>
