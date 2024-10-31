@@ -101,6 +101,33 @@ module CascadingProjectSettingAttribute
 
   private
 
+  def duo_features_enabled_changeable?
+    return unless cascading_attribute_changed?(:duo_features_enabled)
+
+    if locked_by_ancestor?(:duo_features_enabled) &&
+        !project_setting_in_db?(:duo_features_enabled) && !parent_setting_allows?(:duo_features_enabled)
+      # Special case: parent setting enforces 'false' but project setting is NULL.
+      # Allow other changes to proceed by skipping the Duo setting validation.
+      return
+    end
+
+    # If it's explicitly locked, proceed with the normal validation.
+    return unless cascading_attribute_locked?(:duo_features_enabled)
+
+    errors.add(:duo_features_enabled, s_('CascadingSettings|cannot be changed because it is locked by an ancestor'))
+  end
+
+  def project_setting_in_db?(attribute)
+    self[attribute].present? # Check if project setting is set in database.
+  end
+
+  def parent_setting_allows?(attribute)
+    ancestor = locked_ancestor(attribute)
+
+    # Use to_bool to handle 'default_off' as allowing an override
+    to_bool(ancestor[attribute]) if ancestor
+  end
+
   def locked_value(attribute)
     return application_setting_value(attribute) if locked_by_application_setting?(attribute)
 
