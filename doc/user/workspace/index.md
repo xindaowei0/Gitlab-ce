@@ -197,6 +197,11 @@ For more information, see [GitLab Workflow extension for VS Code](https://gitlab
 DETAILS:
 **Status:** Beta
 
+TODO: UPDATE THESE DOCS:
+
+- Requires both `vscode_web_ide` and `web_ide_extensions_marketplace` feature flags
+- Link to
+
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/438491) as a [beta](../../policy/experiment-beta-support.md#beta) in GitLab 16.9 [with a flag](../../administration/feature_flags.md) named `allow_extensions_marketplace_in_workspace`. Disabled by default.
 
 FLAG:
