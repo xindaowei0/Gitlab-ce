@@ -10,6 +10,7 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
   include Onboarding::Redirectable
   include InternalRedirect
   include SafeFormatHelper
+  include SynchronizeBroadcastMessageDismissals
 
   ACTIVE_SINCE_KEY = 'active_since'
 
@@ -155,6 +156,7 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
 
       current_auth_user = build_auth_user(auth_module::User)
       set_remember_me(current_user, current_auth_user)
+      synchronize_broadcast_message_dismissals
 
       store_idp_two_factor_status(current_auth_user.bypass_two_factor?)
 
@@ -224,6 +226,7 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
 
       set_remember_me(@user, auth_user)
       set_session_active_since(oauth['provider']) if ::AuthHelper.saml_providers.include?(oauth['provider'].to_sym)
+      synchronize_broadcast_message_dismissals unless new_user
 
       if @user.two_factor_enabled? && !auth_user.bypass_two_factor?
         prompt_for_two_factor(@user)
