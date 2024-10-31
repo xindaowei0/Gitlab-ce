@@ -180,6 +180,12 @@ RSpec.describe GitlabUploader, feature_category: :shared do
     it { is_expected.to eq(%w[Running gitlab-runner]) }
   end
 
+  describe '#check_remote_file_existence_during_upload' do
+    subject { uploader.check_remote_file_existence_during_upload }
+
+    it { is_expected.to be(true) }
+  end
+
   describe '.version' do
     subject { uploader_class.version }
 

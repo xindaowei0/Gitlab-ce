@@ -156,6 +156,10 @@ class GitlabUploader < CarrierWave::Uploader::Base
     end
   end
 
+  def check_remote_file_existence_during_upload
+    true
+  end
+
   private
 
   # Designed to be overridden by child uploaders that have a dynamic path

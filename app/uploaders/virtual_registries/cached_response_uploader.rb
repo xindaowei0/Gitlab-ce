@@ -3,6 +3,7 @@
 module VirtualRegistries
   class CachedResponseUploader < GitlabUploader
     include ObjectStorage::Concern
+    extend ::Gitlab::Utils::Override
 
     storage_location :dependency_proxy
 
@@ -14,6 +15,11 @@ module VirtualRegistries
 
     def store_dir
       dynamic_segment
+    end
+
+    override :check_remote_file_existence_during_upload
+    def check_remote_file_existence_during_upload
+      false
     end
 
     private
