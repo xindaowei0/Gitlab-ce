@@ -1898,15 +1898,14 @@ export const workItemEpic = {
   namespace: {
     __typename: 'Project',
     id: '1',
-    fullPath: 'gitlab-org/gitlab-test',
+    fullPath: 'test-project-path',
     name: 'Project name',
   },
   createdAt: '2022-08-03T12:41:54Z',
   closedAt: null,
-  webUrl: 'http://127.0.0.1:3000/groups/gitlab-org/gitlab-test/-/work_items/4',
+  webUrl: '/gitlab-org/gitlab-test/-/work_items/4',
   widgets: [
     workItemObjectiveMetadataWidgets.ASSIGNEES,
-    workItemObjectiveMetadataWidgets.LINKED_ITEMS,
     {
       type: 'HIERARCHY',
       hasChildren: false,
@@ -5453,6 +5452,39 @@ export const mockUploadErrorDesignMutationResponse = {
   ],
   data: {
     designManagementUpload: null,
+  },
+};
+
+export const namespaceWorkItemTypesQueryResponse = {
+  data: {
+    workspace: {
+      id: 'gid://gitlab/Namespaces/1',
+      workItemTypes: {
+        nodes: [
+          {
+            __typename: 'WorkItemType',
+            id: 'gid://gitlab/WorkItems::Type/1',
+            name: 'Issue',
+            widgetDefinitions: [
+              {
+                type: 'HIERARCHY',
+                allowedChildTypes: {
+                  nodes: [
+                    {
+                      id: 'gid://gitlab/WorkItems::Type/5',
+                      name: 'Task',
+                      __typename: 'WorkItemType',
+                    },
+                  ],
+                  __typename: 'WorkItemTypeConnection',
+                },
+                __typename: 'WorkItemWidgetDefinitionHierarchy',
+              },
+            ],
+          },
+        ],
+      },
+    },
   },
 };
 

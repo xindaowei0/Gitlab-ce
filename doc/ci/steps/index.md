@@ -9,7 +9,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
-**Status:** Experiment
+**Status:** Experimental
 
 Steps are reusable units of a job that when composed together replace the `script` used in a GitLab CI/CD job.
 While you are not required to use steps, the reusability, composability, testability, and independence
@@ -18,9 +18,8 @@ of steps make it easier to understand and maintain CI/CD pipeline.
 To get started, you can try the [Set up steps tutorial](../../tutorials/setup_steps/index.md).
 To start creating your own steps, see [Creating your own step](#create-your-own-step).
 
-This experimental feature is still in active development and might have breaking
-changes at any time. Review the [changelog](https://gitlab.com/gitlab-org/step-runner/-/blob/main/CHANGELOG.md)
-for full details on any breaking changes.
+Follow the team's progress building steps at the epic, [CI Steps: Composability in GitLab CI/CD](https://gitlab.com/groups/gitlab-org/-/epics/11535).
+To report a bug, create an issue in the [step-runner](https://gitlab.com/gitlab-org/step-runner/-/issues) project.
 
 CI/CD steps are different than [CI/CD components](../components/index.md). Components
 are reusable single pipeline configuration units. They are included in a pipeline when it is created,
@@ -82,7 +81,7 @@ Configure a GitLab CI/CD job to use CI Steps with the `run` keyword. You cannot 
 The `run` keyword accepts a list of steps to run. Steps are run one at a time in the order they are defined in the list.
 Each list item has a `name` and either `step`, `script`, or `action`.
 
-Name must consist only of alphanumeric characters and underscores, and must not start with a number.
+Name must consist only of alpha-numeric characters and underscores, and must not start with a number.
 
 ### Run a step
 
@@ -296,11 +295,11 @@ The specification defines inputs and outputs that the step receives and returns.
 
 #### Specify inputs
 
-Input names can only use alphanumeric characters and underscores, and must not start with a number.
+Input names can only use alpha-numeric characters and underscores, and must not start with a number.
 Inputs must have a type, and they can optionally specify a default value. An input with no default value
 is a required input, it must be specified when using the step.
 
-Inputs must be one of the following types.
+Inputs must be one of the following types. The default input type is `string`.
 
 | Type      | Example                 | Description |
 |:----------|:------------------------|:------------|
@@ -333,17 +332,18 @@ run:
 
 #### Specify outputs
 
-Similar to inputs, output names can only use alphanumeric characters and underscores,
+Similar to inputs, output names can only use alpha-numeric characters and underscores,
 and must not start with a number. Outputs must have a type, and they can optionally specify a default value.
 The default value is returned when the step doesn't return the output.
 
-Outputs must be one of the following types.
+Outputs must be one of the following types. The default input type is `raw_string`.
 
 | Type         | Example                 | Description |
 |:-------------|:------------------------|:------------|
 | `array`      | `["a","b"]`             | A list of un-typed items. |
 | `boolean`    | `true`                  | True or false. |
 | `number`     | `56.77`                 | 64 bit float. |
+| `raw_string` | `brown cow`             | Text written without enclosing double-quotes. |
 | `string`     | `"brown cow"`           | Text.       |
 | `struct`     | `{"k1":"v1","k2":"v2"}` | Structured content. |
 
@@ -409,7 +409,7 @@ Steps can:
 #### Set environment variables
 
 Set environment variables by using the `env` keyword. Environment variable names can only use
-alphanumeric characters and underscores, and must not start with a number.
+alpha-numeric characters and underscores, and must not start with a number.
 
 Environment variables are made available either to the executable command or to all of the steps
 if running a sequence of steps. For example:
@@ -494,9 +494,9 @@ exec:
 A step declares it runs a sequence of steps using the `steps` keyword. Steps run one at a time
 in the order they are defined in the list. This syntax is the same as the `run` keyword.
 
-Steps must have a name consisting only of alphanumeric characters and underscores, and must not start with a number.
+Steps must have a name consisting only of alpha-numeric characters and underscores, and must not start with a number.
 
-For example, this step installs Go, then runs a second step that expects Go to already
+For example, thisg step installs Go, then runs a second step that expects Go to already
 have been installed:
 
 ```yaml

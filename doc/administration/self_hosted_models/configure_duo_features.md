@@ -14,7 +14,7 @@ DETAILS:
 
 > - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/12972) in GitLab 17.1 [with a flag](../../administration/feature_flags.md) named `ai_custom_model`. Disabled by default.
 > - [Enabled on self-managed](https://gitlab.com/groups/gitlab-org/-/epics/15176) in GitLab 17.6.
-> - Changed to require GitLab Duo add-on in GitLab 17.6 and later.
+> - GitLab Duo add-on required in GitLab 17.6 and later.
 
 To configure your GitLab instance to access the available self-hosted models in your infrastructure:
 
@@ -108,7 +108,7 @@ Configure the GitLab Duo feature to send queries to the configured self-hosted m
    - Choose the self-hosted model you want to use, for example, `Mistral`.
 1. Select **Save Changes**.
 
-### Configure the features to use GitLab AI vendor models
+### Configure the features to use GitLab AI Vendor models
 
 You can choose a GitLab AI vendor to be the GitLab Duo feature's model provider. The
 feature then uses the GitLab-hosted model through the GitLab Cloud Connector:

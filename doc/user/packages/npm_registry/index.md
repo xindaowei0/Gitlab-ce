@@ -52,13 +52,13 @@ If you're installing:
 - From an instance:
 
   ```shell
-  //your_domain_name/api/v4/packages/npm/:_authToken="${NPM_TOKEN}"
+  //your_domain_name/api/v4/projects/your_project_id/packages/npm/:_authToken="${NPM_TOKEN}"
   ```
 
 - From a group:
 
   ```shell
-  //your_domain_name/api/v4/groups/your_group_id/-/packages/npm/:_authToken="${NPM_TOKEN}"
+  //your_domain_name/api/v4/projects/your_project_id/packages/npm/:_authToken="${NPM_TOKEN}"
   ```
 
 - From a project:
@@ -305,8 +305,7 @@ such as `80` for a URL starting with `http` or `443` for a URL starting with `ht
 In the GitLab project containing your `package.json`, edit or create a `.gitlab-ci.yml` file. For example:
 
 ```yaml
-default:
-  image: node:latest
+image: node:latest
 
 stages:
   - deploy

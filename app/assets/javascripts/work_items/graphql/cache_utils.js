@@ -297,7 +297,6 @@ export const setNewWorkItemCache = async (
   widgetDefinitions,
   workItemType,
   workItemTypeId,
-  workItemTypeIconName,
   // eslint-disable-next-line max-params
 ) => {
   const workItemAttributesWrapperOrder = [
@@ -587,7 +586,7 @@ export const setNewWorkItemCache = async (
               workItemType: {
                 id: workItemTypeId || 'mock-work-item-type-id',
                 name: workItemTitleCase,
-                iconName: workItemTypeIconName,
+                iconName: 'issue-type-epic',
                 __typename: 'WorkItemType',
               },
               userPermissions: {
