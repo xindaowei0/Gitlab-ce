@@ -3,19 +3,12 @@ import { GlButton, GlFormCheckbox, GlIcon, GlTooltipDirective } from '@gitlab/ui
 import { helpPagePath } from '~/helpers/help_page_helper';
 import { s__, __ } from '~/locale';
 import { capitalizeFirstCharacter } from '~/lib/utils/text_utility';
-import {
-  STATE_OPEN,
-  WORK_ITEM_TYPE_VALUE_TASK,
-  WIDGET_TYPE_EMAIL_PARTICIPANTS,
-  i18n,
-} from '~/work_items/constants';
+import { STATE_OPEN, WORK_ITEM_TYPE_VALUE_TASK } from '~/work_items/constants';
 import { getDraft, clearDraft, updateDraft } from '~/lib/utils/autosave';
-import { findWidget } from '~/issues/list/utils';
 import { confirmAction } from '~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal';
 import MarkdownEditor from '~/vue_shared/components/markdown/markdown_editor.vue';
 import WorkItemStateToggle from '~/work_items/components/work_item_state_toggle.vue';
 import CommentFieldLayout from '~/notes/components/comment_field_layout.vue';
-import workItemEmailParticipantsByIidQuery from '../../graphql/notes/work_item_email_participants_by_iid.query.graphql';
 
 const DOCS_WORK_ITEM_LOCKED_TASKS_PATH = helpPagePath('user/tasks.html', {
   anchor: 'lock-discussion',
@@ -148,11 +141,6 @@ export default {
       required: false,
       default: false,
     },
-    hasEmailParticipantsWidget: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     return {
@@ -160,7 +148,6 @@ export default {
       updateInProgress: false,
       isNoteInternal: false,
       toggleResolveChecked: this.isDiscussionResolved,
-      emailParticipants: [],
     };
   },
   computed: {
@@ -190,7 +177,6 @@ export default {
       return {
         confidential: this.isWorkItemConfidential,
         discussion_locked: this.isDiscussionLocked,
-        issue_email_participants: this.emailParticipants,
         ...this.docsLinks,
       };
     },
@@ -202,30 +188,6 @@ export default {
     },
     resolveCheckboxLabel() {
       return this.isDiscussionResolved ? __('Unresolve thread') : __('Resolve thread');
-    },
-  },
-  apollo: {
-    emailParticipants: {
-      query: workItemEmailParticipantsByIidQuery,
-      variables() {
-        return {
-          fullPath: this.fullPath,
-          iid: this.workItemIid,
-        };
-      },
-      skip() {
-        // Don't request email participants if the widget is not available
-        return !this.workItemIid || !this.hasEmailParticipantsWidget;
-      },
-      error() {
-        this.$emit('error', i18n.fetchError);
-      },
-      update(data) {
-        return (
-          findWidget(WIDGET_TYPE_EMAIL_PARTICIPANTS, data?.workspace?.workItem)?.emailParticipants
-            ?.nodes || []
-        );
-      },
     },
   },
   methods: {

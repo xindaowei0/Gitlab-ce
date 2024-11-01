@@ -25,7 +25,9 @@ module EmailsHelper
     return unless url
 
     %w[merge_requests issues work_items commit].each do |action|
-      return "View #{action.humanize.singularize}" if url.split("/").include?(action)
+      if url.split("/").include?(action)
+        return "View #{action.humanize.singularize}"
+      end
     end
 
     nil
@@ -153,7 +155,9 @@ module EmailsHelper
 
     max_domain_length = list_id_max_length - Gitlab.config.gitlab.host.length - project.id.to_s.length - 2
 
-    return "#{project.id}...#{Gitlab.config.gitlab.host}" if max_domain_length < 3
+    if max_domain_length < 3
+      return "#{project.id}...#{Gitlab.config.gitlab.host}"
+    end
 
     if project_path_as_domain.length > max_domain_length
       project_path_as_domain = project_path_as_domain.slice(0, max_domain_length)
