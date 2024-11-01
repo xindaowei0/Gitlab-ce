@@ -28,6 +28,9 @@ query getOrganizationUsers(
         accessLevel {
           stringValue
         }
+        userPermissions {
+          adminOrganization
+        }
       }
       pageInfo {
         ...PageInfo

@@ -2,6 +2,7 @@ import { mountMarkdownEditor } from 'ee_else_ce/vue_shared/components/markdown/m
 
 import { createAlert } from '~/alert';
 import axios from '~/lib/utils/axios_utils';
+import { parseBoolean } from '~/lib/utils/common_utils';
 import { __ } from '~/locale';
 import { GitLabDropdown } from '~/deprecated_jquery_dropdown/gl_dropdown';
 
@@ -74,5 +75,18 @@ initMergeRequest();
 initFormUpdate();
 initCheckFormState();
 initTargetBranchSelector();
+
+const { projectId, targetBranch, sourceBranch, canSummarize } =
+  document.querySelector('.js-markdown-editor').dataset;
 // eslint-disable-next-line no-new
-new IssuableTemplateSelectors({ warnTemplateOverride: true, editor: mountMarkdownEditor() });
+new IssuableTemplateSelectors({
+  warnTemplateOverride: true,
+  editor: mountMarkdownEditor({
+    provide: {
+      projectId,
+      targetBranch,
+      sourceBranch,
+      canSummarizeChanges: parseBoolean(canSummarize ?? false),
+    },
+  }),
+});

@@ -238,7 +238,7 @@ export default {
       return this.gitpodText || __('Gitpod');
     },
     computedShowGitpodButton() {
-      return this.showGitpodButton && this.gitpodEnabled && this.gitpodUrl;
+      return this.showGitpodButton && this.gitpodEnabled;
     },
     pipelineEditorAction() {
       if (!this.showPipelineEditorButton) {
