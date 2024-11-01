@@ -6,10 +6,13 @@ import eventHub, {
   EVENT_OPEN_DELETE_USER_MODAL,
 } from '~/admin/users/components/modals/delete_user_modal_event_hub';
 import { associationsCount } from '~/api/user_api';
+import { getSoloOwnedOrganizations } from '~/admin/users/utils';
+import { SOLO_OWNED_ORGANIZATIONS_EMPTY } from '~/admin/users/constants';
 import {
   paths,
   associationsCount as associationsCountData,
   userDeletionObstacles,
+  soloOwnedOrganizations,
 } from '../../mock_data';
 
 jest.mock('~/admin/users/components/modals/delete_user_modal_event_hub', () => ({
@@ -22,6 +25,10 @@ jest.mock('~/admin/users/components/modals/delete_user_modal_event_hub', () => (
 
 jest.mock('~/api/user_api', () => ({
   associationsCount: jest.fn(),
+}));
+
+jest.mock('~/admin/users/utils', () => ({
+  getSoloOwnedOrganizations: jest.fn(),
 }));
 
 describe('DeleteWithContributions', () => {
@@ -41,7 +48,7 @@ describe('DeleteWithContributions', () => {
   describe('when action is clicked', () => {
     describe('when API request is loading', () => {
       beforeEach(() => {
-        associationsCount.mockReturnValueOnce(new Promise(() => {}));
+        getSoloOwnedOrganizations.mockReturnValueOnce(new Promise(() => {}));
 
         createComponent();
       });
@@ -57,24 +64,23 @@ describe('DeleteWithContributions', () => {
       });
     });
 
-    describe('when API request is successful', () => {
+    describe('when solo organizations API call returns results', () => {
       beforeEach(() => {
-        associationsCount.mockResolvedValueOnce({
-          data: associationsCountData,
-        });
+        getSoloOwnedOrganizations.mockResolvedValueOnce(soloOwnedOrganizations);
 
         createComponent();
       });
 
-      it('emits event with association counts', async () => {
+      it('emits event with organizations and no association counts', async () => {
         await wrapper.find('button').trigger('click');
         await waitForPromises();
 
-        expect(associationsCount).toHaveBeenCalledWith(defaultPropsData.userId);
+        expect(associationsCount).not.toHaveBeenCalledWith();
         expect(eventHub.$emit).toHaveBeenCalledWith(
           EVENT_OPEN_DELETE_USER_MODAL,
           expect.objectContaining({
-            associationsCount: associationsCountData,
+            associationsCount: undefined,
+            organizations: soloOwnedOrganizations,
             username: defaultPropsData.username,
             blockPath: paths.block,
             deletePath: paths.deleteWithContributions,
@@ -84,9 +90,65 @@ describe('DeleteWithContributions', () => {
       });
     });
 
-    describe('when API request is not successful', () => {
+    describe('when solo owned organizations API call returns no results', () => {
       beforeEach(() => {
-        associationsCount.mockRejectedValueOnce();
+        getSoloOwnedOrganizations.mockResolvedValueOnce(SOLO_OWNED_ORGANIZATIONS_EMPTY);
+        associationsCount.mockResolvedValueOnce({
+          data: associationsCountData,
+        });
+
+        createComponent();
+      });
+
+      it('makes association count API call and emits event with association counts', async () => {
+        await wrapper.find('button').trigger('click');
+        await waitForPromises();
+
+        expect(associationsCount).toHaveBeenCalledWith(defaultPropsData.userId);
+        expect(eventHub.$emit).toHaveBeenCalledWith(
+          EVENT_OPEN_DELETE_USER_MODAL,
+          expect.objectContaining({
+            associationsCount: associationsCountData,
+            organizations: SOLO_OWNED_ORGANIZATIONS_EMPTY,
+            username: defaultPropsData.username,
+            blockPath: paths.block,
+            deletePath: paths.deleteWithContributions,
+            userDeletionObstacles,
+          }),
+        );
+      });
+    });
+
+    describe('when solo owned organizations API call is not successful', () => {
+      beforeEach(() => {
+        getSoloOwnedOrganizations.mockRejectedValueOnce(new Error());
+
+        createComponent();
+      });
+
+      it('emits event with empty organizations', async () => {
+        await wrapper.find('button').trigger('click');
+        await waitForPromises();
+
+        expect(associationsCount).not.toHaveBeenCalledWith();
+        expect(eventHub.$emit).toHaveBeenCalledWith(
+          EVENT_OPEN_DELETE_USER_MODAL,
+          expect.objectContaining({
+            associationsCount: undefined,
+            organizations: SOLO_OWNED_ORGANIZATIONS_EMPTY,
+            username: defaultPropsData.username,
+            blockPath: paths.block,
+            deletePath: paths.deleteWithContributions,
+            userDeletionObstacles,
+          }),
+        );
+      });
+    });
+
+    describe('when association count API call is not successful', () => {
+      beforeEach(() => {
+        getSoloOwnedOrganizations.mockResolvedValueOnce(SOLO_OWNED_ORGANIZATIONS_EMPTY);
+        associationsCount.mockRejectedValueOnce(new Error());
 
         createComponent();
       });

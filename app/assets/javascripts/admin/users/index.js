@@ -12,8 +12,10 @@ import UserActions from './components/user_actions.vue';
 Vue.use(Translate);
 Vue.use(VueApollo);
 
+export const apolloClient = createDefaultClient();
+
 const apolloProvider = new VueApollo({
-  defaultClient: createDefaultClient(),
+  defaultClient: apolloClient,
 });
 
 // eslint-disable-next-line max-params
