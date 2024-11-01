@@ -85,6 +85,7 @@ export default {
       variant="default"
       class="js-blob-viewer-switch-btn"
       data-viewer="simple"
+      data-testid="simple-blob-viewer-button"
       @click="switchToViewer($options.SIMPLE_BLOB_VIEWER)"
     />
     <gl-button
@@ -98,6 +99,7 @@ export default {
       variant="default"
       class="js-blob-viewer-switch-btn"
       data-viewer="rich"
+      data-testid="rich-blob-viewer-button"
       @click="switchToViewer($options.RICH_BLOB_VIEWER)"
     />
     <gl-button
