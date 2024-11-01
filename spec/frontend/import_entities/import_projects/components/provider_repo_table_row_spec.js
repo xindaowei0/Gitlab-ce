@@ -14,18 +14,21 @@ describe('ProviderRepoTableRow', () => {
   const fetchImport = jest.fn();
   const cancelImport = jest.fn();
   const setImportTarget = jest.fn();
-  const fakeImportTarget = {
+  const groupImportTarget = {
     targetNamespace: 'target',
     newName: 'newName',
   };
 
   const userNamespace = 'root';
+  const userImportTarget = {
+    targetNamespace: userNamespace,
+  };
 
-  function initStore(initialState) {
+  function initStore({ user = false } = {}) {
     const store = new Vuex.Store({
-      state: initialState,
+      state: {},
       getters: {
-        getImportTarget: () => () => fakeImportTarget,
+        getImportTarget: () => () => (user ? userImportTarget : groupImportTarget),
       },
       actions: { fetchImport, cancelImport, setImportTarget },
     });
@@ -43,7 +46,8 @@ describe('ProviderRepoTableRow', () => {
   const findReimportButton = () => findButton('Re-import');
   const findImportTargetDropdown = () => wrapper.findComponent(ImportTargetDropdown);
   const findImportStatus = () => wrapper.findComponent(ImportStatus);
-  const findProviderLink = () => wrapper.findByTestId('providerLink');
+  const findProviderLink = () => wrapper.findByTestId('provider-link');
+  const findMembershipsWarning = () => wrapper.findByTestId('memberships-warning');
 
   const findCancelButton = () => {
     const buttons = wrapper
@@ -53,10 +57,10 @@ describe('ProviderRepoTableRow', () => {
     return buttons.length ? buttons.at(0) : buttons;
   };
 
-  function mountComponent(props) {
+  function mountComponent(props, { user = false } = {}) {
     Vue.use(Vuex);
 
-    const store = initStore();
+    const store = initStore({ user });
 
     wrapper = shallowMountExtended(ProviderRepoTableRow, {
       store,
@@ -90,6 +94,22 @@ describe('ProviderRepoTableRow', () => {
 
     it('renders a group namespace select', () => {
       expect(findImportTargetDropdown().exists()).toBe(true);
+    });
+
+    describe('when user namespace is select as import target', () => {
+      beforeEach(() => {
+        mountComponent({ repo }, { user: true });
+      });
+
+      it('shows memberships warning', () => {
+        expect(findMembershipsWarning().isVisible()).toBe(true);
+      });
+    });
+
+    describe('when group namespace is select as import target', () => {
+      it('does not show memberships warning', () => {
+        expect(findMembershipsWarning().isVisible()).toBe(false);
+      });
     });
 
     it('renders import button', () => {

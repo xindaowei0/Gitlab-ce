@@ -21,11 +21,13 @@ export function initStoreFromElement(element) {
     importPath,
     cancelPath,
     defaultTargetNamespace,
+    userNamespace,
   } = element.dataset;
 
   return createStore({
     initialState: {
       defaultTargetNamespace,
+      userNamespace,
       ciCdOnly: parseBoolean(ciCdOnly),
       canSelectNamespace: parseBoolean(canSelectNamespace),
       provider,

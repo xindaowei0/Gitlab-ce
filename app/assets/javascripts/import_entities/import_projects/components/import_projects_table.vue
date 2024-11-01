@@ -65,7 +65,7 @@ export default {
   },
 
   computed: {
-    ...mapState(['filter', 'repositories', 'defaultTargetNamespace', 'pageInfo', 'isLoadingRepos']),
+    ...mapState(['filter', 'repositories', 'userNamespace', 'pageInfo', 'isLoadingRepos']),
     ...mapGetters([
       'isImportingAnyRepo',
       'importingRepoCount',
@@ -204,7 +204,7 @@ export default {
             <provider-repo-table-row
               :key="repo.importSource.providerLink"
               :repo="repo"
-              :user-namespace="defaultTargetNamespace"
+              :user-namespace="userNamespace"
               :optional-stages="optionalStagesSelection"
               :cancelable="cancelable"
             />
