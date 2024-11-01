@@ -182,6 +182,15 @@ pmd-apex:
       - $SECURE_BINARIES_DOWNLOAD_IMAGES == "true" &&
           $SECURE_BINARIES_ANALYZERS =~ /\bsecrets\b/
 
+kics:
+  extends: .download_images
+  variables:
+    SECURE_BINARIES_ANALYZER_VERSION: "5"
+  only:
+    variables:
+      - $SECURE_BINARIES_DOWNLOAD_IMAGES == "true" &&
+          $SECURE_BINARIES_ANALYZERS =~ /\bkics\b/
+
 kubesec:
   extends: .download_images
   variables:
