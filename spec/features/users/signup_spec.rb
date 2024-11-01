@@ -42,6 +42,7 @@ end
 
 RSpec.describe 'Signup', :with_current_organization, :js, feature_category: :user_management do
   include TermsHelper
+  using RSpec::Parameterized::TableSyntax
 
   let(:new_user) { build_stubbed(:user) }
 
@@ -364,6 +365,63 @@ RSpec.describe 'Signup', :with_current_organization, :js, feature_category: :use
   context 'with invalid email' do
     it_behaves_like 'user email validation' do
       let(:path) { new_user_registration_path }
+    end
+
+    where(:email, :reason) do
+      '_@b.co'              | 'hyphen as first character in the local-part'
+      '"A"@b.co'            | 'quoted emails'
+      'a..a@b.co'           | 'consecutive dots in the local-part'
+      'a.@b.co'             | 'local-part ending in dot'
+      'a/a@b.co'            | 'local-part with slash' # this is actually allowed
+      'a!a@b.co'            | 'local-part with exclamation mark' # this is actually allowed
+      'a-@b.co'             | 'local-part ending in hyphen' # this is actually allowed
+      'ab.co'               | 'no @ symbol'
+      'a@b@c.co'            | 'several @ symbol'
+      'a@-b.co'             | 'domain starting with hyphen'
+      'a@b-.co'             | 'domain finishing with hypen'
+      'a@example_me.co'     | 'domain with underscore'
+      'a@[123.123.123.123]' | 'IP addresses'
+      'a@b'                 | 'no TLD'
+      'a@b.'                | 'no TLD'
+      'a@b.c'               | 'TLD less than two characters'
+    end
+
+    with_them do
+      cause = params[:reason]
+      it "doesn't accept emails with #{cause}" do
+        new_user.email = email
+        visit new_user_registration_path
+
+        fill_in_sign_up_form(new_user)
+
+        expect(page).to have_current_path new_user_registration_path
+        expect(page).to have_content(_("Please provide a valid email address."))
+      end
+    end
+  end
+
+  context 'with valid email' do
+    where(:email, :reason) do
+      '6@b.co'                              | 'alphanumerical first character in the local-part'
+      '012345678901234567890123456789@b.co' | 'long local-part'
+      'a.a.a@b.co'                          | 'non consecutive dots in the local-part'
+      'a_a_a@b.co'                          | 'non consecutive _ in the local-part'
+      'a%a%a@b.co'                          | 'non consecutive % in the local-part'
+      'a+a+a@b.co'                          | 'non consecutive + in the local-part'
+      'a-a-a@b.co'                          | 'non consecutive - in the local-part'
+      'a@wwww.internal-site.co.uk'          | 'several subdomains'
+      'a@3w.internal-site.co.uk'            | 'several subdomains'
+      'a@b.example'                         | 'valid TLD'
+    end
+
+    with_them do
+      cause = params[:reason]
+      it "accepts emails with #{cause}" do
+        new_user.email = email
+        visit new_user_registration_path
+
+        expect { fill_in_sign_up_form(new_user) }.to change { User.count }.by(1)
+      end
     end
   end
 end
