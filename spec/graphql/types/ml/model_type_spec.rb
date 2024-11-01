@@ -156,4 +156,10 @@ RSpec.describe GitlabSchema.types['MlModel'], feature_category: :mlops do
       }
     })
   end
+
+  it 'allows author to be null' do
+    model.update!(user: nil)
+    model_data = data.dig('data', 'mlModel')
+    expect(model_data['author']).to be_nil
+  end
 end
