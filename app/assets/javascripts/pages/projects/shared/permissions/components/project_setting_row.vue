@@ -28,7 +28,7 @@ export default {
 <template>
   <div class="project-feature-row">
     <div class="gl-flex">
-      <label v-if="label" class="label-bold" :class="{ 'gl-text-gray-400': locked }">
+      <label v-if="label" class="label-bold !gl-mb-0" :class="{ 'gl-text-gray-400': locked }">
         {{ label }}
       </label>
       <slot name="label-icon"></slot>
