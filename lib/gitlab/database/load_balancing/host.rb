@@ -273,8 +273,16 @@ module Gitlab
 
         def query_and_release(...)
           if low_timeout_for_host_queries?
+            Gitlab::Database::LoadBalancing::Logger.info(
+              event: :host_query_low_statement_timeout,
+              message: "Using low statement timeout code path for host query"
+            )
             query_and_release_fast_timeout(...)
           else
+            Gitlab::Database::LoadBalancing::Logger.info(
+              event: :host_query_high_statement_timeout,
+              message: "Using high statement timeout code path for host query"
+            )
             query_and_release_old(...)
           end
         end

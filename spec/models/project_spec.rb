@@ -711,9 +711,9 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     it { is_expected.to validate_numericality_of(:max_artifacts_size).only_integer.is_greater_than(0) }
     it { is_expected.to validate_length_of(:suggestion_commit_message).is_at_most(255) }
 
-    context 'when require_organization_on_project feature is disabled' do
+    context 'when require_organization feature is disabled' do
       before do
-        stub_feature_flags(require_organization_on_project: false)
+        stub_feature_flags(require_organization: false)
       end
 
       it { is_expected.not_to validate_presence_of(:organization) }
@@ -2636,7 +2636,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
   describe '#service_desk_enabled?' do
     let_it_be(:namespace) { create(:namespace) }
 
-    subject(:project) { build(:project, :private, :service_desk_enabled, namespace: namespace) }
+    subject(:project) { build(:project, :private, namespace: namespace, service_desk_enabled: true) }
 
     before do
       allow(Gitlab::Email::IncomingEmail).to receive(:enabled?).and_return(true)
@@ -2649,18 +2649,8 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
-  describe '#default_service_desk_subaddress_part', feature_category: :service_desk do
-    let_it_be(:project) { create(:project, :service_desk_enabled) }
-
-    subject { project.default_service_desk_subaddress_part }
-
-    it 'contains the full path slug, project id and default suffix' do
-      is_expected.to eq("#{project.full_path_slug}-#{project.id}-issue-")
-    end
-  end
-
   describe '#service_desk_address', feature_category: :service_desk do
-    let_it_be(:project, reload: true) { create(:project, :service_desk_enabled) }
+    let_it_be(:project, reload: true) { create(:project, service_desk_enabled: true) }
 
     subject { project.service_desk_address }
 
@@ -5720,9 +5710,10 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     subject { project.predefined_project_variables.to_runner_variables }
 
     specify do
-      expect(subject).to include(
+      expect(subject).to include
+      [
         { key: 'CI_CONFIG_PATH', value: Ci::Pipeline::DEFAULT_CONFIG_PATH, public: true, masked: false }
-      )
+      ]
     end
 
     context 'when ci config path is overridden' do
@@ -5731,9 +5722,10 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       end
 
       it do
-        expect(subject).to include(
+        expect(subject).to include
+        [
           { key: 'CI_CONFIG_PATH', value: 'random.yml', public: true, masked: false }
-        )
+        ]
       end
     end
   end
@@ -7707,7 +7699,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       before do
         allow(project).to receive(:read_attribute).with(setting_name).and_return(project_setting)
         allow(namespace).to receive(:closest_setting).with(setting_name).and_return(group_setting)
-        stub_application_setting(setting_name => global_setting)
+        allow(Gitlab::CurrentSettings).to receive(setting_name).and_return(global_setting)
       end
 
       it 'returns closest non-nil value' do
@@ -7866,8 +7858,26 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
     subject { create(:project, group: group) }
 
-    it 'return all protected branches' do
-      expect(subject.all_protected_branches).to match_array([group_protected_branch, project_protected_branch])
+    context 'when feature flag `group_protected_branches` enabled' do
+      before do
+        stub_feature_flags(group_protected_branches: true)
+        stub_feature_flags(allow_protected_branches_for_group: true)
+      end
+
+      it 'return all protected branches' do
+        expect(subject.all_protected_branches).to match_array([group_protected_branch, project_protected_branch])
+      end
+    end
+
+    context 'when feature flag `group_protected_branches` disabled' do
+      before do
+        stub_feature_flags(group_protected_branches: false)
+        stub_feature_flags(allow_protected_branches_for_group: false)
+      end
+
+      it 'return only project-level protected branches' do
+        expect(subject.all_protected_branches).to match_array([project_protected_branch])
+      end
     end
   end
 

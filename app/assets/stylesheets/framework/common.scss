@@ -88,6 +88,10 @@
   background: $line-target-blue;
 }
 
+.text-break-word {
+  word-break: break-all;
+}
+
 .text-underline,
 .text-underline:hover {
   text-decoration: underline;
@@ -460,7 +464,9 @@ li.note {
 
 copy-code {
   position: absolute;
+  @apply gl-transition-all;
   opacity: 0;
+
   top: $gl-spacing-scale-3;
   right: $gl-spacing-scale-3;
 

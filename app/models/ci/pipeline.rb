@@ -35,16 +35,12 @@ module Ci
     INITIAL_PARTITION_VALUE = 100
     SECOND_PARTITION_VALUE = 101
     NEXT_PARTITION_VALUE = 102
-    ROUTING_FEATURE_FLAG = :pipelines_routing_table
 
     paginates_per 15
 
     sha_attribute :source_sha
     sha_attribute :target_sha
-    query_constraints :id, :partition_id
-    partitionable scope: ->(pipeline) { Ci::Pipeline.current_partition_value(pipeline.project) },
-      through: { table: :p_ci_pipelines, flag: ROUTING_FEATURE_FLAG }
-
+    partitionable scope: ->(pipeline) { Ci::Pipeline.current_partition_value(pipeline.project) }
     # Ci::CreatePipelineService returns Ci::Pipeline so this is the only place
     # where we can pass additional information from the service. This accessor
     # is used for storing the processed metadata for linting purposes.
@@ -81,7 +77,7 @@ module Ci
 
     #
     # In https://gitlab.com/groups/gitlab-org/-/epics/9991, we aim to convert all CommitStatus related models to
-    # Ci::Job models. With that epic, we aim to replace `statuses` with `jobs`.
+    # Ci:Job models. With that epic, we aim to replace `statuses` with `jobs`.
     #
     # DEPRECATED:
     has_many :statuses, ->(pipeline) { in_partition(pipeline) }, class_name: 'CommitStatus', foreign_key: :commit_id, inverse_of: :pipeline, partition_foreign_key: :partition_id
@@ -328,12 +324,8 @@ module Ci
 
       after_transition any => ::Ci::Pipeline.completed_statuses do |pipeline|
         pipeline.run_after_commit do
-          if Feature.enabled?(:auto_merge_process_worker_pipeline, pipeline.project)
-            AutoMergeProcessWorker.perform_async({ 'pipeline_id' => self.id })
-          else
-            pipeline.all_merge_requests.with_auto_merge_enabled.each do |merge_request|
-              AutoMergeProcessWorker.perform_async(merge_request.id)
-            end
+          pipeline.all_merge_requests.with_auto_merge_enabled.each do |merge_request|
+            AutoMergeProcessWorker.perform_async(merge_request.id)
           end
 
           if pipeline.auto_devops_source?
@@ -515,12 +507,11 @@ module Ci
       return Ci::Pipeline.none if refs.empty?
 
       refs_values = refs.map { |ref| "(#{connection.quote(ref)})" }.join(",")
-      query = Arel.sql(sanitize_sql_array(["refs_values.ref = #{quoted_table_name}.ref"]))
-      join_query = success.where(query).order(id: :desc).limit(1)
+      join_query = success.where("refs_values.ref = ci_pipelines.ref").order(id: :desc).limit(1)
 
       Ci::Pipeline
         .from("(VALUES #{refs_values}) refs_values (ref)")
-        .joins("INNER JOIN LATERAL (#{join_query.to_sql}) #{quoted_table_name} ON TRUE")
+        .joins("INNER JOIN LATERAL (#{join_query.to_sql}) #{Ci::Pipeline.table_name} ON TRUE")
         .index_by(&:ref)
     end
 
@@ -603,10 +594,6 @@ module Ci
 
     def self.object_hierarchy(relation, options = {})
       ::Gitlab::Ci::PipelineObjectHierarchy.new(relation, options: options)
-    end
-
-    def self.internal_id_scope_usage
-      :ci_pipelines
     end
 
     def uses_needs?
@@ -1161,11 +1148,11 @@ module Ci
     end
 
     def complete_or_manual_and_has_reports?(reports_scope)
-      if Feature.enabled?(:mr_show_reports_immediately, project, type: :development)
-        latest_report_builds(reports_scope).exists?
-      else
-        complete_or_manual? && has_reports?(reports_scope)
-      end
+      return complete_and_has_reports?(reports_scope) unless include_manual_to_pipeline_completion_enabled?
+
+      return latest_report_builds(reports_scope).exists? if Feature.enabled?(:mr_show_reports_immediately, project, type: :development)
+
+      complete_or_manual? && has_reports?(reports_scope)
     end
 
     def has_coverage_reports?
@@ -1428,6 +1415,12 @@ module Ci
       pipeline_metadata&.auto_cancel_on_new_commit || 'conservative'
     end
 
+    def include_manual_to_pipeline_completion_enabled?
+      strong_memoize(:include_manual_to_pipeline_completion_enabled) do
+        ::Feature.enabled?(:include_manual_to_pipeline_completion, self.project, type: :beta)
+      end
+    end
+
     def cancel_async_on_job_failure
       case auto_cancel_on_job_failure
       when 'none'
@@ -1443,7 +1436,7 @@ module Ci
     private
 
     def add_message(severity, content)
-      messages.build(severity: severity, content: content, project_id: project_id)
+      messages.build(severity: severity, content: content)
     end
 
     def merge_request_diff_sha

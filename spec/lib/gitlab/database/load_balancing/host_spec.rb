@@ -87,7 +87,7 @@ RSpec.describe Gitlab::Database::LoadBalancing::Host, feature_category: :databas
     if ::Gitlab.next_rails?
       it_behaves_like 'disconnects the pool'
     else
-      context 'with Rails 7.0' do
+      context 'with load_balancing_disconnect_without_verify feature flag enabled' do
         let(:disconnect_method) { :disconnect_without_verify! }
 
         it_behaves_like 'disconnects the pool'
@@ -173,6 +173,7 @@ RSpec.describe Gitlab::Database::LoadBalancing::Host, feature_category: :databas
         end
 
         it 'logs the online event' do
+          allow(Gitlab::Database::LoadBalancing::Logger).to receive(:info).and_call_original
           expect(Gitlab::Database::LoadBalancing::Logger)
             .to receive(:info)
             .with(hash_including(event: :host_online))

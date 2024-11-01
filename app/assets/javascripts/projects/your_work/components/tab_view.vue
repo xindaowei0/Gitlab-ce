@@ -2,18 +2,11 @@
 import { GlLoadingIcon, GlKeysetPagination } from '@gitlab/ui';
 import { get } from 'lodash';
 import ProjectsList from '~/vue_shared/components/projects_list/projects_list.vue';
-import ProjectsListEmptyState from '~/vue_shared/components/projects_list/projects_list_empty_state.vue';
 import { DEFAULT_PER_PAGE } from '~/api';
 import { __ } from '~/locale';
 import { createAlert } from '~/alert';
 import { formatGraphQLProjects } from '~/vue_shared/components/projects_list/utils';
 import { TIMESTAMP_TYPE_UPDATED_AT } from '~/vue_shared/components/resource_lists/constants';
-import { FILTERED_SEARCH_TERM_KEY } from '~/projects/filtered_search_and_sort/constants';
-import { ACCESS_LEVELS_INTEGER_TO_STRING } from '~/access_level/constants';
-import {
-  FILTERED_SEARCH_TOKEN_LANGUAGE,
-  FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL,
-} from '../constants';
 
 export default {
   name: 'YourWorkProjectsTabView',
@@ -27,9 +20,7 @@ export default {
     GlLoadingIcon,
     GlKeysetPagination,
     ProjectsList,
-    ProjectsListEmptyState,
   },
-  inject: ['programmingLanguages'],
   props: {
     tab: {
       required: true,
@@ -45,14 +36,6 @@ export default {
       required: false,
       default: null,
     },
-    sort: {
-      type: String,
-      required: true,
-    },
-    filters: {
-      type: Object,
-      required: true,
-    },
   },
   data() {
     return {
@@ -64,21 +47,7 @@ export default {
       return {
         query: this.tab.query,
         variables() {
-          const { transformVariables } = this.tab;
-
-          const variables = {
-            ...this.pagination,
-            ...this.tab.variables,
-            sort: this.sort,
-            programmingLanguageName: this.programmingLanguageName,
-            minAccessLevel: this.minAccessLevel,
-            search: this.search,
-          };
-          const transformedVariables = transformVariables
-            ? transformVariables(variables)
-            : variables;
-
-          return transformedVariables;
+          return { ...this.pagination, ...this.tab.variables };
         },
         update(response) {
           const { nodes, pageInfo } = get(response, this.tab.queryPath);
@@ -121,22 +90,6 @@ export default {
     isLoading() {
       return this.$apollo.queries.projects.loading;
     },
-    search() {
-      return this.filters[FILTERED_SEARCH_TERM_KEY];
-    },
-    minAccessLevel() {
-      const { [FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL]: minAccessLevelInteger } = this.filters;
-
-      return minAccessLevelInteger && ACCESS_LEVELS_INTEGER_TO_STRING[minAccessLevelInteger];
-    },
-    programmingLanguageName() {
-      const { [FILTERED_SEARCH_TOKEN_LANGUAGE]: programmingLanguageId } = this.filters;
-
-      return (
-        programmingLanguageId &&
-        this.programmingLanguages.find(({ id }) => id === parseInt(programmingLanguageId, 10))?.name
-      );
-    },
   },
   methods: {
     onDeleteComplete() {
@@ -172,5 +125,4 @@ export default {
       <gl-keyset-pagination v-bind="pageInfo" @prev="onPrev" @next="onNext" />
     </div>
   </div>
-  <projects-list-empty-state v-else :search="search" />
 </template>

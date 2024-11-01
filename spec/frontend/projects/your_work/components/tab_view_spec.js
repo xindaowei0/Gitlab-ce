@@ -6,10 +6,9 @@ import inactiveProjectsGraphQlResponse from 'test_fixtures/graphql/projects/your
 import personalProjectsGraphQlResponse from 'test_fixtures/graphql/projects/your_work/personal_projects.query.graphql.json';
 import membershipProjectsGraphQlResponse from 'test_fixtures/graphql/projects/your_work/membership_projects.query.graphql.json';
 import contributedProjectsGraphQlResponse from 'test_fixtures/graphql/projects/your_work/contributed_projects.query.graphql.json';
-import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
+import { mountExtended } from 'helpers/vue_test_utils_helper';
 import TabView from '~/projects/your_work/components/tab_view.vue';
 import ProjectsList from '~/vue_shared/components/projects_list/projects_list.vue';
-import ProjectsListEmptyState from '~/vue_shared/components/projects_list/projects_list_empty_state.vue';
 import { formatGraphQLProjects } from '~/vue_shared/components/projects_list/utils';
 import { DEFAULT_PER_PAGE } from '~/api';
 import { createAlert } from '~/alert';
@@ -19,14 +18,10 @@ import {
   MEMBER_TAB,
   STARRED_TAB,
   INACTIVE_TAB,
-  FILTERED_SEARCH_TOKEN_LANGUAGE,
-  FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL,
 } from '~/projects/your_work/constants';
-import { FILTERED_SEARCH_TERM_KEY } from '~/projects/filtered_search_and_sort/constants';
-import { ACCESS_LEVEL_OWNER_INTEGER, ACCESS_LEVEL_OWNER_STRING } from '~/access_level/constants';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
-import { pageInfoMultiplePages, programmingLanguages } from './mock_data';
+import { pageInfoMultiplePages } from './mock_data';
 
 jest.mock('~/alert');
 
@@ -36,40 +31,29 @@ describe('TabView', () => {
   let wrapper;
   let mockApollo;
 
-  const defaultPropsData = {
-    sort: 'name_desc',
-    filters: {
-      [FILTERED_SEARCH_TERM_KEY]: 'foo',
-      [FILTERED_SEARCH_TOKEN_LANGUAGE]: '8',
-      [FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL]: ACCESS_LEVEL_OWNER_INTEGER,
-    },
-  };
-
-  const createComponent = ({ handler, propsData = {} } = {}) => {
+  const createComponent = ({ handler, propsData }) => {
     mockApollo = createMockApollo([handler]);
 
-    wrapper = shallowMountExtended(TabView, {
+    wrapper = mountExtended(TabView, {
       apolloProvider: mockApollo,
-      propsData: { ...defaultPropsData, ...propsData },
-      provide: { programmingLanguages },
+      propsData,
     });
   };
 
   const findProjectsList = () => wrapper.findComponent(ProjectsList);
   const findPagination = () => wrapper.findComponent(GlKeysetPagination);
-  const findEmptyState = () => wrapper.findComponent(ProjectsListEmptyState);
 
   afterEach(() => {
     mockApollo = null;
   });
 
   describe.each`
-    tab                | handler                                                                                     | expectedVariables                                                                          | expectedProjects
-    ${CONTRIBUTED_TAB} | ${[CONTRIBUTED_TAB.query, jest.fn().mockResolvedValue(contributedProjectsGraphQlResponse)]} | ${{ contributed: true, starred: false, sort: defaultPropsData.sort.toUpperCase() }}        | ${contributedProjectsGraphQlResponse.data.currentUser.contributedProjects.nodes}
-    ${PERSONAL_TAB}    | ${[PERSONAL_TAB.query, jest.fn().mockResolvedValue(personalProjectsGraphQlResponse)]}       | ${{ personal: true, membership: false, archived: 'EXCLUDE', sort: defaultPropsData.sort }} | ${personalProjectsGraphQlResponse.data.projects.nodes}
-    ${MEMBER_TAB}      | ${[MEMBER_TAB.query, jest.fn().mockResolvedValue(membershipProjectsGraphQlResponse)]}       | ${{ personal: false, membership: true, archived: 'EXCLUDE', sort: defaultPropsData.sort }} | ${membershipProjectsGraphQlResponse.data.projects.nodes}
-    ${STARRED_TAB}     | ${[STARRED_TAB.query, jest.fn().mockResolvedValue(starredProjectsGraphQlResponse)]}         | ${{ contributed: false, starred: true, sort: defaultPropsData.sort.toUpperCase() }}        | ${starredProjectsGraphQlResponse.data.currentUser.starredProjects.nodes}
-    ${INACTIVE_TAB}    | ${[INACTIVE_TAB.query, jest.fn().mockResolvedValue(inactiveProjectsGraphQlResponse)]}       | ${{ personal: false, membership: true, archived: 'ONLY', sort: defaultPropsData.sort }}    | ${inactiveProjectsGraphQlResponse.data.projects.nodes}
+    tab                | handler                                                                                     | expectedVariables                                             | expectedProjects
+    ${CONTRIBUTED_TAB} | ${[CONTRIBUTED_TAB.query, jest.fn().mockResolvedValue(contributedProjectsGraphQlResponse)]} | ${{ contributed: true, starred: false }}                      | ${contributedProjectsGraphQlResponse.data.currentUser.contributedProjects.nodes}
+    ${PERSONAL_TAB}    | ${[PERSONAL_TAB.query, jest.fn().mockResolvedValue(personalProjectsGraphQlResponse)]}       | ${{ personal: true, membership: false, archived: 'EXCLUDE' }} | ${personalProjectsGraphQlResponse.data.projects.nodes}
+    ${MEMBER_TAB}      | ${[MEMBER_TAB.query, jest.fn().mockResolvedValue(membershipProjectsGraphQlResponse)]}       | ${{ personal: false, membership: true, archived: 'EXCLUDE' }} | ${membershipProjectsGraphQlResponse.data.projects.nodes}
+    ${STARRED_TAB}     | ${[STARRED_TAB.query, jest.fn().mockResolvedValue(starredProjectsGraphQlResponse)]}         | ${{ contributed: false, starred: true }}                      | ${starredProjectsGraphQlResponse.data.currentUser.starredProjects.nodes}
+    ${INACTIVE_TAB}    | ${[INACTIVE_TAB.query, jest.fn().mockResolvedValue(inactiveProjectsGraphQlResponse)]}       | ${{ personal: false, membership: true, archived: 'ONLY' }}    | ${inactiveProjectsGraphQlResponse.data.projects.nodes}
   `(
     'onMount when route name is $tab.value',
     ({ tab, handler, expectedVariables, expectedProjects }) => {
@@ -97,9 +81,6 @@ describe('TabView', () => {
             first: DEFAULT_PER_PAGE,
             before: null,
             after: null,
-            search: defaultPropsData.filters[FILTERED_SEARCH_TERM_KEY],
-            programmingLanguageName: 'CoffeeScript',
-            minAccessLevel: ACCESS_LEVEL_OWNER_STRING,
             ...expectedVariables,
           });
         });
@@ -221,10 +202,6 @@ describe('TabView', () => {
             personal: true,
             membership: false,
             archived: 'EXCLUDE',
-            sort: defaultPropsData.sort,
-            search: defaultPropsData.filters[FILTERED_SEARCH_TERM_KEY],
-            programmingLanguageName: 'CoffeeScript',
-            minAccessLevel: ACCESS_LEVEL_OWNER_STRING,
           });
         });
       });
@@ -259,45 +236,8 @@ describe('TabView', () => {
             personal: true,
             membership: false,
             archived: 'EXCLUDE',
-            sort: defaultPropsData.sort,
-            search: defaultPropsData.filters[FILTERED_SEARCH_TERM_KEY],
-            programmingLanguageName: 'CoffeeScript',
-            minAccessLevel: ACCESS_LEVEL_OWNER_STRING,
           });
         });
-      });
-    });
-  });
-
-  describe('empty state', () => {
-    describe('when there are no results', () => {
-      beforeEach(async () => {
-        createComponent({
-          handler: [PERSONAL_TAB.query, jest.fn().mockResolvedValue({ nodes: [] })],
-          propsData: { tab: PERSONAL_TAB },
-        });
-        await waitForPromises();
-      });
-
-      it('renders an empty state', () => {
-        expect(findEmptyState().exists()).toBe(true);
-      });
-    });
-
-    describe('when there are results', () => {
-      beforeEach(async () => {
-        createComponent({
-          handler: [
-            PERSONAL_TAB.query,
-            jest.fn().mockResolvedValue(personalProjectsGraphQlResponse),
-          ],
-          propsData: { tab: PERSONAL_TAB },
-        });
-        await waitForPromises();
-      });
-
-      it('does not render an empty state', () => {
-        expect(findEmptyState().exists()).toBe(false);
       });
     });
   });

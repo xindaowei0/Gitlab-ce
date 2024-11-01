@@ -997,16 +997,6 @@ RSpec.describe API::VirtualRegistries::Packages::Maven, :aggregate_failures, fea
       "/virtual_registries/packages/maven/registries/#{registry.id}/upstreams/#{upstream_id}/cached_responses"
     end
 
-    let_it_be(:processing_cached_response) do
-      create(
-        :virtual_registries_packages_maven_cached_response,
-        :processing,
-        upstream: upstream,
-        group: upstream.group,
-        relative_path: cached_response.relative_path
-      )
-    end
-
     subject(:api_request) { get api(url), headers: headers }
 
     shared_examples 'successful response' do
@@ -1114,16 +1104,6 @@ RSpec.describe API::VirtualRegistries::Packages::Maven, :aggregate_failures, fea
     let(:url) do
       "/virtual_registries/packages/maven/registries/#{registry.id}/upstreams/#{upstream.id}/" \
         "cached_responses/#{cached_response_id}"
-    end
-
-    let_it_be(:processing_cached_response) do
-      create(
-        :virtual_registries_packages_maven_cached_response,
-        :processing,
-        upstream: upstream,
-        group: upstream.group,
-        relative_path: cached_response.relative_path
-      )
     end
 
     subject(:api_request) { delete api(url), headers: headers }
@@ -1304,7 +1284,7 @@ RSpec.describe API::VirtualRegistries::Packages::Maven, :aggregate_failures, fea
     context 'with a valid user' do
       let(:headers) { { 'Private-Token' => personal_access_token.token } }
 
-      context 'with successul handle request service responses' do
+      context 'when the handle request service returns download_file' do
         let_it_be(:cached_response) do
           create(
             :virtual_registries_packages_maven_cached_response,
@@ -1320,39 +1300,23 @@ RSpec.describe API::VirtualRegistries::Packages::Maven, :aggregate_failures, fea
           allow(::VirtualRegistries::Packages::Maven::HandleFileRequestService).to receive(:new).and_call_original
         end
 
-        context 'when the handle request service returns download_file' do
-          it 'returns the workhorse send_url response' do
-            request
+        it 'returns the workhorse send_url response' do
+          request
 
-            expect(response).to have_gitlab_http_status(:ok)
-            expect(response.media_type).to eq(cached_response.content_type)
-            # this is a direct download from the file system, workhorse is not involved
-            expect(response.headers[Gitlab::Workhorse::SEND_DATA_HEADER]).to eq(nil)
-          end
-        end
-
-        context 'when the handle request service returns download_digest' do
-          let(:path) { "#{super()}.sha1" }
-
-          it 'returns the requested digest' do
-            request
-
-            expect(response).to have_gitlab_http_status(:ok)
-            expect(response.media_type).to eq('text/plain')
-            expect(response.body).to eq(cached_response.file_sha1)
-          end
+          expect(response).to have_gitlab_http_status(:ok)
+          expect(response.media_type).to eq(cached_response.content_type)
+          # this is a direct download from the file system, workhorse is not involved
+          expect(response.headers[Gitlab::Workhorse::SEND_DATA_HEADER]).to eq(nil)
         end
       end
 
       context 'with service response errors' do
         where(:reason, :expected_status) do
-          :path_not_present                     | :bad_request
-          :unauthorized                         | :unauthorized
-          :no_upstreams                         | :bad_request
-          :file_not_found_on_upstreams          | :not_found
-          :digest_not_found_in_cached_responses | :not_found
-          :upstream_not_available               | :bad_request
-          :fips_unsupported_md5                 | :bad_request
+          :path_not_present            | :bad_request
+          :unauthorized                | :unauthorized
+          :no_upstreams                | :bad_request
+          :file_not_found_on_upstreams | :not_found
+          :upstream_not_available      | :bad_request
         end
 
         with_them do
@@ -1404,6 +1368,8 @@ RSpec.describe API::VirtualRegistries::Packages::Maven, :aggregate_failures, fea
   describe 'POST /api/v4/virtual_registries/packages/maven/:id/*path/upload' do
     include_context 'workhorse headers'
 
+    let(:path) { 'com/test/package/1.2.3/package-1.2.3.pom' }
+    let(:url) { "/virtual_registries/packages/maven/#{registry.id}/#{path}/upload" }
     let(:file_upload) { fixture_file_upload('spec/fixtures/packages/maven/my-app-1.0-20180724.124855-1.pom') }
     let(:gid_header) { { described_class::UPSTREAM_GID_HEADER => upstream.to_global_id.to_s } }
     let(:additional_headers) do
@@ -1412,24 +1378,12 @@ RSpec.describe API::VirtualRegistries::Packages::Maven, :aggregate_failures, fea
 
     let(:headers) { workhorse_headers.merge(additional_headers) }
 
-    let_it_be(:path) { 'com/test/package/1.2.3/package-1.2.3.pom' }
-    let_it_be(:url) { "/virtual_registries/packages/maven/#{registry.id}/#{path}/upload" }
-    let_it_be(:processing_cached_response) do
-      create(
-        :virtual_registries_packages_maven_cached_response,
-        :processing,
-        upstream: upstream,
-        group: upstream.group,
-        relative_path: "/#{path}"
-      )
-    end
-
     subject(:request) do
       workhorse_finalize(
         api(url),
         file_key: :file,
         headers: headers,
-        params: { file: file_upload, 'file.md5' => 'md5', 'file.sha1' => 'sha1' },
+        params: { file: file_upload },
         send_rewritten_field: true
       )
     end
@@ -1441,11 +1395,10 @@ RSpec.describe API::VirtualRegistries::Packages::Maven, :aggregate_failures, fea
         expect(response).to have_gitlab_http_status(:ok)
         expect(upstream.cached_responses.last).to have_attributes(
           relative_path: "/#{path}",
+          downloads_count: 1,
           upstream_etag: nil,
           upstream_checked_at: Time.zone.now,
-          downloaded_at: Time.zone.now,
-          file_sha1: kind_of(String),
-          file_md5: kind_of(String)
+          downloaded_at: Time.zone.now
         )
       end
     end

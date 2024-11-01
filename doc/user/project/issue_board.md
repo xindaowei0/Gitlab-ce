@@ -11,7 +11,6 @@ DETAILS:
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 > - Milestones and iterations shown on issue cards [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/25758) in GitLab 16.11.
-> - Ability to delete the last board in a group or project [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/499579) in GitLab 17.6.
 
 The issue board is a software project management tool used to plan,
 organize, and visualize a workflow for a feature or product release.
@@ -92,13 +91,11 @@ Prerequisites:
 
 - You must have at least the Reporter role for the project.
 
-To delete the open issue board:
+To delete the currently active issue board:
 
 1. In the upper-right corner of the issue board page, select **Configure board** (**{settings}**).
 1. Select **Delete board**.
 1. Select **Delete** to confirm.
-
-If the board you've deleted was the last one, a new `Development` board is created.
 
 ## Issue boards use cases
 
@@ -415,7 +412,7 @@ them to change their position and epic assignment:
 - To remove an issue from an epic, drag it to the **Issues with no epic assigned** lane.
 - To move an issue to another epic _and_ another list, at the same time, drag the issue diagonally.
 
-![Drag issues between swimlanes](img/epics_swimlanes_drag_and_drop_v13_6.png)
+![Drag issues between swimlanes](img/epics_swimlanes_drag_and_drop.png)
 
 ## Work in progress limits
 

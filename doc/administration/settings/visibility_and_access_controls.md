@@ -67,7 +67,7 @@ To restrict project deletion to only administrators:
 
 To disable the restriction:
 
-1. Select **Owners and administrators**.
+1. Select **Owners and administators**.
 1. Select **Save changes**.
 
 ## Deletion protection
@@ -253,8 +253,7 @@ Prerequisites:
 1. Select **Save changes**.
 
 NOTE:
-You cannot restrict a visibility level that is set as the default for new projects or groups.
-Conversely, you cannot set a restricted visibility level as the default for new projects or groups.
+You cannot select the restricted default visibility level for new projects and groups.
 
 ## Configure enabled Git access protocols
 

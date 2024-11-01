@@ -12,6 +12,17 @@ RSpec.describe Gitlab::Database::LoadBalancing::SessionMap, feature_category: :d
       described_class.clear_session
     end
 
+    context 'when feature flag is disabled' do
+      before do
+        described_class.current(lb) # initialise a SessionMap
+        stub_feature_flags(use_load_balancing_session_map: false)
+      end
+
+      it 'returns sessions from Gitlab::Database::LoadBalancing::Session.current' do
+        expect(described_class.current(lb)).to eq(Gitlab::Database::LoadBalancing::Session.current)
+      end
+    end
+
     context 'when already initialised' do
       before do
         described_class.current(lb)
@@ -44,10 +55,6 @@ RSpec.describe Gitlab::Database::LoadBalancing::SessionMap, feature_category: :d
         sm = described_class.new
         sm.session_map[:primary] = pri_session
         RequestStore[described_class::CACHE_KEY] = sm
-      end
-
-      after do
-        RequestStore[described_class::CACHE_KEY] = nil
       end
 
       it 'returns desired Session instance' do
@@ -118,10 +125,25 @@ RSpec.describe Gitlab::Database::LoadBalancing::SessionMap, feature_category: :d
 
       expect(RequestStore[described_class::CACHE_KEY]).to eq(nil)
     end
+
+    context 'when feature flag is disabled' do
+      before do
+        described_class.current(lb) # initialise a SessionMap
+        stub_feature_flags(use_load_balancing_session_map: false)
+      end
+
+      it 'clears session from Gitlab::Database::LoadBalancing::Session.current' do
+        expect(Gitlab::Database::LoadBalancing::Session.current).not_to eq(nil)
+
+        described_class.clear_session
+
+        expect(RequestStore[Gitlab::Database::LoadBalancing::Session::CACHE_KEY]).to eq(nil)
+      end
+    end
   end
 
   describe '.without_sticky_writes' do
-    let(:dbs) { Gitlab::Database.database_base_models.values }
+    let(:dbs) { [::ApplicationRecord, ::Ci::ApplicationRecord] }
     let(:names) { dbs.map { |m| m.load_balancer.name }.uniq }
 
     let(:scoped_session) { Gitlab::Database::LoadBalancing::ScopedSessions.new(dbs, {}) }
@@ -141,6 +163,20 @@ RSpec.describe Gitlab::Database::LoadBalancing::SessionMap, feature_category: :d
 
       described_class.without_sticky_writes do
         # exact logic for ignore_writes is tested in `.with_sessions` test suite
+      end
+    end
+
+    context 'when feature flag is disabled' do
+      before do
+        stub_feature_flags(use_load_balancing_session_map: false)
+      end
+
+      it 'calls Gitlab::Database::LoadBalancing::Session instead' do
+        expect(Gitlab::Database::LoadBalancing::Session).to receive(:without_sticky_writes).and_yield
+
+        described_class.without_sticky_writes do
+          # exact logic for ignore_writes is tested in `.with_sessions` test suite
+        end
       end
     end
   end

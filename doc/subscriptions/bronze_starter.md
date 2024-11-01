@@ -105,19 +105,19 @@ the tiers are no longer mentioned in GitLab documentation:
   - [Filtering merge requests](../user/project/merge_requests/index.md#filter-the-list-of-merge-requests) by "approved by"
   - [Advanced search (Elasticsearch)](../user/search/advanced_search.md)
 - [Service Desk](../user/project/service_desk/index.md)
-- [Storage usage statistics](../user/storage_usage_quotas.md)
+- [Storage usage statistics](../user/usage_quotas.md)
 
 The following developer features continue to be available to Starter and
 Bronze-level subscribers:
 
 - APIs:
   - LDAP synchronization:
-    - Certain fields in the [group details API](../api/groups.md#get-a-single-group)
-    - [syncing groups](../api/groups.md#sync-a-group-with-ldap)
+    - Certain fields in the [group details API](../api/groups.md#details-of-a-group)
+    - [syncing groups](../api/groups.md#sync-group-with-ldap)
     - Listing, adding, and deleting [group links](../api/group_ldap_links.md)
     - [Push rules](../api/group_push_rules.md)
     - [Audit events](../api/audit_events.md), including
-      [group audit events](../api/groups.md#list-audit-events) and
+      [group audit events](../api/groups.md#group-audit-events) and
       [project audit events](../api/audit_events.md#project-audit-events)
   - Projects API: certain fields in the [Create project API](../api/projects.md)
   - [Resource iteration events API](../api/resource_iteration_events.md)

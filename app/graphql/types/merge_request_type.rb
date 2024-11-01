@@ -56,9 +56,6 @@ module Types
       description: 'State of the merge request.'
     field :target_branch, GraphQL::Types::String, null: false,
       description: 'Target branch of the merge request.'
-    field :target_branch_path, GraphQL::Types::String, method: :target_branch_commits_path, null: true,
-      calls_gitaly: true,
-      description: 'Path to the target branch of the merge request.'
     field :target_project, Types::ProjectType, null: false,
       description: 'Target project of the merge request.'
     field :target_project_id, GraphQL::Types::Int, null: false,
@@ -277,9 +274,6 @@ module Types
 
     field :retargeted, GraphQL::Types::Boolean, null: true,
       description: 'Indicates if merge request was retargeted.'
-
-    field :hidden, GraphQL::Types::Boolean, null: true,
-      description: 'Indicates the merge request is hidden because the author has been banned.', method: :hidden?
 
     markdown_field :title_html, null: true
     markdown_field :description_html, null: true

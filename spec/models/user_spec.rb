@@ -114,9 +114,6 @@ RSpec.describe User, feature_category: :user_profile do
     it { is_expected.to delegate_method(:use_work_items_view).to(:user_preference) }
     it { is_expected.to delegate_method(:use_work_items_view=).to(:user_preference).with_arguments(:args) }
 
-    it { is_expected.to delegate_method(:text_editor).to(:user_preference) }
-    it { is_expected.to delegate_method(:text_editor=).to(:user_preference).with_arguments(:args) }
-
     it { is_expected.to delegate_method(:job_title).to(:user_detail).allow_nil }
     it { is_expected.to delegate_method(:job_title=).to(:user_detail).with_arguments(:args).allow_nil }
 
@@ -1190,16 +1187,6 @@ RSpec.describe User, feature_category: :user_profile do
   end
 
   describe 'scopes' do
-    describe '.ordered_by_name_asc_id_desc' do
-      it 'returns users ordered by name ASC, id DESC' do
-        user1 = create(:user, name: 'BBB')
-        user2 = create(:user, name: 'AAA')
-        user3 = create(:user, name: 'BBB')
-
-        expect(described_class.ordered_by_name_asc_id_desc).to match([user2, user3, user1])
-      end
-    end
-
     context 'blocked users' do
       let_it_be(:active_user) { create(:user) }
       let_it_be(:blocked_user) { create(:user, :blocked) }
@@ -2368,10 +2355,6 @@ RSpec.describe User, feature_category: :user_profile do
     end
   end
 
-  it_behaves_like 'TokenAuthenticatable' do
-    let(:token_field) { :feed_token }
-  end
-
   describe 'feed token' do
     it 'ensures a feed token on read' do
       user = create(:user, feed_token: nil)
@@ -2668,33 +2651,69 @@ RSpec.describe User, feature_category: :user_profile do
   describe 'needs_new_otp_secret?', :freeze_time do
     let(:user) { create(:user) }
 
-    context 'when no OTP is enabled' do
-      let(:user) { create(:user, :two_factor_via_webauthn) }
+    context 'when `delete_otp_no_webauthn` feature flag is enabled' do
+      context 'when no OTP is enabled' do
+        let(:user) { create(:user, :two_factor_via_webauthn) }
 
-      it 'returns true if otp_secret_expires_at is nil' do
-        expect(user.needs_new_otp_secret?).to eq(true)
+        it 'returns true if otp_secret_expires_at is nil' do
+          expect(user.needs_new_otp_secret?).to eq(true)
+        end
+
+        it 'returns true if the otp_secret_expires_at has passed' do
+          user.update!(otp_secret_expires_at: 10.minutes.ago)
+
+          expect(user.reload.needs_new_otp_secret?).to eq(true)
+        end
+
+        it 'returns false if the otp_secret_expires_at has not passed' do
+          user.update!(otp_secret_expires_at: 10.minutes.from_now)
+
+          expect(user.reload.needs_new_otp_secret?).to eq(false)
+        end
       end
 
-      it 'returns true if the otp_secret_expires_at has passed' do
-        user.update!(otp_secret_expires_at: 10.minutes.ago)
+      context 'when OTP is enabled' do
+        let(:user) { create(:user, :two_factor_via_otp) }
 
-        expect(user.reload.needs_new_otp_secret?).to eq(true)
-      end
+        it 'returns false even if ttl is expired' do
+          user.otp_secret_expires_at = 10.minutes.ago
 
-      it 'returns false if the otp_secret_expires_at has not passed' do
-        user.update!(otp_secret_expires_at: 10.minutes.from_now)
-
-        expect(user.reload.needs_new_otp_secret?).to eq(false)
+          expect(user.needs_new_otp_secret?).to eq(false)
+        end
       end
     end
 
-    context 'when OTP is enabled' do
-      let(:user) { create(:user, :two_factor_via_otp) }
+    context 'when `delete_otp_no_webauthn` feature flag is disabled' do
+      before do
+        stub_feature_flags(delete_otp_no_webauthn: false)
+      end
 
-      it 'returns false even if ttl is expired' do
-        user.otp_secret_expires_at = 10.minutes.ago
+      context 'when two-factor is not enabled' do
+        it 'returns true if otp_secret_expires_at is nil' do
+          expect(user.needs_new_otp_secret?).to eq(true)
+        end
 
-        expect(user.needs_new_otp_secret?).to eq(false)
+        it 'returns true if the otp_secret_expires_at has passed' do
+          user.update!(otp_secret_expires_at: 10.minutes.ago)
+
+          expect(user.reload.needs_new_otp_secret?).to eq(true)
+        end
+
+        it 'returns false if the otp_secret_expires_at has not passed' do
+          user.update!(otp_secret_expires_at: 10.minutes.from_now)
+
+          expect(user.reload.needs_new_otp_secret?).to eq(false)
+        end
+      end
+
+      context 'when two-factor is enabled' do
+        let(:user) { create(:user, :two_factor) }
+
+        it 'returns false even if ttl is expired' do
+          user.otp_secret_expires_at = 10.minutes.ago
+
+          expect(user.needs_new_otp_secret?).to eq(false)
+        end
       end
     end
   end
@@ -4499,32 +4518,6 @@ RSpec.describe User, feature_category: :user_profile do
       expect(user.followees).to contain_exactly(followee1, followee2)
     end
 
-    it 'provides the number of followers' do
-      user = create :user
-      follower1 = create :user
-      follower2 = create :user
-
-      expect(follower1.follow(user)).to be_truthy
-      expect(follower2.follow(user)).to be_truthy
-
-      follower1.block!
-
-      expect(user.followers).to contain_exactly(follower2)
-    end
-
-    it 'provides the number of followees' do
-      user = create :user
-      followee1 = create(:user)
-      followee2 = create(:user)
-
-      expect(user.follow(followee1)).to be_truthy
-      expect(user.follow(followee2)).to be_truthy
-
-      followee1.block!
-
-      expect(user.followees).to contain_exactly(followee2)
-    end
-
     it 'follow itself is not possible' do
       user = create :user
 
@@ -4909,11 +4902,43 @@ RSpec.describe User, feature_category: :user_profile do
   end
 
   describe '#solo_owned_organizations' do
-    let_it_be(:organization_owner) { create(:user) }
+    let_it_be_with_refind(:user) { create(:user) }
 
-    subject { organization_owner.solo_owned_organizations }
+    subject(:solo_owned_organizations) { user.solo_owned_organizations }
 
-    it_behaves_like 'resolves user solo-owned organizations'
+    context 'no owned organizations' do
+      it { is_expected.to be_empty }
+    end
+
+    context 'has owned organizations' do
+      let(:organization) { create(:organization) }
+
+      before do
+        organization.add_owner(user)
+      end
+
+      context 'not solo owner' do
+        let_it_be(:user2) { create(:user) }
+
+        before do
+          organization.add_owner(user2)
+        end
+
+        it { is_expected.to be_empty }
+      end
+
+      context 'solo owner' do
+        it { is_expected.to include(organization) }
+      end
+
+      context 'solo owner with other members' do
+        before do
+          create(:organization_user, organization: organization)
+        end
+
+        it { is_expected.to include(organization) }
+      end
+    end
   end
 
   describe '#can_remove_self?' do
@@ -4964,6 +4989,17 @@ RSpec.describe User, feature_category: :user_profile do
 
     it { is_expected.to contain_exactly private_group, child_group, project_group, project_group_parent }
 
+    context 'when fix_user_authorized_groups is disabled' do
+      before do
+        stub_feature_flags(fix_user_authorized_groups: false)
+      end
+
+      it 'omits ancestor groups of projects' do
+        is_expected.to include project_group
+        is_expected.not_to include project_group_parent
+      end
+    end
+
     context 'with shared memberships' do
       let_it_be(:shared_group) { create(:group) }
       let_it_be(:shared_group_descendant) { create(:group, parent: shared_group) }
@@ -4978,6 +5014,17 @@ RSpec.describe User, feature_category: :user_profile do
 
       it { is_expected.to include shared_group, shared_group_descendant }
       it { is_expected.not_to include other_group, shared_with_project_group }
+
+      context 'when fix_user_authorized_groups is disabled' do
+        before do
+          stub_feature_flags(fix_user_authorized_groups: false)
+        end
+
+        it 'omits subgroups of shared groups' do
+          is_expected.to include shared_group
+          is_expected.not_to include shared_group_descendant
+        end
+      end
     end
 
     context 'when a new column is added to namespaces table' do
@@ -6112,8 +6159,6 @@ RSpec.describe User, feature_category: :user_profile do
   end
 
   describe '#allow_password_authentication_for_web?' do
-    subject(:allow_password_authentication_for_web?) { user.allow_password_authentication_for_web? }
-
     context 'regular user' do
       let(:user) { build(:user) }
 
@@ -6133,13 +6178,9 @@ RSpec.describe User, feature_category: :user_profile do
 
       expect(user.allow_password_authentication_for_web?).to be_falsey
     end
-
-    it_behaves_like 'OmniAuth user password authentication'
   end
 
   describe '#allow_password_authentication_for_git?' do
-    subject(:allow_password_authentication_for_git?) { user.allow_password_authentication_for_git? }
-
     context 'regular user' do
       let(:user) { build(:user) }
 
@@ -6159,8 +6200,6 @@ RSpec.describe User, feature_category: :user_profile do
 
       expect(user.allow_password_authentication_for_git?).to be_falsey
     end
-
-    it_behaves_like 'OmniAuth user password authentication'
   end
 
   describe '#assigned_open_merge_requests_count' do
@@ -7406,40 +7445,35 @@ RSpec.describe User, feature_category: :user_profile do
   describe '#valid_password?' do
     subject(:validate_password) { user.valid_password?(password) }
 
-    let(:password) { user.password }
-
     context 'user with disallowed password' do
       let(:user) { create(:user, :disallowed_password) }
+      let(:password) { user.password }
 
       it { is_expected.to eq(false) }
     end
 
     context 'using a correct password' do
-      context 'with a regular user' do
-        let(:user) { create(:user) }
-        let(:password) { user.password }
+      let(:user) { create(:user) }
+      let(:password) { user.password }
 
-        it { is_expected.to eq(true) }
+      it { is_expected.to eq(true) }
 
-        context 'when password authentication for web is disabled' do
-          before do
-            stub_application_setting(password_authentication_enabled_for_web: false)
-            stub_application_setting(password_authentication_enabled_for_git: true)
-          end
-
-          it { is_expected.to eq(false) }
+      context 'when password authentication is disabled' do
+        before do
+          stub_application_setting(password_authentication_enabled_for_web: false)
+          stub_application_setting(password_authentication_enabled_for_git: false)
         end
 
-        context 'when user with LDAP identity' do
-          before do
-            create(:identity, provider: 'ldapmain', user: user)
-          end
-
-          it { is_expected.to eq(false) }
-        end
+        it { is_expected.to eq(false) }
       end
 
-      it_behaves_like 'OmniAuth user password authentication'
+      context 'when user with LDAP identity' do
+        before do
+          create(:identity, provider: 'ldapmain', user: user)
+        end
+
+        it { is_expected.to eq(false) }
+      end
     end
 
     context 'using a wrong password' do
@@ -8823,164 +8857,51 @@ RSpec.describe User, feature_category: :user_profile do
     end
   end
 
-  context 'normalized email reuse check' do
-    let(:error_message) { 'Email is not allowed. Please enter a different email address and try again.' }
-    let(:new_user) { build(:user, email: tumbled_email) }
+  context 'banned user normalized email reuse check' do
+    let_it_be(:existing_user) { create(:user) }
 
-    subject(:validate) { new_user.validate }
-
-    shared_examples 'adds a validation error' do |reason|
+    shared_examples 'does not perform the check' do
       specify do
-        expect(::Gitlab::AppLogger).to receive(:info).with(
-          message: 'Email failed validation check',
-          reason: reason,
-          username: new_user.username
-        )
-
-        validate
-
-        expect(new_user.errors.full_messages).to include(error_message)
-      end
-    end
-
-    shared_examples 'checking normalized email reuse limit' do
-      before do
-        stub_const("AntiAbuse::UniqueDetumbledEmailValidator::NORMALIZED_EMAIL_ACCOUNT_LIMIT", 2)
-      end
-
-      context 'when the normalized email limit has been reached by unique users' do
-        before do
-          create(:user, email: tumbled_email.split('@').join('1@'))
-        end
-
-        it_behaves_like 'adds a validation error', 'Detumbled email has reached the reuse limit'
-
-        it 'performs the normalized email limit check' do
-          expect(Email).to receive(:users_by_detumbled_email_count).and_call_original
-
-          subject
-        end
-      end
-
-      context 'when the normalized email limit has been reached by non-unique users' do
-        before do
-          user = described_class.find_by(email: normalized_email)
-          create(:email, user: user, email: tumbled_email.split('@').join('1@'))
-        end
-
-        it 'does not add an error' do
-          validate
-
-          expect(new_user.errors).to be_empty
-        end
-      end
-
-      context 'when the normalized email limit has not been reached' do
-        it 'does not add an error' do
-          validate
-
-          expect(new_user.errors).to be_empty
-        end
-      end
-
-      context 'when the feature flag is disabled' do
-        before do
-          stub_feature_flags(limit_normalized_email_reuse: false)
-        end
-
-        it 'does not perform the check' do
-          expect(Email).not_to receive(:users_by_detumbled_email_count)
-
-          subject
-        end
-      end
-    end
-
-    context 'when email has other validation errors' do
-      subject { build(:user, email: 'invalid-email').tap(&:valid?) }
-
-      it 'does not perform the normalized email checks' do
         expect(::Users::BannedUser).not_to receive(:by_detumbled_email)
-        expect(Email).not_to receive(:users_by_detumbled_email_count)
 
         subject
       end
     end
 
-    context 'when the email has not changed' do
-      it 'does not perform the normalized email checks' do
-        user = create(:user)
+    context 'when email has other validation errors' do
+      subject(:new_user) { build(:user, email: existing_user.email).tap(&:valid?) }
 
-        expect(::Users::BannedUser).not_to receive(:by_detumbled_email)
-        expect(Email).not_to receive(:users_by_detumbled_email_count)
-
-        user.valid?
-      end
+      it_behaves_like 'does not perform the check'
     end
 
     context 'when email has no other validation errors' do
-      context 'when the email is associated with a banned user' do
-        let(:tumbled_email) { 'banned+inbox1@test.com' }
-        let(:normalized_email) { 'banned@test.com' }
+      let(:error_message) { 'Email is not allowed. Please enter a different email address and try again.' }
+      let(:tumbled_email) { 'person+inbox1@test.com' }
+      let(:normalized_email) { 'person@test.com' }
+      let!(:banned_user) { create(:user, :banned, email: normalized_email) }
 
-        before do
-          create(:user, :banned, email: normalized_email)
-        end
+      subject(:new_user) { build(:user, email: tumbled_email).tap(&:valid?) }
 
-        it_behaves_like 'adds a validation error', 'Detumbled email is associated with a banned user'
+      it 'performs the check and adds an error' do
+        subject
 
-        it 'performs the banned user check' do
-          expect(::Users::BannedUser).to receive(:by_detumbled_email).and_call_original
+        expect(new_user.errors.full_messages).to include(error_message)
+      end
 
-          subject
-        end
+      context 'and does not match normalized email of a banned user' do
+        let(:tumbled_email) { 'unique+tumbled@email.com' }
 
-        it 'does not perform the normalized email limit check' do
-          expect(Email).not_to receive(:users_by_detumbled_email_count)
-
-          subject
-        end
-
-        context 'and does not match normalized email of a banned user' do
-          let(:tumbled_email) { 'unique+tumbled@email.com' }
-
-          it 'does not add an error' do
-            validate
-
-            expect(new_user.errors).to be_empty
-          end
-        end
-
-        context 'when feature flag is disabled' do
-          before do
-            stub_feature_flags(block_banned_user_normalized_email_reuse: false)
-          end
-
-          it 'does not perform the check' do
-            expect(::Users::BannedUser).not_to receive(:by_detumbled_email)
-          end
-
-          it_behaves_like 'checking normalized email reuse limit'
+        it 'does not add an error' do
+          expect(new_user.errors.full_messages).not_to include(error_message)
         end
       end
 
-      context 'when the email is not associated with a banned user' do
-        let(:tumbled_email) { 'active+inbox1@test.com' }
-        let(:normalized_email) { 'active@test.com' }
-
+      context 'when feature flag is disabled' do
         before do
-          create(:user, email: normalized_email)
+          stub_feature_flags(block_banned_user_normalized_email_reuse: false)
         end
 
-        it 'performs the check and does not add an error' do
-          expect(::Users::BannedUser).to receive(:by_detumbled_email).and_call_original
-
-          validate
-
-          expect(new_user.errors).to be_empty
-        end
-
-        it_behaves_like 'checking normalized email reuse limit'
+        it_behaves_like 'does not perform the check'
       end
     end
   end

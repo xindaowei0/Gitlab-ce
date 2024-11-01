@@ -56,7 +56,11 @@ module Gitlab
 
             validates :publish,
               absence: { message: "can only be used within a `pages` job" },
-              unless: -> { config.is_a?(Hash) && pages_job? }
+              unless: -> { pages_job? }
+
+            validates :pages,
+              absence: { message: "can only be used within a `pages` job" },
+              unless: -> { pages_job? }
           end
 
           entry :before_script, Entry::Commands,
@@ -196,9 +200,7 @@ module Gitlab
           end
 
           def pages_job?
-            return true if config[:pages].present?
-
-            name == :pages && config[:pages] != false # legacy behavior, overridable with `pages: false`
+            name == :pages
           end
 
           def self.allowed_keys

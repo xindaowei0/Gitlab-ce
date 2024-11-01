@@ -74,8 +74,13 @@
 .dropdown-menu-close {
   &:active,
   &:focus {
-    @apply gl-focus;
+    @include gl-focus;
   }
+}
+
+// Get search dropdown to line up with other nav dropdowns
+.search-input-container .dropdown-menu {
+  margin-top: 11px;
 }
 
 .dropdown-toggle,
@@ -176,8 +181,8 @@
 }
 
 @mixin dropdown-item-hover {
-  background-color: var(--gl-dropdown-option-background-color-unselected-hover);
-  color: var(--gl-dropdown-option-text-color-hover);
+  background-color: $gray-50;
+  color: $gl-text-color;
   outline: 0;
 }
 
@@ -617,7 +622,7 @@
 }
 
 .dropdown-input-field {
-  background-color: var(--gl-control-background-color-default);
+  background-color: $input-bg;
   display: block;
   width: 100%;
   min-height: 30px;
@@ -627,12 +632,12 @@
   padding-right: $gl-spacing-scale-3;
   color: $gray-700;
   line-height: 30px;
-  border: 1px solid var(--gl-control-border-color-default);
+  border: 1px solid $gray-400;
   border-radius: $gl-border-radius-base;
   outline: 0;
 
   &:focus {
-    @apply gl-focus;
+    @include gl-focus;
   }
 
   &:hover {

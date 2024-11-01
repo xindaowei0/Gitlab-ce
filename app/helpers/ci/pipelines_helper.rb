@@ -65,8 +65,7 @@ module Ci
         suggested_ci_templates: suggested_ci_templates.to_json,
         full_path: project.full_path,
         visibility_pipeline_id_type: visibility_pipeline_id_type,
-        show_jenkins_ci_prompt: show_jenkins_ci_prompt(project).to_s,
-        pipelines_analytics_path: charts_project_pipelines_path(project)
+        show_jenkins_ci_prompt: show_jenkins_ci_prompt(project).to_s
       }
     end
 
@@ -89,8 +88,7 @@ module Ci
         project_path: project.full_path,
         project_refs_endpoint: refs_project_path(project, sort: 'updated_desc'),
         settings_link: project_settings_ci_cd_path(project),
-        max_warnings: ::Gitlab::Ci::Warnings::MAX_LIMIT,
-        is_maintainer: can?(current_user, :maintainer_access, project)
+        max_warnings: ::Gitlab::Ci::Warnings::MAX_LIMIT
       }
     end
 
