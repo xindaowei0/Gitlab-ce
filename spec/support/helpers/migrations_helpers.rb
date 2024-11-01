@@ -19,8 +19,8 @@ module MigrationsHelpers
     migration_milestone < min_milestone
   end
 
-  def active_record_base(database: nil)
-    database_name = database || self.class.metadata[:database] || :main
+  def active_record_base(database: nil, name: nil)
+    database_name = database || self.class.metadata[:database] || ::Gitlab::Database.db_name_for_table(name) || :main
 
     unless ::Gitlab::Database.all_database_connections.include?(database_name)
       raise ArgumentError, "#{database_name} is not a valid argument"
@@ -30,7 +30,7 @@ module MigrationsHelpers
   end
 
   def table(name, database: nil, primary_key: nil)
-    Class.new(active_record_base(database: database)) do
+    Class.new(active_record_base(database: database, name: name)) do
       self.table_name = name
       self.inheritance_column = :_type_disabled
       self.primary_key = primary_key if primary_key.present?
@@ -44,7 +44,7 @@ module MigrationsHelpers
   end
 
   def partitioned_table(name, database: nil, by: :created_at, strategy: :monthly)
-    klass = Class.new(active_record_base(database: database)) do
+    klass = Class.new(active_record_base(database: database, name: name)) do
       include PartitionedTable
 
       self.table_name = name

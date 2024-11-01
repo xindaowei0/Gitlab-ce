@@ -52,12 +52,46 @@ module Gitlab
     MODE_SINGLE_DATABASE_CI_CONNECTION = "single-database-ci-connection"
     MODE_MULTIPLE_DATABASES = "multiple-databases"
 
+    def self.all_database_doc_files
+      Dir.glob(Rails.root.join("db/docs/*.yml"))
+    end
+
     def self.all_database_connection_files
       Dir.glob(Rails.root.join("db/database_connections/*.yaml"))
     end
 
     def self.all_gitlab_schema_files
       Dir.glob(Rails.root.join("db/gitlab_schemas/*.yaml"))
+    end
+
+    def self.all_table_schema_definitions
+      @all_table_schema_definitions ||=
+        all_database_doc_files
+          .map do |file|
+            yaml = YAML.safe_load_file(file)
+            { yaml['table_name'] => yaml['gitlab_schema'] }
+          end
+          .reduce(:merge)
+          .with_indifferent_access
+          .freeze
+    end
+
+    def self.gitlab_schema_connection_map
+      @gitlab_schema_connection_map ||= begin
+        connection_map = {}
+
+        ::Gitlab::Database.all_database_connections.map do |db, config|
+          config[:gitlab_schemas].each do |gitlab_schema|
+            connection_map[gitlab_schema] ||= db
+          end
+        end
+
+        connection_map.with_indifferent_access
+      end
+    end
+
+    def self.db_name_for_table(name)
+      gitlab_schema_connection_map[::Gitlab::Database.all_table_schema_definitions[name]]
     end
 
     def self.all_database_connections
