@@ -78,9 +78,13 @@ module Gitlab
         end
 
         def to_hash
-          self.to_runner_variables
-            .to_h { |env| [env.fetch(:key), env.fetch(:value)] }
-            .with_indifferent_access
+          result = ActiveSupport::HashWithIndifferentAccess.new
+
+          self.to_runner_variables.each do |env|
+            result[env.fetch(:key)] = env.fetch(:value)
+          end
+
+          result
         end
 
         def reject(&block)

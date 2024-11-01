@@ -26,12 +26,12 @@ module Gitlab
           end
 
           def raw?
-            @variable.fetch(:raw)
+            @variable.fetch(:raw, false)
           end
           alias_method :raw, :raw?
 
           def file?
-            @variable.fetch(:file)
+            @variable.fetch(:file, false)
           end
 
           def masked?
@@ -61,7 +61,7 @@ module Gitlab
           # don't expose `file` and `raw` attributes at all (stems from what the runner expects).
           #
           def to_runner_variable
-            @variable.reject do |hash_key, hash_value|
+            @variable.delete_if do |hash_key, hash_value|
               (hash_key == :file || hash_key == :raw) && hash_value == false
             end
           end
@@ -73,7 +73,7 @@ module Gitlab
             when ::Ci::HasVariable
               self.new(**resource.to_runner_variable)
             when self
-              resource.dup
+              resource
             else
               raise ArgumentError, "Unknown `#{resource.class}` variable resource!"
             end
