@@ -40,6 +40,11 @@ class ProjectCiCdSetting < ApplicationRecord
 
   chronic_duration_attr :runner_token_expiration_interval_human_readable, :runner_token_expiration_interval
 
+  def initialize(attributes = {})
+    super
+    assign_pipeline_override_secure_defaults
+  end
+
   def keep_latest_artifacts_available?
     # The project level feature can only be enabled when the feature is enabled instance wide
     Gitlab::CurrentSettings.current_application_settings.keep_latest_artifact? && keep_latest_artifact?
@@ -58,6 +63,13 @@ class ProjectCiCdSetting < ApplicationRecord
   end
 
   private
+
+  def assign_pipeline_override_secure_defaults
+    return if Feature.disabled?(:enforce_secure_defaults_for_pipeline_variable_overrides, project)
+
+    self.restrict_user_defined_variables = true
+    self.pipeline_variables_minimum_override_role = NO_ONE_ALLOWED_ROLE
+  end
 
   def role_map_pipeline_variables_minimum_override_role
     {

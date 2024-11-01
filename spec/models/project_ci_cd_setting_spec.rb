@@ -36,8 +36,14 @@ RSpec.describe ProjectCiCdSetting, feature_category: :continuous_integration do
   end
 
   describe '#pipeline_variables_minimum_override_role' do
-    it 'is maintainer by default' do
-      expect(described_class.new.pipeline_variables_minimum_override_role).to eq('maintainer')
+    it 'is no_one_allowed by default' do
+      expect(described_class.new.pipeline_variables_minimum_override_role).to eq('no_one_allowed')
+    end
+  end
+
+  describe '#restrict_user_defined_variables' do
+    it 'is true by default' do
+      expect(described_class.new.restrict_user_defined_variables).to be_truthy
     end
   end
 
