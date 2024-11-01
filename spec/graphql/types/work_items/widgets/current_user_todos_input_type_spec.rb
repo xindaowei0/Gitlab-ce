@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe ::Types::WorkItems::Widgets::CurrentUserTodosInputType, feature_category: :team_planning do
+RSpec.describe ::Types::WorkItems::Widgets::CurrentUserTodosInputType, feature_category: :notifications do
   it { expect(described_class.graphql_name).to eq('WorkItemWidgetCurrentUserTodosInput') }
 
   it { expect(described_class.arguments.keys).to match_array(%w[action todoId]) }

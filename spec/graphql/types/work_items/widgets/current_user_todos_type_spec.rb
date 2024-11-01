@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Types::WorkItems::Widgets::CurrentUserTodosType, feature_category: :team_planning do
+RSpec.describe Types::WorkItems::Widgets::CurrentUserTodosType, feature_category: :notifications do
   it 'exposes the expected fields' do
     expected_fields = %i[current_user_todos type]
 

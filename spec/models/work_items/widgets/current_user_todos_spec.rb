@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe WorkItems::Widgets::CurrentUserTodos, feature_category: :team_planning do
+RSpec.describe WorkItems::Widgets::CurrentUserTodos, feature_category: :notifications do
   let_it_be(:project) { create(:project) }
   let_it_be(:milestone) { create(:milestone, project: project) }
   let_it_be(:work_item) { create(:work_item, :issue, project: project, milestone: milestone) }
