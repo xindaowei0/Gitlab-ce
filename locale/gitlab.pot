@@ -10111,6 +10111,9 @@ msgstr ""
 msgid "Building your merge request… This page will update when the build is complete."
 msgstr ""
 
+msgid "Buildkite project GitLab token."
+msgstr ""
+
 msgid "Built-in"
 msgstr ""
 
@@ -17136,6 +17139,9 @@ msgid "DAST profile not found: %{name}"
 msgstr ""
 
 msgid "DAST profiles"
+msgstr ""
+
+msgid "DEPRECATED: This parameter has no effect since SSL verification will always be enabled."
 msgstr ""
 
 msgid "DNS"
@@ -39968,6 +39974,9 @@ msgstr ""
 msgid "Pipeline URL"
 msgstr ""
 
+msgid "Pipeline URL (for example, `https://buildkite.com/example/pipeline`)."
+msgstr ""
+
 msgid "Pipeline creation rate limits"
 msgstr ""
 
@@ -43080,9 +43089,6 @@ msgid "ProjectService|TeamCity server URL"
 msgstr ""
 
 msgid "ProjectService|The build configuration ID of the TeamCity project."
-msgstr ""
-
-msgid "ProjectService|The token you get after you create a Buildkite pipeline with a GitLab repository."
 msgstr ""
 
 msgid "ProjectService|To configure this integration, you should:"
