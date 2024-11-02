@@ -70,13 +70,13 @@ RSpec.describe CustomEmoji do
 
   describe '#for_namespaces' do
     let_it_be(:group) { create(:group) }
-    let_it_be(:custom_emoji) { create(:custom_emoji, namespace: group, name: 'parrot') }
+    let_it_be(:custom_emoji) { create(:custom_emoji, namespace: group, name: 'flying_parrot') }
 
     it { expect(described_class.for_namespaces([group.id])).to eq([custom_emoji]) }
 
     context 'with subgroup' do
       let_it_be(:subgroup) { create(:group, parent: group) }
-      let_it_be(:subgroup_emoji) { create(:custom_emoji, namespace: subgroup, name: 'parrot') }
+      let_it_be(:subgroup_emoji) { create(:custom_emoji, namespace: subgroup, name: 'flying_parrot') }
 
       it { expect(described_class.for_namespaces([subgroup.id, group.id])).to eq([subgroup_emoji]) }
     end
