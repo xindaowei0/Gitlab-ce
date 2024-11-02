@@ -1,0 +1,8 @@
+query getAsyncSuperSidebarData($fullPath: ID!) {
+  namespace(fullPath: $fullPath) {
+    sidebar {
+      openIssuesCount
+      openMergeRequestsCount
+    }
+  }
+}

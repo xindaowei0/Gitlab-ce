@@ -1,12 +1,22 @@
 <script>
+import { isEmpty } from 'lodash';
 import { GlAvatar, GlButton, GlIcon, GlBadge, GlTooltipDirective } from '@gitlab/ui';
+import superSidebarDataQuery from 'ee_else_ce/super_sidebar/graphql/queries/super_sidebar.query.graphql';
+import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { s__, sprintf } from '~/locale';
+import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import {
   CLICK_MENU_ITEM_ACTION,
   CLICK_PINNED_MENU_ITEM_ACTION,
   TRACKING_UNKNOWN_ID,
   TRACKING_UNKNOWN_PANEL,
+  GROUP_ISSUE_LIST,
+  PROJECT_ISSUE_LIST,
+  GROUP_MR_LIST,
+  PROJECT_MR_LIST,
+  GROUP_EPIC_LIST,
 } from '~/super_sidebar/constants';
+import { numberToMetricPrefix } from '~/lib/utils/number_utils';
 import eventHub from '../event_hub';
 import NavItemLink from './nav_item_link.vue';
 import NavItemRouterLink from './nav_item_router_link.vue';
@@ -30,10 +40,12 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
+  mixins: [glFeatureFlagMixin()],
   inject: {
     pinnedItemIds: { default: { ids: [] } },
     panelSupportsPins: { default: false },
     panelType: { default: '' },
+    fullPath: { default: '' },
   },
   props: {
     isInPinnedSection: {
@@ -68,12 +80,63 @@ export default {
   },
   data() {
     return {
+      sidebarData: null,
       isMouseIn: false,
       canClickPinButton: false,
     };
   },
+  apollo: {
+    sidebarData: {
+      query: superSidebarDataQuery,
+      variables() {
+        return { fullPath: this.fullPath };
+      },
+      skip() {
+        return !this.isAsyncSidebarCountsFlagEnabled || !this.fullPath;
+      },
+      update(data) {
+        return data.namespace.sidebar ?? {};
+      },
+      error(error) {
+        Sentry.captureException(error);
+      },
+    },
+  },
   computed: {
+    isAsyncSidebarCountsFlagEnabled() {
+      return this.glFeatures.asyncSidebarCounts;
+    },
+    isNavItemIssue() {
+      return this.item.id === GROUP_ISSUE_LIST || this.item.id === PROJECT_ISSUE_LIST;
+    },
+    isNavItemMR() {
+      return this.item.id === GROUP_MR_LIST || this.item.id === PROJECT_MR_LIST;
+    },
+    isNavItemEpic() {
+      return this.item.id === GROUP_EPIC_LIST;
+    },
+    issuesCount() {
+      return numberToMetricPrefix(this.sidebarData?.openIssuesCount);
+    },
+    mrCount() {
+      return numberToMetricPrefix(this.sidebarData?.openMergeRequestsCount);
+    },
+    epicsCount() {
+      return numberToMetricPrefix(this.sidebarData?.openEpicsCount);
+    },
     pillData() {
+      const isNavItemWithPill = this.isNavItemIssue || this.isNavItemMR || this.isNavItemEpic;
+
+      // when flag is enabled, if nav item is not issue, mr or epic (like learn gitlab), just return pill_count
+      if (this.isAsyncSidebarCountsFlagEnabled && isNavItemWithPill && !isEmpty(this.sidebarData)) {
+        if (this.isNavItemIssue) {
+          return this.issuesCount;
+        }
+        if (this.isNavItemMR) {
+          return this.mrCount;
+        }
+        return this.epicsCount;
+      }
       return this.item.pill_count;
     },
     hasPill() {
@@ -206,7 +269,7 @@ export default {
     updatePillValue({ value, itemId }) {
       if (this.item.id === itemId) {
         // https://gitlab.com/gitlab-org/gitlab/-/issues/428246
-        // fixing this linting issue is causing the pills not to async update
+        // fixing this linting issue is causing the pills not to async update for learn gitlab nav item
         //
         // eslint-disable-next-line vue/no-mutating-props
         this.item.pill_count = value;

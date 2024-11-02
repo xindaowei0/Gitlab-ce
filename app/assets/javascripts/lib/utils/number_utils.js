@@ -118,7 +118,7 @@ export function numberToHumanSize(size, digits = 2, locale) {
 }
 
 /**
- * Converts a number to kilos or megas.
+ * Converts a number to thousands or millions.
  *
  * For example:
  * - 123 becomes 123
@@ -131,6 +131,8 @@ export function numberToHumanSize(size, digits = 2, locale) {
  * @return {string} Formatted number
  */
 export function numberToMetricPrefix(number, uppercase = false) {
+  if (number === null || number === undefined || Number.isNaN(number)) return null;
+
   if (number < THOUSAND) {
     return number.toString();
   }
