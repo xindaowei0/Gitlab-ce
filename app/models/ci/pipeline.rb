@@ -35,16 +35,12 @@ module Ci
     INITIAL_PARTITION_VALUE = 100
     SECOND_PARTITION_VALUE = 101
     NEXT_PARTITION_VALUE = 102
-    ROUTING_FEATURE_FLAG = :pipelines_routing_table
 
     paginates_per 15
 
     sha_attribute :source_sha
     sha_attribute :target_sha
-    query_constraints :id, :partition_id
-    partitionable scope: ->(pipeline) { Ci::Pipeline.current_partition_value(pipeline.project) },
-      through: { table: :p_ci_pipelines, flag: ROUTING_FEATURE_FLAG }
-
+    partitionable scope: ->(pipeline) { Ci::Pipeline.current_partition_value(pipeline.project) }
     # Ci::CreatePipelineService returns Ci::Pipeline so this is the only place
     # where we can pass additional information from the service. This accessor
     # is used for storing the processed metadata for linting purposes.
@@ -515,12 +511,11 @@ module Ci
       return Ci::Pipeline.none if refs.empty?
 
       refs_values = refs.map { |ref| "(#{connection.quote(ref)})" }.join(",")
-      query = Arel.sql(sanitize_sql_array(["refs_values.ref = #{quoted_table_name}.ref"]))
-      join_query = success.where(query).order(id: :desc).limit(1)
+      join_query = success.where("refs_values.ref = ci_pipelines.ref").order(id: :desc).limit(1)
 
       Ci::Pipeline
         .from("(VALUES #{refs_values}) refs_values (ref)")
-        .joins("INNER JOIN LATERAL (#{join_query.to_sql}) #{quoted_table_name} ON TRUE")
+        .joins("INNER JOIN LATERAL (#{join_query.to_sql}) #{Ci::Pipeline.table_name} ON TRUE")
         .index_by(&:ref)
     end
 
@@ -605,10 +600,6 @@ module Ci
       ::Gitlab::Ci::PipelineObjectHierarchy.new(relation, options: options)
     end
 
-    def self.internal_id_scope_usage
-      :ci_pipelines
-    end
-
     def uses_needs?
       processables.where(scheduling_type: :dag).any?
     end
@@ -645,7 +636,9 @@ module Ci
     end
 
     def valid_commit_sha
-      self.errors.add(:sha, "can't be 00000000 (branch removal)") if Gitlab::Git.blank_ref?(self.sha)
+      if Gitlab::Git.blank_ref?(self.sha)
+        self.errors.add(:sha, "can't be 00000000 (branch removal)")
+      end
     end
 
     def git_author_name
@@ -758,7 +751,9 @@ module Ci
 
     def coverage
       coverage_array = latest_statuses.map(&:coverage).compact
-      coverage_array.sum / coverage_array.size if coverage_array.size >= 1
+      if coverage_array.size >= 1
+        coverage_array.sum / coverage_array.size
+      end
     end
 
     def update_builds_coverage
@@ -1401,7 +1396,9 @@ module Ci
     def age_in_minutes
       return 0 unless persisted?
 
-      raise ArgumentError, 'pipeline not fully loaded' unless has_attribute?(:created_at)
+      unless has_attribute?(:created_at)
+        raise ArgumentError, 'pipeline not fully loaded'
+      end
 
       return 0 unless created_at
 

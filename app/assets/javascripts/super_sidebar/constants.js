@@ -74,3 +74,9 @@ export const STORAGE_KEY = {
 };
 
 export const CONTEXT_NAMESPACE_GROUPS = 'groups';
+
+export const GROUP_ISSUE_LIST = 'group_issue_list';
+export const PROJECT_ISSUE_LIST = 'project_issue_list';
+export const GROUP_MR_LIST = 'group_merge_request_list';
+export const PROJECT_MR_LIST = 'project_merge_request_list';
+export const GROUP_EPIC_LIST = 'group_epic_list';

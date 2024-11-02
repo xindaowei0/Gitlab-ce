@@ -132,6 +132,13 @@ describe('Number Utils', () => {
   });
 
   describe('numberToMetricPrefix', () => {
+    it('if number argument is not a number, return `null`', () => {
+      expect(numberToMetricPrefix(123)).toEqual('123');
+      expect(numberToMetricPrefix(null)).toBe(null);
+      expect(numberToMetricPrefix(undefined)).toBe(null);
+      expect(numberToMetricPrefix('test')).toBe(null);
+    });
+
     it.each`
       number       | expected
       ${123}       | ${'123'}

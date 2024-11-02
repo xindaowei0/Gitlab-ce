@@ -35,6 +35,10 @@ class GroupsController < Groups::ApplicationController
 
   before_action :check_export_rate_limit!, only: [:export, :download_export]
 
+  before_action do
+    push_frontend_feature_flag(:async_sidebar_counts, group)
+  end
+
   before_action only: :issues do
     push_frontend_feature_flag(:frontend_caching, group)
     push_force_frontend_feature_flag(:work_items, group.work_items_feature_flag_enabled?)

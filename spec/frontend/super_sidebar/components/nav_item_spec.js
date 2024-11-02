@@ -1,6 +1,9 @@
+import Vue, { nextTick } from 'vue';
+import VueApollo from 'vue-apollo';
 import { GlBadge, GlButton, GlAvatar } from '@gitlab/ui';
 import { RouterLinkStub } from '@vue/test-utils';
-import { nextTick } from 'vue';
+import createMockApollo from 'helpers/mock_apollo_helper';
+import waitForPromises from 'helpers/wait_for_promises';
 import { mountExtended, extendedWrapper } from 'helpers/vue_test_utils_helper';
 import NavItem from '~/super_sidebar/components/nav_item.vue';
 import NavItemRouterLink from '~/super_sidebar/components/nav_item_router_link.vue';
@@ -9,11 +12,27 @@ import {
   CLICK_MENU_ITEM_ACTION,
   TRACKING_UNKNOWN_ID,
   TRACKING_UNKNOWN_PANEL,
+  GROUP_ISSUE_LIST,
+  PROJECT_ISSUE_LIST,
+  GROUP_MR_LIST,
+  PROJECT_MR_LIST,
 } from '~/super_sidebar/constants';
 import eventHub from '~/super_sidebar/event_hub';
+import superSidebarDataQuery from 'ee_else_ce/super_sidebar/graphql/queries/super_sidebar.query.graphql';
+import { sidebarDataCountResponse } from '../mock_data';
+
+Vue.use(VueApollo);
 
 describe('NavItem component', () => {
   let wrapper;
+
+  const withOpenItems = sidebarDataCountResponse({
+    openIssuesCount: 5,
+    openMergeRequestsCount: 2,
+  });
+
+  const successHandler = jest.fn().mockResolvedValue(sidebarDataCountResponse);
+  const successHandlerWithOpenItems = jest.fn().mockResolvedValue(withOpenItems);
 
   const findAvatar = () => wrapper.findComponent(GlAvatar);
   const findLink = () => wrapper.findByTestId('nav-item-link');
@@ -22,13 +41,26 @@ describe('NavItem component', () => {
   const findNavItemRouterLink = () => extendedWrapper(wrapper.findComponent(NavItemRouterLink));
   const findNavItemLink = () => extendedWrapper(wrapper.findComponent(NavItemLink));
 
-  const createWrapper = ({ item, props = {}, provide = {}, routerLinkSlotProps = {} }) => {
+  const createWrapper = ({
+    item,
+    props = {},
+    provide = {},
+    handler = successHandler,
+    asyncSidebarCountsFlagEnabled = false,
+    routerLinkSlotProps = {},
+  }) => {
     wrapper = mountExtended(NavItem, {
+      apolloProvider: createMockApollo([[superSidebarDataQuery, handler]]),
       propsData: {
         item,
         ...props,
       },
-      provide,
+      provide: {
+        glFeatures: {
+          asyncSidebarCounts: asyncSidebarCountsFlagEnabled,
+        },
+        ...provide,
+      },
       stubs: {
         RouterLink: {
           ...RouterLinkStub,
@@ -47,7 +79,7 @@ describe('NavItem component', () => {
   };
 
   describe('pills', () => {
-    it.each([0, 5, 3.4, 'foo', '10%'])('item with pill_data `%p` renders a pill', (pillCount) => {
+    it.each([0, 5, 3.4, 'foo', '10%'])('item with pill_count `%p` renders a pill', (pillCount) => {
       createWrapper({ item: { title: 'Foo', pill_count: pillCount } });
 
       expect(findPill().text()).toBe(pillCount.toString());
@@ -102,6 +134,179 @@ describe('NavItem component', () => {
         await wrapper.setProps({ item: { title: 'Foo', pill_count: 10 } });
         expect(findPill().text()).toBe('10');
       });
+    });
+
+    // @todo: finish/fix tests
+    describe('when flag `asyncSidebarCounts` is disabled', () => {
+      it('async sidebar count query is not called', async () => {
+        createWrapper({ item: { title: 'Foo' }, asyncSidebarCountsFlagEnabled: false });
+        await waitForPromises();
+
+        expect(findLink().exists()).toBe(true);
+
+        expect(successHandler).not.toHaveBeenCalled();
+      });
+
+      it('pill_count is used as a value for the pill', async () => {
+        createWrapper({
+          item: { title: 'Foo', pill_count: 47 },
+          asyncSidebarCountsFlagEnabled: false,
+        });
+        await waitForPromises();
+
+        expect(findPill().text()).toBe('47');
+      });
+    });
+
+    describe('when flag `asyncSidebarCounts` is enabled', () => {
+      it('when there is no `fullPath` prop, the query is not called', async () => {
+        createWrapper({ item: { title: 'Foo' }, asyncSidebarCountsFlagEnabled: true });
+        await waitForPromises();
+
+        expect(findLink().exists()).toBe(true);
+
+        expect(successHandler).not.toHaveBeenCalled();
+      });
+
+      it('when there is a `fullPath` prop, the query is called', async () => {
+        createWrapper({
+          item: { title: 'Foo' },
+          provide: {
+            fullPath: 'group',
+          },
+          asyncSidebarCountsFlagEnabled: true,
+        });
+        await waitForPromises();
+
+        expect(successHandler).toHaveBeenCalled();
+      });
+
+      it('async sidebar query value is used instead of `pill_count` as value for the pill', async () => {
+        createWrapper({
+          item: { id: GROUP_ISSUE_LIST, title: 'Foo', pill_count: 47 },
+          provide: {
+            fullPath: 'group',
+          },
+          handler: successHandlerWithOpenItems,
+          asyncSidebarCountsFlagEnabled: true,
+        });
+        await waitForPromises();
+        expect(successHandlerWithOpenItems).toHaveBeenCalled();
+
+        expect(findPill().text()).toBe('5');
+      });
+
+      it('async sidebar query value is `undefined`, the pill is not rendered', async () => {
+        const mockHandler = jest.fn().mockResolvedValue(
+          sidebarDataCountResponse({
+            openIssuesCount: undefined,
+          }),
+        );
+        createWrapper({
+          item: { id: GROUP_ISSUE_LIST, title: 'Foo' },
+          provide: {
+            fullPath: 'group',
+          },
+          handler: mockHandler,
+          asyncSidebarCountsFlagEnabled: true,
+        });
+        await waitForPromises();
+
+        expect(findPill().exists()).toBe(false);
+      });
+
+      it('async sidebar query value is `null`, the pill is not rendered', async () => {
+        const mockHandler = jest.fn().mockResolvedValue(
+          sidebarDataCountResponse({
+            openIssuesCount: null,
+          }),
+        );
+
+        createWrapper({
+          item: { id: GROUP_ISSUE_LIST, title: 'Foo' },
+          provide: {
+            fullPath: 'group',
+          },
+          handler: mockHandler,
+          asyncSidebarCountsFlagEnabled: true,
+        });
+        await waitForPromises();
+
+        expect(findPill().exists()).toBe(false);
+      });
+
+      it.each`
+        location     | fullPath           | itemId                | count     | result
+        ${'group'}   | ${'group'}         | ${GROUP_ISSUE_LIST}   | ${0}      | ${0}
+        ${'group'}   | ${'group'}         | ${GROUP_ISSUE_LIST}   | ${10}     | ${10}
+        ${'group'}   | ${'group'}         | ${GROUP_ISSUE_LIST}   | ${100234} | ${'100.2k'}
+        ${'project'} | ${'group/project'} | ${PROJECT_ISSUE_LIST} | ${0}      | ${0}
+        ${'project'} | ${'group/project'} | ${PROJECT_ISSUE_LIST} | ${5}      | ${5}
+        ${'project'} | ${'group/project'} | ${PROJECT_ISSUE_LIST} | ${55650}  | ${'55.6k'}
+      `(
+        'on the $location level an issue nav item with count $count should render $count',
+        async ({ fullPath, itemId, count, result }) => {
+          const mockHandler = jest.fn().mockResolvedValue(
+            sidebarDataCountResponse({
+              openIssuesCount: count,
+            }),
+          );
+
+          createWrapper({
+            item: {
+              id: itemId,
+              title: 'Foo',
+            },
+            provide: {
+              fullPath,
+            },
+            handler: mockHandler,
+            asyncSidebarCountsFlagEnabled: true,
+          });
+
+          await waitForPromises();
+
+          expect(mockHandler).toHaveBeenCalled();
+
+          expect(findPill().text()).toBe(result.toString());
+        },
+      );
+
+      it.each`
+        location     | fullPath           | itemId             | count     | result
+        ${'group'}   | ${'group'}         | ${GROUP_MR_LIST}   | ${0}      | ${0}
+        ${'group'}   | ${'group'}         | ${GROUP_MR_LIST}   | ${10}     | ${10}
+        ${'group'}   | ${'group'}         | ${GROUP_MR_LIST}   | ${100234} | ${'100.2k'}
+        ${'project'} | ${'group/project'} | ${PROJECT_MR_LIST} | ${0}      | ${0}
+        ${'project'} | ${'group/project'} | ${PROJECT_MR_LIST} | ${5}      | ${5}
+        ${'project'} | ${'group/project'} | ${PROJECT_MR_LIST} | ${55650}  | ${'55.6k'}
+      `(
+        'on the $location level a merge request nav item with count $count should render $count',
+        async ({ fullPath, itemId, count, result }) => {
+          const mockHandler = jest.fn().mockResolvedValue(
+            sidebarDataCountResponse({
+              openMergeRequestsCount: count,
+            }),
+          );
+
+          createWrapper({
+            item: {
+              id: itemId,
+              title: 'Foo',
+            },
+            provide: {
+              fullPath,
+            },
+            handler: mockHandler,
+            asyncSidebarCountsFlagEnabled: true,
+          });
+
+          await waitForPromises();
+          expect(mockHandler).toHaveBeenCalled();
+
+          expect(findPill().text()).toBe(result.toString());
+        },
+      );
     });
   });
 

@@ -690,11 +690,6 @@ msgid_plural "%{count} contacts"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "%{count} event has ocurred"
-msgid_plural "%{count} events have ocurred"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "%{count} files touched"
 msgstr ""
 
@@ -881,6 +876,9 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "%{host} connection failed: %{error}."
+msgstr ""
+
+msgid "%{host} could not be reached. %{cta}"
 msgstr ""
 
 msgid "%{host} reachable."
@@ -3186,7 +3184,7 @@ msgstr ""
 msgid "Add a title..."
 msgstr ""
 
-msgid "Add a to-do item"
+msgid "Add a to do"
 msgstr ""
 
 msgid "Add an SSH key"
@@ -3462,7 +3460,7 @@ msgstr ""
 msgid "Added %{timeAgo} by"
 msgstr ""
 
-msgid "Added a to-do item."
+msgid "Added a to do."
 msgstr ""
 
 msgid "Added an issue to an epic."
@@ -3527,7 +3525,7 @@ msgstr ""
 msgid "Adds a timeline event to incident."
 msgstr ""
 
-msgid "Adds a to-do item."
+msgid "Adds a to do."
 msgstr ""
 
 msgid "Adds an issue to an epic."
@@ -9355,15 +9353,6 @@ msgstr ""
 msgid "Boards|Are you sure you want to delete this board?"
 msgstr ""
 
-msgid "Boards|Because this is the only board here, when this board is deleted, a new default Development board will be created."
-msgstr ""
-
-msgid "Boards|Because this is the only board in this group, when this board is deleted, a new default Development board will be created."
-msgstr ""
-
-msgid "Boards|Because this is the only board in this project, when this board is deleted, a new default Development board will be created."
-msgstr ""
-
 msgid "Boards|Blocked by %{blockedByCount} %{issuableType}"
 msgid_plural "Boards|Blocked by %{blockedByCount} %{issuableType}s"
 msgstr[0] ""
@@ -10389,9 +10378,6 @@ msgstr ""
 msgid "By quarter"
 msgstr ""
 
-msgid "By selecting Continue or registering through a third party, I agree that GitLab can contact me by email or telephone about its product, services, or events."
-msgstr ""
-
 msgid "By using a primary email tied to an Enterprise email address, you acknowledge that this account is an Enterprise User."
 msgstr ""
 
@@ -10520,12 +10506,6 @@ msgstr ""
 msgid "CICD|Allow Git push requests to the repository"
 msgstr ""
 
-msgid "CICD|Authentication events from the last 30 days. %{linkStart}Learn more.%{linkEnd}"
-msgstr ""
-
-msgid "CICD|Authentication log"
-msgstr ""
-
 msgid "CICD|Authorized groups and projects"
 msgstr ""
 
@@ -10589,9 +10569,6 @@ msgstr ""
 msgid "CICD|Maintainer"
 msgstr ""
 
-msgid "CICD|No authentication events in the last 30 days."
-msgstr ""
-
 msgid "CICD|Only this project and any groups and projects in the allowlist"
 msgstr ""
 
@@ -10617,12 +10594,6 @@ msgid "CICD|The Auto DevOps pipeline runs if no alternative CI configuration fil
 msgstr ""
 
 msgid "CICD|There are several CI/CD limits in place."
-msgstr ""
-
-msgid "CICD|There are too many entries to display. Download the CSV file to view the full log."
-msgstr ""
-
-msgid "CICD|There was a problem fetching authentication logs."
 msgstr ""
 
 msgid "CICD|Unprotected branches will not have access to the cache from protected branches."
@@ -15022,6 +14993,9 @@ msgstr ""
 msgid "ContainerRegistry|Cleanup pending"
 msgstr ""
 
+msgid "ContainerRegistry|Cleanup policies"
+msgstr ""
+
 msgid "ContainerRegistry|Cleanup policy for tags is disabled"
 msgstr ""
 
@@ -15059,9 +15033,6 @@ msgid "ContainerRegistry|Container protection rule deleted."
 msgstr ""
 
 msgid "ContainerRegistry|Container protection rule updated."
-msgstr ""
-
-msgid "ContainerRegistry|Container registry cleanup policies"
 msgstr ""
 
 msgid "ContainerRegistry|Continuous container scanning runs in the registry when any image or database is updated."
@@ -15246,7 +15217,7 @@ msgstr ""
 msgid "ContainerRegistry|Set cleanup rules"
 msgstr ""
 
-msgid "ContainerRegistry|Set rules to automatically remove unused image tags to save storage space."
+msgid "ContainerRegistry|Set rules to automatically remove unused packages to save storage space."
 msgstr ""
 
 msgid "ContainerRegistry|Set up cleanup"
@@ -15802,9 +15773,6 @@ msgid "Copy ID"
 msgstr ""
 
 msgid "Copy KRB5 clone URL"
-msgstr ""
-
-msgid "Copy MLflow run ID"
 msgstr ""
 
 msgid "Copy SSH clone URL"
@@ -20148,9 +20116,6 @@ msgstr ""
 msgid "Download (%{size})"
 msgstr ""
 
-msgid "Download CSV"
-msgstr ""
-
 msgid "Download PDF"
 msgstr ""
 
@@ -20466,6 +20431,18 @@ msgstr ""
 msgid "DuoEnterprise|You now have access to GitLab Duo Enterprise, the only AI solution that supports developers at every stage of the software development lifecycle."
 msgstr ""
 
+msgid "DuoFreeAccessEndingBanner|Buy Duo Pro"
+msgstr ""
+
+msgid "DuoFreeAccessEndingBanner|Dismiss Free Access Ending banner"
+msgstr ""
+
+msgid "DuoFreeAccessEndingBanner|Free access to GitLab Duo is ending on %{date}"
+msgstr ""
+
+msgid "DuoFreeAccessEndingBanner|Starting %{date}, all GitLab Duo features, including Duo Chat, %{link_start}require a paid add-on subscription.%{link_end} To ensure uninterrupted access to Code Suggestions and Chat, buy Duo Pro and assign seats to your users. Or, for Duo Enterprise options, contact Sales."
+msgstr ""
+
 msgid "DuoProDiscover|A single platform integrates the best AI model for each use case across the entire development workflow."
 msgstr ""
 
@@ -20673,13 +20650,16 @@ msgstr ""
 msgid "Edit Geo Site"
 msgstr ""
 
+msgid "Edit Identity"
+msgstr ""
+
 msgid "Edit Password"
 msgstr ""
 
-msgid "Edit Release"
+msgid "Edit Pipeline Schedule"
 msgstr ""
 
-msgid "Edit Scheduled Pipeline"
+msgid "Edit Release"
 msgstr ""
 
 msgid "Edit Slack integration"
@@ -20731,9 +20711,6 @@ msgid "Edit group application"
 msgstr ""
 
 msgid "Edit group: %{group_name}"
-msgstr ""
-
-msgid "Edit identity"
 msgstr ""
 
 msgid "Edit identity for %{user_name}"
@@ -26654,6 +26631,9 @@ msgstr ""
 msgid "GroupSelect|Select a group"
 msgstr ""
 
+msgid "GroupSettings|'%{name}' has been scheduled for removal on %{date}."
+msgstr ""
+
 msgid "GroupSettings|After the instance reaches the user cap, any user who is added or requests access must be approved by an administrator. Leave empty for an unlimited user cap. If you change the user cap to unlimited, you must re-enable %{project_sharing_docs_link_start}project sharing%{link_end} and %{group_sharing_docs_link_start}group sharing%{link_end}."
 msgstr ""
 
@@ -27655,6 +27635,9 @@ msgid "How to track time"
 msgstr ""
 
 msgid "HttpDestinationValidator validates only http external audit event destinations."
+msgstr ""
+
+msgid "I agree that by clicking continue or registering through a third party GitLab may contact me via email and telephone about its product, services and events."
 msgstr ""
 
 msgid "I forgot my password"
@@ -30166,10 +30149,7 @@ msgstr ""
 msgid "Issues closed"
 msgstr ""
 
-msgid "Issues exist in projects. Select a project to create an issue, or create a project."
-msgstr ""
-
-msgid "Issues exist in projects. To create an issue, first create a project."
+msgid "Issues exist in projects, so to create an issue, first create a project."
 msgstr ""
 
 msgid "Issues must match this scope to appear in this list."
@@ -32906,7 +32886,7 @@ msgstr ""
 msgid "Mark this issue as related to another issue"
 msgstr ""
 
-msgid "Mark to-do item as done"
+msgid "Mark to do as done"
 msgstr ""
 
 msgid "Markdown Help"
@@ -32990,7 +32970,7 @@ msgstr ""
 msgid "Marked this issue as related to %{issue_ref}."
 msgstr ""
 
-msgid "Marked to-do item as done."
+msgid "Marked to do as done."
 msgstr ""
 
 msgid "Marks"
@@ -33002,7 +32982,7 @@ msgstr ""
 msgid "Marks this issue as related to %{issue_ref}."
 msgstr ""
 
-msgid "Marks to-do item as done."
+msgid "Marks to do as done."
 msgstr ""
 
 msgid "Match not found; try refining your search query."
@@ -34906,10 +34886,19 @@ msgstr ""
 msgid "MlModelRegistry|Delete model"
 msgstr ""
 
+msgid "MlModelRegistry|Delete model version"
+msgstr ""
+
+msgid "MlModelRegistry|Delete model version?"
+msgstr ""
+
 msgid "MlModelRegistry|Delete version"
 msgstr ""
 
 msgid "MlModelRegistry|Delete version %{versionName}"
+msgstr ""
+
+msgid "MlModelRegistry|Deleting this model version will delete the associated artifacts."
 msgstr ""
 
 msgid "MlModelRegistry|Deleting this version also deletes all of its imported or uploaded artifacts and its settings."
@@ -35075,9 +35064,6 @@ msgid "MlModelRegistry|Package creation failed"
 msgstr ""
 
 msgid "MlModelRegistry|Parameters"
-msgstr ""
-
-msgid "MlModelRegistry|Performance"
 msgstr ""
 
 msgid "MlModelRegistry|Provide a subfolder name to organize your artifacts. Entering an existing subfolder's name will place artifacts in the existing folder"
@@ -35358,24 +35344,6 @@ msgstr ""
 msgid "MrList|Review requested from %{name}"
 msgstr ""
 
-msgid "MrReports|All reports"
-msgstr ""
-
-msgid "MrReports|Blockers"
-msgstr ""
-
-msgid "MrReports|Code quality"
-msgstr ""
-
-msgid "MrReports|License Compliance"
-msgstr ""
-
-msgid "MrReports|Reports"
-msgstr ""
-
-msgid "MrReports|Security"
-msgstr ""
-
 msgid "MrSurvey|By continuing, you acknowledge that responses will be used to improve GitLab and in accordance with the %{linkStart}GitLab Privacy Policy%{linkEnd}."
 msgstr ""
 
@@ -35446,9 +35414,6 @@ msgid "Name is already taken."
 msgstr ""
 
 msgid "Name must start with a letter, digit, emoji, or underscore."
-msgstr ""
-
-msgid "Name of the Jenkins project."
 msgstr ""
 
 msgid "Name to be used as the sender for emails from Service Desk."
@@ -35910,6 +35875,9 @@ msgid "New File"
 msgstr ""
 
 msgid "New Group"
+msgstr ""
+
+msgid "New Identity"
 msgstr ""
 
 msgid "New Issue"
@@ -38151,9 +38119,6 @@ msgstr ""
 msgid "Only include features new to your current subscription tier."
 msgstr ""
 
-msgid "Only issues can be linked from this form. You can also link this issue from an epic or task."
-msgstr ""
-
 msgid "Only log Akismet verdict, do not prevent issue or snippet creation when spam is detected."
 msgstr ""
 
@@ -39625,9 +39590,6 @@ msgstr ""
 msgid "Password confirmation"
 msgstr ""
 
-msgid "Password of the Jenkins server."
-msgstr ""
-
 msgid "Password of the user."
 msgstr ""
 
@@ -40228,7 +40190,7 @@ msgstr ""
 msgid "PipelineSchedules|An error occurred while updating the pipeline schedule."
 msgstr ""
 
-msgid "PipelineSchedules|Are you sure you want to delete this scheduled pipeline?"
+msgid "PipelineSchedules|Are you sure you want to delete this pipeline schedule?"
 msgstr ""
 
 msgid "PipelineSchedules|Can have custom CI/CD variables."
@@ -40243,13 +40205,13 @@ msgstr ""
 msgid "PipelineSchedules|Cron timezone"
 msgstr ""
 
-msgid "PipelineSchedules|Delete scheduled pipeline"
+msgid "PipelineSchedules|Delete pipeline schedule"
 msgstr ""
 
 msgid "PipelineSchedules|Description"
 msgstr ""
 
-msgid "PipelineSchedules|Edit scheduled pipeline"
+msgid "PipelineSchedules|Edit pipeline schedule"
 msgstr ""
 
 msgid "PipelineSchedules|Explore plan limits"
@@ -40297,7 +40259,7 @@ msgstr ""
 msgid "PipelineSchedules|Provide a short description for this pipeline"
 msgstr ""
 
-msgid "PipelineSchedules|Run scheduled pipeline"
+msgid "PipelineSchedules|Run pipeline schedule"
 msgstr ""
 
 msgid "PipelineSchedules|Runs for a specific branch or tag."
@@ -42622,6 +42584,9 @@ msgstr ""
 msgid "Project '%{project_name}' was successfully updated."
 msgstr ""
 
+msgid "Project '%{project_name}' will be deleted on %{date}"
+msgstr ""
+
 msgid "Project Badges"
 msgstr ""
 
@@ -42773,9 +42738,6 @@ msgid "Project:Branches: %{source_project_path}:%{source_branch} → %{target_pr
 msgstr ""
 
 msgid "ProjectActivityRSS|Subscribe"
-msgstr ""
-
-msgid "ProjectCreationLevel|Administrators"
 msgstr ""
 
 msgid "ProjectCreationLevel|Default project creation protection"
@@ -48437,7 +48399,7 @@ msgstr ""
 msgid "ScanResultPolicy|Prevent approval by merge request's author"
 msgstr ""
 
-msgid "ScanResultPolicy|Prevent branch modification"
+msgid "ScanResultPolicy|Prevent project branch modification"
 msgstr ""
 
 msgid "ScanResultPolicy|Prevent pushing and force pushing"
@@ -49469,9 +49431,6 @@ msgstr ""
 msgid "SecurityOrchestration|%{frameworkName} has %{projectLength} %{projects}"
 msgstr ""
 
-msgid "SecurityOrchestration|%{pageSize}+ projects which have compliance framework:"
-msgstr ""
-
 msgid "SecurityOrchestration|%{scanners}"
 msgstr ""
 
@@ -49832,12 +49791,6 @@ msgid "SecurityOrchestration|Maximum action limit for scan execution policies wi
 msgstr ""
 
 msgid "SecurityOrchestration|Merge request approval"
-msgstr ""
-
-msgid "SecurityOrchestration|Merge request approval policies allow a maximum 1 bot message action."
-msgstr ""
-
-msgid "SecurityOrchestration|Merge request approval policies allow a maximum of 5 approver actions."
 msgstr ""
 
 msgid "SecurityOrchestration|Merge request approval policies can only be created by project owners."
@@ -54973,6 +54926,9 @@ msgstr ""
 msgid "The Telegram bot token (for example, `123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11`)."
 msgstr ""
 
+msgid "The URL of the Jenkins server."
+msgstr ""
+
 msgid "The URL should start with http:// or https://"
 msgstr ""
 
@@ -55331,6 +55287,9 @@ msgstr ""
 msgid "The name of the CI/CD configuration file. A path relative to the root directory is optional (for example %{code_open}my/path/.myfile.yml%{code_close})."
 msgstr ""
 
+msgid "The name of the Jenkins project. Copy the name from the end of the URL to the project."
+msgstr ""
+
 msgid "The namespace storage size (%{current_size}) exceeds the limit of %{size_limit} by %{exceeded_size}. You won't be able to push new code to this project. Please contact your GitLab administrator for more information."
 msgstr ""
 
@@ -55353,6 +55312,9 @@ msgid "The parent epic is confidential and can only contain confidential epics a
 msgstr ""
 
 msgid "The parent group of this %{context} is pending deletion, so this %{context} will also be deleted on %{date}."
+msgstr ""
+
+msgid "The password for the Jenkins server."
 msgstr ""
 
 msgid "The password for your GitLab account on %{gitlab_url} has successfully been changed."
@@ -55521,6 +55483,9 @@ msgid "The user you are trying to approve is not pending approval"
 msgstr ""
 
 msgid "The user you are trying to deactivate has been active in the past %{minimum_inactive_days} days and cannot be deactivated"
+msgstr ""
+
+msgid "The username for the Jenkins server."
 msgstr ""
 
 msgid "The value of the provided variable exceeds the %{count} character limit"
@@ -58501,9 +58466,6 @@ msgstr ""
 msgid "URL of the Grafana instance to link to from the Metrics Dashboard menu item."
 msgstr ""
 
-msgid "URL of the Jenkins server."
-msgstr ""
-
 msgid "URL of the Mock CI integration."
 msgstr ""
 
@@ -60252,9 +60214,6 @@ msgid "Username is already taken."
 msgstr ""
 
 msgid "Username is available."
-msgstr ""
-
-msgid "Username of the Jenkins server."
 msgstr ""
 
 msgid "Username or email"
@@ -62418,7 +62377,7 @@ msgstr ""
 msgid "WorkItem|Add a title"
 msgstr ""
 
-msgid "WorkItem|Add a to-do item"
+msgid "WorkItem|Add a to do"
 msgstr ""
 
 msgid "WorkItem|Add up to %{MAX_WORK_ITEMS} items at a time."
@@ -66190,9 +66149,6 @@ msgid "must not be an owner of the namespace"
 msgstr ""
 
 msgid "must not contain commonly used combinations of words and letters"
-msgstr ""
-
-msgid "must only be set for bot user types"
 msgstr ""
 
 msgid "must only contain letters, digits, forward-slash, underscore, hyphen or period"
