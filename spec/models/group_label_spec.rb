@@ -45,7 +45,7 @@ RSpec.describe GroupLabel do
       let(:target_project) { build_stubbed(:project, namespace: namespace) }
 
       it 'returns a String reference to the object' do
-        expect(label.to_reference(source_project, target_project: target_project)).to(
+        expect(label.to_reference(source_project, target_container: target_project)).to(
           eq("#{source_project.path}~#{label.id}")
         )
       end

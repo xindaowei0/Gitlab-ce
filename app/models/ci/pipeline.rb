@@ -645,7 +645,9 @@ module Ci
     end
 
     def valid_commit_sha
-      self.errors.add(:sha, "can't be 00000000 (branch removal)") if Gitlab::Git.blank_ref?(self.sha)
+      if Gitlab::Git.blank_ref?(self.sha)
+        self.errors.add(:sha, "can't be 00000000 (branch removal)")
+      end
     end
 
     def git_author_name
@@ -758,7 +760,9 @@ module Ci
 
     def coverage
       coverage_array = latest_statuses.map(&:coverage).compact
-      coverage_array.sum / coverage_array.size if coverage_array.size >= 1
+      if coverage_array.size >= 1
+        coverage_array.sum / coverage_array.size
+      end
     end
 
     def update_builds_coverage
@@ -1401,7 +1405,9 @@ module Ci
     def age_in_minutes
       return 0 unless persisted?
 
-      raise ArgumentError, 'pipeline not fully loaded' unless has_attribute?(:created_at)
+      unless has_attribute?(:created_at)
+        raise ArgumentError, 'pipeline not fully loaded'
+      end
 
       return 0 unless created_at
 
