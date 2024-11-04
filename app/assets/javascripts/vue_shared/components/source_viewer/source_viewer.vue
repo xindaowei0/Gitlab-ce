@@ -141,7 +141,7 @@ export default {
 </script>
 
 <template>
-  <div class="gl-flex">
+  <div class="gl-relative gl-flex">
     <blame v-if="showBlame && blameInfo.length" :blame-info="blameInfo" />
 
     <div
@@ -167,7 +167,6 @@ export default {
         :highlighted-content="chunk.highlightedContent"
         :total-lines="chunk.totalLines"
         :starting-from="chunk.startingFrom"
-        :blame-path="blob.blamePath"
         @appear="() => handleAppear(index)"
       />
     </div>

@@ -123,7 +123,7 @@ td.line-numbers {
 
 .blob-viewer {
   .line-numbers {
-    min-width: 6rem;
+    min-width: 4rem;
     // for server-side-rendering
     .line-links {
       display: flex;

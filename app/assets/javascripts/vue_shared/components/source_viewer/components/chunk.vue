@@ -2,7 +2,6 @@
 <script>
 import { GlIntersectionObserver } from '@gitlab/ui';
 import SafeHtml from '~/vue_shared/directives/safe_html';
-import { getPageParamValue, getPageSearchString } from '~/blob/utils';
 
 /*
  * We only highlight the chunk that is currently visible to the user.
@@ -49,10 +48,6 @@ export default {
       required: false,
       default: 0,
     },
-    blamePath: {
-      type: String,
-      required: true,
-    },
   },
   data() {
     return {
@@ -62,10 +57,6 @@ export default {
   computed: {
     shouldHighlight() {
       return Boolean(this.highlightedContent) && (this.hasAppeared || this.isHighlighted);
-    },
-    pageSearchString() {
-      const page = getPageParamValue(this.number);
-      return getPageSearchString(this.blamePath, page);
     },
     codeStyling() {
       const defaultGutterWidth = 96;
@@ -93,11 +84,6 @@ export default {
         class="diff-line-num line-links line-numbers gl-border-r gl-z-3 gl-flex !gl-p-0"
       >
         <a
-          class="file-line-blame gl-select-none !gl-shadow-none"
-          data-event-tracking="click_chunk_blame_on_blob_page"
-          :href="`${blamePath}${pageSearchString}#L${calculateLineNumber(index)}`"
-        ></a>
-        <a
           :id="`L${calculateLineNumber(index)}`"
           class="file-line-num gl-select-none !gl-shadow-none"
           :href="`#L${calculateLineNumber(index)}`"
@@ -115,7 +101,8 @@ export default {
     <gl-intersection-observer class="gl-w-full" @appear="handleChunkAppear">
       <pre
         class="code highlight gl-m-0 gl-w-full !gl-overflow-visible !gl-border-none !gl-p-0 gl-leading-0"
-      ><code v-if="shouldHighlight" v-safe-html="highlightedContent" :style="codeStyling" data-testid="content"></code><code v-else v-once class="line !gl-whitespace-pre-wrap gl-ml-1" data-testid="content" v-text="rawContent"></code></pre>
+      ><code v-if="shouldHighlight" v-safe-html="highlightedContent" :style="codeStyling" data-testid="content"></code><code v-else v-once class="line !gl-whitespace-pre-wrap gl-ml-1" data-testid="content">{{ rawContent }}
+</code></pre>
     </gl-intersection-observer>
   </div>
 </template>

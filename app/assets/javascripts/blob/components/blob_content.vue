@@ -126,7 +126,6 @@ export default {
         :is-raw-content="isRawContent"
         :show-blame="showBlame"
         :file-name="blob.name"
-        :blame-path="blob.blamePath"
         :type="activeViewer.fileType"
         :line-numbers="lineNumbers"
         :is-blame-link-hidden="isBlameLinkHidden"

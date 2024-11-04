@@ -45,11 +45,6 @@ export default {
       required: false,
       default: '',
     },
-    blamePath: {
-      type: String,
-      required: false,
-      default: '',
-    },
   },
   data() {
     return {
@@ -149,11 +144,6 @@ export default {
       <blame v-if="showBlame && blameInfoForRange.length" :blame-info="blameInfoForRange" />
       <div class="line-numbers !gl-px-0">
         <div v-for="line in lineNumbers" :key="line" class="diff-line-num line-links gl-flex">
-          <a
-            v-if="showBlameLink"
-            class="file-line-blame -gl-mx-2 gl-select-none !gl-shadow-none"
-            :href="`${blamePath}#L${line}`"
-          ></a>
           <a
             :id="`L${line}`"
             :key="line"

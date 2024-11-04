@@ -1,5 +1,5 @@
 <script>
-import { GlLoadingIcon, GlButton } from '@gitlab/ui';
+import { GlLoadingIcon, GlButton, GlButtonGroup, GlDisclosureDropdown } from '@gitlab/ui';
 import { uniqueId } from 'lodash';
 import BlobContent from '~/blob/components/blob_content.vue';
 import BlobHeader from '~/blob/components/blob_header.vue';
@@ -30,7 +30,9 @@ export default {
     GlButton,
     ForkSuggestion,
     CodeIntelligence,
-    AiGenie: () => import('ee_component/ai/components/ai_genie.vue'),
+    GlButtonGroup,
+    GlDisclosureDropdown,
+    ExplainHighlightedCode: () => import('ee_component/ai/components/explain_highlighted_code.vue'),
   },
   mixins: [getRefMixin, highlightMixin],
   inject: {
@@ -205,6 +207,28 @@ export default {
     isUsingLfs() {
       return this.blobInfo.storedExternally && this.blobInfo.externalStorage === LFS_STORAGE;
     },
+    dropdownItems() {
+      return [
+        {
+          text: __('Copy permalink'),
+          extraAttrs: {
+            'data-clipboard-text': document
+              .querySelector('.js-data-file-blob-permalink-url')
+              .getAttribute('href'),
+          },
+        },
+        {
+          text: this.showBlame ? __('Hide blame') : __('View blame'),
+          action: () => this.handleToggleBlame(),
+          extraAttrs: {
+            'data-event-tracking': 'click_chunk_blame_on_blob_page',
+          },
+        },
+      ];
+    },
+    totalLines() {
+      return this.chunks.reduce((acc, l) => acc + l.totalLines, 0);
+    },
   },
   watch: {
     // Watch the URL 'plain' query value to know if the viewer needs changing.
@@ -323,7 +347,12 @@ export default {
 <template>
   <div class="gl-relative">
     <gl-loading-icon v-if="isLoading" size="sm" />
-    <div v-if="blobInfo && !isLoading" id="fileHolder" class="file-holder">
+    <div
+      v-if="blobInfo && !isLoading"
+      id="fileHolder"
+      class="file-holder"
+      :style="`--blob-total-lines: ${totalLines}`"
+    >
       <blob-header
         :blob="blobInfo"
         :hide-viewer-switcher="isBinaryFileType || isUsingLfs"
@@ -391,6 +420,7 @@ export default {
         :current-ref="currentRef"
         class="blob-viewer"
         @error="onError"
+        @blame="handleToggleBlame"
       />
       <code-intelligence
         v-if="blobViewer || legacyViewerLoaded"
@@ -399,12 +429,12 @@ export default {
         :path-prefix="blobInfo.projectBlobPathRoot"
         :wrap-text-nodes="true"
       />
+      <gl-button-group class="line-more-actions gl-z-3">
+        <explain-highlighted-code
+          v-if="explainCodeAvailable"
+          :file-path="blobInfo.path"
+        /><gl-disclosure-dropdown :items="dropdownItems" size="small" />
+      </gl-button-group>
     </div>
-    <ai-genie
-      v-if="explainCodeAvailable"
-      container-selector=".file-content"
-      :file-path="path"
-      class="gl-ml-7"
-    />
   </div>
 </template>

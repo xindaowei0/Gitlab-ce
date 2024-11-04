@@ -141,10 +141,16 @@ LineHighlighter.prototype.hashToRange = function (hash) {
 // Highlight a single line
 //
 // lineNumber - Line number to highlight
-LineHighlighter.prototype.highlightLine = function (lineNumber) {
+LineHighlighter.prototype.highlightLine = function (lineNumber, setLineIndex = true) {
   const lineElement = document.getElementById(`LC${lineNumber}`);
   if (lineElement) {
     lineElement.classList.add(this.highlightLineClass);
+
+    if (setLineIndex) {
+      document
+        .querySelector('.file-holder')
+        .style.setProperty('--highlighted-line-start-index', lineNumber);
+    }
   }
 };
 
@@ -157,7 +163,7 @@ LineHighlighter.prototype.highlightRange = function (range) {
     const ref = range[0] <= range[1] ? range : range.reverse();
 
     for (let lineNumber = range[0]; lineNumber <= ref[1]; lineNumber += 1) {
-      results.push(this.highlightLine(lineNumber));
+      results.push(this.highlightLine(lineNumber, lineNumber === range[0]));
     }
 
     return results;

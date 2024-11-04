@@ -543,3 +543,25 @@ span.idiff {
     background: linear-gradient(to top, $white, transparent);
   }
 }
+
+.line-more-actions {
+  display: none;
+  position: absolute;
+  left: 0;
+  translate: calc(-50% + 0.5px) 1px;
+  bottom: calc((var(--blob-total-lines) * #{px-to-rem(19px)}) - ((var(--highlighted-line-start-index, 1)) * #{px-to-rem(19px)}));
+
+  a {
+    font-family: inherit !important;
+    color: initial !important;
+    font-size: inherit !important;
+  }
+}
+
+.file-holder:has(.line.hll) .line-more-actions {
+  display: block;
+}
+
+.file-holder:has(.blame) .line-more-actions {
+  translate: calc(400px + (-50% + 1.5px)) 1.5px;
+}
