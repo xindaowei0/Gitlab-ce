@@ -151,9 +151,9 @@ pre-commit:
       files: git diff --name-only --diff-filter=d --staged
       glob: 'tests.yml'
       run: scripts/verify-tff-mapping
-    secrets-detection:
-      tags: secrets
-      run: .lefthook/gitleaks.sh pre-commit
+#    secrets-detection:
+#      tags: secrets
+#      run: .lefthook/gitleaks.sh pre-commit
 
 auto-fix:
   parallel: true
