@@ -122,11 +122,23 @@ module Auth
       {
         project_path: project&.full_path&.downcase,
         project_id: project&.id,
-        root_namespace_id: project&.root_ancestor&.id
+        root_namespace_id: project&.root_ancestor&.id,
+        deny_write_access_patterns: deny_write_access_patterns(project, path)
       }
     end
 
     private
+
+    def self.deny_write_access_patterns(project, path)
+      return if project.nil?
+
+      # TODO: replace hardcoded logic once https://gitlab.com/gitlab-org/gitlab/-/issues/499869 is done
+      if path.end_with?("/empty")
+        []
+      elsif path.end_with?("/sample")
+        ['^foo$']
+      end
+    end
 
     def authorized_token(*accesses)
       JSONWebToken::RSAToken.new(registry.key).tap do |token|
