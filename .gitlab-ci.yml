@@ -260,6 +260,9 @@ variables:
   BUILD_ASSETS_IMAGE: "true"  # Set it to "false" to disable assets image building, used in `build-assets-image`
   SIMPLECOV: "true"
 
+  # Path of the omnibus-gitlab-mirror project
+  OMNIBUS_GITLAB_MIRROR: "gitlab-org/build/omnibus-gitlab-mirror"
+
 include:
   - local: .gitlab/ci/_skip.yml
     rules:

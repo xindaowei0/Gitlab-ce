@@ -153,7 +153,7 @@ e2e:test-on-omnibus-ee:
   variables:
     # If renaming the child pipeline, please update any references to it in the triage-ops project.
     QA_RUN_TYPE: e2e-test-on-omnibus
-    RELEASE: "${REGISTRY_HOST}/${REGISTRY_GROUP}/build/omnibus-gitlab-mirror/gitlab-ee:${RELEASE_IMAGE_TAG}"
+    RELEASE: "${REGISTRY_HOST}/${OMNIBUS_GITLAB_MIRROR}/gitlab-ee:${RELEASE_IMAGE_TAG}"
     PIPELINE_NAME: E2E Omnibus GitLab EE
 
 e2e:test-on-omnibus-ce:
@@ -166,7 +166,7 @@ e2e:test-on-omnibus-ce:
     - e2e-test-pipeline-generate as-if-foss
   variables:
     FOSS_ONLY: "1"
-    RELEASE: "${REGISTRY_HOST}/${REGISTRY_GROUP}/build/omnibus-gitlab-mirror/gitlab-ce:${RELEASE_IMAGE_TAG}"
+    RELEASE: "${REGISTRY_HOST}/${OMNIBUS_GITLAB_MIRROR}/gitlab-ce:${RELEASE_IMAGE_TAG}"
     GITLAB_QA_IMAGE: "${CI_REGISTRY_IMAGE}/gitlab-ce-qa:${CI_COMMIT_SHA}"
     QA_IMAGE: "${CI_REGISTRY_IMAGE}/gitlab-ce-qa:${CI_COMMIT_SHA}"
     QA_RUN_TYPE: e2e-test-on-omnibus-ce
@@ -181,7 +181,7 @@ e2e:test-on-omnibus-ee-nightly:
     - build-qa-image
     - e2e-test-pipeline-generate
   variables:
-    RELEASE: "${REGISTRY_HOST}/${REGISTRY_GROUP}/build/omnibus-gitlab-mirror/gitlab-ee:${RELEASE_IMAGE_TAG}"
+    RELEASE: "${REGISTRY_HOST}/${OMNIBUS_GITLAB_MIRROR}/gitlab-ee:${RELEASE_IMAGE_TAG}"
     GITLAB_SEMVER_VERSION: $GITLAB_SEMVER_VERSION
     QA_RUN_TYPE: nightly
     PIPELINE_NAME: E2E Omnibus GitLab Nightly
