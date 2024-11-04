@@ -10,6 +10,7 @@ import initSidebarBundle from '~/sidebar/sidebar_bundle';
 import { apolloProvider } from '~/graphql_shared/issuable_client';
 import { parseBoolean } from '~/lib/utils/common_utils';
 import { initMrMoreDropdown } from '~/mr_more_dropdown';
+import NextReview from '~/merge_requests/components/next_review.vue';
 import initShow from './init_merge_request_show';
 import getStateQuery from './queries/get_state.query.graphql';
 
@@ -84,4 +85,13 @@ requestIdleCallback(() => {
       },
     });
   }
+
+  // eslint-disable-next-line no-new
+  new Vue({
+    el: document.getElementById('js-test-alert'),
+    apolloProvider,
+    render(h) {
+      return h(NextReview);
+    },
+  });
 });

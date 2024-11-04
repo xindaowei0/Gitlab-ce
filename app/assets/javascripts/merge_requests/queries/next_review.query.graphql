@@ -1,0 +1,15 @@
+query nextMergeRequestToReviewQuery {
+  currentUser {
+    reviewRequestedMergeRequests(
+      state: opened
+      reviewStates: [UNAPPROVED, UNREVIEWED, REVIEW_STARTED]
+      sort: UPDATED_DESC
+      last: 1
+    ) {
+      nodes {
+        title
+        webUrl
+      }
+    }
+  }
+}

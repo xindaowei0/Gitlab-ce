@@ -4,6 +4,7 @@ import { scrollToElement } from '~/lib/utils/common_utils';
 import { __ } from '~/locale';
 import { FILE_DIFF_POSITION_TYPE } from '~/diffs/constants';
 import { updateNoteErrorMessage } from '~/notes/utils';
+import eventHub from '~/notes/event_hub';
 import { CHANGES_TAB, DISCUSSION_TAB, SHOW_TAB } from '../../../constants';
 import service from '../../../services/drafts_service';
 import * as types from './mutation_types';
@@ -162,4 +163,10 @@ export const toggleResolveDiscussion = ({ commit }, draftId) => {
   commit(types.TOGGLE_RESOLVE_DISCUSSION, draftId);
 };
 
-export const clearDrafts = ({ commit }) => commit(types.CLEAR_DRAFTS);
+export const clearDrafts = ({ commit }) => {
+  commit(types.CLEAR_DRAFTS);
+
+  eventHub.$emit('submitted.review');
+  window.mrTabs?.tabShown('show');
+  window.scrollTo(0, 0);
+};

@@ -510,7 +510,7 @@ export const saveNote = ({ commit, dispatch }, noteData) => {
 
      {"commands_changes":{},"valid":false,"errors":{"commands_only":["Commands applied"]}}
      */
-    if (hasQuickActions && message) {
+    if (hasQuickActions && message && commandNames?.indexOf('submit_review') < 0) {
       // synchronizing the quick action with the sidebar widget
       // this is a temporary solution until we have confidentiality real-time updates
       if (
