@@ -31,7 +31,7 @@ RSpec.shared_examples 'an idempotent worker' do
   end
 
   it 'performs multiple times sequentially without raising an exception' do
-    expect { perform_idempotent_work }.not_to raise_error
+    expect { subject }.not_to raise_error
   end
 
   def event_worker
