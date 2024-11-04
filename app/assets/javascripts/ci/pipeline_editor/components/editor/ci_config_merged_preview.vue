@@ -40,7 +40,7 @@ export default {
       <gl-icon :size="16" name="lock" class="gl-mr-3 gl-text-gray-500" />
       {{ $options.i18n.viewOnlyMessage }}
     </div>
-    <div class="gl-mt-3 gl-border-1 gl-border-solid gl-border-gray-100">
+    <div class="gl-border gl-mt-3">
       <source-editor
         ref="editor"
         :value="mergedYaml"

@@ -179,11 +179,7 @@ export default {
         />
       </template>
 
-      <div
-        v-if="isVisible"
-        v-show="!searchValue"
-        class="award-list gl-flex gl-border-b-1 gl-border-gray-100 gl-border-b-solid"
-      >
+      <div v-if="isVisible" v-show="!searchValue" class="award-list gl-border-b gl-flex">
         <gl-button
           v-for="(category, index) in categoryNames"
           :key="category.name"

@@ -84,12 +84,7 @@ export default {
       return this.isCollapsed ? 'chevron-right' : 'chevron-down';
     },
     bodyClass() {
-      return [
-        'gl-border-1',
-        'gl-border-t-solid',
-        'gl-border-gray-100',
-        { 'gl-hidden': this.isCollapsed },
-      ];
+      return ['gl-border-t', { 'gl-hidden': this.isCollapsed }];
     },
   },
   methods: {

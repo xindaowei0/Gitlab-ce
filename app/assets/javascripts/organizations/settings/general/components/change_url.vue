@@ -97,7 +97,7 @@ export default {
     <form-errors-alert v-model="errors" />
     <gl-card
       class="gl-mt-0"
-      header-class="gl-px-5 gl-py-4 gl-border-b-1 gl-border-b-solid gl-border-gray-100"
+      header-class="gl-px-5 gl-py-4 gl-border-b"
       body-class="gl-px-5 gl-py-4"
     >
       <template #header>
