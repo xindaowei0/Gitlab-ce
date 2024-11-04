@@ -6,9 +6,18 @@ module IssuablesHelper
   include ::Sidebars::Concerns::HasPill
 
   def sidebar_gutter_toggle_icon
-    content_tag(:span, class: 'js-sidebar-toggle-container gl-button-text', data: { is_expanded: !sidebar_gutter_collapsed? }) do
-      sprite_icon('chevron-double-lg-left', css_class: "js-sidebar-expand #{'hidden' unless sidebar_gutter_collapsed?}") +
-        sprite_icon('chevron-double-lg-right', css_class: "js-sidebar-collapse #{'hidden' if sidebar_gutter_collapsed?}")
+    content_tag(
+      :span,
+      class: 'js-sidebar-toggle-container gl-button-text',
+      data: { is_expanded: !sidebar_gutter_collapsed? }
+    ) do
+      sprite_icon(
+        'chevron-double-lg-left',
+        css_class: "js-sidebar-expand #{'hidden' unless sidebar_gutter_collapsed?}"
+      ) + sprite_icon(
+        'chevron-double-lg-right',
+        css_class: "js-sidebar-collapse #{'hidden' if sidebar_gutter_collapsed?}"
+      )
     end
   end
 
@@ -27,7 +36,11 @@ module IssuablesHelper
 
     if include_value
       sanitized_list = sanitize_name(issuable.assignee_list)
-      ns_('NotificationEmail|Assignee: %{users}', 'NotificationEmail|Assignees: %{users}', assignees.count) % { users: sanitized_list }
+      ns_(
+        'NotificationEmail|Assignee: %{users}',
+        'NotificationEmail|Assignees: %{users}',
+        assignees.count
+      ) % { users: sanitized_list }
     else
       ns_('NotificationEmail|Assignee', 'NotificationEmail|Assignees', assignees.count)
     end
@@ -129,7 +142,11 @@ module IssuablesHelper
 
     count = issuables_count_for_state(issuable_type, state)
     if count != -1
-      html << " " << gl_badge_tag(format_count(issuable_type, count, Gitlab::IssuablesCountForState::THRESHOLD), { variant: :muted }, { class: "gl-tab-counter-badge gl-hidden sm:gl-inline-flex" })
+      html << " " << gl_badge_tag(
+        format_count(issuable_type, count, Gitlab::IssuablesCountForState::THRESHOLD),
+        { variant: :muted },
+        { class: "gl-tab-counter-badge gl-hidden sm:gl-inline-flex" }
+      )
     end
 
     html.html_safe
@@ -220,7 +237,10 @@ module IssuablesHelper
       is_issue_allowed: create_issue_type_allowed?(@project, :issue).to_s,
       is_incident_allowed: create_issue_type_allowed?(@project, :incident).to_s,
       issue_path: new_project_issue_path(@project),
-      incident_path: new_project_issue_path(@project, { issuable_template: 'incident', issue: { issue_type: 'incident' } })
+      incident_path: new_project_issue_path(
+        @project,
+        { issuable_template: 'incident', issue: { issue_type: 'incident' } }
+      )
     }
   end
 
@@ -375,7 +395,8 @@ module IssuablesHelper
 
     data.tap do |d|
       if issuable.duplicated? && can?(current_user, :read_issue, issuable.duplicated_to)
-        d[:duplicatedToIssueUrl] = url_for([issuable.duplicated_to.project, issuable.duplicated_to, { only_path: false }])
+        d[:duplicatedToIssueUrl] =
+          url_for([issuable.duplicated_to.project, issuable.duplicated_to, { only_path: false }])
       end
 
       if issuable.moved? && can?(current_user, :read_issue, issuable.moved_to)

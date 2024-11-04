@@ -62,7 +62,11 @@ module GroupsHelper
       push_to_schema_breadcrumb(simple_sanitize(parent.name), group_path(parent), parent.try(:avatar_url))
     end
 
-    full_title << render("layouts/nav/breadcrumbs/collapsed_inline_list", location: :before, title: _("Show all breadcrumbs"))
+    full_title << render(
+      "layouts/nav/breadcrumbs/collapsed_inline_list",
+      location: :before,
+      title: _("Show all breadcrumbs")
+    )
 
     full_title << breadcrumb_list_item(group_title_link(group))
     push_to_schema_breadcrumb(simple_sanitize(group.name), group_path(group), group.try(:avatar_url))
@@ -169,7 +173,10 @@ module GroupsHelper
   end
 
   def prevent_sharing_groups_outside_hierarchy_help_text(group)
-    s_("GroupSettings|Available only on the top-level group. Applies to all subgroups. Groups already shared with a group outside %{group} are still shared unless removed manually.").html_safe % { group: link_to_group(group) }
+    s_(
+      "GroupSettings|Available only on the top-level group. Applies to all subgroups. Groups already shared with " \
+        "a group outside %{group} are still shared unless removed manually."
+    ).html_safe % { group: link_to_group(group) }
   end
 
   def render_setting_to_allow_project_access_token_creation?(group)
@@ -329,7 +336,10 @@ module GroupsHelper
 
   def remove_the_share_with_group_lock_from_ancestor(group)
     ancestor = oldest_consecutively_locked_ancestor(group)
-    text = s_("GroupSettings|remove the share with group lock from %{ancestor_group_name}") % { ancestor_group_name: ancestor.name }
+    text = s_(
+      "GroupSettings|remove the share with group lock from %{ancestor_group_name}"
+    ) % { ancestor_group_name: ancestor.name }
+
     if can?(current_user, :admin_group, ancestor)
       link_to text, edit_group_path(ancestor)
     else
@@ -353,23 +363,44 @@ module GroupsHelper
   end
 
   def default_help
-    s_("GroupSettings|Applied to all subgroups unless overridden by a group owner. Groups already added to the project lose access.")
+    s_(
+      "GroupSettings|Applied to all subgroups unless overridden by a group owner. " \
+        "Groups already added to the project lose access."
+    )
   end
 
   def ancestor_locked_but_you_can_override(group)
-    s_("GroupSettings|This setting is applied on %{ancestor_group}. You can override the setting or %{remove_ancestor_share_with_group_lock}.").html_safe % { ancestor_group: ancestor_group(group), remove_ancestor_share_with_group_lock: remove_the_share_with_group_lock_from_ancestor(group) }
+    s_(
+      "GroupSettings|This setting is applied on %{ancestor_group}. You can override the setting " \
+        "or %{remove_ancestor_share_with_group_lock}."
+    ).html_safe % {
+      ancestor_group: ancestor_group(group),
+      remove_ancestor_share_with_group_lock: remove_the_share_with_group_lock_from_ancestor(group)
+    }
   end
 
   def ancestor_locked_so_ask_the_owner(group)
-    s_("GroupSettings|This setting is applied on %{ancestor_group}. To share projects in this group with another group, ask the owner to override the setting or %{remove_ancestor_share_with_group_lock}.").html_safe % { ancestor_group: ancestor_group(group), remove_ancestor_share_with_group_lock: remove_the_share_with_group_lock_from_ancestor(group) }
+    s_(
+      "GroupSettings|This setting is applied on %{ancestor_group}. To share projects in this group with another " \
+        "group, ask the owner to override the setting or %{remove_ancestor_share_with_group_lock}."
+    ).html_safe % {
+      ancestor_group: ancestor_group(group),
+      remove_ancestor_share_with_group_lock: remove_the_share_with_group_lock_from_ancestor(group)
+    }
   end
 
   def ancestor_locked_and_has_been_overridden(group)
-    s_("GroupSettings|This setting is applied on %{ancestor_group} and has been overridden on this subgroup.").html_safe % { ancestor_group: ancestor_group(group) }
+    s_(
+      "GroupSettings|This setting is applied on %{ancestor_group} and " \
+        "has been overridden on this subgroup."
+    ).html_safe % { ancestor_group: ancestor_group(group) }
   end
 
   def group_url_error_message
-    s_('GroupSettings|Choose a group path that does not start with a dash or end with a period. It can also contain alphanumeric characters and underscores.')
+    s_(
+      'GroupSettings|Choose a group path that does not start with a dash or end with a period. ' \
+        'It can also contain alphanumeric characters and underscores.'
+    )
   end
 
   # Maps `jobs_to_be_done` values to option texts

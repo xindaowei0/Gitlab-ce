@@ -98,7 +98,14 @@ module LabelsHelper
 
   def render_suggested_colors
     colors_html = suggested_colors.map do |color_hex_value, color_name|
-      link_to('', '#', class: "has-tooltip", style: "background-color: #{color_hex_value}", data: { color: color_hex_value }, title: color_name)
+      link_to(
+        '',
+        '#',
+        class: "has-tooltip",
+        style: "background-color: #{color_hex_value}",
+        data: { color: color_hex_value },
+        title: color_name
+      )
     end
 
     content_tag(:div, class: 'suggest-colors') do
@@ -110,7 +117,11 @@ module LabelsHelper
     ::Gitlab::Color.of(bg_color).contrast
   end
 
-  def labels_filter_path_with_defaults(only_group_labels: false, include_ancestor_groups: true, include_descendant_groups: false)
+  def labels_filter_path_with_defaults(
+    only_group_labels: false,
+    include_ancestor_groups: true,
+    include_descendant_groups: false
+  )
     options = {}
     options[:include_ancestor_groups] = include_ancestor_groups if include_ancestor_groups
     options[:include_descendant_groups] = include_descendant_groups if include_descendant_groups
@@ -212,7 +223,10 @@ module LabelsHelper
   end
 
   def labels_function_introduction
-    _('Labels can be applied to issues and merge requests. Group labels are available for any project within the group.')
+    _(
+      'Labels can be applied to issues and merge requests. Group labels are available ' \
+        'for any project within the group.'
+    )
   end
 
   def show_labels_full_path?(project, group)
