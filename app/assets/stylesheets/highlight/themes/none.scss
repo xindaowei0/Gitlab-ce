@@ -21,7 +21,7 @@ $none-code-mark: #d3e3f4;
   // We should be able to remove the overrides once the upstream issue is fixed (https://github.com/sourcegraph/sourcegraph/issues/23251)
   &.blob-viewer {
     [class^="hljs-"] {
-      color: $gl-text-color;
+      @apply gl-text-default;
     }
   }
 
@@ -55,7 +55,7 @@ $none-code-mark: #d3e3f4;
   pre.code,
   .line_holder .line_content:not(.hll) {
     background-color: $white;
-    color: $gl-text-color;
+    @apply gl-text-default;
   }
 
   .diff-line-expand-button {
@@ -142,7 +142,7 @@ $none-code-mark: #d3e3f4;
         background-color: $gray-50;
 
         &::before {
-          color: $gl-text-color;
+          @apply gl-text-default;
         }
 
         span.idiff {
@@ -155,7 +155,7 @@ $none-code-mark: #d3e3f4;
         background-color: $gray-50;
 
         &::before {
-          color: $gl-text-color;
+          @apply gl-text-default;
         }
 
         span.idiff {
@@ -182,7 +182,7 @@ $none-code-mark: #d3e3f4;
 
   // Links to URLs, emails, or dependencies
   .line a {
-    color: $gl-text-color;
+    @apply gl-text-default;
     text-decoration: underline;
   }
 
@@ -213,91 +213,91 @@ $none-code-mark: #d3e3f4;
   }
 
   .gd {
-    color: $gl-text-color;
+    @apply gl-text-default;
     background-color: $white;
 
     .x {
-      color: $gl-text-color;
+      @apply gl-text-default;
       background-color: $white;
     }
   }
 
   .gi {
-    color: $gl-text-color;
+    @apply gl-text-default;
     background-color: $white;
 
     .x {
-      color: $gl-text-color;
+      @apply gl-text-default;
       background-color: $white;
     }
   }
 
-  .c { color: $gl-text-color; } /* Comment */
-  .err { color: $gl-text-color; } /* Error */
-  .g { color: $gl-text-color; } /* Generic */
-  .k { color: $gl-text-color; } /* Keyword */
-  .l { color: $gl-text-color; } /* Literal */
-  .n { color: $gl-text-color; } /* Name */
-  .o { color: $gl-text-color; } /* Operator */
-  .x { color: $gl-text-color; } /* Other */
-  .p { color: $gl-text-color; } /* Punctuation */
-  .cm { color: $gl-text-color; } /* Comment.Multiline */
-  .cp { color: $gl-text-color; } /* Comment.Preproc */
-  .c1 { color: $gl-text-color; } /* Comment.Single */
-  .cs { color: $gl-text-color; } /* Comment.Special */
-  .cd { color: $gl-text-color; } /* Comment.Doc */
-  .ge { color: $gl-text-color; } /* Generic.Emph */
-  .gr { color: $gl-text-color; } /* Generic.Error */
-  .gh { color: $gl-text-color; } /* Generic.Heading */
-  .go { color: $gl-text-color; } /* Generic.Output */
-  .gp { color: $gl-text-color; } /* Generic.Prompt */
-  .gs { color: $gl-text-color; } /* Generic.Strong */
-  .gu { color: $gl-text-color; } /* Generic.Subheading */
-  .gt { color: $gl-text-color; } /* Generic.Traceback */
-  .kc { color: $gl-text-color; } /* Keyword.Constant */
-  .kd { color: $gl-text-color; } /* Keyword.Declaration */
-  .kn { color: $gl-text-color; } /* Keyword.Namespace */
-  .kp { color: $gl-text-color; } /* Keyword.Pseudo */
-  .kr { color: $gl-text-color; } /* Keyword.Reserved */
-  .kt { color: $gl-text-color; } /* Keyword.Type */
-  .ld { color: $gl-text-color; } /* Literal.Date */
-  .m { color: $gl-text-color; } /* Literal.Number */
-  .s { color: $gl-text-color; } /* Literal.String */
-  .na { color: $gl-text-color; } /* Name.Attribute */
-  .nb { color: $gl-text-color; } /* Name.Builtin */
-  .nc { color: $gl-text-color; } /* Name.Class */
-  .no { color: $gl-text-color; } /* Name.Constant */
-  .nd { color: $gl-text-color; } /* Name.Decorator */
-  .ni { color: $gl-text-color; } /* Name.Entity */
-  .ne { color: $gl-text-color; } /* Name.Exception */
-  .nf { color: $gl-text-color; } /* Name.Function */
-  .nl { color: $gl-text-color; } /* Name.Label */
-  .nn { color: $gl-text-color; } /* Name.Namespace */
-  .nx { color: $gl-text-color; } /* Name.Other */
-  .py { color: $gl-text-color; } /* Name.Property */
-  .nt { color: $gl-text-color; } /* Name.Tag */
-  .nv { color: $gl-text-color; } /* Name.Variable */
-  .ow { color: $gl-text-color; } /* Operator.Word */
-  .w { color: $gl-text-color; } /* Text.Whitespace */
-  .mf { color: $gl-text-color; } /* Literal.Number.Float */
-  .mh { color: $gl-text-color; } /* Literal.Number.Hex */
-  .mi { color: $gl-text-color; } /* Literal.Number.Integer */
-  .mo { color: $gl-text-color; } /* Literal.Number.Oct */
-  .sb { color: $gl-text-color; } /* Literal.String.Backtick */
-  .sc { color: $gl-text-color; } /* Literal.String.Char */
-  .sd { color: $gl-text-color; } /* Literal.String.Doc */
-  .s2 { color: $gl-text-color; } /* Literal.String.Double */
-  .se { color: $gl-text-color; } /* Literal.String.Escape */
-  .sh { color: $gl-text-color; } /* Literal.String.Heredoc */
-  .si { color: $gl-text-color; } /* Literal.String.Interpol */
-  .sx { color: $gl-text-color; } /* Literal.String.Other */
-  .sr { color: $gl-text-color; } /* Literal.String.Regex */
-  .s1 { color: $gl-text-color; } /* Literal.String.Single */
-  .ss { color: $gl-text-color; } /* Literal.String.Symbol */
-  .bp { color: $gl-text-color; } /* Name.Builtin.Pseudo */
-  .vc { color: $gl-text-color; } /* Name.Variable.Class */
-  .vg { color: $gl-text-color; } /* Name.Variable.Global */
-  .vi { color: $gl-text-color; } /* Name.Variable.Instance */
-  .il { color: $gl-text-color; } /* Literal.Number.Integer.Long */
+  .c { @apply gl-text-default; } /* Comment */
+  .err { @apply gl-text-default; } /* Error */
+  .g { @apply gl-text-default; } /* Generic */
+  .k { @apply gl-text-default; } /* Keyword */
+  .l { @apply gl-text-default; } /* Literal */
+  .n { @apply gl-text-default; } /* Name */
+  .o { @apply gl-text-default; } /* Operator */
+  .x { @apply gl-text-default; } /* Other */
+  .p { @apply gl-text-default; } /* Punctuation */
+  .cm { @apply gl-text-default; } /* Comment.Multiline */
+  .cp { @apply gl-text-default; } /* Comment.Preproc */
+  .c1 { @apply gl-text-default; } /* Comment.Single */
+  .cs { @apply gl-text-default; } /* Comment.Special */
+  .cd { @apply gl-text-default; } /* Comment.Doc */
+  .ge { @apply gl-text-default; } /* Generic.Emph */
+  .gr { @apply gl-text-default; } /* Generic.Error */
+  .gh { @apply gl-text-default; } /* Generic.Heading */
+  .go { @apply gl-text-default; } /* Generic.Output */
+  .gp { @apply gl-text-default; } /* Generic.Prompt */
+  .gs { @apply gl-text-default; } /* Generic.Strong */
+  .gu { @apply gl-text-default; } /* Generic.Subheading */
+  .gt { @apply gl-text-default; } /* Generic.Traceback */
+  .kc { @apply gl-text-default; } /* Keyword.Constant */
+  .kd { @apply gl-text-default; } /* Keyword.Declaration */
+  .kn { @apply gl-text-default; } /* Keyword.Namespace */
+  .kp { @apply gl-text-default; } /* Keyword.Pseudo */
+  .kr { @apply gl-text-default; } /* Keyword.Reserved */
+  .kt { @apply gl-text-default; } /* Keyword.Type */
+  .ld { @apply gl-text-default; } /* Literal.Date */
+  .m { @apply gl-text-default; } /* Literal.Number */
+  .s { @apply gl-text-default; } /* Literal.String */
+  .na { @apply gl-text-default; } /* Name.Attribute */
+  .nb { @apply gl-text-default; } /* Name.Builtin */
+  .nc { @apply gl-text-default; } /* Name.Class */
+  .no { @apply gl-text-default; } /* Name.Constant */
+  .nd { @apply gl-text-default; } /* Name.Decorator */
+  .ni { @apply gl-text-default; } /* Name.Entity */
+  .ne { @apply gl-text-default; } /* Name.Exception */
+  .nf { @apply gl-text-default; } /* Name.Function */
+  .nl { @apply gl-text-default; } /* Name.Label */
+  .nn { @apply gl-text-default; } /* Name.Namespace */
+  .nx { @apply gl-text-default; } /* Name.Other */
+  .py { @apply gl-text-default; } /* Name.Property */
+  .nt { @apply gl-text-default; } /* Name.Tag */
+  .nv { @apply gl-text-default; } /* Name.Variable */
+  .ow { @apply gl-text-default; } /* Operator.Word */
+  .w { @apply gl-text-default; } /* Text.Whitespace */
+  .mf { @apply gl-text-default; } /* Literal.Number.Float */
+  .mh { @apply gl-text-default; } /* Literal.Number.Hex */
+  .mi { @apply gl-text-default; } /* Literal.Number.Integer */
+  .mo { @apply gl-text-default; } /* Literal.Number.Oct */
+  .sb { @apply gl-text-default; } /* Literal.String.Backtick */
+  .sc { @apply gl-text-default; } /* Literal.String.Char */
+  .sd { @apply gl-text-default; } /* Literal.String.Doc */
+  .s2 { @apply gl-text-default; } /* Literal.String.Double */
+  .se { @apply gl-text-default; } /* Literal.String.Escape */
+  .sh { @apply gl-text-default; } /* Literal.String.Heredoc */
+  .si { @apply gl-text-default; } /* Literal.String.Interpol */
+  .sx { @apply gl-text-default; } /* Literal.String.Other */
+  .sr { @apply gl-text-default; } /* Literal.String.Regex */
+  .s1 { @apply gl-text-default; } /* Literal.String.Single */
+  .ss { @apply gl-text-default; } /* Literal.String.Symbol */
+  .bp { @apply gl-text-default; } /* Name.Builtin.Pseudo */
+  .vc { @apply gl-text-default; } /* Name.Variable.Class */
+  .vg { @apply gl-text-default; } /* Name.Variable.Global */
+  .vi { @apply gl-text-default; } /* Name.Variable.Instance */
+  .il { @apply gl-text-default; } /* Literal.Number.Integer.Long */
 
 }

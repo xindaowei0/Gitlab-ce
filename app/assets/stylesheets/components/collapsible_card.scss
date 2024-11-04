@@ -1,6 +1,6 @@
 .collapsible-card {
   .collapsible-card-btn {
-    color: $gl-text-color;
+    @apply gl-text-default;
 
     &:hover {
       color: $blue-600;

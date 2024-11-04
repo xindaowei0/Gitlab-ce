@@ -21,13 +21,13 @@
 
 // stylelint-disable-next-line gitlab/no-gl-class
 .gl-label-text-dark {
-  color: $gl-text-color;
+  @apply gl-text-default;
 }
 
 // stylelint-disable-next-line gitlab/no-gl-class
 .gl-label-text-scoped {
   padding: 0 5px;
-  color: $gl-text-color;
+  @apply gl-text-default;
 }
 
 .content {

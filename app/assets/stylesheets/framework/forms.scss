@@ -206,7 +206,7 @@ label {
   }
 
   .gl-field-hint {
-    color: $gl-text-color;
+    @apply gl-text-default;
   }
 }
 

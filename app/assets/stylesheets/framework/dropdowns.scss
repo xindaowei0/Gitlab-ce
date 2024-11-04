@@ -83,7 +83,7 @@
 .confidential-merge-request-fork-group .dropdown-toggle {
   padding: 6px 8px 6px 10px;
   background-color: $white;
-  color: $gl-text-color;
+  @apply gl-text-default;
   font-size: 14px;
   text-align: left;
   border: 1px solid $gray-200;
@@ -190,7 +190,7 @@
   font-weight: $gl-font-weight-normal;
   position: relative;
   padding: $dropdown-item-padding-y $dropdown-item-padding-x;
-  color: $gl-text-color;
+  @apply gl-text-default;
   line-height: $gl-btn-line-height;
   white-space: normal;
   overflow: hidden;
@@ -503,7 +503,7 @@
 
       &.is-indeterminate,
       &.is-active {
-        color: $gl-text-color;
+        @apply gl-text-default;
 
         &.dropdown-menu-user-link::before {
           top: 50%;
@@ -731,7 +731,7 @@
 
 .dropdown-menu-inner-title {
   display: block;
-  color: $gl-text-color;
+  @apply gl-text-default;
   font-weight: $gl-font-weight-bold;
 }
 
@@ -837,7 +837,7 @@
 .bulk-update {
   .dropdown-toggle-text {
     &.is-default {
-      color: $gl-text-color;
+      @apply gl-text-default;
     }
   }
 }

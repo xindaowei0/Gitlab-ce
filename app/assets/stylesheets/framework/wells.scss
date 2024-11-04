@@ -1,6 +1,6 @@
 .info-well {
   background: $gray-10;
-  color: $gl-text-color;
+  @apply gl-text-default;
   border: 1px solid $gray-100;
   border-radius: $gl-border-radius-base;
 
@@ -18,7 +18,7 @@
     &.commit-icon {
       svg {
         path {
-          fill: $gl-text-color;
+          @apply gl-fill-icon-default;
         }
       }
     }

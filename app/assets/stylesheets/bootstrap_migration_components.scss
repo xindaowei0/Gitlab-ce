@@ -90,7 +90,7 @@ input[type='file'] {
 
   &.badge-gray {
     background-color: $label-gray-bg;
-    color: $gl-text-color;
+    @apply gl-text-default;
     text-shadow: none;
   }
 
@@ -113,7 +113,7 @@ input[type='file'] {
 
 .info-well {
   background: $gray-10;
-  color: $gl-text-color;
+  @apply gl-text-default;
   border: 1px solid $border-color;
   border-radius: 4px;
   margin-bottom: 16px;
