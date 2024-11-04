@@ -54,6 +54,8 @@ module Gitlab
             changes << :assignees
           when /requested review from|removed review request for/
             changes << :reviewers
+          when /approved this merge request/
+            changes << :approvals
           end
         end
 
