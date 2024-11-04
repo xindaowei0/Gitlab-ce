@@ -209,6 +209,14 @@ export default {
       return this.getNoteableData.current_user.can_create_note;
     },
   },
+  mounted() {
+    if (this.reviewed) {
+      this.setFileCollapsedByUser({
+        filePath: this.diffFile.file_path,
+        collapsed: true,
+      });
+    }
+  },
   methods: {
     ...mapActions('diffs', [
       'toggleFileDiscussionWrappers',
