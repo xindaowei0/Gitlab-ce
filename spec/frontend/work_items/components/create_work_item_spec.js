@@ -3,7 +3,6 @@ import VueApollo from 'vue-apollo';
 import { GlAlert, GlFormSelect } from '@gitlab/ui';
 import { shallowMount } from '@vue/test-utils';
 import namespaceWorkItemTypesQueryResponse from 'test_fixtures/graphql/work_items/namespace_work_item_types.query.graphql.json';
-import { useLocalStorageSpy } from 'helpers/local_storage_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import CreateWorkItem from '~/work_items/components/create_work_item.vue';
@@ -13,42 +12,22 @@ import WorkItemAssignees from '~/work_items/components/work_item_assignees.vue';
 import WorkItemLabels from '~/work_items/components/work_item_labels.vue';
 import WorkItemCrmContacts from '~/work_items/components/work_item_crm_contacts.vue';
 import WorkItemProjectsListbox from '~/work_items/components/work_item_links/work_item_projects_listbox.vue';
-import {
-  WORK_ITEM_TYPE_ENUM_EPIC,
-  WORK_ITEM_TYPE_ENUM_ISSUE,
-  WORK_ITEMS_TYPE_MAP,
-} from '~/work_items/constants';
-import { setNewWorkItemCache } from '~/work_items/graphql/cache_utils';
+import { WORK_ITEM_TYPE_ENUM_EPIC } from '~/work_items/constants';
 import namespaceWorkItemTypesQuery from '~/work_items/graphql/namespace_work_item_types.query.graphql';
 import createWorkItemMutation from '~/work_items/graphql/create_work_item.mutation.graphql';
 import workItemByIidQuery from '~/work_items/graphql/work_item_by_iid.query.graphql';
 import { resolvers } from '~/graphql_shared/issuable_client';
 import { createWorkItemMutationResponse, createWorkItemQueryResponse } from '../mock_data';
 
-jest.mock('~/work_items/graphql/cache_utils', () => ({
-  setNewWorkItemCache: jest.fn(),
-}));
-
-const workItemEpicTypes =
-  namespaceWorkItemTypesQueryResponse.data.workspace.workItemTypes.nodes.find(
-    ({ name }) => name === 'Epic',
-  );
-
-const namespaceSingleWorkItemTypeQueryResponse = (workItemTypeName = WORK_ITEM_TYPE_ENUM_EPIC) => {
-  const workItemTypes = namespaceWorkItemTypesQueryResponse.data.workspace.workItemTypes.nodes.find(
-    ({ name }) => name.toLowerCase() === workItemTypeName.toLowerCase(),
-  );
-
-  return {
-    data: {
-      workspace: {
-        ...namespaceWorkItemTypesQueryResponse.data.workspace,
-        workItemTypes: {
-          nodes: [workItemTypes],
-        },
+const namespaceSingleWorkItemTypeQueryResponse = {
+  data: {
+    workspace: {
+      ...namespaceWorkItemTypesQueryResponse.data.workspace,
+      workItemTypes: {
+        nodes: [namespaceWorkItemTypesQueryResponse.data.workspace.workItemTypes.nodes[0]],
       },
     },
-  };
+  },
 };
 
 Vue.use(VueApollo);
@@ -57,9 +36,10 @@ describe('Create work item component', () => {
   /** @type {import('@vue/test-utils').Wrapper} */
   let wrapper;
   let mockApollo;
-  useLocalStorageSpy();
-
-  const workItemTypeEpicId = workItemEpicTypes.id;
+  const workItemTypeEpicId =
+    namespaceWorkItemTypesQueryResponse.data.workspace.workItemTypes.nodes.find(
+      ({ name }) => name === 'Epic',
+    ).id;
 
   const createWorkItemSuccessHandler = jest.fn().mockResolvedValue(createWorkItemMutationResponse);
   const errorHandler = jest.fn().mockRejectedValue('Houston, we have a problem');
@@ -78,7 +58,6 @@ describe('Create work item component', () => {
   const findProjectsSelector = () => wrapper.findComponent(WorkItemProjectsListbox);
   const findSelect = () => wrapper.findComponent(GlFormSelect);
   const findConfidentialCheckbox = () => wrapper.find('[data-testid="confidential-checkbox"]');
-  const findRelatesToCheckbox = () => wrapper.find('[data-testid="relates-to-checkbox"]');
   const findCreateWorkItemView = () => wrapper.find('[data-testid="create-work-item-view"]');
 
   const findCreateButton = () => wrapper.find('[data-testid="create-button"]');
@@ -101,7 +80,7 @@ describe('Create work item component', () => {
     );
 
     const namespaceWorkItemTypeResponse = singleWorkItemType
-      ? namespaceSingleWorkItemTypeQueryResponse(workItemTypeName)
+      ? namespaceSingleWorkItemTypeQueryResponse
       : namespaceWorkItemTypesQueryResponse;
     mockApollo.clients.defaultClient.cache.writeQuery({
       query: namespaceWorkItemTypesQuery,
@@ -118,8 +97,6 @@ describe('Create work item component', () => {
       provide: {
         fullPath: 'full-path',
         hasIssuableHealthStatusFeature: false,
-        hasIterationsFeature: true,
-        hasIssueWeightsFeature: false,
       },
     });
   };
@@ -175,49 +152,6 @@ describe('Create work item component', () => {
       findCancelButton().vm.$emit('click');
       expect(wrapper.emitted('cancel')).toEqual([[]]);
     });
-  });
-
-  describe('Cache clearing', () => {
-    it('Default', async () => {
-      await initialiseComponentAndSelectWorkItem();
-
-      const AUTO_SAVE_KEY = `autosave/new-full-path-epic-draft`;
-
-      findCancelButton().vm.$emit('click');
-
-      await nextTick();
-      expect(localStorage.removeItem).toHaveBeenCalledWith(AUTO_SAVE_KEY);
-      expect(setNewWorkItemCache).toHaveBeenCalled();
-    });
-
-    const workItemTypes = Object.keys(WORK_ITEMS_TYPE_MAP);
-
-    it.each(workItemTypes)(
-      'Clears cache on cancel for workItemType: %s with the correct data',
-      async (type) => {
-        const typeName = WORK_ITEMS_TYPE_MAP[type].value;
-
-        const expectedWorkItemTypeData =
-          namespaceWorkItemTypesQueryResponse.data.workspace.workItemTypes.nodes.find(
-            ({ name }) => name === typeName,
-          );
-
-        createComponent({ singleWorkItemType: true, workItemTypeName: typeName });
-        await waitForPromises();
-
-        findCancelButton().vm.$emit('click');
-
-        await nextTick();
-
-        expect(setNewWorkItemCache).toHaveBeenCalledWith(
-          'full-path',
-          expectedWorkItemTypeData.widgetDefinitions,
-          expectedWorkItemTypeData.name,
-          expectedWorkItemTypeData.id,
-          expectedWorkItemTypeData.iconName,
-        );
-      },
-    );
   });
 
   describe('When there is no work item type', () => {
@@ -285,14 +219,6 @@ describe('Create work item component', () => {
       await waitForPromises();
 
       expect(findFormTitle().exists()).toBe(false);
-    });
-
-    it('filters work item type based on route parameter', async () => {
-      createComponent({ singleWorkItemType: true });
-      await waitForPromises();
-
-      expect(findSelect().exists()).toBe(false);
-      expect(findFormTitle().text()).toBe('New epic');
     });
   });
 
@@ -405,8 +331,7 @@ describe('Create work item component', () => {
   describe('Create work item widgets for epic work item type', () => {
     describe('default', () => {
       beforeEach(async () => {
-        createComponent({ singleWorkItemType: true });
-        await waitForPromises();
+        await initialiseComponentAndSelectWorkItem();
       });
 
       it('renders the work item title widget', () => {
@@ -432,101 +357,16 @@ describe('Create work item component', () => {
 
     it('uses the description prop as the initial description value when defined', async () => {
       const description = 'i am a description';
-      createComponent({
-        singleWorkItemType: true,
-        props: { description },
-      });
-      await waitForPromises();
+      await initialiseComponentAndSelectWorkItem({ props: { description } });
 
       expect(findDescriptionWidget().props('description')).toBe(description);
     });
 
     it('uses the title prop as the initial title value when defined', async () => {
       const title = 'i am a title';
-      createComponent({ singleWorkItemType: true, props: { title } });
-      await waitForPromises();
+      await initialiseComponentAndSelectWorkItem({ props: { title } });
 
       expect(findTitleInput().props('title')).toBe(title);
-    });
-  });
-
-  describe('Create work item widgets for Issue work item type', () => {
-    describe('default', () => {
-      beforeEach(async () => {
-        createComponent({ singleWorkItemType: true, workItemTypeName: WORK_ITEM_TYPE_ENUM_ISSUE });
-        await waitForPromises();
-      });
-
-      it('renders the work item title widget', () => {
-        expect(findTitleInput().exists()).toBe(true);
-      });
-
-      it('renders the work item description widget', () => {
-        expect(findDescriptionWidget().exists()).toBe(true);
-      });
-
-      it('renders the work item assignees widget', () => {
-        expect(findAssigneesWidget().exists()).toBe(true);
-      });
-
-      it('renders the work item labels widget', () => {
-        expect(findLabelsWidget().exists()).toBe(true);
-      });
-    });
-  });
-
-  describe('With related item', () => {
-    const id = 'gid://gitlab/WorkItem/1';
-    const type = 'Epic';
-    const reference = 'gitlab-org#1';
-
-    beforeEach(async () => {
-      createComponent({
-        singleWorkItemType: true,
-        props: {
-          relatedItem: {
-            id,
-            type,
-            reference,
-          },
-        },
-      });
-      await waitForPromises();
-    });
-
-    it('renders a checkbox', () => {
-      expect(findRelatesToCheckbox().exists()).toBe(true);
-    });
-
-    it('renders the correct text for the checkbox', () => {
-      expect(findRelatesToCheckbox().text()).toContain(`Relates to ${type} ${reference}`);
-    });
-
-    it('includes the related item in the create work item request', async () => {
-      await updateWorkItemTitle();
-      await submitCreateForm();
-
-      expect(createWorkItemSuccessHandler).toHaveBeenCalledWith({
-        input: expect.objectContaining({
-          linkedItemsWidget: {
-            workItemsIds: [id],
-          },
-        }),
-      });
-    });
-
-    it('does not include the related item in the create work item request if the checkbox is unchecked', async () => {
-      await updateWorkItemTitle();
-      findRelatesToCheckbox().vm.$emit('input', false);
-      await submitCreateForm();
-
-      expect(createWorkItemSuccessHandler).not.toHaveBeenCalledWith({
-        input: expect.objectContaining({
-          linkedItemsWidget: {
-            workItemsIds: [id],
-          },
-        }),
-      });
     });
   });
 });

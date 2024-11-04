@@ -5,8 +5,9 @@ import {
   GlFormCheckbox,
   GlIcon,
   GlTruncate,
+  GlBadge,
+  GlTooltipDirective,
 } from '@gitlab/ui';
-import ProtectedBadge from '~/vue_shared/components/badges/protected_badge.vue';
 import { s__, __ } from '~/locale';
 import ListItem from '~/vue_shared/components/registry/list_item.vue';
 import {
@@ -22,6 +23,7 @@ import PackageTags from '~/packages_and_registries/shared/components/package_tag
 import PublishMessage from '~/packages_and_registries/shared/components/publish_message.vue';
 import PublishMethod from '~/packages_and_registries/package_registry/components/list/publish_method.vue';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 
 export default {
   name: 'PackageListRow',
@@ -31,12 +33,16 @@ export default {
     GlFormCheckbox,
     GlIcon,
     GlTruncate,
+    GlBadge,
     PackageTags,
     PublishMessage,
     PublishMethod,
     ListItem,
-    ProtectedBadge,
   },
+  directives: {
+    GlTooltip: GlTooltipDirective,
+  },
+  mixins: [glFeatureFlagsMixin()],
   inject: ['isGroupPage', 'canDeletePackages'],
   props: {
     packageEntity: {
@@ -83,7 +89,7 @@ export default {
       return Boolean(this.packageEntity.tags?.nodes?.length);
     },
     showBadgeProtected() {
-      return this.packageEntity.protectionRuleExists;
+      return this.glFeatures.packagesProtectedPackages && this.packageEntity.protectionRuleExists;
     },
     nonDefaultRow() {
       return this.packageEntity.status && this.packageEntity.status !== PACKAGE_DEFAULT_STATUS;
@@ -139,10 +145,14 @@ export default {
             :tag-display-limit="1"
           />
 
-          <protected-badge
+          <gl-badge
             v-if="showBadgeProtected"
-            :tooltip-text="$options.i18n.badgeProtectedTooltipText"
-          />
+            v-gl-tooltip="{ title: $options.i18n.badgeProtectedTooltipText }"
+            icon-size="sm"
+            variant="neutral"
+          >
+            {{ __('protected') }}
+          </gl-badge>
         </div>
       </div>
     </template>

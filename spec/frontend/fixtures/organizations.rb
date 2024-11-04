@@ -61,21 +61,7 @@ RSpec.describe 'Organizations (GraphQL fixtures)', feature_category: :cell do
       sign_in(current_user)
     end
 
-    describe 'current user organizations' do
-      base_input_path = 'organizations/shared/graphql/queries/'
-      base_output_path = 'graphql/organizations/'
-      query_name = 'current_user_organizations.query.graphql'
-
-      it "#{base_output_path}#{query_name}.json" do
-        query = get_graphql_query_as_string("#{base_input_path}#{query_name}")
-
-        post_graphql(query, current_user: current_user, variables: { search: '', first: 3 })
-
-        expect_graphql_errors_to_be_empty
-      end
-    end
-
-    describe 'instance organizations' do
+    describe 'organizations' do
       base_input_path = 'organizations/shared/graphql/queries/'
       base_output_path = 'graphql/organizations/'
       query_name = 'organizations.query.graphql'
@@ -169,7 +155,7 @@ RSpec.describe 'Organizations (GraphQL fixtures)', feature_category: :cell do
     end
 
     describe 'organization users' do
-      base_input_path = 'organizations/users/graphql/queries/'
+      base_input_path = 'organizations/users/graphql/'
       base_output_path = 'graphql/organizations/'
       query_name = 'organization_users.query.graphql'
 
@@ -183,7 +169,7 @@ RSpec.describe 'Organizations (GraphQL fixtures)', feature_category: :cell do
         post_graphql(
           query,
           current_user: current_user,
-          variables: { id: organizations[1].to_global_id, before: '', after: '' }
+          variables: { id: organization.to_global_id, before: '', after: '' }
         )
 
         expect_graphql_errors_to_be_empty

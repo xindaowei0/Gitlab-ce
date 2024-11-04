@@ -6,6 +6,9 @@ info: Any user with at least the Maintainer role can merge updates to this conte
 
 # Database Lab access using the `pgai` Ruby gem
 
+WARNING:
+The `pgai` gem has not yet been updated to use the new database lab instances so you will only be able to access `gitlab-production-main` and `gitlab-production-ci` using this tool.
+
 [@mbobin](https://gitlab.com/mbobin) created the [`pgai` Ruby Gem](https://gitlab.com/mbobin/pgai/#pgai) that
 greatly simplifies access to a database clone, with support for:
 
@@ -33,17 +36,16 @@ you can follow the steps below to configure the `pgai` Gem:
 1. Add the following snippet to your SSH configuration file at `~/.ssh/config`, replacing the variable values:
 
    ```plaintext
-   # lab servers
-   Host <postgresai-servers>
+   Host pgai-proxy
+     HostName <postgresai-proxy>
      User <postgresai-user>
      IdentityFile ~/.ssh/id_ed25519
+   ```
 
-   # lab boxes
-   Host <postgresai-servers>
-     User <postgresai-user>
-     PreferredAuthentications publickey
-     IdentityFile ~/.ssh/id_ed25519
-     ProxyCommand ssh <postgresai-servers> -W %h:%p
+1. Run the following command so you can accept the server key fingerprint:
+
+   ```shell
+   ssh pgai-proxy
    ```
 
 1. Run the following commands:
