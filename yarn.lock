@@ -1407,10 +1407,9 @@
   resolved "https://registry.yarnpkg.com/@gitlab/svgs/-/svgs-3.120.0.tgz#0f26908d4ded2e3f63b6e5028afbe8b59b7fe6dc"
   integrity sha512-lsMKCgg0o3FLbNzvNPahkDtKGOH4U99bHff2aGlyqYFIpPvGFes/DfGr0IXVtWdfavZyoT42zE0/rquG64bANw==
 
-"@gitlab/ui@101.6.1":
-  version "101.6.1"
-  resolved "https://registry.yarnpkg.com/@gitlab/ui/-/ui-101.6.1.tgz#cf5046f3460fa3d181d6cff5bbb4bb036b95a489"
-  integrity sha512-2FkvNWdt4a/KrRkMoFGMiKDVHkk6xRUx7ZFJJb3NTvZpLsn/kpbRAd+7vddwcywDpUkxSiD3TJJecwfVqrGDGQ==
+"@gitlab/ui@https://gitlab.com/gitlab-org/gitlab-ui/-/jobs/8264145474/artifacts/raw/gitlab-ui.migrate-bv-link-props.tgz":
+  version "101.7.0"
+  resolved "https://gitlab.com/gitlab-org/gitlab-ui/-/jobs/8264145474/artifacts/raw/gitlab-ui.migrate-bv-link-props.tgz#87735516fa55ce2a1941bcae95dea17715d7b4eb"
   dependencies:
     "@floating-ui/dom" "1.4.3"
     echarts "^5.3.2"
