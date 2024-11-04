@@ -11,9 +11,16 @@
   --application-bar-left: 0px;
   --application-bar-right: 0px;
 
+  --ref-container-text-color: var(--gl-text-color-link);
+  --ref-container-bg-color: var(--gl-color-blue-50);
+
   @each $name, $size in $grid-breakpoints {
     --breakpoint-#{$name}: #{$size};
   }
+}
+
+.gl-dark:root {
+  --ref-container-bg-color: #333A47;
 }
 
 .with-performance-bar {
@@ -440,8 +447,8 @@ li.note {
 }
 
 .ref-container {
-  @apply gl-text-link #{!important};
-  background-color: var(--blue-50, $blue-50);
+  color: var(--ref-container-text-color) !important;
+  background-color: var(--ref-container-bg-color);
 }
 
 .commit-sha-container {
