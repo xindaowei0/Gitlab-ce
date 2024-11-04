@@ -6,14 +6,6 @@ info: Any user with at least the Maintainer role can merge updates to this conte
 
 # Vue 3 Testing
 
-## Running unit tests using Vue 3
-
-To run unit tests using Vue 3, set the `VUE_VERSION` environment variable to `3` when executing jest.
-
-```shell
-VUE_VERSION=3 yarn jest #[file-path]
-```
-
 ## Testing Caveats
 
 ### Ref management when mocking composables
@@ -123,95 +115,4 @@ describe('MyComponent', () => {
     // pass
   })
 })
-```
-
-### Vue Apollo troubleshooting
-
-You might encounter some unit test failures on components that execute Apollo mutations and
-update the in-memory query cache, for example:
-
-```shell
-ApolloError: 'get' on proxy: property '[property]' is a read-only and non-configurable data property on the proxy target but the proxy did not return its actual value (expected '#<Object>' but got '#<Object>')
-```
-
-This error happens because Apollo tries to modify a [Vue reactive object](https://vuejs.org/guide/essentials/reactivity-fundamentals.html)
-when we call the `writeQuery` or `updateQuery` methods. Avoid using objects passed through a component's
-property in operations that update Apollo's cache. You should always rely on constructing new objects or
-data that already exists in the Apollo's cache. As a last resort, use the `cloneDeep` utility to remove
-the Vue's reactivity proxy from the target object.
-
-In the following example, the component updates the Apollo's in-memory cache after the mutation succeeds
-by swapping the `agent` object between two arrays. The `agent` object is also available in the `agent`
-property, but it is reactive object. The incorrect approach references the `agent` object passed to
-the component as a property which causes the proxy error. The correct approach finds the `agent`
-object that is already stored in the Apollo's cache.
-
-```html
-<script>
-import { toRaw } from 'vue';
-
-export default {
-  props: {
-    namespace: {
-      type: String,
-      required: true,
-    },
-    agent: {
-      type: Object,
-      required: true,
-    },
-  },
-
-  methods: {
-    async execute() {
-      try {
-        await this.$apollo.mutate({
-          mutation: createClusterAgentMappingMutation,
-          update(store) {
-            store.updateQuery(
-              {
-                query: getAgentsWithAuthorizationStatusQuery,
-                variables: { namespace },
-              },
-              (sourceData) =>
-                produce(sourceData, (draftData) => {
-                  const { mappedAgents, unmappedAgents } = draftData.namespace;
-
-                  /*
-                  * BAD: The error described in this section is caused by adding a Vue reactive
-                  * object the nodes array. `this.agent` is a component property hence it is wrapped
-                  * with a reactivity proxy.
-                  */
-                  mappedAgents.nodes.push(this.agent);
-                  unmappedAgents.nodes = removeFrom.nodes.filter((node) => node.id !== agent.id);
-
-                  /*
-                  * PREFERRED FIX: Only use data that already exists in the in-memory cache.
-                  */
-                  const targetAgentIndex = removeFrom.nodes.findIndex((node) => node.id === agent.id);
-
-                  mappedAgents.nodes.push(removeFrom.nodes[targetAgentIndex]);
-                  unmappedAgents.nodes.splice(targetAgentIndex, 1);
-
-
-                  /*
-                  * ALTERNATIVE (LAST RESORT) FIX: Use lodash `cloneDeep` to create a clone
-                  * of the object without Vue reactivity:
-                  */
-                  mappedAgents.nodes.push(cloneDeep(this.agent));
-                  unmappedAgents.nodes = removeFrom.nodes.filter((node) => node.id !== agent.id);
-
-                }),
-            );
-          },
-        });
-      } catch (e) {
-        Sentry.captureException(e);
-        this.$emit('error', e);
-      }
-    },
-  },
-};
-</script>
-
 ```

@@ -249,7 +249,8 @@ module SearchHelper
   end
 
   def should_show_work_items_as_epics_in_results?
-    ::Elastic::DataMigrationService.migration_has_finished?(:backfill_work_items)
+    ::Feature.enabled?(:search_epics_uses_work_items_index, current_user) &&
+      ::Elastic::DataMigrationService.migration_has_finished?(:backfill_work_items)
   end
 
   def should_show_zoekt_results?(_scope, _search_type)
@@ -257,12 +258,6 @@ module SearchHelper
   end
 
   private
-
-  def formatted_count(scope)
-    return "0" if @timeout
-
-    @search_results&.formatted_count(scope) || "0"
-  end
 
   # Autocomplete results for various settings pages
   def default_autocomplete
@@ -335,14 +330,9 @@ module SearchHelper
   end
 
   # Autocomplete results for the current user's groups
+  # rubocop: disable CodeReuse/ActiveRecord
   def groups_autocomplete(term, limit = 5)
-    scope = if Feature.enabled?(:autocomplete_group_search_optimization, current_user)
-              current_user.search_on_authorized_groups(term, use_minimum_char_limit: false)
-            else
-              current_user.authorized_groups.search(term, use_minimum_char_limit: false)
-            end
-
-    scope.order_id_desc.limit(limit).map do |group|
+    current_user.authorized_groups.order_id_desc.search(term, use_minimum_char_limit: false).limit(limit).map do |group|
       {
         category: "Groups",
         id: group.id,
@@ -353,6 +343,7 @@ module SearchHelper
       }
     end
   end
+  # rubocop: enable CodeReuse/ActiveRecord
 
   def issue_autocomplete(term)
     return [] unless @project.present? && current_user && term =~ /\A#{Issue.reference_prefix}\d+\z/
@@ -374,14 +365,8 @@ module SearchHelper
 
   # Autocomplete results for the current user's projects
   def projects_autocomplete(term, limit = 5)
-    projects = if Feature.enabled?(:autocomplete_projects_use_search_service, current_user)
-                 search_using_search_service(current_user, 'projects', term, limit)
-               else
-                 current_user.authorized_projects.order_id_desc.search(term, include_namespace: true, use_minimum_char_limit: false)
-                   .sorted_by_stars_desc.non_archived.limit(limit)
-               end
-
-    projects.map do |p|
+    current_user.authorized_projects.order_id_desc.search(term, include_namespace: true, use_minimum_char_limit: false)
+      .sorted_by_stars_desc.non_archived.limit(limit).map do |p|
       {
         category: "Projects",
         id: p.id,
@@ -400,7 +385,10 @@ module SearchHelper
       return []
     end
 
-    search_using_search_service(current_user, 'users', term, limit).map do |user|
+    ::SearchService
+      .new(current_user, { scope: 'users', per_page: limit, search: term })
+      .search_objects
+      .map do |user|
       {
         category: "Users",
         id: user.id,
@@ -456,7 +444,7 @@ module SearchHelper
 
     if @scope == scope
       li_class = 'active'
-      count = formatted_count(scope)
+      count = @timeout ? 0 : @search_results.formatted_count(scope)
     else
       badge_class = 'js-search-count hidden'
       badge_data = { url: search_count_path(search_params) }
@@ -479,7 +467,7 @@ module SearchHelper
     result = { label: label, scope: scope_name, data: data, link: search_path(search_params), active: active_scope }
 
     if active_scope
-      result[:count] = formatted_count(scope_name)
+      result[:count] = !@timeout ? @search_results.formatted_count(scope_name) : "0"
     end
 
     result[:count_link] = search_count_path(search_params) unless active_scope
@@ -614,14 +602,6 @@ module SearchHelper
 
   def wiki_blob_link(wiki_blob)
     project_wiki_path(wiki_blob.project, wiki_blob.basename)
-  end
-
-  def search_using_search_service(user, scope, term, limit, additional_params = {})
-    params = { scope: scope, search: term }.merge(additional_params)
-    ::SearchService
-      .new(user, params)
-      .search_objects
-      .first(limit)
   end
 end
 
