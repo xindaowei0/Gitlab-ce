@@ -17,10 +17,8 @@ DETAILS:
 
 Import your projects from Bitbucket Server to GitLab.
 
-WARNING:
-Importing from Bitbucket Server to GitLab.com is [unavailable](https://status.gitlab.com).
-For more information, contact [GitLab Support](https://about.gitlab.com/support/).
-[Importing from Bitbucket Cloud](bitbucket.md) is not affected.
+NOTE:
+This process is different than [importing from Bitbucket Cloud](bitbucket.md).
 
 ## Prerequisites
 

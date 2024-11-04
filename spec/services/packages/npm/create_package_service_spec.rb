@@ -337,22 +337,6 @@ RSpec.describe Packages::Npm::CreatePackageService, feature_category: :package_r
       end
     end
 
-    described_class::INSTALL_SCRIPT_KEYS.each do |field|
-      context "with script #{field}" do
-        let(:package) { subject[:package] }
-
-        before do
-          params[:versions][version][:scripts] = { field => "echo 'script #{field}'" }
-        end
-
-        it "sets `hasInstallScript` attribute to `true` for package's metadata" do
-          execute_service
-
-          expect(package.npm_metadatum.package_json['hasInstallScript']).to eq(true)
-        end
-      end
-    end
-
     it 'obtains a lease to create a new package' do
       expect_to_obtain_exclusive_lease(lease_key, timeout: described_class::DEFAULT_LEASE_TIMEOUT)
 
@@ -367,6 +351,38 @@ RSpec.describe Packages::Npm::CreatePackageService, feature_category: :package_r
       it_behaves_like 'returning an error service response',
         message: 'Could not obtain package lease. Please try again.' do
         it { is_expected.to have_attributes reason: :package_lease_taken }
+      end
+    end
+
+    context 'when feature flag :packages_protected_packages disabled' do
+      let_it_be_with_reload(:package_protection_rule) do
+        create(:package_protection_rule, package_type: :npm, project: project)
+      end
+
+      before do
+        stub_feature_flags(packages_protected_packages: false)
+      end
+
+      context 'with matching package protection rule for all roles' do
+        using RSpec::Parameterized::TableSyntax
+
+        let(:package_name_pattern_no_match) { "#{package_name}_no_match" }
+
+        where(:package_name_pattern, :minimum_access_level_for_push) do
+          ref(:package_name)                  | :maintainer
+          ref(:package_name)                  | :owner
+          ref(:package_name_pattern_no_match) | :maintainer
+          ref(:package_name_pattern_no_match) | :owner
+        end
+
+        with_them do
+          before do
+            package_protection_rule.update!(package_name_pattern: package_name_pattern,
+              minimum_access_level_for_push: minimum_access_level_for_push)
+          end
+
+          it_behaves_like 'valid package'
+        end
       end
     end
 
@@ -475,7 +491,7 @@ RSpec.describe Packages::Npm::CreatePackageService, feature_category: :package_r
 
     subject { service.execute }
 
-    it 'only creates one package', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/448644' do
+    it 'only creates one package' do
       expect { create_packages(project, user, params) }.to change { Packages::Package.count }.by(1)
     end
 

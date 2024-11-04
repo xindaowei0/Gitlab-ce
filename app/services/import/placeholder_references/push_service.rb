@@ -26,9 +26,7 @@ module Import
         end
       end
 
-      def initialize(
-        import_source:, import_uid:, source_user_id:, source_user_namespace_id:, model:,
-        user_reference_column:, numeric_key: nil, composite_key: nil)
+      def initialize(import_source:, import_uid:, source_user_id:, source_user_namespace_id:, model:, user_reference_column:, numeric_key: nil, composite_key: nil) # rubocop:disable Layout/LineLength -- Its easier to read being on one line
         super(import_source: import_source, import_uid: import_uid)
 
         @reference = Import::SourceUserPlaceholderReference.new(
@@ -37,8 +35,7 @@ module Import
           namespace_id: source_user_namespace_id,
           user_reference_column: user_reference_column,
           numeric_key: numeric_key,
-          composite_key: composite_key,
-          alias_version: PlaceholderReferences::AliasResolver.version_for_model(model.name)
+          composite_key: composite_key
         )
       end
 
@@ -51,7 +48,7 @@ module Import
 
         serialized_reference = reference.to_serialized
 
-        store.add(serialized_reference)
+        cache.set_add(cache_key, serialized_reference, timeout: cache_ttl)
 
         success(serialized_reference: serialized_reference)
       end
@@ -59,6 +56,10 @@ module Import
       private
 
       attr_reader :reference
+
+      def cache_ttl
+        Gitlab::Cache::Import::Caching::TIMEOUT
+      end
 
       def track_error(reference)
         Gitlab::ErrorTracking.track_and_raise_for_dev_exception(

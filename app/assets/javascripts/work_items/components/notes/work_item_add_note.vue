@@ -4,12 +4,11 @@ import Tracking from '~/tracking';
 import { ASC } from '~/notes/constants';
 import { __ } from '~/locale';
 import { clearDraft } from '~/lib/utils/autosave';
-import { findWidget } from '~/issues/list/utils';
 import DiscussionReplyPlaceholder from '~/notes/components/discussion_reply_placeholder.vue';
 import ResolveDiscussionButton from '~/notes/components/discussion_resolve_button.vue';
 import createNoteMutation from '../../graphql/notes/create_work_item_note.mutation.graphql';
 import workItemByIidQuery from '../../graphql/work_item_by_iid.query.graphql';
-import { TRACKING_CATEGORY_SHOW, WIDGET_TYPE_EMAIL_PARTICIPANTS, i18n } from '../../constants';
+import { TRACKING_CATEGORY_SHOW, i18n } from '../../constants';
 import WorkItemNoteSignedOut from './work_item_note_signed_out.vue';
 import WorkItemCommentLocked from './work_item_comment_locked.vue';
 import WorkItemCommentForm from './work_item_comment_form.vue';
@@ -167,12 +166,12 @@ export default {
     timelineContentClass() {
       return {
         'timeline-content': true,
-        '!gl-border-0 !gl-pl-0': !this.addPadding,
+        'gl-border-0! gl-pl-0!': !this.addPadding,
       };
     },
     parentClass() {
       return {
-        'gl-relative gl-flex gl-items-start gl-flex-nowrap': !this.isEditing,
+        'gl-relative gl-display-flex gl-align-items-flex-start gl-flex-nowrap': !this.isEditing,
       };
     },
     isProjectArchived() {
@@ -191,17 +190,14 @@ export default {
       return {
         'timeline-entry note-form': this.isNewDiscussion,
         // eslint-disable-next-line @gitlab/require-i18n-strings
-        '!gl-pb-5 note note-wrapper note-comment discussion-reply-holder clearfix':
+        'note note-wrapper note-comment discussion-reply-holder gl-border-t-0! clearfix':
           !this.isNewDiscussion,
-        'is-replying': this.isEditing,
+        'gl-pt-0! is-replying': this.isEditing,
         'internal-note': this.isInternalThread,
       };
     },
     resolveDiscussionTitle() {
       return this.isDiscussionResolved ? __('Unresolve thread') : __('Resolve thread');
-    },
-    hasEmailParticipantsWidget() {
-      return Boolean(findWidget(WIDGET_TYPE_EMAIL_PARTICIPANTS, this.workItem));
     },
   },
   watch: {
@@ -310,7 +306,6 @@ export default {
             :work-item-id="workItemId"
             :autofocus="autofocus"
             :comment-button-text="commentButtonText"
-            :is-discussion-internal="isInternalThread"
             :is-discussion-locked="isDiscussionLocked"
             :is-work-item-confidential="isWorkItemConfidential"
             :is-discussion-resolved="isDiscussionResolved"
@@ -318,7 +313,6 @@ export default {
             :full-path="fullPath"
             :has-replies="hasReplies"
             :work-item-iid="workItemIid"
-            :has-email-participants-widget="hasEmailParticipantsWidget"
             @toggleResolveDiscussion="$emit('resolve')"
             @submitForm="updateWorkItem"
             @cancelEditing="cancelEditing"

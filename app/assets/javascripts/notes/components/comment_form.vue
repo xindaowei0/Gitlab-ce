@@ -30,6 +30,7 @@ import CommentTypeDropdown from './comment_type_dropdown.vue';
 import DiscussionLockedWidget from './discussion_locked_widget.vue';
 import NoteSignedOutWidget from './note_signed_out_widget.vue';
 
+const ATTACHMENT_REGEXP = /!?\[.*?\]\(\/uploads\/[0-9a-f]{32}\/.*?\)/;
 export default {
   name: 'CommentForm',
   i18n: COMMENT_FORM,
@@ -177,6 +178,9 @@ export default {
     },
     disableSubmitButton() {
       return this.note.length === 0 || this.isSubmitting;
+    },
+    containsLink() {
+      return ATTACHMENT_REGEXP.test(this.note);
     },
     autosaveKey() {
       if (this.isLoggedIn) {
@@ -335,9 +339,6 @@ export default {
     onInput(value) {
       this.note = value;
     },
-    append(value) {
-      this.$refs.markdownEditor.append(value);
-    },
   },
 };
 </script>
@@ -366,10 +367,10 @@ export default {
           >
             <comment-field-layout
               :with-alert-container="true"
-              :is-internal-note="noteIsInternal"
-              :note="note"
               :noteable-data="getNoteableData"
+              :is-internal-note="noteIsInternal"
               :noteable-type="noteableType"
+              :contains-link="containsLink"
             >
               <markdown-editor
                 ref="markdownEditor"
@@ -394,7 +395,7 @@ export default {
               <gl-form-checkbox
                 v-if="canSetInternalNote"
                 v-model="noteIsInternal"
-                class="gl-mb-2 gl-basis-full"
+                class="gl-mb-2 gl-flex-basis-full"
                 data-testid="internal-note-checkbox"
               >
                 {{ $options.i18n.internal }}

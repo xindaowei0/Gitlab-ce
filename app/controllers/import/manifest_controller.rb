@@ -10,7 +10,8 @@ class Import::ManifestController < Import::BaseController
   before_action :ensure_import_vars, only: [:create, :status]
   before_action :check_file_size, only: [:upload]
 
-  def new; end
+  def new
+  end
 
   # We need to re-expose controller's internal method 'status' as action.
   # rubocop:disable Lint/UselessMethodDefinition

@@ -211,8 +211,10 @@ RSpec.describe 'gitlab:backup namespace rake tasks', :reestablished_active_recor
 
     context 'when the restore directory is not empty' do
       before do
-        # We only need a backup of the repositories and the DB for this test
-        stub_env('SKIP', 'uploads,builds,artifacts,lfs,terraform_state,registry')
+        # We only need a backup of the repositories for this test
+        stub_env('SKIP', 'db,uploads,builds,artifacts,lfs,terraform_state,registry')
+
+        create(:project_with_design, :repository)
       end
 
       it 'removes stale data' do
@@ -224,7 +226,6 @@ RSpec.describe 'gitlab:backup namespace rake tasks', :reestablished_active_recor
 
         raw_repo = excluded_project.repository.raw
 
-        expect(Project.find_by_full_path(excluded_project.full_path)).to be_nil
         expect(raw_repo).not_to exist
       end
     end
@@ -723,11 +724,9 @@ RSpec.describe 'gitlab:backup namespace rake tasks', :reestablished_active_recor
   end
 
   def expect_logger_to_receive_messages(messages)
-    [Gitlab::BackupLogger, Gitlab::Backup::JsonLogger].each do |log_class|
-      expect_any_instance_of(log_class) do |logger|
-        messages.each do |message|
-          allow(logger).to receive(:info).with(message).ordered
-        end
+    expect_any_instance_of(Gitlab::BackupLogger) do |logger|
+      messages.each do |message|
+        allow(logger).to receive(:info).with(message).ordered
       end
     end
   end

@@ -30,17 +30,13 @@ module Gitlab
       :bulk_import_entity_id,
       :sidekiq_destination_shard_redis,
       :auth_fail_reason,
-      :auth_fail_token_id,
-      :http_router_rule_action,
-      :http_router_rule_type
+      :auth_fail_token_id
     ].freeze
     private_constant :KNOWN_KEYS
 
     WEB_ONLY_KEYS = [
       :auth_fail_reason,
-      :auth_fail_token_id,
-      :http_router_rule_action,
-      :http_router_rule_type
+      :auth_fail_token_id
     ].freeze
     private_constant :WEB_ONLY_KEYS
 
@@ -63,9 +59,7 @@ module Gitlab
       Attribute.new(:bulk_import_entity_id, Integer),
       Attribute.new(:sidekiq_destination_shard_redis, String),
       Attribute.new(:auth_fail_reason, String),
-      Attribute.new(:auth_fail_token_id, String),
-      Attribute.new(:http_router_rule_action, String),
-      Attribute.new(:http_router_rule_type, String)
+      Attribute.new(:auth_fail_token_id, String)
     ].freeze
     private_constant :APPLICATION_ATTRIBUTES
 
@@ -119,6 +113,8 @@ module Gitlab
       set_attr_readers
     end
 
+    # rubocop: disable Metrics/CyclomaticComplexity
+    # rubocop: disable Metrics/PerceivedComplexity
     # rubocop: disable Metrics/AbcSize
     def to_lazy_hash
       {}.tap do |hash|
@@ -135,8 +131,6 @@ module Gitlab
         assign_hash_if_value(hash, :sidekiq_destination_shard_redis)
         assign_hash_if_value(hash, :auth_fail_reason)
         assign_hash_if_value(hash, :auth_fail_token_id)
-        assign_hash_if_value(hash, :http_router_rule_action)
-        assign_hash_if_value(hash, :http_router_rule_type)
 
         hash[:user] = -> { username } if include_user?
         hash[:user_id] = -> { user_id } if include_user?
@@ -149,6 +143,8 @@ module Gitlab
         hash[:bulk_import_entity_id] = -> { bulk_import_entity_id } if set_values.include?(:bulk_import_entity_id)
       end
     end
+    # rubocop: enable Metrics/CyclomaticComplexity
+    # rubocop: enable Metrics/PerceivedComplexity
     # rubocop: enable Metrics/AbcSize
 
     def use

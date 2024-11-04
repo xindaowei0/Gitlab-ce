@@ -27,7 +27,7 @@ RSpec.describe Gitlab::Middleware::Go, feature_category: :source_code_management
     describe 'when go-get=1' do
       before do
         env['QUERY_STRING'] = 'go-get=1'
-        env['PATH_INFO'] = "/#{path}"
+        env['PATH_INFO'] = +"/#{path}"
       end
 
       shared_examples 'go-get=1' do |enabled_protocol:|
@@ -60,16 +60,6 @@ RSpec.describe Gitlab::Middleware::Go, feature_category: :source_code_management
                 it 'returns the 2-segment path' do
                   expect_response_with_path(go, enabled_protocol, project.full_path)
                 end
-
-                context 'when instance does not allow password authentication for Git over HTTP(S)' do
-                  before do
-                    stub_application_setting(password_authentication_enabled_for_git: false)
-                  end
-
-                  it 'returns the 2-segment path' do
-                    expect_response_with_path(go, enabled_protocol, project.full_path)
-                  end
-                end
               end
 
               context 'when authorization header is present but invalid' do
@@ -99,6 +89,16 @@ RSpec.describe Gitlab::Middleware::Go, feature_category: :source_code_management
                 end
               end
             end
+
+            context 'when feature flag is disabled' do
+              before do
+                stub_feature_flags(not_found_response_for_go_get: false)
+              end
+
+              it 'returns the full project path', :unlimited_max_formatted_output_length do
+                expect_response_with_path(go, enabled_protocol, project.full_path, project.default_branch)
+              end
+            end
           end
         end
 
@@ -116,6 +116,12 @@ RSpec.describe Gitlab::Middleware::Go, feature_category: :source_code_management
             context 'when the project is private' do
               before do
                 project.update_attribute(:visibility_level, Project::PRIVATE)
+              end
+
+              shared_examples 'when no authentication header' do
+                it 'returns the 2-segment group path' do
+                  expect_response_with_path(go, enabled_protocol, group.full_path)
+                end
               end
 
               context 'when invalid authentication header exists' do
@@ -160,55 +166,54 @@ RSpec.describe Gitlab::Middleware::Go, feature_category: :source_code_management
                     expect_404_response(go)
                   end
                 end
-              end
 
-              context 'using basic auth' do
-                let(:current_user) { project.creator }
+                context 'using basic auth' do
+                  context 'using a personal access token' do
+                    let(:personal_access_token) { create(:personal_access_token, user: current_user) }
 
-                context 'using a personal access token' do
-                  let(:personal_access_token) { create(:personal_access_token, user: current_user) }
-
-                  before do
-                    env['REMOTE_ADDR'] = "192.168.0.1"
-                    env['HTTP_AUTHORIZATION'] = ActionController::HttpAuthentication::Basic.encode_credentials(current_user.username, personal_access_token.token)
-                  end
-
-                  context 'with api scope' do
-                    it_behaves_like 'when authenticated'
-                  end
-
-                  context 'with read_user scope' do
                     before do
-                      personal_access_token.update_attribute(:scopes, [:read_user])
+                      env['REMOTE_ADDR'] = "192.168.0.1"
+                      env['HTTP_AUTHORIZATION'] = ActionController::HttpAuthentication::Basic.encode_credentials(current_user.username, personal_access_token.token)
                     end
 
-                    it 'returns 404' do
-                      expect_404_response(go)
+                    context 'with api scope' do
+                      it_behaves_like 'when authenticated'
+                    end
+
+                    context 'with read_user scope' do
+                      before do
+                        personal_access_token.update_attribute(:scopes, [:read_user])
+                      end
+
+                      it_behaves_like 'when invalid authentication header exists'
+                    end
+
+                    context 'with a denylisted ip' do
+                      it 'returns forbidden' do
+                        err = Gitlab::Auth::IpBlocked.new
+                        expect(Gitlab::Auth).to receive(:find_for_git_client).and_raise(err)
+                        response = go
+
+                        expect(response[0]).to eq(403)
+                        expect(response[2]).to eq([err.message])
+                      end
                     end
                   end
 
-                  context 'with a denylisted ip' do
-                    it 'returns forbidden' do
-                      err = Gitlab::Auth::IpBlocked.new
-                      expect(Gitlab::Auth).to receive(:find_for_git_client).and_raise(err)
+                  context 'when a personal access token is missing' do
+                    before do
+                      env['REMOTE_ADDR'] = '192.168.0.1'
+                      env['HTTP_AUTHORIZATION'] = ActionController::HttpAuthentication::Basic.encode_credentials(current_user.username, 'dummy_password')
+                    end
+
+                    it 'returns unauthorized' do
+                      expect(Gitlab::Auth).to receive(:find_for_git_client).and_raise(Gitlab::Auth::MissingPersonalAccessTokenError)
                       response = go
 
-                      expect(response[0]).to eq(403)
-                      expect(response[2]).to eq([err.message])
+                      expect(response[0]).to eq(401)
+                      expect(response[1]['Content-Length']).to be_nil
+                      expect(response[2]).to eq([''])
                     end
-                  end
-                end
-
-                context 'when a personal access token is missing' do
-                  before do
-                    env['REMOTE_ADDR'] = '192.168.0.1'
-                    env['HTTP_AUTHORIZATION'] = ActionController::HttpAuthentication::Basic.encode_credentials(current_user.username, 'dummy_password')
-                  end
-
-                  it 'returns 404' do
-                    expect(Gitlab::Auth).to receive(:find_for_git_client).and_raise(Gitlab::Auth::MissingPersonalAccessTokenError)
-
-                    expect_404_response(go)
                   end
                 end
               end
@@ -239,6 +244,18 @@ RSpec.describe Gitlab::Middleware::Go, feature_category: :source_code_management
 
           it 'returns 404' do
             expect_404_response(go)
+          end
+
+          context 'when feature flag is disabled' do
+            before do
+              stub_feature_flags(not_found_response_for_go_get: false)
+            end
+
+            it 'skips go-import generation' do
+              expect(app).to receive(:call).and_return('no-go')
+
+              go
+            end
           end
         end
 

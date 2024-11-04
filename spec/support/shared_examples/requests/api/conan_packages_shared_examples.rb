@@ -598,7 +598,7 @@ RSpec.shared_examples 'delete package endpoint' do
     end
 
     it 'deletes a package' do
-      expect { subject }.to change { Packages::Package.count }.by(-1)
+      expect { subject }.to change { Packages::Package.count }.from(2).to(1)
     end
   end
 end
@@ -788,7 +788,7 @@ RSpec.shared_examples 'workhorse package file upload endpoint' do
 end
 
 RSpec.shared_examples 'creates build_info when there is a job' do
-  context 'with job token' do
+  context 'with job token', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/294047' do
     let(:jwt) { build_jwt_from_job(job) }
 
     it 'creates a build_info record' do

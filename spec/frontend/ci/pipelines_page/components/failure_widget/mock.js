@@ -20,6 +20,9 @@ export const job = {
     id: '1',
     name: 'build',
   },
+  trace: {
+    htmlSummary: '<h1>Hello</h1>',
+  },
   userPermissions: {
     readBuild: true,
     updateBuild: true,
@@ -56,7 +59,6 @@ const createFailedJobsMock = (nodes, active = false) => {
         id: 'gid://gitlab/Project/20',
         pipeline: {
           active,
-          troubleshootJobWithAi: true,
           id: 'gid://gitlab/Pipeline/20',
           jobs: {
             count: nodes.length,
