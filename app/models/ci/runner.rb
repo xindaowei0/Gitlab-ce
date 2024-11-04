@@ -13,6 +13,7 @@ module Ci
     include TaggableQueries
     include Presentable
     include EachBatch
+    include IgnorableColumns
     include Ci::HasRunnerExecutor
     include Ci::HasRunnerStatus
     include Ci::Taggable
@@ -96,6 +97,7 @@ module Ci
 
     belongs_to :creator, class_name: 'User', optional: true
 
+    before_validation :ensure_sharding_key_id, on: :update # TODO: will be removed with https://gitlab.com/gitlab-org/gitlab/-/issues/493256
     before_save :ensure_token
     after_destroy :cleanup_runner_queue
 
@@ -467,7 +469,7 @@ module Ci
       # not want to upgrade database connection proxy to use the primary
       # database after heartbeat write happens.
       #
-      ::Gitlab::Database::LoadBalancing::SessionMap.current(load_balancer).without_sticky_writes do
+      ::Gitlab::Database::LoadBalancing::Session.without_sticky_writes do
         values = { contacted_at: Time.current, creation_state: :finished }
 
         merge_cache_attributes(values)
@@ -552,6 +554,17 @@ module Ci
       Project.where(id: runner_projects.map(&:project_id)).map(&:effective_runner_token_expiration_interval).compact.min&.from_now
     end
 
+    def ensure_sharding_key_id
+      case runner_type
+      when 'group_type'
+        self.sharding_key_id ||= owner_runner_namespace.namespace_id if owner_runner_namespace
+      when 'project_type'
+        self.sharding_key_id ||= owner_project.id if owner_project
+      else
+        self.sharding_key_id = nil
+      end
+    end
+
     def cleanup_runner_queue
       ::Gitlab::Workhorse.cleanup_key(runner_queue_key)
     end
@@ -582,27 +595,39 @@ module Ci
     end
 
     def no_sharding_key_id
-      errors.add(:runner, 'cannot have sharding_key_id assigned') if sharding_key_id
+      if sharding_key_id
+        errors.add(:runner, 'cannot have sharding_key_id assigned')
+      end
     end
 
     def no_projects
-      errors.add(:runner, 'cannot have projects assigned') if runner_projects.any?
+      if runner_projects.any?
+        errors.add(:runner, 'cannot have projects assigned')
+      end
     end
 
     def no_groups
-      errors.add(:runner, 'cannot have groups assigned') if runner_namespaces.any?
+      if runner_namespaces.any?
+        errors.add(:runner, 'cannot have groups assigned')
+      end
     end
 
     def any_project
-      errors.add(:runner, 'needs to be assigned to at least one project') unless runner_projects.any?
+      unless runner_projects.any?
+        errors.add(:runner, 'needs to be assigned to at least one project')
+      end
     end
 
     def exactly_one_group
-      errors.add(:runner, 'needs to be assigned to exactly one group') unless runner_namespaces.size == 1
+      unless runner_namespaces.size == 1
+        errors.add(:runner, 'needs to be assigned to exactly one group')
+      end
     end
 
     def no_allowed_plan_ids
-      errors.add(:runner, 'cannot have allowed plans assigned') unless allowed_plan_ids.empty?
+      unless allowed_plan_ids.empty?
+        errors.add(:runner, 'cannot have allowed plans assigned')
+      end
     end
 
     def partition_id_prefix_in_16_bit_encode
