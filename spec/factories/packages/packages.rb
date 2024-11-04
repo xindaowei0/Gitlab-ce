@@ -29,7 +29,10 @@ FactoryBot.define do
       last_downloaded_at { 2.days.ago }
     end
 
-    factory :maven_package do
+    # TODO: Remove with the rollout of the FF npm_extract_npm_package_model
+    # https://gitlab.com/gitlab-org/gitlab/-/issues/502402
+    # TODO: use in deprecated model specs
+    factory :maven_package_legacy do
       maven_metadatum
 
       after :build do |package|

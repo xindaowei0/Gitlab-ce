@@ -44,6 +44,8 @@ class Packages::Package < ApplicationRecord
   has_many :dependency_links, inverse_of: :package, class_name: 'Packages::DependencyLink'
   has_many :tags, inverse_of: :package, class_name: 'Packages::Tag'
 
+  # TODO: Remove with the rollout of the FF maven_extract_maven_package_model
+  # https://gitlab.com/gitlab-org/gitlab/-/issues/502402
   has_one :maven_metadatum, inverse_of: :package, class_name: 'Packages::Maven::Metadatum'
   has_one :nuget_metadatum, inverse_of: :package, class_name: 'Packages::Nuget::Metadatum'
   has_many :nuget_symbols, inverse_of: :package, class_name: 'Packages::Nuget::Symbol'
@@ -53,6 +55,8 @@ class Packages::Package < ApplicationRecord
   has_many :pipelines, through: :build_infos, disable_joins: true
   has_many :matching_package_protection_rules, ->(package) { where(package_type: package.package_type).for_package_name(package.name) }, through: :project, source: :package_protection_rules
 
+  # TODO: Remove with the rollout of the FF maven_extract_maven_package_model
+  # https://gitlab.com/gitlab-org/gitlab/-/issues/502402
   accepts_nested_attributes_for :maven_metadatum
 
   validates :project, presence: true
@@ -73,6 +77,8 @@ class Packages::Package < ApplicationRecord
   validates :name, format: { with: Gitlab::Regex.nuget_package_name_regex }, if: :nuget?
 
   validates :version, format: { with: Gitlab::Regex.nuget_version_regex }, if: :nuget?
+  # TODO: Remove the condition `maven?` with the rollout of the FF maven_extract_maven_package_model
+  # https://gitlab.com/gitlab-org/gitlab/-/issues/502402
   validates :version, format: { with: Gitlab::Regex.maven_version_regex }, if: -> { version? && maven? }
 
   validates :version, format: { with: Gitlab::Regex.semver_regex, message: Gitlab::Regex.semver_regex_message },
@@ -167,7 +173,7 @@ class Packages::Package < ApplicationRecord
   def self.inheritance_column = 'package_type'
 
   def self.inheritance_column_to_class_map
-    {
+    hash = {
       ml_model: 'Packages::MlModel::Package',
       golang: 'Packages::Go::Package',
       rubygems: 'Packages::Rubygems::Package',
@@ -179,9 +185,17 @@ class Packages::Package < ApplicationRecord
       generic: 'Packages::Generic::Package',
       pypi: 'Packages::Pypi::Package',
       terraform_module: 'Packages::TerraformModule::Package'
-    }.freeze
+    }
+
+    if Feature.enabled?(:maven_extract_maven_package_model, Feature.current_request)
+      hash[:maven] = 'Packages::Maven::Package'
+    end
+
+    hash
   end
 
+  # TODO: Remove with the rollout of the FF maven_extract_maven_package_model
+  # https://gitlab.com/gitlab-org/gitlab/-/issues/502402
   def self.only_maven_packages_with_path(path, use_cte: false)
     if use_cte
       # This is an optimization fence which assumes that looking up the Metadatum record by path (globally)
@@ -274,6 +288,8 @@ class Packages::Package < ApplicationRecord
   end
   strong_memoize_attr :package_settings
 
+  # TODO: Remove with the rollout of the FF maven_extract_maven_package_model
+  # https://gitlab.com/gitlab-org/gitlab/-/issues/502402
   def sync_maven_metadata(user)
     return unless maven? && version? && user
 

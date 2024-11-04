@@ -18,6 +18,8 @@ RSpec.describe Packages::Package, type: :model, feature_category: :package_regis
     it { is_expected.to have_many(:tags).inverse_of(:package) }
     it { is_expected.to have_many(:build_infos).inverse_of(:package) }
     it { is_expected.to have_many(:installable_nuget_package_files).inverse_of(:package) }
+    # TODO: Remove with the rollout of the FF maven_extract_maven_package_model
+    # https://gitlab.com/gitlab-org/gitlab/-/issues/502402
     it { is_expected.to have_one(:maven_metadatum).inverse_of(:package) }
     it { is_expected.to have_one(:nuget_metadatum).inverse_of(:package) }
     it { is_expected.to have_one(:npm_metadatum).inverse_of(:package) }
@@ -140,6 +142,8 @@ RSpec.describe Packages::Package, type: :model, feature_category: :package_regis
     end
 
     describe '#version' do
+      # TODO: Remove with the rollout of the FF maven_extract_maven_package_model
+      # https://gitlab.com/gitlab-org/gitlab/-/issues/502402
       context 'maven package' do
         subject { build_stubbed(:maven_package) }
 
@@ -847,6 +851,8 @@ RSpec.describe Packages::Package, type: :model, feature_category: :package_regis
     end
   end
 
+  # TODO: Remove with the rollout of the FF maven_extract_maven_package_model
+  # https://gitlab.com/gitlab-org/gitlab/-/issues/502402
   describe '#sync_maven_metadata' do
     let_it_be(:user) { create(:user) }
     let_it_be(:package) { create(:maven_package) }

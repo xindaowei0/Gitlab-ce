@@ -97,13 +97,22 @@ module Packages
                        .first
         end
 
+        # TODO: test me
         def versionless_package_named(name)
-          project.packages
-                 .maven
-                 .displayable
-                 .with_name(name)
-                 .with_version(nil)
-                 .first
+          if Feature.enabled?(:maven_extract_maven_package_model, Feature.current_request)
+            ::Packages::Maven::Package.for_projects(project)
+                                      .displayable
+                                      .with_name(name)
+                                      .with_version(nil)
+                                      .first
+          else
+            project.packages
+                   .maven
+                   .displayable
+                   .with_name(name)
+                   .with_version(nil)
+                   .first
+          end
         end
 
         def package_name
