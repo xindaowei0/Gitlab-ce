@@ -28,7 +28,7 @@ module Mutations
           description: 'Direction of access, which defaults to outbound.'
 
         field :ci_job_token_scope,
-          Types::Ci::JobTokenScopeType,
+          Types::Ci::JobTokenScope::ScopeType,
           null: true,
           description: "CI job token's scope of access."
 
@@ -42,7 +42,7 @@ module Mutations
 
           if result.success?
             {
-              ci_job_token_scope: ::Ci::JobToken::Scope.new(project),
+              ci_job_token_scope: result.payload,
               errors: []
             }
           else

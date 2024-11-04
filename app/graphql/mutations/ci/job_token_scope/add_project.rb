@@ -28,7 +28,7 @@ module Mutations
           description: 'Direction of access, which defaults to INBOUND.'
 
         field :ci_job_token_scope,
-          Types::Ci::JobTokenScopeType,
+          Types::Ci::JobTokenScope::ScopeType,
           null: true,
           description: "CI job token's access scope."
 
@@ -49,7 +49,7 @@ module Mutations
 
           if result.success?
             {
-              ci_job_token_scope: ::Ci::JobToken::Scope.new(project),
+              ci_job_token_scope: result.payload[:project_link],
               errors: []
             }
           else

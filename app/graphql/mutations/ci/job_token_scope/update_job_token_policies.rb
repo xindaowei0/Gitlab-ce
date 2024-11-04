@@ -23,7 +23,7 @@ module Mutations
           description: 'List of policies added to the CI job token scope.'
 
         field :ci_job_token_scope,
-          Types::Ci::JobTokenScopeType,
+          Types::Ci::JobTokenScope::ScopeType,
           null: true,
           description: 'Updated CI job token access scope.'
 
@@ -40,7 +40,7 @@ module Mutations
             .execute(target, job_token_policies)
 
           {
-            ci_job_token_scope: ::Ci::JobToken::Scope.new(project),
+            ci_job_token_scope: result.payload,
             errors: result.errors
           }
         end

@@ -26,7 +26,7 @@ module Mutations
             '`add_policies_to_ci_job_token` feature flag is disabled.'
 
         field :ci_job_token_scope,
-          Types::Ci::JobTokenScopeType,
+          Types::Ci::JobTokenScope::ScopeType,
           null: true,
           description: "CI job token's access scope."
 
@@ -43,7 +43,7 @@ module Mutations
 
           if result.success?
             {
-              ci_job_token_scope: ::Ci::JobToken::Scope.new(project),
+              ci_job_token_scope: result.payload.values[0],
               errors: []
             }
           else
