@@ -1542,6 +1542,8 @@
   rules:
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
+    - <<: *if-merge-request
+      when: manual
     - <<: *if-default-refs
       changes: *code-patterns
 
