@@ -1,11 +1,9 @@
 /* eslint-disable import/no-default-export */
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { existsSync } from 'node:fs';
 import localRules from 'eslint-plugin-local-rules';
 import js from '@eslint/js';
 import { FlatCompat } from '@eslint/eslintrc';
-import * as graphqlEslint from '@graphql-eslint/eslint-plugin';
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
@@ -14,25 +12,6 @@ const compat = new FlatCompat({
   recommendedConfig: js.configs.recommended,
   allConfig: js.configs.all,
 });
-
-const extendConfigs = [
-  'plugin:@gitlab/default',
-  'plugin:@gitlab/i18n',
-  'plugin:no-jquery/slim',
-  'plugin:no-jquery/deprecated-3.4',
-  'plugin:no-unsanitized/recommended-legacy',
-  './tooling/eslint-config/conditionally_ignore.js',
-  'plugin:@gitlab/jest',
-];
-
-// Allowing JiHu to add rules on their side since the update from
-// eslintrc.yml to eslint.config.mjs is not allowing subdirectory
-// rewrite.
-let jhConfigs = [];
-if (existsSync(path.resolve(dirname, 'jh'))) {
-  // eslint-disable-next-line import/no-unresolved, import/extensions
-  jhConfigs = (await import('jh/eslint.config.js')).default;
-}
 
 const jestConfig = {
   files: ['{,ee/}spec/frontend/**/*.js'],
@@ -86,19 +65,16 @@ export default [
       'spec/fixtures/**/*.graphql',
     ],
   },
-  ...compat.extends(...extendConfigs),
+  ...compat.extends(
+    'plugin:@gitlab/default',
+    'plugin:@gitlab/i18n',
+    'plugin:no-jquery/slim',
+    'plugin:no-jquery/deprecated-3.4',
+    'plugin:no-unsanitized/recommended-legacy',
+    './tooling/eslint-config/conditionally_ignore.js',
+    'plugin:@gitlab/jest',
+  ),
   ...compat.plugins('no-jquery', '@graphql-eslint'),
-  {
-    rules: {
-      'no-unused-vars': [
-        'error',
-        {
-          caughtErrors: 'none',
-          ignoreRestSiblings: true,
-        },
-      ],
-    },
-  },
   {
     files: ['**/*.{js,vue}'],
 
@@ -138,7 +114,7 @@ export default [
       'import/no-unresolved': [
         'error',
         {
-          ignore: ['^(ee|jh)_component/', '^jh_else_ee/'],
+          ignore: ['^(ee|jh)_component/'],
         },
       ],
 
@@ -563,11 +539,9 @@ export default [
       sourceType: 'script',
 
       parserOptions: {
-        parser: { ...graphqlEslint, meta: { name: '@graphql-eslint' } },
-        graphQLConfig: {
-          documents: '{,ee/,jh/}app/**/*.graphql',
-          schema: './tmp/tests/graphql/gitlab_schema_apollo.graphql',
-        },
+        parser: '@graphql-eslint/eslint-plugin',
+        operations: '{,ee/,jh/}app/**/*.graphql',
+        schema: './tmp/tests/graphql/gitlab_schema_apollo.graphql',
       },
     },
 
@@ -706,5 +680,4 @@ export default [
       '@gitlab/require-i18n-strings': 'off',
     },
   },
-  ...jhConfigs,
 ];

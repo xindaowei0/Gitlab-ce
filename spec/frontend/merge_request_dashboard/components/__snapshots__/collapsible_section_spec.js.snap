@@ -24,24 +24,12 @@ exports[`Merge request dashboard collapsible section renders section 1`] = `
         Approved
         <gl-badge-stub
           class="gl-ml-1"
-          data-testid="merge-request-list-count"
           iconsize="md"
           size="sm"
-          tag="span"
-          target="_self"
           variant="neutral"
         >
           3
         </gl-badge-stub>
-        <gl-button-stub
-          buttontextclasses=""
-          category="primary"
-          class="gl-float-right gl-inline-flex gl-relative gl-top-2"
-          icon="information-o"
-          size="medium"
-          title=""
-          variant="link"
-        />
       </h2>
     </header>
     <div

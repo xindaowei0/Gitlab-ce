@@ -31,6 +31,14 @@ module Types
         description: 'Ref.'
     end
 
+    field :ci_pipeline_creation, ::Types::Ci::PipelineCreation,
+      null: true, authorize: :read_pipeline,
+      alpha: { milestone: '17.4' },
+      description: 'Information about a pipeline creation.' do
+      argument :id, type: ::GraphQL::Types::String,
+        required: true, description: 'Unique ID associated with the pipeline creation.'
+    end
+
     field :full_path, GraphQL::Types::ID,
       null: false,
       description: 'Full path of the project.'
@@ -565,13 +573,6 @@ module Types
       description: 'The CI Job Tokens scope of access.',
       resolver: Resolvers::Ci::JobTokenScopeResolver
 
-    field :ci_job_token_auth_logs, Types::Ci::JobTokenAuthLogType.connection_type,
-      null: true,
-      alpha: { milestone: '17.6' },
-      description: 'The CI Job Tokens authorization logs.',
-      extras: [:lookahead],
-      resolver: Resolvers::Ci::JobTokenAuthLogsResolver
-
     field :timelogs, Types::TimelogType.connection_type,
       null: true,
       description: 'Time logged on issues and merge requests in the project.',
@@ -848,6 +849,10 @@ module Types
       result.map do |var_key, var_config|
         { key: var_key, **var_config }
       end
+    end
+
+    def ci_pipeline_creation(id:)
+      ::Ci::PipelineCreationMetadata.find(project: project, id: id)
     end
 
     def job(id:)

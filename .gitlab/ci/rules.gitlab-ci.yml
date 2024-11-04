@@ -111,9 +111,6 @@
 .if-merge-request-labels-run-single-db: &if-merge-request-labels-run-single-db
   if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_MERGE_REQUEST_LABELS =~ /pipeline:run-single-db/'
 
-.if-merge-request-labels-sec-decomposition: &if-merge-request-labels-sec-decomposition
-  if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_MERGE_REQUEST_LABELS =~ /sec-decomposition/'
-
 .if-merge-request-labels-run-review-app: &if-merge-request-labels-run-review-app
   if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_MERGE_REQUEST_LABELS =~ /pipeline:run-review-app/'
 
@@ -1482,7 +1479,7 @@
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
     - <<: *if-merge-request
-      when: never
+      changes: *code-backstage-patterns
     - <<: *if-default-branch-refs
       changes: *code-backstage-patterns
 
@@ -1720,7 +1717,6 @@
         <<: *qa-e2e-test-schedule-variables
         KNAPSACK_GENERATE_REPORT: "true"
         QA_RUN_IN_PARALLEL: "false"
-        COVERBAND_ENABLED: "true"
     - <<: *if-dot-com-gitlab-org-schedule
       variables:
         <<: *qa-e2e-test-schedule-variables
@@ -1965,30 +1961,6 @@
       changes: *db-patterns
     - <<: *if-merge-request
       changes: *decomposed-db-models-patterns
-
-.rails:rules:single-db-sec-connection:
-  rules:
-    - <<: *if-default-branch-schedule-nightly
-    - <<: *if-merge-request-labels-run-single-db
-    - <<: *if-merge-request-labels-sec-decomposition
-    - <<: *if-merge-request-labels-pipeline-expedite
-      when: never
-    - if: '$ENABLE_RSPEC_SINGLE_DB_SEC_CONNECTION == "true"'
-    - <<: *if-merge-request-not-approved
-      when: never
-
-.rails:rules:single-db-sec-connection-ee:
-  rules:
-    - <<: *if-not-ee
-      when: never
-    - !reference [".rails:rules:single-db-sec-connection", "rules"]
-
-.rails:rules:db:check-migrations-single-db-sec-connection:
-  rules:
-    - <<: *if-merge-request-labels-run-single-db
-    - <<: *if-merge-request-labels-sec-decomposition
-    - <<: *if-merge-request-labels-pipeline-expedite
-      when: never
 
 .rails:rules:db:migrate:multi-version-upgrade:
   rules:
@@ -3378,25 +3350,14 @@
     - <<: *if-merge-request-labels-run-observability-e2e-tests-current-branch
       when: never
     - <<: *if-merge-request-labels-run-observability-e2e-tests-main-branch
-      allow_failure: true
     - <<: *if-merge-request
       changes: *observability-code-patterns
-      allow_failure: true
-    - <<: *if-merge-request
-      changes: *code-patterns
-      when: manual
-      allow_failure: true
 
 .observability-backend-current-branch:rules:
   rules:
     - <<: *if-merge-request-labels-run-observability-e2e-tests-main-branch
       when: never
     - <<: *if-merge-request-labels-run-observability-e2e-tests-current-branch
-      allow_failure: true
-    - <<: *if-merge-request
-      changes: *code-patterns
-      when: manual
-      allow_failure: true
 
 ##########################
 # Pre-merge checks rules #

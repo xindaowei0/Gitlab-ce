@@ -18,7 +18,7 @@ DETAILS:
 
 To configure your GitLab instance to access the available self-hosted models in your infrastructure:
 
-1. Use a [locally hosted or GitLab.com AI Gateway](index.md#choose-a-configuration-type).
+1. Use a [locally hosted or GitLab.com AI Gateway](index.md#self-managed-customer-configuration-types).
 1. Configure your GitLab instance.
 1. Configure the self-hosted model.
 1. Configure the GitLab Duo features to use your self-hosted model.
@@ -108,7 +108,7 @@ Configure the GitLab Duo feature to send queries to the configured self-hosted m
    - Choose the self-hosted model you want to use, for example, `Mistral`.
 1. Select **Save Changes**.
 
-### Configure the features to use GitLab AI vendor models
+### Configure the features to use GitLab AI Vendor models
 
 You can choose a GitLab AI vendor to be the GitLab Duo feature's model provider. The
 feature then uses the GitLab-hosted model through the GitLab Cloud Connector:

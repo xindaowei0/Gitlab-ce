@@ -1190,16 +1190,6 @@ RSpec.describe User, feature_category: :user_profile do
   end
 
   describe 'scopes' do
-    describe '.ordered_by_name_asc_id_desc' do
-      it 'returns users ordered by name ASC, id DESC' do
-        user1 = create(:user, name: 'BBB')
-        user2 = create(:user, name: 'AAA')
-        user3 = create(:user, name: 'BBB')
-
-        expect(described_class.ordered_by_name_asc_id_desc).to match([user2, user3, user1])
-      end
-    end
-
     context 'blocked users' do
       let_it_be(:active_user) { create(:user) }
       let_it_be(:blocked_user) { create(:user, :blocked) }
@@ -2366,10 +2356,6 @@ RSpec.describe User, feature_category: :user_profile do
           .and change { user.projects_limit }.to(0)
       end
     end
-  end
-
-  it_behaves_like 'TokenAuthenticatable' do
-    let(:token_field) { :feed_token }
   end
 
   describe 'feed token' do
@@ -4839,49 +4825,17 @@ RSpec.describe User, feature_category: :user_profile do
   describe '#can_be_removed?' do
     subject { create(:user) }
 
-    let_it_be(:group) { create(:group) }
-    let_it_be(:organization) { create(:organization) }
-
-    context 'when feature flag :ui_for_organizations is enabled' do
-      where(:solo_owned_groups, :solo_owned_organizations, :result) do
-        [
-          [[], [], true],
-          [[ref(:group)], [], false],
-          [[], [ref(:organization)], false],
-          [[ref(:group)], [ref(:organization)], false]
-        ]
-      end
-
-      with_them do
-        before do
-          stub_feature_flags(ui_for_organizations: true)
-          allow(subject).to receive(:solo_owned_groups).and_return(solo_owned_groups)
-          allow(subject).to receive(:solo_owned_organizations).and_return(solo_owned_organizations)
-        end
-
-        it { expect(subject.can_be_removed?).to be(result) }
-      end
+    context 'no owned groups' do
+      it { expect(subject.can_be_removed?).to be_truthy }
     end
 
-    context 'when feature flag :ui_for_organizations is disabled' do
-      where(:solo_owned_groups, :solo_owned_organizations, :result) do
-        [
-          [[], [], true],
-          [[ref(:group)], [], false],
-          [[], [ref(:organization)], true],
-          [[ref(:group)], [ref(:organization)], false]
-        ]
+    context 'has owned groups' do
+      before do
+        group = create(:group)
+        group.add_owner(subject)
       end
 
-      with_them do
-        before do
-          stub_feature_flags(ui_for_organizations: false)
-          allow(subject).to receive(:solo_owned_groups).and_return(solo_owned_groups)
-          allow(subject).to receive(:solo_owned_organizations).and_return(solo_owned_organizations)
-        end
-
-        it { expect(subject.can_be_removed?).to be(result) }
-      end
+      it { expect(subject.can_be_removed?).to be_falsey }
     end
   end
 
@@ -4941,11 +4895,42 @@ RSpec.describe User, feature_category: :user_profile do
   end
 
   describe '#solo_owned_organizations' do
-    let_it_be(:organization_owner) { create(:user) }
+    let_it_be(:user) { create(:user) }
 
-    subject { organization_owner.solo_owned_organizations }
+    subject { user.solo_owned_organizations }
 
-    it_behaves_like 'resolves user solo-owned organizations'
+    context 'no owned organizations' do
+      it { is_expected.to be_empty }
+    end
+
+    context 'has owned organizations' do
+      let_it_be(:solo_owned_organizations) { create_list(:organization_owner, 2, user: user).map(&:organization) }
+      let_it_be(:multi_owned_organization) do
+        create(:organization, organization_users: [
+          create(:organization_owner, user: user),
+          create(:organization_owner, user: create(:user))
+        ])
+      end
+
+      it 'returns solo-owned organizations' do
+        is_expected.to match_array(solo_owned_organizations)
+      end
+
+      it 'does not return multi owned organizations' do
+        is_expected.not_to include(multi_owned_organization)
+      end
+    end
+
+    context 'solo owner with other members' do
+      let_it_be(:organization) do
+        create(:organization, organization_users: [
+          create(:organization_owner, user: user),
+          create(:organization_user, user: create(:user))
+        ])
+      end
+
+      it { is_expected.to include(organization) }
+    end
   end
 
   describe '#can_remove_self?' do

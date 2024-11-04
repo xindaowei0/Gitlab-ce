@@ -1,5 +1,5 @@
 <script>
-import { GlButton, GlBadge, GlTooltipDirective } from '@gitlab/ui';
+import { GlButton, GlBadge } from '@gitlab/ui';
 import { __, sprintf } from '~/locale';
 
 export default {
@@ -7,23 +7,20 @@ export default {
     GlButton,
     GlBadge,
   },
-  directives: {
-    GlTooltip: GlTooltipDirective,
-  },
   props: {
     title: {
       type: String,
       required: true,
     },
-    helpContent: {
-      type: String,
-      required: false,
-      default: '',
-    },
     count: {
       type: Number,
       required: false,
       default: null,
+    },
+    loading: {
+      type: Boolean,
+      required: false,
+      default: false,
     },
   },
   data() {
@@ -81,21 +78,9 @@ export default {
             @click="toggleOpen"
           />
           {{ title }}
-          <gl-badge
-            v-if="count !== null"
-            class="gl-ml-1"
-            variant="neutral"
-            size="sm"
-            data-testid="merge-request-list-count"
-            >{{ count }}</gl-badge
-          >
-          <gl-button
-            v-gl-tooltip
-            :title="helpContent"
-            icon="information-o"
-            variant="link"
-            class="gl-relative gl-top-2 gl-float-right gl-inline-flex"
-          />
+          <gl-badge v-if="!loading || count" class="gl-ml-1" variant="neutral" size="sm">{{
+            count
+          }}</gl-badge>
         </h2>
       </header>
       <div v-if="open" data-testid="section-content">
