@@ -43,7 +43,7 @@
 .text-expander {
   display: inline-flex;
   background: $white;
-  color: $gl-text-color-secondary;
+  @apply gl-text-subtle;
   padding: 1px $gl-padding-4;
   cursor: pointer;
   border: 1px solid $gray-100;
@@ -74,7 +74,7 @@
   }
 
   .committer {
-    color: $gl-text-color-secondary;
+    @apply gl-text-subtle;
 
     .commit-author-link {
       color: $gl-text-color;
@@ -140,7 +140,7 @@
 
   .btn svg {
     top: auto;
-    fill: $gl-text-color-secondary;
+    @apply gl-fill-icon-subtle;
   }
 
   :first-child {
@@ -189,7 +189,7 @@
       height: 14px;
       width: 14px;
       vertical-align: middle;
-      fill: $gl-text-color-secondary;
+      @apply gl-fill-icon-subtle;
     }
   }
 }

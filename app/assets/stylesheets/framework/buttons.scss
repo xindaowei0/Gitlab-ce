@@ -126,7 +126,7 @@
 }
 
 .btn-transparent {
-  color: $gl-text-color-secondary;
+  @apply gl-text-subtle;
   background-color: transparent;
   border: 0;
 

@@ -302,7 +302,7 @@
       .stats {
         float: right;
         line-height: $list-text-height;
-        color: $gl-text-color-secondary;
+        @apply gl-text-subtle;
 
         @include media-breakpoint-down(xs) {
           padding-top: $gl-padding-6;

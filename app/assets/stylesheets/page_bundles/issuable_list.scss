@@ -53,7 +53,7 @@
     .task-status,
     .issuable-timestamp {
       font-weight: $gl-font-weight-normal;
-      color: var(--gray-500, $gl-text-color-secondary);
+      @apply gl-text-subtle;
 
       a {
         color: var(--gl-text-color-default);
