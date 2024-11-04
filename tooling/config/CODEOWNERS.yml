@@ -3,7 +3,7 @@
 # And paste the contents into .gitlab/CODEOWNERS
 
 '[Authentication]':
-  '@gitlab-org/govern/authentication/approvers':
+  '@gitlab-org/govern/software-supply-chain-security/approvers':
     allow:
       keywords:
         - 'password'
