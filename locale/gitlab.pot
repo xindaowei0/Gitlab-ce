@@ -10379,9 +10379,6 @@ msgstr ""
 msgid "By quarter"
 msgstr ""
 
-msgid "By selecting Continue or registering through a third party, I agree that GitLab can contact me by email or telephone about its product, services, or events."
-msgstr ""
-
 msgid "By using a primary email tied to an Enterprise email address, you acknowledge that this account is an Enterprise User."
 msgstr ""
 
@@ -27639,6 +27636,9 @@ msgid "How to track time"
 msgstr ""
 
 msgid "HttpDestinationValidator validates only http external audit event destinations."
+msgstr ""
+
+msgid "I agree that GitLab can contact me by email or telephone about its product, services, or events."
 msgstr ""
 
 msgid "I forgot my password"
@@ -48424,6 +48424,9 @@ msgstr ""
 msgid "ScanResultPolicy|Prevent branch modification"
 msgstr ""
 
+msgid "ScanResultPolicy|Prevent group branch modification"
+msgstr ""
+
 msgid "ScanResultPolicy|Prevent pushing and force pushing"
 msgstr ""
 
@@ -49901,7 +49904,7 @@ msgstr ""
 msgid "SecurityOrchestration|Only owners can update Security Policy Project"
 msgstr ""
 
-msgid "SecurityOrchestration|Override the following project settings"
+msgid "SecurityOrchestration|Override the following project settings:"
 msgstr ""
 
 msgid "SecurityOrchestration|Pipeline execution"
@@ -50361,6 +50364,9 @@ msgid "SecurityOrchestration|except groups"
 msgstr ""
 
 msgid "SecurityOrchestration|except projects"
+msgstr ""
+
+msgid "SecurityOrchestration|exceptions: %{exceptions}"
 msgstr ""
 
 msgid "SecurityOrchestration|group level branch input"
