@@ -6,15 +6,6 @@ require_relative '../../scripts/semgrep_result_processor'
 
 RSpec.describe SemgrepResultProcessor, feature_category: :tooling do
   let(:report_file) { 'spec/fixtures/scripts/gl-sast-report.json' }
-  let(:path_line_message_dict) do
-    { "bug.rb" => [
-      { line: 5,
-        message: "Deserializing user-controlled objects can cause vulnerabilities." },
-      { line: 10, message: "Deserializing user-controlled objects can cause vulnerabilities." },
-      { line: 15, message: "Deserializing user-controlled objects can cause vulnerabilities." },
-      { line: 17, message: "Deserializing user-controlled objects can cause vulnerabilities." }
-    ] }
-  end
 
   let(:processor) { described_class.new(report_file) }
 
@@ -58,52 +49,100 @@ RSpec.describe SemgrepResultProcessor, feature_category: :tooling do
     end
   end
 
-  describe '#get_sast_results' do
-    it 'returns hash of findings' do
-      expect(processor.get_sast_results).to eq(path_line_message_dict)
+  describe '#filter_duplicate_findings' do
+    let(:existing_comments) do
+      [
+        { "body" => "<!-- abc123 --> Some comment " },
+        { "body" => "<!-- def456 --> Another comment " },
+        { "body" => "<!-- ghi789 --> Yet another comment " }
+      ]
+    end
+
+    let(:fingerprint_messages) do
+      {
+        "abc123" => "Duplicate finding 1",
+        "def456" => "Duplicate finding 2",
+        "new123" => "New finding 1",
+        "new456" => "New finding 2"
+      }
+    end
+
+    before do
+      allow(processor).to receive(:get_existing_comments).and_return(existing_comments)
+    end
+
+    it 'filters out findings with fingerprints that are already in existing comments' do
+      result = processor.filter_duplicate_findings(fingerprint_messages)
+
+      expect(result).to eq({
+        "new123" => "New finding 1",
+        "new456" => "New finding 2"
+      })
+    end
+
+    it 'returns all findings if no fingerprints exist in comments' do
+      allow(processor).to receive(:get_existing_comments).and_return([])
+
+      result = processor.filter_duplicate_findings(fingerprint_messages)
+
+      expect(result).to eq(fingerprint_messages)
+    end
+
+    it 'returns an empty hash if all fingerprints are already in comments' do
+      allow(processor).to receive(:get_existing_comments).and_return([
+        { "body" => "<!-- abc123 --> Some comment" },
+        { "body" => "<!-- def456 --> Another comment" },
+        { "body" => "<!-- new123 --> Yet another comment" },
+        { "body" => "<!-- new456 --> Another existing comment" }
+      ])
+
+      result = processor.filter_duplicate_findings(fingerprint_messages)
+
+      expect(result).to eq({})
     end
   end
 
-  describe '#remove_duplicate_findings' do
-    # rubocop:disable Layout/LineLength -- we need the entire message + footer
-    let(:existing_comments_response) do
-      [
-        {
-          "id" => 1933334610,
-          "type" => "DiffNote",
-          "body" => "Deserializing user-controlled objects can cause vulnerabilities.\n\n\n\u003csmall\u003e\nThis AppSec automation is currently under testing.\nUse ~\"appsec-sast::helpful\" or ~\"appsec-sast::unhelpful\" for quick feedback.\nFor any detailed feedback, [add a comment here](https://gitlab.com/gitlab-com/gl-security/product-security/appsec/sast-custom-rules/-/issues/38).\n\u003c/small\u003e\n\n",
-          "author" => {
-            "id" => 21564538
+  describe '#get_sast_results' do
+    let(:sast_data) do
+      {
+        "results" => [
+          {
+            "extra" => { "fingerprint" => "abc123_0", "message" => "Potential SQL Injection" },
+            "path" => "app/controllers/users_controller.rb",
+            "start" => { "line" => 42 }
           },
-          "position" => {
-            "base_sha" => "6135e8352307d2bbd94aee1f335483835efd8b65",
-            "start_sha" => "e82e15e57ce4e0f67dd8eeadf38e4b115f0ae487",
-            "head_sha" => "ee82e8feb0af93b24b5443c7af4440599756bc1f",
-            "old_path" => "bug.rb",
-            "new_path" => "bug.rb",
-            "position_type" => "text",
-            "old_line" => nil,
-            "new_line" => 17,
-            "line_range" => nil
+          {
+            "extra" => { "fingerprint" => "def456_1", "message" => "Cross-Site Scripting vulnerability" },
+            "path" => "app/views/users/show.html.erb",
+            "start" => { "line" => 101 }
           }
-        }
-      ]
-    end
-    # rubocop:enable Layout/LineLength
-
-    let(:expected_path_line_message_dict) do
-      { "bug.rb" => [
-        { line: 5, message: "Deserializing user-controlled objects can cause vulnerabilities." },
-        { line: 10, message: "Deserializing user-controlled objects can cause vulnerabilities." },
-        { line: 15, message: "Deserializing user-controlled objects can cause vulnerabilities." }
-      ] }
+        ]
+      }
     end
 
-    it 'deletes already posted finding from hash' do
-      allow(processor).to receive(:get_existing_comments).and_return(existing_comments_response)
-      result = processor.remove_duplicate_findings(path_line_message_dict)
+    let(:empty_sast_data) do
+      { "results" => [] }
+    end
 
-      expect(result).to eq(expected_path_line_message_dict)
+    before do
+      allow(File).to receive(:read).with(processor.instance_variable_get(:@artifact_relative_path))
+                                   .and_return(sast_data.to_json)
+    end
+
+    it 'returns a hash with fingerprints without version suffixes and finding details as values' do
+      result = processor.get_sast_results
+
+      expected_result = {
+        "abc123" => { path: "app/controllers/users_controller.rb", line: 42, message: "Potential SQL Injection" },
+        "def456" => { path: "app/views/users/show.html.erb", line: 101, message: "Cross-Site Scripting vulnerability" }
+      }
+
+      expect(result).to eq(expected_result)
+    end
+
+    it 'exits the program with a message if no findings are present' do
+      allow(File).to receive(:read).and_return(empty_sast_data.to_json)
+      expect { processor.get_sast_results }.to output(/No findings\./).to_stdout.and raise_error(SystemExit)
     end
   end
 
