@@ -11,7 +11,7 @@ DETAILS:
 **Offering:** Self-managed, GitLab Dedicated
 
 You can reset user passwords by using the UI, a Rake task, a Rails console, or the
-[Users API](../api/users.md#modify-a-user).
+[Users API](../api/users.md#user-modification).
 
 ## Prerequisites
 
@@ -171,4 +171,4 @@ requirements. Ensure the password you are attempting to set meets all
 
 ### Expired password
 
-If a user password has previously expired, you might need to update the password expiration date. For more information, see [Password expired error on Git fetch with SSH for LDAP user](../topics/git/troubleshooting_git.md#password-expired-error-on-git-fetch-with-ssh-for-ldap-user).
+You might not be able to reset a user's expired password due to the [Password Expired error on Git Fetch via SSH for LDAP users](../topics/git/troubleshooting_git.md#password-expired-error-on-git-fetch-with-ssh-for-ldap-user).

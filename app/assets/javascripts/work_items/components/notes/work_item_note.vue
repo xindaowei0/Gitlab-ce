@@ -6,7 +6,6 @@ import toast from '~/vue_shared/plugins/global_toast';
 import { __ } from '~/locale';
 import Tracking from '~/tracking';
 import { updateDraft, clearDraft } from '~/lib/utils/autosave';
-import { scrollToTargetOnResize } from '~/lib/utils/resize_observer';
 import { renderMarkdown } from '~/notes/utils';
 import { getLocationHash } from '~/lib/utils/url_utility';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
@@ -131,9 +130,6 @@ export default {
     authorId() {
       return getIdFromGraphQLId(this.author.id);
     },
-    externalAuthor() {
-      return this.note?.externalAuthor;
-    },
     entryClass() {
       return {
         'note note-wrapper note-comment': true,
@@ -173,10 +169,6 @@ export default {
       return getLocationHash();
     },
     noteUrl() {
-      const routeParamType = this.$route?.params?.type;
-      if (routeParamType && !this.note.url.includes(routeParamType)) {
-        return this.note.url.replace('work_items', routeParamType);
-      }
       return this.note.url;
     },
     hasAwardEmojiPermission() {
@@ -203,11 +195,6 @@ export default {
     discussionResolvedBy() {
       return this.note.discussion.resolvedBy;
     },
-  },
-  mounted() {
-    if (this.isTarget) {
-      scrollToTargetOnResize();
-    }
   },
   apollo: {
     workItem: {
@@ -375,9 +362,8 @@ export default {
             :author="author"
             :created-at="note.createdAt"
             :note-id="note.id"
-            :note-url="noteUrl"
+            :note-url="note.url"
             :is-internal-note="note.internal"
-            :email-participant="externalAuthor"
           >
             <span v-if="note.createdAt" class="gl-hidden sm:gl-inline">&middot;</span>
           </note-header>

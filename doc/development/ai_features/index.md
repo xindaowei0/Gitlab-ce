@@ -32,7 +32,7 @@ all GitLab Duo features.
 
 **How:**
 
-Follow [the process to obtain an EE license](https://handbook.gitlab.com/handbook/engineering/developer-onboarding/#working-on-gitlab-ee-developer-licenses)
+Follow [the process to obtain an EE license](https://handbook.gitlab.com/handbook/developer-onboarding/#working-on-gitlab-ee-developer-licenses)
 for your local instance and [upload the license](../../administration/license_file.md).
 
 To verify that the license is applied, go to **Admin area** > **Subscription**
@@ -68,16 +68,6 @@ In SaaS mode, membership to a group with Duo features enabled is what enables
 many AI features. Make sure that your test user is a member of the group with
 Duo features enabled (`test-group-name`).
 
-This Rake task creates Duo Enterprise add-on attached to that group.
-
-In case you need Duo Pro add-on attached, please use:
-
-```shell
-GITLAB_SIMULATE_SAAS=1 bundle exec 'rake gitlab:duo:setup[test-group-name,duo_pro]'
-```
-
-Duo Pro add-on serves smaller scope of features. Usage of add-on depends on what features you want to use.
-
 #### Option B: in Self-managed Mode
 
 **Why:** If you want to test something specific to self-managed, such as Custom
@@ -88,22 +78,12 @@ Models.
 Run the Rake task to set up Duo features for the instance:
 
 ```shell
-GITLAB_SIMULATE_SAAS=0 bundle exec 'rake gitlab:duo:setup_instance'
+GITLAB_SIMULATE_SAAS=0 bundle exec 'rake gitlab:duo:setup'
 ```
 
 ```shell
 gdk restart
 ```
-
-This Rake task creates Duo Enterprise add-on attached to your instance.
-
-In case you need Duo Pro add-on attached, please use:
-
-```shell
-GITLAB_SIMULATE_SAAS=0 bundle exec 'rake gitlab:duo:setup_instance[duo_pro]'
-```
-
-Duo Pro add-on serves smaller scope of features. Usage of add-on depends on what features you want to use.
 
 ### Recommended: Set `CLOUD_CONNECTOR_SELF_SIGN_TOKENS` environment variable
 
@@ -152,7 +132,7 @@ correctly reach to AI Gateway:
    Gitlab::Llm::VertexAi::Client.new(User.first, unit_primitive: 'documentation_search').text_embeddings(content: "How can I create an issue?")
 
    # Test `/v1/chat/agent` endpoint
-   Gitlab::Llm::Chain::Requests::AiGateway.new(User.first).request({prompt: [{role: "user", content: "Hi, how are you?"}]})
+   Gitlab::Llm::Chain::Requests::AiGateway.new(User.first).request(prompt: [{role: "user", content: "Hi, how are you?"}])
    ```
 
 NOTE:
@@ -379,16 +359,14 @@ J --> K[::GitlabSchema.subscriptions.trigger]
 
 ## How to implement a new action
 
-Implementing a new AI action will require changes across different components.
+Implementing a new AI action will require changes in the GitLab monolith as well as in the AI Gateway.
 We'll use the example of wanting to implement an action that allows users to rewrite issue descriptions according to
 a given prompt.
 
 ### 1. Add your action to the Cloud Connector feature list
 
 The Cloud Connector configuration stores the permissions needed to access your service, as well as additional metadata.
-If there's still not an entry for your feature, you'll need to add one in two places:
-
-- In the GitLab monolith:
+For more information, see [Cloud Connector: Configuration](../cloud_connector/configuration.md).
 
 ```yaml
 # ee/config/cloud_connector/access_data.yml
@@ -402,23 +380,6 @@ services:
         unit_primitives:
           - rewrite_issue_description
 ```
-
-- In [`customers-gitlab-com`](https://gitlab.com/gitlab-org/customers-gitlab-com):
-
-```yaml
-# config/cloud_connector.yml
-
-services:
-  # ...
-  rewrite_description:
-    backend: 'gitlab-ai-gateway'
-    bundled_with:
-      duo_enterprise:
-        unit_primitives:
-          - rewrite_issue_description
-```
-
-For more information, see [Cloud Connector: Configuration](../cloud_connector/configuration.md).
 
 ### 2. Create an Agent definition in the AI Gateway
 
@@ -575,9 +536,7 @@ class AiFeaturesCatalogue
   }.freeze
 ```
 
-1. Create `prompt_migration_#{feature_name}` feature flag (e.g `prompt_migration_generate_description`)
-
-When the feature flag is enabled, the `aigw_service_class` will be used to process the AI action.
+When the feature flag `ai_gateway_agents` is enabled, the `aigw_service_class` will be used to process the AI action.
 Once you've validated the correct functioning of your action, you can remove the `aigw_service_class` key and replace
 the `service_class` with the new `AiGateway::Completions` class to make it the permanent provider.
 
@@ -750,10 +709,6 @@ Gitlab::Llm::Anthropic::Client.new(user, unit_primitive: 'your_feature')
 
 In addition to standard logging in the GitLab Rails Monolith instance, specialized logging is available for features based on large language models (LLMs).
 
-### Logged events
-
-Currently logged events are documented [here](logged_events.md).
-
 ### Implementation
 
 #### Logger Class
@@ -767,10 +722,10 @@ To implement LLM-specific logging, use the `Gitlab::Llm::Logger` class.
 ### Feature Flag
 
 A feature flag named `expanded_ai_logging` controls the logging of sensitive data.
-Use the `conditional_info` helper method for conditional logging based on the feature flag status:
+Use the `info_or_debug` helper method for conditional logging based on the feature flag status:
 
 - If the feature flag is enabled for the current user, it logs the information on `info` level (logs are accessible in Kibana).
-- If the feature flag is disabled for the current user, it logs the information on `info` level, but without optional parameters (logs are accessible in Kibana, but only obligatory fields).
+- If the feature flag is disabled for the current user, it logs the information on `debug` level (logs are not accessible in Kibana).
 
 ### Best Practices
 
@@ -778,20 +733,20 @@ When implementing logging for LLM features, consider the following:
 
 - Identify critical information for debugging purposes.
 - Ensure compliance with privacy requirements by not logging sensitive user data without proper authorization.
-- Use the `conditional_info` helper method to respect the `expanded_ai_logging` feature flag.
+- Use the `info_or_debug` helper method to respect the `expanded_ai_logging` feature flag.
 - Structure your logs to provide meaningful insights for troubleshooting and analysis.
 
 ### Example Usage
 
 ```ruby
-# including concern that handles logging
-include Gitlab::Llm::Concerns::Logger
+# Logging non-sensitive information
+Gitlab::Llm::Logger.build.info("LLM feature initialized")
 
 # Logging potentially sensitive information
-log_conditional_info(user, message:"User prompt processed", event_name: 'ai_event', ai_component: 'abstraction_layer', prompt: sanitized_prompt)
+Gitlab::Llm::Logger.build.info_or_debug(user, message:"User prompt processed: #{sanitized_prompt}")
 
 # Logging application error information
-log_error(user, message: "System application error", event_name: 'ai_event', ai_component: 'abstraction_layer', error_message: sanitized_error_message)
+Gitlab::Llm::Logger.build.error(user, message: "System application error: #{sanitized_error_message}")
 ```
 
 **Important**: Please familiarize yourself with our [Data Retention Policy](../../user/gitlab_duo/data_usage.md#data-retention) and remember
@@ -800,114 +755,3 @@ to make sure we are not logging user input and LLM-generated output.
 ## Security
 
 Refer to the [secure coding guidelines for Artificial Intelligence (AI) features](../secure_coding_guidelines.md#artificial-intelligence-ai-features).
-
-## Model Migration Process
-
-### Introduction
-
-LLM models are constantly evolving, and GitLab needs to regularly update our AI features to support newer models. This guide provides a structured approach for migrating AI features to new models while maintaining stability and reliability.
-
-### Purpose
-
-Provide a comprehensive guide for migrating AI models within GitLab.
-
-### Scope
-
-Applicable to all AI model-related teams at GitLab. We currently only support using Anthropic and Google Vertex models, with plans to support AWS Bedrock models in the [future](https://gitlab.com/gitlab-org/gitlab/-/issues/498119).
-
-### Prerequisites
-
-Before starting a model migration:
-
-- Verify the new model is supported in our current AI-Gateway API specification
-- Document any known behavioral changes or improvements in the new model
-- Ensure you have access to testing environments and monitoring tools
-- Complete model evaluation using the [Prompt Library](https://gitlab.com/gitlab-org/modelops/ai-model-validation-and-research/ai-evaluation/prompt-library/-/blob/main/doc/how-to/run_duo_chat_eval.md)
-
-### Migration Tasks
-
-#### Migration Tasks for Anthropic Model
-
-- **Optional** - Investigate if the new model is supported within our current AI-Gateway API specification. This step can usually be skipped. However, sometimes to support a newer model, we may need to accommodate a new API format.
-- Add the new model to our [available models list](https://gitlab.com/gitlab-org/gitlab/-/blob/32fa9eaa3c8589ee7f448ae683710ec7bd82f36c/ee/lib/gitlab/llm/concerns/available_models.rb#L5-10).
-- Change the default model in our [AI-Gateway client](https://gitlab.com/gitlab-org/gitlab/-/blob/41361629b302f2c55e35701d2c0a73cff32f9013/ee/lib/gitlab/llm/chain/requests/ai_gateway.rb#L63-67). Please place the change around a feature flag. We may need to quickly rollback the change.
-- Update the model definitions in AI Gateway following the [agent definition guidelines](#2-create-an-agent-definition-in-the-ai-gateway)
-Note: While we're moving toward AI Gateway holding the prompts, feature flag implementation still requires a GitLab release.
-
-#### Migration Tasks for Vertex Models
-
-**Work in Progress**
-
-### Feature Flag Process
-
-#### Implementation Steps
-
-For implementing feature flags, refer to our [Feature Flags Development Guidelines](../feature_flags/index.md).
-
-NOTE:
-Feature flag implementations will affect self-hosted cloud-connected customers. These customers won't receive the model upgrade until the feature flag is removed from the AI Gateway codebase, as they won't have access to the new GitLab release.
-
-#### Model Selection Implementation
-
-The model selection logic should be implemented in:
-
-- AI Gateway client (`ee/lib/gitlab/llm/chain/requests/ai_gateway.rb`)
-- Model definitions in AI Gateway
-- Any custom implementations in specific features that override the default model
-
-#### Rollout Strategy
-
-- Enable the feature flag for a small percentage of users/groups initially
-- Monitor performance metrics and error rates
-- Gradually increase the rollout percentage
-- If issues arise, quickly disable the feature flag to rollback to the previous model
-- Once stability is confirmed, remove the feature flag and make the migration permanent
-
-### Scope of Work
-
-#### AI Features to Migrate
-
-- **Duo Chat Tools:**
-  - `ci_editor_assistant/prompts/anthropic.rb` - CI Editor
-  - `gitlab_documentation/executor.rb` - GitLab Documentation
-  - `epic_reader/prompts/anthropic.rb` - Epic Reader
-  - `issue_reader/prompts/anthropic.rb` - Issue Reader
-  - `merge_request_reader/prompts/anthropic.rb` - Merge Request Reader
-- **Chat Slash Commands:**
-  - `refactor_code/prompts/anthropic.rb` - Refactor
-  - `write_tests/prompts/anthropic.rb` - Write Tests
-  - `explain_code/prompts/anthropic.rb` - Explain Code
-  - `explain_vulnerability/executor.rb` - Explain Vulnerability
-- **Experimental Tools:**
-  - Summarize Comments Chat
-  - Fill MR Description
-
-### Testing and Validation
-
-#### Model Evaluation
-
-The `ai-model-validation` team created the following library to evaluate the performance of prompt changes as well as model changes. The [Prompt Library README.MD](https://gitlab.com/gitlab-org/modelops/ai-model-validation-and-research/ai-evaluation/prompt-library/-/blob/main/doc/how-to/run_duo_chat_eval.md) provides details on how to evaluate the performance of AI features.
-
-> Another use-case for running chat evaluation is during feature development cycle. The purpose is to verify how the changes to the code base and prompts affect the quality of chat responses before the code reaches the production environment.
-
-For evaluation in merge request pipelines, we use:
-
-- One click [Duo Chat evaluation](https://gitlab.com/gitlab-org/gitlab/-/issues/497305)
-- Automated evaluation in [merge request pipelines](https://gitlab.com/gitlab-org/gitlab/-/issues/495410)
-
-#### Local Development
-
-A valuable tool for local development to ensure the changes are correct outside of unit tests is to use [LangSmith](duo_chat.md#tracing-with-langsmith) for tracing. The tool allows you to trace LLM calls within Duo Chat to verify the LLM tool is using the correct model.
-
-To prevent regressions, we also have CI jobs to make sure our tools are working correctly. For more details, see the [Duo Chat testing section](duo_chat.md#gitlab-duo-chat-qa-evaluation-test).
-
-### Monitoring and Metrics
-
-Monitor the following during migration:
-
-- **Performance Metrics:**
-  - Error ratio and response latency apdex for each AI action on [Sidekiq Service dashboard](https://dashboards.gitlab.net/d/sidekiq-main/sidekiq-overview)
-  - Spent tokens, usage of each AI feature and other statistics on [periscope dashboard](https://app.periscopedata.com/app/gitlab/1137231/Ai-Features)
-  - [AI Gateway logs](https://log.gprd.gitlab.net/app/r/s/zKEel)
-  - [AI Gateway metrics](https://dashboards.gitlab.net/d/ai-gateway-main/ai-gateway3a-overview?orgId=1)
-  - [Feature usage dashboard via proxy](https://log.gprd.gitlab.net/app/r/s/egybF)
