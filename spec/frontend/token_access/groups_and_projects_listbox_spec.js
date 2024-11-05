@@ -52,10 +52,10 @@ describe('GroupsAndProjectsListbox component', () => {
     });
   };
 
-  beforeEach(async () => {
+  beforeEach(() => {
     createComponent();
 
-    await waitForPromises();
+    return waitForPromises();
   });
 
   it('displays a listbox', () => {
@@ -64,6 +64,7 @@ describe('GroupsAndProjectsListbox component', () => {
 
   it('displays the placeholder as the toggle text', () => {
     expect(findListbox().props('toggleText')).toBe(placeholder);
+    expect(findListbox().props('toggleClass')).toEqual({ '!gl-text-gray-500': true });
   });
 
   it('lists groups and projects', () => {
@@ -97,5 +98,21 @@ describe('GroupsAndProjectsListbox component', () => {
     expect(wrapper.emitted('select')[0][0]).toEqual(
       getGroupsAndProjectsResponse.data.groups.nodes[0].fullPath,
     );
+  });
+
+  describe('listbox validity', () => {
+    beforeEach(() => wrapper.setProps({ value: 'abc' }));
+
+    it('displays the listbox selection as valid', () => {
+      expect(findListbox().props('toggleClass')).toEqual({ '!gl-text-gray-500': false });
+      expect(findListbox().props('variant')).toBe('default');
+    });
+
+    it('displays the listbox selection as invalid', async () => {
+      await wrapper.setProps({ isValid: false });
+
+      expect(findListbox().props('toggleClass')).toEqual({ '!gl-text-gray-500': false });
+      expect(findListbox().props('variant')).toBe('danger');
+    });
   });
 });

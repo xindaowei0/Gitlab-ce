@@ -40,6 +40,10 @@ export default {
       'CICD|Access unrestricted, so users with sufficient permissions in this project can authenticate with a job token generated in any other project.',
     ),
     addGroupOrProject: __('Add group or project'),
+    groupOrProject: s__('CICD|Group or project'),
+    groupOrProjectDescription: s__(
+      'CICD|Choose a group or project to authorize access into this project',
+    ),
     add: __('Add'),
     cancel: __('Cancel'),
     addProjectPlaceholder: __('Pick a group or project'),
@@ -351,9 +355,10 @@ export default {
             <gl-form @submit.prevent="addGroupOrProject">
               <gl-form-group
                 :label-for="$options.CI_JOB_TOKEN_ALLOWLIST"
-                :label="$options.i18n.addGroupOrProject"
+                :label="$options.i18n.groupOrProject"
+                :label-description="$options.i18n.groupOrProjectDescription"
                 :state="!isGroupOrProjectPathInScope"
-                :invalid-feedback="$options.projectInScopeError"
+                :invalid-feedback="$options.i18n.projectInScopeError"
                 data-testid="group-or-project-form-group"
               >
                 <groups-and-projects-listbox

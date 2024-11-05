@@ -19,7 +19,7 @@ describe('Token access table', () => {
 
   const findTable = () => wrapper.findComponent(GlTableLite);
   const findDeleteButton = () => wrapper.findComponent(GlButton);
-  const findAllTableRows = () => wrapper.findAllByTestId('token-access-table-row');
+  const findAllTableRows = () => findTable().findAll('tbody tr');
   const findIcon = (type) => wrapper.findByTestId(`token-access-${type}-icon`);
   const findProjectAvatar = (type) => wrapper.findByTestId(`token-access-${type}-avatar`);
   const findName = (type) => wrapper.findByTestId(`token-access-${type}-name`);
@@ -58,7 +58,7 @@ describe('Token access table', () => {
 
     it('displays fullpath as a link to the project', () => {
       expect(findName(type).text()).toBe(items[0].fullPath);
-      expect(findName(type).attributes('href')).toBe(`/${items[0].fullPath}`);
+      expect(findName(type).attributes('href')).toBe(items[0].webUrl);
     });
   });
 });

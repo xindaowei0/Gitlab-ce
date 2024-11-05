@@ -95,7 +95,9 @@ export default {
     searchable
     is-check-centered
     :searching="loading"
-    :toggle-class="{ '!gl-border-1 !gl-border-red-500': !isValid, '!gl-text-gray-500': !value }"
+    :toggle-class="{ '!gl-text-gray-500': !value }"
+    category="secondary"
+    :variant="isValid ? 'default' : 'danger'"
     @select="onSelect"
     @search="onSearch"
   >
