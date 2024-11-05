@@ -62,10 +62,22 @@ RSpec.shared_examples 'cloneable and moveable widget data' do
     work_item.reload.award_emoji.order(user_id: :asc, name: :asc).pluck(:user_id, :name)
   end
 
-  where(:widget_name, :eval_value, :before_lambda, :expected_data, :operations) do
-    :assignees   | :work_item_assignees   | -> { set_assignees } | ref(:assignees)     | [ref(:move), ref(:clone)]
-    :award_emoji | :work_item_award_emoji | -> {}                | ref(:award_emojis)  | [ref(:move)]
+  def work_item_subscriptions(work_item)
+    work_item.reload.subscriptions.order(user_id: :asc).pluck(:user_id)
   end
+
+  def work_item_sent_notifications(work_item)
+    work_item.reload.sent_notifications.order(recipient_id: :asc).pluck(:recipient_id)
+  end
+
+  # rubocop: disable Layout/LineLength -- using table syntax makes it easier to read
+  where(:widget_name, :eval_value, :before_lambda, :expected_data, :operations) do
+    :assignees          | :work_item_assignees          | -> { set_assignees } | ref(:assignees)     | [ref(:move), ref(:clone)]
+    :award_emoji        | :work_item_award_emoji        | -> {}                | ref(:award_emojis)  | [ref(:move)]
+    :subscriptions      | :work_item_subscriptions      | -> {}                | ref(:subscriptions) | [ref(:move)]
+    :sent_notifications | :work_item_sent_notifications | -> {}                | ref(:notifications) | [ref(:move)]
+  end
+  # rubocop: enable Layout/LineLength
 
   with_them do
     context "with widget" do
@@ -73,9 +85,23 @@ RSpec.shared_examples 'cloneable and moveable widget data' do
       let(:clone) { WorkItems::DataSync::CloneService }
       let!(:thumbs_ups) { create_list(:award_emoji, 2, name: 'thumbsup', awardable: original_work_item) }
       let!(:thumbs_downs) { create_list(:award_emoji, 2, name: 'thumbsdown', awardable: original_work_item) }
+      let!(:subscription) { create_list(:subscription, 2, subscribable: original_work_item) }
+      let!(:sent_notification) do
+        create_list(:sent_notification, 2, noteable: original_work_item,
+          project: original_work_item.project, recipient: create(:user)
+        )
+      end
 
       let!(:award_emojis) do
         original_work_item.reload.award_emoji.order(user_id: :asc, name: :asc).pluck(:user_id, :name)
+      end
+
+      let!(:subscriptions) do
+        original_work_item.reload.subscriptions.order(user_id: :asc).pluck(:user_id)
+      end
+
+      let!(:notifications) do
+        original_work_item.reload.sent_notifications.order(recipient_id: :asc).pluck(:recipient_id)
       end
 
       before do
