@@ -14506,9 +14506,6 @@ msgstr ""
 msgid "ComplianceStandardsAdherence|Group by"
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|Have SAST scanner configured in pipeline configuration"
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|Have a valid rule that prevents author-approved merge requests from being merged"
 msgstr ""
 
@@ -14570,12 +14567,6 @@ msgid "ComplianceStandardsAdherence|Raw text search is not currently supported. 
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Requirement"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|SAST scan"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|SAST scanner is not configured in the pipeline configuration for the default branch."
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Standard"
@@ -18906,6 +18897,9 @@ msgstr ""
 msgid "DeployTokens|Your new project deploy token has been created."
 msgstr ""
 
+msgid "Deployed"
+msgstr ""
+
 msgid "Deployed %{timeago}"
 msgstr ""
 
@@ -21757,9 +21751,6 @@ msgstr ""
 msgid "Environment|Cluster agent not found."
 msgstr ""
 
-msgid "Environment|Created on"
-msgstr ""
-
 msgid "Environment|Dashboard"
 msgstr ""
 
@@ -21770,9 +21761,6 @@ msgid "Environment|Environment status"
 msgstr ""
 
 msgid "Environment|External IP"
-msgstr ""
-
-msgid "Environment|Finished on"
 msgstr ""
 
 msgid "Environment|Flux Sync"
@@ -33588,7 +33576,7 @@ msgstr ""
 msgid "MemberRole|Select at least one permission."
 msgstr ""
 
-msgid "MemberRole|The Developer role gives users access to contribute code while restricting sensitive administrative actions."
+msgid "MemberRole|The Developer role strikes a balance between giving users the necessary access to contribute code while restricting sensitive administrative actions."
 msgstr ""
 
 msgid "MemberRole|The Guest role is for users who need visibility into a project or group but should not have the ability to make changes, such as external stakeholders."
@@ -57512,12 +57500,6 @@ msgid "Todos|Marked 1 to-do as done"
 msgid_plural "Todos|Marked %d to-dos as done"
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "Todos|Marked as done"
-msgstr ""
-
-msgid "Todos|Marked as undone"
-msgstr ""
 
 msgid "Todos|Member access request"
 msgstr ""
