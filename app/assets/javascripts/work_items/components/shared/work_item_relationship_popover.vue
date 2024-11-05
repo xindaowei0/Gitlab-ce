@@ -93,7 +93,6 @@ export default {
           <work-item-type-icon
             :show-tooltip-on-hover="true"
             class="gl-mr-1 gl-cursor-help"
-            color-class="gl-text-secondary"
             :work-item-type="workItem.workItemType.name"
           />
           <gl-link

@@ -133,8 +133,8 @@ export default {
     stateTimestampTypeText() {
       return this.isChildItemOpen ? this.$options.i18n.created : this.$options.i18n.closed;
     },
-    childItemTypeColorClass() {
-      return this.isChildItemOpen ? 'gl-text-secondary' : 'gl-text-gray-300';
+    childItemTypeIconVariant() {
+      return this.isChildItemOpen ? 'subtle' : 'disabled';
     },
     displayLabels() {
       return this.showLabels && this.labels.length;
@@ -192,7 +192,10 @@ export default {
     data-testid="links-child"
   >
     <div ref="stateIcon" class="gl-cursor-help">
-      <work-item-type-icon :color-class="childItemTypeColorClass" :work-item-type="childItemType" />
+      <work-item-type-icon
+        :icon-variant="childItemTypeIconVariant"
+        :work-item-type="childItemType"
+      />
       <gl-tooltip :target="() => $refs.stateIcon">
         {{ childItemType }}
       </gl-tooltip>
@@ -212,7 +215,7 @@ export default {
           </span>
           <gl-link
             :href="childItemWebUrl"
-            :class="{ '!gl-text-secondary': !isChildItemOpen }"
+            :class="{ '!gl-text-disabled': !isChildItemOpen }"
             class="gl-hyphens-auto gl-break-words gl-font-semibold"
             @click.exact="handleTitleClick"
             @mouseover="$emit('mouseover')"
