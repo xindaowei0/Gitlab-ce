@@ -40,8 +40,8 @@ import { mergeRequestListTabs } from '~/vue_shared/issuable/list/constants';
 import { getSortOptions } from '~/issues/list/utils';
 import MergeRequestsListApp from '~/merge_requests/list/components/merge_requests_list_app.vue';
 import { BRANCH_LIST_REFRESH_INTERVAL } from '~/merge_requests/list/constants';
-import getMergeRequestsQuery from 'ee_else_ce/merge_requests/list/queries/get_merge_requests.query.graphql';
-import getMergeRequestsCountQuery from 'ee_else_ce/merge_requests/list/queries/get_merge_requests_counts.query.graphql';
+import getMergeRequestsQuery from '~/merge_requests/list/queries/get_merge_requests.query.graphql';
+import getMergeRequestsCountQuery from '~/merge_requests/list/queries/get_merge_requests_counts.query.graphql';
 import IssuableList from '~/vue_shared/issuable/list/components/issuable_list_root.vue';
 import MergeRequestReviewers from '~/issuable/components/merge_request_reviewers.vue';
 import issuableEventHub from '~/issues/list/eventhub';
@@ -417,31 +417,19 @@ describe('Merge requests list app', () => {
             type: 'reviewer',
             value: { data: 'root', operator: OPERATOR_NOT },
           },
-          {
-            type: 'source-branch',
-            value: { data: ['branch_name'], operator: OPERATOR_NOT },
-          },
         ]);
 
         await nextTick();
 
         expect(getQueryResponseMock).toHaveBeenCalledWith(
           expect.objectContaining({
-            not: {
-              assigneeUsernames: ['root'],
-              reviewerUsername: 'root',
-              sourceBranches: ['branch_name'],
-            },
+            not: { assigneeUsernames: ['root'], reviewerUsername: 'root' },
           }),
         );
 
         expect(getCountsQueryResponseMock).toHaveBeenCalledWith(
           expect.objectContaining({
-            not: {
-              assigneeUsernames: ['root'],
-              reviewerUsername: 'root',
-              sourceBranches: ['branch_name'],
-            },
+            not: { assigneeUsernames: ['root'], reviewerUsername: 'root' },
           }),
         );
       });
@@ -458,10 +446,6 @@ describe('Merge requests list app', () => {
             type: 'reviewer',
             value: { data: 'root', operator: OPERATOR_NOT },
           },
-          {
-            type: 'source-branch',
-            value: { data: ['branch_name'], operator: OPERATOR_NOT },
-          },
         ]);
 
         await nextTick();
@@ -470,7 +454,6 @@ describe('Merge requests list app', () => {
           query: expect.objectContaining({
             'not[assignee_username][]': ['root'],
             'not[reviewer_username]': 'root',
-            'not[source_branches][]': ['branch_name'],
           }),
         });
       });

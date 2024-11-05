@@ -87,9 +87,9 @@ Use these variables to integrate CI/CD with PostgreSQL databases.
 | `POSTGRES_CHART_REPOSITORY`             | Helm Chart repository used to search for PostgreSQL chart. Defaults to `https://raw.githubusercontent.com/bitnami/charts/eb5f9a9513d987b519f0ecd732e7031241c50328/bitnami`. |
 | `POSTGRES_CHART_VERSION`                | Helm Chart version used for PostgreSQL chart. Defaults to `8.2.1`. |
 
-## Job-skipping variables
+## Job-disabling variables
 
- Use these variables to skip specific types of CI/CD jobs. When skipped, the CI/CD jobs don't get created or run.
+Use these variables to disable CI/CD jobs.
 
 | **Job name**                           | **CI/CD variable**              | **GitLab version**    | **Description** |
 |----------------------------------------|---------------------------------|-----------------------|-----------------|
@@ -311,19 +311,19 @@ After you run the `rollout 100%` job, you cannot scale down, and must
 
 Without `INCREMENTAL_ROLLOUT_MODE` and without `STAGING_ENABLED`:
 
-![Staging and rollout disabled](img/rollout_staging_disabled_v11_0.png)
+![Staging and rollout disabled](img/rollout_staging_disabled.png)
 
 Without `INCREMENTAL_ROLLOUT_MODE` and with `STAGING_ENABLED`:
 
-![Staging enabled](img/staging_enabled_v11_0.png)
+![Staging enabled](img/staging_enabled.png)
 
 With `INCREMENTAL_ROLLOUT_MODE` set to `manual` and without `STAGING_ENABLED`:
 
-![Rollout enabled](img/rollout_enabled_v10_8.png)
+![Rollout enabled](img/rollout_enabled.png)
 
 With `INCREMENTAL_ROLLOUT_MODE` set to `manual` and with `STAGING_ENABLED`:
 
-![Rollout and staging enabled](img/rollout_staging_enabled_v11_0.png)
+![Rollout and staging enabled](img/rollout_staging_enabled.png)
 
 ## Timed incremental rollout to production
 

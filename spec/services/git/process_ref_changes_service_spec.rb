@@ -128,8 +128,7 @@ RSpec.describe Git::ProcessRefChangesService, feature_category: :source_code_man
           it 'creates pipeline for branches and tags' do
             subject.execute
 
-            # We don't run a pipeline for a deletion
-            expect(Ci::Pipeline.pluck(:ref)).to contain_exactly('create', 'update')
+            expect(Ci::Pipeline.pluck(:ref)).to contain_exactly('create', 'update', 'delete')
           end
 
           it "creates exactly #{described_class::PIPELINE_PROCESS_LIMIT} pipelines" do
@@ -151,8 +150,7 @@ RSpec.describe Git::ProcessRefChangesService, feature_category: :source_code_man
           end
 
           it 'creates all pipelines' do
-            # We don't run a pipeline for a deletion
-            expect { subject.execute }.to change { Ci::Pipeline.count }.by(changes.count - 1)
+            expect { subject.execute }.to change { Ci::Pipeline.count }.by(changes.count)
           end
         end
       end
