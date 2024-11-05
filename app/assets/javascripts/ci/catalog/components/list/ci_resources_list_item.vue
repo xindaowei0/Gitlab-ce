@@ -16,14 +16,17 @@ import { toNounSeriesText } from '~/lib/utils/grammar';
 import { cleanLeadingSeparator } from '~/lib/utils/url_utility';
 import Markdown from '~/vue_shared/components/markdown/non_gfm_markdown.vue';
 import { CI_RESOURCE_DETAILS_PAGE_NAME } from '../../router/constants';
-import { VERIFICATION_LEVEL_UNVERIFIED } from '../../constants';
+import { VERIFICATION_LEVEL_UNVERIFIED, VISIBILITY_LEVEL_PRIVATE } from '../../constants';
 import CiVerificationBadge from '../shared/ci_verification_badge.vue';
 
 export default {
   i18n: {
     components: s__('CiCatalog|Components:'),
-    unreleased: s__('CiCatalog|Unreleased'),
+    privateProjectTooltip: s__(
+      'CiCatalog|Private - This component project can only be viewed by project members.',
+    ),
     releasedMessage: s__('CiCatalog|Released %{timeAgo} by %{author}'),
+    unreleased: s__('CiCatalog|Unreleased'),
   },
   components: {
     CiVerificationBadge,
@@ -87,6 +90,9 @@ export default {
     },
     hasReleasedVersion() {
       return Boolean(this.latestVersion?.createdAt);
+    },
+    isPrivate() {
+      return this.resource?.visibilityLevel === VISIBILITY_LEVEL_PRIVATE;
     },
     isVerified() {
       return this.resource?.verificationLevel !== VERIFICATION_LEVEL_UNVERIFIED;
@@ -166,7 +172,7 @@ export default {
           :verification-level="resource.verificationLevel"
         />
       </div>
-      <div class="gl-mb-1 gl-flex gl-flex-wrap gl-gap-2">
+      <div class="gl-mb-1 gl-flex gl-flex-wrap gl-items-center gl-gap-2">
         <gl-link
           class="gl-mr-1 !gl-text-gray-900"
           :href="detailsPageHref"
@@ -175,6 +181,14 @@ export default {
         >
           <b> {{ resource.name }}</b>
         </gl-link>
+        <gl-icon
+          v-if="isPrivate"
+          v-gl-tooltip
+          name="lock"
+          class="gl-text-gray-500"
+          :title="$options.i18n.privateProjectTooltip"
+          data-testid="visibility-icon"
+        />
         <div class="gl-flex gl-grow md:gl-justify-between">
           <gl-badge class="gl-h-5 gl-self-center" variant="info">{{ name }}</gl-badge>
           <div class="gl-ml-3 gl-flex gl-items-center">

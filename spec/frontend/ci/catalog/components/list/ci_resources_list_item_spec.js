@@ -45,14 +45,16 @@ describe('CiResourcesListItem', () => {
 
   const findAvatar = () => wrapper.findComponent(GlAvatar);
   const findBadge = () => wrapper.findComponent(GlBadge);
-  const findComponentNames = () => wrapper.findByTestId('ci-resource-component-names');
-  const findResourceName = () => wrapper.findByTestId('ci-resource-link');
-  const findUserLink = () => wrapper.findByTestId('user-link');
-  const findVerificationBadge = () => wrapper.findComponent(CiVerificationBadge);
-  const findTimeAgoMessage = () => wrapper.findComponent(GlSprintf);
-  const findFavorites = () => wrapper.findByTestId('stats-favorites');
-  const findUsage = () => wrapper.findByTestId('stats-usage');
   const findMarkdown = () => wrapper.findComponent(Markdown);
+  const findTimeAgoMessage = () => wrapper.findComponent(GlSprintf);
+  const findVerificationBadge = () => wrapper.findComponent(CiVerificationBadge);
+
+  const findComponentNames = () => wrapper.findByTestId('ci-resource-component-names');
+  const findFavorites = () => wrapper.findByTestId('stats-favorites');
+  const findResourceName = () => wrapper.findByTestId('ci-resource-link');
+  const findUsage = () => wrapper.findByTestId('stats-usage');
+  const findUserLink = () => wrapper.findByTestId('user-link');
+  const findVisibilityIcon = () => wrapper.findByTestId('visibility-icon');
 
   beforeEach(() => {
     routerPush = jest.spyOn(router, 'push').mockImplementation(() => {});
@@ -139,6 +141,33 @@ describe('CiResourcesListItem', () => {
       it('renders the correct component names with a delimeter', () => {
         expect(findComponentNames().text()).toMatchInterpolatedText(
           '• Components: test-component, component_two, test-component, component_two, test-component',
+        );
+      });
+    });
+  });
+
+  describe('visibility level', () => {
+    describe('when the project is public', () => {
+      beforeEach(() => {
+        createComponent();
+      });
+
+      it('does not render the private icon', () => {
+        expect(findVisibilityIcon().exists()).toBe(false);
+      });
+    });
+
+    describe('when the project is private', () => {
+      beforeEach(() => {
+        createComponent({
+          props: { resource: { ...resource, ...{ visibilityLevel: 'private' } } },
+        });
+      });
+
+      it('renders the private icon', () => {
+        expect(findVisibilityIcon().exists()).toBe(true);
+        expect(findVisibilityIcon().attributes().title).toBe(
+          'Private - This component project can only be viewed by project members.',
         );
       });
     });

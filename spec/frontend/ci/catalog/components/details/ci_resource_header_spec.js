@@ -1,4 +1,4 @@
-import { GlAvatar, GlAvatarLink, GlBadge } from '@gitlab/ui';
+import { GlAvatar, GlAvatarLink, GlBadge, GlIcon } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import AbuseCategorySelector from '~/abuse_reports/components/abuse_category_selector.vue';
@@ -22,6 +22,7 @@ describe('CiResourceHeader', () => {
   const findAvatarLink = () => wrapper.findComponent(GlAvatarLink);
   const findVerificationBadge = () => wrapper.findComponent(CiVerificationBadge);
   const findVersionBadge = () => wrapper.findComponent(GlBadge);
+  const findVisibilityIcon = () => wrapper.findComponent(GlIcon);
 
   const createComponent = ({ props = {} } = {}) => {
     wrapper = shallowMountExtended(CiResourceHeader, {
@@ -80,6 +81,31 @@ describe('CiResourceHeader', () => {
 
       it('renders', () => {
         expect(findVersionBadge().exists()).toBe(true);
+      });
+    });
+  });
+
+  describe('Visibility level', () => {
+    describe('as a public project', () => {
+      beforeEach(() => {
+        createComponent();
+      });
+
+      it('does not render a lock icon', () => {
+        expect(findVisibilityIcon().exists()).toBe(false);
+      });
+    });
+
+    describe('as a private project', () => {
+      beforeEach(() => {
+        createComponent({ props: { resource: { ...resource, visibilityLevel: 'private' } } });
+      });
+
+      it('renders a lock icon', () => {
+        expect(findVisibilityIcon().exists()).toBe(true);
+        expect(findVisibilityIcon().attributes().title).toBe(
+          'Private - This component project can only be viewed by project members.',
+        );
       });
     });
   });
