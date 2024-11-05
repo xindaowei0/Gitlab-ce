@@ -1346,7 +1346,12 @@ You can use the `SEARCH_SPEC_BENCHMARK` environment variable to benchmark test s
 SEARCH_SPEC_BENCHMARK=1 bundle exec rspec ee/spec/lib/elastic/latest/merge_request_class_proxy_spec.rb
 ```
 
-#### Test Snowplow events
+#### Test Legacy Snowplow events
+
+This section describes how to test with events that have yet to convert to
+[internal events](../internal_analytics/internal_event_instrumentation/quick_start.md).
+
+##### Backend
 
 WARNING:
 Snowplow performs **runtime type checks** by using the [contracts gem](https://rubygems.org/gems/contracts).
@@ -1396,6 +1401,18 @@ specify a `category` to avoid flaky tests. For example,
 `Users::ActivityService` may track a Snowplow event after an API
 request, and `expect_no_snowplow_event` will fail if that happens to run
 when no arguments are specified.
+
+##### View layer with data attributes
+
+```ruby
+    it 'assigns the tracking items' do
+      render
+
+      expect(rendered).to have_tracking(action: 'render', label: '_tracking_label_', testid: '_testid_')
+    end
+```
+
+When you want to ensure that tracking isn't assigned, you can use `not_to` with the above matchers.
 
 #### Test Snowplow context against the schema
 
