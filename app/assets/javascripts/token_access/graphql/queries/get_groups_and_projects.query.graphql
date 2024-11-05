@@ -4,7 +4,7 @@ query getTokenAccessGroupsAndProjects($search: String) {
       id
       name
       avatarUrl
-      fullPath
+      value: fullPath
     }
   }
   projects(search: $search, sort: "id_asc", first: 10) {
@@ -12,7 +12,7 @@ query getTokenAccessGroupsAndProjects($search: String) {
       id
       name
       avatarUrl
-      fullPath
+      value: fullPath
     }
   }
 }

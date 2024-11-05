@@ -2,7 +2,6 @@
 import {
   GlAlert,
   GlButton,
-  GlForm,
   GlFormGroup,
   GlLink,
   GlIcon,
@@ -26,7 +25,6 @@ import GroupsAndProjectsListbox from './groups_and_projects_listbox.vue';
 import TokenAccessTable from './token_access_table.vue';
 
 export default {
-  CI_JOB_TOKEN_ALLOWLIST: 'ci-job-token-allowlist',
   i18n: {
     radioGroupTitle: s__('CICD|Authorized groups and projects'),
     radioGroupDescription: s__(
@@ -40,6 +38,10 @@ export default {
       'CICD|Access unrestricted, so users with sufficient permissions in this project can authenticate with a job token generated in any other project.',
     ),
     addGroupOrProject: __('Add group or project'),
+    groupOrProject: s__('CICD|Group or project'),
+    groupOrProjectDescription: s__(
+      'CICD|Choose a group or project to authorize access into this project',
+    ),
     add: __('Add'),
     cancel: __('Cancel'),
     addProjectPlaceholder: __('Pick a group or project'),
@@ -61,7 +63,6 @@ export default {
   components: {
     GlAlert,
     GlButton,
-    GlForm,
     GlFormGroup,
     GlLink,
     GlIcon,
@@ -94,21 +95,18 @@ export default {
         createAlert({ message: this.$options.i18n.scopeFetchError });
       },
     },
-    groupsAndProjectsWithAccess: {
+    // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties
+    jobTokenAllowlists: {
       query: inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery,
+      manual: true,
       variables() {
         return {
           fullPath: this.fullPath,
         };
       },
-      update({ project }) {
-        const projects = project?.ciJobTokenScope?.inboundAllowlist?.nodes ?? [];
-        const groups = project?.ciJobTokenScope?.groupsAllowlist?.nodes ?? [];
-
-        this.projectCount = projects.length;
-        this.groupCount = groups.length;
-
-        return [...groups, ...projects];
+      result({ data }) {
+        this.projectsWithAccess = data?.project?.ciJobTokenScope?.inboundAllowlist?.nodes ?? [];
+        this.groupsWithAccess = data?.project?.ciJobTokenScope?.groupsAllowlist?.nodes ?? [];
       },
       error() {
         createAlert({ message: this.$options.i18n.projectsFetchError });
@@ -119,14 +117,24 @@ export default {
     return {
       inboundJobTokenScopeEnabled: null,
       isUpdating: false,
-      groupsAndProjectsWithAccess: [],
+      isUpdatingJobTokenScope: false,
+      groupsWithAccess: [],
+      projectsWithAccess: [],
       groupOrProjectPath: '',
-      projectCount: 0,
       projectName: '',
-      groupCount: 0,
+      itemToRemove: null,
     };
   },
   computed: {
+    projectCount() {
+      return this.projectsWithAccess.length;
+    },
+    groupCount() {
+      return this.groupsWithAccess.length;
+    },
+    groupsAndProjectsWithAccess() {
+      return [...this.projectsWithAccess, ...this.groupsWithAccess];
+    },
     isGroupOrProjectPathEmpty() {
       return this.groupOrProjectPath === '';
     },
@@ -136,23 +144,15 @@ export default {
       );
     },
     ciJobTokenHelpPage() {
-      return helpPagePath('ci/jobs/ci_job_token#control-job-token-access-to-your-project');
+      return helpPagePath('ci/jobs/ci_job_token', {
+        anchor: 'control-job-token-access-to-your-project',
+      });
     },
     groupCountTooltip() {
-      return sprintf(
-        n__('%{count} group has access', '%{count} groups have access', this.groupCount),
-        {
-          count: this.groupCount,
-        },
-      );
+      return n__('%d group has access', '%d groups have access', this.groupCount);
     },
     projectCountTooltip() {
-      return sprintf(
-        n__('%{count} project has access', '%{count} projects have access', this.projectCount),
-        {
-          count: this.projectCount,
-        },
-      );
+      return n__('%d project has access', '%d projects have access', this.projectCount);
     },
   },
   methods: {
@@ -160,11 +160,7 @@ export default {
       this.isUpdating = true;
 
       try {
-        const {
-          data: {
-            projectCiCdSettingsUpdate: { errors },
-          },
-        } = await this.$apollo.mutate({
+        const response = await this.$apollo.mutate({
           mutation: inboundUpdateCIJobTokenScopeMutation,
           variables: {
             input: {
@@ -174,29 +170,30 @@ export default {
           },
         });
 
-        if (errors.length) {
-          throw new Error(errors[0]);
-        }
+        const error = response.data.projectCiCdSettingsUpdate.errors[0];
 
-        const toastMessage = sprintf(
-          __("CI/CD job token permissions for '%{projectName}' were successfully updated."),
-          { projectName: this.projectName },
-        );
-        this.$toast.show(toastMessage);
+        if (error) {
+          this.inboundJobTokenScopeEnabled = !this.inboundJobTokenScopeEnabled;
+          createAlert(error);
+        } else {
+          const toastMessage = sprintf(
+            __("CI/CD job token permissions for '%{projectName}' were successfully updated."),
+            { projectName: this.projectName },
+          );
+          this.$toast.show(toastMessage);
+        }
       } catch (error) {
         this.inboundJobTokenScopeEnabled = !this.inboundJobTokenScopeEnabled;
-        createAlert({ message: error.message });
+        createAlert(error);
       } finally {
         this.isUpdating = false;
       }
     },
     async addGroupOrProject() {
+      this.isUpdating = true;
+
       try {
-        const {
-          data: {
-            ciJobTokenScopeAddGroupOrProject: { errors },
-          },
-        } = await this.$apollo.mutate({
+        const response = await this.$apollo.mutate({
           mutation: inboundAddGroupOrProjectCIJobTokenScope,
           variables: {
             projectPath: this.fullPath,
@@ -204,73 +201,65 @@ export default {
           },
         });
 
-        if (errors.length) {
-          throw new Error(errors[0]);
+        const error = response.data.ciJobTokenScopeAddGroupOrProject.errors[0];
+
+        if (error) {
+          this.showErrorAlert(error);
+        } else {
+          this.refetchGroupsAndProjects();
         }
       } catch (error) {
-        createAlert({ message: error.message });
+        this.showErrorAlert(error);
       } finally {
+        this.isUpdating = false;
         this.clearGroupOrProjectPath();
-        this.getGroupsAndProjects();
       }
     },
     async removeItem(item) {
+      this.itemToRemove = item;
+
       try {
-        let errors;
+        const mutation =
+          item.__typename === TYPENAME_GROUP // eslint-disable-line no-underscore-dangle
+            ? inboundRemoveGroupCIJobTokenScopeMutation
+            : inboundRemoveProjectCIJobTokenScopeMutation;
 
-        // eslint-disable-next-line no-underscore-dangle
-        if (item.__typename === TYPENAME_GROUP) {
-          const {
-            data: { ciJobTokenScopeRemoveGroup },
-          } = await this.$apollo.mutate({
-            mutation: inboundRemoveGroupCIJobTokenScopeMutation,
-            variables: {
-              projectPath: this.fullPath,
-              targetGroupPath: item.fullPath,
-            },
-          });
-          errors = ciJobTokenScopeRemoveGroup.errors;
+        const response = await this.$apollo.mutate({
+          mutation,
+          variables: {
+            projectPath: this.fullPath,
+            targetGroupPath: item.fullPath,
+            targetProjectPath: item.fullPath,
+          },
+        });
+
+        const error = response.data.scopeRemove.errors[0];
+        if (error) {
+          this.showErrorAlert(error);
         } else {
-          const {
-            data: { ciJobTokenScopeRemoveProject },
-          } = await this.$apollo.mutate({
-            mutation: inboundRemoveProjectCIJobTokenScopeMutation,
-            variables: {
-              projectPath: this.fullPath,
-              targetProjectPath: item.fullPath,
-            },
-          });
-          errors = ciJobTokenScopeRemoveProject.errors;
-        }
-
-        if (errors.length) {
-          throw new Error(errors[0]);
+          this.refetchGroupsAndProjects();
         }
       } catch (error) {
-        createAlert({ message: error.message });
+        this.showErrorAlert(error);
       } finally {
-        this.getGroupsAndProjects();
+        this.itemToRemove = null;
       }
     },
-    setGroupOrProjectPath(path) {
-      this.groupOrProjectPath = path;
+    showErrorAlert(error) {
+      createAlert({ message: error.message || error });
     },
     clearGroupOrProjectPath() {
       this.groupOrProjectPath = '';
-      this.$refs.jobTokenCrud.hideForm();
     },
-    getGroupsAndProjects() {
-      this.$apollo.queries.groupsAndProjectsWithAccess.refetch();
-    },
-    showAddForm() {
-      this.$refs.jobTokenCrud.showForm();
+    refetchGroupsAndProjects() {
+      this.$apollo.queries.jobTokenAllowlists.refetch();
     },
   },
 };
 </script>
 <template>
   <div class="gl-mt-5">
-    <gl-loading-icon v-if="$apollo.loading" size="md" />
+    <gl-loading-icon v-if="$apollo.queries.inboundJobTokenScopeEnabled.loading" size="md" />
     <template v-else>
       <div class="gl-font-bold">
         {{ $options.i18n.radioGroupTitle }}
@@ -278,9 +267,9 @@ export default {
       <div class="gl-mb-3">
         <gl-sprintf :message="$options.i18n.radioGroupDescription">
           <template #link="{ content }">
-            <gl-link :href="ciJobTokenHelpPage" class="inline-link" target="_blank">{{
-              content
-            }}</gl-link>
+            <gl-link :href="ciJobTokenHelpPage" class="inline-link" target="_blank">
+              {{ content }}
+            </gl-link>
           </template>
         </gl-sprintf>
       </div>
@@ -305,82 +294,62 @@ export default {
         variant="confirm"
         class="gl-mt-3"
         data-testid="save-ci-job-token-scope-changes-btn"
-        :loading="isUpdating"
         @click="updateCIJobTokenScope"
       >
         {{ $options.i18n.saveButtonTitle }}
       </gl-button>
 
-      <div>
-        <crud-component
-          ref="jobTokenCrud"
-          :title="$options.i18n.cardHeaderTitle"
-          :description="$options.i18n.cardHeaderDescription"
-          class="gl-mt-5"
-        >
-          <template #count>
-            <span class="gl-inline-flex gl-gap-3">
-              <span
-                v-gl-tooltip
-                :title="groupCountTooltip"
-                class="gl-inline-flex gl-items-center gl-gap-2 gl-text-sm gl-text-subtle"
-                data-testid="group-count"
-              >
-                <gl-icon name="group" />
-                {{ groupCount }}
-              </span>
-              <span
-                v-gl-tooltip
-                :title="projectCountTooltip"
-                class="gl-inline-flex gl-items-center gl-gap-2 gl-text-sm gl-text-subtle"
-                data-testid="project-count"
-              >
-                <gl-icon name="project" />
-                {{ projectCount }}
-              </span>
-            </span>
-          </template>
+      <crud-component
+        :title="$options.i18n.cardHeaderTitle"
+        :toggle-text="$options.i18n.addGroupOrProject"
+        :description="$options.i18n.cardHeaderDescription"
+        class="gl-mt-5"
+        @hideForm="clearGroupOrProjectPath"
+      >
+        <template #count>
+          <span v-gl-tooltip.d0="groupCountTooltip" data-testid="group-count">
+            <gl-icon name="group" />
+            {{ groupCount }}
+          </span>
+          <span v-gl-tooltip.d0="projectCountTooltip" class="gl-ml-2" data-testid="project-count">
+            <gl-icon name="project" />
+            {{ projectCount }}
+          </span>
+        </template>
 
-          <template #actions>
-            <gl-button size="small" data-testid="toggle-form-btn" @click="showAddForm">{{
-              $options.i18n.addGroupOrProject
-            }}</gl-button>
-          </template>
+        <template #form="{ hideForm }">
+          <gl-form-group
+            :label="$options.i18n.groupOrProject"
+            :label-description="$options.i18n.groupOrProjectDescription"
+            :state="!isGroupOrProjectPathInScope"
+            :invalid-feedback="$options.i18n.projectInScopeError"
+            data-testid="group-or-project-form-group"
+          >
+            <groups-and-projects-listbox
+              v-model="groupOrProjectPath"
+              :placeholder="$options.i18n.addProjectPlaceholder"
+              :is-valid="!isGroupOrProjectPathInScope"
+            />
+          </gl-form-group>
+          <div class="gl-mt-5 gl-flex gl-gap-3">
+            <gl-button
+              variant="confirm"
+              :disabled="isGroupOrProjectPathEmpty || isGroupOrProjectPathInScope"
+              data-testid="add-project-btn"
+              @click="addGroupOrProject"
+            >
+              {{ $options.i18n.add }}
+            </gl-button>
+            <gl-button @click="hideForm">{{ $options.i18n.cancel }}</gl-button>
+          </div>
+        </template>
 
-          <template #form>
-            <gl-form @submit.prevent="addGroupOrProject">
-              <gl-form-group
-                :label-for="$options.CI_JOB_TOKEN_ALLOWLIST"
-                :label="$options.i18n.addGroupOrProject"
-                :state="!isGroupOrProjectPathInScope"
-                :invalid-feedback="$options.projectInScopeError"
-                data-testid="group-or-project-form-group"
-              >
-                <groups-and-projects-listbox
-                  :id="$options.CI_JOB_TOKEN_ALLOWLIST"
-                  :placeholder="$options.i18n.addProjectPlaceholder"
-                  :is-valid="!isGroupOrProjectPathInScope"
-                  :value="groupOrProjectPath"
-                  @select="setGroupOrProjectPath"
-                />
-              </gl-form-group>
-              <div class="gl-mt-5 gl-flex gl-gap-3">
-                <gl-button
-                  variant="confirm"
-                  :disabled="isGroupOrProjectPathEmpty || isGroupOrProjectPathInScope"
-                  data-testid="add-project-btn"
-                  @click="addGroupOrProject"
-                >
-                  {{ $options.i18n.add }}
-                </gl-button>
-                <gl-button @click="clearGroupOrProjectPath">{{ $options.i18n.cancel }}</gl-button>
-              </div>
-            </gl-form>
-          </template>
-
-          <token-access-table :items="groupsAndProjectsWithAccess" @removeItem="removeItem" />
-        </crud-component>
-      </div>
+        <token-access-table
+          :items="groupsAndProjectsWithAccess"
+          :loading-item="itemToRemove"
+          @removeItem="removeItem"
+        />
+      </crud-component>
     </template>
   </div>
 </template>

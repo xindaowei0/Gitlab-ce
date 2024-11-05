@@ -1,5 +1,5 @@
 mutation inboundRemoveProjectCIJobTokenScope($projectPath: ID!, $targetProjectPath: ID!) {
-  ciJobTokenScopeRemoveProject(
+  scopeRemove: ciJobTokenScopeRemoveProject(
     input: { projectPath: $projectPath, targetProjectPath: $targetProjectPath, direction: INBOUND }
   ) {
     errors

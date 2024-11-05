@@ -35,9 +35,7 @@ export default {
     groupsAndProjects: {
       query: getGroupsAndProjectsQuery,
       variables() {
-        return {
-          search: this.search,
-        };
+        return { search: this.search };
       },
       update(data) {
         return {
@@ -49,45 +47,24 @@ export default {
   },
   computed: {
     listboxItems() {
-      const { groups = [], projects = [] } = this.groupsAndProjects;
       return [
-        {
-          text: __('Groups'),
-          options: groups.map(this.setValueToFullPath),
-        },
-        {
-          text: __('Projects'),
-          options: projects.map(this.setValueToFullPath),
-        },
+        { text: __('Groups'), options: this.groupsAndProjects.groups },
+        { text: __('Projects'), options: this.groupsAndProjects.projects },
       ];
     },
     loading() {
       return this.$apollo.queries.groupsAndProjects.loading;
     },
     toggleText() {
-      if (!this.value) {
-        return this.placeholder;
-      }
-      return this.value;
-    },
-  },
-  methods: {
-    onSelect(path) {
-      this.$emit('select', path);
-    },
-    onSearch(query) {
-      this.search = query;
-    },
-    setValueToFullPath(item) {
-      return { ...item, value: item.fullPath };
+      return this.value || this.placeholder;
     },
   },
 };
 </script>
+
 <template>
   <gl-collapsible-listbox
     :items="listboxItems"
-    :value="value"
     :selected="value"
     :toggle-text="toggleText"
     fluid-width
@@ -95,12 +72,14 @@ export default {
     searchable
     is-check-centered
     :searching="loading"
-    :toggle-class="{ '!gl-border-1 !gl-border-red-500': !isValid, '!gl-text-gray-500': !value }"
-    @select="onSelect"
-    @search="onSearch"
+    :toggle-class="{ '!gl-text-gray-500': !value }"
+    category="secondary"
+    :variant="isValid ? 'default' : 'danger'"
+    @select="$emit('input', $event)"
+    @search="search = $event"
   >
-    <template #list-item="{ item: { id, name, avatarUrl, fullPath } }">
-      <div class="gl-inline-flex gl-items-center">
+    <template #list-item="{ item: { id, name, avatarUrl, value: fullPath } }">
+      <div class="gl-flex gl-items-center">
         <project-avatar
           :alt="name"
           :project-avatar-url="avatarUrl"
@@ -108,7 +87,7 @@ export default {
           :project-name="name"
           class="gl-mr-3"
         />
-        <span>{{ fullPath }}</span>
+        {{ fullPath }}
       </div>
     </template>
   </gl-collapsible-listbox>

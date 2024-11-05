@@ -1,5 +1,5 @@
 mutation inboundRemoveGroupCIJobTokenScope($projectPath: ID!, $targetGroupPath: ID!) {
-  ciJobTokenScopeRemoveGroup(
+  scopeRemove: ciJobTokenScopeRemoveGroup(
     input: { projectPath: $projectPath, targetGroupPath: $targetGroupPath }
   ) {
     errors
