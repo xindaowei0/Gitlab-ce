@@ -21,6 +21,8 @@ module Analytics
       alias_attribute :parent_id, :group_id
       alias_attribute :value_stream_id, :group_value_stream_id
 
+      after_create :ensure_aggregation_record_presence
+
       def to_global_id
         return super if persisted?
 
@@ -63,6 +65,10 @@ module Analytics
         message = format(_('Invalid name %{input} was given for this default stage, allowed names: %{names}'),
           input: name.downcase, names: names)
         errors.add(:name, message)
+      end
+
+      def ensure_aggregation_record_presence
+        Analytics::CycleAnalytics::StageAggregation.safe_create_for(self)
       end
     end
   end

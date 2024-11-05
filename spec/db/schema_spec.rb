@@ -78,6 +78,7 @@ RSpec.describe 'Database schema',
         project_id stage_event_hash_id state_id],
       analytics_cycle_analytics_issue_stage_events: %w[author_id group_id issue_id milestone_id project_id
         stage_event_hash_id state_id sprint_id],
+      analytics_cycle_analytics_stage_aggregations: %w[last_issues_id last_merge_requests_id],
       analytics_cycle_analytics_stage_event_hashes: %w[organization_id],
       audit_events: %w[author_id entity_id target_id],
       user_audit_events: %w[author_id user_id target_id],
@@ -88,6 +89,7 @@ RSpec.describe 'Database schema',
       aws_roles: %w[role_external_id],
       boards: %w[milestone_id iteration_id],
       broadcast_messages: %w[namespace_id],
+      catalog_resource_component_last_usages: %w[used_by_project_id], # No FK constraint because we want to preserve usage data even if project is deleted.
       chat_names: %w[chat_id team_id user_id],
       chat_teams: %w[team_id],
       ci_builds: %w[project_id runner_id user_id erased_by_id trigger_request_id partition_id
