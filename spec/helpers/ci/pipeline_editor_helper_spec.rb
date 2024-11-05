@@ -36,7 +36,7 @@ RSpec.describe Ci::PipelineEditorHelper, feature_category: :pipeline_composition
         "empty-state-illustration-path" => 'illustrations/empty.svg',
         "initial-branch-name" => nil,
         "includes-help-page-path" => help_page_path('ci/yaml/includes.md'),
-        "lint-help-page-path" => help_page_path('ci/yaml/lint.md', anchor: 'check-cicd-syntax'),
+        "lint-help-page-path" => help_page_path('ci/yaml/lint.md', anchor: 'validate-cicd-syntax'),
         "needs-help-page-path" => help_page_path('ci/yaml/index.md', anchor: 'needs'),
         "new-merge-request-path" => '/mock/project/-/merge_requests/new',
         "pipeline-page-path" => project_pipelines_path(project),

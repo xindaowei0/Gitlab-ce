@@ -24,7 +24,7 @@ module Ci
         "empty-state-illustration-path" => image_path('illustrations/empty-state/empty-pipeline-md.svg'),
         "initial-branch-name" => initial_branch,
         "includes-help-page-path" => help_page_path('ci/yaml/includes.md'),
-        "lint-help-page-path" => help_page_path('ci/yaml/lint.md', anchor: 'check-cicd-syntax'),
+        "lint-help-page-path" => help_page_path('ci/yaml/lint.md', anchor: 'validate-cicd-syntax'),
         "needs-help-page-path" => help_page_path('ci/yaml/index.md', anchor: 'needs'),
         "new-merge-request-path" => namespace_project_new_merge_request_path,
         "pipeline_etag" => latest_commit ? graphql_etag_pipeline_sha_path(latest_commit.sha) : '',
