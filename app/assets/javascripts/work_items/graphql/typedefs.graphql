@@ -118,3 +118,13 @@ type LocalWorkItemChildIsExpanded {
   id: WorkItemID!
   isExpanded: Boolean!
 }
+
+type LocalWorkItemDescriptionTemplate {
+  id: ID!
+  name: String!
+  content: String
+}
+
+extend type Query {
+  workItemDescriptionTemplates: WorkItemDescriptionTemplates
+}

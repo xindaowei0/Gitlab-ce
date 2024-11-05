@@ -13,13 +13,16 @@ import {
   autocompleteDataSources,
   markdownPreviewPath,
 } from '~/work_items/utils';
+
 import workItemByIidQuery from '../graphql/work_item_by_iid.query.graphql';
+import workItemDescriptionTemplates from '../graphql/client/work_item_description_templates.query.graphql';
 import {
   i18n,
   NEW_WORK_ITEM_IID,
   TRACKING_CATEGORY_SHOW,
   WIDGET_TYPE_DESCRIPTION,
 } from '../constants';
+import DescriptionTemplates from './description_templates.vue';
 import WorkItemDescriptionRendered from './work_item_description_rendered.vue';
 
 export default {
@@ -32,6 +35,7 @@ export default {
     GlFormTextarea,
     MarkdownEditor,
     WorkItemDescriptionRendered,
+    DescriptionTemplates,
   },
   mixins: [Tracking.mixin()],
   inject: ['isGroup'],
@@ -103,6 +107,8 @@ export default {
         id: 'work-item-description',
         name: 'work-item-description',
       },
+      descriptionTemplate: '',
+      selectedTemplate: '',
     };
   },
   apollo: {
@@ -130,6 +136,26 @@ export default {
       },
       error() {
         this.$emit('error', i18n.fetchError);
+      },
+    },
+    descriptionTemplate: {
+      query: workItemDescriptionTemplates,
+      variables() {
+        return {
+          id: this.selectedTemplate,
+          includeContent: true,
+        };
+      },
+      skip() {
+        return !this.selectedTemplate;
+      },
+      update(data) {
+        return data?.workItemDescriptionTemplates?.[0]?.content || '';
+      },
+      result(data) {
+        if (data) {
+          this.descriptionText = data;
+        }
       },
     },
   },
@@ -299,6 +325,9 @@ export default {
       this.$emit('updateDraft', this.descriptionText);
       this.updateWorkItem();
     },
+    updateDescriptionWithTemplate(id) {
+      this.selectedTemplate = id;
+    },
   },
 };
 </script>
@@ -306,6 +335,10 @@ export default {
 <template>
   <div data-testid="work-item-description-wrapper">
     <gl-form v-if="isEditing" @submit.prevent="updateWorkItem" @reset.prevent="cancelEditing">
+      <description-templates
+        :full-path="fullPath"
+        @changeTemplate="updateDescriptionWithTemplate"
+      />
       <gl-form-group
         :class="formGroupClass"
         :label="__('Description')"

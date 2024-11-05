@@ -1,0 +1,7 @@
+query workItemDescriptionTemplates($fullPath: String, $id: ID, $includeContent: Boolean! = false) {
+  workItemDescriptionTemplates(id: $id, fullPath: $fullPath) @client {
+    id
+    name
+    content @include(if: $includeContent)
+  }
+}

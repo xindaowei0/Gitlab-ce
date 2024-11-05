@@ -1,3 +1,4 @@
+/* eslint-disable @gitlab/require-i18n-strings */
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
 import { DESIGN_MARK_APP_START, DESIGN_MEASURE_BEFORE_APP } from '~/performance/constants';
@@ -12,6 +13,7 @@ import { apolloProvider } from '~/graphql_shared/issuable_client';
 import App from './components/app.vue';
 import WorkItemBreadcrumb from './components/work_item_breadcrumb.vue';
 import activeDiscussionQuery from './components/design_management/graphql/client/active_design_discussion.query.graphql';
+import workItemDescriptionTemplates from './graphql/client/work_item_description_templates.query.graphql';
 import { createRouter } from './router';
 
 Vue.use(VueApollo);
@@ -81,6 +83,27 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType } = {}) => {
         id: null,
         source: null,
       },
+    },
+  });
+
+  apolloProvider.clients.defaultClient.cache.writeQuery({
+    query: workItemDescriptionTemplates,
+    variables: { fullPath },
+    data: {
+      workItemDescriptionTemplates: [
+        {
+          __typename: 'LocalWorkItemDescriptionTemplate',
+          id: '1',
+          name: 'Description template 1',
+          content: 'Description template 1',
+        },
+        {
+          __typename: 'LocalWorkItemDescriptionTemplate',
+          id: '2',
+          name: 'Description template 2',
+          content: 'Description template 2',
+        },
+      ],
     },
   });
 
