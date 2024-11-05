@@ -272,8 +272,7 @@ ul.related-merge-requests > li gl-emoji {
 .md-header-preview {
   z-index: 1;
   position: sticky;
-  top: calc(#{$calc-application-header-height} + var(--issuable-sticky-header-height, 0px) - 2px);
-  @apply gl-bg-default;
+  top: calc(#{$calc-application-header-height} + var(--issuable-sticky-header-height, 0px));
 }
 
 .detail-page-description .md-header {
