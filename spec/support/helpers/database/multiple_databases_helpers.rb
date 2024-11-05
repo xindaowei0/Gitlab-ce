@@ -62,24 +62,26 @@ module Database
 
     def ensure_schema_and_empty_tables
       # Ensure all schemas for both databases are migrated back
-      Gitlab::Database.database_base_models.each do |_, base_model|
-        with_reestablished_active_record_base do
-          reconfigure_db_connection(
-            model: ActiveRecord::Base,
-            config_model: base_model
-          )
+      Gitlab::Database::QueryAnalyzers::Base.suppress_schema_issues_for_decomposed_tables do
+        Gitlab::Database.database_base_models.each do |_, base_model|
+          with_reestablished_active_record_base do
+            reconfigure_db_connection(
+              model: ActiveRecord::Base,
+              config_model: base_model
+            )
 
-          # Delete after migrating so that rows created during migration don't impact other
-          # specs (for example, async foreign key creation rows)
-          schema_migrate_up!
-          delete_from_all_tables!(except: deletion_except_tables)
+            # Delete after migrating so that rows created during migration don't impact other
+            # specs (for example, async foreign key creation rows)
+            schema_migrate_up!
+            delete_from_all_tables!(except: deletion_except_tables)
+          end
         end
-      end
 
-      # ActiveRecord::Base.clear_all_connections! disconnects and clears attribute methods
-      # Force a refresh to avoid schema failures.
-      reset_column_in_all_models
-      refresh_attribute_methods
+        # ActiveRecord::Base.clear_all_connections! disconnects and clears attribute methods
+        # Force a refresh to avoid schema failures.
+        reset_column_in_all_models
+        refresh_attribute_methods
+      end
     end
 
     # The usage of this method switches temporarily used `connection_handler`
