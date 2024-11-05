@@ -327,13 +327,8 @@ module QA
         end
 
         def merged?
-          # Reloads the page at this point to avoid the problem of the merge status failing to update
-          # That's the transient UX issue this test is checking for, so if the MR is merged but the UI still shows the
-          # status as unmerged, the test will fail.
-          # Revisit after merge page re-architect is done https://gitlab.com/groups/gitlab-org/-/epics/5598
-          # To remove page refresh logic if possible
           # We don't raise on failure because this method is used as a predicate matcher
-          retry_until(max_attempts: 3, reload: true, raise_on_failure: false) do
+          retry_until(max_attempts: 3, raise_on_failure: false) do
             has_element?('merged-status-content', text: /The changes were merged into|Changes merged into/, wait: 20)
           end
         end
