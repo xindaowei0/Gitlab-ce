@@ -3,9 +3,15 @@ require 'spec_helper'
 
 RSpec.describe Ci::AuthJobFinder, feature_category: :continuous_integration do
   let_it_be(:user, reload: true) { create(:user) }
-  let_it_be(:job, reload: true) { create(:ci_build, status: :running, user: user) }
+  let(:job) { create(:ci_build, status: :running, user: user) }
 
   let(:token) { job.token }
+  let(:key) { OpenSSL::PKey::RSA.generate(2048) }
+
+  before do
+    allow(::Ci::JobToken::Jwt::Encode).to receive(:key).and_return(key)
+    allow(::Ci::JobToken::Jwt::Decode).to receive(:key).and_return(key)
+  end
 
   subject(:finder) do
     described_class.new(token: token)
@@ -16,21 +22,36 @@ RSpec.describe Ci::AuthJobFinder, feature_category: :continuous_integration do
 
     it { is_expected.to eq(job) }
 
+    context 'with a database token' do
+      before do
+        stub_feature_flags(jwt_ci_job_token: false)
+      end
+
+      it { is_expected.to eq(job) }
+    end
+
     it 'raises error if the job is not running' do
-      job.success!
+      expect_next_instance_of(::Ci::JobToken::Jwt::Decode, job.token) do |decoded_token|
+        expect(decoded_token).to receive(:job).and_return(job)
+      end
+      expect(job).to receive(:running?).and_return(false)
 
       expect { execute }.to raise_error described_class::NotRunningJobError, 'Job is not running'
     end
 
     it 'raises error if the job is erased' do
-      expect(::Ci::Build).to receive(:find_by_token).with(job.token).and_return(job)
+      expect_next_instance_of(::Ci::JobToken::Jwt::Decode, job.token) do |decoded_token|
+        expect(decoded_token).to receive(:job).and_return(job)
+      end
       expect(job).to receive(:erased?).and_return(true)
 
       expect { execute }.to raise_error described_class::ErasedJobError, 'Job has been erased!'
     end
 
     it 'raises error if the the project is missing' do
-      expect(::Ci::Build).to receive(:find_by_token).with(job.token).and_return(job)
+      expect_next_instance_of(::Ci::JobToken::Jwt::Decode, job.token) do |decoded_token|
+        expect(decoded_token).to receive(:job).and_return(job)
+      end
       expect(job).to receive(:project).and_return(nil)
 
       expect { execute }.to raise_error described_class::DeletedProjectError, 'Project has been deleted!'
@@ -39,7 +60,9 @@ RSpec.describe Ci::AuthJobFinder, feature_category: :continuous_integration do
     it 'raises error if the the project is being removed' do
       project = double(Project)
 
-      expect(::Ci::Build).to receive(:find_by_token).with(job.token).and_return(job)
+      expect_next_instance_of(::Ci::JobToken::Jwt::Decode, job.token) do |decoded_token|
+        expect(decoded_token).to receive(:job).and_return(job)
+      end
       expect(job).to receive(:project).twice.and_return(project)
       expect(project).to receive(:pending_delete?).and_return(true)
 

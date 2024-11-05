@@ -763,7 +763,12 @@ module Ci
     end
 
     def valid_token?(token)
-      self.token && token.present? && ActiveSupport::SecurityUtils.secure_compare(token, self.token)
+      job_token = ::Ci::JobToken::Jwt::Decode.new(token)
+      if job_token.jwt?
+        job_token.job == self
+      else
+        self.token && token.present? && ActiveSupport::SecurityUtils.secure_compare(token, self.token)
+      end
     end
 
     def remove_token!
@@ -1198,6 +1203,13 @@ module Ci
     def to_partial_path
       'jobs/job'
     end
+
+    def token
+      return super unless Feature.enabled?(:jwt_ci_job_token, user)
+
+      ::Ci::JobToken::Jwt::Encode.new(self).jwt
+    end
+    strong_memoize_attr :token
 
     protected
 

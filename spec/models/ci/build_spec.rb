@@ -23,10 +23,13 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
   let_it_be(:build, refind: true) { create(:ci_build, pipeline: pipeline) }
 
+  let(:key) { OpenSSL::PKey::RSA.generate(2048) }
   let(:allow_runner_registration_token) { false }
   let_it_be(:public_project) { create(:project, :public) }
 
   before do
+    allow(::Ci::JobToken::Jwt::Encode).to receive(:key).and_return(key)
+    allow(::Ci::JobToken::Jwt::Decode).to receive(:key).and_return(key)
     stub_application_setting(allow_runner_registration_token: allow_runner_registration_token)
   end
 
@@ -1669,18 +1672,26 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
     end
 
     context 'hide build token' do
-      let_it_be(:build) { FactoryBot.build(:ci_build, pipeline: pipeline) }
+      let(:build) { FactoryBot.build(:ci_build, :running, id: 1, pipeline: pipeline) }
 
-      let(:data) { "new #{build.token} data" }
+      before do
+        stub_feature_flags(jwt_ci_job_token: token == :jwt)
+      end
 
-      it { is_expected.to match(/^new \[MASKED\]x+ data$/) }
+      where(:token) { [:database, :jwt] }
 
-      it 'increments trace mutation metric' do
-        build.hide_secrets(data, metrics)
+      with_them do
+        let(:data) { "new #{build.token} data" }
 
-        expect(metrics)
-          .to have_received(:increment_trace_operation)
-          .with(operation: :mutated)
+        it { is_expected.to match(/^new \[MASKED\]x+ data$/) }
+
+        it 'increments trace mutation metric' do
+          build.hide_secrets(data, metrics)
+
+          expect(metrics)
+            .to have_received(:increment_trace_operation)
+            .with(operation: :mutated)
+        end
       end
     end
 
@@ -2390,7 +2401,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
     context 'when token is set' do
       before do
-        build.ensure_token
+        allow(build).to receive(:token).and_return('jwt')
       end
 
       it { is_expected.to be_a(String) }
@@ -2403,7 +2414,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
     context 'when token is empty' do
       before do
-        build.update_columns(token_encrypted: nil)
+        allow(build).to receive(:token).and_return(nil)
       end
 
       it { is_expected.to be_nil }
@@ -2613,6 +2624,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       before do
         allow(Gitlab::Ci::Jwt).to receive(:for_build).and_return('ci.job.jwt')
         allow(Gitlab::Ci::JwtV2).to receive(:for_build).and_return('ci.job.jwtv2')
+        allow(build).to receive(:jwt).and_return('my-token')
         build.set_token('my-token')
         build.yaml_variables = []
       end
@@ -6101,6 +6113,48 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       end
 
       it { expect(build.tags_ids_relation.pluck(:name)).to match_array(tag_list) }
+    end
+  end
+
+  describe '#token' do
+    subject { build.token }
+
+    let(:jwt) { 'jwt' }
+    let(:database) do
+      TokenAuthenticatableStrategies::EncryptionHelper.decrypt_token(build.token_encrypted)
+    end
+
+    before do
+      allow_next_instance_of(::Ci::JobToken::Jwt::Encode, build) do |encode|
+        allow(encode).to receive(:jwt).and_return(jwt)
+      end
+    end
+
+    it { is_expected.to eq jwt }
+
+    context 'when the `jwt_ci_job_token` feature flag is disabled' do
+      before do
+        stub_feature_flags(jwt_ci_job_token: false)
+      end
+
+      it { is_expected.to eq database }
+    end
+  end
+
+  describe '#valid_token?' do
+    subject { build.valid_token?(token) }
+
+    let_it_be(:build) { create(:ci_build, :running) }
+    let(:token) { build.token }
+
+    it { is_expected.to be(true) }
+
+    context 'when the token is a database token' do
+      before do
+        stub_feature_flags(jwt_ci_job_token: false)
+      end
+
+      it { is_expected.to be(true) }
     end
   end
 end
