@@ -22,7 +22,7 @@ import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import UserAvatarImage from './user_avatar_image.vue';
 
 export default {
-  name: 'UserAvatarLinkNew',
+  name: 'UserAvatarLink',
   components: {
     UserAvatarImage,
     GlAvatarLink,

@@ -42,7 +42,7 @@ const I18N = {
  */
 
 export default {
-  name: 'ListSelector',
+  name: 'ListSelectorIndex',
   i18n: I18N,
   components: {
     GlSearchBoxByType,

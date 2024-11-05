@@ -12,6 +12,7 @@ const noteableTypeText = {
 };
 
 export default {
+  name: 'NoteableWarning',
   components: {
     GlIcon,
     GlLink,

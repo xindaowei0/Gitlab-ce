@@ -8,6 +8,7 @@ import {
 } from '~/visibility_level/constants';
 
 export default {
+  name: 'VisibilityIcon',
   components: {
     GlIcon,
   },

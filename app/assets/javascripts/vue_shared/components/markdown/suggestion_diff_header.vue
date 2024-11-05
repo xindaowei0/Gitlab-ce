@@ -9,6 +9,7 @@ const APPLY_SUGGESTION_ERROR_MESSAGE = __(
 );
 
 export default {
+  name: 'SuggestionDiffHeader',
   components: { GlBadge, GlIcon, GlButton, GlLoadingIcon, ApplySuggestion },
   directives: { GlTooltip: GlTooltipDirective },
   props: {

@@ -16,6 +16,7 @@ const importableTypeText = {
 };
 
 export default {
+  name: 'ImportedBadge',
   components: {
     GlBadge,
   },

@@ -1,5 +1,6 @@
 <script>
 export default {
+  name: 'DomElementListener',
   props: {
     selector: {
       type: String,

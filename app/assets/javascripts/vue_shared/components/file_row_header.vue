@@ -2,6 +2,7 @@
 import { GlTruncate } from '@gitlab/ui';
 
 export default {
+  name: 'FileRowHeader',
   components: {
     GlTruncate,
   },

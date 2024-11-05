@@ -18,6 +18,7 @@ import {
 import GroupListItemPreventDeleteModal from './group_list_item_prevent_delete_modal.vue';
 
 export default {
+  name: 'GroupsListItem',
   i18n: {
     subgroups: __('Subgroups'),
     projects: __('Projects'),

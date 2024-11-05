@@ -20,6 +20,7 @@ function initSourceEditor({ el, ...args }) {
 }
 
 export default {
+  name: 'SourceEditor',
   inheritAttrs: false,
   props: {
     value: {

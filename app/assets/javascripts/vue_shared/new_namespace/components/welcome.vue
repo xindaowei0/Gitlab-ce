@@ -3,6 +3,7 @@
 import Tracking from '~/tracking';
 
 export default {
+  name: 'NewNamespaceWelcome',
   mixins: [Tracking.mixin()],
   props: {
     title: {

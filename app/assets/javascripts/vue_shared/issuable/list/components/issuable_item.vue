@@ -24,6 +24,7 @@ import { STATE_OPEN, STATE_CLOSED, LINKED_CATEGORIES_MAP } from '~/work_items/co
 import { isAssigneesWidget, isLabelsWidget, findLinkedItemsWidget } from '~/work_items/utils';
 
 export default {
+  name: 'IssuableItem',
   components: {
     GlBadge,
     GlLink,

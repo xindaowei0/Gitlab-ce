@@ -22,6 +22,7 @@ function cleanUpLine(content) {
 }
 
 export default {
+  name: 'MarkdownField',
   components: {
     MarkdownHeader,
     MarkdownToolbar,

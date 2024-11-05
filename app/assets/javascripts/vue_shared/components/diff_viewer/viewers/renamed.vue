@@ -18,6 +18,7 @@ import { __ } from '~/locale';
 import { transition } from '../utils';
 
 export default {
+  name: 'VueSharedRenamed',
   STATE_LOADING,
   STATE_ERRORED,
   uiText: {

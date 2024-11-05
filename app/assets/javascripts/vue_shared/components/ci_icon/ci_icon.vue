@@ -18,6 +18,7 @@ import { sprintf, __ } from '~/locale';
  */
 
 export default {
+  name: 'CiIcon',
   components: {
     GlIcon,
   },

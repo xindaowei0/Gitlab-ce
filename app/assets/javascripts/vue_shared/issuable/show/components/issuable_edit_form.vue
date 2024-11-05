@@ -9,6 +9,7 @@ import ZenMode from '~/zen_mode';
 import eventHub from '../event_hub';
 
 export default {
+  name: 'IssuableEditForm',
   components: {
     GlForm,
     GlFormGroup,

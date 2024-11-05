@@ -3,6 +3,7 @@ import { GlButton, GlIcon, GlLoadingIcon, GlLink, GlTooltipDirective } from '@gi
 import { __ } from '~/locale';
 
 export default {
+  name: 'CrudComponent',
   components: {
     GlButton,
     GlIcon,

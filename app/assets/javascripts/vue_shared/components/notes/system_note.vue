@@ -40,10 +40,10 @@ const ICON_COLORS = {
 };
 
 export default {
+  name: 'SystemNote',
   i18n: {
     deleteButtonLabel: __('Remove description history'),
   },
-  name: 'SystemNote',
   components: {
     GlIcon,
     NoteHeader,

@@ -10,6 +10,7 @@ import { stripQuotes } from '~/lib/utils/text_utility';
 import { DEFAULT_MILESTONES } from '../constants';
 
 export default {
+  name: 'MilestoneToken',
   components: {
     BaseToken,
     GlFilteredSearchSuggestion,

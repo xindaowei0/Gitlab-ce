@@ -14,6 +14,7 @@ export const URL_MERGE_PARAMS_STRATEGY = 'merge';
  * note: do not use both prop and updateQuery method.
  */
 export default {
+  name: 'UrlSync',
   props: {
     query: {
       type: Object,

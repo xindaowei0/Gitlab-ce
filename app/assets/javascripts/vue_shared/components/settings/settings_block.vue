@@ -5,6 +5,7 @@ import { uniqueId } from 'lodash';
 import { __ } from '~/locale';
 
 export default {
+  name: 'SettingsBlock',
   components: { GlButton, GlCollapse },
   props: {
     title: {

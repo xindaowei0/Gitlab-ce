@@ -19,6 +19,7 @@ const validateOptionsProp = (options) => {
 // TODO: We're planning to move this component to GitLab UI
 //       https://gitlab.com/gitlab-org/gitlab-ui/-/issues/1787
 export default {
+  name: 'SegmentedControlButtonGroup',
   components: {
     GlButtonGroup,
     GlButton,

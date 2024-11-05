@@ -5,6 +5,7 @@ import { updateText } from '~/lib/utils/text_markdown';
 import EditorModeSwitcher from './editor_mode_switcher.vue';
 
 export default {
+  name: 'MarkdownToolbar',
   components: {
     GlButton,
     GlLoadingIcon,

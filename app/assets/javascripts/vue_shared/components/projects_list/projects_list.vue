@@ -6,6 +6,7 @@ import {
 import ProjectsListItem from './projects_list_item.vue';
 
 export default {
+  name: 'ProjectsList',
   components: { ProjectsListItem },
   props: {
     /**

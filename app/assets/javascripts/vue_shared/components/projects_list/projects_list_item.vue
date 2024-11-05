@@ -38,6 +38,7 @@ const MAX_TOPICS_TO_SHOW = 3;
 const MAX_TOPIC_TITLE_LENGTH = 15;
 
 export default {
+  name: 'ProjectsListItem',
   i18n: {
     stars: __('Stars'),
     forks: __('Forks'),

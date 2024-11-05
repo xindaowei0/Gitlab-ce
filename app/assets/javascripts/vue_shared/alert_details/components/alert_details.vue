@@ -33,6 +33,7 @@ import SystemNote from './system_notes/system_note.vue';
 const containerEl = document.querySelector('.layout-page');
 
 export default {
+  name: 'AlertDetails',
   i18n: {
     errorMsg: s__(
       'AlertManagement|There was an error displaying the alert. Please refresh the page to try again.',

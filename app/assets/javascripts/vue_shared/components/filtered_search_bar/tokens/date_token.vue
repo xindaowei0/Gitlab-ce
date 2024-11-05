@@ -3,6 +3,7 @@ import { GlDatepicker, GlFilteredSearchToken } from '@gitlab/ui';
 import { toISODateFormat } from '~/lib/utils/datetime_utility';
 
 export default {
+  name: 'DateToken',
   components: {
     GlDatepicker,
     GlFilteredSearchToken,

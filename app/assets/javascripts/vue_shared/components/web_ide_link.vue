@@ -24,7 +24,7 @@ export const i18n = {
 const TRACKING_ACTION_NAME = 'click_consolidated_edit';
 
 export default {
-  name: 'CEWebIdeLink',
+  name: 'WebIdeLink',
   components: {
     GlDisclosureDropdown,
     GlDisclosureDropdownGroup,

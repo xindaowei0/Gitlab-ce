@@ -4,6 +4,7 @@ import { PAGE_CONFIG } from '../../constants';
 import AlertStatus from '../alert_status.vue';
 
 export default {
+  name: 'SidebarStatus',
   components: {
     GlIcon,
     GlButton,

@@ -7,6 +7,7 @@ import { __ } from '~/locale';
 import SuggestionDiff from './suggestion_diff.vue';
 
 export default {
+  name: 'MarkdownSuggestions',
   directives: {
     SafeHtml,
   },

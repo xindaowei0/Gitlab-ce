@@ -6,6 +6,7 @@ import { __ } from '~/locale';
 import { BV_HIDE_TOOLTIP } from '~/lib/utils/constants';
 
 export default {
+  name: 'ModalCopyButton',
   components: {
     GlButton,
   },

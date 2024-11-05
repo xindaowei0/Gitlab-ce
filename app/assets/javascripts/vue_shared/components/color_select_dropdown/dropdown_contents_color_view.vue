@@ -4,6 +4,7 @@ import ColorItem from './color_item.vue';
 import { ISSUABLE_COLORS } from './constants';
 
 export default {
+  name: 'DropdownContentsColorView',
   components: {
     GlDropdownForm,
     GlDropdownItem,

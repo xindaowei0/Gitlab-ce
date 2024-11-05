@@ -20,6 +20,7 @@ import IssuableGrid from './issuable_grid.vue';
 const VueDraggable = () => import('vuedraggable');
 
 export default {
+  name: 'IssuableListRoot',
   vueDraggableAttributes: {
     animation: 200,
     forceFallback: true,
