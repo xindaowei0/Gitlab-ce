@@ -5762,6 +5762,9 @@ msgstr ""
 msgid "Allows projects to track errors using an Opstrace integration."
 msgstr ""
 
+msgid "Almost there"
+msgstr ""
+
 msgid "Almost there..."
 msgstr ""
 
@@ -5841,9 +5844,6 @@ msgid "An error has occurred"
 msgstr ""
 
 msgid "An error in reporting in which a test result incorrectly indicates the presence of a vulnerability in a system when the vulnerability is not present."
-msgstr ""
-
-msgid "An error occured fetching failed jobs count"
 msgstr ""
 
 msgid "An error occurred creating the new branch."
@@ -6746,9 +6746,6 @@ msgid "Application was successfully destroyed."
 msgstr ""
 
 msgid "Application was successfully updated."
-msgstr ""
-
-msgid "Application: %{application_name}"
 msgstr ""
 
 msgid "Application: %{name}"
@@ -8708,6 +8705,9 @@ msgstr ""
 msgid "BillingPlans|Introducing GitLab Duo Enterprise"
 msgstr ""
 
+msgid "BillingPlans|Learn more about each plan by reading our %{faq_link}, or start a free 30-day trial of GitLab.com Ultimate."
+msgstr ""
+
 msgid "BillingPlans|Learn more about each plan by visiting our %{pricing_page_link}."
 msgstr ""
 
@@ -8753,6 +8753,9 @@ msgstr ""
 msgid "BillingPlans|Priority support"
 msgstr ""
 
+msgid "BillingPlans|Ready to explore the value of paid features today?"
+msgstr ""
+
 msgid "BillingPlans|Recommended"
 msgstr ""
 
@@ -8769,6 +8772,12 @@ msgid "BillingPlans|Start a free GitLab Duo Enterprise Trial"
 msgstr ""
 
 msgid "BillingPlans|Start a free GitLab Duo Pro trial"
+msgstr ""
+
+msgid "BillingPlans|Start a free Ultimate trial"
+msgstr ""
+
+msgid "BillingPlans|Start a free Ultimate trial. No credit card required."
 msgstr ""
 
 msgid "BillingPlans|Start an Ultimate trial with GitLab Duo Enterprise to try the complete set of features from GitLab. GitLab Duo Enterprise gives you access to the full product offering from GitLab, including AI-powered features."
@@ -8847,6 +8856,9 @@ msgid "BillingPlans|Your current plan"
 msgstr ""
 
 msgid "BillingPlans|billed annually at %{price_per_year}"
+msgstr ""
+
+msgid "BillingPlans|frequently asked questions"
 msgstr ""
 
 msgid "BillingPlans|group"
@@ -17151,9 +17163,6 @@ msgstr ""
 msgid "DAST profiles"
 msgstr ""
 
-msgid "DEPRECATED: This parameter has no effect because SSL verification is always enabled."
-msgstr ""
-
 msgid "DNS"
 msgstr ""
 
@@ -21212,6 +21221,9 @@ msgstr ""
 msgid "Enabled OAuth authentication sources"
 msgstr ""
 
+msgid "Enables a free GitLab Ultimate trial when you create a new project."
+msgstr ""
+
 msgid "Enables a free Ultimate + GitLab Duo Enterprise trial when you create a new project."
 msgstr ""
 
@@ -23960,6 +23972,9 @@ msgstr ""
 msgid "Frameworks"
 msgstr ""
 
+msgid "Free Trial of GitLab.com Ultimate"
+msgstr ""
+
 msgid "Free Ultimate Trial with GitLab Duo Enterprise"
 msgstr ""
 
@@ -23992,7 +24007,7 @@ msgstr ""
 msgid "FreeUserCap|Start a trial:"
 msgstr ""
 
-msgid "FreeUserCap|To remove the %{link_start}read-only%{link_end} state and regain write access, you can reduce the number of users in your top-level group to %{free_user_limit} users or less. You can also %{upgrade_start}upgrade%{upgrade_end} to a paid tier, which do not have user limits. If you need additional time, you can %{trial_start}start a free 60-day trial%{trial_end} which includes unlimited users."
+msgid "FreeUserCap|To remove the %{link_start}read-only%{link_end} state and regain write access, you can reduce the number of users in your top-level group to %{free_user_limit} users or less. You can also %{upgrade_start}upgrade%{upgrade_end} to a paid tier, which do not have user limits. If you need additional time, you can %{trial_start}start a free 30-day trial%{trial_end} which includes unlimited users."
 msgstr ""
 
 msgid "FreeUserCap|Upgrade:"
@@ -28552,13 +28567,25 @@ msgstr ""
 msgid "In use"
 msgstr ""
 
+msgid "InProductMarketing|%{upper_start}Free 30-day trial%{upper_end} %{lower_start}GitLab Ultimate%{lower_end}"
+msgstr ""
+
 msgid "InProductMarketing|%{upper_start}Free 60-day trial%{upper_end} %{lower_start}GitLab Ultimate & GitLab Duo Enterprise%{lower_end} %{last_start}Sign up for a free trial of the most comprehensive AI-powered DevSecOps Platform%{last_end}"
+msgstr ""
+
+msgid "InProductMarketing|Accelerate your digital transformation"
 msgstr ""
 
 msgid "InProductMarketing|Boost efficiency and collaboration"
 msgstr ""
 
+msgid "InProductMarketing|Build in security"
+msgstr ""
+
 msgid "InProductMarketing|Built-in security"
+msgstr ""
+
+msgid "InProductMarketing|Deliver software faster"
 msgstr ""
 
 msgid "InProductMarketing|End-to-end security and compliance"
@@ -28571,6 +28598,9 @@ msgid "InProductMarketing|Free guest users"
 msgstr ""
 
 msgid "InProductMarketing|GitLab Duo Enterprise: AI across the software development lifecycle"
+msgstr ""
+
+msgid "InProductMarketing|Improve collaboration and visibility"
 msgstr ""
 
 msgid "InProductMarketing|Invite unlimited colleagues"
@@ -28589,6 +28619,9 @@ msgid "InProductMarketing|Ship secure software faster"
 msgstr ""
 
 msgid "InProductMarketing|Start a Self-Managed trial"
+msgstr ""
+
+msgid "InProductMarketing|Start your 30-day free trial"
 msgstr ""
 
 msgid "InProductMarketing|Start your 60-day free trial"
@@ -30827,9 +30860,6 @@ msgstr ""
 msgid "JiraService|If you access Jira issues in GitLab, you might want to %{link_start}disable GitLab issues%{link_end}."
 msgstr ""
 
-msgid "JiraService|Jira"
-msgstr ""
-
 msgid "JiraService|Jira API URL"
 msgstr ""
 
@@ -32158,7 +32188,7 @@ msgstr ""
 msgid "LearnGitLab|Try GitLab Ultimate for free"
 msgstr ""
 
-msgid "LearnGitLab|Try all GitLab features for 60 days, no credit card required."
+msgid "LearnGitLab|Try all GitLab features for 30 days, no credit card required."
 msgstr ""
 
 msgid "LearnGitLab|Use GitLab to deploy your application, monitor its health, and keep it secure:"
@@ -34854,10 +34884,10 @@ msgstr ""
 msgid "MlModelRegistry|Create model version"
 msgstr ""
 
-msgid "MlModelRegistry|Create model, version & import artifacts"
+msgid "MlModelRegistry|Create model version & import artifacts"
 msgstr ""
 
-msgid "MlModelRegistry|Create new version"
+msgid "MlModelRegistry|Create model, version & import artifacts"
 msgstr ""
 
 msgid "MlModelRegistry|Create using MLflow"
@@ -34918,6 +34948,9 @@ msgid "MlModelRegistry|Enter a semantic version"
 msgstr ""
 
 msgid "MlModelRegistry|Enter a semantic version."
+msgstr ""
+
+msgid "MlModelRegistry|Enter a semantic version. Latest version is %{latestVersion}"
 msgstr ""
 
 msgid "MlModelRegistry|Enter a subfolder name to organize your artifacts."
@@ -35010,16 +35043,7 @@ msgstr ""
 msgid "MlModelRegistry|Model version %{versionName} deleted successfully"
 msgstr ""
 
-msgid "MlModelRegistry|Models have different versions. You can deploy and test versions. Complete the following fields to create a new version of the model."
-msgstr ""
-
-msgid "MlModelRegistry|Must be a semantic version."
-msgstr ""
-
 msgid "MlModelRegistry|Must be a semantic version. Example: 1.0.0"
-msgstr ""
-
-msgid "MlModelRegistry|Must be a semantic version. Latest version is %{latestVersion}"
 msgstr ""
 
 msgid "MlModelRegistry|Must be a semantic version. Leave blank to skip version creation."
@@ -35029,9 +35053,6 @@ msgid "MlModelRegistry|Must be unique. May not contain spaces."
 msgstr ""
 
 msgid "MlModelRegistry|New model"
-msgstr ""
-
-msgid "MlModelRegistry|New version"
 msgstr ""
 
 msgid "MlModelRegistry|No description available. To add a description, click \"Edit model version\" above."
@@ -35104,9 +35125,6 @@ msgid "MlModelRegistry|User canceled upload."
 msgstr ""
 
 msgid "MlModelRegistry|Using the MLflow client"
-msgstr ""
-
-msgid "MlModelRegistry|Version"
 msgstr ""
 
 msgid "MlModelRegistry|Version card"
@@ -38359,9 +38377,6 @@ msgstr ""
 msgid "Organization|An error occurred loading user organizations. Please refresh the page to try again."
 msgstr ""
 
-msgid "Organization|An error occurred updating the organization role. Please try again."
-msgstr ""
-
 msgid "Organization|An error occurred updating your organization. Please try again."
 msgstr ""
 
@@ -38459,9 +38474,6 @@ msgid "Organization|Organization overview"
 msgstr ""
 
 msgid "Organization|Organization role"
-msgstr ""
-
-msgid "Organization|Organization role was updated successfully."
 msgstr ""
 
 msgid "Organization|Organization settings"
@@ -39987,9 +39999,6 @@ msgstr ""
 msgid "Pipeline URL"
 msgstr ""
 
-msgid "Pipeline URL (for example, `https://buildkite.com/example/pipeline`)."
-msgstr ""
-
 msgid "Pipeline creation rate limits"
 msgstr ""
 
@@ -40500,9 +40509,6 @@ msgstr ""
 msgid "Pipelines|%{counterLabel} more downstream pipelines"
 msgstr ""
 
-msgid "Pipelines|Access GitLab University"
-msgstr ""
-
 msgid "Pipelines|Active"
 msgstr ""
 
@@ -40554,19 +40560,10 @@ msgstr ""
 msgid "Pipelines|Description"
 msgstr ""
 
-msgid "Pipelines|Easy configuration with CI/CD Catalog"
-msgstr ""
-
 msgid "Pipelines|Edit"
 msgstr ""
 
 msgid "Pipelines|Editor"
-msgstr ""
-
-msgid "Pipelines|Explore CI components in the CI/CD Catalog to see if they suit your requirements."
-msgstr ""
-
-msgid "Pipelines|Explore CI/CD Catalog"
 msgstr ""
 
 msgid "Pipelines|Failed to update. Please reload page to update the list of artifacts."
@@ -40581,7 +40578,7 @@ msgstr ""
 msgid "Pipelines|Full configuration is view only"
 msgstr ""
 
-msgid "Pipelines|Get familiar with GitLab CI syntax by setting up a simple pipeline running a  \"Hello world\" script to see how it runs, explore how CI/CD works."
+msgid "Pipelines|Get familiar with GitLab CI syntax by  setting up a simple pipeline running a  \"Hello world\" script to see how it runs, explore how CI/CD works."
 msgstr ""
 
 msgid "Pipelines|Get started with GitLab CI/CD"
@@ -40603,12 +40600,6 @@ msgid "Pipelines|It is recommended the code is reviewed thoroughly before runnin
 msgstr ""
 
 msgid "Pipelines|Last Used"
-msgstr ""
-
-msgid "Pipelines|Learn CI/CD with GitLab University"
-msgstr ""
-
-msgid "Pipelines|Learn how to set up and use GitLab CI/CD with guided tutorials, videos, and best practices."
 msgstr ""
 
 msgid "Pipelines|Learn the basics of pipelines and .yml files"
@@ -40773,7 +40764,7 @@ msgstr ""
 msgid "Pipelines|Update Trigger"
 msgstr ""
 
-msgid "Pipelines|Use CI/CD pipelines to automatically build, test, and deploy your code."
+msgid "Pipelines|Use a sample %{codeStart}.gitlab-ci.yml%{codeEnd} template file to explore how CI/CD works."
 msgstr ""
 
 msgid "Pipelines|Use a template based on your project's language or framework to get started with GitLab CI/CD."
@@ -43123,6 +43114,9 @@ msgid "ProjectService|TeamCity server URL"
 msgstr ""
 
 msgid "ProjectService|The build configuration ID of the TeamCity project."
+msgstr ""
+
+msgid "ProjectService|The token you get after you create a Buildkite pipeline with a GitLab repository."
 msgstr ""
 
 msgid "ProjectService|To configure this integration, you should:"
@@ -48451,9 +48445,6 @@ msgstr ""
 msgid "ScanResultPolicy|Prevent branch modification"
 msgstr ""
 
-msgid "ScanResultPolicy|Prevent group branch modification"
-msgstr ""
-
 msgid "ScanResultPolicy|Prevent pushing and force pushing"
 msgstr ""
 
@@ -49931,7 +49922,7 @@ msgstr ""
 msgid "SecurityOrchestration|Only owners can update Security Policy Project"
 msgstr ""
 
-msgid "SecurityOrchestration|Override the following project settings:"
+msgid "SecurityOrchestration|Override the following project settings"
 msgstr ""
 
 msgid "SecurityOrchestration|Pipeline execution"
@@ -50391,9 +50382,6 @@ msgid "SecurityOrchestration|except groups"
 msgstr ""
 
 msgid "SecurityOrchestration|except projects"
-msgstr ""
-
-msgid "SecurityOrchestration|exceptions: %{exceptions}"
 msgstr ""
 
 msgid "SecurityOrchestration|group level branch input"
@@ -53202,6 +53190,9 @@ msgid "Start thread"
 msgstr ""
 
 msgid "Start time"
+msgstr ""
+
+msgid "Start your Free Ultimate Trial"
 msgstr ""
 
 msgid "Start your Free Ultimate and GitLab Duo Enterprise Trial"
@@ -56721,7 +56712,7 @@ msgstr ""
 msgid "TierBadgePopover|This project uses the %{tier} GitLab tier. %{copyEnd}"
 msgstr ""
 
-msgid "TierBadgePopover|Want to enhance team productivity and access advanced features like Merge Approvals, Push rules, Epics, Code Review Analytics, and Container Scanning? Try all GitLab has to offer for free for 60 days. No credit card required."
+msgid "TierBadgePopover|Want to enhance team productivity and access advanced features like Merge Approvals, Push rules, Epics, Code Review Analytics, and Container Scanning? Try all GitLab has to offer for free for 30 days. No credit card required."
 msgstr ""
 
 msgid "TierBadge|Free"
@@ -57226,8 +57217,8 @@ msgstr ""
 msgid "To get started, use the link below to confirm your account."
 msgstr ""
 
-msgid "To invite more users, you can reduce the number of users in your top-level group to %{free_limit} user or less. You can also upgrade to a paid tier which do not have user limits. If you need additional time, you can start a free 60-day trial which includes unlimited users."
-msgid_plural "To invite more users, you can reduce the number of users in your top-level group to %{free_limit} users or less. You can also upgrade to a paid tier which do not have user limits. If you need additional time, you can start a free 60-day trial which includes unlimited users."
+msgid "To invite more users, you can reduce the number of users in your top-level group to %{free_limit} user or less. You can also upgrade to a paid tier which do not have user limits. If you need additional time, you can start a free 30-day trial which includes unlimited users."
+msgid_plural "To invite more users, you can reduce the number of users in your top-level group to %{free_limit} users or less. You can also upgrade to a paid tier which do not have user limits. If you need additional time, you can start a free 30-day trial which includes unlimited users."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -57273,7 +57264,7 @@ msgstr ""
 msgid "To remove the %{link_start}read-only%{link_end} state and regain write access, ask your top-level group owner(s) to reduce the number of users in your top-level group to %{free_limit} users or less, or to upgrade to a paid tier which do not have user limits."
 msgstr ""
 
-msgid "To remove the %{link_start}read-only%{link_end} state and regain write access, you can reduce the number of users in your top-level group to %{free_limit} users or less. You can also upgrade to a paid tier, which do not have user limits. If you need additional time, you can start a free 60-day trial which includes unlimited users."
+msgid "To remove the %{link_start}read-only%{link_end} state and regain write access, you can reduce the number of users in your top-level group to %{free_limit} users or less. You can also upgrade to a paid tier, which do not have user limits. If you need additional time, you can start a free 30-day trial which includes unlimited users."
 msgstr ""
 
 msgid "To resolve the problem, refine your search criteria. Select a group or project or use double quotes for multiple keywords (for example, %{code_open}\"your search\"%{code_close})."
@@ -57686,9 +57677,6 @@ msgid "Token name"
 msgstr ""
 
 msgid "Token valid until revoked"
-msgstr ""
-
-msgid "Token you get after you create a Buildkite pipeline with a GitLab repository."
 msgstr ""
 
 msgid "TokenRevocation|This personal access token has been automatically revoked on detection. Consider investigating and rotating before marking this vulnerability as resolved."
@@ -58257,7 +58245,13 @@ msgstr ""
 msgid "Trials|Create a new group and start your trial of Ultimate with GitLab Duo Enterprise."
 msgstr ""
 
+msgid "Trials|Create a new group to start your GitLab Ultimate trial."
+msgstr ""
+
 msgid "Trials|You can apply your trial of Ultimate with GitLab Duo Enterprise to a group."
+msgstr ""
+
+msgid "Trials|You can apply your trial to a new group or an existing group."
 msgstr ""
 
 msgid "Trial|Activate my trial"
@@ -58293,6 +58287,9 @@ msgstr ""
 msgid "Trial|Select state or province"
 msgstr ""
 
+msgid "Trial|Start free GitLab Ultimate trial"
+msgstr ""
+
 msgid "Trial|Start free Ultimate + GitLab Duo Enterprise trial"
 msgstr ""
 
@@ -58300,6 +58297,12 @@ msgid "Trial|State or province"
 msgstr ""
 
 msgid "Trial|To activate your trial, we need additional details from you."
+msgstr ""
+
+msgid "Trial|You don't need a credit card to start a trial. After the 30-day trial period, your account automatically becomes a GitLab Free account. You can use your GitLab Free account forever, or upgrade to a paid tier."
+msgstr ""
+
+msgid "Trial|Your GitLab Ultimate trial lasts for 30 days, but you can keep your free GitLab account forever. We just need some additional information to activate your trial."
 msgstr ""
 
 msgid "Trial|Your combined Ultimate and GitLab Duo Enterprise trial lasts for 60 days. We just need some additional information to activate it."
@@ -58375,6 +58378,9 @@ msgid "Try again"
 msgstr ""
 
 msgid "Try again?"
+msgstr ""
+
+msgid "Try all GitLab has to offer for 30 days. No credit card required."
 msgstr ""
 
 msgid "Try grouping with different labels"
@@ -59836,9 +59842,6 @@ msgstr ""
 msgid "UserList|created %{timeago}"
 msgstr ""
 
-msgid "UserMapping|%{count} placeholders were kept as placeholders."
-msgstr ""
-
 msgid "UserMapping|%{reassign_to_name} (%{reassign_to_username}) has declined your request to reassign contributions of %{source_name} (%{source_username}) on %{source_hostname} to them on %{destination_group}. To reassign these contributions to another user, visit the Members page of %{destination_group}."
 msgstr ""
 
@@ -59866,9 +59869,6 @@ msgstr ""
 msgid "UserMapping|Drop your file here or %{linkStart}click to upload%{linkEnd}."
 msgstr ""
 
-msgid "UserMapping|If you keep all remaining placeholders, you cannot reassign their contributions to users in the future. Ensure all required reassignments are completed before choosing to keep remaining placeholders."
-msgstr ""
-
 msgid "UserMapping|Import details:"
 msgstr ""
 
@@ -59876,12 +59876,6 @@ msgid "UserMapping|Imported from: %{source_hostname}"
 msgstr ""
 
 msgid "UserMapping|Imported to: %{destination_group}"
-msgstr ""
-
-msgid "UserMapping|Keep all as placeholder"
-msgstr ""
-
-msgid "UserMapping|Keep all as placeholders?"
 msgstr ""
 
 msgid "UserMapping|Kept as placeholder"
@@ -60020,9 +60014,6 @@ msgid "UserMapping|There was a problem cancelling placeholder user reassignment.
 msgstr ""
 
 msgid "UserMapping|There was a problem fetching placeholder users."
-msgstr ""
-
-msgid "UserMapping|There was a problem keeping all placeholder users."
 msgstr ""
 
 msgid "UserMapping|There was a problem reassigning placeholder user."
@@ -63844,6 +63835,12 @@ msgstr ""
 msgid "You must be authenticated to access this path."
 msgstr ""
 
+msgid "You must be logged in to search"
+msgstr ""
+
+msgid "You must be logged in to search across all of GitLab"
+msgstr ""
+
 msgid "You must confirm your email within %{cut_off_days} days of signing up. If you do not confirm your email in this timeframe, your account will be deleted and you will need to sign up for GitLab again."
 msgstr ""
 
@@ -64273,9 +64270,6 @@ msgid "Your free group is now limited to %d member"
 msgid_plural "Your free group is now limited to %d members"
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "Your instance has %{remaining_user_count} users remaining of the %{total_user_count} in your subscription. When there are no more seats, users cannot be invited or added to the instance."
-msgstr ""
 
 msgid "Your instance has %{remaining_user_count} users remaining of the %{total_user_count} included in your subscription. You can add more users than the number included in your license, and we will include the overage in your next bill."
 msgstr ""

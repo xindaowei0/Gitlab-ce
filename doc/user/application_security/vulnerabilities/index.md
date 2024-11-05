@@ -295,26 +295,6 @@ A vulnerability's status can be:
   vulnerability is reintroduced and detected again, its record is reinstated and its status set to
   detected.
 
-A vulnerability typically goes through the following lifecycle:
-
-```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
-stateDiagram
-    accTitle: Vulnerability lifecycle
-    accDescr: Typical lifecycle of a vulnerability
-
-    direction LR
-    Needs_triage: Needs triage
-
-    [*] --> Needs_triage
-    Needs_triage --> Confirmed
-    Needs_triage --> Dismissed
-    Dismissed --> [*]
-    Confirmed --> Resolved
-    Resolved --> Needs_triage: If reintroduced and detected again
-    Resolved --> [*]
-```
-
 ## Vulnerability dismissal reasons
 
 > - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/4942) in GitLab 15.11 [with a flag](../../../administration/feature_flags.md) named `dismissal_reason`.
@@ -382,7 +362,7 @@ Adding a link helps track the issue that resolves or mitigates a vulnerability.
 
 Prerequisites:
 
-- [Jira issues integration](../../../integration/jira/configure.md) must not be enabled.
+- [Jira issue integration](../../../integration/jira/configure.md) must not be enabled.
 
 To link a vulnerability to existing GitLab issues:
 
@@ -411,7 +391,7 @@ Be aware of the following conditions between a vulnerability and a linked GitLab
 
 Prerequisites:
 
-- Ensure the Jira issues integration is [configured](../../../integration/jira/configure.md#configure-the-integration)
+- Ensure the Jira issue integration is [configured](../../../integration/jira/configure.md#configure-the-integration)
   and the **Create Jira issues for vulnerabilities** checkbox is selected.
 
 To link a vulnerability to existing Jira issues, add the following line to the Jira issue's description:
