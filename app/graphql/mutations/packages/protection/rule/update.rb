@@ -7,7 +7,8 @@ module Mutations
         class Update < ::Mutations::BaseMutation
           graphql_name 'UpdatePackagesProtectionRule'
           description 'Updates a package protection rule to restrict access to project packages. ' \
-            'You can prevent users without certain permissions from altering packages.'
+                      'You can prevent users without certain permissions from altering packages. ' \
+                      'Available only when feature flag `packages_protected_packages` is enabled.'
 
           authorize :admin_package
 
@@ -23,7 +24,7 @@ module Mutations
             alpha: { milestone: '16.6' },
             description:
             'Package name protected by the protection rule. For example, `@my-scope/my-package-*`. ' \
-              'Wildcard character `*` allowed.'
+            'Wildcard character `*` allowed.'
 
           argument :package_type,
             Types::Packages::Protection::RulePackageTypeEnum,
@@ -47,6 +48,10 @@ module Mutations
 
           def resolve(id:, **kwargs)
             package_protection_rule = authorized_find!(id: id)
+
+            if Feature.disabled?(:packages_protected_packages, package_protection_rule.project)
+              raise_resource_not_available_error!("'packages_protected_packages' feature flag is disabled")
+            end
 
             response = ::Packages::Protection::UpdateRuleService.new(package_protection_rule,
               current_user: current_user, params: kwargs).execute

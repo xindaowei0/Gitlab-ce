@@ -3,6 +3,7 @@
 require 'spec_helper'
 
 RSpec.describe 'Work items list filters', :js, feature_category: :team_planning do
+  include WorkItemFeedbackHelpers
   include FilteredSearchHelpers
 
   let_it_be(:user1) { create(:user) }
@@ -50,9 +51,7 @@ RSpec.describe 'Work items list filters', :js, feature_category: :team_planning 
       sign_in(user1)
       visit group_work_items_path(group)
 
-      within_testid('work-item-feedback-popover') do
-        find_by_testid('close-button').click
-      end
+      close_work_item_feedback_popover_if_present
     end
 
     describe 'assignee' do
@@ -235,14 +234,14 @@ RSpec.describe 'Work items list filters', :js, feature_category: :team_planning 
 
     describe 'my-reaction' do
       it 'filters', :aggregate_failures do
-        select_tokens 'My-Reaction', '=', AwardEmoji::THUMBS_UP, submit: true
+        select_tokens 'My-Reaction', '=', 'thumbsup', submit: true
 
         expect(page).to have_css('.issue', count: 1)
         expect(page).to have_link(issue.title)
 
         click_button 'Clear'
 
-        select_tokens 'My-Reaction', '!=', AwardEmoji::THUMBS_UP, submit: true
+        select_tokens 'My-Reaction', '!=', 'thumbsup', submit: true
 
         expect(page).to have_css('.issue', count: 2)
         expect(page).to have_link(incident.title)

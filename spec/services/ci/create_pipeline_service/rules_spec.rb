@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 require 'spec_helper'
 
-RSpec.describe Ci::CreatePipelineService, feature_category: :pipeline_composition do
+RSpec.describe Ci::CreatePipelineService, :ci_config_feature_flag_correctness, feature_category: :pipeline_composition do
   include Ci::PipelineMessageHelpers
 
   let(:project)     { create(:project, :repository) }
@@ -295,8 +295,8 @@ RSpec.describe Ci::CreatePipelineService, feature_category: :pipeline_compositio
       end
 
       it 'removes exit_codes if allow_failure is specified' do
-        expect(find_job('job-1').options[:allow_failure_criteria]).to be_nil
-        expect(find_job('job-2').options[:allow_failure_criteria]).to be_nil
+        expect(find_job('job-1').options.dig(:allow_failure_criteria)).to be_nil
+        expect(find_job('job-2').options.dig(:allow_failure_criteria)).to be_nil
         expect(find_job('job-3').options.dig(:allow_failure_criteria, :exit_codes)).to eq([42])
       end
     end

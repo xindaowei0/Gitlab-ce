@@ -1,13 +1,12 @@
 <script>
 import { GlLink } from '@gitlab/ui';
-import { INSTRUMENT_TODO_ITEM_FOLLOW, TODO_STATE_DONE, TODO_STATE_PENDING } from '../constants';
+import { TODO_STATE_DONE, TODO_STATE_PENDING } from '../constants';
 import TodoItemTitle from './todo_item_title.vue';
 import TodoItemBody from './todo_item_body.vue';
 import TodoItemTimestamp from './todo_item_timestamp.vue';
 import TodoItemActions from './todo_item_actions.vue';
 
 export default {
-  TRACK_ACTION: INSTRUMENT_TODO_ITEM_FOLLOW,
   components: {
     GlLink,
     TodoItemTitle,
@@ -43,22 +42,20 @@ export default {
     fadeTodo() {
       return this.fadeDoneTodo && this.isDone;
     },
-    trackingLabel() {
-      return this.todo.targetType ?? 'UNKNOWN';
-    },
   },
 };
 </script>
 
 <template>
   <li
-    class="gl-border-t gl-border-b gl-relative -gl-mt-px gl-block gl-px-5 gl-py-3 hover:gl-z-1 hover:gl-cursor-pointer hover:gl-border-blue-200 hover:gl-bg-blue-50"
-    :class="{ 'gl-border-gray-50 gl-bg-gray-10': fadeTodo }"
+    class="todo gl-border-t gl-border-b gl-relative -gl-mt-px gl-block gl-px-5 gl-py-3 hover:gl-z-1 hover:gl-cursor-pointer hover:gl-border-blue-200 hover:gl-bg-blue-50"
+    :class="{
+      'todo-pending': isPending,
+      'todo-done gl-border-gray-50 gl-bg-gray-10': fadeTodo,
+    }"
   >
     <gl-link
       :href="targetUrl"
-      :data-track-label="trackingLabel"
-      :data-track-action="$options.TRACK_ACTION"
       class="gl-flex gl-flex-wrap gl-gap-x-2 !gl-text-gray-900 !gl-no-underline !gl-outline-none sm:gl-flex-nowrap sm:gl-items-center"
     >
       <div

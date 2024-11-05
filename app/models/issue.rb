@@ -24,6 +24,7 @@ class Issue < ApplicationRecord
   include FromUnion
   include EachBatch
   include PgFullTextSearchable
+  include IgnorableColumns
   include Gitlab::DueAtFilterable
 
   extend ::Gitlab::Utils::Override
@@ -59,18 +60,6 @@ class Issue < ApplicationRecord
   # prevent caching this column by rails, as we want to easily remove it after the backfilling
   ignore_column :tmp_epic_id, remove_with: '16.11', remove_after: '2024-03-31'
 
-  # Interim columns to convert integer IDs to bigint
-  ignore_column :author_id_convert_to_bigint, remove_with: '17.8', remove_after: '2024-12-13'
-  ignore_column :closed_by_id_convert_to_bigint, remove_with: '17.8', remove_after: '2024-12-13'
-  ignore_column :duplicated_to_id_convert_to_bigint, remove_with: '17.8', remove_after: '2024-12-13'
-  ignore_column :id_convert_to_bigint, remove_with: '17.8', remove_after: '2024-12-13'
-  ignore_column :last_edited_by_id_convert_to_bigint, remove_with: '17.8', remove_after: '2024-12-13'
-  ignore_column :milestone_id_convert_to_bigint, remove_with: '17.8', remove_after: '2024-12-13'
-  ignore_column :moved_to_id_convert_to_bigint, remove_with: '17.8', remove_after: '2024-12-13'
-  ignore_column :project_id_convert_to_bigint, remove_with: '17.8', remove_after: '2024-12-13'
-  ignore_column :promoted_to_epic_id_convert_to_bigint, remove_with: '17.8', remove_after: '2024-12-13'
-  ignore_column :updated_by_id_convert_to_bigint, remove_with: '17.8', remove_after: '2024-12-13'
-
   belongs_to :project
   belongs_to :namespace, inverse_of: :issues
 
@@ -103,9 +92,6 @@ class Issue < ApplicationRecord
       ordered.first
     end
   end
-  has_many :assignees_by_name_and_id, -> { ordered_by_name_asc_id_desc },
-    class_name: "User", through: :issue_assignees,
-    source: :assignee
 
   has_one :search_data, class_name: 'Issues::SearchData'
   has_one :issuable_severity
@@ -533,12 +519,13 @@ class Issue < ApplicationRecord
     self.duplicated_to_id = nil
   end
 
-  def can_move?(user, to_namespace = nil)
-    if to_namespace
-      return false unless user.can?(:admin_issue, to_namespace)
+  def can_move?(user, to_project = nil)
+    if to_project
+      return false unless user.can?(:admin_issue, to_project)
     end
 
-    !moved? && persisted? && user.can?(:admin_issue, self)
+    !moved? && persisted? &&
+      user.can?(:admin_issue, self.project)
   end
   alias_method :can_clone?, :can_move?
 
