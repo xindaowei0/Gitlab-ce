@@ -12,31 +12,6 @@ RSpec.describe ResourceEvents::ChangeLabelsService, feature_category: :team_plan
   let(:resource) { issue }
 
   describe '#execute' do
-    shared_examples 'creating timeline events' do
-      context 'when resource is not an incident' do
-        let(:resource) { issue }
-
-        it 'does not call create timeline events service' do
-          expect(IncidentManagement::TimelineEvents::CreateService).not_to receive(:change_labels)
-
-          change_labels
-        end
-      end
-
-      context 'when resource is an incident' do
-        let(:resource) { incident }
-
-        it 'calls create timeline events service with correct attributes' do
-          expect(IncidentManagement::TimelineEvents::CreateService)
-            .to receive(:change_labels)
-            .with(resource, author, added_labels: added, removed_labels: removed)
-            .and_call_original
-
-          change_labels
-        end
-      end
-    end
-
     subject(:change_labels) do
       described_class.new(resource, author).execute(added_labels: added, removed_labels: removed)
     end
@@ -64,8 +39,6 @@ RSpec.describe ResourceEvents::ChangeLabelsService, feature_category: :team_plan
 
         expect_label_event(resource.resource_label_events.first, labels[0], 'add')
       end
-
-      it_behaves_like 'creating timeline events'
     end
 
     context 'when removing a label' do
@@ -77,15 +50,11 @@ RSpec.describe ResourceEvents::ChangeLabelsService, feature_category: :team_plan
 
         expect_label_event(resource.resource_label_events.first, labels[1], 'remove')
       end
-
-      it_behaves_like 'creating timeline events'
     end
 
     context 'when both adding and removing labels' do
       let(:added)   { [labels[0]] }
       let(:removed) { [labels[1]] }
-
-      it_behaves_like 'creating timeline events'
 
       it 'creates all label events in a single query' do
         expect(ApplicationRecord).to receive(:legacy_bulk_insert).once.and_call_original

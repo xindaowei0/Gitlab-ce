@@ -30,7 +30,6 @@ module ResourceEvents
         events.first.trigger_note_subscription_create(events: events) if events.any?
       end
 
-      create_timeline_events_from(added_labels: added_labels, removed_labels: removed_labels)
       resource.broadcast_notes_changed
 
       return unless resource.is_a?(Issue)
@@ -52,17 +51,6 @@ module ResourceEvents
       else
         raise ArgumentError, "Unknown resource type #{resource.class.name}"
       end
-    end
-
-    def create_timeline_events_from(added_labels: [], removed_labels: [])
-      return unless resource.incident_type_issue?
-
-      IncidentManagement::TimelineEvents::CreateService.change_labels(
-        resource,
-        user,
-        added_labels: added_labels,
-        removed_labels: removed_labels
-      )
     end
   end
 end

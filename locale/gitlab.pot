@@ -55616,9 +55616,6 @@ msgstr ""
 msgid "There are no archived test cases"
 msgstr ""
 
-msgid "There are no changed labels"
-msgstr ""
-
 msgid "There are no changes"
 msgstr ""
 
@@ -57512,6 +57509,12 @@ msgid "Todos|Marked 1 to-do as done"
 msgid_plural "Todos|Marked %d to-dos as done"
 msgstr[0] ""
 msgstr[1] ""
+
+msgid "Todos|Marked as done"
+msgstr ""
+
+msgid "Todos|Marked as undone"
+msgstr ""
 
 msgid "Todos|Member access request"
 msgstr ""
