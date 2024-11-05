@@ -14486,6 +14486,12 @@ msgstr ""
 msgid "ComplianceStandardsAdherence|Checks"
 msgstr ""
 
+msgid "ComplianceStandardsAdherence|DAST scan"
+msgstr ""
+
+msgid "ComplianceStandardsAdherence|DAST scanner is not configured in the pipeline configuration for the default branch."
+msgstr ""
+
 msgid "ComplianceStandardsAdherence|Date since last status change"
 msgstr ""
 
@@ -14496,6 +14502,12 @@ msgid "ComplianceStandardsAdherence|Filter by"
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Group by"
+msgstr ""
+
+msgid "ComplianceStandardsAdherence|Have DAST scanner configured in pipeline configuration"
+msgstr ""
+
+msgid "ComplianceStandardsAdherence|Have SAST scanner configured in pipeline configuration"
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Have a valid rule that prevents author-approved merge requests from being merged"
@@ -14559,6 +14571,12 @@ msgid "ComplianceStandardsAdherence|Raw text search is not currently supported. 
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Requirement"
+msgstr ""
+
+msgid "ComplianceStandardsAdherence|SAST scan"
+msgstr ""
+
+msgid "ComplianceStandardsAdherence|SAST scanner is not configured in the pipeline configuration for the default branch."
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Standard"
@@ -17149,9 +17167,6 @@ msgid "DAST profile not found: %{name}"
 msgstr ""
 
 msgid "DAST profiles"
-msgstr ""
-
-msgid "DEPRECATED: This parameter has no effect because SSL verification is always enabled."
 msgstr ""
 
 msgid "DNS"
@@ -39987,9 +40002,6 @@ msgstr ""
 msgid "Pipeline URL"
 msgstr ""
 
-msgid "Pipeline URL (for example, `https://buildkite.com/example/pipeline`)."
-msgstr ""
-
 msgid "Pipeline creation rate limits"
 msgstr ""
 
@@ -43123,6 +43135,9 @@ msgid "ProjectService|TeamCity server URL"
 msgstr ""
 
 msgid "ProjectService|The build configuration ID of the TeamCity project."
+msgstr ""
+
+msgid "ProjectService|The token you get after you create a Buildkite pipeline with a GitLab repository."
 msgstr ""
 
 msgid "ProjectService|To configure this integration, you should:"
@@ -57688,9 +57703,6 @@ msgstr ""
 msgid "Token valid until revoked"
 msgstr ""
 
-msgid "Token you get after you create a Buildkite pipeline with a GitLab repository."
-msgstr ""
-
 msgid "TokenRevocation|This personal access token has been automatically revoked on detection. Consider investigating and rotating before marking this vulnerability as resolved."
 msgstr ""
 
@@ -63842,6 +63854,12 @@ msgid "You may close the milestone now."
 msgstr ""
 
 msgid "You must be authenticated to access this path."
+msgstr ""
+
+msgid "You must be logged in to search"
+msgstr ""
+
+msgid "You must be logged in to search across all of GitLab"
 msgstr ""
 
 msgid "You must confirm your email within %{cut_off_days} days of signing up. If you do not confirm your email in this timeframe, your account will be deleted and you will need to sign up for GitLab again."
