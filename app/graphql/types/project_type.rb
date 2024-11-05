@@ -31,6 +31,14 @@ module Types
         description: 'Ref.'
     end
 
+    field :ci_pipeline_creation, ::Types::Ci::PipelineCreation,
+      null: true, authorize: :read_pipeline,
+      alpha: { milestone: '17.4' },
+      description: 'Information about a pipeline creation.' do
+      argument :id, type: ::GraphQL::Types::String,
+        required: true, description: 'Unique ID associated with the pipeline creation.'
+    end
+
     field :full_path, GraphQL::Types::ID,
       null: false,
       description: 'Full path of the project.'
@@ -128,7 +136,7 @@ module Types
     field :merge_requests_ff_only_enabled, GraphQL::Types::Boolean,
       null: true,
       description: 'Indicates if no merge commits should be created and all merges should instead be ' \
-        'fast-forwarded, which means that merging is only allowed if the branch could be fast-forwarded.'
+                   'fast-forwarded, which means that merging is only allowed if the branch could be fast-forwarded.'
 
     field :shared_runners_enabled, GraphQL::Types::Boolean,
       null: true,
@@ -159,7 +167,7 @@ module Types
     field :public_jobs, GraphQL::Types::Boolean,
       null: true,
       description: 'Indicates if there is public access to pipelines and job details of the project, ' \
-        'including output logs and artifacts.',
+                   'including output logs and artifacts.',
       method: :public_builds
 
     field :open_issues_count, GraphQL::Types::Int,
@@ -173,12 +181,12 @@ module Types
     field :allow_merge_on_skipped_pipeline, GraphQL::Types::Boolean,
       null: true,
       description: 'If `only_allow_merge_if_pipeline_succeeds` is true, indicates if merge requests of ' \
-        'the project can also be merged with skipped jobs.'
+                   'the project can also be merged with skipped jobs.'
 
     field :autoclose_referenced_issues, GraphQL::Types::Boolean,
       null: true,
       description: 'Indicates if issues referenced by merge requests and commits within the default branch ' \
-        'are closed automatically.'
+                   'are closed automatically.'
 
     field :import_status, GraphQL::Types::String,
       null: true,
@@ -190,8 +198,7 @@ module Types
 
     field :only_allow_merge_if_all_discussions_are_resolved, GraphQL::Types::Boolean,
       null: true,
-      description: 'Indicates if merge requests of the project can only be merged ' \
-        'when all the discussions are resolved.'
+      description: 'Indicates if merge requests of the project can only be merged when all the discussions are resolved.'
 
     field :only_allow_merge_if_pipeline_succeeds, GraphQL::Types::Boolean,
       null: true,
@@ -200,12 +207,12 @@ module Types
     field :printing_merge_request_link_enabled, GraphQL::Types::Boolean,
       null: true,
       description: 'Indicates if a link to create or view a merge request should display after a push to Git ' \
-        'repositories of the project from the command line.'
+                   'repositories of the project from the command line.'
 
     field :remove_source_branch_after_merge, GraphQL::Types::Boolean,
       null: true,
       description: 'Indicates if `Delete source branch` option should be enabled by default for all ' \
-        'new merge requests of the project.'
+                   'new merge requests of the project.'
 
     field :request_access_enabled, GraphQL::Types::Boolean,
       null: true,
@@ -296,7 +303,7 @@ module Types
       Types::EnvironmentType.connection_type,
       null: true,
       description: 'Environments of the project. ' \
-        'This field can only be resolved for one project in any single request.',
+                   'This field can only be resolved for one project in any single request.',
       resolver: Resolvers::EnvironmentsResolver do
       extension ::Gitlab::Graphql::Limit::FieldCallCount, limit: 1
     end
@@ -312,7 +319,7 @@ module Types
       null: true,
       calls_gitaly: true,
       description: 'Environments for this project with nested folders, ' \
-        'can only be resolved for one project in any single request',
+                   'can only be resolved for one project in any single request',
       resolver: Resolvers::Environments::NestedEnvironmentsResolver do
       extension ::Gitlab::Graphql::Limit::FieldCallCount, limit: 1
     end
@@ -566,13 +573,6 @@ module Types
       description: 'The CI Job Tokens scope of access.',
       resolver: Resolvers::Ci::JobTokenScopeResolver
 
-    field :ci_job_token_auth_logs, Types::Ci::JobTokenAuthLogType.connection_type,
-      null: true,
-      alpha: { milestone: '17.6' },
-      description: 'The CI Job Tokens authorization logs.',
-      extras: [:lookahead],
-      resolver: Resolvers::Ci::JobTokenAuthLogsResolver
-
     field :timelogs, Types::TimelogType.connection_type,
       null: true,
       description: 'Time logged on issues and merge requests in the project.',
@@ -659,8 +659,7 @@ module Types
     field :data_transfer, Types::DataTransfer::ProjectDataTransferType,
       null: true, # disallow null once data_transfer_monitoring feature flag is rolled-out! https://gitlab.com/gitlab-org/gitlab/-/issues/391682
       resolver: Resolvers::DataTransfer::ProjectDataTransferResolver,
-      description: 'Data transfer data point for a specific period. ' \
-        'This is mocked data under a development feature flag.'
+      description: 'Data transfer data point for a specific period. This is mocked data under a development feature flag.'
 
     field :visible_forks, Types::ProjectType.connection_type,
       null: true,
@@ -850,6 +849,10 @@ module Types
       result.map do |var_key, var_config|
         { key: var_key, **var_config }
       end
+    end
+
+    def ci_pipeline_creation(id:)
+      ::Ci::PipelineCreationMetadata.find(project: project, id: id)
     end
 
     def job(id:)
