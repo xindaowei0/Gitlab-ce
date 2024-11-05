@@ -464,3 +464,27 @@ copy-code {
     opacity: 1;
   }
 }
+
+.todo-button-active,
+.subscribe-button-active {
+  --action-active-icon-color: var(--gl-action-confirm-foreground-color-default);
+  --action-active-background-color: var(--gl-button-confirm-secondary-background-color-default);
+
+  &:hover {
+    --action-active-icon-color: var(--gl-action-confirm-foreground-color-hover);
+    --action-active-background-color: var(--gl-button-confirm-secondary-background-color-hover);
+  }
+
+  &:focus {
+    --action-active-icon-color: var(--gl-action-confirm-foreground-color-focus);
+    --action-active-background-color: var(--gl-button-confirm-secondary-background-color-focus);
+  }
+
+  &:active {
+    --action-active-icon-color: var(--gl-action-confirm-foreground-color-active);
+    --action-active-background-color: var(--gl-button-confirm-secondary-background-color-active);
+  }
+
+  color: var(--action-active-icon-color) !important;
+  background-color: var(--action-active-background-color) !important;
+}
