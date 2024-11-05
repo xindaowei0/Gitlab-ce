@@ -1,9 +1,28 @@
+import Vue from 'vue';
+import VueRouter from 'vue-router';
+import { mount } from '@vue/test-utils';
+import waitForPromises from 'helpers/wait_for_promises';
+import { ignoreConsoleMessages } from 'helpers/console_watcher';
 import BlobPage from '~/repository/pages/blob.vue';
 import IndexPage from '~/repository/pages/index.vue';
 import TreePage from '~/repository/pages/tree.vue';
 import createRouter from '~/repository/router';
 
+Vue.use(VueRouter);
+
+jest.mock('~/repository/pages/blob.vue', () => ({
+  template: '<div></div>',
+}));
+jest.mock('~/repository/pages/index.vue', () => ({
+  template: '<div></div>',
+}));
+jest.mock('~/repository/pages/tree.vue', () => ({
+  template: '<div></div>',
+}));
+
 describe('Repository router spec', () => {
+  ignoreConsoleMessages([/\[Vue Router warn\]:/]);
+
   it.each`
     path                         | branch          | component    | componentName
     ${'/'}                       | ${'main'}       | ${IndexPage} | ${'IndexPage'}
@@ -13,15 +32,28 @@ describe('Repository router spec', () => {
     ${'/-/tree/main/app/assets'} | ${'main'}       | ${TreePage}  | ${'TreePage'}
     ${'/-/tree/123/app/assets'}  | ${'main'}       | ${null}      | ${'null'}
     ${'/-/blob/main/file.md'}    | ${'main'}       | ${BlobPage}  | ${'BlobPage'}
-  `('sets component as $componentName for path "$path"', ({ path, component, branch }) => {
+  `('sets component as $componentName for path "$path"', async ({ path, component, branch }) => {
     const router = createRouter('', branch);
+    const wrapper = mount(
+      {
+        template: '<router-view></router-view>',
+      },
+      {
+        router,
+        stubs: {
+          TreePage,
+          BlobPage,
+          IndexPage,
+        },
+      },
+    );
 
-    const componentsForRoute = router.getMatchedComponents(path);
-
-    expect(componentsForRoute.length).toBe(component ? 1 : 0);
+    await router.push(path);
 
     if (component) {
-      expect(componentsForRoute).toContain(component);
+      expect(wrapper.findComponent(component).exists()).toBe(true);
+    } else {
+      expect(wrapper.html()).toBe('');
     }
   });
 
@@ -45,11 +77,17 @@ describe('Repository router spec', () => {
       ${'/-/tree/main'}            | ${'main'}       | ${`/-/ide/project/${proj}/edit/main/-/`}
       ${'/-/tree/main/app/assets'} | ${'main'}       | ${`/-/ide/project/${proj}/edit/main/-/app/assets/`}
       ${'/-/blob/main/file.md'}    | ${'main'}       | ${`/-/ide/project/${proj}/edit/main/-/file.md`}
-    `('generates the correct Web IDE url for $path', ({ path, branch, expectedPath } = {}) => {
-      const router = createRouter(proj, branch);
+    `(
+      'generates the correct Web IDE url for $path',
+      async ({ path, branch, expectedPath } = {}) => {
+        const router = createRouter(proj, branch);
 
-      router.push(path);
-      expect(window.gl.webIDEPath).toBe(expectedPath);
-    });
+        router.push(path);
+
+        await waitForPromises();
+
+        expect(window.gl.webIDEPath).toBe(expectedPath);
+      },
+    );
   });
 });
