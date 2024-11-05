@@ -1224,6 +1224,8 @@ ee:
       - approval_rules:
         - :approval_project_rules_protected_branches
         - :approval_project_rules_users
+      - vulnerabilities:
+        - :findings
 
   included_attributes:
     issuable_sla:

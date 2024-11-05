@@ -134,6 +134,10 @@ module BulkImports
             pipeline: BulkImports::Projects::Pipelines::ReferencesPipeline,
             stage: 5
           },
+          vulnerabilities: {
+            pipeline: BulkImports::Projects::Pipelines::VulnerabilitiesPipeline,
+            stage: 5
+          },
           finisher: {
             pipeline: BulkImports::Common::Pipelines::EntityFinisher,
             stage: 6
