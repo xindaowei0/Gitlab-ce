@@ -1830,21 +1830,9 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
         %w[succeed! drop! cancel! skip!].each do |action|
           context "when the pipeline received #{action} event" do
             it 'performs AutoMergeProcessWorker' do
-              expect(AutoMergeProcessWorker).to receive(:perform_async).with({ 'pipeline_id' => pipeline.id })
+              expect(AutoMergeProcessWorker).to receive(:perform_async).with(merge_request.id)
 
               pipeline.public_send(action)
-            end
-
-            context 'with auto_merge_process_worker_pipeline disabled' do
-              before do
-                stub_feature_flags(auto_merge_process_worker_pipeline: false)
-              end
-
-              it 'performs AutoMergeProcessWorker by passing only the merge request' do
-                expect(AutoMergeProcessWorker).to receive(:perform_async).with(merge_request.id)
-
-                pipeline.succeed!
-              end
             end
           end
         end
@@ -1853,11 +1841,8 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
       context 'when auto merge is not enabled in the merge request' do
         let(:merge_request) { create(:merge_request) }
 
-        # We enqueue the job here because the check for whether or not to
-        # automatically merge happens in the worker itself.
-        # https://gitlab.com/gitlab-org/gitlab/-/merge_requests/167095
         it 'performs AutoMergeProcessWorker' do
-          expect(AutoMergeProcessWorker).to receive(:perform_async).with({ 'pipeline_id' => pipeline.id })
+          expect(AutoMergeProcessWorker).not_to receive(:perform_async)
 
           pipeline.succeed!
         end
@@ -3012,6 +2997,7 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
       before do
         allow(build).to receive(:with_resource_group?) { true }
         allow(Ci::ResourceGroups::AssignResourceFromResourceGroupWorker).to receive(:perform_async)
+        allow(Ci::ResourceGroups::AssignResourceFromResourceGroupWorkerV2).to receive(:perform_async)
 
         build.enqueue
       end
@@ -3992,7 +3978,7 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
 
       it 'enqueues PipelineNotificationWorker' do
         expect(PipelineNotificationWorker)
-          .to receive(:perform_async).with(pipeline.id, 'ref_status' => 'success')
+          .to receive(:perform_async).with(pipeline.id, ref_status: :success)
 
         pipeline.succeed
       end
@@ -4004,7 +3990,7 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
 
         it 'does not pass ref_status' do
           expect(PipelineNotificationWorker)
-            .to receive(:perform_async).with(pipeline.id, 'ref_status' => nil)
+            .to receive(:perform_async).with(pipeline.id, ref_status: nil)
 
           pipeline.succeed!
         end
@@ -4037,7 +4023,7 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
 
       it 'enqueues PipelineNotificationWorker' do
         expect(PipelineNotificationWorker)
-          .to receive(:perform_async).with(pipeline.id, 'ref_status' => 'failed')
+          .to receive(:perform_async).with(pipeline.id, ref_status: :failed)
 
         pipeline.drop
       end
@@ -6049,28 +6035,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
             expect { subject }.not_to raise_error
           end
         end
-      end
-    end
-  end
-
-  describe 'routing table switch' do
-    context 'with ff disabled' do
-      before do
-        stub_feature_flags(described_class::ROUTING_FEATURE_FLAG => false)
-      end
-
-      it 'uses the legacy table' do
-        expect(described_class.table_name).to eq('ci_pipelines')
-      end
-    end
-
-    context 'with ff enabled' do
-      before do
-        stub_feature_flags(described_class::ROUTING_FEATURE_FLAG => true)
-      end
-
-      it 'uses the routing table' do
-        expect(described_class.table_name).to eq('p_ci_pipelines')
       end
     end
   end

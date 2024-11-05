@@ -32,7 +32,7 @@ all GitLab Duo features.
 
 **How:**
 
-Follow [the process to obtain an EE license](https://handbook.gitlab.com/handbook/engineering/developer-onboarding/#working-on-gitlab-ee-developer-licenses)
+Follow [the process to obtain an EE license](https://handbook.gitlab.com/handbook/developer-onboarding/#working-on-gitlab-ee-developer-licenses)
 for your local instance and [upload the license](../../administration/license_file.md).
 
 To verify that the license is applied, go to **Admin area** > **Subscription**
@@ -379,16 +379,14 @@ J --> K[::GitlabSchema.subscriptions.trigger]
 
 ## How to implement a new action
 
-Implementing a new AI action will require changes across different components.
+Implementing a new AI action will require changes in the GitLab monolith as well as in the AI Gateway.
 We'll use the example of wanting to implement an action that allows users to rewrite issue descriptions according to
 a given prompt.
 
 ### 1. Add your action to the Cloud Connector feature list
 
 The Cloud Connector configuration stores the permissions needed to access your service, as well as additional metadata.
-If there's still not an entry for your feature, you'll need to add one in two places:
-
-- In the GitLab monolith:
+For more information, see [Cloud Connector: Configuration](../cloud_connector/configuration.md).
 
 ```yaml
 # ee/config/cloud_connector/access_data.yml
@@ -402,23 +400,6 @@ services:
         unit_primitives:
           - rewrite_issue_description
 ```
-
-- In [`customers-gitlab-com`](https://gitlab.com/gitlab-org/customers-gitlab-com):
-
-```yaml
-# config/cloud_connector.yml
-
-services:
-  # ...
-  rewrite_description:
-    backend: 'gitlab-ai-gateway'
-    bundled_with:
-      duo_enterprise:
-        unit_primitives:
-          - rewrite_issue_description
-```
-
-For more information, see [Cloud Connector: Configuration](../cloud_connector/configuration.md).
 
 ### 2. Create an Agent definition in the AI Gateway
 
@@ -575,9 +556,7 @@ class AiFeaturesCatalogue
   }.freeze
 ```
 
-1. Create `prompt_migration_#{feature_name}` feature flag (e.g `prompt_migration_generate_description`)
-
-When the feature flag is enabled, the `aigw_service_class` will be used to process the AI action.
+When the feature flag `ai_gateway_agents` is enabled, the `aigw_service_class` will be used to process the AI action.
 Once you've validated the correct functioning of your action, you can remove the `aigw_service_class` key and replace
 the `service_class` with the new `AiGateway::Completions` class to make it the permanent provider.
 
