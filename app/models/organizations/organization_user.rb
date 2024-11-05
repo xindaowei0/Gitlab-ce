@@ -2,15 +2,11 @@
 
 module Organizations
   class OrganizationUser < ApplicationRecord
-    include ActiveModel::Dirty
-
     belongs_to :organization, inverse_of: :organization_users, optional: false
     belongs_to :user, inverse_of: :organization_users, optional: false
 
     validates :user, uniqueness: { scope: :organization_id }
     validates :access_level, presence: true
-
-    validate :last_owner_access_level_change, if: :access_level_changed?
 
     before_destroy :ensure_user_has_an_organization
 
@@ -35,6 +31,15 @@ module Organizations
         },
         unique_by: [:organization_id, :user_id]
       )
+    end
+
+    def self.update_default_organization_record_for(user_id, user_is_admin:)
+      find_or_initialize_by(
+        user_id: user_id, organization_id: Organizations::Organization::DEFAULT_ORGANIZATION_ID
+      ).tap do |record|
+        record.access_level = default_organization_access_level(user_is_admin: user_is_admin)
+        record.save
+      end
     end
 
     def self.default_organization_access_level(user_is_admin: false)
@@ -69,6 +74,7 @@ module Organizations
     def last_owner?
       return false unless owner?
 
+      other_owners = organization.organization_users.owners.id_not_in(id)
       # Try to keep the last active user as owner
       return other_owners.with_active_users.empty? if user.active?
 
@@ -77,22 +83,12 @@ module Organizations
 
     private
 
-    def other_owners
-      @other_owners ||= organization.organization_users.owners.id_not_in(id)
-    end
-
     def ensure_user_has_an_organization
       return unless user
 
       return unless user.organization_users.where.not(id: id).empty?
 
       errors.add(:base, _('A user must associate with at least one organization'))
-    end
-
-    def last_owner_access_level_change
-      return unless access_level_was == 'owner' && other_owners.empty?
-
-      errors.add(:base, _('You cannot change the access of the last owner from the organization'))
     end
   end
 end

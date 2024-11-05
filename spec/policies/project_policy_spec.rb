@@ -129,45 +129,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
     end
   end
 
-  describe 'condition project_allowed_for_job_token' do
-    using RSpec::Parameterized::TableSyntax
-
-    subject { described_class.new(current_user, project).project_allowed_for_job_token? }
-
-    where(:project_visibility, :role, :project_in_allowlist, :allowed) do
-      :public   | :developer | true  | true
-      :public   | :developer | false | true
-      :public   | :owner     | true  | true
-      :public   | :owner     | false | true
-      :internal | :developer | true  | true
-      :internal | :developer | false | true
-      :internal | :owner     | true  | true
-      :internal | :owner     | false | true
-      :private  | :developer | true  | true
-      :private  | :developer | false | false
-      :private  | :owner     | true  | true
-      :private  | :owner     | false | false
-    end
-
-    with_them do
-      let(:current_user) { public_send(role) }
-      let(:scope_project) { public_project }
-      let(:project) { public_send("#{project_visibility}_project") }
-      let(:job) { build_stubbed(:ci_build, project: scope_project, user: current_user) }
-
-      before do
-        allow(current_user).to receive(:ci_job_token_scope).and_return(current_user.set_ci_job_token_scope!(job))
-        allow(current_user.ci_job_token_scope).to receive(:accessible?).with(project).and_return(project_in_allowlist)
-      end
-
-      if params[:allowed]
-        it { is_expected.to be_truthy }
-      else
-        it { is_expected.to be_falsey }
-      end
-    end
-  end
-
   context 'creating_merge_request_in' do
     context 'when the current_user can download_code' do
       before do
@@ -325,30 +286,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
           it 'allows :destroy_pipeline' do
             expect(current_user.can?(:destroy_pipeline, pipeline)).to be_truthy
           end
-        end
-      end
-    end
-  end
-
-  context 'manage_trigger' do
-    using RSpec::Parameterized::TableSyntax
-
-    where(:role, :allowed) do
-      :owner      | true
-      :maintainer | true
-      :developer  | false
-      :reporter   | false
-      :guest      | false
-    end
-
-    with_them do
-      let(:current_user) { public_send(role) }
-
-      it 'grants manage_trigger permission based on admin_build permission' do
-        if allowed
-          expect_allowed(:manage_trigger)
-        else
-          expect_disallowed(:manage_trigger)
         end
       end
     end
@@ -788,7 +725,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
     end
   end
 
-  describe 'read_grafana', feature_category: :observability do
+  describe 'read_grafana', feature_category: :metrics do
     using RSpec::Parameterized::TableSyntax
 
     let(:policy) { :read_grafana }
@@ -817,7 +754,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
     end
   end
 
-  describe 'read_prometheus', feature_category: :observability do
+  describe 'read_prometheus', feature_category: :metrics do
     using RSpec::Parameterized::TableSyntax
 
     before do
@@ -1139,6 +1076,56 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
     end
   end
 
+  describe 'read_prometheus_alerts' do
+    context 'with admin' do
+      let(:current_user) { admin }
+
+      context 'when admin mode is enabled', :enable_admin_mode do
+        it { is_expected.to be_allowed(:read_prometheus_alerts) }
+      end
+
+      context 'when admin mode is disabled' do
+        it { is_expected.to be_disallowed(:read_prometheus_alerts) }
+      end
+    end
+
+    context 'with owner' do
+      let(:current_user) { owner }
+
+      it { is_expected.to be_allowed(:read_prometheus_alerts) }
+    end
+
+    context 'with maintainer' do
+      let(:current_user) { maintainer }
+
+      it { is_expected.to be_allowed(:read_prometheus_alerts) }
+    end
+
+    context 'with developer' do
+      let(:current_user) { developer }
+
+      it { is_expected.to be_disallowed(:read_prometheus_alerts) }
+    end
+
+    context 'with reporter' do
+      let(:current_user) { reporter }
+
+      it { is_expected.to be_disallowed(:read_prometheus_alerts) }
+    end
+
+    context 'with guest' do
+      let(:current_user) { guest }
+
+      it { is_expected.to be_disallowed(:read_prometheus_alerts) }
+    end
+
+    context 'with anonymous' do
+      let(:current_user) { anonymous }
+
+      it { is_expected.to be_disallowed(:read_prometheus_alerts) }
+    end
+  end
+
   describe 'metrics_dashboard feature' do
     context 'public project' do
       let(:project) { public_project }
@@ -1150,6 +1137,8 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
           it { is_expected.to be_allowed(:metrics_dashboard) }
           it { is_expected.to be_allowed(:read_prometheus) }
           it { is_expected.to be_allowed(:read_deployment) }
+          it { is_expected.to be_allowed(:read_metrics_user_starred_dashboard) }
+          it { is_expected.to be_allowed(:create_metrics_user_starred_dashboard) }
         end
 
         context 'with guest' do
@@ -1176,6 +1165,8 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
           it { is_expected.to be_allowed(:metrics_dashboard) }
           it { is_expected.to be_allowed(:read_prometheus) }
           it { is_expected.to be_allowed(:read_deployment) }
+          it { is_expected.to be_allowed(:read_metrics_user_starred_dashboard) }
+          it { is_expected.to be_allowed(:create_metrics_user_starred_dashboard) }
         end
 
         context 'with guest' do
@@ -1184,6 +1175,8 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
           it { is_expected.to be_allowed(:metrics_dashboard) }
           it { is_expected.to be_disallowed(:read_prometheus) }
           it { is_expected.to be_allowed(:read_deployment) }
+          it { is_expected.to be_allowed(:read_metrics_user_starred_dashboard) }
+          it { is_expected.to be_allowed(:create_metrics_user_starred_dashboard) }
         end
 
         context 'with anonymous' do
@@ -1192,6 +1185,8 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
           it { is_expected.to be_allowed(:metrics_dashboard) }
           it { is_expected.to be_disallowed(:read_prometheus) }
           it { is_expected.to be_allowed(:read_deployment) }
+          it { is_expected.to be_disallowed(:read_metrics_user_starred_dashboard) }
+          it { is_expected.to be_disallowed(:create_metrics_user_starred_dashboard) }
         end
       end
     end
@@ -1206,6 +1201,8 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
           it { is_expected.to be_allowed(:metrics_dashboard) }
           it { is_expected.to be_allowed(:read_prometheus) }
           it { is_expected.to be_allowed(:read_deployment) }
+          it { is_expected.to be_allowed(:read_metrics_user_starred_dashboard) }
+          it { is_expected.to be_allowed(:create_metrics_user_starred_dashboard) }
         end
 
         context 'with guest' do
@@ -1234,6 +1231,8 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
           it { is_expected.to be_allowed(:metrics_dashboard) }
           it { is_expected.to be_allowed(:read_prometheus) }
           it { is_expected.to be_allowed(:read_deployment) }
+          it { is_expected.to be_allowed(:read_metrics_user_starred_dashboard) }
+          it { is_expected.to be_allowed(:create_metrics_user_starred_dashboard) }
         end
 
         context 'with guest' do
@@ -1242,6 +1241,8 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
           it { is_expected.to be_allowed(:metrics_dashboard) }
           it { is_expected.to be_disallowed(:read_prometheus) }
           it { is_expected.to be_allowed(:read_deployment) }
+          it { is_expected.to be_allowed(:read_metrics_user_starred_dashboard) }
+          it { is_expected.to be_allowed(:create_metrics_user_starred_dashboard) }
         end
 
         context 'with anonymous' do
@@ -1263,6 +1264,8 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
           it { is_expected.to be_allowed(:metrics_dashboard) }
           it { is_expected.to be_allowed(:read_prometheus) }
           it { is_expected.to be_allowed(:read_deployment) }
+          it { is_expected.to be_allowed(:read_metrics_user_starred_dashboard) }
+          it { is_expected.to be_allowed(:create_metrics_user_starred_dashboard) }
         end
 
         context 'with guest' do
@@ -1287,6 +1290,8 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
           it { is_expected.to be_allowed(:metrics_dashboard) }
           it { is_expected.to be_allowed(:read_prometheus) }
           it { is_expected.to be_allowed(:read_deployment) }
+          it { is_expected.to be_allowed(:read_metrics_user_starred_dashboard) }
+          it { is_expected.to be_allowed(:create_metrics_user_starred_dashboard) }
         end
 
         context 'with guest' do
@@ -2504,26 +2509,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
     end
   end
 
-  describe 'publish_catalog_version' do
-    using RSpec::Parameterized::TableSyntax
-
-    where(:role, :allowed) do
-      :owner      | true
-      :maintainer | true
-      :developer  | true
-      :reporter   | false
-      :guest      | false
-    end
-
-    with_them do
-      let(:current_user) { public_send(role) }
-
-      it do
-        expect(subject.can?(:publish_catalog_version)).to be(allowed)
-      end
-    end
-  end
-
   describe 'infrastructure feature' do
     using RSpec::Parameterized::TableSyntax
 
@@ -3623,31 +3608,30 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
   describe 'read_model_registry' do
     using RSpec::Parameterized::TableSyntax
 
-    where(:current_user, :access_level, :allowed) do
-      ref(:anonymous)  | Featurable::ENABLED  | true
-      ref(:anonymous)  | Featurable::PRIVATE  | false
-      ref(:anonymous)  | Featurable::DISABLED | false
-      ref(:non_member) | Featurable::ENABLED  | true
-      ref(:non_member) | Featurable::PRIVATE  | false
-      ref(:non_member) | Featurable::DISABLED | false
-      ref(:guest)      | Featurable::ENABLED  | true
-      ref(:guest)      | Featurable::PRIVATE  | false
-      ref(:guest)      | Featurable::DISABLED | false
-      ref(:reporter)   | Featurable::ENABLED  | true
-      ref(:reporter)   | Featurable::PRIVATE  | true
-      ref(:reporter)   | Featurable::DISABLED | false
-      ref(:developer)  | Featurable::ENABLED  | true
-      ref(:developer)  | Featurable::PRIVATE  | true
-      ref(:developer)  | Featurable::DISABLED | false
-      ref(:maintainer) | Featurable::ENABLED  | true
-      ref(:maintainer) | Featurable::PRIVATE  | true
-      ref(:maintainer) | Featurable::DISABLED | false
-      ref(:owner)      | Featurable::ENABLED  | true
-      ref(:owner)      | Featurable::PRIVATE  | true
-      ref(:owner)      | Featurable::DISABLED | false
+    where(:feature_flag_enabled, :current_user, :access_level, :allowed) do
+      false | ref(:owner)      | Featurable::ENABLED  | false
+      true  | ref(:non_member) | Featurable::ENABLED  | false
+      true  | ref(:non_member) | Featurable::PRIVATE  | false
+      true  | ref(:non_member) | Featurable::DISABLED | false
+      true  | ref(:guest)      | Featurable::ENABLED  | false
+      true  | ref(:guest)      | Featurable::PRIVATE  | false
+      true  | ref(:guest)      | Featurable::DISABLED | false
+      true  | ref(:reporter)   | Featurable::ENABLED  | true
+      true  | ref(:reporter)   | Featurable::PRIVATE  | true
+      true  | ref(:reporter)   | Featurable::DISABLED | false
+      true  | ref(:developer)  | Featurable::ENABLED  | true
+      true  | ref(:developer)  | Featurable::PRIVATE  | true
+      true  | ref(:developer)  | Featurable::DISABLED | false
+      true  | ref(:maintainer) | Featurable::ENABLED  | true
+      true  | ref(:maintainer) | Featurable::PRIVATE  | true
+      true  | ref(:maintainer) | Featurable::DISABLED | false
+      true  | ref(:owner)      | Featurable::ENABLED  | true
+      true  | ref(:owner)      | Featurable::PRIVATE  | true
+      true  | ref(:owner)      | Featurable::DISABLED | false
     end
     with_them do
       before do
+        stub_feature_flags(model_registry: feature_flag_enabled)
         project.project_feature.update!(model_registry_access_level: access_level)
       end
 
@@ -3662,31 +3646,30 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
   describe 'write_model_registry' do
     using RSpec::Parameterized::TableSyntax
 
-    where(:current_user, :access_level, :allowed) do
-      ref(:anonymous)  | Featurable::ENABLED  | false
-      ref(:anonymous)  | Featurable::PRIVATE  | false
-      ref(:anonymous)  | Featurable::DISABLED | false
-      ref(:non_member) | Featurable::ENABLED  | false
-      ref(:non_member) | Featurable::PRIVATE  | false
-      ref(:non_member) | Featurable::DISABLED | false
-      ref(:guest)      | Featurable::ENABLED  | false
-      ref(:guest)      | Featurable::PRIVATE  | false
-      ref(:guest)      | Featurable::DISABLED | false
-      ref(:reporter)   | Featurable::ENABLED  | false
-      ref(:reporter)   | Featurable::PRIVATE  | false
-      ref(:reporter)   | Featurable::DISABLED | false
-      ref(:developer)  | Featurable::ENABLED  | true
-      ref(:developer)  | Featurable::PRIVATE  | true
-      ref(:developer)  | Featurable::DISABLED | false
-      ref(:maintainer) | Featurable::ENABLED  | true
-      ref(:maintainer) | Featurable::PRIVATE  | true
-      ref(:maintainer) | Featurable::DISABLED | false
-      ref(:owner)      | Featurable::ENABLED  | true
-      ref(:owner)      | Featurable::PRIVATE  | true
-      ref(:owner)      | Featurable::DISABLED | false
+    where(:feature_flag_enabled, :current_user, :access_level, :allowed) do
+      false | ref(:owner)      | Featurable::ENABLED  | false
+      true  | ref(:non_member) | Featurable::ENABLED  | false
+      true  | ref(:non_member) | Featurable::PRIVATE  | false
+      true  | ref(:non_member) | Featurable::DISABLED | false
+      true  | ref(:guest)      | Featurable::ENABLED  | false
+      true  | ref(:guest)      | Featurable::PRIVATE  | false
+      true  | ref(:guest)      | Featurable::DISABLED | false
+      true  | ref(:reporter)   | Featurable::ENABLED  | false
+      true  | ref(:reporter)   | Featurable::PRIVATE  | false
+      true  | ref(:reporter)   | Featurable::DISABLED | false
+      true  | ref(:developer)  | Featurable::ENABLED  | true
+      true  | ref(:developer)  | Featurable::PRIVATE  | true
+      true  | ref(:developer)  | Featurable::DISABLED | false
+      true  | ref(:maintainer) | Featurable::ENABLED  | true
+      true  | ref(:maintainer) | Featurable::PRIVATE  | true
+      true  | ref(:maintainer) | Featurable::DISABLED | false
+      true  | ref(:owner)      | Featurable::ENABLED  | true
+      true  | ref(:owner)      | Featurable::PRIVATE  | true
+      true  | ref(:owner)      | Featurable::DISABLED | false
     end
     with_them do
       before do
+        stub_feature_flags(model_registry: feature_flag_enabled)
         project.project_feature.update!(model_registry_access_level: access_level)
       end
 
@@ -3703,13 +3686,10 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
 
     where(:ff_ml_experiment_tracking, :current_user, :access_level, :allowed) do
       false | ref(:owner)      | Featurable::ENABLED  | false
-      true  | ref(:anonymous)  | Featurable::ENABLED  | true
-      true  | ref(:anonymous)  | Featurable::PRIVATE  | false
-      true  | ref(:anonymous)  | Featurable::DISABLED | false
-      true  | ref(:non_member) | Featurable::ENABLED  | true
+      true  | ref(:non_member) | Featurable::ENABLED  | false
       true  | ref(:non_member) | Featurable::PRIVATE  | false
       true  | ref(:non_member) | Featurable::DISABLED | false
-      true  | ref(:guest)      | Featurable::ENABLED  | true
+      true  | ref(:guest)      | Featurable::ENABLED  | false
       true  | ref(:guest)      | Featurable::PRIVATE  | false
       true  | ref(:guest)      | Featurable::DISABLED | false
       true  | ref(:reporter)   | Featurable::ENABLED  | true
@@ -3744,9 +3724,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
 
     where(:ff_ml_experiment_tracking, :current_user, :access_level, :allowed) do
       false | ref(:owner)      | Featurable::ENABLED  | false
-      true  | ref(:anonymous)  | Featurable::ENABLED  | false
-      true  | ref(:anonymous)  | Featurable::PRIVATE  | false
-      true  | ref(:anonymous)  | Featurable::DISABLED | false
       true  | ref(:non_member) | Featurable::ENABLED  | false
       true  | ref(:non_member) | Featurable::PRIVATE  | false
       true  | ref(:non_member) | Featurable::DISABLED | false

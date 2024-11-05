@@ -8,19 +8,18 @@ query reviewRequests(
   $mergedAfter: Time
   $perPage: Int!
   $afterCursor: String
-  $sort: MergeRequestSort = UPDATED_DESC
 ) {
   currentUser {
     id
-    mergeRequests: reviewRequestedMergeRequests(
+    reviewRequestedMergeRequests(
       state: $state
       reviewState: $reviewState
       reviewStates: $reviewStates
       mergedAfter: $mergedAfter
       first: $perPage
       after: $afterCursor
-      sort: $sort
     ) {
+      count
       pageInfo {
         ...PageInfo
       }

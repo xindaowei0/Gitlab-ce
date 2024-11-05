@@ -62,14 +62,14 @@ you to use.
    Wiki: Read and Write
    ```
 
-   ![Bitbucket OAuth settings page](img/bitbucket_oauth_settings_page_v8_15.png)
+   ![Bitbucket OAuth settings page](img/bitbucket_oauth_settings_page.png)
 
 1. Select **Save**.
 1. Select your newly created OAuth consumer, and you should now see a **Key** and
    **Secret** in the list of OAuth consumers. Keep this page open as you continue
    the configuration.
 
-   ![Bitbucket OAuth key](img/bitbucket_oauth_keys_v8_12.png)
+   ![Bitbucket OAuth key](img/bitbucket_oauth_keys.png)
 
 1. On your GitLab server, open the configuration file:
 
@@ -92,8 +92,7 @@ you to use.
        # label: "Provider name", # optional label for login button, defaults to "Bitbucket"
        app_id: "<bitbucket_app_key>",
        app_secret: "<bitbucket_app_secret>",
-       url: "https://bitbucket.org/",
-       args: { redirect_uri: "https://gitlab.example.com/users/auth/" },
+       url: "https://bitbucket.org/"
      }
    ]
    ```
@@ -108,9 +107,7 @@ you to use.
            # label: 'Provider name', # optional label for login button, defaults to "Bitbucket"
            app_id: '<bitbucket_app_key>',
            app_secret: '<bitbucket_app_secret>',
-           url: 'https://bitbucket.org/',
-           args: { redirect_uri: "https://gitlab.example.com/users/auth/" },
-         }
+           url: 'https://bitbucket.org/' }
    ```
 
    Where `<bitbucket_app_key>` is the **Key** and `<bitbucket_app_secret>` the **Secret**

@@ -171,10 +171,9 @@ usually a good idea.
 1. Reproduce the failure locally
    - Find RSpec `seed` from the CI job log
    - OR Run `while :; do bin/rspec <spec> || break; done` in a loop to find a `seed`
-1. Reduce the examples by bisecting the spec failure with
-   `bin/rspec --seed <previously found> --require ./config/initializers/macos.rb --bisect <spec>`
+1. Reduce the examples by bisecting the spec failure with `bin/rspec --seed <previously found> --bisect <spec>`
 1. Look at the remaining examples and watch for state leakage
-   - e.g. Updating records created with `let_it_be` is a common source of problems
+    - e.g. Updating records created with `let_it_be` is a common source of problems
 1. Once fixed, rerun the specs with `seed`
 1. Run `scripts/rspec_check_order_dependence` to ensure the spec can be run in [random order](best_practices.md#test-order)
 1. Run `while :; do bin/rspec <spec> || break; done` in a loop again (and grab lunch) to verify it's no longer flaky
@@ -232,10 +231,7 @@ bin/rspec --tag ~quarantine
 bin/rspec --tag \~quarantine
 ```
 
-Also, please ensure that:
-
-1. The ~"quarantine" label is present on the merge request.
-1. The MR description mentions the flaky test issue with [the usual terms to link a merge request to an issue](https://gitlab.com/gitlab-org/quality/triage-ops/-/blob/8b8621ba5c0db3c044a771ebf84887a0a07353b3/triage/triage/related_issue_finder.rb#L8-18).
+Also, please add the ~"quarantine" label on the merge request.
 
 Note that we [should not quarantine a shared example/context](https://gitlab.com/gitlab-org/gitlab/-/issues/404388), and [we cannot quarantine a call to `it_behaves_like` or `include_examples`](https://github.com/rspec/rspec-core/pull/2307#issuecomment-236006902):
 
@@ -335,14 +331,11 @@ once per day, for monitoring with the
 
 #### Order-dependent flaky tests
 
-To identify ordering issues in a single file read about
-[how to reproduce a flaky test locally](#how-to-reproduce-a-flaky-test-locally).
-
-Some flaky tests can fail depending on the order they run with other tests. For example:
+These flaky tests can fail depending on the order they run with other tests. For example:
 
 - <https://gitlab.com/gitlab-org/gitlab/-/issues/327668>
 
-To identify the ordering issues across different files, you can use `scripts/rspec_bisect_flaky`,
+To identify the tests that lead to such failure, we can use `scripts/rspec_bisect_flaky`,
 which would give us the minimal test combination to reproduce the failure:
 
 1. First obtain the list of specs that ran before the flaky test. You can search
@@ -403,9 +396,9 @@ to print the Ruby thread dump :
 1. Run the hanging spec locally.
 1. Trigger the Ruby thread dump by running this command:
 
-   ```shell
-   kill -CONT <pid>
-   ```
+    ```shell
+    kill -CONT <pid>
+    ```
 
 1. The thread dump will be saved to the `/tmp/sigdump-<pid>.log` file.
 
@@ -467,13 +460,6 @@ For tests that are slow for a legitimate reason and to skip issue creation, add 
 | :-: | :-: | :-: | :-: | :-: | :-: |
 | 2023-02-15 | 67.42 seconds | 44.66 seconds | - | 76.86 seconds | Top slow test eliminating the maximum |
 | 2023-06-15 | 50.13 seconds | 19.20 seconds | 27.12 | 45.40 seconds | Avg for top 100 slow tests|
-
-## Handling issues for flaky or slow tests
-
-The process around these issues is very lightweight. Feel free to close them or not, they're [managed automatically](https://gitlab.com/gitlab-org/ruby/gems/gitlab_quality-test_tooling/-/blob/main/lib/gitlab_quality/test_tooling/report/flaky_test_issue.rb):
-
-- If a flaky or slow test is fixed and the associated `[Test]` issue isn't closed manually, it will be closed automatically after [30 days of inactivity](https://gitlab.com/gitlab-org/quality/triage-ops/-/blob/master/policies/stages/hygiene/close-stale-unhealthy-test-issues.yml).
-- If the problem reoccurs, the closed issue is reopened automatically. This means, it is also okay to close an issue when you think you fixed it.
 
 ---
 

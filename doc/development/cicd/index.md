@@ -27,7 +27,7 @@ be used for different scenarios.
 The following is a simplified diagram of the CI architecture. Some details are left out to focus on
 the main components.
 
-![CI software architecture](img/ci_architecture_v13_0.png)
+![CI software architecture](img/ci_architecture.png)
 <!-- Editable diagram available at https://app.diagrams.net/#G1LFl-KW4fgpBPzz8VIH9rsOlAH4t0xwKj -->
 
 On the left side we have the events that can trigger a pipeline based on various events (triggered by a user or automation):
@@ -70,7 +70,7 @@ looks for the next jobs to be transitioned towards completion. While doing that,
 updates the status of jobs, stages and the overall pipeline.
 
 On the right side of the diagram we have a list of [runners](../../ci/runners/index.md)
-connected to the GitLab instance. These can be instance runners, group runners, or project runners.
+connected to the GitLab instance. These can be shared runners, group runners, or project runners.
 The communication between runners and the Rails server occurs through a set of API endpoints, grouped as
 the `Runner API Gateway`.
 
@@ -126,7 +126,7 @@ Once all jobs are completed for the current stage, the server "unlocks" all the 
 After the runner is [registered](https://docs.gitlab.com/runner/register/) using the registration token, the server knows what type of jobs it can execute. This depends on:
 
 - The type of runner it is registered as:
-  - an instance runner
+  - a shared runner
   - a group runner
   - a project runner
 - Any associated tags.
@@ -143,8 +143,8 @@ This API endpoint runs [`Ci::RegisterJobService`](https://gitlab.com/gitlab-org/
 
 There are 3 top level queries that this service uses to gather the majority of the jobs and they are selected based on the level where the runner is registered to:
 
-- Select jobs for instance runner (instance-wide)
-  - Uses a fair scheduling algorithm which prioritizes projects with fewer running builds
+- Select jobs for shared runner (instance-wide)
+  - Utilizes a fair scheduling algorithm which prioritizes projects with fewer running builds
 - Select jobs for group runner
 - Select jobs for project runner
 
@@ -165,14 +165,14 @@ As we increase the number of runners in the pool we also increase the chances of
 There are two ways of marking builds as "stuck" and drop them.
 
 1. When a build is created, [`Ci::PipelineCreation::DropNotRunnableBuildsService`](https://gitlab.com/gitlab-org/gitlab/-/blob/v16.0.4-ee/ee/app/services/ci/pipeline_creation/drop_not_runnable_builds_service.rb) checks for upfront known conditions that would make jobs not executable:
-   - If there is not enough [CI/CD Minutes](#compute-quota) to run the build, then the build is immediately dropped with `ci_quota_exceeded`.
-   - [In the future](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/121761), if the project is not on the plan that available runners for the build require via `allowed_plans`, then the build is immediately dropped with `no_matching_runner`.
+    - If there is not enough [CI/CD Minutes](#compute-quota) to run the build, then the build is immediately dropped with `ci_quota_exceeded`.
+    - [In the future](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/121761), if the project is not on the plan that available runners for the build require via `allowed_plans`, then the build is immediately dropped with `no_matching_runner`.
 1. If there is no available Runner to pick up a build, it is dropped after 1 hour by [`Ci::StuckBuilds::DropPendingService`](https://gitlab.com/gitlab-org/gitlab/-/blob/v16.0.4-ee/app/services/ci/stuck_builds/drop_pending_service.rb).
-   - If a job is not picked up by a runner in 24 hours it is automatically removed from
-     the processing queue after that time.
-   - If a pending job is **stuck**, when there is no
-     runner available that can process it, it is removed from the queue after 1 hour.
-   - In both cases the job's status is changed to `failed` with an appropriate failure reason.
+    - If a job is not picked up by a runner in 24 hours it is automatically removed from
+      the processing queue after that time.
+    - If a pending job is **stuck**, when there is no
+      runner available that can process it, it is removed from the queue after 1 hour.
+    - In both cases the job's status is changed to `failed` with an appropriate failure reason.
 
 #### The reason behind this difference
 
@@ -230,7 +230,7 @@ See [this issue](https://gitlab.com/gitlab-org/gitlab/-/issues/16111) for the fu
 This diagram shows how the [Compute quota](../../ci/pipelines/compute_minutes.md)
 feature and its components work.
 
-![compute quota architecture](img/ci_minutes_v13_9.png)
+![compute quota architecture](img/ci_minutes.png)
 <!-- Editable diagram available at https://app.diagrams.net/?libs=general;flowchart#G1XjLPvJXbzMofrC3eKRyDEk95clV6ypOb -->
 
 Watch a walkthrough of this feature in details in the video below.

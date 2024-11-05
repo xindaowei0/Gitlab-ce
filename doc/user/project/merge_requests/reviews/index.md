@@ -14,7 +14,7 @@ DETAILS:
 Merge requests are the primary method of making changes to files in a
 GitLab project. [Create and submit](../creating_merge_requests.md) a merge request
 to propose changes. Your team leaves [comments](../../../discussions/index.md) on
-your merge request, and makes [suggestions](suggestions.md) you can accept
+your merge request, and makes [Code Suggestions](suggestions.md) you can accept
 from the user interface. When a teammate reviews your work, they can choose
 to accept or reject it.
 
@@ -37,7 +37,8 @@ To do this:
 1. Select **Code > Merge requests** and find your merge request.
 1. Select the title of the merge request to view it.
 1. Scroll to the [merge request widget](../widgets.md) to see the mergeability and
-   approval status for the merge request. For example, the lack of required approvals blocks this merge request:
+   approval status for the merge request. For example, this merge request is blocked
+   because it hasn't received the approvals it needs:
 
    ![The merge request widget displays 'All required approvals must be given'.](img/reviews_missing_v17_3.png)
 
@@ -133,7 +134,7 @@ To resolve or unresolve a thread when replying to a comment:
 1. Select or clear **Resolve thread**.
 1. Select **Add comment now** or **Add to review**.
 
-Pending comments display information about delayed actions. GitLab does not perform these actions until you publish the comment:
+Pending comments display information about the actions that are delayed until comment is published:
 
 - **{check-circle-filled}** Thread is resolved.
 - **{check-circle}** Thread stays unresolved.
@@ -176,10 +177,9 @@ When this happens, the merge request reports area shows the message
 **The change requests must be completed or resolved.** To unblock the merge request,
 the reviewer who requested changes should [re-review and approve](#re-request-a-review) the merge request.
 
-### Bypass a request for changes
-
-If the user who requested changes is unavailable to re-review or approve,
-another user with permission to merge the merge request can override this check:
+If the user who requested changes is unable to re-review or provide an approval,
+another user with permission to merge the merge request can override this check in the
+merge request reports area by selecting **Bypass**:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Code > Merge requests** and find your merge request.
@@ -187,14 +187,7 @@ another user with permission to merge the merge request can override this check:
 1. On the merge request **Overview**, scroll to the merge request reports area.
 1. Next to **The change requests must be completed or resolved**, select **Bypass**:
 
-   ![A merge request that is blocked because a user requested changes](img/bypass_v17_2.png)
-
-1. The merge reports area shows `Merge with caution: Override added`. To see which check a user
-   bypassed, select **Expand merge checks** (**{chevron-lg-down}**) and find the
-   check that contains a warning (**{status_warning}**) icon. In this example, the
-   author bypassed **The change requests must be completed or resolved**:
-
-   ![This merge request contains a bypassed check, and should be merged with caution.](img/status_warning_v17_4.png)
+   ![A merge request that has been blocked by a user requesting changes](img/bypass_17_2.png)
 
 ### See how reviewers map to approval rules
 
@@ -207,7 +200,7 @@ subject matter experts for the changes you're making. To decrease the number of
 review cycles for your merge request, consider requesting reviews from users
 listed in the project's approval rules.
 
-When you edit the **Reviewers** field in a merge request, GitLab shows you
+When you edit the **Reviewers** field in a new or existing merge request, GitLab shows you
 the matching [approval rule](../approvals/rules.md) below the name of each reviewer.
 [Code Owners](../../codeowners/index.md) display as `Codeowner` without any group detail.
 
@@ -311,12 +304,12 @@ For more information, see [Data usage in Suggested Reviewers](data_usage.md).
 
 Enabling Suggested Reviewers triggers GitLab to create the machine learning model your
 project uses to generate reviewers. The larger your project, the longer
-this process can take. The model is usually ready to generate suggestions
+this process can take. Usually, the model is ready to generate suggestions
 after a few hours.
 
 Prerequisites:
 
-- You have the Owner or Maintainer role for the project.
+- You have the Owner or Maintainer role in the project.
 
 To do this:
 

@@ -13,8 +13,6 @@ DETAILS:
 In GitLab, the `/gitignores` endpoint returns a list of Git `.gitignore` templates. For more information,
 see the [Git documentation for `.gitignore`](https://git-scm.com/docs/gitignore).
 
-Users with the Guest role can't access the .gitignore templates. For more information, see [Project and group visibility](../../user/public_access.md).
-
 ## Get all `.gitignore` templates
 
 Get a list of all `.gitignore` templates:
@@ -124,9 +122,9 @@ Get a single `.gitignore` template:
 GET /templates/gitignores/:key
 ```
 
-| Attribute | Type   | Required | Description |
-|-----------|--------|----------|-------------|
-| `key`     | string | yes      | The key of the `.gitignore` template |
+| Attribute  | Type   | Required | Description                          |
+| ---------- | ------ | -------- | ------------------------------------ |
+| `key`      | string | yes      | The key of the `.gitignore` template |
 
 Example request:
 

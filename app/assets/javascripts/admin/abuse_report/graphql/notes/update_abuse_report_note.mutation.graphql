@@ -1,10 +1,10 @@
-mutation updateAbuseReportNote($input: UpdateAbuseReportNoteInput!) {
-  updateAbuseReportNote(input: $input) {
-    errors
+#import "./abuse_report_note.fragment.graphql"
+
+mutation updateAbuseReportNote($input: UpdateNoteInput!) {
+  updateNote(input: $input) {
     note {
-      id
-      body
-      bodyHtml
+      ...AbuseReportNote
     }
+    errors
   }
 }
