@@ -50046,6 +50046,9 @@ msgstr ""
 msgid "SecurityOrchestration|Policy status"
 msgstr ""
 
+msgid "SecurityOrchestration|Policy tuning"
+msgstr ""
+
 msgid "SecurityOrchestration|Policy type"
 msgstr ""
 
