@@ -23,7 +23,6 @@ Anthos
 Anycast
 apdex
 API
-APIs
 Apparmor
 Appetize
 approvers
@@ -397,7 +396,6 @@ Git
 Gitaly
 Gitea
 GitHub
-GitLab
 gitlabsos
 Gitleaks
 Gitpod
@@ -408,7 +406,6 @@ globbing
 globstar
 globstars
 GLQL's
-Gmail
 Godep
 Golang
 Gollum

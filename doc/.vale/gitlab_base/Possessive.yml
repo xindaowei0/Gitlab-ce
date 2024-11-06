@@ -8,6 +8,7 @@ extends: existence
 message: "Remove 's from %s."
 level: error
 ignorecase: true
+vocab: false
 link: https://docs.gitlab.com/ee/development/documentation/styleguide/word_list.html#gitlab
 tokens:
   - GitLab's
