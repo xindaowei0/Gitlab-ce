@@ -14194,12 +14194,6 @@ msgstr ""
 msgid "ComplianceFrameworks|Configuration not found"
 msgstr ""
 
-msgid "ComplianceFrameworks|Configure requirements set forth by laws, regulations, and industry standards."
-msgstr ""
-
-msgid "ComplianceFrameworks|Controls"
-msgstr ""
-
 msgid "ComplianceFrameworks|Create framework"
 msgstr ""
 
@@ -14254,9 +14248,6 @@ msgstr ""
 msgid "ComplianceFrameworks|New framework"
 msgstr ""
 
-msgid "ComplianceFrameworks|New requirement"
-msgstr ""
-
 msgid "ComplianceFrameworks|No framework"
 msgstr ""
 
@@ -14285,12 +14276,6 @@ msgid "ComplianceFrameworks|Required"
 msgstr ""
 
 msgid "ComplianceFrameworks|Required format: %{codeStart}path/file.y[a]ml@group-name/project-name%{codeEnd}. %{linkStart}See some examples%{linkEnd}."
-msgstr ""
-
-msgid "ComplianceFrameworks|Requirement name"
-msgstr ""
-
-msgid "ComplianceFrameworks|Requirements"
 msgstr ""
 
 msgid "ComplianceFrameworks|Requires Ultimate subscription"
@@ -18921,6 +18906,9 @@ msgstr ""
 msgid "DeployTokens|Your new project deploy token has been created."
 msgstr ""
 
+msgid "Deployed"
+msgstr ""
+
 msgid "Deployed %{timeago}"
 msgstr ""
 
@@ -21772,9 +21760,6 @@ msgstr ""
 msgid "Environment|Cluster agent not found."
 msgstr ""
 
-msgid "Environment|Created on"
-msgstr ""
-
 msgid "Environment|Dashboard"
 msgstr ""
 
@@ -21785,9 +21770,6 @@ msgid "Environment|Environment status"
 msgstr ""
 
 msgid "Environment|External IP"
-msgstr ""
-
-msgid "Environment|Finished on"
 msgstr ""
 
 msgid "Environment|Flux Sync"
@@ -38829,9 +38811,6 @@ msgstr ""
 msgid "PackageRegistry|%{linkStart}Wildcards%{linkEnd} such as `my-package-*` are supported."
 msgstr ""
 
-msgid "PackageRegistry|%{message}. Delete this package and try again."
-msgstr ""
-
 msgid "PackageRegistry|%{name} version %{version} was first created %{datetime}"
 msgstr ""
 
@@ -39348,6 +39327,9 @@ msgid "PackageRegistry|There are security risks if packages are deleted while re
 msgstr ""
 
 msgid "PackageRegistry|There was a problem fetching the details for this package."
+msgstr ""
+
+msgid "PackageRegistry|There was a timeout and the package was not published. Delete this package and try again."
 msgstr ""
 
 msgid "PackageRegistry|There was an error publishing %{count} packages"
@@ -48386,9 +48368,6 @@ msgstr ""
 msgid "ScanResultPolicy|Attributes are automatically applied by the scanners"
 msgstr ""
 
-msgid "ScanResultPolicy|Automatically make approval rules optional when scan artifacts are missing from the target branch and a scan is required by a scan execution policy. This option only works with an existing scan execution policy that has matching scanners."
-msgstr ""
-
 msgid "ScanResultPolicy|Block the merge request until all criteria are met"
 msgstr ""
 
@@ -48402,9 +48381,6 @@ msgid "ScanResultPolicy|Customized CI Variables"
 msgstr ""
 
 msgid "ScanResultPolicy|Don't show me this again"
-msgstr ""
-
-msgid "ScanResultPolicy|Edge case settings"
 msgstr ""
 
 msgid "ScanResultPolicy|Except"
@@ -48425,10 +48401,7 @@ msgstr ""
 msgid "ScanResultPolicy|Failure cases:"
 msgstr ""
 
-msgid "ScanResultPolicy|Fallback behavior"
-msgstr ""
-
-msgid "ScanResultPolicy|Fallback behavior and edge case settings"
+msgid "ScanResultPolicy|Fallback behavior in case of policy failure"
 msgstr ""
 
 msgid "ScanResultPolicy|False positive"
@@ -48459,9 +48432,6 @@ msgid "ScanResultPolicy|License is:"
 msgstr ""
 
 msgid "ScanResultPolicy|License scanning allows only one criteria: Status"
-msgstr ""
-
-msgid "ScanResultPolicy|Make approval rules optional using scan execution policies"
 msgstr ""
 
 msgid "ScanResultPolicy|Matching"
@@ -49234,6 +49204,9 @@ msgstr ""
 msgid "SecurityConfiguration|Breach and Attack Simulation (BAS)"
 msgstr ""
 
+msgid "SecurityConfiguration|Breach and Attack Simulation is an incubating feature extending existing security testing by simulating adversary activity."
+msgstr ""
+
 msgid "SecurityConfiguration|Configuration guide"
 msgstr ""
 
@@ -49267,6 +49240,9 @@ msgstr ""
 msgid "SecurityConfiguration|Enable Auto DevOps"
 msgstr ""
 
+msgid "SecurityConfiguration|Enable incubating Breach and Attack Simulation focused features such as callback attacks in your DAST scans."
+msgstr ""
+
 msgid "SecurityConfiguration|Enable security training to help your developers learn how to fix vulnerabilities. Developers can view security training from selected educational providers, relevant to the detected vulnerability. Please note that security training is not accessible in an environment that is offline."
 msgstr ""
 
@@ -49277,6 +49253,9 @@ msgid "SecurityConfiguration|High-level vulnerability statistics across projects
 msgstr ""
 
 msgid "SecurityConfiguration|Immediately begin risk analysis and remediation with application security features. Start with SAST and Secret Detection, available to all plans. Upgrade to Ultimate to get all features, including:"
+msgstr ""
+
+msgid "SecurityConfiguration|Incubating feature"
 msgstr ""
 
 msgid "SecurityConfiguration|Learn more about vulnerability training"
@@ -49303,6 +49282,9 @@ msgstr ""
 msgid "SecurityConfiguration|Once you've enabled a scan for the default branch, any subsequent feature branch you create will include the scan. An enabled scanner will not be reflected as such until the pipeline has been successfully executed and it has generated valid artifacts."
 msgstr ""
 
+msgid "SecurityConfiguration|Out-of-Band Application Security Testing (OAST)"
+msgstr ""
+
 msgid "SecurityConfiguration|Quickly enable all continuous testing and compliance tools by enabling %{linkStart}Auto DevOps%{linkEnd}"
 msgstr ""
 
@@ -49322,6 +49304,9 @@ msgid "SecurityConfiguration|Security testing"
 msgstr ""
 
 msgid "SecurityConfiguration|Security training"
+msgstr ""
+
+msgid "SecurityConfiguration|Simulate breach and attack scenarios against your running application by attempting to detect and exploit known vulnerabilities."
 msgstr ""
 
 msgid "SecurityConfiguration|Something went wrong. Please refresh the page, or try again later."
@@ -49777,6 +49762,9 @@ msgstr ""
 msgid "SecurityOrchestration|Every time a pipeline runs for %{branches}%{branchExceptionsString}"
 msgstr ""
 
+msgid "SecurityOrchestration|Ex: top_level_group"
+msgstr ""
+
 msgid "SecurityOrchestration|Exception branches"
 msgstr ""
 
@@ -50164,9 +50152,6 @@ msgid "SecurityOrchestration|Show more projects"
 msgstr ""
 
 msgid "SecurityOrchestration|Show only linked security policy projects"
-msgstr ""
-
-msgid "SecurityOrchestration|Something went wrong, unable to fetch groups"
 msgstr ""
 
 msgid "SecurityOrchestration|Something went wrong, unable to fetch policies"
@@ -55538,9 +55523,6 @@ msgstr ""
 msgid "The source topic and the target topic are identical."
 msgstr ""
 
-msgid "The source topic and the target topic must belong to the same organization."
-msgstr ""
-
 msgid "The source topic is not a topic."
 msgstr ""
 
@@ -57527,12 +57509,6 @@ msgid "Todos|Marked 1 to-do as done"
 msgid_plural "Todos|Marked %d to-dos as done"
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "Todos|Marked as done"
-msgstr ""
-
-msgid "Todos|Marked as undone"
-msgstr ""
 
 msgid "Todos|Member access request"
 msgstr ""
@@ -65043,9 +65019,6 @@ msgstr ""
 msgid "ciReport|Generic Report"
 msgstr ""
 
-msgid "ciReport|GitLab Duo Vulnerability Resolution, an AI feature, can suggest a possible fix."
-msgstr ""
-
 msgid "ciReport|License Compliance"
 msgstr ""
 
@@ -65315,9 +65288,6 @@ msgstr ""
 msgid "does not match dast_site_validation.project"
 msgstr ""
 
-msgid "does not support select options."
-msgstr ""
-
 msgid "download it"
 msgstr ""
 
@@ -65396,9 +65366,6 @@ msgid "exceeds the limit of %{bytes} bytes for directory name \"%{dirname}\""
 msgstr ""
 
 msgid "exceeds the limit of %{count} links"
-msgstr ""
-
-msgid "exceeds the limit of %{count}."
 msgstr ""
 
 msgid "expired on %{timebox_due_date}"

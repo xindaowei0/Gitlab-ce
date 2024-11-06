@@ -214,7 +214,7 @@ To implement this algorithm:
 ```shell
 export GROUP_NAME="gitlab-da"
 
-# Return subgroup IDs
+# Return sub group IDs
 glab api groups/$GROUP_NAME/subgroups | jq --compact-output '.[]' | jq --compact-output '.id'
 12034712
 67218622

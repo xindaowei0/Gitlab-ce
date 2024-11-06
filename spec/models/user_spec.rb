@@ -729,11 +729,11 @@ RSpec.describe User, feature_category: :user_profile do
       include_examples 'username validations'
 
       context 'when created without an organization' do
-        let_it_be(:default_organization) { create(:organization, :default) }
-        let_it_be(:user) { create(:user) }
+        let!(:default_organization) { create(:organization, :default) }
+        let(:user) { create(:user) }
 
         it 'is assigned to the default organization' do
-          expect(user.reload.organizations).to contain_exactly(Organizations::Organization.default_organization)
+          expect(user.organizations).to contain_exactly(Organizations::Organization.default_organization)
         end
       end
     end
