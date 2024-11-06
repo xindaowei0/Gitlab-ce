@@ -19,10 +19,18 @@ module Ci
             used_by_project_id: used_by_project.id
           )
 
-          if component_usage.save
+          component_last_usage = Ci::Catalog::Resources::Components::LastUsage.get_usage_for(component, used_by_project)
+
+          if component_last_usage.new_record?
+            component_last_usage.last_used_date = Time.current
+          else
+            component_last_usage.touch(:last_used_date)
+          end
+
+          if component_usage.save && component_last_usage.save
             ServiceResponse.success(message: 'Usage recorded')
           else
-            errors = component_usage.errors
+            errors = component_usage.errors || component_last_usage.errors
 
             if errors.size == 1 && errors.first.type == :taken # Only unique validation failed
               ServiceResponse.success(message: 'Usage already recorded for today')
