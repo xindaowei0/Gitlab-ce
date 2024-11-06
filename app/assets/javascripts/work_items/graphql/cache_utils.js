@@ -268,6 +268,28 @@ export const updateParent = ({ cache, fullPath, iid, workItem }) => {
   });
 };
 
+export const moveHierarchyChild = ({ cache, parentWorkItem, workItem, oldIndex, newIndex }) => {
+  const queryArgs = {
+    query: getWorkItemTreeQuery,
+    variables: { id: parentWorkItem.id },
+  };
+  const sourceData = cache.readQuery(queryArgs);
+
+  if (!sourceData) return;
+
+  cache.writeQuery({
+    ...queryArgs,
+    data: produce(sourceData, (draftState) => {
+      const children = findHierarchyWidgetChildren(draftState?.workItem);
+
+      if (children) {
+        children.splice(oldIndex, 1);
+        children.splice(newIndex, 0, workItem);
+      }
+    }),
+  });
+};
+
 export const updateWorkItemCurrentTodosWidget = ({ cache, fullPath, iid, todos }) => {
   const query = {
     query: workItemByIidQuery,

@@ -16,6 +16,7 @@ import {
   addHierarchyChild,
   removeHierarchyChild,
   optimisticUserPermissions,
+  moveHierarchyChild,
 } from '../../graphql/cache_utils';
 import toggleHierarchyTreeChildMutation from '../../graphql/client/toggle_hierarchy_tree_child.mutation.graphql';
 import moveWorkItem from '../../graphql/move_work_item.mutation.graphql';
@@ -359,6 +360,14 @@ export default {
               if (!toParentHasChildren) {
                 this.openChild(toParentId);
               }
+            } else {
+              moveHierarchyChild({
+                cache,
+                parentWorkItem: this.parent,
+                workItem: targetItem,
+                oldIndex,
+                newIndex,
+              });
             }
           },
           optimisticResponse: {
