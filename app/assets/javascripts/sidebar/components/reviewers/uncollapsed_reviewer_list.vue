@@ -122,7 +122,7 @@ export default {
       this.loadingStates[userId] = LOADING_STATE;
       this.$emit('remove-reviewer', {
         userId,
-        done: () => this.requestRemovalComplete(userId),
+        callback: () => this.requestRemovalComplete(userId),
       });
     },
     requestReviewComplete(userId, success) {
