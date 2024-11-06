@@ -1,9 +1,10 @@
-<script>
-import { GlIcon, GlToggle } from '@gitlab/ui';
+<!-- <script>
+import { GlFormCheckbox, GlIcon, GlToggle } from '@gitlab/ui';
 import { featureAccessLevelNone } from '../constants';
 
 export default {
   components: {
+    GlFormCheckbox,
     GlIcon,
     GlToggle,
   },
@@ -41,6 +42,26 @@ export default {
       type: Boolean,
       required: false,
       default: true,
+    },
+    label: {
+      type: String,
+      required: false,
+      default: null,
+    },
+    helpPath: {
+      type: String,
+      required: false,
+      default: null,
+    },
+    helpText: {
+      type: String,
+      required: false,
+      default: null,
+    },
+    locked: {
+      type: Boolean,
+      required: false,
+      default: false,
     },
   },
   computed: {
@@ -82,32 +103,47 @@ export default {
 </script>
 
 <template>
-  <div :data-for="name" class="project-feature-controls gl-mx-0 gl-my-3 gl-flex gl-items-center">
-    <input v-if="name" :name="name" :value="value" type="hidden" />
-    <gl-toggle
-      v-if="showToggle"
-      class="gl-mr-3"
-      :value="featureEnabled"
-      :disabled="disabledInput"
-      :label="label"
-      label-position="hidden"
-      @change="toggleFeature"
-    />
-    <div class="select-wrapper gl-grow">
-      <select
-        v-model="internalValue"
-        :disabled="displaySelectInput"
-        class="form-control project-repo-select select-control"
-      >
-        <option
-          v-for="[optionValue, optionName] in displayOptions"
-          :key="optionValue"
-          :value="optionValue"
+  <div>
+    <div :data-for="name" class="project-feature-controls gl-mx-0 gl-mt-2">
+      <div class="gl-mb-2 gl-flex">
+        <input v-if="name" :name="name" :value="value" type="hidden" />
+        <gl-form-checkbox
+          :disabled="disabledInput"
+          :checked="featureEnabled"
+          @change="toggleFeature"
         >
-          {{ optionName }}
-        </option>
-      </select>
-      <gl-icon name="chevron-down" class="gl-absolute gl-right-3 gl-top-3 gl-text-gray-500" />
+          <label v-if="label" class="!gl-mb-0" :class="{ 'gl-text-disabled': locked }">
+            {{ label }}
+          </label>
+          <slot name="label-icon"></slot>
+          <template v-if="helpText" #help>
+            <div>
+              <span class="gl-text-subtle"> {{ helpText }} </span>
+              <span v-if="helpPath"
+                ><a :href="helpPath" target="_blank">{{ __('Learn more') }}</a
+                >.</span
+              >
+            </div>
+          </template>
+        </gl-form-checkbox>
+      </div>
+
+      <div class="select-wrapper gl-grow">
+        <select
+          v-model="internalValue"
+          :disabled="displaySelectInput"
+          class="form-control project-repo-select select-control"
+        >
+          <option
+            v-for="[optionValue, optionName] in displayOptions"
+            :key="optionValue"
+            :value="optionValue"
+          >
+            {{ optionName }}
+          </option>
+        </select>
+        <gl-icon name="chevron-down" class="gl-absolute gl-right-3 gl-top-3 gl-text-gray-500" />
+      </div>
     </div>
   </div>
-</template>
+</template> -->
