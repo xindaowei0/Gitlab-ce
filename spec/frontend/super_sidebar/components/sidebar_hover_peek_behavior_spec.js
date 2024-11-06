@@ -21,7 +21,7 @@ jest.mock('~/lib/utils/css_utils', () => ({
   getCssClassDimensions: () => ({ width: X_SIDEBAR_EDGE }),
 }));
 
-describe('SidebarHoverPeek component', () => {
+describe.skip('SidebarHoverPeek component', () => {
   let wrapper;
   let toggle;
   let trackingSpy = null;

@@ -100,6 +100,7 @@ async function main() {
       '--testSequencer',
       './scripts/frontend/check_jest_vue3_quarantine_sequencer.js',
       '--logHeapUsage',
+      '--silent',
     ],
     {
       stdio: 'inherit',
