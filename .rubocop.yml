@@ -177,6 +177,13 @@ RSpec/SpecFilePathSuffix:
     - 'spec/requests/api/v3/*'
     - 'spec/fixtures/**/*'
 
+RSpec/TrackingMatchers:
+  Include:
+    - 'spec/components/**/*'
+    - 'ee/spec/components/**/*'
+    - 'spec/views/**/*'
+    - 'ee/spec/views/**/*'
+
 # Configuration parameters: AllowSubject.
 RSpec/MultipleMemoizedHelpers:
   Max: 25
