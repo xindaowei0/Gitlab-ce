@@ -4,6 +4,7 @@ class StageEntity < Grape::Entity
   include RequestAwareEntity
 
   expose :name
+  expose :id
 
   expose :title do |stage|
     "#{stage.name}: #{detailed_status.label}"
