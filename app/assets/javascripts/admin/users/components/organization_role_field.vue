@@ -8,8 +8,8 @@ export default {
   i18n: {
     label: __('Role'),
   },
-  inputName: 'user[organization_access_level]',
-  inputId: 'user[organization_access_level]',
+  inputName: 'user[organization_users[][access_level]]',
+  inputId: 'user_organization_users_access_level',
   roleListboxItems: [
     {
       text: __('User'),

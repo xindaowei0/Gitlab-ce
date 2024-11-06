@@ -212,6 +212,44 @@ RSpec.describe Organizations::Organization, type: :model, feature_category: :cel
     end
   end
 
+  describe '.can_admin_organizations' do
+    let_it_be(:current_user) { create(:user) }
+    let_it_be(:organizations) do
+      create_list(:organization, 3).each do |organization|
+        organization.add_owner(current_user)
+      end
+    end
+
+    let_it_be(:organization_ids) { organizations.pluck(:id) }
+
+    context 'when current user is owner of all organizations' do
+      subject { described_class.can_admin_organizations?(current_user, organization_ids) }
+
+      it { is_expected.to eq(true) }
+    end
+
+    context 'when user is not an owner of the organizations' do
+      let_it_be(:other_user) { create(:user) }
+
+      subject { described_class.can_admin_organizations?(other_user, organization_ids) }
+
+      it { is_expected.to eq(false) }
+    end
+
+    it 'prevents n+1 queries' do
+      control = ActiveRecord::QueryRecorder.new do
+        organization_id_sample = organization_ids.first
+        described_class.can_admin_organizations?(current_user, organization_id_sample)
+      end
+
+      action = ActiveRecord::QueryRecorder.new do
+        described_class.can_admin_organizations?(current_user, organization_ids)
+      end
+
+      expect { action }.to issue_same_number_of_queries_as { control }
+    end
+  end
+
   describe '#id' do
     context 'when organization is default' do
       it 'has id 1' do

@@ -3,7 +3,8 @@
 module Users
   class UpdateService < BaseService
     include NewUserNotifier
-    attr_reader :user, :identity_params
+
+    attr_reader :user, :identity_params, :organization_users
 
     ATTRS_REQUIRING_PASSWORD_CHECK = %w[email].freeze
     BATCH_SIZE = 100
@@ -12,12 +13,15 @@ module Users
       @current_user = current_user
       @validation_password = params.delete(:validation_password)
       @user = params.delete(:user)
+      @organization_users = params.delete(:organization_users)
       @status_params = params.delete(:status)
       @identity_params = params.slice(*identity_attributes)
       @params = params.dup
     end
 
     def execute(validate: true, check_password: false, &block)
+      return organization_permission_error unless can_admin_organizations?
+
       yield(@user) if block
 
       user_exists = @user.persisted?
@@ -50,6 +54,20 @@ module Users
     end
 
     private
+
+    def organization_permission_error
+      message = 'Insufficient organization permission'
+
+      @user.errors.add(:base, message)
+      error(message)
+    end
+
+    def can_admin_organizations?
+      return true if current_user&.can?(:admin_all_resources)
+
+      organization_ids = organization_users&.pluck(:organization_id)
+      Organizations::Organization.can_admin_organizations?(current_user, organization_ids)
+    end
 
     def require_password_check?
       return false unless @user.persisted?
@@ -94,6 +112,7 @@ module Users
 
     def assign_attributes
       @user.assign_attributes(params.except(*identity_attributes)) unless params.empty?
+      @user.assign_attributes(organization_users_attributes: organization_users) if organization_users
     end
 
     def assign_identity

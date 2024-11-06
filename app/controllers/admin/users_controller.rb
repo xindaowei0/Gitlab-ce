@@ -211,7 +211,7 @@ class Admin::UsersController < Admin::ApplicationController
 
   def create
     opts = user_params.merge(reset_password: true, skip_confirmation: true)
-    opts[:organization_id] ||= Current.organization&.id
+    opts = format_organization_params(opts)
 
     @user = Users::CreateService.new(current_user, opts).execute
 
@@ -380,8 +380,6 @@ class Admin::UsersController < Admin::ApplicationController
       :mastodon,
       :name,
       :note,
-      :organization_id,
-      :organization_access_level,
       :password_expires_at,
       :private_profile,
       :projects_limit,
@@ -392,8 +390,24 @@ class Admin::UsersController < Admin::ApplicationController
       :twitter,
       :username,
       :website_url,
-      { credit_card_validation_attributes: [:credit_card_validated_at] }
+      { credit_card_validation_attributes: [:credit_card_validated_at] },
+      { organization_users: [:id, :organization_id, :access_level] }
     ]
+  end
+
+  # For Cells 1.0, users are expected to belong to single Organization only.
+  # This method must be removed by https://gitlab.com/gitlab-org/gitlab/-/issues/502795
+  # which would support multiple organizations and consume `organization_users` directly.
+  def format_organization_params(current_params)
+    updated_params = current_params.dup
+
+    organization_user = updated_params.delete(:organization_users)&.first
+    return updated_params unless organization_user
+
+    updated_params[:organization_id] = organization_user[:organization_id] || Current.organization&.id
+    updated_params[:organization_access_level] = organization_user[:access_level] if organization_user[:access_level]
+
+    updated_params
   end
 
   def update_user(&block)

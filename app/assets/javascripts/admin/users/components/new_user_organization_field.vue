@@ -10,8 +10,8 @@ export default {
   name: 'NewUserOrganizationField',
   AVATAR_SHAPE_OPTION_RECT,
   organizationsQuery,
-  inputName: 'user[organization_id]',
-  inputId: 'user_organization_id',
+  inputName: 'user[organization_users[][organization_id]]',
+  inputId: 'user_organization_users_organization_id',
   i18n: {
     organizationSelectLabel: s__('Organization|Select an organization'),
   },

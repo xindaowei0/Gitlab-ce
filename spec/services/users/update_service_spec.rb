@@ -170,6 +170,94 @@ RSpec.describe Users::UpdateService, feature_category: :user_profile do
       end.not_to raise_error
     end
 
+    context 'when updating organization user data' do
+      let_it_be(:organization) { create(:organization, organization_users: create_list(:organization_owner, 3)) }
+
+      let_it_be_with_reload(:organization_user) { organization.organization_users.first }
+
+      shared_examples 'organization user update fails' do |error_message|
+        subject(:execute) do
+          update_user(
+            current_user,
+            username: 'foo',
+            organization_users: [{ organization_id: organization_id, access_level: 'owner' }]
+          )
+        end
+
+        it 'adds not found error message to user object' do
+          execute
+
+          expect(current_user.errors.full_messages).to include(error_message)
+        end
+
+        it 'returns not found error message', :aggregate_failures do
+          result = execute
+
+          expect(result[:status]).to eq(:error)
+          expect(result[:message]).to eq(error_message)
+        end
+
+        it 'does not persist other user updates' do
+          expect { execute }.not_to change { current_user.reload.username }
+        end
+      end
+
+      context 'when user can admin organization' do
+        let_it_be(:current_user) { organization_user.user }
+        let_it_be(:other_organization_user) { create(:organization_owner, user: current_user) }
+
+        Organizations::OrganizationUser.access_levels.each_key do |organization_access_level|
+          context "when organization_access_level param is #{organization_access_level}" do
+            subject(:execute) do
+              update_user(current_user, organization_users: [{
+                id: organization_user.id,
+                organization_id: organization.id,
+                access_level: organization_access_level
+              }])
+            end
+
+            it "updates organization access level to #{organization_access_level}", :aggregate_failures do
+              result = execute
+
+              expect(result[:status]).to eq(:success), result[:message]
+              expect(organization_user.reload.access_level).to eq(organization_access_level)
+            end
+
+            it 'does not modify organization record on organizations not in params' do
+              expect { execute }.not_to change { other_organization_user.reload.access_level }
+            end
+          end
+        end
+
+        context 'when target user does not belong to the organization' do
+          let_it_be(:target_user) { create(:user) }
+
+          it 'adds user to the organization', :aggregate_failures do
+            result = described_class.new(
+              current_user,
+              { user: target_user, organization_users: [{ organization_id: organization.id }] }
+            ).execute
+
+            expect(result[:status]).to eq(:success)
+            expect(organization.user?(target_user)).to eq(true)
+          end
+        end
+
+        context 'when organization does not exists' do
+          let_it_be(:organization_id) { non_existing_record_id }
+
+          it_behaves_like 'organization user update fails', 'Organization users organization must exist'
+        end
+      end
+
+      context 'when user cannot admin organization' do
+        let_it_be(:current_user) { create(:organization_user).user }
+        let_it_be(:organization_id) { organization.id }
+
+        it_behaves_like 'organization user update fails', 'Insufficient organization permission'
+      end
+    end
+
     describe 'updates the enabled_following' do
       let(:user) { create(:user) }
 

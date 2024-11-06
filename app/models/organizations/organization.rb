@@ -30,6 +30,7 @@ module Organizations
     has_one :organization_detail, inverse_of: :organization, autosave: true
 
     has_many :organization_users, inverse_of: :organization
+    has_many :organization_owners, -> { owner }, inverse_of: :organization, class_name: 'OrganizationUser'
     # if considering disable_joins on the below see:
     # https://gitlab.com/gitlab-org/gitlab/-/merge_requests/140343#note_1705047949
     has_many :users, through: :organization_users, inverse_of: :organizations
@@ -63,6 +64,12 @@ module Organizations
       id == DEFAULT_ORGANIZATION_ID
     end
 
+    def self.can_admin_organizations?(user, ids)
+      includes(:organization_owners).where(id: ids).find_each.all? do |organization|
+        user.can?(:admin_organization, organization)
+      end
+    end
+
     # Required for Gitlab::VisibilityLevel module
     def visibility_level_field
       :visibility_level
@@ -82,7 +89,7 @@ module Organizations
 
     def owner_user_ids
       # rubocop:disable Database/AvoidUsingPluckWithoutLimit -- few owners, and not used with IN clause
-      organization_users.owners.pluck(:user_id)
+      organization_owners.pluck(:user_id)
       # rubocop:enable Database/AvoidUsingPluckWithoutLimit
     end
     strong_memoize_attr :owner_user_ids
@@ -92,11 +99,11 @@ module Organizations
     end
 
     def owner?(user)
-      organization_users.owners.exists?(user: user)
+      organization_owners.exists?(user: user)
     end
 
     def add_owner(user)
-      organization_users.owners.create(user: user)
+      organization_owners.create(user: user)
     end
 
     def web_url(only_path: nil)
