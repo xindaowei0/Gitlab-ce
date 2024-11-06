@@ -43,6 +43,11 @@ module Sidebars
           end
         end
 
+        override :pill_count_field
+        def pill_count_field
+          'openMergeRequestsCount' if Feature.enabled?(:async_sidebar_counts, context.group.root_ancestor)
+        end
+
         override :pill_html_options
         def pill_html_options
           {

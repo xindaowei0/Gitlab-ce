@@ -50,6 +50,11 @@ module Sidebars
           nil
         end
 
+        override :pill_count_field
+        def pill_count_field
+          'openIssuesCount' if Feature.enabled?(:async_sidebar_counts, context.group.root_ancestor)
+        end
+
         override :pill_html_options
         def pill_html_options
           {
