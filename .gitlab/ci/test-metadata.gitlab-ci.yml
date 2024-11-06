@@ -63,8 +63,5 @@ verify-tests-metadata:
   stage: post-test
   needs:
     - update-tests-metadata
-  before_script:
-    - source scripts/utils.sh
-    - bundle_install_script
   script:
-    - bundle exec scripts/setup/tests-metadata.rb verify
+    - scripts/setup/tests-metadata.rb verify
