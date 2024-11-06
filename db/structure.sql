@@ -19218,7 +19218,8 @@ CREATE TABLE security_scans (
     pipeline_id bigint,
     latest boolean DEFAULT true NOT NULL,
     status smallint DEFAULT 0 NOT NULL,
-    findings_partition_number integer DEFAULT 1 NOT NULL
+    findings_partition_number integer DEFAULT 1 NOT NULL,
+    CONSTRAINT check_2d56d882f6 CHECK ((project_id IS NOT NULL))
 );
 
 CREATE SEQUENCE security_scans_id_seq
