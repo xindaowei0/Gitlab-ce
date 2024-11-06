@@ -11701,6 +11701,9 @@ msgstr ""
 msgid "CiCatalog|Partner"
 msgstr ""
 
+msgid "CiCatalog|Private - This component project can only be viewed by project members."
+msgstr ""
+
 msgid "CiCatalog|Publish the CI/CD components in this project to the CI/CD Catalog"
 msgstr ""
 
@@ -11747,6 +11750,9 @@ msgid "CiCatalog|There was an error fetching CI/CD Catalog projects."
 msgstr ""
 
 msgid "CiCatalog|There was an error fetching the CI/CD Catalog project count."
+msgstr ""
+
+msgid "CiCatalog|This component project can only be viewed by project members."
 msgstr ""
 
 msgid "CiCatalog|This project is no longer a CI/CD Catalog project."
@@ -48377,7 +48383,16 @@ msgstr ""
 msgid "ScanResultPolicy|%{count} licenses"
 msgstr ""
 
+msgid "ScanResultPolicy|%{listName} (%{licenceCount} %{licences})"
+msgstr ""
+
+msgid "ScanResultPolicy|%{listType} according to the %{buttonType}"
+msgstr ""
+
 msgid "ScanResultPolicy|Add new criteria"
+msgstr ""
+
+msgid "ScanResultPolicy|Add new license"
 msgstr ""
 
 msgid "ScanResultPolicy|Age criteria can only be added for pre-existing vulnerabilities"
@@ -48386,7 +48401,19 @@ msgstr ""
 msgid "ScanResultPolicy|Age is:"
 msgstr ""
 
+msgid "ScanResultPolicy|Allow except on"
+msgstr ""
+
 msgid "ScanResultPolicy|Allow the merge request to proceed, even if not all criteria are met"
+msgstr ""
+
+msgid "ScanResultPolicy|Allowed"
+msgstr ""
+
+msgid "ScanResultPolicy|Allowed license"
+msgstr ""
+
+msgid "ScanResultPolicy|Allowlist or Denylist"
 msgstr ""
 
 msgid "ScanResultPolicy|Attribute is:"
@@ -48413,10 +48440,25 @@ msgstr ""
 msgid "ScanResultPolicy|Customized CI Variables"
 msgstr ""
 
+msgid "ScanResultPolicy|Denied"
+msgstr ""
+
+msgid "ScanResultPolicy|Denied license"
+msgstr ""
+
+msgid "ScanResultPolicy|Deny except on"
+msgstr ""
+
 msgid "ScanResultPolicy|Don't show me this again"
 msgstr ""
 
 msgid "ScanResultPolicy|Edge case settings"
+msgstr ""
+
+msgid "ScanResultPolicy|Edit allowlist"
+msgstr ""
+
+msgid "ScanResultPolicy|Edit denylist"
 msgstr ""
 
 msgid "ScanResultPolicy|Except"
@@ -48473,6 +48515,9 @@ msgstr ""
 msgid "ScanResultPolicy|License scanning allows only one criteria: Status"
 msgstr ""
 
+msgid "ScanResultPolicy|License status"
+msgstr ""
+
 msgid "ScanResultPolicy|Make approval rules optional using scan execution policies"
 msgstr ""
 
@@ -48498,6 +48543,9 @@ msgid "ScanResultPolicy|No settings available for this policy"
 msgstr ""
 
 msgid "ScanResultPolicy|Only 1 age criteria is allowed"
+msgstr ""
+
+msgid "ScanResultPolicy|Only 1 licence status criteria is allowed"
 msgstr ""
 
 msgid "ScanResultPolicy|Only 2 attribute criteria are allowed"
@@ -48551,6 +48599,12 @@ msgstr ""
 msgid "ScanResultPolicy|Required scanners defined in the condition did not run or produce any artifacts."
 msgstr ""
 
+msgid "ScanResultPolicy|Save allowlist"
+msgstr ""
+
+msgid "ScanResultPolicy|Save denylist"
+msgstr ""
+
 msgid "ScanResultPolicy|Select a scan type before adding criteria"
 msgstr ""
 
@@ -48563,10 +48617,16 @@ msgstr ""
 msgid "ScanResultPolicy|Select licenses"
 msgstr ""
 
+msgid "ScanResultPolicy|Select list type"
+msgstr ""
+
 msgid "ScanResultPolicy|Severity is:"
 msgstr ""
 
 msgid "ScanResultPolicy|Status is:"
+msgstr ""
+
+msgid "ScanResultPolicy|The product %{verb} use the selected licenses"
 msgstr ""
 
 msgid "ScanResultPolicy|Unknown"
@@ -48611,13 +48671,22 @@ msgstr ""
 msgid "ScanResultPolicy|When this policy's criteria %{strongStart}cannot be met:%{strongEnd}"
 msgstr ""
 
+msgid "ScanResultPolicy|You can have only one of the two: deny list or allow list."
+msgstr ""
+
 msgid "ScanResultPolicy|You have selected all protected branches in this policy's rules. To better protect your project, you should leave this setting enabled. %{linkStart}What are the risks of allowing pushing and force pushing?%{linkEnd}"
+msgstr ""
+
+msgid "ScanResultPolicy|allowlist"
 msgstr ""
 
 msgid "ScanResultPolicy|any commits"
 msgstr ""
 
 msgid "ScanResultPolicy|any unsigned commits"
+msgstr ""
+
+msgid "ScanResultPolicy|denylist"
 msgstr ""
 
 msgid "ScanResultPolicy|license status"
@@ -49855,6 +49924,9 @@ msgstr ""
 msgid "SecurityOrchestration|If %{scanners} of the default branch finds %{severity_level} vulnerabilities are no longer detected."
 msgstr ""
 
+msgid "SecurityOrchestration|If any of the following occur:"
+msgstr ""
+
 msgid "SecurityOrchestration|If any scanner finds a newly detected critical vulnerability in an open merge request targeting the main branch, then require two approvals from any two members of the application security team."
 msgstr ""
 
@@ -50049,7 +50121,7 @@ msgstr ""
 msgid "SecurityOrchestration|Policy type"
 msgstr ""
 
-msgid "SecurityOrchestration|Require %{approvals} %{plural} from %{approvers} if any of the following occur:"
+msgid "SecurityOrchestration|Require %{approvals} %{plural} from %{approvers}"
 msgstr ""
 
 msgid "SecurityOrchestration|Require Approvers"
@@ -64750,6 +64822,9 @@ msgstr ""
 msgid "cURL:"
 msgstr ""
 
+msgid "can"
+msgstr ""
+
 msgid "can contain only digits"
 msgstr ""
 
@@ -64808,6 +64883,9 @@ msgid "can't include: %{invalid_storages}"
 msgstr ""
 
 msgid "can't reference a branch that does not exist"
+msgstr ""
+
+msgid "cannot"
 msgstr ""
 
 msgid "cannot assign a linked work item as a parent"
@@ -65782,6 +65860,11 @@ msgstr ""
 
 msgid "lfs objects"
 msgstr ""
+
+msgid "licence"
+msgid_plural "licenses"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "limit of %{project_limit} reached"
 msgstr ""
