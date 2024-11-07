@@ -134,7 +134,7 @@ export default {
 <template>
   <div>
     <template v-if="isCurrentState($options.STATE_UNSUPPORTED)">
-      <gl-alert variant="danger" :dismissible="false">{{ errorMessage }}</gl-alert>
+      <gl-alert variant="danger" :dismissible="false" class="gl-mb-5">{{ errorMessage }}</gl-alert>
     </template>
 
     <template v-else-if="isCurrentState($options.STATE_READY)">

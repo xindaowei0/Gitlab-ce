@@ -15,6 +15,14 @@ RSpec.describe 'Two factor auths', feature_category: :system_access do
     context 'when user has two-factor authentication disabled' do
       let_it_be(:user) { create(:user) }
 
+      it 'passes axe automated accessibility testing', :js do
+        visit profile_two_factor_auth_path
+
+        wait_for_requests
+
+        expect(page).to be_axe_clean
+      end
+
       it 'requires the current password to set up two factor authentication', :js do
         visit profile_two_factor_auth_path
 
@@ -145,6 +153,14 @@ RSpec.describe 'Two factor auths', feature_category: :system_access do
 
     context 'when user has two-factor authentication enabled' do
       let_it_be(:user) { create(:user, :two_factor_via_otp, :two_factor_via_webauthn) }
+
+      it 'passes axe automated accessibility testing', :js do
+        visit profile_two_factor_auth_path
+
+        wait_for_requests
+
+        expect(page).to be_axe_clean
+      end
 
       it 'requires the current_password to delete the OTP authenticator', :js do
         visit profile_two_factor_auth_path
