@@ -26,8 +26,12 @@
 
     - if Feature.enabled?(:pat_expiry_inherited_members_notification, :instance)
       .form-group
-        = f.label :resource_token_expiry_inherited_members, _('Expiry notification emails about group and project access tokens should be sent to:')
-        = f.gitlab_ui_radio_component :resource_token_expiry_inherited_members, true, _('All direct and inherited members of the group or project')
-        = f.gitlab_ui_radio_component :resource_token_expiry_inherited_members, false, _('Only direct members of the group or project')
+        = f.label :token_expiry_notify_inherited, _('Expiry notification emails about group and project access tokens should be sent to:')
+        = f.gitlab_ui_radio_component :token_expiry_notify_inherited, true, _('All direct and inherited members of the group or project')
+        = f.gitlab_ui_radio_component :token_expiry_notify_inherited, false, _('Only direct members of the group or project')
+
+      .form-group
+        = f.gitlab_ui_checkbox_component :lock_token_expiry_notify_inherited,
+          s_('CascadingSettings|Enforce this seting for all groups on this instance.')
 
   = f.submit _('Save changes'), pajamas_button: true, data: { testid: 'save-changes-button' }

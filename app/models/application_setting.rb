@@ -662,7 +662,10 @@ class ApplicationSetting < ApplicationRecord
   validates :importers, json_schema: { filename: "application_setting_importers" }
 
   jsonb_accessor :transactional_emails,
-    resource_token_expiry_inherited_members: [:boolean, { default: true }]
+    token_expiry_notify_inherited: [:boolean, { default: false }]
+
+  jsonb_accessor :transactional_emails,
+    lock_token_expiry_notify_inherited: [:boolean, { default: false }]
 
   validates :transactional_emails, json_schema: { filename: "application_setting_transactional_emails" }
 
