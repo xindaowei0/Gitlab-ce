@@ -4,5 +4,7 @@
 - page_title _("Edit"), @label.name, _("Labels")
 - show_lock_on_merge = @group.supports_lock_on_merge?
 
-= render ::Layouts::PageHeadingComponent.new(_('Edit label'))
+%h1.page-title.gl-text-size-h-display
+  = _('Edit label')
+
 = render 'shared/labels/form', url: group_label_path(@group, @label), back_path: @previous_labels_path, show_lock_on_merge: show_lock_on_merge
