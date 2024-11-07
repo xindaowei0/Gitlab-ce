@@ -566,6 +566,7 @@ RSpec.describe Gitlab::GithubImport::UserFinder, :clean_gitlab_redis_shared_stat
   end
 
   describe '#id_for_github_id' do
+    let(:project) { create(:project, import_type: 'github', import_url: 'https://api.github.com') }
     let(:id) { 4 }
 
     before do

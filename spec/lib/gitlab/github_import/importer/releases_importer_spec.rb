@@ -36,6 +36,10 @@ RSpec.describe Gitlab::GithubImport::Importer::ReleasesImporter, feature_categor
     end
   end
 
+  before do
+    project.build_or_assign_import_data(data: { user_contribution_mapping_enabled: true })
+  end
+
   describe '#execute' do
     before do
       stub_email_for_github_username
