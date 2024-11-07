@@ -94,6 +94,10 @@ RSpec.configure do |config|
     metadata[:type] = :presenter
   end
 
+  config.before do |example|
+    RspecMetadataValidator.validate!(example.metadata)
+  end
+
   # Add :full_backtrace tag to an example if full_backtrace output is desired
   config.before(:each, full_backtrace: true) do |example|
     config.full_backtrace = true
