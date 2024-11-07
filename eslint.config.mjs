@@ -5,7 +5,6 @@ import { existsSync } from 'node:fs';
 import localRules from 'eslint-plugin-local-rules';
 import js from '@eslint/js';
 import { FlatCompat } from '@eslint/eslintrc';
-import * as graphqlEslint from '@graphql-eslint/eslint-plugin';
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
@@ -30,9 +29,8 @@ const extendConfigs = [
 // rewrite.
 let jhConfigs = [];
 if (existsSync(path.resolve(dirname, 'jh'))) {
-  const pathToJhConfig = path.resolve(dirname, 'jh/eslint.config.js')
-  // eslint-disable-next-line import/no-dynamic-require, no-unsanitized/method
-  jhConfigs = (await import(pathToJhConfig)).default;
+  // eslint-disable-next-line import/no-unresolved, import/extensions
+  jhConfigs = (await import('jh/eslint.config.js')).default;
 }
 
 const jestConfig = {
@@ -89,17 +87,6 @@ export default [
   },
   ...compat.extends(...extendConfigs),
   ...compat.plugins('no-jquery', '@graphql-eslint'),
-  {
-    rules: {
-      'no-unused-vars': [
-        'error',
-        {
-          caughtErrors: 'none',
-          ignoreRestSiblings: true,
-        },
-      ],
-    },
-  },
   {
     files: ['**/*.{js,vue}'],
 
@@ -554,14 +541,6 @@ export default [
     rules: {
       'filenames/match-regex': 'off',
       '@gitlab/require-i18n-strings': 'off',
-      'import/no-unresolved': [
-        'error',
-        // The test fixtures are dynamically generated in CI during
-        // the `frontend-fixtures` job. They may not be present during linting.
-        {
-          ignore: ['^test_fixtures/'],
-        },
-      ],
     },
   },
   {
@@ -572,11 +551,9 @@ export default [
       sourceType: 'script',
 
       parserOptions: {
-        parser: { ...graphqlEslint, meta: { name: '@graphql-eslint' } },
-        graphQLConfig: {
-          documents: '{,ee/,jh/}app/**/*.graphql',
-          schema: './tmp/tests/graphql/gitlab_schema_apollo.graphql',
-        },
+        parser: '@graphql-eslint/eslint-plugin',
+        operations: '{,ee/,jh/}app/**/*.graphql',
+        schema: './tmp/tests/graphql/gitlab_schema_apollo.graphql',
       },
     },
 

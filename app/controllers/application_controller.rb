@@ -49,7 +49,7 @@ class ApplicationController < BaseActionController
   # all other before filters that could have set the user.
   before_action :auth_user
 
-  around_action :set_current_context
+  prepend_around_action :set_current_context
 
   around_action :sessionless_bypass_admin_mode!, if: :sessionless_user?
   around_action :set_locale
@@ -180,13 +180,14 @@ class ApplicationController < BaseActionController
   # (e.g. tokens) to authenticate the user, whereas Devise sets current_user.
   #
   def auth_user
-    if user_signed_in?
-      current_user
-    else
-      try(:authenticated_user)
+    strong_memoize(:auth_user) do
+      if user_signed_in?
+        current_user
+      else
+        try(:authenticated_user)
+      end
     end
   end
-  strong_memoize_attr :auth_user
 
   # Devise defines current_user to be:
   #

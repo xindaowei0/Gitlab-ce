@@ -92,8 +92,7 @@ module Repositories
     end
 
     def download_actions(object, lfs_object)
-      lfs_file = lfs_object.file
-      if lfs_file.file_storage? || lfs_file.proxy_download_enabled?
+      if lfs_object.file.file_storage? || lfs_object.file.class.proxy_download_enabled?
         proxy_download_actions(object)
       else
         direct_download_actions(lfs_object)

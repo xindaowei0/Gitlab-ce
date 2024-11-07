@@ -288,28 +288,6 @@ Instead, use **assign**. For example:
 
 Use **authenticated user** instead of other variations, like **signed in user** or **logged in user**.
 
-## authenticate
-
-Try to use the most suitable preposition when using **authenticate** as a verb.
-
-Use **authenticate with** when referring to a system or provider that
-performs the authentication, like a token or a service like OAuth. 
-
-For example:
-  
-- Authenticate with a deploy token.
-- Authenticate with your credentials.
-- Authenticate with OAuth.
-- The runner uses an authentication token to authenticate with GitLab.
-
-Use **authenticate against** when referring to a resource that contains
-credentials that are checked for validation. 
-
-For example:
-
-- The client authenticates against the LDAP directory.
-- The script authenticates against the local user database.
-
 ## before you begin
 
 Use **before you begin** when documenting the tasks that must be completed or the conditions that must be met before a user can complete a tutorial. Do not use **requirements** or **prerequisites**.
@@ -2073,7 +2051,7 @@ Searching is different from [filtering](#filter).
 
 When referring to the subscription billing model:
 
-- For GitLab.com, use **seats**. Customers purchase seats. Users occupy seats when they are invited
+- For GitLab SaaS, use **seats**. Customers purchase seats. Users occupy seats when they are invited
   to a group, with some [exceptions](../../../subscriptions/gitlab_com/index.md#how-seat-usage-is-determined).
 - For GitLab self-managed, use **users**. Customers purchase subscriptions for a specified number of **users**.
 
@@ -2337,12 +2315,6 @@ Use title case for **To-Do List**. ([Vale](../testing/vale.md) rule: [`ToDo.yml`
 You **turn on** or **turn off** a toggle. For example:
 
 - Turn on the **blah** toggle.
-
-## top-level group
-
-Use lowercase for **top-level group** (hyphenated). 
-
-Do not use **root group**.
 
 ## TFA, two-factor authentication
 
