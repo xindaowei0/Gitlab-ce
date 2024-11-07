@@ -7,6 +7,7 @@ RSpec.describe MergeRequestPolicy, feature_category: :code_review_workflow do
 
   let_it_be(:guest) { create(:user) }
   let_it_be(:author) { create(:user) }
+  let_it_be(:planner) { create(:user) }
   let_it_be(:reporter) { create(:user) }
   let_it_be(:developer) { create(:user) }
   let_it_be(:non_team_member) { create(:user) }
@@ -74,6 +75,7 @@ RSpec.describe MergeRequestPolicy, feature_category: :code_review_workflow do
     before do
       project.add_guest(guest)
       project.add_guest(author)
+      project.add_planner(planner)
       project.add_developer(developer)
       project.add_developer(bot)
     end
@@ -98,6 +100,30 @@ RSpec.describe MergeRequestPolicy, feature_category: :code_review_workflow do
 
           it do
             is_expected.to be_allowed(:approve_merge_request)
+          end
+
+          it do
+            is_expected.to be_disallowed(:reset_merge_request_approvals)
+          end
+        end
+
+        context 'and the user is a planner' do
+          let(:user) { planner }
+
+          it do
+            is_expected.to be_allowed(:update_merge_request)
+          end
+
+          it do
+            is_expected.to be_allowed(:reopen_merge_request)
+          end
+
+          it do
+            is_expected.to be_allowed(:approve_merge_request)
+          end
+
+          it do
+            is_expected.to be_allowed(:mark_note_as_internal)
           end
 
           it do
@@ -134,6 +160,12 @@ RSpec.describe MergeRequestPolicy, feature_category: :code_review_workflow do
         it_behaves_like 'a denied user'
       end
 
+      describe 'a planner' do
+        subject { planner }
+
+        it_behaves_like 'a denied user'
+      end
+
       describe 'a developer' do
         subject { developer }
 
@@ -159,6 +191,12 @@ RSpec.describe MergeRequestPolicy, feature_category: :code_review_workflow do
 
       describe 'the author' do
         subject { author }
+
+        it_behaves_like 'a denied user'
+      end
+
+      describe 'a planner' do
+        subject { planner }
 
         it_behaves_like 'a denied user'
       end
@@ -189,6 +227,10 @@ RSpec.describe MergeRequestPolicy, feature_category: :code_review_workflow do
         expect(permissions(developer, merge_request)).to be_allowed(:reopen_merge_request)
       end
 
+      it 'prevents planner from reopening merge request' do
+        expect(permissions(planner, merge_request)).to be_disallowed(:reopen_merge_request)
+      end
+
       it 'prevents guest from reopening merge request' do
         expect(permissions(guest, merge_request)).to be_disallowed(:reopen_merge_request)
       end
@@ -203,6 +245,10 @@ RSpec.describe MergeRequestPolicy, feature_category: :code_review_workflow do
 
       it 'prevents developer from reopening merge request' do
         expect(permissions(developer, merge_request_locked)).to be_disallowed(:reopen_merge_request)
+      end
+
+      it 'prevents planners from reopening merge request' do
+        expect(permissions(planner, merge_request_locked)).to be_disallowed(:reopen_merge_request)
       end
 
       it 'prevents guests from reopening merge request' do
@@ -244,6 +290,7 @@ RSpec.describe MergeRequestPolicy, feature_category: :code_review_workflow do
     before_all do
       group.add_guest(guest)
       group.add_guest(author)
+      group.add_planner(planner)
       group.add_reporter(reporter)
       group.add_developer(developer)
       group.add_developer(bot)
@@ -288,6 +335,12 @@ RSpec.describe MergeRequestPolicy, feature_category: :code_review_workflow do
           it_behaves_like 'a denied user'
         end
 
+        describe 'a planner' do
+          subject { planner }
+
+          it_behaves_like 'a denied user'
+        end
+
         describe 'a reporter' do
           subject { permissions(reporter, merge_request) }
 
@@ -315,6 +368,12 @@ RSpec.describe MergeRequestPolicy, feature_category: :code_review_workflow do
 
       describe 'a guest' do
         subject { guest }
+
+        it_behaves_like 'a denied user'
+      end
+
+      describe 'a planner' do
+        subject { planner }
 
         it_behaves_like 'a denied user'
       end

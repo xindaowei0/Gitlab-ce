@@ -553,6 +553,10 @@ class Group < Namespace
     add_member(user, :guest, current_user: current_user)
   end
 
+  def add_planner(user, current_user = nil)
+    add_member(user, :planner, current_user: current_user)
+  end
+
   def add_reporter(user, current_user = nil)
     add_member(user, :reporter, current_user: current_user)
   end
@@ -978,10 +982,6 @@ class Group < Namespace
 
   def glql_integration_feature_flag_enabled?
     feature_flag_enabled_for_self_or_ancestor?(:glql_integration)
-  end
-
-  def wiki_comments_feature_flag_enabled?
-    feature_flag_enabled_for_self_or_ancestor?(:wiki_comments, type: :wip)
   end
 
   # Note: this method is overridden in EE to check the work_item_epics feature flag  which also enables this feature

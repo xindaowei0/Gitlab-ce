@@ -477,8 +477,8 @@ Dangerfile
 /ee/spec/controllers/ee/registrations_controller_spec.rb
 /ee/app/controllers/ee/registrations/
 /ee/app/controllers/ee/confirmations_controller.rb
-/ee/app/controllers/gitlab_subscriptions/subscriptions_controller.rb
-/ee/spec/controllers/gitlab_subscriptions/subscriptions_controller_spec.rb
+/ee/app/controllers/subscriptions_controller.rb
+/ee/spec/controllers/subscriptions_controller_spec.rb
 /ee/app/controllers/subscriptions/
 /ee/spec/controllers/subscriptions/
 /app/services/users/in_product_marketing_email_records.rb
@@ -1145,7 +1145,7 @@ lib/gitlab/checks/**
 /doc/user/project/repository/code_suggestions/ @jglassman1
 /doc/user/project/repository/files/index.md @ashrafkhamis
 /doc/user/project/repository/monorepos/ @eread
-/doc/user/project/repository/web_editor.md @brendan777
+/doc/user/project/repository/web_editor.md @ashrafkhamis
 /doc/user/project/requirements/ @msedlakjakubowski
 /doc/user/project/service_desk/ @msedlakjakubowski
 /doc/user/project/settings/import_export.md @ashrafkhamis

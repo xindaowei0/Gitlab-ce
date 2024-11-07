@@ -3197,6 +3197,7 @@ RSpec.describe Group, feature_category: :groups_and_projects do
       expect(group.access_level_roles).to eq(
         {
           'Guest' => 10,
+          'Planner' => 15,
           'Reporter' => 20,
           'Developer' => 30,
           'Maintainer' => 40,
@@ -3916,13 +3917,6 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     it_behaves_like 'checks self and root ancestor feature flag' do
       let(:feature_flag) { :glql_integration }
       let(:feature_flag_method) { :glql_integration_feature_flag_enabled? }
-    end
-  end
-
-  describe '#wiki_comments_feature_flag_enabled?' do
-    it_behaves_like 'checks self and root ancestor feature flag' do
-      let(:feature_flag) { :wiki_comments }
-      let(:feature_flag_method) { :wiki_comments_feature_flag_enabled? }
     end
   end
 

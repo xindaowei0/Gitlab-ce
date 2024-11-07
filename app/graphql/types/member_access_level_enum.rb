@@ -10,6 +10,7 @@ module Types
     end
 
     value 'GUEST', value: Gitlab::Access::GUEST, description: descriptions[:guest]
+    value 'PLANNER', value: Gitlab::Access::PLANNER, description: descriptions[:guest]
     value 'REPORTER', value: Gitlab::Access::REPORTER, description: descriptions[:reporter]
     value 'DEVELOPER', value: Gitlab::Access::DEVELOPER, description: descriptions[:developer]
     value 'MAINTAINER', value: Gitlab::Access::MAINTAINER, description: descriptions[:maintainer]

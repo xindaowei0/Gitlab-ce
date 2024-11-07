@@ -32,13 +32,11 @@ import updateWorkItemMutation from '~/work_items/graphql/update_work_item.mutati
 import workItemUpdatedSubscription from '~/work_items/graphql/work_item_updated.subscription.graphql';
 import getAllowedWorkItemChildTypes from '~/work_items/graphql/work_item_allowed_children.query.graphql';
 import workspacePermissionsQuery from '~/work_items/graphql/workspace_permissions.query.graphql';
-import workItemLinkedItemsQuery from '~/work_items/graphql/work_item_linked_items.query.graphql';
 
 import {
   mockParent,
   workItemByIidResponseFactory,
   workItemQueryResponse,
-  workItemLinkedItemsResponse,
   objectiveType,
   epicType,
   mockWorkItemCommentNote,
@@ -99,10 +97,6 @@ describe('WorkItemDetail component', () => {
     .fn()
     .mockResolvedValue(mockUploadErrorDesignMutationResponse);
 
-  const workItemLinkedItemsSuccessHandler = jest
-    .fn()
-    .mockResolvedValue(workItemLinkedItemsResponse);
-
   const findAlert = () => wrapper.findComponent(GlAlert);
   const findEmptyState = () => wrapper.findComponent(GlEmptyState);
   const findWorkItemLoading = () => wrapper.findComponent(WorkItemLoading);
@@ -155,7 +149,6 @@ describe('WorkItemDetail component', () => {
         [getAllowedWorkItemChildTypes, allowedChildrenTypesHandler],
         [workspacePermissionsQuery, workspacePermissionsHandler],
         [uploadDesignMutation, uploadDesignMutationHandler],
-        [workItemLinkedItemsQuery, workItemLinkedItemsSuccessHandler],
       ]),
       isLoggedIn: isLoggedIn(),
       propsData: {
@@ -690,20 +683,6 @@ describe('WorkItemDetail component', () => {
       await waitForPromises();
 
       expect(findWorkItemRelationships().exists()).toBe(false);
-    });
-
-    it('re-fetches workItem query when `WorkItemActions` emits `workItemCreated` event', async () => {
-      createComponent();
-
-      await waitForPromises();
-
-      expect(successHandler).toHaveBeenCalledTimes(1);
-
-      findWorkItemActions().vm.$emit('workItemCreated');
-
-      await waitForPromises();
-
-      expect(successHandler).toHaveBeenCalledTimes(2);
     });
 
     describe('work item has children', () => {

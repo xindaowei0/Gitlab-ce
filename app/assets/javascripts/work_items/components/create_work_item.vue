@@ -8,7 +8,7 @@ import {
   GlFormSelect,
 } from '@gitlab/ui';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
-import { getPreferredLocales, s__, sprintf } from '~/locale';
+import { __, getPreferredLocales, s__, sprintf } from '~/locale';
 import { capitalizeFirstCharacter } from '~/lib/utils/text_utility';
 import { fetchPolicies } from '~/lib/graphql';
 import { addHierarchyChild, setNewWorkItemCache } from '~/work_items/graphql/cache_utils';
@@ -125,11 +125,9 @@ export default {
       isRelatedToItem: true,
       error: null,
       workItemTypes: [],
-      selectedProjectFullPath: this.fullPath || null,
+      selectedProjectFullPath: null,
       selectedWorkItemTypeId: null,
       loading: false,
-      initialLoadingWorkItem: true,
-      initialLoadingWorkItemTypes: true,
       showWorkItemTypeSelect: false,
     };
   },
@@ -144,13 +142,10 @@ export default {
         };
       },
       skip() {
-        return this.skipWorkItemQuery;
+        return !this.fullPath || !this.selectedWorkItemTypeName;
       },
       update(data) {
         return data?.workspace?.workItem ?? {};
-      },
-      result() {
-        this.initialLoadingWorkItem = false;
       },
       error() {
         this.error = i18n.fetchError;
@@ -173,7 +168,6 @@ export default {
         return data.workspace?.workItemTypes?.nodes;
       },
       async result() {
-        this.initialLoadingWorkItemTypes = false;
         if (!this.workItemTypes?.length) {
           return;
         }
@@ -210,12 +204,7 @@ export default {
       return newWorkItemFullPath(this.fullPath, this.selectedWorkItemTypeName);
     },
     isLoading() {
-      return (
-        this.initialLoadingWorkItemTypes || (this.initialLoadingWorkItem && !this.skipWorkItemQuery)
-      );
-    },
-    skipWorkItemQuery() {
-      return !this.fullPath || !this.selectedWorkItemTypeName;
+      return this.$apollo.queries.workItemTypes.loading || this.$apollo.queries.workItem.loading;
     },
     hasWidgets() {
       return this.workItem?.widgets?.length > 0;
@@ -273,7 +262,7 @@ export default {
     makeConfidentialText() {
       return sprintfWorkItem(
         s__(
-          'WorkItem|This %{workItemType} is confidential and should only be visible to users having at least Reporter access.',
+          'WorkItem|This %{workItemType} is confidential and should only be visible to users having at least Planner access.',
         ),
         this.selectedWorkItemTypeName,
       );
@@ -402,6 +391,11 @@ export default {
       this.validate();
 
       if (!this.isTitleValid) {
+        return;
+      }
+
+      if (this.showProjectSelector && !this.selectedProjectFullPath) {
+        this.error = __('Please select a project.');
         return;
       }
 
