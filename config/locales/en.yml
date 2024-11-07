@@ -52,6 +52,8 @@ en:
         location: 'Location'
         organization: 'Organization'
         website_url: 'Website url'
+      issuables/custom_field:
+        work_item_type_custom_fields: 'Work item type'
   views:
     pagination:
       previous: "Prev"
