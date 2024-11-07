@@ -4,6 +4,7 @@ module Projects
   class UpdateService < BaseService
     include UpdateVisibilityLevel
     include ValidatesClassificationLabel
+    include ::Ci::JobTokenScope::InternalEventsTracking
 
     ValidationError = Class.new(StandardError)
     ApiError = Class.new(StandardError)
@@ -32,7 +33,10 @@ module Projects
       # If the block added errors, don't try to save the project
       return update_failed! if project.errors.any?
 
+      puts "XXXXX before update #{project.ci_cd_settings.inbound_job_token_scope_enabled}"
+      puts "XXXXX params: #{params}"
       if project.update(params.except(:default_branch))
+        puts "XXXXX after update #{project.ci_cd_settings.inbound_job_token_scope_enabled}"
         after_update
 
         success
@@ -154,6 +158,8 @@ module Projects
     end
 
     def after_update
+      track_job_token_scope_setting_changes(project.ci_cd_settings, current_user)
+
       todos_features_changes = %w[
         issues_access_level
         merge_requests_access_level

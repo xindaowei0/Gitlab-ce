@@ -1,0 +1,21 @@
+---
+description: Job token scope is disabled by user
+internal_events: true
+action: disable_inbound_job_token_scope
+identifiers:
+- project
+- namespace
+- user
+additional_properties:
+  label:
+    description: API entrypoint for the action, either graphql or rest
+product_group: pipeline_security
+milestone: '17.6'
+introduced_by_url: TODO
+distributions:
+- ce
+- ee
+tiers:
+- free
+- premium
+- ultimate
