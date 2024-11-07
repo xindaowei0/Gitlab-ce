@@ -5079,7 +5079,7 @@ msgstr ""
 msgid "AiImpactAnalytics|%{codeSuggestionsAcceptedCount} out of %{codeSuggestionsShownCount} code suggestions were accepted in the last 30 days. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
-msgid "AiImpactAnalytics|%{duoChatContributorsCount} out of %{duoAssignedUsersCount} GitLab Duo users interacted with Duo Chat in the last 30 days. %{linkStart}Learn more%{linkEnd}."
+msgid "AiImpactAnalytics|%{duoChatContributorsCount} out of %{duoProAssignedUsersCount} GitLab Duo users interacted with Duo Chat in the last 30 days. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
 msgid "AiImpactAnalytics|Code Suggestions acceptance usage"
@@ -6187,7 +6187,7 @@ msgstr ""
 msgid "An error occurred while trying to follow this user, please try again."
 msgstr ""
 
-msgid "An error occurred while trying to render the rich text editor. Please try again."
+msgid "An error occurred while trying to render the content editor. Please try again."
 msgstr ""
 
 msgid "An error occurred while trying to run a new pipeline for this merge request."
@@ -11701,9 +11701,6 @@ msgstr ""
 msgid "CiCatalog|Partner"
 msgstr ""
 
-msgid "CiCatalog|Private - This component project can only be viewed by project members."
-msgstr ""
-
 msgid "CiCatalog|Publish the CI/CD components in this project to the CI/CD Catalog"
 msgstr ""
 
@@ -11750,9 +11747,6 @@ msgid "CiCatalog|There was an error fetching CI/CD Catalog projects."
 msgstr ""
 
 msgid "CiCatalog|There was an error fetching the CI/CD Catalog project count."
-msgstr ""
-
-msgid "CiCatalog|This component project can only be viewed by project members."
 msgstr ""
 
 msgid "CiCatalog|This project is no longer a CI/CD Catalog project."
@@ -14164,9 +14158,6 @@ msgstr ""
 msgid "ComplianceFrameworks|Action"
 msgstr ""
 
-msgid "ComplianceFrameworks|Add a new control"
-msgstr ""
-
 msgid "ComplianceFrameworks|Add framework"
 msgstr ""
 
@@ -14180,9 +14171,6 @@ msgid "ComplianceFrameworks|Basic information"
 msgstr ""
 
 msgid "ComplianceFrameworks|Cancel"
-msgstr ""
-
-msgid "ComplianceFrameworks|Choose a standard control"
 msgstr ""
 
 msgid "ComplianceFrameworks|Compliance framework created"
@@ -14212,16 +14200,7 @@ msgstr ""
 msgid "ComplianceFrameworks|Controls"
 msgstr ""
 
-msgid "ComplianceFrameworks|Controls are pre-defined rules that are configured for GitLab resources."
-msgstr ""
-
 msgid "ComplianceFrameworks|Create framework"
-msgstr ""
-
-msgid "ComplianceFrameworks|Create new requirement"
-msgstr ""
-
-msgid "ComplianceFrameworks|Create requirement"
 msgstr ""
 
 msgid "ComplianceFrameworks|Default framework will be applied automatically to any new project created in the group or sub group."
@@ -14243,9 +14222,6 @@ msgid "ComplianceFrameworks|Edit compliance framework"
 msgstr ""
 
 msgid "ComplianceFrameworks|Edit compliance framework: %{frameworkName}"
-msgstr ""
-
-msgid "ComplianceFrameworks|Edit requirement"
 msgstr ""
 
 msgid "ComplianceFrameworks|Error fetching compliance frameworks data. Please refresh the page or try a different framework"
@@ -14303,9 +14279,6 @@ msgid "ComplianceFrameworks|Project name"
 msgstr ""
 
 msgid "ComplianceFrameworks|Projects"
-msgstr ""
-
-msgid "ComplianceFrameworks|Remove control"
 msgstr ""
 
 msgid "ComplianceFrameworks|Required"
@@ -16963,9 +16936,6 @@ msgstr ""
 msgid "Custom role"
 msgstr ""
 
-msgid "Custom tags in Datadog. Specify one tag per line in the format `key:value\\nkey2:value2`."
-msgstr ""
-
 msgid "Customer experience improvement and third-party offers"
 msgstr ""
 
@@ -17948,13 +17918,13 @@ msgstr ""
 msgid "DatadogIntegration|%{link_start}API key%{link_end} used for authentication with Datadog."
 msgstr ""
 
+msgid "DatadogIntegration|(Advanced) The full URL for your Datadog site."
+msgstr ""
+
 msgid "DatadogIntegration|API URL"
 msgstr ""
 
 msgid "DatadogIntegration|Custom tags in Datadog. Enter one tag per line in the %{codeOpen}key:value%{codeClose} format. %{linkOpen}How do I use tags?%{linkClose}"
-msgstr ""
-
-msgid "DatadogIntegration|Datadog site to send data to. To send data to the EU site, use %{codeOpen}datadoghq.eu%{codeClose}."
 msgstr ""
 
 msgid "DatadogIntegration|Environment"
@@ -17963,19 +17933,19 @@ msgstr ""
 msgid "DatadogIntegration|For self-managed deployments, set the %{codeOpen}env%{codeClose} tag for all the data sent to Datadog. %{linkOpen}How do I use tags?%{linkClose}"
 msgstr ""
 
-msgid "DatadogIntegration|Full URL of your Datadog site."
-msgstr ""
-
-msgid "DatadogIntegration|GitLab instance to tag all data from in Datadog. Can be used when managing several self-managed deployments."
-msgstr ""
-
 msgid "DatadogIntegration|Send CI/CD pipeline information to Datadog to monitor for job failures and troubleshoot performance issues."
 msgstr ""
 
 msgid "DatadogIntegration|Service"
 msgstr ""
 
+msgid "DatadogIntegration|Tag all data from this GitLab instance in Datadog. Useful when managing several self-managed deployments."
+msgstr ""
+
 msgid "DatadogIntegration|Tags"
+msgstr ""
+
+msgid "DatadogIntegration|The Datadog site to send data to. To send data to the EU site, use %{codeOpen}datadoghq.eu%{codeClose}."
 msgstr ""
 
 msgid "DatadogIntegration|Trace your GitLab pipelines with Datadog."
@@ -22638,11 +22608,6 @@ msgstr ""
 msgid "Exceptions"
 msgstr ""
 
-msgid "Excluding %d project with no DORA metrics."
-msgid_plural "Excluding %d projects with no DORA metrics."
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "Excluding 1 project with no DORA metrics"
 msgid_plural "Excluding %d projects with no DORA metrics"
 msgstr[0] ""
@@ -23863,9 +23828,6 @@ msgid "For more information, see the developer console. Try to reload the page o
 msgstr ""
 
 msgid "For more information, see the file hooks documentation."
-msgstr ""
-
-msgid "For self-managed deployments, `env` tag for all the data sent to Datadog."
 msgstr ""
 
 msgid "For the GitLab Team to keep your subscription data up to date, this is a reminder to report your license usage on a monthly basis, or at the cadence set in your agreement with GitLab. This allows us to simplify the billing process for overages and renewals. To report your usage data, export your license usage file and email it to %{renewal_service_email}. If you need an updated license, GitLab will send the license to the email address registered in the %{customers_dot}, and you can upload this license to your instance."
@@ -49887,9 +49849,6 @@ msgstr ""
 msgid "SecurityOrchestration|If %{scanners} of the default branch finds %{severity_level} vulnerabilities are no longer detected."
 msgstr ""
 
-msgid "SecurityOrchestration|If any of the following occur:"
-msgstr ""
-
 msgid "SecurityOrchestration|If any scanner finds a newly detected critical vulnerability in an open merge request targeting the main branch, then require two approvals from any two members of the application security team."
 msgstr ""
 
@@ -50084,7 +50043,7 @@ msgstr ""
 msgid "SecurityOrchestration|Policy type"
 msgstr ""
 
-msgid "SecurityOrchestration|Require %{approvals} %{plural} from %{approvers}"
+msgid "SecurityOrchestration|Require %{approvals} %{plural} from %{approvers} if any of the following occur:"
 msgstr ""
 
 msgid "SecurityOrchestration|Require Approvers"
@@ -52080,11 +52039,6 @@ msgstr ""
 
 msgid "Show whitespace changes"
 msgstr ""
-
-msgid "Showing %d project."
-msgid_plural "Showing %d projects."
-msgstr[0] ""
-msgstr[1] ""
 
 msgid "Showing %{conflict}"
 msgstr ""
@@ -62788,13 +62742,7 @@ msgstr ""
 msgid "WorkItem|No child items are currently assigned. Use child items to break down work into smaller parts."
 msgstr ""
 
-msgid "WorkItem|No child items are currently open."
-msgstr ""
-
 msgid "WorkItem|No iteration"
-msgstr ""
-
-msgid "WorkItem|No linked items are currently open."
 msgstr ""
 
 msgid "WorkItem|No matches found"
@@ -62882,9 +62830,6 @@ msgid "WorkItem|Select type"
 msgstr ""
 
 msgid "WorkItem|Show all ancestors"
-msgstr ""
-
-msgid "WorkItem|Show closed items"
 msgstr ""
 
 msgid "WorkItem|Show labels"
