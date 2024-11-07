@@ -143,7 +143,7 @@ module Gitlab
         options_with_owner.key(access)
       end
 
-      def human_access_with_none(access)
+      def human_access_with_none(access, _member_role = nil)
         options_with_none.key(access)
       end
 
