@@ -361,6 +361,8 @@ class User < ApplicationRecord
   validates :notified_of_own_activity, allow_nil: false, inclusion: { in: [true, false] }
   validates :project_view, presence: true
 
+  validate :seat_available, on: :create
+
   after_initialize :set_projects_limit
   before_validation :sanitize_attrs
   before_validation :ensure_namespace_correct
@@ -2552,6 +2554,16 @@ class User < ApplicationRecord
     else
       block
     end
+  end
+
+  def seat_available
+    return unless source # due to source being evaluated during creation, source must be present to evaluate
+    return if Feature.disabled?(:sm_seat_control_block_overages, :instance, type: :wip)
+
+    msg = format(
+      _(""),
+    )
+    errors.add(:base, msg)
   end
 
   def ban_and_report
