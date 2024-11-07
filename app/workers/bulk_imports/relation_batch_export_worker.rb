@@ -26,10 +26,12 @@ module BulkImports
       @user = User.find(user_id)
       @batch = BulkImports::ExportBatch.find(batch_id)
 
-      return re_enqueue_job(@user, @batch) if max_exports_already_running?
+      return re_enqueue_job(@user, @batch) if max_exports_already_running? && !interrupted?(jid)
 
       log_extra_metadata_on_done(:relation, @batch.export.relation)
       log_extra_metadata_on_done(:batch_number, @batch.batch_number)
+
+      mark_as_running(jid)
 
       RelationBatchExportService.new(@user, @batch).execute
 
@@ -55,6 +57,18 @@ module BulkImports
       cache_service = BulkImports::BatchedRelationExportService
       cache_key = cache_service.cache_key(batch.export_id, batch.id)
       Gitlab::Cache::Import::Caching.expire(cache_key, cache_service::CACHE_DURATION.to_i)
+    end
+
+    def interrupted?(jid)
+      !!Gitlab::Cache::Import::Caching.read(cache_key(jid))
+    end
+
+    def mark_as_running(jid)
+      Gitlab::Cache::Import::Caching.write(cache_key(jid), jid)
+    end
+
+    def cache_key(jid)
+      "bulk_import_relation_batch_export/running_jobs/#{jid}"
     end
   end
 end

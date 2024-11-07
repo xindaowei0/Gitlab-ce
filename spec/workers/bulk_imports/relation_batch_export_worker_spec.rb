@@ -2,14 +2,15 @@
 
 require 'spec_helper'
 
-RSpec.describe BulkImports::RelationBatchExportWorker, feature_category: :importers do
+RSpec.describe BulkImports::RelationBatchExportWorker, :clean_gitlab_redis_shared_state, feature_category: :importers do
   let_it_be(:user) { create(:user) }
   let_it_be(:batch) { create(:bulk_import_export_batch) }
 
+  let(:worker) { described_class.new }
   let(:job_args) { [user.id, batch.id] }
 
   describe '#perform' do
-    subject(:perform) { described_class.new.perform(user.id, batch.id) }
+    subject(:perform) { worker.perform(user.id, batch.id) }
 
     include_examples 'an idempotent worker' do
       it 'executes RelationBatchExportService' do
@@ -68,6 +69,30 @@ RSpec.describe BulkImports::RelationBatchExportWorker, feature_category: :import
           perform
         end
       end
+
+      context 'when the export batch job was interrupted' do
+        it 'starts the export and does not schedule it for later' do
+          expect(described_class).not_to receive(:perform_in).with(described_class::PERFORM_DELAY, user.id, batch.id)
+
+          expect_next_instance_of(BulkImports::RelationBatchExportService) do |instance|
+            expect(instance).to receive(:execute)
+          end
+
+          expect(worker).to receive(:interrupted?).and_return(true)
+
+          perform
+        end
+      end
+    end
+  end
+
+  describe '#interrupted?' do
+    it 'returns true if JID was marked as running' do
+      expect(worker.interrupted?('jid')).to eq(false)
+
+      worker.mark_as_running('jid')
+
+      expect(worker.interrupted?('jid')).to eq(true)
     end
   end
 
