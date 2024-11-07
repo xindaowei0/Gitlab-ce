@@ -100,8 +100,8 @@ RSpec.describe 'InternalEventsCli::Flows::UsageViewer', :aggregate_failures, fea
     before do
       File.write(event1_filepath, File.read(event1_content))
       File.write(
-        'config/metrics/counts_7d/count_distinct_user_id_from_internal_events_cli_used_weekly.yml',
-        File.read('spec/fixtures/scripts/internal_events/metrics/user_id_7d_single_event.yml')
+        'config/metrics/counts_all/count_distinct_user_id_from_internal_events_cli_used.yml',
+        File.read('spec/fixtures/scripts/internal_events/metrics/user_id_single_event.yml')
       )
     end
 

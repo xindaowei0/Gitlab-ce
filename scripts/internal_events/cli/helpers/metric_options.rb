@@ -101,8 +101,14 @@ module InternalEventsCli
         return false if new_metric.filters_expected?
 
         cli.global.metrics.any? do |existing_metric|
+          time_frames_overlap = if existing_metric.time_frame.is_a?(Array)
+                                  existing_metric.time_frame.include?(new_metric.time_frame.value)
+                                else
+                                  existing_metric.time_frame == new_metric.time_frame.value
+                                end
+
           existing_metric.actions == new_metric.actions &&
-            existing_metric.time_frame == new_metric.time_frame.value &&
+            time_frames_overlap &&
             existing_metric.identifier == new_metric.identifier.value &&
             !existing_metric.filtered?
         end
@@ -203,7 +209,7 @@ module InternalEventsCli
 
         # ex) "Monthly/Weekly"
         def time_frame_phrase
-          phrase = metrics.map { |metric| metric.time_frame.description }.join('/')
+          phrase = metrics.map { |metric| metric.time_frame.description.capitalize }.join('/')
 
           disabled ? phrase : format_info(phrase)
         end

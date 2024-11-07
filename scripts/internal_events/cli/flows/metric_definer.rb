@@ -137,6 +137,7 @@ module InternalEventsCli
           per_page: 20,
           &disabled_format_callback
         )
+        @metrics = reduce_metrics_by_time_frame(@metrics)
 
         assign_shared_attrs(:actions, :milestone) do
           {
@@ -364,6 +365,21 @@ module InternalEventsCli
                           end
 
           "  - #{event.action}#{format_help(filter_phrase)}\n"
+        end
+      end
+
+      def reduce_metrics_by_time_frame(metrics)
+        grouped_by_events = metrics.group_by(&:events)
+
+        grouped_by_events.flat_map do |_events, metrics|
+          next metrics unless metrics.length > 1
+
+          time_frames = metrics.map do |metric|
+            metric.time_frame.value
+          end
+
+          attributes = metrics.first.to_h.merge(time_frame: time_frames)
+          Metric.new(**attributes)
         end
       end
 
