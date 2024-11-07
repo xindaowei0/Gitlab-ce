@@ -48,16 +48,13 @@ RSpec.describe ProjectAuthorizations::Changes, feature_category: :groups_and_pro
     shared_examples_for 'publishes AuthorizationsAddedEvent' do
       it 'publishes a AuthorizationsAddedEvent event with project id' do
         allow(::Gitlab::EventStore).to receive(:publish_group)
-        project_events = project_ids.map do |project_id|
-          project_data = { project_id: project_id, user_ids: user_ids }
-          project_event = instance_double('::ProjectAuthorizations::AuthorizationsAddedEvent', data: project_data)
+        project_data = { project_ids: project_ids, user_ids: user_ids }
+        project_event = instance_double('::ProjectAuthorizations::AuthorizationsAddedEvent', data: project_data)
 
-          allow(::ProjectAuthorizations::AuthorizationsAddedEvent).to receive(:new)
-                                                                          .with(data: project_data)
-                                                                          .and_return(project_event)
-          project_event
-        end
-        expect(::Gitlab::EventStore).to receive(:publish_group).with(project_events)
+        allow(::ProjectAuthorizations::AuthorizationsAddedEvent).to receive(:new)
+                                                                        .with(data: project_data)
+                                                                        .and_return(project_event)
+        expect(::Gitlab::EventStore).to receive(:publish_group).with([project_event])
 
         apply_project_authorization_changes
       end
