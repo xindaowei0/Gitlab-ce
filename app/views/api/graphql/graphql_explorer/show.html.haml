@@ -7,7 +7,13 @@
     = action_cable_meta_tag
     = Gon::Base.render_data(nonce: content_security_policy_nonce)
 
+    = universal_stylesheet_link_tag 'application'
+    = universal_stylesheet_link_tag 'application_utilities'
+    = universal_stylesheet_link_tag 'tailwind'
     = universal_stylesheet_link_tag 'page_bundles/graphql_explorer'
+    = universal_stylesheet_link_tag 'performance_bar' if performance_bar_enabled?
     = webpack_bundle_tag 'graphql_explorer'
+    = webpack_bundle_tag 'performance_bar' if performance_bar_enabled?
   %body
+    = render 'peek/bar'
     #graphiql-container Loading...
