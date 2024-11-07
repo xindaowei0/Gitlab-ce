@@ -1,27 +1,39 @@
 <script>
-import { GlButton, GlExperimentBadge, GlIcon } from '@gitlab/ui';
+import {
+  GlExperimentBadge,
+  GlIcon,
+  GlDropdown,
+  GlDropdownItem,
+  GlDisclosureDropdownGroup,
+  GlModalDirective,
+} from '@gitlab/ui';
 import TitleArea from '~/vue_shared/components/registry/title_area.vue';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { s__ } from '~/locale';
 import EmptyState from '../components/model_list_empty_state.vue';
 import * as i18n from '../translations';
-import { BASE_SORT_FIELDS } from '../constants';
-import ActionsDropdown from '../components/actions_dropdown.vue';
+import { BASE_SORT_FIELDS, MLFLOW_USAGE_MODAL_ID } from '../constants';
 import getModelsQuery from '../graphql/queries/get_models.query.graphql';
 import { makeLoadModelErrorMessage } from '../translations';
 import SearchableTable from '../components/searchable_table.vue';
+import MlflowUsageModal from '../components/mlflow_usage_modal.vue';
 
 export default {
   name: 'IndexMlModels',
   components: {
     GlIcon,
     TitleArea,
-    GlButton,
     GlExperimentBadge,
     EmptyState,
-    ActionsDropdown,
     SearchableTable,
+    GlDropdown,
+    GlDropdownItem,
+    GlDisclosureDropdownGroup,
+    MlflowUsageModal,
+  },
+  directives: {
+    GlModal: GlModalDirective,
   },
   provide() {
     return {
@@ -97,6 +109,11 @@ export default {
     isLoading() {
       return this.$apollo.queries.models.loading;
     },
+    mlflowUsageModal() {
+      return {
+        text: this.$options.i18n.import_mlflow,
+      };
+    },
   },
   methods: {
     fetchPage(variables) {
@@ -118,7 +135,12 @@ export default {
       Sentry.captureException(error);
     },
   },
-  i18n,
+  i18n: {
+    create_import_title: s__('MlModelRegistry|Create/Import'),
+    create_new_model: s__('MlModelRegistry|Create new model'),
+    import_mlflow: s__('MlModelRegistry|Import model using MLflow'),
+    ...i18n,
+  },
   sortableFields: BASE_SORT_FIELDS,
   docHref: helpPagePath('user/project/ml/model_registry/index.md'),
   emptyState: {
@@ -128,6 +150,7 @@ export default {
     ),
     primaryText: s__('MlModelRegistry|Create model'),
   },
+  modalId: MLFLOW_USAGE_MODAL_ID,
 };
 </script>
 
@@ -147,15 +170,24 @@ export default {
         </div>
       </template>
       <template #right-actions>
-        <gl-button
+        <gl-dropdown
           v-if="canWriteModelRegistry"
+          :text="$options.i18n.create_import_title"
           data-testid="create-model-button"
           variant="confirm"
+          category="primary"
           :href="createModelPath"
-          >{{ $options.i18n.CREATE_MODEL_LINK_TITLE }}</gl-button
         >
-
-        <actions-dropdown />
+          <gl-dropdown-item :href="createModelPath" data-testid="create-model-button">
+            {{ $options.i18n.create_new_model }}
+          </gl-dropdown-item>
+          <gl-disclosure-dropdown-group bordered>
+            <gl-dropdown-item v-gl-modal="$options.modalId" :item="mlflowUsageModal">
+              {{ $options.i18n.import_mlflow }}
+              <mlflow-usage-modal />
+            </gl-dropdown-item>
+          </gl-disclosure-dropdown-group>
+        </gl-dropdown>
       </template>
     </title-area>
     <searchable-table
