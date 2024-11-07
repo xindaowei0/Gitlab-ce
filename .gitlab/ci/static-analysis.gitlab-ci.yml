@@ -135,14 +135,6 @@ rubocop:
         fi
       fi
 
-rubocop-docs:
-  extends:
-    - .static-analysis-base
-    - .rubocop-job-cache
-    - .docs:rules:docs-lint
-  script:
-    - bundle exec rubocop --only Gitlab/DocumentationLinks/Link
-
 rails-next-dependency-check:
   stage: lint
   needs: []
@@ -176,16 +168,6 @@ feature-flags-usage:
     when: always
     paths:
       - tmp/feature_flags/
-
-ensure-application-settings-have-definition-file:
-  image: ruby:${RUBY_VERSION}-alpine
-  extends:
-    - .static-analysis-base
-    - .static-analysis:rules:ensure-application-settings-have-definition-file
-  variables:
-    USE_BUNDLE_INSTALL: "false"
-  script:
-    - run_timed_command "scripts/cells/ci-ensure-application-settings-have-definition-file.rb"
 
 semgrep-appsec-custom-rules:
   stage: lint

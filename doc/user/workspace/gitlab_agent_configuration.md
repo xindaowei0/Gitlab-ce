@@ -29,7 +29,7 @@ Prerequisites:
 
 With the new authorization strategy that replaces the [legacy authorization strategy](#legacy-agent-authorization-strategy), group owners and administrators can control which cluster agents can be used for hosting workspaces in a group.
 
-For example, if the path to your workspace project is `top-level-group/subgroup-1/subgroup-2/workspace-project`, you can use any configured agent for either `top-level-group`, `subgroup-1` or `subgroup-2` group.
+For example, if the path to your workspace project is `top-group/subgroup-1/subgroup-2/workspace-project`, you can use any configured agent for either `top-group`, `subgroup-1` or `subgroup-2` group.
 
 ```mermaid
 %%{init: {'theme':'neutral'}}%%
@@ -38,7 +38,7 @@ graph TD;
 
     classDef active fill:lightgreen, stroke:#green, color:green, stroke-width:1px;
 
-    topGroup[Top-Level Group, allowed Agent 1]
+    topGroup[Top Group, allowed Agent 1]
     subgroup1[Subgroup 1, allowed Agent 2]
     subgroup2[Subgroup 2, allowed Agent 3]
     wp(Workspace Project, Agent 1, 2 & 3 all available)
@@ -56,8 +56,8 @@ If a cluster agent is allowed for one group, for example `subgroup-1`, then the 
 
 Prerequisites:
 
-- You must [set up workspace infrastructure](configuration.md#set-up-workspace-infrastructure).
-- You must have administrator access to the instance or the Owner role for the group.
+- The [workspace infrastructure](configuration.md#set-up-workspace-infrastructure) must be set up.
+- You must be an administrator or group owner.
 
 To allow a cluster agent for workspaces in a group:
 
@@ -73,8 +73,8 @@ The status of the selected agent is updated to **Allowed**, and the agent is dis
 
 Prerequisites:
 
-- You must [set up workspace infrastructure](configuration.md#set-up-workspace-infrastructure).
-- You must have administrator access to the instance or the Owner role for the group.
+- The [workspace infrastructure](configuration.md#set-up-workspace-infrastructure) must be set up.
+- You must be an administrator or group owner.
 
 To remove an allowed cluster agent from a group:
 
@@ -91,9 +91,9 @@ Running workspaces stop when they are automatically terminated or manually stopp
 
 ## Legacy agent authorization strategy
 
-In GitLab 17.1 and earlier, an agent doesn't have to be allowed to be available in a group for creating workspaces. You can use an agent present anywhere in the top-level group (or the root group) of a workspace project to create a workspace, as long as the remote development module is enabled and you have at least the Developer role for the top-level group.
-For example, if the path to your workspace project is `top-level-group/subgroup-1/subgroup-2/workspace-project`,
-you can use any configured agent in `top-level-group` and in any of its subgroups.
+In GitLab 17.1 and earlier, an agent doesn't have to be allowed to be available in a group for creating workspaces. You can use an agent present anywhere in the top-level group (or the root group) of a workspace project to create a workspace, as long as the remote development module is enabled and you have at least the Developer role for the root group.
+For example, if the path to your workspace project is `top-group/subgroup-1/subgroup-2/workspace-project`,
+you can use any configured agent in `top-group` and in any of its subgroups.
 
 ## Workspace settings
 
@@ -115,7 +115,6 @@ you can use any configured agent in `top-level-group` and in any of its subgroup
 
 NOTE:
 If a setting has an invalid value, it's not possible to update any setting until you fix that value.
-Updating any of these settings (except `enabled`) does not affect existing workspaces.
 
 ### `enabled`
 
@@ -239,6 +238,8 @@ Any resources you define in your [devfile](index.md#devfile) override this setti
 For `default_resources_per_workspace_container`, `requests` and `limits` are required.
 For more information about possible CPU and memory values, see [Resource units in Kubernetes](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/#resource-units-in-kubernetes).
 
+When you change any of these values, existing workspaces restart immediately for the changes to take effect.
+
 **Example configuration:**
 
 ```yaml
@@ -265,6 +266,7 @@ For more information about possible CPU and memory values, see:
 - [Resource units in Kubernetes](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/#resource-units-in-kubernetes)
 - [Resource quotas](https://kubernetes.io/docs/concepts/policy/resource-quotas/)
 
+When you change any of these values, existing workspaces restart immediately for the changes to take effect.
 Workspaces fail when they exceed the values you set for `requests` and `limits`.
 
 **Example configuration:**
@@ -294,8 +296,7 @@ You cannot create new workspaces for an agent when:
 - The number of workspaces for the agent has reached the defined `workspaces_quota`.
 - `workspaces_quota` is set to `0`.
 
-If `workspaces_quota` is set to a value below the number of non-terminated workspaces
-for an agent, the agent's workspaces are not terminated automatically.
+This setting does not affect existing workspaces for the agent.
 
 The default value is `-1` (unlimited).
 Possible values are greater than or equal to `-1`.
@@ -318,8 +319,7 @@ You cannot create new workspaces for a user when:
 - The number of workspaces for the user has reached the defined `workspaces_per_user_quota`.
 - `workspaces_per_user_quota` is set to `0`.
 
-If `workspaces_per_user_quota` is set to a value below the number of non-terminated workspaces
-for a user, the user's workspaces are not terminated automatically.
+This setting does not affect existing workspaces for the user.
 
 The default value is `-1` (unlimited).
 Possible values are greater than or equal to `-1`.
@@ -331,14 +331,26 @@ remote_development:
   workspaces_per_user_quota: 3
 ```
 
+## Configuring user access with remote development
+
+You can configure the `user_access` module to access the connected Kubernetes cluster with your GitLab credentials.
+This module is configured and runs independently of the `remote_development` module.
+
+Be careful when configuring both `user_access` and `remote_development` in the same GitLab agent.
+The `remote_development` clusters manage user credentials (such as personal access tokens) as Kubernetes Secrets.
+Any misconfiguration in `user_access` might cause this private data to be accessible over the Kubernetes API.
+
+For more information about configuring `user_access`, see
+[Configure Kubernetes access](../../user/clusters/agent/user_access.md#configure-kubernetes-access).
+
 ### `use_kubernetes_user_namespaces`
 
 > - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/13983) in GitLab 17.4.
 
 Use this setting to specify whether to use the user namespaces feature in Kubernetes.
 
-[User namespaces](https://kubernetes.io/docs/concepts/workloads/pods/user-namespaces/) isolate the user
-running inside the container from the user on the host.
+User namespaces isolate the user running inside the container from the user in the host.
+In Kubernetes 1.30, this feature is in beta.
 
 The default value is `false`. Before you set the value to `true`, ensure your Kubernetes cluster supports user namespaces.
 
@@ -350,7 +362,7 @@ remote_development:
 ```
 
 For more information about `use_kubernetes_user_namespaces`, see
-[user namespaces](https://kubernetes.io/docs/concepts/workloads/pods/user-namespaces/).
+[User Namespaces](https://kubernetes.io/docs/concepts/workloads/pods/user-namespaces/).
 
 ### `default_runtime_class`
 
@@ -463,15 +475,3 @@ A valid label value:
 
 For more information about `labels`, see
 [Labels](https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/).
-
-## Configuring user access with remote development
-
-You can configure the `user_access` module to access the connected Kubernetes cluster with your GitLab credentials.
-This module is configured and runs independently of the `remote_development` module.
-
-Be careful when configuring both `user_access` and `remote_development` in the same GitLab agent.
-The `remote_development` clusters manage user credentials (such as personal access tokens) as Kubernetes Secrets.
-Any misconfiguration in `user_access` might cause this private data to be accessible over the Kubernetes API.
-
-For more information about configuring `user_access`, see
-[Configure Kubernetes access](../../user/clusters/agent/user_access.md#configure-kubernetes-access).

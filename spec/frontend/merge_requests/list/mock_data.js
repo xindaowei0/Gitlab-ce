@@ -37,19 +37,6 @@ export const getQueryResponse = {
                 },
               ],
             },
-            reviewers: {
-              nodes: [
-                {
-                  __typename: 'UserCore',
-                  id: 'gid://gitlab/User/789',
-                  avatarUrl: 'avatar/url',
-                  name: 'Bart Simpson',
-                  username: 'bsimpson',
-                  webUrl: 'url/bsimpson',
-                  webPath: '/bsimpson',
-                },
-              ],
-            },
             author: {
               __typename: 'UserCore',
               id: 'gid://gitlab/User/456',
@@ -75,10 +62,7 @@ export const getQueryResponse = {
             conflicts: false,
             sourceBranchExists: true,
             targetBranchExists: true,
-            targetBranch: 'main',
-            targetBranchPath: '/target-branch',
             approved: false,
-            hidden: false,
             approvedBy: {
               nodes: [
                 {

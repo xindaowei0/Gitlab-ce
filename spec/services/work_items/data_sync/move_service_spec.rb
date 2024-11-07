@@ -6,7 +6,7 @@ RSpec.describe WorkItems::DataSync::MoveService, feature_category: :team_plannin
   let_it_be(:group) { create(:group) }
   let_it_be(:project) { create(:project) }
   let_it_be(:target_project) { create(:project, group: group) }
-  let_it_be_with_reload(:issue_work_item) { create(:work_item, :opened, project: project) }
+  let_it_be(:issue_work_item) { create(:work_item, project: project) }
   let_it_be(:task_work_item) { create(:work_item, :task, project: project) }
   let_it_be(:source_project_member) { create(:user, reporter_of: project) }
   let_it_be(:target_project_member) { create(:user, reporter_of: target_project) }
@@ -27,32 +27,20 @@ RSpec.describe WorkItems::DataSync::MoveService, feature_category: :team_plannin
     context 'when user cannot read original work item' do
       let(:current_user) { target_project_member }
 
-      it 'does not raise error' do
-        expect { service.execute }.not_to raise_error
-      end
-
-      it 'returns error response' do
-        response = service.execute
-
-        expect(response.success?).to be false
-        expect(response.error?).to be true
-        expect(response.message).to eq('Cannot move work item due to insufficient permissions!')
+      it 'raises error' do
+        expect { service.execute }.to raise_error(
+          described_class::MoveError, 'Cannot move work item due to insufficient permissions!'
+        )
       end
     end
 
     context 'when user cannot create work items in target namespace' do
       let(:current_user) { source_project_member }
 
-      it 'does not raise error' do
-        expect { service.execute }.not_to raise_error
-      end
-
-      it 'returns error response' do
-        response = service.execute
-
-        expect(response.success?).to be false
-        expect(response.error?).to be true
-        expect(response.message).to eq('Cannot move work item due to insufficient permissions!')
+      it 'raises error' do
+        expect { service.execute }.to raise_error(
+          described_class::MoveError, 'Cannot move work item due to insufficient permissions!'
+        )
       end
     end
   end
@@ -63,16 +51,10 @@ RSpec.describe WorkItems::DataSync::MoveService, feature_category: :team_plannin
     context 'when moving project level work item to a group' do
       let(:target_namespace) { group }
 
-      it 'does not raise error' do
-        expect { service.execute }.not_to raise_error
-      end
-
-      it 'returns error response' do
-        response = service.execute
-
-        expect(response.success?).to be false
-        expect(response.error?).to be true
-        expect(response.message).to eq('Cannot move work item between Projects and Groups.')
+      it 'raises error' do
+        expect { service.execute }.to raise_error(
+          described_class::MoveError, 'Cannot move work item between Projects and Groups.'
+        )
       end
     end
 
@@ -85,32 +67,20 @@ RSpec.describe WorkItems::DataSync::MoveService, feature_category: :team_plannin
         target_namespace.project.update!(pending_delete: false)
       end
 
-      it 'does not raise error' do
-        expect { service.execute }.not_to raise_error
-      end
-
-      it 'returns error response' do
-        response = service.execute
-
-        expect(response.success?).to be false
-        expect(response.error?).to be true
-        expect(response.message).to eq('Cannot move work item to target namespace as it is pending deletion.')
+      it 'raises error' do
+        expect { service.execute }.to raise_error(
+          described_class::MoveError, 'Cannot move work item to target namespace as it is pending deletion.'
+        )
       end
     end
 
     context 'when moving unsupported work item type' do
       let(:original_work_item) { task_work_item }
 
-      it 'does not raise error' do
-        expect { service.execute }.not_to raise_error
-      end
-
-      it 'returns error response' do
-        response = service.execute
-
-        expect(response.success?).to be false
-        expect(response.error?).to be true
-        expect(response.message).to eq('Cannot move work items of \'Task\' type.')
+      it 'raises error' do
+        expect { service.execute }.to raise_error(
+          described_class::MoveError, 'Cannot move work items of \'Task\' type.'
+        )
       end
     end
 
@@ -123,58 +93,52 @@ RSpec.describe WorkItems::DataSync::MoveService, feature_category: :team_plannin
         end
       end
 
-      it 'does not raise error' do
-        expect { service.execute }.not_to raise_error
-      end
-
-      it 'returns error response' do
-        response = service.execute
-
-        expect(response.success?).to be false
-        expect(response.error?).to be true
-        expect(response.message).to eq('Something went wrong')
+      it 'raises error' do
+        expect { service.execute }.to raise_error(described_class::MoveError, error_message)
       end
     end
 
-    context 'when moving work item with success', :freeze_time do
-      let(:expected_original_work_item_state) { Issue.available_states[:closed] }
-      let!(:original_work_item_attrs) do
-        {
-          iid: original_work_item.iid,
-          project: target_namespace.try(:project),
-          namespace: target_namespace,
-          work_item_type: original_work_item.work_item_type,
-          author: original_work_item.author,
-          title: original_work_item.title,
-          description: original_work_item.description,
-          state_id: original_work_item.state_id,
-          created_at: original_work_item.reload.created_at,
-          updated_by: original_work_item.updated_by,
-          updated_at: original_work_item.reload.updated_at,
-          confidential: original_work_item.confidential,
-          cached_markdown_version: original_work_item.cached_markdown_version,
-          lock_version: original_work_item.lock_version,
-          imported_from: "none",
-          last_edited_at: original_work_item.last_edited_at,
-          last_edited_by: original_work_item.last_edited_by,
-          closed_at: original_work_item.closed_at,
-          closed_by: original_work_item.closed_by,
-          duplicated_to_id: original_work_item.duplicated_to_id,
-          moved_to_id: original_work_item.moved_to_id,
-          promoted_to_epic_id: original_work_item.promoted_to_epic_id,
-          external_key: original_work_item.external_key,
-          upvotes_count: original_work_item.upvotes_count,
-          blocking_issues_count: original_work_item.blocking_issues_count,
-          service_desk_reply_to: target_namespace.service_desk_alias_address
-        }
+    context 'when moving work item with success' do
+      it 'increases the target namespace work items count by 1' do
+        expect do
+          service.execute
+        end.to change { target_namespace.work_items.count }.by(1)
       end
 
-      it_behaves_like 'cloneable and moveable work item'
+      it 'returns a new work item with the same attributes' do
+        new_work_item = service.execute
 
-      context 'with specific widgets' do
-        let!(:assignees) { [source_project_member, target_project_member, projects_member] }
+        expect(new_work_item).to be_persisted
+        expect(new_work_item).to have_attributes(
+          title: original_work_item.title,
+          description: original_work_item.description,
+          author: original_work_item.author,
+          work_item_type: original_work_item.work_item_type,
+          project: target_namespace.project,
+          namespace: target_namespace
+        )
+      end
 
-        it_behaves_like 'cloneable and moveable widget data'
+      it 'runs all widget callbacks' do
+        create_service_params = {
+          work_item: anything, target_work_item: anything, widget: anything, current_user: current_user, params: {}
+        }
+        cleanup_service_params = {
+          work_item: anything, target_work_item: nil, widget: anything, current_user: current_user, params: {}
+        }
+
+        original_work_item.widgets.flat_map(&:sync_data_callback_class).each do |callback_class|
+          allow_next_instance_of(callback_class, **create_service_params) do |callback_instance|
+            expect(callback_instance).to receive(:before_create)
+            expect(callback_instance).to receive(:after_save_commit)
+          end
+
+          allow_next_instance_of(callback_class, **cleanup_service_params) do |callback_instance|
+            expect(callback_instance).to receive(:post_move_cleanup)
+          end
+        end
+
+        service.execute
       end
     end
   end

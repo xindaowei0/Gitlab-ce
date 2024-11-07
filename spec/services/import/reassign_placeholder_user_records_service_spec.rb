@@ -120,12 +120,6 @@ RSpec.describe Import::ReassignPlaceholderUserRecordsService, feature_category: 
   end
 
   describe '#execute', :aggregate_failures do
-    before do
-      # Decrease the sleep in this test, so the test suite runs faster.
-      # TODO: Remove with https://gitlab.com/gitlab-org/gitlab/-/issues/493977
-      stub_const("#{described_class}::RELATION_BATCH_SLEEP", 0.01)
-    end
-
     shared_examples 'a successful reassignment' do
       it 'completes the reassignment' do
         service.execute
@@ -150,12 +144,6 @@ RSpec.describe Import::ReassignPlaceholderUserRecordsService, feature_category: 
 
     context 'when a user can be reassigned without error' do
       it_behaves_like 'a successful reassignment'
-
-      it 'sleeps between processing each model relation batch' do
-        expect(Kernel).to receive(:sleep).with(0.01).exactly(8).times
-
-        service.execute
-      end
 
       it 'updates actual records from the source user\'s placeholder reference records' do
         expect { service.execute }.to change { merge_requests[0].reload.author_id }
@@ -479,7 +467,7 @@ RSpec.describe Import::ReassignPlaceholderUserRecordsService, feature_category: 
 
     context 'when the source user is not in reassignment_in_progress status' do
       before do
-        source_user.complete!
+        source_user.update!(status: 1)
       end
 
       it 'does not reassign any contributions or create memberships' do
@@ -506,40 +494,6 @@ RSpec.describe Import::ReassignPlaceholderUserRecordsService, feature_category: 
       end
     end
 
-    context 'when a placeholder reference model and column have been renamed' do
-      let_it_be(:old_model) { 'OldModel' }
-      let_it_be(:old_user_reference_column) { 'olduser_id' }
-
-      let_it_be(:merge_request_referenced_by_old_name) { create(:merge_request, author_id: placeholder_user_id) }
-
-      let_it_be(:outdated_placeholder_reference) do
-        create(
-          :import_source_user_placeholder_reference,
-          source_user: source_user,
-          model: old_model,
-          numeric_key: merge_request_referenced_by_old_name.id,
-          alias_version: 1,
-          user_reference_column: old_user_reference_column
-        )
-      end
-
-      before do
-        allow(Import::PlaceholderReferences::AliasResolver).to receive(:aliased_model).and_call_original
-        allow(Import::PlaceholderReferences::AliasResolver).to receive(:aliased_column).and_call_original
-
-        allow(Import::PlaceholderReferences::AliasResolver).to receive(:aliased_model)
-          .with('OldModel', version: 1).and_return(MergeRequest)
-
-        allow(Import::PlaceholderReferences::AliasResolver).to receive(:aliased_column)
-          .with('OldModel', 'olduser_id', version: 1).and_return('author_id')
-      end
-
-      it 'reassigns the right record' do
-        expect { service.execute }.to change { merge_request_referenced_by_old_name.reload.author_id }
-          .from(placeholder_user_id).to(real_user_id)
-      end
-    end
-
     context 'when a placeholder reference is for a nonexistant model' do
       let_it_be(:invalid_model) { 'ThisWillNeverMapToARealModel' }
       let_it_be(:user_reference_column) { 'user_id' }
@@ -553,15 +507,10 @@ RSpec.describe Import::ReassignPlaceholderUserRecordsService, feature_category: 
         )
       end
 
-      before do
-        allow(Gitlab::ErrorTracking).to receive(:track_and_raise_for_dev_exception)
-      end
-
       it 'logs an error' do
         expect(::Import::Framework::Logger).to receive(:error).with(
           hash_including(
             message: "#{invalid_model} is not a model, #{user_reference_column} cannot be reassigned.",
-            error: "ALIASES must be extended to include ThisWillNeverMapToARealModel for version 1",
             source_user_id: source_user.id
           )
         )

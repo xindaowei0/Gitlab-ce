@@ -42,7 +42,7 @@
 
 .settings-section,
 .settings-section-no-bottom ~ .settings-section {
-  padding-top: 0;
+  padding-top: 0 !important;
 }
 
 // Fix for sticky header when there is no search bar.
@@ -50,9 +50,12 @@
   padding-top: $gl-spacing-scale-3;
 }
 
-.settings-section:not(.settings-section-no-bottom) ~ .settings-section {
-  @apply gl-border-t;
+.settings-section ~ .settings-section {
   padding-top: $gl-spacing-scale-6;
+}
+
+.settings-section:not(.settings-section-no-bottom) ~ .settings-section {
+  @include gl-border-t;
 }
 
 .settings-section-no-bottom::after {
@@ -68,11 +71,11 @@ $sticky-header-z-index: 98;
 .settings-sticky-header,
 .settings-sticky-footer {
   position: sticky;
+  z-index: $sticky-header-z-index;
   @apply gl-bg-default;
 }
 
 .settings-sticky-header {
-  z-index: $sticky-header-z-index;
   top: $calc-application-header-height;
 
   &::before {
@@ -93,7 +96,6 @@ $sticky-header-z-index: 98;
 }
 
 .settings-sticky-footer {
-  z-index: #{$sticky-header-z-index +1};
   bottom: 0;
   padding: $gl-padding-8 0;
   box-shadow: 0 -1px 0 var(--gl-border-color-default);

@@ -69,11 +69,6 @@ Rails:
     - 'tooling/danger/**/*'
     - 'rubocop/**/*'
 
-Rails/Date:
-  Exclude:
-    # See https://gitlab.com/gitlab-org/gitlab/-/issues/502580
-    - danger/database/Dangerfile
-
 RSpec:
   Language:
     Includes:
@@ -159,7 +154,7 @@ Style/SignalException:
     - '**/*/Dangerfile'
     - 'tooling/danger/**/*.rb'
 
-RSpec/SpecFilePathFormat:
+RSpec/FilePath:
   Exclude:
     - 'qa/**/*'
     - 'spec/frontend/fixtures/*'
@@ -168,14 +163,6 @@ RSpec/SpecFilePathFormat:
     - 'spec/fixtures/**/*'
   CustomTransform:
     HTTPartyBasicAuth: httparty_basic_auth
-
-RSpec/SpecFilePathSuffix:
-  Exclude:
-    - 'qa/**/*'
-    - 'spec/frontend/fixtures/*'
-    - 'ee/spec/frontend/fixtures/*'
-    - 'spec/requests/api/v3/*'
-    - 'spec/fixtures/**/*'
 
 # Configuration parameters: AllowSubject.
 RSpec/MultipleMemoizedHelpers:
@@ -532,7 +519,6 @@ Gitlab/AvoidCurrentOrganization:
     - 'ee/lib/api/**/*'
     - 'app/graphql/**/*'
     - 'ee/app/graphql/**/*'
-    - 'lib/gitlab/current_settings.rb'
     - 'lib/gitlab/middleware/organizations/current.rb'
     - 'spec/**/*'
     - 'ee/spec/**/*'
@@ -1133,7 +1119,6 @@ Search/NamespacedClass:
   Enabled: true
   Exclude:
     - 'config/**/*.rb'
-    - 'ee/config/**/*.rb'
     - 'db/**/*.rb'
     - 'ee/db/**/*.rb'
     - 'ee/bin/**/*'
@@ -1205,8 +1190,10 @@ Style/SymbolProc:
     - each_batch
     - each_sub_batch
 
+# Short-hand Hash syntax does not work prior 3.1.
+# See https://gitlab.com/gitlab-org/gitlab/-/issues/435940#note_1703307479
 Style/HashSyntax:
-  EnforcedShorthandSyntax: either_consistent
+  EnforcedShorthandSyntax: never
 
 Gitlab/LicenseAvailableUsage:
   Enabled: true
@@ -1239,10 +1226,3 @@ Gitlab/NoFindInWorkers:
   Include:
     - app/workers/**/*
     - ee/app/workers/**/*
-
-Tailwind/StringInterpolation:
-  Enabled: true
-  Include:
-  - '{,ee/,jh/}app/helpers/**/*.rb'
-  - '{,ee/,jh/}app/components/**/*.{haml,rb}'
-  - '{,ee/,jh/}app/views/**/*.haml'

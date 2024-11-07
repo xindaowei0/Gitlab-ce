@@ -1,6 +1,6 @@
 ---
 stage: Monitor
-group: Platform Insights
+group: Respond
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
@@ -416,7 +416,7 @@ like this example:
   "project_id":8,
   "project_path":"h5bp/html5-boilerplate",
   "message":"Error sending message",
-  "client_url":"http://jira.gitlab.com:8080",
+  "client_url":"http://jira.gitlap.com:8080",
   "error":"execution expired"
 }
 {
@@ -1212,8 +1212,6 @@ GitLab also tracks [Prometheus metrics for Praefect](../gitaly/monitoring.md#mon
 ## Backup log
 
 For Linux package installations, the backup log is located at `/var/log/gitlab/gitlab-rails/backup_json.log`.
-
-For Helm chart installations, the backup log is stored in the Toolbox pod, at `/var/log/gitlab/backup_json.log`.
 
 This log is populated when a [GitLab backup is created](../../administration/backup_restore/index.md). You can use this log to understand how the backup process performed.
 

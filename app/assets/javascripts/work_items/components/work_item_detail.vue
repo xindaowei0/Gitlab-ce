@@ -37,7 +37,6 @@ import workItemByIidQuery from '../graphql/work_item_by_iid.query.graphql';
 import getAllowedWorkItemChildTypes from '../graphql/work_item_allowed_children.query.graphql';
 import workspacePermissionsQuery from '../graphql/workspace_permissions.query.graphql';
 import { findHierarchyWidgetDefinition } from '../utils';
-import { updateWorkItemCurrentTodosWidget } from '../graphql/cache_utils';
 
 import getWorkItemDesignListQuery from './design_management/graphql/design_collection.query.graphql';
 import uploadDesignMutation from './design_management/graphql/upload_design.mutation.graphql';
@@ -52,7 +51,7 @@ import {
 
 import WorkItemTree from './work_item_links/work_item_tree.vue';
 import WorkItemActions from './work_item_actions.vue';
-import TodosToggle from './shared/todos_toggle.vue';
+import WorkItemTodos from './work_item_todos.vue';
 import WorkItemNotificationsWidget from './work_item_notifications_widget.vue';
 import WorkItemAttributesWrapper from './work_item_attributes_wrapper.vue';
 import WorkItemCreatedUpdated from './work_item_created_updated.vue';
@@ -69,10 +68,6 @@ import WorkItemAbuseModal from './work_item_abuse_modal.vue';
 import DesignWidget from './design_management/design_management_widget.vue';
 import DesignUploadButton from './design_management/upload_button.vue';
 
-const defaultWorkspacePermissions = {
-  createDesign: false,
-};
-
 export default {
   name: 'WorkItemDetail',
   i18n,
@@ -87,7 +82,7 @@ export default {
     GlButton,
     GlEmptyState,
     WorkItemActions,
-    TodosToggle,
+    WorkItemTodos,
     WorkItemNotificationsWidget,
     WorkItemCreatedUpdated,
     WorkItemDescription,
@@ -162,7 +157,9 @@ export default {
       filesToBeSaved: [],
       allowedChildTypes: [],
       designUploadError: null,
-      workspacePermissions: defaultWorkspacePermissions,
+      workspacePermissions: {
+        createDesign: false,
+      },
     };
   },
   apollo: {
@@ -247,10 +244,10 @@ export default {
         };
       },
       skip() {
-        return this.isGroupWorkItem || this.workItemLoading;
+        return this.isGroupWorkItem;
       },
       update(data) {
-        return data.workspace?.userPermissions ?? defaultWorkspacePermissions;
+        return data.workspace.userPermissions;
       },
     },
   },
@@ -418,9 +415,6 @@ export default {
         variables: { id: this.workItem.id, atVersion: null },
       };
     },
-    iid() {
-      return this.workItemIid || this.workItem.iid;
-    },
   },
   mounted() {
     if (this.modalWorkItemId) {
@@ -485,7 +479,7 @@ export default {
       });
     },
     openInModal({ event, modalWorkItem, context }) {
-      if (!this.workItemsAlphaEnabled || context === LINKED_ITEMS_ANCHOR || this.isDrawer) {
+      if (!this.workItemsAlphaEnabled || context === LINKED_ITEMS_ANCHOR) {
         return;
       }
 
@@ -597,7 +591,7 @@ export default {
         variables: {
           files: this.filesToBeSaved,
           projectPath: this.fullPath,
-          iid: this.iid,
+          iid: this.workItemIid,
         },
         context: {
           hasUpload: true,
@@ -632,14 +626,6 @@ export default {
       this.resetFilesToBeSaved();
       this.designUploadError = UPLOAD_DESIGN_ERROR_MESSAGE;
     },
-    updateWorkItemCurrentTodosWidgetCache({ cache, todos }) {
-      updateWorkItemCurrentTodosWidget({
-        cache,
-        todos,
-        fullPath: this.workItemFullPath,
-        iid: this.iid,
-      });
-    },
   },
   WORK_ITEM_TYPE_VALUE_OBJECTIVE,
   WORKSPACE_PROJECT,
@@ -666,11 +652,10 @@ export default {
       @deleteWorkItem="$emit('deleteWorkItem', { workItemType, workItemId: workItem.id })"
       @toggleWorkItemConfidentiality="toggleConfidentiality"
       @error="updateError = $event"
-      @promotedToObjective="$emit('promotedToObjective', iid)"
+      @promotedToObjective="$emit('promotedToObjective', workItemIid)"
       @toggleEditMode="enableEditMode"
       @workItemStateUpdated="$emit('workItemStateUpdated')"
       @toggleReportAbuseModal="toggleReportAbuseModal"
-      @todosUpdated="updateWorkItemCurrentTodosWidgetCache"
     />
     <section class="work-item-view">
       <section v-if="updateError" class="flash-container flash-container-page sticky">
@@ -721,12 +706,12 @@ export default {
               >
                 {{ __('Edit') }}
               </gl-button>
-              <todos-toggle
+              <work-item-todos
                 v-if="showWorkItemCurrentUserTodos"
-                :item-id="workItem.id"
+                :work-item-id="workItem.id"
+                :work-item-iid="workItemIid"
+                :work-item-fullpath="workItemFullPath"
                 :current-user-todos="currentUserTodos"
-                todos-button-type="secondary"
-                @todosUpdated="updateWorkItemCurrentTodosWidgetCache"
                 @error="updateError = $event"
               />
               <work-item-notifications-widget
@@ -745,7 +730,7 @@ export default {
                 :subscribed-to-notifications="workItemNotificationsSubscribed"
                 :work-item-type="workItemType"
                 :work-item-type-id="workItemTypeId"
-                :work-item-iid="iid"
+                :work-item-iid="workItemIid"
                 :can-delete="canDelete"
                 :can-update="canUpdate"
                 :is-confidential="workItem.confidential"
@@ -757,11 +742,10 @@ export default {
                 :work-item-state="workItem.state"
                 :has-children="hasChildren"
                 :work-item-author-id="workItemAuthorId"
-                :can-create-related-item="workItemLinkedItems !== undefined"
                 @deleteWorkItem="$emit('deleteWorkItem', { workItemType, workItemId: workItem.id })"
                 @toggleWorkItemConfidentiality="toggleConfidentiality"
                 @error="updateError = $event"
-                @promotedToObjective="$emit('promotedToObjective', iid)"
+                @promotedToObjective="$emit('promotedToObjective', workItemIid)"
                 @workItemStateUpdated="$emit('workItemStateUpdated')"
                 @toggleReportAbuseModal="toggleReportAbuseModal"
               />
@@ -790,7 +774,7 @@ export default {
             <work-item-created-updated
               v-if="!editMode"
               :full-path="workItemFullPath"
-              :work-item-iid="iid"
+              :work-item-iid="workItemIid"
               :update-in-progress="updateInProgress"
             />
           </div>
@@ -815,7 +799,7 @@ export default {
                   :work-item-id="workItem.id"
                   :work-item-fullpath="workItemFullPath"
                   :award-emoji="workItemAwardEmoji.awardEmoji"
-                  :work-item-iid="iid"
+                  :work-item-iid="workItemIid"
                   @error="updateError = $event"
                   @emoji-updated="$emit('work-item-emoji-updated', $event)"
                 />
@@ -847,7 +831,7 @@ export default {
               v-if="hasDesignWidget"
               :class="{ 'gl-mt-0': isDrawer }"
               :work-item-id="workItem.id"
-              :work-item-iid="iid"
+              :work-item-iid="workItemIid"
               :upload-error="designUploadError"
               @dismissError="designUploadError = null"
             />
@@ -859,12 +843,11 @@ export default {
               :work-item-type="workItemType"
               :parent-work-item-type="workItem.workItemType.name"
               :work-item-id="workItem.id"
-              :work-item-iid="iid"
+              :work-item-iid="workItemIid"
               :can-update="canUpdate"
               :can-update-children="canUpdateChildren"
               :confidential="workItem.confidential"
               :allowed-child-types="allowedChildTypes"
-              :is-drawer="isDrawer"
               @show-modal="openInModal"
               @addChild="$emit('addChild')"
               @childrenLoaded="hasChildren = $event"
@@ -873,7 +856,7 @@ export default {
               v-if="workItemLinkedItems"
               :is-group="isGroupWorkItem"
               :work-item-id="workItem.id"
-              :work-item-iid="iid"
+              :work-item-iid="workItemIid"
               :work-item-full-path="workItemFullPath"
               :work-item-type="workItem.workItemType.name"
               :can-admin-work-item-link="canAdminWorkItemLink"
@@ -901,7 +884,7 @@ export default {
       </section>
     </section>
     <work-item-detail-modal
-      v-if="!isModal && !isDrawer"
+      v-if="!isModal"
       ref="modal"
       :parent-id="workItem.id"
       :work-item-id="modalWorkItemId"

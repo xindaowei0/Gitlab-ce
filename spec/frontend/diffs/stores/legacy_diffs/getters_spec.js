@@ -12,7 +12,6 @@ import setWindowLocation from 'helpers/set_window_location_helper';
 import { createCustomGetters } from 'helpers/pinia_helpers';
 import { useMrNotes } from '~/mr_notes/store/legacy_mr_notes';
 import { useNotes } from '~/notes/store/legacy_notes';
-import { globalAccessorPlugin } from '~/pinia';
 import discussion from '../../mock_data/diff_discussions';
 import diffsMockData from '../../mock_data/merge_request_diffs';
 
@@ -25,9 +24,7 @@ describe('Diffs Module Getters', () => {
       createCustomGetters(() => ({
         legacyDiffs: getters,
         legacyNotes: notesGetters,
-        batchComments: {},
       })),
-      globalAccessorPlugin,
     ],
   });
 
@@ -43,7 +40,6 @@ describe('Diffs Module Getters', () => {
     getters = {};
     notesGetters = {};
     store = useLegacyDiffs();
-    useNotes().$reset();
     store.$reset();
     discussionMock = { ...discussion };
     discussionMock.diff_file.file_hash = diffFileMock.fileHash;
@@ -503,7 +499,7 @@ describe('Diffs Module Getters', () => {
     it('proxies diffFiles state', () => {
       const diffFiles = [getDiffFileMock()];
       store.diffFiles = diffFiles;
-      expect(store.diffFilesFiltered).toStrictEqual(diffFiles);
+      expect(store.diffFilesFiltered).toBe(diffFiles);
     });
 
     it('links the file', () => {
@@ -519,7 +515,7 @@ describe('Diffs Module Getters', () => {
       const linkedFile = getDiffFileMock();
       store.diffFiles = [linkedFile];
       store.linkedFileHash = linkedFile.file_hash;
-      expect(store.linkedFile).toStrictEqual(linkedFile);
+      expect(store.linkedFile).toBe(linkedFile);
     });
 
     it('returns null if no linked file is set', () => {

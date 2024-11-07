@@ -5,6 +5,10 @@ module Gitlab
     module Cli
       module Targets
         class Database < Target
+          # TODO: Refactor to remove coupling with compress and decompress commands
+          # https://gitlab.com/gitlab-org/gitlab/-/issues/454830
+          include ::Backup::Helper
+
           attr_reader :force, :errors
 
           IGNORED_ERRORS = [
@@ -17,16 +21,14 @@ module Gitlab
           ].freeze
           IGNORED_ERRORS_REGEXP = Regexp.union(IGNORED_ERRORS).freeze
 
-          def initialize
-            @errors = []
+          def initialize(options:)
+            super(options: options)
 
-            # This flag will be removed as part of https://gitlab.com/gitlab-org/gitlab/-/issues/494209
-            # This option will be reintroduced as part of
-            # https://gitlab.com/gitlab-org/gitlab/-/issues/498453
-            @force = false
+            @errors = []
+            @force = options.force?
           end
 
-          def dump(destination_dir)
+          def dump(destination_dir, _)
             FileUtils.mkdir_p(destination_dir)
 
             each_database(destination_dir) do |backup_connection|
@@ -76,7 +78,7 @@ module Gitlab
             end
           end
 
-          def restore(destination_dir)
+          def restore(destination_dir, _)
             @errors = []
 
             base_models_for_backup.each do |database_name, _|
@@ -115,8 +117,7 @@ module Gitlab
               pg_env = backup_connection.database_configuration.pg_env_variables
               success = with_transient_pg_env(pg_env) do
                 decompress_rd, decompress_wr = IO.pipe
-
-                decompress_pid = spawn(decompression_cmd, out: decompress_wr, in: db_file_name)
+                decompress_pid = spawn(decompress_cmd, out: decompress_wr, in: db_file_name)
                 decompress_wr.close
 
                 status, tracked_errors =
@@ -194,10 +195,6 @@ module Gitlab
           end
 
           private
-
-          def decompression_cmd
-            Utils::Compression.decompression_command.cmd_args.flatten.first
-          end
 
           def report_success(success)
             Gitlab::Backup::Cli::Output.print_tag(success ? :success : :failure)

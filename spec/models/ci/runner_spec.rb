@@ -101,40 +101,30 @@ RSpec.describe Ci::Runner, type: :model, feature_category: :runner do
     it { is_expected.to validate_presence_of(:access_level) }
     it { is_expected.to validate_presence_of(:runner_type) }
     it { is_expected.to validate_presence_of(:registration_type) }
-    it { is_expected.to validate_presence_of(:sharding_key_id) }
-
-    context 'when runner is instance type' do
-      let(:runner) { build(:ci_runner, :instance_type) }
-
-      it { expect(runner).to be_valid }
-
-      context 'when sharding_key_id is present' do
-        let(:runner) { build(:ci_runner, :instance_type, sharding_key_id: non_existing_record_id) }
-
-        it 'is invalid' do
-          expect(runner).to be_invalid
-          expect(runner.errors.full_messages).to contain_exactly('Runner cannot have sharding_key_id assigned')
-        end
-      end
-    end
 
     context 'when runner is not allowed to pick untagged jobs' do
       context 'when runner does not have tags' do
         let(:runner) { build(:ci_runner, tag_list: [], run_untagged: false) }
 
-        it { expect(runner).to be_invalid }
+        it 'is not valid' do
+          expect(runner).to be_invalid
+        end
       end
 
       context 'when runner has too many tags' do
         let(:runner) { build(:ci_runner, tag_list: (1..::Ci::Runner::TAG_LIST_MAX_LENGTH + 1).map { |i| "tag#{i}" }, run_untagged: false) }
 
-        it { expect(runner).to be_invalid }
+        it 'is not valid' do
+          expect(runner).to be_invalid
+        end
       end
 
       context 'when runner has tags' do
         let(:runner) { build(:ci_runner, tag_list: ['tag'], run_untagged: false) }
 
-        it { expect(runner).to be_valid }
+        it 'is valid' do
+          expect(runner).to be_valid
+        end
       end
     end
 
@@ -274,23 +264,6 @@ RSpec.describe Ci::Runner, type: :model, feature_category: :runner do
       it "raises an error" do
         expect { build(:ci_runner, access_level: :this_is_not_defined) }.to raise_error(ArgumentError)
       end
-    end
-  end
-
-  describe '#owner' do
-    subject(:owner) { runner.owner }
-
-    context 'when runner does not have creator_id' do
-      let_it_be(:runner) { create(:ci_runner, :instance) }
-
-      it { is_expected.to be_nil }
-    end
-
-    context 'when runner has creator' do
-      let_it_be(:creator) { create(:user) }
-      let_it_be(:runner) { create(:ci_runner, :instance, creator: creator) }
-
-      it { is_expected.to eq creator }
     end
   end
 
@@ -516,10 +489,6 @@ RSpec.describe Ci::Runner, type: :model, feature_category: :runner do
 
         expect(runner).to be_project_type
         expect(runner.runner_projects.pluck(:project_id)).to contain_exactly(project.id, other_project.id)
-      end
-
-      it 'does not change sharding_key_id' do
-        expect { assign_to }.not_to change { runner.sharding_key_id }.from(other_project.id)
       end
     end
   end
@@ -1004,7 +973,7 @@ RSpec.describe Ci::Runner, type: :model, feature_category: :runner do
       let!(:last_update) { runner.ensure_runner_queue_value }
 
       before do
-        Ci::Runners::UpdateRunnerService.new(nil, runner).execute(description: 'new runner')
+        Ci::Runners::UpdateRunnerService.new(runner).execute(description: 'new runner')
       end
 
       it 'sets a new last_update value' do
@@ -1142,8 +1111,8 @@ RSpec.describe Ci::Runner, type: :model, feature_category: :runner do
     let_it_be(:project1) { create(:project) }
     let_it_be(:project2) { create(:project) }
 
-    describe '#owner' do
-      subject(:owner) { project_runner.owner }
+    describe '#owner_project' do
+      subject(:owner_project) { project_runner.owner_project }
 
       context 'with project1 as first project associated with runner' do
         let_it_be(:project_runner) { create(:ci_runner, :project, projects: [project1, project2]) }
@@ -1655,22 +1624,6 @@ RSpec.describe Ci::Runner, type: :model, feature_category: :runner do
         end
       end
     end
-
-    describe '#owner' do
-      subject(:owner) { runner.owner }
-
-      context 'with runner assigned to child_group' do
-        let(:runner) { child_group_runner }
-
-        it { is_expected.to eq child_group }
-      end
-
-      context 'with runner assigned to top_level_group_runner' do
-        let(:runner) { top_level_group_runner }
-
-        it { is_expected.to eq top_level_group }
-      end
-    end
   end
 
   describe '#short_sha' do
@@ -1680,8 +1633,6 @@ RSpec.describe Ci::Runner, type: :model, feature_category: :runner do
       let(:runner) { create(:ci_runner) }
 
       specify { expect(runner.token).not_to start_with(described_class::CREATED_RUNNER_TOKEN_PREFIX) }
-      it { is_expected.to match(/[0-9a-zA-Z_-]{8}/) }
-      it { is_expected.not_to start_with('t1_') }
       it { is_expected.not_to start_with(described_class::CREATED_RUNNER_TOKEN_PREFIX) }
     end
 
@@ -1689,8 +1640,6 @@ RSpec.describe Ci::Runner, type: :model, feature_category: :runner do
       let(:runner) { create(:ci_runner, registration_type: :authenticated_user) }
 
       specify { expect(runner.token).to start_with(described_class::CREATED_RUNNER_TOKEN_PREFIX) }
-      it { is_expected.to match(/[0-9a-zA-Z_-]{8}/) }
-      it { is_expected.not_to start_with('t1_') }
       it { is_expected.not_to start_with(described_class::CREATED_RUNNER_TOKEN_PREFIX) }
     end
   end
@@ -1698,49 +1647,16 @@ RSpec.describe Ci::Runner, type: :model, feature_category: :runner do
   describe '#token' do
     subject(:token) { runner.token }
 
-    let(:runner_type) { :instance_type }
-    let(:attrs) { {} }
-    let(:runner) { create(:ci_runner, runner_type, registration_type: registration_type, **attrs) }
-
     context 'when runner is registered' do
-      let(:registration_type) { :registration_token }
+      let(:runner) { create(:ci_runner) }
 
       it { is_expected.not_to start_with('glrt-') }
-      it { is_expected.to start_with('t1_') }
-
-      context 'when runner is group type' do
-        let(:runner_type) { :group_type }
-        let(:attrs) { { groups: [group] } }
-
-        it { is_expected.to start_with('t2_') }
-      end
-
-      context 'when runner is project type' do
-        let(:runner_type) { :project_type }
-        let(:attrs) { { projects: [project] } }
-
-        it { is_expected.to start_with('t3_') }
-      end
     end
 
     context 'when runner is created via UI' do
-      let(:registration_type) { :authenticated_user }
+      let(:runner) { create(:ci_runner, registration_type: :authenticated_user) }
 
-      it { is_expected.to start_with('glrt-t1_') }
-
-      context 'when runner is group type' do
-        let(:runner_type) { :group_type }
-        let(:attrs) { { groups: [group] } }
-
-        it { is_expected.to start_with('glrt-t2_') }
-      end
-
-      context 'when runner is project type' do
-        let(:runner_type) { :project_type }
-        let(:attrs) { { projects: [project] } }
-
-        it { is_expected.to start_with('glrt-t3_') }
-      end
+      it { is_expected.to start_with('glrt-') }
     end
   end
 

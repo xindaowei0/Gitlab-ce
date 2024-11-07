@@ -42,11 +42,6 @@ export default {
       required: false,
       default: () => [],
     },
-    visibleReviewers: {
-      type: Array,
-      required: false,
-      default: () => [],
-    },
   },
   data() {
     return {
@@ -62,10 +57,10 @@ export default {
       const items = [];
       let users;
 
-      if (this.selectedReviewersToShow.length && !this.search) {
+      if (this.selectedReviewers.length && !this.search) {
         items.push({
           text: __('Reviewers'),
-          options: this.selectedReviewersToShow.map((user) => this.mapUser(user)),
+          options: this.selectedReviewers.map((user) => this.mapUser(user)),
         });
       }
 
@@ -86,11 +81,6 @@ export default {
       });
 
       return items;
-    },
-    selectedReviewersToShow() {
-      return this.selectedReviewers.filter((user) =>
-        this.visibleReviewers.map((gqlUser) => gqlUser.id).includes(user.id),
-      );
     },
   },
   watch: {
@@ -197,7 +187,7 @@ export default {
 
         <template v-if="directlyInviteMembers" #footer>
           <div
-            class="gl-flex gl-flex-col gl-border-t-1 gl-border-t-dropdown !gl-p-2 !gl-pt-0 gl-border-t-solid"
+            class="gl-flex gl-flex-col gl-border-t-1 gl-border-t-gray-200 !gl-p-2 !gl-pt-0 gl-border-t-solid"
           >
             <invite-members-trigger
               trigger-element="button"

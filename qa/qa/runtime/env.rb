@@ -141,11 +141,8 @@ module QA
       end
 
       def running_on_dot_com?
-        URI.parse(Runtime::Scenario.gitlab_address).host.include?('.com')
-      end
-
-      def running_on_release?
-        URI.parse(Runtime::Scenario.gitlab_address).host.include?('release.gitlab.net')
+        uri = URI.parse(Runtime::Scenario.gitlab_address)
+        uri.host.include?('.com')
       end
 
       def running_on_dev?
@@ -408,6 +405,10 @@ module QA
       # should the specs container spin up a server
       def qa_hostname
         ENV['QA_HOSTNAME']
+      end
+
+      def cache_namespace_name?
+        enabled?(ENV['CACHE_NAMESPACE_NAME'], default: true)
       end
 
       def knapsack?
@@ -740,18 +741,8 @@ module QA
         end.to_i
       end
 
-      # Execution was started by parallel runner
-      #
-      # @return [Boolean]
       def parallel_run?
-        ENV["TEST_ENV_NUMBER"].present?
-      end
-
-      # Execute tests in multiple parallel processes
-      #
-      # @return [Boolean]
-      def run_in_parallel?
-        enabled?(ENV["QA_RUN_IN_PARALLEL"], default: false)
+        enabled?(ENV["QA_PARALLEL_RUN"], default: false)
       end
 
       private

@@ -615,15 +615,6 @@
   :weight: 1
   :idempotent: false
   :tags: []
-- :name: cronjob:merge_requests_process_scheduled_merge
-  :worker_name: MergeRequests::ProcessScheduledMergeWorker
-  :feature_category: :code_review_workflow
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :cpu
-  :weight: 1
-  :idempotent: false
-  :tags: []
 - :name: cronjob:metrics_global_metrics_update
   :worker_name: Metrics::GlobalMetricsUpdateWorker
   :feature_category: :observability
@@ -2318,7 +2309,7 @@
   :tags: []
 - :name: todos_destroyer:todos_destroyer_confidential_issue
   :worker_name: TodosDestroyer::ConfidentialIssueWorker
-  :feature_category: :notifications
+  :feature_category: :team_planning
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
@@ -2327,7 +2318,7 @@
   :tags: []
 - :name: todos_destroyer:todos_destroyer_destroyed_designs
   :worker_name: TodosDestroyer::DestroyedDesignsWorker
-  :feature_category: :notifications
+  :feature_category: :team_planning
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
@@ -2336,7 +2327,7 @@
   :tags: []
 - :name: todos_destroyer:todos_destroyer_destroyed_issuable
   :worker_name: TodosDestroyer::DestroyedIssuableWorker
-  :feature_category: :notifications
+  :feature_category: :team_planning
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
@@ -2345,7 +2336,7 @@
   :tags: []
 - :name: todos_destroyer:todos_destroyer_entity_leave
   :worker_name: TodosDestroyer::EntityLeaveWorker
-  :feature_category: :notifications
+  :feature_category: :team_planning
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
@@ -2354,7 +2345,7 @@
   :tags: []
 - :name: todos_destroyer:todos_destroyer_group_private
   :worker_name: TodosDestroyer::GroupPrivateWorker
-  :feature_category: :notifications
+  :feature_category: :team_planning
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
@@ -2363,7 +2354,7 @@
   :tags: []
 - :name: todos_destroyer:todos_destroyer_private_features
   :worker_name: TodosDestroyer::PrivateFeaturesWorker
-  :feature_category: :notifications
+  :feature_category: :team_planning
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
@@ -2372,7 +2363,7 @@
   :tags: []
 - :name: todos_destroyer:todos_destroyer_project_private
   :worker_name: TodosDestroyer::ProjectPrivateWorker
-  :feature_category: :notifications
+  :feature_category: :team_planning
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
@@ -2400,6 +2391,24 @@
 - :name: update_namespace_statistics:namespaces_schedule_aggregation
   :worker_name: Namespaces::ScheduleAggregationWorker
   :feature_category: :source_code_management
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: true
+  :tags: []
+- :name: abuse_spam_abuse_events
+  :worker_name: Abuse::SpamAbuseEventsWorker
+  :feature_category: :instance_resiliency
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: true
+  :tags: []
+- :name: abuse_trust_score
+  :worker_name: Abuse::TrustScoreWorker
+  :feature_category: :instance_resiliency
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
@@ -3702,6 +3711,42 @@
   :weight: 2
   :idempotent: false
   :tags: []
+- :name: onboarding_issue_created
+  :worker_name: Onboarding::IssueCreatedWorker
+  :feature_category: :onboarding
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: true
+  :tags: []
+- :name: onboarding_pipeline_created
+  :worker_name: Onboarding::PipelineCreatedWorker
+  :feature_category: :onboarding
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: true
+  :tags: []
+- :name: onboarding_progress
+  :worker_name: Onboarding::ProgressWorker
+  :feature_category: :onboarding
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :cpu
+  :weight: 1
+  :idempotent: true
+  :tags: []
+- :name: onboarding_user_added
+  :worker_name: Onboarding::UserAddedWorker
+  :feature_category: :onboarding
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: true
+  :tags: []
 - :name: pages
   :worker_name: PagesWorker
   :feature_category: :pages
@@ -3713,15 +3758,6 @@
   :tags: []
 - :name: pages_deactivate_mr_deployments
   :worker_name: Pages::DeactivateMrDeploymentsWorker
-  :feature_category: :pages
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-- :name: pages_delete_pages_deployment
-  :worker_name: Pages::DeletePagesDeploymentWorker
   :feature_category: :pages
   :has_external_dependencies: false
   :urgency: :low
@@ -4178,6 +4214,15 @@
   :resource_boundary: :unknown
   :weight: 1
   :idempotent: false
+  :tags: []
+- :name: users_record_last_activity
+  :worker_name: Users::RecordLastActivityWorker
+  :feature_category: :seat_cost_management
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: true
   :tags: []
 - :name: users_track_namespace_visits
   :worker_name: Users::TrackNamespaceVisitsWorker

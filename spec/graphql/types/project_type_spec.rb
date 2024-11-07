@@ -45,7 +45,7 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
       incident_management_timeline_event_tags visible_forks inherited_ci_variables autocomplete_users
       ci_cd_settings detailed_import_status value_streams ml_models
       allows_multiple_merge_request_assignees allows_multiple_merge_request_reviewers is_forked
-      protectable_branches available_deploy_keys
+      protectable_branches available_deploy_keys ci_pipeline_creation
     ]
 
     expect(described_class).to include_graphql_fields(*expected_fields)
@@ -449,13 +449,6 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
 
     it { is_expected.to have_graphql_type(Types::ReleaseType.connection_type) }
     it { is_expected.to have_graphql_resolver(Resolvers::ReleasesResolver) }
-  end
-
-  describe 'container tags expiration policy field' do
-    subject { described_class.fields['containerTagsExpirationPolicy'] }
-
-    it { is_expected.to have_graphql_type(Types::ContainerRegistry::ContainerTagsExpirationPolicyType) }
-    it { expect(subject.instance_variable_get(:@authorize)).to include(:read_container_image) }
   end
 
   describe 'container expiration policy field' do

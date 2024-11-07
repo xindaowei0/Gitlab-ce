@@ -40,7 +40,6 @@ import { handleLocationHash, historyPushState, scrollToElement } from '~/lib/uti
 import setWindowLocation from 'helpers/set_window_location_helper';
 import { confirmAction } from '~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal';
 import { useNotes } from '~/notes/store/legacy_notes';
-import { globalAccessorPlugin } from '~/pinia';
 import { diffMetadata } from '../../mock_data/diff_metadata';
 
 jest.mock('~/alert');
@@ -60,9 +59,7 @@ describe('legacyDiffs actions', () => {
       createCustomGetters(() => ({
         legacyDiffs: getters,
         legacyNotes: notesGetters,
-        batchComments: {},
       })),
-      globalAccessorPlugin,
     ],
   });
 
@@ -1479,20 +1476,22 @@ describe('legacyDiffs actions', () => {
 
   describe('renderFileForDiscussionId', () => {
     const notesState = {
-      discussions: [
-        {
-          id: '123',
-          diff_file: {
-            file_hash: 'HASH',
+      notes: {
+        discussions: [
+          {
+            id: '123',
+            diff_file: {
+              file_hash: 'HASH',
+            },
           },
-        },
-        {
-          id: '456',
-          diff_file: {
-            file_hash: 'HASH',
+          {
+            id: '456',
+            diff_file: {
+              file_hash: 'HASH',
+            },
           },
-        },
-      ],
+        ],
+      },
     };
     let $emit;
     const state = ({ collapsed, renderIt }) => ({
