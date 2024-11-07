@@ -10,6 +10,8 @@ module Ci
 
       GROUP_LINK_LIMIT = 200
 
+      alias_attribute :target_group, :target
+
       belongs_to :source_project, class_name: 'Project'
       # the group added to the scope's allowlist
       belongs_to :target_group, class_name: '::Group'

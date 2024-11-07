@@ -5,7 +5,7 @@ require 'spec_helper'
 RSpec.describe 'CiJobTokenScopeAddProject', feature_category: :continuous_integration do
   include GraphqlHelpers
 
-  let_it_be(:project) { create(:project, ci_outbound_job_token_scope_enabled: true).tap(&:save!) }
+  let_it_be(:project) { create(:project, ci_outbound_job_token_scope_enabled: true) }
   let_it_be(:target_project) { create(:project) }
 
   let(:variables) do
@@ -19,12 +19,20 @@ RSpec.describe 'CiJobTokenScopeAddProject', feature_category: :continuous_integr
     graphql_mutation(:ci_job_token_scope_add_project, variables) do
       <<~QL
         errors
-        ciJobTokenScope {
-          projects {
-            nodes {
-              path
+        ciJobTokenScopeLink {
+          sourceProject {
+            fullPath
+          }
+          target {
+            ... on Project {
+              fullPath
             }
           }
+          direction
+          addedBy {
+            username
+          }
+          createdAt
         }
       QL
     end
@@ -33,13 +41,9 @@ RSpec.describe 'CiJobTokenScopeAddProject', feature_category: :continuous_integr
   let(:mutation_response) { graphql_mutation_response(:ci_job_token_scope_add_project) }
 
   context 'when unauthorized' do
-    let(:current_user) { create(:user) }
+    let_it_be(:current_user) { create(:user, developer_of: project) }
 
     context 'when not a maintainer' do
-      before do
-        project.add_developer(current_user)
-      end
-
       it 'has graphql errors' do
         post_graphql_mutation(mutation, current_user: current_user)
 
@@ -49,17 +53,20 @@ RSpec.describe 'CiJobTokenScopeAddProject', feature_category: :continuous_integr
   end
 
   context 'when authorized' do
-    let_it_be(:current_user) { project.first_owner }
+    let_it_be(:current_user) { create(:user, maintainer_of: project, guest_of: target_project) }
 
-    before do
-      target_project.add_developer(current_user)
-    end
-
-    it 'adds the target project to the inbound job token scope' do
+    it 'adds the target project to the inbound job token scope', :aggregate_failures do
       expect do
         post_graphql_mutation(mutation, current_user: current_user)
         expect(response).to have_gitlab_http_status(:success)
-        expect(mutation_response.dig('ciJobTokenScope', 'projects', 'nodes')).not_to be_empty
+
+        created_link = Ci::JobToken::ProjectScopeLink.last
+
+        expect(mutation_response.dig('ciJobTokenScopeLink', 'sourceProject', 'fullPath')).to eq(project.full_path)
+        expect(mutation_response.dig('ciJobTokenScopeLink', 'target', 'fullPath')).to eq(target_project.full_path)
+        expect(mutation_response.dig('ciJobTokenScopeLink', 'direction')).to eq('inbound')
+        expect(mutation_response.dig('ciJobTokenScopeLink', 'addedBy', 'username')).to eq(current_user.username)
+        expect(mutation_response.dig('ciJobTokenScopeLink', 'createdAt')).to eq(created_link.created_at.iso8601)
       end.to change { Ci::JobToken::ProjectScopeLink.inbound.count }.by(1)
     end
 

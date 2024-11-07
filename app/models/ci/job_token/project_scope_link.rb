@@ -10,6 +10,8 @@ module Ci
 
       PROJECT_LINK_DIRECTIONAL_LIMIT = 200
 
+      alias_attribute :target_project, :target
+
       belongs_to :source_project, class_name: 'Project'
       # the project added to the scope's allowlist
       belongs_to :target_project, class_name: 'Project'

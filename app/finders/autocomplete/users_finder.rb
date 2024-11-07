@@ -34,7 +34,7 @@ module Autocomplete
         # Include current user if available to filter by "Me"
         items.unshift(current_user) if prepend_current_user?
 
-        items.unshift(author) if prepend_author? && author&.active? && !author&.import_user? && !author&.placeholder?
+        items.unshift(author) if prepend_author? && author&.active?
       end
 
       items = filter_users_by_push_ability(items)

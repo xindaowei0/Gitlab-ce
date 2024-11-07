@@ -27,9 +27,15 @@ module Mutations
           },
           description: 'Direction of access, which defaults to INBOUND.'
 
-        field :ci_job_token_scope,
+        field :ci_job_token_scope_link,
+          Types::Ci::JobTokenScope::LinkType,
+          null: true,
+          description: "CI job token's access scope."
+
+        field :ci_job_token_scope, # rubocop:disable GraphQL/ExtractType -- not needed since this is deprecated
           Types::Ci::JobTokenScopeType,
           null: true,
+          deprecated: { reason: 'Use `ci_job_token_scope_link`', milestone: '17.6' },
           description: "CI job token's access scope."
 
         def resolve(project_path:, target_project_path:, direction: nil)
@@ -50,11 +56,13 @@ module Mutations
           if result.success?
             {
               ci_job_token_scope: ::Ci::JobToken::Scope.new(project),
+              ci_job_token_scope_link: result.payload[:project_link],
               errors: []
             }
           else
             {
               ci_job_token_scope: nil,
+              ci_job_token_scope_link: nil,
               errors: [result.message]
             }
           end

@@ -30,9 +30,8 @@ const extendConfigs = [
 // rewrite.
 let jhConfigs = [];
 if (existsSync(path.resolve(dirname, 'jh'))) {
-  const pathToJhConfig = path.resolve(dirname, 'jh/eslint.config.js')
-  // eslint-disable-next-line import/no-dynamic-require, no-unsanitized/method
-  jhConfigs = (await import(pathToJhConfig)).default;
+  // eslint-disable-next-line import/no-unresolved, import/extensions
+  jhConfigs = (await import('jh/eslint.config.js')).default;
 }
 
 const jestConfig = {
@@ -554,14 +553,6 @@ export default [
     rules: {
       'filenames/match-regex': 'off',
       '@gitlab/require-i18n-strings': 'off',
-      'import/no-unresolved': [
-        'error',
-        // The test fixtures are dynamically generated in CI during
-        // the `frontend-fixtures` job. They may not be present during linting.
-        {
-          ignore: ['^test_fixtures/'],
-        },
-      ],
     },
   },
   {

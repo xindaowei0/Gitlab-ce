@@ -53,7 +53,7 @@ module Ci
         )
       end
 
-      private
+      # private
 
       def add_policies_to_ci_job_token_enabled
         Feature.enabled?(:add_policies_to_ci_job_token, @source_project)
