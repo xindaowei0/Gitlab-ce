@@ -127,6 +127,7 @@ function mountBoardApp(el) {
       hasIssueWeightsFeature: parseBoolean(el.dataset.weightFeatureAvailable),
       hasIssuableHealthStatusFeature: parseBoolean(el.dataset.healthStatusFeatureAvailable),
       hasSubepicsFeature: parseBoolean(el.dataset.subEpicsFeatureAvailable),
+      hasLinkedItemsEpics: parseBoolean(el.dataset.hasLinkedItemsEpics),
     },
     render: (createComponent) => createComponent(BoardApp),
   });

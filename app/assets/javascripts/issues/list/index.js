@@ -118,6 +118,7 @@ export async function mountIssuesListApp() {
     wiIssuesListPath,
     wiLabelsManagePath,
     wiReportAbusePath,
+    hasLinkedItemsEpics,
   } = el.dataset;
 
   return new Vue({
@@ -202,6 +203,7 @@ export async function mountIssuesListApp() {
       labelsManagePath: wiLabelsManagePath,
       reportAbusePath: wiReportAbusePath,
       hasSubepicsFeature: false,
+      hasLinkedItemsEpics: parseBoolean(hasLinkedItemsEpics),
     },
     render: (createComponent) => createComponent(IssuesListApp),
   });

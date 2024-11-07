@@ -104,7 +104,7 @@ export default {
     WorkItemAbuseModal,
   },
   mixins: [glFeatureFlagMixin()],
-  inject: ['fullPath', 'reportAbusePath', 'groupPath', 'hasSubepicsFeature'],
+  inject: ['fullPath', 'reportAbusePath', 'groupPath', 'hasSubepicsFeature', 'hasLinkedItemsEpics'],
   props: {
     isModal: {
       type: Boolean,
@@ -374,7 +374,9 @@ export default {
       return !this.isModal && !this.editMode && !this.isDrawer;
     },
     workItemLinkedItems() {
-      return this.isWidgetPresent(WIDGET_TYPE_LINKED_ITEMS);
+      return this.workItemType === WORK_ITEM_TYPE_VALUE_EPIC
+        ? this.isWidgetPresent(WIDGET_TYPE_LINKED_ITEMS) && this.hasLinkedItemsEpics
+        : this.isWidgetPresent(WIDGET_TYPE_LINKED_ITEMS);
     },
     showWorkItemTree() {
       return this.isWidgetPresent(WIDGET_TYPE_HIERARCHY) && this.allowedChildTypes?.length > 0;

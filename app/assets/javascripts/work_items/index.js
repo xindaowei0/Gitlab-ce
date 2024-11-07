@@ -56,6 +56,7 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType } = {}) => {
     canBulkEditEpics,
     groupIssuesPath,
     labelsFetchPath,
+    hasLinkedItemsEpics,
   } = el.dataset;
 
   const isGroup = workspaceType === WORKSPACE_GROUP;
@@ -125,6 +126,7 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType } = {}) => {
       canBulkEditEpics: parseBoolean(canBulkEditEpics),
       groupIssuesPath,
       labelsFetchPath,
+      hasLinkedItemsEpics: parseBoolean(hasLinkedItemsEpics),
     },
     mounted() {
       performanceMarkAndMeasure({
