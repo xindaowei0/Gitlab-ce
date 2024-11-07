@@ -5079,7 +5079,7 @@ msgstr ""
 msgid "AiImpactAnalytics|%{codeSuggestionsAcceptedCount} out of %{codeSuggestionsShownCount} code suggestions were accepted in the last 30 days. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
-msgid "AiImpactAnalytics|%{duoChatContributorsCount} out of %{duoAssignedUsersCount} GitLab Duo users interacted with Duo Chat in the last 30 days. %{linkStart}Learn more%{linkEnd}."
+msgid "AiImpactAnalytics|%{duoChatContributorsCount} out of %{duoProAssignedUsersCount} GitLab Duo users interacted with Duo Chat in the last 30 days. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
 msgid "AiImpactAnalytics|Code Suggestions acceptance usage"
@@ -6187,7 +6187,7 @@ msgstr ""
 msgid "An error occurred while trying to follow this user, please try again."
 msgstr ""
 
-msgid "An error occurred while trying to render the rich text editor. Please try again."
+msgid "An error occurred while trying to render the content editor. Please try again."
 msgstr ""
 
 msgid "An error occurred while trying to run a new pipeline for this merge request."
@@ -11701,9 +11701,6 @@ msgstr ""
 msgid "CiCatalog|Partner"
 msgstr ""
 
-msgid "CiCatalog|Private - This component project can only be viewed by project members."
-msgstr ""
-
 msgid "CiCatalog|Publish the CI/CD components in this project to the CI/CD Catalog"
 msgstr ""
 
@@ -11750,9 +11747,6 @@ msgid "CiCatalog|There was an error fetching CI/CD Catalog projects."
 msgstr ""
 
 msgid "CiCatalog|There was an error fetching the CI/CD Catalog project count."
-msgstr ""
-
-msgid "CiCatalog|This component project can only be viewed by project members."
 msgstr ""
 
 msgid "CiCatalog|This project is no longer a CI/CD Catalog project."
@@ -14164,9 +14158,6 @@ msgstr ""
 msgid "ComplianceFrameworks|Action"
 msgstr ""
 
-msgid "ComplianceFrameworks|Add a new control"
-msgstr ""
-
 msgid "ComplianceFrameworks|Add framework"
 msgstr ""
 
@@ -14180,9 +14171,6 @@ msgid "ComplianceFrameworks|Basic information"
 msgstr ""
 
 msgid "ComplianceFrameworks|Cancel"
-msgstr ""
-
-msgid "ComplianceFrameworks|Choose a standard control"
 msgstr ""
 
 msgid "ComplianceFrameworks|Compliance framework created"
@@ -14212,16 +14200,7 @@ msgstr ""
 msgid "ComplianceFrameworks|Controls"
 msgstr ""
 
-msgid "ComplianceFrameworks|Controls are pre-defined rules that are configured for GitLab resources."
-msgstr ""
-
 msgid "ComplianceFrameworks|Create framework"
-msgstr ""
-
-msgid "ComplianceFrameworks|Create new requirement"
-msgstr ""
-
-msgid "ComplianceFrameworks|Create requirement"
 msgstr ""
 
 msgid "ComplianceFrameworks|Default framework will be applied automatically to any new project created in the group or sub group."
@@ -14243,9 +14222,6 @@ msgid "ComplianceFrameworks|Edit compliance framework"
 msgstr ""
 
 msgid "ComplianceFrameworks|Edit compliance framework: %{frameworkName}"
-msgstr ""
-
-msgid "ComplianceFrameworks|Edit requirement"
 msgstr ""
 
 msgid "ComplianceFrameworks|Error fetching compliance frameworks data. Please refresh the page or try a different framework"
@@ -14303,9 +14279,6 @@ msgid "ComplianceFrameworks|Project name"
 msgstr ""
 
 msgid "ComplianceFrameworks|Projects"
-msgstr ""
-
-msgid "ComplianceFrameworks|Remove control"
 msgstr ""
 
 msgid "ComplianceFrameworks|Required"
@@ -20257,12 +20230,6 @@ msgstr ""
 msgid "Drag your designs here or %{linkStart}click to upload%{linkEnd}."
 msgstr ""
 
-msgid "Drone CI URL (for example, `http://drone.example.com`)."
-msgstr ""
-
-msgid "Drone CI token."
-msgstr ""
-
 msgid "Drop or %{linkStart}upload%{linkEnd} an avatar."
 msgstr ""
 
@@ -22643,11 +22610,6 @@ msgstr ""
 
 msgid "Exceptions"
 msgstr ""
-
-msgid "Excluding %d project with no DORA metrics."
-msgid_plural "Excluding %d projects with no DORA metrics."
-msgstr[0] ""
-msgstr[1] ""
 
 msgid "Excluding 1 project with no DORA metrics"
 msgid_plural "Excluding %d projects with no DORA metrics"
@@ -28455,9 +28417,6 @@ msgstr ""
 msgid "ImportProjects|Imported files will be kept. You can import this repository again later."
 msgstr ""
 
-msgid "ImportProjects|Importing a project into a personal namespace results in all contributions being mapped to the same bot user. To map contributions to real users, import projects into a group instead."
-msgstr ""
-
 msgid "ImportProjects|Importing the project failed"
 msgstr ""
 
@@ -32885,9 +32844,6 @@ msgstr ""
 msgid "Manage rules"
 msgstr ""
 
-msgid "Manage secret detection behavior for all projects in your GitLab instance"
-msgstr ""
-
 msgid "Manage two-factor authentication"
 msgstr ""
 
@@ -34939,6 +34895,9 @@ msgstr ""
 msgid "MlModelRegistry|Create model version"
 msgstr ""
 
+msgid "MlModelRegistry|Create model, version & import artifacts"
+msgstr ""
+
 msgid "MlModelRegistry|Create new version"
 msgstr ""
 
@@ -34981,9 +34940,6 @@ msgstr ""
 msgid "MlModelRegistry|Drop to start upload"
 msgstr ""
 
-msgid "MlModelRegistry|Edit"
-msgstr ""
-
 msgid "MlModelRegistry|Edit model"
 msgstr ""
 
@@ -34999,13 +34955,22 @@ msgstr ""
 msgid "MlModelRegistry|Enter a model version description"
 msgstr ""
 
+msgid "MlModelRegistry|Enter a semantic version"
+msgstr ""
+
 msgid "MlModelRegistry|Enter a semantic version."
 msgstr ""
 
 msgid "MlModelRegistry|Enter a subfolder name to organize your artifacts."
 msgstr ""
 
+msgid "MlModelRegistry|Enter a version description"
+msgstr ""
+
 msgid "MlModelRegistry|Enter some description"
+msgstr ""
+
+msgid "MlModelRegistry|Example: 1.0.0"
 msgstr ""
 
 msgid "MlModelRegistry|Example: my-model"
@@ -35071,6 +35036,9 @@ msgstr ""
 msgid "MlModelRegistry|Model deleted successfully"
 msgstr ""
 
+msgid "MlModelRegistry|Model has been created but version or artifacts could not be uploaded. Try creating model version."
+msgstr ""
+
 msgid "MlModelRegistry|Model name"
 msgstr ""
 
@@ -35089,7 +35057,13 @@ msgstr ""
 msgid "MlModelRegistry|Must be a semantic version."
 msgstr ""
 
+msgid "MlModelRegistry|Must be a semantic version. Example: 1.0.0"
+msgstr ""
+
 msgid "MlModelRegistry|Must be a semantic version. Latest version is %{latestVersion}"
+msgstr ""
+
+msgid "MlModelRegistry|Must be a semantic version. Leave blank to skip version creation."
 msgstr ""
 
 msgid "MlModelRegistry|Must be unique. May not contain spaces."
@@ -35180,6 +35154,12 @@ msgid "MlModelRegistry|Version card"
 msgstr ""
 
 msgid "MlModelRegistry|Version created %{timeAgo} by %{author}"
+msgstr ""
+
+msgid "MlModelRegistry|Version description"
+msgstr ""
+
+msgid "MlModelRegistry|Version is a valid semantic version."
 msgstr ""
 
 msgid "MlModelRegistry|Version is not a valid semantic version."
@@ -36101,6 +36081,9 @@ msgid "New public deploy key"
 msgstr ""
 
 msgid "New related %{issueType}"
+msgstr ""
+
+msgid "New related Epic"
 msgstr ""
 
 msgid "New release"
@@ -41312,6 +41295,9 @@ msgid "Please review the updated escalation policies for %{project}. It is recom
 msgstr ""
 
 msgid "Please select a Jira project"
+msgstr ""
+
+msgid "Please select a project."
 msgstr ""
 
 msgid "Please select a valid target branch"
@@ -48529,7 +48515,7 @@ msgstr ""
 msgid "ScanResultPolicy|Prevent %{linkStart}group branch%{linkEnd} modification %{exceptSelection}"
 msgstr ""
 
-msgid "ScanResultPolicy|Prevent %{linkStart}group branch%{linkEnd} modification %{exceptSelection} %{groupSelection}"
+msgid "ScanResultPolicy|Prevent %{linkStart}group branch%{linkEnd} modification %{exceptSelection} matching the full paths: %{groupSelection}"
 msgstr ""
 
 msgid "ScanResultPolicy|Prevent approval by commit author"
@@ -49854,9 +49840,6 @@ msgstr ""
 msgid "SecurityOrchestration|For large groups, there may be a significant delay in applying policy changes to pre-existing merge requests. Policy changes typically apply almost immediately for newly created merge requests."
 msgstr ""
 
-msgid "SecurityOrchestration|Group with id: %{id}"
-msgstr ""
-
 msgid "SecurityOrchestration|Groups"
 msgstr ""
 
@@ -49870,9 +49853,6 @@ msgid "SecurityOrchestration|How do I link a group to the policy?"
 msgstr ""
 
 msgid "SecurityOrchestration|If %{scanners} of the default branch finds %{severity_level} vulnerabilities are no longer detected."
-msgstr ""
-
-msgid "SecurityOrchestration|If any of the following occur:"
 msgstr ""
 
 msgid "SecurityOrchestration|If any scanner finds a newly detected critical vulnerability in an open merge request targeting the main branch, then require two approvals from any two members of the application security team."
@@ -50069,7 +50049,7 @@ msgstr ""
 msgid "SecurityOrchestration|Policy type"
 msgstr ""
 
-msgid "SecurityOrchestration|Require %{approvals} %{plural} from %{approvers}"
+msgid "SecurityOrchestration|Require %{approvals} %{plural} from %{approvers} if any of the following occur:"
 msgstr ""
 
 msgid "SecurityOrchestration|Require Approvers"
@@ -51883,9 +51863,6 @@ msgstr ""
 msgid "Settings"
 msgstr ""
 
-msgid "Settings for the License Compliance feature"
-msgstr ""
-
 msgid "Settings saved successfully."
 msgstr ""
 
@@ -52068,11 +52045,6 @@ msgstr ""
 
 msgid "Show whitespace changes"
 msgstr ""
-
-msgid "Showing %d project."
-msgid_plural "Showing %d projects."
-msgstr[0] ""
-msgstr[1] ""
 
 msgid "Showing %{conflict}"
 msgstr ""
@@ -62764,9 +62736,6 @@ msgstr ""
 msgid "WorkItem|New %{workItemType}"
 msgstr ""
 
-msgid "WorkItem|New related %{workItemType}"
-msgstr ""
-
 msgid "WorkItem|New task"
 msgstr ""
 
@@ -66701,6 +66670,9 @@ msgid "severity|Medium"
 msgstr ""
 
 msgid "severity|Minor"
+msgstr ""
+
+msgid "severity|None"
 msgstr ""
 
 msgid "severity|Unknown"
