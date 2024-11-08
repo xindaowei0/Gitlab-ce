@@ -1,0 +1,40 @@
+- page_title _("AI Features Availability")
+
+.ai-features-check.gl-mt-5
+  .gl-card
+    .gl-card-body
+      %h3.gl-font-lg= _('AI Features Availability Check')
+      #js-ai-features-status{ data: { endpoint: ai_checks_group_path(@group, format: :json) } }
+        .gl-loading-icon.gl-mt-3
+          = sprite_icon('spinner', size: 24)
+
+:javascript
+  document.addEventListener('DOMContentLoaded', function() {
+    const statusElement = document.getElementById('js-ai-features-status');
+    const endpoint = statusElement.dataset.endpoint;
+
+    fetch(endpoint)
+      .then(response => response.json())
+      .then(data => {
+        const statusHtml = `
+          <div class="gl-alert gl-alert-${data.ai_features_available ? 'success' : 'warning'} gl-mt-3">
+            <div class="gl-alert-body">
+              <h4 class="gl-alert-title">${data.message}</h4>
+              <div class="gl-alert-body-message">
+                <p>Current subscription plan: ${data.subscription_plan}</p>
+              </div>
+            </div>
+          </div>
+        `;
+        statusElement.innerHTML = statusHtml;
+      })
+      .catch(error => {
+        statusElement.innerHTML = `
+          <div class="gl-alert gl-alert-danger gl-mt-3">
+            <div class="gl-alert-body">
+              <h4 class="gl-alert-title">${_('Error checking AI features availability')}</h4>
+            </div>
+          </div>
+        `;
+      });
+  });
