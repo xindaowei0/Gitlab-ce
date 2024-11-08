@@ -53,7 +53,6 @@ const SASS_INCLUDE_PATHS = [
   'app/assets/stylesheets/_jh',
   'ee/app/assets/stylesheets',
   'ee/app/assets/stylesheets/_ee',
-  'node_modules/@gitlab/ui/src/vendor',
   'node_modules',
 ].map((p) => path.resolve(ROOT, p));
 
@@ -194,14 +193,6 @@ module.exports = function storybookWebpackConfig({ config }) {
   if (!IS_JH) {
     config.plugins.push(
       new webpack.NormalModuleReplacementPlugin(/^jh_component\/(.*)\.vue/, (resource) => {
-        resource.request = EMPTY_VUE_COMPONENT_PATH;
-      }),
-    );
-  }
-
-  if (!IS_EE && !IS_JH) {
-    config.plugins.push(
-      new webpack.NormalModuleReplacementPlugin(/^jh_else_ee\/(.*)\.vue/, (resource) => {
         resource.request = EMPTY_VUE_COMPONENT_PATH;
       }),
     );

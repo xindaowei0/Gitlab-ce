@@ -36,7 +36,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
     it { is_expected.to have_many(:reviews).inverse_of(:merge_request) }
     it { is_expected.to have_many(:reviewed_by_users).through(:reviews).source(:author) }
     it { is_expected.to have_one(:cleanup_schedule).inverse_of(:merge_request) }
-    it { is_expected.to have_one(:merge_schedule).class_name('MergeRequests::MergeSchedule').inverse_of(:merge_request) }
     it { is_expected.to have_many(:created_environments).class_name('Environment').inverse_of(:merge_request) }
     it { is_expected.to have_many(:assignment_events).class_name('ResourceEvents::MergeRequestAssignmentEvent').inverse_of(:merge_request) }
 
@@ -3945,8 +3944,7 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
           is_expected.to include(skip_approved_check: skip_checks, skip_draft_check: skip_checks,
             skip_blocked_check: skip_checks, skip_discussions_check: skip_checks,
             skip_external_status_check: skip_checks, skip_requested_changes_check: skip_checks,
-            skip_jira_check: skip_checks, skip_security_policy_check: skip_checks,
-            skip_merge_time_check: skip_checks)
+            skip_jira_check: skip_checks, skip_security_policy_check: skip_checks)
         end
       end
     end
@@ -4267,27 +4265,7 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
           allow(subject).to receive(:head_pipeline) { pipeline }
         end
 
-        context 'and no pipelines are being created' do
-          it { expect(subject.mergeable_ci_state?).to be_truthy }
-        end
-
-        context 'and pipelines are being created' do
-          let!(:creation) { Ci::PipelineCreation::Requests.start_for_merge_request(subject) }
-
-          after do
-            Ci::PipelineCreation::Requests.succeeded(creation)
-          end
-
-          it { expect(subject.mergeable_ci_state?).to be_falsey }
-
-          context 'and the ci_redis_pipeline_creations flag is disabled' do
-            before do
-              stub_feature_flags(ci_redis_pipeline_creations: false)
-            end
-
-            it { expect(subject.mergeable_ci_state?).to be_truthy }
-          end
-        end
+        it { expect(subject.mergeable_ci_state?).to be_truthy }
       end
 
       context 'and a skipped pipeline is associated' do
