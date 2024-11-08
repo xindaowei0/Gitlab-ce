@@ -1,0 +1,14 @@
+---
+description: New unused event
+internal_events: true
+action: unused_event
+product_group: analytics_instrumentation
+milestone: '17.6'
+introduced_by_url: TODO
+distributions:
+- ce
+- ee
+tiers:
+- free
+- premium
+- ultimate

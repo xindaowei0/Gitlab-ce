@@ -160,6 +160,12 @@ export default {
   },
   mounted() {
     this.trackEvent(VIEW_ADMIN_JOBS_PAGELOAD);
+
+    this.trackEvent('undefined_event_2');
+
+    this.trackEvent(VIEW_ADMIN_JOBS_PAGELOAD, {
+      undefinedProperty: 'foobar',
+    });
   },
   methods: {
     updateHistoryAndFetchCount(filterParams = {}) {

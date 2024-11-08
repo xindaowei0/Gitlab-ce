@@ -28,6 +28,12 @@ module Snippets
         UserAgentDetailService.new(spammable: @snippet, perform_spam_check: perform_spam_check).create
         track_internal_event('create_snippet', project: project, user: current_user)
 
+        track_internal_event('undefined_event_1')
+
+        track_internal_event('create_snippet', project: project, user: current_user, additional_properties: {
+          undefined_property: 'foobar'
+        })
+
         move_temporary_files
 
         ServiceResponse.success(payload: { snippet: @snippet })
