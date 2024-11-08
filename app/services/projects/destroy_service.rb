@@ -167,21 +167,17 @@ module Projects
 
       destroy_merge_request_diffs!
 
+      # vulnerabilities are removed before calling destroy_dependent_associations_in_batches
+      # to avoid cross-database transactions involving notes via vulnerability_user_mentions.
+      delete_vulnerabilities!
+
       # Rails attempts to load all related records into memory before
       # destroying: https://github.com/rails/rails/issues/22510
       # This ensures we delete records in batches.
       #
       # Exclude container repositories because its before_destroy would be
       # called multiple times, and it doesn't destroy any database records.
-
-      Gitlab::Database::QueryAnalyzers::PreventCrossDatabaseModification.temporary_ignore_tables_in_transaction(
-        %w[
-          vulnerabilities
-          notes
-        ], url: 'https://gitlab.com/gitlab-org/gitlab/-/issues/485803'
-      ) do
-        project.destroy_dependent_associations_in_batches(exclude: [:container_repositories, :snippets])
-      end
+      project.destroy_dependent_associations_in_batches(exclude: [:container_repositories, :snippets])
       project.destroy!
     rescue ActiveRecord::RecordNotDestroyed => e
       raise_error(
@@ -191,6 +187,12 @@ module Projects
 
     def log_destroy_event
       log_info("Attempting to destroy #{project.full_path} (#{project.id})")
+    end
+
+    def delete_vulnerabilities!
+      project.vulnerabilities.each_batch(of: BATCH_SIZE) do |batch|
+        batch.delete_all
+      end
     end
 
     # Projects will have at least one merge_request_diff_commit for every commit
