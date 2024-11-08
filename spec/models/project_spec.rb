@@ -58,7 +58,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     it { is_expected.to have_one(:catalog_resource) }
     it { is_expected.to have_many(:ci_components).class_name('Ci::Catalog::Resources::Component') }
     it { is_expected.to have_many(:ci_component_usages).class_name('Ci::Catalog::Resources::Components::Usage') }
-    it { is_expected.to have_many(:ci_component_last_usages).class_name('Ci::Catalog::Resources::Components::LastUsage').inverse_of(:component_project) }
     it { is_expected.to have_many(:catalog_resource_versions).class_name('Ci::Catalog::Resources::Version') }
     it { is_expected.to have_many(:catalog_resource_sync_events).class_name('Ci::Catalog::Resources::SyncEvent') }
     it { is_expected.to have_one(:microsoft_teams_integration) }
@@ -9018,16 +9017,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
-  describe '#wiki_comments_feature_flag_enabled?' do
-    let_it_be(:group_project) { create(:project, :in_subgroup) }
-
-    it_behaves_like 'checks parent group and self feature flag' do
-      let(:feature_flag_method) { :wiki_comments_feature_flag_enabled? }
-      let(:feature_flag) { :wiki_comments }
-      let(:subject_project) { group_project }
-    end
-  end
-
   describe '#work_items_beta_feature_flag_enabled?' do
     let_it_be(:group_project) { create(:project, :in_subgroup) }
 
@@ -9680,6 +9669,51 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       expect(control.by_command('set').count).to eq 1
 
       expect(project.lfs_file_locks_changed_epoch).to eq(refreshed_epoch)
+    end
+  end
+
+  describe '#protected_branches_changed_epoch', :clean_gitlab_redis_cache do
+    let(:project) { build(:project, id: 1) }
+    let(:epoch) { Time.current.strftime('%s%L').to_i }
+
+    it 'returns a cached epoch value in milliseconds', :aggregate_failures, :freeze_time do
+      cold_cache_control = RedisCommands::Recorder.new do
+        expect(project.protected_branches_changed_epoch).to eq epoch
+      end
+
+      expect(cold_cache_control.by_command('get').count).to eq 1
+      expect(cold_cache_control.by_command('set').count).to eq 1
+
+      warm_cache_control = RedisCommands::Recorder.new do
+        expect(project.protected_branches_changed_epoch).to eq epoch
+      end
+
+      expect(warm_cache_control.by_command('get').count).to eq 1
+      expect(warm_cache_control.by_command('set').count).to eq 0
+    end
+  end
+
+  describe '#refresh_protected_branches_changed_epoch' do
+    let(:project) { build(:project, id: 1) }
+    let(:original_time) { Time.current }
+    let(:refresh_time) { original_time + 1.second }
+    let(:original_epoch) { original_time.strftime('%s%L').to_i }
+    let(:refreshed_epoch) { original_epoch + 1.second.in_milliseconds }
+
+    it 'refreshes the cache and returns the new epoch value', :aggregate_failures, :freeze_time do
+      expect(project.protected_branches_changed_epoch).to eq(original_epoch)
+
+      travel_to(refresh_time)
+
+      expect(project.protected_branches_changed_epoch).to eq(original_epoch)
+
+      control = RedisCommands::Recorder.new do
+        expect(project.refresh_protected_branches_changed_epoch).to eq(refreshed_epoch)
+      end
+      expect(control.by_command('get').count).to eq 0
+      expect(control.by_command('set').count).to eq 1
+
+      expect(project.protected_branches_changed_epoch).to eq(refreshed_epoch)
     end
   end
 

@@ -49,18 +49,21 @@ module ProtectedBranches
     end
 
     def refresh
+      return refresh_project if project_or_group.is_a?(Project)
+
+      # Remove group's cache
       with_redis { |redis| redis.unlink(redis_key) }
 
-      return unless (group = project_or_group).is_a?(Group)
-
-      group.all_projects.find_each do |project|
-        with_redis do |redis|
-          redis.unlink redis_key(project)
-        end
-      end
+      project_or_group.all_projects.find_each { |project| refresh_project(project) }
     end
 
     private
+
+    def refresh_project(project = project_or_group)
+      key = redis_key(project)
+      with_redis { |redis| redis.unlink(key) }
+      project.refresh_protected_branches_changed_epoch
+    end
 
     def with_redis(&block)
       Gitlab::Redis::Cache.with(&block) # rubocop:disable CodeReuse/ActiveRecord

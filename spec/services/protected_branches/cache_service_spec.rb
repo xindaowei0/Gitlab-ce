@@ -122,6 +122,40 @@ RSpec.describe ProtectedBranches::CacheService, :clean_gitlab_redis_cache, featu
           expect(project_service.fetch('not-found') { true }).to eq(true)
         end
       end
+
+      it(
+        'refreshes all protected_branches_changed_epoch values',
+        :clean_gitlab_redis_cache,
+        :aggregate_failures,
+        :freeze_time
+      ) do
+        original_time = Time.current
+        refresh_time = original_time + 1.second
+        original_epoch = original_time.strftime('%s%L').to_i
+        refreshed_epoch = original_epoch + 1.second.in_milliseconds
+
+        if entity.is_a?(Group)
+          entity.all_projects.find_each do |project|
+            expect(project.protected_branches_changed_epoch).to eq(original_epoch)
+          end
+
+          travel_to(refresh_time)
+
+          service.refresh
+
+          entity.all_projects.find_each do |project|
+            expect(project.protected_branches_changed_epoch).to eq(refreshed_epoch)
+          end
+        else
+          expect(entity.protected_branches_changed_epoch).to eq(original_epoch)
+
+          travel_to(refresh_time)
+
+          service.refresh
+
+          expect(entity.protected_branches_changed_epoch).to eq(refreshed_epoch)
+        end
+      end
     end
 
     describe 'metrics' do

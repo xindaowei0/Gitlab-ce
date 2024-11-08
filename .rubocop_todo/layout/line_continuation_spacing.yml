@@ -2,6 +2,7 @@
 # Cop supports --autocorrect.
 Layout/LineContinuationSpacing:
   Exclude:
+    - 'app/controllers/concerns/controller_with_cross_project_access_check.rb'
     - 'app/controllers/projects/google_cloud/databases_controller.rb'
     - 'app/graphql/mutations/boards/issues/issue_move_list.rb'
     - 'app/graphql/types/environment_type.rb'
@@ -42,6 +43,7 @@ Layout/LineContinuationSpacing:
     - 'ee/lib/api/ldap_group_links.rb'
     - 'ee/lib/api/vulnerability_findings.rb'
     - 'ee/lib/ee/gitlab/auth/ldap/access.rb'
+    - 'ee/lib/ee/gitlab/ci/pipeline/quota/size.rb'
     - 'ee/lib/ee/gitlab/git_access.rb'
     - 'ee/lib/tasks/gitlab/geo.rake'
     - 'ee/spec/controllers/groups/group_members_controller_spec.rb'

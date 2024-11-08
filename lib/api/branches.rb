@@ -47,7 +47,7 @@ module API
         optional :page_token, type: String, desc: 'Name of branch to start the pagination from'
       end
       get ':id/repository/branches', urgency: :low do
-        cache_action([user_project, :branches, current_user, declared_params], expires_in: 30.seconds) do
+        cache_action([user_project, :branches, current_user, declared_params, user_project.protected_branches_changed_epoch], expires_in: 30.seconds) do
           repository = user_project.repository
 
           branches_finder = BranchesFinder.new(repository, declared_params(include_missing: false))
@@ -67,7 +67,8 @@ module API
               [
                 current_user&.cache_key,
                 merged_branch_names.include?(branch.name),
-                user_project.default_branch
+                user_project.default_branch,
+                user_project.protected_branches_changed_epoch
               ]
             }
           )

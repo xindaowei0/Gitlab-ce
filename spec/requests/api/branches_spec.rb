@@ -307,33 +307,37 @@ RSpec.describe API::Branches, feature_category: :source_code_management do
       subject(:request) { get api(route, user) }
 
       let!(:group_protected_branch) do
-        create(:protected_branch,
-          *access_levels,
-          project: nil,
-          group: project.group,
-          name: '*'
-        )
+        create(:protected_branch, *access_levels, project: nil, group: project.group, name: '*')
       end
 
       context 'maintainers allowed to push and merge' do
         let(:access_levels) { [] }
 
-        it 'responds with correct attributes related to push and merge' do
+        it 'responds with correct attributes related to push and merge', :aggregate_failures do
           request
 
+          expect(json_response.dig(0, 'protected')).to be_truthy
           expect(json_response.dig(0, 'developers_can_merge')).to be_falsey
           expect(json_response.dig(0, 'developers_can_push')).to be_falsey
           expect(json_response.dig(0, 'can_push')).to be_truthy
         end
 
+        it 'expires cache when protected branch is destroyed', :clean_gitlab_redis_cache, :aggregate_failures do
+          request
+          expect(json_response.dig(0, 'protected')).to be_truthy
+
+          group_protected_branch.group.add_maintainer(user)
+          epoch = project.protected_branches_changed_epoch
+          ProtectedBranches::DestroyService.new(project, user).execute(group_protected_branch)
+          expect(project.protected_branches_changed_epoch).not_to eq(epoch)
+
+          get api(route, user)
+          expect(json_response.dig(0, 'protected')).to be_falsey
+        end
+
         context 'and there is a more permissive project level protected branch' do
           let!(:project_level_protected_branch) do
-            create(:protected_branch,
-              :developers_can_merge,
-              :developers_can_push,
-              project: project,
-              name: '*'
-            )
+            create(:protected_branch, :developers_can_merge, :developers_can_push, project: project, name: '*')
           end
 
           it 'responds with correct attributes related to push and merge' do
