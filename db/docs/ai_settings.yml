@@ -1,0 +1,12 @@
+---
+table_name: ai_settings
+classes:
+  - Ai::Settings
+feature_categories:
+  - ai_abstraction_layer
+description: Stores instance-side Duo settings
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/172007
+milestone: "17.6"
+gitlab_schema: gitlab_main_cell
+allow_cross_foreign_keys:
+  - gitlab_main_clusterwide
