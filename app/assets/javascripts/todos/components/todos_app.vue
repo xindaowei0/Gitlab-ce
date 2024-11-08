@@ -10,7 +10,10 @@ import {
   INSTRUMENT_TODO_FILTER_CHANGE,
   INSTRUMENT_TODO_ITEM_CLICK,
   STATUS_BY_TAB,
+  TAB_ALL,
+  TAB_PENDING,
 } from '~/todos/constants';
+import { fetchPolicies } from '~/lib/graphql';
 import getTodosQuery from './queries/get_todos.query.graphql';
 import getPendingTodosCount from './queries/get_pending_todos_count.query.graphql';
 import markAsDoneMutation from './mutations/mark_as_done.mutation.graphql';
@@ -43,6 +46,7 @@ export default {
   },
   data() {
     return {
+      timeStamp: Date.now(),
       cursor: {
         first: ENTRIES_PER_PAGE,
         after: null,
@@ -69,9 +73,12 @@ export default {
   apollo: {
     todos: {
       query: getTodosQuery,
-      fetchPolicy: 'cache-and-network',
+      fetchPolicy: fetchPolicies.CACHE_FIRST,
       variables() {
         return {
+          // The timeStamp variable is used to force refetches
+          // of the todos.
+          timeStamp: this.timeStamp,
           state: this.statusByTab,
           ...this.queryFilterValues,
           ...this.cursor,
@@ -116,7 +123,10 @@ export default {
       return !this.isLoading && this.todos.length === 0;
     },
     showMarkAllAsDone() {
-      return this.currentTab === 0 && !this.showEmptyState;
+      return this.currentTab === TAB_PENDING && !this.showEmptyState;
+    },
+    isAllTab() {
+      return this.currentTab === TAB_ALL;
     },
   },
   methods: {
@@ -153,8 +163,9 @@ export default {
       this.queryFilterValues = { ...data };
     },
     async handleItemChanged(id, markedAsDone) {
-      await this.updateAllQueries(false);
       this.showUndoToast(id, markedAsDone);
+
+      await this.updateAfterMutation(false);
     },
     showUndoToast(todoId, markedAsDone) {
       const message = markedAsDone ? s__('Todos|Marked as done') : s__('Todos|Marked as undone');
@@ -165,11 +176,12 @@ export default {
           text: s__('Todos|Undo'),
           onClick: async () => {
             hide();
-            await this.$apollo.mutate({ mutation, variables: { todoId } });
             this.track(INSTRUMENT_TODO_ITEM_CLICK, {
               label: markedAsDone ? 'undo_mark_done' : 'undo_mark_pending',
             });
-            this.updateAllQueries(false);
+
+            await this.$apollo.mutate({ mutation, variables: { todoId } });
+            await this.updateAfterMutation(false);
           },
         },
       });
@@ -177,10 +189,19 @@ export default {
     updateCounts() {
       this.$apollo.queries.pendingTodosCount.refetch();
     },
-    async updateAllQueries(showLoading = true) {
-      this.showSpinnerWhileLoading = showLoading;
+    async updateAfterMutation(showLoading = true) {
       this.updateCounts();
+
+      // If we are on the "all" tab, we don't need to reload
+      if (this.isAllTab) {
+        return;
+      }
+
+      this.showSpinnerWhileLoading = showLoading;
+
+      this.timeStamp = Date.now();
       await this.$apollo.queries.todos.refetch();
+
       this.showSpinnerWhileLoading = true;
     },
   },
@@ -225,6 +246,7 @@ export default {
           <transition-group name="todos">
             <todo-item
               v-for="todo in todos"
+              v-show="isAllTab || statusByTab.includes(todo.state)"
               :key="todo.id"
               :todo="todo"
               :current-user-id="currentUserId"

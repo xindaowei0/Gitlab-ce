@@ -43,7 +43,7 @@ export default {
       // Setting this to null while loading, combined with keeping the
       // loading state till the item gets removed, prevents the tooltip
       // text changing with the item state before the item gets removed.
-      if (this.isLoading) return null;
+      if (this.isLoading) return '';
 
       return this.isDone ? this.$options.i18n.markAsPending : this.$options.i18n.markAsDone;
     },
@@ -83,6 +83,20 @@ export default {
           mutation,
           variables: {
             todoId: this.todo.id,
+          },
+          optimisticResponse: {
+            toggleStatus: {
+              todo: {
+                id: this.todo.id,
+                state: this.isDone ? TODO_STATE_PENDING : TODO_STATE_DONE,
+                // eslint-disable-next-line @gitlab/require-i18n-strings
+                __typename: 'Todo',
+              },
+              errors: [],
+            },
+          },
+          onQueryUpdated() {
+            return false;
           },
         });
 
