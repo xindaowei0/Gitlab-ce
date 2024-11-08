@@ -169,7 +169,6 @@ export default {
     },
     handleCreated(workItem) {
       this.$toast.show(this.workItemCreatedText, {
-        autoHideDelay: 10000,
         action: {
           text: __('View details'),
           onClick: () => {
@@ -182,7 +181,7 @@ export default {
         },
       });
       this.$emit('workItemCreated', workItem);
-      if (this.workItemTypes && this.workItemTypes[0] && this.workItemTypeName) {
+      if (this.workItemTypes && this.workItemTypes[0]) {
         setNewWorkItemCache(
           this.fullPath,
           this.workItemTypes[0]?.widgetDefinitions,
