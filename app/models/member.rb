@@ -16,8 +16,6 @@ class Member < ApplicationRecord
   include RestrictedSignup
   include Gitlab::Experiment::Dsl
 
-  ignore_column :last_activity_on, remove_with: '17.8', remove_after: '2024-12-23'
-
   AVATAR_SIZE = 40
   ACCESS_REQUEST_APPROVERS_TO_BE_NOTIFIED_LIMIT = 10
 
@@ -80,10 +78,6 @@ class Member < ApplicationRecord
     project_members = Member.default_scoped.where(source: projects).select(*Member.cached_column_list)
 
     Member.default_scoped.from_union([group_members, project_members]).merge(self)
-  end
-
-  scope :including_user_ids, ->(user_ids) do
-    where(user_id: user_ids)
   end
 
   scope :excluding_users, ->(user_ids) do
@@ -312,6 +306,7 @@ class Member < ApplicationRecord
   scope :order_updated_desc, -> { order(updated_at: :desc) }
   scope :on_project_and_ancestors, ->(project) { where(source: [project] + project.ancestors) }
   scope :with_static_role, -> { where(member_role_id: nil) }
+  scope :no_activity_today, -> { where('last_activity_on < ?', Date.today) }
 
   before_validation :set_member_namespace_id, on: :create
   before_validation :generate_invite_token, on: :create, if: ->(member) { member.invite_email.present? && !member.invite_accepted_at? }
@@ -323,7 +318,7 @@ class Member < ApplicationRecord
   after_create :update_two_factor_requirement, unless: :invite?
   after_create :create_organization_user_record
   after_update :post_update_hook, unless: [:pending?, :importing?], if: :hook_prerequisites_met?
-  after_update :create_organization_user_record, if: :accepted_invite_or_request?
+  after_update :create_organization_user_record, if: :saved_change_to_user_id? # only occurs on invite acceptance
   after_destroy :destroy_notification_setting
   after_destroy :post_destroy_member_hook, unless: :pending?, if: :hook_prerequisites_met?
   after_destroy :post_destroy_access_request_hook, if: [:request?, :hook_prerequisites_met?]
@@ -777,16 +772,10 @@ class Member < ApplicationRecord
   end
 
   def create_organization_user_record
-    return if pending?
+    return if invite?
     return if source.organization.blank?
 
     Organizations::OrganizationUser.create_organization_record_for(user_id, source.organization_id)
-  end
-
-  def accepted_invite_or_request?
-    # `user_id` is nil for member invited through email and will be set once the user has created an account.
-    # `requested_at` is defined only while the membership access request is still pending.
-    saved_change_to_user_id? || saved_change_to_requested_at?
   end
 end
 
