@@ -14536,15 +14536,6 @@ msgstr ""
 msgid "ComplianceStandardsAdherence|Checks"
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|DAST scan"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|DAST scanner is configured in the pipeline configuration for the default branch."
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|DAST scanner is not configured in the pipeline configuration for the default branch."
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|Date since last status change"
 msgstr ""
 
@@ -14555,9 +14546,6 @@ msgid "ComplianceStandardsAdherence|Filter by"
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Group by"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Have DAST scanner configured in pipeline configuration"
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Have SAST scanner configured in pipeline configuration"
@@ -14627,9 +14615,6 @@ msgid "ComplianceStandardsAdherence|Requirement"
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|SAST scan"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|SAST scanner is configured in the pipeline configuration for the default branch."
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|SAST scanner is not configured in the pipeline configuration for the default branch."
@@ -20270,12 +20255,6 @@ msgid "Drag to reorder prioritized labels and change their relative priority."
 msgstr ""
 
 msgid "Drag your designs here or %{linkStart}click to upload%{linkEnd}."
-msgstr ""
-
-msgid "Drone CI URL (for example, `http://drone.example.com`)."
-msgstr ""
-
-msgid "Drone CI token."
 msgstr ""
 
 msgid "Drop or %{linkStart}upload%{linkEnd} an avatar."
@@ -28468,9 +28447,6 @@ msgid "ImportProjects|Import repositories"
 msgstr ""
 
 msgid "ImportProjects|Imported files will be kept. You can import this repository again later."
-msgstr ""
-
-msgid "ImportProjects|Importing a project into a personal namespace results in all contributions being mapped to the same bot user. To map contributions to real users, import projects into a group instead."
 msgstr ""
 
 msgid "ImportProjects|Importing the project failed"
@@ -48544,7 +48520,7 @@ msgstr ""
 msgid "ScanResultPolicy|Prevent %{linkStart}group branch%{linkEnd} modification %{exceptSelection}"
 msgstr ""
 
-msgid "ScanResultPolicy|Prevent %{linkStart}group branch%{linkEnd} modification %{exceptSelection} %{groupSelection}"
+msgid "ScanResultPolicy|Prevent %{linkStart}group branch%{linkEnd} modification %{exceptSelection} matching the full paths: %{groupSelection}"
 msgstr ""
 
 msgid "ScanResultPolicy|Prevent approval by commit author"
@@ -49869,9 +49845,6 @@ msgstr ""
 msgid "SecurityOrchestration|For large groups, there may be a significant delay in applying policy changes to pre-existing merge requests. Policy changes typically apply almost immediately for newly created merge requests."
 msgstr ""
 
-msgid "SecurityOrchestration|Group with id: %{id}"
-msgstr ""
-
 msgid "SecurityOrchestration|Groups"
 msgstr ""
 
@@ -50229,6 +50202,12 @@ msgid "SecurityOrchestration|Source"
 msgstr ""
 
 msgid "SecurityOrchestration|Status"
+msgstr ""
+
+msgid "SecurityOrchestration|Step 1: Choose a policy type"
+msgstr ""
+
+msgid "SecurityOrchestration|Step 2: Policy details"
 msgstr ""
 
 msgid "SecurityOrchestration|Summary"
@@ -66710,6 +66689,9 @@ msgid "severity|Medium"
 msgstr ""
 
 msgid "severity|Minor"
+msgstr ""
+
+msgid "severity|None"
 msgstr ""
 
 msgid "severity|Unknown"

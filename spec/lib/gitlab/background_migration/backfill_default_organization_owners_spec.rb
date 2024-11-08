@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::BackgroundMigration::BackfillDefaultOrganizationOwners, schema: 20240108182342, feature_category: :cell do
+RSpec.describe Gitlab::BackgroundMigration::BackfillDefaultOrganizationOwners, schema: 20231220225325, feature_category: :cell do
   subject(:migration) do
     described_class.new(
       start_id: 1,
