@@ -233,6 +233,7 @@ export default {
       category="tertiary"
       type="reset"
       class="sidebar-collapsed-icon sidebar-collapsed-container !gl-rounded-none !gl-shadow-none"
+      :class="hasTodo ? '!gl-text-blue-500' : undefined"
       @click.stop.prevent="toggleTodo"
     >
       <gl-animated-todo-icon :is-on="hasTodo" />
