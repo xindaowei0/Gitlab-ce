@@ -11,7 +11,7 @@ module Gitlab
       end
 
       def organization
-        from_params || from_user || ::Organizations::Organization.default_organization
+        from_params || from_user
       end
 
       def from_params
