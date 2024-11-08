@@ -1,6 +1,14 @@
 <script>
 import { computed } from 'vue';
-import { GlLoadingIcon, GlKeysetPagination, GlLink, GlBadge, GlTab, GlTabs } from '@gitlab/ui';
+import {
+  GlLoadingIcon,
+  GlButton,
+  GlKeysetPagination,
+  GlLink,
+  GlBadge,
+  GlTab,
+  GlTabs,
+} from '@gitlab/ui';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { createAlert } from '~/alert';
 import { s__ } from '~/locale';
@@ -10,6 +18,8 @@ import {
   INSTRUMENT_TODO_FILTER_CHANGE,
   INSTRUMENT_TODO_ITEM_CLICK,
   STATUS_BY_TAB,
+  TAB_PENDING,
+  TODO_WAIT_BEFORE_RELOAD,
 } from '~/todos/constants';
 import getTodosQuery from './queries/get_todos.query.graphql';
 import getPendingTodosCount from './queries/get_pending_todos_count.query.graphql';
@@ -25,6 +35,7 @@ const ENTRIES_PER_PAGE = 20;
 export default {
   components: {
     GlLink,
+    GlButton,
     GlLoadingIcon,
     GlKeysetPagination,
     GlBadge,
@@ -43,6 +54,7 @@ export default {
   },
   data() {
     return {
+      updatePid: null,
       cursor: {
         first: ENTRIES_PER_PAGE,
         after: null,
@@ -116,8 +128,14 @@ export default {
       return !this.isLoading && this.todos.length === 0;
     },
     showMarkAllAsDone() {
-      return this.currentTab === 0 && !this.showEmptyState;
+      return this.currentTab === TAB_PENDING && !this.showEmptyState;
     },
+  },
+  mounted() {
+    document.addEventListener('visibilitychange', this.handleVisibilityChanged);
+  },
+  beforeDestroy() {
+    document.removeEventListener('visibilitychange', this.handleVisibilityChanged);
   },
   methods: {
     nextPage(item) {
@@ -152,9 +170,25 @@ export default {
       this.alert?.dismiss();
       this.queryFilterValues = { ...data };
     },
+    handleVisibilityChanged() {
+      if (!document.hidden) {
+        this.updateAllQueries();
+      }
+    },
     async handleItemChanged(id, markedAsDone) {
-      await this.updateAllQueries(false);
       this.showUndoToast(id, markedAsDone);
+
+      await this.updateCounts();
+
+      // Refetch list of todos after a period of inactivity to keep the local
+      // state in sync with the server
+      if (this.updatePid) {
+        clearTimeout(this.updatePid);
+      }
+
+      setTimeout(() => {
+        this.refetchAll(false);
+      }, TODO_WAIT_BEFORE_RELOAD);
     },
     showUndoToast(todoId, markedAsDone) {
       const message = markedAsDone ? s__('Todos|Marked as done') : s__('Todos|Marked as undone');
@@ -165,23 +199,25 @@ export default {
           text: s__('Todos|Undo'),
           onClick: async () => {
             hide();
-            await this.$apollo.mutate({ mutation, variables: { todoId } });
             this.track(INSTRUMENT_TODO_ITEM_CLICK, {
               label: markedAsDone ? 'undo_mark_done' : 'undo_mark_pending',
             });
-            this.updateAllQueries(false);
+
+            await this.$apollo.mutate({ mutation, variables: { todoId } });
+            await this.updateCounts();
           },
         },
       });
     },
-    updateCounts() {
-      this.$apollo.queries.pendingTodosCount.refetch();
-    },
-    async updateAllQueries(showLoading = true) {
-      this.showSpinnerWhileLoading = showLoading;
-      this.updateCounts();
-      await this.$apollo.queries.todos.refetch();
+    async refetchAll(showSpinner) {
+      this.showSpinnerWhileLoading = showSpinner;
+
+      await Promise.all([this.updateCounts(), this.$apollo.queries.todos.refetch()]);
+
       this.showSpinnerWhileLoading = true;
+    },
+    updateCounts() {
+      return this.$apollo.queries.pendingTodosCount.refetch();
     },
   },
 };
@@ -211,8 +247,14 @@ export default {
         </gl-tab>
       </gl-tabs>
 
-      <div v-if="showMarkAllAsDone" class="gl-my-3 gl-mr-5 gl-flex gl-items-center gl-justify-end">
-        <todos-mark-all-done-button :filters="queryFilterValues" @change="updateCounts" />
+      <div class="gl-my-3 gl-mr-5 gl-flex gl-items-center gl-justify-end">
+        <gl-button icon="retry" @click="refetchAll(false)" />
+        <todos-mark-all-done-button
+          v-if="showMarkAllAsDone"
+          class="gl-ml-2"
+          :filters="queryFilterValues"
+          @change="updateCounts"
+        />
       </div>
     </div>
 
