@@ -3,7 +3,7 @@
 if Gitlab::Bullet.configure_bullet?
   Rails.application.configure do
     config.after_initialize do
-      Bullet.enable = true
+      Bullet.enable = false
 
       if Gitlab::Bullet.extra_logging_enabled?
         Bullet.bullet_logger = true

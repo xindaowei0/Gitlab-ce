@@ -89,6 +89,7 @@ InitializerConnections.raise_if_new_database_connection do
     # Begin of the /-/ scope.
     # Use this scope for all new global routes.
     scope path: '-' do
+      get '/foo', to: 'foo#show'
       # Autocomplete
       get '/autocomplete/users' => 'autocomplete#users'
       get '/autocomplete/users/:id' => 'autocomplete#user'

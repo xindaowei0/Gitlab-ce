@@ -48,7 +48,7 @@ module Gitlab
         liveness = new_probe
 
         Rack::Builder.app do
-          use Rack::Deflater
+          # use Rack::Deflater
           use HealthChecks::Middleware, readiness, liveness
           run ->(env) { [404, {}, ['']] }
         end

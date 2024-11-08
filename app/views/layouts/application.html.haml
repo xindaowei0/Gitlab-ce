@@ -8,12 +8,15 @@
   %body{ class: body_classes, data: body_data }
     = render "layouts/init_auto_complete" if @gfm_form
     = render "layouts/init_client_detection_flags"
+    = '1'
     = render 'peek/bar'
     = header_message
 
     - if !current_user
       = render partial: "layouts/header/super_sidebar_logged_out"
+    = '2'
     = render 'layouts/page', sidebar: sidebar, nav: nav
+    = '3'
     = footer_message
 
     = render 'layouts/img_loader'
