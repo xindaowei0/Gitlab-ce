@@ -640,6 +640,7 @@ export default {
               :disabled="!canChangeVisibilityLevel"
               name="project[visibility_level]"
               class="form-control select-control"
+              :class="!canChangeVisibilityLevel ? 'gl-cursor-not-allowed' : ''"
               data-testid="project-visibility-dropdown"
             >
               <option
@@ -665,6 +666,7 @@ export default {
               name="chevron-down"
               data-hidden="true"
               class="gl-absolute gl-right-3 gl-top-3 gl-text-gray-500"
+              :class="!canChangeVisibilityLevel ? 'gl-cursor-not-allowed' : ''"
             />
           </div>
         </div>
@@ -677,6 +679,9 @@ export default {
             )
           }}</span
         >
+        <span v-if="!canChangeVisibilityLevel" class="gl-mt-2 gl-block gl-text-gray-500">{{
+          s__('ProjectSettings|You are not able to change the visibility of this project.')
+        }}</span>
         <span class="gl-mt-2 gl-block gl-text-gray-500">
           <gl-sprintf :message="visibilityLevelDescription">
             <template #membersPageLink="{ content }">
