@@ -17,7 +17,7 @@ module Banzai
 
         doc.xpath(lang_tag).each do |node|
           img_tag = Nokogiri::HTML::DocumentFragment.parse(
-            Asciidoctor::PlantUml::Processor.plantuml_content(node.content, {})).css('img').first
+            Asciidoctor::PlantUml::Processor.plantuml_content(node, node.content, {})).css('img').first
 
           next if img_tag.nil?
 
