@@ -15,7 +15,6 @@ RSpec.describe Gitlab::Usage::MetricDefinition, feature_category: :service_ping 
       time_frame: 'none',
       data_source: 'database',
       distribution: %w[ee ce],
-      tier: %w[free premium ultimate],
       tiers: %w[free premium ultimate],
       data_category: 'standard',
       removed_by_url: 'http://gdk.test'
@@ -198,6 +197,8 @@ RSpec.describe Gitlab::Usage::MetricDefinition, feature_category: :service_ping 
       :repair_issue_url   | nil
       :removed_by_url     | 1
       :another_attribute  | nil
+      :product_categories   | 'bad_category'
+      :product_categories   | ['bad_category']
 
       :performance_indicator_type | nil
       :instrumentation_class      | 'Metric_Class'
@@ -216,9 +217,9 @@ RSpec.describe Gitlab::Usage::MetricDefinition, feature_category: :service_ping 
 
     context "validation errors" do
       it "has descriptive error messages" do
-        attributes.delete(:tier)
+        attributes.delete(:tiers)
 
-        expect(described_class.new(path, attributes).validation_errors.first).to match(/"missing_keys"=>\["tier"\]/)
+        expect(described_class.new(path, attributes).validation_errors.first).to match(/"missing_keys"=>\["tiers"\]/)
       end
     end
 
