@@ -96,7 +96,7 @@ module Gitlab
       end
 
       def match?
-        type == :match
+        type.to_s == 'match'
       end
 
       def discussable?
