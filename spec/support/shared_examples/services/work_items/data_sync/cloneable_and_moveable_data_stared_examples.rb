@@ -59,24 +59,31 @@ RSpec.shared_examples 'cloneable and moveable widget data' do
   end
 
   def work_item_award_emoji(work_item)
-    work_item.reload.award_emoji.order(user_id: :asc, name: :asc).pluck(:user_id, :name)
+    work_item.reload.award_emoji.pluck(:user_id, :name)
+  end
+
+  def work_item_emails(work_item)
+    work_item.reload.email_participants.pluck(:email)
   end
 
   where(:widget_name, :eval_value, :before_lambda, :expected_data, :operations) do
-    :assignees   | :work_item_assignees   | -> { set_assignees } | ref(:assignees)     | [ref(:move), ref(:clone)]
-    :award_emoji | :work_item_award_emoji | -> {}                | ref(:award_emojis)  | [ref(:move)]
+    :assignees          | :work_item_assignees   | -> { set_assignees } | ref(:assignees)    | [ref(:move), ref(:clone)]
+    :award_emoji        | :work_item_award_emoji | -> {}                | ref(:award_emojis) | [ref(:move)]
+    :email_participants | :work_item_emails      | -> {}                | ref(:emails)       | [ref(:move)]
   end
 
   with_them do
     context "with widget" do
       let(:move) { WorkItems::DataSync::MoveService }
       let(:clone) { WorkItems::DataSync::CloneService }
+
       let!(:thumbs_ups) { create_list(:award_emoji, 2, name: 'thumbsup', awardable: original_work_item) }
       let!(:thumbs_downs) { create_list(:award_emoji, 2, name: 'thumbsdown', awardable: original_work_item) }
+      let!(:participant1) { create(:issue_email_participant, issue: original_work_item, email: 'user1@example.com') }
+      let!(:participant2) { create(:issue_email_participant, issue: original_work_item, email: 'user2@example.com') }
 
-      let!(:award_emojis) do
-        original_work_item.reload.award_emoji.order(user_id: :asc, name: :asc).pluck(:user_id, :name)
-      end
+      let!(:award_emojis) { original_work_item.reload.award_emoji.pluck(:user_id, :name) }
+      let!(:emails) { original_work_item.reload.email_participants.pluck(:email) }
 
       before do
         instance_exec(&before_lambda)
