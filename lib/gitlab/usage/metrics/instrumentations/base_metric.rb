@@ -9,9 +9,6 @@ module Gitlab
           include Gitlab::Usage::TimeFrame
 
           attr_reader :metric_definition
-          attr_reader :time_frame
-          attr_reader :options
-          attr_reader :events
 
           class << self
             def available?(&block)
@@ -27,9 +24,14 @@ module Gitlab
 
           def initialize(attributes)
             @metric_definition = MetricDefinition.new(nil, attributes)
-            @time_frame = attributes.fetch(:time_frame)
-            @options = attributes.fetch(:options, {})
-            @events = attributes.fetch(:events, {})
+          end
+
+          def time_frame
+            @metric_definition.time_frame
+          end
+
+          def options
+            @metric_definition.raw_attributes.fetch(:options, {})
           end
 
           def instrumentation
