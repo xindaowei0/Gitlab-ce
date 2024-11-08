@@ -35662,6 +35662,22 @@ Represents a vulnerability.
 
 #### Fields with arguments
 
+##### `Vulnerability.identifierNameSearch`
+
+Search term for the vulnerability identifier name.
+
+DETAILS:
+**Introduced** in GitLab 17.6.
+**Status**: Experiment.
+
+Returns [`String`](#string).
+
+###### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="vulnerabilityidentifiernamesearchsearchpattern"></a>`searchPattern` | [`String!`](#string) | Pattern to search for identifier names by. |
+
 ##### `Vulnerability.issueLinks`
 
 List of issue links related to the vulnerability.
