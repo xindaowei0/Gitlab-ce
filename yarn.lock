@@ -1407,10 +1407,9 @@
   resolved "https://registry.yarnpkg.com/@gitlab/svgs/-/svgs-3.120.0.tgz#0f26908d4ded2e3f63b6e5028afbe8b59b7fe6dc"
   integrity sha512-lsMKCgg0o3FLbNzvNPahkDtKGOH4U99bHff2aGlyqYFIpPvGFes/DfGr0IXVtWdfavZyoT42zE0/rquG64bANw==
 
-"@gitlab/ui@101.7.1":
-  version "101.7.1"
-  resolved "https://registry.yarnpkg.com/@gitlab/ui/-/ui-101.7.1.tgz#6b61813b9815dfa04b91ad69b89135abdf0cdffd"
-  integrity sha512-0yv1fziG6QfzVChXlzJbwgqqvBzsbSRC+Cy0xxxes+tNKBO0NOIFlZFB3KeCXKeGy6eaX0lq165NQ70AcNgZvA==
+"@gitlab/ui@https://gitlab.com/gitlab-org/gitlab-ui/-/jobs/8310111424/artifacts/raw/gitlab-ui.2821-use-design-tokens-in-bootstrap-reset-and-variables.tgz":
+  version "101.16.0"
+  resolved "https://gitlab.com/gitlab-org/gitlab-ui/-/jobs/8310111424/artifacts/raw/gitlab-ui.2821-use-design-tokens-in-bootstrap-reset-and-variables.tgz#0a7dde8f43b3310d917aa9223fe8bf1fb5bd2c19"
   dependencies:
     "@floating-ui/dom" "1.4.3"
     echarts "^5.3.2"
