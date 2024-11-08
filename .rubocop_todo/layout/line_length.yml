@@ -2,21 +2,6 @@
 # Cop supports --autocorrect.
 Layout/LineLength:
   Exclude:
-    - 'app/controllers/admin/impersonation_tokens_controller.rb'
-    - 'app/controllers/admin/keys_controller.rb'
-    - 'app/controllers/admin/projects_controller.rb'
-    - 'app/controllers/admin/sessions_controller.rb'
-    - 'app/controllers/admin/topics_controller.rb'
-    - 'app/controllers/admin/users_controller.rb'
-    - 'app/controllers/application_controller.rb'
-    - 'app/controllers/concerns/access_tokens_actions.rb'
-    - 'app/controllers/concerns/analytics/cycle_analytics/stage_actions.rb'
-    - 'app/controllers/concerns/confirm_email_warning.rb'
-    - 'app/controllers/concerns/integrations/actions.rb'
-    - 'app/controllers/concerns/issuable_actions.rb'
-    - 'app/controllers/concerns/issuable_collections.rb'
-    - 'app/controllers/concerns/membership_actions.rb'
-    - 'app/controllers/concerns/notes_actions.rb'
     - 'app/controllers/groups_controller.rb'
     - 'app/controllers/import/base_controller.rb'
     - 'app/controllers/import/bitbucket_controller.rb'

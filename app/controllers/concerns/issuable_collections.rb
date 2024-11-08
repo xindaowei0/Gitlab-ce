@@ -127,7 +127,8 @@ module IssuableCollections
                                   common_attributes + [:work_item_type, :project, { project: :namespace }]
                                 when 'MergeRequest'
                                   common_attributes + [
-                                    :target_project, :latest_merge_request_diff, :approvals, :approved_by_users, :reviewers,
+                                    :target_project, :latest_merge_request_diff, :approvals,
+                                    :approved_by_users, :reviewers,
                                     { source_project: :route, head_pipeline: :project, target_project: :namespace }
                                   ]
                                 end
