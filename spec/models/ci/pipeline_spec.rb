@@ -3992,7 +3992,7 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
 
       it 'enqueues PipelineNotificationWorker' do
         expect(PipelineNotificationWorker)
-          .to receive(:perform_async).with(pipeline.id, 'ref_status' => 'success')
+          .to receive(:perform_async).with(pipeline.id, ref_status: :success)
 
         pipeline.succeed
       end
@@ -4004,7 +4004,7 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
 
         it 'does not pass ref_status' do
           expect(PipelineNotificationWorker)
-            .to receive(:perform_async).with(pipeline.id, 'ref_status' => nil)
+            .to receive(:perform_async).with(pipeline.id, ref_status: nil)
 
           pipeline.succeed!
         end
@@ -4037,7 +4037,7 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
 
       it 'enqueues PipelineNotificationWorker' do
         expect(PipelineNotificationWorker)
-          .to receive(:perform_async).with(pipeline.id, 'ref_status' => 'failed')
+          .to receive(:perform_async).with(pipeline.id, ref_status: :failed)
 
         pipeline.drop
       end
@@ -6049,6 +6049,28 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
             expect { subject }.not_to raise_error
           end
         end
+      end
+    end
+  end
+
+  describe 'routing table switch' do
+    context 'with ff disabled' do
+      before do
+        stub_feature_flags(described_class::ROUTING_FEATURE_FLAG => false)
+      end
+
+      it 'uses the legacy table' do
+        expect(described_class.table_name).to eq('ci_pipelines')
+      end
+    end
+
+    context 'with ff enabled' do
+      before do
+        stub_feature_flags(described_class::ROUTING_FEATURE_FLAG => true)
+      end
+
+      it 'uses the routing table' do
+        expect(described_class.table_name).to eq('p_ci_pipelines')
       end
     end
   end

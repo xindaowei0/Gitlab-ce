@@ -3,7 +3,6 @@
 require 'spec_helper'
 
 RSpec.describe 'Work items list filters', :js, feature_category: :team_planning do
-  include WorkItemFeedbackHelpers
   include FilteredSearchHelpers
 
   let_it_be(:user1) { create(:user) }
@@ -51,7 +50,9 @@ RSpec.describe 'Work items list filters', :js, feature_category: :team_planning 
       sign_in(user1)
       visit group_work_items_path(group)
 
-      close_work_item_feedback_popover_if_present
+      within_testid('work-item-feedback-popover') do
+        find_by_testid('close-button').click
+      end
     end
 
     describe 'assignee' do
