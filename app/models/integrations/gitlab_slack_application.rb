@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Integrations
-  class GitlabSlackApplication < BaseSlackNotification
+  class GitlabSlackApplication < Integration
     attribute :alert_events, default: false
     attribute :commit_events, default: false
     attribute :confidential_issues_events, default: false
@@ -20,6 +20,7 @@ module Integrations
     has_one :slack_integration, foreign_key: :integration_id, inverse_of: :integration
     delegate :bot_access_token, :bot_user_id, to: :slack_integration, allow_nil: true
 
+    include Integrations::Base::SlackNotification
     include SlackMattermostFields
 
     def self.title
@@ -86,6 +87,8 @@ module Integrations
     def upgrade_needed?
       slack_integration.present? && slack_integration.upgrade_needed?
     end
+
+    def default_channel_placeholder; end
 
     private
 
@@ -159,7 +162,6 @@ module Integrations
       )
     end
 
-    override :metrics_key_prefix
     def metrics_key_prefix
       'i_integrations_gitlab_for_slack_app'
     end

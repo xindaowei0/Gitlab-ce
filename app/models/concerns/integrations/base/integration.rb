@@ -38,11 +38,8 @@ module Integrations
 
       # Base classes which aren't actual integrations.
       BASE_CLASSES = %w[
-        Integrations::BaseChatNotification
-        Integrations::BaseCi
         Integrations::BaseIssueTracker
         Integrations::BaseMonitoring
-        Integrations::BaseSlackNotification
         Integrations::BaseSlashCommands
         Integrations::BaseThirdPartyWiki
       ].freeze
@@ -281,10 +278,6 @@ module Integrations
 
         def self.event_names
           supported_events.map { |event| IntegrationsHelper.integration_event_field_name(event) }
-        end
-
-        def self.supported_events
-          %w[commit push tag_push issue confidential_issue merge_request wiki_page]
         end
 
         def self.default_test_event
@@ -814,8 +807,14 @@ module Integrations
           activated? && !importing?
         end
       end
+
+      class_methods do
+        def supported_events
+          %w[commit push tag_push issue confidential_issue merge_request wiki_page]
+        end
+      end
     end
   end
 end
 
-Integration.prepend_mod_with('Integration')
+Integration.prepend_mod_with('Integrations::Base::Integration')

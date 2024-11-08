@@ -3846,7 +3846,13 @@ msgstr ""
 msgid "AdminSelfHostedModels|Add a new AI model that can be used for GitLab Duo features."
 msgstr ""
 
+msgid "AdminSelfHostedModels|Add and manage models that can be used for GitLab AI features."
+msgstr ""
+
 msgid "AdminSelfHostedModels|Add self-hosted model"
+msgstr ""
+
+msgid "AdminSelfHostedModels|Add self-hosted models"
 msgstr ""
 
 msgid "AdminSelfHostedModels|An error occurred while deleting your self-hosted model. Please try again."
@@ -3879,6 +3885,9 @@ msgstr ""
 msgid "AdminSelfHostedModels|Endpoint"
 msgstr ""
 
+msgid "AdminSelfHostedModels|Get started with Self‑hosted models"
+msgstr ""
+
 msgid "AdminSelfHostedModels|Get started with self-hosted models"
 msgstr ""
 
@@ -3886,6 +3895,9 @@ msgid "AdminSelfHostedModels|If necessary, provide the model identifier in the f
 msgstr ""
 
 msgid "AdminSelfHostedModels|If required, provide the API token that grants access to your self-hosted model deployment."
+msgstr ""
+
+msgid "AdminSelfHostedModels|Manage AI models that can be used for GitLab AI features."
 msgstr ""
 
 msgid "AdminSelfHostedModels|Manage GitLab Duo by configuring and assigning self-hosted models to AI-powered features."
@@ -14524,15 +14536,6 @@ msgstr ""
 msgid "ComplianceStandardsAdherence|Checks"
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|DAST scan"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|DAST scanner is configured in the pipeline configuration for the default branch."
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|DAST scanner is not configured in the pipeline configuration for the default branch."
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|Date since last status change"
 msgstr ""
 
@@ -14543,9 +14546,6 @@ msgid "ComplianceStandardsAdherence|Filter by"
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Group by"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Have DAST scanner configured in pipeline configuration"
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Have SAST scanner configured in pipeline configuration"
@@ -14615,9 +14615,6 @@ msgid "ComplianceStandardsAdherence|Requirement"
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|SAST scan"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|SAST scanner is configured in the pipeline configuration for the default branch."
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|SAST scanner is not configured in the pipeline configuration for the default branch."
@@ -20258,12 +20255,6 @@ msgid "Drag to reorder prioritized labels and change their relative priority."
 msgstr ""
 
 msgid "Drag your designs here or %{linkStart}click to upload%{linkEnd}."
-msgstr ""
-
-msgid "Drone CI URL (for example, `http://drone.example.com`)."
-msgstr ""
-
-msgid "Drone CI token."
 msgstr ""
 
 msgid "Drop or %{linkStart}upload%{linkEnd} an avatar."
@@ -28458,9 +28449,6 @@ msgstr ""
 msgid "ImportProjects|Imported files will be kept. You can import this repository again later."
 msgstr ""
 
-msgid "ImportProjects|Importing a project into a personal namespace results in all contributions being mapped to the same bot user. To map contributions to real users, import projects into a group instead."
-msgstr ""
-
 msgid "ImportProjects|Importing the project failed"
 msgstr ""
 
@@ -32888,9 +32876,6 @@ msgstr ""
 msgid "Manage rules"
 msgstr ""
 
-msgid "Manage secret detection behavior for all projects in your GitLab instance"
-msgstr ""
-
 msgid "Manage two-factor authentication"
 msgstr ""
 
@@ -34942,6 +34927,9 @@ msgstr ""
 msgid "MlModelRegistry|Create model version"
 msgstr ""
 
+msgid "MlModelRegistry|Create model, version & import artifacts"
+msgstr ""
+
 msgid "MlModelRegistry|Create new version"
 msgstr ""
 
@@ -34984,9 +34972,6 @@ msgstr ""
 msgid "MlModelRegistry|Drop to start upload"
 msgstr ""
 
-msgid "MlModelRegistry|Edit"
-msgstr ""
-
 msgid "MlModelRegistry|Edit model"
 msgstr ""
 
@@ -35002,13 +34987,22 @@ msgstr ""
 msgid "MlModelRegistry|Enter a model version description"
 msgstr ""
 
+msgid "MlModelRegistry|Enter a semantic version"
+msgstr ""
+
 msgid "MlModelRegistry|Enter a semantic version."
 msgstr ""
 
 msgid "MlModelRegistry|Enter a subfolder name to organize your artifacts."
 msgstr ""
 
+msgid "MlModelRegistry|Enter a version description"
+msgstr ""
+
 msgid "MlModelRegistry|Enter some description"
+msgstr ""
+
+msgid "MlModelRegistry|Example: 1.0.0"
 msgstr ""
 
 msgid "MlModelRegistry|Example: my-model"
@@ -35074,6 +35068,9 @@ msgstr ""
 msgid "MlModelRegistry|Model deleted successfully"
 msgstr ""
 
+msgid "MlModelRegistry|Model has been created but version or artifacts could not be uploaded. Try creating model version."
+msgstr ""
+
 msgid "MlModelRegistry|Model name"
 msgstr ""
 
@@ -35092,7 +35089,13 @@ msgstr ""
 msgid "MlModelRegistry|Must be a semantic version."
 msgstr ""
 
+msgid "MlModelRegistry|Must be a semantic version. Example: 1.0.0"
+msgstr ""
+
 msgid "MlModelRegistry|Must be a semantic version. Latest version is %{latestVersion}"
+msgstr ""
+
+msgid "MlModelRegistry|Must be a semantic version. Leave blank to skip version creation."
 msgstr ""
 
 msgid "MlModelRegistry|Must be unique. May not contain spaces."
@@ -35183,6 +35186,12 @@ msgid "MlModelRegistry|Version card"
 msgstr ""
 
 msgid "MlModelRegistry|Version created %{timeAgo} by %{author}"
+msgstr ""
+
+msgid "MlModelRegistry|Version description"
+msgstr ""
+
+msgid "MlModelRegistry|Version is a valid semantic version."
 msgstr ""
 
 msgid "MlModelRegistry|Version is not a valid semantic version."
@@ -48532,7 +48541,7 @@ msgstr ""
 msgid "ScanResultPolicy|Prevent %{linkStart}group branch%{linkEnd} modification %{exceptSelection}"
 msgstr ""
 
-msgid "ScanResultPolicy|Prevent %{linkStart}group branch%{linkEnd} modification %{exceptSelection} %{groupSelection}"
+msgid "ScanResultPolicy|Prevent %{linkStart}group branch%{linkEnd} modification %{exceptSelection} matching the full paths: %{groupSelection}"
 msgstr ""
 
 msgid "ScanResultPolicy|Prevent approval by commit author"
@@ -49776,9 +49785,6 @@ msgstr ""
 msgid "SecurityOrchestration|Edit merge request approval policy"
 msgstr ""
 
-msgid "SecurityOrchestration|Edit pipeline execution policy"
-msgstr ""
-
 msgid "SecurityOrchestration|Edit policy"
 msgstr ""
 
@@ -49858,9 +49864,6 @@ msgid "SecurityOrchestration|For any merge request on %{branches}%{commitType}%{
 msgstr ""
 
 msgid "SecurityOrchestration|For large groups, there may be a significant delay in applying policy changes to pre-existing merge requests. Policy changes typically apply almost immediately for newly created merge requests."
-msgstr ""
-
-msgid "SecurityOrchestration|Group with id: %{id}"
 msgstr ""
 
 msgid "SecurityOrchestration|Groups"
@@ -50220,6 +50223,12 @@ msgid "SecurityOrchestration|Source"
 msgstr ""
 
 msgid "SecurityOrchestration|Status"
+msgstr ""
+
+msgid "SecurityOrchestration|Step 1: Choose a policy type"
+msgstr ""
+
+msgid "SecurityOrchestration|Step 2: Policy details"
 msgstr ""
 
 msgid "SecurityOrchestration|Summary"
@@ -51881,9 +51890,6 @@ msgid "Setting enforced"
 msgstr ""
 
 msgid "Settings"
-msgstr ""
-
-msgid "Settings for the License Compliance feature"
 msgstr ""
 
 msgid "Settings saved successfully."
@@ -66701,6 +66707,9 @@ msgid "severity|Medium"
 msgstr ""
 
 msgid "severity|Minor"
+msgstr ""
+
+msgid "severity|None"
 msgstr ""
 
 msgid "severity|Unknown"

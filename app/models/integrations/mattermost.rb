@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
 module Integrations
-  class Mattermost < BaseChatNotification
+  class Mattermost < Integration
+    include Base::ChatNotification
     include SlackMattermostNotifier
     include SlackMattermostFields
     include HasAvatar
@@ -32,7 +33,6 @@ module Integrations
       'http://mattermost.example.com/hooks/...'
     end
 
-    override :configurable_channels?
     def configurable_channels?
       true
     end

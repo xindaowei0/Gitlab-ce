@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
 module Integrations
-  class Slack < BaseSlackNotification
+  class Slack < Integration
+    include Base::SlackNotification
     include SlackMattermostNotifier
     include SlackMattermostFields
 
@@ -23,7 +24,6 @@ module Integrations
 
     private
 
-    override :metrics_key_prefix
     def metrics_key_prefix
       'i_ecosystem_slack_service'
     end
