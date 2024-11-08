@@ -46,6 +46,7 @@ module Gitlab
 
         # This method will return the jid that was set in redis
         def check!(expiry = duplicate_key_ttl)
+          # NOTE: When adding/updating keys/values here, do update CookieValidator::SCHEMA as necessary.
           my_cookie = {
             'jid' => jid,
             'offsets' => {},
@@ -274,7 +275,8 @@ module Gitlab
         end
 
         def get_cookie
-          with_redis { |redis| MessagePack.unpack(redis.get(cookie_key) || "\x80") }
+          cookie = with_redis { |redis| MessagePack.unpack(redis.get(cookie_key) || "\x80") }
+          CookieValidator.new(cookie).validate!
         end
 
         def idempotency_hash
