@@ -8131,6 +8131,9 @@ msgstr ""
 msgid "Auto-cancel redundant pipelines"
 msgstr ""
 
+msgid "Auto-resolved by vulnerability management policy"
+msgstr ""
+
 msgid "AutoDevOps|%{auto_devops_start}Automate building, testing, and deploying%{auto_devops_end} your applications based on your continuous integration and delivery configuration. %{quickstart_start}How do I get started?%{quickstart_end}"
 msgstr ""
 
@@ -10376,9 +10379,6 @@ msgid "By month"
 msgstr ""
 
 msgid "By quarter"
-msgstr ""
-
-msgid "By selecting Continue or registering through a third party, I agree that GitLab can contact me by email or telephone about its product, services, or events."
 msgstr ""
 
 msgid "By using a primary email tied to an Enterprise email address, you acknowledge that this account is an Enterprise User."
@@ -27729,6 +27729,9 @@ msgstr ""
 msgid "HttpDestinationValidator validates only http external audit event destinations."
 msgstr ""
 
+msgid "I agree that GitLab can contact me by email or telephone about its product, services, or events."
+msgstr ""
+
 msgid "I forgot my password"
 msgstr ""
 
@@ -34970,6 +34973,9 @@ msgid "MlModelRegistry|Creating models, model versions and candidates is also po
 msgstr ""
 
 msgid "MlModelRegistry|Delete model"
+msgstr ""
+
+msgid "MlModelRegistry|Delete model %{modelName}"
 msgstr ""
 
 msgid "MlModelRegistry|Delete version"
