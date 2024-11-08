@@ -1,5 +1,6 @@
 <script>
 import { GlAlert, GlIntersectionObserver, GlLoadingIcon } from '@gitlab/ui';
+import { etagQueryHeaders } from '~/graphql_shared/utils';
 import { __ } from '~/locale';
 import { createAlert } from '~/alert';
 import { setUrlParams, updateHistory, queryToObject } from '~/lib/utils/url_utility';
@@ -14,6 +15,8 @@ import JobsTable from './components/jobs_table.vue';
 import JobsTableEmptyState from './components/jobs_table_empty_state.vue';
 import JobsTableTabs from './components/jobs_table_tabs.vue';
 import { RAW_TEXT_WARNING } from './constants';
+
+const POLL_INTERVAL = 10000;
 
 export default {
   name: 'JobsPageApp',
@@ -39,10 +42,16 @@ export default {
     fullPath: {
       default: '',
     },
+    graphqlResourceEtag: {
+      default: '',
+    },
   },
   apollo: {
     jobs: {
       query: GetJobs,
+      context() {
+        return etagQueryHeaders('jobs_table', this.graphqlResourceEtag);
+      },
       variables() {
         return {
           fullPath: this.fullPath,
@@ -60,9 +69,13 @@ export default {
         this.error = this.$options.i18n.jobsFetchErrorMsg;
         reportToSentry(this.$options.name, error);
       },
+      pollInterval: POLL_INTERVAL,
     },
     jobsCount: {
       query: GetJobsCount,
+      context() {
+        return etagQueryHeaders('jobs_table', this.graphqlResourceEtag);
+      },
       variables() {
         return {
           fullPath: this.fullPath,
@@ -76,6 +89,7 @@ export default {
         this.error = this.$options.i18n.jobsCountErrorMsg;
         reportToSentry(this.$options.name, error);
       },
+      pollInterval: POLL_INTERVAL,
     },
   },
   data() {
