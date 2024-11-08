@@ -82,7 +82,7 @@ RSpec.describe Cli, feature_category: :service_ping do
           "\n", # Select: Weekly count of unique projects
           "where a defition file was created with the CLI\n", # Input description
           "\n", # Submit weekly description for monthly
-          "2\n", # Select: Modify attributes
+          "2\n", # Select: Modify attributes in next steps
           "\n", # Accept group
           "\n", # Skip URL
           "1\n", # Select: [free, premium, ultimate]

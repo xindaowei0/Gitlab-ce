@@ -117,7 +117,7 @@
     - "\e[A" # Arrow up to: Total count of events
     - "\n" # Select: Total count of events
     - "when an event was defined using the CLI\n" # Input description
-    - "2\n" # Enum-select: Modify attributes
+    - "2\n" # Enum-select: Modify attributes in next steps
     - "\n" # Accept group from event definition
     - "\n" # Accept URL from event definition
     - "2\n" # Override tier -> Select: [premium, ultimate]

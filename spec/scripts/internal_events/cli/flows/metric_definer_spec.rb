@@ -119,7 +119,7 @@ RSpec.describe 'InternalEventsCli::Flows::MetricDefiner', :aggregate_failures, f
         "\n", # Select: Weekly/Monthly count of unique users
         "aggregate metric description\n", # Submit description
         "\n", # Accept description for weekly
-        "2\n" # Modify attributes
+        "2\n" # Modify attributes in next steps
       ])
 
       # Filter down to "dev" options
