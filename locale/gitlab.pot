@@ -9123,9 +9123,6 @@ msgstr[1] ""
 msgid "Blocked issue"
 msgstr ""
 
-msgid "Blocked work items are not available for the current subscription tier"
-msgstr ""
-
 msgid "Blocking"
 msgstr ""
 
@@ -49774,6 +49771,9 @@ msgid "SecurityOrchestration|Don't show the alert anymore"
 msgstr ""
 
 msgid "SecurityOrchestration|Edit merge request approval policy"
+msgstr ""
+
+msgid "SecurityOrchestration|Edit pipeline execution policy"
 msgstr ""
 
 msgid "SecurityOrchestration|Edit policy"
