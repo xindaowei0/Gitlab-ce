@@ -253,17 +253,7 @@ it('exists', () => {
 });
 ```
 
-### Naming unit/component tests
-
-Unit/Component tests should be named `${componentName}_spec.js`
-
-If the test name is not specific enough, consider renaming the component.
-
-For Example:
-
-`diff_stats_dropdown.vue` should have a unit/component test named `diff_stats_dropdown_spec.js`
-
-### Describe block naming
+### Naming unit tests
 
 When writing describe test blocks to test specific functions/methods,
 use the method name as the describe block name.
@@ -1218,7 +1208,7 @@ testAction(
 <!-- vale gitlab_base.Spelling = NO -->
 
 The Axios Utils mock module located in `spec/frontend/__helpers__/mocks/axios_utils.js` contains two helper methods for Jest tests that spawn HTTP requests.
-These are very useful if you don't have a handle to the request's Promise, for example when a Vue component does a request as part of its lifecycle.
+These are very useful if you don't have a handle to the request's Promise, for example when a Vue component does a request as part of its life cycle.
 
 <!-- vale gitlab_base.Spelling = YES -->
 
