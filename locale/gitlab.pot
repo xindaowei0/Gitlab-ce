@@ -4053,6 +4053,9 @@ msgstr ""
 msgid "AdminSettings|Disable public access to Pages sites"
 msgstr ""
 
+msgid "AdminSettings|Display a banner on merge requests in projects that have configured a Jenkins pipeline to migrate to GitLab CI/CD instead."
+msgstr ""
+
 msgid "AdminSettings|Display a banner on merge requests in projects with no pipelines to initiate steps to add a .gitlab-ci.yml file."
 msgstr ""
 
@@ -4063,6 +4066,9 @@ msgid "AdminSettings|Download payload"
 msgstr ""
 
 msgid "AdminSettings|Elasticsearch indexing"
+msgstr ""
+
+msgid "AdminSettings|Enable Jenkins migration banner"
 msgstr ""
 
 msgid "AdminSettings|Enable Registration Features"
@@ -10376,9 +10382,6 @@ msgid "By month"
 msgstr ""
 
 msgid "By quarter"
-msgstr ""
-
-msgid "By selecting Continue or registering through a third party, I agree that GitLab can contact me by email or telephone about its product, services, or events."
 msgstr ""
 
 msgid "By using a primary email tied to an Enterprise email address, you acknowledge that this account is an Enterprise User."
@@ -27727,6 +27730,9 @@ msgid "How to track time"
 msgstr ""
 
 msgid "HttpDestinationValidator validates only http external audit event destinations."
+msgstr ""
+
+msgid "I agree that GitLab can contact me by email or telephone about its product, services, or events."
 msgstr ""
 
 msgid "I forgot my password"

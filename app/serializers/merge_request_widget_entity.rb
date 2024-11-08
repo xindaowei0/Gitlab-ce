@@ -7,6 +7,7 @@ class MergeRequestWidgetEntity < Grape::Entity
   include ApplicationSettingsHelper
 
   SUGGEST_PIPELINE = 'suggest_pipeline'
+  MIGRATE_JENKINS = 'migrate_jenkins'
 
   expose :id
   expose :iid
@@ -85,6 +86,13 @@ class MergeRequestWidgetEntity < Grape::Entity
     next true unless Gitlab::CurrentSettings.suggest_pipeline_enabled?
 
     current_user.dismissed_callout?(feature_name: SUGGEST_PIPELINE)
+  end
+
+  expose :is_dismissed_jenkins_migration do |_merge_request|
+    next true unless current_user
+    next true unless Gitlab::CurrentSettings.migrate_jenkins_banner?
+
+    current_user.dismissed_callout?(feature_name: MIGRATE_JENKINS)
   end
 
   expose :human_access do |merge_request|
