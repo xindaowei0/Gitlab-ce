@@ -14,6 +14,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
       'merge_request_diff_files_99208b8fac', # has a desired sharding key instead
       'ml_model_metadata', # has a desired sharding key instead.
       'p_ci_pipeline_variables', # https://gitlab.com/gitlab-org/gitlab/-/issues/436360
+      'p_ci_stages', # https://gitlab.com/gitlab-org/gitlab/-/issues/448630
       'sbom_occurrences_vulnerabilities' # https://gitlab.com/gitlab-org/gitlab/-/issues/432900
     ]
   end
@@ -62,7 +63,6 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
       'ci_job_artifacts.project_id',
       'ci_namespace_monthly_usages.namespace_id', # https://gitlab.com/gitlab-org/gitlab/-/issues/321400
       'ci_builds_metadata.project_id',
-      'ci_deleted_objects.project_id', # LFK already present on p_ci_builds and cascade delete all ci resources
       'p_ci_job_annotations.project_id', # LFK already present on p_ci_builds and cascade delete all ci resources
       'ldap_group_links.group_id',
       'namespace_descendants.namespace_id',
@@ -70,6 +70,8 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
       'p_catalog_resource_sync_events.project_id',
       'project_data_transfers.project_id', # https://gitlab.com/gitlab-org/gitlab/-/issues/439201
       'value_stream_dashboard_counts.namespace_id', # https://gitlab.com/gitlab-org/gitlab/-/issues/439555
+      'zoekt_indices.namespace_id',
+      'zoekt_repositories.project_identifier',
       'zoekt_tasks.project_identifier',
       'project_audit_events.project_id',
       'group_audit_events.group_id',
@@ -135,7 +137,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
               "since it now has a valid constraint."
         else
           expect(not_nullable || has_null_check_constraint).to eq(true),
-            "Missing a not null constraint for `#{table_name}.#{column_name}`. " \
+            "Missing a not null constraint for `#{table_name}.#{column_name}` . " \
               "All sharding keys must be not nullable or have a NOT NULL check constraint"
         end
       else
@@ -188,9 +190,11 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
       "organization_users" => 'https://gitlab.com/gitlab-org/gitlab/-/issues/476210',
       "projects" => 'https://gitlab.com/gitlab-org/gitlab/-/issues/476211',
       "push_rules" => 'https://gitlab.com/gitlab-org/gitlab/-/issues/476212',
+      "raw_usage_data" => 'https://gitlab.com/gitlab-org/gitlab/-/issues/476213',
       "snippets" => 'https://gitlab.com/gitlab-org/gitlab/-/issues/476216',
       "upcoming_reconciliations" => 'https://gitlab.com/gitlab-org/gitlab/-/issues/476217',
       "vulnerability_exports" => 'https://gitlab.com/gitlab-org/gitlab/-/issues/476219',
+      "personal_access_tokens" => 'https://gitlab.com/gitlab-org/gitlab/-/issues/477750',
       "topics" => 'https://gitlab.com/gitlab-org/gitlab/-/issues/463254',
       "oauth_access_tokens" => "https://gitlab.com/gitlab-org/gitlab/-/issues/496717",
       "oauth_access_grants" => "https://gitlab.com/gitlab-org/gitlab/-/issues/496717",
@@ -269,7 +273,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
 
     tables_exempted_from_sharding.each do |entry|
       # See https://gitlab.com/gitlab-org/gitlab/-/issues/471182
-      tables_to_be_fixed = %w[geo_nodes]
+      tables_to_be_fixed = %w[geo_nodes zoekt_nodes]
       pending 'These tables need to be fixed' if entry.table_name.in?(tables_to_be_fixed)
 
       fks = referenced_foreign_keys(entry.table_name).to_a

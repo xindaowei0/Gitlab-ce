@@ -1,14 +1,13 @@
 # frozen_string_literal: true
 
 require_relative '../helpers'
-require_relative '../text/metric_definer'
+require_relative '../text'
 
 # Entrypoint for flow to create an metric definition file
 module InternalEventsCli
   module Flows
     class MetricDefiner
       include Helpers
-      include Text::MetricDefiner
 
       SCHEMA = ::JSONSchemer.schema(Pathname('config/metrics/schema/base.json'))
       STEPS = [
@@ -23,6 +22,21 @@ module InternalEventsCli
         'Tiers',
         'Save files'
       ].freeze
+
+      NAME_REQUIREMENT_REASONS = {
+        filters: {
+          text: 'Metrics using filters are too complex for default naming.',
+          help: Text::METRIC_NAME_FILTER_HELP
+        },
+        length: {
+          text: 'The default filename will be too long.',
+          help: Text::METRIC_NAME_LENGTH_HELP
+        },
+        conflict: {
+          text: 'The default key path is already in use.',
+          help: Text::METRIC_NAME_CONFLICT_HELP
+        }
+      }.freeze
 
       attr_reader :cli
 
@@ -109,8 +123,8 @@ module InternalEventsCli
             **filter_opts(header_size: 7)
           )
         when :database_metric
-          cli.error DATABASE_METRIC_NOTICE
-          cli.say feedback_notice
+          cli.error Text::DATABASE_METRIC_NOTICE
+          cli.say Text::FEEDBACK_NOTICE
         end
       end
 
@@ -118,8 +132,8 @@ module InternalEventsCli
         eligible_metrics = get_metric_options(selected_events)
 
         if eligible_metrics.all? { |metric| metric[:disabled] }
-          cli.error ALL_METRICS_EXIST_NOTICE
-          cli.say feedback_notice
+          cli.error Text::ALL_METRICS_EXIST_NOTICE
+          cli.say Text::FEEDBACK_NOTICE
 
           return
         end
@@ -192,7 +206,7 @@ module InternalEventsCli
           if idx == 0 || separate_page_per_metric
             new_page!(4, 9, STEPS)
 
-            cli.say DESCRIPTION_INTRO
+            cli.say Text::METRIC_DESCRIPTION_INTRO
             cli.say selected_event_descriptions.join
           end
 
@@ -345,7 +359,7 @@ module InternalEventsCli
         when :view_usage
           UsageViewer.new(cli, @selected_event_paths.first, selected_events.first).run
         when :exit
-          cli.say feedback_notice
+          cli.say Text::FEEDBACK_NOTICE
         end
       end
 
@@ -404,15 +418,8 @@ module InternalEventsCli
             q.convert ->(input) { input.split(',').map(&:to_i).uniq }
             q.validate %r{^(\d|\s|,)*$}
             q.messages[:valid?] = "Inputs for #{formatted_prop} must be numeric"
-          elsif property == 'property' || property == 'label'
-            q.convert ->(input) { input.split(',').map(&:strip).uniq }
           else
-            q.convert ->(input) do
-              input.split(',').map do |value|
-                val = value.strip
-                cast_if_numeric(val)
-              end.uniq
-            end
+            q.convert ->(input) { input.split(',').map(&:strip).uniq }
           end
         end
 
@@ -422,13 +429,6 @@ module InternalEventsCli
         @selected_filters[action][property] = inputs.join(',')
 
         inputs.map { |input| { property => input } }.uniq
-      end
-
-      def cast_if_numeric(text)
-        float = Float(text)
-        float % 1 == 0 ? float.to_i : float
-      rescue ArgumentError
-        text
       end
 
       # Helper for #prompt_for_event_filters
@@ -473,7 +473,7 @@ module InternalEventsCli
         prompt_for_text("  Finish the description: #{description_start}", default, multiline: true) do |q|
           q.required true
           q.modify :trim
-          q.messages[:required?] = DESCRIPTION_HELP
+          q.messages[:required?] = Text::METRIC_DESCRIPTION_HELP
         end
       end
 
@@ -501,7 +501,7 @@ module InternalEventsCli
         prompt_for_text('  Replace with: ', default, multiline: true) do |q|
           q.required true
           q.messages[:required?] = name_reason[:help] % help_tokens
-          q.messages[:valid?] = NAME_ERROR % help_tokens
+          q.messages[:valid?] = Text::METRIC_NAME_ERROR % help_tokens
           q.validate ->(input) do
             input.length <= max_length &&
               input.match?(NAME_REGEX) &&

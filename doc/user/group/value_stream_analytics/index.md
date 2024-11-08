@@ -136,7 +136,7 @@ To view when the data was most recently updated, in the right corner next to **E
 Value stream analytics measures each stage from its start event to its end event.
 Only items that have reached their end event are included in the stage time calculation.
 
-By default, blocked issues are not included in the lifecycle overview.
+By default, blocked issues are not included in the life cycle overview.
 However, you can use custom labels (for example `workflow::blocked`) to track them.
 
 You can customize stages in value stream analytics based on pre-defined events.
@@ -746,7 +746,7 @@ DETAILS:
 **Status:** Experiment
 
 > - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/10228) in GitLab 16.2 as an [experiment](../../../policy/experiment-beta-support.md#experiment).
-> - Changed to require GitLab Duo add-on in GitLab 17.6 and later.
+> - GitLab Duo add-on required in GitLab 17.6 and later.
 
 Improve your planning and decision-making by predicting productivity metrics and
 identifying anomalies across your software development lifecycle.

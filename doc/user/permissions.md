@@ -185,15 +185,16 @@ Project permissions for [compliance](compliance/index.md) features including com
 
 Project permissions for [model registry](project/ml/model_registry/index.md) and [model experiments](project/ml/experiment_tracking/index.md).
 
-| Action                                                            | Guest | Reporter | Developer | Maintainer | Owner | Notes                                                                                                                                                                                     |
-|-------------------------------------------------------------------|:-----:|:--------:|:---------:|:----------:|:-----:|:-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
-| View [models and versions](project/ml/model_registry/index.md)    | ✓     | ✓        | ✓         | ✓          | ✓     | Non-members can only view models and versions in public projects with the **Everyone with access** visibility level. Non-members can't view internal projects, even if they're logged in. |
-| View [model experiments](project/ml/experiment_tracking/index.md) | ✓     | ✓        | ✓         | ✓          | ✓     | Non-members can only view model experiments in public projects with the **Everyone with access** visibility level. Non-members can't view internal projects, even if they're logged in.   |
-| Create models, versions, and artifacts                            |       |          | ✓         | ✓          | ✓     | You can also upload and download artifacts with the package registry API, which uses it's own set of permissions.                                                                         |
-| Edit models, versions, and artifacts                              |       |          | ✓         | ✓          | ✓     |                                                                                                                                                                                           |
-| Create experiments and candidates                                 |       |          | ✓         | ✓          | ✓     |                                                                                                                                                                                           |
-| Edit experiments and candidates                                   |       |          | ✓         | ✓          | ✓     |                                                                                                                                                                                           |
-| Delete experiments and candidates                                 |       |          | ✓         | ✓          | ✓     |                                                                                                                                                                                           |
+| Action                                                            | Guest | Reporter | Developer | Maintainer | Owner | Notes |
+| ----------------------------------------------------------------- | :---: | :------: | :-------: | :--------: | :---: | ----- |
+| View [models and versions](project/ml/model_registry/index.md)    |       |    ✓     |     ✓     |     ✓      |   ✓   |       |
+| View [model experiments](project/ml/experiment_tracking/index.md) |       |    ✓     |     ✓     |     ✓      |   ✓   |       |
+| Create models, versions, and artifacts                            |       |          |     ✓     |     ✓      |   ✓   |       |
+| Edit models, versions, and artifacts                              |       |          |     ✓     |     ✓      |   ✓   |       |
+| Delete models, versions, and artifacts                            |       |          |     ✓     |     ✓      |   ✓   |       |
+| Create experiments and candidates                                 |       |          |     ✓     |     ✓      |   ✓   |       |
+| Edit experiments and candidates                                   |       |          |     ✓     |     ✓      |   ✓   |       |
+| Delete experiments and candidates                                 |       |          |     ✓     |     ✓      |   ✓   |       |
 
 ### Monitoring
 
@@ -595,7 +596,7 @@ DETAILS:
 
 Users with the Minimal Access role do not:
 
-- Automatically have access to projects and subgroups in that top-level group.
+- Automatically have access to projects and subgroups in that root group.
 - Count as licensed seats on self-managed Ultimate subscriptions or any GitLab.com subscriptions, provided the user has no other role anywhere in the instance or in the GitLab.com namespace.
 
 Owners must explicitly add these users to the specific subgroups and
@@ -603,7 +604,7 @@ projects.
 
 You can use the Minimal Access role with [SAML SSO for GitLab.com groups](group/saml_sso/index.md)
 to control access to groups and projects in the group hierarchy. You can set the default role to
-Minimal Access for members automatically added to the top-level group through SSO.
+Minimal Access for members automatically added to the root group through SSO.
 
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings > SAML SSO**.

@@ -1,7 +1,7 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-require 'set' # -- Ruby 3.1 and earlier needs this. Drop this line after Ruby 3.2+ is only supported.
+require 'set' # rubocop:disable Lint/RedundantRequireStatement -- Ruby 3.1 and earlier needs this. Drop this line after Ruby 3.2+ is only supported.
 require 'test_file_finder'
 
 # These tests run a sanity check on the mapping file `tests.yml`
@@ -338,7 +338,7 @@ tests = [
   },
   {
     explanation: 'Internal Events test cases map to internal events tooling',
-    changed_file: 'spec/fixtures/scripts/internal_events/event_definer_examples.yml',
+    changed_file: 'spec/fixtures/scripts/internal_events/new_events.yml',
     expected: %w[
       spec/scripts/internal_events/cli_spec.rb
       spec/support_specs/matchers/internal_events_matchers_spec.rb
@@ -392,10 +392,10 @@ tests = [
 
   {
     explanation: 'Map EE controllers to controller and request specs',
-    changed_file: 'ee/app/controllers/gitlab_subscriptions/subscriptions_controller.rb',
+    changed_file: 'ee/app/controllers/subscriptions_controller.rb',
     expected: %w[
-      ee/spec/controllers/gitlab_subscriptions/subscriptions_controller_spec.rb
-      ee/spec/requests/gitlab_subscriptions/subscriptions_controller_spec.rb
+      ee/spec/controllers/subscriptions_controller_spec.rb
+      ee/spec/requests/subscriptions_controller_spec.rb
     ]
   },
   {

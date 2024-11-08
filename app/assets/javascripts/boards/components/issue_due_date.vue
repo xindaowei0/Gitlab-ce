@@ -65,9 +65,6 @@ export default {
 
       return standardDateFormat;
     },
-    iconName() {
-      return this.isOverdue ? 'calendar-overdue' : 'calendar';
-    },
     issueDueDate() {
       return newDate(this.date);
     },
@@ -75,7 +72,7 @@ export default {
       const today = new Date();
       return getDayDifference(today, this.issueDueDate);
     },
-    isOverdue() {
+    isPastDue() {
       if (this.timeDifference >= 0 || this.closed) return false;
       return true;
     },
@@ -97,17 +94,21 @@ export default {
       class="board-card-info gl-mr-3 gl-cursor-help gl-text-secondary"
     >
       <gl-icon
-        :variant="isOverdue ? 'danger' : 'current'"
+        :class="{ 'gl-text-danger': isPastDue }"
         class="board-card-info-icon gl-mr-2"
-        :name="iconName"
+        name="calendar"
       />
-      <time datetime="date" class="board-card-info-text gl-text-sm">{{ body }}</time>
+      <time
+        :class="{ 'gl-text-danger': isPastDue }"
+        datetime="date"
+        class="board-card-info-text gl-text-sm"
+        >{{ body }}</time
+      >
     </span>
     <gl-tooltip :target="() => $refs.issueDueDate" :placement="tooltipPlacement">
       <span class="gl-font-bold">{{ __('Due date') }}</span>
       <br />
-      <span>{{ title }}</span>
-      <div v-if="isOverdue">({{ __('overdue') }})</div>
+      <span :class="{ 'gl-text-red-300': isPastDue }">{{ title }}</span>
     </gl-tooltip>
   </span>
 </template>

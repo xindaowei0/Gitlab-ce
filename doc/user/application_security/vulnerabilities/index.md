@@ -38,7 +38,7 @@ DETAILS:
 > - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/10368) in GitLab 16.0 as an [experiment](../../../policy/experiment-beta-support.md#experiment) on GitLab.com.
 > - Promoted to [beta](../../../policy/experiment-beta-support.md#beta) status in GitLab 16.2.
 > - [Generally available](https://gitlab.com/groups/gitlab-org/-/epics/10642) in GitLab 17.2.
-> - Changed to require GitLab Duo add-on in GitLab 17.6 and later.
+> - GitLab Duo add-on required in GitLab 17.6 and later.
 
 GitLab can help you with a vulnerability by using a large language model to:
 
@@ -76,7 +76,7 @@ To explain the vulnerability:
 
 The response is shown on the right side of the page.
 
-On GitLab.com this feature is available. By default, it is powered by the Anthropic [`claude-3-haiku`](https://docs.anthropic.com/en/docs/about-claude/models#claude-3-a-new-generation-of-ai)
+On GitLab.com this feature is available. By default, it is powered by Anthropic's [`claude-3-haiku`](https://docs.anthropic.com/en/docs/about-claude/models#claude-3-a-new-generation-of-ai)
 model. We cannot guarantee that the large language model produces results that are correct. Use the
 explanation with caution.
 
@@ -97,10 +97,10 @@ DETAILS:
 
 > - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/10779) in GitLab 16.7 as an [experiment](../../../policy/experiment-beta-support.md#experiment) on GitLab.com.
 > - Changed to beta in GitLab 17.3.
-> - Changed to require GitLab Duo add-on in GitLab 17.6 and later.
+> - GitLab Duo add-on required in GitLab 17.6 and later.
 
 Use GitLab Duo Vulnerability resolution to automatically create a merge request that
-resolves the vulnerability. By default, it is powered by the Anthropic [`claude-3.5-sonnet`](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-5-sonnet) model.
+resolves the vulnerability. By default, it is powered by Anthropic's [`claude-3.5-sonnet`](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-5-sonnet) model.
 
 We can't guarantee that the large language model produces correct results.
 You should always review the proposed change before merging it. When reviewing, check that:
@@ -229,7 +229,7 @@ DETAILS:
 > - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/10779) in GitLab 17.6. This is a [beta](../../../policy/experiment-beta-support.md#beta) feature.
 
 Use GitLab Duo Vulnerability resolution to automatically create a merge request suggestion comment that
-resolves the vulnerability finding. By default, it is powered by the Anthropic [`claude-3.5-sonnet`](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-5-sonnet) model.
+resolves the vulnerability finding. By default, it is powered by Anthropic's [`claude-3.5-sonnet`](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-5-sonnet) model.
 
 To resolve the vulnerability finding:
 
@@ -286,39 +286,20 @@ The **Code flow** tab shows:
 
 A vulnerability's status can be:
 
-- **Needs triage**: The default state for a newly discovered vulnerability.
+- **Detected**: The default state for a newly discovered vulnerability. Appears as "Needs triage" in the UI.
 - **Confirmed**: A user has seen this vulnerability and confirmed it to be accurate.
-- **Dismissed**: A user has evaluated this vulnerability and [dismissed it](#vulnerability-dismissal-reasons).
-  Dismissed vulnerabilities are ignored if detected in subsequent scans.
+- **Dismissed**: A user has seen this vulnerability and dismissed it for one of the available
+  [reasons](#vulnerability-dismissal-reasons). Dismissed vulnerabilities are ignored if detected in
+  subsequent scans.
 - **Resolved**: The vulnerability has been fixed or is no longer present. If a resolved
   vulnerability is reintroduced and detected again, its record is reinstated and its status set to
-  **Needs triage**.
-
-A vulnerability typically goes through the following lifecycle:
-
-```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
-stateDiagram
-    accTitle: Vulnerability lifecycle
-    accDescr: Typical lifecycle of a vulnerability
-
-    direction LR
-    Needs_triage: Needs triage
-
-    [*] --> Needs_triage
-    Needs_triage --> Confirmed
-    Needs_triage --> Dismissed
-    Dismissed --> [*]
-    Confirmed --> Resolved
-    Resolved --> Needs_triage: If reintroduced and detected again
-    Resolved --> [*]
-```
+  detected.
 
 ## Vulnerability dismissal reasons
 
-> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/4942) in GitLab 15.11 [with a flag](../../../administration/feature_flags.md) named `dismissal_reason`.
-> - [Enabled on self-managed and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/issues/393005) in GitLab 16.0.
-> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/124397) in GitLab 16.2. Feature flag `dismissal_reason` removed.
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/4942) in GitLab 15.11 with a feature flag named `dismissal_reason`.
+> - Enabled on GitLab.com in GitLab 15.11. For self-managed customers, [contact Support](https://about.gitlab.com/support/) if you would like to use this feature in GitLab 15.11.
+> - Enabled by default in GitLab 16.0.
 
 When you dismiss a vulnerability you must choose one of the following reasons:
 
@@ -336,7 +317,7 @@ When you dismiss a vulnerability you must choose one of the following reasons:
 
 ## Change the status of a vulnerability
 
-> - The permission allowing users with the `Developer` role to change the status of a vulnerability (`admin_vulnerability`) was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/424133) in GitLab 16.4 and [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/412693) in GitLab 17.0.
+> - In GitLab 16.4 the ability for `Developers` to change the status of a vulnerability (`admin_vulnerability`) was [deprecated](../../../update/deprecations.md#deprecate-change-vulnerability-status-from-the-developer-role). The `admin_vulnerability` permission will be removed, by default, from all `Developer` roles in GitLab 17.0.
 
 Prerequisites:
 
@@ -381,7 +362,7 @@ Adding a link helps track the issue that resolves or mitigates a vulnerability.
 
 Prerequisites:
 
-- [Jira issues integration](../../../integration/jira/configure.md) must not be enabled.
+- [Jira issue integration](../../../integration/jira/configure.md) must not be enabled.
 
 To link a vulnerability to existing GitLab issues:
 
@@ -410,7 +391,7 @@ Be aware of the following conditions between a vulnerability and a linked GitLab
 
 Prerequisites:
 
-- Ensure the Jira issues integration is [configured](../../../integration/jira/configure.md#configure-the-integration)
+- Ensure the Jira issue integration is [configured](../../../integration/jira/configure.md#configure-the-integration)
   and the **Create Jira issues for vulnerabilities** checkbox is selected.
 
 To link a vulnerability to existing Jira issues, add the following line to the Jira issue's description:

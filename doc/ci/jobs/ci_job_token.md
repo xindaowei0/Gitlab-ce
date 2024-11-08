@@ -32,7 +32,7 @@ This access can also [be restricted](#limit-job-token-scope-for-public-or-intern
 | Feature                                                                                               | Additional details |
 |-------------------------------------------------------------------------------------------------------|--------------------|
 | [Container registry API](../../api/container_registry.md)                                             | The token is scoped to the container registry of the job's project only. |
-| [Container registry](../../user/packages/container_registry/build_and_push_images.md#use-gitlab-cicd) | The `$CI_REGISTRY_PASSWORD` [predefined variable](../variables/predefined_variables.md) is the CI/CD job token. Both are scoped to the container registry of the job's project only. |
+| [Container registry](../../user/packages/container_registry/build_and_push_images.md#use-gitlab-cicd) | The `$CI_REGISTRY_PASSWORD` [predefined variable](../variables/predefined_variables.md) is the CI/CD job token. |
 | [Deployments API](../../api/deployments.md)                                                           | `GET` requests are public by default. |
 | [Environments API](../../api/environments.md)                                                         | `GET` requests are public by default. |
 | [Job artifacts API](../../api/job_artifacts.md#get-job-artifacts)                                     | `GET` requests are public by default. |
@@ -69,7 +69,7 @@ jobs.
 
 ## Control job token access to your project
 
-You can control which groups or projects can use a job token to authenticate and access some of your project's resources.
+You can control which groups or projects can use a job token to authenticate and access your project's resources.
 
 By default, job token access is restricted to only CI/CD jobs that run in pipelines in
 your project. To allow another group or project to authenticate with a job token from the other
@@ -81,10 +81,6 @@ project's pipeline:
 
 If your project is public or internal, some publicly accessible resources can be accessed
 with a job token from any project. These resources can also be [limited to only projects on the allowlist](#limit-job-token-scope-for-public-or-internal-projects).
-
-Self-managed instance administrators can override this setting from the **Admin** area.
-If the **Only this project and any groups and projects in the allowlist** setting is enforced,
-the CI/CD job token will always be restricted to the project's allowlist.
 
 ### Add a group or project to the job token allowlist
 
@@ -288,22 +284,6 @@ To configure the job token scope:
 1. Toggle **Limit access _from_ this project** to enabled.
 1. Optional. Add existing projects to the token's access scope. The user adding a
    project must have the Maintainer role in both projects.
-
-## Job token authentication log
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/467292/) in GitLab 17.6.
-
-You can track which other projects use a CI/CD job token to authenticate with your project
-in an authentication log. To check the log:
-
-1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings > CI/CD**.
-1. Expand **Job token permissions**. The **Authentication log** section displays the
-   the list of other projects that accessed your project by authenticating with a job token.
-1. Optional. Select **Download CSV** to download the full authentication log in CSV format.
-
-The authentication log displays a maximum of 100 authentication events. If the number of events
-is more than 100, download the CSV file to view the log.
 
 ## Troubleshooting
 

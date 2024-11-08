@@ -69,11 +69,6 @@ Rails:
     - 'tooling/danger/**/*'
     - 'rubocop/**/*'
 
-Rails/Date:
-  Exclude:
-    # See https://gitlab.com/gitlab-org/gitlab/-/issues/502580
-    - danger/database/Dangerfile
-
 RSpec:
   Language:
     Includes:
@@ -1133,7 +1128,6 @@ Search/NamespacedClass:
   Enabled: true
   Exclude:
     - 'config/**/*.rb'
-    - 'ee/config/**/*.rb'
     - 'db/**/*.rb'
     - 'ee/db/**/*.rb'
     - 'ee/bin/**/*'
@@ -1205,8 +1199,10 @@ Style/SymbolProc:
     - each_batch
     - each_sub_batch
 
+# Short-hand Hash syntax does not work prior 3.1.
+# See https://gitlab.com/gitlab-org/gitlab/-/issues/435940#note_1703307479
 Style/HashSyntax:
-  EnforcedShorthandSyntax: either_consistent
+  EnforcedShorthandSyntax: never
 
 Gitlab/LicenseAvailableUsage:
   Enabled: true

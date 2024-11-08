@@ -133,7 +133,6 @@ by all projects in the group and can't be overridden by project settings.
 Prerequisites:
 
 - You must have the Owner role for the group.
-- The group must be a top-level group. Subgroups are not supported.
 
 To protect a branch for all the projects in a group:
 
@@ -317,7 +316,7 @@ Deploy keys are not available in the **Allowed to merge** dropdown list.
 
 ## Allow force push on a protected branch
 
-You can allow [force pushes](../../../../topics/git/git_rebase.md#force-push-to-a-remote-branch) to
+You can allow [force pushes](../../../../topics/git/git_rebase.md#force-pushing) to
 protected branches.
 
 To protect a new branch and enable force push:

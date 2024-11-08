@@ -12,7 +12,7 @@ export const BASE_SORT_FIELDS = Object.freeze([
   },
   {
     orderBy: LIST_KEY_CREATED_AT,
-    label: s__('MlExperimentTracking|Created'),
+    label: s__('MlExperimentTracking|Created at'),
   },
 ]);
 
@@ -37,9 +37,3 @@ export const UPLOAD_STATUS = {
   FAILED: 3,
   SUCCEEDED: 4,
 };
-
-export const TYPENAME_MODEL_VERSION = 'Ml::ModelVersion';
-
-export const ROUTE_DETAILS = 'details';
-export const ROUTE_PERFORMANCE = 'performance';
-export const ROUTE_ARTIFACTS = 'artifacts';

@@ -54,32 +54,23 @@ thereafter. If the first word in a sentence, do not capitalize `factor` or `auth
 
 ## ability, able
 
-Try to avoid using **ability** or **able** because they can be ambiguous.
-The usage of these words is similar to [allow and enable](#allow-enable).
+Avoid using **ability** because it focuses more on the user's
+capabilities rather than the product's features or functions,
+which makes it vague and ambiguous.
 
-Instead of talking about the abilities of the user, or
-the capabilities of the product, be direct and specific.
-
-You can, however, use these terms when you're talking about security, or
-preventing someone from being able to complete a task in the UI.
-
-Do not confuse **ability** or **able** with [permissions](#permissions) or [roles](#roles).
+Do not use **ability** or **able** to refer to permissions or rights that a user needs to perform a task.
 
 Use:
 
-- You cannot change this setting.
-- To change this setting, you must have the Maintainer role.
-- Confirm you can sign in.
-- The external load balancer cannot connect.
-- Option to delete branches introduced in GitLab 17.1.
+- You do not have the rights to change this setting.
+- You must have permission to change this setting.
 
 Instead of:
 
-- You are not able to change this setting.
+- You're not able to change this setting.
 - You must have the ability to change this setting.
-- Verify you are able to sign in.
-- The external load balancer will not be able to connect.
-- Ability to delete branches introduced in GitLab 17.1.
+
+See also [**enable**](#enable).
 
 ## above
 
@@ -287,28 +278,6 @@ Instead, use **assign**. For example:
 ## authenticated user
 
 Use **authenticated user** instead of other variations, like **signed in user** or **logged in user**.
-
-## authenticate
-
-Try to use the most suitable preposition when using **authenticate** as a verb.
-
-Use **authenticate with** when referring to a system or provider that
-performs the authentication, like a token or a service like OAuth. 
-
-For example:
-  
-- Authenticate with a deploy token.
-- Authenticate with your credentials.
-- Authenticate with OAuth.
-- The runner uses an authentication token to authenticate with GitLab.
-
-Use **authenticate against** when referring to a resource that contains
-credentials that are checked for validation. 
-
-For example:
-
-- The client authenticates against the LDAP directory.
-- The script authenticates against the local user database.
 
 ## before you begin
 
@@ -1157,17 +1126,6 @@ You can also use **GitLab Workflow for VS Code** or **GitLab Workflow**.
 
 For terms in VS Code, see [VS Code user interface](#vs-code-user-interface)
 
-## GraphiQL
-
-Use **GraphiQL** or **GraphQL explorer** to refer to this tool.
-
-In most cases, you should use **GraphiQL** on its own with no descriptor.
-
-Do not use:
-
-- GraphiQL explorer tool
-- GraphiQL explorer
-
 ## group access token
 
 Use sentence case for **group access token**.
@@ -1368,12 +1326,6 @@ Instead of:
 - This setting is turned on at the instance level.
 - This setting is turned on at the group level.
 - This is a project-level setting.
-
-## lifecycle, life cycle, life-cycle
-
-Use one word for **lifecycle**. Do not use **life cycle** or **life-cycle**.
-
-([Vale](../testing/vale.md) rule: [`SubstitutionWarning.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/.vale/gitlab_base/SubstitutionWarning.yml))
 
 ## list
 
@@ -2073,7 +2025,7 @@ Searching is different from [filtering](#filter).
 
 When referring to the subscription billing model:
 
-- For GitLab.com, use **seats**. Customers purchase seats. Users occupy seats when they are invited
+- For GitLab SaaS, use **seats**. Customers purchase seats. Users occupy seats when they are invited
   to a group, with some [exceptions](../../../subscriptions/gitlab_com/index.md#how-seat-usage-is-determined).
 - For GitLab self-managed, use **users**. Customers purchase subscriptions for a specified number of **users**.
 
@@ -2337,12 +2289,6 @@ Use title case for **To-Do List**. ([Vale](../testing/vale.md) rule: [`ToDo.yml`
 You **turn on** or **turn off** a toggle. For example:
 
 - Turn on the **blah** toggle.
-
-## top-level group
-
-Use lowercase for **top-level group** (hyphenated). 
-
-Do not use **root group**.
 
 ## TFA, two-factor authentication
 

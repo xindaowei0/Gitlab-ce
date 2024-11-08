@@ -431,9 +431,6 @@ export default {
     }
   },
   methods: {
-    handleWorkItemCreated() {
-      this.$apollo.queries.workItem.refetch();
-    },
     enableEditMode() {
       this.editMode = true;
     },
@@ -767,7 +764,6 @@ export default {
                 @promotedToObjective="$emit('promotedToObjective', iid)"
                 @workItemStateUpdated="$emit('workItemStateUpdated')"
                 @toggleReportAbuseModal="toggleReportAbuseModal"
-                @workItemCreated="handleWorkItemCreated"
               />
             </div>
             <gl-button
@@ -868,7 +864,6 @@ export default {
               :can-update-children="canUpdateChildren"
               :confidential="workItem.confidential"
               :allowed-child-types="allowedChildTypes"
-              :is-drawer="isDrawer"
               @show-modal="openInModal"
               @addChild="$emit('addChild')"
               @childrenLoaded="hasChildren = $event"

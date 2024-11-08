@@ -111,9 +111,6 @@
 .if-merge-request-labels-run-single-db: &if-merge-request-labels-run-single-db
   if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_MERGE_REQUEST_LABELS =~ /pipeline:run-single-db/'
 
-.if-merge-request-labels-sec-decomposition: &if-merge-request-labels-sec-decomposition
-  if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_MERGE_REQUEST_LABELS =~ /sec-decomposition/'
-
 .if-merge-request-labels-run-review-app: &if-merge-request-labels-run-review-app
   if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_MERGE_REQUEST_LABELS =~ /pipeline:run-review-app/'
 
@@ -476,8 +473,7 @@
 
 # Code patterns + .ci-patterns
 .code-patterns: &code-patterns
-  - ".{gitattributes,nvmrc,prettierrc,stylelintrc,yamllint}"
-  - "eslint.config.mjs"
+  - ".{eslintrc.yml,eslintignore,gitattributes,nvmrc,prettierrc,stylelintrc,yamllint}"
   - ".browserslistrc"
   - ".stylelintrc"
   - "{,ee/,jh/}{app,bin,config,db,elastic,generator_templates,gems,haml_lint,lib,locale,public,scripts,sidekiq_cluster,storybook,symbol,vendor}/**/*"
@@ -505,8 +501,7 @@
 
 # .code-patterns + .backstage-patterns
 .code-backstage-patterns: &code-backstage-patterns
-  - ".{gitattributes,nvmrc,prettierrc,stylelintrc,yamllint}"
-  - "eslint.config.mjs"
+  - ".{eslintrc.yml,eslintignore,gitattributes,nvmrc,prettierrc,stylelintrc,yamllint}"
   - ".browserslistrc"
   - ".stylelintrc"
   - "{,ee/,jh/}{app,bin,config,db,elastic,generator_templates,gems,haml_lint,lib,locale,public,scripts,sidekiq_cluster,storybook,symbol,vendor}/**/*"
@@ -541,8 +536,7 @@
 
 # .code-patterns + .qa-patterns
 .code-qa-patterns: &code-qa-patterns
-  - ".{gitattributes,nvmrc,prettierrc,stylelintrc,yamllint}"
-  - "eslint.config.mjs"
+  - ".{eslintrc.yml,eslintignore,gitattributes,nvmrc,prettierrc,stylelintrc,yamllint}"
   - ".browserslistrc"
   - ".stylelintrc"
   - "{,ee/,jh/}{app,bin,config,db,elastic,generator_templates,gems,haml_lint,lib,locale,public,scripts,sidekiq_cluster,storybook,symbol,vendor}/**/*"
@@ -572,8 +566,7 @@
 
 # .code-patterns + .backstage-patterns + .qa-patterns
 .code-backstage-qa-patterns: &code-backstage-qa-patterns
-  - ".{gitattributes,nvmrc,prettierrc,stylelintrc,yamllint}"
-  - "eslint.config.mjs"
+  - ".{eslintrc.yml,eslintignore,gitattributes,nvmrc,prettierrc,stylelintrc,yamllint}"
   - ".browserslistrc"
   - ".stylelintrc"
   - "{,ee/,jh/}{app,bin,config,db,elastic,generator_templates,gems,haml_lint,lib,locale,public,scripts,sidekiq_cluster,storybook,symbol,vendor}/**/*"
@@ -621,8 +614,7 @@
   - ".stylelintrc"
   - "Dockerfile.assets"
   - "vendor/assets/**/*"
-  - ".{gitattributes,nvmrc,prettierrc,stylelintrc,yamllint}"
-  - "eslint.config.mjs"
+  - ".{eslintrc.yml,eslintignore,gitattributes,nvmrc,prettierrc,stylelintrc,yamllint}"
   - "*_VERSION"
   - "{,jh/}Gemfile{,.lock}"
   - "{,jh/}Gemfile.next{,.lock}"
@@ -665,7 +657,7 @@
   - "lib/gitlab/ci/templates/**/*.gitlab-ci.yml"
 
 .static-analysis-patterns: &static-analysis-patterns
-  - ".{codeclimate,haml-lint,haml-lint_todo}.yml"
+  - ".{codeclimate,eslintrc,haml-lint,haml-lint_todo}.yml"
 
 .rubocop-patterns: &rubocop-patterns
   - ".{rubocop,rubocop_todo}.yml"
@@ -1482,7 +1474,7 @@
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
     - <<: *if-merge-request
-      when: never
+      changes: *code-backstage-patterns
     - <<: *if-default-branch-refs
       changes: *code-backstage-patterns
 
@@ -1709,26 +1701,16 @@
         MR_CODE_PATTERNS: "true"
 
 .qa:e2e-test-schedule-variables: &qa-e2e-test-schedule-variables
-  CREATE_TEST_FAILURE_ISSUES: "true"
-  PROCESS_TEST_RESULTS: "true"
-  QA_SAVE_TEST_METRICS: "true"
-
-.qa:rules:e2e-schedule-nightly:
-  rules:
-    - <<: *if-default-branch-schedule-nightly
-      variables:
-        <<: *qa-e2e-test-schedule-variables
-        KNAPSACK_GENERATE_REPORT: "true"
-        QA_RUN_IN_PARALLEL: "false"
-        COVERBAND_ENABLED: "false"
+  variables:
+    CREATE_TEST_FAILURE_ISSUES: "true"
+    PROCESS_TEST_RESULTS: "true"
+    KNAPSACK_GENERATE_REPORT: "true"
+    QA_SAVE_TEST_METRICS: "true"
+    QA_RUN_IN_PARALLEL: "false" # disable single job parallelization due to incompatibility with knapsack and coverband
 
 .qa:rules:e2e-schedule-blocking:
   rules:
-    - !reference [".qa:rules:e2e-schedule-nightly", rules]
-    - <<: *if-dot-com-gitlab-org-schedule
-      variables:
-        <<: *qa-e2e-test-schedule-variables
-        KNAPSACK_GENERATE_REPORT: "false"
+    - <<: [*if-dot-com-gitlab-org-schedule, *qa-e2e-test-schedule-variables]
 
 .qa:rules:code-suggestions-eval-base:
   rules:
@@ -1840,10 +1822,11 @@
       changes: *gdk-component-patterns
     - <<: *if-dot-com-gitlab-org-schedule
       variables:
-        <<: *qa-e2e-test-schedule-variables
+        CREATE_TEST_FAILURE_ISSUES: "true"
+        PROCESS_TEST_RESULTS: "true"
         KNAPSACK_GENERATE_REPORT: "true"
+        QA_SAVE_TEST_METRICS: "true"
         COVERBAND_ENABLED: "true"
-        QA_RUN_IN_PARALLEL: "false"
 
 .qa:rules:e2e:test-on-cng:
   rules:
@@ -1858,11 +1841,19 @@
     - !reference [".qa:rules:e2e-blocking-base-before", rules]
     - !reference [".prevent-tier-2-and-below", rules]
     - !reference [".qa:rules:e2e-blocking-base-after", rules]
-    - !reference [".qa:rules:e2e-schedule-nightly", rules]
+    - <<: *if-default-branch-schedule-nightly
+      variables:
+        CREATE_TEST_FAILURE_ISSUES: "true"
+        PROCESS_TEST_RESULTS: "true"
+        KNAPSACK_GENERATE_REPORT: "true"
+        QA_SAVE_TEST_METRICS: "true"
+        QA_RUN_IN_PARALLEL: "false" # disable single job parallelization due to incompatibility with knapsack
     - <<: *if-dot-com-gitlab-org-schedule
       variables:
-        <<: *qa-e2e-test-schedule-variables
+        CREATE_TEST_FAILURE_ISSUES: "true"
+        PROCESS_TEST_RESULTS: "true"
         KNAPSACK_GENERATE_REPORT: "false"
+        QA_SAVE_TEST_METRICS: "true"
         QA_RUN_IN_PARALLEL: "true"
 
 .qa:rules:test-on-omnibus-nightly:
@@ -1873,9 +1864,10 @@
     - <<: *if-default-branch-schedule-nightly
       allow_failure: true
       variables:
-        <<: *qa-e2e-test-schedule-variables
         KNAPSACK_GENERATE_REPORT: "true"
-        QA_RUN_IN_PARALLEL: "false"
+        PROCESS_TEST_RESULTS: "true"
+        CREATE_TEST_FAILURE_ISSUES: "true"
+        QA_SAVE_TEST_METRICS: "true"
 
 .qa:rules:fulfillment-e2e-quarantine-report:
   rules:
@@ -1975,37 +1967,11 @@
     - <<: *if-merge-request
       changes: *decomposed-db-models-patterns
 
-.rails:rules:single-db-sec-connection:
-  rules:
-    - <<: *if-default-branch-schedule-nightly
-    - <<: *if-merge-request-labels-run-single-db
-    - <<: *if-merge-request-labels-sec-decomposition
-    - <<: *if-merge-request-labels-pipeline-expedite
-      when: never
-    - if: '$ENABLE_RSPEC_SINGLE_DB_SEC_CONNECTION == "true"'
-    - <<: *if-merge-request-not-approved
-      when: never
-
-.rails:rules:single-db-sec-connection-ee:
-  rules:
-    - <<: *if-not-ee
-      when: never
-    - !reference [".rails:rules:single-db-sec-connection", "rules"]
-
-.rails:rules:db:check-migrations-single-db-sec-connection:
-  rules:
-    - <<: *if-merge-request-labels-run-single-db
-    - <<: *if-merge-request-labels-sec-decomposition
-    - <<: *if-merge-request-labels-pipeline-expedite
-      when: never
-
 .rails:rules:db:migrate:multi-version-upgrade:
   rules:
     - if: '$DISABLE_DB_MULTI_VERSION_UPGRADE =~ /true|yes|1/i'
       when: never
     - <<: *if-merge-request-targeting-stable-branch
-      when: never
-    - <<: *if-default-refs
       when: never
     - !reference [".rails:rules:ee-and-foss-migration", rules]
 
@@ -2694,6 +2660,8 @@
       when: never
     - if: '$DEPENDENCY_SCANNING_DISABLED || $GITLAB_FEATURES !~ /\bdependency_scanning\b/ || $DS_EXCLUDED_ANALYZERS =~ /gemnasium([^-]|$)/'
       when: never
+    # Run Dependency Scanning on master until https://gitlab.com/gitlab-org/gitlab/-/issues/361657 is resolved
+    - <<: *if-default-branch-refs
     - <<: *if-default-refs
       changes: *dependency-patterns
 
@@ -2703,6 +2671,8 @@
       when: never
     - if: '$DEPENDENCY_SCANNING_DISABLED || $GITLAB_FEATURES !~ /\bdependency_scanning\b/ || $DS_EXCLUDED_ANALYZERS =~ /gemnasium-python/'
       when: never
+    # Run Dependency Scanning on master until https://gitlab.com/gitlab-org/gitlab/-/issues/361657 is resolved
+    - <<: *if-default-branch-refs
     - <<: *if-default-refs
       changes: *python-patterns
 
@@ -3044,6 +3014,8 @@
       changes:
         - ".gitlab/ci/test-metadata.gitlab-ci.yml"
         - "scripts/rspec_helpers.sh"
+      when: manual
+      allow_failure: true
     - <<: *if-merge-request-not-approved
       when: never
     - <<: *if-merge-request
