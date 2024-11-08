@@ -41,7 +41,7 @@ RSpec.shared_examples 'POST request permissions for admin mode' do
 end
 
 RSpec.shared_examples 'when user' do
-  let_it_be(:current_user) { create(:user) }
+  let_it_be(:current_user) { create(:user, organizations: [current_organization]) }
 
   include_examples 'makes request' do
     let(:status) { failed_status_code }
@@ -55,7 +55,7 @@ RSpec.shared_examples 'when user' do
 end
 
 RSpec.shared_examples 'when admin' do
-  let_it_be(:current_user) { create(:admin) }
+  let_it_be(:current_user) { create(:admin, organizations: [current_organization]) }
 
   it_behaves_like 'makes request' do
     let(:status) { success_status_code }

@@ -2,8 +2,8 @@
 
 require 'spec_helper'
 
-RSpec.describe 'Group', feature_category: :groups_and_projects do
-  let_it_be(:user) { create(:user) }
+RSpec.describe 'Group', :with_current_organization, feature_category: :groups_and_projects do
+  let_it_be(:user) { create(:user, organizations: [current_organization]) }
 
   before do
     sign_in(user)
