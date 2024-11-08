@@ -3,6 +3,8 @@
 module Gitlab
   module Current
     class Organization
+      include Gitlab::InternalEventsTracking
+
       attr_reader :params, :user
 
       def initialize(params: {}, user: nil)
@@ -11,7 +13,7 @@ module Gitlab
       end
 
       def organization
-        from_params || from_user || ::Organizations::Organization.default_organization
+        from_params || from_user || fallback_organization
       end
 
       def from_params
@@ -40,6 +42,17 @@ module Gitlab
         return if path.blank?
 
         ::Organizations::Organization.find_by_path(path)
+      end
+
+      def fallback_organization
+        track_internal_event(
+          'fallback_current_organization_to_default',
+          additional_properties: {
+            label: Gitlab::ApplicationContext.current_context_attribute(:caller_id)
+          }
+        )
+
+        ::Organizations::Organization.default_organization
       end
     end
   end

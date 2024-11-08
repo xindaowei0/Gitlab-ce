@@ -7,7 +7,6 @@ RSpec.describe Gitlab::Current::Organization, feature_category: :cell do
   let_it_be(:organization) { create(:organization, name: 'Current Organization') }
   let_it_be(:default_organization) { create(:organization, :default) }
   let_it_be(:group) { create(:group, organization: organization) }
-  let_it_be(:user) { create(:user) }
 
   let(:group_path) { group.full_path }
   let(:controller) { 'some_controller' }
@@ -19,18 +18,23 @@ RSpec.describe Gitlab::Current::Organization, feature_category: :cell do
     }
   end
 
-  before do
-    default_organization.users.delete_all
-    default_organization.reload
+  shared_examples 'operation that derives organization from user' do
+    let_it_be(:user) do
+      create(:user, organization_users: [create(:organization_user, organization: organization)])
+    end
 
-    organization.users << user
+    subject(:current_organization) { described_class.new(params: params, user: user).organization }
+
+    it 'returns that organization' do
+      expect(current_organization).to eq(organization)
+    end
   end
 
   describe '.organization' do
-    subject(:current_organization) { described_class.new(params: params, user: user).organization }
-
     context 'when params result in an organization' do
       let(:params) { super().merge(namespace_id: group_path) }
+
+      subject(:current_organization) { described_class.new(params: params).organization }
 
       it 'returns that organization' do
         expect(current_organization).to eq(organization)
@@ -38,17 +42,34 @@ RSpec.describe Gitlab::Current::Organization, feature_category: :cell do
     end
 
     context 'when only current user result in an organization' do
-      it 'returns that organization' do
-        expect(current_organization).to eq(organization)
-      end
+      it_behaves_like 'operation that derives organization from user'
     end
 
     context 'when no organization can be derived' do
-      subject(:current_organization) { described_class.new(params: params, user: nil).organization }
+      let(:event) { 'fallback_current_organization_to_default' }
+      let(:category) { described_class.name }
+      let(:additional_properties) { { label: controller } }
+
+      subject(:current_organization) { described_class.new(params: params).organization }
+
+      before do
+        allow(Gitlab::ApplicationContext).to receive(:current_context_attribute).with(:caller_id).and_return(controller)
+      end
 
       it 'falls back to default organization' do
         expect(current_organization).to eq(default_organization)
       end
+
+      it 'generates internal tracking event with expected properties' do
+        expect(Gitlab::InternalEvents)
+          .to receive(:track_event)
+          .with(event, { category: category, additional_properties: additional_properties })
+          .and_call_original
+
+        current_organization
+      end
+
+      it_behaves_like 'internal event tracking'
     end
   end
 
@@ -131,12 +152,6 @@ RSpec.describe Gitlab::Current::Organization, feature_category: :cell do
   end
 
   describe '.from_user' do
-    let_it_be(:user) { create(:user) }
-
-    subject(:current_organization) { described_class.new(user: user).from_user }
-
-    it 'returns the organization the user is member of' do
-      expect(current_organization).to eq(organization)
-    end
+    it_behaves_like 'operation that derives organization from user'
   end
 end
