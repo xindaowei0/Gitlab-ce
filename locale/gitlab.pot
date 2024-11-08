@@ -3846,7 +3846,13 @@ msgstr ""
 msgid "AdminSelfHostedModels|Add a new AI model that can be used for GitLab Duo features."
 msgstr ""
 
+msgid "AdminSelfHostedModels|Add and manage models that can be used for GitLab AI features."
+msgstr ""
+
 msgid "AdminSelfHostedModels|Add self-hosted model"
+msgstr ""
+
+msgid "AdminSelfHostedModels|Add self-hosted models"
 msgstr ""
 
 msgid "AdminSelfHostedModels|An error occurred while deleting your self-hosted model. Please try again."
@@ -3879,6 +3885,9 @@ msgstr ""
 msgid "AdminSelfHostedModels|Endpoint"
 msgstr ""
 
+msgid "AdminSelfHostedModels|Get started with Self‑hosted models"
+msgstr ""
+
 msgid "AdminSelfHostedModels|Get started with self-hosted models"
 msgstr ""
 
@@ -3886,6 +3895,9 @@ msgid "AdminSelfHostedModels|If necessary, provide the model identifier in the f
 msgstr ""
 
 msgid "AdminSelfHostedModels|If required, provide the API token that grants access to your self-hosted model deployment."
+msgstr ""
+
+msgid "AdminSelfHostedModels|Manage AI models that can be used for GitLab AI features."
 msgstr ""
 
 msgid "AdminSelfHostedModels|Manage GitLab Duo by configuring and assigning self-hosted models to AI-powered features."
@@ -5067,7 +5079,7 @@ msgstr ""
 msgid "AiImpactAnalytics|%{codeSuggestionsAcceptedCount} out of %{codeSuggestionsShownCount} code suggestions were accepted in the last 30 days. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
-msgid "AiImpactAnalytics|%{duoChatContributorsCount} out of %{duoAssignedUsersCount} GitLab Duo users interacted with Duo Chat in the last 30 days. %{linkStart}Learn more%{linkEnd}."
+msgid "AiImpactAnalytics|%{duoChatContributorsCount} out of %{duoProAssignedUsersCount} GitLab Duo users interacted with Duo Chat in the last 30 days. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
 msgid "AiImpactAnalytics|Code Suggestions acceptance usage"
@@ -6175,7 +6187,7 @@ msgstr ""
 msgid "An error occurred while trying to follow this user, please try again."
 msgstr ""
 
-msgid "An error occurred while trying to render the rich text editor. Please try again."
+msgid "An error occurred while trying to render the content editor. Please try again."
 msgstr ""
 
 msgid "An error occurred while trying to run a new pipeline for this merge request."
@@ -11689,9 +11701,6 @@ msgstr ""
 msgid "CiCatalog|Partner"
 msgstr ""
 
-msgid "CiCatalog|Private - This component project can only be viewed by project members."
-msgstr ""
-
 msgid "CiCatalog|Publish the CI/CD components in this project to the CI/CD Catalog"
 msgstr ""
 
@@ -11738,9 +11747,6 @@ msgid "CiCatalog|There was an error fetching CI/CD Catalog projects."
 msgstr ""
 
 msgid "CiCatalog|There was an error fetching the CI/CD Catalog project count."
-msgstr ""
-
-msgid "CiCatalog|This component project can only be viewed by project members."
 msgstr ""
 
 msgid "CiCatalog|This project is no longer a CI/CD Catalog project."
@@ -14152,9 +14158,6 @@ msgstr ""
 msgid "ComplianceFrameworks|Action"
 msgstr ""
 
-msgid "ComplianceFrameworks|Add a new control"
-msgstr ""
-
 msgid "ComplianceFrameworks|Add framework"
 msgstr ""
 
@@ -14168,9 +14171,6 @@ msgid "ComplianceFrameworks|Basic information"
 msgstr ""
 
 msgid "ComplianceFrameworks|Cancel"
-msgstr ""
-
-msgid "ComplianceFrameworks|Choose a standard control"
 msgstr ""
 
 msgid "ComplianceFrameworks|Compliance framework created"
@@ -14194,22 +14194,7 @@ msgstr ""
 msgid "ComplianceFrameworks|Configuration not found"
 msgstr ""
 
-msgid "ComplianceFrameworks|Configure requirements set forth by laws, regulations, and industry standards."
-msgstr ""
-
-msgid "ComplianceFrameworks|Controls"
-msgstr ""
-
-msgid "ComplianceFrameworks|Controls are pre-defined rules that are configured for GitLab resources."
-msgstr ""
-
 msgid "ComplianceFrameworks|Create framework"
-msgstr ""
-
-msgid "ComplianceFrameworks|Create new requirement"
-msgstr ""
-
-msgid "ComplianceFrameworks|Create requirement"
 msgstr ""
 
 msgid "ComplianceFrameworks|Default framework will be applied automatically to any new project created in the group or sub group."
@@ -14231,9 +14216,6 @@ msgid "ComplianceFrameworks|Edit compliance framework"
 msgstr ""
 
 msgid "ComplianceFrameworks|Edit compliance framework: %{frameworkName}"
-msgstr ""
-
-msgid "ComplianceFrameworks|Edit requirement"
 msgstr ""
 
 msgid "ComplianceFrameworks|Error fetching compliance frameworks data. Please refresh the page or try a different framework"
@@ -14266,9 +14248,6 @@ msgstr ""
 msgid "ComplianceFrameworks|New framework"
 msgstr ""
 
-msgid "ComplianceFrameworks|New requirement"
-msgstr ""
-
 msgid "ComplianceFrameworks|No framework"
 msgstr ""
 
@@ -14293,19 +14272,10 @@ msgstr ""
 msgid "ComplianceFrameworks|Projects"
 msgstr ""
 
-msgid "ComplianceFrameworks|Remove control"
-msgstr ""
-
 msgid "ComplianceFrameworks|Required"
 msgstr ""
 
 msgid "ComplianceFrameworks|Required format: %{codeStart}path/file.y[a]ml@group-name/project-name%{codeEnd}. %{linkStart}See some examples%{linkEnd}."
-msgstr ""
-
-msgid "ComplianceFrameworks|Requirement name"
-msgstr ""
-
-msgid "ComplianceFrameworks|Requirements"
 msgstr ""
 
 msgid "ComplianceFrameworks|Requires Ultimate subscription"
@@ -14524,15 +14494,6 @@ msgstr ""
 msgid "ComplianceStandardsAdherence|Checks"
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|DAST scan"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|DAST scanner is configured in the pipeline configuration for the default branch."
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|DAST scanner is not configured in the pipeline configuration for the default branch."
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|Date since last status change"
 msgstr ""
 
@@ -14543,9 +14504,6 @@ msgid "ComplianceStandardsAdherence|Filter by"
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Group by"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Have DAST scanner configured in pipeline configuration"
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Have SAST scanner configured in pipeline configuration"
@@ -14615,9 +14573,6 @@ msgid "ComplianceStandardsAdherence|Requirement"
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|SAST scan"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|SAST scanner is configured in the pipeline configuration for the default branch."
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|SAST scanner is not configured in the pipeline configuration for the default branch."
@@ -16966,9 +16921,6 @@ msgstr ""
 msgid "Custom role"
 msgstr ""
 
-msgid "Custom tags in Datadog. Specify one tag per line in the format `key:value\\nkey2:value2`."
-msgstr ""
-
 msgid "Customer experience improvement and third-party offers"
 msgstr ""
 
@@ -17951,13 +17903,13 @@ msgstr ""
 msgid "DatadogIntegration|%{link_start}API key%{link_end} used for authentication with Datadog."
 msgstr ""
 
+msgid "DatadogIntegration|(Advanced) The full URL for your Datadog site."
+msgstr ""
+
 msgid "DatadogIntegration|API URL"
 msgstr ""
 
 msgid "DatadogIntegration|Custom tags in Datadog. Enter one tag per line in the %{codeOpen}key:value%{codeClose} format. %{linkOpen}How do I use tags?%{linkClose}"
-msgstr ""
-
-msgid "DatadogIntegration|Datadog site to send data to. To send data to the EU site, use %{codeOpen}datadoghq.eu%{codeClose}."
 msgstr ""
 
 msgid "DatadogIntegration|Environment"
@@ -17966,19 +17918,19 @@ msgstr ""
 msgid "DatadogIntegration|For self-managed deployments, set the %{codeOpen}env%{codeClose} tag for all the data sent to Datadog. %{linkOpen}How do I use tags?%{linkClose}"
 msgstr ""
 
-msgid "DatadogIntegration|Full URL of your Datadog site."
-msgstr ""
-
-msgid "DatadogIntegration|GitLab instance to tag all data from in Datadog. Can be used when managing several self-managed deployments."
-msgstr ""
-
 msgid "DatadogIntegration|Send CI/CD pipeline information to Datadog to monitor for job failures and troubleshoot performance issues."
 msgstr ""
 
 msgid "DatadogIntegration|Service"
 msgstr ""
 
+msgid "DatadogIntegration|Tag all data from this GitLab instance in Datadog. Useful when managing several self-managed deployments."
+msgstr ""
+
 msgid "DatadogIntegration|Tags"
+msgstr ""
+
+msgid "DatadogIntegration|The Datadog site to send data to. To send data to the EU site, use %{codeOpen}datadoghq.eu%{codeClose}."
 msgstr ""
 
 msgid "DatadogIntegration|Trace your GitLab pipelines with Datadog."
@@ -20258,12 +20210,6 @@ msgid "Drag to reorder prioritized labels and change their relative priority."
 msgstr ""
 
 msgid "Drag your designs here or %{linkStart}click to upload%{linkEnd}."
-msgstr ""
-
-msgid "Drone CI URL (for example, `http://drone.example.com`)."
-msgstr ""
-
-msgid "Drone CI token."
 msgstr ""
 
 msgid "Drop or %{linkStart}upload%{linkEnd} an avatar."
@@ -22647,11 +22593,6 @@ msgstr ""
 msgid "Exceptions"
 msgstr ""
 
-msgid "Excluding %d project with no DORA metrics."
-msgid_plural "Excluding %d projects with no DORA metrics."
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "Excluding 1 project with no DORA metrics"
 msgid_plural "Excluding %d projects with no DORA metrics"
 msgstr[0] ""
@@ -23872,9 +23813,6 @@ msgid "For more information, see the developer console. Try to reload the page o
 msgstr ""
 
 msgid "For more information, see the file hooks documentation."
-msgstr ""
-
-msgid "For self-managed deployments, `env` tag for all the data sent to Datadog."
 msgstr ""
 
 msgid "For the GitLab Team to keep your subscription data up to date, this is a reminder to report your license usage on a monthly basis, or at the cadence set in your agreement with GitLab. This allows us to simplify the billing process for overages and renewals. To report your usage data, export your license usage file and email it to %{renewal_service_email}. If you need an updated license, GitLab will send the license to the email address registered in the %{customers_dot}, and you can upload this license to your instance."
@@ -28458,9 +28396,6 @@ msgstr ""
 msgid "ImportProjects|Imported files will be kept. You can import this repository again later."
 msgstr ""
 
-msgid "ImportProjects|Importing a project into a personal namespace results in all contributions being mapped to the same bot user. To map contributions to real users, import projects into a group instead."
-msgstr ""
-
 msgid "ImportProjects|Importing the project failed"
 msgstr ""
 
@@ -32888,9 +32823,6 @@ msgstr ""
 msgid "Manage rules"
 msgstr ""
 
-msgid "Manage secret detection behavior for all projects in your GitLab instance"
-msgstr ""
-
 msgid "Manage two-factor authentication"
 msgstr ""
 
@@ -34942,7 +34874,7 @@ msgstr ""
 msgid "MlModelRegistry|Create model version"
 msgstr ""
 
-msgid "MlModelRegistry|Create new model"
+msgid "MlModelRegistry|Create model, version & import artifacts"
 msgstr ""
 
 msgid "MlModelRegistry|Create new version"
@@ -34952,9 +34884,6 @@ msgid "MlModelRegistry|Create using MLflow"
 msgstr ""
 
 msgid "MlModelRegistry|Create your machine learning using GitLab directly or using the MLflow client"
-msgstr ""
-
-msgid "MlModelRegistry|Create/Import"
 msgstr ""
 
 msgid "MlModelRegistry|Creating a model"
@@ -34990,9 +34919,6 @@ msgstr ""
 msgid "MlModelRegistry|Drop to start upload"
 msgstr ""
 
-msgid "MlModelRegistry|Edit"
-msgstr ""
-
 msgid "MlModelRegistry|Edit model"
 msgstr ""
 
@@ -35008,13 +34934,22 @@ msgstr ""
 msgid "MlModelRegistry|Enter a model version description"
 msgstr ""
 
+msgid "MlModelRegistry|Enter a semantic version"
+msgstr ""
+
 msgid "MlModelRegistry|Enter a semantic version."
 msgstr ""
 
 msgid "MlModelRegistry|Enter a subfolder name to organize your artifacts."
 msgstr ""
 
+msgid "MlModelRegistry|Enter a version description"
+msgstr ""
+
 msgid "MlModelRegistry|Enter some description"
+msgstr ""
+
+msgid "MlModelRegistry|Example: 1.0.0"
 msgstr ""
 
 msgid "MlModelRegistry|Example: my-model"
@@ -35042,9 +34977,6 @@ msgid "MlModelRegistry|For example 1.0.0"
 msgstr ""
 
 msgid "MlModelRegistry|ID"
-msgstr ""
-
-msgid "MlModelRegistry|Import model using MLflow"
 msgstr ""
 
 msgid "MlModelRegistry|Import your machine learning models"
@@ -35083,6 +35015,9 @@ msgstr ""
 msgid "MlModelRegistry|Model deleted successfully"
 msgstr ""
 
+msgid "MlModelRegistry|Model has been created but version or artifacts could not be uploaded. Try creating model version."
+msgstr ""
+
 msgid "MlModelRegistry|Model name"
 msgstr ""
 
@@ -35101,7 +35036,13 @@ msgstr ""
 msgid "MlModelRegistry|Must be a semantic version."
 msgstr ""
 
+msgid "MlModelRegistry|Must be a semantic version. Example: 1.0.0"
+msgstr ""
+
 msgid "MlModelRegistry|Must be a semantic version. Latest version is %{latestVersion}"
+msgstr ""
+
+msgid "MlModelRegistry|Must be a semantic version. Leave blank to skip version creation."
 msgstr ""
 
 msgid "MlModelRegistry|Must be unique. May not contain spaces."
@@ -35192,6 +35133,12 @@ msgid "MlModelRegistry|Version card"
 msgstr ""
 
 msgid "MlModelRegistry|Version created %{timeAgo} by %{author}"
+msgstr ""
+
+msgid "MlModelRegistry|Version description"
+msgstr ""
+
+msgid "MlModelRegistry|Version is a valid semantic version."
 msgstr ""
 
 msgid "MlModelRegistry|Version is not a valid semantic version."
@@ -36113,6 +36060,9 @@ msgid "New public deploy key"
 msgstr ""
 
 msgid "New related %{issueType}"
+msgstr ""
+
+msgid "New related Epic"
 msgstr ""
 
 msgid "New release"
@@ -39394,9 +39344,6 @@ msgstr ""
 msgid "PackageRegistry|This NuGet package has no dependencies."
 msgstr ""
 
-msgid "PackageRegistry|This package version has been deprecated."
-msgstr ""
-
 msgid "PackageRegistry|To widen your search, change or remove the filters above."
 msgstr ""
 
@@ -39449,9 +39396,6 @@ msgid "PackageRegistry|You may also need to setup authentication using an auth t
 msgstr ""
 
 msgid "PackageRegistry|You will need a %{linkStart}personal access token%{linkEnd}."
-msgstr ""
-
-msgid "PackageRegistry|deprecated"
 msgstr ""
 
 msgid "PackageRegistry|npm"
@@ -41324,6 +41268,9 @@ msgid "Please review the updated escalation policies for %{project}. It is recom
 msgstr ""
 
 msgid "Please select a Jira project"
+msgstr ""
+
+msgid "Please select a project."
 msgstr ""
 
 msgid "Please select a valid target branch"
@@ -48424,9 +48371,6 @@ msgstr ""
 msgid "ScanResultPolicy|Attributes are automatically applied by the scanners"
 msgstr ""
 
-msgid "ScanResultPolicy|Automatically make approval rules optional when scan artifacts are missing from the target branch and a scan is required by a scan execution policy. This option only works with an existing scan execution policy that has matching scanners."
-msgstr ""
-
 msgid "ScanResultPolicy|Block the merge request until all criteria are met"
 msgstr ""
 
@@ -48440,9 +48384,6 @@ msgid "ScanResultPolicy|Customized CI Variables"
 msgstr ""
 
 msgid "ScanResultPolicy|Don't show me this again"
-msgstr ""
-
-msgid "ScanResultPolicy|Edge case settings"
 msgstr ""
 
 msgid "ScanResultPolicy|Except"
@@ -48463,10 +48404,7 @@ msgstr ""
 msgid "ScanResultPolicy|Failure cases:"
 msgstr ""
 
-msgid "ScanResultPolicy|Fallback behavior"
-msgstr ""
-
-msgid "ScanResultPolicy|Fallback behavior and edge case settings"
+msgid "ScanResultPolicy|Fallback behavior in case of policy failure"
 msgstr ""
 
 msgid "ScanResultPolicy|False positive"
@@ -48497,9 +48435,6 @@ msgid "ScanResultPolicy|License is:"
 msgstr ""
 
 msgid "ScanResultPolicy|License scanning allows only one criteria: Status"
-msgstr ""
-
-msgid "ScanResultPolicy|Make approval rules optional using scan execution policies"
 msgstr ""
 
 msgid "ScanResultPolicy|Matching"
@@ -48541,7 +48476,7 @@ msgstr ""
 msgid "ScanResultPolicy|Prevent %{linkStart}group branch%{linkEnd} modification %{exceptSelection}"
 msgstr ""
 
-msgid "ScanResultPolicy|Prevent %{linkStart}group branch%{linkEnd} modification %{exceptSelection} %{groupSelection}"
+msgid "ScanResultPolicy|Prevent %{linkStart}group branch%{linkEnd} modification %{exceptSelection} matching the full paths: %{groupSelection}"
 msgstr ""
 
 msgid "ScanResultPolicy|Prevent approval by commit author"
@@ -49272,6 +49207,9 @@ msgstr ""
 msgid "SecurityConfiguration|Breach and Attack Simulation (BAS)"
 msgstr ""
 
+msgid "SecurityConfiguration|Breach and Attack Simulation is an incubating feature extending existing security testing by simulating adversary activity."
+msgstr ""
+
 msgid "SecurityConfiguration|Configuration guide"
 msgstr ""
 
@@ -49305,6 +49243,9 @@ msgstr ""
 msgid "SecurityConfiguration|Enable Auto DevOps"
 msgstr ""
 
+msgid "SecurityConfiguration|Enable incubating Breach and Attack Simulation focused features such as callback attacks in your DAST scans."
+msgstr ""
+
 msgid "SecurityConfiguration|Enable security training to help your developers learn how to fix vulnerabilities. Developers can view security training from selected educational providers, relevant to the detected vulnerability. Please note that security training is not accessible in an environment that is offline."
 msgstr ""
 
@@ -49315,6 +49256,9 @@ msgid "SecurityConfiguration|High-level vulnerability statistics across projects
 msgstr ""
 
 msgid "SecurityConfiguration|Immediately begin risk analysis and remediation with application security features. Start with SAST and Secret Detection, available to all plans. Upgrade to Ultimate to get all features, including:"
+msgstr ""
+
+msgid "SecurityConfiguration|Incubating feature"
 msgstr ""
 
 msgid "SecurityConfiguration|Learn more about vulnerability training"
@@ -49341,6 +49285,9 @@ msgstr ""
 msgid "SecurityConfiguration|Once you've enabled a scan for the default branch, any subsequent feature branch you create will include the scan. An enabled scanner will not be reflected as such until the pipeline has been successfully executed and it has generated valid artifacts."
 msgstr ""
 
+msgid "SecurityConfiguration|Out-of-Band Application Security Testing (OAST)"
+msgstr ""
+
 msgid "SecurityConfiguration|Quickly enable all continuous testing and compliance tools by enabling %{linkStart}Auto DevOps%{linkEnd}"
 msgstr ""
 
@@ -49360,6 +49307,9 @@ msgid "SecurityConfiguration|Security testing"
 msgstr ""
 
 msgid "SecurityConfiguration|Security training"
+msgstr ""
+
+msgid "SecurityConfiguration|Simulate breach and attack scenarios against your running application by attempting to detect and exploit known vulnerabilities."
 msgstr ""
 
 msgid "SecurityConfiguration|Something went wrong. Please refresh the page, or try again later."
@@ -49785,9 +49735,6 @@ msgstr ""
 msgid "SecurityOrchestration|Edit merge request approval policy"
 msgstr ""
 
-msgid "SecurityOrchestration|Edit pipeline execution policy"
-msgstr ""
-
 msgid "SecurityOrchestration|Edit policy"
 msgstr ""
 
@@ -49816,6 +49763,9 @@ msgid "SecurityOrchestration|Enforce the following pipeline execution policy:"
 msgstr ""
 
 msgid "SecurityOrchestration|Every time a pipeline runs for %{branches}%{branchExceptionsString}"
+msgstr ""
+
+msgid "SecurityOrchestration|Ex: top_level_group"
 msgstr ""
 
 msgid "SecurityOrchestration|Exception branches"
@@ -49869,9 +49819,6 @@ msgstr ""
 msgid "SecurityOrchestration|For large groups, there may be a significant delay in applying policy changes to pre-existing merge requests. Policy changes typically apply almost immediately for newly created merge requests."
 msgstr ""
 
-msgid "SecurityOrchestration|Group with id: %{id}"
-msgstr ""
-
 msgid "SecurityOrchestration|Groups"
 msgstr ""
 
@@ -49885,9 +49832,6 @@ msgid "SecurityOrchestration|How do I link a group to the policy?"
 msgstr ""
 
 msgid "SecurityOrchestration|If %{scanners} of the default branch finds %{severity_level} vulnerabilities are no longer detected."
-msgstr ""
-
-msgid "SecurityOrchestration|If any of the following occur:"
 msgstr ""
 
 msgid "SecurityOrchestration|If any scanner finds a newly detected critical vulnerability in an open merge request targeting the main branch, then require two approvals from any two members of the application security team."
@@ -50066,9 +50010,6 @@ msgstr ""
 msgid "SecurityOrchestration|Policy exceeds the maximum of %{limit} actions"
 msgstr ""
 
-msgid "SecurityOrchestration|Policy exceeds the maximum of %{limit} approver actions"
-msgstr ""
-
 msgid "SecurityOrchestration|Policy has reached the maximum of %{actionsCount} %{actions}"
 msgstr ""
 
@@ -50084,7 +50025,7 @@ msgstr ""
 msgid "SecurityOrchestration|Policy type"
 msgstr ""
 
-msgid "SecurityOrchestration|Require %{approvals} %{plural} from %{approvers}"
+msgid "SecurityOrchestration|Require %{approvals} %{plural} from %{approvers} if any of the following occur:"
 msgstr ""
 
 msgid "SecurityOrchestration|Require Approvers"
@@ -50216,9 +50157,6 @@ msgstr ""
 msgid "SecurityOrchestration|Show only linked security policy projects"
 msgstr ""
 
-msgid "SecurityOrchestration|Something went wrong, unable to fetch groups"
-msgstr ""
-
 msgid "SecurityOrchestration|Something went wrong, unable to fetch policies"
 msgstr ""
 
@@ -50229,6 +50167,12 @@ msgid "SecurityOrchestration|Source"
 msgstr ""
 
 msgid "SecurityOrchestration|Status"
+msgstr ""
+
+msgid "SecurityOrchestration|Step 1: Choose a policy type"
+msgstr ""
+
+msgid "SecurityOrchestration|Step 2: Policy details"
 msgstr ""
 
 msgid "SecurityOrchestration|Summary"
@@ -51892,9 +51836,6 @@ msgstr ""
 msgid "Settings"
 msgstr ""
 
-msgid "Settings for the License Compliance feature"
-msgstr ""
-
 msgid "Settings saved successfully."
 msgstr ""
 
@@ -52077,11 +52018,6 @@ msgstr ""
 
 msgid "Show whitespace changes"
 msgstr ""
-
-msgid "Showing %d project."
-msgid_plural "Showing %d projects."
-msgstr[0] ""
-msgstr[1] ""
 
 msgid "Showing %{conflict}"
 msgstr ""
@@ -55588,9 +55524,6 @@ msgid "The source project of this merge request has been removed."
 msgstr ""
 
 msgid "The source topic and the target topic are identical."
-msgstr ""
-
-msgid "The source topic and the target topic must belong to the same organization."
 msgstr ""
 
 msgid "The source topic is not a topic."
@@ -62773,9 +62706,6 @@ msgstr ""
 msgid "WorkItem|New %{workItemType}"
 msgstr ""
 
-msgid "WorkItem|New related %{workItemType}"
-msgstr ""
-
 msgid "WorkItem|New task"
 msgstr ""
 
@@ -62788,13 +62718,7 @@ msgstr ""
 msgid "WorkItem|No child items are currently assigned. Use child items to break down work into smaller parts."
 msgstr ""
 
-msgid "WorkItem|No child items are currently open."
-msgstr ""
-
 msgid "WorkItem|No iteration"
-msgstr ""
-
-msgid "WorkItem|No linked items are currently open."
 msgstr ""
 
 msgid "WorkItem|No matches found"
@@ -62882,9 +62806,6 @@ msgid "WorkItem|Select type"
 msgstr ""
 
 msgid "WorkItem|Show all ancestors"
-msgstr ""
-
-msgid "WorkItem|Show closed items"
 msgstr ""
 
 msgid "WorkItem|Show labels"
@@ -65107,9 +65028,6 @@ msgstr ""
 msgid "ciReport|Generic Report"
 msgstr ""
 
-msgid "ciReport|GitLab Duo Vulnerability Resolution, an AI feature, can suggest a possible fix."
-msgstr ""
-
 msgid "ciReport|License Compliance"
 msgstr ""
 
@@ -65379,9 +65297,6 @@ msgstr ""
 msgid "does not match dast_site_validation.project"
 msgstr ""
 
-msgid "does not support select options."
-msgstr ""
-
 msgid "download it"
 msgstr ""
 
@@ -65460,9 +65375,6 @@ msgid "exceeds the limit of %{bytes} bytes for directory name \"%{dirname}\""
 msgstr ""
 
 msgid "exceeds the limit of %{count} links"
-msgstr ""
-
-msgid "exceeds the limit of %{count}."
 msgstr ""
 
 msgid "expired on %{timebox_due_date}"
@@ -66710,6 +66622,9 @@ msgid "severity|Medium"
 msgstr ""
 
 msgid "severity|Minor"
+msgstr ""
+
+msgid "severity|None"
 msgstr ""
 
 msgid "severity|Unknown"

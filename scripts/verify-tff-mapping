@@ -392,10 +392,10 @@ tests = [
 
   {
     explanation: 'Map EE controllers to controller and request specs',
-    changed_file: 'ee/app/controllers/gitlab_subscriptions/subscriptions_controller.rb',
+    changed_file: 'ee/app/controllers/subscriptions_controller.rb',
     expected: %w[
-      ee/spec/controllers/gitlab_subscriptions/subscriptions_controller_spec.rb
-      ee/spec/requests/gitlab_subscriptions/subscriptions_controller_spec.rb
+      ee/spec/controllers/subscriptions_controller_spec.rb
+      ee/spec/requests/subscriptions_controller_spec.rb
     ]
   },
   {
@@ -627,7 +627,6 @@ tests = [
       ee/spec/lib/gitlab/database/desired_sharding_key_spec.rb
       spec/db/docs_spec.rb
       spec/lib/gitlab/database/dictionary_spec.rb
-      ee/spec/lib/gitlab/database/inclusion_of_tables_with_gitlab_sec_schema_spec.rb
       spec/lib/gitlab/database/no_new_tables_with_gitlab_main_schema_spec.rb
       spec/lib/gitlab/database/sharding_key_spec.rb
     ]

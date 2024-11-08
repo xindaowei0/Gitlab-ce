@@ -591,6 +591,8 @@
   - 1
 - - onboarding_create_iterable_trigger
   - 1
+- - onboarding_create_iterable_triggers
+  - 1
 - - onboarding_progress_tracking
   - 1
 - - package_cleanup
@@ -760,8 +762,6 @@
 - - search_zoekt_index_marked_as_to_delete_event
   - 1
 - - search_zoekt_index_over_watermark_event
-  - 1
-- - search_zoekt_index_watermark_changed_event
   - 1
 - - search_zoekt_indexing_task
   - 1
