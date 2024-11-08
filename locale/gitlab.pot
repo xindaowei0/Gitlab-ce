@@ -59967,6 +59967,9 @@ msgstr ""
 msgid "UserMapping|Awaiting reassignment"
 msgstr ""
 
+msgid "UserMapping|Be aware that contribution and membership reassignment cannot be undone and incorrect reassignment %{linkStart}poses a security risk%{linkEnd}. Check correctness before clicking Reassign button."
+msgstr ""
+
 msgid "UserMapping|Don't reassign"
 msgstr ""
 

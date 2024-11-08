@@ -10,6 +10,9 @@ import {
   GlFilteredSearchToken,
   GlDisclosureDropdown,
   GlDisclosureDropdownItem,
+  GlAlert,
+  GlLink,
+  GlSprintf,
 } from '@gitlab/ui';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { s__, __, sprintf } from '~/locale';
@@ -32,7 +35,7 @@ import {
   PLACEHOLDER_TAB_AWAITING,
   PLACEHOLDER_TAB_REASSIGNED,
 } from '~/import_entities/import_groups/constants';
-
+import { helpPagePath } from '~/helpers/help_page_helper';
 import FilteredSearchBar from '~/vue_shared/components/filtered_search_bar/filtered_search_bar_root.vue';
 import {
   FILTERED_SEARCH_TERM,
@@ -56,6 +59,9 @@ export default {
     GlButton,
     GlDisclosureDropdown,
     GlDisclosureDropdownItem,
+    GlAlert,
+    GlLink,
+    GlSprintf,
     FilteredSearchBar,
     PlaceholdersTable,
     CsvUploadModal,
@@ -74,6 +80,9 @@ export default {
       filterParams: {},
       sort: null,
       skipResettingFilterParams: false,
+      helpUrl: helpPagePath('user/project/import/index', {
+        anchor: 'security-considerations',
+      }),
     };
   },
   computed: {
@@ -279,6 +288,19 @@ export default {
 
 <template>
   <div>
+    <gl-alert variant="warning" :dismissible="false" class="mt-3">
+      <gl-sprintf
+        :message="
+          s__(
+            'UserMapping|Be aware that contribution and membership reassignment cannot be undone and incorrect reassignment %{linkStart}poses a security risk%{linkEnd}. Check correctness before clicking Reassign button.',
+          )
+        "
+      >
+        <template #link="{ content }">
+          <gl-link :href="helpUrl" target="_blank">{{ content }}</gl-link>
+        </template>
+      </gl-sprintf>
+    </gl-alert>
     <gl-tabs
       v-model="selectedTabIndex"
       nav-class="gl-grow gl-items-center gl-mt-3"
