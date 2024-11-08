@@ -48,7 +48,7 @@ export default {
   },
   mixins: [Tracking.mixin({ category: INVITE_MEMBER_MODAL_TRACKING_CATEGORY })],
   inject: {
-    addSeatsHref: {
+    addSeatsDocsHref: {
       default: '',
     },
   },
@@ -203,7 +203,7 @@ export default {
       return this.invalidFeedbackMessage ? null : this.$options.labels.placeHolder;
     },
     shouldShowSeatOverageNotification() {
-      return this.errorReason === BLOCKED_SEAT_OVERAGES_ERROR_REASON && this.addSeatsHref;
+      return this.errorReason === BLOCKED_SEAT_OVERAGES_ERROR_REASON && this.addSeatsDocsHref;
     },
   },
   watch: {
@@ -298,9 +298,7 @@ export default {
         if (error) {
           this.errorReason = response.data.reason;
           this.showErrors(message);
-        }
-
-        if (!this.hasInvalidMembers && !this.hasUsersWithWarning) {
+        } else if (!this.hasInvalidMembers && !this.hasUsersWithWarning) {
           this.onInviteSuccess();
         }
       } catch (error) {
@@ -521,7 +519,7 @@ export default {
         class="gl-mb-4"
         dismissable
         data-testid="seat-overages-alert"
-        :primary-button-link="addSeatsHref"
+        :primary-button-link="addSeatsDocsHref"
         :primary-button-text="$options.i18n.BLOCKED_SEAT_OVERAGES_CTA"
         @dismiss="errorReason = false"
       >

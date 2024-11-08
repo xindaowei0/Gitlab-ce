@@ -399,7 +399,7 @@ describe('ImportProjectMembersModal', () => {
       };
 
       beforeEach(() => {
-        createComponent({ provide: { addSeatsHref: 'add_seats_url' } });
+        createComponent({ provide: { addSeatsDocsHref: 'add_seats_docs_url' } });
         findProjectSelect().vm.$emit('input', projectToBeImported);
       });
 

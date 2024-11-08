@@ -46,7 +46,7 @@ export default {
     }),
   ],
   inject: {
-    addSeatsHref: {
+    addSeatsDocsHref: {
       default: '',
     },
   },
@@ -147,7 +147,7 @@ export default {
       });
     },
     shouldShowSeatOverageNotification() {
-      return this.errorReason === BLOCKED_SEAT_OVERAGES_ERROR_REASON && this.addSeatsHref;
+      return this.errorReason === BLOCKED_SEAT_OVERAGES_ERROR_REASON && this.addSeatsDocsHref;
     },
   },
   mounted() {
@@ -351,7 +351,7 @@ export default {
       class="gl-mb-4"
       dismissable
       data-testid="import-project-members-seat-overages-alert"
-      :primary-button-link="addSeatsHref"
+      :primary-button-link="addSeatsDocsHref"
       :primary-button-text="$options.i18n.BLOCKED_SEAT_OVERAGES_CTA"
       @dismiss="errorReason = false"
     >

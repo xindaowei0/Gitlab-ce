@@ -857,7 +857,12 @@ describe('InviteMembersModal', () => {
 
     describe('blocked seat overage error notifications', () => {
       it('shows the notification alert when seat overage limit is reached and the purchase seats href is present', async () => {
-        createInviteMembersToGroupWrapper({}, {}, {}, { addSeatsHref: 'url_to_add_seats' });
+        createInviteMembersToGroupWrapper(
+          {},
+          {},
+          {},
+          { addSeatsDocsHref: 'url_to_add_seats_docs' },
+        );
         await triggerMembersTokenSelect([user1]);
         mockInvitationsApi(HTTP_STATUS_CREATED, invitationsApiResponse.ERROR_SEAT_LIMIT_REACHED);
         clickInviteButton();
