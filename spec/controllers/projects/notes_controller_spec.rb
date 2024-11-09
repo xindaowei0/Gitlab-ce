@@ -551,7 +551,8 @@ RSpec.describe Projects::NotesController, type: :controller, feature_category: :
             create!
 
             expect(response).to have_gitlab_http_status(:ok)
-            expect(json_response['command_names']).to include('react', 'estimate', 'spend')
+            expect(json_response['quick_actions_status']['command_names']).to include('react', 'estimate', 'spend')
+            expect(json_response['quick_actions_status']['commands_only']).to be(true)
           end
         end
 
@@ -576,20 +577,30 @@ RSpec.describe Projects::NotesController, type: :controller, feature_category: :
             create!
 
             expect(response).to have_gitlab_http_status(:ok)
-            expect(json_response['command_names']).to include('move', 'title')
+            expect(json_response['quick_actions_status']['command_names']).to include('move', 'title')
+            expect(json_response['quick_actions_status']['commands_only']).to be(true)
           end
         end
 
         context 'with commands that return an error' do
           let(:extra_request_params) { { format: :json } }
+          let(:expected) do
+            {
+              'quick_actions_status' => {
+                "messages" => ["Failed to apply commands."],
+                "command_names" => ["label"],
+                "commands_only" => true,
+                "error" => true
+              }
+            }
+          end
 
           before do
-            errors = ActiveModel::Errors.new(note)
-            errors.add(:commands_only, 'Failed to apply commands.')
-            errors.add(:command_names, ['label'])
-            errors.add(:commands, 'Failed to apply commands.')
-
-            allow(note).to receive(:errors).and_return(errors)
+            note.quick_actions_status = ::Notes::QuickActionsStatus.new(
+              message: 'Failed to apply commands.',
+              command_names: ['label'],
+              commands_only: true,
+              error: true)
 
             allow_next_instance_of(Notes::CreateService) do |service|
               allow(service).to receive(:execute).and_return(note)
@@ -600,7 +611,7 @@ RSpec.describe Projects::NotesController, type: :controller, feature_category: :
             create!
 
             expect(response).to have_gitlab_http_status(:unprocessable_entity)
-            expect(response.body).to eq('{"errors":{"commands_only":["Failed to apply commands."]}}')
+            expect(response.parsed_body).to eq(expected)
           end
         end
       end

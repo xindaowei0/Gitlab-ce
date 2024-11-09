@@ -130,9 +130,11 @@ RSpec.describe Notes::UpdateService, feature_category: :team_planning do
 
           expect(updated_note.destroyed?).to eq(true)
           expect(updated_note.errors).to match_array([
-            "Note can't be blank",
-            "Commands only Closed this issue."
+            "Note can't be blank"
           ])
+          expect(updated_note.quick_actions_status.error?).to be(false)
+          expect(updated_note.quick_actions_status.command_names).to eq(['close'])
+          expect(updated_note.quick_actions_status.message).to eq('Closed this issue.')
         end
       end
 
