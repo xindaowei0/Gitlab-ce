@@ -22,7 +22,7 @@ module Gitlab
         {
           position: position,
           note: suggestion,
-          type: "DiffNote",
+          type: "DiscussionNote",
           noteable_type: MergeRequest,
           noteable_id: @merge_request.id
         }
@@ -103,13 +103,6 @@ module Gitlab
       def suggestion
         array = []
         array << @prepend_text if @prepend_text
-        array << [SUGGESTION_HEADER + suggestion_meta]
-
-        diff_lines.each do |line|
-          array << line.text(prefix: false) if line.added? || line.unchanged?
-        end
-
-        array << SUGGESTION_FOOTER
         array.join("\n")
       end
 

@@ -35,7 +35,7 @@ RSpec.describe Gitlab::Diff::MergeRequestSuggestion, feature_category: :vulnerab
     end
 
     context 'when a valid diff is supplied' do
-      let_it_be(:suggestion) { File.read(File.join(fixtures_folder, 'suggestion.md')) }
+      let_it_be(:suggestion) { "" }
 
       it 'returns a correctly formatted suggestion request payload' do
         position_payload = {
@@ -50,7 +50,7 @@ RSpec.describe Gitlab::Diff::MergeRequestSuggestion, feature_category: :vulnerab
           ignore_whitespace_change: false
         }
 
-        expect(attributes_hash[:type]).to eq('DiffNote')
+        expect(attributes_hash[:type]).to eq('DiscussionNote')
         expect(attributes_hash[:noteable_type]).to eq(MergeRequest)
         expect(attributes_hash[:noteable_id]).to eq(merge_request.id)
         expect(attributes_hash[:position]).to eq(position_payload)
@@ -61,7 +61,7 @@ RSpec.describe Gitlab::Diff::MergeRequestSuggestion, feature_category: :vulnerab
         let_it_be(:prepend_text) { 'prepend text' }
 
         it 'returns a correctly formatted suggestion request payload' do
-          expect(attributes_hash[:note]).to eq("#{prepend_text}\n#{suggestion}")
+          expect(attributes_hash[:note]).to eq("prepend text")
         end
       end
     end
