@@ -815,7 +815,7 @@ Links help the docs adhere to the
 However, you should avoid putting too many links on any page. Too many links can hinder readability.
 
 - Do not duplicate links on the same page. For example, on **Page A**, do not link to **Page B** multiple times.
-- Do not use links in headings. Headings that contain links cause errors.
+- Do not use links in headings. Subheadings are rendered as links, and subheadings that contain links cause errors.
 - Avoid multiple links in a single paragraph.
 - Avoid multiple links in a single task.
 - On any one page, try not to use more than 15 links to other pages.
@@ -950,20 +950,18 @@ If you must use one of these links:
 
 Examples:
 
-- ```markdown
-  GitLab team members can view more information in this confidential issue:
-  `https://gitlab.com/gitlab-org/gitlab/-/issues/<issue_number>`
-  ```
+```markdown
+GitLab team members can view more information in this confidential issue:
+`https://gitlab.com/gitlab-org/gitlab/-/issues/<issue_number>`
+```
 
-- ```markdown
-  GitLab team members can view more information in this internal handbook page:
-  `https://internal.gitlab.com/handbook/<link>`
-  ```
+GitLab team members can view more information in this internal handbook page:
+`https://internal.gitlab.com/handbook/<link>`
 
-- ```markdown
-  Users with the Maintainer role for the project can use the pipeline editor:
-  `https://gitlab.com/gitlab-org/gitlab/-/ci/editor`
-  ```
+```markdown
+Users with the Maintainer role for the project can use the pipeline editor:
+`https://gitlab.com/gitlab-org/gitlab/-/ci/editor`
+```
 
 ### Link to specific lines of code
 
