@@ -57663,6 +57663,9 @@ msgstr ""
 msgid "Todos|The pipeline failed"
 msgstr ""
 
+msgid "Todos|There are no done to-do items yet."
+msgstr ""
+
 msgid "Todos|To Do"
 msgstr ""
 
