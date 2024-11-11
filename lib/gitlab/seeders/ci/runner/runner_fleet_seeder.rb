@@ -128,12 +128,12 @@ module Gitlab
           end
 
           def create_groups_and_projects
-            root_group_1 = ensure_group(name: 'top-level group 1', organization_id: @organization.id)
-            root_group_2 = ensure_group(name: 'top-level group 2', organization_id: @organization.id)
-            group_1_1 = ensure_group(name: 'group 1.1', parent_id: root_group_1.id)
-            group_1_1_1 = ensure_group(name: 'group 1.1.1', parent_id: group_1_1.id)
-            group_1_1_2 = ensure_group(name: 'group 1.1.2', parent_id: group_1_1.id)
-            group_2_1 = ensure_group(name: 'group 2.1', parent_id: root_group_2.id)
+            root_group_1 = ensure_group(name: 'Group 1', organization_id: @organization.id)
+            root_group_2 = ensure_group(name: 'Group 2', organization_id: @organization.id)
+            group_1_1 = ensure_group(name: 'Subgroup 1.1', parent_id: root_group_1.id)
+            group_1_1_1 = ensure_group(name: 'Subgroup 1.1.1', parent_id: group_1_1.id)
+            group_1_1_2 = ensure_group(name: 'Subgroup 1.1.2', parent_id: group_1_1.id)
+            group_2_1 = ensure_group(name: 'Group 2.1', parent_id: root_group_2.id)
 
             {
               root_group_1: root_group_1,
@@ -142,12 +142,12 @@ module Gitlab
               group_1_1_1: group_1_1_1,
               group_1_1_2: group_1_1_2,
               project_1_1_1_1: ensure_project(
-                name: 'project 1.1.1.1', namespace_id: group_1_1_1.id, organization_id: @organization.id),
+                name: 'Project 1.1.1.1', namespace_id: group_1_1_1.id, organization_id: @organization.id),
               project_1_1_2_1: ensure_project(
-                name: 'project 1.1.2.1', namespace_id: group_1_1_2.id, organization_id: @organization.id),
+                name: 'Project 1.1.2.1', namespace_id: group_1_1_2.id, organization_id: @organization.id),
               group_2_1: group_2_1,
               project_2_1_1: ensure_project(
-                name: 'project 2.1.1', namespace_id: group_2_1.id, organization_id: @organization.id)
+                name: 'Project 2.1.1', namespace_id: group_2_1.id, organization_id: @organization.id)
             }
           end
 
@@ -168,7 +168,7 @@ module Gitlab
             (3..@runner_count).each do
               case Random.rand(0..100)
               when 0..30
-                runner_name = "group 1.1.1 runner #{1 + group_1_1_1_runners.count}"
+                runner_name = "subgroup 1.1.1 runner #{1 + group_1_1_1_runners.count}"
                 group_1_1_1_runners << create_runner(name: runner_name, scope: gp[:group_1_1_1])
               when 31..50
                 runner_name = "project 1.1.1.1 runner #{1 + project_1_1_1_1_runners.count}"
@@ -177,7 +177,7 @@ module Gitlab
                 runner_name = "project 1.1.2.1 runner #{1 + project_1_1_2_1_runners.count}"
                 project_1_1_2_1_runners << create_runner(name: runner_name, scope: gp[:project_1_1_2_1])
               else
-                runner_name = "group 2.1 runner #{1 + group_2_1_runners.count}"
+                runner_name = "subgroup 2.1 runner #{1 + group_2_1_runners.count}"
                 group_2_1_runners << create_runner(name: runner_name, scope: gp[:group_2_1])
               end
             end
