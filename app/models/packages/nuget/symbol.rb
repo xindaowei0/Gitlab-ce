@@ -21,10 +21,10 @@ module Packages
 
       belongs_to :project
 
-      delegate :project_id, :project, to: :package_or_legacy_package
+      delegate :project_id, :project, to: :package_or_legacy_package, allow_nil: true
 
       validates :file, :file_path, :signature, :object_storage_key, :size, presence: true
-      validates :signature, uniqueness: { scope: :file_path }
+      validates :signature, uniqueness: { scope: :file_path }, if: -> { package_or_legacy_package }
       validates :object_storage_key, uniqueness: true
       validates :package, presence: true, if: -> { nuget_extract_nuget_package_model_enabled? }
 
@@ -48,6 +48,7 @@ module Packages
         with_signature(signature)
         .with_file_name(file_name)
         .with_file_sha256(checksums)
+        .where.not(stale.where_values_hash)
         .take
       end
 

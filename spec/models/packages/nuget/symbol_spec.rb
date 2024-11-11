@@ -42,21 +42,48 @@ RSpec.describe Packages::Nuget::Symbol, type: :model, feature_category: :package
     it { is_expected.to validate_presence_of(:signature) }
     it { is_expected.to validate_presence_of(:object_storage_key) }
     it { is_expected.to validate_presence_of(:size) }
-    it { is_expected.to validate_uniqueness_of(:signature).scoped_to(:file_path) }
     it { is_expected.to validate_uniqueness_of(:object_storage_key).case_insensitive }
+    it { is_expected.to validate_uniqueness_of(:signature).scoped_to(:file_path) }
+
+    context 'when package is nil' do
+      let(:new_symbol) { build(:nuget_symbol, signature: symbol.signature) }
+
+      context 'when nuget_extract_nuget_package_model FF is enabled' do
+        before do
+          new_symbol.package = nil
+          new_symbol.validate
+        end
+
+        it 'does not validate uniqueness of signature' do
+          expect(new_symbol.errors.messages_for(:signature)).not_to include 'has already been taken'
+        end
+      end
+
+      context 'when nuget_extract_nuget_package_model FF is disabled' do
+        before do
+          stub_feature_flags(nuget_extract_nuget_package_model: false)
+          new_symbol.legacy_package = nil
+          new_symbol.validate
+        end
+
+        it 'does not validate uniqueness of signature' do
+          expect(new_symbol.errors.messages_for(:signature)).not_to include 'has already been taken'
+        end
+      end
+    end
   end
 
   describe 'delegations' do
-    it { is_expected.to delegate_method(:project_id).to(:package) }
-    it { is_expected.to delegate_method(:project).to(:package) }
+    it { is_expected.to delegate_method(:project_id).to(:package).allow_nil }
+    it { is_expected.to delegate_method(:project).to(:package).allow_nil }
 
     context 'when nuget_extract_nuget_package_model is disabled' do
       before do
         stub_feature_flags(nuget_extract_nuget_package_model: false)
       end
 
-      it { is_expected.to delegate_method(:project_id).to(:legacy_package) }
-      it { is_expected.to delegate_method(:project).to(:legacy_package) }
+      it { is_expected.to delegate_method(:project_id).to(:legacy_package).allow_nil }
+      it { is_expected.to delegate_method(:project).to(:legacy_package).allow_nil }
     end
   end
 
@@ -152,6 +179,14 @@ RSpec.describe Packages::Nuget::Symbol, type: :model, feature_category: :package
       end
 
       it { is_expected.to eq(symbol) }
+
+      context 'when package_i is not present' do
+        before do
+          symbol.update_column(:package_id, nil)
+        end
+
+        it { is_expected.to be_nil }
+      end
     end
   end
 
