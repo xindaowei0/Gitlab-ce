@@ -4,7 +4,7 @@ module Gitlab
   module Auth
     MissingPersonalAccessTokenError = Class.new(StandardError)
 
-    # Scopes used for GitLab internal API (Kubernetes cluster access)
+    # Scopes used for GitLab internal API
     K8S_PROXY_SCOPE = :k8s_proxy
 
     # Scopes used for GitLab API access
