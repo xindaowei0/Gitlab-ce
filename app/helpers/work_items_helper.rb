@@ -1,9 +1,8 @@
 # frozen_string_literal: true
 
 module WorkItemsHelper
-  def work_items_show_data(resource_parent, current_user)
+  def work_items_show_data(resource_parent, current_user, work_item = nil)
     group = resource_parent.is_a?(Group) ? resource_parent : resource_parent.group
-
     {
       autocomplete_award_emojis_path: autocomplete_award_emojis_path,
       can_admin_label: can?(current_user, :admin_label, resource_parent).to_s,
@@ -20,7 +19,8 @@ module WorkItemsHelper
       default_branch: resource_parent.is_a?(Project) ? resource_parent.default_branch_or_main : nil,
       initial_sort: current_user&.user_preference&.issues_sort,
       is_signed_in: current_user.present?.to_s,
-      show_new_issue_link: can?(current_user, :create_work_item, group).to_s
+      show_new_issue_link: can?(current_user, :create_work_item, group).to_s,
+      can_create_path: work_item ? can_create_branch_project_issue_path(resource_parent, work_item) : nil
     }
   end
 

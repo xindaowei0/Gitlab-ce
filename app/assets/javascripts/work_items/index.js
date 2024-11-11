@@ -57,6 +57,7 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType } = {}) => {
     groupIssuesPath,
     labelsFetchPath,
     hasLinkedItemsEpicsFeature,
+    canCreatePath
   } = el.dataset;
 
   const isGroup = workspaceType === WORKSPACE_GROUP;
@@ -127,6 +128,7 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType } = {}) => {
       groupIssuesPath,
       labelsFetchPath,
       hasLinkedItemsEpicsFeature: parseBoolean(hasLinkedItemsEpicsFeature),
+      canCreatePath,
     },
     mounted() {
       performanceMarkAndMeasure({

@@ -1,5 +1,12 @@
 <script>
-import { GlLoadingIcon, GlIcon, GlButton, GlTooltipDirective, GlModalDirective } from '@gitlab/ui';
+import {
+  GlLoadingIcon,
+  GlIcon,
+  GlButton,
+  GlTooltipDirective,
+  GlModalDirective,
+  GlModal,
+} from '@gitlab/ui';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 
 import { s__, __ } from '~/locale';
@@ -9,13 +16,16 @@ import workItemByIidQuery from '~/work_items/graphql/work_item_by_iid.query.grap
 import { sprintfWorkItem, WIDGET_TYPE_DEVELOPMENT, STATE_OPEN } from '~/work_items/constants';
 
 import WorkItemDevelopmentRelationshipList from './work_item_development_relationship_list.vue';
+import WorkItemCreateBranchMr from './work_item_create_branch_mr.vue';
 
 export default {
   components: {
     GlLoadingIcon,
     GlIcon,
     GlButton,
+    GlModal,
     WorkItemDevelopmentRelationshipList,
+    WorkItemCreateBranchMr,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -173,6 +183,7 @@ export default {
         :title="__('Add branch or merge request')"
         :aria-label="__('Add branch or merge request')"
       />
+      <work-item-create-branch-mr />
     </div>
     <work-item-development-relationship-list
       v-if="!isRelatedDevelopmentListEmpty"
@@ -189,5 +200,6 @@ export default {
         }}</gl-button>
       </template>
     </template>
+    <gl-modal title="Title" :modal-id="$options.createMRModalId" size="sm"> Hey </gl-modal>
   </div>
 </template>
