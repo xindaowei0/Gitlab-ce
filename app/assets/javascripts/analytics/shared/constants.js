@@ -134,7 +134,7 @@ export const AI_METRICS = {
   DUO_CHAT_USAGE_RATE: 'duo_chat_usage_rate',
 };
 
-export const METRIC_TOOLTIPS = {
+export const VALUE_STREAM_METRIC_METADATA = {
   [DORA_METRICS.DEPLOYMENT_FREQUENCY]: {
     description: s__(
       'ValueStreamAnalytics|Average number of deployments to production per day. This metric measures how often value is delivered to end users.',
@@ -251,42 +251,6 @@ export const METRIC_TOOLTIPS = {
     groupLink: '',
     projectLink: '',
     docsLink: helpPagePath('user/project/repository/code_suggestions/index'),
-  },
-};
-
-// TODO: Remove this once the migration to METRIC_TOOLTIPS is complete
-// https://gitlab.com/gitlab-org/gitlab/-/issues/388067
-export const METRICS_POPOVER_CONTENT = {
-  lead_time: {
-    description: s__('ValueStreamAnalytics|Median time from issue created to issue closed.'),
-  },
-  cycle_time: {
-    description: s__(
-      "ValueStreamAnalytics|Median time from the earliest commit of a linked issue's merge request to when that issue is closed.",
-    ),
-  },
-  lead_time_for_changes: {
-    description: s__(
-      'ValueStreamAnalytics|Median time between merge request merge and deployment to a production environment for all MRs deployed in the given time period.',
-    ),
-  },
-  issues: { description: s__('ValueStreamAnalytics|Number of new issues created.') },
-  deploys: { description: s__('ValueStreamAnalytics|Total number of deploys to production.') },
-  deployment_frequency: {
-    description: s__('ValueStreamAnalytics|Average number of deployments to production per day.'),
-  },
-  commits: {
-    description: s__('ValueStreamAnalytics|Number of commits pushed to the default branch'),
-  },
-  time_to_restore_service: {
-    description: s__(
-      'ValueStreamAnalytics|Median time an incident was open on a production environment in the given time period.',
-    ),
-  },
-  change_failure_rate: {
-    description: s__(
-      'ValueStreamAnalytics|Percentage of deployments that cause an incident in production.',
-    ),
   },
 };
 
