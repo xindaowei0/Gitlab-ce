@@ -9018,16 +9018,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
-  describe '#wiki_comments_feature_flag_enabled?' do
-    let_it_be(:group_project) { create(:project, :in_subgroup) }
-
-    it_behaves_like 'checks parent group and self feature flag' do
-      let(:feature_flag_method) { :wiki_comments_feature_flag_enabled? }
-      let(:feature_flag) { :wiki_comments }
-      let(:subject_project) { group_project }
-    end
-  end
-
   describe '#work_items_beta_feature_flag_enabled?' do
     let_it_be(:group_project) { create(:project, :in_subgroup) }
 
@@ -9709,20 +9699,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       it 'returns the group.crm_group' do
         expect(project.crm_group).to be(group.crm_group)
       end
-    end
-  end
-
-  describe '#placeholder_reference_store' do
-    context 'when the project has an import state' do
-      let(:project) { build(:project, import_state: build(:import_state)) }
-
-      it { expect(project.placeholder_reference_store).to be_a(::Import::PlaceholderReferences::Store) }
-    end
-
-    context 'when the project has no import state' do
-      let(:project) { build(:project, import_state: nil) }
-
-      it { expect(project.placeholder_reference_store).to be_nil }
     end
   end
 end
