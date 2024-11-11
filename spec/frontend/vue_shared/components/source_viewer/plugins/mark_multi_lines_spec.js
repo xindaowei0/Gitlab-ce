@@ -21,7 +21,7 @@ describe('Highlight.js plugin for mark multi lines', () => {
       ],
     };
 
-    const wrappedLine = `<span id="TEXT-MARKER2,3-L1" class="inline-section-marker"><span id="TEXT-SPAN-MARKER2" class="inline-item-mark">2</span><span id="TEXT-SPAN-MARKER3" class="inline-item-mark">3</span><span class="hljs-keyword">FROM</span> alpine:latest<span class="hljs-keyword">COPY</span> . /tmp<span class="hljs-keyword">CMD</span> /tmp/run-app</span>`;
+    const wrappedLine = `<span id="TEXT-MARKER-2,3-L1" class="inline-section-marker"><span id="TEXT-SPAN-MARKER-2" class="inline-item-mark">2</span><span id="TEXT-SPAN-MARKER3" class="inline-item-mark">3</span><span class="hljs-keyword">FROM</span> alpine:latest<span class="hljs-keyword">COPY</span> . /tmp<span class="hljs-keyword">CMD</span> /tmp/run-app</span>`;
     const outputValue = `<div class="line">${wrappedLine}</div>`;
 
     markMultipleLines(hljsResultMock, lineToMarkersInfo);
