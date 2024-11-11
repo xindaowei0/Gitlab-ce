@@ -60,6 +60,7 @@ export default {
     'emailRestrictions',
     'afterSignUpText',
     'pendingUserCount',
+    'licensedUserCount',
   ],
   data() {
     return {
@@ -110,6 +111,21 @@ export default {
       const newValueAsInteger = toSafeInteger(this.form.userCap);
 
       return this.hasUserCapChangedFromLimitedToUnlimited || newValueAsInteger > oldValueAsInteger;
+    },
+    isUserCapHigherThanLicensedUserCount() {
+      if (!this.licensedUserCount) {
+        return false;
+      }
+
+      return this.form.userCap > parseInt(this.licensedUserCount, 10);
+    },
+    userCapValueHigherThanLicensedUserCountHelpText() {
+      return sprintf(
+        s__(
+          'ApplicationSettings|User cap is greater than the licensed user count (%{licensedUserCount}). An increase in users beyond licensed user count will result in a true up.',
+        ),
+        { licensedUserCount: this.licensedUserCount },
+      );
     },
     canUsersBeAccidentallyApproved() {
       const hasUserCapBeenToggledOff =
