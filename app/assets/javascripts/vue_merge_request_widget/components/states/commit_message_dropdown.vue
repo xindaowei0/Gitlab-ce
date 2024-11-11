@@ -1,15 +1,28 @@
 <script>
-import { GlDisclosureDropdown } from '@gitlab/ui';
+import { GlDisclosureDropdown, GlButtonGroup } from '@gitlab/ui';
 
 export default {
   components: {
+    GlButtonGroup,
     GlDisclosureDropdown,
+    AiCommitMessage: () =>
+      import('ee_component/vue_merge_request_widget/components/ai_commit_message.vue'),
   },
   props: {
     commits: {
       type: Array,
       required: true,
       default: () => [],
+    },
+    aiCommitMessageEnabled: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
+    mrId: {
+      type: Number,
+      required: false,
+      default: null,
     },
   },
   computed: {
@@ -29,13 +42,19 @@ export default {
 </script>
 
 <template>
-  <div>
+  <gl-button-group>
+    <ai-commit-message
+      v-if="aiCommitMessageEnabled"
+      :id="mrId"
+      button-class="!gl-rounded-br-none !gl-rounded-tr-none"
+    />
     <gl-disclosure-dropdown
       placement="bottom-end"
       toggle-text="Use an existing commit message"
-      category="tertiary"
+      :category="aiCommitMessageEnabled ? 'primary' : 'tertiary'"
       :items="dropdownItems"
       size="small"
+      :text-sr-only="aiCommitMessageEnabled"
       class="mr-commit-dropdown"
     >
       <template #list-item="{ item }">
@@ -43,5 +62,5 @@ export default {
         {{ item.text }}
       </template>
     </gl-disclosure-dropdown>
-  </div>
+  </gl-button-group>
 </template>
