@@ -18,9 +18,8 @@ RSpec.describe Gitlab::Ci::Pipeline::Chain::Command do
   describe '#dry_run?' do
     subject { command.dry_run? }
 
-    let(:command) { described_class.new(dry_run: dry_run, execution_policy_dry_run: execution_policy_dry_run) }
+    let(:command) { described_class.new(dry_run: dry_run) }
     let(:dry_run) { false }
-    let(:execution_policy_dry_run) { false }
 
     it { is_expected.to eq(false) }
 
@@ -30,8 +29,10 @@ RSpec.describe Gitlab::Ci::Pipeline::Chain::Command do
       it { is_expected.to eq(true) }
     end
 
-    context 'when execution_policy_dry_run is true' do
-      let(:execution_policy_dry_run) { true }
+    context 'when creating_policy_pipeline? is true' do
+      before do
+        allow(command.pipeline_policy_context).to receive(:creating_policy_pipeline?).and_return(true)
+      end
 
       it { is_expected.to eq(true) }
     end
