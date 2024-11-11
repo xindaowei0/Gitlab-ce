@@ -3295,10 +3295,6 @@ class Project < ApplicationRecord
     group&.glql_integration_feature_flag_enabled? || Feature.enabled?(:glql_integration, self)
   end
 
-  def wiki_comments_feature_flag_enabled?
-    group&.wiki_comments_feature_flag_enabled? || Feature.enabled?(:wiki_comments, self, type: :wip)
-  end
-
   def enqueue_record_project_target_platforms
     return unless Gitlab.com?
 
@@ -3413,15 +3409,6 @@ class Project < ApplicationRecord
 
   def refresh_lfs_file_locks_changed_epoch
     refresh_epoch_cache(lfs_file_locks_changed_epoch_cache_key)
-  end
-
-  def placeholder_reference_store
-    return unless import_state
-
-    ::Import::PlaceholderReferences::Store.new(
-      import_source: import_type,
-      import_uid: import_state.id
-    )
   end
 
   private
