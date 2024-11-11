@@ -2346,9 +2346,11 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
       expect(result.branch_created).to eq(false)
     end
 
-    it 'returns nil if there was a concurrent branch update' do
+    it 'raises error if there was a concurrent branch update' do
       concurrent_update_id = '33f3729a45c02fc67d00adb1b8bca394b0e761d9'
-      result =
+
+      # This error reflects the reference conflict that we've caused.
+      expect do
         repository.merge(user,
           source_sha: source_sha,
           target_branch: target_branch,
@@ -2357,9 +2359,7 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
           # This ref update should make the merge fail
           repository.write_ref(Gitlab::Git::BRANCH_REF_PREFIX + target_branch, concurrent_update_id)
         end
-
-      # This 'nil' signals that the merge was not applied
-      expect(result).to be_nil
+      end.to raise_error(Gitlab::Git::CommandError)
 
       # Our concurrent ref update should not have been undone
       expect(repository.find_branch(target_branch).target).to eq(concurrent_update_id)
