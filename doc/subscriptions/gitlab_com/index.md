@@ -158,8 +158,7 @@ Billable users count toward the number of subscription seats purchased in your s
 A user is not counted as a billable user if:
 
 - They are pending approval.
-- They have only the [Guest role on an Ultimate subscription](#free-guest-users).
-- They have only the [Minimal Access role](../../user/permissions.md#users-with-minimal-access) for any GitLab.com subscriptions.
+- They have the [Guest role on an Ultimate subscription](#free-guest-users).
 - They are a [banned member](../../user/group/moderate_users.md#ban-a-user).
 - They are a [blocked user](../../administration/moderate_users.md#block-a-user).
 - The account is a GitLab-created service account:
@@ -306,11 +305,8 @@ and is not affected by the current search.
 ## Add seats to subscription
 
 Your subscription cost is based on the maximum number of seats you use during the billing period.
-
-- If [restricted access](../../administration/settings/sign_up_restrictions.md#turn-on-restricted-access)
-  is turned on, when there are no seats left in your subscription you must purchase more seats for groups to add new billable users.
-- If restricted access is turned off, when there are no seats left in your subscription groups can continue to add billable
-  users. GitLab [bills you for the overage](../quarterly_reconciliation.md).
+Even if you reach the number of seats in your subscription, you can continue to add users.
+GitLab [bills you for the overage](../quarterly_reconciliation.md).
 
 To add seats to a subscription:
 
