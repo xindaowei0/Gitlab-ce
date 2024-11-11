@@ -28,6 +28,7 @@ class BulkImports::Entity < ApplicationRecord
   belongs_to :parent, class_name: 'BulkImports::Entity', optional: true
 
   belongs_to :project, optional: true
+  belongs_to :organization, class_name: 'Organizations::Organization', optional: true
   belongs_to :group, foreign_key: :namespace_id, optional: true, inverse_of: :bulk_import_entities
 
   has_many :trackers,
@@ -40,8 +41,14 @@ class BulkImports::Entity < ApplicationRecord
     inverse_of: :entity,
     foreign_key: :bulk_import_entity_id
 
-  validates :project, absence: true, if: :group
-  validates :group, absence: true, if: :project
+  # TODO: Merge these 6 into a single validation ensuring exactly one sharding key is present
+  validates :project, absence: true, if: -> { namespace_id.present? || organization_id.present? }
+  validates :group, absence: true, if: -> { project_id.present? || organization_id.present? }
+  validates :organization, absence: true, if: -> { project_id.present? || namespace_id.present? }
+  validates :project, presence: true, if: -> { namespace_id.nil? && organization_id.nil? }
+  validates :group, presence: true, if: -> { project_id.nil? && organization_id.nil? }
+  validates :organization, presence: true, if: -> { project_id.nil? && namespace_id.nil? }
+
   validates :source_type, presence: true
   validates :source_full_path, presence: true
   validates :destination_name, presence: true, if: -> { group || project }

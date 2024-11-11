@@ -4,6 +4,8 @@ FactoryBot.define do
   factory :bulk_import_entity, class: 'BulkImports::Entity' do
     bulk_import
 
+    association(:organization)
+
     source_type { :group_entity }
     sequence(:source_full_path) { |n| "source-path-#{n}" }
 

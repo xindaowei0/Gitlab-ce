@@ -33,6 +33,8 @@ module API
     end
 
     before do
+      set_current_organization
+
       not_found! unless Gitlab::CurrentSettings.bulk_import_enabled? ||
         Feature.enabled?(:override_bulk_import_disabled, current_user, type: :ops)
 
@@ -108,8 +110,8 @@ module API
         response = ::BulkImports::CreateService.new(
           current_user,
           params[:entities],
-          url: params[:configuration][:url],
-          access_token: params[:configuration][:access_token]
+          { url: params[:configuration][:url], access_token: params[:configuration][:access_token] },
+          fallback_organization: Current.organization
         ).execute
 
         if response.success?
