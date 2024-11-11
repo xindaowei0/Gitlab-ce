@@ -237,7 +237,7 @@ $disclosure-hierarchy-chevron-dimension: 1.2rem;
   }
 
   &[disabled] {
-    @apply gl-text-disabled;
+    color: $gl-text-color-disabled;
     cursor: not-allowed;
   }
 

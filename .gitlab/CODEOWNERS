@@ -342,7 +342,7 @@ Dangerfile
 /lib/gitlab/checks/changed_blobs.rb
 /spec/lib/gitlab/checks/changed_blobs.rb
 
-^[Code Owners] @reprazent @kerrizor @garyh @jwoodwardgl
+^[Code Owners] @reprazent @kerrizor @garyh
 /ee/lib/gitlab/code_owners.rb
 /ee/lib/gitlab/code_owners/
 /ee/spec/lib/gitlab/code_owners/
@@ -1145,7 +1145,7 @@ lib/gitlab/checks/**
 /doc/user/project/repository/code_suggestions/ @jglassman1
 /doc/user/project/repository/files/index.md @ashrafkhamis
 /doc/user/project/repository/monorepos/ @eread
-/doc/user/project/repository/web_editor.md @brendan777
+/doc/user/project/repository/web_editor.md @ashrafkhamis
 /doc/user/project/requirements/ @msedlakjakubowski
 /doc/user/project/service_desk/ @msedlakjakubowski
 /doc/user/project/settings/import_export.md @ashrafkhamis
