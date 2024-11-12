@@ -143,31 +143,11 @@ describe('CommitChangesModal', () => {
 
     it('shows the correct form fields when `canPushToBranch` is `false`', () => {
       createComponent({ canPushToBranch: false, canPushCode: true });
-      expect(wrapper.vm.$data.form.fields.branch_name.value).toBe('');
+      expect(wrapper.vm.$data.form.fields.branch_name.value).toBe('some-target-branch');
       expect(findCommitTextarea().exists()).toBe(true);
       expect(findRadioGroup().exists()).toBe(false);
       expect(findTargetInput().exists()).toBe(true);
       expect(findCreateMrCheckbox().text()).toBe('Create a merge request for this change');
-    });
-
-    it('clear branch name when new branch option is selected', async () => {
-      createComponent();
-      expect(wrapper.vm.$data.form.fields.branch_name).toEqual({
-        feedback: null,
-        required: true,
-        state: true,
-        value: 'main',
-      });
-
-      findFormRadioGroup().vm.$emit('input', true);
-      await nextTick();
-
-      expect(wrapper.vm.$data.form.fields.branch_name).toEqual({
-        feedback: null,
-        required: true,
-        state: true,
-        value: '',
-      });
     });
 
     it.each`

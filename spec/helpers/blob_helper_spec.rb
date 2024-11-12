@@ -210,7 +210,7 @@ RSpec.describe BlobHelper do
   end
 
   describe '#ide_edit_path' do
-    let(:project) { create(:project) }
+    let_it_be(:project) { create(:project) }
     let(:current_user) { create(:user) }
     let(:can_push_code) { true }
 
@@ -394,9 +394,13 @@ RSpec.describe BlobHelper do
 
   describe '#vue_blob_app_data' do
     let(:blob) { fake_blob(path: 'file.md', size: 2.megabytes) }
-    let(:project) { build_stubbed(:project) }
+    let(:project) { create(:project) }
     let(:user) { build_stubbed(:user) }
     let(:ref) { 'main' }
+
+    before do
+      allow(helper).to receive(:selected_branch).and_return(ref)
+    end
 
     it 'returns data related to blob app' do
       allow(helper).to receive(:current_user).and_return(user)

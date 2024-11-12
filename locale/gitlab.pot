@@ -65544,9 +65544,6 @@ msgstr ""
 msgid "event"
 msgstr ""
 
-msgid "example-branch-name"
-msgstr ""
-
 msgid "example.com"
 msgstr ""
 
