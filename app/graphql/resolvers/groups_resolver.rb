@@ -6,6 +6,10 @@ module Resolvers
 
     type Types::GroupType.connection_type, null: true
 
+    argument :ids, [GraphQL::Types::ID],
+      required: false,
+      description: 'Filter groups by IDs.'
+
     argument :search, GraphQL::Types::String,
       required: false,
       description: 'Search query for group name or group full path.'

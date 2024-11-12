@@ -36,6 +36,7 @@ class GroupsFinder < UnionFinder
   def initialize(current_user = nil, params = {})
     @current_user = current_user
     @params = params
+    @groups_ids_relation = parse_gids(params[:ids])
   end
 
   def execute
@@ -108,8 +109,16 @@ class GroupsFinder < UnionFinder
     groups = filter_group_ids(groups)
     groups = exclude_group_ids(groups)
     groups = by_visibility(groups)
+    groups = by_ids(groups)
     by_search(groups)
   end
+
+  # rubocop: disable CodeReuse/ActiveRecord
+  def by_ids(items)
+    items = items.where(id: @groups_ids_relation) if @groups_ids_relation
+    items
+  end
+  # rubocop: enable CodeReuse/ActiveRecord
 
   def by_organization(groups)
     organization = params[:organization]
@@ -166,6 +175,10 @@ class GroupsFinder < UnionFinder
 
   def all_available?
     params.fetch(:all_available, true)
+  end
+
+  def parse_gids(gids)
+    gids&.map { |gid| GitlabSchema.parse_gid(gid, expected_type: ::Group).model_id }
   end
 end
 
