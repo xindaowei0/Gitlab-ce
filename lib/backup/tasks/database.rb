@@ -18,7 +18,7 @@ module Backup
         Be sure to stop Puma, Sidekiq, and any other process that
         connects to the database before proceeding. For Omnibus
         installs, see the following link for more information:
-        #{help_page_url('raketasks/backup_restore.md', 'restore-for-omnibus-gitlab-installations')}
+        https://docs.gitlab.com/omnibus/settings/backups.html#backup-and-restore-configuration-on-a-linux-package-installation
 
         Before restoring the database, we will remove all existing
         tables to avoid future upgrade problems. Be aware that if you have
