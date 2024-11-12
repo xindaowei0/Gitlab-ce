@@ -43,6 +43,7 @@ RSpec.configure do |config|
 
   config.prepend_before do |example|
     QA::Runtime::Logger.info("Starting test: #{Rainbow(example.full_description).bright}")
+    QA::Runtime::UserStore.initialize_test_user
 
     QA::Runtime::Example.current = example
 
@@ -79,6 +80,8 @@ RSpec.configure do |config|
     # Add fabrication time to spec metadata
     example.metadata[:api_fabrication] = Thread.current[:api_fabrication]
     example.metadata[:browser_ui_fabrication] = Thread.current[:browser_ui_fabrication]
+
+    QA::Runtime::UserStore.reset_test_user!
 
     # Reset browser session between tests
     if Capybara::Session.instance_created?
