@@ -1,6 +1,9 @@
 - max_first_name_length = max_last_name_length = 127
 - form_resource_name = "new_#{resource_name}"
 - button_class = local_assigns[:button_class]
+- password_data = display_password_requirements? ? { required: 'false' } : { minimum_password_length: @minimum_password_length,
+  title: safe_format(s_('SignUp|Minimum length is %{minimum_password_length} characters.'),
+  minimum_password_length: @minimum_password_length) }
 
 = gitlab_ui_form_for(resource, as: form_resource_name, url: url,
   html: { class: 'gl-show-field-errors js-arkose-labs-form', aria: { live: 'assertive' }},
@@ -71,16 +74,16 @@
   .form-group.gl-mb-5
     = f.label :password, _('Password')
     %input.form-control.gl-form-input.js-password{ data: { id: "#{form_resource_name}_password",
-      title: safe_format(s_('SignUp|Minimum length is %{minimum_password_length} characters.'),
-             minimum_password_length: @minimum_password_length),
-      minimum_password_length: @minimum_password_length,
       testid: 'new-user-password-field',
       track_action_for_errors: preregistration_tracking_label,
       autocomplete: 'new-password',
-      name: "#{form_resource_name}[password]" } }
-    %p.gl-field-hint-valid.text-secondary
-      = safe_format(s_('SignUp|Minimum length is %{minimum_password_length} characters.'),
-        minimum_password_length: @minimum_password_length)
+      name: "#{form_resource_name}[password]" }.merge(password_data) }
+
+    - unless display_password_requirements?
+      %p.gl-field-hint-valid.text-secondary
+        = safe_format(s_('SignUp|Minimum length is %{minimum_password_length} characters.'),
+          minimum_password_length: @minimum_password_length)
+
     = render_if_exists 'shared/password_requirements_list', show_basic_requirements: true
   -# This is used for providing entry to Jihu phone verification
   = render_if_exists 'devise/shared/phone_verification', form: f

@@ -14,6 +14,11 @@ module RegistrationsHelper
       testid: 'new-user-username-field'
     }
   end
+
+  # overridden in EE
+  def display_password_requirements?
+    false
+  end
 end
 
 RegistrationsHelper.prepend_mod_with('RegistrationsHelper')
