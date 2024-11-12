@@ -12,7 +12,7 @@ module Packages
       end
 
       def execute(async: false)
-        return ::Packages::Npm::DeprecatePackageWorker.perform_async(project.id, params) if async
+        return ::Packages::Npm::DeprecatePackageWorker.perform_async(project.id, filtered_params) if async
 
         packages.select(:id, :version, :package_type).each_batch(of: BATCH_SIZE) do |relation|
           deprecated_metadata = handle_batch(relation)
@@ -30,10 +30,20 @@ module Packages
 
       attr_accessor :enqueue_metadata_cache_worker
 
+      # npm sends full metadata marking chosen version(s) as deprecated/undeprecated
+      def filtered_params
+        params['versions'].select! { |_, package| package['deprecated'] }
+        params
+      end
+
       def packages
-        ::Packages::Npm::PackageFinder
-          .new(project: project, params: { package_name: params['package_name'] })
-          .execute
+        ::Packages::Npm::PackageFinder.new(
+          project: project,
+          params: {
+            package_name: params['package_name'],
+            package_version: params['versions'].keys
+          }
+        ).execute
       end
 
       def handle_batch(relation)
