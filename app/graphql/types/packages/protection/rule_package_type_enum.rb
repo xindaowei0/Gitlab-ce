@@ -13,7 +13,7 @@ module Types
 
         value 'PYPI',
           value: 'pypi',
-          experiment: { milestone: '17.6' },
+          alpha: { milestone: '17.6' },
           description: "Packages of the PyPI format."
       end
     end

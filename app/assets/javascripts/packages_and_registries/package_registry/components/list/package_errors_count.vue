@@ -1,13 +1,9 @@
 <script>
 import { GlAlert, GlButton } from '@gitlab/ui';
-import { setUrlParams } from '~/lib/utils/url_utility';
+import { mergeUrlParams } from '~/lib/utils/url_utility';
 import { s__, sprintf } from '~/locale';
-import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { InternalEvents } from '~/tracking';
-import { WORKSPACE_GROUP, WORKSPACE_PROJECT } from '~/issues/constants';
-import { ERRORED_PACKAGE_TEXT } from '~/packages_and_registries/package_registry/constants';
 import DeleteModal from '~/packages_and_registries/package_registry/components/delete_modal.vue';
-import getPackageErrorsCountQuery from '~/packages_and_registries/package_registry/graphql/queries/get_package_errors_count.query.graphql';
 
 export default {
   name: 'PackageErrorsCount',
@@ -17,37 +13,19 @@ export default {
     DeleteModal,
   },
   mixins: [InternalEvents.mixin()],
-  inject: ['isGroupPage', 'fullPath'],
-  apollo: {
+  props: {
     errorPackages: {
-      query: getPackageErrorsCountQuery,
-      variables() {
-        return {
-          fullPath: this.fullPath,
-          isGroupPage: this.isGroupPage,
-        };
-      },
-      update(data) {
-        if (!data[this.graphqlResource]) {
-          this.reportToSentry();
-        }
-        return data[this.graphqlResource]?.packages ?? {};
-      },
-      error(error) {
-        this.reportToSentry(error);
-      },
+      type: Array,
+      required: false,
+      default: () => [],
     },
   },
   data() {
     return {
-      errorPackages: {},
       itemsToBeDeleted: [],
     };
   },
   computed: {
-    errorPackagesCount() {
-      return this.errorPackages.count;
-    },
     errorTitleAlert() {
       if (this.singleErrorPackage) {
         return sprintf(s__('PackageRegistry|There was an error publishing %{packageName}'), {
@@ -55,14 +33,12 @@ export default {
         });
       }
       return sprintf(s__('PackageRegistry|There was an error publishing %{count} packages'), {
-        count: this.errorPackagesCount,
+        count: this.errorPackages.length,
       });
     },
     errorMessageBodyAlert() {
       if (this.singleErrorPackage) {
-        return sprintf(this.$options.i18n.errorMessageBodyAlert, {
-          message: this.singleErrorPackage.statusMessage || ERRORED_PACKAGE_TEXT,
-        });
+        return this.singleErrorPackage.statusMessage || this.$options.i18n.errorMessageBodyAlert;
       }
 
       return sprintf(
@@ -70,30 +46,29 @@ export default {
           'PackageRegistry|Failed to publish %{count} packages. Delete these packages and try again.',
         ),
         {
-          count: this.errorPackagesCount,
+          count: this.errorPackages.length,
         },
       );
     },
-    graphqlResource() {
-      return this.isGroupPage ? WORKSPACE_GROUP : WORKSPACE_PROJECT;
-    },
     singleErrorPackage() {
-      if (this.errorPackagesCount === 1) {
-        const [errorPackage] = this.errorPackages.nodes;
+      if (this.errorPackages.length === 1) {
+        const [errorPackage] = this.errorPackages;
         return errorPackage;
       }
 
       return null;
     },
     showErrorPackageAlert() {
-      return this.errorPackagesCount > 0;
+      return this.errorPackages.length > 0;
     },
     errorPackagesHref() {
-      if (this.singleErrorPackage) {
+      // For reactivity we depend on showErrorPackageAlert so we update accordingly
+      if (!this.showErrorPackageAlert) {
         return '';
       }
 
-      return setUrlParams({ status: 'error' }, window.location.href, true);
+      const pageParams = { after: null, before: null };
+      return mergeUrlParams({ status: 'error', ...pageParams }, window.location.href);
     },
   },
   methods: {
@@ -104,12 +79,11 @@ export default {
       this.itemsToBeDeleted = [this.singleErrorPackage];
       this.$refs.deletePackagesModal.show();
     },
-    reportToSentry(error) {
-      Sentry.captureException(error);
-    },
   },
   i18n: {
-    errorMessageBodyAlert: s__('PackageRegistry|%{message}. Delete this package and try again.'),
+    errorMessageBodyAlert: s__(
+      'PackageRegistry|There was a timeout and the package was not published. Delete this package and try again.',
+    ),
   },
 };
 </script>
@@ -118,7 +92,7 @@ export default {
   <div>
     <gl-alert
       v-if="showErrorPackageAlert"
-      class="gl-mb-5 gl-mt-2"
+      class="gl-mt-5"
       variant="danger"
       :title="errorTitleAlert"
     >
