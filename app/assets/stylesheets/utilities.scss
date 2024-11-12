@@ -5,16 +5,8 @@
   see https://docs.gitlab.com/ee/development/fe_guide/style/scss.html#where-should-you-put-new-utility-classes.
 **/
 
-$type-scale: (
-  1: 12px,
-  2: 14px,
-  4: 20px,
-);
-
-@each $index, $size in $type-scale {
-  #{'.text-#{$index}'} {
-    font-size: $size;
-  }
+.text-4 {
+  font-size: 20px;
 }
 
 /*
@@ -32,6 +24,9 @@ $type-scale: (
  */
  $size-scale: (
   's': #{20 * $grid-size},
+  'l': #{40 * $grid-size},
+  'm': #{30 * $grid-size},
+  'xl': #{70 * $grid-size}
 );
 
 @each $index, $size in $size-scale {

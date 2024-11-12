@@ -16246,9 +16246,6 @@ msgstr ""
 msgid "Create %{workspace} label"
 msgstr ""
 
-msgid "Create New Directory"
-msgstr ""
-
 msgid "Create a Kubernetes cluster"
 msgstr ""
 
@@ -53306,9 +53303,6 @@ msgstr ""
 msgid "Start a Free Ultimate Trial"
 msgstr ""
 
-msgid "Start a new merge request with these changes"
-msgstr ""
-
 msgid "Start a review"
 msgstr ""
 
@@ -60013,6 +60007,9 @@ msgstr ""
 msgid "UserMapping|Awaiting reassignment"
 msgstr ""
 
+msgid "UserMapping|Contribution and membership reassignment cannot be undone. Incorrect reassignment %{linkStart}poses a security risk%{linkEnd}, so check carefully before you reassign."
+msgstr ""
+
 msgid "UserMapping|Don't reassign"
 msgstr ""
 
@@ -61812,6 +61809,9 @@ msgstr ""
 msgid "Webhooks|A pipeline's status changes."
 msgstr ""
 
+msgid "Webhooks|A project is created or removed."
+msgstr ""
+
 msgid "Webhooks|A release is created, updated, or deleted."
 msgstr ""
 
@@ -61939,6 +61939,9 @@ msgid "Webhooks|Only alphanumeric characters, periods, dashes, and underscores a
 msgstr ""
 
 msgid "Webhooks|Pipeline events"
+msgstr ""
+
+msgid "Webhooks|Project events"
 msgstr ""
 
 msgid "Webhooks|Project or group access token events"
