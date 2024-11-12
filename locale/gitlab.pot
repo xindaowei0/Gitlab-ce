@@ -57632,12 +57632,6 @@ msgid_plural "Todos|Marked %d to-dos as done"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Todos|Marked as done"
-msgstr ""
-
-msgid "Todos|Marked as undone"
-msgstr ""
-
 msgid "Todos|Member access request"
 msgstr ""
 
@@ -57678,6 +57672,9 @@ msgid "Todos|Raw text search is not currently supported. Please use the availabl
 msgstr ""
 
 msgid "Todos|Reason"
+msgstr ""
+
+msgid "Todos|Refresh To-Do List"
 msgstr ""
 
 msgid "Todos|Removed from Merge Train"

@@ -1,6 +1,15 @@
 <script>
 import { computed } from 'vue';
-import { GlLoadingIcon, GlKeysetPagination, GlLink, GlBadge, GlTab, GlTabs } from '@gitlab/ui';
+import {
+  GlLoadingIcon,
+  GlButton,
+  GlKeysetPagination,
+  GlLink,
+  GlBadge,
+  GlTab,
+  GlTabs,
+  GlTooltipDirective,
+} from '@gitlab/ui';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { createAlert } from '~/alert';
 import { s__ } from '~/locale';
@@ -8,13 +17,12 @@ import Tracking from '~/tracking';
 import {
   INSTRUMENT_TAB_LABELS,
   INSTRUMENT_TODO_FILTER_CHANGE,
-  INSTRUMENT_TODO_ITEM_CLICK,
   STATUS_BY_TAB,
+  TAB_PENDING,
+  TODO_WAIT_BEFORE_RELOAD,
 } from '~/todos/constants';
 import getTodosQuery from './queries/get_todos.query.graphql';
 import getPendingTodosCount from './queries/get_pending_todos_count.query.graphql';
-import markAsDoneMutation from './mutations/mark_as_done.mutation.graphql';
-import markAsPendingMutation from './mutations/mark_as_pending.mutation.graphql';
 import TodoItem from './todo_item.vue';
 import TodosEmptyState from './todos_empty_state.vue';
 import TodosFilterBar, { SORT_OPTIONS } from './todos_filter_bar.vue';
@@ -25,6 +33,7 @@ const ENTRIES_PER_PAGE = 20;
 export default {
   components: {
     GlLink,
+    GlButton,
     GlLoadingIcon,
     GlKeysetPagination,
     GlBadge,
@@ -35,6 +44,9 @@ export default {
     TodoItem,
     TodosMarkAllDoneButton,
   },
+  directives: {
+    GlTooltip: GlTooltipDirective,
+  },
   mixins: [Tracking.mixin()],
   provide() {
     return {
@@ -43,6 +55,8 @@ export default {
   },
   data() {
     return {
+      updatePid: null,
+      needsRefresh: false,
       cursor: {
         first: ENTRIES_PER_PAGE,
         after: null,
@@ -116,8 +130,14 @@ export default {
       return !this.isLoading && this.todos.length === 0;
     },
     showMarkAllAsDone() {
-      return this.currentTab === 0 && !this.showEmptyState;
+      return this.currentTab === TAB_PENDING && !this.showEmptyState;
     },
+  },
+  mounted() {
+    document.addEventListener('visibilitychange', this.handleVisibilityChanged);
+  },
+  beforeDestroy() {
+    document.removeEventListener('visibilitychange', this.handleVisibilityChanged);
   },
   methods: {
     nextPage(item) {
@@ -152,36 +172,39 @@ export default {
       this.alert?.dismiss();
       this.queryFilterValues = { ...data };
     },
-    async handleItemChanged(id, markedAsDone) {
-      await this.updateAllQueries(false);
-      this.showUndoToast(id, markedAsDone);
+    handleVisibilityChanged() {
+      if (!document.hidden) {
+        this.refetchAll(false);
+      }
     },
-    showUndoToast(todoId, markedAsDone) {
-      const message = markedAsDone ? s__('Todos|Marked as done') : s__('Todos|Marked as undone');
-      const mutation = markedAsDone ? markAsPendingMutation : markAsDoneMutation;
+    async handleItemChanged() {
+      this.needsRefresh = true;
 
-      const { hide } = this.$toast.show(message, {
-        action: {
-          text: s__('Todos|Undo'),
-          onClick: async () => {
-            hide();
-            await this.$apollo.mutate({ mutation, variables: { todoId } });
-            this.track(INSTRUMENT_TODO_ITEM_CLICK, {
-              label: markedAsDone ? 'undo_mark_done' : 'undo_mark_pending',
-            });
-            this.updateAllQueries(false);
-          },
-        },
-      });
+      await this.updateCounts();
+    },
+    async refetchAll(showSpinner) {
+      this.showSpinnerWhileLoading = showSpinner;
+
+      await Promise.all([this.updateCounts(), this.$apollo.queries.todos.refetch()]);
+
+      this.showSpinnerWhileLoading = true;
+      this.needsRefresh = false;
     },
     updateCounts() {
-      this.$apollo.queries.pendingTodosCount.refetch();
+      return this.$apollo.queries.pendingTodosCount.refetch();
     },
-    async updateAllQueries(showLoading = true) {
-      this.showSpinnerWhileLoading = showLoading;
-      this.updateCounts();
-      await this.$apollo.queries.todos.refetch();
-      this.showSpinnerWhileLoading = true;
+    markInteracting() {
+      clearTimeout(this.updatePid);
+    },
+    stoppedInteracting() {
+      if (this.updatePid) {
+        clearTimeout(this.updatePid);
+      }
+
+      this.updatePid = setTimeout(() => {
+        this.refetchAll(false);
+        this.updatePid = null;
+      }, TODO_WAIT_BEFORE_RELOAD);
     },
   },
 };
@@ -211,8 +234,21 @@ export default {
         </gl-tab>
       </gl-tabs>
 
-      <div v-if="showMarkAllAsDone" class="gl-my-3 gl-mr-5 gl-flex gl-items-center gl-justify-end">
-        <todos-mark-all-done-button :filters="queryFilterValues" @change="updateCounts" />
+      <div class="gl-my-3 gl-mr-5 gl-flex gl-items-center gl-justify-end gl-gap-3">
+        <gl-button
+          v-gl-tooltip.hover
+          icon="retry"
+          :aria-label="s__('Todos|Refresh To-Do List')"
+          :title="s__('Todos|Refresh To-Do List')"
+          :loading="isLoading"
+          @click.prevent="refetchAll(false)"
+        />
+
+        <todos-mark-all-done-button
+          v-if="showMarkAllAsDone"
+          :filters="queryFilterValues"
+          @change="updateCounts"
+        />
       </div>
     </div>
 
@@ -221,7 +257,12 @@ export default {
     <div>
       <div class="gl-flex gl-flex-col">
         <gl-loading-icon v-if="isLoading && showSpinnerWhileLoading" size="lg" class="gl-mt-5" />
-        <ul v-else class="gl-m-0 gl-border-collapse gl-list-none gl-p-0">
+        <ul
+          v-else
+          class="gl-m-0 gl-border-collapse gl-list-none gl-p-0"
+          @mouseenter="markInteracting"
+          @mouseleave="stoppedInteracting"
+        >
           <transition-group name="todos">
             <todo-item
               v-for="todo in todos"
