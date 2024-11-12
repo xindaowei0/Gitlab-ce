@@ -55,6 +55,7 @@ export default {
     deleteErrorMessage: s__(
       'Projects|An error occurred deleting the project. Please refresh the page to try again.',
     ),
+    ciCatalogBadge: s__('CiCatalog|CI/CD Catalog project'),
   },
   truncateTextToggleButtonProps: { class: '!gl-text-sm' },
   components: {
@@ -147,6 +148,9 @@ export default {
     },
     shouldShowAccessLevel() {
       return this.accessLevel !== undefined && this.accessLevel !== ACCESS_LEVEL_NO_ACCESS_INTEGER;
+    },
+    shouldShowCiCatalog() {
+      return this.project.isCatalogResource && this.project.exploreCatalogPath;
     },
     starsHref() {
       return `${this.project.webUrl}/-/starrers`;
@@ -295,6 +299,14 @@ export default {
                     :name="visibilityIcon"
                     class="gl-text-secondary"
                   />
+                </div>
+                <div v-if="shouldShowCiCatalog" class="gl-px-2">
+                  <gl-badge
+                    icon="catalog-checkmark"
+                    variant="info"
+                    :href="project.exploreCatalogPath"
+                    >{{ $options.i18n.ciCatalogBadge }}</gl-badge
+                  >
                 </div>
                 <div class="gl-px-2">
                   <gl-badge
