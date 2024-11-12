@@ -127,7 +127,9 @@ module Gitlab
             .sum(:batch_size)
         end
 
-        delegate :cursor?, to: :job_class
+        def cursor?
+          job_class.try(:cursor?)
+        end
 
         def reset_attempts_of_blocked_jobs!
           batched_jobs.blocked_by_max_attempts.each_batch(of: 100) do |batch|

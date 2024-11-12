@@ -36,6 +36,7 @@ module Gitlab
         private
 
         def run_jobs_for_migration(migration_name:, jobs:, run_until:)
+          Rails.logger.debug "Sampling jobs for #{migration_name}"
           per_background_migration_result_dir = File.join(@result_dir, migration_name)
 
           instrumentation = Instrumentation.new(result_dir: per_background_migration_result_dir,
@@ -46,10 +47,19 @@ module Gitlab
           jobs.each do |j|
             break if run_until <= Time.current
 
+            args_phrase = if j.batched_migration.cursor?
+                            "#{j.min_cursor} - #{j.max_cursor}"
+                          else
+                            "#{j.min_value} - #{j.max_value}"
+                          end
+
+            batch_name = batch_names.next
+
+            Rails.logger.debug "  #{batch_name} (#{args_phrase})"
             meta = { job_meta: job_meta(j) }
 
             instrumentation.observe(version: nil,
-              name: batch_names.next,
+              name: batch_name,
               connection: connection,
               meta: meta) do
               run_job(j)
