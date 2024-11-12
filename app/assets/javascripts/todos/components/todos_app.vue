@@ -10,6 +10,7 @@ import {
   INSTRUMENT_TODO_FILTER_CHANGE,
   INSTRUMENT_TODO_ITEM_CLICK,
   STATUS_BY_TAB,
+  TAB_PENDING,
 } from '~/todos/constants';
 import getTodosQuery from './queries/get_todos.query.graphql';
 import getPendingTodosCount from './queries/get_pending_todos_count.query.graphql';
@@ -116,7 +117,7 @@ export default {
       return !this.isLoading && this.todos.length === 0;
     },
     showMarkAllAsDone() {
-      return this.currentTab === 0 && !this.showEmptyState;
+      return this.currentTab === TAB_PENDING && !this.showEmptyState;
     },
   },
   methods: {
@@ -211,8 +212,11 @@ export default {
         </gl-tab>
       </gl-tabs>
 
-      <div v-if="showMarkAllAsDone" class="gl-my-3 gl-mr-5 gl-flex gl-items-center gl-justify-end">
-        <todos-mark-all-done-button :filters="queryFilterValues" @change="updateCounts" />
+      <div
+        v-show="showMarkAllAsDone"
+        class="gl-my-3 gl-mr-5 gl-flex gl-items-center gl-justify-end"
+      >
+        <todos-mark-all-done-button :filters="queryFilterValues" @change="updateAllQueries" />
       </div>
     </div>
 
