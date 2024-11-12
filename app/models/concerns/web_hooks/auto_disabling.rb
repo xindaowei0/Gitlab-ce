@@ -82,12 +82,6 @@ module WebHooks
       disabled_until.present? && disabled_until >= Time.current && recent_failures > FAILURE_THRESHOLD
     end
 
-    def permanently_disabled?
-      return false unless auto_disabling_enabled?
-
-      recent_failures > FAILURE_THRESHOLD && disabled_until.blank?
-    end
-
     def enable!
       return unless auto_disabling_enabled?
       return if recent_failures == 0 && disabled_until.nil? && backoff_count == 0
@@ -117,17 +111,6 @@ module WebHooks
       return unless changed?
 
       logger.info(hook_id: id, action: 'backoff', **attrs)
-      save(validate: false)
-    end
-
-    def failed!
-      return unless auto_disabling_enabled?
-      return unless recent_failures < MAX_FAILURES
-
-      attrs = { disabled_until: nil, backoff_count: 0, recent_failures: next_failure_count }
-
-      assign_attributes(**attrs)
-      logger.info(hook_id: id, action: 'disable', **attrs)
       save(validate: false)
     end
 
