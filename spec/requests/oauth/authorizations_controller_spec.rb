@@ -3,6 +3,7 @@
 require 'spec_helper'
 
 RSpec.describe Oauth::AuthorizationsController, feature_category: :system_access do
+  let_it_be(:organization) { create(:organization) }
   let_it_be(:user) { create(:user) }
   let_it_be(:application) { create(:oauth_application, redirect_uri: 'custom://test') }
 
@@ -12,7 +13,8 @@ RSpec.describe Oauth::AuthorizationsController, feature_category: :system_access
       response_type: 'code',
       scope: application.scopes,
       redirect_uri: application.redirect_uri,
-      state: SecureRandom.hex
+      state: SecureRandom.hex,
+      organization_id: organization.id
     }
   end
 

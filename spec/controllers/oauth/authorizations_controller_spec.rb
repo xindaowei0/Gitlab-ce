@@ -3,6 +3,8 @@
 require 'spec_helper'
 
 RSpec.describe Oauth::AuthorizationsController do
+  let_it_be(:organization) { create(:organization) }
+
   let(:user) { create(:user) }
   let(:application_scopes) { 'api read_user' }
   let(:confidential) { true }
@@ -21,7 +23,8 @@ RSpec.describe Oauth::AuthorizationsController do
       response_type: "code",
       client_id: application.uid,
       redirect_uri: application.redirect_uri,
-      state: 'state'
+      state: 'state',
+      organization_id: organization.id
     }
   end
 
