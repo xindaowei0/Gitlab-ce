@@ -134,10 +134,6 @@ ci_runners:
   - table: users
     column: creator_id
     on_delete: async_nullify
-ci_runners_e59bb2812d:
-  - table: users
-    column: creator_id
-    on_delete: async_nullify
 ci_running_builds:
   - table: projects
     column: project_id
