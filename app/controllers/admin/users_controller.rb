@@ -210,10 +210,13 @@ class Admin::UsersController < Admin::ApplicationController
   end
 
   def create
-    opts = user_params.merge(reset_password: true, skip_confirmation: true)
-    opts[:organization_id] ||= Current.organization&.id
+    opts = {
+      reset_password: true,
+      skip_confirmation: true,
+      organization_id: Current.organization&.id
+    }
 
-    @user = Users::CreateService.new(current_user, opts).execute
+    @user = Users::CreateService.new(current_user, user_params.merge(opts)).execute
 
     respond_to do |format|
       if @user.persisted?
@@ -380,8 +383,6 @@ class Admin::UsersController < Admin::ApplicationController
       :mastodon,
       :name,
       :note,
-      :organization_id,
-      :organization_access_level,
       :password_expires_at,
       :private_profile,
       :projects_limit,
@@ -410,7 +411,7 @@ class Admin::UsersController < Admin::ApplicationController
     Gitlab::AppLogger.info(format(_("User %{current_user_username} has started impersonating %{username}"), current_user_username: current_user.username, username: user.username))
   end
 
-  # method overridden in EE
+  # method overriden in EE
   def unlock_user
     update_user(&:unlock_access!)
   end
@@ -422,7 +423,7 @@ class Admin::UsersController < Admin::ApplicationController
     @impersonation_error_text = @can_impersonate ? nil : helpers.impersonation_error_text(user, impersonation_in_progress?)
   end
 
-  # method overridden in EE
+  # method overriden in EE
   def prepare_user_for_update(user)
     user.skip_reconfirmation!
     user.send_only_admin_changed_your_password_notification! if admin_making_changes_for_another_user?

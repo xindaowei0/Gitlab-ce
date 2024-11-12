@@ -152,16 +152,8 @@ In this example:
   or as a directory `templates/secret-detection/` containing a `template.yml`.
 - `1.0.0` is the [version](#component-versions) of the component.
 
-Pipeline configuration and component configuration are not processed independently.
-When a pipeline starts, any included component configuration [merges](../yaml/includes.md#merge-method-for-include)
-into the pipeline's configuration. If your pipeline and the component both contain configuration with the same name,
-they can interact in unexpected ways.
-
-For example, two jobs with the same name would merge together into a single job.
-Similarly, a component using `extends` for configuration with the same name as a job in your pipeline
-could extend the wrong configuration. Make sure your pipeline and the component do not share
-any configuration with the same name, unless you intend to [override](../yaml/includes.md#override-included-configuration-values)
-the component's configuration.
+When GitLab creates a new pipeline, the component's configuration is fetched and added to
+the pipeline's configuration.
 
 To use GitLab.com components in a self-managed instance, you must
 [mirror the component project](#use-a-gitlabcom-component-in-a-self-managed-instance).
@@ -804,19 +796,3 @@ This GitLab CI configuration is invalid: Component 'gitlab.com/my-namespace/my-p
 
 The `~latest` behavior [was updated](https://gitlab.com/gitlab-org/gitlab/-/issues/442238)
 in GitLab 16.10. It now refers to the latest semantic version of the catalog resource. To resolve this issue, [create a new release](#publish-a-new-release).
-
-### Error: `Build component error: Spec must be a valid json schema`
-
-If a component has invalid formatting, you might not be able to create a release
-and could receive an error like `Build component error: Spec must be a valid json schema`.
-
-This error can be caused by an empty `spec:inputs` section. If your configuration
-does not use any inputs, you can make the `spec` section empty instead. For example:
-
-```yaml
-spec:
----
-
-my-component:
-  script: echo
-```

@@ -29,7 +29,6 @@ class User < ApplicationRecord
   include RestrictedSignup
   include StripAttribute
   include EachBatch
-  include IgnorableColumns
   include CrossDatabaseIgnoredTables
   include UseSqlFunctionForPrimaryKeyLookups
 
@@ -45,8 +44,6 @@ class User < ApplicationRecord
     url: 'https://gitlab.com/gitlab-org/gitlab/-/issues/424285',
     on: :destroy
   )
-
-  ignore_column :last_access_from_pipl_country_at, remove_after: '2024-11-17', remove_with: '17.7'
 
   DEFAULT_NOTIFICATION_LEVEL = :participating
 
@@ -458,7 +455,6 @@ class User < ApplicationRecord
   delegate :discord, :discord=, to: :user_detail, allow_nil: true
   delegate :email_reset_offered_at, :email_reset_offered_at=, to: :user_detail, allow_nil: true
   delegate :project_authorizations_recalculated_at, :project_authorizations_recalculated_at=, to: :user_detail, allow_nil: true
-  delegate :bot_namespace, :bot_namespace=, to: :user_detail, allow_nil: true
 
   accepts_nested_attributes_for :user_preference, update_only: true
   accepts_nested_attributes_for :user_detail, update_only: true
@@ -1067,10 +1063,6 @@ class User < ApplicationRecord
     def username_exists?(username)
       exists?(username: username)
     end
-
-    def ends_with_reserved_file_extension?(username)
-      Mime::EXTENSION_LOOKUP.keys.any? { |type| username.end_with?(".#{type}") }
-    end
   end
 
   #
@@ -1085,7 +1077,7 @@ class User < ApplicationRecord
     username
   end
 
-  def to_reference(_from = nil, target_container: nil, full: nil)
+  def to_reference(_from = nil, target_project: nil, full: nil)
     "#{self.class.reference_prefix}#{username}"
   end
 
@@ -1311,16 +1303,6 @@ class User < ApplicationRecord
           groups_from_shares
         ])
     end
-  end
-
-  # Used to search on the user's authorized_groups effeciently by using a CTE
-  def search_on_authorized_groups(query, use_minimum_char_limit: true)
-    authorized_groups_cte = Gitlab::SQL::CTE.new(:authorized_groups, authorized_groups)
-    authorized_groups_cte_alias = authorized_groups_cte.table.alias(Group.table_name)
-    Group
-      .with(authorized_groups_cte.to_arel)
-      .from(authorized_groups_cte_alias)
-      .search(query, use_minimum_char_limit: use_minimum_char_limit)
   end
 
   # Returns the groups a user is a member of, either directly or through a parent group
@@ -1988,12 +1970,10 @@ class User < ApplicationRecord
   end
 
   # Returns true if the user can be removed, false otherwise.
-  # A user can be removed if they do not own any groups or organizations where they are the sole owner
+  # A user can be removed if they do not own any groups where they are the sole owner
   # Method `none?` is used to ensure faster retrieval, See https://gitlab.com/gitlab-org/gitlab/-/issues/417105
 
   def can_be_removed?
-    return solo_owned_groups.none? && solo_owned_organizations.none? if Feature.enabled?(:ui_for_organizations)
-
     solo_owned_groups.none?
   end
 
@@ -2679,7 +2659,7 @@ class User < ApplicationRecord
   end
 
   def check_username_format
-    return if username.blank? || !self.class.ends_with_reserved_file_extension?(username)
+    return if username.blank? || Mime::EXTENSION_LOOKUP.keys.none? { |type| username.end_with?(".#{type}") }
 
     errors.add(:username, _('ending with a reserved file extension is not allowed.'))
   end
@@ -2780,8 +2760,6 @@ class User < ApplicationRecord
   end
 
   def create_default_organization_user
-    return unless organizations.blank?
-
     Organizations::OrganizationUser.create_default_organization_record_for(id, user_is_admin: admin?)
   end
 

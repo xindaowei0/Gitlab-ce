@@ -179,7 +179,9 @@ module Ci
 
     def expire_in=(value)
       self.expire_at =
-        (::Gitlab::Ci::Build::DurationParser.new(value).seconds_from_now if value)
+        if value
+          ::Gitlab::Ci::Build::DurationParser.new(value).seconds_from_now
+        end
     end
 
     def stored?

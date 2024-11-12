@@ -158,8 +158,7 @@ Billable users count toward the number of subscription seats purchased in your s
 A user is not counted as a billable user if:
 
 - They are pending approval.
-- They have only the [Guest role on an Ultimate subscription](#free-guest-users).
-- They have only the [Minimal Access role](../../user/permissions.md#users-with-minimal-access) for any GitLab.com subscriptions.
+- They have the [Guest role on an Ultimate subscription](#free-guest-users).
 - They are a [banned member](../../user/group/moderate_users.md#ban-a-user).
 - They are a [blocked user](../../administration/moderate_users.md#block-a-user).
 - The account is a GitLab-created service account:
@@ -216,7 +215,7 @@ This setting restricts groups from adding new billable users when there are no s
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/348481) in GitLab 15.2 [with a flag](../../administration/feature_flags.md) named `seat_flag_alerts`.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/362041) in GitLab 15.4. Feature flag `seat_flag_alerts` removed.
 
-If you have the Owner role for the top-level group, an alert notifies you
+If you have the Owner role of the top-level group, an alert notifies you
 of your total seat usage.
 
 The alert displays on group, subgroup, and project

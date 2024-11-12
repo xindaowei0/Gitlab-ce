@@ -167,7 +167,7 @@ describe('List Page', () => {
     beforeEach(() => {
       const config = {
         showContainerRegistrySettings: true,
-        settingsPath: 'bar',
+        cleanupPoliciesSettingsPath: 'bar',
       };
       mountComponent({ config });
     });

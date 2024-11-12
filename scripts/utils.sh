@@ -142,13 +142,8 @@ function assets_compile_script() {
 
 function setup_database_yml() {
   if [ "$DECOMPOSED_DB" == "true" ]; then
-    if [ "$SEC_DECOMPOSED_DB" == "true" ]; then
-      echo "Using SEC decomposed database config (config/database.yml.decomposed-sec-postgresql)"
-      cp config/database.yml.decomposed-sec-postgresql config/database.yml
-    else
-      echo "Using decomposed database config (config/database.yml.decomposed-postgresql)"
-      cp config/database.yml.decomposed-postgresql config/database.yml
-    fi
+    echo "Using decomposed database config (config/database.yml.decomposed-postgresql)"
+    cp config/database.yml.decomposed-postgresql config/database.yml
   else
     echo "Using two connections, single database config (config/database.yml.postgresql)"
     cp config/database.yml.postgresql config/database.yml
@@ -209,10 +204,6 @@ function install_gitlab_gem() {
 
 function install_tff_gem() {
   run_timed_command "gem install test_file_finder --no-document --version 0.3.1"
-}
-
-function install_activesupport_gem() {
-  run_timed_command "gem install activesupport --no-document --version 7.0.8.4"
 }
 
 function install_junit_merge_gem() {

@@ -1,11 +1,5 @@
 <script>
-import {
-  GlLoadingIcon,
-  GlKeysetPagination,
-  GlCollapsibleListbox,
-  GlTooltipDirective,
-} from '@gitlab/ui';
-import { createAlert } from '~/alert';
+import { GlLoadingIcon, GlKeysetPagination, GlCollapsibleListbox } from '@gitlab/ui';
 import UsersTable from '~/vue_shared/components/users_table/users_table.vue';
 import {
   FIELD_NAME,
@@ -14,21 +8,10 @@ import {
   FIELD_LAST_ACTIVITY_ON,
 } from '~/vue_shared/components/users_table/constants';
 import { ACCESS_LEVEL_DEFAULT, ACCESS_LEVEL_OWNER } from '~/organizations/shared/constants';
-import { __, s__ } from '~/locale';
-import organizationUserUpdateMutation from '../graphql/mutations/organization_user_update.mutation.graphql';
+import { __ } from '~/locale';
 
 export default {
   name: 'UsersView',
-  i18n: {
-    errorMessage: s__(
-      'Organization|An error occurred updating the organization role. Please try again.',
-    ),
-    successMessage: s__('Organization|Organization role was updated successfully.'),
-    disabledRoleListboxTooltipText: s__('Organization|Organizations must have at least one owner.'),
-  },
-  directives: {
-    GlTooltip: GlTooltipDirective,
-  },
   components: {
     GlLoadingIcon,
     GlKeysetPagination,
@@ -68,54 +51,9 @@ export default {
       default: false,
     },
   },
-  data() {
-    return {
-      roleListboxLoadingStates: [],
-    };
-  },
   methods: {
-    async onRoleSelect(accessLevel, user) {
-      this.roleListboxLoadingStates.push(user.gid);
-
-      try {
-        const {
-          data: {
-            organizationUserUpdate: { errors },
-          },
-        } = await this.$apollo.mutate({
-          mutation: organizationUserUpdateMutation,
-          variables: {
-            input: {
-              id: user.gid,
-              accessLevel,
-            },
-          },
-        });
-
-        if (errors.length) {
-          createAlert({ message: errors[0] });
-
-          return;
-        }
-
-        this.$toast.show(this.$options.i18n.successMessage);
-        this.$emit('role-change');
-      } catch (error) {
-        createAlert({ message: this.$options.i18n.errorMessage, error, captureError: true });
-      } finally {
-        this.roleListboxLoadingStates.splice(this.roleListboxLoadingStates.indexOf(user.gid), 1);
-      }
-    },
     roleListboxItemText(accessLevel) {
       return this.$options.roleListboxItems.find((item) => item.value === accessLevel).text;
-    },
-    isRoleListboxDisabled(user) {
-      return user.isLastOwner;
-    },
-    roleListboxTooltip(user) {
-      return this.isRoleListboxDisabled(user)
-        ? this.$options.i18n.disabledRoleListboxTooltipText
-        : null;
     },
   },
 };
@@ -132,21 +70,12 @@ export default {
         :column-widths="$options.usersTable.columnWidths"
       >
         <template #organization-role="{ user }">
-          <div
-            v-gl-tooltip="{ disabled: !roleListboxTooltip(user), title: roleListboxTooltip(user) }"
-            class="gl-rounded-base focus:gl-focus"
-            :tabindex="isRoleListboxDisabled(user) && 0"
-          >
-            <gl-collapsible-listbox
-              :disabled="isRoleListboxDisabled(user)"
-              :selected="user.accessLevel.stringValue"
-              block
-              toggle-class="gl-form-input-xl"
-              :items="$options.roleListboxItems"
-              :loading="roleListboxLoadingStates.includes(user.gid)"
-              @select="onRoleSelect($event, user)"
-            />
-          </div>
+          <gl-collapsible-listbox
+            :selected="user.accessLevel.stringValue"
+            block
+            toggle-class="gl-form-input-xl"
+            :items="$options.roleListboxItems"
+          />
         </template>
       </users-table>
       <div class="gl-flex gl-justify-center">

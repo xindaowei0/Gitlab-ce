@@ -16,10 +16,26 @@ module Types
           Types::WorkItems::ClosingMergeRequestType.connection_type,
           null: true,
           description: 'Merge requests that will close the work item when merged.'
+        field :related_branches,
+          Types::WorkItems::RelatedBranchType.connection_type,
+          calls_gitaly: true,
+          description: 'Branches that have referred to the work item, but do not have an associated merge request.',
+          null: true do
+          extension ::Gitlab::Graphql::Limit::FieldCallCount, limit: 1
+        end
         field :will_auto_close_by_merge_request,
           GraphQL::Types::Boolean,
           null: false,
           description: 'Whether the work item will automatically be closed when a closing merge request is merged.'
+
+        def related_branches
+          return [] unless object.work_item.project
+
+          ::Issues::RelatedBranchesService
+            .new(container: object.work_item.project, current_user: current_user)
+            .execute(object.work_item)
+            .map { |branch| branch.merge(compare_path: branch_path(branch)) }
+        end
 
         def closing_merge_requests
           if object.closing_merge_requests.loaded?
@@ -27,6 +43,14 @@ module Types
           else
             object.closing_merge_requests.preload_merge_request_for_authorization
           end
+        end
+
+        def branch_path(branch)
+          Gitlab::Routing.url_helpers.project_compare_path(
+            object.work_item.project,
+            from: object.work_item.project.default_branch,
+            to: branch[:name]
+          )
         end
       end
       # rubocop:enable Graphql/AuthorizeTypes
