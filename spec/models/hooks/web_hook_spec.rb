@@ -625,7 +625,7 @@ RSpec.describe WebHook, feature_category: :webhooks do
       end
     end
 
-    context 'when we have exhausted the grace period' do
+    context 'when we are above the grace failure threshold' do
       before do
         hook.update!(recent_failures: WebHooks::AutoDisabling::FAILURE_THRESHOLD)
       end
@@ -638,26 +638,27 @@ RSpec.describe WebHook, feature_category: :webhooks do
         expect { hook.backoff! }.to change(hook, :backoff_count).by(1)
       end
 
-      context 'when we have backed off MAX_FAILURES times' do
+      context 'when we have backed off FAILURE_THRESHOLD times' do
         before do
-          stub_const("WebHooks::AutoDisabling::MAX_FAILURES", 5)
-          (WebHooks::AutoDisabling::FAILURE_THRESHOLD + 5).times { hook.backoff! }
+          WebHooks::AutoDisabling::FAILURE_THRESHOLD.times { hook.backoff! }
         end
 
-        it 'does not let the backoff count exceed the maximum failure count' do
+        it 'has an initial backoff_count value' do
+          expect(hook.backoff_count).to eq(1)
+        end
+
+        it 'treats further calls to #backoff! as no-ops' do
           expect { hook.backoff! }.not_to change(hook, :backoff_count)
+          expect { hook.backoff! }.not_to change(hook, :disabled_until)
         end
 
-        it 'does not change disabled_until', :skip_freeze_time do
-          travel_to(hook.disabled_until - 1.minute) do
-            expect { hook.backoff! }.not_to change(hook, :disabled_until)
-          end
-        end
-
-        it 'changes disabled_until when it has elapsed', :skip_freeze_time do
+        it 'changes disabled_until and increments backoff_count when the backoff time has elapsed', :skip_freeze_time do
           travel_to(hook.disabled_until + 1.minute) do
-            expect { hook.backoff! }.to change { hook.disabled_until }
-            expect(hook.backoff_count).to eq(WebHooks::AutoDisabling::MAX_FAILURES)
+            next_expected_disabled_until = hook.send(:next_backoff).from_now
+
+            expect { hook.backoff! }
+              .to change { hook.reload.disabled_until }.to(next_expected_disabled_until)
+              .and(change { hook.reload.backoff_count }.to(2))
           end
         end
       end
