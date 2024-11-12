@@ -2043,8 +2043,9 @@ RSpec.describe Ci::CreatePipelineService, :clean_gitlab_redis_cache, feature_cat
 
     describe 'pipeline creation status updating' do
       context 'when the pipeline creation succeeds' do
-        it 'updates the status with `succeeded`' do
-          expect(::Ci::PipelineCreation::Requests).to receive(:succeeded).with({ 'key' => '123', 'id' => '456' })
+        it 'updates the status with `succeeded` and the pipeline ID' do
+          expect(::Ci::PipelineCreation::Requests).to receive(:succeeded)
+            .with({ 'key' => '123', 'id' => '456' }, kind_of(Integer))
 
           execute_service(pipeline_creation_request: { 'key' => '123', 'id' => '456' })
         end
@@ -2054,7 +2055,8 @@ RSpec.describe Ci::CreatePipelineService, :clean_gitlab_redis_cache, feature_cat
         let_it_be_with_reload(:user) { create(:user) }
 
         it 'updates the status with `failed`' do
-          expect(::Ci::PipelineCreation::Requests).to receive(:failed).with({ 'key' => '123', 'id' => '456' })
+          expect(::Ci::PipelineCreation::Requests).to receive(:failed)
+            .with({ 'key' => '123', 'id' => '456' }, 'Insufficient permissions to create a new pipeline')
 
           execute_service(pipeline_creation_request: { 'key' => '123', 'id' => '456' })
         end
