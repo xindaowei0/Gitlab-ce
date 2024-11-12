@@ -95,6 +95,14 @@ RSpec.describe Current, feature_category: :cell do
     end
   end
 
+  shared_examples 'operation that does not track `fallback_current_organization_to_default`' do
+    it 'does not generate an internal tracking event' do
+      expect(Gitlab::InternalEvents).not_to receive(:track_event)
+
+      subject
+    end
+  end
+
   describe '.organization' do
     subject(:assigned_organization) { described_class.organization }
 
@@ -124,6 +132,63 @@ RSpec.describe Current, feature_category: :cell do
 
       it 'returns assigned organization' do
         expect(assigned_organization).to eq(current_organization)
+      end
+
+      it_behaves_like 'operation that does not track `fallback_current_organization_to_default`'
+
+      context 'when `fallback_organization_used` request store is true', :request_store do
+        let(:event) { 'fallback_current_organization_to_default' }
+        let(:category) { described_class.name }
+        let(:additional_properties) { { label: 'foo' } }
+
+        before do
+          allow(Gitlab::ApplicationContext).to receive(:current_context_attribute).with(:caller_id).and_return('foo')
+
+          Gitlab::SafeRequestStore.write(:fallback_organization_used, true)
+        end
+
+        it 'generates internal tracking event with expected properties' do
+          expect(Gitlab::InternalEvents)
+            .to receive(:track_event)
+                  .with(event, { category: category, additional_properties: additional_properties })
+                  .and_call_original
+
+          assigned_organization
+        end
+
+        it_behaves_like 'internal event tracking'
+
+        context 'when `track_organization_fallback` flag is disabled' do
+          before do
+            stub_feature_flags(track_organization_fallback: false)
+          end
+
+          it_behaves_like 'operation that does not track `fallback_current_organization_to_default`'
+        end
+      end
+    end
+  end
+
+  describe '.skip_track_organization_call', :request_store do
+    subject(:execute) do
+      described_class.skip_track_organization_call { described_class.organization }
+    end
+
+    before do
+      Gitlab::SafeRequestStore.write(:fallback_organization_used, true)
+
+      described_class.organization = current_organization
+    end
+
+    it_behaves_like 'operation that does not track `fallback_current_organization_to_default`'
+
+    [true, false, nil].each do |initial_value|
+      it 'resets the `fallback_organization_used` request store to its initial value' do
+        Gitlab::SafeRequestStore.write(:fallback_organization_used, initial_value)
+
+        execute
+
+        expect(Gitlab::SafeRequestStore.read(:fallback_organization_used)).to eq(initial_value)
       end
     end
   end

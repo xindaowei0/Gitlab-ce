@@ -39,6 +39,9 @@ msgstr ""
 msgid " Try to %{action} this file again."
 msgstr ""
 
+msgid " You need to do this before %{grace_period_deadline}."
+msgstr ""
+
 msgid " and "
 msgstr ""
 
@@ -1985,12 +1988,6 @@ msgid "500|500: Encoding error"
 msgstr ""
 
 msgid "500|Page cannot be loaded because of an encoding error."
-msgstr ""
-
-msgid "503|503: Service unavailable"
-msgstr ""
-
-msgid "503|Please contact your GitLab administrator if you think this is a mistake."
 msgstr ""
 
 msgid ":%{startLine} to %{endLine}"
@@ -5034,9 +5031,6 @@ msgstr ""
 msgid "After it is removed, the fork relationship can only be restored by using the API. This project will no longer be able to receive or send merge requests to the upstream project or other forks."
 msgstr ""
 
-msgid "After scheduled date"
-msgstr ""
-
 msgid "After the export is complete, download the data file from a notification email or from this page. You can then import the data file from the %{strong_text_start}Create new group%{strong_text_end} page of another GitLab instance."
 msgstr ""
 
@@ -6655,9 +6649,6 @@ msgid "Any milestone"
 msgstr ""
 
 msgid "Any user who is added or requests access in excess of the user cap must be approved by an administrator"
-msgstr ""
-
-msgid "Anytime"
 msgstr ""
 
 msgid "App ID"
@@ -10195,9 +10186,6 @@ msgstr ""
 msgid "BulkImport|Import is finished. Pick another name for re-import"
 msgstr ""
 
-msgid "BulkImport|Import user memberships"
-msgstr ""
-
 msgid "BulkImport|Import with projects"
 msgstr ""
 
@@ -10280,9 +10268,6 @@ msgid "BulkImport|Review results"
 msgstr ""
 
 msgid "BulkImport|Select parent group"
-msgstr ""
-
-msgid "BulkImport|Select whether user memberships in groups and projects are imported."
 msgstr ""
 
 msgid "BulkImport|Showing %{start}-%{end} of %{total}"
@@ -10897,9 +10882,6 @@ msgid "Cannot make the epic confidential if it contains non-confidential issues"
 msgstr ""
 
 msgid "Cannot merge"
-msgstr ""
-
-msgid "Cannot merge until this date and time."
 msgstr ""
 
 msgid "Cannot modify %{profile_name} referenced in scan"
@@ -14804,9 +14786,6 @@ msgid "Configure custom rules for Jira issue key matching"
 msgstr ""
 
 msgid "Configure import sources and settings related to import and export features."
-msgstr ""
-
-msgid "Configure it later"
 msgstr ""
 
 msgid "Configure pipeline"
@@ -19530,6 +19509,9 @@ msgid "Developer (default)"
 msgstr ""
 
 msgid "Development widget is not enabled for this work item type"
+msgstr ""
+
+msgid "Devfile"
 msgstr ""
 
 msgid "Device name"
@@ -34234,9 +34216,6 @@ msgstr ""
 msgid "MergeRequests|Mark as draft"
 msgstr ""
 
-msgid "MergeRequests|Merge can start"
-msgstr ""
-
 msgid "MergeRequests|Merge request cherry-pick failed"
 msgstr ""
 
@@ -34244,9 +34223,6 @@ msgid "MergeRequests|Merge request revert failed"
 msgstr ""
 
 msgid "MergeRequests|Reference copied"
-msgstr ""
-
-msgid "MergeRequests|Requires that merge checks pass."
 msgstr ""
 
 msgid "MergeRequests|Squashing failed: Squash the commits locally, resolve any conflicts, then push the branch."
@@ -36484,9 +36460,6 @@ msgstr ""
 msgid "No merge requests found"
 msgstr ""
 
-msgid "No merge requests match this list."
-msgstr ""
-
 msgid "No messages were logged"
 msgstr ""
 
@@ -38581,19 +38554,6 @@ msgstr ""
 
 msgid "Organization|Organizations"
 msgstr ""
-
-msgid "Organization|Organizations must have at least one owner."
-msgstr ""
-
-msgid "Organization|Organizations must have at least one owner. To delete the user, first assign a new owner to %{lastLink}."
-msgid_plural "Organization|Organizations must have at least one owner. To delete the user, first assign a new owner to %{links} %{boldStart}and%{boldEnd} %{lastLink}."
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "Organization|Organizations must have at least one owner. To delete the user, first assign a new owner to %{links} %{boldStart}and%{boldEnd} %{extrasCount} %{boldStart}other Organization%{boldEnd}."
-msgid_plural "Organization|Organizations must have at least one owner. To delete the user, first assign a new owner to %{links} %{boldStart}and%{boldEnd} %{extrasCount} %{boldStart}other Organizations%{boldEnd}."
-msgstr[0] ""
-msgstr[1] ""
 
 msgid "Organization|Perform advanced options such as deleting the organization."
 msgstr ""
@@ -49825,9 +49785,6 @@ msgstr ""
 msgid "SecurityOrchestration|Don't show the alert anymore"
 msgstr ""
 
-msgid "SecurityOrchestration|Edge case settings"
-msgstr ""
-
 msgid "SecurityOrchestration|Edit merge request approval policy"
 msgstr ""
 
@@ -49915,7 +49872,7 @@ msgstr ""
 msgid "SecurityOrchestration|For large groups, there may be a significant delay in applying policy changes to pre-existing merge requests. Policy changes typically apply almost immediately for newly created merge requests."
 msgstr ""
 
-msgid "SecurityOrchestration|Group ID: %{id}"
+msgid "SecurityOrchestration|Group with id: %{id}"
 msgstr ""
 
 msgid "SecurityOrchestration|Groups"
@@ -63218,9 +63175,6 @@ msgstr ""
 msgid "Workspaces|Create workspace"
 msgstr ""
 
-msgid "Workspaces|Created"
-msgstr ""
-
 msgid "Workspaces|Creating"
 msgstr ""
 
@@ -63275,9 +63229,6 @@ msgstr ""
 msgid "Workspaces|No terminated workspaces"
 msgstr ""
 
-msgid "Workspaces|Open workspace"
-msgstr ""
-
 msgid "Workspaces|Path to devfile"
 msgstr ""
 
@@ -63287,6 +63238,9 @@ msgstr ""
 msgid "Workspaces|Restart"
 msgstr ""
 
+msgid "Workspaces|Restarting"
+msgstr ""
+
 msgid "Workspaces|Running"
 msgstr ""
 
@@ -63294,9 +63248,6 @@ msgid "Workspaces|Start"
 msgstr ""
 
 msgid "Workspaces|Starting"
-msgstr ""
-
-msgid "Workspaces|Starting workspace"
 msgstr ""
 
 msgid "Workspaces|Stop"
@@ -63354,9 +63305,6 @@ msgid "Workspaces|Workspaces"
 msgstr ""
 
 msgid "Workspaces|Workspaces Settings"
-msgstr ""
-
-msgid "Workspaces|You can open the workspace only once it is ready."
 msgstr ""
 
 msgid "Workspaces|You can't create a workspace for this project"
@@ -64064,9 +64012,6 @@ msgid "You need git-lfs version %{min_git_lfs_version} (or greater) to continue.
 msgstr ""
 
 msgid "You need permission."
-msgstr ""
-
-msgid "You need to do this before %{grace_period_deadline}."
 msgstr ""
 
 msgid "You need to set terms to be enforced"
@@ -66104,9 +66049,6 @@ msgid "mrWidget|Can't bypass"
 msgstr ""
 
 msgid "mrWidget|Cancel auto-merge"
-msgstr ""
-
-msgid "mrWidget|Cannot merge until %{mergeAfter}"
 msgstr ""
 
 msgid "mrWidget|Checking if merge request can be merged…"

@@ -163,7 +163,7 @@ module Gitlab
     def current_organization
       return unless ::Current.organization_assigned
 
-      ::Current.organization
+      ::Current.skip_track_organization_call { ::Current.organization }
     end
     # rubocop:enable Gitlab/AvoidCurrentOrganization
   end
