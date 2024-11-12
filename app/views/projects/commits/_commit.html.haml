@@ -23,12 +23,13 @@
 - show_project_name = local_assigns.fetch(:show_project_name, false)
 - toggle_commit_message = _("Toggle commit description")
 - add_page_specific_style 'page_bundles/commit_description'
+- show_history_button = request.path.match?(%r{/merge_requests/\d+/commits|/commits/})
 
 %li{ class: ["commit flex-row", ("js-toggle-container" if collapsible)], id: "commit-#{commit.short_id}" }
   .gl-self-start.gl-hidden.sm:gl-block
     = author_avatar(commit, size: 32, has_tooltip: false)
 
-  .commit-detail.flex-list.gl-flex.gl-justify-between.gl-items-center.gl-grow.gl-min-w-0
+  .commit-detail.flex-list.gl-flex.gl-justify-between.gl-items-start.gl-grow.gl-min-w-0
     .commit-content{ data: { testid: 'commit-content' } }
       - if view_details && merge_request
         = link_to commit.title, project_commit_path(project, commit.id, merge_request_iid: merge_request.iid), class: ["commit-row-message item-title js-onboarding-commit-item", ("font-italic" if commit.message.empty?)], data: link_data_attrs
@@ -58,7 +59,8 @@
         %pre{ class: ["commit-row-description gl-mb-3 gl-whitespace-pre-wrap", (collapsible ? "js-toggle-content" : "!gl-block")] }
           = preserve(markdown_field(commit, :description))
 
-    .commit-actions.flex-row
+
+    .commit-actions.gl-flex.gl-items-center
       - if tags.present?
         = gl_badge_tag(variant: :neutral, icon: 'tag', class: 'gl-font-monospace') do
           - if tags.size > 1
@@ -82,3 +84,8 @@
           = commit.short_id
         = clipboard_button(text: commit.id, category: :primary, size: :medium, title: _("Copy commit SHA"))
         = link_to_browse_code(project, commit)
+
+      - unless show_history_button
+        #js-commit-history-link{ data: { history_link: project_commits_path(@project, @ref) } }
+          = render Pajamas::ButtonComponent.new(category: :tertiary) do
+            = _('History')

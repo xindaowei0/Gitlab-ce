@@ -1,0 +1,70 @@
+-#-----------------------------------------------------------------
+  WARNING: Please keep changes up-to-date with the following files:
+  - `assets/javascripts/diffs/components/commit_item.vue`
+
+  EXCEPTION WARNING - see above `.vue` file for de-sync drift
+
+  WARNING: When introducing new content here, please consider what
+           changes may need to be made in the cache keys used to
+           wrap this view, found in
+           CommitsHelper#commit_partial_cache_key
+-#-----------------------------------------------------------------
+- view_details      = local_assigns.fetch(:view_details, false)
+- merge_request     = local_assigns.fetch(:merge_request, nil)
+- project           = local_assigns.fetch(:project) { merge_request&.project }
+- commit            = commit.present(current_user: current_user)
+- collapsible       = local_assigns.fetch(:collapsible, true)
+- link_data_attrs   = local_assigns.fetch(:link_data_attrs, {})
+- link              = commit_path(project, commit, merge_request: merge_request)
+- toggle_commit_message = _("Toggle commit description")
+- add_page_specific_style 'page_bundles/commit_description'
+- show_history_button = request.path.match?(%r{/merge_requests/\d+/commits|/commits/})
+
+%li{ class: ["commit flex-row", ("js-toggle-container" if collapsible)], id: "commit-#{commit.short_id}" }
+  .gl-flex.gl-items-center.gl-justify-between.gl-p-2
+    .gl-flex.gl-items-center.gl-gap-3
+      .gl-self-start.gl-block
+        = author_avatar(commit, size: 32, has_tooltip: false, css_class: 'gl-inline-block')
+
+      .committer.gl-text-sm
+        - commit_authored_timeago = time_ago_with_tooltip(commit.authored_date, placement: 'bottom')
+        - commit_text = _("%{commit_authored_timeago}") % { commit_authored_timeago: commit_authored_timeago }
+        = commit_text.html_safe
+
+      .commit-sha-group
+        .label.label-monospace.monospace
+        - if view_details && merge_request
+          = link_to commit.short_id, project_commit_path(project, commit.id, merge_request_iid: merge_request.iid), class: ["commit-row-message item-title js-onboarding-commit-item", ("font-italic" if commit.message.empty?)], data: link_data_attrs
+        - else
+          = link_to commit.short_id, project_commit_path(project, commit.id), class: ["commit-row-message item-title js-onboarding-commit-item", ("font-italic" if commit.message.empty?)], data: link_data_attrs
+
+    .commit-actions.gl-flex.gl-items-center
+      - if commit.description? && collapsible
+        = render Pajamas::ButtonComponent.new(icon: 'ellipsis_h', button_options: { class: 'button-ellipsis-horizontal text-expander js-toggle-button', data: { toggle: 'tooltip', container: 'body', collapse_title: toggle_commit_message, expand_title: toggle_commit_message }, title: toggle_commit_message, aria: { label: toggle_commit_message }})
+
+      - unless show_history_button
+        #js-commit-history-link{ data: { history_link: project_commits_path(@project, @ref) } }
+          = render Pajamas::ButtonComponent.new(category: :tertiary) do
+            = _('History')
+
+  %div{ class: ["gl-hidden gl-mt-2", (collapsible ? "js-toggle-content" : "!gl-block")] }
+    - if view_details && merge_request
+      = link_to commit.title, project_commit_path(project, commit.id, merge_request_iid: merge_request.iid), class: ["commit-row-message item-title js-onboarding-commit-item", ("font-italic" if commit.message.empty?)], data: link_data_attrs
+    - else
+      = link_to_markdown_field(commit, :title, link, class: "commit-row-message item-title js-onboarding-commit-item #{'font-italic' if commit.message.empty?}", data: link_data_attrs)
+
+    .committer.gl-text-sm
+      - commit_author_link = commit_author_link(commit, avatar: false, size: 24)
+      - commit_authored_timeago = time_ago_with_tooltip(commit.authored_date, placement: 'bottom')
+      - if commit.different_committer? && commit.committer
+        - commit_committer_link = commit_committer_link(commit)
+        - commit_committer_timeago = time_ago_with_tooltip(commit.committed_date, placement: 'bottom')
+        - commit_committer_avatar = commit_committer_avatar(commit.committer, size: 16, has_tooltip: false)
+        - commit_text =  _('%{commit_author_link} authored %{commit_authored_timeago} and %{commit_committer_avatar} %{commit_committer_link} committed %{commit_committer_timeago}') % { commit_author_link: commit_author_link, commit_authored_timeago: commit_authored_timeago, commit_committer_avatar: commit_committer_avatar, commit_committer_link: commit_committer_link, commit_committer_timeago: commit_committer_timeago }
+      - else
+        - commit_text =  _('%{commit_author_link} authored %{commit_authored_timeago}') % { commit_author_link: commit_author_link, commit_authored_timeago: commit_authored_timeago }
+      #{ commit_text.html_safe }
+
+    - if commit.description?
+      %pre{ class: ["commit-row-description gl-whitespace-pre-wrap", (collapsible ? "js-toggle-content" : "!gl-block")] }
+        = preserve(markdown_field(commit, :description))

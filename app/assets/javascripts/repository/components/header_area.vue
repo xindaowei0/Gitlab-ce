@@ -19,7 +19,6 @@ export default {
   i18n: {
     compare: __('Compare'),
     findFile: __('Find file'),
-    history: __('History'),
   },
   components: {
     GlButton,
@@ -166,9 +165,6 @@ export default {
         class="shortcuts-compare"
         >{{ $options.i18n.compare }}</gl-button
       >
-      <gl-button v-if="!isReadmeView" :href="historyPath" data-testid="tree-history-control">{{
-        $options.i18n.history
-      }}</gl-button>
       <gl-button
         v-gl-tooltip.html="findFileTooltip"
         :aria-keyshortcuts="findFileShortcutKey"
