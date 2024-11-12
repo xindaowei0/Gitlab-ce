@@ -37,6 +37,10 @@ export default {
       type: Boolean,
       required: true,
     },
+    markdownPreviewPath: {
+      type: String,
+      required: true,
+    },
   },
   data() {
     return {
@@ -90,6 +94,9 @@ export default {
   },
   i18n: {
     resolveCommentsToggleText: s__('DesignManagement|Resolved Comments'),
+    newDiscussionText: s__(
+      `DesignManagement|Click on the image where you'd like to add a new comment.`,
+    ),
   },
   EMPTY_DISCUSSION_URL,
 };
@@ -111,13 +118,18 @@ export default {
             v-if="isLoggedIn && unresolvedDiscussions.length === 0"
             data-testid="new-discussion-disclaimer"
             :svg-path="$options.EMPTY_DISCUSSION_URL"
-          />
+          >
+            <template #description>
+              {{ $options.i18n.newDiscussionText }}
+            </template>
+          </gl-empty-state>
           <design-discussion
             v-for="discussion in unresolvedDiscussions"
             :key="discussion.id"
             :discussion="discussion"
             :design-id="$route.params.id"
             :noteable-id="design.id"
+            :markdown-preview-path="markdownPreviewPath"
             data-testid="unresolved-discussion"
             @update-active-discussion="updateActiveDesignDiscussion(discussion.notes[0].id)"
           />
@@ -133,6 +145,7 @@ export default {
                 :discussion="discussion"
                 :design-id="$route.params.id"
                 :noteable-id="design.id"
+                :markdown-preview-path="markdownPreviewPath"
                 :resolved-discussions-expanded="resolvedDiscussionsExpanded"
                 data-testid="resolved-discussion"
                 @update-active-discussion="updateActiveDesignDiscussion(discussion.notes[0].id)"

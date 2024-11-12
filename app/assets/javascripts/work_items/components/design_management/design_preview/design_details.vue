@@ -1,6 +1,7 @@
 <!-- eslint-disable vue/multi-word-component-names -->
 <script>
 import { GlAlert } from '@gitlab/ui';
+import { isNull } from 'lodash';
 import { createAlert } from '~/alert';
 import { fetchPolicies } from '~/lib/graphql';
 import { Mousetrap } from '~/lib/mousetrap';
@@ -20,6 +21,7 @@ import {
 import {
   updateStoreAfterDesignsArchive,
   updateWorkItemDesignCurrentTodosWidget,
+  updateStoreAfterAddImageDiffNote,
 } from '../cache_updates';
 import {
   DESIGN_DETAIL_LAYOUT_CLASSLIST,
@@ -27,6 +29,7 @@ import {
   DESIGN_VERSION_NOT_EXIST_ERROR,
   DESIGN_SINGLE_ARCHIVE_ERROR,
 } from '../constants';
+import DesignReplyForm from '../design_notes/design_reply_form.vue';
 import DesignPresentation from './design_presentation.vue';
 import DesignToolbar from './design_toolbar.vue';
 import DesignSidebar from './design_sidebar.vue';
@@ -41,6 +44,7 @@ export default {
     DesignSidebar,
     DesignToolbar,
     DesignScaler,
+    DesignReplyForm,
     GlAlert,
   },
   inject: ['fullPath'],
@@ -131,12 +135,33 @@ export default {
     design() {
       return this.localDesign || {};
     },
+    markdownPreviewPath() {
+      return `/${this.fullPath}/-/preview_markdown?target_type=Issue`;
+    },
     designVariables() {
       return {
         fullPath: this.fullPath,
         iid: this.iid,
         filenames: [this.$route.params.id],
         atVersion: this.designsVersion,
+      };
+    },
+    mutationVariables() {
+      const { x, y, width, height } = this.annotationCoordinates;
+      return {
+        noteableId: this.design.id,
+        position: {
+          headSha: this.design.diffRefs.headSha,
+          baseSha: this.design.diffRefs.baseSha,
+          startSha: this.design.diffRefs.startSha,
+          x,
+          y,
+          width,
+          height,
+          paths: {
+            newPath: this.design.fullPath,
+          },
+        },
       };
     },
     hasValidVersion() {
@@ -179,6 +204,9 @@ export default {
       }
       return true;
     },
+    isAnnotating() {
+      return Boolean(this.annotationCoordinates);
+    },
   },
   watch: {
     resolvedDiscussions(val) {
@@ -191,6 +219,24 @@ export default {
     Mousetrap.bind(keysFor(ISSUE_CLOSE_DESIGN), this.closeDesign);
   },
   methods: {
+    addImageDiffNoteToStore({ store, data }) {
+      const { createImageDiffNote } = data;
+      /**
+       * https://gitlab.com/gitlab-org/gitlab/-/issues/388314
+       *
+       * The getClient method is not documented. In future,
+       * need to check for any alternative.
+       */
+      // const { cache } = this.$apollo.getClient();
+
+      updateStoreAfterAddImageDiffNote(
+        store,
+        createImageDiffNote,
+        getDesignQuery,
+        this.designVariables,
+      );
+      this.closeCommentForm(data);
+    },
     onDesignQueryResult({ data, loading }) {
       // On the initial load with cache-and-network policy data is undefined while loading is true
       // To prevent throwing an error, we don't perform any logic until loading is false
@@ -283,6 +329,17 @@ export default {
         [this.design.filename],
       );
     },
+    openCommentForm(annotationCoordinates) {
+      this.annotationCoordinates = annotationCoordinates;
+    },
+    closeCommentForm(data) {
+      this.annotationCoordinates = null;
+
+      if (data?.data && !isNull(this.prevCurrentUserTodos)) {
+        // updateGlobalTodoCount(this.currentUserTodos - this.prevCurrentUserTodos);
+        this.prevCurrentUserTodos = this.currentUserTodos;
+      }
+    },
   },
 };
 </script>
@@ -316,10 +373,12 @@ export default {
             :image="design.image"
             :image-name="design.filename"
             :discussions="discussions"
+            :is-annotating="isAnnotating"
             :scale="scale"
             :resolved-discussions-expanded="resolvedDiscussionsExpanded"
             :is-loading="isLoading"
-            disable-commenting
+            :disable-commenting="!isSidebarOpen"
+            @openCommentForm="openCommentForm"
             @setMaxScale="setMaxScale"
           />
         </div>
@@ -333,8 +392,22 @@ export default {
           :is-loading="isLoading"
           :is-open="isSidebarOpen"
           :resolved-discussions-expanded="resolvedDiscussionsExpanded"
+          :markdown-preview-path="markdownPreviewPath"
           @toggleResolvedComments="toggleResolvedComments"
-        />
+        >
+          <template #reply-form>
+            <design-reply-form
+              v-if="isAnnotating"
+              ref="newDiscussionForm"
+              :mutation-variables="mutationVariables"
+              :markdown-preview-path="markdownPreviewPath"
+              :noteable-id="design.id"
+              :iid="iid"
+              @note-submit-complete="addImageDiffNoteToStore"
+              @cancel-form="closeCommentForm"
+            />
+          </template>
+        </design-sidebar>
       </div>
     </div>
   </div>

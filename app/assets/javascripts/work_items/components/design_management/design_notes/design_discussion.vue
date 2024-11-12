@@ -27,6 +27,11 @@ export default {
       type: Object,
       required: true,
     },
+    markdownPreviewPath: {
+      type: String,
+      required: false,
+      default: '',
+    },
   },
   apollo: {
     activeDesignDiscussion: {
@@ -112,7 +117,7 @@ export default {
       :class="{ 'gl-bg-blue-50': isDiscussionActive }"
       data-testid="design-discussion-content"
     >
-      <design-note :note="firstNote">
+      <design-note :note="firstNote" :markdown-preview-path="markdownPreviewPath">
         <template v-if="isLoggedIn && discussion.resolvable" #resolve-discussion>
           <gl-button
             v-gl-tooltip
@@ -148,6 +153,7 @@ export default {
         v-show="areRepliesShown"
         :key="note.id"
         :note="note"
+        :markdown-preview-path="markdownPreviewPath"
       />
     </ul>
   </div>

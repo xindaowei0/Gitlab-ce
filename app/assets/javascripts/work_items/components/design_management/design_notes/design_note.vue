@@ -9,6 +9,7 @@ import TimelineEntryItem from '~/vue_shared/components/notes/timeline_entry_item
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 import { TYPE_COMMENT } from '~/import/constants';
 import { findNoteId } from '../utils';
+import DesignReplyForm from './design_reply_form.vue';
 
 export default {
   i18n: {
@@ -24,6 +25,7 @@ export default {
     ImportedBadge,
     TimeAgoTooltip,
     TimelineEntryItem,
+    DesignReplyForm,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -33,6 +35,11 @@ export default {
     note: {
       type: Object,
       required: true,
+    },
+    markdownPreviewPath: {
+      type: String,
+      required: false,
+      default: '',
     },
   },
   data() {
@@ -112,5 +119,18 @@ export default {
       <div v-safe-html="note.bodyHtml" class="note-text md" data-testid="note-text"></div>
       <slot name="resolved-status"></slot>
     </template>
+    <design-reply-form
+      v-if="isEditing"
+      :markdown-preview-path="markdownPreviewPath"
+      :design-note-mutation="$options.updateNoteMutation"
+      :mutation-variables="mutationVariables"
+      :value="note.body"
+      :is-new-comment="false"
+      :is-discussion="isDiscussion"
+      :noteable-id="noteableId"
+      class="gl-mt-5"
+      @note-submit-complete="onDone"
+      @cancel-form="hideForm"
+    />
   </timeline-entry-item>
 </template>

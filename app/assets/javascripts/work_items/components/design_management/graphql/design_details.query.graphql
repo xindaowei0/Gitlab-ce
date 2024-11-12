@@ -2,6 +2,7 @@
 #import "./fragments/discussion_resolved_status.fragment.graphql"
 #import "./fragments/design_note.fragment.graphql"
 #import "./fragments/version.fragment.graphql"
+#import "./fragments/diff_refs.fragment.graphql"
 
 query getDesignDetails(
   $fullPath: ID!
@@ -32,6 +33,21 @@ query getDesignDetails(
                           ...DesignNote
                         }
                       }
+                    }
+                  }
+                  issue {
+                    id
+                    title
+                    webPath
+                    webUrl
+                    participants {
+                      nodes {
+                        ...Author
+                      }
+                    }
+                    userPermissions {
+                      createDesign
+                      updateDesign
                     }
                   }
                 }
