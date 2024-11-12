@@ -140,12 +140,10 @@ describe('Vue test utils helpers', () => {
       const text = 'foo bar';
       const options = { selector: 'div' };
       const mockDiv = document.createElement('div');
-      let mockVm;
 
       let wrapper;
       beforeEach(() => {
         jest.spyOn(vtu, 'createWrapper');
-        mockVm = new Vue({ render: (h) => h('div') }).$mount();
 
         wrapper = extendedWrapper(
           shallowMount({
@@ -176,23 +174,11 @@ describe('Vue test utils helpers', () => {
 
           expect(vtu.createWrapper).toHaveBeenCalledWith(mockDiv, wrapper.options);
           expect(result).toBeInstanceOf(VTUWrapper);
+          expect(result.element).toBe(mockDiv);
           expect(result.vm).toBeUndefined();
         });
       });
 
-      describe('when a Vue instance element is found', () => {
-        beforeEach(() => {
-          jest.spyOn(testingLibrary, expectedQuery).mockImplementation(() => [mockVm.$el]);
-        });
-
-        it('returns a VTU wrapper', () => {
-          const result = wrapper[findMethod](text, options);
-
-          expect(vtu.createWrapper).toHaveBeenCalledWith(mockVm, wrapper.options);
-          expect(result).toBeInstanceOf(VTUWrapper);
-          expect(result.vm).toBeInstanceOf(Vue);
-        });
-      });
       describe('when multiple elements are found', () => {
         beforeEach(() => {
           const mockSpan = document.createElement('span');
@@ -208,18 +194,82 @@ describe('Vue test utils helpers', () => {
         });
       });
 
-      describe('when multiple Vue instances are found', () => {
+      describe('when element is not found', () => {
         beforeEach(() => {
-          const mockVm2 = new Vue({ render: (h) => h('span') }).$mount();
-          jest
-            .spyOn(testingLibrary, expectedQuery)
-            .mockImplementation(() => [mockVm.$el, mockVm2.$el]);
+          jest.spyOn(testingLibrary, expectedQuery).mockImplementation(() => []);
+        });
+
+        it('returns a VTU error wrapper', () => {
+          expect(wrapper[findMethod](text, options)).toBeInstanceOf(VTUErrorWrapper);
+        });
+      });
+    });
+
+    describe.each`
+      findMethod                          | expectedQuery
+      ${'findComponentByRole'}            | ${'queryAllByRole'}
+      ${'findComponentByLabelText'}       | ${'queryAllByLabelText'}
+      ${'findComponentByPlaceholderText'} | ${'queryAllByPlaceholderText'}
+      ${'findComponentByText'}            | ${'queryAllByText'}
+      ${'findComponentByDisplayValue'}    | ${'queryAllByDisplayValue'}
+      ${'findComponentByAltText'}         | ${'queryAllByAltText'}
+    `('$findMethod', ({ findMethod, expectedQuery }) => {
+      const text = 'foo bar';
+      const options = { selector: 'div' };
+
+      let wrapper;
+      let mockDiv;
+
+      beforeEach(() => {
+        jest.spyOn(vtu, 'createWrapper');
+
+        wrapper = extendedWrapper(
+          shallowMount({
+            template: `<div><button>foo bar</button></div>`,
+          }),
+        );
+
+        mockDiv = wrapper.element;
+      });
+
+      it(`calls Testing Library \`${expectedQuery}\` function with correct parameters`, () => {
+        jest.spyOn(testingLibrary, expectedQuery).mockImplementation(() => [mockDiv]);
+
+        wrapper[findMethod](text, options);
+
+        expect(testingLibrary[expectedQuery]).toHaveBeenLastCalledWith(
+          wrapper.element,
+          text,
+          options,
+        );
+      });
+
+      describe('when element is found', () => {
+        beforeEach(() => {
+          jest.spyOn(testingLibrary, expectedQuery).mockImplementation(() => [mockDiv]);
+        });
+
+        it('returns a VTU wrapper', () => {
+          const result = wrapper[findMethod](text, options);
+
+          // eslint-disable-next-line no-underscore-dangle
+          expect(vtu.createWrapper).toHaveBeenCalledWith(mockDiv.__vue__, wrapper.options);
+          expect(result).toBeInstanceOf(VTUWrapper);
+          expect(result.vm).toBeInstanceOf(Vue);
+        });
+      });
+
+      describe('when multiple elements are found', () => {
+        beforeEach(() => {
+          const mockSpan = document.createElement('span');
+          jest.spyOn(testingLibrary, expectedQuery).mockImplementation(() => [mockDiv, mockSpan]);
         });
 
         it('returns the first element as a VTU wrapper', () => {
           const result = wrapper[findMethod](text, options);
 
-          expect(vtu.createWrapper).toHaveBeenCalledWith(mockVm, wrapper.options);
+          // eslint-disable-next-line no-underscore-dangle
+          expect(vtu.createWrapper).toHaveBeenCalledWith(mockDiv.__vue__, wrapper.options);
           expect(result).toBeInstanceOf(VTUWrapper);
           expect(result.vm).toBeInstanceOf(Vue);
         });
