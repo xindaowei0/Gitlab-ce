@@ -67,9 +67,11 @@ export default {
         >
           <template #default="{ mergeRequests, count, hasNextPage, loadMore, loading, error }">
             <collapsible-section
-              :count="count"
+              :count="count || mergeRequests.length"
               :title="list.title"
               :help-content="list.helpContent"
+              :hide-count="list.hideCount"
+              :loading="loading"
             >
               <div>
                 <div class="gl-overflow-x-auto">

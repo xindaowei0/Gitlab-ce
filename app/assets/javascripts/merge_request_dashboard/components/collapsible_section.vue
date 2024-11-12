@@ -27,6 +27,16 @@ export default {
       required: false,
       default: null,
     },
+    hideCount: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
+    loading: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
   },
   data() {
     return {
@@ -64,7 +74,7 @@ export default {
   >
     <template #title>
       {{ title }}
-      <gl-badge v-if="count" size="sm">{{ count }}</gl-badge>
+      <gl-badge v-if="count && !hideCount" size="sm">{{ count }}</gl-badge>
     </template>
 
     <template #actions>
@@ -77,7 +87,7 @@ export default {
       />
     </template>
 
-    <template v-if="!count" #empty>
+    <template v-if="!count && !loading" #empty>
       {{ __('No merge requests match this list.') }}
     </template>
 
