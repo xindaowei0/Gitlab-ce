@@ -4,6 +4,7 @@ module Routing
   module PseudonymizationHelper
     PSEUDONOMIZED_NAMESPACE = "namespace"
     PSEUDONOMIZED_PROJECT = "project"
+    PSEUDONOMIZED_GROUP = "group"
 
     class MaskHelper
       QUERY_PARAMS_TO_NOT_MASK = %w[
@@ -114,11 +115,11 @@ module Routing
         params[:id] = PSEUDONOMIZED_NAMESPACE
       when 'projects'
         params[:id] = PSEUDONOMIZED_PROJECT
-        params[:namespace_id] = PSEUDONOMIZED_NAMESPACE
-      else
-        params[:project_id] = PSEUDONOMIZED_PROJECT if params[:project_id]
-        params[:namespace_id] = PSEUDONOMIZED_NAMESPACE if params[:namespace_id]
       end
+
+      params[:project_id] = PSEUDONOMIZED_PROJECT if params[:project_id]
+      params[:group_id] = PSEUDONOMIZED_GROUP if params[:group_id]
+      params[:namespace_id] = PSEUDONOMIZED_NAMESPACE if params[:namespace_id]
 
       masked_query_params = masked_query_params(URI.parse(url))
 

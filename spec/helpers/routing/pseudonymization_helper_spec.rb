@@ -357,6 +357,15 @@ RSpec.describe ::Routing::PseudonymizationHelper, feature_category: :product_ana
         expect(helper.masked_referrer_url(original_url)).to eq(masked_url)
       end
     end
+
+    context 'with issues analytics controller' do
+      let(:original_url) { "http://localhost/groups/#{group.full_path}/-/issues_analytics" }
+      let(:masked_url) { 'http://localhost/groups/group/-/issues_analytics' }
+
+      it 'masks sensitive parameters in the URL for groups/issues_analytics controller' do
+        expect(helper.masked_referrer_url(original_url)).to eq(masked_url)
+      end
+    end
   end
 
   describe 'masked_query_params' do
