@@ -5061,6 +5061,9 @@ msgstr ""
 msgid "After you've reviewed these contribution guidelines, you'll be all set to"
 msgstr ""
 
+msgid "Agent Information"
+msgstr ""
+
 msgid "Agent not found for provided id."
 msgstr ""
 
@@ -16721,6 +16724,9 @@ msgid "Created compliance violations if any were found"
 msgstr ""
 
 msgid "Created date"
+msgstr ""
+
+msgid "Created in"
 msgstr ""
 
 msgid "Created issue %{issueLink}"
@@ -36705,6 +36711,9 @@ msgstr ""
 msgid "Normal view"
 msgstr ""
 
+msgid "Not Connected"
+msgstr ""
+
 msgid "Not adopted"
 msgstr ""
 
@@ -55814,6 +55823,9 @@ msgid "There are no issues with the selected labels"
 msgstr ""
 
 msgid "There are no matching files"
+msgstr ""
+
+msgid "There are no more seats left in your subscription. New users cannot be added to this instance."
 msgstr ""
 
 msgid "There are no open epics"
