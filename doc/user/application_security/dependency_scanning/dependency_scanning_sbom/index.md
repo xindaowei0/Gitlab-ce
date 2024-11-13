@@ -1,5 +1,5 @@
 ---
-stage: Application Security Testing
+stage: Secure
 group: Composition Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
@@ -106,7 +106,7 @@ include:
 
 ### Language-specific instructions
 
-If your project doesn't have a supported lock file dependency graph committed to its
+If your project doesn't have a supported lock file dependency graph commited to its
 repository, you need to provide one.
 
 The examples below show how to create a file that is supported by the GitLab analyzer for popular

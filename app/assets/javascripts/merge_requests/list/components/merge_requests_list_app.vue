@@ -225,28 +225,32 @@ export default {
       return convertToSearchQuery(this.filterTokens);
     },
     searchTokens() {
-      const preloadedUsers = [
-        window.gon?.current_user_id && {
-          id: convertToGraphQLId(TYPENAME_USER, gon.current_user_id),
-          name: gon.current_user_fullname,
-          username: gon.current_username,
-          avatar_url: gon.current_user_avatar_url,
-        },
-      ].filter(Boolean);
-
-      return [
+      const preloadedUsers = [];
+      const tokens = [
         {
-          type: TOKEN_TYPE_AUTHOR,
-          title: TOKEN_TITLE_AUTHOR,
-          icon: 'pencil',
+          type: TOKEN_TYPE_APPROVED_BY,
+          title: TOKEN_TITLE_APPROVED_BY,
+          icon: 'approval',
           token: UserToken,
           dataType: 'user',
-          defaultUsers: [],
           fullPath: this.fullPath,
           isProject: true,
-          recentSuggestionsStorageKey: `${this.fullPath}-merge-requests-recent-tokens-author`,
+          recentSuggestionsStorageKey: `${this.fullPath}-merge_requests-recent-tokens-approved_by`,
           preloadedUsers,
-          multiselect: false,
+          multiSelect: false,
+        },
+        {
+          type: TOKEN_TYPE_APPROVER,
+          title: TOKEN_TITLE_APPROVER,
+          icon: 'approval',
+          token: UserToken,
+          dataType: 'user',
+          operators: OPERATORS_IS,
+          fullPath: this.fullPath,
+          isProject: true,
+          recentSuggestionsStorageKey: `${this.fullPath}-merge_requests-recent-tokens-approvers`,
+          preloadedUsers,
+          multiSelect: false,
         },
         {
           type: TOKEN_TYPE_ASSIGNEE,
@@ -275,6 +279,34 @@ export default {
           unique: true,
         },
         {
+          type: TOKEN_TYPE_AUTHOR,
+          title: TOKEN_TITLE_AUTHOR,
+          icon: 'pencil',
+          token: UserToken,
+          dataType: 'user',
+          defaultUsers: [],
+          fullPath: this.fullPath,
+          isProject: true,
+          recentSuggestionsStorageKey: `${this.fullPath}-merge-requests-recent-tokens-author`,
+          preloadedUsers,
+          multiselect: false,
+        },
+        {
+          type: TOKEN_TYPE_DRAFT,
+          title: TOKEN_TITLE_DRAFT,
+          icon: 'pencil-square',
+          token: GlFilteredSearchToken,
+          operators: OPERATORS_IS,
+          fullPath: this.fullPath,
+          isProject: true,
+          multiselect: false,
+          options: [
+            { value: 'yes', title: this.$options.i18n.yes },
+            { value: 'no', title: this.$options.i18n.no },
+          ],
+          unique: true,
+        },
+        {
           type: TOKEN_TYPE_MERGE_USER,
           title: TOKEN_TITLE_MERGE_USER,
           icon: 'merge',
@@ -290,31 +322,6 @@ export default {
           unique: true,
         },
         {
-          type: TOKEN_TYPE_APPROVER,
-          title: TOKEN_TITLE_APPROVER,
-          icon: 'approval',
-          token: UserToken,
-          dataType: 'user',
-          operators: OPERATORS_IS,
-          fullPath: this.fullPath,
-          isProject: true,
-          recentSuggestionsStorageKey: `${this.fullPath}-merge_requests-recent-tokens-approvers`,
-          preloadedUsers,
-          multiSelect: false,
-        },
-        {
-          type: TOKEN_TYPE_APPROVED_BY,
-          title: TOKEN_TITLE_APPROVED_BY,
-          icon: 'approval',
-          token: UserToken,
-          dataType: 'user',
-          fullPath: this.fullPath,
-          isProject: true,
-          recentSuggestionsStorageKey: `${this.fullPath}-merge_requests-recent-tokens-approved_by`,
-          preloadedUsers,
-          multiSelect: false,
-        },
-        {
           type: TOKEN_TYPE_MILESTONE,
           title: TOKEN_TITLE_MILESTONE,
           icon: 'milestone',
@@ -324,46 +331,6 @@ export default {
           fullPath: this.fullPath,
           isProject: true,
           multiselect: false,
-          unique: true,
-        },
-        {
-          type: TOKEN_TYPE_LABEL,
-          title: TOKEN_TITLE_LABEL,
-          icon: 'labels',
-          token: LabelToken,
-          fetchLabels: this.fetchLabels,
-          recentSuggestionsStorageKey: `${this.fullPath}-merge_requests-recent-tokens-label`,
-        },
-        {
-          type: TOKEN_TYPE_RELEASE,
-          title: TOKEN_TITLE_RELEASE,
-          icon: 'rocket',
-          token: ReleaseToken,
-          operators: OPERATORS_IS_NOT,
-          releasesEndpoint: this.releasesEndpoint,
-        },
-        this.isSignedIn && {
-          type: TOKEN_TYPE_MY_REACTION,
-          title: TOKEN_TITLE_MY_REACTION,
-          icon: 'thumb-up',
-          token: EmojiToken,
-          unique: true,
-          fetchEmojis: this.fetchEmojis,
-          recentSuggestionsStorageKey: `${this.fullPath}-merge_requests-recent-tokens-my_reaction`,
-        },
-        {
-          type: TOKEN_TYPE_DRAFT,
-          title: TOKEN_TITLE_DRAFT,
-          icon: 'pencil-square',
-          token: GlFilteredSearchToken,
-          operators: OPERATORS_IS,
-          fullPath: this.fullPath,
-          isProject: true,
-          multiselect: false,
-          options: [
-            { value: 'yes', title: this.$options.i18n.yes },
-            { value: 'no', title: this.$options.i18n.no },
-          ],
           unique: true,
         },
         {
@@ -383,6 +350,22 @@ export default {
           fullPath: this.fullPath,
           isProject: true,
           fetchBranches: this.fetchSourceBranches,
+        },
+        {
+          type: TOKEN_TYPE_LABEL,
+          title: TOKEN_TITLE_LABEL,
+          icon: 'labels',
+          token: LabelToken,
+          fetchLabels: this.fetchLabels,
+          recentSuggestionsStorageKey: `${this.fullPath}-merge_requests-recent-tokens-label`,
+        },
+        {
+          type: TOKEN_TYPE_RELEASE,
+          title: TOKEN_TITLE_RELEASE,
+          icon: 'rocket',
+          token: ReleaseToken,
+          operators: OPERATORS_IS_NOT,
+          releasesEndpoint: this.releasesEndpoint,
         },
         {
           type: TOKEN_TYPE_ENVIRONMENT,
@@ -408,7 +391,30 @@ export default {
           token: DateToken,
           operators: OPERATORS_IS,
         },
-      ].filter(Boolean);
+      ];
+
+      if (gon.current_user_id) {
+        preloadedUsers.push({
+          id: convertToGraphQLId(TYPENAME_USER, gon.current_user_id),
+          name: gon.current_user_fullname,
+          username: gon.current_username,
+          avatar_url: gon.current_user_avatar_url,
+        });
+      }
+
+      if (this.isSignedIn) {
+        tokens.push({
+          type: TOKEN_TYPE_MY_REACTION,
+          title: TOKEN_TITLE_MY_REACTION,
+          icon: 'thumb-up',
+          token: EmojiToken,
+          unique: true,
+          fetchEmojis: this.fetchEmojis,
+          recentSuggestionsStorageKey: `${this.fullPath}-merge_requests-recent-tokens-my_reaction`,
+        });
+      }
+
+      return tokens;
     },
     showPaginationControls() {
       return (
@@ -757,7 +763,7 @@ export default {
         :title="__('Cannot be merged automatically')"
         data-testid="merge-request-cannot-merge"
       >
-        <gl-icon name="warning-solid" variant="strong" />
+        <gl-icon name="warning-solid" class="gl-text-gray-900" />
       </gl-link>
     </template>
 
