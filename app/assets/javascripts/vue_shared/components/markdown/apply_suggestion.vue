@@ -1,8 +1,14 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { GlDisclosureDropdown, GlForm, GlFormTextarea, GlButton, GlAlert } from '@gitlab/ui';
 import { __, n__ } from '~/locale';
 
 export default {
+  name: 'ApplySuggestion',
+  mounted() {
+    recordMockProps(this);
+  },
   components: { GlDisclosureDropdown, GlForm, GlFormTextarea, GlButton, GlAlert },
   props: {
     disabled: {

@@ -1,5 +1,7 @@
 <!-- eslint-disable vue/multi-word-component-names -->
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { GlIcon, GlLoadingIcon } from '@gitlab/ui';
 import fuzzaldrinPlus from 'fuzzaldrin-plus';
 import VirtualList from 'vue-virtual-scroll-list';
@@ -12,6 +14,8 @@ export const MAX_FILE_FINDER_RESULTS = 40;
 export const FILE_FINDER_ROW_HEIGHT = 55;
 
 export default {
+  name: 'FileFinderIndex',
+
   components: {
     GlIcon,
     GlLoadingIcon,
@@ -127,6 +131,8 @@ export default {
     },
   },
   mounted() {
+    recordMockProps(this);
+
     if (this.files.length) {
       this.focusedIndex = 0;
     }

@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import {
   GlBadge,
   GlPopover,
@@ -30,6 +32,9 @@ const MAX_SKELETON_LINES = 4;
 
 export default {
   name: 'UserPopover',
+  mounted() {
+    recordMockProps(this);
+  },
   maxSkeletonLines: MAX_SKELETON_LINES,
   I18N_USER_BLOCKED,
   I18N_USER_BUSY,
@@ -206,7 +211,7 @@ export default {
   >
     <template v-if="userCannotMerge" #title>
       <div class="gl-flex gl-items-center gl-pb-3" data-testid="cannot-merge">
-        <gl-icon name="warning-solid" class="gl-mr-2 gl-text-orange-400" />
+        <gl-icon name="warning-solid" class="gl-mr-2" variant="warning" />
         <span class="gl-font-normal">{{ __('Cannot merge') }}</span>
       </div>
     </template>

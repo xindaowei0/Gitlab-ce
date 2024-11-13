@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../record_mock_props';
+
 import { GlTruncate, GlTooltipDirective } from '@gitlab/ui';
 
 import { DATE_TIME_FORMATS, DEFAULT_DATE_TIME_FORMAT } from '~/lib/utils/datetime_utility';
@@ -9,6 +11,10 @@ import timeagoMixin from '../mixins/timeago';
  */
 
 export default {
+  name: 'TimeAgoTooltip',
+  mounted() {
+    recordMockProps(this);
+  },
   directives: {
     GlTooltip: GlTooltipDirective,
   },

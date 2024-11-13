@@ -1,6 +1,11 @@
 <script>
+import recordMockProps from '../record_mock_props';
+
 export default {
   name: 'FileTree',
+  mounted() {
+    recordMockProps(this);
+  },
   props: {
     fileRowComponent: {
       type: Object,

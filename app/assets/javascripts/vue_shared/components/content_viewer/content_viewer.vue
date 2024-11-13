@@ -1,9 +1,15 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import DownloadViewer from './viewers/download_viewer.vue';
 import ImageViewer from './viewers/image_viewer.vue';
 import MarkdownViewer from './viewers/markdown_viewer.vue';
 
 export default {
+  name: 'ContentViewer',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     MarkdownViewer,
     ImageViewer,

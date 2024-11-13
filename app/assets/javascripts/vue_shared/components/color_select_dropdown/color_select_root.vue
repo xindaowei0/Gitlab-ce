@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { isString } from 'lodash';
 import { createAlert } from '~/alert';
 import { s__ } from '~/locale';
@@ -11,6 +13,10 @@ import epicColorQuery from './graphql/epic_color.query.graphql';
 import updateEpicColorMutation from './graphql/epic_update_color.mutation.graphql';
 
 export default {
+  name: 'ColorSelectRoot',
+  mounted() {
+    recordMockProps(this);
+  },
   i18n: {
     assignColor: s__('ColorWidget|Assign epic color'),
     dropdownButtonText: COLOR_WIDGET_COLOR,

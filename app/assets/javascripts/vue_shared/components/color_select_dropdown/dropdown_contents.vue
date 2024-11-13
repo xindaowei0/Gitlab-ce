@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { GlDropdown } from '@gitlab/ui';
 import ColorItem from './color_item.vue';
 import DropdownContentsColorView from './dropdown_contents_color_view.vue';
@@ -6,6 +8,10 @@ import DropdownHeader from './dropdown_header.vue';
 import { isDropdownVariantSidebar } from './utils';
 
 export default {
+  name: 'DropdownContents',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     ColorItem,
     DropdownContentsColorView,

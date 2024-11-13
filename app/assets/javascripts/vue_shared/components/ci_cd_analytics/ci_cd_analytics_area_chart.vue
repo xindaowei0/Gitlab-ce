@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { v4 as uuidv4 } from 'uuid';
 import { GlSkeletonLoader } from '@gitlab/ui';
 import { GlAreaChart } from '@gitlab/ui/dist/charts';
@@ -6,6 +8,9 @@ import { CHART_CONTAINER_HEIGHT } from './constants';
 
 export default {
   name: 'CiCdAnalyticsAreaChart',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     GlAreaChart,
     GlSkeletonLoader,

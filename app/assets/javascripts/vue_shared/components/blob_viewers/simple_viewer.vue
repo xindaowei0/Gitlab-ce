@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import Blame from '../source_viewer/components/blame_info.vue';
 import { calculateBlameOffset, shouldRender, toggleBlameClasses } from '../source_viewer/utils';
@@ -8,6 +10,7 @@ import { HIGHLIGHT_CLASS_NAME, MAX_BLAME_LINES } from './constants';
 
 export default {
   name: 'SimpleViewer',
+
   components: {
     Blame,
   },
@@ -93,6 +96,8 @@ export default {
     },
   },
   mounted() {
+    recordMockProps(this);
+
     const { hash } = window.location;
     if (hash) {
       this.scrollToLine(hash, true);

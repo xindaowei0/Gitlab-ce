@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { GlTooltipDirective, GlResizeObserverDirective } from '@gitlab/ui';
 import { isFunction, debounce } from 'lodash';
 import { hasHorizontalOverflow } from '~/lib/utils/dom_utils';
@@ -6,6 +8,8 @@ import { hasHorizontalOverflow } from '~/lib/utils/dom_utils';
 const UPDATE_TOOLTIP_DEBOUNCED_WAIT_MS = 300;
 
 export default {
+  name: 'TooltipOnTruncate',
+
   directives: {
     GlTooltip: GlTooltipDirective,
     GlResizeObserver: GlResizeObserverDirective,
@@ -64,6 +68,8 @@ export default {
     this.updateTooltipDebounced = debounce(this.updateTooltip, UPDATE_TOOLTIP_DEBOUNCED_WAIT_MS);
   },
   mounted() {
+    recordMockProps(this);
+
     this.updateTooltip();
   },
   methods: {

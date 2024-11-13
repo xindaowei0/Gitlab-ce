@@ -1,8 +1,14 @@
 <script>
+import recordMockProps from '../record_mock_props';
+
 import { GlIcon } from '@gitlab/ui';
 import axios from '~/lib/utils/axios_utils';
 
 export default {
+  name: 'DismissibleContainer',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     GlIcon,
   },

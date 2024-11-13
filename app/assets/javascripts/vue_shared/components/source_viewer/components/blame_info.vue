@@ -1,10 +1,15 @@
 <script>
+import recordMockProps from '../../../record_mock_props';
+
 import { GlTooltipDirective } from '@gitlab/ui';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import CommitInfo from '~/repository/components/commit_info.vue';
 
 export default {
   name: 'BlameInfo',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     CommitInfo,
   },

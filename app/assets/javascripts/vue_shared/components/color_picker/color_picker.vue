@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 /**
  * Renders a color picker input with preset colors to choose from
  *
@@ -21,6 +23,9 @@ const PREVIEW_COLOR_DEFAULT_CLASSES =
 
 export default {
   name: 'ColorPicker',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     GlFormGroup,
     GlFormInput,

@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { GlIcon, GlLink, GlTooltipDirective } from '@gitlab/ui';
 import TooltipOnTruncate from '~/vue_shared/components/tooltip_on_truncate/tooltip_on_truncate.vue';
 
@@ -11,6 +13,9 @@ const sizeClasses = {
 
 export default {
   name: 'MetadataItem',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     GlIcon,
     GlLink,
@@ -58,7 +63,7 @@ export default {
 
 <template>
   <div class="gl-inline-flex gl-items-center">
-    <gl-icon v-if="icon" :name="icon" class="gl-mr-3 gl-min-w-5 gl-text-gray-500" />
+    <gl-icon v-if="icon" :name="icon" class="gl-mr-3 gl-min-w-5" variant="subtle" />
     <tooltip-on-truncate v-if="link" :title="text" class="gl-truncate" :class="sizeClass">
       <gl-link :href="link" class="gl-font-bold">
         {{ text }}

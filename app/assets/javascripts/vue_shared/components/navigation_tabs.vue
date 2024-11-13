@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../record_mock_props';
+
 import { GlBadge, GlTabs, GlTab } from '@gitlab/ui';
 import { initScrollingTabs } from '~/layout_nav';
 
@@ -14,6 +16,9 @@ import { initScrollingTabs } from '~/layout_nav';
  *   :tabs="[
  *   {
  *      name: String,
+  mounted() {
+    recordMockProps(this);
+  },
  *      scope: String,
  *      count: Number || Undefined || Null,
  *      isActive: Boolean,
@@ -41,6 +46,7 @@ export default {
     },
   },
   mounted() {
+    recordMockProps();
     initScrollingTabs();
   },
   methods: {

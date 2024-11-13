@@ -1,8 +1,13 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import SafeHtml from '~/vue_shared/directives/safe_html';
 
 export default {
   name: 'SuggestionDiffRow',
+  mounted() {
+    recordMockProps(this);
+  },
   directives: {
     SafeHtml,
   },

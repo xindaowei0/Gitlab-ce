@@ -1,8 +1,13 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { GlBadge, GlPopover } from '@gitlab/ui';
 
 export default {
   name: 'HoverBadge',
+  mounted() {
+    recordMockProps(this);
+  },
   components: { GlBadge, GlPopover },
   props: {
     label: {

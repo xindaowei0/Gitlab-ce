@@ -1,6 +1,11 @@
 <script>
+import recordMockProps from '../../../record_mock_props';
+
 export default {
   name: 'IssuableDiscussion',
+  mounted() {
+    recordMockProps(this);
+  },
 };
 </script>
 

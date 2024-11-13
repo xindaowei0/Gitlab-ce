@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../../../record_mock_props';
+
 import { GlForm, GlFormGroup, GlFormInput } from '@gitlab/ui';
 import { __ } from '~/locale';
 import Autosave from '~/autosave';
@@ -9,6 +11,8 @@ import ZenMode from '~/zen_mode';
 import eventHub from '../event_hub';
 
 export default {
+  name: 'IssuableEditForm',
+
   components: {
     GlForm,
     GlFormGroup,
@@ -80,6 +84,8 @@ export default {
     eventHub.$on('close.form', this.resetAutosave);
   },
   mounted() {
+    recordMockProps(this);
+
     if (this.enableAutosave) this.initAutosave();
 
     // eslint-disable-next-line no-new

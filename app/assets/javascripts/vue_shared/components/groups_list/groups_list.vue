@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import {
   TIMESTAMP_TYPE_CREATED_AT,
   TIMESTAMP_TYPE_UPDATED_AT,
@@ -6,6 +8,10 @@ import {
 import GroupsListItem from './groups_list_item.vue';
 
 export default {
+  name: 'GroupsList',
+  mounted() {
+    recordMockProps(this);
+  },
   components: { GroupsListItem },
   props: {
     groups: {

@@ -1,6 +1,11 @@
 <script>
+import recordMockProps from '../record_mock_props';
+
 export default {
   name: 'CodeBlock',
+  mounted() {
+    recordMockProps(this);
+  },
   props: {
     code: {
       type: String,

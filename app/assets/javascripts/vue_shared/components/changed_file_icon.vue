@@ -1,9 +1,15 @@
 <script>
+import recordMockProps from '../record_mock_props';
+
 import { GlTooltipDirective, GlIcon } from '@gitlab/ui';
 import getCommitIconMap from '~/ide/commit_icon';
 import { __ } from '~/locale';
 
 export default {
+  name: 'ChangedFileIcon',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     GlIcon,
   },

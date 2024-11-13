@@ -1,9 +1,15 @@
 <script>
+import recordMockProps from '../../../record_mock_props';
+
 import { GlIcon } from '@gitlab/ui';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import NoteHeader from '~/notes/components/note_header.vue';
 
 export default {
+  name: 'AlertDetailsSystemNote',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     NoteHeader,
     GlIcon,

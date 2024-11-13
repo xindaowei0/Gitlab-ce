@@ -1,8 +1,14 @@
 <!-- eslint-disable vue/multi-word-component-names -->
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import Tracking from '~/tracking';
 
 export default {
+  name: 'NewNamespaceWelcome',
+  mounted() {
+    recordMockProps(this);
+  },
   mixins: [Tracking.mixin()],
   props: {
     title: {

@@ -1,9 +1,14 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { GlBadge } from '@gitlab/ui';
 import { __ } from '~/locale';
 
 export default {
   name: 'ProjectListItemInactiveBadge',
+  mounted() {
+    recordMockProps(this);
+  },
   i18n: {
     archived: __('Archived'),
   },

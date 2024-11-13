@@ -1,8 +1,14 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { linkRegex } from './utils';
 import LineNumber from './line_number.vue';
 
 export default {
+  name: 'LogLine',
+  mounted() {
+    recordMockProps(this);
+  },
   functional: true,
   props: {
     line: {

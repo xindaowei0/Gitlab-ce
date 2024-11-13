@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../record_mock_props';
+
 import dismissUserCalloutMutation from '~/graphql_shared/mutations/dismiss_user_callout.mutation.graphql';
 import getUserCalloutsQuery from '~/graphql_shared/queries/get_user_callouts.query.graphql';
 
@@ -66,6 +68,9 @@ import getUserCalloutsQuery from '~/graphql_shared/queries/get_user_callouts.que
  */
 export default {
   name: 'UserCalloutDismisser',
+  mounted() {
+    recordMockProps(this);
+  },
   props: {
     featureName: {
       type: String,

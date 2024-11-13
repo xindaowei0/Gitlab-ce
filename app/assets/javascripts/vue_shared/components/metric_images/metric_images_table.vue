@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import {
   GlButton,
   GlCard,
@@ -14,6 +16,10 @@ import { __, s__ } from '~/locale';
 import MetricImageDetailsModal from './metric_image_details_modal.vue';
 
 export default {
+  name: 'MetricImagesTable',
+  mounted() {
+    recordMockProps(this);
+  },
   i18n: {
     modalDelete: __('Delete'),
     modalDescription: s__('Incident|Are you sure you wish to delete this image?'),

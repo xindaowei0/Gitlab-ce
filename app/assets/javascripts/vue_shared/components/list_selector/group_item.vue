@@ -1,9 +1,14 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { GlAvatar, GlButton, GlTooltipDirective } from '@gitlab/ui';
 import { sprintf, __ } from '~/locale';
 
 export default {
   name: 'GroupItem',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     GlAvatar,
     GlButton,

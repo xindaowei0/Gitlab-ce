@@ -1,9 +1,14 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { GlDisclosureDropdown } from '@gitlab/ui';
 import { s__, sprintf } from '~/locale';
 
 export default {
   name: 'SecurityReportDownloadDropdown',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     GlDisclosureDropdown,
   },

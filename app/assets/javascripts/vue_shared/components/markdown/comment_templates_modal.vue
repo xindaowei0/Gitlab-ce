@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import {
   GlTooltipDirective,
   GlButton,
@@ -23,6 +25,10 @@ import {
 } from 'ee_else_ce/vue_shared/components/markdown/constants';
 
 export default {
+  name: 'CommentTemplatesModal',
+  mounted() {
+    recordMockProps(this);
+  },
   apollo: {
     savedReplies: {
       query: savedRepliesQuery,

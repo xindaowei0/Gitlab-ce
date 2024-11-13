@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../../../record_mock_props';
+
 import ImageViewer from '../../content_viewer/viewers/image_viewer.vue';
 import { diffModes, imageViewMode } from '../constants';
 import OnionSkinViewer from './image_diff/onion_skin_viewer.vue';
@@ -6,6 +8,10 @@ import SwipeViewer from './image_diff/swipe_viewer.vue';
 import TwoUpViewer from './image_diff/two_up_viewer.vue';
 
 export default {
+  name: 'ImageDiffViewer',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     ImageViewer,
   },

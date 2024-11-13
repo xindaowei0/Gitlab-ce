@@ -1,8 +1,12 @@
 <script>
+import recordMockProps from '../../../record_mock_props';
+
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import { renderGFM } from '~/behaviors/markdown/render_gfm';
 
 export default {
+  name: 'IssuableDescription',
+
   directives: {
     SafeHtml,
   },
@@ -25,6 +29,8 @@ export default {
     },
   },
   mounted() {
+    recordMockProps(this);
+
     renderGFM(this.$refs.gfmContainer);
   },
 };

@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { GlCollapsibleListbox } from '@gitlab/ui';
 import updateAlertStatusMutation from '~/graphql_shared/mutations/alert_status_update.mutation.graphql';
 import { s__ } from '~/locale';
@@ -6,6 +8,10 @@ import Tracking from '~/tracking';
 import { PAGE_CONFIG } from '../constants';
 
 export default {
+  name: 'AlertStatus',
+  mounted() {
+    recordMockProps(this);
+  },
   i18n: {
     UPDATE_ALERT_STATUS_ERROR: s__(
       'AlertManagement|There was an error while updating the status of the alert.',

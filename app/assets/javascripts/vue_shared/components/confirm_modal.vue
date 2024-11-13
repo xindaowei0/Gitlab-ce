@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../record_mock_props';
+
 import { GlModal } from '@gitlab/ui';
 import { uniqueId } from 'lodash';
 import SafeHtml from '~/vue_shared/directives/safe_html';
@@ -7,6 +9,8 @@ import eventHub, { EVENT_OPEN_CONFIRM_MODAL } from './confirm_modal_eventhub';
 import DomElementListener from './dom_element_listener.vue';
 
 export default {
+  name: 'ConfirmModal',
+
   components: {
     GlModal,
     DomElementListener,
@@ -34,6 +38,7 @@ export default {
     };
   },
   mounted() {
+    recordMockProps(this);
     eventHub.$on(EVENT_OPEN_CONFIRM_MODAL, this.onOpenEvent);
   },
   destroyed() {

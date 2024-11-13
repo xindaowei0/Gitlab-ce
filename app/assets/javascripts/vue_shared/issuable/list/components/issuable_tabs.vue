@@ -1,9 +1,15 @@
 <script>
+import recordMockProps from '../../../record_mock_props';
+
 import { GlTabs, GlTab, GlBadge } from '@gitlab/ui';
 import { numberToMetricPrefix } from '~/lib/utils/number_utils';
 import { formatNumber } from '~/locale';
 
 export default {
+  name: 'IssuableTabs',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     GlTabs,
     GlTab,

@@ -1,8 +1,13 @@
 <script>
+import recordMockProps from '../record_mock_props';
+
 import { GlIcon, GlLink, GlSprintf } from '@gitlab/ui';
 
 export default {
   name: 'IntegrationsHelpText',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     GlIcon,
     GlLink,

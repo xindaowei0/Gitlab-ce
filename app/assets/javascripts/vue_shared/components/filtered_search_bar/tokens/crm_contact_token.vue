@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../../../record_mock_props';
+
 import { GlFilteredSearchSuggestion } from '@gitlab/ui';
 
 import { TYPENAME_CRM_CONTACT } from '~/graphql_shared/constants';
@@ -14,6 +16,10 @@ import { OPTIONS_NONE_ANY } from '../constants';
 import BaseToken from './base_token.vue';
 
 export default {
+  name: 'CrmContactToken',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     BaseToken,
     GlFilteredSearchSuggestion,

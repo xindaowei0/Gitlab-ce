@@ -1,7 +1,11 @@
 <script>
+import recordMockProps from '../../../record_mock_props';
+
 const getLayoutPage = () => document.querySelector('.layout-page');
 
 export default {
+  name: 'IssuableBulkEditSidebar',
+
   props: {
     expanded: {
       type: Boolean,
@@ -19,6 +23,8 @@ export default {
     },
   },
   mounted() {
+    recordMockProps(this);
+
     const layoutPageEl = getLayoutPage();
 
     if (layoutPageEl) {

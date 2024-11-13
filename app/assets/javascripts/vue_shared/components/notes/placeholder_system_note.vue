@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import TimelineEntryItem from '~/vue_shared/components/notes/timeline_entry_item.vue';
 
 /**
@@ -11,6 +13,9 @@ import TimelineEntryItem from '~/vue_shared/components/notes/timeline_entry_item
  */
 export default {
   name: 'PlaceholderSystemNote',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     TimelineEntryItem,
   },

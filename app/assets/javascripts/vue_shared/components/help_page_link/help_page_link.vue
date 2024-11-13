@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { GlLink } from '@gitlab/ui';
 import { helpPagePath } from '~/helpers/help_page_helper';
 
@@ -12,6 +14,9 @@ import { helpPagePath } from '~/helpers/help_page_helper';
  */
 export default {
   name: 'HelpPageLink',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     GlLink,
   },

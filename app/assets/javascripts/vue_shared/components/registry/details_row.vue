@@ -1,7 +1,13 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { GlIcon } from '@gitlab/ui';
 
 export default {
+  name: 'DetailsRow',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     GlIcon,
   },

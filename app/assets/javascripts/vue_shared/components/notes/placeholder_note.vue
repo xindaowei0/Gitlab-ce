@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 /**
  * Common component to render a placeholder note and user information.
  *
@@ -8,6 +10,9 @@
  *   path: String,
  *   avatar_url: String,
  *   name: String,
+  mounted() {
+    recordMockProps(this);
+  },
  *   username: String,
  * }
  *

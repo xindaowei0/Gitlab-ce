@@ -1,7 +1,13 @@
 <script>
+import recordMockProps from '../record_mock_props';
+
 import { GlTruncate } from '@gitlab/ui';
 
 export default {
+  name: 'FileRowHeader',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     GlTruncate,
   },

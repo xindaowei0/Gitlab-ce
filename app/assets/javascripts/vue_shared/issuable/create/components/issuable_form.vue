@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../../../record_mock_props';
+
 import { GlForm, GlFormInput, GlFormCheckbox, GlFormGroup } from '@gitlab/ui';
 import LabelsSelect from '~/sidebar/components/labels/labels_select_vue/labels_select_root.vue';
 import { VARIANT_EMBEDDED } from '~/sidebar/components/labels/labels_select_widget/constants';
@@ -7,6 +9,10 @@ import { __, sprintf } from '~/locale';
 import { issuableTypeText } from '~/issues/constants';
 
 export default {
+  name: 'IssuableForm',
+  mounted() {
+    recordMockProps(this);
+  },
   VARIANT_EMBEDDED,
   components: {
     GlForm,

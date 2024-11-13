@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { GlModal, GlLoadingIcon, GlLink } from '@gitlab/ui';
 import { __ } from '~/locale';
 import getWritableForksQuery from './get_writable_forks.query.graphql';
@@ -15,6 +17,9 @@ export const i18n = {
 
 export default {
   name: 'ConfirmForkModal',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     GlModal,
     GlLoadingIcon,

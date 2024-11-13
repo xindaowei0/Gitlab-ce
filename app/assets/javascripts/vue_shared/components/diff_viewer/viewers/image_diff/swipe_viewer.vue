@@ -1,9 +1,13 @@
 <script>
+import recordMockProps from '../../../../record_mock_props';
+
 import { throttle } from 'lodash';
 import ImageViewer from '../../../content_viewer/viewers/image_viewer.vue';
 import { pixeliseValue } from '../../../lib/utils/dom_utils';
 
 export default {
+  name: 'SwipeViewer',
+
   components: {
     ImageViewer,
   },
@@ -50,6 +54,8 @@ export default {
     document.body.removeEventListener('touchmove', this.dragMove);
   },
   mounted() {
+    recordMockProps(this);
+
     window.addEventListener('resize', this.resize, false);
   },
   methods: {

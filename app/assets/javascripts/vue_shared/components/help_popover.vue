@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../record_mock_props';
+
 import { GlButton, GlPopover } from '@gitlab/ui';
 import { __ } from '~/locale';
 import SafeHtml from '~/vue_shared/directives/safe_html';
@@ -9,6 +11,9 @@ import SafeHtml from '~/vue_shared/directives/safe_html';
  */
 export default {
   name: 'HelpPopover',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     GlButton,
     GlPopover,

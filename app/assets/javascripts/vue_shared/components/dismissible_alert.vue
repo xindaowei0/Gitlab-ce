@@ -1,9 +1,14 @@
 <script>
+import recordMockProps from '../record_mock_props';
+
 import { GlAlert } from '@gitlab/ui';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 
 export default {
   name: 'DismissibleAlert',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     GlAlert,
   },

@@ -1,8 +1,14 @@
 <script>
+import recordMockProps from '../record_mock_props';
+
 import { GlBadge, GlTooltipDirective, GlIcon } from '@gitlab/ui';
 import { confidentialityInfoText } from '../constants';
 
 export default {
+  name: 'ConfidentialityBadge',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     GlBadge,
     GlIcon,

@@ -1,9 +1,14 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { s__ } from '~/locale';
 import HoverBadge from './hover_badge.vue';
 
 export default {
   name: 'BetaBadge',
+  mounted() {
+    recordMockProps(this);
+  },
   components: { HoverBadge },
   i18n: {
     badgeLabel: s__('BetaBadge|Beta'),

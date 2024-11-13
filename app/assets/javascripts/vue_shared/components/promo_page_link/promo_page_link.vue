@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { GlLink } from '@gitlab/ui';
 import { PROMO_URL } from '~/constants';
 import { joinPaths } from '~/lib/utils/url_utility';
@@ -13,6 +15,9 @@ import { joinPaths } from '~/lib/utils/url_utility';
  */
 export default {
   name: 'PromoPageLink',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     GlLink,
   },

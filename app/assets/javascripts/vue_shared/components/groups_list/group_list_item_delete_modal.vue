@@ -1,8 +1,13 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import DangerConfirmModal from '~/vue_shared/components/confirm_danger/confirm_danger_modal.vue';
 
 export default {
   name: 'GroupListItemDeleteModalCE',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     DangerConfirmModal,
   },

@@ -1,9 +1,15 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { GlButton, GlTooltipDirective } from '@gitlab/ui';
 import { launchDrawioEditor } from '~/drawio/drawio_editor';
 import { create } from '~/drawio/markdown_field_editor_facade';
 
 export default {
+  name: 'DrawioToolbarButton',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     GlButton,
   },

@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { isNumber } from 'lodash';
 import throttle from 'lodash/throttle';
 import { scrollToElement } from '~/lib/utils/common_utils';
@@ -6,6 +8,8 @@ import LogLine from './log_line.vue';
 import LogsTopBar from './logs_top_bar.vue';
 
 export default {
+  name: 'LogsViewer',
+
   components: {
     LogLine,
     LogsTopBar,
@@ -37,6 +41,8 @@ export default {
     this.followLogs();
   },
   mounted() {
+    recordMockProps(this);
+
     document.addEventListener('fullscreenchange', this.onFullScreenChange);
   },
   beforeDestroy() {

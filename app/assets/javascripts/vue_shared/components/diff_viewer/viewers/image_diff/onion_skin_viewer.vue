@@ -1,8 +1,14 @@
 <script>
+import recordMockProps from '../../../../record_mock_props';
+
 import ImageViewer from '../../../content_viewer/viewers/image_viewer.vue';
 import { pixeliseValue } from '../../../lib/utils/dom_utils';
 
 export default {
+  name: 'OnionSkinViewer',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     ImageViewer,
   },

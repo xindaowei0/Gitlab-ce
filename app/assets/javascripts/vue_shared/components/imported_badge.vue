@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../record_mock_props';
+
 import { GlBadge, GlTooltipDirective } from '@gitlab/ui';
 import { __, s__, sprintf } from '~/locale';
 
@@ -16,6 +18,10 @@ const importableTypeText = {
 };
 
 export default {
+  name: 'ImportedBadge',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     GlBadge,
   },

@@ -1,10 +1,15 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { uniqueId } from 'lodash';
 import Tracking from '~/tracking';
 import ClipboardButton from '~/vue_shared/components/clipboard_button.vue';
 
 export default {
   name: 'CodeInstruction',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     ClipboardButton,
   },

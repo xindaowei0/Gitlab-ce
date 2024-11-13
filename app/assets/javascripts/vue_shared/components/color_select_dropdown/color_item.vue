@@ -1,5 +1,11 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 export default {
+  name: 'ColorItem',
+  mounted() {
+    recordMockProps(this);
+  },
   props: {
     color: {
       type: String,

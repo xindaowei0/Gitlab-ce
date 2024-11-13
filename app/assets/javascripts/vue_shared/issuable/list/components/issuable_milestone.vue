@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../../../record_mock_props';
+
 import { GlLink, GlIcon, GlTooltipDirective } from '@gitlab/ui';
 import {
   getTimeRemainingInWords,
@@ -12,6 +14,9 @@ import { __ } from '~/locale';
 
 export default {
   name: 'IssuableMilestone',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     GlLink,
     GlIcon,

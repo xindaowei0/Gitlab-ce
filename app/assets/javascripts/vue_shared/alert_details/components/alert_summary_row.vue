@@ -1,5 +1,11 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 export default {
+  name: 'AlertSummaryRow',
+  mounted() {
+    recordMockProps(this);
+  },
   props: {
     label: {
       type: String,

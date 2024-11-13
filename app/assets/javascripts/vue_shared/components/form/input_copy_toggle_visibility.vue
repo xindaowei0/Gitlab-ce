@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import {
   GlFormInputGroup,
   GlFormInput,
@@ -13,6 +15,7 @@ import ClipboardButton from '~/vue_shared/components/clipboard_button.vue';
 
 export default {
   name: 'InputCopyToggleVisibility',
+
   i18n: {
     toggleVisibilityLabelHide: __('Click to hide'),
     toggleVisibilityLabelReveal: __('Click to reveal'),
@@ -108,6 +111,8 @@ export default {
     },
   },
   mounted() {
+    recordMockProps(this);
+
     this.mousetrap = new Mousetrap(this.$refs.input.$el);
     this.mousetrap.bind(MOUSETRAP_COPY_KEYBOARD_SHORTCUT, this.handleFormInputCopy);
   },

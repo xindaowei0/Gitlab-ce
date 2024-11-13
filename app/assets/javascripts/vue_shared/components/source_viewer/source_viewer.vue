@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { debounce } from 'lodash';
 import { DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/constants';
 import SafeHtml from '~/vue_shared/directives/safe_html';
@@ -13,6 +15,7 @@ import blameDataQuery from './queries/blame_data.query.graphql';
 
 export default {
   name: 'SourceViewer',
+
   components: {
     Chunk,
     Blame,
@@ -92,6 +95,8 @@ export default {
     },
   },
   mounted() {
+    recordMockProps(this);
+
     this.selectLine();
   },
   created() {

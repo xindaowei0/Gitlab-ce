@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { GlFormGroup, GlCollapsibleListbox } from '@gitlab/ui';
 import { __ } from '~/locale';
 import { searchInItemsProperties } from '~/lib/utils/search_utils';
@@ -6,6 +8,10 @@ import { searchInItemsProperties } from '~/lib/utils/search_utils';
 const MIN_ITEMS_COUNT_FOR_SEARCHING = 10;
 
 export default {
+  name: 'ListboxInput',
+  mounted() {
+    recordMockProps(this);
+  },
   i18n: {
     noResultsText: __('No results found'),
   },

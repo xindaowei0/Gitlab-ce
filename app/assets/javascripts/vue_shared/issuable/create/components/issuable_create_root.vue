@@ -1,7 +1,13 @@
 <script>
+import recordMockProps from '../../../record_mock_props';
+
 import IssuableForm from './issuable_form.vue';
 
 export default {
+  name: 'IssuableCreateRoot',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     IssuableForm,
   },

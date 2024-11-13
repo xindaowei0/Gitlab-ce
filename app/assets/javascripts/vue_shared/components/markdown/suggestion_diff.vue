@@ -1,9 +1,15 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { selectDiffLines } from '../lib/utils/diff_utils';
 import SuggestionDiffHeader from './suggestion_diff_header.vue';
 import SuggestionDiffRow from './suggestion_diff_row.vue';
 
 export default {
+  name: 'SuggestionDiff',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     SuggestionDiffHeader,
     SuggestionDiffRow,

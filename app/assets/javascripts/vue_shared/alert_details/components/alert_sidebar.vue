@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import sidebarStatusQuery from '../graphql/queries/alert_sidebar_status.query.graphql';
 import SidebarAssignees from './sidebar/sidebar_assignees.vue';
 import SidebarHeader from './sidebar/sidebar_header.vue';
@@ -6,6 +8,10 @@ import SidebarStatus from './sidebar/sidebar_status.vue';
 import SidebarTodo from './sidebar/sidebar_todo.vue';
 
 export default {
+  name: 'AlertSidebar',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     SidebarAssignees,
     SidebarHeader,

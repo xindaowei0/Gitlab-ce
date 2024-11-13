@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../../../record_mock_props';
+
 import { GlIcon, GlBadge, GlButton, GlIntersectionObserver, GlTooltipDirective } from '@gitlab/ui';
 import ConfidentialityBadge from '~/vue_shared/components/confidentiality_badge.vue';
 import SafeHtml from '~/vue_shared/directives/safe_html';
@@ -6,6 +8,10 @@ import { STATUS_OPEN } from '~/issues/constants';
 import { __ } from '~/locale';
 
 export default {
+  name: 'IssuableTitle',
+  mounted() {
+    recordMockProps(this);
+  },
   i18n: {
     editTitleAndDescription: __('Edit title and description'),
   },

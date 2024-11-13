@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { GlAlert } from '@gitlab/ui';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import axios from '~/lib/utils/axios_utils';
@@ -14,6 +16,10 @@ import {
 import EntitySelect from './entity_select.vue';
 
 export default {
+  name: 'GroupSelect',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     GlAlert,
     EntitySelect,

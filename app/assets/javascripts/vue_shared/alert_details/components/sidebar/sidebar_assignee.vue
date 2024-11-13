@@ -1,7 +1,13 @@
 <script>
+import recordMockProps from '../../../record_mock_props';
+
 import { GlDropdownItem } from '@gitlab/ui';
 
 export default {
+  name: 'SidebarAssignee',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     GlDropdownItem,
   },

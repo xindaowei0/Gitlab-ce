@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { GlAvatarLabeled, GlBadge, GlIcon, GlTooltipDirective } from '@gitlab/ui';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { truncate } from '~/lib/utils/text_utility';
@@ -6,6 +8,10 @@ import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { USER_AVATAR_SIZE, LENGTH_OF_USER_NOTE_TOOLTIP } from './constants';
 
 export default {
+  name: 'UserAvatar',
+  mounted() {
+    recordMockProps(this);
+  },
   directives: {
     GlTooltip: GlTooltipDirective,
   },

@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../record_mock_props';
+
 import { GlButton, GlTooltipDirective } from '@gitlab/ui';
 import ClipboardJS from 'clipboard';
 import { uniqueId } from 'lodash';
@@ -6,6 +8,8 @@ import { __ } from '~/locale';
 import { BV_HIDE_TOOLTIP } from '~/lib/utils/constants';
 
 export default {
+  name: 'ModalCopyButton',
+
   components: {
     GlButton,
   },
@@ -70,6 +74,8 @@ export default {
     },
   },
   mounted() {
+    recordMockProps(this);
+
     this.$nextTick(() => {
       this.clipboard = new ClipboardJS(this.$el, {
         container:

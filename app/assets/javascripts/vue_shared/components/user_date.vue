@@ -1,9 +1,15 @@
 <script>
+import recordMockProps from '../record_mock_props';
+
 import { formatDate } from '~/lib/utils/datetime_utility';
 import { __ } from '~/locale';
 import { SHORT_DATE_FORMAT, DATE_FORMATS } from '../constants';
 
 export default {
+  name: 'UserDate',
+  mounted() {
+    recordMockProps(this);
+  },
   props: {
     date: {
       type: String,

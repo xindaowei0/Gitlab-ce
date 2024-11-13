@@ -1,5 +1,11 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 export default {
+  name: 'DesignDisclosure',
+  mounted() {
+    recordMockProps(this);
+  },
   props: {
     open: {
       type: Boolean,

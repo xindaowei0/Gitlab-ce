@@ -1,9 +1,15 @@
 <script>
+import recordMockProps from '../../../record_mock_props';
+
 import { GlButton, GlIcon } from '@gitlab/ui';
 import { s__ } from '~/locale';
 import { DOCS_URL } from 'jh_else_ce/lib/utils/url_utility';
 
 export default {
+  name: 'RunnerKubernetesInstructions',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     GlButton,
     GlIcon,

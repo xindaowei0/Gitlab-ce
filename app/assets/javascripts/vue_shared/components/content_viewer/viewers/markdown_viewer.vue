@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../../../record_mock_props';
+
 import { GlSkeletonLoader } from '@gitlab/ui';
 import { forEach, escape } from 'lodash';
 import SafeHtml from '~/vue_shared/directives/safe_html';
@@ -10,6 +12,10 @@ const { CancelToken } = axios;
 let axiosSource;
 
 export default {
+  name: 'MarkdownViewer',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     GlSkeletonLoader,
   },

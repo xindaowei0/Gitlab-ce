@@ -1,8 +1,14 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { GlDisclosureDropdown, GlDisclosureDropdownGroup, GlTooltipDirective } from '@gitlab/ui';
 import { __ } from '~/locale';
 
 export default {
+  name: 'DownloadDropdown',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     GlDisclosureDropdown,
     GlDisclosureDropdownGroup,

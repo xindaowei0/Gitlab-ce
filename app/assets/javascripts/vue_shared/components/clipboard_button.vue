@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../record_mock_props';
+
 /**
  * Falls back to the code used in `copy_to_clipboard.js`
  *
@@ -25,6 +27,9 @@ import {
 
 export default {
   name: 'ClipboardButton',
+  mounted() {
+    recordMockProps(this);
+  },
   i18n: {
     copied: __('Copied'),
     error: I18N_ERROR_MESSAGE,

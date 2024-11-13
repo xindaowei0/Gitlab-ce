@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../record_mock_props';
+
 import { GlIcon, GlLink } from '@gitlab/ui';
 
 export const VARIANTS = {
@@ -8,6 +10,10 @@ export const VARIANTS = {
 };
 
 export default {
+  name: 'ActionCard',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     GlIcon,
     GlLink,

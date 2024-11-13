@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { GlTooltipDirective, GlIcon } from '@gitlab/ui';
 import { sprintf, __ } from '~/locale';
 
@@ -18,6 +20,10 @@ import { sprintf, __ } from '~/locale';
  */
 
 export default {
+  name: 'CiIcon',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     GlIcon,
   },

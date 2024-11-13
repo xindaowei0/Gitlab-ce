@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../record_mock_props';
+
 import { GlButton, GlTooltipDirective } from '@gitlab/ui';
 import { groupBy } from 'lodash';
 import SafeHtml from '~/vue_shared/directives/safe_html';
@@ -16,6 +18,8 @@ const TOOLTIP_NAME_COUNT = 10;
 const insertYou = (index) => (index === 0 ? __('You') : __('you'));
 
 export default {
+  name: 'AwardsList',
+
   components: {
     GlButton,
     EmojiPicker,
@@ -76,6 +80,8 @@ export default {
     },
   },
   mounted() {
+    recordMockProps(this);
+
     this.virtualScrollerItem = this.$el.closest('.vue-recycle-scroller__item-view');
   },
   methods: {

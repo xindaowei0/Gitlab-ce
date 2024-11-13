@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import {
   GlButton,
   GlDisclosureDropdown,
@@ -13,6 +15,10 @@ import LocalStorageSync from '~/vue_shared/components/local_storage_sync.vue';
 const DEFAULT_PAGE_SIZES = [20, 50, 100];
 
 export default {
+  name: 'PaginationBar',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     PaginationLinks,
     GlButton,

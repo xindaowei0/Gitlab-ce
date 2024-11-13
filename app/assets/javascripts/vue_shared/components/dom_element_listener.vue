@@ -1,5 +1,9 @@
 <script>
+import recordMockProps from '../record_mock_props';
+
 export default {
+  name: 'DomElementListener',
+
   props: {
     selector: {
       type: String,
@@ -7,6 +11,7 @@ export default {
     },
   },
   mounted() {
+    recordMockProps(this);
     this.disposables = Array.from(document.querySelectorAll(this.selector)).flatMap((button) => {
       return Object.entries(this.$listeners).map(([key, value]) => {
         button.addEventListener(key, value);

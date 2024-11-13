@@ -1,8 +1,13 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import SectionLoader from './section_loader.vue';
 
 export default {
   name: 'SectionLayout',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     SectionLoader,
   },

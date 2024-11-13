@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { GlButton, GlIcon } from '@gitlab/ui';
 import { isString } from 'lodash';
 import highlight from '~/lib/utils/highlight';
@@ -8,6 +10,9 @@ import SafeHtml from '~/vue_shared/directives/safe_html';
 
 export default {
   name: 'ProjectListItem',
+  mounted() {
+    recordMockProps(this);
+  },
   components: { GlIcon, ProjectAvatar, GlButton },
   directives: { SafeHtml },
   props: {

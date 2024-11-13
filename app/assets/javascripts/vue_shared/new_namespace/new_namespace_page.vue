@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../record_mock_props';
+
 import { GlBreadcrumb, GlIcon, GlAlert } from '@gitlab/ui';
 import NewTopLevelGroupAlert from '~/groups/components/new_top_level_group_alert.vue';
 import SuperSidebarToggle from '~/super_sidebar/components/super_sidebar_toggle.vue';
@@ -8,6 +10,10 @@ import LegacyContainer from './components/legacy_container.vue';
 import WelcomePage from './components/welcome.vue';
 
 export default {
+  name: 'NewNamespacePage',
+  mounted() {
+    recordMockProps(this);
+  },
   JS_TOGGLE_EXPAND_CLASS,
   components: {
     NewTopLevelGroupAlert,

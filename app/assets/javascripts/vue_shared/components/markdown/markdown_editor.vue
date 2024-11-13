@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { GlAlert } from '@gitlab/ui';
 import Autosize from 'autosize';
 import { __ } from '~/locale';
@@ -31,6 +33,8 @@ async function waitFor(getEl, interval = 10, timeout = 2000) {
 }
 
 export default {
+  name: 'MarkdownEditor',
+
   components: {
     GlAlert,
     MarkdownField,

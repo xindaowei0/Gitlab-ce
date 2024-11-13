@@ -1,10 +1,15 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { GlCollapsibleListbox } from '@gitlab/ui';
 import { __ } from '~/locale';
 import { formatTimezone } from '~/lib/utils/datetime_utility';
 
 export default {
   name: 'TimezoneDropdown',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     GlCollapsibleListbox,
   },

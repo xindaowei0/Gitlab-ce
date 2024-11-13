@@ -1,9 +1,14 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { GlIcon } from '@gitlab/ui';
 import TimelineEntryItem from '~/vue_shared/components/notes/timeline_entry_item.vue';
 
 export default {
   name: 'HistoryItem',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     GlIcon,
     TimelineEntryItem,

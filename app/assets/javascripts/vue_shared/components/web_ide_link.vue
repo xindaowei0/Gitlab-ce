@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../record_mock_props';
+
 import {
   GlDisclosureDropdown,
   GlDisclosureDropdownGroup,
@@ -25,6 +27,9 @@ const TRACKING_ACTION_NAME = 'click_consolidated_edit';
 
 export default {
   name: 'CEWebIdeLink',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     GlDisclosureDropdown,
     GlDisclosureDropdownGroup,

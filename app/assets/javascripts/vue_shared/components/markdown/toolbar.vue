@@ -1,10 +1,16 @@
 <!-- eslint-disable vue/multi-word-component-names -->
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { GlButton, GlLoadingIcon, GlSprintf, GlIcon, GlTooltipDirective } from '@gitlab/ui';
 import { updateText } from '~/lib/utils/text_markdown';
 import EditorModeSwitcher from './editor_mode_switcher.vue';
 
 export default {
+  name: 'MarkdownToolbar',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     GlButton,
     GlLoadingIcon,

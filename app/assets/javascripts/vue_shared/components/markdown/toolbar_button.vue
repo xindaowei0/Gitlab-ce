@@ -1,8 +1,14 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { GlTooltipDirective, GlButton } from '@gitlab/ui';
 import { TOOLBAR_CONTROL_TRACKING_ACTION, MARKDOWN_EDITOR_TRACKING_LABEL } from './tracking';
 
 export default {
+  name: 'ToolbarButton',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     GlButton,
   },

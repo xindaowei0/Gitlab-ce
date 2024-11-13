@@ -1,8 +1,14 @@
 <script>
+import recordMockProps from '../../../record_mock_props';
+
 import DownloadViewer from '../../content_viewer/viewers/download_viewer.vue';
 import { diffModes } from '../constants';
 
 export default {
+  name: 'DownloadDiffViewer',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     DownloadViewer,
   },

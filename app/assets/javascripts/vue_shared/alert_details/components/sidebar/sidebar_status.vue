@@ -1,9 +1,15 @@
 <script>
+import recordMockProps from '../../../record_mock_props';
+
 import { GlButton, GlIcon, GlLoadingIcon, GlTooltip, GlSprintf } from '@gitlab/ui';
 import { PAGE_CONFIG } from '../../constants';
 import AlertStatus from '../alert_status.vue';
 
 export default {
+  name: 'SidebarStatus',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     GlIcon,
     GlButton,

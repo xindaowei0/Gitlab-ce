@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../record_mock_props';
+
 import { GlTruncate, GlIcon, GlTooltipDirective } from '@gitlab/ui';
 import { escapeFileUrl } from '~/lib/utils/url_utility';
 import FileIcon from '~/vue_shared/components/file_icon.vue';
@@ -6,6 +8,7 @@ import FileHeader from '~/vue_shared/components/file_row_header.vue';
 
 export default {
   name: 'FileRow',
+
   components: {
     FileHeader,
     FileIcon,
@@ -72,6 +75,8 @@ export default {
     },
   },
   mounted() {
+    recordMockProps(this);
+
     if (this.hasPathAtCurrentRoute()) {
       this.scrollIntoView(true);
     }

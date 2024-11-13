@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../../../record_mock_props';
+
 import produce from 'immer';
 import todoMarkDoneMutation from '~/graphql_shared/mutations/todo_mark_done.mutation.graphql';
 import { s__ } from '~/locale';
@@ -8,6 +10,10 @@ import createAlertTodoMutation from '../../graphql/mutations/alert_todo_create.m
 import alertQuery from '../../graphql/queries/alert_sidebar_details.query.graphql';
 
 export default {
+  name: 'SidebarTodo',
+  mounted() {
+    recordMockProps(this);
+  },
   i18n: {
     UPDATE_ALERT_TODO_ERROR: s__(
       'AlertManagement|There was an error while updating the to-do item of the alert.',

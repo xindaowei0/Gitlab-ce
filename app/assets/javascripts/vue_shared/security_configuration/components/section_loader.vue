@@ -1,8 +1,13 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { GlCard, GlSkeletonLoader } from '@gitlab/ui';
 
 export default {
   name: 'SectionLoader',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     GlCard,
     GlSkeletonLoader,

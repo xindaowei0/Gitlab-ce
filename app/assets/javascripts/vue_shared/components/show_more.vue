@@ -1,8 +1,14 @@
 <script>
+import recordMockProps from '../record_mock_props';
+
 import { GlButton } from '@gitlab/ui';
 import { __ } from '~/locale';
 
 export default {
+  name: 'ShowMore',
+  mounted() {
+    recordMockProps(this);
+  },
   components: { GlButton },
   props: {
     limit: {

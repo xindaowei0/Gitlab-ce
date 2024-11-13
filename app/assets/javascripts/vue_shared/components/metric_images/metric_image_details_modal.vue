@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { GlButton, GlForm, GlFormGroup, GlFormInput, GlModal } from '@gitlab/ui';
 // eslint-disable-next-line no-restricted-imports
 import { mapState, mapActions } from 'vuex';
@@ -6,6 +8,10 @@ import { __, s__, sprintf } from '~/locale';
 import { isValidURL } from '~/lib/utils/url_utility';
 
 export default {
+  name: 'MetricImageDetailsModal',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     GlButton,
     GlForm,

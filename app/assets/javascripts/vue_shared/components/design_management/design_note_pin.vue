@@ -1,9 +1,14 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { GlIcon } from '@gitlab/ui';
 import { __, sprintf } from '~/locale';
 
 export default {
   name: 'DesignNotePin',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     GlIcon,
   },

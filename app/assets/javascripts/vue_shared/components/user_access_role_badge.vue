@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../record_mock_props';
+
 /**
  * This component applies particular styling to GlBadge that isn't
  * available in the current GlBadge variants.
@@ -9,6 +11,9 @@ import { GlBadge } from '@gitlab/ui';
 
 export default {
   name: 'UserAccessRoleBadge',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     GlBadge,
   },

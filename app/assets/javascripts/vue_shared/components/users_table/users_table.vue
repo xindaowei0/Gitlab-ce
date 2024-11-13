@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import NO_USERS_SVG from '@gitlab/svgs/dist/illustrations/empty-state/empty-user-settings-md.svg';
 import { GlSkeletonLoader, GlTable } from '@gitlab/ui';
 import { __, s__ } from '~/locale';
@@ -16,6 +18,10 @@ import {
 } from './constants';
 
 export default {
+  name: 'UsersTable',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     GlSkeletonLoader,
     GlTable,

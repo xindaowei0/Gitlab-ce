@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 /**
  * Common component to render a system note, icon and user information.
  *
@@ -40,10 +42,10 @@ const ICON_COLORS = {
 };
 
 export default {
+  name: 'NotesSystemNote',
   i18n: {
     deleteButtonLabel: __('Remove description history'),
   },
-  name: 'SystemNote',
   components: {
     GlIcon,
     NoteHeader,
@@ -121,6 +123,7 @@ export default {
     },
   },
   mounted() {
+    recordMockProps(this);
     renderGFM(this.$refs['gfm-content']);
   },
   methods: {

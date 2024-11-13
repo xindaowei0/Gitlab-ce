@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { get } from 'lodash';
 import { GlAlert } from '@gitlab/ui';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
@@ -18,6 +20,9 @@ import { initialSelectionPropValidator } from './utils';
 
 export default {
   name: 'OrganizationSelect',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     GlAlert,
     EntitySelect,

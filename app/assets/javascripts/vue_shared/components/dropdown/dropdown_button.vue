@@ -1,8 +1,14 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { GlLoadingIcon, GlIcon } from '@gitlab/ui';
 import { __ } from '~/locale';
 
 export default {
+  name: 'DropdownButton',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     GlLoadingIcon,
     GlIcon,

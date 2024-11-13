@@ -1,9 +1,12 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { GlButton, GlTooltipDirective } from '@gitlab/ui';
 import { __ } from '~/locale';
 
 export default {
   name: 'ListItem',
+
   components: { GlButton },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -49,6 +52,8 @@ export default {
     },
   },
   mounted() {
+    recordMockProps(this);
+
     // eslint-disable-next-line @gitlab/vue-prefer-dollar-scopedslots
     this.detailsSlots = Object.keys(this.$slots).filter((k) => k.startsWith('details-'));
   },

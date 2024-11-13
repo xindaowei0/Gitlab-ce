@@ -1,9 +1,15 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { GlIcon, GlTooltipDirective } from '@gitlab/ui';
 import { COLOR_WIDGET_COLOR } from './constants';
 import ColorItem from './color_item.vue';
 
 export default {
+  name: 'DropdownValue',
+  mounted() {
+    recordMockProps(this);
+  },
   i18n: {
     dropdownTitle: COLOR_WIDGET_COLOR,
   },

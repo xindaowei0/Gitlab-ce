@@ -1,7 +1,13 @@
 <script>
+import recordMockProps from '../../../record_mock_props';
+
 import { sprintf, __ } from '~/locale';
 
 export default {
+  name: 'ModeChanged',
+  mounted() {
+    recordMockProps(this);
+  },
   props: {
     aMode: {
       type: String,

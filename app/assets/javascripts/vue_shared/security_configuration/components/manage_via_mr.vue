@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { GlButton } from '@gitlab/ui';
 import { featureToMutationMap } from 'ee_else_ce/security_configuration/constants';
 import { parseErrorMessage } from '~/lib/utils/error_message';
@@ -21,6 +23,10 @@ export const i18n = {
 };
 
 export default {
+  name: 'ManageViaMr',
+  mounted() {
+    recordMockProps(this);
+  },
   apolloProvider,
   components: {
     GlButton,

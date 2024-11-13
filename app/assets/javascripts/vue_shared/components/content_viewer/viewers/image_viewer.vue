@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../../../record_mock_props';
+
 import { throttle } from 'lodash';
 import { numberToHumanSize } from '~/lib/utils/number_utils';
 import { encodeSaferUrl } from '~/lib/utils/url_utility';
@@ -6,6 +8,8 @@ import { encodeSaferUrl } from '~/lib/utils/url_utility';
 const BLOB_PREFIX = 'blob:';
 
 export default {
+  name: 'ImageViewer',
+
   props: {
     path: {
       type: String,
@@ -54,6 +58,8 @@ export default {
     window.removeEventListener('resize', this.resizeThrottled, false);
   },
   mounted() {
+    recordMockProps(this);
+
     // The onImgLoad may have happened before the control was actually mounted
     this.onImgLoad();
     this.resizeThrottled = throttle(this.onImgLoad, 400);

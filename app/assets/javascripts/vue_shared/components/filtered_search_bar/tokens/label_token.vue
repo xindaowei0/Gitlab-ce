@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../../../record_mock_props';
+
 import { GlIcon, GlIntersperse, GlFilteredSearchSuggestion, GlLabel } from '@gitlab/ui';
 import { createAlert } from '~/alert';
 import { isScopedLabel } from '~/lib/utils/common_utils';
@@ -10,6 +12,10 @@ import { OPTIONS_NONE_ANY } from '../constants';
 import BaseToken from './base_token.vue';
 
 export default {
+  name: 'LabelToken',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     BaseToken,
     GlIcon,

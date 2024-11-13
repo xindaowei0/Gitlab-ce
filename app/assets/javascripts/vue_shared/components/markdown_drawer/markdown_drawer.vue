@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { GlDrawer, GlAlert, GlSkeletonLoader } from '@gitlab/ui';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import { s__ } from '~/locale';
@@ -11,6 +13,9 @@ export const cache = {};
 
 export default {
   name: 'MarkdownDrawer',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     GlDrawer,
     GlAlert,

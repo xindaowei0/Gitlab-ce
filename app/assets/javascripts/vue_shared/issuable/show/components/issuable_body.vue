@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../../../record_mock_props';
+
 import { GlLink } from '@gitlab/ui';
 
 import TaskList from '~/task_list';
@@ -11,6 +13,8 @@ import IssuableEditForm from './issuable_edit_form.vue';
 import IssuableTitle from './issuable_title.vue';
 
 export default {
+  name: 'IssuableBody',
+
   components: {
     GlLink,
     TimeAgoTooltip,
@@ -108,6 +112,8 @@ export default {
     },
   },
   mounted() {
+    recordMockProps(this);
+
     if (this.enableEdit && this.enableTaskList) {
       this.initTaskList();
     }

@@ -1,7 +1,13 @@
 <script>
+import recordMockProps from '../record_mock_props';
+
 import { UP_KEY_CODE, DOWN_KEY_CODE, TAB_KEY_CODE } from '~/lib/utils/keycodes';
 
 export default {
+  name: 'DropdownKeyboardNavigation',
+  mounted() {
+    recordMockProps(this);
+  },
   model: {
     prop: 'index',
     event: 'change',

@@ -1,9 +1,15 @@
 <script>
+import recordMockProps from '../record_mock_props';
+
 import { GlAvatar } from '@gitlab/ui';
 import { getIdFromGraphQLId, isGid } from '~/graphql_shared/utils';
 import { AVATAR_SHAPE_OPTION_RECT } from '~/vue_shared/constants';
 
 export default {
+  name: 'ProjectAvatar',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     GlAvatar,
   },

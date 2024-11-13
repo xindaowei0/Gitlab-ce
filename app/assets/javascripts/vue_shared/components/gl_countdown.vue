@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../record_mock_props';
+
 import { GlTooltipDirective } from '@gitlab/ui';
 import { calculateRemainingMilliseconds, formatTime } from '~/lib/utils/datetime_utility';
 
@@ -6,6 +8,7 @@ import { calculateRemainingMilliseconds, formatTime } from '~/lib/utils/datetime
  * Counts down to a given end date.
  */
 export default {
+  name: 'GlCountdown',
   directives: {
     GlTooltip: GlTooltipDirective,
   },
@@ -28,6 +31,8 @@ export default {
   },
 
   mounted() {
+    recordMockProps(this);
+
     const updateRemainingTime = () => {
       const remainingMilliseconds = calculateRemainingMilliseconds(this.endDateString);
 

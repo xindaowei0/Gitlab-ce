@@ -1,10 +1,16 @@
 <script>
 import { GlSegmentedControl } from '@gitlab/ui';
+import recordMockProps from '../../record_mock_props';
+
 import { s__, sprintf } from '~/locale';
 import CiCdAnalyticsAreaChart from './ci_cd_analytics_area_chart.vue';
 import { DEFAULT_SELECTED_CHART } from './constants';
 
 export default {
+  name: 'CiCdAnalyticsCharts',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     CiCdAnalyticsAreaChart,
     GlSegmentedControl,

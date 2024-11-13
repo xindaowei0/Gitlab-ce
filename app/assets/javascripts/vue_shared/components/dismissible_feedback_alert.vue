@@ -1,9 +1,15 @@
 <script>
+import recordMockProps from '../record_mock_props';
+
 import { GlAlert } from '@gitlab/ui';
 import { slugifyWithUnderscore } from '~/lib/utils/text_utility';
 import LocalStorageSync from '~/vue_shared/components/local_storage_sync.vue';
 
 export default {
+  name: 'DismissibleFeedbackAlert',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     GlAlert,
     LocalStorageSync,

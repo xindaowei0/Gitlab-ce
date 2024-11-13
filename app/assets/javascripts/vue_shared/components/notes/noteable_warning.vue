@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { GlLink, GlIcon, GlSprintf } from '@gitlab/ui';
 import { __, sprintf } from '~/locale';
 
@@ -12,6 +14,10 @@ const noteableTypeText = {
 };
 
 export default {
+  name: 'NoteableWarning',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     GlIcon,
     GlLink,

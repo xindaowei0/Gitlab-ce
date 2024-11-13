@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { GlAlert, GlBadge, GlPagination, GlTab, GlTabs } from '@gitlab/ui';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import Api from '~/api';
@@ -18,6 +20,8 @@ import { initialPaginationState, defaultPageSize } from './constants';
 import { isAny } from './utils';
 
 export default {
+  name: 'PaginatedTableWithSearchAndTabs',
+
   components: {
     GlAlert,
     GlBadge,
@@ -175,6 +179,8 @@ export default {
     },
   },
   mounted() {
+    recordMockProps(this);
+
     this.trackPageViews();
   },
   methods: {

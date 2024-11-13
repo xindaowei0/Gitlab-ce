@@ -1,9 +1,14 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { getPreferredLocales } from '~/locale';
 import { numberToHumanSizeSplit } from '~/lib/utils/number_utils';
 
 export default {
   name: 'NumberToHumanSize',
+  mounted() {
+    recordMockProps(this);
+  },
   props: {
     value: {
       type: Number,

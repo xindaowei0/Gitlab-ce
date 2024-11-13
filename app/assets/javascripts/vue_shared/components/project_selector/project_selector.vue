@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { GlLoadingIcon, GlSearchBoxByType, GlInfiniteScroll } from '@gitlab/ui';
 import { debounce } from 'lodash';
 import { __, n__, sprintf } from '~/locale';
@@ -8,6 +10,9 @@ const SEARCH_INPUT_TIMEOUT_MS = 500;
 
 export default {
   name: 'ProjectSelector',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     GlLoadingIcon,
     GlSearchBoxByType,

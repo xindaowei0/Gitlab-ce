@@ -1,8 +1,14 @@
 <script>
+import recordMockProps from '../../../record_mock_props';
+
 import { GlIcon } from '@gitlab/ui';
 import { numberToHumanSize } from '~/lib/utils/number_utils';
 
 export default {
+  name: 'DownloadViewer',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     GlIcon,
   },

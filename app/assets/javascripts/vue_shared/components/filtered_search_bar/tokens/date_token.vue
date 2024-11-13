@@ -1,8 +1,14 @@
 <script>
+import recordMockProps from '../../../record_mock_props';
+
 import { GlDatepicker, GlFilteredSearchToken } from '@gitlab/ui';
 import { toISODateFormat } from '~/lib/utils/datetime_utility';
 
 export default {
+  name: 'DateToken',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     GlDatepicker,
     GlFilteredSearchToken,

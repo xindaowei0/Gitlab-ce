@@ -1,8 +1,14 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { GlAlert } from '@gitlab/ui';
 import { n__ } from '~/locale';
 
 export default {
+  name: 'ErrorsAlert',
+  mounted() {
+    recordMockProps(this);
+  },
   components: { GlAlert },
   model: {
     prop: 'errors',

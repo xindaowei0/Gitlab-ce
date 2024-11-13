@@ -1,8 +1,13 @@
 <script>
+import recordMockProps from '../record_mock_props';
+
 import VirtualList from 'vue-virtual-scroll-list';
 
 export default {
   name: 'SmartVirtualList',
+  mounted() {
+    recordMockProps(this);
+  },
   components: { VirtualList },
   props: {
     size: { type: Number, required: true },

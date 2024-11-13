@@ -1,7 +1,11 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import projectNew from '~/projects/project_new';
 
 export default {
+  name: 'LegacyContainer',
+
   inheritAttrs: false,
   props: {
     selector: {
@@ -10,6 +14,8 @@ export default {
     },
   },
   mounted() {
+    recordMockProps(this);
+
     const legacyEntry = document.querySelector(this.selector);
     if (legacyEntry.tagName === 'TEMPLATE') {
       // eslint-disable-next-line no-unsanitized/property

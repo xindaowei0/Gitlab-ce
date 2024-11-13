@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../../../record_mock_props';
+
 import { GlIcon, GlBadge, GlButton, GlLink, GlSprintf, GlTooltipDirective } from '@gitlab/ui';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import HiddenBadge from '~/issuable/components/hidden_badge.vue';
@@ -12,6 +14,8 @@ import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 import WorkItemTypeIcon from '~/work_items/components/work_item_type_icon.vue';
 
 export default {
+  name: 'IssuableHeader',
+
   components: {
     ConfidentialityBadge,
     GlIcon,
@@ -148,6 +152,8 @@ export default {
     },
   },
   mounted() {
+    recordMockProps(this);
+
     this.toggleSidebarButtonEl = document.querySelector('.js-toggle-right-sidebar-button');
   },
   methods: {

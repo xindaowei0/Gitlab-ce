@@ -1,5 +1,11 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 export default {
+  name: 'LineNumber',
+  mounted() {
+    recordMockProps(this);
+  },
   props: {
     lineNumber: {
       type: Number,

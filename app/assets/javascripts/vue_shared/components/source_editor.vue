@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../record_mock_props';
+
 import { debounce, isEmpty } from 'lodash';
 import { CONTENT_UPDATE_DEBOUNCE, EDITOR_READY_EVENT } from '~/editor/constants';
 import Editor from '~/editor/source_editor';
@@ -20,6 +22,8 @@ function initSourceEditor({ el, ...args }) {
 }
 
 export default {
+  name: 'SourceEditor',
+
   inheritAttrs: false,
   props: {
     value: {
@@ -72,6 +76,8 @@ export default {
     },
   },
   mounted() {
+    recordMockProps(this);
+
     this.editor = initSourceEditor({
       el: this.$refs.editor,
       blobPath: this.fileName,

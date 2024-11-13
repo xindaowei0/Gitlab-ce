@@ -1,9 +1,15 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { GlButton } from '@gitlab/ui';
 import { sprintf, __ } from '~/locale';
 import UserAvatarLink from './user_avatar_link.vue';
 
 export default {
+  name: 'UserAvatarList',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     UserAvatarLink,
     GlButton,

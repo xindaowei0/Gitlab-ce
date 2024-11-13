@@ -1,9 +1,14 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { GlEmptyState } from '@gitlab/ui';
 import { __, s__ } from '~/locale';
 
 export default {
   name: 'ProjectsListEmptyState',
+  mounted() {
+    recordMockProps(this);
+  },
   i18n: {
     emptyStateSearchTitle: __('No results found'),
     emptyStateSearchMinCharDescription: __('Search must be at least 3 characters.'),

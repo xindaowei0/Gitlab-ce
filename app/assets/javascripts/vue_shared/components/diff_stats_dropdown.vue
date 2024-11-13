@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../record_mock_props';
+
 import { GlDisclosureDropdown, GlIcon, GlSearchBoxByType, GlSprintf } from '@gitlab/ui';
 import fuzzaldrinPlus from 'fuzzaldrin-plus';
 import { __, n__, s__, sprintf } from '~/locale';
@@ -16,6 +18,10 @@ const variantCssColorMap = {
 };
 
 export default {
+  name: 'DiffStatsDropdown',
+  mounted() {
+    recordMockProps(this);
+  },
   i18n,
   components: {
     GlDisclosureDropdown,

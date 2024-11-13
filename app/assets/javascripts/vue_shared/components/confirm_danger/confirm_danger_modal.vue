@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { GlAlert, GlModal, GlFormGroup, GlFormInput, GlSprintf } from '@gitlab/ui';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import {
@@ -11,6 +13,9 @@ import {
 
 export default {
   name: 'ConfirmDangerModal',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     GlAlert,
     GlModal,

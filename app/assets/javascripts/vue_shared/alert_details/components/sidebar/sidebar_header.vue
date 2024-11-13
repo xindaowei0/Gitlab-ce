@@ -1,8 +1,14 @@
 <script>
+import recordMockProps from '../../../record_mock_props';
+
 import ToggleSidebar from '~/sidebar/components/toggle/toggle_sidebar.vue';
 import SidebarTodo from './sidebar_todo.vue';
 
 export default {
+  name: 'AlertDetailsSidebarHeader',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     ToggleSidebar,
     SidebarTodo,

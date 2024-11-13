@@ -1,10 +1,15 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { GlDisclosureDropdown } from '@gitlab/ui';
 import { __ } from '~/locale';
 import { BASE_ACTIONS } from './constants';
 
 export default {
   name: 'ListActions',
+  mounted() {
+    recordMockProps(this);
+  },
   i18n: {
     actions: __('Actions'),
   },

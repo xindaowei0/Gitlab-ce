@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import {
   GlAlert,
   GlButton,
@@ -30,6 +32,10 @@ import RunnerKubernetesInstructions from './instructions/runner_kubernetes_instr
 import RunnerAwsInstructions from './instructions/runner_aws_instructions.vue';
 
 export default {
+  name: 'RunnerInstructionsModal',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     GlAlert,
     GlButton,

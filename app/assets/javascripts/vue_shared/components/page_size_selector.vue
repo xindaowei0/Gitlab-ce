@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../record_mock_props';
+
 import { GlCollapsibleListbox } from '@gitlab/ui';
 import { n__ } from '~/locale';
 
@@ -8,6 +10,10 @@ export const PAGE_SIZES = [20, 50, 100].map((value) => ({
 }));
 
 export default {
+  name: 'PageSizeSelector',
+  mounted() {
+    recordMockProps(this);
+  },
   components: { GlCollapsibleListbox },
   props: {
     value: {

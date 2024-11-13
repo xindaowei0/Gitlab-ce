@@ -1,9 +1,14 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { GlCollapsibleListbox } from '@gitlab/ui';
 import LocalStorageSync from '~/vue_shared/components/local_storage_sync.vue';
 
 export default {
   name: 'PersistedDropdownSelection',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     GlCollapsibleListbox,
     LocalStorageSync,

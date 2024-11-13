@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../../../record_mock_props';
+
 import { GlAlert, GlBadge, GlKeysetPagination, GlSkeletonLoader, GlPagination } from '@gitlab/ui';
 import EmptyResult from '~/vue_shared/components/empty_result.vue';
 import LocalStorageSync from '~/vue_shared/components/local_storage_sync.vue';
@@ -20,6 +22,10 @@ import IssuableGrid from './issuable_grid.vue';
 const VueDraggable = () => import('vuedraggable');
 
 export default {
+  name: 'IssuableListRoot',
+  mounted() {
+    recordMockProps(this);
+  },
   vueDraggableAttributes: {
     animation: 200,
     forceFallback: true,

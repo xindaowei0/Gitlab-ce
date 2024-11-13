@@ -1,8 +1,13 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { GlBadge, GlTooltipDirective } from '@gitlab/ui';
 
 export default {
   name: 'ProtectedBadge',
+  mounted() {
+    recordMockProps(this);
+  },
   components: { GlBadge },
   directives: {
     GlTooltip: GlTooltipDirective,

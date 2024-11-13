@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { diffViewerModes, diffModes } from '~/ide/constants';
 import DownloadDiffViewer from './viewers/download_diff_viewer.vue';
 import ImageDiffViewer from './viewers/image_diff_viewer.vue';
@@ -6,6 +8,10 @@ import ModeChanged from './viewers/mode_changed.vue';
 import RenamedFile from './viewers/renamed.vue';
 
 export default {
+  name: 'DiffViewer',
+  mounted() {
+    recordMockProps(this);
+  },
   props: {
     diffFile: {
       type: Object,

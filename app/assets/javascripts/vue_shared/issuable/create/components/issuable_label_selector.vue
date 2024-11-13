@@ -1,10 +1,16 @@
 <script>
+import recordMockProps from '../../../record_mock_props';
+
 import { GlFormGroup } from '@gitlab/ui';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import LabelsSelect from '~/sidebar/components/labels/labels_select_widget/labels_select_root.vue';
 import { __ } from '~/locale';
 
 export default {
+  name: 'IssuableLabelSelector',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     GlFormGroup,
     LabelsSelect,

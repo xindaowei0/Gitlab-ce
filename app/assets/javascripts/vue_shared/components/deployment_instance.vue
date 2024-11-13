@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../record_mock_props';
+
 /**
  * An instance in deploy board is represented by a square in this mockup:
  * https://gitlab.com/gitlab-org/gitlab-foss/uploads/2f655655c0eadf655d0ae7467b53002a/environments__deploy-graphic.png
@@ -15,6 +17,10 @@
 import { GlLink, GlTooltipDirective } from '@gitlab/ui';
 
 export default {
+  name: 'DeploymentInstance',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     GlLink,
   },

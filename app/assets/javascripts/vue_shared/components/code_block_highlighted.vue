@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../record_mock_props';
+
 import { escape } from 'lodash';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import languageLoader from '~/content_editor/services/highlight_js_language_loader';
@@ -6,6 +8,7 @@ import CodeBlock from './code_block.vue';
 
 export default {
   name: 'CodeBlockHighlighted',
+
   directives: {
     SafeHtml,
   },
@@ -43,6 +46,8 @@ export default {
     },
   },
   async mounted() {
+    recordMockProps(this);
+
     this.hljs = await this.loadHighlightJS();
     if (this.language) {
       await this.loadLanguage();

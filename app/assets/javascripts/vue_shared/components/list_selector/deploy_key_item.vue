@@ -1,9 +1,14 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { GlButton, GlIcon, GlTooltipDirective } from '@gitlab/ui';
 import { sprintf, __ } from '~/locale';
 
 export default {
   name: 'DeployKeyItem',
+  mounted() {
+    recordMockProps(this);
+  },
   components: { GlButton, GlIcon },
   directives: {
     GlTooltip: GlTooltipDirective,

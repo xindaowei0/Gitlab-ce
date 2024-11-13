@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import {
   TIMESTAMP_TYPE_CREATED_AT,
   TIMESTAMP_TYPE_UPDATED_AT,
@@ -6,6 +8,10 @@ import {
 import ProjectsListItem from './projects_list_item.vue';
 
 export default {
+  name: 'ProjectsList',
+  mounted() {
+    recordMockProps(this);
+  },
   components: { ProjectsListItem },
   props: {
     /**

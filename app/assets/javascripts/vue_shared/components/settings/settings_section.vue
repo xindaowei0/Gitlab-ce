@@ -1,5 +1,11 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 export default {
+  name: 'SettingsSection',
+  mounted() {
+    recordMockProps(this);
+  },
   props: {
     heading: {
       type: String,

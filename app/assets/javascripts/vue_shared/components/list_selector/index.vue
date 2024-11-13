@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { GlCollapsibleListbox, GlSearchBoxByType } from '@gitlab/ui';
 import { parseBoolean, convertObjectPropsToCamelCase } from '~/lib/utils/common_utils';
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
@@ -43,6 +45,9 @@ const I18N = {
 
 export default {
   name: 'ListSelector',
+  mounted() {
+    recordMockProps(this);
+  },
   i18n: I18N,
   components: {
     GlSearchBoxByType,

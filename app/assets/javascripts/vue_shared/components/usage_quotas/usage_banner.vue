@@ -1,9 +1,14 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { GlSkeletonLoader } from '@gitlab/ui';
 import { helpPagePath } from '~/helpers/help_page_helper';
 
 export default {
   name: 'UsageBanner',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     GlSkeletonLoader,
   },

@@ -1,10 +1,15 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { GlButton, GlModalDirective } from '@gitlab/ui';
 import { CONFIRM_DANGER_MODAL_ID } from './constants';
 import ConfirmDangerModal from './confirm_danger_modal.vue';
 
 export default {
   name: 'ConfirmDanger',
+  mounted() {
+    recordMockProps(this);
+  },
   components: {
     GlButton,
     ConfirmDangerModal,

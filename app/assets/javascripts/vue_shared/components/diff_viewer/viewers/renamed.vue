@@ -1,5 +1,7 @@
 <!-- eslint-disable vue/multi-word-component-names -->
 <script>
+import recordMockProps from '../../../record_mock_props';
+
 import { GlAlert, GlLink, GlLoadingIcon, GlSprintf } from '@gitlab/ui';
 // eslint-disable-next-line no-restricted-imports
 import { mapActions } from 'vuex';
@@ -18,6 +20,10 @@ import { __ } from '~/locale';
 import { transition } from '../utils';
 
 export default {
+  name: 'DiffViewerRenamed',
+  mounted() {
+    recordMockProps(this);
+  },
   STATE_LOADING,
   STATE_ERRORED,
   uiText: {

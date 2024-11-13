@@ -1,10 +1,15 @@
 <script>
+import recordMockProps from '../../record_mock_props';
+
 import { GlModal, GlSprintf } from '@gitlab/ui';
 import { __ } from '~/locale';
 import HelpPageLink from '~/vue_shared/components/help_page_link/help_page_link.vue';
 
 export default {
   name: 'GroupListItemPreventDeleteModal',
+  mounted() {
+    recordMockProps(this);
+  },
   i18n: {
     title: __("Group can't be be deleted"),
     message: __(

@@ -1,4 +1,6 @@
 <script>
+import recordMockProps from '../../../record_mock_props';
+
 import { GlButton, GlTooltipDirective } from '@gitlab/ui';
 import { GlBreakpointInstance as bp } from '@gitlab/ui/dist/utils';
 import { getCookie, setCookie, parseBoolean } from '~/lib/utils/common_utils';
@@ -7,6 +9,8 @@ import { __ } from '~/locale';
 import { USER_COLLAPSED_GUTTER_COOKIE } from '../constants';
 
 export default {
+  name: 'IssuableSidebarRoot',
+
   components: {
     GlButton,
   },
@@ -39,6 +43,8 @@ export default {
     },
   },
   mounted() {
+    recordMockProps(this);
+
     window.addEventListener('resize', this.handleWindowResize);
     this.updatePageContainerClass();
   },
