@@ -53,13 +53,13 @@ RSpec.describe Gitlab::GithubGistsImport::Importer::GistImporter, :with_current_
 
           expect { subject.execute }.to change { user.snippets.count }.by(1)
           expect(user.snippets[0].attributes).to include expected_snippet_attrs
-          expect(user.snippets[0].organization_id).to eq(::Current.organization_id)
+          expect(user.snippets[0].organization_id).to eq(::Current.organization&.id)
         end
       end
 
       context 'when Current.organization is not set' do
         before do
-          allow(::Current).to receive(:organization_id).and_return(nil)
+          allow(::Current).to receive(:organization).and_return(nil)
         end
 
         it 'uses the default organization_id' do

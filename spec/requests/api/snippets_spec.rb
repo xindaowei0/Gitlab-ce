@@ -282,7 +282,7 @@ RSpec.describe API::Snippets, :aggregate_failures, factory_default: :keep, featu
 
     shared_examples 'snippet creation' do
       let(:snippet) { Snippet.find(json_response["id"]) }
-      let(:organization_id) { Current.organization_id }
+      let(:organization_id) { Current.organization&.id }
 
       it 'creates a new snippet', :with_current_organization do
         expect do
