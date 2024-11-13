@@ -1,0 +1,10 @@
+---
+name: api_request_access_with_scope
+description: A susbset of API requests authenticated by token with ai_workflows scope
+introduced_by_issue: https://gitlab.com/gitlab-org/gitlab/-/issues/499461
+introduced_by_mr: https://to-be-done/
+feature_category: duo_workflow
+milestone: '17.6'
+saved_to_database: true
+scope: [User]
+streamed: true

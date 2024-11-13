@@ -24,6 +24,10 @@ module API
       helpers HelperMethods
 
       install_error_responders(base)
+
+      finally do
+        audit_request_with_access_scopes(Current.audit_access_scopes) if Current.audit_access_scopes
+      end
     end
 
     class_methods do
@@ -36,6 +40,15 @@ module API
         Array(scopes).each do |scope|
           allowed_scopes << Scope.new(scope, options)
         end
+      end
+
+      def allow_audited_access_with_scope(scopes, options = {})
+        original_if = options.delete(:if)
+        options[:if] = ->(request) do
+          Current.audit_access_scopes = scopes
+          original_if.call(request)
+        end
+        allow_access_with_scope(scopes, options)
       end
 
       def allowed_scopes

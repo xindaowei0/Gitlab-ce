@@ -16,6 +16,7 @@ class Current < ActiveSupport::CurrentAttributes
 
   # watch background jobs need to reset on each job if using
   attribute :organization, :organization_assigned
+  attribute :audit_access_scopes
 
   def organization=(value)
     # We want to explicitly allow only one organization assignment per thread

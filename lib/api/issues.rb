@@ -9,7 +9,7 @@ module API
 
     before { authenticate_non_get! }
 
-    allow_access_with_scope :ai_workflows, if: ->(request) do
+    allow_audited_access_with_scope :ai_workflows, if: ->(request) do
       request.get? || request.head? || request.post? || request.put?
     end
 

@@ -816,6 +816,22 @@ module API
       end
     end
 
+    def audit_request_with_access_scopes(scopes)
+      context = {
+        name: 'api_request_access_with_scope',
+        author: current_user || ::Gitlab::Audit::UnauthenticatedAuthor.new(name: '(System)'),
+        scope: current_user,
+        target: ::Gitlab::Audit::NullTarget.new,
+        message: "API request with scope #{scopes} - #{request.request_method} #{request.path}",
+        additional_details: {
+          request: request.path,
+          method: request.request_method
+        }
+      }
+
+      ::Gitlab::Audit::Auditor.audit(context)
+    end
+
     private
 
     # rubocop:disable Gitlab/ModuleWithInstanceVariables
