@@ -54776,9 +54776,6 @@ msgstr ""
 msgid "Terminal sync service is running"
 msgstr ""
 
-msgid "Terminates"
-msgstr ""
-
 msgid "Terms"
 msgstr ""
 
@@ -57744,6 +57741,9 @@ msgid "Todos|Raw text search is not currently supported. Please use the availabl
 msgstr ""
 
 msgid "Todos|Reason"
+msgstr ""
+
+msgid "Todos|Refresh To-Do List"
 msgstr ""
 
 msgid "Todos|Removed from Merge Train"
