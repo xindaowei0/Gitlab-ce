@@ -1,0 +1,11 @@
+---
+table_name: system_access_group_microsoft_graph_access_tokens
+classes:
+- SystemAccess::GroupMicrosoftGraphAccessToken
+- SystemAccessGroupMicrosoftGraphAccessToken
+feature_categories:
+- todo
+description: TODO
+introduced_by_url: TODO
+milestone: '17.6'
+gitlab_schema: gitlab_main
