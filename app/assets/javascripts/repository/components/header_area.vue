@@ -7,7 +7,8 @@ import { keysFor, START_SEARCH_PROJECT_FILE } from '~/behaviors/shortcuts/keybin
 import { sanitize } from '~/lib/dompurify';
 import { InternalEvents } from '~/tracking';
 import { FIND_FILE_BUTTON_CLICK } from '~/tracking/constants';
-import { visitUrl, joinPaths } from '~/lib/utils/url_utility';
+import { visitUrl, joinPaths, webIDEUrl } from '~/lib/utils/url_utility';
+import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { generateHistoryUrl } from '~/repository/utils/url_utility';
 import { generateRefDestinationPath } from '~/repository/utils/ref_switcher_utils';
 import RefSelector from '~/ref/components/ref_selector.vue';
@@ -26,6 +27,7 @@ export default {
     RefSelector,
     Breadcrumbs,
     BlobControls,
+    WebIdeLink: () => import('ee_else_ce/vue_shared/components/web_ide_link.vue'),
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -47,6 +49,21 @@ export default {
     'projectRootPath',
     'comparePath',
     'isReadmeView',
+    'webIdePromoPopoverImg',
+    'isFork',
+    'needsToFork',
+    'gitpodEnabled',
+    'isBlob',
+    'showEditButton',
+    'showWebIdeButton',
+    'showGitpodButton',
+    'showPipelineEditorUrl',
+    'webIdeUrl',
+    'editUrl',
+    'pipelineEditorUrl',
+    'gitpodUrl',
+    'userPreferencesGitpodPath',
+    'userProfileEnableGitpodPath',
   ],
   props: {
     projectPath: {
@@ -98,6 +115,24 @@ export default {
     },
     refSelectorValue() {
       return this.refType ? joinPaths('refs', this.refType, this.currentRef) : this.currentRef;
+    },
+    webIDEUrl() {
+      return this.isBlob
+        ? this.webIdeUrl
+        : webIDEUrl(
+            joinPaths(
+              '/',
+              this.projectPath,
+              'edit',
+              this.currentRef,
+              '-',
+              this.$route?.params.path || '',
+              '/',
+            ),
+          );
+    },
+    projectIdAsNumber() {
+      return getIdFromGraphQLId(this.projectId);
     },
     findFileTooltip() {
       const { description } = START_SEARCH_PROJECT_FILE;
@@ -179,6 +214,29 @@ export default {
         {{ $options.i18n.findFile }}
       </gl-button>
       <!-- web ide -->
+      <!-- check options from all el.dataset: 1) js-tree-web-ide-link, 2) js-blob-web-ide-link -->
+      <web-ide-link
+        class="gl-w-full sm:gl-w-auto"
+        :project-id="projectIdAsNumber"
+        :project-path="projectPath"
+        :is-fork="isFork"
+        :needs-to-fork="needsToFork"
+        :gitpod-enabled="gitpodEnabled"
+        :is-blob="isBlob"
+        :show-edit-button="showEditButton"
+        :show-web-ide-button="showWebIdeButton"
+        :show-gitpod-button="showGitpodButton"
+        :show-pipeline-editor-url="showPipelineEditorUrl"
+        :web-ide-url="webIDEUrl"
+        :edit-url="editUrl"
+        :pipeline-editor-url="pipelineEditorUrl"
+        :gitpod-url="gitpodUrl"
+        :user-preferences-gitpod-path="userPreferencesGitpodPath"
+        :user-profile-enable-gitpod-path="userProfileEnableGitpodPath"
+        :web-ide-promo-popover-img="webIdePromoPopoverImg"
+        disable-fork-modal
+        v-on="$listeners"
+      />
       <!-- code + mobile panel -->
     </div>
 

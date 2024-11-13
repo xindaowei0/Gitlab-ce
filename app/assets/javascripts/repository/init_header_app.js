@@ -1,5 +1,5 @@
 import Vue from 'vue';
-import { parseBoolean } from '~/lib/utils/common_utils';
+import { parseBoolean, convertObjectPropsToCamelCase } from '~/lib/utils/common_utils';
 import apolloProvider from './graphql';
 import HeaderArea from './components/header_area.vue';
 import createRouter from './router';
@@ -28,7 +28,26 @@ export default function initHeaderApp(isReadmeView = false) {
       projectRootPath,
       comparePath,
       projectPath,
+      webIdePromoPopoverImg,
+      webIdeButtonOptions,
     } = headerEl.dataset;
+
+    const {
+      isFork,
+      needsToFork,
+      gitpodEnabled,
+      isBlob,
+      showEditButton,
+      showWebIdeButton,
+      showGitpodButton,
+      showPipelineEditorUrl,
+      webIdeUrl,
+      editUrl,
+      pipelineEditorUrl,
+      gitpodUrl,
+      userPreferencesGitpodPath,
+      userProfileEnableGitpodPath,
+    } = convertObjectPropsToCamelCase(JSON.parse(webIdeButtonOptions));
 
     // eslint-disable-next-line no-new
     new Vue({
@@ -50,6 +69,21 @@ export default function initHeaderApp(isReadmeView = false) {
         projectRootPath,
         comparePath,
         isReadmeView,
+        webIdePromoPopoverImg,
+        isFork: parseBoolean(isFork),
+        needsToFork: parseBoolean(needsToFork),
+        gitpodEnabled: parseBoolean(gitpodEnabled),
+        isBlob: parseBoolean(isBlob),
+        showEditButton: parseBoolean(showEditButton),
+        showWebIdeButton: parseBoolean(showWebIdeButton),
+        showGitpodButton: parseBoolean(showGitpodButton),
+        showPipelineEditorUrl: parseBoolean(showPipelineEditorUrl),
+        webIdeUrl,
+        editUrl,
+        pipelineEditorUrl,
+        gitpodUrl,
+        userPreferencesGitpodPath,
+        userProfileEnableGitpodPath,
       },
       apolloProvider,
       router: createRouter(projectPath, escapedRef),
