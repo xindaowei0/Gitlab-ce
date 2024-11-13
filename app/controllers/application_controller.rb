@@ -224,7 +224,9 @@ class ApplicationController < BaseActionController
   end
 
   def after_sign_in_path_for(resource)
-    stored_location_for(:redirect) || stored_location_for(resource) || root_path
+    stored_location_for(:redirect) ||
+      (resource ? stored_location_for(resource) : nil) ||
+      root_path
   end
 
   def after_sign_out_path_for(resource)
