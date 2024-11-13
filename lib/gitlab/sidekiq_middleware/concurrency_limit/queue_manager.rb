@@ -37,6 +37,8 @@ module Gitlab
               jobs = next_batch_from_queue(redis, limit: limit)
               break if jobs.empty?
 
+              bulk_send_to_processing_queue(deserialize(jobs))
+
               jobs.each { |job| send_to_processing_queue(deserialize(job)) }
               remove_processed_jobs(redis, limit: jobs.length)
 
@@ -73,11 +75,24 @@ module Gitlab
           Gitlab::ApplicationContext.with_raw_context(context) do
             args = job['args']
             Gitlab::SidekiqLogging::ConcurrencyLimitLogger.instance.resumed_log(worker_name, args)
-            worker_klass = worker_name.safe_constantize
-            next if worker_klass.nil?
+            next if worker_klass
 
             worker_klass.concurrency_limit_resume(job['buffered_at']).perform_async(*args)
           end
+        end
+
+        def bulk_send_to_processing_queue(jobs)
+          return if worker_klass.nil?
+
+          worker_klass.bulk_perform_async_with_contexts(
+            jobs,
+            arguments_proc: ->(job) { job['args'] },
+            context_proc: ->(job) { job['context'] || {} }
+          )
+        end
+
+        def worker_klass
+          worker_name.safe_constantize
         end
 
         def next_batch_from_queue(redis, limit:)
