@@ -2104,9 +2104,6 @@ msgstr ""
 msgid "A non-confidential work item cannot have a confidential parent."
 msgstr ""
 
-msgid "A parent group has selected \"Only direct members.\" It cannot be overridden by this group."
-msgstr ""
-
 msgid "A parent must be provided when bulk updating issuables"
 msgstr ""
 
@@ -10963,6 +10960,9 @@ msgid "CascadingSettings|An administrator selected this setting for the instance
 msgstr ""
 
 msgid "CascadingSettings|Enforce for all subgroups"
+msgstr ""
+
+msgid "CascadingSettings|Enforce this seting for all groups on this instance."
 msgstr ""
 
 msgid "CascadingSettings|Lock tooltip icon"
@@ -22802,9 +22802,6 @@ msgid "Expiring soon"
 msgstr ""
 
 msgid "Expiry notification emails about group and project access tokens should be sent to:"
-msgstr ""
-
-msgid "Expiry notification emails about group and project access tokens within this group should be sent to:"
 msgstr ""
 
 msgid "Explain current vulnerability."
@@ -51978,6 +51975,9 @@ msgid "Settings for the License Compliance feature"
 msgstr ""
 
 msgid "Settings saved successfully."
+msgstr ""
+
+msgid "Settings|Expiry notification emails about group and project access tokens within this group should be sent to:"
 msgstr ""
 
 msgid "Settings|Unable to load the merge request options settings. Try reloading the page."

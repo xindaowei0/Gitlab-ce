@@ -172,12 +172,12 @@ RSpec.describe 'groups/edit.html.haml', feature_category: :groups_and_projects d
       allow(view).to receive(:current_user).and_return(user)
     end
 
-    it 'renders fields for token_expiry_notify_inherited' do
+    it 'renders fields for resource_access_token_notify_inherited' do
       render
 
       expect(rendered).to have_content(_('Expiry notification emails about group and project access tokens within this group should be sent to:'))
-      expect(rendered).to have_selector('#group_token_expiry_notify_inherited_true:not([disabled])')
-      expect(rendered).to have_selector('#group_token_expiry_notify_inherited_false:not([disabled])')
+      expect(rendered).to have_selector('#group_resource_access_token_notify_inherited_true:not([disabled])')
+      expect(rendered).to have_selector('#group_resource_access_token_notify_inherited_false:not([disabled])')
       expect(rendered).not_to have_content(_('A parent group has selected "Only direct members." It cannot be overridden by this group.'))
     end
 
@@ -193,17 +193,20 @@ RSpec.describe 'groups/edit.html.haml', feature_category: :groups_and_projects d
       end
     end
 
-    context 'when parent group has token_expiry_notify_inherited set to false' do
+    context 'when parent group has resource_access_token_notify_inherited set to false' do
       before do
-        parent_group.namespace_settings.update!(token_expiry_notify_inherited: false)
+        parent_group.namespace_settings.update!(
+          resource_access_token_notify_inherited: false,
+          lock_resource_access_token_notify_inherited: true
+        )
       end
 
       it 'renders disabled fields' do
         render
 
-        expect(rendered).to have_selector('#group_token_expiry_notify_inherited_false[disabled]')
-        expect(rendered).to have_selector('#group_token_expiry_notify_inherited_true[disabled]')
-        expect(rendered).to have_content(_('A parent group has selected "Only direct members." It cannot be overridden by this group.'))
+        expect(rendered).to have_selector('#group_resource_access_token_notify_inherited_false[disabled]')
+        expect(rendered).to have_selector('#group_resource_access_token_notify_inherited_true[disabled]')
+        expect(rendered).to have_selector('.js-cascading-settings-lock-tooltip-target')
       end
     end
   end
