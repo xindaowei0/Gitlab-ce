@@ -53,6 +53,26 @@ class Projects::PagesController < Projects::ApplicationController
     end
   end
 
+  def regenerate_unique_domain
+    current_domain = @project.project_setting.pages_unique_domain
+
+    new_domain = Gitlab::Pages::RandomDomain.regenerate(project_path: @project.path, current_domain: @domain)
+
+    if @project.project_setting.update(pages_unique_domain: new_domain)
+      respond_to do |format|
+        format.html do
+          redirect_to project_pages_path(@project), notice: _('Unique domain was successfully regenerated.')
+        end
+        format.json { render json: { domain: new_domain }, status: :ok }
+      end
+    else
+      respond_to do |format|
+        format.html { redirect_to project_pages_path(@project), alert: _('Failed to regenerate unique domain.') }
+        format.json { render json: { errors: current_domain.errors.full_messages }, status: :unprocessable_entity }
+      end
+    end
+  end
+
   private
 
   def project_params

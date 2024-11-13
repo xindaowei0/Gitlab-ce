@@ -9,6 +9,10 @@ module Gitlab
         new(project_path: project_path).generate
       end
 
+      def self.regenerate(project_path:, current_domain:)
+        new(project_path: project_path).regenerate(current_domain)
+      end
+
       def initialize(project_path:)
         @project_path = project_path
       end
@@ -20,6 +24,21 @@ module Gitlab
       # - project path: between 1 and 56 chars
       # - random hexadecimal: to ensure a random value of length 6
       def generate
+        create_domain
+      end
+
+      def regenerate(current_domain)
+        new_domain = create_domain
+        return regenerate(current_domain) if new_domain == current_domain
+
+        new_domain
+      end
+
+      private
+
+      attr_reader :project_path
+
+      def create_domain
         domain = project_path.byteslice(0, PROJECT_PATH_LIMIT)
 
         # PS.: SecureRandom.hex return an string twice the size passed as argument.
@@ -28,10 +47,6 @@ module Gitlab
         # Slugify ensures the format and size (63 chars) of the given string
         Gitlab::Utils.slugify(domain)
       end
-
-      private
-
-      attr_reader :project_path
     end
   end
 end
