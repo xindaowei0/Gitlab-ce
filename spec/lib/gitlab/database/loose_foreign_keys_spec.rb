@@ -13,7 +13,8 @@ RSpec.describe Gitlab::Database::LooseForeignKeys do
           gitlab_schema: be_in(Gitlab::Database.schemas_to_base_models.symbolize_keys.keys),
           on_delete: be_in([:async_delete, :async_nullify, :update_column_to]),
           target_column: be_a(String).or(be_a(NilClass)),
-          target_value: be_a(String).or(be_a(Integer)).or(be_a(NilClass))
+          target_value: be_a(String).or(be_a(Integer)).or(be_a(NilClass)),
+          conditions: be_nil.or(be_an(Array).and(all(be_a(Hash))))
         ),
         from_table: be_a(String),
         to_table: be_a(String)
@@ -94,6 +95,71 @@ RSpec.describe Gitlab::Database::LooseForeignKeys do
             end
           end
         end
+      end
+    end
+  end
+
+  describe 'check conditions metadata' do
+    before do
+      # Mock GitlabSchema.table_schema! to return a specific schema value
+      allow(::Gitlab::Database::GitlabSchema).to receive(:table_schema!).and_return('test_schema')
+    end
+
+    context 'when condition is defined' do
+      before do
+        # Mock the YAML data with a specific definition that includes a condition
+        allow(described_class).to receive(:loose_foreign_keys_yaml).and_return(
+          {
+            'child_table_name' => [
+              {
+                'table' => 'parent_table_name',
+                'column' => 'child_column_name',
+                'on_delete' => 'async_delete',
+                'conditions' => {
+                  'column' => 'condition_column_name',
+                  'value' => 'condition_value'
+                }
+              }
+            ]
+          }
+        )
+      end
+
+      it 'returns the correct definition with conditions metadata' do
+        definitions_by_table = described_class.definitions_by_table
+
+        # Check that the condition is correctly set
+        conditions = definitions_by_table['parent_table_name'].first.options[:conditions]
+        expect(conditions).to eq(
+          'column' => 'condition_column_name',
+          'value' => 'condition_value'
+        )
+      end
+    end
+
+    context 'when condition is not defined' do
+      before do
+        # Mock the YAML data with a specific definition that does NOT include a condition
+        allow(described_class).to receive(:loose_foreign_keys_yaml).and_return(
+          {
+            'child_table_name' => [
+              {
+                'table' => 'parent_table_name',
+                'column' => 'child_column_name',
+                'on_delete' => 'async_delete'
+                # No condition key provided
+              }
+            ]
+          }
+        )
+      end
+
+      it 'returns the correct definition without condition metadata' do
+        definitions_by_table = described_class.definitions_by_table
+
+        # Verify that the condition is nil or empty when not defined
+        conditions = definitions_by_table['parent_table_name'].first.options[:conditions]
+        expect(conditions).to be_nil
       end
     end
   end
