@@ -26,7 +26,7 @@ unless defined?(Rails)
 
       Ensure GDK is running, then run:
 
-      bin/rails runner scripts/internal_events/monitor.rb #{ARGV.join(' ')}
+      bin/rails runner scripts/internal_events/monitor.rb #{#{ARGV.any? ? ARGV.join(' ') : '<events-to-monitor>'}}
 
   TEXT
 
