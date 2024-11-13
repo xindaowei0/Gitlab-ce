@@ -60,6 +60,8 @@ class Packages::Package < ApplicationRecord
 
   accepts_nested_attributes_for :maven_metadatum
 
+  before_validation :prevent_concurrent_inserts, on: :create, if: :maven?
+
   validates :project, presence: true
   validates :name, presence: true
 
@@ -345,6 +347,15 @@ class Packages::Package < ApplicationRecord
   end
 
   private
+
+  def prevent_concurrent_inserts
+    return if Feature.disabled?(:use_exclusive_lease_in_mvn_find_or_create_package, project)
+
+    lock_key = [project_id, name, version].join('-')
+    lock_expression = "hashtext(#{connection.quote(lock_key)})"
+
+    connection.execute("SELECT pg_advisory_xact_lock(#{lock_expression})")
+  end
 
   def npm_package_already_taken
     return unless project
