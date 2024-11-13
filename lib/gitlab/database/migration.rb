@@ -79,6 +79,8 @@ module Gitlab
         include Gitlab::Database::Migrations::MilestoneMixin
       end
 
+      class V2_3 < V2_2; end
+
       def self.[](version)
         version = version.to_s
         name = "V#{version.tr('.', '_')}"

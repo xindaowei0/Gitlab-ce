@@ -761,8 +761,8 @@ module Gitlab
       # primary_key - The name of the primary key column (most often :id)
       def initialize_conversion_of_integer_to_bigint(table, columns, primary_key: :id)
         integer_ids = table_integer_ids
-        columns = Array(columns)
-        pending_int_ids = Array(integer_ids[table.to_s]) - columns.map(&:to_s)
+        columns = Array.wrap(columns).map(&:to_sym)
+        pending_int_ids = Array.wrap(integer_ids[table.to_s]) - columns.map(&:to_s)
 
         # This check can be removed once we convert all integer IDs to bigint
         # in https://gitlab.com/gitlab-org/gitlab/-/issues/465805
@@ -798,19 +798,14 @@ module Gitlab
       # table - The name of the database table containing the columns
       # columns - The name, or array of names, of the column(s) that we're converting to bigint.
       def revert_initialize_conversion_of_integer_to_bigint(table, columns)
-        columns = Array.wrap(columns)
+        columns = Array.wrap(columns).map(&:to_sym)
+
         temporary_columns = columns.map { |column| convert_to_bigint_column(column) }
 
         trigger_name = rename_trigger_name(table, columns, temporary_columns)
         remove_rename_triggers(table, trigger_name)
 
         temporary_columns.each { |column| remove_column(table, column, if_exists: true) }
-
-        return unless can_enforce_initializing_all_int_ids?
-
-        integer_ids = table_integer_ids
-        integer_ids[table.to_s] = columns.map(&:to_s)
-        update_table_integer_ids_file(integer_ids)
       end
       alias_method :cleanup_conversion_of_integer_to_bigint, :revert_initialize_conversion_of_integer_to_bigint
 
@@ -820,7 +815,7 @@ module Gitlab
       # columns - The name, or array of names, of the column(s) that we have converted to bigint.
       # primary_key - The name of the primary key column (most often :id)
       def restore_conversion_of_integer_to_bigint(table, columns, primary_key: :id)
-        mappings = Array(columns).map do |c|
+        mappings = Array.wrap(columns).map do |c|
           {
             c => {
               from_type: :bigint,
@@ -892,7 +887,11 @@ module Gitlab
           raise "Column #{primary_key} does not exist on #{table}"
         end
 
-        conversions = Array.wrap(columns).to_h do |column|
+        columns = Array.wrap(columns).map(&:to_sym)
+        columns -= fetch_bigint_columns(table, columns)
+        return unless columns.present?
+
+        conversions = columns.to_h do |column|
           raise ArgumentError, "Column #{column} does not exist on #{table}" unless column_exists?(table, column)
 
           temporary_name = convert_to_bigint_column(column)
@@ -919,7 +918,10 @@ module Gitlab
       # columns - The name, or an array of names, of the column(s) we want to convert to bigint.
       # primary_key - The name of the primary key column (most often :id)
       def revert_backfill_conversion_of_integer_to_bigint(table, columns, primary_key: :id)
-        columns = Array.wrap(columns)
+        columns = Array.wrap(columns).map(&:to_sym)
+
+        columns -= fetch_bigint_columns(table, columns)
+        return unless columns.present?
 
         conditions = ActiveRecord::Base.sanitize_sql(
           [
@@ -1213,32 +1215,35 @@ into similar problems in the future (e.g. when new tables are created).
             temporary_name = params[:temporary_column_name]
             data_type = params[:to_type]
             default_value = params[:default_value]
+            # skip if old column's sql type is the same as the target data type
+            next params[:skipped] = true if column.sql_type == (data_type.to_s)
 
+            options = {}
             if (column.name.to_s == primary_key.to_s) || !column.null
               # If the column to be converted is either a PK or is defined as NOT NULL,
               # set it to `NOT NULL DEFAULT 0` and we'll copy paste the correct values bellow
               # That way, we skip the expensive validation step required to add
               #  a NOT NULL constraint at the end of the process
-              add_column(
-                table,
-                temporary_name,
-                data_type,
-                default: column.default || default_value || neutral_values_for_type.fetch(data_type),
-                null: false
-              )
+              options[:default] = column.default || default_value || neutral_values_for_type.fetch(data_type)
+              options[:null] = false
             else
-              add_column(
-                table,
-                temporary_name,
-                data_type,
-                default: column.default
-              )
+              options[:default] = column.default
             end
+
+            options[:array] = true if column.array?
+
+            add_column(
+              table,
+              temporary_name,
+              data_type,
+              **options
+            )
           end
 
           old_column_names = mappings.keys
           temporary_column_names = mappings.values.map { |v| v[:temporary_column_name] }
-          install_rename_triggers(table, old_column_names, temporary_column_names)
+          all_skipped = mappings.all? { |(_, params)| params[:skipped] }
+          install_rename_triggers(table, old_column_names, temporary_column_names) unless all_skipped
         end
       end
       # rubocop:enable Metrics/CyclomaticComplexity,Metrics/PerceivedComplexity
@@ -1418,7 +1423,7 @@ into similar problems in the future (e.g. when new tables are created).
       end
 
       def update_table_integer_ids_file(integer_ids)
-        return unless Rails.env.development?
+        return unless Rails.env.development? || Rails.env.test?
 
         File.open(INTEGER_IDS_YET_TO_INITIALIZED_TO_BIGINT_FILE_PATH, 'w') do |file|
           file.write(TABLE_INT_IDS_YAML_FILE_COMMENT)
@@ -1431,6 +1436,20 @@ into similar problems in the future (e.g. when new tables are created).
 
         Gitlab::VersionInfo.parse_from_milestone(milestone) >
           Gitlab::VersionInfo.parse_from_milestone(ENFORCE_INITIALIZE_ALL_INT_IDS_FROM_MILESTONE)
+      end
+
+      def fetch_bigint_columns(table, columns)
+        return [] unless columns.present?
+
+        columns_list = columns.map { |col| "'#{col}'" }.join(', ')
+
+        bigint_columns_sql = <<-SQL
+          SELECT column_name FROM information_schema.columns
+          WHERE table_name = '#{table}' AND column_name IN (#{columns_list})
+            AND ((data_type = 'bigint') OR (data_type = 'ARRAY' AND udt_name = '_int8'));
+        SQL
+
+        connection.select_values(bigint_columns_sql).map(&:to_sym)
       end
     end
   end

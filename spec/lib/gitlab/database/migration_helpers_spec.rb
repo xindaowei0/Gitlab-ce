@@ -2263,9 +2263,15 @@ RSpec.describe Gitlab::Database::MigrationHelpers, feature_category: :database d
 
       expect(model).to receive(:install_rename_triggers).with(table, columns, tmp_columns)
 
-      expect(model).to receive(:update_table_integer_ids_file).with({}) if expects_table_integer_ids_file_update
+      tmp_file_path = 'tmp/integer_ids_not_yet_initialized_to_bigint.yml'
+      if expects_table_integer_ids_file_update
+        stub_const("#{described_class}::INTEGER_IDS_YET_TO_INITIALIZED_TO_BIGINT_FILE_PATH", tmp_file_path)
+        expect(model).to receive(:update_table_integer_ids_file).and_call_original
+      end
 
       model.initialize_conversion_of_integer_to_bigint(table, columns)
+
+      expect(Rails.root.join(tmp_file_path)).to be_exist if expects_table_integer_ids_file_update
     end
   end
 
@@ -2279,8 +2285,11 @@ RSpec.describe Gitlab::Database::MigrationHelpers, feature_category: :database d
     before do
       model.create_table table, id: false do |t|
         t.integer :id, primary_key: true
+        t.integer :ids, array: true, default: []
         t.integer :non_nullable_column, null: false
         t.integer :nullable_column
+        t.bigint :other_bigint_id
+        t.bigint :other_bigint_ids, array: true, default: []
         t.timestamps
       end
     end
@@ -2389,6 +2398,73 @@ RSpec.describe Gitlab::Database::MigrationHelpers, feature_category: :database d
         expect(model).to receive(:install_rename_triggers).with(table, columns_to_convert, temporary_columns)
 
         model.initialize_conversion_of_integer_to_bigint(table, columns_to_convert)
+      end
+    end
+
+    context 'for in4 and int8 columns' do
+      let(:bigint_column) { :other_bigint_id }
+      let(:bigint_array_column) { :other_bigint_ids }
+      let(:tmp_bigint_column) { model.convert_to_bigint_column(bigint_column) }
+      let(:tmp_bigint_array_column) { model.convert_to_bigint_column(bigint_array_column) }
+      let(:columns) { [column, bigint_column, bigint_array_column] }
+      let(:tmp_columns) { [tmp_column, tmp_bigint_column, tmp_bigint_array_column] }
+
+      context 'for version < 2.3' do
+        context 'when both int4 and int8 columns are given' do
+          it 'creates initialization for all given columns' do
+            expect(model).to receive(:add_column).with(table, tmp_column, :bigint, default: 0, null: false)
+            expect(model).to receive(:add_column).with(table, tmp_bigint_column, :bigint, default: nil)
+            expect(model).to receive(:add_column).with(table, tmp_bigint_array_column, :bigint, array: true, default: '{}')
+            expect(model).to receive(:install_rename_triggers).with(table, columns, tmp_columns)
+
+            model.initialize_conversion_of_integer_to_bigint(table, columns)
+          end
+        end
+
+        context 'when only int8 columns are given' do
+          let(:columns) { [bigint_column, bigint_array_column] }
+          let(:tmp_columns) { [tmp_bigint_column, tmp_bigint_array_column] }
+
+          it 'creates initialization for all given columns' do
+            expect(model).to receive(:add_column).with(table, tmp_bigint_column, :bigint, default: nil)
+            expect(model).to receive(:add_column).with(table, tmp_bigint_array_column, :bigint, array: true, default: '{}')
+            expect(model).to receive(:install_rename_triggers).with(table, columns, tmp_columns)
+
+            model.initialize_conversion_of_integer_to_bigint(table, columns)
+          end
+        end
+      end
+
+      context 'for version >= 2.3' do
+        before do
+          allow(model.connection).to receive(:transaction_open?).and_return(false)
+          # allow(model).to receive(:v2_3_and_above?).and_return(true)
+        end
+
+        context 'when both int4 and int8 columns are given' do
+          it 'skips int8 columns initialization and handles only int4 columns' do
+            expect(model).to receive(:add_column).with(table, tmp_column, :bigint, default: 0, null: false)
+            expect(model).not_to receive(:add_column).with(table, tmp_bigint_column, :bigint, default: nil)
+            expect(model).not_to receive(:add_column).with(table, tmp_bigint_array_column, :bigint, array: true, default: '{}')
+
+            expect(model).to receive(:install_rename_triggers).with(table, columns, tmp_columns)
+
+            model.initialize_conversion_of_integer_to_bigint(table, columns)
+          end
+        end
+
+        context 'when only int8 columns are given' do
+          let(:columns) { [bigint_column, bigint_array_column] }
+          let(:tmp_columns) { [tmp_bigint_column, tmp_bigint_array_column] }
+
+          it 'skips int8 columns initialization and skips trigger function creation' do
+            expect(model).not_to receive(:add_column).with(table, tmp_bigint_column, :bigint, default: nil)
+            expect(model).not_to receive(:add_column).with(table, tmp_bigint_array_column, :bigint, array: true, default: '{}')
+            expect(model).not_to receive(:install_rename_triggers).with(table, columns, tmp_columns)
+
+            model.initialize_conversion_of_integer_to_bigint(table, columns)
+          end
+        end
       end
     end
   end
@@ -2518,7 +2594,7 @@ RSpec.describe Gitlab::Database::MigrationHelpers, feature_category: :database d
         allow(model).to receive(:milestone).and_return('17.5')
       end
 
-      it_behaves_like 'reverts initialization of bigint columns', true do
+      it_behaves_like 'reverts initialization of bigint columns', false do
         let(:columns) { [:id, :other_id] }
       end
     end
@@ -2534,6 +2610,7 @@ RSpec.describe Gitlab::Database::MigrationHelpers, feature_category: :database d
         t.integer :id, primary_key: true
         t.text :message, null: false
         t.integer :other_id
+        t.bigint :other_bigint_id
         t.timestamps
       end
 
@@ -2612,10 +2689,12 @@ RSpec.describe Gitlab::Database::MigrationHelpers, feature_category: :database d
 
       context 'when multiple columns are being converted' do
         let(:other_column) { :other_id }
+        let(:other_bigint_column) { :other_bigint_id }
         let(:other_tmp_column) { model.convert_to_bigint_column(other_column) }
-        let(:columns) { [column, other_column] }
+        let(:other_bigint_tmp_column) { model.convert_to_bigint_column(other_bigint_column) }
+        let(:columns) { [column, other_column, other_bigint_column] }
 
-        it 'creates the batched migration tracking record' do
+        it 'creates the batched migration tracking record all columns' do
           last_record = model_class.create!(message: 'goodbye', other_id: 50)
 
           expect do
@@ -2631,8 +2710,34 @@ RSpec.describe Gitlab::Database::MigrationHelpers, feature_category: :database d
             interval: 120,
             batch_size: 2,
             sub_batch_size: 1,
-            job_arguments: [[column.to_s, other_column.to_s], [tmp_column, other_tmp_column]]
+            job_arguments: [[column.to_s, other_column.to_s, other_bigint_column.to_s], [tmp_column, other_tmp_column, other_bigint_tmp_column]]
           )
+        end
+
+        context 'for version >= 2.3' do
+          # before do
+          #   allow(model).to receive(:v2_3_and_above?).and_return(true)
+          # end
+
+          it 'creates the batched migration tracking record only for int4 columns' do
+            last_record = model_class.create!(message: 'goodbye', other_id: 50)
+
+            expect do
+              model.backfill_conversion_of_integer_to_bigint(table, columns, batch_size: 2, sub_batch_size: 1)
+            end.to change { migration_relation.count }.by(1)
+
+            expect(migration_relation.last).to have_attributes(
+              job_class_name: 'CopyColumnUsingBackgroundMigrationJob',
+              table_name: table.to_s,
+              column_name: column.to_s,
+              min_value: 1,
+              max_value: last_record.id,
+              interval: 120,
+              batch_size: 2,
+              sub_batch_size: 1,
+              job_arguments: [[column.to_s, other_column.to_s], [tmp_column, other_tmp_column]]
+            )
+          end
         end
       end
     end
@@ -2641,49 +2746,109 @@ RSpec.describe Gitlab::Database::MigrationHelpers, feature_category: :database d
   describe '#revert_backfill_conversion_of_integer_to_bigint' do
     let(:table) { :_test_backfill_table }
     let(:primary_key) { :id }
+    let(:v2_3_and_above) { false }
 
     before do
       model.create_table table, id: false do |t|
         t.integer primary_key, primary_key: true
         t.text :message, null: false
         t.integer :other_id
+        t.bigint :other_bigint_id
         t.timestamps
       end
 
       allow(model).to receive(:transaction_open?).and_return(false)
+      # allow(model).to receive(:v2_3_and_above?).and_return(v2_3_and_above)
 
       model.initialize_conversion_of_integer_to_bigint(table, columns, primary_key: primary_key)
       model.backfill_conversion_of_integer_to_bigint(table, columns, primary_key: primary_key)
     end
 
-    context 'when a single column is being converted' do
-      let(:columns) { :id }
+    context 'for version < 2.3' do
+      context 'when a single column is being converted' do
+        let(:columns) { :id }
 
-      it 'deletes the batched migration tracking record' do
-        expect do
-          model.revert_backfill_conversion_of_integer_to_bigint(table, columns)
-        end.to change { Gitlab::Database::BackgroundMigration::BatchedMigration.count }.by(-1)
+        it 'deletes the batched migration tracking record' do
+          expect do
+            model.revert_backfill_conversion_of_integer_to_bigint(table, columns)
+          end.to change { Gitlab::Database::BackgroundMigration::BatchedMigration.count }.by(-1)
+        end
+      end
+
+      context 'when multiple columns are being converted' do
+        let(:columns) { [:id, :other_id] }
+
+        it 'deletes the batched migration tracking record' do
+          expect do
+            model.revert_backfill_conversion_of_integer_to_bigint(table, columns)
+          end.to change { Gitlab::Database::BackgroundMigration::BatchedMigration.count }.by(-1)
+        end
+      end
+
+      context 'when columns including bigint are being converted' do
+        let(:columns) { [:id, :other_id, :other_bigint_id] }
+
+        it 'deletes the batched migration tracking record' do
+          expect do
+            model.revert_backfill_conversion_of_integer_to_bigint(table, columns)
+          end.to change { Gitlab::Database::BackgroundMigration::BatchedMigration.count }.by(-1)
+        end
+      end
+
+      context 'when primary key column has custom name' do
+        let(:primary_key) { :other_pk }
+        let(:columns) { :other_id }
+
+        it 'deletes the batched migration tracking record' do
+          expect do
+            model.revert_backfill_conversion_of_integer_to_bigint(table, columns, primary_key: primary_key)
+          end.to change { Gitlab::Database::BackgroundMigration::BatchedMigration.count }.by(-1)
+        end
       end
     end
 
-    context 'when a multiple columns are being converted' do
-      let(:columns) { [:id, :other_id] }
+    context 'for version >= 2.3' do
+      let(:v2_3_and_above) { true }
 
-      it 'deletes the batched migration tracking record' do
-        expect do
-          model.revert_backfill_conversion_of_integer_to_bigint(table, columns)
-        end.to change { Gitlab::Database::BackgroundMigration::BatchedMigration.count }.by(-1)
+      context 'when a single column is being converted' do
+        let(:columns) { :id }
+
+        it 'deletes the batched migration tracking record' do
+          expect do
+            model.revert_backfill_conversion_of_integer_to_bigint(table, columns)
+          end.to change { Gitlab::Database::BackgroundMigration::BatchedMigration.count }.by(-1)
+        end
       end
-    end
 
-    context 'when primary key column has custom name' do
-      let(:primary_key) { :other_pk }
-      let(:columns) { :other_id }
+      context 'when multiple columns are being converted' do
+        let(:columns) { [:id, :other_id] }
 
-      it 'deletes the batched migration tracking record' do
-        expect do
-          model.revert_backfill_conversion_of_integer_to_bigint(table, columns, primary_key: primary_key)
-        end.to change { Gitlab::Database::BackgroundMigration::BatchedMigration.count }.by(-1)
+        it 'deletes the batched migration tracking record' do
+          expect do
+            model.revert_backfill_conversion_of_integer_to_bigint(table, columns)
+          end.to change { Gitlab::Database::BackgroundMigration::BatchedMigration.count }.by(-1)
+        end
+      end
+
+      context 'when columns including bigint are being converted' do
+        let(:columns) { [:id, :other_id, :other_bigint_id] }
+
+        it 'deletes the batched migration tracking record' do
+          expect do
+            model.revert_backfill_conversion_of_integer_to_bigint(table, columns)
+          end.to change { Gitlab::Database::BackgroundMigration::BatchedMigration.count }.by(-1)
+        end
+      end
+
+      context 'when primary key column has custom name' do
+        let(:primary_key) { :other_pk }
+        let(:columns) { :other_id }
+
+        it 'deletes the batched migration tracking record' do
+          expect do
+            model.revert_backfill_conversion_of_integer_to_bigint(table, columns, primary_key: primary_key)
+          end.to change { Gitlab::Database::BackgroundMigration::BatchedMigration.count }.by(-1)
+        end
       end
     end
   end
