@@ -130,13 +130,13 @@ class UsersController < ApplicationController
 
   def followers
     present_users do
-      @user_followers = user.followers.page(params[:page])
+      @user_followers = user.followers.page(params[:page]).per(21)
     end
   end
 
   def following
     present_users do
-      @user_following = user.followees.page(params[:page])
+      @user_following = user.followees.page(params[:page]).per(21)
     end
   end
 
