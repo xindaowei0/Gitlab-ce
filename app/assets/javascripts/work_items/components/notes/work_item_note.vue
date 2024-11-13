@@ -416,23 +416,29 @@ export default {
           </div>
         </div>
         <div class="timeline-discussion-body">
-          <note-body ref="noteBody" :note="note" :has-replies="hasReplies" />
+          <note-body ref="noteBody" :note="note" :has-replies="hasReplies">
+            <template #awards>
+              <div class="note-awards" :class="isFirstNote ? '' : 'gl-pl-7'">
+                <work-item-note-awards-list
+                  :full-path="fullPath"
+                  :note="note"
+                  :work-item-iid="workItemIid"
+                  :is-modal="isModal"
+                />
+              </div>
+            </template>
+            <template #edited>
+              <edited-at
+                v-if="note.lastEditedBy"
+                :updated-at="note.lastEditedAt"
+                :updated-by-name="lastEditedBy.name"
+                :updated-by-path="lastEditedBy.webPath"
+                class="gl-mt-5"
+                :class="isFirstNote ? 'gl-pl-0' : 'gl-pl-8'"
+              />
+            </template>
+          </note-body>
         </div>
-        <edited-at
-          v-if="note.lastEditedBy"
-          :updated-at="note.lastEditedAt"
-          :updated-by-name="lastEditedBy.name"
-          :updated-by-path="lastEditedBy.webPath"
-          :class="isFirstNote ? 'gl-pl-3' : 'gl-pl-8'"
-        />
-      </div>
-      <div class="note-awards" :class="isFirstNote ? '' : 'gl-pl-7'">
-        <work-item-note-awards-list
-          :full-path="fullPath"
-          :note="note"
-          :work-item-iid="workItemIid"
-          :is-modal="isModal"
-        />
       </div>
     </div>
   </timeline-entry-item>

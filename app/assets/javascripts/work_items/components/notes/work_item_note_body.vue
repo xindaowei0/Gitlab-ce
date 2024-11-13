@@ -49,5 +49,7 @@ export default {
       class="note-text md"
       data-testid="work-item-note-body"
     ></div>
+    <slot name="edited"></slot>
+    <slot name="awards"></slot>
   </div>
 </template>
