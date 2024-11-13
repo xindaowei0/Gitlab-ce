@@ -17,6 +17,9 @@ class Projects::BranchesController < Projects::ApplicationController
   urgency :low, [:index, :diverging_commit_counts, :create, :destroy]
 
   def index
+    raise Gitlab::Git::ResourceExhaustedError,
+      'Upstream Gitaly has been exhausted. Maximum queue reached. Try again later.'
+
     respond_to do |format|
       format.html do
         @mode = fetch_mode
