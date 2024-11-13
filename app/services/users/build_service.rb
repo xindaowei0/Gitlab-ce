@@ -4,6 +4,8 @@ module Users
   class BuildService < BaseService
     ALLOWED_USER_TYPES = %i[project_bot security_policy_bot].freeze
 
+    SeatLimitExceededError = Class.new(StandardError)
+
     delegate :user_default_internal_regex_enabled?,
       :user_default_internal_regex_instance,
       to: :'Gitlab::CurrentSettings.current_application_settings'
