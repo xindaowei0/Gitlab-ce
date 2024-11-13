@@ -1,5 +1,5 @@
 <script>
-import { GlFormGroup, GlFormInput, GlSprintf, GlLink } from '@gitlab/ui';
+import { GlFormGroup, GlFormInputGroup, GlInputGroupText, GlSprintf, GlLink } from '@gitlab/ui';
 import {
   NAME_REGEX_LENGTH,
   TEXT_AREA_INVALID_FEEDBACK,
@@ -8,7 +8,8 @@ import {
 export default {
   components: {
     GlFormGroup,
-    GlFormInput,
+    GlFormInputGroup,
+    GlInputGroupText,
     GlSprintf,
     GlLink,
   },
@@ -67,6 +68,11 @@ export default {
         this.$emit('validation', this.isInputValid(value));
       },
     },
+    inputGroupTextClass() {
+      return {
+        'gl-border-gray-100 gl-text-gray-400': this.disabled,
+      };
+    },
   },
   methods: {
     isInputValid(value) {
@@ -92,14 +98,26 @@ export default {
         </gl-sprintf>
       </span>
     </template>
-    <gl-form-input
+
+    <gl-form-input-group
       :id="name"
       v-model="internalValue"
       :placeholder="placeholder"
       :state="inputValidation.state"
       :disabled="disabled"
       trim
-    />
+    >
+      <template #prepend>
+        <gl-input-group-text :class="inputGroupTextClass">{{
+          s__('ContainerRegistry|\\A')
+        }}</gl-input-group-text>
+      </template>
+      <template #append>
+        <gl-input-group-text :class="inputGroupTextClass">{{
+          s__('ContainerRegistry|\\z')
+        }}</gl-input-group-text>
+      </template>
+    </gl-form-input-group>
     <template #description>
       <span data-testid="description" class="gl-text-gray-500">
         <gl-sprintf :message="description">

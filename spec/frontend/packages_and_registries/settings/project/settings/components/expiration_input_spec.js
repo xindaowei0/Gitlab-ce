@@ -1,7 +1,7 @@
-import { GlSprintf, GlFormInput, GlLink } from '@gitlab/ui';
+import { GlSprintf, GlFormInputGroup, GlLink } from '@gitlab/ui';
 import { shallowMount } from '@vue/test-utils';
 import { GlFormGroup } from 'jest/packages_and_registries/shared/stubs';
-import component from '~/packages_and_registries/settings/project/components/expiration_input.vue';
+import ExpirationInput from '~/packages_and_registries/settings/project/components/expiration_input.vue';
 import { NAME_REGEX_LENGTH } from '~/packages_and_registries/settings/project/constants';
 
 describe('ExpirationInput', () => {
@@ -16,14 +16,14 @@ describe('ExpirationInput', () => {
 
   const tagsRegexHelpPagePath = 'fooPath';
 
-  const findInput = () => wrapper.findComponent(GlFormInput);
+  const findInputGroup = () => wrapper.findComponent(GlFormInputGroup);
   const findFormGroup = () => wrapper.findComponent(GlFormGroup);
   const findLabel = () => wrapper.find('[data-testid="label"]');
   const findDescription = () => wrapper.find('[data-testid="description"]');
   const findDescriptionLink = () => wrapper.findComponent(GlLink);
 
   const mountComponent = (props) => {
-    wrapper = shallowMount(component, {
+    wrapper = shallowMount(ExpirationInput, {
       stubs: {
         GlSprintf,
         GlFormGroup,
@@ -45,10 +45,10 @@ describe('ExpirationInput', () => {
       expect(findLabel().text()).toBe(defaultProps.label);
     });
 
-    it('has a textarea component', () => {
+    it('renders input group component', () => {
       mountComponent();
 
-      expect(findInput().exists()).toBe(true);
+      expect(findInputGroup().exists()).toBe(true);
     });
 
     it('has a description', () => {
@@ -73,7 +73,7 @@ describe('ExpirationInput', () => {
 
       mountComponent({ value, disabled });
 
-      expect(findInput().attributes()).toMatchObject({
+      expect(findInputGroup().attributes()).toMatchObject({
         id: defaultProps.name,
         value,
         placeholder: defaultProps.placeholder,
@@ -87,7 +87,7 @@ describe('ExpirationInput', () => {
 
       mountComponent();
 
-      findInput().vm.$emit('input', emittedValue);
+      findInputGroup().vm.$emit('input', emittedValue);
       expect(wrapper.emitted('input')).toEqual([[emittedValue]]);
     });
   });
@@ -136,12 +136,12 @@ describe('ExpirationInput', () => {
             // since the component has no state we both emit the event and set the prop
             mountComponent({ value: invalidString });
 
-            findInput().vm.$emit('input', invalidString);
+            findInputGroup().vm.$emit('input', invalidString);
           });
 
           it('textAreaValidation state is false', () => {
             expect(findFormGroup().props('state')).toBe(false);
-            expect(findInput().attributes('state')).toBeUndefined();
+            expect(findInputGroup().attributes('state')).toBeUndefined();
           });
 
           it('emits the @validation event with false payload', () => {
@@ -152,10 +152,10 @@ describe('ExpirationInput', () => {
         it(`when user input is less than ${NAME_REGEX_LENGTH} state is "true"`, () => {
           mountComponent();
 
-          findInput().vm.$emit('input', 'foo');
+          findInputGroup().vm.$emit('input', 'foo');
 
           expect(findFormGroup().props('state')).toBe(true);
-          expect(findInput().attributes('state')).toBe('true');
+          expect(findInputGroup().attributes('state')).toBe('true');
           expect(wrapper.emitted('validation')).toEqual([[true]]);
         });
       });
