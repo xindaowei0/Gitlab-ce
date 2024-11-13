@@ -3,7 +3,7 @@
 FactoryBot.define do
   factory :container_registry_protection_rule, class: 'ContainerRegistry::Protection::Rule' do
     project
-    repository_path_pattern { project.full_path }
+    tag_name_pattern { 'v.+' }
     minimum_access_level_for_delete { :maintainer }
     minimum_access_level_for_push { :maintainer }
   end
