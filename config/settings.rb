@@ -187,6 +187,10 @@ Settings = GitlabSettings.load(file, Rails.env) do
     cell && cell.respond_to?(:name) && cell.name.present?
   end
 
+  def legacy_cell?
+    has_configured_cell? && cell.respond_to?(:legacy) && cell.legacy
+  end
+
   private
 
   def base_url(config)
