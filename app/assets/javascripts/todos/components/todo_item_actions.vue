@@ -84,6 +84,16 @@ export default {
           variables: {
             todoId: this.todo.id,
           },
+          optimisticResponse: {
+            toggleStatus: {
+              todo: {
+                id: this.todo.id,
+                state: this.isDone ? TODO_STATE_PENDING : TODO_STATE_DONE,
+                __typename: 'Todo',
+              },
+              errors: [],
+            },
+          },
         });
 
         if (data.errors?.length > 0) {

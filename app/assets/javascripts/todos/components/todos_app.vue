@@ -228,6 +228,11 @@ export default {
           <transition-group name="todos">
             <todo-item
               v-for="todo in todos"
+              v-show="
+                (currentTab === 0 && todo.state === 'pending') ||
+                (currentTab === 1 && todo.state === 'done') ||
+                currentTab === 2
+              "
               :key="todo.id"
               :todo="todo"
               :current-user-id="currentUserId"
