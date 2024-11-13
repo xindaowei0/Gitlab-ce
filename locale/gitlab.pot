@@ -40178,9 +40178,6 @@ msgstr ""
 msgid "PipelineCharts|An error has occurred when retrieving the pipelines data"
 msgstr ""
 
-msgid "PipelineCharts|An error occurred while loading pipeline analytics."
-msgstr ""
-
 msgid "PipelineCharts|An unknown error occurred while processing CI/CD analytics."
 msgstr ""
 
@@ -40188,21 +40185,6 @@ msgid "PipelineCharts|CI/CD Analytics"
 msgstr ""
 
 msgid "PipelineCharts|Failure rate"
-msgstr ""
-
-msgid "PipelineCharts|Last 180 days"
-msgstr ""
-
-msgid "PipelineCharts|Last 30 days"
-msgstr ""
-
-msgid "PipelineCharts|Last 90 days"
-msgstr ""
-
-msgid "PipelineCharts|Last week"
-msgstr ""
-
-msgid "PipelineCharts|Mean duration"
 msgstr ""
 
 msgid "PipelineCharts|Pipelines"
