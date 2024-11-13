@@ -5,6 +5,8 @@ description: Number of Kubernetes clusters with clusters management project bein
   set
 product_group: environments
 product_categories:
+- kubernetes_management
+product_categories:
 - deployment_management
 value_type: number
 status: active

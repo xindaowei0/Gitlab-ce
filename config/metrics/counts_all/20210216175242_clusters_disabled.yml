@@ -4,6 +4,8 @@ key_path: counts.clusters_disabled
 description: Number of Kubernetes clusters attached to GitLab currently disabled
 product_group: environments
 product_categories:
+- kubernetes_management
+product_categories:
 - deployment_management
 value_type: number
 status: active

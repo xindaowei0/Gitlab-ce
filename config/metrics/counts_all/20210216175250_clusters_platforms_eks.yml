@@ -4,6 +4,8 @@ key_path: counts.clusters_platforms_eks
 description: Total GitLab Managed clusters provisioned with GitLab on AWS EKS
 product_group: environments
 product_categories:
+- kubernetes_management
+product_categories:
 - deployment_management
 value_type: number
 status: active
