@@ -50685,6 +50685,9 @@ msgstr ""
 msgid "SecurityReports|All dismissal reasons"
 msgstr ""
 
+msgid "SecurityReports|All identifiers"
+msgstr ""
+
 msgid "SecurityReports|All images"
 msgstr ""
 
@@ -50818,6 +50821,9 @@ msgid "SecurityReports|Has merge request"
 msgstr ""
 
 msgid "SecurityReports|Historical view of open vulnerabilities in the default branch. Excludes vulnerabilities that were resolved or dismissed. %{linkStart}Learn more.%{linkEnd}"
+msgstr ""
+
+msgid "SecurityReports|Identifiers"
 msgstr ""
 
 msgid "SecurityReports|If you were expecting vulnerabilities to be shown here, check that you've completed the %{linkStart}security scanning prerequisites%{linkEnd}, or check the other vulnerability types in the tabs above."
