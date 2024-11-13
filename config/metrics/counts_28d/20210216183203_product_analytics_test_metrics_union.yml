@@ -3,6 +3,8 @@ data_category: optional
 key_path: counts_monthly.aggregated_metrics.product_analytics_test_metrics_union
 description: This was test metric used for purpose of assuring correct implementation of aggregated metrics feature
 product_group: analytics_instrumentation
+product_categories:
+- service_ping
 value_type: number
 status: removed
 milestone_removed: '13.11'
