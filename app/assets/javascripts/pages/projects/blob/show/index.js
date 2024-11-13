@@ -23,6 +23,7 @@ import HighlightWorker from '~/vue_shared/components/source_viewer/workers/highl
 import initAmbiguousRefModal from '~/ref/init_ambiguous_ref_modal';
 import { InternalEvents } from '~/tracking';
 import { initFindFileShortcut } from '~/projects/behaviors';
+import initHeaderApp from '~/repository/init_header_app';
 
 Vue.use(Vuex);
 Vue.use(VueApollo);
@@ -64,6 +65,7 @@ const initRefSwitcher = () => {
   });
 };
 
+initHeaderApp();
 initRefSwitcher();
 initAmbiguousRefModal();
 initFindFileShortcut();

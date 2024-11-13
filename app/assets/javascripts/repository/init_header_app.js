@@ -1,5 +1,6 @@
 import Vue from 'vue';
 import { parseBoolean } from '~/lib/utils/common_utils';
+import { joinPaths } from '~/lib/utils/url_utility';
 import apolloProvider from './graphql';
 import HeaderArea from './components/header_area.vue';
 import createRouter from './router';
@@ -28,6 +29,7 @@ export default function initHeaderApp(isReadmeView = false) {
       projectRootPath,
       comparePath,
       projectPath,
+      blobPath,
     } = headerEl.dataset;
 
     // eslint-disable-next-line no-new
@@ -63,6 +65,7 @@ export default function initHeaderApp(isReadmeView = false) {
             projectPath,
             // RefSelector:
             projectId,
+            blobPath: blobPath && joinPaths(projectPath, blobPath)
           },
         });
       },

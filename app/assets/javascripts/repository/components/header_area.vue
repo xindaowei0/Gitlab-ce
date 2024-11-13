@@ -71,6 +71,11 @@ export default {
       type: String,
       required: true,
     },
+    blobPath: {
+      type: String,
+      required: false,
+      default: null,
+    },
   },
   computed: {
     isTreeView() {
@@ -89,7 +94,8 @@ export default {
       return this.$route.query.ref_type;
     },
     currentPath() {
-      return this.$route.params.path;
+      // TODO - Breadcrumb links are currently broken for blobs
+      return this.blobPath || this.$route.params.path;
     },
     refSelectorQueryParams() {
       return {
@@ -183,6 +189,6 @@ export default {
     </div>
 
     <!-- Blob controls -->
-    <blob-controls :project-path="projectPath" :ref-type="getRefType" />
+    <blob-controls :project-path="projectPath" :ref-type="getRefType" :current-ref="currentRef" />
   </section>
 </template>
