@@ -71,7 +71,7 @@ class PersonalAccessToken < ApplicationRecord
   validate :expires_at_before_instance_max_expiry_date, on: :create
 
   def revoke!
-    update!(revoked: true)
+    update_columns(revoked: true)
   end
 
   def active?
