@@ -105,19 +105,6 @@ describe('GlobalSearch MergeRequestsFilters', () => {
     },
   );
 
-  describe.each([true, false])(
-    'When feature flag search_mr_filter_label_ids is',
-    (searchMrFilterLabelIds) => {
-      beforeEach(() => {
-        createComponent(null, { glFeatures: { searchMrFilterLabelIds } });
-      });
-
-      it(`${searchMrFilterLabelIds ? 'will' : 'will not'} render label filter`, () => {
-        expect(findLabelFilter().exists()).toBe(searchMrFilterLabelIds);
-      });
-    },
-  );
-
   describe('hasMissingProjectContext getter', () => {
     beforeEach(() => {
       defaultGetters.hasMissingProjectContext = () => false;
