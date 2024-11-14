@@ -1,0 +1,67 @@
+#!/bin/env ruby
+require 'benchmark'
+require 'resolv'
+require 'devise'
+
+include Benchmark
+
+note_text = <<-TEXT
+GitLab instances also talk to customersdot for cloud licensing as well, I believe.
+I think there is something to be said to have the instance authentication (for this feature) go through the AI-gateway, but if more services become part of GitLab Cloud Connector then it could be useful to have a single service provide these keys? Maybe it could even be a single separate service. I think we'll learn if/when the next implementation comes along.
+I'd prefer if cloud services could avoid as much knowledge about users as possible, I think one of the reasons people choose for self-managing rather than a hosted is to not expose too much PII of their users to us, I believe we should try to respect this."
+TEXT
+
+PATTERNS = [
+    Resolv::IPv4::Regex, # IPv4 address
+    Resolv::IPv6::Regex, # IPv6 address
+    Devise.email_regexp, # Potential email address in file
+    %r{([^\\s:/?#]+)://([^/?#\\s]*)([^?#\\s]*)(\\?([^#\\s]*))?(#([^\\s]*))?}, # Potential URL
+    %r{(?i)(<ConsumerKey>[^<\n]*</ConsumerKey>)}, # Potential key in file
+    %r{(?i)(<ConsumerSecret>[^<\n]*</ConsumerSecret>)}, # Potential password key in file
+    %r{\b(\+\d{1,2}[-. ])?\(?\d{3}\)?[-. ]\d{3}[-. ]\d{4}\b}, # Potential phone number in file
+    %r{-?\b(\d{3}-\d{2}-\d{4})\b-?}, # Potential SSN in file
+    %r{(?:\b[A-Z]{2}\d{2} ?\d{4} ?\d{4} ?\d{4} ?\d{4} ?\d{0,2}\b)}, # Potential IBAN in file
+    %r{(\b[0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2}\b)}, # Potential MAC address in file
+    %r{(BEGIN (RSA|OPENSSH|DSA|EC|PGP) PRIVATE KEY)}, # Private key in file
+    %r{(AKIA[0-9A-Z]{16})}, # Potential AWS key in file
+    %r{(?i)(//|/\*|\*|#).{0,4}(BUG|HACK|FIXME|TODO|SORRY|TEMPORARY|TMP)}, # Suspicious comment
+    %r{(BEGIN DSA PRIVATE KEY)}, # Private key in file
+    %r{(BEGIN EC PRIVATE KEY)}, # Private key in file
+    %r{(BEGIN PGP PRIVATE KEY)}, # Private key in file
+    %r{(?i)['"]?(aws_access_key_id)['"]?[ \t]*[:=][ \t]*['"][^'"]{4,}['"]}, # Private key in file
+    %r{[^.](?:\b([1,2] ?[0-9]{2} ?[01235][0-9] ?[0-9A-Z]{5} ?[0-9]{3} ?[0-9]{2})\b)}, # Potential National ID in file
+    %r{[^.](?:\b([a-zA-Z]){3}([Pp]){1}([a-zA-Z]){1}([0-9]){4}([a-zA-Z]){1}?\b)}, # Potential National ID in file
+    %r{[^.](?:\b[a-z]{3}[cphfatblj][a-z]\d{4}[a-z]\b)}, # Potential National ID in file
+    %r{(?:\b([A-Z][AEIOUX][A-Z]{2}\d{2}(?:0[1-9]|1[0-2])(?:0[1-9][12]\d|3[01])[HM](?:AS|B[CS]|C[CLMSH]|D[FG]|G[TR]|HG|JC|M[CNS]|N[ETL]|OC|PL |Q[TR]|S[PLR]|T[CSL]|VZ|YN|ZS)[B-DF-HJ-NP-TV-Z]{3}[A-Z\d])(\d)\b)}, # Potential National ID in file
+    %r{[^.](?:\b[A-CEGHJ-PR-TW-Z]{1}[A-CEGHJ-NPR-TW-Z]{1}[0-9]{6}[A-DFM]{0,1}\b)}, # Potential National ID in file
+    %r{[^.](?:\b[0-9]{10}GBR[0-9]{7}[UMF]{1}[0-9]{9}\b)}, # Potential Passport Number in file
+    %r{[^.](?:\b[A-Z0-9<]{9}[0-9]{1}[A-Z]{3}[0-9]{7}[A-Z]{1}[0-9]{7}[A-Z0-9<]{14}[0-9]{2}\b)}, # Potential Passport Number in file
+    %r{(?i)(DESede|3DES|TRIPLEDES)[-_a-zA-Z]*\(.*\)}, # Potential deprecated cryptographic method in file
+    %r{(?i)(abcdefghijklmnopqrstuvwxyz0?123456789)}, # Potential insecure cryptographic method in file
+    %r{[0-9]{2}[0,1][0-9][0-9]{2}-[A-Z]-[0-9]{5}}, # Potential National ID in file
+    %r{[0-9]{3}/?[0-9]{4}/?[0-9]{4}}, # Potential National ID in file
+    %r{[0-9]{2}[0-9]{2}[0,1][0-9][0-9]{2}[A-Z][0-9]{2}[0-9]}, # Potential National ID in file
+    %r{[A-Z]{6}[0-9]{2}[A-E,HLMPR-T][0-9]{2}[A-Z0-9]{5}} # Potential National ID in file
+].freeze
+
+GLOBALIZED_PATTERNS = PATTERNS.map {|pattern| Regexp.new(".*#{pattern.source}.*", Regexp::MULTILINE)}
+
+def search_by_token(text)
+    text.split.any? do |token|
+        PATTERNS.any? do |regex|
+            regex.match?(token)
+        end
+    end
+end
+
+def search_all_at_once(text)
+    GLOBALIZED_PATTERNS.any? do |regex|
+        regex.match?(text)
+    end
+end
+
+
+Benchmark.bm(7) do |x|
+    x.report("By Token:") { search_by_token(note_text) }
+    x.report("All:") { search_all_at_once(note_text) }
+end
