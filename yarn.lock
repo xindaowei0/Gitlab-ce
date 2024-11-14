@@ -1407,10 +1407,9 @@
   resolved "https://registry.yarnpkg.com/@gitlab/svgs/-/svgs-3.121.0.tgz#57cacc895929aef4320632396373797a64b230ff"
   integrity sha512-ZekVjdMZrjrNEjdrOHsJYCu7A+ea3AkuNUxWIZ3FaNgJj4Oh21RlTP7bQKnRSXVhBbV1jg1PgzQ1ANEoCW8t4g==
 
-"@gitlab/ui@102.1.0":
+"@gitlab/ui@https://gitlab.com/gitlab-org/gitlab-ui/-/jobs/8337631066/artifacts/raw/gitlab-ui.votto-bootstrapvue-index.tgz":
   version "102.1.0"
-  resolved "https://registry.yarnpkg.com/@gitlab/ui/-/ui-102.1.0.tgz#ea52d414b56e28cdd7e1bd572d7e5c057238384a"
-  integrity sha512-8A2qNm2JYf9/xEF0Sh0XVVrZlp7YzFws+sPOQ4CVdwyoyBtXU4cACxBfb+/t1OvTrzX42gKnHjIbolN80E51NA==
+  resolved "https://gitlab.com/gitlab-org/gitlab-ui/-/jobs/8337631066/artifacts/raw/gitlab-ui.votto-bootstrapvue-index.tgz#bf11139434a90e2143d767f813b79978c56427b4"
   dependencies:
     "@floating-ui/dom" "1.4.3"
     echarts "^5.3.2"
