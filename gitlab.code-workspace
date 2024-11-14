@@ -1,0 +1,22 @@
+{
+	"folders": [
+		{
+			"path": "."
+		}
+	],
+	"settings": {
+		"sqltools.connections": [
+			{
+				"previewLimit": 50,
+				"server": "localhost",
+				"port": 5432,
+				"driver": "PostgreSQL",
+				"name": "Gitlab Development",
+				"database": "gitlabhq_development",
+				"socketPath": "/Users/ethan/dev/gitlab-development-kit/postgresql",
+				"username": "ethan",
+				"password": ""
+			}
+		]
+	}
+}
