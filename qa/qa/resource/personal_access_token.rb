@@ -73,6 +73,13 @@ module QA
         # this particular resource does not expose a web_url property
       end
 
+      # Return token value when implicitly converting this object to string
+      #
+      # @return [String]
+      def to_s
+        token
+      end
+
       private
 
       # PATs can only be created by admin, use global admin api client if not explicitly set

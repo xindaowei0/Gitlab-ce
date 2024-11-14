@@ -8,7 +8,8 @@ module QA
       include Runtime::Fixtures
       include Support::Helpers::MaskToken
 
-      let!(:api_client) { Runtime::API::Client.new(:gitlab) }
+      let(:test_user) { Runtime::UserStore.test_user }
+      let!(:api_client) { test_user.api_client }
       let!(:personal_access_token) { api_client.personal_access_token }
 
       let!(:project) { create(:project, name: 'npm-instance-publish', api_client: api_client) }
