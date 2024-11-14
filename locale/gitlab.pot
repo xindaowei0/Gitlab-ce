@@ -17326,6 +17326,9 @@ msgstr ""
 msgid "DORA4Metrics|Failed to load DORA performance scores for Group: %{fullPath}"
 msgstr ""
 
+msgid "DORA4Metrics|Failed to load dashboard panel."
+msgstr ""
+
 msgid "DORA4Metrics|Failed to load labels matching the filter: %{labels}"
 msgstr ""
 
@@ -23246,6 +23249,9 @@ msgstr ""
 msgid "Failed to remove user key."
 msgstr ""
 
+msgid "Failed to request a review because no user was specified."
+msgstr ""
+
 msgid "Failed to retrieve page"
 msgstr ""
 
@@ -23710,6 +23716,9 @@ msgid "Filter: %{filter_name}"
 msgstr ""
 
 msgid "Finalizing"
+msgstr ""
+
+msgid "Find"
 msgstr ""
 
 msgid "Find File"
@@ -33060,6 +33069,9 @@ msgid "MarkdownEditor|Add strikethrough text (%{modifier_key}⇧X)"
 msgstr ""
 
 msgid "MarkdownEditor|Click to expand"
+msgstr ""
+
+msgid "MarkdownEditor|Find and replace"
 msgstr ""
 
 msgid "MarkdownEditor|Indent line (%{modifierKey}])"
@@ -45534,6 +45546,9 @@ msgstr ""
 msgid "Relates to"
 msgstr ""
 
+msgid "Relation import could not be created: %{errors}"
+msgstr ""
+
 msgid "Relation import tracker cannot be created for project with ongoing import"
 msgstr ""
 
@@ -46473,6 +46488,9 @@ msgstr ""
 msgid "Request a new one"
 msgstr ""
 
+msgid "Request a review"
+msgstr ""
+
 msgid "Request changes"
 msgstr ""
 
@@ -46506,6 +46524,9 @@ msgstr ""
 msgid "Requested %{time_ago}"
 msgstr ""
 
+msgid "Requested a review from %{reviewer_users_sentence}."
+msgstr ""
+
 msgid "Requested design version does not exist."
 msgstr ""
 
@@ -46519,6 +46540,9 @@ msgid "Requests"
 msgstr ""
 
 msgid "Requests a Duo Code Review"
+msgstr ""
+
+msgid "Requests a review from %{reviewer_users_sentence}."
 msgstr ""
 
 msgid "Requests for pages at %{code_start}%{help_text_url}%{code_end} redirect to the URL. The destination must meet certain requirements. %{docs_link_start}Learn more%{docs_link_end}."
