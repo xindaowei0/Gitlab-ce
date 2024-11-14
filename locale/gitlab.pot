@@ -650,6 +650,9 @@ msgstr ""
 msgid "%{commit_author_link} authored %{commit_authored_timeago} and %{commit_committer_avatar} %{commit_committer_link} committed %{commit_committer_timeago}"
 msgstr ""
 
+msgid "%{commit_authored_timeago}"
+msgstr ""
+
 msgid "%{completedCount} completed weight"
 msgstr ""
 

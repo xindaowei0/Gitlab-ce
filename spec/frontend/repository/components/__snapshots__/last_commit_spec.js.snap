@@ -5,7 +5,7 @@ exports[`Repository last commit component renders commit widget 1`] = `
   commit="[object Object]"
 >
   <div
-    class="commit-actions gl-flex gl-flex-align gl-flex-row gl-items-center"
+    class="commit-actions gl-flex gl-items-start"
   >
     <div
       class="gl-ml-5"
@@ -19,7 +19,7 @@ exports[`Repository last commit component renders commit widget 1`] = `
       />
     </div>
     <gl-button-group-stub
-      class="gl-ml-4 js-commit-sha-group"
+      class="gl-flex gl-items-center gl-ml-4 js-commit-sha-group"
     >
       <gl-button-stub
         buttontextclasses=""
@@ -42,6 +42,17 @@ exports[`Repository last commit component renders commit widget 1`] = `
         tooltipplacement="top"
         variant="default"
       />
+      <gl-button-stub
+        buttontextclasses=""
+        category="tertiary"
+        data-testid="last-commit-history"
+        href="/history"
+        icon=""
+        size="medium"
+        variant="default"
+      >
+        History
+      </gl-button-stub>
     </gl-button-group-stub>
   </div>
 </commit-info-stub>
