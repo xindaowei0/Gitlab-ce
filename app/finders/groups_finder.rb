@@ -108,7 +108,14 @@ class GroupsFinder < UnionFinder
     groups = filter_group_ids(groups)
     groups = exclude_group_ids(groups)
     groups = by_visibility(groups)
+    groups = by_ids(groups)
     by_search(groups)
+  end
+
+  def by_ids(items)
+    ids = parse_gids(params[:ids])
+    items = items.id_in(ids) if ids
+    items
   end
 
   def by_organization(groups)
@@ -166,6 +173,10 @@ class GroupsFinder < UnionFinder
 
   def all_available?
     params.fetch(:all_available, true)
+  end
+
+  def parse_gids(gids)
+    gids&.map { |gid| GitlabSchema.parse_gid(gid, expected_type: ::Group).model_id }
   end
 end
 
