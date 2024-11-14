@@ -5,7 +5,7 @@ require 'spec_helper'
 RSpec.describe 'devise/registrations/new', feature_category: :system_access do
   let(:resource) { Users::RegistrationsBuildService.new(nil, {}).execute }
   let(:tracking_label) { '_some_registration_' }
-  let(:onboarding_status) { instance_double(::Onboarding::Status, registration_omniauth_params: {}) }
+  let(:onboarding_status) { instance_double(::Onboarding::StatusPresenter, registration_omniauth_params: {}) }
 
   subject { render && rendered }
 
