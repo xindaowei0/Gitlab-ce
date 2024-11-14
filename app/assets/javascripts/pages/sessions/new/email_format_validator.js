@@ -3,7 +3,8 @@ import InputValidator from '~/validators/input_validator';
 // It checks if email contains at least one character, number or whatever except
 // another "@" or whitespace before "@", at least two characters except
 // another "@" or whitespace after "@" and one dot in between
-const emailRegexPattern = /[^@\s]+@[^@\s]+\.[^@\s]+/;
+// top-level-domain of at least two alphabetical characters.
+const emailRegexPattern = /[^@\s]+@[^@\s]+\.[a-zA-Z]{2,}/;
 const hintMessageSelector = '.validation-hint';
 const warningMessageSelector = '.validation-warning';
 
