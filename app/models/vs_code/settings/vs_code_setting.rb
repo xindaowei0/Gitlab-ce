@@ -13,8 +13,17 @@ module VsCode
         uniqueness: { scope: [:user_id, :settings_context_hash] }
       validates :content, :uuid, :version, presence: true
 
-      scope :by_setting_type, ->(setting_type) { where(setting_type: setting_type) }
+      scope :by_setting_type, ->(setting_type, settings_context_hash = nil) {
+        settings = where(setting_type: setting_type)
+
+        settings.filter_map do |setting|
+          if (setting.setting_type == 'extensions' && setting.settings_context_hash == settings_context_hash) || setting.setting_type != 'extensions'
+            setting
+          end
+        end
+      }
       scope :by_user, ->(user) { where(user: user) }
+      scope :by_uuid, ->(uuid) { where(uuid: uuid) }
     end
   end
 end
