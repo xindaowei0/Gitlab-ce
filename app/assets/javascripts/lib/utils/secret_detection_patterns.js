@@ -8,6 +8,10 @@ const sensitiveDataPatterns = () => {
       regex: `${patPrefix}[0-9a-zA-Z_-]{20}`,
     },
     {
+      name: 'GitLab personal access token (routable)',
+      regex: `${patPrefix}[0-9a-zA-Z_-]{27,300}\\.[0-9a-z]{2}[0-9a-z]{7}`,
+    },
+    {
       name: 'Feed Token',
       regex: 'feed_token=[0-9a-zA-Z_-]{20}|glft-[0-9a-zA-Z_-]{20}|glft-[a-h0-9]+-[0-9]+_',
     },

@@ -21,3 +21,20 @@ RSpec.shared_examples 'TokenAuthenticatable' do
     end
   end
 end
+
+# Expects `expected_token_prefix`, `expected_token_payload`, `expected_token`, `expected_token_digest` variables
+# `encoding` can be `:none` (default) or `:base64`
+RSpec.shared_examples 'a digested token' do |encoding:|
+  it 'generates a digested token' do
+    expect(expected_token)
+      .to be_a_token
+      .with_payload(expected_token_payload)
+      .and_prefix(expected_token_prefix)
+      .and_encoding(encoding)
+    expect(expected_token_digest)
+      .to be_a_digested_token
+      .with_payload(expected_token_payload)
+      .and_prefix(expected_token_prefix)
+      .and_encoding(encoding)
+  end
+end
