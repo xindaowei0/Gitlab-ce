@@ -4,7 +4,7 @@ module Resolvers
   class ContainerRepositoriesResolver < BaseResolver
     include ::Mutations::PackageEventable
 
-    type Types::ContainerRepositoryType, null: true
+    type Types::ContainerRegistry::ContainerRepositoryType, null: true
 
     argument :name, GraphQL::Types::String,
       required: false,

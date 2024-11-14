@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Types
-  class ContainerRepositoryDetailsType < Types::ContainerRepositoryType
+  class ContainerRepositoryDetailsType < Types::ContainerRegistry::ContainerRepositoryType
     graphql_name 'ContainerRepositoryDetails'
 
     description 'Details of a container repository'
