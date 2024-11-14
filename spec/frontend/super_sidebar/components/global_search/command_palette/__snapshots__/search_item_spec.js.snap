@@ -71,7 +71,7 @@ exports[`SearchItem should render the item 3`] = `
       MockProject1
     </span>
     <span
-      class="gl-text-gray-500 gl-text-sm"
+      class="gl-text-subtle gl-text-sm"
     >
       Gitlab Org / MockProject1
     </span>

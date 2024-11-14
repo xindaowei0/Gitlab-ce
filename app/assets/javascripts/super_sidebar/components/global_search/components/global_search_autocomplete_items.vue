@@ -198,7 +198,7 @@ export default {
               <span
                 v-if="item.value"
                 v-safe-html="item.namespace"
-                class="gl-truncate gl-text-sm gl-text-gray-500"
+                class="gl-truncate gl-text-sm gl-text-subtle"
                 data-testid="autocomplete-item-namespace"
               ></span>
             </span>

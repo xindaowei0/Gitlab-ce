@@ -98,7 +98,7 @@
                   - if registration[:name].present?
                     = registration[:name]
                   - else
-                    %span.gl-text-gray-500
+                    %span.gl-text-subtle
                       = _("no name set")
                 %td= registration[:created_at].to_date.to_fs(:medium)
                 %td

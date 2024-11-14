@@ -172,7 +172,7 @@ export const EXTENSION_ICON_CLASS = {
   success: 'gl-text-green-500',
   neutral: 'gl-text-gray-400',
   error: 'gl-text-red-500',
-  notice: 'gl-text-gray-500',
+  notice: 'gl-text-subtle',
   scheduled: 'gl-text-blue-500',
   severityCritical: 'gl-text-red-800',
   severityHigh: 'gl-text-red-600',

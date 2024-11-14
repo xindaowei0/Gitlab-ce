@@ -479,7 +479,7 @@ export default {
     </form>
     <template #modal-footer>
       <div class="gl-m-0 gl-flex gl-grow gl-justify-between gl-align-middle">
-        <span class="gl-text-gray-500"
+        <span class="gl-text-subtle"
           >{{ $options.i18n.COMMAND_PALETTE_TIP }} <command-palette-lottery
         /></span>
         <span

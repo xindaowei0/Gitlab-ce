@@ -50,7 +50,7 @@ export default {
       <span
         v-if="item.namespace"
         v-safe-html="item.namespace"
-        class="gl-text-sm gl-text-gray-500"
+        class="gl-text-sm gl-text-subtle"
       ></span>
     </span>
   </div>
