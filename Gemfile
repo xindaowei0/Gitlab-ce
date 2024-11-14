@@ -730,7 +730,7 @@ gem 'net-protocol', '~> 0.1.3' # rubocop:todo Gemfile/MissingFeatureCategory
 
 # This is locked to 0.4.1 because we patch Net::HTTP#connect in
 # gems/gitlab-http/lib/net_http/connect_patch.rb.
-gem 'net-http', '= 0.4.1', feature_category: :shared
+gem 'net-http', '= 0.5.0', feature_category: :shared
 
 gem 'duo_api', '~> 1.3' # rubocop:todo Gemfile/MissingFeatureCategory
 
