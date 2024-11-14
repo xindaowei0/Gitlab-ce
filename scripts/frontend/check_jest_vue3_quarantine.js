@@ -50,6 +50,9 @@ async function parseJUnitReport() {
 }
 
 function reportPassingSpecsShouldBeUnquarantined(passed) {
+  const docsLink =
+    // eslint-disable-next-line no-restricted-syntax
+    'https://docs.gitlab.com/ee/development/testing_guide/testing_vue3.html#quarantine-list';
   console.log(' ');
   console.warn(
     `Congratulations, the following ${passed.length} spec file(s) now pass(es) under Vue 3!`,
@@ -60,6 +63,7 @@ function reportPassingSpecsShouldBeUnquarantined(passed) {
   console.warn(
     'To allow the pipeline to pass, please remove the file(s) from quarantine in scripts/frontend/quarantined_vue3_specs.txt.',
   );
+  console.warn(`For more information, please see ${docsLink}.`);
 }
 
 async function changedFiles() {
