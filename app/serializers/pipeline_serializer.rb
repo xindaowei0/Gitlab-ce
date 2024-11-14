@@ -30,7 +30,7 @@ class PipelineSerializer < BaseSerializer
 
   private
 
-  def preloaded_relations(preload_statuses: true, preload_downstream_statuses: true, **)
+  def preloaded_relations(preload_statuses: true, preload_downstream_statuses: true, disable_failed_builds: true, **)
     [
       :pipeline_metadata,
       :pipeline_schedule,
@@ -40,10 +40,12 @@ class PipelineSerializer < BaseSerializer
       :trigger_requests,
       :user,
       (:latest_statuses if preload_statuses),
+      # for count. TODO: optimize by limiting query to 100 builds per pipeline
+      (:failed_builds if disable_failed_builds),
       {
         manual_actions: :metadata,
         scheduled_actions: :metadata,
-        failed_builds: %i[project metadata],
+        **(disable_failed_builds ? {} : { failed_builds: %i[project metadata] }),
         merge_request: {
           source_project: [:route, { namespace: :route }],
           target_project: [:route, { namespace: :route }]
