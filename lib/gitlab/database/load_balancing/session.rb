@@ -9,6 +9,20 @@ module Gitlab
       # has been completed. Sessions can be used to keep track of what hosts
       # should be used for queries.
       class Session
+        CACHE_KEY = :gitlab_load_balancer_session
+
+        def self.current
+          RequestStore[CACHE_KEY] ||= new
+        end
+
+        def self.clear_session
+          RequestStore.delete(CACHE_KEY)
+        end
+
+        def self.without_sticky_writes(&block)
+          current.ignore_writes(&block)
+        end
+
         def initialize
           @use_primary = false
           @performed_write = false
@@ -27,7 +41,7 @@ module Gitlab
           @use_primary = true
         end
 
-        def use_primary
+        def use_primary(&blk)
           used_primary = @use_primary
           @use_primary = true
           yield
@@ -35,7 +49,7 @@ module Gitlab
           @use_primary = used_primary || @performed_write
         end
 
-        def ignore_writes
+        def ignore_writes(&block)
           @ignore_writes = true
 
           yield
@@ -53,7 +67,7 @@ module Gitlab
         #
         # Write and ambiguous queries inside this block are still handled by
         # the primary.
-        def use_replicas_for_read_queries
+        def use_replicas_for_read_queries(&blk)
           previous_flag = @use_replicas_for_read_queries
           @use_replicas_for_read_queries = true
           yield
@@ -76,7 +90,7 @@ module Gitlab
         # - If the queries are about to write
         # - The current session already performed writes
         # - It prefers to use primary, aka, use_primary or use_primary! were called
-        def fallback_to_replicas_for_ambiguous_queries
+        def fallback_to_replicas_for_ambiguous_queries(&blk)
           previous_flag = @fallback_to_replicas_for_ambiguous_queries
           @fallback_to_replicas_for_ambiguous_queries = true
           yield
