@@ -646,7 +646,7 @@ export default {
                     </template>
                   </commit-edit>
                   <li class="!gl-m-0 !gl-p-0">
-                    <p class="form-text gl-text-subtle">
+                    <p class="form-text text-muted">
                       <gl-sprintf :message="commitTemplateHintText">
                         <template #link="{ content }">
                           <gl-link
