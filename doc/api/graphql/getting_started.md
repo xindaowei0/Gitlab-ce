@@ -46,7 +46,7 @@ You can run GraphQL queries in a `curl` request on the command line on your
 local computer. The requests `POST` to `/api/graphql`
 with the query as the payload. You can authorize your request by generating a
 [personal access token](../../user/profile/personal_access_tokens.md) to use as
-a bearer token. Read more about [GraphQL Authentication](index.md#authentication).
+a bearer token. Read more about [GraphQL Authentication](authentication.md).
 
 Example:
 
