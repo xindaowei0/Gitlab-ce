@@ -6,7 +6,7 @@ RSpec.describe Gitlab::GithubImport::Importer::PullRequests::ReviewImporter, :cl
   include Import::UserMappingHelper
   using RSpec::Parameterized::TableSyntax
 
-  let_it_be(:project) do
+  let_it_be_with_reload(:project) do
     create(:project, :with_import_url, :import_user_mapping_enabled, import_type: ::Import::SOURCE_GITHUB)
   end
 
@@ -297,11 +297,7 @@ RSpec.describe Gitlab::GithubImport::Importer::PullRequests::ReviewImporter, :cl
 
   context 'when user mapping is disabled' do
     before_all do
-      project.build_or_assign_import_data(data: { user_contribution_mapping_enabled: false })
-    end
-
-    after(:all) do
-      project.build_or_assign_import_data(data: { user_contribution_mapping_enabled: true })
+      project.build_or_assign_import_data(data: { user_contribution_mapping_enabled: false }).save!
     end
 
     context 'when the review author can be mapped to a gitlab user' do
