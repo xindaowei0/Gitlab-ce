@@ -25,8 +25,6 @@ export const initAdminNewUserOrganizationField = () => {
           initialAccessLevel,
           initialOrganization,
           hasMultipleOrganizations: false,
-          organizationInputName: 'user[organization_user][][organization_id]',
-          organizationRoleInputName: 'user[organization_user][][access_level]',
         },
       });
     },

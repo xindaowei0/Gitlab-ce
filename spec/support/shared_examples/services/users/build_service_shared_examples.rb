@@ -1,26 +1,19 @@
 # frozen_string_literal: true
 
 RSpec.shared_examples 'organization user creation and validation in service' do
-  it 'creates organization_user on the organization', :aggregate_failures do
-    organization_ids = user.organization_users.map(&:organization_id)
+  it 'creates organization_users record from params' do
+    organization_ids = user.organization_users.to_a.pluck(:organization_id)
+    organization_ids_from_params = organization_users_params.pluck(:organization_id)
 
-    expect(organization_ids).to contain_exactly(organization_params[:organization_id])
-  end
-
-  context 'when organization_params is blank' do
-    let(:params) { base_params.except(*organization_params.keys) }
-
-    it 'does not create organization_user record' do
-      expect(user.organization_users).to be_empty
-    end
+    expect(organization_ids).to match_array(organization_ids_from_params)
   end
 
   context 'when organization param is invalid' do
-    let(:params) { base_params.merge(organization_id: non_existing_record_id) }
+    let(:params) { base_params.merge(organization_users: [{ organization_id: non_existing_record_id }]) }
 
     it 'adds invalid organization user error', :aggregate_failures do
       expect(user.valid?).to be(false)
-      expect(user.errors.full_messages).to include('Organization users is invalid')
+      expect(user.errors.full_messages).to include('Organization users organization must exist')
     end
   end
 end
@@ -34,16 +27,10 @@ RSpec.shared_examples 'common user build items' do
     expect(user.created_by_id).to eq(current_user&.id)
   end
 
-  it 'creates personal namespace in specified organization' do
-    expect(user.namespace.organization).to eq(organization)
-  end
+  it 'creates personal namespace in the first organization provided' do
+    first_organization_id = organization_users_params.first[:organization_id]
 
-  context 'when organization_id is not in the params' do
-    let(:params) { base_params.except(:organization_id) }
-
-    it 'does not assign organization' do
-      expect(user.namespace.organization).to eq(nil)
-    end
+    expect(user.namespace.organization.id).to eq(first_organization_id)
   end
 
   context 'when user_type is provided' do
@@ -109,11 +96,11 @@ RSpec.shared_examples_for 'current user not admin build items' do
         password_automatically_set: 1,
         username: 1,
         user_type: 'project_bot',
-        organization_id: organization.id
+        organization_users: organization_users_params
       }
     end
 
-    let(:user_params) { params.except(:organization_id) }
+    let(:user_params) { params.except(:organization_users) }
 
     it 'sets all allowed attributes' do
       expect(User).to receive(:new).with(hash_including(user_params)).and_call_original

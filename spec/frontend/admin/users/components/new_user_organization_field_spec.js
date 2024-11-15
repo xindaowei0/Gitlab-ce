@@ -50,7 +50,6 @@ describe('NewUserOrganizationField', () => {
       expect(findHiddenOrganizationField().element.value).toBe(
         `${defaultPropsData.initialOrganization.id}`,
       );
-      expect(findHiddenOrganizationField().attributes('name')).toBe('user[organization_id]');
     });
   });
 
@@ -68,7 +67,6 @@ describe('NewUserOrganizationField', () => {
           text: defaultPropsData.initialOrganization.name,
           value: defaultPropsData.initialOrganization.id,
         },
-        inputName: 'user[organization_id]',
       });
     });
   });
@@ -83,15 +81,5 @@ describe('NewUserOrganizationField', () => {
     createComponent({ propsData: { initialAccessLevel: ACCESS_LEVEL_OWNER } });
 
     expect(findOrganizationRoleField().props('initialAccessLevel')).toBe(ACCESS_LEVEL_OWNER);
-  });
-
-  it('passes organizationRoleInputName prop to role field', () => {
-    createComponent({
-      propsData: { organizationRoleInputName: 'user[organization_user][][access_level]' },
-    });
-
-    expect(findOrganizationRoleField().props('inputName')).toBe(
-      'user[organization_user][][access_level]',
-    );
   });
 });

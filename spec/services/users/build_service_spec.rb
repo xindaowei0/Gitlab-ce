@@ -7,13 +7,20 @@ RSpec.describe Users::BuildService, feature_category: :user_management do
 
   describe '#execute' do
     let_it_be(:current_user) { nil }
-    let_it_be(:organization) { create(:organization) }
-    let_it_be(:organization_params) { { organization_id: organization.id, organization_access_level: 'owner' } }
+    let_it_be(:first_organization) { create(:organization) }
+    let_it_be(:second_organization) { create(:organization) }
+
+    let_it_be(:organization_users_params) do
+      [
+        { organization_id: first_organization.id, access_level: 'owner' },
+        { organization_id: second_organization.id, access_level: 'default' }
+      ]
+    end
 
     let(:base_params) do
       build_stubbed(:user)
         .slice(:first_name, :last_name, :name, :username, :email, :password)
-        .merge(organization_params)
+        .merge(organization_users: organization_users_params)
     end
 
     let(:params) { base_params }
@@ -32,6 +39,12 @@ RSpec.describe Users::BuildService, feature_category: :user_management do
 
       it_behaves_like 'common user build items'
       it_behaves_like 'current user not admin build items'
+
+      it 'creates organization_user with default access level' do
+        access_levels = user.organization_users.to_a.pluck(:access_level)
+
+        expect(access_levels).to all(eq('default'))
+      end
 
       context 'with "user_default_external" application setting' do
         using RSpec::Parameterized::TableSyntax
@@ -103,9 +116,23 @@ RSpec.describe Users::BuildService, feature_category: :user_management do
       it_behaves_like 'common user build items'
 
       it 'creates organization_user with access level from params' do
-        organization_user_data = user.organization_users.first
+        organization_users = user.organization_users.map { |o| o.slice(:organization_id, :access_level) }
 
-        expect(organization_user_data.access_level).to eq(organization_params[:organization_access_level])
+        expect(organization_users).to match_array(organization_users_params)
+      end
+
+      context 'when organization access level is blank' do
+        let_it_be(:organization_users_params) { [{ organization_id: first_organization.id }] }
+
+        [%w[true owner], %w[false default]].each do |admin, organization_access_level|
+          context "when admin param is #{admin}" do
+            let(:params) { base_params.merge(admin: admin) }
+
+            it 'sets organization access level to owner' do
+              expect(user.organization_users.first.access_level).to eq(organization_access_level)
+            end
+          end
+        end
       end
 
       context 'with allowed params' do
@@ -142,11 +169,12 @@ RSpec.describe Users::BuildService, feature_category: :user_management do
             public_email: 1,
             user_type: 'project_bot',
             note: 1,
-            view_diffs_file_by_file: 1
+            view_diffs_file_by_file: 1,
+            organization_users: organization_users_params
           }
         end
 
-        let(:user_params) { params }
+        let(:user_params) { params.except(:organization_users) }
 
         it 'sets all allowed attributes' do
           expect(User).to receive(:new).with(hash_including(user_params)).and_call_original

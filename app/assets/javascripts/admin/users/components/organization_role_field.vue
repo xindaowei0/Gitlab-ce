@@ -9,6 +9,7 @@ export default {
     label: __('Role'),
   },
   inputId: 'user_organization_access_level',
+  inputName: 'user[organization_users][][access_level]',
   roleListboxItems: [
     {
       text: __('User'),
@@ -25,11 +26,6 @@ export default {
       type: String,
       required: false,
       default: ACCESS_LEVEL_DEFAULT,
-    },
-    inputName: {
-      type: String,
-      required: false,
-      default: 'user[organization_access_level]',
     },
   },
   data() {
@@ -48,6 +44,6 @@ export default {
       toggle-class="gl-form-input-xl"
       :items="$options.roleListboxItems"
     />
-    <input :id="$options.inputId" :name="inputName" :value="accessLevel" type="hidden" />
+    <input :id="$options.inputId" :name="$options.inputName" :value="accessLevel" type="hidden" />
   </gl-form-group>
 </template>

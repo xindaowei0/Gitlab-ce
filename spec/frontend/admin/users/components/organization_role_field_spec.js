@@ -35,7 +35,6 @@ describe('OrganizationRoleField', () => {
 
   it('renders hidden input', () => {
     expect(findHiddenInput().element.value).toBe(ACCESS_LEVEL_DEFAULT);
-    expect(findHiddenInput().attributes('name')).toBe('user[organization_access_level]');
   });
 
   describe('when listbox is changed', () => {

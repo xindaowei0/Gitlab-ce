@@ -211,7 +211,7 @@ class Admin::UsersController < Admin::ApplicationController
 
   def create
     opts = user_params.merge(reset_password: true, skip_confirmation: true)
-    opts[:organization_id] ||= Current.organization&.id
+    opts[:organization_users] ||= [{ organization_id: Current.organization&.id }]
 
     @user = Users::CreateService.new(current_user, opts).execute
 
@@ -380,8 +380,6 @@ class Admin::UsersController < Admin::ApplicationController
       :mastodon,
       :name,
       :note,
-      :organization_id,
-      :organization_access_level,
       :password_expires_at,
       :private_profile,
       :projects_limit,
@@ -392,7 +390,8 @@ class Admin::UsersController < Admin::ApplicationController
       :twitter,
       :username,
       :website_url,
-      { credit_card_validation_attributes: [:credit_card_validated_at] }
+      { credit_card_validation_attributes: [:credit_card_validated_at] },
+      { organization_users: [:id, :organization_id, :access_level] }
     ]
   end
 

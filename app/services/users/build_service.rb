@@ -11,8 +11,12 @@ module Users
     def initialize(current_user, params = {})
       @current_user = current_user
       @params = params.dup
-      @organization_params = params.slice(*organization_attributes).compact
+      @organization_users_params = @params.delete(:organization_users)
       @identity_params = params.slice(*identity_attributes)
+
+      if params[:organization_id]
+        raise ArgumentError, 'Organization ID is deprecated'
+      end
     end
 
     def execute
@@ -25,14 +29,24 @@ module Users
 
     private
 
-    attr_reader :identity_params, :user_params, :user, :organization_params
-
-    def organization_attributes
-      admin? ? admin_organization_attributes : signup_organization_attributes
-    end
+    attr_reader :identity_params, :user_params, :user, :organization_users_params
 
     def identity_attributes
       [:extern_uid, :provider]
+    end
+
+    def organization_users_attributes
+      return if organization_users_params.present?
+
+      allowed_attributes = admin? ? admin_organization_users_attributes : signup_organization_users_attributes
+
+      default_access_level = Organizations::OrganizationUser.default_organization_access_level(user_is_admin: user_params[:admin])
+
+      organization_users_params.map do |organization_user|
+        attributes = organization_user.slice(*allowed_attributes)
+        attributes[:access_level] ||= default_access_level
+        attributes
+      end
     end
 
     def build_user
@@ -42,7 +56,6 @@ module Users
         standard_build_user
       end
 
-      assign_organization
       assign_personal_namespace
     end
 
@@ -76,30 +89,19 @@ module Users
       @user = User.new(user_params)
     end
 
-    def organization_access_level
-      return organization_params[:organization_access_level] if organization_params.has_key?(:organization_access_level)
-
-      Organizations::OrganizationUser.default_organization_access_level(user_is_admin: @user.admin?)
-    end
-
-    def assign_organization
-      # Allow invalid parameters for the validation errors to bubble up to the User.
-      return if organization_params.blank?
-
-      @user.organization_users << Organizations::OrganizationUser.new(
-        organization_id: organization_params[:organization_id],
-        access_level: organization_access_level
-      )
-    end
-
     def assign_personal_namespace
-      organization = Organizations::Organization.find_by_id(organization_params[:organization_id])
+      # For Cells 1.0, the user can only belong to single organization. Hence we use the first
+      # organization that they belong to. This is the same logic as lib/gitlab/current/organization.rb
+      organization_id = organization_users_params&.first&.dig(:organization_id)
+      organization = Organizations::Organization.find_by_id(organization_id)
+
       user.assign_personal_namespace(organization)
     end
 
     def assign_common_user_params
       @user_params[:created_by_id] = current_user&.id
       @user_params[:external] = user_external? if set_external_param?
+      @user_params[:organization_users_attributes] = organization_users_attributes
 
       @user_params.delete(:user_type) unless allowed_user_type?
     end
@@ -209,8 +211,8 @@ module Users
       ]
     end
 
-    def admin_organization_attributes
-      [:organization_id, :organization_access_level]
+    def admin_organization_users_attributes
+      [:organization_id, :access_level]
     end
 
     # Allowed params for user signup
@@ -228,7 +230,7 @@ module Users
       ]
     end
 
-    def signup_organization_attributes
+    def signup_organization_users_attributes
       [:organization_id]
     end
   end
