@@ -45,6 +45,12 @@ class IssuesFinder < IssuableFinder
     self.class.const_get(:Params, false)
   end
 
+  def execute
+    inject_service_desk_only_param!
+
+    super
+  end
+
   private
 
   def filter_items(items)
@@ -52,6 +58,7 @@ class IssuesFinder < IssuableFinder
     issues = by_due_date(issues)
     issues = by_due_after_or_before(issues)
     issues = by_confidential(issues)
+    issues = by_service_desk(issues)
     by_issue_types(issues)
   end
 
@@ -119,11 +126,29 @@ class IssuesFinder < IssuableFinder
     items.with_issue_type(params[:issue_types])
   end
 
+  def by_service_desk(items)
+    return items unless params[:service_desk_only] == true
+
+    items.service_desk
+  end
+
   def by_negated_issue_types(items)
     issue_type_params = Array(not_params[:issue_types]).map(&:to_s) & WorkItems::Type.base_types.keys
     return items if issue_type_params.blank?
 
     items.without_issue_type(issue_type_params)
+  end
+
+  def inject_service_desk_only_param!
+    return unless params[:author_username] == "support-bot"
+
+    # Delete param so we don't additionally filter by author username
+    params.delete(:author_username)
+    # Also delete from here because we pass original_params to
+    # Issuables::AuthorFilter in IssuableFinder
+    original_params.delete(:author_username)
+    # Set this as a flag to apply the service desk only where
+    params[:service_desk_only] = true
   end
 end
 
