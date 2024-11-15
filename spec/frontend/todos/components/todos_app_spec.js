@@ -172,4 +172,35 @@ describe('TodosApp', () => {
     expect(findFilterBar().props('todosStatus')).toEqual(status);
     unmockTracking();
   });
+
+  it('syncs tab change to URL', () => {
+    createComponent();
+    expect(window.location.search).toBe('');
+
+    findGlTabs().vm.$emit('input', 1);
+    expect(window.location.search).toBe('?state=done');
+
+    findGlTabs().vm.$emit('input', 2);
+    expect(window.location.search).toBe('?state=all');
+
+    findGlTabs().vm.$emit('input', 0);
+    expect(window.location.search).toBe('');
+  });
+
+  describe('reading `state` param from URL', () => {
+    beforeEach(() => {
+      Object.defineProperty(window, 'location', {
+        writable: true,
+        value: {
+          hash: '',
+          search: '?state=done',
+        },
+      });
+    });
+
+    it('activates correct tab', () => {
+      createComponent();
+      expect(wrapper.vm.currentTab).toBe(1);
+    });
+  });
 });
