@@ -50,7 +50,10 @@
   &:target,
   &.target {
     .timeline-content {
+      position: relative;
+      z-index: 1;
       background-color: var(--timeline-entry-target-background-color) !important;
+      box-shadow: 0 0 0 2px var(--gl-focus-ring-outer-color);
     }
 
     + .discussion-reply-holder {
