@@ -2286,6 +2286,9 @@ msgstr ""
 msgid "AI|Create issue description based on a short prompt"
 msgstr ""
 
+msgid "AI|Creating an MR from a public project will publicly expose the vulnerability and offered resolution. To create the MR privately, see %{linkStart} Resolving a vulnerability privately%{linkEnd}."
+msgstr ""
+
 msgid "AI|Description is required"
 msgstr ""
 
@@ -3759,9 +3762,6 @@ msgid "AdminArea|Totals"
 msgstr ""
 
 msgid "AdminArea|Unknown"
-msgstr ""
-
-msgid "AdminArea|Updated %{last_update_time}"
 msgstr ""
 
 msgid "AdminArea|Users statistics"
@@ -8611,9 +8611,6 @@ msgid "BeyondIdentity|Verify that GPG keys are authorized by Beyond Identity Aut
 msgstr ""
 
 msgid "Bi-weekly code coverage"
-msgstr ""
-
-msgid "Billable Users"
 msgstr ""
 
 msgid "Billable users"
@@ -29872,6 +29869,9 @@ msgstr ""
 msgid "InviteMembersModal|Inviting a group %{linkStart}adds its members to your project%{linkEnd}, including members who join after the invite. This might put your group over the free %{count} user limit."
 msgstr ""
 
+msgid "InviteMembersModal|Learn how to add seats"
+msgstr ""
+
 msgid "InviteMembersModal|Manage members"
 msgstr ""
 
@@ -49404,12 +49404,6 @@ msgstr ""
 msgid "SecurityConfiguration|Available with Ultimate"
 msgstr ""
 
-msgid "SecurityConfiguration|BAS"
-msgstr ""
-
-msgid "SecurityConfiguration|Breach and Attack Simulation (BAS)"
-msgstr ""
-
 msgid "SecurityConfiguration|Configuration guide"
 msgstr ""
 
@@ -55176,9 +55170,6 @@ msgstr ""
 msgid "The %{plan_name} is no longer available to purchase. For more information about how this will impact you, check our %{faq_link_start}frequently asked questions%{faq_link_end}."
 msgstr ""
 
-msgid "The %{trueUpLinkStart}true-up model%{trueUpLinkEnd} allows having more users, and additional users will incur a retroactive charge on renewal."
-msgstr ""
-
 msgid "The %{type} contains the following error:"
 msgid_plural "The %{type} contains the following errors:"
 msgstr[0] ""
@@ -57798,6 +57789,9 @@ msgstr ""
 msgid "Todos|The pipeline failed"
 msgstr ""
 
+msgid "Todos|There are no done to-do items yet."
+msgstr ""
+
 msgid "Todos|To Do"
 msgstr ""
 
@@ -57814,6 +57808,9 @@ msgid "Todos|Updated"
 msgstr ""
 
 msgid "Todos|When an issue or merge request is assigned to you, or when you receive a %{strongStart}@mention%{strongEnd} in a comment, this automatically triggers a new item in your To-Do List."
+msgstr ""
+
+msgid "Todos|When to-do items are done, they will appear here."
 msgstr ""
 
 msgid "Todos|Work item"
@@ -60562,9 +60559,6 @@ msgid "Users can select 'Remember me' on sign-in to keep their session active be
 msgstr ""
 
 msgid "Users cannot be added to projects in this group"
-msgstr ""
-
-msgid "Users in License"
 msgstr ""
 
 msgid "Users in subscription"
