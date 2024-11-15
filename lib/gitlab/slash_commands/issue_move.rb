@@ -8,7 +8,7 @@ module Gitlab
           \A                                 # the beginning of a string
           issue\s+move\s+                    # the command
           \#?(?<iid>\d+)\s+                  # the issue id, may preceded by hash sign
-          (to\s+)?                           # aid the command to be much more human-ly
+          (?:to\s+)?                         # aid the command to be much more human-ly
           (?<project_path>[^\s]+)            # named group for id of dest. project
         }x.match(text)
       end
@@ -25,9 +25,7 @@ module Gitlab
         old_issue = find_by_iid(match[:iid])
         target_project = Project.find_by_full_path(match[:project_path])
 
-        unless current_user.can?(:read_project, target_project) && old_issue
-          return Gitlab::SlashCommands::Presenters::Access.new.not_found
-        end
+        return Gitlab::SlashCommands::Presenters::Access.new.not_found unless current_user.can?(:read_project, target_project) && old_issue
 
         new_issue = ::Issues::MoveService.new(container: project, current_user: current_user)
                       .execute(old_issue, target_project)
