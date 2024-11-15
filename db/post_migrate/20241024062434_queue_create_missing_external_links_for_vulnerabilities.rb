@@ -10,17 +10,10 @@ class QueueCreateMissingExternalLinksForVulnerabilities < Gitlab::Database::Migr
   SUB_BATCH_SIZE = 100
 
   def up
-    queue_batched_background_migration(
-      MIGRATION,
-      :project_settings,
-      :project_id,
-      job_interval: DELAY_INTERVAL,
-      batch_size: BATCH_SIZE,
-      sub_batch_size: SUB_BATCH_SIZE
-    )
+    # no-op
   end
 
   def down
-    delete_batched_background_migration(MIGRATION, :project_settings, :project_id, [])
+    # no-op
   end
 end
