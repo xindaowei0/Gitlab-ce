@@ -51,8 +51,6 @@ export default {
       :state="isValid"
       autofocus
       data-testid="work-item-title-input"
-      @keydown.meta.enter="$emit('updateWorkItem')"
-      @keydown.ctrl.enter="$emit('updateWorkItem')"
       @input="$emit('updateDraft', $event)"
     />
   </gl-form-group>

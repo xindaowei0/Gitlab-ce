@@ -524,7 +524,11 @@ export default {
 </script>
 
 <template>
-  <form @submit.prevent="createWorkItem">
+  <form
+    @submit.prevent="createWorkItem"
+    @keydown.meta.enter="createWorkItem"
+    @keydown.ctrl.enter="createWorkItem"
+  >
     <work-item-loading v-if="isLoading" />
     <template v-else>
       <gl-alert v-if="error" class="gl-mb-3" variant="danger" @dismiss="error = null">
@@ -567,7 +571,6 @@ export default {
           :is-valid="isTitleValid"
           :title="workItemTitle"
           @updateDraft="updateDraftData('title', $event)"
-          @updateWorkItem="createWorkItem"
         />
         <div data-testid="work-item-overview" class="work-item-overview">
           <section>
