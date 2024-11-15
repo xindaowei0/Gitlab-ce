@@ -309,11 +309,6 @@ msgid_plural "%d groups found"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "%d group has access"
-msgid_plural "%d groups have access"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "%d hour"
 msgid_plural "%d hours"
 msgstr[0] ""
@@ -431,11 +426,6 @@ msgstr[1] ""
 
 msgid "%d project"
 msgid_plural "%d projects"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "%d project has access"
-msgid_plural "%d projects have access"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -717,6 +707,11 @@ msgstr ""
 
 msgid "%{count} group"
 msgid_plural "%{count} groups"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "%{count} group has access"
+msgid_plural "%{count} groups have access"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -2286,9 +2281,6 @@ msgstr ""
 msgid "AI|Create issue description based on a short prompt"
 msgstr ""
 
-msgid "AI|Creating an MR from a public project will publicly expose the vulnerability and offered resolution. To create the MR privately, see %{linkStart} Resolving a vulnerability privately%{linkEnd}."
-msgstr ""
-
 msgid "AI|Description is required"
 msgstr ""
 
@@ -2853,12 +2845,6 @@ msgstr ""
 msgid "AccessTokens|Add a %{type}"
 msgstr ""
 
-msgid "AccessTokens|Are you sure you want to revoke the %{accessTokenType} \"%{tokenName}\"? This action cannot be undone. Any tools that rely on this access token will stop working."
-msgstr ""
-
-msgid "AccessTokens|Are you sure you want to rotate the %{accessTokenType} \"%{tokenName}\"? This action cannot be undone. Any tools that rely on this access token will stop working."
-msgstr ""
-
 msgid "AccessTokens|Are you sure?"
 msgstr ""
 
@@ -2881,9 +2867,6 @@ msgid "AccessTokens|Create %{type}"
 msgstr ""
 
 msgid "AccessTokens|Created"
-msgstr ""
-
-msgid "AccessTokens|Failed to revoke token"
 msgstr ""
 
 msgid "AccessTokens|Feed token"
@@ -2913,19 +2896,10 @@ msgstr ""
 msgid "AccessTokens|Keep this token secret. Anyone who has it can read activity and issue RSS feeds or your calendar feed as if they were you. If that happens, %{linkStart}reset this token%{linkEnd}."
 msgstr ""
 
-msgid "AccessTokens|Not eligible to rotate token with access level higher than the user"
-msgstr ""
-
 msgid "AccessTokens|Personal / project / group access token expiration"
 msgstr ""
 
 msgid "AccessTokens|Personal access tokens"
-msgstr ""
-
-msgid "AccessTokens|Revoke"
-msgstr ""
-
-msgid "AccessTokens|Rotate"
 msgstr ""
 
 msgid "AccessTokens|Scopes set the permission levels granted to the token."
@@ -2944,9 +2918,6 @@ msgid "AccessTokens|The last time a token was used"
 msgstr ""
 
 msgid "AccessTokens|They are the only accepted password when you have Two-Factor Authentication (2FA) enabled."
-msgstr ""
-
-msgid "AccessTokens|Token already revoked"
 msgstr ""
 
 msgid "AccessTokens|Token name"
@@ -7520,6 +7491,9 @@ msgstr ""
 msgid "Are you sure you want to retry this migration?"
 msgstr ""
 
+msgid "Are you sure you want to revoke the %{accessTokenType} \"%{tokenName}\"? This action cannot be undone."
+msgstr ""
+
 msgid "Are you sure you want to revoke this SSH key?"
 msgstr ""
 
@@ -10631,9 +10605,6 @@ msgstr ""
 msgid "CICD|Grant additional access permissions to this project's CI/CD job tokens."
 msgstr ""
 
-msgid "CICD|Group or project"
-msgstr ""
-
 msgid "CICD|Jobs"
 msgstr ""
 
@@ -10650,9 +10621,6 @@ msgid "CICD|No authentication events in the last 30 days."
 msgstr ""
 
 msgid "CICD|Only this project and any groups and projects in the allowlist"
-msgstr ""
-
-msgid "CICD|Paste a group or project path to authorize access into this project."
 msgstr ""
 
 msgid "CICD|Pipelines and jobs cannot be cancelled"
@@ -14223,7 +14191,7 @@ msgstr ""
 msgid "ComplianceFrameworks|Action"
 msgstr ""
 
-msgid "ComplianceFrameworks|Add another control"
+msgid "ComplianceFrameworks|Add a new control"
 msgstr ""
 
 msgid "ComplianceFrameworks|Add framework"
@@ -14382,9 +14350,6 @@ msgstr ""
 msgid "ComplianceFrameworks|Requires Ultimate subscription"
 msgstr ""
 
-msgid "ComplianceFrameworks|Save changes to the framework"
-msgstr ""
-
 msgid "ComplianceFrameworks|Saved changes to compliance framework"
 msgstr ""
 
@@ -14428,9 +14393,6 @@ msgid "ComplianceFrameworks|Unable to save this compliance framework. Please try
 msgstr ""
 
 msgid "ComplianceFrameworks|You are about to permanently delete the compliance framework %{framework} from all projects which currently have it applied, which may remove other functionality. This cannot be undone."
-msgstr ""
-
-msgid "ComplianceFrameworks|You can create a maximum of %{maxControlsNumber} controls"
 msgstr ""
 
 msgid "ComplianceFrameworks|You can only create the compliance framework in top-level group %{linkStart}namespace%{linkEnd}"
@@ -17332,9 +17294,6 @@ msgid "DORA4Metrics|Change failure rate (Quality)"
 msgstr ""
 
 msgid "DORA4Metrics|Change failure rate (percentage)"
-msgstr ""
-
-msgid "DORA4Metrics|Commits"
 msgstr ""
 
 msgid "DORA4Metrics|Contributor count"
@@ -21552,6 +21511,12 @@ msgstr ""
 msgid "Environment scope"
 msgstr ""
 
+msgid "Environment variable %{env_variable_name} is not set."
+msgstr ""
+
+msgid "Environment variable %{env_variable_name} is set to %{url}."
+msgstr ""
+
 msgid "Environment variables on this GitLab instance are configured to be %{help_link_start}protected%{help_link_end} by default."
 msgstr ""
 
@@ -24265,7 +24230,7 @@ msgstr ""
 msgid "Generate site and private keys at"
 msgstr ""
 
-msgid "Generated by %{linkStart}GLQL%{linkEnd}"
+msgid "Generated by GLQL"
 msgstr ""
 
 msgid "Generated files are collapsed by default. To change this behavior, edit the %{tagStart}.gitattributes%{tagEnd} file. %{linkStart}Learn more.%{linkEnd}"
@@ -29894,9 +29859,6 @@ msgid "InviteMembersModal|Inviting a group %{linkStart}adds its members to your 
 msgstr ""
 
 msgid "InviteMembersModal|Inviting a group %{linkStart}adds its members to your project%{linkEnd}, including members who join after the invite. This might put your group over the free %{count} user limit."
-msgstr ""
-
-msgid "InviteMembersModal|Learn how to add seats"
 msgstr ""
 
 msgid "InviteMembersModal|Manage members"
@@ -36791,6 +36753,9 @@ msgstr ""
 msgid "Not confidential"
 msgstr ""
 
+msgid "Not eligible to rotate token with access level higher than the user"
+msgstr ""
+
 msgid "Not enabled"
 msgstr ""
 
@@ -39883,6 +39848,9 @@ msgstr ""
 msgid "Paste a public key here. %{link_start}How do I generate it?%{link_end}"
 msgstr ""
 
+msgid "Paste group or project path. Example: %{codeStart}gitlab-org/gitlab%{codeEnd}."
+msgstr ""
+
 msgid "Paste project path (i.e. gitlab-org/gitlab)"
 msgstr ""
 
@@ -41138,6 +41106,9 @@ msgid "Pipeline|Pipelines"
 msgstr ""
 
 msgid "Pipeline|Raw text search is not currently supported. Please use the available search tokens."
+msgstr ""
+
+msgid "Pipeline|Run again"
 msgstr ""
 
 msgid "Pipeline|Run for branch name or tag"
@@ -45444,9 +45415,6 @@ msgstr ""
 msgid "References should be in the form of path/to/project!merge_request_id"
 msgstr ""
 
-msgid "Refresh"
-msgstr ""
-
 msgid "Refresh the page and try again."
 msgstr ""
 
@@ -49428,6 +49396,12 @@ msgstr ""
 msgid "SecurityConfiguration|Available with Ultimate"
 msgstr ""
 
+msgid "SecurityConfiguration|BAS"
+msgstr ""
+
+msgid "SecurityConfiguration|Breach and Attack Simulation (BAS)"
+msgstr ""
+
 msgid "SecurityConfiguration|Configuration guide"
 msgstr ""
 
@@ -50579,6 +50553,9 @@ msgstr ""
 msgid "SecurityOrchestration|You've reached the maximum limit of %{max} %{type} policies allowed. Policies are disabled when added."
 msgstr ""
 
+msgid "SecurityOrchestration|You've reached the maximum limit of %{max} %{type} policies allowed. To save this policy, set enabled: false."
+msgstr ""
+
 msgid "SecurityOrchestration|a license scanner found license violations"
 msgstr ""
 
@@ -51389,12 +51366,6 @@ msgid "Selected tag is already in use. Choose another option."
 msgstr ""
 
 msgid "Selecting a GitLab user will add a link to the GitLab user in the descriptions of issues and comments (e.g. \"By %{link_open}@johnsmith%{link_close}\"). It will also associate and/or assign these issues and comments with the selected user."
-msgstr ""
-
-msgid "Self hosted AI Gateway URL is not set.To set it, in a rails console run: `Ai::Setting.instance.update!(ai_gateway_url: URL)`"
-msgstr ""
-
-msgid "Self hosted AI Gateway URL is set to %{url}.To change it, in a rails console run: `Ai::Setting.instance.update!(ai_gateway_url: URL)`"
 msgstr ""
 
 msgid "Send"
@@ -57816,9 +57787,6 @@ msgstr ""
 msgid "Todos|The pipeline failed"
 msgstr ""
 
-msgid "Todos|There are no done to-do items yet."
-msgstr ""
-
 msgid "Todos|To Do"
 msgstr ""
 
@@ -57835,9 +57803,6 @@ msgid "Todos|Updated"
 msgstr ""
 
 msgid "Todos|When an issue or merge request is assigned to you, or when you receive a %{strongStart}@mention%{strongEnd} in a comment, this automatically triggers a new item in your To-Do List."
-msgstr ""
-
-msgid "Todos|When to-do items are done, they will appear here."
 msgstr ""
 
 msgid "Todos|Work item"
@@ -60763,6 +60728,9 @@ msgstr[1] ""
 msgid "ValueStreamAnalytics|&lt;1 minute"
 msgstr ""
 
+msgid "ValueStreamAnalytics|Average number of deployments to production per day."
+msgstr ""
+
 msgid "ValueStreamAnalytics|Average number of deployments to production per day. This metric measures how often value is delivered to end users."
 msgstr ""
 
@@ -60784,7 +60752,13 @@ msgstr ""
 msgid "ValueStreamAnalytics|Lifecycle metrics"
 msgstr ""
 
+msgid "ValueStreamAnalytics|Median time an incident was open on a production environment in the given time period."
+msgstr ""
+
 msgid "ValueStreamAnalytics|Median time between merge request created and merge request merged."
+msgstr ""
+
+msgid "ValueStreamAnalytics|Median time between merge request merge and deployment to a production environment for all MRs deployed in the given time period."
 msgstr ""
 
 msgid "ValueStreamAnalytics|Median time from issue created to issue closed."
@@ -64526,9 +64500,6 @@ msgstr ""
 msgid "Your browser doesn't support WebAuthn. Please use a supported browser, e.g. Chrome (67+) or Firefox (60+)."
 msgstr ""
 
-msgid "Your changes can be committed to %{branchName} because a merge request is open."
-msgstr ""
-
 msgid "Your changes can be committed to %{branch_name} because a merge request is open."
 msgstr ""
 
@@ -65624,6 +65595,9 @@ msgstr ""
 msgid "event"
 msgstr ""
 
+msgid "example-branch-name"
+msgstr ""
+
 msgid "example.com"
 msgstr ""
 
@@ -65673,6 +65647,9 @@ msgid "failed to dismiss security finding: %{message}"
 msgstr ""
 
 msgid "failed to revert associated finding(id=%{finding_id}) to detected"
+msgstr ""
+
+msgid "failed to revoke token"
 msgstr ""
 
 msgid "features adopted"
@@ -67040,6 +67017,9 @@ msgid "today"
 msgstr ""
 
 msgid "toggle collapse"
+msgstr ""
+
+msgid "token already revoked"
 msgstr ""
 
 msgid "total must be less than or equal to %{size}"
