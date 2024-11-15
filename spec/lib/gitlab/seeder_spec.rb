@@ -25,7 +25,8 @@ RSpec.describe Gitlab::Seeder do
     let(:database_base_models) do
       {
         main: ActiveRecord::Base,
-        ci: Ci::ApplicationRecord
+        ci: Ci::ApplicationRecord,
+        sec: Gitlab::Database::SecApplicationRecord
       }
     end
 
@@ -36,10 +37,12 @@ RSpec.describe Gitlab::Seeder do
       described_class.quiet do
         expect(ApplicationRecord.logger).to be_nil
         expect(Ci::ApplicationRecord.logger).to be_nil
+        expect(Gitlab::Database::SecApplicationRecord.logger).to be_nil
       end
 
       expect(ApplicationRecord.logger).not_to be_nil
       expect(Ci::ApplicationRecord.logger).not_to be_nil
+      expect(Gitlab::Database::SecApplicationRecord.logger).to be_nil
     end
 
     it 'disables mail deliveries' do
