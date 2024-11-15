@@ -40,7 +40,6 @@ class ApplicationController < BaseActionController
   before_action :add_gon_variables, if: :html_request?
   before_action :configure_permitted_parameters, if: :devise_controller?
   before_action :require_email, unless: :devise_controller?
-  before_action :active_user_check, unless: :devise_controller?
   before_action :set_usage_stats_consent_flag
   before_action :check_impersonation_availability
   before_action :increment_http_router_metrics
@@ -327,14 +326,6 @@ class ApplicationController < BaseActionController
     if current_user.password_expired? && current_user.allow_password_authentication?
       redirect_to new_user_settings_password_path
     end
-  end
-
-  def active_user_check
-    return unless current_user && current_user.deactivated?
-
-    sign_out current_user
-    flash[:alert] = _("Your account has been deactivated by your administrator. Please log back in to reactivate your account.")
-    redirect_to new_user_session_path
   end
 
   def ldap_security_check
