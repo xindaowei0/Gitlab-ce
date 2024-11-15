@@ -6829,8 +6829,8 @@ msgstr ""
 msgid "ApplicationSettings|Approve users who are pending approval?"
 msgstr ""
 
-msgid "ApplicationSettings|By making this change, you will automatically approve %d user who is pending approval."
-msgid_plural "ApplicationSettings|By making this change, you will automatically approve %d users who are pending approval."
+msgid "ApplicationSettings|By making this change, you can automatically approve %d user who is pending approval."
+msgid_plural "ApplicationSettings|By making this change, you can automatically approve %d users who are pending approval."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -6880,6 +6880,9 @@ msgid "ApplicationSettings|Off"
 msgstr ""
 
 msgid "ApplicationSettings|Only users with e-mail addresses that match these domain(s) can sign up. Wildcards allowed. Enter multiple entries on separate lines. Example: domain.com, *.domain.com"
+msgstr ""
+
+msgid "ApplicationSettings|Proceed without auto-approval"
 msgstr ""
 
 msgid "ApplicationSettings|Require admin approval for new sign-ups"
