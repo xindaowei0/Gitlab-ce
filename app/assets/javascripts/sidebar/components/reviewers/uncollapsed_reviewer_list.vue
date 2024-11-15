@@ -11,26 +11,27 @@ const JUST_APPROVED = 'approved';
 const REVIEW_STATE_ICONS = {
   APPROVED: {
     name: 'check-circle',
-    class: 'gl-text-green-500',
+    class: 'gl-fill-icon-success',
     title: s__('MergeRequest|Reviewer approved changes'),
   },
   REQUESTED_CHANGES: {
     name: 'error',
-    class: 'gl-text-red-500',
+    class: 'gl-fill-icon-danger',
     title: s__('MergeRequest|Reviewer requested changes'),
   },
   REVIEWED: {
     name: 'comment-lines',
-    class: 'gl-text-blue-500',
+    class: 'gl-fill-icon-info',
     title: s__('MergeRequest|Reviewer commented'),
   },
   UNREVIEWED: {
     name: 'dash-circle',
+    class: 'gl-fill-icon-default',
     title: s__('MergeRequest|Awaiting review'),
   },
   REVIEW_STARTED: {
     name: 'comment-dots',
-    class: 'gl-text-subtle',
+    class: 'gl-fill-icon-default',
     title: s__('MergeRequest|Reviewer started review'),
   },
 };
@@ -205,13 +206,13 @@ export default {
       <span
         v-gl-tooltip.top.viewport
         :title="reviewStateIcon(user).title"
-        :class="reviewStateIcon(user).class"
         class="gl-float-right gl-my-2 gl-ml-auto gl-shrink-0"
         data-testid="reviewer-state-icon-parent"
       >
         <gl-icon
           :size="reviewStateIcon(user).size || 16"
           :name="reviewStateIcon(user).name"
+          :class="reviewStateIcon(user).class"
           :aria-label="reviewStateIcon(user).title"
           data-testid="reviewer-state-icon"
         />
