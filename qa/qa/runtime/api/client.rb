@@ -18,7 +18,7 @@ module QA
           @personal_access_token = if personal_access_token
                                      personal_access_token
                                    elsif user.nil?
-                                     Env.personal_access_token || Env.admin_personal_access_token
+                                     Env.personal_access_token || Env.admin_personal_access_token || UserStore.admin_api_client.personal_access_token
                                    end
 
           return unless user.nil? && @personal_access_token.nil?
