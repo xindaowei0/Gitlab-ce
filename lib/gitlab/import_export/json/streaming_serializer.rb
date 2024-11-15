@@ -78,7 +78,10 @@ module Gitlab
         def serialize_many_relations(key, records, options)
           log_relation_export(key, records.size)
 
-          key_preloads = preloads&.dig(key)
+          # temporarily skip preloading associations for epics as that that results in not preloading
+          # epic work item associations
+          # this should be removed once we change epics import to epic work items import.
+          key_preloads = preloads&.dig(key) unless [:epic, :epics].include?(key)
 
           batch(records, key) do |batch|
             next if batch.empty?
