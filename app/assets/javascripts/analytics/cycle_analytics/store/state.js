@@ -10,6 +10,7 @@ export default () => ({
   namespace: {
     name: null,
     fullPath: null,
+    isProjectNamespace: null,
   },
   createdAfter: null,
   createdBefore: null,

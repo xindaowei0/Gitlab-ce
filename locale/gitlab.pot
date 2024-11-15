@@ -17302,6 +17302,9 @@ msgstr ""
 msgid "DORA4Metrics|Change failure rate (percentage)"
 msgstr ""
 
+msgid "DORA4Metrics|Commits"
+msgstr ""
+
 msgid "DORA4Metrics|Contributor count"
 msgstr ""
 
@@ -60731,9 +60734,6 @@ msgstr[1] ""
 msgid "ValueStreamAnalytics|&lt;1 minute"
 msgstr ""
 
-msgid "ValueStreamAnalytics|Average number of deployments to production per day."
-msgstr ""
-
 msgid "ValueStreamAnalytics|Average number of deployments to production per day. This metric measures how often value is delivered to end users."
 msgstr ""
 
@@ -60755,13 +60755,7 @@ msgstr ""
 msgid "ValueStreamAnalytics|Lifecycle metrics"
 msgstr ""
 
-msgid "ValueStreamAnalytics|Median time an incident was open on a production environment in the given time period."
-msgstr ""
-
 msgid "ValueStreamAnalytics|Median time between merge request created and merge request merged."
-msgstr ""
-
-msgid "ValueStreamAnalytics|Median time between merge request merge and deployment to a production environment for all MRs deployed in the given time period."
 msgstr ""
 
 msgid "ValueStreamAnalytics|Median time from issue created to issue closed."
@@ -60816,9 +60810,6 @@ msgid "ValueStreamAnalytics|The time it takes an organization to recover from a 
 msgstr ""
 
 msgid "ValueStreamAnalytics|The time to successfully deliver a commit into production. This metric reflects the efficiency of CI/CD pipelines."
-msgstr ""
-
-msgid "ValueStreamAnalytics|There was an error while fetching value stream analytics %{requestTypeName} data."
 msgstr ""
 
 msgid "ValueStreamAnalytics|Total number of deploys to production."

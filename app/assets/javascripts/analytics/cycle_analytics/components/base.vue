@@ -4,7 +4,7 @@ import { GlLoadingIcon } from '@gitlab/ui';
 import { mapActions, mapState, mapGetters } from 'vuex';
 import { getCookie, setCookie } from '~/lib/utils/common_utils';
 import ValueStreamMetrics from '~/analytics/shared/components/value_stream_metrics.vue';
-import { VSA_METRICS_GROUPS } from '~/analytics/shared/constants';
+import { VSA_METRICS_GROUPS, FLOW_METRICS_QUERY_TYPE } from '~/analytics/shared/constants';
 import { toYmd, generateValueStreamsDashboardLink } from '~/analytics/shared/utils';
 import PathNavigation from '~/analytics/cycle_analytics/components/path_navigation.vue';
 import StageTable from '~/analytics/cycle_analytics/components/stage_table.vue';
@@ -60,7 +60,7 @@ export default {
       'namespace',
       'predefinedDateRange',
     ]),
-    ...mapGetters(['pathNavigationData', 'filterParams']),
+    ...mapGetters(['pathNavigationData', 'filterParams', 'isProjectNamespace']),
     isLoaded() {
       return !this.isLoading && !this.isLoadingStage;
     },
@@ -103,6 +103,9 @@ export default {
     },
     hasCycleAnalyticsForGroups() {
       return this.features?.cycleAnalyticsForGroups;
+    },
+    hasCycleAnalyticsForProjects() {
+      return this.features?.cycleAnalyticsForProjects;
     },
     metricsRequests() {
       return this.hasCycleAnalyticsForGroups ? METRICS_REQUESTS : SUMMARY_METRICS_REQUEST;
@@ -162,6 +165,7 @@ export default {
     recentActivity: __('Recent Project Activity'),
   },
   VSA_METRICS_GROUPS,
+  FLOW_METRICS_QUERY_TYPE,
 };
 </script>
 <template>
@@ -194,6 +198,9 @@ export default {
       :requests="metricsRequests"
       :group-by="$options.VSA_METRICS_GROUPS"
       :dashboards-path="dashboardsPath"
+      :query-type="$options.FLOW_METRICS_QUERY_TYPE"
+      :is-project-namespace="isProjectNamespace"
+      :has-cycle-analytics-for-projects="hasCycleAnalyticsForProjects"
     />
     <gl-loading-icon v-if="isLoading" size="lg" />
     <stage-table

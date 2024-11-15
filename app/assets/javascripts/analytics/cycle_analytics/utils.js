@@ -78,6 +78,7 @@ export const buildCycleAnalyticsInitialData = ({
   createdBefore,
   namespaceName,
   namespaceFullPath,
+  namespaceType,
 } = {}) => {
   return {
     projectId: parseInt(projectId, 10),
@@ -85,6 +86,7 @@ export const buildCycleAnalyticsInitialData = ({
     namespace: {
       name: namespaceName,
       fullPath: namespaceFullPath,
+      type: namespaceType,
     },
     createdAfter: newDate(createdAfter),
     createdBefore: newDate(createdBefore),
