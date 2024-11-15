@@ -133,6 +133,10 @@ module QA
           element 'title-content', required: true
         end
 
+        view 'app/views/projects/merge_requests/_mr_box.html.haml' do
+          element 'author-link'
+        end
+
         view 'app/views/projects/merge_requests/_page.html.haml' do
           element 'notes-tab', required: true
           element 'commits-tab', required: true
@@ -284,6 +288,12 @@ module QA
 
         def has_title?(title)
           has_element?('title-content', text: title)
+        end
+
+        def has_author?(author_username)
+          within_element('author-link') do
+            has_text?(author_username)
+          end
         end
 
         def has_description?(description)
