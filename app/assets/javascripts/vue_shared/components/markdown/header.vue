@@ -228,6 +228,53 @@ export default {
         });
       }
     },
+    highlightMatchingText(text) {
+      const textArea = this.$el.closest('.md-area')?.querySelector('textarea');
+
+      if (textArea) {
+        if (!this.cloneDiv) {
+          this.cloneDiv = document.createElement('div');
+          this.cloneDiv.textContent = textArea.value;
+
+          const styles = window.getComputedStyle(textArea);
+          const propertiesToCopy = [
+            'width',
+            'height',
+            'padding',
+            'border',
+            'font-family',
+            'font-size',
+            'line-height',
+            'background-color',
+            'color',
+            'overflow',
+            'white-space',
+            'word-wrap',
+            'resize',
+          ];
+
+          propertiesToCopy.forEach((prop) => {
+            this.cloneDiv.style[prop] = styles.getPropertyValue(prop);
+          });
+
+          // Additional required styles for div
+          this.cloneDiv.style.whiteSpace = 'pre-wrap';
+          this.cloneDiv.style.overflowY = 'auto';
+          this.cloneDiv.style.position = 'absolute';
+          this.cloneDiv.style.marginTop = '0px';
+          this.cloneDiv.style.marginBottom = '0px';
+          this.cloneDiv.style.marginLeft = '3px';
+          this.cloneDiv.style.marginRight = '3px';
+
+          textArea.parentElement.insertBefore(this.cloneDiv, textArea);
+        }
+
+        this.cloneDiv.innerHTML = this.cloneDiv.innerHTML.replace(
+          'Lorem ipsum',
+          `<div style="background-color: red; display: inline-block">Lorem ipsum</div>`,
+        );
+      }
+    },
     replaceTextarea(text) {
       const { description, descriptionForSha } = this.$options.i18n;
       const headSha = document.getElementById('merge_request_diff_head_sha').value;
@@ -263,13 +310,13 @@ export default {
       this.shouldShowFindAndReplaceBar = true;
     },
     handleKeyDown(e) {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        return;
-      }
-
       if (e.key === 'Escape') {
         this.shouldShowFindAndReplaceBar = false;
+      }
+    },
+    handleKeyUp(e) {
+      if (e.key !== 'Escape') {
+        this.highlightMatchingText('test');
       }
     },
   },
@@ -596,6 +643,7 @@ export default {
         autofocus
         data-testid="find-btn"
         @keydown="handleKeyDown"
+        @keyup="handleKeyUp"
       />
     </div>
   </div>
