@@ -14,6 +14,7 @@ module Gitlab
 
           def build!
             @sequence.each do |step_class|
+              puts "AT STEP CLAS: #{step_class}"
               step_start = current_monotonic_time
               step = step_class.new(@pipeline, @command)
 

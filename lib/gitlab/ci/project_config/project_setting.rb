@@ -49,8 +49,15 @@ module Gitlab
 
         def file_in_repository?
           return unless project
+
+          if project.github_integration
+            return project.repository.blob_at_branch(ref, ci_config_path).present? ||
+                project.repository.blob_at_branch(project.repository.root_ref, ci_config_path).present?
+          end
+
           return unless sha
 
+          # WTF TO DO HERE - WE DONT HAVE A SHA FOR THIS SHIT NOR A REPOSITORY
           project.repository.blob_at(sha, ci_config_path).present?
         rescue GRPC::NotFound, GRPC::Internal
           nil
