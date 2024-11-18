@@ -427,10 +427,10 @@ module Integrations
         # Example: "asana" => "Integrations::Asana"
         def self.integration_name_to_type(name)
           name = name.to_s
-          if available_integration_names(include_disabled: true).exclude?(name)
-            Gitlab::ErrorTracking.track_and_raise_for_dev_exception(UnknownType.new(name.inspect))
-          else
+          if all_integration_names.include?(name)
             "Integrations::#{name.camelize}"
+          else
+            Gitlab::ErrorTracking.track_and_raise_for_dev_exception(UnknownType.new(name.inspect))
           end
         end
 
@@ -467,6 +467,15 @@ module Integrations
 
         def inheritable?
           instance_level? || group_level?
+        end
+
+        # Returns the names of all integrations, including:
+        #
+        # - All project, group and instance-level only integrations
+        # - Integrations that are not available on the instance
+        # - Development-only integrations
+        def self.all_integration_names
+          available_integration_names(include_disabled: true)
         end
 
         def self.instance_exists_for?(type)
