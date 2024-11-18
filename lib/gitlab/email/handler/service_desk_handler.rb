@@ -65,7 +65,7 @@ module Gitlab
           strong_memoize(:project) do
             project_record = super
             project_record ||= project_from_key if service_desk_key
-            project_record&.service_desk_enabled? ? project_record : nil
+            project_record && ServiceDesk::ProjectSettings.new(project_record).enabled? ? project_record : nil
           end
         end
 
@@ -244,18 +244,14 @@ module Gitlab
           ::IssueEmailParticipants::CreateService.new(
             target: @issue,
             current_user: Users::Internal.support_bot,
-            emails: cc_addresses.excluding(service_desk_addresses)
+            emails: cc_addresses.excluding(service_desk.addresses)
           ).execute
         end
 
-        def service_desk_addresses
-          [
-            project.service_desk_incoming_address,
-            project.service_desk_alias_address,
-            project.service_desk_custom_address
-          ].compact
+        def service_desk
+          ServiceDesk::ProjectSettings.new(project)
         end
-        strong_memoize_attr :service_desk_addresses
+        strong_memoize_attr :service_desk
 
         def ticket_confidential?
           return true if service_desk_setting.nil?

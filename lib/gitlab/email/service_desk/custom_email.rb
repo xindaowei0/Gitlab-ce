@@ -47,7 +47,7 @@ module Gitlab
             settings = ServiceDeskSetting.find_by_custom_email(potential_custom_email)
             return unless settings.present?
 
-            settings.project.default_service_desk_subaddress_part
+            ServiceDesk::ProjectSettings.new(settings.project).default_subaddress_part
           end
 
           private
@@ -57,6 +57,10 @@ module Gitlab
             return unless EMAIL_REGEXP_WITH_ANCHORS.match?(potential_custom_email)
 
             ServiceDeskSetting.find_by_custom_email(potential_custom_email)
+          end
+
+          def service_desk
+            @service_desk ||= ServiceDesk::ProjectSettings.new(settings)
           end
         end
       end

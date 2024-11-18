@@ -119,7 +119,8 @@ module Sidebars
         end
 
         def service_desk_menu_item
-          return ::Sidebars::NilMenuItem.new(item_id: :service_desk) unless context.project.service_desk_enabled?
+          service_desk = ServiceDesk::ProjectSettings.new(context.project)
+          return ::Sidebars::NilMenuItem.new(item_id: :service_desk) unless service_desk.enabled?
 
           ::Sidebars::MenuItem.new(
             title: _('Service Desk'),

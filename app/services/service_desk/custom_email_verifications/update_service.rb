@@ -63,7 +63,12 @@ module ServiceDesk
         # so all reply by email features work as expected.
         # Using the Service Desk alias address generated from `service_desk_email`
         # doesn't allow to ingest email replies, so we'd always add a new issue.
-        addresses_from_headers.include?(project.service_desk_alias_address)
+        addresses_from_headers.include?(service_desk.alias_address)
+      end
+
+      # REFACTOR: since we are in ServiceDesk domain we should not need to circle back to `Project` object.
+      def service_desk
+        @service_desk ||= ServiceDesk::ProjectSettings.new(project)
       end
 
       def incorrect_from?
