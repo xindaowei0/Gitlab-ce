@@ -2,7 +2,7 @@
 import FILTERED_SVG_URL from '@gitlab/svgs/dist/illustrations/empty-state/empty-search-md.svg?url';
 
 import {
-  GlAvatarLabeled,
+  GlAvatar,
   GlButton,
   GlEmptyState,
   GlKeysetPagination,
@@ -22,7 +22,7 @@ export default {
   components: {
     PageHeading,
     CrudComponent,
-    GlAvatarLabeled,
+    GlAvatar,
     GlButton,
     GlEmptyState,
     GlKeysetPagination,
@@ -155,13 +155,19 @@ export default {
         :class="{ 'gl-mt-5': index !== 0 }"
       >
         <template #description>
-          <gl-avatar-labeled
-            shape="rect"
-            :size="48"
-            :src="achievement.avatarUrl || gitlabLogoPath"
-            :label="achievement.name"
-            :sub-label="achievement.description"
-          />
+          <div class="gl-flex gl-gap-5">
+            <gl-avatar
+              :src="achievement.avatarUrl || gitlabLogoPath"
+              :label="achievement.name"
+              :size="48"
+              shape="rect"
+              class="gl-outline-none"
+            />
+            <div class="gl-grow">
+              <div class="gl-font-bold gl-leading-20 gl-text-default gl-text-base gl-mb-2">{{ achievement.name }}</div>
+              <div class="gl-text-default gl-text-base">{{ achievement.description }}</div>
+            </div>
+          </div>
         </template>
 
         <user-avatar-list
