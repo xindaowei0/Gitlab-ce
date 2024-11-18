@@ -38,6 +38,9 @@ describe('PipelineStage', () => {
         ...defaultProps,
         ...props,
       },
+      provide: {
+        handleJobActionExecuted: jest.fn(),
+      },
       apolloProvider: mockApollo,
     });
 

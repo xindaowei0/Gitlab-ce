@@ -45,6 +45,9 @@ describe('JobActionButton', () => {
         ...props,
       },
       apolloProvider: mockApollo,
+      provide: {
+        handleJobActionExecuted: jest.fn(),
+      },
     });
 
     return waitForPromises();
@@ -118,6 +121,7 @@ describe('JobActionButton', () => {
           await clickActionButton();
 
           expect(handler).toHaveBeenCalledWith({ id: defaultProps.jobId });
+          expect(wrapper.vm.handleJobActionExecuted).toHaveBeenCalled();
         });
 
         it('displays the appropriate error message if mutation is not successful', async () => {

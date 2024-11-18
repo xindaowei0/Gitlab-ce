@@ -52,6 +52,7 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
+  inject: ['handleJobActionExecuted'],
   props: {
     jobId: {
       type: String,
@@ -107,6 +108,7 @@ export default {
         reportToSentry(this.$options.name, error);
       } finally {
         this.isLoading = false;
+        this.handleJobActionExecuted();
       }
     },
   },
