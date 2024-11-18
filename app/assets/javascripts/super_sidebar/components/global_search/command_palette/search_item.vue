@@ -46,7 +46,7 @@ export default {
     />
     <gl-icon v-if="item.icon" class="gl-mr-3 gl-shrink-0" :name="item.icon" />
     <span class="gl-flex gl-flex-col">
-      <span v-safe-html="highlightedName" class="gl-text-gray-900"></span>
+      <span v-safe-html="highlightedName" class="gl-text-default"></span>
       <span
         v-if="item.namespace"
         v-safe-html="item.namespace"

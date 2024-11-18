@@ -106,10 +106,10 @@ export default {
 <template>
   <div class="container-fluid gl-my-1 gl-grid-rows-auto">
     <div class="row gl-my-3 gl-flex gl-items-center" data-testid="widget-row">
-      <div class="align-items-center col-4 gl-flex gl-text-gray-900">
+      <div class="align-items-center col-4 gl-flex gl-text-default">
         <ci-icon :status="job.detailedStatus" />
         <gl-link
-          class="gl-ml-2 !gl-text-gray-900 !gl-no-underline"
+          class="gl-ml-2 !gl-text-default !gl-no-underline"
           :href="detailsPath"
           data-testid="job-name-link"
           >{{ job.name }}</gl-link

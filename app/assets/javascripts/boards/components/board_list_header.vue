@@ -424,7 +424,7 @@ export default {
         v-if="isSwimlanesHeader && list.collapsed"
         ref="collapsedInfo"
         aria-hidden="true"
-        class="board-header-collapsed-info-icon gl-cursor-pointer gl-text-secondary hover:gl-text-gray-900"
+        class="board-header-collapsed-info-icon gl-cursor-pointer gl-text-subtle hover:gl-text-default"
       >
         <gl-icon name="information" />
       </span>

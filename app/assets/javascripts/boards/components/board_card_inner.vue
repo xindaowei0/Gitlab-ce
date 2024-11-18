@@ -269,7 +269,7 @@ export default {
             'js-no-trigger': !workItemDrawerEnabled,
             'js-no-trigger-title': workItemDrawerEnabled,
           }"
-          class="gl-text-primary hover:gl-text-gray-900"
+          class="gl-text-default hover:gl-text-strong"
           data-testid="board-card-title-link"
           @mousemove.stop
           >{{ item.title }}</a
@@ -373,7 +373,7 @@ export default {
           v-if="shouldRenderCounter"
           v-gl-tooltip
           :title="assigneeCounterTooltip"
-          class="avatar-counter -gl-ml-3 gl-cursor-help gl-border-0 gl-bg-gray-100 gl-font-bold gl-leading-24 gl-text-gray-900"
+          class="avatar-counter -gl-ml-3 gl-cursor-help gl-border-0 gl-bg-gray-100 gl-font-bold gl-leading-24 gl-text-default"
           data-placement="bottom"
           >{{ assigneeCounterLabel }}</span
         >

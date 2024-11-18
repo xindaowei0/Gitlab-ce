@@ -192,7 +192,7 @@ export default {
             <span class="gl-flex gl-min-w-0 gl-grow gl-flex-col">
               <span
                 v-safe-html="highlightedName(item.text)"
-                class="gl-truncate gl-text-gray-900"
+                class="gl-truncate gl-text-default"
                 data-testid="autocomplete-item-name"
               ></span>
               <span

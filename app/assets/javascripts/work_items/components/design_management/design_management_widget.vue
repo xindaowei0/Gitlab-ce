@@ -232,7 +232,7 @@ export default {
       <gl-button
         v-if="isLatestVersion"
         category="tertiary"
-        class="!gl-text-gray-900"
+        class="!gl-text-default"
         size="small"
         variant="link"
         :disabled="!hasDesigns"
