@@ -62,7 +62,7 @@
           = render 'stat_anchor_list', anchors: statistics_buttons, project_buttons: true
 
   -# Compliance frameworks
-  = render_if_exists 'compliance_management/compliance_framework/compliance_frameworks_info', project: @project
+  #js-compliance-info{ data: { full_path: @project.full_path } }
 
   -# Project created
   .project-page-sidebar-block.gl-py-4
