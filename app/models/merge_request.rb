@@ -491,6 +491,13 @@ class MergeRequest < ApplicationRecord
     .merge(ResourceStateEvent.merged_with_no_event_source)
   }
 
+  scope :open_merge_requests_for_path, ->(path, target_branch) do
+    by_target_branch(target_branch)
+      .with_state(:opened)
+      .joins(latest_merge_request_diff: :merge_request_diff_files)
+      .where(merge_request_diff_files: { old_path: path })
+  end
+
   def self.total_time_to_merge
     join_metrics
       .where(

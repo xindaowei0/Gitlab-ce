@@ -148,6 +148,9 @@ module Types
       field :project_blob_path_root, GraphQL::Types::String, null: true,
         description: 'Web path for the root of the blob.'
 
+      field :related_open_merge_requests, [Types::MergeRequestType], null: true,
+        description: 'Open merge requests for the blob.', resolver: Resolvers::RelatedOpenMergeRequestResolver
+
       def raw_text_blob
         object.data unless object.binary?
       end
