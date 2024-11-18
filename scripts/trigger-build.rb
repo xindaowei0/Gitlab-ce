@@ -345,6 +345,60 @@ module Trigger
     end
   end
 
+  # Available in parallel with Docs class
+  class DocsHugo < Base
+    def self.access_token
+      # Default to "DOCS_PROJECT_API_TOKEN" at https://gitlab.com/gitlab-org/technical-writing-group/gitlab-docs-hugo/-/settings/access_tokens
+      ENV['DOCS_PROJECT_API_TOKEN'] || super
+    end
+
+    SUCCESS_MESSAGE = <<~MSG
+    => Preview your changes by using the following URL:
+
+    %<app_url>s
+    MSG
+
+    def deploy!
+      invoke!.wait!
+      display_success_message
+    end
+
+    #
+    # Remove a remote branch in gitlab-docs-hugo.
+    #
+    def cleanup!
+      environment = com_gitlab_client.environments(downstream_project_path, name: downstream_environment).first
+      return unless environment
+
+      environment = com_gitlab_client.stop_environment(downstream_project_path, environment.id)
+      if environment.state == 'stopped'
+        puts "=> Downstream environment '#{downstream_environment}' stopped."
+      else
+        puts "=> Downstream environment '#{downstream_environment}' failed to stop."
+      end
+    end
+
+    private
+
+    def downstream_environment
+      "review/mr-${CI_MERGE_REQUEST_IID}"
+    end
+
+    def downstream_project_path
+      ENV.fetch('DOCS_PROJECT_PATH', 'gitlab-org/technical-writing-group/gitlab-docs-hugo')
+    end
+
+    # app_url is the URL of the `gitlab-docs-hugo` Review App URL defined in
+    # https://gitlab.com/gitlab-org/technical-writing-group/gitlab-docs-hugo/-/blob/98a565ebc98f15973805d125ea5be2f3b392375b/.gitlab/ci/deploy.gitlab-ci.yml#L16
+    def app_url
+      "https://new.docs.gitlab.com/review-mr-${CI_MERGE_REQUEST_IID}/"
+    end
+
+    def display_success_message
+      puts format(SUCCESS_MESSAGE, app_url: app_url)
+    end
+  end
+
   class DatabaseTesting < Base
     IDENTIFIABLE_NOTE_TAG = 'gitlab-org/database-team/gitlab-com-database-testing:identifiable-note'
 
@@ -471,6 +525,18 @@ if $PROGRAM_NAME == __FILE__
   case ARGV[0]
   when 'gitlab-com-database-testing'
     Trigger::DatabaseTesting.new.invoke!
+  when 'docs-hugo'
+    docs_hugo_trigger = Trigger::DocsHugo.new
+
+    case ARGV[1]
+    when 'deploy'
+      docs_hugo_trigger.deploy!
+    when 'cleanup'
+      docs_hugo_trigger.cleanup!
+    else
+      puts 'usage: trigger-build docs-hugo <deploy|cleanup>'
+      exit 1
+    end
   when 'docs'
     docs_trigger = Trigger::Docs.new
 
