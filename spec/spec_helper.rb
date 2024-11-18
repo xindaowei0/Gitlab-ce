@@ -7,6 +7,8 @@ if $LOADED_FEATURES.include?(File.expand_path('fast_spec_helper.rb', __dir__))
   abort 'Aborting...'
 end
 
+SIGNING_KEY = OpenSSL::PKey::RSA.new(1024)
+
 require './spec/deprecation_warnings'
 
 require './spec/deprecation_toolkit_env'
@@ -401,11 +403,23 @@ RSpec.configure do |config|
     # Make sure specs test by default admin mode setting on, unless forced to the opposite
     stub_application_setting(admin_mode: true) unless example.metadata[:do_not_mock_admin_mode_setting]
 
+    # Ensure fresh CI Job Token JWT's are generated and can be decoded with the same key
+    stub_application_setting(ci_job_token_signing_key: SIGNING_KEY)
+
     allow(Gitlab::CurrentSettings).to receive(:current_application_settings?).and_return(false)
 
     # Ensure that Snowplow is enabled by default unless forced to the opposite
     stub_snowplow unless example.metadata[:do_not_stub_snowplow_by_default]
   end
+
+  # config.before(:example, :ci_job_jwt) do |example|
+  #   # Ensure fresh CI Job Token JWT's are generated and can be decoded with the same key
+  #   job_to_clear_memoized_jwt = example.metadata[:ci_job_jwt]
+  #   public_send(job_to_clear_memoized_jwt).clear_memoization(:jwt) if job_to_clear_memoized_jwt.is_a?(Symbol)
+  #   ::Ci::JobToken::Jwt::Encode.clear_memoization(:key)
+  #   ::Ci::JobToken::Jwt::Decode.clear_memoization(:key)
+  #   stub_application_setting(ci_job_token_signing_key: OpenSSL::PKey::RSA.new(1024))
+  # end
 
   config.around(:example, :quarantine) do |example|
     # Skip tests in quarantine unless we explicitly focus on them or not in CI

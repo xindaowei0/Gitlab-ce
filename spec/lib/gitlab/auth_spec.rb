@@ -318,7 +318,7 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
       end
     end
 
-    context 'build token' do
+    context 'build token', ci_job_jwt: :build do
       subject { gl_auth.find_for_git_client(username, build.token, project: project, request: request) }
 
       let(:username) { 'gitlab-ci-token' }
@@ -1046,17 +1046,38 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
     context 'for running build' do
       let!(:build) { create(:ci_build, :running, user: user) }
 
-      it 'executes query using primary database' do
-        expect(Ci::Build).to receive(:find_by_token).with(build.token).and_wrap_original do |m, *args|
-          expect(::Gitlab::Database::LoadBalancing::SessionMap.current(Ci::Build.load_balancer).use_primary?)
-            .to eq(true)
-          m.call(*args)
+      it 'executes query using primary database', ci_job_jwt: :build do
+        expect_next_instance_of(::Ci::JobToken::Jwt::Decode, build.token) do |decoded_token|
+          expect(decoded_token).to receive(:job).and_wrap_original do |m, *args|
+            expect(::Gitlab::Database::LoadBalancing::SessionMap.current(Ci::Build.load_balancer).use_primary?)
+              .to eq(true)
+            m.call(*args)
+          end
         end
 
         expect(subject).to be_a(Gitlab::Auth::Result)
         expect(subject.actor).to eq(user)
         expect(subject.project).to eq(build.project)
         expect(subject.type).to eq(:build)
+      end
+
+      context 'with a database token' do
+        before do
+          stub_feature_flags(jwt_ci_job_token: false)
+        end
+
+        it 'executes query using primary database' do
+          expect(Ci::Build).to receive(:find_by_token).with(build.token).and_wrap_original do |m, *args|
+            expect(::Gitlab::Database::LoadBalancing::SessionMap.current(Ci::Build.load_balancer).use_primary?)
+              .to eq(true)
+            m.call(*args)
+          end
+
+          expect(subject).to be_a(Gitlab::Auth::Result)
+          expect(subject.actor).to eq(user)
+          expect(subject.project).to eq(build.project)
+          expect(subject.type).to eq(:build)
+        end
       end
     end
   end

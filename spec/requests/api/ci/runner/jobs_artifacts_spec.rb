@@ -37,7 +37,7 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
       )
     end
 
-    describe 'artifacts' do
+    describe 'artifacts', ci_job_jwt: :job do
       let(:job) { create(:ci_build, :pending, user: user, project: project, pipeline: pipeline, runner_id: runner.id) }
       let(:jwt) { JWT.encode({ 'iss' => 'gitlab-workhorse' }, Gitlab::Workhorse.secret, 'HS256') }
       let(:headers) { { 'GitLab-Workhorse' => '1.0', Gitlab::Workhorse::INTERNAL_API_REQUEST_HEADER => jwt } }
@@ -1099,12 +1099,8 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
         end
 
         context 'when job does not exist anymore' do
-          before do
-            allow(job).to receive(:id).and_return(non_existing_record_id)
-          end
-
           it 'responds with 403 Forbidden' do
-            get api("/jobs/#{job.id}/artifacts"), params: { token: token }, headers: headers
+            get api("/jobs/#{non_existing_record_id}/artifacts"), params: { token: token }, headers: headers
 
             expect(response).to have_gitlab_http_status(:forbidden)
           end

@@ -95,7 +95,7 @@ RSpec.describe JwtController, feature_category: :system_access do
         end
       end
 
-      context 'using CI token' do
+      context 'using CI token', ci_job_jwt: :build do
         let(:user) { create(:user) }
         let(:build) { create(:ci_build, :running, user: user) }
         let(:project) { build.project }
@@ -396,10 +396,11 @@ RSpec.describe JwtController, feature_category: :system_access do
       it_behaves_like 'with valid credentials'
     end
 
-    context 'with job token' do
+    context 'with job token', ci_job_jwt: :job do
       let_it_be_with_reload(:job) { create(:ci_build, user: user, status: :running, project: project) }
       let_it_be(:credential_user) { 'gitlab-ci-token' }
-      let_it_be(:credential_password) { job.token }
+
+      let(:credential_password) { job.token }
 
       it_behaves_like 'with valid credentials'
     end

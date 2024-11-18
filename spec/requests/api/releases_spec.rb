@@ -10,6 +10,7 @@ RSpec.describe API::Releases, :aggregate_failures, feature_category: :release_or
   let(:guest) { create(:user) }
   let(:non_project_member) { create(:user) }
   let(:commit) { create(:commit, project: project) }
+  let(:job) { create(:ci_build, :running, project: project, user: maintainer) }
 
   before do
     project.add_maintainer(maintainer)
@@ -34,9 +35,7 @@ RSpec.describe API::Releases, :aggregate_failures, feature_category: :release_or
         expect(response).to have_gitlab_http_status(:ok)
       end
 
-      it 'returns 200 HTTP status when using JOB-TOKEN auth' do
-        job = create(:ci_build, :running, project: project, user: maintainer)
-
+      it 'returns 200 HTTP status when using JOB-TOKEN auth', ci_job_jwt: :job do
         get api("/projects/#{project.id}/releases"), params: { job_token: job.token }
 
         expect(response).to have_gitlab_http_status(:ok)
@@ -325,9 +324,7 @@ RSpec.describe API::Releases, :aggregate_failures, feature_category: :release_or
         expect(response).to have_gitlab_http_status(:ok)
       end
 
-      it 'returns 200 HTTP status when using JOB-TOKEN auth' do
-        job = create(:ci_build, :running, project: project, user: maintainer)
-
+      it 'returns 200 HTTP status when using JOB-TOKEN auth', ci_job_jwt: :job do
         get api("/projects/#{project.id}/releases/v0.1"), params: { job_token: job.token }
 
         expect(response).to have_gitlab_http_status(:ok)
@@ -587,9 +584,7 @@ RSpec.describe API::Releases, :aggregate_failures, feature_category: :release_or
             expect(response).to redirect_to("#{url}#{filepath}")
           end
 
-          it 'redirects to the file download URL when using JOB-TOKEN auth' do
-            job = create(:ci_build, :running, project: project, user: maintainer)
-
+          it 'redirects to the file download URL when using JOB-TOKEN auth', ci_job_jwt: :job do
             get api("/projects/#{project.id}/releases/v0.1/downloads#{filepath}"), params: { job_token: job.token }
 
             expect(response).to redirect_to("#{url}#{filepath}")
@@ -677,9 +672,7 @@ RSpec.describe API::Releases, :aggregate_failures, feature_category: :release_or
         expect(response).to have_gitlab_http_status(:not_found)
       end
 
-      it 'returns not found when using JOB-TOKEN auth' do
-        job = create(:ci_build, :running, project: project, user: maintainer)
-
+      it 'returns not found when using JOB-TOKEN auth', ci_job_jwt: :job do
         get api("/projects/#{project.id}/releases/permalink/latest"), params: { job_token: job.token }
 
         expect(response).to have_gitlab_http_status(:not_found)
@@ -718,9 +711,7 @@ RSpec.describe API::Releases, :aggregate_failures, feature_category: :release_or
         expect(uri.path).to eq("/api/v4/projects/#{project.id}/releases/#{release_b.tag}")
       end
 
-      it 'redirects to the latest release tag when using JOB-TOKEN auth' do
-        job = create(:ci_build, :running, project: project, user: maintainer)
-
+      it 'redirects to the latest release tag when using JOB-TOKEN auth', ci_job_jwt: :job do
         get api("/projects/#{project.id}/releases/permalink/latest"), params: { job_token: job.token }
 
         uri = URI(response.header["Location"])
@@ -1060,7 +1051,7 @@ RSpec.describe API::Releases, :aggregate_failures, feature_category: :release_or
       end
     end
 
-    context 'when using JOB-TOKEN auth' do
+    context 'when using JOB-TOKEN auth', ci_job_jwt: :job do
       let(:job) { create(:ci_build, user: maintainer) }
       let(:params) do
         {
@@ -1610,9 +1601,7 @@ RSpec.describe API::Releases, :aggregate_failures, feature_category: :release_or
       expect(response).to have_gitlab_http_status(:ok)
     end
 
-    it 'accepts the request when using JOB-TOKEN auth' do
-      job = create(:ci_build, :running, project: project, user: maintainer)
-
+    it 'accepts the request when using JOB-TOKEN auth', ci_job_jwt: :job do
       delete api("/projects/#{project.id}/releases/v0.1"), params: { job_token: job.token }
 
       expect(response).to have_gitlab_http_status(:ok)
