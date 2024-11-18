@@ -36,11 +36,9 @@ ee/spec/frontend/boards/components/board_new_issue_spec.js
 ee/spec/frontend/boards/components/epic_board_content_sidebar_spec.js
 ee/spec/frontend/boards/components/epics_swimlanes_spec.js
 ee/spec/frontend/ci/pipeline_details/header/pipeline_header_spec.js
-ee/spec/frontend/ci/runner/admin_runners_dashboard/admin_runners_wait_times_spec.js
 ee/spec/frontend/ci/runner/components/runner_details_spec.js
 ee/spec/frontend/ci/runner/components/runner_form_fields_spec.js
 ee/spec/frontend/ci/runner/components/runner_header_spec.js
-ee/spec/frontend/ci/runner/components/runner_usage_spec.js
 ee/spec/frontend/ci/runner/components/stat/runner_upgrade_status_stats_spec.js
 ee/spec/frontend/ci/runner/group_runners_dashboard/group_runners_wait_times_spec.js
 ee/spec/frontend/ci/secrets/components/secrets_app_spec.js
@@ -265,7 +263,6 @@ spec/frontend/ide/ide_router_spec.js
 spec/frontend/ide/sync_router_and_store_spec.js
 spec/frontend/import_entities/import_projects/components/import_projects_table_spec.js
 spec/frontend/integrations/beyond_identity/components/exclusions_list_spec.js
-spec/frontend/integrations/edit/components/integration_form_spec.js
 spec/frontend/integrations/edit/components/sections/connection_spec.js
 spec/frontend/invite_members/components/members_token_select_spec.js
 spec/frontend/issuable/components/issuable_by_email_spec.js
@@ -424,7 +421,6 @@ spec/frontend/vue_shared/components/metric_images/metric_image_details_modal_spe
 spec/frontend/vue_shared/components/page_heading_spec.js
 spec/frontend/vue_shared/components/paginated_table_with_search_and_tabs/paginated_table_with_search_and_tabs_spec.js
 spec/frontend/vue_shared/components/project_selector/project_selector_spec.js
-spec/frontend/vue_shared/components/registry/registry_search_spec.js
 spec/frontend/vue_shared/components/runner_instructions/instructions/runner_aws_instructions_spec.js
 spec/frontend/vue_shared/components/runner_instructions/runner_instructions_modal_spec.js
 spec/frontend/vue_shared/components/smart_virtual_list_spec.js
