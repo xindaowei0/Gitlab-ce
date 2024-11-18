@@ -22743,6 +22743,9 @@ msgstr ""
 msgid "Existing branch name, tag, or commit SHA"
 msgstr ""
 
+msgid "Existing devfile"
+msgstr ""
+
 msgid "Existing projects may be moved into a group"
 msgstr ""
 
@@ -25047,6 +25050,9 @@ msgid "GitLab metadata URL"
 msgstr ""
 
 msgid "GitLab project export"
+msgstr ""
+
+msgid "GitLab provided devfile"
 msgstr ""
 
 msgid "GitLab single sign-on URL"
@@ -56568,6 +56574,9 @@ msgstr ""
 msgid "This is the only time the secret is accessible. Copy the secret and store it securely."
 msgstr ""
 
+msgid "This is the text content for the drawer. It provides more information about the GitLab provided devfile option."
+msgstr ""
+
 msgid "This is you."
 msgstr ""
 
@@ -63340,6 +63349,9 @@ msgstr ""
 msgid "Workspaces|Creating"
 msgstr ""
 
+msgid "Workspaces|Devfile"
+msgstr ""
+
 msgid "Workspaces|Devfile location"
 msgstr ""
 
@@ -63359,6 +63371,9 @@ msgid "Workspaces|Failed to update workspace"
 msgstr ""
 
 msgid "Workspaces|Git reference"
+msgstr ""
+
+msgid "Workspaces|Gitlab devfile"
 msgstr ""
 
 msgid "Workspaces|Group agents"
@@ -63404,6 +63419,9 @@ msgid "Workspaces|Restart"
 msgstr ""
 
 msgid "Workspaces|Running"
+msgstr ""
+
+msgid "Workspaces|Specify a relative path if your devfile is not in the root directory of your project, otherwise leave blank"
 msgstr ""
 
 msgid "Workspaces|Start"
