@@ -88,6 +88,7 @@ module Ci
     has_many :projects, through: :runner_projects, disable_joins: true
     has_many :runner_namespaces, inverse_of: :runner, autosave: true
     has_many :groups, through: :runner_namespaces, disable_joins: true
+    has_many :tag_links, class_name: 'Ci::RunnerTagging', inverse_of: :runner
 
     # currently we have only 1 namespace assigned, but order is here for consistency
     has_one :owner_runner_namespace, -> { order(:id) }, class_name: 'Ci::RunnerNamespace'
@@ -436,6 +437,32 @@ module Ci
 
     def has_tags?
       tag_list.any?
+    end
+
+    override :save_tags
+    def save_tags
+      super do |new_tags, old_tags|
+        next if ::Feature.disabled?(:write_to_ci_runner_taggings, owner)
+
+        if old_tags.present?
+          tag_links
+            .where(tag_id: old_tags)
+            .delete_all
+        end
+
+        ci_runner_taggings = new_tags.map do |tag|
+          Ci::RunnerTagging.new(
+            runner_id: id, runner_type: runner_type,
+            tag_id: tag.id, sharding_key_id: sharding_key_id)
+        end
+
+        ::Ci::RunnerTagging.bulk_insert!(
+          ci_runner_taggings,
+          validate: false,
+          unique_by: [:tag_id, :runner_id, :runner_type],
+          returns: :id
+        )
+      end
     end
 
     def predefined_variables
