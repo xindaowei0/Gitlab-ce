@@ -259,6 +259,12 @@ RSpec.describe PipelineSerializer, feature_category: :continuous_integration do
         ).tap do |pipeline|
           Ci::Build::AVAILABLE_STATUSES.each do |build_status|
             create_build(pipeline, status, build_status)
+            # create multiple failed builds to verify no N+1 for failed builds or metadata
+            create_list(:ci_build, 3,
+              :tags, :triggered, :artifacts,
+              pipeline: pipeline, stage: 'test',
+              name: 'test', status: 'failed', ref: pipeline.ref
+            )
           end
         end
       end
