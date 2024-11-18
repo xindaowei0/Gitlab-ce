@@ -12,6 +12,7 @@ export const MAX_FILE_FINDER_RESULTS = 40;
 export const FILE_FINDER_ROW_HEIGHT = 55;
 
 export default {
+  name: 'FileFinderIndex',
   components: {
     GlIcon,
     GlLoadingIcon,

@@ -16,6 +16,7 @@ import searchUserProjectsWithIssuesEnabled from './graphql/search_user_projects_
 import { RESOURCE_TYPE_ISSUE, RESOURCE_TYPES, RESOURCE_OPTIONS } from './constants';
 
 export default {
+  name: 'NewResourceDropdown',
   i18n: {
     noMatchesFound: __('No matches found'),
     toggleButtonLabel: __('Toggle project select'),

@@ -7,6 +7,7 @@ import { __, sprintf } from '~/locale';
 import { issuableTypeText } from '~/issues/constants';
 
 export default {
+  name: 'IssuableForm',
   VARIANT_EMBEDDED,
   components: {
     GlForm,

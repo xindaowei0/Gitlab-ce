@@ -3,6 +3,7 @@ import { GlAlert } from '@gitlab/ui';
 import { n__ } from '~/locale';
 
 export default {
+  name: 'ErrorsAlert',
   components: { GlAlert },
   model: {
     prop: 'errors',

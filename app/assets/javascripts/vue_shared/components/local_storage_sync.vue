@@ -14,6 +14,7 @@ import { isEqual, isString } from 'lodash';
  * saved and restored properly using JSON.stringify()/JSON.parse().
  */
 export default {
+  name: 'LocalStorageSync',
   props: {
     storageKey: {
       type: String,

@@ -21,6 +21,7 @@ import SidebarAssignee from './sidebar_assignee.vue';
 const DATA_REFETCH_DELAY = 250;
 
 export default {
+  name: 'SidebarAssignees',
   i18n: {
     FETCH_USERS_ERROR: s__(
       'AlertManagement|There was an error while updating the assignees list. Please try again.',

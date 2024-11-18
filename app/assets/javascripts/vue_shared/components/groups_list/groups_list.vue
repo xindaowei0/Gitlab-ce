@@ -6,6 +6,7 @@ import {
 import GroupsListItem from './groups_list_item.vue';
 
 export default {
+  name: 'GroupsList',
   components: { GroupsListItem },
   props: {
     groups: {

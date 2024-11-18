@@ -2,6 +2,7 @@
 import { UP_KEY_CODE, DOWN_KEY_CODE, TAB_KEY_CODE } from '~/lib/utils/keycodes';
 
 export default {
+  name: 'DropdownKeyboardNavigation',
   model: {
     prop: 'index',
     event: 'change',

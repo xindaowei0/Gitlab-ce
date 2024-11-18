@@ -9,7 +9,7 @@ import { getVisualizationCategory } from '../utils';
 import { CATEGORY_SINGLE_STATS, CATEGORY_CHARTS, CATEGORY_TABLES } from '../constants';
 
 export default {
-  name: 'AvailableVisualizatiosnDrawer',
+  name: 'AvailableVisualizationsDrawer',
   components: {
     GlAlert,
     GlButton,

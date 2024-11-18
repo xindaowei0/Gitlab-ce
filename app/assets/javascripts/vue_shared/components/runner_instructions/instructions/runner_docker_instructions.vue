@@ -4,6 +4,7 @@ import { s__ } from '~/locale';
 import { DOCS_URL } from 'jh_else_ce/lib/utils/url_utility';
 
 export default {
+  name: 'RunnerDockerInstructions',
   components: {
     GlButton,
     GlIcon,

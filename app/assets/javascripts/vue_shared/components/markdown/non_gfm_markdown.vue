@@ -16,6 +16,7 @@ import { __ } from '~/locale';
 import ModalCopyButton from '~/vue_shared/components/modal_copy_button.vue';
 
 export default {
+  name: 'NonGfmMarkdown',
   components: {
     CodeBlockHighlighted,
     ModalCopyButton,

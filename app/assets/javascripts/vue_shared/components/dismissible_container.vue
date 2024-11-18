@@ -3,6 +3,7 @@ import { GlIcon } from '@gitlab/ui';
 import axios from '~/lib/utils/axios_utils';
 
 export default {
+  name: 'DismissibleContainer',
   components: {
     GlIcon,
   },

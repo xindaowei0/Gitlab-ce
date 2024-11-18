@@ -3,6 +3,7 @@ import ToggleSidebar from '~/sidebar/components/toggle/toggle_sidebar.vue';
 import SidebarTodo from './sidebar_todo.vue';
 
 export default {
+  name: 'AlertDetailsSidebarHeader',
   components: {
     ToggleSidebar,
     SidebarTodo,

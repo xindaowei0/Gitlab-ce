@@ -8,6 +8,7 @@ import createAlertTodoMutation from '../../graphql/mutations/alert_todo_create.m
 import alertQuery from '../../graphql/queries/alert_sidebar_details.query.graphql';
 
 export default {
+  name: 'SidebarTodo',
   i18n: {
     UPDATE_ALERT_TODO_ERROR: s__(
       'AlertManagement|There was an error while updating the to-do item of the alert.',

@@ -9,6 +9,7 @@ import {
 import { __ } from '~/locale';
 
 export default {
+  name: 'CodeDropdownItem',
   components: {
     GlDisclosureDropdownItem,
     GlFormGroup,

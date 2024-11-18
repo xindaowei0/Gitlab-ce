@@ -12,6 +12,7 @@ import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 import WorkItemTypeIcon from '~/work_items/components/work_item_type_icon.vue';
 
 export default {
+  name: 'IssuableHeader',
   components: {
     ConfidentialityBadge,
     GlIcon,

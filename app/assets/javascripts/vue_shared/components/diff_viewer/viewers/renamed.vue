@@ -18,6 +18,7 @@ import { __ } from '~/locale';
 import { transition } from '../utils';
 
 export default {
+  name: 'DiffViewerRenamed',
   STATE_LOADING,
   STATE_ERRORED,
   uiText: {

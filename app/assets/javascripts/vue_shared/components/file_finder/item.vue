@@ -8,6 +8,7 @@ import FileIcon from '../file_icon.vue';
 const MAX_PATH_LENGTH = 60;
 
 export default {
+  name: 'FileFinderItem',
   components: {
     GlIcon,
     ChangedFileIcon,

@@ -1,5 +1,6 @@
 <script>
 export default {
+  name: 'PageHeading',
   props: {
     heading: {
       type: String,

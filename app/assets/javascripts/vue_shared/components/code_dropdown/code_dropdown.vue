@@ -5,6 +5,7 @@ import { __, sprintf } from '~/locale';
 import CodeDropdownItem from './code_dropdown_item.vue';
 
 export default {
+  name: 'CodeDropdown',
   components: {
     GlDisclosureDropdown,
     GlDisclosureDropdownGroup,

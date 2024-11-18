@@ -2,6 +2,7 @@
 import IssuableForm from './issuable_form.vue';
 
 export default {
+  name: 'IssuableCreateRoot',
   components: {
     IssuableForm,
   },

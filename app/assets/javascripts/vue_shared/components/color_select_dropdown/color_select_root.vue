@@ -11,6 +11,7 @@ import epicColorQuery from './graphql/epic_color.query.graphql';
 import updateEpicColorMutation from './graphql/epic_update_color.mutation.graphql';
 
 export default {
+  name: 'ColorSelectRoot',
   i18n: {
     assignColor: s__('ColorWidget|Assign epic color'),
     dropdownButtonText: COLOR_WIDGET_COLOR,

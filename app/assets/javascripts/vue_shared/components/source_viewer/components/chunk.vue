@@ -15,6 +15,7 @@ import { getPageParamValue, getPageSearchString } from '~/blob/utils';
  * If content is hidden entirely, native find text (⌘ + F) won't work.
  */
 export default {
+  name: 'SourceViewerChunk',
   components: {
     GlIntersectionObserver,
   },

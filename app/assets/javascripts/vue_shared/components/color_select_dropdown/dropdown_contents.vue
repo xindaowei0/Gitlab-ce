@@ -6,6 +6,7 @@ import DropdownHeader from './dropdown_header.vue';
 import { isDropdownVariantSidebar } from './utils';
 
 export default {
+  name: 'DropdownContents',
   components: {
     ColorItem,
     DropdownContentsColorView,

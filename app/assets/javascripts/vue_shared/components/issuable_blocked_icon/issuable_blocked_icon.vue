@@ -8,6 +8,7 @@ import { __, n__, s__, sprintf } from '~/locale';
 import { blockingIssuablesQueries } from './constants';
 
 export default {
+  name: 'IssuableBlockedIcon',
   i18n: {
     issuableType: {
       [TYPE_ISSUE]: __('issue'),

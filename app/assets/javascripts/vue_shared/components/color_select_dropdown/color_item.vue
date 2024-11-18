@@ -1,5 +1,6 @@
 <script>
 export default {
+  name: 'ColorItem',
   props: {
     color: {
       type: String,

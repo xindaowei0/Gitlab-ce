@@ -25,6 +25,7 @@ import CommentTemplatesModal from './comment_templates_modal.vue';
 import HeaderDivider from './header_divider.vue';
 
 export default {
+  name: 'MarkdownHeader',
   components: {
     ToolbarButton,
     GlPopover,

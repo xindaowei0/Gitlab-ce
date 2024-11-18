@@ -24,6 +24,7 @@ import { TYPE_MERGE_REQUEST } from '~/issues/constants';
 Vue.use(VueApollo);
 
 export default {
+  name: 'MrMoreDropdown',
   apolloProvider,
   i18n: {
     edit: __('Edit'),

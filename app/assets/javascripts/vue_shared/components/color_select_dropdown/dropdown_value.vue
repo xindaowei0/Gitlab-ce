@@ -4,6 +4,7 @@ import { COLOR_WIDGET_COLOR } from './constants';
 import ColorItem from './color_item.vue';
 
 export default {
+  name: 'DropdownValue',
   i18n: {
     dropdownTitle: COLOR_WIDGET_COLOR,
   },
