@@ -1,5 +1,5 @@
 <script>
-import { GlBadge, GlButton, GlIcon } from '@gitlab/ui';
+import { GlBadge, GlButton, GlIcon, GlLink } from '@gitlab/ui';
 import { createAlert } from '~/alert';
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
 import { __ } from '~/locale';
@@ -15,6 +15,7 @@ export default {
     GlBadge,
     GlButton,
     GlIcon,
+    GlLink,
     FailedJobsList,
     CrudComponent,
   },
@@ -100,39 +101,46 @@ export default {
 };
 </script>
 <template>
-  <crud-component
-    :id="$options.ariaControlsId"
-    class="expandable-card"
-    :class="{ 'is-collapsed gl-border-transparent hover:gl-border-default': !isExpanded }"
-    data-testid="failed-jobs-card"
-    @click="toggleWidget"
-  >
-    <template #title>
-      <gl-button
-        variant="link"
-        class="!gl-text-subtle"
-        :aria-expanded="isExpanded.toString()"
-        :aria-controls="$options.ariaControlsId"
-        @click="toggleWidget"
-      >
-        <gl-icon :name="iconName" class="gl-mr-2" />
-        <span class="gl-font-bold gl-text-subtle">
-          {{ __('Failed jobs') }}
-        </span>
-      </gl-button>
-    </template>
-    <template #count>
-      <gl-badge>
-        {{ failedJobsCountBadge }}
-      </gl-badge>
-    </template>
-    <failed-jobs-list
-      v-if="isExpanded"
-      :is-maximum-job-limit-reached="isMaximumJobLimitReached"
-      :pipeline-iid="pipelineIid"
-      :pipeline-path="pipelinePath"
-      :project-path="projectPath"
-      @job-retried="refetchCount"
-    />
-  </crud-component>
+  <div>
+    <crud-component
+      :id="$options.ariaControlsId"
+      class="expandable-card"
+      :class="{ 'is-collapsed gl-border-transparent hover:gl-border-default': !isExpanded }"
+      data-testid="failed-jobs-card"
+      @click="toggleWidget"
+    >
+      <template #title>
+        <gl-button
+          variant="link"
+          class="!gl-text-subtle"
+          :aria-expanded="isExpanded.toString()"
+          :aria-controls="$options.ariaControlsId"
+          @click="toggleWidget"
+        >
+          <gl-icon :name="iconName" class="gl-mr-2" />
+          <span class="gl-font-bold gl-text-subtle">
+            {{ __('Failed jobs') }}
+          </span>
+        </gl-button>
+      </template>
+      <template #count>
+        <gl-badge>
+          {{ failedJobsCountBadge }}
+        </gl-badge>
+      </template>
+      <failed-jobs-list
+        v-if="isExpanded"
+        :is-maximum-job-limit-reached="isMaximumJobLimitReached"
+        :pipeline-iid="pipelineIid"
+        :pipeline-path="pipelinePath"
+        :project-path="projectPath"
+        @job-retried="refetchCount"
+      />
+    </crud-component>
+    <div v-if="isExpanded" class="gl-mb-3 gl-mt-5 gl-flex gl-justify-center">
+      <gl-link href="https://gitlab.com/gitlab-org/gitlab/-/issues/502436">
+        {{ __('Leave feedback') }}
+      </gl-link>
+    </div>
+  </div>
 </template>
