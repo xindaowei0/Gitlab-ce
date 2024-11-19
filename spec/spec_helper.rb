@@ -360,6 +360,14 @@ RSpec.configure do |config|
       # Our test suite is setup to test plain text editor by default with separate tests just
       # for the rich text editor. Switch the flag off to continue testing the same way as before
       stub_feature_flags(rich_text_editor_as_default: false)
+
+      # These feature flags are disabled by default and require setting up openbao with gdk.
+      # Openbao integration and MVC development are  still in progress.
+      # We are currently running a temporary experiment with Secrets Manager located in the CI/CD settings for now
+      # (which affects tests within that page) but it will eventually be moved to its own page for the MVC.
+      # See https://gitlab.com/groups/gitlab-org/-/epics/14243.
+      stub_feature_flags(secrets_manager: false)
+      stub_feature_flags(ci_tanukey_ui: false)
     else
       unstub_all_feature_flags
     end
