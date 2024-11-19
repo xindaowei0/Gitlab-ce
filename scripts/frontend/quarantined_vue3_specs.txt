@@ -10,7 +10,7 @@ ee/spec/frontend/admin/subscriptions/show/components/subscription_details_histor
 ee/spec/frontend/ai/settings/components/duo_experiment_beta_features_form_spec.js
 ee/spec/frontend/analytics/analytics_dashboards/components/analytics_dashboard_panel_spec.js
 ee/spec/frontend/analytics/analytics_dashboards/components/analytics_dashboards_breadcrumbs_spec.js
-ee/spec/frontend/analytics/analytics_dashboards/components/analytics_visualization_designer_spec.js
+ee/spec/frontend/analytics/analytics_dashboards/components/analytics_data_explorer_spec.js
 ee/spec/frontend/analytics/analytics_dashboards/components/list/feature_list_item_spec.js
 ee/spec/frontend/analytics/cycle_analytics/components/value_stream_aggregation_status_spec.js
 ee/spec/frontend/analytics/cycle_analytics/components/value_stream_form_content_spec.js
@@ -114,6 +114,7 @@ ee/spec/frontend/security_dashboard/components/shared/vulnerability_report/conta
 ee/spec/frontend/security_dashboard/components/shared/vulnerability_report/vulnerability_list_graphql_spec.js
 ee/spec/frontend/security_dashboard/components/shared/vulnerability_report/vulnerability_report_spec.js
 ee/spec/frontend/security_dashboard/components/shared/vulnerability_report/vulnerability_report_tabs_spec.js
+ee/spec/frontend/security_orchestration/components/policy_drawer/scan_execution/details_drawer_spec.js
 ee/spec/frontend/security_orchestration/components/policy_editor/pipeline_execution/action/action_section_spec.js
 ee/spec/frontend/security_orchestration/components/policy_editor/pipeline_execution/action/code_block_file_path_spec.js
 ee/spec/frontend/security_orchestration/components/policy_editor/pipeline_execution/rule/rule_section_spec.js
