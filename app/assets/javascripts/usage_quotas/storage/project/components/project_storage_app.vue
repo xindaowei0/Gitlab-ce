@@ -1,5 +1,5 @@
 <script>
-import { GlAlert, GlButton, GlLink, GlLoadingIcon } from '@gitlab/ui';
+import { GlAlert, GlButton, GlLoadingIcon } from '@gitlab/ui';
 import { getPreferredLocales, sprintf } from '~/locale';
 import { updateRepositorySize } from '~/api/projects_api';
 import { numberToHumanSize } from '~/lib/utils/number_utils';
@@ -7,6 +7,7 @@ import SectionedPercentageBar from '~/usage_quotas/components/sectioned_percenta
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import getProjectStorageStatistics from 'ee_else_ce/usage_quotas/storage/project/queries/project_storage.query.graphql';
 import getCostFactoredProjectStorageStatistics from 'ee_else_ce/usage_quotas/storage/project/queries/cost_factored_project_storage.query.graphql';
+import HelpPageLink from '~/vue_shared/components/help_page_link/help_page_link.vue';
 import {
   ERROR_MESSAGE,
   LEARN_MORE_LABEL,
@@ -18,7 +19,6 @@ import {
   RECALCULATE_REPOSITORY_LABEL,
   PROJECT_STORAGE_TYPES,
   NAMESPACE_STORAGE_TYPES,
-  usageQuotasHelpPaths,
   storageTypeHelpPaths,
 } from '../../constants';
 import { getStorageTypesFromProjectStatistics, descendingStorageUsageSort } from '../utils';
@@ -29,7 +29,7 @@ export default {
   components: {
     GlAlert,
     GlButton,
-    GlLink,
+    HelpPageLink,
     GlLoadingIcon,
     ProjectStorageDetail,
     SectionedPercentageBar,
@@ -177,7 +177,6 @@ export default {
       alertEl?.classList.remove('gl-hidden');
     },
   },
-  usageQuotasHelpPaths,
   LEARN_MORE_LABEL,
   USAGE_QUOTAS_LABEL,
   TOTAL_USAGE_TITLE,
@@ -197,11 +196,11 @@ export default {
           <h4 class="gl-mb-3 gl-mt-0 gl-text-lg">{{ $options.TOTAL_USAGE_TITLE }}</h4>
           <p>
             {{ $options.TOTAL_USAGE_SUBTITLE }}
-            <gl-link
-              :href="$options.usageQuotasHelpPaths.usageQuotas"
+            <help-page-link
+              href="user/storage_usage_quotas"
               target="_blank"
               :aria-label="helpLinkAriaLabel($options.USAGE_QUOTAS_LABEL)"
-              >{{ $options.LEARN_MORE_LABEL }}</gl-link
+              >{{ $options.LEARN_MORE_LABEL }}</help-page-link
             >
           </p>
         </div>
