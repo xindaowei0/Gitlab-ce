@@ -54,6 +54,22 @@ RSpec.describe API::UserRunners, :aggregate_failures, feature_category: :fleet_v
       end
     end
 
+    shared_examples 'creates a runner with default cost factors' do
+      it 'creates a runner' do
+        expect do
+          request
+
+          expect(response).to have_gitlab_http_status(:created)
+
+          runner_id = json_response["id"]
+          runner = Ci::Runner.find(runner_id)
+
+          expect(runner.public_projects_minutes_cost_factor).to eq(1.0)
+          expect(runner.private_projects_minutes_cost_factor).to eq(1.0)
+        end.to change { Ci::Runner.count }.by(1)
+      end
+    end
+
     shared_examples 'fails to create runner with expected_status_code' do
       let(:expected_message) { nil }
       let(:expected_error) { nil }
@@ -124,6 +140,42 @@ RSpec.describe API::UserRunners, :aggregate_failures, feature_category: :fleet_v
           let(:expected_message) { 'Tags list can not be empty' }
         end
       end
+
+      context 'when cost factor parameters are used' do
+        let(:current_user) { admin }
+
+        let(:runner_attrs) do
+          { runner_type: 'instance_type',
+            public_projects_minutes_cost_factor: 11,
+            private_projects_minutes_cost_factor: 12 }
+        end
+
+        context 'when not executed on Gitlab.com' do
+          it_behaves_like 'creates a runner with default cost factors'
+        end
+
+        context 'when executed on Gitlab.com' do
+          before do
+            allow(Gitlab).to receive(:com?).and_return(true)
+          end
+
+          it 'creates a runner with provided cost factors' do
+            expect do
+              request
+
+              expect(response).to have_gitlab_http_status(:created)
+
+              runner_id = json_response["id"]
+              runner = Ci::Runner.find(runner_id)
+
+              expect(runner.public_projects_minutes_cost_factor)
+                .to eq(runner_attrs[:public_projects_minutes_cost_factor])
+              expect(runner.private_projects_minutes_cost_factor)
+                .to eq(runner_attrs[:private_projects_minutes_cost_factor])
+            end.to change { Ci::Runner.count }.by(1)
+          end
+        end
+      end
     end
 
     context 'when runner_type is :group_type' do
@@ -136,6 +188,17 @@ RSpec.describe API::UserRunners, :aggregate_failures, feature_category: :fleet_v
           let(:current_user) { group_owner }
 
           it_behaves_like 'creates a runner'
+
+          context 'when cost factor parameters are used' do
+            let(:runner_attrs) do
+              { runner_type: 'group_type',
+                group_id: group.id,
+                public_projects_minutes_cost_factor: 11,
+                private_projects_minutes_cost_factor: 12 }
+            end
+
+            it_behaves_like 'creates a runner with default cost factors'
+          end
         end
 
         it_behaves_like 'with request authorized with access token' do
@@ -176,6 +239,17 @@ RSpec.describe API::UserRunners, :aggregate_failures, feature_category: :fleet_v
           let(:current_user) { group_owner }
 
           it_behaves_like 'creates a runner'
+
+          context 'when cost factor parameters are used' do
+            let(:runner_attrs) do
+              { runner_type: 'project_type',
+                project_id: project.id,
+                public_projects_minutes_cost_factor: 11,
+                private_projects_minutes_cost_factor: 12 }
+            end
+
+            it_behaves_like 'creates a runner with default cost factors'
+          end
         end
 
         it_behaves_like 'with request authorized with access token' do

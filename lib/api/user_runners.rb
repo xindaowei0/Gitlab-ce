@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+# rubocop:disable Gitlab/AvoidGitlabInstanceChecks
 module API
   class UserRunners < ::API::Base
     include APIGuard
@@ -20,6 +21,18 @@ module API
       params do
         requires :runner_type, type: String, values: ::Ci::Runner.runner_types.keys,
           desc: 'Specifies the scope of the runner'
+
+        given runner_type: ->(runner_type) { Gitlab.com? && runner_type == 'instance_type' } do
+          optional :public_projects_minutes_cost_factor, type: Float,
+            desc: 'Cost factor associated with the runner when public project uses ' \
+              'it (usable only on GitLab.com instance runners)',
+            documentation: { example: 1.0 }
+          optional :private_projects_minutes_cost_factor, type: Float,
+            desc: 'Cost factor associated with the runner when non-public project uses ' \
+              'it (usable only on GitLab.com instance runners)',
+            documentation: { example: 1.0 }
+        end
+
         given runner_type: ->(runner_type) { runner_type == 'group_type' } do
           requires :group_id, type: Integer,
             desc: 'The ID of the group that the runner is created in',
@@ -52,6 +65,12 @@ module API
         )
 
         case attributes[:runner_type]
+        when 'instance_type'
+          if Gitlab.com?
+            attributes[:public_projects_minutes_cost_factor] = params[:public_projects_minutes_cost_factor]
+            attributes[:private_projects_minutes_cost_factor] = params[:private_projects_minutes_cost_factor]
+          end
+
         when 'group_type'
           attributes[:scope] = ::Group.find_by_id(attributes.delete(:group_id))
         when 'project_type'
@@ -70,3 +89,4 @@ module API
     end
   end
 end
+# rubocop:enable Gitlab/AvoidGitlabInstanceChecks

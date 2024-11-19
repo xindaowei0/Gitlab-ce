@@ -666,6 +666,50 @@ RSpec.describe API::Ci::Runners, :aggregate_failures, feature_category: :fleet_v
         expect(response).to have_gitlab_http_status(:unauthorized)
       end
     end
+
+    context 'exposes cost factor fields', :enable_admin_mode do
+      let(:current_user) { admin }
+
+      subject(:perform_request) { get api(path, current_user) }
+
+      shared_examples 'when cost factor fields support is not enabled' do
+        it 'does not contain cost factor fields' do
+          perform_request
+
+          expect(response).to have_gitlab_http_status(:ok)
+          expect(json_response).not_to have_key('public_projects_minutes_cost_factor')
+          expect(json_response).not_to have_key('private_projects_minutes_cost_factor')
+        end
+      end
+
+      context 'when instance runner is used' do
+        let(:runner) { shared_runner }
+
+        context 'when not on GitLab.com' do
+          it_behaves_like 'when cost factor fields support is not enabled'
+        end
+
+        context 'when on Gitlab.com' do
+          before do
+            allow(Gitlab).to receive(:com?).and_return(true)
+          end
+
+          it 'contains cost factor fields' do
+            perform_request
+
+            expect(response).to have_gitlab_http_status(:ok)
+            expect(json_response).to have_key('public_projects_minutes_cost_factor')
+            expect(json_response).to have_key('private_projects_minutes_cost_factor')
+          end
+        end
+      end
+
+      context 'when non-instance runner is used' do
+        let(:runner) { project_runner }
+
+        it_behaves_like 'when cost factor fields support is not enabled'
+      end
+    end
   end
 
   describe 'PUT /runners/:id' do
@@ -966,6 +1010,55 @@ RSpec.describe API::Ci::Runners, :aggregate_failures, feature_category: :fleet_v
 
         expect(response).to have_gitlab_http_status(:unauthorized)
         expect(runner.reload.description).not_to eq(params[:description])
+      end
+    end
+
+    context 'support cost factor fields', :enable_admin_mode do
+      let(:current_user) { admin }
+      let(:params) { { public_projects_minutes_cost_factor: 11.0, private_projects_minutes_cost_factor: 12.0 } }
+
+      shared_examples 'when cost factor fields support is not enabled' do
+        it 'does not support setting cost factor fields' do
+          expect do
+            perform_request
+
+            expect(response).to have_gitlab_http_status(:ok)
+            runner.reload
+          end.to not_change { runner.public_projects_minutes_cost_factor }
+            .and not_change { runner.private_projects_minutes_cost_factor }
+        end
+      end
+
+      context 'when instance runner is used' do
+        let(:runner) { shared_runner }
+
+        context 'when not on GitLab.com' do
+          it_behaves_like 'when cost factor fields support is not enabled'
+        end
+
+        context 'when on GitLab.com' do
+          before do
+            allow(Gitlab).to receive(:com?).and_return(true)
+          end
+
+          it 'support setting cost factor fields' do
+            expect do
+              perform_request
+
+              expect(response).to have_gitlab_http_status(:ok)
+              runner.reload
+            end.to change { runner.public_projects_minutes_cost_factor }
+              .to(params[:public_projects_minutes_cost_factor])
+              .and change { runner.private_projects_minutes_cost_factor }
+              .to(params[:private_projects_minutes_cost_factor])
+          end
+        end
+      end
+
+      context 'when non-instance runner is used' do
+        let(:runner) { project_runner }
+
+        it_behaves_like 'when cost factor fields support is not enabled'
       end
     end
   end

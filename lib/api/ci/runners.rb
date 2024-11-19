@@ -200,11 +200,25 @@ module API
             desc: 'Maximum timeout that limits the amount of time (in seconds) that runners can run jobs'
           optional :maintenance_note, type: String,
             desc: 'Free-form maintenance notes for the runner (1024 characters)'
-          at_least_one_of :description, :active, :paused, :tag_list, :run_untagged, :locked, :access_level, :maximum_timeout, :maintenance_note
+          optional :public_projects_minutes_cost_factor, type: Float,
+            desc: 'Cost factor associated with the runner when public project uses it (usable only on GitLab.com instance runners)',
+            documentation: { example: 1.0 }
+          optional :private_projects_minutes_cost_factor, type: Float,
+            desc: 'Cost factor associated with the runner when non-public project uses it (usable only on GitLab.com instance runners)',
+            documentation: { example: 1.0 }
+          at_least_one_of :description, :active, :paused, :tag_list, :run_untagged, :locked, :access_level, :maximum_timeout, :maintenance_note, :public_projects_minutes_cost_factor, :private_projects_minutes_cost_factor
           mutually_exclusive :active, :paused
         end
         put ':id' do
           runner = get_runner(params.delete(:id))
+
+          # rubocop:disable Gitlab/AvoidGitlabInstanceChecks
+          if !Gitlab.com? || runner.runner_type != 'instance_type'
+            params.delete(:public_projects_minutes_cost_factor)
+            params.delete(:private_projects_minutes_cost_factor)
+          end
+          # rubocop:enable Gitlab/AvoidGitlabInstanceChecks
+
           authenticate_update_runner!(runner)
           params[:active] = !params.delete(:paused) if params.include?(:paused)
           update_service = ::Ci::Runners::UpdateRunnerService.new(current_user, runner)

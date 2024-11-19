@@ -19,6 +19,13 @@ module API
         expose :contacted_at
         expose :maintenance_note
 
+        # rubocop:disable Gitlab/AvoidGitlabInstanceChecks
+        expose :public_projects_minutes_cost_factor,
+          if: ->(runner, _) { Gitlab.com? && runner.runner_type == 'instance_type' }
+        expose :private_projects_minutes_cost_factor,
+          if: ->(runner, _) { Gitlab.com? && runner.runner_type == 'instance_type' }
+        # rubocop:enable Gitlab/AvoidGitlabInstanceChecks
+
         # rubocop: disable CodeReuse/ActiveRecord
         expose :projects, with: Entities::BasicProjectDetails do |runner, options|
           if options[:current_user].can_read_all_resources?
@@ -47,3 +54,5 @@ module API
     end
   end
 end
+
+API::Entities::Ci::RunnerDetails.prepend_mod_with('API::Entities::Ci::RunnerDetails')
