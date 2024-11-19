@@ -107,6 +107,7 @@ export const extendedWrapper = (wrapper) => {
         return this.findAll(`[data-testid="${id}"]`);
       },
     },
+
     /*
      * Keep in mind that there are some limitations when using `findComponent`
      * with CSS selectors: https://v1.test-utils.vuejs.org/api/wrapper/#findcomponent
