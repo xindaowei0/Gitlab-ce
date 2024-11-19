@@ -9,7 +9,8 @@ module Gitlab
 
         attach_to :active_record
 
-        DB_COUNTERS = %i[count write_count cached_count txn_count].freeze
+        DB_OVERALL_COUNTER = :count
+        DB_COUNTERS = %i[write_count cached_count txn_count].freeze
         SQL_COMMANDS_WITH_COMMENTS_REGEX = %r{\A(/\*.*\*/\s)?((?!(.*[^\w'"](DELETE|UPDATE|INSERT INTO)[^\w'"])))(WITH.*)?(SELECT)((?!(FOR UPDATE|FOR SHARE)).)*$}i
 
         SQL_DURATION_BUCKET = [0.05, 0.1, 0.25].freeze
@@ -89,6 +90,8 @@ module Gitlab
                 payload[duration] = ::Gitlab::SafeRequestStore[duration].to_f.round(3)
               end
             end
+
+            payload[db_overall_counter_key] = Gitlab::SafeRequestStore[db_overall_counter_key].to_i
 
             load_balancing_metric_counter_keys.each do |counter|
               payload[counter] = ::Gitlab::SafeRequestStore[counter].to_i
@@ -178,6 +181,12 @@ module Gitlab
 
         def db_config_name(payload)
           ::Gitlab::Database.db_config_name(payload[:connection])
+        end
+
+        def self.db_overall_counter_key
+          strong_memoize(:db_overall_counter_key) do
+            compose_metric_key(DB_OVERALL_COUNTER)
+          end
         end
 
         def self.db_counter_keys

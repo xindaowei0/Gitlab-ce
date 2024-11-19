@@ -228,7 +228,7 @@ RSpec.describe 'lograge', type: :request, feature_category: :observability do
         it 'includes db counters' do
           subscriber.process_action(event)
 
-          expect(log_data).to include("db_main_count" => a_value >= 1, "db_main_write_count" => 0, "db_main_cached_count" => 0)
+          expect(log_data).to include("db_count" => a_value >= 1, "db_main_count" => a_value >= 1, "db_main_write_count" => 0, "db_main_cached_count" => 0)
         end
       end
 
@@ -236,7 +236,7 @@ RSpec.describe 'lograge', type: :request, feature_category: :observability do
         it 'does not include db counters' do
           subscriber.process_action(event)
 
-          expect(log_data).not_to include("db_main_count", "db_main_write_count", "db_main_cached_count")
+          expect(log_data).not_to include("db_count", "db_main_count", "db_main_write_count", "db_main_cached_count")
         end
       end
 

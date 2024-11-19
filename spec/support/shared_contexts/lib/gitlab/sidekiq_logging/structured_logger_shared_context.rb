@@ -49,7 +49,7 @@ RSpec.shared_context 'structured_logger' do
     metrics =
       ::Gitlab::Metrics::Subscribers::ActiveRecord.load_balancing_metric_counter_keys +
       ::Gitlab::Metrics::Subscribers::ActiveRecord.load_balancing_metric_duration_keys +
-      [:db_duration_s]
+      [:db_duration_s, :db_count]
 
     metrics.each_with_object({}) do |key, result|
       result[key.to_s] = 0

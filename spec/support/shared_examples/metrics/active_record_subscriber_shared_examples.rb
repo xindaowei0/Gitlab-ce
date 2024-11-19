@@ -10,7 +10,7 @@ RSpec.shared_examples 'store ActiveRecord info in RequestStore' do |db_role, inc
   let(:expected_payload_defaults) do
     result = {}
     metrics =
-      ::Gitlab::Metrics::Subscribers::ActiveRecord.load_balancing_metric_counter_keys
+      ::Gitlab::Metrics::Subscribers::ActiveRecord.load_balancing_metric_counter_keys + [:db_count]
 
     if include_aggregated
       metrics += ::Gitlab::Metrics::Subscribers::ActiveRecord.db_counter_keys +
@@ -48,6 +48,7 @@ RSpec.shared_examples 'store ActiveRecord info in RequestStore' do |db_role, inc
         case db_role
         when :primary
           subscriber_hash = {
+            db_count: record_query ? 1 : 0,
             "db_#{db_config_name}_cached_count": record_cached_query ? 1 : 0,
             "db_#{db_config_name}_count": record_query ? 1 : 0,
             "db_#{db_config_name}_write_count": record_write_query ? 1 : 0,
@@ -58,7 +59,6 @@ RSpec.shared_examples 'store ActiveRecord info in RequestStore' do |db_role, inc
 
           if include_aggregated
             subscriber_hash = subscriber_hash.merge(
-              db_count: record_query ? 1 : 0,
               db_write_count: record_write_query ? 1 : 0,
               db_cached_count: record_cached_query ? 1 : 0,
               db_primary_cached_count: record_cached_query ? 1 : 0,
@@ -71,6 +71,7 @@ RSpec.shared_examples 'store ActiveRecord info in RequestStore' do |db_role, inc
           end
         when :replica
           subscriber_hash = {
+            db_count: record_query ? 1 : 0,
             "db_#{db_config_name}_cached_count": record_cached_query ? 1 : 0,
             "db_#{db_config_name}_count": record_query ? 1 : 0,
             "db_#{db_config_name}_write_count": record_write_query ? 1 : 0,
@@ -81,7 +82,6 @@ RSpec.shared_examples 'store ActiveRecord info in RequestStore' do |db_role, inc
 
           if include_aggregated
             subscriber_hash = subscriber_hash.merge({
-              db_count: record_query ? 1 : 0,
               db_write_count: record_write_query ? 1 : 0,
               db_cached_count: record_cached_query ? 1 : 0,
               db_replica_cached_count: record_cached_query ? 1 : 0,
@@ -94,6 +94,7 @@ RSpec.shared_examples 'store ActiveRecord info in RequestStore' do |db_role, inc
           end
         else
           subscriber_hash = {
+            db_count: record_query ? 1 : 0,
             "db_#{db_config_name}_cached_count": 0,
             "db_#{db_config_name}_count": 0,
             "db_#{db_config_name}_duration_s": 0.0,
@@ -103,7 +104,6 @@ RSpec.shared_examples 'store ActiveRecord info in RequestStore' do |db_role, inc
 
           if include_aggregated
             subscriber_hash = subscriber_hash.merge({
-              db_count: record_query ? 1 : 0,
               db_write_count: record_write_query ? 1 : 0,
               db_cached_count: record_cached_query ? 1 : 0,
               db_primary_cached_count: 0,

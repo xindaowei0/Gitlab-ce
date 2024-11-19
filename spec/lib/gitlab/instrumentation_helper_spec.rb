@@ -18,6 +18,12 @@ RSpec.describe Gitlab::InstrumentationHelper, :clean_gitlab_redis_repository_cac
       described_class.init_instrumentation_data
     end
 
+    it 'includes DB counts' do
+      subject
+
+      expect(payload).to include(db_count: 0)
+    end
+
     context 'when Gitaly calls are made' do
       it 'adds Gitaly and Redis data' do
         project = create(:project)
