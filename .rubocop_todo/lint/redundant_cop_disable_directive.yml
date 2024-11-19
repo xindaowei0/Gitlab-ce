@@ -1,12 +1,13 @@
 ---
 # Cop supports --autocorrect.
 Lint/RedundantCopDisableDirective:
-  # Offense count: 62
+  # Offense count: 68
   # Temporarily disabled due to too many offenses
   Enabled: false
   Exclude:
     - 'app/controllers/concerns/enforces_two_factor_authentication.rb'
     - 'app/controllers/groups/milestones_controller.rb'
+    - 'app/graphql/types/work_items/widgets/development_type.rb'
     - 'app/models/concerns/integrations/base/integration.rb'
     - 'app/models/work_items/type.rb'
     - 'app/policies/issue_policy.rb'
@@ -24,9 +25,11 @@ Lint/RedundantCopDisableDirective:
     - 'ee/app/services/security/token_revocation_service.rb'
     - 'ee/app/services/vulnerabilities/statistics/adjustment_service.rb'
     - 'ee/db/geo/migrate/20210504143244_add_verification_to_merge_request_diff_registry.rb'
+    - 'ee/lib/ee/gitlab/background_migration/create_missing_external_links_for_vulnerabilities.rb'
     - 'ee/spec/features/groups/settings/domain_verification_spec.rb'
     - 'ee/spec/features/projects/mirror_spec.rb'
     - 'ee/spec/lib/banzai/filter/references/iterations_cadence_reference_filter_spec.rb'
+    - 'ee/spec/lib/gitlab/background_migration/create_missing_external_links_for_vulnerabilities_spec.rb'
     - 'ee/spec/lib/gitlab/elastic/client_spec.rb'
     - 'ee/spec/lib/gitlab/usage/metrics/instrumentations/count_secure_pipelines_metric_spec.rb'
     - 'ee/spec/lib/gitlab/usage/metrics/instrumentations/count_security_scans_metric_spec.rb'
@@ -34,6 +37,8 @@ Lint/RedundantCopDisableDirective:
     - 'ee/spec/views/admin/users/show.html.haml_spec.rb'
     - 'lib/api/submodules.rb'
     - 'lib/gitlab/auth/current_user_mode.rb'
+    - 'lib/gitlab/background_migration/backfill_security_policies.rb'
+    - 'lib/gitlab/background_migration/project_bot_user_details_bot_namespace_migration.rb'
     - 'lib/gitlab/cleanup/personal_access_tokens.rb'
     - 'lib/gitlab/lfs_token.rb'
     - 'lib/gitlab/popen/runner.rb'
@@ -53,6 +58,7 @@ Lint/RedundantCopDisableDirective:
     - 'spec/requests/projects/releases_controller_spec.rb'
     - 'spec/scripts/setup/tests-metadata_spec.rb'
     - 'spec/services/ci/create_pipeline_service/logger_spec.rb'
+    - 'spec/services/packages/conan/create_package_service_spec.rb'
     - 'spec/services/packages/pypi/create_package_service_spec.rb'
     - 'spec/services/pages_domains/create_acme_order_service_spec.rb'
     - 'spec/support/helpers/migrations_helpers/vulnerabilities_findings_helper.rb'
