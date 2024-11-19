@@ -28,6 +28,11 @@
 
 // Pipeline mini graph
 .pipeline-mini-graph-stage-container {
+  // stylelint-disable-next-line gitlab/no-gl-class
+  .gl-new-dropdown-inner {
+    max-height: $dropdown-max-height-lg !important;
+  }
+
   &:last-child {
     margin-right: 0;
   }
