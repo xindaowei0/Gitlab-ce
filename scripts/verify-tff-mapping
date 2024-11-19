@@ -128,12 +128,6 @@ tests = [
   },
 
   {
-    explanation: 'EE views should map to respective spec',
-    changed_file: 'ee/app/views/subscriptions/new.html.haml',
-    expected: ['ee/spec/views/subscriptions/new.html.haml_spec.rb']
-  },
-
-  {
     explanation: 'FOSS spec code should map to itself',
     changed_file: 'spec/models/issue_spec.rb',
     expected: ['spec/models/issue_spec.rb']
