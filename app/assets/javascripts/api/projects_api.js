@@ -4,6 +4,7 @@ import { buildApiUrl } from './api_utils';
 
 const PROJECTS_PATH = '/api/:version/projects.json';
 const PROJECT_PATH = '/api/:version/projects/:id';
+const PROJECT_RESTORE_PATH = '/api/:version/projects/:id/restore';
 const PROJECT_MEMBERS_PATH = '/api/:version/projects/:id/members';
 const PROJECT_ALL_MEMBERS_PATH = '/api/:version/projects/:id/members/all';
 const PROJECT_IMPORT_MEMBERS_PATH = '/api/:version/projects/:id/import_project_members/:project_id';
@@ -49,6 +50,12 @@ export function updateProject(projectId, data) {
   const url = buildApiUrl(PROJECT_PATH).replace(':id', projectId);
 
   return axios.put(url, data);
+}
+
+export function restoreProject(projectId) {
+  const url = buildApiUrl(PROJECT_RESTORE_PATH).replace(':id', projectId);
+
+  return axios.post(url);
 }
 
 export function deleteProject(projectId, params) {
