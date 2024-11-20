@@ -15,7 +15,7 @@ module ProjectsHelper
   def link_to_project(project)
     link_to namespace_project_path(namespace_id: project.namespace, id: project),
       title: h(project.name),
-      class: 'gl-link' do
+      class: 'gl-link gl-truncate' do
       title = content_tag(:span, project.name, class: 'project-name')
 
       if project.namespace
@@ -771,6 +771,7 @@ module ProjectsHelper
       Gitlab::Access::NO_ACCESS => _('No access'),
       Gitlab::Access::MINIMAL_ACCESS => _("Minimal Access"),
       Gitlab::Access::GUEST => _('Guest'),
+      Gitlab::Access::PLANNER => _('Planner'),
       Gitlab::Access::REPORTER => _('Reporter'),
       Gitlab::Access::DEVELOPER => _('Developer'),
       Gitlab::Access::MAINTAINER => _('Maintainer'),
