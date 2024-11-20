@@ -24,7 +24,7 @@ const InternalEvents = {
    * this parameter for new events unless absolutely necessary.
    *
    */
-  trackEvent(event, additionalProperties = {}, category = undefined) {
+  trackEvent(event, additionalProperties = {}, category = null) {
     validateAdditionalProperties(additionalProperties);
 
     const baseProperties = getBaseAdditionalProperties(additionalProperties);
