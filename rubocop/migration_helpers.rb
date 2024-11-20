@@ -9,13 +9,14 @@ module RuboCop
       plan_limits
     ].freeze
 
-    # Tables with large number of columns (> 50 on GitLab.com as of 01/2021)
+    # Tables with large number of columns (> 50 on GitLab.com as of 2024-11-20)
     WIDE_TABLES = %i[
       ci_builds
       p_ci_builds
       namespaces
       projects
       users
+      namespace_settings
     ].freeze
 
     # List of helpers that add new columns, either directly (ADD_COLUMN_METHODS)
