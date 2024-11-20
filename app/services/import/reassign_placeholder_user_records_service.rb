@@ -6,7 +6,7 @@ module Import
     MEMBER_DELETE_BATCH_SIZE = 1_000
     GROUP_FINDER_MEMBER_RELATIONS = %i[direct inherited shared_from_groups].freeze
     PROJECT_FINDER_MEMBER_RELATIONS = %i[direct inherited invited_groups shared_into_ancestors].freeze
-    RELATION_BATCH_SLEEP = 5
+    RELATION_BATCH_SLEEP = 5 # TODO: Remove with https://gitlab.com/gitlab-org/gitlab/-/issues/504995
 
     def initialize(import_source_user)
       @import_source_user = import_source_user
@@ -17,12 +17,24 @@ module Import
       return unless import_source_user.reassignment_in_progress?
 
       warn_about_any_risky_reassignments
+
+      if Feature.enabled?(:reassignment_throttling, reassigned_by_user)
+        # TODO: Before processing: Use the global indicators, and return from the service if
+        # any those indicators evaluate as #stop?, returning from
+        # the service a ServiceResponse to signal to reschedule in the future.
+      end
+
       reassign_placeholder_references
 
       log_warn('Reassigned by user was not found, this may affect membership checks') unless reassigned_by_user
 
       create_memberships
       delete_placeholder_memberships
+
+      if Feature.enabled?(:reassignment_throttling, reassigned_by_user)
+        # TODO: Only if no relations were skipped, would the service mark the Import::SourceUser
+        # record as complete, and return a ServiceResponse to signal processing was fully completed.
+      end
 
       import_source_user.complete!
     end
@@ -63,6 +75,12 @@ module Import
     end
 
     def reassign_placeholder_references
+      if Feature.enabled?(:reassignment_throttling, reassigned_by_user)
+        # TODO: every 30s during processing: Use the global indicators,
+        # and return from the service if any those indicators evaluate as #stop?, returning from
+        # the service a ServiceResponse to signal to reschedule in the future.
+      end
+
       Import::SourceUserPlaceholderReference.model_groups_for_source_user(import_source_user).each do |reference_group|
         Import::SourceUserPlaceholderReference.model_relations_for_source_user_reference(
           model: reference_group.model,
@@ -70,10 +88,17 @@ module Import
           user_reference_column: reference_group.user_reference_column,
           alias_version: reference_group.alias_version
         ) do |model_relation, placeholder_references|
+          if Feature.enabled?(:reassignment_throttling, reassigned_by_user)
+            # TODO: Before processing each type of relation: Use the table indicator (at time of writing
+            # there is just one, the auto vacuum check), and skip processing that relation if it
+            # evaluates to #stop?, to continue processing the next relation. The service would return
+            # a ServiceResponse to signal to reschedule in the future.
+          end
+
           reassign_placeholder_records_batch(model_relation, placeholder_references)
 
-          # TODO: Remove with https://gitlab.com/gitlab-org/gitlab/-/issues/493977
-          Kernel.sleep RELATION_BATCH_SLEEP
+          # TODO: Remove with https://gitlab.com/gitlab-org/gitlab/-/issues/504995
+          Kernel.sleep RELATION_BATCH_SLEEP unless Feature.enabled?(:reassignment_throttling, reassigned_by_user)
         end
       rescue Import::PlaceholderReferences::AliasResolver::MissingAlias => e
         ::Import::Framework::Logger.error(

@@ -4,6 +4,9 @@ module Import
   class ReassignPlaceholderUserRecordsWorker
     include ApplicationWorker
     include Gitlab::Utils::StrongMemoize
+    include Gitlab::Database::HealthStatus::Indicators
+
+    DatabaseHealthStatusChecker = Struct.new(:id, :job_class_name)
 
     idempotent!
     data_consistency :sticky
@@ -12,15 +15,20 @@ module Import
     sidekiq_options retry: 5, dead: false
     sidekiq_options max_retries_after_interruption: 20
 
-    # TODO: Remove with https://gitlab.com/gitlab-org/gitlab/-/issues/493977
+    # TODO: Remove with https://gitlab.com/gitlab-org/gitlab/-/issues/504995
     concurrency_limit -> { 4 }
 
     sidekiq_retries_exhausted do |msg, exception|
       new.perform_failure(exception, msg['args'])
     end
 
-    def perform(import_source_user_id, _params = {})
+    def perform(import_source_user_id, params = {})
       @import_source_user = Import::SourceUser.find_by_id(import_source_user_id)
+      @reassigned_by_user = User.find_by_id(import_source_user.reassigned_by_user_id)
+
+      if Feature.enabled?(:reassignment_throttling, reassigned_by_user)
+        throttle_reassignment(import_source_user_id, params)
+      end
 
       return unless import_source_user_valid?
 
@@ -36,7 +44,31 @@ module Import
 
     private
 
-    attr_reader :import_source_user
+    attr_reader :import_source_user, :reassigned_by_user
+
+    def throttle_reassignment(import_source_user_id, params)
+      worker_job_id = jid
+      worker_class_name = self.class.name
+
+      health_context = Gitlab::Database::HealthStatus::Context.new(
+        DatabaseHealthStatusChecker.new(worker_job_id, worker_class_name),
+        Gitlab::Database.database_base_models[:main].connection,
+        nil,
+        :main
+      )
+
+      signals = Gitlab::Database::HealthStatus.evaluate(health_context)
+
+      return unless signals.any?(&:stop?)
+
+      self.class.perform_in(1.minute, import_source_user_id, params)
+
+      ServiceResponse.error(
+        message: s_('Import|Rescheduling placeholder user records reassignment worker'),
+        reason: :database_health,
+        payload: import_source_user
+      )
+    end
 
     def import_source_user_valid?
       return true if import_source_user && import_source_user.reassignment_in_progress?
