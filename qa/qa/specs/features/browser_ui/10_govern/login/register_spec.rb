@@ -18,30 +18,6 @@ module QA
 
     describe 'while LDAP is enabled', :orchestrated, :ldap_no_tls,
       testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347934' do
-      let!(:personal_access_token) { Runtime::Env.personal_access_token }
-
-      around do |example|
-        with_application_settings(require_admin_approval_after_user_signup: false) { example.run }
-      end
-
-      before do
-        # When LDAP is enabled, a previous test might have created a token for the LDAP 'tanuki' user who is not
-        # an admin. So we need to set it to nil in order to create a new token for admin user so that we are able
-        # to set_application_settings. Also, when GITLAB_LDAP_USERNAME is provided, it is used to create a token.
-        # This also needs to be set to nil temporarily for the same reason as above.
-
-        Runtime::Env.personal_access_token = nil
-
-        ldap_username = Runtime::Env.ldap_username
-        Runtime::Env.ldap_username = nil
-
-        Runtime::Env.ldap_username = ldap_username
-      end
-
-      after do
-        Runtime::Env.personal_access_token = personal_access_token
-      end
-
       it_behaves_like 'registration and login'
     end
 
