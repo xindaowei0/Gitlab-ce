@@ -141,10 +141,10 @@ export default {
 </script>
 
 <template>
-  <li class="groups-list-item gl-border-b gl-flex gl-py-5">
+  <li class="groups-list-item gl-border-b gl-flex gl-items-start gl-py-4">
     <div class="gl-grow md:gl-flex">
       <div class="gl-flex gl-grow gl-items-start">
-        <div v-if="showGroupIcon" class="gl-mr-3 gl-flex gl-h-9 gl-shrink-0 gl-items-center">
+        <div v-if="showGroupIcon" class="gl-mr-3 gl-flex gl-h-7 gl-shrink-0 gl-items-center">
           <gl-icon variant="subtle" :name="groupIconName" />
         </div>
         <gl-avatar-labeled
@@ -154,7 +154,7 @@ export default {
           :label-link="group.webUrl"
           :src="group.avatarUrl"
           shape="rect"
-          :size="48"
+          :size="32"
         >
           <template #meta>
             <div class="gl-px-2">
@@ -199,46 +199,43 @@ export default {
         class="gl-mt-3 gl-shrink-0 gl-flex-col gl-items-end md:gl-mt-0 md:gl-flex md:gl-pl-0"
         :class="statsPadding"
       >
-        <div class="gl-flex gl-items-center gl-gap-x-3 md:gl-h-9">
+        <div class="gl-flex gl-items-center gl-gap-x-3">
           <group-list-item-inactive-badge :group="group" />
           <div
             v-gl-tooltip="$options.i18n.subgroups"
             :aria-label="$options.i18n.subgroups"
-            class="gl-text-secondary"
+            class="gl-flex gl-items-center gl-gap-x-2 gl-text-secondary"
             data-testid="subgroups-count"
           >
             <gl-icon name="subgroup" />
-            <span>{{ descendantGroupsCount }}</span>
+            <span class="gl-leading-1">{{ descendantGroupsCount }}</span>
           </div>
           <div
             v-gl-tooltip="$options.i18n.projects"
             :aria-label="$options.i18n.projects"
-            class="gl-text-secondary"
+            class="gl-flex gl-items-center gl-gap-x-2 gl-text-secondary"
             data-testid="projects-count"
           >
             <gl-icon name="project" />
-            <span>{{ projectsCount }}</span>
+            <span class="gl-leading-1">{{ projectsCount }}</span>
           </div>
           <div
             v-gl-tooltip="$options.i18n.directMembers"
             :aria-label="$options.i18n.directMembers"
-            class="gl-text-secondary"
+            class="gl-flex gl-items-center gl-gap-x-2 gl-text-secondary"
             data-testid="members-count"
           >
             <gl-icon name="users" />
-            <span>{{ groupMembersCount }}</span>
+            <span class="gl-leading-1">{{ groupMembersCount }}</span>
           </div>
         </div>
-        <div
-          v-if="timestamp"
-          class="gl-mt-3 gl-whitespace-nowrap gl-text-sm gl-text-secondary md:-gl-mt-2"
-        >
+        <div v-if="timestamp" class="gl-mt-3 gl-whitespace-nowrap gl-text-sm gl-text-secondary">
           <span>{{ timestampText }}</span>
           <time-ago-tooltip :time="timestamp" />
         </div>
       </div>
     </div>
-    <div class="gl-ml-3 gl-flex gl-h-9 gl-items-center">
+    <div class="-gl-mt-3 gl-ml-3 gl-flex gl-items-center">
       <list-actions
         v-if="hasActions"
         :actions="actions"
