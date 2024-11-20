@@ -84,6 +84,11 @@ export default {
       required: false,
       default: '',
     },
+    buttonVariant: {
+      type: String,
+      required: false,
+      default: 'default',
+    },
     pipelineEditorUrl: {
       type: String,
       required: false,
@@ -300,7 +305,7 @@ export default {
 <template>
   <div v-if="hasActions" :class="cssClasses">
     <gl-disclosure-dropdown
-      :variant="isBlob ? 'confirm' : 'default'"
+      :variant="buttonVariant"
       :category="isBlob ? 'primary' : 'secondary'"
       :toggle-text="$options.i18n.toggleText"
       data-testid="action-dropdown"
