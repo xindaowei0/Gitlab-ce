@@ -6,6 +6,7 @@ import {
   GlDisclosureDropdown,
   GlSearchBoxByType,
   GlTooltipDirective,
+  GlAnimatedSmileIcon,
 } from '@gitlab/ui';
 import { findLastIndex } from 'lodash';
 import VirtualList from 'vue-virtual-scroll-list';
@@ -22,6 +23,7 @@ export default {
     GlIcon,
     GlDisclosureDropdown,
     GlSearchBoxByType,
+    GlAnimatedSmileIcon,
     VirtualList,
     Category,
     EmojiList,
@@ -54,6 +56,8 @@ export default {
   data() {
     return {
       isVisible: false,
+      isHovered: false,
+      isFocused: false,
       currentCategory: 0,
       searchValue: '',
     };
@@ -80,6 +84,9 @@ export default {
           'data-testid': 'create-new-emoji',
         },
       };
+    },
+    smileIcon() {
+      return this.isHovered || this.isFocused || this.isVisible;
     },
   },
   methods: {
@@ -121,6 +128,22 @@ export default {
       this.searchValue = '';
       this.$emit('hidden');
     },
+    onButtonHovered() {
+      this.isHovered = true;
+      console.log('onButtonHovered')
+    },
+    onButtonHoverLeave() {
+      this.isHovered = false;
+      console.log('onButtonHoverLeave')
+    },
+    onButtonFocused() {
+      this.isFocused = true;
+      console.log('onButtonFocused')
+    },
+    onButtonFocusLeave() {
+      this.isFocused = false;
+      console.log('onButtonFocusLeave')
+    },
   },
   i18n: {
     addReaction: __('Add reaction'),
@@ -145,23 +168,13 @@ export default {
           :class="[toggleClass, { 'is-active': isVisible }]"
           class="add-reaction-button btn-icon gl-relative gl-h-full"
           data-testid="add-reaction-button"
+          @mouseover="onButtonHovered"
+          @mouseleave="onButtonHoverLeave"
+          @focusin="onButtonFocused"
+          @focusout="onButtonFocusLeave"
         >
           <slot name="button-content">
-            <span class="reaction-control-icon reaction-control-icon-neutral">
-              <gl-icon class="award-control-icon-neutral gl-button-icon" name="slight-smile" />
-            </span>
-            <span class="reaction-control-icon reaction-control-icon-positive">
-              <gl-icon
-                class="award-control-icon-positive gl-button-icon !gl-left-3"
-                name="smiley"
-              />
-            </span>
-            <span class="reaction-control-icon reaction-control-icon-super-positive">
-              <gl-icon
-                class="award-control-icon-super-positive gl-button-icon !gl-left-3"
-                name="smile"
-              />
-            </span>
+            <gl-animated-smile-icon :is-on="smileIcon" />
           </slot>
         </gl-button>
       </template>
