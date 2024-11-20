@@ -8,6 +8,8 @@ import {
   SOURCE_BRANCH_PARAM,
   NOT_SOURCE_BRANCH_PARAM,
   STATE_FILTER_PARAM,
+  AUTHOR_PARAM,
+  NOT_AUTHOR_PARAM,
 } from '~/search/sidebar/constants';
 
 export const MAX_FREQUENT_ITEMS = 5;
@@ -27,6 +29,8 @@ export const SIDEBAR_PARAMS = [
   INCLUDE_FORKED_FILTER_PARAM,
   SOURCE_BRANCH_PARAM,
   NOT_SOURCE_BRANCH_PARAM,
+  AUTHOR_PARAM,
+  NOT_AUTHOR_PARAM,
 ];
 
 export const REGEX_PARAM = 'regex';
@@ -35,7 +39,7 @@ export const NUMBER_FORMATING_OPTIONS = { notation: 'compact', compactDisplay: '
 
 export const ICON_MAP = {
   blobs: 'code',
-  issues: window.gon?.features?.workItemScopeFrontend ? 'work' : 'issues',
+  issues: 'issues',
   epics: 'epic',
   merge_requests: 'merge-request',
   commits: 'commit',
@@ -49,9 +53,7 @@ export const ICON_MAP = {
 
 export const SCOPE_NAVIGATION_MAP = {
   blobs: s__(`GlobalSearch|Code`),
-  issues: window.gon?.features?.workItemScopeFrontend
-    ? s__(`GlobalSearch|Work items`)
-    : s__(`GlobalSearch|Issues`),
+  issues: s__(`GlobalSearch|Issues`),
   epics: s__(`GlobalSearch|'Epics`),
   merge_requests: s__(`GlobalSearch|Merge request`),
   commits: s__(`GlobalSearch|Commits`),
