@@ -321,6 +321,8 @@
   - 1
 - - elastic_full_index
   - 1
+- - elastic_indexing_control
+  - 1
 - - elastic_namespace_indexer
   - 1
 - - elastic_namespace_rollout
@@ -788,6 +790,8 @@
 - - search_zoekt_update_index_used_bytes
   - 1
 - - secrets_management_provision_project_secrets_manager
+  - 1
+- - security_configuration_set_group_pre_receive_secret_detection
   - 1
 - - security_create_security_policy_project
   - 1
