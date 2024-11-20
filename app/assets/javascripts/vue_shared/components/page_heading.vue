@@ -15,7 +15,7 @@ export default {
     <div
       class="gl-my-5 gl-flex gl-flex-wrap gl-items-center gl-justify-between gl-gap-x-5 gl-gap-y-2"
     >
-      <h1 class="gl-heading-1 !gl-m-0" data-testid="page-heading">
+      <h1 class="gl-heading-1 !gl-m-0 gl-w-7/10" data-testid="page-heading">
         <slot name="heading"></slot>
         <template v-if="!$scopedSlots.heading">{{ heading }}</template>
       </h1>
