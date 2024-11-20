@@ -91,41 +91,6 @@ or **Accept Next Line Of Inline Suggestion**:
    or **Accept Next Line Of Inline Suggestion**.
 1. Press <kbd>Enter</kbd> to save your changes.
 
-## Switch GitLab accounts in VS Code
-
-If you use multiple GitLab accounts (such as personal and work), the extension uses your `git remote` URL
-to determine which account to use. In some cases, the extension can't determine which account to use, and
-must ask you to select which project and account to use. This can happen:
-
-- If you have a single remote URL `git@gitlab.com:gitlab-org/gitlab-vscode-extension.git`, but two accounts for
-  `gitlab.com` (like `@sidney` and `@sidney_work`).
-- If you have a single GitLab account (for example `@sidney`), but you have multiple remotes, like:
-  - `origin`: `git@gitlab.com:gitlab-org/gitlab-vscode-extension.git`
-  - `personal-fork`: `git@gitlab.com:myusername/gitlab-vscode-extension.git`
-
-In these cases, the extension adds a **(multiple projects)** label to show you must choose an account.
-To select an account:
-
-1. On the vertical menu bar, select **GitLab Workflow** (**{tanuki}**) to display the extension sidebar.
-1. Expand **Issues and Merge Requests**.
-1. Select the line containing **(multiple projects)** to expand the list of accounts.
-1. Select the option you want to use:
-   ![select project-account combination](../img/select-project-account_v17_7.png)
-
-The **Issues and Merge requests** list updates with your information.
-
-### Change your selection
-
-To change your account selection for a project:
-
-1. On the vertical menu bar, select **GitLab Workflow** (**{tanuki}**) to display the extension sidebar.
-1. Expand **Issues and Merge Requests** to show the project list.
-1. Right-click the project's name, and select  **Clear selected project**.
-
-## Use slash commands
-
-Issues and merge requests support [GitLab slash commands](../../user/project/integrations/gitlab_slack_application.md#slash-commands) to perform actions directly in VS Code.
-
 ## Create a snippet
 
 Create a [snippet](../../user/snippets.md) to store and share bits of code and text with other users.
@@ -198,62 +163,18 @@ To view issues and merge requests for a specific project:
    - All project merge requests
    - Your [custom queries](custom_queries.md)
 
-Select an issue or merge request to open it in a new VS Code tab.
-
-## Review a merge request
-
-Use this extension to review, comment on, and approve merge requests without leaving VS Code:
-
-1. While viewing [issues and merge requests](#view-issues-and-merge-requests) in VS Code, select the
-   merge request you want to review. Its sidebar entry expands with more information.
-1. Under the merge request's number and title, select **Description** to read more about the merge request.
-1. To review the proposed changes to a file, select the file from the list to show it in a VS Code tab.
-   Diff comments are shown inline in the tab. In the list, deleted files are marked in red:
+1. Select an issue or merge request to open it in a new VS Code tab.
+1. Optional. If you select a merge request, its sidebar entry expands to show all files changed
+   in the merge request. Deleted files are marked in red. For example:
 
    ![An alphabetical list of files changed in this merge request, including the type of changes.](../img/vscode_view_changed_file_v17_6.png)
 
-Use the diff to:
-
-- Review and create discussions.
-- Resolve and unresolve these discussions.
-- Delete and edit individual comments.
-
-### Compare with default branch
-
-<!-- vale gitlab_base.InclusiveLanguage = NO -->
-
-To compare your branch with your project's default branch, without creating a merge request:
-
-1. Open the Command Palette:
-   - For macOS, press <kbd>Command</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>.
-   - For Windows or Linux, press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>.
-1. In the Command Palette, search for **GitLab: Compare current branch with master** and press <kbd>Enter</kbd>.
-
-The extension opens a new browser tab. It shows a diff between the most recent commit on your branch, and
-the most recent commit on your project's default branch.
-
-<!-- vale gitlab_base.InclusiveLanguage = YES -->
-
-### Open current file in GitLab UI
-
-To open a file from your current GitLab project in the GitLab UI, with specific lines highlighted:
-
-1. Open your desired file in VS Code.
-1. Select the lines you want to highlight.
-1. Open the Command Palette:
-   - For macOS, press <kbd>Command</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>.
-   - For Windows or Linux, press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>.
-1. In the Command Palette, search for **GitLab: Open active file on GitLab** and press <kbd>Enter</kbd>.
+   1. Select a file to view its diff in a VS Code tab.
 
 ## View security findings
 
-DETAILS:
-**Tier:** Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
-
 Prerequisites:
 
-- You're using GitLab Workflow version 3.74.0 or later.
 - Your project includes [Security Risk Management](https://about.gitlab.com/features/?stage=secure) features, such as
   Static Application Security Testing (SAST), Dynamic Application Security Testing (DAST),
   Container Scanning, or Dependency Scanning.
@@ -261,7 +182,7 @@ Prerequisites:
 
 To view security findings:
 
-1. On the vertical menu bar, select **GitLab Workflow** (**{tanuki}**) to display the extension sidebar.
+1. On the left vertical menu bar, select **GitLab Workflow** (**{tanuki}**) to display the extension sidebar.
 1. On the sidebar, expand **Security scanning**.
 1. Select either **New findings** or **Fixed findings**.
 1. Select a desired severity level.
