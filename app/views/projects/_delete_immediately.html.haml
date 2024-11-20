@@ -1,0 +1,5 @@
+%p
+  %strong= _('Deleting the project will delete its repository and all related resources, including issues and merge requests.')
+%p
+  %strong= _('Deleted projects cannot be restored!')
+#js-project-delete-button{ data: project_permanently_delete_button_data(@project) }
