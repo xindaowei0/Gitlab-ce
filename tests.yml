@@ -295,19 +295,12 @@ mapping:
       - '{ee/,}spec/requests/api/**/*hook*_spec.rb'
 
   # Registration/Onboarding
-  - source:
-    - 'ee/app/(controllers|services)/registrations/.*'
-    - 'ee/app/controllers/concerns/ee/onboarding/status\.rb'
-    - 'app/controllers/concerns/onboarding/status\.rb'
-    test:
-    - 'ee/spec/features/registrations/saas/*_spec.rb'
-    - ee/spec/features/registrations/email_opt_in_registration_spec.rb
+  - source: 'ee/app/(controllers|services)/registrations/.*'
+    test: 'ee/spec/features/registrations/saas/*_spec.rb'
 
   # ultimate trials
   - source: 'ee/app/controllers/gitlab_subscriptions/trials_controller\.rb'
-    test:
-    - 'ee/spec/features/gitlab_subscriptions/trials/creation_*_spec.rb'
-    - ee/spec/features/gitlab_subscriptions/trials/access_denied_spec.rb
+    test: 'ee/spec/features/gitlab_subscriptions/trials/creation_*_spec.rb'
 
   # duo pro trials
   - source: 'ee/app/controllers/gitlab_subscriptions/trials/duo_pro_controller\.rb'
