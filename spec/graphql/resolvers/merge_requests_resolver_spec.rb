@@ -524,6 +524,22 @@ RSpec.describe Resolvers::MergeRequestsResolver, feature_category: :code_review_
       end
     end
 
+    describe 'with search argument' do
+      let_it_be(:merge_request_with_title) { create(:merge_request, :unique_branches, title: 'Fixed a bug', **common_attrs) }
+
+      it 'searches merge requests' do
+        result = resolve_mr(project, search: merge_request_with_title.title)
+
+        expect(result).to contain_exactly(merge_request_with_title)
+      end
+
+      it 'does not find anything' do
+        result = resolve_mr(project, search: 'merge request title')
+
+        expect(result).to be_empty
+      end
+    end
+
     context 'with negated milestone argument' do
       it 'filters out merge requests with given milestone title' do
         result = resolve_mr(project, not: { milestone_title: milestone.title })

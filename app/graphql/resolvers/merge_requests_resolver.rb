@@ -2,6 +2,7 @@
 
 module Resolvers
   class MergeRequestsResolver < BaseResolver
+    include SearchArguments
     include ResolvesMergeRequests
     extend ::Gitlab::Graphql::NegatableArguments
 
