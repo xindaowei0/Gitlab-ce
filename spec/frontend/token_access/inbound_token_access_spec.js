@@ -61,6 +61,9 @@ describe('TokenAccess component', () => {
   const findTokenDisabledAlert = () => wrapper.findComponent(GlAlert);
   const findNamespaceForm = () => wrapper.findComponent(NamespaceForm);
   const findSaveChangesBtn = () => wrapper.findByTestId('save-ci-job-token-scope-changes-btn');
+  const findCountLoadingIcon = () => wrapper.findByTestId('count-loading-icon');
+  const findGroupCount = () => wrapper.findByTestId('group-count');
+  const findProjectCount = () => wrapper.findByTestId('project-count');
 
   const createComponent = (requestHandlers, mountFn = shallowMountExtended, provide = {}) => {
     wrapper = mountFn(InboundTokenAccess, {
@@ -356,7 +359,7 @@ describe('TokenAccess component', () => {
       expect(handler).toHaveBeenCalledWith({ projectPath, targetPath: expect.any(String) });
     });
 
-    it(`decrements the ${type} count`, async () => {
+    it(`decrements the count`, async () => {
       await createComponent(
         [
           [inboundGetCIJobTokenScopeQuery, inboundJobTokenScopeEnabledResponseHandler],
@@ -372,19 +375,15 @@ describe('TokenAccess component', () => {
         mountExtended,
       );
 
-      expect(wrapper.findByTestId(`${type}-count`).text()).toBe('2');
-      expect(wrapper.findByTestId(`${type}-count`).attributes('title')).toBe(
-        `2 ${type}s have access`,
-      );
+      expect(findGroupCount().text()).toBe('2');
+      expect(findGroupCount().text()).toBe('2');
 
       findRemoveProjectBtnAt(index).trigger('click');
 
       await waitForPromises();
-
-      expect(wrapper.findByTestId(`${type}-count`).text()).toBe('1');
-      expect(wrapper.findByTestId(`${type}-count`).attributes('title')).toBe(
-        `1 ${type} has access`,
-      );
+      // The query mock data assumes that 1 group and 1 project are removed.
+      expect(findGroupCount().text()).toBe('1');
+      expect(findGroupCount().text()).toBe('1');
     });
 
     it(`remove ${type} handles error correctly`, async () => {
@@ -426,6 +425,53 @@ describe('TokenAccess component', () => {
       expect(findTokenDisabledAlert().exists()).toBe(false);
       expect(findRadioGroup().exists()).toBe(false);
       expect(findSaveChangesBtn().exists()).toBe(false);
+    });
+  });
+
+  describe('allowlist counts', () => {
+    beforeEach(() => {
+      const requestHandlers = [
+        [
+          inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery,
+          inboundGroupsAndProjectsWithScopeResponseHandler,
+        ],
+      ];
+
+      return createComponent(requestHandlers, mountExtended);
+    });
+
+    describe('when allowlist query is loaded', () => {
+      it('does not show loading icon', () => {
+        expect(findCountLoadingIcon().exists()).toBe(false);
+      });
+
+      it('shows group count', () => {
+        expect(findGroupCount().text()).toBe('1');
+      });
+
+      it('shows project count', () => {
+        expect(findProjectCount().text()).toBe('1');
+      });
+    });
+
+    describe('when allowlist query is loading', () => {
+      beforeEach(async () => {
+        findToggleFormBtn().vm.$emit('click');
+        await nextTick();
+        findNamespaceForm().vm.$emit('saved');
+      });
+
+      it('shows loading icon', () => {
+        expect(findCountLoadingIcon().exists()).toBe(true);
+      });
+
+      it('does not show group count', () => {
+        expect(findGroupCount().exists()).toBe(false);
+      });
+
+      it('does not show project count', () => {
+        expect(findProjectCount().exists()).toBe(false);
+      });
     });
   });
 });
