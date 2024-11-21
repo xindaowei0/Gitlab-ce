@@ -46,8 +46,7 @@ module Enums
         coverage_fuzzing: 'gl-coverage-fuzzing.json',
         api_fuzzing: 'gl-api-fuzzing-report.json',
         cyclonedx: 'gl-sbom.cdx.json',
-        annotations: 'gl-annotations.json',
-        repository_xray: 'gl-repository-xray.json'
+        annotations: 'gl-annotations.json'
       }.freeze
 
       INTERNAL_TYPES = {
@@ -68,7 +67,6 @@ module Enums
         lsif: :zip,
         cyclonedx: :gzip,
         annotations: :gzip,
-        repository_xray: :gzip,
 
         # Security reports and license scanning reports are raw artifacts
         # because they used to be fetched by the frontend, but this is not the case anymore.
@@ -183,7 +181,6 @@ module Enums
           cyclonedx: 28, ## EE-specific
           requirements_v2: 29, ## EE-specific
           annotations: 30,
-          repository_xray: 31, ## EE-specific
           jacoco: 32
         }
       end

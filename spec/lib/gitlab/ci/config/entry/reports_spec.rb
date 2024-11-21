@@ -49,7 +49,6 @@ RSpec.describe Gitlab::Ci::Config::Entry::Reports, feature_category: :pipeline_c
         :accessibility | 'gl-accessibility.json'
         :cyclonedx | 'gl-sbom.cdx.zip'
         :annotations | 'gl-annotations.json'
-        :repository_xray | 'gl-repository-xray.json'
       end
 
       with_them do
