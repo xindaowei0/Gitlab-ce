@@ -19,7 +19,7 @@ export default {
 
 <template>
   <span>
-    <gl-icon id="timeline-events-tag-question" name="question-o" variant="info" />
+    <gl-icon id="timeline-events-tag-question" name="question-o" class="gl-text-blue-600" />
 
     <gl-popover
       target="timeline-events-tag-question"
@@ -32,7 +32,7 @@ export default {
         <p class="gl-mb-0">
           {{ $options.i18n.message }}
         </p>
-        <gl-link target="_blank" class="gl-text-sm" :href="$options.learnMoreLink">{{
+        <gl-link target="_blank" class="gl-font-sm" :href="$options.learnMoreLink">{{
           $options.i18n.link
         }}</gl-link
         >.

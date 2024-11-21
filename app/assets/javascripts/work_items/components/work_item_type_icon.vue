@@ -30,11 +30,6 @@ export default {
       required: false,
       default: false,
     },
-    iconVariant: {
-      type: String,
-      required: false,
-      default: 'default',
-    },
   },
   computed: {
     workItemTypeUppercase() {
@@ -68,7 +63,7 @@ export default {
       v-gl-tooltip.hover="showTooltipOnHover"
       :name="iconName"
       :title="workItemTooltipTitle"
-      :variant="iconVariant"
+      class="gl-text-secondary"
     />
     <span v-if="workItemTypeName" :class="{ 'gl-sr-only': !showText }">{{ workItemTypeName }}</span>
   </span>

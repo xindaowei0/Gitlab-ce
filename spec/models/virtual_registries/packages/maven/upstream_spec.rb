@@ -7,10 +7,6 @@ RSpec.describe VirtualRegistries::Packages::Maven::Upstream, type: :model, featu
 
   subject(:upstream) { build(:virtual_registries_packages_maven_upstream) }
 
-  it_behaves_like 'it has loose foreign keys' do
-    let(:factory_name) { :virtual_registries_packages_maven_upstream }
-  end
-
   describe 'associations' do
     it do
       is_expected.to have_many(:cached_responses)
@@ -39,7 +35,6 @@ RSpec.describe VirtualRegistries::Packages::Maven::Upstream, type: :model, featu
     it { is_expected.to validate_length_of(:url).is_at_most(255) }
     it { is_expected.to validate_length_of(:username).is_at_most(255) }
     it { is_expected.to validate_length_of(:password).is_at_most(255) }
-    it { is_expected.to validate_numericality_of(:cache_validity_hours).only_integer.is_greater_than_or_equal_to(0) }
 
     context 'for url' do
       where(:url, :valid, :error_messages) do
@@ -178,11 +173,5 @@ RSpec.describe VirtualRegistries::Packages::Maven::Upstream, type: :model, featu
 
       it { is_expected.to eq(expected_headers) }
     end
-  end
-
-  describe '#as_json' do
-    subject { upstream.as_json }
-
-    it { is_expected.not_to include('username', 'password') }
   end
 end

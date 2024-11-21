@@ -7,7 +7,7 @@ export const MOCK_QUERY = {
   confidential: null,
   group_id: 1,
   language: ['C', 'JavaScript'],
-  label_name: ['Aftersync', 'Brist'],
+  labels: ['60', '37'],
   search: '*',
 };
 
@@ -459,6 +459,9 @@ export const TEST_RAW_BUCKETS = [
 ];
 
 export const TEST_FILTER_DATA = {
+  header: 'Language',
+  scopes: { BLOBS: 'blobs' },
+  filterParam: 'language',
   filters: {
     GO: { label: 'Go', value: 'Go', count: 350 },
     C: { label: 'C', value: 'C', count: 298 },
@@ -900,19 +903,6 @@ export const CURRENT_SCOPE = 'blobs';
 export const defaultProvide = {
   paths: {
     adminUser: '///',
-  },
-};
-
-export const mockGetBlobSearchQueryEmpty = {
-  data: {
-    blobSearch: {
-      fileCount: 0,
-      files: [],
-      matchCount: 0,
-      perPage: 0,
-      searchLevel: 'PROJECT',
-      searchType: 'ZOEKT',
-    },
   },
 };
 
@@ -1677,18 +1667,3 @@ export const mockDataForBlobBody = {
   projectPath: 'Testjs/Test',
   __typename: 'SearchBlobFileType',
 };
-
-export const mockSourceBranches = [
-  {
-    text: 'master',
-    value: 'master',
-  },
-  {
-    text: 'feature',
-    value: 'feature',
-  },
-  {
-    text: 'develop',
-    value: 'develop',
-  },
-];

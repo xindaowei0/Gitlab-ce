@@ -95,12 +95,16 @@ export default {
 <template>
   <div>
     <form-errors-alert v-model="errors" />
-    <gl-card class="gl-mt-0">
+    <gl-card
+      class="gl-mt-0"
+      header-class="gl-px-5 gl-py-4 gl-border-b-1 gl-border-b-solid gl-border-gray-100"
+      body-class="gl-px-5 gl-py-4"
+    >
       <template #header>
         <div class="gl-flex gl-grow">
-          <h4 class="gl-m-0 gl-text-base gl-leading-24">{{ $options.i18n.cardHeaderTitle }}</h4>
+          <h4 class="gl-text-base gl-leading-24 gl-m-0">{{ $options.i18n.cardHeaderTitle }}</h4>
         </div>
-        <p class="gl-m-0 gl-text-sm gl-text-subtle">{{ $options.i18n.cardHeaderDescription }}</p>
+        <p class="gl-text-subtle gl-text-sm gl-m-0">{{ $options.i18n.cardHeaderDescription }}</p>
       </template>
       <gl-form :id="$options.formId">
         <gl-form-fields

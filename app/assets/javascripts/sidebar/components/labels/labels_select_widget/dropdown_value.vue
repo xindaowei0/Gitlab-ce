@@ -103,13 +103,13 @@ export default {
       @click="handleCollapsedClick"
     >
       <gl-icon name="labels" />
-      <span class="collapse-truncated-title gl-px-3 gl-pt-2 gl-text-sm">{{
+      <span class="collapse-truncated-title gl-pt-2 gl-px-3 gl-font-sm">{{
         selectedLabels.length
       }}</span>
     </div>
     <span
       v-if="!selectedLabels.length"
-      class="hide-collapsed gl-text-subtle"
+      class="text-secondary hide-collapsed"
       data-testid="empty-placeholder"
     >
       <slot></slot>

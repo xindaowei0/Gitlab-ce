@@ -62,6 +62,7 @@ export default {
   data() {
     return {
       packageProtectionRules: [],
+      protectionRuleFormVisibility: false,
       packageProtectionRulesQueryPayload: { nodes: [], pageInfo: {} },
       packageProtectionRulesQueryPaginationParams: { first: PAGINATION_DEFAULT_PER_PAGE },
       protectionRuleMutationInProgress: false,
@@ -89,6 +90,9 @@ export default {
     isLoadingPackageProtectionRules() {
       return this.$apollo.queries.packageProtectionRulesQueryPayload.loading;
     },
+    isAddProtectionRuleButtonDisabled() {
+      return this.protectionRuleFormVisibility;
+    },
     modalActionPrimary() {
       return {
         text: s__('PackageRegistry|Delete package protection rule'),
@@ -113,9 +117,6 @@ export default {
   apollo: {
     packageProtectionRulesQueryPayload: {
       query: packagesProtectionRuleQuery,
-      context: {
-        batchKey: 'PackageRegistryProjectSettings',
-      },
       variables() {
         return {
           projectPath: this.projectPath,
@@ -132,9 +133,11 @@ export default {
   },
   methods: {
     showProtectionRuleForm() {
+      this.protectionRuleFormVisibility = true;
       this.$refs.packagesCrud.showForm();
     },
     hideProtectionRuleForm() {
+      this.protectionRuleFormVisibility = false;
       this.$refs.packagesCrud.hideForm();
     },
     refetchProtectionRules() {
@@ -249,7 +252,7 @@ export default {
     {
       key: 'col_4_actions',
       label: __('Actions'),
-      thAlignRight: true,
+      thClass: 'gl-text-right',
       tdClass: '!gl-align-middle gl-text-right',
     },
   ],
@@ -263,12 +266,18 @@ export default {
     :description="$options.i18n.settingBlockDescription"
   >
     <template #default>
-      <crud-component
-        ref="packagesCrud"
-        :title="$options.i18n.settingBlockTitle"
-        :toggle-text="s__('PackageRegistry|Add protection rule')"
-      >
-        <template #form>
+      <crud-component ref="packagesCrud" :title="$options.i18n.settingBlockTitle">
+        <template #actions>
+          <gl-button
+            size="small"
+            :disabled="isAddProtectionRuleButtonDisabled"
+            @click="showProtectionRuleForm"
+          >
+            {{ s__('PackageRegistry|Add protection rule') }}
+          </gl-button>
+        </template>
+
+        <template v-if="protectionRuleFormVisibility" #form>
           <packages-protection-rule-form
             @cancel="hideProtectionRuleForm"
             @submit="refetchProtectionRules"
@@ -305,7 +314,6 @@ export default {
                 :aria-label="$options.i18n.minimumAccessLevelForPush"
                 :options="minimumAccessLevelOptions"
                 :disabled="isProtectionRuleMinimumAccessLevelFormSelectDisabled(item)"
-                data-testid="push-access-select"
                 @change="updatePackageProtectionRule(item)"
               />
             </template>
@@ -318,7 +326,6 @@ export default {
                 icon="remove"
                 :title="__('Delete')"
                 :aria-label="__('Delete')"
-                data-testid="delete-rule-btn"
                 :disabled="isProtectionRuleDeleteButtonDisabled(item)"
                 @click="showProtectionRuleDeletionConfirmModal(item)"
               />

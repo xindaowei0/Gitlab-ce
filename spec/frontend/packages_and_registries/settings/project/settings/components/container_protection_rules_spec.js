@@ -5,7 +5,6 @@ import { mountExtended, extendedWrapper } from 'helpers/vue_test_utils_helper';
 import { getBinding } from 'helpers/vue_mock_directive';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
-import CrudComponent from '~/vue_shared/components/crud_component.vue';
 import ContainerProtectionRuleForm from '~/packages_and_registries/settings/project/components/container_protection_rule_form.vue';
 import ContainerProtectionRules from '~/packages_and_registries/settings/project/components/container_protection_rules.vue';
 import SettingsSection from '~/vue_shared/components/settings/settings_section.vue';
@@ -48,7 +47,6 @@ describe('Container protection rules project settings', () => {
     wrapper = mountFn(ContainerProtectionRules, {
       stubs: {
         SettingsSection,
-        CrudComponent,
         GlModal: true,
       },
       mocks: {
@@ -113,8 +111,26 @@ describe('Container protection rules project settings', () => {
         (protectionRule, i) => {
           expect(findTableRowCell(i, 0).text()).toBe(protectionRule.repositoryPathPattern);
           expect(findTableRowCellComboboxSelectedOption(i, 1).text).toBe('Maintainer');
+          expect(findTableRowCellComboboxSelectedOption(i, 2).text).toBe('Maintainer');
         },
       );
+    });
+
+    it('renders table with container protection rule with blank minimumAccessLevelForDelete', async () => {
+      const containerProtectionRuleQueryResolver = jest.fn().mockResolvedValue(
+        containerProtectionRuleQueryPayload({
+          nodes: [{ ...containerProtectionRulesData[0], minimumAccessLevelForDelete: null }],
+        }),
+      );
+      createComponent({ containerProtectionRuleQueryResolver });
+
+      await waitForPromises();
+
+      expect(findTableRowCell(0, 0).text()).toBe(
+        containerProtectionRulesData[0].repositoryPathPattern,
+      );
+      expect(findTableRowCellComboboxSelectedOption(0, 1).text).toBe('Maintainer');
+      expect(findTableRowCellComboboxSelectedOption(0, 2).text).toBe('Developer (default)');
     });
 
     it('displays table in busy state and shows loading icon inside table', async () => {
@@ -280,13 +296,16 @@ describe('Container protection rules project settings', () => {
     });
 
     describe.each`
-      comboboxName            | minimumAccessLevelAttribute
-      ${'push-access-select'} | ${'minimumAccessLevelForPush'}
+      comboboxName                         | minimumAccessLevelAttribute
+      ${'Minimum access level for push'}   | ${'minimumAccessLevelForPush'}
+      ${'Minimum access level for delete'} | ${'minimumAccessLevelForDelete'}
     `(
       'column "$comboboxName" with selectbox (combobox)',
       ({ comboboxName, minimumAccessLevelAttribute }) => {
         const findComboboxInTableRow = (i) =>
-          extendedWrapper(wrapper.findAllByTestId(comboboxName).at(i));
+          extendedWrapper(findTableRow(i).findByRole('combobox', { name: comboboxName }));
+        const findAllComboboxesInTableRow = (i) =>
+          extendedWrapper(findTableRow(i).findAllByRole('combobox'));
 
         it('contains correct access level as options', async () => {
           createComponent();
@@ -356,19 +375,25 @@ describe('Container protection rules project settings', () => {
 
             await findComboboxInTableRow(0).setValue(accessLevelValueOwner);
 
-            expect(findComboboxInTableRow(0).props('disabled')).toBe(true);
-            expect(findTableRowButtonDelete(0).attributes('disabled')).toBe('disabled');
-
-            expect(findComboboxInTableRow(1).props('disabled')).toBe(false);
-            expect(findTableRowButtonDelete(1).attributes('disabled')).toBeUndefined();
+            findAllComboboxesInTableRow(0).wrappers.forEach((combobox) =>
+              expect(combobox.props('disabled')).toBe(true),
+            );
+            expect(findTableRowButtonDelete(0).props('disabled')).toBe(true);
+            findAllComboboxesInTableRow(1).wrappers.forEach((combobox) =>
+              expect(combobox.props('disabled')).toBe(false),
+            );
+            expect(findTableRowButtonDelete(1).props('disabled')).toBe(false);
 
             await waitForPromises();
 
-            expect(findComboboxInTableRow(0).props('disabled')).toBe(false);
-            expect(findTableRowButtonDelete(0).attributes('disabled')).toBeUndefined();
-
-            expect(findComboboxInTableRow(1).props('disabled')).toBe(false);
-            expect(findTableRowButtonDelete(1).attributes('disabled')).toBeUndefined();
+            findAllComboboxesInTableRow(0).wrappers.forEach((combobox) =>
+              expect(combobox.props('disabled')).toBe(false),
+            );
+            expect(findTableRowButtonDelete(0).props('disabled')).toBe(false);
+            findAllComboboxesInTableRow(1).wrappers.forEach((combobox) =>
+              expect(combobox.props('disabled')).toBe(false),
+            );
+            expect(findTableRowButtonDelete(1).props('disabled')).toBe(false);
           });
 
           it('handles erroneous graphql mutation', async () => {
@@ -477,9 +502,9 @@ describe('Container protection rules project settings', () => {
 
         await clickOnModalPrimaryBtn();
 
-        expect(findTableRowButtonDelete(0).attributes('disabled')).toBe('disabled');
+        expect(findTableRowButtonDelete(0).props().disabled).toBe(true);
 
-        expect(findTableRowButtonDelete(1).attributes('disabled')).toBeUndefined();
+        expect(findTableRowButtonDelete(1).props().disabled).toBe(false);
       });
 
       it('sends graphql mutation', async () => {
@@ -608,8 +633,8 @@ describe('Container protection rules project settings', () => {
         expect(findAddProtectionRuleForm().isVisible()).toBe(true);
       });
 
-      it('hides the button "add protection rule"', () => {
-        expect(findAddProtectionRuleFormSubmitButton().exists()).toBe(false);
+      it('disables the button "add protection rule"', () => {
+        expect(findAddProtectionRuleFormSubmitButton().attributes('disabled')).toBeDefined();
       });
     });
   });

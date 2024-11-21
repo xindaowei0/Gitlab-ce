@@ -2,17 +2,17 @@
 
 require 'spec_helper'
 
-RSpec.describe API::Groups, :with_current_organization, feature_category: :groups_and_projects do
+RSpec.describe API::Groups, feature_category: :groups_and_projects do
   include GroupAPIHelpers
   include UploadHelpers
   include WorkhorseHelpers
 
-  let_it_be(:user1) { create(:user, can_create_group: false, organizations: [current_organization]) }
-  let_it_be(:user2) { create(:user, organizations: [current_organization]) }
-  let_it_be(:user3) { create(:user, organizations: [current_organization]) }
-  let_it_be(:admin) { create(:admin, organizations: [current_organization]) }
-  let_it_be(:group1) { create(:group, path: 'some_path', avatar: File.open(uploaded_image_temp_path), owners: user1, organization: current_organization) }
-  let_it_be(:group2) { create(:group, :private, owners: user2, organization: current_organization) }
+  let_it_be(:user1) { create(:user, can_create_group: false) }
+  let_it_be(:user2) { create(:user) }
+  let_it_be(:user3) { create(:user) }
+  let_it_be(:admin) { create(:admin) }
+  let_it_be(:group1) { create(:group, path: 'some_path', avatar: File.open(uploaded_image_temp_path), owners: user1) }
+  let_it_be(:group2) { create(:group, :private, owners: user2) }
   let_it_be(:project1) { create(:project, namespace: group1) }
   let_it_be(:project2) { create(:project, namespace: group2, name: 'testing') }
   let_it_be(:project3) { create(:project, namespace: group1, path: 'test', visibility_level: Gitlab::VisibilityLevel::PRIVATE) }
@@ -2231,6 +2231,18 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
       end
     end
 
+    context 'when rate_limit_groups_and_projects_api feature flag is disabled' do
+      before do
+        stub_feature_flags(rate_limit_groups_and_projects_api: false)
+      end
+
+      it_behaves_like 'unthrottled endpoint'
+
+      def request
+        get api(path)
+      end
+    end
+
     context 'when authenticated as user' do
       it 'returns the invited groups in the group', :aggregate_failures do
         expect_log_keys(caller_id: "GET /api/:version/groups/:id/invited_groups",
@@ -2342,7 +2354,7 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
       end
 
       it 'filters the invited groups in the group based on relation params', :aggregate_failures do
-        get api("/groups/#{relation_main_group.id}/invited_groups", user1), params: { relation: ['direct'] }
+        get api("/groups/#{relation_main_group.id}/invited_groups", user1), params: { relation: 'direct' }
 
         expect(response).to have_gitlab_http_status(:ok)
         expect(response).to include_pagination_headers
@@ -2351,7 +2363,7 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
       end
 
       it 'returns error message when include relation is invalid' do
-        get api("/groups/#{relation_main_group.id}/invited_groups", user1), params: { relation: ['some random'] }
+        get api("/groups/#{relation_main_group.id}/invited_groups", user1), params: { relation: 'some random' }
 
         expect(response).to have_gitlab_http_status(:bad_request)
         expect(json_response['error']).to eq("relation does not have a valid value")
@@ -2713,12 +2725,25 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
         end
 
         context 'and organization_id is not passed' do
-          context 'and current_organization is set' do
+          context 'and current_organization is set', :with_current_organization do
+            before_all do
+              create(:organization_user, user: user3, organization: current_organization)
+            end
+
             it 'uses current_organization' do
               post api('/groups', user3), params: attributes_for_group_api
 
               expect(response).to have_gitlab_http_status(:created)
               expect(json_response['organization_id']).to eq(current_organization.id)
+            end
+          end
+
+          context 'and current organization is not set' do
+            it 'uses database default value' do
+              post api('/groups', user3), params: attributes_for_group_api
+
+              expect(response).to have_gitlab_http_status(:created)
+              expect(json_response['organization_id']).to eq(Organizations::Organization::DEFAULT_ORGANIZATION_ID)
             end
           end
         end
@@ -2797,7 +2822,7 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
       end
 
       it "creates a nested group", :aggregate_failures do
-        parent = create(:group, organization: current_organization)
+        parent = create(:group)
         parent.add_owner(user3)
         group = attributes_for_group_api parent_id: parent.id
 
@@ -2860,30 +2885,6 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
 
           expect(response).to have_gitlab_http_status(:created)
           expect(json_response['default_branch']).to eq('main')
-        end
-      end
-
-      context 'when creating a nested group with `default_branch_protection_defaults` attribute' do
-        let_it_be(:parent) { create(:group, organization: current_organization) }
-        let_it_be(:params) do
-          attributes_for_group_api(
-            default_branch_protection_defaults: {
-              "allowed_to_push" => [{ "access_level" => Gitlab::Access::DEVELOPER }]
-            },
-            parent_id: parent.id
-          )
-        end
-
-        subject { post api("/groups", user3), params: params }
-
-        before do
-          parent.add_owner(user3)
-        end
-
-        it 'creates group' do
-          subject
-
-          expect(response).to have_gitlab_http_status(:created)
         end
       end
 
@@ -3480,9 +3481,8 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
             ServiceResponse.success(
               message: 'PersonalAccessToken is revoked',
               payload: {
-                revocable: token,
-                type: 'PersonalAccessToken',
-                api_entity: 'PersonalAccessToken'
+                token: token,
+                type: 'PersonalAccessToken'
               }
             )
           end

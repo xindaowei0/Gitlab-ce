@@ -83,8 +83,8 @@ module Gitlab
                   service: {
                     type: "NodePort",
                     nodePorts: {
-                      "gitlab-shell": Cng::Kind::Cluster.host_port_mapping(host_ssh_port),
-                      http: Cng::Kind::Cluster.host_port_mapping(host_http_port)
+                      "gitlab-shell": Cng::Kind::Cluster::SSH_PORT,
+                      http: Cng::Kind::Cluster::HTTP_PORT
                     }
                   }
                 }
@@ -118,7 +118,6 @@ module Gitlab
                   user.personal_access_tokens.build(params).tap do |pat|
                     pat.expires_at = 365.days.from_now
                     pat.set_token("#{admin_token}")
-                    pat.organization = Organizations::Organization.default_organization
                     pat.save!
                   end
                 end

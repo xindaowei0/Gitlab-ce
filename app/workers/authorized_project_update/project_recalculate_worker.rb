@@ -4,10 +4,10 @@ module AuthorizedProjectUpdate
   class ProjectRecalculateWorker
     include ApplicationWorker
 
-    data_consistency :always # rubocop:disable SidekiqLoadBalancing/WorkerDataConsistency -- will change to sticky with feature-flag
+    data_consistency :always
     include Gitlab::ExclusiveLeaseHelpers
 
-    feature_category :permissions
+    feature_category :system_access
     urgency :high
     queue_namespace :authorized_project_update
 

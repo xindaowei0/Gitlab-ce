@@ -220,27 +220,30 @@ describe('IntegrationForm', () => {
     });
 
     describe.each`
-      formActive | method
-      ${true}    | ${'toBeUndefined'}
-      ${false}   | ${'toBeDefined'}
-    `('when `toggle-integration-active` is emitted with $formActive', ({ formActive, method }) => {
-      beforeEach(() => {
-        createComponent({
-          customStateProps: {
-            sections: [mockSectionConnection],
-            manualActivation: true,
-            initialActivated: false,
-          },
+      formActive | novalidate
+      ${true}    | ${undefined}
+      ${false}   | ${'true'}
+    `(
+      'when `toggle-integration-active` is emitted with $formActive',
+      ({ formActive, novalidate }) => {
+        beforeEach(() => {
+          createComponent({
+            customStateProps: {
+              sections: [mockSectionConnection],
+              showActive: true,
+              initialActivated: false,
+            },
+          });
+
+          const section = findAllSections().at(0);
+          section.vm.$emit('toggle-integration-active', formActive);
         });
 
-        const section = findAllSections().at(0);
-        section.vm.$emit('toggle-integration-active', formActive);
-      });
-
-      it(`checks noValidate ${method}`, () => {
-        expect(findGlForm().attributes('novalidate'))[method]();
-      });
-    });
+        it(`sets noValidate to ${novalidate}`, () => {
+          expect(findGlForm().attributes('novalidate')).toBe(novalidate);
+        });
+      },
+    );
 
     describe('when section emits `request-jira-issue-types` event', () => {
       beforeEach(() => {
@@ -266,48 +269,51 @@ describe('IntegrationForm', () => {
 
   describe('ActiveCheckbox', () => {
     describe.each`
-      manualActivation
+      showActive
       ${true}
       ${false}
-    `('when `manualActivation` is $manualActivation', ({ manualActivation }) => {
-      it(`${manualActivation ? 'renders' : 'does not render'} ActiveCheckbox`, () => {
+    `('when `showActive` is $showActive', ({ showActive }) => {
+      it(`${showActive ? 'renders' : 'does not render'} ActiveCheckbox`, () => {
         createComponent({
           customStateProps: {
-            manualActivation,
+            showActive,
           },
         });
 
-        expect(findActiveCheckbox().exists()).toBe(manualActivation);
+        expect(findActiveCheckbox().exists()).toBe(showActive);
       });
     });
 
     describe.each`
-      formActive | method
-      ${true}    | ${'toBeUndefined'}
-      ${false}   | ${'toBeDefined'}
-    `('when `toggle-integration-active` is emitted with $formActive', ({ formActive, method }) => {
-      beforeEach(() => {
-        createComponent({
-          customStateProps: {
-            manualActivation: true,
-            initialActivated: false,
-          },
+      formActive | novalidate
+      ${true}    | ${undefined}
+      ${false}   | ${'true'}
+    `(
+      'when `toggle-integration-active` is emitted with $formActive',
+      ({ formActive, novalidate }) => {
+        beforeEach(() => {
+          createComponent({
+            customStateProps: {
+              showActive: true,
+              initialActivated: false,
+            },
+          });
+
+          findActiveCheckbox().vm.$emit('toggle-integration-active', formActive);
         });
 
-        findActiveCheckbox().vm.$emit('toggle-integration-active', formActive);
-      });
-
-      it(`checks noValidate ${method}`, () => {
-        expect(findGlForm().attributes('novalidate'))[method]();
-      });
-    });
+        it(`sets noValidate to ${novalidate}`, () => {
+          expect(findGlForm().attributes('novalidate')).toBe(novalidate);
+        });
+      },
+    );
   });
 
   describe('Response to the "save" event (form submission)', () => {
     const prepareComponentAndSave = async (initialActivated = true, checkValidityReturn) => {
       createComponent({
         customStateProps: {
-          manualActivation: true,
+          showActive: true,
           initialActivated,
           fields: [mockField],
         },
@@ -364,7 +370,7 @@ describe('IntegrationForm', () => {
       beforeEach(async () => {
         createComponent({
           customStateProps: {
-            manualActivation: true,
+            showActive: true,
             fields: [mockField],
           },
           mountFn: mountExtended,
@@ -390,7 +396,7 @@ describe('IntegrationForm', () => {
       beforeEach(() => {
         createComponent({
           customStateProps: {
-            manualActivation: true,
+            showActive: true,
             testPath: mockTestPath,
           },
           mountFn: mountExtended,

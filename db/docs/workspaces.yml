@@ -3,7 +3,7 @@ table_name: workspaces
 classes:
 - RemoteDevelopment::Workspace
 feature_categories:
-- workspaces
+- remote_development
 description: Remote Development Workspaces
 introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/105783
 milestone: '16.0'
@@ -12,4 +12,3 @@ allow_cross_foreign_keys:
 - gitlab_main_clusterwide
 sharding_key:
   project_id: projects
-table_size: small

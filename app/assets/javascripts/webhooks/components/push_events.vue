@@ -39,7 +39,7 @@ export default {
     <div v-if="pushEventsData" class="gl-pl-6">
       <gl-form-radio-group v-model="branchFilterStrategyData" name="hook[branch_filter_strategy]">
         <gl-form-radio
-          class="branch-filter-strategy-radio gl-mt-2"
+          class="gl-mt-2 branch-filter-strategy-radio"
           value="all_branches"
           data-testid="rule_all_branches"
         >
@@ -48,7 +48,7 @@ export default {
 
         <!-- wildcard -->
         <gl-form-radio
-          class="branch-filter-strategy-radio gl-mt-2"
+          class="gl-mt-2 branch-filter-strategy-radio"
           value="wildcard"
           data-testid="rule_wildcard"
         >
@@ -66,7 +66,7 @@ export default {
         </div>
         <p
           v-if="branchFilterStrategyData === 'wildcard'"
-          class="form-text custom-control gl-text-subtle"
+          class="form-text text-muted custom-control"
         >
           <gl-sprintf :message="$options.descriptionText.wildcard">
             <template #WILDCARD_CODE_STABLE>
@@ -80,7 +80,7 @@ export default {
 
         <!-- regex -->
         <gl-form-radio
-          class="branch-filter-strategy-radio gl-mt-2"
+          class="gl-mt-2 branch-filter-strategy-radio"
           value="regex"
           data-testid="rule_regex"
         >
@@ -97,10 +97,7 @@ export default {
           />
         </div>
 
-        <p
-          v-if="branchFilterStrategyData === 'regex'"
-          class="form-text custom-control gl-text-subtle"
-        >
+        <p v-if="branchFilterStrategyData === 'regex'" class="form-text text-muted custom-control">
           <gl-sprintf :message="$options.descriptionText.regex">
             <template #REGEX_CODE>
               <code>{{ $options.REGEX_CODE }}</code>

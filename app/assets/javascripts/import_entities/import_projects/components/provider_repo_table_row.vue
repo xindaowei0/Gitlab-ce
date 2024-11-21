@@ -34,14 +34,13 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
-  inject: {
-    userNamespace: {
-      default: null,
-    },
-  },
   props: {
     repo: {
       type: Object,
+      required: true,
+    },
+    userNamespace: {
+      type: String,
       required: true,
     },
     optionalStages: {
@@ -67,11 +66,6 @@ export default {
 
     displayFullPath() {
       return this.repo.importedProject?.fullPath.replace(/^\//, '');
-    },
-
-    showMembershipsWarning() {
-      const userNamespaceSelected = this.importTarget.targetNamespace === this.userNamespace;
-      return this.isImportNotStarted && userNamespaceSelected;
     },
 
     isFinished() {
@@ -158,10 +152,7 @@ export default {
     },
   },
 
-  helpPath: helpPagePath('/user/project/import/github'),
-  membershipsHelpPath: helpPagePath('user/project/import/index', {
-    anchor: 'user-contribution-and-membership-mapping',
-  }),
+  helpUrl: helpPagePath('/user/project/import/github.md'),
 };
 </script>
 
@@ -172,16 +163,16 @@ export default {
     :data-qa-source-project="repo.importSource.fullName"
   >
     <td>
-      <gl-link :href="repo.importSource.providerLink" target="_blank" data-testid="provider-link"
+      <gl-link :href="repo.importSource.providerLink" target="_blank" data-testid="providerLink"
         >{{ repo.importSource.fullName }}
         <gl-icon v-if="repo.importSource.providerLink" name="external-link" />
       </gl-link>
-      <div v-if="isFinished" class="gl-mt-2 gl-text-sm">
+      <div v-if="isFinished" class="gl-font-sm gl-mt-2">
         <gl-sprintf :message="s__('BulkImport|Last imported to %{link}')">
           <template #link>
             <gl-link
               :href="repo.importedProject.fullPath"
-              class="gl-text-sm"
+              class="gl-font-sm"
               target="_blank"
               data-testid="go-to-project-link"
             >
@@ -192,24 +183,24 @@ export default {
       </div>
     </td>
     <td data-testid="fullPath">
-      <div class="gl-flex sm:gl-flex-wrap">
+      <div class="gl-display-flex gl-sm-flex-wrap">
         <template v-if="repo.importSource.target">{{ repo.importSource.target }}</template>
         <template v-else-if="isImportNotStarted || isSelectedForReimport">
-          <div class="gl-flex gl-w-full gl-items-stretch">
+          <div class="gl-display-flex gl-align-items-stretch gl-w-full">
             <import-target-dropdown
               :selected="importTarget.targetNamespace"
               :user-namespace="userNamespace"
               @select="onSelect"
             />
             <div
-              class="gl-flex gl-items-center gl-border-0 gl-border-b-1 gl-border-t-1 gl-border-solid gl-border-gray-400 gl-px-3"
+              class="gl-px-3 gl-display-flex gl-align-items-center gl-border-solid gl-border-0 gl-border-t-1 gl-border-b-1 gl-border-gray-400"
             >
               /
             </div>
             <gl-form-input
               ref="newNameInput"
               v-model="newNameInput"
-              class="gl-rounded-bl-none gl-rounded-tl-none"
+              class="gl-rounded-top-left-none gl-rounded-bottom-left-none"
               data-testid="project-path-field"
             />
           </div>
@@ -229,7 +220,7 @@ export default {
               'ImportProjects|Imported files will be kept. You can import this repository again later.',
             )
           }}
-          <gl-link :href="$options.helpPath" target="_blank">{{ __('Learn more.') }}</gl-link>
+          <gl-link :href="$options.helpUrl" target="_blank">{{ __('Learn more.') }}</gl-link>
         </div>
       </gl-tooltip>
       <gl-button
@@ -249,23 +240,6 @@ export default {
       >
         {{ importButtonText }}
       </gl-button>
-      <gl-tooltip :target="() => $refs.membershipsWarning.$el">
-        {{
-          s__(
-            'ImportProjects|Importing a project into a personal namespace results in all contributions being mapped to the same bot user. To map contributions to real users, import projects into a group instead.',
-          )
-        }}
-        <gl-link :href="$options.membershipsHelpPath" target="_blank">{{
-          __('Learn more.')
-        }}</gl-link>
-      </gl-tooltip>
-      <gl-icon
-        v-show="showMembershipsWarning"
-        ref="membershipsWarning"
-        name="warning"
-        class="gl-ml-3 gl-text-orange-500"
-        data-testid="memberships-warning"
-      />
       <gl-icon
         v-if="isFinished"
         v-gl-tooltip

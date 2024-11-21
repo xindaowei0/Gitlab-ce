@@ -35,12 +35,7 @@ module Projects
         return ::Projects::CreateFromTemplateService.new(current_user, params).execute
       end
 
-      @project = Project.new.tap do |p|
-        # Explicitly build an association for ci_cd_settings
-        # See: https://gitlab.com/gitlab-org/gitlab/-/issues/421050
-        p.build_ci_cd_settings
-        p.assign_attributes(params.merge(creator: current_user))
-      end
+      @project = Project.new(params.merge(creator: current_user))
 
       if @import_export_upload
         @import_export_upload.project = project
@@ -136,7 +131,7 @@ module Projects
       yield if block_given?
 
       event_service.create_project(@project, current_user)
-      execute_hooks
+      system_hook_service.execute_hooks_for(@project, :create)
 
       setup_authorizations
 
@@ -217,10 +212,6 @@ module Projects
 
     def create_sast_commit
       ::Security::CiConfiguration::SastCreateService.new(@project, current_user, { initialize_with_sast: true }, commit_on_default: true).execute
-    end
-
-    def execute_hooks
-      system_hook_service.execute_hooks_for(@project, :create)
     end
 
     def repository_object_format

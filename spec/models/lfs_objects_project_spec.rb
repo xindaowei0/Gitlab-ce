@@ -55,26 +55,44 @@ RSpec.describe LfsObjectsProject do
     end
 
     context 'when repository_type is nil' do
+      context 'and ensure_lfs_object_project_uniqueness feature flag is enabled' do
+        before do
+          stub_feature_flags(ensure_lfs_object_project_uniqueness: true)
+          lfs_objects_project.repository_type = nil
+        end
+
+        it 'executes advisory lock' do
+          expect(lfs_objects_project.connection).to receive(:execute).with(/SELECT pg_advisory_xact_lock/)
+          lfs_objects_project.send(:ensure_uniqueness)
+        end
+
+        it 'uses correct lock key' do
+          lock_key = <<~LOCK_KEY.chomp
+            #{lfs_objects_project.project_id}-#{lfs_objects_project.lfs_object_id}-null
+          LOCK_KEY
+
+          expect(lfs_objects_project.connection).to receive(:execute).with(/hashtext\('#{lock_key}'\)/)
+          lfs_objects_project.send(:ensure_uniqueness)
+        end
+      end
+    end
+
+    context 'when ensure_lfs_object_project_uniqueness feature flag is disabled' do
       before do
-        lfs_objects_project.repository_type = nil
+        stub_feature_flags(ensure_lfs_object_project_uniqueness: false)
       end
 
-      it 'executes advisory lock' do
-        expect(lfs_objects_project.connection).to receive(:execute).with(/SELECT pg_advisory_xact_lock/)
-        lfs_objects_project.send(:ensure_uniqueness)
-      end
-
-      it 'uses correct lock key' do
-        lock_key = <<~LOCK_KEY.chomp
-          #{lfs_objects_project.project_id}-#{lfs_objects_project.lfs_object_id}-null
-        LOCK_KEY
-
-        expect(lfs_objects_project.connection).to receive(:execute).with(/hashtext\('#{lock_key}'\)/)
+      it 'does not execute advisory lock' do
+        expect(lfs_objects_project.connection).not_to receive(:execute)
         lfs_objects_project.send(:ensure_uniqueness)
       end
     end
 
     context 'when all conditions are met' do
+      before do
+        stub_feature_flags(ensure_lfs_object_project_uniqueness: true)
+      end
+
       it 'executes advisory lock' do
         expect(lfs_objects_project.connection).to receive(:execute).with(/SELECT pg_advisory_xact_lock/)
         lfs_objects_project.send(:ensure_uniqueness)
@@ -105,7 +123,7 @@ RSpec.describe LfsObjectsProject do
       new_project = create(:project)
 
       allow(ProjectCacheWorker).to receive(:perform_async).and_call_original
-      expect(ProjectCacheWorker).to receive(:perform_async).with(new_project.id, [], %w[lfs_objects_size])
+      expect(ProjectCacheWorker).to receive(:perform_async).with(new_project.id, [], [:lfs_objects_size])
       expect { described_class.link_to_project!(lfs_objects_project.lfs_object, new_project) }
         .to change { described_class.count }
 
@@ -119,7 +137,7 @@ RSpec.describe LfsObjectsProject do
   describe '#update_project_statistics' do
     it 'updates project statistics when the object is added' do
       expect(ProjectCacheWorker).to receive(:perform_async)
-        .with(project.id, [], %w[lfs_objects_size])
+        .with(project.id, [], [:lfs_objects_size])
 
       lfs_objects_project.save!
     end
@@ -128,7 +146,7 @@ RSpec.describe LfsObjectsProject do
       lfs_objects_project.save!
 
       expect(ProjectCacheWorker).to receive(:perform_async)
-        .with(project.id, [], %w[lfs_objects_size])
+        .with(project.id, [], [:lfs_objects_size])
 
       lfs_objects_project.destroy!
     end

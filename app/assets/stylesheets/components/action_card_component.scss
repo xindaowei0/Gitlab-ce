@@ -28,7 +28,7 @@
 
       // stylelint-disable-next-line gitlab/no-gl-class
         &:is(.gl-link):not(:hover) {
-            @apply gl-text-default;
+            color: $gl-text-color;
         }
 
       // stylelint-disable-next-line gitlab/no-gl-class
@@ -64,7 +64,7 @@
         text-wrap: balance;
     }
 
-    &-controls:not(:empty) {
+    &-controls {
         margin-top: $gl-spacing-scale-4;
     }
 }

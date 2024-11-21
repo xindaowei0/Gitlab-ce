@@ -145,14 +145,13 @@ export default {
     <div class="gl-grow md:gl-flex">
       <div class="gl-flex gl-grow gl-items-start">
         <div v-if="showGroupIcon" class="gl-mr-3 gl-flex gl-h-9 gl-shrink-0 gl-items-center">
-          <gl-icon variant="subtle" :name="groupIconName" />
+          <gl-icon class="gl-text-secondary" :name="groupIconName" />
         </div>
         <gl-avatar-labeled
           :entity-id="group.id"
           :entity-name="group.fullName"
           :label="group.fullName"
           :label-link="group.webUrl"
-          :src="group.avatarUrl"
           shape="rect"
           :size="48"
         >
@@ -164,7 +163,7 @@ export default {
                     v-if="visibility"
                     v-gl-tooltip="visibilityTooltip"
                     :name="visibilityIcon"
-                    variant="subtle"
+                    class="gl-text-secondary"
                   />
                 </div>
                 <div class="gl-px-2">

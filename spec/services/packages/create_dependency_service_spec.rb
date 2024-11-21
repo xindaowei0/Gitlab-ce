@@ -81,7 +81,7 @@ RSpec.describe Packages::CreateDependencyService, feature_category: :package_reg
       context 'with existing dependencies' do
         let(:name_and_version_pattern) { dependencies['dependencies'].to_a.flatten }
 
-        let!(:dependency) do
+        before do
           create(
             :packages_dependency,
             name: name_and_version_pattern[0],
@@ -114,6 +114,12 @@ RSpec.describe Packages::CreateDependencyService, feature_category: :package_reg
                 .and change { Packages::DependencyLink.count }.by(1)
             end
           end
+        end
+
+        context 'without project' do
+          let(:project) { nil }
+
+          it_behaves_like 'reuses dependencies'
         end
       end
 

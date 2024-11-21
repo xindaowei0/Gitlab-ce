@@ -121,8 +121,7 @@ RSpec.describe Organizations::OrganizationHelper, feature_category: :cell do
             'id' => organization.id,
             'name' => organization.name,
             'description_html' => organization.description_html,
-            'avatar_url' => 'avatar.jpg',
-            'visibility' => organization.visibility
+            'avatar_url' => 'avatar.jpg'
           },
           'groups_and_projects_organization_path' => '/-/organizations/default/groups_and_projects',
           'users_organization_path' => '/-/organizations/default/users',
@@ -227,8 +226,7 @@ RSpec.describe Organizations::OrganizationHelper, feature_category: :cell do
             'name' => organization.name,
             'path' => organization.path,
             'description' => organization.description,
-            'avatar' => 'avatar.jpg',
-            'visibility_level' => organization.visibility_level
+            'avatar' => 'avatar.jpg'
           },
           'organizations_path' => '/-/organizations',
           'root_url' => 'http://test.host/',
@@ -342,27 +340,27 @@ RSpec.describe Organizations::OrganizationHelper, feature_category: :cell do
           'organization_activity_path' => '/-/organizations/default/activity.json',
           'organization_activity_event_types' => array_including(
             {
-              'title' => 'Comment',
+              'title' => 'Comments',
               'value' => EventFilter::COMMENTS
             },
             {
-              'title' => 'Design',
+              'title' => 'Designs',
               'value' => EventFilter::DESIGNS
             },
             {
-              'title' => 'Issue',
+              'title' => 'Issue events',
               'value' => EventFilter::ISSUE
             },
             {
-              'title' => 'Merge',
+              'title' => 'Merge events',
               'value' => EventFilter::MERGED
             },
             {
-              'title' => 'Repository',
+              'title' => 'Push events',
               'value' => EventFilter::PUSH
             },
             {
-              'title' => 'Membership',
+              'title' => 'Team',
               'value' => EventFilter::TEAM
             },
             {
