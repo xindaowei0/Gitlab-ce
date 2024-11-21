@@ -544,6 +544,8 @@ RSpec.describe 'Dashboard Todos (Vue version)', :js, feature_category: :notifica
   let_it_be(:user2) { create(:user, name: 'Michael Scott') }
   let_it_be(:project) { create(:project, :public, developers: user) }
   let_it_be(:issue) { create(:issue, project: project, due_date: Date.today, title: "Fix bug") }
+  let_it_be(:issue2) { create(:issue, project: project, due_date: Date.today, title: "Update gems") }
+  let_it_be(:issue3) { create(:issue, project: project, due_date: Date.today, title: "Deploy feature") }
 
   # FIXME: The shared example below will work as soon as we drop the /vue part of the URL
   # See https://gitlab.com/gitlab-org/gitlab/-/issues/501269
@@ -619,9 +621,7 @@ RSpec.describe 'Dashboard Todos (Vue version)', :js, feature_category: :notifica
     let!(:todo_marked) { create(:todo, :marked, :pending, user: user, project: project, target: issue, author: user) }
 
     before do
-      sign_in(user)
-      visit vue_dashboard_todos_path
-      wait_for_requests
+      visit_and_wait_for_todos_dashboard
     end
 
     it 'allows to mark a pending todo as done and find it in the Done tab' do
@@ -640,11 +640,92 @@ RSpec.describe 'Dashboard Todos (Vue version)', :js, feature_category: :notifica
     end
   end
 
-  def create_todo(state:)
-    create(:todo, :assigned, state, user: user, project: project, target: issue, author: user2)
+  describe 'sorting' do
+    let!(:oldest_but_most_recently_updated) { create_todo(created_at: 3.days.ago, updated_at: 3.minutes.ago, target: issue) }
+    let!(:middle_old_and_middle_updated) { create_todo(created_at: 2.days.ago, updated_at: 2.hours.ago, target: issue2) }
+    let!(:newest_but_never_updated) { create_todo(created_at: 1.day.ago, updated_at: 1.day.ago, target: issue3) }
+
+    before do
+      visit_and_wait_for_todos_dashboard
+    end
+
+    it 'allows to change sort order and direction' do
+      # default sort is by `created_at` (desc)
+      expect(page).to have_content(
+        /#{newest_but_never_updated.target.title}.*#{middle_old_and_middle_updated.target.title}.*#{oldest_but_most_recently_updated.target.title}/
+      )
+
+      # change direction
+      find('.sorting-direction-button').click
+      expect(page).to have_content(
+        /#{oldest_but_most_recently_updated.target.title}.*#{middle_old_and_middle_updated.target.title}.*#{newest_but_never_updated.target.title}/
+      )
+
+      # change order
+      click_on 'Created' # to open order dropdown
+      find('li', text: 'Updated').click # to change to `updated_at`
+      expect(page).to have_content(
+        /#{newest_but_never_updated.target.title}.*#{middle_old_and_middle_updated.target.title}.*#{oldest_but_most_recently_updated.target.title}/
+      )
+    end
+  end
+
+  describe 'filtering' do
+    let!(:self_assigned) { create_todo(author: user, target: issue) }
+    let!(:self_marked) { create_todo(author: user, target: issue2, action: :marked) }
+    let!(:other_assigned) { create_todo(author: user2, target: issue3) }
+
+    before do
+      visit_and_wait_for_todos_dashboard
+    end
+
+    it 'allows to filter by auther, action etc' do
+      find_by_testid('filtered-search-term').click
+      find('li', text: 'Author').click
+      find('li', text: user.username).click
+      find_by_testid('search-button').click
+
+      expect(page).to have_content(self_assigned.target.title)
+      expect(page).to have_content(self_marked.target.title)
+      expect(page).not_to have_content(other_assigned.target.title)
+
+      find_by_testid('filtered-search-term').click
+      find('li', text: 'Reason').click
+      find('li', text: 'Marked').click
+      find_by_testid('search-button').click
+
+      expect(page).not_to have_content(self_assigned.target.title)
+      expect(page).to have_content(self_marked.target.title)
+      expect(page).not_to have_content(other_assigned.target.title)
+
+      click_on 'Clear'
+
+      expect(page).to have_content(self_assigned.target.title)
+      expect(page).to have_content(self_marked.target.title)
+      expect(page).to have_content(other_assigned.target.title)
+    end
+  end
+
+  def create_todo(action: :assigned, state: :pending, created_at: nil, updated_at: nil, target: issue, author: user2)
+    create(
+      :todo,
+      action,
+      state: state,
+      user: user,
+      created_at: created_at,
+      updated_at: updated_at,
+      project: project,
+      target: target,
+      author: author
+    )
   end
 
   def expect_tab_nav
     expect(page).to have_content(/To Do \d+ Done All/)
+  end
+
+  def visit_and_wait_for_todos_dashboard
+    visit vue_dashboard_todos_path
+    wait_for_requests
   end
 end
