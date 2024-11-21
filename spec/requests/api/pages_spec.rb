@@ -108,6 +108,19 @@ RSpec.describe API::Pages, feature_category: :pages do
         end
       end
 
+      context 'and updates pages default domain redirect' do
+        let(:domain) { 'my.domain.com' }
+        let!(:verified) { create(:pages_domain, project: project, domain: domain) }
+        let(:params) { { pages_default_domain_redirect: domain } }
+
+        it 'updates the pages settings and returns 200' do
+          patch api(path, admin, admin_mode: true), params: params
+
+          expect(response).to have_gitlab_http_status(:ok)
+          expect(json_response['pages_default_domain_redirect']).to eq(domain)
+        end
+      end
+
       context 'when the service returns any kind of error' do
         let(:service_response) { ServiceResponse.error(message: service_error_message) }
         let(:service_error_message) { 'the reason it stopped' }
@@ -164,6 +177,18 @@ RSpec.describe API::Pages, feature_category: :pages do
 
         expect(response).to have_gitlab_http_status(:bad_request)
         expect(json_response['error']).to eq('pages_https_only is invalid')
+      end
+    end
+
+    context 'when pages default domain redirect is invalid' do
+      let!(:verified) { create(:pages_domain, project: project, domain: 'my.domain.com') }
+      let(:invalid_params) { { pages_default_domain_redirect: 'other.domain.com' } }
+
+      it 'returns a 400 bad request' do
+        patch api(path, admin, admin_mode: true), params: invalid_params
+
+        expect(response).to have_gitlab_http_status(:bad_request)
+        expect(json_response['message']).to eq('400 Bad request - pages_default_domain_redirect is invalid')
       end
     end
   end

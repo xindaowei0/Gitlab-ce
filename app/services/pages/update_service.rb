@@ -13,6 +13,7 @@ module Pages
       Project.transaction do
         update_pages_unique_domain_enabled!
         update_pages_https_only!
+        update_pages_default_domain_redirect!
       end
 
       ServiceResponse.success(payload: { project: project })
@@ -30,6 +31,12 @@ module Pages
       return unless params.key?(:pages_https_only)
 
       project.update!(pages_https_only: params[:pages_https_only])
+    end
+
+    def update_pages_default_domain_redirect!
+      return unless params.key?(:pages_default_domain_redirect)
+
+      project.project_setting.update!(pages_default_domain_redirect: params[:pages_default_domain_redirect])
     end
 
     def can_update_page_settings?
