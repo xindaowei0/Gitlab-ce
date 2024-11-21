@@ -100,6 +100,7 @@ export default {
 <template>
   <gl-button
     v-gl-tooltip.hover
+    class="gl-h-7 gl-w-7"
     :icon="isDone ? 'redo' : 'check'"
     :aria-label="isDone ? $options.i18n.markAsPending : $options.i18n.markAsDone"
     :title="tooltipTitle"
