@@ -539,14 +539,14 @@ module API
         present_groups params, groups, serializer: Entities::PublicGroupDetails
       end
 
-      desc 'Transfer a group to a new parent group or promote a subgroup to a root group' do
+      desc 'Transfer a group to a new parent group or promote a subgroup to a top-level group' do
         tags %w[groups]
       end
       params do
         optional :group_id,
           type: Integer,
           desc: 'The ID of the target group to which the group needs to be transferred to.'\
-                'If not provided, the source group will be promoted to a root group.'
+                'If not provided, the source group will be promoted to a top-level group.'
       end
       post ':id/transfer', feature_category: :groups_and_projects do
         group = find_group!(params[:id])
