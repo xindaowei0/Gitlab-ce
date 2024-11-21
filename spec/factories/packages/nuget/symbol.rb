@@ -23,6 +23,11 @@ FactoryBot.define do
       end
     end
 
+    trait :pending_destruction do
+      default
+      orphan
+    end
+
     trait(:object_storage) do
       file_store { Packages::Nuget::SymbolUploader::Store::REMOTE }
     end
