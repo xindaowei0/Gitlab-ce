@@ -316,7 +316,7 @@
 
   .coverage {
     font-size: 12px;
-    @apply gl-text-subtle;
+    color: var(--gray-500, $gray-500);
     line-height: initial;
   }
 }
