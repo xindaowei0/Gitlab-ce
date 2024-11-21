@@ -4370,13 +4370,7 @@ msgstr ""
 msgid "AdminSettings|Setting must be greater than 0."
 msgstr ""
 
-msgid "AdminSettings|Show a banner on merge requests in projects with Jenkins pipelines to prompt migration to GitLab CI/CD instead."
-msgstr ""
-
 msgid "AdminSettings|Show a redirect page that warns you about user-generated content in GitLab Pages."
-msgstr ""
-
-msgid "AdminSettings|Show the migrate from Jenkins banner"
 msgstr ""
 
 msgid "AdminSettings|Silent exports by admins %{silent_admin_exports_link_start}%{icon}%{silent_admin_exports_link_end}"
@@ -6317,9 +6311,6 @@ msgstr[1] ""
 msgid "An unauthenticated user"
 msgstr ""
 
-msgid "An unexpected error occurred"
-msgstr ""
-
 msgid "An unexpected error occurred while checking the project environment."
 msgstr ""
 
@@ -6462,9 +6453,6 @@ msgid "Analytics|Dashboards are created by editing the groups dashboard files."
 msgstr ""
 
 msgid "Analytics|Dashboards are created by editing the projects dashboard files."
-msgstr ""
-
-msgid "Analytics|Data explorer"
 msgstr ""
 
 msgid "Analytics|Data table"
@@ -6617,7 +6605,7 @@ msgstr ""
 msgid "Analytics|Use ClickHouse for supported analytics reports. Available when %{link_start}ClickHouse is configured%{link_end}."
 msgstr ""
 
-msgid "Analytics|Use the data explorer to create custom visualizations. After you save a visualization, you can add it to a dashboard."
+msgid "Analytics|Use the visualization designer to create custom visualizations. After you save a visualization, you can add it to a dashboard."
 msgstr ""
 
 msgid "Analytics|View available dashboards"
@@ -6627,6 +6615,9 @@ msgid "Analytics|View metrics only for users who have consented to activity trac
 msgstr ""
 
 msgid "Analytics|Visualization"
+msgstr ""
+
+msgid "Analytics|Visualization designer"
 msgstr ""
 
 msgid "Analytics|Visualization title"
@@ -11318,131 +11309,7 @@ msgstr ""
 msgid "Checking username availability..."
 msgstr ""
 
-msgid "Checkout|$%{pricePerUserPerYear} per user per year"
-msgstr ""
-
-msgid "Checkout|$%{selectedPlanPrice} per 10 GB storage pack per year"
-msgstr ""
-
-msgid "Checkout|$%{selectedPlanPrice} per pack of 1,000 compute minutes"
-msgstr ""
-
-msgid "Checkout|%d compute pack"
-msgid_plural "Checkout|%d compute packs"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "Checkout|%{cardType} ending in %{lastFourDigits}"
-msgstr ""
-
-msgid "Checkout|%{name}'s GitLab subscription"
-msgstr ""
-
-msgid "Checkout|%{name}'s compute minutes"
-msgstr ""
-
-msgid "Checkout|%{name}'s storage subscription"
-msgstr ""
-
-msgid "Checkout|%{quantity} GB of storage"
-msgstr ""
-
-msgid "Checkout|%{quantity} compute minutes"
-msgstr ""
-
-msgid "Checkout|%{quantity} storage pack"
-msgid_plural "Checkout|%{quantity} storage packs"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "Checkout|%{selectedPlanText}"
-msgstr ""
-
-msgid "Checkout|%{startDate} - %{endDate}"
-msgstr ""
-
-msgid "Checkout|(may be %{linkStart}charged upon purchase%{linkEnd})"
-msgstr ""
-
-msgid "Checkout|(x%{numberOfUsers})"
-msgstr ""
-
-msgid "Checkout|(x%{quantity})"
-msgstr ""
-
-msgid "Checkout|Add active users before adding a coupon."
-msgstr ""
-
-msgid "Checkout|An unknown error has occurred. Please try again by refreshing this page."
-msgstr ""
-
-msgid "Checkout|Billing address"
-msgstr ""
-
-msgid "Checkout|Billing contact"
-msgstr ""
-
-msgid "Checkout|Calculating your subscription..."
-msgstr ""
-
-msgid "Checkout|Checkout"
-msgstr ""
-
-msgid "Checkout|City"
-msgstr ""
-
-msgid "Checkout|Company information"
-msgstr ""
-
 msgid "Checkout|Compute pack"
-msgstr ""
-
-msgid "Checkout|Compute packs are only used after you've used your subscription's monthly quota. The additional compute minutes will roll over month to month and are valid for one year."
-msgstr ""
-
-msgid "Checkout|Confirm purchase"
-msgstr ""
-
-msgid "Checkout|Confirming..."
-msgstr ""
-
-msgid "Checkout|Contact information"
-msgstr ""
-
-msgid "Checkout|Continue to billing"
-msgstr ""
-
-msgid "Checkout|Continue to payment"
-msgstr ""
-
-msgid "Checkout|Country"
-msgstr ""
-
-msgid "Checkout|Coupon code (optional)"
-msgstr ""
-
-msgid "Checkout|Coupon has been applied and by continuing with your purchase, you accept and agree to the %{linkStart}Coupon Terms%{linkEnd}."
-msgstr ""
-
-msgid "Checkout|Create a new group"
-msgstr ""
-
-msgid "Checkout|Credit card form failed to load. Please try again."
-msgstr ""
-
-msgid "Checkout|Credit card form failed to load: %{message}"
-msgstr ""
-
-msgid "Checkout|Discount"
-msgstr ""
-
-msgid "Checkout|Edit"
-msgstr ""
-
-msgid "Checkout|Edit in Customers Portal"
-msgstr ""
-
-msgid "Checkout|Exp %{expirationMonth}/%{expirationYear}"
 msgstr ""
 
 msgid "Checkout|Failed to load countries. Please try again."
@@ -11454,145 +11321,16 @@ msgstr ""
 msgid "Checkout|Failed to load the payment form. Refresh the page and try again."
 msgstr ""
 
-msgid "Checkout|Failed to register credit card. Please try again."
-msgstr ""
-
 msgid "Checkout|GB"
-msgstr ""
-
-msgid "Checkout|GitLab group"
-msgstr ""
-
-msgid "Checkout|GitLab plan"
-msgstr ""
-
-msgid "Checkout|Group"
-msgstr ""
-
-msgid "Checkout|Invalid coupon code. Enter a valid coupon code."
-msgstr ""
-
-msgid "Checkout|Manage the subscription and billing contacts for your billing account in the %{customersPortalLinkStart}Customers Portal%{customersPortalLinkEnd}. Learn more about %{manageContactsLinkStart}how to manage your contacts%{manageContactsLinkEnd}."
-msgstr ""
-
-msgid "Checkout|Must be %{minimumNumberOfUsers} (your seats in use) or more."
-msgstr ""
-
-msgid "Checkout|Must be %{minimumNumberOfUsers} (your seats in use, plus all over limit members) or more. To buy fewer seats, remove members from the group."
-msgstr ""
-
-msgid "Checkout|Must be 1 or more. Cannot be a decimal."
-msgstr ""
-
-msgid "Checkout|Name of company or organization using GitLab"
-msgstr ""
-
-msgid "Checkout|Name: %{errorMessage}"
-msgstr ""
-
-msgid "Checkout|Need more users? Purchase GitLab for your %{company}."
-msgstr ""
-
-msgid "Checkout|Network Error: %{message}"
-msgstr ""
-
-msgid "Checkout|Number of users"
-msgstr ""
-
-msgid "Checkout|Payment method"
-msgstr ""
-
-msgid "Checkout|Pricing reflective of %{linkStart}limited-time offer%{linkEnd}."
-msgstr ""
-
-msgid "Checkout|Purchase details"
-msgstr ""
-
-msgid "Checkout|Select"
-msgstr ""
-
-msgid "Checkout|Select a country"
-msgstr ""
-
-msgid "Checkout|Select a state"
-msgstr ""
-
-msgid "Checkout|Something went wrong while loading price details."
-msgstr ""
-
-msgid "Checkout|State"
 msgstr ""
 
 msgid "Checkout|Storage packs"
 msgstr ""
 
-msgid "Checkout|Street address"
-msgstr ""
-
-msgid "Checkout|Subscription contact"
-msgstr ""
-
-msgid "Checkout|Subscription details"
-msgstr ""
-
-msgid "Checkout|Subtotal"
-msgstr ""
-
-msgid "Checkout|Success: subscription"
-msgstr ""
-
-msgid "Checkout|Tax"
-msgstr ""
-
-msgid "Checkout|Tax ID"
-msgstr ""
-
-msgid "Checkout|The maximum amount of seats available to buy is %{maximumSeatLimit}. %{maxSeatLinkStart}Learn more.%{maxSeatLinkEnd}"
-msgstr ""
-
-msgid "Checkout|Total"
-msgstr ""
-
-msgid "Checkout|Total compute minutes: %{quantity}"
-msgstr ""
-
-msgid "Checkout|Total storage: %{quantity} GB"
-msgstr ""
-
-msgid "Checkout|Users"
-msgstr ""
-
-msgid "Checkout|You can only buy a maximum of %{seatLimit} seats."
-msgstr ""
-
-msgid "Checkout|You must buy a minimum of %{seatLimit} seat."
-msgstr ""
-
-msgid "Checkout|You'll create your new group after checkout"
-msgstr ""
-
-msgid "Checkout|Your organization"
-msgstr ""
-
-msgid "Checkout|Your storage subscription has the same term as your main subscription, and the price is prorated accordingly."
-msgstr ""
-
 msgid "Checkout|Your subscription will be applied to this group"
 msgstr ""
 
-msgid "Checkout|Zip code"
-msgstr ""
-
-msgid "Checkout|company or team"
-msgstr ""
-
 msgid "Checkout|compute minutes"
-msgstr ""
-
-msgid "Checkout|x %{quantity} %{units} per pack"
-msgstr ""
-
-msgid "Checkout|x %{quantity} %{units} per pack ="
 msgstr ""
 
 msgid "Cherry-pick this commit"
@@ -12319,7 +12057,7 @@ msgstr ""
 msgid "CloneWorkItem|Cannot clone work item between Projects and Groups."
 msgstr ""
 
-msgid "CloneWorkItem|Cannot clone work item due to insufficient permissions."
+msgid "CloneWorkItem|Cannot clone work item due to insufficient permissions!"
 msgstr ""
 
 msgid "CloneWorkItem|Cannot clone work item to target namespace as it is pending deletion."
@@ -14161,9 +13899,6 @@ msgid "Compliance framework settings have moved."
 msgstr ""
 
 msgid "Compliance frameworks"
-msgstr ""
-
-msgid "Compliance requirement successfully deleted"
 msgstr ""
 
 msgid "ComplianceChainOfCustody| Chain of custody export"
@@ -16195,9 +15930,6 @@ msgid "Could not find design."
 msgstr ""
 
 msgid "Could not find iteration"
-msgstr ""
-
-msgid "Could not get the data properly"
 msgstr ""
 
 msgid "Could not load the user chart. Please refresh the page to try again."
@@ -21807,9 +21539,6 @@ msgstr ""
 msgid "Environments|Stop"
 msgstr ""
 
-msgid "Environments|Stop %{environmentName}"
-msgstr ""
-
 msgid "Environments|Stop environment"
 msgstr ""
 
@@ -21817,6 +21546,9 @@ msgid "Environments|Stop environments that have not been updated since the speci
 msgstr ""
 
 msgid "Environments|Stop unused environments"
+msgstr ""
+
+msgid "Environments|Stopping %{environmentName}"
 msgstr ""
 
 msgid "Environments|Synced"
@@ -23140,9 +22872,6 @@ msgstr ""
 msgid "Failed to deploy to"
 msgstr ""
 
-msgid "Failed to destroy compliance requirement"
-msgstr ""
-
 msgid "Failed to enqueue the rebase operation, possibly due to a long-lived transaction. Try again later."
 msgstr ""
 
@@ -23279,9 +23008,6 @@ msgid "Failed to remove user identity."
 msgstr ""
 
 msgid "Failed to remove user key."
-msgstr ""
-
-msgid "Failed to request a review because no user was specified."
 msgstr ""
 
 msgid "Failed to retrieve page"
@@ -29857,7 +29583,7 @@ msgstr ""
 msgid "InviteMembersModal|%{linkStart}Read more%{linkEnd} about access expiration"
 msgstr ""
 
-msgid "InviteMembersModal|%{linkStart}Read more%{linkEnd} about role permissions. You can change this later."
+msgid "InviteMembersModal|%{linkStart}Read more%{linkEnd} about role permissions"
 msgstr ""
 
 msgid "InviteMembersModal|Access expiration date (optional)"
@@ -29926,7 +29652,7 @@ msgstr ""
 msgid "InviteMembersModal|Select a role"
 msgstr ""
 
-msgid "InviteMembersModal|Select from existing GitLab usernames or enter email addresses"
+msgid "InviteMembersModal|Select members or type email addresses"
 msgstr ""
 
 msgid "InviteMembersModal|Show less"
@@ -35489,10 +35215,7 @@ msgstr ""
 msgid "MoveWorkItem|Cannot move work item between Projects and Groups."
 msgstr ""
 
-msgid "MoveWorkItem|Cannot move work item due to insufficient permissions."
-msgstr ""
-
-msgid "MoveWorkItem|Cannot move work item to same project or group it originates from."
+msgid "MoveWorkItem|Cannot move work item due to insufficient permissions!"
 msgstr ""
 
 msgid "MoveWorkItem|Cannot move work item to target namespace as it is pending deletion."
@@ -36807,9 +36530,6 @@ msgid "Not found."
 msgstr ""
 
 msgid "Not permitted to destroy framework"
-msgstr ""
-
-msgid "Not permitted to destroy requirement"
 msgstr ""
 
 msgid "Not permitted to reset user feed token"
@@ -39874,9 +39594,6 @@ msgstr ""
 msgid "Password|cannot use common phrases (e.g. \"password\")"
 msgstr ""
 
-msgid "Password|must be between 8-128 characters"
-msgstr ""
-
 msgid "Password|requires at least one lowercase letter"
 msgstr ""
 
@@ -41507,9 +41224,6 @@ msgid "Please try again"
 msgstr ""
 
 msgid "Please try again or reach out to %{support_link_start}GitLab Support%{support_link_end}."
-msgstr ""
-
-msgid "Please try and refresh the page. If the problem persists please contact support."
 msgstr ""
 
 msgid "Please use an email address or domain you control."
@@ -45060,36 +44774,6 @@ msgstr ""
 msgid "Purchase seats"
 msgstr ""
 
-msgid "PurchaseStep|An error occurred in the purchase step. If the problem persists please contact support at https://support.gitlab.com."
-msgstr ""
-
-msgid "Purchase|%{stripe3dsLinkStart}3D Secure authentication%{stripe3dsLinkEnd} failed. Please try the credit card again, or %{salesLinkStart}contact our sales team%{salesLinkEnd} to purchase."
-msgstr ""
-
-msgid "Purchase|%{stripe3dsLinkStart}3D Secure authentication%{stripe3dsLinkEnd} is not supported. Please %{salesLinkStart}contact our sales team%{salesLinkEnd} to purchase, or try a different credit card."
-msgstr ""
-
-msgid "Purchase|3D Secure authentication failed"
-msgstr ""
-
-msgid "Purchase|A full name in your profile is required to make a purchase. Check that the full name field in your %{userProfileLinkStart}user profile%{userProfileLinkEnd} has both a first and last name, then retry the purchase. If the problem persists, %{supportLinkStart}contact support%{supportLinkEnd}."
-msgstr ""
-
-msgid "Purchase|An error occurred with your purchase because your group is currently linked to an expired subscription. %{supportLinkStart}Open a support ticket%{supportLinkEnd}, and our support team will assist with a workaround."
-msgstr ""
-
-msgid "Purchase|An error occurred with your purchase. We detected a %{customersPortalLinkStart}Customers Portal%{customersPortalLinkEnd} account that matches your email address, but it has not been linked to your GitLab.com account. Follow the %{linkCustomersPortalHelpLinkStart}instructions to link your Customers Portal account%{linkCustomersPortalHelpLinkEnd}, and retry the purchase. If the problem persists, %{supportLinkStart}contact support%{supportLinkEnd}."
-msgstr ""
-
-msgid "Purchase|Authentication required for this transaction"
-msgstr ""
-
-msgid "Purchase|Your card was declined due to insufficient funds. Make sure you have sufficient funds, then retry the purchase or use a different card. If the problem persists, %{supportLinkStart}contact support%{supportLinkEnd}."
-msgstr ""
-
-msgid "Purchase|Your card was declined. Contact your card issuer for more information or %{salesLinkStart}contact our sales team%{salesLinkEnd} to pay with an alternative payment method."
-msgstr ""
-
 msgid "Purchasing more seats does not automatically approve %{strong_start}requested%{strong_end} users."
 msgstr ""
 
@@ -46535,9 +46219,6 @@ msgstr ""
 msgid "Request a new one"
 msgstr ""
 
-msgid "Request a review"
-msgstr ""
-
 msgid "Request changes"
 msgstr ""
 
@@ -46571,9 +46252,6 @@ msgstr ""
 msgid "Requested %{time_ago}"
 msgstr ""
 
-msgid "Requested a review from %{reviewer_users_sentence}."
-msgstr ""
-
 msgid "Requested design version does not exist."
 msgstr ""
 
@@ -46587,9 +46265,6 @@ msgid "Requests"
 msgstr ""
 
 msgid "Requests a Duo Code Review"
-msgstr ""
-
-msgid "Requests a review from %{reviewer_users_sentence}."
 msgstr ""
 
 msgid "Requests for pages at %{code_start}%{help_text_url}%{code_end} redirect to the URL. The destination must meet certain requirements. %{docs_link_start}Learn more%{docs_link_end}."
@@ -54094,9 +53769,6 @@ msgstr ""
 msgid "Subscriptions|End date:"
 msgstr ""
 
-msgid "Subscriptions|I accept the %{privacyLinkStart}Privacy Statement%{privacyLinkEnd} and %{termsLinkStart}Terms of Service%{termsLinkEnd}."
-msgstr ""
-
 msgid "Subscriptions|Last sync"
 msgstr ""
 
@@ -55247,9 +54919,6 @@ msgstr ""
 msgid "The GitLab user to which the Jira user %{jiraDisplayName} will be mapped"
 msgstr ""
 
-msgid "The Hangouts Chat webhook (for example, `https://chat.googleapis.com/v1/spaces...`)."
-msgstr ""
-
 msgid "The ID of the application."
 msgstr ""
 
@@ -55281,9 +54950,6 @@ msgid "The URL should start with http:// or https://"
 msgstr ""
 
 msgid "The URLs for connecting to Elasticsearch. For clustering, add the URLs separated by commas."
-msgstr ""
-
-msgid "The Unify Circuit webhook (for example, `https://circuit.com/rest/v2/webhooks/incoming/...`)."
 msgstr ""
 
 msgid "The XML file must be less than %{max_size} MB."
@@ -57771,6 +57437,12 @@ msgid "Todos|Marked 1 to-do as done"
 msgid_plural "Todos|Marked %d to-dos as done"
 msgstr[0] ""
 msgstr[1] ""
+
+msgid "Todos|Marked as done"
+msgstr ""
+
+msgid "Todos|Marked as undone"
+msgstr ""
 
 msgid "Todos|Member access request"
 msgstr ""
@@ -63651,9 +63323,6 @@ msgstr ""
 msgid "You are being redirected away from GitLab"
 msgstr ""
 
-msgid "You are billed if you exceed this number. %{qsrOverageLinkStart}How does billing work?%{qsrOverageLinkEnd}"
-msgstr ""
-
 msgid "You are currently offline, or the GitLab instance is not reachable."
 msgstr ""
 
@@ -64969,6 +64638,9 @@ msgid "banned user already exists"
 msgstr ""
 
 msgid "before"
+msgstr ""
+
+msgid "beta"
 msgstr ""
 
 msgid "blocks"
