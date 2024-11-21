@@ -8115,6 +8115,9 @@ msgstr ""
 msgid "Author"
 msgstr ""
 
+msgid "Author / Assignee"
+msgstr ""
+
 msgid "Author: %{author_name}"
 msgstr ""
 
@@ -30425,6 +30428,9 @@ msgstr ""
 msgid "Items are already linked"
 msgstr ""
 
+msgid "Items below are excluded from the active count"
+msgstr ""
+
 msgid "Iteration"
 msgstr ""
 
@@ -39863,6 +39869,9 @@ msgid "Password|To be satisfied"
 msgstr ""
 
 msgid "Password|cannot use common phrases (e.g. \"password\")"
+msgstr ""
+
+msgid "Password|must be between 8-128 characters"
 msgstr ""
 
 msgid "Password|requires at least one lowercase letter"
@@ -64957,9 +64966,6 @@ msgid "banned user already exists"
 msgstr ""
 
 msgid "before"
-msgstr ""
-
-msgid "beta"
 msgstr ""
 
 msgid "blocks"
