@@ -355,6 +355,8 @@ export const modelWithoutVersion = {
   versionCount: 0,
   latestVersion: null,
   createdAt: '2023-12-06T12:41:48Z',
+  description: 'A model description',
+  descriptionHtml: 'A model description',
   author: {
     id: 'gid://gitlab/User/1',
     name: 'name',
@@ -364,6 +366,7 @@ export const modelWithoutVersion = {
   _links: {
     showPath: '/my_project/-/ml/models/3',
   },
+  candidateCount: 0,
 };
 
 export const model = {
@@ -386,6 +389,12 @@ export const model = {
 export const modelDetailQuery = {
   data: {
     mlModel: model,
+  },
+};
+
+export const modelWithoutVersionDetailQuery = {
+  data: {
+    mlModel: modelWithoutVersion,
   },
 };
 
