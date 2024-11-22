@@ -52,9 +52,8 @@
 
 .common-note-form {
   .md-area {
-    @apply gl-rounded-lg;
+    @apply gl-rounded-lg gl-bg-default;
     border: 1px solid var(--gl-control-border-color-default);
-    background: var(--gl-control-background-color-default);
     transition: border-color ease-in-out 0.15s,
       box-shadow ease-in-out 0.15s;
 
