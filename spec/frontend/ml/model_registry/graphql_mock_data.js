@@ -146,6 +146,21 @@ export const modelVersionWithCandidateAndAuthor = {
   },
 };
 
+export const modelVersionWithCandidateAndNullAuthor = {
+  id: 'gid://gitlab/Ml::ModelVersion/1',
+  artifactsCount: 1,
+  author: null,
+  createdAt: '2023-12-06T12:41:48Z',
+  version: '1.0.4999',
+  packageId: 'gid://gitlab/Packages::Package/12',
+  description: 'A model version description',
+  descriptionHtml: 'A model version description',
+  candidate,
+  _links: {
+    showPath: '/root/test-project/-/ml/models/1/versions/5000',
+  },
+};
+
 export const graphqlCandidates = [
   {
     id: 'gid://gitlab/Ml::Candidate/1',
