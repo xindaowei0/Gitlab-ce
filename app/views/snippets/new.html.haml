@@ -1,5 +1,7 @@
-- add_to_breadcrumbs _("Snippets"), dashboard_snippets_path
-- page_title _("New snippet")
+- page_title _("New Snippet")
 
-= render ::Layouts::PageHeadingComponent.new(_('New snippet'))
-= render "shared/snippets/form", url: snippets_path(@snippet)
+.page-title-holder.gl-flex.gl-items-center
+  %h1.page-title.gl-font-size-h-display= _('New Snippet')
+
+.gl-mt-3
+  = render "shared/snippets/form", url: snippets_path(@snippet)

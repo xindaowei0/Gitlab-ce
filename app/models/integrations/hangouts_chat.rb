@@ -1,9 +1,7 @@
 # frozen_string_literal: true
 
 module Integrations
-  class HangoutsChat < Integration
-    include Base::ChatNotification
-
+  class HangoutsChat < BaseChatNotification
     # Enum value of the messageReplyOption query parameter that indicates that messages should be created as replies to
     # the specified threads if possible and start new threads otherwise
     # https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces.messages/create#messagereplyoption
@@ -11,22 +9,17 @@ module Integrations
 
     field :webhook,
       section: SECTION_TYPE_CONNECTION,
-      help: -> { _('The Hangouts Chat webhook (for example, `https://chat.googleapis.com/v1/spaces...`).') },
+      help: 'https://chat.googleapis.com/v1/spaces…',
       required: true
 
     field :notify_only_broken_pipelines,
       type: :checkbox,
-      section: SECTION_TYPE_CONFIGURATION,
-      description: -> { _('Send notifications for broken pipelines.') }
+      section: SECTION_TYPE_CONFIGURATION
 
     field :branches_to_be_notified,
       type: :select,
       section: SECTION_TYPE_CONFIGURATION,
       title: -> { s_('Integrations|Branches for which notifications are to be sent') },
-      description: -> {
-                     _('Branches to send notifications for. Valid options are `all`, `default`, `protected`, ' \
-                       'and `default_and_protected`. The default value is `default`.')
-                   },
       choices: -> { branch_choices }
 
     def self.title
@@ -42,12 +35,12 @@ module Integrations
     end
 
     def self.help
-      build_help_page_url(
-        'user/project/integrations/hangouts_chat.md',
-        'Before enabling this integration, create a webhook for the space in Google Chat where you want to ' \
-        'receive notifications from this project.',
-        _('How do I set up a Google Chat webhook?')
-      )
+      docs_link = ActionController::Base.helpers.link_to(_('How do I set up a Google Chat webhook?'),
+        Rails.application.routes.url_helpers.help_page_url('user/project/integrations/hangouts_chat'),
+        target: '_blank', rel: 'noopener noreferrer')
+      format(
+        s_('Before enabling this integration, create a webhook for the space in Google Chat where you want to ' \
+           'receive notifications from this project. %{docs_link}').html_safe, docs_link: docs_link.html_safe)
     end
 
     def default_channel_placeholder; end

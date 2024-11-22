@@ -7,7 +7,6 @@ module Analytics
 
       included do
         include FromUnion
-        include Awardable
 
         scope :by_stage_event_hash_id, ->(id) { where(stage_event_hash_id: id) }
         scope :by_project_id, ->(id) { where(project_id: id) }
@@ -18,19 +17,12 @@ module Analytics
         scope :start_event_timestamp_before, ->(date) { where(arel_table[:start_event_timestamp].lteq(date)) }
         scope :authored, ->(user) { where(author_id: user) }
         scope :with_milestone_id, ->(milestone_id) { where(milestone_id: milestone_id) }
-        scope :without_milestone_id,
-          ->(milestone_id) { where('milestone_id <> ? or milestone_id IS NULL', milestone_id) }
+        scope :without_milestone_id, ->(milestone_id) { where('milestone_id <> ? or milestone_id IS NULL', milestone_id) }
         scope :end_event_is_not_happened_yet, -> { where(end_event_timestamp: nil) }
         scope :for_consistency_check_worker, ->(direction) do
           keyset_order(
-            :end_event_timestamp => {
-              order_expression: arel_order(arel_table[:end_event_timestamp], direction),
-              nullable: direction == :asc ? :nulls_last : :nulls_first
-            },
-            issuable_id_column => {
-              order_expression: arel_order(arel_table[issuable_id_column], direction),
-              nullable: :not_nullable
-            }
+            :end_event_timestamp => { order_expression: arel_order(arel_table[:end_event_timestamp], direction), nullable: direction == :asc ? :nulls_last : :nulls_first },
+            issuable_id_column => { order_expression: arel_order(arel_table[issuable_id_column], direction), nullable: :not_nullable }
           )
         end
         scope :order_by_end_event, ->(direction) do
@@ -38,10 +30,7 @@ module Analytics
           # start_event_timestamp must be included in the ORDER BY clause for the duration
           # calculation to work: SELECT end_event_timestamp - start_event_timestamp
           keyset_order(
-            :end_event_timestamp => {
-              order_expression: arel_order(arel_table[:end_event_timestamp], direction),
-              nullable: direction == :asc ? :nulls_last : :nulls_first
-            },
+            :end_event_timestamp => { order_expression: arel_order(arel_table[:end_event_timestamp], direction), nullable: direction == :asc ? :nulls_last : :nulls_first },
             issuable_id_column => { order_expression: arel_order(arel_table[issuable_id_column], direction) },
             :start_event_timestamp => { order_expression: arel_order(arel_table[:start_event_timestamp], direction) }
           )
@@ -51,10 +40,7 @@ module Analytics
           # start_event_timestamp must be included in the ORDER BY clause for the duration
           # calculation to work: SELECT end_event_timestamp - start_event_timestamp
           keyset_order(
-            :end_event_timestamp => {
-              order_expression: arel_order(arel_table[:end_event_timestamp], direction),
-              nullable: direction == :asc ? :nulls_last : :nulls_first
-            },
+            :end_event_timestamp => { order_expression: arel_order(arel_table[:end_event_timestamp], direction), nullable: direction == :asc ? :nulls_last : :nulls_first },
             issuable_id_column => { order_expression: arel_order(arel_table[issuable_id_column], direction) },
             :start_event_timestamp => { order_expression: arel_order(arel_table[:start_event_timestamp], direction) },
             :duration_in_milliseconds => {
@@ -76,15 +62,6 @@ module Analytics
             :end_event_timestamp => { order_expression: arel_order(arel_table[:end_event_timestamp], direction) },
             :start_event_timestamp => { order_expression: arel_order(arel_table[:start_event_timestamp], direction) }
           )
-        end
-
-        scope :not_authored, ->(user_id) { where(author_id: nil).or(where.not(author_id: user_id)) }
-        scope :not_assigned_to, ->(user) do
-          condition = assignees_model
-            .where(user_id: user)
-            .where(arel_table[issuable_id_column].eq(assignees_model.arel_table[issuable_id_column]))
-
-          where(condition.arel.exists.not)
         end
       end
 

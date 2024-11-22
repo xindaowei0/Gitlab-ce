@@ -60,7 +60,6 @@ FactoryBot.define do
     trait :degenerated do
       options { nil }
       yaml_variables { nil }
-      execution_config { nil }
     end
 
     trait :unique_name do
@@ -232,7 +231,7 @@ FactoryBot.define do
     end
 
     trait :triggered do
-      trigger_request { association :ci_trigger_request, project_id: pipeline.project_id }
+      trigger_request factory: :ci_trigger_request
     end
 
     trait :tag do

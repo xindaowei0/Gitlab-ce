@@ -109,7 +109,6 @@ describe('issue_comment_form component', () => {
     features = {},
     mountFunction = shallowMountExtended,
     store = createStore(),
-    stubs = {},
   } = {}) => {
     store.dispatch('setNoteableData', noteableData);
     store.dispatch('setNotesData', notesData);
@@ -128,7 +127,6 @@ describe('issue_comment_form component', () => {
       provide: {
         glFeatures: features,
       },
-      stubs,
     });
   };
 
@@ -196,10 +194,7 @@ describe('issue_comment_form component', () => {
           const store = createStore({
             actions: {
               saveNote: jest.fn().mockRejectedValue({
-                response: {
-                  status: httpStatus,
-                  data: { quick_actions_status: { error_messages: errors } },
-                },
+                response: { status: httpStatus, data: { errors: { commands_only: errors } } },
               }),
             },
           });
@@ -261,7 +256,7 @@ describe('issue_comment_form component', () => {
             saveNote: jest.fn().mockRejectedValue({
               response: {
                 status: HTTP_STATUS_UNPROCESSABLE_ENTITY,
-                data: { quick_actions_status: { error_messages: [...commandErrors] } },
+                data: { errors: { commands_only: [...commandErrors] } },
               },
             }),
           },
@@ -914,12 +909,5 @@ describe('issue_comment_form component', () => {
         });
       });
     });
-  });
-
-  it('calls append on a markdown editor', () => {
-    mountComponent({ stubs: { MarkdownEditor } });
-    const spy = jest.spyOn(findMarkdownEditor().vm, 'append');
-    wrapper.vm.append('foo');
-    expect(spy).toHaveBeenCalledWith('foo');
   });
 });

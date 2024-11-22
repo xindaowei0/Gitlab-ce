@@ -10,8 +10,8 @@ code_quality:
     - .use-docker-in-docker
     - .code-quality-cache-push
   stage: lint
-  # P95 duration for this job has been 15min from 2024-06-10 until 2024-07-22
-  timeout: 20m
+  # P95 duration for this job has been 14min from 2023-04-01 until 2024-04-01
+  timeout: 15m
   artifacts:
     paths:
       - gl-code-quality-report.json  # GitLab-specific
@@ -83,9 +83,6 @@ secret_detection:
       - gl-dependency-scanning-report.json  # GitLab-specific
     access: 'developer'
     expire_in: 1 week  # GitLab-specific
-  after_script:
-    # Remove sboms in test fixtures so that they are not ingested and scanned.
-    - find spec ee/spec qa -path '**/fixtures/**/gl-sbom*.cdx.json' -delete
 
 gemnasium-dependency_scanning:
   variables:

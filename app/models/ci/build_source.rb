@@ -8,19 +8,18 @@ module Ci
     self.primary_key = :build_id
 
     enum source: {
-      scan_execution_policy: 1,
-      pipeline_execution_policy: 2
+      scan_execution_policy: 1
     }
-
-    enum pipeline_source: Enums::Ci::Pipeline.sources
 
     query_constraints :build_id, :partition_id
     partitionable scope: :build, partitioned: true
 
+    # rubocop:disable Rails/InverseOf -- Will be added once association on build is added
     belongs_to :build, ->(build_name) { in_partition(build_name) },
-      class_name: 'Ci::Build', partition_foreign_key: :partition_id,
-      inverse_of: :build_source
+      class_name: 'Ci::Build', partition_foreign_key: :partition_id
+    # rubocop:enable Rails/InverseOf
 
     validates :build, presence: true
+    validates :source, presence: true
   end
 end

@@ -1,22 +1,15 @@
-import { GlBadge } from '@gitlab/ui';
-import Vue from 'vue';
-import VueApollo from 'vue-apollo';
-import createMockApollo from 'helpers/mock_apollo_helper';
-import CrudComponent from '~/vue_shared/components/crud_component.vue';
+import { GlButton, GlCard, GlIcon, GlPopover } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
-import waitForPromises from 'helpers/wait_for_promises';
 import PipelineFailedJobsWidget from '~/ci/pipelines_page/components/failure_widget/pipeline_failed_jobs_widget.vue';
 import FailedJobsList from '~/ci/pipelines_page/components/failure_widget/failed_jobs_list.vue';
-import getPipelineFailedJobsCount from '~/ci/pipelines_page/graphql/queries/get_pipeline_failed_jobs_count.query.graphql';
-import { failedJobsCountMock } from './mock';
 
-Vue.use(VueApollo);
 jest.mock('~/alert');
 
 describe('PipelineFailedJobsWidget component', () => {
   let wrapper;
 
   const defaultProps = {
+    failedJobsCount: 4,
     isPipelineActive: false,
     pipelineIid: 1,
     pipelinePath: '/pipelines/1',
@@ -25,18 +18,9 @@ describe('PipelineFailedJobsWidget component', () => {
 
   const defaultProvide = {
     fullPath: 'namespace/project/',
-    graphqlPath: 'api/graphql',
   };
 
-  const defaultHandler = jest.fn().mockResolvedValue(failedJobsCountMock);
-
-  const createMockApolloProvider = (handler) => {
-    const requestHandlers = [[getPipelineFailedJobsCount, handler]];
-
-    return createMockApollo(requestHandlers);
-  };
-
-  const createComponent = ({ props = {}, provide = {}, handler = defaultHandler } = {}) => {
+  const createComponent = ({ props = {}, provide = {} } = {}) => {
     wrapper = shallowMountExtended(PipelineFailedJobsWidget, {
       propsData: {
         ...defaultProps,
@@ -46,27 +30,43 @@ describe('PipelineFailedJobsWidget component', () => {
         ...defaultProvide,
         ...provide,
       },
-      stubs: { CrudComponent },
-      apolloProvider: createMockApolloProvider(handler),
+      stubs: { GlCard },
     });
   };
 
-  const findFailedJobsButton = () => wrapper.findByTestId('toggle-button');
-  const findFailedJobsList = () => wrapper.findComponent(FailedJobsList);
-  const findCrudComponent = () => wrapper.findComponent(CrudComponent);
-  const findCount = () => wrapper.findComponent(GlBadge);
-  const findFeedbackButton = () => wrapper.findByTestId('feedback-button');
+  const findFailedJobsCard = () => wrapper.findByTestId('failed-jobs-card');
+  const findFailedJobsButton = () => wrapper.findComponent(GlButton);
+  const findFailedJobsList = () => wrapper.findAllComponents(FailedJobsList);
+  const findInfoIcon = () => wrapper.findComponent(GlIcon);
+  const findInfoPopover = () => wrapper.findComponent(GlPopover);
+
+  describe('when there are no failed jobs', () => {
+    beforeEach(() => {
+      createComponent({ props: { failedJobsCount: 0 } });
+    });
+
+    it('renders the show failed jobs button with a count of 0', () => {
+      expect(findFailedJobsButton().exists()).toBe(true);
+      expect(findFailedJobsButton().text()).toBe('Failed jobs (0)');
+    });
+  });
 
   describe('when there are failed jobs', () => {
-    beforeEach(async () => {
+    beforeEach(() => {
       createComponent();
-
-      await waitForPromises();
     });
 
     it('renders the show failed jobs button with correct count', () => {
       expect(findFailedJobsButton().exists()).toBe(true);
-      expect(findCount().text()).toBe('4');
+      expect(findFailedJobsButton().text()).toBe(`Failed jobs (${defaultProps.failedJobsCount})`);
+    });
+
+    it('renders the info icon', () => {
+      expect(findInfoIcon().exists()).toBe(true);
+    });
+
+    it('renders the info popover', () => {
+      expect(findInfoPopover().exists()).toBe(true);
     });
 
     it('does not render the failed jobs widget', () => {
@@ -74,12 +74,11 @@ describe('PipelineFailedJobsWidget component', () => {
     });
   });
 
-  const CSS_BORDER_CLASSES = 'is-collapsed gl-border-transparent hover:gl-border-default';
+  const CSS_BORDER_CLASSES = 'gl-border-white gl-hover-border-gray-100';
 
   describe('when the job button is clicked', () => {
     beforeEach(async () => {
       createComponent();
-
       await findFailedJobsButton().vm.$emit('click');
     });
 
@@ -88,15 +87,7 @@ describe('PipelineFailedJobsWidget component', () => {
     });
 
     it('removes the CSS border classes', () => {
-      expect(findCrudComponent().attributes('class')).not.toContain(CSS_BORDER_CLASSES);
-    });
-
-    it('the failed jobs button has the correct "aria-expanded" attribute value', () => {
-      expect(findFailedJobsButton().attributes('aria-expanded')).toBe('true');
-    });
-
-    it('displays feedback button', () => {
-      expect(findFeedbackButton().exists()).toBe(true);
+      expect(findFailedJobsCard().attributes('class')).not.toContain(CSS_BORDER_CLASSES);
     });
   });
 
@@ -106,72 +97,41 @@ describe('PipelineFailedJobsWidget component', () => {
     });
 
     it('has the CSS border classes', () => {
-      expect(findCrudComponent().attributes('class')).toContain(CSS_BORDER_CLASSES);
-    });
-
-    it('the failed jobs button has the correct "aria-expanded" attribute value', () => {
-      expect(findFailedJobsButton().attributes('aria-expanded')).toBe('false');
-    });
-
-    it('does not display feedback button', () => {
-      expect(findFeedbackButton().exists()).toBe(false);
+      expect(findFailedJobsCard().attributes('class')).toContain(CSS_BORDER_CLASSES);
     });
   });
 
-  describe('"aria-controls" attribute', () => {
-    it('is set and identifies the correct element', () => {
+  describe('when the job count changes', () => {
+    beforeEach(() => {
       createComponent();
-
-      expect(findFailedJobsButton().attributes('aria-controls')).toBe(
-        'pipeline-failed-jobs-widget',
-      );
-      expect(findCrudComponent().attributes('id')).toBe('pipeline-failed-jobs-widget');
-    });
-  });
-
-  describe('polling', () => {
-    it('does not poll for failed jobs count when pipeline is inactive', async () => {
-      createComponent();
-
-      await waitForPromises();
-
-      expect(defaultHandler).toHaveBeenCalledTimes(1);
-
-      jest.advanceTimersByTime(10000);
-
-      await waitForPromises();
-
-      expect(defaultHandler).toHaveBeenCalledTimes(1);
     });
 
-    it('polls for failed jobs count when pipeline is active', async () => {
-      createComponent({ props: { isPipelineActive: true } });
+    describe('from the prop', () => {
+      it('updates the job count', async () => {
+        const newJobCount = 12;
 
-      await waitForPromises();
+        expect(findFailedJobsButton().text()).toContain(String(defaultProps.failedJobsCount));
 
-      expect(defaultHandler).toHaveBeenCalledTimes(1);
+        await wrapper.setProps({ failedJobsCount: newJobCount });
 
-      jest.advanceTimersByTime(10000);
-
-      await waitForPromises();
-
-      expect(defaultHandler).toHaveBeenCalledTimes(2);
+        expect(findFailedJobsButton().text()).toContain(String(newJobCount));
+      });
     });
-  });
 
-  describe('job retry', () => {
-    it('refetches failed jobs count', async () => {
-      createComponent();
+    describe('from the event', () => {
+      beforeEach(async () => {
+        await findFailedJobsButton().vm.$emit('click');
+      });
 
-      await waitForPromises();
+      it('updates the job count', async () => {
+        const newJobCount = 12;
 
-      expect(defaultHandler).toHaveBeenCalledTimes(1);
+        expect(findFailedJobsButton().text()).toContain(String(defaultProps.failedJobsCount));
 
-      await findFailedJobsButton().vm.$emit('click');
+        await findFailedJobsList().at(0).vm.$emit('failed-jobs-count', newJobCount);
 
-      findFailedJobsList().vm.$emit('job-retried');
-
-      expect(defaultHandler).toHaveBeenCalledTimes(2);
+        expect(findFailedJobsButton().text()).toContain(String(newJobCount));
+      });
     });
   });
 });

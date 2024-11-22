@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe ::Ci::Runners::RegisterRunnerService, '#execute', :freeze_time, feature_category: :runner do
+RSpec.describe ::Ci::Runners::RegisterRunnerService, '#execute', feature_category: :runner do
   let(:registration_token) { 'abcdefg123456' }
   let(:token) {}
   let(:args) { {} }
@@ -104,20 +104,6 @@ RSpec.describe ::Ci::Runners::RegisterRunnerService, '#execute', :freeze_time, f
           expect(Ci::Runner.tagged_with('tag1')).to include(runner)
           expect(Ci::Runner.tagged_with('tag2')).to include(runner)
         end
-
-        it 'does not track runner creation with maintenance note' do
-          expect { execute }.not_to trigger_internal_events('set_runner_maintenance_note')
-        end
-
-        context 'when maintenance note is specified' do
-          let(:args) { { maintenance_note: 'a note' } }
-
-          it 'tracks runner creation with maintenance note' do
-            expect { execute }
-              .to trigger_internal_events('set_runner_maintenance_note')
-              .with(additional_properties: { label: 'instance_type' })
-          end
-        end
       end
 
       context 'with runner token expiration interval', :freeze_time do
@@ -156,20 +142,6 @@ RSpec.describe ::Ci::Runners::RegisterRunnerService, '#execute', :freeze_time, f
         expect(runner).to be_project_type
       end
 
-      it 'does not track runner creation with maintenance note' do
-        expect { execute }.not_to trigger_internal_events('set_runner_maintenance_note')
-      end
-
-      context 'when maintenance note is specified' do
-        let(:args) { { maintenance_note: 'a note' } }
-
-        it 'tracks runner creation with maintenance note' do
-          expect { execute }
-            .to trigger_internal_events('set_runner_maintenance_note')
-            .with(project: project, additional_properties: { label: 'project_type' })
-        end
-      end
-
       context 'with runner registration disabled at instance level' do
         before do
           stub_application_setting(
@@ -189,7 +161,7 @@ RSpec.describe ::Ci::Runners::RegisterRunnerService, '#execute', :freeze_time, f
 
       context 'when it exceeds the application limits' do
         before do
-          create(:ci_runner, :project, :online, projects: [project])
+          create(:ci_runner, :project, projects: [project], contacted_at: 1.second.ago)
           create(:plan_limits, :default_plan, ci_registered_project_runners: 1)
         end
 
@@ -255,20 +227,6 @@ RSpec.describe ::Ci::Runners::RegisterRunnerService, '#execute', :freeze_time, f
         expect(runner).to be_group_type
       end
 
-      it 'does not track runner creation with maintenance note' do
-        expect { execute }.not_to trigger_internal_events('set_runner_maintenance_note')
-      end
-
-      context 'when maintenance note is specified' do
-        let(:args) { { maintenance_note: 'a note' } }
-
-        it 'tracks runner creation with maintenance note' do
-          expect { execute }
-            .to trigger_internal_events('set_runner_maintenance_note')
-            .with(namespace: group, additional_properties: { label: 'group_type' })
-        end
-      end
-
       context 'with runner registration disabled at instance level' do
         before do
           stub_application_setting(
@@ -307,7 +265,7 @@ RSpec.describe ::Ci::Runners::RegisterRunnerService, '#execute', :freeze_time, f
       context 'when abandoned runners cause application limits to not be exceeded' do
         before do
           create(:ci_runner, :group, :stale, groups: [group])
-          create(:ci_runner, :group, :stale, :unregistered, groups: [group])
+          create(:ci_runner, :unregistered, :group, groups: [group], created_at: 4.months.ago)
           create(:plan_limits, :default_plan, ci_registered_group_runners: 1)
         end
 

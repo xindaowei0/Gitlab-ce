@@ -1,41 +1,21 @@
 <script>
-import { GlBadge, GlButton, GlTooltipDirective } from '@gitlab/ui';
-import CrudComponent from '~/vue_shared/components/crud_component.vue';
+import { GlButton, GlBadge } from '@gitlab/ui';
 import { __, sprintf } from '~/locale';
 
 export default {
   components: {
-    GlBadge,
     GlButton,
-    CrudComponent,
-  },
-  directives: {
-    GlTooltip: GlTooltipDirective,
+    GlBadge,
   },
   props: {
     title: {
       type: String,
       required: true,
     },
-    helpContent: {
-      type: String,
-      required: false,
-      default: '',
-    },
     count: {
       type: Number,
       required: false,
       default: null,
-    },
-    hasMergeRequests: {
-      type: Boolean,
-      required: false,
-      default: true,
-    },
-    loading: {
-      type: Boolean,
-      required: false,
-      default: false,
     },
   },
   data() {
@@ -44,6 +24,9 @@ export default {
     };
   },
   computed: {
+    toggleButtonIcon() {
+      return this.open ? 'chevron-down' : 'chevron-right';
+    },
     toggleButtonLabel() {
       return sprintf(
         this.open
@@ -56,47 +39,36 @@ export default {
     },
   },
   watch: {
-    loading(newVal) {
-      this.open = newVal || this.hasMergeRequests;
+    count(newVal) {
+      this.open = newVal > 0;
+    },
+  },
+  methods: {
+    toggleOpen() {
+      this.open = !this.open;
     },
   },
 };
 </script>
 
 <template>
-  <crud-component
-    is-collapsible
-    :collapsed="!open"
-    :toggle-aria-label="toggleButtonLabel"
-    :body-class="{ '!gl-mx-0 gl-mb-0': hasMergeRequests }"
-  >
-    <template #title>
-      {{ title }}
-      <gl-badge v-if="count !== null" size="sm">{{ count }}</gl-badge>
-    </template>
-
-    <template #actions>
+  <section class="gl-bg-gray-50 gl-p-4 gl-rounded-base">
+    <header class="gl-display-flex gl-align-items-center">
       <gl-button
-        v-gl-tooltip
-        :title="helpContent"
-        icon="information-o"
-        variant="link"
-        class="gl-mr-2 gl-self-center"
+        :icon="toggleButtonIcon"
+        size="small"
+        category="tertiary"
+        class="gl-mr-3"
+        :aria-label="toggleButtonLabel"
+        :disabled="count === 0"
+        data-testid="section-toggle-button"
+        @click="toggleOpen"
       />
-    </template>
-
-    <template v-if="!hasMergeRequests && !loading" #empty>
-      {{ __('No merge requests match this list.') }}
-    </template>
-
-    <template #default>
-      <div class="gl-contents" data-testid="section-content">
-        <slot></slot>
-      </div>
-    </template>
-
-    <template v-if="open" #pagination>
-      <slot name="pagination"></slot>
-    </template>
-  </crud-component>
+      <strong>{{ title }}</strong>
+      <gl-badge class="gl-ml-3" variant="neutral">{{ count }}</gl-badge>
+    </header>
+    <div v-if="open" class="gl-mt-3" data-testid="section-content">
+      <slot></slot>
+    </div>
+  </section>
 </template>

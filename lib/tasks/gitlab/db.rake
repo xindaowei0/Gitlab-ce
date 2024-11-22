@@ -115,8 +115,6 @@ namespace :gitlab do
 
       return unless databases_loaded.present? && databases_loaded.all?
 
-      alter_cell_sequences_range
-
       Rake::Task["gitlab:db:lock_writes"].invoke
       Rake::Task['db:seed_fu'].invoke
     end
@@ -129,8 +127,6 @@ namespace :gitlab do
       database_name = ":#{database_name}" if database_name
       load_database = connection.tables.count <= 1
 
-      ActiveRecord::Base.connection_handler.clear_all_connections!(:all)
-
       if load_database
         puts "Running db:schema:load#{database_name} rake task"
         Gitlab::Database.add_post_migrate_path_to_rails(force: true)
@@ -141,26 +137,6 @@ namespace :gitlab do
       end
 
       load_database
-    end
-
-    def alter_cell_sequences_range
-      return unless Gitlab.config.topology_service_enabled? && Gitlab.config.has_configured_cell?
-
-      sequence_range = Gitlab::TopologyServiceClient::CellService.new.cell_sequence_range
-
-      return unless sequence_range.present?
-
-      puts "Running gitlab:db:alter_cell_sequences_range rake task with (#{sequence_range.join(', ')})"
-      Rake::Task["gitlab:db:alter_cell_sequences_range"].invoke(*sequence_range)
-    end
-
-    desc "Clear all connections"
-    task :clear_all_connections do
-      ActiveRecord::Base.connection_handler.clear_all_connections!(:all)
-    end
-
-    ActiveRecord::Tasks::DatabaseTasks.for_each(databases) do |name|
-      Rake::Task["db:test:purge:#{name}"].enhance(['gitlab:db:clear_all_connections'])
     end
 
     desc 'GitLab | DB | Run database migrations and print `unattended_migrations_completed` if action taken'
@@ -516,8 +492,6 @@ namespace :gitlab do
 
       desc 'Checks schema inconsistencies'
       task run: :environment do
-        logger = Logger.new($stdout)
-
         database_model = Gitlab::Database.database_base_models[Gitlab::Database::MAIN_DATABASE_NAME]
         database = Gitlab::Schema::Validation::Sources::Database.new(database_model.connection)
 
@@ -534,7 +508,6 @@ namespace :gitlab do
         inconsistencies.each do |inconsistency|
           puts inconsistency.display
         end
-        logger.info "This task is a diagnostic tool to be used under the guidance of GitLab Support. You should not use the task for routine checks as database inconsistencies might be expected."
       end
     end
 
@@ -571,7 +544,6 @@ namespace :gitlab do
             .reject { |c| c.name =~ /^(?:EE::)?Gitlab::(?:BackgroundMigration|DatabaseImporters)::/ }
             .reject { |c| c.name =~ /^HABTM_/ }
             .reject { |c| c < Gitlab::Database::Migration[1.0]::MigrationRecord }
-            .reject { |c| c.name == 'TmpUser' }
             .each { |c| classes[c.table_name] << c.name if classes.has_key?(c.table_name) && c.name.present? }
 
           sources.each do |source_name|
@@ -587,8 +559,7 @@ namespace :gitlab do
               'feature_categories' => [],
               'description' => nil,
               'introduced_by_url' => nil,
-              'milestone' => milestone,
-              'table_size' => 'small'
+              'milestone' => milestone
             }
 
             if File.exist?(file)

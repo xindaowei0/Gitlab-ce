@@ -1,9 +1,7 @@
+import { mount } from '@vue/test-utils';
 import { pipelines } from 'test_fixtures/pipelines/pipelines.json';
-import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
-import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
-import DownstreamPipelines from '~/ci/pipeline_mini_graph/downstream_pipelines.vue';
 import LegacyPipelineMiniGraph from '~/ci/pipeline_mini_graph/legacy_pipeline_mini_graph/legacy_pipeline_mini_graph.vue';
-import PipelineStages from '~/ci/pipeline_mini_graph/pipeline_stages.vue';
+import PipelineStages from '~/ci/pipeline_mini_graph/legacy_pipeline_mini_graph/legacy_pipeline_stages.vue';
 import mockLinkedPipelines from '../legacy_linked_pipelines_mock_data';
 
 const mockStages = pipelines[0].details.stages;
@@ -12,15 +10,17 @@ describe('Legacy Pipeline Mini Graph', () => {
   let wrapper;
 
   const findLegacyPipelineMiniGraph = () => wrapper.findComponent(LegacyPipelineMiniGraph);
-  const findDownstream = () => wrapper.findComponent(DownstreamPipelines);
   const findPipelineStages = () => wrapper.findComponent(PipelineStages);
-  const findUpstream = () => wrapper.findComponent(CiIcon);
 
+  const findLinkedPipelineUpstream = () =>
+    wrapper.findComponent('[data-testid="pipeline-mini-graph-upstream"]');
+  const findLinkedPipelineDownstream = () =>
+    wrapper.findComponent('[data-testid="pipeline-mini-graph-downstream"]');
   const findDownstreamArrowIcon = () => wrapper.find('[data-testid="downstream-arrow-icon"]');
   const findUpstreamArrowIcon = () => wrapper.find('[data-testid="upstream-arrow-icon"]');
 
   const createComponent = (props = {}) => {
-    wrapper = shallowMountExtended(LegacyPipelineMiniGraph, {
+    wrapper = mount(LegacyPipelineMiniGraph, {
       propsData: {
         stages: mockStages,
         ...props,
@@ -43,13 +43,14 @@ describe('Legacy Pipeline Mini Graph', () => {
         isMergeTrain: false,
         pipelinePath: '',
         stages: expect.any(Array),
+        updateDropdown: false,
         upstreamPipeline: undefined,
       });
     });
 
     it('should have no linked pipelines', () => {
-      expect(findDownstream().exists()).toBe(false);
-      expect(findUpstream().exists()).toBe(false);
+      expect(findLinkedPipelineDownstream().exists()).toBe(false);
+      expect(findLinkedPipelineUpstream().exists()).toBe(false);
     });
 
     it('should not render arrow icons', () => {
@@ -71,19 +72,20 @@ describe('Legacy Pipeline Mini Graph', () => {
         isMergeTrain: false,
         pipelinePath: '',
         stages: expect.any(Array),
+        updateDropdown: false,
         upstreamPipeline: expect.any(Object),
       });
     });
 
     it('should render the upstream linked pipelines mini list only', () => {
-      expect(findUpstream().exists()).toBe(true);
-      expect(findDownstream().exists()).toBe(false);
+      expect(findLinkedPipelineUpstream().exists()).toBe(true);
+      expect(findLinkedPipelineDownstream().exists()).toBe(false);
     });
 
     it('should render an upstream arrow icon only', () => {
       expect(findDownstreamArrowIcon().exists()).toBe(false);
       expect(findUpstreamArrowIcon().exists()).toBe(true);
-      expect(findUpstreamArrowIcon().props('name')).toBe('arrow-right');
+      expect(findUpstreamArrowIcon().props('name')).toBe('long-arrow');
     });
   });
 
@@ -101,19 +103,20 @@ describe('Legacy Pipeline Mini Graph', () => {
         isMergeTrain: false,
         pipelinePath: 'my/pipeline/path',
         stages: expect.any(Array),
+        updateDropdown: false,
         upstreamPipeline: undefined,
       });
     });
 
     it('should render the downstream linked pipelines mini list only', () => {
-      expect(findDownstream().exists()).toBe(true);
-      expect(findUpstream().exists()).toBe(false);
+      expect(findLinkedPipelineDownstream().exists()).toBe(true);
+      expect(findLinkedPipelineUpstream().exists()).toBe(false);
     });
 
     it('should render a downstream arrow icon only', () => {
       expect(findUpstreamArrowIcon().exists()).toBe(false);
       expect(findDownstreamArrowIcon().exists()).toBe(true);
-      expect(findDownstreamArrowIcon().props('name')).toBe('arrow-right');
+      expect(findDownstreamArrowIcon().props('name')).toBe('long-arrow');
     });
   });
 });

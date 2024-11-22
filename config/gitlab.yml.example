@@ -95,8 +95,7 @@ production: &base
 
     ## Date & Time settings
     # Uncomment and customize if you want to change the default time zone of GitLab application.
-    # To see all available time zones in a valid format, run `timedatectl list-timezones`
-    # on a Linux host, or 'TZInfo::Timezone.all_identifiers' in a Rails console.
+    # To see all available zones, run `bundle exec rake time:zones:all RAILS_ENV=production`
     # time_zone: 'UTC'
 
     ## Email settings
@@ -591,6 +590,10 @@ production: &base
     # Periodically migrate diffs from the database to external storage
     schedule_migrate_external_diffs_worker:
       cron: "15 * * * *"
+
+    # Update CI Platform Metrics daily
+    ci_platform_metrics_update_cron_worker:
+      cron: "47 9 * * *"
 
     # Periodically update ci_runner_versions table with up-to-date versions and status.
     ci_runner_versions_reconciliation_worker:
@@ -1281,7 +1284,6 @@ production: &base
     # private_key_file: /home/git/gitlab/config/topology-service-key.pem
 
   cell:
-    # id: 1
     # name: cell-1
 
   gitlab_kas:

@@ -6,7 +6,6 @@ module Packages
       include Gitlab::Utils::StrongMemoize
       include ExclusiveLeaseGuard
 
-      INSTALL_SCRIPT_KEYS = %w[preinstall install postinstall].freeze
       PACKAGE_JSON_NOT_ALLOWED_FIELDS = %w[readme readmeFilename licenseText contributors exports].freeze
       DEFAULT_LEASE_TIMEOUT = 1.hour.to_i
 
@@ -14,10 +13,8 @@ module Packages
       ERROR_REASON_PACKAGE_EXISTS = :package_already_exists
       ERROR_REASON_PACKAGE_LEASE_TAKEN = :package_lease_taken
       ERROR_REASON_PACKAGE_PROTECTED = :package_protected
-      ERROR_REASON_UNAUTHORIZED = :unauthorized
 
       def execute
-        return error('Unauthorized', ERROR_REASON_UNAUTHORIZED) unless can_create_package?
         return error('Version is empty.', ERROR_REASON_INVALID_PARAMETER) if version.blank?
         return error('Attachment data is empty.', ERROR_REASON_INVALID_PARAMETER) if attachment['data'].blank?
         return error('Package already exists.', ERROR_REASON_PACKAGE_EXISTS) if current_package_exists?
@@ -67,35 +64,22 @@ module Packages
       end
 
       def current_package_exists?
-        if Feature.enabled?(:npm_extract_npm_package_model, Feature.current_request)
-          ::Packages::Npm::Package.for_projects(project)
-                                  .with_name(name)
-                                  .with_version(version)
-                                  .not_pending_destruction
-                                  .exists?
-        else
-          project.packages
-                 .npm
-                 .with_name(name)
-                 .with_version(version)
-                 .not_pending_destruction
-                 .exists?
-        end
+        project.packages
+               .npm
+               .with_name(name)
+               .with_version(version)
+               .not_pending_destruction
+               .exists?
       end
 
       def current_package_protected?
-        unless current_user.is_a?(User)
-          return project.package_protection_rules.for_package_type(:npm).for_package_name(name).exists?
-        end
-
-        return false if current_user.can_admin_all_resources?
+        return false if Feature.disabled?(:packages_protected_packages, project)
+        return false if current_user.is_a?(DeployToken)
+        return false if current_user&.can_admin_all_resources?
 
         user_project_authorization_access_level = current_user.max_member_access_for_project(project.id)
-
-        project.package_protection_rules.for_push_exists?(
-          access_level: user_project_authorization_access_level,
-          package_name: name, package_type: :npm
-        )
+        project.package_protection_rules.for_push_exists?(access_level: user_project_authorization_access_level,
+          package_name: name, package_type: :npm)
       end
 
       def name
@@ -112,10 +96,6 @@ module Packages
       end
 
       def package_json
-        if version_data['scripts'] && (version_data['scripts'].keys & INSTALL_SCRIPT_KEYS).any?
-          version_data['hasInstallScript'] = true
-        end
-
         version_data.except(*PACKAGE_JSON_NOT_ALLOWED_FIELDS)
       end
 

@@ -21,9 +21,8 @@ In this tutorial, use the GitLab CLI (`glab`) to:
 
 ## Before you begin
 
-- You must install and sign in to the [GitLab CLI](../../editor_extensions/gitlab_cli/index.md) (`glab`).
-- On GitLab.com and self-managed in GitLab 17.3 and later, you must include the
-  `image: registry.gitlab.com/gitlab-org/step-runner:v0` runner image in the `.gitlab-ci.yml` file.
+To complete this tutorial, you must install [GitLab CLI](../../editor_extensions/gitlab_cli/index.md) (`glab`)
+and be signed in.
 
 ## Create a step
 
@@ -34,9 +33,9 @@ First, create a step with:
 
 1. Create a GitLab project named `zero-to-steps` in your namespace:
 
-   ```shell
-   glab project create zero-to-steps
-   ```
+    ```shell
+    glab project create zero-to-steps
+    ```
 
 1. Go to the root of the project repository:
 
@@ -46,9 +45,9 @@ First, create a step with:
 
 1. Create a `step.yml` file.
 
-   ```shell
-   touch step.yml
-   ```
+    ```shell
+    touch step.yml
+    ```
 
 1. Use a text editor to add a specification to the `step.yml`:
 
@@ -57,27 +56,25 @@ First, create a step with:
      inputs:
        who:
          default: world
-         type: string
    ```
 
-   - `spec` has one input called `who`.
-   - The input `who` is optional because there is a default value.
+    - `spec` has one input called `who`.
+    - The input `who` is optional because there is a default value.
 
 1. To add an implementation to the `step.yml`, add a second YAML document after `spec`, with the `exec` key:
 
-   ```yaml
-   spec:
-     inputs:
-       who:
-         default: world
-         type: string
-   ---
-   exec:
-     command:
-       - bash
-       - -c
-       - "echo hello ${{ inputs.who }}"
-   ```
+    ```yaml
+    spec:
+      inputs:
+        who:
+          default: world
+    ---
+    exec:
+      command:
+        - bash
+        - -c
+        - "echo hello ${{ inputs.who }}"
+    ```
 
 The triple em dash (`---`) separates the file into two YAML documents:
 
@@ -126,12 +123,12 @@ This expression accesses `inputs` and reads the value of `who`:
 
 1. Commit both files and push the project repository. This triggers a pipeline that runs the job:
 
-   ```shell
-   git add .
-   git commit -m 'Part 1 complete'
-   git push --set-upstream origin master
-   glab ci status
-   ```
+    ```shell
+    git add .
+    git commit -m 'Part 1 complete'
+    git push --set-upstream origin master
+    glab ci status
+    ```
 
 1. Follow the job under "View Logs" until the pipeline completes. Here's an example of a successful job:
 
@@ -283,22 +280,20 @@ Add an output to your `hello` step.
      inputs:
        who:
          default: world
-         type: string
      outputs:
-       greeting:
-         type: string
+       greeting: {}
    ---
    exec:
      command:
        - bash
        - -c
-       - "echo greeting=\"hello ${{ inputs.who }}\" | tee ${{ output_file }}"
+       - "echo greeting=hello ${{ inputs.who }} | tee ${{ output_file }}"
    ```
 
    - In this `spec`, you've defined a single output `greeting` without a default. Because
      there is no default, the output `greeting` is required.
    - Outputs are written to a file `${{ output_file }}` (provided at run time) in the form `key=value`.
-   - This step runs `echo greeting=\"hello ${{ inputs.name }}\"` and sends the output to the logs and the output file (`tee ${{ output_file }}`).
+   - This step runs `echo greeting=hello ${{ inputs.name }}` and sends the output to the logs and the output file (`tee ${{ output_file }}`).
 
 1. In `step.yml`, add an output to the step:
 
@@ -342,7 +337,7 @@ The echo step takes a single input `echo`, prints it to the logs, and outputs it
            - name: hello_everybody
              step: .
            - name: all_my_greetings
-             step: gitlab.com/gitlab-org/ci-cd/runner-tools/echo-step@main
+             step: gitlab.com/gitlab-org/ci-cd/runner-tools/echo-step@master
              inputs:
                echo: "all my greetings say ${{ steps.hello_everybody.outputs.all_greetings }}"
      image: registry.gitlab.com/gitlab-org/step-runner:v0
@@ -360,7 +355,7 @@ The echo step takes a single input `echo`, prints it to the logs, and outputs it
    glab ci status
    ```
 
-1. Follow the job under "View Logs" until the pipeline completes. Here's an example of a successful output:
+1. Follow the job under "View Logs" until the pipeline completes completes. Here's an example of a successful output:
 
    ```shell
    $ /step-runner ci

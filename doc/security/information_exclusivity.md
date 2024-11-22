@@ -1,5 +1,5 @@
 ---
-stage: Software Supply Chain Security
+stage: Govern
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
@@ -28,7 +28,7 @@ You can take steps to prevent unintentional sharing and information
 destruction. This limitation is the reason why only certain people are allowed
 to [add users to a project](../user/project/members/index.md)
 and why only a GitLab administrator can
-[force push a protected branch](../user/project/repository/branches/protected.md).
+[force push a protected branch](../user/project/protected_branches.md).
 
 <!-- ## Troubleshooting
 

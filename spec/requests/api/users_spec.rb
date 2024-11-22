@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feature_category: :user_management do
+RSpec.describe API::Users, :aggregate_failures, feature_category: :user_management do
   include WorkhorseHelpers
   include KeysetPaginationHelpers
   include CryptoHelpers
@@ -12,7 +12,6 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
   let_it_be(:key) { create(:key, user: user) }
   let_it_be(:gpg_key) { create(:gpg_key, user: user) }
   let_it_be(:email) { create(:email, user: user) }
-  let_it_be(:organization) { create(:organization) }
 
   let(:blocked_user) { create(:user, :blocked) }
   let(:omniauth_user) { create(:omniauth_user) }
@@ -243,7 +242,7 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
             expect(json_response.second['username']).to eq('a-user2')
           end
 
-          it 'preserves requested ordering with order_by and sort', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/500623' do
+          it 'preserves requested ordering with order_by and sort' do
             get api(path, user, admin_mode: true), params: { search: first_user.username, order_by: 'name', sort: 'desc' }
 
             expect(response).to have_gitlab_http_status(:ok)
@@ -507,61 +506,6 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
         expect(response).to include_pagination_headers
         expect(json_response.size).to eq(1)
         expect(json_response[0]['id']).to eq(external_user.id)
-      end
-
-      it "returns an array of human users" do
-        internal_user
-
-        get api("/users?humans=true", user)
-
-        expect(response).to match_response_schema('public_api/v4/user/basics')
-        expect(response).to include_pagination_headers
-        expect(json_response.size).to eq(2)
-        expect(json_response).to contain_exactly(
-          hash_including('id' => user.id),
-          hash_including('id' => admin.id)
-        )
-      end
-
-      it "returns an array of non human users" do
-        internal_user
-
-        get api("/users?exclude_humans=true", user)
-
-        expect(response).to match_response_schema('public_api/v4/user/basics')
-        expect(response).to include_pagination_headers
-        expect(json_response.size).to eq(1)
-        expect(json_response).to contain_exactly(
-          hash_including('id' => internal_user.id)
-        )
-      end
-
-      it "returns active users" do
-        blocked_user
-        banned_user
-
-        get api("/users?active=true", user)
-
-        expect(response).to match_response_schema('public_api/v4/user/basics')
-        expect(response).to include_pagination_headers
-        expect(json_response.size).to eq(2)
-        expect(json_response).to contain_exactly(
-          hash_including('id' => user.id),
-          hash_including('id' => admin.id)
-        )
-      end
-
-      it "returns an array of non-active users" do
-        deactivated_user
-
-        get api("/users?exclude_active=true", user)
-
-        expect(response).to match_response_schema('public_api/v4/user/basics')
-        expect(response).to include_pagination_headers
-        expect(json_response.size).to eq(1)
-        expect(json_response).to contain_exactly(
-          hash_including('id' => deactivated_user.id)
-        )
       end
 
       it "returns one user" do
@@ -1282,8 +1226,13 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
     end
   end
 
-  describe "POST /users", :with_current_organization do
+  describe "POST /users" do
+    let_it_be(:current_organization) { create(:organization) }
     let(:path) { '/users' }
+
+    before do
+      allow(Current).to receive(:organization).and_return(current_organization)
+    end
 
     it_behaves_like 'POST request permissions for admin mode' do
       let(:params) { attributes_for(:user, projects_limit: 3) }
@@ -2200,35 +2149,6 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
 
         expect(response).to have_gitlab_http_status(:not_found)
         expect(json_response['message']).to eq('404 User Not Found')
-      end
-
-      context 'when the credit card daily verification limit has been exceeded' do
-        before do
-          stub_const("Users::CreditCardValidation::DAILY_VERIFICATION_LIMIT", 1)
-          create(:credit_card_validation, stripe_card_fingerprint: stripe_card_fingerprint)
-        end
-
-        it "returns a 400 error with the reason" do
-          put api(path, admin, admin_mode: true), params: params
-
-          expect(response).to have_gitlab_http_status(:bad_request)
-          expect(json_response['message']).to eq('Credit card verification limit exceeded')
-        end
-      end
-
-      context 'when UpsertCreditCardValidationService returns an unexpected error' do
-        before do
-          allow_next_instance_of(::Users::UpsertCreditCardValidationService) do |instance|
-            allow(instance).to receive(:execute).and_return(ServiceResponse.error(message: 'upsert failed'))
-          end
-        end
-
-        it "returns a generic 400 error" do
-          put api(path, admin, admin_mode: true), params: params
-
-          expect(response).to have_gitlab_http_status(:bad_request)
-          expect(json_response['message']).to eq('400 Bad request')
-        end
       end
     end
   end
@@ -4851,7 +4771,7 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
     end
   end
 
-  describe 'POST /users/:user_id/personal_access_tokens', :with_current_organization do
+  describe 'POST /users/:user_id/personal_access_tokens' do
     let(:name) { 'new pat' }
     let(:expires_at) { 3.days.from_now.to_date.to_s }
     let(:scopes) { %w[api read_user] }
@@ -4924,7 +4844,7 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
     end
   end
 
-  describe 'POST /user/personal_access_tokens', :with_current_organization do
+  describe 'POST /user/personal_access_tokens' do
     using RSpec::Parameterized::TableSyntax
 
     let(:name) { 'new pat' }
@@ -5114,7 +5034,7 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
     end
   end
 
-  describe 'POST /users/:user_id/impersonation_tokens', :with_current_organization do
+  describe 'POST /users/:user_id/impersonation_tokens' do
     let(:name) { 'my new pat' }
     let(:expires_at) { '2016-12-28' }
     let(:scopes) { %w[api read_user] }

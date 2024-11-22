@@ -22,6 +22,7 @@ module GroupsHelper
   end
 
   def can_set_group_diff_preview_in_email?(group)
+    return false unless Feature.enabled?(:diff_preview_in_email, group)
     return false if group.parent&.show_diff_preview_in_email?.equal?(false)
 
     can?(current_user, :set_show_diff_preview_in_email, group)
@@ -40,7 +41,9 @@ module GroupsHelper
   end
 
   def group_icon_url(group, options = {})
-    group = Group.find_by_full_path(group) if group.is_a?(String)
+    if group.is_a?(String)
+      group = Group.find_by_full_path(group)
+    end
 
     group.try(:avatar_url) || ActionController::Base.helpers.image_path('no_group_avatar.png')
   end
@@ -95,20 +98,8 @@ module GroupsHelper
     end
   end
 
-  def group_confirm_modal_data(group:, remove_form_id: nil, permanently_remove: false, button_text: nil)
-    {
-      remove_form_id: remove_form_id,
-      button_text: button_text.nil? ? _('Delete group') : button_text,
-      button_testid: 'remove-group-button',
-      disabled: group.linked_to_subscription?.to_s,
-      confirm_danger_message: remove_group_message(group, permanently_remove),
-      phrase: group.full_path,
-      html_confirmation_message: 'true'
-    }
-  end
-
   # Overridden in EE
-  def remove_group_message(group, permanently_remove)
+  def remove_group_message(group)
     content_tag :div do
       content = ''.html_safe
       content << content_tag(:span, _("You are about to delete the group %{group_name}.") % { group_name: group.name })
@@ -211,8 +202,11 @@ module GroupsHelper
       show_schema_markup: 'true',
       new_subgroup_path: new_group_path(parent_id: group.id, anchor: 'create-group-pane'),
       new_project_path: new_project_path(namespace_id: group.id),
+      new_subgroup_illustration: image_path('illustrations/subgroup-create-new-sm.svg'),
+      new_project_illustration: image_path('illustrations/project-create-new-sm.svg'),
       empty_projects_illustration: image_path('illustrations/empty-state/empty-projects-md.svg'),
-      empty_subgroup_illustration: image_path('illustrations/empty-state/empty-projects-md.svg'),
+      empty_subgroup_illustration: image_path('illustrations/empty-state/empty-subgroup-md.svg'),
+      empty_search_illustration: image_path('illustrations/empty-state/empty-search-md.svg'),
       render_empty_state: 'true',
       can_create_subgroups: can?(current_user, :create_subgroup, group).to_s,
       can_create_projects: can?(current_user, :create_projects, group).to_s
@@ -310,10 +304,7 @@ module GroupsHelper
 
   def group_title_link(group, hidable: false, show_avatar: false)
     link_to(group_path(group), class: "group-path js-breadcrumb-item-text #{'hidable' if hidable}") do
-      if group.try(:avatar_url) || show_avatar
-        icon = render Pajamas::AvatarComponent.new(group, alt: group.name, class: "avatar-tile", size: 16)
-      end
-
+      icon = render Pajamas::AvatarComponent.new(group, alt: group.name, class: "avatar-tile", size: 16) if group.try(:avatar_url) || show_avatar
       [icon, simple_sanitize(group.name)].join.html_safe
     end
   end

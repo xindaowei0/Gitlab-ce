@@ -7,22 +7,22 @@ import PipelinesCiTemplates from '~/ci/pipelines_page/components/empty_state/pip
 describe('Pipelines Empty State', () => {
   let wrapper;
 
-  const findEmptyState = () => wrapper.findComponent(GlEmptyState);
+  const findIllustration = () => wrapper.find('img');
   const findButton = () => wrapper.find('a');
   const pipelinesCiTemplates = () => wrapper.findComponent(PipelinesCiTemplates);
 
-  const createWrapper = (provide = {}) => {
+  const createWrapper = (props = {}) => {
     wrapper = shallowMount(EmptyState, {
       provide: {
         pipelineEditorPath: '',
         suggestedCiTemplates: [],
         anyRunnersAvailable: true,
         ciRunnerSettingsPath: '',
-        canCreatePipeline: true,
-        ...provide,
       },
       propsData: {
         emptyStateSvgPath: 'foo.svg',
+        canSetCi: true,
+        ...props,
       },
       stubs: {
         GlEmptyState,
@@ -42,11 +42,11 @@ describe('Pipelines Empty State', () => {
 
   describe('when user cannot configure CI', () => {
     beforeEach(() => {
-      createWrapper({ canCreatePipeline: false });
+      createWrapper({ canSetCi: false });
     });
 
     it('should render empty state SVG', () => {
-      expect(findEmptyState().props('svgPath')).toBe('foo.svg');
+      expect(findIllustration().attributes('src')).toBe('foo.svg');
     });
 
     it('should render empty state header', () => {

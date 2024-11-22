@@ -80,7 +80,7 @@ A database **reviewer**'s role is to:
 - Perform a first-pass review on the MR and suggest improvements to the author.
 - Once satisfied, relabel the MR with ~"database::reviewed", approve it, and
   request a review from the database **maintainer** suggested by Reviewer
-  Roulette.
+  Roulette. Remove yourself as a reviewer once this has been done.
 
 A database **maintainer**'s role is to:
 
@@ -90,6 +90,7 @@ A database **maintainer**'s role is to:
 - Finally approve the MR and relabel the MR with ~"database::approved"
 - Merge the MR if no other approvals are pending or pass it on to
   other maintainers as required (frontend, backend, documentation).
+  - If not merging, remove yourself as a reviewer.
 
 ### Distributing review workload
 
@@ -235,10 +236,10 @@ Using `update`, `upsert`, `delete`, `update_all`, `upsert_all`, `delete_all` or 
 ActiveRecord methods requires extra care because they modify data and can perform poorly, or they
 can destroy data if improperly scoped. These methods are also
 [incompatible with Common Table Expression (CTE) statements](sql.md#when-to-use-common-table-expressions).
-Danger will comment on a merge request diff when these methods are used.
+Danger will comment on a Merge Request Diff when these methods are used.
 
 Follow documentation for [preparation when adding or modifying queries](#preparation-when-adding-or-modifying-queries)
-to add the raw SQL query and query plan to the merge request description, and request a database review.
+to add the raw SQL query and query plan to the Merge Request description, and request a database review.
 
 ### How to review for database
 
@@ -296,9 +297,3 @@ to add the raw SQL query and query plan to the merge request description, and re
     to queries (changing the query, schema or adding indexes and similar)
   - General guideline is for queries to come in below [100ms execution time](database/query_performance.md#timing-guidelines-for-queries)
   - Avoid N+1 problems and minimize the [query count](merge_request_concepts/performance.md#query-counts).
-
-### Useful tips
-
-- If you often find yourself applying and reverting migrations from a specific branch, you might want to try out
-[`scripts/database/migrate.rb`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/scripts/database/migrate.rb)
-to make this process more efficient.

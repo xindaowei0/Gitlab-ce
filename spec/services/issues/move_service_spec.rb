@@ -151,6 +151,18 @@ RSpec.describe Issues::MoveService, feature_category: :team_planning do
             [old_issue, task1, task2].map(&:title)
           )
         end
+
+        context 'when move_issue_children feature flag is disabled' do
+          before do
+            stub_feature_flags(move_issue_children: false)
+          end
+
+          it "does not move the issue's children", :aggregate_failures do
+            expect { move_service.execute(old_issue, new_project) }.to change { Issue.count }.by(1)
+            expect(new_project.issues.count).to eq(1)
+            expect(new_project.issues.pluck(:title)).to contain_exactly(old_issue.title)
+          end
+        end
       end
 
       context 'issue with award emoji' do
@@ -294,23 +306,10 @@ RSpec.describe Issues::MoveService, feature_category: :team_planning do
         end
 
         it 'executes project issue hooks for both projects' do
-          expect_next_instance_of(
-            WebHookService,
-            new_project_hook,
-            expected_new_project_hook_payload,
-            'issue_hooks',
-            idempotency_key: anything
-          ) do |service|
+          expect_next_instance_of(WebHookService, new_project_hook, expected_new_project_hook_payload, 'issue_hooks') do |service|
             expect(service).to receive(:async_execute).once
           end
-
-          expect_next_instance_of(
-            WebHookService,
-            old_project_hook,
-            expected_old_project_hook_payload,
-            'issue_hooks',
-            idempotency_key: anything
-          ) do |service|
+          expect_next_instance_of(WebHookService, old_project_hook, expected_old_project_hook_payload, 'issue_hooks') do |service|
             expect(service).to receive(:async_execute).once
           end
 
@@ -385,18 +384,6 @@ RSpec.describe Issues::MoveService, feature_category: :team_planning do
         end
       end
 
-      context 'issue with timelogs' do
-        before do
-          create(:timelog, issue: old_issue)
-        end
-
-        it 'calls CopyTimelogsWorker' do
-          expect(WorkItems::CopyTimelogsWorker).to receive(:perform_async).with(old_issue.id, kind_of(Integer))
-
-          move_service.execute(old_issue, new_project)
-        end
-      end
-
       context 'issue relative position' do
         let(:subject) { move_service.execute(old_issue, new_project) }
 
@@ -468,7 +455,7 @@ RSpec.describe Issues::MoveService, feature_category: :team_planning do
     end
   end
 
-  describe '#recreate_related_issues' do
+  describe '#rewrite_related_issues' do
     include_context 'user can move issue'
 
     let(:admin) { create(:admin) }
@@ -495,18 +482,8 @@ RSpec.describe Issues::MoveService, feature_category: :team_planning do
 
     context 'multiple related issues' do
       context 'when admin mode is enabled', :enable_admin_mode do
-        it 'recreates all related issues and retains permissions' do
+        it 'moves all related issues and retains permissions' do
           new_issue = move_service.execute(old_issue, new_project)
-
-          recreated_links = IssueLink.where(source: new_issue).or(IssueLink.where(target: new_issue))
-          old_links_count = IssueLink.where(source: old_issue).or(IssueLink.where(target: old_issue)).count
-
-          expect(recreated_links.count).to eq(4)
-          expect(old_links_count).to eq(0)
-
-          recreated_links.each do |link|
-            expect(link.namespace_id).to eq(link.source.namespace_id)
-          end
 
           expect(new_issue.related_issues(admin))
             .to match_array([authorized_issue_b, authorized_issue_c, authorized_issue_d, unauthorized_issue])
@@ -517,39 +494,20 @@ RSpec.describe Issues::MoveService, feature_category: :team_planning do
           expect(authorized_issue_d.related_issues(user))
             .to match_array([new_issue])
         end
-
-        it 'does not recreate related issues when there are no related links' do
-          IssueLink.where(source: old_issue).or(IssueLink.where(target: old_issue)).delete_all
-
-          new_issue = move_service.execute(old_issue, new_project)
-          recreated_links = IssueLink.where(source: new_issue).or(IssueLink.where(target: new_issue))
-
-          expect(recreated_links.count).to eq(0)
-        end
       end
 
       context 'when admin mode is disabled' do
-        it 'recreates authorized related issues only and retains permissions' do
+        it 'moves all related issues and retains permissions' do
           new_issue = move_service.execute(old_issue, new_project)
 
-          recreated_links = IssueLink.where(source: new_issue).or(IssueLink.where(target: new_issue))
-          old_links_count = IssueLink.where(source: old_issue).or(IssueLink.where(target: old_issue)).count
-
-          expect(recreated_links.count).to eq(4)
-          expect(old_links_count).to eq(0)
-
-          recreated_links.each do |link|
-            expect(link.namespace_id).to eq(link.source.namespace_id)
-          end
-
           expect(new_issue.related_issues(admin))
-            .to match_array([authorized_issue_b, authorized_issue_c, authorized_issue_d])
+              .to match_array([authorized_issue_b, authorized_issue_c, authorized_issue_d])
 
           expect(new_issue.related_issues(user))
-            .to match_array([authorized_issue_b, authorized_issue_c, authorized_issue_d])
+              .to match_array([authorized_issue_b, authorized_issue_c, authorized_issue_d])
 
           expect(authorized_issue_d.related_issues(user))
-            .to match_array([new_issue])
+              .to match_array([new_issue])
         end
       end
     end

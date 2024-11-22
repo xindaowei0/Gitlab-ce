@@ -11,11 +11,10 @@ instrumentation_class: CountBoardsMetric
 distribution:
 - ce
 - ee
-tiers:
+tier:
 - free
 - premium
 - ultimate
 performance_indicator_type:
 - devops_report
 milestone: "<13.9"
-introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/54332

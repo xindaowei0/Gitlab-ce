@@ -5,19 +5,11 @@ module RenderAccessTokens
 
   def active_access_tokens
     tokens = finder(state: 'active', sort: 'expires_at_asc_id_desc').execute.preload_users
-    size = tokens.size
 
-    tokens = tokens.page(page)
-    add_pagination_headers(tokens)
-
-    [represent(tokens), size]
-  end
-
-  def inactive_access_tokens
-    tokens = finder(state: 'inactive', sort: 'updated_at_desc').execute.preload_users
-
-    # We don't call `add_pagination_headers` as this overrides the
-    # pagination of active tokens.
+    if Feature.enabled?('access_token_pagination')
+      tokens = tokens.page(page)
+      add_pagination_headers(tokens)
+    end
 
     represent(tokens)
   end

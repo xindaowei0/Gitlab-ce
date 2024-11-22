@@ -75,7 +75,7 @@ RSpec.describe Gitlab::Database::Dictionary, feature_category: :database do
     it 'returns an array of entries having desired sharding key migration job' do
       entries = dictionary.find_all_having_desired_sharding_key_migration_job
       expect(entries).to all(be_instance_of(Gitlab::Database::Dictionary::Entry))
-      expect(entries.map(&:desired_sharding_key_migration_job_name)).to all(be_present)
+      expect(entries).to all(have_attributes(desired_sharding_key_migration_job_name: String))
     end
   end
 
@@ -156,12 +156,6 @@ RSpec.describe Gitlab::Database::Dictionary, feature_category: :database do
       describe '#gitlab_schema' do
         it 'returns the gitlab_schema of the table' do
           expect(database_dictionary.table_name).to eq('application_settings')
-        end
-      end
-
-      describe '#table_size' do
-        it 'returns the table_size of the table' do
-          expect(database_dictionary.table_size).to eq('small')
         end
       end
 

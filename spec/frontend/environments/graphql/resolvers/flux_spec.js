@@ -1,5 +1,5 @@
 import MockAdapter from 'axios-mock-adapter';
-import { WatchApi, WebSocketWatchManager } from '@gitlab/cluster-client';
+import { WatchApi } from '@gitlab/cluster-client';
 import axios from '~/lib/utils/axios_utils';
 import { HTTP_STATUS_OK, HTTP_STATUS_UNAUTHORIZED } from '~/lib/utils/http_status';
 import { resolvers } from '~/environments/graphql/resolvers';
@@ -10,7 +10,6 @@ import {
 } from '~/environments/graphql/resolvers/kubernetes/constants';
 import {
   fluxKustomizationMock,
-  fluxHelmReleaseMock,
   fluxKustomizationMapped,
   fluxHelmReleaseMapped,
 } from '../mock_data';
@@ -23,15 +22,14 @@ describe('~/frontend/environments/graphql/resolvers', () => {
 
   const configuration = {
     basePath: 'kas-proxy/',
-    headers: { 'GitLab-Agent-Id': '1' },
+    baseOptions: {
+      headers: { 'GitLab-Agent-Id': '1' },
+    },
   };
 
   beforeEach(() => {
     mockResolvers = resolvers();
     mock = new MockAdapter(axios);
-    gon.features = {
-      useWebsocketForK8sWatch: false,
-    };
   });
 
   afterEach(() => {
@@ -65,7 +63,7 @@ describe('~/frontend/environments/graphql/resolvers', () => {
     describe('when the Kustomization data is present', () => {
       beforeEach(() => {
         mock
-          .onGet(endpoint, { withCredentials: true, headers: configuration.headers })
+          .onGet(endpoint, { withCredentials: true, headers: configuration.baseOptions.headers })
           .reply(HTTP_STATUS_OK, {
             apiVersion,
             ...fluxKustomizationMock,
@@ -108,66 +106,11 @@ describe('~/frontend/environments/graphql/resolvers', () => {
 
         expect(kustomizationStatus).toEqual(fluxKustomizationMapped);
       });
-
-      describe('when `useWebsocketForK8sWatch` feature is enabled', () => {
-        const mockWebsocketManager = WebSocketWatchManager.prototype;
-        const mockInitConnectionFn = jest.fn().mockImplementation(() => {
-          return Promise.resolve(mockWebsocketManager);
-        });
-
-        beforeEach(() => {
-          gon.features = {
-            useWebsocketForK8sWatch: true,
-          };
-
-          jest
-            .spyOn(mockWebsocketManager, 'initConnection')
-            .mockImplementation(mockInitConnectionFn);
-          jest.spyOn(mockWebsocketManager, 'on').mockImplementation(jest.fn());
-        });
-
-        it('calls websocket API', async () => {
-          await mockResolvers.Query.fluxKustomization(
-            null,
-            {
-              configuration,
-              fluxResourcePath,
-            },
-            { client },
-          );
-
-          expect(mockInitConnectionFn).toHaveBeenCalledWith({
-            configuration,
-            message: {
-              watchId: `kustomizations-${resourceName}`,
-              watchParams: {
-                fieldSelector: `metadata.name=${resourceName}`,
-                group: 'kustomize.toolkit.fluxcd.io',
-                namespace: resourceNamespace,
-                resource: 'kustomizations',
-                version: 'v1',
-              },
-            },
-          });
-        });
-
-        it("doesn't call watch API", async () => {
-          await mockResolvers.Query.fluxKustomization(
-            null,
-            {
-              configuration,
-              fluxResourcePath,
-            },
-            { client },
-          );
-          expect(mockKustomizationStatusFn).not.toHaveBeenCalled();
-        });
-      });
     });
 
     it('should not watch Kustomization by the metadata name from the cluster_client library when the data is not present', async () => {
       mock
-        .onGet(endpoint, { withCredentials: true, headers: configuration.headers })
+        .onGet(endpoint, { withCredentials: true, headers: configuration.baseOptions.headers })
         .reply(HTTP_STATUS_OK, {});
 
       await mockResolvers.Query.fluxKustomization(
@@ -201,7 +144,7 @@ describe('~/frontend/environments/graphql/resolvers', () => {
     });
   });
 
-  describe('fluxHelmRelease', () => {
+  describe('fluxHelmReleaseStatus', () => {
     const client = { writeQuery: jest.fn() };
     const fluxResourcePath =
       'helm.toolkit.fluxcd.io/v2beta1/namespaces/my-namespace/helmreleases/app';
@@ -213,7 +156,7 @@ describe('~/frontend/environments/graphql/resolvers', () => {
     });
     const mockOnDataFn = jest.fn().mockImplementation((eventName, callback) => {
       if (eventName === 'data') {
-        callback([fluxHelmReleaseMock]);
+        callback([fluxKustomizationMock]);
       }
     });
     const resourceName = 'custom-resource';
@@ -228,14 +171,14 @@ describe('~/frontend/environments/graphql/resolvers', () => {
     describe('when the HelmRelease data is present', () => {
       beforeEach(() => {
         mock
-          .onGet(endpoint, { withCredentials: true, headers: configuration.headers })
+          .onGet(endpoint, { withCredentials: true, headers: configuration.baseOptions.headers })
           .reply(HTTP_STATUS_OK, {
             apiVersion,
-            ...fluxHelmReleaseMock,
+            ...fluxKustomizationMock,
           });
       });
       it('should watch HelmRelease by the metadata name from the cluster_client library when the data is present', async () => {
-        await mockResolvers.Query.fluxHelmRelease(
+        await mockResolvers.Query.fluxHelmReleaseStatus(
           null,
           {
             configuration,
@@ -254,7 +197,7 @@ describe('~/frontend/environments/graphql/resolvers', () => {
       });
 
       it('should return data when received from the library', async () => {
-        const fluxHelmRelease = await mockResolvers.Query.fluxHelmRelease(
+        const fluxHelmReleaseStatus = await mockResolvers.Query.fluxHelmReleaseStatus(
           null,
           {
             configuration,
@@ -263,16 +206,16 @@ describe('~/frontend/environments/graphql/resolvers', () => {
           { client },
         );
 
-        expect(fluxHelmRelease).toEqual(fluxHelmReleaseMapped);
+        expect(fluxHelmReleaseStatus).toEqual(fluxHelmReleaseMapped);
       });
     });
 
     it('should not watch Kustomization by the metadata name from the cluster_client library when the data is not present', async () => {
       mock
-        .onGet(endpoint, { withCredentials: true, headers: configuration.headers })
+        .onGet(endpoint, { withCredentials: true, headers: configuration.baseOptions.headers })
         .reply(HTTP_STATUS_OK, {});
 
-      await mockResolvers.Query.fluxHelmRelease(
+      await mockResolvers.Query.fluxHelmReleaseStatus(
         null,
         {
           configuration,
@@ -290,7 +233,7 @@ describe('~/frontend/environments/graphql/resolvers', () => {
         .onGet(endpoint, { withCredentials: true, headers: configuration.base })
         .reply(HTTP_STATUS_UNAUTHORIZED, { message: apiError });
 
-      const fluxHelmReleasesError = mockResolvers.Query.fluxHelmRelease(
+      const fluxHelmReleasesError = mockResolvers.Query.fluxHelmReleaseStatus(
         null,
         {
           configuration,
@@ -300,50 +243,6 @@ describe('~/frontend/environments/graphql/resolvers', () => {
       );
 
       await expect(fluxHelmReleasesError).rejects.toThrow(apiError);
-    });
-  });
-
-  describe('updateFluxResource', () => {
-    const fluxResourcePath =
-      'kustomize.toolkit.fluxcd.io/v1/namespaces/my-namespace/kustomizations/app';
-    const endpoint = `${configuration.basePath}/apis/${fluxResourcePath}`;
-
-    const body = JSON.stringify([
-      {
-        op: 'replace',
-        path: '/metadata/annotations/reconcile.fluxcd.io~1requestedAt',
-        value: new Date(),
-      },
-    ]);
-
-    it('should request update flux resource API', async () => {
-      mock.onPatch(endpoint).reply(HTTP_STATUS_OK);
-
-      const result = await mockResolvers.Mutation.updateFluxResource(null, {
-        configuration,
-        fluxResourcePath,
-        data: body,
-      });
-
-      expect(result).toEqual({
-        __typename: 'LocalKubernetesErrors',
-        errors: [],
-      });
-    });
-
-    it('should return errors array if the API call fails', async () => {
-      mock.onPatch(endpoint).reply(HTTP_STATUS_UNAUTHORIZED, { message: 'not authorized' });
-
-      const result = await mockResolvers.Mutation.updateFluxResource(null, {
-        configuration,
-        fluxResourcePath,
-        data: body,
-      });
-
-      expect(result).toEqual({
-        __typename: 'LocalKubernetesErrors',
-        errors: ['not authorized'],
-      });
     });
   });
 });

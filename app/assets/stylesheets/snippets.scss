@@ -9,11 +9,10 @@
   font-family: $regular-font;
   font-size: $gl-font-size;
   line-height: $code-line-height;
-  @apply gl-text-default;
+  color: $gl-text-color;
   margin: 20px;
   font-weight: $gl-font-weight-normal;
 
-  // stylelint-disable-next-line gitlab/no-gl-class
   .gl-snippet-icon {
     display: inline-block;
     background: url('ext_snippet_icons/ext_snippet_icons.png') no-repeat;
@@ -23,13 +22,9 @@
     height: 16px;
     background-size: cover;
 
-    // stylelint-disable-next-line gitlab/no-gl-class
     &.gl-snippet-icon-doc-code { background-position: 0 0;  }
-    // stylelint-disable-next-line gitlab/no-gl-class
     &.gl-snippet-icon-doc-text {  background-position: 0 -16px; }
-    // stylelint-disable-next-line gitlab/no-gl-class
     &.gl-snippet-icon-download {  background-position: 0 -32px; }
-    // stylelint-disable-next-line gitlab/no-gl-class
     &.gl-snippet-icon-copy-to-clipboard {  background-position: 0 -48px; }
   }
 
@@ -122,7 +117,7 @@
 
       .gitlab-embedded-snippets-title {
         text-decoration: none;
-        @apply gl-text-heading;
+        color: $gl-text-color;
         word-break: break-word;
 
         &:hover {
@@ -141,7 +136,6 @@
       }
     }
 
-    // stylelint-disable-next-line gitlab/no-gl-class
     img,
     .gl-snippet-icon {
       display: inline-block;

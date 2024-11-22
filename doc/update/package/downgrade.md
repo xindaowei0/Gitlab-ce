@@ -14,23 +14,17 @@ This section contains general information on how to revert to an earlier version
 of a package.
 
 WARNING:
-It is required to revert the schema changes (migrations) made as part of the upgrade.
-You must therefore have at least a database backup created under the exact same version and edition you are
+You must at least have a database backup created under the version you are
 downgrading to. Ideally, you should have a
 [full backup archive](../../administration/backup_restore/index.md)
 on hand.
-Restoring the backup is required to revert the schema changes (migrations) made as part of the upgrade.
-The restore overwrites all newer GitLab database content with the older state.
 
 The example below demonstrates the downgrade procedure when downgrading between minor
 and patch versions (for example, from 15.0.6 to 15.0.5).
 
-When downgrading between major versions, you must take into account version-specific changes that occurred when you
-previously upgraded. For more information, see:
-
-- [GitLab 17 changes](../versions/gitlab_17_changes.md)
-- [GitLab 16 changes](../versions/gitlab_16_changes.md)
-- [GitLab 15 changes](../versions/gitlab_15_changes.md)
+When downgrading between major versions, take into account the
+[specific version changes](index.md#version-specific-changes) that occurred when you upgraded
+to the major version you are downgrading from.
 
 These steps consist of:
 

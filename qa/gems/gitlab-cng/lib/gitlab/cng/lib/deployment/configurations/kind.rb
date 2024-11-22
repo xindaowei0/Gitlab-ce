@@ -83,8 +83,8 @@ module Gitlab
                   service: {
                     type: "NodePort",
                     nodePorts: {
-                      "gitlab-shell": Cng::Kind::Cluster.host_port_mapping(host_ssh_port),
-                      http: Cng::Kind::Cluster.host_port_mapping(host_http_port)
+                      "gitlab-shell": Cng::Kind::Cluster::SSH_PORT,
+                      http: Cng::Kind::Cluster::HTTP_PORT
                     }
                   }
                 }
@@ -118,7 +118,6 @@ module Gitlab
                   user.personal_access_tokens.build(params).tap do |pat|
                     pat.expires_at = 365.days.from_now
                     pat.set_token("#{admin_token}")
-                    pat.organization = Organizations::Organization.default_organization
                     pat.save!
                   end
                 end
@@ -155,7 +154,7 @@ module Gitlab
             ).strip
           rescue Kubectl::Client::Error => e
             token_exists_error = "duplicate key value violates unique constraint " \
-              "\"index_personal_access_tokens_on_token_digest\""
+                                 "\"index_personal_access_tokens_on_token_digest\""
             return log("Token already exists, skipping!", :warn) if e.message.include?(token_exists_error)
 
             raise e

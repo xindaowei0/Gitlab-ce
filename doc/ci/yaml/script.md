@@ -14,7 +14,7 @@ You can use special syntax in [`script`](index.md#script) sections to:
 
 - [Split long commands](#split-long-commands) into multiline commands.
 - [Use color codes](#add-color-codes-to-script-output) to make job logs easier to review.
-- [Create custom collapsible sections](../jobs/job_logs.md#custom-collapsible-sections)
+- [Create custom collapsible sections](../jobs/index.md#custom-collapsible-sections)
   to simplify job log output.
 
 ## Use special characters with `script`
@@ -96,10 +96,13 @@ job2:
   after_script: []
 ```
 
-## Skip `after_script` commands if a job is canceled
+## Skip `after_script` commands if a job is cancelled
 
 > - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/10158) in GitLab 17.0 [with a flag](../../administration/feature_flags.md) named `ci_canceling_status`. Enabled by default. Requires GitLab Runner version 16.11.1.
-> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/460285) in GitLab 17.3. Feature flag `ci_canceling_status` removed.
+
+FLAG:
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
 
 [`after_script`](index.md) commands run if a job is canceled while the `before_script`
 or `script` section of that job are running.
@@ -197,13 +200,13 @@ Second command line.
 When you omit the `>` or `|` block scalar indicators, GitLab concatenates non-empty
 lines to form the command. Make sure the lines can run when concatenated.
 
-<!-- vale gitlab_base.MeaningfulLinkWords = NO -->
+<!-- vale gitlab.MeaningfulLinkWords = NO -->
 
 [Shell here documents](https://en.wikipedia.org/wiki/Here_document) work with the
 `|` and `>` operators as well. The example below transliterates lower case letters
 to upper case:
 
-<!-- vale gitlab_base.MeaningfulLinkWords = YES -->
+<!-- vale gitlab.MeaningfulLinkWords = YES -->
 
 ```yaml
 job:
@@ -337,6 +340,8 @@ script:
 
 This fails as the indentation causes the line breaks to be preserved:
 
+<!-- vale gitlab.CurlStringsQuoted = NO -->
+
 ```plaintext
 $ RESULT=$(curl --silent # collapsed multi-line command
 curl: no URL specified!
@@ -344,6 +349,8 @@ curl: try 'curl --help' or 'curl --manual' for more information
 /bin/bash: line 149: --header: command not found
 /bin/bash: line 150: https://gitlab.example.com/api/v4/job: No such file or directory
 ```
+
+<!-- vale gitlab.CurlStringsQuoted = YES -->
 
 Resolve this by either:
 
@@ -375,7 +382,7 @@ Resolve this by either:
 Sometimes the formatting in the job log displays incorrectly with tools that rely
 on the `TERM` environment variable for coloring or formatting. For example, with the `mypy` command:
 
-![Example output](img/incorrect_log_rendering_v16_5.png)
+![Example output](img/incorrect_log_rendering.png)
 
 GitLab Runner runs the container's shell in non-interactive mode, so the shell's `TERM`
 environment variable is set to `dumb`. To fix the formatting for these tools, you can:

@@ -4,75 +4,54 @@ module Notes
   class CreateService < ::Notes::BaseService
     include IncidentManagement::UsageData
 
-    def execute(
-      skip_capture_diff_note_position: false, skip_merge_status_trigger: false, executing_user: nil,
-      importing: false)
-      Gitlab::Database::QueryAnalyzers::PreventCrossDatabaseModification.temporary_ignore_tables_in_transaction(
-        %w[
-          notes
-          vulnerability_user_mentions
-        ], url: 'https://gitlab.com/gitlab-org/gitlab/-/issues/482744'
-      ) do
-        note = build_note(executing_user)
+    def execute(skip_capture_diff_note_position: false, skip_merge_status_trigger: false, executing_user: nil)
+      note =
+        Notes::BuildService
+          .new(project, current_user, params.except(:merge_request_diff_head_sha))
+          .execute(executing_user: executing_user)
 
-        # n+1: https://gitlab.com/gitlab-org/gitlab-foss/issues/37440
-        note_valid = Gitlab::GitalyClient.allow_n_plus_1_calls do
-          # We may set errors manually in Notes::BuildService for this reason
-          # we also need to check for already existing errors.
-          note.errors.empty? && note.valid?
-        end
-
-        return note unless note_valid # rubocop:disable Cop/AvoidReturnFromBlocks -- Temp for decomp exemption
-
-        # We execute commands (extracted from `params[:note]`) on the noteable
-        # **before** we save the note because if the note consists of commands
-        # only, there is no need be create a note!
-
-        execute_quick_actions(note) do |only_commands|
-          note.check_for_spam(action: :create, user: current_user) if check_for_spam?(only_commands)
-
-          after_commit(note) unless importing
-
-          note_saved = note.with_transaction_returning_status do
-            break false if only_commands
-
-            note.save.tap do
-              update_discussions(note)
-            end
-          end
-
-          if note_saved
-            when_saved(
-              note,
-              skip_capture_diff_note_position: skip_capture_diff_note_position,
-              skip_merge_status_trigger: skip_merge_status_trigger
-            )
-          end
-        end
-
-        note
+      # n+1: https://gitlab.com/gitlab-org/gitlab-foss/issues/37440
+      note_valid = Gitlab::GitalyClient.allow_n_plus_1_calls do
+        # We may set errors manually in Notes::BuildService for this reason
+        # we also need to check for already existing errors.
+        note.errors.empty? && note.valid?
       end
+
+      return note unless note_valid
+
+      # We execute commands (extracted from `params[:note]`) on the noteable
+      # **before** we save the note because if the note consists of commands
+      # only, there is no need be create a note!
+
+      execute_quick_actions(note) do |only_commands|
+        note.check_for_spam(action: :create, user: current_user) unless only_commands
+
+        note.run_after_commit do
+          # Finish the harder work in the background
+          NewNoteWorker.perform_async(note.id)
+        end
+
+        note_saved = note.with_transaction_returning_status do
+          break false if only_commands
+
+          note.save.tap do
+            update_discussions(note)
+          end
+        end
+
+        if note_saved
+          when_saved(
+            note,
+            skip_capture_diff_note_position: skip_capture_diff_note_position,
+            skip_merge_status_trigger: skip_merge_status_trigger
+          )
+        end
+      end
+
+      note
     end
 
     private
-
-    def build_note(executing_user)
-      Notes::BuildService
-        .new(project, current_user, params.except(:merge_request_diff_head_sha))
-        .execute(executing_user: executing_user)
-    end
-
-    def check_for_spam?(only_commands)
-      !only_commands
-    end
-
-    def after_commit(note)
-      note.run_after_commit do
-        # Complete more expensive operations like sending
-        # notifications and post processing in a background worker.
-        NewNoteWorker.perform_async(note.id)
-      end
-    end
 
     def execute_quick_actions(note)
       return yield(false) unless quick_actions_supported?(note)
@@ -80,6 +59,7 @@ module Notes
       content, update_params, message, command_names = quick_actions_service.execute(note, quick_action_options)
       only_commands = content.empty?
       note.note = content
+      note.command_names = command_names
 
       yield(only_commands)
 
@@ -124,22 +104,22 @@ module Notes
     end
 
     def do_commands(note, update_params, message, command_names, only_commands)
-      status = ::Notes::QuickActionsStatus.new(
-        command_names: command_names&.flatten,
-        commands_only: only_commands)
-      status.add_message(message)
-
-      note.quick_actions_status = status
-
       return if quick_actions_service.commands_executed_count.to_i == 0
 
       update_error = quick_actions_update_errors(note, update_params)
       if update_error
         note.errors.add(:validation, update_error)
-        status.add_error(update_error)
+        message = update_error
       end
 
-      status.add_error(_('Failed to apply commands.')) if only_commands && message.blank?
+      # We must add the error after we call #save because errors are reset
+      # when #save is called
+      if only_commands
+        note.errors.add(:commands_only, message.presence || _('Failed to apply commands.'))
+        note.errors.add(:command_names, command_names.flatten)
+        # Allow consumers to detect problems applying commands
+        note.errors.add(:commands, _('Failed to apply commands.')) unless message.present?
+      end
     end
 
     def quick_actions_update_errors(note, params)

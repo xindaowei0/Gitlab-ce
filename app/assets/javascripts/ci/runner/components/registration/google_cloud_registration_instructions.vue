@@ -246,11 +246,17 @@ export default {
   <div>
     <div class="gl-mt-5">
       <p>
-        <gl-icon name="information-o" variant="info" />
+        <gl-icon name="information-o" class="gl-text-blue-600" />
         <gl-sprintf :message="tokenMessage">
           <template #token>
             <code data-testid="runner-token">{{ token }}</code>
-            <clipboard-button :text="token" :title="__('Copy')" size="small" category="tertiary" />
+            <clipboard-button
+              :text="token"
+              :title="__('Copy')"
+              size="small"
+              category="tertiary"
+              class="gl-border-none!"
+            />
           </template>
           <template #bold="{ content }">
             <span class="gl-font-bold">{{ content }}</span>

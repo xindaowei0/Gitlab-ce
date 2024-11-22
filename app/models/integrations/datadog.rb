@@ -19,7 +19,7 @@ module Integrations
       placeholder: DEFAULT_DOMAIN,
       help: -> do
         ERB::Util.html_escape(
-          s_('DatadogIntegration|Datadog site to send data to. To send data to the EU site, use %{codeOpen}datadoghq.eu%{codeClose}.')
+          s_('DatadogIntegration|The Datadog site to send data to. To send data to the EU site, use %{codeOpen}datadoghq.eu%{codeClose}.')
         ) % {
           codeOpen: '<code>'.html_safe,
           codeClose: '</code>'.html_safe
@@ -29,7 +29,7 @@ module Integrations
     field :api_url,
       exposes_secrets: true,
       title: -> { s_('DatadogIntegration|API URL') },
-      help: -> { s_('DatadogIntegration|Full URL of your Datadog site.') }
+      help: -> { s_('DatadogIntegration|(Advanced) The full URL for your Datadog site.') }
 
     field :api_key,
       type: :password,
@@ -37,10 +37,12 @@ module Integrations
       non_empty_password_title: -> { s_('ProjectService|Enter new API key') },
       non_empty_password_help: -> { s_('ProjectService|Leave blank to use your current API key') },
       help: -> do
-        docs_link = ActionController::Base.helpers.link_to('', URL_API_KEYS_DOCS, target: '_blank', rel: 'noopener noreferrer')
-        tag_pair_docs_link = tag_pair(docs_link, :link_start, :link_end)
-
-        safe_format(s_('DatadogIntegration|%{link_start}API key%{link_end} used for authentication with Datadog.'), tag_pair_docs_link)
+        ERB::Util.html_escape(
+          s_('DatadogIntegration|%{linkOpen}API key%{linkClose} used for authentication with Datadog.')
+        ) % {
+          linkOpen: %(<a href="#{URL_API_KEYS_DOCS}" target="_blank" rel="noopener noreferrer">).html_safe,
+          linkClose: '</a>'.html_safe
+        }
       end,
       required: true
 
@@ -54,12 +56,11 @@ module Integrations
     field :datadog_service,
       title: -> { s_('DatadogIntegration|Service') },
       placeholder: 'gitlab-ci',
-      help: -> { s_('DatadogIntegration|GitLab instance to tag all data from in Datadog. Can be used when managing several self-managed deployments.') }
+      help: -> { s_('DatadogIntegration|Tag all data from this GitLab instance in Datadog. Useful when managing several self-managed deployments.') }
 
     field :datadog_env,
       title: -> { s_('DatadogIntegration|Environment') },
       placeholder: 'ci',
-      description: -> { _('For self-managed deployments, `env` tag for all the data sent to Datadog.') },
       help: -> do
         ERB::Util.html_escape(
           s_('DatadogIntegration|For self-managed deployments, set the %{codeOpen}env%{codeClose} tag for all the data sent to Datadog. %{linkOpen}How do I use tags?%{linkClose}')
@@ -75,7 +76,6 @@ module Integrations
       type: :textarea,
       title: -> { s_('DatadogIntegration|Tags') },
       placeholder: "tag:value\nanother_tag:value",
-      description: -> { _('Custom tags in Datadog. Specify one tag per line in the format `key:value\nkey2:value2`.') },
       help: -> do
         ERB::Util.html_escape(
           s_('DatadogIntegration|Custom tags in Datadog. Enter one tag per line in the %{codeOpen}key:value%{codeClose} format. %{linkOpen}How do I use tags?%{linkClose}')
@@ -126,11 +126,12 @@ module Integrations
     end
 
     def self.help
-      build_help_page_url(
-        'integration/datadog.md',
-        s_('DatadogIntegration|Send CI/CD pipeline information to Datadog to monitor for job failures and troubleshoot performance issues.'),
-        _('How do I set up this integration?')
+      docs_link = ActionController::Base.helpers.link_to(
+        s_('DatadogIntegration|How do I set up this integration?'),
+        Rails.application.routes.url_helpers.help_page_url('integration/datadog'),
+        target: '_blank', rel: 'noopener noreferrer'
       )
+      s_('DatadogIntegration|Send CI/CD pipeline information to Datadog to monitor for job failures and troubleshoot performance issues. %{docs_link}').html_safe % { docs_link: docs_link.html_safe }
     end
 
     def self.to_param

@@ -40,11 +40,11 @@ export default {
 </script>
 
 <template>
-  <span class="gl-flex gl-items-center gl-gap-3">
+  <span class="gl-display-flex gl-align-items-center gl-gap-3">
     <gl-avatar :alt="name" :entity-name="name" :size="32" :src="avatarUrl" fallback-on-error />
-    <span class="gl-flex gl-grow gl-flex-col">
+    <span class="gl-display-flex gl-flex-direction-column gl-flex-grow-1">
       <span class="gl-font-bold">{{ name }}</span>
-      <span class="gl-text-subtle">@{{ username }}</span>
+      <span class="gl-text-gray-600">@{{ username }}</span>
     </span>
 
     <gl-button
@@ -53,7 +53,6 @@ export default {
       icon="remove"
       :aria-label="deleteButtonLabel"
       category="tertiary"
-      data-testid="delete-user-btn"
       @click="$emit('delete', data.id)"
     />
   </span>

@@ -13,10 +13,7 @@ module Repositories
     rescue_from Gitlab::GitAccessProject::CreationError, with: :render_422_with_exception
     rescue_from Gitlab::GitAccess::TimeoutError, with: :render_503_with_exception
     rescue_from GRPC::Unavailable do |e|
-      render_503_with_exception(
-        e,
-        message: 'The git server, Gitaly, is not available at this time. Please contact your administrator.'
-      )
+      render_503_with_exception(e, message: 'The git server, Gitaly, is not available at this time. Please contact your administrator.')
     end
 
     # GET /foo/bar.git/info/refs?service=git-upload-pack (git pull)
@@ -101,6 +98,9 @@ module Repositories
       return unless project
       return if Gitlab::Database.read_only?
       return unless repo_type.project?
+
+      Onboarding::ProgressService.async(project.namespace_id).execute(action: :git_pull)
+
       return if Feature.enabled?(:disable_git_http_fetch_writes)
 
       Projects::FetchStatisticsIncrementService.new(project).execute
@@ -132,15 +132,6 @@ module Repositories
 
     def log_user_activity
       Users::ActivityService.new(author: user, project: project, namespace: project&.namespace).execute
-
-      return unless project && user
-
-      Gitlab::EventStore.publish(
-        Users::ActivityEvent.new(data: {
-          user_id: user.id,
-          namespace_id: project.root_ancestor.id
-        })
-      )
     end
 
     def append_info_to_payload(payload)

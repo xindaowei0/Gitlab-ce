@@ -119,7 +119,7 @@ export default {
     <crud-component
       ref="crudComponent"
       :title="$options.i18n.title"
-      icon="bullhorn"
+      icon="messages"
       :count="messagesCount"
       :toggle-text="$options.i18n.addButton"
     >
@@ -136,7 +136,7 @@ export default {
         :messages="visibleMessages"
         @delete-message="deleteMessage"
       />
-      <div v-else-if="!showAddForm" class="gl-text-subtle">
+      <div v-else-if="!showAddForm" class="gl-text-secondary">
         {{ $options.i18n.emptyMessage }}
       </div>
 

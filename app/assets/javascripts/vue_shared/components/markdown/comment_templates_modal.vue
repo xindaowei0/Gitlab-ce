@@ -145,21 +145,21 @@ export default {
       <ul
         v-else
         ref="resultsList"
-        class="comment-templates-options gl-m-0 gl-list-none gl-p-0"
+        class="gl-m-0 gl-p-0 gl-list-none comment-templates-options"
         data-testid="comment-templates-list"
         @keydown="onKeydown"
       >
         <gl-disclosure-dropdown-group
           v-for="(commentTemplateGroup, index) in filteredSavedReplies"
           :key="commentTemplateGroup.name"
-          :class="{ '!gl-mt-0 !gl-border-t-0 gl-pt-0': index === 0 }"
+          :class="{ 'gl-mt-0! gl-border-t-0! gl-pt-0': index === 0 }"
           :group="commentTemplateGroup"
           bordered
           @action="onSelect"
         >
           <template #list-item="{ item }">
             <strong class="gl-block gl-w-full">{{ item.text }}</strong>
-            <gl-truncate class="gl-mt-2 gl-text-subtle" :text="item.content" position="end" />
+            <gl-truncate class="gl-mt-2" :text="item.content" position="end" />
           </template>
         </gl-disclosure-dropdown-group>
       </ul>
@@ -173,7 +173,7 @@ export default {
         >
           <template #header>
             <div
-              class="gl-min-h-8 gl-border-b-1 gl-border-b-dropdown !gl-p-4 gl-text-sm gl-font-bold gl-border-b-solid"
+              class="gl-font-sm gl-font-bold gl-p-4! gl-min-h-8 gl-border-b-1 gl-border-b-solid gl-border-b-gray-200"
             >
               {{ __('Manage') }}
             </div>

@@ -1,25 +1,17 @@
 import { GlFormCheckbox, GlIcon } from '@gitlab/ui';
+import { shallowMount } from '@vue/test-utils';
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
-import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
-import createMockApollo from 'helpers/mock_apollo_helper';
 import { createMockDirective } from 'helpers/vue_mock_directive';
 import waitForPromises from 'helpers/wait_for_promises';
 import * as autosave from '~/lib/utils/autosave';
 import { ESC_KEY, ENTER_KEY } from '~/lib/utils/keys';
-import { STATE_OPEN, i18n } from '~/work_items/constants';
-import workItemByIidQuery from '~/work_items/graphql/work_item_by_iid.query.graphql';
-import workItemEmailParticipantsByIidQuery from '~/work_items/graphql/notes/work_item_email_participants_by_iid.query.graphql';
+import { STATE_OPEN } from '~/work_items/constants';
 import * as confirmViaGlModal from '~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal';
 import CommentFieldLayout from '~/notes/components/comment_field_layout.vue';
 import WorkItemCommentForm from '~/work_items/components/notes/work_item_comment_form.vue';
 import MarkdownEditor from '~/vue_shared/components/markdown/markdown_editor.vue';
 import WorkItemStateToggle from '~/work_items/components/work_item_state_toggle.vue';
-import {
-  workItemEmailParticipantsResponse,
-  workItemEmailParticipantsEmptyResponse,
-  workItemByIidResponseFactory,
-} from '../../mock_data';
 
 Vue.use(VueApollo);
 
@@ -38,27 +30,16 @@ const workItemId = 'gid://gitlab/WorkItem/1';
 
 describe('Work item comment form component', () => {
   let wrapper;
-  let workItemResponse;
-  let workItemResponseHandler;
 
   const mockAutosaveKey = 'test-auto-save-key';
 
-  const emailParticipantsSuccessHandler = jest
-    .fn()
-    .mockResolvedValue(workItemEmailParticipantsResponse);
-  const emailParticipantsEmptyHandler = jest
-    .fn()
-    .mockResolvedValue(workItemEmailParticipantsEmptyResponse);
-  const errorHandler = jest.fn().mockRejectedValue('Error');
-
   const findCommentFieldLayout = () => wrapper.findComponent(CommentFieldLayout);
   const findMarkdownEditor = () => wrapper.findComponent(MarkdownEditor);
-  const findCancelButton = () => wrapper.findByTestId('cancel-button');
-  const findConfirmButton = () => wrapper.findByTestId('confirm-button');
+  const findCancelButton = () => wrapper.find('[data-testid="cancel-button"]');
+  const findConfirmButton = () => wrapper.find('[data-testid="confirm-button"]');
   const findInternalNoteCheckbox = () => wrapper.findComponent(GlFormCheckbox);
   const findInternalNoteTooltipIcon = () => wrapper.findComponent(GlIcon);
   const findWorkItemToggleStateButton = () => wrapper.findComponent(WorkItemStateToggle);
-  const findToggleResolveCheckbox = () => wrapper.findByTestId('toggle-resolve-checkbox');
 
   const createComponent = ({
     isSubmitting = false,
@@ -66,24 +47,12 @@ describe('Work item comment form component', () => {
     isNewDiscussion = false,
     workItemState = STATE_OPEN,
     workItemType = 'Task',
-    hasReplies = false,
-    isDiscussionResolved = false,
-    isDiscussionResolvable = false,
-    hasEmailParticipantsWidget = false,
-    canMarkNoteAsInternal = true,
-    emailParticipantsResponseHandler = emailParticipantsSuccessHandler,
+    isGroup = false,
   } = {}) => {
-    workItemResponse = workItemByIidResponseFactory({
-      canMarkNoteAsInternal,
-    });
-
-    workItemResponseHandler = jest.fn().mockResolvedValue(workItemResponse);
-
-    wrapper = shallowMountExtended(WorkItemCommentForm, {
-      apolloProvider: createMockApollo([
-        [workItemEmailParticipantsByIidQuery, emailParticipantsResponseHandler],
-        [workItemByIidQuery, workItemResponseHandler],
-      ]),
+    wrapper = shallowMount(WorkItemCommentForm, {
+      provide: {
+        isGroup,
+      },
       propsData: {
         fullPath: 'test-project-path',
         workItemIid: '1',
@@ -97,10 +66,6 @@ describe('Work item comment form component', () => {
         markdownPreviewPath: '/group/project/preview_markdown?target_type=WorkItem',
         autocompleteDataSources: {},
         isNewDiscussion,
-        isDiscussionResolvable,
-        isDiscussionResolved,
-        hasReplies,
-        hasEmailParticipantsWidget,
       },
       directives: {
         GlTooltip: createMockDirective('gl-tooltip'),
@@ -136,8 +101,7 @@ describe('Work item comment form component', () => {
         confidential: false,
         confidential_issues_docs_path: '/help/user/tasks.html#confidential-tasks',
         discussion_locked: false,
-        locked_discussion_docs_path: '/help/user/tasks.html#lock-discussion',
-        issue_email_participants: [],
+        locked_discussion_docs_path: '/help/user/tasks.html#locked-tasks',
       },
       noteableType: 'Task',
     });
@@ -165,63 +129,6 @@ describe('Work item comment form component', () => {
     createComponent();
 
     expect(findMarkdownEditor().props('value')).toBe('');
-  });
-
-  describe('email participants', () => {
-    it('skips calling the email participants query', async () => {
-      await createComponent();
-
-      expect(emailParticipantsSuccessHandler).not.toHaveBeenCalled();
-    });
-
-    describe('when workItemIid is missing', () => {
-      it('skips calling the email participants query', async () => {
-        await createComponent({ workItemIid: '' });
-
-        expect(emailParticipantsSuccessHandler).not.toHaveBeenCalled();
-      });
-    });
-
-    describe('when email participants widget is available', () => {
-      const createComponentWithEmailParticipantsWidget = async (options = {}) => {
-        await createComponent({
-          hasEmailParticipantsWidget: true,
-          ...options,
-        });
-        await waitForPromises();
-      };
-
-      it('calls the email participants query and passes participants to CommentFieldLayout', async () => {
-        await createComponentWithEmailParticipantsWidget();
-
-        expect(emailParticipantsSuccessHandler).toHaveBeenCalled();
-        expect(findCommentFieldLayout().props('noteableData').issue_email_participants).toEqual([
-          { __typename: 'EmailParticipantType', email: 'user@example.com' },
-        ]);
-      });
-
-      describe('when email participants query returns empty result', () => {
-        it('passes correct data to CommentFieldLayout', async () => {
-          await createComponentWithEmailParticipantsWidget({
-            emailParticipantsResponseHandler: emailParticipantsEmptyHandler,
-          });
-
-          expect(findCommentFieldLayout().props('noteableData').issue_email_participants).toEqual(
-            [],
-          );
-        });
-      });
-
-      describe('when email participants query fails', () => {
-        it('passes correct data to CommentFieldLayout', async () => {
-          await createComponentWithEmailParticipantsWidget({
-            emailParticipantsResponseHandler: errorHandler,
-          });
-
-          expect(wrapper.emitted('error')).toEqual([[i18n.fetchError]]);
-        });
-      });
-    });
   });
 
   describe('on markdown editor input', () => {
@@ -347,25 +254,8 @@ describe('Work item comment form component', () => {
     });
 
     describe('when used as a new discussion', () => {
-      describe('user permissions to mark note as internal', () => {
-        it('should have the ability to add internal note when permission exists', async () => {
-          createComponent({ canMarkNoteAsInternal: true, isNewDiscussion: true });
-
-          await waitForPromises();
-
-          expect(findInternalNoteCheckbox().exists()).toBe(true);
-        });
-
-        it('should not have the ability to add internal note when permission does not exist', async () => {
-          createComponent({ canMarkNoteAsInternal: false, isNewDiscussion: true });
-          await waitForPromises();
-          expect(findInternalNoteCheckbox().exists()).toBe(false);
-        });
-      });
-
       beforeEach(() => {
         createComponent({ isNewDiscussion: true });
-        return waitForPromises();
       });
 
       it('should have the add as internal note capability', () => {
@@ -396,44 +286,6 @@ describe('Work item comment form component', () => {
           [{ commentText: draftComment, isNoteInternal: true }],
         ]);
       });
-    });
-  });
-
-  describe('Toggle Resolve checkbox', () => {
-    it('does not render when used as a top level comment/discussion', () => {
-      createComponent({ isNewDiscussion: true });
-
-      expect(findToggleResolveCheckbox().exists()).toBe(false);
-    });
-
-    it('renders when used as a reply and the discussion is resolvable', () => {
-      createComponent({
-        hasReplies: true,
-        isDiscussionResolvable: true,
-      });
-
-      expect(findToggleResolveCheckbox().exists()).toBe(true);
-    });
-
-    it('emits the `toggleResolve` event on submitForm when resolved', async () => {
-      createComponent({
-        hasReplies: true,
-        isDiscussionResolvable: true,
-        isDiscussionResolved: false,
-      });
-
-      findToggleResolveCheckbox().vm.$emit('input', true);
-      findMarkdownEditor().vm.$emit('input', 'new comment');
-
-      findConfirmButton().vm.$emit('click');
-
-      await waitForPromises();
-
-      expect(wrapper.emitted('submitForm')).toEqual([
-        [{ commentText: 'new comment', isNoteInternal: false }],
-      ]);
-
-      expect(wrapper.emitted('toggleResolveDiscussion')).toEqual([[]]);
     });
   });
 });

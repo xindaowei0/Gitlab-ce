@@ -49,13 +49,14 @@ Hosted runners for GitLab.com are configured as such:
 - Inbound communication from the public internet to the ephemeral VM is not allowed.
 - Firewall rules do not permit communication between VMs.
 - The only internal communication allowed to the ephemeral VMs is from the runner manager.
+- VM isolation between job executions.
 - Ephemeral runner VMs will only serve a single job and will be deleted right after the job execution.
 
 #### Architecture diagram of hosted runners for GitLab.com
 
 The following graphic shows the architecture diagram of hosted runners for GitLab.com
 
-![Hosted runners for GitLab.com architecture](img/gitlab-hosted_runners_architecture_v17_0.png)
+![Hosted runners for GitLab.com architecture](img/gitlab-hosted_runners_architecture.png)
 
 For more information on how runners are authenticating and executing the job payload, see [Runner Execution Flow](https://docs.gitlab.com/runner#runner-execution-flow).
 
@@ -64,7 +65,7 @@ For more information on how runners are authenticating and executing the job pay
 In addition to isolating runners on the network, each ephemeral runner VM only serves a single job and is deleted straight after the job execution.
 In the following example, three jobs are executed in a project's pipeline. Each of these jobs runs in a dedicated ephemeral VM.
 
-![Job isolation](img/build_isolation_v16_1.png)
+![Job isolation](img/build_isolation.png)
 
 The build job ran on `runner-ns46nmmj-project-43717858`, test job on `f131a6a2runner-new2m-od-project-43717858` and deploy job on `runner-tmand5m-project-43717858`.
 
@@ -87,9 +88,9 @@ For more information about how caching works, see [Architecture diagram of hoste
 ### Pricing of hosted runners for GitLab.com
 
 Jobs that run on hosted runners for GitLab.com consume [compute minutes](../pipelines/compute_minutes.md) allocated to your namespace.
-The number of minutes you can use on these runners depends on the included compute minutes in your [subscription plan](https://about.gitlab.com/pricing/) or [additionally purchased compute minutes](../../subscriptions/gitlab_com/compute_minutes.md#purchase-additional-compute-minutes).
+The number of minutes you can use on these runners depends on the included compute minutes in your [subscription plan](https://about.gitlab.com/pricing/) or [additionally purchased compute minutes](../pipelines/compute_minutes.md#purchase-additional-compute-minutes).
 
-For more information about the cost factor applied to the machine type based on size, see [cost factor](../../ci/pipelines/compute_minutes.md#gitlab-hosted-runner-cost-factors).
+For more information about the cost factor applied to the machine type based on size, see [cost factor](../../ci/pipelines/compute_minutes.md#gitlab-hosted-runner-costs).
 
 ### SLO & Release cycle for hosted runners for GitLab.com
 
@@ -115,9 +116,10 @@ As we want to encourage people to contribute, these runners are free of charge.
 
 DETAILS:
 **Offering:** GitLab Dedicated
+**Status:** Beta
 
-Hosted runners for GitLab Dedicated are created on demand and are fully integrated with your GitLab Dedicated instance.
-For more information, see [hosted runners for GitLab Dedicated](../../administration/dedicated/hosted_runners.md).
+These runners are created on demand for GitLab Dedicated customers and are fully integrated with your GitLab Dedicated instance.
+For more information, see [hosted runners for GitLab Dedicated](../../subscriptions/gitlab_dedicated/index.md#gitlab-runners).
 
 ## Supported image lifecycle
 
@@ -126,7 +128,7 @@ Supported images have the following lifecycle:
 
 ### Beta
 
-New images are released as beta. This allows us to gather feedback and address potential issues before general availability (GA).
+New images are released as beta. This allows us to gather feedback and address potential issues before general availablility (GA).
 Any jobs running on beta images are not covered by the service-level agreement.
 If you use beta images, you can provide feedback by creating an issue.
 

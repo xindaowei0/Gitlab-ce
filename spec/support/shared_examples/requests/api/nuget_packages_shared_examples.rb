@@ -489,60 +489,27 @@ end
 RSpec.shared_examples 'allows anyone to pull public nuget packages on group level' do
   let_it_be(:package_name) { 'dummy.package' }
   let_it_be(:package) { create(:nuget_package, project: project, name: package_name) }
+  let_it_be(:external_user) { create(:user, external: true) }
+  let_it_be(:personal_access_token) { create(:personal_access_token, user: external_user) }
 
-  let(:not_found_response) { :not_found }
-
-  subject { get api(url), headers: basic_auth_header(user.username, personal_access_token.token) }
-
-  shared_examples 'successful response' do
-    it 'returns a successful response' do
-      subject
-
-      expect(response).to have_gitlab_http_status(:ok)
-      expect(json_response).to match_schema(json_schema)
-    end
-  end
-
-  before_all do
-    [subgroup, group, project].each do |entity|
-      entity.update_column(:visibility_level, Gitlab::VisibilityLevel.const_get(:PRIVATE, false))
-    end
-    project.project_feature.update!(package_registry_access_level: ::ProjectFeature::PUBLIC)
-  end
+  subject { get api(url), headers: basic_auth_header(external_user.username, personal_access_token.token) }
 
   before do
+    [subgroup, group, project].each do |entity|
+      entity.update!(visibility_level: Gitlab::VisibilityLevel.const_get(:PRIVATE, false))
+    end
+    project.project_feature.update!(package_registry_access_level: ::ProjectFeature::PUBLIC)
     stub_application_setting(package_registry_allow_anyone_to_pull_option: true)
   end
 
-  it_behaves_like 'successful response'
+  it_behaves_like 'returning response status', :ok
 
-  context 'when target package is in a private registry and group has another public registry' do
-    let(:other_project) { create(:project, group: target, visibility_level: target.visibility_level) }
-
+  context 'when allow_anyone_to_pull_public_nuget_packages_on_group_level FF is disabled' do
     before do
-      project.project_feature.update!(package_registry_access_level: ::ProjectFeature::PRIVATE)
-      other_project.project_feature.update!(package_registry_access_level: ::ProjectFeature::PUBLIC)
+      stub_feature_flags(allow_anyone_to_pull_public_nuget_packages_on_group_level: false)
     end
 
-    it 'returns no packages' do
-      subject
-
-      expect(response).to have_gitlab_http_status(not_found_response)
-
-      if not_found_response == :ok
-        expect(json_response).to match_schema(json_schema)
-        expect(json_response['totalHits']).to eq(0)
-        expect(json_response['data']).to be_empty
-      end
-    end
-
-    context 'when package is in the project with public registry' do
-      before do
-        package.update!(project: other_project)
-      end
-
-      it_behaves_like 'successful response'
-    end
+    it_behaves_like 'returning response status', :not_found
   end
 end
 
@@ -652,12 +619,6 @@ RSpec.shared_examples 'nuget upload endpoint' do |symbol_package: false|
     )
   end
 
-  before do
-    allow_next_instance_of(::Packages::Nuget::CheckDuplicatesService) do |instance|
-      allow(instance).to receive(:execute).and_return(ServiceResponse.success)
-    end
-  end
-
   it { is_expected.to have_request_urgency(:low) }
 
   context 'with valid project' do
@@ -764,91 +725,35 @@ RSpec.shared_examples 'nuget upload endpoint' do |symbol_package: false|
     it_behaves_like 'returning response status', :forbidden
   end
 
-  context 'when handling duplicates' do
+  context 'when package duplicates are not allowed' do
     let(:params) { { package: temp_file(file_name, content: File.open(expand_fixture_path('packages/nuget/package.nupkg'))) } }
     let(:headers) { basic_auth_header(deploy_token.username, deploy_token.token).merge(workhorse_headers) }
     let_it_be(:existing_package) { create(:nuget_package, project: project) }
     let_it_be(:metadata) { { package_name: existing_package.name, package_version: existing_package.version } }
+    let_it_be(:package_settings) do
+      create(:namespace_package_setting, :group, namespace: project.namespace, nuget_duplicates_allowed: false)
+    end
 
     before do
       allow_next_instance_of(::Packages::Nuget::MetadataExtractionService) do |instance|
         allow(instance).to receive(:execute).and_return(ServiceResponse.success(payload: metadata))
       end
-      allow_next_instance_of(::Packages::Nuget::CheckDuplicatesService) do |instance|
-        allow(instance).to receive(:execute).and_call_original
-      end
     end
 
-    context 'when package duplicates are not allowed' do
-      let_it_be(:package_settings) do
-        create(:namespace_package_setting, :group, namespace: project.namespace, nuget_duplicates_allowed: false)
-      end
+    it_behaves_like 'returning response status', :conflict unless symbol_package
+    it_behaves_like 'returning response status', :created if symbol_package
 
-      it_behaves_like 'returning response status', :conflict unless symbol_package
-      it_behaves_like 'returning response status', :created if symbol_package
-
-      context 'when exception_regex is set' do
-        before do
-          package_settings.update_column(:nuget_duplicate_exception_regex, ".*#{existing_package.name.last(3)}.*")
-        end
-
-        it_behaves_like 'returning response status', :created
-      end
-
-      context 'with packages_allow_duplicate_exceptions disabled' do
-        before do
-          stub_feature_flags(packages_allow_duplicate_exceptions: false)
-        end
-
-        it_behaves_like 'returning response status', :conflict unless symbol_package
-        it_behaves_like 'returning response status', :created if symbol_package
-
-        context 'when exception_regex is set' do
-          before do
-            package_settings.update_column(:nuget_duplicate_exception_regex, ".*#{existing_package.name.last(3)}.*")
-          end
-
-          it_behaves_like 'returning response status', :created
-        end
-      end
-    end
-
-    context 'when package duplicates are allowed' do
-      let_it_be(:package_settings) do
-        create(:namespace_package_setting, :group, namespace: project.namespace, nuget_duplicates_allowed: true)
+    context 'when exception_regex is set' do
+      before do
+        package_settings.update_column(:nuget_duplicate_exception_regex, ".*#{existing_package.name.last(3)}.*")
       end
 
       it_behaves_like 'returning response status', :created
-
-      context 'when exception_regex is set' do
-        before do
-          package_settings.update_column(:nuget_duplicate_exception_regex, ".*#{existing_package.name.last(3)}.*")
-        end
-
-        it_behaves_like 'returning response status', :conflict unless symbol_package
-        it_behaves_like 'returning response status', :created if symbol_package
-      end
-
-      context 'with packages_allow_duplicate_exceptions disabled' do
-        before do
-          stub_feature_flags(packages_allow_duplicate_exceptions: false)
-        end
-
-        it_behaves_like 'returning response status', :created
-
-        context 'when exception_regex is set' do
-          before do
-            package_settings.update_column(:nuget_duplicate_exception_regex, ".*#{existing_package.name.last(3)}.*")
-          end
-
-          it_behaves_like 'returning response status', :created
-        end
-      end
     end
   end
 end
 
-RSpec.shared_examples 'process nuget delete request' do |user_type, status, auth|
+RSpec.shared_examples 'process nuget delete request' do |user_type, status|
   context "for user type #{user_type}" do
     before do
       target.send("add_#{user_type}", user) if user_type
@@ -856,22 +761,7 @@ RSpec.shared_examples 'process nuget delete request' do |user_type, status, auth
 
     it_behaves_like 'returning response status', status
 
-    it 'triggers an internal event' do
-      args = { project: project, label: 'nuget', category: 'InternalEventTracking' }
-
-      if auth.nil?
-        args[:property] = 'guest'
-      elsif auth == :deploy_token
-        args[:property] = 'deploy_token'
-      else
-        args[:user] = user
-        args[:property] = 'user'
-      end
-
-      expect { subject }
-        .to trigger_internal_events('delete_package_from_registry')
-          .with(**args)
-    end
+    it_behaves_like 'a package tracking event', 'API::NugetPackages', 'delete_package'
 
     it 'marks package for deletion' do
       expect { subject }.to change { package.reset.status }.from('default').to('pending_destruction')

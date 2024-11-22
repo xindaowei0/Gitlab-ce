@@ -1,55 +1,23 @@
-import { set, isEmpty } from 'lodash';
 import { produce } from 'immer';
 import { findWidget } from '~/issues/list/utils';
-import { newDate, toISODateFormat } from '~/lib/utils/datetime_utility';
-import { updateDraft } from '~/lib/utils/autosave';
-import { getNewWorkItemAutoSaveKey, newWorkItemFullPath } from '../utils';
+import { pikadayToString } from '~/lib/utils/datetime_utility';
+import { newWorkItemFullPath } from '../utils';
 import {
   WIDGET_TYPE_ASSIGNEES,
   WIDGET_TYPE_COLOR,
+  WIDGET_TYPE_ROLLEDUP_DATES,
   WIDGET_TYPE_LABELS,
   WIDGET_TYPE_HEALTH_STATUS,
   WIDGET_TYPE_DESCRIPTION,
-  WIDGET_TYPE_CRM_CONTACTS,
-  WIDGET_TYPE_ITERATION,
-  WIDGET_TYPE_WEIGHT,
-  WIDGET_TYPE_START_AND_DUE_DATE,
   NEW_WORK_ITEM_IID,
-  WIDGET_TYPE_MILESTONE,
 } from '../constants';
+import groupWorkItemByIidQuery from './group_work_item_by_iid.query.graphql';
 import workItemByIidQuery from './work_item_by_iid.query.graphql';
-
-// eslint-disable-next-line max-params
-const updateWidget = (draftData, widgetType, newData, nodePath) => {
-  /** set all other values other than when it is undefined including null/0 or empty array as well */
-  /** we have to make sure we do not pass values when custom types are introduced */
-  if (newData === undefined) return;
-
-  if (draftData.workspace) {
-    const widget = findWidget(widgetType, draftData.workspace.workItem);
-    set(widget, nodePath, newData);
-  }
-};
-
-const updateDatesWidget = (draftData, dates) => {
-  if (!dates) return;
-
-  const dueDate = dates.dueDate ? toISODateFormat(newDate(dates.dueDate)) : null;
-  const startDate = dates.startDate ? toISODateFormat(newDate(dates.startDate)) : null;
-
-  const widget = findWidget(WIDGET_TYPE_START_AND_DUE_DATE, draftData.workspace.workItem);
-  Object.assign(widget, {
-    dueDate,
-    startDate,
-    isFixed: dates.isFixed,
-    rollUp: dates.rollUp,
-    __typename: 'WorkItemWidgetStartAndDueDate',
-  });
-};
 
 export const updateNewWorkItemCache = (input, cache) => {
   const {
     healthStatus,
+    isGroup,
     fullPath,
     workItemType,
     assignees,
@@ -59,13 +27,10 @@ export const updateNewWorkItemCache = (input, cache) => {
     confidential,
     labels,
     rolledUpDates,
-    crmContacts,
-    iteration,
-    weight,
-    milestone,
   } = input;
 
-  const query = workItemByIidQuery;
+  const query = isGroup ? groupWorkItemByIidQuery : workItemByIidQuery;
+
   const variables = {
     fullPath: newWorkItemFullPath(fullPath, workItemType),
     iid: NEW_WORK_ITEM_IID,
@@ -73,78 +38,101 @@ export const updateNewWorkItemCache = (input, cache) => {
 
   cache.updateQuery({ query, variables }, (sourceData) =>
     produce(sourceData, (draftData) => {
-      const widgetUpdates = [
-        {
-          widgetType: WIDGET_TYPE_ASSIGNEES,
-          newData: assignees,
-          nodePath: 'assignees.nodes',
-        },
-        {
-          widgetType: WIDGET_TYPE_LABELS,
-          newData: labels,
-          nodePath: 'labels.nodes',
-        },
-        {
-          widgetType: WIDGET_TYPE_COLOR,
-          newData: color,
-          nodePath: 'color',
-        },
-        {
-          widgetType: WIDGET_TYPE_CRM_CONTACTS,
-          newData: crmContacts,
-          nodePath: 'contacts.nodes',
-        },
-        {
-          widgetType: WIDGET_TYPE_DESCRIPTION,
-          newData: description,
-          nodePath: 'description',
-        },
-        {
-          widgetType: WIDGET_TYPE_HEALTH_STATUS,
-          newData: healthStatus,
-          nodePath: 'healthStatus',
-        },
-        {
-          widgetType: WIDGET_TYPE_ITERATION,
-          newData: iteration,
-          nodePath: 'iteration',
-        },
-        {
-          widgetType: WIDGET_TYPE_WEIGHT,
-          newData: weight,
-          nodePath: 'weight',
-        },
-        {
-          widgetType: WIDGET_TYPE_MILESTONE,
-          newData: milestone,
-          nodePath: 'milestone',
-        },
-      ];
+      if (healthStatus) {
+        const healthStatusWidget = findWidget(
+          WIDGET_TYPE_HEALTH_STATUS,
+          draftData?.workspace?.workItem,
+        );
 
-      widgetUpdates.forEach(({ widgetType, newData, nodePath }) => {
-        updateWidget(draftData, widgetType, newData, nodePath);
-      });
+        healthStatusWidget.healthStatus = healthStatus;
 
-      updateDatesWidget(draftData, rolledUpDates);
+        const healthStatusWidgetIndex = draftData.workspace.workItem.widgets.findIndex(
+          (widget) => widget.type === WIDGET_TYPE_HEALTH_STATUS,
+        );
+        draftData.workspace.workItem.widgets[healthStatusWidgetIndex] = healthStatusWidget;
+      }
 
-      if (title) draftData.workspace.workItem.title = title;
-      if (confidential !== undefined) draftData.workspace.workItem.confidential = confidential;
+      if (assignees) {
+        const assigneesWidget = findWidget(WIDGET_TYPE_ASSIGNEES, draftData?.workspace?.workItem);
+        assigneesWidget.assignees.nodes = assignees;
+
+        const assigneesWidgetIndex = draftData.workspace.workItem.widgets.findIndex(
+          (widget) => widget.type === WIDGET_TYPE_ASSIGNEES,
+        );
+        draftData.workspace.workItem.widgets[assigneesWidgetIndex] = assigneesWidget;
+      }
+
+      if (labels) {
+        const labelsWidget = findWidget(WIDGET_TYPE_LABELS, draftData?.workspace?.workItem);
+
+        labelsWidget.labels.nodes = labels;
+
+        const labelsWidgetIndex = draftData.workspace.workItem.widgets.findIndex(
+          (widget) => widget.type === WIDGET_TYPE_LABELS,
+        );
+
+        draftData.workspace.workItem.widgets[labelsWidgetIndex] = labelsWidget;
+      }
+
+      if (rolledUpDates) {
+        let rolledUpDatesWidget = findWidget(
+          WIDGET_TYPE_ROLLEDUP_DATES,
+          draftData?.workspace?.workItem,
+        );
+
+        const dueDate = rolledUpDates.dueDateFixed || null;
+        const dueDateFixed = dueDate ? pikadayToString(rolledUpDates.dueDateFixed) : null;
+        const startDate = rolledUpDates.startDateFixed || null;
+        const startDateFixed = startDate ? pikadayToString(rolledUpDates.startDateFixed) : null;
+
+        rolledUpDatesWidget = {
+          type: 'ROLLEDUP_DATES',
+          dueDate: dueDateFixed,
+          dueDateFixed,
+          dueDateIsFixed: rolledUpDates.dueDateIsFixed,
+          startDate: startDateFixed,
+          startDateFixed,
+          startDateIsFixed: rolledUpDates.startDateIsFixed,
+          __typename: 'WorkItemWidgetRolledupDates',
+        };
+
+        const rolledUpDatesWidgetIndex = draftData.workspace.workItem.widgets.findIndex(
+          (widget) => widget.type === WIDGET_TYPE_ROLLEDUP_DATES,
+        );
+
+        draftData.workspace.workItem.widgets[rolledUpDatesWidgetIndex] = rolledUpDatesWidget;
+      }
+
+      if (color) {
+        const colorWidget = findWidget(WIDGET_TYPE_COLOR, draftData?.workspace?.workItem);
+        colorWidget.color = color;
+
+        const colorWidgetIndex = draftData.workspace.workItem.widgets.findIndex(
+          (widget) => widget.type === WIDGET_TYPE_COLOR,
+        );
+        draftData.workspace.workItem.widgets[colorWidgetIndex] = colorWidget;
+      }
+
+      if (title) {
+        draftData.workspace.workItem.title = title;
+      }
+
+      if (description) {
+        const descriptionWidget = findWidget(
+          WIDGET_TYPE_DESCRIPTION,
+          draftData?.workspace?.workItem,
+        );
+        descriptionWidget.description = description;
+
+        const descriptionWidgetIndex = draftData.workspace.workItem.widgets.findIndex(
+          (widget) => widget.type === WIDGET_TYPE_DESCRIPTION,
+        );
+        draftData.workspace.workItem.widgets[descriptionWidgetIndex] = descriptionWidget;
+      }
+
+      if (confidential !== undefined) {
+        draftData.workspace.workItem.confidential = confidential;
+      }
     }),
   );
-
-  const newData = cache.readQuery({ query, variables });
-
-  const autosaveKey = getNewWorkItemAutoSaveKey(fullPath, workItemType);
-
-  const isQueryDataValid = !isEmpty(newData) && newData?.workspace?.workItem;
-
-  if (isQueryDataValid && autosaveKey) {
-    updateDraft(autosaveKey, JSON.stringify(newData));
-  }
-};
-
-export const workItemBulkEdit = (input) => {
-  return {
-    updatedIssueCount: input.ids.length,
-  };
 };

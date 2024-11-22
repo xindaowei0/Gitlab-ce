@@ -12,6 +12,7 @@ RSpec.describe Ci::ResourceGroups::AssignResourceFromResourceGroupService, featu
 
   before do
     allow(Ci::ResourceGroups::AssignResourceFromResourceGroupWorker).to receive(:perform_in)
+    allow(Ci::ResourceGroups::AssignResourceFromResourceGroupWorkerV2).to receive(:perform_in)
   end
 
   describe '#execute' do
@@ -211,9 +212,21 @@ RSpec.describe Ci::ResourceGroups::AssignResourceFromResourceGroupService, featu
       end
 
       it 'does not re-spawn the new worker for assigning a resource' do
-        expect(Ci::ResourceGroups::AssignResourceFromResourceGroupWorker).not_to receive(:perform_in)
+        expect(Ci::ResourceGroups::AssignResourceFromResourceGroupWorkerV2).not_to receive(:perform_in)
 
         subject
+      end
+
+      context 'when `assign_resource_worker_deduplicate_until_executing` FF is disabled' do
+        before do
+          stub_feature_flags(assign_resource_worker_deduplicate_until_executing: false)
+        end
+
+        it 'does not re-spawn the old worker for assigning a resource' do
+          expect(Ci::ResourceGroups::AssignResourceFromResourceGroupWorker).not_to receive(:perform_in)
+
+          subject
+        end
       end
 
       context 'when there is a stale build assigned to a resource' do

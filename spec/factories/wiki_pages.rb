@@ -37,14 +37,14 @@ FactoryBot.define do
 
   factory :wiki_page_meta, class: 'WikiPage::Meta' do
     title { generate(:wiki_page_title) }
-    project { association(:project) unless namespace.present? || container.present? }
+    project { association(:project) }
 
     trait :for_wiki_page do
       transient do
-        wiki_page { association(:wiki_page, container: container) }
+        wiki_page { association(:wiki_page, container: project) }
       end
 
-      container { @overrides[:wiki_page]&.container || association(:project) }
+      project { @overrides[:wiki_page]&.container || association(:project) }
       title { wiki_page.title }
 
       initialize_with do
