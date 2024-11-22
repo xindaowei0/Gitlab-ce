@@ -1,19 +1,17 @@
+import { shallowMount } from '@vue/test-utils';
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
 import { GlLoadingIcon, GlTabs } from '@gitlab/ui';
-import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
-import setWindowLocation from 'helpers/set_window_location_helper';
 import TodosApp from '~/todos/components/todos_app.vue';
 import TodoItem from '~/todos/components/todo_item.vue';
 import TodosFilterBar from '~/todos/components/todos_filter_bar.vue';
-import TodosMarkAllDoneButton from '~/todos/components/todos_mark_all_done_button.vue';
 import getTodosQuery from '~/todos/components/queries/get_todos.query.graphql';
+import getTodosCountQuery from '~/todos/components/queries/get_todos_count.query.graphql';
 import { INSTRUMENT_TAB_LABELS, STATUS_BY_TAB } from '~/todos/constants';
 import { mockTracking, unmockTracking } from 'jest/__helpers__/tracking_helper';
-import getPendingTodosCount from '~/todos/components/queries/get_pending_todos_count.query.graphql';
-import { todosResponse, getPendingTodosCountResponse } from '../mock_data';
+import { todosResponse, todosCountsResponse } from '../mock_data';
 
 Vue.use(VueApollo);
 
@@ -21,7 +19,7 @@ describe('TodosApp', () => {
   let wrapper;
 
   const todosQuerySuccessHandler = jest.fn().mockResolvedValue(todosResponse);
-  const todosCountsQuerySuccessHandler = jest.fn().mockResolvedValue(getPendingTodosCountResponse);
+  const todosCountsQuerySuccessHandler = jest.fn().mockResolvedValue(todosCountsResponse);
 
   const createComponent = ({
     todosQueryHandler = todosQuerySuccessHandler,
@@ -29,9 +27,9 @@ describe('TodosApp', () => {
   } = {}) => {
     const mockApollo = createMockApollo();
     mockApollo.defaultClient.setRequestHandler(getTodosQuery, todosQueryHandler);
-    mockApollo.defaultClient.setRequestHandler(getPendingTodosCount, todosCountsQueryHandler);
+    mockApollo.defaultClient.setRequestHandler(getTodosCountQuery, todosCountsQueryHandler);
 
-    wrapper = shallowMountExtended(TodosApp, {
+    wrapper = shallowMount(TodosApp, {
       apolloProvider: mockApollo,
     });
   };
@@ -39,10 +37,10 @@ describe('TodosApp', () => {
   const findTodoItems = () => wrapper.findAllComponents(TodoItem);
   const findGlTabs = () => wrapper.findComponent(GlTabs);
   const findFilterBar = () => wrapper.findComponent(TodosFilterBar);
-  const findMarkAllDoneButton = () => wrapper.findComponent(TodosMarkAllDoneButton);
-  const findRefreshButton = () => wrapper.findByTestId('refresh-todos');
-  const findPendingTodosCount = () => wrapper.findByTestId('pending-todos-count');
-  const findTodoItemListContainer = () => wrapper.findByTestId('todo-item-list-container');
+
+  beforeEach(() => {
+    createComponent();
+  });
 
   it('should have a tracking event for each tab', () => {
     expect(STATUS_BY_TAB.length).toBe(INSTRUMENT_TAB_LABELS.length);
@@ -64,8 +62,6 @@ describe('TodosApp', () => {
   });
 
   it('fetches the todos and counts when filters change', async () => {
-    createComponent();
-
     const filters = {
       groupId: ['1'],
       projectId: ['2'],
@@ -86,120 +82,6 @@ describe('TodosApp', () => {
       before: null,
     });
     expect(todosCountsQuerySuccessHandler).toHaveBeenLastCalledWith(filters);
-  });
-
-  it('re-fetches the pending todos count when mark all done button is clicked', async () => {
-    createComponent();
-    await waitForPromises();
-
-    expect(todosCountsQuerySuccessHandler).toHaveBeenCalledTimes(1);
-
-    findMarkAllDoneButton().vm.$emit('change');
-
-    expect(todosCountsQuerySuccessHandler).toHaveBeenCalledTimes(2);
-  });
-
-  it('refreshes count and list', async () => {
-    createComponent();
-    await waitForPromises();
-
-    expect(todosCountsQuerySuccessHandler).toHaveBeenCalledTimes(1);
-    expect(todosQuerySuccessHandler).toHaveBeenCalledTimes(1);
-
-    findRefreshButton().vm.$emit('click', new Event('click'));
-
-    expect(todosCountsQuerySuccessHandler).toHaveBeenCalledTimes(2);
-    expect(todosQuerySuccessHandler).toHaveBeenCalledTimes(2);
-  });
-
-  it('shows the pending todos count once it has been fetched', async () => {
-    createComponent();
-
-    expect(findPendingTodosCount().text()).toBe('-');
-
-    await waitForPromises();
-
-    expect(findPendingTodosCount().text()).toBe(
-      String(getPendingTodosCountResponse.data.currentUser.todos.count),
-    );
-  });
-
-  it('refetches todos when page becomes visible again', async () => {
-    createComponent();
-
-    // Wait and account for initial query
-    await waitForPromises();
-    expect(todosQuerySuccessHandler).toHaveBeenCalledTimes(1);
-    expect(todosCountsQuerySuccessHandler).toHaveBeenCalledTimes(1);
-
-    // Make sure we don't refetch when document became hidden
-    jest.spyOn(document, 'hidden', 'get').mockReturnValue(true);
-    document.dispatchEvent(new Event('visibilitychange'));
-    await waitForPromises();
-    expect(todosQuerySuccessHandler).toHaveBeenCalledTimes(1);
-    expect(todosCountsQuerySuccessHandler).toHaveBeenCalledTimes(1);
-
-    // Expect refetch when document becomes visible
-    jest.spyOn(document, 'hidden', 'get').mockReturnValue(false);
-    document.dispatchEvent(new Event('visibilitychange'));
-    await waitForPromises();
-    expect(todosQuerySuccessHandler).toHaveBeenCalledTimes(2);
-    expect(todosCountsQuerySuccessHandler).toHaveBeenCalledTimes(2);
-  });
-
-  it('refetches todos one second after the cursor leaves the list of todos', async () => {
-    jest.useFakeTimers();
-    createComponent();
-
-    // Wait and account for initial query
-    await waitForPromises();
-    expect(todosQuerySuccessHandler).toHaveBeenCalledTimes(1);
-    expect(todosCountsQuerySuccessHandler).toHaveBeenCalledTimes(1);
-
-    // Simulate interacting with a todo item then mousing out of the list zone
-    wrapper.vm.handleItemChanged(1, true);
-    const list = findTodoItemListContainer();
-    list.trigger('mouseleave');
-
-    // Should refresh the count, but not the list
-    await waitForPromises();
-    expect(todosQuerySuccessHandler).toHaveBeenCalledTimes(1);
-    expect(todosCountsQuerySuccessHandler).toHaveBeenCalledTimes(2);
-
-    // Run out the clock
-    jest.advanceTimersByTime(1000 + 50); // 1s + some jitter
-
-    // Refreshes the count and the list
-    await waitForPromises();
-    expect(todosQuerySuccessHandler).toHaveBeenCalledTimes(2);
-    expect(todosCountsQuerySuccessHandler).toHaveBeenCalledTimes(3);
-  });
-
-  it('does not refresh todos after the cursor leaves the list of todos if nothing changed', async () => {
-    jest.useFakeTimers();
-    createComponent();
-
-    // Wait and account for initial query
-    await waitForPromises();
-    expect(todosQuerySuccessHandler).toHaveBeenCalledTimes(1);
-    expect(todosCountsQuerySuccessHandler).toHaveBeenCalledTimes(1);
-
-    // Simulate NOT interacting with a todo item then mousing out of the list zone
-    const list = findTodoItemListContainer();
-    list.trigger('mouseleave');
-
-    // Should not update anything
-    await waitForPromises();
-    expect(todosQuerySuccessHandler).toHaveBeenCalledTimes(1);
-    expect(todosCountsQuerySuccessHandler).toHaveBeenCalledTimes(1);
-
-    // Run out the clock
-    jest.advanceTimersByTime(1000 + 50); // 1s + some jitter
-
-    // Should not update anything
-    await waitForPromises();
-    expect(todosQuerySuccessHandler).toHaveBeenCalledTimes(1);
-    expect(todosCountsQuerySuccessHandler).toHaveBeenCalledTimes(1);
   });
 
   it('passes the default status to the filter bar', () => {
@@ -228,31 +110,5 @@ describe('TodosApp', () => {
     });
     expect(findFilterBar().props('todosStatus')).toEqual(status);
     unmockTracking();
-  });
-
-  it('syncs tab change to URL while leaving other params unchanged', () => {
-    setWindowLocation('?group_id=123');
-    createComponent();
-    expect(window.location.search).toBe('?group_id=123');
-
-    findGlTabs().vm.$emit('input', 1);
-    expect(window.location.search).toBe('?group_id=123&state=done');
-
-    findGlTabs().vm.$emit('input', 2);
-    expect(window.location.search).toBe('?group_id=123&state=all');
-
-    findGlTabs().vm.$emit('input', 0);
-    expect(window.location.search).toBe('?group_id=123');
-  });
-
-  describe('reading `state` param from URL', () => {
-    beforeEach(() => {
-      setWindowLocation('?state=done');
-    });
-
-    it('activates correct tab', () => {
-      createComponent();
-      expect(findGlTabs().props('value')).toBe(1);
-    });
   });
 });

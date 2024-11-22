@@ -617,10 +617,11 @@ export default {
                 <ul class="border-top commits-list flex-list gl-list-none gl-p-0 gl-pt-4">
                   <commit-edit
                     v-if="shouldShowSquashEdit"
+                    v-model="squashCommitMessage"
                     :label="__('Squash commit message')"
-                    :value="squashCommitMessage"
                     input-id="squash-message-edit"
                     class="!gl-m-0 !gl-p-0"
+                    data-testid="squash-commit-message"
                     @input="setSquashCommitMessage"
                   >
                     <template #header>
@@ -645,7 +646,7 @@ export default {
                     </template>
                   </commit-edit>
                   <li class="!gl-m-0 !gl-p-0">
-                    <p class="form-text gl-text-subtle">
+                    <p class="form-text text-muted">
                       <gl-sprintf :message="commitTemplateHintText">
                         <template #link="{ content }">
                           <gl-link
@@ -780,7 +781,7 @@ export default {
               <p v-if="showMergeDetailsHeader" class="gl-mb-2 gl-text-gray-900">
                 {{ __('Merge details') }}
               </p>
-              <ul class="gl-mb-0 gl-ml-3 gl-pl-4 gl-text-subtle">
+              <ul class="gl-mb-0 gl-ml-3 gl-pl-4 gl-text-gray-600">
                 <li v-if="sourceHasDivergedFromTarget" class="gl-leading-normal">
                   <gl-sprintf :message="$options.i18n.sourceDivergedFromTargetText">
                     <template #link>

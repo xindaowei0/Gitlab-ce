@@ -152,6 +152,15 @@ export default {
     showGKERegistration() {
       return this.platform === GOOGLE_KUBERNETES_ENGINE;
     },
+    gkeRegistrationProject() {
+      return this.glFeatures.gkeRunnersFf && this.projectPath.length > 0;
+    },
+    gkeRegistrationGroup() {
+      return this.glFeatures.gkeRunnersFfGroup && this.groupPath.length > 0;
+    },
+    displayGkeRegistration() {
+      return this.gkeRegistrationGroup || this.gkeRegistrationProject;
+    },
   },
   watch: {
     isRunnerOnline(newVal, oldVal) {
@@ -198,7 +207,11 @@ export default {
     </h2>
     <runner-platforms-radio-group :value="platform" @input="onSelectPlatform">
       <template #cloud-options>
-        <runner-google-cloud-option :checked="platform" @input="onSelectPlatform" />
+        <runner-google-cloud-option
+          :checked="platform"
+          :display-gke-registration="displayGkeRegistration"
+          @input="onSelectPlatform"
+        />
       </template>
     </runner-platforms-radio-group>
     <hr aria-hidden="true" />
@@ -229,9 +242,7 @@ export default {
           "
         >
           <template #link="{ content }">
-            <gl-link data-testid="how-to-install-btn" @click="onToggleDrawer()">{{
-              content
-            }}</gl-link>
+            <gl-link @click="onToggleDrawer()">{{ content }}</gl-link>
           </template>
         </gl-sprintf>
       </p>
@@ -249,7 +260,7 @@ export default {
         <template v-else>
           <cli-command :prompt="commandPrompt" :command="registerCommand" />
           <p>
-            <gl-icon name="information-o" variant="info" />
+            <gl-icon name="information-o" class="!gl-text-blue-600" />
             <gl-sprintf :message="tokenMessage">
               <template #token>
                 <code data-testid="runner-token">{{ token }}</code>

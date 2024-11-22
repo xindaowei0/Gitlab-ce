@@ -1,4 +1,4 @@
-import { GlAvatar, GlBadge, GlTab, GlTabs, GlIcon, GlSprintf, GlLink } from '@gitlab/ui';
+import { GlBadge, GlTab, GlTabs, GlIcon, GlSprintf, GlLink } from '@gitlab/ui';
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
 import VueRouter from 'vue-router';
@@ -72,7 +72,6 @@ describe('ml/model_registry/apps/show_ml_model', () => {
     modelDetailsResolver = jest.fn().mockResolvedValue(modelDetailQuery),
     destroyMutationResolver = jest.fn().mockResolvedValue(destroyModelResponses.success),
     canWriteModelRegistry = true,
-    latestVersion = '1.0.0',
   } = {}) => {
     const requestHandlers = [
       [getModelQuery, modelDetailsResolver],
@@ -91,7 +90,7 @@ describe('ml/model_registry/apps/show_ml_model', () => {
         mlflowTrackingUrl: 'path/to/tracking',
         canWriteModelRegistry,
         maxAllowedFileSize: 99999,
-        latestVersion,
+        latestVersion: '1.0.0',
         markdownPreviewPath: '/markdown-preview',
         createModelVersionPath: 'project/path/create/model/version',
       },
@@ -165,7 +164,6 @@ describe('ml/model_registry/apps/show_ml_model', () => {
 
     it('displays version creation button', () => {
       expect(findModelVersionCreateButton().exists()).toBe(true);
-      expect(findModelVersionCreateButton().text()).toBe('Create new version');
     });
 
     describe('when user has no permission to write model registry', () => {
@@ -182,9 +180,9 @@ describe('ml/model_registry/apps/show_ml_model', () => {
 
     it('displays model edit button', () => {
       expect(findModelEditButton().props()).toMatchObject({
+        variant: 'confirm',
         category: 'primary',
       });
-      expect(findModelEditButton().text()).toBe('Edit');
     });
 
     describe('when user has no permission to write model registry', () => {
@@ -304,60 +302,6 @@ describe('ml/model_registry/apps/show_ml_model', () => {
         await waitForPromises();
 
         expect(visitUrlWithAlerts).not.toHaveBeenCalled();
-      });
-    });
-  });
-
-  describe('Sidebar', () => {
-    beforeEach(() => createWrapper());
-
-    const findSidebarAuthorLink = () => wrapper.findByTestId('sidebar-author-link');
-    const findAvatar = () => wrapper.findComponent(GlAvatar);
-    const findLatestVersionLink = () => wrapper.findByTestId('sidebar-latest-version-link');
-    const findVersionCount = () => wrapper.findByTestId('sidebar-version-count');
-
-    it('displays sidebar author link', () => {
-      expect(findSidebarAuthorLink().attributes('href')).toBe('path/to/user');
-      expect(findSidebarAuthorLink().text()).toBe('Root');
-    });
-
-    it('displays sidebar avatar', () => {
-      expect(findAvatar().props('src')).toBe('path/to/avatar');
-    });
-
-    describe('latest version', () => {
-      it('displays sidebar latest version link', () => {
-        expect(findLatestVersionLink().attributes('href')).toBe(
-          '/root/test-project/-/ml/models/1/versions/5000',
-        );
-        expect(findLatestVersionLink().text()).toBe('1.0.4999');
-      });
-
-      it('does not display sidebar latest version link when model does not have a latest version', () => {
-        createWrapper({ latestVersion: null });
-        expect(findLatestVersionLink().exists()).toBe(false);
-        expect(wrapper.findByTestId('latest-version-label').exists()).toBe(false);
-      });
-    });
-
-    it('displays sidebar version count', () => {
-      expect(findVersionCount().text()).toBe('1');
-    });
-
-    describe('when model does not get loaded', () => {
-      const error = new Error('Failure!');
-      beforeEach(() => createWrapper({ modelDetailsResolver: jest.fn().mockRejectedValue(error) }));
-
-      it('does not display sidebar author link', () => {
-        expect(findSidebarAuthorLink().exists()).toBe(false);
-      });
-
-      it('does not display sidebar latest version link', () => {
-        expect(findLatestVersionLink().exists()).toBe(false);
-      });
-
-      it('does not display sidebar version count', () => {
-        expect(findVersionCount().exists()).toBe(false);
       });
     });
   });

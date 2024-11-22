@@ -27,7 +27,7 @@ To automate storage management, your GitLab.com SaaS or self-managed instance mu
 
 ### API authentication scope
 
-Use the following scopes to [authenticate](../api/rest/authentication.md) with the API:
+Use the following scopes to [authenticate](../api/rest/index.md#authentication) with the API:
 
 - Storage analysis:
   - Read API access with the `read_api` scope.
@@ -214,7 +214,7 @@ To implement this algorithm:
 ```shell
 export GROUP_NAME="gitlab-da"
 
-# Return subgroup IDs
+# Return sub group IDs
 glab api groups/$GROUP_NAME/subgroups | jq --compact-output '.[]' | jq --compact-output '.id'
 12034712
 67218622
@@ -848,8 +848,8 @@ The script does not print job templates that:
 ```shell
 export GL_GROUP_ID=56595735
 
-# Install script dependencies
-python3 -m pip install 'python-gitlab[yaml]'
+# Script requires pyyaml too.
+pip3 install python-gitlab pyyaml
 
 python3 get_all_cicd_config_artifacts_expiry.py
 

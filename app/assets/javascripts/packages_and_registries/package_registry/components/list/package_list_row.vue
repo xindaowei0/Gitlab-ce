@@ -1,6 +1,5 @@
 <script>
 import {
-  GlBadge,
   GlDisclosureDropdown,
   GlDisclosureDropdownItem,
   GlFormCheckbox,
@@ -16,7 +15,6 @@ import {
   ERROR_PUBLISHING,
   PACKAGE_ERROR_STATUS,
   PACKAGE_DEFAULT_STATUS,
-  PACKAGE_DEPRECATED_STATUS,
   WARNING_TEXT,
 } from '~/packages_and_registries/package_registry/constants';
 import { getPackageTypeLabel } from '~/packages_and_registries/package_registry/utils';
@@ -28,7 +26,6 @@ import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 export default {
   name: 'PackageListRow',
   components: {
-    GlBadge,
     GlDisclosureDropdown,
     GlDisclosureDropdownItem,
     GlFormCheckbox,
@@ -82,17 +79,11 @@ export default {
         ? this.packageEntity.statusMessage
         : ERRORED_PACKAGE_TEXT;
     },
-    showBadges() {
-      return this.showTags || this.showBadgeProtected || this.showDeprecatedBadge;
-    },
     showTags() {
       return Boolean(this.packageEntity.tags?.nodes?.length);
     },
     showBadgeProtected() {
       return this.packageEntity.protectionRuleExists;
-    },
-    showDeprecatedBadge() {
-      return this.packageEntity.status === PACKAGE_DEPRECATED_STATUS;
     },
     nonDefaultRow() {
       return this.packageEntity.status && this.packageEntity.status !== PACKAGE_DEFAULT_STATUS;
@@ -130,7 +121,7 @@ export default {
         <router-link
           v-if="containsWebPathLink"
           :class="errorPackageStyle"
-          class="gl-min-w-0 gl-break-all gl-text-default"
+          class="gl-min-w-0 gl-break-all gl-text-primary"
           data-testid="details-link"
           :to="{ name: 'details', params: { id: packageId } }"
         >
@@ -140,7 +131,7 @@ export default {
           {{ packageEntity.name }}
         </span>
 
-        <div v-if="showBadges" class="gl-flex gl-gap-3">
+        <div v-if="showTags || showBadgeProtected" class="gl-flex gl-gap-3">
           <package-tags
             v-if="showTags"
             :tags="packageEntity.tags.nodes"
@@ -152,10 +143,6 @@ export default {
             v-if="showBadgeProtected"
             :tooltip-text="$options.i18n.badgeProtectedTooltipText"
           />
-
-          <gl-badge v-if="showDeprecatedBadge" variant="warning">
-            {{ s__('PackageRegistry|deprecated') }}
-          </gl-badge>
         </div>
       </div>
     </template>

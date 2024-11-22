@@ -19,7 +19,6 @@ import { fetchPolicies } from '~/lib/graphql';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import { visitUrl } from '~/lib/utils/url_utility';
 import { s__, __, n__ } from '~/locale';
-import { helpPagePath } from '~/helpers/help_page_helper';
 import {
   IDENTITY_VERIFICATION_REQUIRED_ERROR,
   CONFIG_VARIABLES_TIMEOUT,
@@ -48,7 +47,6 @@ const i18n = {
   warningTitle: __('The form contains the following warning:'),
   maxWarningsSummary: __('%{total} warnings found: showing first %{warningsDisplayed}'),
   removeVariableLabel: s__('CiVariables|Remove variable'),
-  learnMore: __('Learn more'),
 };
 
 export default {
@@ -121,10 +119,6 @@ export default {
     },
     maxWarnings: {
       type: Number,
-      required: true,
-    },
-    isMaintainer: {
-      type: Boolean,
       required: true,
     },
   },
@@ -398,9 +392,6 @@ export default {
       }));
     },
   },
-  learnMorePath: helpPagePath('ci/variables/index', {
-    anchor: 'cicd-variable-precedence',
-  }),
 };
 </script>
 
@@ -516,7 +507,7 @@ export default {
               :aria-label="$options.i18n.removeVariableLabel"
               @click="removeVariable(index)"
             >
-              <gl-icon class="!gl-mr-0" name="remove" />
+              <gl-icon class="!gl-mr-0 !gl-text-gray-500" name="remove" />
               <span class="gl-ml-2 md:gl-hidden">{{ $options.i18n.removeVariableLabel }}</span>
             </gl-button>
             <gl-button
@@ -532,19 +523,13 @@ export default {
         </div>
       </div>
 
-      <template #description>
-        <gl-sprintf :message="$options.i18n.variablesDescription">
+      <template #description
+        ><gl-sprintf :message="$options.i18n.variablesDescription">
           <template #link="{ content }">
-            <gl-link v-if="isMaintainer" :href="settingsLink" data-testid="ci-cd-settings-link">{{
-              content
-            }}</gl-link>
-            <template v-else>{{ content }}</template>
+            <gl-link :href="settingsLink">{{ content }}</gl-link>
           </template>
-        </gl-sprintf>
-        <gl-link :href="$options.learnMorePath" target="_blank">{{
-          $options.i18n.learnMore
-        }}</gl-link>
-      </template>
+        </gl-sprintf></template
+      >
     </gl-form-group>
     <div class="gl-mb-4 gl-text-gray-500">
       <gl-sprintf :message="$options.i18n.overrideNoteText">

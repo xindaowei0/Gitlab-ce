@@ -24,21 +24,9 @@ RSpec.describe Packages::Pypi::CreatePackageService, :aggregate_failures, featur
     }
   end
 
-  subject(:execute_service) { described_class.new(project, user, params).execute }
-
-  shared_examples 'an error response while not creating a pypi package' do |message:, reason:|
-    it_behaves_like 'returning an error service response', message: message
-    it { is_expected.to have_attributes(reason: reason) }
-
-    it 'does not create any pypi-related package records' do
-      expect { execute_service }
-        .to not_change { Packages::Package.count }
-        .and not_change { Packages::Package.pypi.count }
-        .and not_change { Packages::PackageFile.count }
-    end
-  end
-
   describe '#execute' do
+    subject(:execute_service) { described_class.new(project, user, params).execute }
+
     let(:created_package) { Packages::Package.pypi.last }
 
     context 'without an existing package' do
@@ -162,9 +150,16 @@ RSpec.describe Packages::Pypi::CreatePackageService, :aggregate_failures, featur
           params[:md5_digest] = md5
         end
 
-        it_behaves_like 'an error response while not creating a pypi package',
-          message: 'Validation failed: File name has already been taken',
-          reason: :invalid_parameter
+        it_behaves_like 'returning an error service response',
+          message: 'Validation failed: File name has already been taken' do
+          it { is_expected.to have_attributes(reason: :invalid_parameter) }
+        end
+
+        it 'does not create a pypi package' do
+          expect { execute_service }
+            .to change { Packages::Package.pypi.count }.by(0)
+            .and change { Packages::PackageFile.count }.by(0)
+        end
 
         context 'with a pending_destruction package' do
           before do
@@ -204,22 +199,6 @@ RSpec.describe Packages::Pypi::CreatePackageService, :aggregate_failures, featur
       end
     end
 
-    context 'with unauthorized user' do
-      let_it_be(:user) { create(:user) }
-
-      it_behaves_like 'an error response while not creating a pypi package',
-        message: 'Unauthorized',
-        reason: :unauthorized
-    end
-
-    context 'without user' do
-      let_it_be(:user) { nil }
-
-      it_behaves_like 'an error response while not creating a pypi package',
-        message: 'Unauthorized',
-        reason: :unauthorized
-    end
-
     context 'with package protection rule for different roles and package_name_patterns' do
       let_it_be_with_reload(:package_protection_rule) do
         create(:package_protection_rule, package_type: :pypi, project: project)
@@ -227,10 +206,8 @@ RSpec.describe Packages::Pypi::CreatePackageService, :aggregate_failures, featur
 
       let_it_be(:project_developer) { create(:user, developer_of: project) }
       let_it_be(:project_maintainer) { create(:user, maintainer_of: project) }
-      let_it_be(:project_owner) { project.owner }
 
-      let_it_be(:project_deploy_token) { create(:deploy_token, :all_scopes, projects: [project]) }
-      let_it_be(:unauthorized_deploy_token) { create(:deploy_token, :all_scopes) }
+      let(:project_owner) { project.owner }
 
       let(:package_name) { params[:name] }
 
@@ -268,9 +245,8 @@ RSpec.describe Packages::Pypi::CreatePackageService, :aggregate_failures, featur
       end
 
       shared_examples 'an error service response for unauthorized' do
-        it_behaves_like 'an error response while not creating a pypi package',
-          message: 'Unauthorized',
-          reason: :unauthorized
+        it_behaves_like 'returning an error service response', message: 'Unauthorized'
+        it { is_expected.to have_attributes(reason: :invalid_parameter) }
       end
 
       before do
@@ -278,26 +254,21 @@ RSpec.describe Packages::Pypi::CreatePackageService, :aggregate_failures, featur
           minimum_access_level_for_push: minimum_access_level_for_push)
       end
 
-      # rubocop:disable Layout/LineLength, Lint/RedundantCopDisableDirective -- Avoid formatting to keep one-line table syntax
+      # rubocop:disable Layout/LineLength -- Avoid formatting to keep one-line table syntax
       where(:package_name_pattern, :minimum_access_level_for_push, :user, :shared_examples_name) do
-        ref(:package_name)                  | :maintainer | ref(:project_developer)         | 'an error service response for protected package'
-        ref(:package_name)                  | :maintainer | ref(:project_maintainer)        | 'a service response for valid package'
-        ref(:package_name)                  | :maintainer | ref(:project_owner)             | 'a service response for valid package'
-        ref(:package_name)                  | :maintainer | ref(:project_deploy_token)      | 'an error service response for protected package'
-        ref(:package_name)                  | :owner      | ref(:project_maintainer)        | 'an error service response for protected package'
-        ref(:package_name)                  | :owner      | ref(:project_owner)             | 'a service response for valid package'
-        ref(:package_name)                  | :owner      | ref(:project_deploy_token)      | 'an error service response for protected package'
-        ref(:package_name)                  | :admin      | ref(:project_owner)             | 'an error service response for protected package'
-        ref(:package_name)                  | :admin      | ref(:project_deploy_token)      | 'an error service response for protected package'
+        ref(:package_name)                  | :maintainer | ref(:project_developer)  | 'an error service response for protected package'
+        ref(:package_name)                  | :maintainer | ref(:project_maintainer) | 'a service response for valid package'
+        ref(:package_name)                  | :maintainer | ref(:project_owner)      | 'a service response for valid package'
+        ref(:package_name)                  | :owner      | ref(:project_maintainer) | 'an error service response for protected package'
+        ref(:package_name)                  | :owner      | ref(:project_owner)      | 'a service response for valid package'
+        ref(:package_name)                  | :admin      | ref(:project_owner)      | 'an error service response for protected package'
 
-        ref(:package_name_pattern_no_match) | :maintainer | ref(:project_owner)             | 'a service response for valid package'
-        ref(:package_name_pattern_no_match) | :admin      | ref(:project_owner)             | 'a service response for valid package'
-        ref(:package_name_pattern_no_match) | :admin      | ref(:project_deploy_token)      | 'a service response for valid package'
+        ref(:package_name_pattern_no_match) | :maintainer | ref(:project_owner)      | 'a service response for valid package'
+        ref(:package_name_pattern_no_match) | :admin      | ref(:project_owner)      | 'a service response for valid package'
 
-        ref(:package_name)                  | :maintainer | nil                             | 'an error service response for unauthorized'
-        ref(:package_name)                  | :admin      | ref(:unauthorized_deploy_token) | 'an error service response for unauthorized'
+        ref(:package_name)                  | :maintainer | nil                      | 'an error service response for unauthorized'
       end
-      # rubocop:enable Layout/LineLength, Lint/RedundantCopDisableDirective
+      # rubocop:enable Layout/LineLength
 
       with_them do
         it_behaves_like params[:shared_examples_name]
@@ -308,12 +279,15 @@ RSpec.describe Packages::Pypi::CreatePackageService, :aggregate_failures, featur
           stub_feature_flags(packages_protected_packages_pypi: false)
         end
 
+        # rubocop:disable Layout/LineLength -- Avoid formatting to keep one-line table syntax
         where(:package_name_pattern, :minimum_access_level_for_push, :user) do
           ref(:package_name)                  | :maintainer | ref(:project_developer)
           ref(:package_name)                  | :admin      | ref(:project_owner)
           ref(:package_name_pattern_no_match) | :maintainer | ref(:project_developer)
           ref(:package_name_pattern_no_match) | :admin      | ref(:project_owner)
         end
+        # rubocop:enable Layout/LineLength
+
         with_them do
           it_behaves_like 'a service response for valid package'
         end

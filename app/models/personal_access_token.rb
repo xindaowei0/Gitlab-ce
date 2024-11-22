@@ -64,18 +64,14 @@ class PersonalAccessToken < ApplicationRecord
     expiring_and_not_notified(DAYS_TO_EXPIRE.days.from_now.to_date).without_impersonation
   }
 
-  validates :name, :scopes, presence: true
+  validates :scopes, presence: true
   validates :expires_at, presence: true, on: :create, unless: :allow_expires_at_to_be_empty?
 
   validate :validate_scopes
   validate :expires_at_before_instance_max_expiry_date, on: :create
 
   def revoke!
-    if persisted?
-      update_columns(revoked: true, updated_at: Time.zone.now)
-    else
-      self.revoked = true
-    end
+    update!(revoked: true)
   end
 
   def active?

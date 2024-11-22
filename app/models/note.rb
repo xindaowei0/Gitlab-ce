@@ -56,8 +56,8 @@ class Note < ApplicationRecord
   # Attribute used to store the attributes that have been changed by quick actions.
   attr_writer :commands_changes
 
-  # Attribute used to store the status of quick actions.
-  attr_accessor :quick_actions_status
+  # Attribute used to store the quick action command names.
+  attr_accessor :command_names
 
   # Attribute used to determine whether keep_around_commits will be skipped for diff notes.
   attr_accessor :skip_keep_around_commits
@@ -484,8 +484,6 @@ class Note < ApplicationRecord
       'alert_management_alert'
     elsif for_vulnerability?
       'security_resource'
-    elsif for_wiki_page?
-      'wiki_page'
     else
       noteable_type.demodulize.underscore
     end

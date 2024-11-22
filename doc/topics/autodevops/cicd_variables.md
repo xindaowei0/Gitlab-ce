@@ -87,9 +87,9 @@ Use these variables to integrate CI/CD with PostgreSQL databases.
 | `POSTGRES_CHART_REPOSITORY`             | Helm Chart repository used to search for PostgreSQL chart. Defaults to `https://raw.githubusercontent.com/bitnami/charts/eb5f9a9513d987b519f0ecd732e7031241c50328/bitnami`. |
 | `POSTGRES_CHART_VERSION`                | Helm Chart version used for PostgreSQL chart. Defaults to `8.2.1`. |
 
-## Job-skipping variables
+## Job-disabling variables
 
- Use these variables to skip specific types of CI/CD jobs. When skipped, the CI/CD jobs don't get created or run.
+Use these variables to disable CI/CD jobs.
 
 | **Job name**                           | **CI/CD variable**              | **GitLab version**    | **Description** |
 |----------------------------------------|---------------------------------|-----------------------|-----------------|
@@ -305,7 +305,7 @@ You can run the rollout jobs in any order. To scale down, rerun a
 lower percentage job.
 
 After you run the `rollout 100%` job, you cannot scale down, and must
-[roll back your deployment](../../ci/environments/deployments.md#retry-or-roll-back-a-deployment).
+[roll back your deployment](../../ci/environments/index.md#retry-or-roll-back-a-deployment).
 
 ### Example incremental rollout configurations
 

@@ -46,6 +46,7 @@ module Users
           u.bio = 'System bot that monitors detected vulnerabilities for solutions ' \
                   'and creates merge requests with the fixes.'
           u.name = 'GitLab Security Bot'
+          u.website_url = Gitlab::Routing.url_helpers.help_page_url('user/application_security/security_bot/index.md')
           u.avatar = bot_avatar(image: 'security-bot.png')
           u.confirmed_at = Time.zone.now
           u.private_profile = true
@@ -160,9 +161,7 @@ module Users
           email: email,
           &creation_block
         )
-
-        # https://gitlab.com/gitlab-org/gitlab/-/issues/442780
-        user.assign_personal_namespace(Organizations::Organization.first)
+        user.assign_personal_namespace(Organizations::Organization.default_organization)
 
         Users::UpdateService.new(user, user: user).execute(validate: false)
         user
