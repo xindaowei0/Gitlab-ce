@@ -15,9 +15,9 @@ module WorkItems
       Upload.find(job['args'][2]).destroy
     end
 
-    def perform(current_user_id, project_id, upload_id)
+    def perform(user_id, project_id, upload_id)
+      user = ::Gitlab::Auth::Identity.find(user_id)
       upload = Upload.find(upload_id)
-      user = User.find(current_user_id)
       project = Project.find(project_id)
 
       WorkItems::ImportCsvService.new(user, project, upload.retrieve_uploader).execute
