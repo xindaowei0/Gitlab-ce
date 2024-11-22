@@ -14,7 +14,7 @@ module QA
 
           @test_mapping = Hash.new { |hsh, key| hsh[key] = [] }
           @logger = Runtime::Logger.logger
-          @headers_access_token = { "PRIVATE-TOKEN" => Runtime::Env.admin_personal_access_token }
+          @headers_access_token = { "PRIVATE-TOKEN" => Runtime::UserStore.DEFAULT_ADMIN_API_TOKEN }
           @cov_api_endpoint = "#{Runtime::Scenario.gitlab_address}/api/v4/internal/coverage"
         end
 
