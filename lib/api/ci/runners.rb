@@ -232,7 +232,9 @@ module API
 
           authenticate_delete_runner!(runner)
 
-          destroy_conditionally!(runner) { ::Ci::Runners::UnregisterRunnerService.new(runner, current_user).execute }
+          destroy_conditionally!(runner) do
+            ::Ci::Runners::UnregisterRunnerService.new(runner, current_user, get_caller_info).execute
+          end
         end
 
         desc 'List jobs running on a runner' do

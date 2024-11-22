@@ -42,6 +42,13 @@ module API
           { ip_address: ip_address }
         end
 
+        def get_caller_info
+          {
+            endpoint: "#{options[:method].join(', ')} #{namespace}",
+            user_agent: headers['User-Agent']
+          }
+        end
+
         def current_runner
           token = params[:token]
 
