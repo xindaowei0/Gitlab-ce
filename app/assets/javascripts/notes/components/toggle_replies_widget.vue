@@ -71,6 +71,7 @@ export default {
       :icon="buttonIcon"
       :aria-label="buttonLabel"
       data-testid="replies-toggle"
+      size="small"
       @click="toggle"
     />
     <template v-if="collapsed">
