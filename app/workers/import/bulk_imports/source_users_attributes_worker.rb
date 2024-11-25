@@ -12,7 +12,7 @@ module Import
       sidekiq_options max_retries_after_interruption: 20
       worker_has_external_dependencies!
 
-      PERFORM_DELAY = 1.minute
+      PERFORM_DELAY = 5.minutes
 
       def perform(bulk_import_id)
         bulk_import = BulkImport.find_by_id(bulk_import_id)

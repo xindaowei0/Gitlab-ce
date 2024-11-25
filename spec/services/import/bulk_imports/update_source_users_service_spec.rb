@@ -154,6 +154,13 @@ RSpec.describe Import::BulkImports::UpdateSourceUsersService, :clean_gitlab_redi
           expect(client).to receive(:execute).and_return(graphql_response([]))
         end
 
+        expect_next_instance_of(BulkImports::Logger) do |logger|
+          expect(logger).to receive(:error).with(
+            message: 'No users present in response',
+            response: anything,
+            user_ids: source_user_identifiers)
+        end
+
         expect(fetch_users_data.each.to_a).to eq([])
       end
     end
@@ -179,7 +186,7 @@ RSpec.describe Import::BulkImports::UpdateSourceUsersService, :clean_gitlab_redi
     end
 
     context 'when the number of source users is higher than the batch size' do
-      it 'makes a request for each batch in decending order' do
+      it 'makes a request for each batch in descending order' do
         stub_const("#{described_class.name}::BATCH_SIZE", 2)
 
         expect_next_instance_of(BulkImports::Clients::Graphql) do |client|
@@ -259,6 +266,12 @@ RSpec.describe Import::BulkImports::UpdateSourceUsersService, :clean_gitlab_redi
       it 'does not update the source user attributes' do
         expect(Import::SourceUsers::UpdateService).not_to receive(:new)
 
+        expect_next_instance_of(BulkImports::Logger) do |logger|
+          expect(logger).to receive(:error).with(
+            hash_including(message: 'Missing source user identifier')
+          )
+        end
+
         update_source_user
       end
     end
@@ -273,6 +286,12 @@ RSpec.describe Import::BulkImports::UpdateSourceUsersService, :clean_gitlab_redi
 
       it 'does not update the source user attributes' do
         expect(Import::SourceUsers::UpdateService).not_to receive(:new)
+
+        expect_next_instance_of(BulkImports::Logger) do |logger|
+          expect(logger).to receive(:error).with(
+            hash_including(message: 'Missing source user information')
+          )
+        end
 
         update_source_user
       end

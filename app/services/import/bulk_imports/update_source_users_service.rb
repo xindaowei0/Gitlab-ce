@@ -9,7 +9,7 @@ module Import
       def initialize(bulk_import:, namespace:, options: {})
         @bulk_import = bulk_import
         @namespace = namespace
-        @minimum_batch_size = options[:minimum_batch_size] || BATCH_SIZE
+        @minimum_batch_size = options[:minimum_batch_size] || 1
       end
 
       def execute
@@ -72,7 +72,10 @@ module Import
               has_next_page = response.dig('page_info', 'has_next_page')
               users = response.dig('data', 'users', 'nodes')
 
-              next unless users.present?
+              unless users.present?
+                logger.error(message: 'No users present in response', response: response, user_ids: ids)
+                next
+              end
 
               users.each do |user|
                 yielder << user
@@ -84,13 +87,23 @@ module Import
 
       def update_source_user(user_data)
         source_user_identifier = GlobalID.parse(user_data['id'])&.model_id
-        return unless source_user_identifier
+
+        unless source_user_identifier
+          logger.error(message: 'Missing source user identifier', user_data: user_data)
+          return
+        end
 
         source_user = find_source_user(source_user_identifier)
         return unless source_user
 
         params = { source_name: user_data['name'], source_username: user_data['username'] }.compact
-        return if params.blank?
+
+        if params.blank?
+          logger.error(message: 'Missing source user information', user_data: user_data, source_user_id: source_user.id,
+            bulk_import_id: bulk_import.id,
+            importer: Import::SOURCE_DIRECT_TRANSFER)
+          return
+        end
 
         result = SourceUsers::UpdateService.new(source_user, params).execute
 
