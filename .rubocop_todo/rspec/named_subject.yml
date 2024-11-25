@@ -3415,8 +3415,6 @@ RSpec/NamedSubject:
     - 'spec/workers/file_hook_worker_spec.rb'
     - 'spec/workers/flush_counter_increments_worker_spec.rb'
     - 'spec/workers/gitlab/github_gists_import/import_gist_worker_spec.rb'
-    - 'spec/workers/gitlab/github_import/pull_requests/import_merged_by_worker_spec.rb'
-    - 'spec/workers/gitlab/github_import/pull_requests/import_review_worker_spec.rb'
     - 'spec/workers/gitlab/jira_import/import_issue_worker_spec.rb'
     - 'spec/workers/gitlab_service_ping_worker_spec.rb'
     - 'spec/workers/google_cloud/create_cloudsql_instance_worker_spec.rb'
