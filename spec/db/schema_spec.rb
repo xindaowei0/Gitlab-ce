@@ -20,6 +20,7 @@ RSpec.describe 'Database schema',
       ci_build_trace_metadata: [%w[partition_id build_id], %w[partition_id trace_artifact_id]], # the index on build_id is enough
       ci_builds: [%w[partition_id stage_id], %w[partition_id execution_config_id], %w[auto_canceled_by_partition_id auto_canceled_by_id], %w[upstream_pipeline_partition_id upstream_pipeline_id], %w[partition_id commit_id]], # https://gitlab.com/gitlab-org/gitlab/-/merge_requests/142804#note_1745483081
       ci_build_needs: %w[project_id], # we will create async index, see https://gitlab.com/gitlab-org/gitlab/-/merge_requests/163429#note_2065627176
+      ci_build_trace_chunks: %w[project_id],
       ci_daily_build_group_report_results: [%w[partition_id last_pipeline_id]], # index on last_pipeline_id is sufficient
       ci_pipeline_artifacts: [%w[partition_id pipeline_id]], # index on pipeline_id is sufficient
       ci_pipeline_chat_data: [%w[partition_id pipeline_id]], # index on pipeline_id is sufficient
