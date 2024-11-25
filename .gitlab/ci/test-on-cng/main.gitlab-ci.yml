@@ -170,6 +170,16 @@ cng-instance:
       when: never
     - !reference [.rules:full, rules]
 
+cng-registry:
+  extends: .cng-test-parallel
+  variables:
+    DEPLOYMENT_TYPE: kind
+    EXTRA_DEPLOY_VALUES: --env COVERBAND_ENABLED=${COVERBAND_ENABLED}
+  rules:
+    - if: $QA_SUITES !~ /Test::Integration::Registry/
+      when: never
+    - !reference [.rules:full, rules]
+
 cng-instance-selective-parallel:
   extends: .cng-test-parallel
   variables:
