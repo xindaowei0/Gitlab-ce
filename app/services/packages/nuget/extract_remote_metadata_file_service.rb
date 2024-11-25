@@ -19,7 +19,7 @@ module Packages
         raise ExtractionError, 'invalid file url' if remote_url.blank?
 
         if nuspec_file_content.blank? || !nuspec_file_content.instance_of?(String)
-          raise ExtractionError, 'nuspec file not found'
+          raise ExtractionError, 'Unable to locate the nuspec file'
         end
 
         ServiceResponse.success(payload: nuspec_file_content)

@@ -70,12 +70,12 @@ RSpec.describe Packages::Nuget::CheckDuplicatesService, feature_category: :packa
         before do
           allow_next_instance_of(::Packages::Nuget::ExtractRemoteMetadataFileService) do |instance|
             allow(instance).to receive(:execute).and_raise(
-              ::Packages::Nuget::ExtractRemoteMetadataFileService::ExtractionError, 'nuspec file not found'
+              ::Packages::Nuget::ExtractRemoteMetadataFileService::ExtractionError, 'Unable to locate the nuspec file'
             )
           end
         end
 
-        it_behaves_like 'returning error', reason: :bad_request, message: 'nuspec file not found'
+        it_behaves_like 'returning success'
       end
 
       context 'when version is normalized' do

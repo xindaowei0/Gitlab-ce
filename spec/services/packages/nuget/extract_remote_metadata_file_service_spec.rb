@@ -21,7 +21,11 @@ RSpec.describe Packages::Nuget::ExtractRemoteMetadataFileService, feature_catego
           .and_yield('corrupted data')
       end
 
-      it { expect { service.execute }.to raise_error(described_class::ExtractionError, 'nuspec file not found') }
+      it 'raises an error' do
+        expect do
+          service.execute
+        end.to raise_error(described_class::ExtractionError, 'Unable to locate the nuspec file')
+      end
     end
 
     context 'when reaching the maximum received fragments' do
@@ -31,7 +35,11 @@ RSpec.describe Packages::Nuget::ExtractRemoteMetadataFileService, feature_catego
           .and_yield('Fragment 5').and_yield(fixture_file(nupkg_filepath))
       end
 
-      it { expect { service.execute }.to raise_error(described_class::ExtractionError, 'nuspec file not found') }
+      it 'raises an error' do
+        expect do
+          service.execute
+        end.to raise_error(described_class::ExtractionError, 'Unable to locate the nuspec file')
+      end
     end
 
     context 'when nuspec file is too big' do
@@ -96,11 +104,11 @@ RSpec.describe Packages::Nuget::ExtractRemoteMetadataFileService, feature_catego
         end
       end
 
-      it {
+      it 'raises an error' do
         expect do
           service.execute
         end.to raise_error(described_class::ExtractionError, /nuspec file has the wrong entry size/)
-      }
+      end
     end
 
     context 'with a Zip::Error exception' do
@@ -110,11 +118,11 @@ RSpec.describe Packages::Nuget::ExtractRemoteMetadataFileService, feature_catego
         allow(Zip::InputStream).to receive(:open).and_raise(Zip::Error)
       end
 
-      it {
+      it 'raises an error' do
         expect do
           service.execute
         end.to raise_error(described_class::ExtractionError, /Error opening zip stream/)
-      }
+      end
     end
   end
 

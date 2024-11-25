@@ -16,6 +16,8 @@ module Packages
           reason: :conflict
         )
       rescue ExtractionError => e
+        return ServiceResponse.success if e.message == 'Unable to locate the nuspec file'
+
         ServiceResponse.error(message: e.message, reason: :bad_request)
       end
 
