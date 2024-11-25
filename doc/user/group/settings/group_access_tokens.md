@@ -215,9 +215,7 @@ automatically applied:
 ### Group access token expiry emails
 
 > - Sixty and thirty day expiry notification emails [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/464040) in GitLab 17.6 [with a flag](../../../administration/feature_flags.md) named `expiring_pats_30d_60d_notifications`. Disabled by default.
-
-FLAG:
-The availability of the sixty and thirty day expiry notification emails is controlled by a feature flag. For more information, see the history.
+> - Feature flag `expiring_pats_30d_60d_notifications` removed in GitLab 17.7, sixty and thirty day notification emails enabled by default.
 
 GitLab runs a check every day at 1:00 AM UTC to identify group access tokens that are expiring in the near future. Direct members of the group with the Owner role are notified by email when these tokens expire in a certain number of days. The number of days differs depending on the version of GitLab:
 
