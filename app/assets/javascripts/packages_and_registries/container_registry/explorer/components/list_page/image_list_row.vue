@@ -150,11 +150,11 @@ export default {
         :aria-label="$options.i18n.IMAGE_FULL_PATH_LABEL"
         @click="hideButton"
       />
-      <span v-if="deleting" class="gl-text-subtle">{{ imageName }}</span>
+      <span v-if="deleting" class="gl-text-gray-500">{{ imageName }}</span>
       <router-link
         v-else
         ref="imageName"
-        class="gl-font-bold gl-text-default"
+        class="gl-font-bold gl-text-primary"
         data-testid="details-link"
         :to="{ name: 'details', params: { id } }"
       >

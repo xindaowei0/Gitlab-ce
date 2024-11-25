@@ -439,6 +439,7 @@ module ProjectsHelper
   end
 
   def show_lfs_misconfiguration_banner?(project)
+    return false unless Feature.enabled?(:lfs_misconfiguration_banner)
     return false unless project.repository
     return false unless project.lfs_enabled?
 
@@ -770,7 +771,6 @@ module ProjectsHelper
       Gitlab::Access::NO_ACCESS => _('No access'),
       Gitlab::Access::MINIMAL_ACCESS => _("Minimal Access"),
       Gitlab::Access::GUEST => _('Guest'),
-      Gitlab::Access::PLANNER => _('Planner'),
       Gitlab::Access::REPORTER => _('Reporter'),
       Gitlab::Access::DEVELOPER => _('Developer'),
       Gitlab::Access::MAINTAINER => _('Maintainer'),
