@@ -31178,6 +31178,21 @@ msgstr ""
 msgid "JobAssistant|week(s)"
 msgstr ""
 
+msgid "JobToken|Apply permissions that grant access to individual resources"
+msgstr ""
+
+msgid "JobToken|Default permissions"
+msgstr ""
+
+msgid "JobToken|Fine-grained permissions"
+msgstr ""
+
+msgid "JobToken|Resource"
+msgstr ""
+
+msgid "JobToken|Use the standard permissions model based on user membership and roles"
+msgstr ""
+
 msgid "Jobs"
 msgstr ""
 
@@ -36780,9 +36795,6 @@ msgid "Notes|Expand replies"
 msgstr ""
 
 msgid "Notes|Internal notes are only visible to members with the role of Planner or higher"
-msgstr ""
-
-msgid "Notes|Internal notes are only visible to members with the role of Reporter or higher"
 msgstr ""
 
 msgid "Notes|Last reply by %{name}"

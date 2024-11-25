@@ -7,8 +7,8 @@ module Types
         graphql_name 'CiJobTokenScopePolicies'
         description 'CI_JOB_TOKEN policy'
 
-        ::Ci::JobToken::Policies.all_values.each do |policy|
-          value policy.upcase, value: policy, description: policy.titleize
+        ::Ci::JobToken::Policies::POLICIES.each_value do |policy|
+          value policy[:value].to_s.upcase, value: policy[:value], description: policy[:description]
         end
       end
     end

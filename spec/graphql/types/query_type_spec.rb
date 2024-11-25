@@ -177,4 +177,46 @@ RSpec.describe GitlabSchema.types['Query'], feature_category: :shared do
       is_expected.to have_graphql_resolver(Resolvers::FeatureFlagResolver)
     end
   end
+
+  describe 'jobTokenPolicies field' do
+    subject { described_class.fields['jobTokenPolicies'] }
+
+    it 'returns job token policies', :aggregate_failures do
+      is_expected.to have_graphql_type(::Types::Ci::JobTokenScope::JobTokenPolicyType)
+
+      query = <<~GRAPHQL
+        query {
+          jobTokenPolicies {
+            text
+            value
+            type
+            description
+            category {
+              text
+              value
+              description
+            }
+          }
+        }
+      GRAPHQL
+
+      expected_result = ::Ci::JobToken::Policies::POLICIES.values.map do |policy|
+        {
+          'text' => policy[:text],
+          'value' => policy[:value].upcase,
+          'type' => policy[:type].upcase,
+          'description' => policy[:description],
+          'category' => {
+            'text' => policy[:category][:text],
+            'value' => policy[:category][:value].upcase,
+            'description' => policy[:category][:description]
+          }
+        }
+      end
+
+      result = GitlabSchema.execute(query).as_json.dig('data', 'jobTokenPolicies')
+
+      expect(result).to eq(expected_result.as_json)
+    end
+  end
 end

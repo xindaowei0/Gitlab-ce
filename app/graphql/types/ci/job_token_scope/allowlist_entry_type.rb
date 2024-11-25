@@ -26,7 +26,7 @@ module Types
           description: 'Direction of access. Defaults to INBOUND.'
 
         field :job_token_policies,
-          [Types::Ci::JobTokenScope::PoliciesEnum],
+          [Types::Ci::JobTokenScope::JobTokenPolicyType],
           null: true,
           description: 'List of policies for the entry.',
           experiment: { milestone: '17.5' }
@@ -66,7 +66,7 @@ module Types
         def job_token_policies
           return unless Feature.enabled?(:add_policies_to_ci_job_token, object.source_project)
 
-          object.job_token_policies
+          object.job_token_policies&.map { |policy| ::Ci::JobToken::Policies::POLICIES[policy.to_sym] }
         end
       end
       # rubocop: enable Graphql/AuthorizeTypes
