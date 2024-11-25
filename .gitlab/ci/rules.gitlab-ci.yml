@@ -1498,10 +1498,10 @@
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
     - <<: *if-default-branch-refs
-      changes: *frontend-build-patterns
+      changes: *frontend-dependency-patterns
       allow_failure: true
     - if: '$DANGER_GITLAB_API_TOKEN && ($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == $CI_DEFAULT_BRANCH'
-      changes: *frontend-build-patterns
+      changes: *frontend-dependency-patterns
       allow_failure: true
 
 .frontend:rules:jest-snapshot-vue3:
