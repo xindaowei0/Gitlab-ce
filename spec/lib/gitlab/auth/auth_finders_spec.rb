@@ -708,7 +708,7 @@ RSpec.describe Gitlab::Auth::AuthFinders, feature_category: :system_access do
   end
 
   describe '#find_oauth_access_token' do
-    let(:application) { Doorkeeper::Application.create!(name: 'MyApp', redirect_uri: 'https://app.com', owner: user) }
+    let_it_be(:application) { Doorkeeper::Application.create!(name: 'MyApp', redirect_uri: 'https://app.com', owner: user) }
     let(:doorkeeper_access_token) { Doorkeeper::AccessToken.create!(application_id: application.id, resource_owner_id: user.id, scopes: 'api', organization_id: organization.id) }
 
     context 'passed as header' do
@@ -740,6 +740,41 @@ RSpec.describe Gitlab::Auth::AuthFinders, feature_category: :system_access do
 
       it 'returns exception if invalid oauth_access_token' do
         expect { find_oauth_access_token }.to raise_error(Gitlab::Auth::UnauthorizedError)
+      end
+    end
+
+    context 'when composite identity required' do
+      let_it_be(:service_account) { create(:service_account, username: 'duo') }
+      let_it_be(:user) { create(:user) }
+
+      let_it_be(:doorkeeper_access_token) do
+        Doorkeeper::AccessToken.create!(
+          application_id: application.id,
+          resource_owner_id: service_account.id,
+          scopes: [:api, :"user:#{user.id}"],
+          organization_id: organization.id)
+      end
+
+      before do
+        set_bearer_token(doorkeeper_access_token.plaintext_token)
+      end
+
+      it 'returns token if valid oauth_access_token' do
+        expect(find_oauth_access_token.token).to eq doorkeeper_access_token.token
+      end
+
+      context 'when delegating user is missing from OAuth accsss token' do
+        let_it_be(:doorkeeper_access_token) do
+          Doorkeeper::AccessToken.create!(
+            application_id: application.id,
+            resource_owner_id: service_account.id,
+            scopes: [:api],
+            organization_id: organization.id)
+        end
+
+        it 'returns an exception' do
+          expect { find_oauth_access_token }.to raise_error(Gitlab::Auth::UnauthorizedError)
+        end
       end
     end
   end
