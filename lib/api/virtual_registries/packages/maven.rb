@@ -9,6 +9,9 @@ module API
         feature_category :virtual_registry
         urgency :low
 
+        SHA1_CHECKSUM_HEADER = 'x-checksum-sha1'
+        MD5_CHECKSUM_HEADER = 'x-checksum-md5'
+
         authenticate_with do |accept|
           accept.token_types(:personal_access_token).sent_through(:http_private_token_header)
           accept.token_types(:deploy_token).sent_through(:http_deploy_token_header)
@@ -34,6 +37,18 @@ module API
             ::VirtualRegistries::Packages::Maven::Registry.find(params[:id])
           end
           strong_memoize_attr :registry
+
+          def send_successful_maven_response_from(service_response:)
+            action, action_params = service_response.to_h.values_at(:action, :action_params)
+            return send_successful_response_from(service_response: service_response) unless action == :download_file
+
+            action_params[:extra_response_headers] = {
+              SHA1_CHECKSUM_HEADER => action_params[:file_sha1],
+              MD5_CHECKSUM_HEADER => action_params[:file_md5]
+            }
+
+            send_successful_response_from(service_response: service_response)
+          end
 
           params :id_and_path do
             requires :id,
@@ -102,7 +117,7 @@ module API
               ).execute
 
               send_error_response_from!(service_response: service_response) if service_response.error?
-              send_successful_response_from(service_response: service_response)
+              send_successful_maven_response_from(service_response: service_response)
             end
 
             desc 'Workhorse upload endpoint of the Maven virtual registry. Only workhorse can access it.' do
