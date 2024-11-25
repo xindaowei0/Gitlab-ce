@@ -500,9 +500,6 @@ class ApplicationSetting < ApplicationRecord
   validates :ci_jwt_signing_key,
     rsa_key: true, allow_nil: true
 
-  validates :ci_job_token_signing_key,
-    rsa_key: true, allow_nil: true
-
   validates :customers_dot_jwt_signing_key,
     rsa_key: true, allow_nil: true
 
@@ -518,16 +515,6 @@ class ApplicationSetting < ApplicationRecord
     length: { maximum: 255, message: N_('is too long (maximum is %{count} characters)') },
     allow_blank: true,
     public_url: ADDRESSABLE_URL_VALIDATION_OPTIONS
-
-  jsonb_accessor :integrations,
-    jira_connect_additional_audience_url: :string
-
-  validates :jira_connect_additional_audience_url,
-    length: { maximum: 255, message: N_('is too long (maximum is %{count} characters)') },
-    allow_blank: true,
-    public_url: ADDRESSABLE_URL_VALIDATION_OPTIONS
-
-  validates :integrations, json_schema: { filename: "application_setting_integrations" }
 
   with_options(presence: true, if: :slack_app_enabled?) do
     validates :slack_app_id
@@ -632,9 +619,6 @@ class ApplicationSetting < ApplicationRecord
       :user_starred_projects_api_limit,
       :users_get_by_id_limit
   end
-
-  attribute :resource_usage_limits, ::Gitlab::Database::Type::IndifferentJsonb.new, default: -> { {} }
-  validates :resource_usage_limits, json_schema: { filename: 'resource_usage_limits' }
 
   jsonb_accessor :rate_limits,
     concurrent_bitbucket_import_jobs_limit: [:integer, { default: 100 }],
@@ -802,7 +786,6 @@ class ApplicationSetting < ApplicationRecord
   attr_encrypted :slack_app_signing_secret, encryption_options_base_32_aes_256_gcm.merge(encode: false, encode_iv: false)
   attr_encrypted :slack_app_verification_token, encryption_options_base_32_aes_256_gcm
   attr_encrypted :ci_jwt_signing_key, encryption_options_base_32_aes_256_gcm
-  attr_encrypted :ci_job_token_signing_key, encryption_options_base_32_aes_256_gcm.merge(encode: false, encode_iv: false)
   attr_encrypted :customers_dot_jwt_signing_key, encryption_options_base_32_aes_256_gcm
   attr_encrypted :secret_detection_token_revocation_token, encryption_options_base_32_aes_256_gcm
   attr_encrypted :cloud_license_auth_token, encryption_options_base_32_aes_256_gcm
@@ -818,7 +801,6 @@ class ApplicationSetting < ApplicationRecord
   attr_encrypted :telesign_customer_xid, encryption_options_base_32_aes_256_gcm.merge(encode: false, encode_iv: false)
   attr_encrypted :telesign_api_key, encryption_options_base_32_aes_256_gcm.merge(encode: false, encode_iv: false)
   attr_encrypted :product_analytics_configurator_connection_string, encryption_options_base_32_aes_256_gcm.merge(encode: false, encode_iv: false)
-  attr_encrypted :secret_detection_service_auth_token, encryption_options_base_32_aes_256_gcm.merge(encode: false, encode_iv: false)
 
   # Restricting the validation to `on: :update` only to avoid cyclical dependencies with
   # License <--> ApplicationSetting. This method calls a license check when we create
@@ -855,10 +837,6 @@ class ApplicationSetting < ApplicationRecord
 
   validates :require_admin_two_factor_authentication,
     inclusion: { in: [true, false], message: N_('must be a boolean value') }
-
-  validates :secret_detection_service_url,
-    allow_blank: true,
-    length: { maximum: 255 }
 
   before_validation :ensure_uuid!
   before_validation :coerce_repository_storages_weighted, if: :repository_storages_weighted_changed?
