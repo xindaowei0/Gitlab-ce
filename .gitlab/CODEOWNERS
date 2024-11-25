@@ -1654,7 +1654,7 @@ ee/lib/gitlab/llm/chain/agents/single_action_executor.rb
 ee/lib/gitlab/llm/chain/streamed_zero_shot_answer.rb
 ee/lib/gitlab/llm/completions/chat.rb
 
-[Code Suggestions] @code-creation-team/backend-engineers
+[Code Suggestions] @gitlab-com/create-team/code-creation
 ee/lib/api/code_suggestions.rb
 ee/lib/code_suggestions/
 ee/lib/ai/context/dependencies/
