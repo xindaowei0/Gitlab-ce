@@ -21,12 +21,13 @@ export const ExpandLinesAdapter = {
   async onClick(event) {
     const { target } = event;
     const { expandPrevLine, expandNextLine } = target.dataset;
+    if (!expandPrevLine && !expandNextLine) return;
     const parent = target.closest('tr');
-    if (parent.dataset.loading || (!expandPrevLine && !expandNextLine)) return;
+    if (parent.dataset.loading) return;
 
     parent.dataset.loading = true;
 
-    const { blobDiffPath } = this.diffElement.dataset;
+    const { blobDiffPath } = this.serverData;
     const lines = await getLines({
       expandPrevLine,
       lineData: collectLineData(parent),

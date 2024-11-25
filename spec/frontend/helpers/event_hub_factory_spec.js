@@ -54,6 +54,29 @@ describe('event bus factory', () => {
     });
   });
 
+  describe('$onAll', () => {
+    beforeEach(() => {
+      eventBus.$onAll(handler);
+    });
+
+    it('calls handler when event is emitted', () => {
+      eventBus.$emit(TEST_EVENT);
+      expect(handler).toHaveBeenCalledWith(TEST_EVENT);
+    });
+
+    it('calls handler with multiple args', () => {
+      eventBus.$emit(TEST_EVENT, 'arg1', 'arg2', 'arg3');
+      expect(handler).toHaveBeenCalledWith(TEST_EVENT, 'arg1', 'arg2', 'arg3');
+    });
+
+    it('calls handler multiple times', () => {
+      eventBus.$emit(TEST_EVENT, 'arg1', 'arg2', 'arg3');
+      eventBus.$emit(TEST_EVENT, 'arg1', 'arg2', 'arg3');
+
+      expect(handler).toHaveBeenCalledTimes(2);
+    });
+  });
+
   describe('$once', () => {
     beforeEach(() => {
       eventBus.$once(TEST_EVENT, handler);
@@ -125,6 +148,28 @@ describe('event bus factory', () => {
 
       expect(handler).not.toHaveBeenCalled();
       expect(otherHandlers.map((x) => x.mock.calls.length)).toEqual(otherHandlers.map(() => 0));
+    });
+  });
+
+  describe('$offAll', () => {
+    beforeEach(() => {
+      otherHandlers.forEach((x) => eventBus.$onAll(x));
+      eventBus.$onAll(handler);
+    });
+
+    it('can be called on event with no handlers, with a handler', () => {
+      expect(() => {
+        eventBus.$offAll(handler);
+      }).not.toThrow();
+    });
+
+    it('with a handler, will no longer call that handler', () => {
+      eventBus.$offAll(handler);
+
+      eventBus.$emit(TEST_EVENT);
+
+      expect(handler).not.toHaveBeenCalled();
+      expect(otherHandlers.map((x) => x.mock.calls.length)).toEqual(otherHandlers.map(() => 1));
     });
   });
 

@@ -1,6 +1,7 @@
 import { VIEWER_ADAPTERS } from './adapters';
 // required for easier mocking in tests
 import IntersectionObserver from './intersection_observer';
+import { eventBus } from './event_bus';
 
 /** @module RapidDiffs */
 
@@ -19,33 +20,48 @@ export class DiffFile extends HTMLElement {
   diffElement;
   /** @type {viewer} */
   viewer;
+  // used by adapters to store intermediate state
+  sink = {};
 
   adapterConfig = VIEWER_ADAPTERS;
-
-  constructor() {
-    super();
-    this.boundOnClick = this.onClick.bind(this);
-  }
 
   mount() {
     const [diffElement] = this.children;
     this.diffElement = diffElement;
     this.viewer = this.dataset.viewer;
     sharedObserver.observe(this);
+    this.boundOnClick = this.onClick.bind(this);
+    eventBus.$onAll(this.onCustomEvent.bind(this));
+    this.triggerAdapterHook('onMount');
+  }
+
+  triggerAdapterHook(hookName, ...args) {
+    this.adapters.forEach((adapter) => adapter[hookName]?.call?.(this.adapterContext, ...args));
   }
 
   onVisible() {
     this.diffElement.addEventListener('click', this.boundOnClick);
-    this.adapters.forEach((adapter) => adapter.onVisible?.call?.(this.adapterContext));
+    this.triggerAdapterHook('onVisible');
   }
 
   onInvisible() {
-    this.adapters.forEach((adapter) => adapter.onInvisible?.call?.(this.adapterContext));
+    this.triggerAdapterHook('onInvisible');
     this.diffElement.removeEventListener('click', this.boundOnClick);
   }
 
   onClick(event) {
-    this.adapters.forEach((adapter) => adapter.onClick?.call?.(this.adapterContext, event));
+    if (!event.target) return;
+    this.triggerAdapterHook('onClick', event);
+  }
+
+  onCustomEvent(event, ...args) {
+    this.adapters.forEach((adapter) =>
+      adapter.customEvents?.[event]?.call?.(this.adapterContext, ...args),
+    );
+  }
+
+  get serverData() {
+    return { ...this.dataset };
   }
 
   /** @returns {adapterContext} */
@@ -53,6 +69,8 @@ export class DiffFile extends HTMLElement {
     return {
       diffElement: this.diffElement,
       viewer: this.viewer,
+      sink: this.sink,
+      serverData: this.serverData,
     };
   }
 

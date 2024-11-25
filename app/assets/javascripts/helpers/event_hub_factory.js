@@ -33,6 +33,15 @@ class EventHub {
   }
 
   /**
+   * Register an event handler for all types.
+   *
+   * @param {Function} handler Function to call in response to given event
+   */
+  $onAll(handler) {
+    this.$on('*', handler);
+  }
+
+  /**
    * Remove an event handler or all handlers for the given type.
    *
    * @param {string|symbol} type Type of event to unregister `handler`
@@ -48,6 +57,15 @@ class EventHub {
     } else {
       this.$_all.delete(type);
     }
+  }
+
+  /**
+   * Remove an event handler or all handlers for the given type.
+   *
+   * @param {Function} handler Handler function to remove
+   */
+  $offAll(handler) {
+    this.$off('*', handler);
   }
 
   /**
@@ -71,10 +89,14 @@ class EventHub {
    * @param {Any} [evt] Any value passed to each handler
    */
   $emit(type, ...args) {
+    const allHandlers = this.$_all.get('*') || [];
     const handlers = this.$_all.get(type) || [];
 
     handlers.forEach((handler) => {
       handler(...args);
+    });
+    allHandlers.forEach((handler) => {
+      handler(type, ...args);
     });
   }
 }

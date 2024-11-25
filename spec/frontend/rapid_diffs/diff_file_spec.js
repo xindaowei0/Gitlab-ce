@@ -33,6 +33,10 @@ describe('DiffFile Web Component', () => {
   const getContext = () => ({
     diffElement: getDiffElement(),
     viewer: 'current',
+    serverData: {
+      viewer: 'current',
+    },
+    sink: {},
   });
 
   beforeAll(() => {
@@ -41,6 +45,7 @@ describe('DiffFile Web Component', () => {
 
   beforeEach(() => {
     document.body.innerHTML = html;
+    assignAdapter({});
     getWebComponentElement().mount();
   });
 
