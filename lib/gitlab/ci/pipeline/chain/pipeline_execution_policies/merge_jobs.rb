@@ -5,7 +5,7 @@ module Gitlab
     module Pipeline
       module Chain
         module PipelineExecutionPolicies
-          class EvaluatePolicies < Chain::Base
+          class MergeJobs < Chain::Base
             # rubocop:disable Gitlab/NoCodeCoverageComment -- EE module is tested
             # :nocov:
             def perform!
@@ -24,4 +24,4 @@ module Gitlab
   end
 end
 
-Gitlab::Ci::Pipeline::Chain::PipelineExecutionPolicies::EvaluatePolicies.prepend_mod
+Gitlab::Ci::Pipeline::Chain::PipelineExecutionPolicies::MergeJobs.prepend_mod
