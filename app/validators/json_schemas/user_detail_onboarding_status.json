@@ -27,6 +27,21 @@
     "glm_source": {
       "description": "GitLab link management value for source on the link the user clicks to start onboarding",
       "type": "string"
+    },
+    "role": {
+      "description": "User persona collected during onboarding or new group creation",
+      "type": "string",
+      "enum": [
+        "software_developer",
+        "development_team_lead",
+        "devops_engineer",
+        "systems_administrator",
+        "security_analyst",
+        "data_analyst",
+        "product_manager",
+        "product_designer",
+        "other"
+      ]
     }
   },
   "additionalProperties": false
