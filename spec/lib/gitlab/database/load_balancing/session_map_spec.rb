@@ -56,36 +56,42 @@ RSpec.describe Gitlab::Database::LoadBalancing::SessionMap, feature_category: :d
     end
 
     context 'when receiving invalid db type' do
+      using RSpec::Parameterized::TableSyntax
+
       let(:pri_lb) { instance_double('Gitlab::Database::LoadBalancing::LoadBalancer', name: :primary) }
       let(:invalid_lb) { instance_double('Gitlab::Database::LoadBalancing::LoadBalancer', name: :invalid) }
 
-      subject(:current) { described_class.current(lb) }
+      where(:runtime, :db, :error) do
+        :rake?  | :primary | false
+        :rake?  | :invalid | true
 
-      Gitlab::Runtime::AVAILABLE_RUNTIMES.each do |runtime|
-        context "when using #{runtime} runtime" do
-          before do
-            allow(Gitlab::Runtime).to receive(runtime).and_return(true)
-            allow(Gitlab::Runtime).to receive(:safe_identify).and_return(runtime)
-          end
+        :puma?  | :primary | true
+        :puma?  | :invalid | true
 
-          context 'when db is invalid' do
-            let(:lb) { instance_double('Gitlab::Database::LoadBalancing::LoadBalancer', name: :invalid) }
+        :sidekiq?  | :primary | true
+        :sidekiq?  | :invalid | true
 
-            it 'raises error' do
-              expect do
-                current
-              end.to raise_error(instance_of(Gitlab::Database::LoadBalancing::SessionMap::InvalidLoadBalancerNameError))
-            end
-          end
+        :test_suite?  | :primary | true
+        :test_suite?  | :invalid | true
+      end
 
-          context 'when db is primary' do
-            let(:lb) { instance_double('Gitlab::Database::LoadBalancing::LoadBalancer', name: :primary) }
+      with_them do
+        let(:lb) { instance_double('Gitlab::Database::LoadBalancing::LoadBalancer', name: db) }
 
-            it 'reports error without raising' do
-              expect(Gitlab::ErrorTracking).to receive(:track_exception)
-                .with(an_instance_of(Gitlab::Database::LoadBalancing::SessionMap::InvalidLoadBalancerNameError))
-              expect(current).to be_instance_of(Gitlab::Database::LoadBalancing::Session)
-            end
+        before do
+          allow(Gitlab::Runtime).to receive(runtime).and_return(true)
+          allow(Gitlab::Runtime).to receive(:safe_identify).and_return(runtime)
+        end
+
+        subject(:current) { described_class.current(lb) }
+
+        it 'handles invalid db' do
+          if error
+            expect do
+              current
+            end.to raise_error(instance_of(Gitlab::Database::LoadBalancing::SessionMap::InvalidLoadBalancerNameError))
+          else
+            expect(current).to be_instance_of(Gitlab::Database::LoadBalancing::Session)
           end
         end
       end

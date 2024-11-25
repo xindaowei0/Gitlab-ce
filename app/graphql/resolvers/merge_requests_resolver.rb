@@ -3,7 +3,6 @@
 module Resolvers
   class MergeRequestsResolver < BaseResolver
     include ResolvesMergeRequests
-    include SearchArguments
     extend ::Gitlab::Graphql::NegatableArguments
 
     type ::Types::MergeRequestType.connection_type, null: true
@@ -90,7 +89,7 @@ module Resolvers
     argument :subscribed, Types::Issuables::SubscriptionStatusEnum,
       description: 'Merge requests the current user is subscribed to. Is ignored if ' \
         '`filter_subscriptions` feature flag is disabled.',
-      experiment: { milestone: '17.5' },
+      alpha: { milestone: '17.5' },
       required: false
 
     argument :created_after, Types::TimeType,
@@ -142,11 +141,11 @@ module Resolvers
     argument :review_state, ::Types::MergeRequestReviewStateEnum,
       required: false,
       description: 'Reviewer state of the merge request.',
-      experiment: { milestone: '17.0' }
+      alpha: { milestone: '17.0' }
     argument :review_states, [::Types::MergeRequestReviewStateEnum],
       required: false,
       description: 'Reviewer states of the merge request.',
-      experiment: { milestone: '17.0' }
+      alpha: { milestone: '17.0' }
     argument :sort, Types::MergeRequestSortEnum,
       description: 'Sort merge requests by the criteria.',
       required: false,
@@ -161,9 +160,6 @@ module Resolvers
         as: :assignee_username,
         required: false,
         description: 'Filters merge requests to exclude any that are assigned to the usernames in the given array.'
-      argument :author_username, GraphQL::Types::String,
-        required: false,
-        description: 'Filters merge requests to exclude any that are authored by the given user.'
       argument :labels, [GraphQL::Types::String],
         required: false,
         as: :label_name,

@@ -203,7 +203,7 @@ export default {
   },
   i18n: {
     createModelVersionLinkTitle: s__('MlModelRegistry|Create new version'),
-    editModelButtonLabel: s__('MlModelRegistry|Edit'),
+    editModelButtonLabel: s__('MlModelRegistry|Edit model'),
     tabModelCardTitle: s__('MlModelRegistry|Model card'),
     tabVersionsTitle: s__('MlModelRegistry|Versions'),
     versionCountTitle: s__('MlModelRegistry|Total versions'),
@@ -234,7 +234,7 @@ export default {
                 </template>
                 <template #author>
                   <gl-link
-                    class="js-user-link gl-font-bold !gl-text-subtle"
+                    class="js-user-link gl-font-bold !gl-text-gray-500"
                     :href="model.author.webUrl"
                     :data-user-id="authorId"
                   >
@@ -249,6 +249,7 @@ export default {
             <gl-button
               v-if="canWriteModelRegistry"
               data-testid="edit-model-button"
+              variant="confirm"
               :href="editModelPath"
               >{{ $options.i18n.editModelButtonLabel }}</gl-button
             >
@@ -263,7 +264,6 @@ export default {
             <actions-dropdown>
               <delete-model-disclosure-dropdown-item
                 v-if="canWriteModelRegistry"
-                :model="model"
                 @confirm-deletion="deleteModel"
               />
             </actions-dropdown>
@@ -294,10 +294,10 @@ export default {
           <div class="gl-pt-6 md:gl-col-span-1">
             <div>
               <div class="gl-text-lg gl-font-bold">{{ $options.i18n.authorTitle }}</div>
-              <div v-if="showModelAuthor" class="gl-pt-2 gl-text-subtle">
+              <div v-if="showModelAuthor" class="gl-pt-2 gl-text-gray-500">
                 <gl-link
                   data-testid="sidebar-author-link"
-                  class="js-user-link gl-font-bold !gl-text-subtle"
+                  class="js-user-link gl-font-bold !gl-text-gray-500"
                   :href="model.author.webUrl"
                 >
                   <gl-avatar :label="model.author.name" :src="model.author.avatarUrl" :size="24" />
@@ -305,9 +305,9 @@ export default {
                 </gl-link>
               </div>
             </div>
-            <div v-if="showModelLatestVersion" class="gl-mt-5" data-testid="latest-version-label">
+            <div class="gl-mt-5">
               <div class="gl-text-lg gl-font-bold">{{ $options.i18n.latestVersionTitle }}</div>
-              <div class="gl-pt-2 gl-text-subtle">
+              <div v-if="showModelLatestVersion" class="gl-pt-2 gl-text-gray-500">
                 <gl-link
                   data-testid="sidebar-latest-version-link"
                   :href="model.latestVersion._links.showPath"
@@ -318,7 +318,7 @@ export default {
             </div>
             <div class="gl-mt-5">
               <div class="gl-text-lg gl-font-bold">{{ $options.i18n.versionCountTitle }}</div>
-              <div v-if="showCreatedDetail" class="gl-pt-2 gl-text-subtle">
+              <div v-if="showCreatedDetail" class="gl-pt-2 gl-text-gray-500">
                 <span data-testid="sidebar-version-count">
                   {{ versionCount }}
                 </span>

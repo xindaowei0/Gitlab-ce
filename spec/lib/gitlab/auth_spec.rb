@@ -473,13 +473,12 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
     end
 
     context 'while using OAuth tokens as passwords' do
-      let_it_be(:organization) { create(:organization) }
-      let(:user) { create(:user, organizations: [organization]) }
+      let(:user) { create(:user) }
       let(:application) { Doorkeeper::Application.create!(name: 'MyApp', redirect_uri: 'https://app.com', owner: user) }
 
       shared_examples 'an oauth failure' do
         it 'fails' do
-          access_token = Doorkeeper::AccessToken.create!(application_id: application.id, resource_owner_id: user.id, scopes: 'api', organization_id: organization.id)
+          access_token = Doorkeeper::AccessToken.create!(application_id: application.id, resource_owner_id: user.id, scopes: 'api')
 
           expect(gl_auth.find_for_git_client("oauth2", access_token.token, project: nil, request: request))
             .to have_attributes(auth_failure)
@@ -507,14 +506,14 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
 
         with_them do
           it 'authenticates with correct abilities' do
-            access_token = Doorkeeper::AccessToken.create!(application_id: application.id, resource_owner_id: user.id, scopes: scopes, organization_id: organization.id)
+            access_token = Doorkeeper::AccessToken.create!(application_id: application.id, resource_owner_id: user.id, scopes: scopes)
 
             expect(gl_auth.find_for_git_client("oauth2", access_token.token, project: nil, request: request))
               .to have_attributes(actor: user, project: nil, type: :oauth, authentication_abilities: abilities)
           end
 
           it 'authenticates with correct abilities without special username' do
-            access_token = Doorkeeper::AccessToken.create!(application_id: application.id, resource_owner_id: user.id, scopes: scopes, organization_id: organization.id)
+            access_token = Doorkeeper::AccessToken.create!(application_id: application.id, resource_owner_id: user.id, scopes: scopes)
 
             expect(gl_auth.find_for_git_client(user.username, access_token.token, project: nil, request: request))
               .to have_attributes(actor: user, project: nil, type: :oauth, authentication_abilities: abilities)
@@ -523,7 +522,7 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
       end
 
       it 'does not try password auth before oauth' do
-        access_token = Doorkeeper::AccessToken.create!(application_id: application.id, resource_owner_id: user.id, scopes: 'api', organization_id: organization.id)
+        access_token = Doorkeeper::AccessToken.create!(application_id: application.id, resource_owner_id: user.id, scopes: 'api')
 
         expect(gl_auth).not_to receive(:find_with_user_password)
 
@@ -1043,45 +1042,20 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
 
     let_it_be(:user) { create(:user) }
 
-    before do
-      stub_feature_flags(ci_job_token_jwt: true)
-    end
-
     context 'for running build' do
       let!(:build) { create(:ci_build, :running, user: user) }
 
       it 'executes query using primary database' do
-        expect_next_instance_of(::Ci::JobToken::Jwt::Decode, build.token) do |decoded_token|
-          expect(decoded_token).to receive(:job).and_wrap_original do |m, *args|
-            expect(::Gitlab::Database::LoadBalancing::SessionMap.current(Ci::Build.load_balancer).use_primary?)
-              .to eq(true)
-            m.call(*args)
-          end
+        expect(Ci::Build).to receive(:find_by_token).with(build.token).and_wrap_original do |m, *args|
+          expect(::Gitlab::Database::LoadBalancing::SessionMap.current(Ci::Build.load_balancer).use_primary?)
+            .to eq(true)
+          m.call(*args)
         end
 
         expect(subject).to be_a(Gitlab::Auth::Result)
         expect(subject.actor).to eq(user)
         expect(subject.project).to eq(build.project)
         expect(subject.type).to eq(:build)
-      end
-
-      context 'with a database token' do
-        before do
-          stub_feature_flags(ci_job_token_jwt: false)
-        end
-
-        it 'executes query using primary database' do
-          expect(Ci::Build).to receive(:find_by_token).with(build.token).and_wrap_original do |m, *args|
-            expect(::Gitlab::Database::LoadBalancing::SessionMap.current(Ci::Build.load_balancer).use_primary?)
-              .to eq(true)
-            m.call(*args)
-          end
-
-          expect(subject).to be_a(Gitlab::Auth::Result)
-          expect(subject.actor).to eq(user)
-          expect(subject.project).to eq(build.project)
-          expect(subject.type).to eq(:build)
-        end
       end
     end
   end

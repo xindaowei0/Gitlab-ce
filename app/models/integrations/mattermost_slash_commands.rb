@@ -1,8 +1,7 @@
 # frozen_string_literal: true
 
 module Integrations
-  class MattermostSlashCommands < Integration
-    include Base::SlashCommands
+  class MattermostSlashCommands < BaseSlashCommands
     include Ci::TriggersHelper
 
     MATTERMOST_URL = '%{ORIGIN}/%{TEAM}/channels/%{CHANNEL}'

@@ -12,7 +12,7 @@ RSpec.describe Current, feature_category: :cell do
   describe '.organization=' do
     context 'when organization has not been set yet' do
       where(:value) do
-        [nil, ref(:current_organization)]
+        [nil, '_value_']
       end
 
       with_them do
@@ -23,13 +23,6 @@ RSpec.describe Current, feature_category: :cell do
 
           expect(described_class.organization).to eq(value)
         end
-      end
-
-      it 'pushes organization to the application context' do
-        described_class.organization = current_organization
-
-        expect(Gitlab::ApplicationContext.current)
-          .to include('meta.organization_id' => current_organization.id)
       end
     end
 
@@ -118,37 +111,12 @@ RSpec.describe Current, feature_category: :cell do
     end
 
     context 'when organization is assigned' do
-      let_it_be(:event) { 'fallback_current_organization_to_default' }
-
       before do
         described_class.organization = current_organization
       end
 
       it 'returns assigned organization' do
         expect(assigned_organization).to eq(current_organization)
-      end
-
-      it_behaves_like 'internal event not tracked'
-
-      context 'when `fallback_organization_used` request store is true', :request_store do
-        let(:category) { described_class.name }
-        let(:additional_properties) { { label: 'foo' } }
-
-        before do
-          allow(Gitlab::ApplicationContext).to receive(:current_context_attribute).with(:caller_id).and_return('foo')
-
-          Gitlab::SafeRequestStore.write(:fallback_organization_used, true)
-        end
-
-        it_behaves_like 'internal event tracking'
-
-        context 'when `track_organization_fallback` flag is disabled' do
-          before do
-            stub_feature_flags(track_organization_fallback: false)
-          end
-
-          it_behaves_like 'internal event not tracked'
-        end
       end
     end
   end

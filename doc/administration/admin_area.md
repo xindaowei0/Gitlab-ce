@@ -142,10 +142,10 @@ You can impersonate a user in the following ways:
   1. On the left sidebar, select **Overview > Users**.
   1. From the list of users, select a user.
   1. Select **Impersonate**.
-- With the API, using [impersonation tokens](../api/rest/authentication.md#impersonation-tokens).
+- With the API, using [impersonation tokens](../api/rest/index.md#impersonation-tokens).
 
 All impersonation activities are [captured with audit events](audit_event_reports.md#user-impersonation).
-By default, impersonation is enabled. GitLab can be configured to [disable impersonation](../api/rest/authentication.md#disable-impersonation).
+By default, impersonation is enabled. GitLab can be configured to [disable impersonation](../api/rest/index.md#disable-impersonation).
 
 ![The user impersonation button.](img/impersonate_user_button_v13_8.png)
 
@@ -214,9 +214,9 @@ You must be an administrator to manually add emails to users:
 
 The [Cohorts](user_cohorts.md) tab displays the monthly cohorts of new users and their activities over time.
 
-## Prevent a user from creating top-level groups
+## Prevent a user from creating top level groups
 
-By default, users can create top-level groups. To prevent a user from creating a top-level group:
+By default, users can create top level groups. To prevent a user from creating a top level group:
 
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Overview > Users**.

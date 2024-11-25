@@ -33,9 +33,9 @@ module Ci
         kwargs = { user: current_user }
         case runner.runner_type
         when 'group_type'
-          kwargs[:namespace] = runner.owner
+          kwargs[:namespace] = runner.groups.first
         when 'project_type'
-          kwargs[:project] = runner.owner
+          kwargs[:project] = runner.owner_project
         end
 
         track_internal_event(

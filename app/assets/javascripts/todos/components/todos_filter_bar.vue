@@ -433,7 +433,7 @@ export default {
       this.syncUrl();
     },
     syncUrl() {
-      const searchParams = new URLSearchParams(window.location.search);
+      const searchParams = new URLSearchParams();
 
       FILTERS.forEach(({ apiParam, urlParam, toUrlValueResolver }) => {
         if (this.filters[apiParam].length) {
@@ -441,14 +441,10 @@ export default {
             ? toUrlValueResolver(this.filters[apiParam][0])
             : this.filters[apiParam][0];
           searchParams.set(urlParam, urlValue);
-        } else {
-          searchParams.delete(urlParam);
         }
       });
 
-      if (this.isDefaultSortOrder) {
-        searchParams.delete('sort');
-      } else {
+      if (!this.isDefaultSortOrder) {
         searchParams.set('sort', this.isAscending ? `${this.sortBy}_ASC` : `${this.sortBy}_DESC`);
       }
 
@@ -468,7 +464,7 @@ export default {
     >
       {{ $options.i18n.fullTextSearchWarning }}
     </gl-alert>
-    <div class="gl-border-b gl-flex gl-flex-col gl-gap-3 gl-bg-gray-10 gl-p-5 sm:gl-flex-row">
+    <div class="gl-border-b gl-flex gl-flex-col gl-gap-4 gl-bg-gray-10 gl-p-5 sm:gl-flex-row">
       <gl-filtered-search
         v-model="filterTokens"
         class="gl-min-w-0 gl-flex-grow"

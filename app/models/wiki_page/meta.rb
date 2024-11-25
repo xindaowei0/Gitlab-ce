@@ -24,6 +24,8 @@ class WikiPage
     validate :no_two_metarecords_in_same_container_can_have_same_canonical_slug
     validate :project_or_namespace_present?
 
+    alias_method :resource_parent, :project
+
     scope :with_canonical_slug, ->(slug) do
       slug_table_name = klass.reflect_on_association(:slugs).table_name
 
@@ -109,10 +111,6 @@ class WikiPage
       self.namespace = value if value.is_a?(Namespace)
     end
 
-    def resource_parent
-      container
-    end
-
     def for_group_wiki?
       namespace_id.present?
     end
@@ -146,10 +144,6 @@ class WikiPage
       update_wiki_page_attributes(updates)
       insert_slugs(known_slugs, created, wiki_page.slug)
       self.canonical_slug = wiki_page.slug
-    end
-
-    def to_reference
-      canonical_slug
     end
 
     private

@@ -292,7 +292,7 @@ Parameters:
 
 | Parameter | Type | Required | Description |
 | --------- | ---- | -------- | ----------- |
-| `token` | string | yes | Token you get after you create a Buildkite pipeline with a GitLab repository. |
+| `token` | string | yes | Buildkite project GitLab token. |
 | `project_url` | string | yes | Pipeline URL (for example, `https://buildkite.com/example/pipeline`). |
 | `enable_ssl_verification` | boolean | no | **Deprecated:** This parameter has no effect because SSL verification is always enabled. |
 | `push_events` | boolean | no | Enable notifications for push events. |
@@ -486,12 +486,12 @@ Parameters:
 
 | Parameter              | Type    | Required | Description                                                                                                                                                                            |
 |------------------------|---------|----------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `api_key`              | string  | yes     | [API key](https://docs.datadoghq.com/account_management/api-app-keys/) used for authentication with Datadog. |
-| `api_url`              | string  | no    | Full URL of your Datadog site. |
-| `datadog_env`          | string  | no    | For self-managed deployments, `env%` tag for all the data sent to Datadog. |
-| `datadog_service`      | string  | no    | GitLab instance to tag all data from in Datadog. Can be used when managing several self-managed deployments. |
-| `datadog_site`         | string  | no    | Datadog site to send data to. To send data to the EU site, use `datadoghq.eu`. |
-| `datadog_tags`         | string  | no    | Custom tags in Datadog. Specify one tag per line in the format `key:value\nkey2:value2`. |
+| `api_key`              | string  | yes     | API key used for authentication with Datadog.                                                                                                                                          |
+| `api_url`              | string  | no    | (Advanced) The full URL for your Datadog site.                                                                                                                                          |
+| `datadog_env`          | string  | no    | For self-managed deployments, set the `env%` tag for all the data sent to Datadog.                                                                                                      |
+| `datadog_service`      | string  | no    | Tag all data from this GitLab instance in Datadog. Can be used when managing several self-managed deployments.                                                                          |
+| `datadog_site`         | string  | no    | The Datadog site to send data to. To send data to the EU site, use `datadoghq.eu`.                                                                                                      |
+| `datadog_tags`         | string  | no    | Custom tags in Datadog. Specify one tag per line in the format `key:value\nkey2:value2`                                                                                                 |
 | `archive_trace_events` | boolean | no    | When enabled, job logs are collected by Datadog and displayed along with pipeline execution traces ([introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/346339) in GitLab 15.3). |
 | `use_inherited_settings` | boolean | no | Indicates whether to inherit the default settings. Defaults to `false`. |
 
@@ -629,8 +629,8 @@ Parameters:
 
 | Parameter | Type | Required | Description |
 | --------- | ---- | -------- | ----------- |
-| `token` | string | yes | Drone CI token. |
-| `drone_url` | string | yes | Drone CI URL (for example, `http://drone.example.com`). |
+| `token` | string | yes | Drone CI project specific token. |
+| `drone_url` | string | yes | `http://drone.example.com`. |
 | `enable_ssl_verification` | boolean | no | Enable SSL verification. Defaults to `true` (enabled). |
 | `push_events` | boolean | no | Enable notifications for push events. |
 | `merge_requests_events` | boolean | no | Enable notifications for merge request events. |
@@ -1323,14 +1323,14 @@ Get the JetBrains TeamCity integration settings for a project.
 GET /projects/:id/integrations/teamcity
 ```
 
-## Jira issues
+## Jira
 
 > - `use_inherited_settings` parameter [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/467089) in GitLab 17.2 [with a flag](../administration/feature_flags.md) named `integration_api_inheritance`. Disabled by default.
 > - `use_inherited_settings` parameter [generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/467186) in GitLab 17.3. Feature flag `integration_api_inheritance` removed.
 
-### Set up Jira issues
+### Set up Jira
 
-Set up the [Jira issues integration](../integration/jira/configure.md) for a project.
+Set up the Jira integration for a project.
 
 ```plaintext
 PUT /projects/:id/integrations/jira
@@ -1359,7 +1359,7 @@ Parameters:
 
 ### Disable Jira
 
-Disable the Jira issues integration for a project. Integration settings are reset.
+Disable the Jira integration for a project. Integration settings are reset.
 
 ```plaintext
 DELETE /projects/:id/integrations/jira
@@ -1367,7 +1367,7 @@ DELETE /projects/:id/integrations/jira
 
 ### Get Jira settings
 
-Get the Jira issues integration settings for a project.
+Get the Jira integration settings for a project.
 
 ```plaintext
 GET /projects/:id/integrations/jira

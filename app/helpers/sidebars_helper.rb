@@ -98,7 +98,11 @@ module SidebarsHelper
       issues_dashboard_path: issues_dashboard_path(assignee_username: user.username),
       merge_request_dashboard_path: user.merge_request_dashboard_enabled? ? merge_requests_dashboard_path : nil,
 
-      todos_dashboard_path: dashboard_todos_path,
+      todos_dashboard_path: if Feature.enabled?(:todos_vue_application, user)
+                              vue_dashboard_todos_path
+                            else
+                              dashboard_todos_path
+                            end,
 
       create_new_menu_groups: create_new_menu_groups(group: group, project: project),
       merge_request_menu: create_merge_request_menu(user),
@@ -368,7 +372,6 @@ module SidebarsHelper
           id: project.id,
           name: project.name,
           namespace: project.full_name,
-          fullPath: project.full_path,
           webUrl: project_path(project),
           avatarUrl: project.avatar_url
         }
@@ -382,7 +385,6 @@ module SidebarsHelper
           id: group.id,
           name: group.name,
           namespace: group.full_name,
-          fullPath: group.full_path,
           webUrl: group_path(group),
           avatarUrl: group.avatar_url
         }

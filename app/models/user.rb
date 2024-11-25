@@ -458,7 +458,6 @@ class User < ApplicationRecord
   delegate :discord, :discord=, to: :user_detail, allow_nil: true
   delegate :email_reset_offered_at, :email_reset_offered_at=, to: :user_detail, allow_nil: true
   delegate :project_authorizations_recalculated_at, :project_authorizations_recalculated_at=, to: :user_detail, allow_nil: true
-  delegate :bot_namespace, :bot_namespace=, to: :user_detail, allow_nil: true
 
   accepts_nested_attributes_for :user_preference, update_only: true
   accepts_nested_attributes_for :user_detail, update_only: true
@@ -1067,10 +1066,6 @@ class User < ApplicationRecord
     def username_exists?(username)
       exists?(username: username)
     end
-
-    def ends_with_reserved_file_extension?(username)
-      Mime::EXTENSION_LOOKUP.keys.any? { |type| username.end_with?(".#{type}") }
-    end
   end
 
   #
@@ -1085,7 +1080,7 @@ class User < ApplicationRecord
     username
   end
 
-  def to_reference(_from = nil, target_container: nil, full: nil)
+  def to_reference(_from = nil, target_project: nil, full: nil)
     "#{self.class.reference_prefix}#{username}"
   end
 
@@ -1424,7 +1419,7 @@ class User < ApplicationRecord
   #
   # This logic is duplicated from `Ability#project_abilities` into a SQL form.
   def projects_where_can_admin_issues
-    authorized_projects(Gitlab::Access::PLANNER).non_archived.with_issues_enabled
+    authorized_projects(Gitlab::Access::REPORTER).non_archived.with_issues_enabled
   end
 
   # rubocop: disable CodeReuse/ServiceClass
@@ -2679,7 +2674,7 @@ class User < ApplicationRecord
   end
 
   def check_username_format
-    return if username.blank? || !self.class.ends_with_reserved_file_extension?(username)
+    return if username.blank? || Mime::EXTENSION_LOOKUP.keys.none? { |type| username.end_with?(".#{type}") }
 
     errors.add(:username, _('ending with a reserved file extension is not allowed.'))
   end
@@ -2780,8 +2775,6 @@ class User < ApplicationRecord
   end
 
   def create_default_organization_user
-    return unless organizations.blank?
-
     Organizations::OrganizationUser.create_default_organization_record_for(id, user_is_admin: admin?)
   end
 

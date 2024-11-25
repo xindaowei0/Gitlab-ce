@@ -1,8 +1,7 @@
 # frozen_string_literal: true
 
 module Integrations
-  class Teamcity < Integration
-    include Base::Ci
+  class Teamcity < BaseCi
     include PushDataValidations
     include ReactivelyCached
     include HasAvatar

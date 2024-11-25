@@ -251,7 +251,7 @@ export default {
             <div id="timeline-form-hint" class="gl-sr-only">{{ $options.i18n.hint }}</div>
             <div
               aria-hidden="true"
-              class="gl-absolute gl-bottom-2 gl-right-4 gl-text-sm gl-text-subtle"
+              class="gl-absolute gl-bottom-2 gl-right-4 gl-text-sm gl-text-gray-500"
             >
               {{ timelineTextRemainingCount }}
             </div>
@@ -278,25 +278,19 @@ export default {
           v-if="showSaveAndAdd"
           variant="confirm"
           category="secondary"
-          data-testid="save-and-add-button"
           :disabled="!isTimelineTextValid"
           :loading="isEventProcessed"
           @click="handleSave(true)"
         >
           {{ $options.i18n.saveAndAdd }}
         </gl-button>
-        <gl-button
-          :disabled="isEventProcessed"
-          data-testid="cancel-button"
-          @click="$emit('cancel')"
-        >
+        <gl-button :disabled="isEventProcessed" @click="$emit('cancel')">
           {{ $options.i18n.cancel }}
         </gl-button>
         <gl-button
           v-if="isEditing"
           variant="danger"
           class="gl-ml-auto"
-          data-testid="delete-button"
           :disabled="isEventProcessed"
           @click="$emit('delete')"
         >

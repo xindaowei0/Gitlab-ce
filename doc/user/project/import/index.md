@@ -85,17 +85,12 @@ difficult, but several tools exist including:
 DETAILS:
 **Offering:** GitLab.com, Self-managed
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/443557) for direct transfer in GitLab 17.4 [with flags](../../../administration/feature_flags.md) named `importer_user_mapping` and `bulk_import_importer_user_mapping`. Disabled by default.
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/467084) for Gitea in GitLab 17.6 [with flags](../../../administration/feature_flags.md) named `importer_user_mapping` and `gitea_user_mapping`. Disabled by default.
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/466355) for GitHub in GitLab 17.6 [with flags](../../../administration/feature_flags.md) named `importer_user_mapping` and `github_user_mapping`. Disabled by default.
-> - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/472735) for direct transfer in GitLab 17.7.
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/443557) to direct transfer migrations for self-managed instances in GitLab 17.4 [with flags](../../../administration/feature_flags.md) named `importer_user_mapping` and `bulk_import_importer_user_mapping`. Disabled by default.
+> - [Introduced to Gitea project import](https://gitlab.com/gitlab-org/gitlab/-/issues/467084) in GitLab 17.6 [with flags](../../../administration/feature_flags.md) named `importer_user_mapping` and `gitea_user_mapping`. Disabled by default.
 
 FLAG:
 The availability of this feature is controlled by feature flags.
 For more information, see the history.
-
-NOTE:
-To leave feedback about this feature, add a comment to [issue 502565](https://gitlab.com/gitlab-org/gitlab/-/issues/502565).
 
 This method of user contributions and membership mapping is available for
 [direct transfer migrations](../../group/import/index.md) on:
@@ -249,7 +244,8 @@ they stay associated with placeholder users.
 
 #### Security considerations
 
-Contribution and membership reassignment cannot be undone, so check everything carefully before you start.
+Once this contribution and membership reassignment is complete, it cannot be undone so check all everything before
+starting.
 
 Reassigning contributions and membership to an incorrect user poses a security threat, because the user becomes a member
 of your group. They can, therefore, view information they should not be able to see.
@@ -276,7 +272,7 @@ This results in their membership for the imported group or project being higher 
 
 Prerequisites:
 
-- You must have the Owner role for the group.
+- You must have the Owner role of the group.
 
 To request a user accept reassignment of contributions and memberships:
 
@@ -325,7 +321,8 @@ To keep placeholder users in bulk:
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Manage > Members**.
 1. Select the **Placeholders** tab.
-1. Above the list, select the vertical ellipsis (**{ellipsis_v}**) > **Keep all as placeholder**.
+1. Select **More options icon** next to **Reassign with CSV**.
+1. Choose the **Keep all as placeholder** option.
 1. On the confirmation dialog, select **Confirm**.
 
 #### Cancel reassignment request

@@ -50,26 +50,18 @@ module Gitlab
         end
 
         def validate_db_name(db)
-          if db == :primary
-            # Allow :primary in general but report the exeception. We should expect primary for:
-            #
-            # 1. rake task db migrations as ActiveRecord::Tasks::PostgresqlDatabaseTasks calls
-            # .establish_connection using a hash which resets the name from :main/:ci to :primary.
-            # See
-            # https://github.com/rails/rails/blob/v7.0.8.4/activerecord/lib/active_record/tasks/postgresql_database_tasks.rb#L97
-            #
-            # 2. In the case of derailed test in memory-on-boot job, the runtime is unknown.
-            # 3. `scripts/regenerate-schema` which runs in RAILS_ENV=test
-            Gitlab::ErrorTracking.track_exception(
-              InvalidLoadBalancerNameError.new("Using #{db} load balancer in #{Gitlab::Runtime.safe_identify}.")
-            )
+          # Allow :primary only for rake task db migrations as ActiveRecord::Tasks::PostgresqlDatabaseTasks calls
+          # .establish_connection using a hash which resets the name from :main/:ci to :primary.
+          # See
+          # https://github.com/rails/rails/blob/v7.0.8.4/activerecord/lib/active_record/tasks/postgresql_database_tasks.rb#L97
+          #
+          # In the case of derailed test in memory-on-boot job, the runtime is unknown.
+          return if db == :primary && (Gitlab::Runtime.rake? || Gitlab::Runtime.safe_identify.nil?)
 
-            return
-          end
+          # Disallow :primary usage outside of rake or unknown runtimes as the db config should be
+          # main/ci/embedding/ci/geo.
+          return if db != :primary && session_map[db]
 
-          return if session_map[db]
-
-          # All other load balancer names are invalid and should raise an error
           raise InvalidLoadBalancerNameError, "Invalid load balancer name #{db} in #{Gitlab::Runtime.safe_identify}."
         end
       end

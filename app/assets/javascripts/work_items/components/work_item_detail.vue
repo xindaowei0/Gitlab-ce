@@ -48,7 +48,6 @@ import {
   MAXIMUM_FILE_UPLOAD_LIMIT_REACHED,
   designUploadSkippedWarning,
   UPLOAD_DESIGN_ERROR_MESSAGE,
-  ALERT_VARIANTS,
 } from './design_management/constants';
 
 import WorkItemTree from './work_item_links/work_item_tree.vue';
@@ -105,13 +104,7 @@ export default {
     WorkItemAbuseModal,
   },
   mixins: [glFeatureFlagMixin()],
-  inject: [
-    'fullPath',
-    'reportAbusePath',
-    'groupPath',
-    'hasSubepicsFeature',
-    'hasLinkedItemsEpicsFeature',
-  ],
+  inject: ['fullPath', 'reportAbusePath', 'groupPath', 'hasSubepicsFeature'],
   props: {
     isModal: {
       type: Boolean,
@@ -169,7 +162,6 @@ export default {
       filesToBeSaved: [],
       allowedChildTypes: [],
       designUploadError: null,
-      designUploadErrorVariant: ALERT_VARIANTS.danger,
       workspacePermissions: defaultWorkspacePermissions,
     };
   },
@@ -382,9 +374,7 @@ export default {
       return !this.isModal && !this.editMode && !this.isDrawer;
     },
     workItemLinkedItems() {
-      return this.workItemType === WORK_ITEM_TYPE_VALUE_EPIC
-        ? this.isWidgetPresent(WIDGET_TYPE_LINKED_ITEMS) && this.hasLinkedItemsEpicsFeature
-        : this.isWidgetPresent(WIDGET_TYPE_LINKED_ITEMS);
+      return this.isWidgetPresent(WIDGET_TYPE_LINKED_ITEMS);
     },
     showWorkItemTree() {
       return this.isWidgetPresent(WIDGET_TYPE_HIERARCHY) && this.allowedChildTypes?.length > 0;
@@ -441,9 +431,6 @@ export default {
     }
   },
   methods: {
-    handleWorkItemCreated() {
-      this.$apollo.queries.workItem.refetch();
-    },
     enableEditMode() {
       this.editMode = true;
     },
@@ -619,7 +606,6 @@ export default {
         update: this.afterUploadDesign,
       };
 
-      this.designUploadErrorVariant = ALERT_VARIANTS.danger;
       return this.$apollo
         .mutate(mutationPayload)
         .then((res) => this.onUploadDesignDone(res))
@@ -637,7 +623,6 @@ export default {
       const skippedWarningMessage = designUploadSkippedWarning(this.filesToBeSaved, skippedFiles);
       if (skippedWarningMessage) {
         this.designUploadError = skippedWarningMessage;
-        this.designUploadErrorVariant = ALERT_VARIANTS.info;
       }
 
       // reset state
@@ -779,7 +764,6 @@ export default {
                 @promotedToObjective="$emit('promotedToObjective', iid)"
                 @workItemStateUpdated="$emit('workItemStateUpdated')"
                 @toggleReportAbuseModal="toggleReportAbuseModal"
-                @workItemCreated="handleWorkItemCreated"
               />
             </div>
             <gl-button
@@ -840,7 +824,6 @@ export default {
                   :is-saving="isSaving"
                   data-testid="design-upload-button"
                   @upload="onUploadDesign"
-                  @error="onUploadDesignError"
                 />
               </div>
             </section>
@@ -866,9 +849,6 @@ export default {
               :work-item-id="workItem.id"
               :work-item-iid="iid"
               :upload-error="designUploadError"
-              :upload-error-variant="designUploadErrorVariant"
-              :is-saving="isSaving"
-              @upload="onUploadDesign"
               @dismissError="designUploadError = null"
             />
 

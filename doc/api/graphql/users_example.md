@@ -1,5 +1,5 @@
 ---
-stage: Software Supply Chain Security
+stage: Govern
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
@@ -21,8 +21,8 @@ You can query a subset of users in a GitLab instance by using:
    - For GitLab.com, use: `https://gitlab.com/-/graphql-explorer`
    - For self-managed GitLab, use: `https://gitlab.example.com/-/graphql-explorer`
 1. Copy the following text and paste it in the left window.
-   This query looks for a subset of users in a GitLab instance by username.
-   Alternately, you can use their [Global ID](../../development/api_graphql_styleguide.md#global-ids).
+   This query looks for a subset of users in a GitLab instance either by username or
+   [Global ID](../../development/api_graphql_styleguide.md#global-ids).
 
    ```graphql
     {

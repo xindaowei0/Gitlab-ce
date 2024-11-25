@@ -3,7 +3,7 @@
  *
  */
 .file-holder {
-  @apply gl-border gl-rounded-base;
+  @apply gl-border gl-border-section gl-rounded-base;
 
   &.file-holder-top-border {
     @apply gl-border gl-border-section;
@@ -35,7 +35,7 @@
     }
 
     a:not(.btn) {
-      @apply gl-text-default;
+      @apply gl-text-primary;
     }
   }
 
@@ -219,7 +219,7 @@ span.idiff {
   }
 
   a {
-    @apply gl-text-default;
+    @apply gl-text-primary;
   }
 }
 

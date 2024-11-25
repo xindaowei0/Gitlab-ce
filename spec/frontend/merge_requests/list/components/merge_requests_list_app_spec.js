@@ -123,7 +123,6 @@ describe('Merge requests list app', () => {
       recentSearchesStorageKey: 'merge_requests',
       sortOptions: getSortOptions({ hasManualSort: false }),
       initialSortBy: 'CREATED_DESC',
-      issuableSymbol: '!',
       issuables: getQueryResponse.data.project.mergeRequests.nodes,
       tabs: mergeRequestListTabs,
       currentTab: 'opened',
@@ -284,22 +283,22 @@ describe('Merge requests list app', () => {
 
       it('does not have preloaded users when gon.current_user_id does not exist', () => {
         expect(findIssuableList().props('searchTokens')).toMatchObject([
-          { type: TOKEN_TYPE_AUTHOR, preloadedUsers: [] },
+          { type: TOKEN_TYPE_APPROVED_BY, preloadedUsers: [] },
+          { type: TOKEN_TYPE_APPROVER, preloadedUsers: [] },
           { type: TOKEN_TYPE_ASSIGNEE },
           { type: TOKEN_TYPE_REVIEWER, preloadedUsers: [] },
-          { type: TOKEN_TYPE_MERGE_USER, preloadedUsers: [] },
-          { type: TOKEN_TYPE_APPROVER, preloadedUsers: [] },
-          { type: TOKEN_TYPE_APPROVED_BY, preloadedUsers: [] },
-          { type: TOKEN_TYPE_MILESTONE },
-          { type: TOKEN_TYPE_LABEL },
-          { type: TOKEN_TYPE_RELEASE },
-          { type: TOKEN_TYPE_MY_REACTION },
+          { type: TOKEN_TYPE_AUTHOR, preloadedUsers: [] },
           { type: TOKEN_TYPE_DRAFT },
+          { type: TOKEN_TYPE_MERGE_USER, preloadedUsers: [] },
+          { type: TOKEN_TYPE_MILESTONE },
           { type: TOKEN_TYPE_TARGET_BRANCH },
           { type: TOKEN_TYPE_SOURCE_BRANCH },
+          { type: TOKEN_TYPE_LABEL },
+          { type: TOKEN_TYPE_RELEASE },
           { type: TOKEN_TYPE_ENVIRONMENT },
           { type: TOKEN_TYPE_DEPLOYED_BEFORE },
           { type: TOKEN_TYPE_DEPLOYED_AFTER },
+          { type: TOKEN_TYPE_MY_REACTION },
         ]);
       });
     });
@@ -344,22 +343,22 @@ describe('Merge requests list app', () => {
         ];
 
         expect(findIssuableList().props('searchTokens')).toMatchObject([
-          { type: TOKEN_TYPE_AUTHOR, preloadedUsers },
+          { type: TOKEN_TYPE_APPROVED_BY, preloadedUsers },
+          { type: TOKEN_TYPE_APPROVER, preloadedUsers },
           { type: TOKEN_TYPE_ASSIGNEE },
           { type: TOKEN_TYPE_REVIEWER, preloadedUsers },
-          { type: TOKEN_TYPE_MERGE_USER, preloadedUsers },
-          { type: TOKEN_TYPE_APPROVER, preloadedUsers },
-          { type: TOKEN_TYPE_APPROVED_BY, preloadedUsers },
-          { type: TOKEN_TYPE_MILESTONE },
-          { type: TOKEN_TYPE_LABEL },
-          { type: TOKEN_TYPE_RELEASE },
-          { type: TOKEN_TYPE_MY_REACTION },
+          { type: TOKEN_TYPE_AUTHOR, preloadedUsers },
           { type: TOKEN_TYPE_DRAFT },
+          { type: TOKEN_TYPE_MERGE_USER, preloadedUsers },
+          { type: TOKEN_TYPE_MILESTONE },
           { type: TOKEN_TYPE_TARGET_BRANCH },
           { type: TOKEN_TYPE_SOURCE_BRANCH },
+          { type: TOKEN_TYPE_LABEL },
+          { type: TOKEN_TYPE_RELEASE },
           { type: TOKEN_TYPE_ENVIRONMENT },
           { type: TOKEN_TYPE_DEPLOYED_BEFORE },
           { type: TOKEN_TYPE_DEPLOYED_AFTER },
+          { type: TOKEN_TYPE_MY_REACTION },
         ]);
       });
 
@@ -422,10 +421,6 @@ describe('Merge requests list app', () => {
             type: 'source-branch',
             value: { data: ['branch_name'], operator: OPERATOR_NOT },
           },
-          {
-            type: 'target-branch',
-            value: { data: ['branch_name'], operator: OPERATOR_NOT },
-          },
         ]);
 
         await nextTick();
@@ -436,7 +431,6 @@ describe('Merge requests list app', () => {
               assigneeUsernames: ['root'],
               reviewerUsername: 'root',
               sourceBranches: ['branch_name'],
-              targetBranches: ['branch_name'],
             },
           }),
         );
@@ -447,7 +441,6 @@ describe('Merge requests list app', () => {
               assigneeUsernames: ['root'],
               reviewerUsername: 'root',
               sourceBranches: ['branch_name'],
-              targetBranches: ['branch_name'],
             },
           }),
         );
@@ -469,10 +462,6 @@ describe('Merge requests list app', () => {
             type: 'source-branch',
             value: { data: ['branch_name'], operator: OPERATOR_NOT },
           },
-          {
-            type: 'target-branch',
-            value: { data: ['branch_name'], operator: OPERATOR_NOT },
-          },
         ]);
 
         await nextTick();
@@ -482,7 +471,6 @@ describe('Merge requests list app', () => {
             'not[assignee_username][]': ['root'],
             'not[reviewer_username]': 'root',
             'not[source_branches][]': ['branch_name'],
-            'not[target_branches][]': ['branch_name'],
           }),
         });
       });
@@ -641,21 +629,5 @@ describe('Merge requests list app', () => {
         expect(wrapper.findByTestId('target-branch').exists()).toBe(exists);
       },
     );
-  });
-
-  describe('route watcher', () => {
-    it('refetches query when route changes', async () => {
-      createComponent();
-
-      router.replace('?assignee_username[]=test-username');
-
-      await waitForPromises();
-
-      expect(getQueryResponseMock).toHaveBeenCalledWith(
-        expect.objectContaining({
-          assigneeUsernames: 'test-username',
-        }),
-      );
-    });
   });
 });

@@ -52,7 +52,13 @@ module Ci
         end
       end
 
-      add_job.call
+      if Feature.enabled?(:no_locking_for_stop_actions, new_job.project)
+        add_job.call
+      else
+        Gitlab::ExclusiveLease.skipping_transaction_check do
+          add_job.call
+        end
+      end
 
       job.reset # refresh the data to get new values of `retried` and `processed`.
 

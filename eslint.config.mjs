@@ -30,9 +30,8 @@ const extendConfigs = [
 // rewrite.
 let jhConfigs = [];
 if (existsSync(path.resolve(dirname, 'jh'))) {
-  const pathToJhConfig = path.resolve(dirname, 'jh/eslint.config.js');
-  // eslint-disable-next-line import/no-dynamic-require, no-unsanitized/method
-  jhConfigs = (await import(pathToJhConfig)).default;
+  // eslint-disable-next-line import/no-unresolved, import/extensions
+  jhConfigs = (await import('jh/eslint.config.js')).default;
 }
 
 const jestConfig = {
@@ -161,8 +160,6 @@ export default [
       '@gitlab/vue-no-undef-apollo-properties': 'error',
       '@gitlab/tailwind-no-interpolation': 'error',
       '@gitlab/vue-tailwind-no-interpolation': 'error',
-      '@gitlab/tailwind-no-max-width-media-queries': 'error',
-      '@gitlab/vue-tailwind-no-max-width-media-queries': 'error',
 
       'no-param-reassign': [
         'error',
@@ -405,8 +402,6 @@ export default [
       '@gitlab/no-runtime-template-compiler': 'off',
       '@gitlab/tailwind-no-interpolation': 'off',
       '@gitlab/vue-tailwind-no-interpolation': 'off',
-      '@gitlab/no-max-width-media-queries': 'off',
-      '@gitlab/vue-tailwind-no-max-width-media-queries': 'off',
       'require-await': 'error',
       'import/no-dynamic-require': 'off',
       'no-import-assign': 'off',
@@ -558,14 +553,6 @@ export default [
     rules: {
       'filenames/match-regex': 'off',
       '@gitlab/require-i18n-strings': 'off',
-      'import/no-unresolved': [
-        'error',
-        // The test fixtures are dynamically generated in CI during
-        // the `frontend-fixtures` job. They may not be present during linting.
-        {
-          ignore: ['^test_fixtures/'],
-        },
-      ],
     },
   },
   {

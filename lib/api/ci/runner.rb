@@ -80,11 +80,9 @@ module API
           requires :token, type: String, desc: "The runner's authentication token"
         end
         delete '/', urgency: :low, feature_category: :runner do
-          authenticate_runner!(ensure_runner_manager: false, update_contacted_at: false)
+          authenticate_runner!
 
-          destroy_conditionally!(current_runner) do
-            ::Ci::Runners::UnregisterRunnerService.new(current_runner, params[:token]).execute
-          end
+          destroy_conditionally!(current_runner) { ::Ci::Runners::UnregisterRunnerService.new(current_runner, params[:token]).execute }
         end
 
         desc 'Delete a registered runner manager' do
@@ -98,15 +96,11 @@ module API
         delete '/managers', urgency: :low, feature_category: :fleet_visibility do
           authenticate_runner!(ensure_runner_manager: false)
 
-          runner_manager = current_runner.runner_managers.find_by_system_xid(params[:system_id])
-          not_found!('Runner manager not found') unless runner_manager
-
-          destroy_conditionally!(runner_manager) do
+          destroy_conditionally!(current_runner) do
             ::Ci::Runners::UnregisterRunnerManagerService.new(
               current_runner,
               params[:token],
-              system_id: params[:system_id]
-            ).execute
+              system_id: params[:system_id]).execute
           end
         end
 

@@ -2,9 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe 'OAuth Provider', :with_current_organization, feature_category: :system_access do
-  let_it_be(:user) { create(:admin, organizations: [current_organization]) }
-
+RSpec.describe 'OAuth Provider', feature_category: :system_access do
   def visit_oauth_authorization_path
     visit oauth_authorization_path(
       client_id: application.uid,
@@ -12,12 +10,6 @@ RSpec.describe 'OAuth Provider', :with_current_organization, feature_category: :
       response_type: 'code',
       state: 'my_state',
       scope: 'read_user'
-    )
-  end
-
-  def visit_oauth_device_authorization_path
-    visit oauth_device_authorizations_index_path(
-      user_code: user_code
     )
   end
 
@@ -35,19 +27,10 @@ RSpec.describe 'OAuth Provider', :with_current_organization, feature_category: :
     it_behaves_like 'Secure OAuth Authorizations'
   end
 
-  describe 'Device OAuth authorization' do
-    let(:user_code) { 'valid_user_code' }
-
-    before do
-      visit_oauth_device_authorization_path
-    end
-
-    it_behaves_like 'Secure Device OAuth Authorizations'
-  end
-
   context 'when the OAuth application has HTML in the name' do
-    let_it_be(:client_name) { '<img src=x onerror=alert(1)>' }
-    let_it_be(:application) { create(:oauth_application, name: client_name, scopes: 'read_user') }
+    let(:client_name) { '<img src=x onerror=alert(1)>' }
+    let(:application) { create(:oauth_application, name: client_name, scopes: 'read_user') }
+    let(:user) { create(:admin) }
 
     before do
       visit_oauth_authorization_path
@@ -57,10 +40,6 @@ RSpec.describe 'OAuth Provider', :with_current_organization, feature_category: :
       within_testid('authorization-button') do
         expect(page).to have_content(format(_('Authorize %{client_name}'), client_name: client_name))
       end
-    end
-
-    it 'expects button not to have an id attribute' do
-      expect(find_by_testid('authorization-button')[:id].nil?).to be_truthy
     end
 
     # rubocop:disable Layout/LineLength -- It is a string
@@ -85,6 +64,7 @@ RSpec.describe 'OAuth Provider', :with_current_organization, feature_category: :
 
   context 'when brand title has HTML' do
     let(:application) { create(:oauth_application, scopes: 'read_user') }
+    let(:user) { create(:user) }
     let!(:appearance) { create(:appearance, title: '<img src=x onerror=alert(1)>') }
 
     before do
