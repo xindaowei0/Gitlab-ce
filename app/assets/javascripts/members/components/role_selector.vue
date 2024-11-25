@@ -1,13 +1,23 @@
 <script>
-import { GlCollapsibleListbox } from '@gitlab/ui';
+import { GlCollapsibleListbox, GlBadge, GlPopover, GlLink } from '@gitlab/ui';
 import { s__ } from '~/locale';
 import { visitUrl } from '~/lib/utils/url_utility';
+import { ACCESS_LEVEL_PLANNER_STRING } from '~/access_level/constants';
+import { helpPagePath } from '~/helpers/help_page_helper';
 
 export default {
-  components: { GlCollapsibleListbox },
+  components: { GlCollapsibleListbox, GlBadge, GlPopover, GlLink },
   inject: {
     manageMemberRolesPath: { default: null },
   },
+  i18n: {
+    helpIconText: s__(
+      'MemberRole|The Planner role is a hybrid of the existing Guest and Reporter roles but designed for users who need access to planning workflows.',
+    ),
+  },
+  plannerRole: ACCESS_LEVEL_PLANNER_STRING,
+  helpIconLink: helpPagePath('user/permissions.md'),
+  helpIconId: 'planner-role-badge',
   props: {
     roles: {
       type: Object,
@@ -59,11 +69,30 @@ export default {
   >
     <template #list-item="{ item }">
       <div
-        class="gl-line-clamp-2"
+        class="gl-line-clamp-2 gl-flex gl-justify-between"
         :class="{ 'gl-font-bold': item.memberRoleId }"
         data-testid="role-name"
       >
         {{ item.text }}
+        <gl-badge
+          v-if="$options.plannerRole === item.value"
+          :id="$options.helpIconId"
+          variant="info"
+          class="gl-ml-2"
+        >
+          {{ __('New') }}
+        </gl-badge>
+        <gl-popover :target="$options.helpIconId">
+          {{ $options.i18n.helpIconText }}
+          <gl-link
+            :href="$options.helpIconLink"
+            @click.exact="$emit('click', $event)"
+            @mouseover="$emit('mouseover')"
+            @mouseout="$emit('mouseout')"
+          >
+            {{ s__('MemberRole|Learn more about roles and permissions') }}
+          </gl-link>
+        </gl-popover>
       </div>
       <div
         v-if="item.memberRoleId"

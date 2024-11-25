@@ -31,6 +31,12 @@
   }
 }
 
+.planner-role-callout {
+  a.js-close-callout {
+    display: none;
+  }
+}
+
 .content-list.members-list li {
   .list-item-name {
     float: none;

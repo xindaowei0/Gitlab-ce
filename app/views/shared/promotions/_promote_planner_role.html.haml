@@ -1,0 +1,10 @@
+- if show_callout?('promote_planner_role_dismissed')
+  = render Pajamas::BannerComponent.new(banner_options: {class: 'js-planner-role-callout planner-role-callout !gl-mt-6', data: {uid: 'promote_planner_role_dismissed'}, id: 'promote_planner_role'},
+    close_options: {'aria-label' => _('Dismiss planner role promotion'), class: 'js-close-callout'},
+    svg_path: 'illustrations/add-user-sm.svg') do |c|
+    - c.with_title do
+      = _('New planner role')
+    %p.gl-mb-0
+      - blog_link = link_to _('blog'), 'https://about.gitlab.com/blog/2024/11/25/introducing-gitlabs-new-planner-role-for-agile-planning-teams', target: '_blank', rel: 'noopener noreferrer'
+      - docs_link = link_to _('learn more about roles and permissions.'), help_page_path('user/permissions.md'), target: '_blank', rel: 'noopener noreferrer'
+      = _('The Planner role is a hybrid of the existing Guest and Reporter roles but designed for users who need access to planning workflows. For more information about the new role, see our %{blog_url} and %{docs_url}').html_safe % { blog_url: blog_link, docs_url: docs_link }

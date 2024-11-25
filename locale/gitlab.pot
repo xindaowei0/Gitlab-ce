@@ -19999,6 +19999,9 @@ msgstr ""
 msgid "Dismiss merge request promotion"
 msgstr ""
 
+msgid "Dismiss planner role promotion"
+msgstr ""
+
 msgid "Dismiss trial promotion"
 msgstr ""
 
@@ -33604,6 +33607,9 @@ msgstr ""
 msgid "MemberRole|Learn more about %{linkStart}available custom permissions%{linkEnd}."
 msgstr ""
 
+msgid "MemberRole|Learn more about roles and permissions"
+msgstr ""
+
 msgid "MemberRole|Manage roles"
 msgstr ""
 
@@ -33683,6 +33689,9 @@ msgid "MemberRole|The None role is assigned to the invited group users of a shar
 msgstr ""
 
 msgid "MemberRole|The Owner role is normally assigned to the individual or team responsible for managing and maintaining the group or creating the project. This role has the highest level of administrative control, and can manage all aspects of the group or project, including managing other Owners."
+msgstr ""
+
+msgid "MemberRole|The Planner role is a hybrid of the existing Guest and Reporter roles but designed for users who need access to planning workflows."
 msgstr ""
 
 msgid "MemberRole|The Planner role is suitable for team members who need to manage projects and track work items but do not need to contribute code, such as project managers and scrum masters."
@@ -36118,6 +36127,9 @@ msgid "New pages domain"
 msgstr ""
 
 msgid "New password"
+msgstr ""
+
+msgid "New planner role"
 msgstr ""
 
 msgid "New project"
@@ -55211,6 +55223,9 @@ msgstr ""
 msgid "The Mattermost token."
 msgstr ""
 
+msgid "The Planner role is a hybrid of the existing Guest and Reporter roles but designed for users who need access to planning workflows. For more information about the new role, see our %{blog_url} and %{docs_url}"
+msgstr ""
+
 msgid "The Planner role is suitable for team members who need to manage projects and track work items but do not need to contribute code."
 msgstr ""
 
@@ -64962,6 +64977,9 @@ msgstr ""
 msgid "blocks"
 msgstr ""
 
+msgid "blog"
+msgstr ""
+
 msgid "branch"
 msgid_plural "branches"
 msgstr[0] ""
@@ -66004,6 +66022,9 @@ msgid "latest deployment"
 msgstr ""
 
 msgid "latest version"
+msgstr ""
+
+msgid "learn more about roles and permissions."
 msgstr ""
 
 msgid "leave %{group_name}"

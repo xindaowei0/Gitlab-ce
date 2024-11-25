@@ -2,6 +2,8 @@
 - page_title _('Group members')
 
 - if can_admin_group_member?(@group)
+  - if show_callout?('promote_planner_role_dismissed')
+    = render 'shared/promotions/promote_planner_role'
   = render_if_exists 'groups/group_members/link_to_pending_members'
   = render ::Layouts::PageHeadingComponent.new(_('Group members')) do |c|
     - c.with_description do

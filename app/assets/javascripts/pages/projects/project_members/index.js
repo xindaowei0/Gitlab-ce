@@ -11,11 +11,15 @@ import { s__ } from '~/locale';
 import { initMembersApp } from '~/members';
 import { groupLinkRequestFormatter } from '~/members/utils';
 import { projectMemberRequestFormatter } from '~/projects/members/utils';
+import UserCallout from '~/user_callout';
 
 initImportProjectMembersModal();
 initInviteGroupsModal();
 initInviteGroupTrigger();
 initImportProjectMembersTrigger();
+
+// eslint-disable-next-line no-new
+new UserCallout({ className: 'js-planner-role-callout' });
 
 const SHARED_FIELDS = ['account', 'maxRole', 'expiration', 'actions'];
 initMembersApp(document.querySelector('.js-project-members-list-app'), CONTEXT_TYPE.PROJECT, {
