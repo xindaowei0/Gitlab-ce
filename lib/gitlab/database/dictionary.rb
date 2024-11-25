@@ -51,6 +51,18 @@ module Gitlab
         entries(scope).find_by_table_name(name)
       end
 
+      def self.large_tables
+        entries.select do |table|
+          table.table_size == 'large'
+        end
+      end
+
+      def self.over_limit_tables
+        entries.select do |table|
+          table.table_size == 'over_limit'
+        end
+      end
+
       private_class_method def self.dictionary_path_globs(scope)
         dictionary_paths.map { |path| Rails.root.join(path, scope, '*.yml') }
       end
