@@ -338,7 +338,6 @@ RSpec.describe GraphqlController, feature_category: :integrations do
 
           expect(app_context['meta.auth_fail_reason']).to eq('token_expired')
           expect(app_context['meta.auth_fail_token_id']).to eq("PersonalAccessToken/#{token.id}")
-          expect(app_context['meta.auth_fail_requested_scopes']).to include('api read_api')
         end
       end
 
@@ -352,7 +351,6 @@ RSpec.describe GraphqlController, feature_category: :integrations do
 
           expect(app_context['meta.auth_fail_reason']).to eq('token_revoked')
           expect(app_context['meta.auth_fail_token_id']).to eq("PersonalAccessToken/#{token.id}")
-          expect(app_context['meta.auth_fail_requested_scopes']).to include('api read_api')
         end
       end
 
@@ -464,9 +462,7 @@ RSpec.describe GraphqlController, feature_category: :integrations do
         subject
 
         expect(app_context).to include('meta.user' => user.username)
-        expect(app_context.keys).not_to include('meta.auth_fail_reason',
-          'meta.auth_fail_token_id',
-          'meta.auth_fail_requested_scopes')
+        expect(app_context.keys).not_to include('meta.auth_fail_reason', 'meta.auth_fail_token_id')
       end
 
       it 'calls the track api when trackable method' do
@@ -547,9 +543,7 @@ RSpec.describe GraphqlController, feature_category: :integrations do
         subject
 
         expect(app_context.key?('meta.user')).to be false
-        expect(app_context.keys).not_to include('meta.auth_fail_reason',
-          'meta.auth_fail_token_id',
-          'meta.auth_fail_requested_scopes')
+        expect(app_context.keys).not_to include('meta.auth_fail_reason', 'meta.auth_fail_token_id')
       end
     end
 
