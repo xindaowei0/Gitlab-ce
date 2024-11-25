@@ -15,6 +15,7 @@ class NotificationRecipient
     @target = opts[:target]
     @project = opts[:project] || default_project
     @group = opts[:group] || @project&.group
+    @group_with_ancestors = opts[:group_with_ancestors]
     @user = user
     @type = type
     @reason = opts[:reason]
@@ -176,18 +177,21 @@ class NotificationRecipient
 
     return group_setting unless group_setting.nil?
 
-    user.global_notification_setting
+    # nil source means we are looking for global notifications settings
+    user.notification_settings_for(nil)
   end
 
   # Returns the notification_setting of the lowest group in hierarchy with non global level
   def closest_non_global_group_notification_setting
     return unless @group
 
-    @group
-      .notification_settings(hierarchy_order: :asc)
-      .where(user: user)
-      .where.not(level: NotificationSetting.levels[:global])
-      .first
+    @group_with_ancestors&.find do |group|
+      notification_setting = user.notification_settings_for(group)
+
+      break notification_setting if notification_setting.present?
+
+      notification_setting
+    end
   end
 
   def participating_custom_action?

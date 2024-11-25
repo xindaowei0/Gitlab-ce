@@ -10,6 +10,8 @@
 class TodoService
   include Gitlab::Utils::UsageData
 
+  BATCH_SIZE = 100
+
   # When create an issue we should:
   #
   #  * create a todo for assignee if issue is assigned
@@ -305,6 +307,20 @@ class TodoService
 
     return if users.empty?
 
+    excluded_user_ids = excluded_user_ids(attributes, users)
+    users.reject! { |user| excluded_user_ids.include?(user.id) }
+
+    todos = create_user_todos(attributes, namespace, project, users)
+
+    # replicate `keep_around_commit` after_save callback
+    todos.select { |todo| todo.commit_id.present? }.each(&:keep_around_commit)
+
+    Users::UpdateTodoCountCacheService.new(users.map(&:id)).execute
+
+    todos
+  end
+
+  def excluded_user_ids(attributes, users)
     users_single_todos, users_multiple_todos = users.partition { |u| Feature.disabled?(:multiple_todos, u) }
     excluded_user_ids = []
 
@@ -322,18 +338,25 @@ class TodoService
       ).distinct_user_ids
     end
 
-    users.reject! { |user| excluded_user_ids.include?(user.id) }
+    excluded_user_ids
+  end
 
+  def create_user_todos(attributes, namespace, project, users)
     todos = users.map do |user|
       issue_type = attributes.delete(:issue_type)
       track_todo_creation(user, issue_type, namespace, project)
 
-      Todo.create(attributes.merge(user_id: user.id))
+      Todo.new(attributes.merge(user_id: user.id))
     end
 
-    Users::UpdateTodoCountCacheService.new(users.map(&:id)).execute
+    todos_ids = []
 
-    todos
+    todos.each_slice(BATCH_SIZE) do |todos_batch|
+      todos_attributes = todos_batch.map { |todo| todo.attributes.except('id') }
+      todos_ids += Todo.insert_all(todos_attributes, returning: :id).rows.flatten unless todos_batch.blank?
+    end
+
+    Todo.id_in(todos_ids)
   end
 
   def new_issuable(issuable, author)

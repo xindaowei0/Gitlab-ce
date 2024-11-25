@@ -3,6 +3,10 @@
 module NotificationRecipients
   module Builder
     class Base
+      include ::Gitlab::Utils::StrongMemoize
+
+      BATCH_SIZE = 100
+
       def initialize(*)
         raise 'abstract'
       end
@@ -12,6 +16,7 @@ module NotificationRecipients
       end
 
       def filter!
+        preload_notification_settings
         recipients.select!(&:notifiable?)
       end
 
@@ -31,10 +36,12 @@ module NotificationRecipients
       def project
         target.project
       end
+      strong_memoize_attr :project
 
       def group
         project&.group || target.try(:group)
       end
+      strong_memoize_attr :group
 
       def recipients
         @recipients ||= []
@@ -66,6 +73,7 @@ module NotificationRecipients
           reason: reason,
           project: project,
           group: group,
+          group_with_ancestors: group_with_ancestors,
           custom_action: custom_action,
           target: recipients_target,
           acting_user: acting_user
@@ -193,6 +201,39 @@ module NotificationRecipients
       end
 
       private
+
+      def preload_notification_settings
+        ActiveRecord::Associations::Preloader.new(
+          records: recipients.map(&:user), associations: [:notification_settings]
+        ).call
+
+        users = recipients.map(&:user).uniq
+        recipients_without_global_settings = users.reject { |user| has_global_notification_setting?(user) }
+        recipients_without_global_settings.each_slice(BATCH_SIZE) do |users_batch|
+          global_notifications = users_batch.map do |user|
+            {
+              user_id: user.id,
+              source_id: nil,
+              source_type: nil,
+              level: ::NotificationSetting.levels[::User::DEFAULT_NOTIFICATION_LEVEL]
+            }
+          end
+
+          NotificationSetting.insert_all(global_notifications) unless global_notifications.blank?
+        end
+      end
+
+      def has_global_notification_setting?(user)
+        user.notification_settings &&
+          user.notification_settings.find { |setting| setting.source_id.nil? && setting.source_type.nil? }
+      end
+
+      def group_with_ancestors
+        return unless group
+
+        group.self_and_ancestors(hierarchy_order: :asc)
+      end
+      strong_memoize_attr :group_with_ancestors
 
       def preload_users_namespace_bans(_users)
         # overridden in EE
