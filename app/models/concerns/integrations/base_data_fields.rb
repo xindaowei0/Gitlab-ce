@@ -5,9 +5,15 @@ module Integrations
     extend ActiveSupport::Concern
 
     included do
-      belongs_to :integration, inverse_of: self.table_name.to_sym, foreign_key: :integration_id
+      belongs_to :integration, inverse_of: self.table_name.to_sym, foreign_key: :integration_id, optional: true
 
-      validates :integration, presence: true
+      belongs_to :instance_integration,
+        inverse_of: self.table_name.to_sym,
+        foreign_key: :instance_integration_id,
+        optional: true
+
+      validates :integration, absence: true, if: :instance_integration
+      validates :instance_integration, absence: true, if: :integration
     end
 
     class_methods do
