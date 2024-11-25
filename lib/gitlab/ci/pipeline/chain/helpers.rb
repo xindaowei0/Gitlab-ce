@@ -7,9 +7,6 @@ module Gitlab
         module Helpers
           def error(message, failure_reason: nil)
             sanitized_message = ActionController::Base.helpers.sanitize(message, tags: [])
-
-            pipeline.yaml_errors = sanitized_message if failure_reason == :config_error
-
             pipeline.add_error_message(sanitized_message)
 
             drop_pipeline!(failure_reason)
