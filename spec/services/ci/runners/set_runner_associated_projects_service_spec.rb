@@ -205,7 +205,7 @@ RSpec.describe ::Ci::Runners::SetRunnerAssociatedProjectsService, '#execute', fe
             runner.reload
 
             expect(runner.owner).to eq(owner_project)
-            expect(runner.runner_projects.order(:id).map(&:project_id)).to eq(new_projects.map(&:id))
+            expect(runner.runner_projects.map(&:project_id)).to match_array(new_projects.map(&:id))
           end
         end
 
