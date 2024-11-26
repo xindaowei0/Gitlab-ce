@@ -4,7 +4,7 @@ module Gitlab
   module Metrics
     module Middleware
       class PathTraversalCheck
-        DURATION_APDEX_NAME = :path_traversal_check_request_duration_s
+        DURATION_APDEX_NAME = :path_traversal_check_request
         DURATION_APDEX_FEATURE_CATEGORY = { feature_category: :shared }.freeze
         DURATION_APDEX_SLI_DEFINITION = [
           DURATION_APDEX_NAME,
