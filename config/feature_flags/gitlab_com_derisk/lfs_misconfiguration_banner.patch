@@ -1,31 +1,31 @@
 diff --git a/app/helpers/projects_helper.rb b/app/helpers/projects_helper.rb
-index 04591476b72d..aecb81bb664b 100644
+index e7ef26eec385..5024747181bc 100644
 --- a/app/helpers/projects_helper.rb
 +++ b/app/helpers/projects_helper.rb
-@@ -404,7 +404,6 @@ def show_terraform_banner?(project)
+@@ -439,7 +439,6 @@ def show_terraform_banner?(project)
    end
  
    def show_lfs_misconfiguration_banner?(project)
--    return false unless Feature.enabled?(:lfs_misconfiguration_banner)
-     return false unless project.repository
-     return false unless project.lfs_enabled?
+-    return false unless Feature.enabled?(:lfs_misconfiguration_banner, project)
+     return false unless project.repository && project.lfs_enabled?
  
+     Rails.cache.fetch("show_lfs_misconfiguration_banner_#{project.id}", expires_in: 5.minutes) do
 diff --git a/spec/helpers/projects_helper_spec.rb b/spec/helpers/projects_helper_spec.rb
-index a6ea3ec16179..ea2fdf3f4ba7 100644
+index b7393f6ed71b..d4be4da0caea 100644
 --- a/spec/helpers/projects_helper_spec.rb
 +++ b/spec/helpers/projects_helper_spec.rb
-@@ -903,14 +903,6 @@ def license_name
+@@ -907,14 +907,6 @@ def license_name
  
-           it { is_expected.to be_falsey }
-         end
+             it { is_expected.to be_falsey }
+           end
 -
--        context 'when lfs_misconfiguration_banner feature flag is disabled' do
--          before do
--            stub_feature_flags(lfs_misconfiguration_banner: false)
+-          context 'when lfs_misconfiguration_banner feature flag is disabled' do
+-            before do
+-              stub_feature_flags(lfs_misconfiguration_banner: false)
+-            end
+-
+-            it { is_expected.to be_falsey }
 -          end
--
--          it { is_expected.to be_falsey }
--        end
+         end
        end
  
-       context 'when it does have a .gitattributes file' do

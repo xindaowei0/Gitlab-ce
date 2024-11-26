@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe LfsObjectsProject do
+RSpec.describe LfsObjectsProject, feature_category: :source_code_management do
   let_it_be(:project) { create(:project) }
 
   subject(:lfs_objects_project) do
@@ -22,6 +22,31 @@ RSpec.describe LfsObjectsProject do
       is_expected.to validate_uniqueness_of(:lfs_object_id)
         .scoped_to(:project_id, :repository_type)
         .with_message("already exists in repository")
+    end
+  end
+
+  describe 'scopes' do
+    let_it_be(:for_project_repo) { create(:lfs_objects_project, :for_project_repo, project: project) }
+    let_it_be(:for_wiki_repo) { create(:lfs_objects_project, :for_wiki_repo, project: project) }
+    let_it_be(:for_design_repo) { create(:lfs_objects_project, :for_design_repo, project: project) }
+    let_it_be(:null_repository_type) { create(:lfs_objects_project, :null_repository_type, project: project) }
+
+    describe 'for_project_repo' do
+      subject(:scope) { described_class.for_project_repo }
+
+      it { is_expected.to contain_exactly(for_project_repo) }
+    end
+
+    describe 'for_wiki_repo' do
+      subject(:scope) { described_class.for_wiki_repo }
+
+      it { is_expected.to contain_exactly(for_wiki_repo) }
+    end
+
+    describe 'for_design_repo' do
+      subject(:scope) { described_class.for_design_repo }
+
+      it { is_expected.to contain_exactly(for_design_repo) }
     end
   end
 
