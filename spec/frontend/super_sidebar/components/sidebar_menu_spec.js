@@ -26,12 +26,7 @@ describe('Sidebar Menu', () => {
 
   const successHandler = jest.fn().mockResolvedValue(sidebarDataCountResponse);
 
-  const createWrapper = ({
-    handler = successHandler,
-    asyncSidebarCountsFlagEnabled = false,
-    provide = {},
-    ...extraProps
-  }) => {
+  const createWrapper = ({ handler = successHandler, provide = {}, ...extraProps }) => {
     wrapper = shallowMountExtended(SidebarMenu, {
       apolloProvider: createMockApollo([[superSidebarDataQuery, handler]]),
       propsData: {
@@ -43,9 +38,6 @@ describe('Sidebar Menu', () => {
         ...extraProps,
       },
       provide: {
-        glFeatures: {
-          asyncSidebarCounts: asyncSidebarCountsFlagEnabled,
-        },
         currentPath: 'group',
         ...provide,
       },
@@ -224,37 +216,24 @@ describe('Sidebar Menu', () => {
   });
 
   describe('Fetching async nav item pill count', () => {
-    describe('when flag `asyncSidebarCounts` is disabled', () => {
-      it('async sidebar count query is not called, even with `currentPath` provided', async () => {
-        createWrapper({ asyncSidebarCountsFlagEnabled: false });
-        await waitForPromises();
-
-        expect(successHandler).not.toHaveBeenCalled();
+    it('when there is no `currentPath` prop, the query is not called', async () => {
+      createWrapper({
+        provide: { currentPath: null },
       });
+      await waitForPromises();
+
+      expect(successHandler).not.toHaveBeenCalled();
     });
 
-    describe('when flag `asyncSidebarCounts` is enabled', () => {
-      it('when there is no `currentPath` prop, the query is not called', async () => {
-        createWrapper({
-          asyncSidebarCountsFlagEnabled: true,
-          provide: { currentPath: null },
-        });
-        await waitForPromises();
-
-        expect(successHandler).not.toHaveBeenCalled();
+    it('when there is a `currentPath` prop, the query is called', async () => {
+      createWrapper({
+        provide: {
+          currentPath: 'group',
+        },
       });
+      await waitForPromises();
 
-      it('when there is a `currentPath` prop, the query is called', async () => {
-        createWrapper({
-          provide: {
-            currentPath: 'group',
-          },
-          asyncSidebarCountsFlagEnabled: true,
-        });
-        await waitForPromises();
-
-        expect(successHandler).toHaveBeenCalled();
-      });
+      expect(successHandler).toHaveBeenCalled();
     });
   });
 });
