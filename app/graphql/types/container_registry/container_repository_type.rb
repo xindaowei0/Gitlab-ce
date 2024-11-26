@@ -40,8 +40,7 @@ module Types
         null: false,
         experiment: { milestone: '17.2' },
         description:
-          'Whether any matching container protection rule exists for the container. ' \
-          'Available only when feature flag `container_registry_protected_containers` is enabled.'
+          'Whether any matching container protection rule exists for the container.'
       field :status, Types::ContainerRegistry::ContainerRepositoryStatusEnum, null: true,
         description: 'Status of the container repository.'
       field :tags_count, GraphQL::Types::Int, null: false, description: 'Number of tags associated with the image.'
@@ -69,8 +68,6 @@ module Types
       end
 
       def protection_rule_exists
-        return false if Feature.disabled?(:container_registry_protected_containers, object.project.root_ancestor)
-
         BatchLoader::GraphQL.for(object.path).batch do |repository_paths, loader|
           ::ContainerRegistry::Protection::Rule
             .for_push_exists_for_multiple_containers(repository_paths: repository_paths, project_id: object.project_id)

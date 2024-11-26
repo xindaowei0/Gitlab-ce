@@ -35,9 +35,6 @@ describe('Registry Settings app', () => {
     showPackageRegistrySettings: true,
     showDependencyProxySettings: false,
     ...(IS_EE && { showDependencyProxySettings: true }),
-    glFeatures: {
-      containerRegistryProtectedContainers: true,
-    },
     isContainerRegistryMetadataDatabaseEnabled: false,
   };
 
@@ -137,20 +134,5 @@ describe('Registry Settings app', () => {
         expect(findDependencyProxyPackagesSettings().exists()).toBe(value);
       });
     }
-
-    describe('when feature flag "containerRegistryProtectedContainers" is disabled', () => {
-      it.each([true, false])(
-        'container protection rules settings is hidden if showContainerRegistrySettings is %s',
-        (showContainerRegistrySettings) => {
-          mountComponent({
-            ...defaultProvide,
-            showContainerRegistrySettings,
-            glFeatures: { containerRegistryProtectedContainers: false },
-          });
-
-          expect(findContainerProtectionRules().exists()).toBe(false);
-        },
-      );
-    });
   });
 });

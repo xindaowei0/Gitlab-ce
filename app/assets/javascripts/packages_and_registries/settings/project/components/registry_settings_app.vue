@@ -12,7 +12,6 @@ import ContainerProtectionRules from '~/packages_and_registries/settings/project
 import PackagesCleanupPolicy from '~/packages_and_registries/settings/project/components/packages_cleanup_policy.vue';
 import PackagesProtectionRules from '~/packages_and_registries/settings/project/components/packages_protection_rules.vue';
 import MetadataDatabaseAlert from '~/packages_and_registries/shared/components/container_registry_metadata_database_alert.vue';
-import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 
 export default {
   components: {
@@ -24,7 +23,6 @@ export default {
     PackagesCleanupPolicy,
     PackagesProtectionRules,
   },
-  mixins: [glFeatureFlagsMixin()],
   inject: [
     'showContainerRegistrySettings',
     'showPackageRegistrySettings',
@@ -38,13 +36,6 @@ export default {
     return {
       showAlert: false,
     };
-  },
-  computed: {
-    showProtectedContainersSettings() {
-      return (
-        this.glFeatures.containerRegistryProtectedContainers && this.showContainerRegistrySettings
-      );
-    },
   },
   mounted() {
     this.checkAlert();
@@ -82,7 +73,7 @@ export default {
       <packages-protection-rules />
       <packages-cleanup-policy />
     </template>
-    <container-protection-rules v-if="showProtectedContainersSettings" />
+    <container-protection-rules v-if="showContainerRegistrySettings" />
     <container-expiration-policy v-if="showContainerRegistrySettings" />
     <dependency-proxy-packages-settings v-if="showDependencyProxySettings" />
   </div>
