@@ -157,6 +157,10 @@ constraints(::Constraints::ProjectUrlConstrainer.new) do
             member do
               put :revoke
             end
+
+            collection do
+              get :inactive, format: :json
+            end
           end
 
           resource :packages_and_registries, only: [:show] do

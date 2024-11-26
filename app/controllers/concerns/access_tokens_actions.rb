@@ -56,6 +56,19 @@ module AccessTokensActions
   end
   # rubocop:enable Gitlab/ModuleWithInstanceVariables
 
+  # rubocop:disable Gitlab/ModuleWithInstanceVariables
+  def inactive
+    if Feature.enabled?(:retain_resource_access_token_user_after_revoke, resource.root_ancestor) # rubocop:disable Style/GuardClause
+      tokens = inactive_access_tokens
+
+      tokens = tokens.page(page)
+      add_pagination_headers(tokens)
+
+      render json: represent(tokens)
+    end
+  end
+  # rubocop:enable Gitlab/ModuleWithInstanceVariables
+
   private
 
   def check_permission(action)
@@ -75,7 +88,7 @@ module AccessTokensActions
     @scopes = Gitlab::Auth.available_scopes_for(resource)
     @active_access_tokens, @active_access_tokens_size = active_access_tokens
     if Feature.enabled?(:retain_resource_access_token_user_after_revoke, resource.root_ancestor) # rubocop:disable Style/GuardClause
-      @inactive_access_tokens = inactive_access_tokens
+      @inactive_access_tokens_size = inactive_access_tokens.size
     end
   end
   # rubocop:enable Gitlab/ModuleWithInstanceVariables
