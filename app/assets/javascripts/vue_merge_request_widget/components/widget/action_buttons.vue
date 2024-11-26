@@ -123,7 +123,7 @@ export default {
       :disabled="btn.loading"
       category="tertiary"
       size="small"
-      class="gl-float-left gl-hidden md:gl-block"
+      class="gl-float-left gl-hidden md:gl-inline-flex"
       @click="onClickAction(btn)"
     >
       <template v-if="btn.text">
