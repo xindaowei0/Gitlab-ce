@@ -71,3 +71,5 @@ module Ci
     end
   end
 end
+
+Ci::Runners::BulkDeleteRunnersService.prepend_mod
