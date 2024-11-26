@@ -30,21 +30,15 @@ describe('WorkItemDevelopment CE', () => {
   });
   const workItemWithOneMR = workItemResponseFactory({
     developmentWidgetPresent: true,
-    developmentItems: workItemDevelopmentFragmentResponse({
-      mrNodes: [workItemDevelopmentMRNodes[0]],
-      willAutoCloseByMergeRequest: true,
-      featureFlagNodes: null,
-      branchNodes: [],
-    }),
+    developmentItems: workItemDevelopmentFragmentResponse(
+      [workItemDevelopmentMRNodes[0]],
+      true,
+      null,
+    ),
   });
   const workItemWithMRList = workItemResponseFactory({
     developmentWidgetPresent: true,
-    developmentItems: workItemDevelopmentFragmentResponse({
-      mrNodes: workItemDevelopmentMRNodes,
-      willAutoCloseByMergeRequest: true,
-      featureFlagNodes: null,
-      branchNodes: [],
-    }),
+    developmentItems: workItemDevelopmentFragmentResponse(workItemDevelopmentMRNodes, true, null),
   });
 
   const projectWorkItemResponseWithMRList = {
@@ -101,33 +95,22 @@ describe('WorkItemDevelopment CE', () => {
   };
 
   const successQueryHandler = jest.fn().mockResolvedValue(projectWorkItemResponseWithMRList);
-  const workItemWithNoDevItems = workItemResponseFactory({
+  const workItemWithEmptyMRList = workItemResponseFactory({
     canUpdate: true,
     developmentWidgetPresent: true,
-    developmentItems: workItemDevelopmentFragmentResponse({
-      mrNodes: [],
-      willAutoCloseByMergeRequest: false,
-      featureFlagNodes: null,
-      branchNodes: [],
-    }),
+    developmentItems: workItemDevelopmentFragmentResponse([], false, null),
   });
-
   const workItemWithAutoCloseFlagEnabled = workItemResponseFactory({
     developmentWidgetPresent: true,
-    developmentItems: workItemDevelopmentFragmentResponse({
-      mrNodes: workItemDevelopmentMRNodes,
-      willAutoCloseByMergeRequest: true,
-      featureFlagNodes: null,
-      branchNodes: [],
-    }),
+    developmentItems: workItemDevelopmentFragmentResponse(workItemDevelopmentMRNodes, true, null),
   });
 
-  const successQueryHandlerWithNoDevItems = jest.fn().mockResolvedValue({
+  const successQueryHandlerWithEmptyMRList = jest.fn().mockResolvedValue({
     data: {
       workspace: {
         __typename: 'Project',
         id: 'gid://gitlab/Project/1',
-        workItem: workItemWithNoDevItems.data.workItem,
+        workItem: workItemWithEmptyMRList.data.workItem,
       },
     },
   });
@@ -234,11 +217,11 @@ describe('WorkItemDevelopment CE', () => {
       ${true}                 | ${true}
       ${false}                | ${false}
     `(
-      'when the list of dev items is empty and workItemsAlpha is `$workItemsAlphaFFEnabled`',
+      'when the list of MRs is empty and workItemsAlpha is `$workItemsAlphaFFEnabled`',
       ({ workItemsAlphaFFEnabled, shouldShowActionCtaButtons }) => {
         beforeEach(async () => {
           createComponent({
-            workItemQueryHandler: successQueryHandlerWithNoDevItems,
+            workItemQueryHandler: successQueryHandlerWithEmptyMRList,
             workItemsAlphaEnabled: workItemsAlphaFFEnabled,
           });
           await waitForPromises();

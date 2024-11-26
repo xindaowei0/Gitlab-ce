@@ -3,6 +3,7 @@ RSpec/ExampleWithoutDescription:
   Exclude:
     - 'ee/spec/bin/custom_ability_spec.rb'
     - 'ee/spec/components/gitlab_subscriptions/discover_duo_pro_component_spec.rb'
+    - 'ee/spec/controllers/concerns/onboarding/free_registration_spec.rb'
     - 'ee/spec/controllers/ee/dashboard/projects_controller_spec.rb'
     - 'ee/spec/controllers/ee/search_controller_spec.rb'
     - 'ee/spec/controllers/groups/analytics/ci_cd_analytics_controller_spec.rb'
@@ -572,6 +573,7 @@ RSpec/ExampleWithoutDescription:
     - 'spec/support/shared_examples/mailers/notify_shared_examples.rb'
     - 'spec/support/shared_examples/models/concerns/linkable_items_shared_examples.rb'
     - 'spec/support/shared_examples/models/concerns/protected_ref_access_shared_examples.rb'
+    - 'spec/support/shared_examples/models/integrations/base_slash_commands_shared_examples.rb'
     - 'spec/support/shared_examples/models/issuable_link_shared_examples.rb'
     - 'spec/support/shared_examples/models/packages/debian/component_file_shared_example.rb'
     - 'spec/support/shared_examples/models/packages/debian/distribution_shared_examples.rb'
