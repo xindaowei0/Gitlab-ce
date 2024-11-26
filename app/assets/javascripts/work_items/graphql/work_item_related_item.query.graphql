@@ -1,0 +1,8 @@
+query workItemRelatedItem($id: WorkItemID!) {
+  workItem(id: $id) {
+    reference
+    workItemType {
+      name
+    }
+  }
+}

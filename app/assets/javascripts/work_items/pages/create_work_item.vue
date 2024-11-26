@@ -1,7 +1,8 @@
 <script>
-import { visitUrl } from '~/lib/utils/url_utility';
+import { visitUrl, getParameterByName } from '~/lib/utils/url_utility';
 import CreateWorkItem from '../components/create_work_item.vue';
 import { ROUTES } from '../constants';
+import workItemRelatedItemQuery from '../graphql/work_item_related_item.query.graphql';
 
 export default {
   name: 'CreateWorkItemPage',
@@ -14,6 +15,36 @@ export default {
       type: String,
       required: false,
       default: null,
+    },
+  },
+  data() {
+    return {
+      relatedItem: null,
+    };
+  },
+  apollo: {
+    relatedItem: {
+      query: workItemRelatedItemQuery,
+      variables() {
+        return {
+          id: this.relatedItemId,
+        };
+      },
+      skip() {
+        return this.relatedItemId === null;
+      },
+      update(data) {
+        return {
+          id: this.relatedItemId,
+          reference: data.workItem.reference,
+          type: data.workItem.workItemType.name,
+        };
+      },
+    },
+  },
+  computed: {
+    relatedItemId() {
+      return getParameterByName('related_item_id');
     },
   },
   methods: {
@@ -35,6 +66,7 @@ export default {
   <create-work-item
     :work-item-type-name="workItemTypeName"
     :is-group="isGroup"
+    :related-item="relatedItem"
     @workItemCreated="workItemCreated"
   />
 </template>

@@ -134,6 +134,7 @@ export default {
         fullPath: this.fullPath,
         isGroup: this.isGroup,
         workItemTypeName: this.workItemTypeName,
+        query: this.relatedItem ? `?related_item_id=${this.relatedItem.id}` : '',
       });
     },
     newWorkItemText() {
@@ -202,7 +203,7 @@ export default {
       event.preventDefault();
 
       if (this.useVueRouter) {
-        this.$router.push({ name: ROUTES.new });
+        this.$router.push({ name: ROUTES.new, query: { related_item_id: this.relatedItem?.id } });
       } else {
         visitUrl(this.newWorkItemPath);
       }
