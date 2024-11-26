@@ -19307,6 +19307,9 @@ msgstr ""
 msgid "DesignManagement|Are you sure you want to cancel creating this comment?"
 msgstr ""
 
+msgid "DesignManagement|Are you sure you want to cancel editing the description?"
+msgstr ""
+
 msgid "DesignManagement|Are you sure you want to cancel editing this comment?"
 msgstr ""
 
@@ -61377,6 +61380,9 @@ msgid "VulnerabilityManagement|Manually add a vulnerability entry into the vulne
 msgstr ""
 
 msgid "VulnerabilityManagement|Name is a required field"
+msgstr ""
+
+msgid "VulnerabilityManagement|No longer detected %{timeago} as of commit %{commitShaLink}"
 msgstr ""
 
 msgid "VulnerabilityManagement|Read more about related issues"
