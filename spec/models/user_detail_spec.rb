@@ -18,7 +18,6 @@ RSpec.describe UserDetail, feature_category: :system_access do
       let(:registration_type) { 'free' }
       let(:glm_source) { 'glm_source' }
       let(:glm_content) { 'glm_content' }
-      let(:joining_project) { true }
       let(:onboarding_status) do
         {
           step_url: step_url,
@@ -26,8 +25,7 @@ RSpec.describe UserDetail, feature_category: :system_access do
           initial_registration_type: registration_type,
           registration_type: registration_type,
           glm_source: glm_source,
-          glm_content: glm_content,
-          joining_project: joining_project
+          glm_content: glm_content
         }
       end
 
@@ -124,22 +122,6 @@ RSpec.describe UserDetail, feature_category: :system_access do
 
         context "when 'glm_source' is invalid" do
           let(:glm_source) { [] }
-
-          it { is_expected.not_to allow_value(onboarding_status).for(:onboarding_status) }
-        end
-      end
-
-      context 'for joining_project' do
-        let(:onboarding_status) do
-          {
-            joining_project: joining_project
-          }
-        end
-
-        it { is_expected.to allow_value(onboarding_status).for(:onboarding_status) }
-
-        context "when 'joining_project' is invalid" do
-          let(:joining_project) { 'true' }
 
           it { is_expected.not_to allow_value(onboarding_status).for(:onboarding_status) }
         end

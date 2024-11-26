@@ -8,7 +8,7 @@ module BulkImports
     include CronjobQueue # rubocop:disable Scalability/CronWorkerContext
 
     idempotent!
-    data_consistency :sticky
+    data_consistency :always
 
     feature_category :importers
 

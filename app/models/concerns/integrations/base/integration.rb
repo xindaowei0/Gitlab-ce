@@ -38,7 +38,13 @@ module Integrations
       ].freeze
 
       # Base classes which aren't actual integrations.
-      BASE_CLASSES = %w[].freeze
+      BASE_CLASSES = %w[
+        Integrations::BaseCi
+        Integrations::BaseIssueTracker
+        Integrations::BaseMonitoring
+        Integrations::BaseSlashCommands
+        Integrations::BaseThirdPartyWiki
+      ].freeze
 
       BASE_ATTRIBUTES = %w[id instance project_id group_id created_at updated_at
         encrypted_properties encrypted_properties_iv properties].freeze
@@ -686,7 +692,7 @@ module Integrations
 
       def api_field_names
         fields # rubocop:disable Style/NumberedParameters -- existing code moved as is
-          .reject { _1[:type] == :password || _1[:name] == 'webhook' || (_1.key?(:if) && _1[:if] != true) }
+          .reject { _1[:type] == :password || _1[:name] == 'webhook' || (_1.key?(:if) && _1[:if] != true) } # rubocop:disable Style/NumberedParameters -- existing code moved as is
           .pluck(:name) # rubocop:disable Database/AvoidUsingPluckWithoutLimit -- existing code moved as is
       end
 
