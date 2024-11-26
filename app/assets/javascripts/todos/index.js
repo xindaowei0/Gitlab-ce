@@ -14,7 +14,7 @@ export default () => {
     return false;
   }
 
-  const { issuesDashboardPath, mergeRequestsDashboardPath } = el.dataset;
+  const { issuesDashboardPath, mergeRequestsDashboardPath, actionTypes, targetTypes } = el.dataset;
 
   return new Vue({
     el,
@@ -24,6 +24,8 @@ export default () => {
     provide: {
       issuesDashboardPath,
       mergeRequestsDashboardPath,
+      actionTypes: JSON.parse(actionTypes),
+      targetTypes: JSON.parse(targetTypes),
     },
     router: new VueRouter({
       base: window.location.pathname,
