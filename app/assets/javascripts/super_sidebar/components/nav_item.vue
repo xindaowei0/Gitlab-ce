@@ -271,7 +271,7 @@ export default {
           />
         </slot>
       </div>
-      <div class="gl-grow gl-text-gray-900" :class="{ 'gl-w-max': isFlyout }">
+      <div class="gl-grow gl-text-gray-900 gl-truncate" :class="{ 'gl-w-max': isFlyout }">
         {{ item.title }}
         <div v-if="item.subtitle" class="gl-truncate-end gl-text-sm gl-text-subtle">
           {{ item.subtitle }}
