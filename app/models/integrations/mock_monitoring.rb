@@ -1,9 +1,7 @@
 # frozen_string_literal: true
 
 module Integrations
-  class MockMonitoring < Integration
-    include Base::Monitoring
-
+  class MockMonitoring < BaseMonitoring
     def self.title
       'Mock monitoring'
     end

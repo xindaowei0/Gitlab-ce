@@ -121,9 +121,53 @@ module API
             chat_notification_channels
           ].flatten,
           'google-play' => ::Integrations::GooglePlay.api_arguments,
-          'hangouts-chat' => ::Integrations::HangoutsChat.api_arguments,
+          'hangouts-chat' => [
+            {
+              required: true,
+              name: :webhook,
+              type: String,
+              desc: 'The Hangouts Chat webhook. e.g. https://chat.googleapis.com/v1/spaces…'
+            },
+            {
+              required: false,
+              name: :branches_to_be_notified,
+              type: String,
+              desc: 'Branches for which notifications are to be sent'
+            }
+          ].flatten,
           'harbor' => ::Integrations::Harbor.api_arguments,
-          'irker' => ::Integrations::Irker.api_arguments,
+          'irker' => [
+            {
+              required: true,
+              name: :recipients,
+              type: String,
+              desc: 'Recipients/channels separated by whitespaces'
+            },
+            {
+              required: false,
+              name: :default_irc_uri,
+              type: String,
+              desc: 'Default: irc://irc.network.net:6697'
+            },
+            {
+              required: false,
+              name: :server_host,
+              type: String,
+              desc: 'Server host. Default localhost'
+            },
+            {
+              required: false,
+              name: :server_port,
+              type: Integer,
+              desc: 'Server port. Default 6659'
+            },
+            {
+              required: false,
+              name: :colorize_messages,
+              type: ::Grape::API::Boolean,
+              desc: 'Colorize messages'
+            }
+          ],
           'jenkins' => ::Integrations::Jenkins.api_arguments,
           'jira' => [
             {
@@ -397,7 +441,14 @@ module API
             }
           ],
           'telegram' => ::Integrations::Telegram.api_arguments,
-          'unify-circuit' => ::Integrations::UnifyCircuit.api_arguments,
+          'unify-circuit' => [
+            {
+              required: true,
+              name: :webhook,
+              type: String,
+              desc: 'The Unify Circuit webhook. e.g. https://circuit.com/rest/v2/webhooks/incoming/…'
+            }
+          ].flatten,
           'webex-teams' => ::Integrations::WebexTeams.api_arguments,
           'zentao' => [
             {

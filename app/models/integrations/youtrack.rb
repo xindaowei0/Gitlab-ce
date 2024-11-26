@@ -1,8 +1,7 @@
 # frozen_string_literal: true
 
 module Integrations
-  class Youtrack < Integration
-    include Base::IssueTracker
+  class Youtrack < BaseIssueTracker
     include Integrations::HasIssueTrackerFields
     include HasAvatar
 

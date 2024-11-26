@@ -6,6 +6,11 @@ classes:
 - Integrations::Asana
 - Integrations::Assembla
 - Integrations::Bamboo
+- Integrations::BaseCi
+- Integrations::BaseIssueTracker
+- Integrations::BaseMonitoring
+- Integrations::BaseSlashCommands
+- Integrations::BaseThirdPartyWiki
 - Integrations::BeyondIdentity
 - Integrations::Bugzilla
 - Integrations::Buildkite
