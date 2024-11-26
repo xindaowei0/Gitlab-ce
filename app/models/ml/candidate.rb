@@ -6,6 +6,8 @@ module Ml
     include Presentable
     include AtomicInternalId
 
+    CANDIDATE_PREFIX = 'candidate_'
+
     enum status: { running: 0, scheduled: 1, finished: 2, failed: 3, killed: 4 }
 
     validates :eid, :experiment, :project, presence: true
@@ -68,7 +70,7 @@ module Ml
     end
 
     def package_version
-      return "candidate_#{iid}" if for_model?
+      return "#{CANDIDATE_PREFIX}#{iid}" if for_model?
 
       iid
     end
@@ -91,7 +93,23 @@ module Ml
       def with_project_id_and_iid(project_id, iid)
         return unless project_id.present? && iid.present?
 
+        iid = iid.delete_prefix(CANDIDATE_PREFIX) if iid.is_a? String
+
         find_by(project_id: project_id, internal_id: iid)
+      end
+
+      def package_for_candidate?(package_version)
+        return false unless package_version&.starts_with?(CANDIDATE_PREFIX)
+
+        iid = package_version.delete_prefix(CANDIDATE_PREFIX)
+
+        numeric?(iid)
+      end
+
+      private
+
+      def numeric?(value)
+        value.match?(/\A\d+\z/)
       end
     end
 

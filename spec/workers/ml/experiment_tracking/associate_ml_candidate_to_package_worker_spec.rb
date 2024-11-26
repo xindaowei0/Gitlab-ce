@@ -60,6 +60,27 @@ RSpec.describe Ml::ExperimentTracking::AssociateMlCandidateToPackageWorker, feat
       end
     end
 
+    context 'when package version matches candidate_{id}' do
+      let(:package_version) { "candidate_#{candidate.iid}" }
+      let(:package) do
+        create(:generic_package, project: candidate.project, name: candidate.package_name)
+      end
+
+      it 'associates candidate to package' do
+        consume_event(subscriber: described_class, event: package_created_event)
+        expect(candidate.reload.package).to eq(package)
+      end
+
+      context 'when candidate with iid exists but in a different project' do
+        let(:project_id) { non_existing_record_id }
+
+        it 'does not associate candidate' do
+          consume_event(subscriber: described_class, event: package_created_event)
+          expect(candidate.reload.package).to be_nil
+        end
+      end
+    end
+
     context 'when package is deleted before event is called' do
       before do
         package.delete

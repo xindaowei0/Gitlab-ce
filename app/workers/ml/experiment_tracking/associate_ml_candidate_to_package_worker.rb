@@ -19,7 +19,10 @@ module Ml
       end
 
       def self.handles_event?(event)
-        event.generic? && Ml::Experiment.package_for_experiment?(event.data[:name])
+        event.generic? && (
+          Ml::Experiment.package_for_experiment?(event.data[:name]) ||
+            Ml::Candidate.package_for_candidate?(event.data[:version])
+        )
       end
     end
   end

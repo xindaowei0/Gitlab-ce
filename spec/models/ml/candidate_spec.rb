@@ -246,6 +246,14 @@ RSpec.describe Ml::Candidate, factory_default: :keep, feature_category: :mlops d
 
       it { is_expected.to be_nil }
     end
+
+    context 'when internal_id matches candidate_{id}' do
+      let(:iid) { "candidate_#{candidate.iid}" }
+
+      it 'returns the candidate' do
+        expect(subject).to eq(candidate)
+      end
+    end
   end
 
   describe "#latest_metrics" do
