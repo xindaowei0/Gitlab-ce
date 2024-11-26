@@ -246,6 +246,34 @@ module API
           present current_authenticated_job, with: Entities::Ci::Job
         end
 
+        desc 'Updates pipeline analyzers metadata' do
+          detail 'This feature was introduced in GitLab 17.7'
+          success status: 200, model: Entities::Ci::PipelineWithMetadata
+          failure [
+            { code: 400, message: 'Bad request' },
+            { code: 401, message: 'Unauthorized' },
+            { code: 404, message: 'Not found' }
+          ]
+        end
+        params do
+          requires :analyzer, type: String, desc: 'The analyzer', documentation: { example: 'container_scanning' }
+          requires :metadata, type: Array[String], desc: 'The analyzer metadata', documentation: { example: '[exit code, job status, partial results]' }
+        end
+        route_setting :authentication, job_token_allowed: true
+        put '/analyzers_metadata', urgency: :low, feature_category: :continuous_integration do
+          validate_current_authenticated_job
+
+          analyzers_metadata = current_authenticated_job.pipeline_analyzers_metadata
+          break not_found!('PipelineAnalyzersMetadata') unless analyzers_metadata
+
+          if analyzers_metadata.update(results: params[:metadata])
+            present(analyzers_metadata)
+          else
+            render_api_error_with_reason!(:bad_request, 'Failed to update analyzers metadata',
+              analyzers_metadata.errors.full_messages)
+          end
+        end
+
         desc 'Get current agents' do
           detail 'Retrieves a list of agents for the given job token'
           success code: 200, model: Entities::Ci::Job

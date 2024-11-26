@@ -2,6 +2,8 @@
 
 module Ci
   class BuildPresenter < ProcessablePresenter
+    include ::API::Helpers::RelatedResourcesHelpers
+
     presents ::Ci::Build, as: :build
 
     def status_title(status = detailed_status)
@@ -29,6 +31,10 @@ module Ci
 
     def failure_message
       callout_failure_message if build.failed?
+    end
+
+    def analyzers_metadata_url
+      expose_url(api_v4_job_analyzers_metadata_path)
     end
 
     private

@@ -596,6 +596,11 @@ module Ci
           .concat(apple_app_store_variables)
           .concat(google_play_variables)
           .concat(diffblue_cover_variables)
+
+        # TODO: Move to EE
+        if pipeline_analyzers_metadata.present?
+          variables.append(key: 'CI_JOB_ANALYZERS_METADATA_URL', value: present.analyzers_metadata_url)
+        end
       end
     end
 

@@ -1,8 +1,7 @@
 # frozen_string_literal: true
 
 module Integrations
-  class DroneCi < Integration
-    include Base::Ci
+  class DroneCi < BaseCi
     include HasWebHook
     include HasAvatar
     include PushDataValidations

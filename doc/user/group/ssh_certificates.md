@@ -21,7 +21,10 @@ To temporarily grant Git access to your projects, you can use SSH certificates.
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/421915) in GitLab 16.4 [with a flag](../feature_flags.md) named `ssh_certificates_rest_endpoints`. Disabled by default.
 > - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/424501) in GitLab 16.9.
-> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/424501) in GitLab 17.7. Feature flag `ssh_certificates_rest_endpoints` removed.
+
+FLAG:
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
 
 Prerequisites:
 
@@ -66,7 +69,10 @@ The user certificates can only be used to access the projects in the top-level g
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/421915) in GitLab 16.7 [with a flag](../feature_flags.md) named `enforce_ssh_certificates_via_settings`. Disabled by default.
 > - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/426235) in GitLab 16.9.
-> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/488635) in GitLab 17.7. Feature flag `enforce_ssh_certificates_via_settings` removed.
+
+FLAG:
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
 
 You can enforce usage of SSH certificates and forbid users from authenticating using SSH
 keys and access tokens.

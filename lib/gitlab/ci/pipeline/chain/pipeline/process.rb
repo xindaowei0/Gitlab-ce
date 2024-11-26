@@ -20,3 +20,5 @@ module Gitlab
     end
   end
 end
+
+Gitlab::Ci::Pipeline::Chain::Pipeline::Process.prepend_mod

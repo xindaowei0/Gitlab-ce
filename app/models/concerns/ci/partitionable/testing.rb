@@ -31,6 +31,7 @@ module Ci
         Ci::PipelineConfig
         Ci::PipelineMessage
         Ci::PipelineMetadata
+        Ci::PipelineAnalyzersMetadata
         Ci::PipelineVariable
         Ci::Sources::Pipeline
         Ci::Sources::Project

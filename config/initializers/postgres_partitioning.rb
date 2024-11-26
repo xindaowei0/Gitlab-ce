@@ -28,6 +28,7 @@ Gitlab::Database::Partitioning.register_models(
     Ci::Pipeline,
     Ci::PipelineConfig,
     Ci::PipelineVariable,
+    Ci::PipelineAnalyzersMetadata,
     Ci::RunnerManagerBuild,
     Ci::Stage,
     CommitStatus,
