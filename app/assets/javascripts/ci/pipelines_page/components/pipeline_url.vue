@@ -193,14 +193,20 @@ export default {
         >#{{ pipeline[pipelineIdType] }}</gl-link
       >
       <!--Commit row-->
-      <div class="gl-inline-flex gl-rounded-base gl-bg-gray-50 gl-px-2 gl-text-gray-700">
-        <tooltip-on-truncate :title="tooltipTitle" truncate-target="child" placement="top">
+      <div class="gl-inline-flex gl-rounded-base gl-bg-gray-50 gl-px-2">
+        <tooltip-on-truncate
+          :title="tooltipTitle"
+          truncate-target="child"
+          placement="top"
+          class="gl-text-subtle"
+        >
           <gl-icon
             v-gl-tooltip
             :name="commitIcon"
             :title="commitIconTooltipTitle"
             :size="12"
             data-testid="commit-icon-type"
+            variant="subtle"
           />
           <gl-link
             v-if="mergeRequestRef"
