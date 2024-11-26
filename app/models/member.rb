@@ -189,7 +189,6 @@ class Member < ApplicationRecord
   scope :has_access, -> { active.where('access_level > 0') }
 
   scope :guests, -> { active.where(access_level: GUEST) }
-  scope :planners, -> { active.where(access_level: PLANNER) }
   scope :reporters, -> { active.where(access_level: REPORTER) }
   scope :developers, -> { active.where(access_level: DEVELOPER) }
   scope :maintainers, -> { active.where(access_level: MAINTAINER) }
@@ -229,7 +228,7 @@ class Member < ApplicationRecord
       user_id, invite_email,
       CASE WHEN source_id = #{for_object.id} and source_type = '#{obj_class}'
       THEN access_level + 1 ELSE access_level END DESC,
-      member_role_id ASC, expires_at DESC, created_at ASC
+      expires_at DESC, created_at ASC
     SQL
 
     distinct_members = select('DISTINCT ON (user_id, invite_email) *')

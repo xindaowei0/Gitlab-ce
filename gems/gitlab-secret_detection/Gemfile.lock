@@ -1,9 +1,7 @@
 PATH
   remote: .
   specs:
-    gitlab-secret_detection (0.1.1)
-      grpc (= 1.63.0)
-      grpc-tools (= 1.63.0)
+    gitlab-secret_detection (0.1.0)
       parallel (~> 1.22)
       re2 (~> 2.4)
       toml-rb (~> 2.2)
@@ -11,22 +9,18 @@ PATH
 GEM
   remote: https://rubygems.org/
   specs:
-    activesupport (7.1.5)
+    activesupport (7.1.2)
       base64
-      benchmark (>= 0.3)
       bigdecimal
       concurrent-ruby (~> 1.0, >= 1.0.2)
       connection_pool (>= 2.2.5)
       drb
       i18n (>= 1.6, < 2)
-      logger (>= 1.4.2)
       minitest (>= 5.1)
       mutex_m
-      securerandom (>= 0.3)
       tzinfo (~> 2.0)
     ast (2.4.2)
     base64 (0.2.0)
-    benchmark (0.4.0)
     benchmark-malloc (0.2.0)
     benchmark-perf (0.6.0)
     benchmark-trend (0.4.0)
@@ -47,18 +41,10 @@ GEM
       rubocop-performance (~> 1.15)
       rubocop-rails (~> 2.17)
       rubocop-rspec (~> 2.22)
-    google-protobuf (3.25.5)
-    googleapis-common-protos-types (1.16.0)
-      google-protobuf (>= 3.18, < 5.a)
-    grpc (1.63.0)
-      google-protobuf (~> 3.25)
-      googleapis-common-protos-types (~> 1.0)
-    grpc-tools (1.63.0)
     i18n (1.14.1)
       concurrent-ruby (~> 1.0)
     json (2.6.3)
     language_server-protocol (3.17.0.3)
-    logger (1.6.1)
     mini_portile2 (2.8.5)
     minitest (5.20.0)
     mutex_m (0.2.0)
@@ -138,7 +124,6 @@ GEM
       rubocop-factory_bot (~> 2.22)
     ruby-progressbar (1.13.0)
     ruby2_keywords (0.0.5)
-    securerandom (0.3.2)
     toml-rb (2.2.0)
       citrus (~> 3.0, > 3.0)
     tzinfo (2.0.6)
@@ -163,4 +148,4 @@ DEPENDENCIES
   rubocop-rspec (~> 2.22)
 
 BUNDLED WITH
-   2.5.23
+   2.5.22

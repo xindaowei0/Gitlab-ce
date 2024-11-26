@@ -127,7 +127,7 @@ export default {
   },
   computed: {
     workItemChildIsEpic() {
-      return this.childrenTypeValue === WORK_ITEM_TYPE_VALUE_EPIC;
+      return this.childrenTypeName === WORK_ITEM_TYPE_VALUE_EPIC;
     },
     workItemInput() {
       let workItemInput = {
@@ -314,7 +314,7 @@ export default {
               cache,
               id: this.issuableGid,
               workItem,
-              childrenIds: this.workItemsToAdd.map((wi) => wi.id),
+              newItemsToAddCount: this.workItemsToAdd?.length,
             }),
         })
         .then(({ data }) => {

@@ -50,7 +50,7 @@
   }
 
   .committer {
-    @apply gl-text-subtle;
+    color: $gl-text-color-secondary;
 
     .commit-author-link {
       @apply gl-text-default;
@@ -116,11 +116,16 @@
 
   .btn svg {
     top: auto;
+    fill: $gl-text-color-secondary;
   }
 
   :first-child {
     border-bottom-left-radius: $gl-border-radius-base;
     border-top-left-radius: $gl-border-radius-base;
+  }
+
+  :not(:first-child) {
+    border-left: 0;
   }
 
   :last-child {
@@ -160,7 +165,7 @@
       height: 14px;
       width: 14px;
       vertical-align: middle;
-      @apply gl-fill-icon-subtle;
+      fill: $gl-text-color-secondary;
     }
   }
 }

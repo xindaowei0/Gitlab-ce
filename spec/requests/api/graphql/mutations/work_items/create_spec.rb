@@ -9,14 +9,12 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
   let_it_be(:project) { create(:project, group: group) }
   let_it_be(:developer) { create(:user, developer_of: group) }
 
-  let(:work_item_create_type) { WorkItems::Type.default_by_type(:task) }
-  let(:work_item_type_gid) { work_item_create_type.to_gid }
   let(:input) do
     {
       'title' => 'new title',
       'description' => 'new description',
       'confidential' => true,
-      'workItemTypeId' => work_item_type_gid.to_s
+      'workItemTypeId' => WorkItems::Type.default_by_type(:task).to_gid.to_s
     }
   end
 
@@ -26,8 +24,6 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
 
   RSpec.shared_examples 'creates work item' do
     it 'creates the work item' do
-      expect(work_item_type_gid.model_id.to_i).to eq(work_item_create_type.correct_id)
-
       expect { post_graphql_mutation(mutation, current_user: current_user) }
         .to change { WorkItem.count }.by(1)
 
@@ -41,30 +37,6 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
           'workItemType' => hash_including('name' => 'Task')
         )
       )
-    end
-
-    context 'when an old ID is used' do
-      let(:work_item_type_gid) do
-        ::Gitlab::GlobalId.build(work_item_create_type, id: work_item_create_type.old_id).to_s
-      end
-
-      it 'converts the work item' do
-        expect(work_item_create_type.old_id).not_to eq(work_item_create_type.correct_id)
-
-        expect do
-          post_graphql_mutation(mutation, current_user: current_user)
-        end.to change { WorkItem.count }.by(1)
-
-        created_work_item = WorkItem.last
-        expect(response).to have_gitlab_http_status(:success)
-        expect(created_work_item.work_item_type).to eq(work_item_create_type)
-        expect(mutation_response['workItem']).to include(
-          input.except('workItemTypeId').merge(
-            'id' => created_work_item.to_gid.to_s,
-            'workItemType' => hash_including('name' => 'Task')
-          )
-        )
-      end
     end
 
     context 'when input is invalid' do
@@ -444,17 +416,13 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
           .to change { WorkItem.count }.by(1)
           .and change { WorkItems::RelatedWorkItemLink.count }.by(2)
 
-        # We don't control the order in which links are created and we don't need to.
-        # Because of that, we can't control the order of the returned linked items. But we do want to assert they are
-        # ordered by `"issue_links"."id" DESC` when fetched from the API
-        expected_ordered_linked_items = WorkItems::RelatedWorkItemLink.order(id: :desc).limit(2).map do |linked_item|
-          { 'linkType' => 'relates_to', "workItem" => { "id" => linked_item.target.to_gid.to_s } }
-        end
-
         expect(response).to have_gitlab_http_status(:success)
         expect(widgets_response).to include(
           {
-            'linkedItems' => { 'nodes' => expected_ordered_linked_items },
+            'linkedItems' => { 'nodes' => [
+              { 'linkType' => 'relates_to', "workItem" => { "id" => item2_global_id } },
+              { 'linkType' => 'relates_to', "workItem" => { "id" => item1_global_id } }
+            ] },
             'type' => 'LINKED_ITEMS'
           }
         )

@@ -161,7 +161,7 @@ RSpec.describe Gitlab::Database::Dictionary, feature_category: :database do
 
       describe '#table_size' do
         it 'returns the table_size of the table' do
-          expect(database_dictionary.table_size).to eq('small')
+          expect(database_dictionary.table_size).to eq('unknown')
         end
       end
 
@@ -223,7 +223,7 @@ RSpec.describe Gitlab::Database::Dictionary, feature_category: :database do
         describe '#allow_cross_to_schemas' do
           it 'returns the list of allowed schemas' do
             expect(database_dictionary.allow_cross_to_schemas(:foreign_keys))
-              .to be_empty
+              .to contain_exactly(:gitlab_main_clusterwide)
           end
         end
       end

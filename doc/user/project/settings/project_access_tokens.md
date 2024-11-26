@@ -16,7 +16,7 @@ Actual access to a project is controlled by a combination of [roles and permissi
 
 Use a project access token to authenticate:
 
-- With the [GitLab API](../../../api/rest/authentication.md#personalprojectgroup-access-tokens).
+- With the [GitLab API](../../../api/rest/index.md#personalprojectgroup-access-tokens).
 - With Git, when using HTTP Basic Authentication, use:
   - Any non-blank value as a username.
   - The project access token as the password.
@@ -76,9 +76,6 @@ all projects that have visibility level set to [Internal](../../public_access.md
 ## Revoke a project access token
 
 > - Ability to view revoked tokens [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/462217) in GitLab 17.3 [with a flag](../../../administration/feature_flags.md) named `retain_resource_access_token_user_after_revoke`. Disabled by default.
-
-FLAG:
-The availability of being able to view revoked tokens is controlled by a feature flag. For more information, see the history.
 
 To revoke a project access token:
 
