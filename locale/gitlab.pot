@@ -3405,9 +3405,6 @@ msgstr ""
 msgid "Add suggestion to batch"
 msgstr ""
 
-msgid "Add summary"
-msgstr ""
-
 msgid "Add tag"
 msgstr ""
 
@@ -6332,6 +6329,9 @@ msgstr[1] ""
 msgid "An unauthenticated user"
 msgstr ""
 
+msgid "An unexpected error occurred"
+msgstr ""
+
 msgid "An unexpected error occurred while checking the project environment."
 msgstr ""
 
@@ -8841,6 +8841,9 @@ msgstr ""
 msgid "BillingPlans|Start a free GitLab Duo Enterprise Trial"
 msgstr ""
 
+msgid "BillingPlans|Start a free GitLab Duo Pro trial"
+msgstr ""
+
 msgid "BillingPlans|Start an Ultimate trial with GitLab Duo Enterprise to try the complete set of features from GitLab. GitLab Duo Enterprise gives you access to the full product offering from GitLab, including AI-powered features."
 msgstr ""
 
@@ -11327,7 +11330,95 @@ msgstr ""
 msgid "Checking username availability..."
 msgstr ""
 
+msgid "Checkout|$%{selectedPlanPrice} per 10 GB storage pack per year"
+msgstr ""
+
+msgid "Checkout|$%{selectedPlanPrice} per pack of 1,000 compute minutes"
+msgstr ""
+
+msgid "Checkout|%d compute pack"
+msgid_plural "Checkout|%d compute packs"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Checkout|%{cardType} ending in %{lastFourDigits}"
+msgstr ""
+
+msgid "Checkout|%{name}'s compute minutes"
+msgstr ""
+
+msgid "Checkout|%{name}'s storage subscription"
+msgstr ""
+
+msgid "Checkout|%{quantity} GB of storage"
+msgstr ""
+
+msgid "Checkout|%{quantity} compute minutes"
+msgstr ""
+
+msgid "Checkout|%{quantity} storage pack"
+msgid_plural "Checkout|%{quantity} storage packs"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Checkout|%{startDate} - %{endDate}"
+msgstr ""
+
+msgid "Checkout|(may be %{linkStart}charged upon purchase%{linkEnd})"
+msgstr ""
+
+msgid "Checkout|(x%{quantity})"
+msgstr ""
+
+msgid "Checkout|An unknown error has occurred. Please try again by refreshing this page."
+msgstr ""
+
+msgid "Checkout|Billing address"
+msgstr ""
+
+msgid "Checkout|Billing contact"
+msgstr ""
+
+msgid "Checkout|Checkout"
+msgstr ""
+
+msgid "Checkout|City"
+msgstr ""
+
+msgid "Checkout|Company information"
+msgstr ""
+
 msgid "Checkout|Compute pack"
+msgstr ""
+
+msgid "Checkout|Compute packs are only used after you've used your subscription's monthly quota. The additional compute minutes will roll over month to month and are valid for one year."
+msgstr ""
+
+msgid "Checkout|Confirm purchase"
+msgstr ""
+
+msgid "Checkout|Confirming..."
+msgstr ""
+
+msgid "Checkout|Contact information"
+msgstr ""
+
+msgid "Checkout|Continue to billing"
+msgstr ""
+
+msgid "Checkout|Continue to payment"
+msgstr ""
+
+msgid "Checkout|Country"
+msgstr ""
+
+msgid "Checkout|Edit"
+msgstr ""
+
+msgid "Checkout|Edit in Customers Portal"
+msgstr ""
+
+msgid "Checkout|Exp %{expirationMonth}/%{expirationYear}"
 msgstr ""
 
 msgid "Checkout|Failed to load countries. Please try again."
@@ -11342,13 +11433,70 @@ msgstr ""
 msgid "Checkout|GB"
 msgstr ""
 
+msgid "Checkout|Manage the subscription and billing contacts for your billing account in the %{customersPortalLinkStart}Customers Portal%{customersPortalLinkEnd}. Learn more about %{manageContactsLinkStart}how to manage your contacts%{manageContactsLinkEnd}."
+msgstr ""
+
+msgid "Checkout|Must be 1 or more. Cannot be a decimal."
+msgstr ""
+
+msgid "Checkout|Payment method"
+msgstr ""
+
+msgid "Checkout|Purchase details"
+msgstr ""
+
+msgid "Checkout|Select a country"
+msgstr ""
+
+msgid "Checkout|Select a state"
+msgstr ""
+
+msgid "Checkout|State"
+msgstr ""
+
 msgid "Checkout|Storage packs"
+msgstr ""
+
+msgid "Checkout|Street address"
+msgstr ""
+
+msgid "Checkout|Subscription contact"
+msgstr ""
+
+msgid "Checkout|Subtotal"
+msgstr ""
+
+msgid "Checkout|Tax"
+msgstr ""
+
+msgid "Checkout|Tax ID"
+msgstr ""
+
+msgid "Checkout|Total"
+msgstr ""
+
+msgid "Checkout|Total compute minutes: %{quantity}"
+msgstr ""
+
+msgid "Checkout|Total storage: %{quantity} GB"
+msgstr ""
+
+msgid "Checkout|Your storage subscription has the same term as your main subscription, and the price is prorated accordingly."
 msgstr ""
 
 msgid "Checkout|Your subscription will be applied to this group"
 msgstr ""
 
+msgid "Checkout|Zip code"
+msgstr ""
+
 msgid "Checkout|compute minutes"
+msgstr ""
+
+msgid "Checkout|x %{quantity} %{units} per pack"
+msgstr ""
+
+msgid "Checkout|x %{quantity} %{units} per pack ="
 msgstr ""
 
 msgid "Cherry-pick this commit"
@@ -13246,6 +13394,9 @@ msgstr ""
 msgid "CodeSuggestions|Before you can buy GitLab Duo seats, you'll need a Premium or Ultimate subscription."
 msgstr ""
 
+msgid "CodeSuggestions|Boost productivity across the software development life cycle by using Code Suggestions and GitLab Duo Chat as part of the %{duoLinkStart}GitLab Duo Pro%{duoLinkEnd} add-on. You can now try GitLab Duo Pro for free for 60 days, no credit card required."
+msgstr ""
+
 msgid "CodeSuggestions|Code Explanations"
 msgstr ""
 
@@ -13277,6 +13428,9 @@ msgid "CodeSuggestions|Helps you get up to speed quickly by explaining source co
 msgstr ""
 
 msgid "CodeSuggestions|Introducing GitLab Duo"
+msgstr ""
+
+msgid "CodeSuggestions|Introducing the GitLab Duo Pro add-on"
 msgstr ""
 
 msgid "CodeSuggestions|Manage seat assignments for %{addOnName} within your group."
@@ -15947,6 +16101,9 @@ msgstr ""
 msgid "Could not find iteration"
 msgstr ""
 
+msgid "Could not get the data properly"
+msgstr ""
+
 msgid "Could not load the user chart. Please refresh the page to try again."
 msgstr ""
 
@@ -16329,6 +16486,9 @@ msgid "CreateValueStreamForm|'%{name}' Value Stream saved"
 msgstr ""
 
 msgid "CreateValueStreamForm|Add a stage"
+msgstr ""
+
+msgid "CreateValueStreamForm|Add another stage"
 msgstr ""
 
 msgid "CreateValueStreamForm|All default stages are currently visible"
@@ -19156,9 +19316,6 @@ msgstr ""
 msgid "DesignManagement|Are you sure you want to cancel creating this comment?"
 msgstr ""
 
-msgid "DesignManagement|Are you sure you want to cancel editing the description?"
-msgstr ""
-
 msgid "DesignManagement|Are you sure you want to cancel editing this comment?"
 msgstr ""
 
@@ -19217,9 +19374,6 @@ msgid "DesignManagement|Discussion"
 msgstr ""
 
 msgid "DesignManagement|Download design"
-msgstr ""
-
-msgid "DesignManagement|Drop your images to start the upload."
 msgstr ""
 
 msgid "DesignManagement|Edit description"
@@ -20780,9 +20934,6 @@ msgstr ""
 msgid "Email address to use for Service Desk"
 msgstr ""
 
-msgid "Email address without top-level domain. Make sure that you have entered the correct email address."
-msgstr ""
-
 msgid "Email could not be sent"
 msgstr ""
 
@@ -21543,9 +21694,6 @@ msgid "Environments|Select Flux resource"
 msgstr ""
 
 msgid "Environments|Select Flux resource (optional)"
-msgstr ""
-
-msgid "Environments|Select a namespace to see available Flux resources."
 msgstr ""
 
 msgid "Environments|Select agent"
@@ -24036,9 +24184,6 @@ msgstr ""
 msgid "Generated with JSON data"
 msgstr ""
 
-msgid "Generating review summary"
-msgstr ""
-
 msgid "Generic"
 msgstr ""
 
@@ -25678,7 +25823,7 @@ msgstr ""
 msgid "Go to wiki"
 msgstr ""
 
-msgid "Go to your To-Do List"
+msgid "Go to your To-Do list"
 msgstr ""
 
 msgid "Go to your fork"
@@ -29819,9 +29964,6 @@ msgstr ""
 msgid "IrkerService|Channels and users separated by whitespaces. %{recipients_docs_link}"
 msgstr ""
 
-msgid "IrkerService|Comma-separated list of channels or email addresses."
-msgstr ""
-
 msgid "IrkerService|Default IRC URI (optional)"
 msgstr ""
 
@@ -29846,16 +29988,13 @@ msgstr ""
 msgid "IrkerService|URI to add before each recipient."
 msgstr ""
 
-msgid "IrkerService|URI to add before each recipient. The default value is `irc://irc.network.net:6697/`."
-msgstr ""
-
 msgid "IrkerService|irker (IRC gateway)"
 msgstr ""
 
-msgid "IrkerService|irker daemon hostname. The default value is `localhost`."
+msgid "IrkerService|irker daemon hostname (defaults to localhost)."
 msgstr ""
 
-msgid "IrkerService|irker daemon port. The default value is `6659`."
+msgid "IrkerService|irker daemon port (defaults to 6659)."
 msgstr ""
 
 msgid "Is blocked by"
@@ -34642,10 +34781,7 @@ msgstr ""
 msgid "Missing or invalid configuration field: :smartcard_ad_cert_format"
 msgstr ""
 
-msgid "Missing/invalid group"
-msgstr ""
-
-msgid "Missing/invalid project"
+msgid "Missing/invalid scope"
 msgstr ""
 
 msgid "MissingSSHKeyWarningLink|Add SSH key"
@@ -36644,6 +36780,9 @@ msgid "Notes|Expand replies"
 msgstr ""
 
 msgid "Notes|Internal notes are only visible to members with the role of Planner or higher"
+msgstr ""
+
+msgid "Notes|Internal notes are only visible to members with the role of Reporter or higher"
 msgstr ""
 
 msgid "Notes|Last reply by %{name}"
@@ -40692,10 +40831,10 @@ msgstr ""
 msgid "Pipelines|Take advantage of simple, scalable pipelines and CI/CD-enabled features. You can view integration results, security scans, tests, code coverage and more directly in merge requests!"
 msgstr ""
 
-msgid "Pipelines|The %{namespace_name} namespace has %{current_balance} / %{total} (%{percentage}%%) shared runner compute minutes remaining. When all compute minutes are used up, no new jobs or pipelines will run in this namespace's projects."
+msgid "Pipelines|The %{namespace_name} namespace has %{percentage}%% or less Shared Runner compute minutes remaining. After it runs out, no new jobs or pipelines in its projects will run."
 msgstr ""
 
-msgid "Pipelines|The %{namespace_name} namespace has reached its shared runner compute minutes quota. To run new jobs and pipelines in this namespace's projects, buy additional compute minutes."
+msgid "Pipelines|The %{namespace_name} namespace has exceeded its compute minutes quota. Buy additional compute minutes, or no new jobs or pipelines in its projects will run."
 msgstr ""
 
 msgid "Pipelines|The CI configuration was not loaded, please try again."
@@ -41281,6 +41420,9 @@ msgid "Please try again"
 msgstr ""
 
 msgid "Please try again or reach out to %{support_link_start}GitLab Support%{support_link_end}."
+msgstr ""
+
+msgid "Please try and refresh the page. If the problem persists please contact support."
 msgstr ""
 
 msgid "Please use an email address or domain you control."
@@ -42753,9 +42895,6 @@ msgid "Project milestone"
 msgstr ""
 
 msgid "Project mismatch"
-msgstr ""
-
-msgid "Project must have GitLab Duo features enabled."
 msgstr ""
 
 msgid "Project must have default branch"
@@ -44832,6 +44971,36 @@ msgid "Purchase more storage"
 msgstr ""
 
 msgid "Purchase seats"
+msgstr ""
+
+msgid "PurchaseStep|An error occurred in the purchase step. If the problem persists please contact support at https://support.gitlab.com."
+msgstr ""
+
+msgid "Purchase|%{stripe3dsLinkStart}3D Secure authentication%{stripe3dsLinkEnd} failed. Please try the credit card again, or %{salesLinkStart}contact our sales team%{salesLinkEnd} to purchase."
+msgstr ""
+
+msgid "Purchase|%{stripe3dsLinkStart}3D Secure authentication%{stripe3dsLinkEnd} is not supported. Please %{salesLinkStart}contact our sales team%{salesLinkEnd} to purchase, or try a different credit card."
+msgstr ""
+
+msgid "Purchase|3D Secure authentication failed"
+msgstr ""
+
+msgid "Purchase|A full name in your profile is required to make a purchase. Check that the full name field in your %{userProfileLinkStart}user profile%{userProfileLinkEnd} has both a first and last name, then retry the purchase. If the problem persists, %{supportLinkStart}contact support%{supportLinkEnd}."
+msgstr ""
+
+msgid "Purchase|An error occurred with your purchase because your group is currently linked to an expired subscription. %{supportLinkStart}Open a support ticket%{supportLinkEnd}, and our support team will assist with a workaround."
+msgstr ""
+
+msgid "Purchase|An error occurred with your purchase. We detected a %{customersPortalLinkStart}Customers Portal%{customersPortalLinkEnd} account that matches your email address, but it has not been linked to your GitLab.com account. Follow the %{linkCustomersPortalHelpLinkStart}instructions to link your Customers Portal account%{linkCustomersPortalHelpLinkEnd}, and retry the purchase. If the problem persists, %{supportLinkStart}contact support%{supportLinkEnd}."
+msgstr ""
+
+msgid "Purchase|Authentication required for this transaction"
+msgstr ""
+
+msgid "Purchase|Your card was declined due to insufficient funds. Make sure you have sufficient funds, then retry the purchase or use a different card. If the problem persists, %{supportLinkStart}contact support%{supportLinkEnd}."
+msgstr ""
+
+msgid "Purchase|Your card was declined. Contact your card issuer for more information or %{salesLinkStart}contact our sales team%{salesLinkEnd} to pay with an alternative payment method."
 msgstr ""
 
 msgid "Purchasing more seats does not automatically approve %{strong_start}requested%{strong_end} users."
@@ -48465,9 +48634,6 @@ msgstr ""
 msgid "ScanResultPolicy|Only 1 age criteria is allowed"
 msgstr ""
 
-msgid "ScanResultPolicy|Only 1 licence status criteria is allowed"
-msgstr ""
-
 msgid "ScanResultPolicy|Only 2 attribute criteria are allowed"
 msgstr ""
 
@@ -49850,9 +50016,6 @@ msgstr ""
 msgid "SecurityOrchestration|If any scanner finds a vulnerability that was previously detected but no longer found in a subsequent scan, then automatically set the status to Resolved."
 msgstr ""
 
-msgid "SecurityOrchestration|In each pipeline, a %{boldStart}maximum of 1000%{boldEnd} vulnerabilities that are %{italicStart}no longer detected%{italicEnd} will be set to status %{italicStart}Resolved%{italicEnd} until all have been auto-resolved."
-msgstr ""
-
 msgid "SecurityOrchestration|Individual users"
 msgstr ""
 
@@ -50956,9 +51119,6 @@ msgid "See the Geo troubleshooting documentation to learn more: %{docs_url}"
 msgstr ""
 
 msgid "See the affected projects in the GitLab admin panel"
-msgstr ""
-
-msgid "See usage statistics"
 msgstr ""
 
 msgid "See vulnerability %{vulnerability_link} for any Remediation details."
@@ -53020,7 +53180,7 @@ msgstr ""
 msgid "Source branch"
 msgstr ""
 
-msgid "Source branch (%{branch}): %{pipelines}"
+msgid "Source branch (%{branch})"
 msgstr ""
 
 msgid "Source branch does not exist"
@@ -53874,6 +54034,9 @@ msgstr ""
 msgid "Subscriptions|End date:"
 msgstr ""
 
+msgid "Subscriptions|I accept the %{privacyLinkStart}Privacy Statement%{privacyLinkEnd} and %{termsLinkStart}Terms of Service%{termsLinkEnd}."
+msgstr ""
+
 msgid "Subscriptions|Last sync"
 msgstr ""
 
@@ -54076,6 +54239,9 @@ msgid "Summarize code changes"
 msgstr ""
 
 msgid "Summarize comments"
+msgstr ""
+
+msgid "Summarize my pending comments"
 msgstr ""
 
 msgid "Summarize the comments in the current issue."
@@ -54534,7 +54700,7 @@ msgstr ""
 msgid "Target branch"
 msgstr ""
 
-msgid "Target branch (%{branch}): %{pipelines}"
+msgid "Target branch (%{branch})"
 msgstr ""
 
 msgid "Target branch: %{target_branch}"
@@ -56207,6 +56373,9 @@ msgstr ""
 msgid "This domain is not verified. You will need to verify ownership before access is enabled."
 msgstr ""
 
+msgid "This email address does not look right, are you sure you typed it correctly?"
+msgstr ""
+
 msgid "This email supersedes any previous emails about scheduled deletion you may have received for %{project_link}."
 msgstr ""
 
@@ -57407,6 +57576,9 @@ msgid "To widen your search, change or remove filters above."
 msgstr ""
 
 msgid "To-Do List"
+msgstr ""
+
+msgid "To-Do list"
 msgstr ""
 
 msgid "To-do item successfully marked as done."
@@ -59599,9 +59771,6 @@ msgstr ""
 msgid "Use custom color #FF0000"
 msgstr ""
 
-msgid "Use existing commit message"
-msgstr ""
-
 msgid "Use experiment and beta GitLab Duo features"
 msgstr ""
 
@@ -59802,9 +59971,6 @@ msgid "User list %{name} will be removed. Are you sure?"
 msgstr ""
 
 msgid "User map"
-msgstr ""
-
-msgid "User must have developer access to the project."
 msgstr ""
 
 msgid "User restrictions"
@@ -62449,34 +62615,7 @@ msgstr ""
 msgid "Work item not supported"
 msgstr ""
 
-msgid "Work item type %{work_item_type_name} can only have a maximum of %{limit} active custom fields."
-msgstr ""
-
 msgid "Work items"
-msgstr ""
-
-msgid "WorkItemCustomField|Add option"
-msgstr ""
-
-msgid "WorkItemCustomField|An error occurred while saving the custom field"
-msgstr ""
-
-msgid "WorkItemCustomField|At least one option is required."
-msgstr ""
-
-msgid "WorkItemCustomField|Name"
-msgstr ""
-
-msgid "WorkItemCustomField|Name is required."
-msgstr ""
-
-msgid "WorkItemCustomField|Options"
-msgstr ""
-
-msgid "WorkItemCustomField|Remove"
-msgstr ""
-
-msgid "WorkItemCustomField|Type"
 msgstr ""
 
 msgid "WorkItems|An error occurred while fetching children"
@@ -62643,9 +62782,6 @@ msgstr ""
 msgid "WorkItem|Create %{workItemType}"
 msgstr ""
 
-msgid "WorkItem|Create field"
-msgstr ""
-
 msgid "WorkItem|Created %{timeago}"
 msgstr ""
 
@@ -62763,9 +62899,6 @@ msgstr ""
 msgid "WorkItem|More actions"
 msgstr ""
 
-msgid "WorkItem|Multi select"
-msgstr ""
-
 msgid "WorkItem|Must be a valid hex code"
 msgstr ""
 
@@ -62776,9 +62909,6 @@ msgid "WorkItem|New %{workItemName}"
 msgstr ""
 
 msgid "WorkItem|New %{workItemType}"
-msgstr ""
-
-msgid "WorkItem|New custom field"
 msgstr ""
 
 msgid "WorkItem|New related %{workItemType}"
@@ -62824,9 +62954,6 @@ msgid "WorkItem|Notifications turned off."
 msgstr ""
 
 msgid "WorkItem|Notifications turned on."
-msgstr ""
-
-msgid "WorkItem|Number"
 msgstr ""
 
 msgid "WorkItem|Objective"
@@ -62883,9 +63010,6 @@ msgstr ""
 msgid "WorkItem|Search existing items, paste URL, or enter reference ID"
 msgstr ""
 
-msgid "WorkItem|Select a group"
-msgstr ""
-
 msgid "WorkItem|Select a project"
 msgstr ""
 
@@ -62902,9 +63026,6 @@ msgid "WorkItem|Show closed items"
 msgstr ""
 
 msgid "WorkItem|Show labels"
-msgstr ""
-
-msgid "WorkItem|Single select"
 msgstr ""
 
 msgid "WorkItem|Someone edited the description at the same time you did. If you save it will overwrite their changes. Please confirm you'd like to save your edits."
@@ -63004,9 +63125,6 @@ msgid "WorkItem|Teal"
 msgstr ""
 
 msgid "WorkItem|Test case"
-msgstr ""
-
-msgid "WorkItem|Text"
 msgstr ""
 
 msgid "WorkItem|The %{workItemType} was closed automatically when a branch was merged."
@@ -65409,12 +65527,6 @@ msgid "draft"
 msgid_plural "drafts"
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "duo_workflow feature flag must be enabled."
-msgstr ""
-
-msgid "duo_workflow licensed feature must be available for the project and experimental features must be enabled."
-msgstr ""
 
 msgid "e.g. %{token}"
 msgstr ""
