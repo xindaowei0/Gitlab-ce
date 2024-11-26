@@ -61,7 +61,6 @@ export default {
       if (project.id) {
         this.setFrequentProject(project);
       }
-
       // This determines if we need to update the group filter or not
       const queryParams = {
         ...(project.namespace?.id && { [GROUP_DATA.queryParam]: project.namespace.id }),
