@@ -74,13 +74,7 @@ module Import
 
     def repository_size_limit
       strong_memoize :repository_size_limit do
-        namespace_limit = target_namespace.repository_size_limit.to_i
-
-        if namespace_limit > 0
-          namespace_limit
-        else
-          Gitlab::CurrentSettings.repository_size_limit.to_i
-        end
+        target_namespace.actual_repository_size_limit
       end
     end
 
