@@ -520,6 +520,8 @@ module TestEnv
     # Allow local overrides of the component for tests during development
     return false if Rails.env.test? && File.symlink?(component_folder)
 
+    return false unless Dir.exist?(File.join(component_folder, '.git'))
+
     return false if component_matches_git_sha?(component_folder, expected_version)
 
     return false if component_ahead_of_target?(component_folder, expected_version)
