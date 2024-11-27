@@ -2,6 +2,7 @@
 
 require 'carrierwave/orm/activerecord'
 
+# Test
 class User < ApplicationRecord
   extend Gitlab::ConfigHelper
 
