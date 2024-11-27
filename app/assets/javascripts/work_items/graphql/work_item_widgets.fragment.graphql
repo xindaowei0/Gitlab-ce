@@ -111,6 +111,12 @@ fragment WorkItemWidgets on WorkItemWidget {
           title
           webUrl
           state
+          headPipeline {
+            status
+          }
+          milestone {
+            ...MilestoneFragment
+          }
           project {
             id
             name

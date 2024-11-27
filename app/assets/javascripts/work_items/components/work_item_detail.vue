@@ -28,6 +28,7 @@ import {
   WORK_ITEM_TYPE_VALUE_TASK,
   WORK_ITEM_TYPE_VALUE_EPIC,
   WIDGET_TYPE_WEIGHT,
+  WIDGET_TYPE_DEVELOPMENT,
 } from '../constants';
 
 import workItemUpdatedSubscription from '../graphql/work_item_updated.subscription.graphql';
@@ -69,6 +70,8 @@ import WorkItemLoading from './work_item_loading.vue';
 import WorkItemAbuseModal from './work_item_abuse_modal.vue';
 import DesignWidget from './design_management/design_management_widget.vue';
 import DesignUploadButton from './design_management/upload_button.vue';
+import WorkItemDevelopmentCrud from './work_item_development/work_item_development_crud.vue';
+import WorkItemCreateBranchMergeRequestSplitButton from './work_item_development/work_item_create_branch_merge_request_split_button.vue';
 
 const defaultWorkspacePermissions = {
   createDesign: false,
@@ -103,6 +106,8 @@ export default {
     WorkItemTitle,
     WorkItemLoading,
     WorkItemAbuseModal,
+    WorkItemDevelopmentCrud,
+    WorkItemCreateBranchMergeRequestSplitButton,
   },
   mixins: [glFeatureFlagMixin()],
   inject: [
@@ -372,6 +377,9 @@ export default {
     },
     workItemWeight() {
       return this.isWidgetPresent(WIDGET_TYPE_WEIGHT);
+    },
+    workItemDevelopment() {
+      return this.isWidgetPresent(WIDGET_TYPE_DEVELOPMENT);
     },
     workItemBodyClass() {
       return {
@@ -842,6 +850,12 @@ export default {
                   @upload="onUploadDesign"
                   @error="onUploadDesignError"
                 />
+                <work-item-create-branch-merge-request-split-button
+                  :work-item-id="workItem.id"
+                  :work-item-iid="iid"
+                  :work-item-full-path="workItemFullPath"
+                  :work-item-type="workItem.workItemType.name"
+                />
               </div>
             </section>
             <aside
@@ -898,6 +912,14 @@ export default {
               :work-item-type="workItem.workItemType.name"
               :can-admin-work-item-link="canAdminWorkItemLink"
               @showModal="openInModal"
+            />
+
+            <work-item-development-crud
+              v-if="workItemDevelopment"
+              :work-item-id="workItem.id"
+              :work-item-iid="iid"
+              :work-item-full-path="workItemFullPath"
+              :work-item-type="workItem.workItemType.name"
             />
             <work-item-notes
               v-if="workItemNotes"

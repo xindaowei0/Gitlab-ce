@@ -7,6 +7,7 @@ import {
   GlAvatar,
   GlTooltipDirective,
 } from '@gitlab/ui';
+import ItemMilestone from '~/issuable/components/issue_milestone.vue';
 import { s__, sprintf } from '~/locale';
 import { STATUS_OPEN, STATUS_CLOSED, STATUS_MERGED } from '~/issues/constants';
 
@@ -17,6 +18,7 @@ export default {
     GlAvatarsInline,
     GlAvatarLink,
     GlAvatar,
+    ItemMilestone,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -57,6 +59,12 @@ export default {
     projectPath() {
       return `${this.itemContent.project.namespace.path}/${this.itemContent.project.name}`;
     },
+    pipelineStatus() {
+      return this.itemContent?.headPipeline?.status || {};
+    },
+    milestone() {
+      return this.itemContent?.milestone || {};
+    },
   },
 };
 </script>
@@ -73,6 +81,11 @@ export default {
     >
       <gl-icon :name="stateIcon" :class="stateIconClass" /> {{ itemContent.title }}
     </gl-link>
+    <item-milestone
+      v-if="milestone"
+      :milestone="milestone"
+      class="gl-flex gl-max-w-15 !gl-cursor-help gl-items-center gl-gap-2 gl-leading-normal !gl-no-underline"
+    />
     <gl-avatars-inline
       v-if="assignees.length"
       :avatars="assignees"
