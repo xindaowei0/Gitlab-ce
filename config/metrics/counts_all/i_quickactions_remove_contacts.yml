@@ -1,0 +1,25 @@
+---
+key_path: redis_hll_counters.quickactions.i_quickactions_remove_contacts
+description: Count of unique users using the `/remove_contacts` quick action
+product_group: product_planning
+value_type: number
+status: active
+milestone: '14.5'
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/73413
+time_frame:
+- 7d
+- 28d
+data_source: internal_events
+data_category: optional
+distribution:
+- ce
+- ee
+tiers:
+- free
+- premium
+- ultimate
+events:
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: remove_contacts

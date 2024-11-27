@@ -4,32 +4,23 @@ module Gitlab
   module UsageDataCounters
     module QuickActionActivityUniqueCounter
       class << self
-        # List of events that use the current internal events implementation.
-        # Only add internal events for new quick actions.
-        INTERNAL_EVENTS = %w[
-          add_email_multiple
-          add_email_single
-          convert_to_ticket
-          remove_email_multiple
-          remove_email_single
-        ].freeze
+        include InternalEventsTracking
 
         # Tracks the quick action with name `name`.
         # `args` is expected to be a single string, will be split internally when necessary.
-        def track_unique_action(name, args:, user:)
+        def track_unique_action(name, args:, user:, project:, context:)
           return unless user
 
-          args ||= ''
-          name = prepare_name(name, args)
-
-          if INTERNAL_EVENTS.include?(name)
-            Gitlab::InternalEvents.track_event("i_quickactions_#{name}", user: user)
-          else
-            # Legacy event implementation. Migrate existing events to internal events.
-            # See implementation of `convert_to_ticket` quickaction and
-            # https://docs.gitlab.com/ee/development/internal_analytics/internal_event_instrumentation/migration.html#backend-1
-            Gitlab::UsageDataCounters::HLLRedisCounter.track_event(:"i_quickactions_#{name}", values: user.id)
-          end
+          track_internal_event(
+            'execute_quickaction',
+            category: self.name,
+            user: user,
+            project: project,
+            additional_properties: {
+              label: prepare_name(name, args || ''),
+              property: context
+            }
+          )
         end
 
         private

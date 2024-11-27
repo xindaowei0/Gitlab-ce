@@ -1,0 +1,26 @@
+---
+description: Usage of any `/` quick action
+internal_events: true
+action: execute_quickaction
+identifiers:
+- project
+- namespace
+- user
+additional_properties:
+  label:
+    description: The specific quickaction used
+  property:
+    description: The context the quickaction was used in
+product_group: project_management
+product_categories:
+- code_review_workflow
+- team_planning
+milestone: '17.7'
+introduced_by_url: TODO
+distributions:
+- ce
+- ee
+tiers:
+- free
+- premium
+- ultimate

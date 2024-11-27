@@ -1,0 +1,26 @@
+---
+key_path: redis_hll_counters.quickactions.i_quickactions_add_child
+description: Count of unique users using the `/add_child` quick action
+product_group: product_planning
+value_type: number
+status: active
+milestone: "16.5"
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/132761
+time_frame:
+- 7d
+- 28d
+data_source: internal_events
+data_category: optional
+events:
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: add_child
+performance_indicator_type: []
+distribution:
+- ce
+- ee
+tiers:
+- free
+- premium
+- ultimate

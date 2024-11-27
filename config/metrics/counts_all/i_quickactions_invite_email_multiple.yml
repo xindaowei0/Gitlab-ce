@@ -1,0 +1,25 @@
+---
+data_category: optional
+key_path: redis_hll_counters.quickactions.i_quickactions_invite_email_multiple
+description: Unique users using the /invite_email quick action to add a multiple email
+  participants to an issue within 28 days
+product_group: product_planning
+value_type: number
+status: active
+milestone: '13.10'
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/49264
+time_frame:
+- 7d
+- 28d
+data_source: internal_events
+distribution:
+- ce
+tiers:
+- free
+- premium
+- ultimate
+events:
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: invite_email_multiple

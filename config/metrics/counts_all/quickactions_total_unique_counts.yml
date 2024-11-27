@@ -1,0 +1,386 @@
+---
+data_category: optional
+key_path: redis_hll_counters.quickactions.quickactions_total_unique_counts
+description: Count of unique users using one or more quick actions
+product_group: project_management
+value_type: number
+status: active
+time_frame:
+- 7d
+- 28d
+data_source: internal_events
+events:
+# Includes all newly created quick actions
+- name: execute_quickaction
+  unique: user.id
+# Manually select all quick actions instrumented before internal events
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: approve
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: add_child
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: add_contacts
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: assign_multiple
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: assign_reviewer
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: assign_self
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: assign_single
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: award
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: blocked_by
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: blocks
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: board_move
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: checkin_reminder
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: child_epic
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: clear_health_status
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: clear_weight
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: clone
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: close
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: confidential
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: copy_metadata_issue
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: copy_metadata_merge_request
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: create_merge_request
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: done
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: draft
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: due
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: duplicate
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: epic
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: estimate
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: health_status
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: invite_email_multiple
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: invite_email_single
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: iteration
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: label
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: link
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: lock
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: merge
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: milestone
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: move
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: page
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: parent_epic
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: promote
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: promote_to
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: promote_to_incident
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: publish
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: ready
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: reassign
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: reassign_reviewer
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: rebase
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: relabel
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: relate
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: remind_me
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: remove_child_epic
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: remove_contacts
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: remove_due_date
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: remove_epic
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: remove_estimate
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: remove_iteration
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: remove_milestone
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: remove_child
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: remove_parent
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: remove_parent_epic
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: remove_time_spent
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: remove_zoom
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: reopen
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: request_changes
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: set_parent
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: severity
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: shrug
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: spend_add
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: spend_subtract
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: submit_review
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: subscribe
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: tableflip
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: tag
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: target_branch
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: timeline
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: title
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: todo
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: type
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: unapprove
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: unassign_all
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: unassign_reviewer
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: unassign_specific
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: unlabel_all
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: unlabel_specific
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: unlink
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: unlock
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: unsubscribe
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: weight
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: wip
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: zoom
+distribution:
+- ce
+- ee
+tiers:
+- free
+- premium
+- ultimate
+performance_indicator_type: []
+milestone: "<13.9"
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/54332

@@ -1,0 +1,27 @@
+---
+data_category: optional
+key_path: redis_hll_counters.quickactions.i_quickactions_unapprove
+description: Count of unique users using the `/unapprove` quick action
+product_group: code_review
+product_categories:
+- code_review_workflow
+value_type: number
+status: active
+milestone: '14.3'
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/55069
+time_frame:
+- 7d
+- 28d
+data_source: internal_events
+distribution:
+- ce
+- ee
+tiers:
+- free
+- premium
+- ultimate
+events:
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: unapprove

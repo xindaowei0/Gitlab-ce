@@ -18,5 +18,7 @@ tiers:
 - premium
 - ultimate
 events:
-- name: i_quickactions_remove_email_multiple
+- name: execute_quickaction
   unique: user.id
+  filter:
+    label: remove_email_multiple

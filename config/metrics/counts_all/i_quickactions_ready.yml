@@ -1,0 +1,25 @@
+---
+key_path: redis_hll_counters.project_management.i_quickactions_ready
+description: Count of unique users using the `/ready` quick action
+product_group: project_management
+value_type: number
+data_source: internal_events
+status: active
+milestone: '15.4'
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/97115
+time_frame:
+- 7d
+- 28d
+data_category: optional
+events:
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: ready
+distribution:
+- ce
+- ee
+tiers:
+- free
+- premium
+- ultimate

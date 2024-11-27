@@ -1,0 +1,25 @@
+---
+key_path: redis_hll_counters.quickactions.i_quickactions_request_changes
+description: Count using the `/request_changes` quick action on Merge Requests
+product_group: code_review
+value_type: number
+status: active
+milestone: '16.6'
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/55069
+time_frame:
+- 7d
+- 28d
+data_source: internal_events
+data_category: optional
+distribution:
+- ce
+- ee
+tiers:
+- free
+- premium
+- ultimate
+events:
+- name: execute_quickaction
+  unique: user.id
+  filter:
+    label: request_changes
