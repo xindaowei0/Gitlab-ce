@@ -3,7 +3,7 @@
 # frozen_string_literal: true
 
 #
-# https://docs.gitlab.com/ee/development/documentation/redirects.html
+# https://docs.gitlab.com/development/documentation/redirects/
 #
 require 'net/http'
 require 'uri'
@@ -51,7 +51,7 @@ class LintDocsRedirect
 
   def navigation_file
     @navigation_file ||= begin
-      url = URI('https://gitlab.com/gitlab-org/gitlab-docs/-/raw/main/content/_data/navigation.yaml')
+      url = URL('https://gitlab.com/gitlab-org/technical-writing-group/gitlab-docs-hugo/-/raw/main/data/navigation.yaml')
       response = Net::HTTP.get_response(url)
 
       raise "Could not download navigation.yaml. Response code: #{response.code}" if response.code != '200'
@@ -64,17 +64,17 @@ class LintDocsRedirect
 
   ##
   ## Check if the deleted/renamed file exists in
-  ## https://gitlab.com/gitlab-org/gitlab-docs/-/blob/main/content/_data/navigation.yaml.
+  ## https://gitlab.com/gitlab-org/technical-writing-group/gitlab-docs-hugo/-/raw/main/data/navigation.yaml.
   ##
-  ## We need to first convert the Markdown file to HTML. There are two cases:
+  ## We need to first convert the Markdown file path to HTML. There are two cases:
   ##
-  ## - A source doc entry with index.md looks like: doc/administration/index.md
-  ##   The navigation.yaml equivalent is:           ee/administration/
-  ## - A source doc entry without index.md looks like: doc/administration/appearance.md
-  ##   The navigation.yaml equivalent is:              ee/administration/appearance.html
+  ## - A source doc entry with _index.md looks like: doc/administration/_index.md
+  ##   The navigation.yaml equivalent is:           administration/
+  ## - A source doc entry without _index.md looks like: doc/administration/appearance.md
+  ##   The navigation.yaml equivalent is:              administration/appearance/
   ##
   def check_for_missing_nav_entry(file)
-    file_sub = file["old_path"].gsub('doc', project_slug).gsub('index.md', '').gsub('.md', '.html')
+    file_sub = file["old_path"].gsub('doc', project_slug).gsub('_index.md', '').gsub('.md', '.html')
 
     result = navigation_file.include?(file_sub)
     return unless result
@@ -98,8 +98,8 @@ class LintDocsRedirect
       #{rake_command(file)}
 
       For more information, see:
-      - Create a redirect   : https://docs.gitlab.com/ee/development/documentation/redirects.html
-      - Edit the global nav : https://docs.gitlab.com/ee/development/documentation/site_architecture/global_nav.html#add-a-navigation-entry
+      - Create a redirect   : https://docs.gitlab.com/development/documentation/redirects/
+      - Edit the global nav : https://docs.gitlab.com/development/documentation/site_architecture/global_nav#add-a-navigation-entry
     WARNING
   end
 
