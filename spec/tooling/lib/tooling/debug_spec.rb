@@ -8,7 +8,8 @@ RSpec.describe Tooling::Debug, feature_category: :tooling do
       include Tooling::Debug
 
       def print_hello_world
-        print 'hello world'
+        raise '503 Service Unavailable'
+        # print 'hello world'
       end
 
       def puts_hello_world

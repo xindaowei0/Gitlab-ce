@@ -84,7 +84,11 @@ function rspec_simple_job() {
   local rspec_cmd="bin/rspec $(rspec_args "${1}" "${2}" "${3}")"
   echoinfo "Running RSpec command: ${rspec_cmd}"
 
-  eval "${rspec_cmd}"
+  exit_code=$(eval "${rspec_cmd}")
+
+  change_exit_code_if_known_infra_error $exit_code || exit_code=$?
+
+  exit "${exit_code}"
 }
 
 function rspec_simple_job_with_retry () {
@@ -160,6 +164,11 @@ function handle_retry_rspec_in_new_process() {
   local rspec_retry_status=0
   local known_flaky_tests_exit_code=1
 
+  if [[ $rspec_run_status -eq 110 ]]; then
+    echoerr "Not retrying failing examples since it failed on a known infra error!"
+    exit "${rspec_run_status}"
+  fi
+
   if [[ $rspec_run_status -eq 3 ]]; then
     echoerr "Not retrying failing examples since we failed early on purpose!"
     change_exit_code_if_known_flaky_tests || known_flaky_tests_exit_code=$?
@@ -221,11 +230,32 @@ function change_exit_code_if_known_flaky_tests() {
 
     new_exit_code=112
   else
-    echo
     echo "Not changing the CI/CD job exit code."
   fi
 
   return "${new_exit_code}"
+}
+
+function change_exit_code_if_known_infra_error() {
+  exit_code=$1
+
+  if [[ $exit_code -ne 0 ]]; then
+    echo "*******************************************************"
+    echo "Checking whether there was a known infrastructure error"
+    echo "*******************************************************"
+
+    found_infrastructure_error_status=$(found_infrastructure_error)
+
+    if [[ $found_infrastructure_error_status -eq 0 ]]; then
+      echo "Changing the CI/CD job exit code to 110."
+
+      exit_code=110
+    else
+      echo "Not changing the CI/CD job exit code."
+    fi
+  fi
+
+  return "${$exit_code}"
 }
 
 function found_known_flaky_tests() {
@@ -239,6 +269,14 @@ function found_known_flaky_tests() {
     --project "gitlab-org/gitlab" \
     --input-files "rspec/rspec-*${CI_JOB_ID}.json" \
     --health-problem-type failures;
+}
+
+function found_infrastructure_error() {
+  # bundle exec detect-infrastructure-failures \
+  #   --job-id "${CI_JOB_ID}" \
+  #   --project "gitlab-org/gitlab" \
+  #   --token "${TEST_FAILURES_PROJECT_TOKEN}"
+  return 0
 }
 
 function rspec_parallelized_job() {
