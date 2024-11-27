@@ -28,19 +28,6 @@ Please do not rely on this information for purchasing or planning purposes.
 The development, release, and timing of any products, features, or functionality may be subject to change or delay and remain at the
 sole discretion of GitLab Inc.
 
-Duo Workflow is an AI-powered coding agent in the VS Code IDE. It helps you solve coding tasks more quickly.
-Use it to speed up routine tasks, to improve your work, or to learn different approaches or technologies.
-
-Duo Workflow works in the project you have open in your IDE, and helps you with coding tasks like:
-
-- Draft code to implement your issue or improve your merge request, so you can get started more quickly.
-- Refactor or simplify your code, to improve its structure and make it easier to maintain.
-- Write or extend your tests, to improve test coverage and code reliability.
-
-After you describe your goal, Duo Workflow generates and executes on a plan to address it. While it executes, you can pause or ask it to adjust the plan.
-
-To improve its accuracy, be specific in your goal. Outline any changes you'd like to see. Reference related files, issues, or merge requests.
-
 ## Risks of Duo Workflow and AI Agents
 
 Duo Workflow is an experimental product and users should consider their
@@ -98,6 +85,23 @@ Other risks to be aware of when using Duo Workflow:
 1. You should not give Duo Workflow any additional credentials or secrets, in
    goals or messages, as there is a chance it might end up using those in code
    or other API calls.
+
+## Duo Workflow use cases
+
+Automate tasks and help increase productivity in your development workflow by using GitLab Duo Workflow.
+GitLab Duo Workflow, currently only in your IDE, takes the information you provide
+and uses AI to walk you through an implementation plan.
+
+GitLab Duo Workflow supports a wide variety of use cases. Here are a few examples:
+
+- Bootstrap a new project
+- Write tests
+- Fix a failed pipeline
+- Implement a proof of concept for an existing issue
+- Comment on a merge request with suggestions
+- Optimize CI configuration
+
+These are examples of successful use cases, but it can be used for many more.
 
 ## Prerequisites
 
@@ -215,10 +219,6 @@ If you encounter issues:
       - On Windows and Linux: <kbd>Ctrl</kbd> + <kbd>,</kbd>
    1. Search for the setting **GitLab: Debug** and enable it.
 1. Examine the [Duo Workflow Service production LangSmith trace](https://smith.langchain.com/o/477de7ad-583e-47b6-a1c4-c4a0300e7aca/projects/p/5409132b-2cf3-4df8-9f14-70204f90ed9b?timeModel=%7B%22duration%22%3A%227d%22%7D&tab=0).
-
-## Audit log
-
-Audit event is created for each API request done by Duo Workflow. View these events on the [instance audit events](../../administration/audit_event_reports.md#instance-audit-events) page.
 
 ## Give feedback
 
