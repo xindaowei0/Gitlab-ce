@@ -2163,13 +2163,8 @@ class Project < ApplicationRecord
     create_repository(force: true) unless repository_exists?
   end
 
-  # Overridden in EE
   def allowed_to_share_with_group?
-    share_with_group_enabled?
-  end
-
-  def share_with_group_enabled?
-    !parent.share_with_group_lock?
+    !namespace.share_with_group_lock
   end
 
   def latest_successful_pipeline_for_default_branch
@@ -3320,7 +3315,7 @@ class Project < ApplicationRecord
   end
 
   def group_group_links
-    group&.shared_with_group_links_of_ancestors_and_self || GroupGroupLink.none
+    group&.shared_with_group_links&.of_ancestors_and_self || GroupGroupLink.none
   end
 
   def security_training_available?
