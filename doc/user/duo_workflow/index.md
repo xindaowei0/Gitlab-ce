@@ -99,6 +99,23 @@ Other risks to be aware of when using Duo Workflow:
    goals or messages, as there is a chance it might end up using those in code
    or other API calls.
 
+## Duo Workflow use cases
+
+Automate tasks and help increase productivity in your development workflow by using GitLab Duo Workflow.
+GitLab Duo Workflow, currently only in your IDE, takes the information you provide
+and uses AI to walk you through an implementation plan.
+
+GitLab Duo Workflow supports a wide variety of use cases. Here are a few examples:
+
+- Bootstrap a new project
+- Write tests
+- Fix a failed pipeline
+- Implement a proof of concept for an existing issue
+- Comment on a merge request with suggestions
+- Optimize CI configuration
+
+These are examples of successful use cases, but it can be used for many more.
+
 ## Prerequisites
 
 Before you can use GitLab Duo Workflow:
@@ -215,10 +232,6 @@ If you encounter issues:
       - On Windows and Linux: <kbd>Ctrl</kbd> + <kbd>,</kbd>
    1. Search for the setting **GitLab: Debug** and enable it.
 1. Examine the [Duo Workflow Service production LangSmith trace](https://smith.langchain.com/o/477de7ad-583e-47b6-a1c4-c4a0300e7aca/projects/p/5409132b-2cf3-4df8-9f14-70204f90ed9b?timeModel=%7B%22duration%22%3A%227d%22%7D&tab=0).
-
-## Audit log
-
-Audit event is created for each API request done by Duo Workflow. View these events on the [instance audit events](../../administration/audit_event_reports.md#instance-audit-events) page.
 
 ## Give feedback
 

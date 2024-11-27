@@ -51,7 +51,8 @@ $crud-header-min-height: px-to-rem(49px);
   }
 
   table.b-table-stacked-sm,
-  table.b-table-stacked-md {
+  table.b-table-stacked-md,
+  table.b-table-stacked-lg {
     margin-bottom: 0;
 
     tr:first-of-type th {
