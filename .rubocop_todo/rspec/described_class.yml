@@ -2,7 +2,7 @@
 # Cop supports --autocorrect.
 RSpec/DescribedClass:
   Exclude:
-    - 'qa/spec/service/docker_run/base_spec.rb'
+    # - 'qa/spec/service/docker_run/base_spec.rb'
     - 'qa/spec/support/loglinking_spec.rb'
     - 'qa/spec/support/page_error_checker_spec.rb'
     - 'spec/lib/gitlab/ci/variables/collection/item_spec.rb'
