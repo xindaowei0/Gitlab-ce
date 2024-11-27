@@ -97,7 +97,7 @@ export default {
       text: s__(
         'ciReport|New vulnerabilities are vulnerabilities that the security scan detects in the merge request that are different to existing vulnerabilities in the default branch.',
       ),
-      learnMorePath: helpPagePath('user/application_security/index', {
+      learnMorePath: helpPagePath('user/application_security/detect/security_scan_results', {
         anchor: 'merge-request',
       }),
     },
@@ -107,24 +107,11 @@ export default {
 </script>
 
 <template>
-  <mr-widget
-    v-if="hasSecurityReports"
-    :has-error="hasError"
-    :error-text="$options.i18n.apiError"
-    :status-icon-name="$options.icons.warning"
-    :widget-name="$options.name"
-    :is-collapsible="false"
-    :help-popover="$options.widgetHelpPopover"
-    :summary="summary"
-    @is-loading="handleIsLoading"
-  >
+  <mr-widget v-if="hasSecurityReports" :has-error="hasError" :error-text="$options.i18n.apiError"
+    :status-icon-name="$options.icons.warning" :widget-name="$options.name" :is-collapsible="false"
+    :help-popover="$options.widgetHelpPopover" :summary="summary" @is-loading="handleIsLoading">
     <template #action-buttons>
-      <gl-disclosure-dropdown
-        class="gl-ml-3"
-        size="small"
-        icon="download"
-        :items="listboxOptions"
-      />
+      <gl-disclosure-dropdown class="gl-ml-3" size="small" icon="download" :items="listboxOptions" />
     </template>
   </mr-widget>
 </template>
