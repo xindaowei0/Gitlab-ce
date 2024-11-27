@@ -4,8 +4,6 @@ require 'gon'
 require 'fogbugz'
 
 class ApplicationController < BaseActionController
-  use Gitlab::Middleware::ActionControllerStaticContext
-
   include Gitlab::GonHelper
   include Gitlab::NoCacheHeaders
   include GitlabRoutingHelper
@@ -28,11 +26,8 @@ class ApplicationController < BaseActionController
   include CheckRateLimit
   include RequestPayloadLogger
   include StrongPaginationParams
-  include Gitlab::HttpRouter::RuleContext
-  include Gitlab::HttpRouter::RuleMetrics
 
   before_action :authenticate_user!, except: [:route_not_found]
-  before_action :set_current_organization
   before_action :enforce_terms!, if: :should_enforce_terms?
   before_action :check_password_expiration, if: :html_request?
   before_action :ldap_security_check
@@ -43,13 +38,12 @@ class ApplicationController < BaseActionController
   before_action :active_user_check, unless: :devise_controller?
   before_action :set_usage_stats_consent_flag
   before_action :check_impersonation_availability
-  before_action :increment_http_router_metrics
 
   # Make sure the `auth_user` is memoized so it can be logged, we do this after
   # all other before filters that could have set the user.
   before_action :auth_user
 
-  around_action :set_current_context
+  prepend_around_action :set_current_context
 
   around_action :sessionless_bypass_admin_mode!, if: :sessionless_user?
   around_action :set_locale
@@ -90,10 +84,6 @@ class ApplicationController < BaseActionController
     render_403
   end
 
-  rescue_from Browser::Error do |e|
-    render plain: e.message, status: :forbidden
-  end
-
   rescue_from Gitlab::Auth::IpBlocked do |e|
     Gitlab::AuthLogger.error(
       message: 'Rack_Attack',
@@ -118,12 +108,7 @@ class ApplicationController < BaseActionController
 
   rescue_from Gitlab::Git::ResourceExhaustedError do |e|
     response.headers.merge!(e.headers)
-    render_503(e.message)
-  end
-
-  rescue_from Regexp::TimeoutError do |e|
-    log_exception(e)
-    head :service_unavailable
+    render plain: e.message, status: :service_unavailable
   end
 
   def redirect_back_or_default(default: root_path, options: {})
@@ -142,14 +127,6 @@ class ApplicationController < BaseActionController
 
       redirect_to new_user_session_path, alert: I18n.t('devise.failure.unauthenticated')
     end
-  end
-
-  def handle_unverified_request
-    Gitlab::Auth::Activity
-      .new(controller: self)
-      .user_csrf_token_mismatch!
-
-    super
   end
 
   def render(*args)
@@ -180,13 +157,14 @@ class ApplicationController < BaseActionController
   # (e.g. tokens) to authenticate the user, whereas Devise sets current_user.
   #
   def auth_user
-    if user_signed_in?
-      current_user
-    else
-      try(:authenticated_user)
+    strong_memoize(:auth_user) do
+      if user_signed_in?
+        current_user
+      else
+        try(:authenticated_user)
+      end
     end
   end
-  strong_memoize_attr :auth_user
 
   # Devise defines current_user to be:
   #
@@ -224,9 +202,7 @@ class ApplicationController < BaseActionController
   end
 
   def after_sign_in_path_for(resource)
-    redirect_location = stored_location_for(:redirect)
-    redirect_location ||= stored_location_for(resource) if resource.present?
-    redirect_location || root_path
+    stored_location_for(:redirect) || stored_location_for(resource) || root_path
   end
 
   def after_sign_out_path_for(resource)
@@ -274,13 +250,6 @@ class ApplicationController < BaseActionController
       # Prevent the Rails CSRF protector from thinking a missing .js file is a JavaScript file
       format.js { render json: '', status: :not_found, content_type: 'application/json' }
       format.any { head :not_found }
-    end
-  end
-
-  def render_503(message = nil)
-    respond_to do |format|
-      format.html { render template: "errors/service_unavailable", formats: :html, layout: "errors", status: :service_unavailable, locals: { message: message } }
-      format.any { head :service_unavailable }
     end
   end
 
@@ -417,11 +386,11 @@ class ApplicationController < BaseActionController
   end
 
   def bitbucket_server_import_enabled?
-    Gitlab::CurrentSettings.import_sources.include?('bitbucket_server') || Feature.enabled?(:override_bitbucket_server_disabled, current_user, type: :ops)
+    Gitlab::CurrentSettings.import_sources.include?('bitbucket_server')
   end
 
   def github_import_enabled?
-    Gitlab::CurrentSettings.import_sources.include?('github') || Feature.enabled?(:override_github_disabled, current_user, type: :ops)
+    Gitlab::CurrentSettings.import_sources.include?('github')
   end
 
   def gitea_import_enabled?
@@ -464,18 +433,13 @@ class ApplicationController < BaseActionController
   end
 
   def set_current_context(&block)
-    # even though feature_category is pre-populated by
-    # Gitlab::Middleware::ActionControllerStaticContext
-    # using the static annotation on controllers, the
-    # controllers can override feature_category conditionally
-    Gitlab::ApplicationContext.push(feature_category: feature_category) if feature_category.present?
-
     Gitlab::ApplicationContext.push(
       user: -> { context_user },
       project: -> { @project if @project&.persisted? },
       namespace: -> { @group if @group&.persisted? },
+      caller_id: self.class.endpoint_id_for_action(action_name),
       remote_ip: request.ip,
-      **http_router_rule_context
+      feature_category: feature_category
     )
     yield
   ensure
@@ -559,17 +523,6 @@ class ApplicationController < BaseActionController
   # `auth_user` again would also trigger the Warden callbacks again
   def context_user
     auth_user if strong_memoized?(:auth_user)
-  end
-
-  def set_current_organization
-    return if ::Current.organization_assigned
-
-    ::Current.organization = Gitlab::Current::Organization.new(
-      params: params.permit(
-        :controller, :namespace_id, :group_id, :id, :organization_path
-      ),
-      user: current_user
-    ).organization
   end
 end
 

@@ -120,9 +120,7 @@ export default {
       :title="jobAction.title"
       :aria-label="jobAction.title"
       :disabled="isLoading"
-      size="small"
-      class="gl-h-6 gl-w-6 !gl-rounded-full !gl-p-0"
-      data-testid="ci-action-button"
+      class="gl-rounded-full! gl-p-0! gl-w-6 gl-h-6"
       @click.prevent="onActionButtonClick"
     >
       <gl-loading-icon v-if="isLoading" size="sm" class="gl-m-2" />

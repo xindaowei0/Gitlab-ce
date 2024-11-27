@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feature_category: :user_management do
+RSpec.describe API::Users, :aggregate_failures, feature_category: :user_management do
   include WorkhorseHelpers
   include KeysetPaginationHelpers
   include CryptoHelpers
@@ -12,7 +12,6 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
   let_it_be(:key) { create(:key, user: user) }
   let_it_be(:gpg_key) { create(:gpg_key, user: user) }
   let_it_be(:email) { create(:email, user: user) }
-  let_it_be(:organization) { create(:organization) }
 
   let(:blocked_user) { create(:user, :blocked) }
   let(:omniauth_user) { create(:omniauth_user) }
@@ -243,7 +242,7 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
             expect(json_response.second['username']).to eq('a-user2')
           end
 
-          it 'preserves requested ordering with order_by and sort', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/500623' do
+          it 'preserves requested ordering with order_by and sort' do
             get api(path, user, admin_mode: true), params: { search: first_user.username, order_by: 'name', sort: 'desc' }
 
             expect(response).to have_gitlab_http_status(:ok)
@@ -946,7 +945,7 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
       let(:job_title) { 'Fullstack Engineer' }
 
       before do
-        user.update!(job_title: job_title)
+        create(:user_detail, user: user, job_title: job_title)
       end
 
       it 'returns job title of a user' do
@@ -4851,7 +4850,7 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
     end
   end
 
-  describe 'POST /users/:user_id/personal_access_tokens', :with_current_organization do
+  describe 'POST /users/:user_id/personal_access_tokens' do
     let(:name) { 'new pat' }
     let(:expires_at) { 3.days.from_now.to_date.to_s }
     let(:scopes) { %w[api read_user] }
@@ -4924,7 +4923,7 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
     end
   end
 
-  describe 'POST /user/personal_access_tokens', :with_current_organization do
+  describe 'POST /user/personal_access_tokens' do
     using RSpec::Parameterized::TableSyntax
 
     let(:name) { 'new pat' }
@@ -5114,7 +5113,7 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
     end
   end
 
-  describe 'POST /users/:user_id/impersonation_tokens', :with_current_organization do
+  describe 'POST /users/:user_id/impersonation_tokens' do
     let(:name) { 'my new pat' }
     let(:expires_at) { '2016-12-28' }
     let(:scopes) { %w[api read_user] }

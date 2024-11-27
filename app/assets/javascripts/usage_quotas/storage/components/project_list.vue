@@ -2,9 +2,9 @@
 import { GlTable, GlLink, GlSprintf, GlIcon } from '@gitlab/ui';
 import { __ } from '~/locale';
 import ProjectAvatar from '~/vue_shared/components/project_avatar.vue';
+import { containerRegistryPopover } from '~/usage_quotas/storage/constants';
 import NumberToHumanSize from '~/vue_shared/components/number_to_human_size/number_to_human_size.vue';
 import HelpPageLink from '~/vue_shared/components/help_page_link/help_page_link.vue';
-import { helpPagePath } from '~/helpers/help_page_helper';
 import StorageTypeHelpLink from './storage_type_help_link.vue';
 import StorageTypeWarning from './storage_type_warning.vue';
 
@@ -58,13 +58,15 @@ export default {
       {
         key: 'containerRegistry',
         label: __('Containers'),
-        thClass: '!gl-border-l',
-        tdClass: '!gl-border-l',
+        thClass: 'gl-border-l!',
+        tdClass: 'gl-border-l!',
       },
     ].map((f) => ({
       ...f,
-      thClass: `${f.thClass ?? ''} !gl-px-3`,
-      tdClass: `${f.tdClass ?? ''} !gl-px-3`,
+      // eslint-disable-next-line @gitlab/require-i18n-strings
+      thClass: `${f.thClass ?? ''} gl-px-3!`,
+      // eslint-disable-next-line @gitlab/require-i18n-strings
+      tdClass: `${f.tdClass ?? ''} gl-px-3!`,
     }));
   },
   methods: {
@@ -94,10 +96,7 @@ export default {
       return project.statistics.storageSize !== project.statistics.costFactoredStorageSize;
     },
   },
-  containerRegistryDocsLink: helpPagePath(
-    'user/packages/container_registry/reduce_container_registry_storage.html',
-    { anchor: 'view-container-registry-usage' },
-  ),
+  containerRegistryPopover,
 };
 </script>
 
@@ -124,12 +123,8 @@ export default {
           :storage-type="field.key"
           :help-links="helpLinks"
         /><storage-type-warning v-if="field.key == 'containerRegistry'">
-          {{
-            s__(
-              'UsageQuotas|Container Registry storage statistics are not used to calculate the total project storage. Total project storage is calculated after namespace container deduplication, where the total of all unique containers is added to the namespace storage total.',
-            )
-          }}
-          <gl-link :href="$options.containerRegistryDocsLink" target="_blank">
+          {{ $options.containerRegistryPopover.content }}
+          <gl-link :href="$options.containerRegistryPopover.docsLink" target="_blank">
             {{ __('Learn more.') }}
           </gl-link>
         </storage-type-warning>
@@ -143,12 +138,12 @@ export default {
         :project-avatar-url="project.avatarUrl"
         :size="16"
         :alt="project.name"
-        class="gl-mr-2 gl-inline-block !gl-text-center"
+        class="gl-display-inline-block gl-mr-2 gl-text-center!"
       />
 
       <gl-link
         :href="getUsageQuotasUrl(project.webUrl)"
-        class="js-project-link !gl-text-gray-900 gl-break-anywhere"
+        class="gl-text-gray-900! js-project-link gl-break-anywhere"
         data-testid="project-link"
       >
         {{ getProjectRelativePath(project.nameWithNamespace) }}
@@ -159,16 +154,13 @@ export default {
       <template v-if="isCostFactored(project)">
         <number-to-human-size :value="project.statistics.costFactoredStorageSize" />
 
-        <div class="gl-mt-2 gl-text-sm gl-text-subtle">
+        <div class="gl-text-gray-600 gl-mt-2 gl-font-sm">
           <gl-sprintf :message="s__('UsageQuotas|(of %{totalStorageSize})')">
             <template #totalStorageSize>
               <number-to-human-size :value="project.statistics.storageSize" />
             </template>
           </gl-sprintf>
-          <help-page-link
-            href="user/storage_usage_quotas#view-project-fork-storage-usage"
-            target="_blank"
-          >
+          <help-page-link href="user/usage_quotas#view-project-fork-storage-usage" target="_blank">
             <gl-icon name="question-o" :size="12" />
           </help-page-link>
         </div>
@@ -181,7 +173,7 @@ export default {
     <template #cell(repository)="{ item: project }">
       <number-to-human-size
         :value="project.statistics.repositorySize"
-        data-testid="project-repository-size-content"
+        data-testid="project-repository-size"
       />
     </template>
 
@@ -198,23 +190,20 @@ export default {
     </template>
 
     <template #cell(wiki)="{ item: project }">
-      <number-to-human-size
-        :value="project.statistics.wikiSize"
-        data-testid="project-wiki-size-content"
-      />
+      <number-to-human-size :value="project.statistics.wikiSize" data-testid="project-wiki-size" />
     </template>
 
     <template #cell(snippets)="{ item: project }">
       <number-to-human-size
         :value="project.statistics.snippetsSize"
-        data-testid="project-snippets-size-content"
+        data-testid="project-snippets-size"
       />
     </template>
 
     <template #cell(containerRegistry)="{ item: project }">
       <number-to-human-size
         :value="project.statistics.containerRegistrySize"
-        data-testid="project-containers-registry-size-content"
+        data-testid="project-containers-registry-size"
       />
     </template>
   </gl-table>

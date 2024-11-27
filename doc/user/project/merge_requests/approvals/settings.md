@@ -169,12 +169,9 @@ after more changes are added to the merge request:
    clear the **Remove all approvals** checkbox.
 1. Select **Save changes**.
 
-GitLab uses [`git patch-id`](https://git-scm.com/docs/git-patch-id) to identify diffs
-in merge requests. This value is a reasonably stable and unique identifier, and it enables
-smarter decisions about resetting approvals inside a merge request. When you push new changes
-to a merge request, the `patch-id` is evaluated against the previous `patch-id` to determine
-if the approvals should be reset. This enables GitLab to make better reset decisions when
-you perform commands like `git rebase` or `git merge <target>` on a feature branch.
+Approvals aren't removed when a merge request is
+[rebased from the UI](../methods/index.md#rebasing-in-semi-linear-merge-methods)
+However, approvals are reset if the target branch changes.
 
 ## Remove approvals by Code Owners if their files changed
 
@@ -199,4 +196,3 @@ To do this:
 - [Instance-level merge request approval settings](../../../../administration/merge_requests_approvals.md)
 - [Compliance center](../../../compliance/compliance_center/index.md)
 - [Merge request approvals API](../../../../api/merge_request_approvals.md)
-- [Merge request approval settings API](../../../../api/merge_request_approval_settings.md)

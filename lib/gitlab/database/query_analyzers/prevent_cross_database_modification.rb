@@ -30,7 +30,7 @@ module Gitlab
 
           begin
             prev_ignored_tables = context[:ignored_tables]
-            context[:ignored_tables] = prev_ignored_tables + tables.map(&:to_s)
+            context[:ignored_tables] = prev_ignored_tables + tables
             yield
           ensure
             context[:ignored_tables] = prev_ignored_tables
@@ -60,9 +60,6 @@ module Gitlab
 
         # rubocop:disable Metrics/AbcSize
         def self.analyze(parsed)
-          # This analyzer requires the PgQuery parsed query to be present
-          return unless parsed.pg
-
           database = ::Gitlab::Database.db_config_name(parsed.connection)
           sql = parsed.sql
 
@@ -118,8 +115,8 @@ module Gitlab
 
           unless ::Gitlab::Database::GitlabSchema.cross_transactions_allowed?(schemas, all_tables)
             messages = []
-            messages << "Cross-database data modification of '#{schemas.to_a.join(', ')}' were detected within " \
-                        "a transaction modifying the '#{all_tables.to_a.join(', ')}' tables. "
+            messages << "Cross-database data modification of '#{schemas.to_a.join(", ")}' were detected within " \
+                        "a transaction modifying the '#{all_tables.to_a.join(", ")}' tables. "
             messages << "Please refer to https://docs.gitlab.com/ee/development/database/multiple_databases.html#removing-cross-database-transactions " \
                         "for details on how to resolve this exception."
             messages += cleaned_queries

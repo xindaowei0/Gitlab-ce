@@ -131,11 +131,19 @@ Use [`$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH`](../../ci/variables/predefined_va
 instead of a hardcoded `main` branch, and never use `master`:
 
 ```yaml
-job:
+job1:
   rules:
     if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   script:
-    echo "example job"
+    echo "example job 1"
+
+job2:
+  only:
+    variables:
+      - $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  script:
+    echo "example job 2"
+
 ```
 
 #### Use `rules` instead of `only` or `except`
@@ -241,7 +249,7 @@ separating words.
 .with_login:
   before_script:
     # SECRET_TOKEN should be provided via the project settings
-    - echo "$SECRET_TOKEN" | docker login -u my-user --password-stdin my-registry
+    - docker login -u my-user -p "$SECRET_TOKEN my-registry
 ```
 
 Lower-case naming can optionally be used for variables which are defined locally in

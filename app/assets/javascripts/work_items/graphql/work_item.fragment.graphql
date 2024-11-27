@@ -10,6 +10,7 @@ fragment WorkItem on WorkItem {
   description
   confidential
   createdAt
+  updatedAt
   closedAt
   webUrl
   reference(full: true)
@@ -34,7 +35,6 @@ fragment WorkItem on WorkItem {
     setWorkItemMetadata
     createNote
     adminWorkItemLink
-    markNoteAsInternal
   }
   widgets {
     ...WorkItemWidgets

@@ -3,7 +3,7 @@ import { GlLoadingIcon } from '@gitlab/ui';
 // eslint-disable-next-line no-restricted-imports
 import { mapActions, mapState, mapGetters } from 'vuex';
 import { getCookie, setCookie } from '~/lib/utils/common_utils';
-import LegacyValueStreamMetrics from '~/analytics/shared/components/legacy_value_stream_metrics.vue';
+import ValueStreamMetrics from '~/analytics/shared/components/value_stream_metrics.vue';
 import { VSA_METRICS_GROUPS } from '~/analytics/shared/constants';
 import { toYmd, generateValueStreamsDashboardLink } from '~/analytics/shared/utils';
 import PathNavigation from '~/analytics/cycle_analytics/components/path_navigation.vue';
@@ -11,7 +11,6 @@ import StageTable from '~/analytics/cycle_analytics/components/stage_table.vue';
 import ValueStreamFilters from '~/analytics/cycle_analytics/components/value_stream_filters.vue';
 import UrlSync from '~/vue_shared/components/url_sync.vue';
 import { __, s__ } from '~/locale';
-import PageHeading from '~/vue_shared/components/page_heading.vue';
 import { SUMMARY_METRICS_REQUEST, METRICS_REQUESTS } from '../constants';
 
 const OVERVIEW_DIALOG_COOKIE = 'cycle_analytics_help_dismissed';
@@ -19,12 +18,11 @@ const OVERVIEW_DIALOG_COOKIE = 'cycle_analytics_help_dismissed';
 export default {
   name: 'CycleAnalytics',
   components: {
-    PageHeading,
     GlLoadingIcon,
     PathNavigation,
     StageTable,
     ValueStreamFilters,
-    LegacyValueStreamMetrics,
+    ValueStreamMetrics,
     UrlSync,
   },
   props: {
@@ -166,7 +164,7 @@ export default {
 </script>
 <template>
   <div>
-    <page-heading :heading="$options.i18n.pageTitle" />
+    <h3>{{ $options.i18n.pageTitle }}</h3>
     <value-stream-filters
       :namespace-path="filterBarNamespacePath"
       :has-project-filter="false"
@@ -177,18 +175,18 @@ export default {
       @setDateRange="onSetDateRange"
       @setPredefinedDateRange="setPredefinedDateRange"
     />
-    <div class="gl-flex gl-flex-col md:gl-flex-row">
+    <div class="gl-display-flex gl-flex-direction-column gl-md-flex-direction-row">
       <path-navigation
         v-if="displayPathNavigation"
         data-testid="vsa-path-navigation"
-        class="gl-mt-4 gl-w-full"
+        class="gl-w-full gl-mt-4"
         :loading="isLoading || isLoadingStage"
         :stages="pathNavigationData"
         :selected-stage="selectedStage"
         @selected="onSelectStage"
       />
     </div>
-    <legacy-value-stream-metrics
+    <value-stream-metrics
       :request-path="namespace.fullPath"
       :request-params="filterParams"
       :requests="metricsRequests"

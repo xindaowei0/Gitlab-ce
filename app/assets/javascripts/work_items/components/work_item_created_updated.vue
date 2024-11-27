@@ -41,6 +41,9 @@ export default {
     createdAt() {
       return this.workItem?.createdAt || '';
     },
+    updatedAt() {
+      return this.workItem?.updatedAt || '';
+    },
     author() {
       return this.workItem?.author ?? {};
     },
@@ -62,12 +65,8 @@ export default {
     isWorkItemConfidential() {
       return this.workItem?.confidential;
     },
-    isLoading() {
-      return this.$apollo.queries.workItem.loading;
-    },
   },
   apollo: {
-    // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties
     workItem: {
       query: workItemByIidQuery,
       variables() {
@@ -89,10 +88,7 @@ export default {
 </script>
 
 <template>
-  <div v-if="isLoading">
-    <gl-loading-icon inline />
-  </div>
-  <div v-else class="gl-mb-3 gl-mt-3 gl-text-subtle">
+  <div class="gl-mb-3 gl-text-gray-700 gl-mt-3">
     <work-item-state-badge v-if="workItemState" :work-item-state="workItemState" />
     <gl-loading-icon v-if="updateInProgress" inline />
     <confidentiality-badge
@@ -108,7 +104,6 @@ export default {
       :work-item-icon-name="workItemIconName"
       :work-item-type="workItemType"
       show-text
-      icon-class="gl-fill-icon-subtle"
     />
     <span data-testid="work-item-created" class="gl-align-middle">
       <gl-sprintf v-if="author.name" :message="__('created %{timeAgo} by %{author}')">
@@ -117,7 +112,7 @@ export default {
         </template>
         <template #author>
           <gl-avatar-link
-            class="js-user-link gl-font-bold gl-text-default"
+            class="js-user-link gl-text-body gl-font-bold"
             :title="author.name"
             :data-user-id="authorId"
             :href="author.webUrl"
@@ -129,6 +124,18 @@ export default {
       <gl-sprintf v-else-if="createdAt" :message="__('created %{timeAgo}')">
         <template #timeAgo>
           <time-ago-tooltip :time="createdAt" />
+        </template>
+      </gl-sprintf>
+    </span>
+
+    <span
+      v-if="updatedAt"
+      class="gl-ml-5 gl-hidden sm:gl-inline-block gl-align-middle"
+      data-testid="work-item-updated"
+    >
+      <gl-sprintf :message="__('Updated %{timeAgo}')">
+        <template #timeAgo>
+          <time-ago-tooltip :time="updatedAt" />
         </template>
       </gl-sprintf>
     </span>

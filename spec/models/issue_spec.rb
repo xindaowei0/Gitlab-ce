@@ -27,6 +27,8 @@ RSpec.describe Issue, feature_category: :team_planning do
     it { is_expected.to have_many(:alert_management_alerts).validate(false) }
     it { is_expected.to have_many(:resource_milestone_events) }
     it { is_expected.to have_many(:resource_state_events) }
+    it { is_expected.to have_and_belong_to_many(:prometheus_alert_events) }
+    it { is_expected.to have_many(:prometheus_alerts) }
     it { is_expected.to have_many(:issue_email_participants) }
     it { is_expected.to have_one(:email) }
     it { is_expected.to have_many(:timelogs).autosave(true) }
@@ -35,18 +37,6 @@ RSpec.describe Issue, feature_category: :team_planning do
     it { is_expected.to have_many(:customer_relations_contacts) }
     it { is_expected.to have_many(:incident_management_timeline_events) }
     it { is_expected.to have_many(:assignment_events).class_name('ResourceEvents::IssueAssignmentEvent').inverse_of(:issue) }
-
-    describe '#assignees_by_name_and_id' do
-      it 'returns users ordered by name ASC, id DESC' do
-        user1 = create(:user, name: 'BBB')
-        user2 = create(:user, name: 'AAA')
-        user3 = create(:user, name: 'BBB')
-        users = [user1, user2, user3]
-        issue = create(:issue, project: reusable_project, assignees: users)
-
-        expect(issue.assignees_by_name_and_id).to match([user2, user3, user1])
-      end
-    end
 
     describe 'versions.most_recent' do
       it 'returns the most recent version' do
@@ -76,6 +66,10 @@ RSpec.describe Issue, feature_category: :team_planning do
       let(:scope_attrs) { { namespace: instance.project.project_namespace } }
       let(:usage) { :issues }
     end
+  end
+
+  describe 'validations' do
+    it { is_expected.to validate_inclusion_of(:confidential).in_array([true, false]) }
   end
 
   describe 'custom validations' do
@@ -242,8 +236,8 @@ RSpec.describe Issue, feature_category: :team_planning do
     end
 
     describe '#ensure_work_item_type' do
-      let_it_be(:issue_type) { create(:work_item_type, :issue) }
-      let_it_be(:incident_type) { create(:work_item_type, :incident) }
+      let_it_be(:issue_type) { create(:work_item_type, :issue, :default) }
+      let_it_be(:incident_type) { create(:work_item_type, :incident, :default) }
       let_it_be(:project) { create(:project) }
 
       context 'when a type was already set' do
@@ -410,30 +404,6 @@ RSpec.describe Issue, feature_category: :team_planning do
     end
   end
 
-  describe '.due_before' do
-    subject { described_class.due_before(Date.today) }
-
-    let!(:issue) { create(:issue, due_date: 1.day.ago) }
-    let!(:issue2) { create(:issue, due_date: 1.day.from_now) }
-
-    it 'returns issues which are over due' do
-      expect(subject).to contain_exactly(issue)
-      expect(subject).not_to include(issue2)
-    end
-  end
-
-  describe '.due_after' do
-    subject { described_class.due_after(Date.today) }
-
-    let!(:issue) { create(:issue, due_date: 1.day.ago) }
-    let!(:issue2) { create(:issue, due_date: 1.day.from_now) }
-
-    it 'returns issues which are due in the future' do
-      expect(subject).to contain_exactly(issue2)
-      expect(subject).not_to include(issue)
-    end
-  end
-
   describe '.simple_sorts' do
     it 'includes all keys' do
       expect(described_class.simple_sorts.keys).to include(
@@ -463,71 +433,35 @@ RSpec.describe Issue, feature_category: :team_planning do
         .to contain_exactly(issue)
     end
 
-    context 'when multiple issue_types are provided' do
-      it 'returns issues with the given issue types' do
-        expect(described_class.with_issue_type(%w[issue incident]))
-          .to contain_exactly(issue, incident)
-      end
+    it 'returns issues with the given issue types' do
+      expect(described_class.with_issue_type(%w[issue incident]))
+        .to contain_exactly(issue, incident)
+    end
 
-      it 'joins the work_item_types table for filtering with issues.correct_work_item_type_id column' do
+    context 'when multiple issue_types are provided' do
+      it 'joins the work_item_types table for filtering' do
         expect do
           described_class.with_issue_type([:issue, :incident]).to_a
         end.to make_queries_matching(
           %r{
-            INNER\sJOIN\s"work_item_types"\sON\s"work_item_types"\."correct_id"\s=\s"issues"\."correct_work_item_type_id"
+            INNER\sJOIN\s"work_item_types"\sON\s"work_item_types"\."id"\s=\s"issues"\."work_item_type_id"
             \sWHERE\s"work_item_types"\."base_type"\sIN\s\(0,\s1\)
           }x
         )
       end
-
-      context 'when issues_use_correct_work_item_type_id FF is disabled' do
-        before do
-          stub_feature_flags(issues_use_correct_work_item_type_id: false)
-        end
-
-        it 'joins the work_item_types table for filtering with issues.work_item_type_id column' do
-          expect do
-            described_class.with_issue_type([:issue, :incident]).to_a
-          end.to make_queries_matching(
-            %r{
-              INNER\sJOIN\s"work_item_types"\sON\s"work_item_types"\."id"\s=\s"issues"\."work_item_type_id"
-              \sWHERE\s"work_item_types"\."base_type"\sIN\s\(0,\s1\)
-            }x
-          )
-        end
-      end
     end
 
     context 'when a single issue_type is provided' do
-      it 'uses an optimized query for a single work item type using issues.correct_work_item_type_id column' do
+      it 'uses an optimized query for a single work item type' do
         expect do
           described_class.with_issue_type([:incident]).to_a
         end.to make_queries_matching(
           %r{
-            WHERE\s\("issues"\."correct_work_item_type_id"\s=
-            \s\(SELECT\s"work_item_types"\."correct_id"\sFROM\s"work_item_types"
-            \sWHERE\s"work_item_types"\."base_type"\s=\s1
+            WHERE\s\("issues"\."work_item_type_id"\s=
+            \s\(SELECT\s"work_item_types"\."id"\sFROM\s"work_item_types"\sWHERE\s"work_item_types"\."base_type"\s=\s1
             \sLIMIT\s1\)\)
           }x
         )
-      end
-
-      context 'when issues_use_correct_work_item_type_id FF is disabled' do
-        before do
-          stub_feature_flags(issues_use_correct_work_item_type_id: false)
-        end
-
-        it 'uses an optimized query for a single work item type using issues.work_item_type_id column' do
-          expect do
-            described_class.with_issue_type([:incident]).to_a
-          end.to make_queries_matching(
-            %r{
-              WHERE\s\("issues"\."work_item_type_id"\s=
-              \s\(SELECT\s"work_item_types"\."id"\sFROM\s"work_item_types"\sWHERE\s"work_item_types"\."base_type"\s=\s1
-              \sLIMIT\s1\)\)
-            }x
-          )
-        end
       end
     end
 
@@ -553,32 +487,15 @@ RSpec.describe Issue, feature_category: :team_planning do
         .to contain_exactly(task)
     end
 
-    it 'uses the work_item_types table and issues.correct_work_item_type_id for filtering' do
+    it 'uses the work_item_types table for filtering' do
       expect do
         described_class.without_issue_type(:issue).to_a
       end.to make_queries_matching(
         %r{
-          INNER\sJOIN\s"work_item_types"\sON\s"work_item_types"\."correct_id"\s=\s"issues"\."correct_work_item_type_id"
+          INNER\sJOIN\s"work_item_types"\sON\s"work_item_types"\."id"\s=\s"issues"\."work_item_type_id"
           \sWHERE\s"work_item_types"\."base_type"\s!=\s0
         }x
       )
-    end
-
-    context 'when issues_use_correct_work_item_type_id FF is disabled' do
-      before do
-        stub_feature_flags(issues_use_correct_work_item_type_id: false)
-      end
-
-      it 'uses the work_item_types table and issues.work_item_type_id for filtering' do
-        expect do
-          described_class.without_issue_type(:issue).to_a
-        end.to make_queries_matching(
-          %r{
-            INNER\sJOIN\s"work_item_types"\sON\s"work_item_types"\."id"\s=\s"issues"\."work_item_type_id"
-            \sWHERE\s"work_item_types"\."base_type"\s!=\s0
-          }x
-        )
-      end
     end
   end
 
@@ -876,7 +793,7 @@ RSpec.describe Issue, feature_category: :team_planning do
       ref(:group_issue) | true  | ref(:user_namespace)                        | ref(:group_issue_full_reference)
       ref(:group_issue) | false | ref(:group)                                 | lazy { "##{issue.iid}" }
       ref(:group_issue) | true  | ref(:group)                                 | ref(:group_issue_full_reference)
-      ref(:group_issue) | false | ref(:parent)                                | ref(:group_issue_full_reference)
+      ref(:group_issue) | false | ref(:parent)                                | lazy { "#{group.path}##{issue.iid}" }
       ref(:group_issue) | true  | ref(:parent)                                | ref(:group_issue_full_reference)
       ref(:group_issue) | false | ref(:project)                               | lazy { "#{group.path}##{issue.iid}" }
       ref(:group_issue) | true  | ref(:project)                               | ref(:group_issue_full_reference)
@@ -2125,25 +2042,6 @@ RSpec.describe Issue, feature_category: :team_planning do
     end
   end
 
-  describe '#time_estimate' do
-    let_it_be(:project) { create(:project) }
-    let_it_be(:issue) { create(:issue, project: project) }
-
-    context 'when time estimate on the issue record is NULL' do
-      before do
-        issue.update_column(:time_estimate, nil)
-      end
-
-      it 'sets time estimate to zeor on save' do
-        expect(issue.read_attribute(:time_estimate)).to be_nil
-
-        issue.save!
-
-        expect(issue.reload.read_attribute(:time_estimate)).to eq(0)
-      end
-    end
-  end
-
   describe '#supports_move_and_clone?' do
     let_it_be(:project) { create(:project) }
     let_it_be_with_refind(:issue) { create(:incident, project: project) }
@@ -2432,7 +2330,7 @@ RSpec.describe Issue, feature_category: :team_planning do
   end
 
   describe '#has_widget?' do
-    let_it_be(:work_item_type) { create(:work_item_type, :non_default) }
+    let_it_be(:work_item_type) { create(:work_item_type).tap { |wit| wit.widget_definitions.delete_all } }
     let_it_be_with_reload(:issue) { create(:issue, project: reusable_project, work_item_type: work_item_type) }
 
     # Setting a fixed widget here so we don't get a licensed widget from the list as that could break the specs.
@@ -2551,88 +2449,6 @@ RSpec.describe Issue, feature_category: :team_planning do
       let_it_be(:group_work_item) { create(:work_item, :group_level, namespace: group) }
       let_it_be(:project_work_item) { create(:work_item, :task, project: reusable_project) }
       let(:field) { :description }
-    end
-  end
-
-  describe '#work_item_type' do
-    let_it_be_with_reload(:issue) { create(:issue, project: reusable_project) }
-
-    it 'uses the correct_work_item_type_id column to fetch the associated type' do
-      expect do
-        issue.work_item_type
-      end.to make_queries_matching(/FROM "work_item_types" WHERE "work_item_types"\."correct_id" =/)
-    end
-
-    context 'when the issues_use_correct_work_item_type_id feature flag is disabled' do
-      before do
-        stub_feature_flags(issues_use_correct_work_item_type_id: false)
-      end
-
-      it 'uses the work_item_type_id column to fetch the associated type' do
-        expect do
-          issue.work_item_type
-        end.to make_queries_matching(/FROM "work_item_types" WHERE "work_item_types"\."id" =/)
-      end
-    end
-  end
-
-  describe '#work_item_type_id=', :aggregate_failures do
-    it 'also sets correct_work_item_type_id' do
-      issue = build(:issue, project: reusable_project, work_item_type: nil)
-      work_item_type = create(:work_item_type, :non_default)
-
-      expect(issue.work_item_type_id).to be_nil
-      expect(issue.correct_work_item_type_id).to be_nil
-
-      issue.work_item_type_id = work_item_type.id
-
-      expect(issue.work_item_type_id).to eq(work_item_type.id)
-      expect(issue.correct_work_item_type_id).to eq(work_item_type.correct_id)
-    end
-
-    context 'when work_item_type_id does not exist in the DB' do
-      it 'validates work item type presence correctly' do
-        issue = build(:issue, project: reusable_project, work_item_type: nil)
-
-        expect(issue.work_item_type_id).to be_nil
-        expect(issue.correct_work_item_type_id).to be_nil
-
-        issue.work_item_type_id = non_existing_record_id
-
-        expect(issue).to be_invalid
-        expect(issue.errors.full_messages).to contain_exactly("Work item type can't be blank")
-      end
-    end
-
-    context 'when work_item_type_id is nil' do
-      it 'validates work item type presence correctly' do
-        issue = build(:issue, project: reusable_project)
-
-        expect(issue.work_item_type_id).to be_present
-        expect(issue.correct_work_item_type_id).to be_present
-
-        issue.work_item_type = nil
-        issue.work_item_type_id = nil
-
-        # A before_validation callback will set the default type if it's nil. Just testing that setting a nil
-        # work_item_type_id doesn't break anything
-        expect(issue).to be_valid
-      end
-    end
-  end
-
-  describe '#work_item_type=' do
-    it 'also sets correct_work_item_type', :aggregate_failures do
-      issue = build(:issue, project: reusable_project, work_item_type: nil)
-      work_item_type = create(:work_item_type, :non_default)
-
-      expect(issue.work_item_type).to be_nil
-      expect(issue.correct_work_item_type).to be_nil
-
-      issue.work_item_type = work_item_type
-
-      expect(issue.work_item_type).to eq(work_item_type)
-      expect(issue.correct_work_item_type).to eq(work_item_type)
     end
   end
 end

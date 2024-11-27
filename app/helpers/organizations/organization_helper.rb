@@ -10,7 +10,7 @@ module Organizations
 
     def organization_show_app_data(organization)
       {
-        organization: organization.slice(:id, :name, :description_html, :visibility)
+        organization: organization.slice(:id, :name, :description_html)
           .merge({ avatar_url: organization.avatar_url(size: 128) }),
         groups_and_projects_organization_path: groups_and_projects_organization_path(organization),
         users_organization_path: users_organization_path(organization),
@@ -24,7 +24,7 @@ module Organizations
 
     def organization_settings_general_app_data(organization)
       {
-        organization: organization.slice(:id, :name, :path, :description, :visibility_level)
+        organization: organization.slice(:id, :name, :path, :description)
           .merge({ avatar: organization.avatar_url(size: 192) })
       }.merge(shared_new_settings_general_app_data).to_json
     end
@@ -146,27 +146,27 @@ module Organizations
     def organization_activity_event_types
       [
         {
-          title: _('Comment'),
+          title: _('Comments'),
           value: EventFilter::COMMENTS
         },
         {
-          title: _('Design'),
+          title: _('Designs'),
           value: EventFilter::DESIGNS
         },
         {
-          title: _('Issue'),
+          title: _('Issue events'),
           value: EventFilter::ISSUE
         },
         {
-          title: _('Merge'),
+          title: _('Merge events'),
           value: EventFilter::MERGED
         },
         {
-          title: _('Repository'),
+          title: _('Push events'),
           value: EventFilter::PUSH
         },
         {
-          title: _('Membership'),
+          title: _('Team'),
           value: EventFilter::TEAM
         },
         {

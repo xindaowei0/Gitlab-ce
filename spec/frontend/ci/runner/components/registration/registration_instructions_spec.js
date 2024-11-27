@@ -2,6 +2,7 @@ import Vue from 'vue';
 import VueApollo from 'vue-apollo';
 import { GlSprintf, GlSkeletonLoader } from '@gitlab/ui';
 
+import { s__ } from '~/locale';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
@@ -15,7 +16,6 @@ import RegistrationInstructions from '~/ci/runner/components/registration/regist
 import runnerForRegistrationQuery from '~/ci/runner/graphql/register/runner_for_registration.query.graphql';
 import CliCommand from '~/ci/runner/components/registration/cli_command.vue';
 import GoogleCloudRegistrationInstructions from '~/ci/runner/components/registration/google_cloud_registration_instructions.vue';
-import GkeRegistrationInstructions from '~/ci/runner/components/registration/gke_registration_instructions.vue';
 import {
   DEFAULT_PLATFORM,
   EXECUTORS_HELP_URL,
@@ -25,7 +25,6 @@ import {
   RUNNER_REGISTRATION_POLLING_INTERVAL_MS,
   WINDOWS_PLATFORM,
   GOOGLE_CLOUD_PLATFORM,
-  GOOGLE_KUBERNETES_ENGINE,
 } from '~/ci/runner/constants';
 import { runnerForRegistration, mockAuthenticationToken } from '../../mock_data';
 
@@ -132,7 +131,7 @@ describe('RegistrationInstructions', () => {
     it('when runner is loading, shows default heading', () => {
       createComponent();
 
-      expect(findHeading().text()).toBe('Register runner');
+      expect(findHeading().text()).toBe(s__('Runners|Register runner'));
     });
   });
 
@@ -142,7 +141,7 @@ describe('RegistrationInstructions', () => {
 
       expect(findPlatformsDrawer().props('open')).toBe(false);
 
-      await wrapper.findByTestId('how-to-install-btn').vm.$emit('click');
+      await findByText('How do I install GitLab Runner?').vm.$emit('click');
       expect(findPlatformsDrawer().props('open')).toBe(true);
 
       await findPlatformsDrawer().vm.$emit('close');
@@ -391,58 +390,6 @@ describe('RegistrationInstructions', () => {
       await waitForPromises();
 
       expect(findGoogleCloudRegistrationInstructions().exists()).toBe(false);
-    });
-  });
-
-  describe('when using GKE registration method', () => {
-    const findGkeRegistrationInstructions = () =>
-      wrapper.findComponent(GkeRegistrationInstructions);
-
-    it('passes a group path to the google instructions', async () => {
-      createComponent({
-        props: {
-          platform: GOOGLE_KUBERNETES_ENGINE,
-          groupPath: 'mock/group/path',
-        },
-      });
-
-      await waitForPromises();
-
-      expect(findGkeRegistrationInstructions().props()).toEqual({
-        token: mockAuthenticationToken,
-        groupPath: 'mock/group/path',
-        projectPath: null,
-      });
-    });
-
-    it('passes a project path to the google instructions', async () => {
-      createComponent({
-        props: {
-          platform: GOOGLE_KUBERNETES_ENGINE,
-          projectPath: 'mock/project/path',
-        },
-      });
-
-      await waitForPromises();
-
-      expect(findGkeRegistrationInstructions().props()).toEqual({
-        token: mockAuthenticationToken,
-        projectPath: 'mock/project/path',
-        groupPath: null,
-      });
-    });
-
-    it('does not show google instructions when on another platform', async () => {
-      createComponent({
-        props: {
-          platform: WINDOWS_PLATFORM,
-          projectPath: 'mock/project/path',
-        },
-      });
-
-      await waitForPromises();
-
-      expect(findGkeRegistrationInstructions().exists()).toBe(false);
     });
   });
 });

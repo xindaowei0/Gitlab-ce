@@ -24,9 +24,7 @@ class TodosFinder
 
   NONE = '0'
 
-  TODO_TYPES = Set.new(
-    %w[Commit Issue WorkItem MergeRequest DesignManagement::Design AlertManagement::Alert Namespace Project Key]
-  ).freeze
+  TODO_TYPES = Set.new(%w[Issue WorkItem MergeRequest DesignManagement::Design AlertManagement::Alert Namespace Project]).freeze
 
   attr_accessor :current_user, :params
 
@@ -46,7 +44,6 @@ class TodosFinder
     raise ArgumentError, invalid_type_message unless valid_types?
 
     items = current_user.todos
-    items = without_hidden(items)
     items = by_action_id(items)
     items = by_action(items)
     items = by_author(items)
@@ -136,24 +133,12 @@ class TodosFinder
   end
 
   def invalid_type_message
-    _("Unsupported todo type passed. Supported todo types are: %{todo_types}") % {
-      todo_types: self.class.todo_types.to_a.join(', ')
-    }
+    _("Unsupported todo type passed. Supported todo types are: %{todo_types}") % { todo_types: self.class.todo_types.to_a.join(', ') }
   end
 
   def sort(items)
     if params[:sort]
-      # For users with a lot of todos, sorting by created_at can be unusably slow.
-      # Given that todos have sequential ids, we can simply sort by them instead
-      sort_by = case params[:sort]
-                when :created_desc
-                  :id_desc
-                when :created_asc
-                  :id_asc
-                else
-                  params[:sort]
-                end
-      items.sort_by_attribute(sort_by)
+      items.sort_by_attribute(params[:sort])
     else
       items.order_id_desc
     end
@@ -208,10 +193,9 @@ class TodosFinder
   end
 
   def by_state(items)
-    return items.pending if filter_pending_only?
-    return items.done if filter_done_only?
+    return items.pending if params[:state].blank?
 
-    items
+    items.with_states(params[:state])
   end
 
   def by_target_id(items)
@@ -226,21 +210,6 @@ class TodosFinder
     else
       items
     end
-  end
-
-  def without_hidden(items)
-    return items.pending_without_hidden if filter_pending_only?
-    return items if filter_done_only?
-
-    items.all_without_hidden
-  end
-
-  def filter_pending_only?
-    params[:state].blank? || Array.wrap(params[:state]).map(&:to_sym) == [:pending]
-  end
-
-  def filter_done_only?
-    Array.wrap(params[:state]).map(&:to_sym) == [:done]
   end
 end
 

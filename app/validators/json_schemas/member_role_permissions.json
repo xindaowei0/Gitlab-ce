@@ -19,9 +19,6 @@
     "admin_merge_request": {
       "type": "boolean"
     },
-    "admin_protected_branch": {
-      "type": "boolean"
-    },
     "admin_push_rules": {
       "type": "boolean"
     },
@@ -55,9 +52,6 @@
     "manage_security_policy_link": {
       "type": "boolean"
     },
-    "read_admin_dashboard": {
-      "type": "boolean"
-    },
     "read_code": {
       "type": "boolean"
     },
@@ -67,9 +61,6 @@
     "read_dependency": {
       "type": "boolean"
     },
-    "read_runners": {
-      "type": "boolean"
-    },
     "read_vulnerability": {
       "type": "boolean"
     },
@@ -77,6 +68,9 @@
       "type": "boolean"
     },
     "remove_project": {
+      "type": "boolean"
+    },
+    "read_runners": {
       "type": "boolean"
     }
   }

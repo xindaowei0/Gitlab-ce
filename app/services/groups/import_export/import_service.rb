@@ -53,20 +53,19 @@ module Groups
       private
 
       def user_role
-        # rubocop:disable Style/MultilineTernaryOperator
+        # rubocop:disable CodeReuse/ActiveRecord, Style/MultilineTernaryOperator
         access_level = group.parent ?
           current_user&.group_members&.find_by(source_id: group.parent&.id)&.access_level :
           Gitlab::Access::OWNER
         Gitlab::Access.human_access(access_level)
-        # rubocop:enable Style/MultilineTernaryOperator
+        # rubocop:enable CodeReuse/ActiveRecord, Style/MultilineTernaryOperator
       end
 
       def import_file
         @import_file ||= Gitlab::ImportExport::FileImporter.import(
           importable: group,
           archive_file: nil,
-          shared: shared,
-          user: current_user
+          shared: shared
         )
       end
 
@@ -84,7 +83,7 @@ module Groups
       end
 
       def remove_import_file
-        upload = group.import_export_upload_by_user(current_user)
+        upload = group.import_export_upload
 
         return unless upload&.import_file&.file
 

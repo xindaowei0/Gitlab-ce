@@ -7,10 +7,6 @@ class Projects::MergeRequests::ApplicationController < Projects::ApplicationCont
 
   feature_category :code_review_workflow
 
-  before_action do
-    push_force_frontend_feature_flag(:glql_integration, project&.glql_integration_feature_flag_enabled?)
-  end
-
   private
 
   # Normally the methods with `check_(\w+)_available!` pattern are
@@ -65,7 +61,6 @@ class Projects::MergeRequests::ApplicationController < Projects::ApplicationCont
       :title,
       :discussion_locked,
       :issue_iid,
-      :merge_after,
       { label_ids: [],
         assignee_ids: [],
         reviewer_ids: [],
@@ -85,18 +80,6 @@ class Projects::MergeRequests::ApplicationController < Projects::ApplicationCont
 
     @merge_request.close
   end
-
-  # rubocop: disable CodeReuse/ActiveRecord
-  def commit
-    commit_id = params[:commit_id].presence
-    return unless commit_id
-
-    return unless @merge_request.all_commits.exists?(sha: commit_id) ||
-      @merge_request.recent_context_commits.map(&:id).include?(commit_id)
-
-    @commit ||= @project.commit(commit_id)
-  end
-  # rubocop: enable CodeReuse/ActiveRecord
 end
 
 Projects::MergeRequests::ApplicationController.prepend_mod_with('Projects::MergeRequests::ApplicationController')

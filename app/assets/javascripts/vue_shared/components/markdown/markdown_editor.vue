@@ -3,6 +3,7 @@ import { GlAlert } from '@gitlab/ui';
 import Autosize from 'autosize';
 import { __ } from '~/locale';
 import axios from '~/lib/utils/axios_utils';
+import LocalStorageSync from '~/vue_shared/components/local_storage_sync.vue';
 import { updateDraft, clearDraft, getDraft } from '~/lib/utils/autosave';
 import { setUrlParams, joinPaths } from '~/lib/utils/url_utility';
 import {
@@ -33,6 +34,7 @@ async function waitFor(getEl, interval = 10, timeout = 2000) {
 export default {
   components: {
     GlAlert,
+    LocalStorageSync,
     MarkdownField,
     ContentEditor: () =>
       import(
@@ -125,9 +127,7 @@ export default {
   },
   data() {
     const editingMode =
-      window.gon?.text_editor === 'rich_text_editor'
-        ? EDITING_MODE_CONTENT_EDITOR
-        : EDITING_MODE_MARKDOWN_FIELD;
+      localStorage.getItem(this.$options.EDITING_MODE_KEY) || EDITING_MODE_MARKDOWN_FIELD;
     return {
       alert: null,
       markdown: this.value || (this.autosaveKey ? getDraft(this.autosaveKey) : '') || '',
@@ -150,7 +150,12 @@ export default {
     },
   },
   watch: {
-    value: 'updateValue',
+    value(val) {
+      this.markdown = val;
+
+      this.saveDraft();
+      this.autosizeTextarea();
+    },
   },
   mounted() {
     this.autofocusTextarea();
@@ -173,24 +178,11 @@ export default {
       return this.markdown;
     },
     setValue(value) {
-      this.$emit('input', value);
-      this.updateValue(value);
-    },
-    updateValue(value) {
       this.markdown = value;
+      this.$emit('input', value);
+
       this.saveDraft();
       this.autosizeTextarea();
-    },
-    append(value) {
-      if (!value) {
-        this.focus();
-        return;
-      }
-      const newValue = [this.markdown.trim(), value].filter(Boolean).join('\n\n');
-      this.updateValue(`${newValue}\n\n`);
-      this.$nextTick(() => {
-        this.focus();
-      });
     },
     setTemplate(template, force = false) {
       if (!this.markdown || force) {
@@ -242,6 +234,16 @@ export default {
       this.editingMode = editingMode;
       this.notifyEditingModeChange(editingMode);
     },
+    onEditingModeRestored(editingMode) {
+      if (editingMode === EDITING_MODE_CONTENT_EDITOR && !this.enableContentEditor) {
+        this.editingMode = EDITING_MODE_MARKDOWN_FIELD;
+        return;
+      }
+
+      this.editingMode = editingMode;
+      this.$emit(editingMode);
+      this.notifyEditingModeChange(editingMode);
+    },
     async notifyEditingModeChange(editingMode) {
       this.$emit(editingMode);
 
@@ -256,13 +258,6 @@ export default {
       if (this.autofocus && this.editingMode === EDITING_MODE_MARKDOWN_FIELD) {
         this.$refs.textarea.focus();
         this.setEditorAsAutofocused();
-      }
-    },
-    focus() {
-      if (this.editingMode === EDITING_MODE_MARKDOWN_FIELD) {
-        this.$refs.textarea.focus();
-      } else {
-        this.$refs.contentEditor.focus();
       }
     },
     setEditorAsAutofocused() {
@@ -310,7 +305,13 @@ export default {
 };
 </script>
 <template>
-  <div class="md-area-wrapper gl-rounded-lg !gl-px-0">
+  <div class="!gl-px-0">
+    <local-storage-sync
+      :value="editingMode"
+      as-string
+      :storage-key="$options.EDITING_MODE_KEY"
+      @input="onEditingModeRestored"
+    />
     <gl-alert
       v-if="alert"
       class="gl-mb-4"
@@ -347,8 +348,6 @@ export default {
       @enableContentEditor="onEditingModeChange('contentEditor')"
       @handleSuggestDismissed="() => $emit('handleSuggestDismissed')"
     >
-      <template #header-buttons><slot name="header-buttons"></slot></template>
-      <template #toolbar><slot name="toolbar"></slot></template>
       <template #textarea>
         <textarea
           v-bind="formFieldProps"
@@ -380,16 +379,17 @@ export default {
         :editable="!disabled"
         :disable-attachments="disableAttachments"
         :code-suggestions-config="codeSuggestionsConfig"
-        :data-testid="formFieldProps['data-testid'] || 'markdown-editor-form-field'"
         @initialized="setEditorAsAutofocused"
         @change="updateMarkdownFromContentEditor"
         @keydown="onKeydown"
         @enableMarkdownEditor="onEditingModeChange('markdownField')"
-      >
-        <template #header-buttons><slot name="header-buttons"></slot></template>
-        <template #toolbar><slot name="toolbar"></slot></template>
-      </content-editor>
-      <input v-bind="formFieldProps" :value="markdown" type="hidden" />
+      />
+      <input
+        v-bind="formFieldProps"
+        :value="markdown"
+        data-testid="markdown-editor-form-field"
+        type="hidden"
+      />
     </div>
   </div>
 </template>

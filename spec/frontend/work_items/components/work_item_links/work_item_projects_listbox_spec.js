@@ -6,6 +6,7 @@ import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import WorkItemProjectsListbox from '~/work_items/components/work_item_links/work_item_projects_listbox.vue';
 import namespaceProjectsForLinksWidgetQuery from '~/work_items/graphql/namespace_projects_for_links_widget.query.graphql';
+import { SEARCH_DEBOUNCE } from '~/work_items/constants';
 import { namespaceProjectsList, mockFrequentlyUsedProjects } from '../../mock_data';
 
 Vue.use(VueApollo);
@@ -39,13 +40,8 @@ describe('WorkItemProjectsListbox', () => {
   const findRecentDropdownItems = () => findDropdown().find('ul').findAll('[role=option]');
   const findRecentDropdownItemAt = (index) => findRecentDropdownItems().at(index);
   const findAllDropdownItemsFor = (fullPath) => wrapper.findAllByTestId(`listbox-item-${fullPath}`);
-  const findDropdownToggle = () => wrapper.findByTestId('base-dropdown-toggle');
 
-  const createComponent = async (
-    isGroup = true,
-    fullPath = 'group-a',
-    selectedProjectFullPath = null,
-  ) => {
+  const createComponent = async (isGroup = true, fullPath = 'group-a') => {
     wrapper = mountExtended(WorkItemProjectsListbox, {
       apolloProvider: createMockApollo([
         [namespaceProjectsForLinksWidgetQuery, namespaceProjectsFormLinksWidgetResolver],
@@ -53,10 +49,10 @@ describe('WorkItemProjectsListbox', () => {
       propsData: {
         fullPath,
         isGroup,
-        selectedProjectFullPath,
       },
     });
 
+    jest.advanceTimersByTime(SEARCH_DEBOUNCE);
     await waitForPromises();
   };
 
@@ -90,7 +86,7 @@ describe('WorkItemProjectsListbox', () => {
 
       const emitted = wrapper.emitted('selectProject');
 
-      expect(emitted[0][0]).toBe(namespaceProjectsData[0].fullPath);
+      expect(emitted[1][0]).toEqual(namespaceProjectsData[0]);
     });
 
     it('renders recent projects if present', async () => {
@@ -121,7 +117,7 @@ describe('WorkItemProjectsListbox', () => {
 
       const emitted = wrapper.emitted('selectProject');
 
-      expect(emitted[0][0]).toBe(namespaceProjectsData[1].fullPath);
+      expect(emitted[1][0]).toEqual(namespaceProjectsData[1]);
     });
 
     it('supports filtering recent projects via search input', async () => {
@@ -137,7 +133,7 @@ describe('WorkItemProjectsListbox', () => {
 
       findDropdown().vm.$emit('search', 'project a');
 
-      await waitForPromises();
+      await nextTick();
 
       content = findRecentDropdownItems();
 
@@ -148,7 +144,7 @@ describe('WorkItemProjectsListbox', () => {
 
   describe('project level work items', () => {
     beforeEach(async () => {
-      await createComponent(false, 'group-a/example-project-a', 'group-a/example-project-a');
+      await createComponent(false, 'group-a/example-project-a');
       gon.current_username = 'root';
     });
 
@@ -166,7 +162,9 @@ describe('WorkItemProjectsListbox', () => {
     it('auto-selects the current project', async () => {
       await nextTick();
 
-      expect(findDropdownToggle().text()).toContain(namespaceProjectsData[0].nameWithNamespace);
+      const emitted = wrapper.emitted('selectProject');
+
+      expect(emitted[0][0]).toEqual(namespaceProjectsData[0]);
     });
 
     it('supports selecting a project', async () => {
@@ -182,7 +180,7 @@ describe('WorkItemProjectsListbox', () => {
 
       const emitted = wrapper.emitted('selectProject');
 
-      expect(emitted[0][0]).toBe(namespaceProjectsData[1].fullPath);
+      expect(emitted[1][0]).toEqual(namespaceProjectsData[1]);
     });
 
     it('renders recent projects if present', async () => {
@@ -213,7 +211,7 @@ describe('WorkItemProjectsListbox', () => {
 
       const emitted = wrapper.emitted('selectProject');
 
-      expect(emitted[0][0]).toBe(namespaceProjectsData[1].fullPath);
+      expect(emitted[1][0]).toEqual(namespaceProjectsData[1]);
     });
 
     it('supports filtering recent projects via search input', async () => {
@@ -229,7 +227,7 @@ describe('WorkItemProjectsListbox', () => {
 
       findDropdown().vm.$emit('search', 'project a');
 
-      await waitForPromises();
+      await nextTick();
 
       content = findRecentDropdownItems();
 

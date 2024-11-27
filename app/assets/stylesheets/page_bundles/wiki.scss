@@ -28,8 +28,7 @@
 
   li > .wiki-list {
     min-height: 30px;
-    @apply gl-mx-2;
-    margin-bottom: 1px;
+    padding: 0 $gl-padding-8;
 
     &:hover,
     &.active {
@@ -38,15 +37,22 @@
 
     &:hover {
       a {
-        color: var(--gl-text-color-default);
+        color: var(--black, $black);
       }
     }
 
     &:hover, &:focus, &:focus-within {
       .wiki-list-create-child-button {
-        display: inline-flex;
+        display: block;
       }
     }
+  }
+
+  .wiki-list-expand-button,
+  .wiki-list-collapse-button {
+    color: $gray-400;
+    position: absolute;
+    right: $gl-spacing-scale-2;
   }
 
   ul.wiki-pages,
@@ -62,6 +68,10 @@
 }
 
 ul.wiki-pages-list.content-list {
+  a {
+    color: var(--blue-600, $blue-600);
+  }
+
   ul {
     list-style: none;
     margin-left: 0;
@@ -113,6 +123,17 @@ ul.wiki-pages-list.content-list {
 
   &.collapsed + ul {
     display: none;
+  }
+}
+
+.wiki-templates-list {
+  li {
+    padding-left: $gl-spacing-scale-4 !important;
+    padding-right: $gl-spacing-scale-4 !important;
+
+    li {
+      padding: 0 !important;
+    }
   }
 }
 

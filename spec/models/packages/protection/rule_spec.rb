@@ -12,13 +12,7 @@ RSpec.describe Packages::Protection::Rule, type: :model, feature_category: :pack
   end
 
   describe 'enums' do
-    it {
-      is_expected.to define_enum_for(:package_type).with_values(
-        conan: Packages::Package.package_types[:conan],
-        npm: Packages::Package.package_types[:npm],
-        pypi: Packages::Package.package_types[:pypi]
-      )
-    }
+    it { is_expected.to define_enum_for(:package_type).with_values(npm: Packages::Package.package_types[:npm]) }
 
     it {
       is_expected.to(
@@ -168,25 +162,6 @@ RSpec.describe Packages::Protection::Rule, type: :model, feature_category: :pack
       end
 
       it { is_expected.to contain_exactly(package_protection_rule_second_match, package_protection_rule) }
-    end
-  end
-
-  describe '.for_package_type' do
-    let_it_be(:npm_package_rule) { create(:package_protection_rule, package_type: :npm) }
-
-    subject { described_class.for_package_type(package_type) }
-
-    where(:package_type, :expected_package_protection_rules) do
-      :npm                   | lazy { [npm_package_rule] }
-      'npm'                  | lazy { [npm_package_rule] }
-
-      :maven                 | []
-      :invalid_package_type  | []
-      nil                    | []
-    end
-
-    with_them do
-      it { is_expected.to match_array expected_package_protection_rules }
     end
   end
 

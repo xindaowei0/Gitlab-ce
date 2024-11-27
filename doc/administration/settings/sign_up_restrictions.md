@@ -25,7 +25,7 @@ you do not expect public users to sign up for an account.
 
 To disable sign ups:
 
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin area**.
 1. Select **Settings > General**.
 1. Expand **Sign-up restrictions**.
 1. Clear the **Sign-up enabled** checkbox, then select **Save changes**.
@@ -45,7 +45,7 @@ administrator before they can start using their account. It is only applicable i
 
 To require administrator approval for new sign ups:
 
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin area**.
 1. Select **Settings > General**.
 1. Expand **Sign-up restrictions**.
 1. Select the **Require admin approval for new sign-ups** checkbox, then select **Save changes**.
@@ -69,14 +69,14 @@ their email address before they are allowed to sign in.
 
 To enforce confirmation of the email address used for new sign ups:
 
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin area**.
 1. Select **Settings > General**.
 1. Expand **Sign-up restrictions**.
 1. Under **Email confirmation settings**, select **Hard**.
 
 The following settings are available:
 
-- **Hard** - Send a confirmation email during sign up. New users must confirm their email address before they can sign in.
+- **Hard** - Send a confirmation email during sign up. New users must confirm their email address before they can log in.
 - **Soft** - Send a confirmation email during sign up. New users can sign in immediately, but must confirm their email in three days. After three days, the user is not able to sign in until they confirm their email.
 - **Off** - New users can sign up without confirming their email address.
 
@@ -111,7 +111,7 @@ Prerequisites:
 
 To set a user cap:
 
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin area**.
 1. Select **Settings > General**.
 1. Expand **Sign-up restrictions**.
 1. Enter a number in **User cap**.
@@ -130,7 +130,7 @@ Prerequisites:
 
 To remove the user cap:
 
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin area**.
 1. Select **Settings > General**.
 1. Expand **Sign-up restrictions**.
 1. Remove the number from **User cap**.
@@ -157,7 +157,7 @@ You can add additional complexity requirements. Changes to password complexity r
 
 Existing passwords are unaffected. To change password complexity requirements:
 
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin area**.
 1. Select **Settings > General**.
 1. Expand **Sign-up restrictions**.
 1. Under **Minimum password length (number of characters)**, select additional password complexity requirements. You can require numbers, uppercase letters, lowercase letters,
@@ -186,7 +186,7 @@ reduce the risk of malicious users creating spam accounts with disposable email 
 
 To create an email domain allowlist or denylist:
 
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin area**.
 1. Select **Settings > General**.
 1. Expand **Sign-up restrictions**.
 1. For the allowlist, you must enter the list manually. For the denylist, you can enter the list
@@ -197,58 +197,13 @@ To create an email domain allowlist or denylist:
 domains ending in `.io`. Domains must be separated by a whitespace,
 semicolon, comma, or a new line.
 
-   ![The domain denylist settings with the options to upload a file or enter the denylist manually.](img/domain_denylist_v14_1.png)
+   ![Domain Denylist](img/domain_denylist_v14_1.png)
 
 ## Set up LDAP user filter
 
 You can limit GitLab access to a subset of the LDAP users on your LDAP server.
 
 See the [documentation on setting up an LDAP user filter](../auth/ldap/index.md#set-up-ldap-user-filter) for more information.
-
-## Turn on administrator approval for role promotions
-
-DETAILS:
-**Tier:** Ultimate
-**Offering:** Self-managed, GitLab Dedicated
-**Status:** Beta
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/433166) in GitLab 16.9 [with a flag](../feature_flags.md) named `member_promotion_management`.
-> - Feature flag `member_promotion_management` [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/167757/) from `wip` to `beta` and enabled by default in GitLab 17.5.
-
-FLAG:
-The availability of this feature is controlled by a feature flag.
-
-To prevent existing users from being promoted into a billable role in a project or group,
-turn on administrator approval for role promotions. You can then approve or reject promotion requests
-that are [pending administrator approval](../moderate_users.md#view-users-pending-role-promotion).
-
-- If an administrator adds a user to a group or project:
-  - If the new user role is [billable](../../subscriptions/self_managed/index.md#billable-users),
-  all other membership requests for that user are automatically approved.
-  - If the new user role is not billable, other requests for that user remain pending until administrator
-  approval.
-
-- If a user who isn't an administrator adds a user to a group or project:
-  - If the user does not have any billable role in any group or project, and is added or promoted to a billable role,
-  their request remains [pending until administrator approval(../moderate_users.md#view-users-pending-role-promotion).
-  - If the user already has a billable role, administrator approval is not required.
-
-Prerequisites:
-
-- You must be an administrator.
-
-To turn on approvals for role promotions:
-
-1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings > General**.
-1. Expand **Sign-up restrictions**.
-1. In the **Seat controls** section, select **Approve role promotions**.
-
-### Known issues
-
-When a user [requests access to a group](../../user/group/index.md), the initial role assigned is Developer.
-If this access is approved by a user with the Owner role for the group and the user becomes a member of the group, the billable count
-increases if this user did not have a billable role previously.
 
 <!-- ## Troubleshooting
 

@@ -5,14 +5,13 @@
 /*
 * White Syntax Colors
 */
-$white-code-color: $gl-color-neutral-800;
+$white-code-color: $gl-text-color;
 $white-highlight: #fafe3d;
 $white-pre-hll-bg: #f8eec7;
 $white-hll-bg: #f8f8f8;
 $white-expanded-border: #e0e0e0;
 $white-expanded-bg: #f7f7f7;
 $white-c: #998;
-$white-code-mark: #d3e3f4;
 $white-err: #a61717;
 $white-err-bg: #e3d2d2;
 $white-cm: #998;
@@ -20,15 +19,15 @@ $white-cp: #999;
 $white-c1: #998;
 $white-cs: #999;
 $white-cd: #998;
-$white-gd: $gl-color-neutral-1000;
+$white-gd: $black;
 $white-gd-bg: #fdd;
-$white-gd-x: $gl-color-neutral-1000;
+$white-gd-x: $black;
 $white-gd-x-bg: #faa;
 $white-gr: #a00;
 $white-gh: #800080;
-$white-gi: $gl-color-neutral-1000;
+$white-gi: $black;
 $white-gi-bg: #dfd;
-$white-gi-x: $gl-color-neutral-1000;
+$white-gi-x: $black;
 $white-gi-x-bg: #afa;
 $white-go: #888;
 $white-gp: #555;
@@ -74,21 +73,21 @@ $white-gc-bg: #eaf2f5;
 
 
 @mixin match-line {
-  color: $gl-color-alpha-dark-24;
-  background-color: $gl-color-neutral-10;
+  color: $t-gray-a-24;
+  background-color: $gray-10;
 }
 
 @mixin diff-match-line {
   &.expansion {
     &.match .diff-td {
-      color: $gl-color-neutral-400;
+      color: $gray-400;
     }
 
     .diff-td {
-      background-color: $gl-color-neutral-50;
+      background-color: $gray-50;
 
       &:first-child {
-        border-color: $gl-color-neutral-100;
+        border-color: $gray-100;
       }
     }
   }
@@ -97,7 +96,7 @@ $white-gc-bg: #eaf2f5;
 @mixin white-base {
   // Line numbers
   .file-line-blame {
-    @include line-link($gl-color-neutral-1000, 'git');
+    @include line-link($black, 'git');
   }
 
   .line-links {
@@ -107,7 +106,7 @@ $white-gc-bg: #eaf2f5;
   .line-numbers,
   .diff-line-num,
   .code-search-line {
-    background-color: $gl-color-neutral-0;
+    background-color: $gray-10;
 
     &.conflict_marker,
     &.conflict_our {
@@ -123,7 +122,7 @@ $white-gc-bg: #eaf2f5;
 
   .diff-line-num,
   .diff-line-num a {
-    color: $gl-color-neutral-400;
+    color: $gray-400;
   }
 
   // Code itself
@@ -135,12 +134,12 @@ $white-gc-bg: #eaf2f5;
   &,
   pre.code,
   .line_holder .line_content {
-    background-color: $gl-color-neutral-0;
+    background-color: $white;
     color: $white-code-color;
   }
 
   .diff-line-expand-button {
-    @include diff-expansion($gl-color-neutral-100, $gl-color-neutral-700, $gl-color-neutral-200, $gl-color-neutral-800);
+    @include diff-expansion($gray-100, $gray-700, $gray-200, $gray-800);
   }
 
   // Diff line
@@ -152,7 +151,7 @@ $white-gc-bg: #eaf2f5;
     }
 
     &.diff-grid-row {
-      --diff-expansion-background-color: #{$gl-color-neutral-100};
+      --diff-expansion-background-color: #{$gray-100};
 
       @include diff-match-line;
     }
@@ -171,7 +170,7 @@ $white-gc-bg: #eaf2f5;
         background-color: $line-number-old;
 
         a {
-          color: scale-color($gl-color-neutral-300, $red: -30%, $green: -30%, $blue: -30%);
+          color: scale-color($gray-300, $red: -30%, $green: -30%, $blue: -30%);
         }
       }
 
@@ -180,7 +179,7 @@ $white-gc-bg: #eaf2f5;
         background-color: $line-number-new;
 
         a {
-          color: scale-color($gl-color-neutral-200, $red: -30%, $green: -30%, $blue: -30%);
+          color: scale-color($gray-200, $red: -30%, $green: -30%, $blue: -30%);
         }
       }
 
@@ -190,8 +189,8 @@ $white-gc-bg: #eaf2f5;
       }
 
       &.hll {
-        --highlight-border-color: #{$gl-color-blue-300};
-        background-color: $gl-color-blue-50;
+        --highlight-border-color: #{$blue-300};
+        background-color: $blue-50;
       }
     }
 
@@ -245,13 +244,13 @@ $white-gc-bg: #eaf2f5;
       }
 
       &.hll {
-        --highlight-border-color: #{$gl-color-blue-300};
-        background-color: $gl-color-blue-50;
+        --highlight-border-color: #{$blue-300};
+        background-color: $blue-50;
       }
     }
 
     .line-coverage {
-      @include line-coverage-border-color($gl-color-green-400, $gl-color-red-400);
+      @include line-coverage-border-color($green-400, $red-400);
     }
 
     .line-coverage,
@@ -267,8 +266,8 @@ $white-gc-bg: #eaf2f5;
       }
 
       &.hll {
-        --highlight-border-color: #{$gl-color-blue-300};
-        background-color: $gl-color-blue-50;
+        --highlight-border-color: #{$blue-300};
+        background-color: $blue-50;
       }
     }
   }
@@ -281,21 +280,21 @@ $white-gc-bg: #eaf2f5;
   // mark lines via mark_multiple_lines
   pre.white code {
     .selected-inline-section-marker {
-      background: $white-code-mark !important;
+      background: #d3e3f4 !important;
     }
 
     .inline-section-marker {
-      background: $gl-color-neutral-100;
+      background: $gray-100;
     }
   }
 
   .file-holder div.code.white {
     .selected-inline-number-mark {
-      color: $gl-color-neutral-600;
+      color: $gray-600;
     }
 
     .unselected-inline-number-mark {
-      color: $gl-color-neutral-200;
+      color: $gray-200;
     }
   }
 
@@ -434,6 +433,7 @@ $white-gc-bg: #eaf2f5;
   .hljs-number { color: $white-mi; }
   .mo { color: $white-mo; }
 
+  .hljs-code,
   .sb { color: $white-sb; }
   .sc { color: $white-sc; }
   .sd { color: $white-sd; }
@@ -456,5 +456,9 @@ $white-gc-bg: #eaf2f5;
   .il { color: $white-il; }
 
   .gc { color: $white-gc-color;
-    background-color: $white-gc-bg; }
+  background-color: $white-gc-bg; }
+
+  .hljs-strong { font-weight: bold; }
+
+  .hljs-emphasis { font-style: italic; }
 }

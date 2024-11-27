@@ -19,10 +19,6 @@ module API
     API_RESPONSE_STATUS_CODE = 'gitlab.api.response_status_code'
     INTEGER_ID_REGEX = /^-?\d+$/
 
-    # ai_workflows scope is used by Duo Workflow which is an AI automation tool, requests authenticated by token with
-    # this scope are audited to keep track of all actions done by Duo Workflow.
-    TOKEN_SCOPES_TO_AUDIT = [:ai_workflows].freeze
-
     def logger
       API.logger
     end
@@ -93,19 +89,11 @@ module API
 
       if @current_user
         load_balancer_stick_request(::ApplicationRecord, :user, @current_user.id)
-        audit_request_with_token_scope(@current_user)
       end
 
       @current_user
     end
     # rubocop:enable Gitlab/ModuleWithInstanceVariables
-
-    def set_current_organization(user: current_user)
-      ::Current.organization = Gitlab::Current::Organization.new(
-        params: {},
-        user: user
-      ).organization
-    end
 
     def save_current_user_in_env(user)
       env[API_USER_ENV] = { user_id: user.id, username: user.username }
@@ -160,13 +148,12 @@ module API
     def find_project!(id)
       project = find_project(id)
 
-      return forbidden!("This project's CI/CD job token cannot be used to authenticate with the container registry of a different project.") unless authorized_project_scope?(project)
-      return not_found!('Project') if project.nil?
+      return forbidden! unless authorized_project_scope?(project)
 
       unless can?(current_user, read_project_ability, project)
         return unauthorized! if authenticate_non_public?
 
-        return handle_job_token_failure!(project)
+        return not_found!('Project')
       end
 
       if project_moved?(id, project)
@@ -193,7 +180,7 @@ module API
     def find_pipeline(id)
       return unless id
 
-      if INTEGER_ID_REGEX.match?(id.to_s)
+      if id.to_s =~ INTEGER_ID_REGEX
         ::Ci::Pipeline.find_by(id: id)
       end
     end
@@ -214,7 +201,7 @@ module API
     end
 
     def find_organization!(id)
-      organization = ::Organizations::Organization.find_by_id(id)
+      organization = Organizations::Organization.find_by_id(id)
       check_organization_access(organization)
     end
 
@@ -222,7 +209,7 @@ module API
     def find_group(id, organization: nil)
       collection = organization.present? ? Group.in_organization(organization) : Group.all
 
-      if INTEGER_ID_REGEX.match?(id.to_s)
+      if id.to_s =~ INTEGER_ID_REGEX
         collection.find_by(id: id)
       else
         collection.find_by_full_path(id)
@@ -239,10 +226,12 @@ module API
       check_group_access(group)
     end
 
+    # rubocop: disable CodeReuse/ActiveRecord
     def find_group_by_full_path!(full_path)
       group = Group.find_by_full_path(full_path)
       check_group_access(group)
     end
+    # rubocop: enable CodeReuse/ActiveRecord
 
     def check_group_access(group)
       return group if can?(current_user, :read_group, group)
@@ -260,7 +249,7 @@ module API
     # find_namespace returns the namespace regardless of user access level on the namespace
     # rubocop: disable CodeReuse/ActiveRecord
     def find_namespace(id)
-      if INTEGER_ID_REGEX.match?(id.to_s)
+      if id.to_s =~ INTEGER_ID_REGEX
         Namespace.without_project_namespaces.find_by(id: id)
       else
         find_namespace_by_path(id)
@@ -587,18 +576,14 @@ module API
       render_api_error!('201 Created', 201)
     end
 
-    def accepted!(message = '202 Accepted')
-      render_api_error!(message, 202)
+    def accepted!
+      render_api_error!('202 Accepted', 202)
     end
 
-    def render_validation_error!(models, status = 400)
-      models = Array(models)
-
-      errors = models.map { |m| model_errors(m) }.filter(&:present?)
-      messages = errors.map(&:messages)
-      messages = messages.count == 1 ? messages.first : messages.join(" ")
-
-      render_api_error!(messages || '400 Bad Request', status) if errors.any?
+    def render_validation_error!(model, status = 400)
+      if model.errors.any?
+        render_api_error!(model_errors(model).messages || '400 Bad Request', status)
+      end
     end
 
     def model_errors(model)
@@ -695,29 +680,24 @@ module API
       present_carrierwave_file!(file, **args)
     end
 
-    def present_carrierwave_file!(file, supports_direct_download: true, content_disposition: nil, content_type: nil)
+    def present_carrierwave_file!(file, supports_direct_download: true, content_disposition: nil)
       return not_found! unless file&.exists?
 
-      if content_disposition
-        response_disposition = ActionDispatch::Http::ContentDisposition.format(disposition: content_disposition, filename: file.filename)
-      end
-
       if file.file_storage?
-        file_content_type = content_type || 'application/octet-stream'
-        present_disk_file!(file.path, file.filename, file_content_type)
-      elsif supports_direct_download && file.direct_download_enabled?
+        present_disk_file!(file.path, file.filename)
+      elsif supports_direct_download && file.class.direct_download_enabled?
         return redirect(ObjectStorage::S3.signed_head_url(file)) if request.head? && file.fog_credentials[:provider] == 'AWS'
 
         redirect_params = {}
         if content_disposition
-          redirect_params[:query] = { 'response-content-disposition' => response_disposition, 'response-content-type' => content_type || file.content_type }
+          response_disposition = ActionDispatch::Http::ContentDisposition.format(disposition: content_disposition, filename: file.filename)
+          redirect_params[:query] = { 'response-content-disposition' => response_disposition, 'response-content-type' => file.content_type }
         end
 
         file_url = ObjectStorage::CDN::FileUrl.new(file: file, ip_address: ip_address, redirect_params: redirect_params)
         redirect(file_url.url)
       else
-        response_headers = { 'Content-Type' => content_type, 'Content-Disposition' => response_disposition }.compact_blank
-        header(*Gitlab::Workhorse.send_url(file.url, response_headers: response_headers))
+        header(*Gitlab::Workhorse.send_url(file.url))
         status :ok
         body '' # to avoid an error from API::APIGuard::ResponseCoercerMiddleware
       end
@@ -739,7 +719,7 @@ module API
       Gitlab::AppLogger.warn("Redis tracking event failed for event: #{event_name}, message: #{error.message}")
     end
 
-    def track_event(event_name, user:, send_snowplow_event: true, namespace_id: nil, project_id: nil, additional_properties: {})
+    def track_event(event_name, user:, send_snowplow_event: true, namespace_id: nil, project_id: nil, additional_properties: Gitlab::InternalEvents::DEFAULT_ADDITIONAL_PROPERTIES)
       return unless user.present?
 
       namespace = Namespace.find(namespace_id) if namespace_id
@@ -753,7 +733,7 @@ module API
         namespace: namespace,
         project: project
       )
-    rescue Gitlab::Tracking::EventValidator::UnknownEventError => e
+    rescue Gitlab::InternalEvents::UnknownEventError => e
       Gitlab::ErrorTracking.track_exception(e, event_name: event_name)
 
       # We want to keep the error silent on production to keep the behavior
@@ -821,29 +801,6 @@ module API
       end
     end
 
-    def audit_request_with_token_scope(user)
-      return unless Feature.enabled?(:api_audit_requests_with_scope, user)
-
-      token_info = request.env[::Gitlab::Auth::AuthFinders::API_TOKEN_ENV]
-      return unless token_info
-      return unless TOKEN_SCOPES_TO_AUDIT.intersect?(Array.wrap(token_info[:token_scopes]))
-
-      context = {
-        name: 'api_request_access_with_scope',
-        author: user,
-        scope: user,
-        target: ::Gitlab::Audit::NullTarget.new,
-        message: "API request with token scopes #{token_info[:token_scopes]} - #{request.request_method} #{request.path}",
-        additional_details: {
-          request: request.path,
-          method: request.request_method,
-          token_scopes: token_info[:token_scopes]
-        }
-      }
-
-      ::Gitlab::Audit::Auditor.audit(context)
-    end
-
     private
 
     # rubocop:disable Gitlab/ModuleWithInstanceVariables
@@ -871,7 +828,7 @@ module API
       end
 
       unless access_token
-        forbidden!('Must be authenticated using an OAuth or personal access token to use sudo')
+        forbidden!('Must be authenticated using an OAuth or Personal Access Token to use sudo')
       end
 
       validate_and_save_access_token!(scopes: [:sudo])
@@ -904,11 +861,7 @@ module API
       env['api.format'] = :txt
       content_type 'text/plain'
 
-      # Some browsers ignore content type when filename has an xhtml extension
-      # We remove the extensions to prevent the contents from being displayed inline
-      # See https://gitlab.com/gitlab-org/gitlab/-/issues/458236
-      filename = blob.name&.ends_with?('.xhtml') ? blob.name.split('.')[0] : blob.name
-      header['Content-Disposition'] = ActionDispatch::Http::ContentDisposition.format(disposition: 'inline', filename: filename)
+      header['Content-Disposition'] = ActionDispatch::Http::ContentDisposition.format(disposition: 'inline', filename: blob.name)
 
       # Let Workhorse examine the content and determine the better content disposition
       header[Gitlab::Workhorse::DETECT_HEADER] = "true"
@@ -983,17 +936,6 @@ module API
       Rack::Request.new(env).tap do |r|
         r.path_info = "/#{new_path}"
       end.url
-    end
-
-    def handle_job_token_failure!(project)
-      if current_user&.from_ci_job_token? && current_user&.ci_job_token_scope
-        source_project = current_user.ci_job_token_scope.current_project
-        error_message = format("Authentication by CI/CD job token not allowed from %{source_project_path} to %{target_project_path}.", source_project_path: source_project.path, target_project_path: project.path)
-
-        forbidden!(error_message)
-      else
-        not_found!('Project')
-      end
     end
   end
 end

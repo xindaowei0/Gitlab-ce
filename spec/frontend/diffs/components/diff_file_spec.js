@@ -12,7 +12,6 @@ import { createAlert } from '~/alert';
 import DiffContentComponent from 'jh_else_ce/diffs/components/diff_content.vue';
 import DiffFileComponent from '~/diffs/components/diff_file.vue';
 import DiffFileHeaderComponent from '~/diffs/components/diff_file_header.vue';
-import DiffFileDiscussionExpansion from '~/diffs/components/diff_file_discussion_expansion.vue';
 
 import {
   EVT_DISCUSSIONS_ASSIGNED,
@@ -25,7 +24,6 @@ import eventHub from '~/diffs/event_hub';
 
 import { diffViewerModes, diffViewerErrors } from '~/ide/constants';
 import axios from '~/lib/utils/axios_utils';
-import { clearDraft } from '~/lib/utils/autosave';
 import { scrollToElement, isElementStuck } from '~/lib/utils/common_utils';
 import { HTTP_STATUS_OK } from '~/lib/utils/http_status';
 import createNotesStore from '~/notes/stores/modules';
@@ -37,7 +35,6 @@ import diffFileMockDataUnreadable from '../mock_data/diff_file_unreadable';
 import diffsMockData from '../mock_data/merge_request_diffs';
 
 jest.mock('~/lib/utils/common_utils');
-jest.mock('~/lib/utils/autosave');
 jest.mock('~/alert');
 jest.mock('~/notes/mixins/diff_line_note_form', () => ({
   methods: {
@@ -116,11 +113,9 @@ const makeFileManuallyCollapsed = (store, index = 0) =>
 const changeViewerType = (store, newType, index = 0) =>
   changeViewer(store, index, { name: diffViewerModes[newType] });
 
-// eslint-disable-next-line max-params
 const triggerSaveNote = (wrapper, note, parent, error) =>
   findNoteForm(wrapper).vm.$emit('handleFormUpdate', note, parent, error);
 
-// eslint-disable-next-line max-params
 const triggerSaveDraftNote = (wrapper, note, parent, error) =>
   findNoteForm(wrapper).vm.$emit('handleFormUpdateAddToReview', note, false, parent, error);
 
@@ -128,7 +123,6 @@ describe('DiffFile', () => {
   let wrapper;
   let store;
   let axiosMock;
-  let toggleFileDiscussionMock;
 
   function createComponent({
     file = getReadableFile(),
@@ -136,15 +130,10 @@ describe('DiffFile', () => {
     last = false,
     options = {},
     props = {},
-    getters = {},
   } = {}) {
-    toggleFileDiscussionMock = jest.fn();
-
     const diffs = diffsModule();
-    const notes = createNotesStore();
     diffs.actions = {
       ...diffs.actions,
-      toggleFileDiscussion: toggleFileDiscussionMock,
       prefetchFileNeighbors: prefetchFileNeighborsMock,
       saveDiffDiscussion: saveDiffDiscussionMock,
     };
@@ -153,16 +142,10 @@ describe('DiffFile', () => {
       ...diffs.getters,
       diffCompareDropdownTargetVersions: () => [],
       diffCompareDropdownSourceVersions: () => [],
-      ...getters.diffs,
-    };
-    notes.getters = {
-      ...notes.getters,
-      isLoggedIn: () => false,
-      ...getters.notes,
     };
 
     store = new Vuex.Store({
-      ...notes,
+      ...createNotesStore(),
       modules: { diffs },
     });
 
@@ -706,9 +689,9 @@ describe('DiffFile', () => {
     );
 
     it.each`
-      discussions                                                               | exists   | existsText
-      ${[]}                                                                     | ${false} | ${'does not'}
-      ${[{ id: 1, position: { position_type: 'file' }, expandedOnDiff: true }]} | ${true}  | ${'does'}
+      discussions                                         | exists   | existsText
+      ${[]}                                               | ${false} | ${'does not'}
+      ${[{ id: 1, position: { position_type: 'file' } }]} | ${true}  | ${'does'}
     `('discussions $existsText exist for $discussions', ({ discussions, exists }) => {
       const file = {
         ...getReadableFile(),
@@ -720,37 +703,6 @@ describe('DiffFile', () => {
       });
 
       expect(wrapper.findByTestId('diff-file-discussions').exists()).toEqual(exists);
-    });
-
-    it('hides discussions when expandedOnDiff is false', () => {
-      const file = {
-        ...getReadableFile(),
-        discussions: [{ id: 1, position: { position_type: 'file' }, expandedOnDiff: false }],
-      };
-
-      createComponent({
-        file,
-      });
-
-      expect(wrapper.findByTestId('diff-file-discussions').exists()).toEqual(false);
-    });
-
-    it('calls toggleFileDiscussion when toggle is emited on expansion component', () => {
-      const file = {
-        ...getReadableFile(),
-        discussions: [
-          { id: 1, position: { position_type: 'file' }, expandedOnDiff: false },
-          { id: 2, position: { position_type: 'file' }, expandedOnDiff: false },
-        ],
-      };
-
-      createComponent({
-        file,
-      });
-
-      wrapper.findComponent(DiffFileDiscussionExpansion).vm.$emit('toggle');
-
-      expect(toggleFileDiscussionMock).toHaveBeenCalledTimes(2);
     });
 
     describe('when note-form emits `handleFormUpdate`', () => {
@@ -840,76 +792,6 @@ describe('DiffFile', () => {
           parentElement,
           errorCallback,
         );
-      });
-    });
-  });
-
-  describe('comments on file', () => {
-    let commentForm;
-    let file;
-
-    beforeEach(() => {
-      file = {
-        ...getReadableFile(),
-        id: 'file_id',
-        hasCommentForm: true,
-      };
-
-      createComponent({
-        file,
-        options: { provide: { glFeatures: { commentOnFiles: true } } },
-      });
-
-      commentForm = findNoteForm(wrapper);
-    });
-
-    it('assigns an empty string as the autosave key to the note form', () => {
-      expect(commentForm.props('autosaveKey')).toBe('');
-    });
-
-    it('clears the autosave value when the note-form emits `cancelForm`', async () => {
-      commentForm.vm.$emit('cancelForm');
-
-      await nextTick();
-
-      expect(clearDraft).toHaveBeenCalled();
-    });
-
-    describe('when the user is logged in', () => {
-      beforeEach(() => {
-        createComponent({
-          file,
-          options: {
-            provide: { glFeatures: { commentOnFiles: true } },
-            data: () => ({
-              noteableData: {
-                id: '1',
-                noteable_type: 'file',
-                noteableType: 'file',
-                diff_head_sha: '123abc',
-              },
-            }),
-          },
-          getters: {
-            notes: {
-              isLoggedIn: () => true,
-            },
-          },
-        });
-
-        commentForm = findNoteForm(wrapper);
-      });
-
-      it('assigns the correct value as the autosave key to the note form', () => {
-        expect(commentForm.props('autosaveKey')).toBe('Autosave|Note/File/1/123abc/file/file_id');
-      });
-
-      it('clears the autosaved value with the correct key', async () => {
-        commentForm.vm.$emit('cancelForm');
-
-        await nextTick();
-
-        expect(clearDraft).toHaveBeenCalledWith('Autosave|Note/File/1/123abc/file/file_id');
       });
     });
   });

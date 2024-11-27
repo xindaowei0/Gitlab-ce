@@ -11,7 +11,7 @@ module Ci
     include BatchNullifyDependentAssociations
     include Gitlab::Utils::StrongMemoize
 
-    VALID_REF_FORMAT_REGEX = %r{\A(#{Gitlab::Git::TAG_REF_PREFIX}|#{Gitlab::Git::BRANCH_REF_PREFIX})[\S]+}
+    VALID_REF_FORMAT_REGEX = %r{\A(#{Gitlab::Git::TAG_REF_PREFIX}|#{Gitlab::Git::BRANCH_REF_PREFIX}).[^\/]+}
 
     SORT_ORDERS = {
       id_asc: { order_by: 'id', sort: 'asc' },
@@ -79,7 +79,7 @@ module Ci
     end
 
     def job_variables
-      variables&.map(&:to_hash_variable) || []
+      variables&.map(&:to_runner_variable) || []
     end
 
     override :set_next_run_at

@@ -1,7 +1,12 @@
 <script>
 import { GlIcon, GlLink, GlSprintf, GlTableLite, GlPopover } from '@gitlab/ui';
 import NumberToHumanSize from '~/vue_shared/components/number_to_human_size/number_to_human_size.vue';
-import { sprintf, s__ } from '~/locale';
+import { sprintf } from '~/locale';
+import {
+  HELP_LINK_ARIA_LABEL,
+  PROJECT_TABLE_LABEL_STORAGE_TYPE,
+  PROJECT_TABLE_LABEL_USAGE,
+} from '../../constants';
 import StorageTypeIcon from './storage_type_icon.vue';
 
 export default {
@@ -23,7 +28,7 @@ export default {
   },
   methods: {
     helpLinkAriaLabel(linkTitle) {
-      return sprintf(s__('UsageQuota|%{linkTitle} help link'), {
+      return sprintf(HELP_LINK_ARIA_LABEL, {
         linkTitle,
       });
     },
@@ -31,12 +36,12 @@ export default {
   projectTableFields: [
     {
       key: 'storageType',
-      label: s__('UsageQuota|Storage type'),
+      label: PROJECT_TABLE_LABEL_STORAGE_TYPE,
       thClass: 'gl-w-9/10',
     },
     {
       key: 'value',
-      label: s__('UsageQuota|Usage'),
+      label: PROJECT_TABLE_LABEL_USAGE,
       thClass: 'gl-w-1/10',
     },
   ],
@@ -45,10 +50,10 @@ export default {
 <template>
   <gl-table-lite :items="storageTypes" :fields="$options.projectTableFields">
     <template #cell(storageType)="{ item }">
-      <div class="gl-flex gl-flex-row">
+      <div class="gl-display-flex gl-flex-direction-row">
         <storage-type-icon :name="item.id" :data-testid="`${item.id}-icon`" />
         <div>
-          <p class="gl-mb-0 gl-font-bold" :data-testid="`${item.id}-name`">
+          <p class="gl-font-bold gl-mb-0" :data-testid="`${item.id}-name`">
             <gl-link
               v-if="item.detailsPath && item.value"
               :data-testid="`${item.id}-details-link`"
@@ -71,11 +76,11 @@ export default {
           <p class="gl-mb-0" :data-testid="`${item.id}-description`">
             {{ item.description }}
           </p>
-          <p v-if="item.warningMessage" class="gl-mb-0 gl-text-sm">
+          <p v-if="item.warningMessage" class="gl-mb-0 gl-font-sm">
             <gl-icon name="warning" :size="12" />
             <gl-sprintf :message="item.warningMessage">
               <template #warningLink="{ content }">
-                <gl-link :href="item.warningLink" target="_blank" class="gl-text-sm">{{
+                <gl-link :href="item.warningLink" target="_blank" class="gl-font-sm">{{
                   content
                 }}</gl-link>
               </template>
@@ -92,7 +97,7 @@ export default {
         <gl-icon
           :id="item.id + '-warning-icon'"
           name="warning"
-          class="gl-mt-2 lg:gl-ml-2 lg:gl-mt-0"
+          class="gl-mt-2 gl-lg-mt-0 gl-lg-ml-2"
           :data-testid="item.id + '-warning-icon'"
         />
         <gl-popover

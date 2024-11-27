@@ -1,5 +1,5 @@
 ---
-stage: Foundations
+stage: Data Stores
 group: Global Search
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 ---
@@ -31,10 +31,6 @@ In August 2020, a second Deep Dive was hosted, focusing on
 [recording on YouTube](https://www.youtube.com/watch?v=0WdPR9oB2fg) and the
 [slides](https://lulalala.gitlab.io/gitlab-elasticsearch-deepdive/) are available.
 Everything covered in this deep dive was accurate as of GitLab 13.3.
-
-In July 2024, Terri Chu hosted a Lunch and Learn on Advanced search basics, integration, indexing and search. The [Google Slides](https://docs.google.com/presentation/d/1Fy3pfFIGK_2ZCoB93EksRKhaS7uuNp81I3L5_joWa04/edit?usp=sharing_) (GitLab team members only) and
- <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>[recording on YouTube](https://youtu.be/5OXK1isDaks) (GitLab team members only) are available.
-Everything covered in this deep dive was accurate as of GitLab 17.0.
 
 ## Supported Versions
 
@@ -89,7 +85,7 @@ The `__elasticsearch__` methods would return a proxy object, for example:
 
 These proxy objects would talk to Elasticsearch server directly (see top half of the diagram).
 
-![Elasticsearch Architecture](img/elasticsearch_architecture_v12_3.svg)
+![Elasticsearch Architecture](img/elasticsearch_architecture.svg)
 
 In the planned new design, each model would have a pair of corresponding sub-classed proxy objects, in which
 model-specific logic is located. For example, `Snippet` would have `SnippetClassProxy` being a subclass
@@ -114,14 +110,10 @@ during indexing and searching operations. Some of the benefits and tradeoffs to 
 - Routing is not used if too many shards would be hit for global and group scoped searches.
 - Shard size imbalance might occur.
 
-<!-- vale gitlab_base.Spelling = NO -->
-
 ## Existing analyzers and tokenizers
 
 The following analyzers and tokenizers are defined in
 [`ee/lib/elastic/latest/config.rb`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/lib/elastic/latest/config.rb).
-
-<!-- vale gitlab_base.Spelling = YES -->
 
 ### Analyzers
 
@@ -200,10 +192,9 @@ If data cannot be added to one of the [existing indices in Elasticsearch](../int
   ```shell
   curl "http://localhost:9200"
   ```
-<!-- vale gitlab_base.Spelling = NO -->
+
 - [Run Kibana](https://www.elastic.co/guide/en/kibana/current/install.html#_install_kibana_yourself) to interact
   with your local Elasticsearch cluster. Alternatively, you can use [Cerebro](https://github.com/lmenezes/cerebro) or a similar tool.
-<!-- vale gitlab_base.Spelling = YES -->
 - To tail the logs for Elasticsearch, run this command:
 
   ```shell
@@ -214,21 +205,10 @@ See [Recommended process for adding a new document type](#recommended-process-fo
 
 ### Create the index
 
-NOTE
-All new indexes must have:
-
-- `project_id` and `namespace_id` fields (if available). One of the fields must be used for routing.
-- A `traversal_ids` field for efficient global and group search. Populate the field with `object.namespace.elastic_namespace_ancestry`
-- Fields for authorization:
-  - For project data - `visibility_level`
-  - For group data - `namespace_visibility_level`
-  - Any required access level fields. These correspond to project feature access levels such as `issues_access_level` or `repository_access_level`
-- A `schema_version` integer field in a `YYWW` (year/week) format. This field is used for data migrations.
-
 1. Create a `Search::Elastic::Types::` class in `ee/lib/search/elastic/types/`.
 1. Define the following class methods:
    - `index_name`: in the format `gitlab-<env>-<type>` (for example, `gitlab-production-work_items`).
-   - `mappings`: a hash containing the index schema such as fields, data types, and analyzers. Data types for primary and foreign keys must match the column type in the database. For example, the database column type `integer` maps to `integer` and `bigint` maps to `long` in the mapping.
+   - `mappings`: a hash containing the index schema such as fields, data types, and analyzers.
    - `settings`: a hash containing the index settings such as replicas and tokenizers.
      The default is good enough for most cases.
 1. Add a new [advanced search migration](search/advanced_search_migration_styleguide.md) to create the index
@@ -253,12 +233,10 @@ All new indexes must have:
 Create a `Search::Elastic::References::` class in `ee/lib/search/elastic/references/`.
 
 The reference is used to perform bulk operations in Elasticsearch.
-The file must inherit from `Search::Elastic::Reference` and define the following constant and methods:
+The file must inherit from `Search::Elastic::Reference` and define the following methods:
 
 ```ruby
 include Search::Elastic::Concerns::DatabaseReference # if there is a corresponding database record for every document
-
-SCHEMA_VERSION = 24_46 # integer in YYWW format
 
 override :serialize
 def self.serialize(record)
@@ -358,15 +336,6 @@ Always check for `Gitlab::CurrentSettings.elasticsearch_indexing?` and `use_elas
 
 Also check that the index is able to handle the index request. For example, check that the index exists if it was added in the current major release by verifying that the migration to add the index was completed: `Elastic::DataMigrationService.migration_has_finished?`.
 
-#### Transfers and deletes
-
-Project and group transfers and deletes must make updates to the index to avoid orphaned data.
-
-Indexes that contain a `project_id` field must use the [`Search::Elastic::DeleteWorker`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/app/workers/search/elastic/delete_worker.rb). Indexes that contain a `namespace_id` field but no `project_id` field must use [`Search::ElasticGroupAssociationDeleteWorker`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/app/workers/search/elastic_group_association_deletion_worker.rb).
-
-1. Add the indexed class to `excluded_classes` in [`ElasticDeleteProjectWorker`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/app/workers/elastic_delete_project_worker.rb)
-1. Update the worker to remove documents from the index
-
 ### Recommended process for adding a new document type
 
 Create the following MRs and have them reviewed by a member of the Global Search team:
@@ -433,7 +402,7 @@ New scopes must add support to these methods within `Gitlab::Elastic::SearchResu
 - `failed?`
 - `error`
 
-### Building a query
+#### Building a query
 
 The query builder framework is used to build Elasticsearch queries.
 
@@ -445,733 +414,6 @@ A query is built using:
 - one or more formats from `::Search::Elastic::Formats`
 
 New scopes must create a new query builder class that inherits from `Search::Elastic::QueryBuilder`.
-
-#### Filters
-
-The filters below may be used to build Elasticsearch queries. To use a filter, the index must
-have the required fields in the mapping. Filters use the `options` hash to build JSON which is added to the `query_hash`
-
-##### `by_type`
-
-Requires `type` field. Query with `doc_type` in options.
-
-```json
-{
-  "term": {
-    "type": {
-      "_name": "filters:doc:is_a:milestone",
-      "value": "milestone"
-    }
-  }
-}
-```
-
-##### `by_group_level_confidentiality`
-
-Requires `current_user` and `group_ids` fields. Query based on the permissions to user to read confidential group entities.
-
-```json
-{
-  "bool": {
-    "must": [
-      {
-        "term": {
-          "confidential": {
-            "value": true,
-            "_name": "confidential:true"
-          }
-        }
-      },
-      {
-        "terms": {
-          "namespace_id": [
-            1
-          ],
-          "_name": "groups:can:read_confidential_work_items"
-        }
-      }
-    ]
-  },
-  "should": {
-    "term": {
-      "confidential": {
-        "value": false,
-        "_name": "confidential:false"
-      }
-    }
-  }
-}
-```
-
-##### `by_project_confidentiality`
-
-Requires `confidential`, `author_id`, `assignee_id`, `project_id` fields. Query with `confidential` in options.
-
-```json
-{
-  "bool": {
-    "should": [
-      {
-        "term": {
-          "confidential": {
-            "_name": "filters:non_confidential",
-            "value": false
-          }
-        }
-      },
-      {
-        "bool": {
-          "must": [
-            {
-              "term": {
-                "confidential": {
-                  "_name": "filters:confidential",
-                  "value": true
-                }
-              }
-            },
-            {
-              "bool": {
-                "should": [
-                  {
-                    "term": {
-                      "author_id": {
-                        "_name": "filters:confidential:as_author",
-                        "value": 1
-                      }
-                    }
-                  },
-                  {
-                    "term": {
-                      "assignee_id": {
-                        "_name": "filters:confidential:as_assignee",
-                        "value": 1
-                      }
-                    }
-                  },
-                  {
-                    "terms": {
-                      "_name": "filters:confidential:project:membership:id",
-                      "project_id": [
-                        12345
-                      ]
-                    }
-                  }
-                ]
-              }
-            }
-          ]
-        }
-      }
-    ]
-  }
-}
-```
-
-##### `by_label_ids`
-
-Requires `label_ids` field. Query with `label_names` in options.
-
-```json
-{
-  "bool": {
-    "must": [
-      {
-        "terms": {
-          "_name": "filters:label_ids",
-          "label_ids": [
-            1
-          ]
-        }
-      }
-    ]
-  }
-}
-```
-
-##### `by_archived`
-
-Requires `archived` field. Query with `search_level` and `include_archived` in options.
-
-```json
-{
-  "bool": {
-    "_name": "filters:non_archived",
-    "should": [
-      {
-        "bool": {
-          "filter": {
-            "term": {
-              "archived": {
-                "value": false
-              }
-            }
-          }
-        }
-      },
-      {
-        "bool": {
-          "must_not": {
-            "exists": {
-              "field": "archived"
-            }
-          }
-        }
-      }
-    ]
-  }
-}
-```
-
-##### `by_state`
-
-Requires `state` field. Supports values: `all`, `opened`, `closed`, and `merged`. Query with `state` in options.
-
-```json
-{
-  "match": {
-    "state": {
-      "_name": "filters:state",
-      "query": "opened"
-    }
-  }
-}
-```
-
-##### `by_not_hidden`
-
-Requires `hidden` field. Not applied for admins.
-
-```json
-{
-  "term": {
-    "hidden": {
-      "_name": "filters:not_hidden",
-      "value": false
-    }
-  }
-}
-```
-
-##### `by_work_item_type_ids`
-
-Requires `work_item_type_id` field. Query with `work_item_type_ids` or `not_work_item_type_ids` in options.
-
-```json
-{
-  "bool": {
-    "must_not": {
-      "terms": {
-        "_name": "filters:not_work_item_type_ids",
-        "work_item_type_id": [
-          8
-        ]
-      }
-    }
-  }
-}
-```
-
-##### `by_author`
-
-Requires `author_id` field. Query with `author_username` or `not_author_username` in options.
-
-```json
-{
-  "bool": {
-    "should": [
-      {
-        "term": {
-          "author_id": {
-            "_name": "filters:author",
-            "value": 1
-          }
-        }
-      }
-    ],
-    "minimum_should_match": 1
-  }
-}
-```
-
-##### `by_target_branch`
-
-Requires `target_branch` field. Query with `target_branch` or `not_target_branch` in options.
-
-```json
-{
-  "bool": {
-    "should": [
-      {
-        "term": {
-          "target_branch": {
-            "_name": "filters:target_branch",
-            "value": "master"
-          }
-        }
-      }
-    ],
-    "minimum_should_match": 1
-  }
-}
-```
-
-##### `by_source_branch`
-
-Requires `source_branch` field. Query with `source_branch` or `not_source_branch` in options.
-
-```json
-{
-  "bool": {
-    "should": [
-      {
-        "term": {
-          "source_branch": {
-            "_name": "filters:source_branch",
-            "value": "master"
-          }
-        }
-      }
-    ],
-    "minimum_should_match": 1
-  }
-}
-```
-
-##### `by_group_level_authorization`
-
-Requires `current_user`, `group_ids`, `traversal_id`, `search_level` fields. Query with `search_level` and
-filter on `namespace_visibility_level` based on permissions user has for each group.
-
-NOTE:
-Examples are shown for a logged in user. The JSON may be different for users with authorizations, admins, external, or anonymous users
-
-###### global
-
-```json
-{
-  "bool": {
-    "should": [
-      {
-        "bool": {
-          "filter": [
-            {
-              "term": {
-                "namespace_visibility_level": {
-                  "value": 20,
-                  "_name": "filters:namespace_visibility_level:public"
-                }
-              }
-            }
-          ]
-        }
-      },
-      {
-        "bool": {
-          "filter": [
-            {
-              "term": {
-                "namespace_visibility_level": {
-                  "value": 10,
-                  "_name": "filters:namespace_visibility_level:internal"
-                }
-              }
-            }
-          ]
-        }
-      },
-      {
-        "bool": {
-          "filter": [
-            {
-              "term": {
-                "namespace_visibility_level": {
-                  "value": 0,
-                  "_name": "filters:namespace_visibility_level:private"
-                }
-              }
-            },
-            {
-              "terms": {
-                "namespace_id": [
-                  33,
-                  22
-                ]
-              }
-            }
-          ]
-        }
-      }
-    ],
-    "minimum_should_match": 1
-  }
-}
-```
-
-###### group
-
-```json
-[
-  {
-    "bool": {
-      "_name": "filters:level:group",
-      "minimum_should_match": 1,
-      "should": [
-        {
-          "prefix": {
-            "traversal_ids": {
-              "_name": "filters:level:group:ancestry_filter:descendants",
-              "value": "22-"
-            }
-          }
-        }
-      ]
-    }
-  },
-  {
-    "bool": {
-      "should": [
-        {
-          "bool": {
-            "filter": [
-              {
-                "term": {
-                  "namespace_visibility_level": {
-                    "value": 20,
-                    "_name": "filters:namespace_visibility_level:public"
-                  }
-                }
-              }
-            ]
-          }
-        },
-        {
-          "bool": {
-            "filter": [
-              {
-                "term": {
-                  "namespace_visibility_level": {
-                    "value": 10,
-                    "_name": "filters:namespace_visibility_level:internal"
-                  }
-                }
-              }
-            ]
-          }
-        },
-        {
-          "bool": {
-            "filter": [
-              {
-                "term": {
-                  "namespace_visibility_level": {
-                    "value": 0,
-                    "_name": "filters:namespace_visibility_level:private"
-                  }
-                }
-              },
-              {
-                "terms": {
-                  "namespace_id": [
-                    22
-                  ]
-                }
-              }
-            ]
-          }
-        }
-      ],
-      "minimum_should_match": 1
-    }
-  },
-  {
-    "bool": {
-      "_name": "filters:level:group",
-      "minimum_should_match": 1,
-      "should": [
-        {
-          "prefix": {
-            "traversal_ids": {
-              "_name": "filters:level:group:ancestry_filter:descendants",
-              "value": "22-"
-            }
-          }
-        }
-      ]
-    }
-  }
-]
-```
-
-##### `by_search_level_and_membership`
-
-Requires `project_id` and `traversal_id` fields. Supports feature `*_access_level` fields. Query with `search_level`
- and optionally `project_ids`, `group_ids`, `features`, and `current_user` in options.
-
-Filtering is applied for:
-
-- search level for global, group, or project
-- membership for direct membership to groups and projects or shared membership through direct access to a group
-- any feature access levels passed through `features`
-
-NOTE:
-Examples are shown for a logged in user. The JSON may be different for users with authorizations, admins, external, or anonymous users
-
-###### global
-
-```json
-{
-  "bool": {
-    "_name": "filters:permissions:global",
-    "should": [
-      {
-        "bool": {
-          "must": [
-            {
-              "terms": {
-                "_name": "filters:permissions:global:visibility_level:public_and_internal",
-                "visibility_level": [
-                  20,
-                  10
-                ]
-              }
-            }
-          ],
-          "should": [
-            {
-              "terms": {
-                "_name": "filters:permissions:global:repository_access_level:enabled",
-                "repository_access_level": [
-                  20
-                ]
-              }
-            }
-          ],
-          "minimum_should_match": 1
-        }
-      },
-      {
-        "bool": {
-          "must": [
-            {
-              "bool": {
-                "should": [
-                  {
-                    "terms": {
-                      "_name": "filters:permissions:global:repository_access_level:enabled_or_private",
-                      "repository_access_level": [
-                        20,
-                        10
-                      ]
-                    }
-                  }
-                ],
-                "minimum_should_match": 1
-              }
-            }
-          ],
-          "should": [
-            {
-              "prefix": {
-                "traversal_ids": {
-                  "_name": "filters:permissions:global:ancestry_filter:descendants",
-                  "value": "123-"
-                }
-              }
-            },
-            {
-              "terms": {
-                "_name": "filters:permissions:global:project:member",
-                "project_id": [
-                  456
-                ]
-              }
-            }
-          ],
-          "minimum_should_match": 1
-        }
-      }
-    ],
-    "minimum_should_match": 1
-  }
-}
-```
-
-###### group
-
-```json
-[
-  {
-    "bool": {
-      "_name": "filters:level:group",
-      "minimum_should_match": 1,
-      "should": [
-        {
-          "prefix": {
-            "traversal_ids": {
-              "_name": "filters:level:group:ancestry_filter:descendants",
-              "value": "123-"
-            }
-          }
-        }
-      ]
-    }
-  },
-  {
-    "bool": {
-      "_name": "filters:permissions:group",
-      "should": [
-        {
-          "bool": {
-            "must": [
-              {
-                "terms": {
-                  "_name": "filters:permissions:group:visibility_level:public_and_internal",
-                  "visibility_level": [
-                    20,
-                    10
-                  ]
-                }
-              }
-            ],
-            "should": [
-              {
-                "terms": {
-                  "_name": "filters:permissions:group:repository_access_level:enabled",
-                  "repository_access_level": [
-                    20
-                  ]
-                }
-              }
-            ],
-            "minimum_should_match": 1
-          }
-        },
-        {
-          "bool": {
-            "must": [
-              {
-                "bool": {
-                  "should": [
-                    {
-                      "terms": {
-                        "_name": "filters:permissions:group:repository_access_level:enabled_or_private",
-                        "repository_access_level": [
-                          20,
-                          10
-                        ]
-                      }
-                    }
-                  ],
-                  "minimum_should_match": 1
-                }
-              }
-            ],
-            "should": [
-              {
-                "prefix": {
-                  "traversal_ids": {
-                    "_name": "filters:permissions:group:ancestry_filter:descendants",
-                    "value": "123-"
-                  }
-                }
-              }
-            ],
-            "minimum_should_match": 1
-          }
-        }
-      ],
-      "minimum_should_match": 1
-    }
-  }
-]
-```
-
-###### project
-
-```json
-[
-  {
-    "bool": {
-      "_name": "filters:level:project",
-      "must": {
-        "terms": {
-          "project_id": [
-            456
-          ]
-        }
-      }
-    }
-  },
-  {
-    "bool": {
-      "_name": "filters:permissions:project",
-      "should": [
-        {
-          "bool": {
-            "must": [
-              {
-                "terms": {
-                  "_name": "filters:permissions:project:visibility_level:public_and_internal",
-                  "visibility_level": [
-                    20,
-                    10
-                  ]
-                }
-              }
-            ],
-            "should": [
-              {
-                "terms": {
-                  "_name": "filters:permissions:project:repository_access_level:enabled",
-                  "repository_access_level": [
-                    20
-                  ]
-                }
-              }
-            ],
-            "minimum_should_match": 1
-          }
-        },
-        {
-          "bool": {
-            "must": [
-              {
-                "bool": {
-                  "should": [
-                    {
-                      "terms": {
-                        "_name": "filters:permissions:project:repository_access_level:enabled_or_private",
-                        "repository_access_level": [
-                          20,
-                          10
-                        ]
-                      }
-                    }
-                  ],
-                  "minimum_should_match": 1
-                }
-              }
-            ],
-            "should": [
-              {
-                "prefix": {
-                  "traversal_ids": {
-                    "_name": "filters:permissions:project:ancestry_filter:descendants",
-                    "value": "123-"
-                  }
-                }
-              }
-            ],
-            "minimum_should_match": 1
-          }
-        }
-      ],
-      "minimum_should_match": 1
-    }
-  }
-]
-```
 
 ### Sending queries to Elasticsearch
 
@@ -1194,12 +436,12 @@ unauthorized results from being returned to users who don't have permission to v
 done in Ruby to handle inconsistencies in Elasticsearch permissions data due to bugs or indexing delays.
 
 New scopes must add visibility specs to ensure proper access control.
-To test that permissions are properly enforced, add tests using the [`'search respects visibility'` shared example](https://gitlab.com/gitlab-org/gitlab/-/blob/a489ad0fe4b4d1e392272736b020cf9bd43646da/ee/spec/support/shared_examples/services/search_service_shared_examples.rb)
-in the EE specs:
+To test that permissions are properly enforced, add tests using the [`'search respects visibility'` shared example](https://gitlab.com/gitlab-org/gitlab/-/blob/a489ad0fe4b4d1e392272736b020cf9bd43646da/ee/spec/support/shared_examples/services/search_service_shared_examples.rb) 
+in the EE specs: 
 
 - `ee/spec/services/search/global_service_spec.rb`
 - `ee/spec/services/search/group_service_spec.rb`
-- `ee/spec/services/search/project_service_spec.rb`
+- `ee/spec/services/search/project_service_spec.rb` 
 
 ### Testing the new scope
 
@@ -1308,7 +550,7 @@ ELASTIC_CLIENT_DEBUG=1 bundle exec rspec ee/spec/workers/search/elastic/trigger_
 
 export ELASTIC_CLIENT_DEBUG=1
 rails console
-```
+``` 
 
 ### Getting `flood stage disk watermark [95%] exceeded`
 
@@ -1349,3 +591,48 @@ cluster.routing.allocation.disk.watermark.high: 10gb
 Restart Elasticsearch, and the `read_only_allow_delete` will clear on its own.
 
 _from "Disk-based Shard Allocation | Elasticsearch Reference" [5.6](https://www.elastic.co/guide/en/elasticsearch/reference/5.6/disk-allocator.html#disk-allocator) and [6.x](https://www.elastic.co/guide/en/elasticsearch/reference/6.7/disk-allocator.html)_
+
+### Disaster recovery/data loss/backups
+
+The use of Elasticsearch in GitLab is only ever as a secondary data store.
+This means that all of the data stored in Elasticsearch can always be derived
+again from other data sources, specifically PostgreSQL and Gitaly. Therefore if
+the Elasticsearch data store is ever corrupted for whatever reason you can reindex
+everything from scratch.
+
+If your Elasticsearch index is incredibly large it may be too time consuming or
+cause too much downtime to reindex from scratch. There aren't any built in
+mechanisms for automatically finding discrepancies and resyncing an
+Elasticsearch index if it gets out of sync but one tool that may be useful is
+looking at the logs for all the updates that occurred in a time range you
+believe may have been missed. This information is very low level and only
+useful for operators that are familiar with the GitLab codebase. It is
+documented here in case it is useful for others. The relevant logs that could
+theoretically be used to figure out what needs to be replayed are:
+
+1. All non-repository updates that were synced can be found in
+   [`elasticsearch.log`](../administration/logs/index.md#elasticsearchlog) by
+   searching for
+   [`track_items`](https://gitlab.com/gitlab-org/gitlab/-/blob/1e60ea99bd8110a97d8fc481e2f41cab14e63d31/ee/app/services/elastic/process_bookkeeping_service.rb#L25)
+   and these can be replayed by sending these items again through
+   `::Elastic::ProcessBookkeepingService.track!`
+1. All repository updates that occurred can be found in
+   [`elasticsearch.log`](../administration/logs/index.md#elasticsearchlog) by
+   searching for
+   [`indexing_commit_range`](https://gitlab.com/gitlab-org/gitlab/-/blob/6f9d75dd3898536b9ec2fb206e0bd677ab59bd6d/ee/lib/gitlab/elastic/indexer.rb#L41).
+   Replaying these requires resetting the
+   [`IndexStatus#last_commit/last_wiki_commit`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/app/models/index_status.rb)
+   to the oldest `from_sha` in the logs and then triggering another index of
+   the project using
+   [`ElasticCommitIndexerWorker`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/app/workers/elastic_commit_indexer_worker.rb)
+1. All project deletes that occurred can be found in
+   [`sidekiq.log`](../administration/logs/index.md#sidekiqlog) by searching for
+   [`ElasticDeleteProjectWorker`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/app/workers/elastic_delete_project_worker.rb).
+   These updates can be replayed by triggering another
+   `ElasticDeleteProjectWorker`.
+
+With the above methods and taking regular
+[Elasticsearch snapshots](https://www.elastic.co/guide/en/elasticsearch/reference/current/snapshot-restore.html)
+we should be able to recover from different kinds of data loss issues in a
+relatively short period of time compared to indexing everything from
+scratch.

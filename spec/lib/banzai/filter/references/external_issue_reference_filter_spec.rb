@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Banzai::Filter::References::ExternalIssueReferenceFilter, feature_category: :markdown do
+RSpec.describe Banzai::Filter::References::ExternalIssueReferenceFilter, feature_category: :team_planning do
   include FilterSpecHelper
 
   let_it_be_with_refind(:project) { create(:project) }
@@ -114,11 +114,6 @@ RSpec.describe Banzai::Filter::References::ExternalIssueReferenceFilter, feature
         # Links must be the same
         expect(cached[:output].css('a').first[:href]).to eq(not_cached[:output].css('a').first[:href])
       end
-    end
-
-    it_behaves_like 'limits the number of filtered items' do
-      let(:text) { "#{reference} #{reference} #{reference}" }
-      let(:ends_with) { "</a> #{reference}" }
     end
   end
 

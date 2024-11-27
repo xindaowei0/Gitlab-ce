@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe QuickActions::InterpretService, feature_category: :text_editors do
+RSpec.describe QuickActions::InterpretService, feature_category: :team_planning do
   include AfterNextHelpers
 
   let_it_be(:group) { create(:group) }
@@ -251,7 +251,7 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
       it 'returns the todo message' do
         _, _, message = service.execute(content, issuable)
 
-        expect(message).to eq(_('Added a to-do item.'))
+        expect(message).to eq(_('Added a to do.'))
       end
     end
 
@@ -267,7 +267,7 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
         TodoService.new.mark_todo(issuable, developer)
         _, _, message = service.execute(content, issuable)
 
-        expect(message).to eq(_('Marked to-do item as done.'))
+        expect(message).to eq(_('Marked to do as done.'))
       end
     end
 
@@ -1162,6 +1162,12 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
         it_behaves_like 'assign_reviewer command'
       end
 
+      context 'with the "request_review" alias' do
+        let(:content) { "/request_review @#{developer.username}" }
+
+        it_behaves_like 'assign_reviewer command'
+      end
+
       context 'with no user' do
         let(:content) { '/assign_reviewer' }
 
@@ -1174,91 +1180,6 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
         it_behaves_like 'failed command', 'a parse error' do
           let(:match_msg) { eq _("Could not apply assign_reviewer command. Failed to find users for 'do' and 'it!'.") }
         end
-      end
-    end
-
-    describe 'request_review command' do
-      let(:content) { "/request_review @#{developer.username}" }
-      let(:issuable) { merge_request }
-
-      context 'with one user' do
-        it 'assigns a reviewer to a single user' do
-          _, updates, message = service.execute(content, issuable)
-          translated_string = _("Requested a review from %{developer_to_reference}.")
-          formatted_message = format(translated_string, developer_to_reference: developer.to_reference.to_s)
-
-          expect(updates).to eq(reviewer_ids: [developer.id])
-          expect(message).to eq(formatted_message)
-        end
-
-        it 'explains command' do
-          _, explanations = service.explain(content, issuable)
-
-          expect(explanations).to eq(["Requests a review from #{developer.to_reference}."])
-        end
-      end
-
-      context 'when user is already assigned' do
-        let(:merge_request) { create(:merge_request, source_project: project, reviewers: [developer]) }
-
-        it 'requests a review' do
-          expect_next_instance_of(::MergeRequests::RequestReviewService) do |service|
-            expect(service).to receive(:execute).with(merge_request, developer)
-          end
-
-          _, _, message = service.execute(content, issuable)
-
-          translated_string = _("Requested a review from %{developer_to_reference}.")
-          formatted_message = format(translated_string, developer_to_reference: developer.to_reference.to_s)
-
-          expect(message).to eq(formatted_message)
-        end
-      end
-
-      # CE does not have multiple reviewers
-      context 'assign command with multiple reviewers' do
-        before do
-          project.add_developer(developer2)
-        end
-
-        # There's no guarantee that the reference extractor will preserve
-        # the order of the mentioned users since this is dependent on the
-        # order in which rows are returned. We just ensure that at least
-        # one of the mentioned users is assigned.
-        context 'assigns to one of the two users' do
-          let(:content) { "/request_review @#{developer.username} @#{developer2.username}" }
-
-          it 'assigns to a single reviewer' do
-            _, updates, message = service.execute(content, issuable)
-
-            expect(updates[:reviewer_ids].count).to eq(1)
-            reviewer = updates[:reviewer_ids].first
-            expect([developer.id, developer2.id]).to include(reviewer)
-
-            user = reviewer == developer.id ? developer : developer2
-
-            expect(message).to match("Requested a review from #{user.to_reference}.")
-          end
-        end
-      end
-
-      context 'with "me" alias' do
-        let(:content) { '/request_review me' }
-
-        it 'assigns a reviewer to a single user' do
-          _, updates, message = service.execute(content, issuable)
-          translated_string = _("Requested a review from %{developer_to_reference}.")
-          formatted_message = format(translated_string, developer_to_reference: developer.to_reference.to_s)
-
-          expect(updates).to eq(reviewer_ids: [developer.id])
-          expect(message).to eq(formatted_message)
-        end
-      end
-
-      context 'with no user' do
-        let(:content) { '/request_review' }
-
-        it_behaves_like 'failed command', "Failed to request a review because no user was specified."
       end
     end
 
@@ -1277,26 +1198,6 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
         let(:issuable) { issue }
 
         it_behaves_like 'failed command', 'Could not apply unassign_reviewer command.'
-      end
-
-      context 'with a not-yet-persisted merge request and a preceding assign_reviewer command' do
-        let(:content) do
-          <<-QUICKACTION
-/assign_reviewer #{developer.to_reference}
-/unassign_reviewer #{developer.to_reference}
-          QUICKACTION
-        end
-
-        let(:issuable) { build(:merge_request) }
-
-        it 'adds and then removes a single reviewer in a single step' do
-          _, updates, message = service.execute(content, issuable)
-          translated_string = _("Assigned %{developer_to_reference} as reviewer. Removed reviewer %{developer_to_reference}.")
-          formatted_message = format(translated_string, developer_to_reference: developer.to_reference.to_s)
-
-          expect(updates).to eq(reviewer_ids: [])
-          expect(message).to eq(formatted_message)
-        end
       end
 
       context 'with anything after the command' do
@@ -1856,6 +1757,33 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
         let(:content) { '/due in 2 days' }
         let(:issuable) { issue }
         let(:expected_date) { 2.days.from_now.to_date }
+      end
+    end
+
+    context '/label command' do
+      context 'when target is a group level work item' do
+        let_it_be(:new_group) { create(:group, developers: developer) }
+        let_it_be(:group_level_work_item) { create(:work_item, :group_level, namespace: new_group) }
+        # this label should not be show on the list as belongs to another group
+        let_it_be(:invalid_label) { create(:group_label, title: 'not_from_group', group: group) }
+        let(:container) { new_group }
+
+        # This spec was introduced just to validate that the label finder scopes que query to a single group.
+        # The command checks that labels are available as part of the condition.
+        # Query was timing out in .com https://gitlab.com/gitlab-org/gitlab/-/issues/441123
+        it 'is not available when there are no labels associated with the group' do
+          expect(service.available_commands(group_level_work_item)).not_to include(a_hash_including(name: :label))
+        end
+
+        context 'when a label exists at the group level' do
+          before do
+            create(:group_label, group: new_group)
+          end
+
+          it 'is available' do
+            expect(service.available_commands(group_level_work_item)).to include(a_hash_including(name: :label))
+          end
+        end
       end
     end
 
@@ -2506,48 +2434,6 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
       end
     end
 
-    shared_examples 'only available when issue_or_work_item_feature_flag_enabled' do |command|
-      context 'when issue' do
-        it 'is available' do
-          _, explanations = service.explain(command, issue)
-
-          expect(explanations).not_to be_empty
-        end
-      end
-
-      context 'when project work item' do
-        let_it_be(:work_item) { create(:work_item, project: project) }
-
-        it 'is available' do
-          _, explanations = service.explain(command, work_item)
-
-          expect(explanations).not_to be_empty
-        end
-
-        context 'when feature flag disabled' do
-          before do
-            stub_feature_flags(work_items_alpha: false)
-          end
-
-          it 'is not available' do
-            _, explanations = service.explain(command, work_item)
-
-            expect(explanations).to be_empty
-          end
-        end
-      end
-
-      context 'when group work item' do
-        let_it_be(:work_item) { create(:work_item, :group_level) }
-
-        it 'is not available' do
-          _, explanations = service.explain(command, work_item)
-
-          expect(explanations).to be_empty
-        end
-      end
-    end
-
     describe 'add_email command' do
       let_it_be(:issuable) { issue }
 
@@ -2676,8 +2562,6 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
           expect(service.available_commands(issuable)).not_to include(a_hash_including(name: :add_email))
         end
       end
-
-      it_behaves_like 'only available when issue_or_work_item_feature_flag_enabled', '/add_email'
     end
 
     describe 'remove_email command' do

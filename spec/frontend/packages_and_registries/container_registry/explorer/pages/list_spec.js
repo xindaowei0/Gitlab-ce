@@ -16,10 +16,8 @@ import {
   DELETE_IMAGE_SUCCESS_MESSAGE,
   DELETE_IMAGE_ERROR_MESSAGE,
   GRAPHQL_PAGE_SIZE,
-  GRAPHQL_PAGE_SIZE_METADATA_ENABLED,
   SORT_FIELDS,
   SETTINGS_TEXT,
-  FETCH_IMAGES_LIST_ERROR_MESSAGE,
 } from '~/packages_and_registries/container_registry/explorer/constants';
 import deleteContainerRepositoryMutation from '~/packages_and_registries/container_registry/explorer/graphql/mutations/delete_container_repository.mutation.graphql';
 import getContainerRepositoriesDetails from '~/packages_and_registries/container_registry/explorer/graphql/queries/get_container_repositories_details.query.graphql';
@@ -30,25 +28,19 @@ import PersistedSearch from '~/packages_and_registries/shared/components/persist
 import MetadataDatabaseAlert from '~/packages_and_registries/shared/components/container_registry_metadata_database_alert.vue';
 import { FILTERED_SEARCH_TERM } from '~/vue_shared/components/filtered_search_bar/constants';
 import TitleArea from '~/vue_shared/components/registry/title_area.vue';
-import { helpPagePath } from '~/helpers/help_page_helper';
-import { createAlert } from '~/alert';
 
 import { $toast } from 'jest/packages_and_registries/shared/mocks';
 import {
   graphQLImageListMock,
-  graphQLImageListNullContainerRepositoriesMock,
   graphQLImageDeleteMock,
   deletedContainerRepository,
   graphQLEmptyImageListMock,
   graphQLEmptyGroupImageListMock,
-  graphQLGroupImageListNullContainerRepositoriesMock,
   pageInfo,
   graphQLProjectImageRepositoriesDetailsMock,
   dockerCommands,
 } from '../mock_data';
 import { GlEmptyState, DeleteModal } from '../stubs';
-
-jest.mock('~/alert');
 
 describe('List Page', () => {
   let wrapper;
@@ -111,9 +103,7 @@ describe('List Page', () => {
         RegistryHeader,
         TitleArea,
         DeleteImage,
-        ImageList,
         MetadataContainerScanning: true,
-        ContainerScanningCounts: true,
       },
       mocks: {
         $toast,
@@ -144,7 +134,7 @@ describe('List Page', () => {
     expect(findRegistryHeader().props()).toMatchObject({
       imagesCount: 2,
       metadataLoading: false,
-      helpPagePath: helpPagePath('user/packages/container_registry/index'),
+      helpPagePath: '',
       hideExpirationPolicyData: false,
       showCleanupPolicyLink: false,
       expirationPolicy: {},
@@ -174,7 +164,7 @@ describe('List Page', () => {
     beforeEach(() => {
       const config = {
         showContainerRegistrySettings: true,
-        settingsPath: 'bar',
+        cleanupPoliciesSettingsPath: 'bar',
       };
       mountComponent({ config });
     });
@@ -311,7 +301,7 @@ describe('List Page', () => {
 
       it('cli commands are not visible', async () => {
         mountComponent({ resolver });
-        fireFirstSortUpdate();
+
         await waitForApolloRequestRender();
 
         expect(findCliCommands().exists()).toBe(false);
@@ -319,7 +309,7 @@ describe('List Page', () => {
 
       it('project empty state is visible', async () => {
         mountComponent({ resolver });
-        fireFirstSortUpdate();
+
         await waitForApolloRequestRender();
 
         expect(findProjectEmptyState().exists()).toBe(true);
@@ -335,7 +325,7 @@ describe('List Page', () => {
 
       it('group empty state is visible', async () => {
         mountComponent({ resolver, config });
-        fireFirstSortUpdate();
+
         await waitForApolloRequestRender();
 
         expect(findGroupEmptyState().exists()).toBe(true);
@@ -343,7 +333,7 @@ describe('List Page', () => {
 
       it('cli commands are not visible', async () => {
         mountComponent({ resolver, config });
-        fireFirstSortUpdate();
+
         await waitForApolloRequestRender();
 
         expect(findCliCommands().exists()).toBe(false);
@@ -351,42 +341,10 @@ describe('List Page', () => {
 
       it('link to settings is not visible', async () => {
         mountComponent({ resolver, config });
-        fireFirstSortUpdate();
+
         await waitForApolloRequestRender();
 
         expect(findSettingsLink().exists()).toBe(false);
-      });
-    });
-  });
-
-  describe('GraphQL query returns null', () => {
-    describe.each`
-      pageType     | config                    | response                                              | emptyStateFinder
-      ${'project'} | ${{ isGroupPage: false }} | ${graphQLImageListNullContainerRepositoriesMock}      | ${findProjectEmptyState}
-      ${'group'}   | ${{ isGroupPage: true }}  | ${graphQLGroupImageListNullContainerRepositoriesMock} | ${findGroupEmptyState}
-    `('$pageType page', ({ pageType, config, response, emptyStateFinder }) => {
-      beforeEach(async () => {
-        mountComponent({
-          config,
-          detailsResolver: jest.fn().mockResolvedValue(response),
-          resolver: jest.fn().mockResolvedValue(response),
-        });
-        fireFirstSortUpdate();
-        await waitForApolloRequestRender();
-      });
-
-      it('cli commands are not visible', () => {
-        expect(findCliCommands().exists()).toBe(false);
-      });
-
-      it(`${pageType} empty state is visible`, () => {
-        expect(emptyStateFinder().exists()).toBe(true);
-      });
-
-      it('createAlert is not called', () => {
-        expect(createAlert).not.toHaveBeenCalledWith({
-          message: FETCH_IMAGES_LIST_ERROR_MESSAGE,
-        });
       });
     });
   });
@@ -686,63 +644,6 @@ describe('List Page', () => {
             after: pageInfo.endCursor,
             first: GRAPHQL_PAGE_SIZE,
           }),
-        );
-      });
-
-      describe('with metadata database enabled', () => {
-        it.each`
-          event     | expected
-          ${'prev'} | ${{ before: pageInfo.startCursor, first: null, last: GRAPHQL_PAGE_SIZE_METADATA_ENABLED }}
-          ${'next'} | ${{ after: pageInfo.endCursor, first: GRAPHQL_PAGE_SIZE_METADATA_ENABLED }}
-        `('$event event triggers correct page request', async ({ event, expected }) => {
-          const resolver = jest.fn().mockResolvedValue(graphQLImageListMock);
-          const detailsResolver = jest
-            .fn()
-            .mockResolvedValue(graphQLProjectImageRepositoriesDetailsMock);
-          const config = {
-            isMetadataDatabaseEnabled: true,
-            isGroupPage: false,
-          };
-
-          mountComponent({ resolver, detailsResolver, config });
-          fireFirstSortUpdate();
-          await waitForApolloRequestRender();
-
-          findPersistedPagination().vm.$emit(event);
-          await waitForPromises();
-
-          expect(resolver).toHaveBeenCalledWith(expect.objectContaining(expected));
-          expect(detailsResolver).toHaveBeenCalledWith(expect.objectContaining(expected));
-        });
-
-        it.each`
-          cursor                              | expected
-          ${{ before: pageInfo.startCursor }} | ${{ sort: 'UPDATED_DESC', before: pageInfo.startCursor, first: null, last: GRAPHQL_PAGE_SIZE_METADATA_ENABLED }}
-          ${{ after: pageInfo.endCursor }}    | ${{ sort: 'UPDATED_DESC', after: pageInfo.endCursor, first: GRAPHQL_PAGE_SIZE_METADATA_ENABLED }}
-        `(
-          'calls resolver correctly when persisted search returns $cursor',
-          async ({ cursor, expected }) => {
-            const resolver = jest.fn().mockResolvedValue(graphQLImageListMock);
-            const detailsResolver = jest
-              .fn()
-              .mockResolvedValue(graphQLProjectImageRepositoriesDetailsMock);
-            const config = {
-              isMetadataDatabaseEnabled: true,
-              isGroupPage: false,
-            };
-
-            mountComponent({ resolver, detailsResolver, config });
-
-            findPersistedSearch().vm.$emit('update', {
-              sort: 'UPDATED_DESC',
-              filters: [],
-              pageInfo: cursor,
-            });
-            await waitForApolloRequestRender();
-
-            expect(resolver).toHaveBeenCalledWith(expect.objectContaining(expected));
-            expect(detailsResolver).toHaveBeenCalledWith(expect.objectContaining(expected));
-          },
         );
       });
     });

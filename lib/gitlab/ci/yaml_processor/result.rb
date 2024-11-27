@@ -8,7 +8,7 @@ module Gitlab
       class Result
         include Gitlab::Utils::StrongMemoize
 
-        attr_reader :ci_config, :errors, :warnings,
+        attr_reader :errors, :warnings,
           :root_variables, :root_variables_with_prefill_data,
           :stages, :jobs,
           :workflow_rules, :workflow_name, :workflow_auto_cancel
@@ -41,12 +41,6 @@ module Gitlab
 
         def included_templates
           @included_templates ||= @ci_config.included_templates
-        end
-
-        def uses_keyword?(keyword)
-          jobs.values.any? do |job|
-            job[keyword].present?
-          end
         end
 
         def included_components
@@ -121,7 +115,6 @@ module Gitlab
             resource_group_key: job[:resource_group],
             scheduling_type: job[:scheduling_type],
             id_tokens: job[:id_tokens],
-            execution_config: build_execution_config(job),
             options: {
               image: job[:image],
               services: job[:services],
@@ -133,6 +126,7 @@ module Gitlab
               before_script: job[:before_script],
               script: job[:script],
               manual_confirmation: job[:manual_confirmation],
+              run: job[:run],
               after_script: job[:after_script],
               hooks: job[:hooks],
               environment: job[:environment],
@@ -151,12 +145,6 @@ module Gitlab
 
         def transform_to_array(variables)
           ::Gitlab::Ci::Variables::Helpers.transform_to_array(variables)
-        end
-
-        def build_execution_config(job)
-          {
-            run_steps: job[:run]
-          }.compact.presence
         end
       end
     end

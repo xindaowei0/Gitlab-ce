@@ -3,7 +3,7 @@
     .gl-heading-1
       = s_('DeviceAuth|Authorize device to access to your GitLab account.')
     .div
-      = form_with url: confirm_oauth_device_path, method: :post, class: 'gl-inline-block gl-pr-3' do |f|
+      = form_with url: confirm_oauth_device_path, method: :post, class: 'inline gl-pr-3' do |f|
         .form-group.row
           .col-lg-8.col-sm-10
             = f.label :user_code
@@ -11,5 +11,5 @@
         .div
           = render Pajamas::ButtonComponent.new(type: :submit,
             variant: :confirm,
-            button_options: { data: { testid: 'authorization-button' }}) do
+            button_options: { id: 'commit-changes', testid: 'authorization-button'}) do
             = s_('DeviceAuth|Authorize')

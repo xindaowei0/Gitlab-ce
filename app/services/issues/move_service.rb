@@ -4,8 +4,6 @@ module Issues
   class MoveService < Issuable::Clone::BaseService
     extend ::Gitlab::Utils::Override
 
-    BATCH_SIZE = 100
-
     MoveError = Class.new(StandardError)
 
     def execute(issue, target_project, move_any_issue_type = false)
@@ -24,7 +22,6 @@ module Issues
 
       copy_email_participants
       queue_copy_designs
-      copy_timelogs
 
       new_entity
     end
@@ -93,7 +90,7 @@ module Issues
     def update_old_entity
       super
 
-      recreate_related_issues
+      rewrite_related_issues
       mark_as_moved
     end
 
@@ -146,43 +143,16 @@ module Issues
       log_error(response.message) if response.error?
     end
 
-    def copy_timelogs
-      return if original_entity.timelogs.empty?
-
-      WorkItems::CopyTimelogsWorker.perform_async(original_entity.id, new_entity.id)
-    end
-
     def mark_as_moved
       original_entity.update(moved_to: new_entity)
     end
 
-    def recreate_related_issues
+    def rewrite_related_issues
       source_issue_links = IssueLink.for_source(original_entity)
+      source_issue_links.update_all(source_id: new_entity.id)
+
       target_issue_links = IssueLink.for_target(original_entity)
-
-      source_issue_links.each_batch(of: BATCH_SIZE) do |links_batch|
-        new_links = new_links(links_batch, reference_attribute: 'source_id')
-        ::IssueLink.insert_all!(new_links) if new_links.any?
-      end
-
-      target_issue_links.each_batch(of: BATCH_SIZE) do |links_batch|
-        new_links = new_links(links_batch, reference_attribute: 'target_id')
-        ::IssueLink.insert_all!(new_links) if new_links.any?
-      end
-
-      source_issue_links.each_batch(of: BATCH_SIZE) do |links_batch|
-        links_batch.delete_all
-      end
-
-      target_issue_links.each_batch(of: BATCH_SIZE) do |links_batch|
-        links_batch.delete_all
-      end
-    end
-
-    def new_links(links_batch, reference_attribute:)
-      links_batch.map do |link|
-        link.attributes.except('id', 'namespace_id').merge(reference_attribute => new_entity.id)
-      end
+      target_issue_links.update_all(target_id: new_entity.id)
     end
 
     def copy_contacts

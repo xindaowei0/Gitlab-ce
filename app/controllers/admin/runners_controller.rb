@@ -3,8 +3,6 @@
 class Admin::RunnersController < Admin::ApplicationController
   include RunnerSetupScripts
 
-  TAGS_LIMIT = 20
-
   before_action :runner, only: [:show, :edit, :register, :update]
 
   feature_category :runner
@@ -25,7 +23,7 @@ class Admin::RunnersController < Admin::ApplicationController
   end
 
   def update
-    if Ci::Runners::UpdateRunnerService.new(current_user, @runner).execute(runner_params).success?
+    if Ci::Runners::UpdateRunnerService.new(@runner).execute(runner_params).success?
       respond_to do |format|
         format.html { redirect_to edit_admin_runner_path(@runner) }
       end
@@ -36,9 +34,9 @@ class Admin::RunnersController < Admin::ApplicationController
   end
 
   def tag_list
-    tags = Ci::TagsFinder.new(params: params).execute.limit(TAGS_LIMIT)
+    tags = Autocomplete::ActsAsTaggableOn::TagsFinder.new(params: params).execute
 
-    render json: Ci::TagSerializer.new.represent(tags)
+    render json: ActsAsTaggableOn::TagSerializer.new.represent(tags)
   end
 
   def runner_setup_scripts

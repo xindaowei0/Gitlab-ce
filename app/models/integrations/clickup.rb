@@ -1,8 +1,7 @@
 # frozen_string_literal: true
 
 module Integrations
-  class Clickup < Integration
-    include Base::IssueTracker
+  class Clickup < BaseIssueTracker
     include HasIssueTrackerFields
     include HasAvatar
 
@@ -21,10 +20,13 @@ module Integrations
     end
 
     def self.help
-      build_help_page_url(
-        'user/project/integrations/clickup.md',
-        s_("IssueTracker|Use ClickUp as this project's issue tracker.")
-      )
+      docs_link = ActionController::Base.helpers.link_to _('Learn more.'),
+        Rails.application.routes.url_helpers.help_page_url('user/project/integrations/clickup'),
+        target: '_blank',
+        rel: 'noopener noreferrer'
+      format(s_(
+        "IssueTracker|Use ClickUp as this project's issue tracker. %{docs_link}"
+      ).html_safe, docs_link: docs_link.html_safe)
     end
 
     def self.to_param

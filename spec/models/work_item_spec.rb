@@ -92,91 +92,6 @@ RSpec.describe WorkItem, feature_category: :portfolio_management do
     end
   end
 
-  describe '#create_dates_source_from_current_dates' do
-    let_it_be(:start_date) { nil }
-    let_it_be(:due_date) { nil }
-    let(:dates_source) { work_item.dates_source }
-
-    let_it_be_with_reload(:work_item) do
-      create(:work_item, project: reusable_project, start_date: start_date, due_date: due_date)
-    end
-
-    before do
-      work_item.update!(start_date: start_date, due_date: due_date)
-    end
-
-    subject(:create_dates_source_from_current_dates) { work_item.create_dates_source_from_current_dates }
-
-    context 'when both due_date and start_date are present' do
-      let_it_be(:due_date) { Time.zone.tomorrow }
-      let_it_be(:start_date) { Time.zone.today }
-
-      it 'creates dates_source with correct attributes' do
-        expect { create_dates_source_from_current_dates }.to change { WorkItems::DatesSource.count }.by(1)
-
-        expect(dates_source.reload).to have_attributes(
-          due_date: due_date,
-          start_date: start_date,
-          start_date_is_fixed: true,
-          due_date_is_fixed: true,
-          start_date_fixed: start_date,
-          due_date_fixed: due_date
-        )
-      end
-    end
-
-    context 'when only due_date is present' do
-      let_it_be(:due_date) { Time.zone.tomorrow }
-      let_it_be(:start_date) { nil }
-
-      it 'creates dates_source with correct attributes' do
-        create_dates_source_from_current_dates
-
-        expect(dates_source).to have_attributes(
-          due_date: work_item.due_date,
-          start_date: nil,
-          start_date_is_fixed: true,
-          due_date_is_fixed: true,
-          start_date_fixed: nil,
-          due_date_fixed: work_item.due_date
-        )
-      end
-    end
-
-    context 'when only start_date is present' do
-      let_it_be(:due_date) { nil }
-      let_it_be(:start_date) { Time.zone.today }
-
-      it 'creates dates_source with correct attributes' do
-        create_dates_source_from_current_dates
-
-        expect(dates_source).to have_attributes(
-          due_date: nil,
-          start_date: work_item.start_date,
-          start_date_is_fixed: true,
-          due_date_is_fixed: true,
-          start_date_fixed: work_item.start_date,
-          due_date_fixed: nil
-        )
-      end
-    end
-
-    context 'when neither due_date nor start_date is present' do
-      it 'creates dates_source with correct attributes' do
-        dates_source = work_item.create_dates_source_from_current_dates
-
-        expect(dates_source).to have_attributes(
-          due_date: nil,
-          start_date: nil,
-          start_date_is_fixed: false,
-          due_date_is_fixed: false,
-          start_date_fixed: nil,
-          due_date_fixed: nil
-        )
-      end
-    end
-  end
-
   describe '#noteable_target_type_name' do
     it 'returns `issue` as the target name' do
       work_item = build(:work_item)
@@ -483,12 +398,6 @@ RSpec.describe WorkItem, feature_category: :portfolio_management do
   describe '#link_reference_pattern' do
     let(:match_data) { described_class.link_reference_pattern.match(link_reference_url) }
 
-    before_all do
-      # Required on the unlikely event that factory lint specs load the WorkItem class for the first time as
-      # those will define the instance's URL to be gitlab.com and link_reference_pattern is memoized in the class
-      described_class.instance_variable_set(:@link_reference_pattern, nil)
-    end
-
     context 'with work item url' do
       let(:link_reference_url) { 'http://localhost/namespace/project/-/work_items/1' }
 
@@ -511,14 +420,14 @@ RSpec.describe WorkItem, feature_category: :portfolio_management do
   describe '#linked_items_keyset_order' do
     subject { described_class.linked_items_keyset_order }
 
-    it { is_expected.to eq('"issue_links"."id" DESC') }
+    it { is_expected.to eq('"issue_links"."id" ASC') }
   end
 
   context 'with hierarchy' do
-    let_it_be(:type1) { create(:work_item_type, :non_default) }
-    let_it_be(:type2) { create(:work_item_type, :non_default) }
-    let_it_be(:type3) { create(:work_item_type, :non_default) }
-    let_it_be(:type4) { create(:work_item_type, :non_default) }
+    let_it_be(:type1) { create(:work_item_type, namespace: reusable_project.namespace) }
+    let_it_be(:type2) { create(:work_item_type, namespace: reusable_project.namespace) }
+    let_it_be(:type3) { create(:work_item_type, namespace: reusable_project.namespace) }
+    let_it_be(:type4) { create(:work_item_type, namespace: reusable_project.namespace) }
     let_it_be(:hierarchy_restriction1) { create(:hierarchy_restriction, parent_type: type1, child_type: type2) }
     let_it_be(:hierarchy_restriction2) { create(:hierarchy_restriction, parent_type: type2, child_type: type2) }
     let_it_be(:hierarchy_restriction3) { create(:hierarchy_restriction, parent_type: type2, child_type: type3) }
@@ -545,12 +454,6 @@ RSpec.describe WorkItem, feature_category: :portfolio_management do
 
       it 'returns an empty array if there are no ancestors' do
         expect(item1.ancestors).to be_empty
-      end
-    end
-
-    describe '#descendants' do
-      it 'returns all descendants' do
-        expect(item1.descendants).to match_array([item2_1, item2_2, item3_1, item3_2, item4])
       end
     end
 
@@ -591,11 +494,11 @@ RSpec.describe WorkItem, feature_category: :portfolio_management do
     end
 
     context 'with ParentLink relation' do
-      let_it_be(:old_type) { create(:work_item_type, :non_default) }
-      let_it_be(:new_type) { create(:work_item_type, :non_default) }
+      let_it_be(:old_type) { create(:work_item_type) }
+      let_it_be(:new_type) { create(:work_item_type) }
 
       context 'with hierarchy restrictions' do
-        let_it_be(:child_type) { create(:work_item_type, :non_default) }
+        let_it_be(:child_type) { create(:work_item_type) }
 
         let_it_be_with_reload(:parent) { create(:work_item, work_item_type: old_type, project: reusable_project) }
         let_it_be_with_reload(:child) { create(:work_item, work_item_type: child_type, project: reusable_project) }
@@ -913,67 +816,6 @@ RSpec.describe WorkItem, feature_category: :portfolio_management do
       end
 
       specify { expect(work_item.start_date).to eq(work_item.dates_source.start_date) }
-    end
-  end
-
-  describe '#max_depth_reached?' do
-    let_it_be(:work_item) { create(:work_item) }
-    let_it_be(:child_type) { create(:work_item_type) }
-
-    context 'when there is no hierarchy restriction' do
-      it 'returns false' do
-        expect(work_item.max_depth_reached?(child_type)).to be false
-      end
-    end
-
-    context 'when there is a hierarchy restriction without maximum depth' do
-      before do
-        create(:hierarchy_restriction,
-          parent_type_id: work_item.work_item_type_id,
-          child_type_id: child_type.id,
-          maximum_depth: nil)
-      end
-
-      it 'returns false' do
-        expect(work_item.max_depth_reached?(child_type)).to be false
-      end
-    end
-
-    context 'when there is a hierarchy restriction with maximum depth' do
-      let(:max_depth) { 3 }
-
-      before do
-        create(:hierarchy_restriction,
-          parent_type_id: work_item.work_item_type_id,
-          child_type_id: child_type.id,
-          maximum_depth: max_depth)
-      end
-
-      context 'when work item type is the same as child type' do
-        let(:child_type) { work_item.work_item_type }
-
-        it 'returns true when depth is reached' do
-          allow(work_item).to receive_message_chain(:same_type_base_and_ancestors, :count).and_return(max_depth)
-          expect(work_item.max_depth_reached?(child_type)).to be true
-        end
-
-        it 'returns false when depth is not reached' do
-          allow(work_item).to receive_message_chain(:same_type_base_and_ancestors, :count).and_return(max_depth - 1)
-          expect(work_item.max_depth_reached?(child_type)).to be false
-        end
-      end
-
-      context 'when work item type is different from child type' do
-        it 'returns true when depth is reached' do
-          allow(work_item).to receive_message_chain(:hierarchy, :base_and_ancestors, :count).and_return(max_depth)
-          expect(work_item.max_depth_reached?(child_type)).to be true
-        end
-
-        it 'returns false when depth is not reached' do
-          allow(work_item).to receive_message_chain(:hierarchy, :base_and_ancestors, :count).and_return(max_depth - 1)
-          expect(work_item.max_depth_reached?(child_type)).to be false
-        end
-      end
     end
   end
 end

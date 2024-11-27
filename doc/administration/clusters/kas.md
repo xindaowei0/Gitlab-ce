@@ -113,7 +113,6 @@ To enable the agent server on multiple nodes:
    - Optional. By default, kas uses the `grpc` scheme. If you use TLS on the private API endpoint, configure `OWN_PRIVATE_API_SCHEME=grpcs`.
 
 1. [Reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation).
-1. Optional. If you use a multi-server environment with separate GitLab Rails and Sidekiq nodes, enable the agent server on the Sidekiq nodes.
 
 ##### Agent server node settings
 
@@ -155,24 +154,6 @@ This cookie is called `_gitlab_kas` and it contains an encrypted
 session ID, like the [`_gitlab_session` cookie](../../user/profile/index.md#cookies-used-for-sign-in).
 The `_gitlab_kas` cookie must be sent to the KAS proxy endpoint with every request
 to authenticate and authorize the user.
-
-## Enable receptive agents
-
-DETAILS:
-**Tier:** Ultimate
-**Offering:** Self-managed
-
-> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/12180) in GitLab 17.4.
-
-[Receptive agents](../../user/clusters/agent/index.md#receptive-agents) allow GitLab to integrate with Kubernetes clusters
-that cannot establish a network connection to the GitLab instance, but can be connected to by GitLab.
-
-To enable receptive agents:
-
-1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings > General**.
-1. Expand **GitLab Agent for Kubernetes**.
-1. Turn on the **Enable receptive mode** toggle.
 
 ## Troubleshooting
 

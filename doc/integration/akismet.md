@@ -1,5 +1,5 @@
 ---
-stage: Software Supply Chain Security
+stage: Govern
 group: Anti-Abuse
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
@@ -16,7 +16,7 @@ Akismet for review, and instance administrators can
 [mark snippets as spam](../user/snippets.md#mark-snippet-as-spam).
 
 Detected spam is rejected, and an entry is added in the **Spam log** section of the
-**Admin** area.
+Admin area.
 
 Privacy note: GitLab submits the user's IP and user agent to Akismet.
 
@@ -38,14 +38,14 @@ To use Akismet:
 1. Sign in or create a new account.
 1. Select **Show** to reveal the API key, and copy the API key's value.
 1. Sign in to GitLab as an administrator.
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin area**.
 1. Select **Settings > Reporting**.
 1. Expand **Spam and Anti-bot Protection**.
 1. Select the **Enable Akismet** checkbox.
 1. Fill in the API key from step 3.
 1. Save the configuration.
 
-![Screenshot of Akismet settings](img/akismet_settings_v8_5.png)
+![Screenshot of Akismet settings](img/akismet_settings.png)
 
 ## Train the Akismet filter
 
@@ -61,12 +61,12 @@ From here you can review if entries are really spam. If one of them is not reall
 spam, you can use the **Submit as ham** button to tell Akismet that it falsely
 recognized an entry as spam.
 
-![Screenshot of spam logs](img/spam_log_v8_11.png)
+![Screenshot of spam logs](img/spam_log.png)
 
 If an entry that is actually spam was not recognized as such, you can also submit
 this information to Akismet. The **Submit as spam** button is only displayed
 to administrator users.
 
-![Screenshot of Issue](img/submit_issue_v8_11.png)
+![Screenshot of Issue](img/submit_issue.png)
 
 Training Akismet helps it to recognize spam more accurately in the future.

@@ -51,7 +51,7 @@ export default {
     ISSUES_GROUP_TITLE,
     PAGES_GROUP_TITLE,
     GROUPS_GROUP_TITLE,
-    MERGE_REQUESTS_GROUP_TITLE: s__('GlobalSearch|Merge requests'),
+    MERGE_REQUESTS_GROUP_TITLE: s__('GlobalSearch|Merge Requests'),
     RECENT_ISSUES_GROUP_TITLE: s__('GlobalSearch|Recent issues'),
     RECENT_EPICS_GROUP_TITLE: s__('GlobalSearch|Recent epics'),
     RECENT_MERGE_REQUESTS_GROUP_TITLE: s__('GlobalSearch|Recent merge requests'),
@@ -162,7 +162,7 @@ export default {
   <div>
     <gl-alert
       v-if="autocompleteError"
-      class="gl-mt-2 gl-text-default"
+      class="gl-mt-2 gl-text-primary"
       :dismissible="false"
       variant="danger"
     >
@@ -192,13 +192,13 @@ export default {
             <span class="gl-flex gl-min-w-0 gl-grow gl-flex-col">
               <span
                 v-safe-html="highlightedName(item.text)"
-                class="gl-truncate gl-text-strong"
+                class="gl-truncate gl-text-gray-900"
                 data-testid="autocomplete-item-name"
               ></span>
               <span
                 v-if="item.value"
                 v-safe-html="item.namespace"
-                class="gl-truncate gl-text-sm gl-text-subtle"
+                class="gl-truncate gl-text-sm gl-text-gray-500"
                 data-testid="autocomplete-item-namespace"
               ></span>
             </span>

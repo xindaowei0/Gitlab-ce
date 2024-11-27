@@ -48,16 +48,15 @@ export default {
 };
 </script>
 <template>
-  <gl-disclosure-dropdown-item :item="item" class="ci-job-component" data-testid="job-item">
+  <gl-disclosure-dropdown-item :item="item">
     <template #list-item>
-      <div class="-gl-my-2 gl-flex gl-h-6">
+      <div class="gl-flex -gl-my-2 gl-h-6">
         <job-name-component
           v-gl-tooltip.viewport.left
-          class="-gl-my-2 gl-min-w-0"
+          class="-gl-my-2"
           :title="tooltipText"
           :name="job.name"
           :status="status"
-          data-testid="job-name"
         />
         <job-action-button
           v-if="hasJobAction"

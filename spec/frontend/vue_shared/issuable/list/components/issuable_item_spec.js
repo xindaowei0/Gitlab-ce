@@ -3,14 +3,11 @@ import { nextTick } from 'vue';
 import { useFakeDate } from 'helpers/fake_date';
 import { TEST_HOST } from 'helpers/test_constants';
 import { shallowMountExtended as shallowMount } from 'helpers/vue_test_utils_helper';
-import waitForPromises from 'helpers/wait_for_promises';
 import IssuableItem from '~/vue_shared/issuable/list/components/issuable_item.vue';
 import WorkItemTypeIcon from '~/work_items/components/work_item_type_icon.vue';
-import WorkItemRelationshipIcons from '~/work_items/components/shared/work_item_relationship_icons.vue';
 import IssuableAssignees from '~/issuable/components/issue_assignees.vue';
 
 import { localeDateFormat } from '~/lib/utils/datetime/locale_dateformat';
-import { mockBlockedByLinkedItem as mockLinkedItems } from 'jest/work_items/mock_data';
 import { mockIssuable, mockRegularLabel } from '../mock_data';
 
 const createComponent = ({
@@ -37,12 +34,6 @@ const createComponent = ({
     slots,
     stubs: {
       GlSprintf,
-      WorkItemRelationshipIcons,
-    },
-    mocks: {
-      $apollo: {
-        queries: { childItemLinkedItems: { loading: false } },
-      },
     },
   });
 
@@ -58,10 +49,10 @@ describe('IssuableItem', () => {
 
   const findTimestampWrapper = () => wrapper.findByTestId('issuable-timestamp');
   const findWorkItemTypeIcon = () => wrapper.findComponent(WorkItemTypeIcon);
+  const findIssuableTitleLink = () => wrapper.findComponentByTestId('issuable-title-link');
   const findIssuableItemWrapper = () => wrapper.findByTestId('issuable-item-wrapper');
   const findIssuablePrefetchTrigger = () => wrapper.findByTestId('issuable-prefetch-trigger');
   const findStatusEl = () => wrapper.findByTestId('issuable-status');
-  const findRelationshipIcons = () => wrapper.findComponent(WorkItemRelationshipIcons);
 
   describe('computed', () => {
     describe('author', () => {
@@ -169,7 +160,7 @@ describe('IssuableItem', () => {
       it('returns `issuable.assignees` reference when it is available', () => {
         wrapper = createComponent();
 
-        expect(wrapper.vm.assignees).toStrictEqual(mockIssuable.assignees);
+        expect(wrapper.vm.assignees).toBe(mockIssuable.assignees);
       });
     });
 
@@ -586,14 +577,6 @@ describe('IssuableItem', () => {
       });
     });
 
-    it('renders relationship icons if linked item widget is available', async () => {
-      const issuableWithLinkedItems = { ...mockIssuable, widgets: [mockLinkedItems] };
-      wrapper = createComponent({ issuable: issuableWithLinkedItems });
-      await waitForPromises();
-
-      expect(findRelationshipIcons().exists()).toBe(true);
-    });
-
     it('renders issuable updatedAt info', () => {
       wrapper = createComponent();
 
@@ -647,37 +630,16 @@ describe('IssuableItem', () => {
   });
 
   describe('when preventing redirect on clicking the link', () => {
-    beforeEach(() => {
-      window.open = jest.fn();
-    });
-    it('emits an event on row click', async () => {
-      const { id, iid, webUrl, type: workItemType } = mockIssuable;
+    it('emits an event on item click', () => {
+      const { iid, webUrl } = mockIssuable;
 
       wrapper = createComponent({
         preventRedirect: true,
-        showCheckbox: false,
       });
 
-      await findIssuableItemWrapper().trigger('click');
+      findIssuableTitleLink().vm.$emit('click', new MouseEvent('click'));
 
-      expect(wrapper.emitted('select-issuable')).toEqual([[{ id, iid, webUrl, workItemType }]]);
-    });
-
-    it('includes fullPath in emitted event for work items', async () => {
-      const { id, iid, webUrl, type: workItemType } = mockIssuable;
-      const fullPath = 'gitlab-org/gitlab';
-
-      wrapper = createComponent({
-        preventRedirect: true,
-        showCheckbox: false,
-        issuable: { ...mockIssuable, namespace: { fullPath } },
-      });
-
-      await findIssuableItemWrapper().trigger('click');
-
-      expect(wrapper.emitted('select-issuable')).toEqual([
-        [{ id, iid, webUrl, fullPath, workItemType }],
-      ]);
+      expect(wrapper.emitted('select-issuable')).toEqual([[{ iid, webUrl }]]);
     });
 
     it('does not apply highlighted class when item is not active', () => {

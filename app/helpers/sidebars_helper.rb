@@ -36,14 +36,14 @@ module SidebarsHelper
     Sidebars::Context.new(**context_data, **args)
   end
 
-  def super_sidebar_context(user, group:, project:, panel:, panel_type:)
+  def super_sidebar_context(user, group:, project:, panel:, panel_type:) # rubocop:disable Metrics/AbcSize
     return super_sidebar_logged_out_context(panel: panel, panel_type: panel_type) unless user
 
     super_sidebar_logged_in_context(user, group: group, project: project, panel: panel, panel_type: panel_type)
   end
 
-  def super_sidebar_logged_out_context(panel:, panel_type:)
-    super_sidebar_instance_version_data.merge(super_sidebar_whats_new_data).merge({
+  def super_sidebar_logged_out_context(panel:, panel_type:) # rubocop:disable Metrics/AbcSize
+    {
       is_logged_in: false,
       context_switcher_links: context_switcher_links,
       current_menu_items: panel.super_sidebar_menu_items,
@@ -51,15 +51,18 @@ module SidebarsHelper
       support_path: support_url,
       docs_path: help_docs_path,
       display_whats_new: display_whats_new?,
+      whats_new_most_recent_release_items_count: whats_new_most_recent_release_items_count,
+      whats_new_version_digest: whats_new_version_digest,
       show_version_check: show_version_check?,
+      gitlab_version: Gitlab.version_info,
+      gitlab_version_check: gitlab_version_check,
       search: search_data,
       panel_type: panel_type,
-      shortcut_links: shortcut_links,
-      terms: terms_link
-    })
+      shortcut_links: shortcut_links
+    }
   end
 
-  def super_sidebar_logged_in_context(user, group:, project:, panel:, panel_type:)
+  def super_sidebar_logged_in_context(user, group:, project:, panel:, panel_type:) # rubocop:disable Metrics/AbcSize
     super_sidebar_logged_out_context(panel: panel, panel_type: panel_type).merge({
       is_logged_in: true,
       is_admin: user.can_admin_all_resources?,
@@ -97,9 +100,7 @@ module SidebarsHelper
       sign_out_link: destroy_user_session_path,
       issues_dashboard_path: issues_dashboard_path(assignee_username: user.username),
       merge_request_dashboard_path: user.merge_request_dashboard_enabled? ? merge_requests_dashboard_path : nil,
-
       todos_dashboard_path: dashboard_todos_path,
-
       create_new_menu_groups: create_new_menu_groups(group: group, project: project),
       merge_request_menu: create_merge_request_menu(user),
       projects_path: dashboard_projects_path,
@@ -116,24 +117,6 @@ module SidebarsHelper
       track_visits_path: track_namespace_visits_path,
       work_items: work_items_modal_data(group)
     })
-  end
-
-  def super_sidebar_instance_version_data
-    return {} unless show_version_check?
-
-    {
-      gitlab_version: Gitlab.version_info,
-      gitlab_version_check: gitlab_version_check
-    }
-  end
-
-  def super_sidebar_whats_new_data
-    return {} unless display_whats_new?
-
-    {
-      whats_new_most_recent_release_items_count: whats_new_most_recent_release_items_count,
-      whats_new_version_digest: whats_new_version_digest
-    }
   end
 
   def work_items_modal_data(group)
@@ -368,7 +351,6 @@ module SidebarsHelper
           id: project.id,
           name: project.name,
           namespace: project.full_name,
-          fullPath: project.full_path,
           webUrl: project_path(project),
           avatarUrl: project.avatar_url
         }
@@ -382,7 +364,6 @@ module SidebarsHelper
           id: group.id,
           name: group.name,
           namespace: group.full_name,
-          fullPath: group.full_path,
           webUrl: group_path(group),
           avatarUrl: group.avatar_url
         }
@@ -484,10 +465,6 @@ module SidebarsHelper
     else
       []
     end
-  end
-
-  def terms_link
-    Gitlab::CurrentSettings.terms ? '/-/users/terms' : nil
   end
 end
 

@@ -4,7 +4,7 @@ RSpec.shared_examples 'resource access tokens missing access rights' do
   it 'does not show access token page' do
     visit resource_settings_access_tokens_path
 
-    expect(page).to have_content("Page not found")
+    expect(page).to have_content("Page Not Found")
   end
 end
 
@@ -196,8 +196,6 @@ RSpec.shared_examples '#create access token' do
 
       parsed_body = Gitlab::Json.parse(response.body)
       expect(parsed_body['new_token']).not_to be_blank
-      expect(parsed_body['active_access_tokens'].length).to be > 0
-      expect(parsed_body['total']).to be > 0
       expect(parsed_body['errors']).to be_blank
       expect(response).to have_gitlab_http_status(:success)
     end

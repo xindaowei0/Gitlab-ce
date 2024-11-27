@@ -61,8 +61,7 @@ RSpec.shared_context 'project navbar structure' do
         nav_item: _('Deploy'),
         nav_sub_items: [
           _('Releases'),
-          s_('FeatureFlags|Feature flags'),
-          _('Model registry')
+          s_('FeatureFlags|Feature flags')
         ]
       },
       {
@@ -92,7 +91,7 @@ RSpec.shared_context 'project navbar structure' do
           _('General'),
           _('Integrations'),
           _('Webhooks'),
-          _('Access tokens'),
+          _('Access Tokens'),
           _('Repository'),
           _('Merge requests'),
           _('CI/CD'),
@@ -111,7 +110,7 @@ RSpec.shared_context 'project navbar structure' do
       _('General'),
       _('Integrations'),
       _('Webhooks'),
-      _('Access tokens'),
+      _('Access Tokens'),
       _('Repository'),
       _('Merge requests'),
       _('CI/CD'),
@@ -139,7 +138,7 @@ RSpec.shared_context 'group navbar structure' do
         _('General'),
         _('Integrations'),
         _('Webhooks'),
-        _('Access tokens'),
+        _('Access Tokens'),
         _('Projects'),
         _('Repository'),
         _('CI/CD'),

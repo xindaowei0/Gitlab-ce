@@ -49,9 +49,7 @@ RSpec.describe ::Ci::Runners::UnregisterRunnerManagerService, '#execute', :freez
 
           expect do
             expect(execute).to be_success
-          end.to change { runner.reload.read_attribute(:contacted_at) }
-            .from(a_kind_of(ActiveSupport::TimeWithZone))
-            .to(nil)
+          end.to change { runner.reload.read_attribute(:contacted_at) }.from(Time.current).to(nil)
         end
       end
     end
@@ -74,7 +72,7 @@ RSpec.describe ::Ci::Runners::UnregisterRunnerManagerService, '#execute', :freez
       it 'returns error and leaves runner_manager1', :aggregate_failures do
         expect do
           expect(execute).to be_error
-          expect(execute.message).to eq('`system_id` needs to be specified.')
+          expect(execute.message).to eq('`system_id` needs to be specified for runners created in the UI.')
         end.to not_change { Ci::Runner.count }
            .and not_change { Ci::RunnerManager.count }
       end

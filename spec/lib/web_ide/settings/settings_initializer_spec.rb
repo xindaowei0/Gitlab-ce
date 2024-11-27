@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "fast_spec_helper"
+require_relative "../web_ide_fast_spec_helper"
 
 RSpec.describe WebIde::Settings::SettingsInitializer, :web_ide_fast, feature_category: :web_ide do
   let(:all_possible_requested_setting_names) { WebIde::Settings::DefaultSettings.default_settings.keys }
@@ -22,7 +22,7 @@ RSpec.describe WebIde::Settings::SettingsInitializer, :web_ide_fast, feature_cat
             item_url: "https://open-vsx.org/vscode/item",
             nls_base_url: "",
             publisher_url: "",
-            resource_url_template: 'https://open-vsx.org/vscode/asset/{publisher}/{name}/{version}/Microsoft.VisualStudio.Code.WebResources/{path}',
+            resource_url_template: "https://open-vsx.org/vscode/unpkg/{publisher}/{name}/{version}/{path}",
             service_url: "https://open-vsx.org/vscode/gallery"
           },
           vscode_extensions_gallery_metadata: {}

@@ -9,6 +9,10 @@
   line-height: 20px;
 }
 
+.report-block-child-icon {
+  height: 20px;
+}
+
 .report-block-list {
   list-style: none;
   padding: 0 1px;
@@ -19,15 +23,15 @@
   display: flex;
 
   &.failed svg {
-    @apply gl-fill-icon-danger;
+    color: var(--red-500, $red-500);
   }
 
   &.success svg {
-    @apply gl-fill-icon-success;
+    color: var(--green-500, $green-500);
   }
 
   &.neutral svg {
-    @apply gl-fill-icon-subtle;
+    color: var(--gray-500, $gray-500);
   }
 
   .ci-status-icon {
@@ -59,5 +63,9 @@
     word-wrap: break-word;
     word-break: break-all;
   }
+}
+
+.report-block-issue-code {
+  width: 600px;
 }
 

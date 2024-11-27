@@ -3,10 +3,9 @@ module API
   class NpmProjectPackages < ::API::Base
     ERROR_REASON_TO_HTTP_STATUS_MAPPTING = {
       ::Packages::Npm::CreatePackageService::ERROR_REASON_INVALID_PARAMETER => 400,
-      ::Packages::Npm::CreatePackageService::ERROR_REASON_PACKAGE_EXISTS => 403,
       ::Packages::Npm::CreatePackageService::ERROR_REASON_PACKAGE_LEASE_TAKEN => 400,
-      ::Packages::Npm::CreatePackageService::ERROR_REASON_PACKAGE_PROTECTED => 403,
-      ::Packages::Npm::CreatePackageService::ERROR_REASON_UNAUTHORIZED => 403
+      ::Packages::Npm::CreatePackageService::ERROR_REASON_PACKAGE_EXISTS => 403,
+      ::Packages::Npm::CreatePackageService::ERROR_REASON_PACKAGE_PROTECTED => 403
     }.freeze
 
     helpers ::API::Helpers::Packages::Npm
@@ -20,24 +19,12 @@ module API
     end
 
     helpers do
-      include Gitlab::Utils::StrongMemoize
+      def endpoint_scope
+        :project
+      end
 
       def error_reason_to_http_status(reason)
         ERROR_REASON_TO_HTTP_STATUS_MAPPTING.fetch(reason, 400)
-      end
-
-      def metadata_cache
-        ::Packages::Npm::MetadataCache
-          .find_by_package_name_and_project_id(params[:package_name], project.id)
-      end
-      strong_memoize_attr :metadata_cache
-
-      def project
-        user_project(action: :read_package)
-      end
-
-      def project_id_or_nil
-        params[:id]
       end
     end
 
@@ -97,11 +84,7 @@ module API
         if headers['Npm-Command'] == 'deprecate'
           authorize_destroy_package!(project)
 
-          response = ::Packages::Npm::EnqueueDeprecatePackageWorkerService.new(project, nil, declared(params).to_hash).execute
-
-          if response.error? && response.reason == :no_versions_to_deprecate
-            bad_request_missing_attribute!('package versions to deprecate')
-          end
+          ::Packages::Npm::DeprecatePackageService.new(project, declared(params)).execute(async: true)
         else
           authorize_create_package!(project)
 
@@ -140,7 +123,7 @@ module API
         authenticate_non_public: true
       get '*package_name', format: false, requirements: ::API::Helpers::Packages::Npm::NPM_ENDPOINT_REQUIREMENTS do
         package_name = declared_params[:package_name]
-        packages = ::Packages::Npm::PackageFinder.new(project: project_or_nil, params: { package_name: package_name }).execute
+        packages = ::Packages::Npm::PackageFinder.new(package_name, project: project_or_nil).execute
 
         # In order to redirect a request, packages should not exist (without taking the user into account).
         redirect_request = project_or_nil.blank? || packages.empty?

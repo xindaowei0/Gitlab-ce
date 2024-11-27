@@ -2,7 +2,6 @@
 import { GlAvatarLabeled, GlBadge, GlIcon, GlTooltipDirective } from '@gitlab/ui';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { truncate } from '~/lib/utils/text_utility';
-import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { USER_AVATAR_SIZE, LENGTH_OF_USER_NOTE_TOOLTIP } from './constants';
 
 export default {
@@ -44,9 +43,6 @@ export default {
     userNoteShort() {
       return truncate(this.user.note, LENGTH_OF_USER_NOTE_TOOLTIP);
     },
-    userId() {
-      return getIdFromGraphQLId(this.user.id);
-    },
   },
   USER_AVATAR_SIZE,
 };
@@ -56,7 +52,7 @@ export default {
   <div
     v-if="user"
     class="js-user-popover gl-inline-block"
-    :data-user-id="userId"
+    :data-user-id="user.id"
     :data-username="user.username"
   >
     <gl-avatar-labeled
@@ -68,7 +64,7 @@ export default {
       :sub-label-link="subLabel.link"
     >
       <template #meta>
-        <div v-if="user.note" class="gl-p-1 gl-text-subtle">
+        <div v-if="user.note" class="gl-p-1 gl-text-gray-500">
           <gl-icon v-gl-tooltip="userNoteShort" name="document" />
         </div>
         <div

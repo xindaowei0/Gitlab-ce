@@ -16,6 +16,8 @@ module Gitlab
           @globs = Array(clause[:paths])
           @project_path = clause[:project]
           @ref = clause[:ref]
+
+          @top_level_only = @globs.all?(&method(:top_level_glob?))
         end
 
         def satisfied_by?(_pipeline, context)
@@ -24,11 +26,8 @@ module Gitlab
 
           context = change_context(context) if @project_path
 
-          expanded_globs = expand_globs(context)
-          top_level_only = expanded_globs.all?(&method(:top_level_glob?))
-
-          paths = worktree_paths(context, top_level_only)
-          exact_globs, extension_globs, pattern_globs = separate_globs(expanded_globs)
+          paths = worktree_paths(context)
+          exact_globs, extension_globs, pattern_globs = separate_globs(context)
 
           exact_matches?(paths, exact_globs) ||
             matches_extension?(paths, extension_globs) ||
@@ -37,21 +36,23 @@ module Gitlab
 
         private
 
-        def separate_globs(expanded_globs)
+        def separate_globs(context)
+          expanded_globs = expand_globs(context)
+
           grouped = expanded_globs.group_by { |glob| glob_type(glob) }
           grouped.values_at(:exact, :extension, :pattern).map { |globs| Array(globs) }
         end
 
         def expand_globs(context)
           @globs.map do |glob|
-            expand_value_nested(glob, context)
+            expand_value(glob, context)
           end
         end
 
-        def worktree_paths(context, top_level_only)
+        def worktree_paths(context)
           return [] unless context.project
 
-          if top_level_only
+          if @top_level_only
             context.top_level_worktree_paths
           else
             context.all_worktree_paths
@@ -139,7 +140,7 @@ module Gitlab
         end
 
         def find_context_project(user, context)
-          full_path = expand_value_nested(@project_path, context)
+          full_path = expand_value(@project_path, context)
           project = Project.find_by_full_path(full_path)
 
           unless project
@@ -159,7 +160,7 @@ module Gitlab
         def find_context_sha(project, context)
           return project.commit&.sha unless @ref
 
-          ref = expand_value_nested(@ref, context)
+          ref = expand_value(@ref, context)
           commit = project.commit(ref)
 
           unless commit
@@ -181,8 +182,8 @@ module Gitlab
           end
         end
 
-        def expand_value_nested(value, context)
-          ExpandVariables.expand_existing(value, -> { context.variables_hash_expanded })
+        def expand_value(value, context)
+          ExpandVariables.expand_existing(value, -> { context.variables_hash })
         end
       end
     end

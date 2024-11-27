@@ -16,7 +16,7 @@ import packagesProtectionRuleQuery from '~/packages_and_registries/settings/proj
 import { getPackageTypeLabel } from '~/packages_and_registries/package_registry/utils';
 import deletePackagesProtectionRuleMutation from '~/packages_and_registries/settings/project/graphql/mutations/delete_packages_protection_rule.mutation.graphql';
 import updatePackagesProtectionRuleMutation from '~/packages_and_registries/settings/project/graphql/mutations/update_packages_protection_rule.mutation.graphql';
-import SettingsSection from '~/vue_shared/components/settings/settings_section.vue';
+import SettingsBlock from '~/packages_and_registries/shared/components/settings_block.vue';
 import PackagesProtectionRuleForm from '~/packages_and_registries/settings/project/components/packages_protection_rule_form.vue';
 import { s__, __ } from '~/locale';
 
@@ -27,7 +27,7 @@ const I18N_MINIMUM_ACCESS_LEVEL_FOR_PUSH = s__('PackageRegistry|Minimum access l
 export default {
   components: {
     CrudComponent,
-    SettingsSection,
+    SettingsBlock,
     GlButton,
     GlAlert,
     GlTable,
@@ -62,6 +62,7 @@ export default {
   data() {
     return {
       packageProtectionRules: [],
+      protectionRuleFormVisibility: false,
       packageProtectionRulesQueryPayload: { nodes: [], pageInfo: {} },
       packageProtectionRulesQueryPaginationParams: { first: PAGINATION_DEFAULT_PER_PAGE },
       protectionRuleMutationInProgress: false,
@@ -89,6 +90,9 @@ export default {
     isLoadingPackageProtectionRules() {
       return this.$apollo.queries.packageProtectionRulesQueryPayload.loading;
     },
+    isAddProtectionRuleButtonDisabled() {
+      return this.protectionRuleFormVisibility;
+    },
     modalActionPrimary() {
       return {
         text: s__('PackageRegistry|Delete package protection rule'),
@@ -113,9 +117,6 @@ export default {
   apollo: {
     packageProtectionRulesQueryPayload: {
       query: packagesProtectionRuleQuery,
-      context: {
-        batchKey: 'PackageRegistryProjectSettings',
-      },
       variables() {
         return {
           projectPath: this.projectPath,
@@ -132,10 +133,10 @@ export default {
   },
   methods: {
     showProtectionRuleForm() {
-      this.$refs.packagesCrud.showForm();
+      this.protectionRuleFormVisibility = true;
     },
     hideProtectionRuleForm() {
-      this.$refs.packagesCrud.hideForm();
+      this.protectionRuleFormVisibility = false;
     },
     refetchProtectionRules() {
       this.$apollo.queries.packageProtectionRulesQueryPayload.refetch();
@@ -249,7 +250,7 @@ export default {
     {
       key: 'col_4_actions',
       label: __('Actions'),
-      thAlignRight: true,
+      thClass: 'gl-text-right',
       tdClass: '!gl-align-middle gl-text-right',
     },
   ],
@@ -258,24 +259,32 @@ export default {
 </script>
 
 <template>
-  <settings-section
-    :heading="$options.i18n.settingBlockTitle"
-    :description="$options.i18n.settingBlockDescription"
-  >
+  <settings-block>
+    <template #title>{{ $options.i18n.settingBlockTitle }}</template>
+
+    <template #description>
+      {{ $options.i18n.settingBlockDescription }}
+    </template>
+
     <template #default>
-      <crud-component
-        ref="packagesCrud"
-        :title="$options.i18n.settingBlockTitle"
-        :toggle-text="s__('PackageRegistry|Add protection rule')"
-      >
-        <template #form>
-          <packages-protection-rule-form
-            @cancel="hideProtectionRuleForm"
-            @submit="refetchProtectionRules"
-          />
+      <crud-component :title="$options.i18n.settingBlockTitle">
+        <template #actions>
+          <gl-button
+            size="small"
+            :disabled="isAddProtectionRuleButtonDisabled"
+            @click="showProtectionRuleForm"
+          >
+            {{ s__('PackageRegistry|Add protection rule') }}
+          </gl-button>
         </template>
 
         <template #default>
+          <packages-protection-rule-form
+            v-if="protectionRuleFormVisibility"
+            @cancel="hideProtectionRuleForm"
+            @submit="refetchProtectionRules"
+          />
+
           <gl-alert
             v-if="alertErrorMessage"
             class="gl-mb-5"
@@ -305,7 +314,6 @@ export default {
                 :aria-label="$options.i18n.minimumAccessLevelForPush"
                 :options="minimumAccessLevelOptions"
                 :disabled="isProtectionRuleMinimumAccessLevelFormSelectDisabled(item)"
-                data-testid="push-access-select"
                 @change="updatePackageProtectionRule(item)"
               />
             </template>
@@ -318,20 +326,20 @@ export default {
                 icon="remove"
                 :title="__('Delete')"
                 :aria-label="__('Delete')"
-                data-testid="delete-rule-btn"
                 :disabled="isProtectionRuleDeleteButtonDisabled(item)"
                 @click="showProtectionRuleDeletionConfirmModal(item)"
               />
             </template>
           </gl-table>
-        </template>
 
-        <template #pagination>
-          <gl-keyset-pagination
-            v-bind="packageProtectionRulesQueryPageInfo"
-            @prev="onPrevPage"
-            @next="onNextPage"
-          />
+          <div class="gl-display-flex gl-justify-content-center">
+            <gl-keyset-pagination
+              v-bind="packageProtectionRulesQueryPageInfo"
+              class="gl-mb-3"
+              @prev="onPrevPage"
+              @next="onNextPage"
+            />
+          </div>
         </template>
       </crud-component>
 
@@ -356,5 +364,5 @@ export default {
         <p>{{ $options.i18n.protectionRuleDeletionConfirmModal.descriptionConsequence }}</p>
       </gl-modal>
     </template>
-  </settings-section>
+  </settings-block>
 </template>

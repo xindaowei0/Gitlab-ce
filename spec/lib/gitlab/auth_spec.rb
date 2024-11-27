@@ -8,8 +8,7 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
   let(:auth_failure) { { actor: nil, project: nil, type: nil, authentication_abilities: nil } }
   let(:gl_auth) { described_class }
 
-  let(:request) { instance_double(ActionDispatch::Request, ip: 'ip', path: path) }
-  let(:path) { '/some_path/example' }
+  let(:request) { instance_double(ActionDispatch::Request, ip: 'ip') }
 
   describe 'constants' do
     it 'API_SCOPES contains all scopes for API access' do
@@ -89,25 +88,9 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
 
     it 'optional_scopes contains all non-default scopes' do
       expect(subject.optional_scopes).to match_array %i[
-        admin_mode
-        ai_features
-        ai_workflows
-        create_runner
-        email
-        k8s_proxy
-        manage_runner
-        openid
-        profile
-        read_api
-        read_observability
-        read_registry
-        read_repository
-        read_service_ping
-        read_user
-        sudo
-        write_observability
-        write_registry
-        write_repository
+        read_user read_api read_repository write_repository read_registry read_service_ping
+        write_registry sudo admin_mode openid profile email read_observability write_observability
+        create_runner manage_runner k8s_proxy ai_features
       ]
     end
 
@@ -295,7 +278,7 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
         end
 
         context 'when failure goes over threshold' do
-          let(:request) { instance_double(ActionDispatch::Request, fullpath: '/some/project.git/info/refs', request_method: 'GET', ip: 'ip', path: '/some_path/example') }
+          let(:request) { instance_double(ActionDispatch::Request, fullpath: '/some/project.git/info/refs', request_method: 'GET', ip: 'ip') }
 
           before do
             expect_next_instance_of(Gitlab::Auth::IpRateLimiter) do |rate_limiter|
@@ -360,6 +343,13 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
           expect(subject).to have_attributes(actor: build.user, project: build.project, type: :build, authentication_abilities: described_class.build_authentication_abilities)
         end
 
+        it 'recognises group level security_policy_bot access token' do
+          build.update!(user: create(:user, :security_policy_bot))
+          group.add_guest(build.user)
+
+          expect(subject).to have_attributes(actor: build.user, project: build.project, type: :build, authentication_abilities: described_class.build_authentication_abilities)
+        end
+
         it 'fails with blocked user token' do
           build.update!(user: create(:user, :blocked))
 
@@ -409,36 +399,23 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
     end
 
     context 'while using LFS authenticate' do
-      let(:path) { '/namespace/project.git/info/lfs/objects/batch' }
-
-      context 'while using LFS token on non-LFS path' do
-        let(:path) { '/namespace/project.git/other/path' }
-
-        it 'does not authenticate with LFS token on non-LFS path' do
-          user = create(:user)
-          token = Gitlab::LfsToken.new(user, project).token
-
-          expect(gl_auth.find_for_git_client(user.username, token, project: nil, request: request)).to have_attributes(auth_failure)
-        end
-      end
-
       it 'recognizes user lfs tokens' do
         user = create(:user)
-        token = Gitlab::LfsToken.new(user, project).token
+        token = Gitlab::LfsToken.new(user).token
 
         expect(gl_auth.find_for_git_client(user.username, token, project: nil, request: request)).to have_attributes(actor: user, project: nil, type: :lfs_token, authentication_abilities: described_class.read_write_project_authentication_abilities)
       end
 
       it 'recognizes deploy key lfs tokens' do
         key = create(:deploy_key)
-        token = Gitlab::LfsToken.new(key, project).token
+        token = Gitlab::LfsToken.new(key).token
 
         expect(gl_auth.find_for_git_client("lfs+deploy-key-#{key.id}", token, project: nil, request: request)).to have_attributes(actor: key, project: nil, type: :lfs_deploy_token, authentication_abilities: described_class.read_only_authentication_abilities)
       end
 
       it 'does not try password auth before oauth' do
         user = create(:user)
-        token = Gitlab::LfsToken.new(user, project).token
+        token = Gitlab::LfsToken.new(user).token
 
         expect(gl_auth).not_to receive(:find_with_user_password)
 
@@ -448,14 +425,14 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
       it 'grants deploy key write permissions' do
         key = create(:deploy_key)
         create(:deploy_keys_project, :write_access, deploy_key: key, project: project)
-        token = Gitlab::LfsToken.new(key, project).token
+        token = Gitlab::LfsToken.new(key).token
 
         expect(gl_auth.find_for_git_client("lfs+deploy-key-#{key.id}", token, project: project, request: request)).to have_attributes(actor: key, project: nil, type: :lfs_deploy_token, authentication_abilities: described_class.read_write_authentication_abilities)
       end
 
       it 'does not grant deploy key write permissions' do
         key = create(:deploy_key)
-        token = Gitlab::LfsToken.new(key, project).token
+        token = Gitlab::LfsToken.new(key).token
 
         expect(gl_auth.find_for_git_client("lfs+deploy-key-#{key.id}", token, project: project, request: request)).to have_attributes(actor: key, project: nil, type: :lfs_deploy_token, authentication_abilities: described_class.read_only_authentication_abilities)
       end
@@ -463,37 +440,15 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
       it 'does fail if the user and token are nil' do
         expect(gl_auth.find_for_git_client(nil, nil, project: project, request: request)).to have_attributes(auth_failure)
       end
-
-      context 'when lfs token belongs to a different project' do
-        let_it_be(:actor) { create(:user) }
-        let_it_be(:another_project) { create(:project) }
-
-        context 'when project is provided' do
-          it 'returns an auth failure' do
-            token = Gitlab::LfsToken.new(actor, another_project).token
-
-            expect(gl_auth.find_for_git_client(actor.username, token, project: project, request: request)).to have_attributes(auth_failure)
-          end
-        end
-
-        context 'without project' do
-          it 'grants permissions' do
-            token = Gitlab::LfsToken.new(actor, another_project).token
-
-            expect(gl_auth.find_for_git_client(actor.username, token, project: nil, request: request)).to have_attributes(actor: actor, project: nil, type: :lfs_token, authentication_abilities: described_class.read_write_project_authentication_abilities)
-          end
-        end
-      end
     end
 
     context 'while using OAuth tokens as passwords' do
-      let_it_be(:organization) { create(:organization) }
-      let(:user) { create(:user, organizations: [organization]) }
+      let(:user) { create(:user) }
       let(:application) { Doorkeeper::Application.create!(name: 'MyApp', redirect_uri: 'https://app.com', owner: user) }
 
       shared_examples 'an oauth failure' do
         it 'fails' do
-          access_token = Doorkeeper::AccessToken.create!(application_id: application.id, resource_owner_id: user.id, scopes: 'api', organization_id: organization.id)
+          access_token = Doorkeeper::AccessToken.create!(application_id: application.id, resource_owner_id: user.id, scopes: 'api')
 
           expect(gl_auth.find_for_git_client("oauth2", access_token.token, project: nil, request: request))
             .to have_attributes(auth_failure)
@@ -521,14 +476,14 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
 
         with_them do
           it 'authenticates with correct abilities' do
-            access_token = Doorkeeper::AccessToken.create!(application_id: application.id, resource_owner_id: user.id, scopes: scopes, organization_id: organization.id)
+            access_token = Doorkeeper::AccessToken.create!(application_id: application.id, resource_owner_id: user.id, scopes: scopes)
 
             expect(gl_auth.find_for_git_client("oauth2", access_token.token, project: nil, request: request))
               .to have_attributes(actor: user, project: nil, type: :oauth, authentication_abilities: abilities)
           end
 
           it 'authenticates with correct abilities without special username' do
-            access_token = Doorkeeper::AccessToken.create!(application_id: application.id, resource_owner_id: user.id, scopes: scopes, organization_id: organization.id)
+            access_token = Doorkeeper::AccessToken.create!(application_id: application.id, resource_owner_id: user.id, scopes: scopes)
 
             expect(gl_auth.find_for_git_client(user.username, access_token.token, project: nil, request: request))
               .to have_attributes(actor: user, project: nil, type: :oauth, authentication_abilities: abilities)
@@ -537,7 +492,7 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
       end
 
       it 'does not try password auth before oauth' do
-        access_token = Doorkeeper::AccessToken.create!(application_id: application.id, resource_owner_id: user.id, scopes: 'api', organization_id: organization.id)
+        access_token = Doorkeeper::AccessToken.create!(application_id: application.id, resource_owner_id: user.id, scopes: 'api')
 
         expect(gl_auth).not_to receive(:find_with_user_password)
 
@@ -1053,9 +1008,7 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
   end
 
   describe '#build_access_token_check' do
-    subject(:result) do
-      gl_auth.find_for_git_client('gitlab-ci-token', build.token, project: build.project, request: request)
-    end
+    subject { gl_auth.find_for_git_client('gitlab-ci-token', build.token, project: build.project, request: request) }
 
     let_it_be(:user) { create(:user) }
 
@@ -1063,35 +1016,15 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
       let!(:build) { create(:ci_build, :running, user: user) }
 
       it 'executes query using primary database' do
-        expect(::Ci::JobToken::Jwt).to receive(:decode).with(build.token).and_wrap_original do |m, *args|
-          expect(::Gitlab::Database::LoadBalancing::SessionMap.current(Ci::Build.load_balancer).use_primary?)
-            .to be(true)
+        expect(Ci::Build).to receive(:find_by_token).with(build.token).and_wrap_original do |m, *args|
+          expect(::Gitlab::Database::LoadBalancing::Session.current.use_primary?).to eq(true)
           m.call(*args)
         end
 
-        expect(result).to be_a(Gitlab::Auth::Result)
-        expect(result.actor).to eq(user)
-        expect(result.project).to eq(build.project)
-        expect(result.type).to eq(:build)
-      end
-
-      context 'with a database token' do
-        before do
-          stub_feature_flags(ci_job_token_jwt: false)
-        end
-
-        it 'executes query using primary database' do
-          expect(Ci::Build).to receive(:find_by_token).with(build.token).and_wrap_original do |m, *args|
-            expect(::Gitlab::Database::LoadBalancing::SessionMap.current(Ci::Build.load_balancer).use_primary?)
-              .to be(true)
-            m.call(*args)
-          end
-
-          expect(result).to be_a(Gitlab::Auth::Result)
-          expect(result.actor).to eq(user)
-          expect(result.project).to eq(build.project)
-          expect(result.type).to eq(:build)
-        end
+        expect(subject).to be_a(Gitlab::Auth::Result)
+        expect(subject.actor).to eq(user)
+        expect(subject.project).to eq(build.project)
+        expect(subject.type).to eq(:build)
       end
     end
   end
@@ -1258,8 +1191,7 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
 
     it { is_expected.to include(*described_class::API_SCOPES - [:read_user]) }
     it { is_expected.to include(*described_class::REPOSITORY_SCOPES) }
-
-    it { is_expected.to include(*described_class.registry_scopes) } unless described_class.registry_scopes.empty?
+    it { is_expected.to include(*described_class.registry_scopes) }
     it { is_expected.to include(*described_class::OBSERVABILITY_SCOPES) }
   end
 

@@ -75,7 +75,7 @@ module ResourceAccessTokens
     end
 
     def delete_failed_user(user)
-      DeleteUserWorker.perform_async(current_user.id, user.id, hard_delete: true, skip_authorization: true, reason_for_deletion: "Access token creation failed")
+      DeleteUserWorker.perform_async(current_user.id, user.id, hard_delete: true, skip_authorization: true)
     end
 
     def default_user_params
@@ -85,15 +85,13 @@ module ResourceAccessTokens
         username: username_and_email_generator.username,
         user_type: :project_bot,
         skip_confirmation: true, # Bot users should always have their emails confirmed.
-        organization_id: resource.organization_id,
-        bot_namespace: bot_namespace
+        organization_id: resource.organization_id
       }
     end
 
     def create_personal_access_token(user)
-      organization_id = resource.organization_id || params[:organization_id]
       PersonalAccessTokens::CreateService.new(
-        current_user: user, target_user: user, organization_id: organization_id, params: personal_access_token_params
+        current_user: user, target_user: user, params: personal_access_token_params
       ).execute
     end
 
@@ -119,19 +117,7 @@ module ResourceAccessTokens
     end
 
     def pat_expiration
-      return params[:expires_at] if params[:expires_at].present?
-
-      if Gitlab::CurrentSettings.require_personal_access_token_expiry?
-        return PersonalAccessToken::MAX_PERSONAL_ACCESS_TOKEN_LIFETIME_IN_DAYS.days.from_now
-      end
-
-      nil
-    end
-
-    def bot_namespace
-      return resource if resource_type == 'group'
-
-      resource.project_namespace
+      params[:expires_at].presence || PersonalAccessToken::MAX_PERSONAL_ACCESS_TOKEN_LIFETIME_IN_DAYS.days.from_now
     end
 
     def log_event(token)

@@ -42,15 +42,17 @@ describe('ProjectsList', () => {
     );
   });
 
-  describe('when `ProjectListItem` emits `refetch` event', () => {
+  describe('when `ProjectListItem` emits `delete` event', () => {
+    const [firstProject] = defaultPropsData.projects;
+
     beforeEach(() => {
       createComponent();
 
-      wrapper.findComponent(ProjectsListItem).vm.$emit('refetch');
+      wrapper.findComponent(ProjectsListItem).vm.$emit('delete', firstProject);
     });
 
-    it('emits `refetch` event', () => {
-      expect(wrapper.emitted('refetch')).toEqual([[]]);
+    it('emits `delete` event', () => {
+      expect(wrapper.emitted('delete')).toEqual([[firstProject]]);
     });
   });
 });

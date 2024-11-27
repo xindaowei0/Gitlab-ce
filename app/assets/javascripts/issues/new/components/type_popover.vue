@@ -19,7 +19,7 @@ export default {
 
 <template>
   <span id="popovercontainer" class="gl-ml-2">
-    <gl-icon id="issue-type-info" name="question-o" variant="info" />
+    <gl-icon id="issue-type-info" name="question-o" class="gl-text-blue-600" />
 
     <gl-popover
       target="issue-type-info"
@@ -27,7 +27,7 @@ export default {
       :title="$options.i18n.issueTypes"
       triggers="focus hover"
     >
-      <ul class="gl-m-0 gl-list-none gl-p-0">
+      <ul class="gl-list-none gl-p-0 gl-m-0">
         <li class="gl-mb-3">
           <div class="gl-font-bold">{{ $options.i18n.issue }}</div>
           <span>{{ $options.i18n.issueHelpText }}</span>

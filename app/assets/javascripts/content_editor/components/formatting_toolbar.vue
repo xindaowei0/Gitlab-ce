@@ -19,14 +19,11 @@ export default {
     ToolbarMoreDropdown,
     CommentTemplatesModal,
     HeaderDivider,
-    SummarizeCodeChanges: () =>
-      import('ee_component/merge_requests/components/summarize_code_changes.vue'),
   },
   inject: {
     newCommentTemplatePaths: { default: () => [] },
     tiptapEditor: { default: null },
     contentEditor: { default: null },
-    canSummarizeChanges: { default: false },
   },
   props: {
     supportsQuickActions: {
@@ -78,17 +75,17 @@ export default {
 </script>
 <template>
   <div
-    class="gl-border-b gl-flex gl-w-full gl-flex-wrap gl-items-center gl-gap-y-2 gl-rounded-t-base gl-border-gray-100 gl-px-3 gl-py-3"
+    class="gl-w-full gl-py-3 gl-gap-y-2 gl-display-flex gl-align-items-center gl-flex-wrap gl-border-b gl-border-gray-100 gl-px-3 gl-rounded-top-base"
     data-testid="formatting-toolbar"
   >
-    <div class="gl-flex">
+    <div class="gl-display-flex">
       <toolbar-text-style-dropdown
         data-testid="text-styles"
         @execute="trackToolbarControlExecution"
       />
       <header-divider />
     </div>
-    <div v-if="codeSuggestionsEnabled" class="gl-flex">
+    <div v-if="codeSuggestionsEnabled" class="gl-display-flex">
       <toolbar-button
         v-if="codeSuggestionsEnabled"
         data-testid="code-suggestion"
@@ -117,7 +114,7 @@ export default {
       :label="i18n.italic"
       @execute="trackToolbarControlExecution"
     />
-    <div class="gl-flex">
+    <div class="gl-display-flex">
       <toolbar-button
         data-testid="strike"
         content-type="strike"
@@ -170,7 +167,7 @@ export default {
       :label="i18n.numberedList"
       @execute="trackToolbarControlExecution"
     />
-    <div class="gl-flex">
+    <div class="gl-display-flex">
       <toolbar-button
         data-testid="task-list"
         content-type="taskList"
@@ -185,7 +182,7 @@ export default {
       </div>
     </div>
     <toolbar-table-button data-testid="table" @execute="trackToolbarControlExecution" />
-    <div class="gl-flex">
+    <div class="gl-display-flex">
       <toolbar-attachment-button
         v-if="!hideAttachmentButton"
         data-testid="attachment"
@@ -210,10 +207,5 @@ export default {
       @select="insertSavedReply"
     />
     <toolbar-more-dropdown data-testid="more" @execute="trackToolbarControlExecution" />
-    <div v-if="canSummarizeChanges" class="gl-flex">
-      <header-divider />
-      <summarize-code-changes />
-    </div>
-    <slot name="header-buttons"></slot>
   </div>
 </template>

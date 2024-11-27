@@ -151,8 +151,8 @@ to determine the cause of the error. GitLab SaaS users should
 
 ## Cached merge request count
 
-In a group, the sidebar displays the total count of open merge requests. This value is cached if it's
-greater than 1000. The cached value is rounded to thousands (or millions) and updated every 24 hours.
+In a group, the sidebar displays the total count of open merge requests. This value is cached if it's greater than
+than 1000. The cached value is rounded to thousands (or millions) and updated every 24 hours.
 
 ## Check out merge requests locally through the `head` ref
 
@@ -259,7 +259,7 @@ All the above can be done with the [`git-mr`](https://gitlab.com/glensc/git-mr) 
 ## Error: "source branch `<branch_name>` does not exist." when the branch exists
 
 This error can happen if the GitLab cache does not reflect the actual state of the
-Git repository. This can happen if the Git data folder is mounted with `noexec` flag.
+Git repository.
 
 Prerequisite:
 

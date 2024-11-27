@@ -3,8 +3,6 @@ data_category: optional
 key_path: usage_activity_by_stage.manage.project_imports.gitlab_migration
 description: Count of projects imported using GitLab Migration
 product_group: import_and_integrate
-product_categories:
-- importers
 value_type: number
 status: active
 time_frame: all
@@ -15,9 +13,8 @@ options:
 distribution:
 - ce
 - ee
-tiers:
+tier:
 - free
 - premium
 - ultimate
 milestone: "<13.9"
-introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/54332

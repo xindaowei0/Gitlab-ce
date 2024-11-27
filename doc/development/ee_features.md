@@ -156,24 +156,18 @@ version of the product:
 1. Enable **Allow use of licensed EE features** to make licensed EE features available to projects
    only if the project namespace's plan includes the feature.
 
-   1. On the left sidebar, at the bottom, select **Admin**.
+   1. On the left sidebar, at the bottom, select **Admin area**.
    1. On the left sidebar, select **Settings > General**.
    1. Expand **Account and limit**.
    1. Select the **Allow use of licensed EE features** checkbox.
    1. Select **Save changes**.
 
 1. Ensure the group you want to test the EE feature for is actually using an EE plan:
-   1. On the left sidebar, at the bottom, select **Admin**.
+   1. On the left sidebar, at the bottom, select **Admin area**.
    1. On the left sidebar, select **Overview > Groups**.
    1. Identify the group you want to modify, and select **Edit**.
    1. Scroll to **Permissions and group features**. For **Plan**, select `Ultimate`.
    1. Select **Save changes**.
-
-Here's a [📺 video](https://youtu.be/DHkaqXw_Tmc) demonstrating how to do the steps above.
-
-<figure class="video-container">
-  <iframe src="https://www.youtube-nocookie.com/embed/DHkaqXw_Tmc" frameborder="0" allowfullscreen> </iframe>
-</figure>
 
 ## Implement a new EE feature
 
@@ -193,11 +187,11 @@ Use the following questions to guide you:
 1. Is this a **GitLab Premium** or **GitLab Ultimate** feature?
    - Based on the plan you choose to use the feature in, add the feature identifier to `PREMIUM_FEATURES`
      or `ULTIMATE_FEATURES`.
-1. Will this feature be available globally (system-wide for the GitLab instance)?
-   - Features such as [Geo](../administration/geo/index.md) and
-     [Database Load Balancing](../administration/postgresql/database_load_balancing.md) are used by the entire instance
-     and cannot be restricted to individual user namespaces. These features are defined in the instance license.
-     Add these features to `GLOBAL_FEATURES`.
+1. Will this feature be available globally (system-wide at the GitLab instance level)?
+    - Features such as [Geo](../administration/geo/index.md) and
+      [Database Load Balancing](../administration/postgresql/database_load_balancing.md) are used by the entire instance
+      and cannot be restricted to individual user namespaces. These features are defined in the instance license.
+      Add these features to `GLOBAL_FEATURES`.
 
 ### Guard your EE feature
 
@@ -326,10 +320,9 @@ is applied not only to models. Here's a list of other examples:
 - `ee/app/workers/foo_worker.rb`
 - `ee/app/views/foo.html.haml`
 - `ee/app/views/foo/_bar.html.haml`
-- `ee/config/initializers/foo_bar.rb`
 
-This works because for every path in the CE `eager-load/auto-load`
-path, we add the same `ee/`-prepended path in [`config/application.rb`](https://gitlab.com/gitlab-org/gitlab/-/blob/925d3d4ebc7a2c72964ce97623ae41b8af12538d/config/application.rb#L42-52).
+This works because for every path that is present in CE's eager-load/auto-load
+paths, we add the same `ee/`-prepended path in [`config/application.rb`](https://gitlab.com/gitlab-org/gitlab/-/blob/925d3d4ebc7a2c72964ce97623ae41b8af12538d/config/application.rb#L42-52).
 This also applies to views.
 
 #### Testing EE-only backend features
@@ -595,24 +588,6 @@ def internal?
 end
 ```
 
-### Code in `config/initializers`
-
-Rails initialization code is located in
-
-- `config/initializers` for CE-only features
-- `ee/config/initializers` for EE features
-
-Use `Gitlab.ee { ... }`/`Gitlab.ee?` in `config/initializers` only when
-splitting is not possible. For example:
-
-```ruby
-SomeGem.configure do |config|
-  config.base = 'https://example.com'
-
-  config.encryption = true if Gitlab.ee?
-end
-```
-
 ### Code in `config/routes`
 
 When we add `draw :admin` in `config/routes.rb`, the application tries to
@@ -621,7 +596,7 @@ file located in `ee/config/routes/admin.rb`.
 
 In EE, it should at least load one file, at most two files. If it cannot find
 any files, an error is raised. In CE, since we don't know if an
-EE route exists, it doesn't raise any errors even if it cannot find anything.
+an EE route exists, it doesn't raise any errors even if it cannot find anything.
 
 This means if we want to extend a particular CE route file, just add the same
 file located in `ee/config/routes`. If we want to add an EE only route, we
@@ -881,7 +856,8 @@ module EE
 end
 ```
 
-We need to use the full qualifier for some constants due to namespace differences.
+Note that due to namespace differences, we need to use the full qualifier for some
+constants.
 
 #### EE parameters
 
@@ -1029,7 +1005,7 @@ end
 API::MergeRequests.prepend_mod_with('API::MergeRequests')
 ```
 
-`update_merge_request_ee` doesn't do anything in CE, but
+Note that `update_merge_request_ee` doesn't do anything in CE, but
 then we could override it in EE:
 
 ```ruby
@@ -1212,7 +1188,7 @@ Instead place EE specs in the `ee/spec` folder.
 
 Use `FactoryBot.modify` to extend factories already defined in CE.
 
-You cannot define new factories (even nested ones) inside the `FactoryBot.modify` block. You can do so in a
+Note that you cannot define new factories (even nested ones) inside the `FactoryBot.modify` block. You can do so in a
 separate `FactoryBot.define` block as shown in the example below:
 
 ```ruby

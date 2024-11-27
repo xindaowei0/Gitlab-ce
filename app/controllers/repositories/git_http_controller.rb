@@ -13,10 +13,7 @@ module Repositories
     rescue_from Gitlab::GitAccessProject::CreationError, with: :render_422_with_exception
     rescue_from Gitlab::GitAccess::TimeoutError, with: :render_503_with_exception
     rescue_from GRPC::Unavailable do |e|
-      render_503_with_exception(
-        e,
-        message: 'The git server, Gitaly, is not available at this time. Please contact your administrator.'
-      )
+      render_503_with_exception(e, message: 'The git server, Gitaly, is not available at this time. Please contact your administrator.')
     end
 
     # GET /foo/bar.git/info/refs?service=git-upload-pack (git pull)
@@ -101,7 +98,10 @@ module Repositories
       return unless project
       return if Gitlab::Database.read_only?
       return unless repo_type.project?
-      return if Feature.enabled?(:disable_git_http_fetch_writes)
+
+      Onboarding::ProgressService.async(project.namespace_id).execute(action: :git_pull)
+
+      return if skip_fetch_statistics_increment?
 
       Projects::FetchStatisticsIncrementService.new(project).execute
     end
@@ -132,15 +132,6 @@ module Repositories
 
     def log_user_activity
       Users::ActivityService.new(author: user, project: project, namespace: project&.namespace).execute
-
-      return unless project && user
-
-      Gitlab::EventStore.publish(
-        Users::ActivityEvent.new(data: {
-          user_id: user.id,
-          namespace_id: project.root_ancestor.id
-        })
-      )
     end
 
     def append_info_to_payload(payload)
@@ -148,6 +139,14 @@ module Repositories
 
       payload[:metadata] ||= {}
       payload[:metadata][:repository_storage] = project&.repository_storage
+    end
+
+    def skip_fetch_statistics_increment?
+      # Since disable_git_http_fetch_writes FF does not define a feature flag actor,
+      # it is currently not possible to increment the project statistics without enabling
+      # or disabling it for all projects. The allow_git_http_fetch_writes FF allow us to control this.
+      Feature.enabled?(:disable_git_http_fetch_writes) &&
+        Feature.disabled?(:allow_git_http_fetch_writes, project, type: :beta)
     end
   end
 end

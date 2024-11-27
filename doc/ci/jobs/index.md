@@ -4,72 +4,45 @@ group: Pipeline Authoring
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
-# CI/CD Jobs
+# Jobs
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-CI/CD jobs are the fundamental elements of a [GitLab CI/CD pipeline](../pipelines/index.md).
-Jobs are configured in the `.gitlab-ci.yml` file with a list of commands to execute
-to accomplish tasks like building, testing, or deploying code.
+Jobs are fundamental elements of a GitLab CI/CD pipeline. Jobs are configured in the `.gitlab-ci.yml` file
+with a list of commands to run to accomplish tasks like building, testing, or deploying code.
 
-Jobs:
+Jobs are:
 
-- Are defined at the top-level of the YAML configuration.
-- Must have a unique name.
-- Must have either a [`script`](../yaml/index.md#script) section defining commands to run,
-  or a [`trigger`](../yaml/index.md#trigger) section to trigger a [downstream pipeline](../pipelines/downstream_pipelines.md)
-  to run.
-- Execute on a [runner](../runners/index.md), for example in a Docker container.
-- Run independently from other jobs.
-- Have a [job log](job_logs.md) with the full execution log for the job.
+- Defined with constraints stating under what conditions they should be executed.
+- Top-level elements with an arbitrary name and must contain at least the [`script`](../yaml/index.md#script) clause.
+- Not limited in how many can be defined.
 
 For example:
 
 ```yaml
-my-ruby-job:
-  script:
-    - bundle install
-    - bundle exec my_ruby_command
+job1:
+  script: "execute-script-for-job1"
 
-my-shell-script-job:
-  script:
-    - my_shell_script.sh
+job2:
+  script: "execute-script-for-job2"
 ```
 
-Jobs can be defined with [YAML keywords](../yaml/index.md) that define all aspects
-of the job's execution, including:
+The above example is the simplest possible CI/CD configuration with two separate
+jobs, where each of the jobs executes a different command.
+Of course a command can execute code directly (`./configure;make;make install`)
+or run a script (`test.sh`) in the repository.
 
-- [Controlling](job_control.md) in which pipelines jobs should run.
-- Grouping jobs together in collections called [stages](../yaml/index.md#stages).
-  Stages run in sequence, while all jobs in a stage can run in parallel.
-- Using [caching](../caching/index.md) to speed up job execution.
-- Saving files as [artifacts](job_artifacts.md) which can be used by other jobs,
-  including in deployments.
+Jobs are picked up by [runners](../runners/index.md) and executed in the
+environment of the runner. What is important is that each job is run
+independently from each other.
 
 ## View jobs in a pipeline
 
 When you access a pipeline, you can see the related jobs for that pipeline.
 
-The order of jobs in a pipeline depends on the type of pipeline graph.
-
-- For [full pipeline graphs](../pipelines/index.md#pipeline-details), jobs are sorted by name.
-- For [pipeline mini graphs](../pipelines/index.md#pipeline-mini-graphs), jobs are sorted by status, and then by name.
-  The job status order is:
-
-  1. failed
-  1. warning
-  1. pending
-  1. running
-  1. manual
-  1. scheduled
-  1. canceled
-  1. success
-  1. skipped
-  1. created
-
-Selecting an individual job shows you its [job log](job_logs.md), and allows you to:
+Selecting an individual job shows you its job log, and allows you to:
 
 - Cancel the job.
 - Retry the job, if it failed.
@@ -78,20 +51,12 @@ Selecting an individual job shows you its [job log](job_logs.md), and allows you
 
 ### View all jobs in a project
 
-DETAILS:
-**Offering:** GitLab.com, Self-managed
-
-> - Filtering jobs by job name [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/387547) on GitLab.com and self-managed in GitLab 17.3 [with a flag](../../administration/feature_flags.md) named `populate_and_use_build_names_table`. On GitLab.com, this feature is enabled by default. On self-managed, this feature is disabled by default.
-
-FLAG:
-The availability of this feature is controlled by a feature flag. For more information, see the history.
-
 To view the full list of jobs that ran in a project:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Build > Jobs**.
 
-You can filter the list by [job status](#view-jobs-in-a-pipeline) and [job name](#job-name-limitations).
+You can filter the list by [job status](#the-order-of-jobs-in-a-pipeline).
 
 ## See why a job failed
 
@@ -104,13 +69,33 @@ can find the reason:
 
 In each place, if you hover over the failed job you can see the reason it failed.
 
-![A pipeline graph showing a failed job and the failure-reason.](img/job_failure_reason_v10_7.png)
+![Pipeline detail](img/job_failure_reason.png)
 
 You can also see the reason it failed on the Job detail page.
 
-### Troubleshoot a failed job with Root Cause Analysis
+## The order of jobs in a pipeline
 
-You can use GitLab Duo Root Cause Analysis in GitLab Duo Chat to [troubleshoot failed CI/CD jobs](../../user/gitlab_duo_chat/examples.md#troubleshoot-failed-cicd-jobs-with-root-cause-analysis).
+The order of jobs in a pipeline depends on the type of pipeline graph.
+
+- For [full pipeline graphs](../pipelines/index.md#pipeline-details), jobs are sorted by name.
+- For [pipeline mini graphs](../pipelines/index.md#pipeline-mini-graphs), jobs are sorted by status, and then by name.
+
+The job status order is:
+
+- failed
+- warning
+- pending
+- running
+- manual
+- scheduled
+- canceled
+- success
+- skipped
+- created
+
+For example:
+
+![Pipeline mini graph sorting](img/pipelines_mini_graph_sorting.png)
 
 ## Job name limitations
 
@@ -148,11 +133,11 @@ to read.
 You can automatically group similar jobs together. If the job names are formatted in a certain way,
 they are collapsed into a single group in regular pipeline graphs (not the mini graphs).
 
-You can recognize when a pipeline has grouped jobs if you see a number next to a job
-name instead of the retry or cancel buttons. The number indicates the amount of grouped
-jobs. Hovering over them shows you if all jobs have passed or any has failed. Select to expand them.
+You can recognize when a pipeline has grouped jobs if you don't see the retry or
+cancel button inside them. Hovering over them shows the number of grouped
+jobs. Select to expand them.
 
-![A pipeline graph showing several stages and jobs, including three groups of grouped jobs.](img/pipeline_grouped_jobs_v14_2.png)
+![Grouped pipelines](img/pipeline_grouped_jobs_v14_2.png)
 
 To create a group of jobs, in the `.gitlab-ci.yml` file,
 separate each job name with a number and one of the following:
@@ -288,11 +273,11 @@ Define CI/CD variables here when you want to alter the execution of a job that u
 [CI/CD variables](../variables/index.md).
 
 If you add a variable that is already defined in the CI/CD settings or `.gitlab-ci.yml` file,
-the [variable is overridden](../variables/index.md#use-pipeline-variables) with the new value.
+the [variable is overridden](../variables/index.md#override-a-defined-cicd-variable) with the new value.
 Any variables overridden by using this process are [expanded](../variables/index.md#prevent-cicd-variable-expansion)
 and not [masked](../variables/index.md#mask-a-cicd-variable).
 
-![The run manual job page with fields for specifying CI/CD variables.](img/manual_job_variables_v13_10.png)
+![Manual job variables](img/manual_job_variables_v13_10.png)
 
 ## Delay a job
 
@@ -305,9 +290,140 @@ For example, if you start rolling out new code and:
 
 - Users do not experience trouble, GitLab can automatically complete the deployment from 0% to 100%.
 - Users experience trouble with the new code, you can stop the timed incremental rollout by canceling the pipeline
-  and [rolling](../environments/deployments.md#retry-or-roll-back-a-deployment) back to the last stable version.
+  and [rolling](../environments/index.md#retry-or-roll-back-a-deployment) back to the last stable version.
 
-![A pipeline graph with a delayed job.](img/pipeline_delayed_job_v14_2.png)
+![Pipelines example](img/pipeline_delayed_job_v14_2.png)
+
+## Expand and collapse job log sections
+
+> - Support for output of multi-line command bash shell output [Introduced](https://gitlab.com/gitlab-org/gitlab-runner/-/merge_requests/3486) in GitLab 16.5 behind the [GitLab Runner feature flag](https://docs.gitlab.com/runner/configuration/feature-flags.html), `FF_SCRIPT_SECTIONS`.
+
+Job logs are divided into sections that can be collapsed or expanded. Each section displays
+the duration.
+
+In the following example:
+
+- Three sections have been collapsed and can be expanded.
+- Three sections are expanded and can be collapsed.
+
+![Collapsible sections](img/collapsible_log_v13_10.png)
+
+### Custom collapsible sections
+
+You can create [collapsible sections in job logs](#expand-and-collapse-job-log-sections)
+by manually outputting special codes
+that GitLab uses to delimit collapsible sections:
+
+- Section start marker: `\e[0Ksection_start:UNIX_TIMESTAMP:SECTION_NAME\r\e[0K` + `TEXT_OF_SECTION_HEADER`
+- Section end marker: `\e[0Ksection_end:UNIX_TIMESTAMP:SECTION_NAME\r\e[0K`
+
+You must add these codes to the script section of the CI configuration.
+For example, using `echo`:
+
+```yaml
+job1:
+  script:
+    - echo -e "\e[0Ksection_start:`date +%s`:my_first_section\r\e[0KHeader of the 1st collapsible section"
+    - echo 'this line should be hidden when collapsed'
+    - echo -e "\e[0Ksection_end:`date +%s`:my_first_section\r\e[0K"
+```
+
+The escape syntax may differ depending on the shell that your runner uses.
+For example if it is using Zsh, you may need to escape the special characters
+with `\\e` or `\\r`.
+
+In the example above:
+
+- `date +%s`: Command that produces the Unix timestamp (for example `1560896352`).
+- `my_first_section`: The name given to the section. The name can only be composed
+  of letters, numbers, and the `_`, `.`, or `-` characters.
+- `\r\e[0K`: Escape sequence that prevents the section markers from displaying in the
+  rendered (colored) job log. They are displayed when viewing the raw job log, accessed
+  in the upper-right corner of the job log by selecting **Show complete raw** (**{doc-text}**).
+  - `\r`: carriage return (returns the cursor to the start of the line).
+  - `\e[0K`: ANSI escape code to clear the line from the cursor position to the end of the line.
+    (`\e[K` alone does not work; the `0` must be included).
+
+Sample raw job log:
+
+```plaintext
+\e[0Ksection_start:1560896352:my_first_section\r\e[0KHeader of the 1st collapsible section
+this line should be hidden when collapsed
+\e[0Ksection_end:1560896353:my_first_section\r\e[0K
+```
+
+Sample job console log:
+
+![Custom collapsible sections](img/collapsible-job.png)
+
+#### Use a script to improve display of collapsible sections
+
+To remove the `echo` statements that create the section markers from the job output,
+you can move the job contents to a script file and invoke it from the job:
+
+1. Create a script that can handle the section headers. For example:
+
+   ```shell
+   # function for starting the section
+   function section_start () {
+     local section_title="${1}"
+     local section_description="${2:-$section_title}"
+
+     echo -e "section_start:`date +%s`:${section_title}[collapsed=true]\r\e[0K${section_description}"
+   }
+
+   # Function for ending the section
+   function section_end () {
+     local section_title="${1}"
+
+     echo -e "section_end:`date +%s`:${section_title}\r\e[0K"
+   }
+
+   # Create sections
+   section_start "my_first_section" "Header of the 1st collapsible section"
+
+   echo "this line should be hidden when collapsed"
+
+   section_end "my_first_section"
+
+   # Repeat as required
+   ```
+
+1. Add the script to the `.gitlab-ci.yml` file:
+
+   ```yaml
+   job:
+     script:
+       - source script.sh
+   ```
+
+### Pre-collapse sections
+
+You can make the job log automatically collapse collapsible sections by adding the `collapsed` option to the section start.
+Add `[collapsed=true]` after the section name and before the `\r`. The section end marker
+remains unchanged:
+
+- Section start marker with `[collapsed=true]`: `\e[0Ksection_start:UNIX_TIMESTAMP:SECTION_NAME[collapsed=true]\r\e[0K` + `TEXT_OF_SECTION_HEADER`
+- Section end marker (unchanged): `\e[0Ksection_end:UNIX_TIMESTAMP:SECTION_NAME\r\e[0K`
+
+Add the updated section start text to the CI configuration. For example,
+using `echo`:
+
+```yaml
+job1:
+  script:
+    - echo -e "\e[0Ksection_start:`date +%s`:my_first_section[collapsed=true]\r\e[0KHeader of the 1st collapsible section"
+    - echo 'this line should be hidden automatically after loading the job log'
+    - echo -e "\e[0Ksection_end:`date +%s`:my_first_section\r\e[0K"
+```
+
+### Full screen mode
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/363617) in GitLab 16.7.
+
+You can view the contents of a job log in full screen mode by clicking **Show full screen**.
+
+To use full screen mode, your web browser must also support it. If your web browser does not support full screen mode, then the option is not available.
 
 ## Deployment jobs
 
@@ -334,6 +450,12 @@ The behavior of deployment jobs can be controlled with
 and [ensuring only one deployment job runs at a time](../environments/deployment_safety.md#ensure-only-one-deployment-job-runs-at-a-time).
 
 ## Troubleshooting
+
+### Job log slow to update
+
+When you visit the job log page for a running job, there could be a delay of up to
+60 seconds before a log update. The default refresh time is 60 seconds, but after
+the log is viewed in the UI one time, log updates should occur every 3 seconds.
 
 ### `get_sources` job section fails because of an HTTP/2 problem
 

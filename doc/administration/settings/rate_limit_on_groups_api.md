@@ -14,15 +14,15 @@ DETAILS:
 
 You can configure the per minute rate limit per IP address and per user for requests to the following [groups API](../../api/groups.md).
 
-| Limit                                                         | Default |
-|---------------------------------------------------------------|---------|
-| [GET /groups](../../api/groups.md#list-groups)                | 200     |
-| [GET /groups/:id](../../api/groups.md#get-a-single-group) | 400     |
-| [GET /groups/:id/projects](../../api/groups.md#list-projects) | 600     |
+| Limit                                                                  | Default |
+|------------------------------------------------------------------------|---------|
+| [GET /groups](../../api/groups.md#list-groups)                         | 200     |
+| [GET /groups/:id](../../api/groups.md#details-of-a-group)              | 400     |
+| [GET /groups/:id/projects](../../api/groups.md#list-a-groups-projects) | 600     |
 
 To change the rate limit:
 
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin area**.
 1. Select **Settings > Network**.
 1. Expand **Groups API rate limits**.
 1. Change the value of any rate limit. The rate limits are per minute per user for authenticated requests and per IP address unauthenticated requests.

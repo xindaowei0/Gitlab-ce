@@ -11,7 +11,7 @@ module API
       def bulk_imports
         @bulk_imports ||= ::BulkImports::ImportsFinder.new(
           user: current_user,
-          params: params.merge(include_configuration: true)
+          params: params
         ).execute
       end
 
@@ -86,10 +86,6 @@ module API
             type: Boolean,
             default: true,
             desc: 'Indicates group migration should include nested projects'
-          optional :migrate_memberships,
-            type: Boolean,
-            default: true,
-            desc: 'The option to migrate memberships or not'
 
           mutually_exclusive :destination_slug, :destination_name
           at_least_one_of :destination_slug, :destination_name

@@ -1,5 +1,11 @@
-import { GlDisclosureDropdown, GlModal, GlToggle, GlDisclosureDropdownItem } from '@gitlab/ui';
-import Vue, { nextTick } from 'vue';
+import {
+  GlDisclosureDropdown,
+  GlDropdownDivider,
+  GlModal,
+  GlToggle,
+  GlDisclosureDropdownItem,
+} from '@gitlab/ui';
+import Vue from 'vue';
 import VueApollo from 'vue-apollo';
 
 import namespaceWorkItemTypesQueryResponse from 'test_fixtures/graphql/work_items/namespace_work_item_types.query.graphql.json';
@@ -13,9 +19,7 @@ import { createMockDirective, getBinding } from 'helpers/vue_mock_directive';
 import { isLoggedIn } from '~/lib/utils/common_utils';
 import toast from '~/vue_shared/plugins/global_toast';
 import WorkItemActions from '~/work_items/components/work_item_actions.vue';
-import WorkItemAbuseModal from '~/work_items/components/work_item_abuse_modal.vue';
 import WorkItemStateToggle from '~/work_items/components/work_item_state_toggle.vue';
-import CreateWorkItemModal from '~/work_items/components/create_work_item_modal.vue';
 import {
   STATE_OPEN,
   TEST_ID_CONFIDENTIALITY_TOGGLE_ACTION,
@@ -26,8 +30,6 @@ import {
   TEST_ID_NOTIFICATIONS_TOGGLE_FORM,
   TEST_ID_PROMOTE_ACTION,
   TEST_ID_TOGGLE_ACTION,
-  TEST_ID_REPORT_ABUSE,
-  TEST_ID_NEW_RELATED_WORK_ITEM,
 } from '~/work_items/constants';
 import updateWorkItemMutation from '~/work_items/graphql/update_work_item.mutation.graphql';
 import updateWorkItemNotificationsMutation from '~/work_items/graphql/update_work_item_notifications.mutation.graphql';
@@ -62,16 +64,12 @@ describe('WorkItemActions component', () => {
   const findWorkItemToggleOption = () => wrapper.findComponent(WorkItemStateToggle);
   const findCopyCreateNoteEmailButton = () =>
     wrapper.findByTestId(TEST_ID_COPY_CREATE_NOTE_EMAIL_ACTION);
-  const findReportAbuseButton = () => wrapper.findByTestId(TEST_ID_REPORT_ABUSE);
-  const findNewRelatedItemButton = () => wrapper.findByTestId(TEST_ID_NEW_RELATED_WORK_ITEM);
-  const findReportAbuseModal = () => wrapper.findComponent(WorkItemAbuseModal);
-  const findCreateWorkItemModal = () => wrapper.findComponent(CreateWorkItemModal);
   const findMoreDropdown = () => wrapper.findByTestId('work-item-actions-dropdown');
   const findMoreDropdownTooltip = () => getBinding(findMoreDropdown().element, 'gl-tooltip');
   const findDropdownItems = () => wrapper.findAll('[data-testid="work-item-actions-dropdown"] > *');
   const findDropdownItemsActual = () =>
     findDropdownItems().wrappers.map((x) => {
-      if (x.element.tagName === 'GL-DROPDOWN-DIVIDER-STUB') {
+      if (x.is(GlDropdownDivider)) {
         return { divider: true };
       }
 
@@ -123,7 +121,6 @@ describe('WorkItemActions component', () => {
     workItemCreateNoteEmail = mockWorkItemCreateNoteEmail,
     hideSubscribe = undefined,
     hasChildren = false,
-    canCreateRelatedItem = true,
   } = {}) => {
     wrapper = shallowMountExtended(WorkItemActions, {
       isLoggedIn: isLoggedIn(),
@@ -152,13 +149,13 @@ describe('WorkItemActions component', () => {
         workItemCreateNoteEmail,
         hideSubscribe,
         hasChildren,
-        canCreateRelatedItem,
+      },
+      provide: {
+        isGroup: false,
+        glFeatures: { workItemsBeta: true, workItemsAlpha: true },
       },
       mocks: {
         $toast,
-      },
-      provide: {
-        fullPath: 'gitlab-org/gitlab-test',
       },
       stubs: {
         GlModal: stubComponent(GlModal, {
@@ -202,10 +199,6 @@ describe('WorkItemActions component', () => {
         text: '',
       },
       {
-        testId: TEST_ID_NEW_RELATED_WORK_ITEM,
-        text: 'New related task',
-      },
-      {
         testId: TEST_ID_LOCK_ACTION,
         text: 'Lock discussion',
       },
@@ -225,27 +218,10 @@ describe('WorkItemActions component', () => {
         divider: true,
       },
       {
-        testId: TEST_ID_REPORT_ABUSE,
-        text: 'Report abuse',
-      },
-      {
         testId: TEST_ID_DELETE_ACTION,
         text: 'Delete task',
       },
     ]);
-  });
-
-  it('includes a new related item option', () => {
-    createComponent({ workItemType: 'Task' });
-
-    expect(findDropdownItemsActual()).toEqual(
-      expect.arrayContaining([
-        {
-          testId: TEST_ID_NEW_RELATED_WORK_ITEM,
-          text: 'New related task',
-        },
-      ]),
-    );
   });
 
   describe('lock discussion action', () => {
@@ -325,16 +301,14 @@ describe('WorkItemActions component', () => {
       expect(wrapper.emitted('toggleWorkItemConfidentiality')[0]).toEqual([true]);
     });
 
-    it('does not render when canUpdate is false', () => {
-      createComponent({ canUpdate: false });
-      expect(findConfidentialityToggleButton().exists()).toBe(false);
-    });
+    it.each`
+      props                             | propName                  | value
+      ${{ isParentConfidential: true }} | ${'isParentConfidential'} | ${true}
+      ${{ canUpdate: false }}           | ${'canUpdate'}            | ${false}
+    `('does not render when $propName is $value', ({ props }) => {
+      createComponent(props);
 
-    it('is disabled when item has confidential parent', () => {
-      createComponent({ isParentConfidential: true });
-      expect(findConfidentialityToggleButton().props('item')).toMatchObject({
-        extraAttrs: { disabled: true },
-      });
+      expect(findConfidentialityToggleButton().exists()).toBe(false);
     });
   });
 
@@ -526,59 +500,6 @@ describe('WorkItemActions component', () => {
       createComponent();
 
       expect(findMoreDropdownTooltip().value).toBe('More actions');
-    });
-  });
-
-  describe('report abuse action', () => {
-    it('renders the report abuse button', () => {
-      createComponent();
-
-      expect(findReportAbuseButton().exists()).toBe(true);
-      expect(findReportAbuseModal().exists()).toBe(false);
-    });
-
-    it('opens the report abuse modal', async () => {
-      createComponent();
-
-      findReportAbuseButton().vm.$emit('action');
-      await nextTick();
-
-      expect(wrapper.emitted('toggleReportAbuseModal')).toEqual([[true]]);
-    });
-  });
-
-  describe('new related item', () => {
-    it('opens the create work item modal', async () => {
-      createComponent({ workItemType: 'Task' });
-
-      findNewRelatedItemButton().vm.$emit('action');
-      await nextTick();
-
-      expect(findCreateWorkItemModal().props('visible')).toBe(true);
-    });
-
-    it.each`
-      isProjectSelectorVisible | workItemType
-      ${false}                 | ${'Epic'}
-      ${true}                  | ${'Issue'}
-      ${true}                  | ${'Task'}
-    `(
-      'when workItemType is $workItemType, sets `CreateWorkItemModal` `showProjectSelector` prop to $isProjectSelectorVisible',
-      ({ isProjectSelectorVisible, workItemType }) => {
-        createComponent({ workItemType });
-
-        expect(findCreateWorkItemModal().props('showProjectSelector')).toBe(
-          isProjectSelectorVisible,
-        );
-      },
-    );
-
-    it('emits `workItemCreated` when `CreateWorkItemModal` emits `workItemCreated`', () => {
-      createComponent();
-
-      findCreateWorkItemModal().vm.$emit('workItemCreated');
-
-      expect(wrapper.emitted('workItemCreated')).toHaveLength(1);
     });
   });
 });

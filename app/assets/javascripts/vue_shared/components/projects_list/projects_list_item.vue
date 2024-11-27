@@ -11,15 +11,11 @@ import {
 } from '@gitlab/ui';
 import uniqueId from 'lodash/uniqueId';
 
-import {
-  renderDeleteSuccessToast,
-  deleteParams,
-} from 'ee_else_ce/vue_shared/components/resource_lists/utils';
 import ProjectListItemInactiveBadge from 'ee_else_ce/vue_shared/components/projects_list/project_list_item_inactive_badge.vue';
 import { VISIBILITY_TYPE_ICON, PROJECT_VISIBILITY_TYPE } from '~/visibility_level/constants';
 import { ACCESS_LEVEL_LABELS, ACCESS_LEVEL_NO_ACCESS_INTEGER } from '~/access_level/constants';
 import { FEATURABLE_ENABLED } from '~/featurable/constants';
-import { __, s__ } from '~/locale';
+import { __ } from '~/locale';
 import { numberToMetricPrefix } from '~/lib/utils/number_utils';
 import { truncate } from '~/lib/utils/text_utility';
 import SafeHtml from '~/vue_shared/directives/safe_html';
@@ -31,8 +27,6 @@ import {
   TIMESTAMP_TYPE_CREATED_AT,
   TIMESTAMP_TYPE_UPDATED_AT,
 } from '~/vue_shared/components/resource_lists/constants';
-import { deleteProject } from '~/rest_api';
-import { createAlert } from '~/alert';
 
 const MAX_TOPICS_TO_SHOW = 3;
 const MAX_TOPIC_TITLE_LENGTH = 15;
@@ -51,11 +45,6 @@ export default {
     actions: __('Actions'),
     showMore: __('Show more'),
     showLess: __('Show less'),
-    project: __('Project'),
-    deleteErrorMessage: s__(
-      'Projects|An error occurred deleting the project. Please refresh the page to try again.',
-    ),
-    ciCatalogBadge: s__('CiCatalog|CI/CD Catalog project'),
   },
   truncateTextToggleButtonProps: { class: '!gl-text-sm' },
   components: {
@@ -127,7 +116,6 @@ export default {
     return {
       topicsPopoverTarget: uniqueId('project-topics-popover-'),
       isDeleteModalVisible: false,
-      isDeleteLoading: false,
     };
   },
   computed: {
@@ -228,6 +216,9 @@ export default {
     hasActionDelete() {
       return this.project.availableActions?.includes(ACTION_DELETE);
     },
+    isActionDeleteLoading() {
+      return this.project.actionLoadingStates[ACTION_DELETE];
+    },
     timestampText() {
       return this.$options.i18n[this.timestampType];
     },
@@ -253,19 +244,6 @@ export default {
     onActionDelete() {
       this.isDeleteModalVisible = true;
     },
-    async onDeleteModalPrimary() {
-      this.isDeleteLoading = true;
-
-      try {
-        await deleteProject(this.project.id, deleteParams(this.project));
-        this.$emit('refetch');
-        renderDeleteSuccessToast(this.project, this.$options.i18n.project);
-      } catch (error) {
-        createAlert({ message: this.$options.i18n.deleteErrorMessage, error, captureError: true });
-      } finally {
-        this.isDeleteLoading = false;
-      }
-    },
   },
 };
 </script>
@@ -274,15 +252,14 @@ export default {
   <li class="projects-list-item gl-border-b gl-flex gl-py-5">
     <div class="gl-grow md:gl-flex">
       <div class="gl-flex gl-grow gl-items-start">
-        <div v-if="showProjectIcon" class="gl-mr-3 gl-flex gl-h-9 gl-shrink-0 gl-items-center">
-          <gl-icon name="project" variant="subtle" />
+        <div v-if="showProjectIcon" class="gl-mr-3 gl-flex gl-h-9 gl-flex-shrink-0 gl-items-center">
+          <gl-icon class="gl-text-secondary" name="project" />
         </div>
         <gl-avatar-labeled
           :entity-id="project.id"
           :entity-name="project.name"
           :label="project.name"
           :label-link="project.webUrl"
-          :src="project.avatarUrl"
           shape="rect"
           :size="48"
         >
@@ -294,17 +271,8 @@ export default {
                     v-if="visibility"
                     v-gl-tooltip="visibilityTooltip"
                     :name="visibilityIcon"
-                    variant="subtle"
+                    class="gl-text-secondary"
                   />
-                </div>
-                <div v-if="project.isCatalogResource" class="gl-px-2">
-                  <gl-badge
-                    icon="catalog-checkmark"
-                    variant="info"
-                    data-testid="ci-catalog-badge"
-                    :href="project.exploreCatalogPath"
-                    >{{ $options.i18n.ciCatalogBadge }}</gl-badge
-                  >
                 </div>
                 <div class="gl-px-2">
                   <gl-badge
@@ -378,7 +346,6 @@ export default {
             :href="starsHref"
             :aria-label="$options.i18n.stars"
             class="gl-text-secondary"
-            data-testid="stars-btn"
           >
             <gl-icon name="star-o" />
             <span>{{ starCount }}</span>
@@ -389,7 +356,6 @@ export default {
             :href="forksHref"
             :aria-label="$options.i18n.forks"
             class="gl-text-secondary"
-            data-testid="forks-btn"
           >
             <gl-icon name="fork" />
             <span>{{ forksCount }}</span>
@@ -400,7 +366,6 @@ export default {
             :href="mergeRequestsHref"
             :aria-label="$options.i18n.mergeRequests"
             class="gl-text-secondary"
-            data-testid="mrs-btn"
           >
             <gl-icon name="merge-request" />
             <span>{{ openMergeRequestsCount }}</span>
@@ -411,7 +376,6 @@ export default {
             :href="issuesHref"
             :aria-label="$options.i18n.issues"
             class="gl-text-secondary"
-            data-testid="issues-btn"
           >
             <gl-icon name="issues" />
             <span>{{ openIssuesCount }}</span>
@@ -439,12 +403,12 @@ export default {
       v-model="isDeleteModalVisible"
       :confirm-phrase="project.name"
       :is-fork="project.isForked"
-      :confirm-loading="isDeleteLoading"
+      :confirm-loading="isActionDeleteLoading"
       :merge-requests-count="openMergeRequestsCount"
       :issues-count="openIssuesCount"
       :forks-count="forksCount"
       :stars-count="starCount"
-      @primary="onDeleteModalPrimary"
+      @primary="$emit('delete', project)"
     >
       <template #modal-footer
         ><project-list-item-delayed-deletion-modal-footer :project="project"

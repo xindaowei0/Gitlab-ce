@@ -1,12 +1,12 @@
 ---
-stage: Software Supply Chain Security
+stage: Govern
 group: Anti-Abuse
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
 # Arkose Protect
 
-WARNING:
+DISCLAIMER:
 Arkose Protect is used on GitLab.com and is not supported for self-managed GitLab
 instances. The following documents the internal requirements for maintaining
 Arkose Protect on GitLab.com. While this feature is theoretically usable in self-managed instances, it
@@ -63,14 +63,6 @@ To enable Arkose Protect:
    ```ruby
    ApplicationSetting.current.update(arkose_labs_public_api_key: '<your_public_api_key>')
    ApplicationSetting.current.update(arkose_labs_private_api_key: '<your_private_api_key>')
-   ```
-
-To disable Arkose Protect:
-
-To disable the ArkoseLabs integration, run the following command in the Rails console.
-
-   ```ruby
-   Feature.disable(:arkose_labs)
    ```
 
 ## Triage and debug ArkoseLabs issues

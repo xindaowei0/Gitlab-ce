@@ -59,16 +59,16 @@ export default {
 </script>
 
 <template>
-  <div class="gl-flex gl-items-center gl-py-5">
+  <div class="gl-display-flex gl-align-items-center gl-py-5">
     <gl-avatar :size="48" :src="userInfo.avatarUrl" class="gl-mr-3" />
-    <div class="gl-flex gl-flex-col gl-items-start">
+    <div class="gl-display-flex gl-flex-direction-column gl-align-items-flex-start">
       <gl-link
         data-testid="snippet-url"
         :href="snippet.webUrl"
-        class="gl-mb-2 gl-font-bold gl-text-gray-900"
+        class="gl-text-gray-900 gl-font-bold gl-mb-2"
         >{{ snippet.title }}</gl-link
       >
-      <span class="gl-text-subtle">
+      <span class="gl-text-gray-500">
         <gl-sprintf :message="$options.i18n.snippetInfo">
           <template #id>
             <span data-testid="snippet-id">{{ formattedId }}</span>
@@ -84,8 +84,8 @@ export default {
         </gl-sprintf>
       </span>
     </div>
-    <div class="gl-ml-auto gl-flex gl-flex-col gl-items-end">
-      <div class="gl-mb-2 gl-flex gl-items-center">
+    <div class="gl-ml-auto gl-display-flex gl-flex-direction-column gl-align-items-flex-end">
+      <div class="gl-display-flex gl-align-items-center gl-mb-2">
         <span
           v-gl-tooltip
           data-testid="snippet-blob"
@@ -107,7 +107,7 @@ export default {
         </gl-link>
         <gl-icon data-testid="snippet-visibility" :name="visibilityIcon" />
       </div>
-      <span class="gl-text-subtle">
+      <span class="gl-text-gray-500">
         <gl-sprintf :message="$options.i18n.updatedInfo">
           <template #updated>
             <time-ago data-testid="snippet-updated-at" :time="snippet.updatedAt" />

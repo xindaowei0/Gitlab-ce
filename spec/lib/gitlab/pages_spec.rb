@@ -59,11 +59,15 @@ RSpec.describe Gitlab::Pages, feature_category: :pages do
     context 'when a project is given' do
       let_it_be(:project) { create(:project) }
 
-      where(:feature_flag, :license, :result) do
-        false | false | false
-        false | true | false
-        true | false | false
-        true | true | true
+      where(:setting, :feature_flag, :license, :result) do
+        false | false | false | false
+        false | false | true | false
+        false | true | false | false
+        false | true | true | false
+        true | false | false | false
+        true | false | true | false
+        true | true | false | false
+        true | true | true | true
       end
 
       with_them do
@@ -74,6 +78,7 @@ RSpec.describe Gitlab::Pages, feature_category: :pages do
         before do
           stub_licensed_features(pages_multiple_versions: license)
           stub_feature_flags(pages_multiple_versions_setting: feature_flag)
+          project.project_setting.update!(pages_multiple_versions_enabled: setting)
         end
 
         # this feature is only available in EE
@@ -124,36 +129,6 @@ RSpec.describe Gitlab::Pages, feature_category: :pages do
           described_class.add_unique_domain_to(project.reload)
 
           expect(project.project_setting.pages_unique_domain).to eq('unique-domain')
-        end
-      end
-
-      context 'when a unique domain is already in use and needs to generate a new one' do
-        it 'generates a different unique domain if the original is already taken' do
-          allow(Gitlab::Pages::RandomDomain).to receive(:generate).and_return('existing-domain', 'new-unique-domain')
-
-          # Simulate the existing domain being in use
-          create(:project_setting, pages_unique_domain: 'existing-domain')
-
-          described_class.add_unique_domain_to(project)
-
-          expect(project.project_setting.pages_unique_domain_enabled).to eq(true)
-          expect(project.project_setting.pages_unique_domain).to eq('new-unique-domain')
-        end
-      end
-
-      context 'when generated 10 unique domains are already in use' do
-        it 'raises an error' do
-          allow(Gitlab::Pages::RandomDomain).to receive(:generate).and_return('existing-domain')
-
-          # Simulate the existing domain being in use
-          create(:project_setting, pages_unique_domain: 'existing-domain')
-
-          expect { described_class.add_unique_domain_to(project) }.to raise_error(
-            described_class::UniqueDomainGenerationFailure,
-            "Can't generate unique domain for GitLab Pages"
-          )
-
-          expect(project.project_setting.pages_unique_domain).to be_nil
         end
       end
     end

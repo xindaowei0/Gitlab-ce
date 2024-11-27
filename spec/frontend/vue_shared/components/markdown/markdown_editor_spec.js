@@ -15,11 +15,11 @@ import markdownEditorEventHub from '~/vue_shared/components/markdown/eventhub';
 import MarkdownEditor from '~/vue_shared/components/markdown/markdown_editor.vue';
 import ContentEditor from '~/content_editor/components/content_editor.vue';
 import BubbleMenu from '~/content_editor/components/bubble_menus/bubble_menu.vue';
+import LocalStorageSync from '~/vue_shared/components/local_storage_sync.vue';
 import MarkdownField from '~/vue_shared/components/markdown/field.vue';
 import { stubComponent } from 'helpers/stub_component';
 import { useLocalStorageSpy } from 'helpers/local_storage_helper';
 import waitForPromises from 'helpers/wait_for_promises';
-import { useFakeRequestAnimationFrame } from 'helpers/fake_request_animation_frame';
 
 jest.mock('~/emoji');
 jest.mock('autosize');
@@ -82,6 +82,7 @@ describe('vue_shared/component/markdown/markdown_editor', () => {
 
   const findMarkdownField = () => wrapper.findComponent(MarkdownField);
   const findTextarea = () => wrapper.find('textarea');
+  const findLocalStorageSync = () => wrapper.findComponent(LocalStorageSync);
   const findContentEditor = () => {
     const result = wrapper.findComponent(ContentEditor);
     // In Vue.js 3 there are nuances stubbing component with custom stub on mount
@@ -90,7 +91,6 @@ describe('vue_shared/component/markdown/markdown_editor', () => {
   };
 
   const enableContentEditor = () => {
-    window.gon = { text_editor: 'rich_text_editor' };
     return new Promise((resolve) => {
       markdownEditorEventHub.$once(CONTENT_EDITOR_READY_EVENT, resolve);
       findMarkdownField().vm.$emit('enableContentEditor');
@@ -98,7 +98,6 @@ describe('vue_shared/component/markdown/markdown_editor', () => {
   };
 
   const enableMarkdownEditor = () => {
-    window.gon = { text_editor: 'plain_text_editor' };
     return new Promise((resolve) => {
       markdownEditorEventHub.$once(MARKDOWN_EDITOR_READY_EVENT, resolve);
       findContentEditor().vm.$emit('enableMarkdownEditor');
@@ -458,6 +457,10 @@ describe('vue_shared/component/markdown/markdown_editor', () => {
       it('hides the markdown field', () => {
         expect(findMarkdownField().exists()).toBe(false);
       });
+
+      it('updates localStorage value', () => {
+        expect(findLocalStorageSync().props().value).toBe(EDITING_MODE_CONTENT_EDITOR);
+      });
     });
   });
 
@@ -577,6 +580,10 @@ describe('vue_shared/component/markdown/markdown_editor', () => {
       it('shows the markdown field', () => {
         expect(findMarkdownField().exists()).toBe(true);
       });
+
+      it('updates localStorage value', () => {
+        expect(findLocalStorageSync().props().value).toBe(EDITING_MODE_MARKDOWN_FIELD);
+      });
     });
   });
 
@@ -632,53 +639,6 @@ describe('vue_shared/component/markdown/markdown_editor', () => {
       expect(wrapper.findComponent(GlAlert).text()).toContain(
         'Applying a template will replace the existing content. Any changes you have made will be lost.',
       );
-    });
-  });
-
-  describe('append public API', () => {
-    useFakeRequestAnimationFrame();
-
-    it('updates editor value', async () => {
-      buildWrapper({
-        propsData: { value: '' },
-      });
-      const focusSpy = jest.spyOn(findTextarea().element, 'focus');
-      wrapper.vm.append('foo');
-      await nextTick();
-      expect(findTextarea().element.value).toBe('foo\n\n');
-      expect(focusSpy).toHaveBeenCalled();
-    });
-
-    it('updates rich text editor value', async () => {
-      buildWrapper({
-        enableContentEditor: true,
-        propsData: { value: '' },
-      });
-      await enableContentEditor();
-      const focusSpy = jest.spyOn(findContentEditor().vm, 'focus');
-      wrapper.vm.append('foo');
-      await nextTick();
-      expect(findContentEditor().props('markdown')).toBe('foo\n\n');
-      expect(focusSpy).toHaveBeenCalled();
-    });
-
-    it('appends to existing value', async () => {
-      buildWrapper({
-        propsData: { value: 'existing text' },
-      });
-      wrapper.vm.append('foo');
-      await nextTick();
-      expect(findTextarea().element.value).toBe('existing text\n\nfoo\n\n');
-    });
-
-    it('apples focus when no value is given', async () => {
-      buildWrapper({
-        propsData: { value: '' },
-      });
-      const focusSpy = jest.spyOn(findTextarea().element, 'focus');
-      wrapper.vm.append();
-      await nextTick();
-      expect(focusSpy).toHaveBeenCalled();
     });
   });
 });

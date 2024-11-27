@@ -4,8 +4,6 @@ key_path: counts.all_searches
 description: Total Searches for All Basic Search and Advanced Search in self-managed
   and SaaS
 product_group: global_search
-product_categories:
-- global_search
 value_type: number
 status: active
 time_frame: all
@@ -15,10 +13,9 @@ events:
 distribution:
 - ce
 - ee
-tiers:
+tier:
 - free
 - premium
 - ultimate
 performance_indicator_type: []
 milestone: "<13.9"
-introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/54332

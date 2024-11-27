@@ -34,10 +34,10 @@ RSpec.describe 'Project > Settings > Packages and registries > Container registr
     it 'shows available section' do
       subject
 
-      expect(find_by_testid('breadcrumb-links')).to have_content('Container registry cleanup policies')
+      expect(find_by_testid('breadcrumb-links')).to have_content('Cleanup policies')
 
       section = find_by_testid('container-expiration-policy-project-settings')
-      expect(section).to have_text 'Container registry cleanup policies'
+      expect(section).to have_text 'Cleanup policies'
     end
 
     it 'passes axe automated accessibility testing' do
@@ -98,7 +98,7 @@ RSpec.describe 'Project > Settings > Packages and registries > Container registr
 
         within_testid 'container-expiration-policy-project-settings' do
           expect(find_by_testid('enable-toggle'))
-            .to have_content('Disabled - tags will not be automatically deleted.')
+            .to have_content('Disabled - Tags will not be automatically deleted.')
         end
       end
     end

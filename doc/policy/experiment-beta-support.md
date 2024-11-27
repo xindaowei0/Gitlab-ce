@@ -5,19 +5,19 @@ description: Support details.
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
-# Support for experiment, beta, and publicly available features
+# Support for experiment, beta, and generally available features
 
 GitLab sometimes releases features as experimental or beta, and users can opt in and test the new experience.
 Some reasons for these kinds of feature releases include:
 
 - Validating the edge-cases of scale, support, and maintenance burden of features in their current form for every designed use case.
-- Features not complete enough to be considered an [MVC](https://handbook.gitlab.com/handbook/product/product-principles/#the-minimal-valuable-change-mvc),
+- Features not complete enough to be considered an [MVC](https://handbook.gitlab.com/handbook/product/product-principles/#the-minimal-viable-change-mvc),
   but added to the codebase as part of the development process.
 
-Some features may not be aligned to these recommendations if they were developed before the recommendations were in place,
+Please note that some features may not be aligned to these recommendations if they were developed before the recommendations were in place,
 or if a team determined an alternative implementation approach was needed.
 
-All other features are considered to be publicly available.
+All other features are considered to be generally available (GA).
 
 ## Experiment
 
@@ -25,7 +25,7 @@ Experimental features:
 
 - Are not ready for production use.
 - Have [no support available](https://about.gitlab.com/support/statement-of-support/#experiment-beta-features).
-  Issues regarding such features should be opened in the [GitLab issue tracker](https://gitlab.com/gitlab-org/gitlab/-/issues).
+  Issues regarding such features should be opened in the GitLab issue tracker.
 - Might be unstable.
 - Could be removed at any time.
 - Might have a risk of data loss.
@@ -45,29 +45,8 @@ Beta features:
   or with less notice than for generally available features.
 - Have a low risk of data loss.
 - Have a user experience that is complete or near completion.
-- Can be equivalent to partner "Public Preview" status.
 
-## Public availability
-
-Two types of public releases are available:
-
-- Limited availability (LA)
-- Generally available (GA)
-
-Both types are production-ready, but have different scopes.
-
-### Limited availability (LA)
-
-Limited availability features:
-
-- Are ready for production use at a reduced scale.
-- Might initially be free, then become paid when generally available.
-- Might be offered at a discount before becoming generally available.
-- Might have commercial terms that change for new contracts when generally available.
-- Are [fully supported](https://about.gitlab.com/support/statement-of-support/) and documented.
-- Have a complete user experience aligned with GitLab design standards.
-
-### Generally available (GA)
+## Generally available (GA)
 
 Generally available features:
 
@@ -75,9 +54,10 @@ Generally available features:
 - Are [fully supported](https://about.gitlab.com/support/statement-of-support/) and documented.
 - Have a complete user experience aligned with GitLab design standards.
 
-## Production features
+## All features are in production
 
-All experimental, beta, and publicly available features are available on GitLab.com and are considered in production.
+All experimental, beta, and generally available features are available on GitLab.com,
+so they are all considered to be "in production".
 
 ## GitLab experiment and beta development guidelines
 
@@ -95,7 +75,7 @@ could create significant risks or friction for GitLab users or the platform, suc
 In addition to the [experiment details](#experiment) for users, experiments should:
 
 - Offer a way to opt in with minimal friction. For example, needing to flip a feature flag is too much friction,
-  but a group or project setting in the UI is not.
+  but a group or project-level setting in the UI is not.
 - Link out to the [GitLab Testing Agreement](https://handbook.gitlab.com/handbook/legal/testing-agreement/) in the opt-in.
 - Have documentation that reflects that the feature is subject to the [GitLab Testing Agreement](https://handbook.gitlab.com/handbook/legal/testing-agreement/).
 - Have [UI that reflects the experiment status](https://design.gitlab.com/usability/feature-management#highlighting-feature-versions).
@@ -115,7 +95,6 @@ In addition to the [beta details](#beta) for users, beta features should:
 - Not be required or necessary for most features.
 - Have documentation that reflects the beta status.
 - Have [UI that reflects the beta status](https://design.gitlab.com/usability/feature-management#highlighting-feature-versions).
-- Have a feedback issue to engage with internal and external users.
 - Be behind a feature flag that is on by default.
 - Be behind a toggle that is off by default.
 - Be announced in a release post that reflects the beta status, if desired.
@@ -126,13 +105,11 @@ All beta features that [meet the review criteria](https://handbook.gitlab.com/ha
 must complete all sections up to and including the [beta section in the readiness template](https://gitlab.com/gitlab-com/gl-infra/readiness/-/blob/master/.gitlab/issue_templates/production_readiness.md#beta)
 by following the [Production Readiness Review process](https://handbook.gitlab.com/handbook/engineering/infrastructure/production/readiness/#process).
 
-### Publicly available features
+### GA features
 
-Publicly available features must:
-
-1. Meet the [review criteria](https://handbook.gitlab.com/handbook/engineering/infrastructure/production/readiness/#criteria-for-starting-a-production-readiness-review).
-1. Complete the [Production Readiness Review](https://handbook.gitlab.com/handbook/engineering/infrastructure/production/readiness/).
-1. Complete all sections up to and including the [GA section in the readiness template](https://gitlab.com/gitlab-com/gl-infra/readiness/-/blob/master/.gitlab/issue_templates/production_readiness.md#general-availability).
+Generally available features that [meet the review criteria](https://handbook.gitlab.com/handbook/engineering/infrastructure/production/readiness/#criteria-for-starting-a-production-readiness-review)
+must complete the [Production Readiness Review](https://handbook.gitlab.com/handbook/engineering/infrastructure/production/readiness/)
+and complete all sections up to and including the [GA section in the readiness template](https://gitlab.com/gitlab-com/gl-infra/readiness/-/blob/master/.gitlab/issue_templates/production_readiness.md#general-availability).
 
 ### Provide earlier access
 

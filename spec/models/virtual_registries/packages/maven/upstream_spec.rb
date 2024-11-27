@@ -7,17 +7,7 @@ RSpec.describe VirtualRegistries::Packages::Maven::Upstream, type: :model, featu
 
   subject(:upstream) { build(:virtual_registries_packages_maven_upstream) }
 
-  it_behaves_like 'it has loose foreign keys' do
-    let(:factory_name) { :virtual_registries_packages_maven_upstream }
-  end
-
   describe 'associations' do
-    it do
-      is_expected.to have_many(:cached_responses)
-        .class_name('VirtualRegistries::Packages::Maven::CachedResponse')
-        .inverse_of(:upstream)
-    end
-
     it do
       is_expected.to have_one(:registry_upstream)
         .class_name('VirtualRegistries::Packages::Maven::RegistryUpstream')
@@ -36,12 +26,9 @@ RSpec.describe VirtualRegistries::Packages::Maven::Upstream, type: :model, featu
     it { is_expected.to validate_presence_of(:url) }
     it { is_expected.to validate_presence_of(:username) }
     it { is_expected.to validate_presence_of(:password) }
-    it { is_expected.to validate_uniqueness_of(:encrypted_username_iv).ignoring_case_sensitivity }
-    it { is_expected.to validate_uniqueness_of(:encrypted_password_iv).ignoring_case_sensitivity }
     it { is_expected.to validate_length_of(:url).is_at_most(255) }
     it { is_expected.to validate_length_of(:username).is_at_most(255) }
     it { is_expected.to validate_length_of(:password).is_at_most(255) }
-    it { is_expected.to validate_numericality_of(:cache_validity_hours).only_integer.is_greater_than_or_equal_to(0) }
 
     context 'for url' do
       where(:url, :valid, :error_messages) do
@@ -101,31 +88,6 @@ RSpec.describe VirtualRegistries::Packages::Maven::Upstream, type: :model, featu
           end
         end
       end
-
-      context 'when url is updated' do
-        where(:new_url, :new_user, :new_pwd, :expected_user, :expected_pwd) do
-          'http://original_url.test' | 'test' | 'test' | 'test' | 'test'
-          'http://update_url.test'   | 'test' | 'test' | 'test' | 'test'
-          'http://update_url.test'   | :none  | :none  | nil    | nil
-          'http://update_url.test'   | 'test' | :none  | nil    | nil
-          'http://update_url.test'   | :none  | 'test' | nil    | nil
-        end
-
-        with_them do
-          before do
-            upstream.update!(url: 'http://original_url.test', username: 'original_user', password: 'original_pwd')
-          end
-
-          it 'resets the username and the password when necessary' do
-            new_attributes = { url: new_url, username: new_user, password: new_pwd }.select { |_, v| v != :none }
-            upstream.update!(new_attributes)
-
-            expect(upstream.reload.url).to eq(new_url)
-            expect(upstream.username).to eq(expected_user)
-            expect(upstream.password).to eq(expected_pwd)
-          end
-        end
-      end
     end
   end
 
@@ -140,50 +102,5 @@ RSpec.describe VirtualRegistries::Packages::Maven::Upstream, type: :model, featu
       expect(upstream_read.username).to eq('test')
       expect(upstream_read.password).to eq('test')
     end
-  end
-
-  describe '#url_for' do
-    subject { upstream.url_for(path) }
-
-    where(:path, :expected_url) do
-      'path'      | 'http://test.maven/path'
-      ''          | 'http://test.maven/'
-      '/path'     | 'http://test.maven/path'
-      '/sub/path' | 'http://test.maven/sub/path'
-    end
-
-    with_them do
-      before do
-        upstream.url = 'http://test.maven/'
-      end
-
-      it { is_expected.to eq(expected_url) }
-    end
-  end
-
-  describe '#headers' do
-    subject { upstream.headers }
-
-    where(:username, :password, :expected_headers) do
-      'user' | 'pass' | { Authorization: 'Basic dXNlcjpwYXNz' }
-      'user' | ''     | {}
-      ''     | 'pass' | {}
-      ''     | ''     | {}
-    end
-
-    with_them do
-      before do
-        upstream.username = username
-        upstream.password = password
-      end
-
-      it { is_expected.to eq(expected_headers) }
-    end
-  end
-
-  describe '#as_json' do
-    subject { upstream.as_json }
-
-    it { is_expected.not_to include('username', 'password') }
   end
 end

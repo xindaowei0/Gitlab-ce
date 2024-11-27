@@ -1,13 +1,13 @@
 # frozen_string_literal: true
 
-require "fast_spec_helper"
+require_relative "../web_ide_fast_spec_helper"
 
 RSpec.describe WebIde::Settings::ExtensionsGalleryValidator, :web_ide_fast, feature_category: :web_ide do
   include ResultMatchers
 
   let(:service_url) { "https://open-vsx.org/vscode/gallery" }
   let(:item_url) { "https://open-vsx.org/vscode/item" }
-  let(:resource_url_template) { "https://open-vsx.org/vscode/asset/{publisher}/{name}/{version}/Microsoft.VisualStudio.Code.WebResources/{path}" }
+  let(:resource_url_template) { "https://open-vsx.org/vscode/unpkg/{publisher}/{name}/{version}/{path}" }
   let(:vscode_extensions_gallery) do
     {
       service_url: service_url,

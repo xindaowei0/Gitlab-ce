@@ -170,6 +170,7 @@ RSpec.describe 'gitlab:db:validate_config', :silence_stdout, :suppress_gitlab_sc
       context "when there's no main: but something different, as currently we only can share with main:" do
         let(:test_config) do
           {
+            archive: main_database_config,
             ci: main_database_config.merge(database_tasks: false)
           }
         end
@@ -213,10 +214,7 @@ RSpec.describe 'gitlab:db:validate_config', :silence_stdout, :suppress_gitlab_sc
 
       before do
         allow(exception).to receive(:cause).and_return(PG::ReadOnlySqlTransaction.new("cannot execute UPSERT in a read-only transaction"))
-
-        unless Gitlab.next_rails?
-          allow(ActiveRecord::InternalMetadata).to receive(:upsert).at_least(:once).and_raise(exception)
-        end
+        allow(ActiveRecord::InternalMetadata).to receive(:upsert).at_least(:once).and_raise(exception)
       end
 
       it_behaves_like 'validates successfully'

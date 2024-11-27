@@ -252,13 +252,25 @@ export default {
       class="alert-management-details gl-relative"
       :class="{ 'pr-sm-8': sidebarStatus }"
     >
-      <div class="gl-mt-5 gl-justify-between gl-gap-4 sm:!gl-flex">
-        <div v-if="alert">
-          <h2 data-testid="title" class="gl-m-0">{{ alert.title }}</h2>
+      <div
+        class="gl-display-flex gl-justify-content-space-between gl-align-items-center gl-px-1 py-3 py-md-4 gl-border-b-1 gl-border-b-gray-100 gl-border-b-solid gl-flex-direction-column gl-sm-flex-direction-row"
+      >
+        <div data-testid="alert-header">
+          <gl-badge class="gl-mr-3">
+            <strong>{{ s__('AlertManagement|Alert') }}</strong>
+          </gl-badge>
+          <span>
+            <gl-sprintf :message="reportedAtMessage">
+              <template #when>
+                <time-ago-tooltip :time="alert.createdAt" />
+              </template>
+              <template #tool>{{ alert.monitoringTool }}</template>
+            </gl-sprintf>
+          </span>
         </div>
         <gl-button
           v-if="alert.issue"
-          class="mt-sm-0 align-self-center align-self-sm-baseline alert-details-incident-button gl-mt-3"
+          class="gl-mt-3 mt-sm-0 align-self-center align-self-sm-baseline alert-details-incident-button"
           data-testid="viewIncidentBtn"
           :href="incidentPath(alert.issue.iid)"
           category="primary"
@@ -268,7 +280,7 @@ export default {
         </gl-button>
         <gl-button
           v-else
-          class="mt-sm-0 align-self-center align-self-sm-baseline alert-details-incident-button gl-mt-3"
+          class="gl-mt-3 mt-sm-0 align-self-center align-self-sm-baseline alert-details-incident-button"
           data-testid="createIncidentBtn"
           :loading="incidentCreationInProgress"
           category="primary"
@@ -281,32 +293,19 @@ export default {
           :aria-label="__('Toggle sidebar')"
           category="primary"
           variant="default"
-          class="d-sm-none toggle-sidebar-mobile-button gl-absolute"
+          class="d-sm-none gl-absolute toggle-sidebar-mobile-button"
           type="button"
           icon="chevron-double-lg-left"
           @click="toggleSidebar"
         />
       </div>
-
-      <div data-testid="alert-header" class="gl-mt-2">
-        <gl-badge class="gl-mr-2">
-          <strong>{{ s__('AlertManagement|Alert') }}</strong>
-        </gl-badge>
-        <span>
-          <gl-sprintf :message="reportedAtMessage">
-            <template #when>
-              <time-ago-tooltip :time="alert.createdAt" />
-            </template>
-            <template #tool>{{ alert.monitoringTool }}</template>
-          </gl-sprintf>
-        </span>
-      </div>
-      <gl-tabs
+      <div
         v-if="alert"
-        v-model="currentTabIndex"
-        data-testid="alertDetailsTabs"
-        class="gl-mt-4"
+        class="gl-display-flex gl-justify-content-space-between gl-align-items-center"
       >
+        <h2 data-testid="title">{{ alert.title }}</h2>
+      </div>
+      <gl-tabs v-if="alert" v-model="currentTabIndex" data-testid="alertDetailsTabs">
         <gl-tab :data-testid="$options.tabsConfig[0].id" :title="$options.tabsConfig[0].title">
           <alert-summary-row v-if="alert.severity" :label="`${s__('AlertManagement|Severity')}:`">
             <span data-testid="severity">
@@ -325,7 +324,7 @@ export default {
           >
             <gl-link
               v-if="environmentPath"
-              class="gl-inline-block"
+              class="gl-display-inline-block"
               data-testid="environmentPath"
               :href="environmentPath"
             >

@@ -18,16 +18,12 @@ Gitlab::Database::Partitioning.register_models(
     Ci::BuildExecutionConfig,
     Ci::BuildName,
     Ci::BuildTag,
-    Ci::BuildTraceMetadata,
     Ci::BuildSource,
     Ci::Catalog::Resources::Components::Usage,
     Ci::Catalog::Resources::SyncEvent,
     Ci::FinishedPipelineChSyncEvent,
     Ci::JobAnnotation,
     Ci::JobArtifact,
-    Ci::JobArtifactReport,
-    Ci::Pipeline,
-    Ci::PipelineConfig,
     Ci::PipelineVariable,
     Ci::RunnerManagerBuild,
     Ci::Stage,
@@ -47,8 +43,7 @@ if Gitlab.ee?
       Security::Finding,
       Analytics::ValueStreamDashboard::Count,
       Ci::FinishedBuildChSyncEvent,
-      Search::Zoekt::Task,
-      Ai::CodeSuggestionEvent
+      Search::Zoekt::Task
     ])
 else
   Gitlab::Database::Partitioning.register_tables(
@@ -105,5 +100,4 @@ Gitlab::Database::Partitioning.register_tables(
     }
   ]
 )
-
 Gitlab::Database::Partitioning.sync_partitions_ignore_db_error

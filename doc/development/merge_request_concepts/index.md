@@ -18,7 +18,7 @@ The merge request is made up of several different key components and ideas that 
 1. Approval rules
 
 When developing new merge request widgets, read the
-[merge request widget framework](../fe_guide/merge_request_widgets.md)
+[merge request widget extension framework](../fe_guide/merge_request_widget_extensions.md)
 documentation. All new widgets should use this framework, and older widgets should
 be ported to use it.
 
@@ -34,7 +34,7 @@ This area of the merge request is where all of the options and commit messages a
 
 Reports are widgets within the merge request that report information about changes within the merge request. These widgets provide information to better help the author understand the changes and further improvements to the proposed changes.
 
-[Design Documentation](https://design.gitlab.com/patterns/merge-request-reports/)
+[Design Documentation](https://design.gitlab.com/patterns/merge-request-reports)
 
 ![merge request reports](../img/merge_request_reports_v14_7.png)
 

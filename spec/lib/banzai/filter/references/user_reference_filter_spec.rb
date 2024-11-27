@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Banzai::Filter::References::UserReferenceFilter, feature_category: :markdown do
+RSpec.describe Banzai::Filter::References::UserReferenceFilter, feature_category: :team_planning do
   include FilterSpecHelper
 
   def get_reference(user)
@@ -243,10 +243,5 @@ RSpec.describe Banzai::Filter::References::UserReferenceFilter, feature_category
         reference_filter(markdown)
       end.to issue_same_number_of_queries_as(control_count)
     end
-  end
-
-  it_behaves_like 'limits the number of filtered items' do
-    let(:text) { "#{reference} #{reference} #{reference}" }
-    let(:ends_with) { "</a> #{reference}" }
   end
 end

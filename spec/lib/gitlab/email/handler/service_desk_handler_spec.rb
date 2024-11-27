@@ -4,7 +4,6 @@ require 'spec_helper'
 
 RSpec.describe Gitlab::Email::Handler::ServiceDeskHandler, feature_category: :service_desk do
   include ServiceDeskHelper
-  include EmailHelpers
   include_context 'email shared context'
 
   before do
@@ -457,11 +456,15 @@ RSpec.describe Gitlab::Email::Handler::ServiceDeskHandler, feature_category: :se
             expect(note.author).to eq(Users::Internal.support_bot)
           end
 
-          it 'does not send warning note email', :sidekiq_inline do
-            expect do
-              receiver.execute
-            end.to enqueue_mail_with(Notify, :service_desk_thank_you_email)
-              .and(not_enqueue_mail_with(Notify, :service_desk_new_note_email))
+          it 'does not send warning note email' do
+            ActionMailer::Base.deliveries = []
+
+            perform_enqueued_jobs do
+              expect { receiver.execute }.to change { ActionMailer::Base.deliveries.size }.by(1)
+            end
+
+            # Only sends created issue email
+            expect(ActionMailer::Base.deliveries.last.text_part.body).to include("Thank you for your support request!")
           end
         end
       end
@@ -572,9 +575,7 @@ RSpec.describe Gitlab::Email::Handler::ServiceDeskHandler, feature_category: :se
 
           context 'with valid service desk settings' do
             let_it_be(:user) { create(:user) }
-            let_it_be(:credentials) do
-              build(:service_desk_custom_email_credential, project: project).save!(validate: false)
-            end
+            let_it_be(:credentials) { create(:service_desk_custom_email_credential, project: project) }
 
             let_it_be_with_reload(:verification) do
               create(:service_desk_custom_email_verification, project: project, token: 'ZROT4ZZXA-Y6', triggerer: user)
@@ -657,7 +658,7 @@ RSpec.describe Gitlab::Email::Handler::ServiceDeskHandler, feature_category: :se
 
           context 'with valid service desk settings' do
             let_it_be(:user) { create(:user) }
-            let_it_be(:credentials) { build(:service_desk_custom_email_credential, project: project).save!(validate: false) }
+            let_it_be(:credentials) { create(:service_desk_custom_email_credential, project: project) }
 
             let_it_be_with_reload(:verification) do
               create(:service_desk_custom_email_verification, project: project, token: 'ZROT4ZZXA-Y6', triggerer: user)

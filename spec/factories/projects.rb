@@ -16,17 +16,8 @@ FactoryBot.define do
     has_external_wiki { false }
 
     # Associations
-    namespace do
-      next group if group
-
-      if @overrides[:organization]
-        association(:namespace, organization: @overrides[:organization])
-      else
-        association(:namespace)
-      end
-    end
-
     organization { namespace&.organization }
+    namespace
     creator { group ? association(:user) : namespace&.owner }
 
     transient do
@@ -76,7 +67,6 @@ FactoryBot.define do
 
       # rubocop:disable Lint/EmptyBlock -- block is required by factorybot
       guests {}
-      planners {}
       reporters {}
       developers {}
       maintainers {}
@@ -166,7 +156,6 @@ FactoryBot.define do
       project.create_ci_project_mirror!(namespace_id: project.namespace_id) unless project.ci_project_mirror
 
       project.add_members(Array.wrap(evaluator.guests), :guest)
-      project.add_members(Array.wrap(evaluator.planners), :planner)
       project.add_members(Array.wrap(evaluator.reporters), :reporter)
       project.add_members(Array.wrap(evaluator.developers), :developer)
       project.add_members(Array.wrap(evaluator.maintainers), :maintainer)
@@ -234,7 +223,7 @@ FactoryBot.define do
     end
 
     trait :with_namespace_settings do
-      association :namespace, :with_namespace_settings
+      namespace factory: [:namespace, :with_namespace_settings]
     end
 
     trait :with_avatar do
@@ -242,15 +231,8 @@ FactoryBot.define do
     end
 
     trait :with_export do
-      transient do
-        export_user { nil }
-      end
-
-      after(:create) do |project, evaluator|
-        export_user = evaluator.export_user || project.creator
-
-        project.add_maintainer(export_user)
-        ProjectExportWorker.new.perform(export_user.id, project.id)
+      after(:create) do |project, _evaluator|
+        ProjectExportWorker.new.perform(project.creator.id, project.id)
       end
     end
 
@@ -618,10 +600,6 @@ FactoryBot.define do
     empty_repo
   end
 
-  factory :project_with_repo, parent: :project do
-    repository
-  end
-
   factory :forked_project_with_submodules, parent: :project do
     path { 'forked-gitlabhq' }
 
@@ -641,7 +619,7 @@ FactoryBot.define do
   end
 
   trait :in_group do
-    namespace factory: :group
+    namespace factory: [:group]
   end
 
   trait :in_subgroup do
@@ -659,12 +637,6 @@ FactoryBot.define do
     after :create do |project|
       create(:namespace_settings, namespace: project.namespace) unless project.namespace.namespace_settings
       project.namespace.namespace_settings.update!(allow_runner_registration_token: true)
-    end
-  end
-
-  trait :import_user_mapping_enabled do
-    import_data_attributes do
-      { data: { user_contribution_mapping_enabled: true } }
     end
   end
 end

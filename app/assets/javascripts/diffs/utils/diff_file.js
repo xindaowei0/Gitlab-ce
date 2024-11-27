@@ -49,9 +49,7 @@ function identifier(file) {
   })[0];
 }
 
-export function isNotDiffable(file) {
-  return file?.viewer?.name === viewerModes.not_diffable;
-}
+export const isNotDiffable = (file) => file?.viewer?.name === viewerModes.not_diffable;
 
 export function prepareRawDiffFile({ file, allFiles, meta = false, index = -1 }) {
   const additionalProperties = {
@@ -150,31 +148,4 @@ export function stats(file) {
     sign,
     valid,
   };
-}
-
-export function countLinesInBetween(lines, index) {
-  if (index === 0 || !lines[index + 1]) {
-    return -1;
-  }
-
-  const prev = lines[index - 1];
-  const next = lines[index + 1];
-  return Number((next.left || next).new_line) - Number((prev.left || prev).new_line);
-}
-
-export function findClosestMatchLine(lines, target) {
-  return (
-    lines.find((line, index) => {
-      if (!line.meta_data) return false;
-      const prevLine = lines[index - 1];
-      if (prevLine) {
-        return prevLine.new_line < target && target <= line.meta_data.new_pos;
-      }
-      return target <= line.meta_data.new_pos;
-    }) || lines[lines.length - 1]
-  );
-}
-
-export function lineExists(lines, oldLineNumber, newLineNumber) {
-  return lines.some((line) => line.old_line === oldLineNumber && line.new_line === newLineNumber);
 }
