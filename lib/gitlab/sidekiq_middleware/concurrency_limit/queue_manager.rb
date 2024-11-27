@@ -5,6 +5,9 @@ module Gitlab
     module ConcurrencyLimit
       class QueueManager
         include ExclusiveLeaseGuard
+        include Gitlab::Database::LoadBalancing::WalTrackingSender
+        include Gitlab::Database::LoadBalancing::Worker
+        include Gitlab::Utils::StrongMemoize
 
         LEASE_TIMEOUT = 10.seconds
         RESUME_PROCESSING_BATCH_SIZE = 1_000
@@ -96,11 +99,17 @@ module Gitlab
         end
 
         def job_metadata(job)
-          {
-            'concurrency_limit_buffered_at' => job['buffered_at'],
-            'concurrency_limit_resume' => true
-          }.merge(job['context'])
+          {}.tap do |data|
+            data['concurrency_limit_buffered_at'] = job.delete('buffered_at')
+            data['concurrency_limit_resume'] = true
+            data['wal_locations'] = wal_locations if load_balancing_enabled?(worker_klass)
+          end.merge(job['context'])
         end
+
+        def wal_locations
+          wal_locations_by_db_name
+        end
+        strong_memoize_attr :wal_locations
 
         def worker_klass
           worker_name.safe_constantize

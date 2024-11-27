@@ -73,7 +73,6 @@ RSpec.describe Gitlab::SidekiqMiddleware::ConcurrencyLimit::QueueManager,
 
   describe '#resume_processing!' do
     let(:jobs) { [[1], [2], [3]] }
-    let(:setter) { instance_double('Sidekiq::Job::Setter') }
     let(:buffered_at) { Time.now.utc }
     let(:metadata_queue) do
       queue = Queue.new
@@ -94,6 +93,50 @@ RSpec.describe Gitlab::SidekiqMiddleware::ConcurrencyLimit::QueueManager,
       travel_to(buffered_at) do
         jobs.each do |j|
           service.add_to_queue!(j, worker_context)
+        end
+      end
+    end
+
+    context 'when worker is load balanced' do
+      let(:worker_class) do
+        Class.new do
+          def self.name
+            'TestLoadBalancedWorker'
+          end
+
+          include ApplicationWorker
+          data_consistency :sticky
+        end
+      end
+
+      let(:wal_location) { '0/D525E3A8' }
+
+      include_context 'when tracking WAL location reference'
+
+      before do
+        stub_no_writes_performed!
+        stub_load_balancing_enabled!
+        allow(worker_class).to receive(:bulk_perform_async)
+      end
+
+      it 'sets WAL location by querying DB once' do
+        expect_next_instance_of(Gitlab::ExclusiveLease) do |el|
+          expect(el).to receive(:try_obtain).and_call_original
+        end
+
+        expected_locations = {}.tap do |locations|
+          Gitlab::Database::LoadBalancing.each_load_balancer do |lb|
+            expect(lb.host).to receive(:database_replica_location).and_return(wal_location).once
+
+            locations[lb.name] = wal_location
+          end
+        end
+
+        service.resume_processing!(limit: 2)
+
+        until stored_metadata_queue.empty?
+          actual = stored_metadata_queue.pop
+          expect(actual['wal_locations']).to eq(expected_locations)
         end
       end
     end

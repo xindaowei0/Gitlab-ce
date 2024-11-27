@@ -6,6 +6,7 @@ module Gitlab
       class SidekiqClientMiddleware
         include Gitlab::Utils::StrongMemoize
         include WalTrackingSender
+        include Worker
 
         def call(worker_class, job, _queue, _redis_pool)
           # Mailers can't be constantized
@@ -26,13 +27,6 @@ module Gitlab
         end
 
         private
-
-        def load_balancing_enabled?(worker_class)
-          worker_class &&
-            worker_class.include?(::WorkerAttributes) &&
-            worker_class.utilizes_load_balancing_capabilities? &&
-            worker_class.get_data_consistency_feature_flag_enabled?
-        end
 
         def set_data_consistency_locations!(job)
           job['wal_locations'] = wal_locations_by_db_name
