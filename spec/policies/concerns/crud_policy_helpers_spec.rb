@@ -40,6 +40,17 @@ RSpec.describe CrudPolicyHelpers do
     end
   end
 
+  describe '.create_read_update_admin' do
+    it 'returns an array of the appropriate abilites given a feature name' do
+      expect(PolicyTestClass.create_read_update_admin(feature_name)).to contain_exactly(
+        :read_foo,
+        :create_foo,
+        :update_foo,
+        :admin_foo
+      )
+    end
+  end
+
   describe '.create_update_admin' do
     it 'returns an array of the appropriate abilites given a feature name' do
       expect(PolicyTestClass.create_update_admin(feature_name)).to eq(

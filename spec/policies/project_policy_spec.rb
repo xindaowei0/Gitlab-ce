@@ -443,6 +443,18 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         it 'disallows all permissions' do
           expect_disallowed(*repository_permissions)
         end
+
+        context 'on pending_delete project' do
+          let(:pipeline) { create(:ci_pipeline, project: project) }
+
+          before do
+            project.update!(pending_delete: true)
+          end
+
+          it 'allows destroy_pipeline' do
+            expect(current_user.can?(:destroy_pipeline, pipeline)).to be_truthy
+          end
+        end
       end
     end
 

@@ -745,9 +745,13 @@ class ProjectPolicy < BasePolicy
   # 2. When the user is not allowed to access CI - builds_disabled && ~internal_builds_disabled
   #   - We prevent the user from accessing Pipelines
   rule { (builds_disabled & ~internal_builds_disabled) | repository_disabled }.policy do
-    prevent(*create_read_update_admin_destroy(:pipeline))
+    prevent(*create_read_update_admin(:pipeline)) # destroy_pipeline is enabled during pending_delete
     prevent :cancel_pipeline
     prevent(*create_read_update_admin_destroy(:commit_status))
+  end
+
+  rule { (builds_disabled & ~internal_builds_disabled) | (repository_disabled & ~pending_delete) }.policy do
+    prevent :destroy_pipeline
   end
 
   rule { repository_disabled }.policy do

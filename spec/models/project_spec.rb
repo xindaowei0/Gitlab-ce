@@ -1072,6 +1072,12 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
         expect(project.all_pipelines).to all(have_attributes(source: 'external'))
         expect(project.all_pipelines.size).to eq(1)
       end
+
+      context 'when ignore_build_enabled_setting is true' do
+        it 'returns all pipelines' do
+          expect(project.all_pipelines(ignore_build_enabled_setting: true).size).to eq(2)
+        end
+      end
     end
   end
 

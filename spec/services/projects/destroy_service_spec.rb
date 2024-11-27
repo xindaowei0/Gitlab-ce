@@ -82,6 +82,40 @@ RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publi
 
       it_behaves_like 'deleting the project'
 
+      context 'when project repository feature is disabled' do
+        before do
+          project.project_feature.update!(
+            repository_access_level: ProjectFeature::DISABLED,
+            builds_access_level: ProjectFeature::DISABLED,
+            merge_requests_access_level: ProjectFeature::DISABLED
+          )
+        end
+
+        context 'with different pipeline sources' do
+          before do
+            # We're creating many pipelines
+            allow(Gitlab::QueryLimiting).to receive(:threshold).and_return(370)
+
+            external_pull_request = create(:external_pull_request, project: project)
+            create(:ci_pipeline, project: project, source: :external_pull_request_event, external_pull_request: external_pull_request)
+
+            Enums::Ci::Pipeline.sources.except(:unknown, :external_pull_request_event).each_key do |source|
+              create(:ci_pipeline, project: project, source: source)
+            end
+          end
+
+          it_behaves_like 'deleting the project'
+
+          it 'deletes all the pipelines associated with the project' do
+            project_id = project.id
+
+            destroy_project(project, user)
+
+            expect(Ci::Pipeline.where(project_id: project_id)).to be_empty
+          end
+        end
+      end
+
       context 'when project is undergoing refresh' do
         let!(:build_artifacts_size_refresh) { create(:project_build_artifacts_size_refresh, :pending, project: project) }
 

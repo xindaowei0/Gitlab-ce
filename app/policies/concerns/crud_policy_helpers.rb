@@ -18,6 +18,13 @@ module CrudPolicyHelpers
       ]
     end
 
+    def create_read_update_admin(name)
+      [
+        :"read_#{name}",
+        *create_update_admin(name)
+      ]
+    end
+
     def create_update_admin(name)
       [
         :"create_#{name}",

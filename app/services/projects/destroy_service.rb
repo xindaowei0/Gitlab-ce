@@ -35,7 +35,7 @@ module Projects
       # Git data (e.g. a list of branch names).
       flush_caches(project)
 
-      ::Ci::AbortPipelinesService.new.execute(project.all_pipelines, :project_deleted)
+      ::Ci::AbortPipelinesService.new.execute(project.all_pipelines(ignore_build_enabled_setting: true), :project_deleted)
 
       Projects::UnlinkForkService.new(project, current_user).execute(refresh_statistics: false)
 
@@ -250,7 +250,7 @@ module Projects
       # This is to avoid logging the artifact deletion in Ci::JobArtifacts::DestroyBatchService.
       project.build_artifacts_size_refresh&.destroy
 
-      project.all_pipelines.find_each(batch_size: BATCH_SIZE) do |pipeline| # rubocop: disable CodeReuse/ActiveRecord
+      project.all_pipelines(ignore_build_enabled_setting: true).find_each(batch_size: BATCH_SIZE) do |pipeline| # rubocop: disable CodeReuse/ActiveRecord
         # Destroy artifacts, then builds, then pipelines
         # All builds have already been dropped by Ci::AbortPipelinesService,
         # so no Ci::Build-instantiating cancellations happen here.

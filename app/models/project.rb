@@ -1252,11 +1252,11 @@ class Project < ApplicationRecord
     !!import_state&.finished?
   end
 
-  def all_pipelines
-    if builds_enabled?
-      super
+  def all_pipelines(ignore_build_enabled_setting: false)
+    if ignore_build_enabled_setting || builds_enabled?
+      super()
     else
-      super.external
+      super().external
     end
   end
 
