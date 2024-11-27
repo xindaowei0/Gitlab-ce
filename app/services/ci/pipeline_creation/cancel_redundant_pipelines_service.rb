@@ -9,6 +9,7 @@ module Ci
       PAGE_SIZE = 500
       MAX_CANCELLATIONS_PER_PIPELINE = 3000
       PK_BATCH_SIZE = 1000
+      ACTIVE_CANCELLABLE_STATUSES = Ci::Pipeline::CANCELLABLE_STATUSES - ['manual']
 
       def initialize(pipeline)
         @pipeline = pipeline
@@ -40,7 +41,7 @@ module Ci
         project.all_pipelines
           .for_ref(pipeline.ref)
           .id_not_in(pipeline.id)
-          .with_status(Ci::Pipeline::CANCELABLE_STATUSES)
+          .with_status(ACTIVE_CANCELLABLE_STATUSES)
           .order_id_desc # Query the most recently created cancellable Pipelines
           .limit(MAX_CANCELLATIONS_PER_PIPELINE)
           .pluck_primary_key
