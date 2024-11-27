@@ -1434,10 +1434,10 @@
   resolved "https://registry.yarnpkg.com/@gitlab/svgs/-/svgs-3.121.0.tgz#57cacc895929aef4320632396373797a64b230ff"
   integrity sha512-ZekVjdMZrjrNEjdrOHsJYCu7A+ea3AkuNUxWIZ3FaNgJj4Oh21RlTP7bQKnRSXVhBbV1jg1PgzQ1ANEoCW8t4g==
 
-"@gitlab/ui@103.5.0":
-  version "103.5.0"
-  resolved "https://registry.yarnpkg.com/@gitlab/ui/-/ui-103.5.0.tgz#8d954104213417c5fcc07e224bffc99f3dcc19f8"
-  integrity sha512-cHohuHX4Kp8yEfbOitN8rxMzgKrljscwrogco2yNhhyPEUayNGWE2TQoN5cabcCeXRoWIGViso7YWca92GLqCg==
+"@gitlab/ui@103.7.0":
+  version "103.7.0"
+  resolved "https://registry.yarnpkg.com/@gitlab/ui/-/ui-103.7.0.tgz#d79edb8d6e27d146f64f85da65291a09fb833069"
+  integrity sha512-/EaLeDVaJfSk8Hy1s32i73crcu0ezHFc2lsfGkWQ4lwY41oZO9P51edm6f1lIi+8DhqeP08nS4W6047U/o5atg==
   dependencies:
     "@floating-ui/dom" "1.4.3"
     echarts "^5.3.2"
