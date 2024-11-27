@@ -327,7 +327,7 @@ describe('PlaceholdersTabApp', () => {
     });
   });
 
-  describe('keep all as placeholder', () => {
+  describe('keep all as placeholders', () => {
     beforeEach(() => {
       createComponent({ mountFn: mountExtended });
     });

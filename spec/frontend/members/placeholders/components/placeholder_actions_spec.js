@@ -146,7 +146,7 @@ describe('PlaceholderActions', () => {
       });
 
       it('renders listbox with "Don\'t reassign" toggle text', () => {
-        expect(findListbox().props('toggleText')).toBe("Don't reassign");
+        expect(findListbox().props('toggleText')).toBe("Do not reassign");
       });
 
       it('renders confirm button as "Confirm"', () => {

@@ -114,7 +114,7 @@ export default {
           icon="download"
           data-testid="csv-download-button"
           class="vertical-align-text-top"
-          >{{ s__('UserMapping|Download the pre-filled CSV template.') }}</gl-button
+          >{{ s__('UserMapping|Download the prefilled CSV template.') }}</gl-button
         >
       </li>
       <li>{{ s__('UserMapping|Review and complete filling out the CSV file.') }}</li>

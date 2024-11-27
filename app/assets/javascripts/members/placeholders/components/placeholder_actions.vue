@@ -104,7 +104,7 @@ export default {
 
     toggleText() {
       if (this.dontReassignSelected) {
-        return s__("UserMapping|Don't reassign");
+        return s__("UserMapping|Do not reassign");
       }
 
       if (this.selectedUserToReassign) {
@@ -321,7 +321,7 @@ export default {
               data-testid="dont-reassign-button"
               @click="onSelect('')"
             >
-              {{ s__("UserMapping|Don't reassign") }}
+              {{ s__("UserMapping|Do not reassign") }}
             </gl-button>
           </div>
         </template>

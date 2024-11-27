@@ -74,7 +74,7 @@ export default {
   >
     {{
       s__(
-        'UserMapping|If you keep all remaining placeholders, you cannot reassign their contributions to users in the future. Ensure all required reassignments are completed before choosing to keep remaining placeholders.',
+        'UserMapping|You cannot reassign contributions from placeholders to users. Ensure all required reassignments are completed before you keep all as placeholders.',
       )
     }}
   </gl-modal>
