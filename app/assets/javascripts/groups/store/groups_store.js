@@ -71,6 +71,7 @@ export default class GroupsStore {
     const childrenCount = this.hideProjects
       ? rawGroupItem.subgroup_count
       : rawGroupItem.children_count;
+    const hasSubgroups = rawGroupItem['has_subgroups?'];
 
     const groupItem = {
       id: rawGroupItem.id,
@@ -93,6 +94,7 @@ export default class GroupsStore {
       isBeingRemoved: false,
       parentId: rawGroupItem.parent_id,
       childrenCount,
+      hasSubgroups,
       projectCount: rawGroupItem.project_count,
       subgroupCount: rawGroupItem.subgroup_count,
       memberCount: rawGroupItem.number_users_with_delimiter,

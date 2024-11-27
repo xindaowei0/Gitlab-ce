@@ -90,7 +90,11 @@ RSpec.describe GroupChildEntity do
       expect(json[:children_count]).to eq(2)
     end
 
-    %w[children_count leave_path parent_id number_users_with_delimiter project_count subgroup_count].each do |attribute|
+    it 'has subgroups' do
+      expect(json[:has_subgroups]).to be_truthy
+    end
+
+    %w[children_count leave_path parent_id number_users_with_delimiter project_count subgroup_count has_subgroups].each do |attribute|
       it "includes #{attribute}" do
         expect(json[attribute.to_sym]).to be_present
       end
