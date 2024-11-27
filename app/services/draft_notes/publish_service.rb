@@ -92,7 +92,7 @@ module DraftNotes
       capture_service = Discussions::CaptureDiffNotePositionService.new(merge_request, paths.compact)
 
       notes.each do |note|
-        capture_service.execute(note.discussion) if note.diff_note? && note.start_of_discussion?
+        capture_service.execute(note.discussion) if note.diff_note? && note.start_of_discussion? && note.note.present?
       end
     end
 
