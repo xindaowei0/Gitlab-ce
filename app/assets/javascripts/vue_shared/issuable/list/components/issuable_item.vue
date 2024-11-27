@@ -499,7 +499,6 @@ export default {
           </gl-badge>
           <slot v-else name="status"></slot>
         </li>
-        <slot name="approval-status"></slot>
         <slot name="pipeline-status"></slot>
         <li v-if="assignees.length" class="!gl-mr-0">
           <issuable-assignees
@@ -510,11 +509,13 @@ export default {
           />
         </li>
         <slot name="reviewers"></slot>
+        <slot name="approval-status"></slot>
         <li
           v-if="showDiscussions && notesCount"
-          class="!gl-mr-0 gl-hidden sm:gl-block"
+          class="!gl-mr-0 gl-hidden sm:gl-inline-flex"
           data-testid="issuable-comments"
         >
+          <slot name="discussions"></slot>
           <div
             v-gl-tooltip.top
             :title="__('Comments')"

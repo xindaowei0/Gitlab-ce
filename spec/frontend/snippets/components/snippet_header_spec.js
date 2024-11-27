@@ -199,7 +199,7 @@ describe('Snippet header component', () => {
 
     expect(findEditButton().attributes('href')).toEqual(`${snippet.webUrl}/edit`);
     expect(findEditButton().attributes('class')).toContain('gl-hidden');
-    expect(findEditButton().attributes('class')).toContain('sm:gl-inline-flex');
+    expect(findEditButton().attributes('class')).toContain('sm:gl-inline-block');
   });
 
   it('renders dropdown for action buttons', () => {
