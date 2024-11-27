@@ -27,7 +27,9 @@ module Types
           Types::MergeRequestType.connection_type,
           null: true,
           description: 'Merge requests where the work item has been mentioned. Not implemented, returns empty list.',
-          experiment: { milestone: '17.6' }
+          experiment: { milestone: '17.6' } do
+            extension ::Gitlab::Graphql::Limit::FieldCallCount, limit: 1
+          end
         field :will_auto_close_by_merge_request,
           GraphQL::Types::Boolean,
           null: false,
@@ -49,10 +51,12 @@ module Types
           end
         end
 
-        # Adding as empty list first to make the field available in next release
-        #  TODO: https://gitlab.com/gitlab-org/gitlab/-/issues/503834
         def related_merge_requests
-          MergeRequest.none
+          MergeRequest.id_in(
+            ::Issues::ReferencedMergeRequestsService.new(container: object.resource_parent, current_user: current_user)
+              .referenced_merge_requests(object.work_item)
+              .map(&:id)
+          )
         end
       end
       # rubocop:enable Graphql/AuthorizeTypes

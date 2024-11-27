@@ -3,6 +3,8 @@
 module WorkItems
   module Widgets
     class Development < Base
+      delegate :group_level?, :resource_parent, to: :work_item
+
       def closing_merge_requests
         work_item.merge_requests_closing_issues
       end

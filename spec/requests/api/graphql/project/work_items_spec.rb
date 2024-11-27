@@ -70,6 +70,16 @@ RSpec.describe 'getting a work item list for a project', feature_category: :team
     end
   end
 
+  shared_examples 'a field that limits to 1 execution' do
+    it 'limits the field to 1 execution' do
+      post_graphql(query, current_user: current_user)
+
+      expect_graphql_errors_to_include(
+        "\"#{field_name}\" field can be requested only for 1 #{parent_type_name}(s) at a time."
+      )
+    end
+  end
+
   it_behaves_like 'graphql work item list request spec' do
     let_it_be(:container_build_params) { { project: project } }
     let(:work_item_node_path) { %w[project workItems nodes] }
@@ -576,7 +586,9 @@ RSpec.describe 'getting a work item list for a project', feature_category: :team
   end
 
   context 'with development widget' do
-    context 'for the related merge requests field' do
+    let(:parent_type_name) { 'WorkItemWidgetDevelopment' }
+
+    context 'for closing merge requests field' do
       before do
         [item1, item2].each do |item|
           create(
@@ -626,6 +638,55 @@ RSpec.describe 'getting a work item list for a project', feature_category: :team
 
         expect { post_graphql(query, current_user: current_user) }.to issue_same_number_of_queries_as(control)
         expect(graphql_errors).to be_blank
+      end
+    end
+
+    context 'for related merge requests field' do
+      it_behaves_like 'a field that limits to 1 execution' do
+        let(:field_name) { 'relatedMergeRequests' }
+        let(:fields) do
+          <<~GRAPHQL
+            nodes {
+              id
+              widgets {
+                type
+                ... on WorkItemWidgetDevelopment {
+                  relatedMergeRequests {
+                    nodes {
+                      id
+                      iid
+                    }
+                  }
+                }
+              }
+            }
+          GRAPHQL
+        end
+      end
+    end
+
+    context 'for related branches field' do
+      it_behaves_like 'a field that limits to 1 execution' do
+        let(:field_name) { 'relatedBranches' }
+        let(:fields) do
+          <<~GRAPHQL
+            nodes {
+              id
+              widgets {
+                type
+                ... on WorkItemWidgetDevelopment {
+                  relatedBranches  {
+                    nodes {
+                      name
+                      comparePath
+                      pipelineStatus { name label favicon }
+                    }
+                  }
+                }
+              }
+            }
+          GRAPHQL
+        end
       end
     end
   end

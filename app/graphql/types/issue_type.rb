@@ -197,14 +197,11 @@ module Types
     end
 
     def related_merge_requests
-      # rubocop: disable CodeReuse/ActiveRecord
-      MergeRequest.where(
-        id: ::Issues::ReferencedMergeRequestsService.new(container: object.project, current_user: current_user)
-        .execute(object)
-        .first
-        .map(&:id)
+      MergeRequest.id_in(
+        :Issues::ReferencedMergeRequestsService.new(container: object.project, current_user: current_user)
+          .referenced_merge_requests(object)
+          .map(&:id)
       )
-      # rubocop: enable CodeReuse/ActiveRecord
     end
 
     def discussion_locked
