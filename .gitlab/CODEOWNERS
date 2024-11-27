@@ -629,7 +629,7 @@ lib/gitlab/checks/**
 /doc/administration/operations/gitlab_sshd.md @brendan777
 /doc/administration/operations/moving_repositories.md @eread
 /doc/administration/package_information/ @axil
-/doc/administration/packages/ @lyspin
+/doc/administration/packages/ @marcel.amirault
 /doc/administration/packages/index.md @phillipwells
 /doc/administration/pages/ @msedlakjakubowski
 /doc/administration/polling.md @axil
@@ -688,7 +688,7 @@ lib/gitlab/checks/**
 /doc/administration/silent_mode/ @axil
 /doc/administration/smime_signing_email.md @axil
 /doc/administration/snippets/ @brendan777
-/doc/administration/static_objects_external_storage.md @brendan777
+/doc/administration/static_objects_external_storage.md @ashrafkhamis
 /doc/administration/system_hooks.md @ashrafkhamis
 /doc/administration/terraform_state.md @phillipwells
 /doc/administration/timezone.md @axil
@@ -712,11 +712,11 @@ lib/gitlab/checks/**
 /doc/api/cluster_agents.md @phillipwells
 /doc/api/code_suggestions.md @jglassman1
 /doc/api/commits.md @brendan777
-/doc/api/container_registry.md @lyspin
+/doc/api/container_registry.md @marcel.amirault
 /doc/api/custom_attributes.md @msedlakjakubowski
 /doc/api/dependencies.md @rdickenson @phillipwells
 /doc/api/dependency_list_export.md @rdickenson
-/doc/api/dependency_proxy.md @lyspin
+/doc/api/dependency_proxy.md @marcel.amirault
 /doc/api/deploy_keys.md @phillipwells
 /doc/api/deploy_tokens.md @phillipwells
 /doc/api/deployments.md @phillipwells
@@ -769,7 +769,7 @@ lib/gitlab/checks/**
 /doc/api/group_push_rules.md @brendan777
 /doc/api/group_relations_export.md @ashrafkhamis
 /doc/api/group_releases.md @phillipwells
-/doc/api/group_repository_storage_moves.md @brendan777
+/doc/api/group_repository_storage_moves.md @ashrafkhamis
 /doc/api/group_service_accounts.md @jglassman1
 /doc/api/group_ssh_certificates.md @brendan777
 /doc/api/group_webhooks.md @ashrafkhamis
@@ -822,7 +822,7 @@ lib/gitlab/checks/**
 /doc/api/project_aliases.md @brendan777
 /doc/api/project_badges.md @brendan777
 /doc/api/project_clusters.md @phillipwells
-/doc/api/project_container_registry_protection_rules.md @lyspin
+/doc/api/project_container_registry_protection_rules.md @marcel.amirault
 /doc/api/project_forks.md @emily.sahlani
 /doc/api/project_import_export.md @ashrafkhamis
 /doc/api/project_job_token_scopes.md @marcel.amirault
@@ -903,8 +903,9 @@ lib/gitlab/checks/**
 /doc/ci/examples/ @lyspin
 /doc/ci/examples/deployment/ @phillipwells
 /doc/ci/examples/semantic-release.md @phillipwells
-/doc/ci/gitlab_google_cloud_integration/ @lyspin
+/doc/ci/gitlab_google_cloud_integration/ @marcel.amirault
 /doc/ci/index.md @lyspin
+/doc/ci/interactive_web_terminal/ @rsarangadharan
 /doc/ci/jobs/ @marcel.amirault
 /doc/ci/jobs/job_artifacts.md @lyspin
 /doc/ci/jobs/job_artifacts_troubleshooting.md @lyspin
@@ -987,7 +988,7 @@ lib/gitlab/checks/**
 /doc/integration/diffblue_cover.md @lyspin
 /doc/integration/exact_code_search/ @ashrafkhamis
 /doc/integration/external-issue-tracker.md @ashrafkhamis
-/doc/integration/gitpod.md @brendan777
+/doc/integration/gitpod.md @ashrafkhamis
 /doc/integration/gmail_action_buttons_for_gitlab.md @ashrafkhamis
 /doc/integration/index.md @ashrafkhamis
 /doc/integration/jenkins.md @lyspin
@@ -1053,7 +1054,6 @@ lib/gitlab/checks/**
 /doc/user/application_security/secret_detection/ @rdickenson
 /doc/user/application_security/security_dashboard/ @rdickenson
 /doc/user/application_security/vulnerabilities/ @rdickenson
-/doc/user/application_security/vulnerabilities/risk_assessment_data.md @rdickenson @phillipwells
 /doc/user/application_security/vulnerability_report/ @rdickenson
 /doc/user/asciidoc.md @brendan777
 /doc/user/clusters/ @phillipwells
@@ -1104,9 +1104,9 @@ lib/gitlab/checks/**
 /doc/user/operations_dashboard/ @phillipwells
 /doc/user/organization/ @emily.sahlani
 /doc/user/packages/ @phillipwells
-/doc/user/packages/container_registry/ @lyspin
-/doc/user/packages/dependency_proxy/ @lyspin
-/doc/user/packages/harbor_container_registry/ @lyspin
+/doc/user/packages/container_registry/ @marcel.amirault
+/doc/user/packages/dependency_proxy/ @marcel.amirault
+/doc/user/packages/harbor_container_registry/ @marcel.amirault
 /doc/user/profile/account/ @jglassman1
 /doc/user/profile/achievements.md @emily.sahlani
 /doc/user/profile/comment_templates.md @aqualls
@@ -1137,8 +1137,8 @@ lib/gitlab/checks/**
 /doc/user/project/integrations/beyond_identity.md @brendan777
 /doc/user/project/integrations/git_guardian.md @brendan777
 /doc/user/project/integrations/github.md @lyspin
-/doc/user/project/integrations/google_artifact_management.md @lyspin
-/doc/user/project/integrations/harbor.md @lyspin
+/doc/user/project/integrations/google_artifact_management.md @marcel.amirault
+/doc/user/project/integrations/harbor.md @marcel.amirault
 /doc/user/project/integrations/matrix.md @sselhorn
 /doc/user/project/issue_board.md @msedlakjakubowski
 /doc/user/project/issues/ @msedlakjakubowski
@@ -1160,10 +1160,11 @@ lib/gitlab/checks/**
 /doc/user/project/quick_actions.md @msedlakjakubowski
 /doc/user/project/releases/ @phillipwells
 /doc/user/project/releases/release_evidence.md @eread
-/doc/user/project/remote_development/ @brendan777
+/doc/user/project/remote_development/ @ashrafkhamis
 /doc/user/project/repository/ @brendan777
 /doc/user/project/repository/code_explain.md @jglassman1
 /doc/user/project/repository/code_suggestions/ @jglassman1
+/doc/user/project/repository/files/index.md @ashrafkhamis
 /doc/user/project/repository/monorepos/ @eread
 /doc/user/project/requirements/ @msedlakjakubowski
 /doc/user/project/service_desk/ @msedlakjakubowski
@@ -1176,7 +1177,7 @@ lib/gitlab/checks/**
 /doc/user/project/time_tracking.md @msedlakjakubowski
 /doc/user/project/troubleshooting.md @emily.sahlani
 /doc/user/project/use_project_as_go_package.md @emily.sahlani
-/doc/user/project/web_ide/ @brendan777
+/doc/user/project/web_ide/ @ashrafkhamis
 /doc/user/project/wiki/ @msedlakjakubowski
 /doc/user/project/working_with_projects.md @emily.sahlani
 /doc/user/public_access.md @emily.sahlani
@@ -1192,7 +1193,7 @@ lib/gitlab/checks/**
 /doc/user/storage_usage_quotas.md @lciutacu
 /doc/user/tasks.md @msedlakjakubowski
 /doc/user/todos.md @sselhorn
-/doc/user/workspace/ @brendan777
+/doc/user/workspace/ @ashrafkhamis
 # End rake-managed-docs-block
 
 [Authorization] @gitlab-org/software-supply-chain-security/authorization/approvers

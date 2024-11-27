@@ -17,11 +17,7 @@ class JiraConnect::EventsController < JiraConnect::ApplicationController
   end
 
   def uninstalled
-    if JiraConnectInstallations::DestroyService.execute(
-      current_jira_installation,
-      jira_connect_base_path,
-      jira_connect_events_uninstalled_path
-    )
+    if JiraConnectInstallations::DestroyService.execute(current_jira_installation, jira_connect_base_path, jira_connect_events_uninstalled_path)
       head :ok
     else
       head :unprocessable_entity
@@ -70,11 +66,7 @@ class JiraConnect::EventsController < JiraConnect::ApplicationController
   end
 
   def calculate_audiences
-    audiences = if Gitlab.config.jira_connect.enforce_jira_base_url_https
-                  [jira_connect_base_url(protocol: 'https')]
-                else
-                  [jira_connect_base_url]
-                end
+    audiences = [Gitlab.config.jira_connect.enforce_jira_base_url_https ? jira_connect_base_url(protocol: 'https') : jira_connect_base_url]
 
     if (additional_url = Gitlab::CurrentSettings.jira_connect_additional_audience_url).present?
       audiences << Gitlab::Utils.append_path(additional_url, "-/jira_connect")

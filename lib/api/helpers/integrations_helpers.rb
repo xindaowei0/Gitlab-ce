@@ -123,7 +123,38 @@ module API
           'google-play' => ::Integrations::GooglePlay.api_arguments,
           'hangouts-chat' => ::Integrations::HangoutsChat.api_arguments,
           'harbor' => ::Integrations::Harbor.api_arguments,
-          'irker' => ::Integrations::Irker.api_arguments,
+          'irker' => [
+            {
+              required: true,
+              name: :recipients,
+              type: String,
+              desc: 'Recipients/channels separated by whitespaces'
+            },
+            {
+              required: false,
+              name: :default_irc_uri,
+              type: String,
+              desc: 'Default: irc://irc.network.net:6697'
+            },
+            {
+              required: false,
+              name: :server_host,
+              type: String,
+              desc: 'Server host. Default localhost'
+            },
+            {
+              required: false,
+              name: :server_port,
+              type: Integer,
+              desc: 'Server port. Default 6659'
+            },
+            {
+              required: false,
+              name: :colorize_messages,
+              type: ::Grape::API::Boolean,
+              desc: 'Colorize messages'
+            }
+          ],
           'jenkins' => ::Integrations::Jenkins.api_arguments,
           'jira' => [
             {
@@ -202,8 +233,34 @@ module API
           'jira-cloud-app' => ::Integrations::JiraCloudApp.api_arguments,
           'matrix' => ::Integrations::Matrix.api_arguments,
           'mattermost-slash-commands' => ::Integrations::MattermostSlashCommands.api_arguments,
-          'slack-slash-commands' => ::Integrations::SlackSlashCommands.api_arguments,
-          'packagist' => ::Integrations::Packagist.api_arguments,
+          'slack-slash-commands' => [
+            {
+              required: true,
+              name: :token,
+              type: String,
+              desc: 'The Slack token'
+            }
+          ],
+          'packagist' => [
+            {
+              required: true,
+              name: :username,
+              type: String,
+              desc: 'The username'
+            },
+            {
+              required: true,
+              name: :token,
+              type: String,
+              desc: 'The Packagist API token'
+            },
+            {
+              required: false,
+              name: :server,
+              type: String,
+              desc: 'The server'
+            }
+          ],
           'phorge' => ::Integrations::Phorge.api_arguments,
           'pipelines-email' => [
             {
