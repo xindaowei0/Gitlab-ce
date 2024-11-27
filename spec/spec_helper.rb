@@ -267,10 +267,6 @@ RSpec.configure do |config|
     ::Ci::ApplicationRecord.set_open_transactions_baseline
   end
 
-  config.around do |example|
-    example.run
-  end
-
   config.append_after do
     ApplicationRecord.reset_open_transactions_baseline
     ::Ci::ApplicationRecord.reset_open_transactions_baseline
@@ -370,7 +366,9 @@ RSpec.configure do |config|
     # It can be reenabled for specific tests via:
     #
     # expect(Gitlab::JobWaiter).to receive(:wait).and_call_original
-    allow_any_instance_of(Gitlab::JobWaiter).to receive(:wait)
+    allow_next_instance_of(Gitlab::JobWaiter) do |instance|
+      allow(instance).to receive(:wait)
+    end
 
     Gitlab::ProcessMemoryCache.cache_backend.clear
 
@@ -389,8 +387,10 @@ RSpec.configure do |config|
     #
     # See also spec/support/helpers/admin_mode_helpers.rb
     if example.metadata[:enable_admin_mode] && !example.metadata[:do_not_mock_admin_mode]
-      allow_any_instance_of(Gitlab::Auth::CurrentUserMode).to receive(:admin_mode?) do |current_user_mode|
-        current_user_mode.send(:user)&.admin?
+      allow_next_instance_of(Gitlab::Auth::CurrentUserMode) do |current_user_mode|
+        allow(current_user_mode).to receive(:admin_mode?) do
+          current_user_mode.send(:user)&.admin?
+        end
       end
     end
 
@@ -510,7 +510,9 @@ RSpec.configure do |config|
 
   # Ensures that any Javascript script that tries to make the external VersionCheck API call skips it and returns a response
   config.before(:each, :js) do
-    allow_any_instance_of(VersionCheck).to receive(:response).and_return({ "severity" => "success" })
+    allow_next_instance_of(VersionCheck) do |instance|
+      allow(instance).to receive(:response).and_return({ "severity" => "success" })
+    end
   end
 
   [:migration, :delete].each do |spec_type|
