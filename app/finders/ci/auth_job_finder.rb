@@ -31,8 +31,17 @@ module Ci
 
     def find_job_by_token
       jwt = ::Ci::JobToken::Jwt.decode(token)
-      # TODO: Remove fallback finder when feature flag `ci_job_token_jwt` is removed
-      jwt&.subject || ::Ci::Build.find_by_token(token)
+      if jwt.present?
+        jwt.subject.tap do |user|
+          scoped_user = ::Ci::JobToken::Jwt.scoped_user_for_jwt(jwt)
+          next unless scoped_user
+
+          ::Gitlab::Auth::Identity.fabricate(user).link!(scoped_user)
+        end
+      else
+        # TODO: Remove fallback finder when feature flag `ci_job_token_jwt` is removed
+        ::Ci::Build.find_by_token(token)
+      end
     end
 
     def validate_job!(job)

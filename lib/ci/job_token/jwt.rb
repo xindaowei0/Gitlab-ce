@@ -25,11 +25,24 @@ module Ci
           return unless job.persisted?
           return unless key
 
+          scopes = job.scoped_user ? { scoped_user_id: job.scoped_user.id } : {}
+
           ::Authn::Tokens::Jwt.rsa_encode(
             subject: job,
             signing_key: key,
             expire_time: expire_time(job),
-            token_prefix: token_prefix)
+            token_prefix: token_prefix,
+            custom_payload: scopes)
+        end
+
+        # TODO: create tests
+        def scoped_user_for_jwt(jwt)
+          raise ArgumentError, 'argument is not Authn::Tokens::Jwt' unless jwt.is_a?(::Authn::Tokens::Jwt)
+
+          scoped_user_id = jwt.payload[:scoped_user_id]
+          return unless scoped_user_id
+
+          User.find_by_id(scoped_user_id)
         end
 
         def decode(token)
