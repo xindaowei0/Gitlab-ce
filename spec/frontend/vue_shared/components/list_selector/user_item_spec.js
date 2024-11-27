@@ -1,4 +1,4 @@
-import { GlAvatar } from '@gitlab/ui';
+import { GlAvatar, GlAvatarLabeled } from '@gitlab/ui';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
 import UserItem from '~/vue_shared/components/list_selector/user_item.vue';
 
@@ -13,10 +13,14 @@ describe('UserItem spec', () => {
         data: MOCK_USER,
         ...props,
       },
+      stubs: {
+        GlAvatarLabeled,
+      },
     });
   };
 
   const findAvatar = () => wrapper.findComponent(GlAvatar);
+  const findAvatarLabeled = () => wrapper.findComponent(GlAvatarLabeled);
   const findDeleteButton = () => wrapper.findByTestId('delete-user-btn');
 
   beforeEach(() => createComponent());
@@ -25,13 +29,12 @@ describe('UserItem spec', () => {
     expect(findAvatar().props('size')).toBe(32);
     expect(findAvatar().attributes()).toMatchObject({
       src: MOCK_USER.avatarUrl,
-      alt: MOCK_USER.name,
     });
   });
 
   it('renders a name and username', () => {
-    expect(wrapper.text()).toContain('Admin');
-    expect(wrapper.text()).toContain('@root');
+    expect(findAvatarLabeled().text()).toContain('Admin');
+    expect(findAvatarLabeled().text()).toContain('@root');
   });
 
   it('does not render a delete button by default', () => {

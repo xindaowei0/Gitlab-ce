@@ -1,4 +1,4 @@
-import { GlAvatar, GlButton } from '@gitlab/ui';
+import { GlAvatar, GlAvatarLabeled, GlButton } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import ProjectItem from '~/vue_shared/components/list_selector/project_item.vue';
 
@@ -18,10 +18,14 @@ describe('GroupItem spec', () => {
         data: MOCK_PROJECT,
         ...props,
       },
+      stubs: {
+        GlAvatarLabeled,
+      },
     });
   };
 
   const findAvatar = () => wrapper.findComponent(GlAvatar);
+  const findAvatarLabeled = () => wrapper.findComponent(GlAvatarLabeled);
   const findDeleteButton = () => wrapper.findComponent(GlButton);
 
   beforeEach(() => createComponent());
@@ -30,13 +34,12 @@ describe('GroupItem spec', () => {
     expect(findAvatar().props('size')).toBe(32);
     expect(findAvatar().attributes()).toMatchObject({
       src: MOCK_PROJECT.avatarUrl,
-      alt: MOCK_PROJECT.name,
     });
   });
 
   it('renders a name and namespace', () => {
-    expect(wrapper.text()).toContain(MOCK_PROJECT.name);
-    expect(wrapper.text()).toContain(MOCK_PROJECT.nameWithNamespace);
+    expect(findAvatarLabeled().text()).toContain(MOCK_PROJECT.name);
+    expect(findAvatarLabeled().text()).toContain(MOCK_PROJECT.nameWithNamespace);
   });
 
   it('does not render a delete button by default', () => {

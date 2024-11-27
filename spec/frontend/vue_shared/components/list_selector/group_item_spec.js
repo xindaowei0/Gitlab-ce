@@ -1,4 +1,4 @@
-import { GlAvatar } from '@gitlab/ui';
+import { GlAvatar, GlAvatarLabeled } from '@gitlab/ui';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
 import GroupItem from '~/vue_shared/components/list_selector/group_item.vue';
 import HiddenGroupsItem from 'ee_component/approvals/components/hidden_groups_item.vue';
@@ -14,10 +14,14 @@ describe('GroupItem spec', () => {
         data: MOCK_GROUP,
         ...props,
       },
+      stubs: {
+        GlAvatarLabeled,
+      },
     });
   };
 
   const findAvatar = () => wrapper.findComponent(GlAvatar);
+  const findAvatarLabeled = () => wrapper.findComponent(GlAvatarLabeled);
   const findDeleteButton = () => wrapper.findByTestId('delete-group-btn');
 
   beforeEach(() => createComponent());
@@ -26,13 +30,12 @@ describe('GroupItem spec', () => {
     expect(findAvatar().props('size')).toBe(32);
     expect(findAvatar().attributes()).toMatchObject({
       src: MOCK_GROUP.avatarUrl,
-      alt: MOCK_GROUP.fullName,
     });
   });
 
   it('renders a fullName and name', () => {
-    expect(wrapper.text()).toContain('Group 1');
-    expect(wrapper.text()).toContain('group1');
+    expect(findAvatarLabeled().text()).toContain('Group 1');
+    expect(findAvatarLabeled().text()).toContain('group1');
   });
 
   it('does not render a delete button by default', () => {
