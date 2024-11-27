@@ -90,8 +90,8 @@ module Gitlab
       end
 
       def find_referable(reference)
-        extractor = Gitlab::ReferenceExtractor.new(@source_parent, @current_user)
-        extractor.analyze(reference)
+        extractor = Gitlab::ReferenceExtractor.new(project, @current_user)
+        extractor.analyze(reference, **source_parent_argument)
         extractor.all.first
       end
 
@@ -108,7 +108,29 @@ module Gitlab
       end
 
       def markdown(text)
-        Banzai.render(text, project: @source_parent, no_original_data: true, no_sourcepos: true)
+        Banzai.render(text, **source_parent_argument, no_original_data: true, no_sourcepos: true)
+      end
+
+      def project
+        case @source_parent
+        when Project
+          @source_parent
+        when Group
+          nil
+        when Namespaces::ProjectNamespace
+          @source_parent.project
+        end
+      end
+
+      def source_parent_argument
+        case @source_parent
+        when Project
+          { project: @source_parent }
+        when Group
+          { group: @source_parent, project: nil }
+        when Namespaces::ProjectNamespace
+          { project: @source_parent.project }
+        end
       end
     end
   end
