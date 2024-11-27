@@ -5125,7 +5125,6 @@ job4:
 
 **Additional details**:
 
-- The stage name must be 255 characters or fewer.
 - Jobs can run in parallel if they run on different runners.
 - If you have only one runner, jobs can run in parallel if the runner's
   [`concurrent` setting](https://docs.gitlab.com/runner/configuration/advanced-configuration.html#the-global-section)
@@ -5782,7 +5781,7 @@ delete_job:
   script:
     - make delete
   when: manual
-  manual_confirmation: 'Are you sure you want to delete this environment?'
+  manual_confirmation: 'Are you sure you want to delete $CI_ENVIRONMENT_SLUG?'
 ```
 
 ## Deprecated keywords

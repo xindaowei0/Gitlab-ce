@@ -1,12 +1,10 @@
 <script>
 import { GlButton } from '@gitlab/ui';
-import { uniqueId } from 'lodash';
 import { sprintf, __ } from '~/locale';
 import { renderGFM } from '~/behaviors/markdown/render_gfm';
 import { TYPENAME_FEATURE_FLAG } from '~/graphql_shared/constants';
 
 import WorkItemDevelopmentMrItem from './work_item_development_mr_item.vue';
-import WorkItemDevelopmentBranchItem from './work_item_development_branch_item.vue';
 
 const DEFAULT_RENDER_COUNT = 3;
 
@@ -32,10 +30,8 @@ export default {
   },
   computed: {
     list() {
-      return [...this.sortedFeatureFlags, ...this.mergeRequests, ...this.relatedBranches];
-    },
-    relatedBranches() {
-      return this.workItemDevWidget.relatedBranches?.nodes || [];
+      // keeping as a separate prop, will be appending with branches
+      return [...this.sortedFeatureFlags, ...this.mergeRequests];
     },
     mergeRequests() {
       return this.workItemDevWidget.closingMergeRequests?.nodes || [];
@@ -78,8 +74,6 @@ export default {
         component = WorkItemDevelopmentMrItem;
       } else if (this.isFeatureFlag(item)) {
         component = 'work-item-development-ff-item';
-      } else if (this.isBranch(item)) {
-        component = WorkItemDevelopmentBranchItem;
       } else {
         component = 'li';
       }
@@ -92,17 +86,13 @@ export default {
       // eslint-disable-next-line no-underscore-dangle
       return item.__typename === TYPENAME_FEATURE_FLAG;
     },
-    isBranch(item) {
-      // eslint-disable-next-line no-underscore-dangle
-      return item.__typename === 'WorkItemRelatedBranch';
-    },
     async toggleShowLess() {
       this.showLess = !this.showLess;
       await this.$nextTick();
       renderGFM(this.$refs['list-body']);
     },
     itemId(item) {
-      return item?.id || item?.mergeRequest?.id || uniqueId('branch-id-');
+      return item.id || item.mergeRequest.id;
     },
     itemObject(item) {
       return this.isMergeRequest(item) ? item.mergeRequest : item;
