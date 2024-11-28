@@ -757,9 +757,9 @@ module Ci
     end
 
     def valid_token?(token)
-      jwt = ::Ci::JobToken::Jwt.decode(token)
-      if jwt
-        jwt.subject == self
+      job_token = ::Ci::JobToken::Jwt::Decode.new(token)
+      if job_token.jwt?
+        job_token.job == self
       else
         self.token && token.present? && ActiveSupport::SecurityUtils.secure_compare(token, self.token)
       end
@@ -1203,7 +1203,7 @@ module Ci
     def token
       return super unless Feature.enabled?(:ci_job_token_jwt, user)
 
-      encoded_jwt
+      jwt
     end
 
     protected
@@ -1216,10 +1216,10 @@ module Ci
 
     private
 
-    def encoded_jwt
-      ::Ci::JobToken::Jwt.encode(self)
+    def jwt
+      ::Ci::JobToken::Jwt::Encode.new(self).jwt
     end
-    strong_memoize_attr :encoded_jwt
+    strong_memoize_attr :jwt
 
     def matrix_build?
       options.dig(:parallel, :matrix).present?
