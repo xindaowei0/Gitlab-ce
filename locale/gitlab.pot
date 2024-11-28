@@ -2109,6 +2109,9 @@ msgstr ""
 msgid "A non-confidential work item cannot have a confidential parent."
 msgstr ""
 
+msgid "A parent group has selected \"Only direct members.\" It cannot be overridden by this group."
+msgstr ""
+
 msgid "A parent must be provided when bulk updating issuables"
 msgstr ""
 
@@ -3899,9 +3902,6 @@ msgstr ""
 msgid "AdminSelfHostedModels|An error occurred while loading self-hosted models. Please try again."
 msgstr ""
 
-msgid "AdminSelfHostedModels|An error occurred while loading the self-hosted model. Please try again."
-msgstr ""
-
 msgid "AdminSelfHostedModels|An error occurred while updating the sefl-hosted model, please try again."
 msgstr ""
 
@@ -5640,6 +5640,9 @@ msgid "All changes are committed"
 msgstr ""
 
 msgid "All child items must be confidential in order to turn on confidentiality."
+msgstr ""
+
+msgid "All direct and inherited members of the group or project"
 msgstr ""
 
 msgid "All environments"
@@ -8649,6 +8652,9 @@ msgstr ""
 msgid "Bi-weekly code coverage"
 msgstr ""
 
+msgid "Billable Users"
+msgstr ""
+
 msgid "Billable users"
 msgstr ""
 
@@ -11006,9 +11012,6 @@ msgstr ""
 msgid "CascadingSettings|Enforce for all subgroups"
 msgstr ""
 
-msgid "CascadingSettings|Enforce this setting for all groups on this instance."
-msgstr ""
-
 msgid "CascadingSettings|Lock tooltip icon"
 msgstr ""
 
@@ -11327,6 +11330,9 @@ msgstr ""
 msgid "Checking username availability..."
 msgstr ""
 
+msgid "Checkout|Compute pack"
+msgstr ""
+
 msgid "Checkout|Failed to load countries. Please try again."
 msgstr ""
 
@@ -11336,7 +11342,16 @@ msgstr ""
 msgid "Checkout|Failed to load the payment form. Refresh the page and try again."
 msgstr ""
 
+msgid "Checkout|GB"
+msgstr ""
+
+msgid "Checkout|Storage packs"
+msgstr ""
+
 msgid "Checkout|Your subscription will be applied to this group"
+msgstr ""
+
+msgid "Checkout|compute minutes"
 msgstr ""
 
 msgid "Cherry-pick this commit"
@@ -14045,9 +14060,6 @@ msgstr ""
 msgid "ComplianceFrameworks|Error fetching compliance frameworks data. Please refresh the page or try a different framework"
 msgstr ""
 
-msgid "ComplianceFrameworks|Error fetching compliance requirements controls data. Please refresh the page."
-msgstr ""
-
 msgid "ComplianceFrameworks|Go to the %{linkStart}compliance center / project page%{linkEnd} to apply projects for this framework."
 msgstr ""
 
@@ -14151,6 +14163,9 @@ msgid "ComplianceFrameworks|The default framework can't be deleted"
 msgstr ""
 
 msgid "ComplianceFrameworks|There can be only one default framework."
+msgstr ""
+
+msgid "ComplianceFrameworks|This project is covered by the rules defined in the compliance framework. Only admins of the parent group can edit the compliance framework."
 msgstr ""
 
 msgid "ComplianceFrameworks|To link this policy and framework,  edit  the policy's scope."
@@ -18276,6 +18291,9 @@ msgstr ""
 msgid "DeletionSettings|Period that deleted groups and projects will remain restorable for. Personal projects are always deleted immediately."
 msgstr ""
 
+msgid "Deloyment|Something went wrong starting the deployment. Please try again later."
+msgstr ""
+
 msgid "Denied authorization of chat nickname %{user_name}."
 msgstr ""
 
@@ -19011,9 +19029,6 @@ msgid "Deployment|Skipped"
 msgstr ""
 
 msgid "Deployment|Something went wrong approving or rejecting the deployment. Please try again later."
-msgstr ""
-
-msgid "Deployment|Something went wrong starting the deployment. Please try again later."
 msgstr ""
 
 msgid "Deployment|Started %{timeago} by %{username}"
@@ -22568,6 +22583,12 @@ msgstr ""
 msgid "Expiring soon"
 msgstr ""
 
+msgid "Expiry notification emails about group and project access tokens should be sent to:"
+msgstr ""
+
+msgid "Expiry notification emails about group and project access tokens within this group should be sent to:"
+msgstr ""
+
 msgid "Explain current vulnerability."
 msgstr ""
 
@@ -23047,9 +23068,6 @@ msgid "Failed to unfollow user"
 msgstr ""
 
 msgid "Failed to update branch!"
-msgstr ""
-
-msgid "Failed to update compliance requirement"
 msgstr ""
 
 msgid "Failed to update environment!"
@@ -28999,7 +29017,7 @@ msgstr ""
 msgid "Insights|Configure a custom report for insights into your group processes such as amount of issues, bugs, and merge requests per month. %{linkStart}How do I configure an insights report?%{linkEnd}"
 msgstr ""
 
-msgid "Insights|Some items are not visible because the project was filtered out in the insights.yml file (see the projects.only config in the YAML file or the enabled project features (issues, merge requests) in the project settings)."
+msgid "Insights|Some items are not visible beacuse the project was filtered out in the insights.yml file (see the projects.only config in the YAML file or the enabled project features (issues, merge requests) in the project settings)."
 msgstr ""
 
 msgid "Insights|This project is filtered out in the insights.yml file (see the projects.only config for more information)."
@@ -36544,9 +36562,6 @@ msgstr ""
 msgid "Not permitted to reset user feed token"
 msgstr ""
 
-msgid "Not permitted to update requirement"
-msgstr ""
-
 msgid "Not ready yet. Try again later."
 msgstr ""
 
@@ -38051,6 +38066,9 @@ msgid "Only SSH"
 msgstr ""
 
 msgid "Only accessible by %{membersPageLinkStart}project members%{membersPageLinkEnd}. Membership must be explicitly granted."
+msgstr ""
+
+msgid "Only direct members of the group or project"
 msgstr ""
 
 msgid "Only effective when remote storage is enabled. Set to 0 for no size limit."
@@ -39598,6 +39616,9 @@ msgid "Password|Satisfied"
 msgstr ""
 
 msgid "Password|To be satisfied"
+msgstr ""
+
+msgid "Password|cannot include your name, username, or email"
 msgstr ""
 
 msgid "Password|cannot use common phrases (e.g. \"password\")"
@@ -51831,15 +51852,6 @@ msgstr ""
 msgid "Settings saved successfully."
 msgstr ""
 
-msgid "Settings|All direct and inherited members of the group or project"
-msgstr ""
-
-msgid "Settings|Expiry notification emails about group and project access tokens within this group should be sent to:"
-msgstr ""
-
-msgid "Settings|Only direct members of the group or project"
-msgstr ""
-
 msgid "Settings|Unable to load the merge request options settings. Try reloading the page."
 msgstr ""
 
@@ -54966,6 +54978,9 @@ msgid "That's OK, I don't want to renew"
 msgstr ""
 
 msgid "The %{plan_name} is no longer available to purchase. For more information about how this will impact you, check our %{faq_link_start}frequently asked questions%{faq_link_end}."
+msgstr ""
+
+msgid "The %{trueUpLinkStart}true-up model%{trueUpLinkEnd} allows having more users, and additional users will incur a retroactive charge on renewal."
 msgstr ""
 
 msgid "The %{type} contains the following error:"
@@ -59233,9 +59248,6 @@ msgstr ""
 msgid "UsageQuota|Code packages and container images."
 msgstr ""
 
-msgid "UsageQuota|Compute units usage is calculated based on shared runners duration with cost factors applied."
-msgstr ""
-
 msgid "UsageQuota|Compute usage"
 msgstr ""
 
@@ -60378,6 +60390,9 @@ msgid "Users can select 'Remember me' on sign-in to keep their session active be
 msgstr ""
 
 msgid "Users cannot be added to projects in this group"
+msgstr ""
+
+msgid "Users in License"
 msgstr ""
 
 msgid "Users in subscription"
@@ -64346,9 +64361,6 @@ msgid "Your authorized applications"
 msgstr ""
 
 msgid "Your browser doesn't support WebAuthn. Please use a supported browser, e.g. Chrome (67+) or Firefox (60+)."
-msgstr ""
-
-msgid "Your changes can be committed to %{branchName} because a merge request is open."
 msgstr ""
 
 msgid "Your changes can be committed to %{branch_name} because a merge request is open."
