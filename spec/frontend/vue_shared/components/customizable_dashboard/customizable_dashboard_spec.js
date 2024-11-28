@@ -28,7 +28,7 @@ import {
   builtinDashboard,
   betaDashboard,
   mockDateRangeFilterChangePayload,
-  createVisualization,
+  TEST_VISUALIZATION,
   TEST_EMPTY_DASHBOARD_SVG_PATH,
 } from './mock_data';
 
@@ -533,7 +533,7 @@ describe('CustomizableDashboard', () => {
       describe('and the drawer emits a selected event', () => {
         beforeEach(async () => {
           await findAddVisualizationButton().trigger('click');
-          await findVisualizationDrawer().vm.$emit('select', [createVisualization()]);
+          await findVisualizationDrawer().vm.$emit('select', [TEST_VISUALIZATION()]);
         });
 
         it('closes the drawer', () => {

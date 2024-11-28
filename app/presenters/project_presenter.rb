@@ -266,6 +266,7 @@ class ProjectPresenter < Gitlab::View::Presenter::Delegated
           'target_branch' => default_branch_or_main,
           'original_branch' => default_branch_or_main,
           'can_push_code' => 'true',
+          'can_push_to_branch' => can_current_user_push_to_branch?(current_ref).to_s,
           'path' => project_create_blob_path(project, default_branch_or_main),
           'project_path' => project.full_path
         }

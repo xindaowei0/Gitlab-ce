@@ -195,7 +195,7 @@ describe('Repository breadcrumbs component', () => {
     });
 
     it('renders the modal once loaded', async () => {
-      await nextTick();
+      await waitForPromises();
 
       expect(findUploadBlobModal().exists()).toBe(true);
     });
@@ -210,7 +210,7 @@ describe('Repository breadcrumbs component', () => {
     });
 
     it('renders the modal once loaded', async () => {
-      await nextTick();
+      await waitForPromises();
 
       expect(findNewDirectoryModal().exists()).toBe(true);
       expect(findNewDirectoryModal().props('path')).toBe('root/master/some_dir');

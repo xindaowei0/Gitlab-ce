@@ -1,8 +1,7 @@
 <script>
+import { uniqueId } from 'lodash';
 import { GlButton, GlModalDirective } from '@gitlab/ui';
 import UploadBlobModal from '~/repository/components/upload_blob_modal.vue';
-
-const UPLOAD_BLOB_MODAL_ID = 'details-modal-upload-blob';
 
 export default {
   components: {
@@ -22,6 +21,9 @@ export default {
     canPushCode: {
       default: false,
     },
+    canPushToBranch: {
+      default: true,
+    },
     path: {
       default: '',
     },
@@ -29,13 +31,17 @@ export default {
       default: '',
     },
   },
-  uploadBlobModalId: UPLOAD_BLOB_MODAL_ID,
+  computed: {
+    uploadBlobModalId() {
+      return uniqueId('upload-modal');
+    },
+  },
 };
 </script>
 <template>
   <span>
     <gl-button
-      v-gl-modal="$options.uploadBlobModalId"
+      v-gl-modal="uploadBlobModalId"
       variant="link"
       icon="upload"
       class="stat-link !gl-px-0"
@@ -44,11 +50,13 @@ export default {
       >{{ __('Upload File') }}</gl-button
     >
     <upload-blob-modal
-      :modal-id="$options.uploadBlobModalId"
+      :ref="uploadBlobModalId"
+      :modal-id="uploadBlobModalId"
       :commit-message="__('Upload New File')"
       :target-branch="targetBranch"
       :original-branch="originalBranch"
       :can-push-code="canPushCode"
+      :can-push-to-branch="canPushToBranch"
       :path="path"
     />
   </span>

@@ -5092,7 +5092,7 @@ RSpec.describe User, feature_category: :user_profile do
 
     subject { user.membership_groups }
 
-    it { is_expected.to contain_exactly(parent_group, child_group) }
+    specify { is_expected.to contain_exactly(parent_group, child_group) }
   end
 
   describe '#first_group_paths' do
@@ -8575,7 +8575,7 @@ RSpec.describe User, feature_category: :user_profile do
 
     subject { user.send(:groups_with_developer_maintainer_project_access) }
 
-    it { is_expected.to contain_exactly(developer_group2) }
+    specify { is_expected.to contain_exactly(developer_group2) }
   end
 
   describe '.get_ids_by_ids_or_usernames' do
@@ -8825,12 +8825,6 @@ RSpec.describe User, feature_category: :user_profile do
       let_it_be(:user) { create(:user) }
 
       it { is_expected.to eq false }
-    end
-  end
-
-  describe '#has_composite_identity?' do
-    it 'is false' do
-      expect(build(:user).has_composite_identity?).to be false
     end
   end
 

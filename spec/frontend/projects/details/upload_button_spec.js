@@ -3,7 +3,7 @@ import { shallowMount } from '@vue/test-utils';
 import UploadButton from '~/projects/details/upload_button.vue';
 import UploadBlobModal from '~/repository/components/upload_blob_modal.vue';
 
-const MODAL_ID = 'details-modal-upload-blob';
+const mockModalId = 'upload-modal-3';
 
 describe('UploadButton', () => {
   let wrapper;
@@ -20,6 +20,9 @@ describe('UploadButton', () => {
           },
         },
       },
+      computed: {
+        uploadBlobModalId: () => mockModalId,
+      },
     });
   };
 
@@ -35,7 +38,7 @@ describe('UploadButton', () => {
     const modal = wrapper.findComponent(UploadBlobModal);
 
     expect(modal.exists()).toBe(true);
-    expect(modal.props('modalId')).toBe(MODAL_ID);
+    expect(modal.props('modalId')).toBe(mockModalId);
   });
 
   describe('when clickinig the upload file button', () => {
@@ -44,7 +47,7 @@ describe('UploadButton', () => {
     });
 
     it('opens the modal', () => {
-      expect(glModalDirective).toHaveBeenCalledWith(MODAL_ID);
+      expect(glModalDirective).toHaveBeenCalledWith(mockModalId);
     });
   });
 });

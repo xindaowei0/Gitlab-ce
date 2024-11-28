@@ -116,24 +116,16 @@ export default function setupVueRepositoryList() {
     });
   };
 
-  const lastCommitEl = document.getElementById('js-last-commit');
-
   const initLastCommitApp = () =>
     new Vue({
-      el: lastCommitEl,
+      el: document.getElementById('js-last-commit'),
       router,
       apolloProvider,
       render(h) {
-        const historyUrl = generateHistoryUrl(
-          lastCommitEl.dataset.historyLink,
-          this.$route.params.path,
-          this.$route.meta.refType || this.$route.query.ref_type,
-        );
         return h(LastCommit, {
           props: {
             currentPath: this.$route.params.path,
             refType: this.$route.meta.refType || this.$route.query.ref_type,
-            historyUrl: historyUrl.href,
           },
         });
       },
@@ -225,6 +217,7 @@ export default function setupVueRepositoryList() {
       canCollaborate,
       canEditTree,
       canPushCode,
+      canPushToBranch,
       selectedBranch,
       newBranchPath,
       newTagPath,
@@ -251,6 +244,7 @@ export default function setupVueRepositoryList() {
             currentPath: this.$route.params.path,
             refType: this.$route.query.ref_type,
             canCollaborate: parseBoolean(canCollaborate),
+            canPushToBranch: parseBoolean(canPushToBranch),
             canEditTree: parseBoolean(canEditTree),
             canPushCode: parseBoolean(canPushCode),
             originalBranch: ref,

@@ -1,4 +1,3 @@
-import { GlModal, GlFormInput, GlFormTextarea, GlFormCheckbox, GlAlert } from '@gitlab/ui';
 import { shallowMount } from '@vue/test-utils';
 import axios from 'axios';
 import MockAdapter from 'axios-mock-adapter';
@@ -10,11 +9,14 @@ import { HTTP_STATUS_OK } from '~/lib/utils/http_status';
 import { visitUrl } from '~/lib/utils/url_utility';
 import UploadBlobModal from '~/repository/components/upload_blob_modal.vue';
 import UploadDropzone from '~/vue_shared/components/upload_dropzone/upload_dropzone.vue';
+import CommitChangesModal from '~/repository/components/commit_changes_modal.vue';
 
 jest.mock('~/alert');
+
 jest.mock('~/lib/utils/url_utility', () => ({
   visitUrl: jest.fn(),
   joinPaths: () => '/new_upload',
+  setUrlFragment: jest.fn(),
 }));
 
 const initialProps = {
@@ -23,6 +25,7 @@ const initialProps = {
   targetBranch: 'main',
   originalBranch: 'main',
   canPushCode: true,
+  canPushToBranch: true,
   path: 'new_upload',
 };
 
@@ -30,13 +33,14 @@ describe('UploadBlobModal', () => {
   let wrapper;
   let mock;
 
-  const mockEvent = { preventDefault: jest.fn() };
-
   const createComponent = (props) => {
     wrapper = shallowMount(UploadBlobModal, {
       propsData: {
         ...initialProps,
         ...props,
+      },
+      stubs: {
+        CommitChangesModal,
       },
       mocks: {
         $route: {
@@ -48,73 +52,31 @@ describe('UploadBlobModal', () => {
     });
   };
 
-  const findModal = () => wrapper.findComponent(GlModal);
-  const findAlert = () => wrapper.findComponent(GlAlert);
-  const findCommitMessage = () => wrapper.findComponent(GlFormTextarea);
-  const findBranchName = () => wrapper.findComponent(GlFormInput);
-  const findMrCheckbox = () => wrapper.findComponent(GlFormCheckbox);
+  const findCommitChangesModal = () => wrapper.findComponent(CommitChangesModal);
   const findUploadDropzone = () => wrapper.findComponent(UploadDropzone);
-  const actionButtonDisabledState = () => findModal().props('actionPrimary').attributes.disabled;
-  const cancelButtonDisabledState = () => findModal().props('actionCancel').attributes.disabled;
-  const actionButtonLoadingState = () => findModal().props('actionPrimary').attributes.loading;
+  const primaryButtonDisabledProp = () => findCommitChangesModal().props('isPrimaryButtonDisabled');
   const findFileIcon = () => wrapper.findComponent(FileIcon);
 
   describe.each`
-    canPushCode | displayBranchName | displayForkedBranchMessage
-    ${true}     | ${true}           | ${false}
-    ${false}    | ${false}          | ${true}
+    canPushCode | canPushToBranch
+    ${true}     | ${true}
+    ${true}     | ${false}
+    ${false}    | ${true}
   `(
-    'canPushCode = $canPushCode',
-    ({ canPushCode, displayBranchName, displayForkedBranchMessage }) => {
-      beforeEach(() => {
-        createComponent({ canPushCode });
-      });
-
-      it('displays the modal', () => {
-        expect(findModal().exists()).toBe(true);
+    'canPushCode = $canPushCode, canPushToBranch = $canPushToBranch',
+    ({ canPushCode, canPushToBranch }) => {
+      beforeEach(async () => {
+        createComponent({ canPushCode, canPushToBranch });
+        await nextTick();
       });
 
       it('includes the upload dropzone', () => {
         expect(findUploadDropzone().exists()).toBe(true);
       });
 
-      it('includes the commit message', () => {
-        expect(findCommitMessage().exists()).toBe(true);
-      });
-
       it('displays the disabled upload button', () => {
-        expect(actionButtonDisabledState()).toBe(true);
+        expect(primaryButtonDisabledProp()).toBe(true);
       });
-
-      it('displays the enabled cancel button', () => {
-        expect(cancelButtonDisabledState()).toBe(false);
-      });
-
-      it('does not display the MR checkbox', () => {
-        expect(findMrCheckbox().exists()).toBe(false);
-      });
-
-      it(`${
-        displayForkedBranchMessage ? 'displays' : 'does not display'
-      } the forked branch message`, () => {
-        expect(findAlert().exists()).toBe(displayForkedBranchMessage);
-      });
-
-      it(`${displayBranchName ? 'displays' : 'does not display'} the branch name`, () => {
-        expect(findBranchName().exists()).toBe(displayBranchName);
-      });
-
-      if (canPushCode) {
-        describe('when changing the branch name', () => {
-          it('displays the MR checkbox', async () => {
-            createComponent({ targetBranch: 'Not main' });
-
-            await nextTick();
-
-            expect(findMrCheckbox().exists()).toBe(true);
-          });
-        });
-      }
 
       describe('completed form', () => {
         beforeEach(() => {
@@ -125,36 +87,16 @@ describe('UploadBlobModal', () => {
         });
 
         it('enables the upload button when the form is completed', () => {
-          expect(actionButtonDisabledState()).toBe(false);
-        });
-
-        describe('form submission', () => {
-          beforeEach(() => {
-            mock = new MockAdapter(axios);
-
-            findModal().vm.$emit('primary', mockEvent);
-          });
-
-          afterEach(() => {
-            mock.restore();
-          });
-
-          it('disables the upload button', () => {
-            expect(actionButtonDisabledState()).toBe(true);
-          });
-
-          it('sets the upload button to loading', () => {
-            expect(actionButtonLoadingState()).toBe(true);
-          });
+          expect(primaryButtonDisabledProp()).toBe(false);
         });
 
         describe('successful response', () => {
           beforeEach(async () => {
+            const mockFormData = new FormData();
             mock = new MockAdapter(axios);
             mock.onPost(initialProps.path).reply(HTTP_STATUS_OK, { filePath: 'blah' });
 
-            findModal().vm.$emit('primary', mockEvent);
-
+            await wrapper.vm.submitForm(mockFormData);
             await waitForPromises();
           });
 
@@ -163,7 +105,7 @@ describe('UploadBlobModal', () => {
           });
 
           it('redirects to the uploaded file', () => {
-            expect(visitUrl).toHaveBeenCalled();
+            expect(visitUrl).toHaveBeenCalledWith('blah');
           });
 
           afterEach(() => {
@@ -173,12 +115,11 @@ describe('UploadBlobModal', () => {
 
         describe('error response', () => {
           beforeEach(async () => {
+            const mockFormData = new FormData();
             mock = new MockAdapter(axios);
             mock.onPost(initialProps.path).timeout();
 
-            findModal().vm.$emit('primary', mockEvent);
-
-            await waitForPromises();
+            await wrapper.vm.submitForm(mockFormData);
           });
 
           it('creates an alert error', () => {
@@ -197,22 +138,16 @@ describe('UploadBlobModal', () => {
 
   describe('blob file submission type', () => {
     const submitRequest = async () => {
+      const mockFormData = new FormData();
       mock = new MockAdapter(axios);
-      findModal().vm.$emit('primary', mockEvent);
+
+      await wrapper.vm.submitForm(mockFormData);
       await waitForPromises();
     };
 
     describe('upload blob file', () => {
       beforeEach(() => {
         createComponent();
-      });
-
-      it('displays the default "Upload new file" modal title', () => {
-        expect(findModal().props('title')).toBe('Upload new file');
-      });
-
-      it('display the defaul primary button text', () => {
-        expect(findModal().props('actionPrimary').text).toBe('Upload file');
       });
 
       it('makes a POST request', async () => {
@@ -224,24 +159,12 @@ describe('UploadBlobModal', () => {
     });
 
     describe('replace blob file', () => {
-      const modalTitle = 'Replace foo.js';
       const replacePath = 'replace-path';
-      const primaryBtnText = 'Replace file';
 
       beforeEach(() => {
         createComponent({
-          modalTitle,
           replacePath,
-          primaryBtnText,
         });
-      });
-
-      it('displays the passed modal title', () => {
-        expect(findModal().props('title')).toBe(modalTitle);
-      });
-
-      it('display the passed primary button text', () => {
-        expect(findModal().props('actionPrimary').text).toBe(primaryBtnText);
       });
 
       it('makes a PUT request', async () => {

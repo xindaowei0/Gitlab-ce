@@ -1,5 +1,6 @@
 <!-- eslint-disable vue/multi-word-component-names -->
 <script>
+import { uniqueId } from 'lodash';
 import { GlDisclosureDropdown, GlModalDirective } from '@gitlab/ui';
 import permissionsQuery from 'shared_queries/repository/permissions.query.graphql';
 import { joinPaths, escapeFileUrl, buildURLwithRefType } from '~/lib/utils/url_utility';
@@ -11,7 +12,6 @@ import projectShortPathQuery from '~/repository/queries/project_short_path.query
 import UploadBlobModal from '~/repository/components/upload_blob_modal.vue';
 import NewDirectoryModal from '~/repository/components/new_directory_modal.vue';
 
-const UPLOAD_BLOB_MODAL_ID = 'modal-upload-blob';
 const NEW_DIRECTORY_MODAL_ID = 'modal-new-directory';
 
 export default {
@@ -75,6 +75,11 @@ export default {
       required: false,
       default: false,
     },
+    canPushToBranch: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
     selectedBranch: {
       type: String,
       required: false,
@@ -126,7 +131,6 @@ export default {
       default: '',
     },
   },
-  uploadBlobModalId: UPLOAD_BLOB_MODAL_ID,
   newDirectoryModalId: NEW_DIRECTORY_MODAL_ID,
   data() {
     return {
@@ -182,6 +186,9 @@ export default {
     hasPushCodePermission() {
       return this.userPermissions?.pushCode;
     },
+    uploadBlobModalId() {
+      return uniqueId('upload-modal');
+    },
     showUploadModal() {
       return this.canEditTree && !this.$apollo.queries.userPermissions.loading;
     },
@@ -203,7 +210,7 @@ export default {
           },
           {
             text: __('Upload file'),
-            action: () => this.$root.$emit(BV_SHOW_MODAL, UPLOAD_BLOB_MODAL_ID),
+            action: () => this.$root.$emit(BV_SHOW_MODAL, this.uploadBlobModalId),
           },
           {
             text: __('New directory'),
@@ -310,11 +317,13 @@ export default {
     </ol>
     <upload-blob-modal
       v-if="showUploadModal"
-      :modal-id="$options.uploadBlobModalId"
+      :ref="uploadBlobModalId"
+      :modal-id="uploadBlobModalId"
       :commit-message="__('Upload New File')"
       :target-branch="selectedBranch"
       :original-branch="originalBranch"
       :can-push-code="canPushCode"
+      :can-push-to-branch="canPushToBranch"
       :path="uploadPath"
     />
     <new-directory-modal
