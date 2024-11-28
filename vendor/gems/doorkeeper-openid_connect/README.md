@@ -288,7 +288,7 @@ Then tweak the template as follows:
        <%= hidden_field_tag :response_type, @pre_auth.response_type %>
        <%= hidden_field_tag :scope, @pre_auth.scope %>
 +      <%= hidden_field_tag :nonce, @pre_auth.nonce %>
-       <%= submit_tag t('doorkeeper.authorizations.buttons.authorize'), class: "btn btn-success btn-lg btn-block" %>
+       <%= submit_tag t('doorkeeper.authorizations.buttons.authorize'), class: "btn btn-confirm btn-lg btn-block" %>
      <% end %>
      <%= form_tag oauth_authorization_path, method: :delete do %>
 @@ -34,6 +35,7 @@
