@@ -2,13 +2,13 @@
 
 require 'spec_helper'
 
-RSpec.describe API::VirtualRegistries::Packages::Maven, :aggregate_failures, feature_category: :virtual_registry do
+RSpec.describe API::VirtualRegistries::Packages::Maven::Registries, :aggregate_failures, feature_category: :virtual_registry do
   using RSpec::Parameterized::TableSyntax
   include_context 'for maven virtual registry api setup'
 
-  describe 'GET /api/v4/virtual_registries/packages/maven/registries' do
+  describe 'GET /api/v4/groups/:id/-/virtual_registries/packages/maven/registries' do
     let(:group_id) { group.id }
-    let(:url) { "/virtual_registries/packages/maven/registries?group_id=#{group_id}" }
+    let(:url) { "/groups/#{group_id}/-/virtual_registries/packages/maven/registries" }
 
     subject(:api_request) { get api(url), headers: headers }
 
@@ -34,23 +34,12 @@ RSpec.describe API::VirtualRegistries::Packages::Maven, :aggregate_failures, fea
     context 'with invalid group_id' do
       where(:group_id, :status) do
         non_existing_record_id | :not_found
-        'foo'                  | :bad_request
-        ''                     | :bad_request
+        'foo'                  | :not_found
+        ''                     | :not_found
       end
 
       with_them do
         it_behaves_like 'returning response status', params[:status]
-      end
-    end
-
-    context 'with missing group_id' do
-      let(:url) { '/virtual_registries/packages/maven/registries' }
-
-      it 'returns a bad request with missing group_id' do
-        api_request
-
-        expect(response).to have_gitlab_http_status(:bad_request)
-        expect(json_response['error']).to eq('group_id is missing, group_id is empty')
       end
     end
 
@@ -97,23 +86,22 @@ RSpec.describe API::VirtualRegistries::Packages::Maven, :aggregate_failures, fea
     end
   end
 
-  describe 'POST /api/v4/virtual_registries/packages/maven/registries' do
+  describe 'POST /api/v4/groups/:id/-/virtual_registries/packages/maven/registries' do
     let_it_be(:registry_class) { ::VirtualRegistries::Packages::Maven::Registry }
-    let(:url) { '/virtual_registries/packages/maven/registries' }
+    let(:group_id) { group.id }
+    let(:url) { "/groups/#{group_id}/-/virtual_registries/packages/maven/registries" }
 
-    subject(:api_request) { post api(url), headers: headers, params: params }
+    subject(:api_request) { post api(url), headers: headers }
 
     shared_examples 'successful response' do
       it 'returns a successful response' do
         expect { api_request }.to change { registry_class.count }.by(1)
 
-        expect(registry_class.last.group_id).to eq(params[:group_id])
+        expect(registry_class.last.group_id).to eq(group_id)
       end
     end
 
-    context 'with valid params' do
-      let(:params) { { group_id: group.id } }
-
+    context 'with valid group_id' do
       it { is_expected.to have_request_urgency(:low) }
 
       it_behaves_like 'disabled virtual_registry_maven feature flag'
@@ -187,20 +175,18 @@ RSpec.describe API::VirtualRegistries::Packages::Maven, :aggregate_failures, fea
       end
     end
 
-    context 'with invalid params' do
+    context 'with invalid group_id' do
       before_all do
         group.add_maintainer(user)
       end
 
       where(:group_id, :status) do
         non_existing_record_id  | :not_found
-        'foo'                   | :bad_request
-        ''                      | :bad_request
+        'foo'                   | :not_found
+        ''                      | :not_found
       end
 
       with_them do
-        let(:params) { { group_id: group_id } }
-
         it_behaves_like 'returning response status', params[:status]
       end
     end
@@ -208,7 +194,7 @@ RSpec.describe API::VirtualRegistries::Packages::Maven, :aggregate_failures, fea
     context 'with subgroup' do
       let(:subgroup) { create(:group, parent: group, visibility_level: group.visibility_level) }
 
-      let(:params) { { group_id: subgroup.id } }
+      let(:group_id) { subgroup.id }
 
       before_all do
         group.add_maintainer(user)

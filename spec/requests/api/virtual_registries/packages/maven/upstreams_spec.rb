@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe API::VirtualRegistries::Packages::Maven, :aggregate_failures, feature_category: :virtual_registry do
+RSpec.describe API::VirtualRegistries::Packages::Maven::Upstreams, :aggregate_failures, feature_category: :virtual_registry do
   using RSpec::Parameterized::TableSyntax
   include_context 'for maven virtual registry api setup'
 
@@ -217,8 +217,8 @@ RSpec.describe API::VirtualRegistries::Packages::Maven, :aggregate_failures, fea
     end
   end
 
-  describe 'GET /api/v4/virtual_registries/packages/maven/registries/:id/upstreams/:upstream_id' do
-    let(:url) { "/virtual_registries/packages/maven/registries/#{registry.id}/upstreams/#{upstream.id}" }
+  describe 'GET /api/v4/virtual_registries/packages/maven/upstreams/:id' do
+    let(:url) { "/virtual_registries/packages/maven/upstreams/#{upstream.id}" }
 
     subject(:api_request) { get api(url), headers: headers }
 
@@ -284,8 +284,8 @@ RSpec.describe API::VirtualRegistries::Packages::Maven, :aggregate_failures, fea
     end
   end
 
-  describe 'PATCH /api/v4/virtual_registries/packages/maven/registries/:id/upstreams/:upstream_id' do
-    let(:url) { "/virtual_registries/packages/maven/registries/#{registry.id}/upstreams/#{upstream.id}" }
+  describe 'PATCH /api/v4/virtual_registries/packages/maven/upstreams/:id' do
+    let(:url) { "/virtual_registries/packages/maven/upstreams/#{upstream.id}" }
 
     subject(:api_request) { patch api(url), params: params, headers: headers }
 
@@ -372,8 +372,8 @@ RSpec.describe API::VirtualRegistries::Packages::Maven, :aggregate_failures, fea
     end
   end
 
-  describe 'DELETE /api/v4/virtual_registries/packages/maven/registries/:id/upstreams/:upstream_id' do
-    let(:url) { "/virtual_registries/packages/maven/registries/#{registry.id}/upstreams/#{upstream.id}" }
+  describe 'DELETE /api/v4/virtual_registries/packages/maven/upstreams/:id' do
+    let(:url) { "/virtual_registries/packages/maven/upstreams/#{upstream.id}" }
 
     subject(:api_request) { delete api(url), headers: headers }
 
