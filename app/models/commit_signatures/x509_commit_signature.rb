@@ -19,7 +19,14 @@ module CommitSignatures
     end
 
     def signed_by_user
-      commit&.committer
+      return unless x509_certificate
+
+      user_emails = []
+      user_emails << x509_certificate.email if x509_certificate.email.present?
+      user_emails.concat(x509_certificate.emails) if x509_certificate.emails.present?
+      user_emails.uniq!
+
+      User.where(email: user_emails).first
     end
   end
 end

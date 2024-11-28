@@ -58,6 +58,6 @@ module CommitSignature
 
   # We are omitting x509 signature types until https://gitlab.com/gitlab-org/gitlab/-/issues/498188 is complete
   def verified_signature_type?
-    verified? && (ssh? || gpg?)
+    verified? && (ssh? || gpg? || x509?)
   end
 end
