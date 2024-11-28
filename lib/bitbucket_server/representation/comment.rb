@@ -37,6 +37,10 @@ module BitbucketServer
         raw_comment['id']
       end
 
+      def author_id
+        author['id']
+      end
+
       def author_name
         author['displayName']
       end
@@ -85,6 +89,7 @@ module BitbucketServer
 
         {
           id: id,
+          author_id: author_id,
           author_name: author_name,
           author_email: author_email,
           author_username: author_username,

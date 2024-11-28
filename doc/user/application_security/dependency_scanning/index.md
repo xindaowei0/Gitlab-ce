@@ -771,7 +771,7 @@ Pipelines now include a Dependency Scanning job.
 
 #### Use CI/CD components
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/454143) in GitLab 17.0. This feature is an [experiment](../../../policy/development_stages_support.md).
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/454143) in GitLab 17.0. This feature is an [experiment](../../../policy/experiment-beta-support.md).
 > - The dependency scanning CI/CD component only supports Android projects.
 
 Use [CI/CD components](../../../ci/components/index.md) to perform Dependency Scanning of your
@@ -1125,7 +1125,7 @@ To use dependency scanning with all [supported languages and frameworks](#suppor
 
    ```yaml
    include:
-     - template: Jobs/Dependency-Scanning.gitlab-ci.yml
+     - template: Security/Dependency-Scanning.gitlab-ci.yml
 
    variables:
      SECURE_ANALYZERS_PREFIX: "docker-registry.example.com/analyzers"

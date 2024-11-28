@@ -12,7 +12,7 @@ RSpec.describe Integrations::Prometheus, :use_clean_rails_memory_store_caching, 
 
   let(:integration) { project.prometheus_integration }
 
-  it_behaves_like Integrations::Base::Monitoring
+  it_behaves_like Integrations::BaseMonitoring
 
   context 'redirects' do
     it 'does not follow redirects' do

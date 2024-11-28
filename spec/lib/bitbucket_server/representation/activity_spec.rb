@@ -48,6 +48,7 @@ RSpec.describe BitbucketServer::Representation::Activity, feature_category: :imp
     it { expect(subject.id).to eq(7) }
     it { expect(subject.comment?).to be_falsey }
     it { expect(subject.inline_comment?).to be_falsey }
+    it { expect(subject.committer_id).to eq(1) }
     it { expect(subject.committer_user).to eq('root') }
     it { expect(subject.committer_name).to eq('root') }
     it { expect(subject.committer_username).to eq('slug') }
@@ -61,6 +62,7 @@ RSpec.describe BitbucketServer::Representation::Activity, feature_category: :imp
         expect(subject.to_hash).to match(
           a_hash_including(
             id: 7,
+            committer_id: 1,
             committer_user: 'root',
             committer_name: 'root',
             committer_username: 'slug',
@@ -80,6 +82,7 @@ RSpec.describe BitbucketServer::Representation::Activity, feature_category: :imp
     it { expect(subject.inline_comment?).to be_falsey }
     it { expect(subject.merge_event?).to be_falsey }
     it { expect(subject.approved_event?).to be_truthy }
+    it { expect(subject.approver_id).to eq(1) }
     it { expect(subject.approver_name).to eq('root') }
     it { expect(subject.approver_username).to eq('slug') }
     it { expect(subject.approver_email).to eq('test.user@example.com') }
@@ -90,6 +93,7 @@ RSpec.describe BitbucketServer::Representation::Activity, feature_category: :imp
         expect(subject.to_hash).to match(
           a_hash_including(
             id: 15,
+            approver_id: 1,
             approver_name: 'root',
             approver_username: 'slug',
             approver_email: 'test.user@example.com'
@@ -107,6 +111,7 @@ RSpec.describe BitbucketServer::Representation::Activity, feature_category: :imp
     it { expect(subject.inline_comment?).to be_falsey }
     it { expect(subject.merge_event?).to be_falsey }
     it { expect(subject.declined_event?).to be_truthy }
+    it { expect(subject.decliner_id).to eq(1) }
     it { expect(subject.decliner_name).to eq('root') }
     it { expect(subject.decliner_username).to eq('slug') }
     it { expect(subject.decliner_email).to eq('test.user@example.com') }
@@ -117,6 +122,7 @@ RSpec.describe BitbucketServer::Representation::Activity, feature_category: :imp
         expect(subject.to_hash).to match(
           a_hash_including(
             id: 18,
+            decliner_id: 1,
             decliner_name: 'root',
             decliner_username: 'slug',
             decliner_email: 'test.user@example.com'

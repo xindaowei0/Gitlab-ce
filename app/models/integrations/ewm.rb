@@ -1,8 +1,7 @@
 # frozen_string_literal: true
 
 module Integrations
-  class Ewm < Integration
-    include Base::IssueTracker
+  class Ewm < BaseIssueTracker
     include HasIssueTrackerFields
 
     validates :project_url, :issues_url, :new_issue_url, presence: true, public_url: true, if: :activated?

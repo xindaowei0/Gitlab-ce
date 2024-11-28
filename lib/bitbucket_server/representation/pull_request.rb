@@ -3,6 +3,10 @@
 module BitbucketServer
   module Representation
     class PullRequest < Representation::Base
+      def author_id
+        raw.dig('author', 'user', 'id')
+      end
+
       def author
         raw.dig('author', 'user', 'name')
       end
@@ -79,6 +83,7 @@ module BitbucketServer
       def to_hash
         {
           iid: iid,
+          author_id: author_id,
           author: author,
           author_email: author_email,
           author_username: author_username,

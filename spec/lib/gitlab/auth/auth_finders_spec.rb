@@ -708,22 +708,8 @@ RSpec.describe Gitlab::Auth::AuthFinders, feature_category: :system_access do
   end
 
   describe '#find_oauth_access_token' do
-    let(:scopes) { 'api' }
-
-    let(:application) do
-      Doorkeeper::Application.create!(
-        name: 'MyApp',
-        redirect_uri: 'https://app.com',
-        owner: user)
-    end
-
-    let(:doorkeeper_access_token) do
-      Doorkeeper::AccessToken.create!(
-        application_id: application.id,
-        resource_owner_id: user.id,
-        scopes: scopes,
-        organization_id: organization.id)
-    end
+    let(:application) { Doorkeeper::Application.create!(name: 'MyApp', redirect_uri: 'https://app.com', owner: user) }
+    let(:doorkeeper_access_token) { Doorkeeper::AccessToken.create!(application_id: application.id, resource_owner_id: user.id, scopes: 'api', organization_id: organization.id) }
 
     context 'passed as header' do
       before do
@@ -754,48 +740,6 @@ RSpec.describe Gitlab::Auth::AuthFinders, feature_category: :system_access do
 
       it 'returns exception if invalid oauth_access_token' do
         expect { find_oauth_access_token }.to raise_error(Gitlab::Auth::UnauthorizedError)
-      end
-    end
-
-    context 'with composite identity', :request_store do
-      let(:user) { create(:user, username: 'gitlab-duo') }
-
-      before do
-        allow_any_instance_of(::User).to receive(:has_composite_identity?) do |user|
-          user.username == 'gitlab-duo'
-        end
-
-        set_bearer_token(doorkeeper_access_token.plaintext_token)
-      end
-
-      context 'when scoped user is specified' do
-        let(:scopes) { "user:#{user.id}" }
-
-        context 'when linking composite identitiy succeeds' do
-          it 'returns the oauth token' do
-            expect(find_oauth_access_token.token).to eq(doorkeeper_access_token.token)
-          end
-        end
-
-        context 'when linking composite identity raises an error' do
-          before do
-            allow(Gitlab::Auth::Identity).to(
-              receive(:link_from_oauth_token).and_raise(::Gitlab::Auth::Identity::IdentityLinkMismatchError)
-            )
-          end
-
-          it 'raises an error' do
-            expect { find_oauth_access_token }.to raise_error(::Gitlab::Auth::Identity::IdentityLinkMismatchError)
-          end
-        end
-      end
-
-      context 'when composite identity link can not be created' do
-        let(:scopes) { 'api' }
-
-        it 'raises an exception' do
-          expect { find_oauth_access_token }.to raise_error(Gitlab::Auth::UnauthorizedError)
-        end
       end
     end
   end
@@ -1050,11 +994,10 @@ RSpec.describe Gitlab::Auth::AuthFinders, feature_category: :system_access do
         it 'returns Gitlab::Auth::ExpiredError if token expired', :aggregate_failures do
           personal_access_token.update!(expires_at: 1.day.ago)
 
-          expect { validate_and_save_access_token!(scopes: %w[api read_api]) }.to raise_error(Gitlab::Auth::ExpiredError)
+          expect { validate_and_save_access_token! }.to raise_error(Gitlab::Auth::ExpiredError)
           expect(request.env).not_to have_key(described_class::API_TOKEN_ENV)
           expect(Gitlab::ApplicationContext.current['meta.auth_fail_reason']).to eq('token_expired')
           expect(Gitlab::ApplicationContext.current['meta.auth_fail_token_id']).to eq("PersonalAccessToken/#{personal_access_token.id}")
-          expect(Gitlab::ApplicationContext.current['meta.auth_fail_requested_scopes']).to eq("api read_api")
         end
 
         it 'returns Gitlab::Auth::RevokedError if token revoked', :aggregate_failures do
@@ -1064,7 +1007,6 @@ RSpec.describe Gitlab::Auth::AuthFinders, feature_category: :system_access do
           expect(request.env).not_to have_key(described_class::API_TOKEN_ENV)
           expect(Gitlab::ApplicationContext.current['meta.auth_fail_reason']).to eq('token_revoked')
           expect(Gitlab::ApplicationContext.current['meta.auth_fail_token_id']).to eq("PersonalAccessToken/#{personal_access_token.id}")
-          expect(Gitlab::ApplicationContext.current['meta.auth_fail_requested_scopes']).to be_nil
         end
 
         it 'returns Gitlab::Auth::InsufficientScopeError if invalid token scope', :aggregate_failures do
@@ -1072,7 +1014,6 @@ RSpec.describe Gitlab::Auth::AuthFinders, feature_category: :system_access do
           expect(request.env).not_to have_key(described_class::API_TOKEN_ENV)
           expect(Gitlab::ApplicationContext.current['meta.auth_fail_reason']).to eq('insufficient_scope')
           expect(Gitlab::ApplicationContext.current['meta.auth_fail_token_id']).to eq("PersonalAccessToken/#{personal_access_token.id}")
-          expect(Gitlab::ApplicationContext.current['meta.auth_fail_requested_scopes']).to eq('sudo')
         end
       end
     end
@@ -1090,7 +1031,6 @@ RSpec.describe Gitlab::Auth::AuthFinders, feature_category: :system_access do
           expect { validate_and_save_access_token! }.to raise_error(Gitlab::Auth::ImpersonationDisabled)
           expect(Gitlab::ApplicationContext.current['meta.auth_fail_reason']).to eq('impersonation_disabled')
           expect(Gitlab::ApplicationContext.current['meta.auth_fail_token_id']).to eq("PersonalAccessToken/#{personal_access_token.id}")
-          expect(Gitlab::ApplicationContext.current['meta.auth_fail_requested_scopes']).to be_nil
         end
       end
     end

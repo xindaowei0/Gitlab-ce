@@ -4,24 +4,23 @@ require 'spec_helper'
 
 RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestNotesImporter, feature_category: :importers do
   include AfterNextHelpers
+  include Import::UserMappingHelper
 
   let_it_be_with_reload(:project) do
-    create(:project, :repository, :import_started,
-      import_data_attributes: {
-        data: { 'project_key' => 'key', 'repo_slug' => 'slug' },
-        credentials: { 'token' => 'token' }
-      }
-    )
+    create(:project, :repository, :bitbucket_server_import, :import_user_mapping_enabled)
   end
 
   let_it_be(:pull_request_data) { Gitlab::Json.parse(fixture_file('importers/bitbucket_server/pull_request.json')) }
   let_it_be(:pull_request) { BitbucketServer::Representation::PullRequest.new(pull_request_data) }
   let_it_be(:note_author) { create(:user, username: 'note_author', email: 'note_author@example.org') }
+  let_it_be(:note_source_user) { generate_source_user(project, note_author.id) }
   let(:mentions_converter) { Gitlab::Import::MentionsConverter.new('bitbucket_server', project) }
 
   let!(:pull_request_author) do
     create(:user, username: 'pull_request_author', email: 'pull_request_author@example.org')
   end
+
+  let!(:author_source_user) { generate_source_user(project, pull_request_author.id) }
 
   let(:merge_event) do
     instance_double(
@@ -30,6 +29,9 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestNotesImporte
       comment?: false,
       merge_event?: true,
       approved_event?: false,
+      committer_id: pull_request_author.id,
+      committer_name: pull_request_author.name,
+      committer_username: pull_request_author.username,
       committer_email: pull_request_author.email,
       merge_timestamp: now,
       merge_commit: '12345678'
@@ -43,6 +45,8 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestNotesImporte
       comment?: false,
       merge_event?: false,
       approved_event?: true,
+      approver_id: pull_request_author.id,
+      approver_name: pull_request_author.name,
       approver_username: pull_request_author.username,
       approver_email: pull_request_author.email,
       created_at: now
@@ -53,6 +57,8 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestNotesImporte
     instance_double(
       BitbucketServer::Representation::Comment,
       note: 'Hello world',
+      author_id: note_author.id,
+      author_name: note_author.name,
       author_email: note_author.email,
       author_username: note_author.username,
       comments: [],
@@ -74,6 +80,10 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestNotesImporte
   let_it_be(:sample) { RepoHelpers.sample_compare }
   let_it_be(:now) { Time.now.utc.change(usec: 0) }
 
+  let(:cached_references) do
+    placeholder_user_references(::Import::SOURCE_BITBUCKET_SERVER, project.import_state.id)
+  end
+
   def expect_log(stage:, message:)
     allow(Gitlab::BitbucketServerImport::Logger).to receive(:info).and_call_original
     expect(Gitlab::BitbucketServerImport::Logger)
@@ -86,7 +96,7 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestNotesImporte
 
   subject(:importer) { described_class.new(project.reload, pull_request.to_hash) }
 
-  describe '#execute' do
+  describe '#execute', :clean_gitlab_redis_shared_state do
     context 'when a matching merge request is not found' do
       it 'does nothing' do
         expect { importer.execute }.not_to change { Note.count }
@@ -100,7 +110,7 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestNotesImporte
       end
     end
 
-    context 'when a matching merge request is found', :clean_gitlab_redis_shared_state do
+    context 'when a matching merge request is found' do
       let_it_be(:merge_request) { create(:merge_request, iid: pull_request.iid, source_project: project) }
 
       it 'logs its progress' do
@@ -117,15 +127,23 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestNotesImporte
           allow_next(BitbucketServer::Client).to receive(:activities).and_return([pr_comment])
         end
 
+        it 'pushes placeholder references' do
+          importer.execute
+
+          expect(cached_references).to contain_exactly(
+            ['Note', instance_of(Integer), 'author_id', note_source_user.id]
+          )
+        end
+
         it 'imports the stand alone comments' do
           expect(mentions_converter).to receive(:convert).and_call_original
 
-          expect { subject.execute }.to change { Note.count }.by(1)
+          expect { importer.execute }.to change { Note.count }.by(1)
 
           expect(merge_request.notes.count).to eq(1)
           expect(merge_request.notes.first).to have_attributes(
             note: end_with(pr_note.note),
-            author: note_author,
+            author_id: note_source_user.mapped_user_id,
             created_at: pr_note.created_at,
             updated_at: pr_note.created_at,
             imported_from: 'bitbucket_server'
@@ -140,7 +158,7 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestNotesImporte
           end
 
           it 'adds a note with the author username and email' do
-            subject.execute
+            importer.execute
 
             expect(Note.first.note).to include("*By #{note_author.username} (#{note_author.email})")
           end
@@ -151,6 +169,8 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestNotesImporte
             instance_double(
               BitbucketServer::Representation::Comment,
               note: 'Note',
+              author_id: note_author.id,
+              author_name: note_author.name,
               author_email: note_author.email,
               author_username: note_author.username,
               comments: [],
@@ -164,6 +184,8 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestNotesImporte
             instance_double(
               BitbucketServer::Representation::Comment,
               note: 'Parent note',
+              author_id: note_author.id,
+              author_name: note_author.name,
               author_email: note_author.email,
               author_username: note_author.username,
               comments: [],
@@ -174,7 +196,7 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestNotesImporte
           end
 
           it 'adds the parent note before the actual note' do
-            subject.execute
+            importer.execute
 
             expect(Note.first.note).to include("> #{pr_parent_note.note}\n\n")
           end
@@ -188,7 +210,7 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestNotesImporte
           it 'does not convert mentions' do
             expect(mentions_converter).not_to receive(:convert)
 
-            subject.execute
+            importer.execute
           end
         end
 
@@ -202,13 +224,19 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestNotesImporte
 
       context 'when PR has threaded discussion' do
         let_it_be(:reply_author) { create(:user, username: 'reply_author', email: 'reply_author@example.org') }
+        let_it_be(:reply_source_user) { generate_source_user(project, reply_author.id) }
+
         let_it_be(:inline_note_author) do
           create(:user, username: 'inline_note_author', email: 'inline_note_author@example.org')
         end
 
+        let_it_be(:note_source_user) { generate_source_user(project, inline_note_author.id) }
+
         let(:reply) do
           instance_double(
             BitbucketServer::Representation::PullRequestComment,
+            author_id: reply_author.id,
+            author_name: reply_author.name,
             author_email: reply_author.email,
             author_username: reply_author.username,
             note: 'I agree',
@@ -227,6 +255,8 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestNotesImporte
             old_pos: nil,
             new_pos: 4,
             note: 'Hello world',
+            author_id: inline_note_author.id,
+            author_name: inline_note_author.name,
             author_email: inline_note_author.email,
             author_username: inline_note_author.username,
             comments: [reply],
@@ -251,7 +281,7 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestNotesImporte
         it 'imports the threaded discussion' do
           expect(mentions_converter).to receive(:convert).and_call_original.twice
 
-          expect { subject.execute }.to change { Note.count }.by(2)
+          expect { importer.execute }.to change { Note.count }.by(2)
 
           expect(merge_request.discussions.count).to eq(1)
 
@@ -263,17 +293,26 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestNotesImporte
           expect(start_note.updated_at).to eq(pr_inline_note.updated_at)
           expect(start_note.position.old_line).to be_nil
           expect(start_note.position.new_line).to eq(pr_inline_note.new_pos)
-          expect(start_note.author).to eq(inline_note_author)
+          expect(start_note.author_id).to eq(note_source_user.mapped_user_id)
           expect(start_note.imported_from).to eq('bitbucket_server')
 
           reply_note = notes.last
           expect(reply_note.note).to eq(reply.note)
-          expect(reply_note.author).to eq(reply_author)
+          expect(reply_note.author_id).to eq(reply_source_user.mapped_user_id)
           expect(reply_note.created_at).to eq(reply.created_at)
           expect(reply_note.updated_at).to eq(reply.created_at)
           expect(reply_note.position.old_line).to be_nil
           expect(reply_note.position.new_line).to eq(pr_inline_note.new_pos)
           expect(reply_note.imported_from).to eq('bitbucket_server')
+        end
+
+        it 'pushes placeholder references' do
+          importer.execute
+
+          expect(cached_references).to contain_exactly(
+            ['DiffNote', instance_of(Integer), 'author_id', reply_source_user.id],
+            ['DiffNote', instance_of(Integer), 'author_id', note_source_user.id]
+          )
         end
 
         context 'when the `bitbucket_server_convert_mentions_to_users` flag is disabled' do
@@ -284,7 +323,7 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestNotesImporte
           it 'does not convert mentions' do
             expect(mentions_converter).not_to receive(:convert)
 
-            subject.execute
+            importer.execute
           end
         end
 
@@ -306,9 +345,17 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestNotesImporte
 
           merge_request.reload
 
-          expect(merge_request.metrics.merged_by).to eq(pull_request_author)
+          expect(merge_request.metrics.merged_by_id).to eq(author_source_user.mapped_user_id)
           expect(merge_request.metrics.merged_at).to eq(merge_event.merge_timestamp)
           expect(merge_request.merge_commit_sha).to eq(merge_event.merge_commit)
+        end
+
+        it 'pushes placeholder references' do
+          importer.execute
+
+          expect(cached_references).to contain_exactly(
+            ["MergeRequest::Metrics", instance_of(Integer), "merged_by_id", author_source_user.id]
+          )
         end
       end
 
@@ -325,70 +372,34 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestNotesImporte
 
           approval = merge_request.approvals.first
 
-          expect(approval.user).to eq(pull_request_author)
+          expect(approval.user_id).to eq(author_source_user.mapped_user_id)
           expect(approval.created_at).to eq(now)
 
           note = merge_request.notes.first
 
           expect(note.note).to eq('approved this merge request')
-          expect(note.author).to eq(pull_request_author)
+          expect(note.author_id).to eq(author_source_user.mapped_user_id)
           expect(note.system).to be_truthy
           expect(note.created_at).to eq(now)
 
           reviewer = merge_request.reviewers.first
 
-          expect(reviewer.id).to eq(pull_request_author.id)
+          expect(reviewer.id).to eq(author_source_user.mapped_user_id)
         end
 
-        context 'when a user with a matching username does not exist' do
-          before do
-            pull_request_author.update!(username: 'another_username')
-          end
+        it 'pushes placeholder references' do
+          importer.execute
 
-          it 'does not set an approver' do
-            expect { importer.execute }
-              .to not_change { merge_request.approvals.count }
-              .and not_change { merge_request.notes.count }
-              .and not_change { merge_request.reviewers.count }
-
-            expect(merge_request.approvals).to be_empty
-          end
-
-          context 'when bitbucket_server_user_mapping_by_username flag is disabled' do
-            before do
-              stub_feature_flags(bitbucket_server_user_mapping_by_username: false)
-            end
-
-            it 'finds the user based on email' do
-              importer.execute
-
-              approval = merge_request.approvals.first
-
-              expect(approval.user).to eq(pull_request_author)
-            end
-          end
-
-          context 'when no users match email or username' do
-            let_it_be(:another_author) { create(:user) }
-
-            before do
-              pull_request_author.destroy!
-            end
-
-            it 'does not set an approver' do
-              expect { importer.execute }
-                .to not_change { merge_request.approvals.count }
-                .and not_change { merge_request.notes.count }
-                .and not_change { merge_request.reviewers.count }
-
-              expect(merge_request.approvals).to be_empty
-            end
-          end
+          expect(cached_references).to contain_exactly(
+            ['Approval', instance_of(Integer), 'user_id', author_source_user.id],
+            ['MergeRequestReviewer', instance_of(Integer), 'user_id', author_source_user.id],
+            ['Note', instance_of(Integer), 'author_id', author_source_user.id]
+          )
         end
 
-        context 'if the reviewer already existed' do
+        context 'if the reviewer is already assigned to the MR' do
           before do
-            merge_request.reviewers = [pull_request_author]
+            merge_request.reviewers = [author_source_user.mapped_user]
             merge_request.save!
           end
 
@@ -417,21 +428,68 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestNotesImporte
     end
 
     context 'when the import data does not have credentials' do
-      before do
-        project.import_data.credentials = nil
-        project.import_data.save!
+      let_it_be(:project) do
+        create(:project, :repository, :bitbucket_server_import,
+          import_data_attributes: {
+            data: { 'project_key' => 'key', 'repo_slug' => 'slug' },
+            credentials: nil
+          }
+        )
       end
 
       include_examples 'import is skipped'
     end
 
     context 'when the import data does not have data' do
-      before do
-        project.import_data.data = nil
-        project.import_data.save!
+      let_it_be(:project) do
+        create(:project, :repository, :bitbucket_server_import,
+          import_data_attributes: {
+            data: nil,
+            credentials: { 'token' => 'token' }
+          }
+        )
       end
 
       include_examples 'import is skipped'
+    end
+
+    context 'when user contribution mapping is disabled' do
+      before do
+        project.build_or_assign_import_data(data: { user_contribution_mapping_enabled: false }).save!
+        allow_next(BitbucketServer::Client).to receive(:activities).and_return([approved_event])
+      end
+
+      let_it_be(:merge_request) { create(:merge_request, iid: pull_request.iid, source_project: project) }
+
+      it 'finds the user based on email' do
+        importer.execute
+
+        approval = merge_request.approvals.first
+
+        expect(approval.user).to eq(pull_request_author)
+      end
+
+      it 'does not push placeholder references' do
+        importer.execute
+
+        cached_references = placeholder_user_references(::Import::SOURCE_BITBUCKET_SERVER, project.import_state.id)
+        expect(cached_references).to be_empty
+      end
+
+      context 'when no users match email or username' do
+        before do
+          pull_request_author.destroy!
+        end
+
+        it 'does not set an approver' do
+          expect { importer.execute }
+            .to not_change { merge_request.approvals.count }
+            .and not_change { merge_request.notes.count }
+            .and not_change { merge_request.reviewers.count }
+
+          expect(merge_request.approvals).to be_empty
+        end
+      end
     end
   end
 end

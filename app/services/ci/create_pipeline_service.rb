@@ -14,7 +14,7 @@ module Ci
       Gitlab::Ci::Pipeline::Chain::Limit::RateLimit,
       Gitlab::Ci::Pipeline::Chain::Validate::SecurityOrchestrationPolicy,
       Gitlab::Ci::Pipeline::Chain::AssignPartition,
-      Gitlab::Ci::Pipeline::Chain::PipelineExecutionPolicies::EvaluatePolicies,
+      Gitlab::Ci::Pipeline::Chain::PipelineExecutionPolicies::FindConfigs,
       Gitlab::Ci::Pipeline::Chain::Skip,
       Gitlab::Ci::Pipeline::Chain::Config::Content,
       Gitlab::Ci::Pipeline::Chain::Config::Process,
@@ -29,7 +29,7 @@ module Ci
       Gitlab::Ci::Pipeline::Chain::Validate::External,
       Gitlab::Ci::Pipeline::Chain::Populate,
       Gitlab::Ci::Pipeline::Chain::PopulateMetadata,
-      Gitlab::Ci::Pipeline::Chain::PipelineExecutionPolicies::ApplyPolicies,
+      Gitlab::Ci::Pipeline::Chain::PipelineExecutionPolicies::MergeJobs,
       Gitlab::Ci::Pipeline::Chain::StopDryRun,
       Gitlab::Ci::Pipeline::Chain::EnsureEnvironments,
       Gitlab::Ci::Pipeline::Chain::EnsureResourceGroups,
@@ -112,11 +112,11 @@ module Ci
       end
 
       if error_message = pipeline.full_error_messages.presence || pipeline.failure_reason.presence
-        ::Ci::PipelineCreation::Requests.failed(params[:pipeline_creation_request], error_message)
+        ::Ci::PipelineCreation::Requests.failed(params[:pipeline_creation_request])
 
         ServiceResponse.error(message: error_message, payload: pipeline)
       else
-        ::Ci::PipelineCreation::Requests.succeeded(params[:pipeline_creation_request], pipeline.id)
+        ::Ci::PipelineCreation::Requests.succeeded(params[:pipeline_creation_request])
 
         ServiceResponse.success(payload: pipeline)
       end

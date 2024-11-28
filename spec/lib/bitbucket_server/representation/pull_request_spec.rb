@@ -7,6 +7,10 @@ RSpec.describe BitbucketServer::Representation::PullRequest, feature_category: :
 
   subject { described_class.new(sample_data) }
 
+  describe '#author_id' do
+    it { expect(subject.author_id).to eq(1) }
+  end
+
   describe '#author' do
     it { expect(subject.author).to eq('root') }
   end
@@ -126,6 +130,7 @@ RSpec.describe BitbucketServer::Representation::PullRequest, feature_category: :
     it do
       expect(subject.to_hash).to match(
         a_hash_including(
+          author_id: 1,
           author_email: "joe.montana@49ers.com",
           author_username: "username",
           author: "root",

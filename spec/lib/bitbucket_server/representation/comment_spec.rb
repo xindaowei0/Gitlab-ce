@@ -12,6 +12,10 @@ RSpec.describe BitbucketServer::Representation::Comment, feature_category: :impo
     it { expect(comment_representation.id).to eq(9) }
   end
 
+  describe '#author_id' do
+    it { expect(comment_representation.author_id).to eq(1) }
+  end
+
   describe '#author_name' do
     it { expect(comment_representation.author_name).to eq('root') }
   end
@@ -87,6 +91,7 @@ RSpec.describe BitbucketServer::Representation::Comment, feature_category: :impo
       expect(comment_representation.to_hash).to match(
         a_hash_including(
           id: 9,
+          author_id: 1,
           author_name: 'root',
           author_email: 'test.user@example.com',
           author_username: 'username',

@@ -3,6 +3,10 @@
 module BitbucketServer
   module Representation
     class User < Representation::Base
+      def id
+        user['id']
+      end
+
       def email
         user['emailAddress']
       end
