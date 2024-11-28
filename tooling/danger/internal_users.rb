@@ -59,6 +59,7 @@ module Tooling
         violations_found = false
 
         helper.all_changed_files.each do |filename|
+          next unless filename.end_with?('.rb')
           next unless file_has_violations?(filename)
 
           violations_found = true

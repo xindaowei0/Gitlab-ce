@@ -199,6 +199,13 @@ RSpec.describe Tooling::Danger::InternalUsers, feature_category: :tooling do
 
       include_examples 'no violations'
     end
+
+    context 'when file is not a ruby file' do
+      let(:file_path) { 'some_file.png' }
+      let(:changed_lines) { [] }
+
+      include_examples 'no violations'
+    end
   end
 
   describe '#file_has_violations?' do
