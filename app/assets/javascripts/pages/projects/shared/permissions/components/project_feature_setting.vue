@@ -32,7 +32,17 @@ export default {
       required: false,
       default: 0,
     },
+    initialValue: {
+      type: Number,
+      required: false,
+      default: 0,
+    },
     disabledInput: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
+    disabledSelectInput: {
       type: Boolean,
       required: false,
       default: false,
@@ -65,17 +75,17 @@ export default {
     },
 
     displaySelectInput() {
-      return this.disabledInput || !this.featureEnabled || this.displayOptions.length < 2;
+      return (
+        this.disabledSelectInput ||
+        this.disabledInput ||
+        !this.featureEnabled ||
+        this.displayOptions.length < 2
+      );
     },
   },
   methods: {
     toggleFeature(featureEnabled) {
-      if (featureEnabled === false || this.options.length < 1) {
-        this.$emit('change', 0);
-      } else {
-        const [firstOptionValue] = this.options[this.options.length - 1];
-        this.$emit('change', firstOptionValue);
-      }
+      this.$emit('change', featureEnabled ? this.initialValue : 0);
     },
   },
 };

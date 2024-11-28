@@ -17,11 +17,11 @@ import {
   featureAccessLevelEveryone,
   featureAccessLevel,
   CVE_ID_REQUEST_BUTTON_I18N,
-  featureAccessLevelDescriptions,
   modelExperimentsHelpPath,
   modelRegistryHelpPath,
   duoHelpPath,
   pipelineExecutionPoliciesHelpPath,
+  defaultSettings,
 } from '../constants';
 import { toggleHiddenClassBySelector } from '../external';
 import ProjectFeatureSetting from './project_feature_setting.vue';
@@ -307,53 +307,16 @@ export default {
     },
   },
   data() {
-    const defaults = {
-      visibilityLevel: VISIBILITY_LEVEL_PUBLIC_INTEGER,
-      issuesAccessLevel: featureAccessLevel.EVERYONE,
-      repositoryAccessLevel: featureAccessLevel.EVERYONE,
-      forkingAccessLevel: featureAccessLevel.EVERYONE,
-      mergeRequestsAccessLevel: featureAccessLevel.EVERYONE,
-      packageRegistryAccessLevel: featureAccessLevel.EVERYONE,
-      modelExperimentsAccessLevel: featureAccessLevel.EVERYONE,
-      modelRegistryAccessLevel: featureAccessLevel.EVERYONE,
-      buildsAccessLevel: featureAccessLevel.EVERYONE,
-      wikiAccessLevel: featureAccessLevel.EVERYONE,
-      snippetsAccessLevel: featureAccessLevel.EVERYONE,
-      pagesAccessLevel: featureAccessLevel.EVERYONE,
-      analyticsAccessLevel: featureAccessLevel.EVERYONE,
-      requirementsAccessLevel: featureAccessLevel.EVERYONE,
-      securityAndComplianceAccessLevel: featureAccessLevel.PROJECT_MEMBERS,
-      environmentsAccessLevel: featureAccessLevel.EVERYONE,
-      featureFlagsAccessLevel: featureAccessLevel.PROJECT_MEMBERS,
-      infrastructureAccessLevel: featureAccessLevel.PROJECT_MEMBERS,
-      releasesAccessLevel: featureAccessLevel.EVERYONE,
-      monitorAccessLevel: featureAccessLevel.EVERYONE,
-      containerRegistryAccessLevel: featureAccessLevel.EVERYONE,
-      warnAboutPotentiallyUnwantedCharacters: true,
-      lfsEnabled: true,
-      requestAccessEnabled: true,
-      enforceAuthChecksOnUploads: true,
-      emailsEnabled: true,
-      showDiffPreviewInEmail: true,
-      cveIdRequestEnabled: true,
-      duoFeaturesEnabled: false,
-      sppRepositoryPipelineAccess: false,
-      featureAccessLevelEveryone,
-      featureAccessLevelMembers,
-      featureAccessLevel,
-      featureAccessLevelDescriptions,
-    };
-
-    return { ...defaults, ...this.currentSettings };
+    const settings = { ...defaultSettings, ...this.currentSettings };
+    return { initialSettings: settings, ...settings };
   },
-
   computed: {
+    disableProjectFeatureSelect() {
+      return this.visibilityLevel === VISIBILITY_LEVEL_PRIVATE_INTEGER;
+    },
+
     featureAccessLevelOptions() {
-      const options = [featureAccessLevelMembers];
-      if (this.visibilityLevel !== VISIBILITY_LEVEL_PRIVATE_INTEGER) {
-        options.push(featureAccessLevelEveryone);
-      }
-      return options;
+      return [featureAccessLevelMembers, featureAccessLevelEveryone];
     },
 
     repoFeatureAccessLevelOptions() {
@@ -451,6 +414,12 @@ export default {
         this.cascadingSettingsData &&
         Object.keys(this.cascadingSettingsData).length
       );
+    },
+    initialMergeRequestsAccessLevel() {
+      return this.repositoryAccessLevel || this.initialSettings.mergeRequestsAccessLevel;
+    },
+    initialBuildsAccessLevel() {
+      return this.repositoryAccessLevel || this.initialSettings.buildsAccessLevel;
     },
   },
   watch: {
@@ -719,8 +688,10 @@ export default {
       >
         <project-feature-setting
           v-model="issuesAccessLevel"
+          :initial-value="initialSettings.issuesAccessLevel"
           :label="$options.i18n.issuesLabel"
           :options="featureAccessLevelOptions"
+          :disabled-select-input="disableProjectFeatureSelect"
           name="project[project_feature_attributes][issues_access_level]"
         />
         <project-setting-row
@@ -747,8 +718,10 @@ export default {
       >
         <project-feature-setting
           v-model="repositoryAccessLevel"
+          :initial-value="initialSettings.repositoryAccessLevel"
           :label="$options.i18n.repositoryLabel"
           :options="featureAccessLevelOptions"
+          :disabled-select-input="disableProjectFeatureSelect"
           name="project[project_feature_attributes][repository_access_level]"
         />
       </project-setting-row>
@@ -760,9 +733,11 @@ export default {
         >
           <project-feature-setting
             v-model="mergeRequestsAccessLevel"
+            :initial-value="initialMergeRequestsAccessLevel"
             :label="$options.i18n.mergeRequestsLabel"
             :options="repoFeatureAccessLevelOptions"
             :disabled-input="!repositoryEnabled"
+            :disabled-select-input="disableProjectFeatureSelect"
             name="project[project_feature_attributes][merge_requests_access_level]"
           />
         </project-setting-row>
@@ -773,9 +748,11 @@ export default {
         >
           <project-feature-setting
             v-model="forkingAccessLevel"
+            :initial-value="initialSettings.forkingAccessLevel"
             :label="$options.i18n.forksLabel"
             :options="featureAccessLevelOptions"
             :disabled-input="!repositoryEnabled"
+            :disabled-select-input="disableProjectFeatureSelect"
             name="project[project_feature_attributes][forking_access_level]"
           />
         </project-setting-row>
@@ -825,9 +802,11 @@ export default {
         >
           <project-feature-setting
             v-model="buildsAccessLevel"
+            :initial-value="initialBuildsAccessLevel"
             :label="$options.i18n.ciCdLabel"
             :options="repoFeatureAccessLevelOptions"
             :disabled-input="!repositoryEnabled"
+            :disabled-select-input="disableProjectFeatureSelect"
             name="project[project_feature_attributes][builds_access_level]"
           />
         </project-setting-row>
@@ -856,7 +835,9 @@ export default {
         </div>
         <project-feature-setting
           v-model="containerRegistryAccessLevel"
+          :initial-value="initialSettings.containerRegistryAccessLevel"
           :options="featureAccessLevelOptions"
+          :disabled-select-input="disableProjectFeatureSelect"
           :label="$options.i18n.containerRegistryLabel"
           name="project[project_feature_attributes][container_registry_access_level]"
         />
@@ -868,8 +849,10 @@ export default {
       >
         <project-feature-setting
           v-model="analyticsAccessLevel"
+          :initial-value="initialSettings.analyticsAccessLevel"
           :label="$options.i18n.analyticsLabel"
           :options="featureAccessLevelOptions"
+          :disabled-select-input="disableProjectFeatureSelect"
           name="project[project_feature_attributes][analytics_access_level]"
         />
       </project-setting-row>
@@ -881,8 +864,10 @@ export default {
       >
         <project-feature-setting
           v-model="requirementsAccessLevel"
+          :initial-value="initialSettings.requirementsAccessLevel"
           :label="$options.i18n.requirementsLabel"
           :options="featureAccessLevelOptions"
+          :disabled-select-input="disableProjectFeatureSelect"
           name="project[project_feature_attributes][requirements_access_level]"
         />
       </project-setting-row>
@@ -892,8 +877,10 @@ export default {
       >
         <project-feature-setting
           v-model="securityAndComplianceAccessLevel"
+          :initial-value="initialSettings.securityAndComplianceAccessLevel"
           :label="$options.i18n.securityAndComplianceLabel"
           :options="featureAccessLevelOptions"
+          :disabled-select-input="disableProjectFeatureSelect"
           name="project[project_feature_attributes][security_and_compliance_access_level]"
         />
       </project-setting-row>
@@ -904,8 +891,10 @@ export default {
       >
         <project-feature-setting
           v-model="wikiAccessLevel"
+          :initial-value="initialSettings.wikiAccessLevel"
           :label="$options.i18n.wikiLabel"
           :options="featureAccessLevelOptions"
+          :disabled-select-input="disableProjectFeatureSelect"
           name="project[project_feature_attributes][wiki_access_level]"
         />
       </project-setting-row>
@@ -916,8 +905,10 @@ export default {
       >
         <project-feature-setting
           v-model="snippetsAccessLevel"
+          :initial-value="initialSettings.snippetsAccessLevel"
           :label="$options.i18n.snippetsLabel"
           :options="featureAccessLevelOptions"
+          :disabled-select-input="disableProjectFeatureSelect"
           name="project[project_feature_attributes][snippets_access_level]"
         />
       </project-setting-row>
@@ -969,8 +960,10 @@ export default {
       >
         <project-feature-setting
           v-model="modelExperimentsAccessLevel"
+          :initial-value="initialSettings.modelExperimentsAccessLevel"
           :label="$options.i18n.modelExperimentsLabel"
           :options="featureAccessLevelOptions"
+          :disabled-select-input="disableProjectFeatureSelect"
           name="project[project_feature_attributes][model_experiments_access_level]"
         />
       </project-setting-row>
@@ -982,8 +975,10 @@ export default {
       >
         <project-feature-setting
           v-model="modelRegistryAccessLevel"
+          :initial-value="initialSettings.modelRegistryAccessLevel"
           :label="$options.i18n.modelRegistryLabel"
           :options="featureAccessLevelOptions"
+          :disabled-select-input="disableProjectFeatureSelect"
           name="project[project_feature_attributes][model_registry_access_level]"
         />
       </project-setting-row>
@@ -1000,6 +995,7 @@ export default {
       >
         <project-feature-setting
           v-model="pagesAccessLevel"
+          :initial-value="initialSettings.pagesAccessLevel"
           :label="$options.i18n.pagesLabel"
           :options="pagesFeatureAccessLevelOptions"
           name="project[project_feature_attributes][pages_access_level]"
@@ -1014,8 +1010,10 @@ export default {
       >
         <project-feature-setting
           v-model="monitorAccessLevel"
+          :initial-value="initialSettings.monitorAccessLevel"
           :label="$options.i18n.monitorLabel"
           :options="featureAccessLevelOptions"
+          :disabled-select-input="disableProjectFeatureSelect"
           name="project[project_feature_attributes][monitor_access_level]"
         />
       </project-setting-row>
@@ -1027,8 +1025,10 @@ export default {
       >
         <project-feature-setting
           v-model="environmentsAccessLevel"
+          :initial-value="initialSettings.environmentsAccessLevel"
           :label="$options.i18n.environmentsLabel"
           :options="featureAccessLevelOptions"
+          :disabled-select-input="disableProjectFeatureSelect"
           name="project[project_feature_attributes][environments_access_level]"
         />
       </project-setting-row>
@@ -1040,8 +1040,10 @@ export default {
       >
         <project-feature-setting
           v-model="featureFlagsAccessLevel"
+          :initial-value="initialSettings.featureFlagsAccessLevel"
           :label="$options.i18n.featureFlagsLabel"
           :options="featureAccessLevelOptions"
+          :disabled-select-input="disableProjectFeatureSelect"
           name="project[project_feature_attributes][feature_flags_access_level]"
         />
       </project-setting-row>
@@ -1053,8 +1055,10 @@ export default {
       >
         <project-feature-setting
           v-model="infrastructureAccessLevel"
+          :initial-value="initialSettings.infrastructureAccessLevel"
           :label="$options.i18n.infrastructureLabel"
           :options="featureAccessLevelOptions"
+          :disabled-select-input="disableProjectFeatureSelect"
           name="project[project_feature_attributes][infrastructure_access_level]"
         />
       </project-setting-row>
@@ -1066,8 +1070,10 @@ export default {
       >
         <project-feature-setting
           v-model="releasesAccessLevel"
+          :initial-value="initialSettings.releasesAccessLevel"
           :label="$options.i18n.releasesLabel"
           :options="featureAccessLevelOptions"
+          :disabled-select-input="disableProjectFeatureSelect"
           name="project[project_feature_attributes][releases_access_level]"
         />
       </project-setting-row>

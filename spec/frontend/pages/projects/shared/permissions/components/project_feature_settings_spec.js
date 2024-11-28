@@ -15,6 +15,7 @@ describe('Project Feature Settings', () => {
     name: 'Test',
     options: defaultOptions,
     value: 1,
+    initialValue: 1,
     disabledInput: false,
     showToggle: true,
   };
@@ -22,6 +23,7 @@ describe('Project Feature Settings', () => {
 
   const findHiddenInput = () => wrapper.find(`input[name=${defaultProps.name}]`);
   const findToggle = () => wrapper.findComponent(GlToggle);
+  const findSelect = () => wrapper.find('select');
 
   const mountComponent = (customProps = {}) =>
     shallowMount(ProjectFeatureSetting, {
@@ -76,6 +78,12 @@ describe('Project Feature Settings', () => {
       expect(findToggle().props('disabled')).toBe(true);
     });
 
+    it('should disable the access level dropdown if disabledSelectInput is set', () => {
+      wrapper = mountComponent({ disabledSelectInput: true });
+
+      expect(findSelect().attributes('disabled')).toBe('disabled');
+    });
+
     it('should emit a change event when the feature toggle changes', () => {
       wrapper = mountComponent({ propsData: defaultProps });
 
@@ -83,27 +91,37 @@ describe('Project Feature Settings', () => {
 
       findToggle().vm.$emit('change', false);
 
-      expect(wrapper.emitted('change')).toHaveLength(1);
-      expect(wrapper.emitted('change')[0]).toEqual([0]);
+      expect(wrapper.emitted('change')).toStrictEqual([[0]]);
+    });
+
+    describe('when value is 0 and toggle is disabled', () => {
+      it('emits the initialValue prop when enabled', () => {
+        wrapper = mountComponent({ propsData: { ...defaultProps, value: 0 } });
+
+        findToggle().vm.$emit('change', true);
+
+        expect(wrapper.emitted('change')).toStrictEqual([[defaultProps.initialValue]]);
+      });
     });
   });
 
   describe('Project repo select', () => {
     it.each`
-      disabledInput | value | options                     | isDisabled
-      ${true}       | ${0}  | ${[[1, 1]]}                 | ${true}
-      ${true}       | ${1}  | ${[[1, 1], [2, 2], [3, 3]]} | ${true}
-      ${false}      | ${0}  | ${[[1, 1], [2, 2], [3, 3]]} | ${true}
-      ${false}      | ${1}  | ${[[1, 1]]}                 | ${true}
-      ${false}      | ${1}  | ${[[1, 1], [2, 2], [3, 3]]} | ${false}
+      disabledSelectInput | disabledInput | value | options                     | isDisabled
+      ${true}             | ${false}      | ${1}  | ${[[1, 1], [2, 2], [3, 3]]} | ${true}
+      ${false}            | ${true}       | ${0}  | ${[[1, 1]]}                 | ${true}
+      ${false}            | ${true}       | ${1}  | ${[[1, 1], [2, 2], [3, 3]]} | ${true}
+      ${false}            | ${false}      | ${0}  | ${[[1, 1], [2, 2], [3, 3]]} | ${true}
+      ${false}            | ${false}      | ${1}  | ${[[1, 1]]}                 | ${true}
+      ${false}            | ${false}      | ${1}  | ${[[1, 1], [2, 2], [3, 3]]} | ${false}
     `(
-      'should set disabled to $isDisabled when disabledInput is $disabledInput, the value is $value and options are $options',
-      ({ disabledInput, value, options, isDisabled }) => {
-        wrapper = mountComponent({ disabledInput, value, options });
+      'should set disabled to $isDisabled when disabledSelectInput is $disabledSelectInput, disabledInput is $disabledInput, the value is $value and options are $options',
+      ({ disabledSelectInput, disabledInput, value, options, isDisabled }) => {
+        wrapper = mountComponent({ disabledSelectInput, disabledInput, value, options });
 
         const expected = isDisabled ? 'disabled' : undefined;
 
-        expect(wrapper.find('select').attributes('disabled')).toBe(expected);
+        expect(findSelect().attributes('disabled')).toBe(expected);
       },
     );
 
@@ -114,18 +132,17 @@ describe('Project Feature Settings', () => {
 
       await wrapper.findAll('option').at(1).setSelected();
 
-      expect(wrapper.emitted('change')).toHaveLength(1);
-      expect(wrapper.emitted('change')[0]).toEqual([2]);
+      expect(wrapper.emitted('change')).toStrictEqual([[2]]);
     });
 
     it('value of select matches prop `value` if options are modified', async () => {
       wrapper = mountComponent();
 
       await wrapper.setProps({ value: 0, options: [[0, 0]] });
-      expect(wrapper.find('select').element.selectedIndex).toBe(0);
+      expect(findSelect().element.selectedIndex).toBe(0);
 
       await wrapper.setProps({ value: 2, options: defaultOptions });
-      expect(wrapper.find('select').element.selectedIndex).toBe(1);
+      expect(findSelect().element.selectedIndex).toBe(1);
     });
   });
 });

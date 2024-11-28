@@ -41,6 +41,43 @@ export const featureAccessLevelEveryone = [
   featureAccessLevelDescriptions[featureAccessLevel.EVERYONE],
 ];
 
+export const defaultSettings = {
+  visibilityLevel: VISIBILITY_LEVEL_PUBLIC_INTEGER,
+  issuesAccessLevel: featureAccessLevel.EVERYONE,
+  repositoryAccessLevel: featureAccessLevel.EVERYONE,
+  forkingAccessLevel: featureAccessLevel.EVERYONE,
+  mergeRequestsAccessLevel: featureAccessLevel.EVERYONE,
+  packageRegistryAccessLevel: featureAccessLevel.EVERYONE,
+  modelExperimentsAccessLevel: featureAccessLevel.EVERYONE,
+  modelRegistryAccessLevel: featureAccessLevel.EVERYONE,
+  buildsAccessLevel: featureAccessLevel.EVERYONE,
+  wikiAccessLevel: featureAccessLevel.EVERYONE,
+  snippetsAccessLevel: featureAccessLevel.EVERYONE,
+  pagesAccessLevel: featureAccessLevel.EVERYONE,
+  analyticsAccessLevel: featureAccessLevel.EVERYONE,
+  requirementsAccessLevel: featureAccessLevel.EVERYONE,
+  securityAndComplianceAccessLevel: featureAccessLevel.PROJECT_MEMBERS,
+  environmentsAccessLevel: featureAccessLevel.EVERYONE,
+  featureFlagsAccessLevel: featureAccessLevel.PROJECT_MEMBERS,
+  infrastructureAccessLevel: featureAccessLevel.PROJECT_MEMBERS,
+  releasesAccessLevel: featureAccessLevel.EVERYONE,
+  monitorAccessLevel: featureAccessLevel.EVERYONE,
+  containerRegistryAccessLevel: featureAccessLevel.EVERYONE,
+  warnAboutPotentiallyUnwantedCharacters: true,
+  lfsEnabled: true,
+  requestAccessEnabled: true,
+  enforceAuthChecksOnUploads: true,
+  emailsEnabled: true,
+  showDiffPreviewInEmail: true,
+  cveIdRequestEnabled: true,
+  duoFeaturesEnabled: false,
+  sppRepositoryPipelineAccess: false,
+  featureAccessLevelEveryone,
+  featureAccessLevelMembers,
+  featureAccessLevel,
+  featureAccessLevelDescriptions,
+};
+
 export const CVE_ID_REQUEST_BUTTON_I18N = {
   cve_request_toggle_label: s__('CVE|Enable CVE ID requests in the issue sidebar'),
 };

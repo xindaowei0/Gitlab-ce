@@ -28,6 +28,15 @@ const defaultProps = {
     pagesAccessLevel: 10,
     analyticsAccessLevel: 20,
     containerRegistryAccessLevel: 20,
+    requirementsAccessLevel: 20,
+    securityAndComplianceAccessLevel: 20,
+    modelExperimentsAccessLevel: 20,
+    modelRegistryAccessLevel: 20,
+    monitorAccessLevel: 20,
+    environmentsAccessLevel: 20,
+    featureFlagsAccessLevel: 20,
+    infrastructureAccessLevel: 20,
+    releasesAccessLevel: 20,
     lfsEnabled: true,
     emailsEnabled: true,
     packagesEnabled: true,
@@ -154,6 +163,8 @@ describe('Settings Panel', () => {
   const findDuoCascadingLockIcon = () => wrapper.findByTestId('duo-cascading-lock-icon');
   const findPipelineExecutionPolicySettings = () =>
     wrapper.findByTestId('pipeline-execution-policy-settings');
+  const findProjectFeatureAttributeInput = (attributeName) =>
+    wrapper.find(`[name="project[project_feature_attributes][${attributeName}]"]`);
 
   describe('Project Visibility', () => {
     it('should set the project visibility help path', () => {
@@ -293,6 +304,27 @@ describe('Settings Panel', () => {
       expect(findRepositoryFeatureProjectRow().props('helpText')).toBe(
         'View and edit files in this project. When set to **Everyone With Access** non-project members have only read access.',
       );
+    });
+
+    describe('when repositoryAccessLevel changed', () => {
+      beforeEach(() => {
+        wrapper = mountComponent({
+          currentSettings: {
+            repositoryAccessLevel: featureAccessLevel.EVERYONE,
+            mergeRequestAccessLevel: featureAccessLevel.EVERYONE,
+            buildsAccessLevel: featureAccessLevel.EVERYONE,
+          },
+        });
+      });
+
+      it('minimize initialValue of repository features settings', async () => {
+        const newAccessLevel = featureAccessLevel.PROJECT_MEMBERS;
+
+        await findRepositoryFeatureSetting().vm.$emit('change', newAccessLevel);
+
+        expect(findMergeRequestsAccessLevelInput().props('initialValue')).toBe(newAccessLevel);
+        expect(findBuildsAccessLevelInput().props('initialValue')).toBe(newAccessLevel);
+      });
     });
   });
 
@@ -962,6 +994,53 @@ describe('Settings Panel', () => {
       expect(
         findPipelineExecutionPolicySettings().find('input[type="hidden"]').attributes('value'),
       ).not.toEqual(originalHiddenInputValue);
+    });
+  });
+
+  describe.each`
+    attributeName                             | initialValue
+    ${'issues_access_level'}                  | ${defaultProps.currentSettings.issuesAccessLevel}
+    ${'repository_access_level'}              | ${defaultProps.currentSettings.repositoryAccessLevel}
+    ${'merge_requests_access_level'}          | ${defaultProps.currentSettings.mergeRequestsAccessLevel}
+    ${'forking_access_level'}                 | ${defaultProps.currentSettings.forkingAccessLevel}
+    ${'builds_access_level'}                  | ${defaultProps.currentSettings.buildsAccessLevel}
+    ${'container_registry_access_level'}      | ${defaultProps.currentSettings.containerRegistryAccessLevel}
+    ${'analytics_access_level'}               | ${defaultProps.currentSettings.analyticsAccessLevel}
+    ${'requirements_access_level'}            | ${defaultProps.currentSettings.requirementsAccessLevel}
+    ${'security_and_compliance_access_level'} | ${defaultProps.currentSettings.securityAndComplianceAccessLevel}
+    ${'wiki_access_level'}                    | ${defaultProps.currentSettings.wikiAccessLevel}
+    ${'snippets_access_level'}                | ${defaultProps.currentSettings.snippetsAccessLevel}
+    ${'model_experiments_access_level'}       | ${defaultProps.currentSettings.modelExperimentsAccessLevel}
+    ${'model_registry_access_level'}          | ${defaultProps.currentSettings.modelRegistryAccessLevel}
+    ${'monitor_access_level'}                 | ${defaultProps.currentSettings.monitorAccessLevel}
+    ${'environments_access_level'}            | ${defaultProps.currentSettings.environmentsAccessLevel}
+    ${'feature_flags_access_level'}           | ${defaultProps.currentSettings.featureFlagsAccessLevel}
+    ${'infrastructure_access_level'}          | ${defaultProps.currentSettings.infrastructureAccessLevel}
+    ${'releases_access_level'}                | ${defaultProps.currentSettings.releasesAccessLevel}
+  `('ProjectFeatureSettings', ({ attributeName, initialValue }) => {
+    it(`renders setting component for ${attributeName} with initial value and enabled`, () => {
+      wrapper = mountComponent({ registryAvailable: true, requirementsAvailable: true });
+
+      const projectFeatureAttributeInput = findProjectFeatureAttributeInput(attributeName);
+
+      expect(projectFeatureAttributeInput.props('initialValue')).toBe(initialValue);
+      expect(projectFeatureAttributeInput.props('disabledSelectInput')).toBe(false);
+    });
+
+    describe('when project visibility level is private', () => {
+      beforeEach(() => {
+        wrapper = mountComponent({
+          registryAvailable: true,
+          requirementsAvailable: true,
+          currentSettings: { visibilityLevel: VISIBILITY_LEVEL_PRIVATE_INTEGER },
+        });
+      });
+
+      it('disable setting component dropdown', () => {
+        const projectFeatureAttributeInput = findProjectFeatureAttributeInput(attributeName);
+
+        expect(projectFeatureAttributeInput.props('disabledSelectInput')).toBe(true);
+      });
     });
   });
 });
