@@ -16,6 +16,10 @@ module Gitlab
         event_name, category: nil, send_snowplow_event: true,
         additional_properties: {}, **kwargs)
 
+        if Gitlab.dev_or_test_env? && !Gitlab::Tracking::EventDefinition.internal_event_exists?(event_name)
+          raise "Event is undefined: #{event_name}"
+        end
+
         Gitlab::Tracking::EventValidator.new(event_name, additional_properties, kwargs).validate!
 
         extra = custom_additional_properties(additional_properties)
