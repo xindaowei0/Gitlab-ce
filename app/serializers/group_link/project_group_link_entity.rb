@@ -28,3 +28,5 @@ module GroupLink
     end
   end
 end
+
+GroupLink::ProjectGroupLinkEntity.prepend_mod
