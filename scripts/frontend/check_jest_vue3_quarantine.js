@@ -72,15 +72,21 @@ function reportSpecsShouldBeUnquarantined(files) {
 }
 
 async function changedFiles() {
-  const { RSPEC_CHANGED_FILES_PATH, RSPEC_MATCHING_JS_FILES_PATH } = process.env;
+  console.log(`Detecting changed files to run only quarantined specs...`);
+  try {
+    const { RSPEC_CHANGED_FILES_PATH, RSPEC_MATCHING_JS_FILES_PATH } = process.env;
 
-  const files = await Promise.all(
-    [RSPEC_CHANGED_FILES_PATH, RSPEC_MATCHING_JS_FILES_PATH].map((path) =>
-      readFile(path, 'UTF-8').then((content) => content.split(/\s+/).filter(Boolean)),
-    ),
-  );
+    const files = await Promise.all(
+      [RSPEC_CHANGED_FILES_PATH, RSPEC_MATCHING_JS_FILES_PATH].map((path) =>
+        readFile(path, 'UTF-8').then((content) => content.split(/\s+/).filter(Boolean)),
+      ),
+    );
 
-  return files.flat();
+    return files.flat();
+  } catch {
+    console.warn('Could not detect changed files! Will run all quarantined specs.');
+    return getLocalQuarantinedFiles();
+  }
 }
 
 function intersection(a, b) {
@@ -114,7 +120,7 @@ async function main() {
   const jestStdout = (await open('jest_stdout', 'w')).createWriteStream();
   const jestStderr = (await open('jest_stderr', 'w')).createWriteStream();
 
-  console.log('Running quarantined specs...');
+  console.log(`Running specs in ${filesThatChanged.length} quarantined files...`);
 
   // Note: we don't care what Jest's exit code is.
   //
@@ -146,6 +152,7 @@ async function main() {
       stdio: ['inherit', jestStdout, jestStderr],
       env: {
         ...process.env,
+        CI: 'true',
         VUE_VERSION: '3',
       },
     },
