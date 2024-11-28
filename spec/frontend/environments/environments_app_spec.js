@@ -1,6 +1,6 @@
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
-import { GlPagination, GlSkeletonLoader } from '@gitlab/ui';
+import { GlPagination, GlSkeletonLoader, GlTabs, GlLoadingIcon } from '@gitlab/ui';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
@@ -111,18 +111,49 @@ describe('~/environments/components/environments_app.vue', () => {
     );
   });
 
-  it('should show loading state while loading data', () => {
-    createWrapperWithMocked({});
+  describe('loading state', () => {
+    it('should show loading state while loading data', () => {
+      createWrapperWithMocked({});
 
-    const loader = wrapper.findComponent(GlSkeletonLoader);
-    expect(loader.exists()).toBe(true);
-  });
+      const loader = wrapper.findComponent(GlSkeletonLoader);
+      expect(loader.exists()).toBe(true);
+    });
 
-  it('should hide loading state once received data', async () => {
-    await createWrapperWithMocked({ environmentsApp: resolvedEnvironmentsApp });
+    it('should show tabs while loading data', () => {
+      createWrapperWithMocked({});
 
-    const loader = wrapper.findComponent(GlSkeletonLoader);
-    expect(loader.exists()).toBe(false);
+      const findTabs = wrapper.findComponent(GlTabs);
+      expect(findTabs.exists()).toBe(true);
+    });
+
+    it('should hide loading state once received data', async () => {
+      await createWrapperWithMocked({ environmentsApp: resolvedEnvironmentsApp });
+
+      const loader = wrapper.findComponent(GlSkeletonLoader);
+      expect(loader.exists()).toBe(false);
+    });
+
+    it('should show tabs title as loading when performing search', async () => {
+      await createWrapperWithMocked({
+        environmentsApp: resolvedEnvironmentsApp,
+      });
+
+      const searchBox = wrapper.findByRole('searchbox', {
+        name: 'Search by environment name',
+      });
+      searchBox.setValue('hello');
+      await nextTick();
+
+      const [active, stopped] = wrapper.findAllByRole('tab').wrappers;
+
+      expect(active.findComponent(GlLoadingIcon).exists()).toBe(true);
+      expect(stopped.findComponent(GlLoadingIcon).exists()).toBe(true);
+
+      await waitForPromises();
+
+      expect(active.findComponent(GlLoadingIcon).exists()).toBe(false);
+      expect(stopped.findComponent(GlLoadingIcon).exists()).toBe(false);
+    });
   });
 
   it('should show all the folders that are fetched', async () => {
@@ -239,7 +270,7 @@ describe('~/environments/components/environments_app.vue', () => {
   });
 
   describe('tabs', () => {
-    it('should show tabs for active and stopped environmets', async () => {
+    it('should show tabs for active and stopped environments', async () => {
       await createWrapperWithMocked({
         environmentsApp: resolvedEnvironmentsApp,
         folder: resolvedFolder,
