@@ -56,11 +56,18 @@ module RuboCop
         def factory?(table_name)
           end_with = "/#{table_name}.rb"
 
-          self.class.factories.any? { |path| path.end_with?(end_with) }
+          self.class.factories.any? { |path| path.end_with?(end_with) } ||
+            self.class.normalized_namespaced_factories.any?(table_name)
         end
 
         def self.factories
           @factories ||= Dir.glob("{,ee/,jh/}spec/factories/**/*.rb")
+        end
+
+        def self.normalized_namespaced_factories
+          @normalized_namespaced_factories ||= factories.map do |factory|
+            factory.gsub(%r{^(ee/|jh/|)spec/factories/}, '').gsub(%r{\.rb$}, '').tr('/', '_')
+          end
         end
       end
     end
