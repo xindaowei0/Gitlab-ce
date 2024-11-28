@@ -15,6 +15,11 @@ export default {
     GlTooltip: GlTooltipDirective,
   },
   props: {
+    autosaveKey: {
+      type: String,
+      required: false,
+      default: '',
+    },
     draft: {
       type: Object,
       required: true,
@@ -83,6 +88,7 @@ export default {
 </script>
 <template>
   <noteable-note
+    :autosave-key="autosaveKey"
     :note="draft"
     :line="line"
     :discussion-root="true"

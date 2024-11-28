@@ -50,6 +50,11 @@ export default {
     },
   },
   props: {
+    autosaveKey: {
+      type: String,
+      required: false,
+      default: '',
+    },
     note: {
       type: Object,
       required: true,
@@ -522,6 +527,7 @@ export default {
         <slot name="note-body">
           <note-body
             ref="noteBody"
+            :autosave-key="autosaveKey"
             :note="note"
             :can-edit="canEdit"
             :line="line"

@@ -25,6 +25,11 @@ export default {
     SafeHtml,
   },
   props: {
+    autosaveKey: {
+      type: String,
+      required: false,
+      default: '',
+    },
     note: {
       type: Object,
       required: true,
@@ -182,6 +187,7 @@ export default {
     <note-form
       v-if="isEditing"
       ref="noteForm"
+      :autosave-key="autosaveKey"
       :note-body="noteBody"
       :note-id="note.id"
       :line="line"

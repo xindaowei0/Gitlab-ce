@@ -12,6 +12,11 @@ export default {
   },
   mixins: [imageDiff],
   props: {
+    autosaveKey: {
+      type: String,
+      required: false,
+      default: '',
+    },
     fileHash: {
       type: String,
       required: true,
@@ -53,7 +58,7 @@ export default {
           class="js-diff-notes-index -gl-translate-x-1/2"
           size="sm"
         />
-        <draft-note :draft="draft" />
+        <draft-note :draft="draft" :autosave-key="autosaveKey" />
       </div>
     </div>
   </div>

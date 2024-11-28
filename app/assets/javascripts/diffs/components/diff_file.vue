@@ -567,6 +567,7 @@ export default {
                 :discussions="fileDiscussions"
               />
               <diff-file-drafts
+                :autosave-key="autosaveKey"
                 :file-hash="file.file_hash"
                 :show-pin="false"
                 :position-type="$options.FILE_DIFF_POSITION_TYPE"
