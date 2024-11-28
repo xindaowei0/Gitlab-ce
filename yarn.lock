@@ -1433,10 +1433,9 @@
   resolved "https://registry.yarnpkg.com/@gitlab/svgs/-/svgs-3.121.0.tgz#57cacc895929aef4320632396373797a64b230ff"
   integrity sha512-ZekVjdMZrjrNEjdrOHsJYCu7A+ea3AkuNUxWIZ3FaNgJj4Oh21RlTP7bQKnRSXVhBbV1jg1PgzQ1ANEoCW8t4g==
 
-"@gitlab/ui@103.5.0":
-  version "103.5.0"
-  resolved "https://registry.yarnpkg.com/@gitlab/ui/-/ui-103.5.0.tgz#8d954104213417c5fcc07e224bffc99f3dcc19f8"
-  integrity sha512-cHohuHX4Kp8yEfbOitN8rxMzgKrljscwrogco2yNhhyPEUayNGWE2TQoN5cabcCeXRoWIGViso7YWca92GLqCg==
+"@gitlab/ui@https://gitlab.com/gitlab-org/gitlab-ui/-/jobs/8494696470/artifacts/raw/gitlab-ui.button-remove-info-variant.tgz":
+  version "103.7.1"
+  resolved "https://gitlab.com/gitlab-org/gitlab-ui/-/jobs/8494696470/artifacts/raw/gitlab-ui.button-remove-info-variant.tgz#08a5e84dd8225d6214a47deac45d16234069514d"
   dependencies:
     "@floating-ui/dom" "1.4.3"
     echarts "^5.3.2"
