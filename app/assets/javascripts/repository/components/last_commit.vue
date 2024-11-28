@@ -115,30 +115,33 @@ export default {
   <gl-loading-icon v-if="isLoading" size="md" color="dark" class="m-auto gl-min-h-8 gl-py-6" />
 
   <commit-info v-else-if="commit" :commit="commit">
-    <div class="commit-actions gl-flex gl-items-start">
+    <div class="commit-actions gl-flex gl-items-center gl-gap-3">
       <signature-badge v-if="commit.signature" :signature="commit.signature" />
       <div v-if="commit.pipeline" class="gl-ml-5 gl-flex gl-h-7 gl-items-center">
         <ci-icon
           :status="commit.pipeline.detailedStatus"
           :aria-label="statusTitle"
-          class="js-commit-pipeline"
+          class="js-commit-pipeline gl-mr-2"
         />
       </div>
-      <gl-button-group class="js-commit-sha-group gl-ml-4 gl-flex gl-items-center">
-        <gl-button label class="gl-font-monospace" data-testid="last-commit-id-label">{{
-          showCommitId
-        }}</gl-button>
+      <gl-button-group class="js-commit-sha-group gl-flex gl-items-center">
+        <gl-button
+          label
+          class="gl-font-monospace dark:!gl-bg-strong"
+          data-testid="last-commit-id-label"
+          >{{ showCommitId }}</gl-button
+        >
         <clipboard-button
           :text="commit.sha"
           :title="__('Copy commit SHA')"
-          class="input-group-text"
+          class="input-group-text dark:!gl-border-l-section"
         />
       </gl-button-group>
       <gl-button
-        category="tertiary"
+        category="secondary"
         data-testid="last-commit-history"
         :href="historyUrl"
-        class="gl-ml-4"
+        class="!gl-ml-0"
       >
         {{ __('History') }}
       </gl-button>
