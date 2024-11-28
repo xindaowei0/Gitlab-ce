@@ -1,0 +1,15 @@
+---
+description: Wiki page was deleted
+internal_events: true
+action: destroyed_wiki_page
+identifiers:
+- project
+- namespace
+- user
+product_group: knowledge
+milestone: '17.7'
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/174095
+tiers:
+- free
+- premium
+- ultimate
