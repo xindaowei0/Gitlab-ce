@@ -18,7 +18,7 @@ describe('ImportProjectsTable', () => {
   const findFilterField = () =>
     wrapper
       .findAllComponents(GlSearchBoxByClick)
-      .wrappers.find((w) => w.attributes('placeholder') === 'Filter by name');
+      .wrappers.filter((w) => w.attributes('placeholder') === 'Filter by name')[0];
 
   const providerTitle = 'THE PROVIDER';
   const providerRepo = {
@@ -31,10 +31,7 @@ describe('ImportProjectsTable', () => {
   };
 
   const findImportAllButton = () =>
-    wrapper
-      .findAllComponents(GlButton)
-      .filter((w) => w.props().variant === 'confirm')
-      .at(0);
+    wrapper.findAllComponents(GlButton).wrappers.filter((w) => w.props().variant === 'confirm')[0];
   const findImportAllModal = () => wrapper.findComponent({ ref: 'importAllModal' });
   const findIntersectionObserver = () => wrapper.findComponent(GlIntersectionObserver);
 
@@ -105,7 +102,7 @@ describe('ImportProjectsTable', () => {
     expect(
       wrapper
         .findAll('th')
-        .filter((w) => w.text() === `From ${providerTitle}`)
+        .wrappers.filter((w) => w.text() === `From ${providerTitle}`)[0]
         .exists(),
     ).toBe(true);
 
