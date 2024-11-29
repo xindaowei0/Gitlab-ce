@@ -1,7 +1,4 @@
-import {
-  normalizeDownstreamPipelines,
-  normalizeStages,
-} from '~/ci/pipeline_mini_graph/utils/data_utils';
+import { normalizeDownstreamPipelines, normalizeStages } from '~/ci/pipeline_mini_graph/utils';
 
 const graphqlDownstream = [
   {
@@ -63,7 +60,7 @@ const restStage = [
   },
 ];
 
-describe('Data utils', () => {
+describe('Utils', () => {
   describe('stages', () => {
     it('Does not normalize GraphQL stages', () => {
       expect(normalizeStages(graphqlStage)).toEqual(graphqlStage);

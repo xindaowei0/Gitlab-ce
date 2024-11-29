@@ -2456,19 +2456,19 @@ class User < ApplicationRecord
     confirmed? && !blocked? && !ghost?
   end
 
-  # This attribute hosts a Ci::JobToken::Scope object which is set when
-  # the user is authenticated successfully via CI_JOB_TOKEN.
-  def ci_job_token_scope
-    Gitlab::SafeRequestStore[ci_job_token_scope_cache_key]
-  end
+  # # This attribute hosts a Ci::JobToken::Scope object which is set when
+  # # the user is authenticated successfully via CI_JOB_TOKEN.
+  # def ci_job_token_scope
+  #   Gitlab::SafeRequestStore[ci_job_token_scope_cache_key]
+  # end
 
-  def set_ci_job_token_scope!(job)
-    Gitlab::SafeRequestStore[ci_job_token_scope_cache_key] = Ci::JobToken::Scope.new(job.project)
-  end
+  # def set_ci_job_token_scope!(job)
+  #   Gitlab::SafeRequestStore[ci_job_token_scope_cache_key] = Ci::JobToken::Scope.new(job.project)
+  # end
 
-  def from_ci_job_token?
-    ci_job_token_scope.present?
-  end
+  # def from_ci_job_token?
+  #   ci_job_token_scope.present?
+  # end
 
   def user_project
     strong_memoize(:user_project) do

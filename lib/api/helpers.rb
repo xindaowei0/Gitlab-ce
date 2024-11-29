@@ -675,12 +675,11 @@ module API
 
     # file helpers
 
-    def present_disk_file!(path, filename, content_type: nil, extra_response_headers: {})
+    def present_disk_file!(path, filename, content_type = 'application/octet-stream')
       filename ||= File.basename(path)
-      extra_response_headers.compact_blank.each { |k, v| header[k] = v }
       header['Content-Disposition'] = ActionDispatch::Http::ContentDisposition.format(disposition: 'attachment', filename: filename)
       header['Content-Transfer-Encoding'] = 'binary'
-      content_type(content_type || 'application/octet-stream')
+      content_type content_type
 
       # Support download acceleration
       case headers['X-Sendfile-Type']
@@ -698,19 +697,7 @@ module API
       present_carrierwave_file!(file, **args)
     end
 
-    # Return back the given file depending on the object storage configuration.
-    # For disabled mode, the disk file is returned.
-    # For enabled mode, the response depends on the direct download support:
-    #   * direct download supported by the uploader class: a redirect to the file signed url is returned.
-    #   * direct download not supported: a workhorse send_url response is returned.
-    #
-    # Params:
-    # @file the carrierwave file.
-    # @supports_direct_download set to false to force a workhorse send_url response. true by default.
-    # @content_disposition controls the Content-Disposition response header. nil by default. Forced to attachment for object storage disabled mode.
-    # @content_type controls the Content-Type response header. By default, it will rely on the 'application/octet-stream' value or the content type detected by carrierwave.
-    # @extra_response_headers. Set additional response headers. Not used in the direct download supported case.
-    def present_carrierwave_file!(file, supports_direct_download: true, content_disposition: nil, content_type: nil, extra_response_headers: {})
+    def present_carrierwave_file!(file, supports_direct_download: true, content_disposition: nil, content_type: nil)
       return not_found! unless file&.exists?
 
       if content_disposition
@@ -718,7 +705,8 @@ module API
       end
 
       if file.file_storage?
-        present_disk_file!(file.path, file.filename, content_type: content_type, extra_response_headers: extra_response_headers)
+        file_content_type = content_type || 'application/octet-stream'
+        present_disk_file!(file.path, file.filename, file_content_type)
       elsif supports_direct_download && file.direct_download_enabled?
         return redirect(ObjectStorage::S3.signed_head_url(file)) if request.head? && file.fog_credentials[:provider] == 'AWS'
 
@@ -730,8 +718,7 @@ module API
         file_url = ObjectStorage::CDN::FileUrl.new(file: file, ip_address: ip_address, redirect_params: redirect_params)
         redirect(file_url.url)
       else
-        response_headers = extra_response_headers.merge('Content-Type' => content_type, 'Content-Disposition' => response_disposition).compact_blank
-
+        response_headers = { 'Content-Type' => content_type, 'Content-Disposition' => response_disposition }.compact_blank
         header(*Gitlab::Workhorse.send_url(file.url, response_headers: response_headers))
         status :ok
         body '' # to avoid an error from API::APIGuard::ResponseCoercerMiddleware
@@ -1001,9 +988,13 @@ module API
     end
 
     def handle_job_token_failure!(project)
-      if current_user&.from_ci_job_token? && current_user&.ci_job_token_scope
-        source_project = current_user.ci_job_token_scope.current_project
-        error_message = format("Authentication by CI/CD job token not allowed from %{source_project_path} to %{target_project_path}.", source_project_path: source_project.path, target_project_path: project.path)
+      scope = Ci::JobToken::Scope.for_user(current_user)
+      if scope.present?
+        source_project = scope.current_project
+        error_message = format(
+          "Authentication by CI/CD job token not allowed from %{source_project_path} to %{target_project_path}.",
+          source_project_path: source_project.path,
+          target_project_path: project.path)
 
         forbidden!(error_message)
       else
@@ -1012,17 +1003,16 @@ module API
     end
 
     def job_token_policy_authorized?(project)
-      return true unless current_user&.from_ci_job_token?
+      return true unless Ci::JobToken::Scope.exists_for_user?(current_user)
       return true unless Feature.enabled?(:enforce_job_token_policies, current_user)
 
-      current_user.ci_job_token_scope.policy_allowed?(project, job_token_policy)
+      Ci::JobToken::Scope.for_user(current_user).policy_allowed?(project, job_token_policy)
     end
 
     def job_token_policy_unauthorized_message(project)
       policy = job_token_policy
       if policy.present?
-        format("Insufficient permissions to access this resource in project %{project}. " \
-          "The following token permission is required: %{permission}.", project: project.path, permission: policy)
+        format("The %{permission} permission on %{project} is not authorized for this CI/CD job token.", permission: policy, project: project.path)
       else
         'This action is not authorized for CI/CD job tokens.'
       end

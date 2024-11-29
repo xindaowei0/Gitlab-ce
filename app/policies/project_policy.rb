@@ -147,7 +147,7 @@ class ProjectPolicy < BasePolicy
 
   desc "If user is authenticated via CI job token then the target project should be in scope"
   condition(:project_allowed_for_job_token_by_scope) do
-    !@user&.from_ci_job_token? || @user.ci_job_token_scope.accessible?(project)
+    !Ci::JobToken::Scope.exists_for_user?(@user) || Ci::JobToken::Scope.for_user(@user).accessible?(project)
   end
 
   desc "Public, internal or project in the scope allowed via CI job token"
@@ -257,7 +257,8 @@ class ProjectPolicy < BasePolicy
 
   condition(:push_repository_for_job_token_allowed) do
     if ::Feature.enabled?(:allow_push_repository_for_job_token, @subject)
-      @user&.from_ci_job_token? && project.ci_push_repository_for_job_token_allowed? && @user.ci_job_token_scope.self_referential?(project)
+      Ci::JobToken::Scope.for_user(@user)&.self_referential?(project) &&
+        project.ci_push_repository_for_job_token_allowed?
     else
       false
     end
@@ -1180,14 +1181,14 @@ class ProjectPolicy < BasePolicy
   end
 
   def job_token_access_allowed_to?(feature)
-    return false unless @user&.from_ci_job_token?
+    return false unless Ci::JobToken::Scope.exists_for_user?(@user)
     return false unless project.project_feature
 
     case project.project_feature.access_level(feature)
     when ProjectFeature::DISABLED
       false
     when ProjectFeature::PRIVATE
-      @user.ci_job_token_scope.accessible?(project)
+      Ci::JobToken::Scope.for_user(@user).accessible?(project)
     else
       true
     end

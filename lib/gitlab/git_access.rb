@@ -247,14 +247,13 @@ module Gitlab
     def check_project_accessibility!
       return if can_read_project?
 
-      if user&.from_ci_job_token?
-
+      if Ci::JobToken::Scope.exists_for_user?(user)
         policy = ProjectPolicy.new(user, project)
 
         if policy.project_allowed_for_job_token?
           raise ForbiddenError, format(error_message(:auth_by_job_token_forbidden), target_project_path: project.path)
         else
-          source_project = user.ci_job_token_scope.current_project
+          source_project = Ci::JobToken::Scope.for_user(user).current_project
 
           raise ForbiddenError, format(error_message(:auth_by_job_token_project_not_in_allowlist), source_project_path: source_project.path, target_project_path: project.path)
         end

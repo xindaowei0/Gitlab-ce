@@ -667,6 +667,17 @@ module Ci
       end
     end
 
+    # TODO: add comment
+    def scoped_user
+      # If jobs are retried by human users (not composite identity) we want to
+      # ignore the persisted `scoped_user_id`, because that is propagated
+      # together with `options` to cloned jobs.
+      return unless ::Gitlab::Auth::Identity.fabricate(user).composite?
+
+      User.find_by_id(options[:scoped_user_id])
+    end
+    strong_memoize_attr :scoped_user
+
     def repo_url
       return unless token
 

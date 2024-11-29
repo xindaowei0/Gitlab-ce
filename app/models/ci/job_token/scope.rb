@@ -18,6 +18,30 @@
 module Ci
   module JobToken
     class Scope
+      class << self
+        # This hosts a Ci::JobToken::Scope object which is set when
+        # the user is authenticated successfully via CI_JOB_TOKEN.
+        def set_for_job(job)
+          return unless job.user
+
+          Gitlab::SafeRequestStore[cache_key(job.user)] = Ci::JobToken::Scope.new(job.project)
+        end
+
+        def exists_for_user?(user)
+          for_user(user).present?
+        end
+
+        def for_user(user)
+          Gitlab::SafeRequestStore[cache_key(user)]
+        end
+
+        private
+
+        def cache_key(user)
+          "users:#{user.id}:ci:job_token_scope"
+        end
+      end
+
       attr_reader :current_project
 
       def initialize(current_project)
