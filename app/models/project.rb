@@ -564,7 +564,6 @@ class Project < ApplicationRecord
       delegate :allow_fork_pipelines_to_run_in_parent_project, :allow_fork_pipelines_to_run_in_parent_project=
       delegate :separated_caches, :separated_caches=
       delegate :id_token_sub_claim_components, :id_token_sub_claim_components=
-      delegate :delete_pipelines_in_seconds, :delete_pipelines_in_seconds=
     end
   end
 
@@ -2164,13 +2163,8 @@ class Project < ApplicationRecord
     create_repository(force: true) unless repository_exists?
   end
 
-  # Overridden in EE
   def allowed_to_share_with_group?
-    share_with_group_enabled?
-  end
-
-  def share_with_group_enabled?
-    !parent.share_with_group_lock?
+    !namespace.share_with_group_lock
   end
 
   def latest_successful_pipeline_for_default_branch
@@ -3321,7 +3315,7 @@ class Project < ApplicationRecord
   end
 
   def group_group_links
-    group&.shared_with_group_links_of_ancestors_and_self || GroupGroupLink.none
+    group&.shared_with_group_links&.of_ancestors_and_self || GroupGroupLink.none
   end
 
   def security_training_available?
@@ -3340,10 +3334,6 @@ class Project < ApplicationRecord
     return true if Gitlab::CurrentSettings.max_pages_custom_domains_per_project == 0
 
     pages_domains.count < Gitlab::CurrentSettings.max_pages_custom_domains_per_project
-  end
-
-  def pages_domain_present?(domain_url)
-    pages_url == domain_url || pages_domains.exists?(domain: domain_url)
   end
 
   # overridden in EE

@@ -45,7 +45,58 @@ RSpec.shared_examples Integrations::BaseDataFields do
     it 'does not include certain attributes' do
       hash = model.to_database_hash
 
-      expect(hash.keys).not_to include('id', 'service_id', 'integration_id', 'created_at', 'updated_at')
+      expect(hash.keys).not_to include(
+        'id',
+        'service_id',
+        'integration_id',
+        'created_at',
+        'updated_at',
+        'instance_integration_id'
+      )
+    end
+  end
+
+  describe 'validations' do
+    context 'when integration is present' do
+      it 'is valid' do
+        model.integration = build(:integration)
+
+        expect(model.valid?).to eq(true)
+      end
+    end
+
+    context 'when instance integration is present' do
+      it 'is valid' do
+        model.instance_integration = build(:instance_integration)
+
+        expect(model.valid?).to eq(true)
+      end
+    end
+
+    context 'when both instance and non instance integrations are present' do
+      it 'is invalid' do
+        model.integration = build(:integration)
+        model.instance_integration = build(:instance_integration)
+
+        expect(model.valid?).to eq(false)
+        expect(model.errors.full_messages).to contain_exactly(
+          'Integration must be blank',
+          'Instance integration must be blank',
+          'one of integration or instance_integration must be present'
+        )
+      end
+    end
+
+    context 'when both instance and non instance integrations are missing' do
+      it 'is invalid' do
+        model.integration = nil
+        model.instance_integration = nil
+
+        expect(model.valid?).to eq(false)
+        expect(model.errors.full_messages).to contain_exactly(
+          'one of integration or instance_integration must be present'
+        )
+      end
     end
   end
 end

@@ -236,6 +236,7 @@ $dropdown-min-height: 40px;
 $dropdown-max-height: 312px;
 $dropdown-max-height-lg: 445px;
 $dropdown-vertical-offset: 4px;
+$dropdown-shadow-color: rgba(#000, 0.1);
 $dropdown-title-btn-color: #bfbfbf;
 $dropdown-loading-bg: rgba($white, 0.6);
 $dropdown-toggle-active-border-color: darken($border-color, 14%);
@@ -333,6 +334,7 @@ $logs-p-color: #333;
 */
 $input-height: 32px;
 $input-danger-bg: #f2dede;
+$input-group-addon-bg: $gray-10;
 $gl-field-focus-shadow: rgba(0, 0, 0, 0.075);
 $gl-field-focus-shadow-error: rgba($red-500, 0.6);
 $input-short-width: 200px;

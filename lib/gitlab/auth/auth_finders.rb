@@ -71,7 +71,8 @@ module Gitlab
       end
 
       def find_user_from_bearer_token
-        find_user_from_job_bearer_token || find_user_from_access_token
+        find_user_from_job_bearer_token ||
+          find_user_from_access_token
       end
 
       def find_user_from_job_token
@@ -220,11 +221,7 @@ module Gitlab
       private
 
       def save_current_token_in_env
-        request.env[API_TOKEN_ENV] = {
-          token_id: access_token.id,
-          token_type: access_token.class.to_s,
-          token_scopes: access_token.scopes.map(&:to_sym)
-        }
+        request.env[API_TOKEN_ENV] = { token_id: access_token.id, token_type: access_token.class.to_s }
       end
 
       def save_auth_failure_in_application_context(access_token, cause, requested_scopes)
@@ -298,11 +295,6 @@ module Gitlab
         raise UnauthorizedError unless oauth_token
 
         oauth_token.revoke_previous_refresh_token!
-
-        ::Gitlab::Auth::Identity.link_from_oauth_token(oauth_token).tap do |identity|
-          raise UnauthorizedError if identity && !identity.valid?
-        end
-
         oauth_token
       end
 
