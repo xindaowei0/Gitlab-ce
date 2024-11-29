@@ -125,27 +125,31 @@ RSpec.describe SemgrepResultProcessor, feature_category: :tooling do
 
     let(:existing_comments) do
       [
-        { "body" => "<!-- {\"fingerprint\":\"abc123\"} --> Some comment ", "author" => { "id" => 123 } },
-        { "body" => "<!-- {\"fingerprint\":\"def456\"} --> Another comment ", "author" => { "id" => 123 } },
-        { "body" => "<!-- {\"fingerprint\":\"ghi789\"} --> Yet another comment ", "author" => { "id" => 123 } }
+        { "body" => "<!-- {\"fingerprint\":\"abc123\",\"check_id\":\"RULE5\"} --> Some comment ",
+          "author" => { "id" => 123 } },
+        { "body" => "<!-- {\"fingerprint\":\"def456\",\"check_id\":\"RULE6\"} --> Another comment ",
+          "author" => { "id" => 123 } },
+        { "body" => "<!-- {\"fingerprint\":\"ghi789\",\"check_id\":\"RULE7\"} --> Yet another comment ",
+          "author" => { "id" => 123 } }
       ]
     end
 
-    let(:fingerprint_messages) do
+    let(:first_uniqe_rule_id) { described_class::UNIQUE_COMMENT_RULES_IDS.first }
+    let(:new_run_findings) do
       {
-        "abc123" => "Duplicate finding 1",
-        "def456" => "Duplicate finding 2",
-        "new123" => "New finding 1",
-        "new456" => "New finding 2"
+        "abc123" => { path: "path/to/file1.rb", line: 10, message: "Duplicate finding 1", check_id: "RULE1" },
+        "def456" => { path: "path/to/file2.rb", line: 20, message: "Duplicate finding 2", check_id: "RULE2" },
+        "new123" => { path: "path/to/file3.rb", line: 30, message: "New finding 1", check_id: "RULE3" },
+        "new456" => { path: "path/to/file4.rb", line: 40, message: "New finding 2", check_id: "RULE4" }
       }
     end
 
     it 'filters out findings with fingerprints that are already in comments from the bot' do
-      result = processor.filter_duplicate_findings(fingerprint_messages)
+      result = processor.filter_duplicate_findings(new_run_findings)
 
       expect(result).to eq({
-        "new123" => "New finding 1",
-        "new456" => "New finding 2"
+        "new123" => { path: "path/to/file3.rb", line: 30, message: "New finding 1", check_id: "RULE3" },
+        "new456" => { path: "path/to/file4.rb", line: 40, message: "New finding 2", check_id: "RULE4" }
       })
     end
 
@@ -155,9 +159,9 @@ RSpec.describe SemgrepResultProcessor, feature_category: :tooling do
         { "body" => "<!-- {\"fingerprint\":\"def456\"} --> Another comment", "author" => { "id" => 456 } }
       ])
 
-      result = processor.filter_duplicate_findings(fingerprint_messages)
+      result = processor.filter_duplicate_findings(new_run_findings)
 
-      expect(result).to eq(fingerprint_messages)
+      expect(result).to eq(new_run_findings)
     end
 
     it 'returns an empty hash if all fingerprints are already in bot comments' do
@@ -168,9 +172,26 @@ RSpec.describe SemgrepResultProcessor, feature_category: :tooling do
         { "body" => "<!-- {\"fingerprint\":\"new456\"} --> Another existing comment", "author" => { "id" => 123 } }
       ])
 
-      result = processor.filter_duplicate_findings(fingerprint_messages)
+      result = processor.filter_duplicate_findings(new_run_findings)
 
       expect(result).to eq({})
+    end
+
+    it 'filters out findings with check_ids that are in the UNIQUE_COMMENT_RULES_IDS list' do
+      new_run_findings["new789"] =
+        { path: "path/to/file4.rb", line: 40, message: "New finding 2", check_id: first_uniqe_rule_id }
+      new_run_findings["new890"] =
+        { path: "path/to/file4.rb", line: 40, message: "New finding 2", check_id: first_uniqe_rule_id }
+      result = processor.filter_duplicate_findings(new_run_findings)
+
+      expect(result).to eq({
+        "new123" => { path: "path/to/file3.rb", line: 30, message: "New finding 1",
+                      check_id: "RULE3" },
+        "new456" => { path: "path/to/file4.rb", line: 40, message: "New finding 2",
+                      check_id: "RULE4" },
+        "new789" => { path: "path/to/file4.rb", line: 40, message: "New finding 2",
+                      check_id: first_uniqe_rule_id }
+      })
     end
   end
 
@@ -227,6 +248,7 @@ RSpec.describe SemgrepResultProcessor, feature_category: :tooling do
     it 'parses the SAST report and prints findings correctly' do
       expected_output = {
         sample_non_versioned_fingerprint => {
+          check_id: "builds.sast-custom-rules.secure-coding-guidelines.ruby.glappsec_insecure-regex",
           path: "ee/lib/ai/context/dependencies/config_files/python_pip.rb",
           line: 9,
           message: sample_message
