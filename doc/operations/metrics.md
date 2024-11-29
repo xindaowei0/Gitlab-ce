@@ -1,6 +1,6 @@
 ---
 stage: Monitor
-group: Platform Insights
+group: Observability
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
@@ -11,13 +11,9 @@ DETAILS:
 **Offering:** GitLab.com, Self-managed
 **Status:** Beta
 
-NOTE:
-This feature is not under active development.
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/124966) in GitLab 16.7 [with a flag](../administration/feature_flags.md) named `observability_metrics`. Disabled by default. This feature is an [experiment](../policy/development_stages_support.md#experiment).
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/124966) in GitLab 16.7 [with a flag](../administration/feature_flags.md) named `observability_metrics`. Disabled by default. This feature is an [experiment](../policy/experiment-beta-support.md#experiment).
 > - Feature flag [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/158786) in GitLab 17.3 to the `observability_features` [feature flag](../administration/feature_flags.md), disabled by default. The previous feature flag (`observability_metrics`) was removed.
 > - [Introduced](https://gitlab.com/groups/gitlab-org/opstrace/-/epics/100) for self-managed in GitLab 17.3.
-> - [Changed](https://gitlab.com/gitlab-com/marketing/digital-experience/buyer-experience/-/issues/4198) to internal beta in GitLab 17.7.
 
 FLAG:
 The availability of this feature is controlled by a feature flag.
@@ -103,13 +99,6 @@ The following table shows what type of aggregation is used for each search perio
 | More than 30 minutes and less than one hour | By minute |
 | More than one hour and less than 72 hours | Hourly |
 | More than 72 hours | Daily |
-
-### Metrics ingestion limits
-
-Metrics ingest a maximum of 102,400 bytes per minute.
-When the limit is exceeded, a `429 Too Many Requests` response is returned.
-
-To request a limit increase to 1,048,576 bytes per minute, contact [GitLab support](https://about.gitlab.com/support/).
 
 ### Data retention
 

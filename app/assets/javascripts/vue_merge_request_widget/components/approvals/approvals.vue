@@ -66,17 +66,11 @@ export default {
       required: false,
       default: false,
     },
-    actionButtons: {
-      type: Array,
-      required: false,
-      default: () => [],
-    },
   },
   data() {
     return {
       hasApprovalAuthError: false,
       isApproving: false,
-      userPermissions: {},
     };
   },
   computed: {
@@ -282,7 +276,6 @@ export default {
       :collapsed="collapsed"
       :expand-details-tooltip="__('Expand eligible approvers')"
       :collapse-details-tooltip="__('Collapse eligible approvers')"
-      :actions="actionButtons"
       @toggle="() => $emit('toggle')"
     >
       <template v-if="isLoading">{{ $options.FETCH_LOADING }}</template>
@@ -333,7 +326,7 @@ export default {
               :multiple-approval-rules-available="mr.multipleApprovalRulesAvailable"
             />
           </div>
-          <div v-if="hasInvalidRules" class="gl-mt-2 gl-text-subtle" data-testid="invalid-rules">
+          <div v-if="hasInvalidRules" class="gl-mt-2 gl-text-secondary" data-testid="invalid-rules">
             <gl-sprintf :message="pluralizedRuleText">
               <template #danger="{ content }">
                 <span class="gl-font-bold gl-text-danger">{{ content }}</span>

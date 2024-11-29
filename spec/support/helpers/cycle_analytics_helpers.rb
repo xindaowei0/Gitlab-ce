@@ -48,18 +48,18 @@ module CycleAnalyticsHelpers
     end
   end
 
-  def click_add_stage_button
-    click_button(s_('CreateValueStreamForm|Add a stage'))
+  def click_add_stage_button(on_settings_page = false)
+    click_button(on_settings_page ? s_('CreateValueStreamForm|Add a stage') : s_('CreateValueStreamForm|Add another stage'))
   end
 
-  def add_custom_stage_to_form
-    click_add_stage_button
+  def add_custom_stage_to_form(on_settings_page)
+    click_add_stage_button(on_settings_page)
 
     fill_in_custom_stage_fields
   end
 
-  def add_custom_label_stage_to_form
-    click_add_stage_button
+  def add_custom_label_stage_to_form(on_settings_page)
+    click_add_stage_button(on_settings_page)
 
     fill_in_custom_label_stage_fields
   end
@@ -75,11 +75,11 @@ module CycleAnalyticsHelpers
     click_button(_('Save value stream'))
   end
 
-  def create_custom_value_stream(custom_value_stream_name)
+  def create_custom_value_stream(custom_value_stream_name, on_settings_page)
     toggle_value_stream_dropdown
     find_by_testid('create-value-stream-option').click
 
-    add_custom_stage_to_form
+    add_custom_stage_to_form(on_settings_page)
     save_value_stream(custom_value_stream_name)
   end
 
@@ -102,7 +102,7 @@ module CycleAnalyticsHelpers
 
   def create_value_stream_aggregation(namespace)
     aggregation = Analytics::CycleAnalytics::Aggregation.safe_create_for_namespace(namespace)
-    Analytics::CycleAnalytics::NamespaceAggregatorService.new(aggregation: aggregation).execute
+    Analytics::CycleAnalytics::AggregatorService.new(aggregation: aggregation).execute
   end
 
   def select_group_and_custom_value_stream(group, custom_value_stream_name)

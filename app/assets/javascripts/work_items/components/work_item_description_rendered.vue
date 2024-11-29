@@ -72,11 +72,6 @@ export default {
       type: Boolean,
       required: true,
     },
-    withoutHeadingAnchors: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     return {
@@ -98,9 +93,6 @@ export default {
       return this.workItemDescription?.description;
     },
     descriptionHtml() {
-      if (this.withoutHeadingAnchors) {
-        return this.stripHeadingAnchors(this.workItemDescription?.descriptionHtml);
-      }
       return this.workItemDescription?.descriptionHtml;
     },
     isDescriptionEmpty() {
@@ -344,17 +336,13 @@ export default {
         label: this.workItemTypeName,
       });
     },
-    stripHeadingAnchors(htmlString) {
-      const regex = /(<a[^>]+?aria-hidden="true" class="anchor)(")/g;
-      return htmlString?.replace(regex, '$1 after:!gl-hidden$2');
-    },
   },
 };
 </script>
 
 <template>
   <div class="gl-my-5">
-    <div v-if="isDescriptionEmpty" class="gl-text-subtle">{{ __('No description') }}</div>
+    <div v-if="isDescriptionEmpty" class="gl-text-secondary">{{ __('No description') }}</div>
     <div
       v-else
       ref="description"

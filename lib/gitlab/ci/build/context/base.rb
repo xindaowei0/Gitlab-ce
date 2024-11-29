@@ -19,27 +19,7 @@ module Gitlab
 
           def variables_hash
             strong_memoize(:variables_hash) do
-              if ci_optimize_memory_for_variables_enabled?
-                variables.to_hash
-              else
-                variables.to_hash_legacy
-              end
-            end
-          end
-
-          def variables_hash_expanded
-            strong_memoize(:variables_hash_expanded) do
-              if ci_optimize_memory_for_variables_enabled?
-                variables_sorted_and_expanded.to_hash
-              else
-                variables_sorted_and_expanded.to_hash_legacy
-              end
-            end
-          end
-
-          def variables_sorted_and_expanded
-            strong_memoize(:variables_sorted_and_expanded) do
-              variables.sort_and_expand_all
+              variables.to_hash
             end
           end
 
@@ -51,7 +31,21 @@ module Gitlab
             pipeline.sha
           end
 
-          delegate :top_level_worktree_paths, :all_worktree_paths, to: :pipeline
+          def top_level_worktree_paths
+            return pipeline.top_level_worktree_paths if reduce_gitaly_calls?
+
+            strong_memoize(:top_level_worktree_paths) do
+              project.repository.tree(sha).blobs.map(&:path)
+            end
+          end
+
+          def all_worktree_paths
+            return pipeline.all_worktree_paths if reduce_gitaly_calls?
+
+            strong_memoize(:all_worktree_paths) do
+              project.repository.ls_files(sha)
+            end
+          end
 
           protected
 
@@ -67,10 +61,9 @@ module Gitlab
             }
           end
 
-          def ci_optimize_memory_for_variables_enabled?
-            ::Feature.enabled?(:ci_optimize_memory_for_variables, project)
+          def reduce_gitaly_calls?
+            Feature.enabled?(:ci_conditionals_reduce_gitaly_calls, project)
           end
-          strong_memoize_attr :ci_optimize_memory_for_variables_enabled?
         end
       end
     end

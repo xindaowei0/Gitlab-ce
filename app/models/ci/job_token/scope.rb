@@ -26,20 +26,8 @@ module Ci
 
       def accessible?(accessed_project)
         return true if self_referential?(accessed_project)
-        return false unless outbound_accessible?(accessed_project) && inbound_accessible?(accessed_project)
 
-        # We capture only successful inbound authorizations
-        Ci::JobToken::Authorization.capture(origin_project: current_project, accessed_project: accessed_project)
-
-        true
-      end
-
-      def policy_allowed?(accessed_project, policy)
-        return true if self_referential?(accessed_project)
-        return true unless accessed_project.ci_inbound_job_token_scope_enabled?
-        return false unless inbound_accessible?(accessed_project)
-
-        policy_allowed_for_accessed_project?(accessed_project, policy)
+        outbound_accessible?(accessed_project) && inbound_accessible?(accessed_project)
       end
 
       def outbound_projects
@@ -89,17 +77,6 @@ module Ci
           # if the setting is disabled any project is considered to be in scope.
           true
         end
-      end
-
-      def policy_allowed_for_accessed_project?(accessed_project, policy)
-        scope = nearest_scope(accessed_project)
-        return true if scope.default_permissions?
-
-        policy.to_s.in?(scope.job_token_policies)
-      end
-
-      def nearest_scope(accessed_project)
-        inbound_accessible_projects(accessed_project).nearest_scope_for_target_project(current_project)
       end
 
       # We don't check the inbound allowlist here. That is because

@@ -54,11 +54,11 @@ export default {
     },
   },
   methods: {
-    onClickAction(action, e = null) {
+    onClickAction(action) {
       this.$emit('clickedAction', action);
 
       if (action.onClick) {
-        action.onClick(action, e);
+        action.onClick();
       }
 
       if (action.tooltipOnClick) {
@@ -124,7 +124,7 @@ export default {
       category="tertiary"
       size="small"
       class="gl-float-left gl-hidden md:gl-block"
-      @click="($event) => onClickAction(btn, $event)"
+      @click="onClickAction(btn)"
     >
       <template v-if="btn.text">
         {{ btn.text }}

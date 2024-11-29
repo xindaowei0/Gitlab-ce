@@ -41,7 +41,7 @@ module MarkdownMatchers
     set_default_markdown_messages
 
     match do |actual|
-      expect(actual).to have_selector('gl-emoji', count: 10)
+      expect(actual).to have_selector('gl-emoji', count: 12)
 
       emoji_element = actual.at_css('gl-emoji')
       expect(emoji_element['data-name'].to_s).not_to be_empty
@@ -299,7 +299,7 @@ module MarkdownMatchers
     end
   end
 
-  # PlantumlFilter
+  # PLantumlFilter
   matcher :parse_plantuml do
     set_default_markdown_messages
 
