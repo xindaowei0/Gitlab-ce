@@ -64,6 +64,33 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
     end
   end
 
+  describe '#drop!' do
+    context 'when pipeline triggered other pipelines on same project' do
+      let(:downstream_pipeline) { create(:ci_pipeline, project: pipeline.project) }
+      let(:bridge) { create(:ci_bridge, :variables, status: :created, options: options, pipeline: pipeline) }
+
+      it 'does drop if the bridge is not borked' do
+        expect(bridge.status).to eq 'created'
+        bridge.drop!
+        expect(bridge.status).to eq 'failed'
+      end
+
+      context 'when bridge is in borked state' do
+        let(:bridge) do
+          create(:ci_bridge, :variables, status: :created, options: options, downstream_pipeline: pipeline)
+        end
+
+        let(:job) { create(:ci_build, :success, pipeline: downstream_pipeline) }
+
+        it 'does not drop if the bridge is borked' do
+          expect(bridge.status).to eq 'created'
+          bridge.drop!
+          expect(bridge.status).to eq 'created'
+        end
+      end
+    end
+  end
+
   context 'when there is a pipeline loop detected' do
     let(:bridge) { create(:ci_bridge, :failed, failure_reason: :pipeline_loop_detected) }
 

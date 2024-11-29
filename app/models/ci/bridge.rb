@@ -61,6 +61,21 @@ module Ci
       end
     end
 
+    def drop!(*args)
+      raise InvalidTransitionError if borked?
+
+      super(args)
+
+    rescue InvalidTransitionError => e
+      error = Ci::Bridge::InvalidTransitionError.new(e.message)
+      error.set_backtrace(caller)
+      Gitlab::ErrorTracking.track_exception(
+        error,
+        bridge_id: id,
+        downstream_pipeline_id: downstream_pipeline.id
+      )
+    end
+
     def retryable?
       return false if failed? && (pipeline_loop_detected? || reached_max_descendant_pipelines_depth?)
 
@@ -300,6 +315,15 @@ module Ci
     end
 
     private
+
+    # See https://gitlab.com/gitlab-org/gitlab/-/issues/340064
+    # I could not figure out for now, where this quirk that a bridge counts as 'failed'
+    # despite all downstream_pipeline jobs being successful comes from.
+    # For now, we can prevent this with this method here.
+    def borked?
+      has_downstream_pipeline? &&
+        !downstream_pipeline.current_jobs.failed.exists?
+    end
 
     def expose_protected_group_variables?
       return true if downstream_project.nil?
