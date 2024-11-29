@@ -236,9 +236,7 @@ export default {
     <gl-modal
       modal-id="create-work-item-modal"
       modal-class="create-work-item-modal"
-      body-class="!gl-pb-0"
       :visible="isVisible"
-      scrollable
       size="lg"
       hide-footer
       @hide="hideModal"
@@ -252,7 +250,7 @@ export default {
             :href="newWorkItemPath"
             :title="__('Open in full page')"
             category="tertiary"
-            class="gl-text-subtle"
+            class="gl-text-secondary"
             icon="maximize"
             size="small"
             :aria-label="__('Open in full page')"
@@ -263,7 +261,6 @@ export default {
       <create-work-item
         :description="description"
         hide-form-title
-        sticky-form-submit
         :is-group="isGroup"
         :parent-id="parentId"
         :show-project-selector="showProjectSelector"
