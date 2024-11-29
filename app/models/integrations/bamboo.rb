@@ -1,8 +1,7 @@
 # frozen_string_literal: true
 
 module Integrations
-  class Bamboo < Integration
-    include Base::Ci
+  class Bamboo < BaseCi
     include ReactivelyCached
     prepend EnableSslVerification
 

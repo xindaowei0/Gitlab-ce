@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe 'Projects > Members > Manage members', :js, feature_category: :groups_and_projects do
+RSpec.describe 'Projects > Members > Manage members', :js, feature_category: :onboarding do
   include ListboxHelpers
   include Features::MembersHelpers
   include Features::InviteMembersModalHelpers
@@ -112,7 +112,7 @@ RSpec.describe 'Projects > Members > Manage members', :js, feature_category: :gr
       it 'shows Owner in the dropdown' do
         within_modal do
           toggle_listbox
-          expect_listbox_items(%w[Guest Planner Reporter Developer Maintainer Owner])
+          expect_listbox_items(%w[Guest Reporter Developer Maintainer Owner])
         end
       end
     end
@@ -123,7 +123,7 @@ RSpec.describe 'Projects > Members > Manage members', :js, feature_category: :gr
       it 'does not show the Owner option' do
         within_modal do
           toggle_listbox
-          expect_listbox_items(%w[Guest Planner Reporter Developer Maintainer])
+          expect_listbox_items(%w[Guest Reporter Developer Maintainer])
         end
       end
     end
@@ -185,10 +185,6 @@ RSpec.describe 'Projects > Members > Manage members', :js, feature_category: :gr
     let_it_be(:members_page_path) { project_project_members_path(entity) }
     let_it_be(:subentity) { project }
     let_it_be(:subentity_members_page_path) { project_project_members_path(entity) }
-
-    before do
-      allow(Gitlab::QueryLimiting::Transaction).to receive(:threshold).and_return(112)
-    end
   end
 
   describe 'member search results' do

@@ -145,7 +145,7 @@ export default {
           <span class="gl-truncate gl-text-gray-900 gl-no-underline">
             {{ issueTitle }}
           </span>
-          <gl-icon name="chevron-right" class="gl-shrink-0" variant="disabled" />
+          <gl-icon name="chevron-right" class="gl-shrink-0 gl-text-gray-200" />
           <span class="gl-truncate gl-font-normal">{{ filename }}</span>
           <imported-badge
             v-if="isImported"
@@ -153,7 +153,7 @@ export default {
             class="gl-ml-2"
           />
         </h2>
-        <small v-if="updatedAt" class="gl-text-subtle">{{ updatedText }}</small>
+        <small v-if="updatedAt" class="gl-text-gray-500">{{ updatedText }}</small>
       </div>
       <close-button class="gl-ml-auto md:gl-hidden" />
     </div>

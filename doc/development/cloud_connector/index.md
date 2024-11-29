@@ -233,15 +233,15 @@ As an example, the feature is delivered as a stand-alone service called `new_fea
 
    - `X-Gitlab-Duo-Seat-Count`: The number of either duo pro or duo enterprise seats the customer purchased. When both add-ons are present, it will take the highest number of seats.
 
-   Some of these headers can be injected by merging the result of the `::CloudConnector#headers` method to your payload.
-   For AI uses cases and requests targeting the AI gateway, use `::CloudConnector#ai_headers` instead.
+   Some of these headers can be injected by merging the result of the `Gitlab::CloudConnector#headers` method to your payload.
+   For AI uses cases and requests targeting the AI gateway, use `Gitlab::CloudConnector#ai_headers` instead.
 
 ###### Permission checks
 
 To decide if the service is available or visible to the end user, we need to:
 
 - Optional. On self-managed GitLab, if the new feature is introduced as a new [enterprise feature](../ee_features.md#implement-a-new-ee-feature),
-  check to determine if user has access to the feature by following the [EE feature guideline](../ee_features.md#guard-your-ee-feature).
+  check to determine if user has access to the feature by following the [EE feature guildeline](../ee_features.md#guard-your-ee-feature).
 
   ```ruby
     next true if ::Gitlab::Saas.feature_available?(:new_feature_on_saas)
