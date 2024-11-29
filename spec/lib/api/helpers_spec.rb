@@ -286,7 +286,7 @@ RSpec.describe API::Helpers, feature_category: :shared do
           )
 
           allow(helper).to receive(:route_authentication_setting).and_return({})
-          allow(helper).to receive(:route_setting).with(:authorization).and_return(job_token_policy: job_token_policy)
+          allow(helper).to receive(:route_setting).with(:authorization).and_return(job_token_policies: job_token_policy)
           allow(user).to receive(:ci_job_token_scope).and_return(user.set_ci_job_token_scope!(job))
         end
 
