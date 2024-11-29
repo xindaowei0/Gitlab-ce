@@ -269,7 +269,7 @@ export default {
             'js-no-trigger': !workItemDrawerEnabled,
             'js-no-trigger-title': workItemDrawerEnabled,
           }"
-          class="gl-text-default hover:gl-text-default"
+          class="gl-text-primary hover:gl-text-gray-900"
           data-testid="board-card-title-link"
           @mousemove.stop
           >{{ item.title }}</a
@@ -299,7 +299,7 @@ export default {
           <gl-loading-icon v-if="isLoading" size="lg" class="gl-mt-5" />
           <span
             v-if="showBoardCardNumber"
-            class="board-card-number gl-mr-3 gl-mt-3 gl-gap-2 gl-overflow-hidden gl-text-sm gl-text-subtle"
+            class="board-card-number gl-mr-3 gl-mt-3 gl-gap-2 gl-overflow-hidden gl-text-sm gl-text-secondary"
             :class="{ 'gl-text-base': isEpicBoard }"
           >
             <work-item-type-icon
@@ -334,7 +334,7 @@ export default {
               v-if="item.milestone"
               data-testid="issue-milestone"
               :milestone="item.milestone"
-              class="gl-mr-3 gl-inline-flex gl-max-w-15 gl-cursor-help gl-items-center gl-align-bottom gl-text-sm gl-text-subtle"
+              class="gl-mr-3 gl-inline-flex gl-max-w-15 gl-cursor-help gl-items-center gl-align-bottom gl-text-sm gl-text-gray-500"
             />
             <issue-iteration
               v-if="item.iteration"

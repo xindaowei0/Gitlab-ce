@@ -23,7 +23,7 @@ class ProjectPresenter < Gitlab::View::Presenter::Delegated
   MAX_TOPICS_TO_SHOW = 3
 
   def statistic_default_class_list
-    'icon gl-mr-3 gl-text-subtle'
+    'icon gl-mr-3 gl-text-gray-500'
   end
 
   def statistic_icon(icon_name = 'plus', class_list = statistic_default_class_list)
@@ -231,7 +231,7 @@ class ProjectPresenter < Gitlab::View::Presenter::Delegated
         title: s_('Terraform|Support for periods (`.`) in Terraform state names might break existing states.'),
         class: 'gl-ml-2',
         data: { toggle: 'tooltip' }
-      ) { sprite_icon('error', css_class: 'gl-fill-icon-subtle') }
+      ) { sprite_icon('error', css_class: 'gl-text-subtle') }
 
       AnchorData.new(
         true,
