@@ -69,3 +69,17 @@ Prerequisites:
 1. On the left sidebar, select **Search or go to** and find your project or group.
 1. Select **Analyze > Analytics Dashboards**.
 1. Select **AI impact analytics**.
+
+## AI Impact Analytics APIs
+
+### Retrieve AI Impact Analytics pre-aggregated user-level metrics 
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/483049) in GitLab 17.6.
+
+With the [aiMetrics GraphQL API](../../api/graphql/reference/index.md/#aiusermetrics) you can retrieve pre-aggregated per-user metrics for code suggestions and Duo Chat. The metrics include the number of assigned GitLab Duo seats, Duo Chat users, and Code Suggestion users. The API also provides granular counts for code suggestions that are shown and accepted. 
+
+### Retrieve AI metrcis raw data using PostgreSQL only (No ClickHouse required)
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/474469) in GitLab 17.5.
+
+GitLab provide the raw code suggestion data via the [aiMetrics GraphQL API](../../api/graphql/reference/index.md/#aiusagedata) events that are stored in the default PostgreSQL database. The data retention is limited to 3 months. 
