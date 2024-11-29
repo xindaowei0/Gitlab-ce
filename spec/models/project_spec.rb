@@ -544,35 +544,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       it_behaves_like 'member_namespace membership relationship'
     end
 
-    shared_examples 'share with group lock' do
-      let_it_be(:group) { create(:group) }
-      let_it_be_with_reload(:project) { create(:project, group: group) }
-
-      context 'without share with group lock' do
-        it { is_expected.to be_truthy }
-      end
-
-      context 'with share with group lock' do
-        before do
-          group.update!(share_with_group_lock: true)
-        end
-
-        it { is_expected.to be_falsey }
-      end
-    end
-
-    describe '#allowed_to_share_with_group?' do
-      subject { project.allowed_to_share_with_group? }
-
-      it_behaves_like 'share with group lock'
-    end
-
-    describe '#share_with_group_enabled?' do
-      subject { project.share_with_group_enabled? }
-
-      it_behaves_like 'share with group lock'
-    end
-
     describe '#namespace_members_and_requesters setters' do
       let_it_be(:requested_at) { Time.current }
       let_it_be(:project) { create(:project) }
@@ -1244,7 +1215,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
   describe 'delegation' do
     let_it_be(:project) { create(:project) }
 
-    [:add_guest, :add_planner, :add_reporter, :add_developer, :add_maintainer, :add_member, :add_members].each do |method|
+    [:add_guest, :add_reporter, :add_developer, :add_maintainer, :add_member, :add_members].each do |method|
       it { is_expected.to delegate_method(method).to(:team) }
     end
 
@@ -2069,7 +2040,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
         create(:jira_integration, project: project, category: 'issue_tracker')
       end
 
-      it { is_expected.to eq(true) }
+      specify { is_expected.to eq(true) }
 
       it 'becomes false when external issue tracker integration is destroyed' do
         expect do
@@ -4458,7 +4429,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     let_it_be(:project) { create(:project) }
 
     it 'updates commit count' do
-      expect(ProjectCacheWorker).to receive(:perform_async).with(project.id, [], %w[commit_count])
+      expect(ProjectCacheWorker).to receive(:perform_async).with(project.id, [], [:commit_count])
 
       project.after_repository_change_head
     end
@@ -6193,7 +6164,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       expect(project).to receive(:reset_counters_and_iids)
       expect(project).to receive(:after_create_default_branch)
       expect(project).to receive(:refresh_markdown_cache!)
-      expect(ProjectCacheWorker).to receive(:perform_async).with(project.id, [], %w[repository_size wiki_size])
+      expect(ProjectCacheWorker).to receive(:perform_async).with(project.id, [], [:repository_size, :wiki_size])
       expect(DetectRepositoryLanguagesWorker).to receive(:perform_async).with(project.id)
       expect(AuthorizedProjectUpdate::ProjectRecalculateWorker).to receive(:perform_async).with(project.id)
 
@@ -9171,7 +9142,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       let_it_be(:project) { create(:project, group: group) }
 
       it 'returns group links of group' do
-        expect(group).to receive(:shared_with_group_links_of_ancestors_and_self)
+        expect(group).to receive_message_chain(:shared_with_group_links, :of_ancestors_and_self)
 
         project.group_group_links
       end

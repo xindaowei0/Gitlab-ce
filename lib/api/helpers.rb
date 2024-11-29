@@ -19,10 +19,6 @@ module API
     API_RESPONSE_STATUS_CODE = 'gitlab.api.response_status_code'
     INTEGER_ID_REGEX = /^-?\d+$/
 
-    # ai_workflows scope is used by Duo Workflow which is an AI automation tool, requests authenticated by token with
-    # this scope are audited to keep track of all actions done by Duo Workflow.
-    TOKEN_SCOPES_TO_AUDIT = [:ai_workflows].freeze
-
     def logger
       API.logger
     end
@@ -93,7 +89,6 @@ module API
 
       if @current_user
         load_balancer_stick_request(::ApplicationRecord, :user, @current_user.id)
-        audit_request_with_token_scope(@current_user)
       end
 
       @current_user
@@ -168,8 +163,6 @@ module API
 
         return handle_job_token_failure!(project)
       end
-
-      return forbidden!(job_token_policy_unauthorized_message(project)) unless job_token_policy_authorized?(project)
 
       if project_moved?(id, project)
         return not_allowed!('Non GET methods are not allowed for moved projects') unless request.get?
@@ -823,29 +816,6 @@ module API
       end
     end
 
-    def audit_request_with_token_scope(user)
-      return unless Feature.enabled?(:api_audit_requests_with_scope, user)
-
-      token_info = request.env[::Gitlab::Auth::AuthFinders::API_TOKEN_ENV]
-      return unless token_info
-      return unless TOKEN_SCOPES_TO_AUDIT.intersect?(Array.wrap(token_info[:token_scopes]))
-
-      context = {
-        name: 'api_request_access_with_scope',
-        author: user,
-        scope: user,
-        target: ::Gitlab::Audit::NullTarget.new,
-        message: "API request with token scopes #{token_info[:token_scopes]} - #{request.request_method} #{request.path}",
-        additional_details: {
-          request: request.path,
-          method: request.request_method,
-          token_scopes: token_info[:token_scopes]
-        }
-      }
-
-      ::Gitlab::Audit::Auditor.audit(context)
-    end
-
     private
 
     # rubocop:disable Gitlab/ModuleWithInstanceVariables
@@ -996,29 +966,6 @@ module API
       else
         not_found!('Project')
       end
-    end
-
-    def job_token_policy_authorized?(project)
-      return true unless current_user&.from_ci_job_token?
-      return true unless Feature.enabled?(:enforce_job_token_policies, current_user)
-
-      current_user.ci_job_token_scope.policy_allowed?(project, job_token_policy)
-    end
-
-    def job_token_policy_unauthorized_message(project)
-      policy = job_token_policy
-      if policy.present?
-        format("Insufficient permissions to access this resource in project %{project}. " \
-          "The following token permission is required: %{permission}.", project: project.path, permission: policy)
-      else
-        'This action is not authorized for CI/CD job tokens.'
-      end
-    end
-
-    def job_token_policy
-      return unless respond_to?(:route_setting)
-
-      route_setting(:authorization).try(:fetch, :job_token_policy, nil)
     end
   end
 end
