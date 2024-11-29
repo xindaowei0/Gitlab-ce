@@ -2,8 +2,6 @@
 
 module Users
   class CreditCardValidation < ApplicationRecord
-    DAILY_VERIFICATION_LIMIT = 5
-
     self.table_name = 'user_credit_card_validations'
 
     ignore_columns %i[last_digits network holder_name expiration_date], remove_with: '16.9', remove_after: '2024-01-22'
@@ -89,7 +87,7 @@ module Users
         .where('credit_card_validated_at > ?', 24.hours.ago)
         .count
 
-      duplicate_record_count >= DAILY_VERIFICATION_LIMIT
+      duplicate_record_count >= ::Gitlab::CurrentSettings.credit_card_validation_daily_limit
     end
   end
 end
