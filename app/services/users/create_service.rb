@@ -10,12 +10,9 @@ module Users
     end
 
     def execute
-      user = build_class.new(current_user, params).execute
       reset_token = user.generate_reset_token if user.recently_sent_password_reset?
 
-      after_create_hook(user, reset_token) if user.save
-
-      user
+      create_user(user, reset_token)
     end
 
     private
@@ -24,9 +21,30 @@ module Users
       notify_new_user(user, reset_token)
     end
 
+    def user
+      @user ||= build_class.new(current_user, params).execute
+    end
+
     def build_class
       # overridden by inheriting classes
       Users::BuildService
+    end
+
+    def create_user(user, reset_token)
+      if user.save
+        after_create_hook(user, reset_token)
+        success(user)
+      else
+        error(user)
+      end
+    end
+
+    def error(user)
+      ServiceResponse.error(message: user.errors.full_messages.to_sentence, payload: user)
+    end
+
+    def success(user)
+      ServiceResponse.success(payload: user)
     end
   end
 end

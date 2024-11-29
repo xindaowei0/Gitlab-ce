@@ -3899,9 +3899,6 @@ msgstr ""
 msgid "AdminSelfHostedModels|An error occurred while loading self-hosted models. Please try again."
 msgstr ""
 
-msgid "AdminSelfHostedModels|An error occurred while loading the self-hosted model. Please try again."
-msgstr ""
-
 msgid "AdminSelfHostedModels|An error occurred while updating the sefl-hosted model, please try again."
 msgstr ""
 
@@ -5129,9 +5126,6 @@ msgstr ""
 msgid "AiImpactAnalytics|%{duoChatContributorsCount} out of %{duoAssignedUsersCount} GitLab Duo users interacted with Duo Chat in the last 30 days. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
-msgid "AiImpactAnalytics|%{duoUsedCount} out of %{duoAssignedUsersCount} GitLab Duo assigned seats used at least one AI feature in the last 30 days. %{linkStart}Learn more%{linkEnd}."
-msgstr ""
-
 msgid "AiImpactAnalytics|Code Suggestions acceptance usage"
 msgstr ""
 
@@ -5139,9 +5133,6 @@ msgid "AiImpactAnalytics|Code Suggestions usage"
 msgstr ""
 
 msgid "AiImpactAnalytics|Duo Chat: Unique users"
-msgstr ""
-
-msgid "AiImpactAnalytics|Duo seats: Assigned and used"
 msgstr ""
 
 msgid "AiImpactAnalytics|Monthly user engagement with AI Code Suggestions. Percentage ratio calculated as monthly unique Code Suggestions users / total monthly unique code contributors in the last 30 days. %{linkStart}Learn more%{linkEnd}."
@@ -10619,9 +10610,6 @@ msgstr ""
 msgid "CICD|Default to Auto DevOps pipeline for all projects"
 msgstr ""
 
-msgid "CICD|Delete old pipelines"
-msgstr ""
-
 msgid "CICD|Deployment strategy"
 msgstr ""
 
@@ -10668,9 +10656,6 @@ msgid "CICD|Paste a group or project path to authorize access into this project.
 msgstr ""
 
 msgid "CICD|Pipelines and jobs cannot be cancelled"
-msgstr ""
-
-msgid "CICD|Pipelines older than the configured time are deleted. Leave empty to never delete pipelines automatically. The default unit is in days, but you can use other units, for example %{code_open}15 days%{code_close}, %{code_open}1 month%{code_close}, %{code_open}1 year%{code_close}. Minimum value is 1 day and maximum value is 1 year."
 msgstr ""
 
 msgid "CICD|Prevent CI/CD job tokens from this project from being used to access other projects unless the other project is added to the allowlist. It is a security risk to disable this feature, because unauthorized projects might attempt to retrieve an active token and access the API. %{linkStart}Learn more%{linkEnd}."
@@ -14163,6 +14148,9 @@ msgid "ComplianceFrameworks|The default framework can't be deleted"
 msgstr ""
 
 msgid "ComplianceFrameworks|There can be only one default framework."
+msgstr ""
+
+msgid "ComplianceFrameworks|This project is covered by the rules defined in the compliance framework. Only admins of the parent group can edit the compliance framework."
 msgstr ""
 
 msgid "ComplianceFrameworks|To link this policy and framework,  edit  the policy's scope."
@@ -19177,9 +19165,6 @@ msgstr ""
 msgid "DesignManagement|Could not add a new comment. Please try again."
 msgstr ""
 
-msgid "DesignManagement|Could not award emoji. Please try again."
-msgstr ""
-
 msgid "DesignManagement|Could not create new discussion. Please try again."
 msgstr ""
 
@@ -19187,9 +19172,6 @@ msgid "DesignManagement|Could not delete comment. Please try again."
 msgstr ""
 
 msgid "DesignManagement|Could not find design."
-msgstr ""
-
-msgid "DesignManagement|Could not resolve comment. Please try again."
 msgstr ""
 
 msgid "DesignManagement|Could not update comment. Please try again."
@@ -19258,9 +19240,6 @@ msgid "DesignManagement|Resolve thread"
 msgstr ""
 
 msgid "DesignManagement|Resolved Comments"
-msgstr ""
-
-msgid "DesignManagement|Resolved threads"
 msgstr ""
 
 msgid "DesignManagement|Save changes"
@@ -23068,9 +23047,6 @@ msgid "Failed to unfollow user"
 msgstr ""
 
 msgid "Failed to update branch!"
-msgstr ""
-
-msgid "Failed to update compliance requirement"
 msgstr ""
 
 msgid "Failed to update environment!"
@@ -29020,7 +28996,7 @@ msgstr ""
 msgid "Insights|Configure a custom report for insights into your group processes such as amount of issues, bugs, and merge requests per month. %{linkStart}How do I configure an insights report?%{linkEnd}"
 msgstr ""
 
-msgid "Insights|Some items are not visible because the project was filtered out in the insights.yml file (see the projects.only config in the YAML file or the enabled project features (issues, merge requests) in the project settings)."
+msgid "Insights|Some items are not visible beacuse the project was filtered out in the insights.yml file (see the projects.only config in the YAML file or the enabled project features (issues, merge requests) in the project settings)."
 msgstr ""
 
 msgid "Insights|This project is filtered out in the insights.yml file (see the projects.only config for more information)."
@@ -36563,9 +36539,6 @@ msgid "Not permitted to destroy requirement"
 msgstr ""
 
 msgid "Not permitted to reset user feed token"
-msgstr ""
-
-msgid "Not permitted to update requirement"
 msgstr ""
 
 msgid "Not ready yet. Try again later."
@@ -59254,9 +59227,6 @@ msgstr ""
 msgid "UsageQuota|Code packages and container images."
 msgstr ""
 
-msgid "UsageQuota|Compute units usage is calculated based on shared runners duration with cost factors applied."
-msgstr ""
-
 msgid "UsageQuota|Compute usage"
 msgstr ""
 
@@ -60917,9 +60887,6 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "View replaced file @ "
-msgstr ""
-
-msgid "View report"
 msgstr ""
 
 msgid "View seat usage"
@@ -64372,9 +64339,6 @@ msgstr ""
 msgid "Your browser doesn't support WebAuthn. Please use a supported browser, e.g. Chrome (67+) or Firefox (60+)."
 msgstr ""
 
-msgid "Your changes can be committed to %{branchName} because a merge request is open."
-msgstr ""
-
 msgid "Your changes can be committed to %{branch_name} because a merge request is open."
 msgstr ""
 
@@ -66321,9 +66285,6 @@ msgid "must be at least 1 day"
 msgstr ""
 
 msgid "must be before %{expiry_date}"
-msgstr ""
-
-msgid "must be between 1 day and 1 year"
 msgstr ""
 
 msgid "must be enabled."
