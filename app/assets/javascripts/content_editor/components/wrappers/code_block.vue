@@ -290,11 +290,8 @@ export default {
       <node-view-content
         ref="nodeViewContent"
         as="code"
-        class="gl-relative gl-z-1 !gl-break-words"
-        :class="{
-          'line_content new code': isCodeSuggestion,
-          themeClass: isCodeSuggestion,
-        }"
+        class="line_content new code gl-relative gl-z-1 !gl-break-words gl-text-sm"
+        :class="themeClass"
         spellcheck="false"
         data-testid="suggestion-field"
       />

@@ -207,7 +207,7 @@ export default function setupVueRepositoryList() {
     });
   };
 
-  initHeaderApp({ router });
+  initHeaderApp();
   initCodeDropdown();
   initLastCommitApp();
   initBlobControlsApp();
