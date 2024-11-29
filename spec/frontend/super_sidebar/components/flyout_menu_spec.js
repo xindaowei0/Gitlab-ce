@@ -3,6 +3,8 @@ import FlyoutMenu, { FLYOUT_PADDING } from '~/super_sidebar/components/flyout_me
 
 jest.mock('@floating-ui/dom');
 
+// test
+
 describe('FlyoutMenu', () => {
   let wrapper;
   let dummySection;

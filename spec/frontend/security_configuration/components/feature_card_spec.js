@@ -8,6 +8,8 @@ import { REPORT_TYPE_SAST, REPORT_TYPE_SAST_IAC } from '~/vue_shared/security_re
 import { manageViaMRErrorMessage } from '../constants';
 import { makeFeature } from './utils';
 
+// test
+
 describe('FeatureCard component', () => {
   let feature;
   let wrapper;
