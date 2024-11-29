@@ -12,6 +12,7 @@ import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import { RENDER_ALL_SLOTS_TEMPLATE, stubComponent } from 'helpers/stub_component';
+import setWindowLocation from 'helpers/set_window_location_helper';
 import CommitChangesModal from '~/repository/components/commit_changes_modal.vue';
 import { sprintf } from '~/locale';
 
@@ -88,65 +89,60 @@ describe('CommitChangesModal', () => {
       linkEnd: '',
     });
 
-    beforeEach(() => createComponent({ props: { isUsingLfs: true } }));
+    describe('LFS warning', () => {
+      beforeEach(() => createComponent({ props: { isUsingLfs: true } }));
 
-    it('renders a modal containing LFS text', () => {
-      expect(findModal().props('title')).toBe(lfsTitleText);
-      expect(findModal().text()).toContain(primaryLfsText);
-      expect(findModal().text()).toContain(secondaryLfsText);
-    });
+      it('renders a modal containing LFS text', () => {
+        expect(findModal().props('title')).toBe(lfsTitleText);
+        expect(findModal().text()).toContain(primaryLfsText);
+        expect(findModal().text()).toContain(secondaryLfsText);
+      });
 
-    it('hides the LFS content if the continue button is clicked', async () => {
-      findModal().vm.$emit('primary', { preventDefault: jest.fn() });
-      await nextTick();
+      it('hides the LFS content when the continue button is clicked', async () => {
+        findModal().vm.$emit('primary', { preventDefault: jest.fn() });
+        await nextTick();
 
-      expect(findModal().props('title')).not.toBe(lfsTitleText);
-      expect(findModal().text()).not.toContain(primaryLfsText);
-      expect(findModal().text()).not.toContain(secondaryLfsText);
+        expect(findModal().props('title')).not.toBe(lfsTitleText);
+        expect(findModal().text()).not.toContain(primaryLfsText);
+        expect(findModal().text()).not.toContain(secondaryLfsText);
+      });
     });
   });
 
-  describe('renders modal component', () => {
-    it('renders with correct props', () => {
-      createComponent();
+  it('renders Modal component', () => {
+    createComponent();
 
-      expect(findModal().props()).toMatchObject({
-        size: 'md',
-        actionPrimary: {
-          text: 'Commit changes',
-        },
-        actionCancel: {
-          text: 'Cancel',
-        },
-      });
-      expect(findSlot().exists()).toBe(false);
+    expect(findModal().props()).toMatchObject({
+      size: 'md',
+      actionPrimary: {
+        text: 'Commit changes',
+      },
+      actionCancel: {
+        text: 'Cancel',
+      },
     });
+    expect(findSlot().exists()).toBe(false);
+  });
 
-    it('renders the body slot when one is provided', () => {
-      createComponent({
-        slots: {
-          body: '<div data-testid="test-slot">test body slot</div>',
-        },
-      });
-      expect(findSlot().text()).toBe('test body slot');
+  it('renders the body slot when one is provided', () => {
+    createComponent({
+      slots: {
+        body: '<div data-testid="test-slot">test body slot</div>',
+      },
     });
+    expect(findSlot().text()).toBe('test body slot');
+  });
 
-    it('renders the form field slot when one is provided', () => {
-      createComponent({
-        slots: {
-          body: '<div data-testid="test-slot">test form fields slot</div>',
-        },
-      });
-      expect(findSlot().text()).toBe('test form fields slot');
+  it('renders the form field slot when one is provided', () => {
+    createComponent({
+      slots: {
+        body: '<div data-testid="test-slot">test form fields slot</div>',
+      },
     });
+    expect(findSlot().text()).toBe('test form fields slot');
   });
 
   describe('form', () => {
-    it('gets passed the path for action attribute', () => {
-      createComponent();
-      expect(findForm().attributes('action')).toBe(initialProps.actionPath);
-    });
-
     it('shows the correct form fields when commit to current branch', () => {
       createComponent();
       expect(findCommitTextarea().exists()).toBe(true);
@@ -205,26 +201,6 @@ describe('CommitChangesModal', () => {
       });
     });
 
-    it('clear branch name when new branch option is selected', async () => {
-      createComponent();
-      expect(wrapper.vm.$data.form.fields.branch_name).toEqual({
-        feedback: null,
-        required: true,
-        state: true,
-        value: 'some-target-branch',
-      });
-
-      findFormRadioGroup().vm.$emit('input', true);
-      await nextTick();
-
-      expect(wrapper.vm.$data.form.fields.branch_name).toEqual({
-        feedback: null,
-        required: true,
-        state: true,
-        value: '',
-      });
-    });
-
     it.each`
       input                     | value                          | emptyRepo | canPushCode | canPushToBranch | exist
       ${'authenticity_token'}   | ${'mock-csrf-token'}           | ${false}  | ${true}     | ${true}         | ${true}
@@ -238,7 +214,12 @@ describe('CommitChangesModal', () => {
       ${'create_merge_request'} | ${undefined}                   | ${true}   | ${false}    | ${true}         | ${false}
     `(
       'passes $input as a hidden input with the correct value',
-      ({ input, value, emptyRepo, canPushCode, canPushToBranch, exist }) => {
+      ({ input, value, emptyRepo, canPushCode, canPushToBranch, exist, fromMergeRequestIid }) => {
+        if (fromMergeRequestIid) {
+          setWindowLocation(
+            `https://gitlab.test/foo?from_merge_request_iid=${fromMergeRequestIid}`,
+          );
+        }
         createComponent({
           props: {
             emptyRepo,

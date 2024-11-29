@@ -95,7 +95,8 @@ export default {
     },
     emptyRepo: {
       type: Boolean,
-      required: true,
+      required: false,
+      default: false,
     },
     isUsingLfs: {
       type: Boolean,
@@ -144,6 +145,7 @@ export default {
           variant: 'confirm',
           loading: this.loading,
           disabled: this.loading || !this.form.state,
+          'data-testid': 'commit-change-modal-commit-button',
         },
       };
 
@@ -191,21 +193,6 @@ export default {
       return !this.isUsingLfs || (this.isUsingLfs && this.lfsWarningDismissed);
     },
   },
-  watch: {
-    createNewBranch: {
-      handler(newValue) {
-        if (newValue) {
-          this.form.fields.branch_name.value = '';
-        } else {
-          this.form.fields.branch_name = {
-            ...this.form.fields.branch_name,
-            value: this.originalBranch,
-            state: true,
-          };
-        }
-      },
-    },
-  },
   methods: {
     show() {
       this.$refs[this.modalId].show();
@@ -220,6 +207,7 @@ export default {
       this.$refs.message?.$el.focus();
     },
     async handlePrimaryAction(e) {
+      window.onbeforeunload = null;
       e.preventDefault(); // Prevent modal from closing
 
       if (this.showLfsWarning) {
@@ -260,6 +248,7 @@ export default {
     v-bind="$attrs"
     :modal-id="modalId"
     :title="title"
+    data-testid="commit-change-modal"
     :action-primary="primaryOptions"
     :action-cancel="cancelOptions"
     @primary="handlePrimaryAction"
@@ -273,7 +262,6 @@ export default {
           </template>
         </gl-sprintf>
       </p>
-
       <p>
         <gl-sprintf :message="$options.i18n.LFS_WARNING_SECONDARY_CONTENT">
           <template #link="{ content }">
@@ -343,7 +331,6 @@ export default {
                   :disabled="loading"
                   name="branch_name"
                   required
-                  :placeholder="__('example-branch-name')"
                   class="gl-mt-2"
                 />
                 <gl-form-checkbox v-if="createNewBranch" v-model="createNewMr" class="gl-mt-4">
@@ -355,7 +342,7 @@ export default {
             </template>
 
             <template v-else>
-              <label for="branchNameInput">
+              <label for="branchNameInput" class="gl-font-normal">
                 {{ $options.i18n.NEW_BRANCH_LABEl }}
               </label>
               <gl-form-input
@@ -366,7 +353,6 @@ export default {
                 :disabled="loading"
                 name="branch_name"
                 required
-                :placeholder="__('example-branch-name')"
                 class="gl-mt-2"
               />
               <gl-form-checkbox v-model="createNewMr" class="gl-mt-4">
