@@ -333,7 +333,6 @@ class IssuableBaseService < ::BaseContainerService
             issue_metrics
             notes
             system_note_metadata
-            vulnerability_issue_links
           ], url: 'https://gitlab.com/gitlab-org/gitlab/-/issues/480369'
         ) do
           execute_hooks(
