@@ -3,6 +3,11 @@ import { GlAlert, GlButton, GlIcon, GlFormCheckbox, GlTooltipDirective } from '@
 import $ from 'jquery';
 // eslint-disable-next-line no-restricted-imports
 import { mapActions, mapGetters, mapState } from 'vuex';
+import { v4 as uuidv4 } from 'uuid';
+import measureCommentTemperature from 'ee/ai/graphql/measure_comment_temperature.mutation.graphql';
+import aiResponseSubscription from 'ee/graphql_shared/subscriptions/ai_completion_response.subscription.graphql';
+import { convertToGraphQLId } from '~/graphql_shared/utils';
+import { TYPENAME_USER } from '~/graphql_shared/constants';
 import { createAlert } from '~/alert';
 import { STATUS_CLOSED, STATUS_MERGED, STATUS_OPEN, STATUS_REOPENED } from '~/issues/constants';
 import { detectAndConfirmSensitiveTokens } from '~/lib/utils/secret_detection';
@@ -11,7 +16,7 @@ import {
   convertToCamelCase,
   slugifyWithUnderscore,
 } from '~/lib/utils/text_utility';
-import { sprintf } from '~/locale';
+import { sprintf, __ } from '~/locale';
 import { InternalEvents } from '~/tracking';
 import { badgeState } from '~/merge_requests/components/merge_request_header.vue';
 import MarkdownEditor from '~/vue_shared/components/markdown/markdown_editor.vue';
@@ -30,9 +35,14 @@ import CommentTypeDropdown from './comment_type_dropdown.vue';
 import DiscussionLockedWidget from './discussion_locked_widget.vue';
 import NoteSignedOutWidget from './note_signed_out_widget.vue';
 
+const CLIENT_SUBSCRIPTION_ID = uuidv4();
+
 export default {
   name: 'CommentForm',
-  i18n: COMMENT_FORM,
+  i18n: {
+    ...COMMENT_FORM,
+    commentMeasureTemperatureButtonTitle: __('Measure temperature'),
+  },
   components: {
     NoteSignedOutWidget,
     DiscussionLockedWidget,
@@ -49,6 +59,7 @@ export default {
     GlTooltip: GlTooltipDirective,
   },
   mixins: [issuableStateMixin, InternalEvents.mixin()],
+  inject: ['resourceGlobalId'],
   props: {
     noteableType: {
       type: String,
@@ -62,6 +73,7 @@ export default {
       errors: [],
       noteIsInternal: false,
       isSubmitting: false,
+      messageTemp: null,
       formFieldProps: {
         'aria-label': this.$options.i18n.comment,
         placeholder: this.$options.i18n.bodyPlaceholder,
@@ -71,6 +83,30 @@ export default {
         'data-testid': 'comment-field',
       },
     };
+  },
+  apollo: {
+    $subscribe: {
+      // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties
+      aiCompletionResponse: {
+        query: aiResponseSubscription,
+        skip: true, // We manually start and stop the subscription.
+        variables() {
+          return {
+            resourceId: this.resourceGlobalId,
+            clientSubscriptionId: CLIENT_SUBSCRIPTION_ID,
+            userId: convertToGraphQLId(TYPENAME_USER, gon.current_user_id),
+          };
+        },
+        async result() {
+          // const { errors, content } = data.aiCompletionResponse || {};
+
+          debugger;
+        },
+        error() {
+          debugger;
+        },
+      },
+    },
   },
   computed: {
     ...mapGetters([
@@ -338,6 +374,28 @@ export default {
     append(value) {
       this.$refs.markdownEditor.append(value);
     },
+    async checkMessageTemperature() {
+      if (this.note.length > 0) {
+        this.$apollo
+          .mutate({
+            mutation: measureCommentTemperature,
+            variables: {
+              content: this.note,
+              resourceId: this.resourceGlobalId,
+              clientSubscriptionId: CLIENT_SUBSCRIPTION_ID,
+            },
+          })
+          .then(({ data }) => {
+            const error = data.aiAction.errors[0];
+            if (error) {
+              debugger;
+            }
+          })
+          .catch(() => {
+            debugger;
+          });
+      }
+    },
   },
 };
 </script>
@@ -440,6 +498,10 @@ export default {
                   @click="handleSave"
                 />
               </template>
+              <gl-button
+                @click="checkMessageTemperature"
+                >{{ $options.i18n.commentMeasureTemperatureButtonTitle }}</gl-button
+              >
               <gl-button
                 v-if="canToggleIssueState"
                 :loading="isToggleStateButtonLoading"
