@@ -26,8 +26,6 @@ import HighlightWorker from '~/vue_shared/components/source_viewer/workers/highl
 import initAmbiguousRefModal from '~/ref/init_ambiguous_ref_modal';
 import { InternalEvents } from '~/tracking';
 import { initFindFileShortcut } from '~/projects/behaviors';
-import initHeaderApp from '~/repository/init_header_app';
-import createRouter from '~/repository/router';
 
 Vue.use(Vuex);
 Vue.use(VueApollo);
@@ -36,6 +34,8 @@ Vue.use(VueRouter);
 const apolloProvider = new VueApollo({
   defaultClient: createDefaultClient(),
 });
+
+const router = new VueRouter({ mode: 'history' });
 
 const viewBlobEl = document.querySelector('#js-view-blob-app');
 
@@ -84,9 +84,6 @@ if (viewBlobEl) {
     canDownloadCode,
     ...dataset
   } = viewBlobEl.dataset;
-  const router = createRouter(projectPath, originalBranch);
-
-  initHeaderApp({ router, isBlobView: true });
 
   // eslint-disable-next-line no-new
   new Vue({
@@ -218,7 +215,7 @@ if (treeHistoryLinkEl) {
   // eslint-disable-next-line no-new
   new Vue({
     el: treeHistoryLinkEl,
-    router: new VueRouter({ mode: 'history' }),
+    router,
     render(h) {
       const url = generateHistoryUrl(
         historyLink,
