@@ -136,6 +136,8 @@ Doorkeeper.configure do
 
   custom_access_token_attributes [:organization_id]
 
+  enable_dynamic_scopes
+
   # Following doorkeeper monkey patches are to identify the organization on best effort basis
   Doorkeeper::Server.class_eval do
     def parameters
