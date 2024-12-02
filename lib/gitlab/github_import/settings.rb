@@ -70,15 +70,6 @@ module Gitlab
         !enabled?(stage_name)
       end
 
-      # This checks if user mapping is enabled for Github only since Gitea import check is done
-      # in LegacyGithubImport
-      def user_contribution_mapping_enabled
-        return false unless project.import_type == ::Import::SOURCE_GITHUB.to_s
-
-        Feature.enabled?(:importer_user_mapping, project.creator) &&
-          Feature.enabled?(:github_user_mapping, project.creator)
-      end
-
       def user_mapping_enabled?
         project.import_data&.data&.dig('user_contribution_mapping_enabled') || false
       end
@@ -94,6 +85,21 @@ module Gitlab
           enabled = Gitlab::Utils.to_boolean(user_settings[stage_name], default: false)
           [stage_name, enabled]
         end
+      end
+
+      def user_contribution_mapping_enabled
+        creator_id = project.creator_id
+
+        return false unless Feature.enabled?(:importer_user_mapping, User.actor_from_id(creator_id))
+
+        flag_by_type = case project.import_type
+                       when ::Import::SOURCE_GITHUB.to_s
+                         Feature.enabled?(:github_user_mapping, User.actor_from_id(creator_id))
+                       when ::Import::SOURCE_GITEA.to_s
+                         Feature.enabled?(:gitea_user_mapping, User.actor_from_id(creator_id))
+                       end
+
+        !!flag_by_type
       end
     end
   end
