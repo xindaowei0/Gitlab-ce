@@ -178,6 +178,9 @@ module Types
       field :warning_messages, [Types::Ci::PipelineMessageType], null: true,
         description: 'Pipeline warning messages.'
 
+      field :error_messages, [Types::Ci::PipelineMessageType], null: true,
+        description: 'Pipeline error messages.'
+
       field :merge_request_event_type, Types::Ci::PipelineMergeRequestEventTypeEnum, null: true,
         description: "Event type of the pipeline associated with a merge request."
 
