@@ -2109,6 +2109,9 @@ msgstr ""
 msgid "A non-confidential work item cannot have a confidential parent."
 msgstr ""
 
+msgid "A parent group has selected \"Only direct members.\" It cannot be overridden by this group."
+msgstr ""
+
 msgid "A parent must be provided when bulk updating issuables"
 msgstr ""
 
@@ -2398,9 +2401,6 @@ msgid "API authentication token from Campfire. To get the token, sign in to Camp
 msgstr ""
 
 msgid "API key"
-msgstr ""
-
-msgid "API token of the Packagist server."
 msgstr ""
 
 msgid "APIFuzzing|$VARIABLE_WITH_PASSWORD"
@@ -3899,9 +3899,6 @@ msgstr ""
 msgid "AdminSelfHostedModels|An error occurred while loading self-hosted models. Please try again."
 msgstr ""
 
-msgid "AdminSelfHostedModels|An error occurred while loading the self-hosted model. Please try again."
-msgstr ""
-
 msgid "AdminSelfHostedModels|An error occurred while updating the sefl-hosted model, please try again."
 msgstr ""
 
@@ -5129,9 +5126,6 @@ msgstr ""
 msgid "AiImpactAnalytics|%{duoChatContributorsCount} out of %{duoAssignedUsersCount} GitLab Duo users interacted with Duo Chat in the last 30 days. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
-msgid "AiImpactAnalytics|%{duoUsedCount} out of %{duoAssignedUsersCount} GitLab Duo assigned seats used at least one AI feature in the last 30 days. %{linkStart}Learn more%{linkEnd}."
-msgstr ""
-
 msgid "AiImpactAnalytics|Code Suggestions acceptance usage"
 msgstr ""
 
@@ -5139,9 +5133,6 @@ msgid "AiImpactAnalytics|Code Suggestions usage"
 msgstr ""
 
 msgid "AiImpactAnalytics|Duo Chat: Unique users"
-msgstr ""
-
-msgid "AiImpactAnalytics|Duo seats: Assigned and used"
 msgstr ""
 
 msgid "AiImpactAnalytics|Monthly user engagement with AI Code Suggestions. Percentage ratio calculated as monthly unique Code Suggestions users / total monthly unique code contributors in the last 30 days. %{linkStart}Learn more%{linkEnd}."
@@ -5646,6 +5637,9 @@ msgid "All changes are committed"
 msgstr ""
 
 msgid "All child items must be confidential in order to turn on confidentiality."
+msgstr ""
+
+msgid "All direct and inherited members of the group or project"
 msgstr ""
 
 msgid "All environments"
@@ -6336,6 +6330,9 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "An unauthenticated user"
+msgstr ""
+
+msgid "An unexpected error occurred"
 msgstr ""
 
 msgid "An unexpected error occurred while checking the project environment."
@@ -8655,6 +8652,9 @@ msgstr ""
 msgid "Bi-weekly code coverage"
 msgstr ""
 
+msgid "Billable Users"
+msgstr ""
+
 msgid "Billable users"
 msgstr ""
 
@@ -10619,9 +10619,6 @@ msgstr ""
 msgid "CICD|Default to Auto DevOps pipeline for all projects"
 msgstr ""
 
-msgid "CICD|Delete old pipelines"
-msgstr ""
-
 msgid "CICD|Deployment strategy"
 msgstr ""
 
@@ -10668,9 +10665,6 @@ msgid "CICD|Paste a group or project path to authorize access into this project.
 msgstr ""
 
 msgid "CICD|Pipelines and jobs cannot be cancelled"
-msgstr ""
-
-msgid "CICD|Pipelines older than the configured time are deleted. Leave empty to never delete pipelines automatically. The default unit is in days, but you can use other units, for example %{code_open}15 days%{code_close}, %{code_open}1 month%{code_close}, %{code_open}1 year%{code_close}. Minimum value is 1 day and maximum value is 1 year."
 msgstr ""
 
 msgid "CICD|Prevent CI/CD job tokens from this project from being used to access other projects unless the other project is added to the allowlist. It is a security risk to disable this feature, because unauthorized projects might attempt to retrieve an active token and access the API. %{linkStart}Learn more%{linkEnd}."
@@ -11018,9 +11012,6 @@ msgstr ""
 msgid "CascadingSettings|Enforce for all subgroups"
 msgstr ""
 
-msgid "CascadingSettings|Enforce this setting for all groups on this instance."
-msgstr ""
-
 msgid "CascadingSettings|Lock tooltip icon"
 msgstr ""
 
@@ -11339,6 +11330,97 @@ msgstr ""
 msgid "Checking username availability..."
 msgstr ""
 
+msgid "Checkout|$%{selectedPlanPrice} per 10 GB storage pack per year"
+msgstr ""
+
+msgid "Checkout|$%{selectedPlanPrice} per pack of 1,000 compute minutes"
+msgstr ""
+
+msgid "Checkout|%d compute pack"
+msgid_plural "Checkout|%d compute packs"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Checkout|%{cardType} ending in %{lastFourDigits}"
+msgstr ""
+
+msgid "Checkout|%{name}'s compute minutes"
+msgstr ""
+
+msgid "Checkout|%{name}'s storage subscription"
+msgstr ""
+
+msgid "Checkout|%{quantity} GB of storage"
+msgstr ""
+
+msgid "Checkout|%{quantity} compute minutes"
+msgstr ""
+
+msgid "Checkout|%{quantity} storage pack"
+msgid_plural "Checkout|%{quantity} storage packs"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Checkout|%{startDate} - %{endDate}"
+msgstr ""
+
+msgid "Checkout|(may be %{linkStart}charged upon purchase%{linkEnd})"
+msgstr ""
+
+msgid "Checkout|(x%{quantity})"
+msgstr ""
+
+msgid "Checkout|An unknown error has occurred. Please try again by refreshing this page."
+msgstr ""
+
+msgid "Checkout|Billing address"
+msgstr ""
+
+msgid "Checkout|Billing contact"
+msgstr ""
+
+msgid "Checkout|Checkout"
+msgstr ""
+
+msgid "Checkout|City"
+msgstr ""
+
+msgid "Checkout|Company information"
+msgstr ""
+
+msgid "Checkout|Compute pack"
+msgstr ""
+
+msgid "Checkout|Compute packs are only used after you've used your subscription's monthly quota. The additional compute minutes will roll over month to month and are valid for one year."
+msgstr ""
+
+msgid "Checkout|Confirm purchase"
+msgstr ""
+
+msgid "Checkout|Confirming..."
+msgstr ""
+
+msgid "Checkout|Contact information"
+msgstr ""
+
+msgid "Checkout|Continue to billing"
+msgstr ""
+
+msgid "Checkout|Continue to payment"
+msgstr ""
+
+msgid "Checkout|Country"
+msgstr ""
+
+msgid "Checkout|Edit"
+msgstr ""
+
+msgid "Checkout|Edit in Customers Portal"
+msgstr ""
+
+msgid "Checkout|Exp %{expirationMonth}/%{expirationYear}"
+msgstr ""
+
 msgid "Checkout|Failed to load countries. Please try again."
 msgstr ""
 
@@ -11348,7 +11430,73 @@ msgstr ""
 msgid "Checkout|Failed to load the payment form. Refresh the page and try again."
 msgstr ""
 
+msgid "Checkout|GB"
+msgstr ""
+
+msgid "Checkout|Manage the subscription and billing contacts for your billing account in the %{customersPortalLinkStart}Customers Portal%{customersPortalLinkEnd}. Learn more about %{manageContactsLinkStart}how to manage your contacts%{manageContactsLinkEnd}."
+msgstr ""
+
+msgid "Checkout|Must be 1 or more. Cannot be a decimal."
+msgstr ""
+
+msgid "Checkout|Payment method"
+msgstr ""
+
+msgid "Checkout|Purchase details"
+msgstr ""
+
+msgid "Checkout|Select a country"
+msgstr ""
+
+msgid "Checkout|Select a state"
+msgstr ""
+
+msgid "Checkout|State"
+msgstr ""
+
+msgid "Checkout|Storage packs"
+msgstr ""
+
+msgid "Checkout|Street address"
+msgstr ""
+
+msgid "Checkout|Subscription contact"
+msgstr ""
+
+msgid "Checkout|Subtotal"
+msgstr ""
+
+msgid "Checkout|Tax"
+msgstr ""
+
+msgid "Checkout|Tax ID"
+msgstr ""
+
+msgid "Checkout|Total"
+msgstr ""
+
+msgid "Checkout|Total compute minutes: %{quantity}"
+msgstr ""
+
+msgid "Checkout|Total storage: %{quantity} GB"
+msgstr ""
+
+msgid "Checkout|Your storage subscription has the same term as your main subscription, and the price is prorated accordingly."
+msgstr ""
+
 msgid "Checkout|Your subscription will be applied to this group"
+msgstr ""
+
+msgid "Checkout|Zip code"
+msgstr ""
+
+msgid "Checkout|compute minutes"
+msgstr ""
+
+msgid "Checkout|x %{quantity} %{units} per pack"
+msgstr ""
+
+msgid "Checkout|x %{quantity} %{units} per pack ="
 msgstr ""
 
 msgid "Cherry-pick this commit"
@@ -14057,9 +14205,6 @@ msgstr ""
 msgid "ComplianceFrameworks|Error fetching compliance frameworks data. Please refresh the page or try a different framework"
 msgstr ""
 
-msgid "ComplianceFrameworks|Error fetching compliance requirements controls data. Please refresh the page."
-msgstr ""
-
 msgid "ComplianceFrameworks|Go to the %{linkStart}compliance center / project page%{linkEnd} to apply projects for this framework."
 msgstr ""
 
@@ -14163,6 +14308,9 @@ msgid "ComplianceFrameworks|The default framework can't be deleted"
 msgstr ""
 
 msgid "ComplianceFrameworks|There can be only one default framework."
+msgstr ""
+
+msgid "ComplianceFrameworks|This project is covered by the rules defined in the compliance framework. Only admins of the parent group can edit the compliance framework."
 msgstr ""
 
 msgid "ComplianceFrameworks|To link this policy and framework,  edit  the policy's scope."
@@ -14360,18 +14508,6 @@ msgstr ""
 msgid "ComplianceStandardsAdherence|Date since last status change"
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|Enable DAST scanner"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Enable DAST scanner in the project's security configuration to satisfy this requirement."
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Enable SAST scanner"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Enable SAST scanner in the project's security configuration to satisfy this requirement."
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|Failure reason"
 msgstr ""
 
@@ -14390,13 +14526,13 @@ msgstr ""
 msgid "ComplianceStandardsAdherence|Have a valid rule that prevents author-approved merge requests from being merged"
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|Have a valid rule that prevents merge requests with fewer than one non-author approval from being merged"
+msgid "ComplianceStandardsAdherence|Have a valid rule that prevents merge requests with less than one non-author approval from being merged"
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|Have a valid rule that prevents merge requests with fewer than two approvals from being merged"
+msgid "ComplianceStandardsAdherence|Have a valid rule that prevents merge requests with less than two approvals from being merged"
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|Have a valid rule that prevents users from approving merge requests that they've added commits to"
+msgid "ComplianceStandardsAdherence|Have a valid rule that prevents users from approving merge requests where they’ve added commits"
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|How to fix"
@@ -14700,6 +14836,9 @@ msgid "Configure your Git identity locally to use it only for this project:"
 msgstr ""
 
 msgid "Configure your environments to be deployed to specific geographical regions"
+msgstr ""
+
+msgid "Configuring path_prefix is only allowed when using multiple pages deployments per project, which is disabled for your project."
 msgstr ""
 
 msgid "Confirm"
@@ -15954,6 +16093,9 @@ msgid "Could not find design."
 msgstr ""
 
 msgid "Could not find iteration"
+msgstr ""
+
+msgid "Could not get the data properly"
 msgstr ""
 
 msgid "Could not load the user chart. Please refresh the page to try again."
@@ -17353,10 +17495,19 @@ msgstr ""
 msgid "DastConfig|Not enabled"
 msgstr ""
 
+msgid "DastProfiles| Customize the behavior of DAST using additional variables. For a full list of available variables, refer to the %{linkStart}DAST documentation%{linkEnd}."
+msgstr ""
+
 msgid "DastProfiles|%{linkStart}Headers may appear in vulnerability reports%{linkEnd}."
 msgstr ""
 
 msgid "DastProfiles|/graphql"
+msgstr ""
+
+msgid "DastProfiles|A comma-separated list of actions to be run after login but before login verification. Currently supports `click` actions."
+msgstr ""
+
+msgid "DastProfiles|A comma-separated list of selectors representing elements to click on prior to entering the DAST_AUTH_USERNAME and DAST_AUTH_PASSWORD into the login form."
 msgstr ""
 
 msgid "DastProfiles|A passive scan monitors all HTTP messages (requests and responses) sent to the target. An active scan attacks the target to find potential vulnerabilities."
@@ -17377,7 +17528,16 @@ msgstr ""
 msgid "DastProfiles|Active"
 msgstr ""
 
+msgid "DastProfiles|Add DAST variable"
+msgstr ""
+
+msgid "DastProfiles|Add variable"
+msgstr ""
+
 msgid "DastProfiles|Additional request headers (optional)"
+msgstr ""
+
+msgid "DastProfiles|Additional variables"
 msgstr ""
 
 msgid "DastProfiles|Are you sure you want to delete this profile?"
@@ -17441,6 +17601,9 @@ msgid "DastProfiles|Debug messages"
 msgstr ""
 
 msgid "DastProfiles|Delete profile"
+msgstr ""
+
+msgid "DastProfiles|Disables clearing of username and password fields before attempting manual login. Set to false by default."
 msgstr ""
 
 msgid "DastProfiles|Edit profile"
@@ -17524,6 +17687,9 @@ msgstr ""
 msgid "DastProfiles|No site profiles created yet"
 msgstr ""
 
+msgid "DastProfiles|No variables found"
+msgstr ""
+
 msgid "DastProfiles|Not Validated"
 msgstr ""
 
@@ -17578,10 +17744,16 @@ msgstr ""
 msgid "DastProfiles|Scanner profiles"
 msgstr ""
 
+msgid "DastProfiles|Search..."
+msgstr ""
+
 msgid "DastProfiles|Select a scanner profile to run a DAST scan"
 msgstr ""
 
 msgid "DastProfiles|Select a site profile to run a DAST scan"
+msgstr ""
+
+msgid "DastProfiles|Select a variable"
 msgstr ""
 
 msgid "DastProfiles|Select scanner profile"
@@ -17617,10 +17789,16 @@ msgstr ""
 msgid "DastProfiles|Target timeout"
 msgstr ""
 
+msgid "DastProfiles|The maximum amount of time to wait for the active scan phase of the scan to complete. Defaults to 3h."
+msgstr ""
+
 msgid "DastProfiles|The maximum number of minutes allowed for the crawler to traverse the site."
 msgstr ""
 
 msgid "DastProfiles|The maximum number of seconds allowed for the site under test to respond to a request."
+msgstr ""
+
+msgid "DastProfiles|The number of active checks to run in parallel. Defaults to 3."
 msgstr ""
 
 msgid "DastProfiles|This profile is currently being used in a policy."
@@ -17654,6 +17832,12 @@ msgid "DastProfiles|Validated"
 msgstr ""
 
 msgid "DastProfiles|Validation status"
+msgstr ""
+
+msgid "DastProfiles|Value"
+msgstr ""
+
+msgid "DastProfiles|Variable"
 msgstr ""
 
 msgid "DastProfiles|Website"
@@ -18298,6 +18482,9 @@ msgid "DeletionSettings|Minimum deletion protection duration is 1 day."
 msgstr ""
 
 msgid "DeletionSettings|Period that deleted groups and projects will remain restorable for. Personal projects are always deleted immediately."
+msgstr ""
+
+msgid "Deloyment|Something went wrong starting the deployment. Please try again later."
 msgstr ""
 
 msgid "Denied authorization of chat nickname %{user_name}."
@@ -18963,9 +19150,6 @@ msgstr ""
 msgid "Deployment|Flux sync failed"
 msgstr ""
 
-msgid "Deployment|Flux sync is suspended"
-msgstr ""
-
 msgid "Deployment|Flux sync reconciled successfully"
 msgstr ""
 
@@ -19038,9 +19222,6 @@ msgid "Deployment|Skipped"
 msgstr ""
 
 msgid "Deployment|Something went wrong approving or rejecting the deployment. Please try again later."
-msgstr ""
-
-msgid "Deployment|Something went wrong starting the deployment. Please try again later."
 msgstr ""
 
 msgid "Deployment|Started %{timeago} by %{username}"
@@ -19192,9 +19373,6 @@ msgstr ""
 msgid "DesignManagement|Could not add a new comment. Please try again."
 msgstr ""
 
-msgid "DesignManagement|Could not award emoji. Please try again."
-msgstr ""
-
 msgid "DesignManagement|Could not create new discussion. Please try again."
 msgstr ""
 
@@ -19202,9 +19380,6 @@ msgid "DesignManagement|Could not delete comment. Please try again."
 msgstr ""
 
 msgid "DesignManagement|Could not find design."
-msgstr ""
-
-msgid "DesignManagement|Could not resolve comment. Please try again."
 msgstr ""
 
 msgid "DesignManagement|Could not update comment. Please try again."
@@ -19273,9 +19448,6 @@ msgid "DesignManagement|Resolve thread"
 msgstr ""
 
 msgid "DesignManagement|Resolved Comments"
-msgstr ""
-
-msgid "DesignManagement|Resolved threads"
 msgstr ""
 
 msgid "DesignManagement|Save changes"
@@ -20180,6 +20352,9 @@ msgstr ""
 msgid "DuoChat|Ask a question about GitLab"
 msgstr ""
 
+msgid "DuoChat|Delete all messages in this conversation."
+msgstr ""
+
 msgid "DuoChat|For example, %{linkStart}what is a fork%{linkEnd}?"
 msgstr ""
 
@@ -20195,7 +20370,13 @@ msgstr ""
 msgid "DuoChat|Included references"
 msgstr ""
 
+msgid "DuoChat|Learn what Duo Chat can do."
+msgstr ""
+
 msgid "DuoChat|No results found"
+msgstr ""
+
+msgid "DuoChat|Reset conversation and ignore the previous messages."
 msgstr ""
 
 msgid "DuoChat|Search %{categoryLabel}..."
@@ -21276,6 +21457,15 @@ msgid "Enter values to populate the .gitlab-ci.yml configuration file."
 msgstr ""
 
 msgid "Enter verification code"
+msgstr ""
+
+msgid "Enter your Packagist server. Defaults to https://packagist.org."
+msgstr ""
+
+msgid "Enter your Packagist token."
+msgstr ""
+
+msgid "Enter your Packagist username."
 msgstr ""
 
 msgid "Enter your password to approve"
@@ -22604,6 +22794,12 @@ msgstr ""
 msgid "Expiring soon"
 msgstr ""
 
+msgid "Expiry notification emails about group and project access tokens should be sent to:"
+msgstr ""
+
+msgid "Expiry notification emails about group and project access tokens within this group should be sent to:"
+msgstr ""
+
 msgid "Explain current vulnerability."
 msgstr ""
 
@@ -23083,9 +23279,6 @@ msgid "Failed to unfollow user"
 msgstr ""
 
 msgid "Failed to update branch!"
-msgstr ""
-
-msgid "Failed to update compliance requirement"
 msgstr ""
 
 msgid "Failed to update environment!"
@@ -24901,6 +25094,9 @@ msgstr ""
 msgid "GitLabPages|Edit"
 msgstr ""
 
+msgid "GitLabPages|Enable parallel deployments"
+msgstr ""
+
 msgid "GitLabPages|Expired"
 msgstr ""
 
@@ -24962,6 +25158,9 @@ msgid "GitLabPages|When enabled, a unique domain is generated to access pages."
 msgstr ""
 
 msgid "GitLabPages|When enabled, all attempts to visit your website through HTTP are automatically redirected to HTTPS using a response with status code 301. Requires a valid certificate for all domains. %{docs_link_start}Learn more.%{link_end}"
+msgstr ""
+
+msgid "GitLabPages|When enabled, you can create parallel deployments of your pages site. %{docs_link_start}Learn more.%{link_end}"
 msgstr ""
 
 msgid "GitLabPages|When using Pages under the general domain of a GitLab instance (%{pages_host}), you cannot use HTTPS with subdomains of subdomains. If your namespace or groupname contains a dot, it does not work. This is a limitation of the HTTP Over TLS protocol. HTTP pages work if you don't redirect HTTP to HTTPS. %{docs_link_start}Learn more.%{link_end}"
@@ -29035,7 +29234,7 @@ msgstr ""
 msgid "Insights|Configure a custom report for insights into your group processes such as amount of issues, bugs, and merge requests per month. %{linkStart}How do I configure an insights report?%{linkEnd}"
 msgstr ""
 
-msgid "Insights|Some items are not visible because the project was filtered out in the insights.yml file (see the projects.only config in the YAML file or the enabled project features (issues, merge requests) in the project settings)."
+msgid "Insights|Some items are not visible beacuse the project was filtered out in the insights.yml file (see the projects.only config in the YAML file or the enabled project features (issues, merge requests) in the project settings)."
 msgstr ""
 
 msgid "Insights|This project is filtered out in the insights.yml file (see the projects.only config for more information)."
@@ -32733,9 +32932,6 @@ msgstr ""
 msgid "Manage comment templates"
 msgstr ""
 
-msgid "Manage configuration"
-msgstr ""
-
 msgid "Manage git repositories with fine-grained access controls that keep your code secure."
 msgstr ""
 
@@ -34639,10 +34835,7 @@ msgstr ""
 msgid "Missing or invalid configuration field: :smartcard_ad_cert_format"
 msgstr ""
 
-msgid "Missing/invalid group"
-msgstr ""
-
-msgid "Missing/invalid project"
+msgid "Missing/invalid scope"
 msgstr ""
 
 msgid "MissingSSHKeyWarningLink|Add SSH key"
@@ -36583,9 +36776,6 @@ msgstr ""
 msgid "Not permitted to reset user feed token"
 msgstr ""
 
-msgid "Not permitted to update requirement"
-msgstr ""
-
 msgid "Not ready yet. Try again later."
 msgstr ""
 
@@ -38090,6 +38280,9 @@ msgid "Only SSH"
 msgstr ""
 
 msgid "Only accessible by %{membersPageLinkStart}project members%{membersPageLinkEnd}. Membership must be explicitly granted."
+msgstr ""
+
+msgid "Only direct members of the group or project"
 msgstr ""
 
 msgid "Only effective when remote storage is enabled. Set to 0 for no size limit."
@@ -41278,6 +41471,9 @@ msgid "Please try again"
 msgstr ""
 
 msgid "Please try again or reach out to %{support_link_start}GitLab Support%{support_link_end}."
+msgstr ""
+
+msgid "Please try and refresh the page. If the problem persists please contact support."
 msgstr ""
 
 msgid "Please use an email address or domain you control."
@@ -44829,6 +45025,36 @@ msgid "Purchase more storage"
 msgstr ""
 
 msgid "Purchase seats"
+msgstr ""
+
+msgid "PurchaseStep|An error occurred in the purchase step. If the problem persists please contact support at https://support.gitlab.com."
+msgstr ""
+
+msgid "Purchase|%{stripe3dsLinkStart}3D Secure authentication%{stripe3dsLinkEnd} failed. Please try the credit card again, or %{salesLinkStart}contact our sales team%{salesLinkEnd} to purchase."
+msgstr ""
+
+msgid "Purchase|%{stripe3dsLinkStart}3D Secure authentication%{stripe3dsLinkEnd} is not supported. Please %{salesLinkStart}contact our sales team%{salesLinkEnd} to purchase, or try a different credit card."
+msgstr ""
+
+msgid "Purchase|3D Secure authentication failed"
+msgstr ""
+
+msgid "Purchase|A full name in your profile is required to make a purchase. Check that the full name field in your %{userProfileLinkStart}user profile%{userProfileLinkEnd} has both a first and last name, then retry the purchase. If the problem persists, %{supportLinkStart}contact support%{supportLinkEnd}."
+msgstr ""
+
+msgid "Purchase|An error occurred with your purchase because your group is currently linked to an expired subscription. %{supportLinkStart}Open a support ticket%{supportLinkEnd}, and our support team will assist with a workaround."
+msgstr ""
+
+msgid "Purchase|An error occurred with your purchase. We detected a %{customersPortalLinkStart}Customers Portal%{customersPortalLinkEnd} account that matches your email address, but it has not been linked to your GitLab.com account. Follow the %{linkCustomersPortalHelpLinkStart}instructions to link your Customers Portal account%{linkCustomersPortalHelpLinkEnd}, and retry the purchase. If the problem persists, %{supportLinkStart}contact support%{supportLinkEnd}."
+msgstr ""
+
+msgid "Purchase|Authentication required for this transaction"
+msgstr ""
+
+msgid "Purchase|Your card was declined due to insufficient funds. Make sure you have sufficient funds, then retry the purchase or use a different card. If the problem persists, %{supportLinkStart}contact support%{supportLinkEnd}."
+msgstr ""
+
+msgid "Purchase|Your card was declined. Contact your card issuer for more information or %{salesLinkStart}contact our sales team%{salesLinkEnd} to pay with an alternative payment method."
 msgstr ""
 
 msgid "Purchasing more seats does not automatically approve %{strong_start}requested%{strong_end} users."
@@ -49703,9 +49929,6 @@ msgstr ""
 msgid "SecurityOrchestration|Create security policy"
 msgstr ""
 
-msgid "SecurityOrchestration|Custom roles"
-msgstr ""
-
 msgid "SecurityOrchestration|Custom scan experiment has ended in 17.3"
 msgstr ""
 
@@ -51870,15 +52093,6 @@ msgstr ""
 msgid "Settings saved successfully."
 msgstr ""
 
-msgid "Settings|All direct and inherited members of the group or project"
-msgstr ""
-
-msgid "Settings|Expiry notification emails about group and project access tokens within this group should be sent to:"
-msgstr ""
-
-msgid "Settings|Only direct members of the group or project"
-msgstr ""
-
 msgid "Settings|Unable to load the merge request options settings. Try reloading the page."
 msgstr ""
 
@@ -53883,6 +54097,9 @@ msgstr ""
 msgid "Subscriptions|End date:"
 msgstr ""
 
+msgid "Subscriptions|I accept the %{privacyLinkStart}Privacy Statement%{privacyLinkEnd} and %{termsLinkStart}Terms of Service%{termsLinkEnd}."
+msgstr ""
+
 msgid "Subscriptions|Last sync"
 msgstr ""
 
@@ -55005,6 +55222,9 @@ msgid "That's OK, I don't want to renew"
 msgstr ""
 
 msgid "The %{plan_name} is no longer available to purchase. For more information about how this will impact you, check our %{faq_link_start}frequently asked questions%{faq_link_end}."
+msgstr ""
+
+msgid "The %{trueUpLinkStart}true-up model%{trueUpLinkEnd} allows having more users, and additional users will incur a retroactive charge on renewal."
 msgstr ""
 
 msgid "The %{type} contains the following error:"
@@ -57239,9 +57459,6 @@ msgstr ""
 msgid "To avoid future interruption to notifications for %{project_or_group}, update your notification preferences."
 msgstr ""
 
-msgid "To configure a path_prefix, please add a license to your project."
-msgstr ""
-
 msgid "To connect an SVN repository, check out %{svn_link}."
 msgstr ""
 
@@ -58600,9 +58817,6 @@ msgstr ""
 msgid "URL of the Mock CI integration."
 msgstr ""
 
-msgid "URL of the Packagist server. The default value is `https://packagist.org`."
-msgstr ""
-
 msgid "URL of the Squash TM webhook."
 msgstr ""
 
@@ -59272,9 +59486,6 @@ msgstr ""
 msgid "UsageQuota|Code packages and container images."
 msgstr ""
 
-msgid "UsageQuota|Compute units usage is calculated based on shared runners duration with cost factors applied."
-msgstr ""
-
 msgid "UsageQuota|Compute usage"
 msgstr ""
 
@@ -59942,22 +60153,22 @@ msgstr ""
 msgid "UserList|created %{timeago}"
 msgstr ""
 
-msgid "UserMapping|%{count} placeholder users were kept as placeholders."
+msgid "UserMapping|%{count} placeholders were kept as placeholders."
 msgstr ""
 
-msgid "UserMapping|%{reassign_to_name} (%{reassign_to_username}) has declined your request to reassign contributions from %{source_name} (%{source_username}) on %{source_hostname} to them in %{destination_group}. To reassign these contributions to another user, go to the \"Members\" page of %{destination_group}."
+msgid "UserMapping|%{reassign_to_name} (%{reassign_to_username}) has declined your request to reassign contributions of %{source_name} (%{source_username}) on %{source_hostname} to them on %{destination_group}. To reassign these contributions to another user, visit the Members page of %{destination_group}."
 msgstr ""
 
-msgid "UserMapping|%{reassigned_by_name} (%{reassigned_by_username}) wants to reassign contributions from %{source_name} (%{source_username}) on %{source_hostname} to you in %{destination_group}."
-msgstr ""
-
-msgid "UserMapping|After you select \"Reassign\", users receive an email to accept the reassignment. Accepted reassignments cannot be undone, so check all data carefully before you continue."
+msgid "UserMapping|%{reassigned_by_name} (%{reassigned_by_username}) wants to reassign contributions made by %{source_name} (%{source_username}) on %{source_hostname} to you in %{destination_group}."
 msgstr ""
 
 msgid "UserMapping|Approve reassignment"
 msgstr ""
 
-msgid "UserMapping|Approve reassignments only from users you trust. After you approve, contributions are assigned to you permanently."
+msgid "UserMapping|Approve reassignments only from users that you trust. After approval, contributions will be assigned to you. The assignment is permanent."
+msgstr ""
+
+msgid "UserMapping|As part of the import, placeholder users were created on %{group_names} and these users were assigned group membership and contributions from %{source_hostname}. To reassign contributions from placeholder users to GitLab users, visit the Members page of %{group_links}."
 msgstr ""
 
 msgid "UserMapping|Awaiting reassignment"
@@ -59966,28 +60177,16 @@ msgstr ""
 msgid "UserMapping|Contribution and membership reassignment cannot be undone. Incorrect reassignment %{linkStart}poses a security risk%{linkEnd}, so check carefully before you reassign."
 msgstr ""
 
-msgid "UserMapping|Could not upload the file. Check that the file follows the CSV template and try again."
+msgid "UserMapping|Don't reassign"
 msgstr ""
 
-msgid "UserMapping|Do not reassign"
-msgstr ""
-
-msgid "UserMapping|Download the prefilled CSV template."
+msgid "UserMapping|Download the pre-filled CSV template."
 msgstr ""
 
 msgid "UserMapping|Drop your file here or %{linkStart}click to upload%{linkEnd}."
 msgstr ""
 
-msgid "UserMapping|For more information, see %{link_start}accept contribution reassignment%{link_end}. %{strong_open}If you do not recognize this request, %{report_link_start}report abuse%{report_link_end}.%{strong_close}"
-msgstr ""
-
-msgid "UserMapping|For more information, see accept contribution reassignment (%{help_link}). If you do not recognize this request, report abuse (%{report_link})."
-msgstr ""
-
-msgid "UserMapping|How do I accept reassignments?"
-msgstr ""
-
-msgid "UserMapping|If you keep all as placeholders, you cannot reassign their contributions to users at a later time. Ensure all required reassignments are completed before you keep all as placeholders."
+msgid "UserMapping|If you keep all remaining placeholders, you cannot reassign their contributions to users in the future. Ensure all required reassignments are completed before choosing to keep remaining placeholders."
 msgstr ""
 
 msgid "UserMapping|Import details:"
@@ -59999,19 +60198,16 @@ msgstr ""
 msgid "UserMapping|Imported to: %{destination_group}"
 msgstr ""
 
-msgid "UserMapping|Keep all as placeholders"
+msgid "UserMapping|Keep all as placeholder"
 msgstr ""
 
 msgid "UserMapping|Keep all as placeholders?"
 msgstr ""
 
-msgid "UserMapping|Keeping all as placeholders could not be done."
-msgstr ""
-
 msgid "UserMapping|Kept as placeholder"
 msgstr ""
 
-msgid "UserMapping|Notification email could not be sent again."
+msgid "UserMapping|Learn more about reassignments"
 msgstr ""
 
 msgid "UserMapping|Notification email sent."
@@ -60020,13 +60216,16 @@ msgstr ""
 msgid "UserMapping|Notify again"
 msgstr ""
 
+msgid "UserMapping|Once you select \"Reassign\", the processing will start and users will receive an email to accept the contribution reassignment. Once a user has accepted the reassignment, it cannot be undone. Check all data is correct before continuing."
+msgstr ""
+
 msgid "UserMapping|Original user: %{source_name} (%{source_username})"
 msgstr ""
 
 msgid "UserMapping|Pending approval"
 msgstr ""
 
-msgid "UserMapping|Placeholder %{name} (@%{username}) was kept as a placeholder."
+msgid "UserMapping|Placeholder %{name} (@%{username}) kept as placeholder."
 msgstr ""
 
 msgid "UserMapping|Placeholder deleted"
@@ -60035,31 +60234,22 @@ msgstr ""
 msgid "UserMapping|Placeholder user"
 msgstr ""
 
-msgid "UserMapping|Placeholder user could not be reassigned."
-msgstr ""
-
-msgid "UserMapping|Placeholder user made permanent."
+msgid "UserMapping|Placeholder user was made permanent."
 msgstr ""
 
 msgid "UserMapping|Placeholder users awaiting reassignment"
 msgstr ""
 
-msgid "UserMapping|Placeholder users could not be fetched."
-msgstr ""
-
-msgid "UserMapping|Placeholder users were created in %{group_names}. These users were assigned group memberships and contributions from %{source_hostname}. To reassign contributions from placeholder users to GitLab users, go to the \"Members\" page of %{group_links}."
-msgstr ""
-
 msgid "UserMapping|Placeholders"
+msgstr ""
+
+msgid "UserMapping|Re-assign to"
 msgstr ""
 
 msgid "UserMapping|Reassign"
 msgstr ""
 
 msgid "UserMapping|Reassign placeholder to"
-msgstr ""
-
-msgid "UserMapping|Reassign to"
 msgstr ""
 
 msgid "UserMapping|Reassign with CSV file"
@@ -60080,9 +60270,6 @@ msgstr ""
 msgid "UserMapping|Reassigning"
 msgstr ""
 
-msgid "UserMapping|Reassigning placeholder user could not be canceled."
-msgstr ""
-
 msgid "UserMapping|Reassignment approved"
 msgstr ""
 
@@ -60092,19 +60279,16 @@ msgstr ""
 msgid "UserMapping|Reassignment failed."
 msgstr ""
 
+msgid "UserMapping|Reassignment has not started."
+msgstr ""
+
 msgid "UserMapping|Reassignment in progress."
 msgstr ""
 
 msgid "UserMapping|Reassignment not available"
 msgstr ""
 
-msgid "UserMapping|Reassignment not started."
-msgstr ""
-
 msgid "UserMapping|Reassignment rejected"
-msgstr ""
-
-msgid "UserMapping|Reassignment rejected by user."
 msgstr ""
 
 msgid "UserMapping|Reassignment status"
@@ -60116,10 +60300,13 @@ msgstr ""
 msgid "UserMapping|Reassignment waiting on user approval."
 msgstr ""
 
-msgid "UserMapping|Reassignments in %{group} rejected"
+msgid "UserMapping|Reassignment was rejected by user."
 msgstr ""
 
-msgid "UserMapping|Reassignments in %{group} waiting for review"
+msgid "UserMapping|Reassignments on %{group} rejected"
+msgstr ""
+
+msgid "UserMapping|Reassignments on %{group} waiting for review"
 msgstr ""
 
 msgid "UserMapping|Reject"
@@ -60128,7 +60315,7 @@ msgstr ""
 msgid "UserMapping|Rejected"
 msgstr ""
 
-msgid "UserMapping|Review and complete the CSV file."
+msgid "UserMapping|Review and complete filling out the CSV file."
 msgstr ""
 
 msgid "UserMapping|Review reassignment details"
@@ -60149,10 +60336,34 @@ msgstr ""
 msgid "UserMapping|The invitation could not be declined."
 msgstr ""
 
-msgid "UserMapping|Upload the completed CSV file."
+msgid "UserMapping|There was a problem cancelling placeholder user reassignment."
 msgstr ""
 
-msgid "UserMapping|Use a CSV file to reassign contributions from placeholder users to existing group members. For more information, see %{linkStart}reassign contributions and memberships%{linkEnd}."
+msgid "UserMapping|There was a problem fetching placeholder users."
+msgstr ""
+
+msgid "UserMapping|There was a problem keeping all placeholder users."
+msgstr ""
+
+msgid "UserMapping|There was a problem reassigning placeholder user."
+msgstr ""
+
+msgid "UserMapping|There was a problem resending notification email."
+msgstr ""
+
+msgid "UserMapping|To learn more about reassignments, %{link_start}visit the docs%{link_end}. %{strong_open}If you don't recognize this request, %{report_link_start}report abuse%{report_link_end}.%{strong_close}"
+msgstr ""
+
+msgid "UserMapping|To learn more about reassignments, visit the docs (%{help_link}). If you don't recognize this request, report abuse (%{report_link})."
+msgstr ""
+
+msgid "UserMapping|Unable to upload the file. Check that the file follows the CSV template and try again."
+msgstr ""
+
+msgid "UserMapping|Upload reviewed and completed CSV file."
+msgstr ""
+
+msgid "UserMapping|Use a CSV file to reassign contributions from placeholder users to existing group members. This can be done in a few steps. %{linkStart}Learn more about matching users by CSV%{linkEnd}."
 msgstr ""
 
 msgid "UserMapping|You can assign only active users with regular or auditor access. To assign users with administrator access, ask your GitLab administrator to enable the \"Allow contribution mapping to admins\" setting."
@@ -60161,13 +60372,13 @@ msgstr ""
 msgid "UserMapping|You can assign users with regular, auditor, or administrator access only."
 msgstr ""
 
-msgid "UserMapping|You have approved the reassignment of contributions from %{strong_open}%{source_user_name} (@%{source_username})%{strong_close} on %{strong_open}%{source_hostname}%{strong_close} to yourself in %{strong_open}%{destination_group}%{strong_close}. The reassignment is in progress."
+msgid "UserMapping|You have approved the reassignment of contributions from %{strong_open}%{source_user_name} (@%{source_username})%{strong_close} on %{strong_open}%{source_hostname}%{strong_close} to yourself on the group %{strong_open}%{destination_group}%{strong_close}. Reassignment processing is in progress."
 msgstr ""
 
-msgid "UserMapping|You have rejected the reassignment of contributions from %{strong_open}%{source_user_name} (@%{source_username})%{strong_close} on %{strong_open}%{source_hostname}%{strong_close} to yourself in %{strong_open}%{destination_group}%{strong_close}."
+msgid "UserMapping|You have rejected the reassignment of contributions from %{strong_open}%{source_user_name} (@%{source_username})%{strong_close} on %{strong_open}%{source_hostname}%{strong_close} to yourself on the group %{strong_open}%{destination_group}%{strong_close}."
 msgstr ""
 
-msgid "UserMapping|You might have already accepted or rejected the reassignment, or the assignment might have been canceled."
+msgid "UserMapping|You might have already accepted or rejected the reassignment, or it might have been canceled by the group owner."
 msgstr ""
 
 msgid "UserProfile|%{count} %{file}"
@@ -60377,9 +60588,6 @@ msgstr ""
 msgid "Username is available."
 msgstr ""
 
-msgid "Username of a Packagist account."
-msgstr ""
-
 msgid "Username of the Jenkins server."
 msgstr ""
 
@@ -60417,6 +60625,9 @@ msgid "Users can select 'Remember me' on sign-in to keep their session active be
 msgstr ""
 
 msgid "Users cannot be added to projects in this group"
+msgstr ""
+
+msgid "Users in License"
 msgstr ""
 
 msgid "Users in subscription"
@@ -60935,9 +61146,6 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "View replaced file @ "
-msgstr ""
-
-msgid "View report"
 msgstr ""
 
 msgid "View seat usage"
@@ -62901,9 +63109,6 @@ msgstr ""
 msgid "WorkItem|Search existing items, paste URL, or enter reference ID"
 msgstr ""
 
-msgid "WorkItem|Select a group"
-msgstr ""
-
 msgid "WorkItem|Select a project"
 msgstr ""
 
@@ -64388,9 +64593,6 @@ msgid "Your authorized applications"
 msgstr ""
 
 msgid "Your browser doesn't support WebAuthn. Please use a supported browser, e.g. Chrome (67+) or Firefox (60+)."
-msgstr ""
-
-msgid "Your changes can be committed to %{branchName} because a merge request is open."
 msgstr ""
 
 msgid "Your changes can be committed to %{branch_name} because a merge request is open."
@@ -66339,9 +66541,6 @@ msgid "must be at least 1 day"
 msgstr ""
 
 msgid "must be before %{expiry_date}"
-msgstr ""
-
-msgid "must be between 1 day and 1 year"
 msgstr ""
 
 msgid "must be enabled."
