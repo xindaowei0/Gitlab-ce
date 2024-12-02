@@ -284,6 +284,8 @@ InitializerConnections.raise_if_new_database_connection do
     get '/projects/:id' => 'projects/redirect#redirect_from_id'
     get '/-/p/:id' => 'projects/redirect#redirect_from_id'
 
+    get '/test-frontend-components' => 'development/frontend_components#index'
+
     draw :git_http
     draw :api
     draw :activity_pub

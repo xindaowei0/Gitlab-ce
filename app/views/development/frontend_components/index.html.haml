@@ -1,0 +1,8 @@
+- page_title _("Frontend Components Test")
+- @breadcrumb_link = nil
+- add_page_specific_style 'page_bundles/frontend_components'
+
+= content_for :meta_tags do
+  = auto_discovery_link_tag(:atom, { title: "Frontend Components Test" })
+
+#frontend-components-app{ data: {} }

@@ -17897,6 +17897,30 @@ msgstr ""
 msgid "Debug"
 msgstr ""
 
+msgid "Debug|Click to reload component for changes to Provide to take effect"
+msgstr ""
+
+msgid "Debug|Component Path"
+msgstr ""
+
+msgid "Debug|Enter the full or partial file path of your component."
+msgstr ""
+
+msgid "Debug|Failed to load props."
+msgstr ""
+
+msgid "Debug|Please select a file path."
+msgstr ""
+
+msgid "Debug|Props & Internal State"
+msgstr ""
+
+msgid "Debug|Provide"
+msgstr ""
+
+msgid "Debug|Rendered Component"
+msgstr ""
+
 msgid "Dec"
 msgstr ""
 
@@ -23962,6 +23986,9 @@ msgid "From line %{line1} to %{line2}"
 msgstr ""
 
 msgid "From merge request merge until deploy to production"
+msgstr ""
+
+msgid "Frontend Components Test"
 msgstr ""
 
 msgid "Full"
@@ -34281,6 +34308,9 @@ msgid "Message"
 msgstr ""
 
 msgid "Messages"
+msgstr ""
+
+msgid "Messages|Select a component to render it"
 msgstr ""
 
 msgid "Method"
@@ -65388,6 +65418,9 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "days"
+msgstr ""
+
+msgid "debug|Component not found"
 msgstr ""
 
 msgid "default"
