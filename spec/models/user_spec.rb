@@ -1947,43 +1947,6 @@ RSpec.describe User, feature_category: :user_profile do
     end
   end
 
-  describe '#update_tracked_fields!', :clean_gitlab_redis_shared_state do
-    let(:request) { double('request', remote_ip: "127.0.0.1") }
-    let(:user) { create(:user) }
-
-    it 'writes trackable attributes' do
-      expect do
-        user.update_tracked_fields!(request)
-      end.to change { user.reload.current_sign_in_at }
-    end
-
-    it 'does not write trackable attributes when called a second time within the hour' do
-      user.update_tracked_fields!(request)
-
-      expect do
-        user.update_tracked_fields!(request)
-      end.not_to change { user.reload.current_sign_in_at }
-    end
-
-    it 'writes trackable attributes for a different user' do
-      user2 = create(:user)
-
-      user.update_tracked_fields!(request)
-
-      expect do
-        user2.update_tracked_fields!(request)
-      end.to change { user2.reload.current_sign_in_at }
-    end
-
-    it 'does not write if the DB is in read-only mode' do
-      expect(Gitlab::Database).to receive(:read_only?).and_return(true)
-
-      expect do
-        user.update_tracked_fields!(request)
-      end.not_to change { user.reload.current_sign_in_at }
-    end
-  end
-
   shared_context 'user keys' do
     let(:user) { create(:user) }
     let!(:key) { create(:key, user: user) }

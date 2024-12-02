@@ -131,6 +131,11 @@ class User < ApplicationRecord
   # to limit database writes to at most once every hour
   # rubocop: disable CodeReuse/ServiceClass
   def update_tracked_fields!(request)
+    log_info("LAST_SIGN_IN_IP_DEBUG: request.remote_ip is #{request.remote_ip}")
+    log_info("LAST_SIGN_IN_IP_DEBUG: request.remote_addr is #{request.remote_addr}")
+    log_info("LAST_SIGN_IN_IP_DEBUG: request.client_ip is #{request.client_ip}")
+    log_info("LAST_SIGN_IN_IP_DEBUG: X-Forwarded-For is #{request.headers['X-Forwarded-For']}")
+
     return if Gitlab::Database.read_only?
 
     update_tracked_fields(request)
