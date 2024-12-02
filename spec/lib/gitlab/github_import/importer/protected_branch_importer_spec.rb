@@ -3,6 +3,8 @@
 require 'spec_helper'
 
 RSpec.describe Gitlab::GithubImport::Importer::ProtectedBranchImporter, feature_category: :importers do
+  include Import::UserMappingHelper
+
   subject(:importer) { described_class.new(github_protected_branch, project, client) }
 
   let(:branch_name) { 'protection' }
@@ -30,7 +32,10 @@ RSpec.describe Gitlab::GithubImport::Importer::ProtectedBranchImporter, feature_
     )
   end
 
-  let(:project) { create(:project, :repository) }
+  let(:project) do
+    create(:project, :repository, :with_import_url, :import_user_mapping_enabled, import_type: Import::SOURCE_GITHUB)
+  end
+
   let(:client) { instance_double('Gitlab::GithubImport::Client') }
 
   describe '#execute' do
@@ -43,18 +48,24 @@ RSpec.describe Gitlab::GithubImport::Importer::ProtectedBranchImporter, feature_
           push_access_levels_attributes: push_access_levels_attributes,
           merge_access_levels_attributes: [{ access_level: expected_merge_access_level }],
           allow_force_push: expected_allow_force_push,
-          code_owner_approval_required: expected_code_owner_approval_required
+          code_owner_approval_required: expected_code_owner_approval_required,
+          importing: true
         }
       end
 
       it 'calls service with the correct arguments' do
+        valid_protected_branch = instance_double('ProtectedBranch',
+          validate!: true,
+          push_access_levels: []
+        )
+
         expect(ProtectedBranches::CreateService).to receive(:new).with(
           project,
           project.creator,
           expected_ruleset
         ).and_return(create_service)
 
-        expect(create_service).to receive(:execute).with(skip_authorization: true)
+        expect(create_service).to receive(:execute).with(skip_authorization: true).and_return(valid_protected_branch)
         importer.execute
       end
 
@@ -74,6 +85,40 @@ RSpec.describe Gitlab::GithubImport::Importer::ProtectedBranchImporter, feature_
         expect(project).not_to receive(:push_rule)
 
         importer.execute
+      end
+    end
+
+    context 'when imported protected branch push access levels have user associations' do
+      let(:allowed_to_push_users) { [Gitlab::GithubImport::Representation::User.new(id: 1, login: 'github_username')] }
+      let(:user_references) { placeholder_user_references(::Import::SOURCE_GITHUB, project.import_state.id) }
+
+      before do
+        stub_licensed_features(protected_refs_for_users: true)
+      end
+
+      it 'pushes placeholder references' do
+        importer.execute
+
+        imported_push_access_level = project.protected_branches.first.push_access_levels.first
+        source_user_id = Import::SourceUser.last.id
+
+        expect(user_references).to match_array([
+          ['ProtectedBranch::PushAccessLevel', imported_push_access_level.id, 'user_id', source_user_id]
+        ])
+      end
+
+      context 'when user mapping is disabled' do
+        before do
+          project.build_or_assign_import_data(data: { user_contribution_mapping_enabled: false })
+        end
+
+        it 'does not push placeholder references' do
+          allow(client).to receive(:user).with('github_username', kind_of(Hash)).and_return({})
+
+          importer.execute
+
+          expect(user_references).to be_empty
+        end
       end
     end
 
@@ -242,8 +287,8 @@ RSpec.describe Gitlab::GithubImport::Importer::ProtectedBranchImporter, feature_
         let(:other_user_username) { other_user.username }
         let(:allowed_to_push_users) do
           [
-            { id: owner_id, login: owner_username },
-            { id: other_user_id, login: other_user_username }
+            Gitlab::GithubImport::Representation::User.new(id: owner_id, login: owner_username),
+            Gitlab::GithubImport::Representation::User.new(id: other_user_id, login: other_user_username)
           ]
         end
 
@@ -258,8 +303,8 @@ RSpec.describe Gitlab::GithubImport::Importer::ProtectedBranchImporter, feature_
             let(:push_access_levels_number) { 2 }
             let(:push_access_levels_attributes) do
               [
-                { user_id: owner_id },
-                { user_id: other_user_id }
+                { user_id: owner_id, importing: true },
+                { user_id: other_user_id, importing: true }
               ]
             end
 
@@ -278,7 +323,7 @@ RSpec.describe Gitlab::GithubImport::Importer::ProtectedBranchImporter, feature_
             let(:push_access_levels_number) { 1 }
             let(:push_access_levels_attributes) do
               [
-                { user_id: owner_id }
+                { user_id: owner_id, importing: true }
               ]
             end
 
