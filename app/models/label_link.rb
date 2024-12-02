@@ -4,6 +4,7 @@ class LabelLink < ApplicationRecord
   include BulkInsertSafe
   include Importable
   include FromUnion
+  include EachBatch
 
   belongs_to :target, polymorphic: true, inverse_of: :label_links # rubocop:disable Cop/PolymorphicAssociations
   belongs_to :label
@@ -15,6 +16,7 @@ class LabelLink < ApplicationRecord
   validates :label, presence: true, unless: :importing?
 
   scope :for_target, ->(target_id, target_type) { where(target_id: target_id, target_type: target_type) }
+  scope :with_label, -> { preload(:label) }
 
   # Example: Issues has at least one label within a project
   # > Issue.where(project_id: 100) # or any scope on issues
