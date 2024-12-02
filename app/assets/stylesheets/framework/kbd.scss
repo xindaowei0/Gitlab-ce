@@ -3,7 +3,7 @@ kbd {
   padding: 3px 5px;
   font-size: $gl-font-size-sm;
   line-height: 10px;
-  color: var(--gray-700, $gray-700);
+  @apply gl-text-subtle;
   vertical-align: unset;
   background-color: var(--gray-10, $gray-10);
   border-width: 1px;

@@ -169,9 +169,9 @@ a.ci-icon:focus {
   &.ci-icon-variant-neutral {
     @include ci-icon-style(
       $bg-color: $gray-100,
-      $text-color: $gray-700,
+      $text-color: var(--gl-text-color-subtle),
       $border-color: $gray-100,
-      $icon-color: $gray-700,
+      $icon-color: var(--gl-icon-color-subtle),
       $icon-bg-color: $white,
 
       $dark-bg-color: $gray-600,

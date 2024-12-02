@@ -24,7 +24,7 @@
   }
 }
 
-@mixin spinner-deprecated($size: 16px, $border-width: 2px, $color: $gray-700) {
+@mixin spinner-deprecated($size: 16px, $border-width: 2px, $color: var(--gl-icon-color-subtle)) {
   border-radius: 50%;
   position: relative;
   margin: 0 auto;

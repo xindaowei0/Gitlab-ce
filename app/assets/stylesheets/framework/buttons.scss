@@ -105,7 +105,7 @@
   }
 
   &.btn-icon {
-    color: $gray-700;
+    @apply gl-fill-icon-subtle;
   }
 
   svg {
