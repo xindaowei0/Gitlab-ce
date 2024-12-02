@@ -254,6 +254,37 @@ curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" --form "certifi
 }
 ```
 
+## Verify Pages domain
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/21261) in GitLab 17.7.
+
+Verifies an existing project Pages domain. The user must have permissions to update Pages domains. 
+
+```plaintext
+PUT /projects/:id/pages/domains/:domain/verify
+```
+
+| Attribute          | Type           | Required | Description                              |
+| ------------------ | -------------- | -------- | ---------------------------------------- |
+| `id` | integer/string | yes | The ID or URL-encoded path of the project |
+| `domain` | string | yes | The custom domain to verify |
+
+```shell
+curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" \
+     "https://gitlab.example.com/api/v4/projects/5/pages/domains/ssl.domain.example/verify"
+```
+
+```json
+{
+  "domain": "ssl.domain.example",
+  "url": "https://ssl.domain.example",
+  "auto_ssl_enabled": false,
+  "verified": true,
+  "verification_code": "1234567890abcdef",
+  "enabled_until": "2020-04-12T14:32:00.000Z"
+}
+```
+
 ## Delete Pages domain
 
 Deletes an existing project Pages domain.
