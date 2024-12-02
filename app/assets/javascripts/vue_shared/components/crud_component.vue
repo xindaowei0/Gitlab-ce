@@ -129,6 +129,13 @@ export default {
   methods: {
     toggleCollapse() {
       this.isCollapsed = !this.isCollapsed;
+
+      if (this.isCollapsed) {
+        this.$emit('collapsed');
+      } else {
+        this.$emit('expanded');
+      }
+
       if (this.persistCollapsedState) {
         localStorage.setItem(this.getLocalStorageKeyName(), this.isCollapsed);
       }
@@ -173,7 +180,7 @@ export default {
         },
       ]"
     >
-      <div class="gl-flex gl-flex-col gl-self-center">
+      <div class="gl-flex gl-grow gl-flex-col gl-self-center">
         <h2
           class="gl-m-0 gl-inline-flex gl-items-center gl-gap-3 gl-text-base gl-font-bold gl-leading-normal"
           :class="titleClass"
@@ -221,7 +228,7 @@ export default {
         >
         <div
           v-if="isCollapsible"
-          class="gl-border-l gl-absolute gl-right-5 gl-top-4 gl-h-6 gl-border-l-section gl-pl-3"
+          class="gl-border-l gl-absolute gl-right-5 gl-top-4 gl-h-6 gl-border-l-subtle gl-pl-3"
         >
           <gl-button
             v-gl-tooltip
