@@ -16,7 +16,7 @@
     - if oauth_applications_enabled
       = render ::Layouts::CrudComponent.new(_('Your applications'),
         icon: 'applications',
-        count: @applications.size,
+        count: @applications.count,
         toggle_text: _('Add new application'),
         toggle_options: { class: hide_class },
         form_options: { form_errors: form_errors(@application) },

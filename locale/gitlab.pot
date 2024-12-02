@@ -6548,9 +6548,6 @@ msgstr ""
 msgid "Analytics|Invalid visualization configuration"
 msgstr ""
 
-msgid "Analytics|Learn more about %{docsLinkStart}AI Impact analytics%{docsLinkEnd} and %{subscriptionLinkStart}GitLab Duo Pro seats usage%{subscriptionLinkEnd}."
-msgstr ""
-
 msgid "Analytics|Line chart"
 msgstr ""
 
@@ -6654,6 +6651,9 @@ msgid "Analytics|Visualization title"
 msgstr ""
 
 msgid "Analytics|Visualization was saved successfully"
+msgstr ""
+
+msgid "Analytics|Visualize the relation between AI usage and SDLC trends. Learn more about %{docsLinkStart}AI Impact analytics%{docsLinkEnd} and %{subscriptionLinkStart}GitLab Duo Pro seats usage%{subscriptionLinkEnd}."
 msgstr ""
 
 msgid "Analytics|Would you like to replace your existing selection with a new visualization generated through GitLab Duo?"
@@ -9829,9 +9829,6 @@ msgid "BranchRules|Something went wrong while deleting branch rule."
 msgstr ""
 
 msgid "BranchRules|Something went wrong while updating branch rule."
-msgstr ""
-
-msgid "BranchRules|Squash commits: %{setting}"
 msgstr ""
 
 msgid "BranchRules|Status check created"
@@ -27610,9 +27607,6 @@ msgstr ""
 msgid "I'm sorry, I couldn't respond in time. Please try again."
 msgstr ""
 
-msgid "I'm sorry, but answering this question requires a different Duo subscription. Please contact your administrator."
-msgstr ""
-
 msgid "I'm sorry, you don't have the GitLab Duo subscription required to use Duo Chat. Please contact your administrator."
 msgstr ""
 
@@ -35952,9 +35946,6 @@ msgstr ""
 msgid "New incident has been created"
 msgstr ""
 
-msgid "New integration"
-msgstr ""
-
 msgid "New issue"
 msgid_plural "New issues"
 msgstr[0] ""
@@ -41250,9 +41241,6 @@ msgstr ""
 msgid "Please reach out if you have any questions and we'll be happy to assist."
 msgstr ""
 
-msgid "Please reach out to %{support_link_start}GitLab Support%{support_link_end} for assistance"
-msgstr ""
-
 msgid "Please review the %{strong_start}%{contribution_guidelines_start}contribution guidelines%{contribution_guidelines_end}%{strong_end} for this project."
 msgstr ""
 
@@ -41290,6 +41278,9 @@ msgid "Please solve the captcha"
 msgstr ""
 
 msgid "Please try again"
+msgstr ""
+
+msgid "Please try again or reach out to %{support_link_start}GitLab Support%{support_link_end}."
 msgstr ""
 
 msgid "Please use an email address or domain you control."
