@@ -5,12 +5,21 @@ module QA
     describe 'Runner registration' do
       let(:executor) { "qa-runner-#{SecureRandom.hex(6)}" }
       let!(:runner) { create(:project_runner, name: executor, tags: ['e2e-test']) }
+      let!(:runner_managers) do
+        Array.new(2).map do
+          QA::Resource::Ci::RunnerManager.fabricate_via_api!(parents: [runner]) do |resource|
+            resource.runner = runner
+          end
+        end
+      end
 
       after do
+        runner_managers.each(&:remove_via_api!)
         runner.remove_via_api!
       end
 
-      it 'user registers a new project runner', :blocking, testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/348025' do
+      it 'user registers a new project runner', :blocking,
+        testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/348025' do
         Flow::Login.sign_in
 
         runner.project.visit!
@@ -22,6 +31,8 @@ module QA
             expect(page).to have_online_runner
           end
         end
+
+        # TODO: visit runner page and confirm that the runner managers are online
       end
     end
   end

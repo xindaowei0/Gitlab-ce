@@ -74,10 +74,11 @@ module QA
         end
       end
 
-      def delete(url, args = {})
+      def delete(url, payload = nil, args = {})
         request_args = {
           method: :delete,
           url: url,
+          payload: payload,
           verify_ssl: false
         }.merge(with_canary(args))
 
