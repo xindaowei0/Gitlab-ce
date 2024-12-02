@@ -22,6 +22,8 @@ class ProtectedBranch < ApplicationRecord
 
   protected_ref_access_levels :merge, :push
 
+  has_one :squash_option, class_name: 'Projects::BranchRules::SquashOption'
+
   def self.get_ids_by_name(name)
     where(name: name).pluck(:id)
   end
