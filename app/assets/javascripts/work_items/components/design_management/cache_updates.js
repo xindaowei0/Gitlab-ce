@@ -3,12 +3,7 @@ import { differenceBy } from 'lodash';
 import { createAlert } from '~/alert';
 import { findDesignWidget } from '~/work_items/utils';
 import { designWidgetOf } from './utils';
-import {
-  designArchiveError,
-  ADD_IMAGE_DIFF_NOTE_ERROR,
-  TYPENAME_DISCUSSION,
-  TYPENAME_USER,
-} from './constants';
+import { designArchiveError } from './constants';
 
 export const hasErrors = ({ errors = [] }) => errors?.length;
 
@@ -98,6 +93,21 @@ export const updateStoreAfterUploadDesign = (store, data, query) => {
   }
 };
 
+const moveDesignInStore = (store, designManagementMove, query) => {
+  const sourceData = store.readQuery(query);
+
+  const data = produce(sourceData, (draftData) => {
+    const designWidget = findDesignWidget(draftData.workItem.widgets);
+    designWidget.designCollection.designs.nodes =
+      designManagementMove.designCollection.designs.nodes;
+  });
+
+  store.writeQuery({
+    ...query,
+    data,
+  });
+};
+
 const deleteDesignsFromStore = (store, query, selectedDesigns) => {
   const sourceData = store.readQuery(query);
 
@@ -114,58 +124,6 @@ const deleteDesignsFromStore = (store, query, selectedDesigns) => {
 
   store.writeQuery({
     ...query,
-    data,
-  });
-};
-
-// eslint-disable-next-line max-params
-const addImageDiffNoteToStore = (store, createImageDiffNote, query, variables) => {
-  const sourceData = store.readQuery({
-    query,
-    variables,
-  });
-
-  if (!sourceData) {
-    return;
-  }
-
-  const newDiscussion = {
-    __typename: TYPENAME_DISCUSSION,
-    id: createImageDiffNote.note.discussion.id,
-    replyId: createImageDiffNote.note.discussion.replyId,
-    resolvable: true,
-    resolved: false,
-    resolvedAt: null,
-    resolvedBy: null,
-    notes: {
-      __typename: 'NoteConnection',
-      nodes: [createImageDiffNote.note],
-    },
-  };
-
-  const data = produce(sourceData, (draftData) => {
-    const currentDesign = draftData.localDesign;
-    currentDesign.notesCount += 1;
-    currentDesign.discussions.nodes = [...currentDesign.discussions.nodes, newDiscussion];
-
-    if (
-      !currentDesign.issue.participants.nodes.some(
-        (participant) => participant.username === createImageDiffNote.note.author.username,
-      )
-    ) {
-      currentDesign.issue.participants.nodes = [
-        ...currentDesign.issue.participants.nodes,
-        {
-          __typename: TYPENAME_USER,
-          ...createImageDiffNote.note.author,
-        },
-      ];
-    }
-  });
-
-  store.writeQuery({
-    query,
-    variables,
     data,
   });
 };
@@ -194,11 +152,10 @@ export const updateWorkItemDesignCurrentTodosWidget = ({ store, todos, query }) 
   store.writeQuery({ ...query, data: newData });
 };
 
-// eslint-disable-next-line max-params
-export const updateStoreAfterAddImageDiffNote = (store, data, query, variables) => {
+export const updateDesignsOnStoreAfterReorder = (store, data, query) => {
   if (hasErrors(data)) {
-    onError(data, ADD_IMAGE_DIFF_NOTE_ERROR);
+    createAlert({ message: data.errors[0] });
   } else {
-    addImageDiffNoteToStore(store, data, query, variables);
+    moveDesignInStore(store, data, query);
   }
 };

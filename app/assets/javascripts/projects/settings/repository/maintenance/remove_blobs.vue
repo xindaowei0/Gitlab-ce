@@ -158,7 +158,7 @@ export default {
       </template>
 
       <div>
-        <p class="gl-text-subtle">
+        <p class="gl-text-secondary">
           {{ $options.i18n.description }}
           <gl-link :href="$options.removeBlobsHelpLink" target="_blank">{{
             $options.i18n.helpLink

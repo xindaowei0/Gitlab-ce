@@ -1,5 +1,7 @@
 <script>
 import { GlAlert, GlButton, GlFormCheckbox, GlTooltipDirective } from '@gitlab/ui';
+import { GlBreakpointInstance } from '@gitlab/ui/dist/utils';
+import VueDraggable from 'vuedraggable';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { s__ } from '~/locale';
 import { TYPENAME_DESIGN_VERSION } from '~/graphql_shared/constants';
@@ -7,12 +9,18 @@ import { convertToGraphQLId } from '~/graphql_shared/utils';
 import { findDesignWidget } from '~/work_items/utils';
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
 import DesignDropzone from '~/vue_shared/components/upload_dropzone/upload_dropzone.vue';
-import { designArchiveError, VALID_DESIGN_FILE_MIMETYPE, ALERT_VARIANTS } from './constants';
-import { updateStoreAfterDesignsArchive } from './cache_updates';
-import { findVersionId } from './utils';
+import {
+  designArchiveError,
+  VALID_DESIGN_FILE_MIMETYPE,
+  ALERT_VARIANTS,
+  MOVE_DESIGN_ERROR,
+} from './constants';
+import { updateStoreAfterDesignsArchive, updateDesignsOnStoreAfterReorder } from './cache_updates';
+import { findVersionId, moveDesignOptimisticResponse } from './utils';
 
 import getWorkItemDesignListQuery from './graphql/design_collection.query.graphql';
 import archiveDesignMutation from './graphql/archive_design.mutation.graphql';
+import moveDesignMutation from './graphql/move_design.mutation.graphql';
 import Design from './design_item.vue';
 import DesignVersionDropdown from './design_version_dropdown.vue';
 import ArchiveDesignButton from './archive_design_button.vue';
@@ -27,6 +35,7 @@ export default {
     ArchiveDesignButton,
     CrudComponent,
     DesignDropzone,
+    VueDraggable,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -57,6 +66,11 @@ export default {
       type: String,
       required: false,
       default: ALERT_VARIANTS.danger,
+    },
+    filesToBeSaved: {
+      type: Array,
+      required: false,
+      default: null,
     },
   },
   apollo: {
@@ -96,9 +110,15 @@ export default {
       error: null,
       selectedDesigns: [],
       isArchiving: false,
+      isDraggingDesign: false,
+      reorderedDesigns: null,
+      isReorderingInProgress: false,
     };
   },
   computed: {
+    isMobile() {
+      return GlBreakpointInstance.getBreakpointSize() === 'xs';
+    },
     designs() {
       return this.designCollection?.designs || [];
     },
@@ -167,6 +187,9 @@ export default {
     isDesignSelected(filename) {
       return this.selectedDesigns.includes(filename);
     },
+    isDesignToBeSaved(filename) {
+      return this.filesToBeSaved.some((file) => file.name === filename);
+    },
     checkboxAriaLabel(design) {
       return this.isDesignSelected(design)
         ? s__('DesignManagement|Unselect the design')
@@ -227,6 +250,59 @@ export default {
         this.selectedDesigns,
       );
     },
+    onExistingDesignDropzoneChange(files) {
+      const filesArr = Array.from(files);
+
+      // if (filesArr.length > 1) {
+      //   this.error = EXISTING_DESIGN_DROP_MANY_FILES_MESSAGE;
+      //   return;
+      // }
+
+      // if (!filesArr.some(({ name }) => existingDesignFilename === name)) {
+      //   this.error = EXISTING_DESIGN_DROP_INVALID_FILENAME_MESSAGE;
+      //   return;
+      // }
+
+      this.$emit('upload', files);
+    },
+    designMoveVariables(newIndex, element) {
+      const variables = {
+        id: element.id,
+      };
+      if (newIndex > 0) {
+        variables.previous = this.reorderedDesigns[newIndex - 1].id;
+      }
+      if (newIndex < this.reorderedDesigns.length - 1) {
+        variables.next = this.reorderedDesigns[newIndex + 1].id;
+      }
+      return variables;
+    },
+    reorderDesigns({ moved: { newIndex, element } }) {
+      this.isReorderingInProgress = true;
+      try {
+        this.$apollo.mutate({
+          mutation: moveDesignMutation,
+          variables: this.designMoveVariables(newIndex, element),
+          update: this.afterReorderDesign,
+          optimisticResponse: moveDesignOptimisticResponse(this.reorderedDesigns),
+        });
+      } catch (error) {
+        Sentry.captureException(error);
+        this.error = MOVE_DESIGN_ERROR;
+      } finally {
+        this.isReorderingInProgress = false;
+      }
+    },
+    afterReorderDesign(store, { data: { designManagementMove } }) {
+      updateDesignsOnStoreAfterReorder(store, designManagementMove, this.designCollectionQueryBody);
+    },
+    onDesignMove(designs) {
+      this.reorderedDesigns = designs;
+    },
+  },
+  dragOptions: {
+    animation: 200,
+    ghostClass: 'gl-invisible',
   },
   i18n: {
     designLoadingError: s__(
@@ -260,6 +336,7 @@ export default {
       <gl-button
         v-if="isLatestVersion"
         category="tertiary"
+        class="!gl-text-gray-900"
         size="small"
         variant="link"
         :disabled="!hasDesigns"
@@ -311,15 +388,29 @@ export default {
     </template>
 
     <template #default>
+      <!-- <div> -->
       <gl-alert v-if="error || uploadError" :variant="uploadErrorVariant" @dismiss="dismissError()">
         {{ error || uploadError }}
       </gl-alert>
+      <!-- <vue-draggable
+          v-model="designs"
+          :disabled="false"
+          v-bind="$options.dragOptions"
+          tag="ol"
+          draggable=".js-design-tile"
+          class="list-unstyled row"
+          @start="isDraggingDesign = true"
+          @end="isDraggingDesign = false"
+          @change="reorderDesigns"
+          @input="onDesignMove"
+        > -->
       <design-dropzone
         show-upload-design-overlay
         validate-design-upload-on-dragover
         :accept-design-formats="$options.VALID_DESIGN_FILE_MIMETYPE.mimetype"
         :upload-design-overlay-text="$options.i18n.uploadDesignOverlayText"
-        @change="$emit('upload', $event)"
+        :enable-drag-behavior="true"
+        @change="onExistingDesignDropzoneChange($event)"
         @error="$emit('error')"
         @dragenter="dismissError"
       >
@@ -330,29 +421,46 @@ export default {
           class="list-unstyled row -gl-my-1 gl-flex gl-gap-y-5"
           :class="{ 'gl-p-3': hasDesigns, 'gl-hidden': !hasDesigns }"
         >
-          <li
-            v-for="design in designs"
-            :key="design.id"
-            class="col-md-6 col-lg-3 js-design-tile gl-bg-transparent gl-px-3 gl-shadow-none"
-          >
-            <design
-              v-bind="design"
-              class="gl-bg-default"
-              :is-uploading="false"
-              :work-item-iid="workItemIid"
-            />
+          <div>
+            <vue-draggable
+              :value="designs"
+              :disabled="false"
+              v-bind="$options.dragOptions"
+              tag="ol"
+              draggable=".js-design-tile"
+              class="list-unstyled row"
+              @start="isDraggingDesign = true"
+              @end="isDraggingDesign = false"
+              @change="reorderDesigns"
+              @input="onDesignMove"
+            >
+              <li
+                v-for="design in designs"
+                :key="design.id"
+                class="col-md-6 col-lg-3 js-design-tile gl-bg-transparent gl-px-3 gl-shadow-none"
+              >
+                <design
+                  v-bind="design"
+                  class="gl-bg-default"
+                  :is-uploading="isDesignToBeSaved(design.filename)"
+                  :work-item-iid="workItemIid"
+                />
 
-            <gl-form-checkbox
-              v-if="isLatestVersion"
-              :checked="isDesignSelected(design.filename)"
-              class="gl-absolute gl-left-5 gl-top-4 gl-ml-2"
-              data-testid="design-checkbox"
-              :aria-label="checkboxAriaLabel(design.filename)"
-              @change="changeSelectedDesigns(design.filename)"
-            />
-          </li>
+                <gl-form-checkbox
+                  v-if="isLatestVersion"
+                  :checked="isDesignSelected(design.filename)"
+                  class="gl-absolute gl-left-5 gl-top-4 gl-ml-2"
+                  data-testid="design-checkbox"
+                  :aria-label="checkboxAriaLabel(design.filename)"
+                  @change="changeSelectedDesigns(design.filename)"
+                />
+              </li>
+            </vue-draggable>
+          </div>
         </ol>
       </design-dropzone>
+      <!-- </vue-draggable> -->
+      <!-- </div> -->
       <router-view :key="$route.fullPath" :all-designs="designs" />
     </template>
   </crud-component>

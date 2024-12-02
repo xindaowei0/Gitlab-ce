@@ -82,3 +82,18 @@ export const designUploadOptimisticResponse = (files) => {
     },
   };
 };
+
+export const moveDesignOptimisticResponse = (designs) => ({
+  __typename: 'Mutation',
+  designManagementMove: {
+    __typename: 'DesignManagementMovePayload',
+    designCollection: {
+      __typename: 'DesignCollection',
+      designs: {
+        __typename: 'DesignConnection',
+        nodes: designs,
+      },
+    },
+    errors: [],
+  },
+});
