@@ -304,8 +304,7 @@ export default {
                 <span v-if="isIssue || isMergeRequest">
                   <gl-icon
                     v-if="item.icon_name"
-                    class="gl-mr-2"
-                    variant="subtle"
+                    class="gl-mr-2 gl-text-secondary"
                     :name="item.icon_name"
                   />
                   <small
