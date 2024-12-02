@@ -1,4 +1,5 @@
 ---
 # Cop supports --autocorrect.
 Lint/RedundantCopDisableDirective:
-  Details: grace period
+  # Temporarily disabled
+  Enabled: false

@@ -192,7 +192,8 @@
   }
 
   hr {
-    @apply gl-border-default;
+    border-color: rgba($black, 0.15);
+
     margin: 10px 0;
   }
 
@@ -683,7 +684,7 @@
 
   @include email-code-block;
 
-  &.md-child-content-text-subtle {
+  &.gl-text-secondary {
     @apply gl-text-subtle;
 
     p,
