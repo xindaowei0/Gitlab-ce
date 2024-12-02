@@ -725,6 +725,9 @@
   - "tooling/custom_roles/docs/templates/custom_abilities.md.erb"
   - "ee/{lib/,spec/}tasks/gitlab/custom_roles/*"
 
+.ci-job-token-policy-patterns: &ci-job-token-policy-patterns
+  - "{,ee/}lib/api/**/*.rb"
+
 .cng-orchestrator-patterns: &cng-orchestrator-patterns
   - "qa/gems/gitlab-cng/**/*.rb"
   - "qa/gems/gitlab-cng/{Gemfile,Gemfile.lock}"
@@ -1255,6 +1258,14 @@
       when: never
     - <<: *if-default-refs
       changes: *custom-roles-patterns
+
+############################
+# CI job token policies rules  #
+############################
+.ci-job-token-policies:rules:ci-job-token-policies-verify:
+  rules:
+    - <<: *if-default-refs
+      changes: *ci-job-token-policy-patterns
 
 ##################
 # Frontend rules #
