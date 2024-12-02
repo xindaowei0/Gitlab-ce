@@ -8,6 +8,7 @@ import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import FailedJobDetails from '~/ci/pipelines_page/components/failure_widget/failed_job_details.vue';
 import RetryMrFailedJobMutation from '~/ci/merge_requests/graphql/mutations/retry_mr_failed_job.mutation.graphql';
 import { BRIDGE_KIND } from '~/ci/pipeline_details/graph/constants';
+import RootCauseAnalysisButton from 'ee_else_ce/ci/job_details/components/root_cause_analysis_button.vue';
 import { job } from './mock';
 
 Vue.use(VueApollo);
@@ -29,6 +30,7 @@ describe('FailedJobDetails component', () => {
 
   const defaultProps = {
     job,
+    canTroubleshootJob: true,
   };
 
   const createComponent = ({ props = {} } = {}) => {
@@ -47,6 +49,7 @@ describe('FailedJobDetails component', () => {
   const findJobName = () => wrapper.findByTestId('job-name-link');
   const findRetryButton = () => wrapper.findByTestId('retry-button');
   const findStageName = () => wrapper.findByTestId('job-stage-name');
+  const findTroubleshootBtn = () => wrapper.findComponent(RootCauseAnalysisButton);
 
   beforeEach(() => {
     mockRetryResponse = jest.fn();
@@ -71,6 +74,16 @@ describe('FailedJobDetails component', () => {
 
       expect(findJobId().exists()).toBe(true);
       expect(findJobId().text()).toContain(String(jobId));
+    });
+
+    it('passes correct props to troubleshoot job button', () => {
+      expect(findTroubleshootBtn().props()).toStrictEqual({
+        canTroubleshootJob: true,
+        isBuild: true,
+        jobGid: defaultProps.job.id,
+        jobId: null,
+        jobStatusGroup: defaultProps.job.detailedStatus.group,
+      });
     });
   });
 
