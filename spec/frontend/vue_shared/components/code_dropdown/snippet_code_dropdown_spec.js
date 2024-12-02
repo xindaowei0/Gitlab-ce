@@ -1,19 +1,19 @@
 import { GlFormInputGroup } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import { stubComponent } from 'helpers/stub_component';
-import CloneCodeDropdown from '~/vue_shared/components/code_dropdown/clone_code_dropdown.vue';
+import SnippetCodeDropdown from '~/vue_shared/components/code_dropdown/snippet_code_dropdown.vue';
 import CodeDropdownItem from '~/vue_shared/components/code_dropdown/code_dropdown_item.vue';
 
-describe('CloneCodeDropdown', () => {
+describe('SnippetCodeDropdown', () => {
   let wrapper;
-  const sshUrl = 'ssh://foo.bar';
-  const httpUrl = 'http://foo.bar';
-  const httpsUrl = 'https://foo.bar';
+  const sshLink = 'ssh://foo.bar';
+  const httpLink = 'http://foo.bar';
+  const httpsLink = 'https://foo.bar';
   const embedUrl = 'http://link.to.snippet';
   const embedCode = `<script src="${embedUrl}.js"></script>`;
   const defaultPropsData = {
-    sshUrl,
-    httpUrl,
+    sshLink,
+    httpLink,
     url: embedUrl,
     embeddable: true,
   };
@@ -24,14 +24,13 @@ describe('CloneCodeDropdown', () => {
   const findCopyHttpUrlButton = () => wrapper.findComponentByTestId('copy-http-url');
   const findCopyEmbeddedCodeButton = () => wrapper.findComponentByTestId('copy-embedded-code');
   const findCopyShareUrlButton = () => wrapper.findComponentByTestId('copy-share-url');
-  const findCopyKRB5UrlButton = () => wrapper.findComponentByTestId('copy-kerberos-url');
 
   const createComponent = (propsData = defaultPropsData) => {
-    wrapper = shallowMountExtended(CloneCodeDropdown, {
+    wrapper = shallowMountExtended(SnippetCodeDropdown, {
       propsData,
       stubs: {
         GlFormInputGroup,
-        CloneCodeDropdown: stubComponent(CloneCodeDropdown),
+        SnippetCodeDropdown: stubComponent(SnippetCodeDropdown),
       },
     });
   };
@@ -39,8 +38,8 @@ describe('CloneCodeDropdown', () => {
   describe('rendering', () => {
     it.each`
       name       | index | link
-      ${'SSH'}   | ${0}  | ${sshUrl}
-      ${'HTTP'}  | ${1}  | ${httpUrl}
+      ${'SSH'}   | ${0}  | ${sshLink}
+      ${'HTTP'}  | ${1}  | ${httpLink}
       ${'Embed'} | ${2}  | ${embedCode}
       ${'Share'} | ${3}  | ${embedUrl}
     `('renders correct link and a copy-button for $name', ({ index, link }) => {
@@ -51,9 +50,9 @@ describe('CloneCodeDropdown', () => {
     });
 
     it.each`
-      name         | finder                   | value
-      ${'sshUrl'}  | ${findCopySshUrlButton}  | ${sshUrl}
-      ${'httpUrl'} | ${findCopyHttpUrlButton} | ${httpUrl}
+      name          | finder                   | value
+      ${'sshLink'}  | ${findCopySshUrlButton}  | ${sshLink}
+      ${'httpLink'} | ${findCopyHttpUrlButton} | ${httpLink}
     `('does not fail if only $name is set', ({ name, finder, value }) => {
       createComponent({ [name]: value, url: embedCode });
 
@@ -68,30 +67,11 @@ describe('CloneCodeDropdown', () => {
       expect(findCopyEmbeddedCodeButton().exists()).toBe(false);
       expect(findCopyShareUrlButton().exists()).toBe(false);
     });
-
-    it('does not render Embed and Share items, if url is not provided', () => {
-      createComponent({ ...defaultPropsData, url: '' });
-
-      expect(findCopyEmbeddedCodeButton().exists()).toBe(false);
-      expect(findCopyShareUrlButton().exists()).toBe(false);
-    });
-
-    it('does not render KRB5 link, if kerberosUrl is not provided', () => {
-      createComponent();
-
-      expect(findCopyKRB5UrlButton().exists()).toBe(false);
-    });
-
-    it('renders KRB5 link, if kerberosUrl is provided', () => {
-      createComponent({ ...defaultPropsData, kerberosUrl: 'http://:@gitlab.com/project-2.git' });
-
-      expect(findCopyKRB5UrlButton().exists()).toBe(true);
-    });
   });
 
   describe('functionality', () => {
     it('correctly calculates httpLabel for HTTPS protocol', () => {
-      createComponent({ ...defaultPropsData, httpUrl: httpsUrl });
+      createComponent({ ...defaultPropsData, httpLink: httpsLink });
 
       expect(findCopyHttpUrlButton().props('label')).toContain('HTTPS');
     });

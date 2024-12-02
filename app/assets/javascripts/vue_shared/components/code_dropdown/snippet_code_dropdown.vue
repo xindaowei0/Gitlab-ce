@@ -13,25 +13,19 @@ export default {
     GlTooltip: GlTooltipDirective,
   },
   props: {
-    sshUrl: {
+    sshLink: {
       type: String,
       required: false,
       default: '',
     },
-    httpUrl: {
-      type: String,
-      required: false,
-      default: '',
-    },
-    kerberosUrl: {
+    httpLink: {
       type: String,
       required: false,
       default: '',
     },
     url: {
       type: String,
-      required: false,
-      default: '',
+      required: true,
     },
     embeddable: {
       type: Boolean,
@@ -41,24 +35,16 @@ export default {
   },
   computed: {
     httpLabel() {
-      const protocol = this.httpUrl ? getHTTPProtocol(this.httpUrl)?.toUpperCase() : '';
+      const protocol = this.httpLink ? getHTTPProtocol(this.httpLink)?.toUpperCase() : '';
       return sprintf(__('Clone with %{protocol}'), { protocol });
     },
     sections() {
       const sections = [
-        { label: __('Clone with SSH'), link: this.sshUrl, testId: 'copy-ssh-url' },
-        { label: this.httpLabel, link: this.httpUrl, testId: 'copy-http-url' },
+        { label: __('Clone with SSH'), link: this.sshLink, testId: 'copy-ssh-url' },
+        { label: this.httpLabel, link: this.httpLink, testId: 'copy-http-url' },
       ];
 
-      if (this.kerberosUrl) {
-        sections.push({
-          label: __('Clone with KRB5'),
-          link: this.kerberosUrl,
-          testId: 'copy-kerberos-url',
-        });
-      }
-
-      if (this.embeddable && this.url) {
+      if (this.embeddable) {
         sections.push(
           {
             label: __('Embed'),
