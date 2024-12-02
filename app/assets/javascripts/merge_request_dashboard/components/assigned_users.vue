@@ -9,7 +9,7 @@ const MAX_VISIBLE_USERS = 3;
 const REVIEW_STATE_ICONS = {
   APPROVED: {
     name: 'check-circle',
-    class: 'gl-bg-green-100 gl-text-green-500',
+    class: 'gl-bg-green-100 gl-fill-icon-success',
   },
   REQUESTED_CHANGES: {
     name: 'error',
