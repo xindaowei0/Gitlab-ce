@@ -5709,9 +5709,6 @@ msgstr ""
 msgid "All required approvals must be given."
 msgstr ""
 
-msgid "All security policies must be evaluated."
-msgstr ""
-
 msgid "All threads resolved!"
 msgstr ""
 
@@ -6548,6 +6545,9 @@ msgstr ""
 msgid "Analytics|Invalid visualization configuration"
 msgstr ""
 
+msgid "Analytics|Learn more about %{docsLinkStart}AI Impact analytics%{docsLinkEnd} and %{subscriptionLinkStart}GitLab Duo Pro seats usage%{subscriptionLinkEnd}."
+msgstr ""
+
 msgid "Analytics|Line chart"
 msgstr ""
 
@@ -6651,9 +6651,6 @@ msgid "Analytics|Visualization title"
 msgstr ""
 
 msgid "Analytics|Visualization was saved successfully"
-msgstr ""
-
-msgid "Analytics|Visualize the relation between AI usage and SDLC trends. Learn more about %{docsLinkStart}AI Impact analytics%{docsLinkEnd} and %{subscriptionLinkStart}GitLab Duo Pro seats usage%{subscriptionLinkEnd}."
 msgstr ""
 
 msgid "Analytics|Would you like to replace your existing selection with a new visualization generated through GitLab Duo?"
