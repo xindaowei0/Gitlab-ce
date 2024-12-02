@@ -92,17 +92,22 @@ module Gitlab
         # Unless min_date is specified explicitly, we default to
         # 1. The minimum value for the partitioning column in the table
         # 2. If no data is present yet, the current month
-        def partition_table_by_date(table_name, column_name, min_date: nil, max_date: nil)
+        def partition_table_by_date(table_name, column_name, min_date: nil, max_date: nil, strategy: :monthly)
           Gitlab::Database::QueryAnalyzers::RestrictAllowedSchemas.require_ddl_mode!
 
           assert_table_is_allowed(table_name)
 
           assert_not_in_transaction_block(scope: ERROR_SCOPE)
 
-          max_date ||= Date.today + 1.month
+          max_date ||= case strategy
+                       when :daily
+                         1.day.from_now.to_date
+                       else
+                         1.month.from_now.to_date
+                       end
 
           Gitlab::Database::QueryAnalyzers::RestrictAllowedSchemas.with_suppressed do
-            min_date ||= connection.select_one(<<~SQL)['minimum'] || (max_date - 1.month)
+            min_date ||= connection.select_one(<<~SQL)['minimum'] || Date.current
               SELECT date_trunc('MONTH', MIN(#{column_name})) AS minimum
               FROM #{table_name}
             SQL
@@ -120,7 +125,7 @@ module Gitlab
 
           transaction do
             create_range_partitioned_copy(table_name, partitioned_table_name, partition_column, primary_key)
-            create_daterange_partitions(partitioned_table_name, partition_column.name, min_date, max_date)
+            create_daterange_partitions(partitioned_table_name, partition_column.name, min_date, max_date, strategy)
           end
 
           with_lock_retries do
@@ -535,16 +540,43 @@ module Gitlab
           find_column_definition(table_name, column).type == type
         end
 
-        def create_daterange_partitions(table_name, column_name, min_date, max_date)
-          min_date = min_date.beginning_of_month.to_date
-          max_date = max_date.next_month.beginning_of_month.to_date
+        def create_daterange_partitions(table_name, column_name, min_date, max_date, strategy)
+          min_date = case strategy
+                     when :daily
+                       min_date.beginning_of_day.to_date
+                     else
+                       min_date.beginning_of_month.to_date
+                     end
+
+          max_date = case strategy
+                     when :daily
+                       max_date.next_day
+                     else
+                       max_date.next_month.beginning_of_month.to_date
+                     end
 
           upper_bound = to_sql_date_literal(min_date)
-          create_range_partition_safely("#{table_name}_000000", table_name, 'MINVALUE', upper_bound)
+          if strategy == :daily
+            # create_range_partition_safely("#{table_name}_00000000", table_name, 'MINVALUE', upper_bound)
+          else
+            create_range_partition_safely("#{table_name}_000000", table_name, 'MINVALUE', upper_bound)
+          end
 
           while min_date < max_date
-            partition_name = "#{table_name}_#{min_date.strftime('%Y%m')}"
-            next_date = min_date.next_month
+            partition_name = case strategy
+                             when :daily
+                               partition_name = "#{table_name}_#{min_date.strftime('%Y%m%d')}"
+                             else
+                               "#{table_name}_#{min_date.strftime('%Y%m')}"
+                             end
+
+            next_date = case strategy
+                        when :daily
+                          min_date.next_day
+                        else
+                          min_date.next_month
+                        end
+
             lower_bound = to_sql_date_literal(min_date)
             upper_bound = to_sql_date_literal(next_date)
 
