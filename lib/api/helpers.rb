@@ -263,7 +263,18 @@ module API
     # rubocop: disable CodeReuse/ActiveRecord
     def find_namespace(id)
       if INTEGER_ID_REGEX.match?(id.to_s)
-        Namespace.without_project_namespaces.find_by(id: id)
+        result = Namespace.without_project_namespaces.find_by(id: id)
+
+        # if replica.find_by(id) succeed, return
+        return result if result.present?
+
+        last_replicated_id = Namespace.without_project_namespaces.order(:id).last.try(:id).to_i
+        return Namespace.without_project_namespaces.find_by(id: id) if last_replicated_id > id.to_i
+
+        # the `id` have not been replicated from primary DB, find from primary DB
+        Gitlab::Database::LoadBalancing::SessionMap.current(Namespace.load_balancer).use_primary do
+          Namespace.without_project_namespaces.find_by(id: id)
+        end
       else
         find_namespace_by_path(id)
       end
