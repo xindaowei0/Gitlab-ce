@@ -34,27 +34,26 @@ export async function readEventDefinition(eventName) {
   return eventDefinition;
 }
 
+export const validateEvent = async (eventName, properties) => {
+  const eventDefinition = await readEventDefinition(eventName);
+  if (eventDefinition.action !== eventName) {
+    throw new Error(`Event "${eventName}" is not defined in event definitions.`);
+  }
+
+  const definedProperties = eventDefinition.additional_properties || {};
+  Object.keys(properties).forEach((prop) => {
+    if (!definedProperties[prop]) {
+      throw new Error(
+        `Property "${prop}" is not defined for event "${eventName} in event definition file".`,
+      );
+    }
+  });
+};
+
 export function useMockInternalEventsTracking() {
   let originalSnowplow;
   let trackEventSpy;
   let disposables = [];
-  let eventDefinition;
-
-  const validateEvent = async (eventName, properties) => {
-    eventDefinition = await readEventDefinition(eventName);
-    if (eventDefinition.action !== eventName) {
-      throw new Error(`Event "${eventName}" is not defined in event definitions.`);
-    }
-
-    const definedProperties = eventDefinition.additional_properties || {};
-    Object.keys(properties).forEach((prop) => {
-      if (!definedProperties[prop]) {
-        throw new Error(
-          `Property "${prop}" is not defined for event "${eventName} in event definition file".`,
-        );
-      }
-    });
-  };
 
   const bindInternalEventDocument = (parent = document) => {
     const dispose = InternalEvents.bindInternalEventDocument(parent);

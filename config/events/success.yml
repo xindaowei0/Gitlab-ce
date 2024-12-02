@@ -11,3 +11,8 @@ tiers:
   - free
   - premium
   - ultimate
+additional_properties:
+  label:
+    description: status of the submission
+  property:
+    description: payment method id
