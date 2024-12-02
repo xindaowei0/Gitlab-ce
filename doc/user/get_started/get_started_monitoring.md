@@ -53,10 +53,10 @@ For more information, see:
 
 The following features are available in closed beta:
 
-- [Distributed tracing](../../operations/tracing.md): Follow application requests across multiple services.
-- [Metrics](../../operations/metrics.md): Monitor application and infrastructure performance metrics,
+- [Distributed tracing](../../development/tracing.md): Follow application requests across multiple services.
+- [Metrics](../../development/metrics.md): Monitor application and infrastructure performance metrics,
   like request latency, traffic, error rate, or saturation.
-- [Logs](../../operations/logs.md): Centralize and analyze application and infrastructure logs.
+- [Logs](../../development/logs.md): Centralize and analyze application and infrastructure logs.
 
 To make these features available, an administrator must [enable the feature flag](../../administration/feature_flags.md)
 named `observability_features` for your project or group. After these features are enabled, you can set up data collection.
@@ -158,9 +158,9 @@ Use the **Tracing**, **Metrics**, and **Logs** pages to access this information.
 
 For more information, see:
 
-- [Distributed tracing](../../operations/tracing.md)
-- [Metrics](../../operations/metrics.md)
-- [Logs](../../operations/logs.md)
+- [Distributed tracing](../../development/tracing.md)
+- [Metrics](../../development/metrics.md)
+- [Logs](../../development/logs.md)
 
 ## Step 4: Monitor infrastructure with metrics and logs
 
