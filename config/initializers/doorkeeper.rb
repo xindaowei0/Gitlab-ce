@@ -178,4 +178,16 @@ Doorkeeper.configure do
       )
     end
   end
+
+  Doorkeeper::OpenidConnect::OAuth::Authorization::Code.class_eval do
+    private
+
+    def create_openid_request(access_grant)
+      ::Doorkeeper::OpenidConnect::Request.create!(
+        access_grant: access_grant,
+        nonce: pre_auth.nonce,
+        organization_id: Organizations::Organization::DEFAULT_ORGANIZATION_ID
+      )
+    end
+  end
 end
