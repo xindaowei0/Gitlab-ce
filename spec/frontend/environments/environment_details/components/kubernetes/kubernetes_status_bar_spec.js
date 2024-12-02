@@ -27,7 +27,6 @@ const configuration = {
 const environmentName = 'environment_name';
 const kustomizationResourcePath =
   'kustomize.toolkit.fluxcd.io/v1/namespaces/my-namespace/kustomizations/app';
-const fluxNamespace = 'flux-namespace';
 
 describe('~/environments/environment_details/components/kubernetes/kubernetes_status_bar.vue', () => {
   let wrapper;
@@ -43,7 +42,7 @@ describe('~/environments/environment_details/components/kubernetes/kubernetes_st
   const createWrapper = ({
     clusterHealthStatus = '',
     fluxResourcePath = '',
-    fluxResourceStatus = { conditions: [] },
+    fluxResourceStatus = [],
     fluxApiError = '',
     namespace = kubernetesNamespace,
     resourceType = k8sResourceType.k8sPods,
@@ -58,7 +57,6 @@ describe('~/environments/environment_details/components/kubernetes/kubernetes_st
         namespace,
         resourceType,
         fluxResourceStatus,
-        fluxNamespace,
         fluxApiError,
       },
       stubs: {
@@ -99,7 +97,7 @@ describe('~/environments/environment_details/components/kubernetes/kubernetes_st
 
         const fluxConnectionStatus = findFluxConnectionStatus();
         expect(fluxConnectionStatus.props('configuration')).toBe(configuration);
-        expect(fluxConnectionStatus.props('namespace')).toBe(fluxNamespace);
+        expect(fluxConnectionStatus.props('namespace')).toBe(kubernetesNamespace);
         expect(fluxConnectionStatus.props('resourceTypeParam')).toEqual({
           resourceType: k8sResourceType.fluxKustomizations,
           connectionParams: {
@@ -189,16 +187,14 @@ describe('~/environments/environment_details/components/kubernetes/kubernetes_st
         'renders sync status as $statusText when status is $status, type is $type, and reason is $reason',
         ({ status, type, reason, statusText, statusPopover }) => {
           createWrapper({
-            fluxResourceStatus: {
-              conditions: [
-                {
-                  status,
-                  type,
-                  reason,
-                  message,
-                },
-              ],
-            },
+            fluxResourceStatus: [
+              {
+                status,
+                type,
+                reason,
+                message,
+              },
+            ],
           });
 
           expect(findSyncBadge().text()).toBe(statusText);
@@ -208,7 +204,7 @@ describe('~/environments/environment_details/components/kubernetes/kubernetes_st
 
       it('renders a clickable badge', () => {
         createWrapper({
-          fluxResourceStatus: { conditions: [{ status: 'True', type: 'Ready' }] },
+          fluxResourceStatus: [{ status: 'True', type: 'Ready' }],
         });
 
         expect(findSyncBadge().attributes('href')).toBe('#');
@@ -216,7 +212,7 @@ describe('~/environments/environment_details/components/kubernetes/kubernetes_st
 
       it('emits `show-flux-resource-details` event when badge is clicked', () => {
         createWrapper({
-          fluxResourceStatus: { conditions: [{ status: 'True', type: 'Ready' }] },
+          fluxResourceStatus: [{ status: 'True', type: 'Ready' }],
         });
 
         findSyncBadge().trigger('click');

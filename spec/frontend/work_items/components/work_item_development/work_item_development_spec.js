@@ -11,7 +11,7 @@ import { STATE_CLOSED, STATE_OPEN } from '~/work_items/constants';
 import {
   workItemResponseFactory,
   workItemDevelopmentFragmentResponse,
-  workItemDevelopmentMRNodes,
+  workItemDevelopmentNodes,
 } from 'jest/work_items/mock_data';
 
 import WorkItemDevelopment from '~/work_items/components/work_item_development/work_item_development.vue';
@@ -30,21 +30,11 @@ describe('WorkItemDevelopment CE', () => {
   });
   const workItemWithOneMR = workItemResponseFactory({
     developmentWidgetPresent: true,
-    developmentItems: workItemDevelopmentFragmentResponse({
-      mrNodes: [workItemDevelopmentMRNodes[0]],
-      willAutoCloseByMergeRequest: true,
-      featureFlagNodes: null,
-      branchNodes: [],
-    }),
+    developmentItems: workItemDevelopmentFragmentResponse([workItemDevelopmentNodes[0]], true),
   });
   const workItemWithMRList = workItemResponseFactory({
     developmentWidgetPresent: true,
-    developmentItems: workItemDevelopmentFragmentResponse({
-      mrNodes: workItemDevelopmentMRNodes,
-      willAutoCloseByMergeRequest: true,
-      featureFlagNodes: null,
-      branchNodes: [],
-    }),
+    developmentItems: workItemDevelopmentFragmentResponse(workItemDevelopmentNodes, true),
   });
 
   const projectWorkItemResponseWithMRList = {
@@ -101,33 +91,22 @@ describe('WorkItemDevelopment CE', () => {
   };
 
   const successQueryHandler = jest.fn().mockResolvedValue(projectWorkItemResponseWithMRList);
-  const workItemWithNoDevItems = workItemResponseFactory({
+  const workItemWithEmptyMRList = workItemResponseFactory({
     canUpdate: true,
     developmentWidgetPresent: true,
-    developmentItems: workItemDevelopmentFragmentResponse({
-      mrNodes: [],
-      willAutoCloseByMergeRequest: false,
-      featureFlagNodes: null,
-      branchNodes: [],
-    }),
+    developmentItems: workItemDevelopmentFragmentResponse([]),
   });
-
   const workItemWithAutoCloseFlagEnabled = workItemResponseFactory({
     developmentWidgetPresent: true,
-    developmentItems: workItemDevelopmentFragmentResponse({
-      mrNodes: workItemDevelopmentMRNodes,
-      willAutoCloseByMergeRequest: true,
-      featureFlagNodes: null,
-      branchNodes: [],
-    }),
+    developmentItems: workItemDevelopmentFragmentResponse(workItemDevelopmentNodes, true),
   });
 
-  const successQueryHandlerWithNoDevItems = jest.fn().mockResolvedValue({
+  const successQueryHandlerWithEmptyMRList = jest.fn().mockResolvedValue({
     data: {
       workspace: {
         __typename: 'Project',
         id: 'gid://gitlab/Project/1',
-        workItem: workItemWithNoDevItems.data.workItem,
+        workItem: workItemWithEmptyMRList.data.workItem,
       },
     },
   });
@@ -234,11 +213,11 @@ describe('WorkItemDevelopment CE', () => {
       ${true}                 | ${true}
       ${false}                | ${false}
     `(
-      'when the list of dev items is empty and workItemsAlpha is `$workItemsAlphaFFEnabled`',
+      'when the list of MRs is empty and workItemsAlpha is `$workItemsAlphaFFEnabled`',
       ({ workItemsAlphaFFEnabled, shouldShowActionCtaButtons }) => {
         beforeEach(async () => {
           createComponent({
-            workItemQueryHandler: successQueryHandlerWithNoDevItems,
+            workItemQueryHandler: successQueryHandlerWithEmptyMRList,
             workItemsAlphaEnabled: workItemsAlphaFFEnabled,
           });
           await waitForPromises();
@@ -285,8 +264,8 @@ describe('WorkItemDevelopment CE', () => {
     it.each`
       queryHandler                             | message                                                            | workItemState   | linkedMRsNumber
       ${successQueryHandlerWithOneMR}          | ${'This task will be closed when the following is merged.'}        | ${STATE_OPEN}   | ${1}
-      ${successQueryHandlerWithMRList}         | ${'This task will be closed when any of the following is merged.'} | ${STATE_OPEN}   | ${workItemDevelopmentMRNodes.length}
-      ${successQueryHandlerWithClosedWorkItem} | ${'The task was closed automatically when a branch was merged.'}   | ${STATE_CLOSED} | ${workItemDevelopmentMRNodes.length}
+      ${successQueryHandlerWithMRList}         | ${'This task will be closed when any of the following is merged.'} | ${STATE_OPEN}   | ${workItemDevelopmentNodes.length}
+      ${successQueryHandlerWithClosedWorkItem} | ${'The task was closed automatically when a branch was merged.'}   | ${STATE_CLOSED} | ${workItemDevelopmentNodes.length}
     `(
       'when the workItemState is `$workItemState` and number of linked MRs is `$linkedMRsNumber` shows message `$message`',
       async ({ queryHandler, message }) => {

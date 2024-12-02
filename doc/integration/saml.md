@@ -1,5 +1,5 @@
 ---
-stage: Software Supply Chain Security
+stage: Govern
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
@@ -649,7 +649,7 @@ IdPs, contact your provider's support.
 1. In the Okta administrator section choose **Applications**.
 1. On the app screen, select **Create App Integration** and then select
    **SAML 2.0** on the next screen.
-1. Optional. Choose and add a logo from [GitLab Press](https://about.gitlab.com/press/press-kit/).
+1. Optional. Choose and add a logo from [GitLab Press](https://about.gitlab.com/press/).
    You must crop and resize the logo.
 1. Complete the SAML general configuration. Enter:
    - `"Single sign-on URL"`: Use the assertion consumer service URL.
@@ -3194,7 +3194,7 @@ to the recommended [instance-wide SAML](../integration/saml.md). Use
 instance-wide SAML to take advantage of:
 
 - [LDAP compatibility](../administration/auth/ldap/index.md).
-- [LDAP Group Sync](../user/group/access_and_permissions.md#manage-group-memberships-with-ldap).
+- [LDAP Group Sync](../user/group/access_and_permissions.md#manage-group-memberships-via-ldap).
 - [Required groups](#required-groups).
 - [Administrator groups](#administrator-groups).
 - [Auditor groups](#auditor-groups).

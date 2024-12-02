@@ -85,12 +85,6 @@ export default {
     linkedMergeRequests() {
       return this.workItemDevelopment?.closingMergeRequests?.nodes || [];
     },
-    featureFlags() {
-      return this.workItemDevelopment?.featureFlags?.nodes || [];
-    },
-    relatedBranches() {
-      return this.workItemDevelopment?.relatedBranches?.nodes || [];
-    },
     shouldShowEmptyState() {
       return this.isRelatedDevelopmentListEmpty ? this.workItemsAlphaEnabled : true;
     },
@@ -98,12 +92,7 @@ export default {
       return this.workItemDevelopment && this.shouldShowEmptyState;
     },
     isRelatedDevelopmentListEmpty() {
-      return (
-        !this.error &&
-        this.linkedMergeRequests.length === 0 &&
-        this.featureFlags.length === 0 &&
-        this.relatedBranches.length === 0
-      );
+      return !this.error && this.linkedMergeRequests.length === 0;
     },
     showAutoCloseInformation() {
       return (
@@ -167,7 +156,7 @@ export default {
           :aria-label="tooltipText"
           data-testid="more-information"
         >
-          <gl-icon name="information-o" variant="info" />
+          <gl-icon name="information-o" class="!gl-text-blue-500" />
         </gl-button>
       </h3>
       <gl-button
@@ -182,12 +171,8 @@ export default {
         :aria-label="__('Add branch or merge request')"
       />
     </div>
-    <work-item-development-relationship-list
-      v-if="!isRelatedDevelopmentListEmpty"
-      :work-item-dev-widget="workItemDevelopment"
-    />
-    <template v-else>
-      <span v-if="!canUpdate" class="gl-text-subtle">{{ __('None') }}</span>
+    <template v-if="isRelatedDevelopmentListEmpty">
+      <span v-if="!canUpdate" class="gl-text-secondary">{{ __('None') }}</span>
       <template v-else>
         <gl-button category="secondary" size="small" data-testid="create-mr-button">{{
           $options.i18n.createMergeRequest
@@ -197,5 +182,6 @@ export default {
         }}</gl-button>
       </template>
     </template>
+    <work-item-development-relationship-list v-else :work-item-dev-widget="workItemDevelopment" />
   </div>
 </template>

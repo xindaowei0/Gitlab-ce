@@ -12,16 +12,18 @@ DETAILS:
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/421915) in GitLab 16.4 [with a flag](../user/feature_flags.md) named `ssh_certificates_rest_endpoints`. Disabled by default.
 > - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/424501) in GitLab 16.9.
-> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/424501) in GitLab 17.7. Feature flag `ssh_certificates_rest_endpoints` removed.
+
+FLAG:
+On GitLab.com, this feature is available. On GitLab Dedicated, this feature is not available.
 
 Use this API to create, read and delete SSH certificates for a group.
 Only top-level groups can store SSH certificates.
-To use this API, you must [authenticate yourself](rest/authentication.md) as user assigned the Owner role.
+To use this API, you must [authenticate yourself](rest/index.md#authentication) as user assigned the Owner role.
 
 ## Get all SSH certificates for a particular group
 
 ```plaintext
-GET /groups/:id/ssh_certificates
+GET groups/:id/ssh_certificates
 ```
 
 Parameters:

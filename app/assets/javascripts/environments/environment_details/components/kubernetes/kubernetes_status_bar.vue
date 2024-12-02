@@ -60,14 +60,9 @@ export default {
       required: true,
     },
     fluxResourceStatus: {
-      type: Object,
+      type: Array,
       required: false,
-      default: () => {},
-    },
-    fluxNamespace: {
-      type: String,
-      required: false,
-      default: '',
+      default: () => [],
     },
     fluxApiError: {
       type: String,
@@ -144,8 +139,6 @@ export default {
       const fluxStatus = fluxSyncStatus(this.fluxResourceStatus);
 
       switch (fluxStatus.status) {
-        case 'suspended':
-          return SYNC_STATUS_BADGES.suspended;
         case 'failed':
           return {
             ...SYNC_STATUS_BADGES.failed,
@@ -173,7 +166,7 @@ export default {
       return Boolean(this.fluxConnectionParams.resourceType);
     },
     fluxResourcePresent() {
-      return Boolean(this.fluxResourceStatus?.conditions?.length);
+      return Boolean(this.fluxResourceStatus?.length);
     },
     fluxBadgeHref() {
       return this.fluxResourcePresent ? '#' : null;
@@ -217,7 +210,7 @@ export default {
       data-testid="flux-connection-status"
       :class="$options.badgeContainerClasses"
       :configuration="configuration"
-      :namespace="fluxNamespace"
+      :namespace="namespace"
       :resource-type-param="fluxConnectionParams"
     >
       <span class="gl-mr-3">{{ $options.i18n.syncStatusLabel }}</span>

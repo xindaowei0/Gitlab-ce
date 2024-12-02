@@ -31,7 +31,7 @@ module Ci
         # rubocop:disable CodeReuse/ActiveRecord
         runners_to_be_deleted =
           Ci::Runner
-            .id_in(authorized_runners_ids)
+            .where(id: authorized_runners_ids)
             .preload([:taggings, :runner_namespaces, :runner_projects])
         # rubocop:enable CodeReuse/ActiveRecord
         deleted_ids = runners_to_be_deleted.destroy_all.map(&:id) # rubocop:disable Cop/DestroyAll
@@ -45,10 +45,13 @@ module Ci
       end
 
       def compute_authorized_runners
+        # rubocop:disable CodeReuse/ActiveRecord
         @current_user.ci_owned_runners.load # preload the owned runners to avoid an N+1
         authorized_runners, unauthorized_runners =
           @runners.limit(RUNNER_LIMIT)
                   .partition { |runner| Ability.allowed?(@current_user, :delete_runner, runner) }
+        # rubocop:enable CodeReuse/ActiveRecord
+
         [authorized_runners.map(&:id), unauthorized_runners.map(&:id)]
       end
 

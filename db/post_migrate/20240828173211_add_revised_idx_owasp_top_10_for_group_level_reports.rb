@@ -9,7 +9,6 @@ class AddRevisedIdxOwaspTop10ForGroupLevelReports < Gitlab::Database::Migration[
 
   INDEX_NAME = 'revised_idx_for_owasp_top_10_group_level_reports'
 
-  # -- Legacy migration
   def up
     add_concurrent_index :vulnerability_reads, [:owasp_top_10, :state, :report_type, :resolved_on_default_branch,
       :severity, :traversal_ids, :vulnerability_id],

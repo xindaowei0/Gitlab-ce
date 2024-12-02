@@ -94,32 +94,6 @@ To enter the new names, you must edit the file.
 Organizations using SAML SSO can [set usernames](../../../integration/saml.md#set-a-username) to
 prevent users from being able to change their usernames.
 
-### Add a role as a Code Owner
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/371711) in GitLab 17.6 [with a flag](../../../administration/feature_flags.md) named `codeowner_role_approvers`. Disabled by default.
-
-You can add or set a role for direct project members as Code Owners:
-
-- Use the `@@` prefix to set a role.
-- Only Developer, Maintainer, and Owner roles are available.
-- Roles are not inclusive of higher roles. For example, specifying `@@developer`
-  does not include users with Maintainer or Owner roles.
-- Only direct project members with the specified roles are eligible Code Owners.
-- It is possible to specify plural roles. For example, `@@developers` will be accepted.
-
-The following example sets all direct project members with the Developer or Maintainer
-role as Code Owners for `file.md`:
-
-1. Open the `CODEOWNERS` file.
-1. Add a line using the following pattern:
-
-   ```plaintext
-   file.md @@developer @@maintainer
-   ```
-
-1. Save the file.
-1. Commit and merge the changes.
-
 ### Add a group as a Code Owner
 
 To set the members of a group or subgroup as a Code Owner:
@@ -136,11 +110,6 @@ file.md @group-x/subgroup-y
 # All group and subgroup members as Code Owners for a file
 file.md @group-x @group-x/subgroup-y
 ```
-
-NOTE:
-You cannot set a member of a group or subgroup as a Code Owner if [Global SAML group memberships lock](../../group/saml_sso/group_sync.md#global-saml-group-memberships-lock) is enabled.
-
-If you encounter issues, refer to [User not shown as possible approver](troubleshooting.md#user-not-shown-as-possible-approver).
 
 #### Group inheritance and eligibility
 
@@ -264,9 +233,9 @@ internal/README.md @user2
 ```
 
 Each Code Owner in the merge request widget is listed under a label.
-The following image shows **Default**, **Frontend**, and **Technical Writing** sections:
+The following image shows **Groups** and **Documentation** sections:
 
-![MR widget - Sectional Code Owners](../img/sectional_code_owners_v17_4.png)
+![MR widget - Sectional Code Owners](../img/sectional_code_owners_v13.2.png)
 
 #### Set default owner for a section
 
@@ -396,7 +365,7 @@ In this example, the `[Go]` section is optional:
 
 The optional Code Owners section displays in merge requests under the description:
 
-![MR widget - Optional Code Owners sections](../img/optional_code_owners_sections_v17_4.png)
+![MR widget - Optional Code Owners sections](../img/optional_code_owners_sections_v13_8.png)
 
 If a section is duplicated in the file, and one of them is marked as optional and the other isn't, the section is required.
 
@@ -458,4 +427,3 @@ All changes from users _without_ the **Allowed to push** permission must be rout
 
 - [Syntax reference](reference.md)
 - [Development guidelines](../../../development/code_owners/index.md)
-- [Troubleshooting Code Owners](troubleshooting.md)

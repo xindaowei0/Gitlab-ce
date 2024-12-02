@@ -8,7 +8,6 @@ import {
   TRACKING_UNKNOWN_PANEL,
 } from '~/super_sidebar/constants';
 import eventHub from '../event_hub';
-import { formatAsyncCount } from '../utils';
 import NavItemLink from './nav_item_link.vue';
 import NavItemRouterLink from './nav_item_router_link.vue';
 
@@ -66,11 +65,6 @@ export default {
       required: false,
       default: false,
     },
-    asyncCount: {
-      type: Object,
-      required: false,
-      default: () => ({}),
-    },
   },
   data() {
     return {
@@ -80,9 +74,6 @@ export default {
   },
   computed: {
     pillData() {
-      if (this.item.pill_count_field) {
-        return formatAsyncCount(this.asyncCount[this.item.pill_count_field]);
-      }
       return this.item.pill_count;
     },
     hasPill() {
@@ -215,7 +206,7 @@ export default {
     updatePillValue({ value, itemId }) {
       if (this.item.id === itemId) {
         // https://gitlab.com/gitlab-org/gitlab/-/issues/428246
-        // fixing this linting issue is causing the pills not to async update for learn gitlab nav item
+        // fixing this linting issue is causing the pills not to async update
         //
         // eslint-disable-next-line vue/no-mutating-props
         this.item.pill_count = value;
@@ -239,7 +230,6 @@ export default {
       class="super-sidebar-nav-item show-on-focus-or-hover--control hide-on-focus-or-hover--control gl-relative gl-mb-1 gl-flex gl-min-h-7 gl-items-center gl-gap-3 gl-py-2 !gl-text-default !gl-no-underline focus:gl-focus"
       :class="computedLinkClasses"
       data-testid="nav-item-link"
-      :aria-label="item.title"
       @nav-link-click="$emit('nav-link-click')"
     >
       <div
@@ -271,13 +261,9 @@ export default {
           />
         </slot>
       </div>
-      <div
-        class="gl-grow gl-text-default"
-        :class="{ 'gl-w-max': isFlyout }"
-        data-testid="nav-item-link-label"
-      >
+      <div class="gl-grow gl-text-gray-900" :class="{ 'gl-w-max': isFlyout }">
         {{ item.title }}
-        <div v-if="item.subtitle" class="gl-truncate-end gl-text-sm gl-text-subtle">
+        <div v-if="item.subtitle" class="gl-truncate-end gl-text-sm gl-text-gray-500">
           {{ item.subtitle }}
         </div>
       </div>

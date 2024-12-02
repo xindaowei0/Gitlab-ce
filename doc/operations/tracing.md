@@ -1,6 +1,6 @@
 ---
 stage: Monitor
-group: Platform Insights
+group: Observability
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
@@ -11,13 +11,9 @@ DETAILS:
 **Offering:** GitLab.com, Self-managed
 **Status:** Beta
 
-NOTE:
-This feature is not under active development.
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/124966) in GitLab 16.2 [with a flag](../administration/feature_flags.md) named `observability_tracing`. Disabled by default. This feature is in [beta](../policy/development_stages_support.md#beta).
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/124966) in GitLab 16.2 [with a flag](../administration/feature_flags.md) named `observability_tracing`. Disabled by default. This feature is in [beta](../policy/experiment-beta-support.md#beta).
 > - Feature flag [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/158786) in GitLab 17.3 to the `observability_features` [feature flag](../administration/feature_flags.md), disabled by default. The previous feature flag `observability_tracing` was removed.
 > - [Introduced](https://gitlab.com/groups/gitlab-org/opstrace/-/epics/100) for self-managed in GitLab 17.3.
-> - [Changed](https://gitlab.com/gitlab-com/marketing/digital-experience/buyer-experience/-/issues/4198) to internal beta in GitLab 17.7.
 
 FLAG:
 The availability of this feature is controlled by a feature flag.
@@ -26,18 +22,7 @@ This feature is available for testing, but not ready for production use.
 
 With distributed tracing, you can troubleshoot application performance issues by inspecting how a request moves through different services and systems, the timing of each operation, and any errors or logs as they occur. Tracing is particularly useful in the context of microservice applications, which group multiple independent services collaborating to fulfill user requests.
 
-This feature is in [beta](../policy/development_stages_support.md). For more information, see the [group direction page](https://about.gitlab.com/direction/monitor/observability/). To leave feedback about tracing bugs or functionality, comment in the [feedback issue](https://gitlab.com/gitlab-org/opstrace/opstrace/-/issues/2590) or open a [new issue](https://gitlab.com/gitlab-org/opstrace/opstrace/-/issues/new).
-
-## Tracing ingestion limits
-
-Tracing ingests a maximum of 102,400 bytes per minute.
-When the limit is exceeded, a `429 Too Many Requests` response is returned.
-
-To request a limit increase to 1,048,576 bytes per minute, contact [GitLab support](https://about.gitlab.com/support/).
-
-## Data retention
-
-GitLab retains all traces for 30 days.
+This feature is in [beta](../policy/experiment-beta-support.md). For more information, see the [group direction page](https://about.gitlab.com/direction/monitor/observability/). To leave feedback about tracing bugs or functionality, comment in the [feedback issue](https://gitlab.com/gitlab-org/opstrace/opstrace/-/issues/2590) or open a [new issue](https://gitlab.com/gitlab-org/opstrace/opstrace/-/issues/new).
 
 ## Configure distributed tracing for a project
 
@@ -77,17 +62,29 @@ To view the list of traces:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Monitor > Traces**.
-1. Optional. To view the details of a trace, select it from the list.
 
-   ![list of traces](img/tracing_list_v16.11.png)
+To see the details of a trace, select it from the list.
 
-   The trace details page and a list of spans are displayed.
+![list of traces](img/tracing_list_v16.11.png)
 
-   ![tracing details](img/tracing_details_v16_7.png)
+The trace details page and a list of spans are displayed.
 
-1. Optional. To view the attributes for a single span, select it from the list.
+![tracing details](img/tracing_details_v16_7.png)
 
-   ![tracing drawer](img/tracing_drawer_v16_7.png)
+To view the attributes for a single span, select it from the list.
+
+![tracing drawer](img/tracing_drawer_v16_7.png)
+
+## Tracing ingestion limits
+
+Tracing ingests a maximum of 102,400 bytes per minute.
+After the limit is exceeded, a `429 Too Many Requests` response is returned.
+
+To request a limit increase to 1,048,576 bytes per minute, contact GitLab support.
+
+## Data retention
+
+GitLab has a retention limit of 30 days for all traces.
 
 ## Create an issue for a trace
 

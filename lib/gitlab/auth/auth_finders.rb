@@ -71,7 +71,8 @@ module Gitlab
       end
 
       def find_user_from_bearer_token
-        find_user_from_job_bearer_token || find_user_from_access_token
+        find_user_from_job_bearer_token ||
+          find_user_from_access_token
       end
 
       def find_user_from_job_token
@@ -182,7 +183,7 @@ module Gitlab
         ::Ci::Runner.find_by_token(token.to_s) || raise(UnauthorizedError)
       end
 
-      def validate_and_save_access_token!(scopes: [], save_auth_context: true)
+      def validate_and_save_access_token!(scopes: [], save_auth_context: true, reset_token: false)
         # return early if we've already authenticated via a job token
         return if @current_authenticated_job.present? # rubocop:disable Gitlab/ModuleWithInstanceVariables
 
@@ -191,20 +192,22 @@ module Gitlab
 
         return unless access_token
 
+        access_token.reset if reset_token
+
         case AccessTokenValidationService.new(access_token, request: request).validate(scopes: scopes)
         when AccessTokenValidationService::INSUFFICIENT_SCOPE
-          save_auth_failure_in_application_context(access_token, :insufficient_scope, scopes) if save_auth_context
+          save_auth_failure_in_application_context(access_token, :insufficient_scope) if save_auth_context
           raise InsufficientScopeError, scopes
         when AccessTokenValidationService::EXPIRED
-          save_auth_failure_in_application_context(access_token, :token_expired, scopes) if save_auth_context
+          save_auth_failure_in_application_context(access_token, :token_expired) if save_auth_context
           raise ExpiredError
         when AccessTokenValidationService::REVOKED
-          save_auth_failure_in_application_context(access_token, :token_revoked, scopes) if save_auth_context
+          save_auth_failure_in_application_context(access_token, :token_revoked) if save_auth_context
           revoke_token_family(access_token)
 
           raise RevokedError
         when AccessTokenValidationService::IMPERSONATION_DISABLED
-          save_auth_failure_in_application_context(access_token, :impersonation_disabled, scopes) if save_auth_context
+          save_auth_failure_in_application_context(access_token, :impersonation_disabled) if save_auth_context
           raise ImpersonationDisabled
         end
 
@@ -220,19 +223,13 @@ module Gitlab
       private
 
       def save_current_token_in_env
-        request.env[API_TOKEN_ENV] = {
-          token_id: access_token.id,
-          token_type: access_token.class.to_s,
-          token_scopes: access_token.scopes.map(&:to_sym)
-        }
+        request.env[API_TOKEN_ENV] = { token_id: access_token.id, token_type: access_token.class.to_s }
       end
 
-      def save_auth_failure_in_application_context(access_token, cause, requested_scopes)
+      def save_auth_failure_in_application_context(access_token, cause)
         Gitlab::ApplicationContext.push(
           auth_fail_reason: cause.to_s,
-          auth_fail_token_id: "#{access_token.class}/#{access_token.id}",
-          auth_fail_requested_scopes: requested_scopes.join(' ')
-        )
+          auth_fail_token_id: "#{access_token.class}/#{access_token.id}")
       end
 
       def find_user_from_job_bearer_token
@@ -298,11 +295,6 @@ module Gitlab
         raise UnauthorizedError unless oauth_token
 
         oauth_token.revoke_previous_refresh_token!
-
-        ::Gitlab::Auth::Identity.link_from_oauth_token(oauth_token).tap do |identity|
-          raise UnauthorizedError if identity && !identity.valid?
-        end
-
         oauth_token
       end
 
