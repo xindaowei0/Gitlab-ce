@@ -2526,6 +2526,11 @@ class User < ApplicationRecord
     false
   end
 
+  def add_admin_note(new_note)
+    self.note = "#{new_note}\n#{self.note}"
+    save
+  end
+
   protected
 
   # override, from Devise::Validatable
