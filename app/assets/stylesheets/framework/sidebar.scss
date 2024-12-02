@@ -229,7 +229,7 @@
       padding: $gl-padding-4 0;
 
       &.opened {
-        color: $green-500;
+        @apply gl-fill-icon-success;
       }
 
       &.closed {
