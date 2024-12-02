@@ -83,6 +83,7 @@
 - integrations
 - internationalization
 - job_artifacts
+- k8s_agent
 - markdown
 - merge_trains
 - mlops

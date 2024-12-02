@@ -171,6 +171,10 @@ domains:
       - team_planning
       - portfolio_management
       - code_review_workflow
+  Kas:
+    description: Layer related to KAS
+    feature_categories:
+      - k8s_agent
 
   Members:
     description: Layer related to mapping users to groups and projects via membership
