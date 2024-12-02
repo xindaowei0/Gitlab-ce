@@ -12,7 +12,8 @@ module Gitlab
             ArrayInput,
             BooleanInput,
             NumberInput,
-            StringInput
+            StringInput,
+            MapInput
           ].freeze
 
           def self.input_types

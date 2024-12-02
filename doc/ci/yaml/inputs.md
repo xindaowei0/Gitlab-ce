@@ -73,7 +73,7 @@ Additionally, use:
 - [`spec:inputs:regex`](index.md#specinputsregex) to specify a regular expression
   that the input must match.
 - [`spec:inputs:type`](index.md#specinputstype) to force a specific input type, which
-  can be `string` (default when not specified), `array`, `number`, or `boolean`.
+  can be `string` (default when not specified), `array`, `map`, `number`, or `boolean`.
 
 ### Define inputs with multiple parameters
 
@@ -125,6 +125,7 @@ You can specify that an input must use a specific type with the optional `spec:i
 The input types are:
 
 - [`array`](#array-type)
+- [`map`](#map-type)
 - `boolean`
 - `number`
 - `string` (default when not specified)
@@ -137,6 +138,8 @@ spec:
   inputs:
     array_input:
       type: array
+    map_input:
+      type: map
     boolean_input:
       type: boolean
     number_input:
@@ -148,6 +151,7 @@ spec:
 test_job:
   allow_failure: $[[ inputs.boolean_input ]]
   needs: $[[ inputs.array_input ]]
+  variables: $[[ inputs.map_input ]]
   parallel: $[[ inputs.number_input ]]
   script: $[[ inputs.string_input ]]
 ```
@@ -187,6 +191,36 @@ spec:
 test_job:
   rules: $[[ inputs.rules-config ]]
   script: ls
+```
+
+#### Map type
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/172035) in GitLab 17.6.
+
+The content of the items in a map type can be any key-value pair. For example:
+
+```yaml
+spec:
+  inputs:
+    additional-variables:
+      type: map
+      default:
+        VARIABLE_ONE: Hello, i am var1
+        VARIABLE_TWO: Hello, i am in $CI_PROJECT_DIR/another/path
+    one-rule-to-rule-them-all:
+      type: map
+      default:
+        if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+        when: never
+---
+
+test_job:
+  variables: $[[ inputs.additional-variables ]]
+  script:
+    - echo "$VARIABLE_ONE"
+    - echo "$VARIABLE_TWO"
+  rules:
+    - $[[ inputs.one-rule-to-rule-them-all ]]
 ```
 
 #### Multi-line input string values

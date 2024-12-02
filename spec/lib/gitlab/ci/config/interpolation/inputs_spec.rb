@@ -108,7 +108,7 @@ RSpec.describe Gitlab::Ci::Config::Interpolation::Inputs, feature_category: :pip
     it 'is invalid' do
       expect(inputs).not_to be_valid
       expect(inputs.errors).to contain_exactly(
-        'unknown input specification for `foo` (valid types: array, boolean, number, string)'
+        'unknown input specification for `foo` (valid types: array, boolean, number, string, map)'
       )
     end
   end
@@ -316,8 +316,50 @@ RSpec.describe Gitlab::Ci::Config::Interpolation::Inputs, feature_category: :pip
       it 'is invalid' do
         expect(inputs).not_to be_valid
         expect(inputs.errors).to contain_exactly(
-          'unknown input specification for `unknown` (valid types: array, boolean, number, string)'
+          'unknown input specification for `unknown` (valid types: array, boolean, number, string, map)'
         )
+      end
+    end
+  end
+
+  describe 'map validation' do
+    context 'when the value is map' do
+      let(:specs) { { map_input: { type: 'map' } } }
+      let(:args) { { map_input: { 'VAR1' => 'value1', 'VAR2' => 'value2' } } }
+
+      it 'is valid' do
+        expect(inputs).to be_valid
+        expect(inputs.to_hash).to eq(map_input: { 'VAR1' => 'value1', 'VAR2' => 'value2' })
+      end
+    end
+
+    context 'when the default is a map' do
+      let(:specs) { { map_input: { default: {}, type: 'map' } } }
+      let(:args) { {} }
+
+      it 'is valid' do
+        expect(inputs).to be_valid
+        expect(inputs.to_hash).to eq(map_input: {})
+      end
+    end
+
+    context 'when the value is not a map' do
+      let(:specs) { { map_input: { type: 'map' } } }
+      let(:args) { { map_input: 'string' } }
+
+      it 'is invalid' do
+        expect(inputs).not_to be_valid
+        expect(inputs.errors).to contain_exactly('`map_input` input: provided value is not a map')
+      end
+    end
+
+    context 'when the default is string' do
+      let(:specs) { { map_input: { default: 'string', type: 'map' } } }
+      let(:args) { {} }
+
+      it 'is invalid' do
+        expect(inputs).not_to be_valid
+        expect(inputs.errors).to contain_exactly('`map_input` input: default value is not a map')
       end
     end
   end
