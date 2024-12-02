@@ -2,7 +2,7 @@
 
 exports[`packages_list_row renders 1`] = `
 <div
-  class="gl-border-b-1 gl-border-b-default gl-border-b-solid gl-border-t-1 gl-border-t-solid gl-border-t-transparent gl-flex gl-flex-col"
+  class="gl-border-b-1 gl-border-b-gray-100 gl-border-b-solid gl-border-t-1 gl-border-t-solid gl-border-t-transparent gl-flex gl-flex-col"
   data-testid="package-row"
 >
   <div
@@ -49,7 +49,7 @@ exports[`packages_list_row renders 1`] = `
         </div>
       </div>
       <div
-        class="gl-flex gl-flex-col gl-justify-between gl-shrink-0 gl-text-subtle sm:gl-items-end"
+        class="gl-flex gl-flex-col gl-justify-between gl-shrink-0 gl-text-secondary sm:gl-items-end"
       >
         <div
           class="gl-flex gl-items-center gl-min-h-6 sm:gl-text-default"
