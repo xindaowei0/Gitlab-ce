@@ -7,7 +7,7 @@ class AddIndexOnEventsPersonalNamespaceIdSelfManaged < Gitlab::Database::Migrati
 
   INDEX = 'index_events_on_personal_namespace_id'
 
-  # -- https://gitlab.com/gitlab-org/gitlab/-/issues/462801#note_2081632603
+  # rubocop:disable Migration/PreventIndexCreation -- https://gitlab.com/gitlab-org/gitlab/-/issues/462801#note_2081632603
   def up
     return if Gitlab.com_except_jh?
 
@@ -16,6 +16,7 @@ class AddIndexOnEventsPersonalNamespaceIdSelfManaged < Gitlab::Database::Migrati
       where: 'personal_namespace_id IS NOT NULL',
       name: INDEX
   end
+  # rubocop:enable Migration/PreventIndexCreation
 
   def down
     return if Gitlab.com_except_jh?
