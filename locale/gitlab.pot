@@ -65080,6 +65080,9 @@ msgstr ""
 msgid "ciReport|API fuzzing"
 msgstr ""
 
+msgid "ciReport|Advanced SAST"
+msgstr ""
+
 msgid "ciReport|All tools"
 msgstr ""
 
