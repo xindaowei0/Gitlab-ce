@@ -84,6 +84,27 @@ RSpec.describe Gitlab::LegacyGithubImport::MilestoneFormatter do
           expect(milestone.attributes).to eq(expected)
         end
       end
+
+      context 'when milestone has @mentions in description' do
+        let(:original_desc) { "I said to @sam_allen.greg code should follow @bob's advice. @.ali-ce/group#9?" }
+        let(:expected_desc) { "I said to `@sam_allen.greg` code should follow `@bob`'s advice. `@.ali-ce/group#9`?" }
+        let(:raw_data) { data.merge(description: original_desc) }
+
+        it 'returns formatted attributes' do
+          expected = {
+            iid: 1347,
+            project: project,
+            title: '1.0',
+            description: expected_desc,
+            state: 'active',
+            due_date: nil,
+            created_at: created_at,
+            updated_at: updated_at
+          }
+
+          expect(milestone.attributes).to eq(expected)
+        end
+      end
     end
 
     context 'when importing a GitHub project' do
