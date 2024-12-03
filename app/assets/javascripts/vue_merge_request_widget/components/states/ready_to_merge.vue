@@ -531,9 +531,9 @@ export default {
       this.squashCommitMessage = val;
       this.squashCommitMessageIsTouched = true;
     },
-    appendCommitMessage(messageType, val) {
-      this[`${messageType}Message`] = `${this[`${messageType}Message`]}\n\n${val}`;
-      this[`${messageType}MessageIsTouched`] = true;
+    appendCommitMessage(val) {
+      this.commitMessage = `${this.commitMessage}\n\n${val}`;
+      this.commitMessageIsTouched = true;
     },
     updateRemoveSourceBranchSettings(checked) {
       this.removeSourceBranch = checked;
@@ -624,13 +624,7 @@ export default {
                     @input="setSquashCommitMessage"
                   >
                     <template #header>
-                      <commit-message-dropdown
-                        :ai-commit-message-enabled="mr.aiCommitMessageEnabled"
-                        :mr-id="mr.id"
-                        :commits="commits"
-                        @append="(val) => appendCommitMessage('squashCommit', val)"
-                        @input="setSquashCommitMessage"
-                      />
+                      <commit-message-dropdown :commits="commits" @input="setSquashCommitMessage" />
                     </template>
                   </commit-edit>
                   <commit-edit
@@ -646,7 +640,7 @@ export default {
                       <ai-commit-message
                         v-if="mr.aiCommitMessageEnabled"
                         :id="mr.id"
-                        @update="(val) => appendCommitMessage('commit', val)"
+                        @update="appendCommitMessage"
                       />
                     </template>
                   </commit-edit>
@@ -783,7 +777,7 @@ export default {
               class="mr-widget-merge-details -gl-order-1 gl-w-full"
               data-testid="merged-status-content"
             >
-              <p v-if="showMergeDetailsHeader" class="gl-mb-2 gl-text-default">
+              <p v-if="showMergeDetailsHeader" class="gl-mb-2 gl-text-gray-900">
                 {{ __('Merge details') }}
               </p>
               <ul class="gl-mb-0 gl-ml-3 gl-pl-4 gl-text-subtle">

@@ -249,11 +249,7 @@ export default {
         :style="activeIndicatorStyle"
         data-testid="active-indicator"
       ></div>
-      <div
-        v-if="!isFlyout"
-        class="gl-flex gl-w-6 gl-shrink-0"
-        :class="{ 'gl-self-start': hasAvatar }"
-      >
+      <div v-if="!isFlyout" class="gl-flex gl-w-6 gl-shrink-0">
         <slot name="icon">
           <gl-icon
             v-if="item.icon"
@@ -263,8 +259,7 @@ export default {
           <gl-icon
             v-else-if="isInPinnedSection"
             name="grip"
-            class="js-draggable-icon show-on-focus-or-hover--target super-sidebar-mix-blend-mode gl-m-auto gl-cursor-grab"
-            variant="subtle"
+            class="js-draggable-icon show-on-focus-or-hover--target super-sidebar-mix-blend-mode gl-m-auto gl-cursor-grab gl-text-gray-400"
           />
           <gl-avatar
             v-else-if="hasAvatar"
@@ -276,13 +271,9 @@ export default {
           />
         </slot>
       </div>
-      <div
-        class="gl-grow gl-break-all gl-text-default"
-        :class="{ 'gl-w-max': isFlyout }"
-        data-testid="nav-item-link-label"
-      >
+      <div class="gl-grow gl-text-gray-900" :class="{ 'gl-w-max': isFlyout }">
         {{ item.title }}
-        <div v-if="item.subtitle" class="gl-truncate-end gl-text-sm gl-text-subtle">
+        <div v-if="item.subtitle" class="gl-truncate-end gl-text-sm gl-text-gray-500">
           {{ item.subtitle }}
         </div>
       </div>

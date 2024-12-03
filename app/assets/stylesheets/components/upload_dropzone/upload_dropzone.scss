@@ -42,21 +42,13 @@
   }
 }
 
-.upload-dropzone-overlay,
-.design-upload-dropzone-overlay {
+.upload-dropzone-overlay {
+  background-color: $blue-50;
+  @include dropzone-background($blue-500);
   top: 0;
   left: 0;
   pointer-events: none;
   opacity: 1;
-}
-
-.upload-dropzone-overlay {
-  background-color: $blue-50;
-  @include dropzone-background($blue-500);
-}
-
-.design-upload-dropzone-overlay {
-  background-color: rgba($blue-500, 0.24);
 }
 
 // These are composite classes for use with Vue Transition
