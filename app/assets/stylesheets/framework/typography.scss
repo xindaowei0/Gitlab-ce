@@ -192,7 +192,8 @@
   }
 
   hr {
-    @apply gl-border-default;
+    border-color: rgba($black, 0.15);
+
     margin: 10px 0;
   }
 

@@ -1,6 +1,7 @@
 <script>
 import { GlAlert, GlButton, GlForm, GlFormGroup, GlFormTextarea } from '@gitlab/ui';
 import { helpPagePath } from '~/helpers/help_page_helper';
+import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { getDraft, clearDraft, updateDraft } from '~/lib/utils/autosave';
 import { confirmAction } from '~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal';
 import { __, s__ } from '~/locale';
@@ -14,6 +15,7 @@ import {
   markdownPreviewPath,
 } from '~/work_items/utils';
 import workItemByIidQuery from '../graphql/work_item_by_iid.query.graphql';
+import workItemDescriptionTemplateQuery from '../graphql/work_item_description_template.query.graphql';
 import {
   i18n,
   NEW_WORK_ITEM_IID,
@@ -21,6 +23,7 @@ import {
   WIDGET_TYPE_DESCRIPTION,
 } from '../constants';
 import WorkItemDescriptionRendered from './work_item_description_rendered.vue';
+import WorkItemDescriptionTemplateListbox from './work_item_description_template_listbox.vue';
 
 export default {
   components: {
@@ -32,6 +35,7 @@ export default {
     GlFormTextarea,
     MarkdownEditor,
     WorkItemDescriptionRendered,
+    WorkItemDescriptionTemplateListbox,
   },
   mixins: [Tracking.mixin()],
   inject: ['isGroup'],
@@ -103,6 +107,8 @@ export default {
         id: 'work-item-description',
         name: 'work-item-description',
       },
+      descriptionTemplateName: '',
+      descriptionTemplate: null,
     };
   },
   apollo: {
@@ -130,6 +136,25 @@ export default {
       },
       error() {
         this.$emit('error', i18n.fetchError);
+      },
+    },
+    descriptionTemplate: {
+      query: workItemDescriptionTemplateQuery,
+      skip() {
+        return !this.descriptionTemplateName;
+      },
+      variables() {
+        return {
+          fullPath: this.workItemFullPath,
+          name: this.descriptionTemplateName,
+        };
+      },
+      update(data) {
+        return data.namespace.workItemDescriptionTemplates.nodes[0];
+      },
+      error(e) {
+        Sentry.captureException(e);
+        this.$emit('error', __('Unable to find selected template'));
       },
     },
   },
@@ -216,6 +241,9 @@ export default {
     showEditedAt() {
       return (this.taskCompletionStatus || this.lastEditedAt) && !this.editMode;
     },
+    descriptionTemplateContent() {
+      return this.descriptionTemplate?.content;
+    },
   },
   watch: {
     updateInProgress(newValue) {
@@ -299,6 +327,9 @@ export default {
       this.$emit('updateDraft', this.descriptionText);
       this.updateWorkItem();
     },
+    handleSelectTemplate(templateName) {
+      this.descriptionTemplateName = templateName;
+    },
   },
 };
 </script>
@@ -309,9 +340,15 @@ export default {
       <gl-form-group
         :class="formGroupClass"
         :label="__('Description')"
-        label-sr-only
         label-for="work-item-description"
       >
+        <div class="mb-2">
+          <work-item-description-template-listbox
+            :full-path="workItemFullPath"
+            :template="descriptionTemplateName"
+            @selectTemplate="handleSelectTemplate"
+          />
+        </div>
         <markdown-editor
           :value="descriptionText"
           :render-markdown-path="markdownPreviewPath"

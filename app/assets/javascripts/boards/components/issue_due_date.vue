@@ -94,11 +94,11 @@ export default {
   <work-item-attribute
     anchor-id="board-card-due-date"
     wrapper-component="span"
-    :wrapper-component-class="`${cssClass} board-card-info gl-mr-3 gl-cursor-help gl-text-subtle`"
+    :wrapper-component-class="`${cssClass} board-card-info gl-mr-3 gl-cursor-help gl-text-secondary`"
   >
     <template #icon>
       <gl-icon
-        :variant="isOverdue ? 'danger' : 'subtle'"
+        :variant="isOverdue ? 'danger' : 'current'"
         class="board-card-info-icon gl-mr-2"
         :name="iconName"
       />

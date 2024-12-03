@@ -23,7 +23,7 @@
 /doc/**/*.jpg
 /doc/**/*.png
 /doc/**/*.svg
-/data/**/*.yml
+/data/deprecations/*.yml
 
 ## Technical writing files that do not need `*` rule approval,
 ## but still require an approval from a TW team DRI for each file.
@@ -127,6 +127,7 @@ Dangerfile
 /scripts/frontend/ @gl-quality/eng-prod @gitlab-org/maintainers/frontend
 /scripts/remote_development/ @gitlab-org/maintainers/workspaces/backend
 /scripts/review_apps/seed-dast-test-data.sh @gl-quality/eng-prod @dappelt @ngeorge1
+/.codeclimate.yml
 /.dockerignore
 /.editorconfig
 /.gitpod.yml
@@ -1366,6 +1367,7 @@ lib/gitlab/checks/**
 /ee/app/assets/javascripts/pages/passwords/
 /ee/app/assets/javascripts/pages/profiles/passwords/
 /ee/app/assets/javascripts/password/
+/ee/app/assets/javascripts/requirements/components/tokens/
 /ee/app/assets/javascripts/saml_providers/scim_token_service.js
 /ee/app/assets/javascripts/saml_sso/components/
 /ee/app/assets/javascripts/vue_merge_request_widget/components/approvals/approvals_auth.vue

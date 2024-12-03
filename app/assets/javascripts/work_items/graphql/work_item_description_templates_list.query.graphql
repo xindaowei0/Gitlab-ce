@@ -1,0 +1,10 @@
+query workItemDescriptionTemplatesList($fullPath: ID!, $search: String) {
+  namespace(fullPath: $fullPath) {
+    id
+    workItemDescriptionTemplates(search: $search) {
+      nodes {
+        name
+      }
+    }
+  }
+}
