@@ -35,7 +35,7 @@ export const NUMBER_FORMATING_OPTIONS = { notation: 'compact', compactDisplay: '
 
 export const ICON_MAP = {
   blobs: 'code',
-  issues: window.gon?.features?.workItemScopeFrontend ? 'work' : 'issues',
+  issues: 'issues',
   epics: 'epic',
   merge_requests: 'merge-request',
   commits: 'commit',
@@ -47,18 +47,9 @@ export const ICON_MAP = {
   snippet_titles: 'snippet',
 };
 
-export const SUBITEMS_FILTER = {
-  issue: { order: 2, icon: 'issue-type-issue' },
-  task: { order: 3, icon: 'issue-type-task' },
-  objective: { order: 4, icon: 'issue-type-objective' },
-  key_result: { order: 1, icon: 'issue-type-keyresult' },
-};
-
 export const SCOPE_NAVIGATION_MAP = {
   blobs: s__(`GlobalSearch|Code`),
-  issues: window.gon?.features?.workItemScopeFrontend
-    ? s__(`GlobalSearch|Work items`)
-    : s__(`GlobalSearch|Issues`),
+  issues: s__(`GlobalSearch|Issues`),
   epics: s__(`GlobalSearch|'Epics`),
   merge_requests: s__(`GlobalSearch|Merge request`),
   commits: s__(`GlobalSearch|Commits`),

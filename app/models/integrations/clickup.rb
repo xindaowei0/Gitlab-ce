@@ -1,8 +1,7 @@
 # frozen_string_literal: true
 
 module Integrations
-  class Clickup < Integration
-    include Base::IssueTracker
+  class Clickup < BaseIssueTracker
     include HasIssueTrackerFields
     include HasAvatar
 

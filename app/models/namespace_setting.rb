@@ -5,12 +5,11 @@ class NamespaceSetting < ApplicationRecord
   include Sanitizable
   include ChronicDurationAttribute
 
-  ignore_column :token_expiry_notify_inherited, remove_with: '17.9', remove_after: '2025-01-11'
   ignore_column :third_party_ai_features_enabled, remove_with: '16.11', remove_after: '2024-04-18'
   ignore_column :code_suggestions, remove_with: '17.8', remove_after: '2024-05-16'
   ignore_columns %i[toggle_security_policy_custom_ci lock_toggle_security_policy_custom_ci], remove_with: '17.6', remove_after: '2024-10-17'
 
-  cascading_attr :math_rendering_limits_enabled, :resource_access_token_notify_inherited
+  cascading_attr :math_rendering_limits_enabled
 
   scope :for_namespaces, ->(namespaces) { where(namespace: namespaces) }
 
@@ -26,8 +25,7 @@ class NamespaceSetting < ApplicationRecord
   validates :default_branch_protection_defaults, json_schema: { filename: 'default_branch_protection_defaults' }
   validates :default_branch_protection_defaults, bytesize: { maximum: -> { DEFAULT_BRANCH_PROTECTIONS_DEFAULT_MAX_SIZE } }
   validates :remove_dormant_members, inclusion: { in: [false] }, if: :subgroup?
-  validates :remove_dormant_members_period,
-    numericality: { only_integer: true, greater_than_or_equal_to: 90, less_than_or_equal_to: 1827 } # 90 days - ~5 years
+  validates :remove_dormant_members_period, numericality: { only_integer: true, greater_than_or_equal_to: 90 }
   validates :allow_mfa_for_subgroups, presence: true, if: :subgroup?
   validates :resource_access_token_creation_allowed, presence: true, if: :subgroup?
 

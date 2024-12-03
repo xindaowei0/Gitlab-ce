@@ -1,8 +1,7 @@
 # frozen_string_literal: true
 
 module Integrations
-  class Prometheus < Integration
-    include Base::Monitoring
+  class Prometheus < BaseMonitoring
     include PrometheusAdapter
     include Gitlab::Utils::StrongMemoize
 
