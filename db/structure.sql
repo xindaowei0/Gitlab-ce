@@ -32785,7 +32785,7 @@ CREATE INDEX index_virtual_reg_pkgs_maven_upstreams_on_group_id ON virtual_regis
 
 CREATE UNIQUE INDEX index_virtual_reg_pkgs_maven_upstreams_on_uniq_enc_password_iv ON virtual_registries_packages_maven_upstreams USING btree (encrypted_password_iv);
 
-CREATE UNIQUE INDEX index_virtual_reg_pkgs_maven_upstreams_on_uniq_enc_username_iv ON virtual_registries_packages_maven_upstreams USING btree (encrypted_username_iv);
+CREATE UNIQUE INDEX index_virtual_reg_pkgs_maven_upstreams_on_uniq_non_nil_pword_iv ON virtual_registries_packages_maven_upstreams USING btree (encrypted_password_iv) WHERE (encrypted_password_iv IS NOT NULL);
 
 CREATE UNIQUE INDEX index_vuln_findings_on_uuid_including_vuln_id_1 ON vulnerability_occurrences USING btree (uuid) INCLUDE (vulnerability_id);
 

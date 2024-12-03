@@ -126,6 +126,23 @@ RSpec.describe VirtualRegistries::Packages::Maven::Upstream, type: :model, featu
           end
         end
       end
+
+      context 'with an anonymous upstream' do
+        let_it_be(:upstream) { build(:virtual_registries_packages_maven_upstream, :anonymous) }
+
+        before do
+          upstream.username = nil
+          upstream.password = nil
+        end
+
+        context 'with existing anonymous upstream' do
+          let_it_be(:existing_upstream) { create(:virtual_registries_packages_maven_upstream, :anonymous) }
+
+          it 'can be saved' do
+            expect(upstream.save).to be true
+          end
+        end
+      end
     end
   end
 

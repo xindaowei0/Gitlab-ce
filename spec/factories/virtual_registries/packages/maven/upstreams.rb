@@ -12,5 +12,12 @@ FactoryBot.define do
     after(:build) do |entry, _|
       entry.registry_upstream.group = entry.group if entry.registry_upstream
     end
+
+    trait :anonymous do
+      encrypted_username { nil }
+      encrypted_username_iv { nil }
+      encrypted_password { nil }
+      encrypted_password_iv { nil }
+    end
   end
 end
