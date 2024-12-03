@@ -316,6 +316,84 @@ RSpec.describe HelpController do
           expect(response).to be_not_found
         end
       end
+
+      context 'when content contains Hugo shortcodes' do
+        subject { get :show, params: { path: 'user/shortcodes' }, format: :md }
+
+        before do
+          stub_application_setting(help_page_documentation_base_url: '')
+        end
+
+        it 'removes shortcode tags while preserving content' do
+          content = <<~MARKDOWN
+            # Documentation
+
+            {{< details >}}
+
+            - Tier: Free, Premium, Ultimate
+            - Offering: GitLab.com, Self-managed, GitLab Dedicated
+
+            {{< /details >}}
+
+            {{< alert type="note" >}}
+
+            Some important note
+
+            {{< /alert >}}
+
+            {{< history >}}
+
+            - Introduced in [GitLab 17.0](https://about.gitlab.com/releases/2024/05/16/gitlab-17-0-released/)
+            - Deprecated in GitLab 17.1
+
+            {{< /history >}}
+
+            Regular content
+          MARKDOWN
+
+          expected_content = <<~MARKDOWN
+            # Documentation
+
+            - Tier: Free, Premium, Ultimate
+            - Offering: GitLab.com, Self-managed, GitLab Dedicated
+
+            Some important note
+
+            - Introduced in [GitLab 17.0](https://about.gitlab.com/releases/2024/05/16/gitlab-17-0-released/)
+            - Deprecated in GitLab 17.1
+
+            Regular content
+          MARKDOWN
+
+          stub_doc_file_read(content: content, file_name: 'user/shortcodes.md')
+
+          subject
+
+          expect(assigns[:markdown].strip).to eq(expected_content.strip)
+        end
+
+        it 'handles standalone shortcodes' do
+          content = <<~MARKDOWN
+            # Documentation
+
+            {{< video "video_url" >}}
+
+            Regular content
+          MARKDOWN
+
+          expected_content = <<~MARKDOWN
+            # Documentation
+
+            Regular content
+          MARKDOWN
+
+          stub_doc_file_read(content: content, file_name: 'user/shortcodes.md')
+
+          subject
+
+          expect(assigns[:markdown].strip).to eq(expected_content.strip)
+        end
+      end
     end
 
     context 'for image formats' do

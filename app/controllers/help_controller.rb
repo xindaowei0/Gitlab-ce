@@ -89,6 +89,21 @@ class HelpController < ApplicationController
     end
   end
 
+  def remove_shortcodes(content)
+    return content unless content.is_a?(String)
+
+    # Replace shortcode blocks with their content
+    content = content.gsub(%r{\{\{<\s*[^>]+\s*>\}\}(.*?)\{\{<\s*/[^>]+\s*>\}\}}m, '\1')
+
+    # Remove standalone shortcodes
+    content = content.gsub(/\{\{<\s*[^>]+\s*>\}\}/, '')
+
+    # Clean up any extra blank lines
+    content = content.gsub(/\n{3,}/, "\n\n")
+
+    content.strip
+  end
+
   def redirect_to_documentation_website?
     Gitlab::UrlSanitizer.valid_web?(documentation_url)
   end
@@ -146,11 +161,13 @@ class HelpController < ApplicationController
       path = raw_path
     elsif raw_path.ends_with?('index.md')
       munged_path = raw_path.gsub('index.md', '_index.md')
-
       path = munged_path if File.exist?(munged_path)
     end
 
-    path ? get_markdown_without_frontmatter(path) : nil
+    return unless path
+
+    content = get_markdown_without_frontmatter(path)
+    remove_shortcodes(content)
   end
 end
 
