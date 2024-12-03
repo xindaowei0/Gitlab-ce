@@ -238,6 +238,19 @@ RSpec.describe Ci::Catalog::Resources::AggregateLast30DayUsageService, :clean_gi
           end
         end
       end
+
+      context 'when an error occurs during processing' do
+        before do
+          allow(Ci::Catalog::Resources::Component).to receive(:find_each).and_raise(StandardError.new("Test error"))
+        end
+
+        it 'returns an error response' do
+          response = service.execute
+
+          expect(response).to be_error
+          expect(response.message).to eq('Failed to update usage counts: Test error')
+        end
+      end
     end
   end
 

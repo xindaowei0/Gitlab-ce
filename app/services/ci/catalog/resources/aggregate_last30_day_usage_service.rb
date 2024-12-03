@@ -43,6 +43,8 @@ module Ci
           update_resource_counts
 
           ServiceResponse.success(message: 'Usage counts updated for components and resources')
+        rescue => e # rubocop:disable Style/RescueStandardError -- We want to rescue all possible cases.
+          ServiceResponse.error(message: "Failed to update usage counts: #{e.message}")
         end
 
         private
