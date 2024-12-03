@@ -19,6 +19,8 @@ module API
         result_hash[:read_package_registry] = scopes.include?('read_package_registry')
         result_hash[:write_package_registry] = scopes.include?('write_package_registry')
         result_hash[:read_repository] = scopes.include?('read_repository')
+        result_hash[:read_dependency_proxy] = scopes.include?('read_dependency_proxy')
+        result_hash[:write_dependency_proxy] = scopes.include?('write_dependency_proxy')
         result_hash
       end
 

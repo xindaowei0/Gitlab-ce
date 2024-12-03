@@ -224,6 +224,28 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
         end
       end
     end
+
+    context 'dependency_proxy_scopes' do
+      context 'when dependency proxy is disabled' do
+        before do
+          stub_dependency_proxy_config(enabled: false)
+        end
+
+        it 'is empty' do
+          expect(subject.dependency_proxy_scopes).to eq []
+        end
+      end
+
+      context 'when dependency proxy is enabled' do
+        before do
+          stub_dependency_proxy_config(enabled: true)
+        end
+
+        it 'contains all dependency proxy scopes' do
+          expect(subject.dependency_proxy_scopes).to eq %i[read_dependency_proxy write_dependency_proxy]
+        end
+      end
+    end
   end
 
   describe 'find_for_git_client' do

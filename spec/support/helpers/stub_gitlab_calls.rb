@@ -99,6 +99,10 @@ module StubGitlabCalls
     end
   end
 
+  def stub_dependency_proxy_config(dependency_proxy_settings)
+    allow(Gitlab.config.dependency_proxy).to receive_messages(dependency_proxy_settings)
+  end
+
   def stub_commonmark_sourcepos_disabled
     engine = Banzai::Filter::MarkdownFilter.new('foo', {}).render_engine
 
