@@ -14,7 +14,7 @@ class CreatePipelineWorker # rubocop:disable Scalability/IdempotentWorker
   worker_resource_boundary :cpu
   loggable_arguments 2, 3, 4
 
-  def perform(project_id, user_id, ref, source, params = {})
+  def perform(project_id, user_id, ref, source, params = {}, pipeline_creation_request = nil)
     Gitlab::QueryLimiting.disable!('https://gitlab.com/gitlab-org/gitlab/-/issues/464671')
 
     project = Project.find(project_id)
@@ -22,7 +22,7 @@ class CreatePipelineWorker # rubocop:disable Scalability/IdempotentWorker
     params = params.deep_symbolize_keys
 
     Ci::CreatePipelineService
-      .new(project, user, ref: ref)
+      .new(project, user, ref: ref, pipeline_creation_request: pipeline_creation_request)
       .execute(source, **params)
   end
 end

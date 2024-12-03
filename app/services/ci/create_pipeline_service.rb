@@ -127,6 +127,16 @@ module Ci
     end
     # rubocop: enable Metrics/ParameterLists, Metrics/AbcSize
 
+    def execute_async(source)
+      pipeline_creation_request = ::Ci::PipelineCreation::Requests.start_for_project(project)
+
+      ::CreatePipelineWorker.perform_async(
+        project.id, current_user.id, params[:ref], source, {}, pipeline_creation_request
+      )
+
+      ServiceResponse.success(payload: pipeline_creation_request['id'])
+    end
+
     private
 
     def after_successful_creation_hook

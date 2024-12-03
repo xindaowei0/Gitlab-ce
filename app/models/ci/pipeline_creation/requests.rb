@@ -27,7 +27,8 @@ module Ci
       STATUSES = [FAILED, IN_PROGRESS, SUCCEEDED].freeze
 
       REDIS_EXPIRATION_TIME = 300
-      MERGE_REQUEST_REDIS_KEY = "pipeline_creation:projects:{%{project_id}}:mrs:{%{mr_id}}"
+      PROJECT_REDIS_KEY = "pipeline_creation:projects:{%{project_id}}"
+      MERGE_REQUEST_REDIS_KEY = "#{PROJECT_REDIS_KEY}:mrs:{%{mr_id}}".freeze
 
       class << self
         def failed(request, error)
@@ -40,6 +41,14 @@ module Ci
           return unless request.present?
 
           hset(request, SUCCEEDED, pipeline_id: pipeline_id)
+        end
+
+        def start_for_project(project)
+          request = { 'key' => project_key(project), 'id' => generate_id }
+
+          hset(request, IN_PROGRESS)
+
+          request
         end
 
         def start_for_merge_request(merge_request)
@@ -60,6 +69,14 @@ module Ci
           requests
             .map { |request| Gitlab::Json.parse(request) }
             .any? { |request| request['status'] == IN_PROGRESS }
+        end
+
+        def for_id(project, id)
+          hget({ 'key' => project_key(project), 'id' => id })
+        end
+
+        def project_key(project)
+          format(PROJECT_REDIS_KEY, project_id: project.id)
         end
 
         def merge_request_key(merge_request)
