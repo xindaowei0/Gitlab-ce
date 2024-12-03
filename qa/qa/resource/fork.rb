@@ -2,9 +2,20 @@
 
 module QA
   module Resource
-    class Fork < Project
+    class Fork < Base
+      attr_accessor :namespace_path
+
       attribute :name do
         upstream.name
+      end
+
+      attribute :project do
+        Resource::Project.fabricate_via_api! do |resource|
+          resource.add_name_uuid = false
+          resource.name = name
+          resource.path_with_namespace = "#{user.username}/#{name}"
+          resource.api_client = api_client
+        end
       end
 
       attribute :upstream do
@@ -14,20 +25,20 @@ module QA
       end
 
       attribute :user do
-        Runtime::UserStore.test_user
+        User.fabricate_via_api! do |resource|
+          if Runtime::Env.forker?
+            resource.username = Runtime::Env.forker_username
+            resource.password = Runtime::Env.forker_password
+          end
+        end
       end
 
-      attribute :path_with_namespace do
-        "#{namespace_path}/#{name}"
-      end
-
-      attribute :namespace_path do
-        user.username
-      end
+      delegate :path_with_namespace, to: :project
 
       def fabricate!
         populate(:upstream, :user)
-        set_personal_namespace
+
+        namespace_path ||= user.username
 
         # Sign out as admin and sign is as the fork user
         Flow::Login.sign_in(as: user)
@@ -49,32 +60,27 @@ module QA
 
       def fabricate_via_api!
         populate(:upstream, :user)
-        set_personal_namespace
 
-        Runtime::Logger.debug("Forking project #{name} to namespace #{namespace_path}...")
-        resource_web_url(api_get)
-      rescue ResourceNotFoundError
-        response = super
+        Runtime::Logger.debug("Forking project #{upstream.name} to namespace #{user.username}...")
+        super
+        wait_until_forked
 
-        Support::Retrier.retry_until(
-          max_duration: import_wait_duration,
-          sleep_interval: 5,
-          retry_on_exception: true,
-          message: "Wait for project to be forked"
-        ) do
-          reload!.api_resource[:import_status] == "finished"
-        end
-
-        response
+        populate(:project)
       end
 
-      # Api client
-      #
-      # Api client is set as public for MergeRequestFromFork resource to use correct client
+      def remove_via_api!
+        project.remove_via_api!
+        upstream.remove_via_api!
+        user.remove_via_api! unless Specs::Helpers::ContextSelector.dot_com?
+      end
+
+      # Public api client method
+      # By default resources have api_client private. Fork requires operating with 2 users, so it needs to be public
+      # to correctly fabricate mr from fork
       #
       # @return [Runtime::API::Client]
       def api_client
-        @api_client ||= user.api_client
+        @api_client ||= Runtime::API::Client.new(:gitlab, is_new_session: false, user: user)
       end
 
       def api_get_path
@@ -87,20 +93,19 @@ module QA
 
       def api_post_body
         {
-          namespace_path: namespace_path,
+          namespace_path: user.username,
           name: name,
           path: name
         }
       end
 
-      def sandbox_path
-        ""
-      end
+      def wait_until_forked
+        Runtime::Logger.debug("Waiting for the fork process to complete...")
+        forked = wait_until do
+          project.reload!.import_status == "finished"
+        end
 
-      def set_personal_namespace
-        return unless namespace_path == user.username
-
-        @personal_namespace = user.username
+        raise "Timed out while waiting for the fork process to complete." unless forked
       end
     end
   end

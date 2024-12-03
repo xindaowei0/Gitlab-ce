@@ -149,6 +149,18 @@ RSpec.describe Gitlab::Ci::Config::External::File::Artifact, feature_category: :
                   end
 
                   it_behaves_like 'is invalid'
+
+                  context 'when consistent_ci_variable_masking feature is disabled' do
+                    before do
+                      stub_feature_flags(consistent_ci_variable_masking: false)
+                    end
+
+                    let(:expected_error) do
+                      'File `xxxxxxxxxxxx/generated.yml` is empty!'
+                    end
+
+                    it_behaves_like 'is invalid'
+                  end
                 end
 
                 context 'when file is not empty' do
@@ -192,6 +204,18 @@ RSpec.describe Gitlab::Ci::Config::External::File::Artifact, feature_category: :
           end
 
           it_behaves_like 'is invalid'
+
+          context 'when consistent_ci_variable_masking feature is disabled' do
+            before do
+              stub_feature_flags(consistent_ci_variable_masking: false)
+            end
+
+            let(:expected_error) do
+              'Job `xxxxxxxxxxxxxxxxxxxxxxx` not found in parent pipeline or does not have artifacts!'
+            end
+
+            it_behaves_like 'is invalid'
+          end
         end
       end
     end
@@ -202,7 +226,7 @@ RSpec.describe Gitlab::Ci::Config::External::File::Artifact, feature_category: :
 
     subject(:metadata) { external_file.metadata }
 
-    it do
+    it {
       is_expected.to eq(
         context_project: project.full_path,
         context_sha: nil,
@@ -210,7 +234,7 @@ RSpec.describe Gitlab::Ci::Config::External::File::Artifact, feature_category: :
         location: 'generated.yml',
         extra: { job_name: nil }
       )
-    end
+    }
 
     context 'when job name includes a masked variable' do
       let(:variables) do
@@ -219,7 +243,7 @@ RSpec.describe Gitlab::Ci::Config::External::File::Artifact, feature_category: :
 
       let(:params) { { artifact: 'generated.yml', job: 'a_secret_variable_value' } }
 
-      it do
+      it {
         is_expected.to eq(
           context_project: project.full_path,
           context_sha: nil,
@@ -227,6 +251,22 @@ RSpec.describe Gitlab::Ci::Config::External::File::Artifact, feature_category: :
           location: 'generated.yml',
           extra: { job_name: '[MASKED]xxxxxxxxxxxxxxx' }
         )
+      }
+
+      context 'when consistent_ci_variable_masking feature is disabled' do
+        before do
+          stub_feature_flags(consistent_ci_variable_masking: false)
+        end
+
+        it {
+          is_expected.to eq(
+            context_project: project.full_path,
+            context_sha: nil,
+            type: :artifact,
+            location: 'generated.yml',
+            extra: { job_name: 'xxxxxxxxxxxxxxxxxxxxxxx' }
+          )
+        }
       end
     end
   end

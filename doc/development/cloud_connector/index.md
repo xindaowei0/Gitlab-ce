@@ -233,15 +233,15 @@ As an example, the feature is delivered as a stand-alone service called `new_fea
 
    - `X-Gitlab-Duo-Seat-Count`: The number of either duo pro or duo enterprise seats the customer purchased. When both add-ons are present, it will take the highest number of seats.
 
-   Some of these headers can be injected by merging the result of the `::CloudConnector#headers` method to your payload.
-   For AI uses cases and requests targeting the AI gateway, use `::CloudConnector#ai_headers` instead.
+   Some of these headers can be injected by merging the result of the `Gitlab::CloudConnector#headers` method to your payload.
+   For AI uses cases and requests targeting the AI gateway, use `Gitlab::CloudConnector#ai_headers` instead.
 
 ###### Permission checks
 
 To decide if the service is available or visible to the end user, we need to:
 
 - Optional. On self-managed GitLab, if the new feature is introduced as a new [enterprise feature](../ee_features.md#implement-a-new-ee-feature),
-  check to determine if user has access to the feature by following the [EE feature guideline](../ee_features.md#guard-your-ee-feature).
+  check to determine if user has access to the feature by following the [EE feature guildeline](../ee_features.md#guard-your-ee-feature).
 
   ```ruby
     next true if ::Gitlab::Saas.feature_available?(:new_feature_on_saas)
@@ -352,7 +352,7 @@ If the feature is delivered as part of the existing service, like `Duo Chat`,
 calling `CloudConnector::AvailableServices.find_by_name(:duo_chat).access_token(user_or_namespace)` would return an **IJWT** with
 access scopes including all authorized features (**unit primitives**).
 
-The **backend service** (AI gateway) would prevent access to the specific feature (**unit primitive**) if the token scope is not included in the **JWT**.
+The **backend service** (AI Gateway) would prevent access to the specific feature (**unit primitive**) if the token scope is not included in the **JWT**.
 
 ###### Permission checks
 
@@ -369,7 +369,7 @@ GitLab Rails calls a backend service to deliver functionality that would otherwi
 Dedicated instances. For GitLab Rails to be able to call this, there has to be an endpoint exposed.
 The backend service must verify each JWT sent by GitLab Rails in the Authorization header.
 
-For more information and examples on the AI gateway authorization process, check the [Authorization in AI gateway documentation](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/blob/main/docs/auth.md?ref_type=heads#authorization-in-ai-gateway).
+For more information and examples on the AI Gateway authorization process, check the [Authorization in AI Gateway documentation](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/blob/main/docs/auth.md?ref_type=heads#authorization-in-ai-gateway).
 
 ### The new feature is introduced via new backend service
 

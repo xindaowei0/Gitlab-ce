@@ -1,5 +1,5 @@
 ---
-stage: Software Supply Chain Security
+stage: Govern
 group: Pipeline Security
 info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
 ---
@@ -13,7 +13,7 @@ DETAILS:
 You can read more about the [CI/CD job token](../ci/jobs/ci_job_token.md).
 
 NOTE:
-All requests to the CI/CD job token scope API endpoint must be [authenticated](rest/authentication.md).
+All requests to the CI/CD job token scope API endpoint must be [authenticated](rest/index.md#authentication).
 The authenticated user must have at least the Maintainer role for the project.
 
 ## Get a project's CI/CD job token access settings
@@ -35,7 +35,7 @@ If successful, returns [`200`](rest/troubleshooting.md#status-codes) and the fol
 | Attribute          | Type    | Description |
 |--------------------|---------|-------------|
 | `inbound_enabled`  | boolean | Indicates if the [**Limit access _to_ this project** setting](../ci/jobs/ci_job_token.md#add-a-group-or-project-to-the-job-token-allowlist) is enabled. If disabled, then [all projects have access](../ci/jobs/ci_job_token.md#allow-any-project-to-access-your-project). |
-| `outbound_enabled` | boolean | Indicates if the CI/CD job token generated in this project has access to other projects. [Deprecated and planned for removal in GitLab 18.0](../update/deprecations.md#cicd-job-token---limit-access-from-your-project-setting-removal). |
+| `outbound_enabled` | boolean | Indicates if the CI/CD job token generated in this project has access to other projects. [Deprecated and planned for removal in GitLab 18.0](../update/deprecations.md#default-cicd-job-token-ci_job_token-scope-changed). |
 
 Example request:
 

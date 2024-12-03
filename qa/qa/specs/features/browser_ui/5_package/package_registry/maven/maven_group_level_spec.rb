@@ -2,7 +2,11 @@
 
 module QA
   RSpec.describe 'Package', :object_storage, product_group: :package_registry do
-    describe 'Maven group level endpoint', :external_api_calls do
+    describe 'Maven group level endpoint', :external_api_calls, quarantine: {
+      type: :investigating,
+      issue: "https://gitlab.com/gitlab-org/gitlab/-/issues/471172",
+      only: { job: /gdk-qa-.*/ }
+    } do
       include Runtime::Fixtures
       include Support::Helpers::MaskToken
       include_context 'packages registry qa scenario'
@@ -129,7 +133,7 @@ module QA
             Page::Group::Settings::PackageRegistries.perform(&:set_allow_duplicates_disabled)
           end
 
-          it 'prevents users from publishing duplicates', :blocking,
+          it 'prevents users from publishing duplicates',
             testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/377491' do
             create_package(package_project)
             package_project.visit_job('deploy')

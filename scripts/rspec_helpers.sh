@@ -1,7 +1,51 @@
 #!/usr/bin/env bash
 
+function retrieve_tests_metadata() {
+  mkdir -p $(dirname "${KNAPSACK_RSPEC_SUITE_REPORT_PATH}") $(dirname "${FLAKY_RSPEC_SUITE_REPORT_PATH}") "${RSPEC_PROFILING_FOLDER_PATH}"
+
+  curl --fail --location -o "${KNAPSACK_RSPEC_SUITE_REPORT_PATH}" "https://gitlab-org.gitlab.io/gitlab/${KNAPSACK_RSPEC_SUITE_REPORT_PATH}" ||
+    echo "{}" > "${KNAPSACK_RSPEC_SUITE_REPORT_PATH:-unknown_file}"
+
+  curl --fail --location -o "${FLAKY_RSPEC_SUITE_REPORT_PATH}" "https://gitlab-org.gitlab.io/gitlab/${FLAKY_RSPEC_SUITE_REPORT_PATH}" ||
+    echo "{}" > "${FLAKY_RSPEC_SUITE_REPORT_PATH}"
+
+  curl --fail --location -o "${RSPEC_FAST_QUARANTINE_PATH}" "https://gitlab-org.gitlab.io/quality/engineering-productivity/fast-quarantine/${RSPEC_FAST_QUARANTINE_PATH}" ||
+    echo "" > "${RSPEC_FAST_QUARANTINE_PATH}"
+}
+
 function update_tests_metadata() {
-  scripts/setup/tests-metadata.rb update
+  local rspec_flaky_folder_path="$(dirname "${FLAKY_RSPEC_SUITE_REPORT_PATH:-unknown_folder}")/"
+  local knapsack_folder_path="$(dirname "${KNAPSACK_RSPEC_SUITE_REPORT_PATH:-unknown_folder}")/"
+
+  if [[ ! -f "${KNAPSACK_RSPEC_SUITE_REPORT_PATH}" ]]; then
+    curl --fail --location -o "${KNAPSACK_RSPEC_SUITE_REPORT_PATH}" "https://gitlab-org.gitlab.io/gitlab/${KNAPSACK_RSPEC_SUITE_REPORT_PATH}" ||
+      echo "{}" > "${KNAPSACK_RSPEC_SUITE_REPORT_PATH}"
+  fi
+
+  if [[ ! -f "${FLAKY_RSPEC_SUITE_REPORT_PATH}" ]]; then
+    curl --fail --location -o "${FLAKY_RSPEC_SUITE_REPORT_PATH}" "https://gitlab-org.gitlab.io/gitlab/${FLAKY_RSPEC_SUITE_REPORT_PATH}" ||
+      echo "{}" > "${FLAKY_RSPEC_SUITE_REPORT_PATH}"
+  fi
+
+  if [[ ! -f "${RSPEC_FAST_QUARANTINE_PATH}" ]]; then
+    curl --fail --location -o "${RSPEC_FAST_QUARANTINE_PATH}" "https://gitlab-org.gitlab.io/quality/engineering-productivity/fast-quarantine/${RSPEC_FAST_QUARANTINE_PATH}" ||
+      echo "" > "${RSPEC_FAST_QUARANTINE_PATH}"
+  fi
+
+  if [[ "$AVERAGE_KNAPSACK_REPORT" == "true" ]]; then
+    # a comma separated list of file names matching the glob
+    local new_reports="$(printf '%s,' ${knapsack_folder_path:-unknown_folder}rspec*.json)"
+    scripts/pipeline/average_reports.rb -i "${KNAPSACK_RSPEC_SUITE_REPORT_PATH:-unknown_file}" -n "${new_reports}"
+  else
+    scripts/merge-reports "${KNAPSACK_RSPEC_SUITE_REPORT_PATH:-unknown_file}" ${knapsack_folder_path:-unknown_folder}rspec*.json
+  fi
+
+  export FLAKY_RSPEC_GENERATE_REPORT="true"
+  scripts/merge-reports "${FLAKY_RSPEC_SUITE_REPORT_PATH:-unknown_file}" ${rspec_flaky_folder_path:-unknown_folder}all_*.json
+
+  # Prune flaky tests that weren't flaky in the last 7 days, *after* updating the flaky tests detected
+  # in this pipeline, so that first_flaky_at for tests that are still flaky is maintained.
+  scripts/flaky_examples/prune-old-flaky-examples "${FLAKY_RSPEC_SUITE_REPORT_PATH:-unknown_file}"
 
   if [[ "$CI_PIPELINE_SOURCE" == "schedule" ]]; then
     if [[ -n "$RSPEC_PROFILING_PGSSLKEY" ]]; then
@@ -84,11 +128,7 @@ function rspec_simple_job() {
   local rspec_cmd="bin/rspec $(rspec_args "${1}" "${2}" "${3}")"
   echoinfo "Running RSpec command: ${rspec_cmd}"
 
-  eval "${rspec_cmd}" || exit_code=$?
-
-  change_exit_code_if_known_infra_error $exit_code || exit_code=$?
-
-  exit $exit_code
+  eval "${rspec_cmd}"
 }
 
 function rspec_simple_job_with_retry () {
@@ -161,120 +201,35 @@ function debug_rspec_variables() {
 
 function handle_retry_rspec_in_new_process() {
   local rspec_run_status="${1}"
-  local rspec_retry_status=0
-  local known_flaky_tests_exit_code=1
 
   if [[ $rspec_run_status -eq 3 ]]; then
     echoerr "Not retrying failing examples since we failed early on purpose!"
-    change_exit_code_if_known_flaky_tests || known_flaky_tests_exit_code=$?
-    exit "${known_flaky_tests_exit_code}"
+    exit 1
   fi
 
   if [[ $rspec_run_status -eq 2 ]]; then
     echoerr "Not retrying failing examples since there were errors happening outside of the RSpec examples!"
-    change_exit_code_if_known_flaky_tests || known_flaky_tests_exit_code=$?
-    exit "${known_flaky_tests_exit_code}"
+    exit 1
   fi
 
   if [[ $rspec_run_status -eq 1 ]]; then
     if is_rspec_last_run_results_file_missing; then
-      change_exit_code_if_known_flaky_tests || known_flaky_tests_exit_code=$?
-      exit "${known_flaky_tests_exit_code}"
+      exit 1
     fi
 
     local failed_examples_count=$(grep -c " failed" "${RSPEC_LAST_RUN_RESULTS_FILE}")
     if [[ "${failed_examples_count}" -eq "${RSPEC_FAIL_FAST_THRESHOLD}" ]]; then
       echoerr "Not retrying failing examples since we reached the maximum number of allowed test failures!"
-      change_exit_code_if_known_flaky_tests || known_flaky_tests_exit_code=$?
-      exit "${known_flaky_tests_exit_code}"
+      exit 1
     fi
 
-    retry_failed_rspec_examples || rspec_retry_status=$?
+    retry_failed_rspec_examples
+    rspec_run_status=$?
   else
     echosuccess "No examples to retry, congrats!"
-    exit "${rspec_run_status}"
   fi
 
-  # The retry in a new RSpec process succeeded.
-  if [[ $rspec_retry_status -eq 0 ]]; then
-    exit "${rspec_retry_status}"
-  fi
-
-  # At this stage, we know the CI/CD job will fail.
-  #
-  # We'll change the exit code of the CI job if the failure was due to a known flaky test.
-  change_exit_code_if_known_flaky_tests || known_flaky_tests_exit_code=$?
-  exit "${known_flaky_tests_exit_code}"
-}
-
-function change_exit_code_if_known_flaky_tests() {
-  # Default exit status
-  new_exit_code=1
-
-  echo "*******************************************************"
-  echo "Checking whether known flaky tests failed the job"
-  echo "*******************************************************"
-
-  found_known_flaky_tests_status=0
-  found_known_flaky_tests_output=$(found_known_flaky_tests) || found_known_flaky_tests_status=$?
-
-  echo "${found_known_flaky_tests_output}"
-  if [[ $found_known_flaky_tests_status -eq 0 ]]; then
-    echo
-    echo "Changing the CI/CD job exit code to 112."
-
-    new_exit_code=112
-  else
-    echo
-    echo "Not changing the CI/CD job exit code."
-  fi
-
-  return "${new_exit_code}"
-}
-
-function change_exit_code_if_known_infra_error() {
-  exit_code=$1
-
-  if [[ $exit_code -ne 0 ]]; then
-    echo "*******************************************************"
-    echo "Checking whether there was a known infrastructure error"
-    echo "*******************************************************"
-
-    found_infrastructure_error || found_infrastructure_error_status=$?
-
-    if [[ $found_infrastructure_error_status -eq 0 ]]; then
-      echo "Changing the CI/CD job exit code to 110."
-
-      exit_code=110
-
-      alert_job_in_slack $exit_code "Auto-retried due to infrastructure error."
-
-    else
-      echo "Not changing the CI/CD job exit code."
-    fi
-  fi
-
-  return $exit_code
-}
-
-function found_known_flaky_tests() {
-  # For the input files, we want to get both rspec-${CI_JOB_ID}.json (first RSpec run)
-  # and rspec-retry-${CI_JOB_ID}.json (second RSpec run).
-  #
-  # Depending on where this function will be called,
-  # we might have the two files, just one, or none available.
-  bundle exec existing-test-health-issue \
-    --token "${TEST_FAILURES_PROJECT_TOKEN}" \
-    --project "gitlab-org/gitlab" \
-    --input-files "rspec/rspec-*${CI_JOB_ID}.json" \
-    --health-problem-type failures;
-}
-
-function found_infrastructure_error() {
-  bundle exec detect-infrastructure-failures \
-    --job-id "${CI_JOB_ID}" \
-    --project "${CI_PROJECT_ID}" \
-    --token "${TEST_FAILURES_PROJECT_TOKEN}"
+  exit "${rspec_run_status}"
 }
 
 function rspec_parallelized_job() {
@@ -451,7 +406,8 @@ function retry_failed_rspec_examples() {
   local junit_retry_file="rspec/rspec-retry-${CI_JOB_ID}.xml"
 
   # Retry only the tests that failed on first try
-  rspec_simple_job "--only-failures --pattern \"${knapsack_test_file_pattern}\"" "${json_retry_file}" "${junit_retry_file}" || rspec_run_status=$?
+  rspec_simple_job "--only-failures --pattern \"${knapsack_test_file_pattern}\"" "${json_retry_file}" "${junit_retry_file}"
+  rspec_run_status=$?
 
   # Merge the reports from retry into the first-try report
   scripts/merge-reports "rspec/rspec-${CI_JOB_ID}.json" "${json_retry_file}"
@@ -463,7 +419,7 @@ function retry_failed_rspec_examples() {
     warn_on_successfully_retried_test
   fi
 
-  return $rspec_run_status
+  exit $rspec_run_status
 }
 
 # Exit with an allowed_failure exit code if the flaky test was part of the MR that triggered this pipeline
@@ -582,7 +538,7 @@ function cleanup_individual_job_reports() {
     rspec/retried_tests_*_report.txt \
     ${RSPEC_LAST_RUN_RESULTS_FILE:-unknown_folder} \
     ${RSPEC_PROFILING_FOLDER_PATH:-unknown_folder}/**/*
-  rmdir ${RSPEC_PROFILING_FOLDER_PATH:-unknown_folder} || true
+  rmdir ${RSPEC_PROFILING_FOLDER_PAT:-unknown_folder} || true
 }
 
 function generate_flaky_tests_reports() {

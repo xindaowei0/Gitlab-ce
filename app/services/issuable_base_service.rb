@@ -272,8 +272,9 @@ class IssuableBaseService < ::BaseContainerService
     GraphqlTriggers.issuable_description_updated(issuable)
   end
 
+  # rubocop:disable Metrics/AbcSize -- Method is only slightly over the limit due to decomposition method
   def update(issuable)
-    ::Gitlab::Database::LoadBalancing::SessionMap.current(issuable.load_balancer).use_primary!
+    ::Gitlab::Database::LoadBalancing::Session.current.use_primary!
 
     old_associations = associations_before_update(issuable)
 
@@ -282,9 +283,13 @@ class IssuableBaseService < ::BaseContainerService
 
     change_additional_attributes(issuable)
 
+    assign_requested_assignees(issuable)
+    assign_requested_crm_contacts(issuable)
+    widget_params = filter_widget_params
+
     initialize_callbacks!(issuable)
 
-    if issuable.changed? || params.present? || @callbacks.present?
+    if issuable.changed? || params.present? || widget_params.present? || @callbacks.present?
       issuable.assign_attributes(allowed_update_params(params))
 
       before_update(issuable)
@@ -347,6 +352,7 @@ class IssuableBaseService < ::BaseContainerService
 
     issuable
   end
+  # rubocop:enable Metrics/AbcSize
 
   # Overriden in child class
   def trigger_update_subscriptions(issuable, old_associations); end
@@ -443,9 +449,6 @@ class IssuableBaseService < ::BaseContainerService
     change_subscription(issuable)
     change_todo(issuable)
     toggle_award(issuable)
-
-    assign_requested_assignees(issuable)
-    assign_requested_crm_contacts(issuable)
   end
 
   def change_state(issuable)
@@ -624,6 +627,10 @@ class IssuableBaseService < ::BaseContainerService
     return unless issuable_sla = issuable.issuable_sla
 
     issuable_sla.update(issuable_closed: issuable.closed?)
+  end
+
+  def filter_widget_params
+    params.delete(:widget_params)
   end
 
   def filter_contact_params(issuable)

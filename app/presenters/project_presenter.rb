@@ -23,7 +23,7 @@ class ProjectPresenter < Gitlab::View::Presenter::Delegated
   MAX_TOPICS_TO_SHOW = 3
 
   def statistic_default_class_list
-    'icon gl-mr-3 gl-text-subtle'
+    'icon gl-mr-3 gl-text-gray-500'
   end
 
   def statistic_icon(icon_name = 'plus', class_list = statistic_default_class_list)
@@ -231,7 +231,7 @@ class ProjectPresenter < Gitlab::View::Presenter::Delegated
         title: s_('Terraform|Support for periods (`.`) in Terraform state names might break existing states.'),
         class: 'gl-ml-2',
         data: { toggle: 'tooltip' }
-      ) { sprite_icon('error', css_class: 'gl-fill-icon-subtle') }
+      ) { sprite_icon('error', css_class: 'gl-text-gray-600') }
 
       AnchorData.new(
         true,
@@ -454,7 +454,7 @@ class ProjectPresenter < Gitlab::View::Presenter::Delegated
   def pages_anchor_data
     return unless project.pages_deployed? && can?(current_user, :read_pages_content, project)
 
-    pages_url = build_pages_url(project)
+    pages_url = build_pages_url(project, with_unique_domain: true)
     AnchorData.new(false, statistic_icon('external-link') + _('GitLab Pages'), pages_url, 'btn-default', nil)
   end
 

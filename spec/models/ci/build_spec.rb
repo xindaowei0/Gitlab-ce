@@ -539,7 +539,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
   describe 'scopes for preloading' do
     let_it_be(:runner) { create(:ci_runner) }
-    let_it_be(:user) { create(:user) }
+    let_it_be(:user) { create(:user).tap { |user| create(:user_detail, user: user) } }
 
     before_all do
       build = create(:ci_build, :trace_artifact, :artifacts, :test_reports, pipeline: pipeline)
@@ -1659,6 +1659,14 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
       it { is_expected.to match(/^new \[MASKED\]x+ data$/) }
 
+      context 'when consistent_ci_variable_masking feature is disabled' do
+        before do
+          stub_feature_flags(consistent_ci_variable_masking: false)
+        end
+
+        it { is_expected.to match(/^new x+ data$/) }
+      end
+
       it 'increments trace mutation metric' do
         build.hide_secrets(data, metrics)
 
@@ -1669,26 +1677,26 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
     end
 
     context 'hide build token' do
-      let_it_be(:build) { create(:ci_build, pipeline: pipeline) }
+      let_it_be(:build) { FactoryBot.build(:ci_build, pipeline: pipeline) }
 
-      before do
-        stub_feature_flags(ci_job_token_jwt: token == :jwt)
+      let(:data) { "new #{build.token} data" }
+
+      it { is_expected.to match(/^new \[MASKED\]x+ data$/) }
+
+      context 'when consistent_ci_variable_masking feature is disabled' do
+        before do
+          stub_feature_flags(consistent_ci_variable_masking: false)
+        end
+
+        it { is_expected.to match(/^new x+ data$/) }
       end
 
-      where(:token) { [:database, :jwt] }
+      it 'increments trace mutation metric' do
+        build.hide_secrets(data, metrics)
 
-      with_them do
-        let(:data) { "new #{build.token} data" }
-
-        it { is_expected.to match(/^new \[MASKED\]x+ data$/) }
-
-        it 'increments trace mutation metric' do
-          build.hide_secrets(data, metrics)
-
-          expect(metrics)
-            .to have_received(:increment_trace_operation)
-            .with(operation: :mutated)
-        end
+        expect(metrics)
+          .to have_received(:increment_trace_operation)
+          .with(operation: :mutated)
       end
     end
 
@@ -2398,7 +2406,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
     context 'when token is set' do
       before do
-        allow(build).to receive(:token).and_return('my-token')
+        build.ensure_token
       end
 
       it { is_expected.to be_a(String) }
@@ -2411,7 +2419,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
     context 'when token is empty' do
       before do
-        allow(build).to receive(:token).and_return(nil)
+        build.update_columns(token_encrypted: nil)
       end
 
       it { is_expected.to be_nil }
@@ -2621,7 +2629,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       before do
         allow(Gitlab::Ci::Jwt).to receive(:for_build).and_return('ci.job.jwt')
         allow(Gitlab::Ci::JwtV2).to receive(:for_build).and_return('ci.job.jwtv2')
-        allow(build).to receive(:token).and_return('my-token')
+        build.set_token('my-token')
         build.yaml_variables = []
       end
 
@@ -4039,14 +4047,8 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       build.enqueue
     end
 
-    context 'with a database token' do
-      before do
-        stub_feature_flags(ci_job_token_jwt: false)
-      end
-
-      it 'assigns the token' do
-        expect { build.enqueue }.to change(build, :token).from(nil).to(an_instance_of(String))
-      end
+    it 'assigns the token' do
+      expect { build.enqueue }.to change(build, :token).from(nil).to(an_instance_of(String))
     end
   end
 
@@ -4330,27 +4332,54 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
   end
 
   describe '#pages_generator?', feature_category: :pages do
-    where(:name, :pages_config, :enabled, :result) do
-      'foo' | nil | false | false
-      'pages' | nil | false | false
-      'pages:preview' | nil | true | false
-      'pages' | nil | true | true
-      'foo' | true | true | true
-      'foo' | { expire_in: '1 day' } | true | true
-      'foo' | false | true | false
-      'pages' | false | true | false
-    end
-
-    with_them do
-      before do
-        stub_pages_setting(enabled: enabled)
-        build.update!(name: name, options: { pages: pages_config })
-        stub_feature_flags(customizable_pages_job_name: true)
+    context 'with customizable_pages_job_name feature flag enabled' do
+      where(:name, :pages_config, :enabled, :result) do
+        'foo' | nil | false | false
+        'pages' | nil | false | false
+        'pages:preview' | nil | true | false
+        'pages' | nil | true | true
+        'foo' | true | true | true
+        'foo' | { expire_in: '1 day' } | true | true
+        'foo' | false | true | false
+        'pages' | false | true | false
       end
 
-      subject { build.pages_generator? }
+      with_them do
+        before do
+          stub_pages_setting(enabled: enabled)
+          build.update!(name: name, options: { pages: pages_config })
+          stub_feature_flags(customizable_pages_job_name: true)
+        end
 
-      it { is_expected.to eq(result) }
+        subject { build.pages_generator? }
+
+        it { is_expected.to eq(result) }
+      end
+    end
+
+    context 'with customizable_pages_job_name feature flag disabled' do
+      where(:name, :pages_config, :enabled, :result) do
+        'foo' | nil | false | false
+        'pages' | nil | false | false
+        'pages:preview' | nil | true | false
+        'pages' | nil | true | true
+        'foo' | true | true | false
+        'foo' | { expire_in: '1 day' } | true | false
+        'foo' | false | true | false
+        'pages' | false | true | true
+      end
+
+      with_them do
+        before do
+          stub_feature_flags(customizable_pages_job_name: false)
+          stub_pages_setting(enabled: enabled)
+          build.update!(name: name, options: { pages: pages_config })
+        end
+
+        subject { build.pages_generator? }
+
+        it { is_expected.to eq(result) }
+      end
     end
   end
 
@@ -5406,7 +5435,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
       it 'wraps around to max size of a signed smallint' do
         expect { drop_with_exit_code }
-        .to change { build.reload.metadata&.exit_code }.from(nil).to(32767)
+        .to change { build.reload.metadata&.exit_code }.from(nil).to(2)
       end
     end
   end
@@ -5562,6 +5591,14 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
         end
 
         it { expect(matchers).to all be_protected }
+      end
+
+      context 'with use_new_queue_tags disabled' do
+        before do
+          stub_feature_flags(use_new_queue_tags: false)
+        end
+
+        it { expect(matchers.map(&:tag_list)).to match_array([[], %w[tag1 tag2]]) }
       end
     end
   end
@@ -5920,32 +5957,19 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
     let(:new_pipeline) { create(:ci_pipeline, project: project) }
     let(:ci_build) { create(:ci_build, pipeline: new_pipeline) }
 
-    context 'when the token is a JWT' do
-      it 'includes the token prefix' do
-        expect(ci_build.token).to match(/^glcbt-/)
-      end
+    before do
+      stub_current_partition_id(ci_testing_partition_id)
     end
 
-    context 'when the token is a database token' do
-      before do
-        stub_feature_flags(ci_job_token_jwt: false)
-        stub_current_partition_id(ci_testing_partition_id)
-      end
+    it 'includes partition_id in the token prefix' do
+      prefix = ci_build.token.match(/^glcbt-([\h]+)_/)
+      partition_prefix = prefix[1].to_i(16)
 
-      it 'includes partition_id in the token prefix' do
-        prefix = ci_build.token.match(/^glcbt-([\h]+)_/)
-        partition_prefix = prefix[1].to_i(16)
-
-        expect(partition_prefix).to eq(ci_testing_partition_id)
-      end
+      expect(partition_prefix).to eq(ci_testing_partition_id)
     end
   end
 
   describe '#remove_token!' do
-    before do
-      stub_feature_flags(ci_job_token_jwt: false)
-    end
-
     it 'removes the token' do
       expect(build.token).to be_present
 
@@ -6074,50 +6098,40 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
     end
   end
 
-  describe 'TokenAuthenticatable' do
-    before do
-      stub_feature_flags(ci_job_token_jwt: false)
-    end
+  describe 'token format for builds transiting into pending' do
+    let(:partition_id) { 100 }
+    let(:ci_build) { described_class.new(partition_id: partition_id) }
 
-    it_behaves_like 'TokenAuthenticatable' do
-      let(:token_field) { :token }
-    end
+    context 'when build is initialized without a token and transits to pending' do
+      let(:partition_id_prefix_in_16_bit_encode) { partition_id.to_s(16) + '_' }
 
-    describe 'token format for builds transiting into pending' do
-      let(:partition_id) { 100 }
-      let(:ci_build) { described_class.new(partition_id: partition_id) }
-
-      context 'when build is initialized without a token and transits to pending' do
-        let(:partition_id_prefix_in_16_bit_encode) { partition_id.to_s(16) + '_' }
-
-        it 'generates a token' do
-          expect { ci_build.enqueue }
-            .to change { ci_build.token }.from(nil).to(a_string_starting_with("glcbt-#{partition_id_prefix_in_16_bit_encode}"))
-        end
-      end
-
-      context 'when build is initialized with a token and transits to pending' do
-        let(:token) { 'an_existing_secret_token' }
-
-        before do
-          ci_build.set_token(token)
-        end
-
-        it 'does not change the existing token' do
-          expect { ci_build.enqueue }
-            .not_to change { ci_build.token }.from(token)
-        end
+      it 'generates a token' do
+        expect { ci_build.enqueue }
+          .to change { ci_build.token }.from(nil).to(a_string_starting_with("glcbt-#{partition_id_prefix_in_16_bit_encode}"))
       end
     end
 
-    describe '#prefix_and_partition_for_token' do
-      # 100.to_s(16) -> 64
-      let(:ci_build) { described_class.new(partition_id: 100) }
+    context 'when build is initialized with a token and transits to pending' do
+      let(:token) { 'an_existing_secret_token' }
 
-      it 'is prefixed with static string and partition id' do
-        ci_build.ensure_token
-        expect(ci_build.token).to match(/^glcbt-64_[\w-]{20}$/)
+      before do
+        ci_build.set_token(token)
       end
+
+      it 'does not change the existing token' do
+        expect { ci_build.enqueue }
+          .not_to change { ci_build.token }.from(token)
+      end
+    end
+  end
+
+  describe '#prefix_and_partition_for_token' do
+    # 100.to_s(16) -> 64
+    let(:ci_build) { described_class.new(partition_id: 100) }
+
+    it 'is prefixed with static string and partition id' do
+      ci_build.ensure_token
+      expect(ci_build.token).to match(/^glcbt-64_[\w-]{20}$/)
     end
   end
 
@@ -6141,43 +6155,13 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
     end
 
     it { expect(build.tags_ids_relation.pluck(:name)).to match_array(tag_list) }
-  end
 
-  describe '#token' do
-    subject { build.token }
-
-    let(:token) { 'my-token' }
-
-    before do
-      allow(::Ci::JobToken::Jwt).to receive(:encode).with(build).and_return(token)
-    end
-
-    it { is_expected.to eq(token) }
-
-    context 'when the token is a database token' do
+    context 'with use_new_queue_tags disabled' do
       before do
-        stub_feature_flags(ci_job_token_jwt: false)
-        build.set_token(token)
+        stub_feature_flags(use_new_queue_tags: false)
       end
 
-      it { is_expected.to eq(token) }
-    end
-  end
-
-  describe '#valid_token?' do
-    subject { build.valid_token?(token) }
-
-    let_it_be(:build) { create(:ci_build, :running) }
-    let(:token) { build.token }
-
-    it { is_expected.to be(true) }
-
-    context 'when the token is a database token' do
-      before do
-        stub_feature_flags(ci_job_token_jwt: false)
-      end
-
-      it { is_expected.to be(true) }
+      it { expect(build.tags_ids_relation.pluck(:name)).to match_array(tag_list) }
     end
   end
 end

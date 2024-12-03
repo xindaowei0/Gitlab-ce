@@ -1762,14 +1762,14 @@ RSpec.describe Gitlab::Database::MigrationHelpers, feature_category: :database d
 
     it do
       expect(Gitlab::Database::Triggers::AssignDesiredShardingKey).to receive(:new)
-        .with(table: :test_table, sharding_key: :project_id, parent_table: :parent_table, parent_table_primary_key: :project_id,
+        .with(table: :test_table, sharding_key: :project_id, parent_table: :parent_table,
           parent_sharding_key: :parent_project_id, foreign_key: :foreign_key, connection: connection,
           trigger_name: 'trigger_name').and_return(trigger)
 
       expect(trigger).to receive(:create)
 
-      model.install_sharding_key_assignment_trigger(table: :test_table, sharding_key: :project_id, parent_table: :parent_table,
-        parent_table_primary_key: :project_id, parent_sharding_key: :parent_project_id, foreign_key: :foreign_key,
+      model.install_sharding_key_assignment_trigger(table: :test_table, sharding_key: :project_id,
+        parent_table: :parent_table, parent_sharding_key: :parent_project_id, foreign_key: :foreign_key,
         trigger_name: 'trigger_name')
     end
   end
@@ -1780,14 +1780,14 @@ RSpec.describe Gitlab::Database::MigrationHelpers, feature_category: :database d
 
     it do
       expect(Gitlab::Database::Triggers::AssignDesiredShardingKey).to receive(:new)
-        .with(table: :test_table, sharding_key: :project_id, parent_table: :parent_table, parent_table_primary_key: :project_id,
+        .with(table: :test_table, sharding_key: :project_id, parent_table: :parent_table,
           parent_sharding_key: :parent_project_id, foreign_key: :foreign_key, connection: connection,
           trigger_name: 'trigger_name').and_return(trigger)
 
       expect(trigger).to receive(:drop)
 
-      model.remove_sharding_key_assignment_trigger(table: :test_table, sharding_key: :project_id, parent_table: :parent_table,
-        parent_table_primary_key: :project_id, parent_sharding_key: :parent_project_id, foreign_key: :foreign_key,
+      model.remove_sharding_key_assignment_trigger(table: :test_table, sharding_key: :project_id,
+        parent_table: :parent_table, parent_sharding_key: :parent_project_id, foreign_key: :foreign_key,
         trigger_name: 'trigger_name')
     end
   end
@@ -2818,35 +2818,14 @@ RSpec.describe Gitlab::Database::MigrationHelpers, feature_category: :database d
       end
     end
 
-    let_it_be(:organizations)  { table(:organizations) }
-    let_it_be(:namespaces)     { table(:namespaces) }
-    let_it_be(:projects)       { table(:projects) }
-    let_it_be(:issues)         { table(:issues) }
-
-    let_it_be(:organization) { organizations.create!(name: 'organization', path: 'organization') }
+    let(:namespaces)     { table(:namespaces) }
+    let(:projects)       { table(:projects) }
+    let(:issues)         { table(:issues) }
 
     def setup
-      namespace = namespaces.create!(
-        name: 'foo',
-        path: 'foo',
-        type: Namespaces::UserNamespace.sti_name,
-        organization_id: organization.id
-      )
-
-      project_namespace = namespaces.create!(
-        name: 'project-foo',
-        path: 'project-foo',
-        type: 'Project',
-        organization_id: organization.id,
-        parent_id: namespace.id,
-        visibility_level: 20
-      )
-
-      projects.create!(
-        namespace_id: namespace.id,
-        project_namespace_id: project_namespace.id,
-        organization_id: organization.id
-      )
+      namespace = namespaces.create!(name: 'foo', path: 'foo', type: Namespaces::UserNamespace.sti_name)
+      project_namespace = namespaces.create!(name: 'project-foo', path: 'project-foo', type: 'Project', parent_id: namespace.id, visibility_level: 20)
+      projects.create!(namespace_id: namespace.id, project_namespace_id: project_namespace.id)
     end
 
     it 'generates iids properly for models created after the migration' do
