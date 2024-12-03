@@ -13,6 +13,7 @@ import {
   formattedChangeInPercent,
   isNumeric,
   isPositiveInteger,
+  splitDecimalNumber,
 } from '~/lib/utils/number_utils';
 
 describe('Number Utils', () => {
@@ -262,6 +263,18 @@ describe('Number Utils', () => {
   `('isPositiveInteger', ({ value, outcome }) => {
     it(`when called with ${typeof value} ${value} it returns ${outcome}`, () => {
       expect(isPositiveInteger(value)).toBe(outcome);
+    });
+  });
+
+  describe('splitDecimalNumber', () => {
+    it.each`
+      value          | integer   | decimal
+      ${null}        | ${null}   | ${null}
+      ${0}           | ${'0'}    | ${null}
+      ${'1.0'}       | ${'1'}    | ${'0'}
+      ${'1024.1293'} | ${'1024'} | ${'1293'}
+    `('when called with $value it returns $outcome', ({ value, integer, decimal }) => {
+      expect(splitDecimalNumber(value)).toEqual({ integer, decimal });
     });
   });
 });

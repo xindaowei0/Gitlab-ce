@@ -239,3 +239,22 @@ const numberRegex = /^[0-9]+$/;
  * @return {boolean}
  */
 export const isPositiveInteger = (value) => numberRegex.test(value);
+
+/**
+ * Splits a number into an integer and decimal component
+ * returns an object with the integer and decimal values extracted
+ *
+ * @param value
+ * @return {Object}
+ */
+export const splitDecimalNumber = (value) => {
+  if (isNumeric(value)) {
+    const parts = String(value).split('.');
+    if (parts.length) {
+      return parts.length > 1
+        ? { integer: parts[0], decimal: parts[1] }
+        : { integer: parts[0], decimal: null };
+    }
+  }
+  return { integer: null, decimal: null };
+};

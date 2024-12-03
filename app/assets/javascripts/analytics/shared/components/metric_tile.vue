@@ -1,5 +1,6 @@
 <script>
 import { GlSingleStat } from '@gitlab/ui/dist/charts';
+import { splitDecimalNumber } from '~/lib/utils/number_utils';
 import { visitUrl } from '~/lib/utils/url_utility';
 import MetricPopover from './metric_popover.vue';
 
@@ -17,8 +18,18 @@ export default {
   },
   computed: {
     decimalPlaces() {
-      const parsedFloat = parseFloat(this.metric.value);
-      return Number.isNaN(parsedFloat) || Number.isInteger(parsedFloat) ? 0 : 1;
+      const { value } = this.metric;
+      const parsedFloat = parseFloat(value);
+
+      if (!Number.isNaN(parsedFloat) && !Number.isInteger(parsedFloat)) {
+        // We want to return 2 decimal at most
+        const { decimal } = splitDecimalNumber(value);
+        if (decimal && decimal.charAt(1) && decimal.charAt(1) !== '0') {
+          return 2;
+        }
+        return 1;
+      }
+      return 0;
     },
     hasLinks() {
       return this.metric.links?.length && this.metric.links[0].url;
