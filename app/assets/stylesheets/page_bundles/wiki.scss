@@ -44,7 +44,7 @@
 
     &:hover, &:focus, &:focus-within {
       .wiki-list-create-child-button {
-        display: inline-flex;
+        display: block;
       }
     }
   }

@@ -48,7 +48,6 @@ import {
   MAXIMUM_FILE_UPLOAD_LIMIT_REACHED,
   designUploadSkippedWarning,
   UPLOAD_DESIGN_ERROR_MESSAGE,
-  ALERT_VARIANTS,
 } from './design_management/constants';
 
 import WorkItemTree from './work_item_links/work_item_tree.vue';
@@ -169,7 +168,6 @@ export default {
       filesToBeSaved: [],
       allowedChildTypes: [],
       designUploadError: null,
-      designUploadErrorVariant: ALERT_VARIANTS.danger,
       workspacePermissions: defaultWorkspacePermissions,
     };
   },
@@ -619,7 +617,6 @@ export default {
         update: this.afterUploadDesign,
       };
 
-      this.designUploadErrorVariant = ALERT_VARIANTS.danger;
       return this.$apollo
         .mutate(mutationPayload)
         .then((res) => this.onUploadDesignDone(res))
@@ -637,7 +634,6 @@ export default {
       const skippedWarningMessage = designUploadSkippedWarning(this.filesToBeSaved, skippedFiles);
       if (skippedWarningMessage) {
         this.designUploadError = skippedWarningMessage;
-        this.designUploadErrorVariant = ALERT_VARIANTS.info;
       }
 
       // reset state
@@ -676,7 +672,6 @@ export default {
       :is-sticky-header-showing="isStickyHeaderShowing"
       :work-item-notifications-subscribed="workItemNotificationsSubscribed"
       :work-item-author-id="workItemAuthorId"
-      :is-group="isGroupWorkItem"
       @hideStickyHeader="hideStickyHeader"
       @showStickyHeader="showStickyHeader"
       @deleteWorkItem="$emit('deleteWorkItem', { workItemType, workItemId: workItem.id })"
@@ -774,7 +769,6 @@ export default {
                 :has-children="hasChildren"
                 :work-item-author-id="workItemAuthorId"
                 :can-create-related-item="workItemLinkedItems !== undefined"
-                :is-group="isGroupWorkItem"
                 @deleteWorkItem="$emit('deleteWorkItem', { workItemType, workItemId: workItem.id })"
                 @toggleWorkItemConfidentiality="toggleConfidentiality"
                 @error="updateError = $event"
@@ -842,7 +836,6 @@ export default {
                   :is-saving="isSaving"
                   data-testid="design-upload-button"
                   @upload="onUploadDesign"
-                  @error="onUploadDesignError"
                 />
               </div>
             </section>
@@ -868,9 +861,6 @@ export default {
               :work-item-id="workItem.id"
               :work-item-iid="iid"
               :upload-error="designUploadError"
-              :upload-error-variant="designUploadErrorVariant"
-              :is-saving="isSaving"
-              @upload="onUploadDesign"
               @dismissError="designUploadError = null"
             />
 

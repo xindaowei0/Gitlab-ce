@@ -605,18 +605,6 @@ sudo gitlab-backup create GITLAB_BACKUP_MAX_CONCURRENCY=4 GITLAB_BACKUP_MAX_STOR
 sudo -u git -H bundle exec rake gitlab:backup:create GITLAB_BACKUP_MAX_CONCURRENCY=4 GITLAB_BACKUP_MAX_STORAGE_CONCURRENCY=1
 ```
 
-:::TabTitle Helm chart (Kubernetes)
-
-```yaml
-toolbox:
-#...
-    extra: {}
-    extraEnv:
-      GITLAB_BACKUP_MAX_CONCURRENCY: 4
-      GITLAB_BACKUP_MAX_STORAGE_CONCURRENCY: 1
-
-```
-
 ::EndTabs
 
 #### Incremental repository backups
@@ -700,21 +688,15 @@ and skip the **Project D** in **Group A** (`group-a/project-d`):
 
 :::TabTitle Linux package (Omnibus)
 
-```shell
-sudo gitlab-backup create REPOSITORIES_PATHS=group-a,group-b/project-c SKIP_REPOSITORIES_PATHS=group-a/project-d
-```
+  ```shell
+  sudo gitlab-backup create REPOSITORIES_PATHS=group-a,group-b/project-c SKIP_REPOSITORIES_PATHS=group-a/project-d
+  ```
 
 :::TabTitle Self-compiled
 
-```shell
-sudo -u git -H bundle exec rake gitlab:backup:create REPOSITORIES_PATHS=group-a,group-b/project-c SKIP_REPOSITORIES_PATHS=group-a/project-d
-```
-
-:::TabTitle Helm chart (Kubernetes)
-
-```shell
-REPOSITORIES_PATHS=group-a SKIP_REPOSITORIES_PATHS=group-a/project_a2 backup-utility --skip db,registry,uploads,artifacts,lfs,packages,external_diffs,terraform_state,ci_secure_files,pages
-```
+  ```shell
+  sudo -u git -H bundle exec rake gitlab:backup:create REPOSITORIES_PATHS=group-a,group-b/project-c SKIP_REPOSITORIES_PATHS=group-a/project-d
+  ```
 
 ::EndTabs
 
@@ -1376,7 +1358,7 @@ In the following cases, consider using file system data transfer or snapshots as
 - Your GitLab instance has a problem and using the regular backup and import Rake tasks isn't possible.
 
 WARNING:
-Gitaly Cluster [does not support snapshot backups](../gitaly/index.md#snapshot-backup-and-recovery).
+Gitaly Cluster [does not support snapshot backups](../gitaly/index.md#snapshot-backup-and-recovery-limitations).
 
 When considering using file system data transfer or snapshots:
 
