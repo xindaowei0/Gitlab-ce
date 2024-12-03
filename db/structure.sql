@@ -3098,10 +3098,43 @@ CREATE FUNCTION update_issue_correct_work_item_type_id_sync_event() RETURNS trig
     LANGUAGE plpgsql
     AS $$
 BEGIN
-SELECT "correct_id"
-INTO NEW."correct_work_item_type_id"
-FROM "work_item_types"
-WHERE "work_item_types"."id" = NEW."work_item_type_id";
+if NEW."work_item_type_id" IS NOT NULL
+AND (
+  NEW."correct_work_item_type_id" = OLD."correct_work_item_type_id"
+  OR OLD."correct_work_item_type_id" IS NULL
+) then
+SELECT
+  "correct_id" INTO NEW."correct_work_item_type_id"
+FROM
+  "work_item_types"
+WHERE
+  "work_item_types"."id" = NEW."work_item_type_id";
+
+end if;
+
+RETURN NEW;
+
+END
+$$;
+
+CREATE FUNCTION update_issue_work_item_type_id_sync_event() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+if NEW."correct_work_item_type_id" IS NOT NULL
+AND (
+  NEW."work_item_type_id" = OLD."work_item_type_id"
+  OR OLD."work_item_type_id" IS NULL
+) then
+SELECT
+  "id" INTO NEW."work_item_type_id"
+FROM
+  "work_item_types"
+WHERE
+  "work_item_types"."correct_id" = NEW."correct_work_item_type_id";
+
+end if;
+
 RETURN NEW;
 
 END
@@ -35669,6 +35702,8 @@ CREATE TRIGGER trigger_update_has_merge_request_on_vulnerability_mr_links_upda A
 CREATE TRIGGER trigger_update_location_on_vulnerability_occurrences_update AFTER UPDATE ON vulnerability_occurrences FOR EACH ROW WHEN (((new.report_type = ANY (ARRAY[2, 7])) AND (((old.location ->> 'image'::text) IS DISTINCT FROM (new.location ->> 'image'::text)) OR (((old.location -> 'kubernetes_resource'::text) ->> 'agent_id'::text) IS DISTINCT FROM ((new.location -> 'kubernetes_resource'::text) ->> 'agent_id'::text))))) EXECUTE FUNCTION update_location_from_vulnerability_occurrences();
 
 CREATE TRIGGER trigger_update_vulnerability_reads_on_vulnerability_update AFTER UPDATE ON vulnerabilities FOR EACH ROW WHEN (((old.present_on_default_branch IS TRUE) AND ((old.severity IS DISTINCT FROM new.severity) OR (old.state IS DISTINCT FROM new.state) OR (old.resolved_on_default_branch IS DISTINCT FROM new.resolved_on_default_branch)))) EXECUTE FUNCTION update_vulnerability_reads_from_vulnerability();
+
+CREATE TRIGGER trigger_work_item_type_id_sync_event_on_issue_update BEFORE INSERT OR UPDATE OF correct_work_item_type_id ON issues FOR EACH ROW EXECUTE FUNCTION update_issue_work_item_type_id_sync_event();
 
 CREATE TRIGGER users_loose_fk_trigger AFTER DELETE ON users REFERENCING OLD TABLE AS old_table FOR EACH STATEMENT EXECUTE FUNCTION insert_into_loose_foreign_keys_deleted_records();
 
