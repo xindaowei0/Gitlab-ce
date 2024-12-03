@@ -19,13 +19,13 @@ jest.mock('~/lib/utils/csrf', () => ({ token: 'mock-csrf-token' }));
 
 const initialProps = {
   modalId: 'Delete-blob',
+  deletePath: 'some/path',
   commitMessage: 'Delete File',
   targetBranch: 'some-target-branch',
   originalBranch: 'main',
   canPushCode: true,
   canPushToBranch: true,
   emptyRepo: false,
-  handleFormSubmit: jest.fn(),
 };
 
 const { i18n } = CommitChangesModal;
@@ -35,7 +35,7 @@ describe('CommitChangesModal', () => {
 
   const createComponentFactory =
     (mountFn) =>
-    ({ props, slots } = {}) => {
+    (props = {}) => {
       wrapper = mountFn(CommitChangesModal, {
         propsData: {
           ...initialProps,
@@ -49,7 +49,6 @@ describe('CommitChangesModal', () => {
           GlSprintf,
           GlModal: stubComponent(GlModal, { template: RENDER_ALL_SLOTS_TEMPLATE }),
         },
-        slots,
       });
     };
 
@@ -57,7 +56,6 @@ describe('CommitChangesModal', () => {
   const createFullComponent = createComponentFactory(mount);
 
   const findModal = () => wrapper.findComponent(GlModal);
-  const findSlot = () => wrapper.findByTestId('test-slot');
   const findForm = () => findModal().findComponent(GlForm);
   const findCommitTextarea = () => findForm().findComponent(GlFormTextarea);
   const findFormRadioGroup = () => findForm().findComponent(GlFormRadioGroup);
@@ -67,8 +65,6 @@ describe('CommitChangesModal', () => {
   const findCreateMrCheckbox = () => findForm().findComponent(GlFormCheckbox);
   const findTargetInput = () => findForm().findComponent(GlFormInput);
   const findCommitHint = () => wrapper.find('[data-testid="hint"]');
-  const findBranchInForkMessage = () =>
-    wrapper.findByText('GitLab will create a branch in your fork and start a merge request.');
 
   const fillForm = async (inputValue = {}) => {
     const { targetText, commitText } = inputValue;
@@ -88,7 +84,7 @@ describe('CommitChangesModal', () => {
       linkEnd: '',
     });
 
-    beforeEach(() => createComponent({ props: { isUsingLfs: true } }));
+    beforeEach(() => createComponent({ isUsingLfs: true }));
 
     it('renders a modal containing LFS text', () => {
       expect(findModal().props('title')).toBe(lfsTitleText);
@@ -106,45 +102,24 @@ describe('CommitChangesModal', () => {
     });
   });
 
-  describe('renders modal component', () => {
-    it('renders with correct props', () => {
-      createComponent();
+  it('renders Modal component', () => {
+    createComponent();
 
-      expect(findModal().props()).toMatchObject({
-        size: 'md',
-        actionPrimary: {
-          text: 'Commit changes',
-        },
-        actionCancel: {
-          text: 'Cancel',
-        },
-      });
-      expect(findSlot().exists()).toBe(false);
-    });
-
-    it('renders the body slot when one is provided', () => {
-      createComponent({
-        slots: {
-          body: '<div data-testid="test-slot">test body slot</div>',
-        },
-      });
-      expect(findSlot().text()).toBe('test body slot');
-    });
-
-    it('renders the form field slot when one is provided', () => {
-      createComponent({
-        slots: {
-          body: '<div data-testid="test-slot">test form fields slot</div>',
-        },
-      });
-      expect(findSlot().text()).toBe('test form fields slot');
+    expect(findModal().props()).toMatchObject({
+      size: 'md',
+      actionPrimary: {
+        text: 'Commit changes',
+      },
+      actionCancel: {
+        text: 'Cancel',
+      },
     });
   });
 
   describe('form', () => {
     it('gets passed the path for action attribute', () => {
       createComponent();
-      expect(findForm().attributes('action')).toBe(initialProps.actionPath);
+      expect(findForm().attributes('action')).toBe(initialProps.deletePath);
     });
 
     it('shows the correct form fields when commit to current branch', () => {
@@ -167,42 +142,12 @@ describe('CommitChangesModal', () => {
     });
 
     it('shows the correct form fields when `canPushToBranch` is `false`', () => {
-      createComponent({ props: { canPushToBranch: false, canPushCode: true } });
+      createComponent({ canPushToBranch: false, canPushCode: true });
       expect(wrapper.vm.$data.form.fields.branch_name.value).toBe('some-target-branch');
       expect(findCommitTextarea().exists()).toBe(true);
       expect(findRadioGroup().exists()).toBe(false);
       expect(findTargetInput().exists()).toBe(true);
       expect(findCreateMrCheckbox().text()).toBe('Create a merge request for this change');
-    });
-
-    describe('when `canPushToCode` is `false`', () => {
-      const commitInBranchMessage = sprintf(
-        'Your changes can be committed to %{branchName} because a merge request is open.',
-        {
-          branchName: 'main',
-        },
-      );
-
-      it('shows the correct form fields when `branchAllowsCollaboration` is `true`', () => {
-        createComponent({ props: { canPushCode: false, branchAllowsCollaboration: true } });
-        expect(findCommitTextarea().exists()).toBe(true);
-        expect(findRadioGroup().exists()).toBe(false);
-        expect(findModal().text()).toContain(commitInBranchMessage);
-        expect(findBranchInForkMessage().exists()).toBe(false);
-      });
-
-      it('shows the correct form fields when `branchAllowsCollaboration` is `false`', () => {
-        createComponent({
-          props: {
-            canPushCode: false,
-            branchAllowsCollaboration: false,
-          },
-        });
-        expect(findCommitTextarea().exists()).toBe(true);
-        expect(findRadioGroup().exists()).toBe(false);
-        expect(findModal().text()).not.toContain(commitInBranchMessage);
-        expect(findBranchInForkMessage().exists()).toBe(true);
-      });
     });
 
     it('clear branch name when new branch option is selected', async () => {
@@ -229,6 +174,8 @@ describe('CommitChangesModal', () => {
       input                     | value                          | emptyRepo | canPushCode | canPushToBranch | exist
       ${'authenticity_token'}   | ${'mock-csrf-token'}           | ${false}  | ${true}     | ${true}         | ${true}
       ${'authenticity_token'}   | ${'mock-csrf-token'}           | ${true}   | ${false}    | ${true}         | ${true}
+      ${'_method'}              | ${'delete'}                    | ${false}  | ${true}     | ${true}         | ${true}
+      ${'_method'}              | ${'delete'}                    | ${true}   | ${false}    | ${true}         | ${true}
       ${'original_branch'}      | ${initialProps.originalBranch} | ${false}  | ${true}     | ${true}         | ${true}
       ${'original_branch'}      | ${undefined}                   | ${true}   | ${true}     | ${true}         | ${false}
       ${'create_merge_request'} | ${'1'}                         | ${false}  | ${false}    | ${true}         | ${true}
@@ -240,11 +187,9 @@ describe('CommitChangesModal', () => {
       'passes $input as a hidden input with the correct value',
       ({ input, value, emptyRepo, canPushCode, canPushToBranch, exist }) => {
         createComponent({
-          props: {
-            emptyRepo,
-            canPushCode,
-            canPushToBranch,
-          },
+          emptyRepo,
+          canPushCode,
+          canPushToBranch,
         });
 
         const inputMethod = findForm().find(`input[name="${input}"]`);
@@ -292,15 +237,16 @@ describe('CommitChangesModal', () => {
   });
 
   describe('form submission', () => {
-    const handleFormSubmitSpy = jest.fn();
+    let submitSpy;
 
     beforeEach(async () => {
-      createFullComponent({ props: { handleFormSubmit: handleFormSubmitSpy } });
+      createFullComponent();
       await nextTick();
+      submitSpy = jest.spyOn(findForm().element, 'submit');
     });
 
     afterEach(() => {
-      handleFormSubmitSpy.mockRestore();
+      submitSpy.mockRestore();
     });
 
     describe('invalid form', () => {
@@ -319,7 +265,7 @@ describe('CommitChangesModal', () => {
 
       it('does not submit form', () => {
         findModal().vm.$emit('primary', { preventDefault: () => {} });
-        expect(handleFormSubmitSpy).not.toHaveBeenCalled();
+        expect(submitSpy).not.toHaveBeenCalled();
       });
     });
 
@@ -341,7 +287,7 @@ describe('CommitChangesModal', () => {
 
       it('submits form', () => {
         findModal().vm.$emit('primary', { preventDefault: () => {} });
-        expect(handleFormSubmitSpy).toHaveBeenCalled();
+        expect(submitSpy).toHaveBeenCalled();
       });
     });
   });

@@ -108,9 +108,6 @@
 .if-merge-request-labels-run-observability-e2e-tests-current-branch: &if-merge-request-labels-run-observability-e2e-tests-current-branch
   if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_MERGE_REQUEST_LABELS =~ /pipeline:run-observability-e2e-tests-current-branch/'
 
-.if-merge-request-labels-skip-observability-e2e-tests: &if-merge-request-labels-skip-observability-e2e-tests
-  if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_MERGE_REQUEST_LABELS =~ /pipeline:skip-observability-e2e-tests/'
-
 .if-merge-request-labels-run-single-db: &if-merge-request-labels-run-single-db
   if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_MERGE_REQUEST_LABELS =~ /pipeline:run-single-db/'
 
@@ -294,6 +291,11 @@
   - "doc/**/*"
   - "scripts/lint-doc.sh"
   - "scripts/lint/check_mermaid.mjs"
+
+.docs-blueprints-patterns: &docs-blueprints-patterns
+  - "doc/architecture/blueprints/**/*"
+  - "scripts/lint-docs-blueprints.rb"
+  - ".gitlab/ci/docs.gitlab-ci.yml"
 
 .docs-deprecations-and-removals-patterns: &docs-deprecations-and-removals-patterns
   - "doc/update/deprecations.md"
@@ -666,7 +668,7 @@
   - "lib/gitlab/ci/templates/**/*.gitlab-ci.yml"
 
 .static-analysis-patterns: &static-analysis-patterns
-  - ".{haml-lint,haml-lint_todo}.yml"
+  - ".{codeclimate,haml-lint,haml-lint_todo}.yml"
 
 .rubocop-patterns: &rubocop-patterns
   - ".{rubocop,rubocop_todo}.yml"
@@ -1033,10 +1035,7 @@
         ARCH: amd64,arm64
     - !reference [".build-images:rules:build-qa-image-merge-requests", rules]
     - !reference [".releases:rules:canonical-dot-com-gitlab-stable-branch-only-setup-test-env", rules]
-    # Always build on stable branches to serve release-environments pipeline
-    # Do not refer directly to .release-environments:rules:start-release-environments-security-pipeline
-    # to avoid the side effect of "never" rules
-    - !reference [".releases:rules:canonical-dot-com-security-gitlab-stable-branch-only", rules]
+    - !reference [".releases:rules:canonical-dot-com-security-gitlab-stable-branch-only-setup-test-env", rules]
 
 # When new minor release tag is pushed, re-tag gdk image with pattern ignored by registry cleanup
 .build-images:rules:retag-gdk-image:
@@ -1101,11 +1100,8 @@
       when: never
     - if: '$ENABLE_BUILD_ASSETS_IMAGE == "true"'
     - <<: *if-tag
+    - !reference [".release-environments:rules:start-release-environments-security-pipeline", rules]
     - !reference [".frontend:rules:assets-shared", rules]
-    # Always build on stable branches to serve release-environments pipeline
-    # Do not refer directly to .release-environments:rules:start-release-environments-security-pipeline
-    # to avoid the side effect of "never" rules
-    - !reference [".releases:rules:canonical-dot-com-security-gitlab-stable-branch-only", rules]
 
 .build-images:rules:build-assets-image-as-if-foss:
   rules:
@@ -1227,6 +1223,11 @@
     - <<: *if-default-refs
       changes: *docs-patterns
 
+.docs:rules:docs-blueprints-lint:
+  rules:
+    - <<: *if-default-refs
+      changes: *docs-blueprints-patterns
+
 .docs:rules:deprecations-and-removals:
   rules:
     - <<: *if-default-refs
@@ -1308,11 +1309,8 @@
       when: never
     - if: '$ENABLE_COMPILE_PRODUCTION_ASSETS == "true"'
     - <<: *if-tag
+    - !reference [".release-environments:rules:start-release-environments-security-pipeline", rules]
     - !reference [".frontend:rules:assets-shared", rules]
-    # Always build on stable branches to serve release-environments pipeline
-    # Do not refer directly to .release-environments:rules:start-release-environments-security-pipeline
-    # to avoid the side effect of "never" rules
-    - !reference [".releases:rules:canonical-dot-com-security-gitlab-stable-branch-only", rules]
 
 .frontend:rules:compile-test-assets:
   rules:
@@ -1539,8 +1537,6 @@
 .frontend:rules:jest-vue3-check-quarantined:
   rules:
     - <<: *if-not-merge-request
-      when: never
-    - <<: *if-security-merge-request
       when: never
     - !reference [.frontend:rules:jest, rules]
 
@@ -2625,6 +2621,13 @@
       when: never
     - if: '$CI_SERVER_HOST == "gitlab.com" && $CI_PROJECT_PATH == "gitlab-org/security/gitlab" && $CI_COMMIT_REF_NAME =~ /^[\d-]+-stable-ee$/'
 
+.releases:rules:canonical-dot-com-security-gitlab-stable-branch-only-setup-test-env:
+  rules:
+    - if: '$CI_COMMIT_MESSAGE =~ /\[merge-train skip\]/'
+      when: never
+    - if: '$CI_SERVER_HOST == "gitlab.com" && $CI_PROJECT_PATH == "gitlab-org/security/gitlab" && $CI_COMMIT_REF_NAME =~ /^[\d-]+-stable-ee$/'
+      changes: *setup-test-env-patterns
+
 #################
 # Reports rules #
 #################
@@ -3392,8 +3395,6 @@
   rules:
     - <<: *if-observability-skip-e2e-jobs
       when: never
-    - <<: *if-merge-request-labels-skip-observability-e2e-tests
-      when: never
     - <<: *if-merge-request-labels-run-observability-e2e-tests-current-branch
       when: never
     - <<: *if-merge-request-labels-run-observability-e2e-tests-main-branch
@@ -3403,8 +3404,6 @@
 .observability-backend-current-branch:rules:
   rules:
     - <<: *if-observability-skip-e2e-jobs
-      when: never
-    - <<: *if-merge-request-labels-skip-observability-e2e-tests
       when: never
     - <<: *if-merge-request-labels-run-observability-e2e-tests-main-branch
       when: never

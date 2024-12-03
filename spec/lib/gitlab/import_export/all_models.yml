@@ -326,7 +326,6 @@ ci_pipelines:
 - auto_canceled_jobs
 - pending_builds
 - failed_builds
-- limited_failed_builds
 - retryable_builds
 - cancelable_statuses
 - manual_actions
@@ -722,7 +721,6 @@ project:
 - container_repositories
 - container_registry_data_repair_detail
 - container_registry_protection_rules
-- container_registry_protection_tag_rules
 - uploads
 - file_uploads
 - import_state
@@ -903,7 +901,6 @@ project:
 - observability_logs
 - security_exclusions
 - security_statistics
-- vulnerability_management_policies
 award_emoji:
 - awardable
 - user

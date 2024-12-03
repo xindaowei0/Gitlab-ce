@@ -11,7 +11,7 @@ DETAILS:
 **Offering:** GitLab.com
 **Status:** Experiment
 
-> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/14153) in GitLab 17.4 [with a flag](../../administration/feature_flags.md) named `duo_workflow`. Enabled for GitLab team members only. This feature is an [experiment](../../policy/development_stages_support.md).
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/14153) in GitLab 17.4 [with a flag](../../administration/feature_flags.md) named `duo_workflow`. Enabled for GitLab team members only. This feature is an [experiment](../../policy/experiment-beta-support.md).
 
 FLAG:
 The availability of this feature is controlled by a feature flag.
@@ -19,7 +19,7 @@ For more information, see the history.
 This feature is available for internal GitLab team members for testing, but not ready for production use.
 
 WARNING:
-This feature is considered [experimental](../../policy/development_stages_support.md) and is not intended for customer usage outside of initial design partners. We expect major changes to this feature.
+This feature is considered [experimental](../../policy/experiment-beta-support.md) and is not intended for customer usage outside of initial design partners. We expect major changes to this feature.
 
 DISCLAIMER:
 This page contains information related to upcoming products, features, and functionality.
@@ -98,6 +98,23 @@ Other risks to be aware of when using Duo Workflow:
 1. You should not give Duo Workflow any additional credentials or secrets, in
    goals or messages, as there is a chance it might end up using those in code
    or other API calls.
+
+## Duo Workflow use cases
+
+Automate tasks and help increase productivity in your development workflow by using GitLab Duo Workflow.
+GitLab Duo Workflow, currently only in your IDE, takes the information you provide
+and uses AI to walk you through an implementation plan.
+
+GitLab Duo Workflow supports a wide variety of use cases. Here are a few examples:
+
+- Bootstrap a new project
+- Write tests
+- Fix a failed pipeline
+- Implement a proof of concept for an existing issue
+- Comment on a merge request with suggestions
+- Optimize CI configuration
+
+These are examples of successful use cases, but it can be used for many more.
 
 ## Prerequisites
 

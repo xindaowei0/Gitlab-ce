@@ -30,7 +30,7 @@ You can use project access tokens:
 
 - On GitLab SaaS: If you have the Premium or Ultimate license tier, only one project access token is available with a [trial license](https://about.gitlab.com/free-trial/).
 - On self-managed instances of GitLab: With any license tier. If you have the Free tier,
-  consider [restricting the creation of project access tokens](#restrict-the-creation-of-project-access-tokens) to lower potential abuse.
+  consider [disabling project access tokens](#enable-or-disable-project-access-token-creation) to lower potential abuse.
 
 You cannot use project access tokens to create other group, project, or personal access tokens.
 
@@ -124,15 +124,16 @@ See the warning in [create a project access token](#create-a-project-access-toke
 | `ai_features`      | Grants permission to perform API actions for GitLab Duo. This scope is designed to work with the GitLab Duo Plugin for JetBrains. For all other extensions, see scope requirements.                                                                                                          |
 | `k8s_proxy`        | Grants permission to perform Kubernetes API calls using the agent for Kubernetes in the project.                                                                                                                                                                                         |
 
-## Restrict the creation of project access tokens
+## Enable or disable project access token creation
 
-To limit potential abuse, you can restrict users from creating tokens for a group hierarchy. This setting is only configurable for a top-level group and applies to every downstream project and subgroup. Any existing project access tokens remain valid until their expiration date or until manually revoked.
+To enable or disable project access token creation for all projects in a top-level group:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-   This group must be at the top level.
 1. Select **Settings > General**.
 1. Expand **Permissions and group features**.
-1. In **Permissions**, clear the **Users can create project access tokens and group access tokens in this group** checkbox.
+1. In **Permissions**, select or clear the **Users can create project access tokens and group access tokens in this group** checkbox.
+
+Even when creation is disabled, you can still use and revoke existing project access tokens.
 
 ## Access token expiration
 
@@ -171,7 +172,9 @@ automatically applied:
 ### Project access token expiry emails
 
 > - Sixty and thirty day expiry notification emails [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/464040) in GitLab 17.6 [with a flag](../../../administration/feature_flags.md) named `expiring_pats_30d_60d_notifications`. Disabled by default.
-> - Sixty and thirty day notification emails [generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/173792) in GitLab 17.7. Feature flag `expiring_pats_30d_60d_notifications` removed.
+
+FLAG:
+The availability of the sixty and thirty day expiry notification emails is controlled by a feature flag. For more information, see the history.
 
 GitLab runs a check every day at 1:00 AM UTC to identify project access tokens that are expiring in the near future. Direct members of the project with at least the Maintainer role are notified by email when these tokens expire in a certain number of days. The number of days differs depending on the version of GitLab:
 
