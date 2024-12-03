@@ -38,5 +38,6 @@
                                                                                   access_requests: @requesters,
                                                                                   include_relations: @include_relations,
                                                                                   search: params[:search_groups],
+                                                                                  pending_members_available: @pending_promotion_members_available,
                                                                                   pending_members_count: @pending_promotion_members_count) } }
   = gl_loading_icon(css_class: 'gl-my-5', size: 'md')
