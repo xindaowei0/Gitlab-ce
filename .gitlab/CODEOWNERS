@@ -23,7 +23,7 @@
 /doc/**/*.jpg
 /doc/**/*.png
 /doc/**/*.svg
-/data/**/*.yml
+/data/deprecations/*.yml
 
 ## Technical writing files that do not need `*` rule approval,
 ## but still require an approval from a TW team DRI for each file.

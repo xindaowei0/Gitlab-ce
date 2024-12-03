@@ -15,7 +15,7 @@ module QA
       Runtime::API::Client.new(
         source_gitlab_address,
         # source instance is using same omnibus installation so it should have the same admin token as target
-        personal_access_token: Runtime::UserStore.admin_api_client.personal_access_token
+        personal_access_token: Runtime::User::Store.admin_api_client.personal_access_token
       )
     end
 
@@ -38,7 +38,7 @@ module QA
     end
 
     # target instance objects
-    let!(:admin_api_client) { Runtime::UserStore.admin_api_client }
+    let!(:admin_api_client) { Runtime::User::Store.admin_api_client }
 
     let!(:target_bulk_import_enabled) do
       Runtime::ApplicationSettings.get_application_settings(api_client: admin_api_client)[:bulk_import_enabled]

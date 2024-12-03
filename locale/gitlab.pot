@@ -2892,6 +2892,9 @@ msgstr ""
 msgid "AccessTokens|For example, the application using the token or the purpose of the token. Do not give sensitive information for the name of the token, as it will be visible to all %{resource_type} members."
 msgstr ""
 
+msgid "AccessTokens|GitLab now enforces expiry dates on tokens that originally had no set expiration date. Those tokens were given an expiration date of one year later. Please review your personal access tokens, project access tokens, and group access tokens to ensure you are aware of upcoming expirations. Administrators of GitLab can find more information on how to identify and mitigate interruption in our %{link_start}documentation%{link_end}."
+msgstr ""
+
 msgid "AccessTokens|Incoming email token"
 msgstr ""
 
@@ -5704,6 +5707,9 @@ msgid "All required approvals given"
 msgstr ""
 
 msgid "All required approvals must be given."
+msgstr ""
+
+msgid "All security policies must be evaluated."
 msgstr ""
 
 msgid "All threads resolved!"
@@ -10249,6 +10255,9 @@ msgid "BulkImport|Import failed. You don't have permission to export '%{path}'."
 msgstr ""
 
 msgid "BulkImport|Import failed: Destination cannot be a subgroup of the source group. Change the destination and try again."
+msgstr ""
+
+msgid "BulkImport|Import from %{hostname} completed"
 msgstr ""
 
 msgid "BulkImport|Import groups by direct transfer"
@@ -28383,12 +28392,6 @@ msgstr ""
 msgid "Import|GitHub import details"
 msgstr ""
 
-msgid "Import|Import completed"
-msgstr ""
-
-msgid "Import|Import from %{hostname} completed"
-msgstr ""
-
 msgid "Import|Import source user has an invalid status for this operation"
 msgstr ""
 
@@ -28422,16 +28425,7 @@ msgstr ""
 msgid "Import|Partially completed"
 msgstr ""
 
-msgid "Import|Reassign contributions"
-msgstr ""
-
 msgid "Import|Show errors"
-msgstr ""
-
-msgid "Import|The import %{project_creator_name} started on %{start_date} from %{strong_open}%{hostname}%{strong_close} has completed."
-msgstr ""
-
-msgid "Import|The import you started on %{start_date} from %{strong_open}%{hostname}%{strong_close} has completed."
 msgstr ""
 
 msgid "Import|The repository could not be imported."
@@ -28449,19 +28443,7 @@ msgstr ""
 msgid "Import|Timeout for decompressing archived files."
 msgstr ""
 
-msgid "Import|Users with the Owner role for the group can reassign contributions on the \"Members\" page."
-msgstr ""
-
-msgid "Import|View import results"
-msgstr ""
-
 msgid "Import|You can import a Subversion repository by using third-party tools. %{svn_link}."
-msgstr ""
-
-msgid "Import|You can now review your import results."
-msgstr ""
-
-msgid "Import|You can reassign contributions on the \"Members\" page of the group."
 msgstr ""
 
 msgid "Import|You do not have permission to view import source users for this namespace"
@@ -35970,9 +35952,6 @@ msgstr ""
 msgid "New incident has been created"
 msgstr ""
 
-msgid "New integration"
-msgstr ""
-
 msgid "New issue"
 msgid_plural "New issues"
 msgstr[0] ""
@@ -41268,9 +41247,6 @@ msgstr ""
 msgid "Please reach out if you have any questions and we'll be happy to assist."
 msgstr ""
 
-msgid "Please reach out to %{support_link_start}GitLab Support%{support_link_end} for assistance"
-msgstr ""
-
 msgid "Please review the %{strong_start}%{contribution_guidelines_start}contribution guidelines%{contribution_guidelines_end}%{strong_end} for this project."
 msgstr ""
 
@@ -41308,6 +41284,9 @@ msgid "Please solve the captcha"
 msgstr ""
 
 msgid "Please try again"
+msgstr ""
+
+msgid "Please try again or reach out to %{support_link_start}GitLab Support%{support_link_end}."
 msgstr ""
 
 msgid "Please use an email address or domain you control."
@@ -61249,9 +61228,6 @@ msgstr ""
 msgid "VulnerabilityManagement|Name is a required field"
 msgstr ""
 
-msgid "VulnerabilityManagement|No longer detected %{timeago} as of commit %{commitShaLink}"
-msgstr ""
-
 msgid "VulnerabilityManagement|Read more about related issues"
 msgstr ""
 
@@ -61337,9 +61313,6 @@ msgid "VulnerabilityStatusTypes|Resolved"
 msgstr ""
 
 msgid "Vulnerability|%{file} was not found in commit %{ref}"
-msgstr ""
-
-msgid "Vulnerability|%{file} was not found in ref %{ref}"
 msgstr ""
 
 msgid "Vulnerability|%{scannerName} (version %{scannerVersion})"
