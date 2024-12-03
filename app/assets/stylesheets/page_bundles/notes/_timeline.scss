@@ -86,8 +86,6 @@
   }
 
   .timeline-entry:not(.draft-note):last-child::before {
-    @apply gl-bg-default;
-
     .modal-body & {
       @apply gl-bg-overlap;
     }

@@ -1,10 +1,12 @@
 <script>
 // eslint-disable-next-line no-restricted-imports
 import { mapGetters } from 'vuex';
+import { GlAlert } from '@gitlab/ui';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import { __, sprintf } from '~/locale';
 
 export default {
+  components: { GlAlert },
   directives: {
     SafeHtml,
   },
@@ -19,7 +21,7 @@ export default {
     signedOutText() {
       return sprintf(
         __(
-          'Please %{startTagRegister}register%{endRegisterTag} or %{startTagSignIn}sign in%{endSignInTag} to reply',
+          'Please %{startTagRegister}register%{endRegisterTag} or %{startTagSignIn}sign in%{endSignInTag} to comment',
         ),
         {
           startTagRegister: `<a href="${this.registerLink}">`,
@@ -35,5 +37,7 @@ export default {
 </script>
 
 <template>
-  <div v-safe-html="signedOutText" class="gl-grow gl-text-center gl-text-subtle"></div>
+  <gl-alert variant="info" :dismissible="false">
+    <div v-safe-html="signedOutText"></div>
+  </gl-alert>
 </template>

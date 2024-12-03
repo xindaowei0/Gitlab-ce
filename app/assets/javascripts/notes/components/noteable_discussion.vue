@@ -345,7 +345,7 @@ export default {
                   :line="line"
                 />
                 <li
-                  v-else-if="canShowReplyActions && showReplies"
+                  v-else-if="canShowReplyActions && showReplies && isLoggedIn"
                   data-testid="reply-wrapper"
                   class="discussion-reply-holder clearfix gl-bg-subtle"
                   :class="discussionHolderClass"
@@ -373,7 +373,6 @@ export default {
                     @handleFormUpdate="saveReply"
                     @cancelForm="cancelReplyForm"
                   />
-                  <note-signed-out-widget v-if="!isLoggedIn" />
                 </li>
               </template>
             </discussion-notes>

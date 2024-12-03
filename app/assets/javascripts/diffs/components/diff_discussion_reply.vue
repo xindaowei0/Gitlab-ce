@@ -2,7 +2,6 @@
 import { GlButton } from '@gitlab/ui';
 // eslint-disable-next-line no-restricted-imports
 import { mapGetters } from 'vuex';
-import NoteSignedOutWidget from '~/notes/components/note_signed_out_widget.vue';
 import DiscussionLockedWidget from '~/notes/components/discussion_locked_widget.vue';
 import { COMMENT_FORM } from '../../notes/i18n';
 
@@ -17,7 +16,6 @@ export default {
   components: {
     GlButton,
     DiscussionLockedWidget,
-    NoteSignedOutWidget,
   },
   props: {
     hasForm: {
@@ -47,7 +45,7 @@ export default {
 </script>
 
 <template>
-  <div class="discussion-reply-holder clearfix gl-flex">
+  <div v-if="isLoggedIn" class="discussion-reply-holder clearfix gl-flex">
     <discussion-locked-widget
       v-if="!canCreateNote && isLoggedIn"
       :issuable-type="$options.i18n.COMMENT_FORM.mergeRequest"
@@ -61,6 +59,5 @@ export default {
         </gl-button>
       </template>
     </template>
-    <note-signed-out-widget v-else />
   </div>
 </template>
