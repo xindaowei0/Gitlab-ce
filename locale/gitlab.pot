@@ -18457,6 +18457,9 @@ msgstr ""
 msgid "Dependencies|Unknown path"
 msgstr ""
 
+msgid "Dependencies|Vulnerabilities detected"
+msgstr ""
+
 msgid "Dependencies|Vulnerable components"
 msgstr ""
 
