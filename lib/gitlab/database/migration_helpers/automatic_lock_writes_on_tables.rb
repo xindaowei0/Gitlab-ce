@@ -13,17 +13,29 @@ module Gitlab
         def exec_migration(connection, direction)
           db_config_name = Gitlab::Database.db_config_name(connection)
           db_info = Gitlab::Database.all_database_connections.fetch(db_config_name)
+          logger = Logger.new($stdout)
+          logger&.info "-------------------------------"
+          logger&.info db_info.lock_gitlab_schemas.empty?.to_s
+          logger&.info automatic_lock_on_writes_disabled?.to_s
+
           return super if db_info.lock_gitlab_schemas.empty?
           return super if automatic_lock_on_writes_disabled?
 
           # This compares the tables only on the `public` schema. Partitions are not affected
           tables = connection.tables
+          logger&.info tables.inspect
           super
           new_tables = connection.tables - tables
+          logger&.info new_tables.inspect
 
           new_tables.each do |table_name|
+            logger&.info table_name
+            logger&.info should_lock_writes_on_table?(db_info, table_name)
+
             lock_writes_on_table(connection, table_name) if should_lock_writes_on_table?(db_info, table_name)
           end
+
+          logger&.info "-------------------------------"
         end
 
         private
