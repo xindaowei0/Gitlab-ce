@@ -623,6 +623,11 @@ class Note < ApplicationRecord
     noteable.user_mention_class
   end
 
+  override :store_mentions_after_commit?
+  def store_mentions_after_commit?
+    user_mention_class == VulnerabilityUserMention
+  end
+
   override :user_mention_identifier
   def user_mention_identifier
     return if noteable.blank?

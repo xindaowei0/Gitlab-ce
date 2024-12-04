@@ -12,7 +12,8 @@ module Gitlab
           before_update :refresh_markdown_cache, if: :invalidated_markdown_cache?
           # The import case needs to be fixed to avoid large number of
           # SQL queries: https://gitlab.com/gitlab-org/gitlab/-/issues/21801
-          after_save :store_mentions!, if: :mentionable_attributes_changed?, unless: ->(obj) { obj.is_a?(Importable) && obj.importing? }
+          after_save :store_mentions!, if: :mentionable_attributes_changed?, unless: [:store_mentions_after_commit?, ->(obj) { obj.is_a?(Importable) && obj.importing? }]
+          after_commit :store_mentions!, if: [:mentionable_attributes_changed?, :store_mentions_after_commit?], unless: ->(obj) { obj.is_a?(Importable) && obj.importing? }
         end
 
         # Always exclude _html fields from attributes (including serialization).
