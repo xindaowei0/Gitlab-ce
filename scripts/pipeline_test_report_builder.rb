@@ -144,6 +144,10 @@ class PipelineTestReportBuilder
 
     body = ''
 
+    if ENV['PROJECT_TOKEN_FOR_CI_SCRIPTS_API_USAGE']
+      request['PRIVATE-TOKEN'] = ENV['PROJECT_TOKEN_FOR_CI_SCRIPTS_API_USAGE']
+    end
+
     Net::HTTP.start(uri.host, uri.port, use_ssl: true) do |http|
       http.request(request) do |response|
         case response
