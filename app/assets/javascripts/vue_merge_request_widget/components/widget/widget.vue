@@ -4,11 +4,9 @@ import { GlButton, GlLink, GlTooltipDirective, GlLoadingIcon } from '@gitlab/ui'
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { normalizeHeaders } from '~/lib/utils/common_utils';
 import { logError } from '~/lib/logger';
-import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import { sprintf, __ } from '~/locale';
 import Poll from '~/lib/utils/poll';
-import { mergeUrlParams } from '~/lib/utils/url_utility';
 import HelpPopover from '~/vue_shared/components/help_popover.vue';
 import { DynamicScroller, DynamicScrollerItem } from 'vendor/vue-virtual-scroller';
 import { EXTENSION_ICONS } from '../../constants';
@@ -49,7 +47,6 @@ export default {
     GlTooltip: GlTooltipDirective,
     SafeHtml,
   },
-  mixins: [glFeatureFlagsMixin()],
   props: {
     loadingText: {
       type: String,
@@ -208,23 +205,6 @@ export default {
     contentWithKeyField() {
       return this.content?.map((item, index) => ({ ...item, id: item.id || index }));
     },
-    reportsTabActionButtons() {
-      return [
-        {
-          text: __('View report'),
-          href: mergeUrlParams(
-            { type: this.widgetName.replace(WIDGET_PREFIX, '') },
-            window.gl?.mrWidgetData?.reportsTabPath || '',
-          ),
-          onClick(action, e) {
-            e.preventDefault();
-
-            window.history.replaceState(null, null, action.href);
-            window.mrTabs.tabShown('reports');
-          },
-        },
-      ];
-    },
   },
   watch: {
     hasError: {
@@ -359,7 +339,7 @@ export default {
             <div
               v-if="!isSummaryLoading && generatedSubSummary"
               v-safe-html="generatedSubSummary"
-              class="gl-text-sm gl-text-subtle"
+              class="gl-text-sm gl-text-gray-700"
             ></div
           ></slot>
         </div>
@@ -385,10 +365,7 @@ export default {
               >
             </template>
           </help-popover>
-          <div v-if="glFeatures.mrReportsTab">
-            <action-buttons :tertiary-buttons="reportsTabActionButtons" />
-          </div>
-          <slot v-else name="action-buttons">
+          <slot name="action-buttons">
             <action-buttons
               v-if="actionButtons.length > 0"
               :tertiary-buttons="actionButtons"
@@ -397,15 +374,15 @@ export default {
           </slot>
         </div>
         <div
-          v-if="!glFeatures.mrReportsTab && isCollapsible && !isSummaryLoading"
-          class="gl-border-l gl-ml-3 gl-h-6 gl-pl-3"
+          v-if="isCollapsible && !isSummaryLoading"
+          class="gl-ml-3 gl-h-6 gl-border-l-1 gl-border-gray-100 gl-pl-3 gl-border-l-solid"
         >
           <gl-button
             v-gl-tooltip
             :title="collapseButtonLabel"
             :aria-expanded="`${!isCollapsed}`"
             :aria-label="collapseButtonLabel"
-            :icon="isCollapsed ? 'chevron-lg-down' : 'chevron-lg-up'"
+            :icon="isCollapsed ? 'chevron-down' : 'chevron-up'"
             category="tertiary"
             data-testid="toggle-button"
             size="small"
@@ -415,8 +392,8 @@ export default {
       </div>
     </div>
     <div
-      v-if="!glFeatures.mrReportsTab && (!isCollapsed || contentError)"
-      class="gl-border-t gl-relative gl-border-t-section gl-bg-subtle"
+      v-if="!isCollapsed || contentError"
+      class="gl-border-t gl-relative gl-bg-gray-10"
       data-testid="widget-extension-collapsed-section"
     >
       <div v-if="isLoadingExpandedContent" class="report-block-container gl-text-center">

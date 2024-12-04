@@ -32,14 +32,6 @@ You can restrict the password authentication for web interface and Git over HTTP
 
 In the event of an external authentication provider outage, use the [GitLab Rails console](../operations/rails_console.md) to [re-enable the standard web sign-in form](#re-enable-standard-web-sign-in-form-in-rails-console). This configuration can also be changed over the [Application settings REST API](../../api/settings.md#change-application-settings) while authenticating with an administrator account's personal access token.
 
-### Disable password authentication for users with an SSO identity
-
-Even when password authentication is enabled, it may be desirable to restrict SSO users ability to sign in with a
-password. Select **Disable password authentication for users with an SSO identity** to ensure SSO users always sign in
-with their external provider.
-
-This restricts password authentication for both the web interface and Git over HTTP(S).
-
 ## Admin Mode
 
 If you're an administrator, you might want to work in GitLab without administrator access.
@@ -48,7 +40,7 @@ administrator access or use Admin Mode.
 
 With Admin Mode, your account does not have administrator access by default.
 You can continue to access groups and projects you're a member of. However, for administrative tasks,
-you must authenticate (except for [certain features](#known-issues)).
+you must authenticate (except for [certain features](#limitations-of-admin-mode)).
 
 When Admin Mode is enabled, it applies to all administrators on the instance.
 
@@ -130,7 +122,7 @@ To turn off Admin Mode for your current session:
 1. On the left sidebar, select your avatar.
 1. Select **Leave Admin Mode**.
 
-### Known issues
+### Limitations of Admin Mode
 
 Admin Mode times out after six hours, and you cannot change this timeout limit.
 
@@ -144,7 +136,9 @@ Git clients without additional authentication steps.
 To use the GitLab REST- or GraphQL API, administrators must [create a personal access token](../../user/profile/personal_access_tokens.md#create-a-personal-access-token) or [OAuth token](../../api/oauth2.md) with the [`admin_mode` scope](../../user/profile/personal_access_tokens.md#personal-access-token-scopes).
 
 If an administrator with a personal access token with the `admin_mode` scope loses their administrator access, that user cannot access the API as an administrator even though they still have the token with the `admin_mode` scope.
-For more information, see [epic 2158](https://gitlab.com/groups/gitlab-org/-/epics/2158).
+
+We may address these limitations in the future. For more information see the following epic:
+[Admin Mode for GitLab Administrators](https://gitlab.com/groups/gitlab-org/-/epics/2158).
 
 Also, when GitLab Geo is enabled, you can't view the replication status of projects and designs while
 on a secondary node. A fix is proposed when projects ([issue 367926](https://gitlab.com/gitlab-org/gitlab/-/issues/367926)) and designs ([issue 355660](https://gitlab.com/gitlab-org/gitlab/-/issues/355660)) move to the new Geo framework.
@@ -173,14 +167,14 @@ After the two-factor authentication is configured as mandatory, users are allowe
 to skip forced configuration of two-factor authentication for the configurable grace
 period in hours.
 
-![The two-factor grace period set to 48 hours.](img/two_factor_grace_period_v12_5.png)
+![Two-factor grace period](img/two_factor_grace_period.png)
 
 ## Email notification for unknown sign-ins
 
 When enabled, GitLab notifies users of sign-ins from unknown IP addresses or devices. For more information,
 see [Email notification for unknown sign-ins](../../user/profile/notifications.md#notifications-for-unknown-sign-ins).
 
-![Email notifications enabled for unknown sign-ins.](img/email_notification_for_unknown_sign_ins_v13_2.png)
+![Email notification for unknown sign-ins](img/email_notification_for_unknown_sign_ins_v13_2.png)
 
 ## Sign-in information
 

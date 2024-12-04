@@ -1,6 +1,5 @@
 <script>
 import {
-  GlAvatar,
   GlButton,
   GlButtonGroup,
   GlLabel,
@@ -40,7 +39,6 @@ export default {
     ),
   },
   components: {
-    GlAvatar,
     GlButton,
     GlButtonGroup,
     GlLabel,
@@ -368,14 +366,14 @@ export default {
           'gl-mt-5 gl-rotate-90': list.collapsed,
         }"
       >
-        <gl-avatar
+        <img
           v-gl-tooltip.hover.bottom
           :title="listAssignee"
           :alt="list.assignee.name"
           :src="list.assignee.avatarUrl"
-          :entity-name="list.assignee.name"
-          :size="24"
-          class="gl-mr-3"
+          class="avatar s20"
+          height="20"
+          width="20"
         />
       </a>
       <!-- EE end -->
@@ -393,7 +391,7 @@ export default {
           v-gl-tooltip.hover
           :class="{
             '!gl-ml-2': list.collapsed && !showAssigneeListDetails,
-            'gl-text-subtle': list.collapsed,
+            'gl-text-gray-500': list.collapsed,
             'gl-block': list.collapsed || listType === 'milestone',
           }"
           :title="listTitle"
@@ -404,7 +402,7 @@ export default {
         <span
           v-if="listType === 'assignee'"
           v-show="!list.collapsed"
-          class="gl-ml-2 gl-font-normal gl-text-subtle"
+          class="gl-ml-2 gl-font-normal gl-text-secondary"
         >
           @{{ listAssignee }}
         </span>
@@ -424,9 +422,9 @@ export default {
         v-if="isSwimlanesHeader && list.collapsed"
         ref="collapsedInfo"
         aria-hidden="true"
-        class="board-header-collapsed-info-icon gl-cursor-pointer"
+        class="board-header-collapsed-info-icon gl-cursor-pointer gl-text-secondary hover:gl-text-gray-900"
       >
-        <gl-icon name="information" variant="subtle" />
+        <gl-icon name="information" />
       </span>
       <gl-tooltip v-if="isSwimlanesHeader && list.collapsed" :target="() => $refs.collapsedInfo">
         <div class="gl-pb-2 gl-font-bold">{{ collapsedTooltipTitle }}</div>
@@ -448,7 +446,7 @@ export default {
       <!-- EE end -->
 
       <div
-        class="issue-count-badge no-drag gl-inline-flex gl-pr-2 gl-text-sm gl-text-subtle"
+        class="issue-count-badge no-drag gl-inline-flex gl-pr-2 gl-text-sm gl-text-secondary"
         data-testid="issue-count-badge"
         :class="{
           '!gl-hidden': list.collapsed && isSwimlanesHeader,

@@ -45,14 +45,12 @@ RSpec.shared_context 'with FOSS query type fields' do
       :usage_trends_measurements,
       :user,
       :users,
-      :wiki_page,
       :work_item,
       :work_items_by_reference,
       :audit_event_definitions,
       :abuse_report,
       :abuse_report_labels,
-      :feature_flag_enabled,
-      :job_token_policies_by_category
+      :feature_flag_enabled
     ]
   end
 end

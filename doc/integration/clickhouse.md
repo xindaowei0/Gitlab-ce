@@ -9,7 +9,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 DETAILS:
 **Status:** Experiment
 
-This feature is an [experiment](../policy/development_stages_support.md).
+This feature is an [experiment](../policy/experiment-beta-support.md).
 
 Instructions about how to set up integration between GitLab and ClickHouse database.
 
@@ -127,7 +127,3 @@ To create the required database objects execute:
 ```shell
 sudo gitlab-rake gitlab:clickhouse:migrate
 ```
-
-### Enable ClickHouse for Analytics
-
-Now that your GitLab instance is connected to ClickHouse, you can enable features to use ClickHouse by [enabling ClickHouse for Analytics](../administration/analytics.md).

@@ -12,15 +12,12 @@ module Ci
         end
 
         def normalize_params
-          params.merge!({
-            runner_type: 'group_type',
-            sharding_key_id: scope&.id,
-            groups: [scope]
-          })
+          params[:runner_type] = 'group_type'
+          params[:groups] = [scope]
         end
 
         def validate_params
-          _('Missing/invalid group') unless scope.present?
+          _('Missing/invalid scope') unless scope.present?
         end
 
         def authorized_user?

@@ -142,13 +142,8 @@ function assets_compile_script() {
 
 function setup_database_yml() {
   if [ "$DECOMPOSED_DB" == "true" ]; then
-    if [ "$SEC_DECOMPOSED_DB" == "true" ]; then
-      echo "Using SEC decomposed database config (config/database.yml.decomposed-sec-postgresql)"
-      cp config/database.yml.decomposed-sec-postgresql config/database.yml
-    else
-      echo "Using decomposed database config (config/database.yml.decomposed-postgresql)"
-      cp config/database.yml.decomposed-postgresql config/database.yml
-    fi
+    echo "Using decomposed database config (config/database.yml.decomposed-postgresql)"
+    cp config/database.yml.decomposed-postgresql config/database.yml
   else
     echo "Using two connections, single database config (config/database.yml.postgresql)"
     cp config/database.yml.postgresql config/database.yml
@@ -212,7 +207,7 @@ function install_tff_gem() {
 }
 
 function install_activesupport_gem() {
-  run_timed_command "gem install activesupport --no-document --version 7.0.8.4"
+  run_timed_command "gem install activesupport --no-document --version 6.1.7.2"
 }
 
 function install_junit_merge_gem() {
@@ -485,92 +480,13 @@ function define_trigger_branch_in_build_env() {
 }
 
 function log_disk_usage() {
-  local exit_on_low_space="${1:-false}"
-  local space_threshold_gb=2 # 2GB
+  caller=$1
+  echo "[log_disk_usage ${caller}] start"
 
-  available_space=$(df -h | awk 'NR==2 {print $4}') # value at the 2nd row 4th column of the df -h output
-
-  echo "*******************************************************"
-  echo "This runner currently has ${available_space} free disk space."
-  echo "*******************************************************"
-
-  section_start "log_disk_usage" "Disk usage detail" "true"
   echo -e "df -h"
   df -h
 
   echo -e "du -h -d 1"
   du -h -d 1
-  section_end "log_disk_usage"
-
-  if [[ "$exit_on_low_space" = "true" ]]; then
-
-    if [[ $OSTYPE == 'darwin'* ]]; then
-      available_space_gb=$(df -g | awk 'NR==2 {print $4}')
-    else
-      available_space_gb=$(df -BG | awk 'NR==2 {print $4}' | sed 's/G//')
-    fi
-
-    if (( $(echo "$available_space_gb < $space_threshold_gb") )); then
-      echo "********************************************************************"
-      echo "This job requires ${space_threshold_gb}G free disk space, but the runner only has ${available_space}."
-      echo "Exiting now in anticipation of a 'no space left on device' error."
-      echo "If this problem persists, please contact #g_hosted_runners team."
-      echo "NOTE: This job will be retried automatically."
-      echo "********************************************************************"
-
-      exit_code=111
-      alert_job_in_slack $exit_code "Auto-retried due to low free disk space."
-
-      exit $exit_code
-    fi
-  fi
-}
-
-function alert_job_in_slack() {
-  exit_code=$1
-  alert_reason=$2
-  local slack_channel="#dx_development-analytics_alerts"
-
-  echo "Reporting ${CI_JOB_URL} to Slack channel ${slack_channel}"
-
-  json_payload=$(cat <<JSON
-{
-	"blocks": [
-		{
-			"type": "section",
-			"text": {
-				"type": "mrkdwn",
-				"text": "*Job <${CI_JOB_URL}|${CI_JOB_NAME}> in pipeline <${CI_PIPELINE_URL}|#${CI_PIPELINE_ID}> needs attention*"
-			}
-		},
-		{
-			"type": "section",
-			"fields": [
-				{
-					"type": "mrkdwn",
-					"text": "*Branch:* \n\`${CI_COMMIT_REF_NAME}\`"
-				},
-				{
-					"type": "mrkdwn",
-					"text": "*Project:* \n<${CI_PROJECT_URL}|${CI_PROJECT_PATH}>"
-				},
-				{
-					"type": "mrkdwn",
-					"text": "*Error code:* \n\`${exit_code}\`"
-				},
-				{
-					"type": "mrkdwn",
-					"text": "*Reason:* \n${alert_reason}"
-				}
-			]
-		}
-	],
-  "channel": "${slack_channel}"
-}
-JSON
-)
-
-  curl --silent -o /dev/null -X POST "${CI_SLACK_WEBHOOK_URL}" \
-    -H 'Content-type: application/json' \
-    -d "${json_payload}"
+  echo "[log_disk_usage ${caller}] end"
 }

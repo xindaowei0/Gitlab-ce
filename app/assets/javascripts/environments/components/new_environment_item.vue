@@ -169,7 +169,7 @@ export default {
     },
   },
   deploymentClasses: [
-    'gl-border-default',
+    'gl-border-gray-100',
     'gl-border-t-solid',
     'gl-border-1',
     'gl-py-5',
@@ -177,7 +177,7 @@ export default {
     'gl-bg-gray-10',
   ],
   deployBoardClasses: [
-    'gl-border-default',
+    'gl-border-gray-100',
     'gl-border-t-solid',
     'gl-border-1',
     'gl-py-4',
@@ -201,7 +201,7 @@ export default {
         <gl-link
           v-gl-tooltip
           :href="environment.environmentPath"
-          class="gl-truncate"
+          class="gl-truncate gl-text-blue-500"
           :class="{ 'gl-font-bold': visible }"
           :title="name"
         >
@@ -216,11 +216,7 @@ export default {
         >
       </div>
       <div class="gl-flex gl-items-center">
-        <p
-          v-if="canShowAutoStopDate"
-          class="gl-mb-0 gl-mr-5 gl-text-sm gl-text-subtle"
-          data-testid="auto-stop-time"
-        >
+        <p v-if="canShowAutoStopDate" class="gl-mb-0 gl-mr-5 gl-text-sm gl-text-gray-700">
           <gl-sprintf :message="$options.i18n.autoStopIn">
             <template #time>
               <time-ago-tooltip :time="environment.autoStopAt" css-class="gl-font-bold" />

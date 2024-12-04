@@ -17,14 +17,16 @@ describe('UserItem spec', () => {
   };
 
   const findAvatar = () => wrapper.findComponent(GlAvatar);
-  const findDeleteButton = () => wrapper.findByTestId('delete-user-btn');
+  const findDeleteButton = () => wrapper.findByRole('button', { name: 'Delete Admin' });
 
   beforeEach(() => createComponent());
 
   it('renders an Avatar component', () => {
     expect(findAvatar().props('size')).toBe(32);
-    expect(findAvatar().props('src')).toBe(MOCK_USER.avatarUrl);
-    expect(findAvatar().attributes('alt')).toBe(MOCK_USER.name);
+    expect(findAvatar().attributes()).toMatchObject({
+      src: MOCK_USER.avatarUrl,
+      alt: MOCK_USER.name,
+    });
   });
 
   it('renders a name and username', () => {

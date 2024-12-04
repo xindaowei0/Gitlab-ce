@@ -97,7 +97,7 @@ module Gitlab
           delegate :logger, to: :@context
 
           def build_execution_config_attribute
-            return {} unless @execution_config_attribute
+            return {} unless ::Feature.enabled?(:pipeline_run_keyword, @pipeline.project) && @execution_config_attribute
 
             execution_config = @context.find_or_build_execution_config(@execution_config_attribute)
             { execution_config: execution_config }
@@ -142,7 +142,7 @@ module Gitlab
           end
 
           def variable_expansion_errors
-            expanded_collection = evaluate_context.variables_sorted_and_expanded
+            expanded_collection = evaluate_context.variables.sort_and_expand_all
             errors = expanded_collection.errors
             ["#{name}: #{errors}"] if errors
           end
