@@ -8,13 +8,16 @@ import {
   GlLoadingIcon,
   GlTable,
   GlTooltipDirective,
+  GlSprintf,
+  GlLink,
 } from '@gitlab/ui';
 import { createAlert } from '~/alert';
 import { __, s__ } from '~/locale';
 import { fetchPolicies } from '~/lib/graphql';
 
 import { DEFAULT_PAGE_SIZE } from '~/members/constants';
-
+import { helpPagePath } from '~/helpers/help_page_helper';
+import HelpPopover from '~/vue_shared/components/help_popover.vue';
 import {
   PLACEHOLDER_STATUS_KEPT_AS_PLACEHOLDER,
   PLACEHOLDER_STATUS_COMPLETED,
@@ -35,7 +38,10 @@ export default {
     GlKeysetPagination,
     GlLoadingIcon,
     GlTable,
+    GlSprintf,
+    GlLink,
     PlaceholderActions,
+    HelpPopover,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -188,6 +194,10 @@ export default {
       this.$emit('confirm', item);
     },
   },
+  popoverOptions: { title: __('Why are placeholders created for deleted users on the source?') },
+  placeholderUsersHelpPath: helpPagePath('user/project/import/index', {
+    anchor: 'placeholder-users',
+  }),
 };
 </script>
 
@@ -221,7 +231,26 @@ export default {
           <span>{{ item.sourceHostname }}</span>
         </div>
         <div class="gl-mt-2">{{ item.sourceName }}</div>
-        <div class="gl-mt-2">@{{ item.sourceUsername }}</div>
+        <div class="gl-mt-2 gl-flex gl-gap-1">
+          <span v-if="item.sourceUsername">@{{ item.sourceUsername }}</span>
+          <template v-else>
+            <help-popover :options="$options.popoverOptions">
+              <gl-sprintf :message="s__('UserMapping|Read more in the %{docs}.')">
+                <template #docs>
+                  <gl-link
+                    class="gl-text-sm"
+                    :href="$options.placeholderUsersHelpPath"
+                    target="_blank"
+                    >{{ __('docs') }}</gl-link
+                  >
+                </template>
+              </gl-sprintf>
+            </help-popover>
+            <span class="gl-font-subtle gl-italic">{{
+              s__('UserMapping|User deleted on source instance. Keep as placeholder.')
+            }}</span>
+          </template>
+        </div>
       </template>
 
       <template #cell(status)="{ item }">
