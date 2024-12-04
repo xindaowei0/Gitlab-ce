@@ -651,9 +651,7 @@ export default {
   gitlabLogo: window.gon.gitlab_logo,
   PAGE_SIZES,
   permissionsHelpPath: helpPagePath('user/permissions', { anchor: 'group-members-permissions' }),
-  betaFeatureHelpPath: helpPagePath('policy/development_stages_support', {
-    anchor: 'beta-features',
-  }),
+  betaFeatureHelpPath: helpPagePath('policy/experiment-beta-support', { anchor: 'beta-features' }),
   popoverOptions: { title: __('What is listed here?') },
   learnMoreOptions: { title: s__('BulkImport|Import user memberships') },
   i18n,
@@ -664,7 +662,7 @@ export default {
 <template>
   <div>
     <div
-      class="gl-flex gl-items-center gl-border-0 gl-border-b-1 gl-border-solid gl-border-default"
+      class="gl-flex gl-items-center gl-border-0 gl-border-b-1 gl-border-solid gl-border-gray-100"
     >
       <h1 class="gl-my-0 gl-flex gl-items-center gl-gap-3 gl-py-4 gl-text-size-h1">
         <img :src="$options.gitlabLogo" class="gl-h-6 gl-w-6" />

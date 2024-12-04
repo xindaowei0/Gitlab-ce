@@ -597,7 +597,7 @@
       height: $sidebar-toggle-height;
       margin-top: 0;
       margin-left: 0;
-      border-bottom: 1px solid $border-color !important;
+      border-bottom: 1px solid $border-color;
       border-radius: 0;
     }
 
@@ -774,7 +774,7 @@
 .reviewer-merge-icon,
 .assignee .merge-icon,
 .reviewer .merge-icon {
-  color: var(--gl-status-warning-icon-color);
+  color: $orange-400;
   position: absolute;
   bottom: -3px;
   right: -3px;

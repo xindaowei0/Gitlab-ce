@@ -94,16 +94,18 @@ export default {
                           <gl-icon name="approval" />
                           <span class="gl-sr-only">{{ __('Approvals') }}</span>
                         </th>
-                        <th class="gl-px-3 gl-pb-3 gl-text-sm gl-text-subtle">
+                        <th class="gl-px-3 gl-pb-3 gl-text-sm gl-text-gray-700">
                           {{ __('Title') }}
                         </th>
-                        <th class="gl-px-3 gl-pb-3 gl-text-center gl-text-sm gl-text-subtle">
+                        <th class="gl-px-3 gl-pb-3 gl-text-center gl-text-sm gl-text-gray-700">
                           {{ __('Assignee') }}
                         </th>
-                        <th class="gl-px-3 gl-pb-3 gl-text-center gl-text-sm gl-text-subtle">
+                        <th class="gl-px-3 gl-pb-3 gl-text-center gl-text-sm gl-text-gray-700">
                           {{ __('Reviewers') }}
                         </th>
-                        <th class="gl-pb-3 gl-pl-3 gl-pr-5 gl-text-right gl-text-sm gl-text-subtle">
+                        <th
+                          class="gl-pb-3 gl-pl-3 gl-pr-5 gl-text-right gl-text-sm gl-text-gray-700"
+                        >
                           {{ __('Activity') }}
                         </th>
                       </tr>

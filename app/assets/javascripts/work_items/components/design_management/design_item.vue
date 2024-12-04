@@ -160,7 +160,12 @@ export default {
         @appear="onAppear"
       >
         <gl-loading-icon v-if="showLoadingSpinner" size="lg" />
-        <gl-icon v-else-if="showImageErrorIcon" name="media-broken" :size="32" variant="subtle" />
+        <gl-icon
+          v-else-if="showImageErrorIcon"
+          name="media-broken"
+          class="text-secondary"
+          :size="32"
+        />
         <img
           v-show="showImage"
           :src="imageLink"
@@ -185,7 +190,7 @@ export default {
           {{ __('Updated') }} <timeago :time="updatedAt" tooltip-placement="bottom" />
         </span>
       </div>
-      <div v-if="notesCount" class="gl-ml-auto gl-flex gl-items-center gl-text-subtle">
+      <div v-if="notesCount" class="gl-ml-auto gl-flex gl-items-center gl-text-gray-500">
         <gl-icon name="comments" class="gl-ml-2" />
         <span :aria-label="notesLabel" class="gl-ml-2 gl-text-sm">
           {{ notesCount }}

@@ -16,18 +16,19 @@ import {
 } from '~/vue_shared/components/customizable_dashboard/utils';
 import UrlSync, { HISTORY_REPLACE_UPDATE_METHOD } from '~/vue_shared/components/url_sync.vue';
 import {
+  CUSTOM_VALUE_STREAM_DASHBOARD,
   EVENT_LABEL_VIEWED_DASHBOARD_DESIGNER,
   EVENT_LABEL_EXCLUDE_ANONYMISED_USERS,
   DASHBOARD_SCHEMA_VERSION,
 } from '~/vue_shared/components/customizable_dashboard/constants';
 import { confirmAction } from '~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal';
 import { stubComponent } from 'helpers/stub_component';
-import { trimText } from 'helpers/text_helper';
 import {
   dashboard,
+  builtinDashboard,
   betaDashboard,
   mockDateRangeFilterChangePayload,
-  createVisualization,
+  TEST_VISUALIZATION,
   TEST_EMPTY_DASHBOARD_SVG_PATH,
 } from './mock_data';
 
@@ -60,13 +61,16 @@ describe('CustomizableDashboard', () => {
   };
 
   const panelSlotSpy = jest.fn();
-  const defaultSlots = {
+  const scopedSlots = {
     panel: panelSlotSpy,
   };
 
   const createWrapper = (
     props = {},
-    { loadedDashboard = dashboard, provide = {}, routeParams = {}, scopedSlots = {} } = {},
+    loadedDashboard = dashboard,
+    provide = {},
+    routeParams = {},
+    // eslint-disable-next-line max-params
   ) => {
     const loadDashboard = { ...loadedDashboard };
 
@@ -100,10 +104,7 @@ describe('CustomizableDashboard', () => {
           params: routeParams,
         },
       },
-      scopedSlots: {
-        ...defaultSlots,
-        ...scopedSlots,
-      },
+      scopedSlots,
       provide: {
         dashboardEmptyStateIllustrationPath: TEST_EMPTY_DASHBOARD_SVG_PATH,
         ...provide,
@@ -182,7 +183,7 @@ describe('CustomizableDashboard', () => {
 
   describe('default behaviour', () => {
     beforeEach(() => {
-      createWrapper();
+      createWrapper({}, dashboard);
     });
 
     it('shows the gridstack wrapper', () => {
@@ -235,7 +236,7 @@ describe('CustomizableDashboard', () => {
 
   describe('when a dashboard has no description', () => {
     beforeEach(() => {
-      createWrapper({}, { loadedDashboard: { ...dashboard, description: undefined } });
+      createWrapper({}, { ...dashboard, description: undefined });
     });
 
     it('does not show the dashboard description', () => {
@@ -243,48 +244,85 @@ describe('CustomizableDashboard', () => {
     });
   });
 
-  describe('when a dashboard has an after-description slot', () => {
+  describe('when the slug is "value_stream_dashboard"', () => {
     beforeEach(() => {
-      createWrapper(
-        {},
-        {
-          scopedSlots: {
-            'after-description': `<p>After description</p>`,
-          },
-        },
+      createWrapper({}, { ...builtinDashboard, slug: 'value_streams_dashboard' });
+    });
+
+    it('shows a "Learn more" link to the VSD user docs', () => {
+      const link = findDashboardDescription().findComponent(GlLink);
+
+      expect(link.text()).toBe('Learn more');
+      expect(link.attributes('href')).toBe('/help/user/analytics/value_streams_dashboard');
+    });
+  });
+
+  describe('when the slug is "ai_impact"', () => {
+    beforeEach(() => {
+      createWrapper({}, { ...builtinDashboard, slug: 'ai_impact' });
+    });
+
+    it('shows an alternative dashboard description', () => {
+      expect(findDashboardDescription().text()).toBe(
+        'Visualize the relation between AI usage and SDLC trends. Learn more about AI Impact analytics and GitLab Duo Pro seats usage.',
       );
     });
 
-    it('does render after-description slot after the description', () => {
-      expect(trimText(findDashboardDescription().text())).toEqual(
-        'This is a dashboard After description',
+    it('shows a link to the docs page', () => {
+      const link = findDashboardDescription().findAllComponents(GlLink).at(0);
+
+      expect(link.text()).toBe('AI Impact analytics');
+      expect(link.attributes('href')).toBe('/help/user/analytics/ai_impact_analytics');
+    });
+
+    it('shows a link to the Duo Pro subscription add-ons page', () => {
+      const link = findDashboardDescription().findAllComponents(GlLink).at(1);
+
+      expect(link.text()).toBe('GitLab Duo Pro seats usage');
+      expect(link.attributes('href')).toBe(
+        '/help/subscriptions/subscription-add-ons#assign-gitlab-duo-seats',
       );
     });
   });
 
-  describe('editingEnabled', () => {
-    it('shows the edit button if editingEnabled', () => {
-      createWrapper({ editingEnabled: true });
-
-      expect(findEditButton().exists()).toBe(true);
+  describe('when a dashboard is custom', () => {
+    beforeEach(() => {
+      createWrapper({}, dashboard);
     });
 
-    it('does not show the edit button if not editingEnabled', () => {
-      createWrapper({ editingEnabled: false });
+    it('shows the "edit" button', () => {
+      expect(findEditButton().exists()).toBe(true);
+    });
+  });
 
+  describe('when a dashboard is built-in', () => {
+    beforeEach(() => {
+      createWrapper({}, builtinDashboard);
+    });
+
+    it('does not show the "edit" button', () => {
+      expect(findEditButton().exists()).toBe(false);
+    });
+  });
+
+  describe('when a dashboard is a custom VSD', () => {
+    const customVsd = { ...dashboard, slug: CUSTOM_VALUE_STREAM_DASHBOARD };
+
+    it('does not show the "edit" button when `enable_vsd_visual_editor` is disabled', () => {
+      createWrapper({}, customVsd);
       expect(findEditButton().exists()).toBe(false);
     });
 
-    it('shows the edit button by default', () => {
-      createWrapper();
-
+    it('shows the "edit" button when `enable_vsd_visual_editor` is enabled', () => {
+      const provide = { glFeatures: { enableVsdVisualEditor: true } };
+      createWrapper({}, customVsd, provide);
       expect(findEditButton().exists()).toBe(true);
     });
   });
 
   describe('when a dashboard is in beta', () => {
     beforeEach(() => {
-      createWrapper({}, { loadedDashboard: betaDashboard });
+      createWrapper({}, betaDashboard);
     });
 
     it('renders the `Beta` badge', () => {
@@ -294,7 +332,7 @@ describe('CustomizableDashboard', () => {
 
   describe('when mounted with the $route.editing param', () => {
     beforeEach(() => {
-      createWrapper({}, { routeParams: { editing: true } });
+      createWrapper({}, dashboard, {}, { editing: true });
     });
 
     it('render the visualization drawer in edit mode', () => {
@@ -310,7 +348,7 @@ describe('CustomizableDashboard', () => {
       beforeUnloadEvent = new Event('beforeunload');
       windowDialogSpy = jest.spyOn(beforeUnloadEvent, 'returnValue', 'set');
 
-      createWrapper();
+      createWrapper({}, dashboard);
 
       await waitForPromises();
 
@@ -453,6 +491,10 @@ describe('CustomizableDashboard', () => {
       });
     });
 
+    it('does not show the "edit" button', () => {
+      expect(findEditButton().exists()).toBe(false);
+    });
+
     describe('with the visualization drawer', () => {
       it('renders the closed visualization drawer', () => {
         expect(findVisualizationDrawer().props()).toMatchObject({
@@ -491,7 +533,7 @@ describe('CustomizableDashboard', () => {
       describe('and the drawer emits a selected event', () => {
         beforeEach(async () => {
           await findAddVisualizationButton().trigger('click');
-          await findVisualizationDrawer().vm.$emit('select', [createVisualization()]);
+          await findVisualizationDrawer().vm.$emit('select', [TEST_VISUALIZATION()]);
         });
 
         it('closes the drawer', () => {
@@ -677,7 +719,7 @@ describe('CustomizableDashboard', () => {
         {
           isNewDashboard: true,
         },
-        { loadedDashboard: newDashboard },
+        newDashboard,
       );
     });
 
@@ -889,7 +931,7 @@ describe('CustomizableDashboard', () => {
 
   describe('when saving while editing and the editor is enabled', () => {
     beforeEach(() => {
-      createWrapper({ isSaving: true });
+      createWrapper({ isSaving: true }, dashboard);
 
       findEditButton().vm.$emit('click');
     });
@@ -909,7 +951,7 @@ describe('CustomizableDashboard', () => {
     `(
       'when editing="$editing" and changesSaved="$changesSaved" the new editing state is "$newState',
       async ({ editing, changesSaved, newState }) => {
-        createWrapper({ changesSaved, isNewDashboard: editing });
+        createWrapper({ changesSaved, isNewDashboard: editing }, dashboard);
 
         await nextTick();
 
@@ -925,7 +967,7 @@ describe('CustomizableDashboard', () => {
     };
 
     beforeEach(() => {
-      createWrapper({}, { loadedDashboard: dashboardWithoutPanels });
+      createWrapper({}, dashboardWithoutPanels);
 
       return findEditButton().vm.$emit('click');
     });
@@ -963,7 +1005,7 @@ describe('CustomizableDashboard', () => {
       'when isSaving=$isSaving and changesMade=$changesMade',
       ({ isSaving, changesMade, expected }) => {
         beforeEach(async () => {
-          createWrapper({ isSaving });
+          createWrapper({ isSaving }, dashboard);
 
           await findEditButton().vm.$emit('click');
 

@@ -2,10 +2,10 @@
 
 require 'spec_helper'
 
-RSpec.describe Admin::UsersController, :with_current_organization, feature_category: :user_management do
+RSpec.describe Admin::UsersController, feature_category: :user_management do
   let(:user) { create(:user) }
 
-  let_it_be_with_reload(:admin) { create(:admin, organizations: [current_organization]) }
+  let_it_be(:admin) { create(:admin) }
 
   before do
     sign_in(admin)
@@ -679,7 +679,7 @@ RSpec.describe Admin::UsersController, :with_current_organization, feature_categ
           request
 
           errors = assigns[:user].errors
-          expect(errors).to contain_exactly("Namespace organization can't be blank", "Organization users is invalid")
+          expect(errors).to contain_exactly('Organization users is invalid')
         end
       end
     end
