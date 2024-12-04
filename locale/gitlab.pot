@@ -62569,6 +62569,9 @@ msgstr ""
 msgid "WorkItemCustomField|Add option"
 msgstr ""
 
+msgid "WorkItemCustomField|An error occurred while loading the custom field"
+msgstr ""
+
 msgid "WorkItemCustomField|An error occurred while saving the custom field"
 msgstr ""
 
@@ -62785,6 +62788,9 @@ msgid "WorkItem|Discard changes"
 msgstr ""
 
 msgid "WorkItem|Due"
+msgstr ""
+
+msgid "WorkItem|Edit custom field"
 msgstr ""
 
 msgid "WorkItem|Edit field"
