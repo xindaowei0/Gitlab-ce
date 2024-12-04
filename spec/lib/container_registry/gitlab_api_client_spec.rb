@@ -45,10 +45,18 @@ RSpec.describe ContainerRegistry::GitlabApiClient, feature_category: :container_
     end
   end
 
-  shared_examples 'raising an Argument error: incomplete parameters' do
+  shared_examples 'raising an Argument error' do |message|
     it 'raises an Argument error' do
-      expect { request }.to raise_error(ArgumentError, 'incomplete parameters given')
+      expect { subject }.to raise_error(ArgumentError, message)
     end
+  end
+
+  shared_examples 'raising an error when Geo is enabled' do
+    before do
+      allow(Gitlab::Geo).to receive(:enabled?).and_return(true)
+    end
+
+    it_behaves_like 'raising an Argument error', 'not supported for Geo'
   end
 
   describe '#supports_gitlab_api?' do
@@ -411,6 +419,8 @@ RSpec.describe ContainerRegistry::GitlabApiClient, feature_category: :container_
       )
     end
 
+    it_behaves_like 'raising an error when Geo is enabled'
+
     context 'when name is provided' do
       let(:name) { 'newname' }
 
@@ -443,6 +453,8 @@ RSpec.describe ContainerRegistry::GitlabApiClient, feature_category: :container_
         path, namespace: namespace, dry_run: dry_run
       )
     end
+
+    it_behaves_like 'raising an error when Geo is enabled'
 
     context 'when namespace is provided' do
       let(:namespace) { 'group/newproject' }
@@ -675,6 +687,8 @@ RSpec.describe ContainerRegistry::GitlabApiClient, feature_category: :container_
 
     subject(:request) { described_class.rename_base_repository_path(path, name: name, dry_run: true) }
 
+    it_behaves_like 'raising an error when Geo is enabled'
+
     context 'when both path and name are present' do
       before do
         stub_container_registry_config(enabled: true, api_url: registry_api_url, key: 'spec/fixtures/x509_certificate_pk.key')
@@ -709,13 +723,13 @@ RSpec.describe ContainerRegistry::GitlabApiClient, feature_category: :container_
     context 'when path is nil' do
       let(:path) { nil }
 
-      it_behaves_like 'raising an Argument error: incomplete parameters'
+      it_behaves_like 'raising an Argument error', 'incomplete parameters given'
     end
 
     context 'when name is nil' do
       let(:name) { nil }
 
-      it_behaves_like 'raising an Argument error: incomplete parameters'
+      it_behaves_like 'raising an Argument error', 'incomplete parameters given'
     end
   end
 
@@ -725,6 +739,8 @@ RSpec.describe ContainerRegistry::GitlabApiClient, feature_category: :container_
     let(:namespace) { 'group_a/subgroup_b' }
 
     subject(:request) { described_class.move_repository_to_namespace(path, namespace: namespace, dry_run: dry_run) }
+
+    it_behaves_like 'raising an error when Geo is enabled'
 
     context 'when both path and namespace are present' do
       before do
@@ -760,13 +776,13 @@ RSpec.describe ContainerRegistry::GitlabApiClient, feature_category: :container_
     context 'when path is nil' do
       let(:path) { nil }
 
-      it_behaves_like 'raising an Argument error: incomplete parameters'
+      it_behaves_like 'raising an Argument error', 'incomplete parameters given'
     end
 
     context 'when namespace is nil' do
       let(:namespace) { nil }
 
-      it_behaves_like 'raising an Argument error: incomplete parameters'
+      it_behaves_like 'raising an Argument error', 'incomplete parameters given'
     end
   end
 

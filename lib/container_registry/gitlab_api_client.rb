@@ -221,6 +221,8 @@ module ContainerRegistry
     private
 
     def patch_repository(path, body, dry_run: false)
+      raise ArgumentError, 'not supported for Geo' if Gitlab::Geo.enabled?
+
       with_token_faraday do |faraday_client|
         url = "#{GITLAB_REPOSITORIES_PATH}/#{path}/"
         response = faraday_client.patch(url) do |req|
