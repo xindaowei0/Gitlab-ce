@@ -13988,6 +13988,9 @@ msgstr ""
 msgid "ComplianceFrameworks|All selected projects will be covered by the framework’s selected requirements and the policies."
 msgstr ""
 
+msgid "ComplianceFrameworks|An error occurred while deleting the requirement."
+msgstr ""
+
 msgid "ComplianceFrameworks|Background color"
 msgstr ""
 
@@ -14133,6 +14136,9 @@ msgid "ComplianceFrameworks|Required format: %{codeStart}path/file.y[a]ml@group-
 msgstr ""
 
 msgid "ComplianceFrameworks|Requirement name"
+msgstr ""
+
+msgid "ComplianceFrameworks|Requirement removed."
 msgstr ""
 
 msgid "ComplianceFrameworks|Requirements"
@@ -36446,6 +36452,9 @@ msgstr ""
 msgid "No other labels with such name or description"
 msgstr ""
 
+msgid "No parallel deployments"
+msgstr ""
+
 msgid "No parent group"
 msgstr ""
 
@@ -39577,6 +39586,9 @@ msgid "Pages|State"
 msgstr ""
 
 msgid "Pages|Stopped"
+msgstr ""
+
+msgid "Pages|There are no active parallel Pages deployments in this project."
 msgstr ""
 
 msgid "Pages|There was an error trying to delete the deployment"
