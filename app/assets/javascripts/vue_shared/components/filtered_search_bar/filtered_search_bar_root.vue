@@ -355,7 +355,7 @@ export default {
   >
     <gl-form-checkbox
       v-if="showCheckbox"
-      class="gl-self-center"
+      class="min-height-0 gl-self-center"
       :checked="checkboxChecked"
       @change="$emit('checked-input', $event)"
     >
