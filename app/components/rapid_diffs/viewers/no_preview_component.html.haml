@@ -1,1 +1,24 @@
-= _("No preview for this file type")
+= render Pajamas::AlertComponent.new(variant: :info, dismissible: false, show_icon: false) do |component|
+  - component.with_body do
+    = change_description
+    = mode_changed_description
+    %p
+      = no_preview_reason
+  - component.with_actions do
+    - if @diff_file.collapsed? && previewable?
+      = render Pajamas::ButtonComponent.new(button_options: { class: 'gl-alert-action', data: { click: 'showChanges' } }) do
+        = _('Show changes')
+    - elsif previewable?
+      = render Pajamas::ButtonComponent.new(button_options: { class: 'gl-alert-action', data: { click: 'showFileContents' } }) do
+        = _('Show file contents')
+    - elsif @diff_file.deleted_file?
+      = render Pajamas::ButtonComponent.new(href: old_blob_path, target: '_blank', button_options: { class: 'gl-alert-action' }) do
+        = _('View file')
+    - elsif @diff_file.content_changed?
+      = render Pajamas::ButtonComponent.new(href: old_blob_path, target: '_blank', button_options: { class: 'gl-alert-action' }) do
+        = _('View original file')
+      = render Pajamas::ButtonComponent.new(href: new_blob_path, target: '_blank', button_options: { class: 'gl-alert-action' }) do
+        = _('View changed file')
+    - elsif @diff_file.new_file? || @diff_file.renamed_file? || @diff_file.mode_changed?
+      = render Pajamas::ButtonComponent.new(href: new_blob_path, target: '_blank', button_options: { class: 'gl-alert-action' }) do
+        = _('View file')

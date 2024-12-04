@@ -19659,6 +19659,9 @@ msgstr ""
 msgid "Diff notes"
 msgstr ""
 
+msgid "Diff preview suppressed by a .gitattributes entry or the file's encoding is unsupported."
+msgstr ""
+
 msgid "DiffblueCover|Access token"
 msgstr ""
 
@@ -23434,7 +23437,19 @@ msgstr ""
 msgid "File added"
 msgstr ""
 
+msgid "File added."
+msgstr ""
+
+msgid "File changed and moved."
+msgstr ""
+
+msgid "File changed."
+msgstr ""
+
 msgid "File deleted"
+msgstr ""
+
+msgid "File deleted."
 msgstr ""
 
 msgid "File hooks are similar to system hooks but are executed as files instead of sending data to a URL."
@@ -23446,7 +23461,13 @@ msgstr ""
 msgid "File mode changed from %{a_mode} to %{b_mode}"
 msgstr ""
 
+msgid "File mode changed from %{from} to %{to}."
+msgstr ""
+
 msgid "File moved"
+msgstr ""
+
+msgid "File moved."
 msgstr ""
 
 msgid "File name"
@@ -23459,6 +23480,9 @@ msgid "File permissions"
 msgstr ""
 
 msgid "File renamed with no changes."
+msgstr ""
+
+msgid "File size exceeds preview limit."
 msgstr ""
 
 msgid "File suppressed by a .gitattributes entry or the file's encoding is unsupported."
@@ -36335,6 +36359,9 @@ msgstr ""
 msgid "No description"
 msgstr ""
 
+msgid "No diff preview for this file type."
+msgstr ""
+
 msgid "No email participants were added. Either none were provided, or they already exist."
 msgstr ""
 
@@ -41802,6 +41829,9 @@ msgid "Preview diagram"
 msgstr ""
 
 msgid "Preview payload"
+msgstr ""
+
+msgid "Preview size limit exceeded, changes collapsed."
 msgstr ""
 
 msgid "Preview the new issues experience, with real time updates and refreshed design. Some features are not yet supported, see feedback issue for details."
@@ -60969,6 +60999,9 @@ msgstr ""
 msgid "View card matches"
 msgstr ""
 
+msgid "View changed file"
+msgstr ""
+
 msgid "View dependency details for your project"
 msgstr ""
 
@@ -60991,6 +61024,9 @@ msgid "View exposed artifact"
 msgid_plural "View %d exposed artifacts"
 msgstr[0] ""
 msgstr[1] ""
+
+msgid "View file"
+msgstr ""
 
 msgid "View file @ "
 msgstr ""
@@ -61053,6 +61089,9 @@ msgid "View open merge request"
 msgstr ""
 
 msgid "View options"
+msgstr ""
+
+msgid "View original file"
 msgstr ""
 
 msgid "View page @ "

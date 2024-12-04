@@ -4,6 +4,10 @@ module RapidDiffs
   class DiffFileComponent < ViewComponent::Base
     include TreeHelper
 
+    def self.previewable_inline?(diff_file)
+      !diff_file.too_large? && diff_file.diffable? && diff_file.text?
+    end
+
     def initialize(diff_file:, parallel_view: false)
       @diff_file = diff_file
       @parallel_view = parallel_view
@@ -23,18 +27,12 @@ module RapidDiffs
     end
 
     def viewer_component
-      # return Viewers::CollapsedComponent if collapsed?
-      # return Viewers::NotDiffableComponent unless diffable?
+      previewable = !@diff_file.too_large? && !@diff_file.collapsed? && @diff_file.diffable?
+      if previewable && @diff_file.text_diff?
+        return Viewers::Text::ParallelViewComponent if @parallel_view
 
-      is_text = @diff_file.text_diff?
-      return Viewers::Text::ParallelViewComponent if is_text && @parallel_view
-      return Viewers::Text::InlineViewComponent if is_text
-      return Viewers::NoPreviewComponent if @diff_file.content_changed?
-
-      # return Viewers::AddedComponent if new_file?
-      # return Viewers::DeletedComponent if deleted_file?
-      # return Viewers::RenamedComponent if renamed_file?
-      # return Viewers::ModeChangedComponent if mode_changed?
+        return Viewers::Text::InlineViewComponent
+      end
 
       Viewers::NoPreviewComponent
     end
