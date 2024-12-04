@@ -195,7 +195,7 @@ export default {
         :key="index"
         class="gl-flex gl-items-center gl-justify-between gl-px-5 gl-py-3"
         :class="{
-          'gl-border-t-1 gl-border-t-default gl-border-t-solid': index > 0,
+          'gl-border-t-1 gl-border-t-gray-100 gl-border-t-solid': index > 0,
         }"
       >
         {{ container.name }}
@@ -216,7 +216,7 @@ export default {
           <k8s-event-item v-for="(event, index) in k8sEvents" :key="index" :event="event" />
         </ul>
       </div>
-      <span v-else class="gl-text-subtle">{{ $options.i18n.eventsEmptyText }}</span>
+      <span v-else class="gl-text-gray-500">{{ $options.i18n.eventsEmptyText }}</span>
     </workload-details-item>
   </ul>
 </template>

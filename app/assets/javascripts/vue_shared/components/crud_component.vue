@@ -194,7 +194,7 @@ export default {
             data-testid="crud-count"
           >
             <template v-if="displayedCount">
-              <gl-icon v-if="icon" :name="icon" variant="subtle" data-testid="crud-icon" />
+              <gl-icon v-if="icon" :name="icon" data-testid="crud-icon" />
               {{ displayedCount }}
             </template>
             <slot v-if="$scopedSlots.count" name="count"></slot>
@@ -262,7 +262,7 @@ export default {
 
       <div
         v-if="$scopedSlots.pagination"
-        class="crud-pagination gl-border-t gl-flex gl-justify-center gl-border-t-section gl-p-5"
+        class="crud-pagination gl-border-t gl-flex gl-justify-center gl-p-5"
         data-testid="crud-pagination"
       >
         <slot name="pagination"></slot>

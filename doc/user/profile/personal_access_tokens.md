@@ -83,9 +83,7 @@ for guidance on managing personal access tokens (for example, setting a short ex
 
 ## Revoke or rotate a personal access token
 
-> - Ability to use the UI to rotate a personal access token [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/241523) in GitLab 17.7.
-
-At any time, you can use the UI to revoke or, in GitLab 17.7 and later, rotate a personal access token.
+At any time, you can revoke or rotate a personal access token.
 
 1. On the left sidebar, select your avatar.
 1. Select **Edit profile**.
@@ -259,7 +257,9 @@ automatically applied:
 ### Personal access token expiry emails
 
 > - Sixty and thirty day expiry notification emails [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/464040) in GitLab 17.6 [with a flag](../../administration/feature_flags.md) named `expiring_pats_30d_60d_notifications`. Disabled by default.
-> - Sixty and thirty day notification emails [generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/173792) in GitLab 17.7. Feature flag `expiring_pats_30d_60d_notifications` removed.
+
+FLAG:
+The availability of the sixty and thirty day expiry notification emails is controlled by a feature flag. For more information, see the history.
 
 GitLab runs a check every day at 1:00 AM UTC to identify personal access tokens that are expiring in the near future. The owners of these tokens are notified by email when these tokens expire in a certain number of days. The number of days differs depending on the version of GitLab:
 

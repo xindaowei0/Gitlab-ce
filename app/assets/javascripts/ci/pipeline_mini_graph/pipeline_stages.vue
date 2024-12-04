@@ -19,7 +19,7 @@ export default {
       required: true,
     },
   },
-  emits: ['jobActionExecuted', 'miniGraphStageClick'],
+  emits: ['miniGraphStageClick'],
 };
 </script>
 <template>
@@ -32,7 +32,6 @@ export default {
       <pipeline-stage
         :stage="stage"
         :is-merge-train="isMergeTrain"
-        @jobActionExecuted="$emit('jobActionExecuted')"
         @miniGraphStageClick="$emit('miniGraphStageClick')"
       />
     </div>

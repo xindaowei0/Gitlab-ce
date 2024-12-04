@@ -19,7 +19,31 @@ module QA
       end
 
       def default_password
-        '5iveL!fe'
+        Runtime::Env.initial_root_password || '5iveL!fe'
+      end
+
+      def username
+        Runtime::Env.user_username || default_username
+      end
+
+      def password
+        Runtime::Env.user_password || default_password
+      end
+
+      def email
+        default_email
+      end
+
+      def ldap_user?
+        Runtime::Env.ldap_username.present? && Runtime::Env.ldap_password.present?
+      end
+
+      def ldap_username
+        Runtime::Env.ldap_username || username
+      end
+
+      def ldap_password
+        Runtime::Env.ldap_password || password
       end
 
       def admin_username
