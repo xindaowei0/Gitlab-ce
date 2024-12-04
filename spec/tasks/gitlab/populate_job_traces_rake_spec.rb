@@ -80,7 +80,7 @@ RSpec.describe 'gitlab:populate_job_traces rake task', :silence_stdout, feature_
     .with(
       headers: {
         'Accept' => '*/*',
-        'Accept-Encoding' => 'gzip;q=1.0,deflate;q=0.6,identity;q=0.3',
+        'Accept-Encoding' => 'identity',
         'Private-Token' => 'fake-access-token',
         'User-Agent' => 'Ruby'
       })
@@ -100,7 +100,7 @@ RSpec.describe 'gitlab:populate_job_traces rake task', :silence_stdout, feature_
     .with(
       headers: {
         'Accept' => '*/*',
-        'Accept-Encoding' => 'gzip;q=1.0,deflate;q=0.6,identity;q=0.3',
+        'Accept-Encoding' => 'identity',
         'Private-Token' => 'fake-access-token',
         'User-Agent' => 'Ruby'
       })

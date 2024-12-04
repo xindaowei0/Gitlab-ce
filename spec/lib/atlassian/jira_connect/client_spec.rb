@@ -471,7 +471,7 @@ RSpec.describe Atlassian::JiraConnect::Client, feature_category: :integrations d
     let(:jira_branch_id) { Digest::SHA256.hexdigest(branch_name) }
     let(:additional_headers) do
       { 'Accept' => 'application/json',
-        'Accept-Encoding' => 'gzip;q=1.0,deflate;q=0.6,identity;q=0.3',
+        'Accept-Encoding' => 'identity',
         'User-Agent' => 'Ruby' }
     end
 

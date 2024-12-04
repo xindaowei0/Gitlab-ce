@@ -58,6 +58,16 @@ module Gitlab
           options[:extra_allowed_uris] = ObjectStoreSettings.enabled_endpoint_uris
         end
 
+        # Disable Httparty auto decompression
+        options[:skip_decompression] = true
+
+        # Ask webserver not to compress the response
+        if options[:headers].present? && options[:headers][:"Accept-Encoding"].blank?
+          options[:headers][:"Accept-Encoding"] = "identity"
+        else
+          options[:headers] = { "Accept-Encoding": "identity" }
+        end
+
         # Configure HTTP_V2 Client
         {
           allow_local_requests: Gitlab::CurrentSettings.allow_local_requests_from_web_hooks_and_services?,
