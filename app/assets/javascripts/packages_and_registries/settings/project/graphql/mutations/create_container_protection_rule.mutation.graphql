@@ -1,6 +1,8 @@
-mutation createContainerProtectionRule($input: CreateContainerRegistryProtectionRuleInput!) {
-  createContainerRegistryProtectionRule(input: $input) {
-    containerRegistryProtectionRule {
+mutation createContainerRepositoryProtectionRule(
+  $input: CreateContainerRepositoryProtectionRuleInput!
+) {
+  createContainerRepositoryProtectionRule(input: $input) {
+    containerRepositoryProtectionRule {
       id
       repositoryPathPattern
       minimumAccessLevelForPush
