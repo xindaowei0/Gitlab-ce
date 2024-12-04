@@ -304,6 +304,9 @@ module Gitlab
         if options[:validate]
           disable_statement_timeout do
             execute("ALTER TABLE #{source} VALIDATE CONSTRAINT #{options[:name]};")
+          rescue PG::ForeignKeyViolation => e
+            execute("ALTER TABLE #{source} DROP CONSTRAINT #{options[:name]};")
+            raise "Migration failed intentionally due to ForeignKeyViolation: #{e.message}"
           end
         end
       end
