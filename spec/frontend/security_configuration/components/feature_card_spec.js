@@ -97,6 +97,7 @@ describe('FeatureCard component', () => {
 
     it('shows the name', () => {
       expect(wrapper.text()).toContain(feature.name);
+      expect(true).toBe(false);
     });
 
     it('shows the description', () => {
