@@ -13,7 +13,6 @@ import {
   EVENT_LABEL_VIEWED_DASHBOARD_DESIGNER,
   EVENT_LABEL_EXCLUDE_ANONYMISED_USERS,
   DASHBOARD_STATUS_BETA,
-  CUSTOM_VALUE_STREAM_DASHBOARD,
 } from './constants';
 import GridstackWrapper from './gridstack_wrapper.vue';
 import AvailableVisualizationsDrawer from './dashboard_editor/available_visualizations_drawer.vue';
@@ -96,6 +95,11 @@ export default {
       required: false,
       default: null,
     },
+    editingEnabled: {
+      type: Boolean,
+      required: false,
+      default: true,
+    },
   },
   data() {
     return {
@@ -112,13 +116,6 @@ export default {
     },
     queryParams() {
       return this.showFilters ? filtersToQueryParams(this.filters) : {};
-    },
-    editingEnabled() {
-      return (
-        this.dashboard.userDefined &&
-        (this.dashboard.slug !== CUSTOM_VALUE_STREAM_DASHBOARD ||
-          this.glFeatures.enableVsdVisualEditor)
-      );
     },
     showEditControls() {
       return this.editingEnabled && this.editing;
@@ -327,7 +324,7 @@ export default {
   },
   HISTORY_REPLACE_UPDATE_METHOD,
   FORM_GROUP_CLASS: 'gl-w-full sm:gl-w-3/10 gl-min-w-20 gl-m-0',
-  FORM_INPUT_CLASS: 'form-control gl-mr-4 gl-border-gray-200',
+  FORM_INPUT_CLASS: 'form-control gl-mr-4 gl-border-strong',
 };
 </script>
 
