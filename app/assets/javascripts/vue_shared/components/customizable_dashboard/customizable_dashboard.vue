@@ -13,6 +13,7 @@ import {
   EVENT_LABEL_VIEWED_DASHBOARD_DESIGNER,
   EVENT_LABEL_EXCLUDE_ANONYMISED_USERS,
   DASHBOARD_STATUS_BETA,
+  CUSTOM_VALUE_STREAM_DASHBOARD,
 } from './constants';
 import GridstackWrapper from './gridstack_wrapper.vue';
 import AvailableVisualizationsDrawer from './dashboard_editor/available_visualizations_drawer.vue';
@@ -95,11 +96,6 @@ export default {
       required: false,
       default: null,
     },
-    editingEnabled: {
-      type: Boolean,
-      required: false,
-      default: true,
-    },
   },
   data() {
     return {
@@ -116,6 +112,13 @@ export default {
     },
     queryParams() {
       return this.showFilters ? filtersToQueryParams(this.filters) : {};
+    },
+    editingEnabled() {
+      return (
+        this.dashboard.userDefined &&
+        (this.dashboard.slug !== CUSTOM_VALUE_STREAM_DASHBOARD ||
+          this.glFeatures.enableVsdVisualEditor)
+      );
     },
     showEditControls() {
       return this.editingEnabled && this.editing;
@@ -441,7 +444,7 @@ export default {
             data-testid="add-visualization-button"
             @click="toggleVisualizationDrawer"
           >
-            <div class="gl-flex gl-items-center gl-font-bold gl-text-subtle">
+            <div class="gl-flex gl-items-center gl-font-bold gl-text-gray-700">
               <div
                 class="gl-mr-3 gl-inline-flex gl-h-7 gl-w-7 gl-items-center gl-justify-center gl-rounded-full gl-bg-gray-100"
               >

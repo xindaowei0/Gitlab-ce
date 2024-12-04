@@ -10,12 +10,6 @@ module Gitlab
     ImpersonationDisabled = Class.new(AuthenticationError)
     UnauthorizedError = Class.new(AuthenticationError)
 
-    class DpopValidationError < AuthenticationError
-      def initialize(msg)
-        super("DPoP validation error: #{msg}")
-      end
-    end
-
     class InsufficientScopeError < AuthenticationError
       attr_reader :scopes
 
@@ -29,6 +23,7 @@ module Gitlab
       include ActionController::HttpAuthentication::Basic
       include ActionController::HttpAuthentication::Token
 
+      API_TOKEN_ENV = 'gitlab.api.token'
       PRIVATE_TOKEN_HEADER = 'HTTP_PRIVATE_TOKEN'
       PRIVATE_TOKEN_PARAM = :private_token
       JOB_TOKEN_HEADER = 'HTTP_JOB_TOKEN'
@@ -225,7 +220,7 @@ module Gitlab
       private
 
       def save_current_token_in_env
-        ::Current.token_info = {
+        request.env[API_TOKEN_ENV] = {
           token_id: access_token.id,
           token_type: access_token.class.to_s,
           token_scopes: access_token.scopes.map(&:to_sym)

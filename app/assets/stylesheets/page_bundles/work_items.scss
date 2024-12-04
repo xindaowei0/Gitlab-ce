@@ -124,7 +124,7 @@ $work-item-overview-gap-width: 2rem;
   }
 
   a, a:hover {
-    @apply gl-text-default;
+    color: $gl-text-color;
     text-decoration: none;
   }
 }
