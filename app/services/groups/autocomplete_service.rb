@@ -58,6 +58,12 @@ module Groups
 
       QuickActions::InterpretService.new(container: group, current_user: current_user).available_commands(noteable)
     end
+
+    def linked_work_items(work_item)
+      return [] unless work_item && work_item.is_a?(WorkItem)
+
+      work_item.linked_work_items(current_user)
+    end
   end
 end
 

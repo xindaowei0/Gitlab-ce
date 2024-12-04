@@ -159,6 +159,7 @@ constraints(::Constraints::GroupUrlConstrainer.new) do
         get 'labels'
         get 'commands'
         get 'milestones'
+        get 'linked_work_items'
       end
     end
 

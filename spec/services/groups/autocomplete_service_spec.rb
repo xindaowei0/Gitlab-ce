@@ -153,4 +153,30 @@ RSpec.describe Groups::AutocompleteService, feature_category: :groups_and_projec
       expect(milestones.map(&:title)).to contain_exactly(subgroup_milestone.title)
     end
   end
+
+  describe '#linked_work_items' do
+    let_it_be(:target_work_item) { create(:work_item, :group_level, namespace: group) }
+    let_it_be(:linked_work_item) { create(:work_item, :group_level, namespace: group) }
+    let_it_be(:epic) { create(:epic, group:) }
+
+    it 'returns an empty array if no work item is provided' do
+      expect(subject.linked_work_items(nil)).to be_empty
+    end
+
+    it 'returns an empty array if a type other than work item is provided' do
+      expect(subject.linked_work_items(epic)).to be_empty
+    end
+
+    it 'returns an empty array if no linked work items exist for the target' do
+      expect(subject.linked_work_items(target_work_item)).to be_empty
+    end
+
+    context 'when two work items are related' do
+      let_it_be(:work_item_link) { create(:work_item_link, source: target_work_item, target: linked_work_item) }
+
+      it 'returns linked work items' do
+        expect(subject.linked_work_items(target_work_item)).to match_array([linked_work_item])
+      end
+    end
+  end
 end
