@@ -137,6 +137,7 @@ class Project < ApplicationRecord
   after_initialize :use_hashed_storage
   after_initialize :set_project_feature_defaults, if: :new_record?
 
+  before_validation -> { self.validating = true }
   before_validation :mark_remote_mirrors_for_removal, if: -> { RemoteMirror.table_exists? }
   before_validation :ensure_project_namespace_in_sync
   before_validation :set_package_registry_access_level, if: :packages_enabled_changed?
@@ -144,6 +145,7 @@ class Project < ApplicationRecord
   before_validation :set_last_activity_at
 
   after_validation :check_pending_delete
+  after_validation -> { self.validating = nil }
 
   before_save :ensure_runners_token
 
@@ -180,6 +182,7 @@ class Project < ApplicationRecord
   attr_writer :pipeline_status
   attr_accessor :skip_disk_validation
   attr_writer :topic_list
+  attr_accessor :validating
 
   alias_attribute :title, :name
 
@@ -1525,11 +1528,19 @@ class Project < ApplicationRecord
     notes.where(noteable_type: "Commit")
   end
 
+  def import_url
+    return unsafe_import_url if validating
+
+    raise ArgumentError, 'Use #safe_import_url or #unsafe_import_url'
+  end
+
   def import_url=(value)
     if Gitlab::UrlSanitizer.valid?(value)
+      # Assign sanitized URL, stripped of userinfo credentials, to import_url attribute.
       import_url = Gitlab::UrlSanitizer.new(value)
       super(import_url.sanitized_url)
 
+      # Assign any userinfo credentials to the `ProjectImportData#credentials` attribute.
       credentials = import_url.credentials.to_h.transform_values { |value| CGI.unescape(value.to_s) }
       build_or_assign_import_data(credentials: credentials)
     else
@@ -1537,19 +1548,52 @@ class Project < ApplicationRecord
     end
   end
 
-  def import_url
-    if import_data && super.present?
-      import_url = Gitlab::UrlSanitizer.new(super, credentials: import_data.credentials)
-      import_url.full_url
+  # Returns sanitized import URL.
+  #
+  # @param `treatment:` [Symbol] Determines how URL will be sanitized. Defaults to `:masked`.
+  #  when `:masked` the userinfo credentials will be masked,
+  #  when `:stripped` the userinfo credentials will be stripped.
+  #
+  # @example project.safe_import_url #=> "https://*****:*****@example.com"
+  # @example project.safe_import_url(treatment: :masked) #=> "https://*****:*****@example.com"
+  # @example project.safe_import_url(treatment: :stripped) # => "https://example.com"
+  #
+  # @raise [ArgumentError] if `treatment:` arg value is unknown.
+  # @return [String] Sanitized import URL.
+  def safe_import_url(treatment: :masked)
+    url = Gitlab::UrlSanitizer.new(unsafe_import_url)
+
+    case treatment
+    when :masked
+      url.masked_url
+    when :stripped
+      url.sanitized_url
     else
-      super
+      raise ArgumentError('Unknown treatment value argument')
     end
-  rescue StandardError
-    super
   end
 
-  def valid_import_url?
-    valid?(:import_url) || errors.messages[:import_url].nil?
+  # WARNING - This method will leak any userinfo credentials of the import URL.
+  # For anything visible to users, use `#safe_import_url` instead.
+  #
+  # Builds an import URL including userinfo credentials from the unencrypted `Project#import_url`
+  # and the encrypted `ProjectImportData#credentials`.
+  #
+  # @see #safe_import_url
+  #
+  # @example project.unsafe_import_url #=> "https://user:secretpass@example.com"
+  #
+  # @return [String] Unsanitized import URL.
+  def unsafe_import_url
+    raw_import_url = read_attribute(:import_url)
+
+    if import_data && raw_import_url.present?
+      Gitlab::UrlSanitizer.new(raw_import_url, credentials: import_data.credentials).full_url
+    else
+      raw_import_url
+    end
+  rescue StandardError
+    raw_import_url
   end
 
   def build_or_assign_import_data(data: nil, credentials: nil)
@@ -1566,11 +1610,7 @@ class Project < ApplicationRecord
   end
 
   def external_import?
-    import_url.present?
-  end
-
-  def safe_import_url
-    Gitlab::UrlSanitizer.new(import_url).masked_url
+    unsafe_import_url.present?
   end
 
   def jira_import?
@@ -1595,7 +1635,7 @@ class Project < ApplicationRecord
 
   def github_enterprise_import?
     github_import? &&
-      URI.parse(import_url).host != URI.parse(Octokit::Default::API_ENDPOINT).host
+      URI.parse(safe_import_url).host != URI.parse(Octokit::Default::API_ENDPOINT).host
   end
 
   # Determine whether any kind of import is in progress.

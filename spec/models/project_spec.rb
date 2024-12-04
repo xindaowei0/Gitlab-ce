@@ -3497,7 +3497,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
       project.import_state.finish
 
-      expect(project.reload.import_url).to eq('http://test.com')
+      expect(project.reload.unsafe_import_url).to eq('http://test.com')
     end
 
     it 'saves the url credentials percent decoded' do
@@ -3505,7 +3505,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       project = build(:project, import_url: url)
 
       # When the credentials are not decoded this expectation fails
-      expect(project.import_url).to eq(url)
+      expect(project.unsafe_import_url).to eq(url)
       expect(project.import_data.credentials).to eq(user: 'user', password: 'pass!?@')
     end
 
@@ -3513,7 +3513,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       url = 'http://github.com/t.git'
       project = build(:project, import_url: url)
 
-      expect(project.import_url).to eq(url)
+      expect(project.unsafe_import_url).to eq(url)
       expect(project.import_data.credentials).to eq(user: nil, password: nil)
     end
   end

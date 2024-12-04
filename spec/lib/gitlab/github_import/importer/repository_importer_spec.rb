@@ -203,7 +203,7 @@ RSpec.describe Gitlab::GithubImport::Importer::RepositoryImporter, feature_categ
 
       expect(repository)
         .to receive(:fetch_as_mirror)
-        .with(project.import_url, refmap: Gitlab::GithubImport.refmap, forced: true)
+        .with(project.unsafe_import_url, refmap: Gitlab::GithubImport.refmap, forced: true)
 
       expect(importer).to receive(:validate_repository_size!)
 

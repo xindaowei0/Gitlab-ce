@@ -37,7 +37,7 @@ RSpec.describe Gitlab::BitbucketImport::ProjectCreator, feature_category: :impor
   it 'creates project' do
     project = creator.execute
 
-    expect(project.import_url).to eq("https://x-token-auth:asdasd12345@bitbucket.org/repo/repo.git")
+    expect(project.unsafe_import_url).to eq("https://x-token-auth:asdasd12345@bitbucket.org/repo/repo.git")
     expect(project.visibility_level).to eq(Gitlab::VisibilityLevel::PRIVATE)
   end
 
@@ -47,7 +47,7 @@ RSpec.describe Gitlab::BitbucketImport::ProjectCreator, feature_category: :impor
     it 'sets basic auth in import_url' do
       project = creator.execute
 
-      expect(project.import_url).to eq("https://foo:bar@bitbucket.org/repo/repo.git")
+      expect(project.unsafe_import_url).to eq("https://foo:bar@bitbucket.org/repo/repo.git")
     end
   end
 end
