@@ -3,17 +3,16 @@
 require 'spec_helper'
 
 RSpec.describe NamespacesHelper, feature_category: :groups_and_projects do
-  let_it_be(:organization) { create(:organization) }
-  let!(:admin) { create(:admin, organizations: [organization]) }
+  let!(:admin) { create(:admin) }
   let!(:admin_project_creation_level) { nil }
   let!(:admin_group) do
-    create(:group, :private, project_creation_level: admin_project_creation_level, organization: organization)
+    create(:group, :private, project_creation_level: admin_project_creation_level)
   end
 
-  let!(:user) { create(:user, organizations: [organization]) }
+  let!(:user) { create(:user) }
   let!(:user_project_creation_level) { nil }
   let!(:user_group) do
-    create(:group, :private, project_creation_level: user_project_creation_level, organization: organization)
+    create(:group, :private, project_creation_level: user_project_creation_level)
   end
 
   let!(:subgroup1) do
@@ -40,7 +39,7 @@ RSpec.describe NamespacesHelper, feature_category: :groups_and_projects do
 
   let!(:project1) { build(:project, namespace: subgroup1) }
   let!(:project2) do
-    user.create_namespace!(path: user.username, name: user.name, organization: organization) unless user.namespace
+    user.create_namespace!(path: user.username, name: user.name) unless user.namespace
     build(:project, namespace: user.namespace)
   end
 
