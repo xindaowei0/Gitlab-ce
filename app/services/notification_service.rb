@@ -19,6 +19,7 @@ class NotificationService
   # These should not be called by the MailScheduler::NotificationServiceWorker -
   # what would it even mean?
   EXCLUDED_ACTIONS = %i[async].freeze
+  BOT_RESOURCE_TOKEN_TTL = 4.hours
 
   def self.permitted_actions
     @permitted_actions ||= gitlab_extensions.flat_map do |klass|
@@ -80,14 +81,16 @@ class NotificationService
     resource = bot_user.resource_bot_resource
 
     recipients.each do |recipient|
-      log_info("Notifying resource access token owner about expiring tokens", recipient)
+      deliver_bot_resource_access_token_about_to_expire(recipient, resource, token_name, params)
 
-      mailer.bot_resource_access_token_about_to_expire_email(
-        recipient,
-        resource,
-        token_name,
-        params
-      ).deliver_later
+      # log_info("Notifying resource access token owner about expiring tokens", recipient)
+
+      # mailer.bot_resource_access_token_about_to_expire_email(
+      #   recipient,
+      #   resource,
+      #   token_name,
+      #   params
+      # ).deliver_later
     end
   end
 
@@ -963,6 +966,31 @@ class NotificationService
 
   def deliver_access_request_email(recipient, member)
     mailer.member_access_requested_email(member.real_source_type, member.id, recipient.user.id).deliver_later
+  end
+
+  def deliver_bot_resource_access_token_about_to_expire(recipient, resource, token_name, params)
+    cache_key = [recipient, resource, token_name, params]
+    already_sent = Rails.cache.read(cache_key)
+    if already_sent
+      Gitlab::AppLogger.info(
+        message: 'Duplicate: Notifying resource access token owner about expiring tokens',
+        class: self.class,
+        user_id: recipient.id,
+        original_sent_at: already_sent
+      )
+      return
+    end
+
+    log_info("Notifying resource access token owner about expiring tokens", recipient)
+
+    mailer.bot_resource_access_token_about_to_expire_email(
+      recipient,
+      resource,
+      token_name,
+      params
+    ).deliver_later
+
+    Rails.cache.write(cache_key, Time.current.to_i, expires_in: BOT_RESOURCE_TOKEN_TTL)
   end
 
   def warn_skipping_notifications(user, object)

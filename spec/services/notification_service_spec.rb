@@ -398,6 +398,52 @@ RSpec.describe NotificationService, :mailer, feature_category: :team_planning do
           group.add_maintainer(maintainer)
         end
 
+        context 'with caching enabled', :use_clean_rails_memory_store_caching, :freeze_time do
+          it 'does not send duplicate emails' do
+            expect { notification_service }.to change { ActiveJob::Base.queue_adapter.enqueued_jobs.size }.by(2)
+
+            expect do
+              notification.bot_resource_access_token_about_to_expire(project_bot, expiring_token)
+            end.not_to change { ActiveJob::Base.queue_adapter.enqueued_jobs.size }
+          end
+
+          it 'unlocks duplicate checking after expiry time' do
+            expect { notification_service }.to change { ActiveJob::Base.queue_adapter.enqueued_jobs.size }.by(2)
+
+            expect do
+              notification.bot_resource_access_token_about_to_expire(project_bot, expiring_token)
+            end.not_to change { ActiveJob::Base.queue_adapter.enqueued_jobs.size }
+
+            travel(described_class::BOT_RESOURCE_TOKEN_TTL + 1)
+
+            expect do
+              notification.bot_resource_access_token_about_to_expire(project_bot, expiring_token)
+            end.to change { ActiveJob::Base.queue_adapter.enqueued_jobs.size }.by(2)
+          end
+
+          it 'notes the duplicate in logs' do
+            expect { notification_service }.to change { ActiveJob::Base.queue_adapter.enqueued_jobs.size }.by(2)
+
+            expect(Gitlab::AppLogger).to receive(:info).with(
+              message: 'Duplicate: Notifying resource access token owner about expiring tokens',
+              class: described_class,
+              user_id: owner1.id,
+              original_sent_at: Time.current.to_i
+            )
+
+            expect(Gitlab::AppLogger).to receive(:info).with(
+              message: 'Duplicate: Notifying resource access token owner about expiring tokens',
+              class: described_class,
+              user_id: owner2.id,
+              original_sent_at: Time.current.to_i
+            )
+
+            expect do
+              notification.bot_resource_access_token_about_to_expire(project_bot, expiring_token)
+            end.not_to change { ActiveJob::Base.queue_adapter.enqueued_jobs.size }
+          end
+        end
+
         it 'sends emails to the group owners' do
           expect { notification_service }.to(
             have_enqueued_email(
