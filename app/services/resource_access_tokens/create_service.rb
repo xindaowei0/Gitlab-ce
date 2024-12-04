@@ -102,8 +102,7 @@ module ResourceAccessTokens
         name: params[:name] || "#{resource_type}_bot",
         impersonation: false,
         scopes: params[:scopes] || default_scopes,
-        expires_at: pat_expiration,
-        description: params[:description]
+        expires_at: pat_expiration
       }
     end
 

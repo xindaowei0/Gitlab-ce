@@ -2892,6 +2892,9 @@ msgstr ""
 msgid "AccessTokens|For example, the application using the token or the purpose of the token. Do not give sensitive information for the name of the token, as it will be visible to all %{resource_type} members."
 msgstr ""
 
+msgid "AccessTokens|GitLab now enforces expiry dates on tokens that originally had no set expiration date. Those tokens were given an expiration date of one year later. Please review your personal access tokens, project access tokens, and group access tokens to ensure you are aware of upcoming expirations. Administrators of GitLab can find more information on how to identify and mitigate interruption in our %{link_start}documentation%{link_end}."
+msgstr ""
+
 msgid "AccessTokens|Incoming email token"
 msgstr ""
 
@@ -2941,9 +2944,6 @@ msgid "AccessTokens|They are the only accepted password when you have Two-Factor
 msgstr ""
 
 msgid "AccessTokens|Token already revoked"
-msgstr ""
-
-msgid "AccessTokens|Token description"
 msgstr ""
 
 msgid "AccessTokens|Token name"
@@ -3938,6 +3938,9 @@ msgstr ""
 msgid "AdminSelfHostedModels|Manage GitLab Duo by configuring and assigning self-hosted models to AI-powered features."
 msgstr ""
 
+msgid "AdminSelfHostedModels|Model"
+msgstr ""
+
 msgid "AdminSelfHostedModels|Model family"
 msgstr ""
 
@@ -4589,7 +4592,7 @@ msgstr ""
 msgid "AdminUsers|Bot"
 msgstr ""
 
-msgid "AdminUsers|Can create top-level group"
+msgid "AdminUsers|Can create top level group"
 msgstr ""
 
 msgid "AdminUsers|Cannot sign in or access instance information"
@@ -5159,19 +5162,10 @@ msgstr ""
 msgid "AiImpactAnalytics|Value can't be calculated due to insufficient data."
 msgstr ""
 
-msgid "AiPowered|Always off"
-msgstr ""
-
 msgid "AiPowered|Assign seats"
 msgstr ""
 
 msgid "AiPowered|By turning on self-hosted AI models, you agree to the %{linkStart}GitLab Testing Agreement%{linkEnd}. This action cannot be reversed."
-msgstr ""
-
-msgid "AiPowered|By turning on these features, you accept the %{linkStart}GitLab Testing Agreement%{linkEnd}."
-msgstr ""
-
-msgid "AiPowered|Change configuration"
 msgstr ""
 
 msgid "AiPowered|Configuration"
@@ -5189,13 +5183,13 @@ msgstr ""
 msgid "AiPowered|Early Access Program banner dismissed. You will not see it again for 7 days."
 msgstr ""
 
+msgid "AiPowered|Enabling these features is your acceptance of the %{linkStart}GitLab Testing Agreement%{linkEnd}."
+msgstr ""
+
 msgid "AiPowered|End date: %{endDate}"
 msgstr ""
 
 msgid "AiPowered|Enroll in the Early Access Program"
-msgstr ""
-
-msgid "AiPowered|Experiment and beta features"
 msgstr ""
 
 msgid "AiPowered|Features are available. However, any group, subgroup, or project can turn them off."
@@ -5222,6 +5216,9 @@ msgstr ""
 msgid "AiPowered|Monitor, manage, and customize AI features to ensure efficient utilization and alignment."
 msgstr ""
 
+msgid "AiPowered|Never on"
+msgstr ""
+
 msgid "AiPowered|Off by default"
 msgstr ""
 
@@ -5237,9 +5234,6 @@ msgstr ""
 msgid "AiPowered|Self-hosted AI models"
 msgstr ""
 
-msgid "AiPowered|Self-hosted models"
-msgstr ""
-
 msgid "AiPowered|Setting unavailable"
 msgstr ""
 
@@ -5249,7 +5243,7 @@ msgstr ""
 msgid "AiPowered|Start date: %{startDate}"
 msgstr ""
 
-msgid "AiPowered|Turn on experiment and beta GitLab Duo features"
+msgid "AiPowered|These features are being developed and might be unstable. %{linkStart}What do experiment and beta mean?%{linkEnd}"
 msgstr ""
 
 msgid "AiPowered|Turn on self-hosted models"
@@ -5713,6 +5707,9 @@ msgid "All required approvals given"
 msgstr ""
 
 msgid "All required approvals must be given."
+msgstr ""
+
+msgid "All security policies must be evaluated."
 msgstr ""
 
 msgid "All threads resolved!"
@@ -6551,9 +6548,6 @@ msgstr ""
 msgid "Analytics|Invalid visualization configuration"
 msgstr ""
 
-msgid "Analytics|Learn more about %{docsLinkStart}AI Impact analytics%{docsLinkEnd} and %{subscriptionLinkStart}GitLab Duo Pro seats usage%{subscriptionLinkEnd}."
-msgstr ""
-
 msgid "Analytics|Line chart"
 msgstr ""
 
@@ -6657,6 +6651,9 @@ msgid "Analytics|Visualization title"
 msgstr ""
 
 msgid "Analytics|Visualization was saved successfully"
+msgstr ""
+
+msgid "Analytics|Visualize the relation between AI usage and SDLC trends. Learn more about %{docsLinkStart}AI Impact analytics%{docsLinkEnd} and %{subscriptionLinkStart}GitLab Duo Pro seats usage%{subscriptionLinkEnd}."
 msgstr ""
 
 msgid "Analytics|Would you like to replace your existing selection with a new visualization generated through GitLab Duo?"
@@ -9834,9 +9831,6 @@ msgstr ""
 msgid "BranchRules|Something went wrong while updating branch rule."
 msgstr ""
 
-msgid "BranchRules|Squash commits: %{setting}"
-msgstr ""
-
 msgid "BranchRules|Status check created"
 msgstr ""
 
@@ -10802,7 +10796,7 @@ msgstr ""
 msgid "Can be manually deployed to"
 msgstr ""
 
-msgid "Can create top-level groups:"
+msgid "Can create top level groups:"
 msgstr ""
 
 msgid "Can not delete primary training"
@@ -14366,18 +14360,6 @@ msgstr ""
 msgid "ComplianceStandardsAdherence|Date since last status change"
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|Enable DAST scanner"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Enable DAST scanner in the project's security configuration to satisfy this requirement."
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Enable SAST scanner"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Enable SAST scanner in the project's security configuration to satisfy this requirement."
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|Failure reason"
 msgstr ""
 
@@ -14396,13 +14378,13 @@ msgstr ""
 msgid "ComplianceStandardsAdherence|Have a valid rule that prevents author-approved merge requests from being merged"
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|Have a valid rule that prevents merge requests with fewer than one non-author approval from being merged"
+msgid "ComplianceStandardsAdherence|Have a valid rule that prevents merge requests with less than one non-author approval from being merged"
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|Have a valid rule that prevents merge requests with fewer than two approvals from being merged"
+msgid "ComplianceStandardsAdherence|Have a valid rule that prevents merge requests with less than two approvals from being merged"
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|Have a valid rule that prevents users from approving merge requests that they've added commits to"
+msgid "ComplianceStandardsAdherence|Have a valid rule that prevents users from approving merge requests where they’ve added commits"
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|How to fix"
@@ -14982,7 +14964,7 @@ msgstr ""
 msgid "ContainerRegistry|Delete container protection rule"
 msgstr ""
 
-msgid "ContainerRegistry|Delete container repository protection rule?"
+msgid "ContainerRegistry|Delete container protection rule?"
 msgstr ""
 
 msgid "ContainerRegistry|Delete image repository"
@@ -15093,7 +15075,7 @@ msgstr ""
 msgid "ContainerRegistry|Please try different search criteria"
 msgstr ""
 
-msgid "ContainerRegistry|Protected container repositories"
+msgid "ContainerRegistry|Protected containers"
 msgstr ""
 
 msgid "ContainerRegistry|Published %{timeInfo}"
@@ -15263,7 +15245,7 @@ msgstr ""
 msgid "ContainerRegistry|We are having trouble connecting to the Container Registry. Please try refreshing the page. If this error persists, please review  %{docLinkStart}the troubleshooting documentation%{docLinkEnd}."
 msgstr ""
 
-msgid "ContainerRegistry|When a container repository is protected, only certain user roles can push the protected container image, which helps to avoid tampering with the container image."
+msgid "ContainerRegistry|When a container is protected, only certain user roles can push the protected container image, which helps to avoid tampering with the container image."
 msgstr ""
 
 msgid "ContainerRegistry|While the rename is in progress, new uploads to the container registry are blocked. Ongoing uploads may fail and need to be retried."
@@ -15275,7 +15257,7 @@ msgstr ""
 msgid "ContainerRegistry|With the Container Registry, every project can have its own space to store its Docker images. Push at least one Docker image in one of this group's projects in order to show up here. %{docLinkStart}More Information%{docLinkEnd}"
 msgstr ""
 
-msgid "ContainerRegistry|You are about to delete the container repository protection rule for %{repositoryPathPattern}."
+msgid "ContainerRegistry|You are about to delete the container protection rule for %{repositoryPathPattern}."
 msgstr ""
 
 msgid "ContainerRegistry|You are about to remove %{item} tags. Are you sure?"
@@ -17796,61 +17778,37 @@ msgstr ""
 msgid "DatadogIntegration|API URL"
 msgstr ""
 
-msgid "DatadogIntegration|Additionally, enable CI Visibility to send pipeline information to Datadog to monitor for job failures and troubleshoot performance issues."
+msgid "DatadogIntegration|Custom tags in Datadog. Enter one tag per line in the %{codeOpen}key:value%{codeClose} format. %{linkOpen}How do I use tags?%{linkClose}"
 msgstr ""
 
-msgid "DatadogIntegration|CI Visibility"
-msgstr ""
-
-msgid "DatadogIntegration|Connect your GitLab projects to your Datadog account to synchronize repository metadata and enrich telemetry on your Datadog account."
-msgstr ""
-
-msgid "DatadogIntegration|Connect your projects to Datadog and trace your GitLab pipelines."
-msgstr ""
-
-msgid "DatadogIntegration|Custom tags for pipeline data in Datadog. Enter one tag per line in the %{codeOpen}key:value%{codeClose} format. %{linkOpen}How do I use tags?%{linkClose}"
-msgstr ""
-
-msgid "DatadogIntegration|Datadog account"
-msgstr ""
-
-msgid "DatadogIntegration|Datadog site to send data to. Learn more about Datadog sites in the %{link_start}documentation%{link_end}."
-msgstr ""
-
-msgid "DatadogIntegration|Enable CI Visibility"
-msgstr ""
-
-msgid "DatadogIntegration|Enabled"
+msgid "DatadogIntegration|Datadog site to send data to. To send data to the EU site, use %{codeOpen}datadoghq.eu%{codeClose}."
 msgstr ""
 
 msgid "DatadogIntegration|Environment"
 msgstr ""
 
-msgid "DatadogIntegration|For self-managed deployments, set the %{codeOpen}env%{codeClose} tag for all the pipeline data sent to Datadog. %{linkOpen}How do I use tags?%{linkClose}"
+msgid "DatadogIntegration|For self-managed deployments, set the %{codeOpen}env%{codeClose} tag for all the data sent to Datadog. %{linkOpen}How do I use tags?%{linkClose}"
 msgstr ""
 
-msgid "DatadogIntegration|Full URL of your Datadog site. Only required if you do not use a standard Datadog site."
+msgid "DatadogIntegration|Full URL of your Datadog site."
+msgstr ""
+
+msgid "DatadogIntegration|GitLab instance to tag all data from in Datadog. Can be used when managing several self-managed deployments."
+msgstr ""
+
+msgid "DatadogIntegration|Send CI/CD pipeline information to Datadog to monitor for job failures and troubleshoot performance issues."
 msgstr ""
 
 msgid "DatadogIntegration|Service"
 msgstr ""
 
-msgid "DatadogIntegration|Tag all pipeline data from this GitLab instance in Datadog. Can be used when managing several self-managed deployments."
-msgstr ""
-
 msgid "DatadogIntegration|Tags"
 msgstr ""
 
-msgid "DatadogIntegration|When enabled, pipeline job logs are collected by Datadog and displayed along with pipeline execution traces. This requires CI Visibility to be enabled. Note that pipeline job logs are priced like regular Datadog logs. Learn more %{link_start}here%{link_end}."
-msgstr ""
-
-msgid "DatadogIntegration|When enabled, pipelines and jobs are collected, and Datadog will display pipeline execution traces. Note that CI Visibility is priced per committers, see our %{link_start}pricing page%{link_end}."
+msgid "DatadogIntegration|Trace your GitLab pipelines with Datadog."
 msgstr ""
 
 msgid "DatadogIntegration|have an invalid format"
-msgstr ""
-
-msgid "DatadogIntegration|requires CI Visibility to be enabled"
 msgstr ""
 
 msgid "Date"
@@ -20957,9 +20915,6 @@ msgstr ""
 msgid "Enable Auto DevOps"
 msgstr ""
 
-msgid "Enable CI Visibility"
-msgstr ""
-
 msgid "Enable ClickHouse"
 msgstr ""
 
@@ -20976,9 +20931,6 @@ msgid "Enable Kroki"
 msgstr ""
 
 msgid "Enable Mailgun event receiver"
-msgstr ""
-
-msgid "Enable Pipeline Job logs collection"
 msgstr ""
 
 msgid "Enable PlantUML"
@@ -21063,6 +21015,9 @@ msgid "Enable instance runners for this project"
 msgstr ""
 
 msgid "Enable integration"
+msgstr ""
+
+msgid "Enable logs collection"
 msgstr ""
 
 msgid "Enable maintenance mode"
@@ -23175,9 +23130,6 @@ msgstr ""
 msgid "Feature flag was successfully removed."
 msgstr ""
 
-msgid "Feature preview"
-msgstr ""
-
 msgid "FeatureFlags|%d user"
 msgid_plural "FeatureFlags|%d users"
 msgstr[0] ""
@@ -24743,6 +24695,9 @@ msgid "GitLab Duo"
 msgstr ""
 
 msgid "GitLab Duo Pro seats"
+msgstr ""
+
+msgid "GitLab Duo experiment and beta features"
 msgstr ""
 
 msgid "GitLab Duo features"
@@ -27638,9 +27593,6 @@ msgid "I'm sorry, Duo Chat agent reached the limit before finding an answer for 
 msgstr ""
 
 msgid "I'm sorry, I couldn't respond in time. Please try again."
-msgstr ""
-
-msgid "I'm sorry, but answering this question requires a different Duo subscription. Please contact your administrator."
 msgstr ""
 
 msgid "I'm sorry, you don't have the GitLab Duo subscription required to use Duo Chat. Please contact your administrator."
@@ -31927,9 +31879,6 @@ msgstr ""
 msgid "Last year"
 msgstr ""
 
-msgid "LastPushEvent|Copy branch name"
-msgstr ""
-
 msgid "LastPushEvent|You pushed to"
 msgstr ""
 
@@ -32770,9 +32719,6 @@ msgid "Manage branch rules"
 msgstr ""
 
 msgid "Manage comment templates"
-msgstr ""
-
-msgid "Manage configuration"
 msgstr ""
 
 msgid "Manage git repositories with fine-grained access controls that keep your code secure."
@@ -35108,9 +35054,6 @@ msgstr ""
 msgid "MlModelRegistry|Version"
 msgstr ""
 
-msgid "MlModelRegistry|Version candidates"
-msgstr ""
-
 msgid "MlModelRegistry|Version card"
 msgstr ""
 
@@ -35983,9 +35926,6 @@ msgid "New incident"
 msgstr ""
 
 msgid "New incident has been created"
-msgstr ""
-
-msgid "New integration"
 msgstr ""
 
 msgid "New issue"
@@ -41238,9 +41178,6 @@ msgstr ""
 msgid "Please enter a valid time interval"
 msgstr ""
 
-msgid "Please enter a value between 90 and 1827 days (5 years)."
-msgstr ""
-
 msgid "Please enter a value of 90 days or more"
 msgstr ""
 
@@ -41286,9 +41223,6 @@ msgstr ""
 msgid "Please reach out if you have any questions and we'll be happy to assist."
 msgstr ""
 
-msgid "Please reach out to %{support_link_start}GitLab Support%{support_link_end} for assistance"
-msgstr ""
-
 msgid "Please review the %{strong_start}%{contribution_guidelines_start}contribution guidelines%{contribution_guidelines_end}%{strong_end} for this project."
 msgstr ""
 
@@ -41326,6 +41260,9 @@ msgid "Please solve the captcha"
 msgstr ""
 
 msgid "Please try again"
+msgstr ""
+
+msgid "Please try again or reach out to %{support_link_start}GitLab Support%{support_link_end}."
 msgstr ""
 
 msgid "Please use an email address or domain you control."
@@ -42873,9 +42810,6 @@ msgid "ProjectCreationLevel|Maintainers"
 msgstr ""
 
 msgid "ProjectCreationLevel|No one"
-msgstr ""
-
-msgid "ProjectCreationLevel|Owners"
 msgstr ""
 
 msgid "ProjectCreationLevel|Roles allowed to create projects"
@@ -48381,25 +48315,16 @@ msgstr ""
 msgid "ScanResultPolicy|Add new criteria"
 msgstr ""
 
-msgid "ScanResultPolicy|Add new license"
-msgstr ""
-
 msgid "ScanResultPolicy|Age criteria can only be added for pre-existing vulnerabilities"
 msgstr ""
 
 msgid "ScanResultPolicy|Age is:"
 msgstr ""
 
-msgid "ScanResultPolicy|Allow except on"
-msgstr ""
-
 msgid "ScanResultPolicy|Allow the merge request to proceed, even if not all criteria are met"
 msgstr ""
 
 msgid "ScanResultPolicy|Allowed"
-msgstr ""
-
-msgid "ScanResultPolicy|Allowed license"
 msgstr ""
 
 msgid "ScanResultPolicy|Allowlist or Denylist"
@@ -48420,9 +48345,6 @@ msgstr ""
 msgid "ScanResultPolicy|Block the merge request until all criteria are met"
 msgstr ""
 
-msgid "ScanResultPolicy|Choose a license"
-msgstr ""
-
 msgid "ScanResultPolicy|Choose criteria type"
 msgstr ""
 
@@ -48435,22 +48357,10 @@ msgstr ""
 msgid "ScanResultPolicy|Denied"
 msgstr ""
 
-msgid "ScanResultPolicy|Denied license"
-msgstr ""
-
-msgid "ScanResultPolicy|Deny except on"
-msgstr ""
-
 msgid "ScanResultPolicy|Don't show me this again"
 msgstr ""
 
 msgid "ScanResultPolicy|Edge case settings"
-msgstr ""
-
-msgid "ScanResultPolicy|Edit allowlist"
-msgstr ""
-
-msgid "ScanResultPolicy|Edit denylist"
 msgstr ""
 
 msgid "ScanResultPolicy|Except"
@@ -48591,12 +48501,6 @@ msgstr ""
 msgid "ScanResultPolicy|Required scanners defined in the condition did not run or produce any artifacts."
 msgstr ""
 
-msgid "ScanResultPolicy|Save allowlist"
-msgstr ""
-
-msgid "ScanResultPolicy|Save denylist"
-msgstr ""
-
 msgid "ScanResultPolicy|Select a scan type before adding criteria"
 msgstr ""
 
@@ -48616,9 +48520,6 @@ msgid "ScanResultPolicy|Severity is:"
 msgstr ""
 
 msgid "ScanResultPolicy|Status is:"
-msgstr ""
-
-msgid "ScanResultPolicy|The product %{verb} use the selected licenses"
 msgstr ""
 
 msgid "ScanResultPolicy|Unknown"
@@ -48669,7 +48570,7 @@ msgstr ""
 msgid "ScanResultPolicy|You have selected all protected branches in this policy's rules. To better protect your project, you should leave this setting enabled. %{linkStart}What are the risks of allowing pushing and force pushing?%{linkEnd}"
 msgstr ""
 
-msgid "ScanResultPolicy|allowlist (%{licenseCount} %{licenses})"
+msgid "ScanResultPolicy|allowlist (%{licenceCount} %{licences})"
 msgstr ""
 
 msgid "ScanResultPolicy|any commits"
@@ -48678,7 +48579,7 @@ msgstr ""
 msgid "ScanResultPolicy|any unsigned commits"
 msgstr ""
 
-msgid "ScanResultPolicy|denylist (%{licenseCount} %{licenses})"
+msgid "ScanResultPolicy|denylist (%{licenceCount} %{licences})"
 msgstr ""
 
 msgid "ScanResultPolicy|license status"
@@ -49854,9 +49755,6 @@ msgid "SecurityOrchestration|Enforce the following pipeline execution policy:"
 msgstr ""
 
 msgid "SecurityOrchestration|Every time a pipeline runs for %{branches}%{branchExceptionsString}"
-msgstr ""
-
-msgid "SecurityOrchestration|Except"
 msgstr ""
 
 msgid "SecurityOrchestration|Exception branches"
@@ -59704,6 +59602,9 @@ msgstr ""
 msgid "Use existing commit message"
 msgstr ""
 
+msgid "Use experiment and beta GitLab Duo features"
+msgstr ""
+
 msgid "Use hashed storage"
 msgstr ""
 
@@ -61303,9 +61204,6 @@ msgstr ""
 msgid "VulnerabilityManagement|Name is a required field"
 msgstr ""
 
-msgid "VulnerabilityManagement|No longer detected %{timeago} as of commit %{commitShaLink}"
-msgstr ""
-
 msgid "VulnerabilityManagement|Read more about related issues"
 msgstr ""
 
@@ -61391,9 +61289,6 @@ msgid "VulnerabilityStatusTypes|Resolved"
 msgstr ""
 
 msgid "Vulnerability|%{file} was not found in commit %{ref}"
-msgstr ""
-
-msgid "Vulnerability|%{file} was not found in ref %{ref}"
 msgstr ""
 
 msgid "Vulnerability|%{scannerName} (version %{scannerVersion})"
@@ -64921,9 +64816,6 @@ msgstr ""
 msgid "cURL:"
 msgstr ""
 
-msgid "can"
-msgstr ""
-
 msgid "can contain only digits"
 msgstr ""
 
@@ -64982,9 +64874,6 @@ msgid "can't include: %{invalid_storages}"
 msgstr ""
 
 msgid "can't reference a branch that does not exist"
-msgstr ""
-
-msgid "cannot"
 msgstr ""
 
 msgid "cannot assign a linked work item as a parent"
@@ -65963,7 +65852,7 @@ msgstr ""
 msgid "lfs objects"
 msgstr ""
 
-msgid "license"
+msgid "licence"
 msgid_plural "licenses"
 msgstr[0] ""
 msgstr[1] ""

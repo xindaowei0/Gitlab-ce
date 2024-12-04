@@ -23,7 +23,7 @@
 /doc/**/*.jpg
 /doc/**/*.png
 /doc/**/*.svg
-/data/**/*.yml
+/data/deprecations/*.yml
 
 ## Technical writing files that do not need `*` rule approval,
 ## but still require an approval from a TW team DRI for each file.
@@ -102,18 +102,18 @@ config/bounded_contexts.yml @fabiopitino @grzesiek @stanhu @cwoolley-gitlab @tku
 /ee/spec/finders/
 /rubocop/rubocop-migrations.yml
 
-[Pipeline configuration] @gl-pipeline-maintainers
+[Pipeline configuration] @gl-quality/eng-prod @acunskis @ddavison @mlapierre
 /.gitlab-ci.yml
 /.gitlab/ci/
-/.gitlab/ci/docs.gitlab-ci.yml @gl-pipeline-maintainers @gl-docsteam
-/.gitlab/ci/frontend.gitlab-ci.yml @gl-pipeline-maintainers @gitlab-org/maintainers/frontend
-/.gitlab/ci/test-on-omnibus/ @gl-pipeline-maintainers @gl-quality/qe-maintainers
-/.gitlab/ci/qa.gitlab-ci.yml @gl-pipeline-maintainers @gl-quality/qe-maintainers
-/.gitlab/ci/qa-common/ @gl-pipeline-maintainers @gl-quality/qe-maintainers
-/.gitlab/ci/releases.gitlab-ci.yml @gl-pipeline-maintainers @gitlab-org/delivery
-/.gitlab/ci/reports.gitlab-ci.yml @gl-pipeline-maintainers @gitlab-com/gl-security/appsec
-/.gitlab/ci/review-apps/qa.gitlab-ci.yml @gl-pipeline-maintainers @gl-quality/qe-maintainers
-/.gitlab/ci/test-on-gdk/ @gl-pipeline-maintainers @gl-quality/qe-maintainers
+/.gitlab/ci/docs.gitlab-ci.yml @gl-quality/eng-prod @gl-docsteam
+/.gitlab/ci/frontend.gitlab-ci.yml @gl-quality/eng-prod @gitlab-org/maintainers/frontend
+/.gitlab/ci/test-on-omnibus/ @gl-quality/eng-prod @gl-quality/qe-maintainers
+/.gitlab/ci/qa.gitlab-ci.yml @gl-quality/eng-prod @gl-quality/qe-maintainers
+/.gitlab/ci/qa-common/ @gl-quality/eng-prod @gl-quality/qe-maintainers
+/.gitlab/ci/releases.gitlab-ci.yml @gl-quality/eng-prod @gitlab-org/delivery
+/.gitlab/ci/reports.gitlab-ci.yml @gl-quality/eng-prod @gitlab-com/gl-security/appsec
+/.gitlab/ci/review-apps/qa.gitlab-ci.yml @gl-quality/eng-prod @gl-quality/qe-maintainers
+/.gitlab/ci/test-on-gdk/ @gl-quality/eng-prod @gl-quality/qe-maintainers
 /gems/gem.gitlab-ci.yml
 
 [Tooling] @gl-quality/eng-prod
@@ -127,6 +127,7 @@ Dangerfile
 /scripts/frontend/ @gl-quality/eng-prod @gitlab-org/maintainers/frontend
 /scripts/remote_development/ @gitlab-org/maintainers/workspaces/backend
 /scripts/review_apps/seed-dast-test-data.sh @gl-quality/eng-prod @dappelt @ngeorge1
+/.codeclimate.yml
 /.dockerignore
 /.editorconfig
 /.gitpod.yml
@@ -1366,6 +1367,7 @@ lib/gitlab/checks/**
 /ee/app/assets/javascripts/pages/passwords/
 /ee/app/assets/javascripts/pages/profiles/passwords/
 /ee/app/assets/javascripts/password/
+/ee/app/assets/javascripts/requirements/components/tokens/
 /ee/app/assets/javascripts/saml_providers/scim_token_service.js
 /ee/app/assets/javascripts/saml_sso/components/
 /ee/app/assets/javascripts/vue_merge_request_widget/components/approvals/approvals_auth.vue
