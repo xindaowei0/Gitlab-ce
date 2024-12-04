@@ -1,6 +1,7 @@
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
 import createDefaultClient from '~/lib/graphql';
+import { convertObjectPropsToCamelCase } from '~/lib/utils/common_utils';
 import ReleaseShowApp from './components/app_show.vue';
 
 Vue.use(VueApollo);
@@ -14,7 +15,7 @@ export default () => {
 
   if (!el) return false;
 
-  const { projectPath, tagName } = el.dataset;
+  const { projectPath, tagName, deployments } = el.dataset;
 
   return new Vue({
     el,
@@ -23,6 +24,11 @@ export default () => {
       projectPath,
       tagName,
     },
-    render: (h) => h(ReleaseShowApp),
+    render: (h) =>
+      h(ReleaseShowApp, {
+        props: {
+          deployments: convertObjectPropsToCamelCase(JSON.parse(deployments), { deep: true }),
+        },
+      }),
   });
 };

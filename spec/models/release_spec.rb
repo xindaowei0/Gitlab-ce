@@ -3,7 +3,7 @@
 require 'spec_helper'
 
 RSpec.describe Release, feature_category: :release_orchestration do
-  let_it_be(:user)    { create(:user) }
+  let_it_be(:user) { create(:user) }
   let_it_be(:project) { create(:project, :public, :repository) }
 
   let(:release) { create(:release, project: project, author: user) }
@@ -398,6 +398,33 @@ RSpec.describe Release, feature_category: :release_orchestration do
         expect(version).not_to receive(:sync_with_release!)
 
         release.update!(released_at: '2023-01-01T00:00:00Z')
+      end
+    end
+  end
+
+  describe '#related_deployments' do
+    let(:environment) { create(:environment, project: project) }
+    let(:deployment) { create(:deployment, environment: environment, ref: release.tag) }
+
+    it 'returns deployments for the release tag in the available environments' do
+      expect(release.related_deployments).to contain_exactly(deployment)
+    end
+
+    context 'when environment is not available' do
+      before do
+        environment.stop
+      end
+
+      it 'does not return deployments' do
+        expect(release.related_deployments).to be_empty
+      end
+    end
+
+    context 'when deployment ref does not match the release tag' do
+      let(:deployment) { create(:deployment, environment: environment, ref: 'other-tag') }
+
+      it 'does not return deployments' do
+        expect(release.related_deployments).to be_empty
       end
     end
   end

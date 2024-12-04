@@ -15,6 +15,7 @@ import ReleaseBlockAssets from './release_block_assets.vue';
 import ReleaseBlockFooter from './release_block_footer.vue';
 import ReleaseBlockTitle from './release_block_title.vue';
 import ReleaseBlockMilestoneInfo from './release_block_milestone_info.vue';
+import ReleaseBlockDeployments from './release_block_deployments.vue';
 
 export default {
   name: 'ReleaseBlock',
@@ -26,6 +27,7 @@ export default {
     ReleaseBlockFooter,
     ReleaseBlockTitle,
     ReleaseBlockMilestoneInfo,
+    ReleaseBlockDeployments,
   },
   directives: {
     SafeHtml,
@@ -41,6 +43,11 @@ export default {
       type: String,
       required: false,
       default: CREATED_ASC,
+    },
+    deployments: {
+      type: Array,
+      required: false,
+      default: () => [],
     },
   },
   data() {
@@ -136,7 +143,7 @@ export default {
       </gl-button>
     </template>
 
-    <div class="gl-flex gl-flex-col gl-gap-5">
+    <div class="gl-mx-5 gl-my-4 gl-flex gl-flex-col gl-gap-5">
       <div
         v-if="shouldRenderMilestoneInfo"
         class="gl-border-b-1 gl-border-default gl-border-b-solid"
@@ -152,9 +159,19 @@ export default {
         />
       </div>
 
+      <release-block-deployments
+        v-if="deployments.length"
+        :class="{
+          'gl-border-b-1 gl-border-gray-100 gl-pb-5 gl-border-b-solid':
+            shouldRenderAssets || hasEvidence || release.descriptionHtml,
+        }"
+        :deployments="deployments"
+      />
+
       <release-block-assets
         v-if="shouldRenderAssets"
         :assets="assets"
+        :expanded="!deployments.length"
         :class="{
           'gl-border-b-1 gl-border-default gl-pb-5 gl-border-b-solid':
             hasEvidence || release.descriptionHtml,
