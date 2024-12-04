@@ -15,3 +15,5 @@ export const EXPERIMENTS_TABLE_FIELDS = Object.freeze([
     label: s__('MlExperimentTracking|Logged candidates for experiment'),
   },
 ]);
+
+export const MLFLOW_USAGE_MODAL_ID = 'experiment-tracking-mlflow-experiment-usage-model';

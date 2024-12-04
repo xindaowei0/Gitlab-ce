@@ -13988,6 +13988,9 @@ msgstr ""
 msgid "ComplianceFrameworks|All selected projects will be covered by the framework’s selected requirements and the policies."
 msgstr ""
 
+msgid "ComplianceFrameworks|An error occurred while deleting the requirement."
+msgstr ""
+
 msgid "ComplianceFrameworks|Background color"
 msgstr ""
 
@@ -14133,6 +14136,9 @@ msgid "ComplianceFrameworks|Required format: %{codeStart}path/file.y[a]ml@group-
 msgstr ""
 
 msgid "ComplianceFrameworks|Requirement name"
+msgstr ""
+
+msgid "ComplianceFrameworks|Requirement removed."
 msgstr ""
 
 msgid "ComplianceFrameworks|Requirements"
@@ -34756,6 +34762,12 @@ msgstr ""
 msgid "MlExperimentTracking|Created at"
 msgstr ""
 
+msgid "MlExperimentTracking|Creating an experiment"
+msgstr ""
+
+msgid "MlExperimentTracking|Creating experiments with parameters, metrics, and artifacts, MLflow client:"
+msgstr ""
+
 msgid "MlExperimentTracking|Delete candidate"
 msgstr ""
 
@@ -34801,6 +34813,9 @@ msgstr ""
 msgid "MlExperimentTracking|Logged candidates for experiment"
 msgstr ""
 
+msgid "MlExperimentTracking|MLflow compatibility documentation"
+msgstr ""
+
 msgid "MlExperimentTracking|Machine learning experiment tracking"
 msgstr ""
 
@@ -34829,6 +34844,12 @@ msgid "MlExperimentTracking|No logged experiment metadata"
 msgstr ""
 
 msgid "MlExperimentTracking|No name"
+msgstr ""
+
+msgid "MlExperimentTracking|Setting up the environment"
+msgstr ""
+
+msgid "MlExperimentTracking|Using the MLflow client"
 msgstr ""
 
 msgid "MlExperimentTracking|Version"
