@@ -53,6 +53,7 @@ describe('diff_with_note', () => {
         .querySelector('.line_content').textContent[0];
 
       expect(richText).not.toEqual('+');
+      expect(true).toBe(false);
     });
 
     it('removes trailing "-" char', () => {
