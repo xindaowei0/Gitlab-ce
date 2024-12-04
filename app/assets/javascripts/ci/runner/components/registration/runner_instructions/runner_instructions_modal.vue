@@ -123,10 +123,6 @@ export default {
       }
     },
   },
-  updated() {
-    // Refocus on dom changes, after loading data
-    this.refocusSelectedPlatformButton();
-  },
   methods: {
     show() {
       this.$refs.modal.show();
@@ -139,17 +135,6 @@ export default {
     },
     onShown() {
       this.shown = true;
-      this.refocusSelectedPlatformButton();
-    },
-    refocusSelectedPlatformButton() {
-      // On modal opening, the first focusable element is auto-focused by bootstrap-vue
-      // This can be confusing for users, because the wrong platform button can
-      // get focused when setting a `defaultPlatformName`.
-      // This method refocuses the expected button.
-      // See more about this auto-focus: https://bootstrap-vue.org/docs/components/modal#auto-focus-on-open
-      this.$nextTick(() => {
-        this.$refs[this.selectedPlatform?.name]?.[0]?.$el.focus();
-      });
     },
     selectPlatform(platform) {
       this.selectedPlatform = platform;
@@ -222,7 +207,6 @@ export default {
           <gl-button
             v-for="platform in platforms"
             :key="platform.name"
-            :ref="platform.name"
             :selected="isPlatformSelected(platform)"
             @click="selectPlatform(platform)"
           >

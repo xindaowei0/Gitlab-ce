@@ -1,17 +1,23 @@
-import { GlAlert, GlModal, GlButton, GlSkeletonLoader } from '@gitlab/ui';
-import { GlBreakpointInstance as bp } from '@gitlab/ui/dist/utils';
+import {
+  GlAlert,
+  GlModal,
+  GlButton,
+  GlSkeletonLoader,
+  GlResizeObserverDirective,
+} from '@gitlab/ui';
+import { GlBreakpointInstance } from '@gitlab/ui/dist/utils';
 import { ErrorWrapper } from '@vue/test-utils';
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
 import createMockApollo from 'helpers/mock_apollo_helper';
-import { mountExtended, shallowMountExtended } from 'helpers/vue_test_utils_helper';
+import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import waitForPromises from 'helpers/wait_for_promises';
-import getRunnerPlatformsQuery from '~/vue_shared/components/runner_instructions/graphql/get_runner_platforms.query.graphql';
-import RunnerInstructionsModal from '~/vue_shared/components/runner_instructions/runner_instructions_modal.vue';
-import RunnerCliInstructions from '~/vue_shared/components/runner_instructions/instructions/runner_cli_instructions.vue';
-import RunnerDockerInstructions from '~/vue_shared/components/runner_instructions/instructions/runner_docker_instructions.vue';
-import RunnerKubernetesInstructions from '~/vue_shared/components/runner_instructions/instructions/runner_kubernetes_instructions.vue';
-import RunnerAwsInstructions from '~/vue_shared/components/runner_instructions/instructions/runner_aws_instructions.vue';
+import getRunnerPlatformsQuery from '~/ci/runner/components/registration/runner_instructions/graphql/get_runner_platforms.query.graphql';
+import RunnerInstructionsModal from '~/ci/runner/components/registration/runner_instructions/runner_instructions_modal.vue';
+import RunnerCliInstructions from '~/ci/runner/components/registration/runner_instructions/instructions/runner_cli_instructions.vue';
+import RunnerDockerInstructions from '~/ci/runner/components/registration/runner_instructions/instructions/runner_docker_instructions.vue';
+import RunnerKubernetesInstructions from '~/ci/runner/components/registration/runner_instructions/instructions/runner_kubernetes_instructions.vue';
+import RunnerAwsInstructions from '~/ci/runner/components/registration/runner_instructions/instructions/runner_aws_instructions.vue';
 
 import { mockRunnerPlatforms } from './mock_data';
 
@@ -19,23 +25,32 @@ const mockPlatformList = mockRunnerPlatforms.data.runnerPlatforms.nodes;
 
 Vue.use(VueApollo);
 
-let resizeCallback;
-const MockResizeObserver = {
-  bind(el, { value }) {
-    resizeCallback = value;
+jest.mock('@gitlab/ui/dist/utils', () => ({
+  ...jest.requireActual('@gitlab/ui/dist/utils'),
+  GlBreakpointInstance: {
+    getBreakpointSize: jest.fn(),
   },
-  mockResize(size) {
-    bp.getBreakpointSize.mockReturnValue(size);
-    resizeCallback();
-  },
-  unbind() {
-    resizeCallback = null;
-  },
-};
+}));
 
-Vue.directive('gl-resize-observer', MockResizeObserver);
+jest.mock('@gitlab/ui', () => {
+  let resize;
+  const MockGlResizeObserverDirective = {
+    bind(el, { value }) {
+      resize = value;
+    },
+    mockTriggerResize() {
+      resize();
+    },
+    unbind() {
+      resize = null;
+    },
+  };
 
-jest.mock('@gitlab/ui/dist/utils');
+  return {
+    ...jest.requireActual('@gitlab/ui'),
+    GlResizeObserverDirective: MockGlResizeObserverDirective,
+  };
+});
 
 describe('RunnerInstructionsModal component', () => {
   let wrapper;
@@ -44,10 +59,10 @@ describe('RunnerInstructionsModal component', () => {
 
   const findSkeletonLoader = () => wrapper.findComponent(GlSkeletonLoader);
   const findAlert = (variant = 'danger') => {
-    const { wrappers } = wrapper
-      .findAllComponents(GlAlert)
-      .filter((w) => w.props('variant') === variant);
-    return wrappers[0] || new ErrorWrapper();
+    return (
+      wrapper.findAllComponents(GlAlert).wrappers.find((w) => w.props('variant') === variant) ||
+      new ErrorWrapper()
+    );
   };
   const findModal = () => wrapper.findComponent(GlModal);
   const findPlatformButtonGroup = () => wrapper.findByTestId('platform-buttons');
@@ -109,27 +124,26 @@ describe('RunnerInstructionsModal component', () => {
     });
 
     describe('when the modal resizes', () => {
+      const mockTriggerResize = (size) => {
+        GlBreakpointInstance.getBreakpointSize.mockReturnValueOnce(size);
+        GlResizeObserverDirective.mockTriggerResize();
+      };
+
       it('to an xs viewport', async () => {
-        MockResizeObserver.mockResize('xs');
+        mockTriggerResize('xs');
+
         await nextTick();
 
         expect(findPlatformButtonGroup().attributes('vertical')).toEqual('true');
       });
 
       it('to a non-xs viewport', async () => {
-        MockResizeObserver.mockResize('sm');
+        mockTriggerResize('sm');
+
         await nextTick();
 
         expect(findPlatformButtonGroup().props('vertical')).toBeUndefined();
       });
-    });
-
-    it('should focus platform button', async () => {
-      createComponent({ shown: true, mountFn: mountExtended, attachTo: document.body });
-      wrapper.vm.show();
-      await waitForPromises();
-
-      expect(document.activeElement.textContent.trim()).toBe(mockPlatformList[0].humanReadableName);
     });
   });
 
