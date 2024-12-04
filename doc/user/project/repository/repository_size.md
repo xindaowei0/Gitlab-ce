@@ -103,6 +103,16 @@ GitLab sends an email notification with the recalculated repository size after t
 
 Use this method to permanently delete files containing sensitive or confidential information from your repository.
 
+WARNING:
+When removing files from your repository using this method, be aware of the following impacts:
+
+- Open merge requests might fail to merge and require manual rebasing.
+- Existing local clones will be incompatible with the updated repository and must be re-cloned.
+- Any pipelines referencing old commit SHAs might break and require reconfiguration.
+- Historical tags and branches based on the old commit history may no longer work correctly.
+- Commit signatures are dropped during the rewrite process.
+- **This operation cannot be undone.** Once the history is rewritten and housekeeping is run, the changes are permanent.
+
 NOTE:
 To replace strings with `***REMOVED***`, see [Redact information](../../../topics/git/undo.md#redact-information).
 
