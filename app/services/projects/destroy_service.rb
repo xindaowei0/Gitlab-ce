@@ -42,7 +42,13 @@ module Projects
       attempt_destroy(project)
 
       execute_hooks(project)
-      log_info("Project \"#{project.full_path}\" was deleted")
+
+      Gitlab::AppLogger.info(
+        class: 'Projects::DestroyService',
+        message: "Project \"#{project.full_path}\" was deleted",
+        project_id: project.id,
+        full_path: project.full_path
+      )
 
       publish_project_deleted_event_for(project)
 
