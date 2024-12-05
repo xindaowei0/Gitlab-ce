@@ -70,6 +70,36 @@ export default Node.create({
         () =>
         ({ commands }) =>
           commands.insertContent('<p>/</p>'),
+      unlinkReferencesInSelection:
+        () =>
+        ({ commands }) => {
+          const { serializer } = this.options;
+          const { state } = this.editor;
+          const { from, to } = state.selection;
+
+          let removedLength = 0;
+          let addedLength = 0;
+
+          let success = false;
+
+          state.doc.nodesBetween(from, to, (node, pos) => {
+            if (node.type.name.includes('reference')) {
+              const start = pos - removedLength + addedLength;
+              const end = start + node.nodeSize;
+              const slice = state.doc.slice(pos, pos + node.nodeSize);
+              const text = serializer.serialize({ doc: slice.content });
+
+              success =
+                commands.deleteRange({ from: start, to: end }) &&
+                commands.insertContentAt(start, text);
+
+              removedLength += node.nodeSize;
+              addedLength += text.length;
+            }
+          });
+
+          return success;
+        },
     };
   },
 

@@ -32,4 +32,18 @@ export default Code.extend({
       },
     };
   },
+
+  addCommands() {
+    return {
+      ...this.parent?.(),
+      setCode:
+        () =>
+        ({ commands }) =>
+          commands.setMark(this.name) && commands.unlinkReferencesInSelection(),
+      toggleCode:
+        () =>
+        ({ commands }) =>
+          commands.toggleMark(this.name) && commands.unlinkReferencesInSelection(),
+    };
+  },
 });
