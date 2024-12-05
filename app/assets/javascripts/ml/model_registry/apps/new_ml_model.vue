@@ -8,12 +8,17 @@ export default {
   },
   provide() {
     return {
+      indexModelsPath: this.indexModelsPath,
       projectPath: this.projectPath,
       maxAllowedFileSize: this.maxAllowedFileSize,
       markdownPreviewPath: this.markdownPreviewPath,
     };
   },
   props: {
+    indexModelsPath: {
+      type: String,
+      required: true,
+    },
     projectPath: {
       type: String,
       required: true,
