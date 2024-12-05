@@ -128,8 +128,7 @@ See the warning in [create a project access token](#create-a-project-access-toke
 
 To limit potential abuse, you can restrict users from creating tokens for a group hierarchy. This setting is only configurable for a top-level group and applies to every downstream project and subgroup. Any existing project access tokens remain valid until their expiration date or until manually revoked.
 
-1. On the left sidebar, select **Search or go to** and find your group.
-   This group must be at the top level.
+1. On the left sidebar, select **Search or go to** and find your top-level group.
 1. Select **Settings > General**.
 1. Expand **Permissions and group features**.
 1. In **Permissions**, clear the **Users can create project access tokens and group access tokens in this group** checkbox.
@@ -171,7 +170,9 @@ automatically applied:
 ### Project access token expiry emails
 
 > - Sixty and thirty day expiry notification emails [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/464040) in GitLab 17.6 [with a flag](../../../administration/feature_flags.md) named `expiring_pats_30d_60d_notifications`. Disabled by default.
-> - Sixty and thirty day notification emails [generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/173792) in GitLab 17.7. Feature flag `expiring_pats_30d_60d_notifications` removed.
+
+FLAG:
+The availability of the sixty and thirty day expiry notification emails is controlled by a feature flag. For more information, see the history.
 
 GitLab runs a check every day at 1:00 AM UTC to identify project access tokens that are expiring in the near future. Direct members of the project with at least the Maintainer role are notified by email when these tokens expire in a certain number of days. The number of days differs depending on the version of GitLab:
 

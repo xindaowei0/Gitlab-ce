@@ -151,7 +151,7 @@ export default {
     </gl-badge>
     <div
       v-else-if="isApplying"
-      class="gl-flex gl-items-center gl-text-subtle"
+      class="text-secondary gl-flex gl-items-center"
       data-testid="applying-badge"
     >
       <gl-loading-icon size="sm" class="gl-mr-3 gl-items-center gl-justify-center" />
