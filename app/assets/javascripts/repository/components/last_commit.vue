@@ -1,5 +1,5 @@
 <script>
-import { GlTooltipDirective, GlButton, GlButtonGroup, GlLoadingIcon } from '@gitlab/ui';
+import { GlTooltipDirective, GlButton, GlLoadingIcon } from '@gitlab/ui';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import pathLastCommitQuery from 'shared_queries/repository/path_last_commit.query.graphql';
 import { sprintf, s__ } from '~/locale';
@@ -21,7 +21,6 @@ export default {
     ClipboardButton,
     SignatureBadge,
     CiIcon,
-    GlButtonGroup,
     GlButton,
     GlLoadingIcon,
   },
@@ -118,30 +117,34 @@ export default {
 
   <div v-else-if="commit">
     <commit-info :commit="commit" class="gl-hidden sm:gl-flex">
-      <div class="commit-actions gl-flex gl-items-start">
-        <signature-badge v-if="commit.signature" :signature="commit.signature" class="gl-h-7" />
-        <div v-if="commit.pipeline" class="gl-ml-5 gl-flex gl-h-7 gl-items-center">
+      <div class="commit-actions gl-flex gl-items-center">
+        <signature-badge
+          v-if="commit.signature"
+          :signature="commit.signature"
+          class="gl-mr-3 gl-h-7"
+        />
+        <div v-if="commit.pipeline" class="gl-mr-3 gl-flex gl-h-7 gl-items-center">
           <ci-icon
             :status="commit.pipeline.detailedStatus"
             :aria-label="statusTitle"
             class="js-commit-pipeline"
           />
         </div>
-        <gl-button-group class="js-commit-sha-group gl-ml-4 gl-flex gl-items-center">
-          <gl-button label class="gl-font-monospace" data-testid="last-commit-id-label">{{
-            showCommitId
-          }}</gl-button>
-          <clipboard-button
-            :text="commit.sha"
-            :title="__('Copy commit SHA')"
-            class="input-group-text"
-          />
-        </gl-button-group>
-        <gl-button
+        <div class="gl-font-monospace" data-testid="last-commit-id-label">{{ showCommitId }}</div>
+        <clipboard-button
+          :text="commit.sha"
+          :title="__('Copy commit SHA')"
+          size="small"
+          class="gl-ml-1"
           category="tertiary"
+        />
+        <span class="gl-ml-2 gl-mr-3">&middot;</span>
+        <gl-button
+          variant="link"
+          size="small"
           data-testid="last-commit-history"
           :href="historyUrl"
-          class="gl-ml-4"
+          class="gl-ml-1"
         >
           {{ __('History') }}
         </gl-button>

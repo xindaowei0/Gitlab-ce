@@ -69,7 +69,7 @@ export default {
 </script>
 
 <template>
-  <div class="well-segment commit gl-flex gl-min-h-8 gl-w-full gl-p-2">
+  <div class="commit gl-flex gl-min-h-8 gl-w-full gl-px-4 gl-py-3">
     <user-avatar-link
       v-if="commit.author"
       :link-href="commit.author.webPath"
@@ -84,12 +84,9 @@ export default {
       :img-src="commit.authorGravatar || $options.defaultAvatarUrl"
       :size="32"
     />
-    <div class="commit-detail flex-list gl-flex gl-min-w-0 gl-grow">
-      <div
-        class="commit-content gl-inline-flex gl-w-full gl-flex-wrap gl-items-baseline"
-        data-testid="commit-content"
-      >
-        <div class="gl-inline-flex gl-basis-full gl-items-center gl-gap-x-3">
+    <div class="commit-detail flex-list gl-flex">
+      <div class="commit-content gl-flex gl-flex-col" data-testid="commit-content">
+        <div class="gl-flex gl-items-center gl-gap-x-3">
           <gl-link
             v-safe-html:[$options.safeHtmlConfig]="commit.titleHtml"
             :href="commit.webPath"
@@ -107,9 +104,10 @@ export default {
             icon="ellipsis_h"
             @click="toggleShowDescription"
           />
+          <slot></slot>
         </div>
         <div
-          class="committer gl-basis-full gl-truncate gl-text-sm"
+          class="committer gl-truncate gl-text-sm"
           :class="{ 'gl-inline-flex': truncateAuthorName }"
           data-testid="committer"
         >
@@ -134,8 +132,6 @@ export default {
           class="commit-row-description gl-mb-3 gl-whitespace-pre-wrap"
         ></pre>
       </div>
-      <div class="gl-grow"></div>
-      <slot></slot>
     </div>
     <div
       v-if="prevBlameLink"

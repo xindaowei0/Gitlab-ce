@@ -42,7 +42,7 @@
   - if project.forked?
     #js-fork-info{ data: vue_fork_divergence_data(project, ref) }
 
-  .info-well.project-last-commit.gl-flex-col.gl-mt-5
+  .gl-border.project-last-commit.gl-flex-col.gl-my-5.gl-rounded-base
     #js-last-commit.gl-m-auto{ data: {ref_type: @ref_type.to_s, history_link: project_commits_path(@project, @ref)} }
       = gl_loading_icon(size: 'md')
     - if project.licensed_feature_available?(:code_owners)
