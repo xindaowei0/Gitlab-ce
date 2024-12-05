@@ -41,6 +41,9 @@ export default {
     },
   },
   computed: {
+    isHiddenBySaml() {
+      return !this.todo.targetEntity;
+    },
     noteText() {
       if (!this.todo.note) {
         return null;
@@ -60,10 +63,13 @@ export default {
       return this.todo.author.id === this.currentUserId;
     },
     authorOnNote() {
+      if (this.isHiddenBySaml) {
+        return s__('Todos|Someone');
+      }
       return this.userIsAuthor ? s__('Todos|You') : this.todo.author.name;
     },
     actionSubject() {
-      return this.userIsAuthor ? s__('Todos|yourself') : s__('Todos|you');
+      return this.userIsAuthor && !this.isHiddenBySaml ? s__('Todos|yourself') : s__('Todos|you');
     },
     actionName() {
       if (this.todo.note) {

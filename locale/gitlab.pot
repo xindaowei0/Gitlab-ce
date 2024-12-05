@@ -57682,6 +57682,9 @@ msgstr ""
 msgid "Todos|Henceforth, you shall be known as \"To-Do Destroyer\""
 msgstr ""
 
+msgid "Todos|Hidden"
+msgstr ""
+
 msgid "Todos|Isn't an empty To-Do List beautiful?"
 msgstr ""
 
@@ -57695,6 +57698,9 @@ msgid "Todos|Label priority"
 msgstr ""
 
 msgid "Todos|Leave feedback"
+msgstr ""
+
+msgid "Todos|Log in with SAML to see this to-do item."
 msgstr ""
 
 msgid "Todos|Mark all as done"
@@ -57780,6 +57786,9 @@ msgid "Todos|SSH key expired"
 msgstr ""
 
 msgid "Todos|SSH key expiring soon"
+msgstr ""
+
+msgid "Todos|Someone"
 msgstr ""
 
 msgid "Todos|Something went wrong. Please try again."

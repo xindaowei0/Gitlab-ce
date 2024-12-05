@@ -1,5 +1,5 @@
 <script>
-import { GlIcon } from '@gitlab/ui';
+import { GlIcon, GlBadge } from '@gitlab/ui';
 import StatusBadge from '~/issuable/components/status_badge.vue';
 import { s__ } from '~/locale';
 import { STATUS_OPEN, TYPE_ALERT, TYPE_ISSUE, TYPE_MERGE_REQUEST } from '~/issues/constants';
@@ -18,6 +18,7 @@ export default {
   components: {
     StatusBadge,
     GlIcon,
+    GlBadge,
   },
   props: {
     todo: {
@@ -31,6 +32,9 @@ export default {
     };
   },
   computed: {
+    isHiddenBySaml() {
+      return !this.todo.targetEntity;
+    },
     isIssue() {
       return this.todo.targetType === TODO_TARGET_TYPE_ISSUE;
     },
@@ -77,11 +81,17 @@ export default {
       throw new Error(`Unknown target type: ${this.todo.targetType}`);
     },
     showStatusBadge() {
+      if (this.isHiddenBySaml) {
+        return false;
+      }
       return (
         (this.isMergeRequest || this.isIssue || this.isAlert) && this.issuableState !== STATUS_OPEN
       );
     },
     targetTitle() {
+      if (this.isHiddenBySaml) {
+        return this.$options.i18n.hiddenTodoTitle;
+      }
       if (this.isDesign || this.isMemberAccessRequestAction) {
         return '';
       }
@@ -89,6 +99,9 @@ export default {
       return this.todo.targetEntity?.name ?? '';
     },
     targetReference() {
+      if (this.isHiddenBySaml) {
+        return '';
+      }
       return this.todo.targetEntity?.reference ?? '';
     },
     parentPath() {
@@ -102,7 +115,24 @@ export default {
 
       return '';
     },
+    showSeparator() {
+      if (this.isHiddenBySaml) {
+        return false;
+      }
+      if (this.targetTitle) {
+        if (this.parentPath) {
+          return true;
+        }
+        if (this.targetReference) {
+          return true;
+        }
+      }
+      return false;
+    },
     icon() {
+      if (this.isHiddenBySaml) {
+        return null;
+      }
       switch (this.todo.targetType) {
         case TODO_TARGET_TYPE_ISSUE:
           return 'issues';
@@ -125,6 +155,8 @@ export default {
   },
   i18n: {
     removed: s__('Todos|(removed)'),
+    hiddenTodoTitle: s__('Todos|Log in with SAML to see this to-do item.'),
+    hiddenTodoBadgeText: s__('Todos|Hidden'),
   },
 };
 </script>
@@ -134,13 +166,22 @@ export default {
     class="gl-flex gl-items-center gl-gap-2 gl-overflow-hidden gl-whitespace-nowrap gl-px-2 gl-pb-3 gl-pt-2 gl-text-sm gl-text-subtle sm:gl-mr-0 sm:gl-pr-4 md:gl-mb-1"
   >
     <status-badge v-if="showStatusBadge" :issuable-type="issuableType" :state="issuableState" />
+    <gl-badge
+      v-if="isHiddenBySaml"
+      variant="warning"
+      icon="eye-slash"
+      :aria-label="$options.i18n.hiddenTodoBadgeText"
+      class="gl-shrink-0"
+    >
+      {{ $options.i18n.hiddenTodoBadgeText }}
+    </gl-badge>
     <gl-icon v-if="icon" :name="icon" />
     <div class="gl-overflow-hidden gl-text-ellipsis">
       <span v-if="targetTitle" class="todo-target-title">{{ targetTitle }}</span>
-      <span v-if="!isDesign && !isMemberAccessRequestAction">&middot;</span>
+      <span v-if="showSeparator">&middot;</span>
       <span>{{ parentPath }}</span>
       <span v-if="targetReference">{{ targetReference }}</span>
-      <span v-else>{{ $options.i18n.removed }}</span>
+      <span v-else-if="!isHiddenBySaml">{{ $options.i18n.removed }}</span>
     </div>
   </div>
 </template>
