@@ -12574,6 +12574,29 @@ CREATE TABLE gitlab_subscriptions (
     CONSTRAINT check_77fea3f0e7 CHECK ((namespace_id IS NOT NULL))
 );
 
+CREATE TABLE gitlab_subscriptions_add_on_purchase_histories (
+    id bigint NOT NULL,
+    namespace_id bigint NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    trial boolean DEFAULT false NOT NULL,
+    started_at timestamp with time zone NOT NULL,
+    expires_on timestamp with time zone NOT NULL,
+    quantity integer NOT NULL,
+    subscription_add_on_id bigint NOT NULL,
+    purchase_id text NOT NULL,
+    CONSTRAINT check_2737a33982 CHECK ((char_length(purchase_id) <= 255))
+);
+
+CREATE SEQUENCE gitlab_subscriptions_add_on_purchase_histories_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+ALTER SEQUENCE gitlab_subscriptions_add_on_purchase_histories_id_seq OWNED BY gitlab_subscriptions_add_on_purchase_histories.id;
+
 CREATE SEQUENCE gitlab_subscriptions_id_seq
     START WITH 1
     INCREMENT BY 1
@@ -23588,6 +23611,8 @@ ALTER TABLE ONLY gitlab_subscription_histories ALTER COLUMN id SET DEFAULT nextv
 
 ALTER TABLE ONLY gitlab_subscriptions ALTER COLUMN id SET DEFAULT nextval('gitlab_subscriptions_id_seq'::regclass);
 
+ALTER TABLE ONLY gitlab_subscriptions_add_on_purchase_histories ALTER COLUMN id SET DEFAULT nextval('gitlab_subscriptions_add_on_purchase_histories_id_seq'::regclass);
+
 ALTER TABLE ONLY gpg_key_subkeys ALTER COLUMN id SET DEFAULT nextval('gpg_key_subkeys_id_seq'::regclass);
 
 ALTER TABLE ONLY gpg_keys ALTER COLUMN id SET DEFAULT nextval('gpg_keys_id_seq'::regclass);
@@ -25844,6 +25869,9 @@ ALTER TABLE ONLY ghost_user_migrations
 
 ALTER TABLE ONLY gitlab_subscription_histories
     ADD CONSTRAINT gitlab_subscription_histories_pkey PRIMARY KEY (id);
+
+ALTER TABLE ONLY gitlab_subscriptions_add_on_purchase_histories
+    ADD CONSTRAINT gitlab_subscriptions_add_on_purchase_histories_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY gitlab_subscriptions
     ADD CONSTRAINT gitlab_subscriptions_pkey PRIMARY KEY (id);
@@ -29099,6 +29127,8 @@ CREATE UNIQUE INDEX "index_achievements_on_namespace_id_LOWER_name" ON achieveme
 CREATE UNIQUE INDEX index_activity_pub_releases_sub_on_project_id_inbox_url ON activity_pub_releases_subscriptions USING btree (project_id, lower(subscriber_inbox_url));
 
 CREATE UNIQUE INDEX index_activity_pub_releases_sub_on_project_id_sub_url ON activity_pub_releases_subscriptions USING btree (project_id, lower(subscriber_url));
+
+CREATE INDEX index_add_on_purchase_histories_on_namespace_id ON gitlab_subscriptions_add_on_purchase_histories USING btree (namespace_id);
 
 CREATE UNIQUE INDEX index_add_on_purchases_on_add_on_id_and_namespace_id_not_null ON subscription_add_on_purchases USING btree (subscription_add_on_id, namespace_id) WHERE (namespace_id IS NOT NULL);
 
@@ -38664,6 +38694,9 @@ ALTER TABLE ONLY project_error_tracking_settings
 
 ALTER TABLE ONLY list_user_preferences
     ADD CONSTRAINT fk_rails_916d72cafd FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY gitlab_subscriptions_add_on_purchase_histories
+    ADD CONSTRAINT fk_rails_9211685a4c FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY merge_request_cleanup_schedules
     ADD CONSTRAINT fk_rails_92dd0e705c FOREIGN KEY (merge_request_id) REFERENCES merge_requests(id) ON DELETE CASCADE;
