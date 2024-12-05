@@ -357,6 +357,22 @@ RSpec.describe Gitlab::ApplicationRateLimiter, :clean_gitlab_redis_rate_limiting
       end
     end
 
+    context 'with peek=true' do
+      let(:scope) { [user, project] }
+      let(:start_time) { Time.current.beginning_of_hour }
+      let(:kwargs) { { scope: scope, resource_key: resource_key, threshold: threshold, interval: interval } }
+
+      it 'peeks at current resource usage without changing its value' do
+        expect(subject.resource_usage_throttled?(:test_action, peek: true, **kwargs)).to eq(false)
+        expect(subject.resource_usage_throttled?(:test_action, peek: false, **kwargs)).to eq(false)
+        2.times do
+          expect(subject.resource_usage_throttled?(:test_action, peek: true, **kwargs)).to eq(false)
+        end
+        expect(subject.resource_usage_throttled?(:test_action, peek: false, **kwargs)).to eq(true)
+        expect(subject.resource_usage_throttled?(:test_action, peek: true, **kwargs)).to eq(true)
+      end
+    end
+
     context 'when tracking resource usage throttles' do
       let(:histogram_double) { instance_double(Prometheus::Client::Histogram) }
 
