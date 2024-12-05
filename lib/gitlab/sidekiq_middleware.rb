@@ -42,10 +42,10 @@ module Gitlab
         chain.add ::Gitlab::SidekiqMiddleware::WorkerContext::Server
         chain.add ::Gitlab::SidekiqMiddleware::PauseControl::Server
         chain.add ::ClickHouse::MigrationSupport::SidekiqMiddleware
-        chain.add ::Gitlab::SidekiqMiddleware::ConcurrencyLimit::Server
         # DuplicateJobs::Server should be placed at the bottom, but before the SidekiqServerMiddleware,
         # so we can compare the latest WAL location against replica
         chain.add ::Gitlab::SidekiqMiddleware::DuplicateJobs::Server
+        chain.add ::Gitlab::SidekiqMiddleware::ConcurrencyLimit::Server
         chain.add ::Gitlab::Database::LoadBalancing::SidekiqServerMiddleware
         chain.add ::Gitlab::SidekiqMiddleware::ResourceUsageLimit::Server
         chain.add ::Gitlab::SidekiqMiddleware::SkipJobs if skip_jobs
