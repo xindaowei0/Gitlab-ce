@@ -135,7 +135,7 @@ export default {
     </draggable>
     <li
       v-else
-      class="super-sidebar-mix-blend-mode gl-py-3 gl-text-sm gl-text-subtle"
+      class="super-sidebar-mix-blend-mode gl-py-3 gl-text-sm gl-text-secondary"
       style="margin-left: 2.5rem"
     >
       {{ $options.i18n.emptyHint }}

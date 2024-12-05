@@ -8,8 +8,7 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
   let(:auth_failure) { { actor: nil, project: nil, type: nil, authentication_abilities: nil } }
   let(:gl_auth) { described_class }
 
-  let(:request) { instance_double(ActionDispatch::Request, ip: 'ip', path: path) }
-  let(:path) { '/some_path/example' }
+  let(:request) { instance_double(ActionDispatch::Request, ip: 'ip') }
 
   describe 'constants' do
     it 'API_SCOPES contains all scopes for API access' do
@@ -295,7 +294,7 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
         end
 
         context 'when failure goes over threshold' do
-          let(:request) { instance_double(ActionDispatch::Request, fullpath: '/some/project.git/info/refs', request_method: 'GET', ip: 'ip', path: '/some_path/example') }
+          let(:request) { instance_double(ActionDispatch::Request, fullpath: '/some/project.git/info/refs', request_method: 'GET', ip: 'ip') }
 
           before do
             expect_next_instance_of(Gitlab::Auth::IpRateLimiter) do |rate_limiter|
@@ -409,19 +408,6 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
     end
 
     context 'while using LFS authenticate' do
-      let(:path) { '/namespace/project.git/info/lfs/objects/batch' }
-
-      context 'while using LFS token on non-LFS path' do
-        let(:path) { '/namespace/project.git/other/path' }
-
-        it 'does not authenticate with LFS token on non-LFS path' do
-          user = create(:user)
-          token = Gitlab::LfsToken.new(user, project).token
-
-          expect(gl_auth.find_for_git_client(user.username, token, project: nil, request: request)).to have_attributes(auth_failure)
-        end
-      end
-
       it 'recognizes user lfs tokens' do
         user = create(:user)
         token = Gitlab::LfsToken.new(user, project).token
@@ -1053,9 +1039,7 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
   end
 
   describe '#build_access_token_check' do
-    subject(:result) do
-      gl_auth.find_for_git_client('gitlab-ci-token', build.token, project: build.project, request: request)
-    end
+    subject { gl_auth.find_for_git_client('gitlab-ci-token', build.token, project: build.project, request: request) }
 
     let_it_be(:user) { create(:user) }
 
@@ -1063,35 +1047,16 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
       let!(:build) { create(:ci_build, :running, user: user) }
 
       it 'executes query using primary database' do
-        expect(::Ci::JobToken::Jwt).to receive(:decode).with(build.token).and_wrap_original do |m, *args|
+        expect(Ci::Build).to receive(:find_by_token).with(build.token).and_wrap_original do |m, *args|
           expect(::Gitlab::Database::LoadBalancing::SessionMap.current(Ci::Build.load_balancer).use_primary?)
-            .to be(true)
+            .to eq(true)
           m.call(*args)
         end
 
-        expect(result).to be_a(Gitlab::Auth::Result)
-        expect(result.actor).to eq(user)
-        expect(result.project).to eq(build.project)
-        expect(result.type).to eq(:build)
-      end
-
-      context 'with a database token' do
-        before do
-          stub_feature_flags(ci_job_token_jwt: false)
-        end
-
-        it 'executes query using primary database' do
-          expect(Ci::Build).to receive(:find_by_token).with(build.token).and_wrap_original do |m, *args|
-            expect(::Gitlab::Database::LoadBalancing::SessionMap.current(Ci::Build.load_balancer).use_primary?)
-              .to be(true)
-            m.call(*args)
-          end
-
-          expect(result).to be_a(Gitlab::Auth::Result)
-          expect(result.actor).to eq(user)
-          expect(result.project).to eq(build.project)
-          expect(result.type).to eq(:build)
-        end
+        expect(subject).to be_a(Gitlab::Auth::Result)
+        expect(subject.actor).to eq(user)
+        expect(subject.project).to eq(build.project)
+        expect(subject.type).to eq(:build)
       end
     end
   end

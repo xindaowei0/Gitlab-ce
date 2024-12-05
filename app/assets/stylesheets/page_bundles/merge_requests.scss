@@ -126,9 +126,15 @@
     overflow: visible;
   }
 
-  .diff-file-is-active {
-    outline: 1px solid var(--gl-focus-ring-outer-color);
-    outline-offset: 2px;
+
+  div:has(> .diff-file-is-active) {
+    box-shadow: 0 0 0 1px var(--gl-focus-ring-outer-color);
+    border-radius: #{$border-radius + $gl-spacing-scale-1};
+    padding: $gl-spacing-scale-1;
+
+    .diff-file-is-active {
+      margin-bottom: 0;
+    }
   }
 }
 
@@ -781,7 +787,7 @@
 
 .submit-review-dropdown-form {
   width: calc(100vw - 20px);
-  max-width: 756px;
+  max-width: 680px;
 }
 
 .submit-review-dropdown-animated {
@@ -830,7 +836,7 @@
 }
 
 .merge-request-sticky-header {
-  z-index: calc($top-bar-z-index - 1);
+  z-index: $top-bar-z-index;
   height: $mr-sticky-header-height;
 }
 

@@ -18,18 +18,18 @@ in the `Gitlab::Access` module as `access_level`.
 - No access (`0`)
 - Minimal access (`5`)
 - Guest (`10`)
-- Planner (`15`)
 - Reporter (`20`)
 - Developer (`30`)
 - Maintainer (`40`)
 - Owner (`50`)
 - Admin (`60`)
 
-## Known issues
+## Limitations
 
-- The `group_saml_identity` attribute is only visible to group owners for [SSO-enabled groups](../user/group/saml_sso/index.md).
-- The `email` attribute is only visible to group owners for [enterprise users](../user/enterprise_user/index.md)
-  of the group when an API request is sent to the group itself, or that group's subgroups or projects.
+The `group_saml_identity` attribute is only visible to group owners for [SSO-enabled groups](../user/group/saml_sso/index.md).
+
+The `email` attribute is only visible to group owners for [enterprise users](../user/enterprise_user/index.md)
+of the group when an API request is sent to the group itself, or that group's subgroups or projects.
 
 ## List all members of a group or project
 

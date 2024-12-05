@@ -42,17 +42,14 @@ model configuration.
    [Rake task](../../raketasks/index.md):
 
    ```shell
-   gitlab-rake "gitlab:duo:verify_self_hosted_setup[<username>]"
+   gitlab-rake gitlab:duo:verify_self_hosted_setup
    ```
-
-   Optional: Include a `<username>` that has an assigned seat.
-   If you do not include a username parameter, the Rake task uses the root user.
 
 1. Debug the AI gateway setup. For your AI gateway container, run:
 
    ```shell
    docker exec -it <ai-gateway-container> sh
-   poetry run troubleshoot --model-name "mistral" --model-endpoint
+   poetry run python scripts/troubleshoot_selfhosted_installation.py --model-name "codegemma_7b" --model-endpoint
    "http://localhost:4000"
    ```
 

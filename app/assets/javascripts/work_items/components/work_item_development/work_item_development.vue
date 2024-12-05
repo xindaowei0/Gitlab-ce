@@ -88,9 +88,6 @@ export default {
     featureFlags() {
       return this.workItemDevelopment?.featureFlags?.nodes || [];
     },
-    relatedBranches() {
-      return this.workItemDevelopment?.relatedBranches?.nodes || [];
-    },
     shouldShowEmptyState() {
       return this.isRelatedDevelopmentListEmpty ? this.workItemsAlphaEnabled : true;
     },
@@ -98,12 +95,7 @@ export default {
       return this.workItemDevelopment && this.shouldShowEmptyState;
     },
     isRelatedDevelopmentListEmpty() {
-      return (
-        !this.error &&
-        this.linkedMergeRequests.length === 0 &&
-        this.featureFlags.length === 0 &&
-        this.relatedBranches.length === 0
-      );
+      return !this.error && this.linkedMergeRequests.length === 0 && this.featureFlags.length === 0;
     },
     showAutoCloseInformation() {
       return (
@@ -187,7 +179,7 @@ export default {
       :work-item-dev-widget="workItemDevelopment"
     />
     <template v-else>
-      <span v-if="!canUpdate" class="gl-text-subtle">{{ __('None') }}</span>
+      <span v-if="!canUpdate" class="gl-text-secondary">{{ __('None') }}</span>
       <template v-else>
         <gl-button category="secondary" size="small" data-testid="create-mr-button">{{
           $options.i18n.createMergeRequest

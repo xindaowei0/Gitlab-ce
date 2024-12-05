@@ -119,7 +119,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     it { is_expected.to have_one(:service_desk_custom_email_verification).class_name('ServiceDesk::CustomEmailVerification') }
     it { is_expected.to have_one(:container_registry_data_repair_detail).class_name('ContainerRegistry::DataRepairDetail') }
     it { is_expected.to have_many(:container_registry_protection_rules).class_name('ContainerRegistry::Protection::Rule') }
-    it { is_expected.to have_many(:container_registry_protection_tag_rules).class_name('ContainerRegistry::Protection::TagRule') }
     it { is_expected.to have_many(:commit_statuses) }
     it { is_expected.to have_many(:ci_pipelines) }
     it { is_expected.to have_many(:ci_refs) }
@@ -543,35 +542,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
       it_behaves_like 'polymorphic membership relationship'
       it_behaves_like 'member_namespace membership relationship'
-    end
-
-    shared_examples 'share with group lock' do
-      let_it_be(:group) { create(:group) }
-      let_it_be_with_reload(:project) { create(:project, group: group) }
-
-      context 'without share with group lock' do
-        it { is_expected.to be_truthy }
-      end
-
-      context 'with share with group lock' do
-        before do
-          group.update!(share_with_group_lock: true)
-        end
-
-        it { is_expected.to be_falsey }
-      end
-    end
-
-    describe '#allowed_to_share_with_group?' do
-      subject { project.allowed_to_share_with_group? }
-
-      it_behaves_like 'share with group lock'
-    end
-
-    describe '#share_with_group_enabled?' do
-      subject { project.share_with_group_enabled? }
-
-      it_behaves_like 'share with group lock'
     end
 
     describe '#namespace_members_and_requesters setters' do
@@ -1245,7 +1215,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
   describe 'delegation' do
     let_it_be(:project) { create(:project) }
 
-    [:add_guest, :add_planner, :add_reporter, :add_developer, :add_maintainer, :add_member, :add_members].each do |method|
+    [:add_guest, :add_reporter, :add_developer, :add_maintainer, :add_member, :add_members].each do |method|
       it { is_expected.to delegate_method(method).to(:team) }
     end
 
@@ -1307,8 +1277,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
           'inbound_job_token_scope_enabled' => 'ci_',
           'push_repository_for_job_token_allowed' => 'ci_',
           'job_token_scope_enabled' => 'ci_outbound_',
-          'id_token_sub_claim_components' => 'ci_',
-          'delete_pipelines_in_seconds' => 'ci_'
+          'id_token_sub_claim_components' => 'ci_'
         }
       end
 
@@ -2071,7 +2040,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
         create(:jira_integration, project: project, category: 'issue_tracker')
       end
 
-      it { is_expected.to eq(true) }
+      specify { is_expected.to eq(true) }
 
       it 'becomes false when external issue tracker integration is destroyed' do
         expect do
@@ -8223,8 +8192,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
-  # TODO: Remove with the rollout of the FF npm_extract_npm_package_model
-  # https://gitlab.com/gitlab-org/gitlab/-/issues/501469
   describe '#has_namespaced_npm_packages?' do
     let_it_be(:namespace) { create(:namespace, path: 'test') }
     let_it_be(:project) { create(:project, :public, namespace: namespace) }
@@ -9175,7 +9142,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       let_it_be(:project) { create(:project, group: group) }
 
       it 'returns group links of group' do
-        expect(group).to receive(:shared_with_group_links_of_ancestors_and_self)
+        expect(group).to receive_message_chain(:shared_with_group_links, :of_ancestors_and_self)
 
         project.group_group_links
       end
@@ -9748,15 +9715,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       let(:project) { build(:project, import_state: nil) }
 
       it { expect(project.placeholder_reference_store).to be_nil }
-    end
-  end
-
-  describe '#uploads_sharding_key' do
-    it 'returns namespace_id' do
-      namespace = build_stubbed(:namespace)
-      project = build_stubbed(:project, namespace: namespace)
-
-      expect(project.uploads_sharding_key).to eq(namespace_id: namespace.id)
     end
   end
 end

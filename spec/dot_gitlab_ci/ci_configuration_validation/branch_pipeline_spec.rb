@@ -140,19 +140,6 @@ RSpec.describe 'CI configuration validation - branch pipelines', feature_categor
 
           it_behaves_like 'default branch pipeline'
         end
-
-        context 'with stable-ee branch pipeline' do
-          let(:ci_commit_branch)  { '17-6-stable-ee' }
-          let(:expected_job_name) { 'compile-production-assets' }
-
-          # Test requires syncing CI file, which means the test project's latest commit includes CI file changes
-          # This results in `[".frontend:rules:assets-shared", rules]` always evaluates to true.
-          # If we don't want to test this specific condition
-          # Make sure you comment out `- !reference [".frontend:rules:assets-shared", rules]` everywhere
-          # before running this test scenario.
-          # Otherwise, this test case always passes.
-          it_behaves_like 'default branch pipeline'
-        end
       end
 
       context 'with gitlab.com gitlab-org gitlab-foss project' do
@@ -168,15 +155,6 @@ RSpec.describe 'CI configuration validation - branch pipelines', feature_categor
         context 'with scheduled master pipeline' do
           let(:ci_pipeline_source) { 'schedule' }
           let(:expected_job_name) { 'db:backup_and_restore single-db' }
-
-          it_behaves_like 'default branch pipeline'
-        end
-
-        # required for building an up-to-date version of GitLab
-        # see https://gitlab.com/gitlab-com/gl-infra/production/-/issues/18926
-        context 'with build-assets-image' do
-          let(:ci_commit_branch) { master_branch }
-          let(:expected_job_name) { 'build-assets-image' }
 
           it_behaves_like 'default branch pipeline'
         end
