@@ -16533,6 +16533,29 @@ The edge type for [`Requirement`](#requirement).
 | <a id="requirementedgecursor"></a>`cursor` | [`String!`](#string) | A cursor for use in pagination. |
 | <a id="requirementedgenode"></a>`node` | [`Requirement`](#requirement) | The item at the end of the edge. |
 
+#### `ResourceWorkItemTypeConnection`
+
+The connection type for [`ResourceWorkItemType`](#resourceworkitemtype).
+
+##### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="resourceworkitemtypeconnectionedges"></a>`edges` | [`[ResourceWorkItemTypeEdge]`](#resourceworkitemtypeedge) | A list of edges. |
+| <a id="resourceworkitemtypeconnectionnodes"></a>`nodes` | [`[ResourceWorkItemType]`](#resourceworkitemtype) | A list of nodes. |
+| <a id="resourceworkitemtypeconnectionpageinfo"></a>`pageInfo` | [`PageInfo!`](#pageinfo) | Information to aid in pagination. |
+
+#### `ResourceWorkItemTypeEdge`
+
+The edge type for [`ResourceWorkItemType`](#resourceworkitemtype).
+
+##### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="resourceworkitemtypeedgecursor"></a>`cursor` | [`String!`](#string) | A cursor for use in pagination. |
+| <a id="resourceworkitemtypeedgenode"></a>`node` | [`ResourceWorkItemType`](#resourceworkitemtype) | The item at the end of the edge. |
+
 #### `RunnerArchitectureConnection`
 
 The connection type for [`RunnerArchitecture`](#runnerarchitecture).
@@ -34232,6 +34255,15 @@ Counts of requirements by their state.
 | <a id="requirementstatescountarchived"></a>`archived` | [`Int`](#int) | Number of archived requirements. |
 | <a id="requirementstatescountopened"></a>`opened` | [`Int`](#int) | Number of opened requirements. |
 
+### `ResourceWorkItemType`
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="resourceworkitemtypetitle"></a>`title` | [`String`](#string) | Title of resource. |
+| <a id="resourceworkitemtypeurl"></a>`url` | [`String!`](#string) | URL of resource. |
+
 ### `RootStorageStatistics`
 
 #### Fields
@@ -37262,7 +37294,7 @@ Represents a development widget.
 | <a id="workitemwidgetdevelopmentclosingmergerequests"></a>`closingMergeRequests` | [`WorkItemClosingMergeRequestConnection`](#workitemclosingmergerequestconnection) | Merge requests that will close the work item when merged. (see [Connections](#connections)) |
 | <a id="workitemwidgetdevelopmentfeatureflags"></a>`featureFlags` | [`FeatureFlagConnection`](#featureflagconnection) | Feature flags associated with the work item. (see [Connections](#connections)) |
 | <a id="workitemwidgetdevelopmentrelatedbranches"></a>`relatedBranches` | [`WorkItemRelatedBranchConnection`](#workitemrelatedbranchconnection) | Branches that have referred to the work item, but do not have an associated merge request. (see [Connections](#connections)) |
-| <a id="workitemwidgetdevelopmentrelatedmergerequests"></a>`relatedMergeRequests` **{warning-solid}** | [`MergeRequestConnection`](#mergerequestconnection) | **Introduced** in GitLab 17.6. **Status**: Experiment. Merge requests where the work item has been mentioned. Not implemented, returns empty list. |
+| <a id="workitemwidgetdevelopmentrelatedmergerequests"></a>`relatedMergeRequests` **{warning-solid}** | [`MergeRequestConnection`](#mergerequestconnection) | **Introduced** in GitLab 17.6. **Status**: Experiment. Merge requests where the work item has been mentioned. This field can only be resolved for one work item in any single request. |
 | <a id="workitemwidgetdevelopmenttype"></a>`type` | [`WorkItemWidgetType`](#workitemwidgettype) | Widget type. |
 | <a id="workitemwidgetdevelopmentwillautoclosebymergerequest"></a>`willAutoCloseByMergeRequest` | [`Boolean!`](#boolean) | Whether the work item will automatically be closed when a closing merge request is merged. |
 
@@ -37462,6 +37494,17 @@ Represents a legacy requirement widget.
 | ---- | ---- | ----------- |
 | <a id="workitemwidgetrequirementlegacylegacyiid"></a>`legacyIid` **{warning-solid}** | [`Int`](#int) | **Deprecated** in GitLab 15.9. Use Work Item IID instead. |
 | <a id="workitemwidgetrequirementlegacytype"></a>`type` | [`WorkItemWidgetType`](#workitemwidgettype) | Widget type. |
+
+### `WorkItemWidgetResources`
+
+Represents the resources widget.
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="workitemwidgetresourcesresources"></a>`resources` | [`ResourceWorkItemTypeConnection`](#resourceworkitemtypeconnection) | Resources for the work item. (see [Connections](#connections)) |
+| <a id="workitemwidgetresourcestype"></a>`type` | [`WorkItemWidgetType`](#workitemwidgettype) | Widget type. |
 
 ### `WorkItemWidgetRolledupDates`
 
@@ -41165,6 +41208,7 @@ Type of a work item widget.
 | <a id="workitemwidgettypeparticipants"></a>`PARTICIPANTS` | Participants widget. |
 | <a id="workitemwidgettypeprogress"></a>`PROGRESS` | Progress widget. |
 | <a id="workitemwidgettyperequirement_legacy"></a>`REQUIREMENT_LEGACY` | Requirement Legacy widget. |
+| <a id="workitemwidgettyperesources"></a>`RESOURCES` | Resources widget. |
 | <a id="workitemwidgettyperolledup_dates"></a>`ROLLEDUP_DATES` | Rolledup Dates widget. |
 | <a id="workitemwidgettypestart_and_due_date"></a>`START_AND_DUE_DATE` | Start And Due Date widget. |
 | <a id="workitemwidgettypestatus"></a>`STATUS` | Status widget. |
@@ -43466,6 +43510,7 @@ Implementations:
 - [`WorkItemWidgetParticipants`](#workitemwidgetparticipants)
 - [`WorkItemWidgetProgress`](#workitemwidgetprogress)
 - [`WorkItemWidgetRequirementLegacy`](#workitemwidgetrequirementlegacy)
+- [`WorkItemWidgetResources`](#workitemwidgetresources)
 - [`WorkItemWidgetRolledupDates`](#workitemwidgetrolledupdates)
 - [`WorkItemWidgetStartAndDueDate`](#workitemwidgetstartandduedate)
 - [`WorkItemWidgetStatus`](#workitemwidgetstatus)

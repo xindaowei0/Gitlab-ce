@@ -30,7 +30,8 @@ module Gitlab
           designs: 'Designs',
           development: 'Development',
           crm_contacts: 'CRM contacts',
-          email_participants: 'Email participants'
+          email_participants: 'Email participants',
+          resources: 'Resources'
         }.freeze
 
         WIDGETS_FOR_TYPE = {
@@ -52,6 +53,7 @@ module Gitlab
             :notes,
             :notifications,
             :participants,
+            :resources,
             :start_and_due_date,
             :time_tracking,
             [:weight, { editable: true, rollup: false }]
@@ -69,6 +71,7 @@ module Gitlab
             :notes,
             :notifications,
             :participants,
+            :resources,
             :time_tracking
           ],
           test_case: [
@@ -109,6 +112,7 @@ module Gitlab
             :notes,
             :notifications,
             :participants,
+            :resources,
             :start_and_due_date,
             :time_tracking,
             [:weight, { editable: true, rollup: false }]
