@@ -580,6 +580,7 @@ class Project < ApplicationRecord
     delegate :mr_default_target_self, :mr_default_target_self=
     delegate :previous_default_branch, :previous_default_branch=
     delegate :squash_option, :squash_option=
+    delegate :pages_default_domain_redirect, :pages_default_domain_redirect=
 
     with_options allow_nil: true do
       delegate :merge_commit_template, :merge_commit_template=

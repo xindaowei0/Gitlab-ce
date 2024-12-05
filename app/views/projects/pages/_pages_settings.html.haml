@@ -20,5 +20,12 @@
       %p.gl-pl-6
         = s_("GitLabPages|When enabled, a unique domain is generated to access pages.").html_safe
 
+  .form-group
+    = f.label :pages_default_domain_redirect, class: 'label-bold' do
+      = s_('GitLabPages|Redirect domains')
+    = f.select :pages_default_domain_redirect, project_pages_domain_choices, {}, class: 'gl-form-select custom-select'
+    .form-text.gl-text-subtle
+      = s_('GitLabPages|If selected, all domains, including the default domain, will be redirected to this domain.')
+
   .gl-mt-3
     = f.submit s_('GitLabPages|Save changes'), pajamas_button: true
