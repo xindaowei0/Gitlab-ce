@@ -207,7 +207,7 @@ module QA
           sign_in_using_credentials(user: user, skip_page_validation: skip_page_validation)
         end
 
-        def sign_in_using_gitlab_credentials(user:, skip_page_validation: false)
+        def sign_in_using_gitlab_credentials(user:, skip_page_validation: false, raise_on_invalid_login: true)
           wait_if_retry_later
 
           switch_to_sign_in_tab if has_sign_in_tab?(wait: 0)
@@ -223,8 +223,9 @@ module QA
 
           wait_for_gitlab_to_respond
 
-          # For debugging invalid login attempts
-          has_notice?('Invalid login or password')
+          if raise_on_invalid_login && has_notice?('Invalid login or password')
+            raise Runtime::User::InvalidCredentialsError, "Invalid credentials for #{user.username}"
+          end
 
           # Return if new password page is shown
           # Happens on clean GDK installations when seeded root admin password is expired

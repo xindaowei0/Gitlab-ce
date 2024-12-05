@@ -26,6 +26,11 @@ module QA
         # @return [String] global test user password
         TEST_USER_PASSWORD_VARIABLE = "GITLAB_PASSWORD"
 
+        # @return [String] extra test user username
+        ADDITIONAL_TEST_USERNAME_VARIABLE = "GITLAB_QA_USERNAME_1"
+        # @return [String] extra test user password
+        ADDITIONAL_TEST_PASSWORD_VARIABLE = "GITLAB_QA_PASSWORD_1"
+
         # Admin user username
         #
         # @return [String]

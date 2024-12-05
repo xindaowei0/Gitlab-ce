@@ -37,6 +37,12 @@ module QA
 
         Flow::Login.sign_in_unless_signed_in(user: user)
 
+        already_signed_in = Page::Main::Menu.perform do |menu|
+          menu.signed_in_as_user?(user)
+        end
+
+        Flow::Login.sign_in(as: user) unless already_signed_in
+
         Page::Main::Menu.perform(&:click_edit_profile_link)
         Page::Profile::Menu.perform(&:click_access_tokens)
 
@@ -51,6 +57,9 @@ module QA
           self.api_client = Runtime::API::Client.new(personal_access_token: token)
           self.id = parse_body(api_get_from("/personal_access_tokens", q_params: { search: name })).first[:id]
         end
+
+        # keep the user signed in if they were already signed in when fabrication was performed
+        Page::Main::Menu.perform(&:sign_out) unless already_signed_in
 
         reload!
       end
