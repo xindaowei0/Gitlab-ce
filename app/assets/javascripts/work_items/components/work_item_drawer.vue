@@ -194,6 +194,7 @@ export default {
     '#open-children-warning-modal',
     '#create-work-item-modal',
     '#work-item-confirm-delete',
+    '#create-merge-request-modal',
   ],
 };
 </script>

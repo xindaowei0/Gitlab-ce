@@ -1,14 +1,11 @@
 <script>
 import { GlButton } from '@gitlab/ui';
-import { uniqueId } from 'lodash';
-import { sprintf, __ } from '~/locale';
+import { unionBy, uniqueId, map } from 'lodash';
 import { renderGFM } from '~/behaviors/markdown/render_gfm';
 import { TYPENAME_FEATURE_FLAG } from '~/graphql_shared/constants';
 
 import WorkItemDevelopmentMrItem from './work_item_development_mr_item.vue';
 import WorkItemDevelopmentBranchItem from './work_item_development_branch_item.vue';
-
-const DEFAULT_RENDER_COUNT = 3;
 
 export default {
   components: {
@@ -24,24 +21,34 @@ export default {
       type: Object,
       required: true,
     },
-  },
-  data() {
-    return {
-      showLess: true,
-    };
+    isModal: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
   },
   computed: {
     list() {
       return [...this.sortedFeatureFlags, ...this.mergeRequests, ...this.relatedBranches];
     },
+    mergeRequests() {
+      return unionBy(
+        map(this.closingMergeRequests, 'mergeRequest'),
+        this.relatedMergeRequests,
+        'id',
+      );
+    },
     relatedBranches() {
       return this.workItemDevWidget.relatedBranches?.nodes || [];
     },
-    mergeRequests() {
+    closingMergeRequests() {
       return this.workItemDevWidget.closingMergeRequests?.nodes || [];
     },
     featureFlags() {
       return this.workItemDevWidget.featureFlags?.nodes || [];
+    },
+    relatedMergeRequests() {
+      return this.workItemDevWidget?.relatedMergeRequests?.nodes || [];
     },
     sortedFeatureFlags() {
       const flagsSortedByRelationshipDate = [...this.featureFlags].reverse();
@@ -49,21 +56,6 @@ export default {
       const disabledFlags = flagsSortedByRelationshipDate.filter((flag) => !flag.active);
 
       return [...enabledFlags, ...disabledFlags];
-    },
-    hiddenItemsLabel() {
-      const { moreCount } = this;
-      return sprintf(__('+ %{moreCount} more'), { moreCount });
-    },
-    renderShowMoreSection() {
-      return this.list.length > DEFAULT_RENDER_COUNT;
-    },
-    moreCount() {
-      return this.list.length - DEFAULT_RENDER_COUNT;
-    },
-    uncollapsedItems() {
-      return this.showLess && this.list.length > DEFAULT_RENDER_COUNT
-        ? this.list.slice(0, DEFAULT_RENDER_COUNT)
-        : this.list;
     },
   },
   mounted() {
@@ -86,7 +78,8 @@ export default {
       return component;
     },
     isMergeRequest(item) {
-      return item.fromMrDescription !== undefined;
+      // eslint-disable-next-line no-underscore-dangle
+      return item.__typename === 'MergeRequest';
     },
     isFeatureFlag(item) {
       // eslint-disable-next-line no-underscore-dangle
@@ -102,10 +95,19 @@ export default {
       renderGFM(this.$refs['list-body']);
     },
     itemId(item) {
-      return item?.id || item?.mergeRequest?.id || uniqueId('branch-id-');
+      return item?.id || uniqueId('dev-item-id-');
     },
     itemObject(item) {
-      return this.isMergeRequest(item) ? item.mergeRequest : item;
+      return item;
+    },
+    itemClass(index) {
+      return {
+        'gl-py-4': true,
+        'gl-border-b': index !== this.list.length - 1,
+        '!gl-pt-0': index === 0,
+        '!gl-pb-0': index === this.list.length - 1,
+        '!gl-py-0': this.list.length === 1,
+      };
     },
   },
 };
@@ -113,20 +115,9 @@ export default {
 <template>
   <div>
     <ul ref="list-body" class="gl-m-0 gl-list-none gl-p-0" data-testid="work-item-dev-items-list">
-      <li v-for="item in uncollapsedItems" :key="itemId(item)" class="gl-mr-3">
-        <component :is="itemComponent(item)" :item-content="itemObject(item)" />
+      <li v-for="(item, index) in list" :key="itemId(item)" :class="itemClass(index)">
+        <component :is="itemComponent(item)" :item-content="itemObject(item)" :is-modal="isModal" />
       </li>
     </ul>
-    <gl-button
-      v-if="renderShowMoreSection"
-      category="tertiary"
-      size="small"
-      @click="toggleShowLess"
-    >
-      <template v-if="showLess">
-        {{ hiddenItemsLabel }}
-      </template>
-      <template v-else>{{ __('- show less') }}</template>
-    </gl-button>
   </div>
 </template>

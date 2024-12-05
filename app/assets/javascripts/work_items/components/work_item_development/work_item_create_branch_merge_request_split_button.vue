@@ -1,0 +1,122 @@
+<script>
+import {
+  GlButton,
+  GlButtonGroup,
+  GlDisclosureDropdown,
+  GlDisclosureDropdownGroup,
+} from '@gitlab/ui';
+import { __ } from '~/locale';
+import WorkItemCreateBranchMergeRequestModal from './work_item_create_branch_merge_request_modal.vue';
+
+export default {
+  name: 'WorkItemCreateBranchMergeRequestSplitButton',
+  i18n: {
+    createMergeRequest: __('Create merge request'),
+    createBranch: __('Create branch'),
+    branchLabel: __('Branch'),
+    mergeRequestLabel: __('Merge request'),
+  },
+  components: {
+    GlButton,
+    GlButtonGroup,
+    GlDisclosureDropdown,
+    GlDisclosureDropdownGroup,
+    WorkItemCreateBranchMergeRequestModal,
+  },
+  props: {
+    workItemFullPath: {
+      type: String,
+      required: true,
+    },
+    workItemType: {
+      type: String,
+      required: true,
+    },
+    workItemId: {
+      type: String,
+      required: true,
+    },
+    workItemIid: {
+      type: String,
+      required: false,
+      default: null,
+    },
+  },
+  data() {
+    return {
+      branchFlow: true,
+      mergeRequestFlow: false,
+      showCreateBranchAndMrModal: false,
+    };
+  },
+  computed: {
+    mergeRequestGroup() {
+      const items = [];
+
+      items.push({
+        text: this.$options.i18n.createMergeRequest,
+        action: this.openModal.bind(this, false, true),
+        extraAttrs: {
+          'data-testid': 'create-mr-dropdown-button',
+        },
+      });
+
+      return { items, name: __('Merge request') };
+    },
+    branchGroup() {
+      const items = [];
+
+      items.push({
+        text: this.$options.i18n.createBranch,
+        action: this.openModal.bind(this, true, false),
+        extraAttrs: {
+          'data-testid': 'create-branch-dropdown-button',
+        },
+      });
+
+      return { items, name: __('Branch') };
+    },
+  },
+  methods: {
+    openModal(createBranch = true, createMergeRequest = false) {
+      this.toggleCreateModal(true);
+      this.branchFlow = createBranch;
+      this.mergeRequestFlow = createMergeRequest;
+    },
+    toggleCreateModal(showOrhide) {
+      this.showCreateBranchAndMrModal = showOrhide;
+    },
+  },
+};
+</script>
+
+<template>
+  <div class="gl-mt-4">
+    <gl-button-group>
+      <gl-button
+        icon="merge-request"
+        category="primary"
+        variant="default"
+        size="medium"
+        @click="openModal(false, true)"
+      >
+        {{ $options.i18n.createMergeRequest }}
+      </gl-button>
+      <gl-disclosure-dropdown placement="bottom-end" data-testid="create-options-dropdown">
+        <gl-disclosure-dropdown-group :group="mergeRequestGroup" />
+
+        <gl-disclosure-dropdown-group bordered :group="branchGroup" />
+      </gl-disclosure-dropdown>
+    </gl-button-group>
+    <work-item-create-branch-merge-request-modal
+      :show-modal="showCreateBranchAndMrModal"
+      :branch-flow="branchFlow"
+      :merge-request-flow="mergeRequestFlow"
+      :work-item-iid="workItemIid"
+      :work-item-id="workItemId"
+      :work-item-type="workItemType"
+      :work-item-full-path="workItemFullPath"
+      @hideModal="toggleCreateModal(false)"
+    />
+  </div>
+</template>
