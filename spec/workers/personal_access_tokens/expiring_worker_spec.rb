@@ -293,6 +293,16 @@ RSpec.describe PersonalAccessTokens::ExpiringWorker, type: :worker, feature_cate
             perform
           end
 
+          it 'logs each batch of token ids' do
+            expect(worker).to receive(:log_token_batch).with(
+              :seven_days,
+              instance_of(Array),
+              instance_of(Array)
+            ).at_least(:twice)
+
+            perform
+          end
+
           context 'when iteration runs over time limit' do
             before do
               allow(worker).to receive(:over_time?).and_return(false, false, true)

@@ -114,7 +114,11 @@ module PersonalAccessTokens
 
         break if tokens.empty?
 
-        bot_users = User.id_in(tokens.pluck(:user_id).uniq).with_personal_access_tokens_and_resources
+        token_ids = tokens.pluck(:id)
+        bot_user_ids = tokens.pluck(:user_id).uniq
+        log_token_batch(interval, token_ids, bot_user_ids)
+
+        bot_users = User.id_in(bot_user_ids).with_personal_access_tokens_and_resources
 
         bot_users.each do |project_bot|
           if project_bot.resource_bot_resource.nil?
@@ -143,7 +147,8 @@ module PersonalAccessTokens
         end
 
         tokens_with_delivered_notifications =
-          tokens
+          PersonalAccessToken
+            .where(id: token_ids)
             .where.not(user_id: project_bot_ids_without_resource | project_bot_ids_with_failed_delivery)
 
         # we are in the process of deprecating expire_notification_delivered column
@@ -178,6 +183,15 @@ module PersonalAccessTokens
 
     def deliver_user_notifications(user, token_names, days_to_expire: 7)
       notification_service.access_token_about_to_expire(user, token_names, days_to_expire: days_to_expire)
+    end
+
+    def log_token_batch(interval, token_ids, bot_user_ids)
+      Gitlab::AppLogger.info(
+        message: "Checking #{interval} resource access token expiration email for tokens",
+        class: self.class,
+        token_ids: token_ids,
+        bot_user_ids: bot_user_ids
+      )
     end
 
     def log_exception(ex, user)
