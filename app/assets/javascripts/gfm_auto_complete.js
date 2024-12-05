@@ -977,9 +977,7 @@ class GfmAutoComplete {
     } else if (dataSource) {
       AjaxCache.retrieve(dataSource, true)
         .then((data) => {
-          if (data.some((c) => c.name === 'submit_review')) {
-            this.setSubmitReviewStates($input);
-          }
+          this.loadSubcommands($input, data);
           this.loadData($input, at, data);
         })
         .catch(() => {
@@ -987,6 +985,12 @@ class GfmAutoComplete {
         });
     } else {
       this.isLoadingData[at] = false;
+    }
+  }
+
+  loadSubcommands($input, data) {
+    if (data.some((c) => c.name === 'submit_review')) {
+      this.setSubmitReviewStates($input);
     }
   }
 
@@ -1173,9 +1177,7 @@ GfmAutoComplete.Issues = {
   templateFunction({ id, title, reference, iconName }) {
     const mappedIconName =
       iconName === ISSUABLE_EPIC ? WORK_ITEMS_TYPE_MAP[WORK_ITEM_TYPE_ENUM_EPIC].icon : iconName;
-    const icon = mappedIconName
-      ? spriteIcon(mappedIconName, 'gl-fill-icon-subtle s16 gl-mr-2')
-      : '';
+    const icon = mappedIconName ? spriteIcon(mappedIconName, 'gl-text-secondary s16 gl-mr-2') : '';
     return `<li>${icon}<small>${escape(reference || id)}</small> ${escape(title)}</li>`;
   },
 };

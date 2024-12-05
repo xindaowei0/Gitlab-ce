@@ -17,12 +17,11 @@ These features aim to help increase velocity and solve key pain points across th
 GitLab Duo features are available in [IDE extensions](../../editor_extensions/index.md) and the GitLab UI.
 Some features are also available as part of [GitLab Duo Chat](../gitlab_duo_chat_examples.md).
 
-- [Get started with GitLab Duo](../get_started/getting_started_gitlab_duo.md).
-- [View a walkthrough of GitLab Duo Enterprise features](https://gitlab.navattic.com/duo-enterprise).
-
 GitLab is [transparent](https://handbook.gitlab.com/handbook/values/#transparency).
 As GitLab Duo features mature, the documentation will be updated to clearly state
 how and where you can access these features.
+
+**{play}** [View a walkthrough of GitLab Duo Enterprise features](https://gitlab.navattic.com/duo-enterprise).
 
 ## Generally available features
 
@@ -147,7 +146,7 @@ DETAILS:
 **Tier:** Ultimate with GitLab Duo Enterprise - [Start a trial](https://about.gitlab.com/solutions/gitlab-duo-pro/sales/?type=free-trial)
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/123692) in GitLab 16.2 as an [experiment](../../policy/development_stages_support.md#experiment) on GitLab.com.
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/123692) in GitLab 16.2 as an [experiment](../../policy/experiment-beta-support.md#experiment) on GitLab.com.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/441681) and moved to GitLab Duo Chat in GitLab 17.3.
 > - Changed to require GitLab Duo add-on in GitLab 17.6 and later.
 

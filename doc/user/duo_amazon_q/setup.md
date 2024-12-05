@@ -11,7 +11,7 @@ DETAILS:
 **Offering:** Self-managed
 **Status:** Preview/Beta
 
-> - Introduced as an [experiment](../../policy/development_stages_support.md#experiment) in GitLab 17.7 [with a flag](../../administration/feature_flags.md) named `amazon_q_integration`. Disabled by default.
+> - Introduced as an [experiment](../../policy/experiment-beta-support.md#experiment) in GitLab 17.7 [with a flag](../../administration/feature_flags.md) named `amazon_q_integration`. Disabled by default.
 
 FLAG:
 The availability of this feature is controlled by a feature flag.
@@ -54,7 +54,7 @@ First, you need the some values from GitLab:
 1. Select **Settings > General**.
 1. Expand **Configure GitLab Duo with Amazon Q**.
 1. Under step 1, copy the provider URL and audience. You will need them in the next step.
-
+  
 Now, create an AWS identity provider:
 
 1. Sign in to the [AWS IAM console](https://console.aws.amazon.com/iam).

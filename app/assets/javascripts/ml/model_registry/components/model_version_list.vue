@@ -18,7 +18,7 @@ export default {
     EmptyState,
     SearchableTable,
   },
-  inject: ['createModelVersionPath', 'latestVersion'],
+  inject: ['createModelVersionPath'],
   props: {
     modelId: {
       type: String,
@@ -59,9 +59,6 @@ export default {
     },
     versions() {
       return this.modelVersions?.nodes ?? [];
-    },
-    showSearch() {
-      return Boolean(this.latestVersion);
     },
   },
   methods: {
@@ -104,7 +101,7 @@ export default {
 </script>
 <template>
   <searchable-table
-    :show-search="showSearch"
+    show-search
     :page-info="pageInfo"
     :model-versions="versions"
     :error-message="errorMessage"

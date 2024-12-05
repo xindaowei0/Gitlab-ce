@@ -2,7 +2,7 @@
 # Conditions #
 ##############
 .if-not-canonical-namespace: &if-not-canonical-namespace
-  if: '$CI_PROJECT_NAMESPACE !~ /^gitlab(-org|-cn)?($|\/)/'
+  if: '$CI_PROJECT_NAMESPACE !~ /^gitlab(-org|-cn|-com)?($|\/)/'
 
 .if-not-ee: &if-not-ee
   # Only consider FOSS not EE
@@ -67,7 +67,8 @@
   if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_MERGE_REQUEST_LABELS =~ /pipeline:mr-approved/'
 
 .if-merge-request-not-approved: &if-merge-request-not-approved
-  if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_MERGE_REQUEST_LABELS !~ /pipeline:mr-approved/'
+  # TODO(Q): Remove the CI_PROJECT_ID condition when merging to GitLab public repo
+  if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_MERGE_REQUEST_LABELS !~ /pipeline:mr-approved/ && $CI_PROJECT_ID != "62181417"'
 
 .if-merge-request-and-specific-devops-stage: &if-merge-request-and-specific-devops-stage
   if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_MERGE_REQUEST_LABELS =~ /devops::(create|govern|manage|plan|verify|package|monitor|data stores|fulfillment|systems)/'
@@ -107,9 +108,6 @@
 
 .if-merge-request-labels-run-observability-e2e-tests-current-branch: &if-merge-request-labels-run-observability-e2e-tests-current-branch
   if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_MERGE_REQUEST_LABELS =~ /pipeline:run-observability-e2e-tests-current-branch/'
-
-.if-merge-request-labels-skip-observability-e2e-tests: &if-merge-request-labels-skip-observability-e2e-tests
-  if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_MERGE_REQUEST_LABELS =~ /pipeline:skip-observability-e2e-tests/'
 
 .if-merge-request-labels-run-single-db: &if-merge-request-labels-run-single-db
   if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_MERGE_REQUEST_LABELS =~ /pipeline:run-single-db/'
@@ -157,7 +155,8 @@
   if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_PROJECT_NAMESPACE == "gitlab-org/security"'
 
 .if-fork-merge-request: &if-fork-merge-request
-  if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_PROJECT_NAMESPACE !~ /^gitlab(-org)?($|\/)/ && $CI_MERGE_REQUEST_LABELS !~ /pipeline:run-all-rspec/'
+  # TODO(Q): Remove the CI_PROJECT_ID condition when merging to GitLab public repo
+  if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_PROJECT_NAMESPACE !~ /^gitlab(-org)?($|\/)/ && $CI_MERGE_REQUEST_LABELS !~ /pipeline:run-all-rspec/ && $CI_PROJECT_ID != "62181417"'
 
 .if-merge-request-no-tier: &if-merge-request-no-tier
   if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_MERGE_REQUEST_LABELS !~ /pipeline::tier-/'
@@ -212,6 +211,12 @@
 
 .if-dot-com-gitlab-org-and-subgroups-merge-train: &if-dot-com-gitlab-org-and-subgroups-merge-train
   if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE == "merge_train" && $CI_SERVER_HOST == "gitlab.com" && $CI_PROJECT_NAMESPACE =~ /^gitlab-org/'
+
+.if-dot-com-and-aws-gitlab-ai-integration: &if-dot-com-and-aws-gitlab-ai-integration
+  if: '$CI_SERVER_HOST == "gitlab.com" && $CI_PROJECT_NAMESPACE =~ /^gitlab-com($|\/ops-sub-department\/aws-gitlab-ai-integration\/gitlab$)/ && ($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train")'
+
+.if-dot-com-and-aws-gitlab-ai-integration-q-feature-default-branch: &if-dot-com-and-aws-gitlab-ai-integration-q-feature-default-branch
+  if: '$CI_SERVER_HOST == "gitlab.com" && $CI_PROJECT_NAMESPACE =~ /^gitlab-com($|\/ops-sub-department\/aws-gitlab-ai-integration\/gitlab$)/ && $CI_PIPELINE_SOURCE == "push"'
 
 .if-ruby-branch: &if-ruby-branch
   if: '$CI_COMMIT_BRANCH =~ /^ruby\d+(_\d)*$/ || (($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_MERGE_REQUEST_LABELS =~ /pipeline:run-in-ruby\d+(_\d)*/)'
@@ -294,6 +299,11 @@
   - "doc/**/*"
   - "scripts/lint-doc.sh"
   - "scripts/lint/check_mermaid.mjs"
+
+.docs-blueprints-patterns: &docs-blueprints-patterns
+  - "doc/architecture/blueprints/**/*"
+  - "scripts/lint-docs-blueprints.rb"
+  - ".gitlab/ci/docs.gitlab-ci.yml"
 
 .docs-deprecations-and-removals-patterns: &docs-deprecations-and-removals-patterns
   - "doc/update/deprecations.md"
@@ -666,7 +676,7 @@
   - "lib/gitlab/ci/templates/**/*.gitlab-ci.yml"
 
 .static-analysis-patterns: &static-analysis-patterns
-  - ".{haml-lint,haml-lint_todo}.yml"
+  - ".{codeclimate,haml-lint,haml-lint_todo}.yml"
 
 .rubocop-patterns: &rubocop-patterns
   - ".{rubocop,rubocop_todo}.yml"
@@ -799,6 +809,9 @@
 
 .rails:rules:previous-failed-tests-default-rules:
   rules:
+    # TODO(Q): Remove this!
+    - if: $CI_PROJECT_ID == "62181417"
+      when: never
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
     - <<: *if-security-merge-request
@@ -1013,6 +1026,8 @@
   rules:
     - <<: *if-not-canonical-namespace
       when: never
+    # TODO(Q): Remove the below default-branch condition when merging to GitLab public repo
+    - <<: *if-default-branch-refs
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
     - <<: *if-ruby-branch
@@ -1028,15 +1043,18 @@
         ARCH: amd64,arm64
       # TODO: Remove once confirmed on a tag pipeline
       allow_failure: true
+      # TODO(Q): Remove the below condition when merging to GitLab public repo
+    - <<: *if-dot-com-and-aws-gitlab-ai-integration
+      changes: *code-patterns
+      # TODO(Q): Remove the below condition when merging to GitLab public repo
+    - <<: *if-dot-com-and-aws-gitlab-ai-integration-q-feature-default-branch
+      changes: *code-patterns
     - <<: *if-dot-com-gitlab-org-schedule
       variables:
         ARCH: amd64,arm64
     - !reference [".build-images:rules:build-qa-image-merge-requests", rules]
     - !reference [".releases:rules:canonical-dot-com-gitlab-stable-branch-only-setup-test-env", rules]
-    # Always build on stable branches to serve release-environments pipeline
-    # Do not refer directly to .release-environments:rules:start-release-environments-security-pipeline
-    # to avoid the side effect of "never" rules
-    - !reference [".releases:rules:canonical-dot-com-security-gitlab-stable-branch-only", rules]
+    - !reference [".releases:rules:canonical-dot-com-security-gitlab-stable-branch-only-setup-test-env", rules]
 
 # When new minor release tag is pushed, re-tag gdk image with pattern ignored by registry cleanup
 .build-images:rules:retag-gdk-image:
@@ -1054,9 +1072,9 @@
 .build-images:rules:build-gdk-image:
   rules:
     - !reference [".qa:rules:e2e-test-never-run", rules]
+    - <<: *if-default-branch-refs
     - <<: *if-default-branch-schedule-nightly  # already executed in the 2-hourly schedule
       when: never
-    - <<: *if-default-branch-refs
     - <<: *if-merge-request-labels-run-all-e2e
     - <<: *if-merge-request-labels-run-cs-evaluation
     - <<: *if-force-ci
@@ -1090,6 +1108,10 @@
       changes: *nodejs-patterns
     - <<: *if-merge-request
       changes: *ci-qa-patterns
+    - <<: *if-dot-com-and-aws-gitlab-ai-integration
+      changes: *code-patterns
+      # TODO(Q): Remove the below condition when merging to GitLab public repo
+    - <<: *if-dot-com-and-aws-gitlab-ai-integration-q-feature-default-branch
     - <<: *if-merge-request
       changes: *code-qa-patterns
 
@@ -1097,15 +1119,20 @@
   rules:
     - <<: *if-not-canonical-namespace
       when: never
+    # TODO(Q): Remove the below default-branch condition when merging to GitLab public repo
+    - <<: *if-default-branch-refs
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
     - if: '$ENABLE_BUILD_ASSETS_IMAGE == "true"'
+      # TODO(Q): Remove the below condition when merging to GitLab public repo
+    - <<: *if-dot-com-and-aws-gitlab-ai-integration
+      changes: *code-patterns
+      # TODO(Q): Remove the below condition when merging to GitLab public repo
+    - <<: *if-dot-com-and-aws-gitlab-ai-integration-q-feature-default-branch
+      changes: *code-patterns
     - <<: *if-tag
+    - !reference [".release-environments:rules:start-release-environments-security-pipeline", rules]
     - !reference [".frontend:rules:assets-shared", rules]
-    # Always build on stable branches to serve release-environments pipeline
-    # Do not refer directly to .release-environments:rules:start-release-environments-security-pipeline
-    # to avoid the side effect of "never" rules
-    - !reference [".releases:rules:canonical-dot-com-security-gitlab-stable-branch-only", rules]
 
 .build-images:rules:build-assets-image-as-if-foss:
   rules:
@@ -1227,6 +1254,11 @@
     - <<: *if-default-refs
       changes: *docs-patterns
 
+.docs:rules:docs-blueprints-lint:
+  rules:
+    - <<: *if-default-refs
+      changes: *docs-blueprints-patterns
+
 .docs:rules:deprecations-and-removals:
   rules:
     - <<: *if-default-refs
@@ -1306,13 +1338,16 @@
       when: never
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
+      # TODO(Q): Remove the below condition when merging to GitLab public repo
+    - <<: *if-dot-com-and-aws-gitlab-ai-integration
+      changes: *code-patterns
+      # TODO(Q): Remove the below condition when merging to GitLab public repo
+    - <<: *if-dot-com-and-aws-gitlab-ai-integration-q-feature-default-branch
+      changes: *code-patterns
     - if: '$ENABLE_COMPILE_PRODUCTION_ASSETS == "true"'
     - <<: *if-tag
+    - !reference [".release-environments:rules:start-release-environments-security-pipeline", rules]
     - !reference [".frontend:rules:assets-shared", rules]
-    # Always build on stable branches to serve release-environments pipeline
-    # Do not refer directly to .release-environments:rules:start-release-environments-security-pipeline
-    # to avoid the side effect of "never" rules
-    - !reference [".releases:rules:canonical-dot-com-security-gitlab-stable-branch-only", rules]
 
 .frontend:rules:compile-test-assets:
   rules:
@@ -1540,8 +1575,6 @@
   rules:
     - <<: *if-not-merge-request
       when: never
-    - <<: *if-security-merge-request
-      when: never
     - !reference [.frontend:rules:jest, rules]
 
 ################
@@ -1643,6 +1676,8 @@
   rules:
     - <<: *if-not-ee
       when: never
+      # TODO(Q): Remove the default branch condition when merging to GitLab public repo
+    - <<: *if-default-branch-refs
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
     - <<: *if-ruby-branch
@@ -1681,6 +1716,14 @@
     - <<: *if-merge-request
       changes: *ci-qa-patterns
       allow_failure: true
+      # TODO(Q): Remove the below condition when merging to GitLab public repo
+    - <<: *if-dot-com-and-aws-gitlab-ai-integration
+      changes: *code-patterns
+      allow_failure: true
+      # TODO(Q): Remove the below condition when merging to GitLab public repo
+    - <<: *if-dot-com-and-aws-gitlab-ai-integration-q-feature-default-branch
+      changes: *code-patterns
+      allow_failure: true
     - <<: *if-force-ci
       allow_failure: true
 
@@ -1693,11 +1736,48 @@
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
 
-# primary triggers for e2e tests
+.qa:rules:test-on-omnibus-common:
+  rules:
+    - !reference [".qa:rules:e2e-test-never-run", rules]
+      # TODO(Q): Remove the default branch condition when merging to GitLab public repo
+    - <<: *if-default-branch-refs
+    - <<: *if-merge-request-labels-run-all-e2e
+    # Run tests automatically for MRs that touch QA files
+    - <<: *if-merge-request
+      changes: *qa-patterns
+      # TODO(Q): Remove the manual condition when merging to GitLab public repo
+    - <<: *if-merge-request-targeting-stable-branch
+      changes: *setup-test-env-patterns
+    - <<: *if-merge-request-not-labels-pipeline-run-e2e-omnibus-once
+      when: never
+    # Otherwise, only run tests in pipeline::tier-3 and above
+    - !reference [".prevent-tier-2-and-below", rules]
+    - <<: *if-merge-request
+      changes: *dependency-patterns
+      variables:
+        OMNIBUS_GITLAB_BUILD_ON_ALL_OS: 'true'
+    - <<: *if-merge-request
+      changes: *feature-flag-development-config-patterns
+    - <<: *if-merge-request
+      changes: *initializers-patterns
+    - <<: *if-merge-request
+      changes: *nodejs-patterns
+    - <<: *if-merge-request
+      changes: *ci-qa-patterns
+    - <<: *if-security-merge-request
+      changes: *code-patterns
+    - <<: *if-merge-request-and-specific-devops-stage
+      changes: *code-patterns
+    - <<: *if-ruby-branch
+
+# .qa:rules:e2e-blocking-base-* are similar to .qa:rules:test-on-omnibus-common, but not allowed to fail.
 .qa:rules:e2e-blocking-base-before:
   rules:
     - !reference [".qa:rules:e2e-test-never-run", rules]
     - <<: *if-merge-request-labels-run-all-e2e
+    # Run tests automatically for MRs that touch Ruby version files
+    - <<: *if-merge-request
+      changes: *ruby-version-patterns
     # Run tests automatically for MRs that touch QA files
     - <<: *if-merge-request
       changes: *qa-patterns
@@ -1772,6 +1852,8 @@
 .qa:rules:test-on-omnibus-ee:
   rules:
     - !reference [".qa:rules:e2e-test-never-run", rules]
+    # TODO(Q): Remove the below default-branch condition when merging to GitLab public repo
+    - <<: *if-default-branch-refs
     - <<: *if-merge-request-labels-run-all-e2e
     # this rule needs to be synced with .notify:rules:notify-test-on-omnibus-failure to produce failure notification in stable branch merge requests
     - <<: *if-merge-request-targeting-stable-branch
@@ -1824,6 +1906,9 @@
     - <<: *if-security-merge-request
       changes: *code-patterns
       allow_failure: true
+    - <<: *if-dot-com-and-aws-gitlab-ai-integration
+      changes: *code-patterns
+      allow_failure: true
     - <<: *if-default-branch-schedule-nightly
       allow_failure: true
       variables:
@@ -1836,17 +1921,17 @@
   rules:
     - if: '$QA_RUN_TESTS_ON_GDK =~ /false|no|0/i'
       when: never
+    # TODO(Q): Remove the below default-branch condition when merging to GitLab public repo
+    - <<: *if-default-branch-refs
     - <<: *if-default-branch-schedule-nightly  # already executed in the 2-hourly schedule
       when: never
     - !reference [".qa:rules:e2e-blocking-base-before", rules]
-    # Run tests automatically for MRs that touch Ruby version files
-    - <<: *if-merge-request
-      changes: *ruby-version-patterns
     - !reference [".prevent-tier-1", rules]
     - !reference [".qa:rules:e2e-blocking-base-after", rules]
     # Certain components trigger a rebuild of the e2e GDK image so we want to test it too
     - <<: *if-merge-request
       changes: *gdk-component-patterns
+      allow_failure: true
     - <<: *if-dot-com-gitlab-org-schedule
       variables:
         <<: *qa-e2e-test-schedule-variables
@@ -1856,6 +1941,8 @@
 
 .qa:rules:e2e:test-on-cng:
   rules:
+    - <<: *if-default-branch-schedule-nightly  # already executed in the 2-hourly schedule
+      when: never
     # TODO: Enable for stable branches once cng is fully enabled in mr pipelines
     - <<: *if-merge-request-targeting-stable-branch
       when: never
@@ -1864,6 +1951,9 @@
       when: never
     - <<: *if-security-schedule
       when: never
+      # TODO(Q): Remove the below rule once merging to GITLAB public repo
+    - <<: *if-dot-com-and-aws-gitlab-ai-integration
+      when: manual
     - !reference [".qa:rules:e2e-blocking-base-before", rules]
     - !reference [".prevent-tier-2-and-below", rules]
     - !reference [".qa:rules:e2e-blocking-base-after", rules]
@@ -1877,8 +1967,6 @@
 .qa:rules:test-on-omnibus-nightly:
   rules:
     - !reference [".qa:rules:e2e-test-never-run", rules]
-    - <<: *if-security-schedule
-      when: never
     - <<: *if-default-branch-schedule-nightly
       allow_failure: true
       variables:
@@ -2625,6 +2713,13 @@
       when: never
     - if: '$CI_SERVER_HOST == "gitlab.com" && $CI_PROJECT_PATH == "gitlab-org/security/gitlab" && $CI_COMMIT_REF_NAME =~ /^[\d-]+-stable-ee$/'
 
+.releases:rules:canonical-dot-com-security-gitlab-stable-branch-only-setup-test-env:
+  rules:
+    - if: '$CI_COMMIT_MESSAGE =~ /\[merge-train skip\]/'
+      when: never
+    - if: '$CI_SERVER_HOST == "gitlab.com" && $CI_PROJECT_PATH == "gitlab-org/security/gitlab" && $CI_COMMIT_REF_NAME =~ /^[\d-]+-stable-ee$/'
+      changes: *setup-test-env-patterns
+
 #################
 # Reports rules #
 #################
@@ -3368,10 +3463,7 @@
       when: never
     - !reference [".releases:rules:canonical-dot-com-security-gitlab-stable-branch-only", rules]
 
-##############################
-# ai-gateway rules #
-##############################
-.ai-gateway:rules:tagging:
+.release-environments:rules:ai-gateway-tagging:
   rules:
     - if: '$AIGW_PIPELINE_TRIGGER_TOKEN == null'
       when: never
@@ -3395,8 +3487,6 @@
   rules:
     - <<: *if-observability-skip-e2e-jobs
       when: never
-    - <<: *if-merge-request-labels-skip-observability-e2e-tests
-      when: never
     - <<: *if-merge-request-labels-run-observability-e2e-tests-current-branch
       when: never
     - <<: *if-merge-request-labels-run-observability-e2e-tests-main-branch
@@ -3406,8 +3496,6 @@
 .observability-backend-current-branch:rules:
   rules:
     - <<: *if-observability-skip-e2e-jobs
-      when: never
-    - <<: *if-merge-request-labels-skip-observability-e2e-tests
       when: never
     - <<: *if-merge-request-labels-run-observability-e2e-tests-main-branch
       when: never

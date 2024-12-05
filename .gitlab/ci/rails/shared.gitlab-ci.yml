@@ -161,7 +161,8 @@ include:
       section_end "slow-test-issues"
     - |
       section_start "slow-test-merge-request-report-note" "Report test slowness in MR note"
-      if [ "$ADD_SLOW_TEST_NOTE_TO_MERGE_REQUEST" == "true" ]; then
+      # TODO(Q): Why isn't this working?
+      if [ "$ADD_SLOW_TEST_NOTE_TO_MERGE_REQUEST" == "true" && "$CI_PROJECT_ID" != "62181417" ]; then
         bundle exec slow-test-merge-request-report-note \
           --token "${TEST_SLOW_NOTE_PROJECT_TOKEN}" \
           --project "gitlab-org/gitlab" \

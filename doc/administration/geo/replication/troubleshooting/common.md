@@ -124,9 +124,9 @@ OpenSSH configured to use AuthorizedKeysCommand ... skipped
   doc/administration/operations/fast_ssh_key_lookup.md
 ```
 
-This issue might occur if:
+This issue may occur if:
 
-- You use [SELinux](../../../operations/fast_ssh_key_lookup.md#selinux-support).
+- You [use SELinux](../../../operations/fast_ssh_key_lookup.md#selinux-support-and-limitations).
 - You don't use SELinux, and the `git` user cannot access the OpenSSH configuration file due to restricted file permissions.
 
 In the latter case, the following output shows that only the `root` user can read this file:
@@ -573,7 +573,7 @@ periodically using a registry worker, so give it some time to fix it itself.
 
 ### Failed checksums on primary site
 
-Failed checksums identified by the Geo Primary Verification information screen can be caused by missing files or mismatched checksums. You can find error messages like `"Repository cannot be checksummed because it does not exist"` or `"File is not checksummable"` in the `gitlab-rails/geo.log` file.
+Failed checksums identified by the Geo Primary Verification information screen can be caused by missing files or mismatched checksums. You can find error messages like `"Repository cannot be checksummed because it does not exist"` or `"File is not checksummable"` in the `gitlab-rails/geo.log` file. 
 
 For additional information about failed items, run the [integrity check Rake tasks](../../../raketasks/check.md#uploaded-files-integrity):
 

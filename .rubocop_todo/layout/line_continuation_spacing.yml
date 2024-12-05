@@ -3,6 +3,7 @@
 Layout/LineContinuationSpacing:
   Exclude:
     - 'app/controllers/projects/google_cloud/databases_controller.rb'
+    - 'app/graphql/types/environment_type.rb'
     - 'app/helpers/application_settings_helper.rb'
     - 'app/helpers/projects_helper.rb'
     - 'app/helpers/tags_helper.rb'
@@ -25,6 +26,7 @@ Layout/LineContinuationSpacing:
     - 'ee/app/models/ee/epic.rb'
     - 'ee/app/models/ee/group_group_link.rb'
     - 'ee/app/models/ee/project_group_link.rb'
+    - 'ee/app/models/ee/vulnerability.rb'
     - 'ee/app/models/incident_management/oncall_shift.rb'
     - 'ee/app/services/audit_events/protected_branch_audit_event_service.rb'
     - 'ee/app/services/boards/epic_lists/destroy_service.rb'

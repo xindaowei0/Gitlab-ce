@@ -37,7 +37,7 @@ DETAILS:
 **Offering:** GitLab.com
 **Status:** Experiment
 
-> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/10762) in GitLab 16.3 as an [experiment](../../../policy/development_stages_support.md#experiment).
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/10762) in GitLab 16.3 as an [experiment](../../../policy/experiment-beta-support.md#experiment).
 > - Changed to require GitLab Duo add-on in GitLab 17.6 and later.
 
 Generate a detailed description for an issue based on a short summary you provide.
@@ -96,10 +96,6 @@ When bulk editing issues in a project, you can edit the following attributes:
 - [Confidentiality](confidential_issues.md)
 
 ### Bulk edit issues from a group
-
-DETAILS:
-**Tier:** Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 > - Minimum role to bulk edit issues from a group [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) from Reporter to Planner in GitLab 17.7.
 

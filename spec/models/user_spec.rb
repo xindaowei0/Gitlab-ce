@@ -257,8 +257,6 @@ RSpec.describe User, feature_category: :user_profile do
     end
 
     describe 'organizations association' do
-      let_it_be(:default_organization) { create(:organization, :default) }
-
       it 'does not create a cross-database query' do
         user = create(:user)
 
@@ -286,12 +284,12 @@ RSpec.describe User, feature_category: :user_profile do
     end
 
     describe '#user_detail' do
-      it 'persists `user_detail` by default' do
-        expect(create(:user).user_detail).to be_persisted
+      it 'does not persist `user_detail` by default' do
+        expect(create(:user).user_detail).not_to be_persisted
       end
 
       shared_examples 'delegated field' do |field|
-        it 'correctly stores the `user_detail` attribute when the field is given on user creation' do
+        it 'creates `user_detail` when the field is given' do
           user = create(:user, field => 'my field')
 
           expect(user.user_detail).to be_persisted
@@ -302,6 +300,12 @@ RSpec.describe User, feature_category: :user_profile do
           user = create(:user, field => 'my field')
 
           expect(user.public_send(field)).to eq(user.user_detail[field])
+        end
+
+        it 'creates `user_detail` when first updated' do
+          user = create(:user)
+
+          expect { user.update!(field => 'my field') }.to change { user.user_detail.persisted? }.from(false).to(true)
         end
       end
 
@@ -323,6 +327,12 @@ RSpec.describe User, feature_category: :user_profile do
         user = create(:user, website_url: 'http://example.com')
 
         expect(user.website_url).to eq(user.user_detail.website_url)
+      end
+
+      it 'creates `user_detail` when `website_url` is first updated' do
+        user = create(:user)
+
+        expect { user.update!(website_url: 'https://example.com') }.to change { user.user_detail.persisted? }.from(false).to(true)
       end
 
       it 'delegates `pronouns` to `user_detail`' do
@@ -1609,27 +1619,6 @@ RSpec.describe User, feature_category: :user_profile do
         expect(described_class.by_ids(user_ids)).to contain_exactly(first_user, second_user)
       end
     end
-
-    describe '.by_bot_namespace_ids' do
-      let_it_be(:group) { create(:group) }
-      let_it_be(:project_namespace) { create(:project_namespace) }
-      let_it_be(:other_group) { create(:group) }
-
-      let_it_be(:other_user) { create(:user, user_type: :project_bot) }
-      let_it_be(:user_with_group) { create(:user, user_type: :project_bot) }
-      let_it_be(:user_with_project) { create(:user, user_type: :project_bot) }
-
-      before do
-        user_with_group.update!(bot_namespace: group)
-        user_with_project.update!(bot_namespace: project_namespace)
-        other_user.update!(bot_namespace: other_group)
-      end
-
-      it 'returns users for the given bot_namespace_ids' do
-        expect(described_class.by_bot_namespace_ids([group, project_namespace]))
-          .to contain_exactly(user_with_group, user_with_project)
-      end
-    end
   end
 
   context 'strip attributes' do
@@ -1646,14 +1635,6 @@ RSpec.describe User, feature_category: :user_profile do
     it { is_expected.to respond_to(:admin?) }
     it { is_expected.to respond_to(:name) }
     it { is_expected.to respond_to(:external?) }
-  end
-
-  describe 'before_validation callbacks' do
-    it 'creates the user_detail record' do
-      user = create(:user)
-
-      expect(UserDetail.exists?(user.id)).to be(true)
-    end
   end
 
   describe 'before save hook' do
@@ -5115,7 +5096,7 @@ RSpec.describe User, feature_category: :user_profile do
 
     subject { user.membership_groups }
 
-    it { is_expected.to contain_exactly(parent_group, child_group) }
+    specify { is_expected.to contain_exactly(parent_group, child_group) }
   end
 
   describe '#first_group_paths' do
@@ -8598,7 +8579,7 @@ RSpec.describe User, feature_category: :user_profile do
 
     subject { user.send(:groups_with_developer_maintainer_project_access) }
 
-    it { is_expected.to contain_exactly(developer_group2) }
+    specify { is_expected.to contain_exactly(developer_group2) }
   end
 
   describe '.get_ids_by_ids_or_usernames' do
@@ -8848,12 +8829,6 @@ RSpec.describe User, feature_category: :user_profile do
       let_it_be(:user) { create(:user) }
 
       it { is_expected.to eq false }
-    end
-  end
-
-  describe '#has_composite_identity?' do
-    it 'is false' do
-      expect(build(:user).has_composite_identity?).to be false
     end
   end
 
@@ -9109,14 +9084,6 @@ RSpec.describe User, feature_category: :user_profile do
 
         it_behaves_like 'checking normalized email reuse limit'
       end
-    end
-  end
-
-  describe '#uploads_sharding_key' do
-    it 'returns empty hash' do
-      user = build_stubbed(:user)
-
-      expect(user.uploads_sharding_key).to eq({})
     end
   end
 end

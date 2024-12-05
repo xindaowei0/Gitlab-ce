@@ -96,12 +96,7 @@ prevent users from being able to change their usernames.
 
 ### Add a role as a Code Owner
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/282438) in GitLab 17.7 [with a flag](../../../administration/feature_flags.md) named `codeowner_role_approvers`. Disabled by default.
-
-FLAG:
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
-This feature is available for testing, but not ready for production use.
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/371711) in GitLab 17.6 [with a flag](../../../administration/feature_flags.md) named `codeowner_role_approvers`. Disabled by default.
 
 You can add or set a role for direct project members as Code Owners:
 
@@ -144,8 +139,6 @@ file.md @group-x @group-x/subgroup-y
 
 NOTE:
 You cannot set a member of a group or subgroup as a Code Owner if [Global SAML group memberships lock](../../group/saml_sso/group_sync.md#global-saml-group-memberships-lock) is enabled.
-
-If you encounter issues, refer to [User not shown as possible approver](troubleshooting.md#user-not-shown-as-possible-approver).
 
 #### Group inheritance and eligibility
 
@@ -463,4 +456,3 @@ All changes from users _without_ the **Allowed to push** permission must be rout
 
 - [Syntax reference](reference.md)
 - [Development guidelines](../../../development/code_owners/index.md)
-- [Troubleshooting Code Owners](troubleshooting.md)

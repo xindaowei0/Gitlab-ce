@@ -1,118 +1,78 @@
-# GitLab
+# GitLab Duo with Amazon Q Feature Branch
 
-## Canonical source
+This is the development feature branch for GitLab Duo with Amazon Q. Please [see the default branch](https://gitlab.com/gitlab-org/gitlab/-/blob/master/README.md) for the original `README.md` content.
 
-The canonical source of GitLab where all development takes place is [hosted on GitLab.com](https://gitlab.com/gitlab-org/gitlab).
+## More info
 
-If you wish to clone a copy of GitLab without proprietary code, you can use the read-only mirror of GitLab located at https://gitlab.com/gitlab-org/gitlab-foss/. However, please do not submit any issues and/or merge requests to that project.
+* [AWS Docs](https://docs.aws.amazon.com/amazonq/latest/qdeveloper-ug/gitlab-with-amazon-q.html)
+* [GitLab Docs](https://docs.gitlab.com/ee/user/duo_amazon_q/index.html)
 
-## Free trial
+## Try it out
 
-You can request a free trial of GitLab Ultimate [on our website](https://about.gitlab.com/free-trial/).
+We are actively working on migrating this feature branch to the default branch, in order to make this feature available
+to GitLab instances.
 
-## Open source software to collaborate on code
+In the meantime, try out a GitLab Duo with Amazon Q learning lab environment from the [homepage](https://about.gitlab.com/aws).
 
-To see how GitLab looks please see the [features page on our website](https://about.gitlab.com/features/).
+## For Developers
 
-- Manage Git repositories with fine grained access controls that keep your code secure
-- Perform code reviews and enhance collaboration with merge requests
-- Complete continuous integration (CI) and continuous deployment/delivery (CD) pipelines to build, test, and deploy your applications
-- Each project can also have an issue tracker, issue board, and a wiki
-- Used by more than 100,000 organizations, GitLab is the most popular solution to manage Git repositories on-premises
-- Completely free and open source (MIT Expat license)
+Here's how developers can use the [GitLab Development Kit (GDK)](https://gitlab.com/gitlab-org/gitlab-development-kit)
+and this branch to contribute to the GitLab Duo with Amazon Q feature. A lot of this also comes from the
+[Instructions for setting up GitLab Duo features in the local development environment](https://docs.gitlab.com/ee/development/ai_features/index.html):
 
-## Editions
+1. [Install and initialize the GDK](https://gitlab.com/gitlab-org/gitlab-development-kit/-/blob/main/doc/index.md).
+1. In your GDK directory, add a `env.runit` file with:  
+   ```shell
+   export AI_GATEWAY_URL=https://ai-gateway-panda.runway.gitlab.net
+   ```
+1. In the GDK's `gitlab` directory, checkout the `gitlab-duo-with-amazon-q-preview` branch.
+1. Setup [AI features](https://docs.gitlab.com/ee/development/ai_features/index.html#required-setup-licenses-in-gitlab-rails):
+    1. In the GDK directory, start the GDK with:  
+       ```shell
+       gdk start
+       ```
+    1. In a browser, visit your GDK's `gitlab` instance (based on your configuration).
+    1. Follow the [process to obtain an EE license](https://handbook.gitlab.com/handbook/engineering/developer-onboarding/#working-on-gitlab-ee-developer-licenses) for your local instance and [upload the license](https://docs.gitlab.com/ee/administration/license_file.html). 
+    1. Run this rake task to setup Duo features for the instance:
+       ```shell
+       bundle exec 'rake gitlab:duo:setup_instance'
+       ```
+    1. Restart the GDK:
+       ```shell
+       gdk restart
+       ```
+1. Enable the feature flag `amazon_q_integration`.
+    1. In the GDK's `gitlab` directory, run the following:
+       ```shell
+       echo "Feature.enabled?(:amazon_q_integration)" | rails c
+       ```
+1. Setup GitLab Duo with Amazon Q:
+    1. Make sure the GDK is running and the feature branch `gitlab-duo-with-amazon-q-preview` is checked out.
+    1. In a browser, visit your GDK's `gitlab` instance.
+    1. Sign in as an admin user and go to **Admin** > **Settings** > **General**.
+    1. Expand the settings section **GitLab Duo with Amazon Q** and click **View configuration setup**.
+    1. Follow the configuration instructions and click **Save changes**.
+    1. **NOTE:** For local GitLab development, the full integration might not be required. You can comment out the AI Gateway request from the integration
+    to move forward with development. The integration won't work, but this
+    will unblock some development efforts:  
+       <details>
+       <summary>Patch</summary>
 
-There are three editions of GitLab:
+       ```patch
+       diff --git a/ee/app/services/ai/amazon_q/create_service.rb b/ee/app/services/ai/amazon_q/create_service.rb
+       index 813ea040eb5b..06803fa45a82 100644
+       --- a/ee/app/services/ai/amazon_q/create_service.rb
+       +++ b/ee/app/services/ai/amazon_q/create_service.rb
+       @@ -33,7 +33,7 @@ def create_amazon_q_onboarding
+ 
+                return unless find_or_create_oauth_app
+                return unless settings.update(duo_amazon_q_oauth_application_id: @application.id)
+       -        return unless register_oauth_application_with_amazon
+       +        # return unless register_oauth_application_with_amazon
+ 
+                settings.update(duo_amazon_q_ready: true)
+              end
+       
+       ```
 
-- GitLab Community Edition (CE) is available freely under the MIT Expat license.
-- GitLab Enterprise Edition (EE) includes [extra features](https://about.gitlab.com/pricing/#compare-options) that are more useful for organizations with more than 100 users. To use EE and get official support please [become a subscriber](https://about.gitlab.com/pricing/).
-- JiHu Edition (JH) tailored specifically for the [Chinese market](https://about.gitlab.cn/).
-
-## Licensing
-
-See the [LICENSE](LICENSE) file for licensing information as it pertains to
-files in this repository.
-
-## Hiring
-
-We are hiring developers, support people, and production engineers all the time, please see our [jobs page](https://about.gitlab.com/jobs/).
-
-## Website
-
-On [about.gitlab.com](https://about.gitlab.com/) you can find more information about:
-
-- [Subscriptions](https://about.gitlab.com/pricing/)
-- [Professional Services](https://about.gitlab.com/services/)
-- [Community](https://about.gitlab.com/community/)
-- [Hosted GitLab.com](https://about.gitlab.com/gitlab-com/) use GitLab as a free service
-- [GitLab Enterprise Edition](https://about.gitlab.com/features/#enterprise) with additional features aimed at larger organizations.
-- [GitLab CI](https://about.gitlab.com/solutions/continuous-integration/) a continuous integration (CI) server that is easy to integrate with GitLab.
-
-## Requirements
-
-Please see the [requirements documentation](doc/install/requirements.md) for system requirements and more information about the supported operating systems.
-
-## Installation
-
-The recommended way to install GitLab is with the [Omnibus packages](https://about.gitlab.com/downloads/) on our package server.
-Compared to an installation from source, this is faster and less error prone.
-Just select your operating system, download the respective package (Debian or RPM) and install it using the system's package manager.
-
-There are various other options to install GitLab, please refer to the [installation page on the GitLab website](https://about.gitlab.com/installation/) for more information.
-
-## Contributing
-
-GitLab is an open source project and we are very happy to accept community contributions. Please refer to [Contributing to GitLab page](https://about.gitlab.com/contributing/) for more details.
-
-## Install a development environment
-
-To work on GitLab itself, we recommend setting up your development environment with [the GitLab Development Kit](https://gitlab.com/gitlab-org/gitlab-development-kit).
-If you do not use the GitLab Development Kit you need to install and configure all the dependencies yourself, this is a lot of work and error prone.
-One small thing you also have to do when installing it yourself is to copy the example development Puma configuration file:
-
-```shell
-cp config/puma.example.development.rb config/puma.rb
-```
-
-Instructions on how to start GitLab and how to run the tests can be found in the [getting started section of the GitLab Development Kit](https://gitlab.com/gitlab-org/gitlab-development-kit#getting-started).
-
-## Software stack
-
-GitLab is a Ruby on Rails application that runs on the following software:
-
-- Ubuntu/Debian/CentOS/RHEL/OpenSUSE
-- Ruby (MRI) 3.2.5
-- Git 2.33+
-- Redis 6.0+
-- PostgreSQL 14.9+
-
-For more information please see the [architecture](https://docs.gitlab.com/ee/development/architecture.html) and [requirements](https://docs.gitlab.com/ee/install/requirements.html) documentation.
-
-## UX design
-
-Please adhere to the [UX Guide](https://design.gitlab.com/) when creating designs and implementing code.
-
-## Third-party applications
-
-There are a lot of [third-party applications integrating with GitLab](https://about.gitlab.com/applications/). These include GUI Git clients, mobile applications and API wrappers for various languages.
-
-## GitLab release cycle
-
-For more information about the release process see the [release documentation](https://gitlab.com/gitlab-org/release-tools/blob/master/README.md).
-
-## Upgrading
-
-For upgrading information please see our [update page](https://about.gitlab.com/update/).
-
-## Documentation
-
-All documentation can be found on <https://docs.gitlab.com>.
-
-## Getting help
-
-Please see [Getting help for GitLab](https://about.gitlab.com/getting-help/) on our website for the many options to get help.
-
-## Why should I use GitLab?
-
-Read [why our customers choose GitLab](https://about.gitlab.com/why-gitlab/).
+       </details>

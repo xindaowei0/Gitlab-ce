@@ -10,12 +10,6 @@ module Gitlab
     ImpersonationDisabled = Class.new(AuthenticationError)
     UnauthorizedError = Class.new(AuthenticationError)
 
-    class DpopValidationError < AuthenticationError
-      def initialize(msg)
-        super("DPoP validation error: #{msg}")
-      end
-    end
-
     class InsufficientScopeError < AuthenticationError
       attr_reader :scopes
 
@@ -29,6 +23,7 @@ module Gitlab
       include ActionController::HttpAuthentication::Basic
       include ActionController::HttpAuthentication::Token
 
+      API_TOKEN_ENV = 'gitlab.api.token'
       PRIVATE_TOKEN_HEADER = 'HTTP_PRIVATE_TOKEN'
       PRIVATE_TOKEN_PARAM = :private_token
       JOB_TOKEN_HEADER = 'HTTP_JOB_TOKEN'
@@ -76,7 +71,8 @@ module Gitlab
       end
 
       def find_user_from_bearer_token
-        find_user_from_job_bearer_token || find_user_from_access_token
+        find_user_from_job_bearer_token ||
+          find_user_from_access_token
       end
 
       def find_user_from_job_token
@@ -225,7 +221,7 @@ module Gitlab
       private
 
       def save_current_token_in_env
-        ::Current.token_info = {
+        request.env[API_TOKEN_ENV] = {
           token_id: access_token.id,
           token_type: access_token.class.to_s,
           token_scopes: access_token.scopes.map(&:to_sym)
@@ -270,15 +266,6 @@ module Gitlab
 
           if try(:namespace_inheritable, :authentication)
             access_token_from_namespace_inheritable
-          elsif Feature.enabled?(:auth_finder_no_token_length_detection, :current_request)
-            # The token can be a PAT or an OAuth (doorkeeper) token
-            begin
-              find_oauth_access_token
-            rescue UnauthorizedError
-              # It is also possible that a PAT is encapsulated in a `Bearer` OAuth token
-              # (e.g. NPM client registry auth). In that case, we rescue UnauthorizedError
-              # and try to find a personal access token.
-            end || find_personal_access_token
           else
             # The token can be a PAT or an OAuth (doorkeeper) token
             # It is also possible that a PAT is encapsulated in a `Bearer` OAuth token
@@ -305,19 +292,13 @@ module Gitlab
         return unless token
 
         # PATs with OAuth headers are not handled by OauthAccessToken
-        return if Feature.disabled?(:auth_finder_no_token_length_detection, :current_request) &&
-          matches_personal_access_token_length?(token)
+        return if matches_personal_access_token_length?(token)
 
         # Expiration, revocation and scopes are verified in `validate_access_token!`
         oauth_token = OauthAccessToken.by_token(token)
         raise UnauthorizedError unless oauth_token
 
         oauth_token.revoke_previous_refresh_token!
-
-        ::Gitlab::Auth::Identity.link_from_oauth_token(oauth_token).tap do |identity|
-          raise UnauthorizedError if identity && !identity.valid?
-        end
-
         oauth_token
       end
 

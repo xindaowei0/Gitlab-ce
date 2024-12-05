@@ -200,6 +200,7 @@ class IssuableBaseService < ::BaseContainerService
 
     params.delete(:remove_contacts)
     add_crm_contact_emails = params.delete(:add_contacts)
+    amazon_q_params = params.delete(:amazon_q)
 
     initialize_callbacks!(issuable)
     issuable.assign_attributes(allowed_create_params(params))
@@ -220,6 +221,8 @@ class IssuableBaseService < ::BaseContainerService
 
       after_create(issuable)
       set_crm_contacts(issuable, add_crm_contact_emails)
+      execute_amazon_q_trigger(amazon_q_params)
+
       execute_hooks(issuable)
 
       users_to_invalidate = issuable.allows_reviewers? ? issuable.assignees | issuable.reviewers : issuable.assignees
@@ -272,24 +275,25 @@ class IssuableBaseService < ::BaseContainerService
     GraphqlTriggers.issuable_description_updated(issuable)
   end
 
+  # rubocop:disable Metrics/AbcSize -- Method is only slightly over the limit due to decomposition method
   def update(issuable)
     ::Gitlab::Database::LoadBalancing::SessionMap.current(issuable.load_balancer).use_primary!
 
     old_associations = associations_before_update(issuable)
-
-    # We need to set the lock version early in case some of the callbacks below does a save
-    # that increments the lock version. This will prevent a stale lock version when we get to
-    # the `#assign_attributes` call below.
-    issuable.lock_version = params.delete(:lock_version) if params.key?(:lock_version)
 
     handle_quick_actions(issuable)
     filter_params(issuable)
 
     change_additional_attributes(issuable)
 
+    assign_requested_assignees(issuable)
+    assign_requested_crm_contacts(issuable)
+    widget_params = filter_widget_params
+    amazon_q_params = params.delete(:amazon_q)
+
     initialize_callbacks!(issuable)
 
-    if issuable.changed? || params.present? || @callbacks.present?
+    if issuable.changed? || params.present? || widget_params.present? || @callbacks.present?
       issuable.assign_attributes(allowed_update_params(params))
 
       before_update(issuable)
@@ -344,6 +348,7 @@ class IssuableBaseService < ::BaseContainerService
           )
         end
 
+        execute_amazon_q_trigger(amazon_q_params)
         issuable.update_project_counter_caches if update_project_counters
       end
     end
@@ -352,6 +357,7 @@ class IssuableBaseService < ::BaseContainerService
 
     issuable
   end
+  # rubocop:enable Metrics/AbcSize
 
   # Overriden in child class
   def trigger_update_subscriptions(issuable, old_associations); end
@@ -448,9 +454,6 @@ class IssuableBaseService < ::BaseContainerService
     change_subscription(issuable)
     change_todo(issuable)
     toggle_award(issuable)
-
-    assign_requested_assignees(issuable)
-    assign_requested_crm_contacts(issuable)
   end
 
   def change_state(issuable)
@@ -631,11 +634,26 @@ class IssuableBaseService < ::BaseContainerService
     issuable_sla.update(issuable_closed: issuable.closed?)
   end
 
+  def filter_widget_params
+    params.delete(:widget_params)
+  end
+
   def filter_contact_params(issuable)
     return if params.slice(:add_contacts, :remove_contacts).empty?
     return if can?(current_user, :set_issue_crm_contacts, issuable)
 
     params.extract!(:add_contacts, :remove_contacts)
+  end
+
+  def execute_amazon_q_trigger(params)
+    return unless params
+
+    # TODO: Do we need to update the parameter here as well?
+    ::Ai::AmazonQ::AmazonQTriggerService.new(
+      user: current_user,
+      command: params[:command],
+      source: params[:source]
+    ).execute
   end
 end
 

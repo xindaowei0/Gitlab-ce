@@ -152,8 +152,9 @@ e2e:test-on-omnibus-ee:
     - e2e-test-pipeline-generate
   variables:
     # If renaming the child pipeline, please update any references to it in the triage-ops project.
-    QA_RUN_TYPE: e2e-test-on-omnibus
-    RELEASE: "${REGISTRY_HOST}/${REGISTRY_GROUP}/build/omnibus-gitlab-mirror/gitlab-ee:${RELEASE_IMAGE_TAG}"
+    # TODO(Q): remove the private-fork suffix from the QA_RUN_TYPE var below while merging this to public GitLab
+    QA_RUN_TYPE: e2e-test-on-omnibus-private-fork
+    RELEASE: "${REGISTRY_HOST}/gitlab-com/ops-sub-department/aws-gitlab-ai-integration/omnibus-gitlab-mirror/gitlab-ee:${RELEASE_IMAGE_TAG}"
     PIPELINE_NAME: E2E Omnibus GitLab EE
 
 e2e:test-on-omnibus-ce:
@@ -196,11 +197,14 @@ e2e:test-on-gdk:
     - build-gdk-image
     - e2e-test-pipeline-generate
   variables:
-    QA_RUN_TYPE: e2e-test-on-gdk
+     # TODO(Q): remove the private-fork suffix from the QA_RUN_TYPE var below while merging this to public GitLab
+    QA_RUN_TYPE: e2e-test-on-gdk-private-fork
     PIPELINE_NAME: E2E GDK
     DYNAMIC_PIPELINE_YML: test-on-gdk-pipeline.yml
     SKIP_MESSAGE: Skipping test-on-gdk due to mr containing only quarantine changes!
     GDK_IMAGE: "${CI_REGISTRY_IMAGE}/gitlab-qa-gdk:${CI_COMMIT_SHA}"
+  # TODO(Q): Remove the below allow_failure rule one merging this to public GitLab repo
+  allow_failure: true
 
 e2e:test-product-analytics:
   extends:
@@ -228,10 +232,13 @@ e2e:test-on-cng:
     - build-assets-image
     - e2e-test-pipeline-generate
   variables:
-    QA_RUN_TYPE: e2e-test-on-cng
+    # TODO(Q): remove the private-fork suffix from the QA_RUN_TYPE var below while merging this to public GitLab
+    QA_RUN_TYPE: e2e-test-on-cng-private-fork
     PIPELINE_NAME: E2E CNG
     DYNAMIC_PIPELINE_YML: test-on-cng-pipeline.yml
     SKIP_MESSAGE: Skipping test-on-cng due to mr containing only quarantine changes!
+  when: manual
+  allow_failure: true # TODO: remove once gitlab-org/quality/quality-engineering/team-tasks#3049 is finished
 
 e2e:code-suggestions-eval:
   extends:

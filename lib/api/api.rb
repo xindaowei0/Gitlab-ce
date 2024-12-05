@@ -349,15 +349,12 @@ module API
         mount ::API::Topics
         mount ::API::Unleash
         mount ::API::UsageData
-        mount ::API::UsageDataServicePing
-        mount ::API::UsageDataTrack
         mount ::API::UsageDataNonSqlMetrics
         mount ::API::UsageDataQueries
         mount ::API::Users
         mount ::API::UserCounts
         mount ::API::UserRunners
-        mount ::API::VirtualRegistries::Packages::Maven::Registries
-        mount ::API::VirtualRegistries::Packages::Maven::Endpoints
+        mount ::API::VirtualRegistries::Packages::Maven
         mount ::API::WebCommits
         mount ::API::Wikis
 
@@ -392,8 +389,6 @@ module API
       mount ::API::Templates
       mount ::API::Todos
       mount ::API::UsageData
-      mount ::API::UsageDataServicePing
-      mount ::API::UsageDataTrack
       mount ::API::UsageDataNonSqlMetrics
       mount ::API::VsCode::Settings::VsCodeSettingsSync
       mount ::API::Ml::Mlflow::Entrypoint

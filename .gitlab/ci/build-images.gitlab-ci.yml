@@ -10,6 +10,15 @@
     GIT_LFS_SKIP_SMUDGE: 1  # disable pulling objects from lfs
   retry: 2
 
+output_environment_variables:
+  stage: sync
+  script:
+    - echo "The name of this project is"
+    - echo $CI_PROJECT_NAME
+    - echo $CI_PROJECT_NAMESPACE
+    - echo $CI_API_V4_URL
+    - echo $CI_MERGE_REQUEST_PROJECT_ID
+
 # This image is used by:
 # - The `e2e:test-on-omnibus` child pipeline test stage jobs
 # See https://docs.gitlab.com/ee/development/testing_guide/end_to_end/index.html#testing-code-in-merge-requests for more details.
