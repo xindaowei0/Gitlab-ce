@@ -1,17 +1,29 @@
 import { GlLink, GlSprintf } from '@gitlab/ui';
 import { shallowMount } from '@vue/test-utils';
+import { helpPagePath } from '~/helpers/help_page_helper';
 import SettingsBlock from '~/vue_shared/components/settings/settings_block.vue';
 import PackageRegistrySection from '~/packages_and_registries/settings/project/components/package_registry_section.vue';
-import { helpPagePath } from '~/helpers/help_page_helper';
+import PackagesCleanupPolicy from '~/packages_and_registries/settings/project/components/packages_cleanup_policy.vue';
+import PackagesProtectionRules from '~/packages_and_registries/settings/project/components/packages_protection_rules.vue';
+import DependencyProxyPackagesSettings from 'ee_component/packages_and_registries/settings/project/components/dependency_proxy_packages_settings.vue';
 
 describe('Package registry project settings section', () => {
   let wrapper;
 
   const findSettingsBlock = () => wrapper.findComponent(SettingsBlock);
   const findLink = () => findSettingsBlock().findComponent(GlLink);
+  const findPackagesCleanupPolicy = () => wrapper.findComponent(PackagesCleanupPolicy);
+  const findPackagesProtectionRules = () => wrapper.findComponent(PackagesProtectionRules);
+  const findDependencyProxyPackagesSettings = () =>
+    wrapper.findComponent(DependencyProxyPackagesSettings);
 
-  const mountComponent = () => {
+  const defaultProvide = {
+    ...(IS_EE && { showDependencyProxySettings: true }),
+  };
+
+  const mountComponent = (provide = defaultProvide) => {
     wrapper = shallowMount(PackageRegistrySection, {
+      provide,
       stubs: {
         GlSprintf,
       },
@@ -39,5 +51,23 @@ describe('Package registry project settings section', () => {
 
       expect(link.attributes('href')).toBe(docsPath);
     });
+
+    it('renders package cleanup policy & protection rules', () => {
+      mountComponent();
+
+      expect(findPackagesCleanupPolicy().exists()).toBe(true);
+      expect(findPackagesProtectionRules().exists()).toBe(true);
+    });
+
+    if (IS_EE) {
+      it('when showDependencyProxySettings is false', () => {
+        mountComponent({
+          ...defaultProvide,
+          showDependencyProxySettings: false,
+        });
+
+        expect(findDependencyProxyPackagesSettings().exists()).toBe(false);
+      });
+    }
   });
 });
