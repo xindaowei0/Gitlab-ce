@@ -155,7 +155,9 @@ module Projects
     end
 
     def after_update
-      track_job_token_scope_setting_changes(project.ci_cd_settings, current_user)
+      # It's possible that before the fix in https://gitlab.com/gitlab-org/gitlab/-/issues/421050,
+      # there were projects created that has no ci_cd_settings, so we check here.
+      track_job_token_scope_setting_changes(project.ci_cd_settings, current_user) if project.ci_cd_settings
 
       todos_features_changes = %w[
         issues_access_level
