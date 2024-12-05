@@ -1,4 +1,4 @@
-import { GlCollapse } from '@gitlab/ui';
+import { GlCollapse, GlAnimatedChevronRightDownIcon } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import MenuSection from '~/super_sidebar/components/menu_section.vue';
 import NavItem from '~/super_sidebar/components/nav_item.vue';
@@ -9,6 +9,7 @@ describe('MenuSection component', () => {
   let wrapper;
 
   const findButton = () => wrapper.find('button');
+  const findChevron = () => wrapper.findComponent(GlAnimatedChevronRightDownIcon);
   const findCollapse = () => wrapper.getComponent(GlCollapse);
   const findFlyout = () => wrapper.findComponent(FlyoutMenu);
   const findNavItems = () => wrapper.findAllComponents(NavItem);
@@ -57,6 +58,7 @@ describe('MenuSection component', () => {
       it('is expanded', () => {
         createWrapper({ title: 'Asdf' }, { expanded: true });
         expect(findButton().attributes('aria-expanded')).toBe('true');
+        expect(findChevron().props('isOn')).toBe(true);
         expect(findCollapse().props('visible')).toBe(true);
       });
     });
@@ -65,6 +67,7 @@ describe('MenuSection component', () => {
       it('is not expanded', () => {
         createWrapper({ title: 'Asdf' });
         expect(findButton().attributes('aria-expanded')).toBe('false');
+        expect(findChevron().props('isOn')).toBe(false);
         expect(findCollapse().props('visible')).toBe(false);
       });
     });
