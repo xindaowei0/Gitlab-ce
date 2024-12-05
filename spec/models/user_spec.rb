@@ -257,8 +257,6 @@ RSpec.describe User, feature_category: :user_profile do
     end
 
     describe 'organizations association' do
-      let_it_be(:default_organization) { create(:organization, :default) }
-
       it 'does not create a cross-database query' do
         user = create(:user)
 
@@ -9109,14 +9107,6 @@ RSpec.describe User, feature_category: :user_profile do
 
         it_behaves_like 'checking normalized email reuse limit'
       end
-    end
-  end
-
-  describe '#uploads_sharding_key' do
-    it 'returns empty hash' do
-      user = build_stubbed(:user)
-
-      expect(user.uploads_sharding_key).to eq({})
     end
   end
 end

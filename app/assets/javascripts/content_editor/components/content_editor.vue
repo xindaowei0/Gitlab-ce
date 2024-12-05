@@ -270,7 +270,7 @@ export default {
           {{ placeholder }}
         </div>
         <tiptap-editor-content
-          class="md !gl-static"
+          class="md"
           data-testid="content_editor_editablebox"
           :editor="contentEditor.tiptapEditor"
         />

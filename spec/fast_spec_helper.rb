@@ -43,6 +43,11 @@ module FastSpecHelper
       config.mock_with :rspec do |mocks|
         mocks.verify_doubled_constant_names = false # Allow mocking of non-lib module/class names from Rails
       end
+
+      # Mock out the GettextI18nRails `_` method to just pass through the key as the text
+      config.before do
+        allow(described_class).to(receive(:_)) { |key| key }
+      end
     end
 
     Time.zone = 'UTC' # rubocop:disable Gitlab/ChangeTimezone -- allow Time.zone to not be nil in fast_spec_helper, so Time.zone.now works
@@ -53,7 +58,7 @@ module FastSpecHelper
     # bounded context (https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/modular_monolith/bounded_contexts/),
     # but don't want to have to repeat the same require statement or configuration across multiple spec files, you can
     # add a custom fast_spec_helper for your domain and require it here.
-    # Just make sure your additions don't do anything to noticably increase the runtime of `fast_spec_helper`!
+    # Just make sure your additions don't do anything to noticeably increase the runtime of `fast_spec_helper`!
 
     # Remote Development domain
     require_relative('../ee/spec/support/fast_spec/remote_development/fast_spec_helper_support') if Gitlab.ee?

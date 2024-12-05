@@ -4853,11 +4853,10 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
 
   describe 'POST /users/:user_id/personal_access_tokens', :with_current_organization do
     let(:name) { 'new pat' }
-    let(:description) { 'new pat description' }
     let(:expires_at) { 3.days.from_now.to_date.to_s }
     let(:scopes) { %w[api read_user] }
     let(:path) { "/users/#{user.id}/personal_access_tokens" }
-    let(:params) { { name: name, scopes: scopes, expires_at: expires_at, description: description } }
+    let(:params) { { name: name, scopes: scopes, expires_at: expires_at } }
 
     it_behaves_like 'POST request permissions for admin mode'
 
@@ -4894,7 +4893,6 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
 
       expect(response).to have_gitlab_http_status(:created)
       expect(json_response['name']).to eq(name)
-      expect(json_response['description']).to eq(description)
       expect(json_response['scopes']).to eq(scopes)
       expect(json_response['expires_at']).to eq(expires_at)
       expect(json_response['id']).to be_present
@@ -4930,10 +4928,9 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
     using RSpec::Parameterized::TableSyntax
 
     let(:name) { 'new pat' }
-    let(:description) { 'new pat description' }
     let(:scopes) { %w[k8s_proxy] }
     let(:path) { "/user/personal_access_tokens" }
-    let(:params) { { name: name, scopes: scopes, description: description } }
+    let(:params) { { name: name, scopes: scopes } }
 
     let(:all_scopes) do
       ::Gitlab::Auth::API_SCOPES + ::Gitlab::Auth::AI_FEATURES_SCOPES + ::Gitlab::Auth::OPENID_SCOPES +
@@ -5000,7 +4997,6 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
 
       expect(response).to have_gitlab_http_status(:created)
       expect(json_response['name']).to eq(name)
-      expect(json_response['description']).to eq(description)
       expect(json_response['scopes']).to eq(scopes)
       expect(json_response['expires_at']).to eq(1.day.from_now.to_date.to_s)
       expect(json_response['id']).to be_present
@@ -5011,7 +5007,7 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
     end
 
     context 'when expires_at at is given' do
-      let(:params) { { name: name, scopes: scopes, expires_at: expires_at, description: description } }
+      let(:params) { { name: name, scopes: scopes, expires_at: expires_at } }
 
       context 'when expires_at is in the past' do
         let(:expires_at) { 1.day.ago }
@@ -5032,7 +5028,6 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
 
           expect(response).to have_gitlab_http_status(:created)
           expect(json_response['name']).to eq(name)
-          expect(json_response['description']).to eq(description)
           expect(json_response['scopes']).to eq(scopes)
           expect(json_response['expires_at']).to eq(1.month.from_now.to_date.to_s)
           expect(json_response['id']).to be_present
@@ -5121,12 +5116,11 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
 
   describe 'POST /users/:user_id/impersonation_tokens', :with_current_organization do
     let(:name) { 'my new pat' }
-    let(:description) { 'my new pat description' }
     let(:expires_at) { '2016-12-28' }
     let(:scopes) { %w[api read_user] }
     let(:impersonation) { true }
     let(:path) { "/users/#{user.id}/impersonation_tokens" }
-    let(:params) { { name: name, expires_at: expires_at, scopes: scopes, impersonation: impersonation, description: description } }
+    let(:params) { { name: name, expires_at: expires_at, scopes: scopes, impersonation: impersonation } }
 
     it_behaves_like 'POST request permissions for admin mode'
 
@@ -5164,7 +5158,6 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
 
       expect(response).to have_gitlab_http_status(:created)
       expect(json_response['name']).to eq(name)
-      expect(json_response['description']).to eq(description)
       expect(json_response['scopes']).to eq(scopes)
       expect(json_response['expires_at']).to eq(expires_at)
       expect(json_response['id']).to be_present

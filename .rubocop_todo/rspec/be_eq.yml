@@ -3,6 +3,7 @@
 RSpec/BeEq:
   Exclude:
     - 'ee/spec/bin/custom_ability_spec.rb'
+    - 'ee/spec/controllers/admin/application_settings_controller_spec.rb'
     - 'ee/spec/controllers/admin/audit_log_reports_controller_spec.rb'
     - 'ee/spec/controllers/concerns/ee/routable_actions/sso_enforcement_redirect_spec.rb'
     - 'ee/spec/controllers/concerns/routable_actions_spec.rb'
@@ -999,6 +1000,7 @@ RSpec/BeEq:
     - 'spec/lib/gitlab/seeders/project_environment_seeder_spec.rb'
     - 'spec/lib/gitlab/session_spec.rb'
     - 'spec/lib/gitlab/sidekiq_middleware/concurrency_limit/worker_execution_tracker_spec.rb'
+    - 'spec/lib/gitlab/sidekiq_middleware/duplicate_jobs/duplicate_job_spec.rb'
     - 'spec/lib/gitlab/sidekiq_middleware/set_ip_address_spec.rb'
     - 'spec/lib/gitlab/sidekiq_middleware/size_limiter/validator_spec.rb'
     - 'spec/lib/gitlab/sidekiq_sharding/scheduled_enq_spec.rb'
