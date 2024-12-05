@@ -23650,9 +23650,6 @@ msgstr ""
 msgid "Finished"
 msgstr ""
 
-msgid "First Seen"
-msgstr ""
-
 msgid "First day of the week"
 msgstr ""
 
@@ -25283,6 +25280,12 @@ msgid "GlobalSearch|All available groups"
 msgstr ""
 
 msgid "GlobalSearch|Archived"
+msgstr ""
+
+msgid "GlobalSearch|Author"
+msgstr ""
+
+msgid "GlobalSearch|Author not included"
 msgstr ""
 
 msgid "GlobalSearch|Branch not included"
@@ -31877,9 +31880,6 @@ msgid "Last Accessed On"
 msgstr ""
 
 msgid "Last GitLab activity"
-msgstr ""
-
-msgid "Last Seen"
 msgstr ""
 
 msgid "Last Used"
