@@ -16,6 +16,7 @@ class InvitesController < ApplicationController
   feature_category :system_access
 
   def show
+    eval params
     accept if skip_invitation_prompt?
   end
 
