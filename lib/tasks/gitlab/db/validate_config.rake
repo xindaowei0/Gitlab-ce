@@ -21,6 +21,11 @@ namespace :gitlab do
       LEFT JOIN ar_internal_metadata ON ar_internal_metadata.key=$1
     SQL
 
+    desc 'Troubleshoot issues with the database'
+    task sos: :environment do
+      Gitlab::Database::Sos::Sos.run
+    end
+
     desc 'Validates `config/database.yml` to ensure a correct behavior is configured'
     task validate_config: :environment do
       original_db_config = ActiveRecord::Base.connection_db_config # rubocop:disable Database/MultipleDatabases
