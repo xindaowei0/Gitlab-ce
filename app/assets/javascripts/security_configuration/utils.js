@@ -1,7 +1,11 @@
 import { isEmpty } from 'lodash';
 import { convertObjectPropsToCamelCase } from '~/lib/utils/common_utils';
 import { SCANNER_NAMES_MAP } from '~/security_configuration/constants';
-import { REPORT_TYPE_DAST } from '~/vue_shared/security_reports/constants';
+import {
+  REPORT_TYPE_DAST,
+  SECURITY_REPORT_TYPE_ENUM_SAST,
+} from '~/vue_shared/security_reports/constants';
+import { SECURITY_REPORT_TYPE_ENUM_SAST_ADVANCED } from 'ee/vue_shared/security_reports/constants';
 
 /**
  * This function takes in a arrays of features.
@@ -66,6 +70,17 @@ export const augmentFeatures = (features = []) => {
     augmentedSecurityFeatures: features.map(flattenFeatures).filter(filterFeatures),
   };
 };
+
+/**
+ * Add SAST to arrays with ADVANCED_SAST because Advanced SAST scanning extends SAST scanning.
+ *
+ * @param {Array} scannerNames
+ * @returns {Array}
+ */
+export const addSASTIfAdvanced = (scannerNames = []) => [
+  ...scannerNames,
+  scannerNames.includes(SECURITY_REPORT_TYPE_ENUM_SAST_ADVANCED) && SECURITY_REPORT_TYPE_ENUM_SAST,
+];
 
 /**
  * Converts a list of security scanner IDs (such as SAST_IAC) into a list of their translated
