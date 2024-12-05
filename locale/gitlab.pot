@@ -6860,6 +6860,11 @@ msgstr ""
 msgid "ApplicationSettings|Any user that visits %{host} can create an account."
 msgstr ""
 
+msgid "ApplicationSettings|Approve %d user"
+msgid_plural "ApplicationSettings|Approve %d users"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "ApplicationSettings|Approve role promotions"
 msgstr ""
 
@@ -6869,15 +6874,15 @@ msgstr ""
 msgid "ApplicationSettings|Approve users in the pending approval status?"
 msgstr ""
 
-msgid "ApplicationSettings|By changing this setting, you can also automatically approve %d user who is pending approval."
-msgid_plural "ApplicationSettings|By changing this setting, you can also automatically approve %d users who are pending approval."
+msgid "ApplicationSettings|Approve users who are pending approval?"
+msgstr ""
+
+msgid "ApplicationSettings|By making this change, you will automatically approve %d user who is pending approval."
+msgid_plural "ApplicationSettings|By making this change, you will automatically approve %d users who are pending approval."
 msgstr[0] ""
 msgstr[1] ""
 
 msgid "ApplicationSettings|By making this change, you will automatically approve all users who are pending approval."
-msgstr ""
-
-msgid "ApplicationSettings|Change setting and approve pending users?"
 msgstr ""
 
 msgid "ApplicationSettings|Denied domains for sign-ups"
@@ -6923,14 +6928,6 @@ msgid "ApplicationSettings|Off"
 msgstr ""
 
 msgid "ApplicationSettings|Only users with e-mail addresses that match these domain(s) can sign up. Wildcards allowed. Enter multiple entries on separate lines. Example: domain.com, *.domain.com"
-msgstr ""
-
-msgid "ApplicationSettings|Proceed and approve %d user"
-msgid_plural "ApplicationSettings|Proceed and approve %d users"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "ApplicationSettings|Proceed without auto-approval"
 msgstr ""
 
 msgid "ApplicationSettings|Require admin approval for new sign-ups"
@@ -13991,9 +13988,6 @@ msgstr ""
 msgid "ComplianceFrameworks|All selected projects will be covered by the framework’s selected requirements and the policies."
 msgstr ""
 
-msgid "ComplianceFrameworks|An error occurred while deleting the requirement."
-msgstr ""
-
 msgid "ComplianceFrameworks|Background color"
 msgstr ""
 
@@ -14139,9 +14133,6 @@ msgid "ComplianceFrameworks|Required format: %{codeStart}path/file.y[a]ml@group-
 msgstr ""
 
 msgid "ComplianceFrameworks|Requirement name"
-msgstr ""
-
-msgid "ComplianceFrameworks|Requirement removed."
 msgstr ""
 
 msgid "ComplianceFrameworks|Requirements"
@@ -14723,7 +14714,7 @@ msgstr ""
 msgid "Confirm"
 msgstr ""
 
-msgid "Confirm Enrollment"
+msgid "Confirm Enrollement"
 msgstr ""
 
 msgid "Confirm approval"
@@ -14965,9 +14956,6 @@ msgid "ContainerRegistry|Container protection rule deleted."
 msgstr ""
 
 msgid "ContainerRegistry|Container protection rule updated."
-msgstr ""
-
-msgid "ContainerRegistry|Container registry"
 msgstr ""
 
 msgid "ContainerRegistry|Container registry cleanup policies"
@@ -15222,9 +15210,6 @@ msgid "ContainerRegistry|Tags with names that match this regex pattern are kept.
 msgstr ""
 
 msgid "ContainerRegistry|Tags with names that match this regex pattern are removed. %{linkStart}View regex examples.%{linkEnd}"
-msgstr ""
-
-msgid "ContainerRegistry|The %{linkStart}GitLab Container Registry%{linkEnd} is a secure and private registry for container images. It’s built on open source software and completely integrated within GitLab. Use GitLab CI/CD to create and publish images. Use the GitLab API to manage the registry across groups and projects."
 msgstr ""
 
 msgid "ContainerRegistry|The %{linkStart}next-generation container registry%{linkEnd} is now available for upgrade on self-managed instances. This upgraded registry supports online garbage collection, and has significant performance and reliability improvements."
@@ -23615,9 +23600,6 @@ msgid "FindingsDrawer|Previous finding"
 msgstr ""
 
 msgid "FindingsDrawer|SAST Finding"
-msgstr ""
-
-msgid "FindingsDrawer|View code flow"
 msgstr ""
 
 msgid "Fingerprint (MD5)"
@@ -35221,9 +35203,6 @@ msgstr ""
 msgid "ModelRegistry|New model"
 msgstr ""
 
-msgid "ModelRegistry|New version"
-msgstr ""
-
 msgid "ModelRegistry|Version"
 msgstr ""
 
@@ -39420,9 +39399,6 @@ msgstr ""
 msgid "PackageRegistry|When a package with same name and version is uploaded to the registry, more assets are added to the package. To save storage space, keep only the most recent assets."
 msgstr ""
 
-msgid "PackageRegistry|With the GitLab package registry, you can use GitLab as a private or public registry for a variety of %{linkStart}supported package managers%{linkEnd}. You can publish and share packages, which can be consumed as a dependency in downstream projects."
-msgstr ""
-
 msgid "PackageRegistry|Yes, delete package"
 msgstr ""
 
@@ -41026,9 +41002,6 @@ msgid "Pipeline|Run for branch name or tag"
 msgstr ""
 
 msgid "Pipeline|Run merge request pipeline"
-msgstr ""
-
-msgid "Pipeline|Run new pipeline"
 msgstr ""
 
 msgid "Pipeline|Run pipeline"
@@ -44182,9 +44155,6 @@ msgstr ""
 msgid "Projects|Projects are where you can store your code, access issues, wiki, and other features of GitLab."
 msgstr ""
 
-msgid "Projects|Scheduled for deletion on %{date}"
-msgstr ""
-
 msgid "Projects|You don't have any projects yet."
 msgstr ""
 
@@ -46949,7 +46919,7 @@ msgstr[1] ""
 msgid "Runners|%{upgradeLinkStart}Upgrade GitLab Runner%{upgradeLinkEnd} to match your GitLab version. %{versionLinkStart}Major and minor versions%{versionLinkEnd} must match."
 msgstr ""
 
-msgid "Runners|%{upgradeLinkStart}Upgrade GitLab Runner%{upgradeLinkEnd} to match your GitLab version. This upgrade is highly recommended for this runner and may contain security or compatibility fixes. %{versionLinkStart}Major and minor versions%{versionLinkEnd} must match."
+msgid "Runners|%{upgradeLinkStart}Upgrade GitLab Runner%{upgradeLinkEnd} to match your GitLab version. This upgrade is highly recommended for this runner and may contain security or compatibilty fixes. %{versionLinkStart}Major and minor versions%{versionLinkEnd} must match."
 msgstr ""
 
 msgid "Runners|1. Configure your Google Cloud project"
@@ -49175,9 +49145,6 @@ msgstr ""
 msgid "Secrets|Add secret"
 msgstr ""
 
-msgid "Secrets|An error occurred while fetching the Secret manager status. Please try again."
-msgstr ""
-
 msgid "Secrets|Created"
 msgstr ""
 
@@ -49220,12 +49187,6 @@ msgstr ""
 msgid "Secrets|New secret"
 msgstr ""
 
-msgid "Secrets|Please wait while the Secrets manager is provisioned. It is safe to refresh this page."
-msgstr ""
-
-msgid "Secrets|Provisioning in progress"
-msgstr ""
-
 msgid "Secrets|Revoke"
 msgstr ""
 
@@ -49244,7 +49205,7 @@ msgstr ""
 msgid "Secrets|Secrets Manager has been provisioned for this project."
 msgstr ""
 
-msgid "Secrets|Secrets can be items like API tokens, database credentials, or private keys. Unlike CI/CD variables, secrets must be explicitly requested by a job."
+msgid "Secrets|Secrets represent sensitive information your CI job needs to complete work. This sensitive information can be items like API tokens, database credentials, or private keys. Unlike CI/CD variables, which are always presented to a job, secrets must be explicitly required by a job."
 msgstr ""
 
 msgid "Secrets|Select a reminder interval"
@@ -50818,9 +50779,6 @@ msgstr ""
 msgid "SecurityReports|Ensure that %{trackingStart}issue tracking%{trackingEnd} is enabled for this project and you have %{permissionsStart}permission to create new issues%{permissionsEnd}."
 msgstr ""
 
-msgid "SecurityReports|Enter at least 3 characters to view available identifiers."
-msgstr ""
-
 msgid "SecurityReports|Error fetching the vulnerability counts. Please check your network connection and try again."
 msgstr ""
 
@@ -50855,9 +50813,6 @@ msgid "SecurityReports|Has merge request"
 msgstr ""
 
 msgid "SecurityReports|Historical view of open vulnerabilities in the default branch. Excludes vulnerabilities that were resolved or dismissed. %{linkStart}Learn more.%{linkEnd}"
-msgstr ""
-
-msgid "SecurityReports|Identifier"
 msgstr ""
 
 msgid "SecurityReports|If you were expecting vulnerabilities to be shown here, check that you've completed the %{linkStart}security scanning prerequisites%{linkEnd}, or check the other vulnerability types in the tabs above."
@@ -50909,9 +50864,6 @@ msgid "SecurityReports|Monitored projects"
 msgstr ""
 
 msgid "SecurityReports|New feature: Grouping"
-msgstr ""
-
-msgid "SecurityReports|No identifiers found."
 msgstr ""
 
 msgid "SecurityReports|No longer detected"
@@ -51028,9 +50980,6 @@ msgid "SecurityReports|There was an error fetching the finding. Please try again
 msgstr ""
 
 msgid "SecurityReports|There was an error fetching the finding. The security report for this pipeline may have expired. To generate a new security report, go the %{boldStart}Pipelines%{boldEnd} tab and run a pipeline."
-msgstr ""
-
-msgid "SecurityReports|There was an error fetching the identifiers for this project. Please try again later."
 msgstr ""
 
 msgid "SecurityReports|There was an error reverting the dismissal."

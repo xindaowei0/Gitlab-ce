@@ -11,7 +11,6 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestNotes::Inlin
 
   let_it_be(:merge_request) { create(:merge_request, source_project: project) }
   let_it_be(:now) { Time.now.utc.change(usec: 0) }
-  let_it_be(:mentions_converter) { Gitlab::Import::MentionsConverter.new('bitbucket_server', project) }
   let_it_be(:reply) do
     {
       author_email: 'reply_author@example.org',
@@ -45,10 +44,6 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestNotes::Inlin
   let_it_be(:reply_source_user) { generate_source_user(project, reply[:author_username]) }
   let_it_be(:note_source_user) { generate_source_user(project, pr_inline_comment[:author_username]) }
 
-  before do
-    allow(Gitlab::Import::MentionsConverter).to receive(:new).and_return(mentions_converter)
-  end
-
   def expect_log(stage:, message:, iid:, comment_id:)
     allow(Gitlab::BitbucketServerImport::Logger).to receive(:info).and_call_original
     expect(Gitlab::BitbucketServerImport::Logger)
@@ -69,7 +64,8 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestNotes::Inlin
     end
 
     it 'imports the threaded discussion' do
-      expect(mentions_converter).to receive(:convert).and_call_original.twice
+      # TODO test backticks
+      # expect(mentions_converter).to receive(:convert).and_call_original.twice
 
       expect { importer.execute(pr_inline_comment) }.to change { Note.count }.by(2)
 
@@ -111,7 +107,8 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestNotes::Inlin
       end
 
       it 'fallback to basic note' do
-        expect(mentions_converter).to receive(:convert).and_call_original.twice
+        # TODO test backticks
+        # expect(mentions_converter).to receive(:convert).and_call_original.twice
 
         expect { importer.execute(invalid_comment) }.to change { Note.count }.by(1)
 
@@ -125,7 +122,8 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestNotes::Inlin
       end
 
       it 'logs its fallback' do
-        expect(mentions_converter).to receive(:convert).and_call_original.twice
+        # TODO test backticks
+        # expect(mentions_converter).to receive(:convert).and_call_original.twice
         expect_log(
           stage: 'create_diff_note',
           message: 'creating standalone fallback for DiffNote',
@@ -148,7 +146,8 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestNotes::Inlin
       end
 
       it 'imports the threaded discussion' do
-        expect(mentions_converter).to receive(:convert).and_call_original.twice
+        # TODO test backticks
+        # expect(mentions_converter).to receive(:convert).and_call_original.twice
 
         expect { importer.execute(pr_inline_comment) }.to change { Note.count }.by(2)
 
@@ -160,16 +159,6 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestNotes::Inlin
 
         reply_note = notes.last
         expect(reply_note.author_id).to eq(reply_author.id)
-      end
-
-      context 'when converting mention is failed' do
-        it 'logs its exception' do
-          expect(mentions_converter).to receive(:convert).and_raise(StandardError)
-          expect(Gitlab::ErrorTracking).to receive(:log_exception)
-            .with(StandardError, include(import_stage: 'create_diff_note'))
-
-          importer.execute(pr_inline_comment)
-        end
       end
 
       it 'does not push placeholder references' do

@@ -262,7 +262,6 @@ RSpec.describe 'Every Sidekiq worker', feature_category: :shared do
         'Gitlab::BitbucketServerImport::Stage::ImportNotesWorker' => 6,
         'Gitlab::BitbucketServerImport::Stage::ImportPullRequestsWorker' => 6,
         'Gitlab::BitbucketServerImport::Stage::ImportRepositoryWorker' => 6,
-        'Gitlab::BitbucketServerImport::Stage::ImportUsersWorker' => 6,
         'Gitlab::GithubImport::AdvanceStageWorker' => 6,
         'Gitlab::GithubImport::Attachments::ImportReleaseWorker' => 5,
         'Gitlab::GithubImport::Attachments::ImportNoteWorker' => 5,
