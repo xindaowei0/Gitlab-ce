@@ -22,44 +22,68 @@ RSpec.describe MergeRequests::ReopenService, feature_category: :code_review_work
     context 'valid params' do
       let(:service) { described_class.new(project: project, current_user: user) }
 
-      before do
-        allow(service).to receive(:execute_hooks)
-        merge_request.create_cleanup_schedule(scheduled_at: Time.current)
-        merge_request.update_column(:merge_ref_sha, 'abc123')
-
+      let(:execute) do
         perform_enqueued_jobs do
           service.execute(merge_request)
         end
       end
 
-      it { expect(merge_request).to be_valid }
-      it { expect(merge_request).to be_opened }
+      before do
+        allow(service).to receive(:execute_hooks)
+        merge_request.create_cleanup_schedule(scheduled_at: Time.current)
+        merge_request.update_column(:merge_ref_sha, 'abc123')
+      end
+
+      it { expect { execute }.not_to change { merge_request.valid? }.from(true) }
+      it { expect { execute }.to change { merge_request.opened? }.from(false).to(true) }
 
       it 'executes hooks with reopen action' do
-        expect(service).to have_received(:execute_hooks)
+        expect(service).to receive(:execute_hooks)
                                .with(merge_request, 'reopen')
+
+        execute
+      end
+
+      it 'marks the merge request as unchecked' do
+        expect(merge_request).to receive(:mark_as_unchecked).and_call_original
+
+        execute
+      end
+
+      it 'checks the mergeability async' do
+        expect(merge_request).to receive(:check_mergeability).with(async: true)
+
+        execute
       end
 
       it 'does not call GroupMentionWorker' do
         expect(Integrations::GroupMentionWorker).not_to receive(:perform_async)
+
+        execute
       end
 
       it 'sends email to user2 about reopen of merge_request', :sidekiq_inline do
+        execute
+
         email = ActionMailer::Base.deliveries.last
         expect(email.to.first).to eq(user2.email)
         expect(email.subject).to include(merge_request.title)
       end
 
       it 'destroys cleanup schedule record' do
-        expect(merge_request.reload.cleanup_schedule).to be_nil
+        expect { execute }.to change { merge_request.reload.cleanup_schedule }
+          .to(nil)
       end
 
       it 'clears the cached merge_ref_sha' do
-        expect(merge_request.reload.merge_ref_sha).to be_nil
+        expect { execute }.to change { merge_request.reload.merge_ref_sha }
+          .to(nil)
       end
 
       context 'note creation' do
         it 'creates resource state event about merge_request reopen' do
+          execute
+
           event = merge_request.resource_state_events.last
           expect(event.state).to eq('reopened')
         end

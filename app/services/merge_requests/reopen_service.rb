@@ -15,6 +15,7 @@ module MergeRequests
         execute_hooks(merge_request, 'reopen')
         merge_request.reload_diff(current_user)
         merge_request.mark_as_unchecked
+        merge_request.check_mergeability(async: true)
         invalidate_cache_counts(merge_request, users: users)
         merge_request.update_project_counter_caches
         merge_request.cache_merge_request_closes_issues!(current_user)
