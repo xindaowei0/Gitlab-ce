@@ -91,7 +91,9 @@ class MembersFinder
 
     invited_groups_ids_including_ancestors = invited_groups_including_ancestors.select(:id)
     invited_group_members = GroupMember.with_source_id(invited_groups_ids_including_ancestors).non_minimal_access
-    return invited_group_members.select(Member.column_names) if project.share_with_group_enabled?
+
+    custom_roles_enabled = custom_role_for_project_link_enabled?(project)
+    return invited_group_members.with_shared_project_access(custom_roles_enabled) if project.share_with_group_enabled?
 
     # Return no access for invited group members when project sharing with group is disabled
     invited_group_members.coerce_to_no_access
@@ -143,6 +145,11 @@ class MembersFinder
 
       "#{member_union_table}.#{column_name}"
     end.join(',')
+  end
+
+  # overridden in EE
+  def custom_role_for_project_link_enabled?(_project)
+    false
   end
 end
 

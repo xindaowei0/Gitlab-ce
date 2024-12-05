@@ -443,25 +443,29 @@ class Member < ApplicationRecord
     end
 
     def with_group_group_sharing_access(shared_groups, custom_role_for_group_link_enabled)
-      columns = member_columns_with_group_sharing_access(custom_role_for_group_link_enabled)
+      columns = member_columns_with_shared_access(GroupGroupLink.arel_table, custom_role_for_group_link_enabled)
 
       joins("LEFT OUTER JOIN group_group_links ON members.source_id = group_group_links.shared_with_group_id")
         .select(columns)
         .where(group_group_links: { shared_group_id: shared_groups })
     end
 
+    def with_shared_project_access(custom_roles_enabled_for_project)
+      columns = member_columns_with_shared_access(ProjectGroupLink.arel_table, custom_roles_enabled_for_project)
+
+      joins("LEFT OUTER JOIN project_group_links ON members.source_id = project_group_links.group_id").select(columns)
+    end
+
     private
 
-    def member_columns_with_group_sharing_access(custom_role_for_group_link_enabled)
-      group_group_link_table = GroupGroupLink.arel_table
-
+    def member_columns_with_shared_access(link_arel_table, custom_roles_enabled)
       column_names.map do |column_name|
         case column_name
         when 'access_level'
-          args = [group_group_link_table[:group_access], arel_table[:access_level]]
+          args = [link_arel_table[:group_access], arel_table[:access_level]]
           smallest_value_arel(args, 'access_level')
         when 'member_role_id'
-          member_role_id(group_group_link_table, custom_role_for_group_link_enabled)
+          member_role_id(link_arel_table, custom_roles_enabled)
         else
           arel_table[column_name]
         end
@@ -481,7 +485,7 @@ class Member < ApplicationRecord
     end
 
     # overriden in EE
-    def member_role_id(_group_link_table, _custom_role_for_group_link_enabled)
+    def member_role_id(_link_arel_table, _custom_role_enabled)
       arel_table[:member_role_id]
     end
   end
