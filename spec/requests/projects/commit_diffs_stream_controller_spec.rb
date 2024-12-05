@@ -36,5 +36,32 @@ RSpec.describe 'Commit diffs stream', feature_category: :source_code_management 
     end
 
     include_examples 'diffs stream tests'
+
+    context 'with diffs_blob option' do
+      context 'when offset is not given' do
+        it 'streams all diffs' do
+          send_request(diff_blobs: true)
+
+          expect(response).to have_gitlab_http_status(:success)
+          expect(response.body).to include(*file_identifier_hashes(merge_request.merge_request_diff))
+        end
+      end
+
+      context 'when offset is given' do
+        let(:offset) { 1 }
+
+        it 'streams diffs except the offset' do
+          send_request(diff_blobs: true, offset: offset)
+
+          diff_files = commit_with_two_diffs.diffs.diff_files.to_a
+          offset_file_identifier_hashes = diff_files.take(offset).map(&:file_identifier_hash)
+          remaining_file_identifier_hashes = diff_files.slice(offset..).map(&:file_identifier_hash)
+
+          expect(response).to have_gitlab_http_status(:success)
+          expect(response.body).not_to include(*offset_file_identifier_hashes)
+          expect(response.body).to include(*remaining_file_identifier_hashes)
+        end
+      end
+    end
   end
 end
