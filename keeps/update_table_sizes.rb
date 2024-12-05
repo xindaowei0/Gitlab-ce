@@ -24,6 +24,8 @@ module Keeps
         change.changed_files << update_dictionary_file(table_name, classification)
       end
 
+      change.changed_files << update_rubocop_migrations_file(tables_to_update)
+
       yield(change)
     end
 
@@ -98,6 +100,38 @@ module Keeps
       File.write(dictionary_path, dictionary.to_yaml)
 
       dictionary_path
+    end
+
+    def update_rubocop_migrations_file(table_names)
+      rubocop_path = 'rubocop/rubocop-migrations.yml'
+      yaml_content = YAML.load_file(rubocop_path)
+      tables_by_classification = table_names.group_by { |_k, v| v }.transform_values { |v| v.map(&:first) }
+
+      tables_by_classification.each do |size, new_tables|
+        size = size_classification(size)
+        existing_tables = yaml_content.dig('Migration/UpdateLargeTable', size) || []
+        updated_tables = (existing_tables + new_tables.map(&:to_sym)).uniq.sort
+
+        yaml_content['Migration/UpdateLargeTable'][size] = updated_tables
+        rubocop_migrations_config[size] = updated_tables
+      end
+
+      File.write(rubocop_path, yaml_content.to_yaml)
+
+      rubocop_path
+    end
+
+    def rubocop_migrations_config
+      @rubocop_migrations_config ||= YAML.load_file('rubocop/rubocop-migrations.yml')
+    end
+
+    def size_classification(size)
+      case size
+      when 'large'
+        'LargeTables'
+      when 'over_limit'
+        'OverLimitTables'
+      end
     end
 
     def labels
