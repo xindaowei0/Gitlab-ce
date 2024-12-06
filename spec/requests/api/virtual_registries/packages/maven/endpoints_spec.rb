@@ -228,7 +228,7 @@ RSpec.describe API::VirtualRegistries::Packages::Maven::Endpoints, :aggregate_fa
 
         expect(response).to have_gitlab_http_status(:ok)
         expect(response.body).to eq('')
-        expect(upstream.cached_responses.last).to have_attributes(
+        expect(upstream.cached_responses.search_by_relative_path(path).last).to have_attributes(
           relative_path: "/#{path}",
           upstream_etag: nil,
           upstream_checked_at: Time.zone.now,

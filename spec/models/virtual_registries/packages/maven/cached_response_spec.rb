@@ -30,20 +30,6 @@ RSpec.describe VirtualRegistries::Packages::Maven::CachedResponse, type: :model,
 
       it { is_expected.to validate_uniqueness_of(:relative_path).scoped_to(:upstream_id, :status) }
 
-      context 'when upstream_id is nil' do
-        let(:new_cached_response) { build(:virtual_registries_packages_maven_cached_response) }
-
-        before do
-          cached_response.update!(upstream_id: nil)
-          new_cached_response.upstream = nil
-        end
-
-        it 'does not validate uniqueness of relative_path' do
-          new_cached_response.validate
-          expect(new_cached_response.errors.messages_for(:relative_path)).not_to include 'has already been taken'
-        end
-      end
-
       context 'with a similar cached response in a different status' do
         let!(:cached_response_in_error) do
           create(
@@ -278,6 +264,8 @@ RSpec.describe VirtualRegistries::Packages::Maven::CachedResponse, type: :model,
     it_behaves_like 'update by a loose foreign key' do
       let_it_be(:parent) { create(:virtual_registries_packages_maven_upstream) }
       let_it_be(:model) { create(:virtual_registries_packages_maven_cached_response, upstream: parent) }
+
+      let(:find_model) { model.reload }
     end
   end
 
@@ -285,6 +273,8 @@ RSpec.describe VirtualRegistries::Packages::Maven::CachedResponse, type: :model,
     it_behaves_like 'update by a loose foreign key' do
       let_it_be(:parent) { create(:group) }
       let_it_be(:model) { create(:virtual_registries_packages_maven_cached_response, group: parent) }
+
+      let(:find_model) { model.reload }
     end
   end
 

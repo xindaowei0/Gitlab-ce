@@ -8,6 +8,10 @@ module VirtualRegistries
         include Gitlab::SQL::Pattern
         include ::UpdateNamespaceStatistics
 
+        self.primary_key = :upstream_id
+
+        query_constraints :upstream_id, :relative_path, :status
+
         belongs_to :group
         belongs_to :upstream, class_name: 'VirtualRegistries::Packages::Maven::Upstream', inverse_of: :cached_responses
 
@@ -35,7 +39,7 @@ module VirtualRegistries
         validates :file_final_path, length: { maximum: 1024 }
         validates :relative_path,
           uniqueness: { scope: [:upstream_id, :status] },
-          if: -> { upstream.present? && default? }
+          if: :default?
         validates :file, presence: true
 
         mount_file_store_uploader ::VirtualRegistries::CachedResponseUploader

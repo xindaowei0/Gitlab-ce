@@ -5744,6 +5744,449 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_31 (
     calculated_at timestamp with time zone
 );
 
+CREATE TABLE virtual_registries_packages_maven_cached_responses (
+    group_id bigint NOT NULL,
+    upstream_id bigint NOT NULL,
+    upstream_checked_at timestamp with time zone DEFAULT now() NOT NULL,
+    downloaded_at timestamp with time zone DEFAULT now() NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    file_store integer DEFAULT 1 NOT NULL,
+    size integer NOT NULL,
+    relative_path text NOT NULL,
+    file text NOT NULL,
+    object_storage_key text NOT NULL,
+    upstream_etag text,
+    content_type text DEFAULT 'application/octet-stream'::text NOT NULL,
+    status smallint DEFAULT 0 NOT NULL,
+    file_final_path text,
+    file_md5 bytea,
+    file_sha1 bytea NOT NULL,
+    CONSTRAINT check_28c64d513d CHECK ((char_length(object_storage_key) <= 255)),
+    CONSTRAINT check_30b7e853d9 CHECK ((char_length(upstream_etag) <= 255)),
+    CONSTRAINT check_3f121b03fd CHECK ((char_length(file_final_path) <= 1024)),
+    CONSTRAINT check_68b105cda6 CHECK ((char_length(file) <= 255)),
+    CONSTRAINT check_731cd48dbf CHECK ((char_length(content_type) <= 255)),
+    CONSTRAINT check_d35a8e931f CHECK ((char_length(relative_path) <= 255))
+)
+PARTITION BY HASH (relative_path);
+
+CREATE TABLE gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_00 (
+    group_id bigint NOT NULL,
+    upstream_id bigint NOT NULL,
+    upstream_checked_at timestamp with time zone DEFAULT now() NOT NULL,
+    downloaded_at timestamp with time zone DEFAULT now() NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    file_store integer DEFAULT 1 NOT NULL,
+    size integer NOT NULL,
+    relative_path text NOT NULL,
+    file text NOT NULL,
+    object_storage_key text NOT NULL,
+    upstream_etag text,
+    content_type text DEFAULT 'application/octet-stream'::text NOT NULL,
+    status smallint DEFAULT 0 NOT NULL,
+    file_final_path text,
+    file_md5 bytea,
+    file_sha1 bytea NOT NULL,
+    CONSTRAINT check_28c64d513d CHECK ((char_length(object_storage_key) <= 255)),
+    CONSTRAINT check_30b7e853d9 CHECK ((char_length(upstream_etag) <= 255)),
+    CONSTRAINT check_3f121b03fd CHECK ((char_length(file_final_path) <= 1024)),
+    CONSTRAINT check_68b105cda6 CHECK ((char_length(file) <= 255)),
+    CONSTRAINT check_731cd48dbf CHECK ((char_length(content_type) <= 255)),
+    CONSTRAINT check_d35a8e931f CHECK ((char_length(relative_path) <= 255))
+);
+
+CREATE TABLE gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_01 (
+    group_id bigint NOT NULL,
+    upstream_id bigint NOT NULL,
+    upstream_checked_at timestamp with time zone DEFAULT now() NOT NULL,
+    downloaded_at timestamp with time zone DEFAULT now() NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    file_store integer DEFAULT 1 NOT NULL,
+    size integer NOT NULL,
+    relative_path text NOT NULL,
+    file text NOT NULL,
+    object_storage_key text NOT NULL,
+    upstream_etag text,
+    content_type text DEFAULT 'application/octet-stream'::text NOT NULL,
+    status smallint DEFAULT 0 NOT NULL,
+    file_final_path text,
+    file_md5 bytea,
+    file_sha1 bytea NOT NULL,
+    CONSTRAINT check_28c64d513d CHECK ((char_length(object_storage_key) <= 255)),
+    CONSTRAINT check_30b7e853d9 CHECK ((char_length(upstream_etag) <= 255)),
+    CONSTRAINT check_3f121b03fd CHECK ((char_length(file_final_path) <= 1024)),
+    CONSTRAINT check_68b105cda6 CHECK ((char_length(file) <= 255)),
+    CONSTRAINT check_731cd48dbf CHECK ((char_length(content_type) <= 255)),
+    CONSTRAINT check_d35a8e931f CHECK ((char_length(relative_path) <= 255))
+);
+
+CREATE TABLE gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_02 (
+    group_id bigint NOT NULL,
+    upstream_id bigint NOT NULL,
+    upstream_checked_at timestamp with time zone DEFAULT now() NOT NULL,
+    downloaded_at timestamp with time zone DEFAULT now() NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    file_store integer DEFAULT 1 NOT NULL,
+    size integer NOT NULL,
+    relative_path text NOT NULL,
+    file text NOT NULL,
+    object_storage_key text NOT NULL,
+    upstream_etag text,
+    content_type text DEFAULT 'application/octet-stream'::text NOT NULL,
+    status smallint DEFAULT 0 NOT NULL,
+    file_final_path text,
+    file_md5 bytea,
+    file_sha1 bytea NOT NULL,
+    CONSTRAINT check_28c64d513d CHECK ((char_length(object_storage_key) <= 255)),
+    CONSTRAINT check_30b7e853d9 CHECK ((char_length(upstream_etag) <= 255)),
+    CONSTRAINT check_3f121b03fd CHECK ((char_length(file_final_path) <= 1024)),
+    CONSTRAINT check_68b105cda6 CHECK ((char_length(file) <= 255)),
+    CONSTRAINT check_731cd48dbf CHECK ((char_length(content_type) <= 255)),
+    CONSTRAINT check_d35a8e931f CHECK ((char_length(relative_path) <= 255))
+);
+
+CREATE TABLE gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_03 (
+    group_id bigint NOT NULL,
+    upstream_id bigint NOT NULL,
+    upstream_checked_at timestamp with time zone DEFAULT now() NOT NULL,
+    downloaded_at timestamp with time zone DEFAULT now() NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    file_store integer DEFAULT 1 NOT NULL,
+    size integer NOT NULL,
+    relative_path text NOT NULL,
+    file text NOT NULL,
+    object_storage_key text NOT NULL,
+    upstream_etag text,
+    content_type text DEFAULT 'application/octet-stream'::text NOT NULL,
+    status smallint DEFAULT 0 NOT NULL,
+    file_final_path text,
+    file_md5 bytea,
+    file_sha1 bytea NOT NULL,
+    CONSTRAINT check_28c64d513d CHECK ((char_length(object_storage_key) <= 255)),
+    CONSTRAINT check_30b7e853d9 CHECK ((char_length(upstream_etag) <= 255)),
+    CONSTRAINT check_3f121b03fd CHECK ((char_length(file_final_path) <= 1024)),
+    CONSTRAINT check_68b105cda6 CHECK ((char_length(file) <= 255)),
+    CONSTRAINT check_731cd48dbf CHECK ((char_length(content_type) <= 255)),
+    CONSTRAINT check_d35a8e931f CHECK ((char_length(relative_path) <= 255))
+);
+
+CREATE TABLE gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_04 (
+    group_id bigint NOT NULL,
+    upstream_id bigint NOT NULL,
+    upstream_checked_at timestamp with time zone DEFAULT now() NOT NULL,
+    downloaded_at timestamp with time zone DEFAULT now() NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    file_store integer DEFAULT 1 NOT NULL,
+    size integer NOT NULL,
+    relative_path text NOT NULL,
+    file text NOT NULL,
+    object_storage_key text NOT NULL,
+    upstream_etag text,
+    content_type text DEFAULT 'application/octet-stream'::text NOT NULL,
+    status smallint DEFAULT 0 NOT NULL,
+    file_final_path text,
+    file_md5 bytea,
+    file_sha1 bytea NOT NULL,
+    CONSTRAINT check_28c64d513d CHECK ((char_length(object_storage_key) <= 255)),
+    CONSTRAINT check_30b7e853d9 CHECK ((char_length(upstream_etag) <= 255)),
+    CONSTRAINT check_3f121b03fd CHECK ((char_length(file_final_path) <= 1024)),
+    CONSTRAINT check_68b105cda6 CHECK ((char_length(file) <= 255)),
+    CONSTRAINT check_731cd48dbf CHECK ((char_length(content_type) <= 255)),
+    CONSTRAINT check_d35a8e931f CHECK ((char_length(relative_path) <= 255))
+);
+
+CREATE TABLE gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_05 (
+    group_id bigint NOT NULL,
+    upstream_id bigint NOT NULL,
+    upstream_checked_at timestamp with time zone DEFAULT now() NOT NULL,
+    downloaded_at timestamp with time zone DEFAULT now() NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    file_store integer DEFAULT 1 NOT NULL,
+    size integer NOT NULL,
+    relative_path text NOT NULL,
+    file text NOT NULL,
+    object_storage_key text NOT NULL,
+    upstream_etag text,
+    content_type text DEFAULT 'application/octet-stream'::text NOT NULL,
+    status smallint DEFAULT 0 NOT NULL,
+    file_final_path text,
+    file_md5 bytea,
+    file_sha1 bytea NOT NULL,
+    CONSTRAINT check_28c64d513d CHECK ((char_length(object_storage_key) <= 255)),
+    CONSTRAINT check_30b7e853d9 CHECK ((char_length(upstream_etag) <= 255)),
+    CONSTRAINT check_3f121b03fd CHECK ((char_length(file_final_path) <= 1024)),
+    CONSTRAINT check_68b105cda6 CHECK ((char_length(file) <= 255)),
+    CONSTRAINT check_731cd48dbf CHECK ((char_length(content_type) <= 255)),
+    CONSTRAINT check_d35a8e931f CHECK ((char_length(relative_path) <= 255))
+);
+
+CREATE TABLE gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_06 (
+    group_id bigint NOT NULL,
+    upstream_id bigint NOT NULL,
+    upstream_checked_at timestamp with time zone DEFAULT now() NOT NULL,
+    downloaded_at timestamp with time zone DEFAULT now() NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    file_store integer DEFAULT 1 NOT NULL,
+    size integer NOT NULL,
+    relative_path text NOT NULL,
+    file text NOT NULL,
+    object_storage_key text NOT NULL,
+    upstream_etag text,
+    content_type text DEFAULT 'application/octet-stream'::text NOT NULL,
+    status smallint DEFAULT 0 NOT NULL,
+    file_final_path text,
+    file_md5 bytea,
+    file_sha1 bytea NOT NULL,
+    CONSTRAINT check_28c64d513d CHECK ((char_length(object_storage_key) <= 255)),
+    CONSTRAINT check_30b7e853d9 CHECK ((char_length(upstream_etag) <= 255)),
+    CONSTRAINT check_3f121b03fd CHECK ((char_length(file_final_path) <= 1024)),
+    CONSTRAINT check_68b105cda6 CHECK ((char_length(file) <= 255)),
+    CONSTRAINT check_731cd48dbf CHECK ((char_length(content_type) <= 255)),
+    CONSTRAINT check_d35a8e931f CHECK ((char_length(relative_path) <= 255))
+);
+
+CREATE TABLE gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_07 (
+    group_id bigint NOT NULL,
+    upstream_id bigint NOT NULL,
+    upstream_checked_at timestamp with time zone DEFAULT now() NOT NULL,
+    downloaded_at timestamp with time zone DEFAULT now() NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    file_store integer DEFAULT 1 NOT NULL,
+    size integer NOT NULL,
+    relative_path text NOT NULL,
+    file text NOT NULL,
+    object_storage_key text NOT NULL,
+    upstream_etag text,
+    content_type text DEFAULT 'application/octet-stream'::text NOT NULL,
+    status smallint DEFAULT 0 NOT NULL,
+    file_final_path text,
+    file_md5 bytea,
+    file_sha1 bytea NOT NULL,
+    CONSTRAINT check_28c64d513d CHECK ((char_length(object_storage_key) <= 255)),
+    CONSTRAINT check_30b7e853d9 CHECK ((char_length(upstream_etag) <= 255)),
+    CONSTRAINT check_3f121b03fd CHECK ((char_length(file_final_path) <= 1024)),
+    CONSTRAINT check_68b105cda6 CHECK ((char_length(file) <= 255)),
+    CONSTRAINT check_731cd48dbf CHECK ((char_length(content_type) <= 255)),
+    CONSTRAINT check_d35a8e931f CHECK ((char_length(relative_path) <= 255))
+);
+
+CREATE TABLE gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_08 (
+    group_id bigint NOT NULL,
+    upstream_id bigint NOT NULL,
+    upstream_checked_at timestamp with time zone DEFAULT now() NOT NULL,
+    downloaded_at timestamp with time zone DEFAULT now() NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    file_store integer DEFAULT 1 NOT NULL,
+    size integer NOT NULL,
+    relative_path text NOT NULL,
+    file text NOT NULL,
+    object_storage_key text NOT NULL,
+    upstream_etag text,
+    content_type text DEFAULT 'application/octet-stream'::text NOT NULL,
+    status smallint DEFAULT 0 NOT NULL,
+    file_final_path text,
+    file_md5 bytea,
+    file_sha1 bytea NOT NULL,
+    CONSTRAINT check_28c64d513d CHECK ((char_length(object_storage_key) <= 255)),
+    CONSTRAINT check_30b7e853d9 CHECK ((char_length(upstream_etag) <= 255)),
+    CONSTRAINT check_3f121b03fd CHECK ((char_length(file_final_path) <= 1024)),
+    CONSTRAINT check_68b105cda6 CHECK ((char_length(file) <= 255)),
+    CONSTRAINT check_731cd48dbf CHECK ((char_length(content_type) <= 255)),
+    CONSTRAINT check_d35a8e931f CHECK ((char_length(relative_path) <= 255))
+);
+
+CREATE TABLE gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_09 (
+    group_id bigint NOT NULL,
+    upstream_id bigint NOT NULL,
+    upstream_checked_at timestamp with time zone DEFAULT now() NOT NULL,
+    downloaded_at timestamp with time zone DEFAULT now() NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    file_store integer DEFAULT 1 NOT NULL,
+    size integer NOT NULL,
+    relative_path text NOT NULL,
+    file text NOT NULL,
+    object_storage_key text NOT NULL,
+    upstream_etag text,
+    content_type text DEFAULT 'application/octet-stream'::text NOT NULL,
+    status smallint DEFAULT 0 NOT NULL,
+    file_final_path text,
+    file_md5 bytea,
+    file_sha1 bytea NOT NULL,
+    CONSTRAINT check_28c64d513d CHECK ((char_length(object_storage_key) <= 255)),
+    CONSTRAINT check_30b7e853d9 CHECK ((char_length(upstream_etag) <= 255)),
+    CONSTRAINT check_3f121b03fd CHECK ((char_length(file_final_path) <= 1024)),
+    CONSTRAINT check_68b105cda6 CHECK ((char_length(file) <= 255)),
+    CONSTRAINT check_731cd48dbf CHECK ((char_length(content_type) <= 255)),
+    CONSTRAINT check_d35a8e931f CHECK ((char_length(relative_path) <= 255))
+);
+
+CREATE TABLE gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_10 (
+    group_id bigint NOT NULL,
+    upstream_id bigint NOT NULL,
+    upstream_checked_at timestamp with time zone DEFAULT now() NOT NULL,
+    downloaded_at timestamp with time zone DEFAULT now() NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    file_store integer DEFAULT 1 NOT NULL,
+    size integer NOT NULL,
+    relative_path text NOT NULL,
+    file text NOT NULL,
+    object_storage_key text NOT NULL,
+    upstream_etag text,
+    content_type text DEFAULT 'application/octet-stream'::text NOT NULL,
+    status smallint DEFAULT 0 NOT NULL,
+    file_final_path text,
+    file_md5 bytea,
+    file_sha1 bytea NOT NULL,
+    CONSTRAINT check_28c64d513d CHECK ((char_length(object_storage_key) <= 255)),
+    CONSTRAINT check_30b7e853d9 CHECK ((char_length(upstream_etag) <= 255)),
+    CONSTRAINT check_3f121b03fd CHECK ((char_length(file_final_path) <= 1024)),
+    CONSTRAINT check_68b105cda6 CHECK ((char_length(file) <= 255)),
+    CONSTRAINT check_731cd48dbf CHECK ((char_length(content_type) <= 255)),
+    CONSTRAINT check_d35a8e931f CHECK ((char_length(relative_path) <= 255))
+);
+
+CREATE TABLE gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_11 (
+    group_id bigint NOT NULL,
+    upstream_id bigint NOT NULL,
+    upstream_checked_at timestamp with time zone DEFAULT now() NOT NULL,
+    downloaded_at timestamp with time zone DEFAULT now() NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    file_store integer DEFAULT 1 NOT NULL,
+    size integer NOT NULL,
+    relative_path text NOT NULL,
+    file text NOT NULL,
+    object_storage_key text NOT NULL,
+    upstream_etag text,
+    content_type text DEFAULT 'application/octet-stream'::text NOT NULL,
+    status smallint DEFAULT 0 NOT NULL,
+    file_final_path text,
+    file_md5 bytea,
+    file_sha1 bytea NOT NULL,
+    CONSTRAINT check_28c64d513d CHECK ((char_length(object_storage_key) <= 255)),
+    CONSTRAINT check_30b7e853d9 CHECK ((char_length(upstream_etag) <= 255)),
+    CONSTRAINT check_3f121b03fd CHECK ((char_length(file_final_path) <= 1024)),
+    CONSTRAINT check_68b105cda6 CHECK ((char_length(file) <= 255)),
+    CONSTRAINT check_731cd48dbf CHECK ((char_length(content_type) <= 255)),
+    CONSTRAINT check_d35a8e931f CHECK ((char_length(relative_path) <= 255))
+);
+
+CREATE TABLE gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_12 (
+    group_id bigint NOT NULL,
+    upstream_id bigint NOT NULL,
+    upstream_checked_at timestamp with time zone DEFAULT now() NOT NULL,
+    downloaded_at timestamp with time zone DEFAULT now() NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    file_store integer DEFAULT 1 NOT NULL,
+    size integer NOT NULL,
+    relative_path text NOT NULL,
+    file text NOT NULL,
+    object_storage_key text NOT NULL,
+    upstream_etag text,
+    content_type text DEFAULT 'application/octet-stream'::text NOT NULL,
+    status smallint DEFAULT 0 NOT NULL,
+    file_final_path text,
+    file_md5 bytea,
+    file_sha1 bytea NOT NULL,
+    CONSTRAINT check_28c64d513d CHECK ((char_length(object_storage_key) <= 255)),
+    CONSTRAINT check_30b7e853d9 CHECK ((char_length(upstream_etag) <= 255)),
+    CONSTRAINT check_3f121b03fd CHECK ((char_length(file_final_path) <= 1024)),
+    CONSTRAINT check_68b105cda6 CHECK ((char_length(file) <= 255)),
+    CONSTRAINT check_731cd48dbf CHECK ((char_length(content_type) <= 255)),
+    CONSTRAINT check_d35a8e931f CHECK ((char_length(relative_path) <= 255))
+);
+
+CREATE TABLE gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_13 (
+    group_id bigint NOT NULL,
+    upstream_id bigint NOT NULL,
+    upstream_checked_at timestamp with time zone DEFAULT now() NOT NULL,
+    downloaded_at timestamp with time zone DEFAULT now() NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    file_store integer DEFAULT 1 NOT NULL,
+    size integer NOT NULL,
+    relative_path text NOT NULL,
+    file text NOT NULL,
+    object_storage_key text NOT NULL,
+    upstream_etag text,
+    content_type text DEFAULT 'application/octet-stream'::text NOT NULL,
+    status smallint DEFAULT 0 NOT NULL,
+    file_final_path text,
+    file_md5 bytea,
+    file_sha1 bytea NOT NULL,
+    CONSTRAINT check_28c64d513d CHECK ((char_length(object_storage_key) <= 255)),
+    CONSTRAINT check_30b7e853d9 CHECK ((char_length(upstream_etag) <= 255)),
+    CONSTRAINT check_3f121b03fd CHECK ((char_length(file_final_path) <= 1024)),
+    CONSTRAINT check_68b105cda6 CHECK ((char_length(file) <= 255)),
+    CONSTRAINT check_731cd48dbf CHECK ((char_length(content_type) <= 255)),
+    CONSTRAINT check_d35a8e931f CHECK ((char_length(relative_path) <= 255))
+);
+
+CREATE TABLE gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_14 (
+    group_id bigint NOT NULL,
+    upstream_id bigint NOT NULL,
+    upstream_checked_at timestamp with time zone DEFAULT now() NOT NULL,
+    downloaded_at timestamp with time zone DEFAULT now() NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    file_store integer DEFAULT 1 NOT NULL,
+    size integer NOT NULL,
+    relative_path text NOT NULL,
+    file text NOT NULL,
+    object_storage_key text NOT NULL,
+    upstream_etag text,
+    content_type text DEFAULT 'application/octet-stream'::text NOT NULL,
+    status smallint DEFAULT 0 NOT NULL,
+    file_final_path text,
+    file_md5 bytea,
+    file_sha1 bytea NOT NULL,
+    CONSTRAINT check_28c64d513d CHECK ((char_length(object_storage_key) <= 255)),
+    CONSTRAINT check_30b7e853d9 CHECK ((char_length(upstream_etag) <= 255)),
+    CONSTRAINT check_3f121b03fd CHECK ((char_length(file_final_path) <= 1024)),
+    CONSTRAINT check_68b105cda6 CHECK ((char_length(file) <= 255)),
+    CONSTRAINT check_731cd48dbf CHECK ((char_length(content_type) <= 255)),
+    CONSTRAINT check_d35a8e931f CHECK ((char_length(relative_path) <= 255))
+);
+
+CREATE TABLE gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_15 (
+    group_id bigint NOT NULL,
+    upstream_id bigint NOT NULL,
+    upstream_checked_at timestamp with time zone DEFAULT now() NOT NULL,
+    downloaded_at timestamp with time zone DEFAULT now() NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    file_store integer DEFAULT 1 NOT NULL,
+    size integer NOT NULL,
+    relative_path text NOT NULL,
+    file text NOT NULL,
+    object_storage_key text NOT NULL,
+    upstream_etag text,
+    content_type text DEFAULT 'application/octet-stream'::text NOT NULL,
+    status smallint DEFAULT 0 NOT NULL,
+    file_final_path text,
+    file_md5 bytea,
+    file_sha1 bytea NOT NULL,
+    CONSTRAINT check_28c64d513d CHECK ((char_length(object_storage_key) <= 255)),
+    CONSTRAINT check_30b7e853d9 CHECK ((char_length(upstream_etag) <= 255)),
+    CONSTRAINT check_3f121b03fd CHECK ((char_length(file_final_path) <= 1024)),
+    CONSTRAINT check_68b105cda6 CHECK ((char_length(file) <= 255)),
+    CONSTRAINT check_731cd48dbf CHECK ((char_length(content_type) <= 255)),
+    CONSTRAINT check_d35a8e931f CHECK ((char_length(relative_path) <= 255))
+);
+
 CREATE TABLE abuse_events (
     id bigint NOT NULL,
     user_id bigint,
@@ -21425,42 +21868,6 @@ CREATE SEQUENCE value_stream_dashboard_counts_id_seq
 
 ALTER SEQUENCE value_stream_dashboard_counts_id_seq OWNED BY value_stream_dashboard_counts.id;
 
-CREATE TABLE virtual_registries_packages_maven_cached_responses (
-    id bigint NOT NULL,
-    group_id bigint NOT NULL,
-    upstream_id bigint,
-    upstream_checked_at timestamp with time zone DEFAULT now() NOT NULL,
-    downloaded_at timestamp with time zone DEFAULT now() NOT NULL,
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    file_store integer DEFAULT 1 NOT NULL,
-    size integer NOT NULL,
-    relative_path text NOT NULL,
-    file text NOT NULL,
-    object_storage_key text NOT NULL,
-    upstream_etag text,
-    content_type text DEFAULT 'application/octet-stream'::text NOT NULL,
-    status smallint DEFAULT 0 NOT NULL,
-    file_final_path text,
-    file_md5 bytea,
-    file_sha1 bytea NOT NULL,
-    CONSTRAINT check_28c64d513d CHECK ((char_length(object_storage_key) <= 255)),
-    CONSTRAINT check_30b7e853d9 CHECK ((char_length(upstream_etag) <= 255)),
-    CONSTRAINT check_3f121b03fd CHECK ((char_length(file_final_path) <= 1024)),
-    CONSTRAINT check_68b105cda6 CHECK ((char_length(file) <= 255)),
-    CONSTRAINT check_731cd48dbf CHECK ((char_length(content_type) <= 255)),
-    CONSTRAINT check_d35a8e931f CHECK ((char_length(relative_path) <= 255))
-);
-
-CREATE SEQUENCE virtual_registries_packages_maven_cached_responses_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-ALTER SEQUENCE virtual_registries_packages_maven_cached_responses_id_seq OWNED BY virtual_registries_packages_maven_cached_responses.id;
-
 CREATE TABLE virtual_registries_packages_maven_registries (
     id bigint NOT NULL,
     group_id bigint NOT NULL,
@@ -23170,6 +23577,38 @@ ALTER TABLE ONLY namespace_descendants ATTACH PARTITION gitlab_partitions_static
 
 ALTER TABLE ONLY namespace_descendants ATTACH PARTITION gitlab_partitions_static.namespace_descendants_31 FOR VALUES WITH (modulus 32, remainder 31);
 
+ALTER TABLE ONLY virtual_registries_packages_maven_cached_responses ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_00 FOR VALUES WITH (modulus 16, remainder 0);
+
+ALTER TABLE ONLY virtual_registries_packages_maven_cached_responses ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_01 FOR VALUES WITH (modulus 16, remainder 1);
+
+ALTER TABLE ONLY virtual_registries_packages_maven_cached_responses ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_02 FOR VALUES WITH (modulus 16, remainder 2);
+
+ALTER TABLE ONLY virtual_registries_packages_maven_cached_responses ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_03 FOR VALUES WITH (modulus 16, remainder 3);
+
+ALTER TABLE ONLY virtual_registries_packages_maven_cached_responses ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_04 FOR VALUES WITH (modulus 16, remainder 4);
+
+ALTER TABLE ONLY virtual_registries_packages_maven_cached_responses ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_05 FOR VALUES WITH (modulus 16, remainder 5);
+
+ALTER TABLE ONLY virtual_registries_packages_maven_cached_responses ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_06 FOR VALUES WITH (modulus 16, remainder 6);
+
+ALTER TABLE ONLY virtual_registries_packages_maven_cached_responses ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_07 FOR VALUES WITH (modulus 16, remainder 7);
+
+ALTER TABLE ONLY virtual_registries_packages_maven_cached_responses ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_08 FOR VALUES WITH (modulus 16, remainder 8);
+
+ALTER TABLE ONLY virtual_registries_packages_maven_cached_responses ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_09 FOR VALUES WITH (modulus 16, remainder 9);
+
+ALTER TABLE ONLY virtual_registries_packages_maven_cached_responses ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_10 FOR VALUES WITH (modulus 16, remainder 10);
+
+ALTER TABLE ONLY virtual_registries_packages_maven_cached_responses ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_11 FOR VALUES WITH (modulus 16, remainder 11);
+
+ALTER TABLE ONLY virtual_registries_packages_maven_cached_responses ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_12 FOR VALUES WITH (modulus 16, remainder 12);
+
+ALTER TABLE ONLY virtual_registries_packages_maven_cached_responses ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_13 FOR VALUES WITH (modulus 16, remainder 13);
+
+ALTER TABLE ONLY virtual_registries_packages_maven_cached_responses ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_14 FOR VALUES WITH (modulus 16, remainder 14);
+
+ALTER TABLE ONLY virtual_registries_packages_maven_cached_responses ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_15 FOR VALUES WITH (modulus 16, remainder 15);
+
 ALTER TABLE ONLY p_ci_builds ATTACH PARTITION ci_builds FOR VALUES IN ('100');
 
 ALTER TABLE ONLY p_ci_builds_metadata ATTACH PARTITION ci_builds_metadata FOR VALUES IN ('100');
@@ -24410,8 +24849,6 @@ ALTER TABLE ONLY users_statistics ALTER COLUMN id SET DEFAULT nextval('users_sta
 
 ALTER TABLE ONLY value_stream_dashboard_counts ALTER COLUMN id SET DEFAULT nextval('value_stream_dashboard_counts_id_seq'::regclass);
 
-ALTER TABLE ONLY virtual_registries_packages_maven_cached_responses ALTER COLUMN id SET DEFAULT nextval('virtual_registries_packages_maven_cached_responses_id_seq'::regclass);
-
 ALTER TABLE ONLY virtual_registries_packages_maven_registries ALTER COLUMN id SET DEFAULT nextval('virtual_registries_packages_maven_registries_id_seq'::regclass);
 
 ALTER TABLE ONLY virtual_registries_packages_maven_registry_upstreams ALTER COLUMN id SET DEFAULT nextval('virtual_registries_packages_maven_registry_upstreams_id_seq'::regclass);
@@ -25013,6 +25450,57 @@ ALTER TABLE ONLY gitlab_partitions_static.namespace_descendants_30
 
 ALTER TABLE ONLY gitlab_partitions_static.namespace_descendants_31
     ADD CONSTRAINT namespace_descendants_31_pkey PRIMARY KEY (namespace_id);
+
+ALTER TABLE ONLY virtual_registries_packages_maven_cached_responses
+    ADD CONSTRAINT virtual_registries_packages_maven_cached_responses_pkey PRIMARY KEY (upstream_id, status, relative_path);
+
+ALTER TABLE ONLY gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_00
+    ADD CONSTRAINT virtual_registries_packages_maven_cached_responses_00_pkey PRIMARY KEY (upstream_id, status, relative_path);
+
+ALTER TABLE ONLY gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_01
+    ADD CONSTRAINT virtual_registries_packages_maven_cached_responses_01_pkey PRIMARY KEY (upstream_id, status, relative_path);
+
+ALTER TABLE ONLY gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_02
+    ADD CONSTRAINT virtual_registries_packages_maven_cached_responses_02_pkey PRIMARY KEY (upstream_id, status, relative_path);
+
+ALTER TABLE ONLY gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_03
+    ADD CONSTRAINT virtual_registries_packages_maven_cached_responses_03_pkey PRIMARY KEY (upstream_id, status, relative_path);
+
+ALTER TABLE ONLY gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_04
+    ADD CONSTRAINT virtual_registries_packages_maven_cached_responses_04_pkey PRIMARY KEY (upstream_id, status, relative_path);
+
+ALTER TABLE ONLY gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_05
+    ADD CONSTRAINT virtual_registries_packages_maven_cached_responses_05_pkey PRIMARY KEY (upstream_id, status, relative_path);
+
+ALTER TABLE ONLY gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_06
+    ADD CONSTRAINT virtual_registries_packages_maven_cached_responses_06_pkey PRIMARY KEY (upstream_id, status, relative_path);
+
+ALTER TABLE ONLY gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_07
+    ADD CONSTRAINT virtual_registries_packages_maven_cached_responses_07_pkey PRIMARY KEY (upstream_id, status, relative_path);
+
+ALTER TABLE ONLY gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_08
+    ADD CONSTRAINT virtual_registries_packages_maven_cached_responses_08_pkey PRIMARY KEY (upstream_id, status, relative_path);
+
+ALTER TABLE ONLY gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_09
+    ADD CONSTRAINT virtual_registries_packages_maven_cached_responses_09_pkey PRIMARY KEY (upstream_id, status, relative_path);
+
+ALTER TABLE ONLY gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_10
+    ADD CONSTRAINT virtual_registries_packages_maven_cached_responses_10_pkey PRIMARY KEY (upstream_id, status, relative_path);
+
+ALTER TABLE ONLY gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_11
+    ADD CONSTRAINT virtual_registries_packages_maven_cached_responses_11_pkey PRIMARY KEY (upstream_id, status, relative_path);
+
+ALTER TABLE ONLY gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_12
+    ADD CONSTRAINT virtual_registries_packages_maven_cached_responses_12_pkey PRIMARY KEY (upstream_id, status, relative_path);
+
+ALTER TABLE ONLY gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_13
+    ADD CONSTRAINT virtual_registries_packages_maven_cached_responses_13_pkey PRIMARY KEY (upstream_id, status, relative_path);
+
+ALTER TABLE ONLY gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_14
+    ADD CONSTRAINT virtual_registries_packages_maven_cached_responses_14_pkey PRIMARY KEY (upstream_id, status, relative_path);
+
+ALTER TABLE ONLY gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_15
+    ADD CONSTRAINT virtual_registries_packages_maven_cached_responses_15_pkey PRIMARY KEY (upstream_id, status, relative_path);
 
 ALTER TABLE ONLY abuse_events
     ADD CONSTRAINT abuse_events_pkey PRIMARY KEY (id);
@@ -27267,9 +27755,6 @@ ALTER TABLE ONLY value_stream_dashboard_counts
 ALTER TABLE ONLY verification_codes
     ADD CONSTRAINT verification_codes_pkey PRIMARY KEY (created_at, visitor_id_code, code, phone);
 
-ALTER TABLE ONLY virtual_registries_packages_maven_cached_responses
-    ADD CONSTRAINT virtual_registries_packages_maven_cached_responses_pkey PRIMARY KEY (id);
-
 ALTER TABLE ONLY virtual_registries_packages_maven_registries
     ADD CONSTRAINT virtual_registries_packages_maven_registries_pkey PRIMARY KEY (id);
 
@@ -28572,6 +29057,108 @@ CREATE INDEX namespace_descendants_30_namespace_id_idx ON gitlab_partitions_stat
 
 CREATE INDEX namespace_descendants_31_namespace_id_idx ON gitlab_partitions_static.namespace_descendants_31 USING btree (namespace_id) WHERE (outdated_at IS NOT NULL);
 
+CREATE UNIQUE INDEX idx_vregs_pkgs_mvn_cached_resp_on_uniq_default_upt_id_relpath ON ONLY virtual_registries_packages_maven_cached_responses USING btree (upstream_id, relative_path) WHERE (status = 0);
+
+CREATE UNIQUE INDEX virtual_registries_packages_mav_upstream_id_relative_path_idx10 ON gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_10 USING btree (upstream_id, relative_path) WHERE (status = 0);
+
+CREATE UNIQUE INDEX virtual_registries_packages_mav_upstream_id_relative_path_idx11 ON gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_11 USING btree (upstream_id, relative_path) WHERE (status = 0);
+
+CREATE UNIQUE INDEX virtual_registries_packages_mav_upstream_id_relative_path_idx12 ON gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_12 USING btree (upstream_id, relative_path) WHERE (status = 0);
+
+CREATE UNIQUE INDEX virtual_registries_packages_mav_upstream_id_relative_path_idx13 ON gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_13 USING btree (upstream_id, relative_path) WHERE (status = 0);
+
+CREATE UNIQUE INDEX virtual_registries_packages_mav_upstream_id_relative_path_idx14 ON gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_14 USING btree (upstream_id, relative_path) WHERE (status = 0);
+
+CREATE UNIQUE INDEX virtual_registries_packages_mav_upstream_id_relative_path_idx15 ON gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_15 USING btree (upstream_id, relative_path) WHERE (status = 0);
+
+CREATE UNIQUE INDEX virtual_registries_packages_mave_upstream_id_relative_path_idx1 ON gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_01 USING btree (upstream_id, relative_path) WHERE (status = 0);
+
+CREATE UNIQUE INDEX virtual_registries_packages_mave_upstream_id_relative_path_idx2 ON gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_02 USING btree (upstream_id, relative_path) WHERE (status = 0);
+
+CREATE UNIQUE INDEX virtual_registries_packages_mave_upstream_id_relative_path_idx3 ON gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_03 USING btree (upstream_id, relative_path) WHERE (status = 0);
+
+CREATE UNIQUE INDEX virtual_registries_packages_mave_upstream_id_relative_path_idx4 ON gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_04 USING btree (upstream_id, relative_path) WHERE (status = 0);
+
+CREATE UNIQUE INDEX virtual_registries_packages_mave_upstream_id_relative_path_idx5 ON gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_05 USING btree (upstream_id, relative_path) WHERE (status = 0);
+
+CREATE UNIQUE INDEX virtual_registries_packages_mave_upstream_id_relative_path_idx6 ON gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_06 USING btree (upstream_id, relative_path) WHERE (status = 0);
+
+CREATE UNIQUE INDEX virtual_registries_packages_mave_upstream_id_relative_path_idx7 ON gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_07 USING btree (upstream_id, relative_path) WHERE (status = 0);
+
+CREATE UNIQUE INDEX virtual_registries_packages_mave_upstream_id_relative_path_idx8 ON gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_08 USING btree (upstream_id, relative_path) WHERE (status = 0);
+
+CREATE UNIQUE INDEX virtual_registries_packages_mave_upstream_id_relative_path_idx9 ON gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_09 USING btree (upstream_id, relative_path) WHERE (status = 0);
+
+CREATE INDEX idx_vreg_pkgs_maven_cached_responses_on_group_id_status ON ONLY virtual_registries_packages_maven_cached_responses USING btree (group_id, status);
+
+CREATE INDEX virtual_registries_packages_maven_cached__group_id_status_idx10 ON gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_10 USING btree (group_id, status);
+
+CREATE INDEX virtual_registries_packages_maven_cached__group_id_status_idx11 ON gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_11 USING btree (group_id, status);
+
+CREATE INDEX virtual_registries_packages_maven_cached__group_id_status_idx12 ON gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_12 USING btree (group_id, status);
+
+CREATE INDEX virtual_registries_packages_maven_cached__group_id_status_idx13 ON gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_13 USING btree (group_id, status);
+
+CREATE INDEX virtual_registries_packages_maven_cached__group_id_status_idx14 ON gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_14 USING btree (group_id, status);
+
+CREATE INDEX virtual_registries_packages_maven_cached__group_id_status_idx15 ON gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_15 USING btree (group_id, status);
+
+CREATE INDEX virtual_registries_packages_maven_cached_r_group_id_status_idx1 ON gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_01 USING btree (group_id, status);
+
+CREATE INDEX virtual_registries_packages_maven_cached_r_group_id_status_idx2 ON gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_02 USING btree (group_id, status);
+
+CREATE INDEX virtual_registries_packages_maven_cached_r_group_id_status_idx3 ON gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_03 USING btree (group_id, status);
+
+CREATE INDEX virtual_registries_packages_maven_cached_r_group_id_status_idx4 ON gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_04 USING btree (group_id, status);
+
+CREATE INDEX virtual_registries_packages_maven_cached_r_group_id_status_idx5 ON gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_05 USING btree (group_id, status);
+
+CREATE INDEX virtual_registries_packages_maven_cached_r_group_id_status_idx6 ON gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_06 USING btree (group_id, status);
+
+CREATE INDEX virtual_registries_packages_maven_cached_r_group_id_status_idx7 ON gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_07 USING btree (group_id, status);
+
+CREATE INDEX virtual_registries_packages_maven_cached_r_group_id_status_idx8 ON gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_08 USING btree (group_id, status);
+
+CREATE INDEX virtual_registries_packages_maven_cached_r_group_id_status_idx9 ON gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_09 USING btree (group_id, status);
+
+CREATE INDEX virtual_registries_packages_maven_cached_re_group_id_status_idx ON gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_00 USING btree (group_id, status);
+
+CREATE INDEX idx_vreg_pkgs_maven_cached_responses_on_relative_path_trigram ON ONLY virtual_registries_packages_maven_cached_responses USING gin (relative_path gin_trgm_ops);
+
+CREATE INDEX virtual_registries_packages_maven_cached_re_relative_path_idx10 ON gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_10 USING gin (relative_path gin_trgm_ops);
+
+CREATE INDEX virtual_registries_packages_maven_cached_re_relative_path_idx11 ON gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_11 USING gin (relative_path gin_trgm_ops);
+
+CREATE INDEX virtual_registries_packages_maven_cached_re_relative_path_idx12 ON gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_12 USING gin (relative_path gin_trgm_ops);
+
+CREATE INDEX virtual_registries_packages_maven_cached_re_relative_path_idx13 ON gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_13 USING gin (relative_path gin_trgm_ops);
+
+CREATE INDEX virtual_registries_packages_maven_cached_re_relative_path_idx14 ON gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_14 USING gin (relative_path gin_trgm_ops);
+
+CREATE INDEX virtual_registries_packages_maven_cached_re_relative_path_idx15 ON gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_15 USING gin (relative_path gin_trgm_ops);
+
+CREATE INDEX virtual_registries_packages_maven_cached_res_relative_path_idx1 ON gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_01 USING gin (relative_path gin_trgm_ops);
+
+CREATE INDEX virtual_registries_packages_maven_cached_res_relative_path_idx2 ON gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_02 USING gin (relative_path gin_trgm_ops);
+
+CREATE INDEX virtual_registries_packages_maven_cached_res_relative_path_idx3 ON gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_03 USING gin (relative_path gin_trgm_ops);
+
+CREATE INDEX virtual_registries_packages_maven_cached_res_relative_path_idx4 ON gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_04 USING gin (relative_path gin_trgm_ops);
+
+CREATE INDEX virtual_registries_packages_maven_cached_res_relative_path_idx5 ON gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_05 USING gin (relative_path gin_trgm_ops);
+
+CREATE INDEX virtual_registries_packages_maven_cached_res_relative_path_idx6 ON gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_06 USING gin (relative_path gin_trgm_ops);
+
+CREATE INDEX virtual_registries_packages_maven_cached_res_relative_path_idx7 ON gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_07 USING gin (relative_path gin_trgm_ops);
+
+CREATE INDEX virtual_registries_packages_maven_cached_res_relative_path_idx8 ON gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_08 USING gin (relative_path gin_trgm_ops);
+
+CREATE INDEX virtual_registries_packages_maven_cached_res_relative_path_idx9 ON gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_09 USING gin (relative_path gin_trgm_ops);
+
+CREATE INDEX virtual_registries_packages_maven_cached_resp_relative_path_idx ON gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_00 USING gin (relative_path gin_trgm_ops);
+
+CREATE UNIQUE INDEX virtual_registries_packages_maven_upstream_id_relative_path_idx ON gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_00 USING btree (upstream_id, relative_path) WHERE (status = 0);
+
 CREATE INDEX analytics_index_audit_events_part_on_created_at_and_author_id ON ONLY audit_events USING btree (created_at, author_id);
 
 CREATE INDEX analytics_index_events_on_created_at_and_author_id ON events USING btree (created_at, author_id);
@@ -29143,14 +29730,6 @@ CREATE INDEX idx_user_details_on_provisioned_by_group_id_user_id ON user_details
 CREATE INDEX idx_user_member_roles_on_member_role_id ON user_member_roles USING btree (member_role_id);
 
 CREATE INDEX idx_user_member_roles_on_user_id ON user_member_roles USING btree (user_id);
-
-CREATE INDEX idx_vreg_pkgs_maven_cached_responses_on_group_id_status ON virtual_registries_packages_maven_cached_responses USING btree (group_id, status);
-
-CREATE INDEX idx_vreg_pkgs_maven_cached_responses_on_relative_path_trigram ON virtual_registries_packages_maven_cached_responses USING gin (relative_path gin_trgm_ops);
-
-CREATE UNIQUE INDEX idx_vregs_pkgs_mvn_cached_resp_on_uniq_default_upt_id_relpath ON virtual_registries_packages_maven_cached_responses USING btree (upstream_id, relative_path) WHERE (status = 0);
-
-CREATE INDEX idx_vregs_pkgs_mvn_cached_resp_on_upst_id_status_id ON virtual_registries_packages_maven_cached_responses USING btree (upstream_id, status, id);
 
 CREATE INDEX idx_vuln_reads_for_filtering ON vulnerability_reads USING btree (project_id, state, dismissal_reason, severity DESC, vulnerability_id DESC NULLS LAST);
 
@@ -35249,6 +35828,134 @@ ALTER INDEX namespace_descendants_pkey ATTACH PARTITION gitlab_partitions_static
 ALTER INDEX index_on_namespace_descendants_outdated ATTACH PARTITION gitlab_partitions_static.namespace_descendants_31_namespace_id_idx;
 
 ALTER INDEX namespace_descendants_pkey ATTACH PARTITION gitlab_partitions_static.namespace_descendants_31_pkey;
+
+ALTER INDEX idx_vregs_pkgs_mvn_cached_resp_on_uniq_default_upt_id_relpath ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_mav_upstream_id_relative_path_idx10;
+
+ALTER INDEX idx_vregs_pkgs_mvn_cached_resp_on_uniq_default_upt_id_relpath ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_mav_upstream_id_relative_path_idx11;
+
+ALTER INDEX idx_vregs_pkgs_mvn_cached_resp_on_uniq_default_upt_id_relpath ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_mav_upstream_id_relative_path_idx12;
+
+ALTER INDEX idx_vregs_pkgs_mvn_cached_resp_on_uniq_default_upt_id_relpath ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_mav_upstream_id_relative_path_idx13;
+
+ALTER INDEX idx_vregs_pkgs_mvn_cached_resp_on_uniq_default_upt_id_relpath ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_mav_upstream_id_relative_path_idx14;
+
+ALTER INDEX idx_vregs_pkgs_mvn_cached_resp_on_uniq_default_upt_id_relpath ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_mav_upstream_id_relative_path_idx15;
+
+ALTER INDEX idx_vregs_pkgs_mvn_cached_resp_on_uniq_default_upt_id_relpath ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_mave_upstream_id_relative_path_idx1;
+
+ALTER INDEX idx_vregs_pkgs_mvn_cached_resp_on_uniq_default_upt_id_relpath ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_mave_upstream_id_relative_path_idx2;
+
+ALTER INDEX idx_vregs_pkgs_mvn_cached_resp_on_uniq_default_upt_id_relpath ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_mave_upstream_id_relative_path_idx3;
+
+ALTER INDEX idx_vregs_pkgs_mvn_cached_resp_on_uniq_default_upt_id_relpath ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_mave_upstream_id_relative_path_idx4;
+
+ALTER INDEX idx_vregs_pkgs_mvn_cached_resp_on_uniq_default_upt_id_relpath ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_mave_upstream_id_relative_path_idx5;
+
+ALTER INDEX idx_vregs_pkgs_mvn_cached_resp_on_uniq_default_upt_id_relpath ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_mave_upstream_id_relative_path_idx6;
+
+ALTER INDEX idx_vregs_pkgs_mvn_cached_resp_on_uniq_default_upt_id_relpath ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_mave_upstream_id_relative_path_idx7;
+
+ALTER INDEX idx_vregs_pkgs_mvn_cached_resp_on_uniq_default_upt_id_relpath ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_mave_upstream_id_relative_path_idx8;
+
+ALTER INDEX idx_vregs_pkgs_mvn_cached_resp_on_uniq_default_upt_id_relpath ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_mave_upstream_id_relative_path_idx9;
+
+ALTER INDEX idx_vreg_pkgs_maven_cached_responses_on_group_id_status ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached__group_id_status_idx10;
+
+ALTER INDEX idx_vreg_pkgs_maven_cached_responses_on_group_id_status ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached__group_id_status_idx11;
+
+ALTER INDEX idx_vreg_pkgs_maven_cached_responses_on_group_id_status ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached__group_id_status_idx12;
+
+ALTER INDEX idx_vreg_pkgs_maven_cached_responses_on_group_id_status ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached__group_id_status_idx13;
+
+ALTER INDEX idx_vreg_pkgs_maven_cached_responses_on_group_id_status ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached__group_id_status_idx14;
+
+ALTER INDEX idx_vreg_pkgs_maven_cached_responses_on_group_id_status ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached__group_id_status_idx15;
+
+ALTER INDEX idx_vreg_pkgs_maven_cached_responses_on_group_id_status ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached_r_group_id_status_idx1;
+
+ALTER INDEX idx_vreg_pkgs_maven_cached_responses_on_group_id_status ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached_r_group_id_status_idx2;
+
+ALTER INDEX idx_vreg_pkgs_maven_cached_responses_on_group_id_status ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached_r_group_id_status_idx3;
+
+ALTER INDEX idx_vreg_pkgs_maven_cached_responses_on_group_id_status ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached_r_group_id_status_idx4;
+
+ALTER INDEX idx_vreg_pkgs_maven_cached_responses_on_group_id_status ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached_r_group_id_status_idx5;
+
+ALTER INDEX idx_vreg_pkgs_maven_cached_responses_on_group_id_status ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached_r_group_id_status_idx6;
+
+ALTER INDEX idx_vreg_pkgs_maven_cached_responses_on_group_id_status ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached_r_group_id_status_idx7;
+
+ALTER INDEX idx_vreg_pkgs_maven_cached_responses_on_group_id_status ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached_r_group_id_status_idx8;
+
+ALTER INDEX idx_vreg_pkgs_maven_cached_responses_on_group_id_status ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached_r_group_id_status_idx9;
+
+ALTER INDEX idx_vreg_pkgs_maven_cached_responses_on_group_id_status ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached_re_group_id_status_idx;
+
+ALTER INDEX idx_vreg_pkgs_maven_cached_responses_on_relative_path_trigram ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached_re_relative_path_idx10;
+
+ALTER INDEX idx_vreg_pkgs_maven_cached_responses_on_relative_path_trigram ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached_re_relative_path_idx11;
+
+ALTER INDEX idx_vreg_pkgs_maven_cached_responses_on_relative_path_trigram ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached_re_relative_path_idx12;
+
+ALTER INDEX idx_vreg_pkgs_maven_cached_responses_on_relative_path_trigram ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached_re_relative_path_idx13;
+
+ALTER INDEX idx_vreg_pkgs_maven_cached_responses_on_relative_path_trigram ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached_re_relative_path_idx14;
+
+ALTER INDEX idx_vreg_pkgs_maven_cached_responses_on_relative_path_trigram ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached_re_relative_path_idx15;
+
+ALTER INDEX idx_vreg_pkgs_maven_cached_responses_on_relative_path_trigram ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached_res_relative_path_idx1;
+
+ALTER INDEX idx_vreg_pkgs_maven_cached_responses_on_relative_path_trigram ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached_res_relative_path_idx2;
+
+ALTER INDEX idx_vreg_pkgs_maven_cached_responses_on_relative_path_trigram ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached_res_relative_path_idx3;
+
+ALTER INDEX idx_vreg_pkgs_maven_cached_responses_on_relative_path_trigram ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached_res_relative_path_idx4;
+
+ALTER INDEX idx_vreg_pkgs_maven_cached_responses_on_relative_path_trigram ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached_res_relative_path_idx5;
+
+ALTER INDEX idx_vreg_pkgs_maven_cached_responses_on_relative_path_trigram ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached_res_relative_path_idx6;
+
+ALTER INDEX idx_vreg_pkgs_maven_cached_responses_on_relative_path_trigram ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached_res_relative_path_idx7;
+
+ALTER INDEX idx_vreg_pkgs_maven_cached_responses_on_relative_path_trigram ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached_res_relative_path_idx8;
+
+ALTER INDEX idx_vreg_pkgs_maven_cached_responses_on_relative_path_trigram ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached_res_relative_path_idx9;
+
+ALTER INDEX idx_vreg_pkgs_maven_cached_responses_on_relative_path_trigram ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached_resp_relative_path_idx;
+
+ALTER INDEX virtual_registries_packages_maven_cached_responses_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_00_pkey;
+
+ALTER INDEX virtual_registries_packages_maven_cached_responses_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_01_pkey;
+
+ALTER INDEX virtual_registries_packages_maven_cached_responses_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_02_pkey;
+
+ALTER INDEX virtual_registries_packages_maven_cached_responses_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_03_pkey;
+
+ALTER INDEX virtual_registries_packages_maven_cached_responses_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_04_pkey;
+
+ALTER INDEX virtual_registries_packages_maven_cached_responses_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_05_pkey;
+
+ALTER INDEX virtual_registries_packages_maven_cached_responses_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_06_pkey;
+
+ALTER INDEX virtual_registries_packages_maven_cached_responses_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_07_pkey;
+
+ALTER INDEX virtual_registries_packages_maven_cached_responses_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_08_pkey;
+
+ALTER INDEX virtual_registries_packages_maven_cached_responses_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_09_pkey;
+
+ALTER INDEX virtual_registries_packages_maven_cached_responses_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_10_pkey;
+
+ALTER INDEX virtual_registries_packages_maven_cached_responses_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_11_pkey;
+
+ALTER INDEX virtual_registries_packages_maven_cached_responses_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_12_pkey;
+
+ALTER INDEX virtual_registries_packages_maven_cached_responses_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_13_pkey;
+
+ALTER INDEX virtual_registries_packages_maven_cached_responses_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_14_pkey;
+
+ALTER INDEX virtual_registries_packages_maven_cached_responses_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cached_responses_15_pkey;
+
+ALTER INDEX idx_vregs_pkgs_mvn_cached_resp_on_uniq_default_upt_id_relpath ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_upstream_id_relative_path_idx;
 
 ALTER INDEX p_ci_builds_status_created_at_project_id_idx ATTACH PARTITION ci_builds_gitlab_monitor_metrics;
 
