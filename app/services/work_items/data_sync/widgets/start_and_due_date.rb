@@ -3,7 +3,7 @@
 module WorkItems
   module DataSync
     module Widgets
-      class StartAndDueDate < Base
+      class StartAndDueDate < ::WorkItems::DataSync::BaseCallback
         def before_create
           # copy StartAndDueDate
         end

@@ -3,7 +3,7 @@
 module WorkItems
   module DataSync
     module Widgets
-      class AwardEmoji < Base
+      class AwardEmoji < ::WorkItems::DataSync::BaseCallback
         def after_create
           return unless params[:operation] == :move
           return unless target_work_item.get_widget(:award_emoji)

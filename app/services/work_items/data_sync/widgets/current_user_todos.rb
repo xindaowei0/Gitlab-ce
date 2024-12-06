@@ -3,7 +3,7 @@
 module WorkItems
   module DataSync
     module Widgets
-      class CurrentUserTodos < Base
+      class CurrentUserTodos < ::WorkItems::DataSync::BaseCallback
         def after_save_commit
           # copy todos
         end

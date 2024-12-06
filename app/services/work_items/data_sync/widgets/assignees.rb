@@ -3,8 +3,10 @@
 module WorkItems
   module DataSync
     module Widgets
-      class Assignees < Base
+      class Assignees < ::WorkItems::DataSync::BaseCallback
+        BATCH_SIZE = 100
         def after_create
+          return unless params[:operation] == :move
           return unless target_work_item.get_widget(:assignees)
 
           work_item.issue_assignees.each_batch(column: :user_id, of: BATCH_SIZE) do |assignees_batch|

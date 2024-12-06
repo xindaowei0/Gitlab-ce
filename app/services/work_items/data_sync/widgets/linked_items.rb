@@ -3,7 +3,7 @@
 module WorkItems
   module DataSync
     module Widgets
-      class LinkedItems < Base
+      class LinkedItems < ::WorkItems::DataSync::BaseCallback
         def after_save_commit
           # copy LinkedItems
         end

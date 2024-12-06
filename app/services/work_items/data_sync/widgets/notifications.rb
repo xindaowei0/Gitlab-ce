@@ -3,7 +3,7 @@
 module WorkItems
   module DataSync
     module Widgets
-      class Notifications < Base
+      class Notifications < ::WorkItems::DataSync::BaseCallback
         def after_save_commit
           return unless params[:operation] == :move
           return unless target_work_item.get_widget(:notifications)

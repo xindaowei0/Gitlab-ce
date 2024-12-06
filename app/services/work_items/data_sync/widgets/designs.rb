@@ -3,7 +3,7 @@
 module WorkItems
   module DataSync
     module Widgets
-      class Designs < Base
+      class Designs < ::WorkItems::DataSync::BaseCallback
         def after_save_commit
           # copy designs
         end

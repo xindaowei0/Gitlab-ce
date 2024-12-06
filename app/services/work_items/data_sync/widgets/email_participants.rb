@@ -3,7 +3,7 @@
 module WorkItems
   module DataSync
     module Widgets
-      class EmailParticipants < Base
+      class EmailParticipants < ::WorkItems::DataSync::BaseCallback
         def after_create
           return unless params[:operation] == :move
           return unless target_work_item.get_widget(:email_participants)

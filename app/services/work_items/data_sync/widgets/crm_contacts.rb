@@ -3,7 +3,7 @@
 module WorkItems
   module DataSync
     module Widgets
-      class CrmContacts < Base
+      class CrmContacts < ::WorkItems::DataSync::BaseCallback
         def after_save_commit
           return unless target_work_item.get_widget(:crm_contacts)
 

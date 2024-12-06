@@ -117,6 +117,30 @@ class WorkItem < Issue
     def related_link_class
       WorkItems::RelatedWorkItemLink
     end
+
+    def sync_callback_class(association_name)
+      ::WorkItems::DataSync::NonWidgets.const_get(association_name.demodulize, false)
+    rescue NameError
+      nil
+    end
+
+    def non_widgets
+      non_widgets_associations.keys
+    end
+
+    def non_widgets_associations
+      {
+        related_vulnerabilities: [:vulnerability_links, :related_vulnerabilities],
+        tbd: [
+          :events, :own_events, :issue_stage_events, :assignment_events, :own_resource_state_events,
+          :resource_state_events, :feature_flags, :feature_flag_issues, :observability_metrics, :observability_logs,
+          :observability_traces, :metrics, :metric_images, :incident_management_issuable_escalation_status,
+          :incident_management_timeline_events, :status_page_published_incident, :issuable_severity, :issuable_sla,
+          :pending_escalations, :sentry_issue, :alert_management_alert, :alert_management_alerts, :user_agent_detail,
+          :issuable_resource_links, :zoom_meetings, :search_data
+        ]
+      }.freeze
+    end
   end
 
   def create_dates_source_from_current_dates

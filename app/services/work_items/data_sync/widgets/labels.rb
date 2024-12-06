@@ -3,7 +3,7 @@
 module WorkItems
   module DataSync
     module Widgets
-      class Labels < Base
+      class Labels < ::WorkItems::DataSync::BaseCallback
         def before_create
           # set labels, e.g.
           # target_work_item.label_ids = # work_item.labels = target_work_item.labels

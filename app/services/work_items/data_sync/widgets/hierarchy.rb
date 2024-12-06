@@ -3,7 +3,7 @@
 module WorkItems
   module DataSync
     module Widgets
-      class Hierarchy < Base
+      class Hierarchy < ::WorkItems::DataSync::BaseCallback
         def after_save_commit
           # copy or relink parent and child items
         end

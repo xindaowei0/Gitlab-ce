@@ -3,7 +3,7 @@
 module WorkItems
   module DataSync
     module Widgets
-      class Milestone < Base
+      class Milestone < ::WorkItems::DataSync::BaseCallback
         def before_create
           return unless target_work_item.get_widget(:milestone)
           return if work_item.milestone_id.blank?

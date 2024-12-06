@@ -3,7 +3,7 @@
 module WorkItems
   module DataSync
     module Widgets
-      class Participants < Base
+      class Participants < ::WorkItems::DataSync::BaseCallback
         def after_save_commit
           # copy user mentions
         end

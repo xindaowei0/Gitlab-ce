@@ -3,7 +3,7 @@
 module WorkItems
   module DataSync
     module Widgets
-      class Notes < Base
+      class Notes < ::WorkItems::DataSync::BaseCallback
         def after_save_commit
           # copy notes and resource events
           # ::Notes::CopyService.new(current_user, work_item, target_work_item).execute
