@@ -5,6 +5,7 @@ module Gitlab
     class StatActivity
       # Keep 5 minutes worth of samples
       SAMPLING_WINDOW_SECONDS = 60 * 5
+      PREDOMINANT_MIN_SAMPLES = 4
 
       attr_reader :connection_name
 
@@ -21,6 +22,25 @@ module Gitlab
       def write(sample)
         aggregate_sample_data(sample).each do |application, database, payload|
           update_cached_samples(application, database, payload)
+        end
+      end
+
+      # Get predominant workers for each
+      # db_config_database (gitlabhq_production_sidekiq/gitlabhq_production_sidekiq_urgent).
+      # Returns { gitlabhq_production_sidekiq -> WorkerA, gitlabhq_production_sidekiq_urgent -> WorkerB }
+      def get_predominant_workers
+        {}.tap do |res|
+          samples_by_db_config_database.each do |db_config_database, samples|
+            parsed_samples = Gitlab::Json.parse(samples)
+
+            next if parsed_samples.length < PREDOMINANT_MIN_SAMPLES
+
+            highest_workers = parsed_samples.last(PREDOMINANT_MIN_SAMPLES).map do |sample|
+              non_idle_by_worker(sample).max_by { |_worker, count| count }.first
+            end
+
+            res[db_config_database] = highest_workers.uniq.first if highest_workers.uniq.length == 1
+          end
         end
       end
 
@@ -68,6 +88,16 @@ module Gitlab
 
             [application, db_config_database, payload]
           end
+      end
+
+      def samples_by_db_config_database
+        with_redis { |c| c.hgetall(hash_key(Gitlab.process_name)) }
+      end
+
+      def non_idle_by_worker(sample)
+        sample["payload"].transform_values do |states|
+          states.reject { |state, _count| state == "idle" }.values.sum
+        end
       end
 
       def with_redis(&)
