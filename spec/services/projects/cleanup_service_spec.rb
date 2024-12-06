@@ -149,6 +149,8 @@ RSpec.describe Projects::CleanupService, feature_category: :source_code_manageme
       let(:cache_id) { note_diff_file.id }
 
       before do
+        allow(Gitlab::Git::KeepAround).to receive(:execute).and_call_original
+
         allow(cleaner)
           .to receive(:apply_bfg_object_map_stream)
           .and_yield(Gitaly::ApplyBfgObjectMapStreamResponse.new(entries: [entry]))

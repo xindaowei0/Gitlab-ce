@@ -68,6 +68,7 @@ module Projects
       ApplicationRecord.transaction do
         cleanup_merge_request_diffs(old_commit_shas)
         cleanup_note_diff_files(old_commit_shas)
+        cleanup_keep_around_refs(old_commit_shas)
       end
     end
 
@@ -100,6 +101,12 @@ module Projects
 
       # A highlighted version of the diff is stored in redis. Remove it now.
       Gitlab::DiscussionsDiff::HighlightCache.clear_multiple(ids)
+    end
+
+    def cleanup_keep_around_refs(old_commit_shas)
+      project.repository.async_delete_refs(*old_commit_shas.map do |sha|
+        "refs/#{::Repository::REF_KEEP_AROUND}/#{sha}"
+      end)
     end
 
     def repository_cleaner
