@@ -115,7 +115,7 @@ module Gitlab
           @allowed_to_push_gitlab_user_ids = []
 
           protected_branch.allowed_to_push_users.each do |github_user_data|
-            gitlab_user_id = user_finder.user_id_for(github_user_data)
+            gitlab_user_id = user_finder.user_id_for(github_user_data, ghost: false)
             next unless gitlab_user_id
 
             @allowed_to_push_gitlab_user_ids << gitlab_user_id

@@ -39,7 +39,7 @@ RSpec.describe Gitlab::GithubImport::Importer::Events::Merged, feature_category:
       .with(
         an_instance_of(Event),
         :author_id,
-        user.id,
+        an_instance_of(Gitlab::GithubImport::Representation::User),
         an_instance_of(Gitlab::Import::SourceUserMapper)
       )
 
@@ -48,7 +48,7 @@ RSpec.describe Gitlab::GithubImport::Importer::Events::Merged, feature_category:
       .with(
         an_instance_of(ResourceStateEvent),
         :user_id,
-        user.id,
+        an_instance_of(Gitlab::GithubImport::Representation::User),
         an_instance_of(Gitlab::Import::SourceUserMapper)
       )
 

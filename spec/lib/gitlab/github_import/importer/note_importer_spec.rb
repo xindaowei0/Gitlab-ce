@@ -3,18 +3,11 @@
 require 'spec_helper'
 
 RSpec.describe Gitlab::GithubImport::Importer::NoteImporter, feature_category: :importers do
-  let_it_be(:imported_from) { ::Import::HasImportSource::IMPORT_SOURCES[:github] }
-  let_it_be(:project) { create(:project, :with_import_url) }
-  let_it_be(:user) { create(:user) }
+  include Import::UserMappingHelper
 
-  let_it_be(:source_user) do
-    create(:import_source_user,
-      placeholder_user_id: user.id,
-      namespace_id: project.root_ancestor.id,
-      source_user_identifier: '4',
-      source_hostname: project.import_url
-    )
-  end
+  let_it_be(:imported_from) { ::Import::HasImportSource::IMPORT_SOURCES[:github] }
+  let_it_be_with_reload(:project) { create(:project, :repository, :github_import, :import_user_mapping_enabled) }
+  let_it_be(:user) { create(:user) }
 
   let(:client) { double(:client) }
   let(:created_at) { Time.new(2017, 1, 1, 12, 00) }
@@ -22,17 +15,28 @@ RSpec.describe Gitlab::GithubImport::Importer::NoteImporter, feature_category: :
   let(:note_body) { 'This is my note' }
   let(:import_state) { create(:import_state, :started, project: project) }
 
+  let_it_be(:github_user_id) { 1 }
+  let_it_be(:github_username) { 'alice' }
+
+  let(:github_author) do
+    Gitlab::GithubImport::Representation::User.new(id: github_user_id, login: github_username, email: 'alice@alice.com')
+  end
+
   let(:github_note) do
     Gitlab::GithubImport::Representation::Note.new(
       note_id: 100,
       noteable_id: 1,
       noteable_type: 'Issue',
-      author: Gitlab::GithubImport::Representation::User.new(id: 4, login: 'alice', email: 'alice@alice.com'),
+      author: github_author,
       note: note_body,
       created_at: created_at,
       updated_at: updated_at
     )
   end
+
+  let_it_be(:source_user) { generate_source_user(project, github_user_id) }
+
+  let(:user_references) { placeholder_user_references(Import::SOURCE_GITHUB, project.import_state.id) }
 
   let(:importer) { described_class.new(github_note, project, client) }
   let(:user_mapping_enabled) { true }
@@ -41,7 +45,7 @@ RSpec.describe Gitlab::GithubImport::Importer::NoteImporter, feature_category: :
     project.build_or_assign_import_data(data: { user_contribution_mapping_enabled: user_mapping_enabled })
   end
 
-  describe '#execute' do
+  describe '#execute', :clean_gitlab_redis_shared_state do
     context 'when the noteable exists' do
       let!(:issue_row) { create(:issue, project: project, iid: 1) }
 
@@ -78,18 +82,47 @@ RSpec.describe Gitlab::GithubImport::Importer::NoteImporter, feature_category: :
             )
             .and_call_original
 
-          expect_next_instance_of(::Import::PlaceholderReferences::PushService,
-            import_source: ::Import::SOURCE_GITHUB,
-            import_uid: project.import_state.id,
-            source_user_id: source_user.id,
-            source_user_namespace_id: project.root_ancestor.id,
-            model: Note,
-            user_reference_column: :author_id,
-            numeric_key: an_instance_of(Integer)) do |push_service|
-              expect(push_service).to receive(:execute).and_call_original
-            end
-
           importer.execute
+
+          expect(user_references).to match_array([
+            ['Note', kind_of(Integer), 'author_id', source_user.id]
+          ])
+        end
+
+        context 'when author is the GitHub ghost user' do
+          let(:github_username) { 'ghost' }
+
+          it 'maps to the GitLab ghost user but does not push a reference' do
+            expect(ApplicationRecord)
+              .to receive(:legacy_bulk_insert)
+              .with(
+                Note.table_name,
+                [hash_including(author_id: Gitlab::GithubImport.ghost_user_id)],
+                { return_ids: true }
+              )
+
+            importer.execute
+
+            expect(user_references).to be_empty
+          end
+        end
+
+        context 'when there is no GitHub author' do
+          let(:github_author) { nil }
+
+          it 'maps to the GitLab ghost user but does not push a reference' do
+            expect(ApplicationRecord)
+              .to receive(:legacy_bulk_insert)
+              .with(
+                Note.table_name,
+                [hash_including(author_id: Gitlab::GithubImport.ghost_user_id)],
+                { return_ids: true }
+              )
+
+            importer.execute
+
+            expect(user_references).to be_empty
+          end
         end
       end
 
@@ -132,10 +165,9 @@ RSpec.describe Gitlab::GithubImport::Importer::NoteImporter, feature_category: :
               )
               .and_call_original
 
-            expect(::Import::PlaceholderReferences::PushService)
-              .not_to receive(:new)
-
             importer.execute
+
+            expect(user_references).to be_empty
           end
         end
 

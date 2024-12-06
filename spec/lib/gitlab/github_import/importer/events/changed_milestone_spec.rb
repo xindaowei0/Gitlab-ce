@@ -66,7 +66,7 @@ RSpec.describe Gitlab::GithubImport::Importer::Events::ChangedMilestone, feature
       .with(
         an_instance_of(ResourceMilestoneEvent),
         :user_id,
-        user.id,
+        an_instance_of(Gitlab::GithubImport::Representation::User),
         an_instance_of(Gitlab::Import::SourceUserMapper)
       )
 

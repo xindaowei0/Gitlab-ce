@@ -45,7 +45,7 @@ RSpec.describe Gitlab::GithubImport::PushPlaceholderReferences, feature_category
     end
 
     it 'pushes the reference using .from_record' do
-      importer.push_with_record(gitlab_note, :author_id, source_id, user_mapper)
+      importer.push_with_record(gitlab_note, :author_id, github_note.author, user_mapper)
 
       expect(::Import::PlaceholderReferences::PushService)
         .to have_received(:from_record)
@@ -55,6 +55,22 @@ RSpec.describe Gitlab::GithubImport::PushPlaceholderReferences, feature_category
           record: gitlab_note,
           source_user: import_source_user,
           user_reference_column: :author_id)
+    end
+
+    it 'does not push the reference when associated user is GitLab ghost' do
+      gitlab_note.author_id = Gitlab::GithubImport.ghost_user_id
+
+      expect(::Import::PlaceholderReferences::PushService).not_to receive(:new)
+
+      importer.push_with_record(gitlab_note, :author_id, github_note.author, user_mapper)
+    end
+
+    it 'does not push the reference when associated user is nil' do
+      gitlab_note.author_id = nil
+
+      expect(::Import::PlaceholderReferences::PushService).not_to receive(:new)
+
+      importer.push_with_record(gitlab_note, :author_id, github_note.author, user_mapper)
     end
   end
 
@@ -82,7 +98,8 @@ RSpec.describe Gitlab::GithubImport::PushPlaceholderReferences, feature_category
   end
 
   describe '#push_with_composite_key' do
-    let(:composite_key) { { "user_id" => "user_id", "merge_request_id" => "merge_request_id" } }
+    let(:record) { create(:issue_assignee) }
+    let(:composite_key) { { "user_id" => "anything", "issue_id" => "anything" } }
 
     before do
       allow(::Import::PlaceholderReferences::PushService)
@@ -90,7 +107,7 @@ RSpec.describe Gitlab::GithubImport::PushPlaceholderReferences, feature_category
     end
 
     it 'pushes the reference with composite key' do
-      importer.push_with_composite_key(gitlab_note, :user_id, composite_key, source_id, user_mapper)
+      importer.push_with_composite_key(record, :user_id, composite_key, source_id, user_mapper)
 
       expect(::Import::PlaceholderReferences::PushService)
         .to have_received(:new)
@@ -99,10 +116,26 @@ RSpec.describe Gitlab::GithubImport::PushPlaceholderReferences, feature_category
           import_uid: project.import_state.id,
           source_user_id: import_source_user.id,
           source_user_namespace_id: import_source_user.namespace_id,
-          model: gitlab_note.class,
+          model: record.class,
           user_reference_column: :user_id,
           composite_key: composite_key
         )
+    end
+
+    it 'does not push the reference when associated user is GitLab ghost' do
+      record.user_id = Gitlab::GithubImport.ghost_user_id
+
+      expect(::Import::PlaceholderReferences::PushService).not_to receive(:new)
+
+      importer.push_with_composite_key(record, :user_id, composite_key, source_id, user_mapper)
+    end
+
+    it 'does not push the reference when associated user is nil' do
+      record.user_id = nil
+
+      expect(::Import::PlaceholderReferences::PushService).not_to receive(:new)
+
+      importer.push_with_composite_key(record, :user_id, composite_key, source_id, user_mapper)
     end
   end
 end

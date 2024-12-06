@@ -25,12 +25,12 @@ module Gitlab
 
             user_finder = GithubImport::UserFinder.new(project, client)
 
-            gitlab_user_id = user_finder.user_id_for(review.author)
+            gitlab_user_id = user_finder.user_id_for(review.author, ghost: true)
 
             if gitlab_user_id
               add_review_note!(gitlab_user_id)
               add_approval!(gitlab_user_id)
-              add_reviewer!(gitlab_user_id) if options[:add_reviewer]
+              add_reviewer!(gitlab_user_id) if options[:add_reviewer] && gitlab_user_id != Gitlab::Github.ghost_user_id
             else
               # TODO this method and this if/else can be removed when `github_user_mapping` flag is removed
               # because there will always be a gitlab_user_id when using placeholder users.
@@ -76,7 +76,7 @@ module Gitlab
 
             return unless mapper.user_mapping_enabled?
 
-            push_with_record(note, :author_id, review.author.id, mapper.user_mapper)
+            push_with_record(note, :author_id, review.author, mapper.user_mapper)
           end
 
           def note_attributes(author_id, note, extra = {})
@@ -101,8 +101,8 @@ module Gitlab
 
             return unless mapper.user_mapping_enabled? && approval
 
-            push_with_record(approval, :user_id, review.author.id, mapper.user_mapper)
-            push_with_record(approval_system_note, :author_id, review.author.id, mapper.user_mapper)
+            push_with_record(approval, :user_id, review.author, mapper.user_mapper)
+            push_with_record(approval_system_note, :author_id, review.author, mapper.user_mapper)
           end
 
           def add_reviewer!(user_id)
@@ -110,7 +110,7 @@ module Gitlab
 
             return unless mapper.user_mapping_enabled? && reviewer
 
-            push_with_record(reviewer, :user_id, review.author.id, mapper.user_mapper)
+            push_with_record(reviewer, :user_id, review.author, mapper.user_mapper)
           end
 
           def submitted_at

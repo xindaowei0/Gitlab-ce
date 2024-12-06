@@ -51,7 +51,7 @@ RSpec.describe Gitlab::GithubImport::Importer::Events::ChangedLabel, feature_cat
       .with(
         an_instance_of(ResourceLabelEvent),
         :user_id,
-        user.id,
+        an_instance_of(Gitlab::GithubImport::Representation::User),
         an_instance_of(Gitlab::Import::SourceUserMapper)
       )
 

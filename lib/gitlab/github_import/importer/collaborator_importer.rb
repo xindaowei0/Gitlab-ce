@@ -18,7 +18,7 @@ module Gitlab
 
         def execute
           user_finder = GithubImport::UserFinder.new(project, client)
-          user_id = user_finder.user_id_for(collaborator)
+          user_id = user_finder.user_id_for(collaborator, ghost: false)
           return if user_id.nil?
 
           access_level = map_access_level

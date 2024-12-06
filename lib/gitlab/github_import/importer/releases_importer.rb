@@ -31,11 +31,11 @@ module Gitlab
           inserted_ids = bulk_insert(rows)
 
           if mapper.user_mapping_enabled?
-            inserted_ids.zip(github_users).each do |id, user|
+            inserted_ids.zip(github_users).each do |id, github_user|
               # `id` is the GitLab Release ID we just inserted.
               # `user` is the GitHub user object.
               release = Release.find_by(id: id, project_id: project.id) # rubocop:disable CodeReuse/ActiveRecord -- required
-              push_with_record(release, :author_id, user[:id], mapper.user_mapper)
+              push_with_record(release, :author_id, github_user, mapper.user_mapper)
             end
           end
 
@@ -54,8 +54,10 @@ module Gitlab
           existing_tags.add(release[:tag_name])
           # when release author is nil (deleted on github) we assign the ghost user
           github_users.push(
-            id: release.dig(:author, :id) || Gitlab::GithubImport.ghost_user_id,
-            login: release.dig(:author, :login) || 'ghost'
+            Representation::User.from_json_hash({
+              id: release.dig(:author, :id) || Gitlab::GithubImport.ghost_user_id,
+              login: release.dig(:author, :login) || 'ghost'
+            })
           )
 
           {

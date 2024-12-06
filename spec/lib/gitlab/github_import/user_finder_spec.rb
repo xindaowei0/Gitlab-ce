@@ -27,7 +27,7 @@ RSpec.describe Gitlab::GithubImport::UserFinder, :clean_gitlab_redis_shared_stat
         user = { id: 4, login: 'kittens' }
         note = { author: user }
 
-        expect(finder).to receive(:user_id_for).with(user).and_return(42)
+        expect(finder).to receive(:user_id_for).with(user, ghost: true).and_return(42)
 
         expect(finder.author_id_for(note)).to eq([42, true])
       end
@@ -36,7 +36,7 @@ RSpec.describe Gitlab::GithubImport::UserFinder, :clean_gitlab_redis_shared_stat
         user = { id: 4, login: 'kittens' }
         note = { author: user }
 
-        expect(finder).to receive(:user_id_for).with(user).and_return(nil)
+        expect(finder).to receive(:user_id_for).with(user, ghost: true).and_return(nil)
 
         expect(finder.author_id_for(note)).to eq([project.creator_id, false])
       end
@@ -50,6 +50,20 @@ RSpec.describe Gitlab::GithubImport::UserFinder, :clean_gitlab_redis_shared_stat
       it 'returns the ID of the ghost user when the given object is nil' do
         expect(finder.author_id_for(nil)).to eq([Users::Internal.ghost.id, true])
       end
+
+      it 'returns the ID of the ghost user when the object user is the GitHub ghost user' do
+        user = { id: 4, login: 'ghost' }
+        note = { author: user }
+
+        expect(finder.author_id_for(note)).to eq([Users::Internal.ghost.id, true])
+      end
+
+      it 'returns the ID of the ghost user when the object user is missing its username data' do
+        user = { id: 4 }
+        note = { author: user }
+
+        expect(finder.author_id_for(note)).to eq([Users::Internal.ghost.id, true])
+      end
     end
 
     context 'with a non-default author_key' do
@@ -57,7 +71,7 @@ RSpec.describe Gitlab::GithubImport::UserFinder, :clean_gitlab_redis_shared_stat
 
       shared_examples 'user ID finder' do |author_key|
         it 'returns the user ID for an object' do
-          expect(finder).to receive(:user_id_for).with(user).and_return(42)
+          expect(finder).to receive(:user_id_for).with(user, ghost: true).and_return(42)
 
           expect(finder.author_id_for(issue_event, author_key: author_key)).to eq([42, true])
         end
@@ -89,24 +103,43 @@ RSpec.describe Gitlab::GithubImport::UserFinder, :clean_gitlab_redis_shared_stat
     end
   end
 
-  describe '#assignee_id_for' do
-    it 'returns the user ID for the assignee of an issuable' do
-      user = { id: 4, login: 'kittens' }
-      issue = { assignee: user }
-
-      expect(finder).to receive(:user_id_for).with(user).and_return(42)
-      expect(finder.assignee_id_for(issue)).to eq(42)
-    end
-
-    it 'returns nil if the issuable does not have an assignee' do
-      issue = { assignee: nil }
-
-      expect(finder).not_to receive(:user_id_for)
-      expect(finder.assignee_id_for(issue)).to be_nil
-    end
-  end
-
   describe '#user_id_for' do
+    context 'when user is nil' do
+      let(:user) { nil }
+
+      it 'returns nil when ghost param is false' do
+        expect(finder.user_id_for(user, ghost: false)).to be_nil
+      end
+
+      it 'returns GitLab ghost when ghost param is true' do
+        expect(finder.user_id_for(user, ghost: true)).to eq(Users::Internal.ghost.id)
+      end
+    end
+
+    context 'when user is GitHub ghost' do
+      let(:user) { { id: 4, login: 'ghost' } }
+
+      it 'returns nil when ghost param is false' do
+        expect(finder.user_id_for(user, ghost: false)).to be_nil
+      end
+
+      it 'returns GitLab ghost when ghost param is true' do
+        expect(finder.user_id_for(user, ghost: true)).to eq(Users::Internal.ghost.id)
+      end
+    end
+
+    context 'when user is missing its username data' do
+      let(:user) { { id: 4 } }
+
+      it 'returns nil when ghost param is false' do
+        expect(finder.user_id_for(user, ghost: false)).to be_nil
+      end
+
+      it 'returns GitLab ghost when ghost param is true' do
+        expect(finder.user_id_for(user, ghost: true)).to eq(Users::Internal.ghost.id)
+      end
+    end
+
     context 'when user mapping is disabled' do
       let(:user_mapping_enabled) { false }
 
@@ -114,7 +147,7 @@ RSpec.describe Gitlab::GithubImport::UserFinder, :clean_gitlab_redis_shared_stat
         user = { id: 4, login: 'kittens' }
 
         expect(finder).to receive(:find).with(user[:id], user[:login]).and_return(42)
-        expect(finder.user_id_for(user)).to eq(42)
+        expect(finder.user_id_for(user, ghost: true)).to eq(42)
       end
     end
 
@@ -130,18 +163,14 @@ RSpec.describe Gitlab::GithubImport::UserFinder, :clean_gitlab_redis_shared_stat
       it 'returns the mapped_user_id of source user with matching user identifier' do
         user = { id: 7, login: 'anything' }
 
-        expect(finder.user_id_for(user)).to eq(source_user.mapped_user_id)
+        expect(finder.user_id_for(user, ghost: true)).to eq(source_user.mapped_user_id)
       end
 
       it 'creates a new source user when user identifier does not match' do
         user = { id: 6, login: 'anything' }
 
-        expect { finder.user_id_for(user) }.to change { Import::SourceUser.count }.by(1)
-        expect(finder.user_id_for(user)).not_to eq(source_user.mapped_user_id)
-      end
-
-      it 'does not fail with empty input' do
-        expect(finder.user_id_for(nil)).to eq(nil)
+        expect { finder.user_id_for(user, ghost: true) }.to change { Import::SourceUser.count }.by(1)
+        expect(finder.user_id_for(user, ghost: true)).not_to eq(source_user.mapped_user_id)
       end
     end
   end

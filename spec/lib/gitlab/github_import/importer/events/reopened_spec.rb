@@ -90,7 +90,7 @@ RSpec.describe Gitlab::GithubImport::Importer::Events::Reopened, :aggregate_fail
       .with(
         an_instance_of(Event),
         :author_id,
-        issue_event[:actor].id,
+        an_instance_of(Gitlab::GithubImport::Representation::User),
         an_instance_of(Gitlab::Import::SourceUserMapper)
       )
 
@@ -99,7 +99,7 @@ RSpec.describe Gitlab::GithubImport::Importer::Events::Reopened, :aggregate_fail
       .with(
         an_instance_of(ResourceStateEvent),
         :user_id,
-        issue_event[:actor].id,
+        an_instance_of(Gitlab::GithubImport::Representation::User),
         an_instance_of(Gitlab::Import::SourceUserMapper)
       )
 

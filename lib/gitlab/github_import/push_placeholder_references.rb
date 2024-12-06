@@ -6,9 +6,10 @@ module Gitlab
     module PushPlaceholderReferences
       # Pushes a placeholder reference using .from_record
       # Used when the record is available and the reference only requires a numeric key
-      def push_with_record(record, attribute, source_user_identifier, user_mapper)
-        source_user = user_mapper.find_source_user(source_user_identifier)
+      def push_with_record(record, attribute, github_user_representation, user_mapper)
+        return if record.send(attribute).in?([nil, GithubImport.ghost_user_id]) # rubocop:disable GitlabSecurity/PublicSend -- Safe to use as we control both variables
 
+        source_user = user_mapper.find_source_user(github_user_representation.id)
         return if source_user.accepted_status?
 
         ::Import::PlaceholderReferences::PushService.from_record(
@@ -23,10 +24,11 @@ module Gitlab
       # Pushes placeholder references for each Note record found via an id look-up using .new
       # This is used as Note records are created using legacy_bulk_insert which
       # can return the ids of records created, but not the records themselves
+      #
+      # Calling code must not call this method if associated user ID is nil or GithubImport.ghost_user_id.
       def push_refs_with_ids(ids, model, user_mapper)
         ids.each do |id|
           source_user = user_mapper.find_source_user(note[:author].id)
-
           next if source_user.accepted_status?
 
           ::Import::PlaceholderReferences::PushService.new(
@@ -43,6 +45,8 @@ module Gitlab
       # Pushes a placeholder reference using a composite key.
       # This is used when the record requires a composite key for the reference.
       def push_with_composite_key(record, attribute, composite_key, source_user_identifier, user_mapper)
+        return if record.send(attribute).in?([nil, GithubImport.ghost_user_id]) # rubocop:disable GitlabSecurity/PublicSend -- Safe to use as we control both variables
+
         source_user = user_mapper.find_source_user(source_user_identifier)
         return if source_user.accepted_status?
 

@@ -68,7 +68,7 @@ RSpec.describe Gitlab::GithubImport::Importer::ReleasesImporter, feature_categor
           .with(
             an_instance_of(Release),
             :author_id,
-            1,
+            an_instance_of(Gitlab::GithubImport::Representation::User),
             an_instance_of(Gitlab::Import::SourceUserMapper)
           )
 

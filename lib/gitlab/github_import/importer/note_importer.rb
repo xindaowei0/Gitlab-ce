@@ -51,6 +51,8 @@ module Gitlab
           # Gitlab::GithubImport::Importer::NoteAttachmentsImporter.
           ids = ApplicationRecord.legacy_bulk_insert(Note.table_name, [attributes], return_ids: true) # rubocop:disable Gitlab/BulkInsert
 
+          return if attributes[:author_id] == GithubImport.ghost_user_id
+
           push_refs_with_ids(ids, Note, mapper.user_mapper) if mapper.user_mapping_enabled?
         end
 

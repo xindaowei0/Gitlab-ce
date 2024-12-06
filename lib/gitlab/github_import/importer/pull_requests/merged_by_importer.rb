@@ -22,12 +22,12 @@ module Gitlab
           def execute
             user_finder = GithubImport::UserFinder.new(project, client)
 
-            gitlab_user_id = user_finder.user_id_for(merged_by)
+            gitlab_user_id = user_finder.user_id_for(merged_by, ghost: true)
 
             metrics_upsert(gitlab_user_id)
 
             if mapper.user_mapping_enabled?
-              push_with_record(merge_request.metrics, :merged_by_id, merged_by.id, mapper.user_mapper)
+              push_with_record(merge_request.metrics, :merged_by_id, merged_by, mapper.user_mapper)
             else
               add_legacy_note!
             end

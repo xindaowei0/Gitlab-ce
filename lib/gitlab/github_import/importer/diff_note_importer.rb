@@ -83,6 +83,7 @@ module Gitlab
 
           ids = ApplicationRecord.legacy_bulk_insert(LegacyDiffNote.table_name, [attributes], return_ids: true)
 
+          return if attributes[:author_id].in?([nil, GithubImport.ghost_user_id])
           return unless mapper.user_mapping_enabled?
 
           push_refs_with_ids(ids, LegacyDiffNote, mapper.user_mapper)
@@ -111,7 +112,7 @@ module Gitlab
 
           return unless mapper.user_mapping_enabled?
 
-          push_with_record(record, :author_id, note.author.id, mapper.user_mapper)
+          push_with_record(record, :author_id, note.author, mapper.user_mapper)
         end
 
         def note_body

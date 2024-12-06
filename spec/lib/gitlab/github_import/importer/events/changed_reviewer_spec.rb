@@ -94,7 +94,7 @@ RSpec.describe Gitlab::GithubImport::Importer::Events::ChangedReviewer, feature_
       .with(
         an_instance_of(Note),
         :author_id,
-        review_requester.id,
+        an_instance_of(Gitlab::GithubImport::Representation::User),
         an_instance_of(Gitlab::Import::SourceUserMapper)
       )
 

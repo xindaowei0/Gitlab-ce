@@ -3,7 +3,9 @@
 require 'spec_helper'
 
 RSpec.describe Gitlab::GithubImport::Importer::DiffNoteImporter, :aggregate_failures, feature_category: :importers do
-  let_it_be(:project) { create(:project, :repository, :with_import_url) }
+  include Import::UserMappingHelper
+
+  let_it_be_with_reload(:project) { create(:project, :repository, :github_import, :import_user_mapping_enabled) }
   let_it_be(:user) { create(:user) }
 
   let(:client) { instance_double(Gitlab::GithubImport::Client) }
@@ -20,6 +22,17 @@ RSpec.describe Gitlab::GithubImport::Importer::DiffNoteImporter, :aggregate_fail
     +Hello world'
   end
 
+  let_it_be(:github_user_id) { 1 }
+  let_it_be(:github_username) { 'github_username' }
+
+  let(:github_user_representation) do
+    Gitlab::GithubImport::Representation::User.new(id: github_user_id, login: github_username)
+  end
+
+  let_it_be(:source_user) { generate_source_user(project, github_user_id) }
+
+  let(:user_references) { placeholder_user_references(Import::SOURCE_GITHUB, project.import_state.id) }
+
   let(:note_representation) do
     Gitlab::GithubImport::Representation::DiffNote.new(
       noteable_type: 'MergeRequest',
@@ -27,7 +40,7 @@ RSpec.describe Gitlab::GithubImport::Importer::DiffNoteImporter, :aggregate_fail
       commit_id: '123abc',
       original_commit_id: 'original123abc',
       file_path: file_path,
-      author: Gitlab::GithubImport::Representation::User.new(id: user.id, login: user.username),
+      author: github_user_representation,
       note: note_body,
       created_at: created_at,
       updated_at: updated_at,
@@ -79,27 +92,12 @@ RSpec.describe Gitlab::GithubImport::Importer::DiffNoteImporter, :aggregate_fail
       note = project.notes.diff_notes.take
       expect(note).to be_valid
       expect(note.author_id).to eq(project.creator_id)
-      expect(note.note).to eq("*Created by: #{user.username}*\n\nHello")
+      expect(note.note).to eq("*Created by: #{github_username}*\n\nHello")
     end
   end
 
-  describe '#execute' do
+  describe '#execute', :clean_gitlab_redis_shared_state do
     context 'when user mapping is enabled' do
-      let_it_be(:source_user) do
-        create(
-          :import_source_user,
-          placeholder_user_id: user.id,
-          source_user_identifier: user.id,
-          source_username: user.username,
-          source_hostname: project.import_url,
-          namespace_id: project.root_ancestor.id
-        )
-      end
-
-      before do
-        project.build_or_assign_import_data(data: { user_contribution_mapping_enabled: true })
-      end
-
       context 'when the merge request no longer exists' do
         it 'does not import anything' do
           expect(ApplicationRecord).not_to receive(:legacy_bulk_insert)
@@ -123,16 +121,32 @@ RSpec.describe Gitlab::GithubImport::Importer::DiffNoteImporter, :aggregate_fail
           end
         end
 
-        it 'pushes placeholder references with ids' do
-          expect(subject)
-            .to receive(:push_refs_with_ids)
-            .with(
-              array_including(be_an(Integer)),
-              LegacyDiffNote,
-              an_instance_of(Gitlab::Import::SourceUserMapper)
-            )
-
+        it 'pushes placeholder references' do
           subject.execute
+
+          expect(user_references).to match_array([
+            ['LegacyDiffNote', kind_of(Integer), 'author_id', source_user.id]
+          ])
+        end
+
+        context 'when GitHub author is ghost' do
+          let(:github_username) { 'ghost' }
+
+          it 'does not push placeholder references' do
+            subject.execute
+
+            expect(user_references).to be_empty
+          end
+        end
+
+        context 'when GitHub author is nil' do
+          let(:github_user_representation) { nil }
+
+          it 'does not push placeholder references' do
+            subject.execute
+
+            expect(user_references).to be_empty
+          end
         end
 
         it_behaves_like 'diff notes without suggestion'
@@ -148,16 +162,31 @@ RSpec.describe Gitlab::GithubImport::Importer::DiffNoteImporter, :aggregate_fail
           end
 
           it 'pushes placeholder references with record' do
-            expect(subject)
-              .to receive(:push_with_record)
-              .with(
-                an_instance_of(DiffNote),
-                :author_id,
-                user.id,
-                an_instance_of(Gitlab::Import::SourceUserMapper)
-              )
-
             subject.execute
+
+            expect(user_references).to match_array([
+              ['DiffNote', kind_of(Integer), 'author_id', source_user.id]
+            ])
+          end
+
+          context 'when GitHub author is ghost' do
+            let(:github_username) { 'ghost' }
+
+            it 'does not push placeholder references' do
+              subject.execute
+
+              expect(user_references).to be_empty
+            end
+          end
+
+          context 'when GitHub author is nil' do
+            let(:github_user_representation) { nil }
+
+            it 'does not push placeholder references' do
+              subject.execute
+
+              expect(user_references).to be_empty
+            end
           end
 
           it 'imports the note as diff note' do
@@ -177,7 +206,7 @@ RSpec.describe Gitlab::GithubImport::Importer::DiffNoteImporter, :aggregate_fail
             expect(note.noteable_id).to eq(merge_request.id)
             expect(note.project_id).to eq(project.id)
             expect(note.namespace_id).to eq(project.project_namespace_id)
-            expect(note.author_id).to eq(user.id)
+            expect(note.author_id).to eq(source_user.mapped_user_id)
             expect(note.system).to eq(false)
             expect(note.discussion_id).to eq(discussion_id)
             expect(note.commit_id).to eq('original123abc')
@@ -292,9 +321,9 @@ RSpec.describe Gitlab::GithubImport::Importer::DiffNoteImporter, :aggregate_fail
         it 'does not push placeholder references' do
           stub_user_finder(user.id, true)
 
-          expect(subject).not_to receive(:push_note_refs_with_ids)
-
           subject.execute
+
+          expect(user_references).to be_empty
         end
 
         it_behaves_like 'diff notes without suggestion'
@@ -314,9 +343,9 @@ RSpec.describe Gitlab::GithubImport::Importer::DiffNoteImporter, :aggregate_fail
           end
 
           it 'does not push placeholder references' do
-            expect(subject).not_to receive(:push_with_record)
-
             subject.execute
+
+            expect(user_references).to be_empty
           end
 
           it 'imports the note as diff note' do
