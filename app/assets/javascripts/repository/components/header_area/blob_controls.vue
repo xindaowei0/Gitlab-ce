@@ -20,7 +20,10 @@ import { InternalEvents } from '~/tracking';
 import { FIND_FILE_BUTTON_CLICK } from '~/tracking/constants';
 import { updateElementsVisibility } from '~/repository/utils/dom';
 import blobControlsQuery from '~/repository/queries/blob_controls.query.graphql';
+import blobInfoQuery from 'shared_queries/repository/blob_info.query.graphql';
 import { getRefType } from '~/repository/utils/ref_type';
+import DefaultActions from 'jh_else_ce/blob/components/blob_header_default_actions.vue';
+import { SIMPLE_BLOB_VIEWER } from 'jh_else_ce/blob/components/constants';
 
 export default {
   i18n: {
@@ -33,6 +36,7 @@ export default {
   buttonClassList: 'sm:gl-w-auto gl-w-full sm:gl-mt-0 gl-mt-3',
   components: {
     GlButton,
+    DefaultActions,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -67,6 +71,26 @@ export default {
       required: false,
       default: null,
     },
+    hideDefaultActions: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
+    hideViewerSwitcher: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
+    activeViewerType: {
+      type: String,
+      required: false,
+      default: SIMPLE_BLOB_VIEWER,
+    },
+    hasRenderError: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
   },
   data() {
     return {
@@ -86,6 +110,7 @@ export default {
           },
         },
       },
+      viewer: this.hideViewerSwitcher ? null : this.activeViewerType,
     };
   },
   computed: {
@@ -100,6 +125,12 @@ export default {
     },
     showBlameButton() {
       return !this.blobInfo.storedExternally && this.blobInfo.externalStorage !== 'lfs';
+    },
+    // isUsingLfs() {
+    //   return this.blobInfo.storedExternally && this.blobInfo.externalStorage === LFS_STORAGE;
+    // },
+    isBinary() {
+      return this.isBinary || this.blobInfo.simpleViewer?.fileType !== TEXT_FILE_TYPE;
     },
     findFileShortcutKey() {
       return keysFor(START_SEARCH_PROJECT_FILE)[0];
@@ -120,6 +151,12 @@ export default {
       return shouldDisableShortcuts()
         ? null
         : sanitize(`${description} <kbd class="flat gl-ml-1" aria-hidden=true>${key}</kbd>`);
+    },
+    showDefaultActions() {
+      return !this.hideDefaultActions;
+    },
+    isEmpty() {
+      return this.blob.rawSize === '0';
     },
   },
   watch: {
@@ -150,6 +187,9 @@ export default {
     handleFindFile() {
       InternalEvents.trackEvent(FIND_FILE_BUTTON_CLICK);
       Shortcuts.focusSearchFile();
+    },
+    proxyCopyRequest() {
+      this.$emit('copy');
     },
   },
 };
@@ -186,5 +226,18 @@ export default {
     >
       {{ $options.i18n.permalink }}
     </gl-button>
+
+    <default-actions
+        v-if="showDefaultActions"
+        :raw-path="blob.externalStorageUrl || blob.rawPath"
+        :active-viewer="viewer"
+        :has-render-error="hasRenderError"
+        :is-binary="isBinary"
+        :environment-name="blob.environmentFormattedExternalUrl"
+        :environment-path="blob.environmentExternalUrlForRouteMap"
+        :is-empty="isEmpty"
+        :override-copy="true"
+        @copy="proxyCopyRequest"
+      />
   </div>
 </template>
