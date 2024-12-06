@@ -305,6 +305,7 @@ class MergeRequest < ApplicationRecord
   validate :validate_fork, unless: :closed_or_merged_without_fork?
   validate :validate_target_project, on: :create, unless: :importing_or_transitioning?
   validate :validate_reviewer_size_length, unless: :importing_or_transitioning?
+  validate :validate_merge_request_title_regex, if: :validate_title_regex?, on: :create
 
   scope :by_source_or_target_branch, ->(branch_name) do
     where("source_branch = :branch OR target_branch = :branch", branch: branch_name)
@@ -2413,6 +2414,22 @@ class MergeRequest < ApplicationRecord
   end
 
   private
+
+  def validate_merge_request_title_regex
+    project_regex = project.merge_request_title_regex
+
+    if project_regex.present?
+      regexp = Gitlab::UntrustedRegexp.with_fallback(project_regex)
+
+      unless regexp === title
+        errors.add(:title, 'must match project setting MR title regex')
+      end
+    end
+  end
+
+  def validate_title_regex?
+    Feature.enabled?(:merge_request_title_regex, project) && project.merge_request_title_regex.present?
+  end
 
   def check_mergeability_states(checks:, execute_all: false, **params)
     execute_merge_checks(

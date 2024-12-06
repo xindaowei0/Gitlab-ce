@@ -569,6 +569,71 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       end
     end
 
+    describe '#validate_merge_request_title_regex' do
+      before do
+        project.update!(merge_request_title_regex: 'abc')
+      end
+
+      context 'when project has regex set' do
+        context 'when MR is being created' do
+          context 'when the title matches the regex' do
+            it 'is valid' do
+              subject.title = 'abc'
+
+              expect(subject).to be_valid
+            end
+          end
+
+          context 'when the title does not match the regex' do
+            it 'is not valid' do
+              subject.title = 'abcd'
+
+              expect(subject).not_to be_valid
+            end
+          end
+        end
+
+        context 'when MR is being updated' do
+          subject { create(:merge_request, source_project: project) }
+
+          before do
+            project.update!(merge_request_title_regex: nil)
+            subject
+          end
+
+          it 'does not have to match the regex' do
+            subject.title = 'abcd'
+
+            expect(subject).to be_valid
+          end
+        end
+
+        context 'when the feature flag is off' do
+          before do
+            stub_feature_flags(merge_request_title_regex: false)
+          end
+
+          it 'does not have to match the regex' do
+            subject.title = 'abcd'
+
+            expect(subject).to be_valid
+          end
+        end
+      end
+
+      context 'when project does not have regex set' do
+        before do
+          project.update!(merge_request_title_regex: nil)
+        end
+
+        it 'can still update the title' do
+          subject.title = 'abcd'
+
+          expect(subject).to be_valid
+        end
+      end
+    end
+
     describe "#validate_reviewer_size_length" do
       let(:merge_request) { build(:merge_request, transitioning: transitioning) }
 
