@@ -130,7 +130,8 @@ pre {
 }
 
 hr {
-  @apply gl-my-6 gl-mx-0 gl-border-t gl-border-subtle;
+  margin: 1.5rem 0;
+  border-top: 1px solid $gray-50;
 }
 
 .str-truncated {
@@ -272,7 +273,7 @@ li.note {
   margin-bottom: $gl-padding;
 
   hr {
-    @apply gl-border-subtle;
+    border-color: $gray-50;
   }
 }
 

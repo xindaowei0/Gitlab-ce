@@ -74,8 +74,7 @@ export default {
         :title="$options.helpText"
         :aria-label="$options.helpText"
         name="question-o"
-        class="gl-cursor-help"
-        variant="subtle"
+        class="text-secondary gl-cursor-help"
       />
     </div>
     <ul class="gl-m-0 gl-list-none gl-p-0">

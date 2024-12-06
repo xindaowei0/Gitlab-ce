@@ -759,7 +759,7 @@ module Ci
     def valid_token?(token)
       jwt = ::Ci::JobToken::Jwt.decode(token)
       if jwt
-        jwt.job == self
+        jwt.subject == self
       else
         self.token && token.present? && ActiveSupport::SecurityUtils.secure_compare(token, self.token)
       end

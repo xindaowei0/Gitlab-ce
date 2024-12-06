@@ -8,8 +8,6 @@ import {
   SOURCE_BRANCH_PARAM,
   NOT_SOURCE_BRANCH_PARAM,
   STATE_FILTER_PARAM,
-  AUTHOR_PARAM,
-  NOT_AUTHOR_PARAM,
 } from '~/search/sidebar/constants';
 
 export const MAX_FREQUENT_ITEMS = 5;
@@ -29,8 +27,6 @@ export const SIDEBAR_PARAMS = [
   INCLUDE_FORKED_FILTER_PARAM,
   SOURCE_BRANCH_PARAM,
   NOT_SOURCE_BRANCH_PARAM,
-  AUTHOR_PARAM,
-  NOT_AUTHOR_PARAM,
 ];
 
 export const REGEX_PARAM = 'regex';
@@ -49,13 +45,6 @@ export const ICON_MAP = {
   projects: 'project',
   wiki_blobs: 'book',
   snippet_titles: 'snippet',
-};
-
-export const SUBITEMS_FILTER = {
-  issue: { order: 2, icon: 'issue-type-issue' },
-  task: { order: 3, icon: 'issue-type-task' },
-  objective: { order: 4, icon: 'issue-type-objective' },
-  key_result: { order: 1, icon: 'issue-type-keyresult' },
 };
 
 export const SCOPE_NAVIGATION_MAP = {
