@@ -152,7 +152,6 @@ export default {
 <template>
   <div class="js-file-title file-title-flex-parent">
     <div class="gl-flex">
-      <table-of-contents class="gl-pr-2" />
       <blob-filepath
         :blob="blob"
         :show-path="showPath"
@@ -165,7 +164,7 @@ export default {
       </blob-filepath>
     </div>
 
-    <div class="file-actions gl-flex gl-flex-wrap">
+    <div class="file-actions gl-flex gl-flex-wrap gl-gap-3">
       <viewer-switcher
         v-if="!hideViewerSwitcher"
         v-model="viewer"
@@ -175,11 +174,13 @@ export default {
         v-on="$listeners"
       />
 
+      <table-of-contents class="gl-pr-2" />
+
       <web-ide-link
         v-if="showWebIdeLink"
         :show-edit-button="!isBinary"
         :button-variant="editButtonVariant"
-        class="gl-mr-3"
+        class="sm:!gl-ml-0"
         :edit-url="blob.editBlobPath"
         :web-ide-url="blob.ideEditPath"
         :needs-to-fork="showForkSuggestion"
