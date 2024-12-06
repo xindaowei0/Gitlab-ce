@@ -23,8 +23,7 @@ module Gitlab
 
           def strategies
             [
-              BuildsTagsConfiguration,
-              RunnerTaggingsConfiguration
+              BuildsTagsConfiguration
             ]
           end
         end

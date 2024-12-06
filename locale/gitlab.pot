@@ -3351,6 +3351,9 @@ msgstr ""
 msgid "Add new emoji"
 msgstr ""
 
+msgid "Add new file"
+msgstr ""
+
 msgid "Add new key"
 msgstr ""
 
@@ -5926,6 +5929,9 @@ msgid "An error in reporting in which a test result incorrectly indicates the pr
 msgstr ""
 
 msgid "An error occured fetching failed jobs count"
+msgstr ""
+
+msgid "An error occurred creating the blob"
 msgstr ""
 
 msgid "An error occurred creating the new branch."
@@ -8961,16 +8967,10 @@ msgstr ""
 msgid "Billings|In a seat"
 msgstr ""
 
-msgid "Billings|Open source Plan Seats used"
-msgstr ""
-
 msgid "Billings|Seats in use / Seats available"
 msgstr ""
 
 msgid "Billings|Seats in use / Seats in subscription"
-msgstr ""
-
-msgid "Billings|You have unlimited seat count."
 msgstr ""
 
 msgid "Billing|%d user has been successfully assigned a seat."
@@ -13456,9 +13456,6 @@ msgid "Collapse merge checks"
 msgstr ""
 
 msgid "Collapse merge details"
-msgstr ""
-
-msgid "Collapse merge request reports"
 msgstr ""
 
 msgid "Collapse milestones"
@@ -22622,9 +22619,6 @@ msgstr ""
 msgid "Expand merge details"
 msgstr ""
 
-msgid "Expand merge request reports"
-msgstr ""
-
 msgid "Expand milestones"
 msgstr ""
 
@@ -25283,12 +25277,6 @@ msgid "GlobalSearch|All available groups"
 msgstr ""
 
 msgid "GlobalSearch|Archived"
-msgstr ""
-
-msgid "GlobalSearch|Author"
-msgstr ""
-
-msgid "GlobalSearch|Author not included"
 msgstr ""
 
 msgid "GlobalSearch|Branch not included"
@@ -33986,9 +33974,6 @@ msgstr ""
 msgid "Merge options"
 msgstr ""
 
-msgid "Merge reports (%{reportsCount}):"
-msgstr ""
-
 msgid "Merge request"
 msgstr ""
 
@@ -39754,9 +39739,6 @@ msgid "Password|Satisfied"
 msgstr ""
 
 msgid "Password|To be satisfied"
-msgstr ""
-
-msgid "Password|cannot include your name, username, or email"
 msgstr ""
 
 msgid "Password|cannot use common phrases (e.g. \"password\")"
@@ -48303,7 +48285,7 @@ msgstr ""
 msgid "ScanExecutionPolicy|Add new condition"
 msgstr ""
 
-msgid "ScanExecutionPolicy|Are you sure you want to create merge request for this policy?"
+msgid "ScanExecutionPolicy|Are you sure you want to create merge request fot this policy?"
 msgstr ""
 
 msgid "ScanExecutionPolicy|Back to edit policy"
@@ -59080,10 +59062,8 @@ msgstr ""
 msgid "Unlimited"
 msgstr ""
 
-msgid "UnlimitedMembersDuringTrialAlert|During your trial, invite as many members as you like to %{name} to collaborate with you. When your trial ends, you'll have a maximum of %{limit} member on the Free tier, or you can get more by upgrading to a paid tier."
-msgid_plural "UnlimitedMembersDuringTrialAlert|During your trial, invite as many members as you like to %{name} to collaborate with you. When your trial ends, you'll have a maximum of %{limit} members on the Free tier, or you can get more by upgrading to a paid tier."
-msgstr[0] ""
-msgstr[1] ""
+msgid "UnlimitedMembersDuringTrialAlert|During your trial, invite as many members as you like to %{group_or_project} to collaborate with you."
+msgstr ""
 
 msgid "UnlimitedMembersDuringTrialAlert|Explore paid plans"
 msgstr ""
@@ -62317,6 +62297,11 @@ msgstr ""
 
 msgid "When you transfer your project to a group, you can easily manage multiple projects, view usage quotas for storage, compute minutes, and users, and start a trial or upgrade to a paid tier."
 msgstr ""
+
+msgid "When your trial ends, you'll have a maximum of %d member on the Free tier, or you can get more by upgrading to a paid tier."
+msgid_plural "When your trial ends, you'll have a maximum of %d members on the Free tier, or you can get more by upgrading to a paid tier."
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "When your trial ends, you'll move to the Free tier, which has a limit of %{free_user_limit} seat. %{free_user_limit} seat will remain active, and members not occupying a seat will have the %{link_start}Over limit status%{link_end} and lose access to this group."
 msgid_plural "When your trial ends, you'll move to the Free tier, which has a limit of %{free_user_limit} seats. %{free_user_limit} seats will remain active, and members not occupying a seat will have the %{link_start}Over limit status%{link_end} and lose access to this group."
