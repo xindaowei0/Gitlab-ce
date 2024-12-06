@@ -181,6 +181,7 @@ module Projects
       destroy_mr_diff_relations!
 
       destroy_merge_request_diffs!
+      destroy_compliance_standards_adhernece_checks!
 
       # Rails attempts to load all related records into memory before
       # destroying: https://github.com/rails/rails/issues/22510
@@ -322,6 +323,11 @@ module Projects
       end
     end
     # rubocop: enable CodeReuse/ActiveRecord
+
+
+    def destroy_compliance_standards_adhernece_checks!
+      # ovrridden in EE
+    end
 
     def remove_registry_tags
       return true unless Gitlab.config.registry.enabled
