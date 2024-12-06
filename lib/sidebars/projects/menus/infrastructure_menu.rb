@@ -10,8 +10,6 @@ module Sidebars
 
           add_item(kubernetes_menu_item)
           add_item(terraform_states_menu_item)
-          add_item(google_cloud_menu_item)
-          add_item(aws_menu_item)
 
           true
         end
@@ -71,59 +69,6 @@ module Sidebars
             active_routes: { controller: :terraform },
             item_id: :terraform_states
           )
-        end
-
-        def aws_menu_item
-          enabled_for_user = Feature.enabled?(:cloudseed_aws, context.current_user)
-          enabled_for_group = Feature.enabled?(:cloudseed_aws, context.project.group)
-          enabled_for_project = Feature.enabled?(:cloudseed_aws, context.project)
-          feature_is_enabled = enabled_for_user || enabled_for_group || enabled_for_project
-          user_has_permissions = can?(context.current_user, :admin_project_aws, context.project)
-
-          return ::Sidebars::NilMenuItem.new(item_id: :cloudseed_aws) unless feature_is_enabled && user_has_permissions
-
-          ::Sidebars::MenuItem.new(
-            title: _('AWS'),
-            link: project_aws_path(context.project),
-            super_sidebar_parent: Sidebars::Projects::SuperSidebarMenus::OperationsMenu,
-            item_id: :aws,
-            active_routes: { controller: %w[
-              projects/aws/configuration
-            ] }
-          )
-        end
-
-        def google_cloud_menu_item
-          enabled_for_user = Feature.enabled?(:incubation_5mp_google_cloud, context.current_user)
-          enabled_for_group = Feature.enabled?(:incubation_5mp_google_cloud, context.project.group)
-          enabled_for_project = Feature.enabled?(:incubation_5mp_google_cloud, context.project)
-          feature_is_enabled = enabled_for_user || enabled_for_group || enabled_for_project
-          user_has_permissions = can?(context.current_user, :admin_project_google_cloud, context.project)
-
-          google_oauth2_configured = google_oauth2_configured?
-
-          unless feature_is_enabled && user_has_permissions && google_oauth2_configured
-            return ::Sidebars::NilMenuItem.new(item_id: :incubation_5mp_google_cloud)
-          end
-
-          ::Sidebars::MenuItem.new(
-            title: _('Google Cloud'),
-            link: project_google_cloud_configuration_path(context.project),
-            super_sidebar_parent: Sidebars::Projects::SuperSidebarMenus::OperationsMenu,
-            active_routes: { controller: %w[
-              projects/google_cloud/configuration
-              projects/google_cloud/service_accounts
-              projects/google_cloud/databases
-              projects/google_cloud/deployments
-              projects/google_cloud/gcp_regions
-            ] },
-            item_id: :google_cloud
-          )
-        end
-
-        def google_oauth2_configured?
-          config = Gitlab::Auth::OAuth::Provider.config_for('google_oauth2')
-          config.present? && config.app_id.present? && config.app_secret.present?
         end
       end
     end
