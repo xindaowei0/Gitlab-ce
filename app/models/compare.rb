@@ -88,7 +88,14 @@ class Compare
       diff_refs: diff_refs)
   end
 
-  alias_method :diffs_for_streaming, :diffs
+  def diffs_for_streaming(diff_options = {}, &)
+    if block_given?
+      offset = diff_options[:offset_index].to_i || 0
+      project.repository.diffs_by_changed_paths(diff_refs, offset, &)
+    else
+      diffs(diff_options)
+    end
+  end
 
   def diff_refs
     Gitlab::Diff::DiffRefs.new(

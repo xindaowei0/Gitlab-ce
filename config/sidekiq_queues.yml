@@ -179,8 +179,6 @@
   - 1
 - - ci_delete_objects
   - 1
-- - ci_destroy_old_pipelines
-  - 1
 - - ci_initialize_pipelines_iid_sequence
   - 1
 - - ci_job_artifacts_expire_project_build_artifacts
@@ -380,10 +378,6 @@
 - - gitlab_subscriptions_add_on_purchases_bulk_refresh_user_assignments
   - 1
 - - gitlab_subscriptions_add_on_purchases_cleanup_user_add_on_assignment
-  - 1
-- - gitlab_subscriptions_add_on_purchases_create_user_add_on_assignment
-  - 1
-- - gitlab_subscriptions_add_on_purchases_destroy_user_add_on_assignment
   - 1
 - - gitlab_subscriptions_add_on_purchases_email_on_duo_bulk_user_assignments
   - 1

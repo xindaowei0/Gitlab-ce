@@ -86,9 +86,10 @@ describe('ErrorDetails', () => {
   };
 
   const findInput = (name) => {
-    return wrapper
+    const inputs = wrapper
       .findAllComponents(GlFormInput)
-      .wrappers.find((c) => c.attributes('name') === name);
+      .filter((c) => c.attributes('name') === name);
+    return inputs.length ? inputs.at(0) : inputs;
   };
 
   const findUpdateIgnoreStatusButton = () =>

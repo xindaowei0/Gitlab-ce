@@ -13,15 +13,16 @@
   }
 
   *:first-child {
-    @apply gl-mt-0;
+    margin-top: 0;
   }
 
   > :last-child {
-    @apply gl-mb-0;
+    margin-bottom: 0;
   }
 
   p {
-    @apply gl-text-default gl-m-0 gl-mb-5;
+    @apply gl-text-default;
+    margin: 0 0 16px;
 
     > code {
       font-weight: inherit;
@@ -31,7 +32,7 @@
   .media-container {
     display: inline-flex;
     flex-direction: column;
-    @apply gl-mb-2;
+    margin-bottom: $gl-spacing-scale-2;
 
     video {
       max-width: 100%;
@@ -52,7 +53,7 @@
   img.lazy {
     min-width: 200px;
     min-height: 100px;
-    @apply gl-bg-disabled;
+    background-color: $gray-10;
   }
 
   img.js-lazy-loaded,
@@ -63,15 +64,15 @@
   }
 
   details {
-    @apply gl-mb-5;
+    margin-bottom: $gl-padding;
 
     > *:not(summary) {
-      @apply gl-ml-5;
+      margin-left: $gl-spacing-scale-5;
     }
   }
 
   details[open] summary {
-    @apply gl-mb-5;
+    margin-bottom: $gl-padding;
   }
 
   // Shift the anchor link for a heading inside a details summary to the left
@@ -79,18 +80,19 @@
   details summary {
     h1, h2, h3, h4, h5, h6 {
       a.anchor {
-        @apply -gl-ml-7;
+        margin-left: -2rem;
       }
     }
   }
 
   summary > * {
-    @apply gl-inline-block gl-mb-0;
+    display: inline-block;
+    margin-bottom: 0;
   }
 
   // Single code lines should wrap
   code {
-    @apply gl-font-monospace;
+    font-family: $monospace-font;
     white-space: pre-wrap;
     // Safari
     word-wrap: break-word;
@@ -103,41 +105,72 @@
   }
 
   h1 {
-    @apply gl-heading-1 gl-mt-7 gl-pb-2 gl-border-b;
+    font-size: 1.75em;
+    font-weight: $gl-font-weight-bold;
+    margin: 24px 0 16px;
+    padding-bottom: 0.3em;
+    border-bottom: 1px solid $gray-200;
+    @apply gl-text-heading;
+
+    &:first-child {
+      margin-top: 0;
+    }
   }
 
   h2 {
-    @apply gl-heading-2 gl-mt-6 gl-pb-2 gl-border-b;
+    font-size: 1.5em;
+    font-weight: $gl-font-weight-bold;
+    margin: 24px 0 16px;
+    padding-bottom: 0.3em;
+    border-bottom: 1px solid $gray-200;
+    @apply gl-text-heading;
   }
 
   h3 {
-    @apply gl-heading-3 gl-mt-6;
+    margin: 24px 0 16px;
+    font-size: 1.3em;
   }
 
   h4 {
-    @apply gl-heading-4 gl-mt-5;
+    margin: 24px 0 16px;
+    font-size: 1.2em;
   }
 
   h5 {
-    @apply gl-heading-5 gl-mt-5;
+    margin: 24px 0 16px;
+    font-size: 1em;
   }
 
   h6 {
-    @apply gl-heading-6 gl-mt-5;
+    margin: 24px 0 16px;
+    font-size: 0.95em;
   }
 
   blockquote,
   .blockquote {
-    @apply gl-text-size-reset gl-text-subtle;
-    @apply gl-py-3 gl-pl-5 gl-my-3 gl-mx-0;
-    @apply gl-border-l gl-border-l-4 gl-border-strong;
+    font-size: inherit;
+    color: $gray-700;
+    padding-top: $gl-spacing-scale-3;
+    padding-bottom: $gl-spacing-scale-3;
+    padding-left: $gl-spacing-scale-5;
+    margin-top: $gl-spacing-scale-3;
+    margin-bottom: $gl-spacing-scale-3;
+    margin-left: 0;
+    margin-right: 0;
+    border-left: 4px solid var(--gl-color-neutral-100);
+
+    .gl-dark & {
+      border-left-color: var(--gl-color-neutral-600);
+    }
 
     &:dir(rtl) {
-      @apply gl-border-l-0 gl-border-r gl-border-r-4;
+      border-left: 0;
+      border-right: 3px solid $gray-100;
     }
 
     p {
-      @apply gl-text-inherit gl-leading-[1.5];
+      line-height: 1.5;
+     color: inherit;
 
       &:last-child {
         margin: 0;
@@ -327,7 +360,7 @@
   }
 
   pre {
-    @apply gl-mb-5;
+    margin-bottom: 16px;
     line-height: 1.6em;
     overflow-x: auto;
     border-radius: $gl-border-radius-base;
@@ -356,19 +389,19 @@
   ul,
   ol {
     padding: 0;
-    @apply gl-m-0 gl-mb-5;
+    margin: 0 0 16px;
 
     // Lists embedded in other lists can be "loose" or "tight"
     // Remove bottom margin for all lists (default for tight lists)
     ul,
     ol {
-      @apply gl-mb-0;
+      margin-bottom: 0;
     }
 
     // Loose lists need bottom margin added back
     p ~ ol,
     p ~ ul {
-      @apply gl-mb-5;
+      margin-bottom: 16px;
     }
   }
 
@@ -711,8 +744,7 @@ body {
 /** CODE **/
 pre {
   position: relative;
-  @apply gl-font-monospace;
-
+  font-family: $monospace-font;
   display: block;
   padding: $gl-padding-8 $input-horizontal-padding;
   margin: 0 0 $gl-padding-8;
@@ -740,12 +772,12 @@ pre {
 
 .commit-sha,
 .ref-name {
-  @apply gl-font-monospace;
+  font-family: $monospace-font;
   font-size: 95%;
 }
 
 .git-revision-dropdown .dropdown-content li:not(.dropdown-menu-empty-item) a {
-  @apply gl-font-monospace;
+  font-family: $monospace-font;
   font-size: 95%;
   word-break: break-all;
 }
@@ -755,7 +787,7 @@ pre {
  *
  */
 textarea.js-gfm-input {
-  @apply gl-font-monospace;
+  font-family: $monospace-font;
   font-size: $gl-font-size;
 }
 

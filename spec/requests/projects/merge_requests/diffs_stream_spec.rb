@@ -19,16 +19,7 @@ RSpec.describe 'Merge Requests Diffs stream', feature_category: :code_review_wor
   end
 
   describe 'GET diffs_stream' do
-    def go(**extra_params)
-      params = {
-        namespace_id: project.namespace.to_param,
-        project_id: project,
-        id: merge_request.iid
-      }
-
-      get diffs_stream_namespace_project_merge_request_path(params.merge(extra_params))
-    end
-
+    let(:diff_files) { merge_request.merge_request_diff.diffs.diff_files.to_a }
     let_it_be_with_reload(:merge_request) do
       create(
         :merge_request_with_diffs,
@@ -37,6 +28,16 @@ RSpec.describe 'Merge Requests Diffs stream', feature_category: :code_review_wor
         target_project: project,
         source_project: project
       )
+    end
+
+    def go(**extra_params)
+      params = {
+        namespace_id: project.namespace.to_param,
+        project_id: project,
+        id: merge_request.iid
+      }
+
+      get diffs_stream_namespace_project_merge_request_path(params.merge(extra_params))
     end
 
     context 'when accessed' do
@@ -79,7 +80,6 @@ RSpec.describe 'Merge Requests Diffs stream', feature_category: :code_review_wor
       it 'streams diffs except the offset' do
         go(offset: offset)
 
-        diff_files = merge_request.merge_request_diff.diffs.diff_files.to_a
         offset_file_identifier_hashes = diff_files.take(offset).map(&:file_identifier_hash)
         remaining_file_identifier_hashes = diff_files.slice(offset..).map(&:file_identifier_hash)
 
@@ -114,35 +114,6 @@ RSpec.describe 'Merge Requests Diffs stream', feature_category: :code_review_wor
       end
     end
 
-    context 'with diffs_blob option' do
-      context 'when offset is not given' do
-        it 'streams all diffs' do
-          go(diff_blobs: true)
-
-          expect(response).to have_gitlab_http_status(:success)
-          expect(response.body).to include(*file_identifier_hashes(merge_request.merge_request_diff))
-        end
-      end
-
-      context 'when offset is given' do
-        let(:offset) { 5 }
-
-        it 'streams diffs except the offset' do
-          go(diff_blobs: true, offset: offset)
-
-          diff_files = merge_request.merge_request_diff.diffs.diff_files.to_a
-          offset_file_identifier_hashes = diff_files.take(offset).map(&:file_identifier_hash)
-          remaining_file_identifier_hashes = diff_files.slice(offset..).map(&:file_identifier_hash)
-
-          expect(response).to have_gitlab_http_status(:success)
-          expect(response.body).not_to include(*offset_file_identifier_hashes)
-          expect(response.body).to include(*remaining_file_identifier_hashes)
-        end
-      end
-    end
-  end
-
-  def file_identifier_hashes(diff)
-    diff.diffs.diff_files.to_a.map(&:file_identifier_hash)
+    include_examples 'with diffs_blobs param'
   end
 end

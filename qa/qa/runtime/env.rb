@@ -9,7 +9,8 @@ module QA
     module Env
       extend self
 
-      attr_writer :gitlab_url
+      # TODO: remove all mutation from generic environment variable accessor module
+      attr_writer :personal_access_token, :admin_personal_access_token, :gitlab_url
       attr_accessor :dry_run
 
       ENV_VARIABLES = Gitlab::QA::Runtime::Env::ENV_VARIABLES
@@ -153,7 +154,7 @@ module QA
       end
 
       def running_on_release?
-        gitlab_host.include?('release.gitlab.net') || gitlab_host.include?('release.gke.gitlab.net')
+        gitlab_host.include?('release.gitlab.net')
       end
 
       def running_on_dev?
@@ -180,6 +181,23 @@ module QA
       # PATs are disabled for FedRamp
       def personal_access_tokens_disabled?
         enabled?(ENV['PERSONAL_ACCESS_TOKENS_DISABLED'], default: false)
+      end
+
+      def admin_password
+        ENV['GITLAB_ADMIN_PASSWORD']
+      end
+
+      def admin_username
+        ENV['GITLAB_ADMIN_USERNAME']
+      end
+
+      def admin_personal_access_token
+        @admin_personal_access_token ||= ENV['GITLAB_QA_ADMIN_ACCESS_TOKEN']
+      end
+
+      # specifies token that can be used for the api
+      def personal_access_token
+        @personal_access_token ||= ENV['GITLAB_QA_ACCESS_TOKEN']
       end
 
       def remote_grid
@@ -277,12 +295,36 @@ module QA
         selenoid_browser_version || (raise ArgumentError, "QA_SELENOID_BROWSER_VERSION is required! See docs: #{docs_link}")
       end
 
+      def user_username
+        ENV['GITLAB_USERNAME']
+      end
+
+      def user_password
+        ENV['GITLAB_PASSWORD']
+      end
+
+      def initial_root_password
+        ENV['GITLAB_INITIAL_ROOT_PASSWORD']
+      end
+
       def github_username
         ENV['QA_GITHUB_USERNAME']
       end
 
       def github_password
         ENV['QA_GITHUB_PASSWORD']
+      end
+
+      def forker?
+        !!(forker_username && forker_password)
+      end
+
+      def forker_username
+        ENV['GITLAB_FORKER_USERNAME']
+      end
+
+      def forker_password
+        ENV['GITLAB_FORKER_PASSWORD']
       end
 
       def gitlab_qa_username_1
@@ -381,6 +423,19 @@ module QA
         ENV['CI_NODE_TOTAL'].to_i > 1 && ENV['NO_KNAPSACK'] != "true"
       end
 
+      def ldap_username
+        @ldap_username ||= ENV['GITLAB_LDAP_USERNAME']
+      end
+
+      def ldap_username=(ldap_username)
+        @ldap_username = ldap_username # rubocop:disable Gitlab/ModuleWithInstanceVariables
+        ENV['GITLAB_LDAP_USERNAME'] = ldap_username
+      end
+
+      def ldap_password
+        @ldap_password ||= ENV['GITLAB_LDAP_PASSWORD']
+      end
+
       def sandbox_name
         ENV['GITLAB_SANDBOX_NAME']
       end
@@ -472,6 +527,10 @@ module QA
         return unless github_access_token.empty?
 
         raise ArgumentError, "Please provide QA_GITHUB_ACCESS_TOKEN"
+      end
+
+      def require_admin_access_token!
+        admin_personal_access_token || (raise ArgumentError, "GITLAB_QA_ADMIN_ACCESS_TOKEN is required!")
       end
 
       # Returns true if there is an environment variable that indicates that

@@ -119,6 +119,26 @@ RSpec.describe Compare, feature_category: :source_code_management do
     end
   end
 
+  describe '#diffs_for_streaming' do
+    let(:repository) { project.repository }
+
+    it 'returns a diff file collection compare' do
+      expect(subject.diffs_for_streaming).to be_a_kind_of(Gitlab::Diff::FileCollection::Compare)
+    end
+
+    context 'when block is given' do
+      let(:expected_block) { proc {} }
+
+      it 'calls diffs_by_changed_paths with given offset' do
+        expect(repository).to receive(:diffs_by_changed_paths) do |_, &block|
+          expect(block).to be(expected_block)
+        end
+
+        subject.diffs_for_streaming(&expected_block)
+      end
+    end
+  end
+
   describe '#modified_paths' do
     context 'changes are present' do
       let(:raw_compare) do

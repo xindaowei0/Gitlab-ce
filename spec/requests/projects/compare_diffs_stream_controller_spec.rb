@@ -33,20 +33,46 @@ RSpec.describe 'Compare diffs stream', feature_category: :source_code_management
   end
 
   let(:compare) { Compare.new(raw_compare, project, base_sha: nil, straight: straight) }
-  let(:diff_files) { compare.diffs.diff_files }
+  let(:diff_files) { compare.diffs.diff_files.to_a }
 
   describe 'GET diffs_stream' do
-    def send_request(**extra_params)
+    def go(**extra_params)
       get diffs_stream_namespace_project_compare_index_path(request_params.merge(extra_params))
     end
 
     it 'includes all diffs' do
-      send_request
+      go
 
       streamed_content = response.body
 
       diff_files.each do |diff_file|
         expect(streamed_content).to include(diff_file.old_path)
+      end
+    end
+
+    context 'with diffs_blob option' do
+      context 'when offset is not given' do
+        it 'streams all diffs' do
+          go(diff_blobs: true)
+
+          expect(response).to have_gitlab_http_status(:success)
+          expect(response.body).to include(*diff_files.to_a.map(&:old_path))
+        end
+      end
+
+      context 'when offset is given' do
+        let(:offset) { 1 }
+
+        it 'streams diffs except the offset' do
+          go(diff_blobs: true, offset: offset)
+
+          offset_old_content_sha_hashes = diff_files.take(offset).map(&:old_path)
+          remaining_old_content_sha_hashes = diff_files.slice(offset..).map(&:old_path)
+
+          expect(response).to have_gitlab_http_status(:success)
+          expect(response.body).not_to include(*offset_old_content_sha_hashes)
+          expect(response.body).to include(*remaining_old_content_sha_hashes)
+        end
       end
     end
 
