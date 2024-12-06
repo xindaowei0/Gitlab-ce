@@ -212,11 +212,12 @@ if (tableContentsEl) {
   });
 }
 
-const initTreeHistoryLinkApp = (el) => {
-  const { historyLink } = el.dataset;
+const treeHistoryLinkEl = document.getElementById('js-commit-history-link');
+if (treeHistoryLinkEl) {
+  const { historyLink } = treeHistoryLinkEl.dataset;
   // eslint-disable-next-line no-new
   new Vue({
-    el,
+    el: treeHistoryLinkEl,
     router: new VueRouter({ mode: 'history' }),
     render(h) {
       const url = generateHistoryUrl(
@@ -230,17 +231,10 @@ const initTreeHistoryLinkApp = (el) => {
           attrs: {
             href: url.href,
             category: 'tertiary',
-            class: 'gl-ml-4',
           },
         },
         [__('History')],
       );
     },
   });
-};
-
-const treeHistoryLinkEl = document.getElementById('js-commit-history-link');
-
-if (treeHistoryLinkEl) {
-  initTreeHistoryLinkApp(treeHistoryLinkEl);
 }
