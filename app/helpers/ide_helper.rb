@@ -83,7 +83,8 @@ module IdeHelper
       'project-path' => project&.path_with_namespace,
       'csp-nonce' => content_security_policy_nonce,
       'editor-font' => new_ide_fonts.to_json,
-      'extensions-gallery-settings' => extensions_gallery_settings
+      'extensions-gallery-settings' => extensions_gallery_settings.to_json,
+      'settings-context-hash' => settings_context_hash
     }.merge(new_ide_code_suggestions_data).merge(new_ide_oauth_data)
   end
 
@@ -118,6 +119,16 @@ module IdeHelper
   end
 
   def extensions_gallery_settings
-    WebIde::ExtensionsMarketplace.webide_extensions_gallery_settings(user: current_user).to_json
+    WebIde::ExtensionsMarketplace.webide_extensions_gallery_settings(user: current_user)
+  end
+
+  def settings_context_hash
+    is_extensions_marketplace_enabled = extensions_gallery_settings[:enabled]
+
+    return unless is_extensions_marketplace_enabled
+
+    extensions_marketplace_url = extensions_gallery_settings[:vscode_settings][:service_url]
+    key = "web_ide_#{extensions_marketplace_url}"
+    Digest::SHA256.hexdigest(key).first(10)
   end
 end

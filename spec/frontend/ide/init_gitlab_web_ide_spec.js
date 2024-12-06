@@ -36,6 +36,7 @@ const TEST_EXTENSIONS_GALLERY_SETTINGS = {
     service_url: 'https://gitlab.test/vscode/marketplace/service/url',
   },
 };
+const TEST_SETTINGS_CONTEXT_HASH = '1234';
 const TEST_EDITOR_FONT_SRC_URL = 'http://gitlab.test/assets/gitlab-mono/GitLabMono.woff2';
 const TEST_EDITOR_FONT_FORMAT = 'woff2';
 const TEST_EDITOR_FONT_FAMILY = 'GitLab Mono';
@@ -142,6 +143,7 @@ describe('ide/init_gitlab_web_ide', () => {
         handleTracking,
         telemetryEnabled,
         handleContextUpdate: handleUpdateUrl,
+        settingsContextHash: undefined,
       });
     });
 
@@ -263,6 +265,25 @@ describe('ide/init_gitlab_web_ide', () => {
       );
     });
 
+    it('calls start with element and settingsContextHash', () => {
+      setMockExtensionGallerySettingsDataset();
+      findRootElement().dataset.settingsContextHash = TEST_SETTINGS_CONTEXT_HASH;
+
+      expect(start).toHaveBeenCalledTimes(1);
+      expect(start).toHaveBeenCalledWith(
+        findRootElement(),
+        expect.objectContaining({
+          extensionsGallerySettings: {
+            enabled: true,
+            vscodeSettings: {
+              itemUrl: 'https://gitlab.test/vscode/marketplace/item/url',
+              serviceUrl: 'https://gitlab.test/vscode/marketplace/service/url',
+            },
+          },
+        }),
+      );
+    });
+
     it('calls start with element and crossOriginExtensionHost flag if extensionsGallerySettings is enabled', () => {
       setMockExtensionGallerySettingsDataset();
       expect(start).toHaveBeenCalledTimes(1);
@@ -291,6 +312,7 @@ describe('ide/init_gitlab_web_ide', () => {
         expect(start).toHaveBeenCalledWith(
           findRootElement(),
           expect.objectContaining({
+            settingsContextHash: undefined,
             featureFlags: {
               crossOriginExtensionHost: true,
               languageServerWebIDE: gon.features.webIdeLanguageServer,

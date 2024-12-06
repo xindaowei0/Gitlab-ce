@@ -38,6 +38,7 @@ export const initGitlabWebIDE = async (el) => {
     editorFont: editorFontJSON,
     codeSuggestionsEnabled,
     extensionsGallerySettings: extensionsGallerySettingsJSON,
+    settingsContextHash,
     signOutPath,
   } = el.dataset;
 
@@ -86,6 +87,7 @@ export const initGitlabWebIDE = async (el) => {
       },
       editorFont,
       extensionsGallerySettings,
+      settingsContextHash: settingsContextHash || undefined,
       codeSuggestionsEnabled,
       handleContextUpdate: handleUpdateUrl,
       handleTracking,

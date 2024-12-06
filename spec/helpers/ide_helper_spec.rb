@@ -83,12 +83,25 @@ RSpec.describe IdeHelper, feature_category: :web_ide do
       end
 
       it 'includes extensions gallery settings' do
-        expect(WebIde::ExtensionsMarketplace).to receive(:webide_extensions_gallery_settings)
+        allow(WebIde::ExtensionsMarketplace).to receive(:webide_extensions_gallery_settings)
           .with(user: user).and_return({ enabled: false })
 
         actual = helper.ide_data(project: nil, fork_info: fork_info, params: params)
 
         expect(actual).to include({ 'extensions-gallery-settings' => { enabled: false }.to_json })
+      end
+
+      [
+        [{ enabled: true, vscode_settings: { service_url: 'https://example.com' } }, '7a722763ca'],
+        [{ enabled: false }, nil]
+      ].each do |(extensions_gallery_settings, settings_context_hash)|
+        it 'includes correct settings context hash based on extensions gallery settings' do
+          allow(WebIde::ExtensionsMarketplace).to receive(:webide_extensions_gallery_settings)
+          .with(user: user).and_return(extensions_gallery_settings)
+
+          actual = helper.ide_data(project: nil, fork_info: fork_info, params: params)
+          expect(actual).to include({ 'settings-context-hash' => settings_context_hash })
+        end
       end
 
       it 'includes editor font configuration' do
