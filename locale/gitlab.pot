@@ -7058,6 +7058,9 @@ msgstr ""
 msgid "Applying a template will replace the existing content. Any changes you have made will be lost."
 msgstr ""
 
+msgid "Applying a template will replace the existing description. Any changes you have made will be lost."
+msgstr ""
+
 msgid "Applying a template will replace the existing issue description. Any changes you have made will be lost."
 msgstr ""
 
@@ -51366,6 +51369,9 @@ msgstr ""
 msgid "Select target project"
 msgstr ""
 
+msgid "Select template"
+msgstr ""
+
 msgid "Select timezone"
 msgstr ""
 
@@ -58867,6 +58873,9 @@ msgstr ""
 msgid "Unable to find comment template"
 msgstr ""
 
+msgid "Unable to find selected template"
+msgstr ""
+
 msgid "Unable to fully load the default commit message. You can still apply this suggestion and the commit message will be correct."
 msgstr ""
 
@@ -62767,6 +62776,9 @@ msgid "WorkItem|Ancestor"
 msgstr ""
 
 msgid "WorkItem|Ancestor not available"
+msgstr ""
+
+msgid "WorkItem|Apply template"
 msgstr ""
 
 msgid "WorkItem|Apricot"

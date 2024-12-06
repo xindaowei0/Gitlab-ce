@@ -11,8 +11,10 @@ import { ENTER_KEY } from '~/lib/utils/keys';
 import MarkdownEditor from '~/vue_shared/components/markdown/markdown_editor.vue';
 import WorkItemDescription from '~/work_items/components/work_item_description.vue';
 import WorkItemDescriptionRendered from '~/work_items/components/work_item_description_rendered.vue';
+import WorkItemDescriptionTemplatesListbox from '~/work_items/components/work_item_description_template_listbox.vue';
 import updateWorkItemMutation from '~/work_items/graphql/update_work_item.mutation.graphql';
 import workItemByIidQuery from '~/work_items/graphql/work_item_by_iid.query.graphql';
+import workItemDescriptionTemplateQuery from '~/work_items/graphql/work_item_description_template.query.graphql';
 import { autocompleteDataSources, markdownPreviewPath, newWorkItemId } from '~/work_items/utils';
 import {
   updateWorkItemMutationResponse,
@@ -35,12 +37,31 @@ describe('WorkItemDescription', () => {
   const findEditedAt = () => wrapper.findComponent(EditedAt);
   const findConflictsAlert = () => wrapper.findComponent(GlAlert);
   const findConflictedDescription = () => wrapper.find('[data-testid="conflicted-description"]');
+  const findDescriptionTemplateListbox = () =>
+    wrapper.findComponent(WorkItemDescriptionTemplatesListbox);
+  const findDescriptionTemplateWarning = () =>
+    wrapper.find('[data-testid="description-template-warning"]');
+  const findDescriptionTemplateWarningButton = (type) =>
+    findDescriptionTemplateWarning().find(`[data-testid="template-${type}"]`);
 
   const editDescription = (newText) => findMarkdownEditor().vm.$emit('input', newText);
 
   const findCancelButton = () => wrapper.find('[data-testid="cancel"]');
   const findSubmitButton = () => wrapper.find('[data-testid="save-description"]');
   const clickCancel = () => findForm().vm.$emit('reset', new Event('reset'));
+
+  const descriptionTemplateHandler = jest.fn().mockResolvedValue({
+    data: {
+      namespace: {
+        id: 'gid://gitlab/Namespaces::ProjectNamespace/34',
+        workItemDescriptionTemplates: {
+          __typename: 'WorkItemDescriptionTemplateConnection',
+          nodes: [{ name: 'example', content: 'A template' }],
+        },
+        __typename: 'Namespace',
+      },
+    },
+  });
 
   const createComponent = async ({
     mutationHandler = mutationSuccessHandler,
@@ -60,6 +81,7 @@ describe('WorkItemDescription', () => {
       apolloProvider: createMockApollo([
         [workItemByIidQuery, workItemResponseHandler],
         [updateWorkItemMutation, mutationHandler],
+        [workItemDescriptionTemplateQuery, descriptionTemplateHandler],
       ]),
       propsData: {
         fullPath: 'test-project-path',
@@ -267,6 +289,56 @@ describe('WorkItemDescription', () => {
       );
 
       expect(wrapper.emitted('updateWorkItem')).toEqual([[{ clearDraft: expect.any(Function) }]]);
+    });
+
+    describe('description templates', () => {
+      beforeEach(async () => {
+        await createComponent({ isEditing: true });
+      });
+
+      it('displays the description template selection listbox', () => {
+        expect(findDescriptionTemplateListbox().exists()).toBe(true);
+      });
+
+      describe('selecting a template', () => {
+        beforeEach(async () => {
+          findDescriptionTemplateListbox().vm.$emit('selectTemplate', 'example');
+          await nextTick();
+          await waitForPromises();
+        });
+
+        it('queries for the template content when a template is selected', () => {
+          expect(descriptionTemplateHandler).toHaveBeenCalledWith({
+            name: 'example',
+            fullPath: 'test-project-path',
+          });
+        });
+
+        it('displays a warning when a description template is selected', () => {
+          expect(findDescriptionTemplateWarning().exists()).toBe(true);
+          expect(findDescriptionTemplateWarningButton('cancel').exists()).toBe(true);
+          expect(findDescriptionTemplateWarningButton('apply').exists()).toBe(true);
+        });
+
+        it('hides the warning when the cancel button is clicked', async () => {
+          expect(findDescriptionTemplateWarning().exists()).toBe(true);
+          findDescriptionTemplateWarningButton('cancel').vm.$emit('click');
+          await nextTick();
+          expect(findDescriptionTemplateWarning().exists()).toBe(false);
+        });
+
+        it('applies the template when the apply button is clicked', async () => {
+          findDescriptionTemplateWarningButton('apply').vm.$emit('click');
+          await nextTick();
+          expect(findMarkdownEditor().props('value')).toBe('A template');
+        });
+
+        it('hides the warning when the template is applied', async () => {
+          findDescriptionTemplateWarningButton('apply').vm.$emit('click');
+          await nextTick();
+          expect(findDescriptionTemplateWarning().exists()).toBe(false);
+        });
+      });
     });
 
     describe('when description has conflicts', () => {
