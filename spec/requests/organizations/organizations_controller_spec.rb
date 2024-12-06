@@ -3,6 +3,8 @@
 require 'spec_helper'
 
 RSpec.describe Organizations::OrganizationsController, feature_category: :cell do
+  include ActiveSupport::Testing::TimeHelpers
+
   let_it_be(:organization) { create(:organization) }
 
   shared_examples 'when the user is signed in' do
@@ -181,6 +183,121 @@ RSpec.describe Organizations::OrganizationsController, feature_category: :cell d
           expect(json_response['events']).to be_an(Array)
           expect(json_response['events'].size).to eq(mock_max_event_limit)
           expect(json_response['has_next_page']).to eq(true)
+        end
+      end
+
+      context 'when most recent activities are from projects inaccessible to user' do
+        let_it_be(:limit) { 5 }
+
+        let_it_be(:project) { create(:project, organization: organization) }
+        let_it_be(:events) { create_list(:event, limit, project: project) }
+
+        let_it_be(:private_projects) { create(:project, :private, organization: organization) }
+        let_it_be(:private_events) { create_list(:event, limit, project: private_projects) }
+
+        before_all do
+          project.add_developer(user)
+          sign_in(user)
+        end
+
+        it 'returns events from projects where user has access to' do
+          get activity_organization_path(organization, limit: 5, format: :json)
+
+          expect(response.media_type).to eq('application/json')
+
+          expect(json_response['events']).to be_an(Array)
+          expect(json_response['events'].size).to eq(limit)
+        end
+      end
+
+      context 'when organization has multiple projects' do
+        let_it_be(:stale_project) { create(:project, organization: organization) }
+        let_it_be(:last_updated_project) { create(:project, organization: organization) }
+
+        before_all do
+          stale_project.add_developer(user)
+          last_updated_project.add_developer(user)
+
+          stale_project.last_activity_at = Date.yesterday
+          last_updated_project.last_activity_at = Date.current
+
+          sign_in(user)
+        end
+
+        it 'returns events from the projects with the most recent activities' do
+          stub_const("#{described_class}::DEFAULT_RESOURCE_LIMIT", 1)
+
+          get activity_organization_path(organization, format: :json)
+
+          expect(json_response['events'].size).to eq(1)
+          expect(json_response['events'].first["resource_parent"]["full_path"]).to eq(last_updated_project.full_path)
+        end
+      end
+
+      context 'when most recent activities are from groups inaccessible to user' do
+        let_it_be(:limit) { 5 }
+
+        let_it_be(:group) { create(:group, organization: organization) }
+        let_it_be(:events) do
+          create_list(:event, limit, :created, target: create(:milestone, group: group), group: group)
+        end
+
+        let_it_be(:private_group) { create(:group, :private, organization: organization) }
+        let_it_be(:private_events) do
+          create_list(
+            :event,
+            limit,
+            :created,
+            group: private_group,
+            target: create(:milestone, group: private_group)
+          )
+        end
+
+        before_all do
+          group.add_developer(user)
+          sign_in(user)
+        end
+
+        it 'returns events from groups where user has access to' do
+          get activity_organization_path(organization, limit: 5, format: :json)
+
+          expect(response.media_type).to eq('application/json')
+
+          expect(json_response['events']).to be_an(Array)
+          expect(json_response['events'].size).to eq(limit)
+        end
+      end
+
+      context 'when organization has multiple groups with events' do
+        shared_examples 'requests that limits returned group' do |limit_constant_name|
+          let_it_be(:mock_resource_limit) { 2 }
+          let_it_be(:groups) { create_list(:group, mock_resource_limit + 1, organization: organization) }
+          let_it_be(:events) do
+            groups.map { |g| create(:event, :created, target: create(:milestone, group: g), group: g) }
+          end
+
+          before do
+            stub_const("#{described_class}::#{limit_constant_name}", mock_resource_limit)
+            groups.each { |group| group.add_developer(user) }
+
+            sign_in(user)
+          end
+
+          it "returns events from the groups limited to the #{limit_constant_name}" do
+            get activity_organization_path(organization, format: :json)
+
+            expect(json_response['events'].size).to eq(mock_resource_limit)
+          end
+        end
+
+        context 'when organization is not the default organization' do
+          it_behaves_like 'requests that limits returned group', 'DEFAULT_RESOURCE_LIMIT'
+        end
+
+        context 'when organization is the default organization' do
+          let_it_be(:organization) { create(:organization, :default) }
+
+          it_behaves_like 'requests that limits returned group', 'DEFAULT_ORGANIZATION_GROUP_LIMIT'
         end
       end
     end
