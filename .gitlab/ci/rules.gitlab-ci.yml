@@ -3368,10 +3368,7 @@
       when: never
     - !reference [".releases:rules:canonical-dot-com-security-gitlab-stable-branch-only", rules]
 
-##############################
-# ai-gateway rules #
-##############################
-.ai-gateway:rules:tagging:
+.release-environments:rules:ai-gateway-tagging:
   rules:
     - if: '$AIGW_PIPELINE_TRIGGER_TOKEN == null'
       when: never

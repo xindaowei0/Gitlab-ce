@@ -154,6 +154,16 @@ export const modelVersionWithCandidateAndNullAuthor = {
 export const graphqlCandidates = [
   {
     id: 'gid://gitlab/Ml::Candidate/1',
+    eid: 'e9a71521-45c6-4b0a-b0c3-21f0b4528a5c',
+    ciJob: {
+      id: 'gid://gitlab/Ci::Build/1',
+      status: 'running',
+      pipeline: {
+        status: 'running',
+        path: '/path/to/pipeline',
+      },
+    },
+    status: 'running',
     name: 'narwhal-aardvark-heron-6953',
     createdAt: '2023-12-06T12:41:48Z',
     _links: {
@@ -162,6 +172,16 @@ export const graphqlCandidates = [
   },
   {
     id: 'gid://gitlab/Ml::Candidate/2',
+    eid: 'e9a71521-45c6-4b0a-b0c3-21f0b4528a4c',
+    ciJob: {
+      id: 'gid://gitlab/Ci::Build/2',
+      status: 'failed',
+      pipeline: {
+        status: 'failed',
+        path: '/path/to/pipeline',
+      },
+    },
+    status: 'failed',
     name: 'anteater-chimpanzee-snake-1254',
     createdAt: '2023-12-06T12:41:48Z',
     _links: {

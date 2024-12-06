@@ -26,7 +26,7 @@ describe('formatGroups', () => {
 
     expect(firstFormattedGroup).toMatchObject({
       id: getIdFromGraphQLId(firstMockGroup.id),
-      avatarLabel: firstMockGroup.fullName,
+      name: firstMockGroup.fullName,
       fullName: firstMockGroup.fullName,
       parent: null,
       editPath: firstMockGroup.organizationEditPath,
@@ -48,7 +48,7 @@ describe('formatGroups', () => {
 
     expect(nonDeletableFormattedGroup).toMatchObject({
       id: getIdFromGraphQLId(nonDeletableGroup.id),
-      avatarLabel: nonDeletableGroup.fullName,
+      name: nonDeletableGroup.fullName,
       fullName: nonDeletableGroup.fullName,
       parent: null,
       editPath: nonDeletableGroup.organizationEditPath,

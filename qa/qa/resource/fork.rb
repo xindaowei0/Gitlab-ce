@@ -14,7 +14,7 @@ module QA
       end
 
       attribute :user do
-        Runtime::User::Store.test_user
+        Runtime::UserStore.test_user
       end
 
       attribute :path_with_namespace do

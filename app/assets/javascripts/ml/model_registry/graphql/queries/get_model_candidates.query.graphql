@@ -11,7 +11,17 @@ query getModelCandidates(
       count
       nodes {
         id
+        eid
+        ciJob {
+          id
+          status
+          pipeline {
+            status
+            path
+          }
+        }
         name
+        status
         createdAt
         _links {
           showPath

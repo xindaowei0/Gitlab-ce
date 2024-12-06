@@ -7,6 +7,7 @@ import { FILTERED_SEARCH_TERM } from '~/vue_shared/components/filtered_search_ba
 import LoadOrErrorOrShow from '~/ml/model_registry/components/load_or_error_or_show.vue';
 import ModelsTable from '~/ml/model_registry/components/models_table.vue';
 import ModelVersionsTable from '~/ml/model_registry/components/model_versions_table.vue';
+import CandidatesTable from '~/ml/model_registry/components/candidates_table.vue';
 
 export default {
   name: 'SearchableTable',
@@ -16,6 +17,7 @@ export default {
     GlKeysetPagination,
     ModelsTable,
     ModelVersionsTable,
+    CandidatesTable,
   },
   directives: {
     GlTooltip,
@@ -27,6 +29,11 @@ export default {
       default: () => [],
     },
     models: {
+      type: Array,
+      required: false,
+      default: () => [],
+    },
+    candidates: {
       type: Array,
       required: false,
       default: () => [],
@@ -83,8 +90,11 @@ export default {
     isModelsEmpty() {
       return this.models.length === 0;
     },
+    isCandidatesEmpty() {
+      return this.candidates.length === 0;
+    },
     isListEmpty() {
-      return this.isModelVersionsEmpty && this.isModelsEmpty;
+      return this.isModelVersionsEmpty && this.isModelsEmpty && this.isCandidatesEmpty;
     },
     parsedQuery() {
       const name = this.filters
@@ -174,6 +184,7 @@ export default {
         can-write-model-registry
         @models-update="submitFilters"
       />
+      <candidates-table v-else-if="!isCandidatesEmpty" :items="candidates" />
       <gl-keyset-pagination
         v-if="pageInfo.hasPreviousPage || pageInfo.hasNextPage"
         v-bind="pageInfo"
