@@ -8,13 +8,15 @@ module Gitlab
 
       scope_to ->(relation) { relation.where(type: 'Group').where.not(parent_id: nil) }
 
+      DELAY = 1.second
+
       def perform
         each_sub_batch do |sub_batch|
           sub_batch
           .joins("LEFT JOIN namespaces AS parent ON namespaces.parent_id = parent.id")
           .where(parent: { id: nil })
           .pluck(:id).each do |orphaned_group_id|
-            ::GroupDestroyWorker.perform(orphaned_group_id, admin_bot.id)
+            ::GroupDestroyWorker.perform_in(DELAY, orphaned_group_id, admin_bot.id)
           end
         end
       end

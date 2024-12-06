@@ -43,11 +43,13 @@ RSpec.describe Gitlab::BackgroundMigration::DeleteOrphanedGroups, feature_catego
       parent.destroy!
 
       orphaned_groups.each do |group|
-        expect(::GroupDestroyWorker).to receive(:perform).with(group.id, ::Users::Internal.admin_bot.id)
+        expect(::GroupDestroyWorker)
+          .to receive(:perform_in).with(described_class::DELAY, group.id, ::Users::Internal.admin_bot.id)
       end
 
       groups.each do |group|
-        expect(::GroupDestroyWorker).not_to receive(:perform).with(group.id, ::Users::Internal.admin_bot.id)
+        expect(::GroupDestroyWorker)
+          .not_to receive(:perform_in).with(described_class::DELAY, group.id, ::Users::Internal.admin_bot.id)
       end
 
       background_migration
