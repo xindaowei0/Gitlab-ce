@@ -256,3 +256,23 @@ To disable GitLab CI/CD in your project:
 1. Select **Save changes**.
 
 These changes do not apply to projects in an [external integration](../../user/project/integrations/index.md#available-integrations).
+
+## Automatic Pipeline Cleanup (Beta)
+
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/171142) in GitLab 17.7.
+
+You can set pipeline expiry time to help manage CI/CD pipeline storage and improve system performance.
+The system will automatically delete pipelines that were created before the configured value.
+
+This feature is currently in beta, operating under the `ci_delete_old_pipelines` feature flag.
+
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > CI/CD**.
+1. Expand **General pipelines**.
+1. In the **Delete old pipelines** field, enter the number of seconds, or a human-readable value like `2 weeks`.
+   Must be one day or more, and less than one year. No default is set.
+1. Select **Save changes**.
