@@ -76,8 +76,23 @@ module Gitlab
         validate_html(errors, entry)
         validate_translation(errors, entry)
         validate_namespace(errors, entry)
+        validate_spaces(errors, entry)
 
         errors
+      end
+
+      def validate_spaces(errors, entry)
+        if entry.translations_contain_leading_space?
+          errors << 'has leading space, remove it from the translation'
+        end
+
+        if entry.translations_contain_trailing_space?
+          errors << 'has trailing space, remove it from the translation'
+        end
+
+        if entry.translations_contain_multiple_spaces?
+          errors << 'has different sets of consecutive multiple spaces, make them consistent with source string'
+        end
       end
 
       def validate_namespace(errors, entry)
