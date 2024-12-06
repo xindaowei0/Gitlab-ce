@@ -34,3 +34,5 @@ module Mutations
     end
   end
 end
+
+Mutations::BranchRules::Update.prepend_mod_with('Mutations::BranchRules::Update')

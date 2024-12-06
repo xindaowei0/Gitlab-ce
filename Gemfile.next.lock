@@ -160,6 +160,13 @@ PATH
     diff_match_patch (0.1.0)
 
 PATH
+  remote: vendor/gems/doorkeeper-openid_connect
+  specs:
+    doorkeeper-openid_connect (1.8.9)
+      doorkeeper (>= 5.5, < 5.9)
+      jwt (>= 2.5)
+
+PATH
   remote: vendor/gems/gitlab-duo-workflow-service-client
   specs:
     gitlab-duo-workflow-service-client (0.1)
@@ -333,7 +340,7 @@ GEM
       asciidoctor (>= 1.5.6, < 3.0.0)
     asciidoctor-kroki (0.10.0)
       asciidoctor (~> 2.0)
-    asciidoctor-plantuml (0.0.16)
+    asciidoctor-plantuml (0.1.1)
       asciidoctor (>= 2.0.17, < 3.0.0)
     ast (2.4.2)
     async (2.12.1)
@@ -521,7 +528,7 @@ GEM
       thor (>= 0.19, < 2)
     descendants_tracker (0.0.4)
       thread_safe (~> 0.3, >= 0.3.1)
-    devfile (0.1.1)
+    devfile (0.1.0)
     device_detector (1.0.0)
     devise (4.9.3)
       bcrypt (~> 3.0)
@@ -548,9 +555,6 @@ GEM
       railties (>= 5)
     doorkeeper-device_authorization_grant (1.0.3)
       doorkeeper (~> 5.5)
-    doorkeeper-openid_connect (1.8.10)
-      doorkeeper (>= 5.5, < 5.9)
-      jwt (>= 2.5)
     dotenv (2.7.6)
     drb (2.2.1)
     dry-cli (1.0.0)
@@ -697,8 +701,8 @@ GEM
       nokogiri (>= 1.5.11, < 2.0.0)
     formatador (0.2.5)
     forwardable (1.3.3)
-    fugit (1.11.1)
-      et-orbi (~> 1, >= 1.2.11)
+    fugit (1.8.1)
+      et-orbi (~> 1, >= 1.2.7)
       raabro (~> 1.4)
     fuubar (2.2.0)
       rspec-core (~> 3.0)
@@ -736,7 +740,7 @@ GEM
       terminal-table (>= 1.5.1)
     gitlab-chronic (0.10.5)
       numerizer (~> 0.2)
-    gitlab-cloud-connector (0.2.3)
+    gitlab-cloud-connector (0.2.2)
       activesupport (~> 7.0)
       jwt (~> 2.9.3)
     gitlab-dangerfiles (4.8.0)
@@ -755,17 +759,17 @@ GEM
       mime-types
       net-http-persistent (~> 4.0)
       nokogiri (~> 1, >= 1.10.8)
-    gitlab-glfm-markdown (0.0.23)
+    gitlab-glfm-markdown (0.0.21)
       rb_sys (= 0.9.94)
     gitlab-kas-grpc (17.5.1)
       grpc (~> 1.0)
-    gitlab-labkit (0.37.0)
-      actionpack (>= 5.0.0, < 8.1.0)
-      activesupport (>= 5.0.0, < 8.1.0)
+    gitlab-labkit (0.36.1)
+      actionpack (>= 5.0.0, < 8.0.0)
+      activesupport (>= 5.0.0, < 8.0.0)
       grpc (>= 1.62)
       jaeger-client (~> 1.1.0)
       opentracing (~> 0.4)
-      pg_query (>= 5.1.0, < 7.0)
+      pg_query (>= 4.2.3, < 6.0)
       redis (> 3.0.0, < 6.0.0)
     gitlab-license (2.6.0)
     gitlab-mail_room (0.0.25)
@@ -799,7 +803,7 @@ GEM
       omniauth (>= 1.3, < 3)
       pyu-ruby-sasl (>= 0.0.3.3, < 0.1)
       rubyntlm (~> 0.5)
-    gitlab_quality-test_tooling (2.3.0)
+    gitlab_quality-test_tooling (2.2.0)
       activesupport (>= 7.0, < 7.2)
       amatch (~> 0.4.1)
       fog-google (~> 1.24, >= 1.24.1)
@@ -1028,7 +1032,7 @@ GEM
       csv
     invisible_captcha (2.1.0)
       rails (>= 5.2)
-    io-console (0.8.0)
+    io-console (0.7.2)
     io-event (1.6.5)
     ipaddr (1.2.5)
     ipaddress (0.8.3)
@@ -1439,8 +1443,8 @@ GEM
     peek (1.1.0)
       railties (>= 4.0.0)
     pg (1.5.9)
-    pg_query (6.0.0)
-      google-protobuf (>= 3.25.3)
+    pg_query (5.1.0)
+      google-protobuf (>= 3.22.3)
     plist (3.7.0)
     png_quantizator (0.2.1)
     premailer (1.23.0)
@@ -1473,8 +1477,7 @@ GEM
       pry (>= 0.13.0)
       tty-markdown
       tty-prompt
-    psych (5.2.1)
-      date
+    psych (5.2.0)
       stringio
     public_suffix (6.0.1)
     puma (6.5.0)
@@ -1587,7 +1590,7 @@ GEM
       redis (>= 4, < 6)
     regexp_parser (2.6.0)
     regexp_property_values (1.0.0)
-    reline (0.5.12)
+    reline (0.5.11)
       io-console (~> 0.5)
     representable (3.2.0)
       declarative (< 0.1.0)
@@ -2009,7 +2012,7 @@ DEPENDENCIES
   asciidoctor (~> 2.0.18)
   asciidoctor-include-ext (~> 0.4.0)
   asciidoctor-kroki (~> 0.10.0)
-  asciidoctor-plantuml (~> 0.0.16)
+  asciidoctor-plantuml (~> 0.1.1)
   async (~> 2.12.1)
   atlassian-jwt (~> 0.2.1)
   attr_encrypted (~> 3.2.4)!
@@ -2052,7 +2055,7 @@ DEPENDENCIES
   declarative_policy (~> 1.1.0)
   deprecation_toolkit (~> 1.5.1)
   derailed_benchmarks
-  devfile (~> 0.1.1)
+  devfile (~> 0.1.0)
   device_detector
   devise (~> 4.9.3)
   devise-pbkdf2-encryptable (~> 0.0.0)!
@@ -2062,7 +2065,7 @@ DEPENDENCIES
   discordrb-webhooks (~> 3.5)
   doorkeeper (~> 5.8, >= 5.8.0)
   doorkeeper-device_authorization_grant (~> 1.0.0)
-  doorkeeper-openid_connect (~> 1.8.10)
+  doorkeeper-openid_connect (~> 1.8)!
   duo_api (~> 1.3)
   ed25519 (~> 1.3.0)
   elasticsearch-api (= 7.17.11)
@@ -2088,7 +2091,7 @@ DEPENDENCIES
   fog-core (= 2.1.0)
   fog-google (~> 1.24.1)
   fog-local (~> 0.8)
-  fugit (~> 1.11.1)
+  fugit (~> 1.8.1)
   fuubar (~> 2.2.0)
   gdk-toogle (~> 0.9, >= 0.9.5)
   gettext (~> 3.4, >= 3.4.9)
@@ -2105,7 +2108,7 @@ DEPENDENCIES
   gitlab-housekeeper!
   gitlab-http!
   gitlab-kas-grpc (~> 17.5.0)
-  gitlab-labkit (~> 0.37.0)
+  gitlab-labkit (~> 0.36.0)
   gitlab-license (~> 2.6)
   gitlab-mail_room (~> 0.0.24)
   gitlab-markup (~> 1.9.0)
@@ -2118,12 +2121,12 @@ DEPENDENCIES
   gitlab-secret_detection!
   gitlab-security_report_schemas (= 0.1.2.min15.0.0.max15.2.1)
   gitlab-sidekiq-fetcher!
-  gitlab-styles (~> 13.0.2)
+  gitlab-styles (~> 13.0.1)
   gitlab-topology-service-client (~> 0.1)!
   gitlab-utils!
   gitlab_chronic_duration (~> 0.12)
   gitlab_omniauth-ldap (~> 2.2.0)
-  gitlab_quality-test_tooling (~> 2.3.0)
+  gitlab_quality-test_tooling (~> 2.2.0)
   gon (~> 6.4.0)
   google-apis-androidpublisher_v3 (~> 0.34.0)
   google-apis-cloudbilling_v1 (~> 0.21.0)
@@ -2258,7 +2261,7 @@ DEPENDENCIES
   parslet (~> 1.8)
   peek (~> 1.1)
   pg (~> 1.5.6)
-  pg_query (~> 6.0.0)
+  pg_query (~> 5.1.0)
   png_quantizator (~> 0.2.1)
   premailer-rails (~> 1.12.0)
   prometheus-client-mmap (~> 1.1, >= 1.1.1)

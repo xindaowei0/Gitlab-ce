@@ -19,13 +19,11 @@ module BranchRules
     end
 
     def update_params
-      transformed_params = params.dup
-
-      extract_branch_protection_params!(transformed_params)
-      extract_push_access_levels_params!(transformed_params)
-      extract_merge_access_levels_params!(transformed_params)
-
-      transformed_params
+      params.dup.tap do |transformed_params|
+        extract_branch_protection_params!(transformed_params)
+        extract_push_access_levels_params!(transformed_params)
+        extract_merge_access_levels_params!(transformed_params)
+      end
     end
 
     def extract_branch_protection_params!(transformed_params)

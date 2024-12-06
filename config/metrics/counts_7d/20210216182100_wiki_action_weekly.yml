@@ -8,10 +8,11 @@ product_categories:
 value_type: number
 status: active
 time_frame: 7d
-data_source: internal_events
-events:
-  - name: performed_wiki_action
-    unique: user.id
+data_source: redis_hll
+instrumentation_class: RedisHLLMetric
+options:
+  events:
+  - wiki_action
 distribution:
 - ce
 - ee

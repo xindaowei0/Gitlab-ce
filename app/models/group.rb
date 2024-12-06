@@ -407,7 +407,6 @@ class Group < Namespace
       project_creation_allowed_on_levels = [
         ::Gitlab::Access::DEVELOPER_MAINTAINER_PROJECT_ACCESS,
         ::Gitlab::Access::MAINTAINER_PROJECT_ACCESS,
-        ::Gitlab::Access::OWNER_PROJECT_ACCESS,
         nil
       ]
 
@@ -692,11 +691,6 @@ class Group < Namespace
       self_and_descendants.pluck(:id)
     end
   end
-
-  def self_and_ancestors_asc
-    self_and_ancestors(hierarchy_order: :asc)
-  end
-  strong_memoize_attr :self_and_ancestors_asc
 
   # Only for direct and not requested members with higher access level than MIMIMAL_ACCESS
   # It returns true for non-active users

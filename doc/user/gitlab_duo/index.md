@@ -17,12 +17,11 @@ These features aim to help increase velocity and solve key pain points across th
 GitLab Duo features are available in [IDE extensions](../../editor_extensions/index.md) and the GitLab UI.
 Some features are also available as part of [GitLab Duo Chat](../gitlab_duo_chat_examples.md).
 
-- [Get started with GitLab Duo](../get_started/getting_started_gitlab_duo.md).
-- [View a walkthrough of GitLab Duo Enterprise features](https://gitlab.navattic.com/duo-enterprise).
-
 GitLab is [transparent](https://handbook.gitlab.com/handbook/values/#transparency).
 As GitLab Duo features mature, the documentation will be updated to clearly state
 how and where you can access these features.
+
+**{play}** [View a walkthrough of GitLab Duo Enterprise features](https://gitlab.navattic.com/duo-enterprise).
 
 ## Generally available features
 
@@ -63,7 +62,10 @@ DETAILS:
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 - Helps you write code more efficiently by generating code and showing suggestions as you type.
-- LLM for code completion: Vertex AI Codey [`code-gecko`](https://console.cloud.google.com/vertex-ai/publishers/google/model-garden/code-gecko).
+- LLMs for code completion:
+  - Vertex AI Codey [`code-gecko`](https://console.cloud.google.com/vertex-ai/publishers/google/model-garden/code-gecko).
+  - Vertex AI [Codestral](https://console.cloud.google.com/vertex-ai/publishers/mistralai/model-garden/codestral).
+    Codestral does not involve any additional third-party LLM subprocessing because it is hosted entirely within Google Vertex AI.
 - LLM for code generation: Anthropic [Claude 3.5 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-5-sonnet).
 - <i class="fa fa-youtube-play youtube" aria-hidden="true"></i> [Watch overview](https://youtu.be/ds7SG1wgcVM)
 - [View documentation](../project/repository/code_suggestions/index.md).

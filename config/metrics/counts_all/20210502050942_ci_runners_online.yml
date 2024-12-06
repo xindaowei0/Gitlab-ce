@@ -2,9 +2,7 @@
 data_category: optional
 key_path: counts.ci_runners_online
 description: Total online Runners of all types
-product_group: runner
-product_categories:
-- fleet_visibility
+product_group: pipeline_execution
 value_type: number
 status: active
 milestone: "13.12"

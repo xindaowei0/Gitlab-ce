@@ -19,8 +19,7 @@ Use Pipeline execution policies to enforce CI/CD jobs for all applicable project
 
 ## Pipeline execution policies schema
 
-> - [Enabled](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/159858) the `suffix` field in GitLab 17.4.
-> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/165096) pipeline execution so later stages wait for the `.pipeline-policy-pre` stage to complete in GitLab 17.7.
+> - The `suffix` field was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/159858) in GitLab 17.4.
 
 The YAML file with pipeline execution policies consists of an array of objects matching pipeline execution
 policy schema nested under the `pipeline_execution_policy` key. You can configure a maximum of five
@@ -56,8 +55,7 @@ Note the following:
   - `.pipeline-policy-post` at the very end of the pipeline, after the `.post` stage.
 - Injecting jobs in any of the reserved stages is guaranteed to always work. Execution policy jobs can also be assigned to any standard (build, test, deploy) or user-declared stages. However, in this case, the jobs may be ignored depending on the project pipeline configuration.
 - It is not possible to assign jobs to reserved stages outside of a pipeline execution policy.
-- Regardless of the `needs` keyword, all jobs in a pipeline must wait until the `.pipeline-policy-pre` stage is complete before they start processing.
-- Choose unique job names for pipeline execution policies. Some CI/CD configurations are based on job names, which can lead to unwanted results if a job name exists multiple times in the same pipeline. For example, the `needs` keyword makes one job dependent on another. If the are multiple jobs with the name `example`, a job that `needs` the `example` job name depend on only one of the `example` job instance at random.
+- You should choose unique job names for pipeline execution policies. Some CI/CD configurations are based on job names and it can lead to unwanted results if a job exists multiple times in the same pipeline. The `needs` keyword, for example makes one job dependent on another. In case of multiple jobs with the same name, it will randomly depend on one of them.
 - Pipeline execution policies remain in effect even if the project lacks a CI/CD configuration file.
 - The order of the policies matters for the applied suffix.
 - If any policy applied to a given project has `suffix: never`, the pipeline fails if another job with the same name is already present in the pipeline.
@@ -193,102 +191,11 @@ the only jobs that run are the pipeline execution policy jobs.
 
 ### `override_project_ci`
 
-This strategy replaces the project's existing CI/CD configuration with a new one defined by the pipeline execution policy. This strategy is ideal when the entire pipeline needs to be standardized or replaced, like when you want to enforce organization-wide CI/CD standards or compliance requirements in a highly regulated industry. To override the pipeline configuration, define the CI/CD jobs and do not use `include:project`.
+This strategy completely replaces the project's existing CI/CD configuration with a new one defined by the pipeline execution policy. This strategy is ideal when the entire pipeline needs to be standardized or replaced, such as enforcing organization-wide CI/CD standards or compliance requirements.
 
 The strategy takes precedence over other policies using the `inject_ci` strategy. If any policy with `override_project_ci` applies, the project CI configuration will be ignored. Other security policy configurations will not be overridden.
 
-Alternatively, you can merge the project's CI/CD configuration with the project's `.gitlab-ci.yml` instead of overriding it. To merge the configuration, use `include:project`. This strategy allows users to include the project CI/CD configuration in the pipeline execution policy configuration, enabling the users to customize the policy jobs. For example, they can combine the policy and project CI/CD configuration into one YAML file to override the `before_script` configuration or define required variables, such as `CS_IMAGE`, to define the required path to the container to scan. Here's a [short demo](https://youtu.be/W8tubneJ1X8) of this behavior.
-The following diagram illustrates how variables defined at the project and policy levels are selected in the resulting pipeline:
-
-```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
-graph TB
-
-classDef yaml text-align:left
-
-ActualPolicyYAML["<pre>
-variables:
-  MY_VAR: 'policy'
-policy-job:
-  stage: test
-</pre>"]
-
-class ActualPolicyYAML yaml
-
-ActualProjectYAML["<pre>
-variables:
-  MY_VAR: 'project'
-project-job:
-  stage: test
-</pre>"]
-
-class ActualProjectYAML yaml
-
-PolicyVariablesYAML["<pre>
-variables:
-  MY_VAR: 'policy'
-</pre>"]
-
-class PolicyVariablesYAML yaml
-
-ProjectVariablesYAML["<pre>
-variables:
-  MY_VAR: 'project'
-</pre>"]
-
-class ProjectVariablesYAML yaml
-
-ResultingPolicyVariablesYAML["<pre>
-variables:
-  MY_VAR: 'policy'
-</pre>"]
-
-class ResultingPolicyVariablesYAML yaml
-
-ResultingProjectVariablesYAML["<pre>
-variables:
-  MY_VAR: 'project'
-</pre>"]
-
-class ResultingProjectVariablesYAML yaml
-
-PolicyCiYAML(Policy CI YAML) --> ActualPolicyYAML
-ProjectCiYAML(<code>.gitlab-ci.yml</code>) --> ActualProjectYAML
-
-subgraph "Policy Pipeline"
-  subgraph "Test stage"
-    subgraph "<code>policy-job</code>"
-      PolicyVariablesYAML
-    end
-  end
-end
-
-subgraph "Project Pipeline"
-  subgraph "Test stage"
-    subgraph "<code>project-job</code>"
-      ProjectVariablesYAML
-    end
-  end
-end
-
-ActualPolicyYAML -- "Used as source" --> PolicyVariablesYAML
-ActualProjectYAML -- "Used as source" --> ProjectVariablesYAML
-
-subgraph "Resulting Pipeline"
-  subgraph "Test stage"
-    subgraph "<code>policy-job</code> "
-      ResultingPolicyVariablesYAML
-    end
-
-    subgraph "<code>project-job</code> "
-      ResultingProjectVariablesYAML
-    end
-  end
-end
-
-PolicyVariablesYAML -- "Inject <code>policy-job</code> if Test Stage exists" --> ResultingPolicyVariablesYAML
-ProjectVariablesYAML -- "Basis of the resulting pipeline" --> ResultingProjectVariablesYAML
-```
+This strategy allows users to include the project CI/CD configuration in the pipeline execution policy configuration, enabling them to customize the policy jobs. For example, by combining policy and project CI/CD configuration into one YAML file, users can override `before_script` configuration.
 
 NOTE:
 When a pipeline execution policy uses workflow rules that prevent policy jobs from running, the

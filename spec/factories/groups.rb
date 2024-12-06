@@ -118,7 +118,7 @@ FactoryBot.define do
 
           children.times do
             factory_name = parent.model_name.singular
-            child = create(factory_name, parent: parent, organization: parent.organization)
+            child = FactoryBot.create(factory_name, parent: parent)
             create_graph(parent: child, children: children, depth: depth - 1)
           end
 
