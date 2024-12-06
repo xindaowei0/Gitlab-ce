@@ -104,7 +104,7 @@ export default {
 
     toggleText() {
       if (this.dontReassignSelected) {
-        return s__('UserMapping|Do not reassign');
+        return s__("UserMapping|Don't reassign");
       }
 
       if (this.selectedUserToReassign) {
@@ -206,7 +206,8 @@ export default {
         .catch((error) => {
           createAlert({
             message:
-              error?.message || s__('UserMapping|Notification email could not be sent again.'),
+              error?.message ||
+              s__('UserMapping|There was a problem resending notification email.'),
           });
         })
         .finally(() => {
@@ -230,7 +231,9 @@ export default {
         })
         .catch(() => {
           createAlert({
-            message: s__('UserMapping|Reassigning placeholder user could not be canceled.'),
+            message: s__(
+              'UserMapping|There was a problem cancelling placeholder user reassignment.',
+            ),
           });
         })
         .finally(() => {
@@ -263,7 +266,7 @@ export default {
           })
           .catch(() => {
             createAlert({
-              message: s__('UserMapping|Placeholder user could not be reassigned.'),
+              message: s__('UserMapping|There was a problem reassigning placeholder user.'),
             });
           })
           .finally(() => {
@@ -284,7 +287,7 @@ export default {
         is-check-centered
         toggle-class="!gl-w-28"
         :class="{ 'is-invalid': userSelectInvalid || sourceUser.reassignmentError }"
-        :header-text="s__('UserMapping|Reassign to')"
+        :header-text="s__('UserMapping|Re-assign to')"
         :toggle-text="toggleText"
         :disabled="statusIsAwaitingApproval || statusIsReassigning"
         :loading="isLoadingInitial"
@@ -318,7 +321,7 @@ export default {
               data-testid="dont-reassign-button"
               @click="onSelect('')"
             >
-              {{ s__('UserMapping|Do not reassign') }}
+              {{ s__("UserMapping|Don't reassign") }}
             </gl-button>
           </div>
         </template>

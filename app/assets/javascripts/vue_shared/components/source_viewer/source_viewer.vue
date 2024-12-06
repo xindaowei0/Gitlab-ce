@@ -153,7 +153,7 @@ export default {
     >
       <codeowners-validation
         v-if="isCodeownersFile"
-        class="gl-text-default"
+        class="gl-text-gray-900"
         :current-ref="currentRef"
         :project-path="projectPath"
         :file-path="blob.path"

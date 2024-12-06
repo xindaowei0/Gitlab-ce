@@ -1652,8 +1652,8 @@ class MergeRequest < ApplicationRecord
   end
 
   def squash_on_merge?
-    return true if target_project.squash_always?
-    return false if target_project.squash_never?
+    return true if squash_always?
+    return false if squash_never?
 
     squash?
   end
@@ -2339,7 +2339,7 @@ class MergeRequest < ApplicationRecord
   end
 
   def missing_required_squash?
-    !squash && target_project.squash_always?
+    !squash && squash_option.squash_always?
   end
 
   def current_patch_id_sha
@@ -2411,6 +2411,19 @@ class MergeRequest < ApplicationRecord
 
     diff.paginated_diffs(1, limit).diff_files
   end
+
+  def squash_option
+    if Feature.enabled?(:branch_rule_squash_settings, target_project)
+      protected_branch = target_project.all_protected_branches.find_by(name: target_branch)
+
+      return protected_branch.squash_option if protected_branch&.squash_option
+    end
+
+    target_project.project_setting
+  end
+  strong_memoize_attr :squash_option
+
+  delegate :squash_always?, :squash_never?, :squash_enabled_by_default?, :squash_readonly?, to: :squash_option
 
   private
 
