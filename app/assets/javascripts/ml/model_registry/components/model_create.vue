@@ -20,7 +20,7 @@ export default {
     GlFormGroup,
     GlFormInput,
   },
-  inject: ['projectPath', 'markdownPreviewPath'],
+  inject: ['projectPath', 'maxAllowedFileSize', 'markdownPreviewPath'],
   props: {
     disableAttachments: {
       type: Boolean,
