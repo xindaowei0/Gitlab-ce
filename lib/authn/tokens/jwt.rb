@@ -26,7 +26,7 @@ module Authn
       VERSION = '0.1.0'
 
       class << self
-        def rsa_encode(subject:, signing_key:, expire_time:, token_prefix:, custom_payload: {})
+        def rsa_encode(subject:, signing_key:, expire_time:, token_prefix:)
           subject_global_id = GlobalID.create(subject).to_s if subject
           raise InvalidSubjectForTokenError unless subject_global_id.present?
 
@@ -36,8 +36,6 @@ module Authn
             token.audience = AUDIENCE
             token.expire_time = expire_time
             token[:version] = VERSION
-
-            custom_payload.each { |key, value| token[key] = value } if custom_payload.present?
           end
 
           token = ::JSONWebToken::RSAToken.encode(
@@ -57,8 +55,8 @@ module Authn
           payload, _header = ::JSONWebToken::RSAToken.decode(token, signing_public_key)
 
           new(payload: payload, subject_type: subject_type)
-        rescue JWT::DecodeError
-          # The token received is not a JWT
+        rescue JWT::DecodeError, Gitlab::Graphql::Errors::ArgumentError => error
+          Gitlab::ErrorTracking.track_exception(error)
           nil
         end
       end
@@ -72,9 +70,6 @@ module Authn
         return unless payload
 
         GitlabSchema.parse_gid(payload['sub'], expected_type: subject_type)&.find
-      rescue Gitlab::Graphql::Errors::ArgumentError
-        # The subject doesn't exist anymore
-        nil
       end
       strong_memoize_attr :subject
 

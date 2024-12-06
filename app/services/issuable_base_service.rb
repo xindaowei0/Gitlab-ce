@@ -277,19 +277,18 @@ class IssuableBaseService < ::BaseContainerService
 
     old_associations = associations_before_update(issuable)
 
-    # We need to set the lock version early in case some of the callbacks below does a save
-    # that increments the lock version. This will prevent a stale lock version when we get to
-    # the `#assign_attributes` call below.
-    issuable.lock_version = params.delete(:lock_version) if params.key?(:lock_version)
-
     handle_quick_actions(issuable)
     filter_params(issuable)
 
     change_additional_attributes(issuable)
 
+    assign_requested_assignees(issuable)
+    assign_requested_crm_contacts(issuable)
+    widget_params = filter_widget_params
+
     initialize_callbacks!(issuable)
 
-    if issuable.changed? || params.present? || @callbacks.present?
+    if issuable.changed? || params.present? || widget_params.present? || @callbacks.present?
       issuable.assign_attributes(allowed_update_params(params))
 
       before_update(issuable)
@@ -448,9 +447,6 @@ class IssuableBaseService < ::BaseContainerService
     change_subscription(issuable)
     change_todo(issuable)
     toggle_award(issuable)
-
-    assign_requested_assignees(issuable)
-    assign_requested_crm_contacts(issuable)
   end
 
   def change_state(issuable)
@@ -629,6 +625,10 @@ class IssuableBaseService < ::BaseContainerService
     return unless issuable_sla = issuable.issuable_sla
 
     issuable_sla.update(issuable_closed: issuable.closed?)
+  end
+
+  def filter_widget_params
+    params.delete(:widget_params)
   end
 
   def filter_contact_params(issuable)

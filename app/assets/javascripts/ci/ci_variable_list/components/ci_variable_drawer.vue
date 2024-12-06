@@ -649,7 +649,7 @@ export default {
         />
         <p
           v-if="variable.raw"
-          class="gl-mb-0 gl-mt-2 gl-text-subtle"
+          class="text-secondary gl-mb-0 gl-mt-2"
           data-testid="raw-variable-tip"
         >
           {{ $options.i18n.valueFeedback.rawHelpText }}

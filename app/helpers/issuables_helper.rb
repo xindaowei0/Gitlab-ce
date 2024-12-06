@@ -209,6 +209,8 @@ module IssuablesHelper
   def issuable_squash_option?(issuable, project)
     if issuable.persisted?
       issuable.squash
+    elsif Feature.enabled?(:branch_rule_squash_settings, project)
+      issuable.squash_enabled_by_default?
     else
       project.squash_enabled_by_default?
     end
