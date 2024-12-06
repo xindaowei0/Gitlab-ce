@@ -13,7 +13,7 @@ FactoryBot.define do
     initialize_with do
       next WorkItems::Type.new(attributes) unless default
 
-      type_base_attributes = attributes.with_indifferent_access.slice(:base_type)
+      type_base_attributes = attributes.with_indifferent_access.slice(:base_type, :icon_name)
 
       # Expect base_types to exist on the DB
       WorkItems::Type.find_or_initialize_by(type_base_attributes)
@@ -25,6 +25,7 @@ FactoryBot.define do
       default { false }
       sequence(:id, 100) { |n| n }
       sequence(:correct_id, 100) { |n| n }
+      icon_name { 'issue-type-non-default' }
     end
 
     trait :issue do
