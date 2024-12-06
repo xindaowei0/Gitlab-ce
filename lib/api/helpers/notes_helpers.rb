@@ -27,10 +27,8 @@ module API
 
         note = ::Notes::UpdateService.new(project, current_user, opts).execute(note)
 
-        if note.errors.blank?
+        process_note_creation_result(note) do
           present note, with: Entities::Note
-        else
-          bad_request!("Failed to save note #{note.errors.messages}")
         end
       end
 
