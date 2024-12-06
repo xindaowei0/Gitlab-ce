@@ -529,6 +529,13 @@ module Types
       experiment: { milestone: '16.10' },
       resolver: Resolvers::ProjectContainerRegistryProtectionRulesResolver
 
+    field :container_registry_protection_tag_rules,
+      Types::ContainerRegistry::Protection::TagRuleType.connection_type,
+      null: true,
+      description: 'Container repository tag protection rules for the project.',
+      experiment: { milestone: '17.7' },
+      resolver: Resolvers::Projects::ContainerRegistryProtectionTagRulesResolver
+
     field :container_repositories, Types::ContainerRegistry::ContainerRepositoryType.connection_type,
       null: true,
       description: 'Container repositories of the project.',
