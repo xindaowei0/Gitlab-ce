@@ -1,0 +1,15 @@
+---
+table_name: workspace_ports
+classes:
+- RemoteDevelopment::WorkspacePort
+feature_categories:
+- workspaces
+description: Remote Development Workspace ports
+introduced_by_url:
+milestone: '17.7'
+gitlab_schema: gitlab_main_cell
+allow_cross_foreign_keys:
+- gitlab_main_clusterwide
+sharding_key:
+  project_id: projects
+table_size: small

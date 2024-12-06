@@ -37,6 +37,7 @@ export const TYPENAME_WORK_ITEM = 'WorkItem';
 export const TYPE_ORGANIZATION = 'Organizations::Organization';
 export const TYPE_USERS_SAVED_REPLY = 'Users::SavedReply';
 export const TYPE_WORKSPACE = 'RemoteDevelopment::Workspace';
+export const TYPE_WORKSPACE_PORT = 'RemoteDevelopment::WorkspacePort';
 export const TYPE_COMPLIANCE_FRAMEWORK = 'ComplianceManagement::Framework';
 
 export const QUERY_PARAM_START_CURSOR = 'start_cursor';
