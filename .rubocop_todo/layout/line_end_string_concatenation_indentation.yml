@@ -2,6 +2,7 @@
 # Cop supports --autocorrect.
 Layout/LineEndStringConcatenationIndentation:
   Exclude:
+    - 'app/helpers/tags_helper.rb'
     - 'app/helpers/tree_helper.rb'
     - 'app/helpers/visibility_level_helper.rb'
     - 'app/mailers/emails/projects.rb'
@@ -175,6 +176,7 @@ Layout/LineEndStringConcatenationIndentation:
     - 'ee/lib/ee/gitlab/ci/yaml_processor.rb'
     - 'ee/lib/ee/gitlab/git_access.rb'
     - 'ee/lib/ee/gitlab/namespace_storage_size_error_message.rb'
+    - 'ee/lib/ee/gitlab/pages/deployment_validations.rb'
     - 'ee/lib/gitlab/checks/secrets_check.rb'
     - 'ee/lib/gitlab/licenses/submit_license_usage_data_banner.rb'
     - 'ee/lib/gitlab/llm/chain/tools/explain_code/executor.rb'

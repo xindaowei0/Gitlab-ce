@@ -1,6 +1,6 @@
 ---
-stage: Security Risk Management
-group: Security Insights
+stage: Govern
+group: Threat Insights
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
@@ -20,9 +20,6 @@ including:
 - Linked issues
 - Actions log
 - Filename and line number of the vulnerability (if available)
-- Vulnerability risk data
-  - Severity - [Common Vulnerability Scoring System (CVSS)](severities.md)
-  - Likelihood of exploitation - [EPSS](risk_assessment_data.md#epss)
 
 If the scanner determined the vulnerability to be a false positive, an alert message is included at
 the top of the vulnerability's page.
@@ -274,7 +271,7 @@ A vulnerability's code flow is the path the data takes from the user input (sour
 For details on how to view a vulnerability's code flow, see
 [Vulnerability code flow](../sast/gitlab_advanced_sast.md#vulnerability-code-flow).
 
-![A code flow of a Python application across two files](img/code_flow_view_v17_7.png)
+![A code flow of a Python application across two files](img/example_code_flow_of_python_applications_v17_3.png)
 
 ## Vulnerability status values
 

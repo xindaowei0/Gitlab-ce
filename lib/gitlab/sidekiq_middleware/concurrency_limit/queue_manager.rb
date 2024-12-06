@@ -17,9 +17,9 @@ module Gitlab
           @metadata_key = "#{prefix}:resume_meta:{#{worker_name.underscore}}"
         end
 
-        def add_to_queue!(job, context)
+        def add_to_queue!(args, context)
           with_redis do |redis|
-            redis.rpush(@redis_key, serialize(job, context))
+            redis.rpush(@redis_key, serialize(args, context))
           end
 
           deferred_job_counter.increment({ worker: @worker_name })
@@ -61,13 +61,8 @@ module Gitlab
           Gitlab::Redis::SharedState.with(&) # rubocop:disable CodeReuse/ActiveRecord -- Not active record
         end
 
-        def serialize(job, context)
-          {
-            args: job['args'],
-            context: context,
-            buffered_at: Time.now.utc.to_f,
-            wal_locations: job['wal_locations']
-          }.to_json
+        def serialize(args, context)
+          { args: args, context: context, buffered_at: Time.now.utc.to_f }.to_json
         end
 
         def deserialize(json)
@@ -103,8 +98,7 @@ module Gitlab
         def job_metadata(job)
           {
             'concurrency_limit_buffered_at' => job['buffered_at'],
-            'concurrency_limit_resume' => true,
-            'wal_locations' => job['wal_locations']
+            'concurrency_limit_resume' => true
           }.merge(job['context'])
         end
 

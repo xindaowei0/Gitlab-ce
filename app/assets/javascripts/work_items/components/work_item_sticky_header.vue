@@ -71,10 +71,6 @@ export default {
       required: false,
       default: 0,
     },
-    isGroup: {
-      type: Boolean,
-      required: true,
-    },
   },
   computed: {
     canUpdate() {
@@ -130,7 +126,7 @@ export default {
           />
           <locked-badge v-if="isDiscussionLocked" :issuable-type="workItemType" />
           <gl-link
-            class="gl-mr-auto gl-block gl-truncate gl-pr-3 gl-font-bold gl-text-strong"
+            class="gl-mr-auto gl-block gl-truncate gl-pr-3 gl-font-bold gl-text-black"
             href="#top"
             :title="workItem.title"
           >
@@ -179,7 +175,6 @@ export default {
             :work-item-state="workItem.state"
             :is-modal="isModal"
             :work-item-author-id="workItemAuthorId"
-            :is-group="isGroup"
             @deleteWorkItem="$emit('deleteWorkItem')"
             @toggleWorkItemConfidentiality="
               $emit('toggleWorkItemConfidentiality', !workItem.confidential)

@@ -1,6 +1,7 @@
 ---
 RSpec/ContextWording:
   Exclude:
+    - 'ee/spec/controllers/admin/application_settings_controller_spec.rb'
     - 'ee/spec/controllers/admin/audit_logs_controller_spec.rb'
     - 'ee/spec/controllers/admin/dev_ops_report_controller_spec.rb'
     - 'ee/spec/controllers/admin/emails_controller_spec.rb'
@@ -1156,6 +1157,7 @@ RSpec/ContextWording:
     - 'spec/features/protected_branches_spec.rb'
     - 'spec/features/reportable_note/commit_spec.rb'
     - 'spec/features/reportable_note/merge_request_spec.rb'
+    - 'spec/features/runners_spec.rb'
     - 'spec/features/search/user_searches_for_code_spec.rb'
     - 'spec/features/signed_commits_spec.rb'
     - 'spec/features/snippets/explore_spec.rb'
