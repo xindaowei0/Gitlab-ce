@@ -199,6 +199,15 @@ class Admin::ApplicationSettingsController < Admin::ApplicationController
       :notes_create_limit,
       :pipeline_limit_per_project_user_sha,
       :default_branch_name,
+      { vscode_extensions_marketplace: [
+        :enabled,
+        :preset,
+        { custom_values: [
+          :service_url,
+          :item_url,
+          :resource_url_template
+        ] }
+      ] },
       { disabled_oauth_sign_in_sources: [],
         import_sources: [],
         package_metadata_purl_types: [],

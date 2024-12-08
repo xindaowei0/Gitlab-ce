@@ -1,0 +1,11 @@
+- expanded = integration_expanded?('extensions_marketplace_')
+- settings_view = extensions_marketplace_settings_view
+
+- return unless settings_view
+
+= render ::Layouts::SettingsBlockComponent.new(settings_view[:title],
+  id: 'js-extensions-marketplace-settings',
+  expanded: expanded) do |c|
+  - c.with_description { settings_view[:description] }
+  - c.with_body do
+    #js-extensions-marketplace-settings-app{ data: { view_model: settings_view[:view_model].to_json } }

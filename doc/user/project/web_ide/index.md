@@ -268,6 +268,14 @@ To uninstall an extension in the Web IDE:
 1. From the list of installed extensions, select the extension you want to uninstall.
 1. Select **Uninstall**.
 
+### Configuring the extension marketplace for a GitLab instance
+
+TBD...
+
+Let's note what `service_url`, `item_url`, and what `resource_url_template` mean here.
+
+- [example](https://github.com/eclipse/openvsx/wiki/Using-Open-VSX-in-VS-Code)
+
 ## Related topics
 
 - [GitLab Duo Chat in the Web IDE](../../gitlab_duo_chat/index.md#use-gitlab-duo-chat-in-the-web-ide)

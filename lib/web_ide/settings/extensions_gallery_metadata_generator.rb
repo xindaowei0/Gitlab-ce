@@ -23,17 +23,21 @@ module WebIde
       def self.generate(context)
         return context unless context.fetch(:requested_setting_names).include?(:vscode_extensions_gallery_metadata)
 
-        context => { options: Hash => options }
+        context => { options: Hash => options, settings: Hash => settings }
         options_with_defaults = { user: nil, vscode_extensions_marketplace_feature_flag_enabled: nil }.merge(options)
         options_with_defaults => {
           user: ::User | NilClass => user,
           vscode_extensions_marketplace_feature_flag_enabled: TrueClass | FalseClass | NilClass =>
             extensions_marketplace_feature_flag_enabled
         }
+        settings => {
+          vscode_extensions_gallery: Hash | NilClass => vscode_extensions_gallery
+        }
 
         extensions_gallery_metadata = build_metadata(
           user: user,
-          flag_enabled: extensions_marketplace_feature_flag_enabled
+          flag_enabled: extensions_marketplace_feature_flag_enabled,
+          vscode_extensions_gallery: vscode_extensions_gallery
         )
 
         context[:settings][:vscode_extensions_gallery_metadata] = extensions_gallery_metadata
@@ -43,10 +47,10 @@ module WebIde
       # @param [User, nil] user
       # @param [Boolean, nil] flag_enabled
       # @return [Hash]
-      def self.build_metadata(user:, flag_enabled:)
+      def self.build_metadata(user:, flag_enabled:, vscode_extensions_gallery:)
         return metadata_disabled(:no_user) unless user
         return metadata_disabled(:no_flag) if flag_enabled.nil?
-        return metadata_disabled(:instance_disabled) unless flag_enabled
+        return metadata_disabled(:instance_disabled) unless flag_enabled && vscode_extensions_gallery
 
         build_metadata_for_user(user)
       end

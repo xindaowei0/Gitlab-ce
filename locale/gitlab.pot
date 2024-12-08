@@ -22751,6 +22751,27 @@ msgstr ""
 msgid "Exported requirements"
 msgstr ""
 
+msgid "Extensions Marketplace for Web IDE"
+msgstr ""
+
+msgid "Extensions Marketplace for Web IDE and Workspaces"
+msgstr ""
+
+msgid "Extensions Marketplace for Workspaces"
+msgstr ""
+
+msgid "ExtensionsMarketplace|Custom"
+msgstr ""
+
+msgid "ExtensionsMarketplace|Extensions marketplace settings updated."
+msgstr ""
+
+msgid "ExtensionsMarketplace|Failed to update extensions marketplace settings. Please see the browser console for more information and try again."
+msgstr ""
+
+msgid "ExtensionsMarketplace|Open VSX"
+msgstr ""
+
 msgid "External URL"
 msgstr ""
 
@@ -52092,16 +52113,49 @@ msgstr ""
 msgid "Settings|All direct and inherited members of the group or project"
 msgstr ""
 
+msgid "Settings|Enable extensions marketplace across the GitLab instance."
+msgstr ""
+
 msgid "Settings|Expiry notification emails about group and project access tokens within this group should be sent to:"
 msgstr ""
 
+msgid "Settings|Item URL"
+msgstr ""
+
+msgid "Settings|Item URL is required."
+msgstr ""
+
 msgid "Settings|Only direct members of the group or project"
+msgstr ""
+
+msgid "Settings|Preset"
+msgstr ""
+
+msgid "Settings|Resource URL Template"
+msgstr ""
+
+msgid "Settings|Resource URL is required."
+msgstr ""
+
+msgid "Settings|Save changes"
+msgstr ""
+
+msgid "Settings|Service URL"
+msgstr ""
+
+msgid "Settings|Service URL is required."
+msgstr ""
+
+msgid "Settings|The %{field} used to configure VSCode extensinos marketplace."
 msgstr ""
 
 msgid "Settings|Unable to load the merge request options settings. Try reloading the page."
 msgstr ""
 
 msgid "Settings|What is experiment?"
+msgstr ""
+
+msgid "Setup extensions and stuff or whatever. It's cool. %{link_start}Learn more%{link_end}."
 msgstr ""
 
 msgid "Severity"

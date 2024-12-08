@@ -17,6 +17,7 @@ module WebIde
         result =
           initial_result
             .map(SettingsInitializer.method(:init))
+            .map(ExtensionsGalleryGenerator.method(:generate))
             .map(ExtensionsGalleryMetadataGenerator.method(:generate))
             # NOTE: EnvVarOverrideProcessor is kept as last settings processing step, so it can always be used
             #       to easily overrideany settings for local or temporary testing, but still before all validators.

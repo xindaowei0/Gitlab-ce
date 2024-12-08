@@ -10,7 +10,7 @@ module WebIde
         feature_flag_enabled_for_any_actor?(:vscode_web_ide)
     end
 
-    # This returns true if the extensions marketplace feature is available to the given user
+    # This returns true if the extensions marketplace feature flag is enabled to the given user
     #
     # @param user [User]
     # @return [Boolean]
@@ -19,8 +19,17 @@ module WebIde
         Feature.enabled?(:vscode_web_ide, user)
     end
 
+    def self.application_settings_enabled?
+      Gitlab::CurrentSettings.vscode_extensions_marketplace&.fetch("enabled", false)
+    end
+
+    def self.enabled?(user:)
+      feature_enabled(user: user) && application_settings_enabled?
+    end
+
     # This value is used when the end-user is accepting the third-party extension marketplace integration.
     def self.marketplace_home_url
+      # TODO: This value needs to come from `application_settings.vscode_extensions_marketplace` now
       "https://open-vsx.org"
     end
 
@@ -46,7 +55,7 @@ module WebIde
       )
 
       settings => {
-        vscode_extensions_gallery: Hash => vscode_settings,
+        vscode_extensions_gallery: Hash | NilClass => vscode_settings,
         vscode_extensions_gallery_metadata: Hash => metadata
       }
 

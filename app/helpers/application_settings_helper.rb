@@ -639,6 +639,37 @@ module ApplicationSettingsHelper
       pending_user_count: pending_user_count
     }
   end
+
+  def extensions_marketplace_settings_view
+    presets = ::WebIde::ExtensionsMarketplacePreset.all.map do |preset|
+      preset.to_h.deep_transform_keys { |key| key.to_s.camelize(:lower) }
+    end
+
+    extensions_marketplace_settings_view_base&.merge(
+      view_model: {
+        submitPath: general_admin_application_settings_path(format: :json),
+        presets: presets,
+        initialValues: @application_setting.vscode_extensions_marketplace || {}
+      }
+    )
+  end
+
+  def extensions_marketplace_settings_view_base
+    return unless WebIde::ExtensionsMarketplace.feature_enabled_for_any_user?
+
+    {
+      title: _('Extensions Marketplace for Web IDE'),
+      description: safe_format(
+        _("Setup extensions and stuff or whatever. It's cool. %{link_start}Learn more%{link_end}."),
+        tag_pair(extensions_marketplace_settings_help_link, :link_start, :link_end)
+      )
+    }
+  end
+
+  def extensions_marketplace_settings_help_link
+    path = help_page_path('user/project/web_ide/index.md', anchor: 'configuring-the-extension-marketplace-for-a-gitlab-instance')
+    link_to '', path, target: '_blank', rel: 'noopener noreferer'
+  end
 end
 
 ApplicationSettingsHelper.prepend_mod_with('ApplicationSettingsHelper')

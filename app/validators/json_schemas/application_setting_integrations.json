@@ -14,6 +14,58 @@
     },
     "jira_connect_additional_audience_url": {
       "type": "string"
+    },
+    "vscode_extensions_marketplace": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "const": false
+            }
+          },
+          "required": [
+            "enabled"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "preset": {
+              "type": "string"
+            },
+            "custom_values": {
+              "type": "object",
+              "properties": {
+                "service_url": {
+                  "type": "string"
+                },
+                "item_url": {
+                  "type": "string"
+                },
+                "resource_url_template": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "service_url",
+                "item_url",
+                "resource_url_template"
+              ]
+            }
+          },
+          "required": [
+            "enabled",
+            "preset"
+          ]
+        }
+      ]
     }
   },
   "additionalProperties": false

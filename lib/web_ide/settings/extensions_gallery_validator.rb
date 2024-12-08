@@ -13,7 +13,9 @@ module WebIde
         end
 
         context => { settings: Hash => settings }
-        settings => { vscode_extensions_gallery: Hash => vscode_extensions_gallery }
+        settings => { vscode_extensions_gallery: Hash | NilClass => vscode_extensions_gallery }
+
+        return Gitlab::Fp::Result.ok(context) unless vscode_extensions_gallery
 
         # NOTE: We deep_stringify_keys here, so we can still pass keys as symbols during tests.
         #       This is the only place where keys need to be strings, because of the JSON schema

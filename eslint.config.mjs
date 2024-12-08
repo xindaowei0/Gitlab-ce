@@ -166,7 +166,7 @@ export default [
         'error',
         {
           props: true,
-          ignorePropertyModificationsFor: ['acc', 'accumulator', 'el', 'element', 'state'],
+          ignorePropertyModificationsFor: ['acc', 'accumulator', 'el', 'element', 'state', 'dest'],
           ignorePropertyModificationsForRegex: ['^draft'],
         },
       ],

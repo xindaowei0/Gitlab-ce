@@ -532,7 +532,8 @@ class ApplicationSetting < ApplicationRecord
     public_url: ADDRESSABLE_URL_VALIDATION_OPTIONS
 
   jsonb_accessor :integrations,
-    jira_connect_additional_audience_url: :string
+    jira_connect_additional_audience_url: :string,
+    vscode_extensions_marketplace: nil
 
   validates :jira_connect_additional_audience_url,
     length: { maximum: 255, message: N_('is too long (maximum is %{count} characters)') },
