@@ -1,6 +1,9 @@
 import Vue from 'vue';
+import VueRouter from 'vue-router';
 import MlExperimentsShow from '~/ml/experiment_tracking/routes/experiments/show/ml_experiments_show.vue';
 import { convertObjectPropsToCamelCase } from '~/lib/utils/common_utils';
+
+Vue.use(VueRouter);
 
 const initShowExperiment = () => {
   const element = document.querySelector('#js-show-ml-experiment');
