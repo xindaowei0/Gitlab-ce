@@ -55,7 +55,8 @@ module Gitlab
     end
 
     def enabled?
-      !Rails.env.test?
+      # !Rails.env.test?
+      false
     end
   end
 end

@@ -26,6 +26,12 @@ class TemplateFinder
       build(type, project).template_names
     end
 
+    def all_work_item_templates(group)
+      return [] unless group.file_template_project_id
+
+      build(:issues, Project.find(group.file_template_project_id)).work_item_templates
+    end
+
     def type_allowed?(type)
       return true if type.to_s == 'licenses'
 
@@ -56,6 +62,20 @@ class TemplateFinder
 
   def template_names
     vendored_templates.template_names(project)
+  end
+
+  def work_item_templates
+    templates = vendored_templates.all(project)
+
+    ## By declaring gitaly true and disabling the request_context validation I can get the templates back as a hash
+    # No connection wrapper for this Hash however, but at least I am fetching them
+    templates.map! do |template|
+      {
+        name: template.name,
+        content: template.content
+      }
+    end
+    templates
   end
 end
 
