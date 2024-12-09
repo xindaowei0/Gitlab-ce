@@ -297,6 +297,33 @@ RSpec.describe TodosFinder, feature_category: :notifications do
           expect(todos.second).to eq(todo2)
           expect(todos.third).to eq(todo1)
         end
+
+        context 'when to-dos were previously snoozed' do
+          let_it_be(:time1) { Time.utc(2024, 9, 12, 19, 0, 0) }
+          let_it_be(:time2) { Time.utc(2024, 9, 13, 3, 0, 0) }
+          let!(:snoozed_todo1) { create(:todo, user: user, project: project, snoozed_until: time1) }
+          let!(:snoozed_todo2) { create(:todo, user: user, project: project, snoozed_until: time2) }
+
+          it 'sorts with previously snoozed to-dos first, ordered by snoozed_until' do
+            todos = finder.new(user).execute
+
+            expect(todos.first).to eq(snoozed_todo2)
+            expect(todos.second).to eq(snoozed_todo1)
+            expect(todos.third).to eq(todo3)
+            expect(todos.fourth).to eq(todo2)
+            expect(todos.fifth).to eq(todo1)
+          end
+
+          it 'sorts with previously snoozed to-dos last, ordered by snoozed_until' do
+            todos = finder.new(user, { sort: :created_asc }).execute
+
+            expect(todos.first).to eq(todo1)
+            expect(todos.second).to eq(todo2)
+            expect(todos.third).to eq(todo3)
+            expect(todos.fourth).to eq(snoozed_todo1)
+            expect(todos.fifth).to eq(snoozed_todo2)
+          end
+        end
       end
 
       it "sorts by priority" do

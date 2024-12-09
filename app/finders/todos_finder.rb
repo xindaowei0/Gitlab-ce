@@ -51,6 +51,7 @@ class TodosFinder
     items = by_action(items)
     items = by_author(items)
     items = by_state(items)
+    items = by_snoozed_status(items)
     items = by_target_id(items)
     items = by_types(items)
     items = by_group(items)
@@ -103,6 +104,10 @@ class TodosFinder
     params[:action]
   end
 
+  def snoozed?
+    params[:is_snoozed].present?
+  end
+
   def author?
     params[:author_id].present?
   end
@@ -147,15 +152,15 @@ class TodosFinder
       # Given that todos have sequential ids, we can simply sort by them instead
       sort_by = case params[:sort]
                 when :created_desc
-                  :id_desc
+                  return items.default_sort(items)
                 when :created_asc
-                  :id_asc
+                  return items.default_sort(items, asc: true)
                 else
                   params[:sort]
                 end
       items.sort_by_attribute(sort_by)
     else
-      items.order_id_desc
+      items.default_sort(items)
     end
   end
 
@@ -212,6 +217,14 @@ class TodosFinder
     return items.done if filter_done_only?
 
     items
+  end
+
+  def by_snoozed_status(items)
+    if snoozed?
+      items.snoozed
+    else
+      items.not_snoozed
+    end
   end
 
   def by_target_id(items)

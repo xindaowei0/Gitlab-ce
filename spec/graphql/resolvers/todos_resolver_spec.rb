@@ -142,6 +142,26 @@ RSpec.describe Resolvers::TodosResolver, feature_category: :notifications do
       end
     end
 
+    context 'when filtering by is_snoozed' do
+      let_it_be(:new_user) { create(:user) }
+
+      let!(:todo1) { create(:todo, user: new_user, project: project) }
+      let!(:todo2) { create(:todo, user: new_user, snoozed_until: 1.month.from_now, project: project) }
+      let!(:todo3) { create(:todo, user: new_user, snoozed_until: 1.hour.from_now, project: project) }
+
+      it 'sorts in ascending order' do
+        todos = resolve_todos(args: { is_snoozed: true, sort: 'CREATED_ASC' }, context: { current_user: new_user })
+
+        expect(todos.items).to eq([todo3, todo2])
+      end
+
+      it 'sorts in descending order' do
+        todos = resolve_todos(args: { is_snoozed: true, sort: 'CREATED_DESC' }, context: { current_user: new_user })
+
+        expect(todos.items).to eq([todo2, todo3])
+      end
+    end
+
     context 'when no target is provided' do
       it 'returns no todos' do
         todos = resolve(described_class, obj: nil, args: {}, ctx: { current_user: current_user })

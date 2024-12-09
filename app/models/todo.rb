@@ -171,6 +171,34 @@ class Todo < ApplicationRecord
       ids
     end
 
+    def default_sort(items, asc: false)
+      direction = asc ? :asc : :desc
+      nulls_position = asc ? :nulls_first : :nulls_last
+
+      order = Gitlab::Pagination::Keyset::Order.build([
+        Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
+          attribute_name: 'snoozed_until',
+          column_expression: Todo.arel_table[:snoozed_until],
+          order_expression: asc ? Todo.arel_table[:snoozed_until].asc.nulls_first : Todo.arel_table[:snoozed_until].desc.nulls_last,
+          reversed_order_expression: asc ? Todo.arel_table[:snoozed_until].asc.nulls_first : Todo.arel_table[:snoozed_until].desc.nulls_last,
+          nullable: nulls_position,
+          order_direction: direction
+        ),
+        Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
+          attribute_name: 'snoozed_until',
+          order_expression: asc ? Todo.arel_table[:snoozed_until].asc : Todo.arel_table[:snoozed_until].desc,
+          nullable: :not_nullable
+        ),
+        Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
+          attribute_name: 'id',
+          order_expression: asc ? Todo.arel_table[:id].asc : Todo.arel_table[:id].desc,
+          nullable: :not_nullable
+        )
+      ])
+
+      items.order(order)
+    end
+
     # Priority sorting isn't displayed in the dropdown, because we don't show
     # milestones, but still show something if the user has a URL with that
     # selected.
