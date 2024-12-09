@@ -32,7 +32,17 @@ export default {
       required: false,
       default: 0,
     },
+    preferredMaxValue: {
+      type: Number,
+      required: false,
+      default: 0,
+    },
     disabledInput: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
+    disabledSelectInput: {
       type: Boolean,
       required: false,
       default: false,
@@ -42,6 +52,9 @@ export default {
       required: false,
       default: true,
     },
+  },
+  data() {
+    return { initialValue: this.value };
   },
   computed: {
     internalValue: {
@@ -64,18 +77,27 @@ export default {
       return [featureAccessLevelNone];
     },
 
-    displaySelectInput() {
-      return this.disabledInput || !this.featureEnabled || this.displayOptions.length < 2;
+    disableSelectInput() {
+      return (
+        this.disabledSelectInput ||
+        this.disabledInput ||
+        !this.featureEnabled ||
+        this.displayOptions.length < 2
+      );
     },
   },
   methods: {
     toggleFeature(featureEnabled) {
-      if (featureEnabled === false || this.options.length < 1) {
-        this.$emit('change', 0);
-      } else {
-        const [firstOptionValue] = this.options[this.options.length - 1];
-        this.$emit('change', firstOptionValue);
-      }
+      const [firstOptionValue] = this.options[this.options.length - 1];
+
+      const preferredEnabledValue = this.initialValue || this.preferredMaxValue;
+      const isPreferredValueValid =
+        preferredEnabledValue !== 0 &&
+        Boolean(this.options.find(([value]) => value === preferredEnabledValue));
+
+      const enabledValue = isPreferredValueValid ? preferredEnabledValue : firstOptionValue;
+
+      this.$emit('change', featureEnabled ? enabledValue : 0);
     },
   },
 };
@@ -96,7 +118,7 @@ export default {
     <div class="select-wrapper gl-grow">
       <select
         v-model="internalValue"
-        :disabled="displaySelectInput"
+        :disabled="disableSelectInput"
         class="form-control project-repo-select select-control"
       >
         <option

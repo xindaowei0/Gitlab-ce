@@ -837,7 +837,9 @@ module API
     end
 
     def audit_request_with_token_scope(user)
-      token_info = ::Current.token_info
+      return unless Feature.enabled?(:api_audit_requests_with_scope, user)
+
+      token_info = request.env[::Gitlab::Auth::AuthFinders::API_TOKEN_ENV]
       return unless token_info
       return unless TOKEN_SCOPES_TO_AUDIT.intersect?(Array.wrap(token_info[:token_scopes]))
 

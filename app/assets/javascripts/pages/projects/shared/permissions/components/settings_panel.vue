@@ -346,14 +346,13 @@ export default {
 
     return { ...defaults, ...this.currentSettings };
   },
-
   computed: {
+    disableProjectFeatureSelect() {
+      return this.visibilityLevel === VISIBILITY_LEVEL_PRIVATE_INTEGER;
+    },
+
     featureAccessLevelOptions() {
-      const options = [featureAccessLevelMembers];
-      if (this.visibilityLevel !== VISIBILITY_LEVEL_PRIVATE_INTEGER) {
-        options.push(featureAccessLevelEveryone);
-      }
-      return options;
+      return [featureAccessLevelMembers, featureAccessLevelEveryone];
     },
 
     repoFeatureAccessLevelOptions() {
@@ -452,87 +451,19 @@ export default {
         Object.keys(this.cascadingSettingsData).length
       );
     },
+    preferredMaxAccessLevel() {
+      return this.visibilityLevel === VISIBILITY_LEVEL_PRIVATE_INTEGER
+        ? featureAccessLevel.PROJECT_MEMBERS
+        : featureAccessLevel.EVERYONE;
+    },
+    wasInitiallyPrivate() {
+      return this.currentSettings.visibilityLevel === VISIBILITY_LEVEL_PRIVATE_INTEGER;
+    },
   },
   watch: {
     visibilityLevel(value, oldValue) {
       if (value === VISIBILITY_LEVEL_PRIVATE_INTEGER) {
-        // when private, features are restricted to "only team members"
-        this.issuesAccessLevel = Math.min(
-          featureAccessLevel.PROJECT_MEMBERS,
-          this.issuesAccessLevel,
-        );
-        this.repositoryAccessLevel = Math.min(
-          featureAccessLevel.PROJECT_MEMBERS,
-          this.repositoryAccessLevel,
-        );
-        this.mergeRequestsAccessLevel = Math.min(
-          featureAccessLevel.PROJECT_MEMBERS,
-          this.mergeRequestsAccessLevel,
-        );
-        this.buildsAccessLevel = Math.min(
-          featureAccessLevel.PROJECT_MEMBERS,
-          this.buildsAccessLevel,
-        );
-        if (
-          this.packageRegistryAccessLevel === featureAccessLevel.EVERYONE ||
-          (this.packageRegistryAccessLevel > featureAccessLevel.EVERYONE &&
-            oldValue === VISIBILITY_LEVEL_PUBLIC_INTEGER)
-        ) {
-          this.packageRegistryAccessLevel = featureAccessLevel.PROJECT_MEMBERS;
-        }
-        this.modelExperimentsAccessLevel = Math.min(
-          featureAccessLevel.PROJECT_MEMBERS,
-          this.modelExperimentsAccessLevel,
-        );
-        this.modelRegistryAccessLevel = Math.min(
-          featureAccessLevel.PROJECT_MEMBERS,
-          this.modelRegistryAccessLevel,
-        );
-        this.wikiAccessLevel = Math.min(featureAccessLevel.PROJECT_MEMBERS, this.wikiAccessLevel);
-        this.snippetsAccessLevel = Math.min(
-          featureAccessLevel.PROJECT_MEMBERS,
-          this.snippetsAccessLevel,
-        );
-        this.analyticsAccessLevel = Math.min(
-          featureAccessLevel.PROJECT_MEMBERS,
-          this.analyticsAccessLevel,
-        );
-        this.requirementsAccessLevel = Math.min(
-          featureAccessLevel.PROJECT_MEMBERS,
-          this.requirementsAccessLevel,
-        );
-        this.securityAndComplianceAccessLevel = Math.min(
-          featureAccessLevel.PROJECT_MEMBERS,
-          this.securityAndComplianceAccessLevel,
-        );
-        this.environmentsAccessLevel = Math.min(
-          featureAccessLevel.PROJECT_MEMBERS,
-          this.environmentsAccessLevel,
-        );
-        this.featureFlagsAccessLevel = Math.min(
-          featureAccessLevel.PROJECT_MEMBERS,
-          this.featureFlagsAccessLevel,
-        );
-        this.infrastructureAccessLevel = Math.min(
-          featureAccessLevel.PROJECT_MEMBERS,
-          this.infrastructureAccessLevel,
-        );
-        this.releasesAccessLevel = Math.min(
-          featureAccessLevel.PROJECT_MEMBERS,
-          this.releasesAccessLevel,
-        );
-        this.monitorAccessLevel = Math.min(
-          featureAccessLevel.PROJECT_MEMBERS,
-          this.monitorAccessLevel,
-        );
-        this.containerRegistryAccessLevel = Math.min(
-          featureAccessLevel.PROJECT_MEMBERS,
-          this.containerRegistryAccessLevel,
-        );
-        if (this.pagesAccessLevel === featureAccessLevel.EVERYONE) {
-          // When from Internal->Private narrow access for only members
-          this.pagesAccessLevel = featureAccessLevel.PROJECT_MEMBERS;
-        }
+        this.handleVisibilityLevelChangeToPrivate(oldValue);
       } else if (oldValue === VISIBILITY_LEVEL_PRIVATE_INTEGER) {
         // if changing away from private, make enabled features more permissive
         if (this.issuesAccessLevel > featureAccessLevel.NOT_ENABLED)
@@ -597,6 +528,100 @@ export default {
   },
 
   methods: {
+    handleVisibilityLevelChangeToPrivate(previousVisibilityLevel) {
+      if (this.wasInitiallyPrivate) {
+        // Some private projects have features with access levels higher than "only team members",
+        // resetting all enabled features to their initial access levels prevents unnecessary
+        // changes to the stored access level.
+        this.resetSettingsToCurrent();
+      } else {
+        // when private, features are restricted to "only team members"
+        this.restrictFeaturesToTeamMembers();
+      }
+
+      if (
+        this.packageRegistryAccessLevel === featureAccessLevel.EVERYONE ||
+        (this.packageRegistryAccessLevel > featureAccessLevel.EVERYONE &&
+          previousVisibilityLevel === VISIBILITY_LEVEL_PUBLIC_INTEGER)
+      ) {
+        this.packageRegistryAccessLevel = featureAccessLevel.PROJECT_MEMBERS;
+      }
+
+      if (this.pagesAccessLevel === featureAccessLevel.EVERYONE) {
+        // When from Internal->Private narrow access for only members
+        this.pagesAccessLevel = featureAccessLevel.PROJECT_MEMBERS;
+      }
+    },
+    resetSettingsToCurrent() {
+      const excludedKeys = ['packageRegistryAccessLevel', 'pagesAccessLevel'];
+      Object.entries(this.currentSettings)
+        .filter(([key]) => !excludedKeys.includes(key))
+        .forEach(([key, initialValue]) => {
+          if (this[key] === featureAccessLevel.NOT_ENABLED) return;
+          this[key] = initialValue || this.preferredMaxAccessLevel;
+        });
+    },
+    restrictFeaturesToTeamMembers() {
+      this.issuesAccessLevel = Math.min(featureAccessLevel.PROJECT_MEMBERS, this.issuesAccessLevel);
+      this.repositoryAccessLevel = Math.min(
+        featureAccessLevel.PROJECT_MEMBERS,
+        this.repositoryAccessLevel,
+      );
+      this.mergeRequestsAccessLevel = Math.min(
+        featureAccessLevel.PROJECT_MEMBERS,
+        this.mergeRequestsAccessLevel,
+      );
+      this.buildsAccessLevel = Math.min(featureAccessLevel.PROJECT_MEMBERS, this.buildsAccessLevel);
+      this.modelExperimentsAccessLevel = Math.min(
+        featureAccessLevel.PROJECT_MEMBERS,
+        this.modelExperimentsAccessLevel,
+      );
+      this.modelRegistryAccessLevel = Math.min(
+        featureAccessLevel.PROJECT_MEMBERS,
+        this.modelRegistryAccessLevel,
+      );
+      this.wikiAccessLevel = Math.min(featureAccessLevel.PROJECT_MEMBERS, this.wikiAccessLevel);
+      this.snippetsAccessLevel = Math.min(
+        featureAccessLevel.PROJECT_MEMBERS,
+        this.snippetsAccessLevel,
+      );
+      this.analyticsAccessLevel = Math.min(
+        featureAccessLevel.PROJECT_MEMBERS,
+        this.analyticsAccessLevel,
+      );
+      this.requirementsAccessLevel = Math.min(
+        featureAccessLevel.PROJECT_MEMBERS,
+        this.requirementsAccessLevel,
+      );
+      this.securityAndComplianceAccessLevel = Math.min(
+        featureAccessLevel.PROJECT_MEMBERS,
+        this.securityAndComplianceAccessLevel,
+      );
+      this.environmentsAccessLevel = Math.min(
+        featureAccessLevel.PROJECT_MEMBERS,
+        this.environmentsAccessLevel,
+      );
+      this.featureFlagsAccessLevel = Math.min(
+        featureAccessLevel.PROJECT_MEMBERS,
+        this.featureFlagsAccessLevel,
+      );
+      this.infrastructureAccessLevel = Math.min(
+        featureAccessLevel.PROJECT_MEMBERS,
+        this.infrastructureAccessLevel,
+      );
+      this.releasesAccessLevel = Math.min(
+        featureAccessLevel.PROJECT_MEMBERS,
+        this.releasesAccessLevel,
+      );
+      this.monitorAccessLevel = Math.min(
+        featureAccessLevel.PROJECT_MEMBERS,
+        this.monitorAccessLevel,
+      );
+      this.containerRegistryAccessLevel = Math.min(
+        featureAccessLevel.PROJECT_MEMBERS,
+        this.containerRegistryAccessLevel,
+      );
+    },
     visibilityAllowed(option) {
       return this.allowedVisibilityOptions.includes(option);
     },
@@ -719,8 +744,10 @@ export default {
       >
         <project-feature-setting
           v-model="issuesAccessLevel"
+          :preferred-max-value="preferredMaxAccessLevel"
           :label="$options.i18n.issuesLabel"
           :options="featureAccessLevelOptions"
+          :disabled-select-input="disableProjectFeatureSelect"
           name="project[project_feature_attributes][issues_access_level]"
         />
         <project-setting-row
@@ -747,8 +774,10 @@ export default {
       >
         <project-feature-setting
           v-model="repositoryAccessLevel"
+          :preferred-max-value="preferredMaxAccessLevel"
           :label="$options.i18n.repositoryLabel"
           :options="featureAccessLevelOptions"
+          :disabled-select-input="disableProjectFeatureSelect"
           name="project[project_feature_attributes][repository_access_level]"
         />
       </project-setting-row>
@@ -760,9 +789,11 @@ export default {
         >
           <project-feature-setting
             v-model="mergeRequestsAccessLevel"
+            :preferred-max-value="preferredMaxAccessLevel"
             :label="$options.i18n.mergeRequestsLabel"
             :options="repoFeatureAccessLevelOptions"
             :disabled-input="!repositoryEnabled"
+            :disabled-select-input="disableProjectFeatureSelect"
             name="project[project_feature_attributes][merge_requests_access_level]"
           />
         </project-setting-row>
@@ -773,9 +804,11 @@ export default {
         >
           <project-feature-setting
             v-model="forkingAccessLevel"
+            :preferred-max-value="preferredMaxAccessLevel"
             :label="$options.i18n.forksLabel"
             :options="featureAccessLevelOptions"
             :disabled-input="!repositoryEnabled"
+            :disabled-select-input="disableProjectFeatureSelect"
             name="project[project_feature_attributes][forking_access_level]"
           />
         </project-setting-row>
@@ -825,9 +858,11 @@ export default {
         >
           <project-feature-setting
             v-model="buildsAccessLevel"
+            :preferred-max-value="preferredMaxAccessLevel"
             :label="$options.i18n.ciCdLabel"
             :options="repoFeatureAccessLevelOptions"
             :disabled-input="!repositoryEnabled"
+            :disabled-select-input="disableProjectFeatureSelect"
             name="project[project_feature_attributes][builds_access_level]"
           />
         </project-setting-row>
@@ -856,7 +891,9 @@ export default {
         </div>
         <project-feature-setting
           v-model="containerRegistryAccessLevel"
+          :preferred-max-value="preferredMaxAccessLevel"
           :options="featureAccessLevelOptions"
+          :disabled-select-input="disableProjectFeatureSelect"
           :label="$options.i18n.containerRegistryLabel"
           name="project[project_feature_attributes][container_registry_access_level]"
         />
@@ -868,8 +905,10 @@ export default {
       >
         <project-feature-setting
           v-model="analyticsAccessLevel"
+          :preferred-max-value="preferredMaxAccessLevel"
           :label="$options.i18n.analyticsLabel"
           :options="featureAccessLevelOptions"
+          :disabled-select-input="disableProjectFeatureSelect"
           name="project[project_feature_attributes][analytics_access_level]"
         />
       </project-setting-row>
@@ -881,8 +920,10 @@ export default {
       >
         <project-feature-setting
           v-model="requirementsAccessLevel"
+          :preferred-max-value="preferredMaxAccessLevel"
           :label="$options.i18n.requirementsLabel"
           :options="featureAccessLevelOptions"
+          :disabled-select-input="disableProjectFeatureSelect"
           name="project[project_feature_attributes][requirements_access_level]"
         />
       </project-setting-row>
@@ -892,8 +933,10 @@ export default {
       >
         <project-feature-setting
           v-model="securityAndComplianceAccessLevel"
+          :preferred-max-value="preferredMaxAccessLevel"
           :label="$options.i18n.securityAndComplianceLabel"
           :options="featureAccessLevelOptions"
+          :disabled-select-input="disableProjectFeatureSelect"
           name="project[project_feature_attributes][security_and_compliance_access_level]"
         />
       </project-setting-row>
@@ -904,8 +947,10 @@ export default {
       >
         <project-feature-setting
           v-model="wikiAccessLevel"
+          :preferred-max-value="preferredMaxAccessLevel"
           :label="$options.i18n.wikiLabel"
           :options="featureAccessLevelOptions"
+          :disabled-select-input="disableProjectFeatureSelect"
           name="project[project_feature_attributes][wiki_access_level]"
         />
       </project-setting-row>
@@ -916,8 +961,10 @@ export default {
       >
         <project-feature-setting
           v-model="snippetsAccessLevel"
+          :preferred-max-value="preferredMaxAccessLevel"
           :label="$options.i18n.snippetsLabel"
           :options="featureAccessLevelOptions"
+          :disabled-select-input="disableProjectFeatureSelect"
           name="project[project_feature_attributes][snippets_access_level]"
         />
       </project-setting-row>
@@ -969,8 +1016,10 @@ export default {
       >
         <project-feature-setting
           v-model="modelExperimentsAccessLevel"
+          :preferred-max-value="preferredMaxAccessLevel"
           :label="$options.i18n.modelExperimentsLabel"
           :options="featureAccessLevelOptions"
+          :disabled-select-input="disableProjectFeatureSelect"
           name="project[project_feature_attributes][model_experiments_access_level]"
         />
       </project-setting-row>
@@ -982,8 +1031,10 @@ export default {
       >
         <project-feature-setting
           v-model="modelRegistryAccessLevel"
+          :preferred-max-value="preferredMaxAccessLevel"
           :label="$options.i18n.modelRegistryLabel"
           :options="featureAccessLevelOptions"
+          :disabled-select-input="disableProjectFeatureSelect"
           name="project[project_feature_attributes][model_registry_access_level]"
         />
       </project-setting-row>
@@ -1014,8 +1065,10 @@ export default {
       >
         <project-feature-setting
           v-model="monitorAccessLevel"
+          :preferred-max-value="preferredMaxAccessLevel"
           :label="$options.i18n.monitorLabel"
           :options="featureAccessLevelOptions"
+          :disabled-select-input="disableProjectFeatureSelect"
           name="project[project_feature_attributes][monitor_access_level]"
         />
       </project-setting-row>
@@ -1027,8 +1080,10 @@ export default {
       >
         <project-feature-setting
           v-model="environmentsAccessLevel"
+          :preferred-max-value="preferredMaxAccessLevel"
           :label="$options.i18n.environmentsLabel"
           :options="featureAccessLevelOptions"
+          :disabled-select-input="disableProjectFeatureSelect"
           name="project[project_feature_attributes][environments_access_level]"
         />
       </project-setting-row>
@@ -1040,8 +1095,10 @@ export default {
       >
         <project-feature-setting
           v-model="featureFlagsAccessLevel"
+          :preferred-max-value="preferredMaxAccessLevel"
           :label="$options.i18n.featureFlagsLabel"
           :options="featureAccessLevelOptions"
+          :disabled-select-input="disableProjectFeatureSelect"
           name="project[project_feature_attributes][feature_flags_access_level]"
         />
       </project-setting-row>
@@ -1053,8 +1110,10 @@ export default {
       >
         <project-feature-setting
           v-model="infrastructureAccessLevel"
+          :preferred-max-value="preferredMaxAccessLevel"
           :label="$options.i18n.infrastructureLabel"
           :options="featureAccessLevelOptions"
+          :disabled-select-input="disableProjectFeatureSelect"
           name="project[project_feature_attributes][infrastructure_access_level]"
         />
       </project-setting-row>
@@ -1066,8 +1125,10 @@ export default {
       >
         <project-feature-setting
           v-model="releasesAccessLevel"
+          :preferred-max-value="preferredMaxAccessLevel"
           :label="$options.i18n.releasesLabel"
           :options="featureAccessLevelOptions"
+          :disabled-select-input="disableProjectFeatureSelect"
           name="project[project_feature_attributes][releases_access_level]"
         />
       </project-setting-row>

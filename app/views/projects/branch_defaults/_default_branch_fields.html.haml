@@ -10,7 +10,7 @@
 
 %fieldset#default-branch-settings
   - if @project.empty_repo?
-    .gl-text-subtle
+    .text-secondary
       = s_('ProjectSettings|A default branch cannot be chosen for an empty project.')
   - else
     .form-group

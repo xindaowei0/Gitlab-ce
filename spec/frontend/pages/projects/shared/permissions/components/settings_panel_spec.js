@@ -28,6 +28,15 @@ const defaultProps = {
     pagesAccessLevel: 10,
     analyticsAccessLevel: 20,
     containerRegistryAccessLevel: 20,
+    requirementsAccessLevel: 20,
+    securityAndComplianceAccessLevel: 20,
+    modelExperimentsAccessLevel: 20,
+    modelRegistryAccessLevel: 20,
+    monitorAccessLevel: 20,
+    environmentsAccessLevel: 20,
+    featureFlagsAccessLevel: 20,
+    infrastructureAccessLevel: 20,
+    releasesAccessLevel: 20,
     lfsEnabled: true,
     emailsEnabled: true,
     packagesEnabled: true,
@@ -154,6 +163,11 @@ describe('Settings Panel', () => {
   const findDuoCascadingLockIcon = () => wrapper.findByTestId('duo-cascading-lock-icon');
   const findPipelineExecutionPolicySettings = () =>
     wrapper.findByTestId('pipeline-execution-policy-settings');
+  const findProjectFeatureInputByAttribute = (attributeName) =>
+    wrapper.find(`[name="project[project_feature_attributes][${attributeName}]"]`);
+
+  const setProjectVisibilityLevel = (level) =>
+    findProjectVisibilityLevelInput().vm.$emit('input', level);
 
   describe('Project Visibility', () => {
     it('should set the project visibility help path', () => {
@@ -202,7 +216,7 @@ describe('Settings Panel', () => {
     it('should set the visibility level description based upon the selected visibility level', () => {
       wrapper = mountComponent({ stubs: { GlSprintf } });
 
-      findProjectVisibilityLevelInput().vm.$emit('input', VISIBILITY_LEVEL_INTERNAL_INTEGER);
+      setProjectVisibilityLevel(VISIBILITY_LEVEL_INTERNAL_INTEGER);
 
       expect(findProjectVisibilitySettings().text()).toContain(
         visibilityLevelDescriptions[VISIBILITY_LEVEL_INTERNAL_INTEGER],
@@ -232,7 +246,7 @@ describe('Settings Panel', () => {
 
       expect(findConfirmDangerButton().exists()).toBe(false);
 
-      await findProjectVisibilityLevelInput().vm.$emit('input', VISIBILITY_LEVEL_PRIVATE_INTEGER);
+      await setProjectVisibilityLevel(VISIBILITY_LEVEL_PRIVATE_INTEGER);
 
       expect(findConfirmDangerButton().exists()).toBe(false);
     });
@@ -248,7 +262,7 @@ describe('Settings Panel', () => {
       it('will render the confirmation dialog if the visibility is reduced', async () => {
         expect(findConfirmDangerButton().exists()).toBe(false);
 
-        await findProjectVisibilityLevelInput().vm.$emit('input', VISIBILITY_LEVEL_PRIVATE_INTEGER);
+        await setProjectVisibilityLevel(VISIBILITY_LEVEL_PRIVATE_INTEGER);
 
         expect(findConfirmDangerButton().exists()).toBe(true);
       });
@@ -256,7 +270,7 @@ describe('Settings Panel', () => {
       it('emits the `confirm` event when the reduce visibility warning is confirmed', async () => {
         expect(wrapper.emitted('confirm')).toBeUndefined();
 
-        await findProjectVisibilityLevelInput().vm.$emit('input', VISIBILITY_LEVEL_PRIVATE_INTEGER);
+        await setProjectVisibilityLevel(VISIBILITY_LEVEL_PRIVATE_INTEGER);
         await findConfirmDangerButton().vm.$emit('confirm');
 
         expect(wrapper.emitted('confirm')).toHaveLength(1);
@@ -293,6 +307,27 @@ describe('Settings Panel', () => {
       expect(findRepositoryFeatureProjectRow().props('helpText')).toBe(
         'View and edit files in this project. When set to **Everyone With Access** non-project members have only read access.',
       );
+    });
+
+    describe('when repositoryAccessLevel changed', () => {
+      beforeEach(() => {
+        wrapper = mountComponent({
+          currentSettings: {
+            repositoryAccessLevel: featureAccessLevel.EVERYONE,
+            mergeRequestAccessLevel: featureAccessLevel.EVERYONE,
+            buildsAccessLevel: featureAccessLevel.EVERYONE,
+          },
+        });
+      });
+
+      it('minimize value of repository features settings', async () => {
+        const newAccessLevel = featureAccessLevel.PROJECT_MEMBERS;
+
+        await findRepositoryFeatureSetting().vm.$emit('change', newAccessLevel);
+
+        expect(findMergeRequestsAccessLevelInput().props('value')).toBe(newAccessLevel);
+        expect(findBuildsAccessLevelInput().props('value')).toBe(newAccessLevel);
+      });
     });
   });
 
@@ -962,6 +997,98 @@ describe('Settings Panel', () => {
       expect(
         findPipelineExecutionPolicySettings().find('input[type="hidden"]').attributes('value'),
       ).not.toEqual(originalHiddenInputValue);
+    });
+  });
+
+  describe.each`
+    attributeName                             | initialValue
+    ${'issues_access_level'}                  | ${defaultProps.currentSettings.issuesAccessLevel}
+    ${'repository_access_level'}              | ${defaultProps.currentSettings.repositoryAccessLevel}
+    ${'merge_requests_access_level'}          | ${defaultProps.currentSettings.mergeRequestsAccessLevel}
+    ${'forking_access_level'}                 | ${defaultProps.currentSettings.forkingAccessLevel}
+    ${'builds_access_level'}                  | ${defaultProps.currentSettings.buildsAccessLevel}
+    ${'container_registry_access_level'}      | ${defaultProps.currentSettings.containerRegistryAccessLevel}
+    ${'analytics_access_level'}               | ${defaultProps.currentSettings.analyticsAccessLevel}
+    ${'requirements_access_level'}            | ${defaultProps.currentSettings.requirementsAccessLevel}
+    ${'security_and_compliance_access_level'} | ${defaultProps.currentSettings.securityAndComplianceAccessLevel}
+    ${'wiki_access_level'}                    | ${defaultProps.currentSettings.wikiAccessLevel}
+    ${'snippets_access_level'}                | ${defaultProps.currentSettings.snippetsAccessLevel}
+    ${'model_experiments_access_level'}       | ${defaultProps.currentSettings.modelExperimentsAccessLevel}
+    ${'model_registry_access_level'}          | ${defaultProps.currentSettings.modelRegistryAccessLevel}
+    ${'monitor_access_level'}                 | ${defaultProps.currentSettings.monitorAccessLevel}
+    ${'environments_access_level'}            | ${defaultProps.currentSettings.environmentsAccessLevel}
+    ${'feature_flags_access_level'}           | ${defaultProps.currentSettings.featureFlagsAccessLevel}
+    ${'infrastructure_access_level'}          | ${defaultProps.currentSettings.infrastructureAccessLevel}
+    ${'releases_access_level'}                | ${defaultProps.currentSettings.releasesAccessLevel}
+  `('$attributeName setting', ({ attributeName, initialValue }) => {
+    const findProjectFeatureInput = () => findProjectFeatureInputByAttribute(attributeName);
+
+    it('renders component with correct props', () => {
+      wrapper = mountComponent({ registryAvailable: true, requirementsAvailable: true });
+
+      const projectFeatureAttributeInput = findProjectFeatureInput();
+
+      expect(projectFeatureAttributeInput.props('value')).toBe(initialValue);
+      expect(projectFeatureAttributeInput.props('disabledSelectInput')).toBe(false);
+      expect(projectFeatureAttributeInput.props('preferredMaxValue')).toBe(
+        featureAccessLevel.EVERYONE,
+      );
+    });
+
+    describe('when project visibility level is private', () => {
+      beforeEach(() => {
+        wrapper = mountComponent({
+          registryAvailable: true,
+          requirementsAvailable: true,
+          currentSettings: { visibilityLevel: VISIBILITY_LEVEL_PRIVATE_INTEGER },
+        });
+      });
+
+      it('disable setting component dropdown', () => {
+        expect(findProjectFeatureInput().props('disabledSelectInput')).toBe(true);
+      });
+
+      it('sets preferredMaxValue to project members only', () => {
+        expect(findProjectFeatureInput().props('preferredMaxValue')).toBe(
+          featureAccessLevel.PROJECT_MEMBERS,
+        );
+      });
+
+      describe.each([VISIBILITY_LEVEL_PUBLIC_INTEGER, VISIBILITY_LEVEL_INTERNAL_INTEGER])(
+        'when project visibility level has been changed to %s',
+        (newVisibilityLevel) => {
+          beforeEach(async () => {
+            await setProjectVisibilityLevel(newVisibilityLevel);
+          });
+
+          describe('when project feature value has been changed and visibility level reverted to private', () => {
+            beforeEach(async () => {
+              const otherValue =
+                initialValue === featureAccessLevel.PROJECT_MEMBERS
+                  ? featureAccessLevel.EVERYONE
+                  : featureAccessLevel.PROJECT_MEMBERS;
+
+              await findProjectFeatureInput().vm.$emit('change', otherValue);
+              await setProjectVisibilityLevel(VISIBILITY_LEVEL_PRIVATE_INTEGER);
+            });
+
+            it('resets project feature value to the initial value', () => {
+              expect(findProjectFeatureInput().props('value')).toBe(initialValue);
+            });
+          });
+
+          describe('when project feature has been disabled and visibility level reverted to private', () => {
+            beforeEach(async () => {
+              await findProjectFeatureInput().vm.$emit('change', featureAccessLevel.NOT_ENABLED);
+              await setProjectVisibilityLevel(VISIBILITY_LEVEL_PRIVATE_INTEGER);
+            });
+
+            it('does not enable project feature', () => {
+              expect(findProjectFeatureInput().props('value')).toBe(featureAccessLevel.NOT_ENABLED);
+            });
+          });
+        },
+      );
     });
   });
 });
