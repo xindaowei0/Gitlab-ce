@@ -783,9 +783,19 @@ RSpec.describe 'Git HTTP requests', feature_category: :source_code_management do
                 end
               end
 
-              context 'when internal auth is disabled' do
+              context 'when password authentication is disabled for Web, but enabled for Git' do
                 before do
-                  allow_any_instance_of(ApplicationSetting).to receive(:password_authentication_enabled_for_git?) { false }
+                  stub_application_setting(password_authentication_enabled_for_web: false)
+                  stub_application_setting(password_authentication_enabled_for_git: true)
+                end
+
+                it_behaves_like 'pulls are allowed'
+                it_behaves_like 'pushes are allowed'
+              end
+
+              context 'when password authentication is disabled for Git' do
+                before do
+                  stub_application_setting(password_authentication_enabled_for_git: false)
                 end
 
                 it 'rejects pulls with generic error message' do
@@ -1405,9 +1415,9 @@ RSpec.describe 'Git HTTP requests', feature_category: :source_code_management do
                 end
               end
 
-              context 'when internal auth is disabled' do
+              context 'when password authentication is disabled for Git' do
                 before do
-                  allow_any_instance_of(ApplicationSetting).to receive(:password_authentication_enabled_for_git?) { false }
+                  stub_application_setting(password_authentication_enabled_for_git: false)
                 end
 
                 it 'rejects pulls with generic error message' do
