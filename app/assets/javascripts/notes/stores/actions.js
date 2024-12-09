@@ -161,7 +161,12 @@ export const initPolling = ({ state, dispatch, getters, commit }) => {
       connected() {
         dispatch('fetchUpdatedNotes');
       },
-      received(data) {
+      async received(data) {
+        // wait 200ms
+        await new Promise((resolve) => {
+          setTimeout(resolve, 500);
+        });
+
         if (data.event === 'updated') {
           debouncedFetchUpdatedNotes();
         }
@@ -286,9 +291,11 @@ export const updateOrCreateNotes = ({ commit, state, getters, dispatch }, notes)
         debouncedFetchDiscussions(state.currentlyFetchingDiscussions);
       } else {
         commit(types.ADD_NEW_NOTE, note);
+        notesEventHub.$emit('newNoteAdded', note);
       }
     } else {
       commit(types.ADD_NEW_NOTE, note);
+      notesEventHub.$emit('newNoteAdded', note);
     }
   });
 };
