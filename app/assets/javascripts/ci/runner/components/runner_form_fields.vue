@@ -190,6 +190,7 @@ export default {
             v-model.number="model.maximumTimeout"
             name="max-timeout"
             type="number"
+            number
           />
         </gl-form-group>
       </template>
