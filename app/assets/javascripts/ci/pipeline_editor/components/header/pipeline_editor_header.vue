@@ -1,14 +1,26 @@
 <script>
 import { GlCard } from '@gitlab/ui';
-import PipelineStatus from './pipeline_status.vue';
+import { createAlert } from '~/alert';
+import { s__ } from '~/locale';
+
+import { getQueryHeaders } from '~/ci/pipeline_details/graph/utils';
+import getPipelineIidQuery from '~/ci/pipeline_editor/graphql/queries/get_pipeline_iid.query.graphql';
+import getPipelineEtag from '~/ci/pipeline_editor/graphql/queries/client/pipeline_etag.query.graphql';
+
+import PipelineSummary from '~/ci/common/pipeline_summary/pipeline_summary.vue';
 import ValidationSegment from './validation_segment.vue';
 
 export default {
+  name: 'PipelineEditorHeader',
+  i18n: {
+    pipelineIidFetchError: s__('Pipelines|There was a problem fetching the pipeline iid.'),
+  },
   components: {
     GlCard,
-    PipelineStatus,
+    PipelineSummary,
     ValidationSegment,
   },
+  inject: ['projectFullPath'],
   props: {
     ciConfigData: {
       type: Object,
@@ -24,17 +36,59 @@ export default {
       required: true,
     },
   },
+  data() {
+    return {
+      pipelineEtag: '',
+      pipelineIid: '',
+    };
+  },
+  apollo: {
+    pipelineEtag: {
+      query: getPipelineEtag,
+      update(data) {
+        return data.etags?.pipeline;
+      },
+    },
+    pipelineIid: {
+      context() {
+        return getQueryHeaders(this.pipelineEtag);
+      },
+      query() {
+        return getPipelineIidQuery;
+      },
+      skip() {
+        return !this.commitSha;
+      },
+      variables() {
+        return {
+          fullPath: this.projectFullPath,
+          sha: this.commitSha,
+        };
+      },
+      update({ project }) {
+        return project?.pipeline?.iid || '';
+      },
+      error() {
+        createAlert({ message: this.$options.i18n.pipelineIidFetchError });
+      },
+    },
+  },
   computed: {
-    showPipelineStatus() {
+    showPipelineSummary() {
       return !this.isNewCiConfigFile;
     },
   },
 };
 </script>
 <template>
-  <gl-card header-class="gl-px-4">
-    <template v-if="showPipelineStatus" #header>
-      <pipeline-status :commit-sha="commitSha" v-on="$listeners" />
+  <gl-card>
+    <template v-if="showPipelineSummary" #header>
+      <pipeline-summary
+        include-commit-info
+        :iid="pipelineIid"
+        :pipeline-etag="pipelineEtag"
+        :full-path="projectFullPath"
+      />
     </template>
 
     <validation-segment :ci-config="ciConfigData" />

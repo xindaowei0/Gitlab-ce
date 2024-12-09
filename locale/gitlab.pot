@@ -22745,6 +22745,15 @@ msgstr ""
 msgid "Experiment features' settings not allowed."
 msgstr ""
 
+msgid "ExperimentTracking|Candidate"
+msgstr ""
+
+msgid "ExperimentTracking|Metric value"
+msgstr ""
+
+msgid "ExperimentTracking|Performance"
+msgstr ""
+
 msgid "Experiments"
 msgstr ""
 
@@ -40887,6 +40896,12 @@ msgstr ""
 msgid "Pipelines|Owner"
 msgstr ""
 
+msgid "Pipelines|Pipeline %{linkStart}#%{pipelineId}%{linkEnd} %{status}"
+msgstr ""
+
+msgid "Pipelines|Pipeline %{status} for %{linkStart}%{commit}%{linkEnd} "
+msgstr ""
+
 msgid "Pipelines|Pipeline editor"
 msgstr ""
 
@@ -40945,6 +40960,9 @@ msgid "Pipelines|There are currently no pipelines."
 msgstr ""
 
 msgid "Pipelines|There are no merge trains for the %{branch} target branch in %{projectName}. Merge requests added to a merge train are displayed on this page. Go to a merge request to %{linkStart}start a merge train.%{linkEnd}"
+msgstr ""
+
+msgid "Pipelines|There was a problem fetching the pipeline iid."
 msgstr ""
 
 msgid "Pipelines|There was a problem with loading the pipeline data."
@@ -41296,12 +41314,6 @@ msgid "Pipeline|merged results"
 msgstr ""
 
 msgid "Pipeline|on"
-msgstr ""
-
-msgid "Pipeline|with stage"
-msgstr ""
-
-msgid "Pipeline|with stages"
 msgstr ""
 
 msgid "PivotalTrackerService|Add commit messages as comments to Pivotal Tracker stories."
@@ -56163,6 +56175,9 @@ msgid "There was a problem fetching the latest pipeline status."
 msgstr ""
 
 msgid "There was a problem fetching the merge pipeline."
+msgstr ""
+
+msgid "There was a problem fetching the pipeline metadata."
 msgstr ""
 
 msgid "There was a problem fetching the pipeline mini graph."

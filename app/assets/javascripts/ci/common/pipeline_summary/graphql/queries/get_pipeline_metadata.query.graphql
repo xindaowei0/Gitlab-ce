@@ -1,0 +1,20 @@
+#import "~/graphql_shared/fragments/ci_icon.fragment.graphql"
+
+query getPipelineMetadata($fullPath: ID!, $iid: ID!, $includeCommitInfo: Boolean!) {
+  project(fullPath: $fullPath) {
+    id
+    pipeline(iid: $iid) {
+      id
+      commit @include(if: $includeCommitInfo) {
+        id
+        shortId
+        webPath
+      }
+      detailedStatus {
+        label
+        ...CiIcon
+      }
+      finishedAt
+    }
+  }
+}
