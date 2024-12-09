@@ -8,7 +8,7 @@ RSpec.describe ::Ci::DestroyPipelineService, feature_category: :continuous_integ
 
   let(:service) { described_class.new(project, user) }
 
-  shared_examples 'unsafe_execute' do
+  shared_examples 'pipeline destruction service' do
     it 'destroys the pipeline' do
       response
 
@@ -111,7 +111,7 @@ RSpec.describe ::Ci::DestroyPipelineService, feature_category: :continuous_integ
     context 'when user is owner' do
       let(:user) { project.first_owner }
 
-      it_behaves_like 'unsafe_execute'
+      it_behaves_like 'pipeline destruction service'
     end
 
     context 'when user is not owner' do
@@ -123,11 +123,11 @@ RSpec.describe ::Ci::DestroyPipelineService, feature_category: :continuous_integ
     end
   end
 
-  describe '#unsafe_execute' do
-    subject(:response) { service.unsafe_execute(pipeline) }
+  describe '#unsafe_batch_execute' do
+    subject(:response) { service.unsafe_batch_execute([pipeline]) }
 
     let(:user) { nil }
 
-    it_behaves_like 'unsafe_execute'
+    it_behaves_like 'pipeline destruction service'
   end
 end
