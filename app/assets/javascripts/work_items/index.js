@@ -102,6 +102,7 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType } = {}) => {
       canAdminLabel,
       fullPath,
       isGroup,
+      isProject: !isGroup,
       hasIssueWeightsFeature: parseBoolean(hasIssueWeightsFeature),
       hasOkrsFeature: parseBoolean(hasOkrsFeature),
       hasSubepicsFeature: parseBoolean(hasSubepicsFeature),
