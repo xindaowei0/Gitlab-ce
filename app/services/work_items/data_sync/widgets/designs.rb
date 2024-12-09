@@ -5,7 +5,17 @@ module WorkItems
     module Widgets
       class Designs < Base
         def after_save_commit
-          # copy designs
+          return unless work_item.work_item_type == ::WorkItems::Type.default_issue_type
+          return unless target_work_item.get_widget(:designs)
+          return unless work_item.designs.present?
+
+          response = ::DesignManagement::CopyDesignCollection::QueueService.new(
+            current_user,
+            work_item,
+            target_work_item
+          ).execute
+
+          log_error(response.message) if response.error?
         end
 
         def post_move_cleanup
