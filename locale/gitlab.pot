@@ -43001,9 +43001,6 @@ msgstr ""
 msgid "ProjectMaintenance|Blobs removal is scheduled."
 msgstr ""
 
-msgid "ProjectMaintenance|Cancel"
-msgstr ""
-
 msgid "ProjectMaintenance|Enter a list of object IDs to be removed to reduce repository size."
 msgstr ""
 
@@ -43052,9 +43049,6 @@ msgstr ""
 msgid "ProjectMaintenance|Redact text"
 msgstr ""
 
-msgid "ProjectMaintenance|Redacting strings does not produce a preview and cannot be undone. Are you sure you want to continue?"
-msgstr ""
-
 msgid "ProjectMaintenance|Regex and glob patterns supported. Enter multiple entries on separate lines."
 msgstr ""
 
@@ -43073,9 +43067,6 @@ msgstr ""
 msgid "ProjectMaintenance|Text redaction removal is scheduled."
 msgstr ""
 
-msgid "ProjectMaintenance|To confirm, enter the following:"
-msgstr ""
-
 msgid "ProjectMaintenance|To ensure that a full backup is available in case changes need to be restored, you should make an %{docs_link_start}export of the project%{docs_link_end}."
 msgstr ""
 
@@ -43083,6 +43074,9 @@ msgid "ProjectMaintenance|Yes, redact matching strings"
 msgstr ""
 
 msgid "ProjectMaintenance|Yes, remove blobs"
+msgstr ""
+
+msgid "ProjectMaintenance|You are about to permanently redact text from this project."
 msgstr ""
 
 msgid "ProjectMaintenance|You are about to permanently remove blobs from this project."
