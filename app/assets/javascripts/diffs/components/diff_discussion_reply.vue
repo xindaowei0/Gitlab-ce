@@ -47,7 +47,7 @@ export default {
 </script>
 
 <template>
-  <div class="discussion-reply-holder clearfix gl-flex">
+  <div class="discussion-reply-holder gl-flex !gl-py-4">
     <discussion-locked-widget
       v-if="!canCreateNote && isLoggedIn"
       :issuable-type="$options.i18n.COMMENT_FORM.mergeRequest"
@@ -56,7 +56,12 @@ export default {
     <template v-else-if="isLoggedIn">
       <slot v-if="hasForm" name="form"></slot>
       <template v-else-if="renderReplyPlaceholder">
-        <gl-button @click="$emit('showNewDiscussionForm')">
+        <gl-button
+          variant="link"
+          size="small"
+          class="!gl-text-sm"
+          @click="$emit('showNewDiscussionForm')"
+        >
           {{ $options.i18n.START_THREAD }}
         </gl-button>
       </template>
