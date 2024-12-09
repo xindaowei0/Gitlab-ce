@@ -338,5 +338,6 @@
   "engines": {
     "node": ">=12.22.1",
     "yarn": "^1.10.0"
-  }
+  },
+  "packageManager": "yarn@1.22.19+sha1.4ba7fc5c6e704fce2066ecbfb0b0d8976fe62447"
 }
