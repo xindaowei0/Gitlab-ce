@@ -17,9 +17,10 @@ module Packages
       update_project_statistics project_statistics_name: :packages_size
 
       validates :file, :file_path, :signature, :object_storage_key, :size, presence: true
-      validates :signature, uniqueness: { scope: %i[file_path package_id] }, if: -> { package }
       validates :object_storage_key, uniqueness: true
       validates :package, presence: true
+
+      validate :unique_signature_and_file_path_when_installable_package
 
       sha256_attribute :file_sha256
 
@@ -50,6 +51,23 @@ module Packages
           'packages', 'nuget', package_id, 'symbols', OpenSSL::Digest::SHA256.hexdigest(signature),
           root_hash: project_id
         ).to_s
+      end
+
+      def unique_signature_and_file_path_when_installable_package
+        return if errors.any?
+
+        found_pkg_id = self.class.where(signature:, file_path:).pick(:package_id)
+        return unless found_pkg_id
+
+        is_installable = if found_pkg_id == package_id
+                           package.status.to_sym.in?(::Packages::Nuget::Package::INSTALLABLE_STATUSES)
+                         else
+                           ::Packages::Package.id_in(found_pkg_id).installable.exists?
+                         end
+
+        return unless is_installable
+
+        errors.add(:signature, 'has already been taken')
       end
     end
   end
