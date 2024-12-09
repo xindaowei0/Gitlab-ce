@@ -115,6 +115,7 @@ export default {
         href: this.data.settings.profile_preferences_path,
         extraAttrs: {
           ...USER_MENU_TRACKING_DEFAULTS,
+          'data-testid': 'user-preferences-link',
           'data-track-label': 'user_preferences',
         },
       };
