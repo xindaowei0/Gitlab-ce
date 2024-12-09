@@ -200,16 +200,16 @@ export default {
         ],
       };
     },
-    showFluxResourceDetails(section) {
+    showFluxResourceDetails() {
       const fluxResource = !isEmpty(this.fluxKustomization)
         ? this.fluxKustomization
         : this.fluxHelmRelease;
       const fluxResourceTransformed = this.transformFluxResourceData(fluxResource);
 
-      this.toggleDetailsDrawer(fluxResourceTransformed, section);
+      this.toggleDetailsDrawer(fluxResourceTransformed);
     },
-    toggleDetailsDrawer(item, section) {
-      this.$refs.detailsDrawer?.toggle(item, section);
+    toggleDetailsDrawer(item) {
+      this.$refs.detailsDrawer?.toggle(item);
     },
     closeDetailsDrawer() {
       this.$refs.detailsDrawer?.close();
