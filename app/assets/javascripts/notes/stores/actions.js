@@ -161,7 +161,12 @@ export const initPolling = ({ state, dispatch, getters, commit }) => {
       connected() {
         dispatch('fetchUpdatedNotes');
       },
-      received(data) {
+      async received(data) {
+        // wait 200ms
+        await new Promise((resolve) => {
+          setTimeout(resolve, 500);
+        });
+
         if (data.event === 'updated') {
           debouncedFetchUpdatedNotes();
         }
