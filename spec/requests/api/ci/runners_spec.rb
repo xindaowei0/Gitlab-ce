@@ -1705,7 +1705,7 @@ RSpec.describe API::Ci::Runners, :aggregate_failures, feature_category: :fleet_v
         let(:runner) { shared_runner }
 
         it 'avoids N+1 DB queries', :use_sql_query_cache do
-          get api(path, current_user)
+          another_admin = create(:admin)
 
           control = ActiveRecord::QueryRecorder.new(skip_cached: false) do
             get api(path, current_user)
@@ -1714,8 +1714,8 @@ RSpec.describe API::Ci::Runners, :aggregate_failures, feature_category: :fleet_v
           create(:ci_build, :failed, runner: shared_runner, project: project)
 
           expect do
-            get api(path, current_user)
-          end.not_to exceed_query_limit(control.count)
+            get api(path, another_admin)
+          end.not_to exceed_all_query_limit(control)
         end
 
         it 'batches loading of commits' do
