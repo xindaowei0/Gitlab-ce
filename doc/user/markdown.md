@@ -737,6 +737,36 @@ To create a task list, follow the format of an ordered or unordered list:
 
 To include task lists in tables, [use HTML list tags or HTML tables](#task-lists-in-tables).
 
+### Description lists
+
+> - Description lists [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/85982) in GitLab 17.7.
+
+A description list is a list of terms, with corresponding descriptions. Each term can have multiple descriptions.
+In HTML this is represented with `<dl>`, `<dt>`, and `<dd>` tags.
+
+To create a description list, place the term on one line, with the description on the next line beginning with a colon.
+
+```markdown
+Fruits
+: apple
+: orange
+
+Vegetables
+: broccoli
+: kale
+: spinach
+```
+
+You can also have a blank line between the term and description.
+
+```markdown
+Fruits
+
+: apple
+
+: orange
+```
+
 ## Blockquotes
 
 [View this topic rendered in GitLab](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/user/markdown.md#blockquotes).
