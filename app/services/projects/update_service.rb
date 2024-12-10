@@ -29,6 +29,8 @@ module Projects
 
       yield if block_given?
 
+      set_external_authorization_classification_label
+
       validate_classification_label(project, :external_authorization_classification_label)
 
       # If the block added errors, don't try to save the project
@@ -350,6 +352,12 @@ module Projects
       })
 
       Gitlab::EventStore.publish(event)
+    end
+
+    def set_external_authorization_classification_label
+      params[:external_authorization_classification_label] =
+        params[:external_authorization_classification_label].presence ||
+        ::Gitlab::CurrentSettings.current_application_settings.external_authorization_service_default_label
     end
   end
 end
