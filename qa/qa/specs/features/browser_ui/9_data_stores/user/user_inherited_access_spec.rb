@@ -3,6 +3,8 @@
 module QA
   RSpec.describe 'Data Stores' do
     describe 'User', :requires_admin, product_group: :tenant_scale do
+      let(:admin_api_client) { Runtime::API::Client.as_admin }
+
       let!(:parent_group) do
         create(:group, path: "parent-group-to-test-user-access-#{SecureRandom.hex(8)}")
       end
@@ -12,8 +14,11 @@ module QA
       end
 
       context 'when added to parent group' do
-        let!(:parent_group_user) { create(:user, :with_personal_access_token) }
-        let!(:parent_group_user_api_client) { parent_group_user.api_client }
+        let!(:parent_group_user) { create(:user, api_client: admin_api_client) }
+
+        let!(:parent_group_user_api_client) do
+          Runtime::API::Client.new(:gitlab, user: parent_group_user)
+        end
 
         let!(:sub_group_project) do
           create(:project, :with_readme, name: 'sub-group-project-to-test-user-access', group: sub_group)
@@ -21,6 +26,10 @@ module QA
 
         before do
           parent_group.add_member(parent_group_user)
+        end
+
+        after do
+          parent_group_user.remove_via_api!
         end
 
         it(
@@ -47,11 +56,18 @@ module QA
           create(:project, :with_readme, name: 'parent-group-project-to-test-user-access', group: parent_group)
         end
 
-        let!(:sub_group_user) { create(:user, :with_personal_access_token) }
-        let!(:sub_group_user_api_client) { sub_group_user.api_client }
+        let!(:sub_group_user) { create(:user, api_client: admin_api_client) }
+
+        let!(:sub_group_user_api_client) do
+          Runtime::API::Client.new(:gitlab, user: sub_group_user)
+        end
 
         before do
           sub_group.add_member(sub_group_user)
+        end
+
+        after do
+          sub_group_user.remove_via_api!
         end
 
         it(

@@ -18,6 +18,7 @@ class Namespace < ApplicationRecord
   include Ci::NamespaceSettings
   include Referable
   include CrossDatabaseIgnoredTables
+  include IgnorableColumns
   include UseSqlFunctionForPrimaryKeyLookups
   include Todoable
 
@@ -113,9 +114,6 @@ class Namespace < ApplicationRecord
   has_one :namespace_import_user, class_name: 'Import::NamespaceImportUser', foreign_key: :namespace_id, inverse_of: :namespace
   has_one :import_user, class_name: 'User', through: :namespace_import_user, foreign_key: :user_id
 
-  has_many :bot_user_details, class_name: 'UserDetail', foreign_key: 'bot_namespace_id', inverse_of: :bot_namespace
-  has_many :bot_users, through: :bot_user_details, source: :user
-
   validates :owner, presence: true, if: ->(n) { n.owner_required? }
   validates :organization, presence: true, if: :require_organization?
   validates :name,
@@ -160,12 +158,6 @@ class Namespace < ApplicationRecord
   validate :changing_allow_descendants_override_disabled_shared_runners_is_allowed, unless: -> { project_namespace? }
   validate :parent_organization_match, if: :require_organization?
 
-  attribute :organization_id, :integer, default: -> do
-    return 1 if Feature.enabled?(:namespace_model_default_org, Feature.current_request)
-
-    columns_hash['organization_id'].default
-  end
-
   delegate :name, to: :owner, allow_nil: true, prefix: true
   delegate :avatar_url, to: :owner, allow_nil: true
   delegate :prevent_sharing_groups_outside_hierarchy, :prevent_sharing_groups_outside_hierarchy=,
@@ -190,17 +182,8 @@ class Namespace < ApplicationRecord
   delegate :math_rendering_limits_enabled?,
     :lock_math_rendering_limits_enabled?,
     to: :namespace_settings
-  delegate :add_creator, :pending_delete, :pending_delete=, :deleted_at, :deleted_at=,
+  delegate :add_creator, :pending_delete, :pending_delete=,
     to: :namespace_details
-  delegate :resource_access_token_notify_inherited,
-    :resource_access_token_notify_inherited=,
-    :lock_resource_access_token_notify_inherited,
-    :lock_resource_access_token_notify_inherited=,
-    :resource_access_token_notify_inherited?,
-    :resource_access_token_notify_inherited_locked?,
-    :resource_access_token_notify_inherited_locked_by_ancestor?,
-    :resource_access_token_notify_inherited_locked_by_application_setting?,
-    to: :namespace_settings
 
   before_create :sync_share_with_group_lock_with_parent
   before_update :sync_share_with_group_lock_with_parent, if: :parent_changed?
@@ -218,10 +201,9 @@ class Namespace < ApplicationRecord
       saved_change_to_name?) || saved_change_to_path? || saved_change_to_parent_id?
   }
 
-  scope :without_deleted, -> { joins(:namespace_details).where(namespace_details: { deleted_at: nil }) }
+  scope :without_deleted, -> { joins(:namespace_details).where(namespace_details: { pending_delete: false }) }
   scope :user_namespaces, -> { where(type: Namespaces::UserNamespace.sti_name) }
   scope :group_namespaces, -> { where(type: Group.sti_name) }
-  scope :project_namespaces, -> { where(type: Namespaces::ProjectNamespace.sti_name) }
   scope :without_project_namespaces, -> { where(Namespace.arel_table[:type].not_eq(Namespaces::ProjectNamespace.sti_name)) }
   scope :sort_by_type, -> { order(arel_table[:type].asc.nulls_first) }
   scope :include_route, -> { includes(:route) }
@@ -232,7 +214,6 @@ class Namespace < ApplicationRecord
   scope :in_organization, ->(organization) { where(organization: organization) }
   scope :by_name, ->(name) { where('name LIKE ?', "#{sanitize_sql_like(name)}%") }
   scope :ordered_by_name, -> { order(:name) }
-  scope :top_level, -> { by_parent(nil) }
 
   scope :with_statistics, -> do
     namespace_statistic_columns = STATISTICS_COLUMNS.map { |column| sum_project_statistics_column(column) }
@@ -244,8 +225,8 @@ class Namespace < ApplicationRecord
       .where(project_statistics[:namespace_id].eq(arel_table[:id]))
       .lateral(subquery.name)
 
-    model.select(arel_table[Arel.star], subquery[Arel.star])
-         .from([arel.as(arel_table.name), statistics])
+    select(arel_table[Arel.star], subquery[Arel.star])
+      .from([arel.as('namespaces'), statistics])
   end
 
   scope :with_jira_installation, ->(installation_id) do
@@ -290,10 +271,6 @@ class Namespace < ApplicationRecord
     # Case insensitive search for namespace by path or name
     def find_by_path_or_name(path)
       find_by("lower(path) = :path OR lower(name) = :path", path: path.downcase)
-    end
-
-    def find_top_level
-      top_level.take
     end
 
     # Searches for namespaces matching the given query.
@@ -363,6 +340,10 @@ class Namespace < ApplicationRecord
       value.scan(Gitlab::Regex.group_name_regex_chars).join(' ')
     end
 
+    def top_most
+      by_parent(nil)
+    end
+
     def reference_prefix
       User.reference_prefix
     end
@@ -379,7 +360,7 @@ class Namespace < ApplicationRecord
     end
 
     def username_reserved?(username)
-      without_project_namespaces.top_level.find_by_path_or_name(username).present?
+      without_project_namespaces.where(parent_id: nil).find_by_path_or_name(username).present?
     end
   end
 
@@ -751,21 +732,7 @@ class Namespace < ApplicationRecord
     nil
   end
 
-  def deleted?
-    !!deleted_at
-  end
-
-  def uploads_sharding_key
-    { organization_id: organization_id }
-  end
-
   private
-
-  def require_organization?
-    return false unless Feature.enabled?(:require_organization, Feature.current_request)
-
-    Gitlab::SafeRequestStore.fetch(:require_organization) { true } # rubocop:disable Style/RedundantFetchBlock -- This fetch has a different interface
-  end
 
   def parent_organization_match
     return unless parent
@@ -832,18 +799,22 @@ class Namespace < ApplicationRecord
   end
 
   def refresh_access_of_projects_invited_groups
-    Project
-      .where(namespace_id: id)
-      .joins(:project_group_links)
-      .distinct
-      .find_each do |project|
-      AuthorizedProjectUpdate::ProjectRecalculateWorker.perform_async(project.id)
-    end
+    if Feature.enabled?(:specialized_worker_for_group_lock_update_auth_recalculation, self)
+      Project
+        .where(namespace_id: id)
+        .joins(:project_group_links)
+        .distinct
+        .find_each do |project|
+        AuthorizedProjectUpdate::ProjectRecalculateWorker.perform_async(project.id)
+      end
 
-    # Until we compare the inconsistency rates of the new specialized worker and
-    # the old approach, we still run AuthorizedProjectsWorker
-    # but with some delay and lower urgency as a safety net.
-    enqueue_jobs_for_groups_requiring_authorizations_refresh(priority: UserProjectAccessChangedService::LOW_PRIORITY)
+      # Until we compare the inconsistency rates of the new specialized worker and
+      # the old approach, we still run AuthorizedProjectsWorker
+      # but with some delay and lower urgency as a safety net.
+      enqueue_jobs_for_groups_requiring_authorizations_refresh(priority: UserProjectAccessChangedService::LOW_PRIORITY)
+    else
+      enqueue_jobs_for_groups_requiring_authorizations_refresh(priority: UserProjectAccessChangedService::HIGH_PRIORITY)
+    end
   end
 
   def enqueue_jobs_for_groups_requiring_authorizations_refresh(priority:)

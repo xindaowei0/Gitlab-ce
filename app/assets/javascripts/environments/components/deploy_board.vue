@@ -144,17 +144,17 @@ export default {
               <span ref="percentage" class="gl-text-center gl-text-lg gl-text-default"
                 >{{ deployBoardData.completion }}%</span
               >
-              <span class="text text-center gl-text-subtle">{{ __('Complete') }}</span>
+              <span class="text text-center text-secondary">{{ __('Complete') }}</span>
             </span>
           </section>
 
           <section class="deploy-board-instances">
-            <div class="gl-text-base gl-text-subtle">
+            <div class="text-secondary gl-text-base">
               <span class="deploy-board-instances-text"
                 >{{ instanceTitle }} ({{ instanceCount }})</span
               >
               <span ref="legend-icon" data-testid="legend-tooltip-target">
-                <gl-icon class="gl-ml-2" name="question-o" variant="info" />
+                <gl-icon class="gl-ml-2 gl-text-blue-500" name="question-o" />
               </span>
               <gl-tooltip :target="() => $refs['legend-icon']" boundary="#content-body">
                 <div class="deploy-board-legend gl-flex gl-flex-col">

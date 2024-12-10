@@ -3,8 +3,6 @@ data_category: optional
 key_path: counts.web_ide_views
 description: Count of views of the Web IDE
 product_group: remote_development
-product_categories:
-- web_ide
 value_type: number
 status: active
 time_frame: all
@@ -14,7 +12,7 @@ events:
 distribution:
 - ce
 - ee
-tiers:
+tier:
 - free
 - premium
 - ultimate

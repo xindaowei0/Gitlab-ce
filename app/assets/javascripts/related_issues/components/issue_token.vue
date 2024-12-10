@@ -1,5 +1,5 @@
 <script>
-import { GlButton, GlIcon, GlTooltipDirective } from '@gitlab/ui';
+import { GlIcon, GlTooltipDirective } from '@gitlab/ui';
 import { __, sprintf } from '~/locale';
 import relatedIssuableMixin from '~/issuable/mixins/related_issuable_mixin';
 
@@ -7,7 +7,6 @@ export default {
   name: 'IssueToken',
   components: {
     GlIcon,
-    GlButton,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -59,7 +58,7 @@ export default {
       ref="link"
       v-gl-tooltip
       :class="{
-        'issue-token-link gl-inline-flex gl-min-w-0 gl-text-subtle': isCondensed,
+        'issue-token-link gl-inline-flex gl-min-w-0 gl-text-gray-500': isCondensed,
         'issuable-main-info': !isCondensed,
       }"
       :href="computedPath"
@@ -71,7 +70,7 @@ export default {
         v-if="hasTitle"
         ref="title"
         :class="{
-          'issue-token-title issue-token-end gl-flex gl-items-baseline gl-overflow-hidden gl-pl-3 gl-text-subtle':
+          'issue-token-title issue-token-end gl-flex gl-items-baseline gl-overflow-hidden gl-pl-3 gl-text-gray-500':
             isCondensed,
           'issue-title block-truncated': !isCondensed,
           'gl-rounded-br-small gl-rounded-tr-small gl-pr-3': !canRemove,
@@ -102,23 +101,23 @@ export default {
         {{ displayReference }}
       </component>
     </component>
-    <gl-button
+    <button
       v-if="canRemove"
       ref="removeButton"
       v-gl-tooltip
       :class="{
-        'issue-token-remove-button !gl-rounded-l-none !gl-rounded-r-small gl-text-subtle':
+        'issue-token-remove-button gl-flex gl-items-center gl-rounded-br-small gl-rounded-tr-small gl-border-0 gl-px-3 gl-text-gray-500':
           isCondensed,
+        'btn btn-default': !isCondensed,
       }"
       :title="removeButtonLabel"
       :aria-label="removeButtonLabel"
       :disabled="removeDisabled"
       data-testid="removeBtn"
       type="button"
-      category="tertiary"
-      size="small"
-      icon="close"
       @click="onRemoveRequest"
-    />
+    >
+      <gl-icon name="close" />
+    </button>
   </div>
 </template>
