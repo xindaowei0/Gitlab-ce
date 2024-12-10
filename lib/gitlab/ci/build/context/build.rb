@@ -6,6 +6,7 @@ module Gitlab
       module Context
         class Build < Base
           include Gitlab::Utils::StrongMemoize
+          include Gitlab::Ci::EnvironmentVariablesHelper
 
           attr_reader :attributes
 
@@ -33,25 +34,20 @@ module Gitlab
           # Copied from `app/models/concerns/ci/deployable.rb#expanded_environment_name`
           # See: https://gitlab.com/gitlab-org/gitlab/-/issues/479126
           def seed_environment
-            return unless attributes[:environment].present?
-
-            # The initial `environment` parameter is `expanded_environment_name` for a build.
-            # The `expanded_environment_name` method uses `metadata&.expanded_environment_name` first to check
-            # but we don't need it here because `metadata.expanded_environment_name` is only set in
-            # `app/services/environments/create_for_job_service.rb` which is after the pipeline creation.
-            ExpandVariables.expand(attributes[:environment], -> { simple_variables.sort_and_expand_all })
+            expanded_environment_name(
+              environment: attributes[:environment],
+              variables_provider: -> { simple_variables.sort_and_expand_all }
+            )
           end
 
           # Copied from `app/models/concerns/ci/deployable.rb#expanded_kubernetes_namespace`
           # See: https://gitlab.com/gitlab-org/gitlab/-/issues/479126
           def seed_kubernetes_namespace
-            return unless attributes[:environment].present?
-
-            namespace = attributes[:options]&.dig(:environment, :kubernetes, :namespace)
-
-            return unless namespace.present?
-
-            ExpandVariables.expand(namespace, -> { simple_variables })
+            expanded_kubernetes_namespace(
+              environment: attributes[:environment],
+              kubernetes_options: attributes[:options]&.dig(:environment),
+              variables_provider: -> { simple_variables }
+            )
           end
 
           def simple_variables

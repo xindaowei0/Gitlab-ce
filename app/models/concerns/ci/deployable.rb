@@ -5,6 +5,7 @@ module Ci
   module Deployable
     extend ActiveSupport::Concern
     include Gitlab::Utils::StrongMemoize
+    include Gitlab::Ci::EnvironmentVariablesHelper
 
     included do
       prepend_mod_with('Ci::Deployable') # rubocop: disable Cop/InjectEnterpriseEditionModule
@@ -88,23 +89,23 @@ module Ci
       strong_memoize(:expanded_environment_name) do
         # We're using a persisted expanded environment name in order to avoid
         # variable expansion per request.
-        if metadata&.expanded_environment_name.present?
-          metadata.expanded_environment_name
-        else
-          ExpandVariables.expand(environment, -> { simple_variables.sort_and_expand_all })
-        end
+        metadata&.expanded_environment_name ||
+          expanded_environment_name(
+            environment: environment,
+            variables_provider: -> { simple_variables.sort_and_expand_all }
+          )
       end
     end
 
     def expanded_kubernetes_namespace
       return unless has_environment_keyword?
 
-      namespace = options.dig(:environment, :kubernetes, :namespace)
-
-      return unless namespace.present?
-
       strong_memoize(:expanded_kubernetes_namespace) do
-        ExpandVariables.expand(namespace, -> { simple_variables })
+        expanded_kubernetes_namespace(
+          environment: environment,
+          kubernetes_options: options&.dig(:environment),
+          variables_provider: -> { simple_variables }
+        )
       end
     end
 
