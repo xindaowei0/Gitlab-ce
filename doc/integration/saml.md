@@ -1493,6 +1493,9 @@ For information on automatically managing GitLab group membership, see [SAML Gro
 
 ## Bypass two-factor authentication
 
+> - Bypass 2FA when you enforce 2FA for all users [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/416535) in GitLab 16.1 [with a flag](../administration/feature_flags.md) named `by_pass_two_factor_current_session`.
+> - Feature flag `by_pass_two_factor_current_session` is enabled by default since GitLab 17.7.
+
 To configure a SAML authentication method to count as two-factor authentication
 (2FA) on a per session basis, register that method in the `upstream_two_factor_authn_contexts`
 list.
@@ -2889,7 +2892,7 @@ To implement signing:
                   security: {
                     authn_requests_signed: true,  # enable signature on AuthNRequest
                     want_assertions_signed: true,  # enable the requirement of signed assertion
-                    want_assertions_encrypted: false,  # enable the requirement of encrypted assertion 
+                    want_assertions_encrypted: false,  # enable the requirement of encrypted assertion
                     metadata_signed: false,  # enable signature on Metadata
                     signature_method: 'http://www.w3.org/2001/04/xmldsig-more#rsa-sha256',
                     digest_method: 'http://www.w3.org/2001/04/xmlenc#sha256',
@@ -2924,7 +2927,7 @@ To implement signing:
         security:
           authn_requests_signed: true  # enable signature on AuthNRequest
           want_assertions_signed: true  # enable the requirement of signed assertion
-          want_assertions_encrypted: false  # enable the requirement of encrypted assertion 
+          want_assertions_encrypted: false  # enable the requirement of encrypted assertion
           metadata_signed: false  # enable signature on Metadata
           signature_method: 'http://www.w3.org/2001/04/xmldsig-more#rsa-sha256'
           digest_method: 'http://www.w3.org/2001/04/xmlenc#sha256'
@@ -2982,7 +2985,7 @@ To implement signing:
                            security: {
                              authn_requests_signed: true,  # enable signature on AuthNRequest
                              want_assertions_signed: true,  # enable the requirement of signed assertion
-                             want_assertions_encrypted: false,  # enable the requirement of encrypted assertion 
+                             want_assertions_encrypted: false,  # enable the requirement of encrypted assertion
                              metadata_signed: false,  # enable signature on Metadata
                              signature_method: 'http://www.w3.org/2001/04/xmldsig-more#rsa-sha256',
                              digest_method: 'http://www.w3.org/2001/04/xmlenc#sha256',
@@ -3019,7 +3022,7 @@ To implement signing:
                         security: {
                           authn_requests_signed: true,  # enable signature on AuthNRequest
                           want_assertions_signed: true,  # enable the requirement of signed assertion
-                          want_assertions_encrypted: false,  # enable the requirement of encrypted assertion 
+                          want_assertions_encrypted: false,  # enable the requirement of encrypted assertion
                           metadata_signed: false,  # enable signature on Metadata
                           signature_method: 'http://www.w3.org/2001/04/xmldsig-more#rsa-sha256',
                           digest_method: 'http://www.w3.org/2001/04/xmlenc#sha256',
