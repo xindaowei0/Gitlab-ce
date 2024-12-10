@@ -173,8 +173,8 @@ describe('container Protection Rule Form', () => {
 
         expect(wrapper.emitted('submit')).toBeDefined();
         const expectedEventSubmitPayload =
-          createContainerProtectionRuleMutationPayload().data
-            .createContainerProtectionRepositoryRule.containerProtectionRepositoryRule;
+          createContainerProtectionRuleMutationPayload().data.createContainerRegistryProtectionRule
+            .containerRegistryProtectionRule;
         expect(wrapper.emitted('submit')[0]).toEqual([expectedEventSubmitPayload]);
 
         expect(wrapper.emitted()).not.toHaveProperty('cancel');

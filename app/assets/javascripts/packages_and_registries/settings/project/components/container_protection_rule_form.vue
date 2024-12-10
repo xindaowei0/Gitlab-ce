@@ -87,7 +87,7 @@ export default {
           },
         })
         .then(({ data }) => {
-          const errorMessages = data?.createContainerProtectionRepositoryRule?.errors ?? [];
+          const errorMessages = data?.createContainerRegistryProtectionRule?.errors ?? [];
           if (errorMessages?.length) {
             this.alertErrorMessages = Array.isArray(errorMessages)
               ? errorMessages
@@ -97,7 +97,7 @@ export default {
 
           this.$emit(
             'submit',
-            data.createContainerProtectionRepositoryRule.containerProtectionRepositoryRule,
+            data.createContainerRegistryProtectionRule.containerRegistryProtectionRule,
           );
         })
         .catch(() => {
