@@ -3626,6 +3626,9 @@ msgstr ""
 msgid "Admin notes"
 msgstr ""
 
+msgid "AdminAIPoweredFeatures|AI Vendor"
+msgstr ""
+
 msgid "AdminAIPoweredFeatures|AI-powered features"
 msgstr ""
 
