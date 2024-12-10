@@ -2,6 +2,7 @@
 import { GlSkeletonLoader } from '@gitlab/ui';
 import { isEqual } from 'lodash';
 import { createAlert } from '~/alert';
+import { toYmd } from '~/analytics/shared/utils';
 import { s__ } from '~/locale';
 import {
   DORA_METRICS_QUERY_TYPE,
@@ -81,6 +82,10 @@ export default {
     };
   },
   computed: {
+    queryDateRange() {
+      const { created_after: startDate, created_before: endDate } = this.requestParams;
+      return { startDate: toYmd(startDate), endDate: toYmd(endDate) };
+    },
     hasGroupedMetrics() {
       return Boolean(this.groupBy.length);
     },
@@ -124,8 +129,7 @@ export default {
     flowMetrics: {
       query: FlowMetricsQuery,
       variables() {
-        const { created_after: startDate, created_before: endDate } = this.requestParams;
-        return { startDate, endDate, fullPath: this.requestPath };
+        return { ...this.queryDateRange, fullPath: this.requestPath };
       },
       skip() {
         return !this.isFlowMetricsQuery;
@@ -147,12 +151,10 @@ export default {
     doraMetrics: {
       query: DoraMetricsQuery,
       variables() {
-        const { created_after: startDate, created_before: endDate } = this.requestParams;
         return {
+          ...this.queryDateRange,
           fullPath: this.requestPath,
           interval: BUCKETING_INTERVAL_ALL,
-          startDate,
-          endDate,
         };
       },
       skip() {
