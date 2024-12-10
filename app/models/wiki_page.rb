@@ -2,18 +2,36 @@
 
 # rubocop:disable Rails/ActiveRecordAliases
 class WikiPage
+  include ActiveModel::Attributes
+  include ActiveModel::Conversion
+  include ActiveModel::Model
+  include ActiveModel::Validations
   include Gitlab::Utils::StrongMemoize
+  include StaticModel
+  extend ActiveModel::Naming
 
   PageChangedError = Class.new(StandardError)
   PageRenameError = Class.new(StandardError)
   FrontMatterTooLong = Class.new(StandardError)
 
-  include ActiveModel::Validations
-  include ActiveModel::Conversion
-  include StaticModel
-  extend ActiveModel::Naming
+  validates :title, presence: true
+  validate :validate_path_limits, if: :title_changed?
+  validate :validate_content_size_limit, if: :content_changed?
 
   delegate :content, :front_matter, to: :parsed_content
+
+  attribute :content, :string
+  attribute :format, :string, default: :markdown
+  attribute :title, :string, default: ''
+  attribute :slug, :string
+  attribute :message, :string
+
+  # The GitLab Wiki instance.
+  attr_reader :wiki
+  # The raw Gitlab::Git::WikiPage instance.
+  attr_reader :page
+
+  delegate :container, to: :wiki
 
   def self.primary_key
     'slug'
@@ -28,7 +46,6 @@ class WikiPage
 
     slug == other.slug && wiki.container == other.wiki.container
   end
-
   alias_method :==, :eql?
 
   def self.unhyphenize(name)
@@ -39,22 +56,6 @@ class WikiPage
     [:slug]
   end
 
-  validates :title, presence: true
-  validate :validate_path_limits, if: :title_changed?
-  validate :validate_content_size_limit, if: :content_changed?
-
-  # The GitLab Wiki instance.
-  attr_reader :wiki
-
-  delegate :container, to: :wiki
-
-  # The raw Gitlab::Git::WikiPage instance.
-  attr_reader :page
-
-  # The attributes Hash used for storing and validating
-  # new Page values before writing to the raw repository.
-  attr_accessor :attributes
-
   def hook_attrs
     Gitlab::HookData::WikiPageBuilder.new(self).build
   end
@@ -63,20 +64,17 @@ class WikiPage
   #
   # @param [Wiki] wiki
   # @param [Gitlab::Git::WikiPage] page
-  def initialize(wiki, page = nil)
-    @wiki       = wiki
-    @page       = page
-    @attributes = {}.with_indifferent_access
+  def initialize(attributes = {})
+    super
 
     set_attributes if persisted?
   end
 
   # The escaped URL path of this page.
   def slug
-    attributes[:slug].presence || ::Wiki.preview_slug(title, format)
+    slug.presence || ::Wiki.preview_slug(title, format)
   end
   alias_method :id, :slug # required to use build_stubbed
-
   alias_method :to_param, :slug
 
   def human_title
@@ -86,39 +84,24 @@ class WikiPage
     title
   end
 
-  # The formatted title of this page.
-  def title
-    attributes[:title] || ''
-  end
-
-  # Sets the title of this page.
-  def title=(new_title)
-    attributes[:title] = new_title
-  end
-
   def front_matter_title
     front_matter[:title]
   end
 
   def raw_content
-    attributes[:content] ||= page&.text_data
+    @content ||= page&.text_data
   end
 
-  def raw_content=(content)
+  def raw_content=(raw_content)
     return if page.nil?
 
-    page.raw_data = content
-    attributes[:content] = page.text_data
+    @page.raw_data = raw_content
+    @content = page.text_data
   end
 
   # The hierarchy of the directory this page is contained in.
   def directory
     wiki.page_title_and_dir(slug)&.last.to_s
-  end
-
-  # The markup format for the page.
-  def format
-    attributes[:format] || :markdown
   end
 
   # The commit message for this page version.
@@ -371,9 +354,9 @@ class WikiPage
   end
 
   def set_attributes
-    attributes[:slug] = @page.url_path
-    attributes[:title] = @page.title
-    attributes[:format] = @page.format
+    @slug = @page.url_path
+    @title = @page.title
+    @format = @page.format
   end
 
   def save

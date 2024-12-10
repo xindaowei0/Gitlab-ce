@@ -2,26 +2,24 @@
 
 FactoryBot.define do
   factory :wiki_page do
+    title { generate(:wiki_page_title) }
+    slug { title&.tr(' ', '-') }
+    content { 'Content for wiki page' }
+    format { :markdown }
+    message { nil }
+
     transient do
-      title { generate(:wiki_page_title) }
-      content { 'Content for wiki page' }
-      format { :markdown }
-      message { nil }
-      project { association(:project) }
-      container { project }
       wiki { association(:wiki, container: container) }
       page { ActiveSupport::InheritableOptions.new(url_path: title) }
+      project { association(:project) }
+      container { project }
     end
 
     initialize_with do
-      new(wiki, page).tap do |page|
-        page.attributes = {
-          slug: title&.tr(' ', '-'),
-          title: title,
-          content: content,
-          format: format
-        }
-      end
+      new(
+        wiki: wiki,
+        page: page
+      )
     end
 
     # Clear our default @page, except when using build_stubbed
