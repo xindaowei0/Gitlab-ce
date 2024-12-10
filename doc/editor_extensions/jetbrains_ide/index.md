@@ -16,10 +16,18 @@ like IntelliJ, PyCharm, GoLand, Webstorm, and Rubymine. The plugin supports thes
 While coding, accept Code Suggestions by pressing <kbd>Tab</kbd>. To dismiss Code Suggestions,
 press <kbd>Escape</kbd>.
 
-## Install the extension
+This JetBrains plugin adds an icon to your IDE's status bar:
 
-Download the plugin from the [JetBrains Plugin Marketplace](https://plugins.jetbrains.com/plugin/22325-gitlab-duo)
-and install it.
+| Icon | Status | Meaning |
+| :--- | :----- | :------ |
+| **{tanuki-ai}** | **Ready** | You've configured and enabled GitLab Duo, and you're using a language that supports Code Suggestions. |
+| **{tanuki-ai-off}** | **Not configured** | You haven't entered a personal access token, or you're using a language that Code Suggestions doesn't support. |
+| ![The status icon for fetching Code Suggestions.](../img/code_suggestions_loading_v17_4.svg) | **Loading suggestion** | GitLab Duo is fetching Code Suggestions for you. |
+| ![The status icon for a Code Suggestions error.](../img/code_suggestions_error_v17_4.svg) | **Error** | GitLab Duo has encountered an error. |
+
+## Download the extension
+
+Download the plugin from the [JetBrains Plugin Marketplace](https://plugins.jetbrains.com/plugin/22325-gitlab-duo).
 
 Prerequisites:
 
@@ -30,7 +38,7 @@ If you use an older version of a JetBrains IDE, check the version compatibility 
 It contains a table of plugin versions and their
 [supported IDE versions](https://plugins.jetbrains.com/plugin/22325-gitlab-duo/versions).
 
-### Configure the extension
+## Configure the extension
 
 Prerequisites:
 
@@ -46,9 +54,7 @@ To enable the plugin:
 1. Select the **GitLab Duo** plugin, and select **Install**.
 1. Select **OK** or **Save**.
 
-### Authenticate with GitLab
-
-After you configure the plugin in your IDE, connect it to your GitLab account:
+To configure the plugin in your IDE after you enable it:
 
 1. Go to your IDE's top menu bar and select **Settings**.
 1. On the left sidebar, expand **Tools**, then select **GitLab Duo**.
@@ -61,7 +67,7 @@ After you configure the plugin in your IDE, connect it to your GitLab account:
 1. Select **Verify setup**.
 1. Select **OK** or **Save**.
 
-## Enable experimental or beta features
+### Enable experimental or beta features
 
 Some features in the plugin are in experiment or beta status. To use them, you must opt in:
 
@@ -179,8 +185,6 @@ built-in error reporting tool:
 ## Related topics
 
 - [Code Suggestions](../../user/project/repository/code_suggestions/index.md)
-- [JetBrains troubleshooting](jetbrains_troubleshooting.md)
-- [GitLab Language Server documentation](../language_server/index.md)
 - [About the Create:Editor Extensions Group](https://handbook.gitlab.com/handbook/engineering/development/dev/create/editor-extensions/)
 - [Open issues for this plugin](https://gitlab.com/gitlab-org/editor-extensions/gitlab-jetbrains-plugin/-/issues/)
 - [Plugin documentation](https://gitlab.com/gitlab-org/editor-extensions/gitlab-jetbrains-plugin/-/blob/main/README.md)

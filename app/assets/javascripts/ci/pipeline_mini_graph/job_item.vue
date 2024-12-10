@@ -23,7 +23,6 @@ export default {
       required: true,
     },
   },
-  emits: ['jobActionExecuted'],
   computed: {
     hasJobAction() {
       return Boolean(this.status?.action?.id);
@@ -49,7 +48,7 @@ export default {
 };
 </script>
 <template>
-  <gl-disclosure-dropdown-item :item="item" class="ci-job-component" data-testid="job-item">
+  <gl-disclosure-dropdown-item :item="item" class="ci-job-component">
     <template #list-item>
       <div class="-gl-my-2 gl-flex gl-h-6">
         <job-name-component
@@ -58,14 +57,12 @@ export default {
           :title="tooltipText"
           :name="job.name"
           :status="status"
-          data-testid="job-name"
         />
         <job-action-button
           v-if="hasJobAction"
           :job-id="job.id"
           :job-action="status.action"
           :job-name="job.name"
-          @jobActionExecuted="$emit('jobActionExecuted')"
         />
       </div>
     </template>

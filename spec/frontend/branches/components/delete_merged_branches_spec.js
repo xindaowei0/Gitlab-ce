@@ -115,8 +115,7 @@ describe('Delete merged branches component', () => {
     });
 
     it('calls hide on the modal when cancel button is clicked', () => {
-      findCancelButton().vm.$emit('click');
-
+      findCancelButton().trigger('click');
       expect(modalHideSpy).toHaveBeenCalled();
     });
 

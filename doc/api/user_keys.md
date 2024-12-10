@@ -1,5 +1,5 @@
 ---
-stage: Software Supply Chain Security
+stage: Govern
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
@@ -10,7 +10,8 @@ DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-Use this API to interact with SSH and GPG keys for users. For more information, see [SSH keys](../user/ssh.md) and [GPG keys](../user/project/repository/signed_commits/gpg.md).
+You can manage [user SSH keys](../user/ssh.md) and [user GPG keys](../user/project/repository/signed_commits/gpg.md) by
+using the REST API.
 
 ## List your SSH keys
 
@@ -18,7 +19,7 @@ Get a list of your SSH keys.
 
 Prerequisites:
 
-- You must be [authenticated](rest/authentication.md).
+- You must be [authenticated](rest/index.md#authentication).
 
 This endpoint takes pagination parameters `page` and `per_page` to restrict the list of keys.
 
@@ -150,7 +151,7 @@ Create a new SSH key for your account.
 
 Prerequisites:
 
-- You must be [authenticated](rest/authentication.md).
+- You must be [authenticated](rest/index.md#authentication).
 
 ```plaintext
 POST /user/keys
@@ -256,7 +257,7 @@ Delete an SSH key from your account.
 
 Prerequisites:
 
-- You must be [authenticated](rest/authentication.md).
+- You must be [authenticated](rest/index.md#authentication).
 
 ```plaintext
 DELETE /user/keys/:key_id
@@ -298,7 +299,7 @@ Get a list of your GPG keys.
 
 Prerequisites:
 
-- You must be [authenticated](rest/authentication.md).
+- You must be [authenticated](rest/index.md#authentication).
 
 ```plaintext
 GET /user/gpg_keys
@@ -366,7 +367,7 @@ Get details of one of your GPG keys.
 
 Prerequisites:
 
-- You must be [authenticated](rest/authentication.md).
+- You must be [authenticated](rest/index.md#authentication).
 
 ```plaintext
 GET /user/gpg_keys/:key_id
@@ -433,7 +434,7 @@ Create a new GPG key for your account.
 
 Prerequisites:
 
-- You must be [authenticated](rest/authentication.md).
+- You must be [authenticated](rest/index.md#authentication).
 
 ```plaintext
 POST /user/gpg_keys
@@ -510,7 +511,7 @@ Delete a GPG key from your account.
 
 Prerequisites:
 
-- You must be [authenticated](rest/authentication.md).
+- You must be [authenticated](rest/index.md#authentication).
 
 ```plaintext
 DELETE /user/gpg_keys/:key_id

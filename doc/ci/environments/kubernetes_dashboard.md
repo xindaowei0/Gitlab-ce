@@ -11,7 +11,7 @@ DETAILS:
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 **Status:** Beta
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/390769) in GitLab 16.1, with [flags](../../administration/feature_flags.md) named `environment_settings_to_graphql`, `kas_user_access`, `kas_user_access_project`, and `expose_authorized_cluster_agents`. This feature is in [beta](../../policy/development_stages_support.md#beta).
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/390769) in GitLab 16.1, with [flags](../../administration/feature_flags.md) named `environment_settings_to_graphql`, `kas_user_access`, `kas_user_access_project`, and `expose_authorized_cluster_agents`. This feature is in [beta](../../policy/experiment-beta-support.md#beta).
 > - Feature flag `environment_settings_to_graphql` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/124177) in GitLab 16.2.
 > - Feature flags `kas_user_access`, `kas_user_access_project`, and `expose_authorized_cluster_agents` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/125835) in GitLab 16.2.
 > - [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/431746) to the environment details page in 16.10.
@@ -62,29 +62,6 @@ Prerequisites:
 1. Select **Save**.
 
 ::EndTabs
-
-### Configure a dashboard for a dynamic environment
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/467912) in GitLab 17.6.
-
-To configure a dashboard for a dynamic environment:
-
-- Specify the agent in your `.gitlab-ci.yml` file. You must specify the full path to the agent configuration project,
-followed by a colon and the name of the agent.
-
-For example:
-
-```yaml
-deploy_review_app:
-  stage: deploy
-  script: make deploy
-  environment:
-    name: review/$CI_COMMIT_REF_SLUG
-    kubernetes:
-      agent: path/to/agent/project:agent-name
-```
-
-For more information, see the [CI/CD YAML syntax reference](../yaml/index.md#environmentkubernetes).
 
 ## View a dashboard
 

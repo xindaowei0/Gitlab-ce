@@ -7,8 +7,8 @@ query getMergeRequests(
   $fullPath: ID!
   $sort: MergeRequestSort
   $state: MergeRequestState
-  $search: String
   $approvedBy: [String!]
+  $approver: [String!]
   $assigneeUsernames: String
   $assigneeWildcardId: AssigneeWildcardId
   $reviewerUsername: String
@@ -37,8 +37,8 @@ query getMergeRequests(
     mergeRequests(
       sort: $sort
       state: $state
-      search: $search
       approvedBy: $approvedBy
+      approver: $approver
       assigneeUsername: $assigneeUsernames
       assigneeWildcardId: $assigneeWildcardId
       reviewerUsername: $reviewerUsername
