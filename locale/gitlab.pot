@@ -1483,6 +1483,9 @@ msgstr ""
 msgid "%{total} warnings found: showing first %{warningsDisplayed}"
 msgstr ""
 
+msgid "%{type} '%{name}' has been successfully restored."
+msgstr ""
+
 msgid "%{type} '%{name}' is being deleted."
 msgstr ""
 
@@ -14649,6 +14652,9 @@ msgid "Confidential note"
 msgstr ""
 
 msgid "Confidentiality"
+msgstr ""
+
+msgid "Confidentiality controls have moved to the issue actions menu (%{icon}) at the top of the page."
 msgstr ""
 
 msgid "Configuration help"
@@ -40932,6 +40938,12 @@ msgstr ""
 msgid "Pipelines|Owner"
 msgstr ""
 
+msgid "Pipelines|Pipeline %{linkStart}#%{pipelineId}%{linkEnd} %{status}"
+msgstr ""
+
+msgid "Pipelines|Pipeline %{status} for %{linkStart}%{commit}%{linkEnd} "
+msgstr ""
+
 msgid "Pipelines|Pipeline editor"
 msgstr ""
 
@@ -40990,6 +41002,9 @@ msgid "Pipelines|There are currently no pipelines."
 msgstr ""
 
 msgid "Pipelines|There are no merge trains for the %{branch} target branch in %{projectName}. Merge requests added to a merge train are displayed on this page. Go to a merge request to %{linkStart}start a merge train.%{linkEnd}"
+msgstr ""
+
+msgid "Pipelines|There was a problem fetching the pipeline iid."
 msgstr ""
 
 msgid "Pipelines|There was a problem with loading the pipeline data."
@@ -41196,9 +41211,6 @@ msgstr ""
 msgid "Pipeline|Pipeline"
 msgstr ""
 
-msgid "Pipeline|Pipeline %{idStart}#%{idEnd} %{statusStart}%{statusEnd} for %{commitStart}%{commitEnd}"
-msgstr ""
-
 msgid "Pipeline|Pipeline cannot be run."
 msgstr ""
 
@@ -41304,15 +41316,6 @@ msgstr ""
 msgid "Pipeline|View all"
 msgstr ""
 
-msgid "Pipeline|View commit"
-msgstr ""
-
-msgid "Pipeline|View pipeline"
-msgstr ""
-
-msgid "Pipeline|We are currently unable to fetch pipeline data"
-msgstr ""
-
 msgid "Pipeline|What is a merge request pipeline?"
 msgstr ""
 
@@ -41341,12 +41344,6 @@ msgid "Pipeline|merged results"
 msgstr ""
 
 msgid "Pipeline|on"
-msgstr ""
-
-msgid "Pipeline|with stage"
-msgstr ""
-
-msgid "Pipeline|with stages"
 msgstr ""
 
 msgid "PivotalTrackerService|Add commit messages as comments to Pivotal Tracker stories."
@@ -44378,6 +44375,9 @@ msgid "ProjectsNew|Your project will be created at:"
 msgstr ""
 
 msgid "Projects|An error occurred deleting the project. Please refresh the page to try again."
+msgstr ""
+
+msgid "Projects|An error occurred restoring the project. Please refresh the page to try again."
 msgstr ""
 
 msgid "Projects|Projects are where you can store your code, access issues, wiki, and other features of GitLab."
@@ -53122,6 +53122,9 @@ msgstr ""
 msgid "Something went wrong while fetching the packages list."
 msgstr ""
 
+msgid "Something went wrong while getting %{issuableType} confidentiality status."
+msgstr ""
+
 msgid "Something went wrong while obtaining the Let's Encrypt certificate."
 msgstr ""
 
@@ -56228,6 +56231,9 @@ msgstr ""
 msgid "There was a problem fetching the merge pipeline."
 msgstr ""
 
+msgid "There was a problem fetching the pipeline metadata."
+msgstr ""
+
 msgid "There was a problem fetching the pipeline mini graph."
 msgstr ""
 
@@ -59054,9 +59060,6 @@ msgid "Unable to fetch project. Reload the page to try again."
 msgstr ""
 
 msgid "Unable to fetch projects. Reload the page to try again."
-msgstr ""
-
-msgid "Unable to fetch upstream and downstream pipelines."
 msgstr ""
 
 msgid "Unable to find Jira project to import data from."
@@ -62842,16 +62845,25 @@ msgstr ""
 msgid "WorkItemCustomField|Add option"
 msgstr ""
 
+msgid "WorkItemCustomField|An error occurred while loading the custom field"
+msgstr ""
+
 msgid "WorkItemCustomField|An error occurred while saving the custom field"
 msgstr ""
 
 msgid "WorkItemCustomField|At least one option is required."
 msgstr ""
 
+msgid "WorkItemCustomField|Edit custom field"
+msgstr ""
+
 msgid "WorkItemCustomField|Name"
 msgstr ""
 
 msgid "WorkItemCustomField|Name is required."
+msgstr ""
+
+msgid "WorkItemCustomField|New custom field"
 msgstr ""
 
 msgid "WorkItemCustomField|Options"
@@ -63066,9 +63078,6 @@ msgstr ""
 msgid "WorkItem|Due"
 msgstr ""
 
-msgid "WorkItem|Edit field"
-msgstr ""
-
 msgid "WorkItem|Epic"
 msgstr ""
 
@@ -63172,9 +63181,6 @@ msgid "WorkItem|New %{workItemName}"
 msgstr ""
 
 msgid "WorkItem|New %{workItemType}"
-msgstr ""
-
-msgid "WorkItem|New custom field"
 msgstr ""
 
 msgid "WorkItem|New related %{workItemType}"
