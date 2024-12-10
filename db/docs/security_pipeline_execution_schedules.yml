@@ -1,0 +1,14 @@
+---
+table_name: security_pipeline_execution_schedules
+classes:
+- Security::PipelineExecutionPolicy::Schedule
+feature_categories:
+- security_policy_management
+description: Stores schedule executions for pipeline execution schedule policies
+introduced_by_url:
+milestone: '17.7'
+gitlab_schema: gitlab_main_cell
+sharding_key:
+  security_policy_id: security_policies
+  project_id: projects
+table_size: small
