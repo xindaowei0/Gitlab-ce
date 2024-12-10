@@ -1,5 +1,5 @@
 ---
-stage: Software Supply Chain Security
+stage: Govern
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
@@ -10,7 +10,8 @@ DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-Use this API to perform follower actions for user accounts. For more information, see [Follow users](../user/profile/index.md#follow-users).
+You can [follow and unfollow a user](../user/profile/index.md#follow-users) by using the REST API. You can also get the
+details of who a user is following, and who is following them.
 
 ## Follow a user
 

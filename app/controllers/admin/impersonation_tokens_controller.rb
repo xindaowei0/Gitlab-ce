@@ -17,9 +17,8 @@ class Admin::ImpersonationTokensController < Admin::ApplicationController
     @impersonation_token.organization = Current.organization
 
     if @impersonation_token.save
-      active_access_tokens = active_impersonation_tokens
       render json: { new_token: @impersonation_token.token,
-                     active_access_tokens: active_access_tokens, total: active_access_tokens.length }, status: :ok
+                     active_access_tokens: active_impersonation_tokens }, status: :ok
     else
       render json: { errors: @impersonation_token.errors.full_messages }, status: :unprocessable_entity
     end
@@ -59,7 +58,7 @@ class Admin::ImpersonationTokensController < Admin::ApplicationController
   end
 
   def impersonation_token_params
-    params.require(:personal_access_token).permit(:name, :description, :expires_at, :impersonation, scopes: [])
+    params.require(:personal_access_token).permit(:name, :expires_at, :impersonation, scopes: [])
   end
 
   def set_index_vars

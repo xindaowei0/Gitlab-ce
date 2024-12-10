@@ -4,14 +4,12 @@ module Projects
   class UpdateService < BaseService
     include UpdateVisibilityLevel
     include ValidatesClassificationLabel
-    include ::Ci::JobToken::InternalEventsTracking
 
     ValidationError = Class.new(StandardError)
     ApiError = Class.new(StandardError)
 
     def execute
       build_topics
-      ensure_ci_cd_settings
       remove_unallowed_params
       add_pages_unique_domain
 
@@ -54,12 +52,6 @@ module Projects
     end
 
     private
-
-    def ensure_ci_cd_settings
-      # It's possible that before the fix in https://gitlab.com/gitlab-org/gitlab/-/issues/421050,
-      # there were projects created that has no ci_cd_settings, so we backfill it here.
-      project.build_ci_cd_settings unless project.ci_cd_settings
-    end
 
     def add_pages_unique_domain
       return unless params.dig(:project_setting_attributes, :pages_unique_domain_enabled)
@@ -162,8 +154,6 @@ module Projects
     end
 
     def after_update
-      track_job_token_scope_setting_changes(project.ci_cd_settings, current_user)
-
       todos_features_changes = %w[
         issues_access_level
         merge_requests_access_level

@@ -13,7 +13,7 @@ Learn how to create a new cluster on Civo Kubernetes through
 and Kubernetes Terraform providers to create Civo Kubernetes clusters. You connect the clusters to GitLab
 by using the GitLab agent for Kubernetes.
 
-**Before you begin:**
+**Prerequisites:**
 
 - A [Civo account](https://dashboard.civo.com/signup).
 - [A runner](https://docs.gitlab.com/runner/install/) you can use to run the GitLab CI/CD pipeline.
@@ -70,7 +70,7 @@ Use CI/CD environment variables to configure your project.
 1. Set the variable `TF_VAR_agent_token` to the agent token you received in the previous task.
 1. Set the variable `TF_VAR_kas_address` to the agent server address in the previous task.
 
-![Required configuration](img/variables_civo_v17_3.png)
+![img/variables_civo.png](img/variables_civo.png)
 
 **Optional configuration:**
 

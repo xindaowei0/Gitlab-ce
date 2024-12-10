@@ -11,12 +11,12 @@ DETAILS:
 **Offering:** GitLab.com, Self-managed
 **Status:** Beta
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/151640) as a [beta](../../policy/development_stages_support.md#beta) in GitLab 17.0 [with a flag](../../administration/feature_flags.md) named `runners_dashboard_for_groups`. Disabled by default.
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/151640) as a [beta](../../policy/experiment-beta-support.md#beta) in GitLab 17.0 [with a flag](../../administration/feature_flags.md) named `runners_dashboard_for_groups`. Disabled by default.
 > - Feature flag `runners_dashboard_for_groups` [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/459052) in GitLab 17.2.
 
 Users with at least the Maintainer role for a group can use the runner fleet dashboard to assess the health of group runners.
 
-![Runner fleet dashboard for groups](img/runner_fleet_dashboard_groups_v17_1.png)
+![Runner fleet dashboard for groups](img/runner_fleet_dashboard_groups.png)
 
 ## Dashboard metrics
 

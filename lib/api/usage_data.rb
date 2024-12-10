@@ -31,10 +31,7 @@ module API
         additional_properties = params.fetch(:additional_properties, {}).symbolize_keys
         send_snowplow_event = !!params[:send_to_snowplow]
 
-        if Gitlab::Tracking::AiTracking::EVENTS_MIGRATED_TO_INSTRUMENTATION_LAYER.exclude?(event_name) &&
-            Feature.enabled?(:move_ai_tracking_to_instrumentation_layer, current_user)
-          Gitlab::Tracking::AiTracking.track_event(event_name, **additional_properties.merge(user: current_user))
-        end
+        Gitlab::Tracking::AiTracking.track_event(event_name, additional_properties.merge(user: current_user))
 
         track_event(
           event_name,
@@ -126,15 +123,11 @@ module API
         produces ['application/yaml']
         tags %w[usage_data metrics]
       end
-      params do
-        optional :include_paths, type: Boolean, desc: 'Include file paths in the metric definitions',
-          documentation: { example: true, default: false }
-      end
       get 'metric_definitions', urgency: :low do
         content_type 'application/yaml'
         env['api.format'] = :binary
 
-        Gitlab::Usage::MetricDefinition.dump_metrics_yaml(include_paths: !!params[:include_paths])
+        Gitlab::Usage::MetricDefinition.dump_metrics_yaml
       end
     end
   end
