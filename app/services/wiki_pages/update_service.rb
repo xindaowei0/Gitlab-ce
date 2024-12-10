@@ -10,9 +10,12 @@ module WikiPages
 
       if page.update(@params)
         execute_hooks(page)
+        wiki_page_meta_for(page).update_state(new: false, known_slugs: slugs(page), wiki_page: page)
+
         ServiceResponse.success(payload: { page: page })
       else
         message = page.template? ? _('Could not update wiki template') : _('Could not update wiki page')
+
         raise UpdateError, message
       end
     rescue UpdateError, WikiPage::PageChangedError, WikiPage::PageRenameError => e

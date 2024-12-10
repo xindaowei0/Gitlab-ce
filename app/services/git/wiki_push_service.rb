@@ -29,7 +29,14 @@ module Git
       push_changes.take(MAX_CHANGES).each do |change| # rubocop:disable CodeReuse/ActiveRecord
         next unless change.page.present?
 
-        response = create_event_for(change)
+        wiki_page_meta = WikiPage::Meta.find_or_create(change.last_known_slug, change.page)
+        wiki_page_meta.update_state(
+          new: change.event_action == :updated,
+          known_slugs: [change.last_known_slug, change.page.slug],
+          wiki_page: change.page
+        )
+
+        response = create_event_for(change, wiki_page_meta)
         log_error(response.message) if response.error?
       end
     end

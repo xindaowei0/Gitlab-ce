@@ -8,9 +8,12 @@ module WikiPages
 
       if page.create(@params) && page.persisted?
         execute_hooks(page)
+        wiki_page_meta_for(page).update_state(new: true, known_slugs: slugs(page), wiki_page: page)
+
         ServiceResponse.success(payload: { page: page })
       else
         message = page.template? ? _('Could not create wiki template') : _('Could not create wiki page')
+
         ServiceResponse.error(message: message, payload: { page: page })
       end
     end

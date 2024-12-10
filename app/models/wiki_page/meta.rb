@@ -47,19 +47,16 @@ class WikiPage
         known_slugs = [last_known_slug, wiki_page.slug].compact.uniq
         raise 'No slugs found! This should not be possible.' if known_slugs.empty?
 
-        transaction do
-          updates = wiki_page_updates(wiki_page)
-          found = find_by_canonical_slug(known_slugs, container)
-          meta = found || create!(updates.merge(container_attrs(container)))
+        updates = wiki_page_updates(wiki_page)
+        found = find_by_canonical_slug(known_slugs, container)
+        meta = found || create!(updates.merge(container_attrs(container)))
 
-          meta.update_state(found.nil?, known_slugs, wiki_page, updates)
-
-          # We don't need to run validations here, since find_by_canonical_slug
-          # guarantees that there is no conflict in canonical_slug, and DB
-          # constraints on title and project_id/group_id enforce our other invariants
-          # This saves us a query.
-          meta
-        end
+        meta.update_slugs(new: found.nil?, slugs: known_slugs, wiki_page: wiki_page)
+        # We don't need to run validations here, since find_by_canonical_slug
+        # guarantees that there is no conflict in canonical_slug, and DB
+        # constraints on title and project_id/group_id enforce our other invariants
+        # This saves us a query.
+        meta
       end
 
       def find_by_canonical_slug(canonical_slug, container)
@@ -81,8 +78,6 @@ class WikiPage
         'WikiPagePolicy'
       end
 
-      private
-
       def wiki_page_updates(wiki_page)
         last_commit_date = wiki_page.version_commit_timestamp || Time.now.utc
 
@@ -92,6 +87,8 @@ class WikiPage
           updated_at: last_commit_date
         }
       end
+
+      private
 
       def container_attrs(container)
         return { project_id: container.id } if container.is_a?(Project)
@@ -142,9 +139,13 @@ class WikiPage
       @canonical_slug = slug
     end
 
-    def update_state(created, known_slugs, wiki_page, updates)
-      update_wiki_page_attributes(updates)
-      insert_slugs(known_slugs, created, wiki_page.slug)
+    def update_state(wiki_page:, known_slugs:, new:)
+      update_wiki_page_attributes(wiki_page)
+      update_slugs(new: new, slugs: known_slugs, wiki_page: wiki_page)
+    end
+
+    def update_slugs(wiki_page:, slugs:, new:)
+      insert_slugs(slugs, new, wiki_page.slug)
       self.canonical_slug = wiki_page.slug
     end
 
@@ -160,7 +161,9 @@ class WikiPage
       errors.add(:base, s_('Wiki|WikiPage::Meta should belong to either project or namespace.'))
     end
 
-    def update_wiki_page_attributes(updates)
+    def update_wiki_page_attributes(wiki_page)
+      updates = self.class.wiki_page_updates(wiki_page)
+
       # Remove all unnecessary updates:
       updates.delete(:updated_at) if updated_at == updates[:updated_at]
       updates.delete(:created_at) if created_at <= updates[:created_at]

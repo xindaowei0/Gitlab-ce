@@ -72,6 +72,10 @@ module WikiPages
     def fingerprint(page)
       page.sha
     end
+
+    def slugs(page)
+      [slug_for_page(page), page.slug]
+    end
   end
 end
 
