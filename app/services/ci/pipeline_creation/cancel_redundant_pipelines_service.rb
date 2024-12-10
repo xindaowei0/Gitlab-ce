@@ -144,6 +144,7 @@ module Ci
           aggressively_cancelled: @aggressively_cancelled,
           configured_to_not_cancel: @configured_to_not_cancel,
           canceled_by_pipeline_id: pipeline.id,
+          auto_cancel_on_new_commit: cancelable.auto_cancel_on_new_commit,
           project_id: pipeline.project_id,
           ref: pipeline.ref,
           sha: pipeline.sha
