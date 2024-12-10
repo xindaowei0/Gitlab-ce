@@ -69,7 +69,9 @@ RSpec.describe API::VirtualRegistries::Packages::Maven::Registries, :aggregate_f
       end
 
       with_them do
-        let(:headers) { token_header(token) }
+        let(:headers) do
+          token_header(token)
+        end
 
         it_behaves_like 'returning response status', params[:status]
       end

@@ -229,7 +229,8 @@ const initTreeHistoryLinkApp = (el) => {
         {
           attrs: {
             href: url.href,
-            class: '!gl-ml-3',
+            category: 'tertiary',
+            class: 'gl-ml-4',
           },
         },
         [__('History')],
