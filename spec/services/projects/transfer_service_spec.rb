@@ -26,26 +26,10 @@ RSpec.describe Projects::TransferService, feature_category: :groups_and_projects
 
     let!(:package) { create(:npm_package, project: project, name: "@testscope/test") }
 
-    shared_examples 'allow the transfer' do
-      it 'allows the transfer' do
-        expect(transfer_service.execute(namespace)).to be true
-        expect(project.errors[:new_namespace]).to be_empty
-      end
-    end
-
     context 'with a root namespace change' do
-      it_behaves_like 'allow the transfer' do
-        let(:namespace) { group }
-      end
-
-      context 'when npm_extract_npm_package_model is disabled' do
-        before do
-          stub_feature_flags(npm_extract_npm_package_model: false)
-        end
-
-        it_behaves_like 'allow the transfer' do
-          let(:namespace) { group }
-        end
+      it 'allow the transfer' do
+        expect(transfer_service.execute(group)).to be true
+        expect(project.errors[:new_namespace]).to be_empty
       end
     end
 
@@ -54,18 +38,9 @@ RSpec.describe Projects::TransferService, feature_category: :groups_and_projects
         package.pending_destruction!
       end
 
-      it_behaves_like 'allow the transfer' do
-        let(:namespace) { group }
-      end
-
-      context 'when npm_extract_npm_package_model is disabled' do
-        before do
-          stub_feature_flags(npm_extract_npm_package_model: false)
-        end
-
-        it_behaves_like 'allow the transfer' do
-          let(:namespace) { group }
-        end
+      it 'allow the transfer' do
+        expect(transfer_service.execute(group)).to be true
+        expect(project.errors[:new_namespace]).to be_empty
       end
     end
 
@@ -75,17 +50,6 @@ RSpec.describe Projects::TransferService, feature_category: :groups_and_projects
       it 'does not allow the transfer' do
         expect(transfer_service.execute(group)).to be false
         expect(project.errors[:new_namespace]).to include("Root namespace can't be updated if the project has NPM packages scoped to the current root level namespace.")
-      end
-
-      context 'when npm_extract_npm_package_model is disabled' do
-        before do
-          stub_feature_flags(npm_extract_npm_package_model: false)
-        end
-
-        it 'does not allow the transfer' do
-          expect(transfer_service.execute(group)).to be false
-          expect(project.errors[:new_namespace]).to include("Root namespace can't be updated if the project has NPM packages scoped to the current root level namespace.")
-        end
       end
     end
 
@@ -99,18 +63,9 @@ RSpec.describe Projects::TransferService, feature_category: :groups_and_projects
         other_group.add_owner(user)
       end
 
-      it_behaves_like 'allow the transfer' do
-        let(:namespace) { other_group }
-      end
-
-      context 'when npm_extract_npm_package_model is disabled' do
-        before do
-          stub_feature_flags(npm_extract_npm_package_model: false)
-        end
-
-        it_behaves_like 'allow the transfer' do
-          let(:namespace) { other_group }
-        end
+      it 'allow the transfer' do
+        expect(transfer_service.execute(other_group)).to be true
+        expect(project.errors[:new_namespace]).to be_empty
       end
     end
   end
@@ -535,6 +490,14 @@ RSpec.describe Projects::TransferService, feature_category: :groups_and_projects
     context 'when the GitLab API is not supported' do
       before do
         allow(ContainerRegistry::GitlabApiClient).to receive(:supports_gitlab_api?).and_return(false)
+      end
+
+      it_behaves_like 'project transfer failed with a message', 'Project cannot be transferred, because image tags are present in its container registry'
+    end
+
+    context 'when the feature transfer_project_with_tags is disabled' do
+      before do
+        stub_feature_flags(transfer_project_with_tags: false)
       end
 
       it_behaves_like 'project transfer failed with a message', 'Project cannot be transferred, because image tags are present in its container registry'

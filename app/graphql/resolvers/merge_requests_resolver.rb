@@ -3,7 +3,6 @@
 module Resolvers
   class MergeRequestsResolver < BaseResolver
     include ResolvesMergeRequests
-    include SearchArguments
     extend ::Gitlab::Graphql::NegatableArguments
 
     type ::Types::MergeRequestType.connection_type, null: true
@@ -88,7 +87,9 @@ module Resolvers
       DESC
 
     argument :subscribed, Types::Issuables::SubscriptionStatusEnum,
-      description: 'Merge requests the current user is subscribed to.',
+      description: 'Merge requests the current user is subscribed to. Is ignored if ' \
+        '`filter_subscriptions` feature flag is disabled.',
+      experiment: { milestone: '17.5' },
       required: false
 
     argument :created_after, Types::TimeType,
