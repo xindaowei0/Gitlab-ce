@@ -75,8 +75,6 @@ import MergeRequestReviewers from '~/issuable/components/merge_request_reviewers
 import IssuableByEmail from '~/issuable/components/issuable_by_email.vue';
 import setSortPreferenceMutation from '~/issues/list/queries/set_sort_preference.mutation.graphql';
 import issuableEventHub from '~/issues/list/eventhub';
-import getMergeRequestsQuery from 'ee_else_ce/merge_requests/list/queries/get_merge_requests.query.graphql';
-import getMergeRequestsCountsQuery from 'ee_else_ce/merge_requests/list/queries/get_merge_requests_counts.query.graphql';
 import { AutocompleteCache } from '../../utils/autocomplete_cache';
 import { i18n, BRANCH_LIST_REFRESH_INTERVAL } from '../constants';
 import searchLabelsQuery from '../queries/search_labels.query.graphql';
@@ -137,10 +135,12 @@ export default {
     mergeTrainsPath: { default: undefined },
     defaultBranch: { default: '' },
     initialEmail: { default: '' },
+    getMergeRequestsQuery: { default: undefined },
+    getMergeRequestsCountsQuery: { default: undefined },
   },
   data() {
     return {
-      projectId: null,
+      namespaceId: null,
       branchCacheAges: {},
       filterTokens: [],
       mergeRequests: [],
@@ -156,12 +156,14 @@ export default {
   },
   apollo: {
     mergeRequests: {
-      query: getMergeRequestsQuery,
+      query() {
+        return this.getMergeRequestsQuery;
+      },
       variables() {
         return this.queryVariables;
       },
       update(data) {
-        return data.project.mergeRequests?.nodes ?? [];
+        return data.namespace.mergeRequests?.nodes ?? [];
       },
       fetchPolicy: fetchPolicies.CACHE_AND_NETWORK,
       nextFetchPolicy: fetchPolicies.CACHE_FIRST,
@@ -170,31 +172,35 @@ export default {
         if (!data) {
           return;
         }
-        this.projectId = getIdFromGraphQLId(data.project.id);
-        this.pageInfo = data.project.mergeRequests?.pageInfo ?? {};
+        this.namespaceId = getIdFromGraphQLId(data.namespace.id);
+        this.pageInfo = data.namespace.mergeRequests?.pageInfo ?? {};
       },
       error(error) {
         this.mergeRequestsError = this.$options.i18n.errorFetchingMergeRequests;
         Sentry.captureException(error);
       },
       skip() {
-        return !this.hasAnyMergeRequests || isEmpty(this.pageParams);
+        return !this.hasAnyMergeRequests || isEmpty(this.pageParams) || !this.getMergeRequestsQuery;
       },
     },
     mergeRequestCounts: {
-      query: getMergeRequestsCountsQuery,
+      query() {
+        return this.getMergeRequestsCountsQuery;
+      },
       variables() {
         return this.queryVariables;
       },
       update(data) {
-        return data.project ?? {};
+        return data.namespace ?? {};
       },
       error(error) {
         this.mergeRequestsError = this.$options.i18n.errorFetchingCounts;
         Sentry.captureException(error);
       },
       skip() {
-        return !this.hasAnyMergeRequests || isEmpty(this.pageParams);
+        return (
+          !this.hasAnyMergeRequests || isEmpty(this.pageParams) || !this.getMergeRequestsCountsQuery
+        );
       },
     },
   },
@@ -448,7 +454,7 @@ export default {
       return (
         this.$apollo.queries.mergeRequests.loading &&
         !this.$apollo.provider.clients.defaultClient.readQuery({
-          query: getMergeRequestsQuery,
+          query: this.getMergeRequestsQuery,
           variables: this.queryVariables,
         })
       );
@@ -494,8 +500,8 @@ export default {
       };
       const url = typeUrls[branchType];
 
-      return url && this.projectId
-        ? mergeUrlParams({ project_id: this.projectId }, url)
+      return url && this.namespaceId
+        ? mergeUrlParams({ project_id: this.namespaceId }, url)
         : typeUrls.other;
     },
     async updateBranchCache(branchType, path) {

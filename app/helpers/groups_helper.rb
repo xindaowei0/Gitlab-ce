@@ -383,6 +383,10 @@ module GroupsHelper
       other: _('A different reason')
     }.with_indifferent_access.freeze
   end
+
+  def group_merge_requests(group)
+    MergeRequestsFinder.new(current_user, group_id: group.id).execute
+  end
 end
 
 GroupsHelper.prepend_mod_with('GroupsHelper')

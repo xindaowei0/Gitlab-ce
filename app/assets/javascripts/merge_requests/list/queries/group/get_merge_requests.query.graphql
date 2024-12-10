@@ -1,5 +1,5 @@
 #import "~/graphql_shared/fragments/page_info.fragment.graphql"
-#import "./merge_request.fragment.graphql"
+#import "../merge_request.fragment.graphql"
 
 query getMergeRequests(
   $hideUsers: Boolean = false
@@ -11,8 +11,8 @@ query getMergeRequests(
   $approvedBy: [String!]
   $assigneeUsernames: String
   $assigneeWildcardId: AssigneeWildcardId
-  $reviewerUsername: String
-  $reviewerWildcardId: ReviewerWildcardId
+  # $reviewerUsername: String
+  # $reviewerWildcardId: ReviewerWildcardId
   $authorUsername: String
   $draft: Boolean
   $labelName: [String!]
@@ -32,7 +32,7 @@ query getMergeRequests(
   $firstPageSize: Int
   $lastPageSize: Int
 ) {
-  project(fullPath: $fullPath) {
+  namespace: group(fullPath: $fullPath) {
     id
     mergeRequests(
       sort: $sort
@@ -41,8 +41,8 @@ query getMergeRequests(
       approvedBy: $approvedBy
       assigneeUsername: $assigneeUsernames
       assigneeWildcardId: $assigneeWildcardId
-      reviewerUsername: $reviewerUsername
-      reviewerWildcardId: $reviewerWildcardId
+      # reviewerUsername: $reviewerUsername
+      # reviewerWildcardId: $reviewerWildcardId
       authorUsername: $authorUsername
       draft: $draft
       labelName: $labelName
@@ -67,6 +67,7 @@ query getMergeRequests(
       }
       nodes {
         ...MergeRequestFragment
+        reference(full: true)
       }
     }
   }

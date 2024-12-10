@@ -6,7 +6,10 @@ import { defaultClient } from '~/graphql_shared/issuable_client';
 import MergeRequestsListApp from './components/merge_requests_list_app.vue';
 import MoreactionsDropdown from './components/more_actions_dropdown.vue';
 
-export async function mountMergeRequestListsApp() {
+export async function mountMergeRequestListsApp({
+  getMergeRequestsQuery,
+  getMergeRequestsCountsQuery,
+} = {}) {
   const el = document.querySelector('.js-merge-request-list-root');
 
   if (!el) {
@@ -79,6 +82,8 @@ export async function mountMergeRequestListsApp() {
       quickActionsHelpPath,
       markdownHelpPath,
       resetPath,
+      getMergeRequestsQuery,
+      getMergeRequestsCountsQuery,
     },
     render: (createComponent) => createComponent(MergeRequestsListApp),
   });

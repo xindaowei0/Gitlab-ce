@@ -4,8 +4,8 @@ query getMergeRequestsCount(
   $approvedBy: [String!]
   $assigneeUsernames: String
   $assigneeWildcardId: AssigneeWildcardId
-  $reviewerUsername: String
-  $reviewerWildcardId: ReviewerWildcardId
+  # $reviewerUsername: String
+  # $reviewerWildcardId: ReviewerWildcardId
   $authorUsername: String
   $draft: Boolean
   $labelName: [String!]
@@ -21,7 +21,7 @@ query getMergeRequestsCount(
   $environmentName: String
   $not: MergeRequestsResolverNegatedParams
 ) {
-  project(fullPath: $fullPath) {
+  namespace: group(fullPath: $fullPath) {
     id
     openedMergeRequests: mergeRequests(
       state: opened
@@ -29,8 +29,8 @@ query getMergeRequestsCount(
       approvedBy: $approvedBy
       assigneeUsername: $assigneeUsernames
       assigneeWildcardId: $assigneeWildcardId
-      reviewerUsername: $reviewerUsername
-      reviewerWildcardId: $reviewerWildcardId
+      # reviewerUsername: $reviewerUsername
+      # reviewerWildcardId: $reviewerWildcardId
       authorUsername: $authorUsername
       draft: $draft
       labelName: $labelName
@@ -54,8 +54,8 @@ query getMergeRequestsCount(
       approvedBy: $approvedBy
       assigneeUsername: $assigneeUsernames
       assigneeWildcardId: $assigneeWildcardId
-      reviewerUsername: $reviewerUsername
-      reviewerWildcardId: $reviewerWildcardId
+      # reviewerUsername: $reviewerUsername
+      # reviewerWildcardId: $reviewerWildcardId
       authorUsername: $authorUsername
       draft: $draft
       labelName: $labelName
@@ -79,8 +79,8 @@ query getMergeRequestsCount(
       approvedBy: $approvedBy
       assigneeUsername: $assigneeUsernames
       assigneeWildcardId: $assigneeWildcardId
-      reviewerUsername: $reviewerUsername
-      reviewerWildcardId: $reviewerWildcardId
+      # reviewerUsername: $reviewerUsername
+      # reviewerWildcardId: $reviewerWildcardId
       authorUsername: $authorUsername
       draft: $draft
       labelName: $labelName
@@ -104,8 +104,8 @@ query getMergeRequestsCount(
       approvedBy: $approvedBy
       assigneeUsername: $assigneeUsernames
       assigneeWildcardId: $assigneeWildcardId
-      reviewerUsername: $reviewerUsername
-      reviewerWildcardId: $reviewerWildcardId
+      # reviewerUsername: $reviewerUsername
+      # reviewerWildcardId: $reviewerWildcardId
       authorUsername: $authorUsername
       draft: $draft
       labelName: $labelName
