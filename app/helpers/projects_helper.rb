@@ -729,6 +729,16 @@ module ProjectsHelper
     dashboard_projects_landing_paths.include?(request.path) && !current_user.authorized_projects.present?
   end
 
+  def project_pages_domain_choices
+    pages_url = build_pages_url(@project)
+    default_option = [['Do not redirect', ''], [pages_url, pages_url]]
+
+    domain_options = @project&.pages_domains&.map { |domain| [domain.url, domain.url] } || []
+    options_for_select(
+      default_option + domain_options
+    )
+  end
+
   private
 
   def visibility_level_name(project)
