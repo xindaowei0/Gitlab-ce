@@ -6,6 +6,9 @@ require_relative './helpers/postgres_ai'
 require_relative 'helpers/groups'
 require 'rubocop'
 
+# lib/gitlab/background_migration/
+# ee/lib/ee/gitlab/background_migration/
+
 module Keeps
   # This is an implementation of a ::Gitlab::Housekeeper::Keep. This keep will locate any old batched background
   # migrations that were added before CUTOFF_MILESTONE and then check if they are finished by querying Postgres.ai
@@ -73,6 +76,7 @@ module Keeps
 
       # rubocop:disable Gitlab/DocUrl -- Not running inside rails application
       change.description = <<~MARKDOWN
+      #{migration_code_not_present_message unless migration_code_present?(job_name)}
       This migration was finished at `#{migration_record.finished_at || migration_record.updated_at}`, you can confirm
       the status using our
       [batched background migration chatops commands](https://docs.gitlab.com/ee/development/database/batched_background_migrations.html#monitor-the-progress-and-status-of-a-batched-background-migration).
@@ -233,6 +237,33 @@ module Keeps
 
     def groups_helper
       @groups_helper ||= ::Keeps::Helpers::Groups.new
+    end
+
+    def migration_code_not_present_message
+      <<~MARKDOWN
+      ### Warning
+
+      The migration code was **not found** in the codebase, the finalization cannot complete without it.
+
+      Please re-add the background migration code to this merge request and start database testing pipeline
+      MARKDOWN
+    end
+
+    def migration_code_present?(job_name)
+      file_name = "#{job_name.underscore}.rb"
+      migration_code_in_ce?(file_name) || migration_code_in_ee?(file_name)
+    end
+
+    def migration_code_in_ce?(file_name)
+      File.exist?(
+        Rails.root.join(*%w[lib gitlab background_migration]).join(file_name)
+      )
+    end
+
+    def migration_code_in_ee?(file_name)
+      File.exist?(
+        Rails.root.join(*%w[ee lib ee gitlab background_migration]).join(file_name)
+      )
     end
   end
 end
