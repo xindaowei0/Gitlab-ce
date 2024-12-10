@@ -72,6 +72,7 @@ RSpec.describe Packages::Npm::CheckManifestCoherenceService, :aggregate_failures
         '5.1.3-beta.1' | '5.1.3-beta.01'     | true  | nil
         '5.0.3'        | '         =5.0.3'   | false | described_class::VERSION_NOT_COMPLIANT_ERROR
         '5.0.3-beta'   | '5.0.3beta'         | false | described_class::VERSION_NOT_COMPLIANT_ERROR
+        '5.0.3-beta'   | "\t5.0.3beta"         | false | described_class::VERSION_NOT_COMPLIANT_ERROR
       end
 
       with_them do
