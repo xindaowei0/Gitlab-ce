@@ -1,0 +1,13 @@
+---
+table_name: gitlab_subscriptions_add_on_purchase_histories
+description: Stores add-on purchase history information
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/174864
+milestone: '17.7'
+feature_categories:
+- plan_provisioning
+classes:
+- GitlabSubscriptions::AddOnPurchaseHistory
+gitlab_schema: gitlab_main_cell
+sharding_key:
+  organization_id: organizations
+table_size: small

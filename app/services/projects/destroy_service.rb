@@ -42,13 +42,7 @@ module Projects
       attempt_destroy(project)
 
       execute_hooks(project)
-
-      Gitlab::AppLogger.info(
-        class: self.class.name,
-        message: "Project \"#{project.full_path}\" was deleted",
-        project_id: project.id,
-        full_path: project.full_path
-      )
+      log_info("Project \"#{project.full_path}\" was deleted")
 
       publish_project_deleted_event_for(project)
 
@@ -279,7 +273,7 @@ module Projects
       deleted_count = ::CommitStatus.for_project(project).delete_all
 
       Gitlab::AppLogger.info(
-        class: self.class.name,
+        class: 'Projects::DestroyService',
         project_id: project.id,
         message: 'leftover commit statuses',
         orphaned_commit_status_count: deleted_count
