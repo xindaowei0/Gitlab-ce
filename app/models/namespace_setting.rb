@@ -29,6 +29,7 @@ class NamespaceSetting < ApplicationRecord
 
   sanitizes! :default_branch_name
 
+  before_validation :set_default_values, if: :new_record?
   before_validation :normalize_default_branch_name
 
   chronic_duration_attr :runner_token_expiration_interval_human_readable, :runner_token_expiration_interval
@@ -115,6 +116,10 @@ class NamespaceSetting < ApplicationRecord
 
   def subgroup?
     !!namespace&.subgroup?
+  end
+
+  def set_default_values
+    self.allow_mfa_for_subgroups = true if allow_mfa_for_subgroups.nil?
   end
 end
 
