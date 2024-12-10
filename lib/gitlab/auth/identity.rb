@@ -64,7 +64,9 @@ module Gitlab
       end
 
       def composite?
-        @user.has_composite_identity? && composite_identity_enabled?
+        return false unless composite_identity_enabled?
+
+        @user.has_composite_identity?
       end
 
       def sidekiq_link!(job)

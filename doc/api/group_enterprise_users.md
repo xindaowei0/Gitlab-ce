@@ -10,13 +10,13 @@ DETAILS:
 **Tier:** Premium, Ultimate
 **Offering:** GitLab.com
 
-Use this API to interact with enterprise users accounts. For more information, see [enterprise users](../user/enterprise_user/index.md).
+Interact with [enterprise users](../user/enterprise_user/index.md) using the REST API.
 
-This API endpoint only works for top-level groups. Users do not have to be a member of the group.
+These API endpoints only work for top-level groups. Users do not have to be a member of the group.
 
 Prerequisites:
 
-- You must have the Owner role in the top-level group.
+- You must have the Owner role in the group.
 
 ## List enterprise users
 

@@ -3249,9 +3249,6 @@ msgstr ""
 msgid "Add approval rule"
 msgstr ""
 
-msgid "Add branch or merge request"
-msgstr ""
-
 msgid "Add branch target"
 msgstr ""
 
@@ -3292,6 +3289,9 @@ msgid "Add deploy freeze"
 msgstr ""
 
 msgid "Add deploy keys to grant read/write access to this repository. %{link_start}What are deploy keys?%{link_end}"
+msgstr ""
+
+msgid "Add development item"
 msgstr ""
 
 msgid "Add email participants that don't have a GitLab account."
@@ -5878,39 +5878,6 @@ msgid "Amazon EKS"
 msgstr ""
 
 msgid "Amazon EKS integration allows you to provision EKS clusters from GitLab."
-msgstr ""
-
-msgid "Amazon Q"
-msgstr ""
-
-msgid "AmazonQ|Amazon Q Configuration"
-msgstr ""
-
-msgid "AmazonQ|Beta"
-msgstr ""
-
-msgid "AmazonQ|Configure GitLab Duo with Amazon Q"
-msgstr ""
-
-msgid "AmazonQ|Configure GitLab Duo with Amazon Q (Beta)"
-msgstr ""
-
-msgid "AmazonQ|Get started"
-msgstr ""
-
-msgid "AmazonQ|GitLab Duo with Amazon Q"
-msgstr ""
-
-msgid "AmazonQ|Use Amazon Q to automate workflows, create a merge request from an issue, upgrade Java, and improve your code with AI-powered reviews."
-msgstr ""
-
-msgid "AmazonQ|Use GitLab Duo with Amazon Q to create and review merge requests and upgrade Java. %{link_start}Learn more%{link_end}."
-msgstr ""
-
-msgid "AmazonQ|Use GitLab Duo with Amazon Q to create and review merge requests and upgrade Java.%{br}GitLab Duo with Amazon Q is separate from GitLab Duo Pro and Enterprise. %{help_link_start}Learn more%{help_link_end}."
-msgstr ""
-
-msgid "AmazonQ|View configuration setup"
 msgstr ""
 
 msgid "AmbiguousRef|There is a branch and a tag with the same name of %{ref}."
@@ -9609,6 +9576,9 @@ msgstr ""
 msgid "Branch changed"
 msgstr ""
 
+msgid "Branch created."
+msgstr ""
+
 msgid "Branch defaults"
 msgstr ""
 
@@ -9619,6 +9589,12 @@ msgid "Branch is already taken"
 msgstr ""
 
 msgid "Branch name"
+msgstr ""
+
+msgid "Branch name is available"
+msgstr ""
+
+msgid "Branch name is required"
 msgstr ""
 
 msgid "Branch name pattern"
@@ -9825,7 +9801,7 @@ msgstr ""
 msgid "BranchRules|Manage in status checks"
 msgstr ""
 
-msgid "BranchRules|Merge requests"
+msgid "BranchRules|Merge request approvals"
 msgstr ""
 
 msgid "BranchRules|No data to display"
@@ -9841,9 +9817,6 @@ msgid "BranchRules|No one is allowed to merge changes."
 msgstr ""
 
 msgid "BranchRules|No one is allowed to push and merge changes."
-msgstr ""
-
-msgid "BranchRules|No squash settings defined"
 msgstr ""
 
 msgid "BranchRules|No status checks have been added."
@@ -9885,9 +9858,6 @@ msgstr ""
 msgid "BranchRules|Select Branch or create wildcard"
 msgstr ""
 
-msgid "BranchRules|Set the default behavior of this option in merge requests. Changes to this are also applied to existing merge requests. %{linkStart}What is squashing?%{linkEnd}"
-msgstr ""
-
 msgid "BranchRules|Something went wrong while creating branch rule."
 msgstr ""
 
@@ -9895,9 +9865,6 @@ msgid "BranchRules|Something went wrong while deleting branch rule."
 msgstr ""
 
 msgid "BranchRules|Something went wrong while updating branch rule."
-msgstr ""
-
-msgid "BranchRules|Squash commits when merging"
 msgstr ""
 
 msgid "BranchRules|Squash commits: %{setting}"
@@ -11078,9 +11045,6 @@ msgstr ""
 msgid "Cannot skip two factor authentication setup"
 msgstr ""
 
-msgid "Cannot update more than %{limit} organization data at once"
-msgstr ""
-
 msgid "Cannot validate connection to host because the URL is empty."
 msgstr ""
 
@@ -11405,10 +11369,22 @@ msgstr ""
 msgid "Checking branch availability…"
 msgstr ""
 
+msgid "Checking branch validity"
+msgstr ""
+
+msgid "Checking branch validity..."
+msgstr ""
+
 msgid "Checking group path availability..."
 msgstr ""
 
 msgid "Checking if merge request can be merged..."
+msgstr ""
+
+msgid "Checking source validity"
+msgstr ""
+
+msgid "Checking source validity..."
 msgstr ""
 
 msgid "Checking username availability..."
@@ -14759,9 +14735,6 @@ msgstr ""
 msgid "Configure the %{link} integration."
 msgstr ""
 
-msgid "Configure the Git repository"
-msgstr ""
-
 msgid "Configure the default first day of the week, time tracking units, and default language."
 msgstr ""
 
@@ -15758,7 +15731,16 @@ msgstr ""
 msgid "Copied"
 msgstr ""
 
+msgid "Copied branch name."
+msgstr ""
+
+msgid "Copied branch."
+msgstr ""
+
 msgid "Copied labels and milestone from %{source_issuable_reference}."
+msgstr ""
+
+msgid "Copied reference."
 msgstr ""
 
 msgid "Copy"
@@ -17455,12 +17437,6 @@ msgstr ""
 msgid "DastProfiles|/graphql"
 msgstr ""
 
-msgid "DastProfiles|A comma-separated list of actions to be run after login but before login verification. Currently supports `click` actions."
-msgstr ""
-
-msgid "DastProfiles|A comma-separated list of selectors representing elements to click on prior to entering the DAST_AUTH_USERNAME and DAST_AUTH_PASSWORD into the login form."
-msgstr ""
-
 msgid "DastProfiles|A passive scan monitors all HTTP messages (requests and responses) sent to the target. An active scan attacks the target to find potential vulnerabilities."
 msgstr ""
 
@@ -17477,9 +17453,6 @@ msgid "DastProfiles|API endpoint URL"
 msgstr ""
 
 msgid "DastProfiles|Active"
-msgstr ""
-
-msgid "DastProfiles|Add DAST variable"
 msgstr ""
 
 msgid "DastProfiles|Add variable"
@@ -17552,9 +17525,6 @@ msgid "DastProfiles|Debug messages"
 msgstr ""
 
 msgid "DastProfiles|Delete profile"
-msgstr ""
-
-msgid "DastProfiles|Disables clearing of username and password fields before attempting manual login. Set to false by default."
 msgstr ""
 
 msgid "DastProfiles|Edit profile"
@@ -17638,9 +17608,6 @@ msgstr ""
 msgid "DastProfiles|No site profiles created yet"
 msgstr ""
 
-msgid "DastProfiles|No variables found"
-msgstr ""
-
 msgid "DastProfiles|Not Validated"
 msgstr ""
 
@@ -17695,16 +17662,10 @@ msgstr ""
 msgid "DastProfiles|Scanner profiles"
 msgstr ""
 
-msgid "DastProfiles|Search..."
-msgstr ""
-
 msgid "DastProfiles|Select a scanner profile to run a DAST scan"
 msgstr ""
 
 msgid "DastProfiles|Select a site profile to run a DAST scan"
-msgstr ""
-
-msgid "DastProfiles|Select a variable"
 msgstr ""
 
 msgid "DastProfiles|Select scanner profile"
@@ -17740,16 +17701,10 @@ msgstr ""
 msgid "DastProfiles|Target timeout"
 msgstr ""
 
-msgid "DastProfiles|The maximum amount of time to wait for the active scan phase of the scan to complete. Defaults to 3h."
-msgstr ""
-
 msgid "DastProfiles|The maximum number of minutes allowed for the crawler to traverse the site."
 msgstr ""
 
 msgid "DastProfiles|The maximum number of seconds allowed for the site under test to respond to a request."
-msgstr ""
-
-msgid "DastProfiles|The number of active checks to run in parallel. Defaults to 3."
 msgstr ""
 
 msgid "DastProfiles|This profile is currently being used in a policy."
@@ -17783,12 +17738,6 @@ msgid "DastProfiles|Validated"
 msgstr ""
 
 msgid "DastProfiles|Validation status"
-msgstr ""
-
-msgid "DastProfiles|Value"
-msgstr ""
-
-msgid "DastProfiles|Variable"
 msgstr ""
 
 msgid "DastProfiles|Website"
@@ -18590,9 +18539,6 @@ msgid "Dependencies|Toggle vulnerability list"
 msgstr ""
 
 msgid "Dependencies|Unknown path"
-msgstr ""
-
-msgid "Dependencies|Vulnerabilities"
 msgstr ""
 
 msgid "Dependencies|Vulnerable components"
@@ -21887,9 +21833,6 @@ msgstr ""
 msgid "Environment|Unknown"
 msgstr ""
 
-msgid "Environment|View details."
-msgstr ""
-
 msgid "Environment|You don't have permission to view all the namespaces in the cluster. If a namespace is not shown, you can still enter its name to select it."
 msgstr ""
 
@@ -22745,15 +22688,6 @@ msgstr ""
 msgid "Experiment features' settings not allowed."
 msgstr ""
 
-msgid "ExperimentTracking|Candidate"
-msgstr ""
-
-msgid "ExperimentTracking|Metric value"
-msgstr ""
-
-msgid "ExperimentTracking|Performance"
-msgstr ""
-
 msgid "Experiments"
 msgstr ""
 
@@ -23308,9 +23242,6 @@ msgid "Feature Flags"
 msgstr ""
 
 msgid "Feature disabled"
-msgstr ""
-
-msgid "Feature flag"
 msgstr ""
 
 msgid "Feature flag status"
@@ -25864,9 +25795,6 @@ msgstr ""
 msgid "Go to your To-Do List"
 msgstr ""
 
-msgid "Go to your folder"
-msgstr ""
-
 msgid "Go to your fork"
 msgstr ""
 
@@ -25880,9 +25808,6 @@ msgid "Go to your merge requests"
 msgstr ""
 
 msgid "Go to your projects"
-msgstr ""
-
-msgid "Go to your repository"
 msgstr ""
 
 msgid "Go to your review requests"
@@ -29272,9 +29197,6 @@ msgid "Instance overview"
 msgstr ""
 
 msgid "Instance runners help link"
-msgstr ""
-
-msgid "Insufficient permission to modify user organizations"
 msgstr ""
 
 msgid "Insufficient permissions"
@@ -38503,9 +38425,6 @@ msgid "Ordered list"
 msgstr ""
 
 msgid "Organization"
-msgstr ""
-
-msgid "Organization ID cannot be nil"
 msgstr ""
 
 msgid "Organizations"
@@ -48609,9 +48528,6 @@ msgstr ""
 msgid "ScanResultPolicy|Age is:"
 msgstr ""
 
-msgid "ScanResultPolicy|All licenses have been selected"
-msgstr ""
-
 msgid "ScanResultPolicy|Allow except on"
 msgstr ""
 
@@ -53380,7 +53296,13 @@ msgstr ""
 msgid "Source code (%{fileExtension})"
 msgstr ""
 
+msgid "Source is available"
+msgstr ""
+
 msgid "Source is not available"
+msgstr ""
+
+msgid "Source name is required"
 msgstr ""
 
 msgid "Source project"
@@ -55373,9 +55295,6 @@ msgid "The Matrix access token (for example, `syt-zyx57W2v1u123ew11`)."
 msgstr ""
 
 msgid "The Mattermost token."
-msgstr ""
-
-msgid "The Microsoft Teams webhook (for example, `https://outlook.office.com/webhook/...`)."
 msgstr ""
 
 msgid "The Planner role is suitable for team members who need to manage projects and track work items but do not need to contribute code."
@@ -61160,6 +61079,9 @@ msgstr ""
 msgid "View blame prior to this change"
 msgstr ""
 
+msgid "View branch"
+msgstr ""
+
 msgid "View card matches"
 msgstr ""
 
@@ -63045,6 +62967,9 @@ msgstr ""
 msgid "WorkItem|Existing task"
 msgstr ""
 
+msgid "WorkItem|Failed to create a branch for this %{workItemType}. Please try again."
+msgstr ""
+
 msgid "WorkItem|Field"
 msgstr ""
 
@@ -63109,6 +63034,9 @@ msgid "WorkItem|Magenta"
 msgstr ""
 
 msgid "WorkItem|Mark as done"
+msgstr ""
+
+msgid "WorkItem|Merged"
 msgstr ""
 
 msgid "WorkItem|Milestone"
