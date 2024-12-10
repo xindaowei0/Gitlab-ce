@@ -34,8 +34,11 @@ export default {
     iconAriaLabel() {
       return `${capitalizeFirstCharacter(this.iconName)} ${this.name}`;
     },
+    bgClassNameText() {
+      return this.$options.EXTENSION_ICON_CLASS[this.iconName].backgroundClass;
+    },
     iconClassNameText() {
-      return this.$options.EXTENSION_ICON_CLASS[this.iconName];
+      return this.$options.EXTENSION_ICON_CLASS[this.iconName].iconClass;
     },
   },
   EXTENSION_ICON_NAMES,
@@ -46,8 +49,7 @@ export default {
 <template>
   <div
     :class="{
-      [iconClassNameText]: !isLoading,
-      [`mr-widget-status-icon-level-${level}`]: !isLoading,
+      [bgClassNameText]: !isLoading && level === 1,
       'gl-flex gl-h-6 gl-w-6 gl-items-center gl-justify-center': level === 1,
     }"
     class="gl-relative gl-mr-3 gl-rounded-full"
@@ -60,6 +62,7 @@ export default {
       :aria-label="iconAriaLabel"
       :data-testid="`status-${iconName}-icon`"
       class="gl-relative gl-z-1"
+      :class="iconClassNameText"
     />
   </div>
 </template>
