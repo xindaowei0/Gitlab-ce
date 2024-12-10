@@ -81,6 +81,7 @@ class SnippetsFinder < UnionFinder
       snippets = by_ids(snippets)
       snippets = snippets.with_optional_visibility(visibility_from_scope)
       snippets = hide_created_by_banned_user(snippets)
+      snippets = filter_authorized_snippets(snippets)
     end
 
     by_created_at(snippets)
@@ -215,6 +216,10 @@ class SnippetsFinder < UnionFinder
     return snippets unless Feature.enabled?(:hide_snippets_of_banned_users)
 
     snippets.without_created_by_banned_user
+  end
+
+  def filter_authorized_snippets(snippets)
+    Snippet.filtered_by(snippets.select { |snippet| can?(current_user, :read_snippet, snippet) }.map(&:id))
   end
 
   def author

@@ -411,6 +411,44 @@ RSpec.describe SnippetsFinder do
         expect(snippets.ids).to eq(Snippet.order_updated_desc.ids)
       end
     end
+
+    context 'filter by restricted IPs' do
+      let_it_be(:private_group) { create(:group, :private) }
+      let_it_be(:owner) { create(:user, owner_of: private_group) }
+      let_it_be(:guest) { create(:user, guest_of: private_group) }
+      let_it_be(:private_project) { create(:project, :private, group: private_group) }
+      let_it_be(:private_group_project_snippet) { create(:project_snippet, :private, project: private_project, author: owner) }
+      let(:restricted_group_ip) { '10.0.0.0/8' }
+      let(:user_ip) { '10.0.0.0/8' }
+
+      before_all do
+        private_project.add_maintainer(owner)
+        private_project.add_guest(guest)
+      end
+
+      before do
+        stub_licensed_features(group_ip_restriction: true)
+        create(:ip_restriction, group: private_group, range: restricted_group_ip)
+        allow(Gitlab::IpAddressState).to receive(:current).and_return(user_ip)
+        stub_application_setting(globally_allowed_ips: "")
+      end
+
+      it 'returns all snippets' do
+        snippets = described_class.new(guest, author: owner).execute
+
+        expect(snippets).to contain_exactly(private_group_project_snippet)
+      end
+
+      context 'when the user has no access to the group because of the restricted IP rules' do
+        let(:user_ip) { '127.0.0.1' }
+
+        it 'does not return the snippet' do
+          snippets = described_class.new(guest, author: owner).execute
+
+          expect(snippets).to be_empty
+        end
+      end
+    end
   end
 
   it_behaves_like 'snippet visibility'

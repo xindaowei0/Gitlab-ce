@@ -210,6 +210,10 @@ class Snippet < ApplicationRecord
     def max_file_limit
       MAX_FILE_COUNT
     end
+
+    def filtered_by(ids)
+      where(id: ids)
+    end
   end
 
   def initialize(attributes = {})
