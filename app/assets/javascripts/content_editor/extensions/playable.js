@@ -16,26 +16,27 @@ export default Node.create({
       },
       src: {
         default: null,
-        parseHTML: (element) => queryPlayableElement(element, this.options.mediaType).src,
+        parseHTML: (element) => {
+          const playable = queryPlayableElement(element, this.options.mediaType);
+
+          return playable.src;
+        },
       },
       canonicalSrc: {
         default: null,
-        parseHTML: (element) =>
-          queryPlayableElement(element, this.options.mediaType).dataset.canonicalSrc,
+        parseHTML: (element) => {
+          const playable = queryPlayableElement(element, this.options.mediaType);
+
+          return playable.dataset.canonicalSrc;
+        },
       },
       alt: {
         default: null,
-        parseHTML: (element) => queryPlayableElement(element, this.options.mediaType).dataset.title,
-      },
-      width: {
-        default: null,
-        parseHTML: (element) =>
-          queryPlayableElement(element, this.options.mediaType).getAttribute('width'),
-      },
-      height: {
-        default: null,
-        parseHTML: (element) =>
-          queryPlayableElement(element, this.options.mediaType).getAttribute('height'),
+        parseHTML: (element) => {
+          const playable = queryPlayableElement(element, this.options.mediaType);
+
+          return playable.dataset.title;
+        },
       },
     };
   },

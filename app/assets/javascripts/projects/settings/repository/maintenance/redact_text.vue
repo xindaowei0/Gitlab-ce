@@ -157,7 +157,7 @@ export default {
       </template>
 
       <div>
-        <p class="gl-text-subtle">
+        <p class="gl-text-secondary">
           <gl-sprintf :message="$options.i18n.description">
             <template #removed>
               <code>***{{ $options.i18n.removed }}***</code>

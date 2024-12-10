@@ -527,7 +527,7 @@ export default {
             />
           </template>
         </div>
-        <div v-if="descriptions[variable.key]" class="gl-mb-3 gl-text-subtle">
+        <div v-if="descriptions[variable.key]" class="gl-mb-3 gl-text-gray-500">
           {{ descriptions[variable.key] }}
         </div>
       </div>
@@ -546,7 +546,7 @@ export default {
         }}</gl-link>
       </template>
     </gl-form-group>
-    <div class="gl-mb-4 gl-text-subtle">
+    <div class="gl-mb-4 gl-text-gray-500">
       <gl-sprintf :message="$options.i18n.overrideNoteText">
         <template #bold="{ content }">
           <strong>
@@ -563,7 +563,7 @@ export default {
         class="js-no-auto-disable gl-mr-3"
         data-testid="run-pipeline-button"
         :disabled="submitted"
-        >{{ s__('Pipeline|New pipeline') }}</gl-button
+        >{{ s__('Pipeline|Run pipeline') }}</gl-button
       >
       <gl-button :href="pipelinesPath">{{ __('Cancel') }}</gl-button>
     </div>
