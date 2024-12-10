@@ -1,0 +1,15 @@
+---
+table_name: legacy_diff_note_uploads
+classes:
+- LegacyDiffNote
+- Upload
+feature_categories:
+- code_review_workflow
+- source_code_management
+description: Stores uploads for LegacyDiffNote model
+introduced_by_url:
+milestone: '17.7'
+table_size: small
+gitlab_schema: gitlab_main_cell
+sharding_key:
+  namespace_id: namespaces

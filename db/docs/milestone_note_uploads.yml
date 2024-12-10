@@ -1,0 +1,14 @@
+---
+table_name: milestone_note_uploads
+classes:
+- MilestoneNote
+- Upload
+feature_categories:
+- team_planning
+description: Stores uploads for MilestoneNote model
+introduced_by_url:
+milestone: '17.7'
+table_size: small
+gitlab_schema: gitlab_main_cell
+sharding_key:
+  namespace_id: namespaces

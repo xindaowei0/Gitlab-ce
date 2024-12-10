@@ -1,0 +1,16 @@
+---
+table_name: discussion_note_uploads
+classes:
+- DiscussionNote
+- Upload
+feature_categories:
+- code_review_workflow
+- source_code_management
+- team_planning
+description:
+introduced_by_url:
+milestone: '17.7'
+table_size: small
+gitlab_schema: gitlab_main_cell
+sharding_key:
+  namespace_id: namespaces
