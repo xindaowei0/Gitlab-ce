@@ -7,6 +7,7 @@ module Gitlab
         include ::Gitlab::Database::SchemaHelpers
         include ::Gitlab::Database::MigrationHelpers
         include ::Gitlab::Database::MigrationHelpers::LooseForeignKeyHelpers
+        include DateRangePartition
 
         ALLOWED_TABLES = %w[group_audit_events project_audit_events instance_audit_events user_audit_events
           audit_events web_hook_logs merge_request_diff_files merge_request_diff_commits
@@ -533,24 +534,6 @@ module Gitlab
 
         def column_of_type?(table_name, column, type)
           find_column_definition(table_name, column).type == type
-        end
-
-        def create_daterange_partitions(table_name, column_name, min_date, max_date)
-          min_date = min_date.beginning_of_month.to_date
-          max_date = max_date.next_month.beginning_of_month.to_date
-
-          upper_bound = to_sql_date_literal(min_date)
-          create_range_partition_safely("#{table_name}_000000", table_name, 'MINVALUE', upper_bound)
-
-          while min_date < max_date
-            partition_name = "#{table_name}_#{min_date.strftime('%Y%m')}"
-            next_date = min_date.next_month
-            lower_bound = to_sql_date_literal(min_date)
-            upper_bound = to_sql_date_literal(next_date)
-
-            create_range_partition_safely(partition_name, table_name, lower_bound, upper_bound)
-            min_date = next_date
-          end
         end
 
         def create_list_partitions(table_name, partition_mappings, partition_name_format = nil)
