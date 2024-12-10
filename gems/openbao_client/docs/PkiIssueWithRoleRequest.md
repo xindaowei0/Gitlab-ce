@@ -13,6 +13,7 @@
 | **key_bits** | **Integer** | The number of bits to use. Allowed values are 0 (universal default); with rsa key_type: 2048 (default), 3072, or 4096; with ec key_type: 224, 256 (default), 384, or 521; ignored with ed25519. | [optional][default to 0] |
 | **key_type** | **String** | The type of key to use; defaults to the empty string to use whatever is specified by the role. \&quot;rsa\&quot;,\&quot;ec\&quot;, and \&quot;ed25519\&quot; are the only valid values outside of the empty string. | [optional][default to &#39;&#39;] |
 | **not_after** | **String** | Set the not after field of the certificate with specified date value. The value format should be given in UTC format YYYY-MM-ddTHH:MM:SSZ | [optional] |
+| **not_before** | **String** | Set the not before field of the certificate with specified date value. The value format should be given in UTC format YYYY-MM-ddTHH:MM:SSZ | [optional] |
 | **other_sans** | **Array&lt;String&gt;** | Requested other SANs, in an array with the format &lt;oid&gt;;UTF8:&lt;utf8 string value&gt; for each entry. | [optional] |
 | **private_key_format** | **String** | Format for the returned private key. Generally the default will be controlled by the \&quot;format\&quot; parameter as either base64-encoded DER or PEM-encoded DER. However, this can be set to \&quot;pkcs8\&quot; to have the returned private key contain base64-encoded pkcs8 or PEM-encoded pkcs8 instead. Defaults to \&quot;der\&quot;. | [optional][default to &#39;der&#39;] |
 | **remove_roots_from_chain** | **Boolean** | Whether or not to remove self-signed CA certificates in the output of the ca_chain field. | [optional][default to false] |
@@ -36,6 +37,7 @@ instance = OpenbaoClient::PkiIssueWithRoleRequest.new(
   key_bits: null,
   key_type: null,
   not_after: null,
+  not_before: null,
   other_sans: null,
   private_key_format: null,
   remove_roots_from_chain: null,

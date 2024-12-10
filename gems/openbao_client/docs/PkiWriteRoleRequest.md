@@ -37,6 +37,7 @@
 | **max_ttl** | **Integer** | The maximum allowed lease duration. If not set, defaults to the system maximum lease TTL. | [optional] |
 | **no_store** | **Boolean** | If set, certificates issued/signed against this role will not be stored in the storage backend. This can improve performance when issuing large numbers of certificates. However, certificates issued in this way cannot be enumerated or revoked, so this option is recommended only for certificates that are non-sensitive, or extremely short-lived. This option implies a value of \&quot;false\&quot; for \&quot;generate_lease\&quot;. | [optional] |
 | **not_after** | **String** | Set the not after field of the certificate with specified date value. The value format should be given in UTC format YYYY-MM-ddTHH:MM:SSZ. | [optional] |
+| **not_before** | **String** | Set the not before field of the certificate with specified date value. The value format should be given in UTC format YYYY-MM-ddTHH:MM:SSZ. | [optional] |
 | **not_before_duration** | **Integer** | The duration before now which the certificate needs to be backdated by. | [optional][default to 30] |
 | **organization** | **Array&lt;String&gt;** | If set, O (Organization) will be set to this value in certificates issued by this role. | [optional] |
 | **ou** | **Array&lt;String&gt;** | If set, OU (OrganizationalUnit) will be set to this value in certificates issued by this role. | [optional] |
@@ -91,6 +92,7 @@ instance = OpenbaoClient::PkiWriteRoleRequest.new(
   max_ttl: null,
   no_store: null,
   not_after: null,
+  not_before: null,
   not_before_duration: null,
   organization: null,
   ou: null,

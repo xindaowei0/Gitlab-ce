@@ -6,6 +6,7 @@
 | ---- | ---- | ----------- | ----- |
 | **algorithm_signer** | **String** | [Not applicable for OTP type] [Optional for CA type] When supplied, this value specifies a signing algorithm for the key. Possible values: ssh-rsa, rsa-sha2-256, rsa-sha2-512, default, or the empty string. | [optional] |
 | **allow_bare_domains** | **Boolean** | [Not applicable for OTP type] [Optional for CA type] If set, host certificates that are requested are allowed to use the base domains listed in \&quot;allowed_domains\&quot;, e.g. \&quot;example.com\&quot;. This is a separate option as in some cases this can be considered a security threat. | [optional] |
+| **allow_empty_principals** | **Boolean** | [Optional for CA type] If true, host and user certificates can be issued without any valid principals. For host certificates, this means that any domain a host claims to be will be trusted by the connecting client. For user certificates, when a CA certificate is placed in a user&#39;s AuthorizedKeys file, any principal on that certificate will be allowed to connect. When allowed_users or allowed_domains is set to * (corresponding to the role/certificate type), allow_empty_principals&#x3D;false still permits issuance. It is recommend to leave this disabled. | [optional] |
 | **allow_host_certificates** | **Boolean** | [Not applicable for OTP type] [Optional for CA type] If set, certificates are allowed to be signed for use as a &#39;host&#39;. | [optional][default to false] |
 | **allow_subdomains** | **Boolean** | [Not applicable for OTP type] [Optional for CA type] If set, host certificates that are requested are allowed to use subdomains of those listed in \&quot;allowed_domains\&quot;. | [optional] |
 | **allow_user_certificates** | **Boolean** | [Not applicable for OTP type] [Optional for CA type] If set, certificates are allowed to be signed for use as a &#39;user&#39;. | [optional][default to false] |
@@ -39,6 +40,7 @@ require 'openbao_client'
 instance = OpenbaoClient::SshWriteRoleRequest.new(
   algorithm_signer: null,
   allow_bare_domains: null,
+  allow_empty_principals: null,
   allow_host_certificates: null,
   allow_subdomains: null,
   allow_user_certificates: null,

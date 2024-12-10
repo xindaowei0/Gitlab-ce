@@ -24,6 +24,7 @@ All URIs are relative to *http://localhost*
 | [**database_rotate_static_role_credentials**](SecretsApi.md#database_rotate_static_role_credentials) | **POST** /{database_mount_path}/rotate-role/{name} |  |
 | [**database_write_role**](SecretsApi.md#database_write_role) | **POST** /{database_mount_path}/roles/{name} | Manage the roles that can be created with this backend. |
 | [**database_write_static_role**](SecretsApi.md#database_write_static_role) | **POST** /{database_mount_path}/static-roles/{name} | Manage the static roles that can be created with this backend. |
+| [**get_csr**](SecretsApi.md#get_csr) | **POST** /{transit_mount_path}/keys/{name}/csr |  |
 | [**kubernetes_check_configuration**](SecretsApi.md#kubernetes_check_configuration) | **GET** /{kubernetes_mount_path}/check |  |
 | [**kubernetes_configure**](SecretsApi.md#kubernetes_configure) | **POST** /{kubernetes_mount_path}/config |  |
 | [**kubernetes_delete_configuration**](SecretsApi.md#kubernetes_delete_configuration) | **DELETE** /{kubernetes_mount_path}/config |  |
@@ -223,6 +224,7 @@ All URIs are relative to *http://localhost*
 | [**rabbit_mq_read_role**](SecretsApi.md#rabbit_mq_read_role) | **GET** /{rabbitmq_mount_path}/roles/{name} | Manage the roles that can be created with this backend. |
 | [**rabbit_mq_request_credentials**](SecretsApi.md#rabbit_mq_request_credentials) | **GET** /{rabbitmq_mount_path}/creds/{name} | Request RabbitMQ credentials for a certain role. |
 | [**rabbit_mq_write_role**](SecretsApi.md#rabbit_mq_write_role) | **POST** /{rabbitmq_mount_path}/roles/{name} | Manage the roles that can be created with this backend. |
+| [**set_chain**](SecretsApi.md#set_chain) | **POST** /{transit_mount_path}/keys/{name}/set-certificate |  |
 | [**ssh_configure_ca**](SecretsApi.md#ssh_configure_ca) | **POST** /{ssh_mount_path}/config/ca |  |
 | [**ssh_configure_zero_address**](SecretsApi.md#ssh_configure_zero_address) | **POST** /{ssh_mount_path}/config/zeroaddress |  |
 | [**ssh_delete_ca_configuration**](SecretsApi.md#ssh_delete_ca_configuration) | **DELETE** /{ssh_mount_path}/config/ca |  |
@@ -1536,6 +1538,71 @@ end
 | **name** | **String** | Name of the role. |  |
 | **database_mount_path** | **String** | Path that the backend was mounted at | [default to &#39;database&#39;] |
 | **database_write_static_role_request** | [**DatabaseWriteStaticRoleRequest**](DatabaseWriteStaticRoleRequest.md) |  |  |
+
+### Return type
+
+nil (empty response body)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: Not defined
+
+
+## get_csr
+
+> get_csr(name, transit_mount_path, get_csr_request)
+
+
+
+### Examples
+
+```ruby
+require 'time'
+require 'openbao_client'
+
+api_instance = OpenbaoClient::SecretsApi.new
+name = 'name_example' # String | Name of the key to sign the CSR with.
+transit_mount_path = 'transit_mount_path_example' # String | Path that the backend was mounted at
+get_csr_request = OpenbaoClient::GetCsrRequest.new # GetCsrRequest | 
+
+begin
+  
+  api_instance.get_csr(name, transit_mount_path, get_csr_request)
+rescue OpenbaoClient::ApiError => e
+  puts "Error when calling SecretsApi->get_csr: #{e}"
+end
+```
+
+#### Using the get_csr_with_http_info variant
+
+This returns an Array which contains the response data (`nil` in this case), status code and headers.
+
+> <Array(nil, Integer, Hash)> get_csr_with_http_info(name, transit_mount_path, get_csr_request)
+
+```ruby
+begin
+  
+  data, status_code, headers = api_instance.get_csr_with_http_info(name, transit_mount_path, get_csr_request)
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => nil
+rescue OpenbaoClient::ApiError => e
+  puts "Error when calling SecretsApi->get_csr_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **name** | **String** | Name of the key to sign the CSR with. |  |
+| **transit_mount_path** | **String** | Path that the backend was mounted at | [default to &#39;transit&#39;] |
+| **get_csr_request** | [**GetCsrRequest**](GetCsrRequest.md) |  |  |
 
 ### Return type
 
@@ -14313,6 +14380,71 @@ end
 | **name** | **String** | Name of the role. |  |
 | **rabbitmq_mount_path** | **String** | Path that the backend was mounted at | [default to &#39;rabbitmq&#39;] |
 | **rabbit_mq_write_role_request** | [**RabbitMqWriteRoleRequest**](RabbitMqWriteRoleRequest.md) |  |  |
+
+### Return type
+
+nil (empty response body)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: Not defined
+
+
+## set_chain
+
+> set_chain(name, transit_mount_path, set_chain_request)
+
+
+
+### Examples
+
+```ruby
+require 'time'
+require 'openbao_client'
+
+api_instance = OpenbaoClient::SecretsApi.new
+name = 'name_example' # String | Name of the key to import the certificate chain against.
+transit_mount_path = 'transit_mount_path_example' # String | Path that the backend was mounted at
+set_chain_request = OpenbaoClient::SetChainRequest.new({certificate_chain: 'certificate_chain_example'}) # SetChainRequest | 
+
+begin
+  
+  api_instance.set_chain(name, transit_mount_path, set_chain_request)
+rescue OpenbaoClient::ApiError => e
+  puts "Error when calling SecretsApi->set_chain: #{e}"
+end
+```
+
+#### Using the set_chain_with_http_info variant
+
+This returns an Array which contains the response data (`nil` in this case), status code and headers.
+
+> <Array(nil, Integer, Hash)> set_chain_with_http_info(name, transit_mount_path, set_chain_request)
+
+```ruby
+begin
+  
+  data, status_code, headers = api_instance.set_chain_with_http_info(name, transit_mount_path, set_chain_request)
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => nil
+rescue OpenbaoClient::ApiError => e
+  puts "Error when calling SecretsApi->set_chain_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **name** | **String** | Name of the key to import the certificate chain against. |  |
+| **transit_mount_path** | **String** | Path that the backend was mounted at | [default to &#39;transit&#39;] |
+| **set_chain_request** | [**SetChainRequest**](SetChainRequest.md) |  |  |
 
 ### Return type
 

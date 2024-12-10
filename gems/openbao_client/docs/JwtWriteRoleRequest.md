@@ -10,6 +10,7 @@
 | **bound_claims** | **Object** | Map of claims/values which must match for login | [optional] |
 | **bound_claims_type** | **String** | How to interpret values in the map of claims/values (which must match for login): allowed values are &#39;string&#39; or &#39;glob&#39; | [optional][default to &#39;string&#39;] |
 | **bound_subject** | **String** | The &#39;sub&#39; claim that is valid for login. Optional. | [optional] |
+| **callback_mode** | **String** | OIDC callback mode from Authorization Server: allowed values are &#39;device&#39; for device flow, &#39;direct&#39; to server, or &#39;client&#39;, default &#39;client&#39; | [optional][default to &#39;client&#39;] |
 | **claim_mappings** | **Object** | Mappings of claims (key) that will be copied to a metadata field (value) | [optional] |
 | **clock_skew_leeway** | **Integer** | Duration in seconds of leeway when validating all claims to account for clock skew. Defaults to 60 (1 minute) if set to 0 and can be disabled if set to -1. | [optional] |
 | **expiration_leeway** | **Integer** | Duration in seconds of leeway when validating expiration of a token to account for clock skew. Defaults to 150 (2.5 minutes) if set to 0 and can be disabled if set to -1. | [optional][default to 150] |
@@ -18,9 +19,11 @@
 | **max_ttl** | **Integer** | Use \&quot;token_max_ttl\&quot; instead. If this and \&quot;token_max_ttl\&quot; are both specified, only \&quot;token_max_ttl\&quot; will be used. | [optional] |
 | **not_before_leeway** | **Integer** | Duration in seconds of leeway when validating not before values of a token to account for clock skew. Defaults to 150 (2.5 minutes) if set to 0 and can be disabled if set to -1. | [optional][default to 150] |
 | **num_uses** | **Integer** | Use \&quot;token_num_uses\&quot; instead. If this and \&quot;token_num_uses\&quot; are both specified, only \&quot;token_num_uses\&quot; will be used. | [optional] |
+| **oauth2_metadata** | **Array&lt;String&gt;** | Comma-separated list of one or more of access_token, id_token, refresh_token to return in metadata | [optional] |
 | **oidc_scopes** | **Array&lt;String&gt;** | Comma-separated list of OIDC scopes | [optional] |
 | **period** | **Integer** | Use \&quot;token_period\&quot; instead. If this and \&quot;token_period\&quot; are both specified, only \&quot;token_period\&quot; will be used. | [optional] |
 | **policies** | **Array&lt;String&gt;** | Use \&quot;token_policies\&quot; instead. If this and \&quot;token_policies\&quot; are both specified, only \&quot;token_policies\&quot; will be used. | [optional] |
+| **poll_interval** | **Integer** | poll interval in seconds for device and direct flows, default value from Authorization Server for device flow, or &#39;5&#39; | [optional] |
 | **role_type** | **String** | Type of the role, either &#39;jwt&#39; or &#39;oidc&#39;. | [optional] |
 | **token_bound_cidrs** | **Array&lt;String&gt;** | Comma separated string or JSON list of CIDR blocks. If set, specifies the blocks of IP addresses which are allowed to use the generated token. | [optional] |
 | **token_explicit_max_ttl** | **Integer** | If set, tokens created via this role carry an explicit maximum TTL. During renewal, the current maximum TTL values of the role and the mount are not checked for changes, and any updates to these values will have no effect on the token being renewed. | [optional] |
@@ -29,6 +32,7 @@
 | **token_num_uses** | **Integer** | The maximum number of times a token may be used, a value of zero means unlimited | [optional] |
 | **token_period** | **Integer** | If set, tokens created via this role will have no max lifetime; instead, their renewal period will be fixed to this value. This takes an integer number of seconds, or a string duration (e.g. \&quot;24h\&quot;). | [optional] |
 | **token_policies** | **Array&lt;String&gt;** | Comma-separated list of policies | [optional] |
+| **token_policies_template_claims** | **Boolean** | When enabled, allows token_policies to be templated based upon claims in the JWT or OIDC ID token. Empty policies are ignored. | [optional] |
 | **token_strictly_bind_ip** | **Boolean** | If true, CIDRs for the token will be strictly bound to the source IP address of the login request | [optional] |
 | **token_ttl** | **Integer** | The initial ttl of the token to generate | [optional] |
 | **token_type** | **String** | The type of token to generate, service or batch | [optional][default to &#39;default-service&#39;] |
@@ -49,6 +53,7 @@ instance = OpenbaoClient::JwtWriteRoleRequest.new(
   bound_claims: null,
   bound_claims_type: null,
   bound_subject: null,
+  callback_mode: null,
   claim_mappings: null,
   clock_skew_leeway: null,
   expiration_leeway: null,
@@ -57,9 +62,11 @@ instance = OpenbaoClient::JwtWriteRoleRequest.new(
   max_ttl: null,
   not_before_leeway: null,
   num_uses: null,
+  oauth2_metadata: null,
   oidc_scopes: null,
   period: null,
   policies: null,
+  poll_interval: null,
   role_type: null,
   token_bound_cidrs: null,
   token_explicit_max_ttl: null,
@@ -68,6 +75,7 @@ instance = OpenbaoClient::JwtWriteRoleRequest.new(
   token_num_uses: null,
   token_period: null,
   token_policies: null,
+  token_policies_template_claims: null,
   token_strictly_bind_ip: null,
   token_ttl: null,
   token_type: null,

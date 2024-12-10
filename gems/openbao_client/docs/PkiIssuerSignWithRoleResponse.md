@@ -8,6 +8,7 @@
 | **certificate** | **String** | Certificate | [optional] |
 | **expiration** | **Integer** | Time of expiration | [optional] |
 | **issuing_ca** | **String** | Issuing Certificate Authority | [optional] |
+| **not_before** | **Integer** | Starting time of validity | [optional] |
 | **private_key** | **String** | Private key | [optional] |
 | **private_key_type** | **String** | Private key type | [optional] |
 | **serial_number** | **String** | Serial Number | [optional] |
@@ -22,6 +23,7 @@ instance = OpenbaoClient::PkiIssuerSignWithRoleResponse.new(
   certificate: null,
   expiration: null,
   issuing_ca: null,
+  not_before: null,
   private_key: null,
   private_key_type: null,
   serial_number: null
