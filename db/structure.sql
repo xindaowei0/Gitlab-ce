@@ -9344,8 +9344,7 @@ CREATE TABLE ci_job_token_group_scope_links (
     added_by_id bigint,
     created_at timestamp with time zone NOT NULL,
     job_token_policies jsonb DEFAULT '[]'::jsonb,
-    default_permissions boolean DEFAULT true NOT NULL,
-    autopopulated boolean DEFAULT false NOT NULL
+    default_permissions boolean DEFAULT true NOT NULL
 );
 
 CREATE SEQUENCE ci_job_token_group_scope_links_id_seq
@@ -9365,8 +9364,7 @@ CREATE TABLE ci_job_token_project_scope_links (
     created_at timestamp with time zone NOT NULL,
     direction smallint DEFAULT 0 NOT NULL,
     job_token_policies jsonb DEFAULT '[]'::jsonb,
-    default_permissions boolean DEFAULT true NOT NULL,
-    autopopulated boolean DEFAULT false NOT NULL
+    default_permissions boolean DEFAULT true NOT NULL
 );
 
 CREATE SEQUENCE ci_job_token_project_scope_links_id_seq
@@ -28905,8 +28903,6 @@ CREATE UNIQUE INDEX idx_jira_connect_subscriptions_on_installation_id_namespace_
 
 CREATE INDEX idx_keys_expires_at_and_before_expiry_notification_undelivered ON keys USING btree (date(timezone('UTC'::text, expires_at)), before_expiry_notification_delivered_at) WHERE (before_expiry_notification_delivered_at IS NULL);
 
-CREATE INDEX idx_member_roles_on_base_access_level ON member_roles USING btree (base_access_level);
-
 CREATE INDEX idx_members_created_at_user_id_invite_token ON members USING btree (created_at) WHERE ((invite_token IS NOT NULL) AND (user_id IS NULL));
 
 CREATE UNIQUE INDEX idx_members_deletion_schedules_on_namespace_id_and_user_id ON members_deletion_schedules USING btree (namespace_id, user_id);
@@ -29841,8 +29837,6 @@ CREATE UNIQUE INDEX index_ci_namespace_monthly_usages_on_namespace_id_and_date O
 
 CREATE UNIQUE INDEX index_ci_partitions_on_current_status ON ci_partitions USING btree (status) WHERE (status = 2);
 
-CREATE INDEX index_ci_pending_builds_id_on_protected_partial ON ci_pending_builds USING btree (id) WHERE (protected = true);
-
 CREATE UNIQUE INDEX index_ci_pending_builds_on_build_id ON ci_pending_builds USING btree (build_id);
 
 CREATE INDEX index_ci_pending_builds_on_namespace_id ON ci_pending_builds USING btree (namespace_id);
@@ -29852,8 +29846,6 @@ CREATE UNIQUE INDEX index_ci_pending_builds_on_partition_id_build_id ON ci_pendi
 CREATE INDEX index_ci_pending_builds_on_plan_id ON ci_pending_builds USING btree (plan_id);
 
 CREATE INDEX index_ci_pending_builds_on_project_id ON ci_pending_builds USING btree (project_id);
-
-CREATE INDEX index_ci_pending_builds_on_tag_ids ON ci_pending_builds USING btree (tag_ids) WHERE (cardinality(tag_ids) > 0);
 
 CREATE INDEX index_ci_pipeline_artifacts_failed_verification ON ci_pipeline_artifacts USING btree (verification_retry_at NULLS FIRST) WHERE (verification_state = 3);
 
