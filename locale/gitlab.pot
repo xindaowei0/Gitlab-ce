@@ -22745,6 +22745,15 @@ msgstr ""
 msgid "Experiment features' settings not allowed."
 msgstr ""
 
+msgid "ExperimentTracking|Candidate"
+msgstr ""
+
+msgid "ExperimentTracking|Metric value"
+msgstr ""
+
+msgid "ExperimentTracking|Performance"
+msgstr ""
+
 msgid "Experiments"
 msgstr ""
 
@@ -41790,6 +41799,9 @@ msgid "Preferences|Enable %{link_start}Code Suggestions%{link_end} for the follo
 msgstr ""
 
 msgid "Preferences|Enable Gitpod integration"
+msgstr ""
+
+msgid "Preferences|Enable default text editor"
 msgstr ""
 
 msgid "Preferences|Enable exact code search"

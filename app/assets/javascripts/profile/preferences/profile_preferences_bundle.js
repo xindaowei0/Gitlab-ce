@@ -3,8 +3,37 @@ import { GlToast } from '@gitlab/ui';
 import { initListboxInputs } from '~/vue_shared/components/listbox_input/init_listbox_inputs';
 import ProfilePreferences from './components/profile_preferences.vue';
 
+function initTextEditorPreference() {
+  const checkboxSelector = 'input[type="checkbox"][name="user[default_text_editor_enabled]"]';
+  const radioSelector = 'input[type="radio"][name="user[text_editor]"]';
+  const hiddenFieldSelector = 'input[type="hidden"][name="user[text_editor]"]';
+
+  const checkbox = document.querySelector(checkboxSelector);
+  const radioButtons = [...document.querySelectorAll(radioSelector)];
+  const hiddenField = document.querySelector(hiddenFieldSelector);
+
+  const onChange = () => {
+    if (checkbox.checked) {
+      radioButtons.forEach((radio) => radio.removeAttribute('disabled'));
+      hiddenField.setAttribute('disabled', 'disabled');
+    } else {
+      radioButtons.forEach((radio) => radio.setAttribute('disabled', 'disabled'));
+      hiddenField.removeAttribute('disabled');
+    }
+
+    // if none of the radio buttons are checked, check the first one
+    if (!radioButtons.some((radio) => radio.checked)) {
+      radioButtons[0].checked = true;
+    }
+  };
+
+  checkbox.addEventListener('change', onChange);
+  onChange();
+}
+
 export default () => {
   initListboxInputs();
+  initTextEditorPreference();
 
   const el = document.querySelector('#js-profile-preferences-app');
   const formEl = document.querySelector('#profile-preferences-form');
