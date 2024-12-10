@@ -135,84 +135,50 @@ download-knapsack-report:
 # Test stage
 # ==========================================
 
-# ------------------------------------------
-# Blocking tests
-# ------------------------------------------
-gdk-qa-blocking:
+gdk-qa-instance:
   extends:
     - .gdk-qa-base
     - .with-parallel
     - .rules:gdk:qa-parallel
   variables:
-    QA_SCENARIO: Test::Instance::Blocking
-    QA_RUN_TYPE: gdk-qa-blocking
+    QA_SCENARIO: Test::Instance::All
+    QA_RUN_TYPE: gdk-qa-instance
 
-gdk-qa-blocking-ff-inverse:
-  extends: gdk-qa-blocking
+gdk-qa-instance-ff-inverse:
+  extends: gdk-qa-instance
   variables:
     QA_FEATURE_FLAGS: $FEATURE_FLAGS
   rules:
     - !reference [.rules:test:feature-flags-set, rules]
 
-gdk-qa-blocking-selective:
+gdk-qa-instance-selective:
   extends:
     - .gdk-qa-base
     - .rules:gdk:qa-selective
   variables:
-    QA_SCENARIO: Test::Instance::Blocking
-    QA_RUN_TYPE: gdk-qa-blocking
+    QA_SCENARIO: Test::Instance::All
+    QA_RUN_TYPE: gdk-qa-instance
 
-gdk-qa-blocking-gitaly-transactions:
-  extends: gdk-qa-blocking
+gdk-qa-instance-gitaly-transactions:
+  extends: gdk-qa-instance
   variables:
     QA_GITALY_TRANSACTIONS_ENABLED: "true"
   rules:
     - !reference [.rules:test:never-schedule-pipeline, rules]
     - !reference [.rules:test:gdk-gitaly-version-change, rules]
 
-# ------------------------------------------
-# Non Blocking tests
-# ------------------------------------------
-gdk-qa-blocking-with-load-balancer:
+gdk-qa-instance-with-load-balancer:
   extends:
     - .gdk-qa-base
     - .gdk-with-load-balancer-setup
-    - .with-gdk-log
     - .with-parallel
   variables:
-    QA_SCENARIO: Test::Instance::Blocking
-    QA_RUN_TYPE: gdk-qa-blocking
-  artifacts:
-    paths:
-      - log
-    reports:
-      dotenv: ""
+    QA_SCENARIO: Test::Instance::All
+    QA_RUN_TYPE: gdk-qa-instance
   rules:
     - !reference [".rules:test:never-schedule-pipeline", rules]
     - !reference [".rules:test:gdk-load-balancer-changes", rules]
 
-gdk-qa-non-blocking:
-  extends:
-    - .gdk-qa-base
-    - .with-gdk-log
-  variables:
-    QA_SCENARIO: Test::Instance::NonBlocking
-    QA_RUN_TYPE: gdk-qa-non-blocking
-  allow_failure: true
-  artifacts:
-    paths:
-      - '*.log'
-      - qa/tmp/test-metrics-*.json
-      - qa/tmp/*.txt
-      - qa/tmp/*.log
-      - qa/tmp/qa-test-*/*
-    reports:
-      dotenv: ""
-  rules:
-    # run tests on master pipelines to collect metrics and move tests to `blocking` job until `non-blocking` job
-    # is removed entirely
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-    - when: manual
 
 # ==========================================
 # Post test stage
