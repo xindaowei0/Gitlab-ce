@@ -1,0 +1,23 @@
+# frozen_string_literal: true
+
+source "https://rubygems.org"
+
+# Specify your gem's dependencies in active_context.gemspec
+gemspec
+
+gem "rake", "~> 13.0"
+
+group :development do
+  gem "gitlab-styles", require: false
+  gem "pry-byebug"
+  gem "ruby-lsp", require: false
+  gem "steep", require: false
+end
+
+group :development, :test do
+  gem "rspec", "~> 3.0"
+  gem "byebug"
+end
+
+gem 'rbs_rails', require: false
+gem 'rbs_protobuf', require: false
