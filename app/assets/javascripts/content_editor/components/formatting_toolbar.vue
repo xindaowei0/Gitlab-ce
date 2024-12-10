@@ -58,6 +58,7 @@ export default {
         bulletList: __('Add a bullet list'),
         numberedList: __('Add a numbered list'),
         taskList: __('Add a checklist'),
+        collapsibleSection: __('Add a collapsible section'),
       },
     };
   },
@@ -73,6 +74,10 @@ export default {
     insertSavedReply(savedReply) {
       this.tiptapEditor.chain().focus().pasteContent(savedReply).run();
     },
+  },
+  collapsibleSectionParams: {
+    listType: 'details',
+    listItemType: 'detailsContent',
   },
 };
 </script>
@@ -178,6 +183,16 @@ export default {
         class="gl-hidden sm:gl-inline"
         editor-command="toggleTaskList"
         :label="i18n.taskList"
+        @execute="trackToolbarControlExecution"
+      />
+      <toolbar-button
+        data-testid="collapsible-section"
+        content-type="collapsibleSection"
+        icon-name="details-block"
+        class="gl-hidden sm:gl-inline"
+        editor-command="detailsContent"
+        :editor-command-params="$options.collapsibleSectionParams"
+        :label="i18n.collapsibleSection"
         @execute="trackToolbarControlExecution"
       />
       <div class="gl-hidden sm:gl-flex">

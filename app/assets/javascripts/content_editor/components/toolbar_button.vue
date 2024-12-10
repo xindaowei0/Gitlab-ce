@@ -68,7 +68,14 @@ export default {
       const { contentType } = this;
 
       if (this.editorCommand) {
-        this.tiptapEditor.chain()[this.editorCommand](this.editorCommandParams).focus().run();
+        if (this.editorCommand === 'detailsContent') {
+          const { listType, listItemType } = this.editorCommandParams;
+          if (!this.tiptapEditor.isActive(listType)) {
+            this.tiptapEditor.chain().focus().toggleList(listType, listItemType).run();
+          }
+        } else {
+          this.tiptapEditor.chain()[this.editorCommand](this.editorCommandParams).focus().run();
+        }
       }
 
       this.$emit('execute', { contentType });

@@ -559,6 +559,7 @@ export default {
             icon="quick-actions"
             tracking-property="quickAction"
           />
+          <header-divider v-if="!previewMarkdown && newCommentTemplatePaths.length" />
           <comment-templates-modal
             v-if="!previewMarkdown && newCommentTemplatePaths.length"
             :new-comment-template-paths="newCommentTemplatePaths"
