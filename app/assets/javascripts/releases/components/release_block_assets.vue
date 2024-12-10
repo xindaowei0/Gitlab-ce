@@ -21,15 +21,10 @@ export default {
       type: Object,
       required: true,
     },
-    expanded: {
-      type: Boolean,
-      required: false,
-      default: true,
-    },
   },
   data() {
     return {
-      isAssetsExpanded: this.expanded,
+      isAssetsExpanded: true,
     };
   },
   computed: {

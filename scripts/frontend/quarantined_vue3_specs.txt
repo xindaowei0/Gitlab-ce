@@ -102,6 +102,9 @@ ee/spec/frontend/status_checks/mount_spec.js
 ee/spec/frontend/tracing/details/tracing_details_spec.js
 ee/spec/frontend/tracing/details/tracing_span_chart_spec.js
 ee/spec/frontend/usage_quotas/code_suggestions/components/add_on_eligible_user_list_spec.js
+ee/spec/frontend/usage_quotas/code_suggestions/components/health_check_list_spec.js
+ee/spec/frontend/usage_quotas/pipelines/components/app_spec.js
+ee/spec/frontend/usage_quotas/seats/components/subscription_user_list_spec.js
 ee/spec/frontend/users/identity_verification/components/international_phone_input_spec.js
 ee/spec/frontend/users/identity_verification/components/verify_phone_verification_code_spec.js
 ee/spec/frontend/vue_merge_request_widget/components/mr_widget_pipeline_container_spec.js
@@ -199,6 +202,7 @@ spec/frontend/ide/components/commit_sidebar/list_item_spec.js
 spec/frontend/ide/components/commit_sidebar/message_field_spec.js
 spec/frontend/ide/components/merge_requests/item_spec.js
 spec/frontend/ide/components/merge_requests/list_spec.js
+spec/frontend/ide/components/nav_dropdown_button_spec.js
 spec/frontend/ide/components/new_dropdown/index_spec.js
 spec/frontend/ide/ide_router_extension_spec.js
 spec/frontend/ide/ide_router_spec.js
@@ -254,6 +258,7 @@ spec/frontend/packages_and_registries/settings/project/settings/components/conta
 spec/frontend/packages_and_registries/settings/project/settings/components/container_protection_rules_spec.js
 spec/frontend/packages_and_registries/settings/project/settings/components/packages_protection_rule_form_spec.js
 spec/frontend/packages_and_registries/settings/project/settings/components/packages_protection_rules_spec.js
+spec/frontend/pages/import/bulk_imports/failures/index_spec.js
 spec/frontend/pages/projects/forks/new/components/fork_form_spec.js
 spec/frontend/pages/projects/forks/new/components/project_namespace_spec.js
 spec/frontend/pages/projects/pipeline_schedules/shared/components/interval_pattern_input_spec.js

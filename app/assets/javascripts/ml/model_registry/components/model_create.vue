@@ -20,23 +20,12 @@ export default {
     GlFormGroup,
     GlFormInput,
   },
+  inject: ['projectPath', 'maxAllowedFileSize', 'markdownPreviewPath'],
   props: {
     disableAttachments: {
       type: Boolean,
       required: false,
       default: false,
-    },
-    indexModelsPath: {
-      type: String,
-      required: true,
-    },
-    projectPath: {
-      type: String,
-      required: true,
-    },
-    markdownPreviewPath: {
-      type: String,
-      required: true,
     },
   },
   data() {
@@ -96,8 +85,11 @@ export default {
         this.errorMessage = error;
       }
     },
-    cancel() {
-      visitUrl(this.indexModelsPath);
+    resetForm() {
+      this.name = null;
+      this.description = '';
+      this.errorMessage = null;
+      this.modelData = null;
     },
     hideAlert() {
       this.errorMessage = null;
@@ -194,7 +186,7 @@ export default {
           @click="create"
           >{{ $options.i18n.actionPrimaryText }}
         </gl-button>
-        <gl-button data-testid="secondary-button" variant="default" @click="cancel"
+        <gl-button data-testid="secondary-button" variant="default" @click="resetForm"
           >{{ $options.i18n.actionSecondaryText }}
         </gl-button>
       </div>
