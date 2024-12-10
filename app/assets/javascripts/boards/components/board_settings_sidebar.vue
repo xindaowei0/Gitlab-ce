@@ -174,6 +174,7 @@ export default {
         <board-settings-sidebar-wip-limit
           v-if="isWipLimitsOn"
           :max-issue-count="activeList.maxIssueCount"
+          :max-issue-weight="activeList.maxIssueWeight"
           :active-list-id="activeListId"
         />
       </template>

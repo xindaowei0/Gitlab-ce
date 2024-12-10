@@ -1483,6 +1483,9 @@ msgstr ""
 msgid "%{total} warnings found: showing first %{warningsDisplayed}"
 msgstr ""
 
+msgid "%{type} '%{name}' has been successfully restored."
+msgstr ""
+
 msgid "%{type} '%{name}' is being deleted."
 msgstr ""
 
@@ -9549,6 +9552,9 @@ msgstr ""
 msgid "Boards|Failed to fetch blocking %{issuableType}s"
 msgstr ""
 
+msgid "Boards|Items"
+msgstr ""
+
 msgid "Boards|Load more epics"
 msgstr ""
 
@@ -9567,6 +9573,9 @@ msgstr ""
 msgid "Boards|No cadence matches current iteration filter"
 msgstr ""
 
+msgid "Boards|No limit"
+msgstr ""
+
 msgid "Boards|No matching boards found"
 msgstr ""
 
@@ -9583,6 +9592,9 @@ msgid "Boards|Switch board"
 msgstr ""
 
 msgid "Boards|View all blocking %{issuableType}s"
+msgstr ""
+
+msgid "Boards|Weight"
 msgstr ""
 
 msgid "Bold (%{modifierKey}B)"
@@ -21452,9 +21464,6 @@ msgstr ""
 msgid "Enter new AWS Secret Access Key"
 msgstr ""
 
-msgid "Enter number of issues"
-msgstr ""
-
 msgid "Enter one or more user ID separated by commas"
 msgstr ""
 
@@ -30429,6 +30438,11 @@ msgstr ""
 
 msgid "Item with ID: %{id} cannot be added. You don't have permission to perform this action."
 msgstr ""
+
+msgid "Items - %d"
+msgid_plural "Items - %d"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Items are already linked"
 msgstr ""
@@ -44380,6 +44394,9 @@ msgstr ""
 msgid "Projects|An error occurred deleting the project. Please refresh the page to try again."
 msgstr ""
 
+msgid "Projects|An error occurred restoring the project. Please refresh the page to try again."
+msgstr ""
+
 msgid "Projects|Projects are where you can store your code, access issues, wiki, and other features of GitLab."
 msgstr ""
 
@@ -51472,6 +51489,9 @@ msgid "Select labels"
 msgstr ""
 
 msgid "Select labels (optional)"
+msgstr ""
+
+msgid "Select limit"
 msgstr ""
 
 msgid "Select merge moment"
@@ -62385,6 +62405,11 @@ msgstr ""
 msgid "Weight %{weight}"
 msgstr ""
 
+msgid "Weight - %d"
+msgid_plural "Weight - %d"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "Welcome back! Your account had been deactivated due to inactivity but is now reactivated."
 msgstr ""
 
@@ -62842,16 +62867,25 @@ msgstr ""
 msgid "WorkItemCustomField|Add option"
 msgstr ""
 
+msgid "WorkItemCustomField|An error occurred while loading the custom field"
+msgstr ""
+
 msgid "WorkItemCustomField|An error occurred while saving the custom field"
 msgstr ""
 
 msgid "WorkItemCustomField|At least one option is required."
 msgstr ""
 
+msgid "WorkItemCustomField|Edit custom field"
+msgstr ""
+
 msgid "WorkItemCustomField|Name"
 msgstr ""
 
 msgid "WorkItemCustomField|Name is required."
+msgstr ""
+
+msgid "WorkItemCustomField|New custom field"
 msgstr ""
 
 msgid "WorkItemCustomField|Options"
@@ -63066,9 +63100,6 @@ msgstr ""
 msgid "WorkItem|Due"
 msgstr ""
 
-msgid "WorkItem|Edit field"
-msgstr ""
-
 msgid "WorkItem|Epic"
 msgstr ""
 
@@ -63172,9 +63203,6 @@ msgid "WorkItem|New %{workItemName}"
 msgstr ""
 
 msgid "WorkItem|New %{workItemType}"
-msgstr ""
-
-msgid "WorkItem|New custom field"
 msgstr ""
 
 msgid "WorkItem|New related %{workItemType}"

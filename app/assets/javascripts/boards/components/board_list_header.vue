@@ -27,6 +27,7 @@ import {
 } from 'ee_else_ce/boards/constants';
 import { setError } from '../graphql/cache_updates';
 import ItemCount from './item_count.vue';
+import WeightCount from './weight_count.vue';
 
 export default {
   i18n: {
@@ -48,6 +49,7 @@ export default {
     GlIcon,
     GlSprintf,
     ItemCount,
+    WeightCount,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -467,10 +469,18 @@ export default {
           </span>
           <!-- EE start -->
           <template v-if="canShowTotalWeight">
-            <gl-tooltip :target="() => $refs.weightTooltip" :title="weightCountToolTip" />
-            <span ref="weightTooltip" class="gl-ml-3 gl-inline-flex" data-testid="weight">
+            <gl-tooltip :target="() => $refs.weightCount" />
+            <span
+              ref="weightCount"
+              class="gl-inline-flex gl-items-center"
+              data-testid="weight-count"
+            >
               <gl-icon class="gl-mr-2" name="weight" :size="14" />
-              {{ totalIssueWeight }}
+              <weight-count
+                v-if="!isLoading"
+                :issue-weight="parseInt(totalIssueWeight)"
+                :max-issue-weight="list.maxIssueWeight"
+              />
             </span>
           </template>
           <!-- EE end -->
