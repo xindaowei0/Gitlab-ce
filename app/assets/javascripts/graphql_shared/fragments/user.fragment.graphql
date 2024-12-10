@@ -2,6 +2,7 @@ fragment User on User {
   id
   avatarUrl
   name
+  type
   username
   webUrl
   webPath
