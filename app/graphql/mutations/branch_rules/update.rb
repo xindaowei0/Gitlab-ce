@@ -30,6 +30,8 @@ module Mutations
         response = ::BranchRules::UpdateService.new(branch_rule, current_user, params).execute
 
         { branch_rule: (branch_rule if response.success?), errors: response.errors }
+      rescue ActiveRecord::RecordNotFound
+        raise_resource_not_available_error!
       end
     end
   end
