@@ -162,10 +162,37 @@ module Users
         )
 
         # https://gitlab.com/gitlab-org/gitlab/-/issues/442780
-        user.assign_personal_namespace(Organizations::Organization.first)
+        user.assign_personal_namespace(internal_org)
 
         Users::UpdateService.new(user, user: user).execute(validate: false)
         user
+      ensure
+        Gitlab::ExclusiveLease.cancel(lease_key, uuid)
+      end
+
+      def internal_org
+        org_name = "#{Gitlab.config.cell.name} Bot Users"
+        org_path = org_name.underscore.tr(' ', '_')
+        org = Organizations::Organization.find_by_path(org_path)
+
+        return org if org.present?
+
+        lease_key = "organization:unique_internal:#{org_path}"
+        lease = Gitlab::ExclusiveLease.new(lease_key, timeout: 1.minute.to_i)
+
+        uuid = lease.try_obtain
+        until uuid.present?
+          # Keep trying until we obtain the lease. To prevent hammering Redis too
+          # much we'll wait for a bit between retries.
+          sleep(1)
+          uuid = lease.try_obtain
+        end
+
+        Organizations::Organization.create!(
+          name: org_name,
+          path: org_path,
+          visibility_level: 'internal'
+        )
       ensure
         Gitlab::ExclusiveLease.cancel(lease_key, uuid)
       end

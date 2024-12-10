@@ -3,7 +3,7 @@
 require 'spec_helper'
 
 RSpec.describe Users::Internal, feature_category: :user_profile do
-  let_it_be(:default_organization) { create(:organization, :default) }
+  let_it_be(:bot_users_organization) { create(:organization, name: 'Cell 1 Bot Users', path: 'cell_1_bot_users') }
 
   shared_examples 'bot users' do |bot_type, username, email|
     it 'creates the user if it does not exist' do
@@ -16,7 +16,7 @@ RSpec.describe Users::Internal, feature_category: :user_profile do
       bot_user = described_class.public_send(bot_type)
 
       expect(bot_user.namespace.route).to be_present
-      expect(bot_user.namespace.organization).to eq(default_organization)
+      expect(bot_user.namespace.organization).to eq(bot_users_organization)
     end
 
     it 'does not create a new user if it already exists' do
