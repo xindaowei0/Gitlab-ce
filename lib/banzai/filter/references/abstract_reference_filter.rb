@@ -157,7 +157,7 @@ module Banzai
                   next
                 end
 
-                if link_pattern_anchor.match?(link)
+                if link =~ link_pattern_anchor
                   replace_link_node_with_href(node, index, link) do
                     object_link_filter(link, link_pattern_anchor, link_content: inner_html, link_reference: true)
                   end
@@ -286,7 +286,7 @@ module Banzai
           text = object.reference_link_text(parent)
 
           extras = object_link_text_extras(object, matches)
-          text += " (#{extras.join(', ')})" if extras.any?
+          text += " (#{extras.join(", ")})" if extras.any?
 
           text
         end

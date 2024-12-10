@@ -19,6 +19,7 @@ export default {
   },
   inject: ['fullPath'],
   apollo: {
+    // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties
     ciCdSettings: {
       query: getCiJobTokenPermissionsQuery,
       variables() {
@@ -45,7 +46,6 @@ export default {
       allowPushToRepo: false,
       isUpdating: false,
       projectName: '',
-      ciCdSettings: null,
     };
   },
   computed: {
@@ -92,7 +92,7 @@ export default {
     },
   },
   docsLink: helpPagePath('ci/jobs/ci_job_token', {
-    anchor: 'allow-git-push-requests-to-your-project-repository',
+    anchor: 'git-push-to-your-project-repository',
   }),
 };
 </script>
@@ -112,7 +112,7 @@ export default {
               'CICD|CI/CD job token can be used to authenticate a Git push to this repository, using the permissions of the user that started the job.',
             )
           }}<gl-link :href="$options.docsLink" target="_blank">
-            <gl-icon name="question-o" class="gl-ml-2" variant="info" />
+            <gl-icon name="question-o" class="gl-ml-2 gl-text-blue-500" />
           </gl-link>
         </p>
       </gl-form-checkbox>

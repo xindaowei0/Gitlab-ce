@@ -24,7 +24,7 @@ class DiffNote < Note
   validate :verify_supported, unless: :importing?
 
   before_validation :set_line_code, if: :on_text?, unless: :importing?
-  after_save :keep_around_commits, if: -> { needs_keep_around_ref? }
+  after_save :keep_around_commits, unless: -> { importing? || skip_keep_around_commits }
 
   NoteDiffFileCreationError = Class.new(StandardError)
 
@@ -173,7 +173,7 @@ class DiffNote < Note
   end
 
   def set_line_code
-    self.line_code = self.line_code.presence || self.position.line_code(repository)
+    self.line_code = self.position.line_code(repository)
   end
 
   def verify_supported
@@ -189,7 +189,7 @@ class DiffNote < Note
   end
 
   def keep_around_commits
-    repository.keep_around(*shas, source: "#{noteable_type}/#{self.class.name}")
+    repository.keep_around(*shas, source: self.class.name)
   end
 
   def repository

@@ -41,7 +41,7 @@ RSpec.describe Gitlab::Tracking::EventDefinition, feature_category: :service_pin
     definitions_by_action = described_class
                               .definitions
                               .select { |d| d.attributes[:internal_events] }
-                              .group_by(&:action)
+                              .group_by { |d| d.attributes[:action] }
 
     definitions_by_action.each do |action, definitions|
       expect(definitions.size).to eq(1),
@@ -140,18 +140,6 @@ RSpec.describe Gitlab::Tracking::EventDefinition, feature_category: :service_pin
         described_class.find('event2')
         described_class.find('non-existing-event')
       end
-    end
-  end
-
-  describe '.extra_tracking_classes' do
-    it 'returns an empty array when no extra tracking classes are set' do
-      expect(described_class.new(nil, {}).extra_tracking_classes).to eq([])
-    end
-
-    it 'returns the extra tracking classes when they are set' do
-      config = attributes.merge({ extra_tracking_classes: ['Gitlab::Tracking::AiTracking'] })
-
-      expect(described_class.new(nil, config).extra_tracking_classes).to eq([Gitlab::Tracking::AiTracking])
     end
   end
 end

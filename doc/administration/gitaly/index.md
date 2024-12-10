@@ -30,7 +30,6 @@ Gitaly implements a client-server architecture:
   - [GitLab Workhorse](https://gitlab.com/gitlab-org/gitlab-workhorse)
   - [GitLab Elasticsearch Indexer](https://gitlab.com/gitlab-org/gitlab-elasticsearch-indexer)
   - [GitLab Zoekt Indexer](https://gitlab.com/gitlab-org/gitlab-zoekt-indexer)
-  - [GitLab Agent for Kubernetes (KAS)](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent)
 
 Gitaly manages only Git repository access for GitLab. Other types of GitLab data aren't accessed
 using Gitaly.
@@ -51,10 +50,10 @@ repository storage is either:
 ## Before deploying Gitaly Cluster
 
 Gitaly Cluster provides the benefits of fault tolerance, but comes with additional complexity of setup and management.
-Before deploying Gitaly Cluster, see:
+Before deploying Gitaly Cluster, review:
 
 - Existing [known issues](#known-issues).
-- [Snapshot backup and recovery](#snapshot-backup-and-recovery).
+- [Snapshot limitations](#snapshot-backup-and-recovery-limitations).
 - [Configuration guidance](configure_gitaly.md) and [Repository storage options](../repository_storage_paths.md) to make
   sure that Gitaly Cluster is the best setup for you.
 
@@ -77,7 +76,7 @@ the current status of these issues, refer to the referenced issues and epics.
 | Restoring a Gitaly Cluster node from a snapshot in a running cluster | Because the Gitaly Cluster runs with consistent state, introducing a single node that is behind results in the cluster not being able to reconcile the nodes data and other nodes data | Don't restore a single Gitaly Cluster node from a backup snapshot. If you must restore from backup:<br/><br/>1. [Shut down GitLab](../read_only_gitlab.md#shut-down-the-gitlab-ui).<br/>2. Snapshot all Gitaly Cluster nodes at the same time.<br/>3. Take a database dump of the Praefect database. |
 | Limitations when running in Kubernetes, Amazon ECS, or similar | Praefect (Gitaly Cluster) is not supported and Gitaly has known limitations. For more information, see [epic 6127](https://gitlab.com/groups/gitlab-org/-/epics/6127). | Use our [reference architectures](../reference_architectures/index.md). |
 
-### Snapshot backup and recovery
+### Snapshot backup and recovery limitations
 
 Gitaly Cluster does not support snapshot backups. Snapshot backups can cause issues where the Praefect database becomes
 out of sync with the disk storage. Because of how Praefect rebuilds the replication metadata of Gitaly disk information
@@ -143,33 +142,26 @@ In this example:
 The following illustrates the Gitaly client-server architecture:
 
 ```mermaid
-flowchart LR
+flowchart TD
   subgraph Gitaly clients
-    Rails[GitLab Rails]
-    Workhorse[GitLab Workhorse]
-    Shell[GitLab Shell]
-    Zoekt[Zoekt Indexer]
-    Elasticsearch[Elasticsearch Indexer]
-    KAS["GitLab Agent for Kubernetes (KAS)"]
+    A[GitLab Rails]
+    B[GitLab Workhorse]
+    C[GitLab Shell]
+    D[...]
   end
 
   subgraph Gitaly
-    GitalyServer[Gitaly server]
+    E[Git integration]
   end
 
-  FS[Local filesystem]
-  ObjectStorage[Object storage]
+F[Local filesystem]
 
-  Rails -- gRPC --> Gitaly
-  Workhorse -- gRPC --> Gitaly
-  Shell -- gRPC --> Gitaly
-  Zoekt -- gRPC --> Gitaly
-  Elasticsearch -- gRPC --> Gitaly
-  KAS -- gRPC --> Gitaly
+A -- gRPC --> Gitaly
+B -- gRPC--> Gitaly
+C -- gRPC --> Gitaly
+D -- gRPC --> Gitaly
 
-  GitalyServer --> FS
-  GitalyServer -- TCP --> Workhorse
-  GitalyServer -- TCP --> ObjectStorage
+E --> F
 ```
 
 ### Configure Gitaly
@@ -279,7 +271,7 @@ Gitaly Cluster and [Geo](../geo/index.md) both provide redundancy. However the r
   not aware when Gitaly Cluster is used.
 - Geo provides [replication](../geo/index.md) and [disaster recovery](../geo/disaster_recovery/index.md) for
   an entire instance of GitLab. Users know when they are using Geo for
-  [replication](../geo/index.md). Geo [replicates multiple data types](../geo/replication/datatypes.md#replicated-data-types),
+  [replication](../geo/index.md). Geo [replicates multiple data types](../geo/replication/datatypes.md#limitations-on-replicationverification),
   including Git data.
 
 The following table outlines the major differences between Gitaly Cluster and Geo:

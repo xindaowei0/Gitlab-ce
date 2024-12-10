@@ -12,8 +12,8 @@ DETAILS:
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 WARNING:
-This feature was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/435909) in GitLab 15.9
-and is planned for removal in 19.0. Use the [GitLab for Slack app](gitlab_slack_application.md) instead.
+This feature was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/372411) in GitLab 15.9
+and is planned for removal in 18.0. Use the [GitLab for Slack app](gitlab_slack_application.md) instead.
 This change is a breaking change.
 
 The Slack notifications integration enables your GitLab project to send events
@@ -100,13 +100,13 @@ If your Slack integration is not working, start troubleshooting by
 searching through the [Sidekiq logs](../../../administration/logs/index.md#sidekiqlog)
 for errors relating to your Slack service.
 
-### Error: `Something went wrong on our end`
+### Something went wrong on our end
 
 You might get this generic error message in the GitLab UI.
 Review [the logs](../../../administration/logs/index.md#productionlog) to find
 the error message and keep troubleshooting from there.
 
-### Error: `certificate verify failed`
+### `certificate verify failed`
 
 You might see an entry like the following in your Sidekiq log:
 

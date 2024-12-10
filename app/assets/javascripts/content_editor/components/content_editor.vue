@@ -2,7 +2,6 @@
 import { GlButton, GlTooltipDirective } from '@gitlab/ui';
 import { EditorContent as TiptapEditorContent } from '@tiptap/vue-2';
 import { isEqual } from 'lodash';
-import { markRaw } from '~/lib/utils/vue3compat/mark_raw';
 import { __ } from '~/locale';
 import { VARIANT_DANGER } from '~/alert';
 import EditorModeSwitcher from '~/vue_shared/components/markdown/editor_mode_switcher.vue';
@@ -116,6 +115,7 @@ export default {
   },
   data() {
     return {
+      contentEditor: null,
       focused: false,
       isLoading: false,
       latestMarkdown: null,
@@ -156,23 +156,21 @@ export default {
     } = this;
 
     // This is a non-reactive attribute intentionally since this is a complex object.
-    this.contentEditor = markRaw(
-      createContentEditor({
-        renderMarkdown,
-        uploadsPath,
-        extensions,
-        serializerConfig,
-        drawioEnabled,
-        enableAutocomplete,
-        autocompleteDataSources,
-        codeSuggestionsConfig,
-        sidebarMediator: SidebarMediator.singleton,
-        tiptapOptions: {
-          autofocus,
-          editable,
-        },
-      }),
-    );
+    this.contentEditor = createContentEditor({
+      renderMarkdown,
+      uploadsPath,
+      extensions,
+      serializerConfig,
+      drawioEnabled,
+      enableAutocomplete,
+      autocompleteDataSources,
+      codeSuggestionsConfig,
+      sidebarMediator: SidebarMediator.singleton,
+      tiptapOptions: {
+        autofocus,
+        editable,
+      },
+    });
   },
   async mounted() {
     this.$emit('initialized');
@@ -199,7 +197,7 @@ export default {
         this.contentEditor.setEditable(false);
         this.contentEditor.eventHub.$emit(ALERT_EVENT, {
           message: __(
-            'An error occurred while trying to render the rich text editor. Please try again.',
+            'An error occurred while trying to render the content editor. Please try again.',
           ),
           variant: VARIANT_DANGER,
           actionLabel: __('Retry'),
@@ -263,14 +261,12 @@ export default {
           :supports-quick-actions="supportsQuickActions"
           :hide-attachment-button="disableAttachments"
           @enableMarkdownEditor="$emit('enableMarkdownEditor')"
-        >
-          <template #header-buttons><slot name="header-buttons"></slot></template>
-        </formatting-toolbar>
+        />
         <div v-if="showPlaceholder" class="gl-absolute gl-px-5 gl-pt-4 gl-text-gray-400">
           {{ placeholder }}
         </div>
         <tiptap-editor-content
-          class="md !gl-static"
+          class="md"
           data-testid="content_editor_editablebox"
           :editor="contentEditor.tiptapEditor"
         />
@@ -282,10 +278,9 @@ export default {
         <reference-bubble-menu />
       </div>
       <div
-        class="gl-border-t gl-flex gl-flex-row gl-items-center gl-justify-between gl-rounded-bl-base gl-rounded-br-base gl-border-default gl-px-2"
+        class="gl-border-t gl-flex gl-flex-row gl-items-center gl-justify-between gl-rounded-bl-base gl-rounded-br-base gl-border-gray-100 gl-px-2 gl-text-secondary"
       >
         <editor-mode-switcher size="small" value="richText" @switch="handleEditorModeChanged" />
-        <slot name="toolbar"></slot>
         <gl-button
           v-gl-tooltip
           icon="markdown-mark"
