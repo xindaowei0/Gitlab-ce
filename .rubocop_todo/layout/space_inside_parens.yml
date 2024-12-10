@@ -53,7 +53,6 @@ Layout/SpaceInsideParens:
     - 'spec/lib/security/ci_configuration/sast_build_action_spec.rb'
     - 'spec/lib/security/ci_configuration/sast_iac_build_action_spec.rb'
     - 'spec/lib/security/ci_configuration/secret_detection_build_action_spec.rb'
-    - 'spec/mailers/emails/profile_spec.rb'
     - 'spec/models/ci/pending_build_spec.rb'
     - 'spec/models/ci/running_build_spec.rb'
     - 'spec/models/ml/candidate_metric_spec.rb'
