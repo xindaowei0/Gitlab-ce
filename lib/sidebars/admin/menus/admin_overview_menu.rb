@@ -32,6 +32,13 @@ module Sidebars
           { testid: 'admin-overview-submenu-content' }
         end
 
+        override :render?
+        def render?
+          return true if context.current_user&.can?(:access_admin_area)
+
+          super
+        end
+
         private
 
         def dashboard_menu_item

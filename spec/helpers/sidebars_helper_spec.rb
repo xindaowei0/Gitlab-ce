@@ -559,6 +559,21 @@ RSpec.describe SidebarsHelper, feature_category: :navigation do
         it 'returns only the public links for a user' do
           expect(subject[:context_switcher_links]).to eq(public_links_for_user)
         end
+
+        context 'when user can access admin area' do
+          before do
+            allow(user).to receive(:can?).and_call_original
+
+            allow(user).to receive(:can?).with(:access_admin_area).and_return(true)
+            allow(user).to receive(:can_admin_all_resources?).and_return(false)
+          end
+
+          it 'returns public links and enter admin mode link' do
+            expect(subject[:context_switcher_links]).to eq([
+              *public_links_for_user, admin_area_link
+            ])
+          end
+        end
       end
 
       context 'when user is an admin' do
@@ -607,6 +622,8 @@ RSpec.describe SidebarsHelper, feature_category: :navigation do
           end
         end
       end
+
+      context
     end
 
     describe 'impersonation data' do
