@@ -6386,9 +6386,6 @@ msgstr[1] ""
 msgid "An unauthenticated user"
 msgstr ""
 
-msgid "An unexpected error occurred trying to submit your comment. Please try again."
-msgstr ""
-
 msgid "An unexpected error occurred while checking the project environment."
 msgstr ""
 
@@ -7462,9 +7459,6 @@ msgid "Are you sure you want to approve %{user}?"
 msgstr ""
 
 msgid "Are you sure you want to attempt to merge?"
-msgstr ""
-
-msgid "Are you sure you want to cancel %{actionText} this comment?"
 msgstr ""
 
 msgid "Are you sure you want to cancel editing this %{commentType}?"
@@ -19006,9 +19000,6 @@ msgstr ""
 msgid "Deployment #%{iid}"
 msgstr ""
 
-msgid "Deployment ID"
-msgstr ""
-
 msgid "Deployment Target|%{linkStart}How to provision or deploy to Kubernetes clusters from GitLab?%{linkEnd}"
 msgstr ""
 
@@ -19969,9 +19960,6 @@ msgid "Disabled mirrors can only be enabled by instance owners. It is recommende
 msgstr ""
 
 msgid "Discard"
-msgstr ""
-
-msgid "Discard Changes"
 msgstr ""
 
 msgid "Discard all changes"
@@ -33006,6 +32994,9 @@ msgstr ""
 msgid "Manage secret detection behavior for all projects in your GitLab instance"
 msgstr ""
 
+msgid "Manage templates..."
+msgstr ""
+
 msgid "Manage two-factor authentication"
 msgstr ""
 
@@ -41383,9 +41374,6 @@ msgid "PlantUML diagram"
 msgstr ""
 
 msgid "Please %{link_to_register} or %{link_to_sign_in} to comment"
-msgstr ""
-
-msgid "Please %{registerLinkStart}register%{registerLinkEnd} or %{signInLinkStart}sign in%{signInLinkEnd} to add a comment."
 msgstr ""
 
 msgid "Please %{registerLinkStart}register%{registerLinkEnd} or %{signInLinkStart}sign in%{signInLinkEnd} to reply."
@@ -53086,9 +53074,6 @@ msgstr ""
 msgid "Something went wrong while fetching branches"
 msgstr ""
 
-msgid "Something went wrong while fetching comments. Please refresh the page."
-msgstr ""
-
 msgid "Something went wrong while fetching comments. Please try again."
 msgstr ""
 
@@ -55426,9 +55411,6 @@ msgstr ""
 msgid "The Microsoft Teams webhook (for example, `https://outlook.office.com/webhook/...`)."
 msgstr ""
 
-msgid "The Pivotal Tracker token."
-msgstr ""
-
 msgid "The Planner role is suitable for team members who need to manage projects and track work items but do not need to contribute code."
 msgstr ""
 
@@ -55586,9 +55568,6 @@ msgid "The discussion in this %{issuable} is locked. Only project members can co
 msgstr ""
 
 msgid "The discussion in this %{noteableTypeText} is locked."
-msgstr ""
-
-msgid "The discussion in this Wiki is locked. Only project members can comment."
 msgstr ""
 
 msgid "The discussion in this merge request is locked."
@@ -56693,9 +56672,6 @@ msgstr ""
 msgid "This group does not have any group runners yet."
 msgstr ""
 
-msgid "This group has been scheduled for deletion and cannot be commented on."
-msgstr ""
-
 msgid "This group has no active access tokens."
 msgstr ""
 
@@ -57086,6 +57062,9 @@ msgid "This setting is allowed for forked projects only"
 msgstr ""
 
 msgid "This stage has one or more manual jobs that require confirmation before retrying. Do you want to proceed?"
+msgstr ""
+
+msgid "This subscription is for"
 msgstr ""
 
 msgid "This suggestion already matches its content."
@@ -60844,6 +60823,33 @@ msgstr ""
 msgid "UsersSelect|Unassigned"
 msgstr ""
 
+msgid "User|Data Analyst"
+msgstr ""
+
+msgid "User|Development Team Lead"
+msgstr ""
+
+msgid "User|Devops Engineer"
+msgstr ""
+
+msgid "User|Other"
+msgstr ""
+
+msgid "User|Product Designer"
+msgstr ""
+
+msgid "User|Product Manager"
+msgstr ""
+
+msgid "User|Security Analyst"
+msgstr ""
+
+msgid "User|Software Developer"
+msgstr ""
+
+msgid "User|Systems Administrator"
+msgstr ""
+
 msgid "Uses GitLab as an alternative to Sentry."
 msgstr ""
 
@@ -62542,9 +62548,6 @@ msgstr ""
 msgid "Wiki"
 msgstr ""
 
-msgid "Wiki comment form"
-msgstr ""
-
 msgid "Wiki page"
 msgstr ""
 
@@ -63742,9 +63745,6 @@ msgid "Would you like to try auto-generating a branch name?"
 msgstr ""
 
 msgid "Write"
-msgstr ""
-
-msgid "Write a comment or drag your files here..."
 msgstr ""
 
 msgid "Write a comment or drag your files here…"
@@ -65042,6 +65042,9 @@ msgstr ""
 msgid "[Supports GitLab-flavored markdown, including quick actions]"
 msgstr ""
 
+msgid "[redacted]"
+msgstr ""
+
 msgid "`.campfirenow.com` subdomain when you're signed in."
 msgstr ""
 
@@ -65713,9 +65716,6 @@ msgid "contains URLs that exceed the 1024 character limit (%{urls})"
 msgstr ""
 
 msgid "contains invalid URLs (%{urls})"
-msgstr ""
-
-msgid "continue %{actionText}"
 msgstr ""
 
 msgid "contribute to this project."
