@@ -347,7 +347,7 @@ module QA
           end
 
           match_when_negated do |page|
-            page.has_no_element?('merge-button', disabled: false)
+            page.has_no_element?('merge-button') || page.find_element('merge-button').disabled? == true
           end
         end
 
