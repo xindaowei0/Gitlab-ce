@@ -3179,6 +3179,80 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
         expect(second_batch[1].deleted_file?).to eq true
       end
     end
+
+    context 'with submodules' do
+      let(:regular_changed_path) do
+        [
+          Gitlab::Git::ChangedPath.new(
+            status: :ADDED, path: "added_file.rb", old_path: '', old_mode: "0", new_mode: "100644",
+            old_blob_id: '0000000000000000000000000000000000000000', new_blob_id: '470ad2fcf1e33798f1afc5781d08e60c40f51e7a'
+          ),
+          Gitlab::Git::ChangedPath.new(
+            status: :ADDED, path: ".gitmodules", old_path: ".gitmodules", old_mode: "0", new_mode: "100644",
+            old_blob_id: '0000000000000000000000000000000000000000', new_blob_id: '0fdd9b6f2451a4c35ef4c05bcc0cb017d152a7e9'
+          )
+        ]
+      end
+
+      let(:submodule_changed_path) do
+        [
+          Gitlab::Git::ChangedPath.new(
+            status: :ADDED, path: "gitlab-shell", old_path: 'gitlab-shell', old_mode: "0", new_mode: "160000",
+            old_blob_id: '0000000000000000000000000000000000000000', new_blob_id: '41e7648c55978e526752c69bdaeaaaa3b45b314b'
+          )
+        ]
+      end
+
+      let(:changed_paths) do
+        regular_changed_path + submodule_changed_path
+      end
+
+      let(:blob_pairs) do
+        regular_changed_path.map do |changed_path|
+          Gitaly::DiffBlobsRequest::BlobPair.new(
+            left_blob: changed_path.old_blob_id,
+            right_blob: changed_path.new_blob_id
+          )
+        end
+      end
+
+      let(:diff_blobs) do
+        regular_changed_path.map do |changed_path|
+          Gitlab::GitalyClient::DiffBlob.new(
+            left_blob_id: changed_path.old_blob_id,
+            right_blob_id: changed_path.new_blob_id,
+            patch: 'some content'
+          )
+        end
+      end
+
+      before do
+        allow(repository).to receive(:diff_blobs)
+          .once
+          .with(blob_pairs, anything)
+          .and_return(diff_blobs)
+      end
+
+      it 'returns diff files including submodules' do
+        diff_files = []
+
+        repository.diffs_by_changed_paths(diff_refs, 0) do |batch|
+          diff_files << batch
+        end
+
+        expect(diff_files.count).to eq 1
+
+        first_batch = diff_files[0]
+
+        expect(first_batch.count).to eq 3
+        expect(first_batch[0].new_path).to eq 'added_file.rb'
+        expect(first_batch[0].new_file?).to eq true
+        expect(first_batch[1].new_path).to eq '.gitmodules'
+        expect(first_batch[1].new_file?).to eq true
+        expect(first_batch[2].new_path).to eq 'gitlab-shell'
+        expect(first_batch[2].new_file?).to eq true
+      end
+    end
   end
 
   describe '#gitaly_diff_client' do
