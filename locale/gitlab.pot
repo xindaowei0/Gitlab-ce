@@ -3249,6 +3249,9 @@ msgstr ""
 msgid "Add approval rule"
 msgstr ""
 
+msgid "Add branch or merge request"
+msgstr ""
+
 msgid "Add branch target"
 msgstr ""
 
@@ -3289,9 +3292,6 @@ msgid "Add deploy freeze"
 msgstr ""
 
 msgid "Add deploy keys to grant read/write access to this repository. %{link_start}What are deploy keys?%{link_end}"
-msgstr ""
-
-msgid "Add development item"
 msgstr ""
 
 msgid "Add email participants that don't have a GitLab account."
@@ -6386,9 +6386,6 @@ msgstr[1] ""
 msgid "An unauthenticated user"
 msgstr ""
 
-msgid "An unexpected error occurred trying to submit your comment. Please try again."
-msgstr ""
-
 msgid "An unexpected error occurred while checking the project environment."
 msgstr ""
 
@@ -7462,9 +7459,6 @@ msgid "Are you sure you want to approve %{user}?"
 msgstr ""
 
 msgid "Are you sure you want to attempt to merge?"
-msgstr ""
-
-msgid "Are you sure you want to cancel %{actionText} this comment?"
 msgstr ""
 
 msgid "Are you sure you want to cancel editing this %{commentType}?"
@@ -9615,9 +9609,6 @@ msgstr ""
 msgid "Branch changed"
 msgstr ""
 
-msgid "Branch created."
-msgstr ""
-
 msgid "Branch defaults"
 msgstr ""
 
@@ -9628,12 +9619,6 @@ msgid "Branch is already taken"
 msgstr ""
 
 msgid "Branch name"
-msgstr ""
-
-msgid "Branch name is available"
-msgstr ""
-
-msgid "Branch name is required"
 msgstr ""
 
 msgid "Branch name pattern"
@@ -10685,9 +10670,6 @@ msgstr ""
 msgid "CICD|Automatic deployment to staging, manual deployment to production"
 msgstr ""
 
-msgid "CICD|Automatic pipeline cleanup"
-msgstr ""
-
 msgid "CICD|CI/CD job token allowlist"
 msgstr ""
 
@@ -10707,6 +10689,9 @@ msgid "CICD|Default to Auto DevOps pipeline"
 msgstr ""
 
 msgid "CICD|Default to Auto DevOps pipeline for all projects"
+msgstr ""
+
+msgid "CICD|Delete old pipelines"
 msgstr ""
 
 msgid "CICD|Deployment strategy"
@@ -10757,7 +10742,7 @@ msgstr ""
 msgid "CICD|Pipelines and jobs cannot be cancelled"
 msgstr ""
 
-msgid "CICD|Pipelines older than the configured time are deleted. Leave empty to never delete pipelines automatically. The default unit is in seconds, but you can use other units, for example %{code_open}15 days%{code_close}, %{code_open}1 month%{code_close}, %{code_open}1 year%{code_close}. Can be between 1 day to 1 year. Subject to the %{terms_link}."
+msgid "CICD|Pipelines older than the configured time are deleted. Leave empty to never delete pipelines automatically. The default unit is in days, but you can use other units, for example %{code_open}15 days%{code_close}, %{code_open}1 month%{code_close}, %{code_open}1 year%{code_close}. Minimum value is 1 day and maximum value is 1 year."
 msgstr ""
 
 msgid "CICD|Prevent CI/CD job tokens from this project from being used to access other projects unless the other project is added to the allowlist. It is a security risk to disable this feature, because unauthorized projects might attempt to retrieve an active token and access the API. %{linkStart}Learn more%{linkEnd}."
@@ -11420,22 +11405,10 @@ msgstr ""
 msgid "Checking branch availability…"
 msgstr ""
 
-msgid "Checking branch validity"
-msgstr ""
-
-msgid "Checking branch validity..."
-msgstr ""
-
 msgid "Checking group path availability..."
 msgstr ""
 
 msgid "Checking if merge request can be merged..."
-msgstr ""
-
-msgid "Checking source validity"
-msgstr ""
-
-msgid "Checking source validity..."
 msgstr ""
 
 msgid "Checking username availability..."
@@ -14786,9 +14759,6 @@ msgstr ""
 msgid "Configure the %{link} integration."
 msgstr ""
 
-msgid "Configure the Git repository"
-msgstr ""
-
 msgid "Configure the default first day of the week, time tracking units, and default language."
 msgstr ""
 
@@ -15785,16 +15755,7 @@ msgstr ""
 msgid "Copied"
 msgstr ""
 
-msgid "Copied branch name."
-msgstr ""
-
-msgid "Copied branch."
-msgstr ""
-
 msgid "Copied labels and milestone from %{source_issuable_reference}."
-msgstr ""
-
-msgid "Copied reference."
 msgstr ""
 
 msgid "Copy"
@@ -19006,9 +18967,6 @@ msgstr ""
 msgid "Deployment #%{iid}"
 msgstr ""
 
-msgid "Deployment ID"
-msgstr ""
-
 msgid "Deployment Target|%{linkStart}How to provision or deploy to Kubernetes clusters from GitLab?%{linkEnd}"
 msgstr ""
 
@@ -19563,6 +19521,9 @@ msgstr ""
 msgid "Developer"
 msgstr ""
 
+msgid "Developer (default)"
+msgstr ""
+
 msgid "Development widget is not enabled for this work item type"
 msgstr ""
 
@@ -19969,9 +19930,6 @@ msgid "Disabled mirrors can only be enabled by instance owners. It is recommende
 msgstr ""
 
 msgid "Discard"
-msgstr ""
-
-msgid "Discard Changes"
 msgstr ""
 
 msgid "Discard all changes"
@@ -22784,15 +22742,6 @@ msgstr ""
 msgid "Experiment features' settings not allowed."
 msgstr ""
 
-msgid "ExperimentTracking|Candidate"
-msgstr ""
-
-msgid "ExperimentTracking|Metric value"
-msgstr ""
-
-msgid "ExperimentTracking|Performance"
-msgstr ""
-
 msgid "Experiments"
 msgstr ""
 
@@ -23347,6 +23296,9 @@ msgid "Feature Flags"
 msgstr ""
 
 msgid "Feature disabled"
+msgstr ""
+
+msgid "Feature flag"
 msgstr ""
 
 msgid "Feature flag status"
@@ -25900,9 +25852,6 @@ msgstr ""
 msgid "Go to your To-Do List"
 msgstr ""
 
-msgid "Go to your folder"
-msgstr ""
-
 msgid "Go to your fork"
 msgstr ""
 
@@ -25916,9 +25865,6 @@ msgid "Go to your merge requests"
 msgstr ""
 
 msgid "Go to your projects"
-msgstr ""
-
-msgid "Go to your repository"
 msgstr ""
 
 msgid "Go to your review requests"
@@ -41385,9 +41331,6 @@ msgstr ""
 msgid "Please %{link_to_register} or %{link_to_sign_in} to comment"
 msgstr ""
 
-msgid "Please %{registerLinkStart}register%{registerLinkEnd} or %{signInLinkStart}sign in%{signInLinkEnd} to add a comment."
-msgstr ""
-
 msgid "Please %{registerLinkStart}register%{registerLinkEnd} or %{signInLinkStart}sign in%{signInLinkEnd} to reply."
 msgstr ""
 
@@ -48648,9 +48591,6 @@ msgstr ""
 msgid "ScanResultPolicy|Age is:"
 msgstr ""
 
-msgid "ScanResultPolicy|All licenses have been selected"
-msgstr ""
-
 msgid "ScanResultPolicy|Allow except on"
 msgstr ""
 
@@ -50896,9 +50836,6 @@ msgstr ""
 msgid "SecurityReports|A comment is required when dismissing."
 msgstr ""
 
-msgid "SecurityReports|A dismissal reason is required."
-msgstr ""
-
 msgid "SecurityReports|Activity"
 msgstr ""
 
@@ -50950,9 +50887,6 @@ msgstr ""
 msgid "SecurityReports|Cluster"
 msgstr ""
 
-msgid "SecurityReports|Comment (required)"
-msgstr ""
-
 msgid "SecurityReports|Configure security testing"
 msgstr ""
 
@@ -50986,10 +50920,13 @@ msgstr ""
 msgid "SecurityReports|Development vulnerabilities"
 msgstr ""
 
+msgid "SecurityReports|Dismiss as"
+msgstr ""
+
 msgid "SecurityReports|Dismiss vulnerability"
 msgstr ""
 
-msgid "SecurityReports|Dismissal reason (required)"
+msgid "SecurityReports|Dismissal comment"
 msgstr ""
 
 msgid "SecurityReports|Dismissed (all reasons)"
@@ -51172,10 +51109,10 @@ msgstr ""
 msgid "SecurityReports|Select a project to add by using the project search field above."
 msgstr ""
 
-msgid "SecurityReports|Select dismissal reason"
+msgid "SecurityReports|Set dismissal reason"
 msgstr ""
 
-msgid "SecurityReports|Select status"
+msgid "SecurityReports|Set status"
 msgstr ""
 
 msgid "SecurityReports|Severity"
@@ -51394,6 +51331,9 @@ msgid "Select a new namespace"
 msgstr ""
 
 msgid "Select a project"
+msgstr ""
+
+msgid "Select a reason"
 msgstr ""
 
 msgid "Select a repository containing templates for common files."
@@ -53086,9 +53026,6 @@ msgstr ""
 msgid "Something went wrong while fetching branches"
 msgstr ""
 
-msgid "Something went wrong while fetching comments. Please refresh the page."
-msgstr ""
-
 msgid "Something went wrong while fetching comments. Please try again."
 msgstr ""
 
@@ -53422,13 +53359,7 @@ msgstr ""
 msgid "Source code (%{fileExtension})"
 msgstr ""
 
-msgid "Source is available"
-msgstr ""
-
 msgid "Source is not available"
-msgstr ""
-
-msgid "Source name is required"
 msgstr ""
 
 msgid "Source project"
@@ -55426,9 +55357,6 @@ msgstr ""
 msgid "The Microsoft Teams webhook (for example, `https://outlook.office.com/webhook/...`)."
 msgstr ""
 
-msgid "The Pivotal Tracker token."
-msgstr ""
-
 msgid "The Planner role is suitable for team members who need to manage projects and track work items but do not need to contribute code."
 msgstr ""
 
@@ -55586,9 +55514,6 @@ msgid "The discussion in this %{issuable} is locked. Only project members can co
 msgstr ""
 
 msgid "The discussion in this %{noteableTypeText} is locked."
-msgstr ""
-
-msgid "The discussion in this Wiki is locked. Only project members can comment."
 msgstr ""
 
 msgid "The discussion in this merge request is locked."
@@ -56691,9 +56616,6 @@ msgid "This group cannot be invited to a project inside a group with enforced SS
 msgstr ""
 
 msgid "This group does not have any group runners yet."
-msgstr ""
-
-msgid "This group has been scheduled for deletion and cannot be commented on."
 msgstr ""
 
 msgid "This group has no active access tokens."
@@ -61217,9 +61139,6 @@ msgstr ""
 msgid "View blame prior to this change"
 msgstr ""
 
-msgid "View branch"
-msgstr ""
-
 msgid "View card matches"
 msgstr ""
 
@@ -62572,9 +62491,6 @@ msgstr ""
 msgid "Wiki"
 msgstr ""
 
-msgid "Wiki comment form"
-msgstr ""
-
 msgid "Wiki page"
 msgstr ""
 
@@ -63108,9 +63024,6 @@ msgstr ""
 msgid "WorkItem|Existing task"
 msgstr ""
 
-msgid "WorkItem|Failed to create a branch for this %{workItemType}. Please try again."
-msgstr ""
-
 msgid "WorkItem|Field"
 msgstr ""
 
@@ -63175,9 +63088,6 @@ msgid "WorkItem|Magenta"
 msgstr ""
 
 msgid "WorkItem|Mark as done"
-msgstr ""
-
-msgid "WorkItem|Merged"
 msgstr ""
 
 msgid "WorkItem|Milestone"
@@ -63772,9 +63682,6 @@ msgid "Would you like to try auto-generating a branch name?"
 msgstr ""
 
 msgid "Write"
-msgstr ""
-
-msgid "Write a comment or drag your files here..."
 msgstr ""
 
 msgid "Write a comment or drag your files here…"
@@ -65746,9 +65653,6 @@ msgid "contains URLs that exceed the 1024 character limit (%{urls})"
 msgstr ""
 
 msgid "contains invalid URLs (%{urls})"
-msgstr ""
-
-msgid "continue %{actionText}"
 msgstr ""
 
 msgid "contribute to this project."

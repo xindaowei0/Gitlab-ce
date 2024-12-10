@@ -1,8 +1,8 @@
-mutation deleteContainerProtectionRepositoryRule(
-  $input: DeleteContainerProtectionRepositoryRuleInput!
+mutation deleteContainerRegistryProtectionRule(
+  $input: DeleteContainerRegistryProtectionRuleInput!
 ) {
-  deleteContainerProtectionRepositoryRule(input: $input) {
-    containerProtectionRepositoryRule {
+  deleteContainerRegistryProtectionRule(input: $input) {
+    containerRegistryProtectionRule {
       id
       repositoryPathPattern
       minimumAccessLevelForPush
