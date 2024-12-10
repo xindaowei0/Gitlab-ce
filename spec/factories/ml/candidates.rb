@@ -16,6 +16,13 @@ FactoryBot.define do
 
     trait :with_artifact do
       artifact do
+        association(:ml_model_package, name: instance.package_name, version: instance.package_version || '1',
+          project: project)
+      end
+    end
+
+    trait :with_generic_package do
+      artifact do
         association(:generic_package, name: instance.package_name, version: instance.package_version || '1',
           project: project)
       end
