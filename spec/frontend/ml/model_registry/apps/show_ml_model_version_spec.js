@@ -141,8 +141,8 @@ describe('ml/model_registry/apps/show_model_version.vue', () => {
 
     it('displays model version edit button', () => {
       expect(findModelVersionEditButton().props()).toMatchObject({
-        variant: 'confirm',
-        category: 'primary',
+        variant: 'default',
+        category: 'secondary',
       });
     });
 
