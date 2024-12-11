@@ -26,9 +26,16 @@ using the GitLab Advanced SAST predefined ruleset.
 The Semgrep analyzer will not scan these files.
 
 All vulnerabilities identified by the GitLab Advanced SAST analyzer will be reported,
-including vulnerabilities previously reported by the Semgrep-based analyzer.
-An automated transition automatically de-duplicates findings
-when Advanced SAST locates the same type of vulnerability in the same location as the Semgrep-based analyzer.
+including vulnerabilities previously reported by the Semgrep analyzer.
+An automated transition process is proposed for the future,
+in which the Vulnerability Management system will automatically de-duplicate findings
+that were identified by both the GitLab Advanced SAST analyzer and the Semgrep analyzer.
+It's proposed that the capability will be based on the advanced tracking algorithm
+and will keep the original record of the vulnerability
+(if it was first identified by Semgrep, then the Semgrep finding).
+
+NOTE:
+In case a duplicated vulnerability was already introduced (in the interim time until the deduplication is available),the deduplication capability will not deduplicate it. The capability will be relevant only for validating new vulnerabilities that are not already duplicated.
 
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For an overview of GitLab Advanced SAST and how it works, see [GitLab Advanced SAST: Accelerating Vulnerability Resolution](https://youtu.be/xDa1MHOcyn8).
@@ -47,7 +54,7 @@ To minimize noise, Advanced SAST only reports taint-based vulnerabilities when t
 Other products may report vulnerabilities with less validation.
 
 Advanced SAST is tuned to emphasize input that crosses trust boundaries, like values that are sourced from HTTP requests.
-The set of untrusted input sources does not include command-line arguments, environment variables, or other inputs that are typically provided by the user operating the program.
+The set of untrusted input sources does not include command-line arguments, enviroment variables, or other inputs that are typically provided by the user operating the program.
 
 For details of which types of vulnerabilities Advanced SAST detects, see [Advanced SAST CWE coverage](advanced_sast_coverage.md).
 
@@ -172,11 +179,6 @@ On GitLab self-managed, you can activate the view by [enabling the required feat
 ## Troubleshooting
 
 If you encounter issues while using GitLab Advanced SAST, refer to the [troubleshooting guide](troubleshooting.md).
-
-## Customize Advanced SAST
-
-You can disable Advanced SAST rules or edit their metadata, just as you can other analyzers.
-For details, see [Customize rulesets](customize_rulesets.md#disable-predefined-advanced-sast-rules).
 
 ## Feedback
 

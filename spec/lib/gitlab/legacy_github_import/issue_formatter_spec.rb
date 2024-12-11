@@ -3,8 +3,6 @@
 require 'spec_helper'
 
 RSpec.describe Gitlab::LegacyGithubImport::IssueFormatter, :clean_gitlab_redis_shared_state, feature_category: :importers do
-  include Import::GiteaHelper
-
   let_it_be(:project) do
     create(
       :project,
@@ -150,7 +148,7 @@ RSpec.describe Gitlab::LegacyGithubImport::IssueFormatter, :clean_gitlab_redis_s
         let(:raw_data) { base_data.merge(assignee: octocat) }
 
         before do
-          stub_user_mapping_chain(project, false)
+          allow(project).to receive_message_chain(:import_data, :user_mapping_enabled?).and_return(false)
         end
 
         it 'returns nil as assignee_id when is not a GitLab user' do
@@ -218,7 +216,7 @@ RSpec.describe Gitlab::LegacyGithubImport::IssueFormatter, :clean_gitlab_redis_s
         let(:raw_data) { base_data.merge(user: octocat) }
 
         before do
-          stub_user_mapping_chain(project, false)
+          allow(project).to receive_message_chain(:import_data, :user_mapping_enabled?).and_return(false)
         end
 
         it 'returns project creator_id as author_id when is not a GitLab user' do
@@ -409,7 +407,7 @@ RSpec.describe Gitlab::LegacyGithubImport::IssueFormatter, :clean_gitlab_redis_s
 
     context 'when user contribution mapping is disabled' do
       before do
-        stub_user_mapping_chain(project, false)
+        allow(project).to receive_message_chain(:import_data, :user_mapping_enabled?).and_return(false)
       end
 
       it 'does not push any placeholder references' do
