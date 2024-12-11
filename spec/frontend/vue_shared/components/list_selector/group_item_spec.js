@@ -8,25 +8,26 @@ describe('GroupItem spec', () => {
 
   const MOCK_GROUP = { id: 123, fullName: 'Group 1', name: 'group1', avatarUrl: 'some/avatar.jpg' };
 
-  const createComponent = (props, options) => {
+  const createComponent = (props) => {
     wrapper = mountExtended(GroupItem, {
       propsData: {
         data: MOCK_GROUP,
         ...props,
       },
-      ...options,
     });
   };
 
   const findAvatar = () => wrapper.findComponent(GlAvatar);
-  const findDeleteButton = () => wrapper.findByTestId('delete-group-btn');
+  const findDeleteButton = () => wrapper.findByRole('button', { fullName: 'Delete Group 1' });
 
   beforeEach(() => createComponent());
 
   it('renders an Avatar component', () => {
     expect(findAvatar().props('size')).toBe(32);
-    expect(findAvatar().props('src')).toBe(MOCK_GROUP.avatarUrl);
-    expect(findAvatar().attributes('alt')).toBe(MOCK_GROUP.fullName);
+    expect(findAvatar().attributes()).toMatchObject({
+      src: MOCK_GROUP.avatarUrl,
+      alt: MOCK_GROUP.fullName,
+    });
   });
 
   it('renders a fullName and name', () => {
@@ -39,12 +40,7 @@ describe('GroupItem spec', () => {
   });
 
   describe('hidden groups', () => {
-    beforeEach(() =>
-      createComponent(
-        { data: { ...MOCK_GROUP, type: 'hidden_groups' } },
-        { stubs: { HiddenGroupsItem } },
-      ),
-    );
+    beforeEach(() => createComponent({ data: { ...MOCK_GROUP, type: 'hidden_groups' } }));
 
     const findHiddenGroupsItem = () => wrapper.findComponent(HiddenGroupsItem);
 

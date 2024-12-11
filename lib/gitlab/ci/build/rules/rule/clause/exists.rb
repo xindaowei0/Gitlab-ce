@@ -44,7 +44,7 @@ module Gitlab
 
         def expand_globs(context)
           @globs.map do |glob|
-            expand_value_nested(glob, context)
+            expand_value(glob, context)
           end
         end
 
@@ -139,7 +139,7 @@ module Gitlab
         end
 
         def find_context_project(user, context)
-          full_path = expand_value_nested(@project_path, context)
+          full_path = expand_value(@project_path, context)
           project = Project.find_by_full_path(full_path)
 
           unless project
@@ -159,7 +159,7 @@ module Gitlab
         def find_context_sha(project, context)
           return project.commit&.sha unless @ref
 
-          ref = expand_value_nested(@ref, context)
+          ref = expand_value(@ref, context)
           commit = project.commit(ref)
 
           unless commit
@@ -181,8 +181,8 @@ module Gitlab
           end
         end
 
-        def expand_value_nested(value, context)
-          ExpandVariables.expand_existing(value, -> { context.variables_hash_expanded })
+        def expand_value(value, context)
+          ExpandVariables.expand_existing(value, -> { context.variables_hash })
         end
       end
     end

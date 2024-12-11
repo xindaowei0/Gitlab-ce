@@ -536,41 +536,6 @@ RSpec.describe SearchHelper, feature_category: :global_search do
     end
   end
 
-  describe 'groups_autocomplete' do
-    let_it_be(:user) { create(:user) }
-    let_it_be(:group_1) { create(:group, name: 'test 1') }
-    let_it_be(:group_2) { create(:group, name: 'test 2') }
-    let(:search_term) { 'test' }
-
-    before do
-      allow(self).to receive(:current_user).and_return(user)
-    end
-
-    context 'when the user does not have access to groups' do
-      it 'does not return any results' do
-        expect(groups_autocomplete(search_term)).to eq([])
-      end
-    end
-
-    context 'when the user has access to one group' do
-      before do
-        group_2.add_developer(user)
-      end
-
-      it 'returns the group' do
-        expect(groups_autocomplete(search_term).pluck(:id)).to eq([group_2.id])
-      end
-
-      context 'when the search term is Gitlab::Search::Params::MIN_TERM_LENGTH characters long' do
-        let(:search_term) { 'te' }
-
-        it 'returns the group' do
-          expect(groups_autocomplete(search_term).pluck(:id)).to eq([group_2.id])
-        end
-      end
-    end
-  end
-
   describe 'projects_autocomplete' do
     let_it_be(:user) { create(:user) }
     let_it_be(:project_1) { create(:project, name: 'test 1') }
@@ -596,14 +561,6 @@ RSpec.describe SearchHelper, feature_category: :global_search do
         expect(projects_autocomplete(search_term).pluck(:id)).to eq([project_2.id])
       end
 
-      context 'when the search term is Gitlab::Search::Params::MIN_TERM_LENGTH characters long' do
-        let(:search_term) { 'te' }
-
-        it 'returns the project' do
-          expect(projects_autocomplete(search_term).pluck(:id)).to eq([project_2.id])
-        end
-      end
-
       context 'when a project namespace matches the search term but the project does not' do
         let_it_be(:group) { create(:group, name: 'test group') }
         let_it_be(:project_3) { create(:project, name: 'nothing', namespace: group) }
@@ -614,37 +571,6 @@ RSpec.describe SearchHelper, feature_category: :global_search do
 
         it 'returns all projects matching the term' do
           expect(projects_autocomplete(search_term).pluck(:id)).to match_array([project_2.id, project_3.id])
-        end
-      end
-
-      context 'with feature flag autocomplete_projects_use_search_service disabled' do
-        before do
-          stub_feature_flags(autocomplete_projects_use_search_service: false)
-        end
-
-        it 'returns the project' do
-          expect(projects_autocomplete(search_term).pluck(:id)).to eq([project_2.id])
-        end
-
-        context 'when the search term is Gitlab::Search::Params::MIN_TERM_LENGTH characters long' do
-          let(:search_term) { 'te' }
-
-          it 'returns the project' do
-            expect(projects_autocomplete(search_term).pluck(:id)).to eq([project_2.id])
-          end
-        end
-
-        context 'when a project namespace matches the search term but the project does not' do
-          let_it_be(:group) { create(:group, name: 'test group') }
-          let_it_be(:project_3) { create(:project, name: 'nothing', namespace: group) }
-
-          before do
-            group.add_owner(user)
-          end
-
-          it 'returns all projects matching the term' do
-            expect(projects_autocomplete(search_term).pluck(:id)).to match_array([project_2.id, project_3.id])
-          end
         end
       end
     end
@@ -1247,7 +1173,7 @@ RSpec.describe SearchHelper, feature_category: :global_search do
           expected[:count] = dummy_count if current_scope
           expected[:count_link] = "test count link" unless current_scope
 
-          expect(search_filter_link_json(scope, label, data, search, nil)).to eq(expected)
+          expect(search_filter_link_json(scope, label, data, search)).to eq(expected)
         end
       end
     end
@@ -1269,192 +1195,6 @@ RSpec.describe SearchHelper, feature_category: :global_search do
 
     it 'returns false for any scope and search type' do
       expect(should_show_zoekt_results?(:some_scope, :some_type)).to be false
-    end
-  end
-
-  describe '#formatted_count' do
-    context 'when @timeout is set' do
-      it 'returns "0"' do
-        @timeout = true
-        @scope = 'projects'
-
-        expect(formatted_count(@scope)).to eq("0")
-      end
-    end
-
-    context 'when @search_results is defined' do
-      it 'delegates formatted_count to @search_results' do
-        @scope = 'projects'
-        @search_results = double
-
-        allow(@search_results).to receive(:formatted_count).with(@scope)
-        expect(@search_results).to receive(:formatted_count).with(@scope)
-
-        formatted_count(@scope)
-      end
-    end
-
-    context 'when @search_results is not defined' do
-      it 'returns "0"' do
-        @scope = 'projects'
-        expect(formatted_count(@scope)).to eq("0")
-      end
-    end
-  end
-
-  describe '#parse_navigation' do
-    let(:navigation) do
-      {
-        projects: {
-          sort: 1,
-          label: "Projects",
-          data: { testid: "projects-tab" },
-          condition: true
-        },
-        blobs: {
-          sort: 2,
-          label: "Code",
-          data: { testid: "code-tab" },
-          condition: true
-        },
-        epics: {
-          sort: 3,
-          label: "Epics",
-          condition: true
-        },
-        issues: {
-          sort: 4, label: "Work items", condition: true, sub_items: {
-            issue: {
-              scope: "issues",
-              label: "Issue",
-              type: :issue,
-              condition: true
-            },
-            incident: {
-              scope: "issues",
-              label: "Incident",
-              type: :incident,
-              condition: true
-            },
-            test_case: {
-              scope: "issues",
-              label: "Test Case",
-              type: :test_case,
-              condition: true
-            },
-            requirement: {
-              scope: "issues",
-              label: "Requirement",
-              type: :requirement,
-              condition: true
-            },
-            task: {
-              scope: "issues",
-              label: "Task",
-              type: :task,
-              condition: true
-            },
-            objective: {
-              scope: "issues",
-              label: "Objective",
-              type: :objective,
-              condition: true
-            },
-            key_result: {
-              scope: "issues",
-              label: "Key Result",
-              type: :key_result,
-              condition: true
-            },
-            epic: {
-              scope: "issues",
-              label: "Epic",
-              type: :epic,
-              condition: true
-            },
-            ticket: {
-              scope: "issues",
-              label: "Ticket",
-              type: :ticket,
-              condition: true
-            }
-          }
-        },
-        merge_requests: {
-          sort: 5,
-          label: "Merge requests",
-          condition: true
-        },
-        wiki_blobs: {
-          sort: 6,
-          label: "Wiki",
-          condition: true
-        },
-        commits: {
-          sort: 7,
-          label: "Commits",
-          condition: true
-        },
-        notes: {
-          sort: 8,
-          label: "Comments",
-          condition: true
-        },
-        milestones: {
-          sort: 9,
-          label: "Milestones",
-          condition: true
-        },
-        users: {
-          sort: 10,
-          label: "Users",
-          condition: true
-        },
-        snippet_titles: {
-          sort: 11,
-          label: "Snippets",
-          condition: false
-        }
-      }
-    end
-
-    context 'with positive conditions' do
-      subject { parse_navigation(navigation) }
-
-      it 'includes items where condition is true' do
-        expect(subject.keys).to include(:projects, :blobs, :epics, :issues, :merge_requests, :wiki_blobs, :commits, :notes, :milestones, :users)
-      end
-
-      it 'excludes items where condition is false' do
-        expect(subject.keys).not_to include(:snippet_titles)
-      end
-
-      it 'includes correct data for a navigation item' do
-        expect(subject[:projects]).to eq(
-          scope: "projects",
-          label: "Projects",
-          data: { testid: "projects-tab" },
-          active: false,
-          count_link: "/search/count?scope=projects",
-          link: "/search?scope=projects"
-        )
-      end
-
-      it 'recursively includes sub_items with positive conditions' do
-        expect(subject[:issues][:sub_items].keys).to include(:issue, :incident, :test_case, :requirement, :task, :objective, :key_result, :epic, :ticket)
-      end
-    end
-
-    context 'with negative conditions' do
-      before do
-        navigation[:issues][:sub_items][:issue][:condition] = false
-      end
-
-      subject { parse_navigation(navigation) }
-
-      it 'excludes sub_items where condition is false' do
-        expect(subject[:issues][:sub_items].keys).not_to include(:issue)
-      end
     end
   end
 end

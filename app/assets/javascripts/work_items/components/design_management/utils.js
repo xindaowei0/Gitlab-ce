@@ -24,15 +24,14 @@ export const getPageLayoutElement = () => document.querySelector('.layout-page')
 
 export const designWidgetOf = (data) => findDesignWidget(data.workItem.widgets);
 
-export const extractCurrentDiscussion = (discussions, id) =>
-  discussions.nodes.find((discussion) => discussion.id === id);
-
 /**
  * Generates optimistic response for a design upload mutation
  * @param {Array<File>} files
  */
 export const designUploadOptimisticResponse = (files) => {
   const designs = files.map((file) => ({
+    // False positive i18n lint: https://gitlab.com/gitlab-org/frontend/eslint-plugin-i18n/issues/26
+    // eslint-disable-next-line @gitlab/require-i18n-strings
     __typename: 'Design',
     id: -uniqueId(),
     image: '',
@@ -76,6 +75,8 @@ export const designUploadOptimisticResponse = (files) => {
   }));
 
   return {
+    // False positive i18n lint: https://gitlab.com/gitlab-org/frontend/eslint-plugin-i18n/issues/26
+    // eslint-disable-next-line @gitlab/require-i18n-strings
     __typename: 'Mutation',
     designManagementUpload: {
       __typename: 'DesignManagementUploadPayload',
@@ -85,23 +86,3 @@ export const designUploadOptimisticResponse = (files) => {
     },
   };
 };
-
-/**
- * Generates optimistic response for a design pin move mutation
- *  @param {Object} note
- *  @param {Object} position
- */
-export const repositionImageDiffNoteOptimisticResponse = (note, { position }) => ({
-  __typename: 'Mutation',
-  repositionImageDiffNote: {
-    __typename: 'RepositionImageDiffNotePayload',
-    note: {
-      ...note,
-      position: {
-        ...note.position,
-        ...position,
-      },
-    },
-    errors: [],
-  },
-});

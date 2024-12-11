@@ -1,5 +1,5 @@
 ---
-stage: Application Security Testing
+stage: Secure
 group: Static Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
@@ -16,15 +16,6 @@ It automatically chooses which analyzers to run based on which programming langu
 Each analyzer processes the code, then uses rules to find possible weaknesses in source code.
 The analyzer's rules determine what types of weaknesses it reports.
 
-## Scope of rules
-
-GitLab SAST focuses on security weaknesses and vulnerabilities. It does not aim to find general bugs or assess overall code quality or maintainability.
-
-GitLab manages the detection ruleset with a focus on identifying actionable security weaknesses and vulnerabilities.
-The ruleset is designed to provide broad coverage against the most impactful vulnerabilities while minimizing false positives (reported vulnerabilities where no vulnerability exists).
-
-GitLab SAST is designed to be used in its default configuration, but you can [configure detection rules](#configure-rules-in-your-projects) if needed.
-
 ## Source of rules
 
 ### Advanced SAST
@@ -35,8 +26,6 @@ DETAILS:
 GitLab creates, maintains, and supports the rules for [Advanced SAST](gitlab_advanced_sast.md).
 Its rules are custom-built to leverage the Advanced SAST scanning engine's cross-file, cross-function analysis capabilities.
 The Advanced SAST ruleset is not open source, and is not the same ruleset as any other analyzer.
-
-For details of which types of vulnerabilities Advanced SAST detects, see [When vulnerabilities are reported](gitlab_advanced_sast.md#when-vulnerabilities-are-reported).
 
 ### Semgrep-based analyzer
 

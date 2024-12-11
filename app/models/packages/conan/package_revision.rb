@@ -5,7 +5,7 @@ module Packages
     class PackageRevision < ApplicationRecord
       include ShaAttribute
 
-      REVISION_LENGTH_MAX = 40
+      REVISION_LENGTH_MAX = 20
 
       sha_attribute :revision
 
@@ -13,8 +13,6 @@ module Packages
       belongs_to :package_reference, class_name: 'Packages::Conan::PackageReference',
         inverse_of: :package_revisions
       belongs_to :project
-
-      has_many :file_metadata, inverse_of: :package_revision, class_name: 'Packages::Conan::FileMetadatum'
 
       validates :package, :package_reference, :project, presence: true
       validates :revision, presence: true, bytesize: { maximum: -> { REVISION_LENGTH_MAX } },

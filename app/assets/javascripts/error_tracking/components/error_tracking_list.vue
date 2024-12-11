@@ -441,12 +441,12 @@ export default {
           <template #cell(error)="errors">
             <div class="gl-flex gl-flex-col">
               <gl-link
-                class="gl-flex gl-max-w-full gl-text-default"
+                class="gl-flex gl-max-w-full gl-text-primary"
                 :href="getDetailsLink(errors.item.id)"
               >
                 <strong class="gl-truncate">{{ errors.item.title.trim() }}</strong>
               </gl-link>
-              <span class="gl-max-w-full gl-truncate gl-text-subtle">
+              <span class="gl-max-w-full gl-truncate gl-text-secondary">
                 {{ errors.item.culprit }}
               </span>
             </div>
@@ -469,7 +469,7 @@ export default {
           </template>
 
           <template #cell(lastSeen)="errors">
-            <time-ago :time="errors.item.lastSeen" class="gl-text-subtle" />
+            <time-ago :time="errors.item.lastSeen" class="gl-text-secondary" />
           </template>
 
           <template #cell(status)="errors">

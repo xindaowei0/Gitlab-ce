@@ -16,7 +16,8 @@ module Gitlab
         end
 
         def internal_event_exists?(event_name)
-          internal_event_actions.include?(event_name) ||
+          definitions
+            .any? { |event| event.attributes[:internal_events] && event.action == event_name } ||
             Gitlab::UsageDataCounters::HLLRedisCounter.legacy_event?(event_name)
         end
 
@@ -45,12 +46,6 @@ module Gitlab
         def load_all_from_path(glob_path)
           Dir.glob(glob_path).map { |path| load_from_file(path) }
         end
-
-        def internal_event_actions
-          @internal_event_actions ||= definitions
-            .filter_map { |event| event.action if event.attributes[:internal_events] }
-            .to_set
-        end
       end
 
       def initialize(path, opts = {})
@@ -73,10 +68,6 @@ module Gitlab
 
       def action
         attributes[:action]
-      end
-
-      def extra_tracking_classes
-        attributes[:extra_tracking_classes]&.map(&:constantize) || []
       end
 
       private

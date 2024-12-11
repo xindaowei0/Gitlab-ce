@@ -1,11 +1,9 @@
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
 import { GlAlert, GlLoadingIcon } from '@gitlab/ui';
-import namespaceWorkItemTypesQueryResponse from 'test_fixtures/graphql/work_items/namespace_work_item_types.query.graphql.json';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
-import setWindowLocation from 'helpers/set_window_location_helper';
 import { createAlert } from '~/alert';
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
 import WorkItemTree from '~/work_items/components/work_item_links/work_item_tree.vue';
@@ -14,9 +12,7 @@ import WorkItemLinksForm from '~/work_items/components/work_item_links/work_item
 import WorkItemActionsSplitButton from '~/work_items/components/work_item_links/work_item_actions_split_button.vue';
 import WorkItemMoreActions from '~/work_items/components/shared/work_item_more_actions.vue';
 import WorkItemRolledUpData from '~/work_items/components/work_item_links/work_item_rolled_up_data.vue';
-import WorkItemRolledUpCount from '~/work_items/components/work_item_links/work_item_rolled_up_count.vue';
 import getWorkItemTreeQuery from '~/work_items/graphql/work_item_tree.query.graphql';
-import namespaceWorkItemTypesQuery from '~/work_items/graphql/namespace_work_item_types.query.graphql';
 import {
   FORM_TYPES,
   WORK_ITEM_TYPE_ENUM_OBJECTIVE,
@@ -26,8 +22,6 @@ import {
   WORK_ITEM_TYPE_VALUE_EPIC,
   WORK_ITEM_TYPE_VALUE_OBJECTIVE,
   WORK_ITEM_TYPE_VALUE_TASK,
-  WORKITEM_TREE_SHOWLABELS_LOCALSTORAGEKEY,
-  WORKITEM_TREE_SHOWCLOSED_LOCALSTORAGEKEY,
 } from '~/work_items/constants';
 import { useLocalStorageSpy } from 'helpers/local_storage_helper';
 import * as utils from '~/work_items/utils';
@@ -36,7 +30,6 @@ import {
   workItemHierarchyPaginatedTreeResponse,
   workItemHierarchyTreeEmptyResponse,
   workItemHierarchyNoUpdatePermissionResponse,
-  workItemHierarchyTreeSingleClosedItemResponse,
   mockRolledUpCountsByType,
 } from '../../mock_data';
 
@@ -50,9 +43,6 @@ describe('WorkItemTree', () => {
   const workItemHierarchyTreeResponseHandler = jest
     .fn()
     .mockResolvedValue(workItemHierarchyTreeResponse);
-  const namespaceWorkItemTypesQueryHandler = jest
-    .fn()
-    .mockResolvedValue(namespaceWorkItemTypesQueryResponse);
 
   const findEmptyState = () => wrapper.findByTestId('crud-empty');
   const findLoadingIcon = () => wrapper.findComponent(GlLoadingIcon);
@@ -63,7 +53,6 @@ describe('WorkItemTree', () => {
   const findMoreActions = () => wrapper.findComponent(WorkItemMoreActions);
   const findCrudComponent = () => wrapper.findComponent(CrudComponent);
   const findRolledUpData = () => wrapper.findComponent(WorkItemRolledUpData);
-  const findRolledUpCount = () => wrapper.findComponent(WorkItemRolledUpCount);
 
   const createComponent = async ({
     workItemType = 'Objective',
@@ -87,10 +76,7 @@ describe('WorkItemTree', () => {
         canUpdate,
         canUpdateChildren,
       },
-      apolloProvider: createMockApollo([
-        [getWorkItemTreeQuery, workItemHierarchyTreeHandler],
-        [namespaceWorkItemTypesQuery, namespaceWorkItemTypesQueryHandler],
-      ]),
+      apolloProvider: createMockApollo([[getWorkItemTreeQuery, workItemHierarchyTreeHandler]]),
       provide: {
         hasSubepicsFeature,
       },
@@ -101,10 +87,6 @@ describe('WorkItemTree', () => {
       await waitForPromises();
     }
   };
-
-  beforeEach(() => {
-    utils.saveToggleToLocalStorage(WORKITEM_TREE_SHOWCLOSED_LOCALSTORAGEKEY, true);
-  });
 
   it('displays Add button', () => {
     createComponent();
@@ -307,8 +289,8 @@ describe('WorkItemTree', () => {
     useLocalStorageSpy();
 
     beforeEach(async () => {
-      jest.spyOn(utils, 'getToggleFromLocalStorage');
-      jest.spyOn(utils, 'saveToggleToLocalStorage');
+      jest.spyOn(utils, 'getShowLabelsFromLocalStorage');
+      jest.spyOn(utils, 'saveShowLabelsToLocalStorage');
       await createComponent();
     });
 
@@ -332,47 +314,31 @@ describe('WorkItemTree', () => {
       expect(findMoreActions().props('showViewRoadmapAction')).toBe(true);
     });
 
-    it.each`
-      toggleName      | toggleEvent
-      ${'showLabels'} | ${'toggle-show-labels'}
-      ${'showClosed'} | ${'toggle-show-closed'}
-    `(
-      'toggles `$toggleName` when `$toggleEvent` is emitted',
-      async ({ toggleName, toggleEvent }) => {
-        await createComponent();
+    it('toggles `showLabels` when `toggle-show-labels` is emitted', async () => {
+      await createComponent();
 
-        expect(findMoreActions().props(toggleName)).toBe(true);
+      expect(findWorkItemLinkChildrenWrapper().props('showLabels')).toBe(true);
 
-        await findMoreActions().vm.$emit(toggleEvent);
-
-        expect(findMoreActions().props(toggleName)).toBe(false);
-
-        await findMoreActions().vm.$emit(toggleEvent);
-
-        expect(findMoreActions().props(toggleName)).toBe(true);
-      },
-    );
-
-    it('calls saveToggleToLocalStorage on toggle', () => {
       findMoreActions().vm.$emit('toggle-show-labels');
-      expect(utils.saveToggleToLocalStorage).toHaveBeenCalled();
+
+      await nextTick();
+
+      expect(findWorkItemLinkChildrenWrapper().props('showLabels')).toBe(false);
+
+      findMoreActions().vm.$emit('toggle-show-labels');
+
+      await nextTick();
+
+      expect(findWorkItemLinkChildrenWrapper().props('showLabels')).toBe(true);
     });
 
-    it('calls saveToggleToLocalStorage on toggle-show-closed', () => {
-      findMoreActions().vm.$emit('toggle-show-closed');
-      expect(utils.saveToggleToLocalStorage).toHaveBeenCalled();
+    it('calls saveShowLabelsToLocalStorage on toggle', () => {
+      findMoreActions().vm.$emit('toggle-show-labels');
+      expect(utils.saveShowLabelsToLocalStorage).toHaveBeenCalled();
     });
 
-    it('calls getToggleFromLocalStorage on mount for showClosed', () => {
-      expect(utils.getToggleFromLocalStorage).toHaveBeenCalledWith(
-        WORKITEM_TREE_SHOWLABELS_LOCALSTORAGEKEY,
-      );
-    });
-
-    it('calls getToggleFromLocalStorage on mount for showLabels', () => {
-      expect(utils.getToggleFromLocalStorage).toHaveBeenCalledWith(
-        WORKITEM_TREE_SHOWCLOSED_LOCALSTORAGEKEY,
-      );
+    it('calls getShowLabelsFromLocalStorage on mount', () => {
+      expect(utils.getShowLabelsFromLocalStorage).toHaveBeenCalled();
     });
   });
 
@@ -386,75 +352,17 @@ describe('WorkItemTree', () => {
     createComponent({ shouldWaitForPromise: false });
 
     expect(findRolledUpData().exists()).toBe(false);
-    expect(findRolledUpCount().exists()).toBe(false);
 
     await waitForPromises();
 
     expect(findRolledUpData().exists()).toBe(true);
-    expect(findRolledUpCount().exists()).toBe(true);
 
     expect(findRolledUpData().props()).toEqual({
       workItemId: 'gid://gitlab/WorkItem/2',
       workItemIid: '2',
       workItemType: 'Objective',
-      fullPath: 'test/project',
-    });
-
-    expect(findRolledUpCount().props()).toEqual({
-      hideCountWhenZero: false,
-      infoType: 'badge',
       rolledUpCountsByType: mockRolledUpCountsByType,
-    });
-  });
-
-  it('fetches widget definitions and passes formatted allowed children by type to children wrapper', async () => {
-    await createComponent();
-
-    expect(namespaceWorkItemTypesQueryHandler).toHaveBeenCalled();
-    await nextTick();
-
-    expect(findWorkItemLinkChildrenWrapper().props('allowedChildrenByType')).toEqual({
-      Epic: ['Epic', 'Issue'],
-      Incident: ['Task'],
-      Issue: ['Task'],
-      Objective: ['Key Result', 'Objective'],
-      Ticket: ['Task'],
-    });
-  });
-
-  it('displays no child items open message', async () => {
-    await createComponent({
-      workItemHierarchyTreeHandler: jest
-        .fn()
-        .mockResolvedValue(workItemHierarchyTreeSingleClosedItemResponse),
-    });
-
-    expect(wrapper.findByTestId('work-item-no-child-items-open').exists()).toBe(false);
-
-    await findMoreActions().vm.$emit('toggle-show-closed');
-
-    expect(wrapper.findByTestId('work-item-no-child-items-open').text()).toBe(
-      'No child items are currently open.',
-    );
-  });
-
-  describe('when there is show URL parameter', () => {
-    it('emits `show-modal` event when child work item id is encoded in the URL', async () => {
-      const encodedWorkItemId = btoa(JSON.stringify({ id: 31 }));
-      setWindowLocation(`?show=${encodedWorkItemId}`);
-      await createComponent();
-
-      expect(wrapper.emitted('show-modal')).toEqual([
-        [{ modalWorkItem: expect.objectContaining({ id: 'gid://gitlab/WorkItem/31' }) }],
-      ]);
-    });
-
-    it('does not emit `show-modal` event when child work item id is not encoded in the URL', async () => {
-      const encodedWorkItemId = btoa(JSON.stringify({ id: 1 }));
-      setWindowLocation(`?show=${encodedWorkItemId}`);
-      await createComponent();
-
-      expect(wrapper.emitted('show-modal')).toBeUndefined();
+      fullPath: 'test/project',
     });
   });
 });
