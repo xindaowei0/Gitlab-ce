@@ -9,6 +9,7 @@ fragment MergeRequestFragment on MergeRequest {
   state
   title
   updatedAt
+  mergedAt
   upvotes
   userDiscussionsCount @include(if: $isSignedIn)
   webUrl
