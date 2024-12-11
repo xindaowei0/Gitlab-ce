@@ -8,7 +8,8 @@ class Projects::PipelinesController < Projects::ApplicationController
   urgency :low, [
     :index, :new, :builds, :show, :failures, :create,
     :stage, :retry, :cancel, :test_report,
-    :charts, :destroy, :status, :manual_variables
+    :charts, :destroy, :status, :manual_variables,
+    :durations
   ]
 
   before_action only: [:charts] do
@@ -27,8 +28,9 @@ class Projects::PipelinesController < Projects::ApplicationController
   before_action :authorize_cancel_pipeline!, only: [:cancel]
   before_action :ensure_pipeline, only: [:show, :downloadable_artifacts]
   before_action :reject_if_build_artifacts_size_refreshing!, only: [:destroy]
-  before_action only: [:show, :builds, :failures, :test_report, :manual_variables] do
+  before_action only: [:show, :builds, :failures, :test_report, :durations, :manual_variables] do
     push_frontend_feature_flag(:ci_show_manual_variables_in_pipeline, project)
+    push_frontend_feature_flag(:ci_pipeline_durations_tab, project)
   end
 
   # Will be removed with https://gitlab.com/gitlab-org/gitlab/-/issues/225596
@@ -55,7 +57,8 @@ class Projects::PipelinesController < Projects::ApplicationController
   feature_category :continuous_integration, [
     :charts, :show, :stage, :cancel, :retry,
     :builds, :failures, :status,
-    :index, :new, :destroy, :manual_variables
+    :index, :new, :destroy, :manual_variables,
+    :durations
   ]
   feature_category :pipeline_composition, [:create]
   feature_category :code_testing, [:test_report]
@@ -141,6 +144,10 @@ class Projects::PipelinesController < Projects::ApplicationController
   end
 
   def builds
+    render_show
+  end
+
+  def durations
     render_show
   end
 

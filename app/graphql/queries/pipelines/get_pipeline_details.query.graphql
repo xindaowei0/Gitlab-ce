@@ -54,6 +54,8 @@ query getPipelineDetails($projectPath: ID!, $iid: ID!) {
       iid
       complete
       usesNeeds
+      startedAt
+      finishedAt
       userPermissions {
         updatePipeline
       }
@@ -109,6 +111,9 @@ query getPipelineDetails($projectPath: ID!, $iid: ID!) {
                   name
                   kind
                   scheduledAt
+                  startedAt
+                  finishedAt
+                  webPath
                   needs {
                     __typename
                     nodes {

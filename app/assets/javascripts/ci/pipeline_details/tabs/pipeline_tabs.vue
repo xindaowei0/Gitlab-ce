@@ -12,6 +12,7 @@ import {
   pipelineTabName,
   testReportTabName,
   manualVariablesTabName,
+  durationsTabName,
 } from '../constants';
 
 export default {
@@ -22,6 +23,7 @@ export default {
       pipelineTitle: __('Pipeline'),
       testsTitle: __('Tests'),
       manualVariables: __('Manual Variables'),
+      durations: __('Durations'),
     },
   },
   tabNames: {
@@ -30,6 +32,7 @@ export default {
     failures: failedJobsTabName,
     tests: testReportTabName,
     manualVariables: manualVariablesTabName,
+    durations: durationsTabName,
   },
   components: {
     GlBadge,
@@ -54,6 +57,9 @@ export default {
   computed: {
     showFailedJobsTab() {
       return this.failedJobsCount > 0;
+    },
+    showDurationsTab() {
+      return this.glFeatures.ciPipelineDurationsTab;
     },
     manualVariablesEnabled() {
       return (
@@ -144,6 +150,16 @@ export default {
         <span class="gl-mr-2">{{ $options.i18n.tabs.testsTitle }}</span>
         <gl-badge data-testid="tests-counter">{{ testsCount }}</gl-badge>
       </template>
+      <router-view />
+    </gl-tab>
+    <gl-tab
+      v-if="showDurationsTab"
+      :title="$options.i18n.tabs.durations"
+      :active="isActive($options.tabNames.durations)"
+      data-testid="durations-tab"
+      lazy
+      @click="navigateTo($options.tabNames.durations)"
+    >
       <router-view />
     </gl-tab>
     <local-storage-sync

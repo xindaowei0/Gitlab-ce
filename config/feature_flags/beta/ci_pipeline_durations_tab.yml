@@ -1,0 +1,9 @@
+---
+name: ci_pipeline_durations_tab
+feature_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/508903
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/175407
+rollout_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/508904
+milestone: '17.7'
+group: group::developer tooling
+type: beta
+default_enabled: false

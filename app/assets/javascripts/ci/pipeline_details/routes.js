@@ -3,12 +3,14 @@ import FailedJobsApp from './jobs/failed_jobs_app.vue';
 import JobsApp from './jobs/jobs_app.vue';
 import TestReports from './test_reports/test_reports.vue';
 import ManualVariables from './manual_variables/manual_variables.vue';
+import DurationsApp from './durations/durations_app.vue';
 import {
   pipelineTabName,
   jobsTabName,
   failedJobsTabName,
   testReportTabName,
   manualVariablesTabName,
+  durationsTabName,
 } from './constants';
 
 export const routes = [
@@ -17,4 +19,5 @@ export const routes = [
   { name: failedJobsTabName, path: '/failures', component: FailedJobsApp },
   { name: testReportTabName, path: '/test_report', component: TestReports },
   { name: manualVariablesTabName, path: '/manual_variables', component: ManualVariables },
+  { name: durationsTabName, path: '/durations', component: DurationsApp },
 ];

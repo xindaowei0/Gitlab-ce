@@ -30,6 +30,7 @@ export const manualVariablesTabName = 'manual_variables';
 export const securityTabName = 'security';
 export const licensesTabName = 'licenses';
 export const codeQualityTabName = 'codequality_report';
+export const durationsTabName = 'durations';
 
 export const validPipelineTabNames = [
   jobsTabName,
@@ -39,6 +40,7 @@ export const validPipelineTabNames = [
   licensesTabName,
   codeQualityTabName,
   manualVariablesTabName,
+  durationsTabName,
 ];
 
 export const TOAST_MESSAGE = s__('Pipeline|Creating pipeline.');
