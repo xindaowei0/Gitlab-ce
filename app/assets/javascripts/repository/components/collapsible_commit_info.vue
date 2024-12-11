@@ -65,7 +65,7 @@ export default {
 </script>
 
 <template>
-  <div class="well-segment !gl-px-4 !gl-py-3">
+  <div class="!gl-px-4 !gl-py-3">
     <div class="gl-flex gl-flex-wrap gl-items-center gl-justify-between">
       <div class="gl-flex gl-items-center gl-gap-3 gl-text-sm">
         <user-avatar-link

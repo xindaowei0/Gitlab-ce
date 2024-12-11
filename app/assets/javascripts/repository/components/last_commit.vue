@@ -118,30 +118,33 @@ export default {
 
   <div v-else-if="commit">
     <commit-info :commit="commit" class="gl-hidden sm:gl-flex">
-      <div class="commit-actions gl-flex gl-items-center gl-gap-3">
+      <div class="commit-actions gl-flex gl-items-start gl-gap-3">
         <signature-badge v-if="commit.signature" :signature="commit.signature" class="gl-h-7" />
-        <div v-if="commit.pipeline" class="gl-ml-5 gl-flex gl-h-7 gl-items-center">
+        <div v-if="commit.pipeline" class="gl-ml-5 gl-flex gl-h-7 gl-items-start">
           <ci-icon
             :status="commit.pipeline.detailedStatus"
             :aria-label="statusTitle"
             class="js-commit-pipeline gl-mr-2"
           />
         </div>
-        <gl-button-group class="js-commit-sha-group gl-ml-4 gl-flex gl-items-center">
+        <gl-button-group class="js-commit-sha-group gl-flex gl-items-start">
           <gl-button
             label
+            size="small"
             class="gl-font-monospace dark:!gl-bg-strong"
             data-testid="last-commit-id-label"
             >{{ showCommitId }}</gl-button
           >
           <clipboard-button
             :text="commit.sha"
+            size="small"
             :title="__('Copy commit SHA')"
             class="input-group-text dark:!gl-border-l-section"
           />
         </gl-button-group>
         <gl-button
           category="secondary"
+          size="small"
           data-testid="last-commit-history"
           :href="historyUrl"
           class="!gl-ml-0"

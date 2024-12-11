@@ -7,10 +7,10 @@ exports[`Repository last commit component renders commit widget 1`] = `
     commit="[object Object]"
   >
     <div
-      class="commit-actions gl-flex gl-gap-3 gl-items-center"
+      class="commit-actions gl-flex gl-gap-3 gl-items-start"
     >
       <div
-        class="gl-flex gl-h-7 gl-items-center gl-ml-5"
+        class="gl-flex gl-h-7 gl-items-start gl-ml-5"
       >
         <ci-icon-stub
           aria-label="Pipeline: failed"
@@ -21,7 +21,7 @@ exports[`Repository last commit component renders commit widget 1`] = `
         />
       </div>
       <gl-button-group-stub
-        class="gl-flex gl-items-center gl-ml-4 js-commit-sha-group"
+        class="gl-flex gl-items-start js-commit-sha-group"
       >
         <gl-button-stub
           buttontextclasses=""
@@ -30,7 +30,7 @@ exports[`Repository last commit component renders commit widget 1`] = `
           data-testid="last-commit-id-label"
           icon=""
           label="true"
-          size="medium"
+          size="small"
           variant="default"
         >
           12345678
@@ -38,7 +38,7 @@ exports[`Repository last commit component renders commit widget 1`] = `
         <clipboard-button-stub
           category="secondary"
           class="dark:!gl-border-l-section input-group-text"
-          size="medium"
+          size="small"
           text="123456789"
           title="Copy commit SHA"
           tooltipplacement="top"
@@ -52,7 +52,7 @@ exports[`Repository last commit component renders commit widget 1`] = `
         data-testid="last-commit-history"
         href="/history"
         icon=""
-        size="medium"
+        size="small"
         variant="default"
       >
         History
