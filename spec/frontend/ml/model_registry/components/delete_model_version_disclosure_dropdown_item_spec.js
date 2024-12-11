@@ -9,6 +9,7 @@ const MODAL_NOTE_TITLE = 'Note:';
 const MODAL_TITLE = 'Delete version 1.0.0';
 const MODAL_CANCEL = 'Cancel';
 const MENU_ITEM_TEXT = 'Delete version';
+const VERSION_NAME = '1.0.0';
 
 describe('DeleteModelVersionDisclosureDropdownItem', () => {
   let wrapper;
@@ -21,18 +22,15 @@ describe('DeleteModelVersionDisclosureDropdownItem', () => {
 
   beforeEach(() => {
     wrapper = shallowMountExtended(DeleteModelVersionDisclosureDropdownItem, {
-      propsData: {
-        modelVersion: {
-          version: '1.0.0',
-          id: 1,
-        },
+      provide: {
+        versionName: VERSION_NAME,
       },
     });
   });
 
   it('mounts the modal', () => {
     expect(findModal().props()).toMatchObject({
-      modalId: 'ml-model-version-delete-modal-1',
+      modalId: 'ml-model-version-delete-modal',
       title: MODAL_TITLE,
       actionPrimary: {
         text: MENU_ITEM_TEXT,

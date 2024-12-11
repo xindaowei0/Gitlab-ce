@@ -3,10 +3,6 @@ abuse_report_assignees:
   - table: users
     column: user_id
     on_delete: async_delete
-ai_conversation_messages:
-  - table: ai_conversation_threads
-    column: thread_id
-    on_delete: async_delete
 application_settings:
   - table: push_rules
     column: push_rule_id
@@ -107,6 +103,16 @@ ci_pipeline_schedules:
   - table: projects
     column: project_id
     on_delete: async_delete
+ci_pipelines:
+  - table: merge_requests
+    column: merge_request_id
+    on_delete: async_delete
+  - table: users
+    column: user_id
+    on_delete: async_nullify
+  - table: projects
+    column: project_id
+    on_delete: async_delete
 ci_project_mirrors:
   - table: projects
     column: project_id
@@ -134,19 +140,7 @@ ci_runner_projects:
   - table: projects
     column: project_id
     on_delete: async_delete
-ci_runner_taggings_group_type:
-  - table: namespaces
-    column: sharding_key_id
-    on_delete: async_delete
-ci_runner_taggings_project_type:
-  - table: projects
-    column: sharding_key_id
-    on_delete: async_delete
 ci_runners:
-  - table: users
-    column: creator_id
-    on_delete: async_nullify
-ci_runners_e59bb2812d:
   - table: users
     column: creator_id
     on_delete: async_nullify
@@ -202,9 +196,6 @@ dast_pre_scan_verifications:
   - table: ci_pipelines
     column: ci_pipeline_id
     on_delete: async_delete
-  - table: p_ci_pipelines
-    column: ci_pipeline_id
-    on_delete: async_delete
   - table: projects
     column: project_id
     on_delete: async_delete
@@ -221,9 +212,6 @@ dast_profiles:
     on_delete: async_delete
 dast_profiles_pipelines:
   - table: ci_pipelines
-    column: ci_pipeline_id
-    on_delete: async_delete
-  - table: p_ci_pipelines
     column: ci_pipeline_id
     on_delete: async_delete
 dast_profiles_tags:
@@ -279,9 +267,6 @@ dependency_list_exports:
   - table: ci_pipelines
     column: pipeline_id
     on_delete: async_delete
-  - table: p_ci_pipelines
-    column: pipeline_id
-    on_delete: async_delete
   - table: users
     column: user_id
     on_delete: async_delete
@@ -310,10 +295,6 @@ group_security_exclusions:
   - table: namespaces
     column: group_id
     on_delete: async_delete
-group_type_ci_runners_e59bb2812d:
-  - table: namespaces
-    column: sharding_key_id
-    on_delete: async_delete
 groups_visits:
   - table: namespaces
     column: entity_id
@@ -339,9 +320,6 @@ merge_request_metrics:
   - table: ci_pipelines
     column: pipeline_id
     on_delete: async_nullify
-  - table: p_ci_pipelines
-    column: pipeline_id
-    on_delete: async_nullify
 merge_request_requested_changes:
   - table: merge_requests
     column: merge_request_id
@@ -356,14 +334,8 @@ merge_requests:
   - table: ci_pipelines
     column: head_pipeline_id
     on_delete: async_nullify
-  - table: p_ci_pipelines
-    column: head_pipeline_id
-    on_delete: async_nullify
 merge_trains:
   - table: ci_pipelines
-    column: pipeline_id
-    on_delete: async_nullify
-  - table: p_ci_pipelines
     column: pipeline_id
     on_delete: async_nullify
 ml_candidates:
@@ -380,14 +352,7 @@ namespace_details:
 namespaces:
   - table: organizations
     column: organization_id
-    on_delete: async_delete
-notes:
-  - table: vulnerabilities
-    column: noteable_id
-    conditions:
-      - column: noteable_type
-        value: "Vulnerability"
-    on_delete: async_delete
+    on_delete: async_nullify
 notification_settings:
   - table: users
     column: user_id
@@ -437,10 +402,6 @@ p_ci_finished_pipeline_ch_sync_events:
   - table: namespaces
     column: project_namespace_id
     on_delete: async_delete
-p_ci_job_artifact_reports:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
 p_ci_job_artifacts:
   - table: projects
     column: project_id
@@ -470,9 +431,6 @@ packages_build_infos:
   - table: ci_pipelines
     column: pipeline_id
     on_delete: async_nullify
-  - table: p_ci_pipelines
-    column: pipeline_id
-    on_delete: async_nullify
 packages_npm_metadata_caches:
   - table: projects
     column: project_id
@@ -481,9 +439,6 @@ packages_npm_metadata_caches:
     target_value: 2
 packages_package_file_build_infos:
   - table: ci_pipelines
-    column: pipeline_id
-    on_delete: async_nullify
-  - table: p_ci_pipelines
     column: pipeline_id
     on_delete: async_nullify
 pages_deployments:
@@ -504,10 +459,6 @@ project_security_exclusions:
 project_security_statistics:
   - table: projects
     column: project_id
-    on_delete: async_delete
-project_type_ci_runners_e59bb2812d:
-  - table: projects
-    column: sharding_key_id
     on_delete: async_delete
 projects:
   - table: users
@@ -548,9 +499,6 @@ sbom_components:
     on_delete: async_delete
 sbom_occurrences:
   - table: ci_pipelines
-    column: pipeline_id
-    on_delete: async_nullify
-  - table: p_ci_pipelines
     column: pipeline_id
     on_delete: async_nullify
   - table: projects
@@ -655,9 +603,6 @@ vulnerability_feedback:
   - table: ci_pipelines
     column: pipeline_id
     on_delete: async_nullify
-  - table: p_ci_pipelines
-    column: pipeline_id
-    on_delete: async_nullify
   - table: merge_requests
     column: merge_request_id
     on_delete: async_nullify
@@ -722,12 +667,6 @@ vulnerability_occurrences:
   - table: ci_pipelines
     column: latest_pipeline_id
     on_delete: async_nullify
-  - table: p_ci_pipelines
-    column: initial_pipeline_id
-    on_delete: async_nullify
-  - table: p_ci_pipelines
-    column: latest_pipeline_id
-    on_delete: async_nullify
   - table: projects
     column: project_id
     on_delete: async_delete
@@ -739,10 +678,6 @@ vulnerability_reads:
     column: project_id
     on_delete: async_delete
 vulnerability_remediations:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-vulnerability_representation_information:
   - table: projects
     column: project_id
     on_delete: async_delete
@@ -759,9 +694,6 @@ vulnerability_state_transitions:
     on_delete: async_nullify
 vulnerability_statistics:
   - table: ci_pipelines
-    column: latest_pipeline_id
-    on_delete: async_nullify
-  - table: p_ci_pipelines
     column: latest_pipeline_id
     on_delete: async_nullify
   - table: projects

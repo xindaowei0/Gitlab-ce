@@ -639,18 +639,18 @@ A configuration with different pipeline names depending on the pipeline conditio
 
 ```yaml
 variables:
-  PROJECT1_PIPELINE_NAME: 'Default pipeline name'  # A default is not required
+  PROJECT1_PIPELINE_NAME: 'Default pipeline name'  # A default is not required.
 
 workflow:
   name: '$PROJECT1_PIPELINE_NAME'
   rules:
-    - if: '$CI_MERGE_REQUEST_LABELS =~ /pipeline:run-in-ruby3/'
-      variables:
-        PROJECT1_PIPELINE_NAME: 'Ruby 3 pipeline'
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
       variables:
         PROJECT1_PIPELINE_NAME: 'MR pipeline: $CI_MERGE_REQUEST_SOURCE_BRANCH_NAME'
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH  # For default branch pipelines, use the default name
+    - if: '$CI_MERGE_REQUEST_LABELS =~ /pipeline:run-in-ruby3/'
+      variables:
+        PROJECT1_PIPELINE_NAME: 'Ruby 3 pipeline'
+    - when: always  # Other pipelines can run, but use the default name
 ```
 
 **Additional details**:
@@ -701,10 +701,6 @@ and the pipeline is for either:
 
 - If your rules match both branch pipelines (other than the default branch) and merge request pipelines,
   [duplicate pipelines](../jobs/job_rules.md#avoid-duplicate-pipelines) can occur.
-- `start_in`, `allow_failure`, and `needs` are not supported in `workflow:rules`,
-  but do not cause a syntax violation. Though they have no effect, do not use them
-  in `workflow:rules` as it could cause syntax failures in the future. See
-  [issue 436473](https://gitlab.com/gitlab-org/gitlab/-/issues/436473) for more details.
 
 **Related topics**:
 
@@ -735,19 +731,19 @@ variables:
 
 workflow:
   rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
       variables:
         DEPLOY_VARIABLE: "deploy-production"  # Override globally-defined DEPLOY_VARIABLE
-    - if: $CI_COMMIT_BRANCH =~ /feature/
+    - if: $CI_COMMIT_REF_NAME =~ /feature/
       variables:
         IS_A_FEATURE: "true"                  # Define a new variable.
-    - if: $CI_COMMIT_BRANCH                   # Run the pipeline in other cases
+    - when: always                            # Run the pipeline in other cases
 
 job1:
   variables:
     DEPLOY_VARIABLE: "job1-default-deploy"
   rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
       variables:                                   # Override DEPLOY_VARIABLE defined
         DEPLOY_VARIABLE: "job1-deploy-production"  # at the job level.
     - when: on_success                             # Run the job in other cases
@@ -1492,8 +1488,7 @@ job:
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/145206) in GitLab 16.11.
 
-Use `artifacts:access` to determine who can access the job artifacts from the GitLab UI
-or API. This option does not prevent you from forwarding artifacts to downstream pipelines.
+Use `artifacts:access` to determine who can access the job artifacts.
 
 You cannot use [`artifacts:public`](#artifactspublic) and `artifacts:access` in the same job.
 
@@ -1548,7 +1543,7 @@ rspec:
 
 - Combining reports in parent pipelines using [artifacts from child pipelines](#needspipelinejob) is
   not supported. Track progress on adding support in [this issue](https://gitlab.com/gitlab-org/gitlab/-/issues/215725).
-- To be able to browse and download the report output files, include the [`artifacts:paths`](#artifactspaths) keyword. This uploads and stores the artifact twice.
+- To be able to browse the report output files, include the [`artifacts:paths`](#artifactspaths) keyword. This uploads and stores the artifact twice.
 - Artifacts created for `artifacts: reports` are always uploaded, regardless of the job results (success or failure).
   You can use [`artifacts:expire_in`](#artifactsexpire_in) to set an expiration
   date for the artifacts.
@@ -1690,8 +1685,6 @@ Use the `cache:paths` keyword to choose which files or directories to cache.
   - In GitLab Runner 12.10 and earlier,
     [`filepath.Match`](https://pkg.go.dev/path/filepath#Match).
 
-[CI/CD variables](../variables/where_variables_can_be_used.md#gitlab-ciyml-file) are supported.
-
 **Example of `cache:paths`**:
 
 Cache all files in `binaries` that end in `.apk` and the `.config` file:
@@ -1820,8 +1813,8 @@ Use `cache:key:prefix` to combine a prefix with the SHA computed for [`cache:key
 
 **Possible inputs**:
 
-- A string.
-- A predefined [CI/CD variable](../variables/where_variables_can_be_used.md#gitlab-ciyml-file).
+- A string
+- A [predefined variables](../variables/index.md)
 - A combination of both.
 
 **Example of `cache:key:prefix`**:
@@ -2317,7 +2310,6 @@ stop_review_app:
 #### `environment:auto_stop_in`
 
 > - CI/CD variable support [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/365140) in GitLab 15.4.
-> - [Updated](https://gitlab.com/gitlab-org/gitlab/-/issues/437133) to support `prepare`, `access` and `verify` environment actions in GitLab 17.7.
 
 The `auto_stop_in` keyword specifies the lifetime of the environment. When an environment expires, GitLab
 automatically stops it.
@@ -2347,10 +2339,6 @@ review_app:
 When the environment for `review_app` is created, the environment's lifetime is set to `1 day`.
 Every time the review app is deployed, that lifetime is also reset to `1 day`.
 
-The `auto_stop_in` keyword can be used for all [environment actions](#environmentaction) except `stop`.
-Some actions can be used to reset the scheduled stop time for the environment. For more information, see
-[Access an environment for preparation or verification purposes](../../ci/environments/index.md#access-an-environment-for-preparation-or-verification-purposes).
-
 **Related topics**:
 
 - [Environments auto-stop documentation](../environments/index.md#stop-an-environment-after-a-certain-time-period).
@@ -2358,19 +2346,11 @@ Some actions can be used to reset the scheduled stop time for the environment. F
 #### `environment:kubernetes`
 
 > - `agent` keyword [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/467912) in GitLab 17.6.
-> - `namespace` and `flux_resource_path` keywords [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/500164) in GitLab 17.7.
 
 Use the `kubernetes` keyword to configure the [dashboard for Kubernetes](../environments/kubernetes_dashboard.md)
 for an environment.
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
-
-**Possible inputs**:
-
-- `agent`: A string specifying the [GitLab agent for Kubernetes](../../user/clusters/agent/index.md). The format is `path/to/agent/project:agent-name`.
-- `namespace`: A string representing the Kubernetes namespace. It needs to be set together with the `agent` keyword.
-- `flux_resource_path`: A string representing the path to the Flux resource. This must be the full resource path. It needs to be set together with the
-  `agent` and `namespace` keywords.
 
 **Example of `environment:kubernetes`**:
 
@@ -2382,15 +2362,11 @@ deploy:
     name: production
     kubernetes:
       agent: path/to/agent/project:agent-name
-      namespace: my-namespace
-      flux_resource_path: helm.toolkit.fluxcd.io/v2/namespaces/gitlab-agent/helmreleases/gitlab-agent
 ```
 
 This configuration sets up the `deploy` job to deploy to the `production`
-environment, associates the [agent](../../user/clusters/agent/index.md) named `agent-name` with the environment,
-and configures the [dashboard for Kubernetes](../environments/kubernetes_dashboard.md) for an environment with
-the namespace `my-namespace` and the `flux_resource_path` set to
-`helm.toolkit.fluxcd.io/v2/namespaces/gitlab-agent/helmreleases/gitlab-agent`.
+environment, and associates the [agent](../../user/clusters/agent/index.md)
+named `agent-name` with the environment.
 
 **Additional details**:
 
@@ -2398,8 +2374,6 @@ the namespace `my-namespace` and the `flux_resource_path` set to
   [install the GitLab agent for Kubernetes](../../user/clusters/agent/install/index.md) and
   [configure `user_access`](../../user/clusters/agent/user_access.md)
   for the environment's project or its parent group.
-- The user running the job must be authorized to access the cluster agent.
-  Otherwise, it will ignore `agent`, `namespace` and `flux_resource_path` attributes.
 
 #### `environment:deployment_tier`
 
@@ -2476,16 +2450,18 @@ and is a little more flexible and readable.
 
 ```yaml
 .tests:
+  script: rake test
   stage: test
-  image: ruby:3.0
+  only:
+    refs:
+      - branches
 
 rspec:
   extends: .tests
   script: rake rspec
-
-rubocop:
-  extends: .tests
-  script: bundle exec rubocop
+  only:
+    variables:
+      - $RSPEC
 ```
 
 In this example, the `rspec` job uses the configuration from the `.tests` template job.
@@ -2495,18 +2471,17 @@ When creating the pipeline, GitLab:
 - Merges the `.tests` content with the `rspec` job.
 - Doesn't merge the values of the keys.
 
-The combined configuration is equivalent to these jobs:
+The result is this `rspec` job:
 
 ```yaml
 rspec:
-  stage: test
-  image: ruby:3.0
   script: rake rspec
-
-rubocop:
   stage: test
-  image: ruby:3.0
-  script: bundle exec rubocop
+  only:
+    refs:
+      - branches
+    variables:
+      - $RSPEC
 ```
 
 **Additional details**:
@@ -2578,10 +2553,10 @@ DETAILS:
 **Offering:** GitLab.com
 **Status:** Beta
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/142054) in GitLab 16.9 [with a flag](../../administration/feature_flags.md) named `google_cloud_support_feature_flag`. This feature is in [beta](../../policy/development_stages_support.md).
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/142054) in GitLab 16.9 [with a flag](../../administration/feature_flags.md) named `google_cloud_support_feature_flag`. This feature is in [beta](../../policy/experiment-beta-support.md).
 > - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/150472) in GitLab 17.1. Feature flag `google_cloud_support_feature_flag` removed.
 
-This feature is in [beta](../../policy/development_stages_support.md).
+This feature is in [beta](../../policy/experiment-beta-support.md).
 
 Use `identity` to authenticate with third party services using identity federation.
 
@@ -3492,7 +3467,7 @@ DETAILS:
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 **Status:** Beta
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/129534) in GitLab 16.7 as an [experiment](../../policy/development_stages_support.md) [with a flag](../../user/feature_flags.md) named `pages_multiple_versions_setting`, disabled by default.
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/129534) in GitLab 16.7 as an [experiment](../../policy/experiment-beta-support.md) [with a flag](../../user/feature_flags.md) named `pages_multiple_versions_setting`, disabled by default.
 > - [Enabled on GitLab.com, self-managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/issues/422145) in GitLab 17.4.
 
 FLAG:
@@ -3664,7 +3639,7 @@ deploystacks: [vultr, processing]
 
 - `parallel:matrix` jobs add the variable values to the job names to differentiate
   the jobs from each other, but [large values can cause names to exceed limits](https://gitlab.com/gitlab-org/gitlab/-/issues/362262):
-  - [Job names](../jobs/index.md#job-name) must be 255 characters or fewer.
+  - Job names must be [255 characters or fewer](../jobs/index.md#job-name-limitations).
   - When using [`needs`](#needs), job names must be 128 characters or fewer.
 - You cannot create multiple matrix configurations with the same variable values but different variable names.
   Job names are generated from the variable values, not the variable names, so matrix entries
@@ -4278,6 +4253,8 @@ In this example:
 - You can use the `$` character for both variables and paths. For example, if the
   `$VAR` variable exists, its value is used. If it does not exist, the `$` is interpreted
   as being part of a path.
+- You cannot use [nested variables](../variables/where_variables_can_be_used.md#nested-variable-expansion)
+  with `changes`. See [issue 425803](hhttps://gitlab.com/gitlab-org/gitlab/-/issues/425803) for more details.
 
 **Related topics**:
 
@@ -4402,6 +4379,11 @@ In this example:
 
 **Additional details**:
 
+- CI/CD variables used with `rules:exists` have some limitations:
+  - You cannot use [nested variables](../variables/where_variables_can_be_used.md#nested-variable-expansion)
+    with `exists`. See [issue 411344](https://gitlab.com/gitlab-org/gitlab/-/issues/411344) for more details.
+  - In some cases you cannot use `/` or `./` in a CI/CD variable with `exists`.
+    See [issue 386595](https://gitlab.com/gitlab-org/gitlab/-/issues/386595) for more details.
 - Glob patterns are interpreted with Ruby's [`File.fnmatch`](https://docs.ruby-lang.org/en/master/File.html#method-c-fnmatch)
   with the [flags](https://docs.ruby-lang.org/en/master/File/Constants.html#module-File::Constants-label-Filename+Globbing+Constants+-28File-3A-3AFNM_-2A-29)
   `File::FNM_PATHNAME | File::FNM_DOTMATCH | File::FNM_EXTGLOB`.
@@ -5139,7 +5121,6 @@ job4:
 
 **Additional details**:
 
-- The stage name must be 255 characters or fewer.
 - Jobs can run in parallel if they run on different runners.
 - If you have only one runner, jobs can run in parallel if the runner's
   [`concurrent` setting](https://docs.gitlab.com/runner/configuration/advanced-configuration.html#the-global-section)
@@ -5515,17 +5496,14 @@ Use `variables` to define [CI/CD variables](../variables/index.md#define-a-cicd-
 **Keyword type**: Global and job keyword. You can use it at the global level,
 and also at the job level.
 
-You can use variables defined in a job in the job's `script`, `before_script`, or `after_script` sections,
-and also with some [job keywords](#job-keywords), but not [global keywords](#global-keywords).
-Check the **Possible inputs** section of each job keyword to see if it supports variables.
+If you define `variables` as a [global keyword](#keywords), it behaves like default variables
+for all jobs. Each variable is copied to every job configuration when the pipeline is created.
+If the job already has that variable defined, the [job-level variable takes precedence](../variables/index.md#cicd-variable-precedence).
 
-Variables defined in a global (top-level) `variables` section act as default variables
-for all jobs. Each global variable is made available to every job in the pipeline, except when the job already has a variable
-defined with the same name. The variable defined in the job [takes precedence](../variables/index.md#cicd-variable-precedence),
-so the value of the global variable with the same name cannot be used in the job.
-
-Like job variables, you cannot use global variables as values for other global keywords,
-like [`include`](includes.md#use-variables-with-include).
+Variables defined at the global-level cannot be used as inputs for other global keywords
+like [`include`](includes.md#use-variables-with-include). These variables can only
+be used at the job-level, in `script`, `before_script`, or `after_script` sections,
+and in some job keywords like [`rules`](../jobs/job_rules.md#cicd-variable-expressions).
 
 **Possible inputs**: Variable name and value pairs:
 
@@ -5550,27 +5528,18 @@ deploy_job:
 deploy_review_job:
   stage: deploy
   variables:
-    DEPLOY_SITE: "https://dev.example.com/"
     REVIEW_PATH: "/review"
   script:
     - deploy-review-script --url $DEPLOY_SITE --path $REVIEW_PATH
   environment: production
 ```
 
-In this example:
-
-- `deploy_job` has no variables defined. The global `DEPLOY_SITE` variable is copied to the job
-  and can be used in the `script` section.
-- `deploy_review_job` already has a `DEPLOY_SITE` variable defined, so the global `DEPLOY_SITE`
-  is not copied to the job. The job also has a `REVIEW_PATH` job-level variable defined.
-  Both job-level variables can be used in the `script` section.
-
 **Additional details**:
 
 - All YAML-defined variables are also set to any linked [Docker service containers](../services/index.md).
 - YAML-defined variables are meant for non-sensitive project configuration. Store sensitive information
   in [protected variables](../variables/index.md#protect-a-cicd-variable) or [CI/CD secrets](../secrets/index.md).
-- [Manual pipeline variables](../variables/index.md#use-pipeline-variables)
+- [Manual pipeline variables](../variables/index.md#override-a-defined-cicd-variable)
   and [scheduled pipeline variables](../pipelines/schedules.md#add-a-pipeline-schedule)
   are not passed to downstream pipelines by default. Use [trigger:forward](#triggerforward)
   to forward these variables to downstream pipelines.
@@ -5796,7 +5765,7 @@ delete_job:
   script:
     - make delete
   when: manual
-  manual_confirmation: 'Are you sure you want to delete this environment?'
+  manual_confirmation: 'Are you sure you want to delete $CI_ENVIRONMENT_SLUG?'
 ```
 
 ## Deprecated keywords

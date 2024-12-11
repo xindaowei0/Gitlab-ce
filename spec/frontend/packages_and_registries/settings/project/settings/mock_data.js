@@ -171,11 +171,13 @@ export const containerProtectionRulesData = [
     id: `gid://gitlab/ContainerRegistry::Protection::Rule/${i}`,
     repositoryPathPattern: `@flight/flight/maintainer-${i}-*`,
     minimumAccessLevelForPush: 'MAINTAINER',
+    minimumAccessLevelForDelete: 'MAINTAINER',
   })),
   {
     id: 'gid://gitlab/ContainerRegistry::Protection::Rule/16',
     repositoryPathPattern: '@flight/flight/owner-16-*',
     minimumAccessLevelForPush: 'OWNER',
+    minimumAccessLevelForDelete: 'OWNER',
   },
 ];
 
@@ -192,7 +194,7 @@ export const containerProtectionRuleQueryPayload = ({
   data: {
     project: {
       id: '1',
-      containerProtectionRepositoryRules: {
+      containerRegistryProtectionRules: {
         nodes,
         pageInfo: { __typename: 'PageInfo', ...pageInfo },
       },
@@ -203,8 +205,8 @@ export const containerProtectionRuleQueryPayload = ({
 
 export const createContainerProtectionRuleMutationPayload = ({ override, errors = [] } = {}) => ({
   data: {
-    createContainerProtectionRepositoryRule: {
-      containerProtectionRepositoryRule: {
+    createContainerRegistryProtectionRule: {
+      containerRegistryProtectionRule: {
         ...containerProtectionRulesData[0],
         ...override,
       },
@@ -216,6 +218,7 @@ export const createContainerProtectionRuleMutationPayload = ({ override, errors 
 export const createContainerProtectionRuleMutationInput = {
   repositoryPathPattern: `@flight/flight-maintainer-14-*`,
   minimumAccessLevelForPush: 'MAINTAINER',
+  minimumAccessLevelForDelete: 'MAINTAINER',
 };
 
 export const createContainerProtectionRuleMutationPayloadErrors = [
@@ -224,27 +227,27 @@ export const createContainerProtectionRuleMutationPayloadErrors = [
 ];
 
 export const deleteContainerProtectionRuleMutationPayload = ({
-  containerProtectionRepositoryRule = { ...containerProtectionRulesData[0] },
+  containerRegistryProtectionRule = { ...containerProtectionRulesData[0] },
   errors = [],
 } = {}) => ({
   data: {
-    deleteContainerProtectionRepositoryRule: {
-      containerProtectionRepositoryRule,
+    deleteContainerRegistryProtectionRule: {
+      containerRegistryProtectionRule,
       errors,
     },
   },
 });
 
 export const updateContainerProtectionRuleMutationPayload = ({
-  containerProtectionRepositoryRule = {
+  containerRegistryProtectionRule = {
     ...containerProtectionRulesData[0],
     minimumAccessLevelForPush: 'OWNER',
   },
   errors = [],
 } = {}) => ({
   data: {
-    updateContainerProtectionRepositoryRule: {
-      containerProtectionRepositoryRule,
+    updateContainerRegistryProtectionRule: {
+      containerRegistryProtectionRule,
       errors,
     },
   },

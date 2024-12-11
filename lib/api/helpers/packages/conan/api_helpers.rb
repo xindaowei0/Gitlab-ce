@@ -184,10 +184,7 @@ module API
               params.merge(build: current_authenticated_job)
             ).execute
 
-            if service_response.error?
-              forbidden!(service_response.message) if service_response.cause.package_protected?
-              bad_request!(service_response.message)
-            end
+            bad_request!(service_response.message) if service_response.error?
 
             service_response[:package]
           end
@@ -230,12 +227,7 @@ module API
 
             track_push_package_event unless params[:file].empty_size?
 
-            service_response = create_package_file_with_type(file_type, current_package)
-            return unless service_response
-
-            bad_request!(service_response.message) if service_response.error?
-
-            service_response[:package_file]
+            create_package_file_with_type(file_type, current_package)
           rescue ObjectStorage::RemoteStoreError => e
             Gitlab::ErrorTracking.track_exception(e, file_name: params[:file_name], project_id: project.id)
 

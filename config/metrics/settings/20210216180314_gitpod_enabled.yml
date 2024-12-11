@@ -3,8 +3,6 @@ data_category: optional
 key_path: gitpod_enabled
 description: Whether Gitpod is enabled in the instance
 product_group: remote_development
-product_categories:
-- web_ide
 value_type: boolean
 status: active
 time_frame: none
@@ -15,6 +13,10 @@ options:
 distribution:
 - ce
 - ee
+tier:
+- free
+- premium
+- ultimate
 tiers:
 - free
 - premium

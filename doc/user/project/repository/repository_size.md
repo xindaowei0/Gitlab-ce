@@ -11,6 +11,14 @@ DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/368150) in GitLab 15.3, feature flags `gitaly_revlist_for_repo_size` and `gitaly_catfile_repo_size` for alternative repository size calculations.
+
+FLAG:
+For self-managed instances, GitLab uses the `du -sk` command by default to determine repository size.
+However, administrators can enable alternative calculation methods using feature flags
+`gitaly_revlist_for_repo_size` and `gitaly_catfile_repo_size`. To switch between these methods,
+administrators can [enable or disable](../../../administration/feature_flags.md) the respective feature flags.
+
 The size of a Git repository can significantly impact performance and storage costs.
 It can differ slightly from one instance to another due to compression, housekeeping, and other factors.
 
@@ -54,7 +62,107 @@ Information about commits, including file content, is cached in the database, an
 even after they have been removed from the repository. To remove sensitive data, use the method
 described in [Remove blobs](#remove-files).
 
-For more information, see [use Git to purge files from repository history](../../../topics/git/repository.md#purge-files-from-repository-history).
+Prerequisites:
+
+- [`git filter-repo`](https://github.com/newren/git-filter-repo/blob/main/INSTALL.md) installed.
+- Optional: [`git-sizer`](https://github.com/github/git-sizer#getting-started) installed.
+
+WARNING:
+Purging files is a destructive operation. Before proceeding, ensure you have a backup of the repository before.
+
+To purge files from a GitLab repository:
+
+1. [Export the project](../settings/import_export.md#export-a-project-and-its-data), that contains
+a copy of your repository, and download it.
+
+   - For large projects, you can use the [Project relations export API](../../../api/project_relations_export.md).
+
+1. Decompress and extract the backup:
+
+   ```shell
+   tar xzf project-backup.tar.gz
+   ```
+
+1. Clone the repository using `--bare` and `--mirror` options:
+
+   ```shell
+   git clone --bare --mirror /path/to/project.bundle
+   ```
+
+1. Go to the `project.git` directory:
+
+   ```shell
+   cd project.git
+   ```
+
+1. Update the remote URL:
+
+   ```shell
+   git remote set-url origin https://gitlab.example.com/<namespace>/<project_name>.git
+   ```
+
+1. Analyze the repository using `git filter-repo` or `git-sizer`:
+
+   - `git filter-repo`:
+
+      ```shell
+      git filter-repo --analyze
+      head filter-repo/analysis/*-{all,deleted}-sizes.txt
+      ```
+
+   - `git-sizer`:
+
+      ```shell
+      git-sizer
+      ```
+
+1. Purge the history of your repository using one of the following `git filter-repo` options:
+
+   - `--path` and `--invert-paths` to purge specific files:
+
+     ```shell
+     git filter-repo --path path/to/file.ext --invert-paths
+     ```
+
+   - `--strip-blobs-bigger-than` to purge all files larger than for example 10M:
+
+     ```shell
+     git filter-repo --strip-blobs-bigger-than 10M
+     ```
+
+   For more examples, see the
+   [`git filter-repo` documentation](https://htmlpreview.github.io/?https://github.com/newren/git-filter-repo/blob/docs/html/git-filter-repo.html#EXAMPLES).
+
+1. Back up the `commit-map`:
+
+   ```shell
+   cp filter-repo/commit-map ./_filter_repo_commit_map_$(date +%s)
+   ```
+
+1. Unset the mirror flag:
+
+   ```shell
+    git config --unset remote.origin.mirror
+   ```
+
+1. Force push the changes:
+
+   ```shell
+   git push origin --force 'refs/heads/*'
+   git push origin --force 'refs/tags/*'
+   git push origin --force 'refs/replace/*'
+   ```
+
+   For more information about references, see
+   [Git references used by Gitaly](../../../development/gitaly.md#git-references-used-by-gitaly).
+
+   NOTE:
+   This step fails for [protected branches](../repository/branches/protected.md) and
+   [protected tags](../protected_tags.md). To proceed, temporarily remove protections.
+
+1. Wait at least 30 minutes before the next step.
+1. Run the [clean up repository](#clean-up-repository) process. This process only cleans up objects
+   that are more than 30 minutes old. For more information, see [space not being freed after cleanup](#space-not-being-freed-after-cleanup).
 
 ### Clean up repository
 
@@ -103,23 +211,12 @@ GitLab sends an email notification with the recalculated repository size after t
 
 Use this method to permanently delete files containing sensitive or confidential information from your repository.
 
-WARNING:
-**This action is irreversible.**
-After rewriting history and running housekeeping, the changes are permanent.
-Be aware of the following impacts when removing blobs from your repository:
-
-- Open merge requests might fail to merge and require manual rebasing.
-- Existing local clones are incompatible with the updated repository and must be re-cloned.
-- Pipelines referencing old commit SHAs might break and require reconfiguration.
-- Historical tags and branches based on the old commit history might not function correctly.
-- Commit signatures are dropped during the rewrite process.
-
 NOTE:
-To replace strings with `***REMOVED***`, see [Redact information](../../../topics/git/undo.md#redact-information).
+To replace strings with `***REMOVED***`, see [Redact text](../../../topics/git/undo.md#redact-text).
 
 Prerequisites:
 
-- You must have the Owner role for the project
+- Owner role for the project
 - [A list of object IDs](#get-a-list-of-object-ids) to remove.
 
 To remove blobs from your repository:

@@ -1,5 +1,5 @@
 <script>
-import { GlAvatar, GlBadge, GlButton, GlTab, GlTabs, GlSprintf, GlIcon, GlLink } from '@gitlab/ui';
+import { GlBadge, GlButton, GlTab, GlTabs, GlSprintf, GlIcon, GlLink } from '@gitlab/ui';
 import VueRouter from 'vue-router';
 import { n__, s__, sprintf } from '~/locale';
 import TitleArea from '~/vue_shared/components/registry/title_area.vue';
@@ -13,14 +13,12 @@ import getModelQuery from '~/ml/model_registry/graphql/queries/get_model.query.g
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 import timeagoMixin from '~/vue_shared/mixins/timeago';
-import CandidateList from '~/ml/model_registry/components/candidate_list.vue';
 import DeleteModelDisclosureDropdownItem from '../components/delete_model_disclosure_dropdown_item.vue';
 import LoadOrErrorOrShow from '../components/load_or_error_or_show.vue';
 import DeleteModel from '../components/functional/delete_model.vue';
 
 const ROUTE_DETAILS = 'details';
 const ROUTE_VERSIONS = 'versions';
-const ROUTE_CANDIDATES = 'candidates';
 
 const deletionSuccessfulAlert = {
   id: 'ml-model-deleted-successfully',
@@ -39,11 +37,6 @@ const routes = [
     name: ROUTE_VERSIONS,
     component: ModelVersionList,
   },
-  {
-    path: '/candidates',
-    name: ROUTE_CANDIDATES,
-    component: CandidateList,
-  },
   { path: '*', redirect: { name: ROUTE_DETAILS } },
 ];
 
@@ -53,7 +46,6 @@ export default {
     ActionsDropdown,
     DeleteModelDisclosureDropdownItem,
     TitleArea,
-    GlAvatar,
     GlButton,
     GlTabs,
     GlTab,
@@ -156,9 +148,6 @@ export default {
     versionCount() {
       return this.model?.versionCount || 0;
     },
-    candidateCount() {
-      return this.model?.candidateCount || 0;
-    },
     tabIndex() {
       return routes.findIndex(({ name }) => name === this.$route.name);
     },
@@ -179,12 +168,6 @@ export default {
     },
     showCreatedDetail() {
       return this.model?.author && this.model?.createdAt;
-    },
-    showModelAuthor() {
-      return this.model?.author;
-    },
-    showModelLatestVersion() {
-      return Boolean(this.model?.latestVersion);
     },
   },
   methods: {
@@ -212,18 +195,14 @@ export default {
     },
   },
   i18n: {
-    createModelVersionLinkTitle: s__('MlModelRegistry|Create new version'),
-    editModelButtonLabel: s__('MlModelRegistry|Edit'),
-    tabModelCardTitle: s__('MlModelRegistry|Model card'),
-    tabVersionsTitle: s__('MlModelRegistry|Versions'),
-    versionCountTitle: s__('MlModelRegistry|Total versions'),
-    latestVersionTitle: s__('MlModelRegistry|Latest version'),
-    authorTitle: s__('MlModelRegistry|Publisher'),
+    createModelVersionLinkTitle: s__('MlModelRegistry|Create model version'),
+    editModelButtonLabel: s__('MlModelRegistry|Edit model'),
+    tabTitle: s__('MlModelRegistry|Model card'),
+    tabInnerTitle: s__('MlModelRegistry|Versions'),
   },
   modelVersionEntity: MODEL_ENTITIES.modelVersion,
   ROUTE_DETAILS,
   ROUTE_VERSIONS,
-  ROUTE_CANDIDATES,
 };
 </script>
 
@@ -245,7 +224,7 @@ export default {
                 </template>
                 <template #author>
                   <gl-link
-                    class="js-user-link gl-font-bold !gl-text-subtle"
+                    class="js-user-link gl-font-bold !gl-text-gray-500"
                     :href="model.author.webUrl"
                     :data-user-id="authorId"
                   >
@@ -260,6 +239,7 @@ export default {
             <gl-button
               v-if="canWriteModelRegistry"
               data-testid="edit-model-button"
+              variant="confirm"
               :href="editModelPath"
               >{{ $options.i18n.editModelButtonLabel }}</gl-button
             >
@@ -274,76 +254,29 @@ export default {
             <actions-dropdown>
               <delete-model-disclosure-dropdown-item
                 v-if="canWriteModelRegistry"
-                :model="model"
                 @confirm-deletion="deleteModel"
               />
             </actions-dropdown>
           </template>
         </title-area>
 
-        <div class="gl-grid gl-gap-3 md:gl-grid-cols-4">
-          <div class="gl-pr-8 md:gl-col-span-3">
-            <load-or-error-or-show :is-loading="isLoading" :error-message="errorMessage">
-              <gl-tabs class="gl-mt-4" :value="tabIndex">
-                <gl-tab
-                  :title="$options.i18n.tabModelCardTitle"
-                  @click="goTo($options.ROUTE_DETAILS)"
-                />
-                <gl-tab @click="goTo($options.ROUTE_VERSIONS)">
-                  <template #title>
-                    {{ $options.i18n.tabVersionsTitle }}
-                    <gl-badge v-if="versionCount" class="gl-tab-counter-badge">{{
-                      versionCount
-                    }}</gl-badge>
-                  </template>
-                </gl-tab>
-                <gl-tab @click="goTo($options.ROUTE_CANDIDATES)">
-                  <template #title>
-                    {{ s__('MlModelRegistry|Version candidates') }}
-                    <gl-badge class="gl-tab-counter-badge">{{ candidateCount }}</gl-badge>
-                  </template>
-                </gl-tab>
+        <load-or-error-or-show :is-loading="isLoading" :error-message="errorMessage">
+          <gl-tabs class="gl-mt-4" :value="tabIndex">
+            <gl-tab
+              v-if="latestVersion"
+              :title="s__('MlModelRegistry|Model card')"
+              @click="goTo($options.ROUTE_DETAILS)"
+            />
+            <gl-tab v-if="latestVersion" @click="goTo($options.ROUTE_VERSIONS)">
+              <template #title>
+                {{ s__('MlModelRegistry|Versions') }}
+                <gl-badge class="gl-tab-counter-badge">{{ versionCount }}</gl-badge>
+              </template>
+            </gl-tab>
 
-                <router-view :model-id="model.id" :model="model" />
-              </gl-tabs>
-            </load-or-error-or-show>
-          </div>
-
-          <div class="gl-pt-6 md:gl-col-span-1">
-            <div>
-              <div class="gl-text-lg gl-font-bold">{{ $options.i18n.authorTitle }}</div>
-              <div v-if="showModelAuthor" class="gl-pt-2 gl-text-subtle">
-                <gl-link
-                  data-testid="sidebar-author-link"
-                  class="js-user-link gl-font-bold !gl-text-subtle"
-                  :href="model.author.webUrl"
-                >
-                  <gl-avatar :label="model.author.name" :src="model.author.avatarUrl" :size="24" />
-                  {{ model.author.name }}
-                </gl-link>
-              </div>
-            </div>
-            <div v-if="showModelLatestVersion" class="gl-mt-5" data-testid="latest-version-label">
-              <div class="gl-text-lg gl-font-bold">{{ $options.i18n.latestVersionTitle }}</div>
-              <div class="gl-pt-2 gl-text-subtle">
-                <gl-link
-                  data-testid="sidebar-latest-version-link"
-                  :href="model.latestVersion._links.showPath"
-                >
-                  {{ model.latestVersion.version }}
-                </gl-link>
-              </div>
-            </div>
-            <div class="gl-mt-5">
-              <div class="gl-text-lg gl-font-bold">{{ $options.i18n.versionCountTitle }}</div>
-              <div v-if="showCreatedDetail" class="gl-pt-2 gl-text-subtle">
-                <span data-testid="sidebar-version-count">
-                  {{ versionCount }}
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
+            <router-view :model-id="model.id" :model="model" />
+          </gl-tabs>
+        </load-or-error-or-show>
       </div>
     </template>
   </delete-model>

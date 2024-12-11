@@ -20,7 +20,7 @@ If you notice replication or verification failures in `Admin > Geo > Sites` or t
 
 A Geo data type is a specific class of data that is required by one or more GitLab features to store relevant information and is replicated by Geo to secondary sites.
 
-### Geo data type classes
+The following Geo data types exist:
 
 - **Blob types:**
   - `Ci::JobArtifact`
@@ -66,126 +66,115 @@ console. The following sections describe how to use internal application
 commands in the Rails console to cause replication or verification for
 individual records synchronously or asynchronously.
 
-### Geo registry table models
-
-In the context of GitLab Geo, a **registry record** refers to registry tables in
-the Geo tracking database. Each record tracks a single replicable in the main
-GitLab database, such as an LFS file, or a project Git repository. The Rails
-models that correspond to Geo registry tables that can be queried are:
-
-- `Geo::CiSecureFileRegistry`
-- `Geo::ContainerRepositoryRegistry`
-- `Geo::DependencyProxyBlobRegistry`
-- `Geo::DependencyProxyManifestRegistry`
-- `Geo::JobArtifactRegistry`
-- `Geo::LfsObjectRegistry`
-- `Geo::MergeRequestDiffRegistry`
-- `Geo::PackageFileRegistry`
-- `Geo::PagesDeploymentRegistry`
-- `Geo::PipelineArtifactRegistry`
-- `Geo::ProjectWikiRepositoryRegistry`
-- `Geo::SnippetRepositoryRegistry`
-- `Geo::TerraformStateVersionRegistry`
-- `Geo::UploadRegistry`
-
-You can use Rails to perform basic troubleshooting. Troubleshooting steps vary
-depending on the object type.
-
-#### For blob types
-
 WARNING:
 Commands that change data can cause damage if not run correctly or under the right conditions. Always run commands in a test environment first and have a backup instance ready to restore.
 
 [Start a Rails console session](../../../../administration/operations/rails_console.md#starting-a-rails-console-session)
-on a **secondary site**.
+to enact the following, basic troubleshooting steps:
 
-Using the `Packages::PackageFile` component as an example:
+- **For Blob types** (using the `Packages::PackageFile` component as an example)
 
-- Find registry records that failed to sync:
+  - Find registry records that failed to sync:
 
-  ```ruby
-  Geo::PackageFileRegistry.failed
-  ```
+    ```ruby
+    Geo::PackageFileRegistry.failed
+    ```
 
-- Find registry records that are missing on the primary site:
+    The term registry records, in this case, refers to registry tables in the
+    Geo tracking database. Each record, or row, tracks a single replicable in the
+    main GitLab database, such as an LFS file, or a project Git repository. Here
+    are some other Rails models that correspond to Geo registry tables that can
+    be queried like the above:
 
-  ```ruby
-  Geo::PackageFileRegistry.where(last_sync_failure: 'The file is missing on the Geo primary site')
-  ```
+    ```plaintext
+    CiSecureFileRegistry
+    ContainerRepositoryRegistry
+    DependencyProxyBlobRegistry
+    DependencyProxyManifestRegistry
+    JobArtifactRegistry
+    LfsObjectRegistry
+    MergeRequestDiffRegistry
+    PackageFileRegistry
+    PagesDeploymentRegistry
+    PipelineArtifactRegistry
+    ProjectWikiRepositoryRegistry
+    SnippetRepositoryRegistry
+    TerraformStateVersionRegistry
+    UploadRegistry
+    ```
 
-- Resync a package file, synchronously, given an ID:
+  - Find registry records that are missing on the primary site:
 
-  ```ruby
-  model_record = Packages::PackageFile.find(<id>)
-  model_record.replicator.sync
-  ```
+    ```ruby
+    Geo::PackageFileRegistry.where(last_sync_failure: 'The file is missing on the Geo primary site')
+    ```
 
-- Resync a package file, synchronously, given a registry ID:
+  - Resync a package file, synchronously, given an ID:
 
-  ```ruby
-  registry = Geo::PackageFileRegistry.find(<registry_id>)
-  registry.replicator.sync
-  ```
+    ```ruby
+    model_record = Packages::PackageFile.find(id)
+    model_record.replicator.sync
+    ```
 
-- Resync a package file, asynchronously, given a registry ID.
-  Since GitLab 16.2, a component can be asynchronously replicated as follows:
+  - Resync a package file, synchronously, given a registry ID:
 
-  ```ruby
-  registry = Geo::PackageFileRegistry.find(<registry_id>)
-  registry.replicator.enqueue_sync
-  ```
+    ```ruby
+    registry = Geo::PackageFileRegistry.find(registry_id)
+    registry.replicator.sync
+    ```
 
-- Reverify a package file, asynchronously, given a registry ID.
-  Since GitLab 16.2, a component can be asynchronously reverified as follows:
+  - Resync a package file, asynchronously, given a registry ID.
+    Since GitLab 16.2, a component can be asynchronously replicated as follows:
 
-  ```ruby
-  registry = Geo::PackageFileRegistry.find(<registry_id>)
-  registry.replicator.verify_async
-  ```
+    ```ruby
+    registry = Geo::PackageFileRegistry.find(registry_id)
+    registry.replicator.enqueue_sync
+    ```
 
-#### For repository types
+  - Reverify a package file, asynchronously, given a registry ID.
+    Since GitLab 16.2, a component can be asynchronously reverified as follows:
 
-WARNING:
-Commands that change data can cause damage if not run correctly or under the right conditions. Always run commands in a test environment first and have a backup instance ready to restore.
+    ```ruby
+    registry = Geo::PackageFileRegistry.find(registry_id)
+    registry.replicator.verify_async
+    ```
 
-[Start a Rails console session](../../../../administration/operations/rails_console.md#starting-a-rails-console-session)
-on a **secondary site**.
+- **For Repository types** (using the `SnippetRepository` component as an example)
 
-Using the `SnippetRepository` component as an example:
+  - Resync a snippet repository, synchronously, given an ID:
 
-- Resync a snippet repository, synchronously, given an ID:
+    ```ruby
+    model_record = Geo::SnippetRepositoryRegistry.find(id)
+    model_record.replicator.sync
+    ```
 
-  ```ruby
-  model_record = Geo::SnippetRepositoryRegistry.find(<id>)
-  model_record.replicator.sync
-  ```
+  - Resync a snippet repository, synchronously, given a registry ID
 
-- Resync a snippet repository, synchronously, given a registry ID:
+    ```ruby
+    registry = Geo::SnippetRepositoryRegistry.find(registry_id)
+    registry.replicator.sync
+    ```
 
-  ```ruby
-  registry = Geo::SnippetRepositoryRegistry.find(<registry_id>)
-  registry.replicator.sync
-  ```
+  - Resync a snippet repository, asynchronously, given a registry ID.
+    Since GitLab 16.2, a component can be asynchronously replicated as follows:
 
-- Since GitLab 16.2, a component can be asynchronously replicated. Resync a
-  snippet repository, asynchronously, given a registry ID:
+    ```ruby
+    registry = Geo::SnippetRepositoryRegistry.find(registry_id)
+    registry.replicator.enqueue_sync
+    ```
 
-  ```ruby
-  registry = Geo::SnippetRepositoryRegistry.find(<registry_id>)
-  registry.replicator.enqueue_sync
-  ```
+  - Reverify a snippet repository, asynchronously, given a registry ID.
+    Since GitLab 16.2, a component can be asynchronously reverified as follows:
 
-- Since GitLab 16.2, a component can be asynchronously reverified. Reverify a
-  snippet repository, asynchronously, given a registry ID:
-
-  ```ruby
-  registry = Geo::SnippetRepositoryRegistry.find(<registry_id>)
-  registry.replicator.verify_async
-  ```
+    ```ruby
+    registry = Geo::SnippetRepositoryRegistry.find(registry_id)
+    registry.replicator.verify_async
+    ```
 
 ### Resync and reverify multiple components
 
-> - Bulk resync and reverify [added](https://gitlab.com/gitlab-org/gitlab/-/issues/364729) in GitLab 16.5.
+NOTE:
+There is an [issue to implement this functionality in the **Admin** area UI](https://gitlab.com/gitlab-org/gitlab/-/issues/364729).
 
 WARNING:
 Commands that change data can cause damage if not run correctly or under the right conditions. Always run commands in a test environment first and have a backup instance ready to restore.
@@ -195,9 +184,7 @@ to cause bulk replication or verification.
 
 #### Reverify all components (or any SSF data type which supports verification)
 
-You can reverify any [data type](#geo-data-type-classes) that supports verification from the Rails console.
-
-For example, to reverify the `Upload` class:
+For GitLab 16.4 and earlier:
 
 1. SSH into a GitLab Rails node in the primary Geo site.
 1. Open the [Rails console](../../../../administration/operations/rails_console.md#starting-a-rails-console-session).
@@ -243,7 +230,7 @@ status
 
 ### Failed verification of Uploads on the primary Geo site
 
-If verification of some uploads is failing on the primary Geo site with `verification_checksum = nil` and with `verification_failure` containing ``Error during verification: undefined method `underscore' for NilClass:Class`` or ``The model which owns this Upload is missing.``, this is due to orphaned Uploads. The parent record owning the Upload (the upload's "model") has somehow been deleted, but the Upload record still exists. This is usually due to a bug in the application, introduced by implementing bulk delete of the "model" while forgetting to bulk delete its associated Upload records. These verification failures are therefore not failures to verify, rather, the errors are a result of bad data in Postgres.
+If verification of some uploads is failing on the primary Geo site with `verification_checksum = nil` and with the ``verification_failure = Error during verification: undefined method `underscore' for NilClass:Class``, this can be due to orphaned Uploads. The parent record owning the Upload (the upload's model) has somehow been deleted, but the Upload record still exists. These verification failures are false.
 
 You can find these errors in the `geo.log` file on the primary Geo site.
 
@@ -256,89 +243,27 @@ sudo gitlab-rake gitlab:uploads:check
 You can delete these Upload records on the primary Geo site to get rid of these failures by running the following script from the [Rails console](../../../operations/rails_console.md):
 
 ```ruby
-def delete_orphaned_uploads(dry_run: true)
-  if dry_run
-    p "This is a dry run. Upload rows will only be printed."
-  else
-    p "This is NOT A DRY RUN! Upload rows will be deleted from the DB!"
-  end
+# Look for uploads with the verification error
+# or edit with your own affected IDs
+uploads = Geo::UploadState.where(
+  verification_checksum: nil,
+  verification_state: 3,
+  verification_failure: "Error during verification: undefined method  `underscore' for NilClass:Class"
+).pluck(:upload_id)
 
-  subquery = Geo::UploadState.where("(verification_failure LIKE 'Error during verification: The model which owns this Upload is missing.%' OR verification_failure = 'Error during verification: undefined method `underscore'' for NilClass:Class') AND verification_checksum IS NULL")
-  uploads = Upload.where(upload_state: subquery)
-  p "Found #{uploads.count} uploads with a model that does not exist"
-
-  uploads_deleted = 0
-  begin
+uploads_deleted = 0
+begin
     uploads.each do |upload|
-
-      if dry_run
-        p upload
+    u = Upload.find upload
+    rescue => e
+        puts "checking upload #{u.id} failed with #{e.message}"
       else
         uploads_deleted=uploads_deleted + 1
-        p upload.destroy!
-      end
-    rescue => e
-      puts "checking upload #{upload.id} failed with #{e.message}"
-    end
+        p u                            ### allow verification before destroy
+        # p u.destroy!                 ### uncomment to actually destroy
   end
-
-  p "#{uploads_deleted} remote objects were destroyed." unless dry_run
 end
-```
-
-The above script defines a method named `delete_orphaned_uploads` which you can call like this to do a dry run:
-
-```ruby
-delete_orphaned_uploads(dry_run: true)
-```
-
-And to actually delete the orphaned upload rows:
-
-```ruby
-delete_orphaned_uploads(dry_run: false)
-```
-
-### Message: `"Error during verification","error":"File is not checksummable"`
-
-If you encounter these errors in your primary site `geo.log`, they're also reflected in the UI under **Admin > Geo > Sites**. To remove those errors, you can identify the particular blob that generates the message so that you can inspect it.
-
-1. In a Puma or Sidekiq node in the primary site, [open a Rails console](../../../../administration/operations/rails_console.md#starting-a-rails-console-session).
-1. Run the following snippet to find the affected artifacts containing the `File is not checksummable` message:
-
-NOTE:
-The example provided below uses `JobArtifact` blob type; however, the same solution applies to any blob type that Geo uses.
-
-```ruby
-
-artifacts = Ci::JobArtifact.verification_failed.where("verification_failure like '%File is not checksummable%'");1
-puts "Found #{artifacts.count} artifacts that failed verification with 'File is not checksummable'. The first one:"
-pp artifacts.first
-```
-
-If you determine that the affected files need to be recovered then you can explore these options (non-exhaustive) to recover the missing files:
-
-- Check if the secondary site has the object and manually copy them to the primary.
-- Look through old backups and manually copy the object back into the primary site.
-- Spot check some to try to determine that it's probably fine to destroy the records, for example, if they are all very old artifacts, then maybe they are not critical data.
-
-Often, these kinds of errors happen when a file is checksummed by Geo, and then goes missing from the primary site. After you identify the affected files, you should check the projects that the files belong to from the UI to decide if it's acceptable to delete the file reference. If so, you can destroy the references with the following irreversible snippet:
-
-```ruby
-def destroy_artifacts_not_checksummable
-  artifacts = Ci::JobArtifact.verification_failed.where("verification_failure like '%File is not checksummable%'");1
-  puts "Found #{artifacts.count} artifacts that failed verification with 'File is not checksummable'."
-  puts "Enter 'y' to continue: "
-  prompt = STDIN.gets.chomp
-  if prompt != 'y'
-    puts "Exiting without action..."
-    return
-  end
-
-  puts "Destroying all..."
-  artifacts.destroy_all
-end
-
-destroy_artifacts_not_checksummable
+p "#{uploads_deleted} remote objects were destroyed."
 ```
 
 ### Error: `Error syncing repository: 13:fatal: could not read Username`
@@ -375,13 +300,13 @@ To validate if you are experiencing this issue:
 1. In the same Rails console, resync an affected project:
 
    ```ruby
-   Project.find_by_full_path('<mygroup/mysubgroup/myproject>').replicator.resync
+   Project.find_by_full_path('mygroup/mysubgroup/myproject').replicator.resync
    ```
 
 1. Look at the sync state:
 
    ```ruby
-   Project.find_by_full_path('<mygroup/mysubgroup/myproject>').replicator.registry
+   Project.find_by_full_path('mygroup/mysubgroup/myproject').replicator.registry
    ```
 
 1. If `last_sync_failure` no longer includes the error `fatal: could not read Username`, then you are

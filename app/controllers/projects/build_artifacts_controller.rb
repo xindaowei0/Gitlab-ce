@@ -26,12 +26,7 @@ class Projects::BuildArtifactsController < Projects::ApplicationController
   end
 
   def latest_succeeded
-    redirect_to latest_succeeded_project_artifacts_path(
-      project,
-      job,
-      ref_name_and_path: params[:ref_name_and_path],
-      job: params[:job]
-    )
+    redirect_to latest_succeeded_project_artifacts_path(project, job, ref_name_and_path: params[:ref_name_and_path], job: params[:job])
   end
 
   private

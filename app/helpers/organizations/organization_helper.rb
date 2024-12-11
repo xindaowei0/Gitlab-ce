@@ -37,7 +37,7 @@ module Organizations
     end
 
     def organization_index_app_data
-      shared_organization_index_app_data.to_json
+      shared_organization_index_app_data
     end
 
     def organization_user_app_data(organization)
@@ -111,9 +111,7 @@ module Organizations
 
     def shared_organization_index_app_data
       {
-        new_organization_url: new_organization_path,
-        can_create_organization: Feature.enabled?(:allow_organization_creation, current_user) &&
-          can?(current_user, :create_organization)
+        new_organization_url: new_organization_path
       }
     end
 
@@ -148,27 +146,27 @@ module Organizations
     def organization_activity_event_types
       [
         {
-          title: _('Comment'),
+          title: _('Comments'),
           value: EventFilter::COMMENTS
         },
         {
-          title: _('Design'),
+          title: _('Designs'),
           value: EventFilter::DESIGNS
         },
         {
-          title: _('Issue'),
+          title: _('Issue events'),
           value: EventFilter::ISSUE
         },
         {
-          title: _('Merge'),
+          title: _('Merge events'),
           value: EventFilter::MERGED
         },
         {
-          title: _('Repository'),
+          title: _('Push events'),
           value: EventFilter::PUSH
         },
         {
-          title: _('Membership'),
+          title: _('Team'),
           value: EventFilter::TEAM
         },
         {

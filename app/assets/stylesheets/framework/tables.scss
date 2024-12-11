@@ -41,7 +41,7 @@ table {
       }
 
       th {
-        @apply gl-bg-subtle;
+        background-color: $gray-10;
         border-bottom: 0;
 
         &.wide {
@@ -53,7 +53,7 @@ table {
 
     .thead-white {
       th {
-        @apply gl-text-subtle;
+        color: $gl-text-color-secondary;
         border-top: 0;
       }
     }

@@ -316,9 +316,6 @@ export const filtersMap = {
       [OPERATOR_IS]: {
         [NORMAL_FILTER]: 'source_branches[]',
       },
-      [OPERATOR_NOT]: {
-        [NORMAL_FILTER]: 'not[source_branches][]',
-      },
     },
   },
   [TOKEN_TYPE_TARGET_BRANCH]: {
@@ -328,9 +325,6 @@ export const filtersMap = {
     [URL_PARAM]: {
       [OPERATOR_IS]: {
         [NORMAL_FILTER]: 'target_branches[]',
-      },
-      [OPERATOR_NOT]: {
-        [NORMAL_FILTER]: 'not[target_branches][]',
       },
     },
   },

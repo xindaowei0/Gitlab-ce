@@ -173,7 +173,7 @@ RSpec.describe Gitlab::Database, feature_category: :database do
   describe '.check_for_non_superuser' do
     subject { described_class.check_for_non_superuser }
 
-    let(:non_superuser) { Gitlab::Database::PgUser.new(usename: 'foo', usesuper: false) }
+    let(:non_superuser) { Gitlab::Database::PgUser.new(usename: 'foo', usesuper: false ) }
     let(:superuser) { Gitlab::Database::PgUser.new(usename: 'bar', usesuper: true) }
 
     it 'prints user details if not superuser' do
@@ -437,20 +437,6 @@ RSpec.describe Gitlab::Database, feature_category: :database do
 
     it 'memoizes the models' do
       expect { described_class.database_base_models_using_load_balancing }.to change { Gitlab::Database.instance_variable_get(:@database_base_models_using_load_balancing) }.from(nil)
-    end
-  end
-
-  describe '.application_record_for_connection' do
-    it 'returns ApplicationRecord for main database connection' do
-      connection = ApplicationRecord.retrieve_connection
-      expect(described_class.application_record_for_connection(connection)).to eq(ApplicationRecord)
-    end
-
-    it 'returns Ci::ApplicationRecord for ci database connection' do
-      skip_if_multiple_databases_not_setup(:ci)
-
-      connection = Ci::ApplicationRecord.retrieve_connection
-      expect(described_class.application_record_for_connection(connection)).to eq(Ci::ApplicationRecord)
     end
   end
 

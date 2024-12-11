@@ -11,8 +11,7 @@ module SearchHelper
     :snippets,
     :sort,
     :force_search_results,
-    :project_ids,
-    :type
+    :project_ids
   ].freeze
 
   def search_autocomplete_opts(term, filter: nil, scope: nil)
@@ -137,15 +136,9 @@ module SearchHelper
     # - group
     # - group: nil, project: nil
     if project
-      ERB::Util.html_escape(
-        _("We couldn't find any %{scope} matching %{term} in project %{project}")) % options.merge(
-          project: link_to(
-            project.full_name,
-            project_path(project),
-            target: '_blank',
-            rel: 'noopener noreferrer'
-          ).html_safe
-        )
+      ERB::Util.html_escape(_("We couldn't find any %{scope} matching %{term} in project %{project}")) % options.merge(
+        project: link_to(project.full_name, project_path(project), target: '_blank', rel: 'noopener noreferrer').html_safe
+      )
     elsif group
       ERB::Util.html_escape(_("We couldn't find any %{scope} matching %{term} in group %{group}")) % options.merge(
         group: link_to(group.full_name, group_path(group), target: '_blank', rel: 'noopener noreferrer').html_safe
@@ -222,19 +215,13 @@ module SearchHelper
     {}.tap do |hash|
       if search_has_group?
         hash[:group] = { id: search_group.id, name: search_group.name, full_name: search_group.full_name }
-        hash[:group_metadata] = {
-          issues_path: issues_group_path(search_group),
-          mr_path: merge_requests_group_path(search_group)
-        }
+        hash[:group_metadata] = { issues_path: issues_group_path(search_group), mr_path: merge_requests_group_path(search_group) }
       end
 
       if search_has_project?
         hash[:project] = { id: @project.id, name: @project.name }
         hash[:project_metadata] = { mr_path: project_merge_requests_path(@project) }
-        if @project.feature_available?(:issues, current_user)
-          hash[:project_metadata][:issues_path] =
-            project_issues_path(@project)
-        end
+        hash[:project_metadata][:issues_path] = project_issues_path(@project) if @project.feature_available?(:issues, current_user)
 
         hash[:code_search] = search_scope.nil?
         hash[:ref] = @ref if @ref && can?(current_user, :read_code, @project)
@@ -259,6 +246,10 @@ module SearchHelper
         controller.action_name
       end
     end
+  end
+
+  def should_show_work_items_as_epics_in_results?
+    ::Elastic::DataMigrationService.migration_has_finished?(:backfill_work_items)
   end
 
   def should_show_zoekt_results?(_scope, _search_type)
@@ -298,16 +289,8 @@ module SearchHelper
       { category: "Help", label: _("Public Access Help"),           url: help_page_path("user/public_access.md") },
       { category: "Help", label: _("Rake Tasks Help"),              url: help_page_path("raketasks/index.md") },
       { category: "Help", label: _("SSH Keys Help"),                url: help_page_path("user/ssh.md") },
-      {
-        category: "Help",
-        label: s_("Webhooks|System hooks help"),
-        url: help_page_path("administration/system_hooks.md")
-      },
-      {
-        category: "Help",
-        label: _("Webhooks Help"),
-        url: help_page_path("user/project/integrations/webhooks.md")
-      }
+      { category: "Help", label: s_("Webhooks|System hooks help"),  url: help_page_path("administration/system_hooks.md") },
+      { category: "Help", label: _("Webhooks Help"),                url: help_page_path("user/project/integrations/webhooks.md") }
     ]
   end
 
@@ -352,12 +335,9 @@ module SearchHelper
   end
 
   # Autocomplete results for the current user's groups
+  # rubocop: disable CodeReuse/ActiveRecord
   def groups_autocomplete(term, limit = 5)
-    current_user
-      .search_on_authorized_groups(term, use_minimum_char_limit: false)
-      .order_id_desc
-      .limit(limit)
-      .map do |group|
+    current_user.authorized_groups.order_id_desc.search(term, use_minimum_char_limit: false).limit(limit).map do |group|
       {
         category: "Groups",
         id: group.id,
@@ -368,6 +348,7 @@ module SearchHelper
       }
     end
   end
+  # rubocop: enable CodeReuse/ActiveRecord
 
   def issue_autocomplete(term)
     return [] unless @project.present? && current_user && term =~ /\A#{Issue.reference_prefix}\d+\z/
@@ -392,11 +373,8 @@ module SearchHelper
     projects = if Feature.enabled?(:autocomplete_projects_use_search_service, current_user)
                  search_using_search_service(current_user, 'projects', term, limit)
                else
-                 current_user.authorized_projects.order_id_desc.search(
-                   term,
-                   include_namespace: true,
-                   use_minimum_char_limit: false
-                 ).sorted_by_stars_desc.non_archived.limit(limit)
+                 current_user.authorized_projects.order_id_desc.search(term, include_namespace: true, use_minimum_char_limit: false)
+                   .sorted_by_stars_desc.non_archived.limit(limit)
                end
 
     projects.map do |p|
@@ -489,33 +467,12 @@ module SearchHelper
     end
   end
 
-  def active_nav?(active_scope, active_type, type)
-    return active_scope unless @scope.to_s == 'issues'
-    return active_type if type
-    return active_scope if params[:type].nil?
-
-    false
-  end
-
-  def search_filter_link_json(scope, label, data, search, type)
+  def search_filter_link_json(scope, label, data, search)
     scope_name = scope.to_s
-    search_params = params
-      .merge(search)
-      .merge(scope: scope_name)
-      .merge(type: type)
-      .permit(SEARCH_GENERIC_PARAMS)
-
+    search_params = params.merge(search).merge({ scope: scope_name }).permit(SEARCH_GENERIC_PARAMS)
     active_scope = @scope == scope_name
 
-    active_type = params[:type].to_s == type.to_s
-
-    result = {
-      label: label,
-      scope: scope_name,
-      data: data,
-      link: search_path(search_params),
-      active: active_nav?(active_scope, active_type, type)
-    }
+    result = { label: label, scope: scope_name, data: data, link: search_path(search_params), active: active_scope }
 
     if active_scope
       result[:count] = formatted_count(scope_name)
@@ -533,27 +490,12 @@ module SearchHelper
   end
 
   def search_navigation_json
-    search_navigation = Search::Navigation.new(
-      user: current_user,
-      project: @project,
-      group: @group,
-      options: nav_options
-    )
+    search_navigation = Search::Navigation.new(user: current_user, project: @project, group: @group, options: nav_options)
     sorted_navigation = search_navigation.tabs.sort_by { |_, h| h[:sort] }
-    parse_navigation(sorted_navigation).to_json
-  end
 
-  def parse_navigation(navigation)
-    navigation.each_with_object({}) do |(key, value), hash|
-      next unless value[:condition]
-
-      scope = value[:scope] || key
-      hash[key] = search_filter_link_json(scope, value[:label], value[:data], value[:search], value[:type])
-
-      if value[:sub_items]
-        hash[key][:sub_items] = parse_navigation(value[:sub_items].sort_by { |_, h| h[:sort] })
-      end
-    end
+    sorted_navigation.each_with_object({}) do |(key, value), hash|
+      hash[key] = search_filter_link_json(key, value[:label], value[:data], value[:search]) if value[:condition]
+    end.to_json
   end
 
   def search_filter_input_options(type, placeholder = _('Search or filter results…'))

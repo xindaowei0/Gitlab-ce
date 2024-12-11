@@ -11,24 +11,21 @@ module Users
     def initialize(current_user, params = {})
       @current_user = current_user
       @params = params.dup
-      @organization_params = params.slice(*organization_attributes).compact
+      @organization_id = params.delete(:organization_id)
       @identity_params = params.slice(*identity_attributes)
     end
 
     def execute
       build_user
       build_identity
+      build_user_detail
 
       user
     end
 
     private
 
-    attr_reader :identity_params, :user_params, :user, :organization_params
-
-    def organization_attributes
-      admin? ? admin_organization_attributes : signup_organization_attributes
-    end
+    attr_reader :identity_params, :user_params, :user, :organization_id
 
     def identity_attributes
       [:extern_uid, :provider]
@@ -41,8 +38,9 @@ module Users
         standard_build_user
       end
 
-      assign_organization
-      assign_personal_namespace
+      organization = Organizations::Organization.find_by_id(organization_id) if organization_id
+
+      user.assign_personal_namespace(organization)
     end
 
     def admin?
@@ -72,38 +70,7 @@ module Users
     def init_user
       assign_common_user_params
 
-      # We'll declaratively initialize the user_detail here due to possibility of assignment to user_detail
-      # in a delegation or otherwise in the assignment of attributes.
-      # This will allow our after_initialize call at the model layer to not wipe those values out and will
-      # also allow use to remove the model layer `user_detail` override eventually.
-      # Any future calls outside of this class on User.new can still wipe out set user_detail values, but
-      # once we remove the model layer override, it will be caught during test and that area, if not using
-      # this class will have to build_user_detail as well.
-      @user = User.new.tap do |base_user|
-        base_user.build_user_detail
-        base_user.assign_attributes(user_params)
-      end
-    end
-
-    def organization_access_level
-      return organization_params[:organization_access_level] if organization_params.has_key?(:organization_access_level)
-
-      Organizations::OrganizationUser.default_organization_access_level(user_is_admin: @user.admin?)
-    end
-
-    def assign_organization
-      # Allow invalid parameters for the validation errors to bubble up to the User.
-      return if organization_params.blank?
-
-      @user.organization_users << Organizations::OrganizationUser.new(
-        organization_id: organization_params[:organization_id],
-        access_level: organization_access_level
-      )
-    end
-
-    def assign_personal_namespace
-      organization = Organizations::Organization.find_by_id(organization_params[:organization_id])
-      user.assign_personal_namespace(organization)
+      @user = User.new(user_params)
     end
 
     def assign_common_user_params
@@ -174,6 +141,11 @@ module Users
       user.identities.build(identity_params)
     end
 
+    def build_user_detail
+      # This will ensure we either load an existing record or create it.
+      user.user_detail
+    end
+
     # Allowed params for creating a user (admins only)
     def admin_create_params
       [
@@ -213,10 +185,6 @@ module Users
       ]
     end
 
-    def admin_organization_attributes
-      [:organization_id, :organization_access_level]
-    end
-
     # Allowed params for user signup
     def signup_params
       [
@@ -230,10 +198,6 @@ module Users
         :first_name,
         :last_name
       ]
-    end
-
-    def signup_organization_attributes
-      [:organization_id]
     end
   end
 end

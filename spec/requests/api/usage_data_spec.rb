@@ -37,20 +37,6 @@ RSpec.describe API::UsageData, feature_category: :service_ping do
       end
     end
 
-    context 'when authenticated as an admin using ai_workflows oauth access token' do
-      let(:oauth_access_token) { create(:oauth_access_token, user: user, scopes: [:ai_workflows]) }
-
-      before do
-        allow(Ability).to receive(:allowed?).and_return(true)
-      end
-
-      it 'returns 403' do
-        get api(endpoint, oauth_access_token: oauth_access_token)
-
-        expect(response).to have_gitlab_http_status(:forbidden)
-      end
-    end
-
     context 'when authenticated as an admin using read_service_ping access token' do
       let(:scopes) { [Gitlab::Auth::READ_SERVICE_PING_SCOPE] }
       let(:personal_access_token) { create(:personal_access_token, user: user, scopes: scopes) }
@@ -213,18 +199,6 @@ RSpec.describe API::UsageData, feature_category: :service_ping do
         post api(endpoint), params: { event: known_event, namespace_id: namespace_id, project_id: project_id }
 
         expect(response).to have_gitlab_http_status(:unauthorized)
-      end
-    end
-
-    context 'with personal access token that has read_service_ping scope' do
-      let(:scopes) { [Gitlab::Auth::READ_SERVICE_PING_SCOPE] }
-      let(:personal_access_token) { create(:personal_access_token, user: user, scopes: scopes) }
-      let(:params) { { event: known_event } }
-
-      it 'returns 403' do
-        post api(endpoint, personal_access_token: personal_access_token), params: params
-
-        expect(response).to have_gitlab_http_status(:forbidden)
       end
     end
 
@@ -477,24 +451,16 @@ RSpec.describe API::UsageData, feature_category: :service_ping do
     end
 
     let(:metric1_attributes) do
-      { 'key_path' => 'counter.category.event', 'description' => 'Metric description', 'tiers' => ['free'] }
+      { 'key_path' => 'counter.category.event', 'description' => 'Metric description' }
     end
 
     let(:metric2_attributes) do
-      { 'key_path' => 'counter.category.event2', 'description' => 'Metric description2', 'tiers' => ['free'] }
+      { 'key_path' => 'counter.category.event2', 'description' => 'Metric description2' }
     end
 
-    let(:metric1) do
-      Gitlab::Usage::MetricDefinition.new('/metrics/test_metric1.yml', metric1_attributes.dup.symbolize_keys)
-    end
-
-    let(:metric2) do
-      Gitlab::Usage::MetricDefinition.new('/metrics/test_metric2.yml', metric2_attributes.dup.symbolize_keys)
-    end
-
-    let(:metric_yaml) do
-      [metric1_attributes.merge('tiers' => ['free']), metric2_attributes.merge('tiers' => ['free'])].to_yaml
-    end
+    let(:metric1) { Gitlab::Usage::MetricDefinition.new('/metrics/test_metric1.yml', metric1_attributes.dup) }
+    let(:metric2) { Gitlab::Usage::MetricDefinition.new('/metrics/test_metric2.yml', metric2_attributes.dup) }
+    let(:metric_yaml) { [metric1_attributes, metric2_attributes].to_yaml }
 
     before do
       allow(Gitlab::Usage::MetricDefinition).to receive(:definitions).and_return(metrics)
@@ -522,15 +488,6 @@ RSpec.describe API::UsageData, feature_category: :service_ping do
 
         expect(response.body).to eq(metric_yaml)
       end
-    end
-
-    it 'returns tiers in the metric attributes', :aggregate_failures do
-      get(api(endpoint))
-
-      payload = YAML.safe_load(response.body)
-      expect(payload.length).to be 2
-      expect(payload[0]).to include(metric1_attributes)
-      expect(payload[1]).to include(metric2_attributes)
     end
 
     context "with include_paths being true" do

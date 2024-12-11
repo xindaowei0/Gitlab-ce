@@ -1,5 +1,5 @@
 ---
-stage: Software Supply Chain Security
+stage: Govern
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
@@ -10,7 +10,7 @@ DETAILS:
 **Tier:** Premium, Ultimate
 **Offering:** Self-managed, GitLab Dedicated
 
-Use this API to interact with service accounts. For more information, see [Service accounts](../user/profile/service_accounts.md).
+Create and list [service account](../user/profile/service_accounts.md) users by using the REST API.
 
 ## Create a service account user
 

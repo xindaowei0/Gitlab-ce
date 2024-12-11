@@ -815,7 +815,7 @@ Links help the docs adhere to the
 However, you should avoid putting too many links on any page. Too many links can hinder readability.
 
 - Do not duplicate links on the same page. For example, on **Page A**, do not link to **Page B** multiple times.
-- Do not use links in headings. Headings that contain links cause errors.
+- Do not use links in headings. Subheadings are rendered as links, and subheadings that contain links cause errors.
 - Avoid multiple links in a single paragraph.
 - Avoid multiple links in a single task.
 - On any one page, try not to use more than 15 links to other pages.
@@ -859,11 +859,15 @@ When you change topic title text, the anchor link changes. To avoid broken links
 
 #### Changing links and titles
 
-When you change a topic title, the anchor link changes. If other documentation pages
-or code files link to this anchor, [pipeline jobs could fail](../testing/index.md).
+When you change a topic title, the anchor link changes. To ensure you update
+any related links, search these directories:
 
-Consider [running the link checks locally](../testing/links.md) before pushing your changes
-to prevent failing pipelines.
+- `doc/*`
+- `app/views/*`
+- `ee/app/views/*`
+
+If you do not fix these links, the [`ui-docs-lint` job](../testing/index.md#tests-in-ui-docs-links-lint)
+in your merge request might fail.
 
 ### Text for links
 
@@ -946,20 +950,18 @@ If you must use one of these links:
 
 Examples:
 
-- ```markdown
-  GitLab team members can view more information in this confidential issue:
-  `https://gitlab.com/gitlab-org/gitlab/-/issues/<issue_number>`
-  ```
+```markdown
+GitLab team members can view more information in this confidential issue:
+`https://gitlab.com/gitlab-org/gitlab/-/issues/<issue_number>`
+```
 
-- ```markdown
-  GitLab team members can view more information in this internal handbook page:
-  `https://internal.gitlab.com/handbook/<link>`
-  ```
+GitLab team members can view more information in this internal handbook page:
+`https://internal.gitlab.com/handbook/<link>`
 
-- ```markdown
-  Users with the Maintainer role for the project can use the pipeline editor:
-  `https://gitlab.com/gitlab-org/gitlab/-/ci/editor`
-  ```
+```markdown
+Users with the Maintainer role for the project can use the pipeline editor:
+`https://gitlab.com/gitlab-org/gitlab/-/ci/editor`
+```
 
 ### Link to specific lines of code
 
@@ -1025,15 +1027,6 @@ To open group settings:
 
 ```markdown
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings > CI/CD**.
-1. Expand **General pipelines**.
-```
-
-To open settings for a top-level group:
-
-```markdown
-1. On the left sidebar, select **Search or go to** and find your group.
-   This group must be at the top level.
 1. Select **Settings > CI/CD**.
 1. Expand **General pipelines**.
 ```
@@ -1329,7 +1322,6 @@ When writing alt text:
 - Try to avoid repeating text you've already used in the topic.
 - Do not use inline styling like bold, italics, or backticks.
   Screen readers read `**text**` as `star star text star star`.
-- Use an empty alt text tag (`alt=""`) instead of omitting the tag altogether when the image does not add any unique information to the page. For example, when the image is decorative or is already fully described in the body text or caption. An empty alt tag tells assistive technologies that you have omitted the text intentionally, while a missing alt tag is ambiguous.
 
 #### Automatic screenshot generator
 
@@ -1400,7 +1392,7 @@ To create a diagram, use [Mermaid](https://mermaid.js.org/#/), which has the fol
 - The diagram is rendered as a scalable image, better suited to various output devices and sizes.
 
 To learn how to create diagrams with the [Mermaid syntax](https://mermaid.js.org/intro/syntax-reference.html),
-see the [Mermaid user guide](https://mermaid.js.org/intro/getting-started.html)
+see the Mermaid [Mermaid user guide](https://mermaid.js.org/intro/getting-started.html)
 and the examples on the Mermaid site.
 
 #### Guidelines
@@ -1729,9 +1721,6 @@ It renders on the GitLab documentation site as:
 <!-- markdownlint-disable tabs-blank-lines -->
 
 On the docs site, you can format text so it's displayed as tabs.
-
-WARNING:
-Do not put version history bullets, topic headings, HTML, or tabs in tabs. Only use paragraphs, lists, alert boxes, and code blocks. Other styles might not render properly. When in doubt, keep things simple.
 
 To create a set of tabs, follow this example:
 

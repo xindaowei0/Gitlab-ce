@@ -166,24 +166,6 @@ usually a good idea.
 - [Example 1](https://gitlab.com/gitlab-org/gitlab/-/issues/363214): The runner is under heavy load at this time.
 - [Example 2](https://gitlab.com/gitlab-org/gitlab/-/issues/360559): The runner is having networking issues, making a job failing early
 
-#### Improper Synchronization
-
-**Label:** `flaky-test::improper synchronization`
-
-**Description:** A flaky test issue arising from timing-related factors, such as delays, eventual consistency, asynchronous operations, or race conditions.
-These issues may stem from shortcomings in the test logic, the system under test, or their interaction.
-While tests can sometimes address these issues through improved synchronization, they may also reveal underlying system bugs that require resolution.
-
-**Difficulty to reproduce:** Moderate. It can be reproduced, for example, in feature tests by attempting to reference an
-element on a page that is not yet rendered, or in unit tests by failing to wait for an asynchronous operation to complete.
-
-**Resolution:** In the end-to-end test suite, using [an eventually matcher](end_to_end/best_practices/index.md#use-eventually_-matchers-for-expectations-that-require-waiting).
-
-**Examples:**
-
-- [Example 1](https://gitlab.com/gitlab-org/gitlab/-/issues/502844): Text was not appearing on a page in time.
-- [Example 2](https://gitlab.com/gitlab-org/gitlab/-/issues/496393): Text was not appearing on a page in time.
-
 ### How to reproduce a flaky test locally?
 
 1. Reproduce the failure locally
@@ -485,13 +467,6 @@ For tests that are slow for a legitimate reason and to skip issue creation, add 
 | :-: | :-: | :-: | :-: | :-: | :-: |
 | 2023-02-15 | 67.42 seconds | 44.66 seconds | - | 76.86 seconds | Top slow test eliminating the maximum |
 | 2023-06-15 | 50.13 seconds | 19.20 seconds | 27.12 | 45.40 seconds | Avg for top 100 slow tests|
-
-## Handling issues for flaky or slow tests
-
-The process around these issues is very lightweight. Feel free to close them or not, they're [managed automatically](https://gitlab.com/gitlab-org/ruby/gems/gitlab_quality-test_tooling/-/blob/main/lib/gitlab_quality/test_tooling/report/flaky_test_issue.rb):
-
-- If a flaky or slow test is fixed and the associated `[Test]` issue isn't closed manually, it will be closed automatically after [30 days of inactivity](https://gitlab.com/gitlab-org/quality/triage-ops/-/blob/master/policies/stages/hygiene/close-stale-unhealthy-test-issues.yml).
-- If the problem reoccurs, the closed issue is reopened automatically. This means, it is also okay to close an issue when you think you fixed it.
 
 ---
 

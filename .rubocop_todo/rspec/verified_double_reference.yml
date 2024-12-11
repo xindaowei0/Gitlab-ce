@@ -1,6 +1,7 @@
 ---
 # Cop supports --autocorrect.
 RSpec/VerifiedDoubleReference:
+  Details: grace period
   Exclude:
     - 'ee/spec/controllers/groups/analytics/productivity_analytics_controller_spec.rb'
     - 'ee/spec/controllers/groups/security/policies_controller_spec.rb'
@@ -15,7 +16,9 @@ RSpec/VerifiedDoubleReference:
     - 'ee/spec/lib/ai/context/dependencies/config_files/base_spec.rb'
     - 'ee/spec/lib/ai/duo_workflow/duo_workflow_service/client_spec.rb'
     - 'ee/spec/lib/cloud_connector/self_signed/available_service_data_spec.rb'
+    - 'ee/spec/lib/ee/gitlab/background_migration/migrate_vulnerabilities_feedback_to_vulnerabilities_state_transition_spec.rb'
     - 'ee/spec/lib/ee/gitlab/gon_helper_spec.rb'
+    - 'ee/spec/lib/gitlab/background_migration/create_vulnerability_links_spec.rb'
     - 'ee/spec/lib/gitlab/ci/minutes/pipeline_consumption_spec.rb'
     - 'ee/spec/lib/gitlab/duo/chat/agent_event_parser_spec.rb'
     - 'ee/spec/lib/gitlab/experiment_feature_rollout_spec.rb'
@@ -23,6 +26,7 @@ RSpec/VerifiedDoubleReference:
     - 'ee/spec/lib/gitlab/llm/ai_gateway/client_spec.rb'
     - 'ee/spec/lib/gitlab/llm/chain/concerns/ai_dependent_spec.rb'
     - 'ee/spec/lib/gitlab/llm/chain/tools/embeddings_completion_spec.rb'
+    - 'ee/spec/lib/gitlab/llm/completions/resolve_vulnerability_spec.rb'
     - 'ee/spec/lib/gitlab/llm/concerns/logger_spec.rb'
     - 'ee/spec/lib/gitlab/llm/vertex_ai/client_spec.rb'
     - 'ee/spec/lib/gitlab/llm/vertex_ai/configuration_spec.rb'
@@ -56,6 +60,7 @@ RSpec/VerifiedDoubleReference:
     - 'ee/spec/requests/projects/security/policies_controller_spec.rb'
     - 'ee/spec/serializers/dashboard_environments_project_entity_spec.rb'
     - 'ee/spec/serializers/vulnerabilities/finding_entity_spec.rb'
+    - 'ee/spec/services/ai/duo_workflows/start_workflow_service_spec.rb'
     - 'ee/spec/services/analytics/cycle_analytics/consistency_check_service_spec.rb'
     - 'ee/spec/services/analytics/forecasting/build_forecast_service_spec.rb'
     - 'ee/spec/services/app_sec/dast/scans/run_service_spec.rb'
@@ -189,6 +194,7 @@ RSpec/VerifiedDoubleReference:
     - 'spec/lib/gitlab/project_search_results_spec.rb'
     - 'spec/lib/gitlab/rack_attack_spec.rb'
     - 'spec/lib/gitlab/repository_archive_rate_limiter_spec.rb'
+    - 'spec/lib/gitlab/sidekiq_middleware/concurrency_limit/queue_manager_spec.rb'
     - 'spec/lib/gitlab/sidekiq_middleware/skip_jobs_spec.rb'
     - 'spec/lib/gitlab/sidekiq_sharding/router_spec.rb'
     - 'spec/lib/gitlab/slash_commands/global_slack_handler_spec.rb'
@@ -196,6 +202,7 @@ RSpec/VerifiedDoubleReference:
     - 'spec/lib/gitlab/usage/metrics/instrumentations/unique_count_metric_spec.rb'
     - 'spec/lib/gitlab/x509/tag_sigstore_spec.rb'
     - 'spec/lib/gitlab/x509/tag_spec.rb'
+    - 'spec/models/concerns/token_authenticatable_strategies/digest_spec.rb'
     - 'spec/models/project_authorizations/changes_spec.rb'
     - 'spec/requests/api/graphql/mutations/ci/pipeline_schedule/play_spec.rb'
     - 'spec/requests/api/project_job_token_scope_spec.rb'
@@ -215,6 +222,7 @@ RSpec/VerifiedDoubleReference:
     - 'spec/services/issues/close_service_spec.rb'
     - 'spec/services/merge_requests/after_create_service_spec.rb'
     - 'spec/services/merge_requests/mergeability/check_lfs_file_locks_service_spec.rb'
+    - 'spec/services/pages_domains/create_acme_order_service_spec.rb'
     - 'spec/services/projects/destroy_service_spec.rb'
     - 'spec/services/projects/fork_service_spec.rb'
     - 'spec/services/repositories/replicate_service_spec.rb'

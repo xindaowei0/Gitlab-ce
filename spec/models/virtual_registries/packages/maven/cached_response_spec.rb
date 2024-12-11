@@ -14,13 +14,14 @@ RSpec.describe VirtualRegistries::Packages::Maven::CachedResponse, type: :model,
   end
 
   describe 'validations' do
-    %i[group file file_sha1 relative_path size].each do |attr|
+    %i[group file file_sha1 relative_path content_type downloads_count size].each do |attr|
       it { is_expected.to validate_presence_of(attr) }
     end
 
     %i[relative_path upstream_etag content_type].each do |attr|
       it { is_expected.to validate_length_of(attr).is_at_most(255) }
     end
+    it { is_expected.to validate_numericality_of(:downloads_count).only_integer.is_greater_than(0) }
     it { is_expected.to validate_length_of(:file_final_path).is_at_most(1024) }
 
     context 'with persisted cached response' do
@@ -74,7 +75,7 @@ RSpec.describe VirtualRegistries::Packages::Maven::CachedResponse, type: :model,
   end
 
   describe 'associations' do
-    it 'belongs to an upstream' do
+    it do
       is_expected.to belong_to(:upstream)
         .class_name('VirtualRegistries::Packages::Maven::Upstream')
         .inverse_of(:cached_responses)
@@ -180,20 +181,26 @@ RSpec.describe VirtualRegistries::Packages::Maven::CachedResponse, type: :model,
 
     subject(:create_or_update) do
       with_threads do
-        Tempfile.create('test.txt') do |file|
-          file.write('test')
-          described_class.create_or_update_by!(
-            upstream: upstream,
-            group_id: upstream.group_id,
-            relative_path: '/test',
-            updates: { file: file, size: size, file_sha1: 'test' }
-          )
-        end
+        file = Tempfile.new('test.txt').tap { |f| f.write('test') }
+        described_class.create_or_update_by!(
+          upstream: upstream,
+          group_id: upstream.group_id,
+          relative_path: '/test',
+          updates: { file: file, size: size, file_sha1: 'test' }
+        )
+      ensure
+        file.close
+        file.unlink
       end
     end
 
     it 'creates or update the existing record' do
       expect { create_or_update }.to change { described_class.count }.by(1)
+
+      # downloads count don't behave accurately in a race condition situation.
+      # That's an accepted tradeoff for now.
+      # https://gitlab.com/gitlab-org/gitlab/-/issues/473152 should fix this problem.
+      expect(described_class.last.downloads_count).to be_between(2, 5).inclusive
     end
 
     context 'with invalid updates' do
@@ -228,10 +235,10 @@ RSpec.describe VirtualRegistries::Packages::Maven::CachedResponse, type: :model,
     end
 
     let(:threshold) do
-      cached_response.upstream_checked_at + cached_response.upstream.cache_validity_hours.hours
+      cached_response.upstream_checked_at + cached_response.upstream.registry.cache_validity_hours.hours
     end
 
-    subject { cached_response.stale? }
+    subject { cached_response.stale?(registry: cached_response.upstream.registry) }
 
     context 'when before the threshold' do
       before do
@@ -257,9 +264,9 @@ RSpec.describe VirtualRegistries::Packages::Maven::CachedResponse, type: :model,
       it { is_expected.to eq(true) }
     end
 
-    context 'with no upstream' do
+    context 'with no registry' do
       before do
-        cached_response.upstream = nil
+        cached_response.upstream.registry = nil
       end
 
       it { is_expected.to eq(true) }
@@ -267,10 +274,33 @@ RSpec.describe VirtualRegistries::Packages::Maven::CachedResponse, type: :model,
 
     context 'with 0 cache validity hours' do
       before do
-        cached_response.upstream.cache_validity_hours = 0
+        cached_response.upstream.registry.cache_validity_hours = 0
       end
 
       it { is_expected.to eq(false) }
+    end
+  end
+
+  describe '#bump_statistics', :freeze_time do
+    let_it_be_with_reload(:cached_response) { create(:virtual_registries_packages_maven_cached_response) }
+
+    subject(:bump) { cached_response.bump_statistics }
+
+    it 'updates the correct statistics' do
+      expect { bump }
+        .to change { cached_response.downloaded_at }.to(Time.zone.now)
+        .and change { cached_response.downloads_count }.by(1)
+    end
+
+    context 'with include_upstream_checked_at' do
+      subject(:bump) { cached_response.bump_statistics(include_upstream_checked_at: true) }
+
+      it 'updates the correct statistics' do
+        expect { bump }
+          .to change { cached_response.reload.downloaded_at }.to(Time.zone.now)
+          .and change { cached_response.upstream_checked_at }.to(Time.zone.now)
+          .and change { cached_response.downloads_count }.by(1)
+      end
     end
   end
 
@@ -294,12 +324,12 @@ RSpec.describe VirtualRegistries::Packages::Maven::CachedResponse, type: :model,
     # create a race condition - structure from https://blog.arkency.com/2015/09/testing-race-conditions/
     wait_for_it = true
 
-    threads = Array.new(count) do
+    threads = Array.new(count) do |i|
       Thread.new do
         # A loop to make threads busy until we `join` them
         true while wait_for_it
 
-        yield
+        yield(i)
       end
     end
 

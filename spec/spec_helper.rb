@@ -23,6 +23,7 @@ CrystalballEnv.start!
 
 ENV["RAILS_ENV"] = 'test'
 ENV["IN_MEMORY_APPLICATION_SETTINGS"] = 'true'
+ENV["RSPEC_ALLOW_INVALID_URLS"] = 'true'
 
 require_relative '../config/environment'
 
@@ -69,7 +70,13 @@ require Rails.root.join("spec/support/helpers/stub_requests.rb")
 Dir[Rails.root.join("spec/support/helpers/*.rb")].each { |f| require f }
 Dir[Rails.root.join("spec/support/shared_contexts/*.rb")].each { |f| require f }
 Dir[Rails.root.join("spec/support/shared_examples/*.rb")].each { |f| require f }
-Dir[Rails.root.join("spec/support/**/*.rb")].each { |f| require f }
+Dir[Rails.root.join('spec/support/**/*.rb')].each do |f|
+  next if f.end_with?('playwright_config.rb')
+
+  # Exclude Playwright config file
+
+  require f
+end
 
 require_relative '../tooling/quality/test_level'
 
@@ -78,6 +85,23 @@ quality_level = Quality::TestLevel.new
 RSpec.configure do |config|
   config.use_transactional_fixtures = true
   config.use_instantiated_fixtures = false
+
+  config.before(:suite) do
+    if RSpec.world.filtered_examples.values.flatten.any? { |ex| ex.metadata[:playwright] }
+      require_relative 'support/playwright_config'
+      setup_playwright
+    end
+  end
+
+  # Default to Capybara for feature tests
+  config.before(:each, type: :feature) do
+    Capybara.current_driver = :chrome
+  end
+
+  # Switch to Playwright for tests tagged with :playwright
+  config.before(:each, :playwright) do
+    Capybara.current_driver = nil # Disable Capybara for Playwright tests
+  end
 
   if ::Gitlab.next_rails?
     config.fixture_paths = [Rails.root]
@@ -90,8 +114,12 @@ RSpec.configure do |config|
 
   config.infer_spec_type_from_file_location!
 
+  config.define_derived_metadata(file_path: %r{(ee)?/spec/presenters/(ee)?}) do |metadata|
+    metadata[:type] = :presenter
+  end
+
   # Add :full_backtrace tag to an example if full_backtrace output is desired
-  config.before(:each, :full_backtrace) do |example|
+  config.before(:each, full_backtrace: true) do |example|
     config.full_backtrace = true
   end
 
@@ -188,6 +216,7 @@ RSpec.configure do |config|
   config.include Gitlab::Routing, type: :routing
   config.include ApiHelpers, :api
   config.include CookieHelper, :js
+  config.include InputHelper, :js
   config.include SelectionHelper, :js
   config.include InspectRequests, :js
   config.include LiveDebugger, :js
@@ -332,8 +361,23 @@ RSpec.configure do |config|
       # Keep-around refs should only be turned off for specific projects/repositories.
       stub_feature_flags(disable_keep_around_refs: false)
 
+      # Work in progress reviewer sidebar that does not have most of the features yet
+      stub_feature_flags(reviewer_assign_drawer: false)
+
       # Disable suspending ClickHouse data ingestion workers
       stub_feature_flags(suspend_click_house_data_ingestion: false)
+
+      # Disable license requirement for duo chat, which is subject to change.
+      # See https://gitlab.com/gitlab-org/gitlab/-/issues/457090
+      stub_feature_flags(duo_chat_requires_licensed_seat: false)
+
+      # Disable license requirement for duo chat (self managed), which is subject to change.
+      # See https://gitlab.com/gitlab-org/gitlab/-/issues/457283
+      stub_feature_flags(duo_chat_requires_licensed_seat_sm: false)
+
+      # This flag is for [Selectively disable by actor](https://docs.gitlab.com/ee/development/feature_flags/controls.html#selectively-disable-by-actor).
+      # Hence, it should not enable by default in test.
+      stub_feature_flags(v2_chat_agent_integration_override: false) if Gitlab.ee?
 
       # Experimental merge request dashboard
       stub_feature_flags(merge_request_dashboard: false)
@@ -344,13 +388,6 @@ RSpec.configure do |config|
 
       # This feature flag allows enabling self-hosted features on Staging Ref: https://gitlab.com/gitlab-org/gitlab/-/issues/497784
       stub_feature_flags(allow_self_hosted_features_for_com: false)
-
-      # Our test suite is setup to test plain text editor by default with separate tests just
-      # for the rich text editor. Switch the flag off to continue testing the same way as before
-      stub_feature_flags(rich_text_editor_as_default: false)
-
-      # we need the `cleanup_data_source_work_item_data` disabled by default to prevent deletion of some data
-      stub_feature_flags(cleanup_data_source_work_item_data: false)
     else
       unstub_all_feature_flags
     end
@@ -412,7 +449,7 @@ RSpec.configure do |config|
     ::Gitlab::SafeRequestStore.ensure_request_store { example.run }
   end
 
-  config.around do |example|
+  config.around(:example, :ci_config_feature_flag_correctness) do |example|
     ::Gitlab::Ci::Config::FeatureFlags.ensure_correct_usage do
       example.run
     end
@@ -604,16 +641,6 @@ module UsersInternalAllowExclusiveLease
       else
         super
       end
-    end
-
-    # TODO: Until https://gitlab.com/gitlab-org/gitlab/-/issues/442780 is resolved we're creating internal users in the
-    # first organization as a temporary workaround. Many specs lack an organization in the database, causing foreign key
-    # constraint violations when creating internal users. We're not seeding organizations before all specs for
-    # performance.
-    def create_unique_internal(scope, username, email_pattern, &creation_block)
-      Organizations::Organization.first || FactoryBot.create(:organization)
-
-      super
     end
   end
 end

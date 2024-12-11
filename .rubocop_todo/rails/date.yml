@@ -1,6 +1,7 @@
 ---
 # Cop supports --autocorrect.
 Rails/Date:
+  Details: grace period
   Exclude:
     - 'app/controllers/users_controller.rb'
     - 'app/finders/issues_finder.rb'
@@ -17,6 +18,7 @@ Rails/Date:
     - 'app/services/members/invitation_reminder_email_service.rb'
     - 'app/services/projects/fetch_statistics_increment_service.rb'
     - 'app/services/users/activity_service.rb'
+    - 'danger/database/Dangerfile'
     - 'db/post_migrate/20240527083319_create_partitions_for_audit_event_tables.rb'
     - 'ee/app/controllers/ee/groups/usage_quotas_controller.rb'
     - 'ee/app/controllers/groups/analytics/tasks_by_type_controller.rb'
@@ -82,6 +84,7 @@ Rails/Date:
     - 'ee/spec/models/ci/minutes/namespace_monthly_usage_spec.rb'
     - 'ee/spec/models/dora/performance_score_spec.rb'
     - 'ee/spec/models/ee/group_spec.rb'
+    - 'ee/spec/models/ee/user_spec.rb'
     - 'ee/spec/models/epic_spec.rb'
     - 'ee/spec/models/geo_node_status_spec.rb'
     - 'ee/spec/models/gitlab_subscription_spec.rb'
@@ -127,6 +130,7 @@ Rails/Date:
     - 'ee/spec/support/shared_examples/requests/api/graphql/issue_list_shared_examples.rb'
     - 'ee/spec/support/shared_examples/requests/api/milestone_burndown_shared_examples.rb'
     - 'lib/gitlab/ci/charts.rb'
+    - 'lib/gitlab/database/partitioning/monthly_strategy.rb'
     - 'lib/gitlab/database/partitioning_migration_helpers/table_management_helpers.rb'
     - 'lib/gitlab/database/reindexing/index_selection.rb'
     - 'lib/gitlab/usage/event_selection_rule.rb'
@@ -134,6 +138,7 @@ Rails/Date:
     - 'qa/qa/page/profile/ssh_keys.rb'
     - 'qa/qa/resource/ssh_key.rb'
     - 'qa/qa/specs/features/browser_ui/6_release/deploy_token/add_deploy_token_spec.rb'
+    - 'qa/qa/specs/features/ee/api/2_plan/epics_milestone_dates_spec.rb'
     - 'qa/qa/specs/features/ee/api/2_plan/epics_to_work_items_sync_spec.rb'
     - 'qa/qa/specs/features/ee/browser_ui/12_systems/geo/ssh_push_spec.rb'
     - 'qa/qa/specs/features/ee/browser_ui/12_systems/geo/ssh_push_to_secondary_spec.rb'
@@ -197,6 +202,7 @@ Rails/Date:
     - 'spec/models/project_daily_statistic_spec.rb'
     - 'spec/models/user_custom_attribute_spec.rb'
     - 'spec/models/user_spec.rb'
+    - 'spec/models/work_items/widgets/start_and_due_date_spec.rb'
     - 'spec/requests/api/api_spec.rb'
     - 'spec/requests/api/ci/runner/jobs_artifacts_spec.rb'
     - 'spec/requests/api/graphql/ci/catalog/resource_spec.rb'
@@ -231,6 +237,7 @@ Rails/Date:
     - 'spec/services/notes/destroy_service_spec.rb'
     - 'spec/services/notification_service_spec.rb'
     - 'spec/services/personal_access_tokens/create_service_spec.rb'
+    - 'spec/services/personal_access_tokens/rotate_service_spec.rb'
     - 'spec/services/projects/fetch_statistics_increment_service_spec.rb'
     - 'spec/services/quick_actions/interpret_service_spec.rb'
     - 'spec/services/resource_access_tokens/create_service_spec.rb'

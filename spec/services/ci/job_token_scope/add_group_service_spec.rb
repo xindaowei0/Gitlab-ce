@@ -6,7 +6,7 @@ RSpec.describe Ci::JobTokenScope::AddGroupService, feature_category: :continuous
   let_it_be(:project) { create(:project, ci_outbound_job_token_scope_enabled: true).tap(&:save!) }
   let_it_be(:target_group) { create(:group, :private) }
   let_it_be(:current_user) { create(:user) }
-  let_it_be(:policies) { %w[read_containers read_packages] }
+  let_it_be(:policies) { %w[read_project read_package] }
 
   let(:service) { described_class.new(project, current_user) }
 
@@ -75,7 +75,7 @@ RSpec.describe Ci::JobTokenScope::AddGroupService, feature_category: :continuous
           service.execute(target_group)
         end
 
-        it_behaves_like 'returns error', 'This group is already in the job token allowlist.'
+        it_behaves_like 'returns error', 'Target group is already in the job token scope'
       end
 
       context 'when create method raises an invalid record exception' do

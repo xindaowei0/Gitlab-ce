@@ -297,18 +297,6 @@ module QA
         end
       end
 
-      def change_pipeline_variables_minimum_override_role(new_role)
-        response = put(request_url(api_put_path), ci_pipeline_variables_minimum_override_role: new_role)
-
-        return if response.code == HTTP_STATUS_OK
-
-        raise(
-          ResourceUpdateFailedError,
-          "Failed to update pipeline_variables_minimum_override_role to '#{new_role}'. " \
-            "Response (#{response.code}): `#{response}`."
-        )
-      end
-
       def change_repository_storage(new_storage)
         response = put(request_url(api_put_path), repository_storage: new_storage)
 
@@ -529,7 +517,7 @@ module QA
       # Uses the API to wait until a pull mirroring update is successful (pull mirroring is treated as an import)
       def wait_for_pull_mirroring
         mirror_succeeded = Support::Retrier.retry_until(
-          max_duration: 360,
+          max_duration: 180,
           raise_on_failure: false,
           sleep_interval: 1
         ) do
@@ -537,10 +525,7 @@ module QA
           api_resource[:import_status] == "finished"
         end
 
-        return if mirror_succeeded
-
-        mirror_error = api_resource[:import_error] || 'Did not complete within 360 seconds'
-        raise "Mirroring was not successful: #{mirror_error}}"
+        raise "Mirroring failed with error: #{api_resource[:import_error]}" unless mirror_succeeded
       end
 
       def remove_via_api!

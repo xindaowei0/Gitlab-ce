@@ -54,32 +54,23 @@ thereafter. If the first word in a sentence, do not capitalize `factor` or `auth
 
 ## ability, able
 
-Try to avoid using **ability** or **able** because they can be ambiguous.
-The usage of these words is similar to [allow and enable](#allow-enable).
+Avoid using **ability** because it focuses more on the user's
+capabilities rather than the product's features or functions,
+which makes it vague and ambiguous.
 
-Instead of talking about the abilities of the user, or
-the capabilities of the product, be direct and specific.
-
-You can, however, use these terms when you're talking about security, or
-preventing someone from being able to complete a task in the UI.
-
-Do not confuse **ability** or **able** with [permissions](#permissions) or [roles](#roles).
+Do not use **ability** or **able** to refer to permissions or rights that a user needs to perform a task.
 
 Use:
 
-- You cannot change this setting.
-- To change this setting, you must have the Maintainer role.
-- Confirm you can sign in.
-- The external load balancer cannot connect.
-- Option to delete branches introduced in GitLab 17.1.
+- You do not have the rights to change this setting.
+- You must have permission to change this setting.
 
 Instead of:
 
-- You are not able to change this setting.
+- You're not able to change this setting.
 - You must have the ability to change this setting.
-- Verify you are able to sign in.
-- The external load balancer will not be able to connect.
-- Ability to delete branches introduced in GitLab 17.1.
+
+See also [**enable**](#enable).
 
 ## above
 
@@ -188,10 +179,6 @@ Instead of **agnostic**, use **platform-independent** or **vendor-neutral**.
 
 Use **AI**. Do not spell out **artificial intelligence**.
 
-## AI gateway
-
-Use lowercase for **AI gateway** and do not hyphenate.
-
 ## AI Impact Dashboard
 
 Use title case for **AI Impact Dashboard**.
@@ -292,28 +279,6 @@ Instead, use **assign**. For example:
 
 Use **authenticated user** instead of other variations, like **signed in user** or **logged in user**.
 
-## authenticate
-
-Try to use the most suitable preposition when using **authenticate** as a verb.
-
-Use **authenticate with** when referring to a system or provider that
-performs the authentication, like a token or a service like OAuth.
-
-For example:
-
-- Authenticate with a deploy token.
-- Authenticate with your credentials.
-- Authenticate with OAuth.
-- The runner uses an authentication token to authenticate with GitLab.
-
-Use **authenticate against** when referring to a resource that contains
-credentials that are checked for validation.
-
-For example:
-
-- The client authenticates against the LDAP directory.
-- The script authenticates against the local user database.
-
 ## before you begin
 
 Use **before you begin** when documenting the tasks that must be completed or the conditions that must be met before a user can complete a tutorial. Do not use **requirements** or **prerequisites**.
@@ -336,7 +301,7 @@ Use lowercase for **beta**. For example:
 - This is a beta feature.
 - This beta release is ready to test.
 
-You might also want to link to [this topic](../../../policy/development_stages_support.md#beta)
+You might also want to link to [this topic](../../../policy/experiment-beta-support.md#beta)
 when writing about beta features.
 
 ## blacklist
@@ -580,7 +545,7 @@ For more information, see [epic 2150](https://gitlab.com/groups/gitlab-com/-/epi
 
 ## configuration
 
-When you edit a collection of settings, call it a **configuration**.
+When you update a collection of settings, call it a **configuration**.
 
 ## configure
 
@@ -650,7 +615,6 @@ Use **default role** when referring to the following predefined roles that have
 no customized permissions added:
 
 - Guest
-- Planner
 - Reporter
 - Developer
 - Maintainer
@@ -694,15 +658,12 @@ See also: [ancestor](#ancestor), [child](#child), and [subgroup](#subgroup).
 When writing about the Developer role:
 
 - Use a capital **D**.
-- Write it out.
-  - Use: if you are assigned the Developer role
-  - Instead of: if you are a Developer
-
-- When the Developer role is the minimum required role:
+- Do not use bold.
+- Do not use the phrase, **if you are a developer** to mean someone who is assigned the Developer
+  role. Instead, write it out. For example, **if you are assigned the Developer role**.
+- To describe a situation where the Developer role is the minimum required:
   - Use: at least the Developer role
   - Instead of: the Developer role or higher
-
-Do not use bold.
 
 Do not use **Developer permissions**. A user who is assigned the Developer role has a set of associated permissions.
 
@@ -816,17 +777,6 @@ Instead of:
 
 Do not use **easily**. If the user doesn't find the process to be easy, we lose their trust.
 
-## edit
-
-Use **edit** for UI documentation and user actions.
-
-Use **update** for API documentation and programmatic changes.
-
-For example:
-
-- To edit your profile settings, select **Edit**.
-- Use this endpoint to update user permissions.
-
 ## e.g.
 
 Do not use Latin abbreviations. Use **for example**, **such as**, **for instance**, or **like** instead. ([Vale](../testing/vale.md) rule: [`LatinTerms.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/.vale/gitlab_base/LatinTerms.yml))
@@ -901,11 +851,11 @@ Try to avoid **etc.**. Be as specific as you can. Do not use
 
 Use:
 
-- You can edit objects, like merge requests and issues.
+- You can update objects, like merge requests and issues.
 
 Instead of:
 
-- You can edit objects, like merge requests, issues, etc.
+- You can update objects, like merge requests, issues, etc.
 
 ## expand
 
@@ -921,7 +871,7 @@ Use lowercase for **experiment**. For example:
 
 If you must, you can use **experimental**.
 
-You might also want to link to [this topic](../../../policy/development_stages_support.md#experiment)
+You might also want to link to [this topic](../../../policy/experiment-beta-support.md#experiment)
 when writing about experimental features.
 
 ## export
@@ -1009,11 +959,6 @@ The **upstream project** (also known as the **source project**) and the **fork**
 
 If the **fork relationship** is removed, the
 **fork** is **unlinked** from the **upstream project**.
-
-## Free
-
-Use **Free**, in uppercase, for the subscription tier. When you refer to **Free**
-in the context of other subscription tiers, follow [the subscription tier](#subscription-tier) guidance.
 
 ## full screen
 
@@ -1180,17 +1125,6 @@ Use **GitLab Workflow extension for VS Code** to refer to the extension.
 You can also use **GitLab Workflow for VS Code** or **GitLab Workflow**.
 
 For terms in VS Code, see [VS Code user interface](#vs-code-user-interface)
-
-## GraphiQL
-
-Use **GraphiQL** or **GraphQL explorer** to refer to this tool.
-
-In most cases, you should use **GraphiQL** on its own with no descriptor.
-
-Do not use:
-
-- GraphiQL explorer tool
-- GraphiQL explorer
 
 ## group access token
 
@@ -1392,12 +1326,6 @@ Instead of:
 - This setting is turned on at the instance level.
 - This setting is turned on at the group level.
 - This is a project-level setting.
-
-## lifecycle, life cycle, life-cycle
-
-Use one word for **lifecycle**. Do not use **life cycle** or **life-cycle**.
-
-([Vale](../testing/vale.md) rule: [`SubstitutionWarning.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/.vale/gitlab_base/SubstitutionWarning.yml))
 
 ## list
 
@@ -1836,23 +1764,6 @@ Use sentence case for **personal access token**.
 
 Capitalize the first word when you refer to the UI.
 
-## Planner
-
-When writing about the Planner role:
-
-- Use a capital **P**.
-- Write it out.
-  - Use: if you are assigned the Planner role
-  - Instead of: if you are a Planner
-
-- When the Planner role is the minimum required role:
-  - Use: at least the Planner role
-  - Instead of: the Planner role or higher
-
-Do not use bold.
-
-Do not use **Planner permissions**. A user who is assigned the Planner role has a set of associated permissions.
-
 ## please
 
 Do not use **please** in the product documentation.
@@ -1967,8 +1878,8 @@ Use **resolution** when the troubleshooting solution fixes the issue permanently
 A resolution usually involves file and code changes to correct the problem.
 For example:
 
-- To resolve this issue, edit the `.gitlab-ci.yml` file.
-- One resolution is to edit the `.gitlab-ci.yml` file.
+- To resolve this issue, update the `.gitlab-ci.yml` file.
+- One resolution is to update the `.gitlab-ci.yml` file.
 
 See also [workaround](#workaround).
 
@@ -2016,7 +1927,7 @@ Use:
 
 Instead of:
 
-- You must have the Owner role of the group.
+- You must have the Owner role for the group.
 
 Do not use **roles** and [**permissions**](#permissions) interchangeably. Each user is assigned a role. Each role includes a set of permissions.
 
@@ -2114,7 +2025,7 @@ Searching is different from [filtering](#filter).
 
 When referring to the subscription billing model:
 
-- For GitLab.com, use **seats**. Customers purchase seats. Users occupy seats when they are invited
+- For GitLab SaaS, use **seats**. Customers purchase seats. Users occupy seats when they are invited
   to a group, with some [exceptions](../../../subscriptions/gitlab_com/index.md#how-seat-usage-is-determined).
 - For GitLab self-managed, use **users**. Customers purchase subscriptions for a specified number of **users**.
 
@@ -2379,12 +2290,6 @@ You **turn on** or **turn off** a toggle. For example:
 
 - Turn on the **blah** toggle.
 
-## top-level group
-
-Use lowercase for **top-level group** (hyphenated).
-
-Do not use **root group**.
-
 ## TFA, two-factor authentication
 
 Use [**2FA** and **two-factor authentication**](#2fa-two-factor-authentication) instead.
@@ -2426,7 +2331,7 @@ Use **update** for installing a newer **patch** version of the software only. Fo
 
 - Update GitLab from 14.9 to 14.9.1.
 
-Do not use **update** for any other case. Instead, use **[upgrade](#upgrade)** or **[edit](#edit)**.
+Do not use **update** for any other case. Instead, use **upgrade**.
 
 ## upgrade
 

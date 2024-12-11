@@ -72,11 +72,11 @@ export default {
     <td class="gl-px-3 gl-py-4 gl-align-top">
       <gl-link
         :href="mergeRequest.webUrl"
-        class="gl-font-bold gl-text-default hover:gl-text-default"
+        class="gl-font-bold gl-text-primary hover:gl-text-gray-900"
       >
         {{ mergeRequest.title }}
       </gl-link>
-      <div class="gl-mb-2 gl-mt-2 gl-text-sm gl-text-subtle">
+      <div class="gl-mb-2 gl-mt-2 gl-text-sm gl-text-secondary">
         <gl-sprintf
           :message="__('%{reference} %{divider} created %{createdAt} by %{author} %{milestone}')"
         >
@@ -84,7 +84,7 @@ export default {
           <template #divider>&middot;</template>
           <template #createdAt><time-ago-tooltip :time="mergeRequest.createdAt" /></template>
           <template #author>
-            <gl-link :href="mergeRequest.author.webUrl" class="gl-text-subtle">
+            <gl-link :href="mergeRequest.author.webUrl" class="gl-text-secondary">
               {{ mergeRequest.author.name }}
             </gl-link>
           </template>
@@ -127,7 +127,7 @@ export default {
           <span>{{ mergeRequest.diffStatsSummary.deletions }}</span>
         </div>
       </div>
-      <div class="gl-mt-1 gl-text-right gl-text-sm gl-text-subtle">
+      <div class="gl-mt-1 gl-text-right gl-text-sm gl-text-secondary">
         <gl-sprintf :message="__('Updated %{updatedAt}')">
           <template #updatedAt>
             <time-ago-tooltip :time="mergeRequest.updatedAt" />

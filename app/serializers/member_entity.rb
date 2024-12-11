@@ -11,7 +11,6 @@ class MemberEntity < Grape::Entity
   end
   expose :requested_at
   expose :request_accepted_at
-  expose :invite_accepted_at
 
   expose :created_by,
     if: ->(member) { member.created_by.present? && member.is_source_accessible_to_current_user } do |member|
@@ -41,7 +40,7 @@ class MemberEntity < Grape::Entity
   end
 
   expose :access_level do
-    expose :human_access_with_none, as: :string_value
+    expose :human_access, as: :string_value
     expose :access_level, as: :integer_value
     expose :member_role_id
     expose :member_role_description, as: :description

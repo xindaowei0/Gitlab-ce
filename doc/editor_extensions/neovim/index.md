@@ -79,21 +79,15 @@ use {
 
 ::EndTabs
 
-## Authenticate with GitLab
-
-To connect this extension to your GitLab account, configure your environment variables:
-
-| Environment variable | Default              | Description |
-|----------------------|----------------------|-------------|
-| `GITLAB_TOKEN`.      | not applicable       | The default GitLab personal access token to use for authenticated requests. If provided, skips interactive authentication. |
-| `GITLAB_VIM_URL`.    | `https://gitlab.com` | Override the GitLab instance to connect with. Defaults to `https://gitlab.com`. |
-
-A full list of environment variables is available in the extension's help text at
-[`doc/gitlab.txt`](https://gitlab.com/gitlab-org/editor-extensions/gitlab.vim/-/blob/main/doc/gitlab.txt).
-
 ## Configure the extension
 
-To configure this extension:
+1. Configure environment variables. While these are the most common, a full list is available in this
+   plugin's help text at [`doc/gitlab.txt`](https://gitlab.com/gitlab-org/editor-extensions/gitlab.vim/-/blob/main/doc/gitlab.txt):
+
+   | Environment variable | Default              | Description |
+   |----------------------|----------------------|-------------|
+   | `GITLAB_TOKEN`.      | not applicable       | The default GitLab personal access token to use for authenticated requests. If provided, skips interactive authentication. |
+   | `GITLAB_VIM_URL`.    | `https://gitlab.com` | Override the GitLab instance to connect with. Defaults to `https://gitlab.com`. |
 
 1. Configure your desired file types. For example, because this plugin supports Ruby, it adds a `FileType ruby` auto-command.
    To configure this behavior for additional file types, add more file types to the `code_suggestions.auto_filetypes` setup option:
@@ -105,13 +99,13 @@ To configure this extension:
      },
      code_suggestions = {
        # For the full list of default languages, see the 'auto_filetypes' array in
-       # https://gitlab.com/gitlab-org/editor-extensions/gitlab.vim/-/blob/main/lua/gitlab/config/defaults.lua
+       # https://gitlab.com/gitlab-org/editor-extensions/gitlab.vim/-/blob/main/lua/gitlab/config/defaults.lua 
        auto_filetypes = { 'ruby', 'javascript' }, -- Default is { 'ruby' }
      }
    })
    ```
 
-1. [Configure Omni Completion](#configure-omni-completion) to set up the key mapping to trigger Code Suggestions.
+1. Optional. [Configure Omni Completion](#configure-omni-completion).
 1. Optional. [Configure `<Plug>` key mappings](#configure-plug-key-mappings).
 1. Optional. Set up helptags using `:helptags ALL` for access to
    [`:help gitlab.txt`](https://gitlab.com/gitlab-org/editor-extensions/gitlab.vim/-/blob/main/doc/gitlab.txt).
@@ -175,6 +169,4 @@ rm ~/.local/share/nvim/gitlab-code-suggestions-language-server-*
 
 ## Related topics
 
-- [Neovim troubleshooting](neovim_troubleshooting.md)
 - [View source code](https://gitlab.com/gitlab-org/editor-extensions/gitlab.vim)
-- [GitLab Language Server documentation](../language_server/index.md)

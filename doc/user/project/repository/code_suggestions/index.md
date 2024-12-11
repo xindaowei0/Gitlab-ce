@@ -10,36 +10,45 @@ description: "Code Suggestions helps you write code in GitLab more efficiently b
 DETAILS:
 **Tier:** Premium with GitLab Duo Pro, Ultimate with GitLab Duo Pro or Enterprise - [Start a trial](https://about.gitlab.com/solutions/gitlab-duo-pro/sales/?type=free-trial)
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
-**LLMs:** For code completion, Vertex AI Codey [`code-gecko`](https://console.cloud.google.com/vertex-ai/publishers/google/model-garden/code-gecko). For code generation, Anthropic [Claude 3.5 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-5-sonnet).
 
 > - [Introduced support for Google Vertex AI Codey APIs](https://gitlab.com/groups/gitlab-org/-/epics/10562) in GitLab 16.1.
 > - [Removed support for GitLab native model](https://gitlab.com/groups/gitlab-org/-/epics/10752) in GitLab 16.2.
 > - [Introduced support for Code Generation](https://gitlab.com/gitlab-org/gitlab/-/issues/415583) in GitLab 16.3.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/435271) in GitLab 16.7.
 > - Subscription changed to require GitLab Duo Pro on February 15, 2024.
-> - Changed to require GitLab Duo add-on in GitLab 17.6 and later.
+> - GitLab Duo add-on required in GitLab 17.6 and later.
 
 NOTE:
-GitLab Duo requires GitLab 17.2 and later for the best user experience and results. Earlier versions may continue to work, however the experience may be degraded. You should [upgrade to the latest version of GitLab](../../../../update/index.md#upgrade-gitlab) for the best experience.
+GitLab Duo requires GitLab 17.2 and later for the best user experience and results. Earlier versions may continue to work, however the experience may be degraded.
 
-Use GitLab Duo Code Suggestions to write code more efficiently by using generative AI to suggest code while you're developing.
+Write code more efficiently by using generative AI to suggest code while you're developing.
 
-Code Suggestions uses code completion and code generation:
+With GitLab Duo Code Suggestions, you get code completion and code generation.
 
-|  | Code completion | Code generation |
-| :---- | :---- | :---- |
-| Purpose | Provides suggestions for completing the current line of code.  | Generates new code based on a natural language comment. |
-| Trigger | Triggers when typing, usually with a short delay.  | Triggers when pressing <kbd>Enter</kbd> after writing a comment that includes specific keywords. |
-| Scope | Limited to the current line or small block of code.  | Can generate entire methods, functions, or even classes based on the context. |
-| Accuracy | More accurate for small tasks and short blocks of code.  | Is more accurate for complex tasks and large blocks of code because a bigger large language model (LLM) is used, additional context is sent in the request (for example, the libraries used by the project), and your instructions are passed to the LLM. |
-| How to use | Code completion automatically suggests completions to the line you are typing. | You write a comment and press <kbd>Enter</kbd>, or you enter an empty function or method. |
-| When to use | Use code completion to quickly complete one or a few lines of code. | Use code generation for more complex tasks, larger codebases, when you want to write new code from scratch based on a natural language description, or when the file you're editing has fewer than five lines of code. |
+## Code completion
 
-Code Suggestions always uses both of these features. You cannot use only code
-generation or only code completion.
+Code completion suggests completions to the line you are typing.
+Code completion is used in most situations to quickly complete one
+or a few lines of code.
 
-NOTE:
-Before you start using Code Suggestions, decide if you want to use the default GitLab-hosted LLM to manage Code Suggestions requests, or [deploy a self-hosted model](../../../../administration/self_hosted_models/index.md). Self-hosted models maximize security and privacy by making sure nothing is sent to an external model.
+## Code generation
+
+Code generation generates code based on a natural language code
+comment block. Write a comment like `# check if code suggestions are
+enabled for current user`, then press <kbd>Enter</kbd> to generate code based
+on the context of your comment and the rest of your code.
+
+Code generation is used when:
+
+- You write a comment and press <kbd>Enter</kbd>.
+- You enter an empty function or method.
+- The file you're editing has fewer than five lines of code.
+
+Code generation requests take longer than code completion requests, but provide more accurate responses because:
+
+- A larger LLM is used.
+- Additional context is sent in the request, for example, the libraries used by the project.
+- Your instructions are passed to the LLM.
 
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 [View a click-through demo](https://gitlab.navattic.com/code-suggestions).
@@ -53,11 +62,15 @@ Before you start using Code Suggestions, decide if you want to use the default G
 
 Prerequisites:
 
-- You must have [set up Code Suggestions](set_up.md#set-up-code-suggestions).
+- You must have [one of the supported IDE extensions](supported_extensions.md#supported-editor-extensions).
+- Your organization must have purchased the GitLab Duo Pro add-on and
+  [assigned you a seat](../../../../subscriptions/subscription-add-ons.md#assign-gitlab-duo-seats).
+- For self-managed GitLab, you must have GitLab 16.8 or later, and have
+  [configured proxy settings](../../../../subscriptions/subscription-add-ons.md#configure-network-and-proxy-settings).
 
 To use Code Suggestions:
 
-1. Open your Git project in a [supported IDE](supported_extensions.md#supported-editor-extensions).
+1. Open your Git project in a supported IDE.
 1. Add the project as a remote of your local repository using
    [`git remote add`](../../../../topics/git/commands.md#git-remote-add).
 1. Add your project directory, including the hidden `.git/` folder, to your IDE workspace or project.
@@ -74,6 +87,9 @@ To use Code Suggestions:
    - To reject a suggestion, press <kbd>Esc</kbd>.
    - To ignore a suggestion, keep typing as you usually would.
 
+AI is non-deterministic, so you may not get the same suggestion every time with the same input.
+To generate quality code, write clear, descriptive, specific tasks.
+
 All editor extensions from GitLab, except Neovim, add an icon to your IDE's status bar. For example, in
 Visual Studio:
 
@@ -86,7 +102,7 @@ Visual Studio:
 | ![The status icon for fetching Code Suggestions.](../../../../editor_extensions/img/code_suggestions_loading_v17_4.svg) | **Loading suggestion** | GitLab Duo is fetching Code Suggestions for you. |
 | ![The status icon for a Code Suggestions error.](../../../../editor_extensions/img/code_suggestions_error_v17_4.svg) | **Error** | GitLab Duo has encountered an error. |
 
-### Best practices
+## Best practices
 
 To get the best results from code generation:
 
@@ -114,20 +130,13 @@ To generate quality code, write clear, descriptive, specific tasks.
 
 For use cases and best practices, follow the [GitLab Duo examples documentation](../../../gitlab_duo_examples.md).
 
-## Turn off Code Suggestions
-
-How you turn off Code Suggestions differs depending on which editor extension and IDE you use.
-
-For more information, see [turn off Code Suggestions](set_up.md#turn-off-code-suggestions).
-
 ## Open tabs as context
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/464767) in GitLab 17.1 [with a flag](../../../../administration/feature_flags.md) named `advanced_context_resolver`. Disabled by default.
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/462750) in GitLab 17.1 [with a flag](../../../../administration/feature_flags.md) named `code_suggestions_context`. Disabled by default.
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/464767) in GitLab 17.2 [with a flag](../../../../administration/feature_flags.md) named `advanced_context_resolver`. Disabled by default.
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/462750) in GitLab 17.2 [with a flag](../../../../administration/feature_flags.md) named `code_suggestions_context`. Disabled by default.
 > - [Introduced](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/issues/276) in GitLab Workflow for VS Code 4.20.0.
 > - [Introduced](https://gitlab.com/gitlab-org/editor-extensions/gitlab-jetbrains-plugin/-/issues/462) in GitLab Duo for JetBrains 2.7.0.
 > - [Added](https://gitlab.com/gitlab-org/editor-extensions/gitlab.vim/-/merge_requests/152) to the GitLab Neovim plugin on July 16, 2024.
-> - Feature flags `advanced_context_resolver` and `code_suggestions_context` enabled on GitLab.com in GitLab 17.2.
 > - Feature flags `advanced_context_resolver` and `code_suggestions_context` [enabled on self-managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/161538) in GitLab 17.4.
 
 FLAG:
@@ -267,22 +276,29 @@ Code Suggestions is powered by a generative AI model.
 - For code generation, algorithms or large code blocks might take more than five seconds to generate.
 
 Your personal access token enables a secure API connection to GitLab.com or to your GitLab instance.
-This API connection securely transmits a context window from your IDE/editor to the [GitLab AI gateway](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist), a GitLab hosted service. The [gateway](../../../../development/ai_architecture.md) calls the large language model APIs, and then the generated suggestion is transmitted back to your IDE/editor.
+This API connection securely transmits a context window from your IDE/editor to the [GitLab AI Gateway](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist), a GitLab hosted service. The [gateway](../../../../development/ai_architecture.md) calls the large language model APIs, and then the generated suggestion is transmitted back to your IDE/editor.
 
 ### Streaming
 
 Streaming of Code Generation responses is supported in VS Code, leading to faster average response times.
 Other supported IDEs offer slower response times and will return the generated code in a single block.
 
+### Use a self-hosted model
+
+Instead of using the default model to manage Code Suggestions requests, you can
+[deploy a self-hosted model](../../../../administration/self_hosted_models/index.md).
+This maximizes security and privacy by making sure nothing is sent to an
+external model.
+
 ### Direct and indirect connections
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/462791) in GitLab 17.2 [with a flag](../../../../administration/feature_flags.md) named `code_suggestions_direct_access`. Disabled by default.
 
-By default, code completion requests are sent from the IDE directly to the AI gateway to minimize the latency.
+By default, code completion requests are sent from the IDE directly to the AI Gateway to minimize the latency.
 For this direct connection to work, the IDE must be able to connect to `https://cloud.gitlab.com:443`. If this is not
 possible (for example, because of network restrictions), you can disable direct connections for all users. If you do this,
 code completion requests are sent indirectly through the GitLab self-managed instance, which in turn sends the requests
-to the AI gateway. This might result in your requests having higher latency.
+to the AI Gateway. This might result in your requests having higher latency.
 
 #### Configure direct or indirect connections
 
@@ -312,6 +328,14 @@ Prerequisites:
    - To disable direct connections, select the **Disable direct connections for code suggestions** checkbox.
 
 ::EndTabs
+
+## Disable Code Suggestions
+
+To disable Code Suggestions, disable the feature in your IDE editor extension.
+For details, see the documentation for your extension.
+
+If you'd prefer, you can
+[turn off GitLab Duo for a group, project, or instance](../../../../user/gitlab_duo/turn_on_off.md).
 
 ## Feedback
 

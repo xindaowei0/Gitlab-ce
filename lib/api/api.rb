@@ -94,6 +94,13 @@ module API
     end
 
     before do
+      ::Current.organization = Gitlab::Current::Organization.new(
+        params: {},
+        user: @current_user
+      ).organization
+    end
+
+    before do
       set_peek_enabled_for_current_request
     end
 
@@ -349,17 +356,12 @@ module API
         mount ::API::Topics
         mount ::API::Unleash
         mount ::API::UsageData
-        mount ::API::UsageDataServicePing
-        mount ::API::UsageDataTrack
         mount ::API::UsageDataNonSqlMetrics
         mount ::API::UsageDataQueries
         mount ::API::Users
         mount ::API::UserCounts
         mount ::API::UserRunners
-        mount ::API::VirtualRegistries::Packages::Maven::Registries
-        mount ::API::VirtualRegistries::Packages::Maven::Upstreams
-        mount ::API::VirtualRegistries::Packages::Maven::CachedResponses
-        mount ::API::VirtualRegistries::Packages::Maven::Endpoints
+        mount ::API::VirtualRegistries::Packages::Maven
         mount ::API::WebCommits
         mount ::API::Wikis
 
@@ -394,8 +396,6 @@ module API
       mount ::API::Templates
       mount ::API::Todos
       mount ::API::UsageData
-      mount ::API::UsageDataServicePing
-      mount ::API::UsageDataTrack
       mount ::API::UsageDataNonSqlMetrics
       mount ::API::VsCode::Settings::VsCodeSettingsSync
       mount ::API::Ml::Mlflow::Entrypoint
@@ -413,7 +413,7 @@ module API
     mount ::API::Internal::Workhorse
     mount ::API::Internal::Shellhorse
 
-    route :any, '*path', feature_category: :not_owned do
+    route :any, '*path', feature_category: :not_owned do # rubocop:todo Gitlab/AvoidFeatureCategoryNotOwned
       error!('404 Not Found', 404)
     end
   end

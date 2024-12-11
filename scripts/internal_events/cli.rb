@@ -10,14 +10,14 @@ require 'json_schemer'
 require 'delegate'
 
 require_relative './cli/helpers'
+require_relative './cli/flows/usage_viewer'
+require_relative './cli/flows/metric_definer'
 require_relative './cli/flows/event_definer'
 require_relative './cli/flows/flow_advisor'
-require_relative './cli/flows/metric_definer'
-require_relative './cli/flows/usage_viewer'
 require_relative './cli/global_state'
-require_relative './cli/time_framed_key_path'
 require_relative './cli/metric'
 require_relative './cli/event'
+require_relative './cli/text'
 
 class Cli
   include ::InternalEventsCli::Helpers
@@ -29,8 +29,8 @@ class Cli
   end
 
   def run
-    cli.say feedback_notice
-    cli.say instructions
+    cli.say InternalEventsCli::Text::FEEDBACK_NOTICE
+    cli.say InternalEventsCli::Text::CLI_INSTRUCTIONS
 
     task = cli.select("What would you like to do?", **select_opts) do |menu|
       menu.enum "."
@@ -53,23 +53,6 @@ class Cli
     when :help_decide
       InternalEventsCli::Flows::FlowAdvisor.new(cli).run
     end
-  end
-
-  def instructions
-    cli.say <<~TEXT.freeze
-      #{format_info('INSTRUCTIONS:')}
-      To start tracking usage of a feature...
-
-        1) Define event (using CLI)
-        2) Trigger event (from code)
-        3) Define metric (using CLI)
-        4) View data in Tableau (after merge & deploy)
-
-      This CLI will help you create the correct defintion files, then provide code examples for instrumentation and testing.
-
-      Learn more: https://docs.gitlab.com/ee/development/internal_analytics/#fundamental-concepts
-
-    TEXT
   end
 end
 

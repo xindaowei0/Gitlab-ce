@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe TodoService, feature_category: :notifications do
+RSpec.describe TodoService, feature_category: :team_planning do
   include AfterNextHelpers
 
   let_it_be(:group) { create(:group) }
@@ -384,7 +384,7 @@ RSpec.describe TodoService, feature_category: :notifications do
       end
 
       it 'calls GraphQL.issuable_todo_updated' do
-        expect(GraphqlTriggers).to receive(:issuable_todo_updated).with(issue)
+        expect(GraphqlTriggers).to receive(:issuable_todo_updated).with(issue, john_doe)
 
         service.resolve_todos_for_target(issue, john_doe)
       end
@@ -1285,32 +1285,6 @@ RSpec.describe TodoService, feature_category: :notifications do
         should_not_create_todo(user: guest, target: mentioned_mr, action: Todo::MENTIONED)
       end
     end
-
-    describe '#new_review' do
-      it 'marks related pending todos to the target MR for the user as done' do
-        first_todo = create(:todo, :pending, :assigned, user: john_doe, project: project, target: mentioned_mr, author: author)
-        second_todo = create(:todo, :pending, :review_requested, user: john_doe, project: project, target: mentioned_mr, author: author)
-        third_todo = create(:todo, :pending, :mentioned, user: john_doe, project: project, target: mentioned_mr, author: author)
-
-        review = Review.new(merge_request: mentioned_mr)
-        service.new_review(review, john_doe)
-
-        expect(first_todo.reload).to be_done
-        expect(second_todo.reload).to be_done
-        expect(third_todo.reload).to be_done
-      end
-
-      it 'marks related pending todo to the target MR for the user as done when the multiple_todos feature is off' do
-        stub_feature_flags(multiple_todos: false)
-
-        only_todo = create(:todo, :pending, :assigned, user: john_doe, project: project, target: mentioned_mr, author: author)
-
-        review = Review.new(merge_request: mentioned_mr)
-        service.new_review(review, john_doe)
-
-        expect(only_todo.reload).to be_done
-      end
-    end
   end
 
   describe 'Designs' do
@@ -1516,7 +1490,7 @@ RSpec.describe TodoService, feature_category: :notifications do
     end
 
     it 'calls GraphQL.issuable_todo_updated' do
-      expect(GraphqlTriggers).to receive(:issuable_todo_updated).with(todo.target)
+      expect(GraphqlTriggers).to receive(:issuable_todo_updated).with(todo.target, john_doe)
 
       service.resolve_todo(todo, john_doe)
     end

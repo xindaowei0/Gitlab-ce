@@ -81,9 +81,9 @@ export default {
     'gl-border-0',
     '!gl-rounded-base',
     'hover:gl-bg-gray-50',
-    'dark:hover:gl-bg-gray-200',
+    '[.gl-dark_&]:hover:gl-bg-gray-200',
     'focus:gl-bg-gray-50',
-    'dark:focus:gl-bg-gray-200',
+    '[.gl-dark_&]:focus:gl-bg-gray-200',
     'hover:gl-text-strong',
     'focus:gl-text-strong',
   ],
@@ -114,6 +114,9 @@ export default {
         stageName: this.name,
       });
     },
+  },
+  errorCaptured(err, _vm, info) {
+    reportToSentry('stage_column_component', `error: ${err}, info: ${info}`);
   },
   mounted() {
     this.$emit('updateMeasurements');

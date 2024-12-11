@@ -24,12 +24,12 @@ exports[`Merge request dashboard merge request component renders template 1`] = 
     class="gl-align-top gl-px-3 gl-py-4"
   >
     <gl-link-stub
-      class="gl-font-bold gl-text-default hover:gl-text-default"
+      class="gl-font-bold gl-text-primary hover:gl-text-gray-900"
     >
       Merge request title
     </gl-link-stub>
     <div
-      class="gl-mb-2 gl-mt-2 gl-text-sm gl-text-subtle"
+      class="gl-mb-2 gl-mt-2 gl-text-secondary gl-text-sm"
     >
       <gl-sprintf-stub
         message="%{reference} %{divider} created %{createdAt} by %{author} %{milestone}"
@@ -105,7 +105,7 @@ exports[`Merge request dashboard merge request component renders template 1`] = 
       </div>
     </div>
     <div
-      class="gl-mt-1 gl-text-right gl-text-sm gl-text-subtle"
+      class="gl-mt-1 gl-text-right gl-text-secondary gl-text-sm"
     >
       <gl-sprintf-stub
         message="Updated %{updatedAt}"

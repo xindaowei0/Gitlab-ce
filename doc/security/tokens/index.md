@@ -1,5 +1,5 @@
 ---
-stage: Software Supply Chain Security
+stage: Govern
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
@@ -41,7 +41,7 @@ You can limit the scope and lifetime of your OAuth 2.0 tokens.
 
 ## Impersonation tokens
 
-An [impersonation token](../../api/rest/authentication.md#impersonation-tokens)
+An [impersonation token](../../api/rest/index.md#impersonation-tokens)
 is a special type of personal access token. It can be created only by
 an administrator for a specific user. Impersonation tokens can help
 you build applications or scripts that authenticate with the GitLab
@@ -69,9 +69,9 @@ licensed seats.
 You can use the [project access tokens API](../../api/project_access_tokens.md) to programmatically take
 action, such as [rotating a project access token](../../api/project_access_tokens.md#rotate-a-project-access-token).
 
-Members of a project with at least the Maintainer role
+Direct members of a project with at least the Maintainer role
 [receive an email](../../user/project/settings/project_access_tokens.md#project-access-token-expiry-emails)
-when project access tokens are nearly expired.
+when project access tokens are nearly expired. Inherited members do not receive an email.
 
 ## Group access tokens
 
@@ -91,9 +91,9 @@ Bot users for groups are service accounts and do not count as licensed seats.
 You can use the [group access tokens API](../../api/group_access_tokens.md) to programmatically take
 action, such as [rotating a group access token](../../api/group_access_tokens.md#rotate-a-group-access-token).
 
-Members of a group with the Owner role
+Direct members of a group with the Owner role
 [receive an email](../../user/group/settings/group_access_tokens.md#group-access-token-expiry-emails)
-when group access tokens are nearly expired.
+when group access tokens are nearly expired. Inherited members do not receive an email.
 
 ## Deploy tokens
 
@@ -319,7 +319,7 @@ To keep your tokens secure:
   After the demo is finished, revoke all the secrets created during the demo.
 - Adding access tokens to URLs is a security risk, especially when cloning or adding a remote, because Git writes URLs to its `.git/config` file in plaintext. URLs are
   also often logged by proxies and application servers, which leaks those credentials to system administrators. Instead, pass an access token to an API call with
-  a header like [`Private-Token`](../../api/rest/authentication.md#personalprojectgroup-access-tokens).
+  a header like [`Private-Token`](../../api/rest/index.md#personalprojectgroup-access-tokens).
 - You can store tokens using [Git credential storage](https://git-scm.com/book/en/v2/Git-Tools-Credential-Storage).
 - Review all active access tokens of all types on a regular basis and revoke any you don't need.
 

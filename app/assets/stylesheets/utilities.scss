@@ -32,9 +32,6 @@ $type-scale: (
  */
  $size-scale: (
   's': #{20 * $grid-size},
-  'l': #{40 * $grid-size},
-  'm': #{30 * $grid-size},
-  'xl': #{70 * $grid-size}
 );
 
 @each $index, $size in $size-scale {
@@ -42,6 +39,24 @@ $type-scale: (
     max-width: $size;
   }
 }
+
+@for $i from 1 through 12 {
+  #{'.tab-width-#{$i}'} {
+    /* stylelint-disable-next-line property-no-vendor-prefix */
+    -moz-tab-size: $i;
+    tab-size: $i;
+  }
+}
+
+// stylelint-disable-next-line gitlab/no-gl-class
+.gl-top-app-header {
+  top: $calc-application-header-height;
+}
+
+// Migrate this to Gitlab UI when FF is removed
+// https://gitlab.com/groups/gitlab-org/-/epics/2882
+// stylelint-disable-next-line gitlab/no-gl-class
+.gl-h-200\! { height: px-to-rem($grid-size * 25) !important; }
 
 // This utility is used to force the z-index to match that of dropdown menu's
 // stylelint-disable-next-line gitlab/no-gl-class

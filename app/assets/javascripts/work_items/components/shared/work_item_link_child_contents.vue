@@ -10,6 +10,7 @@ import {
   GlTooltip,
   GlTooltipDirective,
 } from '@gitlab/ui';
+import { escapeRegExp } from 'lodash';
 import { __, s__, sprintf } from '~/locale';
 import { isScopedLabel } from '~/lib/utils/common_utils';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
@@ -17,7 +18,7 @@ import WorkItemLinkChildMetadata from 'ee_else_ce/work_items/components/shared/w
 import RichTimestampTooltip from '../rich_timestamp_tooltip.vue';
 import WorkItemTypeIcon from '../work_item_type_icon.vue';
 import WorkItemStateBadge from '../work_item_state_badge.vue';
-import { canRouterNav, findLinkedItemsWidget, getDisplayReference } from '../../utils';
+import { findLinkedItemsWidget, getDisplayReference } from '../../utils';
 import {
   STATE_OPEN,
   WIDGET_TYPE_ASSIGNEES,
@@ -132,8 +133,8 @@ export default {
     stateTimestampTypeText() {
       return this.isChildItemOpen ? this.$options.i18n.created : this.$options.i18n.closed;
     },
-    childItemTypeIconVariant() {
-      return this.isChildItemOpen ? 'default' : 'subtle';
+    childItemTypeColorClass() {
+      return this.isChildItemOpen ? 'gl-text-secondary' : 'gl-text-gray-300';
     },
     displayLabels() {
       return this.showLabels && this.labels.length;
@@ -164,16 +165,12 @@ export default {
       if (e.metaKey || e.ctrlKey) {
         return;
       }
-      const shouldDefaultNavigate =
-        this.preventRouterNav ||
-        !canRouterNav({
-          fullPath: this.workItemFullPath,
-          webUrl: workItem.webUrl,
-          isGroup: this.isGroup,
-          issueAsWorkItem: this.issueAsWorkItem,
-        });
+      const escapedFullPath = escapeRegExp(this.workItemFullPath);
+      // eslint-disable-next-line no-useless-escape
+      const regex = new RegExp(`groups\/${escapedFullPath}\/-\/(work_items|epics)\/\\d+`);
+      const isWorkItemPath = regex.test(workItem.webUrl);
 
-      if (shouldDefaultNavigate) {
+      if (!(isWorkItemPath || this.issueAsWorkItem) || this.preventRouterNav) {
         this.$emit('click', e);
       } else {
         e.preventDefault();
@@ -195,17 +192,14 @@ export default {
     data-testid="links-child"
   >
     <div ref="stateIcon" class="gl-cursor-help">
-      <work-item-type-icon
-        :icon-variant="childItemTypeIconVariant"
-        :work-item-type="childItemType"
-      />
+      <work-item-type-icon :color-class="childItemTypeColorClass" :work-item-type="childItemType" />
       <gl-tooltip :target="() => $refs.stateIcon">
         {{ childItemType }}
       </gl-tooltip>
     </div>
     <div class="gl-flex gl-min-w-0 gl-grow gl-flex-col gl-flex-wrap">
-      <div class="gl-mb-2 gl-min-w-0 gl-justify-between gl-gap-3 sm:gl-flex">
-        <div class="item-title gl-mb-2 gl-min-w-0 sm:gl-mb-0">
+      <div class="gl-mb-2 gl-flex gl-min-w-0 gl-justify-between gl-gap-3">
+        <div class="item-title gl-min-w-0">
           <span v-if="childItem.confidential">
             <gl-icon
               v-gl-tooltip.top
@@ -218,18 +212,16 @@ export default {
           </span>
           <gl-link
             :href="childItemWebUrl"
-            :class="{ '!gl-text-subtle': !isChildItemOpen }"
+            :class="{ '!gl-text-secondary': !isChildItemOpen }"
             class="gl-hyphens-auto gl-break-words gl-font-semibold"
-            @click.exact.stop="handleTitleClick"
+            @click.exact="handleTitleClick"
             @mouseover="$emit('mouseover')"
             @mouseout="$emit('mouseout')"
           >
             {{ childItem.title }}
           </gl-link>
         </div>
-        <div
-          class="gl-flex gl-shrink-0 gl-flex-row-reverse gl-items-center gl-justify-end gl-gap-3 sm:gl-flex-row"
-        >
+        <div class="gl-flex gl-shrink-0 gl-items-center gl-justify-end gl-gap-3">
           <gl-avatars-inline
             v-if="assignees.length"
             :avatars="assignees"
@@ -241,7 +233,7 @@ export default {
           >
             <template #avatar="{ avatar }">
               <gl-avatar-link v-gl-tooltip :href="avatar.webUrl" :title="avatar.name">
-                <gl-avatar :alt="avatar.name" :src="avatar.avatarUrl" :size="16" @click.stop />
+                <gl-avatar :alt="avatar.name" :src="avatar.avatarUrl" :size="16" />
               </gl-avatar-link>
             </template>
           </gl-avatars-inline>
@@ -286,7 +278,6 @@ export default {
           :scoped="showScopedLabel(label)"
           class="gl-mb-auto gl-mr-2 gl-mt-2"
           tooltip-placement="top"
-          @click.stop
         />
       </div>
     </div>
@@ -300,7 +291,7 @@ export default {
         :aria-label="$options.i18n.remove"
         :title="$options.i18n.remove"
         data-testid="remove-work-item-link"
-        @click.stop="$emit('removeChild', childItem)"
+        @click="$emit('removeChild', childItem)"
       />
     </div>
   </div>

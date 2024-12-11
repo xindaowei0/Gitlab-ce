@@ -183,31 +183,6 @@ RSpec.describe Member, feature_category: :groups_and_projects do
         end
       end
     end
-
-    context 'when access_level is nil' do
-      let_it_be(:group) { create(:group) }
-      let_it_be(:user) { create(:user) }
-      let_it_be(:member) { create(:group_member, source: group, user: user) }
-
-      shared_examples 'returns the correct validation error' do
-        specify do
-          member.access_level = nil
-
-          member.validate
-
-          expect(member.errors.messages[:access_level]).to include("is not included in the list")
-        end
-      end
-
-      it_behaves_like 'returns the correct validation error'
-
-      context 'for a subgroup member' do
-        let_it_be(:subgroup) { create(:group, parent: group) }
-        let_it_be(:member) { create(:group_member, source: subgroup, user: user) }
-
-        it_behaves_like 'returns the correct validation error'
-      end
-    end
   end
 
   describe 'Scopes & finders' do
@@ -322,6 +297,7 @@ RSpec.describe Member, feature_category: :groups_and_projects do
       describe '.for_self_and_descendants' do
         let(:expected_members) do
           [
+            project_member,
             subgroup_member,
             subgroup_project_member
           ]
@@ -570,15 +546,6 @@ RSpec.describe Member, feature_category: :groups_and_projects do
         it { is_expected.not_to include @accepted_requested_member }
         it { is_expected.not_to include @blocked_maintainer }
         it { is_expected.not_to include @blocked_developer }
-      end
-    end
-
-    describe '.with_at_least_access_level' do
-      it 'filters members with the at least the specified access level' do
-        results = described_class.with_at_least_access_level(::Gitlab::Access::MAINTAINER)
-
-        expect(results).to include(@owner, @maintainer)
-        expect(results).not_to include(@developer)
       end
     end
 
@@ -1013,16 +980,6 @@ RSpec.describe Member, feature_category: :groups_and_projects do
     subject { described_class.with_static_role }
 
     it { is_expected.to contain_exactly(membership_without_custom_role) }
-  end
-
-  describe '.coerce_to_no_access' do
-    let_it_be(:member) { create(:group_member) }
-
-    it 'returns NO_ACCESS for the member' do
-      members = described_class.id_in(member.id).coerce_to_no_access.to_a
-
-      expect(members.first.access_level).to eq(Gitlab::Access::NO_ACCESS)
-    end
   end
 
   describe '.with_group_group_sharing_access' do
@@ -1462,71 +1419,44 @@ RSpec.describe Member, feature_category: :groups_and_projects do
 
         it_behaves_like 'does not create an organization_user entry'
       end
-
-      context 'when member is an access request' do
-        let(:member) { create(:group_member, :access_request, source: group, user: user) }
-
-        it_behaves_like 'does not create an organization_user entry'
-      end
     end
 
     context 'when updating' do
-      shared_examples 'an action that creates an organization record after commit' do
-        it 'inserts new record on member creation' do
-          expect { commit_member }.to change { Organizations::OrganizationUser.count }.by(1)
-          expect(group.organization.user?(user)).to be(true)
-        end
+      context 'when member is an invite' do
+        let_it_be(:member, reload: true) { create(:group_member, :invited, source: group) }
 
-        context 'when organization does not exist' do
-          let_it_be(:member) { create(:group_member) }
+        context 'when accepting the invite' do
+          let_it_be(:user) { create(:user) }
 
-          it_behaves_like 'does not create an organization_user entry'
-        end
-      end
+          subject(:commit_member) { member.accept_invite!(user) }
 
-      context 'when member accept invite' do
-        let_it_be_with_reload(:member, reload: true) { create(:group_member, :invited, source: group) }
-
-        subject(:commit_member) { member.accept_invite!(user) }
-
-        it_behaves_like 'an action that creates an organization record after commit'
-
-        context 'when updating the organization_users is not successful' do
-          before do
-            allow(Organizations::OrganizationUser)
-              .to receive(:create_organization_record_for).once.and_raise(ActiveRecord::StatementTimeout)
+          it 'inserts new record on member creation' do
+            expect { commit_member }.to change { Organizations::OrganizationUser.count }.by(1)
+            expect(group.organization.user?(user)).to be(true)
           end
 
-          it 'rolls back the member creation', :aggregate_failures do
-            expect { commit_member }.to raise_error(ActiveRecord::StatementTimeout)
-            expect(group.organization.user?(user)).to be(false)
-            expect(member.reset.user).to be_nil
-          end
-        end
-      end
+          context 'when updating the organization_users is not successful' do
+            before do
+              allow(Organizations::OrganizationUser)
+                .to receive(:create_organization_record_for).once.and_raise(ActiveRecord::StatementTimeout)
+            end
 
-      context "when member's access request is approved" do
-        let_it_be_with_reload(:member) { create(:group_member, :access_request, source: group, user: user) }
-
-        subject(:commit_member) { member.accept_request(@owner_user) }
-
-        it_behaves_like 'an action that creates an organization record after commit'
-
-        context 'when updating the organization_users is not successful' do
-          before do
-            allow(Organizations::OrganizationUser)
-              .to receive(:create_organization_record_for).once.and_raise(ActiveRecord::StatementTimeout)
+            it 'rolls back the member creation' do
+              expect { commit_member }.to raise_error(ActiveRecord::StatementTimeout)
+              expect(group.organization.user?(user)).to be(false)
+              expect(member.reset.user).to be_nil
+            end
           end
 
-          it 'rolls back the member creation', :aggregate_failures do
-            expect { commit_member }.to raise_error(ActiveRecord::StatementTimeout)
-            expect(group.organization.user?(user)).to be(false)
-            expect(member.reset.requested_at).not_to be_nil
+          context 'when organization does not exist' do
+            let_it_be(:member) { create(:group_member) }
+
+            it_behaves_like 'does not create an organization_user entry'
           end
         end
       end
 
-      context 'when updating a non user_id/requested_at attribute' do
+      context 'when updating a non user_id attribute' do
         let_it_be(:member) { create(:group_member, :reporter, source: group) }
 
         subject(:commit_member) { member.update!(access_level: GroupMember::DEVELOPER) }

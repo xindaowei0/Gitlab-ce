@@ -19,14 +19,7 @@ class PersonalAccessToken < ApplicationRecord
 
   add_authentication_token_field :token,
     digest: true,
-    format_with_prefix: :prefix_from_application_current_settings,
-    routable_token: {
-      if: ->(token_owner_record) { Feature.enabled?(:routable_pat, token_owner_record.user) },
-      payload: {
-        o: ->(token_owner_record) { token_owner_record.organization_id },
-        u: ->(token_owner_record) { token_owner_record.user_id }
-      }
-    }
+    format_with_prefix: :prefix_from_application_current_settings
 
   columns_changing_default :organization_id
 
@@ -78,11 +71,7 @@ class PersonalAccessToken < ApplicationRecord
   validate :expires_at_before_instance_max_expiry_date, on: :create
 
   def revoke!
-    if persisted?
-      update_columns(revoked: true, updated_at: Time.zone.now)
-    else
-      self.revoked = true
-    end
+    update!(revoked: true)
   end
 
   def active?

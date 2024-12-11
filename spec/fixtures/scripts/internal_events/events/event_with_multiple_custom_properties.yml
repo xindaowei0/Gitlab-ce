@@ -9,8 +9,6 @@ identifiers:
 additional_properties:
   label:
     description: TODO
-  property:
-    description: TODO
   custom_key1:
     description: The extra custom property name 1
   custom_key2:
@@ -20,10 +18,11 @@ additional_properties:
   custom_key4:
     description: The extra custom property name 3
 product_group: analytics_instrumentation
-product_categories:
-- service_ping
 milestone: '16.6'
 introduced_by_url: TODO
+distributions:
+- ce
+- ee
 tiers:
 - free
 - premium

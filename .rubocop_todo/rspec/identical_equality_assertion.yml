@@ -1,5 +1,6 @@
 ---
 RSpec/IdenticalEqualityAssertion:
+  Details: grace period
   Exclude:
     - 'ee/spec/lib/gitlab/ci/reports/license_scanning/license_spec.rb'
     - 'ee/spec/lib/gitlab/elastic/document_reference_spec.rb'
@@ -11,6 +12,8 @@ RSpec/IdenticalEqualityAssertion:
     - 'spec/lib/gitlab/ci/ansi2json/state_spec.rb'
     - 'spec/lib/gitlab/color_spec.rb'
     - 'spec/lib/gitlab/daemon_spec.rb'
+    - 'spec/lib/gitlab/fp/message_spec.rb'
+    - 'spec/lib/gitlab/fp/result_spec.rb'
     - 'spec/lib/gitlab/global_anonymous_id_spec.rb'
     - 'spec/lib/gitlab/graphql/lazy_spec.rb'
     - 'spec/lib/gitlab/render_timeout_spec.rb'
@@ -21,6 +24,7 @@ RSpec/IdenticalEqualityAssertion:
     - 'spec/models/design_management/design_spec.rb'
     - 'spec/models/design_management/version_spec.rb'
     - 'spec/models/environment_spec.rb'
+    - 'spec/models/wiki_page_spec.rb'
     - 'spec/models/work_item_spec.rb'
     - 'spec/support/shared_contexts/models/concerns/integrations/enable_ssl_verification_shared_context.rb'
     - 'spec/support/shared_examples/graphql/connection_paged_nodes_shared_examples.rb'

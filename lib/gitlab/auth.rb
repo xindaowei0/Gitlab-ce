@@ -25,8 +25,6 @@ module Gitlab
     AI_FEATURES_SCOPES = [AI_FEATURES].freeze
     AI_WORKFLOW = :ai_workflows
     AI_WORKFLOW_SCOPES = [AI_WORKFLOW].freeze
-    DYNAMIC_USER = :"user:*"
-    DYNAMIC_SCOPES = [DYNAMIC_USER].freeze
 
     PROFILE_SCOPE = :profile
     EMAIL_SCOPE = :email
@@ -85,7 +83,7 @@ module Gitlab
         result =
           service_request_check(login, password, project) ||
           build_access_token_check(login, password) ||
-          lfs_token_check(login, password, project, request) ||
+          lfs_token_check(login, password, project) ||
           oauth_access_token_check(password) ||
           personal_access_token_check(password, project) ||
           deploy_token_check(login, password, project) ||
@@ -228,12 +226,9 @@ module Gitlab
 
       def oauth_access_token_check(password)
         if password.present?
-          token = OauthAccessToken.by_token(password)
+          token = Doorkeeper::AccessToken.by_token(password)
 
           if valid_oauth_token?(token)
-            identity = ::Gitlab::Auth::Identity.link_from_oauth_token(token)
-            return if identity && !identity.valid?
-
             user = User.id_in(token.resource_owner_id).first
             return unless user && user.can_log_in_with_non_expired_password?
 
@@ -319,9 +314,8 @@ module Gitlab
         end
       end
 
-      def lfs_token_check(login, encoded_token, project, request)
+      def lfs_token_check(login, encoded_token, project)
         return unless login
-        return unless git_lfs_request?(request)
 
         deploy_key_matches = login.match(/\Alfs\+deploy-key-(\d+)\z/)
 
@@ -424,7 +418,7 @@ module Gitlab
 
       # Other available scopes
       def optional_scopes
-        all_available_scopes + OPENID_SCOPES + PROFILE_SCOPES + AI_WORKFLOW_SCOPES + DYNAMIC_SCOPES - DEFAULT_SCOPES
+        all_available_scopes + OPENID_SCOPES + PROFILE_SCOPES - DEFAULT_SCOPES + AI_WORKFLOW_SCOPES
       end
 
       def registry_scopes
@@ -438,10 +432,6 @@ module Gitlab
       end
 
       private
-
-      def git_lfs_request?(request)
-        Gitlab::PathRegex.repository_git_lfs_route_regex.match?(request.path)
-      end
 
       def available_scopes_for_resource(resource)
         case resource
@@ -496,5 +486,3 @@ module Gitlab
     end
   end
 end
-
-Gitlab::Auth.prepend_mod_with('Gitlab::Auth')

@@ -46,6 +46,18 @@ RSpec.shared_examples 'GET access tokens are paginated and ordered' do
     end
   end
 
+  context "when access_token_pagination feature flag is disabled" do
+    before do
+      stub_feature_flags(access_token_pagination: false)
+      create(:personal_access_token, user: access_token_user)
+    end
+
+    it "returns all tokens in system" do
+      get_access_tokens_with_page
+      expect(assigns(:active_access_tokens).count).to eq(2)
+    end
+  end
+
   context "when active tokens returned are ordered" do
     let(:expires_1_day_from_now) { 1.day.from_now.to_date }
     let(:expires_2_day_from_now) { 2.days.from_now.to_date }
@@ -131,7 +143,6 @@ RSpec.shared_examples 'POST resource access tokens available' do
     subject
 
     expect(created_token.name).to eq(access_token_params[:name])
-    expect(created_token.description).to eq(access_token_params[:description])
     expect(created_token.scopes).to eq(access_token_params[:scopes])
     expect(created_token.expires_at).to eq(access_token_params[:expires_at])
     expect(resource.member(created_token.user).access_level).to eq(access_level)

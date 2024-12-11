@@ -1,5 +1,5 @@
 ---
-stage: Software Supply Chain Security
+stage: Govern
 group: Authorization
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
@@ -32,7 +32,7 @@ Most custom roles are considered [billable users that use a seat](#billing-and-s
 For more information on available permissions, see [custom permissions](custom_roles/abilities.md).
 
 WARNING:
-Depending on the permissions added to a lower base role such as Guest, a user with a custom role might be able to perform actions that are usually restricted to the Maintainer role or higher. For example, if a custom role is Guest plus a permissions to manage CI/CD variables, a user with this role can manage CI/CD variables added by other Maintainers or Owners for that group or project.
+Depending on the permissions added to a lower base role such as Guest, a user with a custom role might be able to perform actions that are usually restricted to the Maintainer role or higher. For example, if a custom role is Guest plus a permisions to manage CI/CD variables, a user with this role can manage CI/CD variables added by other Maintainers or Owners for that group or project.
 
 ## Create a custom role
 
@@ -48,7 +48,7 @@ with the permission to do all of the following:
 
 Prerequisites:
 
-- You must have the Owner role for the top-level group.
+- You must have the Owner role for the group.
 
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings > Roles and permissions**.
@@ -180,8 +180,8 @@ If you are assigning a custom role to an existing:
 
 ### Use the API to assign a custom role
 
-1. Invite a user as a direct member to the top-level group or any subgroup or project in the
-   top-level group's hierarchy as a Guest. At this point, this Guest user cannot see any
+1. Invite a user as a direct member to the root group or any subgroup or project in the root
+   group's hierarchy as a Guest. At this point, this Guest user cannot see any
    code on the projects in the group or subgroup.
 1. Optional. If you do not know the `id` of the Guest user receiving a custom
    role, find that `id` by making an [API request](../api/member_roles.md).
@@ -295,7 +295,7 @@ Group B invites Group A. The following table shows the maximum role that each th
 | Scenario                                                       | User A | User B              | User C                       | User D                       | User E                            |
 |----------------------------------------------------------------|--------|---------------------|------------------------------|------------------------------|-----------------------------------|
 | Group B invites Group A with Guest                             | Guest  | Guest               | Guest                        | Guest                        | Guest                             |
-| Group B invites Group A with Guest + `read_code`               | Guest  | Guest + `read_code` | Guest + `read_vulnerability` | Guest + `read_code`          | Guest + `read_code`               |
+| Group B invites Group A with Guest + `read_code`               | Guest  | Guest + `read_code` | Guest + `read_vulnerability` | Guest + `read_vulnerability` | Guest + `read_vulnerability`      |
 | Group B invites Group A with Guest + `read_vulnerability`      | Guest  | Guest + `read_code` | Guest + `read_vulnerability` | Guest + `read_vulnerability` | Guest + `read_vulnerability`      |
 | Group B invites Group A with Developer                         | Guest  | Guest + `read_code` | Guest + `read_vulnerability` | Developer                    | Developer                         |
 | Group B invites Group A with Developer + `admin_vulnerability` | Guest  | Guest + `read_code` | Guest + `read_vulnerability` | Developer                    | Developer + `admin_vulnerability` |
@@ -310,7 +310,7 @@ You can assign custom roles and permissions to the following:
 | Object       | Version       | Issue                                                  |
 | ----         | ----          | ----                                                   |
 | Users        | 15.9          | Released                                               |
-| Groups       | 17.7          | Partially supported. Further support for group assignment in projects is proposed in [Issue 468329](https://gitlab.com/gitlab-org/gitlab/-/issues/468329)  |
+| Groups       | Not supported | [Issue 443369](https://gitlab.com/gitlab-org/gitlab/-/issues/443369) |
 | Tokens       | Not supported | [Issue 434354](https://gitlab.com/gitlab-org/gitlab/-/issues/434354) |
 
 ## Supported group links

@@ -180,7 +180,7 @@ push_frontend_feature_flag(:my_wip_flag, project)
 
 ### `beta` type
 
-We might [not be confident we'll be able to scale, support, and maintain a feature](../../policy/development_stages_support.md) in its current form for every designed use case ([example](https://gitlab.com/gitlab-org/gitlab/-/issues/336070#note_1523983444)).
+We might [not be confident we'll be able to scale, support, and maintain a feature](../../policy/experiment-beta-support.md) in its current form for every designed use case ([example](https://gitlab.com/gitlab-org/gitlab/-/issues/336070#note_1523983444)).
 There are also scenarios where a feature is not complete enough to be considered an MVC.
 Providing a flag in this case allows engineers and customers to disable the new feature until it's performant enough.
 
@@ -218,14 +218,11 @@ have a performance impact such as Sidekiq worker behavior.
 Remember that using this type should follow a conscious decision not to introduce an
 instance/group/project/user setting.
 
-While `ops` type flags have an unlimited lifespan, every 12 months, they must be evaluated to determine if
-they are still necessary.
-
 #### Constraints
 
 - `default_enabled`: Should be set to `false` in most cases, and only enabled to resolve temporary scalability
   issues or help debug production issues.
-- Maximum Lifespan: Unlimited, but must be evaluated every 12 months
+- Maximum Lifespan: 12 months
 - Documentation: This type of feature flag **must** be documented in the
   [All feature flags in GitLab](../../user/feature_flags.md) page as well as be associated with an operational
   runbook describing the circumstances when it can be used.

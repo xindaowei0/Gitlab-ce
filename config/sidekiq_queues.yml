@@ -179,8 +179,6 @@
   - 1
 - - ci_delete_objects
   - 1
-- - ci_destroy_old_pipelines
-  - 1
 - - ci_initialize_pipelines_iid_sequence
   - 1
 - - ci_job_artifacts_expire_project_build_artifacts
@@ -235,10 +233,6 @@
   - 1
 - - compliance_management_standards_gitlab_at_least_two_approvals_group
   - 1
-- - compliance_management_standards_gitlab_dast
-  - 1
-- - compliance_management_standards_gitlab_dast_group
-  - 1
 - - compliance_management_standards_gitlab_prevent_approval_by_author
   - 1
 - - compliance_management_standards_gitlab_prevent_approval_by_author_group
@@ -246,10 +240,6 @@
 - - compliance_management_standards_gitlab_prevent_approval_by_committer
   - 1
 - - compliance_management_standards_gitlab_prevent_approval_by_committer_group
-  - 1
-- - compliance_management_standards_gitlab_sast
-  - 1
-- - compliance_management_standards_gitlab_sast_group
   - 1
 - - compliance_management_standards_group_base
   - 1
@@ -323,6 +313,8 @@
   - 1
 - - elastic_full_index
   - 1
+- - elastic_indexing_control
+  - 1
 - - elastic_namespace_indexer
   - 1
 - - elastic_namespace_rollout
@@ -342,8 +334,6 @@
 - - environments_auto_stop
   - 1
 - - environments_canary_ingress_update
-  - 1
-- - environments_recalculate_auto_stop
   - 1
 - - environments_stop_job_failed
   - 1
@@ -380,12 +370,6 @@
 - - gitlab_subscriptions_add_on_purchases_bulk_refresh_user_assignments
   - 1
 - - gitlab_subscriptions_add_on_purchases_cleanup_user_add_on_assignment
-  - 1
-- - gitlab_subscriptions_add_on_purchases_create_user_add_on_assignment
-  - 1
-- - gitlab_subscriptions_add_on_purchases_destroy_user_add_on_assignment
-  - 1
-- - gitlab_subscriptions_add_on_purchases_email_on_duo_bulk_user_assignments
   - 1
 - - gitlab_subscriptions_add_on_purchases_refresh_user_assignments
   - 1
@@ -517,8 +501,6 @@
   - 1
 - - members_groups_export_detailed_memberships
   - 1
-- - members_prune_deletions
-  - 1
 - - merge
   - 5
 - - merge_request_cleanup_refs
@@ -599,6 +581,8 @@
   - 1
 - - onboarding_create_iterable_trigger
   - 1
+- - onboarding_create_iterable_triggers
+  - 1
 - - onboarding_progress_tracking
   - 1
 - - package_cleanup
@@ -616,8 +600,6 @@
 - - pages_domain_ssl_renewal
   - 1
 - - pages_domain_verification
-  - 1
-- - pages_reset_pages_default_domain_redirect
   - 1
 - - personal_access_tokens
   - 1
@@ -771,10 +753,6 @@
   - 1
 - - search_zoekt_index_over_watermark_event
   - 1
-- - search_zoekt_index_to_evict_event
-  - 1
-- - search_zoekt_index_watermark_changed_event
-  - 1
 - - search_zoekt_indexing_task
   - 1
 - - search_zoekt_initial_indexing_event
@@ -793,15 +771,11 @@
   - 1
 - - search_zoekt_repo_marked_as_to_delete_event
   - 1
-- - search_zoekt_repo_to_index_event
-  - 1
 - - search_zoekt_task_failed_event
   - 1
 - - search_zoekt_update_index_used_bytes
   - 1
 - - secrets_management_provision_project_secrets_manager
-  - 1
-- - security_configuration_set_group_secret_push_protection
   - 1
 - - security_create_security_policy_project
   - 1

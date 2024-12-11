@@ -199,7 +199,7 @@ export default {
         this.contentEditor.setEditable(false);
         this.contentEditor.eventHub.$emit(ALERT_EVENT, {
           message: __(
-            'An error occurred while trying to render the rich text editor. Please try again.',
+            'An error occurred while trying to render the content editor. Please try again.',
           ),
           variant: VARIANT_DANGER,
           actionLabel: __('Retry'),
@@ -263,14 +263,12 @@ export default {
           :supports-quick-actions="supportsQuickActions"
           :hide-attachment-button="disableAttachments"
           @enableMarkdownEditor="$emit('enableMarkdownEditor')"
-        >
-          <template #header-buttons><slot name="header-buttons"></slot></template>
-        </formatting-toolbar>
+        />
         <div v-if="showPlaceholder" class="gl-absolute gl-px-5 gl-pt-4 gl-text-gray-400">
           {{ placeholder }}
         </div>
         <tiptap-editor-content
-          class="md !gl-static"
+          class="md"
           data-testid="content_editor_editablebox"
           :editor="contentEditor.tiptapEditor"
         />
@@ -282,10 +280,9 @@ export default {
         <reference-bubble-menu />
       </div>
       <div
-        class="gl-border-t gl-flex gl-flex-row gl-items-center gl-justify-between gl-rounded-bl-base gl-rounded-br-base gl-border-default gl-px-2"
+        class="gl-border-t gl-flex gl-flex-row gl-items-center gl-justify-between gl-rounded-bl-base gl-rounded-br-base gl-border-gray-100 gl-px-2 gl-text-secondary"
       >
         <editor-mode-switcher size="small" value="richText" @switch="handleEditorModeChanged" />
-        <slot name="toolbar"></slot>
         <gl-button
           v-gl-tooltip
           icon="markdown-mark"

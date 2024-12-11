@@ -7,7 +7,7 @@ RSpec.describe Ci::JobTokenScope::AddProjectService, feature_category: :continuo
   let_it_be(:project) { create(:project, ci_outbound_job_token_scope_enabled: true).tap(&:save!) }
   let_it_be(:target_project) { create(:project) }
   let_it_be(:current_user) { create(:user) }
-  let_it_be(:policies) { %w[read_containers read_packages] }
+  let_it_be(:policies) { %w[read_project read_package] }
 
   shared_examples 'adds project' do |context|
     it 'adds the project to the scope', :aggregate_failures do
@@ -84,19 +84,6 @@ RSpec.describe Ci::JobTokenScope::AddProjectService, feature_category: :continuo
             end
           end
         end
-      end
-
-      context 'when project is already in the allowlist' do
-        before_all do
-          project.add_maintainer(current_user)
-          target_project.add_developer(current_user)
-        end
-
-        before do
-          service.execute(target_project)
-        end
-
-        it_behaves_like 'returns error', 'This project is already in the job token allowlist.'
       end
 
       context 'when target project is same as the source project' do

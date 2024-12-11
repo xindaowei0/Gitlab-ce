@@ -5,7 +5,6 @@ import { GRAPHQL_PAGE_SIZE, LIST_KEY_CREATED_AT } from '~/ml/model_registry/cons
 import { queryToObject, setUrlParams, updateHistory } from '~/lib/utils/url_utility';
 import { FILTERED_SEARCH_TERM } from '~/vue_shared/components/filtered_search_bar/constants';
 import LoadOrErrorOrShow from '~/ml/model_registry/components/load_or_error_or_show.vue';
-import ModelsTable from '~/ml/model_registry/components/models_table.vue';
 import ModelVersionsTable from '~/ml/model_registry/components/model_versions_table.vue';
 
 export default {
@@ -14,7 +13,6 @@ export default {
     RegistrySearch,
     LoadOrErrorOrShow,
     GlKeysetPagination,
-    ModelsTable,
     ModelVersionsTable,
   },
   directives: {
@@ -23,13 +21,7 @@ export default {
   props: {
     modelVersions: {
       type: Array,
-      required: false,
-      default: () => [],
-    },
-    models: {
-      type: Array,
-      required: false,
-      default: () => [],
+      required: true,
     },
     pageInfo: {
       type: Object,
@@ -78,13 +70,10 @@ export default {
   },
   computed: {
     isModelVersionsEmpty() {
-      return this.modelVersions.length === 0;
-    },
-    isModelsEmpty() {
-      return this.models.length === 0;
+      return this.modelVersions && this.modelVersions.length === 0;
     },
     isListEmpty() {
-      return this.isModelVersionsEmpty && this.isModelsEmpty;
+      return this.isModelVersionsEmpty;
     },
     parsedQuery() {
       const name = this.filters
@@ -162,18 +151,7 @@ export default {
     />
     <load-or-error-or-show :is-loading="isLoading" :error-message="errorMessage">
       <slot v-if="isListEmpty" name="empty-state"></slot>
-      <model-versions-table
-        v-else-if="!isModelVersionsEmpty"
-        :items="modelVersions"
-        can-write-model-registry
-        @model-versions-update="submitFilters"
-      />
-      <models-table
-        v-else-if="!isModelsEmpty"
-        :items="models"
-        can-write-model-registry
-        @models-update="submitFilters"
-      />
+      <model-versions-table v-else-if="modelVersions" :items="modelVersions" />
       <gl-keyset-pagination
         v-if="pageInfo.hasPreviousPage || pageInfo.hasNextPage"
         v-bind="pageInfo"

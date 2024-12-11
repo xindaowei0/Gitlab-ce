@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Members
-  class ExpiringEmailNotificationWorker
+  class ExpiringEmailNotificationWorker # rubocop:disable Scalability/CronWorkerContext
     include ApplicationWorker
 
     data_consistency :always

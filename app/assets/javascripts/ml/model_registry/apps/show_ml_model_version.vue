@@ -1,10 +1,9 @@
 <script>
-import VueRouter from 'vue-router';
-import { GlAvatar, GlTab, GlTabs, GlBadge, GlButton, GlSprintf, GlIcon, GlLink } from '@gitlab/ui';
+import { GlButton, GlSprintf, GlIcon, GlLink } from '@gitlab/ui';
 import TitleArea from '~/vue_shared/components/registry/title_area.vue';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { createAlert, VARIANT_DANGER } from '~/alert';
-import { __, s__, sprintf } from '~/locale';
+import { s__, sprintf } from '~/locale';
 import { setUrlFragment, visitUrlWithAlerts } from '~/lib/utils/url_utility';
 import getModelVersionQuery from '~/ml/model_registry/graphql/queries/get_model_version.query.graphql';
 import deleteModelVersionMutation from '~/ml/model_registry/graphql/mutations/delete_model_version.mutation.graphql';
@@ -13,50 +12,22 @@ import { makeLoadVersionsErrorMessage } from '~/ml/model_registry/translations';
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 import timeagoMixin from '~/vue_shared/mixins/timeago';
 import ModelVersionDetail from '../components/model_version_detail.vue';
-import ModelVersionPerformance from '../components/model_version_performance.vue';
 import LoadOrErrorOrShow from '../components/load_or_error_or_show.vue';
 import ModelVersionActionsDropdown from '../components/model_version_actions_dropdown.vue';
-import ModelVersionArtifacts from '../components/model_version_artifacts.vue';
-import { ROUTE_DETAILS, ROUTE_PERFORMANCE, ROUTE_ARTIFACTS } from '../constants';
-
-const routes = [
-  {
-    path: '/',
-    name: ROUTE_DETAILS,
-    component: ModelVersionDetail,
-  },
-  {
-    path: '/artifacts',
-    name: ROUTE_ARTIFACTS,
-    component: ModelVersionArtifacts,
-  },
-  {
-    path: '/performance',
-    name: ROUTE_PERFORMANCE,
-    component: ModelVersionPerformance,
-  },
-  { path: '*', redirect: { name: ROUTE_DETAILS } },
-];
 
 export default {
   name: 'ShowMlModelVersionApp',
   components: {
-    GlAvatar,
     GlButton,
     LoadOrErrorOrShow,
+    ModelVersionDetail,
     ModelVersionActionsDropdown,
     TitleArea,
-    GlTabs,
-    GlTab,
-    GlBadge,
     GlIcon,
     GlLink,
     GlSprintf,
     TimeAgoTooltip,
   },
-  router: new VueRouter({
-    routes,
-  }),
   mixins: [timeagoMixin],
   provide() {
     return {
@@ -171,18 +142,6 @@ export default {
     showCreatedDetail() {
       return this.modelVersion?.author && this.modelVersion?.createdAt;
     },
-    tabIndex() {
-      return routes.findIndex(({ name }) => name === this.$route.name);
-    },
-    showAuthor() {
-      return Boolean(this.modelVersion?.author);
-    },
-    author() {
-      return this.modelVersion?.author;
-    },
-    artifactsCount() {
-      return this.modelVersion.artifactsCount;
-    },
   },
   methods: {
     handleError(error) {
@@ -225,24 +184,10 @@ export default {
         this.handleDeleteError(error);
       }
     },
-    goTo(name) {
-      if (name !== this.$route.name) {
-        this.$router.push({ name });
-      }
-    },
   },
   i18n: {
-    editModelVersionButtonLabel: __('Edit'),
-    authorTitle: s__('MlModelRegistry|Publisher'),
-    tabs: {
-      modelVersionCard: s__('MlModelRegistry|Version card'),
-      artifacts: s__('MlModelRegistry|Artifacts'),
-      performance: s__('MlModelRegistry|Performance'),
-    },
+    editModelVersionButtonLabel: s__('MlModelRegistry|Edit model version'),
   },
-  ROUTE_DETAILS,
-  ROUTE_ARTIFACTS,
-  ROUTE_PERFORMANCE,
 };
 </script>
 
@@ -264,11 +209,11 @@ export default {
                 </template>
                 <template #author>
                   <gl-link
-                    class="js-user-link gl-font-bold !gl-text-subtle"
-                    :href="author.webUrl"
+                    class="js-user-link gl-font-bold !gl-text-gray-500"
+                    :href="modelVersion.author.webUrl"
                     :data-user-id="authorId"
                   >
-                    <span class="sm:gl-inline">{{ author.name }}</span>
+                    <span class="sm:gl-inline">{{ modelVersion.author.name }}</span>
                   </gl-link>
                 </template>
               </gl-sprintf>
@@ -280,58 +225,16 @@ export default {
         <gl-button
           v-if="canWriteModelRegistry"
           data-testid="edit-model-version-button"
-          category="secondary"
+          variant="confirm"
           :href="editModelVersionPath"
           >{{ $options.i18n.editModelVersionButtonLabel }}</gl-button
         >
-        <model-version-actions-dropdown
-          :model-version="modelWithModelVersion"
-          @delete-model-version="deleteModelVersion"
-        />
+        <model-version-actions-dropdown @delete-model-version="deleteModelVersion" />
       </div>
     </div>
 
-    <div class="gl-grid gl-gap-3 md:gl-grid-cols-4">
-      <div class="md:gl-col-span-3 md:gl-pr-8">
-        <load-or-error-or-show :is-loading="isLoading" :error-message="errorMessage">
-          <gl-tabs class="gl-mt-4" :value="tabIndex">
-            <gl-tab
-              :title="$options.i18n.tabs.modelVersionCard"
-              @click="goTo($options.ROUTE_DETAILS)"
-            />
-            <gl-tab @click="goTo($options.ROUTE_ARTIFACTS)">
-              <template #title>
-                {{ $options.i18n.tabs.artifacts }}
-                <gl-badge class="gl-tab-counter-badge">{{ artifactsCount }}</gl-badge>
-              </template>
-            </gl-tab>
-            <gl-tab
-              :title="$options.i18n.tabs.performance"
-              @click="goTo($options.ROUTE_PERFORMANCE)"
-            />
-          </gl-tabs>
-          <router-view
-            :model-version="modelVersion"
-            can-write-model-registry
-            import-path
-            allow-artifact-import
-          />
-        </load-or-error-or-show>
-      </div>
-
-      <div class="gl-pt-6 md:gl-col-span-1">
-        <div class="gl-text-lg gl-font-bold">{{ $options.i18n.authorTitle }}</div>
-        <div v-if="showAuthor" class="gl-mt-3 gl-text-subtle">
-          <gl-link
-            data-testid="sidebar-author-link"
-            class="js-user-link gl-font-bold !gl-text-subtle"
-            :href="author.webUrl"
-          >
-            <gl-avatar :label="author.name" :src="author.avatarUrl" :size="24" />
-            {{ author.name }}
-          </gl-link>
-        </div>
-      </div>
-    </div>
+    <load-or-error-or-show :is-loading="isLoading" :error-message="errorMessage">
+      <model-version-detail :model-version="modelVersion" allow-artifact-import />
+    </load-or-error-or-show>
   </div>
 </template>

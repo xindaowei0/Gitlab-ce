@@ -59,11 +59,15 @@ RSpec.describe Gitlab::Pages, feature_category: :pages do
     context 'when a project is given' do
       let_it_be(:project) { create(:project) }
 
-      where(:feature_flag, :license, :result) do
-        false | false | false
-        false | true | false
-        true | false | false
-        true | true | true
+      where(:setting, :feature_flag, :license, :result) do
+        false | false | false | false
+        false | false | true | false
+        false | true | false | false
+        false | true | true | false
+        true | false | false | false
+        true | false | true | false
+        true | true | false | false
+        true | true | true | true
       end
 
       with_them do
@@ -74,6 +78,7 @@ RSpec.describe Gitlab::Pages, feature_category: :pages do
         before do
           stub_licensed_features(pages_multiple_versions: license)
           stub_feature_flags(pages_multiple_versions_setting: feature_flag)
+          project.project_setting.update!(pages_multiple_versions_enabled: setting)
         end
 
         # this feature is only available in EE
@@ -140,24 +145,6 @@ RSpec.describe Gitlab::Pages, feature_category: :pages do
           expect(project.project_setting.pages_unique_domain).to eq('new-unique-domain')
         end
       end
-
-      RSpec.shared_examples 'generates a different unique domain' do |entity|
-        let!(:existing_entity) { create(entity, path: 'existing-path') }
-
-        context "when #{entity} path is already in use" do
-          it 'assigns a different unique domain to pages' do
-            allow(Gitlab::Pages::RandomDomain).to receive(:generate).and_return('existing-path', 'new-unique-domain')
-
-            described_class.add_unique_domain_to(project)
-
-            expect(project.project_setting.pages_unique_domain_enabled).to eq(true)
-            expect(project.project_setting.pages_unique_domain).to eq('new-unique-domain')
-          end
-        end
-      end
-
-      it_behaves_like 'generates a different unique domain', :group
-      it_behaves_like 'generates a different unique domain', :namespace
 
       context 'when generated 10 unique domains are already in use' do
         it 'raises an error' do
