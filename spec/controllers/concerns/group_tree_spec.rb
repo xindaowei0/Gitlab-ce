@@ -40,6 +40,34 @@ RSpec.describe GroupTree, feature_category: :groups_and_projects do
           expect(assigns(:groups)).to contain_exactly(group)
         end
 
+        context 'with minimal access membership' do
+          let_it_be(:top_level_group) { create(:group) }
+
+          before do
+            create(:group_member, :minimal_access, source: top_level_group, user: user)
+          end
+
+          it 'ignores the group' do
+            get :index, format: :json
+
+            expect(assigns(:groups)).to contain_exactly(group)
+          end
+
+          it 'only renders first ancestors' do
+            sub_group_a = create(:group, parent: top_level_group)
+            sub_group_b = create(:group, parent: top_level_group)
+            sub_sub_group_a = create(:group, parent: sub_group_a)
+            sub_sub_group_b = create(:group, parent: sub_group_b)
+
+            create(:group_member, :developer, source: sub_group_a, user: user)
+            create(:group_group_link, shared_group: sub_group_b, shared_with_group: sub_group_a)
+
+            get :index, format: :json
+
+            expect(assigns(:groups)).to contain_exactly(group, sub_group_a, sub_group_b)
+          end
+        end
+
         it 'contains only the subgroup when a parent was given' do
           subgroup = create(:group, :public, parent: group)
 

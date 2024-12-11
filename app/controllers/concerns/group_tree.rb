@@ -4,15 +4,16 @@ module GroupTree
   # rubocop:disable Gitlab/ModuleWithInstanceVariables
   # rubocop: disable CodeReuse/ActiveRecord
   def render_group_tree(groups)
-    groups = groups.sort_by_attribute(@sort = params[:sort])
+    groups = groups
+      .id_not_in(current_user.minimal_access_groups)
+      .sort_by_attribute(@sort = params[:sort])
 
     groups = if params[:filter].present?
                filtered_groups_with_ancestors(groups)
              elsif params[:parent_id].present?
                groups.where(parent_id: params[:parent_id]).page(params[:page])
              else
-               # If `params[:parent_id]` is `nil`, we will only show root-groups
-               groups.by_parent(nil).page(params[:page])
+               first_ancestors(groups).page(params[:page])
              end
 
     @groups = groups.with_selects_for_list(archived: params[:archived])
@@ -43,4 +44,19 @@ module GroupTree
     Group.where(id: filtered_groups.select(:id)).self_and_ancestors
   end
   # rubocop: enable CodeReuse/ActiveRecord
+
+  # From a collection of groups, return the first ancestor of each branch.
+  def first_ancestors(groups)
+     groups_cte = groups.as_cte(:namespaces)
+
+     ancestor_with_matching_id = Group
+       .select(1)
+       .from('namespaces ns2')
+       .where('ns2.id = ANY(namespaces.traversal_ids[1:array_length(namespaces.traversal_ids, 1) - 1])')
+
+     Group
+       .with(groups_cte.to_arel)
+       .from(groups_cte.table)
+       .where('NOT EXISTS (?)', ancestor_with_matching_id)
+  end
 end
