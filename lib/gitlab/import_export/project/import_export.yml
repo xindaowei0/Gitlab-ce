@@ -1035,6 +1035,8 @@ excluded_attributes:
     - :deploy_key_id
   unprotect_access_levels:
     - :protected_branch_id
+  squash_option:
+    - :protected_branch_id
   create_access_levels:
     - :protected_tag_id
     - :deploy_key_id
@@ -1213,6 +1215,7 @@ ee:
             - :iterations_cadence
       - protected_branches:
         - :unprotect_access_levels
+        - :squash_option
       - protected_environments:
         - :deploy_access_levels
       - :security_setting
