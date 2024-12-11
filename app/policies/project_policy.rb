@@ -409,7 +409,7 @@ class ProjectPolicy < BasePolicy
     enable :create_wiki
     enable :admin_wiki
     enable :read_merge_request
-    enable :download_code
+    enable :access_merge_requests
     enable :export_work_items
   end
 
@@ -451,6 +451,7 @@ class ProjectPolicy < BasePolicy
     enable :read_environment
     enable :read_deployment
     enable :read_merge_request
+    enable :access_merge_requests
     enable :read_sentry_issue
     enable :read_prometheus
     enable :metrics_dashboard
@@ -693,7 +694,7 @@ class ProjectPolicy < BasePolicy
     prevent(*create_read_update_admin_destroy(:issue_board_list))
   end
 
-  rule { merge_requests_disabled | repository_disabled | ~can?(:download_code) }.policy do
+  rule { merge_requests_disabled | repository_disabled | ~can?(:access_merge_requests) }.policy do
     prevent :create_merge_request_in
     prevent :create_merge_request_from
     prevent(*create_read_update_admin_destroy(:merge_request))
@@ -830,6 +831,7 @@ class ProjectPolicy < BasePolicy
     enable :read_snippet
     enable :read_project_member
     enable :read_merge_request
+    enable :access_merge_requests
     enable :read_note
     enable :read_pipeline
     enable :read_environment
