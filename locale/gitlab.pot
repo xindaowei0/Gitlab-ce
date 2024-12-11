@@ -4931,9 +4931,6 @@ msgstr ""
 msgid "AdminUsers|user cap"
 msgstr ""
 
-msgid "Administrator"
-msgstr ""
-
 msgid "Administrator Account Setup"
 msgstr ""
 
@@ -7456,9 +7453,6 @@ msgid "Are you sure that you want to unarchive this project?"
 msgstr ""
 
 msgid "Are you sure you want to %{action} %{name}?"
-msgstr ""
-
-msgid "Are you sure you want to %{action} this directory?"
 msgstr ""
 
 msgid "Are you sure you want to approve %{user}?"
@@ -12845,9 +12839,6 @@ msgid "ClusterAgents|You cannot see this token again after you close this window
 msgstr ""
 
 msgid "ClusterAgents|You will need to create a token to connect to your agent"
-msgstr ""
-
-msgid "ClusterAgents|Your agent version is out of sync with your GitLab KAS version (v%{version}), which might cause compatibility problems. Update the agent installed on your cluster to the most recent version."
 msgstr ""
 
 msgid "ClusterAgents|Your instance doesn't have the %{linkStart}GitLab Agent Server (KAS)%{linkEnd} set up. Ask a GitLab Administrator to install it."
@@ -46181,16 +46172,7 @@ msgstr ""
 msgid "Replace all labels"
 msgstr ""
 
-msgid "Replace audio"
-msgstr ""
-
 msgid "Replace file"
-msgstr ""
-
-msgid "Replace image"
-msgstr ""
-
-msgid "Replace video"
 msgstr ""
 
 msgid "Replaced all labels with %{label_references} %{label_text}."
@@ -64230,6 +64212,9 @@ msgid "You do not have permission to approve a member"
 msgstr ""
 
 msgid "You do not have permission to leave this %{namespaceType}."
+msgstr ""
+
+msgid "You do not have permission to lock this"
 msgstr ""
 
 msgid "You do not have permission to run a pipeline on this branch."
