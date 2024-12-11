@@ -5,7 +5,6 @@ import {
 
   // exports
   captureException,
-  addBreadcrumb,
   SDK_VERSION,
 } from '@sentry/browser';
 
@@ -72,7 +71,6 @@ const initSentry = () => {
   // eslint-disable-next-line no-underscore-dangle
   window._Sentry = {
     captureException,
-    addBreadcrumb,
     SDK_VERSION, // used to verify compatibility with the Sentry instance
   };
 };

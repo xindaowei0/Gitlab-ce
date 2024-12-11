@@ -21,7 +21,7 @@ RSpec.describe Ci::CreatePipelineService, feature_category: :continuous_integrat
       stub_ci_pipeline_yaml_file(config)
 
       allow(user).to receive(:has_composite_identity?).and_return(true)
-      ::Gitlab::Auth::Identity.fabricate(user).link!(scoped_user)
+      ::Gitlab::Auth::Identity.new(primary_user: user, scoped_user: scoped_user).store!
     end
 
     context 'when job does not generate options' do

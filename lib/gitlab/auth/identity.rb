@@ -8,81 +8,98 @@ module Gitlab
     # It decides if an identity is a single or composite identity and finds identity scope.
     #
     class Identity
-      COMPOSITE_IDENTITY_USERS_KEY = 'composite_identities'
-      COMPOSITE_IDENTITY_KEY_FORMAT = 'user:%s:composite_identity'
-      COMPOSITE_IDENTITY_SIDEKIQ_ARG = 'sqci' # Sidekiq Composite Identity
+      STORE_KEY = 'user:composite_identity'
+      SIDEKIQ_JOB_ARG = 'sqci' # Sidekiq Composite IdentityIW
 
       IdentityError = Class.new(StandardError)
-      IdentityLinkMismatchError = Class.new(IdentityError)
       UnexpectedIdentityError = Class.new(IdentityError)
       TooManyIdentitiesLinkedError = Class.new(IdentityError)
-      MissingCompositeIdentityError = Class.new(::Gitlab::Access::AccessDeniedError)
 
-      # TODO: why is this called 3 times in doorkeeper_access_spec.rb specs?
-      def self.link_from_oauth_token(oauth_token)
-        fabricate(oauth_token.user).tap do |identity|
-          identity.link!(oauth_token.scope_user) if identity&.composite?
+      def self.store_from_oauth_token(oauth_token)
+        new(primary_user: oauth_token.user, scoped_user: oauth_token.scope_user).tap do |identity|
+          identity.store! if identity.composite?
         end
       end
 
-      def self.link_from_job(job)
+      def self.store_from_ci_job(job)
         return unless Feature.enabled?(:composite_identity_in_ci, job&.user)
 
-        fabricate(job.user).tap do |identity|
-          identity.link!(job.scoped_user) if identity&.composite?
+        new(primary_user: job.user, scoped_user: job.scoped_user).tap do |identity|
+          identity.store! if identity.composite?
         end
       end
 
-      def self.sidekiq_restore!(job)
-        ids = Array(job[COMPOSITE_IDENTITY_SIDEKIQ_ARG])
-
+      def self.restore_from_sidekiq_job(job)
+        ids = Array(job[SIDEKIQ_JOB_ARG])
         return if ids.empty?
+
         raise IdentityError, 'unexpected number of identities in Sidekiq job' unless ids.size == 2
 
-        ::Gitlab::Auth::Identity
-          .new(::User.find(ids.first))
-          .link!(::User.find(ids.second))
+        new(primary_user: User.find(ids.first), scoped_user: User.find(ids.second)).tap do |identity|
+          identity.store! if identity.composite?
+        end
       end
 
-      def self.currently_linked
-        user = ::Gitlab::SafeRequestStore
-          .store[COMPOSITE_IDENTITY_USERS_KEY]
-          .to_a.first
+      def self.with_composite_identity(primary_user:, scoped_user:)
+        previous_identity = current_identity
 
-        yield new(user) if user.present?
+        new_identity = new(primary_user: primary_user, scoped_user: scoped_user)
+        new_identity.store!(override: true) if new_identity.composite?
+
+        result = yield
+
+        result
+      ensure
+        ::Gitlab::SafeRequestStore[STORE_KEY] = previous_identity
       end
 
-      def self.fabricate(user)
-        new(user) if user.is_a?(::User)
+      def self.current_identity
+        ::Gitlab::SafeRequestStore[STORE_KEY]
       end
 
-      def initialize(user, store: ::Gitlab::SafeRequestStore)
-        raise UnexpectedIdentityError unless user.is_a?(::User)
+      def self.fetch(primary_user)
+        return unless primary_user.is_a?(User)
 
-        @user = user
-        @request_store = store
+        identity = current_identity
+
+        if primary_user.has_composite_identity? && identity.nil?
+          raise MissingCompositeIdentityError, 'primary user requires composite identity to be tracked'
+        end
+
+        return unless identity&.primary_user == primary_user
+
+        identity
+      end
+
+      attr_reader :primary_user, :scoped_user
+
+      def initialize(primary_user:, scoped_user:)
+        @primary_user = primary_user
+        @scoped_user = scoped_user
       end
 
       def composite?
-        @user.has_composite_identity? && composite_identity_enabled?
+        primary_user.has_composite_identity? && composite_identity_enabled?
       end
 
-      def sidekiq_link!(job)
-        job[COMPOSITE_IDENTITY_SIDEKIQ_ARG] = [primary_user_id, scoped_user_id]
+      def store_in_job(job)
+        job[SIDEKIQ_JOB_ARG] = [primary_user.id, scoped_user.id]
       end
 
-      def link!(scope_user)
-        return self unless composite_identity_enabled?
-        return self unless scope_user
+      def store!(override: false)
+        return unless primary_user.is_a?(User) && scoped_user.is_a?(User)
 
-        validate_link!(scope_user)
-        store_identity_link!(scope_user)
+        raise UnexpectedIdentityError, 'primary_user is not composite' unless composite?
+        raise UnexpectedIdentityError, 'scoped_user is composite' if scoped_user.has_composite_identity?
+        raise TooManyIdentitiesLinkedError if !override && self.class.current_identity.present?
 
-        self
+        ::Gitlab::SafeRequestStore[STORE_KEY] = self
       end
 
+      # TODO: rename this or rename store!
       def linked?
-        @request_store.exist?(store_key)
+        identity = ::Gitlab::SafeRequestStore[STORE_KEY]
+        identity && identity.primary_user == primary_user
       end
 
       def valid?
@@ -91,54 +108,10 @@ module Gitlab
         linked?
       end
 
-      def scoped_user
-        @request_store.fetch(store_key) do
-          raise MissingCompositeIdentityError, 'composite identity missing'
-        end
-      end
-
-      def primary_user
-        @user
-      end
-
       private
 
       def composite_identity_enabled?
-        Feature.enabled?(:composite_identity, @user)
-      end
-
-      def scoped_user_id
-        scoped_user.id
-      end
-
-      def primary_user_id
-        @user.id
-      end
-
-      def validate_link!(scope_user)
-        return unless linked? && saved_scoped_user_different_from_new_scope_user?(scope_user)
-
-        raise IdentityLinkMismatchError, 'identity link change detected'
-      end
-
-      def saved_scoped_user_different_from_new_scope_user?(scope_user)
-        scoped_user_id != scope_user.id
-      end
-
-      def store_identity_link!(scope_user)
-        @request_store.store[store_key] = scope_user
-
-        composite_identities.add(@user)
-
-        raise TooManyIdentitiesLinkedError if composite_identities.size > 1
-      end
-
-      def composite_identities
-        @request_store.store[COMPOSITE_IDENTITY_USERS_KEY] ||= Set.new
-      end
-
-      def store_key
-        @store_key ||= format(COMPOSITE_IDENTITY_KEY_FORMAT, @user.id)
+        Feature.enabled?(:composite_identity, primary_user)
       end
     end
   end

@@ -770,16 +770,16 @@ RSpec.describe Gitlab::Auth::AuthFinders, feature_category: :system_access do
       context 'when scoped user is specified' do
         let(:scopes) { "user:#{user.id}" }
 
-        context 'when linking composite identitiy succeeds' do
+        context 'when storing composite identity succeeds' do
           it 'returns the oauth token' do
             expect(find_oauth_access_token.token).to eq(oauth_access_token.token)
           end
         end
 
-        context 'when linking composite identity raises an error' do
+        context 'when storing composite identity raises an error' do
           before do
             allow(Gitlab::Auth::Identity).to(
-              receive(:link_from_oauth_token).and_raise(::Gitlab::Auth::Identity::IdentityLinkMismatchError)
+              receive(:store_from_oauth_token).and_raise(::Gitlab::Auth::Identity::IdentityLinkMismatchError)
             )
           end
 

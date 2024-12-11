@@ -586,7 +586,7 @@ RSpec.describe Gitlab::Ci::Pipeline::Seed::Build, feature_category: :pipeline_co
           let(:scoped_user) { create(:user) }
 
           before do
-            ::Gitlab::Auth::Identity.fabricate(user).link!(scoped_user)
+            ::Gitlab::Auth::Identity.new(primary_user: user, scoped_user: scoped_user).store!
           end
 
           it 'propagates the composite identity as `scoped_user_id` in the options' do

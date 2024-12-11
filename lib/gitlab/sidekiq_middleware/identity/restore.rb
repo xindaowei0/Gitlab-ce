@@ -7,7 +7,7 @@ module Gitlab
         include Sidekiq::ServerMiddleware
 
         def call(_worker, job, _queue)
-          ::Gitlab::Auth::Identity.sidekiq_restore!(job)
+          ::Gitlab::Auth::Identity.restore_from_sidekiq_job(job)
 
           yield
         end

@@ -84,7 +84,7 @@ module API
           # when the build's status change.
           # TODO: Once https://gitlab.com/gitlab-org/gitlab/-/issues/490992 is done we should
           # remove this because it will be embedded in `Ci::AuthJobFinder`.
-          ::Gitlab::Auth::Identity.link_from_job(job)
+          ::Gitlab::Auth::Identity.store_from_ci_job(job)
 
           forbidden!('Project has been deleted!') if job.project.nil? || job.project.pending_delete?
           forbidden!('Job has been erased!') if job.erased?

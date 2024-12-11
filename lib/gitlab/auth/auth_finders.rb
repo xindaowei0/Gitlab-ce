@@ -314,8 +314,8 @@ module Gitlab
 
         oauth_token.revoke_previous_refresh_token!
 
-        ::Gitlab::Auth::Identity.link_from_oauth_token(oauth_token).tap do |identity|
-          raise UnauthorizedError if identity && !identity.valid?
+        ::Gitlab::Auth::Identity.store_from_oauth_token(oauth_token).tap do |identity|
+          raise UnauthorizedError unless identity.valid?
         end
 
         oauth_token

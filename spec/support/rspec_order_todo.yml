@@ -7317,7 +7317,6 @@
 - './spec/services/ci/runners/unassign_runner_service_spec.rb'
 - './spec/services/ci/runners/unregister_runner_service_spec.rb'
 - './spec/services/ci/runners/update_runner_service_spec.rb'
-- './spec/services/ci/run_scheduled_build_service_spec.rb'
 - './spec/services/ci/stuck_builds/drop_pending_service_spec.rb'
 - './spec/services/ci/stuck_builds/drop_running_service_spec.rb'
 - './spec/services/ci/stuck_builds/drop_scheduled_service_spec.rb'

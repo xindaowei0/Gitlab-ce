@@ -231,7 +231,7 @@ module Gitlab
           token = OauthAccessToken.by_token(password)
 
           if valid_oauth_token?(token)
-            identity = ::Gitlab::Auth::Identity.link_from_oauth_token(token)
+            identity = ::Gitlab::Auth::Identity.store_from_oauth_token(token)
             return if identity && !identity.valid?
 
             user = User.id_in(token.resource_owner_id).first

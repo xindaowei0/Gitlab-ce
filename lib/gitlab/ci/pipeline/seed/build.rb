@@ -166,7 +166,7 @@ module Gitlab
           # For example: a service account like GitLab Duo. The scoped user is used to further restrict
           # the permissions of the CI job token associated to the `job.user`.
           def scoped_user_id_attribute
-            user_identity = ::Gitlab::Auth::Identity.fabricate(@pipeline.user)
+            user_identity = ::Gitlab::Auth::Identity.fetch(@pipeline.user)
 
             return {} unless user_identity&.composite? && user_identity.linked?
 

@@ -15,7 +15,7 @@ class OauthAccessToken < Doorkeeper::AccessToken
   scope :preload_application, -> { preload(:application) }
 
   # user scope format is: `user:$USER_ID`
-  SCOPED_USER_REGEX = /\Auser:(\d+)\z/
+  SCOPED_USER_REGEX = /user:(\d+)(?:\s|$)/
 
   def scopes=(value)
     if value.is_a?(Array)
@@ -53,10 +53,8 @@ class OauthAccessToken < Doorkeeper::AccessToken
   private
 
   def extract_user_id_from_scopes
-    # scopes are an instance of Doorkeeper:OAuth::Scopes class
-    matches = scopes.grep(SCOPED_USER_REGEX)
-    return unless matches.length == 1
+    return false unless scopes.present?
 
-    matches[0][SCOPED_USER_REGEX, 1].to_i
+    scopes.to_s[SCOPED_USER_REGEX, 1]&.to_i
   end
 end

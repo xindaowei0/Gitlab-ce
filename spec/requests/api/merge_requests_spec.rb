@@ -2706,7 +2706,7 @@ RSpec.describe API::MergeRequests, :aggregate_failures, feature_category: :sourc
 
           context 'when composite identity has not been passed to Sidekiq' do
             before do
-              allow(::Gitlab::Auth::Identity).to receive(:sidekiq_restore!)
+              allow(::Gitlab::Auth::Identity).to receive(:restore_from_sidekiq_job)
             end
 
             it 'raises an error' do

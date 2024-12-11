@@ -7,9 +7,8 @@ module Gitlab
         include Sidekiq::ClientMiddleware
 
         def call(_worker_class, job, _queue, _redis_pool)
-          ::Gitlab::Auth::Identity.currently_linked do |identity|
-            identity.sidekiq_link!(job) if identity.composite?
-          end
+          identity = ::Gitlab::Auth::Identity.current_identity
+          identity.store_in_job(job) if identity&.composite?
 
           yield
         end

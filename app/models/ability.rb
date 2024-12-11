@@ -89,7 +89,7 @@ class Ability
                  policy.allowed?(ability)
                end
 
-      identity = ::Gitlab::Auth::Identity.fabricate(user)
+      identity = ::Gitlab::Auth::Identity.fetch(user)
 
       if identity.present? && identity.composite?
         result && allowed?(identity.scoped_user, ability, subject, **opts)

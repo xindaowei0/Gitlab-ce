@@ -544,7 +544,7 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
           end
 
           it 'tracks any composite identity' do
-            expect(::Gitlab::Auth::Identity).to receive(:link_from_oauth_token).and_call_original
+            expect(::Gitlab::Auth::Identity).to receive(:store_from_oauth_token).and_call_original
 
             expect(authenticate(username: "oauth2", password: token))
               .to have_attributes(actor: user, project: nil, type: :oauth, authentication_abilities: abilities)

@@ -6,11 +6,11 @@ RSpec.describe Gitlab::Auth::Identity, :request_store, feature_category: :system
   let_it_be(:primary_user) { create(:user) }
   let_it_be(:scoped_user) { create(:user) }
 
-  describe '.link_from_oauth_token' do
+  describe '.store_from_oauth_token' do
     let_it_be(:token_scopes) { [:api, :"user:#{scoped_user.id}"] }
     let_it_be(:oauth_access_token) { create(:oauth_access_token, user: primary_user, scopes: token_scopes) }
 
-    subject(:identity) { described_class.link_from_oauth_token(oauth_access_token) }
+    subject(:identity) { described_class.store_from_oauth_token(oauth_access_token) }
 
     context 'when composite identity is required for the actor' do
       before do
@@ -35,7 +35,7 @@ RSpec.describe Gitlab::Auth::Identity, :request_store, feature_category: :system
         end
       end
 
-      context 'when an identity link was already done for a different composite user' do
+      context 'when an identity was already stored for a different composite user' do
         let_it_be(:different_user) { create(:user) }
         let_it_be(:new_token_scopes) { [:api, :"user:#{different_user.id}"] }
         let_it_be(:new_oauth_access_token) do
@@ -45,8 +45,8 @@ RSpec.describe Gitlab::Auth::Identity, :request_store, feature_category: :system
         it 'raises an error' do
           expect(identity).to be_valid
 
-          expect { described_class.link_from_oauth_token(new_oauth_access_token) }
-            .to raise_error(::Gitlab::Auth::Identity::IdentityLinkMismatchError)
+          expect { described_class.store_from_oauth_token(new_oauth_access_token) }
+            .to raise_error(::Gitlab::Auth::Identity::TooManyIdentitiesLinkedError)
         end
       end
 
@@ -84,23 +84,65 @@ RSpec.describe Gitlab::Auth::Identity, :request_store, feature_category: :system
     end
   end
 
-  describe '.fabricate' do
-    subject(:identity) { described_class.fabricate(primary_user) }
+  describe '.with_composite_identity' do
+    let_it_be(:nested_primary_user) { create(:user) }
+    let_it_be(:nested_scoped_user) { create(:user) }
 
-    it 'returns a valid identity without a scoped user' do
-      expect(identity).to be_valid
+    before do
+      allow(primary_user).to receive(:has_composite_identity?).and_return(true)
+      allow(nested_primary_user).to receive(:has_composite_identity?).and_return(true)
+    end
 
-      expect { identity.scoped_user }
-        .to raise_error(::Gitlab::Auth::Identity::MissingCompositeIdentityError)
+    def expect_identity(primary_user, scoped_user)
+      identity = described_class.current_identity
+
+      expect(identity).to be_linked
+      expect(identity.primary_user).to eq(primary_user)
+      expect(identity.scoped_user).to eq(scoped_user)
+    end
+
+    context 'when identity exists before the block' do
+      before do
+        described_class.new(primary_user: primary_user, scoped_user: scoped_user).store!
+      end
+
+      it 'temporarily changes the scope of the composite identity' do
+        expect_identity(primary_user, scoped_user)
+
+        described_class.with_composite_identity(primary_user: nested_primary_user, scoped_user: nested_scoped_user) do
+          expect_identity(nested_primary_user, nested_scoped_user)
+        end
+
+        expect_identity(primary_user, scoped_user)
+      end
+    end
+
+    context 'when no linked identity exist before the block' do
+      it 'sets a new temporary scope of the composite identity' do
+        expect(described_class.current_identity).to be_nil
+
+        described_class.with_composite_identity(primary_user: nested_primary_user, scoped_user: nested_scoped_user) do
+          expect_identity(nested_primary_user, nested_scoped_user)
+        end
+
+        expect(described_class.current_identity).to be_nil
+      end
     end
   end
 
-  describe '.sidekiq_restore!' do
+  describe '.restore_from_sidekiq_job' do
     context 'when job has primary and scoped identity stored' do
       let(:job) { { 'jid' => 123, 'sqci' => [primary_user.id, scoped_user.id] } }
 
+      before do
+        allow(User).to receive(:find).with(primary_user.id).and_return(primary_user)
+        allow(User).to receive(:find).with(scoped_user.id).and_return(scoped_user)
+
+        allow(primary_user).to receive(:has_composite_identity?).and_return(true)
+      end
+
       it 'finds and links primary user with scoped user' do
-        identity = described_class.sidekiq_restore!(job)
+        identity = described_class.restore_from_sidekiq_job(job)
 
         expect(identity).to be_linked
         expect(identity.primary_user).to eq(primary_user)
@@ -112,25 +154,21 @@ RSpec.describe Gitlab::Auth::Identity, :request_store, feature_category: :system
       let(:job) { { 'jid' => 123, 'sqci' => [primary_user.id] } }
 
       it 'finds and links primary user with scoped user' do
-        expect { described_class.sidekiq_restore!(job) }
+        expect { described_class.restore_from_sidekiq_job(job) }
           .to raise_error(described_class::IdentityError)
       end
     end
   end
 
-  describe '#sidekiq_link!' do
+  describe '#store_in_job' do
     let(:job) { { 'jid' => 123 } }
 
-    subject(:identity) { described_class.new(primary_user) }
-
-    before do
-      identity.link!(scoped_user)
-    end
+    subject(:identity) { described_class.new(primary_user: primary_user, scoped_user: scoped_user) }
 
     it 'sets a job attribute' do
-      described_class.new(primary_user).sidekiq_link!(job)
+      identity.store_in_job(job)
 
-      expect(job[described_class::COMPOSITE_IDENTITY_SIDEKIQ_ARG])
+      expect(job[described_class::SIDEKIQ_JOB_ARG])
         .to eq([primary_user.id, scoped_user.id])
     end
   end

@@ -44,9 +44,9 @@ module Ci
       return unless Feature.enabled?(:composite_identity_in_ci, jwt.job&.user)
       return unless jwt.scoped_user
 
-      # We prefer not to use `link_from_job` when we have the JWT because
+      # We prefer not to use `store_from_ci_job` when we have the JWT because
       # the JWT is the source of truth.
-      ::Gitlab::Auth::Identity.fabricate(jwt.job.user)&.link!(jwt.scoped_user)
+      ::Gitlab::Auth::Identity.new(primary_user: jwt.job.user, scoped_user: jwt.scoped_user).store!
     end
 
     def validate_job!(job)
