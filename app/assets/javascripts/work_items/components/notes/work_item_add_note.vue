@@ -1,4 +1,5 @@
 <script>
+import { GlAlert } from '@gitlab/ui';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import Tracking from '~/tracking';
 import { ASC } from '~/notes/constants';
@@ -20,6 +21,7 @@ export default {
   },
   components: {
     DiscussionReplyPlaceholder,
+    GlAlert,
     WorkItemNoteSignedOut,
     WorkItemCommentLocked,
     WorkItemCommentForm,
@@ -115,6 +117,8 @@ export default {
   },
   data() {
     return {
+      errorMessages: '',
+      messages: '',
       workItem: {},
       isEditing: this.isNewDiscussion,
       isSubmitting: false,
@@ -221,7 +225,7 @@ export default {
       try {
         this.track('add_work_item_comment');
 
-        await this.$apollo.mutate({
+        const { data } = await this.$apollo.mutate({
           mutation: createNoteMutation,
           variables: {
             input: {
@@ -233,6 +237,12 @@ export default {
           },
           update: this.onNoteUpdate,
         });
+
+        const { errorMessages, messages } = data.createNote.quickActionsStatus;
+
+        this.errorMessages = errorMessages?.join('\n');
+        this.messages = messages?.join('\n');
+
         /**
          * https://gitlab.com/gitlab-org/gitlab/-/issues/388314
          *
@@ -305,6 +315,17 @@ export default {
     />
     <div v-else :class="timelineEntryInnerClass">
       <div :class="timelineContentClass">
+        <gl-alert v-if="messages" class="gl-mb-2" @dismiss="messages = ''">
+          {{ messages }}
+        </gl-alert>
+        <gl-alert
+          v-if="errorMessages"
+          variant="danger"
+          class="gl-mb-2"
+          @dismiss="errorMessages = ''"
+        >
+          {{ errorMessages }}
+        </gl-alert>
         <div :class="parentClass">
           <work-item-comment-form
             v-if="isEditing"

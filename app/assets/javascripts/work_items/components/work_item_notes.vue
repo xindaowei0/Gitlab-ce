@@ -489,7 +489,6 @@ export default {
         <ul class="notes notes-form timeline">
           <work-item-add-note
             v-bind="workItemCommentFormProps"
-            :key="addNoteKey"
             @cancelEditing="updateKey"
             @error="$emit('error', $event)"
           />
