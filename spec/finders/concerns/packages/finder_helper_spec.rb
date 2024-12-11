@@ -292,6 +292,37 @@ RSpec.describe ::Packages::FinderHelper, feature_category: :package_registry do
       it { is_expected.to be_empty }
     end
 
+    shared_examples 'handles a group deploy token' do
+      let_it_be(:user) { create(:deploy_token, :group, read_package_registry: true) }
+      let_it_be(:group_deploy_token) { create(:group_deploy_token, deploy_token: user, group: group) }
+
+      where(:group_visibility, :subgroup_visibility, :project2_visibility, :shared_example_name) do
+        'PUBLIC'  | 'PUBLIC'  | 'PUBLIC'  | 'returning both projects'
+        'PUBLIC'  | 'PUBLIC'  | 'PRIVATE' | 'returning both projects'
+        'PUBLIC'  | 'PRIVATE' | 'PRIVATE' | 'returning both projects'
+        'PRIVATE' | 'PRIVATE' | 'PRIVATE' | 'returning both projects'
+      end
+
+      with_them do
+        before do
+          project2.update!(visibility_level: Gitlab::VisibilityLevel.const_get(project2_visibility, false))
+          subgroup.update!(visibility_level: Gitlab::VisibilityLevel.const_get(subgroup_visibility, false))
+          project1.update!(visibility_level: Gitlab::VisibilityLevel.const_get(group_visibility, false))
+          group.update!(visibility_level: Gitlab::VisibilityLevel.const_get(group_visibility, false))
+        end
+
+        it_behaves_like params[:shared_example_name]
+      end
+    end
+
+    shared_examples 'returns projects visible to reporters' do
+      before_all do
+        project1.add_reporter(user)
+      end
+
+      it_behaves_like 'returning project1'
+    end
+
     describe '#projects_visible_to_user' do
       subject { finder.projects_visible_to_user(user, within_group: group) }
 
@@ -334,28 +365,7 @@ RSpec.describe ::Packages::FinderHelper, feature_category: :package_registry do
         end
       end
 
-      context 'with a group deploy token' do
-        let_it_be(:user) { create(:deploy_token, :group, read_package_registry: true) }
-        let_it_be(:group_deploy_token) { create(:group_deploy_token, deploy_token: user, group: group) }
-
-        where(:group_visibility, :subgroup_visibility, :project2_visibility, :shared_example_name) do
-          'PUBLIC'  | 'PUBLIC'  | 'PUBLIC'  | 'returning both projects'
-          'PUBLIC'  | 'PUBLIC'  | 'PRIVATE' | 'returning both projects'
-          'PUBLIC'  | 'PRIVATE' | 'PRIVATE' | 'returning both projects'
-          'PRIVATE' | 'PRIVATE' | 'PRIVATE' | 'returning both projects'
-        end
-
-        with_them do
-          before do
-            project2.update!(visibility_level: Gitlab::VisibilityLevel.const_get(project2_visibility, false))
-            subgroup.update!(visibility_level: Gitlab::VisibilityLevel.const_get(subgroup_visibility, false))
-            project1.update!(visibility_level: Gitlab::VisibilityLevel.const_get(group_visibility, false))
-            group.update!(visibility_level: Gitlab::VisibilityLevel.const_get(group_visibility, false))
-          end
-
-          it_behaves_like params[:shared_example_name]
-        end
-      end
+      it_behaves_like 'handles a group deploy token'
     end
 
     describe '#projects_visible_to_user_including_public_registries' do
@@ -382,6 +392,40 @@ RSpec.describe ::Packages::FinderHelper, feature_category: :package_registry do
 
       with_them do
         it_behaves_like params[:shared_example_name]
+      end
+    end
+
+    describe '#projects_visible_to_reporters' do
+      let(:within_public_package_registry) { false }
+
+      subject do
+        finder.projects_visible_to_reporters(user,
+          within_group: group,
+          within_public_package_registry: within_public_package_registry)
+      end
+
+      it_behaves_like 'handles a group deploy token'
+
+      it_behaves_like 'returns projects visible to reporters'
+
+      context 'when within_public_package_registry set to true' do
+        let(:within_public_package_registry) { true }
+
+        it_behaves_like 'returns projects visible to reporters'
+      end
+
+      context 'with packages_projects_within_namespace disabled' do
+        before do
+          stub_feature_flags(packages_projects_within_namespace: false)
+        end
+
+        it_behaves_like 'returns projects visible to reporters'
+
+        context 'when within_public_package_registry set to true' do
+          let(:within_public_package_registry) { true }
+
+          it_behaves_like 'returns projects visible to reporters'
+        end
       end
     end
   end

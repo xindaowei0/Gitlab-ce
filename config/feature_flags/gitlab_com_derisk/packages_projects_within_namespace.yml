@@ -1,0 +1,9 @@
+---
+name: packages_projects_within_namespace
+feature_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/505645
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/175358
+rollout_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/508854
+milestone: '17.7'
+group: group::package registry
+type: gitlab_com_derisk
+default_enabled: false

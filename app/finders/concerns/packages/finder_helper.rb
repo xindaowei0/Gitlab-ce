@@ -63,14 +63,24 @@ module Packages
     def projects_visible_to_reporters(user, within_group:, within_public_package_registry: false)
       return user.accessible_projects if user.is_a?(DeployToken)
 
-      unless within_public_package_registry
-        return within_group.all_projects.public_or_visible_to_user(user, ::Gitlab::Access::REPORTER)
-      end
+      if Feature.enabled?(:packages_projects_within_namespace, Namespace.actor_from_id(within_group))
+        projects = ::Project
+          .public_or_visible_to_user(user, Gitlab::Access::REPORTER)
+          .by_any_overlap_with_traversal_ids(within_group.id)
 
-      ::Project
-        .public_or_visible_to_user(user, Gitlab::Access::REPORTER)
-        .or(::Project.with_public_package_registry)
-        .in_namespace(within_group.self_and_descendants)
+        projects = projects.or(::Project.with_public_package_registry) if within_public_package_registry
+
+        projects
+      else
+        unless within_public_package_registry
+          return within_group.all_projects.public_or_visible_to_user(user, ::Gitlab::Access::REPORTER)
+        end
+
+        ::Project
+          .public_or_visible_to_user(user, Gitlab::Access::REPORTER)
+          .or(::Project.with_public_package_registry)
+          .in_namespace(within_group.self_and_descendants)
+      end
     end
 
     def package_type
