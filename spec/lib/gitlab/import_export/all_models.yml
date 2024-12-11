@@ -905,6 +905,7 @@ project:
 - security_exclusions
 - security_statistics
 - vulnerability_management_policies
+- approval_policies
 award_emoji:
 - awardable
 - user
