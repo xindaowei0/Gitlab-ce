@@ -25,6 +25,10 @@ module Types
           null: true,
           description: 'Direction of access. Defaults to INBOUND.'
 
+        field :default_permissions,
+          GraphQL::Types::Boolean,
+          description: 'Whether default permissions is enabled (true) or fine-grained permissions is enabled (false).'
+
         field :job_token_policies,
           [Types::Ci::JobTokenScope::PoliciesEnum],
           null: true,
