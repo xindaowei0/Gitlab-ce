@@ -14,13 +14,13 @@ module Atlassian
         "gitlab-jira-connect-#{gitlab_host}"[..63]
       end
 
-      private
-
       def gitlab_host
         return host_from_settings if Gitlab::CurrentSettings.jira_connect_proxy_url?
 
         Gitlab.config.gitlab.host
       end
+
+      private
 
       def host_from_settings
         uri = URI(Gitlab::CurrentSettings.jira_connect_proxy_url)
