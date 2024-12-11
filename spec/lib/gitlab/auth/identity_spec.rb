@@ -84,6 +84,52 @@ RSpec.describe Gitlab::Auth::Identity, :request_store, feature_category: :system
     end
   end
 
+  describe '.with_composite_identity' do
+    let_it_be(:nested_primary_user) { create(:user) }
+    let_it_be(:nested_scoped_user) { create(:user) }
+
+    before do
+      allow(primary_user).to receive(:has_composite_identity?).and_return(true)
+      allow(nested_primary_user).to receive(:has_composite_identity?).and_return(true)
+    end
+
+    def expect_identity(primary_user, scoped_user)
+      identity = described_class.currently_linked
+
+      expect(identity).to be_linked
+      expect(identity.primary_user).to eq(primary_user)
+      expect(identity.scoped_user).to eq(scoped_user)
+    end
+
+    context 'when linked identity exists before the block' do
+      before do
+        described_class.new(primary_user).link!(scoped_user)
+      end
+
+      it 'temporarily changes the scope of the composite identity' do
+        expect_identity(primary_user, scoped_user)
+
+        described_class.with_composite_identity(primary_user: nested_primary_user, scoped_user: nested_scoped_user) do
+          expect_identity(nested_primary_user, nested_scoped_user)
+        end
+
+        expect_identity(primary_user, scoped_user)
+      end
+    end
+
+    context 'when no linked identity exist before the block' do
+      it 'sets a new temporary scope of the composite identity' do
+        expect(described_class.currently_linked).to be_nil
+
+        described_class.with_composite_identity(primary_user: nested_primary_user, scoped_user: nested_scoped_user) do
+          expect_identity(nested_primary_user, nested_scoped_user)
+        end
+
+        expect(described_class.currently_linked).to be_nil
+      end
+    end
+  end
+
   describe '.fabricate' do
     subject(:identity) { described_class.fabricate(primary_user) }
 

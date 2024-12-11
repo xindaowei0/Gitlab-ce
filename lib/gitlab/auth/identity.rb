@@ -49,7 +49,31 @@ module Gitlab
           .store[COMPOSITE_IDENTITY_USERS_KEY]
           .to_a.first
 
-        yield new(user) if user.present?
+        identity = fabricate(user)
+
+        # TODO: maybe remove the block if unnecessary
+        if block_given? && identity.present?
+          yield(identity)
+        else
+          identity
+        end
+      end
+
+      def self.with_composite_identity(primary_user:, scoped_user:)
+        previous_identity = currently_linked
+        result = nil
+
+        fabricate(primary_user).tap do |identity|
+          identity.link!(scoped_user, override: true) if identity&.composite?
+
+          result = yield
+
+          identity.unlink! if identity&.composite?
+        end
+
+        result
+      ensure
+        previous_identity.link!(previous_identity.scoped_user, override: true) if previous_identity&.composite?
       end
 
       def self.fabricate(user)
@@ -71,12 +95,21 @@ module Gitlab
         job[COMPOSITE_IDENTITY_SIDEKIQ_ARG] = [primary_user_id, scoped_user_id]
       end
 
-      def link!(scope_user)
+      def link!(scope_user, override: false)
         return self unless composite_identity_enabled?
         return self unless scope_user
 
-        validate_link!(scope_user)
-        store_identity_link!(scope_user)
+        validate_link!(scope_user) unless override
+        store_identity_link!(scope_user, override: override)
+
+        self
+      end
+
+      def unlink!
+        return self unless composite_identity_enabled?
+
+        @request_store.delete(store_key)
+        composite_identities.clear
 
         self
       end
@@ -125,9 +158,11 @@ module Gitlab
         scoped_user_id != scope_user.id
       end
 
-      def store_identity_link!(scope_user)
+      def store_identity_link!(scope_user, override: false)
         @request_store.store[store_key] = scope_user
 
+        # TODO: this feels hard to reason about
+        composite_identities.clear if override
         composite_identities.add(@user)
 
         raise TooManyIdentitiesLinkedError if composite_identities.size > 1
