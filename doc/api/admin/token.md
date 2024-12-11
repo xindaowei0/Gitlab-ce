@@ -30,9 +30,11 @@ Prerequisites:
 
 - You must have administrator access to the instance.
 
-## Get information on a token
+## Identify Token
 
-Gets information for a given token. This endpoint supports the following tokens:
+Returns information about a token.
+
+Supported tokens:
 
 - [Personal access tokens](../../user/profile/personal_access_tokens.md)
 - [Impersonation tokens](../../api/rest/authentication.md#impersonation-tokens)
@@ -49,9 +51,9 @@ POST /api/v4/admin/token
 
 Supported attributes:
 
-| Attribute    | Type    | Required | Description                 |
-|--------------|---------|----------|-----------------------------|
-| `token`      | string  | Yes      | Existing token to identify. |
+| Attribute    | Type    | Required | Description                      |
+|--------------|---------|----------|----------------------------------|
+| `token`      | string  | Yes      | Token that should be identified. |
 
 If successful, returns [`200`](../rest/troubleshooting.md#status-codes) and information about the token.
 
