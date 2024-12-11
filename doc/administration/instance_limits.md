@@ -644,7 +644,7 @@ setting is used:
 | `ci_max_artifact_size_license_management`   | 0             |
 | `ci_max_artifact_size_license_scanning`     | 0             |
 | `ci_max_artifact_size_load_performance`     | 0             |
-| `ci_max_artifact_size_lsif`                 | 100 MB        |
+| `ci_max_artifact_size_lsif`                 | 200 MB        |
 | `ci_max_artifact_size_metadata`             | 0             |
 | `ci_max_artifact_size_metrics_referee`      | 0             |
 | `ci_max_artifact_size_metrics`              | 0             |
@@ -1193,7 +1193,7 @@ ci_pipeline_schedules: 10,
 offset_pagination_limit: 50000,
 ci_instance_level_variables: "[FILTERED]",
 storage_size_limit: 0,
-ci_max_artifact_size_lsif: 100,
+ci_max_artifact_size_lsif: 200,
 ci_max_artifact_size_archive: 0,
 ci_max_artifact_size_metadata: 0,
 ci_max_artifact_size_trace: "[FILTERED]",
