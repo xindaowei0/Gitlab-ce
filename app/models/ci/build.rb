@@ -177,6 +177,7 @@ module Ci
           { pipeline: [:project, :user] },
           :job_artifacts_archive,
           :metadata,
+          :trigger,
           :trigger_request,
           :project,
           :user,
@@ -263,7 +264,7 @@ module Ci
 
       def clone_accessors
         %i[pipeline project ref tag options name
-          allow_failure stage stage_idx trigger_request
+          allow_failure stage stage_idx trigger trigger_request
           yaml_variables when environment coverage_regex
           description tag_list protected needs_attributes
           job_variables_attributes resource_group scheduling_type

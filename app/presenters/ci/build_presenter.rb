@@ -13,15 +13,21 @@ module Ci
     end
 
     def trigger_variables
-      return [] unless trigger_request
+      if ::Feature.enabled(:ci_read_trigger_from_ci_pipeline, project)
+        return [] unless trigger_request
 
-      @trigger_variables ||=
         if pipeline.variables.any?
           pipeline.variables.map(&:to_hash_variable)
         else
           trigger_request.user_variables
         end
+      else
+        return [] unless trigger
+
+        pipeline.variables.map(&:to_hash_variable)
+      end
     end
+    strong_memoize_attr :trigger_variables
 
     def execute_in
       scheduled? && scheduled_at && [0, scheduled_at - Time.now].max

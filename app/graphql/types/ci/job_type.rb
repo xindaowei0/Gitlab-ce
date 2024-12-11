@@ -268,7 +268,11 @@ module Types
       end
 
       def triggered
-        object.try(:trigger_request)
+        if Feature.enabled?(:ci_read_trigger_from_ci_pipeline, project)
+          object.try(:trigger).present?
+        else
+          object.try(:trigger_request)
+        end
       end
 
       def manual_variables

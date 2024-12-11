@@ -910,8 +910,13 @@ module Ci
     end
 
     def legacy_trigger
-      strong_memoize(:legacy_trigger) { trigger_requests.first }
+      if Feature.enabled?(:ci_read_trigger_from_ci_pipeline, project)
+        trigger
+      else
+        trigger_requests.first
+      end
     end
+    strong_memoize_attr :legacy_trigger
 
     def variables_builder
       @variables_builder ||= ::Gitlab::Ci::Variables::Builder.new(self)
