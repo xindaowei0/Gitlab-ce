@@ -36,6 +36,11 @@ Also, you can sort them by [**Label priority**](project/labels.md#set-label-prio
 
 ## Actions that create to-do items
 
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/28355) in GitLab 13.8: Multiple to-do items [with a flag](../administration/feature_flags.md) named `multiple_todos`. Disabled by default.
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/82470) in GitLab 14.9: only mentions create multiple to-do items.
+> - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/28355) in GitLab 16.2: Multiple to-do items.
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/28355) in GitLab 17.8: Multiple to-do items enabled per default.
+
 Many to-do items are created automatically.
 Some of the actions that add a to-do item to your To-Do List:
 
@@ -54,38 +59,16 @@ Some of the actions that add a to-do item to your To-Do List:
 - [In GitLab 15.8](https://gitlab.com/gitlab-org/gitlab/-/issues/374725) and later,
   a member access request is raised for a group or project you're an owner of.
 
-When several actions occur for the same user on the same object,
-GitLab displays the first action as a single to-do item.
-To change this behavior, enable
-[multiple to-do items per object](#multiple-to-do-items-per-object).
+[Starting with GitLab 17.8](https://gitlab.com/gitlab-org/gitlab/-/issues/28355)
+multiple to-dos can be created for the same user on the same object:
+
+- Every time you're mentioned, GitLab creates a new to-do item for you.
+- Other actions that create to-do items listed above
+  create one to-do item per action type on the issue, MR, and so on.
 
 To-do items aren't affected by [GitLab notification email settings](profile/notifications.md).
 The only exception: If your notification setting is set to **Custom** and **Added as approver** is
 selected, you get a to-do item when you are eligible to approve a merge request.
-
-### Multiple to-do items per object
-
-DETAILS:
-**Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed
-
-<!-- When the feature flag is removed, integrate this topic into the one above. -->
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/28355) in GitLab 13.8 [with a flag](../administration/feature_flags.md) named `multiple_todos`. Disabled by default.
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/82470) in GitLab 14.9: only mentions create multiple to-do items.
-> - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/28355) in GitLab 16.2.
-
-FLAG:
-On self-managed GitLab, by default this feature is not available. To make it available per user,
-an administrator can [enable the feature flag](../administration/feature_flags.md) named `multiple_todos`.
-On GitLab.com, this feature is available. On GitLab Dedicated, this feature is not available.
-This feature is not ready for production use.
-
-When you enable this feature:
-
-- Every time you're mentioned, GitLab creates a new to-do item for you.
-- Other [actions that create to-do items](#actions-that-create-to-do-items)
-  create one to-do item per action type on the issue, MR, and so on.
 
 ## Create a to-do item
 
