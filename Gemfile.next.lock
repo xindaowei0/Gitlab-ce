@@ -2310,7 +2310,7 @@ DEPENDENCIES
   sd_notify (~> 0.1.0)
   seed-fu (~> 2.3.7)
   selenium-webdriver (~> 4.21, >= 4.21.1)
-  semver_dialects (~> 3.0)
+  semver_dialects (= 3.4.4)
   sentry-rails (~> 5.21.0)
   sentry-ruby (~> 5.21.0)
   sentry-sidekiq (~> 5.21.0)
