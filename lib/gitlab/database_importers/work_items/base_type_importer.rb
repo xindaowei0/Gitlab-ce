@@ -62,14 +62,21 @@ module Gitlab
             :crm_contacts,
             :current_user_todos,
             :description,
+            :designs,
             :development,
             :email_participants,
+            :health_status,
             :hierarchy,
+            :iteration,
+            :labels,
             :linked_items,
+            :milestone,
             :notes,
             :notifications,
             :participants,
-            :time_tracking
+            :start_and_due_date,
+            :time_tracking,
+            [:weight, { editable: true, rollup: false }]
           ],
           test_case: [
             :award_emoji,

@@ -46,7 +46,7 @@ RSpec.describe Gitlab::Database::MigrationHelpers::WorkItems::Widgets, feature_c
   describe '#add_widget_definitions' do
     shared_examples 'properly executed up migration' do
       it 'upserts widget definitions' do
-        expected_widgets = widgets.map { |w| w.merge(work_item_type_id: work_item_type.id) }
+        expected_widgets = widgets.map { |w| { work_item_type_id: work_item_type.id, widget_options: nil }.merge(w) }
 
         expect(widget_definition_migration_model).to receive(:upsert_all)
           .with(expected_widgets, on_duplicate: :skip)
