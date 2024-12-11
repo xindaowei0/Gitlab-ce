@@ -16,7 +16,7 @@ module AutocompleteSources
     def set_expires_in
       case action_name.to_sym
       when :members
-        expires_in AUTOCOMPLETE_EXPIRES_IN if Feature.enabled?(:cache_autocomplete_sources_members, current_user)
+        expires_in AUTOCOMPLETE_EXPIRES_IN
       when :commands
         expires_in AUTOCOMPLETE_EXPIRES_IN if Feature.enabled?(:cache_autocomplete_sources_commands, current_user)
       when :labels
