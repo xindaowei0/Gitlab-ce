@@ -9,7 +9,6 @@
 | **acme_account_safety_buffer** | **Integer** | Safety buffer after creation after which accounts lacking orders are revoked | [optional] |
 | **acme_orders_deleted_count** | **Integer** | The number of expired, unused acme orders removed | [optional] |
 | **cert_store_deleted_count** | **Integer** | The number of certificate storage entries deleted | [optional] |
-| **cross_revoked_cert_deleted_count** | **Integer** |  | [optional] |
 | **current_cert_store_count** | **Integer** | The number of revoked certificate entries deleted | [optional] |
 | **current_revoked_cert_count** | **Integer** | The number of revoked certificate entries deleted | [optional] |
 | **error** | **String** | The error message | [optional] |
@@ -19,17 +18,15 @@
 | **message** | **String** | Message of the operation | [optional] |
 | **missing_issuer_cert_count** | **Integer** |  | [optional] |
 | **pause_duration** | **String** | Duration to pause between tidying certificates | [optional] |
-| **revocation_queue_deleted_count** | **Integer** |  | [optional] |
-| **revocation_queue_safety_buffer** | **Integer** | Revocation queue safety buffer | [optional] |
 | **revoked_cert_deleted_count** | **Integer** | The number of revoked certificate entries deleted | [optional] |
+| **revoked_safety_buffer** | **Integer** | Revoked safety buffer time duration | [optional] |
 | **safety_buffer** | **Integer** | Safety buffer time duration | [optional] |
 | **state** | **String** | One of Inactive, Running, Finished, or Error | [optional] |
 | **tidy_acme** | **Boolean** | Tidy Unused Acme Accounts, and Orders | [optional] |
 | **tidy_cert_store** | **Boolean** | Tidy certificate store | [optional] |
-| **tidy_cross_cluster_revoked_certs** | **Boolean** | Tidy the cross-cluster revoked certificate store | [optional] |
 | **tidy_expired_issuers** | **Boolean** | Tidy expired issuers | [optional] |
+| **tidy_invalid_certs** | **Boolean** | Tidy invalid certificates | [optional] |
 | **tidy_move_legacy_ca_bundle** | **Boolean** |  | [optional] |
-| **tidy_revocation_queue** | **Boolean** |  | [optional] |
 | **tidy_revoked_cert_issuer_associations** | **Boolean** | Tidy revoked certificate issuer associations | [optional] |
 | **tidy_revoked_certs** | **Boolean** | Tidy revoked certificates | [optional] |
 | **time_finished** | **String** | Time the operation finished | [optional] |
@@ -47,7 +44,6 @@ instance = OpenbaoClient::PkiTidyStatusResponse.new(
   acme_account_safety_buffer: null,
   acme_orders_deleted_count: null,
   cert_store_deleted_count: null,
-  cross_revoked_cert_deleted_count: null,
   current_cert_store_count: null,
   current_revoked_cert_count: null,
   error: null,
@@ -57,17 +53,15 @@ instance = OpenbaoClient::PkiTidyStatusResponse.new(
   message: null,
   missing_issuer_cert_count: null,
   pause_duration: null,
-  revocation_queue_deleted_count: null,
-  revocation_queue_safety_buffer: null,
   revoked_cert_deleted_count: null,
+  revoked_safety_buffer: null,
   safety_buffer: null,
   state: null,
   tidy_acme: null,
   tidy_cert_store: null,
-  tidy_cross_cluster_revoked_certs: null,
   tidy_expired_issuers: null,
+  tidy_invalid_certs: null,
   tidy_move_legacy_ca_bundle: null,
-  tidy_revocation_queue: null,
   tidy_revoked_cert_issuer_associations: null,
   tidy_revoked_certs: null,
   time_finished: null,

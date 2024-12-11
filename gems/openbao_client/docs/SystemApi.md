@@ -35,12 +35,13 @@ All URIs are relative to *http://localhost*
 | [**generate_random_with_source**](SystemApi.md#generate_random_with_source) | **POST** /sys/tools/random/{source} |  |
 | [**generate_random_with_source_and_bytes**](SystemApi.md#generate_random_with_source_and_bytes) | **POST** /sys/tools/random/{source}/{urlbytes} |  |
 | [**ha_status**](SystemApi.md#ha_status) | **GET** /sys/ha-status | Check the HA status of an OpenBao cluster |
-| [**initialize**](SystemApi.md#initialize) | **POST** /sys/init | Initialize a new OpenBao instance. |
+| [**initialize_system**](SystemApi.md#initialize_system) | **POST** /sys/init | Initialize a new OpenBao instance. |
 | [**internal_count_entities**](SystemApi.md#internal_count_entities) | **GET** /sys/internal/counters/entities | Backwards compatibility is not guaranteed for this API |
 | [**internal_count_requests**](SystemApi.md#internal_count_requests) | **GET** /sys/internal/counters/requests | Backwards compatibility is not guaranteed for this API |
 | [**internal_count_tokens**](SystemApi.md#internal_count_tokens) | **GET** /sys/internal/counters/tokens | Backwards compatibility is not guaranteed for this API |
 | [**internal_generate_open_api_document**](SystemApi.md#internal_generate_open_api_document) | **GET** /sys/internal/specs/openapi |  |
 | [**internal_generate_open_api_document_with_parameters**](SystemApi.md#internal_generate_open_api_document_with_parameters) | **POST** /sys/internal/specs/openapi |  |
+| [**internal_inspect_request**](SystemApi.md#internal_inspect_request) | **GET** /sys/internal/inspect/request | Expose all request information to the caller |
 | [**internal_inspect_router**](SystemApi.md#internal_inspect_router) | **GET** /sys/internal/inspect/router/{tag} | Expose the route entry and mount entry tables present in the router |
 | [**internal_ui_list_enabled_feature_flags**](SystemApi.md#internal_ui_list_enabled_feature_flags) | **GET** /sys/internal/ui/feature-flags | Lists enabled feature flags. |
 | [**internal_ui_list_enabled_visible_mounts**](SystemApi.md#internal_ui_list_enabled_visible_mounts) | **GET** /sys/internal/ui/mounts | Lists all enabled and visible auth and secrets mounts. |
@@ -2073,9 +2074,9 @@ No authorization required
 - **Accept**: application/json
 
 
-## initialize
+## initialize_system
 
-> initialize(initialize_request)
+> initialize_system(initialize_system_request)
 
 Initialize a new OpenBao instance.
 
@@ -2088,31 +2089,31 @@ require 'time'
 require 'openbao_client'
 
 api_instance = OpenbaoClient::SystemApi.new
-initialize_request = OpenbaoClient::InitializeRequest.new # InitializeRequest | 
+initialize_system_request = OpenbaoClient::InitializeSystemRequest.new # InitializeSystemRequest | 
 
 begin
   # Initialize a new OpenBao instance.
-  api_instance.initialize(initialize_request)
+  api_instance.initialize_system(initialize_system_request)
 rescue OpenbaoClient::ApiError => e
-  puts "Error when calling SystemApi->initialize: #{e}"
+  puts "Error when calling SystemApi->initialize_system: #{e}"
 end
 ```
 
-#### Using the initialize_with_http_info variant
+#### Using the initialize_system_with_http_info variant
 
 This returns an Array which contains the response data (`nil` in this case), status code and headers.
 
-> <Array(nil, Integer, Hash)> initialize_with_http_info(initialize_request)
+> <Array(nil, Integer, Hash)> initialize_system_with_http_info(initialize_system_request)
 
 ```ruby
 begin
   # Initialize a new OpenBao instance.
-  data, status_code, headers = api_instance.initialize_with_http_info(initialize_request)
+  data, status_code, headers = api_instance.initialize_system_with_http_info(initialize_system_request)
   p status_code # => 2xx
   p headers # => { ... }
   p data # => nil
 rescue OpenbaoClient::ApiError => e
-  puts "Error when calling SystemApi->initialize_with_http_info: #{e}"
+  puts "Error when calling SystemApi->initialize_system_with_http_info: #{e}"
 end
 ```
 
@@ -2120,7 +2121,7 @@ end
 
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
-| **initialize_request** | [**InitializeRequest**](InitializeRequest.md) |  |  |
+| **initialize_system_request** | [**InitializeSystemRequest**](InitializeSystemRequest.md) |  |  |
 
 ### Return type
 
@@ -2437,6 +2438,64 @@ No authorization required
 ### HTTP request headers
 
 - **Content-Type**: application/json
+- **Accept**: Not defined
+
+
+## internal_inspect_request
+
+> internal_inspect_request
+
+Expose all request information to the caller
+
+### Examples
+
+```ruby
+require 'time'
+require 'openbao_client'
+
+api_instance = OpenbaoClient::SystemApi.new
+
+begin
+  # Expose all request information to the caller
+  api_instance.internal_inspect_request
+rescue OpenbaoClient::ApiError => e
+  puts "Error when calling SystemApi->internal_inspect_request: #{e}"
+end
+```
+
+#### Using the internal_inspect_request_with_http_info variant
+
+This returns an Array which contains the response data (`nil` in this case), status code and headers.
+
+> <Array(nil, Integer, Hash)> internal_inspect_request_with_http_info
+
+```ruby
+begin
+  # Expose all request information to the caller
+  data, status_code, headers = api_instance.internal_inspect_request_with_http_info
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => nil
+rescue OpenbaoClient::ApiError => e
+  puts "Error when calling SystemApi->internal_inspect_request_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+This endpoint does not need any parameter.
+
+### Return type
+
+nil (empty response body)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
 - **Accept**: Not defined
 
 

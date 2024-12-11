@@ -21,6 +21,7 @@
 | **locality** | **Array&lt;String&gt;** | If set, Locality will be set to this value. | [optional] |
 | **max_path_length** | **Integer** | The maximum allowable path length | [optional][default to -1] |
 | **not_after** | **String** | Set the not after field of the certificate with specified date value. The value format should be given in UTC format YYYY-MM-ddTHH:MM:SSZ | [optional] |
+| **not_before** | **String** | Set the not before field of the certificate with specified date value. The value format should be given in UTC format YYYY-MM-ddTHH:MM:SSZ | [optional] |
 | **not_before_duration** | **Integer** | The duration before now which the certificate needs to be backdated by. | [optional][default to 30] |
 | **organization** | **Array&lt;String&gt;** | If set, O (Organization) will be set to this value. | [optional] |
 | **other_sans** | **Array&lt;String&gt;** | Requested other SANs, in an array with the format &lt;oid&gt;;UTF8:&lt;utf8 string value&gt; for each entry. | [optional] |
@@ -59,6 +60,7 @@ instance = OpenbaoClient::PkiGenerateRootRequest.new(
   locality: null,
   max_path_length: null,
   not_after: null,
+  not_before: null,
   not_before_duration: null,
   organization: null,
   other_sans: null,

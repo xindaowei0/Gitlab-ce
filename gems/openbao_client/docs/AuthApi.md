@@ -75,6 +75,7 @@ All URIs are relative to *http://localhost*
 | [**jwt_oidc_request_authorization_url**](AuthApi.md#jwt_oidc_request_authorization_url) | **POST** /auth/{jwt_mount_path}/oidc/auth_url | Request an authorization URL to start an OIDC login flow. |
 | [**jwt_read_configuration**](AuthApi.md#jwt_read_configuration) | **GET** /auth/{jwt_mount_path}/config | Read the current JWT authentication backend configuration. |
 | [**jwt_read_role**](AuthApi.md#jwt_read_role) | **GET** /auth/{jwt_mount_path}/role/{name} | Read an existing role. |
+| [**jwt_write_oidc_poll**](AuthApi.md#jwt_write_oidc_poll) | **POST** /auth/{jwt_mount_path}/oidc/poll | Poll endpoint to complete an OIDC login. |
 | [**jwt_write_role**](AuthApi.md#jwt_write_role) | **POST** /auth/{jwt_mount_path}/role/{name} | Register an role with the backend. |
 | [**kerberos_configure**](AuthApi.md#kerberos_configure) | **POST** /auth/{kerberos_mount_path}/config |  |
 | [**kerberos_configure_ldap**](AuthApi.md#kerberos_configure_ldap) | **POST** /auth/{kerberos_mount_path}/config/ldap |  |
@@ -4688,6 +4689,69 @@ No authorization required
 ### HTTP request headers
 
 - **Content-Type**: Not defined
+- **Accept**: Not defined
+
+
+## jwt_write_oidc_poll
+
+> jwt_write_oidc_poll(jwt_mount_path, jwt_write_oidc_poll_request)
+
+Poll endpoint to complete an OIDC login.
+
+### Examples
+
+```ruby
+require 'time'
+require 'openbao_client'
+
+api_instance = OpenbaoClient::AuthApi.new
+jwt_mount_path = 'jwt_mount_path_example' # String | Path that the backend was mounted at
+jwt_write_oidc_poll_request = OpenbaoClient::JwtWriteOidcPollRequest.new # JwtWriteOidcPollRequest | 
+
+begin
+  # Poll endpoint to complete an OIDC login.
+  api_instance.jwt_write_oidc_poll(jwt_mount_path, jwt_write_oidc_poll_request)
+rescue OpenbaoClient::ApiError => e
+  puts "Error when calling AuthApi->jwt_write_oidc_poll: #{e}"
+end
+```
+
+#### Using the jwt_write_oidc_poll_with_http_info variant
+
+This returns an Array which contains the response data (`nil` in this case), status code and headers.
+
+> <Array(nil, Integer, Hash)> jwt_write_oidc_poll_with_http_info(jwt_mount_path, jwt_write_oidc_poll_request)
+
+```ruby
+begin
+  # Poll endpoint to complete an OIDC login.
+  data, status_code, headers = api_instance.jwt_write_oidc_poll_with_http_info(jwt_mount_path, jwt_write_oidc_poll_request)
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => nil
+rescue OpenbaoClient::ApiError => e
+  puts "Error when calling AuthApi->jwt_write_oidc_poll_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **jwt_mount_path** | **String** | Path that the backend was mounted at | [default to &#39;jwt&#39;] |
+| **jwt_write_oidc_poll_request** | [**JwtWriteOidcPollRequest**](JwtWriteOidcPollRequest.md) |  |  |
+
+### Return type
+
+nil (empty response body)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: application/json
 - **Accept**: Not defined
 
 
