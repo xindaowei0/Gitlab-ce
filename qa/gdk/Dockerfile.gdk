@@ -1,8 +1,8 @@
-ARG GDK_SHA=4d74dc68619bb2f81fb22216fa9ca5d3b15b67bc
+ARG GDK_SHA=f61f7d020c8cddf029592db7010269dc641535ce
 # Use tag prefix when running on 'stable' branch to make sure 'protected' image is used which is not deleted by registry cleanup
 ARG GDK_BASE_TAG_PREFIX
 
-FROM registry.gitlab.com/gitlab-org/gitlab-development-kit/asdf-bootstrapped-verify/main:${GDK_BASE_TAG_PREFIX}${GDK_SHA} AS base
+FROM registry.gitlab.com/gitlab-org/gitlab-development-kit/asdf-bootstrapped-verify/test-downgraded-wrangler:${GDK_BASE_TAG_PREFIX}${GDK_SHA} AS base
 
 ENV GITLAB_LICENSE_MODE=test \
     GDK_KILL_CONFIRM=true
