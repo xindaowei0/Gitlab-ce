@@ -6223,12 +6223,6 @@ RSpec.describe User, feature_category: :user_profile do
     end
   end
 
-  describe '#allow_password_authentication?' do
-    subject(:allow_password_authentication?) { user.allow_password_authentication? }
-
-    it_behaves_like 'OmniAuth user password authentication'
-  end
-
   describe '#allow_password_authentication_for_web?' do
     subject(:allow_password_authentication_for_web?) { user.allow_password_authentication_for_web? }
 
@@ -7547,10 +7541,10 @@ RSpec.describe User, feature_category: :user_profile do
 
         it { is_expected.to eq(true) }
 
-        context 'when password authentication is disabled' do
+        context 'when password authentication for web is disabled' do
           before do
             stub_application_setting(password_authentication_enabled_for_web: false)
-            stub_application_setting(password_authentication_enabled_for_git: false)
+            stub_application_setting(password_authentication_enabled_for_git: true)
           end
 
           it { is_expected.to eq(false) }
@@ -8863,18 +8857,6 @@ RSpec.describe User, feature_category: :user_profile do
     end
   end
 
-  describe '#composite_identity_enforced' do
-    it 'is false' do
-      expect(build(:user).composite_identity_enforced).to be false
-    end
-  end
-
-  describe '#composite_identity_enforced=' do
-    it 'is no-op' do
-      expect(build(:user).composite_identity_enforced).to be false
-    end
-  end
-
   describe 'color_mode_id' do
     context 'when theme_id is 11' do
       let(:user) { build(:user, theme_id: 11) }
@@ -9127,14 +9109,6 @@ RSpec.describe User, feature_category: :user_profile do
 
         it_behaves_like 'checking normalized email reuse limit'
       end
-    end
-  end
-
-  describe '#uploads_sharding_key' do
-    it 'returns empty hash' do
-      user = build_stubbed(:user)
-
-      expect(user.uploads_sharding_key).to eq({})
     end
   end
 end

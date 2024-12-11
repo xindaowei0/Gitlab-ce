@@ -755,10 +755,6 @@ class Namespace < ApplicationRecord
     !!deleted_at
   end
 
-  def uploads_sharding_key
-    { organization_id: organization_id }
-  end
-
   private
 
   def require_organization?
@@ -832,18 +828,22 @@ class Namespace < ApplicationRecord
   end
 
   def refresh_access_of_projects_invited_groups
-    Project
-      .where(namespace_id: id)
-      .joins(:project_group_links)
-      .distinct
-      .find_each do |project|
-      AuthorizedProjectUpdate::ProjectRecalculateWorker.perform_async(project.id)
-    end
+    if Feature.enabled?(:specialized_worker_for_group_lock_update_auth_recalculation, self)
+      Project
+        .where(namespace_id: id)
+        .joins(:project_group_links)
+        .distinct
+        .find_each do |project|
+        AuthorizedProjectUpdate::ProjectRecalculateWorker.perform_async(project.id)
+      end
 
-    # Until we compare the inconsistency rates of the new specialized worker and
-    # the old approach, we still run AuthorizedProjectsWorker
-    # but with some delay and lower urgency as a safety net.
-    enqueue_jobs_for_groups_requiring_authorizations_refresh(priority: UserProjectAccessChangedService::LOW_PRIORITY)
+      # Until we compare the inconsistency rates of the new specialized worker and
+      # the old approach, we still run AuthorizedProjectsWorker
+      # but with some delay and lower urgency as a safety net.
+      enqueue_jobs_for_groups_requiring_authorizations_refresh(priority: UserProjectAccessChangedService::LOW_PRIORITY)
+    else
+      enqueue_jobs_for_groups_requiring_authorizations_refresh(priority: UserProjectAccessChangedService::HIGH_PRIORITY)
+    end
   end
 
   def enqueue_jobs_for_groups_requiring_authorizations_refresh(priority:)

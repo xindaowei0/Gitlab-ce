@@ -26,30 +26,34 @@ using the GitLab Advanced SAST predefined ruleset.
 The Semgrep analyzer will not scan these files.
 
 All vulnerabilities identified by the GitLab Advanced SAST analyzer will be reported,
-including vulnerabilities previously reported by the Semgrep-based analyzer.
-An automated transition automatically de-duplicates findings
-when Advanced SAST locates the same type of vulnerability in the same location as the Semgrep-based analyzer.
+including vulnerabilities previously reported by the Semgrep analyzer.
+An automated transition process is proposed for the future,
+in which the Vulnerability Management system will automatically de-duplicate findings
+that were identified by both the GitLab Advanced SAST analyzer and the Semgrep analyzer.
+It's proposed that the capability will be based on the advanced tracking algorithm
+and will keep the original record of the vulnerability
+(if it was first identified by Semgrep, then the Semgrep finding).
 
-<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
-For an overview of GitLab Advanced SAST and how it works, see [GitLab Advanced SAST: Accelerating Vulnerability Resolution](https://youtu.be/xDa1MHOcyn8).
+NOTE:
+In case a duplicated vulnerability was already introduced (in the interim time until the deduplication is available),the deduplication capability will not deduplicate it. The capability will be relevant only for validating new vulnerabilities that are not already duplicated.
 
-For a product tour, see the [GitLab Advanced SAST product tour](https://gitlab.navattic.com/advanced-sast).
-
-## When vulnerabilities are reported
-
-GitLab Advanced SAST uses cross-file, cross-function scanning with taint analysis to trace the flow of user input into the program.
 By following the paths user inputs take, the analyzer identifies potential points
 where untrusted data can influence the execution of your application in unsafe ways,
 ensuring that injection vulnerabilities, such as SQL injection and cross-site scripting (XSS),
 are detected even when they span multiple functions and files.
 
-To minimize noise, Advanced SAST only reports taint-based vulnerabilities when there is a verifiable flow that brings untrusted user input source to a sensitive sink.
-Other products may report vulnerabilities with less validation.
+GitLab Advanced SAST includes the following features:
 
-Advanced SAST is tuned to emphasize input that crosses trust boundaries, like values that are sourced from HTTP requests.
-The set of untrusted input sources does not include command-line arguments, environment variables, or other inputs that are typically provided by the user operating the program.
+- Source detection: Usually user input that can be tweaked by a malicious entity.
+- Sink detection: Sensitive function calls, whose arguments should not be controlled by the user.
+- Cross-function analysis: Tracks data flow through different functions to detect vulnerabilities that span multiple functions.
+- Cross-file analysis: Tracks data flow across different files, discovering vulnerabilities at a deeper level.
+- Sanitizer detection: Avoid false positive results in case the user input is properly sanitized.
 
-For details of which types of vulnerabilities Advanced SAST detects, see [Advanced SAST CWE coverage](advanced_sast_coverage.md).
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
+For an overview of GitLab Advanced SAST and how it works, see [GitLab Advanced SAST: Accelerating Vulnerability Resolution](https://youtu.be/xDa1MHOcyn8).
+
+For a product tour, see the [GitLab Advanced SAST product tour](https://gitlab.navattic.com/advanced-sast).
 
 ## Supported languages
 
@@ -156,7 +160,7 @@ The code flow information is shown the **Code flow** tab and includes:
 - The steps from source to sink.
 - The relevant files, including code snippets.
 
-![A code flow of a Python application across two files](../vulnerabilities/img/code_flow_view_v17_7.png)
+![A code flow of a Python application across two files](../vulnerabilities/img/example_code_flow_of_python_applications_v17_3.png)
 
 ### Code flow feature availability
 
@@ -172,11 +176,6 @@ On GitLab self-managed, you can activate the view by [enabling the required feat
 ## Troubleshooting
 
 If you encounter issues while using GitLab Advanced SAST, refer to the [troubleshooting guide](troubleshooting.md).
-
-## Customize Advanced SAST
-
-You can disable Advanced SAST rules or edit their metadata, just as you can other analyzers.
-For details, see [Customize rulesets](customize_rulesets.md#disable-predefined-advanced-sast-rules).
 
 ## Feedback
 

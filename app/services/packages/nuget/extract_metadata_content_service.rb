@@ -21,28 +21,30 @@ module Packages
       XPATH_PACKAGE_TYPES = "#{ROOT_XPATH}:packageTypes/xmlns:packageType".freeze
 
       def initialize(nuspec_file_content)
-        @doc = Nokogiri::XML(nuspec_file_content)
+        @nuspec_file_content = nuspec_file_content
       end
 
       def execute
-        ServiceResponse.success(payload: extract_metadata)
+        ServiceResponse.success(payload: extract_metadata(nuspec_file_content))
       end
 
       private
 
-      attr_reader :doc
+      attr_reader :nuspec_file_content
 
-      def extract_metadata
+      def extract_metadata(file)
+        doc = Nokogiri::XML(file)
+
         XPATHS.transform_values { |query| doc.xpath(query).text.presence }
               .compact
               .tap do |metadata|
-                metadata[:package_dependencies] = extract_dependencies
-                metadata[:package_tags] = extract_tags
-                metadata[:package_types] = extract_package_types
+                metadata[:package_dependencies] = extract_dependencies(doc)
+                metadata[:package_tags] = extract_tags(doc)
+                metadata[:package_types] = extract_package_types(doc)
               end
       end
 
-      def extract_dependencies
+      def extract_dependencies(doc)
         dependencies = []
 
         doc.xpath(XPATH_DEPENDENCIES).each do |node|
@@ -67,7 +69,7 @@ module Packages
         }.compact
       end
 
-      def extract_tags
+      def extract_tags(doc)
         tags = doc.xpath(XPATH_TAGS).text
 
         return [] if tags.blank?
@@ -75,7 +77,7 @@ module Packages
         tags.split(::Packages::Tag::NUGET_TAGS_SEPARATOR)
       end
 
-      def extract_package_types
+      def extract_package_types(doc)
         doc.xpath(XPATH_PACKAGE_TYPES).map { |node| node.attr('name') }.uniq
       end
     end

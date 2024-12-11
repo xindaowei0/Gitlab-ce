@@ -192,7 +192,7 @@ export const containerProtectionRuleQueryPayload = ({
   data: {
     project: {
       id: '1',
-      containerProtectionRepositoryRules: {
+      containerRegistryProtectionRules: {
         nodes,
         pageInfo: { __typename: 'PageInfo', ...pageInfo },
       },
@@ -203,8 +203,8 @@ export const containerProtectionRuleQueryPayload = ({
 
 export const createContainerProtectionRuleMutationPayload = ({ override, errors = [] } = {}) => ({
   data: {
-    createContainerProtectionRepositoryRule: {
-      containerProtectionRepositoryRule: {
+    createContainerRegistryProtectionRule: {
+      containerRegistryProtectionRule: {
         ...containerProtectionRulesData[0],
         ...override,
       },
@@ -224,27 +224,27 @@ export const createContainerProtectionRuleMutationPayloadErrors = [
 ];
 
 export const deleteContainerProtectionRuleMutationPayload = ({
-  containerProtectionRepositoryRule = { ...containerProtectionRulesData[0] },
+  containerRegistryProtectionRule = { ...containerProtectionRulesData[0] },
   errors = [],
 } = {}) => ({
   data: {
-    deleteContainerProtectionRepositoryRule: {
-      containerProtectionRepositoryRule,
+    deleteContainerRegistryProtectionRule: {
+      containerRegistryProtectionRule,
       errors,
     },
   },
 });
 
 export const updateContainerProtectionRuleMutationPayload = ({
-  containerProtectionRepositoryRule = {
+  containerRegistryProtectionRule = {
     ...containerProtectionRulesData[0],
     minimumAccessLevelForPush: 'OWNER',
   },
   errors = [],
 } = {}) => ({
   data: {
-    updateContainerProtectionRepositoryRule: {
-      containerProtectionRepositoryRule,
+    updateContainerRegistryProtectionRule: {
+      containerRegistryProtectionRule,
       errors,
     },
   },

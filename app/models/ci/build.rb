@@ -486,12 +486,7 @@ module Ci
     end
 
     # Overriden on EE
-    # rubocop:disable Gitlab/NoCodeCoverageComment -- Fully tested in EE and tested in Foss through feature specs in spec/models/ci/build_spec.rb
-    # :nocov:
-    def pages
-      {}
-    end
-    # rubocop:enable Gitlab/NoCodeCoverageComment
+    def pages; end
 
     def runnable?
       true
@@ -578,7 +573,6 @@ module Ci
           .concat(dependency_proxy_variables)
           .concat(job_jwt_variables)
           .concat(scoped_variables)
-          .concat(pages_variables)
           .concat(job_variables)
           .concat(persisted_environment_variables)
       end
@@ -658,18 +652,6 @@ module Ci
       return [] unless diffblue_cover_integration.try(:activated?)
 
       Gitlab::Ci::Variables::Collection.new(diffblue_cover_integration.ci_variables)
-    end
-
-    def pages_variables
-      ::Gitlab::Ci::Variables::Collection.new.tap do |variables|
-        next variables unless pages_generator? && Feature.enabled?(:fix_pages_ci_variables, project)
-
-        pages_url_builder = ::Gitlab::Pages::UrlBuilder.new(project, pages)
-
-        variables
-          .append(key: 'CI_PAGES_HOSTNAME', value: pages_url_builder.hostname)
-          .append(key: 'CI_PAGES_URL', value: pages_url_builder.pages_url)
-      end
     end
 
     def features
@@ -777,7 +759,7 @@ module Ci
     def valid_token?(token)
       jwt = ::Ci::JobToken::Jwt.decode(token)
       if jwt
-        jwt.job == self
+        jwt.subject == self
       else
         self.token && token.present? && ActiveSupport::SecurityUtils.secure_compare(token, self.token)
       end
@@ -1219,9 +1201,9 @@ module Ci
     end
 
     def token
-      return encoded_jwt if user&.has_composite_identity? || Feature.enabled?(:ci_job_token_jwt, user)
+      return super unless Feature.enabled?(:ci_job_token_jwt, user)
 
-      super
+      encoded_jwt
     end
 
     protected
