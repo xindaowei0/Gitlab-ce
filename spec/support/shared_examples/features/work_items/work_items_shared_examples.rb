@@ -398,6 +398,15 @@ RSpec.shared_examples 'work items confidentiality' do
   end
 end
 
+RSpec.shared_examples 'work items change type' do
+  it 'open change type modal', :aggregate_failures do
+    click_button _('More actions'), match: :first
+    click_button 'Change type'
+
+    expect(find('#work-item-change-type')).to have_content('Change type')
+  end
+end
+
 RSpec.shared_examples 'work items todos' do
   it 'adds item to to-do list', :aggregate_failures do
     expect(page).to have_button s_('WorkItem|Add a to-do item')

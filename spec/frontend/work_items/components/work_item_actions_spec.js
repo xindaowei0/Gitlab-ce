@@ -25,6 +25,7 @@ import {
   TEST_ID_LOCK_ACTION,
   TEST_ID_NOTIFICATIONS_TOGGLE_FORM,
   TEST_ID_PROMOTE_ACTION,
+  TEST_ID_CHANGE_TYPE_ACTION,
   TEST_ID_TOGGLE_ACTION,
   TEST_ID_REPORT_ABUSE,
   TEST_ID_NEW_RELATED_WORK_ITEM,
@@ -205,6 +206,10 @@ describe('WorkItemActions component', () => {
       {
         testId: TEST_ID_NEW_RELATED_WORK_ITEM,
         text: 'New related task',
+      },
+      {
+        testId: TEST_ID_CHANGE_TYPE_ACTION,
+        text: 'Change type',
       },
       {
         testId: TEST_ID_LOCK_ACTION,

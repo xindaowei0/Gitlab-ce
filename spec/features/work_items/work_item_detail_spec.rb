@@ -59,6 +59,7 @@ RSpec.describe 'Work item detail', :js, feature_category: :team_planning do
     it_behaves_like 'work items milestone'
     it_behaves_like 'work items time tracking'
     it_behaves_like 'work items crm contacts'
+    it_behaves_like 'work items change type'
   end
 
   context 'when item is a task' do
