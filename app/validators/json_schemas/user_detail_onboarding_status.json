@@ -20,6 +20,10 @@
       "description": "Current type of registration for an onboarding user",
       "type": "string"
     },
+    "registration_objective": {
+      "description": "Primary goal of registration collected for an onboarding user",
+      "type": "string"
+    },
     "glm_content": {
       "description": "GitLab link management value for content on the link the user clicks to start onboarding",
       "type": "string"
