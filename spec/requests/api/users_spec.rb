@@ -1560,34 +1560,6 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
       end
     end
 
-    context 'with existing pages unique domain' do
-      let_it_be(:project) { create(:project) }
-
-      before do
-        stub_pages_setting(enabled: true)
-
-        create(
-          :project_setting,
-          project: project,
-          pages_unique_domain_enabled: true,
-          pages_unique_domain: 'unique-domain')
-      end
-
-      it 'returns 400 bad request error if same username is already used by pages unique domain' do
-        expect do
-          post api(path, admin, admin_mode: true),
-            params: {
-              name: 'foo',
-              email: 'foo@example.com',
-              password: User.random_password,
-              username: 'unique-domain'
-            }
-        end.to change { User.count }.by(0)
-        expect(response).to have_gitlab_http_status(:bad_request)
-        expect(json_response['message']).to eq({ "username" => ["has already been taken"] })
-      end
-    end
-
     context 'when user with a primary email exists' do
       context 'when the primary email is confirmed' do
         let!(:confirmed_user) { create(:user, email: 'foo@example.com') }
@@ -1874,26 +1846,6 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
       expect(response).to have_gitlab_http_status(:ok)
       expect(json_response['username']).to eq(user.username)
       expect(user.reload.username).to eq(user.username)
-    end
-
-    context 'with existing pages unique domain' do
-      let_it_be(:project) { create(:project) }
-
-      before do
-        stub_pages_setting(enabled: true)
-
-        create(
-          :project_setting,
-          project: project,
-          pages_unique_domain_enabled: true,
-          pages_unique_domain: 'unique-domain')
-      end
-
-      it 'returns 400 bad request error if same username is already used by pages unique domain' do
-        put api(path, admin, admin_mode: true), params: { username: 'unique-domain' }
-        expect(response).to have_gitlab_http_status(:bad_request)
-        expect(json_response['message']).to eq({ "username" => ["has already been taken"] })
-      end
     end
 
     it "updates user's existing identity" do
@@ -4901,11 +4853,10 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
 
   describe 'POST /users/:user_id/personal_access_tokens', :with_current_organization do
     let(:name) { 'new pat' }
-    let(:description) { 'new pat description' }
     let(:expires_at) { 3.days.from_now.to_date.to_s }
     let(:scopes) { %w[api read_user] }
     let(:path) { "/users/#{user.id}/personal_access_tokens" }
-    let(:params) { { name: name, scopes: scopes, expires_at: expires_at, description: description } }
+    let(:params) { { name: name, scopes: scopes, expires_at: expires_at } }
 
     it_behaves_like 'POST request permissions for admin mode'
 
@@ -4942,7 +4893,6 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
 
       expect(response).to have_gitlab_http_status(:created)
       expect(json_response['name']).to eq(name)
-      expect(json_response['description']).to eq(description)
       expect(json_response['scopes']).to eq(scopes)
       expect(json_response['expires_at']).to eq(expires_at)
       expect(json_response['id']).to be_present
@@ -4978,10 +4928,9 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
     using RSpec::Parameterized::TableSyntax
 
     let(:name) { 'new pat' }
-    let(:description) { 'new pat description' }
     let(:scopes) { %w[k8s_proxy] }
     let(:path) { "/user/personal_access_tokens" }
-    let(:params) { { name: name, scopes: scopes, description: description } }
+    let(:params) { { name: name, scopes: scopes } }
 
     let(:all_scopes) do
       ::Gitlab::Auth::API_SCOPES + ::Gitlab::Auth::AI_FEATURES_SCOPES + ::Gitlab::Auth::OPENID_SCOPES +
@@ -5048,7 +4997,6 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
 
       expect(response).to have_gitlab_http_status(:created)
       expect(json_response['name']).to eq(name)
-      expect(json_response['description']).to eq(description)
       expect(json_response['scopes']).to eq(scopes)
       expect(json_response['expires_at']).to eq(1.day.from_now.to_date.to_s)
       expect(json_response['id']).to be_present
@@ -5059,7 +5007,7 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
     end
 
     context 'when expires_at at is given' do
-      let(:params) { { name: name, scopes: scopes, expires_at: expires_at, description: description } }
+      let(:params) { { name: name, scopes: scopes, expires_at: expires_at } }
 
       context 'when expires_at is in the past' do
         let(:expires_at) { 1.day.ago }
@@ -5080,7 +5028,6 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
 
           expect(response).to have_gitlab_http_status(:created)
           expect(json_response['name']).to eq(name)
-          expect(json_response['description']).to eq(description)
           expect(json_response['scopes']).to eq(scopes)
           expect(json_response['expires_at']).to eq(1.month.from_now.to_date.to_s)
           expect(json_response['id']).to be_present
@@ -5169,12 +5116,11 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
 
   describe 'POST /users/:user_id/impersonation_tokens', :with_current_organization do
     let(:name) { 'my new pat' }
-    let(:description) { 'my new pat description' }
     let(:expires_at) { '2016-12-28' }
     let(:scopes) { %w[api read_user] }
     let(:impersonation) { true }
     let(:path) { "/users/#{user.id}/impersonation_tokens" }
-    let(:params) { { name: name, expires_at: expires_at, scopes: scopes, impersonation: impersonation, description: description } }
+    let(:params) { { name: name, expires_at: expires_at, scopes: scopes, impersonation: impersonation } }
 
     it_behaves_like 'POST request permissions for admin mode'
 
@@ -5212,7 +5158,6 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
 
       expect(response).to have_gitlab_http_status(:created)
       expect(json_response['name']).to eq(name)
-      expect(json_response['description']).to eq(description)
       expect(json_response['scopes']).to eq(scopes)
       expect(json_response['expires_at']).to eq(expires_at)
       expect(json_response['id']).to be_present

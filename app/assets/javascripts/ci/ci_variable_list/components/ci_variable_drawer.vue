@@ -10,6 +10,7 @@ import {
   GlFormInput,
   GlCollapsibleListbox,
   GlFormTextarea,
+  GlIcon,
   GlLink,
   GlModal,
   GlModalDirective,
@@ -23,7 +24,6 @@ import { getContentWrapperHeight } from '~/lib/utils/dom_utils';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import Tracking from '~/tracking';
 import CiEnvironmentsDropdown from '~/ci/common/private/ci_environments_dropdown';
-import HelpIcon from '~/vue_shared/components/help_icon/help_icon.vue';
 import {
   defaultVariableState,
   ADD_VARIABLE_ACTION,
@@ -122,12 +122,12 @@ export default {
     GlFormInput,
     GlCollapsibleListbox,
     GlFormTextarea,
+    GlIcon,
     GlLink,
     GlModal,
     GlSprintf,
     GlFormRadio,
     GlFormRadioGroup,
-    HelpIcon,
   },
   directives: {
     GlModalDirective,
@@ -494,7 +494,7 @@ export default {
               target="_blank"
               data-testid="environment-scope-link"
             >
-              <help-icon />
+              <gl-icon name="question-o" :size="14" />
             </gl-link>
           </div>
         </template>
@@ -562,7 +562,7 @@ export default {
               data-testid="ci-variable-flags-docs-link"
               target="_blank"
             >
-              <help-icon />
+              <gl-icon name="question-o" :size="14" />
             </gl-link>
           </div>
         </template>
@@ -649,7 +649,7 @@ export default {
         />
         <p
           v-if="variable.raw"
-          class="gl-mb-0 gl-mt-2 gl-text-subtle"
+          class="text-secondary gl-mb-0 gl-mt-2"
           data-testid="raw-variable-tip"
         >
           {{ $options.i18n.valueFeedback.rawHelpText }}

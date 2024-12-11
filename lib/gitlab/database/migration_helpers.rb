@@ -36,13 +36,8 @@ module Gitlab
 
       DEFAULT_TIMESTAMP_COLUMNS = %i[created_at updated_at].freeze
 
-      def define_batchable_model(
-        table_name,
-        connection: self.connection,
-        primary_key: nil,
-        base_class: ActiveRecord::Base
-      )
-        super
+      def define_batchable_model(table_name, connection: self.connection, primary_key: nil)
+        super(table_name, connection: connection, primary_key: primary_key)
       end
 
       def each_batch(table_name, connection: self.connection, **kwargs)
@@ -307,15 +302,8 @@ module Gitlab
         # Note this is a no-op in case the constraint is VALID already
 
         if options[:validate]
-          begin
-            disable_statement_timeout do
-              execute("ALTER TABLE #{source} VALIDATE CONSTRAINT #{options[:name]};")
-            end
-          rescue PG::ForeignKeyViolation => e
-            with_lock_retries do
-              execute("ALTER TABLE #{source} DROP CONSTRAINT #{options[:name]};")
-            end
-            raise "Migration failed intentionally due to ForeignKeyViolation: #{e.message}"
+          disable_statement_timeout do
+            execute("ALTER TABLE #{source} VALIDATE CONSTRAINT #{options[:name]};")
           end
         end
       end

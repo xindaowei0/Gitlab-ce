@@ -5,7 +5,6 @@ import TodoItemTitle from './todo_item_title.vue';
 import TodoItemBody from './todo_item_body.vue';
 import TodoItemTimestamp from './todo_item_timestamp.vue';
 import TodoItemActions from './todo_item_actions.vue';
-import TodoItemTitleHiddenBySaml from './todo_item_title_hidden_by_saml.vue';
 
 export default {
   TRACK_ACTION: INSTRUMENT_TODO_ITEM_FOLLOW,
@@ -15,7 +14,6 @@ export default {
     TodoItemBody,
     TodoItemTimestamp,
     TodoItemActions,
-    TodoItemTitleHiddenBySaml,
   },
   inject: ['currentTab'],
   props: {
@@ -29,12 +27,6 @@ export default {
     },
   },
   computed: {
-    isHiddenBySaml() {
-      return !this.todo.targetEntity;
-    },
-    titleComponent() {
-      return this.isHiddenBySaml ? TodoItemTitleHiddenBySaml : TodoItemTitle;
-    },
     isDone() {
       return this.todo.state === TODO_STATE_DONE;
     },
@@ -58,28 +50,19 @@ export default {
       :href="targetUrl"
       :data-track-label="trackingLabel"
       :data-track-action="$options.TRACK_ACTION"
-      class="gl-flex gl-flex-wrap gl-justify-end gl-gap-x-2 !gl-text-default !gl-no-underline !gl-outline-none sm:gl-flex-nowrap sm:gl-items-center"
+      class="gl-flex gl-flex-wrap gl-gap-x-2 !gl-text-default !gl-no-underline !gl-outline-none sm:gl-flex-nowrap sm:gl-items-center"
     >
       <div
         class="gl-w-64 gl-flex-grow-2 gl-self-center gl-overflow-hidden gl-overflow-x-auto sm:gl-w-auto"
       >
-        <component
-          :is="titleComponent"
-          :todo="todo"
-          class="gl-flex gl-items-center gl-gap-2 gl-overflow-hidden gl-whitespace-nowrap gl-px-2 gl-pb-3 gl-pt-2 gl-text-sm gl-text-subtle sm:gl-mr-0 sm:gl-pr-4 md:gl-mb-1"
-        />
-        <todo-item-body
-          :todo="todo"
-          :current-user-id="currentUserId"
-          :is-hidden-by-saml="isHiddenBySaml"
-        />
+        <todo-item-title :todo="todo" />
+        <todo-item-body :todo="todo" :current-user-id="currentUserId" />
       </div>
-      <div class="sm:gl-order-3">
-        <todo-item-actions
-          :todo="todo"
-          @change="(id, markedAsDone) => $emit('change', id, markedAsDone)"
-        />
-      </div>
+      <todo-item-actions
+        :todo="todo"
+        class="sm:gl-order-3"
+        @change="(id, markedAsDone) => $emit('change', id, markedAsDone)"
+      />
       <todo-item-timestamp
         :todo="todo"
         class="gl-w-full gl-whitespace-nowrap gl-px-2 sm:gl-w-auto"

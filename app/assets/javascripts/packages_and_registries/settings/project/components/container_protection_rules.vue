@@ -43,14 +43,14 @@ export default {
   },
   inject: ['projectPath'],
   i18n: {
-    settingBlockTitle: s__('ContainerRegistry|Protected container repositories'),
+    settingBlockTitle: s__('ContainerRegistry|Protected containers'),
     settingBlockDescription: s__(
-      'ContainerRegistry|When a container repository is protected, only certain user roles can push the protected container image, which helps to avoid tampering with the container image.',
+      'ContainerRegistry|When a container is protected, only certain user roles can push the protected container image, which helps to avoid tampering with the container image.',
     ),
     protectionRuleDeletionConfirmModal: {
-      title: s__('ContainerRegistry|Delete container repository protection rule?'),
+      title: s__('ContainerRegistry|Delete container protection rule?'),
       descriptionWarning: s__(
-        'ContainerRegistry|You are about to delete the container repository protection rule for %{repositoryPathPattern}.',
+        'ContainerRegistry|You are about to delete the container protection rule for %{repositoryPathPattern}.',
       ),
       descriptionConsequence: s__(
         'ContainerRegistry|Users with at least the Developer role for this project will be able to push and delete container images to this repository path.',
@@ -71,7 +71,7 @@ export default {
         };
       },
       update(data) {
-        return data.project?.containerProtectionRepositoryRules ?? this.protectionRulesQueryPayload;
+        return data.project?.containerRegistryProtectionRules ?? this.protectionRulesQueryPayload;
       },
       error(e) {
         this.alertErrorMessage = e.message;
@@ -128,6 +128,7 @@ export default {
     },
     minimumAccessLevelOptions() {
       return [
+        { value: undefined, text: __('Developer (default)') },
         { value: 'MAINTAINER', text: __('Maintainer') },
         { value: 'OWNER', text: __('Owner') },
         { value: 'ADMIN', text: __('Admin') },
@@ -187,7 +188,7 @@ export default {
           variables: { input: { id: protectionRule.id } },
         })
         .then(({ data }) => {
-          const [errorMessage] = data?.deleteContainerProtectionRepositoryRule?.errors ?? [];
+          const [errorMessage] = data?.deleteContainerRegistryProtectionRule?.errors ?? [];
           if (errorMessage) {
             this.alertErrorMessage = errorMessage;
             return;
@@ -224,7 +225,7 @@ export default {
           },
         })
         .then(({ data }) => {
-          const [errorMessage] = data?.updateContainerProtectionRepositoryRule?.errors ?? [];
+          const [errorMessage] = data?.updateContainerRegistryProtectionRule?.errors ?? [];
           if (errorMessage) {
             this.alertErrorMessage = errorMessage;
             return;
@@ -266,7 +267,6 @@ export default {
   <settings-section
     :heading="$options.i18n.settingBlockTitle"
     :description="$options.i18n.settingBlockDescription"
-    data-testid="project-container-repository-protection-rules-settings"
   >
     <template #default>
       <crud-component

@@ -63,7 +63,7 @@ $crud-header-min-height: px-to-rem(49px);
     }
 
     tr th, tr td {
-      @apply gl-border-section;
+      border-color: var(--gl-border-color-section);
     }
   }
 

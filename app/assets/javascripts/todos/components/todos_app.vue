@@ -246,9 +246,7 @@ export default {
 
 <template>
   <div>
-    <div
-      class="gl-flex gl-flex-wrap-reverse gl-justify-between gl-border-b-1 gl-border-default gl-border-b-solid"
-    >
+    <div class="gl-flex gl-justify-between gl-border-b-1 gl-border-default gl-border-b-solid">
       <gl-tabs
         :value="currentTab"
         content-class="gl-p-0"
@@ -275,9 +273,9 @@ export default {
         </gl-tab>
       </gl-tabs>
 
-      <div class="gl-my-3 gl-mr-5 gl-flex gl-flex-grow gl-items-center gl-justify-end gl-gap-3">
+      <div class="gl-my-3 gl-mr-5 gl-flex gl-items-center gl-justify-end gl-gap-3">
         <todos-mark-all-done-button
-          v-show="showMarkAllAsDone"
+          v-if="showMarkAllAsDone"
           :filters="queryFilterValues"
           @change="updateAllQueries"
         />
@@ -323,7 +321,7 @@ export default {
         <todos-pagination v-if="!showEmptyState" v-bind="pageInfo" @cursor-changed="updateCursor" />
 
         <div class="gl-mt-5 gl-text-center">
-          <gl-link href="https://gitlab.com/gitlab-org/gitlab/-/issues/506387" target="_blank">{{
+          <gl-link href="https://gitlab.com/gitlab-org/gitlab/-/issues/498315" target="_blank">{{
             s__('Todos|Leave feedback')
           }}</gl-link>
         </div>
