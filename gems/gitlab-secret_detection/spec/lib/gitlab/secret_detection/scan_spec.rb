@@ -26,7 +26,9 @@ RSpec.describe Gitlab::SecretDetection::Scan, feature_category: :secret_detectio
         },
         {
           "id" => "gitlab_pipeline_trigger_token",
-          "description" => "GitLab Pipeline Trigger Token",
+          "title" => "GitLab Pipeline Trigger Token Title"
+          "description" => "GitLab Pipeline Trigger Token Description",
+          "remediation" => "GitLab Pipeline Trigger Token Remediation",
           "regex" => "\bglptt-[0-9a-zA-Z_-]{40}\b",
           "tags" => ["gitlab"],
           "keywords" => ["glptt"]
@@ -134,7 +136,7 @@ RSpec.describe Gitlab::SecretDetection::Scan, feature_category: :secret_detectio
               Gitlab::SecretDetection::Status::FOUND,
               3,
               ruleset['rules'][1]['id'],
-              ruleset['rules'][1]['description']
+              ruleset['rules'][1]['title']
             ),
             Gitlab::SecretDetection::Finding.new(
               payloads[3][:id],
