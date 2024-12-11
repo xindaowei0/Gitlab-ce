@@ -163,7 +163,7 @@ export default {
       :tippy-options="$options.tippyOptions"
     >
       <gl-button-group class="gl-flex gl-items-center">
-        <span class="gl-whitespace-nowrap gl-px-3 gl-py-2 gl-text-subtle">
+        <span class="gl-whitespace-nowrap gl-px-3 gl-py-2 gl-text-secondary">
           {{ __('Display as:') }}
         </span>
         <gl-collapsible-listbox

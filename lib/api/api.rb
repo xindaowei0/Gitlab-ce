@@ -356,9 +356,7 @@ module API
         mount ::API::Users
         mount ::API::UserCounts
         mount ::API::UserRunners
-        mount ::API::VirtualRegistries::Packages::Maven::Registries
-        mount ::API::VirtualRegistries::Packages::Maven::Upstreams
-        mount ::API::VirtualRegistries::Packages::Maven::Endpoints
+        mount ::API::VirtualRegistries::Packages::Maven
         mount ::API::WebCommits
         mount ::API::Wikis
 
