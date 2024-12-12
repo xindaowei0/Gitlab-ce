@@ -328,7 +328,6 @@ class User < ApplicationRecord
     presence: true,
     exclusion: { in: Gitlab::PathRegex::TOP_LEVEL_ROUTES, message: N_('%{value} is a reserved name') }
   validates :username, uniqueness: true, unless: :namespace
-  validate :username_not_assigned_to_pages_unique_domain, if: :username_changed?
   validates :name, presence: true, length: { maximum: 255 }
   validates :first_name, length: { maximum: 127 }
   validates :last_name, length: { maximum: 127 }
@@ -446,7 +445,6 @@ class User < ApplicationRecord
     :dpop_enabled, :dpop_enabled=,
     :use_work_items_view, :use_work_items_view=,
     :text_editor, :text_editor=,
-    :default_text_editor_enabled, :default_text_editor_enabled=,
     to: :user_preference
 
   delegate :path, to: :namespace, allow_nil: true, prefix: true
@@ -1146,7 +1144,7 @@ class User < ApplicationRecord
   def valid_password?(password)
     return false unless password_allowed?(password)
     return false if password_automatically_set?
-    return false unless allow_password_authentication?
+    return false unless allow_password_authentication_for_web?
 
     super
   end
@@ -2544,17 +2542,8 @@ class User < ApplicationRecord
     true
   end
 
-  # Deprecated method. We are currently transitioning to the use of composite_identity_enforced attribute
   def has_composite_identity?
     false
-  end
-
-  def composite_identity_enforced
-    false
-  end
-
-  def composite_identity_enforced=(value)
-    # no-op
   end
 
   def uploads_sharding_key
@@ -2884,13 +2873,6 @@ class User < ApplicationRecord
 
   # method overridden in EE
   def audit_unlock_access(author: self); end
-
-  def username_not_assigned_to_pages_unique_domain
-    if ProjectSetting.unique_domain_exists?(username)
-      # We cannot disclose the Pages unique domain, hence returning generic error message
-      errors.add(:username, _('has already been taken'))
-    end
-  end
 end
 
 User.prepend_mod_with('User')

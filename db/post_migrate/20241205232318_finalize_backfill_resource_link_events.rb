@@ -8,8 +8,13 @@ class FinalizeBackfillResourceLinkEvents < Gitlab::Database::Migration[2.2]
   restrict_gitlab_migration gitlab_schema: :gitlab_main
 
   def up
-    # no-op
-    # See details: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/174621#note_2250503192
+    ensure_batched_background_migration_is_finished(
+      job_class_name: 'BackfillResourceLinkEvents',
+      table_name: :resource_link_events,
+      column_name: :id,
+      job_arguments: [:namespace_id, :issues, :namespace_id, :issue_id],
+      finalize: true
+    )
   end
 
   def down; end
