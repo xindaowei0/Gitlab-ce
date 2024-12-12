@@ -104,6 +104,9 @@ export default {
     willAutoCloseByMergeRequest() {
       return this.workItemDevelopment?.willAutoCloseByMergeRequest;
     },
+    relatedMergeRequests() {
+      return this.workItemDevelopment?.relatedMergeRequests?.nodes || [];
+    },
     linkedMergeRequests() {
       return this.workItemDevelopment?.closingMergeRequests?.nodes || [];
     },
@@ -119,6 +122,7 @@ export default {
     isRelatedDevelopmentListEmpty() {
       return (
         !this.error &&
+        this.relatedMergeRequests.length === 0 &&
         this.linkedMergeRequests.length === 0 &&
         this.featureFlags.length === 0 &&
         this.relatedBranches.length === 0

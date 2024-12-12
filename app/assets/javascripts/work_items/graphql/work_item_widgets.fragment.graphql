@@ -96,6 +96,44 @@ fragment WorkItemWidgets on WorkItemWidget {
   ... on WorkItemWidgetDevelopment {
     type
     willAutoCloseByMergeRequest
+    relatedMergeRequests {
+      nodes {
+        id
+        iid
+        title
+        webUrl
+        state
+        sourceBranch
+        reference
+        headPipeline {
+          detailedStatus {
+            id
+            icon
+            text
+            detailsPath
+          }
+        }
+        milestone {
+          ...MilestoneFragment
+        }
+        project {
+          id
+          name
+          namespace {
+            path
+          }
+        }
+        assignees {
+          nodes {
+            webUrl
+            id
+            name
+            webPath
+            avatarUrl
+          }
+        }
+      }
+    }
     relatedBranches {
       nodes {
         name
@@ -106,8 +144,8 @@ fragment WorkItemWidgets on WorkItemWidget {
       nodes {
         fromMrDescription
         mergeRequest {
-          iid
           id
+          iid
           title
           webUrl
           state
