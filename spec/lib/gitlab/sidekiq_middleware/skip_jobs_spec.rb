@@ -12,6 +12,8 @@ RSpec.describe Gitlab::SidekiqMiddleware::SkipJobs, feature_category: :scalabili
         'TestWorker'
       end
       include ApplicationWorker
+
+      feature_category :scalability
     end
   end
 
@@ -60,7 +62,8 @@ RSpec.describe Gitlab::SidekiqMiddleware::SkipJobs, feature_category: :scalabili
         end
 
         it 'increments counter' do
-          expect(metric).to receive(:increment).with({ worker: "TestWorker", action: "dropped" })
+          expect(metric).to receive(:increment).with({ worker: "TestWorker", action: "dropped",
+                                                       feature_category: "scalability" })
 
           subject.call(TestWorker.new, job, queue) { nil }
         end
@@ -91,7 +94,8 @@ RSpec.describe Gitlab::SidekiqMiddleware::SkipJobs, feature_category: :scalabili
         end
 
         it 'increments counter' do
-          expect(metric).to receive(:increment).with({ worker: "TestWorker", action: "deferred" })
+          expect(metric).to receive(:increment).with({ worker: "TestWorker", action: "deferred",
+                                                       feature_category: "scalability" })
 
           subject.call(TestWorker.new, job, queue) { nil }
         end
