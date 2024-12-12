@@ -11,6 +11,7 @@ import {
 } from '@gitlab/ui';
 // eslint-disable-next-line no-restricted-imports
 import { mapState, mapGetters, mapActions } from 'vuex';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { __ } from '~/locale';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import ImportTargetDropdown from '../../components/import_target_dropdown.vue';
@@ -34,6 +35,7 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
+  mixins: [glFeatureFlagsMixin()],
   inject: {
     userNamespace: {
       default: null,
@@ -69,7 +71,15 @@ export default {
       return this.repo.importedProject?.fullPath.replace(/^\//, '');
     },
 
+    isUserContributionMappingEnabled() {
+      return this.glFeatures.importerUserMapping;
+    },
+
     showMembershipsWarning() {
+      if (this.isUserContributionMappingEnabled) {
+        return false;
+      }
+
       const userNamespaceSelected = this.importTarget.targetNamespace === this.userNamespace;
       return this.isImportNotStarted && userNamespaceSelected;
     },

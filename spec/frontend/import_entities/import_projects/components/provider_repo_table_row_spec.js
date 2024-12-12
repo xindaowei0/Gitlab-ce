@@ -107,6 +107,8 @@ describe('ProviderRepoTableRow', () => {
       it('shows memberships warning', () => {
         expect(findMembershipsWarning().isVisible()).toBe(true);
       });
+
+      // TODO add condition when new UCM is disabled
     });
 
     describe('when group namespace is selected as import target', () => {

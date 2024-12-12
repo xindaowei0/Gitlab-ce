@@ -19,6 +19,10 @@ class Import::GithubController < Import::BaseController
   rescue_from Octokit::Forbidden, with: :provider_forbidden
   rescue_from Gitlab::GithubImport::RateLimitError, with: :rate_limit_threshold_exceeded
 
+  before_action only: [:index, :status] do
+    push_frontend_feature_flag(:importer_user_mapping, current_user)
+  end
+
   delegate :client, to: :client_proxy, private: true
 
   PAGE_LENGTH = 25
