@@ -758,30 +758,36 @@ RSpec.shared_examples 'handling get metadata requests for packages in multiple p
     project.update!(visibility: 'private')
 
     group.add_guest(user)
-    project.add_reporter(user)
-    project2.add_reporter(user)
   end
 
-  it 'includes all matching package versions in the response' do
-    subject
-
-    expect(json_response['versions'].keys).to match_array([package.version, package2.version])
-  end
-
-  context 'with the feature flag disabled' do
-    before do
-      stub_feature_flags(npm_allow_packages_in_multiple_projects: false)
+  context 'when user has access to both projects' do
+    before_all do
+      project.add_reporter(user)
+      project2.add_reporter(user)
     end
 
-    it 'returns matching package versions from only one project' do
+    it 'includes all matching package versions in the response' do
       subject
 
-      expect(json_response['versions'].keys).to match_array([package2.version])
+      expect(json_response['versions'].keys).to match_array([package.version, package2.version])
+    end
+
+    context 'with the feature flag disabled' do
+      before do
+        stub_feature_flags(npm_allow_packages_in_multiple_projects: false)
+      end
+
+      it 'returns matching package versions from only one project' do
+        subject
+
+        expect(json_response['versions'].keys).to match_array([package2.version])
+      end
     end
   end
 
   context 'with limited access to the project with the last package version' do
     before_all do
+      project.add_reporter(user)
       project2.add_guest(user)
     end
 
@@ -793,8 +799,9 @@ RSpec.shared_examples 'handling get metadata requests for packages in multiple p
   end
 
   context 'with limited access to the project with the first package version' do
-    before do
+    before_all do
       project.add_guest(user)
+      project2.add_reporter(user)
     end
 
     it 'includes matching package versions from authorized projects in the response' do
