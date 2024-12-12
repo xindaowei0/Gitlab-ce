@@ -4,7 +4,7 @@ module QA
   module Page
     module Search
       class Results < QA::Page::Base
-        view 'app/views/search/results/_blob_data.html.haml' do
+        view 'ee/app/views/search/results/_blob_data.html.haml' do
           element 'result-item-content'
           element 'file-title-content'
           element 'file-text-content'
