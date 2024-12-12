@@ -78,50 +78,20 @@
   }
 }
 
-@mixin gl-dropdown-toggle-button {
-  color: var(--gl-button-default-primary-foreground-color-default);
-  background-color: var(--gl-button-default-primary-background-color-default);
-  border: 1px solid var(--gl-button-default-primary-border-color-default);
-  transition: color $gl-transition-duration-medium $gl-easing-out-cubic,
-    background-color $gl-transition-duration-medium $gl-easing-out-cubic,
-    border-color $gl-transition-duration-medium $gl-easing-out-cubic,
-    box-shadow $gl-transition-duration-medium $gl-easing-out-cubic;
-
-  &:hover {
-    color: var(--gl-button-default-primary-foreground-color-hover);
-    background-color: var(--gl-button-default-primary-background-color-hover);
-    border-color: var(--gl-button-default-primary-border-color-hover);
-  }
-
-  &:focus {
-    color: var(--gl-button-default-primary-foreground-color-focus);
-    background-color: var(--gl-button-default-primary-background-color-focus);
-    border-color: var(--gl-button-default-primary-border-color-focus);
-  }
-
-  &:active,
-  &.active {
-    color: var(--gl-button-default-primary-foreground-color-active);
-    background-color: var(--gl-button-default-primary-background-color-active);
-    border-color: var(--gl-button-default-primary-border-color-active);
-
-    &:focus {
-      @apply gl-focus;
-    }
-  }
-}
-
 .dropdown-toggle,
 .dropdown-menu-toggle,
 .confidential-merge-request-fork-group .dropdown-toggle {
-  @apply gl-rounded-base;
   padding: 6px 8px 6px 10px;
+  background-color: $white;
+  color: $gl-text-color;
+  font-size: 14px;
   text-align: left;
+  border: 1px solid $gray-200;
+  border-radius: $border-radius-base;
   white-space: nowrap;
-  @include gl-dropdown-toggle-button;
 
   &:disabled.read-only {
-    @apply gl-text-default #{!important};
+    color: $gl-text-color !important;
   }
 
   &.large {
@@ -144,6 +114,15 @@
     max-width: 100%;
     padding-right: 25px;
   }
+
+  &:hover {
+    border-color: $gray-200;
+  }
+
+  &:focus:active {
+    border-color: $dropdown-toggle-active-border-color;
+    outline: 0;
+  }
 }
 
 // This is double classed to solve a specificity issue with the gitlab ui buttons
@@ -157,7 +136,16 @@
   text-overflow: ellipsis;
   line-height: $gl-line-height;
   width: 160px;
-  @include gl-dropdown-toggle-button;
+
+  &:hover {
+    @apply gl-shadow-inner-1-gray-400;
+  }
+
+  &:hover,
+  &:focus {
+    background-color: $gray-50;
+    border-color: $gray-400;
+  }
 
   .gl-spinner {
     position: absolute;
@@ -168,7 +156,7 @@
   .dropdown-menu-toggle-icon {
     position: absolute;
     right: $gl-padding-8;
-    color: currentColor;
+    color: $gray-500;
   }
 }
 
@@ -202,7 +190,7 @@
   font-weight: $gl-font-weight-normal;
   position: relative;
   padding: $dropdown-item-padding-y $dropdown-item-padding-x;
-  @apply gl-text-default;
+  color: $gl-text-color;
   line-height: $gl-btn-line-height;
   white-space: normal;
   overflow: hidden;
@@ -254,7 +242,10 @@
   font-size: 0.875rem;
   font-weight: $gl-font-weight-normal;
   padding: 8px 0;
-  @apply gl-bg-dropdown gl-border gl-border-dropdown gl-rounded-base gl-shadow-md;
+  background-color: $white;
+  border: 1px solid $border-color;
+  border-radius: $border-radius-base;
+  box-shadow: 0 2px 4px $dropdown-shadow-color;
 
   &.dropdown-open-top {
     margin-bottom: $dropdown-vertical-offset;
@@ -309,7 +300,11 @@
     height: 1px;
     margin: #{$grid-size / 2} 0;
     padding: 0;
-    @apply gl-border-t gl-border-t-dropdown;
+    background-color: $dropdown-divider-bg;
+
+    &:hover {
+      background-color: $dropdown-divider-bg;
+    }
   }
 
   .separator {
@@ -317,7 +312,7 @@
     height: 1px;
     margin-top: 8px;
     margin-bottom: 8px;
-    background-color: var(--gl-dropdown-border-color);
+    background-color: $dropdown-divider-bg;
   }
 
   .dropdown-menu-empty-item a {
@@ -328,8 +323,9 @@
   }
 
   .dropdown-header {
-    @apply gl-text-strong gl-font-bold;
+    color: $black;
     font-size: 13px;
+    font-weight: $gl-font-weight-bold;
     line-height: $gl-line-height;
     padding: $dropdown-item-padding-y $dropdown-item-padding-x;
   }
@@ -507,7 +503,7 @@
 
       &.is-indeterminate,
       &.is-active {
-        @apply gl-text-default;
+        color: $gl-text-color;
 
         &.dropdown-menu-user-link::before {
           top: 50%;
@@ -560,7 +556,7 @@
   text-align: center;
   text-overflow: ellipsis;
   white-space: nowrap;
-  @apply gl-text-strong gl-border-b gl-border-b-dropdown;
+  border-bottom: 1px solid $dropdown-divider-bg;
   overflow: hidden;
 }
 
@@ -592,7 +588,7 @@
     position: absolute;
     top: $gl-padding-8;
     right: 20px;
-    @apply gl-fill-icon-subtle;
+    color: $gray-500;
     font-size: 12px;
     pointer-events: none;
   }
@@ -629,7 +625,7 @@
   padding-bottom: 0;
   padding-left: $gl-spacing-scale-3;
   padding-right: $gl-spacing-scale-3;
-  @apply gl-text-subtle;
+  color: $gray-700;
   line-height: 30px;
   border: 1px solid var(--gl-control-border-color-default);
   border-radius: $gl-border-radius-base;
@@ -641,7 +637,7 @@
 
   &:hover {
     ~ .dropdown-input-clear {
-      @apply gl-text-subtle;
+      color: $gray-700;
     }
   }
 }
@@ -660,7 +656,7 @@
   padding-top: 10px;
   margin-top: 10px;
   font-size: 13px;
-  @apply gl-border-t gl-border-t-dropdown;
+  border-top: 1px solid $dropdown-divider-bg;
 }
 
 .dropdown-footer-content {
@@ -735,7 +731,7 @@
 
 .dropdown-menu-inner-title {
   display: block;
-  @apply gl-text-default;
+  color: $gl-text-color;
   font-weight: $gl-font-weight-bold;
 }
 
@@ -805,8 +801,10 @@
   .labels-select-dropdown-contents {
     min-height: $dropdown-min-height;
     max-height: 330px;
+    background-color: $white;
+    border: 1px solid $border-color;
+    box-shadow: 0 2px 4px $dropdown-shadow-color;
     z-index: 2;
-    @apply gl-border gl-border-dropdown gl-bg-dropdown gl-shadow-md;
 
     .dropdown-content {
       height: 135px;
@@ -839,7 +837,7 @@
 .bulk-update {
   .dropdown-toggle-text {
     &.is-default {
-      @apply gl-text-default;
+      color: $gl-text-color;
     }
   }
 }

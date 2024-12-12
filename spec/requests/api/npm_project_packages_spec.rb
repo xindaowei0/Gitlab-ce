@@ -194,16 +194,6 @@ RSpec.describe API::NpmProjectPackages, feature_category: :package_registry do
 
         it_behaves_like 'successfully downloads the file'
       end
-
-      context 'when npm_extract_npm_package_model is disabled' do
-        let_it_be(:package, reload: true) { create(:npm_package_legacy, project: project, name: FFaker::Lorem.word, version: '1.2.3') }
-
-        before do
-          stub_feature_flags(npm_extract_npm_package_model: false)
-        end
-
-        it_behaves_like 'successfully downloads the file'
-      end
     end
 
     context 'private project' do
@@ -537,13 +527,13 @@ RSpec.describe API::NpmProjectPackages, feature_category: :package_registry do
 
         subject(:request) { put api("/projects/#{project.id}/packages/npm/#{package_name.sub('/', '%2f')}"), params: params, headers: headers }
 
-        context 'when the user is not authorized to deprecate the package' do
+        context 'when the user is not authorized to destroy the package' do
           before do
             project.add_developer(user)
           end
 
-          it 'does not enqueue the deprecate npm packages worker' do
-            expect(::Packages::Npm::DeprecatePackageWorker).not_to receive(:perform_async)
+          it 'does not call DeprecatePackageService' do
+            expect(::Packages::Npm::DeprecatePackageService).not_to receive(:new)
 
             request
 
@@ -551,39 +541,21 @@ RSpec.describe API::NpmProjectPackages, feature_category: :package_registry do
           end
         end
 
-        context 'when the user is authorized to deprecate the package' do
-          let(:filtered_params) do
-            params.deep_dup.tap { |p| p['versions'].slice!('1.0.1') }
-          end
-
+        context 'when the user is authorized to destroy the package' do
           before do
             project.add_maintainer(user)
           end
 
-          it 'enqueues the deprecate npm packages worker with the correct arguments' do
-            expect(::Packages::Npm::DeprecatePackageWorker).to receive(:perform_async).with(project.id, filtered_params)
+          it 'calls DeprecatePackageService with the correct arguments' do
+            expect(::Packages::Npm::DeprecatePackageService).to receive(:new).with(project, params) do
+              double.tap do |service|
+                expect(service).to receive(:execute).with(async: true)
+              end
+            end
 
             request
 
             expect(response).to have_gitlab_http_status(:ok)
-          end
-
-          context 'when no package versions contain `deprecate` attribute' do
-            let(:params) do
-              super().tap { |p| p['versions'].slice!('1.0.2') }
-            end
-
-            it 'does not enqueue the deprecate npm packages worker' do
-              expect(::Packages::Npm::DeprecatePackageWorker).not_to receive(:perform_async)
-
-              request
-
-              expect(response).to have_gitlab_http_status(:bad_request)
-              expect(response.parsed_body).to eq(
-                'message' => '400 Bad request - "package versions to deprecate" not given',
-                'error' => '"package versions to deprecate" not given'
-              )
-            end
           end
         end
       end

@@ -34,15 +34,13 @@ describe('OrganizationsIndexApp', () => {
 
   const successHandler = jest.fn().mockResolvedValue(currentUserOrganizationsGraphQlResponse);
 
-  const createComponent = ({ handler = successHandler, provide = {} } = {}) => {
+  const createComponent = (handler = successHandler) => {
     mockApollo = createMockApollo([[currentUserOrganizationsQuery, handler]]);
 
     wrapper = shallowMountExtended(OrganizationsIndexApp, {
       apolloProvider: mockApollo,
       provide: {
         newOrganizationUrl: MOCK_NEW_ORG_URL,
-        canCreateOrganization: true,
-        ...provide,
       },
     });
   };
@@ -87,10 +85,14 @@ describe('OrganizationsIndexApp', () => {
     });
   };
 
-  describe('`canCreateOrganization` is true', () => {
+  describe('`allowOrganizationCreation` is enabled', () => {
+    beforeEach(() => {
+      gon.features = { allowOrganizationCreation: true };
+    });
+
     describe('when API call is loading', () => {
       beforeEach(() => {
-        createComponent({ handler: jest.fn().mockResolvedValue({}) });
+        createComponent(jest.fn().mockResolvedValue({}));
       });
 
       itRendersHeaderText();
@@ -120,13 +122,14 @@ describe('OrganizationsIndexApp', () => {
     });
   });
 
-  describe('`canCreateOrganization` is false', () => {
+  describe('`allowOrganizationCreation` is disabled', () => {
+    beforeEach(() => {
+      gon.features = { allowOrganizationCreation: false };
+    });
+
     describe('when API call is loading', () => {
       beforeEach(() => {
-        createComponent({
-          handler: jest.fn().mockResolvedValue({}),
-          provide: { canCreateOrganization: false },
-        });
+        createComponent(jest.fn().mockResolvedValue({}));
       });
 
       itRendersHeaderText();
@@ -139,7 +142,7 @@ describe('OrganizationsIndexApp', () => {
     });
     describe('when API call is successful', () => {
       beforeEach(() => {
-        createComponent({ provide: { canCreateOrganization: false } });
+        createComponent();
         return waitForPromises();
       });
 
@@ -158,8 +161,8 @@ describe('OrganizationsIndexApp', () => {
 
   describe('when API call is successful and returns no organizations', () => {
     beforeEach(async () => {
-      createComponent({
-        handler: jest.fn().mockResolvedValue({
+      createComponent(
+        jest.fn().mockResolvedValue({
           data: {
             currentUser: {
               id: 'gid://gitlab/User/1',
@@ -167,7 +170,7 @@ describe('OrganizationsIndexApp', () => {
             },
           },
         }),
-      });
+      );
       await waitForPromises();
     });
 
@@ -187,7 +190,7 @@ describe('OrganizationsIndexApp', () => {
     const error = new Error();
 
     beforeEach(async () => {
-      createComponent({ handler: jest.fn().mockRejectedValue(error) });
+      createComponent(jest.fn().mockRejectedValue(error));
       await waitForPromises();
     });
 
