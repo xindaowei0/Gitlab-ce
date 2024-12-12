@@ -34,9 +34,9 @@ RSpec.describe Ci::BuildNeed, :model, feature_category: :continuous_integration 
 
     it "bulk inserts from Ci::Build model" do
       ci_build.needs_attributes = [
-        { name: "build", artifacts: true },
-        { name: "build2", artifacts: true },
-        { name: "build3", artifacts: true }
+        { name: "build", artifacts: true, project_id: ci_build.project.id },
+        { name: "build2", artifacts: true, project_id: ci_build.project.id },
+        { name: "build3", artifacts: true, project_id: ci_build.project.id }
       ]
 
       expect(described_class).to receive(:bulk_insert!).and_call_original
@@ -87,9 +87,9 @@ RSpec.describe Ci::BuildNeed, :model, feature_category: :continuous_integration 
 
       it 'creates build needs successfully', :aggregate_failures do
         ci_build.needs_attributes = [
-          { name: "build", artifacts: true },
-          { name: "build2", artifacts: true },
-          { name: "build3", artifacts: true }
+          { name: "build", artifacts: true, project_id: ci_build.project.id },
+          { name: "build2", artifacts: true, project_id: ci_build.project.id },
+          { name: "build3", artifacts: true, project_id: ci_build.project.id }
         ]
 
         expect(described_class).to receive(:bulk_insert!).and_call_original
