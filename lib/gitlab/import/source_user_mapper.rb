@@ -47,11 +47,15 @@ module Gitlab
         source_user = find_source_user(source_user_identifier)
         return source_user if source_user
 
-        source_user = create_source_user(
-          source_name: source_name,
-          source_username: source_username,
-          source_user_identifier: source_user_identifier
-        )
+        source_user = if namespace.user_namespace?
+                        mocked_source_user(source_user_identifier: source_user_identifier)
+                      else
+                        create_source_user(
+                          source_name: source_name,
+                          source_username: source_username,
+                          source_user_identifier: source_user_identifier
+                        )
+                      end
 
         cache_from_request_store[source_user_identifier] = source_user if cache
 
@@ -64,6 +68,28 @@ module Gitlab
 
       def cache_from_request_store
         Gitlab::SafeRequestStore[:source_user_cache] ||= LruRedux::Cache.new(LRU_CACHE_SIZE)
+      end
+
+      # When personal namespace is the destination, all contributions are assigned to the owner of the
+      # namespace since the owner is unable to perform the reassignment as there is no UI current
+      # available for them to perform the reassignment.
+      #
+      # This method returns a mocked source user object mapped to the personal namespace owner.
+      # When importers call `source_user#mapped_user_id` the `user_id`` of the namespace owner
+      # will be returned causing all contributions to be mapped to the owner. Besides, placeholder
+      # references will not be pushed as `source_user#accepted_status?` will be true.
+      #
+      # @param [String] source_user_identifier The identifier for the source user to find.
+      # @return [Import::SourceUser] The found source user object, or `nil` if no match is found.
+      def mocked_source_user(source_user_identifier:)
+        ::Import::SourceUser.new(
+          source_user_identifier: source_user_identifier,
+          namespace: namespace,
+          source_hostname: source_hostname,
+          import_type: import_type,
+          reassign_to_user: namespace.owner,
+          status: ::Import::SourceUser::STATUSES[:completed]
+        )
       end
 
       def create_source_user(source_name:, source_username:, source_user_identifier:)

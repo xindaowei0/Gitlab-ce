@@ -252,7 +252,7 @@ export default {
       <gl-tooltip :target="() => $refs.membershipsWarning.$el">
         {{
           s__(
-            'ImportProjects|Importing a project into a personal namespace results in all contributions being mapped to the same bot user. To map contributions to real users, import projects into a group instead.',
+            'ImportProjects|Importing a project into a personal namespace results in all contributions being mapped to owner of the namespace. To map contributions to real users, import projects into a group instead.',
           )
         }}
         <gl-link :href="$options.membershipsHelpPath" target="_blank">{{
