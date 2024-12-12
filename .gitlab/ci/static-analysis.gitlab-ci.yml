@@ -76,6 +76,8 @@ eslint:
     - yarn_install_script
     - run_timed_command "yarn run lint:eslint:all --format gitlab"
   artifacts:
+    paths:
+      - gl-code-quality-report.json
     reports:
       codequality: gl-code-quality-report.json
 
