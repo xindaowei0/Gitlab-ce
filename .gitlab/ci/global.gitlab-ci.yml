@@ -355,7 +355,7 @@
     - !reference [.db-services, services]
   variables:
     PG_VERSION: "13"
-    REDIS_VERSION: "6.2"
+    REDIS_VERSION: "6.0"
 
 .use-pg14:
   extends:
@@ -364,7 +364,7 @@
     - !reference [.db-services-with-auto-explain, services]
   variables:
     PG_VERSION: "14"
-    REDIS_VERSION: "6.2"
+    REDIS_VERSION: "6.0"
 
 .use-pg15:
   extends:
