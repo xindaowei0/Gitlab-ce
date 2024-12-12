@@ -1077,6 +1077,12 @@ msgstr ""
 msgid "%{mrText}, this issue will be closed automatically."
 msgstr ""
 
+msgid "%{name_with_link} namespace has %{percent} or less Shared Runner compute minutes remaining. Once it runs out, no new jobs or pipelines in its projects will run."
+msgstr ""
+
+msgid "%{name_with_link} namespace has run out of Shared Runner compute minutes. No new jobs or pipelines in its projects will run."
+msgstr ""
+
 msgid "%{name} (Busy)"
 msgstr ""
 
@@ -1090,6 +1096,12 @@ msgid "%{name} is scheduled for %{action}"
 msgstr ""
 
 msgid "%{name}'s avatar"
+msgstr ""
+
+msgid "%{name}(%{url}) namespace has %{percent} or less Shared Runner compute minutes remaining. After it runs out, no new jobs or pipelines in its projects will run."
+msgstr ""
+
+msgid "%{name}(%{url}) namespace has run out of compute minutes so no new jobs or pipelines in its projects will run."
 msgstr ""
 
 msgid "%{name}, confirm your email address now!"
@@ -5216,9 +5228,6 @@ msgstr ""
 msgid "AiPowered|Features are not available. However, any group, subgroup, or project can turn them on."
 msgstr ""
 
-msgid "AiPowered|GitLab Duo settings have moved"
-msgstr ""
-
 msgid "AiPowered|Help make the next releases of GitLab better. As a member of the GitLab Early Access Program, you can take part in shaping GitLab by letting us know what you think of GitLab Duo experimental and beta features. How does this program work?"
 msgstr ""
 
@@ -5261,16 +5270,10 @@ msgstr ""
 msgid "AiPowered|Start date: %{startDate}"
 msgstr ""
 
-msgid "AiPowered|To make it easier to configure GitLab Duo, the settings have moved to a more visible location. To access them, go to "
-msgstr ""
-
 msgid "AiPowered|Turn on experiment and beta GitLab Duo features"
 msgstr ""
 
 msgid "AiPowered|Turn on self-hosted models"
-msgstr ""
-
-msgid "AiPowered|View GitLab Duo settings"
 msgstr ""
 
 msgid "AiPowered|When GitLab Duo is not available, experiment and beta features cannot be turned on."
@@ -5895,34 +5898,10 @@ msgstr ""
 msgid "Amazon Q"
 msgstr ""
 
-msgid "AmazonQ|Active cloud connector token not found."
-msgstr ""
-
-msgid "AmazonQ|Always off"
-msgstr ""
-
 msgid "AmazonQ|Amazon Q Configuration"
 msgstr ""
 
-msgid "AmazonQ|Amazon Q will be turned off by default, but still be available to any groups or projects that have previously enabled it."
-msgstr ""
-
-msgid "AmazonQ|Amazon Q will be turned off for all groups, subgroups, and projects, even if they have previously enabled it."
-msgstr ""
-
-msgid "AmazonQ|An unexpected error occurred while submitting the form. Please see the browser console log for more details."
-msgstr ""
-
-msgid "AmazonQ|Audience"
-msgstr ""
-
-msgid "AmazonQ|Availability"
-msgstr ""
-
 msgid "AmazonQ|Beta"
-msgstr ""
-
-msgid "AmazonQ|Cloud connector token could not be decoded"
 msgstr ""
 
 msgid "AmazonQ|Configure GitLab Duo with Amazon Q"
@@ -5931,64 +5910,10 @@ msgstr ""
 msgid "AmazonQ|Configure GitLab Duo with Amazon Q (Beta)"
 msgstr ""
 
-msgid "AmazonQ|Copy to clipboard"
-msgstr ""
-
-msgid "AmazonQ|Create an identity provider for this GitLab instance within AWS using the following values. %{helpStart}Learn more%{helpEnd}."
-msgstr ""
-
-msgid "AmazonQ|Enter the IAM role's ARN."
-msgstr ""
-
-msgid "AmazonQ|Features are available. However, any group, subgroup, or project can turn them off."
-msgstr ""
-
-msgid "AmazonQ|Features are not available and cannot be turned on for any group, subgroup, or project."
-msgstr ""
-
-msgid "AmazonQ|Features are not available. However, any group, subgroup, or project can turn them on."
-msgstr ""
-
 msgid "AmazonQ|Get started"
 msgstr ""
 
 msgid "AmazonQ|GitLab Duo with Amazon Q"
-msgstr ""
-
-msgid "AmazonQ|GitLab Duo with Amazon Q is ready to go! 🎉"
-msgstr ""
-
-msgid "AmazonQ|I understand that by selecting Save changes, GitLab creates a service account for Amazon Q and sends its credentials to AWS. Use of the Amazon Q Developer capabilities as part of GitLab Duo with Amazon Q is governed by the %{helpStart}AWS Customer Agreement%{helpEnd} or other written agreement between you and AWS governing your use of AWS services."
-msgstr ""
-
-msgid "AmazonQ|IAM role's ARN"
-msgstr ""
-
-msgid "AmazonQ|Instance ID"
-msgstr ""
-
-msgid "AmazonQ|Off by default"
-msgstr ""
-
-msgid "AmazonQ|On by default"
-msgstr ""
-
-msgid "AmazonQ|Provider URL"
-msgstr ""
-
-msgid "AmazonQ|Provider type"
-msgstr ""
-
-msgid "AmazonQ|Save changes"
-msgstr ""
-
-msgid "AmazonQ|Setup"
-msgstr ""
-
-msgid "AmazonQ|Something went wrong retrieving the identity provider payload."
-msgstr ""
-
-msgid "AmazonQ|Status"
 msgstr ""
 
 msgid "AmazonQ|Use Amazon Q to automate workflows, create a merge request from an issue, upgrade Java, and improve your code with AI-powered reviews."
@@ -6001,9 +5926,6 @@ msgid "AmazonQ|Use GitLab Duo with Amazon Q to create and review merge requests 
 msgstr ""
 
 msgid "AmazonQ|View configuration setup"
-msgstr ""
-
-msgid "AmazonQ|Within your AWS account, create an IAM role for Amazon Q and the relevant identity provider. %{helpStart}Learn how to create an IAM role%{helpEnd}."
 msgstr ""
 
 msgid "AmbiguousRef|There is a branch and a tag with the same name of %{ref}."
@@ -19593,9 +19515,6 @@ msgstr ""
 msgid "DesignManagement|Some of the designs you tried uploading did not change: %{skippedFiles}."
 msgstr ""
 
-msgid "DesignManagement|Something went wrong when reordering designs. Please try again"
-msgstr ""
-
 msgid "DesignManagement|The maximum number of designs allowed to be uploaded is %{upload_limit}. Please try again."
 msgstr ""
 
@@ -26724,9 +26643,6 @@ msgstr ""
 msgid "GroupSAML|Are you sure you want to reset the SCIM token? SCIM provisioning will stop working until the new token is updated."
 msgstr ""
 
-msgid "GroupSAML|Assign GitLab Duo seats to users in this group"
-msgstr ""
-
 msgid "GroupSAML|Before disabling password authentication, enable SAML authentication."
 msgstr ""
 
@@ -26856,9 +26772,6 @@ msgstr ""
 msgid "GroupSAML|Use SAML group links to manage group membership using SAML."
 msgstr ""
 
-msgid "GroupSAML|Users in this SAML group will be assigned a GitLab Duo Pro or GitLab Duo Enterprise seat, if available"
-msgstr ""
-
 msgid "GroupSAML|Valid SAML Response"
 msgstr ""
 
@@ -26869,9 +26782,6 @@ msgid "GroupSAML|must match stored NameID of \"%{extern_uid}\" to identify user 
 msgstr ""
 
 msgid "GroupSAML|recommend persistent ID instead of email"
-msgstr ""
-
-msgid "GroupSAML|with GitLab Duo seat assignment"
 msgstr ""
 
 msgid "GroupSaml|Copy SCIM API endpoint URL"
@@ -35485,9 +35395,6 @@ msgstr ""
 msgid "ModelRegistry|Author"
 msgstr ""
 
-msgid "ModelRegistry|CI Job"
-msgstr ""
-
 msgid "ModelRegistry|Created"
 msgstr ""
 
@@ -35495,9 +35402,6 @@ msgid "ModelRegistry|Created by"
 msgstr ""
 
 msgid "ModelRegistry|Latest version"
-msgstr ""
-
-msgid "ModelRegistry|MLflow Run ID"
 msgstr ""
 
 msgid "ModelRegistry|Model name"
@@ -35510,9 +35414,6 @@ msgid "ModelRegistry|New model"
 msgstr ""
 
 msgid "ModelRegistry|New version"
-msgstr ""
-
-msgid "ModelRegistry|Status"
 msgstr ""
 
 msgid "ModelRegistry|Version"
@@ -36208,9 +36109,6 @@ msgid "Nav|Sign out and sign in with a different account"
 msgstr ""
 
 msgid "Needs attention"
-msgstr ""
-
-msgid "Neither gitlab_instance_uid or sub found on Cloud Connector token"
 msgstr ""
 
 msgid "Network"
@@ -41049,9 +40947,6 @@ msgstr ""
 msgid "Pipelines|Owner"
 msgstr ""
 
-msgid "Pipelines|Pipeline %{linkStart}#%{pipelineId}%{linkEnd} %{status}"
-msgstr ""
-
 msgid "Pipelines|Pipeline editor"
 msgstr ""
 
@@ -41089,18 +40984,6 @@ msgid "Pipelines|Start with a migration plan"
 msgstr ""
 
 msgid "Pipelines|Take advantage of simple, scalable pipelines and CI/CD-enabled features. You can view integration results, security scans, tests, code coverage and more directly in merge requests!"
-msgstr ""
-
-msgid "Pipelines|The %{namespace_link} namespace has %{current_balance} / %{total} (%{percentage}%%) shared runner compute minutes remaining. For more details, see %{link_start}usage statistics%{link_end}."
-msgstr ""
-
-msgid "Pipelines|The %{namespace_link} namespace has reached its shared runner compute minutes quota. For more details, see %{link_start}usage statistics%{link_end}."
-msgstr ""
-
-msgid "Pipelines|The %{namespace_name} (%{namespace_url}) namespace has %{current_balance} / %{total} (%{percentage}%%) shared runner compute minutes remaining. For more details, see usage statistics: %{usage_statistics_link}"
-msgstr ""
-
-msgid "Pipelines|The %{namespace_name} (%{namespace_url}) namespace has reached its shared runner compute minutes quota. For more details, see usage statistics: %{usage_statistics_url}"
 msgstr ""
 
 msgid "Pipelines|The %{namespace_name} namespace has %{current_balance} / %{total} (%{percentage}%%) shared runner compute minutes remaining. When all compute minutes are used up, no new jobs or pipelines will run in this namespace's projects."
@@ -41163,12 +41046,6 @@ msgstr ""
 msgid "Pipelines|This project is not currently set up to run pipelines."
 msgstr ""
 
-msgid "Pipelines|To run new jobs and pipelines in this namespace's projects, %{link_start}buy additional compute minutes%{link_end}."
-msgstr ""
-
-msgid "Pipelines|To run new jobs and pipelines in this namespace's projects, buy additional compute minutes: %{buy_additional_minutes_url}"
-msgstr ""
-
 msgid "Pipelines|Token"
 msgstr ""
 
@@ -41221,12 +41098,6 @@ msgid "Pipelines|Visualize"
 msgstr ""
 
 msgid "Pipelines|We'll continuously validate your pipeline configuration. The validation results will appear here."
-msgstr ""
-
-msgid "Pipelines|When all compute minutes are used up, no new jobs or pipelines will run in this namespace's projects. To avoid any interruption of service you can %{link_start}buy additional compute minutes%{link_end}."
-msgstr ""
-
-msgid "Pipelines|When all compute minutes are used up, no new jobs or pipelines will run in this namespace's projects. To avoid any interruption of service you can buy additional compute minutes: %{buy_link}"
 msgstr ""
 
 msgid "Pipelines|You should review the code thoroughly before running this pipeline with the parent project's CI/CD resources."
@@ -41485,6 +41356,12 @@ msgid "Pipeline|merged results"
 msgstr ""
 
 msgid "Pipeline|on"
+msgstr ""
+
+msgid "Pipeline|with stage"
+msgstr ""
+
+msgid "Pipeline|with stages"
 msgstr ""
 
 msgid "PivotalTrackerService|Add commit messages as comments to Pivotal Tracker stories."
@@ -41976,9 +41853,6 @@ msgid "Preferences|Enable %{link_start}Code Suggestions%{link_end} for the follo
 msgstr ""
 
 msgid "Preferences|Enable Gitpod integration"
-msgstr ""
-
-msgid "Preferences|Enable default text editor"
 msgstr ""
 
 msgid "Preferences|Enable exact code search"
@@ -43404,6 +43278,9 @@ msgid "ProjectOverview|Unstar"
 msgstr ""
 
 msgid "ProjectOverview|You don't have permission to fork this project"
+msgstr ""
+
+msgid "ProjectOverview|You have reached your project limit"
 msgstr ""
 
 msgid "ProjectOverview|You must sign in to star a project"
@@ -50533,9 +50410,6 @@ msgstr ""
 msgid "SecurityOrchestration|Policy is invalid"
 msgstr ""
 
-msgid "SecurityOrchestration|Policy override"
-msgstr ""
-
 msgid "SecurityOrchestration|Policy scope"
 msgstr ""
 
@@ -50675,12 +50549,6 @@ msgid "SecurityOrchestration|Show more projects"
 msgstr ""
 
 msgid "SecurityOrchestration|Show only linked security policy projects"
-msgstr ""
-
-msgid "SecurityOrchestration|Some settings may be affected by policy %{policyName} based on its rules."
-msgstr ""
-
-msgid "SecurityOrchestration|Some settings may be affected by the following policies based on their rules:"
 msgstr ""
 
 msgid "SecurityOrchestration|Something went wrong, unable to fetch groups"
@@ -56388,9 +56256,6 @@ msgid "There was a problem fetching the latest pipeline status."
 msgstr ""
 
 msgid "There was a problem fetching the merge pipeline."
-msgstr ""
-
-msgid "There was a problem fetching the pipeline metadata."
 msgstr ""
 
 msgid "There was a problem fetching the pipeline mini graph."
@@ -62145,6 +62010,12 @@ msgstr ""
 msgid "We recommend a work email address."
 msgstr ""
 
+msgid "We recommend that you buy additional compute minutes to avoid any interruption of service."
+msgstr ""
+
+msgid "We recommend that you buy additional compute minutes to resume normal service."
+msgstr ""
+
 msgid "We recommend using cloud-based authenticator applications that can restore access if you lose your hardware device."
 msgstr ""
 
@@ -62317,9 +62188,6 @@ msgid "Webhooks|A release is created, updated, or deleted."
 msgstr ""
 
 msgid "Webhooks|A subgroup is created or removed."
-msgstr ""
-
-msgid "Webhooks|A vulnerability is updated."
 msgstr ""
 
 msgid "Webhooks|A webhook in this group was automatically disabled after being retried multiple times."
@@ -62509,9 +62377,6 @@ msgid "Webhooks|URL preview"
 msgstr ""
 
 msgid "Webhooks|Used to validate received payloads. Sent with the request in the %{code_start}X-Gitlab-Token%{code_end} HTTP header."
-msgstr ""
-
-msgid "Webhooks|Vulnerability events"
 msgstr ""
 
 msgid "Webhooks|Webhook disabled"

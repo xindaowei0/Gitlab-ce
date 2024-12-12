@@ -57,7 +57,7 @@
 .save-project-loader {
   margin-top: 50px;
   margin-bottom: 50px;
-  @apply gl-text-subtle;
+  color: var(--gray-700, $gray-700);
 }
 
 .deploy-key {

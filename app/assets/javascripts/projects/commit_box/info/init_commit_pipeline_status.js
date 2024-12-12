@@ -1,7 +1,7 @@
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
 import createDefaultClient from '~/lib/graphql';
-import PipelineSummary from '~/ci/common/pipeline_summary/pipeline_summary.vue';
+import CommitBoxPipelineStatus from './components/commit_box_pipeline_status.vue';
 
 Vue.use(VueApollo);
 
@@ -9,7 +9,7 @@ const apolloProvider = new VueApollo({
   defaultClient: createDefaultClient(),
 });
 
-export default (selector = '.js-commit-box-pipeline-summary') => {
+export default (selector = '.js-commit-box-pipeline-status') => {
   const el = document.querySelector(selector);
 
   if (!el) {
@@ -22,10 +22,13 @@ export default (selector = '.js-commit-box-pipeline-summary') => {
   new Vue({
     el,
     apolloProvider,
+    provide: {
+      fullPath,
+      iid,
+      graphqlResourceEtag,
+    },
     render(createElement) {
-      return createElement(PipelineSummary, {
-        props: { fullPath, iid, pipelineEtag: graphqlResourceEtag },
-      });
+      return createElement(CommitBoxPipelineStatus);
     },
   });
 };
