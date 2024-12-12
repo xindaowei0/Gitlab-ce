@@ -14,19 +14,23 @@ fragment MergeRequestFragment on MergeRequest {
   webUrl
   assignees @skip(if: $hideUsers) {
     nodes {
+      __persist
       ...User
     }
   }
   reviewers @skip(if: $hideUsers) {
     nodes {
+      __persist
       ...User
     }
   }
   author @skip(if: $hideUsers) {
+    __persist
     ...User
   }
   labels {
     nodes {
+      __persist
       id
       color
       title
@@ -34,6 +38,7 @@ fragment MergeRequestFragment on MergeRequest {
     }
   }
   milestone {
+    __persist
     id
     dueDate
     startDate
@@ -41,8 +46,10 @@ fragment MergeRequestFragment on MergeRequest {
     title
   }
   headPipeline {
+    __persist
     id
     detailedStatus {
+      __persist
       id
       icon
       text

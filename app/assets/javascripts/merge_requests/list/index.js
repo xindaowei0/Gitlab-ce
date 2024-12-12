@@ -2,9 +2,23 @@ import Vue from 'vue';
 import VueApollo from 'vue-apollo';
 import VueRouter from 'vue-router';
 import { parseBoolean } from '~/lib/utils/common_utils';
-import { defaultClient } from '~/graphql_shared/issuable_client';
+import { resolvers, config } from '~/graphql_shared/issuable_client';
+import createDefaultClient, { createApolloClientWithCaching } from '~/lib/graphql';
 import MergeRequestsListApp from './components/merge_requests_list_app.vue';
 import MoreactionsDropdown from './components/more_actions_dropdown.vue';
+
+let mergeRequestClient;
+
+export async function mergeRequestListClient() {
+  if (mergeRequestClient) return mergeRequestClient;
+  mergeRequestClient = gon.features?.frontendCaching
+    ? await createApolloClientWithCaching(resolvers, {
+        localCacheKey: 'merge_request_list',
+        ...config,
+      })
+    : createDefaultClient(resolvers, config);
+  return mergeRequestClient;
+}
 
 export async function mountMergeRequestListsApp() {
   const el = document.querySelector('.js-merge-request-list-root');
@@ -47,7 +61,7 @@ export async function mountMergeRequestListsApp() {
     el,
     name: 'MergeRequestsListRoot',
     apolloProvider: new VueApollo({
-      defaultClient,
+      defaultClient: await mergeRequestListClient(),
     }),
     router: new VueRouter({
       base: window.location.pathname,
