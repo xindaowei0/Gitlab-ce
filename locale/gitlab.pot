@@ -15285,6 +15285,12 @@ msgstr ""
 msgid "ContainerRegistry|Next cleanup scheduled to run on:"
 msgstr ""
 
+msgid "ContainerRegistry|No cleanup policy is set yet."
+msgstr ""
+
+msgid "ContainerRegistry|No container repositories are protected yet."
+msgstr ""
+
 msgid "ContainerRegistry|Not yet scheduled"
 msgstr ""
 
