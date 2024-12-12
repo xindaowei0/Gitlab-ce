@@ -41,8 +41,8 @@ Prerequisites:
 - You must have the Owner role.
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings > Usage Quotas**.
-1. Select the **GitLab Duo** tab.
+1. Select **Settings > GitLab Duo**.
+1. Select **Assign seats** on the **Seat utilization** card.
 1. Select **Add seats**.
 1. In the Customers Portal, in the **Add additional seats** field, enter the number of seats. The amount
    cannot be higher than the number of seats in the subscription associated with your group namespace.
