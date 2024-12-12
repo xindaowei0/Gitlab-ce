@@ -9,19 +9,19 @@ const MAX_VISIBLE_USERS = 3;
 const REVIEW_STATE_ICONS = {
   APPROVED: {
     name: 'check-circle',
-    class: 'gl-bg-green-100 gl-text-green-500',
+    class: 'gl-bg-status-success gl-text-status-success',
   },
   REQUESTED_CHANGES: {
     name: 'error',
-    class: 'gl-bg-red-100 gl-text-red-500',
+    class: 'gl-bg-status-danger gl-text-status-danger',
   },
   REVIEWED: {
     name: 'comment-lines',
-    class: 'gl-bg-blue-100 gl-text-blue-500',
+    class: 'gl-bg-status-info gl-text-status-info',
   },
   REVIEW_STARTED: {
     name: 'comment-dots',
-    class: 'gl-bg-gray-100 gl-text-subtle',
+    class: 'gl-bg-status-neutral gl-text-status-neutral',
   },
 };
 const USER_TOOLTIP_TITLES = {
