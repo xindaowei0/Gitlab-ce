@@ -32,22 +32,45 @@ export default {
     PipelineStages,
   },
   props: {
-    pipelineEtag: {
-      type: String,
+    downstream: {
+      type: Array,
       required: true,
+      default: () => [],
     },
     fullPath: {
       type: String,
-      required: true,
+      required: false,
+      default: '',
     },
     iid: {
       type: String,
-      required: true,
+      required: false,
+      default: '',
     },
     isMergeTrain: {
       type: Boolean,
       required: false,
       default: false,
+    },
+    pipelineEtag: {
+      type: String,
+      required: false,
+      default: '',
+    },
+    pipelinePath: {
+      type: String,
+      required: false,
+      default: '',
+    },
+    stages: {
+      type: Array,
+      required: false,
+      default: () => [],
+    },
+    upstream: {
+      type: Object,
+      required: true,
+      default: () => {},
     },
   },
   emits: ['jobActionExecuted', 'miniGraphStageClick'],
@@ -70,6 +93,9 @@ export default {
           iid: this.iid,
         };
       },
+      skip() {
+        return !this.iid;
+      },
       pollInterval() {
         return this.pollInterval;
       },
@@ -91,22 +117,26 @@ export default {
   },
   computed: {
     downstreamPipelines() {
-      return keepLatestDownstreamPipelines(this.pipeline?.downstream?.nodes);
+      const downstream = this.pipeline?.downstream?.nodes || this.downstream;
+      return keepLatestDownstreamPipelines(downstream);
     },
     hasDownstreamPipelines() {
       return Boolean(this.downstreamPipelines.length);
     },
-    pipelinePath() {
-      return this.pipeline?.path || '';
+    hasUpstream() {
+      return this.upstreamPipeline?.id;
+    },
+    path() {
+      return this.pipeline?.path || this.pipelinePath;
     },
     pipelineStages() {
-      return this.pipeline?.stages?.nodes || [];
+      return this.pipeline?.stages?.nodes || this.stages;
     },
     upstreamPipeline() {
-      return this.pipeline?.upstream;
+      return this.pipeline?.upstream || this.upstream;
     },
     upstreamTooltipText() {
-      return `${this.upstreamPipeline.project.name} - ${this.upstreamPipeline.detailedStatus.label}`;
+      return `${this.upstreamPipeline?.project?.name} - ${this.upstreamPipeline?.detailedStatus?.label}`;
     },
   },
   mounted() {
@@ -142,7 +172,7 @@ export default {
     <gl-loading-icon v-if="$apollo.queries.pipeline.loading" />
     <div v-else data-testid="pipeline-mini-graph">
       <ci-icon
-        v-if="upstreamPipeline"
+        v-if="hasUpstream"
         v-gl-tooltip.hover
         :title="upstreamTooltipText"
         :aria-label="upstreamTooltipText"
@@ -152,7 +182,7 @@ export default {
         data-testid="pipeline-mini-graph-upstream"
       />
       <gl-icon
-        v-if="upstreamPipeline"
+        v-if="hasUpstream"
         :class="$options.arrowStyles"
         name="arrow-right"
         data-testid="upstream-arrow-icon"
@@ -174,7 +204,7 @@ export default {
       <downstream-pipelines
         v-if="hasDownstreamPipelines"
         :pipelines="downstreamPipelines"
-        :pipeline-path="pipelinePath"
+        :pipeline-path="path"
         data-testid="pipeline-mini-graph-downstream"
       />
     </div>
