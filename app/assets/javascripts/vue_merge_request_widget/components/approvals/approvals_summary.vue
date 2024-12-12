@@ -10,12 +10,14 @@ import {
 import UserAvatarList from '~/vue_shared/components/user_avatar/user_avatar_list.vue';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { getApprovalRuleNamesLeft } from 'ee_else_ce/vue_merge_request_widget/mappers';
+import PolicyApprovalSettingsIcon from './policy_approval_settings_icon.vue';
 
 export default {
   components: {
     GlLink,
     GlPopover,
     UserAvatarList,
+    PolicyApprovalSettingsIcon,
   },
   props: {
     multipleApprovalRulesAvailable: {
@@ -124,6 +126,9 @@ export default {
     currentUserId() {
       return gon.current_user_id;
     },
+    policiesOverridingApprovalSettings() {
+      return this.approvalState.policiesOverridingApprovalSettings;
+    },
   },
   methods: {
     onUserAvatarListExpanded() {
@@ -154,6 +159,7 @@ export default {
         @collapsed="onUserAvatarListCollapsed"
       />
     </template>
+    <policy-approval-settings-icon :policies="policiesOverridingApprovalSettings" />
     <template v-if="disableCommittersApproval && currentUserHasCommitted">
       <gl-link id="cant-approve-popover" data-testid="commit-cant-approve" class="gl-cursor-help">{{
         __("Why can't I approve?")
