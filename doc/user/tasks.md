@@ -657,3 +657,21 @@ If [automatic issue closing](project/issues/managing_issues.md#disable-automatic
 
 - The added merge request is merged.
 - A commit referencing a task with the closing pattern is committed to your project's default branch.
+
+## Change type of Task
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/385131) in GitLab 17.7.
+
+You can convert a Task into Issue, Task, Objective, or Key Result if the item does not have a parent item assigned.
+
+To change type the Task:
+
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Plan > Issues**, then select your Issue to view it.
+1. Look for **Child items** and create or add existing Tasks
+1. Open the Task to view it.
+1. In the upper-right corner, select the vertical ellipsis (**{ellipsis_v}**), then select **Change type**.
+1. Select the desired type from the available options.
+1. If all conditions are met, click **Change type** to complete the conversion.
+
+Changing the type may result in data loss if the target type does not support all fields from the original type.

@@ -612,3 +612,22 @@ In the **Linked items** section of an objective or key result,
 next to each item, select the vertical ellipsis (**{ellipsis_v}**) and then select **Remove**.
 
 Due to the bi-directional relationship, the relationship no longer appears in either item.
+
+## Change type of Objective or Key result
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/385131) in GitLab 17.7.
+
+You can convert an Objective, or Key Result into Issue, Task, Objective, or Key Result if the following conditions are met:
+
+1. The item does not have a parent item assigned.
+1. The item does not have any child items.
+
+To change type the Objective or Key result:
+
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Plan > Issues**, then select your Objective or Key result to view it.
+1. In the upper-right corner, select the vertical ellipsis (**{ellipsis_v}**), then select **Change type**.
+1. Select the desired type from the available options.
+1. If all conditions are met, click **Change type** to complete the conversion.
+
+Changing the type may result in data loss if the target type does not support all fields from the original type.
