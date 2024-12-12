@@ -184,7 +184,7 @@ export default {
     <section class="gl-mt-5">
       <div class="gl-flex gl-bg-gray-10 gl-p-5">
         <search-and-sort-bar
-          :namespace="namespaceId"
+          :namespace="String(namespaceId)"
           :search-input-placeholder="__('Search')"
           @onFilter="onSearch"
         />
