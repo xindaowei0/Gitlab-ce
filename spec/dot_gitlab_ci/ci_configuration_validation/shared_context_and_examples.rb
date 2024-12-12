@@ -34,6 +34,9 @@ RSpec.shared_context 'with simulated pipeline attributes and shared project and 
   before_all do
     gitlab_org_gitlab_project.add_developer(user)
 
+    gitlab_org_gitlab_project.ci_cd_settings.restrict_user_defined_variables = false
+    gitlab_org_gitlab_project.ci_cd_settings.save!
+
     sync_local_files_to_project(
       gitlab_org_gitlab_project,
       user,
