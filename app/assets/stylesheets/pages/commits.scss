@@ -68,6 +68,17 @@
   }
 }
 
+.commit-actions {
+  .ci-status-icon svg {
+    vertical-align: text-bottom;
+  }
+
+  > .btn,
+  > .commit-sha-group {
+    margin-left: $gl-padding;
+  }
+}
+
 .commit-nav-buttons {
   margin: 0 0.5rem;
 
@@ -136,7 +147,7 @@
 
   &.inline-commit {
     .commit-row-title {
-      font-size: $code-font-size-fixed;
+      font-size: 13px;
     }
   }
 }
