@@ -1,0 +1,13 @@
+---
+table_name: project_control_compliance_statuses
+classes:
+- ComplianceManagement::ComplianceFramework::ComplianceRequirement
+feature_categories:
+- compliance_management
+description: Stores the compliance status for a compliance framework requirement
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/161382
+milestone: '17.7'
+gitlab_schema: gitlab_main_cell
+sharding_key:
+  namespace_id: namespaces
+table_size: small
