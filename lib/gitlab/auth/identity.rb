@@ -75,8 +75,10 @@ module Gitlab
         return self unless composite_identity_enabled?
         return self unless scope_user
 
+        ## TODO: consider extracting ::Gitlab::Auth::Identities::Link
         validate_link!(scope_user)
         store_identity_link!(scope_user)
+        append_log!(scope_user)
 
         self
       end
@@ -131,6 +133,13 @@ module Gitlab
         composite_identities.add(@user)
 
         raise TooManyIdentitiesLinkedError if composite_identities.size > 1
+      end
+
+      def append_log!(scope_user)
+        ::Gitlab::ApplicationContext.current.merge(
+          scoped_user: scope_user.username,
+          scoped_user_id: scope_user.id
+        )
       end
 
       def composite_identities
