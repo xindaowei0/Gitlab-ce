@@ -60,9 +60,9 @@ module Gitlab
     #   * Anything not matching [a-z0-9-] is replaced with a -
     #   * Maximum length is 63 bytes
     #   * First/Last Character is not a hyphen
-    def slugify(str)
+    def slugify(str, allow_dots: false)
       str.downcase
-        .gsub(/[^a-z0-9]/, '-')[0..62]
+        .gsub(allow_dots ? /[^a-z0-9\.]/ : /[^a-z0-9]/, '-')[0..62]
         .gsub(/(\A-+|-+\z)/, '')
     end
 
