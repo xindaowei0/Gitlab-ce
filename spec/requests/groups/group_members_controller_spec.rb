@@ -99,4 +99,49 @@ RSpec.describe Groups::GroupMembersController, feature_category: :groups_and_pro
       end
     end
   end
+
+  describe 'POST /groups/*group_id/-/group_members/bulk_reassignment_file' do
+    let_it_be(:membershipable) do
+      create(:group, :public).tap do |group|
+        group.add_owner(user)
+      end
+    end
+
+    let(:file) { File.read('spec/fixtures/import/user_mapping/user_mapping_upload.csv') }
+
+    subject(:request) do
+      post bulk_reassignment_file_group_group_members_path(group_id: membershipable, format: :json),
+        params: { file: file }
+    end
+
+    context 'when signed in' do
+      before do
+        sign_in(user)
+      end
+
+      it 'responds with success' do
+        request
+
+        expect(response).to have_gitlab_http_status(:ok)
+      end
+
+      context 'and the user is not a group owner' do
+        let_it_be(:membershipable) { create(:group, :public) }
+
+        it 'forbids access to the endpoint' do
+          request
+
+          expect(response).to have_gitlab_http_status(:forbidden)
+        end
+      end
+    end
+
+    context 'when not signed in' do
+      it 'forbids access to the endpoint' do
+        request
+
+        expect(response).to have_gitlab_http_status(:forbidden)
+      end
+    end
+  end
 end

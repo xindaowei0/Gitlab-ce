@@ -5,6 +5,7 @@ class Groups::GroupMembersController < Groups::ApplicationController
   include MembersPresentation
   include SortingHelper
   include Gitlab::Utils::StrongMemoize
+  include WorkhorseAuthorization
 
   MEMBER_PER_PAGE_LIMIT = 50
 
@@ -13,7 +14,7 @@ class Groups::GroupMembersController < Groups::ApplicationController
   end
 
   # Authorize
-  before_action :authorize_owner_access!, only: :bulk_reassignment_file
+  before_action :authorize_owner_access!, only: %i[bulk_reassignment_file perform_bulk_assignments]
   before_action :authorize_admin_group_member!, except: admin_not_required_endpoints
   before_action :authorize_read_group_member!, only: :index
 
@@ -65,6 +66,16 @@ class Groups::GroupMembersController < Groups::ApplicationController
       )
     else
       redirect_back_or_default(options: { alert: csv_response.message })
+    end
+  end
+
+  def perform_bulk_assignments
+    Rails.logger.info "WKHRS #{params[:file]}"
+
+    respond_to do |format|
+      format.json do
+        render json: { success: 1 }
+      end
     end
   end
 

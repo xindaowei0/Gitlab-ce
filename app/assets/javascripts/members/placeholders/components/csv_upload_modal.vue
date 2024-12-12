@@ -3,8 +3,9 @@ import { GlModal, GlLink, GlSprintf, GlButton, GlAlert } from '@gitlab/ui';
 import { validateFileFromAllowList } from '~/lib/utils/file_upload';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import { s__, __ } from '~/locale';
-import csrf from '~/lib/utils/csrf';
 import UploadDropzone from '~/vue_shared/components/upload_dropzone/upload_dropzone.vue';
+import axios from '~/lib/utils/axios_utils';
+import { createAlert } from '~/alert';
 
 export default {
   components: {
@@ -28,8 +29,8 @@ export default {
   },
   data() {
     return {
+      file: null,
       fileName: null,
-      fileContents: null,
       uploadError: false,
     };
   },
@@ -40,7 +41,17 @@ export default {
   },
   methods: {
     reassignContributions() {
-      this.$refs.form.submit();
+      const data = new FormData();
+      data.append('file', this.file);
+
+      axios
+        .post(this.reassignmentCsvPath, data)
+        .then(() => {
+          createAlert({ message: this.$options.i18n.uploadSuccess, variant: 'success' });
+        })
+        .catch(() => {
+          createAlert({ message: this.$options.i18n.errorMessage });
+        });
     },
     isValidFileType(file) {
       return validateFileFromAllowList(file.name, this.$options.dropzoneAllowList);
@@ -50,18 +61,11 @@ export default {
     },
     onChange(file) {
       this.clearError();
+      this.file = file;
       this.fileName = file?.name;
-      this.readFile(file);
     },
     onError() {
       this.uploadError = this.$options.i18n.errorMessage;
-    },
-    readFile(file) {
-      const reader = new FileReader();
-      reader.readAsText(file);
-      reader.onload = (evt) => {
-        this.fileContents = evt.target.result;
-      };
     },
     close() {
       this.clearError();
@@ -73,6 +77,9 @@ export default {
     anchor: 'reassign-contributions-and-memberships',
   }),
   i18n: {
+    uploadSuccess: s__(
+      'UserMapping|The file is being processed and you will receive the results via email upon completion.',
+    ),
     description: s__(
       'UserMapping|Use a CSV file to reassign contributions from placeholder users to existing group members. For more information, see %{linkStart}reassign contributions and memberships%{linkEnd}.',
     ),
@@ -89,7 +96,6 @@ export default {
   cancelAction: {
     text: __('Cancel'),
   },
-  csrf,
 };
 </script>
 <template>
@@ -158,9 +164,5 @@ export default {
         )
       }}
     </gl-alert>
-    <form ref="form" :action="reassignmentCsvPath" enctype="multipart/form-data" method="post">
-      <input :value="$options.csrf.token" type="hidden" name="authenticity_token" />
-      <input :value="fileContents || false" type="hidden" name="file" />
-    </form>
   </gl-modal>
 </template>

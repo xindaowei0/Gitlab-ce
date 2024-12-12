@@ -117,6 +117,7 @@ constraints(::Constraints::GroupUrlConstrainer.new) do
 
       collection do
         get :bulk_reassignment_file
+        post :bulk_reassignment_file, action: :perform_bulk_assignments
         delete :leave
       end
     end

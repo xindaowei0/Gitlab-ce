@@ -10,6 +10,7 @@ module WorkhorseRequest
   private
 
   def verify_workhorse_api!
+    Rails.logger.info "WKHRS workhorse_request.rb"
     Gitlab::Workhorse.verify_api_request!(request.headers)
   end
 end
