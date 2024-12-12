@@ -1,5 +1,5 @@
 <script>
-import { GlTab, GlLoadingIcon, GlBadge } from '@gitlab/ui';
+import { GlTab, GlLoadingIcon, GlBadge, GlSearchBoxByType, GlAlert, GlSprintf } from '@gitlab/ui';
 import { s__ } from '~/locale';
 import {
   STATUS_RUNNING,
@@ -20,6 +20,9 @@ export default {
     GlTab,
     GlLoadingIcon,
     GlBadge,
+    GlSearchBoxByType,
+    GlAlert,
+    GlSprintf,
     WorkloadStats,
     WorkloadTable,
   },
@@ -75,6 +78,7 @@ export default {
       error: '',
       filterOption: '',
       k8sPods: [],
+      podsSearch: '',
     };
   },
   computed: {
@@ -108,9 +112,17 @@ export default {
     },
     filteredPods() {
       if (!this.k8sPods) return [];
-      if (!this.filterOption) return this.k8sPods;
+      if (!this.filterOption && !this.podsSearch) return this.k8sPods;
 
-      return this.k8sPods.filter((pod) => pod.status === this.filterOption);
+      let filteredPods = this.k8sPods;
+      if (this.filterOption) {
+        filteredPods = filteredPods.filter((pod) => pod.status === this.filterOption);
+      }
+
+      if (this.podsSearch) {
+        filteredPods = filteredPods.filter((pod) => pod.name.includes(this.podsSearch));
+      }
+      return filteredPods;
     },
   },
   methods: {
@@ -134,6 +146,8 @@ export default {
   },
   i18n: {
     podsTitle: s__('Environment|Pods'),
+    searchPlaceholder: s__('Environment|Search pod name'),
+    filteredText: s__('Environment|Showing search results for status: %{status}'),
   },
   PAGE_SIZE: 10,
   PODS_TABLE_FIELDS,
@@ -150,6 +164,25 @@ export default {
 
     <template v-else-if="!error">
       <workload-stats v-if="podStats" :stats="podStats" class="gl-mt-3" @select="filterPods" />
+
+      <gl-search-box-by-type
+        v-model.trim="podsSearch"
+        :placeholder="$options.i18n.searchPlaceholder"
+        class="mt-5"
+      />
+
+      <gl-alert
+        v-if="filterOption && podsSearch"
+        :dismissible="false"
+        :show-icon="false"
+        variant="tip"
+        class="mt-5"
+      >
+        <gl-sprintf :message="$options.i18n.filteredText">
+          <template #status>{{ filterOption }}</template>
+        </gl-sprintf>
+      </gl-alert>
+
       <workload-table
         v-if="k8sPods"
         :items="filteredPods"

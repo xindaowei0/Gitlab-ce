@@ -1,7 +1,7 @@
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
 import { shallowMount } from '@vue/test-utils';
-import { GlLoadingIcon, GlTab } from '@gitlab/ui';
+import { GlLoadingIcon, GlTab, GlSearchBoxByType, GlAlert, GlSprintf } from '@gitlab/ui';
 import waitForPromises from 'helpers/wait_for_promises';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import KubernetesPods from '~/environments/environment_details/components/kubernetes/kubernetes_pods.vue';
@@ -32,6 +32,8 @@ describe('~/environments/environment_details/components/kubernetes/kubernetes_po
   const findTab = () => wrapper.findComponent(GlTab);
   const findWorkloadStats = () => wrapper.findComponent(WorkloadStats);
   const findWorkloadTable = () => wrapper.findComponent(WorkloadTable);
+  const findSearchBox = () => wrapper.findComponent(GlSearchBoxByType);
+  const findAlert = () => wrapper.findComponent(GlAlert);
 
   const createApolloProvider = () => {
     const mockResolvers = {
@@ -49,6 +51,7 @@ describe('~/environments/environment_details/components/kubernetes/kubernetes_po
       apolloProvider,
       stubs: {
         GlTab,
+        GlSprintf,
       },
     });
   };
@@ -161,6 +164,53 @@ describe('~/environments/environment_details/components/kubernetes/kubernetes_po
 
       const filteredPods = mockPodsTableItems.filter((pod) => pod.status === status);
       expect(findWorkloadTable().props('items')).toMatchObject(filteredPods);
+    });
+
+    describe('searching pods', () => {
+      beforeEach(async () => {
+        createWrapper();
+        await waitForPromises();
+      });
+
+      it('filters pods when receives a search', async () => {
+        const searchTerm = 'agent-1';
+
+        findSearchBox().vm.$emit('input', searchTerm);
+        await nextTick();
+
+        const filteredPods = mockPodsTableItems.filter((pod) => pod.name.includes(searchTerm));
+        expect(findWorkloadTable().props('items')).toMatchObject(filteredPods);
+      });
+
+      it('filter search results for the selected statues', async () => {
+        const searchTerm = 'agent-1';
+        const status = 'Failed';
+        findWorkloadStats().vm.$emit('select', status);
+        await nextTick();
+
+        findSearchBox().vm.$emit('input', searchTerm);
+        await nextTick();
+
+        const filteredPods = mockPodsTableItems
+          .filter((pod) => pod.status === status)
+          .filter((pod) => pod.name.includes(searchTerm));
+        expect(findWorkloadTable().props('items')).toMatchObject(filteredPods);
+      });
+
+      it('shows a banner when search is performed with the status preselected', async () => {
+        const searchTerm = 'agent-1';
+        const status = 'Failed';
+
+        findWorkloadStats().vm.$emit('select', status);
+        await nextTick();
+
+        expect(findAlert().exists()).toBe(false);
+
+        findSearchBox().vm.$emit('input', searchTerm);
+        await nextTick();
+
+        expect(findAlert().text()).toBe(`Showing search results for status: ${status}`);
+      });
     });
   });
 
