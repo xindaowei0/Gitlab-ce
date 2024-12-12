@@ -7,10 +7,10 @@ class AddAmazonQToAiSettings < Gitlab::Database::Migration[2.2]
 
   def up
     with_lock_retries do
-      add_column :ai_settings, :amazon_q_oauth_application_id, :bigint, if_not_exists: true
-      add_column :ai_settings, :amazon_q_service_account_user_id, :bigint, if_not_exists: true
-      add_column :ai_settings, :amazon_q_ready, :boolean, default: false, null: false, if_not_exists: true
-      add_column :ai_settings, :amazon_q_role_arn, :text, if_not_exists: true
+      add_column :ai_settings, :amazon_q_oauth_application_id, :bigint
+      add_column :ai_settings, :amazon_q_service_account_user_id, :bigint
+      add_column :ai_settings, :amazon_q_ready, :boolean, default: false, null: false
+      add_column :ai_settings, :amazon_q_role_arn, :text
     end
 
     add_concurrent_index :ai_settings, :amazon_q_oauth_application_id

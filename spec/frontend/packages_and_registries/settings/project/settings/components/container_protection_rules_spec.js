@@ -33,7 +33,7 @@ describe('Container protection rules project settings', () => {
 
   const findSettingsBlock = () => wrapper.findComponent(SettingsSection);
   const findTable = () =>
-    extendedWrapper(wrapper.findByRole('table', { name: /protected container repositories/i }));
+    extendedWrapper(wrapper.findByRole('table', { name: /protected containers/i }));
   const findTableBody = () => extendedWrapper(findTable().findAllByRole('rowgroup').at(1));
   const findTableLoadingIcon = () => wrapper.findComponent(GlLoadingIcon);
   const findTableRow = (i) => extendedWrapper(findTableBody().findAllByRole('row').at(i));
@@ -109,7 +109,7 @@ describe('Container protection rules project settings', () => {
 
       expect(findTable().exists()).toBe(true);
 
-      containerProtectionRuleQueryPayload().data.project.containerProtectionRepositoryRules.nodes.forEach(
+      containerProtectionRuleQueryPayload().data.project.containerRegistryProtectionRules.nodes.forEach(
         (protectionRule, i) => {
           expect(findTableRowCell(i, 0).text()).toBe(protectionRule.repositoryPathPattern);
           expect(findTableRowCellComboboxSelectedOption(i, 1).text).toBe('Maintainer');
@@ -303,7 +303,12 @@ describe('Container protection rules project settings', () => {
             .findAllComponents('option')
             .wrappers.map((w) => w.text());
 
-          expect(accessLevelOptions).toEqual(['Maintainer', 'Owner', 'Admin']);
+          expect(accessLevelOptions).toEqual([
+            'Developer (default)',
+            'Maintainer',
+            'Owner',
+            'Admin',
+          ]);
         });
 
         describe('when value changes', () => {
@@ -440,7 +445,7 @@ describe('Container protection rules project settings', () => {
             const modalId = getBinding(findTableRowButtonDelete(0).element, 'gl-modal');
 
             expect(findModal().props('modal-id')).toBe(modalId);
-            expect(findModal().props('title')).toBe('Delete container repository protection rule?');
+            expect(findModal().props('title')).toBe('Delete container protection rule?');
             expect(findModal().text()).toContain(
               'Users with at least the Developer role for this project will be able to push and delete container images to this repository path.',
             );

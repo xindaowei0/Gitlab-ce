@@ -99,7 +99,7 @@ class IssuableBaseService < ::BaseContainerService
       params[id_key] = params[id_key].first(1)
     end
 
-    assignee_ids = User.id_in(params[id_key]).select { |assignee| user_can_read?(issuable, assignee) }.map(&:id)
+    assignee_ids = params[id_key].select { |assignee_id| user_can_read?(issuable, assignee_id) }
 
     if params[id_key].map(&:to_s) == [IssuableFinder::Params::NONE]
       params[id_key] = []
@@ -110,7 +110,11 @@ class IssuableBaseService < ::BaseContainerService
     end
   end
 
-  def user_can_read?(issuable, user)
+  def user_can_read?(issuable, user_id)
+    user = User.find_by_id(user_id)
+
+    return false unless user
+
     ability_name = :"read_#{issuable.to_ability_name}"
 
     can?(user, ability_name, issuable.resource_parent)
@@ -196,6 +200,7 @@ class IssuableBaseService < ::BaseContainerService
 
     params.delete(:remove_contacts)
     add_crm_contact_emails = params.delete(:add_contacts)
+    amazon_q_params = params.delete(:amazon_q)
 
     initialize_callbacks!(issuable)
     issuable.assign_attributes(allowed_create_params(params))
@@ -216,6 +221,8 @@ class IssuableBaseService < ::BaseContainerService
 
       after_create(issuable)
       set_crm_contacts(issuable, add_crm_contact_emails)
+      execute_amazon_q_trigger(amazon_q_params)
+
       execute_hooks(issuable)
 
       users_to_invalidate = issuable.allows_reviewers? ? issuable.assignees | issuable.reviewers : issuable.assignees
@@ -273,15 +280,11 @@ class IssuableBaseService < ::BaseContainerService
 
     old_associations = associations_before_update(issuable)
 
-    # We need to set the lock version early in case some of the callbacks below does a save
-    # that increments the lock version. This will prevent a stale lock version when we get to
-    # the `#assign_attributes` call below.
-    issuable.lock_version = params.delete(:lock_version) if params.key?(:lock_version)
-
     handle_quick_actions(issuable)
     filter_params(issuable)
 
     change_additional_attributes(issuable)
+    amazon_q_params = params.delete(:amazon_q)
 
     initialize_callbacks!(issuable)
 
@@ -322,12 +325,25 @@ class IssuableBaseService < ::BaseContainerService
         invalidate_cache_counts(issuable, users: affected_assignees.compact)
         after_update(issuable, old_associations)
         issuable.create_new_cross_references!(current_user)
-        execute_hooks(
-          issuable,
-          'update',
-          old_associations: old_associations
-        )
+        Gitlab::Database::QueryAnalyzers::PreventCrossDatabaseModification.temporary_ignore_tables_in_transaction(
+          %w[
+            internal_ids
+            issues
+            issue_user_mentions
+            issue_metrics
+            notes
+            system_note_metadata
+            vulnerability_issue_links
+          ], url: 'https://gitlab.com/gitlab-org/gitlab/-/issues/480369'
+        ) do
+          execute_hooks(
+            issuable,
+            'update',
+            old_associations: old_associations
+          )
+        end
 
+        execute_amazon_q_trigger(amazon_q_params)
         issuable.update_project_counter_caches if update_project_counters
       end
     end
@@ -620,6 +636,17 @@ class IssuableBaseService < ::BaseContainerService
     return if can?(current_user, :set_issue_crm_contacts, issuable)
 
     params.extract!(:add_contacts, :remove_contacts)
+  end
+
+  def execute_amazon_q_trigger(params)
+    return unless params
+
+    # TODO: Do we need to update the parameter here as well?
+    ::Ai::AmazonQ::AmazonQTriggerService.new(
+      user: current_user,
+      command: params[:command],
+      source: params[:source]
+    ).execute
   end
 end
 

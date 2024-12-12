@@ -17,6 +17,7 @@ module Gitlab
       UnexpectedIdentityError = Class.new(IdentityError)
       TooManyIdentitiesLinkedError = Class.new(IdentityError)
       MissingCompositeIdentityError = Class.new(::Gitlab::Access::AccessDeniedError)
+      MissingServiceAccountError = Class.new(::Gitlab::Access::AccessDeniedError)
 
       # TODO: why is this called 3 times in doorkeeper_access_spec.rb specs?
       def self.link_from_oauth_token(oauth_token)
@@ -25,11 +26,11 @@ module Gitlab
         end
       end
 
-      def self.link_from_job(job)
-        return unless Feature.enabled?(:composite_identity_in_ci, job&.user)
+      def self.link_from_web_request(service_account:, scope_user:)
+        raise MissingServiceAccountError, 'service account is required' unless service_account
 
-        fabricate(job.user).tap do |identity|
-          identity.link!(job.scoped_user) if identity&.composite?
+        fabricate(service_account).tap do |identity|
+          identity.link!(scope_user)
         end
       end
 
@@ -64,7 +65,9 @@ module Gitlab
       end
 
       def composite?
-        @user.has_composite_identity? && composite_identity_enabled?
+        return false unless composite_identity_enabled?
+
+        @user.has_composite_identity?
       end
 
       def sidekiq_link!(job)

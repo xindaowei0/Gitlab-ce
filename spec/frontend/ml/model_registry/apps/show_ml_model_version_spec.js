@@ -141,10 +141,9 @@ describe('ml/model_registry/apps/show_model_version.vue', () => {
 
     it('displays model version edit button', () => {
       expect(findModelVersionEditButton().props()).toMatchObject({
-        variant: 'default',
-        category: 'secondary',
+        variant: 'confirm',
+        category: 'primary',
       });
-      expect(findModelVersionEditButton().text()).toBe('Edit');
     });
 
     describe('when user has no permission to write model registry', () => {

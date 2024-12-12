@@ -95,7 +95,8 @@ module Gitlab
           ::Gitlab::SidekiqLogging::ConcurrencyLimitLogger.instance.deferred_log(job)
 
           concurrency_service.add_to_queue!(
-            job,
+            job['class'],
+            job['args'],
             current_context
           )
         end

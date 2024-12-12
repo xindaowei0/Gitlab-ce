@@ -84,6 +84,66 @@ RSpec.describe Gitlab::Auth::Identity, :request_store, feature_category: :system
     end
   end
 
+  describe '.link_from_web_request' do
+    let(:service_account) { create(:user) }
+    let(:scope_user) { create(:user) }
+
+    context 'when composite identity is enabled' do
+      it 'creates and links identity with scope user' do
+        identity = described_class.link_from_web_request(
+          service_account: service_account,
+          scope_user: scope_user
+        )
+
+        expect(identity.primary_user).to eq(service_account)
+        expect(identity.scoped_user).to eq(scope_user)
+        expect(identity).to be_linked
+      end
+    end
+
+    context 'when composite identity is disabled' do
+      before do
+        stub_feature_flags(composite_identity: false)
+      end
+
+      it 'creates identity without linking' do
+        identity = described_class.link_from_web_request(
+          service_account: service_account,
+          scope_user: scope_user
+        )
+
+        expect(identity.primary_user).to eq(service_account)
+        expect(identity).not_to be_linked
+      end
+    end
+
+    context 'with invalid service_account' do
+      it 'raises an error when service_account is not passed' do
+        expect do
+          described_class.link_from_web_request(
+            service_account: nil,
+            scope_user: scope_user
+          )
+        end.to raise_error(described_class::MissingServiceAccountError)
+      end
+    end
+
+    context 'when trying to link different scope users' do
+      let(:another_scope_user) { create(:user) }
+
+      it 'raises IdentityLinkMismatchError when trying to link different scope users' do
+        identity = described_class.link_from_web_request(
+          service_account: service_account,
+          scope_user: scope_user
+        )
+
+        expect do
+          identity.link!(another_scope_user)
+        end.to raise_error(described_class::IdentityLinkMismatchError)
+      end
+    end
+  end
+
   describe '.fabricate' do
     subject(:identity) { described_class.fabricate(primary_user) }
 

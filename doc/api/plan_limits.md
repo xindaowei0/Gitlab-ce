@@ -10,14 +10,12 @@ DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** Self-managed
 
-Use this API to interact with the application limits for your existing subscription plan.
+The plan limits API allows you to maintain the application limits for the existing subscription plans.
 
 The existing plans depend on the GitLab edition. In the Community Edition, only the plan `default`
 is available. In the Enterprise Edition, additional plans are available as well.
 
-Prerequisites:
-
-- You must have administrator access to the instance.
+Administrator access is required to use this API.
 
 ## Get current plan limits
 

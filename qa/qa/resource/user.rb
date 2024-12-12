@@ -1,12 +1,13 @@
 # frozen_string_literal: true
 
+# rubocop:disable Cop/UserAdmin -- does not apply to test resource
 module QA
   module Resource
     class User < Base
       InvalidUserError = Class.new(RuntimeError)
 
       attr_reader :unique_id
-      attr_writer :username, :password, :ldap_user
+      attr_writer :username, :password
       attr_accessor :admin,
         :provider,
         :extern_uid,
@@ -48,7 +49,6 @@ module QA
         @email_domain = 'example.com'
         @with_personal_access_token = false
         @personal_access_tokens = []
-        @ldap_user = false
       end
 
       def admin?
@@ -58,10 +58,12 @@ module QA
       def username
         @username || "qa-user-#{unique_id}"
       end
+      alias_method :ldap_username, :username
 
       def password
         @password ||= "Pa$$w0rd"
       end
+      alias_method :ldap_password, :password
 
       def name
         @name ||= api_resource&.dig(:name) || "QA User #{unique_id}"
@@ -86,7 +88,7 @@ module QA
         @commit_email ||= begin
           api_commit_email = api_resource&.dig(:commit_email)
 
-          api_commit_email && !api_commit_email.empty? ? api_commit_email : "#{username}@#{email_domain}"
+          api_commit_email && !api_commit_email.empty? ? api_commit_email : Runtime::User.default_email
         end
       end
 
@@ -218,13 +220,6 @@ module QA
         parse_body(resp)
       end
 
-      # User registered through LDAP protocol
-      #
-      # @return [Boolean]
-      def ldap_user?
-        @ldap_user
-      end
-
       # Create new personal access token for user
       #
       # @return [QA::Resource::PersonalAccessToken]
@@ -290,7 +285,7 @@ module QA
       #
       # @return [QA::Runtime::API::Client]
       def api_client
-        @api_client ||= Runtime::User::Store.admin_api_client || Runtime::User::Store.user_api_client
+        @api_client ||= Runtime::UserStore.admin_api_client || Runtime::UserStore.user_api_client
       end
 
       protected
@@ -345,5 +340,6 @@ module QA
     end
   end
 end
+# rubocop:enable Cop/UserAdmin
 
 QA::Resource::User.prepend_mod_with("Resource::User", namespace: QA)

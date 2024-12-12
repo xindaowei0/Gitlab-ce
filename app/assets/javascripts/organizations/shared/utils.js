@@ -34,7 +34,7 @@ export const formatGroups = (groups) =>
     }) => ({
       ...group,
       id: getIdFromGraphQLId(id),
-      avatarLabel: fullName,
+      name: fullName,
       fullName,
       webUrl,
       parent: parent?.id || null,
