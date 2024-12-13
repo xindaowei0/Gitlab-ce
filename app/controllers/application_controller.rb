@@ -90,10 +90,6 @@ class ApplicationController < BaseActionController
     render_403
   end
 
-  rescue_from ActionController::InvalidAuthenticityToken do
-    render_403
-  end
-
   rescue_from Browser::Error do |e|
     render plain: e.message, status: :forbidden
   end
@@ -228,9 +224,7 @@ class ApplicationController < BaseActionController
   end
 
   def after_sign_in_path_for(resource)
-    redirect_location = stored_location_for(:redirect)
-    redirect_location ||= stored_location_for(resource) if resource.present?
-    redirect_location || root_path
+    stored_location_for(:redirect) || stored_location_for(resource) || root_path
   end
 
   def after_sign_out_path_for(resource)

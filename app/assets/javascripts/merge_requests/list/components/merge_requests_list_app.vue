@@ -68,7 +68,6 @@ import {
   PARAM_PAGE_BEFORE,
   PARAM_STATE,
   urlSortParams,
-  PARAM_SORT,
 } from '~/issues/list/constants';
 import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
 import MergeRequestReviewers from '~/issuable/components/merge_request_reviewers.vue';
@@ -83,7 +82,6 @@ import searchLabelsQuery from '../queries/search_labels.query.graphql';
 import MergeRequestStatistics from './merge_request_statistics.vue';
 import MergeRequestMoreActionsDropdown from './more_actions_dropdown.vue';
 import EmptyState from './empty_state.vue';
-import DiscussionsBadge from './discussions_badge.vue';
 
 const UserToken = () => import('~/vue_shared/components/filtered_search_bar/tokens/user_token.vue');
 const BranchToken = () =>
@@ -119,7 +117,6 @@ export default {
     EmptyState,
     IssuableMilestone,
     IssuableByEmail,
-    DiscussionsBadge,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -463,11 +460,6 @@ export default {
     },
   },
   watch: {
-    $route(newValue, oldValue) {
-      if (newValue.fullPath !== oldValue.fullPath) {
-        this.updateData(getParameterByName(PARAM_SORT));
-      }
-    },
     state: {
       handler(val) {
         document
@@ -711,7 +703,6 @@ export default {
       :sort-options="sortOptions"
       :initial-sort-by="sortKey"
       :issuables="mergeRequests"
-      issuable-symbol="!"
       :error="mergeRequestsError"
       :tabs="$options.mergeRequestListTabs"
       :current-tab="state"
@@ -734,13 +725,7 @@ export default {
     >
       <template #nav-actions>
         <div class="gl-flex gl-gap-3">
-          <gl-button
-            v-if="mergeTrainsPath"
-            :href="mergeTrainsPath"
-            data-testid="merge-trains"
-            variant="link"
-            class="gl-mr-3"
-          >
+          <gl-button v-if="mergeTrainsPath" :href="mergeTrainsPath" data-testid="merge-trains">
             {{ __('Merge trains') }}
           </gl-button>
           <gl-button
@@ -801,21 +786,15 @@ export default {
         </span>
       </template>
 
-      <template #discussions="{ issuable = {} }">
-        <li v-if="issuable.resolvableDiscussionsCount" class="!gl-mr-0 gl-hidden sm:gl-inline-flex">
-          <discussions-badge :merge-request="issuable" />
-        </li>
-      </template>
-
       <template #statistics="{ issuable = {} }">
-        <li v-if="issuable.upvotes || issuable.downvotes" class="!gl-mr-0">
+        <li class="!gl-mr-0">
           <merge-request-statistics :merge-request="issuable" />
         </li>
       </template>
 
       <template #approval-status="{ issuable = {} }">
-        <li v-if="issuable.approvalsRequired || issuable.approvedBy.nodes.length" class="!gl-mr-0">
-          <approval-count :merge-request="issuable" full-text class="gl-mt-1" />
+        <li class="!gl-mr-0">
+          <approval-count :merge-request="issuable" full-text />
         </li>
       </template>
 

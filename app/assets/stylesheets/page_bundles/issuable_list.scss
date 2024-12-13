@@ -74,7 +74,7 @@
       }
 
       .milestone {
-        @apply gl-text-subtle;
+        color: var(--gray-700, $gray-700);
       }
     }
 

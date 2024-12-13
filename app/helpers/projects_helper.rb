@@ -439,11 +439,12 @@ module ProjectsHelper
   end
 
   def show_lfs_misconfiguration_banner?(project)
-    return false unless Feature.enabled?(:lfs_misconfiguration_banner, project)
-    return false unless project.repository && project.lfs_enabled?
+    return false unless Feature.enabled?(:lfs_misconfiguration_banner)
+    return false unless project.repository
+    return false unless project.lfs_enabled?
 
     Rails.cache.fetch("show_lfs_misconfiguration_banner_#{project.id}", expires_in: 5.minutes) do
-      project.lfs_objects_projects.project_repository_type.any? && !project.repository.has_gitattributes?
+      project.lfs_objects.any? && !project.repository.has_gitattributes?
     end
   end
 
@@ -509,11 +510,12 @@ module ProjectsHelper
     return unless current_user
     return if project.empty_repo?
 
-    if current_user.already_forked?(project) && !current_user.has_forkable_groups?
+    if current_user.already_forked?(project) && current_user.forkable_namespaces.size < 2
       user_fork_url = namespace_project_path(current_user, current_user.fork_of(project))
     end
 
     {
+      can_create_fork: can?(current_user, :create_fork).to_s,
       can_fork_project: can?(current_user, :fork_project, project).to_s,
       can_read_code: can?(current_user, :read_code, project).to_s,
       forks_count: project.forks_count,
@@ -769,7 +771,6 @@ module ProjectsHelper
       Gitlab::Access::NO_ACCESS => _('No access'),
       Gitlab::Access::MINIMAL_ACCESS => _("Minimal Access"),
       Gitlab::Access::GUEST => _('Guest'),
-      Gitlab::Access::PLANNER => _('Planner'),
       Gitlab::Access::REPORTER => _('Reporter'),
       Gitlab::Access::DEVELOPER => _('Developer'),
       Gitlab::Access::MAINTAINER => _('Maintainer'),
@@ -909,6 +910,15 @@ module ProjectsHelper
     Gitlab::VisibilityLevel.values.select do |level|
       project.visibility_level_allowed?(level) && restricted_levels.exclude?(level)
     end
+  end
+
+  def find_file_path(ref_type: nil)
+    return unless @project && !@project.empty_repo?
+    return unless can?(current_user, :read_code, @project)
+
+    ref = @ref || @project.repository.root_ref
+
+    project_find_file_path(@project, ref, ref_type: ref_type)
   end
 
   def can_show_last_commit_in_list?(project)

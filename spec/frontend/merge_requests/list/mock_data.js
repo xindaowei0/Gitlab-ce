@@ -22,8 +22,7 @@ export const getQueryResponse = {
             title: 'Merge request title',
             updatedAt: '2021-05-22T04:08:01Z',
             upvotes: 3,
-            resolvedDiscussionsCount: 4,
-            resolvableDiscussionsCount: 4,
+            userDiscussionsCount: 4,
             webUrl: 'project/-/merge_requests/789',
             assignees: {
               nodes: [
