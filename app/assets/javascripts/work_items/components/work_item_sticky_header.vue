@@ -6,7 +6,7 @@ import ConfidentialityBadge from '~/vue_shared/components/confidentiality_badge.
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { isNotesWidget } from '../utils';
 import WorkItemActions from './work_item_actions.vue';
-import TodosToggle from './shared/todos_toggle.vue';
+import WorkItemTodos from './work_item_todos.vue';
 import WorkItemStateBadge from './work_item_state_badge.vue';
 import WorkItemNotificationsWidget from './work_item_notifications_widget.vue';
 
@@ -16,7 +16,7 @@ export default {
     GlIntersectionObserver,
     GlLoadingIcon,
     WorkItemActions,
-    TodosToggle,
+    WorkItemTodos,
     ConfidentialityBadge,
     WorkItemStateBadge,
     WorkItemNotificationsWidget,
@@ -71,15 +71,6 @@ export default {
       required: false,
       default: 0,
     },
-    isGroup: {
-      type: Boolean,
-      required: true,
-    },
-    allowedChildTypes: {
-      type: Array,
-      required: false,
-      default: () => [],
-    },
   },
   computed: {
     canUpdate() {
@@ -105,9 +96,6 @@ export default {
     },
     newTodoAndNotificationsEnabled() {
       return this.glFeatures.notificationsTodosButtons;
-    },
-    widgets() {
-      return this.workItem.widgets;
     },
   },
   WORKSPACE_PROJECT,
@@ -138,7 +126,7 @@ export default {
           />
           <locked-badge v-if="isDiscussionLocked" :issuable-type="workItemType" />
           <gl-link
-            class="gl-mr-auto gl-block gl-truncate gl-pr-3 gl-font-bold gl-text-strong"
+            class="gl-mr-auto gl-block gl-truncate gl-pr-3 gl-font-bold gl-text-black"
             href="#top"
             :title="workItem.title"
           >
@@ -153,13 +141,13 @@ export default {
           >
             {{ __('Edit') }}
           </gl-button>
-          <todos-toggle
+          <work-item-todos
             v-if="showWorkItemCurrentUserTodos"
-            :item-id="workItem.id"
+            :work-item-id="workItem.id"
+            :work-item-iid="workItem.iid"
+            :work-item-fullpath="projectFullPath"
             :current-user-todos="currentUserTodos"
-            todos-button-type="secondary"
-            @todosUpdated="$emit('todosUpdated', $event)"
-            @error="updateError = $event"
+            @error="$emit('error')"
           />
           <work-item-notifications-widget
             v-if="newTodoAndNotificationsEnabled"
@@ -187,16 +175,12 @@ export default {
             :work-item-state="workItem.state"
             :is-modal="isModal"
             :work-item-author-id="workItemAuthorId"
-            :is-group="isGroup"
-            :widgets="widgets"
-            :allowed-child-types="allowedChildTypes"
             @deleteWorkItem="$emit('deleteWorkItem')"
             @toggleWorkItemConfidentiality="
               $emit('toggleWorkItemConfidentiality', !workItem.confidential)
             "
             @error="$emit('error')"
             @promotedToObjective="$emit('promotedToObjective')"
-            @workItemTypeChanged="$emit('workItemTypeChanged')"
             @workItemStateUpdated="$emit('workItemStateUpdated')"
             @toggleReportAbuseModal="$emit('toggleReportAbuseModal', true)"
           />

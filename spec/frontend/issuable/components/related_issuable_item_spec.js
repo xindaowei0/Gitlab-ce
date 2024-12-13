@@ -3,7 +3,7 @@ import { nextTick } from 'vue';
 import { shallowMount } from '@vue/test-utils';
 import { TEST_HOST } from 'helpers/test_constants';
 import IssueDueDate from '~/boards/components/issue_due_date.vue';
-import { localeDateFormat } from '~/lib/utils/datetime_utility';
+import { formatDate } from '~/lib/utils/datetime_utility';
 import { updateHistory } from '~/lib/utils/url_utility';
 import { stubComponent } from 'helpers/stub_component';
 import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
@@ -80,7 +80,7 @@ describe('RelatedIssuableItem', () => {
   it('does not render token state', () => {
     mountComponent();
 
-    expect(wrapper.find('.gl-text-subtle svg').exists()).toBe(false);
+    expect(wrapper.find('.text-secondary svg').exists()).toBe(false);
   });
 
   it('does not render remove button', () => {
@@ -111,7 +111,7 @@ describe('RelatedIssuableItem', () => {
     it('renders state title', () => {
       mountComponent({ props: { state: 'opened' } });
       const stateTitle = findIcon().attributes('title');
-      const formattedCreateDate = localeDateFormat.asDateTimeFull.format(defaultProps.createdAt);
+      const formattedCreateDate = formatDate(defaultProps.createdAt);
 
       expect(stateTitle).toContain('Created');
       expect(stateTitle).toContain(`<span class="gl-text-tertiary">${formattedCreateDate}</span>`);

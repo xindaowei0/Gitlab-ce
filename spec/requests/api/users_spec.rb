@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feature_category: :user_management do
+RSpec.describe API::Users, :aggregate_failures, feature_category: :user_management do
   include WorkhorseHelpers
   include KeysetPaginationHelpers
   include CryptoHelpers
@@ -12,7 +12,6 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
   let_it_be(:key) { create(:key, user: user) }
   let_it_be(:gpg_key) { create(:gpg_key, user: user) }
   let_it_be(:email) { create(:email, user: user) }
-  let_it_be(:organization) { create(:organization) }
 
   let(:blocked_user) { create(:user, :blocked) }
   let(:omniauth_user) { create(:omniauth_user) }
@@ -243,7 +242,7 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
             expect(json_response.second['username']).to eq('a-user2')
           end
 
-          it 'preserves requested ordering with order_by and sort', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/500623' do
+          it 'preserves requested ordering with order_by and sort' do
             get api(path, user, admin_mode: true), params: { search: first_user.username, order_by: 'name', sort: 'desc' }
 
             expect(response).to have_gitlab_http_status(:ok)
@@ -946,7 +945,7 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
       let(:job_title) { 'Fullstack Engineer' }
 
       before do
-        user.update!(job_title: job_title)
+        create(:user_detail, user: user, job_title: job_title)
       end
 
       it 'returns job title of a user' do
@@ -4901,11 +4900,10 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
 
   describe 'POST /users/:user_id/personal_access_tokens', :with_current_organization do
     let(:name) { 'new pat' }
-    let(:description) { 'new pat description' }
     let(:expires_at) { 3.days.from_now.to_date.to_s }
     let(:scopes) { %w[api read_user] }
     let(:path) { "/users/#{user.id}/personal_access_tokens" }
-    let(:params) { { name: name, scopes: scopes, expires_at: expires_at, description: description } }
+    let(:params) { { name: name, scopes: scopes, expires_at: expires_at } }
 
     it_behaves_like 'POST request permissions for admin mode'
 
@@ -4942,7 +4940,6 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
 
       expect(response).to have_gitlab_http_status(:created)
       expect(json_response['name']).to eq(name)
-      expect(json_response['description']).to eq(description)
       expect(json_response['scopes']).to eq(scopes)
       expect(json_response['expires_at']).to eq(expires_at)
       expect(json_response['id']).to be_present
@@ -4978,10 +4975,9 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
     using RSpec::Parameterized::TableSyntax
 
     let(:name) { 'new pat' }
-    let(:description) { 'new pat description' }
     let(:scopes) { %w[k8s_proxy] }
     let(:path) { "/user/personal_access_tokens" }
-    let(:params) { { name: name, scopes: scopes, description: description } }
+    let(:params) { { name: name, scopes: scopes } }
 
     let(:all_scopes) do
       ::Gitlab::Auth::API_SCOPES + ::Gitlab::Auth::AI_FEATURES_SCOPES + ::Gitlab::Auth::OPENID_SCOPES +
@@ -5048,7 +5044,6 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
 
       expect(response).to have_gitlab_http_status(:created)
       expect(json_response['name']).to eq(name)
-      expect(json_response['description']).to eq(description)
       expect(json_response['scopes']).to eq(scopes)
       expect(json_response['expires_at']).to eq(1.day.from_now.to_date.to_s)
       expect(json_response['id']).to be_present
@@ -5059,7 +5054,7 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
     end
 
     context 'when expires_at at is given' do
-      let(:params) { { name: name, scopes: scopes, expires_at: expires_at, description: description } }
+      let(:params) { { name: name, scopes: scopes, expires_at: expires_at } }
 
       context 'when expires_at is in the past' do
         let(:expires_at) { 1.day.ago }
@@ -5080,7 +5075,6 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
 
           expect(response).to have_gitlab_http_status(:created)
           expect(json_response['name']).to eq(name)
-          expect(json_response['description']).to eq(description)
           expect(json_response['scopes']).to eq(scopes)
           expect(json_response['expires_at']).to eq(1.month.from_now.to_date.to_s)
           expect(json_response['id']).to be_present
@@ -5169,12 +5163,11 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
 
   describe 'POST /users/:user_id/impersonation_tokens', :with_current_organization do
     let(:name) { 'my new pat' }
-    let(:description) { 'my new pat description' }
     let(:expires_at) { '2016-12-28' }
     let(:scopes) { %w[api read_user] }
     let(:impersonation) { true }
     let(:path) { "/users/#{user.id}/impersonation_tokens" }
-    let(:params) { { name: name, expires_at: expires_at, scopes: scopes, impersonation: impersonation, description: description } }
+    let(:params) { { name: name, expires_at: expires_at, scopes: scopes, impersonation: impersonation } }
 
     it_behaves_like 'POST request permissions for admin mode'
 
@@ -5212,7 +5205,6 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
 
       expect(response).to have_gitlab_http_status(:created)
       expect(json_response['name']).to eq(name)
-      expect(json_response['description']).to eq(description)
       expect(json_response['scopes']).to eq(scopes)
       expect(json_response['expires_at']).to eq(expires_at)
       expect(json_response['id']).to be_present

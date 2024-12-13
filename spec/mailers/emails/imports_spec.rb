@@ -29,10 +29,7 @@ RSpec.describe Emails::Imports, feature_category: :importers do
   end
 
   describe '#bulk_import_complete' do
-    let(:bulk_import) { build_stubbed(:bulk_import, :finished) }
-    let!(:bulk_configuration) { build(:bulk_import_configuration, bulk_import: bulk_import, url: url) }
-    let(:url) { 'http://user:secret@example.com' }
-    let(:masked_url) { 'http://*****:*****@example.com' }
+    let(:bulk_import) { build_stubbed(:bulk_import, :finished, :with_configuration) }
 
     subject { Notify.bulk_import_complete('user_id', 'bulk_import_id') }
 
@@ -42,11 +39,11 @@ RSpec.describe Emails::Imports, feature_category: :importers do
     end
 
     it 'sends complete email' do
-      is_expected.to have_subject("Import from #{masked_url} completed")
+      is_expected.to have_subject("Import from #{bulk_import.configuration.url} completed")
       is_expected.to have_content('Import completed')
       is_expected.to have_content("The import you started on " \
         "#{I18n.l(bulk_import.created_at.to_date, format: :long)} " \
-        "from #{masked_url} has completed. You can now review your import results.")
+        "from #{bulk_import.configuration.url} has completed. You can now review your import results.")
       is_expected.to have_body_text(history_import_bulk_import_url(bulk_import.id))
     end
   end
@@ -94,9 +91,7 @@ RSpec.describe Emails::Imports, feature_category: :importers do
     let(:user) { build_stubbed(:user) }
     let(:group) { build_stubbed(:group) }
     let(:source_user) do
-      build_stubbed(
-        :import_source_user, :awaiting_approval, :with_reassigned_by_user, namespace: group, reassign_to_user: user
-      )
+      build_stubbed(:import_source_user, :with_reassigned_by_user, namespace: group, reassign_to_user: user)
     end
 
     subject { Notify.import_source_user_reassign('user_id') }
@@ -106,7 +101,7 @@ RSpec.describe Emails::Imports, feature_category: :importers do
     end
 
     it 'sends reassign email' do
-      is_expected.to have_subject("Reassignments in #{group.full_path} waiting for review")
+      is_expected.to have_subject("Reassignments on #{group.full_path} waiting for review")
       is_expected.to have_content("Imported from: #{source_user.source_hostname}")
       is_expected.to have_content("Original user: #{source_user.source_name} (@#{source_user.source_username})")
       is_expected.to have_content("Imported to: #{group.name}")
@@ -114,7 +109,7 @@ RSpec.describe Emails::Imports, feature_category: :importers do
       is_expected.to have_content(
         "Reassigned by: #{source_user.reassigned_by_user.name} (@#{source_user.reassigned_by_user.username})"
       )
-      is_expected.to have_body_text(import_source_user_url(source_user.reassignment_token))
+      is_expected.to have_body_text(import_source_user_url(source_user))
     end
 
     it_behaves_like 'appearance header and footer enabled'
@@ -137,7 +132,7 @@ RSpec.describe Emails::Imports, feature_category: :importers do
 
     it 'sends rejected email' do
       is_expected.to deliver_to(owner.email)
-      is_expected.to have_subject("Reassignments in #{group.full_path} rejected")
+      is_expected.to have_subject("Reassignments on #{group.full_path} rejected")
       is_expected.to have_content('Reassignment rejected')
       is_expected.to have_content("#{user.name} (@#{user.username}) has declined your request")
       is_expected.to have_body_text(group_group_members_url(group, tab: 'placeholders'))

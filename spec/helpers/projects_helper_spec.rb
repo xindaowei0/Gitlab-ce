@@ -878,7 +878,6 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
   describe '#show_lfs_misconfiguration_banner?' do
     before do
       allow(project).to receive(:lfs_enabled?).and_return(true)
-      allow(project.repository).to receive(:has_gitattributes?).and_return(true)
     end
 
     subject { helper.show_lfs_misconfiguration_banner?(project) }
@@ -886,60 +885,37 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
     it { is_expected.to be_falsey }
 
     context 'when the project contains an lfs_object' do
-      context 'which belongs to the project repository' do
+      before do
+        create(:lfs_objects_project, project: project)
+      end
+
+      context 'when it does not have a .gitattributes file' do
         before do
-          create(:lfs_objects_project, :project_repository_type, project: project)
+          allow(project.repository).to receive(:has_gitattributes?).and_return(false)
         end
 
-        it { is_expected.to be_falsey }
+        it { is_expected.to be_truthy }
 
-        context 'when it does not have a .gitattributes file' do
+        context 'when lfs is not enabled' do
           before do
-            allow(project.repository).to receive(:has_gitattributes?).and_return(false)
+            allow(project).to receive(:lfs_enabled?).and_return(false)
           end
 
-          it { is_expected.to be_truthy }
+          it { is_expected.to be_falsey }
+        end
 
-          context 'when lfs is not enabled' do
-            before do
-              allow(project).to receive(:lfs_enabled?).and_return(false)
-            end
-
-            it { is_expected.to be_falsey }
+        context 'when lfs_misconfiguration_banner feature flag is disabled' do
+          before do
+            stub_feature_flags(lfs_misconfiguration_banner: false)
           end
 
-          context 'when lfs_misconfiguration_banner feature flag is disabled' do
-            before do
-              stub_feature_flags(lfs_misconfiguration_banner: false)
-            end
-
-            it { is_expected.to be_falsey }
-          end
+          it { is_expected.to be_falsey }
         end
       end
 
-      context 'which belongs to the wiki repository' do
+      context 'when it does have a .gitattributes file' do
         before do
-          allow(project.repository).to receive(:has_gitattributes?).and_return(false)
-          create(:lfs_objects_project, :wiki_repository_type, project: project)
-        end
-
-        it { is_expected.to be_falsey }
-      end
-
-      context 'which belongs to the design repository' do
-        before do
-          allow(project.repository).to receive(:has_gitattributes?).and_return(false)
-          create(:lfs_objects_project, :design_repository_type, project: project)
-        end
-
-        it { is_expected.to be_falsey }
-      end
-
-      context 'which does not have a repository_type' do
-        before do
-          allow(project.repository).to receive(:has_gitattributes?).and_return(false)
-          create(:lfs_objects_project, :null_repository_type, project: project)
+          allow(project.repository).to receive(:has_gitattributes?).and_return(true)
         end
 
         it { is_expected.to be_falsey }
@@ -976,7 +952,7 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
     end
 
     it 'includes project_permissions_settings' do
-      settings = subject[:currentSettings]
+      settings = subject.dig(:currentSettings)
 
       expect(settings).to include(
         packagesEnabled: !!project.packages_enabled,
@@ -1132,6 +1108,7 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
       forks_count: 4,
       project_full_path: project_path,
       project_forks_url: project_forks_path,
+      can_create_fork: "true",
       can_fork_project: "true",
       can_read_code: "true",
       new_fork_url: project_new_fork_path
@@ -1142,12 +1119,14 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
 
     subject { helper.fork_button_data_attributes(project) }
 
-    where(:has_user, :project_already_forked, :has_forkable_groups, :expected) do
-      false | false | false | nil
-      true  | false | false | data_attributes_without_user_fork_url
-      true  | false | true  | data_attributes_without_user_fork_url
-      true  | true  | false | data_attributes_with_user_fork_url
-      true  | true  | true  | data_attributes_without_user_fork_url
+    # The stubs for the forkable namespaces seem not to make sense (they're just numbers),
+    # but they're set up that way because we don't really care about what the array contains, only about its length
+    where(:has_user, :project_already_forked, :forkable_namespaces, :expected) do
+      false | false | []     | nil
+      true  | false | [0]    | data_attributes_without_user_fork_url
+      true  | false | [0, 1] | data_attributes_without_user_fork_url
+      true  | true  | [0]    | data_attributes_with_user_fork_url
+      true  | true  | [0, 1] | data_attributes_without_user_fork_url
     end
 
     with_them do
@@ -1157,9 +1136,10 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
         allow(helper).to receive(:current_user).and_return(current_user)
         allow(user).to receive(:can?).and_call_original
         allow(user).to receive(:can?).with(:fork_project, project).and_return(true)
+        allow(user).to receive(:can?).with(:create_fork).and_return(true)
         allow(user).to receive(:can?).with(:create_projects, anything).and_return(true)
         allow(user).to receive(:already_forked?).with(project).and_return(project_already_forked)
-        allow(user).to receive(:has_forkable_groups?).and_return(has_forkable_groups)
+        allow(user).to receive(:forkable_namespaces).and_return(forkable_namespaces)
 
         allow(project).to receive(:forks_count).and_return(4)
         allow(project).to receive(:full_path).and_return(project_path)
@@ -1974,49 +1954,6 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
           'paths_to_exclude_sort_on' => [starred_explore_projects_path, explore_root_path]
         }
       )
-    end
-  end
-
-  describe '#dashboard_projects_app_data' do
-    it 'returns expected json' do
-      expect(Gitlab::Json.parse(helper.dashboard_projects_app_data)).to eq(
-        {
-          'initial_sort' => 'created_desc',
-          'programming_languages' => ProgrammingLanguage.most_popular,
-          'empty_state_projects_svg_path' => helper.image_path('illustrations/empty-state/empty-projects-md.svg'),
-          'empty_state_search_svg_path' => helper.image_path('illustrations/empty-state/empty-search-md.svg')
-        }
-      )
-    end
-  end
-
-  describe '#show_dashboard_projects_welcome_page?' do
-    where(:request_path, :authorized_projects, :result) do
-      [
-        [:root_path, [], true],
-        [:root_dashboard_path, [], true],
-        [:dashboard_projects_path, [], true],
-        [:contributed_dashboard_projects_path, [], true],
-        [:root_path, [ref(:project)], false],
-        [:root_dashboard_path, [ref(:project)], false],
-        [:dashboard_projects_path, [ref(:project)], false],
-        [:contributed_dashboard_projects_path, [ref(:project)], false],
-        [:starred_dashboard_projects_path, [], false],
-        [:starred_dashboard_projects_path, [ref(:project)], false]
-      ]
-    end
-
-    with_them do
-      let(:request) { instance_double(ActionDispatch::Request, path: helper.send(request_path)) }
-
-      before do
-        allow(helper).to receive(:request).and_return(request)
-        allow(user).to receive(:authorized_projects).and_return(authorized_projects)
-      end
-
-      it 'returns the correct boolean response' do
-        expect(helper.show_dashboard_projects_welcome_page?).to eq(result)
-      end
     end
   end
 end

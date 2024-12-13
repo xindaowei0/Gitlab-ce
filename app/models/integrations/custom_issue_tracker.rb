@@ -1,8 +1,7 @@
 # frozen_string_literal: true
 
 module Integrations
-  class CustomIssueTracker < Integration
-    include Base::IssueTracker
+  class CustomIssueTracker < BaseIssueTracker
     include HasIssueTrackerFields
 
     validates :project_url, :issues_url, :new_issue_url, presence: true, public_url: true, if: :activated?
@@ -17,7 +16,7 @@ module Integrations
 
     def self.help
       build_help_page_url(
-        'user/project/integrations/custom_issue_tracker.md',
+        'user/project/integrations/custom_issue_tracker',
         s_("IssueTracker|Use a custom issue tracker that is not in the integration list.")
       )
     end

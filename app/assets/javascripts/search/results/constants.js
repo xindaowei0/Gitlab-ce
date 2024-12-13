@@ -1,4 +1,4 @@
-export const DEFAULT_FETCH_CHUNKS = 5;
+export const DEFAULT_FETCH_CHUNKS = 50;
 export const PROJECT_GRAPHQL_ID_TYPE = 'Project';
 export const GROUP_GRAPHQL_ID_TYPE = 'Group';
 export const SEARCH_RESULTS_DEBOUNCE = 500;
@@ -10,10 +10,9 @@ export const DEFAULT_HEADER_LABEL_COLOR = '#D9C2EE';
 
 export const CODE_THEME_DARK = 'dark';
 export const CODE_THEME_DEFAULT = 'white';
-export const CODE_THEME_NONE = 'none';
 export const CODE_THEME_MONOKAI = 'monokai';
 export const CODE_THEME_SOLARIZED_DARK = 'solarized-dark';
 export const CODE_THEME_SOLARIZED_LIGHT = 'solarized-light';
 
-export const BORDER_DARK = 'multimatch-divider-dark';
-export const BORDER_LIGHT = 'multimatch-divider-light';
+export const BORDER_DARK = '!gl-border-b-gray-100';
+export const BORDER_LIGHT = '!gl-border-b-gray-700';

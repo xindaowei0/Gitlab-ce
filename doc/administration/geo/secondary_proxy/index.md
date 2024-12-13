@@ -10,14 +10,7 @@ DETAILS:
 **Tier:** Premium, Ultimate
 **Offering:** Self-managed
 
-> - HTTP proxying for secondary sites with separate URLs [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/346112) in GitLab 14.5 [with a flag](../../../administration/feature_flags.md) named `geo_secondary_proxy_separate_urls`. Disabled by default.
-> - [Enabled on GitLab.com, self-managed and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/issues/346112) in GitLab 15.1.
-
-FLAG:
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
-The `geo_secondary_proxy_separate_urls` feature flag is planned to be deprecated and removed in a future release.
-Support for read-only Geo secondary sites is proposed in [issue 366810](https://gitlab.com/gitlab-org/gitlab/-/issues/366810).
+> - HTTP proxying for secondary sites with separate URLs is [enabled by default](https://gitlab.com/gitlab-org/gitlab/-/issues/346112) in GitLab 15.1.
 
 Secondary sites behave as full read-write GitLab instances. They transparently proxy all operations to the primary site, with [some notable exceptions](#features-accelerated-by-secondary-geo-sites).
 
@@ -27,10 +20,7 @@ This behavior enables use-cases including:
 - Geographically load-balancing traffic without worrying about write access.
 
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
-For an overview, see [Geo proxying for secondary sites](https://www.youtube.com/watch?v=TALLy7__Na8).
-<!-- Video published on 2022-01-26 -->
-
-For known issues, see [proxying-related items in the Geo documentation](../index.md#known-issues).
+For an overview, see: [Secondary proxying using geographic load-balancer and AWS Route53](https://www.youtube.com/watch?v=TALLy7__Na8).
 
 ## Set up a unified URL for Geo sites
 
@@ -89,12 +79,12 @@ routing configurations. To create a traffic policy:
    1. Select **Connect to**, then select **New endpoint**.
    1. Choose **Type** `value` and fill it in with `<your **secondary** IP address>`.
 
-   ![Add traffic policy endpoints](img/single_url_add_traffic_policy_endpoints_v14_5.png)
+   ![Add traffic policy endpoints](img/single_url_add_traffic_policy_endpoints.png)
 
 1. Select **Create traffic policy**.
 1. Fill in **Policy record DNS name** with `gitlab`.
 
-   ![Create policy records with traffic policy](img/single_url_create_policy_records_with_traffic_policy_v14_5.png)
+   ![Create policy records with traffic policy](img/single_url_create_policy_records_with_traffic_policy.png)
 
 1. Select **Create policy records**.
 
@@ -128,7 +118,7 @@ distributes traffic to your Geo sites using a location-aware URL.
 ### Configure each site to use the same external URL
 
 After you have set up routing from a single URL to all of your Geo sites, follow
-the following steps if your sites use different URLs:
+the following steps if your sites currently use different URLs:
 
 1. On each GitLab site, SSH into **each** node running Rails (Puma, Sidekiq, Log-Cursor)
    and set the `external_url` to that of the single URL:
@@ -163,7 +153,7 @@ GitLab does not support multiple external URLs, see [issue 21319](https://gitlab
 
 ### Configure a secondary Geo site to a different external URL than the primary site
 
-If your secondary site uses the same external URL as the primary site:
+If your secondary site currently uses the same external URL as the primary site:
 
 1. On the secondary site, SSH into **each** node running Rails (Puma, Sidekiq, Log-Cursor)
    and set the `external_url` to the desired URL for the secondary site:
@@ -185,6 +175,10 @@ If your secondary site uses the same external URL as the primary site:
 
    To allow the sites to talk to each other, [make sure the `Internal URL` field is unique for each site](../../geo_sites.md#set-up-the-internal-urls). If the desired URL is unique to this site, then you can clear the `Internal URL` field. On save, it defaults to the external URL.
 
+## Known issues
+
+See proxying-related items in the consolidated list of [Geo Limitations](../index.md#limitations).
+
 ## Behavior of secondary sites when the primary Geo site is down
 
 Considering that web traffic is proxied to the primary, the behavior of the secondary sites differs when the primary
@@ -203,7 +197,7 @@ Most HTTP traffic sent to a secondary Geo site is proxied to the primary Geo sit
 secondary Geo sites are able to support write requests, and avoid read-after-write problems. Certain
 **read** requests are handled locally by secondary sites for improved latency and bandwidth nearby.
 
-The following table details the components tested through the Geo secondary site Workhorse proxy.
+The following table details the components currently tested through the Geo secondary site Workhorse proxy.
 It does not cover all data types.
 
 In this context, accelerated reads refer to read requests served from the secondary site, provided that the data is up to date for the component on the secondary site. If the data on the secondary site is determined to be out of date, the request is forwarded to the primary site. Read requests for components not listed in the table below are always automatically forwarded to the primary site.
@@ -229,6 +223,9 @@ To request acceleration of a feature, check if an issue already exists in [epic 
 
 ## Disable secondary site HTTP proxying
 
+NOTE:
+The feature flag described in this section is planned to be deprecated and removed in a future release. Support for read-only Geo secondary sites is proposed in [issue 366810](https://gitlab.com/gitlab-org/gitlab/-/issues/366810), you can upvote and share your use cases in that issue.
+
 Secondary site HTTP proxying is enabled by default on a secondary site when it uses a unified URL, meaning, it is configured with the same `external_url` as the primary site. Disabling proxying in this case tends not to be helpful due to completely different behavior being served at the same URL, depending on routing.
 
 HTTP proxying is enabled by default in GitLab 15.1 on a secondary site even without a unified URL. If proxying needs to be disabled on all secondary sites, it is easiest to disable the feature flag:
@@ -251,11 +248,7 @@ for details.
 
 ### Disable secondary site HTTP proxying per site
 
-If there are multiple secondary sites, you can disable HTTP proxying on each secondary site separately, by following these steps:
-
-::Tabs
-
-:::TabTitle Linux package (Omnibus)
+If there are multiple secondary sites, you can disable HTTP proxying on each secondary site separately, by following these steps on a Linux package installation:
 
 1. SSH into each application node (serving user traffic directly) on your secondary Geo site
    and add the following environment variable:
@@ -276,9 +269,7 @@ If there are multiple secondary sites, you can disable HTTP proxying on each sec
    sudo gitlab-ctl reconfigure
    ```
 
-:::TabTitle Helm chart (Kubernetes)
-
-You can use `--set gitlab.webservice.extraEnv.GEO_SECONDARY_PROXY="0"`,
+In Kubernetes, you can use `--set gitlab.webservice.extraEnv.GEO_SECONDARY_PROXY="0"`,
 or specify the following in your values file:
 
 ```yaml
@@ -287,8 +278,6 @@ gitlab:
     extraEnv:
       GEO_SECONDARY_PROXY: "0"
 ```
-
-::EndTabs
 
 ### Disable secondary site Git proxying
 

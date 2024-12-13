@@ -25,7 +25,6 @@ FactoryBot.define do
 
       transient do
         without_loaded_metadatum { false }
-        conan_package_reference { package.conan_package_references.first }
       end
 
       trait(:conan_recipe_file) do
@@ -59,8 +58,7 @@ FactoryBot.define do
       trait(:conan_package_manifest) do
         after :create do |package_file, evaluator|
           unless evaluator.without_loaded_metadatum
-            create :conan_file_metadatum, :package_file,
-              { package_file: package_file, package_reference: evaluator.conan_package_reference }.compact
+            create :conan_file_metadatum, :package_file, package_file: package_file
           end
         end
 
@@ -74,8 +72,7 @@ FactoryBot.define do
       trait(:conan_package_info) do
         after :create do |package_file, evaluator|
           unless evaluator.without_loaded_metadatum
-            create :conan_file_metadatum, :package_file,
-              { package_file: package_file, package_reference: evaluator.conan_package_reference }.compact
+            create :conan_file_metadatum, :package_file, package_file: package_file
           end
         end
 
@@ -89,8 +86,7 @@ FactoryBot.define do
       trait(:conan_package) do
         after :create do |package_file, evaluator|
           unless evaluator.without_loaded_metadatum
-            create :conan_file_metadatum, :package_file,
-              { package_file: package_file, package_reference: evaluator.conan_package_reference }.compact
+            create :conan_file_metadatum, :package_file, package_file: package_file
           end
         end
 
@@ -239,10 +235,7 @@ FactoryBot.define do
 
       after :create do |package_file, evaluator|
         unless evaluator.without_loaded_metadatum
-          create :helm_file_metadatum,
-            package_file: package_file,
-            channel: evaluator.channel,
-            description: evaluator.description
+          create :helm_file_metadatum, package_file: package_file, channel: evaluator.channel, description: evaluator.description
         end
       end
     end
@@ -371,13 +364,6 @@ FactoryBot.define do
 
     trait(:object_storage) do
       file_store { Packages::PackageFileUploader::Store::REMOTE }
-    end
-
-    trait(:ml_model) do
-      package
-      file_fixture { 'spec/fixtures/packages/ml_model/MLmodel' }
-      file_name { 'MLmodel' }
-      size { 527.bytes }
     end
 
     factory :package_file_with_file, traits: [:jar]

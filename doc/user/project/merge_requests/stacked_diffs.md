@@ -12,7 +12,7 @@ DETAILS:
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 **Status:** Experiment
 
-> - Released in [v1.42.0 of the GitLab CLI](https://gitlab.com/gitlab-org/cli/-/releases/v1.42.0) as an [experiment](../../../policy/development_stages_support.md#experiment).
+> - Released in [v1.42.0 of the GitLab CLI](https://gitlab.com/gitlab-org/cli/-/releases/v1.42.0) as an [experiment](../../../policy/experiment-beta-support.md#experiment).
 
 In the [GitLab CLI](https://gitlab.com/gitlab-org/cli), stacked diffs are a way of
 creating small changes that build upon each other to ultimately deliver a feature.
@@ -31,7 +31,7 @@ you then extend with other commands.
 </figure>
 <!-- Video published on 2024-06-18 -->
 
-This feature is an [experiment](../../../policy/development_stages_support.md).
+This feature is an [experiment](../../../policy/experiment-beta-support.md).
 We'd love to hear your feedback in [issue 7473](https://gitlab.com/gitlab-org/cli/-/issues/7473).
 
 ## Create a stacked diff
@@ -50,15 +50,15 @@ To do create a stacked diff in the GitLab CLI:
 
 Use these sub-commands with `glab stack`:
 
-- [`amend`](https://gitlab.com/gitlab-org/cli/-/blob/main/docs/source/stack/amend.md)
-- [`create`](https://gitlab.com/gitlab-org/cli/-/blob/main/docs/source/stack/create.md)
-- [`first`](https://gitlab.com/gitlab-org/cli/-/blob/main/docs/source/stack/first.md)
-- [`last`](https://gitlab.com/gitlab-org/cli/-/blob/main/docs/source/stack/last.md)
-- [`move`](https://gitlab.com/gitlab-org/cli/-/blob/main/docs/source/stack/move.md)
-- [`next`](https://gitlab.com/gitlab-org/cli/-/blob/main/docs/source/stack/next.md)
-- [`prev`](https://gitlab.com/gitlab-org/cli/-/blob/main/docs/source/stack/prev.md)
-- [`save`](https://gitlab.com/gitlab-org/cli/-/blob/main/docs/source/stack/save.md)
-- [`sync`](https://gitlab.com/gitlab-org/cli/-/blob/main/docs/source/stack/sync.md)
+- [`amend`](https://gitlab.com/gitlab-org/cli/-/tree/main/docs/source/stack/amend.md)
+- [`create`](https://gitlab.com/gitlab-org/cli/-/tree/main/docs/source/stack/create.md)
+- [`first`](https://gitlab.com/gitlab-org/cli/-/tree/main/docs/source/stack/first.md)
+- [`last`](https://gitlab.com/gitlab-org/cli/-/tree/main/docs/source/stack/last.md)
+- [`move`](https://gitlab.com/gitlab-org/cli/-/tree/main/docs/source/stack/move.md)
+- [`next`](https://gitlab.com/gitlab-org/cli/-/tree/main/docs/source/stack/next.md)
+- [`prev`](https://gitlab.com/gitlab-org/cli/-/tree/main/docs/source/stack/prev.md)
+- [`save`](https://gitlab.com/gitlab-org/cli/-/tree/main/docs/source/stack/save.md)
+- [`sync`](https://gitlab.com/gitlab-org/cli/-/tree/main/docs/source/stack/sync.md)
 
 ## Add changes to a diff in a stack
 

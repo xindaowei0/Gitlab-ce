@@ -14,8 +14,7 @@ module WikiPages
       container.execute_hooks(page_data, :wiki_page_hooks)
       container.execute_integrations(page_data, :wiki_page_hooks)
       increment_usage(page)
-      wiki_page_meta = wiki_page_meta_for(page)
-      create_wiki_event(wiki_page_meta, page)
+      create_wiki_event(page)
     end
 
     # Passed to web-hooks, and send to external consumers.
@@ -40,14 +39,10 @@ module WikiPages
 
     # This method throws an error if internal_event_name returns an unknown event name
     def increment_usage(page)
-      track_event(page, internal_event_name)
-    end
-
-    def track_event(page, event_name)
       label = 'template' if page.template?
 
       Gitlab::InternalEvents.track_event(
-        event_name,
+        internal_event_name,
         user: current_user,
         project: project,
         namespace: group,
@@ -58,14 +53,10 @@ module WikiPages
       )
     end
 
-    def wiki_page_meta_for(page)
-      WikiPage::Meta.find_or_create(slug_for_page(page), page)
-    end
-
-    def create_wiki_event(wiki_page_meta, page)
+    def create_wiki_event(page)
       response = WikiPages::EventCreateService
         .new(current_user)
-        .execute(wiki_page_meta, event_action, fingerprint(page))
+        .execute(slug_for_page(page), page, event_action, fingerprint(page))
 
       log_error(response.message) if response.error?
     end

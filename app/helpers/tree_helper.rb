@@ -115,7 +115,6 @@ module TreeHelper
     attrs = {
       selected_branch: selected_branch,
       can_push_code: can?(current_user, :push_code, @project).to_s,
-      can_push_to_branch: user_access(@project).can_push_to_branch?(@ref).to_s,
       can_collaborate: can_collaborate_with_project?(@project).to_s,
       new_blob_path: project_new_blob_path(@project, @ref),
       upload_path: project_create_blob_path(@project, @ref),
@@ -133,31 +132,15 @@ module TreeHelper
       }
 
       attrs.merge!(
-        fork_new_blob_path: project_forks_path(
-          @project,
-          namespace_key: current_user.namespace.id,
-          continue: continue_param
-        ),
-        fork_new_directory_path: project_forks_path(
-          @project,
-          namespace_key: current_user.namespace.id,
-          continue: continue_param.merge({
-            to: request.fullpath,
-            notice: _("%{edit_in_new_fork_notice} Try to create a new directory again.") % {
-              edit_in_new_fork_notice: edit_in_new_fork_notice
-            }
-          })
-        ),
-        fork_upload_blob_path: project_forks_path(
-          @project,
-          namespace_key: current_user.namespace.id,
-          continue: continue_param.merge({
-            to: request.fullpath,
-            notice: _("%{edit_in_new_fork_notice} Try to upload a file again.") % {
-              edit_in_new_fork_notice: edit_in_new_fork_notice
-            }
-          })
-        )
+        fork_new_blob_path: project_forks_path(@project, namespace_key: current_user.namespace.id, continue: continue_param),
+        fork_new_directory_path: project_forks_path(@project, namespace_key: current_user.namespace.id, continue: continue_param.merge({
+          to: request.fullpath,
+          notice: _("%{edit_in_new_fork_notice} Try to create a new directory again.") % { edit_in_new_fork_notice: edit_in_new_fork_notice }
+        })),
+        fork_upload_blob_path: project_forks_path(@project, namespace_key: current_user.namespace.id, continue: continue_param.merge({
+          to: request.fullpath,
+          notice: _("%{edit_in_new_fork_notice} Try to upload a file again.") % { edit_in_new_fork_notice: edit_in_new_fork_notice }
+        }))
       )
     end
 
@@ -168,7 +151,6 @@ module TreeHelper
     {
       project_path: project.full_path,
       project_short_path: project.path,
-      target_branch: selected_branch,
       ref: ref,
       escaped_ref: ActionDispatch::Journey::Router::Utils.escape_path(ref),
       full_name: project.name_with_namespace,
@@ -218,9 +200,7 @@ module TreeHelper
     Gitlab::Workhorse::ARCHIVE_FORMATS.map do |fmt|
       {
         text: fmt,
-        path: external_storage_url_or_path(
-          project_archive_path(project, id: tree_join(ref, archive_prefix), format: fmt)
-        )
+        path: external_storage_url_or_path(project_archive_path(project, id: tree_join(ref, archive_prefix), format: fmt))
       }
     end
   end

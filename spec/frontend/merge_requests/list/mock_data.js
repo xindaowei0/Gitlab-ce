@@ -22,8 +22,7 @@ export const getQueryResponse = {
             title: 'Merge request title',
             updatedAt: '2021-05-22T04:08:01Z',
             upvotes: 3,
-            resolvedDiscussionsCount: 4,
-            resolvableDiscussionsCount: 4,
+            userDiscussionsCount: 4,
             webUrl: 'project/-/merge_requests/789',
             assignees: {
               nodes: [
@@ -35,19 +34,6 @@ export const getQueryResponse = {
                   username: 'msimpson',
                   webUrl: 'url/msimpson',
                   webPath: '/msimpson',
-                },
-              ],
-            },
-            reviewers: {
-              nodes: [
-                {
-                  __typename: 'UserCore',
-                  id: 'gid://gitlab/User/789',
-                  avatarUrl: 'avatar/url',
-                  name: 'Bart Simpson',
-                  username: 'bsimpson',
-                  webUrl: 'url/bsimpson',
-                  webPath: '/bsimpson',
                 },
               ],
             },
@@ -76,20 +62,13 @@ export const getQueryResponse = {
             conflicts: false,
             sourceBranchExists: true,
             targetBranchExists: true,
-            targetBranch: 'main',
-            targetBranchPath: '/target-branch',
             approved: false,
-            hidden: false,
             approvedBy: {
               nodes: [
                 {
                   id: 1,
                 },
               ],
-            },
-            taskCompletionStatus: {
-              completedCount: 0,
-              count: 1,
             },
           },
         ],
