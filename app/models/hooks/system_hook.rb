@@ -30,4 +30,8 @@ class SystemHook < WebHook
   def help_path
     'administration/system_hooks'
   end
+
+  def validate_public_url?
+    false
+  end
 end

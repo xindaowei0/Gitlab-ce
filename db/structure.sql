@@ -20638,6 +20638,65 @@ CREATE SEQUENCE system_access_microsoft_graph_access_tokens_id_seq
 
 ALTER SEQUENCE system_access_microsoft_graph_access_tokens_id_seq OWNED BY system_access_microsoft_graph_access_tokens.id;
 
+CREATE TABLE system_hooks (
+    id bigint NOT NULL,
+    projects_id bigint,
+    type character varying,
+    push_events boolean DEFAULT true NOT NULL,
+    issues_events boolean DEFAULT false NOT NULL,
+    merge_requests_events boolean DEFAULT false NOT NULL,
+    tag_push_events boolean DEFAULT false,
+    namespaces_id bigint,
+    note_events boolean DEFAULT false NOT NULL,
+    enable_ssl_verification boolean DEFAULT true,
+    wiki_page_events boolean DEFAULT false NOT NULL,
+    pipeline_events boolean DEFAULT false NOT NULL,
+    confidential_issues_events boolean DEFAULT false NOT NULL,
+    repository_update_events boolean DEFAULT false NOT NULL,
+    job_events boolean DEFAULT false NOT NULL,
+    confidential_note_events boolean,
+    push_events_branch_filter text,
+    encrypted_token character varying,
+    encrypted_token_iv character varying,
+    encrypted_url character varying,
+    encrypted_url_iv character varying,
+    deployment_events boolean DEFAULT false NOT NULL,
+    releases_events boolean DEFAULT false NOT NULL,
+    feature_flag_events boolean DEFAULT false NOT NULL,
+    member_events boolean DEFAULT false NOT NULL,
+    subgroup_events boolean DEFAULT false NOT NULL,
+    recent_failures smallint DEFAULT 0 NOT NULL,
+    backoff_count smallint DEFAULT 0 NOT NULL,
+    disabled_until timestamp with time zone,
+    encrypted_url_variables bytea,
+    encrypted_url_variables_iv bytea,
+    integrations_id bigint,
+    branch_filter_strategy smallint DEFAULT 0 NOT NULL,
+    emoji_events boolean DEFAULT false NOT NULL,
+    name text,
+    description text,
+    custom_webhook_template text,
+    resource_access_token_events boolean DEFAULT false NOT NULL,
+    encrypted_custom_headers bytea,
+    encrypted_custom_headers_iv bytea,
+    project_events boolean DEFAULT false NOT NULL,
+    vulnerability_events boolean DEFAULT false NOT NULL,
+    created_at timestamp(6) without time zone,
+    updated_at timestamp(6) without time zone,
+    CONSTRAINT check_6439bc2682 CHECK ((char_length(name) <= 255)),
+    CONSTRAINT check_6e64a69bc5 CHECK ((char_length(custom_webhook_template) <= 4096)),
+    CONSTRAINT check_f6fffb36bd CHECK ((char_length(description) <= 2048))
+);
+
+CREATE SEQUENCE system_hooks_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+ALTER SEQUENCE system_hooks_id_seq OWNED BY system_hooks.id;
+
 CREATE TABLE system_note_metadata (
     commit_count integer,
     action character varying,
@@ -24368,6 +24427,8 @@ ALTER TABLE ONLY system_access_microsoft_applications ALTER COLUMN id SET DEFAUL
 
 ALTER TABLE ONLY system_access_microsoft_graph_access_tokens ALTER COLUMN id SET DEFAULT nextval('system_access_microsoft_graph_access_tokens_id_seq'::regclass);
 
+ALTER TABLE ONLY system_hooks ALTER COLUMN id SET DEFAULT nextval('system_hooks_id_seq'::regclass);
+
 ALTER TABLE ONLY system_note_metadata ALTER COLUMN id SET DEFAULT nextval('system_note_metadata_id_seq'::regclass);
 
 ALTER TABLE ONLY taggings ALTER COLUMN id SET DEFAULT nextval('taggings_id_seq'::regclass);
@@ -27163,6 +27224,9 @@ ALTER TABLE ONLY system_access_microsoft_applications
 
 ALTER TABLE ONLY system_access_microsoft_graph_access_tokens
     ADD CONSTRAINT system_access_microsoft_graph_access_tokens_pkey PRIMARY KEY (id);
+
+ALTER TABLE ONLY system_hooks
+    ADD CONSTRAINT system_hooks_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY system_note_metadata
     ADD CONSTRAINT system_note_metadata_pkey PRIMARY KEY (id);
@@ -32855,6 +32919,14 @@ CREATE INDEX index_system_access_group_microsoft_applications_on_group_id ON sys
 
 CREATE UNIQUE INDEX index_system_access_microsoft_applications_on_namespace_id ON system_access_microsoft_applications USING btree (namespace_id);
 
+CREATE INDEX index_system_hooks_on_integrations_id ON system_hooks USING btree (integrations_id);
+
+CREATE INDEX index_system_hooks_on_namespaces_id ON system_hooks USING btree (namespaces_id);
+
+CREATE INDEX index_system_hooks_on_projects_id ON system_hooks USING btree (projects_id);
+
+CREATE INDEX index_system_hooks_on_type ON system_hooks USING btree (type);
+
 CREATE UNIQUE INDEX index_system_note_metadata_on_description_version_id ON system_note_metadata USING btree (description_version_id) WHERE (description_version_id IS NOT NULL);
 
 CREATE UNIQUE INDEX index_system_note_metadata_on_note_id ON system_note_metadata USING btree (note_id);
@@ -38159,6 +38231,9 @@ ALTER TABLE ONLY resource_state_events
 
 ALTER TABLE ONLY merge_request_diff_commits
     ADD CONSTRAINT fk_rails_316aaceda3 FOREIGN KEY (merge_request_diff_id) REFERENCES merge_request_diffs(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY system_hooks
+    ADD CONSTRAINT fk_rails_31c30deb8e FOREIGN KEY (integrations_id) REFERENCES integrations(id);
 
 ALTER TABLE ONLY group_import_states
     ADD CONSTRAINT fk_rails_31c3e0503a FOREIGN KEY (group_id) REFERENCES namespaces(id) ON DELETE CASCADE;
