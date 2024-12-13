@@ -388,6 +388,7 @@ export default {
           :value="markdown"
           class="note-textarea js-gfm-input markdown-area"
           dir="auto"
+          :data-can-suggest="codeSuggestionsConfig.canSuggest"
           :data-supports-quick-actions="supportsQuickActions"
           :data-testid="formFieldProps['data-testid'] || 'markdown-editor-form-field'"
           :disabled="disabled"
