@@ -46570,10 +46570,13 @@ msgstr ""
 msgid "Reports|Test summary failed to load results"
 msgstr ""
 
-msgid "Reports|Test summary results are loading"
+msgid "Reports|Test summary results are being parsed"
 msgstr ""
 
 msgid "Reports|Tool"
+msgstr ""
+
+msgid "Reports|View partial report"
 msgstr ""
 
 msgid "Reports|metrics report"
@@ -55842,6 +55845,9 @@ msgid "The file containing the export is not available yet; it may still be tran
 msgstr ""
 
 msgid "The file could not be displayed because it is empty or larger than the maximum file size indexed (%{size})."
+msgstr ""
+
+msgid "The file could not be displayed because it is empty."
 msgstr ""
 
 msgid "The file has been successfully created."
