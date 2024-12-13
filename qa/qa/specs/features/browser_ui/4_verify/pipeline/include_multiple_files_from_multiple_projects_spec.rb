@@ -18,7 +18,7 @@ module QA
         add_main_ci_file(main_project)
 
         main_project.visit!
-        Flow::Pipeline.visit_latest_pipeline(status: 'Passed')
+        Flow::Pipeline.visit_latest_pipeline
       end
 
       after do
@@ -69,6 +69,7 @@ module QA
 
       def add_main_ci_file(project)
         create(:commit, project: project, commit_message: 'Add config file', actions: [main_ci_file])
+        Flow::Pipeline.wait_for_pipeline_creation_via_api(project: project)
       end
 
       def main_ci_file

@@ -14,7 +14,6 @@ module QA
           launch_runners
           commit_ci_file
           Flow::Login.sign_in
-          wait_for_pipeline_to_succeed
 
           project.visit!
           Page::Project::Menu.perform(&:go_to_artifacts)
@@ -49,6 +48,8 @@ module QA
         create(:commit, project: project, commit_message: 'Add .gitlab-ci.yml', actions: [
           { action: 'create', file_path: '.gitlab-ci.yml', content: content }
         ])
+        Flow::Pipeline.wait_for_pipeline_creation_via_api(project: project)
+        Flow::Pipeline.wait_for_latest_pipeline_to_have_status(project: project, status: 'success')
       end
 
       def content
@@ -64,12 +65,6 @@ module QA
                   - tmp
           YAML
         end.join("\n")
-      end
-
-      def wait_for_pipeline_to_succeed
-        Support::Waiter.wait_until(message: 'Wait for pipeline to succeed', max_duration: 300) do
-          project.latest_pipeline.present? && project.latest_pipeline[:status] == 'success'
-        end
       end
     end
   end

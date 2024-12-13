@@ -40,7 +40,7 @@ module QA
       before do
         Flow::Login.sign_in
         project.visit!
-        Support::Waiter.wait_until(message: 'Wait for pipeline creation') { project.pipelines.length == 1 }
+        Flow::Pipeline.wait_for_pipeline_creation_via_api(project: project)
 
         # Navigate to Run Pipeline page
         Page::Project::Menu.perform(&:go_to_pipelines)

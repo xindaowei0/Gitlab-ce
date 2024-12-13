@@ -1,11 +1,7 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Verify', :runner, product_group: :pipeline_execution,
-    quarantine: {
-      issue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/411510',
-      type: :flaky
-    } do
+  RSpec.describe 'Verify', :runner, product_group: :pipeline_execution do
     context 'when pipeline is blocked' do
       let(:executor) { "qa-runner-#{Faker::Alphanumeric.alphanumeric(number: 8)}" }
       let(:project) { create(:project, name: 'project-with-blocked-pipeline') }
@@ -17,6 +13,15 @@ module QA
             action: 'create',
             file_path: '.gitlab-ci.yml',
             content: <<~YAML
+              workflow:
+                rules:
+                  - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+
+              stages:
+                - build
+                - test
+                - deploy
+
               test_blocked_pipeline:
                 stage: build
                 tags: [#{executor}]
@@ -38,7 +43,7 @@ module QA
         ])
       end
 
-      let(:merge_request) do
+      let!(:merge_request) do
         create(:merge_request,
           project: project,
           description: Faker::Lorem.sentence,
@@ -49,6 +54,7 @@ module QA
 
       before do
         Flow::Login.sign_in
+        Flow::Pipeline.wait_for_pipeline_creation_via_api(project: project)
         merge_request.visit!
       end
 
@@ -56,7 +62,8 @@ module QA
         runner.remove_via_api!
       end
 
-      it 'can still merge MR successfully', testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/348080' do
+      it 'can still merge MR successfully',
+        testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/348080' do
         Page::MergeRequest::Show.perform do |show|
           # waiting for manual action status shows status badge 'blocked' on pipelines page
           show.has_pipeline_status?('waiting for manual action')

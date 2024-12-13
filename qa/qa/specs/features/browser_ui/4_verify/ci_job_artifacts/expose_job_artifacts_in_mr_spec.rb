@@ -39,10 +39,6 @@ module QA
           :blocking,
           testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/426999' do
           Page::MergeRequest::Show.perform do |show|
-            Support::Waiter.wait_until(reload_page: false) do
-              show.has_pipeline_status?('passed')
-            end
-
             show.click_artifacts_dropdown_button
 
             aggregate_failures do
@@ -83,10 +79,8 @@ module QA
 
       def create_mr
         merge_request
-
-        Support::Waiter.wait_until(message: 'Wait for mr pipeline to be created', max_duration: 180) do
-          project.pipelines.length > 1
-        end
+        Flow::Pipeline.wait_for_pipeline_creation_via_api(project: project, size: 2)
+        Flow::Pipeline.wait_for_latest_pipeline_to_have_status(project: project, status: 'success')
       end
     end
   end
