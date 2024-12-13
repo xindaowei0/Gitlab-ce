@@ -134,7 +134,7 @@ module RuboCop
           end
 
           def get_anchor(node)
-            return node.arguments.first.value[/#(.+)$/, 1] if node.arguments.length === 1
+            return node.arguments.first.value[/#(.+)$/, 1] if node.arguments.length == 1
 
             anchor_node = anchor_param(node)
             return unless anchor_node
