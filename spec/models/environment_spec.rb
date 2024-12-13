@@ -804,6 +804,10 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
     subject { environment.stop_with_actions! }
 
     shared_examples_for 'stop with playing a teardown job' do
+      before do
+        expect(environment).to receive(:available?).and_call_original
+      end
+
       context 'when no other actions' do
         context 'environment is available' do
           before do
@@ -815,19 +819,6 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
 
             expect(environment).to be_stopped
             expect(actions).to match_array([])
-          end
-
-          context 'when the auto stop setting is set to :with_action' do
-            before do
-              environment.update!(auto_stop_setting: :with_action)
-            end
-
-            it 'does not stop the environment' do
-              actions = subject
-
-              expect(environment).to be_available
-              expect(actions).to match_array([])
-            end
           end
         end
 
@@ -938,6 +929,24 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
 
               # Now the job should be processed.
               expect(close_action.reload.processed).to be_truthy
+            end
+
+            context "when 'no_locking_for_stop_actions' is disabled" do
+              before do
+                stub_feature_flags(no_locking_for_stop_actions: false)
+                allow(Gitlab::OptimisticLocking).to receive(:retry_lock).and_call_original
+              end
+
+              it 'plays the job with locking' do
+                skip unless factory_type == :ci_build
+                # Since job is droped.
+                expect(close_action.processed).to be_falsey
+                # it encounters the StaleObjectError at first, but reloads the object and runs `job.play`
+                expect { subject }.not_to raise_error
+                expect(Gitlab::OptimisticLocking).to have_received(:retry_lock).exactly(3).times
+                # Now the job should be processed.
+                expect(close_action.reload.processed).to be_truthy
+              end
             end
 
             it 'does nothing when bridge job' do

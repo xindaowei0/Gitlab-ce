@@ -16,7 +16,6 @@ RSpec.describe Sidebars::Projects::Menus::IssuesMenu, feature_category: :navigat
         item_id: :project_issue_list,
         active_routes: { path: %w[projects/issues#index projects/issues#show projects/issues#new] },
         pill_count: menu.pill_count,
-        pill_count_field: menu.pill_count_field,
         has_pill: menu.has_pill?,
         super_sidebar_parent: Sidebars::Projects::SuperSidebarMenus::PlanMenu
       }
@@ -55,9 +54,35 @@ RSpec.describe Sidebars::Projects::Menus::IssuesMenu, feature_category: :navigat
     end
   end
 
-  describe '#pill_count_field' do
-    it 'returns the correct GraphQL field name' do
-      expect(subject.pill_count_field).to eq('openIssuesCount')
+  describe '#pill_count' do
+    it 'returns zero when there are no open issues' do
+      expect(subject.pill_count).to eq '0'
+    end
+
+    it 'memoizes the query' do
+      subject.pill_count
+
+      control = ActiveRecord::QueryRecorder.new do
+        subject.pill_count
+      end
+
+      expect(control.count).to eq 0
+    end
+
+    context 'when there are open issues' do
+      it 'returns the number of open issues' do
+        create_list(:issue, 2, :opened, project: project)
+        build_stubbed(:issue, :closed, project: project)
+
+        expect(subject.pill_count).to eq '2'
+      end
+    end
+
+    describe 'formatting' do
+      it 'returns truncated digits for count value over 1000' do
+        allow(project).to receive(:open_issues_count).and_return 1001
+        expect(subject.pill_count).to eq('1k')
+      end
     end
   end
 

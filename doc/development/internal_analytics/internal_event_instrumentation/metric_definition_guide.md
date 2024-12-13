@@ -59,7 +59,9 @@ time_frame: all
 data_source: internal_events
 events:
 - name: view_productivity_analytics
-tiers:
+distribution:
+- ee
+tier:
 - premium
 - ultimate
 performance_indicator_type: []
@@ -84,7 +86,9 @@ milestone: '16.9'
 introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/142328
 data_source: internal_events
 data_category: optional
-tiers:
+distribution:
+  - ee
+tier:
   - ultimate
 time_frame: 7d
 events:
@@ -110,7 +114,9 @@ introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/138150
 time_frame: 28d
 data_source: internal_events
 data_category: optional
-tiers:
+distribution:
+- ee
+tier:
 - ultimate
 events:
 - name: exclude_anonymised_users
@@ -161,14 +167,6 @@ Whereas, this filter is even more restricted and only includes `pull_package` ev
   filter:
     label: rubygems
     property: deploy_token
-```
-
-Filters support also [custom additional properties](quick_start.md#additional-properties):
-
-```yaml
-- name: pull_package
-  filter:
-    custom_key: custom_value
 ```
 
 Filters only support matching of exact values and not wildcards or regular expressions.

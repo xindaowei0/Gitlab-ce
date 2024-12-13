@@ -10,27 +10,22 @@ module Integrations
     field :server_host,
       placeholder: 'localhost',
       title: -> { s_('IrkerService|Server host (optional)') },
-      help: -> { s_('IrkerService|irker daemon hostname. The default value is `localhost`.') }
+      help: -> { s_('IrkerService|irker daemon hostname (defaults to localhost).') }
 
     field :server_port,
       placeholder: 6659,
-      type: :number,
       title: -> { s_('IrkerService|Server port (optional)') },
-      help: -> { s_('IrkerService|irker daemon port. The default value is `6659`.') }
+      help: -> { s_('IrkerService|irker daemon port (defaults to 6659).') }
 
     field :default_irc_uri,
       title: -> { s_('IrkerService|Default IRC URI (optional)') },
       help: -> { s_('IrkerService|URI to add before each recipient.') },
-      placeholder: 'irc://irc.network.net:6697/',
-      description: -> do
-        s_('IrkerService|URI to add before each recipient. The default value is `irc://irc.network.net:6697/`.')
-      end
+      placeholder: 'irc://irc.network.net:6697/'
 
     field :recipients,
       type: :textarea,
       title: -> { s_('IrkerService|Recipients') },
       placeholder: 'irc[s]://irc.network.net[:port]/#channel',
-      description: -> { s_('IrkerService|Comma-separated list of channels or email addresses.') },
       required: true,
       help: -> do
         recipients_docs_link = ActionController::Base.helpers.link_to(
@@ -51,8 +46,7 @@ module Integrations
 
     field :colorize_messages,
       type: :checkbox,
-      title: -> { _('Colorize messages') },
-      description: -> { _('Colorize messages') }
+      title: -> { _('Colorize messages') }
 
     # NOTE: This field is only used internally to store the parsed
     # channels from the `recipients` field, it should not be exposed

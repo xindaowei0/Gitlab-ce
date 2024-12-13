@@ -79,7 +79,6 @@ RSpec.describe 'issuable templates', :js, feature_category: :team_planning do
     it 'applies correctly in the rich text editor' do
       visit new_project_issue_path project
       click_button "Switch to rich text editing"
-
       visit new_project_issue_path(project, { issuable_template: 'bug' })
 
       expect(page).to have_content(template_content)

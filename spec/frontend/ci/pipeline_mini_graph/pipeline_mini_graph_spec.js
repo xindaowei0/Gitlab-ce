@@ -1,6 +1,5 @@
-import Vue, { nextTick } from 'vue';
+import Vue from 'vue';
 import VueApollo from 'vue-apollo';
-import Visibility from 'visibilityjs';
 import { GlLoadingIcon } from '@gitlab/ui';
 
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
@@ -8,12 +7,12 @@ import { createAlert } from '~/alert';
 import waitForPromises from 'helpers/wait_for_promises';
 import createMockApollo from 'helpers/mock_apollo_helper';
 
-import { PIPELINE_POLL_INTERVAL_DEFAULT } from '~/ci/constants';
 import getPipelineMiniGraphQuery from '~/ci/pipeline_mini_graph/graphql/queries/get_pipeline_mini_graph.query.graphql';
 import PipelineMiniGraph from '~/ci/pipeline_mini_graph/pipeline_mini_graph.vue';
 import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
 import DownstreamPipelines from '~/ci/pipeline_mini_graph/downstream_pipelines.vue';
 import PipelineStages from '~/ci/pipeline_mini_graph/pipeline_stages.vue';
+import * as sharedGraphQlUtils from '~/graphql_shared/utils';
 
 import {
   pipelineMiniGraphFetchError,
@@ -24,7 +23,6 @@ import {
 
 Vue.use(VueApollo);
 jest.mock('~/alert');
-jest.mock('visibilityjs');
 
 describe('PipelineMiniGraph', () => {
   let wrapper;
@@ -56,10 +54,9 @@ describe('PipelineMiniGraph', () => {
   const findDownstream = () => wrapper.findComponent(DownstreamPipelines);
   const findStages = () => wrapper.findComponent(PipelineStages);
 
-  const getPollInterval = () => wrapper.vm.$apollo.queries.pipeline.pollInterval;
-
   beforeEach(() => {
     pipelineMiniGraphResponse = jest.fn();
+    pipelineMiniGraphResponse.mockResolvedValue(mockPipelineMiniGraphQueryResponse);
   });
 
   describe('when initial query is loading', () => {
@@ -78,7 +75,6 @@ describe('PipelineMiniGraph', () => {
 
   describe('when query has loaded', () => {
     beforeEach(async () => {
-      pipelineMiniGraphResponse.mockResolvedValue(mockPipelineMiniGraphQueryResponse);
       await createComponent();
     });
 
@@ -95,71 +91,65 @@ describe('PipelineMiniGraph', () => {
 
       expect(pipelineMiniGraphResponse).toHaveBeenCalledWith({ iid, fullPath });
     });
-  });
 
-  describe('stages', () => {
-    beforeEach(async () => {
-      pipelineMiniGraphResponse.mockResolvedValue(mockPipelineMiniGraphQueryResponse);
-      await createComponent();
-    });
+    describe('stages', () => {
+      it('renders stages', () => {
+        expect(findStages().exists()).toBe(true);
+      });
 
-    it('renders stages', () => {
-      expect(findStages().exists()).toBe(true);
-    });
-
-    it('sends the necessary props', () => {
-      expect(findStages().props()).toMatchObject({
-        isMergeTrain: expect.any(Boolean),
-        stages: expect.any(Array),
+      it('sends the necessary props', () => {
+        expect(findStages().props()).toMatchObject({
+          isMergeTrain: expect.any(Boolean),
+          stages: expect.any(Array),
+        });
       });
     });
 
-    it('emits miniGraphStageClick', () => {
-      findStages().vm.$emit('miniGraphStageClick');
-      expect(wrapper.emitted('miniGraphStageClick')).toHaveLength(1);
-    });
-  });
+    describe('upstream', () => {
+      it('renders upstream if available', () => {
+        expect(findUpstream().exists()).toBe(true);
+      });
 
-  describe('upstream', () => {
-    it('renders upstream if available', async () => {
-      pipelineMiniGraphResponse.mockResolvedValue(mockPipelineMiniGraphQueryResponse);
-      await createComponent();
-      expect(findUpstream().exists()).toBe(true);
-    });
-
-    it('does not render upstream if not available', () => {
-      pipelineMiniGraphResponse.mockResolvedValue(mockPMGQueryNoUpstreamResponse);
-      createComponent();
-      expect(findUpstream().exists()).toBe(false);
-    });
-  });
-
-  describe('downstream', () => {
-    it('renders downstream if available', async () => {
-      pipelineMiniGraphResponse.mockResolvedValue(mockPipelineMiniGraphQueryResponse);
-      await createComponent();
-      expect(findDownstream().exists()).toBe(true);
-    });
-
-    it('sends the necessary props', async () => {
-      pipelineMiniGraphResponse.mockResolvedValue(mockPipelineMiniGraphQueryResponse);
-      await createComponent();
-      expect(findDownstream().props()).toMatchObject({
-        pipelines: expect.any(Array),
-        pipelinePath: expect.any(String),
+      it('does not render upstream if not available', () => {
+        pipelineMiniGraphResponse.mockResolvedValue(mockPMGQueryNoUpstreamResponse);
+        createComponent();
+        expect(findUpstream().exists()).toBe(false);
       });
     });
 
-    it('keeps the latest downstream pipelines', async () => {
-      pipelineMiniGraphResponse.mockResolvedValue(mockPipelineMiniGraphQueryResponse);
-      await createComponent();
-      expect(findDownstream().props('pipelines')).toHaveLength(2);
-    });
+    describe('downstream', () => {
+      it('renders downstream if available', () => {
+        expect(findDownstream().exists()).toBe(true);
+      });
 
-    it('does not render downstream if not available', () => {
-      pipelineMiniGraphResponse.mockResolvedValue(mockPMGQueryNoDownstreamResponse);
+      it('sends the necessary props', () => {
+        expect(findDownstream().props()).toMatchObject({
+          pipelines: expect.any(Array),
+          pipelinePath: expect.any(String),
+        });
+      });
+
+      it('keeps the latest downstream pipelines', () => {
+        expect(findDownstream().props('pipelines')).toHaveLength(2);
+      });
+
+      it('does not render downstream if not available', () => {
+        pipelineMiniGraphResponse.mockResolvedValue(mockPMGQueryNoDownstreamResponse);
+        createComponent();
+        expect(findDownstream().exists()).toBe(false);
+      });
+    });
+  });
+
+  describe('polling', () => {
+    it('toggles query polling with visibility check', async () => {
+      jest.spyOn(sharedGraphQlUtils, 'toggleQueryPollingByVisibility');
+
       createComponent();
-      expect(findDownstream().exists()).toBe(false);
+
+      await waitForPromises();
+
+      expect(sharedGraphQlUtils.toggleQueryPollingByVisibility).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -172,38 +162,6 @@ describe('PipelineMiniGraph', () => {
       await waitForPromises();
 
       expect(createAlert).toHaveBeenCalledWith({ message: pipelineMiniGraphFetchError });
-    });
-  });
-
-  describe('polling', () => {
-    beforeEach(async () => {
-      Visibility.hidden.mockReturnValue(true);
-      pipelineMiniGraphResponse.mockResolvedValue(mockPipelineMiniGraphQueryResponse);
-      await createComponent();
-    });
-
-    it('increases the poll interval after each query call', () => {
-      expect(pipelineMiniGraphResponse).toHaveBeenCalled();
-      expect(getPollInterval()).toBeGreaterThan(PIPELINE_POLL_INTERVAL_DEFAULT);
-    });
-
-    it('handles visibility change for polling correctly', async () => {
-      expect(getPollInterval()).toBeGreaterThan(PIPELINE_POLL_INTERVAL_DEFAULT);
-
-      Visibility.hidden.mockReturnValue(false);
-      wrapper.vm.handlePolling();
-      await nextTick();
-
-      expect(getPollInterval()).toBe(PIPELINE_POLL_INTERVAL_DEFAULT);
-    });
-
-    it('resets poll interval on job action executed', async () => {
-      expect(getPollInterval()).toBeGreaterThan(PIPELINE_POLL_INTERVAL_DEFAULT);
-
-      findStages().vm.$emit('jobActionExecuted');
-      await nextTick();
-
-      expect(getPollInterval()).toBe(PIPELINE_POLL_INTERVAL_DEFAULT);
     });
   });
 });

@@ -25,7 +25,7 @@ class JiraConnect::AppDescriptorController < JiraConnect::ApplicationController
         url: 'https://gitlab.com'
       },
       links: {
-        documentation: help_page_url('integration/jira/development_panel.md')
+        documentation: help_page_url('integration/jira_development_panel.md', anchor: 'gitlabcom-1')
       },
       authentication: {
         type: 'jwt'
@@ -76,8 +76,8 @@ class JiraConnect::AppDescriptorController < JiraConnect::ApplicationController
       jiraDevelopmentTool: {
         actions: actions,
         key: 'gitlab-development-tool',
-        application: { value: Atlassian::JiraConnect.display_name },
-        name: { value: Atlassian::JiraConnect.display_name },
+        application: { value: 'GitLab' },
+        name: { value: 'GitLab' },
         url: HOME_URL,
         logoUrl: logo_url,
         capabilities: %w[branch commit pull_request]

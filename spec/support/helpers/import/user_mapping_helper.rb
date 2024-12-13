@@ -23,25 +23,9 @@ module Import
 
       user_references.map do |item|
         item = Import::SourceUserPlaceholderReference.from_serialized(item)
-        key = item.numeric_key || item.composite_key
 
-        [item.model, key, item.user_reference_column, item.source_user_id]
+        [item.model, item.numeric_key, item.user_reference_column, item.source_user_id]
       end
-    end
-
-    # Generate a source user with a provided project and identifier
-    #
-    # @param project [Project]
-    # @param identifier [String, Integer]
-    # @return [Import::SourceUser]
-    def generate_source_user(project, identifier)
-      create(
-        :import_source_user,
-        source_user_identifier: identifier,
-        source_hostname: project.import_url,
-        import_type: project.import_type,
-        namespace: project.root_ancestor
-      )
     end
   end
 end

@@ -120,16 +120,16 @@ module Namespaces
         all_projects.select(:id)
       end
 
-      def self_and_descendants(skope: self.class)
+      def self_and_descendants
         return super unless use_traversal_ids?
 
-        lineage(top: self, skope: skope)
+        lineage(top: self)
       end
 
-      def self_and_descendant_ids(skope: self.class)
+      def self_and_descendant_ids
         return super unless use_traversal_ids?
 
-        self_and_descendants(skope: skope).as_ids
+        self_and_descendants.as_ids
       end
 
       def descendants
@@ -233,8 +233,7 @@ module Namespaces
         return if is_a?(Namespaces::ProjectNamespace)
 
         self.transient_traversal_ids = if parent_id
-                                         # remove safe navigation and `.to_a` with https://gitlab.com/gitlab-org/gitlab/-/issues/508611
-                                         parent&.traversal_ids.to_a + [id]
+                                         parent.traversal_ids + [id]
                                        else
                                          [id]
                                        end
@@ -260,14 +259,16 @@ module Namespaces
           .new(Namespace.where(id: parent_ids))
           .base_and_ancestors
           .reorder(nil)
-          .top_level
+          .where(parent_id: nil)
 
         Namespace.lock.select(:id).where(id: roots).order(id: :asc).load
       end
 
       # Search this namespace's lineage. Bound inclusively by top node.
-      def lineage(top: nil, bottom: nil, hierarchy_order: nil, skope: self.class)
+      def lineage(top: nil, bottom: nil, hierarchy_order: nil)
         raise UnboundedSearch, 'Must bound search by either top or bottom' unless top || bottom
+
+        skope = self.class
 
         if top
           skope = skope.where("traversal_ids @> ('{?}')", top.id)

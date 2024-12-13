@@ -3,23 +3,12 @@
 require 'spec_helper'
 
 RSpec.describe Gitlab::BackgroundMigration::UpdateSbomOccurrencesComponentNameBasedOnPep503, feature_category: :software_composition_analysis do
-  before(:all) do
-    # This migration will not work if a sec database is configured. It should be finalized and removed prior to
-    # sec db rollout.
-    # Consult https://gitlab.com/gitlab-org/gitlab/-/merge_requests/171707 for more info.
-    skip_if_multiple_databases_are_setup(:sec)
-  end
-
   let(:occurrences) { table(:sbom_occurrences) }
   let(:components) { table(:sbom_components) }
-  let(:organizations) { table(:organizations) }
   let(:projects) { table(:projects) }
   let(:namespaces) { table(:namespaces) }
-  let(:organization) { organizations.create!(name: 'organization', path: 'organization') }
-  let(:namespace) { namespaces.create!(name: 'name', path: 'path', organization_id: organization.id) }
-  let(:project) do
-    projects.create!(namespace_id: namespace.id, project_namespace_id: namespace.id, organization_id: organization.id)
-  end
+  let(:namespace) { namespaces.create!(name: 'name', path: 'path') }
+  let(:project) { projects.create!(namespace_id: namespace.id, project_namespace_id: namespace.id) }
 
   describe '#perform' do
     subject(:perform_migration) do

@@ -1,5 +1,5 @@
 ---
-stage: Foundations
+stage: Data Stores
 group: Global Search
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 ---
@@ -70,7 +70,7 @@ class MigrationName < Elastic::Migration
 The migration is executed only if the condition is `false`. Skipped migrations will not be shown as part of pending migrations.
 
 Skipped migrations can be marked as obsolete, but the `skip_if` condition must be kept so that these migrations are always skipped.
-Once a skipped migration is obsolete, the only way to apply the change is by [recreating the index from scratch](../../integration/elasticsearch/troubleshooting/indexing.md#last-resort-to-recreate-an-index).
+Once a skipped migration is obsolete, the only way to apply the change is by [recreating the index from scratch](../../integration/advanced_search/elasticsearch_troubleshooting.md#last-resort-to-recreate-an-index).
 
 Update the skipped migration's documentation file with the following attributes:
 
@@ -232,10 +232,7 @@ end
 Reindexes all documents in the index that stores the specified document type and updates `schema_version`.
 
 Requires the `DOCUMENT_TYPE` and `NEW_SCHEMA_VERSION` constants.
-The index mapping must have a `schema_version` integer field in a `YYWW` (year/week) format.
-
-NOTE:
-Previously index mapping `schema_version` used `YYMM` format. New versions should use the `YYWW` format.
+The index mapping must have a `schema_version` integer field in a `YYMM` format.
 
 ```ruby
 class MigrationName < Elastic::Migration
@@ -246,7 +243,7 @@ class MigrationName < Elastic::Migration
   throttle_delay 1.minute
 
   DOCUMENT_TYPE = WorkItem
-  NEW_SCHEMA_VERSION = 24_46
+  NEW_SCHEMA_VERSION = 23_08
   UPDATE_BATCH_SIZE = 100
 end
 ```
@@ -256,10 +253,7 @@ end
 Deletes all documents in the index that stores the specified document type and has `schema_version` less than the given value.
 
 Requires the `DOCUMENT_TYPE` constant and `schema_version` method.
-The index mapping must have a `schema_version` integer field in a `YYWW` (year/week) format.
-
-NOTE:
-Previously index mapping `schema_version` used `YYMM` format. New versions should use the `YYWW` format.
+The index mapping must have a `schema_version` integer field in a `YYMM` format.
 
 ```ruby
 class MigrationName < Elastic::Migration

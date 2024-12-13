@@ -20,7 +20,6 @@ import PipelineMiniGraph from '~/ci/pipeline_mini_graph/pipeline_mini_graph.vue'
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 import TooltipOnTruncate from '~/vue_shared/components/tooltip_on_truncate/tooltip_on_truncate.vue';
 import HelpPopover from '~/vue_shared/components/help_popover.vue';
-import HelpIcon from '~/vue_shared/components/help_icon/help_icon.vue';
 import mergeRequestEventTypeQuery from '../queries/merge_request_event_type.query.graphql';
 import runPipelineMixin from '../mixins/run_pipeline';
 import {
@@ -61,7 +60,6 @@ export default {
     TimeAgoTooltip,
     TooltipOnTruncate,
     HelpPopover,
-    HelpIcon,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -234,7 +232,7 @@ export default {
 <template>
   <div class="ci-widget media">
     <template v-if="hasCIError">
-      <gl-icon name="status_failed" :size="24" variant="danger" />
+      <gl-icon name="status_failed" class="gl-text-red-500" :size="24" />
       <p class="gl-mb-0 gl-ml-5 gl-grow" data-testid="ci-error-message">
         <gl-sprintf :message="$options.errorText">
           <template #link="{ content }">
@@ -245,7 +243,7 @@ export default {
     </template>
     <template v-else-if="retargeted">
       <gl-icon name="status_canceled" class="gl-mr-3 gl-self-center" />
-      <p class="gl-mb-0 gl-ml-3 gl-flex gl-grow gl-text-subtle" data-testid="retargeted-message">
+      <p class="text-muted gl-mb-0 gl-ml-3 gl-flex gl-grow" data-testid="retargeted-message">
         {{
           __(
             'You should run a new pipeline, because the target branch has changed for this merge request.',
@@ -275,7 +273,10 @@ export default {
           :title="__('Get more information about troubleshooting pipelines')"
           class="gl-ml-2 gl-flex gl-items-center"
         >
-          <help-icon :aria-label="__('Link to go to GitLab pipeline documentation')" />
+          <gl-icon
+            name="question-o"
+            :aria-label="__('Link to go to GitLab pipeline documentation')"
+          />
         </gl-link>
       </p>
     </template>
@@ -289,7 +290,7 @@ export default {
               class="gl-flex gl-flex-wrap gl-items-center gl-justify-between"
             >
               <p
-                class="mr-pipeline-title !gl-m-0 !gl-mr-3 gl-self-start gl-font-bold gl-text-default"
+                class="mr-pipeline-title !gl-m-0 !gl-mr-3 gl-self-start gl-font-bold gl-text-gray-900"
               >
                 {{ pipeline.details.event_type_name }}
                 <gl-link :href="pipeline.path" class="pipeline-id" data-testid="pipeline-id"
@@ -325,7 +326,10 @@ export default {
             </div>
 
             <div class="gl-flex gl-flex-wrap gl-items-center">
-              <p class="gl-m-0 gl-text-sm gl-text-subtle" data-testid="pipeline-details-container">
+              <p
+                class="gl-m-0 gl-text-sm gl-text-gray-500"
+                data-testid="pipeline-details-container"
+              >
                 {{ pipeline.details.event_type_name }} {{ pipeline.details.status.label }}
                 <template v-if="hasCommitInfo">
                   {{ s__('Pipeline|for') }}
@@ -372,7 +376,7 @@ export default {
               </span>
               {{ pipelineCoverageJobNumberText }}
               <span ref="pipelineCoverageQuestion">
-                <help-icon size="small" />
+                <gl-icon name="question-o" :size="12" />
               </span>
               <gl-tooltip
                 :target="() => $refs.pipelineCoverageQuestion"

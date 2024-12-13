@@ -5,7 +5,6 @@ module InternalEventsCli
     :key_path,
     :description,
     :product_group,
-    :product_categories,
     :performance_indicator_type,
     :value_type,
     :status,
@@ -14,7 +13,9 @@ module InternalEventsCli
     :time_frame,
     :data_source,
     :data_category,
-    :tiers,
+    :product_category,
+    :distribution,
+    :tier,
     :events
   ].freeze
 
@@ -77,17 +78,13 @@ module InternalEventsCli
     def file_path
       File.join(
         *[
-          distribution_path,
+          distribution.directory_name,
           'config',
           'metrics',
           time_frame.directory_name,
           file_name
         ].compact
       )
-    end
-
-    def distribution_path
-      'ee' unless tiers.include?('free')
     end
 
     def file_name
@@ -104,6 +101,10 @@ module InternalEventsCli
 
     def identifier
       Metric::Identifier.new(self[:identifier])
+    end
+
+    def distribution
+      Metric::Distribution.new(self[:distribution])
     end
 
     def key
@@ -158,15 +159,12 @@ module InternalEventsCli
     # Automatically prepended to all new descriptions
     # ex) Total count of
     # ex) Weekly/Monthly count of unique
-    # ex) Count of
     def description_prefix
-      description_components = [
+      [
         time_frame.description,
         identifier.prefix,
         *(identifier.plural if identifier.default?)
-      ].compact
-
-      description_components.join(' ').capitalize
+      ].join(' ')
     end
 
     # Provides simplified but technically accurate description
@@ -174,10 +172,8 @@ module InternalEventsCli
     def technical_description
       event_name = actions.first if events.length == 1 && !filtered?
       event_name ||= 'the selected events'
-      [
-        time_frame.description,
-        (identifier.description % event_name).to_s
-      ].compact.join(' ').capitalize
+
+      "#{time_frame.description} #{identifier.description % event_name}"
     end
 
     def bulk_assign(key_value_pairs)
@@ -189,25 +185,21 @@ module InternalEventsCli
     TimeFrame = Struct.new(:value) do
       def description
         case value
-        when Array
-          nil # array time_frame metrics have no description prefix
         when '7d'
-          'weekly'
+          'Weekly'
         when '28d'
-          'monthly'
+          'Monthly'
         when 'all'
-          'total'
+          'Total'
         end
       end
 
       def directory_name
-        return "counts_all" if value.is_a? Array
-
         "counts_#{value}"
       end
 
       def key_path
-        description&.downcase if %w[7d 28d].include?(value)
+        description&.downcase if value != 'all'
       end
     end
 
@@ -254,6 +246,12 @@ module InternalEventsCli
       # additional_properties
       def default?
         %w[user project namespace].include?(value)
+      end
+    end
+
+    Distribution = Struct.new(:value) do
+      def directory_name
+        'ee' unless value.include?('ce')
       end
     end
 

@@ -201,11 +201,6 @@ class Environment < ApplicationRecord
     other: 4
   }
 
-  enum auto_stop_setting: {
-    always: 0,
-    with_action: 1
-  }, _prefix: true
-
   state_machine :state, initial: :available do
     event :start do
       transition stopped: :available
@@ -377,9 +372,7 @@ class Environment < ApplicationRecord
   def stop_with_actions!
     return unless available?
 
-    if stop_actions.any? || auto_stop_setting_always?
-      stop!
-    end
+    stop!
 
     actions = []
 
@@ -392,7 +385,16 @@ class Environment < ApplicationRecord
         # We should fix this inconsistency in https://gitlab.com/gitlab-org/gitlab/-/issues/420855.
       end
 
-      play_job.call(stop_action)
+      if Feature.enabled?(:no_locking_for_stop_actions, stop_action.project)
+        play_job.call(stop_action)
+      else
+        Gitlab::OptimisticLocking.retry_lock(
+          stop_action,
+          name: 'environment_stop_with_actions'
+        ) do |job|
+          play_job.call(job)
+        end
+      end
     end
 
     actions

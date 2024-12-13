@@ -1,10 +1,9 @@
 ---
 data_category: optional
 key_path: redis_hll_counters.deploy_token_packages.deploy_token_packages_total_unique_counts_monthly
-description: Count of distinct deploy tokens that have interacted with packages in the package registry in the last 28 days
+description: A monthly count of unique users who published packages to the registry using a deploy
+  token
 product_group: package_registry
-product_categories:
-- package_registry
 value_type: number
 status: active
 time_frame: 28d
@@ -34,7 +33,7 @@ events:
 distribution:
 - ee
 - ce
-tiers:
+tier:
 - free
 - premium
 - ultimate
