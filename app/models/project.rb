@@ -2580,7 +2580,7 @@ class Project < ApplicationRecord
       break unless pages_enabled?
 
       variables.append(key: 'CI_PAGES_DOMAIN', value: Gitlab.config.pages.host)
-      variables.append(key: 'CI_PAGES_URL', value: pages_url) if Feature.disabled?(:fix_pages_ci_variables, self)
+      variables.append(key: 'CI_PAGES_URL', value: pages_url)
     end
   end
 
@@ -3112,6 +3112,14 @@ class Project < ApplicationRecord
       ).exists?
   end
 
+  # TODO: Remove with the rollout of the FF npm_extract_npm_package_model
+  # https://gitlab.com/gitlab-org/gitlab/-/issues/501469
+  def has_namespaced_npm_packages?
+    packages.with_npm_scope(root_namespace.path)
+            .not_pending_destruction
+            .exists?
+  end
+
   def default_branch_or_main
     return default_branch if default_branch
 
@@ -3429,12 +3437,12 @@ class Project < ApplicationRecord
     )
   end
 
-  def pages_url(options = nil)
-    Gitlab::Pages::UrlBuilder.new(self, options).pages_url
-  end
-
   def uploads_sharding_key
     { namespace_id: namespace_id }
+  end
+
+  def pages_url
+    Gitlab::Pages::UrlBuilder.new(self).pages_url
   end
 
   private

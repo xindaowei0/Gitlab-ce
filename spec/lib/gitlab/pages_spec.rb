@@ -141,24 +141,6 @@ RSpec.describe Gitlab::Pages, feature_category: :pages do
         end
       end
 
-      RSpec.shared_examples 'generates a different unique domain' do |entity|
-        let!(:existing_entity) { create(entity, path: 'existing-path') }
-
-        context "when #{entity} path is already in use" do
-          it 'assigns a different unique domain to pages' do
-            allow(Gitlab::Pages::RandomDomain).to receive(:generate).and_return('existing-path', 'new-unique-domain')
-
-            described_class.add_unique_domain_to(project)
-
-            expect(project.project_setting.pages_unique_domain_enabled).to eq(true)
-            expect(project.project_setting.pages_unique_domain).to eq('new-unique-domain')
-          end
-        end
-      end
-
-      it_behaves_like 'generates a different unique domain', :group
-      it_behaves_like 'generates a different unique domain', :namespace
-
       context 'when generated 10 unique domains are already in use' do
         it 'raises an error' do
           allow(Gitlab::Pages::RandomDomain).to receive(:generate).and_return('existing-domain')
@@ -172,48 +154,6 @@ RSpec.describe Gitlab::Pages, feature_category: :pages do
           )
 
           expect(project.project_setting.pages_unique_domain).to be_nil
-        end
-      end
-    end
-  end
-
-  describe '#update_default_domain_redirect' do
-    let(:project) { build(:project) }
-
-    context 'when pages is not enabled' do
-      before do
-        stub_pages_setting(enabled: false)
-      end
-
-      it 'does not set pages default domain redirect' do
-        expect do
-          described_class.update_default_domain_redirect(project, 'http://example.com')
-        end.not_to change { project.project_setting.pages_default_domain_redirect }
-      end
-    end
-
-    context 'when pages is enabled' do
-      before do
-        stub_pages_setting(enabled: true)
-      end
-
-      it 'sets pages default domain redirect' do
-        expect do
-          described_class.update_default_domain_redirect(project, 'http://example.com')
-        end.to change { project.project_setting.pages_default_domain_redirect }.from(nil).to('http://example.com')
-      end
-
-      context 'when pages default domain redirect is updated with blank' do
-        before do
-          stub_pages_setting(enabled: true)
-        end
-
-        it 'sets pages default domain redirect as nil' do
-          project.project_setting.update!(pages_default_domain_redirect: 'http://example.com')
-
-          expect do
-            described_class.update_default_domain_redirect(project, '')
-          end.to change { project.project_setting.pages_default_domain_redirect }.from('http://example.com').to(nil)
         end
       end
     end

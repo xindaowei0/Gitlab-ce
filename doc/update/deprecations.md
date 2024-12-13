@@ -234,24 +234,6 @@ This is one small step towards moving away from CI/CD templates in preference of
 
 <div class="deprecation breaking-change" data-milestone="18.0">
 
-### Behavior change for Upcoming and Started milestone filters
-
-<div class="deprecation-notes">
-
-- Announced in GitLab <span class="milestone">17.7</span>
-- Removal in GitLab <span class="milestone">18.0</span> ([breaking change](https://docs.gitlab.com/ee/update/terminology.html#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/501294).
-
-</div>
-
-The behavior of "Upcoming" and "Started" special filters is planned to change in upcoming GitLab major release 18.0.
-The new behavior of both the filters is outlined in
-[issue 429728](https://gitlab.com/gitlab-org/gitlab/-/issues/429728#proposed-issue-filter-logic-for-upcoming-and-started-milestones).
-
-</div>
-
-<div class="deprecation breaking-change" data-milestone="18.0">
-
 ### CI/CD job token - **Authorized groups and projects** allowlist enforcement
 
 <div class="deprecation-notes">
@@ -580,35 +562,6 @@ You can read more about it in the [charts release page](https://docs.gitlab.com/
 
 <div class="deprecation " data-milestone="18.0">
 
-### Gitaly rate limiting
-
-<div class="deprecation-notes">
-
-- Announced in GitLab <span class="milestone">17.7</span>
-- Removal in GitLab <span class="milestone">18.0</span>
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitaly/-/issues/5011).
-
-</div>
-
-Because of the highly variable nature of Git operations and repository latencies, Gitaly
-[RPC-based rate limiting](https://docs.gitlab.com/ee/administration/gitaly/monitoring.html#monitor-gitaly-rate-limiting)
-is ineffective. Configuring proper rate limits is challenging and often becomes obsolete quickly because harmful
-actions rarely generate enough requests per second to stand out.
-
-Gitaly already supports [concurrency limiting](https://docs.gitlab.com/ee/administration/gitaly/concurrency_limiting.html) and an
-[adaptive limiting add-on](https://docs.gitlab.com/ee/administration/gitaly/concurrency_limiting.html#adaptive-concurrency-limiting),
-which have proven to work well in production.
-
-Because Gitaly is not directly exposed to external networks and external protection layers, such as load balancers,
-provide better safeguards, rate limiting is less effective.
-
-Therefore, we're depecating rate limiting in favor of the more reliable concurrency limiting. Gitaly RPC-based
-rate limiting will be removed in GitLab 18.0.
-
-</div>
-
-<div class="deprecation " data-milestone="18.0">
-
 ### Group vulnerability report by OWASP top 10 2017 is deprecated
 
 <div class="deprecation-notes">
@@ -645,14 +598,14 @@ Project Owners and Maintainers should review their private projects' lists of me
 
 </div>
 
-<div class="deprecation breaking-change" data-milestone="18.0">
+<div class="deprecation " data-milestone="18.0">
 
 ### Increased default security for use of pipeline variables
 
 <div class="deprecation-notes">
 
 - Announced in GitLab <span class="milestone">17.7</span>
-- Removal in GitLab <span class="milestone">18.0</span> ([breaking change](https://docs.gitlab.com/ee/update/terminology.html#breaking-change))
+- Removal in GitLab <span class="milestone">18.0</span>
 - To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/502382).
 
 </div>
@@ -742,25 +695,6 @@ Starting in GitLab 18.0, the maximum [number of jobs in active pipelines](https:
 The [pipeline subscriptions](https://docs.gitlab.com/ee/ci/pipelines/#trigger-a-pipeline-when-an-upstream-project-is-rebuilt) feature is deprecated in GitLab 17.6 and scheduled for removal in GitLab 18.0. Pipeline subscriptions are used to run downstream pipelines based on tag pipelines in upstream projects.
 
 Instead, use [CI/CD jobs with pipeline trigger tokens](https://docs.gitlab.com/ee/ci/triggers/#use-a-cicd-job) to trigger pipelines when another pipeline runs. This method is more reliable and flexible than pipeline subscriptions.
-
-</div>
-
-<div class="deprecation breaking-change" data-milestone="18.0">
-
-### Pipelines API cancel endpoint returns error for non-cancelable pipelines
-
-<div class="deprecation-notes">
-
-- Announced in GitLab <span class="milestone">17.6</span>
-- Removal in GitLab <span class="milestone">18.0</span> ([breaking change](https://docs.gitlab.com/ee/update/terminology.html#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/414963).
-
-</div>
-
-The Pipelines API cancel endpoint [`POST /projects/:id/pipelines/:pipeline_id/cancel`](https://docs.gitlab.com/ee/api/pipelines.html#cancel-a-pipelines-jobs)
-returns a `200` success response regardless of whether a pipeline can be canceled.
-Starting in GitLab 18.0, the endpoint will return a `422 Unprocessable Entity` error when a pipeline cannot be canceled.
-Update your API integration to handle the `422` status code when making pipeline cancellation requests.
 
 </div>
 
@@ -929,22 +863,6 @@ To prepare for this change, we recommend reviewing and updating your GraphQL que
 </div>
 
 The `previousStageJobsOrNeeds` field in GraphQL will be removed as it has been replaced by the `previousStageJobs` and `needs` fields.
-
-</div>
-
-<div class="deprecation breaking-change" data-milestone="18.0">
-
-### Rename 'setPreReceiveSecretDetection' GraphQL mutation to 'setSecretPushProtection'
-
-<div class="deprecation-notes">
-
-- Announced in GitLab <span class="milestone">17.7</span>
-- Removal in GitLab <span class="milestone">18.0</span> ([breaking change](https://docs.gitlab.com/ee/update/terminology.html#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/462504).
-
-</div>
-
-The 'setPreReceiveSecretDetection' GraphQL mutation has been renamed to 'setSecretPushProtection'.
 
 </div>
 
@@ -1192,31 +1110,6 @@ These changes affect you if your pipelines use the [`auto-build-image`](https://
 </div>
 
 Toggling notes confidentiality with REST and GraphQL APIs is being deprecated. Updating notes confidential attribute is no longer supported by any means. We are changing this to simplify the experience and prevent private information from being unintentionally exposed.
-
-</div>
-
-<div class="deprecation breaking-change" data-milestone="18.0">
-
-### Workspaces `editor` GraphQL field is deprecated
-
-<div class="deprecation-notes">
-
-- Announced in GitLab <span class="milestone">17.8</span>
-- Removal in GitLab <span class="milestone">18.0</span> ([breaking change](https://docs.gitlab.com/ee/update/terminology.html#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/508155).
-
-</div>
-
-The `editor` field is not used internally. It will be deprecated in the following GraphQL elements:
-
-- `Workspace` type.
-- Input to `workspaceCreate` mutation.
-
-To prepare for this change:
-
-- Review and update your GraphQL queries that interact with the `Workspace` type.
-- Remove any references to the `editor` field.
-- Adjust your application logic accordingly.
 
 </div>
 

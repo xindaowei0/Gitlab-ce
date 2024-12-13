@@ -9,7 +9,6 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 DETAILS:
 **Tier:** Premium with GitLab Duo Pro, Ultimate with GitLab Duo Pro or Enterprise - [Start a trial](https://about.gitlab.com/solutions/gitlab-duo-pro/sales/?type=free-trial)
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
-**LLMs:** Anthropic [Claude 3.5 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-5-sonnet), Anthropic [Claude 3 Haiku](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-haiku), and [Vertex AI Search](https://cloud.google.com/enterprise-search). The LLM depends on the question asked.
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/117695) as an [experiment](../../policy/development_stages_support.md#experiment) for SaaS in GitLab 16.0.
 > - Changed to [beta](../../policy/development_stages_support.md#beta) for SaaS in GitLab 16.6.
@@ -108,7 +107,9 @@ If you have selected code in the editor, this selection is sent along with your 
 
 Prerequisites:
 
-- You've [installed and configured the VS Code extension](../../editor_extensions/visual_studio_code/setup.md).
+- You've [installed the VS Code extension](../../editor_extensions/visual_studio_code/index.md#install-the-extension).
+- You've [authenticated the extension with GitLab](../../editor_extensions/visual_studio_code/index.md#authenticate-with-gitlab).
+- [Confirm that GitLab Duo is on](../../editor_extensions/visual_studio_code/index.md#confirm-that-gitlab-duo-is-on).
 
 To use GitLab Duo Chat in GitLab Workflow extension for VS Code:
 
@@ -132,10 +133,8 @@ To open GitLab Duo Chat in the editor window, use any of these methods:
 - From a keyboard shortcut, by pressing:
   - MacOS: <kbd>Option</kbd> + <kbd>c</kbd>
   - Windows and Linux: <kbd>ALT</kbd> + <kbd>c</kbd>
-- Right-clicking in the currently open file in your IDE, then selecting **GitLab Duo Chat > Open Quick Chat**.
-  Optionally, select some code to provide additional context.
-- Opening the [Command Palette](https://code.visualstudio.com/docs/getstarted/userinterface#_command-palette),
-  then selecting **GitLab Duo Chat: Open Quick Chat**.
+- In the currently open file in your IDE, by selecting some code.
+- Right-clicking, then selecting **GitLab Duo Chat > Open Quick Chat**.
 
 After Quick Chat opens:
 
@@ -147,12 +146,11 @@ After Quick Chat opens:
 
 ## Use GitLab Duo Chat in Visual Studio for Windows
 
-Prerequisites:
-
-- You've [installed and configured the GitLab extension for Visual Studio](../../editor_extensions/visual_studio/setup.md).
-
 To use GitLab Duo Chat in the GitLab extension for Visual Studio:
 
+1. Install and set up the extension for Visual Studio:
+   1. In Visual Studio, download and install the [GitLab extension for Visual Studio](../../editor_extensions/visual_studio/index.md).
+   1. Configure the [GitLab extension for Visual Studio](../../editor_extensions/visual_studio/index.md).
 1. In Visual Studio, open a file. The file does not need to be a file in a Git repository.
 1. Open Chat by using one of the following methods:
    - In the top menu bar, click on **Extensions** and then select **Open Duo Chat**.
@@ -167,14 +165,13 @@ If you have selected code in the editor, this selection is sent along with your 
 
 > - Introduced as generally available in GitLab 16.11.
 
-Prerequisites:
+To use GitLab Duo Chat in the GitLab Duo plugin for JetBrains IDEs:
 
-- You've [installed and configured the GitLab plugin for JetBrains IDEs](../../editor_extensions/jetbrains_ide/setup.md).
-
-To use GitLab Duo Chat in the GitLab plugin for JetBrains IDEs:
-
+1. Install and set up the GitLab Duo plugin for JetBrains IDEs:
+   1. In the JetBrains marketplace, download and install the [GitLab Duo plugin](../../editor_extensions/jetbrains_ide/index.md#install-the-extension).
+   1. Configure the [GitLab Duo plugin](../../editor_extensions/jetbrains_ide/index.md#configure-the-extension).
 1. In a JetBrains IDE, open a project.
-1. Open GitLab Duo Chat in either a chat window or an editor window.
+1. Open GitLab Duo Chat in either a chat window or an editor window:
 
 ### In a chat window
 

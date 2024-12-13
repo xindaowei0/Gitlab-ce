@@ -87,8 +87,7 @@ DETAILS:
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/443557) for direct transfer in GitLab 17.4 [with flags](../../../administration/feature_flags.md) named `importer_user_mapping` and `bulk_import_importer_user_mapping`. Disabled by default.
 > - Introduced in GitLab 17.6 [for Gitea](https://gitlab.com/gitlab-org/gitlab/-/issues/467084) [with flags](../../../administration/feature_flags.md) named `importer_user_mapping` and `gitea_user_mapping`, and [for GitHub](https://gitlab.com/gitlab-org/gitlab/-/issues/466355) with flags named `importer_user_mapping` and `github_user_mapping`. Disabled by default.
-> - Introduced in GitLab 17.7 [for Bitbucket Server](https://gitlab.com/gitlab-org/gitlab/-/issues/466356) [with flags](../../../administration/feature_flags.md) named `importer_user_mapping` and `bitbucket_server_user_mapping`. Disabled by default.
-> - [Enabled on GitLab.com and self-managed](https://gitlab.com/gitlab-org/gitlab/-/issues/472735) for direct transfer in GitLab 17.7.
+> - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/472735) for direct transfer in GitLab 17.7.
 
 FLAG:
 The availability of this feature is controlled by feature flags.
@@ -103,28 +102,21 @@ This method of user contribution and membership mapping is available for
 - GitLab.com
 - GitLab self-managed when two feature flags are enabled
 
-User contribution mapping is not supported when you import projects to a personal namespace.
 For information on the other method available for GitLab self-managed without enabled feature flags,
 see [user contribution and membership mapping](../../group/import/direct_transfer_migrations.md#user-contribution-and-membership-mapping).
 
-Any memberships and contributions you import are first mapped to [placeholder users](#placeholder-users).
-These placeholders are created on the destination instance even if
-users with the same email addresses exist on the source instance.
-Until you reassign contributions on the destination instance,
-all contributions display as associated with placeholders.
-For the behavior associated with subsequent imports to the same top-level group,
-see [placeholder user limits](#placeholder-user-limits).
+With user contribution and membership mapping, you can assign imported contributions and memberships to users on the
+destination instance after import has completed. Unlike the previous method of user contribution and membership mapping,
+no preparation is needed before the import.
 
-After the import has completed, you can:
+The process doesn't rely on email addresses, so you can map contributions for users who have different emails on source
+and destination instances.
 
-- Reassign memberships and contributions to existing users on the destination instance
-  after you review the results.
-  You can map memberships and contributions for users with different email addresses
-  on source and destination instances.
-- Create new users on the destination instance to reassign memberships and contributions to.
+Each user on the destination instance that is assigned a mapping can:
 
-When you reassign a contribution to a user on the destination instance, the user can
-[accept](#accept-contribution-reassignment) or [reject](#reject-contribution-reassignment) the reassignment.
+- [Explicitly accept](#accept-contribution-reassignment) the assignment before any imported contributions are
+  attributed to them.
+- Reject the assignment.
 
 ### Requirements
 
@@ -135,10 +127,6 @@ When you reassign a contribution to a user on the destination instance, the user
 
 Instead of immediately assigning contributions and memberships to users on the destination instance, a
 placeholder user is created for any active, inactive, or bot user with imported contributions or memberships.
-For deleted users on the source instance, placeholders are created
-without all [placeholder user attributes](#placeholder-user-attributes).
-You should [keep these users as placeholders](#keep-as-placeholder).
-For more information, see [issue 506432](https://gitlab.com/gitlab-org/gitlab/-/issues/506432).
 
 Both contributions and memberships are first assigned to these placeholder users and can be reassigned after import
 to existing users on the destination instance.

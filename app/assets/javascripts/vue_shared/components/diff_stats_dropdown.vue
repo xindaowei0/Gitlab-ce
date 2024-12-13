@@ -11,7 +11,7 @@ export const i18n = {
 };
 
 const variantCssColorMap = {
-  success: 'gl-text-success',
+  success: 'gl-text-green-500',
   danger: 'gl-text-red-500',
 };
 

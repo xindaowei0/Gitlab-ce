@@ -84,34 +84,6 @@ RSpec.describe Gitlab::Auth::Identity, :request_store, feature_category: :system
     end
   end
 
-  describe '.link_from_scoped_user_id' do
-    let(:scoped_user_id) { scoped_user.id }
-
-    subject(:identity) { described_class.link_from_scoped_user_id(primary_user, scoped_user_id) }
-
-    context 'when composite identity is required for the actor' do
-      before do
-        allow(primary_user).to receive(:has_composite_identity?).and_return(true)
-      end
-
-      it 'returns an identity' do
-        expect(identity).to be_composite
-        expect(identity).to be_linked
-        expect(identity).to be_valid
-
-        expect(identity.scoped_user).to eq(scoped_user)
-      end
-    end
-
-    context 'when scoped_user_id is unknown' do
-      let(:scoped_user_id) { 0 }
-
-      it 'returns nil' do
-        expect(identity).to be_nil
-      end
-    end
-  end
-
   describe '.fabricate' do
     subject(:identity) { described_class.fabricate(primary_user) }
 
@@ -160,52 +132,6 @@ RSpec.describe Gitlab::Auth::Identity, :request_store, feature_category: :system
 
       expect(job[described_class::COMPOSITE_IDENTITY_SIDEKIQ_ARG])
         .to eq([primary_user.id, scoped_user.id])
-    end
-  end
-
-  describe '#link!' do
-    subject(:identity) { described_class.new(primary_user) }
-
-    context 'when user has not been linked already' do
-      it 'links primary identity to scoped identity' do
-        expect(identity).not_to be_linked
-
-        identity.link!(scoped_user)
-
-        expect(identity).to be_linked
-        expect(identity.scoped_user).to eq(scoped_user)
-      end
-    end
-
-    context 'when primary user has already been linked' do
-      let(:another_user) { create(:user) }
-
-      before do
-        identity.link!(scoped_user)
-      end
-
-      context 'when linking with another user' do
-        it 'raises an exception' do
-          expect { identity.link!(another_user) }
-            .to raise_error(described_class::IdentityLinkMismatchError)
-            .and not_change { identity.scoped_user }
-        end
-      end
-
-      context 'when linking with the same user' do
-        it 'is idempotent' do
-          expect { identity.link!(scoped_user) }.not_to raise_error
-        end
-      end
-    end
-
-    it 'appends scoped user details to application structured log' do
-      identity.link!(scoped_user)
-
-      expect(Gitlab::ApplicationContext.current).to include({
-        'meta.scoped_user' => scoped_user.username,
-        'meta.scoped_user_id' => scoped_user.id
-      })
     end
   end
 end

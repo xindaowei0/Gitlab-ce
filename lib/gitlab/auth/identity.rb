@@ -25,22 +25,6 @@ module Gitlab
         end
       end
 
-      def self.link_from_job(job)
-        fabricate(job.user).tap do |identity|
-          identity.link!(job.scoped_user) if identity&.composite?
-        end
-      end
-
-      def self.link_from_scoped_user_id(user, scoped_user_id)
-        scoped_user = ::User.find_by_id(scoped_user_id)
-
-        return unless scoped_user
-
-        ::Gitlab::Auth::Identity.fabricate(user).tap do |identity|
-          identity.link!(scoped_user) if identity&.composite?
-        end
-      end
-
       def self.sidekiq_restore!(job)
         ids = Array(job[COMPOSITE_IDENTITY_SIDEKIQ_ARG])
 
@@ -72,7 +56,9 @@ module Gitlab
       end
 
       def composite?
-        @user.has_composite_identity? && composite_identity_enabled?
+        return false unless composite_identity_enabled?
+
+        @user.has_composite_identity?
       end
 
       def sidekiq_link!(job)
@@ -83,12 +69,8 @@ module Gitlab
         return self unless composite_identity_enabled?
         return self unless scope_user
 
-        ##
-        # TODO: consider extracting linking to ::Gitlab::Auth::Identities::Link#create!
-        #
         validate_link!(scope_user)
         store_identity_link!(scope_user)
-        append_log!(scope_user)
 
         self
       end
@@ -143,10 +125,6 @@ module Gitlab
         composite_identities.add(@user)
 
         raise TooManyIdentitiesLinkedError if composite_identities.size > 1
-      end
-
-      def append_log!(scope_user)
-        ::Gitlab::ApplicationContext.push(scoped_user: scope_user)
       end
 
       def composite_identities

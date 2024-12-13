@@ -172,8 +172,10 @@ module API
           }
           note = create_note(noteable, opts)
 
-          process_note_creation_result(note) do
+          if note.persisted?
             present note, with: Entities::Note
+          else
+            bad_request!("Note #{note.errors.messages}")
           end
         end
 

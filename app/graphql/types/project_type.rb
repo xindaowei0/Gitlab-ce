@@ -522,12 +522,19 @@ module Types
       deprecated: { reason: 'Use `container_tags_expiration_policy`', milestone: '17.5' },
       description: 'Container expiration policy of the project.'
 
-    field :container_protection_repository_rules,
+    field :container_registry_protection_rules,
       Types::ContainerRegistry::Protection::RuleType.connection_type,
       null: true,
       description: 'Container protection rules for the project.',
       experiment: { milestone: '16.10' },
       resolver: Resolvers::ProjectContainerRegistryProtectionRulesResolver
+
+    field :container_protection_tag_rules,
+      Types::ContainerRegistry::Protection::TagRuleType.connection_type,
+      null: true,
+      description: 'Container repository tag protection rules for the project.',
+      experiment: { milestone: '17.7' },
+      resolver: Resolvers::Projects::ContainerRegistryProtectionTagRulesResolver
 
     field :container_repositories, Types::ContainerRegistry::ContainerRepositoryType.connection_type,
       null: true,
@@ -742,8 +749,7 @@ module Types
       description: 'List of unprotected branches, ignoring any wildcard branch rules',
       null: true,
       calls_gitaly: true,
-      experiment: { milestone: '16.9' },
-      authorize: :read_code
+      experiment: { milestone: '16.9' }
 
     field :project_plan_limits, Types::ProjectPlanLimitsType,
       resolver: Resolvers::Projects::PlanLimitsResolver,

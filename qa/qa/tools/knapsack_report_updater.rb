@@ -97,7 +97,7 @@ module QA
           description: <<~DESCRIPTION
             Update fallback knapsack report with latest spec runtime data.
 
-            @gl-dx/qe-maintainers please review and merge.
+            @gl-quality/qe-maintainers please review and merge.
           DESCRIPTION
         })
 

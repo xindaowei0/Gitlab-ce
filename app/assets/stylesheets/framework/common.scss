@@ -176,7 +176,7 @@ table {
 .loading {
   margin: 20px auto;
   height: 40px;
-  @apply gl-text-subtle;
+  color: $gray-700;
   font-size: 32px;
   text-align: center;
 }

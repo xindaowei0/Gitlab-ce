@@ -36,7 +36,7 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
       incident_management_timeline_event incident_management_timeline_events
       container_expiration_policy service_desk_enabled service_desk_address
       issue_status_counts terraform_states alert_management_integrations
-      container_protection_repository_rules container_repositories container_repositories_count max_access_level
+      container_repositories container_repositories_count max_access_level
       pipeline_analytics squash_read_only sast_ci_configuration
       cluster_agent cluster_agents agent_configurations ci_access_authorized_agents user_access_authorized_agents
       ci_template timelogs merge_commit_template squash_commit_template work_item_types
@@ -45,7 +45,7 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
       incident_management_timeline_event_tags visible_forks inherited_ci_variables autocomplete_users
       ci_cd_settings detailed_import_status value_streams ml_models
       allows_multiple_merge_request_assignees allows_multiple_merge_request_reviewers is_forked
-      protectable_branches available_deploy_keys explore_catalog_path
+      protectable_branches available_deploy_keys explore_catalog_path container_protection_tag_rules
     ]
 
     expect(described_class).to include_graphql_fields(*expected_fields)
@@ -464,13 +464,6 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
     it { is_expected.to have_graphql_type(Types::ContainerExpirationPolicyType) }
   end
 
-  describe 'container protection repository rules' do
-    subject { described_class.fields['containerProtectionRepositoryRules'] }
-
-    it { is_expected.to have_graphql_type(Types::ContainerRegistry::Protection::RuleType.connection_type) }
-    it { is_expected.to have_graphql_resolver(Resolvers::ProjectContainerRegistryProtectionRulesResolver) }
-  end
-
   describe 'packages cleanup policy field' do
     subject { described_class.fields['packagesCleanupPolicy'] }
 
@@ -541,11 +534,7 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
     subject { described_class.fields['jobs'] }
 
     it { is_expected.to have_graphql_type(Types::Ci::JobType.connection_type) }
-
-    it do
-      is_expected.to have_graphql_arguments(:statuses, :with_artifacts, :name, :sources,
-        :after, :before, :first, :last)
-    end
+    it { is_expected.to have_graphql_arguments(:statuses, :with_artifacts, :name, :after, :before, :first, :last) }
   end
 
   describe 'ci_template field' do
@@ -1240,26 +1229,6 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
       context 'and all branches are protected with a wildcard rule' do
         before do
           create(:protected_branch, name: '*')
-        end
-
-        it 'returns all the branch names' do
-          expect(protectable_branches).to match_array(branch_names)
-        end
-      end
-
-      context 'without read_code permissions' do
-        before do
-          project.add_guest(current_user)
-        end
-
-        it 'returns an empty array' do
-          expect(protectable_branches).to be_nil
-        end
-      end
-
-      context 'with read_code permissions' do
-        before do
-          project.add_member(current_user, Gitlab::Access::REPORTER)
         end
 
         it 'returns all the branch names' do

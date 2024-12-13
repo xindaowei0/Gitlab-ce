@@ -2,7 +2,6 @@
 // eslint-disable-next-line no-restricted-imports
 import { mapActions, mapState } from 'vuex';
 import { GlFormCheckbox, GlTooltipDirective } from '@gitlab/ui';
-import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { s__ } from '~/locale';
 import AjaxCache from '~/lib/utils/ajax_cache';
 import { mergeUrlParams } from '~/lib/utils/url_utility';
@@ -32,7 +31,7 @@ export default {
   data() {
     return {
       sourceBranches: [],
-      error: '',
+      errors: [],
       toggleState: false,
       selectedBranch: '',
       isLoading: false,
@@ -75,13 +74,12 @@ export default {
       this.isLoading = true;
       try {
         const data = await AjaxCache.retrieve(this.getMergeRequestSourceBranchesEndpoint());
-        this.error = '';
+        this.errors = [];
         this.isLoading = false;
         this.sourceBranches = this.convertToListboxItems(data);
-      } catch (error) {
-        Sentry.captureException(error);
+      } catch (e) {
         this.isLoading = false;
-        this.error = error.message;
+        this.errors.push(e.message);
       }
     },
     handleSelected(ref) {
@@ -124,7 +122,7 @@ export default {
     </div>
     <filter-dropdown
       :list-data="sourceBranches"
-      :error="error"
+      :errors="errors"
       :header-text="s__('GlobalSearch|Source branch')"
       :search-text="showDropdownPlaceholderText"
       :selected-item="selectedBranch"

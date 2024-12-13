@@ -13,10 +13,6 @@ export default {
     };
   },
   props: {
-    indexModelsPath: {
-      type: String,
-      required: true,
-    },
     projectPath: {
       type: String,
       required: true,
@@ -34,10 +30,5 @@ export default {
 </script>
 
 <template>
-  <model-create
-    v-if="canWriteModelRegistry"
-    :project-path="projectPath"
-    :markdown-preview-path="markdownPreviewPath"
-    :index-models-path="indexModelsPath"
-  />
+  <model-create v-if="canWriteModelRegistry" />
 </template>

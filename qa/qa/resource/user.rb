@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+# rubocop:disable Cop/UserAdmin -- does not apply to test resource
 module QA
   module Resource
     class User < Base
@@ -22,6 +23,23 @@ module QA
         :last_name,
         :email,
         :commit_email
+
+      class << self
+        # TODO: remove as these methods can end up using same user which isn't fully compatible with parallel execution
+        def fabricate_or_use(username = nil, password = nil)
+          if Runtime::Env.signup_disabled? && !Runtime::Env.personal_access_tokens_disabled?
+            fabricate_via_api! do |user|
+              user.username = username
+              user.password = password
+            end
+          else
+            fabricate! do |user|
+              user.username = username if username
+              user.password = password if password
+            end
+          end
+        end
+      end
 
       def initialize
         @admin = false
@@ -328,5 +346,6 @@ module QA
     end
   end
 end
+# rubocop:enable Cop/UserAdmin
 
 QA::Resource::User.prepend_mod_with("Resource::User", namespace: QA)
