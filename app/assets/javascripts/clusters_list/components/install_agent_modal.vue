@@ -1,25 +1,31 @@
 <script>
-import { GlAlert, GlButton, GlFormGroup, GlLink, GlModal, GlSprintf } from '@gitlab/ui';
+import {
+  GlAlert,
+  GlButton,
+  GlForm,
+  GlFormGroup,
+  GlFormInput,
+  GlLink,
+  GlModal,
+  GlSprintf,
+} from '@gitlab/ui';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import Tracking from '~/tracking';
 import ModalCopyButton from '~/vue_shared/components/modal_copy_button.vue';
 import CodeBlockHighlighted from '~/vue_shared/components/code_block_highlighted.vue';
+import createAgent from 'ee_else_ce/clusters_list/graphql/mutations/create_agent.mutation.graphql';
+import getAgentsQuery from 'ee_else_ce/clusters_list/graphql/queries/get_agents.query.graphql';
 import {
   INSTALL_AGENT_MODAL_ID,
   I18N_AGENT_MODAL,
-  KAS_DISABLED_ERROR,
   EVENT_LABEL_MODAL,
   EVENT_ACTIONS_OPEN,
-  EVENT_ACTIONS_SELECT,
   EVENT_ACTIONS_CLICK,
   MODAL_TYPE_EMPTY,
   MODAL_TYPE_REGISTER,
 } from '../constants';
 import { addAgentConfigToStore } from '../graphql/cache_update';
-import createAgent from '../graphql/mutations/create_agent.mutation.graphql';
 import createAgentToken from '../graphql/mutations/create_agent_token.mutation.graphql';
-import agentConfigurations from '../graphql/queries/agent_configurations.query.graphql';
-import AvailableAgentsDropdown from './available_agents_dropdown.vue';
 import AgentToken from './agent_token.vue';
 
 const trackingMixin = Tracking.mixin({ label: EVENT_LABEL_MODAL });
@@ -39,16 +45,15 @@ export default {
   }),
   terraformDocsLink:
     'https://registry.terraform.io/providers/gitlabhq/gitlab/latest/docs/resources/cluster_agent_token',
-  minAgentsForTerraform: 10,
-  maxAgents: 100,
   commandLanguage: 'shell',
   glabCommand: 'glab cluster agent bootstrap <agent-name>',
   components: {
-    AvailableAgentsDropdown,
     AgentToken,
     GlAlert,
     GlButton,
+    GlForm,
     GlFormGroup,
+    GlFormInput,
     GlLink,
     GlModal,
     GlSprintf,
@@ -58,31 +63,10 @@ export default {
   mixins: [trackingMixin],
   inject: ['projectPath', 'emptyStateImage'],
   props: {
-    defaultBranchName: {
-      default: '.noBranch',
+    kasDisabled: {
+      type: Boolean,
       required: false,
-      type: String,
-    },
-    maxAgents: {
-      required: true,
-      type: Number,
-    },
-  },
-  apollo: {
-    // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties
-    agents: {
-      query: agentConfigurations,
-      variables() {
-        return {
-          projectPath: this.projectPath,
-        };
-      },
-      update(data) {
-        this.populateAvailableAgents(data);
-      },
-      error(error) {
-        this.kasDisabled = error?.message?.indexOf(KAS_DISABLED_ERROR) >= 0;
-      },
+      default: false,
     },
   },
   data() {
@@ -92,9 +76,6 @@ export default {
       agentToken: null,
       error: null,
       clusterAgent: null,
-      availableAgents: [],
-      kasDisabled: false,
-      configuredAgentsCount: 0,
     };
   },
   computed: {
@@ -110,37 +91,14 @@ export default {
     canRegister() {
       return !this.registered && !this.kasDisabled;
     },
-    getAgentsQueryVariables() {
-      return {
-        defaultBranchName: this.defaultBranchName,
-        first: this.maxAgents,
-        last: null,
-        projectPath: this.projectPath,
-      };
-    },
-
-    repositoryPath() {
-      return `/${this.projectPath}`;
-    },
     modalType() {
       return this.kasDisabled ? MODAL_TYPE_EMPTY : MODAL_TYPE_REGISTER;
     },
     modalSize() {
       return this.kasDisabled ? 'sm' : 'md';
     },
-    showTerraformSuggestionAlert() {
-      return this.configuredAgentsCount >= this.$options.minAgentsForTerraform;
-    },
-    showMaxAgentsAlert() {
-      return this.configuredAgentsCount >= this.$options.maxAgents;
-    },
   },
   methods: {
-    setAgentName(name) {
-      this.error = null;
-      this.agentName = name;
-      this.track(EVENT_ACTIONS_SELECT);
-    },
     closeModal() {
       this.$refs.modal.hide();
     },
@@ -150,14 +108,6 @@ export default {
       this.agentToken = null;
       this.clusterAgent = null;
       this.error = null;
-    },
-    populateAvailableAgents(data) {
-      const installedAgents = data?.project?.clusterAgents?.nodes.map((agent) => agent.name) ?? [];
-      const configuredAgents =
-        data?.project?.agentConfigurations?.nodes.map((config) => config.agentName) ?? [];
-
-      this.configuredAgentsCount = configuredAgents.length;
-      this.availableAgents = configuredAgents.filter((agent) => !installedAgents.includes(agent));
     },
     createAgentMutation() {
       return this.$apollo
@@ -189,7 +139,7 @@ export default {
               store,
               clusterAgentTokenCreate,
               this.clusterAgent,
-              agentConfigurations,
+              getAgentsQuery,
               {
                 projectPath: this.projectPath,
               },
@@ -210,6 +160,7 @@ export default {
         }
 
         this.clusterAgent = clusterAgent;
+        this.$emit('clusterAgentCreated', this.clusterAgent.name);
 
         const { errors: tokenErrors, secret } = await this.createAgentTokenMutation(
           clusterAgent.id,
@@ -229,6 +180,12 @@ export default {
       } finally {
         this.registering = false;
       }
+    },
+    onSubmit() {
+      if (!this.canRegister || !this.agentName) {
+        return;
+      }
+      this.registerAgent();
     },
   },
 };
@@ -278,43 +235,20 @@ export default {
 
         <p class="gl-mb-2 gl-font-bold">{{ $options.i18n.registerWithUITitle }}</p>
         <p class="gl-mb-0">
-          <gl-sprintf :message="$options.i18n.modalBody">
-            <template #link="{ content }">
-              <gl-link :href="repositoryPath">{{ content }}</gl-link>
-            </template>
-          </gl-sprintf>
+          {{ $options.i18n.modalBody }}
+
+          <gl-link :href="$options.registerAgentPath"> {{ $options.i18n.learMore }}</gl-link>
         </p>
 
-        <gl-alert
-          v-if="showTerraformSuggestionAlert"
-          :dismissible="false"
-          variant="warning"
-          class="gl-my-4"
-        >
-          <span v-if="showMaxAgentsAlert">{{ $options.i18n.maxAgentsSupport }}</span>
-          <span>
-            <gl-sprintf :message="$options.i18n.useTerraformText">
-              <template #link="{ content }">
-                <gl-link :href="$options.terraformDocsLink">{{ content }}</gl-link>
-              </template>
-            </gl-sprintf>
-          </span>
-        </gl-alert>
-
-        <form>
-          <gl-form-group label-for="agent-name">
-            <available-agents-dropdown
-              class="gl-w-7/10"
-              :is-registering="registering"
-              :available-agents="availableAgents"
-              @agentSelected="setAgentName"
+        <gl-form @submit.prevent="onSubmit">
+          <gl-form-group>
+            <gl-form-input
+              v-model="agentName"
+              :placeholder="$options.i18n.agentNamePlaceholder"
+              class="gl-w-1/2"
             />
           </gl-form-group>
-        </form>
-
-        <p>
-          <gl-link :href="$options.registerAgentPath"> {{ $options.i18n.learnMoreLink }}</gl-link>
-        </p>
+        </gl-form>
 
         <p v-if="error">
           <gl-alert

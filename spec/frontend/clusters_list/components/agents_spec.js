@@ -1,11 +1,15 @@
-import { GlAlert, GlLoadingIcon, GlBanner } from '@gitlab/ui';
+import { GlAlert, GlLoadingIcon, GlBanner, GlSprintf } from '@gitlab/ui';
 import { shallowMount } from '@vue/test-utils';
 import VueApollo from 'vue-apollo';
 import Vue, { nextTick } from 'vue';
 import AgentEmptyState from '~/clusters_list/components/agent_empty_state.vue';
 import AgentTable from '~/clusters_list/components/agent_table.vue';
 import Agents from '~/clusters_list/components/agents.vue';
-import { AGENT_FEEDBACK_KEY, AGENT_FEEDBACK_ISSUE } from '~/clusters_list/constants';
+import {
+  AGENT_FEEDBACK_KEY,
+  AGENT_FEEDBACK_ISSUE,
+  KAS_DISABLED_ERROR,
+} from '~/clusters_list/constants';
 import getAgentsQuery from 'ee_else_ce/clusters_list/graphql/queries/get_agents.query.graphql';
 import getTreeListQuery from '~/clusters_list/graphql/queries/get_tree_list.query.graphql';
 import createMockApollo from 'helpers/mock_apollo_helper';
@@ -54,6 +58,7 @@ describe('Agents', () => {
       },
       stubs: {
         GlBanner,
+        GlSprintf,
         LocalStorageSync,
       },
     });
@@ -130,6 +135,35 @@ describe('Agents', () => {
         expect(findBanner().props('buttonLink')).toBe(AGENT_FEEDBACK_ISSUE);
       });
     });
+
+    describe('when a new agent got registered', () => {
+      const newAgentName = 'my-new-agent';
+
+      beforeEach(() => {
+        return createWrapper({ props: { newAgentName } });
+      });
+
+      it('should render a success alert', () => {
+        expect(findAlert().attributes('variant')).toBe('success');
+      });
+
+      it("should provide agent's name to the alert title", () => {
+        expect(findAlert().props('title')).toBe(`${newAgentName} successfully created`);
+      });
+
+      it('should provide message about agent configuration', () => {
+        expect(findAlert().text()).toBe(
+          `Optionally, for additional configuration settings, a configuration file can be created in the repository. You can do so within the default branch by creating the file at: .gitlab/agents/${newAgentName}/config.yaml`,
+        );
+      });
+
+      it('should gide alert on dismiss', async () => {
+        findAlert().vm.$emit('dismiss');
+        await nextTick();
+
+        expect(findAlert().exists()).toBe(false);
+      });
+    });
   });
 
   describe('when the agent list is empty', () => {
@@ -164,15 +198,23 @@ describe('Agents', () => {
   });
 
   describe('when agents query has errored', () => {
-    beforeEach(() => {
+    it('displays an alert message', async () => {
       createWrapper({
         queryResponse: jest.fn().mockRejectedValue({}),
       });
-      return waitForPromises();
+      await waitForPromises();
+
+      expect(findAlert().text()).toBe('An error occurred while loading your agents');
     });
 
-    it('displays an alert message', () => {
-      expect(findAlert().text()).toBe('An error occurred while loading your agents');
+    it('emits `kasDisabled` event if the error is related to KAS being disabled', async () => {
+      const error = new Error(KAS_DISABLED_ERROR);
+      createWrapper({
+        queryResponse: jest.fn().mockRejectedValue(error),
+      });
+      await waitForPromises();
+
+      expect(wrapper.emitted().kasDisabled).toEqual([[true]]);
     });
   });
 

@@ -1,3 +1,4 @@
+import { nextTick } from 'vue';
 import { GlTabs, GlTab } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import { mockTracking } from 'helpers/tracking_helper';
@@ -9,8 +10,6 @@ import {
   AGENT_TAB,
   CLUSTERS_TABS,
   CERTIFICATE_TAB,
-  MAX_CLUSTERS_LIST,
-  MAX_LIST_COUNT,
   EVENT_LABEL_TABS,
   EVENT_ACTIONS_CHANGE,
 } from '~/clusters_list/constants';
@@ -45,6 +44,7 @@ describe('ClustersMainViewComponent', () => {
   const findGlTabAtIndex = (index) => findAllTabs().at(index);
   const findComponent = () => wrapper.findByTestId('clusters-tab-component');
   const findModal = () => wrapper.findComponent(InstallAgentModal);
+
   describe('when the certificate based clusters are enabled', () => {
     describe('when on project level', () => {
       beforeEach(() => {
@@ -94,10 +94,10 @@ describe('ClustersMainViewComponent', () => {
       );
 
       describe.each`
-        tab  | tabName              | maxAgents
-        ${1} | ${AGENT}             | ${MAX_LIST_COUNT}
-        ${2} | ${CERTIFICATE_BASED} | ${MAX_CLUSTERS_LIST}
-      `('when the active tab is $tabName', ({ tab, tabName, maxAgents }) => {
+        tab  | tabName
+        ${1} | ${AGENT}
+        ${2} | ${CERTIFICATE_BASED}
+      `('when the active tab is $tabName', ({ tab, tabName }) => {
         beforeEach(() => {
           findTabs().vm.$emit('input', tab);
         });
@@ -106,8 +106,19 @@ describe('ClustersMainViewComponent', () => {
           expect(findComponent().props('defaultBranchName')).toBe(defaultBranchName);
         });
 
-        it(`sets max-agents param to ${maxAgents} and passes it to the modal`, () => {
-          expect(findModal().props('maxAgents')).toBe(maxAgents);
+        it(`passes kasDisabled param if received from the component to the modal`, async () => {
+          findComponent().vm.$emit('kasDisabled', true);
+          await nextTick();
+
+          expect(findModal().props('kasDisabled')).toBe(true);
+        });
+
+        it(`passes newAgentName param if received clusterAgentCreated event from the component to the modal`, async () => {
+          const newAgentName = 'my-new-agent';
+          findModal().vm.$emit('clusterAgentCreated', newAgentName);
+          await nextTick();
+
+          expect(findComponent().props('newAgentName')).toBe(newAgentName);
         });
 
         it(`sends the correct tracking event with the property '${tabName}'`, () => {

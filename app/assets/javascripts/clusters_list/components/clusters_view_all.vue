@@ -28,6 +28,11 @@ export default {
       required: false,
       type: String,
     },
+    newAgentName: {
+      default: '',
+      required: false,
+      type: String,
+    },
   },
   data() {
     return {
@@ -80,6 +85,9 @@ export default {
     onAgentsLoad(number) {
       this.totalAgents = number;
       this.loadingAgents = false;
+    },
+    onKasDisabled($event) {
+      this.$emit('kasDisabled', $event);
     },
     changeTab($event, tab) {
       $event.preventDefault();
@@ -134,8 +142,10 @@ export default {
         <agents
           :limit="$options.MAX_CLUSTERS_LIST"
           :default-branch-name="defaultBranchName"
+          :new-agent-name="newAgentName"
           :is-child-component="true"
           @onAgentsLoad="onAgentsLoad"
+          @kasDisabled="onKasDisabled"
         />
 
         <template #footer>

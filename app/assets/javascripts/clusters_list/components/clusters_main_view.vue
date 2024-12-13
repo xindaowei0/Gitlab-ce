@@ -4,9 +4,6 @@ import Tracking from '~/tracking';
 import {
   CLUSTERS_TABS,
   CERTIFICATE_TAB,
-  MAX_CLUSTERS_LIST,
-  MAX_LIST_COUNT,
-  AGENT,
   EVENT_LABEL_TABS,
   EVENT_ACTIONS_CHANGE,
   AGENT_TAB,
@@ -41,7 +38,8 @@ export default {
   data() {
     return {
       selectedTabIndex: 0,
-      maxAgents: MAX_CLUSTERS_LIST,
+      kasDisabled: false,
+      newAgentName: null,
     };
   },
   computed: {
@@ -67,8 +65,10 @@ export default {
     onTabChange(tab) {
       const tabName = this.availableTabs[tab].queryParamValue;
 
-      this.maxAgents = tabName === AGENT ? MAX_LIST_COUNT : MAX_CLUSTERS_LIST;
       this.track(EVENT_ACTIONS_CHANGE, { property: tabName });
+    },
+    clusterAgentCreated(name) {
+      this.newAgentName = name;
     },
   },
 };
@@ -91,8 +91,10 @@ export default {
         <component
           :is="tab.component"
           :default-branch-name="defaultBranchName"
+          :new-agent-name="newAgentName"
           data-testid="clusters-tab-component"
           @changeTab="setSelectedTab"
+          @kasDisabled="kasDisabled = $event"
         />
       </gl-tab>
 
@@ -101,6 +103,6 @@ export default {
       </template>
     </gl-tabs>
 
-    <install-agent-modal :default-branch-name="defaultBranchName" :max-agents="maxAgents" />
+    <install-agent-modal :kas-disabled="kasDisabled" @clusterAgentCreated="clusterAgentCreated" />
   </div>
 </template>

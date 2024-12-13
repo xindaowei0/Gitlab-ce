@@ -1,4 +1,4 @@
-const agent = {
+export const agent = {
   __typename: 'ClusterAgent',
   id: 'agent-id',
   name: 'agent-name',
@@ -14,37 +14,11 @@ const token = {
   id: 'token-id',
   lastUsedAt: null,
 };
-const tokens = {
+export const tokens = {
   nodes: [token],
 };
-const connections = {
+export const connections = {
   nodes: [],
-};
-
-export const createAgentResponse = {
-  data: {
-    createClusterAgent: {
-      clusterAgent: {
-        ...agent,
-        connections,
-        tokens,
-      },
-      errors: [],
-    },
-  },
-};
-
-export const createAgentErrorResponse = {
-  data: {
-    createClusterAgent: {
-      clusterAgent: {
-        ...agent,
-        connections,
-        tokens,
-      },
-      errors: ['could not create agent'],
-    },
-  },
 };
 
 export const createAgentTokenResponse = {
@@ -82,11 +56,6 @@ export const getAgentResponse = {
       },
     },
   },
-};
-
-export const kasDisabledErrorResponse = {
-  data: {},
-  errors: [{ message: 'Gitlab::Kas::Client::ConfigurationError' }],
 };
 
 export const mockDeleteResponse = {

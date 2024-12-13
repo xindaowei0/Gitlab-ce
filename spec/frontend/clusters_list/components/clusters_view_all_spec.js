@@ -1,5 +1,5 @@
 import { GlCard, GlLoadingIcon, GlSprintf, GlBadge } from '@gitlab/ui';
-import Vue from 'vue';
+import Vue, { nextTick } from 'vue';
 // eslint-disable-next-line no-restricted-imports
 import Vuex from 'vuex';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
@@ -18,6 +18,7 @@ import { sprintf } from '~/locale';
 Vue.use(Vuex);
 
 const defaultBranchName = 'default-branch';
+const newAgentName = 'my-new-agent';
 
 describe('ClustersViewAllComponent', () => {
   let wrapper;
@@ -28,6 +29,7 @@ describe('ClustersViewAllComponent', () => {
 
   const propsData = {
     defaultBranchName,
+    newAgentName,
   };
 
   const entryData = {
@@ -108,6 +110,17 @@ describe('ClustersViewAllComponent', () => {
 
     it('should pass the default-branch-name prop', () => {
       expect(findAgentsComponent().props('defaultBranchName')).toBe(defaultBranchName);
+    });
+
+    it('should proved `newAgentName` prop', () => {
+      expect(findAgentsComponent().props('newAgentName')).toBe(newAgentName);
+    });
+
+    it('should emit `kasDisabled` event when received from Agents component', async () => {
+      findAgentsComponent().vm.$emit('kasDisabled', true);
+      await nextTick();
+
+      expect(wrapper.emitted('kasDisabled')).toEqual([[true]]);
     });
 
     describe('when there are no agents', () => {

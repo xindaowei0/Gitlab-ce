@@ -1,24 +1,21 @@
-import { GlAlert, GlButton, GlFormInputGroup, GlSprintf } from '@gitlab/ui';
+import { GlAlert, GlButton, GlFormInputGroup, GlFormInput, GlSprintf } from '@gitlab/ui';
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
 import { sprintf } from '~/locale';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import { mockTracking } from 'helpers/tracking_helper';
-import AvailableAgentsDropdown from '~/clusters_list/components/available_agents_dropdown.vue';
 import InstallAgentModal from '~/clusters_list/components/install_agent_modal.vue';
 import AgentToken from '~/clusters_list/components/agent_token.vue';
 import {
   MAX_LIST_COUNT,
   EVENT_LABEL_MODAL,
   EVENT_ACTIONS_OPEN,
-  EVENT_ACTIONS_SELECT,
   MODAL_TYPE_EMPTY,
   MODAL_TYPE_REGISTER,
   INSTALL_AGENT_MODAL_ID,
 } from '~/clusters_list/constants';
 import getAgentsQuery from '~/clusters_list/graphql/queries/get_agents.query.graphql';
-import getAgentConfigurations from '~/clusters_list/graphql/queries/agent_configurations.query.graphql';
-import createAgentMutation from '~/clusters_list/graphql/mutations/create_agent.mutation.graphql';
+import createAgentMutation from 'ee_else_ce/clusters_list/graphql/mutations/create_agent.mutation.graphql';
 import createAgentTokenMutation from '~/clusters_list/graphql/mutations/create_agent_token.mutation.graphql';
 import ModalCopyButton from '~/vue_shared/components/modal_copy_button.vue';
 import CodeBlockHighlighted from '~/vue_shared/components/code_block_highlighted.vue';
@@ -27,10 +24,11 @@ import waitForPromises from 'helpers/wait_for_promises';
 import {
   createAgentResponse,
   createAgentErrorResponse,
+} from 'ee_else_ce_jest/clusters_list/components/mock_data';
+import {
   createAgentTokenResponse,
   createAgentTokenErrorResponse,
   getAgentResponse,
-  kasDisabledErrorResponse,
 } from '../mocks/apollo';
 import ModalStub from '../stubs';
 
@@ -48,17 +46,6 @@ describe('InstallAgentModal', () => {
   let trackingSpy;
 
   const glabCommand = 'glab cluster agent bootstrap <agent-name>';
-  const configurations = [{ agentName: 'agent-name' }];
-  const apolloQueryResponse = (configurationsNodes = configurations) => ({
-    data: {
-      project: {
-        __typename: 'Project',
-        id: 'project-1',
-        clusterAgents: { nodes: [] },
-        agentConfigurations: { nodes: configurationsNodes },
-      },
-    },
-  });
 
   const provide = {
     projectPath,
@@ -72,7 +59,7 @@ describe('InstallAgentModal', () => {
   };
 
   const findModal = () => wrapper.findComponent(ModalStub);
-  const findAgentDropdown = () => findModal().findComponent(AvailableAgentsDropdown);
+  const findAgentInput = () => findModal().findComponent(GlFormInput);
   const findAlert = () => findModal().findComponent(GlAlert);
   const findAgentInstructions = () => findModal().findComponent(AgentToken);
   const findButtonByVariant = (variant) =>
@@ -93,12 +80,8 @@ describe('InstallAgentModal', () => {
     }
   };
 
-  const createWrapper = (mockApolloProvider) => {
-    apolloProvider =
-      mockApolloProvider ||
-      createMockApollo([
-        [getAgentConfigurations, jest.fn().mockResolvedValue(apolloQueryResponse())],
-      ]);
+  const createWrapper = (mockApolloProvider, kasDisabled) => {
+    apolloProvider = mockApolloProvider;
 
     wrapper = shallowMountExtended(InstallAgentModal, {
       attachTo: document.body,
@@ -108,7 +91,10 @@ describe('InstallAgentModal', () => {
       },
       apolloProvider,
       provide,
-      propsData,
+      propsData: {
+        ...propsData,
+        kasDisabled,
+      },
     });
 
     trackingSpy = mockTracking(undefined, wrapper.element, jest.spyOn);
@@ -131,15 +117,11 @@ describe('InstallAgentModal', () => {
     createWrapper(mockApolloProvider);
     writeQuery();
 
-    wrapper.vm.setAgentName('agent-name');
+    findAgentInput().vm.$emit('input', 'agent-name');
     findActionButton().vm.$emit('click');
 
     return waitForPromises();
   };
-
-  afterEach(() => {
-    apolloProvider = null;
-  });
 
   describe('when KAS is enabled', () => {
     describe('initial state', () => {
@@ -148,7 +130,7 @@ describe('InstallAgentModal', () => {
       });
 
       it('renders a title for bootstrap with Flux block', () => {
-        expect(findModal().text()).toContain('Bootstrap the agent with Flux');
+        expect(findModal().text()).toContain('Option 1: Bootstrap the agent with Flux');
       });
 
       it('renders a description for bootstrap with Flux block', () => {
@@ -188,11 +170,11 @@ describe('InstallAgentModal', () => {
       });
 
       it('renders a title for bootstrap with the UI block', () => {
-        expect(findModal().text()).toContain('Register agent with the UI');
+        expect(findModal().text()).toContain('Option 2: Create and register an agent with the UI');
       });
 
-      it('renders the dropdown for available agents', () => {
-        expect(findAgentDropdown().isVisible()).toBe(true);
+      it('renders the input for new agent name', () => {
+        expect(findAgentInput().attributes('placeholder')).toBe('Name of new agent');
       });
 
       it("doesn't render agent installation instructions", () => {
@@ -207,7 +189,7 @@ describe('InstallAgentModal', () => {
 
       it('renders a disabled next button', () => {
         expect(findActionButton().isVisible()).toBe(true);
-        expect(findActionButton().text()).toBe('Register');
+        expect(findActionButton().text()).toBe('Create and register');
         expectDisabledAttribute(findActionButton(), true);
       });
 
@@ -220,55 +202,15 @@ describe('InstallAgentModal', () => {
       });
     });
 
-    describe('when there are 10 or more available agent configurations', () => {
-      it('displays an alert with Terraform instructions', async () => {
-        const configurationsNodes = Array(10).fill(configurations);
-        const mockApolloProvider = createMockApollo([
-          [
-            getAgentConfigurations,
-            jest.fn().mockResolvedValue(apolloQueryResponse(configurationsNodes)),
-          ],
-        ]);
-
-        createWrapper(mockApolloProvider);
-        await waitForPromises();
-
-        expect(findAlert().text()).toMatchInterpolatedText(
-          'To manage more agents, %{linkStart}use Terraform%{linkEnd}.',
-        );
-      });
-
-      it('displays an alert with a warning when there are 100 or more configurations', async () => {
-        const configurationsNodes = Array(100).fill(configurations);
-        const mockApolloProvider = createMockApollo([
-          [
-            getAgentConfigurations,
-            jest.fn().mockResolvedValue(apolloQueryResponse(configurationsNodes)),
-          ],
-        ]);
-
-        createWrapper(mockApolloProvider);
-        await waitForPromises();
-
-        expect(findAlert().text()).toContain('We only support 100 agents on the UI.');
-      });
-    });
-
-    describe('an agent is selected', () => {
+    describe('an agent name is filled', () => {
       beforeEach(() => {
         createWrapper();
-        findAgentDropdown().vm.$emit('agentSelected');
+        findAgentInput().vm.$emit('input', 'agentSelected');
       });
 
       it('enables the next button', () => {
         expect(findActionButton().isVisible()).toBe(true);
         expectDisabledAttribute(findActionButton(), false);
-      });
-
-      it('sends the correct tracking event', () => {
-        expect(trackingSpy).toHaveBeenCalledWith(undefined, EVENT_ACTIONS_SELECT, {
-          label: EVENT_LABEL_MODAL,
-        });
       });
     });
 
@@ -278,7 +220,6 @@ describe('InstallAgentModal', () => {
 
       beforeEach(() => {
         const mockApolloProvider = createMockApollo([
-          [getAgentConfigurations, jest.fn().mockResolvedValue(apolloQueryResponse())],
           [createAgentMutation, createAgentHandler],
           [createAgentTokenMutation, createAgentTokenHandler],
         ]);
@@ -294,6 +235,10 @@ describe('InstallAgentModal', () => {
         expect(createAgentTokenHandler).toHaveBeenCalledWith({
           input: { clusterAgentId: 'agent-id', name: 'agent-name' },
         });
+      });
+
+      it('emits `clusterAgentCreated` event', () => {
+        expect(wrapper.emitted('clusterAgentCreated')).toEqual([['agent-name']]);
       });
 
       it('renders a close button', () => {
@@ -313,7 +258,6 @@ describe('InstallAgentModal', () => {
       describe('error creating agent', () => {
         beforeEach(() => {
           const mockApolloProvider = createMockApollo([
-            [getAgentConfigurations, jest.fn().mockResolvedValue(apolloQueryResponse())],
             [createAgentMutation, jest.fn().mockResolvedValue(createAgentErrorResponse)],
           ]);
 
@@ -330,7 +274,6 @@ describe('InstallAgentModal', () => {
       describe('error creating token', () => {
         beforeEach(() => {
           const mockApolloProvider = createMockApollo([
-            [getAgentConfigurations, jest.fn().mockResolvedValue(apolloQueryResponse())],
             [createAgentMutation, jest.fn().mockResolvedValue(createAgentResponse)],
             [createAgentTokenMutation, jest.fn().mockResolvedValue(createAgentTokenErrorResponse)],
           ]);
@@ -348,21 +291,13 @@ describe('InstallAgentModal', () => {
   });
 
   describe('when KAS is disabled', () => {
-    beforeEach(async () => {
-      const mockApolloProvider = createMockApollo([
-        [getAgentConfigurations, jest.fn().mockResolvedValue(kasDisabledErrorResponse)],
-      ]);
-
-      createWrapper(mockApolloProvider);
-      await waitForPromises();
+    beforeEach(() => {
+      createWrapper(null, true);
     });
 
     it('renders an instruction to enable the KAS', () => {
       expect(findModal().text()).toContain(
-        sprintf(
-          "Your instance doesn't have the %{linkStart}GitLab Agent Server (KAS)%{linkEnd} set up. Ask a GitLab Administrator to install it.",
-          { linkStart: '', linkEnd: '' },
-        ),
+        "Your instance doesn't have the GitLab Agent Server (KAS) set up. Ask a GitLab Administrator to install it.",
       );
     });
 
