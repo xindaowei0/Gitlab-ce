@@ -1,5 +1,4 @@
 <script>
-import { nextTick } from 'vue';
 import {
   GlButton,
   GlFormGroup,
@@ -14,7 +13,6 @@ import { toSafeInteger } from 'lodash';
 import SeatControlsSection from 'ee_component/pages/admin/application_settings/general/components/seat_controls_section.vue';
 import csrf from '~/lib/utils/csrf';
 import { __, n__, s__, sprintf } from '~/locale';
-import HelpPageLink from '~/vue_shared/components/help_page_link/help_page_link.vue';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import SignupCheckbox from './signup_checkbox.vue';
 
@@ -35,7 +33,6 @@ export default {
     GlLink,
     SignupCheckbox,
     GlModal,
-    HelpPageLink,
     SeatControlsSection,
     PasswordComplexityCheckboxGroup: () =>
       import(
@@ -64,6 +61,7 @@ export default {
     'afterSignUpText',
     'pendingUserCount',
     'licensedUserCount',
+    'seatControl',
   ],
   data() {
     return {
@@ -87,7 +85,8 @@ export default {
         supportedSyntaxLinkUrl: this.supportedSyntaxLinkUrl,
         emailRestrictions: this.emailRestrictions,
         afterSignUpText: this.afterSignUpText,
-        shouldProceedWithAutoApproval: true,
+        seatControl: this.seatControl,
+        shouldProceedWithAutoApproval: false,
       },
     };
   },
@@ -206,9 +205,14 @@ export default {
     submitForm() {
       this.$refs.form.submit();
     },
+    async submitFormWithAutoApproval() {
+      this.form.shouldProceedWithAutoApproval = true;
+      await this.$nextTick();
+      this.submitForm();
+    },
     async submitFormWithoutAutoApproval() {
       this.form.shouldProceedWithAutoApproval = false;
-      await nextTick();
+      await this.$nextTick();
       this.submitForm();
     },
     modalHideHandler() {
@@ -323,45 +327,7 @@ export default {
         </gl-form-radio-group>
       </gl-form-group>
 
-      <seat-controls-section @form-value-change="setFormValue" />
-
-      <gl-form-group :label="$options.i18n.userCapLabel" data-testid="user-cap-group">
-        <input
-          type="hidden"
-          name="application_setting[auto_approve_pending_users]"
-          :value="form.shouldProceedWithAutoApproval"
-        />
-        <gl-form-input
-          v-model="form.userCap"
-          type="text"
-          name="application_setting[new_user_signups_cap]"
-          data-testid="user-cap-input"
-        />
-        <small class="form-text text-muted"
-          >{{
-            s__(
-              'ApplicationSettings|Users added beyond this limit require administrator approval. Leave blank for unlimited.',
-            )
-          }}
-          <gl-sprintf
-            v-if="licensedUserCount"
-            :message="
-              s__(
-                'ApplicationSettings|A user cap that exceeds the current licensed user count (%{licensedUserCount}) might result in %{linkStart}seat overages%{linkEnd}.',
-              )
-            "
-          >
-            <template #licensedUserCount>{{ licensedUserCount }}</template>
-            <template #link="{ content }">
-              <help-page-link
-                href="subscriptions/quarterly_reconciliation"
-                anchor="quarterly-reconciliation-versus-annual-true-ups"
-                >{{ content }}</help-page-link
-              >
-            </template>
-          </gl-sprintf>
-        </small>
-      </gl-form-group>
+      <seat-controls-section v-model="form" />
 
       <gl-form-group :label="$options.i18n.minimumPasswordLengthLabel">
         <gl-form-input
@@ -511,7 +477,7 @@ export default {
       :action-primary="approveUsersModal.actionPrimary"
       :action-secondary="approveUsersModal.actionSecondary"
       :title="s__('ApplicationSettings|Change setting and approve pending users?')"
-      @primary="submitForm"
+      @primary="submitFormWithAutoApproval"
       @secondary="submitFormWithoutAutoApproval"
       @hide="modalHideHandler"
     >
