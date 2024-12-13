@@ -100,7 +100,7 @@ export default {
       />
     </div>
     <organization-role-field
-      :initial-access-level="organizationUser.accessLevel"
+      :initial-access-level="organizationUser.accessLevel.toUpperCase()"
       :input-name="organizationRoleInputName"
     />
   </div>

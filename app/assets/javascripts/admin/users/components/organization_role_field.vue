@@ -1,6 +1,10 @@
 <script>
 import { GlFormGroup, GlCollapsibleListbox } from '@gitlab/ui';
-import { ACCESS_LEVEL_DEFAULT, ACCESS_LEVEL_OWNER } from '~/organizations/shared/constants';
+import {
+  ACCESS_LEVEL_DEFAULT,
+  ACCESS_LEVEL_OWNER,
+  ACCESS_LEVEL_LABEL,
+} from '~/organizations/shared/constants';
 import { __ } from '~/locale';
 
 export default {
@@ -11,11 +15,11 @@ export default {
   inputId: 'user_organization_access_level',
   roleListboxItems: [
     {
-      text: __('User'),
+      text: ACCESS_LEVEL_LABEL[ACCESS_LEVEL_DEFAULT],
       value: ACCESS_LEVEL_DEFAULT,
     },
     {
-      text: __('Owner'),
+      text: ACCESS_LEVEL_LABEL[ACCESS_LEVEL_OWNER],
       value: ACCESS_LEVEL_OWNER,
     },
   ],

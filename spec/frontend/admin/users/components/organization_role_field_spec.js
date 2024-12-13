@@ -1,7 +1,11 @@
 import { GlCollapsibleListbox } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import OrganizationRoleField from '~/admin/users/components/organization_role_field.vue';
-import { ACCESS_LEVEL_DEFAULT, ACCESS_LEVEL_OWNER } from '~/organizations/shared/constants';
+import {
+  ACCESS_LEVEL_DEFAULT,
+  ACCESS_LEVEL_OWNER,
+  ACCESS_LEVEL_LABEL,
+} from '~/organizations/shared/constants';
 
 describe('OrganizationRoleField', () => {
   let wrapper;
@@ -22,11 +26,11 @@ describe('OrganizationRoleField', () => {
       selected: ACCESS_LEVEL_DEFAULT,
       items: [
         {
-          text: 'User',
+          text: ACCESS_LEVEL_LABEL[ACCESS_LEVEL_DEFAULT],
           value: ACCESS_LEVEL_DEFAULT,
         },
         {
-          text: 'Owner',
+          text: ACCESS_LEVEL_LABEL[ACCESS_LEVEL_OWNER],
           value: ACCESS_LEVEL_OWNER,
         },
       ],

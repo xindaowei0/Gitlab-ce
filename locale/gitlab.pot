@@ -38788,6 +38788,9 @@ msgstr ""
 msgid "Organization|Home organization"
 msgstr ""
 
+msgid "Organization|If you proceed with this change you will lose your owner permissions for this organization, including access to this page."
+msgstr ""
+
 msgid "Organization|Internal - The organization can be accessed by any signed in user except external users."
 msgstr ""
 
@@ -38861,6 +38864,9 @@ msgid "Organization|Organization settings"
 msgstr ""
 
 msgid "Organization|Organization successfully created."
+msgstr ""
+
+msgid "Organization|Organization user details"
 msgstr ""
 
 msgid "Organization|Organization visibility level"
@@ -59738,6 +59744,9 @@ msgid "UpdateProject|Prune unreachable objects"
 msgstr ""
 
 msgid "UpdateProject|Pruning unreachable objects can lead to repository corruption."
+msgstr ""
+
+msgid "UpdateProject|The `pages_default_domain_redirect` attribute is missing from the domain list in the Pages project configuration. Assign `pages_default_domain_redirect` to the Pages project or reset it."
 msgstr ""
 
 msgid "UpdateProject|Updating default branch is blocked by security policy"
