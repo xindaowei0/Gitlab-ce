@@ -2,6 +2,8 @@
 
 module MergeRequests
   class CreatePipelineService < MergeRequests::BaseService
+    TARGET_DATA = Struct.new(:project, :ref)
+
     def execute(merge_request)
       return cannot_create_pipeline_error unless can_create_pipeline_for?(merge_request)
 
@@ -22,9 +24,9 @@ module MergeRequests
     end
 
     def create_detached_merge_request_pipeline(merge_request)
-      Ci::CreatePipelineService.new(pipeline_project(merge_request),
+      Ci::CreatePipelineService.new(pipeline_project_and_ref(merge_request).project,
         current_user,
-        ref: pipeline_ref_for_detached_merge_request_pipeline(merge_request),
+        ref: pipeline_project_and_ref(merge_request).ref,
         push_options: params[:push_options],
         pipeline_creation_request: params[:pipeline_creation_request]
       ).execute(:merge_request_event, merge_request: merge_request)
@@ -46,19 +48,11 @@ module MergeRequests
 
     private
 
-    def pipeline_project(merge_request)
+    def pipeline_project_and_ref(merge_request)
       if can_create_pipeline_in_target_project?(merge_request)
-        merge_request.target_project
+        TARGET_DATA.new(merge_request.target_project, merge_request.ref_path)
       else
-        merge_request.source_project
-      end
-    end
-
-    def pipeline_ref_for_detached_merge_request_pipeline(merge_request)
-      if can_create_pipeline_in_target_project?(merge_request)
-        merge_request.ref_path
-      else
-        merge_request.source_branch
+        TARGET_DATA.new(merge_request.source_project, merge_request.source_branch)
       end
     end
 

@@ -2149,6 +2149,54 @@ RSpec.describe API::MergeRequests, :aggregate_failures, feature_category: :sourc
       end
     end
 
+    context 'fork project crazyness!!!!' do
+      let(:authenticated_user) { create(:user) }
+      let_it_be(:project, refind: true) { create(:project, :repository, :public) }
+      let_it_be(:forked_project_red_hat) { fork_project(project, nil, group: create(:group, name: 'red hat'), repository: true, target_project: create(:project, :private, :repository)) }
+      let(:protected_main_branch) { create(:protected_branch, :developers_can_merge, :maintainers_can_push, name: 'main', project: project) }
+      let(:protected_sub_branc) { create(:protected_branch, :no_one_can_merge, :no_one_can_push, name: 'rhel-*', project: project) }
+      let(:red_hat_merge_request) do
+        create(:merge_request,
+          source_branch: 'rhel-test',
+          source_project: forked_project_red_hat,
+          target_branch: 'main',
+          target_project: project)
+      end
+
+      it 'creates and returns the new Pipeline' do
+        expect { request }.to change(Ci::Pipeline, :count).by(1)
+        expect(response).to have_gitlab_http_status(:ok)
+        expect(json_response).to be_a Hash
+      end
+
+      context 'when async is requested', :sidekiq_inline do
+        let(:request) do
+          post api("/projects/#{project.id}/merge_requests/#{red_hat_merge_request.iid}/pipelines", authenticated_user), params: { async: true }
+        end
+
+        before do
+          forked_project_red_hat.add_developer(authenticated_user)
+          forked_project_red_hat.repository.raw.commit_files(
+            authenticated_user,
+            branch_name: 'rhel-test',
+            message: 'Test',
+            actions: []
+          ).newrev
+          allow_next_found_instance_of(MergeRequest) do |merge_request|
+            allow(merge_request).to receive(:has_no_commits?).and_return(false)
+          end
+        end
+
+        it 'creates the pipeline async' do
+          expect(MergeRequests::CreatePipelineWorker).to receive(:perform_async).and_call_original
+
+          expect { request }.to change(Ci::Pipeline, :count).by(1)
+
+          expect(response).to have_gitlab_http_status(:accepted)
+        end
+      end
+    end
+
     context 'when unauthorized' do
       let(:authenticated_user) { create(:user) }
 

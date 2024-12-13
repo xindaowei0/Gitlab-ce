@@ -68,12 +68,34 @@ RSpec.describe MergeRequests::CreatePipelineService, :clean_gitlab_redis_cache, 
       let_it_be(:forked_project) { fork_project(project, nil, repository: true, target_project: create(:project, :private, :repository)) }
 
       let(:source_project) { forked_project }
+      let(:target_project) { project }
+
+      let_it_be(:forked_project_two) { fork_project(project, nil, group: create(:group, name: 'red hat'), repository: true, target_project: create(:project, :private, :repository)) }
+
+      context 'when weird access rights bug' do
+        before do
+          create(:protected_branch, :developers_can_merge, :maintainers_can_push, name: 'main', project: project)
+          create(:protected_branch, :no_one_can_merge, :no_one_can_push, name: 'rhel-*', project: project)
+          create(:merge_request,
+            source_branch: 'rhel-test',
+            source_project: forked_project_two,
+            target_branch: 'main',
+            target_project: project)
+        end
+
+        it 'puts the lotion in the basket' do
+          expect(response.status).to eq('created')
+          expect(response.payload.status).to eq('created')
+          expect(response.payload.failure_reason).to be_nil
+          expect(response.payload.project).to eq(project)
+        end
+      end
 
       context 'when actor has permission to create pipelines in target project' do
         let(:actor) { user }
 
         it 'creates a pipeline in the target project' do
-          expect(response.payload.project).to eq(project)
+          expect(response.payload.project).to eq(target_project)
         end
 
         context 'when the feature is disabled in CI/CD settings' do
@@ -88,18 +110,48 @@ RSpec.describe MergeRequests::CreatePipelineService, :clean_gitlab_redis_cache, 
 
         context 'when source branch is protected' do
           context 'when actor does not have permission to update the protected branch in target project' do
-            let!(:protected_branch) { create(:protected_branch, name: '*', project: project) }
+            before do
+              source_project.add_developer(user)
+            end
+
+            let!(:protected_branch) { create(:protected_branch, :no_one_can_merge, :no_one_can_push, name: '*', project: target_project) }
 
             it 'creates a pipeline in the source project' do
+              expect(response.payload.status).to eq('created')
+              expect(response.payload.failure_reason).to be_nil
               expect(response.payload.project).to eq(source_project)
             end
           end
 
           context 'when actor has permission to update the protected branch in target project' do
-            let!(:protected_branch) { create(:protected_branch, :developers_can_merge, name: '*', project: project) }
+            let!(:protected_branch) { create(:protected_branch, :developers_can_merge, name: '*', project: target_project) }
 
             it 'creates a pipeline in the target project' do
-              expect(response.payload.project).to eq(project)
+              expect(response.payload.status).to eq('created')
+              expect(response.payload.failure_reason).to be_nil
+              expect(response.payload.project).to eq(target_project)
+            end
+          end
+        end
+
+        context 'when source branch in source project is protected' do
+          context 'when actor does not have permission' do
+            let!(:protected_branch) { create(:protected_branch, :no_one_can_merge, :no_one_can_push, name: '*', project: source_project) }
+
+            it 'creates a pipeline in the source project' do
+              expect(response.payload.status).to eq('created')
+              expect(response.payload.failure_reason).to be_nil
+              expect(response.payload.project).to eq(target_project)
+            end
+          end
+
+          context 'when actor has permission' do
+            let!(:protected_branch) { create(:protected_branch, :developers_can_merge, name: '*', project: source_project) }
+
+            it 'creates a pipeline in the target project' do
+              expect(response.payload.status).to eq('created')
+              expect(response.payload.failure_reason).to be_nil
+              expect(response.payload.project).to eq(target_project)
             end
           end
         end
