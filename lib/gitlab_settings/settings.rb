@@ -33,6 +33,10 @@ module GitlabSettings
       end
     end
 
+    def deep_freeze!
+      @config.deep_freeze!
+    end
+
     def method_missing(name, *args)
       reload! unless @loaded
 

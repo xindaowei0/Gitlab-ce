@@ -4,11 +4,11 @@ require 'spec_helper'
 
 RSpec.describe Gitlab::Cleanup::OrphanJobArtifactFinalObjects::BatchFromStorage, :orphan_final_artifacts_cleanup, :clean_gitlab_redis_shared_state, feature_category: :job_artifacts do
   describe '#orphan_objects' do
-    before do
-      Gitlab.config.artifacts.object_store.tap do |config|
-        config[:remote_directory] = remote_directory
-        config[:bucket_prefix] = bucket_prefix
-      end
+    let(:object_store_config) do
+      Gitlab.config.artifacts.object_store.merge(
+        remote_directory: remote_directory,
+        bucket_prefix: bucket_prefix
+      )
     end
 
     let(:batch) do
@@ -20,7 +20,7 @@ RSpec.describe Gitlab::Cleanup::OrphanJobArtifactFinalObjects::BatchFromStorage,
 
     let(:fog_connection) do
       stub_object_storage_uploader(
-        config: Gitlab.config.artifacts.object_store,
+        config: object_store_config,
         uploader: JobArtifactUploader,
         direct_upload: true
       )

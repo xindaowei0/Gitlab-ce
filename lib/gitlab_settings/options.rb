@@ -105,6 +105,18 @@ module GitlabSettings
       @options = to_hash.deep_merge(other.deep_stringify_keys)
     end
 
+    def deep_freeze!
+      @options.each_value do |value|
+        case value
+        when Options
+          value.deep_freeze!
+        else
+          value.freeze
+        end
+      end
+      @options.freeze
+    end
+
     def is_a?(klass)
       return true if klass == Hash
 

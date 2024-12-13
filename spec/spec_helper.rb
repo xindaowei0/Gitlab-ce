@@ -90,6 +90,10 @@ RSpec.configure do |config|
 
   config.infer_spec_type_from_file_location!
 
+  config.before(:all) do
+    Settings.deep_freeze!
+  end
+
   # Add :full_backtrace tag to an example if full_backtrace output is desired
   config.before(:each, :full_backtrace) do |example|
     config.full_backtrace = true
