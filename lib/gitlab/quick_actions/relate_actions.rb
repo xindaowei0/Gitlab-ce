@@ -7,20 +7,12 @@ module Gitlab
       include ::Gitlab::QuickActions::Dsl
 
       included do
-        desc { _('Link items related to this item') }
+        desc { _('Mark this issue as related to another issue') }
         explanation do |target_issues|
-          format(
-            _('Added %{target} as a linked item related to this %{work_item_type}.'),
-            target: target_issues.to_sentence,
-            work_item_type: work_item_type(quick_action_target)
-          )
+          _('Marks this issue as related to %{issue_ref}.') % { issue_ref: target_issues.to_sentence }
         end
         execution_message do |target_issues|
-          format(
-            _('Added %{target} as a linked item related to this %{work_item_type}.'),
-            target: target_issues.to_sentence,
-            work_item_type: work_item_type(quick_action_target)
-          )
+          _('Marked this issue as related to %{issue_ref}.') % { issue_ref: target_issues.to_sentence }
         end
         params '<#issue | group/project#issue | issue URL>'
         types Issue
@@ -80,10 +72,6 @@ module Gitlab
 
         def format_params(issue_references)
           issue_references.split(' ')
-        end
-
-        def work_item_type(work_item)
-          work_item.work_item_type.name.downcase
         end
       end
     end
