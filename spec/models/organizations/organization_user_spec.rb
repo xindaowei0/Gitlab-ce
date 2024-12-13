@@ -51,7 +51,7 @@ RSpec.describe Organizations::OrganizationUser, type: :model, feature_category: 
     end
 
     context 'on destroy' do
-      let(:user) { create(:user, :without_default_org) }
+      let(:user) { create(:user) }
 
       subject(:organization_user) { create(:organization_user, user: user) }
 
@@ -142,7 +142,7 @@ RSpec.describe Organizations::OrganizationUser, type: :model, feature_category: 
   it_behaves_like 'having unique enum values'
 
   describe '.create_default_organization_record_for' do
-    let_it_be(:user) { create(:user, :without_default_org) }
+    let_it_be(:user) { create(:user) }
     let(:user_is_admin) { false }
     let(:user_id) { user.id }
 
@@ -223,7 +223,7 @@ RSpec.describe Organizations::OrganizationUser, type: :model, feature_category: 
 
   describe '.create_organization_record_for' do
     let_it_be(:organization) { create(:organization) }
-    let_it_be(:user) { create(:user, :without_default_org) }
+    let_it_be(:user) { create(:user) }
     let_it_be(:user_id) { user.id }
     let_it_be(:organization_id) { organization.id }
 
