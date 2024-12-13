@@ -3515,9 +3515,6 @@ msgstr ""
 msgid "Added %{target} as a linked item blocking this %{work_item_type}."
 msgstr ""
 
-msgid "Added %{target} as a linked item related to this %{work_item_type}."
-msgstr ""
-
 msgid "Added %{timeAgo} by"
 msgstr ""
 
@@ -5923,9 +5920,6 @@ msgstr ""
 msgid "AmazonQ|Amazon Q Configuration"
 msgstr ""
 
-msgid "AmazonQ|Amazon Q Settings have been saved."
-msgstr ""
-
 msgid "AmazonQ|Amazon Q will be turned off by default, but still be available to any groups or projects that have previously enabled it."
 msgstr ""
 
@@ -6008,9 +6002,6 @@ msgid "AmazonQ|Setup"
 msgstr ""
 
 msgid "AmazonQ|Something went wrong retrieving the identity provider payload."
-msgstr ""
-
-msgid "AmazonQ|Something went wrong saving Amazon Q settings."
 msgstr ""
 
 msgid "AmazonQ|Status"
@@ -32764,9 +32755,6 @@ msgstr ""
 msgid "Link items blocking this item"
 msgstr ""
 
-msgid "Link items related to this item"
-msgstr ""
-
 msgid "Link text"
 msgstr ""
 
@@ -33238,6 +33226,9 @@ msgstr ""
 msgid "Mark this issue as a duplicate of another issue"
 msgstr ""
 
+msgid "Mark this issue as related to another issue"
+msgstr ""
+
 msgid "Mark to-do item as done"
 msgstr ""
 
@@ -33316,6 +33307,9 @@ msgstr ""
 msgid "Marked this %{noun} as ready."
 msgstr ""
 
+msgid "Marked this issue as related to %{issue_ref}."
+msgstr ""
+
 msgid "Marked to-do item as done."
 msgstr ""
 
@@ -33323,6 +33317,9 @@ msgid "Marks"
 msgstr ""
 
 msgid "Marks this %{noun} as ready."
+msgstr ""
+
+msgid "Marks this issue as related to %{issue_ref}."
 msgstr ""
 
 msgid "Marks to-do item as done."
@@ -35090,9 +35087,6 @@ msgstr ""
 msgid "MlExperimentTracking|Create a new experiment"
 msgstr ""
 
-msgid "MlExperimentTracking|Create an experiment using MLflow"
-msgstr ""
-
 msgid "MlExperimentTracking|Create new candidates"
 msgstr ""
 
@@ -35100,12 +35094,6 @@ msgid "MlExperimentTracking|Created"
 msgstr ""
 
 msgid "MlExperimentTracking|Created at"
-msgstr ""
-
-msgid "MlExperimentTracking|Creating an experiment"
-msgstr ""
-
-msgid "MlExperimentTracking|Creating experiments using the MLflow client:"
 msgstr ""
 
 msgid "MlExperimentTracking|Delete candidate"
@@ -35141,7 +35129,7 @@ msgstr ""
 msgid "MlExperimentTracking|Experiment removed"
 msgstr ""
 
-msgid "MlExperimentTracking|Experiments keep track of comparable model candidates, and determine which parameters provides the best performance."
+msgid "MlExperimentTracking|Experiments keep track of comparable model candidates, and determine which parameters provides the best performance. Create experiments using the MLflow client"
 msgstr ""
 
 msgid "MlExperimentTracking|Filter candidates"
@@ -35181,12 +35169,6 @@ msgid "MlExperimentTracking|No logged experiment metadata"
 msgstr ""
 
 msgid "MlExperimentTracking|No name"
-msgstr ""
-
-msgid "MlExperimentTracking|To learn more about MLflow client compatibility, see %{linkStart}the documentation%{linkEnd}."
-msgstr ""
-
-msgid "MlExperimentTracking|Using the MLflow client"
 msgstr ""
 
 msgid "MlExperimentTracking|Version"
@@ -66897,7 +66879,7 @@ msgstr ""
 msgid "mrWidget|Merging immediately is not recommended because your changes won't be validated by the merge train, and any running merge train pipelines will be restarted. %{docsLinkStart}What are the risks?%{docsLinkEnd}"
 msgstr ""
 
-msgid "mrWidget|Merging immediately is not recommended because your changes won't be validated by the merge train, and any running merge train pipelines will be restarted. %{linkStart}What are the risks?%{linkEnd}"
+msgid "mrWidget|Merging immediately is not recommended because your changes won't be validated by the merge train, and any running merge train pipelines will be restarted. %{docsLinkStart}What are the risks?%{docsLinkEnd}."
 msgstr ""
 
 msgid "mrWidget|Merging immediately is not recommended. The merged changes could cause pipeline failures on the target branch, and the changes will not be validated against the commits being added by the merge requests currently in the merge train. Read the %{linkStart}documentation%{linkEnd} for more information."
