@@ -19,7 +19,6 @@ import csrf from '~/lib/utils/csrf';
 import { visitUrl } from '~/lib/utils/url_utility';
 import { s__, __ } from '~/locale';
 import validation from '~/vue_shared/directives/validation';
-import HelpIcon from '~/vue_shared/components/help_icon/help_icon.vue';
 import {
   VISIBILITY_LEVEL_PRIVATE_STRING,
   VISIBILITY_LEVEL_INTERNAL_STRING,
@@ -65,7 +64,6 @@ export default {
     GlFormRadio,
     GlFormRadioGroup,
     ProjectNamespace,
-    HelpIcon,
   },
   directives: {
     validation: validation(feedbackMap),
@@ -354,7 +352,7 @@ export default {
       </div>
     </div>
 
-    <p class="-gl-mt-3 gl-text-subtle">
+    <p class="-gl-mt-3 gl-text-gray-500">
       {{ s__('ForkProject|Want to organize several dependent projects under the same namespace?') }}
       <gl-link :href="newGroupPath" target="_blank">
         {{ s__('ForkProject|Create a group') }}
@@ -408,7 +406,7 @@ export default {
       <label>
         {{ s__('ForkProject|Visibility level') }}
         <gl-link :href="visibilityHelpPath" target="_blank">
-          <help-icon />
+          <gl-icon name="question-o" />
         </gl-link>
       </label>
       <gl-form-radio-group

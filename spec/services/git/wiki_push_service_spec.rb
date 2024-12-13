@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Git::WikiPushService, :services, feature_category: :wiki do
+RSpec.describe Git::WikiPushService, services: true, feature_category: :wiki do
   include RepoHelpers
 
   let_it_be(:current_user) { create(:user) }
@@ -251,7 +251,7 @@ RSpec.describe Git::WikiPushService, :services, feature_category: :wiki do
       message = 'something went very very wrong'
       allow_next_instance_of(WikiPages::EventCreateService, current_user) do |service|
         allow(service).to receive(:execute)
-          .with(WikiPage::Meta, Symbol, String)
+          .with(String, WikiPage, Symbol, String)
           .and_return(ServiceResponse.error(message: message))
       end
 
@@ -339,7 +339,7 @@ RSpec.describe Git::WikiPushService, :services, feature_category: :wiki do
   end
 
   def post_received(base, refs)
-    change_str = refs.map { |ref| "#{base} #{current_sha} #{ref}" }.join("\n")
+    change_str = refs.map { |ref| +"#{base} #{current_sha} #{ref}" }.join("\n")
     post_received = ::Gitlab::GitPostReceive.new(wiki.container, key_id, change_str, {})
     allow(post_received).to receive(:identify).with(key_id).and_return(current_user)
 

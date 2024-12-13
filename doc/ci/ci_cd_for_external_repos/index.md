@@ -11,7 +11,7 @@ DETAILS:
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 GitLab CI/CD can be used with [GitHub](github_integration.md), [Bitbucket Cloud](bitbucket_integration.md),
-or any other Git server. Some [known issues](#known-issues) exist.
+or any other Git server, though there are some [limitations](#limitations).
 
 Instead of moving your entire project to GitLab, you can connect your
 external repository to get the benefits of GitLab CI/CD.
@@ -53,15 +53,13 @@ always-run:
 
 on-pull-requests:
   script: echo 'this should run on pull requests'
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "external_pull_request_event"
+  only:
+    - external_pull_requests
 
 except-pull-requests:
-  script: echo 'This should not run for pull requests, but runs in other cases.'
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "external_pull_request_event"
-      when: never
-    - when: on_success
+  script: echo 'this should not run on pull requests'
+  except:
+    - external_pull_requests
 ```
 
 ### How it works
@@ -89,7 +87,7 @@ By using pipelines for external pull requests, GitLab exposes additional
 
 The variable names are prefixed with `CI_EXTERNAL_PULL_REQUEST_`.
 
-### Known issues
+### Limitations
 
 This feature does not support:
 

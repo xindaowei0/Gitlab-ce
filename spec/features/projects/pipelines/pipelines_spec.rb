@@ -94,8 +94,8 @@ RSpec.describe 'Pipelines', :js, feature_category: :continuous_integration do
           wait_for_requests
         end
 
-        it 'renders "New pipeline" link' do
-          expect(page).to have_link('New pipeline')
+        it 'renders "Run pipeline" link' do
+          expect(page).to have_link('Run pipeline')
         end
       end
 
@@ -353,8 +353,8 @@ RSpec.describe 'Pipelines', :js, feature_category: :continuous_integration do
             wait_for_all_requests
           end
 
-          it 'enqueues manual action job' do
-            expect(manual.reload).to be_pending
+          it 'enqueues manual action job', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/409984' do
+            expect(page).to have_selector('[data-testid="pipelines-manual-actions-dropdown"] .gl-dropdown-toggle:disabled')
           end
         end
       end
@@ -414,15 +414,14 @@ RSpec.describe 'Pipelines', :js, feature_category: :continuous_integration do
               click_button 'delayed job 1'
             end
 
-            # Click on the manual action dropdown and check if a request has been made
-            find(manual_action_selector).click
+            # Wait for UI to transition to ensure a request has been made
             within(manual_action_dropdown) { find('.gl-spinner') }
             within(manual_action_dropdown) { find_by_testid('play-icon') }
 
             wait_for_requests
           end
 
-          it 'enqueues the delayed job', :js do
+          it 'enqueues the delayed job', :js, quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/410129' do
             expect(delayed_job.reload).to be_pending
           end
         end
@@ -617,7 +616,7 @@ RSpec.describe 'Pipelines', :js, feature_category: :continuous_integration do
 
               wait_for_requests
 
-              within first('[data-testid="job-item"]') do
+              within first('[data-testid="job-with-link"]') do
                 expect(find_by_testid('play-icon')).to be_visible
               end
 
@@ -666,16 +665,15 @@ RSpec.describe 'Pipelines', :js, feature_category: :continuous_integration do
           visit project_pipelines_path(project, page: '2')
           wait_for_requests
 
-          expect(page).to have_selector('[data-testid="gl-pagination-li"]', count: 4)
+          expect(page).to have_selector('.gl-pagination .page-link', count: 4)
         end
 
         it 'shows updated content' do
           visit project_pipelines_path(project)
           wait_for_requests
+          page.find('.page-link.next-page-item').click
 
-          find_by_testid('gl-pagination-next').click
-
-          expect(page).to have_selector('[data-testid="gl-pagination-li"]', count: 4)
+          expect(page).to have_selector('.gl-pagination .page-link', count: 4)
         end
       end
 
@@ -777,7 +775,7 @@ RSpec.describe 'Pipelines', :js, feature_category: :continuous_integration do
           end
 
           subject(:run_pipeline) do
-            find_by_testid('run-pipeline-button', text: 'New pipeline').click
+            find_by_testid('run-pipeline-button', text: 'Run pipeline').click
 
             wait_for_requests
           end
@@ -789,10 +787,6 @@ RSpec.describe 'Pipelines', :js, feature_category: :continuous_integration do
           end
 
           context 'when variables are specified' do
-            before do
-              project.update!(ci_pipeline_variables_minimum_override_role: :developer)
-            end
-
             it 'creates a new pipeline with variables' do
               within_testid('ci-variable-row-container') do
                 find_by_testid('pipeline-form-ci-variable-key-field').set('key_name')
@@ -800,7 +794,7 @@ RSpec.describe 'Pipelines', :js, feature_category: :continuous_integration do
               end
 
               expect do
-                find_by_testid('run-pipeline-button', text: 'New pipeline').click
+                find_by_testid('run-pipeline-button', text: 'Run pipeline').click
                 wait_for_requests
               end
                 .to change { Ci::Pipeline.count }.by(1)
@@ -813,7 +807,7 @@ RSpec.describe 'Pipelines', :js, feature_category: :continuous_integration do
 
         context 'without gitlab-ci.yml' do
           before do
-            find_by_testid('run-pipeline-button', text: 'New pipeline').click
+            find_by_testid('run-pipeline-button', text: 'Run pipeline').click
             wait_for_requests
           end
 
@@ -823,7 +817,7 @@ RSpec.describe 'Pipelines', :js, feature_category: :continuous_integration do
             stub_ci_pipeline_to_return_yaml_file
 
             expect do
-              find_by_testid('run-pipeline-button', text: 'New pipeline').click
+              find_by_testid('run-pipeline-button', text: 'Run pipeline').click
               wait_for_requests
             end
               .to change { Ci::Pipeline.count }.by(1)

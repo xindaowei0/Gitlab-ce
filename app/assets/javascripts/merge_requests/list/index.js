@@ -6,11 +6,7 @@ import { defaultClient } from '~/graphql_shared/issuable_client';
 import MergeRequestsListApp from './components/merge_requests_list_app.vue';
 import MoreactionsDropdown from './components/more_actions_dropdown.vue';
 
-export async function mountMergeRequestListsApp({
-  getMergeRequestsQuery,
-  getMergeRequestsCountsQuery,
-  isProject = true,
-} = {}) {
+export async function mountMergeRequestListsApp() {
   const el = document.querySelector('.js-merge-request-list-root');
 
   if (!el) {
@@ -36,15 +32,6 @@ export async function mountMergeRequestListsApp({
     exportCsvPath,
     rssUrl,
     releasesEndpoint,
-    canBulkUpdate,
-    environmentNamesPath,
-    mergeTrainsPath,
-    defaultBranch,
-    initialEmail,
-    emailsHelpPagePath,
-    quickActionsHelpPath,
-    markdownHelpPath,
-    resetPath,
   } = el.dataset;
 
   return new Vue({
@@ -74,18 +61,6 @@ export async function mountMergeRequestListsApp({
       exportCsvPath,
       rssUrl,
       releasesEndpoint,
-      canBulkUpdate: parseBoolean(canBulkUpdate),
-      environmentNamesPath,
-      mergeTrainsPath,
-      defaultBranch,
-      initialEmail,
-      emailsHelpPagePath,
-      quickActionsHelpPath,
-      markdownHelpPath,
-      resetPath,
-      getMergeRequestsQuery,
-      getMergeRequestsCountsQuery,
-      isProject,
     },
     render: (createComponent) => createComponent(MergeRequestsListApp),
   });

@@ -434,11 +434,15 @@ RSpec.describe API::Integrations, feature_category: :integrations do
     end
 
     def assert_secret_fields_filtered(response_keys, integration)
-      expect(response_keys).not_to include(*integration.secret_fields) unless integration.secret_fields.empty?
+      expect(response_keys).not_to include(*integration.secret_fields)
     end
   end
 
   describe 'POST /slack/trigger' do
+    before_all do
+      create(:gitlab_slack_application_integration, project: project)
+    end
+
     before do
       stub_application_setting(slack_app_verification_token: 'token')
     end

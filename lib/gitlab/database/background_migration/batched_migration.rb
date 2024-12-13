@@ -13,10 +13,7 @@ module Gitlab
         self.table_name = :batched_background_migrations
 
         has_many :batched_jobs, foreign_key: :batched_background_migration_id
-        has_one :last_job,
-          ->(relation) {
-            relation.cursor? ? where.not(max_cursor: nil).order(max_cursor: :desc) : order(max_value: :desc)
-          },
+        has_one :last_job, -> { order(max_value: :desc) },
           class_name: 'Gitlab::Database::BackgroundMigration::BatchedJob',
           foreign_key: :batched_background_migration_id
 
@@ -37,21 +34,13 @@ module Gitlab
 
         scope :created_after, ->(time) { where('created_at > ?', time) }
 
-        scope :for_configuration, ->(
-          gitlab_schema, job_class_name, table_name, column_name, job_arguments, include_compatible: false
-        ) do
+        scope :for_configuration, ->(gitlab_schema, job_class_name, table_name, column_name, job_arguments) do
           relation = where(job_class_name: job_class_name, table_name: table_name, column_name: column_name)
             .where("job_arguments = ?", job_arguments.to_json) # rubocop:disable Rails/WhereEquals
 
           # This method is called from migrations older than the gitlab_schema column,
           # check and add this filter only if the column exists.
-          if gitlab_schema_column_exists?
-            relation = if include_compatible
-                         relation.for_gitlab_schema_compatible_with(gitlab_schema)
-                       else
-                         relation.for_gitlab_schema(gitlab_schema)
-                       end
-          end
+          relation = relation.for_gitlab_schema(gitlab_schema) if gitlab_schema_column_exists?
 
           relation
         end
@@ -62,20 +51,6 @@ module Gitlab
 
         scope :for_gitlab_schema, ->(gitlab_schema) do
           where(gitlab_schema: gitlab_schema)
-        end
-
-        scope :for_gitlab_schema_compatible_with, ->(gitlab_schemas) do
-          connection_schemas = Gitlab::Database.gitlab_schemas_for_connection(connection)
-          connection_schemas_array = Arel.sql(
-            "ARRAY[#{connection_schemas.map { |s| "'#{s}'" }.join(', ')}]"
-          )
-
-          gitlab_schemas = Arel.sql(
-            "ARRAY[#{Array.wrap(gitlab_schemas).map { |s| "'#{s}'" }.join(', ')}]"
-          )
-
-          where("#{gitlab_schemas} <@ #{connection_schemas_array}")
-            .where(gitlab_schema: connection_schemas)
         end
 
         state_machine :status, initial: :paused do
@@ -123,13 +98,8 @@ module Gitlab
           state_machine.states.map(&:name)
         end
 
-        def self.find_for_configuration(
-          gitlab_schema, job_class_name, table_name, column_name, job_arguments, include_compatible: false
-        )
-          for_configuration(
-            gitlab_schema, job_class_name, table_name, column_name, job_arguments,
-            include_compatible: include_compatible
-          ).first
+        def self.find_for_configuration(gitlab_schema, job_class_name, table_name, column_name, job_arguments)
+          for_configuration(gitlab_schema, job_class_name, table_name, column_name, job_arguments).first
         end
 
         def self.find_executable(id, connection:)
@@ -154,8 +124,6 @@ module Gitlab
             .sum(:batch_size)
         end
 
-        delegate :cursor?, to: :job_class
-
         def reset_attempts_of_blocked_jobs!
           batched_jobs.blocked_by_max_attempts.each_batch(of: 100) do |batch|
             batch.update_all(attempts: 0)
@@ -170,21 +138,13 @@ module Gitlab
         end
 
         def create_batched_job!(min, max)
-          job_arguments = {
+          batched_jobs.create!(
+            min_value: min,
+            max_value: max,
             batch_size: batch_size,
             sub_batch_size: sub_batch_size,
             pause_ms: pause_ms
-          }
-
-          if cursor?
-            job_arguments[:min_cursor] = min
-            job_arguments[:max_cursor] = max
-          else
-            job_arguments[:min_value] = min
-            job_arguments[:max_value] = max
-          end
-
-          batched_jobs.create!(job_arguments)
+          )
         end
 
         def retry_failed_jobs!
@@ -211,17 +171,7 @@ module Gitlab
         end
 
         def next_min_value
-          if cursor?
-            # Cursors require a subtle off-by-one change: we return the end of the last batch instead
-            # of bumping it by 1 with .next because this class doesn't know what's in the cursor.
-            # This means that the min_cursor here must be logically before the beginning of the batch, not just
-            # equal to the first row (if it's equal it'll make batching skip the first row), this is because the
-            # KeysetIterator we use for cursor batching expects the cursor passed to it to be before the start of
-            # the iteration range.
-            last_job&.max_cursor || min_cursor
-          else
-            last_job&.max_value&.next || min_value
-          end
+          last_job&.max_value&.next || min_value
         end
 
         def job_class

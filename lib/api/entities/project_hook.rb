@@ -11,12 +11,10 @@ module API
       expose :pipeline_events, documentation: { type: 'boolean' }
       expose :wiki_page_events, documentation: { type: 'boolean' }
       expose :deployment_events, documentation: { type: 'boolean' }
-      expose :feature_flag_events, documentation: { type: 'boolean' }
       expose :job_events, documentation: { type: 'boolean' }
       expose :releases_events, documentation: { type: 'boolean' }
       expose :emoji_events, documentation: { type: 'boolean' }
       expose :resource_access_token_events, documentation: { type: 'boolean' }
-      expose :vulnerability_events, documentation: { type: 'boolean' }
     end
   end
 end

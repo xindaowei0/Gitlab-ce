@@ -1,5 +1,5 @@
 ---
-stage: Software Supply Chain Security
+stage: Govern
 group: Anti-Abuse
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 ---
@@ -16,6 +16,7 @@ Before you enable these features, ensure [hard email confirmation](../security/u
 
 | Feature flag name | Description |
 |---------|-------------|
+| `identity_verification_phone_number` | Turns on phone verification for medium risk users for all flows. |
 | `identity_verification_credit_card` | Turns on credit card verification for high risk users for all flows. |
 
 ## Logging
@@ -29,7 +30,7 @@ To view logs associated to the [email stage](../security/identity_verification.m
 - Query the GitLab production logs with the following KQL:
 
   ```plaintext
-  json.controller:"RegistrationsIdentityVerificationController" AND json.username:replace_username_here
+  KQL: json.controller:"RegistrationsIdentityVerificationController" AND json.username:replace_username_here
   ```
 
 Valuable debugging information can be found in the `json.action` and `json.location` columns.
@@ -41,7 +42,7 @@ To view logs associated to the [phone stage](../security/identity_verification.m
 - Query the GitLab production logs with the following KQL:
 
   ```plaintext
-  json.message: "IdentityVerification::Phone" AND json.username:replace_username_here
+  KQL: json.message: "IdentityVerification::Phone" AND json.username:replace_username_here
   ```
 
 On rows where `json.event` is `Failed Attempt`, you can find valuable debugging information in the `json.reason` column such as:
@@ -76,7 +77,7 @@ To view logs associated to the [credit card stage](../security/identity_verifica
 - Query the GitLab production logs with the following KQL:
 
   ```plaintext
-  json.message: "IdentityVerification::CreditCard" AND json.username:replace_username_here
+  KQL: json.message: "IdentityVerification::CreditCard" AND json.username:replace_username_here
   ```
 
 On rows where `json.event` is `Failed Attempt`, you can find valuable debugging information in the `json.reason` column such as:
@@ -93,7 +94,7 @@ To view logs associated with the [credit card stage](../security/identity_verifi
 - Query the GitLab production logs with the following KQL:
 
   ```plaintext
-  json.controller:"GitlabSubscriptions::SubscriptionsController" AND json.action:"payment_form" AND json.params.value:"cc_registration_validation"
+  json.controller:"SubscriptionsController" AND json.action:"payment_form" AND json.params.value:"cc_registration_validation"
   ```
 
 ## Code walkthrough

@@ -53,10 +53,6 @@ module WorkItems
         description: 'Filter work items by the given work item types.',
         required: false
 
-      argument :subscribed, Types::Issuables::SubscriptionStatusEnum,
-        description: 'Work items the current user is subscribed to.',
-        required: false
-
       argument :not, Types::WorkItems::NegatedWorkItemFilterInputType,
         description: 'Negated work item arguments.',
         required: false,

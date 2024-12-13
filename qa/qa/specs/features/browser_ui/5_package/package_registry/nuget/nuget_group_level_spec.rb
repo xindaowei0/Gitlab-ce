@@ -3,7 +3,7 @@
 module QA
   RSpec.describe 'Package', :object_storage, product_group: :package_registry, quarantine: {
     issue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/455304',
-    only: { condition: -> { ENV['QA_RUN_TYPE']&.match?('gdk-instance') } },
+    only: { condition: -> { ENV['QA_RUN_TYPE']&.match?('gdk-qa-blocking') } },
     type: :investigating
   } do
     describe 'NuGet group level endpoint', :external_api_calls do
@@ -49,7 +49,7 @@ module QA
 
       let!(:runner) do
         create(:group_runner,
-          name: "qa-runner-#{SecureRandom.hex(6)}",
+          name: "qa-runner-#{Time.now.to_i}",
           tags: ["runner-for-#{project.group.name}"],
           executor: :docker,
           group: project.group)

@@ -74,9 +74,9 @@ For every target namespace, all images in the following workload resources are s
 
 ### Enable via scan execution policies
 
-To enable scanning of images in your Kubernetes cluster by using scan execution policies, use the
+To enable scanning of all images within your Kubernetes cluster via scan execution policies, we can use the
 [scan execution policy editor](../../application_security/policies/scan_execution_policies.md#scan-execution-policy-editor)
-to create a new schedule rule.
+To create a new schedule rule.
 
 NOTE:
 The Kubernetes agent must be running in your cluster to scan running container images
@@ -105,7 +105,7 @@ The keys for a schedule rule are:
 
 - `cadence` (required): a [CRON expression](https://docs.oracle.com/cd/E12058_01/doc/doc.1014/e12030/cron_expressions.htm) for when the scans are run
 - `agents:<agent-name>` (required): The name of the agent to use for scanning
-- `agents:<agent-name>:namespaces` (required): The Kubernetes namespaces to scan.
+- `agents:<agent-name>:namespaces` (optional): The Kubernetes namespaces to scan. If omitted, all namespaces are scanned
 
 NOTE:
 Other elements of the [CRON syntax](https://docs.oracle.com/cd/E12058_01/doc/doc.1014/e12030/cron_expressions.htm) may work in the cadence field if supported by the [cron](https://github.com/robfig/cron) we are using in our implementation, however, GitLab does not officially test or support them.
@@ -114,14 +114,6 @@ NOTE:
 The CRON expression is evaluated in [UTC](https://www.timeanddate.com/worldclock/timezone/utc) using the system-time of the Kubernetes-agent pod.
 
 You can view the complete schema within the [scan execution policy documentation](../../application_security/policies/scan_execution_policies.md#scan-execution-policies-schema).
-
-## OCS vulnerability resolution for multi cluster configuration
-
-To ensure accurate vulnerability tracking with OCS, you should create a separate GitLab project with OCS enabled for each cluster. If you have multiple clusters, be sure to use one project for each cluster.
-
-OCS resolves vulnerabilities that are no longer found in your cluster after each scan by comparing the current scan vulnerabilities with those previously detected. Any vulnerabilities from earlier scans that are no longer present in the current scan are resolved for the GitLab project.
-
-If multiple clusters are configured in the same project, an OCS scan in one cluster (for example, Project A) would resolve previously detected vulnerabilities from another cluster (for example, Project B), leading to incorrect vulnerability reporting.
 
 ## Configure scanner resource requirements
 
@@ -166,40 +158,6 @@ container_scanning:
     repository: "your-custom-registry/your-image-path"
 ```
 
-## Configure scan timeout
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/497460) in GitLab 17.7.
-
-By default, the Trivy scan times out after five minutes. The agent itself provides an extra 15 minutes to read the chained configmaps and transmit the vulnerabilities.
-
-To customize the Trivy timeout duration:
-
-- Specify the duration in seconds with the `scanner_timeout` field.
-
-For example:
-
-```yaml
-container_scanning:
-  scanner_timeout: "3600s" # 60 minutes
-```
-
-## Configure Trivy report size
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/497460) in GitLab 17.7.
-
-By default, the Trivy report is limited to 100 MB, which is sufficient for most scans. However, if you have a lot of workloads, you might need to increase the limit.
-
-To do this:
-
-- Specify the limit in bytes with the `report_max_size` field.
-
-For example:
-
-```yaml
-container_scanning:
-  report_max_size: "300000000" # 300MB
-```
-
 ## View cluster vulnerabilities
 
 To view vulnerability information in GitLab:
@@ -222,29 +180,16 @@ You must have at least the Developer role.
 
 To scan private images, the scanner relies on the image pull secrets (direct references and from the service account) to pull the image.
 
-## Known issues
+## Limitations
 
 In GitLab agent 16.9 and later, operational container scanning:
 
-- Handles Trivy reports of up to 100 MB. For previous releases, this limit is 10 MB.
-- Is [disabled](../../../development/fips_compliance.md#unsupported-features-in-fips-mode) when the GitLab agent runs in `fips` mode.
+- handles Trivy reports of up to 100MB. For previous releases this limit is 10MB.
+- is [disabled](../../../development/fips_compliance.md#unsupported-features-in-fips-mode) when the GitLab agent runs in `fips` mode.
 
 ## Troubleshooting
 
 ### `Error running Trivy scan. Container terminated reason: OOMKilled`
 
 OCS might fail with an OOM error if there are too many resources to be scanned or if the images being scanned are large.
-
 To resolve this, [configure the resource requirement](#configure-scanner-resource-requirements) to increase the amount of memory available.
-
-### `Error running Trivy scan due to context timeout`
-
-OCS might fail to complete a scan if it takes Trivy too long to complete the scan. The default scan timeout is 5 minutes, with an extra 15 minutes for the agent to read the results and transmit the vulnerabilities.
-
-To resolve this, [configure the scanner timeout](#configure-scan-timeout) to increase the amount of memory available.
-
-### `trivy report size limit exceeded`
-
-OCS might fail with this error if the generated Trivy report size is larger than the default maximum limit.
-
-To resolve this, [configure the max Trivy report size](#configure-trivy-report-size) to increase the maximum allowed size of the Trivy report.

@@ -39,73 +39,12 @@ RSpec.describe DiffNote do
       subject { build(:diff_note_on_commit, project: project, commit_id: commit_id, position: position) }
     end
 
-    it 'traces the line_code when no line_code is not already set' do
-      note = build(:diff_note_on_merge_request, project: project, position: position, noteable: merge_request)
-
-      expect(note.position).to receive(:line_code).and_return('new_line_code')
-
-      note.valid?
-
-      expect(note.line_code).to eq('new_line_code')
-    end
-
-    it 'does not trace the line code when already set' do
-      note = build(:diff_note_on_merge_request, project: project, position: position, noteable: merge_request,
-        line_code: 'test_line_code')
-
-      expect(note.position).not_to receive(:line_code)
-
-      note.valid?
-
-      expect(note.line_code).to eq('test_line_code')
-    end
-
     it "is not valid when noteable is empty" do
       note = build(:diff_note_on_merge_request, project: project, noteable: nil)
 
       note.valid?
 
       expect(note.errors[:noteable]).to include("doesn't support new-style diff notes")
-    end
-
-    context 'when diff note is set on SHA256 repository' do
-      let(:feature_branch) { 'feature' }
-      let(:target_branch) { 'master' }
-      let(:project) do
-        create(
-          :project,
-          :custom_repo,
-          object_format: Repository::FORMAT_SHA256,
-          files: { 'README.md' => 'Test' }
-        ).tap do |p|
-          p.repository.create_file(p.creator, 'foo', 'bar', message: 'Add foo', branch_name: feature_branch)
-        end
-      end
-
-      let(:merge_request) do
-        create(
-          :merge_request,
-          source_project: project,
-          source_branch: feature_branch,
-          target_branch: target_branch
-        )
-      end
-
-      let(:position) do
-        Gitlab::Diff::Position.new(
-          old_path: 'foo',
-          new_path: 'foo',
-          old_line: nil,
-          new_line: 1,
-          diff_refs: merge_request.diff_refs
-        )
-      end
-
-      it 'creates a note without an error' do
-        note = build(:diff_note_on_merge_request, project: project, position: position, noteable: merge_request)
-
-        expect(note).to be_valid
-      end
     end
 
     context 'when importing' do

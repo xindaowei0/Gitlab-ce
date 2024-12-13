@@ -1,5 +1,5 @@
 import organizationGroupsGraphQlResponse from 'test_fixtures/graphql/organizations/groups.query.graphql.json';
-import { formatGroups, timestampType } from '~/organizations/shared/utils';
+import { formatGroups, onPageChange, timestampType } from '~/organizations/shared/utils';
 import { SORT_CREATED_AT, SORT_UPDATED_AT, SORT_NAME } from '~/organizations/shared/constants';
 import { ACTION_EDIT, ACTION_DELETE } from '~/vue_shared/components/list_actions/constants';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
@@ -26,7 +26,7 @@ describe('formatGroups', () => {
 
     expect(firstFormattedGroup).toMatchObject({
       id: getIdFromGraphQLId(firstMockGroup.id),
-      avatarLabel: firstMockGroup.fullName,
+      name: firstMockGroup.fullName,
       fullName: firstMockGroup.fullName,
       parent: null,
       editPath: firstMockGroup.organizationEditPath,
@@ -48,7 +48,7 @@ describe('formatGroups', () => {
 
     expect(nonDeletableFormattedGroup).toMatchObject({
       id: getIdFromGraphQLId(nonDeletableGroup.id),
-      avatarLabel: nonDeletableGroup.fullName,
+      name: nonDeletableGroup.fullName,
       fullName: nonDeletableGroup.fullName,
       parent: null,
       editPath: nonDeletableGroup.organizationEditPath,
@@ -62,6 +62,32 @@ describe('formatGroups', () => {
     });
 
     expect(formattedGroups.length).toBe(organizationGroups.length);
+  });
+});
+
+describe('onPageChange', () => {
+  const mockRouteQuery = { start_cursor: 'mockStartCursor', end_cursor: 'mockEndCursor' };
+
+  describe('when `startCursor` is defined', () => {
+    it('sets start cursor query param', () => {
+      expect(
+        onPageChange({
+          startCursor: 'newMockStartCursor',
+          routeQuery: mockRouteQuery,
+        }),
+      ).toEqual({ start_cursor: 'newMockStartCursor' });
+    });
+  });
+
+  describe('when `endCursor` is defined', () => {
+    it('sets end cursor query param', () => {
+      expect(
+        onPageChange({
+          endCursor: 'newMockEndCursor',
+          routeQuery: mockRouteQuery,
+        }),
+      ).toEqual({ end_cursor: 'newMockEndCursor' });
+    });
   });
 });
 

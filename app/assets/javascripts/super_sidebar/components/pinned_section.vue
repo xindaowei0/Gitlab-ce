@@ -44,11 +44,6 @@ export default {
       required: false,
       default: false,
     },
-    asyncCount: {
-      type: Object,
-      required: false,
-      default: () => ({}),
-    },
   },
   data() {
     return {
@@ -127,13 +122,16 @@ export default {
         v-for="item of draggableItems"
         :key="item.id"
         :item="item"
-        :async-count="asyncCount"
         is-in-pinned-section
         @pin-remove="onPinRemove(item.id, item.title)"
         @nav-link-click="writePinnedClick"
       />
     </draggable>
-    <li v-else class="gl-py-3 gl-text-sm gl-text-subtle" style="margin-left: 2.5rem">
+    <li
+      v-else
+      class="super-sidebar-mix-blend-mode gl-py-3 gl-text-sm gl-text-secondary"
+      style="margin-left: 2.5rem"
+    >
       {{ $options.i18n.emptyHint }}
     </li>
   </menu-section>

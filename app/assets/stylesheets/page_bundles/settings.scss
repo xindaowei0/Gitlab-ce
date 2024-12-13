@@ -42,14 +42,6 @@
   &.animating {
     overflow: hidden;
   }
-
-  .settings-toggle svg {
-    @apply gl-transition;
-  }
-
-  &.expanded .settings-toggle svg {
-    transform: rotate(90deg);
-  }
 }
 
 .vue-settings-block {
@@ -67,7 +59,7 @@
 
 .settings-header {
   position: relative;
-  padding: $gl-spacing-scale-5 $gl-spacing-scale-7 0 0;
+  padding: $gl-spacing-scale-5 110px 0 0;
 
   h4 {
     margin-top: 0;
@@ -94,7 +86,7 @@
   position: relative;
   max-height: 1px;
   overflow-y: hidden;
-  @apply gl-pr-7;
+  padding-right: 110px;
   animation: collapseMaxHeight 300ms ease-out;
   // Keep the section from expanding when we scroll over it
   pointer-events: none;
@@ -139,8 +131,8 @@
   }
 
   .form-check:first-child,
-  .form-check .form-text,
-  .form-check + .form-text {
+  .form-check .form-text.text-muted,
+  .form-check + .form-text.text-muted {
     margin-top: 0;
   }
 
@@ -153,13 +145,13 @@
     }
   }
 
-  .form-check .form-text {
+  .form-check .form-text.text-muted {
     margin-bottom: $grid-size;
   }
 }
 
 .settings-list-icon {
-  @apply gl-text-subtle;
+  color: var(--gray-500, $gl-text-color-secondary);
   font-size: $default-icon-size;
   line-height: 42px;
 }

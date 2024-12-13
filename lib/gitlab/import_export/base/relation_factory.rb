@@ -9,7 +9,7 @@ module Gitlab
 
         IMPORTED_OBJECT_MAX_RETRIES = 5
 
-        OVERRIDES = { user_contributions: :user, merge_schedule: 'MergeRequests::MergeSchedule' }.freeze
+        OVERRIDES = { user_contributions: :user }.freeze
         EXISTING_OBJECT_RELATIONS = %i[].freeze
 
         # This represents all relations that have unique key on `project_id` or `group_id`
@@ -32,7 +32,7 @@ module Gitlab
 
         TOKEN_RESET_MODELS = %i[Project Namespace Group Ci::Trigger Ci::Build Ci::Runner ProjectHook ErrorTracking::ProjectErrorTrackingSetting].freeze
 
-        attr_reader :relation_name, :relation_hash, :importable
+        attr_reader :relation_name, :importable
 
         def self.create(*args, **kwargs)
           new(*args, **kwargs).create
@@ -341,9 +341,7 @@ module Gitlab
 
         def existing_object?
           strong_memoize(:_existing_object) do
-            self.class.existing_object_relations.include?(@relation_name) ||
-              self.class.existing_object_relations.include?(@relation_sym) ||
-              unique_relation?
+            self.class.existing_object_relations.include?(@relation_name) || unique_relation?
           end
         end
 

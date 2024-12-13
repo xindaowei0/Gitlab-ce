@@ -17,23 +17,14 @@ fragment WorkItemHierarchy on WorkItem {
     setWorkItemMetadata
     createNote
     adminWorkItemLink
-    markNoteAsInternal
   }
   widgets {
     type
     ... on WorkItemWidgetHierarchy {
       type
       hasChildren
-      depthLimitReachedByType {
-        workItemType {
-          id
-          name
-        }
-        depthLimitReached
-      }
       rolledUpCountsByType {
         countsByState {
-          opened
           all
           closed
         }

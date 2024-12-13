@@ -76,24 +76,16 @@ module Projects
       end
     end
 
-    def uploads_sharding_key
-      { organization_id: organization_id }
-    end
-
     private
 
     def validate_name_format
       return if name.blank?
 
-      case name
-      when /\R/
-        # /\R/ - A linebreak: \n, \v, \f, \r \u0085 (NEXT LINE),
-        # \u2028 (LINE SEPARATOR), \u2029 (PARAGRAPH SEPARATOR) or \r\n.
-        errors.add(:name, 'has characters that are not allowed')
-      when /[^\p{ASCII}]/
-        # when not ASCII characters
-        errors.add(:name, 'must only include ASCII characters')
-      end
+      # /\R/ - A linebreak: \n, \v, \f, \r \u0085 (NEXT LINE),
+      # \u2028 (LINE SEPARATOR), \u2029 (PARAGRAPH SEPARATOR) or \r\n.
+      return unless /\R/.match?(name)
+
+      errors.add(:name, 'has characters that are not allowed')
     end
   end
 end
