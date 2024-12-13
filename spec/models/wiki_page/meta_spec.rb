@@ -185,6 +185,20 @@ RSpec.describe WikiPage::Meta, feature_category: :wiki do
     end
   end
 
+  describe '#meta' do
+    let(:last_known_slug) { generate(:sluggified_title) }
+    let(:current_slug) { wiki_page.slug }
+    let(:title)        { wiki_page.title }
+    let(:wiki_page) { create(:wiki_page, project: project) }
+    let(:meta) { described_class.create!(title: title, project: project) }
+
+    subject { wiki_page.meta }
+
+    it 'finds the meta record for the page' do
+      expect(subject).to eq(meta)
+    end
+  end
+
   describe '.find_or_create' do
     let(:old_title)       { generate(:wiki_page_title) }
     let(:last_known_slug) { generate(:sluggified_title) }

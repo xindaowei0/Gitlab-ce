@@ -57,6 +57,18 @@ RSpec.shared_examples 'wiki_page' do |container_type|
     subject { persisted_page }
   end
 
+  describe '#wiki_page' do
+    let(:wiki_page) { create(:wiki_page, container: container, content: content) }
+
+    let_it_be(:meta) { described_class.create!(title: wiki_page.title, project: project) }
+
+    subject { meta.wiki_page }
+
+    it 'finds the meta record for the page' do
+      expect(subject).to eq(wiki_page)
+    end
+  end
+
   describe '#front_matter' do
     let(:wiki_page) { create(:wiki_page, container: container, content: content) }
 
