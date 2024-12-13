@@ -1421,17 +1421,14 @@
   resolved "https://registry.yarnpkg.com/@gitlab/svgs/-/svgs-3.121.0.tgz#57cacc895929aef4320632396373797a64b230ff"
   integrity sha512-ZekVjdMZrjrNEjdrOHsJYCu7A+ea3AkuNUxWIZ3FaNgJj4Oh21RlTP7bQKnRSXVhBbV1jg1PgzQ1ANEoCW8t4g==
 
-"@gitlab/ui@104.2.0":
-  version "104.2.0"
-  resolved "https://registry.yarnpkg.com/@gitlab/ui/-/ui-104.2.0.tgz#074db0e83ee8a05afa69b0099c750c4df48d55e4"
-  integrity sha512-CUTHvQRYFpCAyCLpY/D/eKiOMMaOzuCmjqDLNLieU6Uh6AkS49orSBNNNs3bUSS163r+LNx/NsTrHDLA5NxAcA==
+"@gitlab/ui@https://gitlab.com/gitlab-org/gitlab-ui/-/jobs/8634282703/artifacts/raw/gitlab-ui.2863-rm-bbreadcrumb.tgz":
+  version "105.4.0"
+  resolved "https://gitlab.com/gitlab-org/gitlab-ui/-/jobs/8634282703/artifacts/raw/gitlab-ui.2863-rm-bbreadcrumb.tgz#d313e09ee33fab15a32efcf892c17c8630db480e"
   dependencies:
     "@floating-ui/dom" "1.4.3"
     echarts "^5.3.2"
     iframe-resizer "^4.3.2"
     lodash "^4.17.20"
-    marked "^12.0.0"
-    marked-bidi "^1.0.8"
     popper.js "^1.16.1"
     portal-vue "^2.1.7"
     vue-functional-data-merge "^3.1.0"
