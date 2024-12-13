@@ -3,12 +3,15 @@
 require 'spec_helper'
 
 RSpec.describe AwardEmojis::CopyService, feature_category: :team_planning do
+  let_it_be(:group) { create(:group) }
+  let_it_be(:project) { create(:project, group: group) }
+  let_it_be(:emoji) { create(:custom_emoji, name: 'partyparrot', namespace: group) }
   let_it_be(:from_awardable) do
-    create(
-      :issue,
+    create(:issue, project: project,
       award_emoji: [
         build(:award_emoji, name: AwardEmoji::THUMBS_UP),
-        build(:award_emoji, name: AwardEmoji::THUMBS_DOWN)
+        build(:award_emoji, name: AwardEmoji::THUMBS_DOWN),
+        build(:award_emoji, name: emoji.name)
       ])
   end
 
