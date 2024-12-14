@@ -54,26 +54,18 @@ export const userPermissionsMock = {
   forkProject: true,
   downloadCode: true,
   createMergeRequestIn: true,
-  __typename: 'ProjectPermissions',
 };
 
 export const projectMock = {
   __typename: 'Project',
-  id: 'gid://gitlab/Project/7',
+  id: '1234',
   userPermissions: userPermissionsMock,
   pathLocks: {
-    __typename: 'PathLockConnection',
     nodes: [
       {
-        __typename: 'PathLock',
-        id: 'gid://gitlab/PathLock/2',
+        id: 'test',
         path: 'locked_file.js',
-        user: {
-          id: 'gid://gitlab/User/1',
-          username: 'root',
-          name: 'Administrator',
-          __typename: 'UserCore',
-        },
+        user: { id: '123', username: 'root' },
       },
     ],
   },
@@ -199,7 +191,6 @@ export const headerAppInjected = {
   canCollaborate: true,
   canEditTree: true,
   canPushCode: true,
-  canPushToBranch: true,
   originalBranch: 'main',
   selectedBranch: 'feature/new-ui',
   newBranchPath: '/project/new-branch',

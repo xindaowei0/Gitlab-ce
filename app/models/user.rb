@@ -362,7 +362,6 @@ class User < ApplicationRecord
   validates :hide_no_password, allow_nil: false, inclusion: { in: [true, false] }
   validates :notified_of_own_activity, allow_nil: false, inclusion: { in: [true, false] }
   validates :project_view, presence: true
-  validates :composite_identity_enforced, inclusion: { in: [false] }, unless: -> { service_account? }
 
   after_initialize :set_projects_limit
   # Ensures we get a user_detail on all new user records.
@@ -447,7 +446,6 @@ class User < ApplicationRecord
     :dpop_enabled, :dpop_enabled=,
     :use_work_items_view, :use_work_items_view=,
     :text_editor, :text_editor=,
-    :default_text_editor_enabled, :default_text_editor_enabled=,
     to: :user_preference
 
   delegate :path, to: :namespace, allow_nil: true, prefix: true
@@ -1959,10 +1957,6 @@ class User < ApplicationRecord
     enabled_following && user.enabled_following
   end
 
-  def has_forkable_groups?
-    Groups::AcceptingProjectCreationsFinder.new(self).execute.exists?
-  end
-
   def forkable_namespaces
     strong_memoize(:forkable_namespaces) do
       personal_namespace = Namespace.where(id: namespace_id)
@@ -2549,21 +2543,21 @@ class User < ApplicationRecord
     true
   end
 
+  # Deprecated method. We are currently transitioning to the use of composite_identity_enforced attribute
   def has_composite_identity?
-    # Since this is called in a number of places in both Sidekiq and Web,
-    # be extra paranoid that this column exists before reading it. This check
-    # can be removed in GitLab 17.8 or later.
-    return false unless has_attribute?(:composite_identity_enforced)
+    false
+  end
 
-    composite_identity_enforced
+  def composite_identity_enforced
+    false
+  end
+
+  def composite_identity_enforced=(value)
+    # no-op
   end
 
   def uploads_sharding_key
     {}
-  end
-
-  def add_admin_note(new_note)
-    self.note = "#{new_note}\n#{self.note}"
   end
 
   protected

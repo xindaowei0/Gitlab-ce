@@ -761,8 +761,6 @@
   - 1
 - - search_wiki_elastic_delete_group_wiki
   - 1
-- - search_zoekt_adjust_indices_reserved_storage_bytes_event
-  - 1
 - - search_zoekt_default_branch_changed
   - 1
 - - search_zoekt_delete_project
@@ -958,4 +956,6 @@
 - - work_items_validate_epic_work_item_sync
   - 1
 - - x509_certificate_revoke
+  - 1
+- - zoekt_indexer
   - 1

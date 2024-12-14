@@ -39,8 +39,7 @@ RSpec.describe LooseForeignKeys::BatchCleanerService, feature_category: :databas
         {
           column: 'parent_id',
           on_delete: :async_delete,
-          gitlab_schema: :gitlab_main,
-          conditions: nil
+          gitlab_schema: :gitlab_main
         }
       ),
       ActiveRecord::ConnectionAdapters::ForeignKeyDefinition.new(
@@ -49,8 +48,7 @@ RSpec.describe LooseForeignKeys::BatchCleanerService, feature_category: :databas
         {
           column: 'parent_id_with_different_column',
           on_delete: :async_nullify,
-          gitlab_schema: :gitlab_main,
-          conditions: nil
+          gitlab_schema: :gitlab_main
         }
       ),
       ActiveRecord::ConnectionAdapters::ForeignKeyDefinition.new(
@@ -61,8 +59,7 @@ RSpec.describe LooseForeignKeys::BatchCleanerService, feature_category: :databas
           on_delete: :update_column_to,
           gitlab_schema: :gitlab_main,
           target_column: 'status',
-          target_value: 4,
-          conditions: nil
+          target_value: 4
         }
       ),
       ActiveRecord::ConnectionAdapters::ForeignKeyDefinition.new(

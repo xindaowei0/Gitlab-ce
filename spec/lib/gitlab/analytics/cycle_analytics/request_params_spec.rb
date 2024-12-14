@@ -18,8 +18,7 @@ RSpec.describe Gitlab::Analytics::CycleAnalytics::RequestParams, feature_categor
           namespace: {
             name: project.name,
             full_path: project.full_path,
-            type: "Project",
-            path: project.full_path
+            type: "Project"
           }
         }))
       end
