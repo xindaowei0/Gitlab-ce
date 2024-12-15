@@ -233,8 +233,9 @@ module Gitlab
           token = OauthAccessToken.by_token(password)
 
           if valid_oauth_token?(token)
-            identity = ::Gitlab::Auth::Identity.link_from_oauth_token(token)
-            return if identity && !identity.valid?
+            ::Gitlab::Auth::Identity.link_from_oauth_token(token).tap do |identity|
+              raise UnauthorizedError if identity && !identity.valid?
+            end
 
             user = User.id_in(token.resource_owner_id).first
             return unless user && user.can_log_in_with_non_expired_password?

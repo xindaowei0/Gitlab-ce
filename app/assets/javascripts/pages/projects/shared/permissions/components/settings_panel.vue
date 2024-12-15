@@ -21,6 +21,7 @@ import {
   modelExperimentsHelpPath,
   modelRegistryHelpPath,
   duoHelpPath,
+  amazonQHelpPath,
   pipelineExecutionPoliciesHelpPath,
 } from '../constants';
 import { toggleHiddenClassBySelector } from '../external';
@@ -198,6 +199,11 @@ export default {
       default: false,
     },
     duoFeaturesLocked: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
+    amazonQAvailable: {
       type: Boolean,
       required: false,
       default: false,
@@ -451,6 +457,25 @@ export default {
         this.cascadingSettingsData &&
         Object.keys(this.cascadingSettingsData).length
       );
+    },
+    duoEnabledSetting() {
+      // TODO(Q): What if both Amazon Q and Duo are available??
+      if (this.amazonQAvailable) {
+        return {
+          label: s__('ProjectSettings|Amazon Q'),
+          helpText: s__('ProjectSettings|This project can use Amazon Q.'),
+          helpPath: amazonQHelpPath,
+        };
+      }
+      if (this.licensedAiFeaturesAvailable) {
+        return {
+          label: s__('ProjectSettings|GitLab Duo'),
+          helpText: s__('ProjectSettings|Use AI-powered features in this project.'),
+          helpPath: duoHelpPath,
+        };
+      }
+
+      return null;
     },
   },
   watch: {
@@ -1074,9 +1099,9 @@ export default {
       <project-setting-row
         v-if="licensedAiFeaturesAvailable"
         data-testid="duo-settings"
-        :label="$options.i18n.duoLabel"
-        :help-text="$options.i18n.duoHelpText"
-        :help-path="$options.duoHelpPath"
+        :label="duoEnabledSetting.label"
+        :help-text="duoEnabledSetting.helpText"
+        :help-path="duoEnabledSetting.helpPath"
         :locked="duoFeaturesLocked"
       >
         <template #label-icon>
@@ -1093,7 +1118,7 @@ export default {
           v-model="duoFeaturesEnabled"
           class="gl-mb-4 gl-mt-2"
           :disabled="duoFeaturesLocked"
-          :label="$options.i18n.duoLabel"
+           :label="duoEnabledSetting.label"
           label-position="hidden"
           name="project[project_setting_attributes][duo_features_enabled]"
           data-testid="duo_features_enabled_toggle"

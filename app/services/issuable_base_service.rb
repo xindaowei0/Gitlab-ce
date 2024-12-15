@@ -196,6 +196,7 @@ class IssuableBaseService < ::BaseContainerService
 
     params.delete(:remove_contacts)
     add_crm_contact_emails = params.delete(:add_contacts)
+    amazon_q_params = params.delete(:amazon_q)
 
     initialize_callbacks!(issuable)
     issuable.assign_attributes(allowed_create_params(params))
@@ -216,6 +217,8 @@ class IssuableBaseService < ::BaseContainerService
 
       after_create(issuable)
       set_crm_contacts(issuable, add_crm_contact_emails)
+      execute_amazon_q_trigger(amazon_q_params)
+
       execute_hooks(issuable)
 
       users_to_invalidate = issuable.allows_reviewers? ? issuable.assignees | issuable.reviewers : issuable.assignees
@@ -282,6 +285,7 @@ class IssuableBaseService < ::BaseContainerService
     filter_params(issuable)
 
     change_additional_attributes(issuable)
+    amazon_q_params = params.delete(:amazon_q)
 
     initialize_callbacks!(issuable)
 
@@ -328,6 +332,7 @@ class IssuableBaseService < ::BaseContainerService
           old_associations: old_associations
         )
 
+        execute_amazon_q_trigger(amazon_q_params)
         issuable.update_project_counter_caches if update_project_counters
       end
     end
@@ -620,6 +625,17 @@ class IssuableBaseService < ::BaseContainerService
     return if can?(current_user, :set_issue_crm_contacts, issuable)
 
     params.extract!(:add_contacts, :remove_contacts)
+  end
+
+  def execute_amazon_q_trigger(params)
+    return unless params
+
+    # TODO: Do we need to update the parameter here as well?
+    ::Ai::AmazonQ::AmazonQTriggerService.new(
+      user: current_user,
+      command: params[:command],
+      source: params[:source]
+    ).execute
   end
 end
 
