@@ -488,6 +488,10 @@ module QA
         enabled?(ENV['QA_SAVE_TEST_METRICS'], default: false)
       end
 
+      def save_test_json_report?
+        enabled?(ENV["QA_SAVE_TEST_JSON_REPORT"], default: true)
+      end
+
       def ee_license
         return ENV["QA_EE_LICENSE"] if ENV["QA_EE_LICENSE"]
 
