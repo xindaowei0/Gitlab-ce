@@ -22,7 +22,7 @@ export default {
   },
   props: {
     namespace: {
-      type: [Number, String],
+      type: String,
       required: true,
     },
     recentSearchesStorageKey: {

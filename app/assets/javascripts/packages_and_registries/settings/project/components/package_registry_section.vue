@@ -38,11 +38,9 @@ export default {
       </gl-sprintf>
     </template>
     <template #default>
-      <div class="gl-flex gl-flex-col gl-gap-5">
-        <packages-protection-rules />
-        <dependency-proxy-packages-settings v-if="showDependencyProxySettings" />
-        <packages-cleanup-policy />
-      </div>
+      <packages-protection-rules />
+      <dependency-proxy-packages-settings v-if="showDependencyProxySettings" />
+      <packages-cleanup-policy />
     </template>
   </settings-block>
 </template>

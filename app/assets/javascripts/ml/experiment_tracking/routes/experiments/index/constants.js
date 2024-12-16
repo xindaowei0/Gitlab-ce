@@ -2,9 +2,9 @@ import { s__ } from '~/locale';
 import { helpPagePath } from '~/helpers/help_page_helper';
 
 export const CREATE_EXPERIMENT_HELP_PATH = helpPagePath(
-  'user/project/ml/experiment_tracking/mlflow_client',
+  'user/project/ml/experiment_tracking/index',
   {
-    anchor: 'model-experiments',
+    anchor: 'track-new-experiments-and-candidates',
   },
 );
 
@@ -15,5 +15,3 @@ export const EXPERIMENTS_TABLE_FIELDS = Object.freeze([
     label: s__('MlExperimentTracking|Logged candidates for experiment'),
   },
 ]);
-
-export const MLFLOW_USAGE_MODAL_ID = 'experiment-tracking-mlflow-experiment-usage-model';

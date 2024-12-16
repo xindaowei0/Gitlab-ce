@@ -3515,9 +3515,6 @@ msgstr ""
 msgid "Added %{target} as a linked item blocking this %{work_item_type}."
 msgstr ""
 
-msgid "Added %{target} as a linked item related to this %{work_item_type}."
-msgstr ""
-
 msgid "Added %{timeAgo} by"
 msgstr ""
 
@@ -5923,9 +5920,6 @@ msgstr ""
 msgid "AmazonQ|Amazon Q Configuration"
 msgstr ""
 
-msgid "AmazonQ|Amazon Q Settings have been saved."
-msgstr ""
-
 msgid "AmazonQ|Amazon Q will be turned off by default, but still be available to any groups or projects that have previously enabled it."
 msgstr ""
 
@@ -6008,9 +6002,6 @@ msgid "AmazonQ|Setup"
 msgstr ""
 
 msgid "AmazonQ|Something went wrong retrieving the identity provider payload."
-msgstr ""
-
-msgid "AmazonQ|Something went wrong saving Amazon Q settings."
 msgstr ""
 
 msgid "AmazonQ|Status"
@@ -6717,7 +6708,7 @@ msgstr ""
 msgid "Analytics|Invalid visualization configuration"
 msgstr ""
 
-msgid "Analytics|Learn more about %{docsLinkStart}AI impact analytics%{docsLinkEnd} and %{subscriptionLinkStart}GitLab Duo Pro seat usage%{subscriptionLinkEnd}."
+msgid "Analytics|Learn more about %{docsLinkStart}AI Impact analytics%{docsLinkEnd} and %{subscriptionLinkStart}GitLab Duo Pro seats usage%{subscriptionLinkEnd}."
 msgstr ""
 
 msgid "Analytics|Line chart"
@@ -10456,9 +10447,6 @@ msgstr ""
 msgid "BulkImport|Import failed: Destination cannot be a subgroup of the source group. Change the destination and try again."
 msgstr ""
 
-msgid "BulkImport|Import failed: Must have exactly one of organization, group or project."
-msgstr ""
-
 msgid "BulkImport|Import from %{hostname} completed"
 msgstr ""
 
@@ -10788,12 +10776,6 @@ msgstr ""
 msgid "CICD|Allow Git push requests to the repository"
 msgstr ""
 
-msgid "CICD|Are you sure you want to remove %{namespace} from the job token allowlist?"
-msgstr ""
-
-msgid "CICD|Are you sure you want to remove %{namespace} from the job token allowlist? This action cannot be undone."
-msgstr ""
-
 msgid "CICD|Authentication events from the last 30 days. %{linkStart}Learn more.%{linkEnd}"
 msgstr ""
 
@@ -10885,9 +10867,6 @@ msgid "CICD|Pipelines older than the configured time are deleted. Leave empty to
 msgstr ""
 
 msgid "CICD|Prevent CI/CD job tokens from this project from being used to access other projects unless the other project is added to the allowlist. It is a security risk to disable this feature, because unauthorized projects might attempt to retrieve an active token and access the API. %{linkStart}Learn more%{linkEnd}."
-msgstr ""
-
-msgid "CICD|Remove group or project"
 msgstr ""
 
 msgid "CICD|Select the groups and projects authorized to use a CI/CD job token to authenticate requests to this project. %{linkStart}Learn more%{linkEnd}."
@@ -18589,6 +18568,9 @@ msgstr ""
 msgid "Deleted group can not be restored!"
 msgstr ""
 
+msgid "Deleted projects cannot be restored!"
+msgstr ""
+
 msgid "Deleted the source branch."
 msgstr ""
 
@@ -18601,10 +18583,10 @@ msgstr ""
 msgid "Deleting a project places it into a read-only state until %{date}, at which point the project will be permanently deleted. Are you ABSOLUTELY sure?"
 msgstr ""
 
-msgid "Deleting project '%{project_name}'. All data will be removed on %{date}."
+msgid "Deleting protected branches is blocked by security policies"
 msgstr ""
 
-msgid "Deleting protected branches is blocked by security policies"
+msgid "Deleting the project will delete its repository and all related resources, including issues and merge requests."
 msgstr ""
 
 msgid "Deleting this group also deletes all child projects, including archived projects, and their resources."
@@ -20565,7 +20547,7 @@ msgstr ""
 msgid "DuoCodeReview|I have encountered some issues while I was reviewing. Please try again later."
 msgstr ""
 
-msgid "DuoEnterpriseDiscover|AI Impact Dashboard measures the ROI of AI"
+msgid "DuoEnterpriseDiscover|AI Impact analytics dashboard measures the ROI of AI"
 msgstr ""
 
 msgid "DuoEnterpriseDiscover|AI-assisted root cause analysis for CI/CD job failures, and suggested fixes to quickly remedy broken pipelines."
@@ -22026,13 +22008,7 @@ msgstr ""
 msgid "Environment|Reconciling"
 msgstr ""
 
-msgid "Environment|Search pod name"
-msgstr ""
-
 msgid "Environment|Services"
-msgstr ""
-
-msgid "Environment|Showing search results with the status %{status}."
 msgstr ""
 
 msgid "Environment|Stalled"
@@ -32779,9 +32755,6 @@ msgstr ""
 msgid "Link items blocking this item"
 msgstr ""
 
-msgid "Link items related to this item"
-msgstr ""
-
 msgid "Link text"
 msgstr ""
 
@@ -33253,6 +33226,9 @@ msgstr ""
 msgid "Mark this issue as a duplicate of another issue"
 msgstr ""
 
+msgid "Mark this issue as related to another issue"
+msgstr ""
+
 msgid "Mark to-do item as done"
 msgstr ""
 
@@ -33331,6 +33307,9 @@ msgstr ""
 msgid "Marked this %{noun} as ready."
 msgstr ""
 
+msgid "Marked this issue as related to %{issue_ref}."
+msgstr ""
+
 msgid "Marked to-do item as done."
 msgstr ""
 
@@ -33338,6 +33317,9 @@ msgid "Marks"
 msgstr ""
 
 msgid "Marks this %{noun} as ready."
+msgstr ""
+
+msgid "Marks this issue as related to %{issue_ref}."
 msgstr ""
 
 msgid "Marks to-do item as done."
@@ -35105,9 +35087,6 @@ msgstr ""
 msgid "MlExperimentTracking|Create a new experiment"
 msgstr ""
 
-msgid "MlExperimentTracking|Create an experiment using MLflow"
-msgstr ""
-
 msgid "MlExperimentTracking|Create new candidates"
 msgstr ""
 
@@ -35115,12 +35094,6 @@ msgid "MlExperimentTracking|Created"
 msgstr ""
 
 msgid "MlExperimentTracking|Created at"
-msgstr ""
-
-msgid "MlExperimentTracking|Creating an experiment"
-msgstr ""
-
-msgid "MlExperimentTracking|Creating experiments using the MLflow client:"
 msgstr ""
 
 msgid "MlExperimentTracking|Delete candidate"
@@ -35156,7 +35129,7 @@ msgstr ""
 msgid "MlExperimentTracking|Experiment removed"
 msgstr ""
 
-msgid "MlExperimentTracking|Experiments keep track of comparable model candidates, and determine which parameters provides the best performance."
+msgid "MlExperimentTracking|Experiments keep track of comparable model candidates, and determine which parameters provides the best performance. Create experiments using the MLflow client"
 msgstr ""
 
 msgid "MlExperimentTracking|Filter candidates"
@@ -35196,12 +35169,6 @@ msgid "MlExperimentTracking|No logged experiment metadata"
 msgstr ""
 
 msgid "MlExperimentTracking|No name"
-msgstr ""
-
-msgid "MlExperimentTracking|To learn more about MLflow client compatibility, see %{linkStart}the documentation%{linkEnd}."
-msgstr ""
-
-msgid "MlExperimentTracking|Using the MLflow client"
 msgstr ""
 
 msgid "MlExperimentTracking|Version"
@@ -39552,9 +39519,6 @@ msgid "PackageRegistry|MlModel"
 msgstr ""
 
 msgid "PackageRegistry|Name pattern"
-msgstr ""
-
-msgid "PackageRegistry|No packages are protected yet."
 msgstr ""
 
 msgid "PackageRegistry|Npm"
@@ -46057,9 +46021,6 @@ msgstr ""
 msgid "Remove %{displayReference}"
 msgstr ""
 
-msgid "Remove %{namespace}"
-msgstr ""
-
 msgid "Remove %{parent_ref} as this item's parent."
 msgstr ""
 
@@ -46591,13 +46552,10 @@ msgstr ""
 msgid "Reports|Test summary failed to load results"
 msgstr ""
 
-msgid "Reports|Test summary results are being parsed"
+msgid "Reports|Test summary results are loading"
 msgstr ""
 
 msgid "Reports|Tool"
-msgstr ""
-
-msgid "Reports|View partial report"
 msgstr ""
 
 msgid "Reports|metrics report"
@@ -50184,15 +50142,6 @@ msgstr ""
 msgid "SecurityOrchestration|All types"
 msgstr ""
 
-msgid "SecurityOrchestration|Allow except on these packages"
-msgstr ""
-
-msgid "SecurityOrchestration|Allowed licenses"
-msgstr ""
-
-msgid "SecurityOrchestration|Allowlist details"
-msgstr ""
-
 msgid "SecurityOrchestration|An error occurred assigning your security policy project"
 msgstr ""
 
@@ -50305,15 +50254,6 @@ msgid "SecurityOrchestration|Delete policy"
 msgstr ""
 
 msgid "SecurityOrchestration|Delete policy: %{policy}"
-msgstr ""
-
-msgid "SecurityOrchestration|Denied licenses"
-msgstr ""
-
-msgid "SecurityOrchestration|Deny except on these packages"
-msgstr ""
-
-msgid "SecurityOrchestration|Denylist details"
 msgstr ""
 
 msgid "SecurityOrchestration|Description"
@@ -60827,9 +60767,6 @@ msgstr ""
 msgid "UserMapping|Select user"
 msgstr ""
 
-msgid "UserMapping|Something went wrong while uploading the CSV file."
-msgstr ""
-
 msgid "UserMapping|Source name"
 msgstr ""
 
@@ -66942,7 +66879,7 @@ msgstr ""
 msgid "mrWidget|Merging immediately is not recommended because your changes won't be validated by the merge train, and any running merge train pipelines will be restarted. %{docsLinkStart}What are the risks?%{docsLinkEnd}"
 msgstr ""
 
-msgid "mrWidget|Merging immediately is not recommended because your changes won't be validated by the merge train, and any running merge train pipelines will be restarted. %{linkStart}What are the risks?%{linkEnd}"
+msgid "mrWidget|Merging immediately is not recommended because your changes won't be validated by the merge train, and any running merge train pipelines will be restarted. %{docsLinkStart}What are the risks?%{docsLinkEnd}."
 msgstr ""
 
 msgid "mrWidget|Merging immediately is not recommended. The merged changes could cause pipeline failures on the target branch, and the changes will not be validated against the commits being added by the merge requests currently in the merge train. Read the %{linkStart}documentation%{linkEnd} for more information."
