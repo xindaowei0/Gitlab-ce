@@ -67,11 +67,12 @@ module Packages
       end
 
       def current_package_exists?
-        ::Packages::Npm::Package.for_projects(project)
-                                .with_name(name)
-                                .with_version(version)
-                                .not_pending_destruction
-                                .exists?
+        project.packages
+               .npm
+               .with_name(name)
+               .with_version(version)
+               .not_pending_destruction
+               .exists?
       end
 
       def current_package_protected?

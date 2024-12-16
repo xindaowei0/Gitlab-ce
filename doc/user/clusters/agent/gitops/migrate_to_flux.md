@@ -87,7 +87,7 @@ If you have multiple items under `gitops.manifest_projects` or under the `paths`
 
 ## Bootstrap Flux
 
-Before you begin:
+Prerequisites:
 
 - You disabled the GitOps functionality in your agent.
 - You installed the Flux CLI in a terminal with access to your cluster.

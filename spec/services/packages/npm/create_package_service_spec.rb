@@ -34,7 +34,7 @@ RSpec.describe Packages::Npm::CreatePackageService, feature_category: :package_r
 
         expect { subject }
           .to change { Packages::Package.count }.by(1)
-          .and change { Packages::Npm::Package.count }.by(1)
+          .and change { Packages::Package.npm.count }.by(1)
           .and change { Packages::Tag.count }.by(1)
           .and change { Packages::Npm::Metadatum.count }.by(1)
       end
@@ -82,7 +82,7 @@ RSpec.describe Packages::Npm::CreatePackageService, feature_category: :package_r
 
             expect { subject }.to raise_error(ActiveRecord::RecordInvalid, /structure is too large/)
               .and not_change { Packages::Package.count }
-              .and not_change { Packages::Npm::Package.count }
+              .and not_change { Packages::Package.npm.count }
               .and not_change { Packages::Tag.count }
               .and not_change { Packages::Npm::Metadatum.count }
           end
@@ -152,7 +152,7 @@ RSpec.describe Packages::Npm::CreatePackageService, feature_category: :package_r
             end
           )
 
-          allow_next_instance_of(::Packages::Npm::Package) do |package|
+          allow_next_instance_of(::Packages::Package) do |package|
             allow(package).to receive(:create_npm_metadatum!).and_raise(invalid_npm_metadatum_error)
           end
 
@@ -171,7 +171,7 @@ RSpec.describe Packages::Npm::CreatePackageService, feature_category: :package_r
           it 'is persisted without the field' do
             expect { subject }
               .to change { Packages::Package.count }.by(1)
-              .and change { Packages::Npm::Package.count }.by(1)
+              .and change { Packages::Package.npm.count }.by(1)
               .and change { Packages::Tag.count }.by(1)
               .and change { Packages::Npm::Metadatum.count }.by(1)
             expect(package.npm_metadatum.package_json[field]).to be_blank
@@ -221,7 +221,7 @@ RSpec.describe Packages::Npm::CreatePackageService, feature_category: :package_r
         it 'creates a new package' do
           expect { execute_service }
             .to change { Packages::Package.count }.by(1)
-            .and change { Packages::Npm::Package.count }.by(1)
+            .and change { Packages::Package.npm.count }.by(1)
             .and change { Packages::Tag.count }.by(1)
             .and change { Packages::Npm::Metadatum.count }.by(1)
         end
@@ -391,7 +391,7 @@ RSpec.describe Packages::Npm::CreatePackageService, feature_category: :package_r
         it 'does not create any npm-related package records' do
           expect { subject }
             .to not_change { Packages::Package.count }
-            .and not_change { Packages::Npm::Package.count }
+            .and not_change { Packages::Package.npm.count }
             .and not_change { Packages::Tag.count }
             .and not_change { Packages::Npm::Metadatum.count }
         end

@@ -13,14 +13,12 @@ import getModelQuery from '~/ml/model_registry/graphql/queries/get_model.query.g
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 import timeagoMixin from '~/vue_shared/mixins/timeago';
-import CandidateList from '~/ml/model_registry/components/candidate_list.vue';
 import DeleteModelDisclosureDropdownItem from '../components/delete_model_disclosure_dropdown_item.vue';
 import LoadOrErrorOrShow from '../components/load_or_error_or_show.vue';
 import DeleteModel from '../components/functional/delete_model.vue';
 
 const ROUTE_DETAILS = 'details';
 const ROUTE_VERSIONS = 'versions';
-const ROUTE_CANDIDATES = 'candidates';
 
 const deletionSuccessfulAlert = {
   id: 'ml-model-deleted-successfully',
@@ -38,11 +36,6 @@ const routes = [
     path: '/versions',
     name: ROUTE_VERSIONS,
     component: ModelVersionList,
-  },
-  {
-    path: '/candidates',
-    name: ROUTE_CANDIDATES,
-    component: CandidateList,
   },
   { path: '*', redirect: { name: ROUTE_DETAILS } },
 ];
@@ -156,9 +149,6 @@ export default {
     versionCount() {
       return this.model?.versionCount || 0;
     },
-    candidateCount() {
-      return this.model?.candidateCount || 0;
-    },
     tabIndex() {
       return routes.findIndex(({ name }) => name === this.$route.name);
     },
@@ -223,7 +213,6 @@ export default {
   modelVersionEntity: MODEL_ENTITIES.modelVersion,
   ROUTE_DETAILS,
   ROUTE_VERSIONS,
-  ROUTE_CANDIDATES,
 };
 </script>
 
@@ -245,7 +234,7 @@ export default {
                 </template>
                 <template #author>
                   <gl-link
-                    class="js-user-link gl-font-bold !gl-text-subtle"
+                    class="js-user-link gl-font-bold !gl-text-gray-500"
                     :href="model.author.webUrl"
                     :data-user-id="authorId"
                   >
@@ -286,21 +275,14 @@ export default {
             <load-or-error-or-show :is-loading="isLoading" :error-message="errorMessage">
               <gl-tabs class="gl-mt-4" :value="tabIndex">
                 <gl-tab
+                  v-if="latestVersion"
                   :title="$options.i18n.tabModelCardTitle"
                   @click="goTo($options.ROUTE_DETAILS)"
                 />
-                <gl-tab @click="goTo($options.ROUTE_VERSIONS)">
+                <gl-tab v-if="latestVersion" @click="goTo($options.ROUTE_VERSIONS)">
                   <template #title>
                     {{ $options.i18n.tabVersionsTitle }}
-                    <gl-badge v-if="versionCount" class="gl-tab-counter-badge">{{
-                      versionCount
-                    }}</gl-badge>
-                  </template>
-                </gl-tab>
-                <gl-tab @click="goTo($options.ROUTE_CANDIDATES)">
-                  <template #title>
-                    {{ s__('MlModelRegistry|Version candidates') }}
-                    <gl-badge class="gl-tab-counter-badge">{{ candidateCount }}</gl-badge>
+                    <gl-badge class="gl-tab-counter-badge">{{ versionCount }}</gl-badge>
                   </template>
                 </gl-tab>
 
@@ -312,10 +294,10 @@ export default {
           <div class="gl-pt-6 md:gl-col-span-1">
             <div>
               <div class="gl-text-lg gl-font-bold">{{ $options.i18n.authorTitle }}</div>
-              <div v-if="showModelAuthor" class="gl-pt-2 gl-text-subtle">
+              <div v-if="showModelAuthor" class="gl-pt-2 gl-text-gray-500">
                 <gl-link
                   data-testid="sidebar-author-link"
-                  class="js-user-link gl-font-bold !gl-text-subtle"
+                  class="js-user-link gl-font-bold !gl-text-gray-500"
                   :href="model.author.webUrl"
                 >
                   <gl-avatar :label="model.author.name" :src="model.author.avatarUrl" :size="24" />
@@ -325,7 +307,7 @@ export default {
             </div>
             <div v-if="showModelLatestVersion" class="gl-mt-5" data-testid="latest-version-label">
               <div class="gl-text-lg gl-font-bold">{{ $options.i18n.latestVersionTitle }}</div>
-              <div class="gl-pt-2 gl-text-subtle">
+              <div class="gl-pt-2 gl-text-gray-500">
                 <gl-link
                   data-testid="sidebar-latest-version-link"
                   :href="model.latestVersion._links.showPath"
@@ -336,7 +318,7 @@ export default {
             </div>
             <div class="gl-mt-5">
               <div class="gl-text-lg gl-font-bold">{{ $options.i18n.versionCountTitle }}</div>
-              <div v-if="showCreatedDetail" class="gl-pt-2 gl-text-subtle">
+              <div v-if="showCreatedDetail" class="gl-pt-2 gl-text-gray-500">
                 <span data-testid="sidebar-version-count">
                   {{ versionCount }}
                 </span>
