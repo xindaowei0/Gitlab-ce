@@ -52,6 +52,83 @@ RSpec.describe TreeHelper do
     end
   end
 
+  describe '#vue_tree_header_app_data' do
+    let(:pipeline) { create(:ci_pipeline, project: project) }
+
+    subject { helper.vue_tree_header_app_data(project, repository, sha, pipeline) }
+
+    before do
+      allow(helper).to receive(:can?).and_return(true)
+      allow(helper).to receive(:can_collaborate_with_project?).and_return(true)
+      allow(helper).to receive(:user_access).and_return(instance_double(Gitlab::UserAccess, can_push_to_branch?: false))
+      allow(helper).to receive(:current_user).and_return(user)
+      allow(helper).to receive(:ssh_enabled?).and_return(true)
+      allow(helper).to receive(:http_enabled?).and_return(true)
+      allow(helper).to receive(:show_xcode_link?).and_return(false)
+    end
+
+    it 'returns a hash with the correct keys' do
+      expect(subject.keys).to include(
+        :project_id, :ref, :ref_type, :breadcrumbs, :project_root_path,
+        :project_path, :compare_path, :web_ide_button_options,
+        :web_ide_button_default_branch, :ssh_url, :http_url, :xcode_url,
+        :download_links, :download_artifacts, :escaped_ref
+      )
+    end
+
+    it 'sets the correct project_id and ref' do
+      expect(subject[:project_id]).to eq(project.id)
+      expect(subject[:ref]).to eq(sha)
+    end
+
+    it 'includes breadcrumb_data_attributes' do
+      expect(subject[:breadcrumbs]).to eq(helper.breadcrumb_data_attributes)
+    end
+
+    it 'includes web_ide_button_data' do
+      web_ide_data = Gitlab::Json.parse(subject[:web_ide_button_options])
+      expect(web_ide_data).to include('project_path', 'ref', 'web_ide_url')
+    end
+
+    context 'when ssh is disabled' do
+      before do
+        allow(helper).to receive(:ssh_enabled?).and_return(false)
+      end
+
+      it 'does not include ssh_url' do
+        expect(subject[:ssh_url]).to be_empty
+      end
+    end
+
+    context 'when http is disabled' do
+      before do
+        allow(helper).to receive(:http_enabled?).and_return(false)
+      end
+
+      it 'does not include http_url' do
+        expect(subject[:http_url]).to be_empty
+      end
+    end
+
+    context 'when project is empty' do
+      before do
+        allow(project).to receive(:empty_repo?).and_return(true)
+      end
+
+      it 'does not include download_links' do
+        expect(subject[:download_links]).to be_empty
+      end
+    end
+
+    context 'when pipeline is not present' do
+      let(:pipeline) { nil }
+
+      it 'does not include download_artifacts' do
+        expect(subject[:download_artifacts]).to be_nil
+      end
+    end
+  end
+
   describe '#vue_file_list_data' do
     it 'returns a list of attributes related to the project' do
       helper.instance_variable_set(:@ref_type, 'heads')
