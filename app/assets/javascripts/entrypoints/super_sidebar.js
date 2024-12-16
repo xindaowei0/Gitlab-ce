@@ -1,5 +1,3 @@
-import '~/webpack';
-import '~/commons';
 import {
   initSuperSidebar,
   initSuperSidebarToggle,
@@ -8,9 +6,14 @@ import {
   initAdvancedSearchModal,
 } from '~/super_sidebar/super_sidebar_bundle';
 
-const superSidebarData = getSuperSidebarData();
+requestIdleCallback(
+  () => {
+    const superSidebarData = getSuperSidebarData();
 
-initSuperSidebar(superSidebarData);
-initSuperSidebarToggle();
-initPageBreadcrumbs();
-initAdvancedSearchModal(superSidebarData);
+    initSuperSidebar(superSidebarData);
+    initSuperSidebarToggle();
+    initPageBreadcrumbs();
+    initAdvancedSearchModal(superSidebarData);
+  },
+  { timeout: 500 },
+);
