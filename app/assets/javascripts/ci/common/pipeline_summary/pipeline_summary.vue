@@ -10,13 +10,13 @@ import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 import { getQueryHeaders } from '~/ci/pipeline_details/graph/utils';
 import PipelineMiniGraph from '~/ci/pipeline_mini_graph/pipeline_mini_graph.vue';
-import getPipelineMetadataQuery from './graphql/queries/get_pipeline_metadata.query.graphql';
+import getPipelineSummaryQuery from './graphql/queries/get_pipeline_summary.query.graphql';
 
 export default {
   name: 'PipelineSummary',
   i18n: {
     loadingText: s__('Pipeline|Checking pipeline status'),
-    pipelineMetadataFetchError: __('There was a problem fetching the pipeline metadata.'),
+    pipelineSummaryFetchError: __('There was a problem fetching the pipeline summary.'),
     pipelineStatusText: s__('Pipelines|Pipeline %{linkStart}#%{pipelineId}%{linkEnd} %{status}'),
   },
   components: {
@@ -43,25 +43,22 @@ export default {
   },
   data() {
     return {
-      pipelineInfo: {},
+      pipeline: {},
       pollInterval: PIPELINE_POLL_INTERVAL_DEFAULT,
     };
   },
   apollo: {
-    pipelineInfo: {
+    pipeline: {
       context() {
         return getQueryHeaders(this.pipelineEtag);
       },
-      query: getPipelineMetadataQuery,
+      query: getPipelineSummaryQuery,
       notifyOnNetworkStatusChange: true,
       pollInterval() {
         return this.pollInterval;
       },
       variables() {
-        return {
-          fullPath: this.fullPath,
-          iid: this.iid,
-        };
+        return this.queryVariables;
       },
       result({ networkStatus }) {
         // We need this for handling the reactive poll interval while also using frontend cache
@@ -73,28 +70,46 @@ export default {
         return project?.pipeline || {};
       },
       error() {
-        createAlert({ message: this.$options.i18n.pipelineMetadataFetchError });
+        createAlert({ message: this.$options.i18n.pipelineSummaryFetchError });
       },
     },
   },
   computed: {
+    downstreamPipelines() {
+      return this.pipeline?.downstream?.nodes || [];
+    },
     finishedAt() {
-      return this.pipelineInfo?.finishedAt;
+      return this.pipeline?.finishedAt;
+    },
+    hasPipeline() {
+      return Boolean(this.pipeline?.id);
     },
     isLoading() {
-      return this.$apollo.queries.pipelineInfo.loading;
+      return this.$apollo.queries.pipeline.loading || !this.hasPipeline;
     },
     pipelineId() {
-      return getIdFromGraphQLId(this.pipelineInfo?.id);
+      return getIdFromGraphQLId(this.pipeline?.id);
     },
     pipelinePath() {
       return this.status?.detailsPath || '';
     },
+    pipelineStages() {
+      return this.pipeline?.stages?.nodes || [];
+    },
+    queryVariables() {
+      return {
+        fullPath: this.fullPath,
+        iid: this.iid,
+      };
+    },
     status() {
-      return this.pipelineInfo?.detailedStatus || null;
+      return this.pipeline?.detailedStatus || null;
     },
     statusLabel() {
       return this.status?.label || '';
+    },
+    upstreamPipeline() {
+      return this.pipeline?.upstream || {};
     },
   },
   mounted() {
@@ -141,7 +156,7 @@ export default {
             <gl-sprintf :message="$options.i18n.pipelineStatusText">
               <template #status>{{ statusLabel }}</template>
               <template #link="{ content }">
-                <gl-link :href="pipelinePath">
+                <gl-link data-testid="pipeline-path" :href="pipelinePath">
                   <gl-sprintf :message="content">
                     <template #pipelineId>{{ pipelineId }}</template>
                   </gl-sprintf>
@@ -149,18 +164,16 @@ export default {
               </template>
             </gl-sprintf>
           </span>
-          <time-ago-tooltip
-            v-if="finishedAt"
-            class="gl-line-height-0 gl-flex gl-text-sm gl-text-subtle"
-            :time="finishedAt"
-            tooltip-placement="bottom"
-          />
+          <span class="align-items-center gl-flex gl-text-sm gl-text-subtle">
+            <time-ago-tooltip v-if="finishedAt" :time="finishedAt" tooltip-placement="bottom" />
+          </span>
         </div>
         <pipeline-mini-graph
           data-testid="pipeline-summary-pipeline-mini-graph"
-          :full-path="fullPath"
-          :iid="iid"
-          :pipeline-etag="pipelineEtag"
+          :downstream="downstreamPipelines"
+          :pipeline-path="pipelinePath"
+          :stages="pipelineStages"
+          :upstream="upstreamPipeline"
           @jobActionExecuted="onJobActionExecuted"
         />
       </div>

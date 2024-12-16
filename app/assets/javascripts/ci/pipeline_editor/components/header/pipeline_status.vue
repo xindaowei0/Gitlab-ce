@@ -170,7 +170,7 @@ export default {
       </div>
       <div class="gl-flex-wrap-wrap gl-flex">
         <pipeline-mini-graph
-          v-if="isUsingPipelineMiniGraphQueries"
+          v-if="false"
           :full-path="projectFullPath"
           :iid="pipeline.iid"
           :pipeline-etag="pipelineEtag"

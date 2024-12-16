@@ -300,7 +300,7 @@ export default {
               <div class="gl-inline-flex gl-grow gl-items-center gl-justify-between">
                 <div>
                   <pipeline-mini-graph
-                    v-if="isGraphQLPipelineMiniGraph && pipelineMiniGraphVariables.iid"
+                    v-if="false"
                     :iid="pipelineMiniGraphVariables.iid"
                     :full-path="pipelineMiniGraphVariables.fullPath"
                     :is-merge-train="isMergeTrain"
