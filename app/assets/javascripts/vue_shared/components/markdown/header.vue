@@ -19,6 +19,7 @@ import { truncateSha } from '~/lib/utils/text_utility';
 import { s__, __, sprintf } from '~/locale';
 import { CopyAsGFM } from '~/behaviors/markdown/copy_as_gfm';
 import { updateText, repeatCodeBackticks } from '~/lib/utils/text_markdown';
+import { eventBus } from '~/behaviors/preview_markdown';
 import ToolbarButton from './toolbar_button.vue';
 import DrawioToolbarButton from './drawio_toolbar_button.vue';
 import CommentTemplatesModal from './comment_templates_modal.vue';
@@ -167,15 +168,15 @@ export default {
     },
   },
   mounted() {
-    $(document).on('markdown-preview:show.vue', this.showMarkdownPreview);
-    $(document).on('markdown-preview:hide.vue', this.hideMarkdownPreview);
+    eventBus.$on('show', this.showMarkdownPreview);
+    eventBus.$on('hide', this.hideMarkdownPreview);
     $(document).on('markdown-editor:find-and-replace:show', this.showFindAndReplaceBar);
 
     this.updateSuggestPopoverVisibility();
   },
   beforeDestroy() {
-    $(document).off('markdown-preview:show.vue', this.showMarkdownPreview);
-    $(document).off('markdown-preview:hide.vue', this.hideMarkdownPreview);
+    eventBus.$off('show', this.showMarkdownPreview);
+    eventBus.$off('hide', this.hideMarkdownPreview);
     $(document).off('markdown-editor:find-and-replace:show', this.showFindAndReplaceBar);
   },
   methods: {

@@ -17,7 +17,6 @@ import {
   TOGGLE_PERFORMANCE_BAR,
   HIDE_APPEARING_CONTENT,
   TOGGLE_CANARY,
-  TOGGLE_MARKDOWN_PREVIEW,
   FIND_AND_REPLACE,
   GO_TO_YOUR_TODO_LIST,
   GO_TO_ACTIVITY_FEED,
@@ -106,13 +105,7 @@ export default class Shortcuts {
       [GO_TO_YOUR_GROUPS, () => findAndFollowLink('.dashboard-shortcuts-groups')],
       [GO_TO_MILESTONE_LIST, () => findAndFollowLink('.dashboard-shortcuts-milestones')],
       [GO_TO_YOUR_SNIPPETS, () => findAndFollowLink('.dashboard-shortcuts-snippets')],
-
-      [TOGGLE_MARKDOWN_PREVIEW, Shortcuts.toggleMarkdownPreview],
     ]);
-
-    addStopCallback((e, element, combo) =>
-      keysFor(TOGGLE_MARKDOWN_PREVIEW).includes(combo) ? false : undefined,
-    );
 
     if (gon?.features?.findAndReplace) {
       this.add(FIND_AND_REPLACE, Shortcuts.toggleFindAndReplaceBar);
@@ -258,10 +251,6 @@ export default class Shortcuts {
     const currentValue = parseBoolean(getCookie(canaryCookieName));
     setCookie(canaryCookieName, (!currentValue).toString(), { expires: 365, path: '/' });
     refreshCurrentPage();
-  }
-
-  static toggleMarkdownPreview(e) {
-    $(document).triggerHandler('markdown-preview:toggle', [e]);
   }
 
   static toggleFindAndReplaceBar(e) {

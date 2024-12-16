@@ -1,5 +1,7 @@
 - referenced_users = local_assigns.fetch(:referenced_users, nil)
 - supports_quick_actions = local_assigns.fetch(:supports_quick_actions, false)
+- content_for :page_specific_javascripts do
+  = webpack_bundle_tag 'preview_markdown'
 
 - if @merge_request&.discussion_locked?
   .issuable-note-warning
