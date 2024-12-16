@@ -64,6 +64,7 @@
 
   details {
     @apply gl-mb-5;
+    color: $blue-700;
 
     > *:not(summary) {
       @apply gl-ml-5;
