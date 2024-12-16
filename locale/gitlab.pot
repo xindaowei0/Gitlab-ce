@@ -22362,12 +22362,6 @@ msgstr ""
 msgid "Error updating %{issuableType}"
 msgstr ""
 
-msgid "Error updating status for all to-do items."
-msgstr ""
-
-msgid "Error updating status of to-do item."
-msgstr ""
-
 msgid "Error updating the snippet"
 msgstr ""
 
@@ -22770,9 +22764,6 @@ msgid "Everyone can access the wiki."
 msgstr ""
 
 msgid "Everyone can contribute"
-msgstr ""
-
-msgid "Everything on your to-do list is marked as done."
 msgstr ""
 
 msgid "Everything you need to create a GitLab Pages site using Bridgetown"
@@ -39158,7 +39149,10 @@ msgstr ""
 msgid "PIPL|Important Change to Your GitLab.com Account"
 msgstr ""
 
-msgid "PIPL|Please be advised that GitLab can no longer service GitLab.com accounts for individuals and organizations located in Mainland China, Macao, and Hong Kong. Our system indicates that you are visiting GitLab from one of these locations. We advise you to sign up with JiHu %{jihu_link}. JiHu is an independent company with a localized GitLab offering that has an exclusive right to provide GitLab to individuals and organizations located in this region. You must complete the transition by %{deadline}, after which GitLab will delete your account from our systems. If you believe you are receiving this notification in error, please log in to GitLab.com from a supported service location. For further information or support, please feel free to contact saasmigration@gitlab.cn."
+msgid "PIPL|Please be advised that GitLab can no longer service GitLab.com accounts for individuals and organizations located in Mainland China, Macao, and Hong Kong. Our system indicates that you are visiting GitLab from one of these locations. We advise you to sign up with JiHu %{jihu_link}. JiHu is an independent company with a localized GitLab offering that has an exclusive right to provide GitLab to individuals and organizations located in this region. You must complete the transition by %{deadline}, after which GitLab will delete your account from our systems. If you believe you are receiving this notification in error, please log in to GitLab.com from a supported service location. For further information or support, please feel free to contact ${email}."
+msgstr ""
+
+msgid "PIPL|Please be advised that GitLab can no longer service GitLab.com accounts for individuals and organizations located in Mainland China, Macao, and Hong Kong. Our system indicates that you are visiting GitLab from one of these locations. We advise you to transition your GitLab.com account from GitLab to %{jihu_link}. JiHu is an independent company with a localized GitLab offering that has exclusive rights to provide GitLab to individuals and organizations located in this region. You have %{deadline} days to complete the transition, after which GitLab will delete your account from our systems. If you believe you are receiving this notification in error, please log in to GitLab.com from a supported service location. For further information or support, please feel free to contact %{email}."
 msgstr ""
 
 msgid "PQL|An error occurred while sending hand raise lead."
@@ -45609,9 +45603,6 @@ msgstr ""
 msgid "Raw blob requests"
 msgstr ""
 
-msgid "Re-add this to-do item"
-msgstr ""
-
 msgid "Re-authentication period expired or never requested. Please try again"
 msgstr ""
 
@@ -49291,9 +49282,6 @@ msgstr ""
 msgid "Search assignees"
 msgstr ""
 
-msgid "Search authors"
-msgstr ""
-
 msgid "Search branch"
 msgstr ""
 
@@ -49379,9 +49367,6 @@ msgid "Search page"
 msgstr ""
 
 msgid "Search project"
-msgstr ""
-
-msgid "Search projects"
 msgstr ""
 
 msgid "Search protected branches"
@@ -56925,9 +56910,6 @@ msgstr ""
 msgid "This epic cannot be added. One or more epics would exceed the maximum depth (%{max_depth}) from its most distant ancestor."
 msgstr ""
 
-msgid "This epic cannot be added. You don't have access to perform this action."
-msgstr ""
-
 msgid "This epic does not exist or you don't have sufficient permission."
 msgstr ""
 
@@ -57873,9 +57855,6 @@ msgstr ""
 msgid "To %{link_to_help} of your domain, add the above key to a TXT record within your DNS configuration within seven days."
 msgstr ""
 
-msgid "To Do"
-msgstr ""
-
 msgid "To GitLab"
 msgstr ""
 
@@ -58091,9 +58070,6 @@ msgstr ""
 msgid "To-Do List"
 msgstr ""
 
-msgid "To-do item successfully marked as done."
-msgstr ""
-
 msgid "Today"
 msgstr ""
 
@@ -58148,9 +58124,6 @@ msgstr ""
 msgid "Todos|Directly addressed"
 msgstr ""
 
-msgid "Todos|Do you want to remove the filters?"
-msgstr ""
-
 msgid "Todos|Done"
 msgstr ""
 
@@ -58167,15 +58140,6 @@ msgid "Todos|Epic"
 msgstr ""
 
 msgid "Todos|Failed adding todo. Try again later."
-msgstr ""
-
-msgid "Todos|Filter by author"
-msgstr ""
-
-msgid "Todos|Filter by group"
-msgstr ""
-
-msgid "Todos|Filter by project"
 msgstr ""
 
 msgid "Todos|Filter to-do items"
@@ -58246,12 +58210,6 @@ msgstr ""
 msgid "Todos|Not sure where to go next? Take a look at your %{assignedIssuesLinkStart}assigned issues%{assignedIssuesLinkEnd} or %{mergeRequestLinkStart}merge requests%{mergeRequestLinkEnd}."
 msgstr ""
 
-msgid "Todos|Not sure where to go next? Take a look at your %{strongStart}%{assignedIssuesLinkStart}assigned issues%{assignedIssuesLinkEnd}%{strongEnd} or %{strongStart}%{mergeRequestLinkStart}merge requests%{mergeRequestLinkEnd}%{mergeRequestLinkEnd}%{strongEnd}."
-msgstr ""
-
-msgid "Todos|Nothing is on your to-do list. Nice work!"
-msgstr ""
-
 msgid "Todos|Nothing left to do. High five!"
 msgstr ""
 
@@ -58317,9 +58275,6 @@ msgstr ""
 msgid "Todos|Undo"
 msgstr ""
 
-msgid "Todos|Undo mark all as done"
-msgstr ""
-
 msgid "Todos|Unmergeable"
 msgstr ""
 
@@ -58336,9 +58291,6 @@ msgid "Todos|Work item"
 msgstr ""
 
 msgid "Todos|You"
-msgstr ""
-
-msgid "Todos|You're all done!"
 msgstr ""
 
 msgid "Todos|Your SSH key has expired"
@@ -60857,7 +60809,7 @@ msgstr ""
 msgid "UserMapping|User ID"
 msgstr ""
 
-msgid "UserMapping|You can assign only active users with regular or auditor access. To assign users with administrator access, ask your GitLab administrator to enable the \"Allow contribution mapping to admins\" setting."
+msgid "UserMapping|You can assign only active users with regular or auditor access. To assign users with administrator access, ask your GitLab administrator to enable the \"Allow contribution mapping to administrators\" setting."
 msgstr ""
 
 msgid "UserMapping|You can assign users with regular, auditor, or administrator access only."
@@ -62791,7 +62743,7 @@ msgstr ""
 msgid "When enabled, job logs are collected by Datadog and displayed along with pipeline execution traces."
 msgstr ""
 
-msgid "When left blank, default value of {max_personal_access_token_lifetime_in_days} is applied. When set, value must be {max_personal_access_token_lifetime_in_days} or less. When changed, existing access tokens with an expiration date beyond the maximum allowable lifetime are revoked."
+msgid "When left blank, default value of %{max_lifetime_in_days} is applied. When set, value must be %{max_lifetime_in_days} or less. When changed, existing access tokens with an expiration date beyond the maximum allowable lifetime are revoked."
 msgstr ""
 
 msgid "When merge requests and commits in the default branch close, any issues they reference also close."
