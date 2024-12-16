@@ -13,7 +13,7 @@ query getCiCatalogResourceComponents($fullPath: ID!) {
             inputs {
               name
               default
-              description
+              descriptionHtml
               required
               type
             }

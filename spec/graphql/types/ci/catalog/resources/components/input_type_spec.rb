@@ -9,6 +9,7 @@ RSpec.describe Types::Ci::Catalog::Resources::Components::InputType, feature_cat
     expected_fields = %i[
       default
       description
+      descriptionHtml
       name
       regex
       required

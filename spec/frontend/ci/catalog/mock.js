@@ -10,7 +10,7 @@ const componentsDetailsMockData = {
         {
           name: 'version',
           default: '1.0.0',
-          description: 'here is a test description',
+          descriptionHtml: 'here is a test description',
           required: true,
           type: 'STRING',
         },
@@ -25,21 +25,21 @@ const componentsDetailsMockData = {
         {
           name: 'isFun',
           default: 'true',
-          description: 'this is a boolean',
+          descriptionHtml: 'this is a boolean',
           required: true,
           type: 'BOOLEAN',
         },
         {
           name: 'RandomNumber',
           default: '10',
-          description: 'a number',
+          descriptionHtml: 'a number',
           required: false,
           type: 'NUMBER',
         },
         {
           name: 'RandomNumber',
           default: '10',
-          description: 'another number',
+          descriptionHtml: 'another number',
           required: false,
           type: 'NUMBER',
         },
@@ -54,7 +54,7 @@ const componentsDetailsMockData = {
         {
           name: 'version',
           default: '1.0.0',
-          description: 'a version',
+          descriptionHtml: 'a version',
           required: true,
           type: 'STRING',
         },
