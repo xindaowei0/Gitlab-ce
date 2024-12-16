@@ -57054,6 +57054,9 @@ msgstr ""
 msgid "This is the only time the secret is accessible. Copy the secret and store it securely."
 msgstr ""
 
+msgid "This is the text content for the drawer. It provides more information about the GitLab provided devfile option."
+msgstr ""
+
 msgid "This is you."
 msgstr ""
 
@@ -63901,6 +63904,9 @@ msgstr ""
 msgid "Workspaces"
 msgstr ""
 
+msgid "Workspaces| will be used."
+msgstr ""
+
 msgid "Workspaces|%{workspaceName} has been terminated."
 msgstr ""
 
@@ -63955,6 +63961,9 @@ msgstr ""
 msgid "Workspaces|Could not retrieve cluster agents for this project"
 msgstr ""
 
+msgid "Workspaces|Could not retrieve devfiles for this project and its ref"
+msgstr ""
+
 msgid "Workspaces|Create a new workspace"
 msgstr ""
 
@@ -63965,6 +63974,9 @@ msgid "Workspaces|Created"
 msgstr ""
 
 msgid "Workspaces|Creating"
+msgstr ""
+
+msgid "Workspaces|Devfile"
 msgstr ""
 
 msgid "Workspaces|Devfile location"
@@ -63986,6 +63998,12 @@ msgid "Workspaces|Failed to update workspace"
 msgstr ""
 
 msgid "Workspaces|Git reference"
+msgstr ""
+
+msgid "Workspaces|GitLab devfile.yaml"
+msgstr ""
+
+msgid "Workspaces|Gitlab devfile"
 msgstr ""
 
 msgid "Workspaces|Group agents"
@@ -64013,6 +64031,9 @@ msgid "Workspaces|No active workspaces"
 msgstr ""
 
 msgid "Workspaces|No agents available to create workspaces. Please consult %{linkStart}Workspaces documentation%{linkEnd} for troubleshooting."
+msgstr ""
+
+msgid "Workspaces|No devfile detected. "
 msgstr ""
 
 msgid "Workspaces|No terminated workspaces"
@@ -64058,6 +64079,9 @@ msgid "Workspaces|Terminated"
 msgstr ""
 
 msgid "Workspaces|Terminating"
+msgstr ""
+
+msgid "Workspaces|The GitLab devfile"
 msgstr ""
 
 msgid "Workspaces|The branch, tag, or commit hash GitLab uses to create your workspace."
