@@ -80,7 +80,7 @@ export default {
     :css-classes="['gl-max-w-sm']"
   >
     <template #title>
-      <span class="gl-text-sm gl-text-subtle">{{ title }}</span>
+      <span class="gl-text-sm gl-text-secondary">{{ title }}</span>
     </template>
     <gl-loading-icon v-if="loading" size="sm" />
 
@@ -98,7 +98,7 @@ export default {
           />
           <gl-link
             :href="workItem.webUrl"
-            class="gl-link gl-hyphens-auto gl-break-words gl-text-base gl-font-semibold gl-text-default hover:gl-text-default"
+            class="gl-link gl-hyphens-auto gl-break-words gl-text-base gl-font-semibold gl-text-default hover:gl-text-gray-900"
             @click.exact="$emit('click', $event)"
             @mouseover="$emit('mouseover')"
             @mouseout="$emit('mouseout')"

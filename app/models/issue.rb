@@ -245,14 +245,7 @@ class Issue < ApplicationRecord
 
   scope :counts_by_state, -> { reorder(nil).group(:state_id).count }
 
-  scope :service_desk, -> {
-    where(
-      "(author_id = ? AND work_item_type_id = ?) OR work_item_type_id = ?",
-      Users::Internal.support_bot.id,
-      WorkItems::Type.default_issue_type.id,
-      WorkItems::Type.default_by_type(:ticket).id
-    )
-  }
+  scope :service_desk, -> { where(author: ::Users::Internal.support_bot) }
   scope :inc_relations_for_view, -> do
     includes(author: :status, assignees: :status)
     .allow_cross_joins_across_databases(url: 'https://gitlab.com/gitlab-org/gitlab/-/issues/422155')
@@ -371,12 +364,10 @@ class Issue < ApplicationRecord
     super
   end
 
-  def work_item_type_id=(input_work_item_type_id)
-    work_item_type = WorkItems::Type.find_by_correct_id_with_fallback(input_work_item_type_id)
+  def work_item_type_id=(work_item_type_id)
+    self.correct_work_item_type_id = WorkItems::Type.find_by(id: work_item_type_id)&.correct_id
 
-    self.correct_work_item_type_id = work_item_type&.correct_id
-
-    super(work_item_type&.id)
+    super
   end
 
   def work_item_type=(work_item_type)
@@ -930,7 +921,7 @@ class Issue < ApplicationRecord
   end
 
   def ensure_work_item_type
-    return if work_item_type.present? || work_item_type_id.present? || work_item_type_id_change&.last.present?
+    return if work_item_type_id.present? || work_item_type_id_change&.last.present?
 
     self.work_item_type = WorkItems::Type.default_by_type(DEFAULT_ISSUE_TYPE)
   end

@@ -73,7 +73,6 @@ functionality is extended with additional features, without affecting the standa
 The following features are not found in standard Markdown:
 
 - [Color chips written in `HEX`, `RGB` or `HSL`](#colors)
-- [Description lists](#description-lists)
 - [Diagrams and flowcharts](#diagrams-and-flowcharts)
 - [Emoji](#emoji)
 - [Footnotes](#footnotes)
@@ -701,37 +700,6 @@ For example:
 
 CommonMark ignores the blank line and renders this as one list with paragraph spacing.
 
-### Description lists
-
-> - Description lists [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/26314) in GitLab 17.7.
-
-A description list is a list of terms with corresponding descriptions.
-Each term can have multiple descriptions.
-In HTML this is represented with `<dl>`, `<dt>`, and `<dd>` tags.
-
-To create a description list, place the term on one line, with the description on the next line beginning with a colon.
-
-```markdown
-Fruits
-: apple
-: orange
-
-Vegetables
-: broccoli
-: kale
-: spinach
-```
-
-You can also have a blank line between the term and description.
-
-```markdown
-Fruits
-
-: apple
-
-: orange
-```
-
 ### Task lists
 
 > - Inapplicable checkboxes [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/85982) in GitLab 15.3.
@@ -828,8 +796,8 @@ To achieve a similar effect for a larger code example, you can:
 
 - Fence an entire block of code with triple backticks (```` ``` ````).
   - You can use more than three backticks, as long as both the opening and closing set have the same number.
-    When you create a [multi-line suggestion](project/merge_requests/reviews/suggestions.md)
-    containing a code block, the number of backticks automatically increases.
+    Use multiple backticks for example when you want to include [suggestions](project/merge_requests/reviews/suggestions.md#nest-code-blocks-in-suggestions)
+    in your code blocks, or the other way around.
 - Fence an entire block of code with triple tildes (`~~~`).
 - Indent it four or more spaces.
 
@@ -1037,9 +1005,6 @@ This syntax also works in AsciiDoc wikis and files using `:stem: latexmath`. For
 the [Asciidoctor user manual](https://asciidoctor.org/docs/user-manual/#activating-stem-support).
 
 To prevent malicious activity, GitLab renders only the first 50 inline math instances.
-You can disable this limit [for a group](../api/graphql/reference/index.md#mutationgroupupdate)
-or for the entire [self-managed instance](../administration/instance_limits.md#math-rendering-limits).
-
 The number of math blocks is also limited based on render time. If the limit is exceeded,
 GitLab renders the excess math instances as text. Wiki and repository files do not have
 these limits.
@@ -1571,7 +1536,10 @@ $example = array(
 
 ## Includes
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/195798) in GitLab 17.7.
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/195798) in GitLab 17.7 [with a flag](../administration/feature_flags.md) named `markdown_include_directive`. Disabled by default.
+
+FLAG:
+The availability of this feature is controlled by a feature flag. For more information, see the history.
 
 Use includes, or include directives, to add the content of a document inside another document.
 

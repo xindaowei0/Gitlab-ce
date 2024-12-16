@@ -42,7 +42,7 @@
 }
 
 .gfm-form .note-textarea, .md .ProseMirror {
-  overflow-y: auto !important;
+  resize: vertical !important;
 }
 
 .note-image-attach {

@@ -12,26 +12,22 @@ for Visual Studio Code integrates GitLab Duo and other GitLab features directly 
 GitLab Workflow panel to the VS Code sidebar. You can view your issues, merge requests, and pipelines,
 and extend your view with [custom queries](custom_queries.md).
 
-[Install and configure the extension](setup.md).
-
-## Features
-
 This extension brings the GitLab features you use every day directly into your VS Code environment:
 
-- [View issues and merge requests](#view-issues-and-merge-requests).
-- [Run common commands](settings.md#command-palette-commands) from the Visual Studio Code Command Palette.
+- [View issues](#view-issues-and-merge-requests) and merge requests.
+- Run [common commands](settings.md#command-palette-commands) from the Visual Studio Code Command Palette.
 - Create and [review](#review-a-merge-request) merge requests.
 - [Test your GitLab CI/CD configuration](cicd.md#test-gitlab-cicd-configuration).
-- [View pipeline status](cicd.md) and [job outputs](cicd.md#view-cicd-job-output).
+- View [pipeline status](cicd.md) and [job outputs](cicd.md#view-cicd-job-output).
 - [Create](#create-a-snippet) and manage snippets.
 - [Browse repositories](remote_urls.md#browse-a-repository-in-read-only-mode) without cloning them.
 - [View security findings](#view-security-findings).
 
 The GitLab Workflow extension also streamlines your VS Code workflow with AI-assisted features:
 
-- [GitLab Duo Chat](../../user/gitlab_duo_chat/index.md#use-gitlab-duo-chat-in-vs-code):
+- [**GitLab Duo Chat**](../../user/gitlab_duo_chat/index.md#use-gitlab-duo-chat-in-vs-code):
   Interact with an AI assistant directly in VS Code.
-- [GitLab Duo Code Suggestions](../../user/project/repository/code_suggestions/index.md#use-code-suggestions):
+- [**GitLab Duo Code Suggestions**](../../user/project/repository/code_suggestions/index.md):
   Suggest completions to your current line of code, or write natural-language code comments to get
   more substantive suggestions.
 
@@ -41,6 +37,47 @@ When you view a GitLab project in VS Code, the extension shows you information a
 - A link to the merge request for this branch.
 - If the merge request includes an [issue closing pattern](../../user/project/issues/managing_issues.md#closing-issues-automatically),
   a link to the issue.
+
+## Set up the GitLab Workflow extension
+
+This extension requires you to create a GitLab personal access token, and assign it to the extension:
+
+1. [Install the extension](https://marketplace.visualstudio.com/items?itemName=GitLab.gitlab-workflow)
+   from the Visual Studio Marketplace and enable it. If you use an unofficial version of VS Code, install the
+   extension from the [Open VSX Registry](https://open-vsx.org/extension/GitLab/gitlab-workflow).
+1. To sign in to your GitLab instance, run the command **GitLab: Authenticate** in VS Code.
+   1. Open the Command Palette:
+      - For macOS, press <kbd>Command</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>.
+      - For Windows or Linux, press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>.
+   1. In the Command Palette, search for **GitLab: Authenticate** and press <kbd>Enter</kbd>.
+   1. Select your GitLab instance URL from the offered options, or enter one manually.
+      - When manually adding an instance to **URL to GitLab instance**, paste the full URL to your
+        GitLab instance, including the `http://` or `https://`. Press <kbd>Enter</kbd> to confirm.
+   1. For `GitLab.com`, you can use the OAuth authentication method.
+   1. If you don't use OAuth, use a personal access token to sign in.
+      - If you have an existing personal access token with `api` scope, select **Enter an existing token** to enter it.
+      - If you don't, select **Create a token first**, and the extension opens the token settings page for you.
+        If this method fails, follow the instructions to [create a personal access token](../../user/profile/personal_access_tokens.md#create-a-personal-access-token).
+   1. Copy the token. _For security reasons, this value is never displayed again, so you must copy this value now._
+   1. Paste in your GitLab personal access token and press <kbd>Enter</kbd>. The token is not displayed, nor is it accessible to others.
+
+The extension matches your Git repository remote URL with the GitLab instance URL you specified
+for your token. If you have multiple accounts or projects, you can choose the one you want to use.
+For more details, see [Switch GitLab accounts in VS Code](#switch-gitlab-accounts-in-vs-code).
+
+The extension shows information in the VS Code status bar if both:
+
+- Your project has a pipeline for the last commit.
+- Your current branch is associated with a merge request.
+
+## Configure extension settings
+
+After you install GitLab Workflow, go to **Settings > Extensions > GitLab Workflow** in VS Code to configure its settings:
+
+- [GitLab Duo Chat](../../user/gitlab_duo_chat/index.md#use-gitlab-duo-chat-in-vs-code).
+- [Features to display or hide](settings.md#extension-settings).
+- [Self-signed certificate](troubleshooting.md#configure-self-signed-certificates) information.
+- [Code Suggestions](../../user/project/repository/code_suggestions/index.md).
 
 ### Customize keyboard shortcuts
 
@@ -240,7 +277,7 @@ Prerequisites:
 
 - You're a member of a GitLab project.
 - You've installed the [GitLab Workflow extension](https://marketplace.visualstudio.com/items?itemName=GitLab.gitlab-workflow).
-- You've signed in to your GitLab instance, as described in [Authenticate with GitLab](setup.md#authenticate-with-gitlab).
+- You've signed in to your GitLab instance, as described in [Set up the GitLab Workflow extension](#set-up-the-gitlab-workflow-extension).
 
 To search the titles and description fields in your project:
 

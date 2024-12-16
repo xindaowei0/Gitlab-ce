@@ -211,15 +211,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       end
     end
 
-    describe '.by_blob_path' do
-      let(:path) { 'bar/branch-test.txt' }
-
-      it 'returns MRs that modified blob by provided path' do
-        expect(described_class.by_blob_path(path))
-          .to match_array([merge_request4])
-      end
-    end
-
     describe '.no_review_requested_to' do
       it 'returns MRs that the user has not been requested to review' do
         expect(described_class.no_review_requested_to(user1))
@@ -4913,12 +4904,7 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
     end
 
     context 'when the diff refs are for a comparison between merge request versions' do
-      let(:diff_refs) do
-        ::MergeRequests::MergeRequestDiffComparison
-          .new(merge_request_diff3)
-          .compare_with(merge_request_diff1.head_commit_sha)
-          .diff_refs
-      end
+      let(:diff_refs) { merge_request_diff3.compare_with(merge_request_diff1.head_commit_sha).diff_refs }
 
       it 'returns the diff ID and start sha of the versions to compare' do
         expect(subject.version_params_for(diff_refs)).to eq(diff_id: merge_request_diff3.id, start_sha: merge_request_diff1.head_commit_sha)

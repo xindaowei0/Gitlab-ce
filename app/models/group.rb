@@ -171,8 +171,6 @@ class Group < Namespace
 
   validates :group_feature, presence: true
 
-  validate :top_level_group_name_not_assigned_to_pages_unique_domain, if: :path_changed?
-
   add_authentication_token_field :runners_token,
     encrypted: :required,
     format_with_prefix: :runners_token_prefix,
@@ -409,7 +407,6 @@ class Group < Namespace
       project_creation_allowed_on_levels = [
         ::Gitlab::Access::DEVELOPER_MAINTAINER_PROJECT_ACCESS,
         ::Gitlab::Access::MAINTAINER_PROJECT_ACCESS,
-        ::Gitlab::Access::OWNER_PROJECT_ACCESS,
         nil
       ]
 
@@ -500,12 +497,6 @@ class Group < Namespace
 
   def human_name
     full_name
-  end
-
-  def to_human_reference(from = nil)
-    return unless cross_namespace_reference?(from)
-
-    human_name
   end
 
   def visibility_level_allowed_by_parent?(level = self.visibility_level)
@@ -700,11 +691,6 @@ class Group < Namespace
       self_and_descendants.pluck(:id)
     end
   end
-
-  def self_and_ancestors_asc
-    self_and_ancestors(hierarchy_order: :asc)
-  end
-  strong_memoize_attr :self_and_ancestors_asc
 
   # Only for direct and not requested members with higher access level than MIMIMAL_ACCESS
   # It returns true for non-active users
@@ -1164,15 +1150,6 @@ class Group < Namespace
 
   def runners_token_prefix
     RunnersTokenPrefixable::RUNNERS_TOKEN_PREFIX
-  end
-
-  def top_level_group_name_not_assigned_to_pages_unique_domain
-    return unless parent_id.nil?
-
-    return unless ProjectSetting.unique_domain_exists?(path)
-
-    # We cannot disclose the Pages unique domain, hence returning generic error message
-    errors.add(:path, _('has already been taken'))
   end
 end
 

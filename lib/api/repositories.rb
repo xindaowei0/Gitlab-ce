@@ -96,6 +96,10 @@ module API
             params
           ]
         end
+
+        def rescue_not_found?
+          Feature.disabled?(:handle_structured_gitaly_errors)
+        end
       end
 
       desc 'Get a project repository tree' do
@@ -124,7 +128,7 @@ module API
         end
       end
       get ':id/repository/tree', urgency: :low do
-        tree_finder = ::Repositories::TreeFinder.new(user_project, declared_params(include_missing: false).merge(rescue_not_found: false))
+        tree_finder = ::Repositories::TreeFinder.new(user_project, declared_params(include_missing: false).merge(rescue_not_found: rescue_not_found?))
 
         not_found!("Tree") unless tree_finder.commit_exists?
 
@@ -288,10 +292,6 @@ module API
       end
       route_setting :authentication, job_token_allowed: true
       get ':id/repository/changelog' do
-        check_rate_limit!(:project_repositories_changelog, scope: [current_user, user_project]) do
-          render_api_error!({ error: 'This changelog has been requested too many times. Try again later.' }, 429)
-        end
-
         service = ::Repositories::ChangelogService.new(
           user_project,
           current_user,
@@ -333,10 +333,6 @@ module API
           documentation: { example: 'Initial commit' }
       end
       post ':id/repository/changelog' do
-        check_rate_limit!(:project_repositories_changelog, scope: [current_user, user_project]) do
-          render_api_error!({ error: 'This changelog has been requested too many times. Try again later.' }, 429)
-        end
-
         branch = params[:branch] || user_project.default_branch_or_main
         access = Gitlab::UserAccess.new(current_user, container: user_project)
 

@@ -1,6 +1,6 @@
 export const getQueryResponse = {
   data: {
-    namespace: {
+    project: {
       id: '1',
       __typename: 'Project',
       mergeRequests: {
@@ -22,8 +22,7 @@ export const getQueryResponse = {
             title: 'Merge request title',
             updatedAt: '2021-05-22T04:08:01Z',
             upvotes: 3,
-            resolvedDiscussionsCount: 4,
-            resolvableDiscussionsCount: 4,
+            userDiscussionsCount: 4,
             webUrl: 'project/-/merge_requests/789',
             assignees: {
               nodes: [
@@ -100,7 +99,7 @@ export const getQueryResponse = {
 
 export const getCountsQueryResponse = {
   data: {
-    namespace: {
+    project: {
       id: 1,
       openedMergeRequests: { count: 1 },
       mergedMergeRequests: { count: 1 },

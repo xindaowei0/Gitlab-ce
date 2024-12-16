@@ -1,8 +1,10 @@
+import { GlButton } from '@gitlab/ui';
 import Vue from 'vue';
 // eslint-disable-next-line no-restricted-imports
 import Vuex from 'vuex';
 import { parseBoolean } from '~/lib/utils/common_utils';
 import { joinPaths, visitUrl } from '~/lib/utils/url_utility';
+import { __ } from '~/locale';
 import initWebIdeLink from '~/pages/projects/shared/web_ide_link';
 import PerformancePlugin from '~/performance/vue_performance_plugin';
 import createStore from '~/code_navigation/store';
@@ -205,7 +207,7 @@ export default function setupVueRepositoryList() {
     });
   };
 
-  initHeaderApp({ router });
+  initHeaderApp();
   initCodeDropdown();
   initLastCommitApp();
   initBlobControlsApp();
@@ -223,7 +225,6 @@ export default function setupVueRepositoryList() {
       canCollaborate,
       canEditTree,
       canPushCode,
-      canPushToBranch,
       selectedBranch,
       newBranchPath,
       newTagPath,
@@ -250,7 +251,6 @@ export default function setupVueRepositoryList() {
             currentPath: this.$route.params.path,
             refType: this.$route.query.ref_type,
             canCollaborate: parseBoolean(canCollaborate),
-            canPushToBranch: parseBoolean(canPushToBranch),
             canEditTree: parseBoolean(canEditTree),
             canPushCode: parseBoolean(canPushCode),
             originalBranch: ref,
@@ -265,6 +265,35 @@ export default function setupVueRepositoryList() {
             newDirPath,
           },
         });
+      },
+    });
+  }
+
+  const treeHistoryLinkEl = document.getElementById('js-tree-history-link');
+  if (treeHistoryLinkEl) {
+    const { historyLink } = treeHistoryLinkEl.dataset;
+    // eslint-disable-next-line no-new
+    new Vue({
+      el: treeHistoryLinkEl,
+      router,
+      render(h) {
+        const url = generateHistoryUrl(
+          historyLink,
+          this.$route.params.path,
+          this.$route.meta.refType || this.$route.query.ref_type,
+        );
+        return h(
+          GlButton,
+          {
+            attrs: {
+              href: url.href,
+              // Ideally passing this class to `props` should work
+              // But it doesn't work here. :(
+              class: 'btn btn-default btn-md gl-button',
+            },
+          },
+          [__('History')],
+        );
       },
     });
   }

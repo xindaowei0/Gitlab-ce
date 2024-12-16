@@ -491,11 +491,6 @@ class MergeRequest < ApplicationRecord
     .merge(ResourceStateEvent.merged_with_no_event_source)
   }
 
-  scope :by_blob_path, ->(path) do
-    joins(latest_merge_request_diff: :merge_request_diff_files)
-      .where(merge_request_diff_files: { old_path: path })
-  end
-
   def self.total_time_to_merge
     join_metrics
       .where(
@@ -712,7 +707,7 @@ class MergeRequest < ApplicationRecord
   end
 
   def self.use_locked_set?
-    Feature.enabled?(:unstick_locked_merge_requests_redis)
+    Feature.enabled?(:unstick_locked_merge_requests_redis) # rubocop: disable Gitlab/FeatureFlagWithoutActor -- no actor needed
   end
 
   def committers(with_merge_commits: false, lazy: false, include_author_when_signed: false)

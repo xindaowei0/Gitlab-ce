@@ -28,10 +28,6 @@ $diff-file-header: 41px;
       cursor: auto;
     }
 
-    &:has(.dropdown-menu.show) {
-      z-index: $zindex-dropdown-menu;
-    }
-
     @media (max-width: map-get($grid-breakpoints, sm)-1) {
       .file-header-content {
         width: 0;
@@ -603,7 +599,6 @@ table.code {
 }
 
 .diff-wrap-lines .line_content {
-  font-size: $code-font-size-fixed;
   white-space: pre-wrap;
 }
 

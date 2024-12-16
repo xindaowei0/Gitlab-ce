@@ -344,28 +344,22 @@ describe('FeatureCard component', () => {
     });
   });
 
-  describe('SAST IaC status and badge', () => {
+  describe('status and badge', () => {
     describe.each`
-      context                            | available | configured | expectedStatus
-      ${'configured SAST IaC feature'}   | ${true}   | ${true}    | ${'Enabled'}
-      ${'unavailable SAST IaC feature'}  | ${false}  | ${false}   | ${'Available with Ultimate'}
-      ${'unconfigured SAST IaC feature'} | ${true}   | ${false}   | ${'Not enabled'}
-    `('given $context', ({ available, configured, expectedStatus }) => {
+      context                            | available | configured
+      ${'configured SAST IaC feature'}   | ${true}   | ${true}
+      ${'unavailable SAST IaC feature'}  | ${false}  | ${false}
+      ${'unconfigured SAST IaC feature'} | ${true}   | ${false}
+    `('given $context', ({ available, configured }) => {
       beforeEach(() => {
         const securityFeature = securityFeatures.find(({ type }) => REPORT_TYPE_SAST_IAC === type);
         feature = { ...securityFeature, available, configured };
         createComponent({ feature });
       });
 
-      it(`shows the status "${expectedStatus}"`, () => {
-        expect(findFeatureStatus().text()).toBe(expectedStatus);
+      it(`should not show a status`, () => {
+        expect(findFeatureStatus().exists()).toBe(false);
       });
-
-      if (configured) {
-        it('shows a success icon', () => {
-          expect(wrapper.findComponent(GlIcon).props('name')).toBe('check-circle-filled');
-        });
-      }
     });
   });
 });

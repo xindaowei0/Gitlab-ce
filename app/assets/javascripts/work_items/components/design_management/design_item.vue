@@ -55,11 +55,6 @@ export default {
       required: false,
       default: null,
     },
-    isDragging: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     return {
@@ -126,11 +121,6 @@ export default {
       this.wasInView = true;
       this.imageLoading = true;
     },
-    onTileClick(event) {
-      if (this.isDragging) {
-        event.preventDefault();
-      }
-    },
   },
   ROUTES,
 };
@@ -147,7 +137,6 @@ export default {
   >
     <div
       class="card-body gl-relative gl-flex gl-items-center gl-justify-center gl-overflow-hidden gl-rounded-t-base gl-p-0"
-      @click="onTileClick"
     >
       <div
         v-if="icon.name"
@@ -171,7 +160,12 @@ export default {
         @appear="onAppear"
       >
         <gl-loading-icon v-if="showLoadingSpinner" size="lg" />
-        <gl-icon v-else-if="showImageErrorIcon" name="media-broken" :size="32" variant="subtle" />
+        <gl-icon
+          v-else-if="showImageErrorIcon"
+          name="media-broken"
+          class="text-secondary"
+          :size="32"
+        />
         <img
           v-show="showImage"
           :src="imageLink"

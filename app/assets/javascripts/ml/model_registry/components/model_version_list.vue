@@ -92,7 +92,7 @@ export default {
     },
     {
       orderBy: LIST_KEY_CREATED_AT,
-      label: s__('MlExperimentTracking|Created'),
+      label: s__('MlExperimentTracking|Created at'),
     },
   ],
   emptyState: {

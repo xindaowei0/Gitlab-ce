@@ -188,10 +188,6 @@ export const workItemQueryResponse = {
         webPath: '/root',
         __typename: 'UserCore',
       },
-      project: {
-        id: 'gid://gitlab/Project/7',
-        __typename: 'Project',
-      },
       namespace: {
         __typename: 'Project',
         id: '1',
@@ -308,10 +304,6 @@ export const updateWorkItemMutationResponse = {
         closedAt: null,
         author: {
           ...mockAssignees[0],
-        },
-        project: {
-          id: 'gid://gitlab/Project/7',
-          __typename: 'Project',
         },
         namespace: {
           __typename: 'Project',
@@ -443,10 +435,6 @@ export const convertWorkItemMutationResponse = {
         closedAt: null,
         author: {
           ...mockAssignees[0],
-        },
-        project: {
-          id: 'gid://gitlab/Project/7',
-          __typename: 'Project',
         },
         namespace: {
           __typename: 'Project',
@@ -945,10 +933,6 @@ export const workItemDevelopmentMRNodes = [
       title: 'Karma configuration',
       webUrl: 'http://127.0.0.1:3000/flightjs/Flight/-/merge_requests/13',
       state: 'opened',
-      sourceBranch: '13-branch',
-      reference: '!11',
-      headPipeline: null,
-      milestone: null,
       project: {
         name: 'Flight',
         id: 'gid://gitlab/Project/1',
@@ -984,10 +968,6 @@ export const workItemDevelopmentMRNodes = [
       title: 'got immutability working end to end.  Scope for some cleanup/optimization',
       webUrl: 'http://127.0.0.1:3000/flightjs/Flight/-/merge_requests/15',
       state: 'opened',
-      sourceBranch: '13-branch',
-      reference: '!11',
-      headPipeline: null,
-      milestone: null,
       project: {
         id: 'gid://gitlab/Project/1',
         name: 'Flight',
@@ -1013,10 +993,6 @@ export const workItemDevelopmentMRNodes = [
       title: "Draft: Always call registry's trigger method from withRegistration",
       webUrl: 'http://127.0.0.1:3000/flightjs/Flight/-/merge_requests/14',
       state: 'opened',
-      sourceBranch: '13-branch',
-      reference: '!11',
-      headPipeline: null,
-      milestone: null,
       project: {
         id: 'gid://gitlab/Project/1',
         name: 'Flight',
@@ -1042,10 +1018,6 @@ export const workItemDevelopmentMRNodes = [
       title: 'got immutability working and other changes and end to end',
       webUrl: 'http://127.0.0.1:3000/flightjs/Flight/-/merge_requests/12',
       state: 'closed',
-      sourceBranch: '13-branch',
-      reference: '!11',
-      headPipeline: null,
-      milestone: null,
       project: {
         id: 'gid://gitlab/Project/1',
         name: 'Flight',
@@ -1081,10 +1053,6 @@ export const workItemDevelopmentMRNodes = [
       title: '[UX] Work items: Development widget (MRs, branches, feature flags)',
       webUrl: 'http://127.0.0.1:3000/flightjs/Flight/-/merge_requests/11',
       state: 'opened',
-      sourceBranch: '13-branch',
-      reference: '!11',
-      headPipeline: null,
-      milestone: null,
       project: {
         id: 'gid://gitlab/Project/1',
         name: 'Flight',
@@ -1283,10 +1251,6 @@ export const workItemResponseFactory = ({
       updatedAt,
       closedAt: null,
       author,
-      project: {
-        id: 'gid://gitlab/Project/7',
-        __typename: 'Project',
-      },
       namespace: {
         __typename: 'Project',
         id: '1',
@@ -1651,10 +1615,6 @@ export const createWorkItemMutationResponse = {
         author: {
           ...mockAssignees[0],
         },
-        project: {
-          id: 'gid://gitlab/Project/7',
-          __typename: 'Project',
-        },
         namespace: {
           __typename: 'Project',
           id: '1',
@@ -1853,72 +1813,6 @@ export const workItemObjectiveMetadataWidgets = {
     hasChildren: false,
     rolledUpCountsByType: [],
     __typename: 'WorkItemWidgetHierarchy',
-  },
-};
-
-export const workItemChangeTypeWidgets = {
-  MILESTONE: {
-    type: 'MILESTONE',
-    __typename: 'WorkItemWidgetMilestone',
-    milestone: mockMilestone,
-  },
-  ITERATION: {
-    type: 'ITERATION',
-    iteration: {
-      id: 'gid://gitlab/Iteration/86312',
-      __typename: 'Iteration',
-    },
-    __typename: 'WorkItemWidgetIteration',
-  },
-  DEVELOPMENT: {
-    type: 'DEVELOPMENT',
-    relatedBranches: {
-      nodes: [
-        {
-          id: '1',
-        },
-      ],
-      __typename: 'WorkItemRelatedBranchConnection',
-    },
-  },
-  WEIGHT: {
-    type: 'WEIGHT',
-    weight: 1,
-    __typename: 'WorkItemWidgetWeight',
-  },
-  CRM_CONTACTS: {
-    type: 'CRM_CONTACTS',
-    contacts: {
-      nodes: [
-        {
-          id: 'gid://gitlab/CustomerRelations::Contact/50',
-          __typename: 'CustomerRelationsContact',
-        },
-      ],
-      __typename: 'CustomerRelationsContactConnection',
-    },
-    __typename: 'WorkItemWidgetCrmContacts',
-  },
-  TIME_TRACKING: {
-    type: 'TIME_TRACKING',
-    timeEstimate: 10,
-    timelogs: {
-      nodes: [
-        {
-          __typename: 'WorkItemTimelog',
-          id: 'gid://gitlab/Timelog/2',
-        },
-      ],
-      __typename: 'WorkItemTimelogConnection',
-    },
-    totalTimeSpent: 10800,
-    __typename: 'WorkItemWidgetTimeTracking',
-  },
-  PROGRESS: {
-    type: 'PROGRESS',
-    progress: 33,
-    updatedAt: '2024-12-05T16:24:56Z',
-    __typename: 'WorkItemWidgetProgress',
   },
 };
 
@@ -2930,10 +2824,6 @@ export const changeWorkItemParentMutationResponse = {
         closedAt: null,
         author: {
           ...mockAssignees[0],
-        },
-        project: {
-          id: 'gid://gitlab/Project/7',
-          __typename: 'Project',
         },
         namespace: {
           __typename: 'Project',
@@ -5351,7 +5241,6 @@ export const createWorkItemQueryResponse = {
         webUrl: 'http://127.0.0.1:3000/groups/gitlab-org/-/work_items/new',
         reference: 'gitlab-org#56',
         createNoteEmail: null,
-        project: null,
         namespace: {
           id: 'full-path-epic-id',
           fullPath: 'full-path',

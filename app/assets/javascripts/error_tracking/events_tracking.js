@@ -1,15 +1,13 @@
-import { InternalEvents } from '~/tracking';
+import Tracking from '~/tracking';
 
 const category = 'Error Tracking'; // eslint-disable-line @gitlab/require-i18n-strings
 
 function sendTrackingEvents(action, integrated) {
-  InternalEvents.trackEvent(
-    action,
-    {
+  Tracking.event(category, action, {
+    extra: {
       variant: integrated ? 'integrated' : 'external',
     },
-    category,
-  );
+  });
 }
 
 /**
