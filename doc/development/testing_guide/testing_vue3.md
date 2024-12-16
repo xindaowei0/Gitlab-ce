@@ -248,6 +248,47 @@ export default {
 
 ```
 
+### Testing Vue router
+
+When testing a full non-mocked Vue 3 router there are a few caveats to keep in consideration for compatibility with Vue 2.
+
+#### Window location
+
+Vue 3 router will not detect changes in window location, so setting a current URL with helpers such as `setWindowLocation` will not have an effect.
+
+Instead, set an initial route or navigate to another route manually.
+
+#### Initial route
+
+When setting an initial route for your tests, Vue 3 router will default to a `/` route. If the test does not have a `/` path defined it will error out. In this case, it is important to make sure that the test sets the router with the desired route before the component is created.
+
+```javascript
+router = createRouter();
+
+router.push({ name: 'tab', params: { tabId }})
+await router.isReady?.()
+```
+
+Note that checking that `isReady` exists via `?.` before executing is necessary, since this method does not exist on Vue 2 router.
+
+#### Navigating to another route
+
+To navigate to another route on an already mounted component, it is necessary to `await` the `push` call on the router.
+
+```javascript
+createComponent()
+
+await router.push('/different-route')
+```
+
+When access to the `push` method is not available, for example in cases where we are triggering a `push` _inside the component's code_ through an event, `await waitForPromises` will be sufficient.
+
+```javascript
+navigation.vm.$emit('next', { test })
+// $router.push is triggered in the component
+await waitForPromises()
+```
+
 ## Quarantine list
 
 The `scripts/frontend/quarantined_vue3_specs.txt` file is built up of all the known failing Vue 3 test files.
