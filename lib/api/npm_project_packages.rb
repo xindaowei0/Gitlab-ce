@@ -64,9 +64,8 @@ module API
       get '*package_name/-/*file_name', format: false do
         authorize_read_package!(project)
 
-        package = ::Packages::Npm::Package
-                    .for_projects(project)
-                    .by_name_and_file_name(params[:package_name], params[:file_name])
+        package = project.packages.npm
+          .by_name_and_file_name(params[:package_name], params[:file_name])
 
         not_found!('Package') unless package
 

@@ -3,9 +3,7 @@
 require 'spec_helper'
 
 RSpec.describe Gitlab::LegacyGithubImport::UserFormatter, feature_category: :importers do
-  include Import::GiteaHelper
-
-  let_it_be(:project) { create(:project, :import_user_mapping_enabled, :in_group, import_type: 'gitea') }
+  let_it_be(:project) { create(:project, :import_user_mapping_enabled, import_type: 'gitea') }
 
   let_it_be(:source_user_mapper) do
     Gitlab::Import::SourceUserMapper.new(
@@ -74,7 +72,7 @@ RSpec.describe Gitlab::LegacyGithubImport::UserFormatter, feature_category: :imp
       context 'when user contribution mapping is disabled' do
         before do
           allow(client).to receive(:user).and_return(gitea_user)
-          stub_user_mapping_chain(project, false)
+          allow(project).to receive_message_chain(:import_data, :user_mapping_enabled?).and_return(false)
         end
 
         it 'returns GitLab user id when user confirmed primary email matches Gitea email' do
@@ -120,7 +118,7 @@ RSpec.describe Gitlab::LegacyGithubImport::UserFormatter, feature_category: :imp
       context 'and improved user mapping is disabled' do
         before do
           allow(client).to receive(:user).and_return(ghost_user)
-          stub_user_mapping_chain(project, false)
+          allow(project).to receive_message_chain(:import_data, :user_mapping_enabled?).and_return(false)
         end
 
         it 'returns nil' do
@@ -195,7 +193,7 @@ RSpec.describe Gitlab::LegacyGithubImport::UserFormatter, feature_category: :imp
     context 'when user contribution mapping is disabled' do
       before do
         allow(client).to receive(:user).and_return(gitea_user)
-        stub_user_mapping_chain(project, false)
+        allow(project).to receive_message_chain(:import_data, :user_mapping_enabled?).and_return(false)
       end
 
       it 'returns nil' do

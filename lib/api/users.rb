@@ -335,10 +335,9 @@ module API
           params[:private_profile] = Gitlab::CurrentSettings.user_defaults_to_private_profile
         end
 
-        response = ::Users::AuthorizedCreateService.new(current_user, params).execute
-        user = response.payload[:user]
+        user = ::Users::AuthorizedCreateService.new(current_user, params).execute
 
-        if response.success?
+        if user.persisted?
           present user, with: Entities::UserWithAdmin, current_user: current_user
         else
           conflict!('Email has already been taken') if User

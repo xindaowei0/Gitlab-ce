@@ -14,9 +14,6 @@ fragment WorkItem on WorkItem {
   webUrl
   reference(full: true)
   createNoteEmail
-  project {
-    id
-  }
   namespace {
     id
     fullPath

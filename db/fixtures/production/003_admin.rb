@@ -16,11 +16,9 @@ end
 # Only admins can create other admin users in Users::CreateService so to solve
 # the chicken-and-egg problem, we pass a non-persisted admin user to the service.
 transient_admin = User.new(admin: true)
-response = Users::CreateService.new(transient_admin, user_args.merge!(skip_confirmation: true)).execute
+user = Users::CreateService.new(transient_admin, user_args.merge!(skip_confirmation: true)).execute
 
-if response.success?
-  user = response.payload[:user]
-
+if user.persisted?
   Organizations::Organization.default_organization.add_owner(user)
 
   puts Rainbow("Administrator account created:").green
@@ -40,7 +38,9 @@ if response.success?
 else
   puts Rainbow("Could not create the default administrator account:").red
   puts
-  puts Rainbow("--> #{response.message}").red
+  user.errors.full_messages.map do |message|
+    puts Rainbow("--> #{message}").red
+  end
   puts
 
   exit 1

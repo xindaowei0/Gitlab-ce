@@ -541,11 +541,7 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
     subject { described_class.fields['jobs'] }
 
     it { is_expected.to have_graphql_type(Types::Ci::JobType.connection_type) }
-
-    it do
-      is_expected.to have_graphql_arguments(:statuses, :with_artifacts, :name, :sources,
-        :after, :before, :first, :last)
-    end
+    it { is_expected.to have_graphql_arguments(:statuses, :with_artifacts, :name, :after, :before, :first, :last) }
   end
 
   describe 'ci_template field' do
@@ -1240,26 +1236,6 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
       context 'and all branches are protected with a wildcard rule' do
         before do
           create(:protected_branch, name: '*')
-        end
-
-        it 'returns all the branch names' do
-          expect(protectable_branches).to match_array(branch_names)
-        end
-      end
-
-      context 'without read_code permissions' do
-        before do
-          project.add_guest(current_user)
-        end
-
-        it 'returns an empty array' do
-          expect(protectable_branches).to be_nil
-        end
-      end
-
-      context 'with read_code permissions' do
-        before do
-          project.add_member(current_user, Gitlab::Access::REPORTER)
         end
 
         it 'returns all the branch names' do

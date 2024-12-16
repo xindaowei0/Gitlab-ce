@@ -3,11 +3,9 @@
 require 'spec_helper'
 
 RSpec.describe OauthAccessToken, feature_category: :system_access do
-  let_it_be(:app_one) { create(:oauth_application) }
-  let_it_be(:app_two) { create(:oauth_application) }
-  let_it_be(:app_three) { create(:oauth_application) }
-  let_it_be(:organization) { create(:organization) }
-
+  let(:app_one) { create(:oauth_application) }
+  let(:app_two) { create(:oauth_application) }
+  let(:app_three) { create(:oauth_application) }
   let(:token) { create(:oauth_access_token, application_id: app_one.id) }
 
   describe 'scopes' do
@@ -63,7 +61,7 @@ RSpec.describe OauthAccessToken, feature_category: :system_access do
   describe '#expires_in' do
     context 'when token has expires_in value set' do
       it 'uses the expires_in value' do
-        token = described_class.new(organization: organization, expires_in: 1.minute)
+        token = described_class.new(expires_in: 1.minute)
 
         expect(token).to be_valid
       end
@@ -71,7 +69,7 @@ RSpec.describe OauthAccessToken, feature_category: :system_access do
 
     context 'when token has nil expires_in' do
       it 'uses default value' do
-        token = described_class.new(organization: organization, expires_in: nil)
+        token = described_class.new(expires_in: nil)
 
         expect(token).to be_invalid
       end
@@ -80,23 +78,40 @@ RSpec.describe OauthAccessToken, feature_category: :system_access do
 
   describe '#scope_user' do
     let_it_be(:user) { create(:user) }
+    let_it_be_with_refind(:oauth_access_token) { create(:oauth_access_token) }
+    let(:user_id) { user.id }
+
+    before do
+      allow(oauth_access_token).to receive(:scopes).and_return(scopes)
+    end
 
     context 'when scopes match expected format' do
-      where(:scopes) do
-        [
-          "user:%{user_id}",
-          "other:scope user:%{user_id}",
-          "user:%{user_id} other:scope",
-          "api user:%{user_id} read_api"
-        ]
+      context 'when scopes only include the composite scope' do
+        let(:scopes) { "user:#{user_id}" }
+
+        it 'returns the user' do
+          expect(oauth_access_token.scope_user).to eq user
+        end
       end
 
-      with_them do
-        let(:formatted_scopes) do
-          format(scopes, user_id: user.id)
-        end
+      context 'when scopes include another scope before composite scope' do
+        let(:scopes) { "other:scope user:#{user_id}" }
 
-        let(:oauth_access_token) { create(:oauth_access_token, scopes: formatted_scopes) }
+        it 'returns the user' do
+          expect(oauth_access_token.scope_user).to eq user
+        end
+      end
+
+      context "when scopes include another scope after composite scope" do
+        let(:scopes) { "user:#{user_id} other:scope" }
+
+        it 'returns the user' do
+          expect(oauth_access_token.scope_user).to eq user
+        end
+      end
+
+      context 'when scopes include another scope before and after composite scope' do
+        let(:scopes) { "api user:#{user_id} read_api" }
 
         it 'returns the user' do
           expect(oauth_access_token.scope_user).to eq user
@@ -108,24 +123,12 @@ RSpec.describe OauthAccessToken, feature_category: :system_access do
       where(:scopes) do
         [
           "user:#{non_existing_record_id}",
-          'fuser:%{user_id}',
-          'user:%{user_id}f',
-          'user:%{user_id} user:2',
           'user:not_a_number',
           'some:other:scope',
           nil,
           ""
         ]
       end
-      let(:formatted_scopes) do
-        if scopes.presence
-          format(scopes, user_id: user.id)
-        else
-          scopes
-        end
-      end
-
-      let(:oauth_access_token) { create(:oauth_access_token, scopes: formatted_scopes) }
 
       with_them do
         it 'returns false' do

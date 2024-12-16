@@ -70,7 +70,22 @@ export default {
   },
   data() {
     return {
-      project: {},
+      project: {
+        repository: {
+          blobs: {
+            nodes: [
+              {
+                findFilePath: null,
+                blamePath: null,
+                historyPath: null,
+                permalinkPath: null,
+                storedExternally: null,
+                externalStorage: null,
+              },
+            ],
+          },
+        },
+      },
     };
   },
   computed: {
@@ -139,6 +154,7 @@ export default {
   },
 };
 </script>
+
 <template>
   <div v-if="showBlobControls" class="gl-flex gl-flex-wrap gl-items-baseline gl-gap-3">
     <gl-button

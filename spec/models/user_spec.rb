@@ -695,18 +695,6 @@ RSpec.describe User, feature_category: :user_profile do
         end
       end
 
-      context 'when the username is assigned to another project pages unique domain' do
-        let(:username) { 'existing-domain' }
-
-        it 'is invalid' do
-          # Simulate the existing domain being in use
-          create(:project_setting, pages_unique_domain: 'existing-domain')
-
-          expect(user).not_to be_valid
-          expect(user.errors.full_messages).to eq(['Username has already been taken'])
-        end
-      end
-
       Mime::EXTENSION_LOOKUP.keys.each do |type|
         context 'with extension format' do
           let(:username) { "test.#{type}" }
@@ -1190,23 +1178,6 @@ RSpec.describe User, feature_category: :user_profile do
 
           expect(user).to be_valid
         end
-      end
-    end
-
-    describe 'composite_identity_enforced' do
-      let(:user) { build(:user) }
-
-      it 'is valid when composite_identity_enforced is false' do
-        user.composite_identity_enforced = false
-
-        expect(user).to be_valid
-      end
-
-      it 'is invalid when composite_identity_enforced is true' do
-        user.composite_identity_enforced = true
-
-        expect(user).to be_invalid
-        expect(user.errors[:composite_identity_enforced]).to include('is not included in the list')
       end
     end
   end
@@ -2078,33 +2049,6 @@ RSpec.describe User, feature_category: :user_profile do
       it 'returns stored deploy key, but not normal key' do
         expect(user.deploy_keys).to include deploy_key
         expect(user.deploy_keys).not_to include key
-      end
-    end
-  end
-
-  describe '#add_admin_note' do
-    let_it_be(:user) { create(:user) }
-    let(:note) { "Some note" }
-
-    subject(:add_admin_note) { user.add_admin_note(note) }
-
-    it 'adds the new note' do
-      add_admin_note
-
-      expect(user.note).to eq("#{note}\n")
-    end
-
-    context "when notes already exist" do
-      let(:existing_note) { "Existing note" }
-
-      before do
-        user.update!(note: existing_note)
-      end
-
-      it 'adds the new note' do
-        add_admin_note
-
-        expect(user.note).to eq("#{note}\n#{existing_note}")
       end
     end
   end
@@ -6506,14 +6450,6 @@ RSpec.describe User, feature_category: :user_profile do
               expect(user.errors[:base]).to include('A user, alias, or group already exists with that username.')
             end
           end
-
-          it 'when the username is assigned to another project pages unique domain' do
-            # Simulate the existing domain being in use
-            create(:project_setting, pages_unique_domain: 'existing-domain')
-
-            expect(user.update(username: 'existing-domain')).to be_falsey
-            expect(user.errors.full_messages).to eq(['Username has already been taken'])
-          end
         end
 
         context 'when the username is not changed' do
@@ -8924,6 +8860,18 @@ RSpec.describe User, feature_category: :user_profile do
   describe '#has_composite_identity?' do
     it 'is false' do
       expect(build(:user).has_composite_identity?).to be false
+    end
+  end
+
+  describe '#composite_identity_enforced' do
+    it 'is false' do
+      expect(build(:user).composite_identity_enforced).to be false
+    end
+  end
+
+  describe '#composite_identity_enforced=' do
+    it 'is no-op' do
+      expect(build(:user).composite_identity_enforced).to be false
     end
   end
 

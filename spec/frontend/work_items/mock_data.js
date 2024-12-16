@@ -188,10 +188,6 @@ export const workItemQueryResponse = {
         webPath: '/root',
         __typename: 'UserCore',
       },
-      project: {
-        id: 'gid://gitlab/Project/7',
-        __typename: 'Project',
-      },
       namespace: {
         __typename: 'Project',
         id: '1',
@@ -308,10 +304,6 @@ export const updateWorkItemMutationResponse = {
         closedAt: null,
         author: {
           ...mockAssignees[0],
-        },
-        project: {
-          id: 'gid://gitlab/Project/7',
-          __typename: 'Project',
         },
         namespace: {
           __typename: 'Project',
@@ -443,10 +435,6 @@ export const convertWorkItemMutationResponse = {
         closedAt: null,
         author: {
           ...mockAssignees[0],
-        },
-        project: {
-          id: 'gid://gitlab/Project/7',
-          __typename: 'Project',
         },
         namespace: {
           __typename: 'Project',
@@ -1283,10 +1271,6 @@ export const workItemResponseFactory = ({
       updatedAt,
       closedAt: null,
       author,
-      project: {
-        id: 'gid://gitlab/Project/7',
-        __typename: 'Project',
-      },
       namespace: {
         __typename: 'Project',
         id: '1',
@@ -1651,10 +1635,6 @@ export const createWorkItemMutationResponse = {
         author: {
           ...mockAssignees[0],
         },
-        project: {
-          id: 'gid://gitlab/Project/7',
-          __typename: 'Project',
-        },
         namespace: {
           __typename: 'Project',
           id: '1',
@@ -1853,72 +1833,6 @@ export const workItemObjectiveMetadataWidgets = {
     hasChildren: false,
     rolledUpCountsByType: [],
     __typename: 'WorkItemWidgetHierarchy',
-  },
-};
-
-export const workItemChangeTypeWidgets = {
-  MILESTONE: {
-    type: 'MILESTONE',
-    __typename: 'WorkItemWidgetMilestone',
-    milestone: mockMilestone,
-  },
-  ITERATION: {
-    type: 'ITERATION',
-    iteration: {
-      id: 'gid://gitlab/Iteration/86312',
-      __typename: 'Iteration',
-    },
-    __typename: 'WorkItemWidgetIteration',
-  },
-  DEVELOPMENT: {
-    type: 'DEVELOPMENT',
-    relatedBranches: {
-      nodes: [
-        {
-          id: '1',
-        },
-      ],
-      __typename: 'WorkItemRelatedBranchConnection',
-    },
-  },
-  WEIGHT: {
-    type: 'WEIGHT',
-    weight: 1,
-    __typename: 'WorkItemWidgetWeight',
-  },
-  CRM_CONTACTS: {
-    type: 'CRM_CONTACTS',
-    contacts: {
-      nodes: [
-        {
-          id: 'gid://gitlab/CustomerRelations::Contact/50',
-          __typename: 'CustomerRelationsContact',
-        },
-      ],
-      __typename: 'CustomerRelationsContactConnection',
-    },
-    __typename: 'WorkItemWidgetCrmContacts',
-  },
-  TIME_TRACKING: {
-    type: 'TIME_TRACKING',
-    timeEstimate: 10,
-    timelogs: {
-      nodes: [
-        {
-          __typename: 'WorkItemTimelog',
-          id: 'gid://gitlab/Timelog/2',
-        },
-      ],
-      __typename: 'WorkItemTimelogConnection',
-    },
-    totalTimeSpent: 10800,
-    __typename: 'WorkItemWidgetTimeTracking',
-  },
-  PROGRESS: {
-    type: 'PROGRESS',
-    progress: 33,
-    updatedAt: '2024-12-05T16:24:56Z',
-    __typename: 'WorkItemWidgetProgress',
   },
 };
 
@@ -2930,10 +2844,6 @@ export const changeWorkItemParentMutationResponse = {
         closedAt: null,
         author: {
           ...mockAssignees[0],
-        },
-        project: {
-          id: 'gid://gitlab/Project/7',
-          __typename: 'Project',
         },
         namespace: {
           __typename: 'Project',
@@ -5351,7 +5261,6 @@ export const createWorkItemQueryResponse = {
         webUrl: 'http://127.0.0.1:3000/groups/gitlab-org/-/work_items/new',
         reference: 'gitlab-org#56',
         createNoteEmail: null,
-        project: null,
         namespace: {
           id: 'full-path-epic-id',
           fullPath: 'full-path',
