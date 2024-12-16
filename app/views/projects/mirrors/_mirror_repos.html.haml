@@ -11,6 +11,11 @@
   - c.with_description do
     = _('Set up your project to automatically push and/or pull changes to/from another repository. Branches, tags, and commits will be synced automatically.')
     = link_to _('How do I mirror repositories?'), help_page_path('user/project/repository/mirror/index.md'), target: '_blank', rel: 'noopener noreferrer'
+
+    - if @project.repository_read_only? && @project.mirror?
+      %p{ class: 'gl-text-subtle gl-mt-2 gl-mb-0' }
+        = mirror_update_read_only_alert
+
   - c.with_body do
     = render ::Layouts::CrudComponent.new(_('Mirrored repositories'),
       icon: 'earth',
