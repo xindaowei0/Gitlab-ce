@@ -78,6 +78,7 @@ export default {
       searchTooltip: this.$options.i18n.searchKbdHelp,
       userCounts,
       isLoggedIn: isLoggedIn(),
+      globalSearchTriggered: false,
     };
   },
   computed: {
@@ -207,17 +208,26 @@ export default {
     <div v-if="!glFeatures.searchButtonTopRight" class="gl-grow">
       <gl-button
         id="super-sidebar-search"
+        ref="searchButton"
         v-gl-tooltip.bottom.html="searchTooltip"
         v-gl-modal="$options.SEARCH_MODAL_ID"
         class="user-bar-button gl-border-none"
         block
         data-testid="super-sidebar-search-button"
-        @click="trackEvent('click_search_button_to_activate_command_palette')"
+        @click="
+          globalSearchTriggered = true;
+          trackEvent('click_search_button_to_activate_command_palette');
+        "
       >
         <gl-icon name="search" />
         {{ $options.i18n.searchBtnText }}
       </gl-button>
-      <search-modal @shown="hideSearchTooltip" @hidden="showSearchTooltip" />
+      <search-modal
+        v-if="globalSearchTriggered"
+        appear-opened
+        @shown="hideSearchTooltip"
+        @hidden="showSearchTooltip"
+      />
     </div>
   </div>
 </template>

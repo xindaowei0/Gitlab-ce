@@ -5,6 +5,7 @@ import { createMockDirective, getBinding } from 'helpers/vue_mock_directive';
 import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import SearchModal from '~/super_sidebar/components/global_search/components/global_search.vue';
+import { stubComponent } from 'helpers/stub_component';
 
 jest.mock('~/lib/utils/css_utils', () => ({
   isNarrowScreen: jest.fn(),
@@ -24,6 +25,9 @@ describe('GlobalSearchHeaderApp', () => {
         glFeatures: {
           ...features,
         },
+      },
+      stubs: {
+        SearchModal: stubComponent(SearchModal),
       },
     });
   };
@@ -59,12 +63,14 @@ describe('GlobalSearchHeaderApp', () => {
       );
     });
 
-    it('should render search modal', () => {
+    it('should render search modal on click', async () => {
+      await findSearchButton().vm.$emit('click');
       expect(findSearchModal().exists()).toBe(true);
     });
 
     describe('Search tooltip', () => {
       it('should hide search tooltip when modal is shown', async () => {
+        await findSearchButton().vm.$emit('click');
         findSearchModal().vm.$emit('shown');
         await nextTick();
         const tooltip = getBinding(findSearchButton().element, 'gl-tooltip');
@@ -72,6 +78,7 @@ describe('GlobalSearchHeaderApp', () => {
       });
 
       it('should add search tooltip when modal is hidden', async () => {
+        await findSearchButton().vm.$emit('click');
         findSearchModal().vm.$emit('hidden');
         await nextTick();
         const tooltip = getBinding(findSearchButton().element, 'gl-tooltip');

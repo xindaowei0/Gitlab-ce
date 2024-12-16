@@ -99,6 +99,13 @@ export default {
     CommandsOverviewDropdown,
   },
   mixins: [trackingMixin, modalKeyboardNavigationMixin],
+  props: {
+    appearOpened: {
+      type: Boolean,
+      default: false,
+      required: false,
+    },
+  },
   data() {
     return {
       nextFocusedItemIndex: null,
@@ -169,6 +176,11 @@ export default {
     nextFocusedItemIndex() {
       this.highlightFirstCommand();
     },
+  },
+  mounted() {
+    if (this.appearOpened) {
+      this.$refs.modal.show();
+    }
   },
   methods: {
     ...mapActions(['setSearch', 'setCommand', 'fetchAutocompleteOptions', 'clearAutocomplete']),

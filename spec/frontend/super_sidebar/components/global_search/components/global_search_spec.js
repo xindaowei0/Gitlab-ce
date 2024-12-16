@@ -109,6 +109,7 @@ describe('GlobalSearchModal', () => {
     initialState = defaultMockState,
     mockGetters = defaultMockGetters,
     stubs,
+    propsData,
     ...mountOptions
   } = {}) => {
     store = new Vuex.Store({
@@ -131,6 +132,7 @@ describe('GlobalSearchModal', () => {
         GlModalDirective: createMockDirective('gl-modal-directive'),
       },
       stubs,
+      propsData,
       ...mountOptions,
     });
   };
@@ -158,6 +160,13 @@ describe('GlobalSearchModal', () => {
   const findFakeSearchInput = () => wrapper.findComponent(FakeSearchInput);
   const findScrollScrim = () => wrapper.findComponent(ScrollScrim);
   const findCommandPaletteDropdown = () => wrapper.findComponent(CommandsOverviewDropdown);
+
+  it('can be opened initially', () => {
+    const show = jest.fn();
+    const modal = { ...GlModal, methods: { ...GlModal.methods, show } };
+    createComponent({ stubs: { GlModal: modal }, propsData: { appearOpened: true } });
+    expect(show).toHaveBeenCalled();
+  });
 
   describe('template', () => {
     beforeEach(() => {

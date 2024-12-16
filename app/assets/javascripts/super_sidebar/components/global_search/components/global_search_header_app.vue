@@ -9,7 +9,6 @@ import {
   isNarrowScreenRemoveListener,
 } from '~/lib/utils/css_utils';
 import { SEARCH_MODAL_ID } from '../constants';
-import SearchModal from './global_search.vue';
 
 const trackingMixin = InternalEvents.mixin();
 
@@ -17,7 +16,7 @@ export default {
   SEARCH_MODAL_ID,
   components: {
     GlIcon,
-    SearchModal,
+    SearchModal: () => import(/* webpackChunkName: 'global_search_modal' */ './global_search.vue'),
     GlButton,
   },
   i18n: {
@@ -37,6 +36,7 @@ export default {
     return {
       searchTooltip: this.$options.i18n.searchKbdHelp,
       isNarrowScreen: false,
+      buttonClicked: false,
     };
   },
   mounted() {
@@ -75,11 +75,19 @@ export default {
           : 'user-bar-button gl-w-[300px] !gl-justify-start'
       "
       data-testid="super-sidebar-search-button"
-      @click="trackEvent('click_search_button_to_activate_command_palette', { label: 'top_right' })"
+      @click="
+        buttonClicked = true;
+        trackEvent('click_search_button_to_activate_command_palette', { label: 'top_right' });
+      "
     >
       <gl-icon name="search" />
       <span v-if="!isNarrowScreen">{{ $options.i18n.searchBtnText }}</span>
     </gl-button>
-    <search-modal @shown="hideSearchTooltip" @hidden="showSearchTooltip" />
+    <search-modal
+      v-if="buttonClicked"
+      appear-opened
+      @shown="hideSearchTooltip"
+      @hidden="showSearchTooltip"
+    />
   </div>
 </template>

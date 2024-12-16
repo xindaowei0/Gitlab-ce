@@ -77,6 +77,7 @@ describe('UserBar component', () => {
       store,
       stubs: {
         OrganizationSwitcher: OrganizationSwitcherStub,
+        SearchModal: stubComponent(SearchModal),
       },
     });
   };
@@ -228,12 +229,14 @@ describe('UserBar component', () => {
       );
     });
 
-    it('should render search modal', () => {
+    it('should render search modal on click', async () => {
+      await findSearchButton().vm.$emit('click');
       expect(findSearchModal().exists()).toBe(true);
     });
 
     describe('Search tooltip', () => {
       it('should hide search tooltip when modal is shown', async () => {
+        await findSearchButton().vm.$emit('click');
         findSearchModal().vm.$emit('shown');
         await nextTick();
         const tooltip = getBinding(findSearchButton().element, 'gl-tooltip');
@@ -241,6 +244,7 @@ describe('UserBar component', () => {
       });
 
       it('should add search tooltip when modal is hidden', async () => {
+        await findSearchButton().vm.$emit('click');
         findSearchModal().vm.$emit('hidden');
         await nextTick();
         const tooltip = getBinding(findSearchButton().element, 'gl-tooltip');
