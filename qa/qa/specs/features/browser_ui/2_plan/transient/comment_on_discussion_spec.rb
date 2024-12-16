@@ -6,8 +6,8 @@ module QA
       let(:user1) { Runtime::User::Store.additional_test_user }
 
       let(:my_first_reply) { 'This is my first reply' }
-      let(:my_second_reply) { "@#{Runtime::Env.gitlab_qa_username_1}" }
-      let(:my_third_reply) { "@#{Runtime::Env.gitlab_qa_username_1} This is my third reply" }
+      let(:my_second_reply) { "@#{user1.username}" }
+      let(:my_third_reply) { "@#{user1.username} This is my third reply" }
       let(:my_fourth_reply) { '/close' }
 
       before do
