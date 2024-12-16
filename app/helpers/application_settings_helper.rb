@@ -286,6 +286,7 @@ module ApplicationSettingsHelper
       :external_pipeline_validation_service_token,
       :external_pipeline_validation_service_url,
       :failed_login_attempts_unlock_period_in_minutes,
+      :fetch_observability_alerts_from_cloud,
       :first_day_of_week,
       :floc_enabled,
       :force_pages_access_control,

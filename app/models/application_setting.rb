@@ -697,6 +697,11 @@ class ApplicationSetting < ApplicationRecord
 
   validates :package_registry, json_schema: { filename: 'application_setting_package_registry' }
 
+  jsonb_accessor :observability_settings,
+    fetch_observability_alerts_from_cloud: [:boolean, { default: true }]
+
+  validates :observability_settings, json_schema: { filename: "application_setting_rate_limits" }
+
   validates :search_rate_limit_allowlist,
     length: { maximum: 100, message: N_('is too long (maximum is 100 entries)') },
     allow_nil: false
