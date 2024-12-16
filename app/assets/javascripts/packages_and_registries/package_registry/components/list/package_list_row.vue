@@ -54,6 +54,8 @@ export default {
   },
   computed: {
     containsWebPathLink() {
+      // the _links property should be updated, see: https://gitlab.com/gitlab-org/gitlab/-/issues/509593
+      // eslint-disable-next-line no-underscore-dangle
       return Boolean(this.packageEntity?._links?.webPath);
     },
     packageType() {

@@ -68,6 +68,8 @@ export default {
       return this.packageEntity.status && this.packageEntity.status !== PACKAGE_DEFAULT_STATUS;
     },
     disabledDeleteButton() {
+      // the _links property should be updated, see: https://gitlab.com/gitlab-org/gitlab/-/issues/509593
+      // eslint-disable-next-line no-underscore-dangle
       return this.disabledRow || !this.packageEntity._links.delete_api_path;
     },
   },

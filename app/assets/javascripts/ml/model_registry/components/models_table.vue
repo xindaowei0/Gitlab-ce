@@ -59,6 +59,8 @@ export default {
       return item.versionCount === 1 ? s__('ModelRegistry|version') : s__('ModelRegistry|versions');
     },
     showLatestVersion(item) {
+      // the _links property should be updated, see: https://gitlab.com/gitlab-org/gitlab/-/issues/508950
+      // eslint-disable-next-line no-underscore-dangle
       return item.latestVersion && item.latestVersion._links;
     },
     modelGid(model) {

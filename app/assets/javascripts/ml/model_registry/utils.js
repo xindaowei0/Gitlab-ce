@@ -1,5 +1,7 @@
 export function convertCandidateFromGraphql(graphqlCandidate) {
   const { iid, eid, status, ciJob } = graphqlCandidate;
+  // the _links property should be updated, see: https://gitlab.com/gitlab-org/gitlab/-/issues/508950
+  // eslint-disable-next-line no-underscore-dangle
   const links = graphqlCandidate._links;
 
   let ciJobValues = null;

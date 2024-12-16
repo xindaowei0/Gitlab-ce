@@ -56,6 +56,7 @@ export const requestPackagesList = ({ dispatch, state }, params = {}) => {
 };
 
 export const requestDeletePackage = ({ dispatch, state }, { _links, isGroupPage, resourceId }) => {
+  // the _links property should be updated, see: https://gitlab.com/gitlab-org/gitlab/-/issues/509593
   if (!_links || !_links.delete_api_path) {
     createAlert({
       message: DELETE_PACKAGE_ERROR_MESSAGE,

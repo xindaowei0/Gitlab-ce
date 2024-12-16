@@ -88,6 +88,8 @@ export default {
     },
     onPackageDeleteRequest(item) {
       return this.requestDeletePackage({
+        // the _links property should be updated, see: https://gitlab.com/gitlab-org/gitlab/-/issues/509593
+        // eslint-disable-next-line no-underscore-dangle
         _links: item._links,
         isGroupPage: this.isGroupPage,
         resourceId: this.resourceId,

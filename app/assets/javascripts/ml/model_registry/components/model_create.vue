@@ -88,6 +88,8 @@ export default {
           this.errorMessage = modelErrors.join(', ');
           this.modelData = null;
         } else {
+          // the _links property should be updated, see: https://gitlab.com/gitlab-org/gitlab/-/issues/508950
+          // eslint-disable-next-line no-underscore-dangle
           const { showPath } = this.modelData.mlModelCreate.model._links;
           visitUrl(showPath);
         }

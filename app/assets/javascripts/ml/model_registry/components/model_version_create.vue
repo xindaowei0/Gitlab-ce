@@ -127,6 +127,8 @@ export default {
           this.versionData = null;
         } else {
           const { showPath, importPath } =
+            // the _links property should be updated, see: https://gitlab.com/gitlab-org/gitlab/-/issues/508950
+            // eslint-disable-next-line no-underscore-dangle
             this.versionData.mlModelVersionCreate.modelVersion._links;
           await this.$refs.importArtifactZoneRef.uploadArtifact(importPath);
           visitUrlWithAlerts(showPath, [this.importErrorsAlert]);

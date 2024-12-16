@@ -130,7 +130,7 @@ export default [
       'no-underscore-dangle': [
         'error',
         {
-          allow: ['__', '_links'],
+          allow: ['__'],
         },
       ],
 
