@@ -228,7 +228,8 @@ module Integrations
         def integration_names
           names = INTEGRATION_NAMES.dup
 
-          unless Gitlab::CurrentSettings.slack_app_enabled || Gitlab.dev_or_test_env?
+          unless Feature.enabled?(:gitlab_for_slack_app_instance_and_group_level, type: :beta) && # rubocop:disable Gitlab/FeatureFlagWithoutActor -- existing code moved as is
+              (Gitlab::CurrentSettings.slack_app_enabled || Gitlab.dev_or_test_env?)
             names.delete('gitlab_slack_application')
           end
 
@@ -250,7 +251,14 @@ module Integrations
         end
 
         def project_specific_integration_names
-          PROJECT_LEVEL_ONLY_INTEGRATION_NAMES.dup
+          names = PROJECT_LEVEL_ONLY_INTEGRATION_NAMES.dup
+
+          if Feature.disabled?(:gitlab_for_slack_app_instance_and_group_level, type: :beta) && # rubocop:disable Gitlab/FeatureFlagWithoutActor -- existing code moved as is
+              (Gitlab::CurrentSettings.slack_app_enabled || Gitlab.dev_or_test_env?)
+            names << 'gitlab_slack_application'
+          end
+
+          names
         end
 
         def project_and_group_specific_integration_names

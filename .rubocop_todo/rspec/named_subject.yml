@@ -921,7 +921,6 @@ RSpec/NamedSubject:
     - 'ee/spec/services/elastic/data_migration_service_spec.rb'
     - 'ee/spec/services/elastic/indexing_control_service_spec.rb'
     - 'ee/spec/services/elastic/metrics_update_service_spec.rb'
-    - 'ee/spec/services/epic_issues/create_service_spec.rb'
     - 'ee/spec/services/epic_issues/destroy_service_spec.rb'
     - 'ee/spec/services/epic_issues/list_service_spec.rb'
     - 'ee/spec/services/epic_issues/update_service_spec.rb'

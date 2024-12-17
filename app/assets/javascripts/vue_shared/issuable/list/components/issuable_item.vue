@@ -166,9 +166,6 @@ export default {
     isClosed() {
       return [STATUS_CLOSED, STATE_CLOSED].includes(this.issuable.state);
     },
-    statusTooltip() {
-      return this.issuable.mergedAt ? this.tooltipTitle(this.issuable.mergedAt) : '';
-    },
     timestamp() {
       return this.isClosed && this.issuable.closedAt
         ? this.issuable.closedAt
@@ -498,12 +495,7 @@ export default {
       <ul v-if="showIssuableMeta" class="controls gl-gap-3">
         <!-- eslint-disable-next-line @gitlab/vue-prefer-dollar-scopedslots -->
         <li v-if="$slots.status" data-testid="issuable-status" class="!gl-mr-0">
-          <gl-badge
-            v-if="!isOpen"
-            v-gl-tooltip.top
-            :variant="statusBadgeVariant"
-            :title="statusTooltip"
-          >
+          <gl-badge v-if="!isOpen" :variant="statusBadgeVariant">
             <slot name="status"></slot>
           </gl-badge>
           <slot v-else name="status"></slot>
@@ -546,17 +538,12 @@ export default {
         />
       </ul>
       <div
-        class="gl-hidden sm:gl-flex sm:gl-flex-col sm:gl-items-end md:gl-flex-row md:gl-items-center"
+        v-gl-tooltip.bottom
+        class="gl-hidden gl-text-subtle sm:gl-inline-block"
+        :title="tooltipTitle(timestamp)"
+        data-testid="issuable-timestamp"
       >
-        <slot name="health-status"></slot>
-        <div
-          v-gl-tooltip.bottom
-          class="gl-text-subtle sm:gl-inline-block"
-          :title="tooltipTitle(timestamp)"
-          data-testid="issuable-timestamp"
-        >
-          {{ formattedTimestamp }}
-        </div>
+        {{ formattedTimestamp }}
       </div>
     </div>
   </li>
