@@ -87,7 +87,7 @@ export default {
           v-gl-tooltip
           :title="tooltipTitle(list.created_at)"
           data-testid="ffUserListTimestamp"
-          class="gl-mb-2 gl-text-gray-300"
+          class="gl-mb-2 gl-text-disabled"
         >
           {{ createdTimeago(list) }}
         </span>

@@ -152,7 +152,7 @@ export default {
       <div class="gl-font-bold">
         {{ item.full_name }}
       </div>
-      <div class="gl-text-gray-300">{{ item.full_path }}</div>
+      <div class="gl-text-disabled">{{ item.full_path }}</div>
     </template>
   </entity-select>
 </template>

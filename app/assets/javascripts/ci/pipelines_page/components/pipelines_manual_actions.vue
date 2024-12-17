@@ -178,7 +178,7 @@ export default {
     <template #footer>
       <gl-disclosure-dropdown-item v-if="isDropdownLimitReached">
         <template #list-item>
-          <span class="gl-text-sm !gl-text-gray-300" data-testid="limit-reached-msg">
+          <span class="gl-text-sm !gl-text-disabled" data-testid="limit-reached-msg">
             {{ __('Showing first 50 actions.') }}
           </span>
         </template>
