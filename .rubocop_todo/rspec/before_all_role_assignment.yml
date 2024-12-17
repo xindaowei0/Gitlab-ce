@@ -1,6 +1,8 @@
 ---
 RSpec/BeforeAllRoleAssignment:
   Exclude:
+    - 'ee/spec/components/namespaces/storage/pre_enforcement_alert_component_spec.rb'
+    - 'ee/spec/components/namespaces/storage/subgroup_pre_enforcement_alert_component_spec.rb'
     - 'ee/spec/controllers/autocomplete_controller_spec.rb'
     - 'ee/spec/controllers/dashboard_controller_spec.rb'
     - 'ee/spec/controllers/ee/dashboard/projects_controller_spec.rb'
@@ -563,6 +565,7 @@ RSpec/BeforeAllRoleAssignment:
     - 'ee/spec/services/epic_issues/update_service_spec.rb'
     - 'ee/spec/services/epics/close_service_spec.rb'
     - 'ee/spec/services/epics/create_service_spec.rb'
+    - 'ee/spec/services/epics/epic_links/create_service_spec.rb'
     - 'ee/spec/services/epics/issue_promote_service_spec.rb'
     - 'ee/spec/services/epics/related_epic_links/list_service_spec.rb'
     - 'ee/spec/services/epics/reopen_service_spec.rb'
@@ -823,6 +826,7 @@ RSpec/BeforeAllRoleAssignment:
     - 'spec/finders/ci/commit_statuses_finder_spec.rb'
     - 'spec/finders/ci/jobs_finder_spec.rb'
     - 'spec/finders/ci/pipelines_finder_spec.rb'
+    - 'spec/finders/ci/runners_finder_spec.rb'
     - 'spec/finders/clusters/agent_tokens_finder_spec.rb'
     - 'spec/finders/concerns/finder_with_group_hierarchy_spec.rb'
     - 'spec/finders/container_repositories_finder_spec.rb'

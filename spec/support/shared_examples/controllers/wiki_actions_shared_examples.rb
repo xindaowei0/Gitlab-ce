@@ -382,8 +382,7 @@ RSpec.shared_examples 'wiki controller actions' do
             wiki: wiki,
             page_slug: wiki_page.slug,
             repository: wiki.repository,
-            requested_path: wiki_page.path,
-            issuable_reference_expansion_enabled: true
+            requested_path: wiki_page.path
           ),
           postprocess_context: anything)
         .and_call_original

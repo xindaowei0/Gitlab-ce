@@ -1,9 +1,8 @@
 <script>
-import { GlFormRadio, GlFormRadioGroup, GlLink, GlTooltipDirective } from '@gitlab/ui';
+import { GlFormRadio, GlFormRadioGroup, GlIcon, GlLink, GlTooltipDirective } from '@gitlab/ui';
 import { getWeekdayNames } from '~/lib/utils/datetime_utility';
 import { __, s__, sprintf } from '~/locale';
 import { DOCS_URL_IN_EE_DIR } from 'jh_else_ce/lib/utils/url_utility';
-import HelpIcon from '~/vue_shared/components/help_icon/help_icon.vue';
 
 const KEY_EVERY_DAY = 'everyDay';
 const KEY_EVERY_WEEK = 'everyWeek';
@@ -20,8 +19,8 @@ export default {
   components: {
     GlFormRadio,
     GlFormRadioGroup,
+    GlIcon,
     GlLink,
-    HelpIcon,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -164,9 +163,10 @@ export default {
       >
         {{ option.text }}
 
-        <help-icon
+        <gl-icon
           v-if="showDailyLimitMessage(option)"
           v-gl-tooltip.hover
+          name="question-o"
           :title="scheduleDailyLimitMsg"
           data-testid="daily-limit"
         />

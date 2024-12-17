@@ -5,7 +5,7 @@ require 'spec_helper'
 RSpec.describe Gitlab::GithubImport::Importer::PullRequests::ReviewRequestImporter, :clean_gitlab_redis_shared_state, feature_category: :importers do
   include Import::UserMappingHelper
 
-  let_it_be(:project) { create(:project, :with_import_url, :import_user_mapping_enabled, :in_group) }
+  let_it_be(:project) { create(:project, :with_import_url, :import_user_mapping_enabled) }
   let_it_be(:reviewer) { create(:user, username: 'alice') }
   let_it_be(:source_user) do
     create(
@@ -32,10 +32,6 @@ RSpec.describe Gitlab::GithubImport::Importer::PullRequests::ReviewRequestImport
   let(:user_references) { placeholder_user_references(Import::SOURCE_GITHUB, project.import_state.id) }
 
   subject(:importer) { described_class.new(review_request, project, client) }
-
-  before do
-    allow(client).to receive(:user).and_return({ name: 'Github user name' })
-  end
 
   it 'imports unique merge request reviewers as placeholders', :aggregate_failures do
     expect { 2.times { importer.execute } }.not_to raise_error

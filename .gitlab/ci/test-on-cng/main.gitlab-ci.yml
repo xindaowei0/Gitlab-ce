@@ -78,7 +78,7 @@ workflow:
     QA_ALLOW_LOCAL_REQUESTS: "true"
     QA_SUITE_STATUS_ENV_FILE: $CI_PROJECT_DIR/suite_status.env
     QA_RUN_IN_PARALLEL: "true"
-    QA_PARALLEL_PROCESSES: 5
+    QA_PARALLEL_PROCESSES: 4
     GITLAB_QA_ADMIN_ACCESS_TOKEN: $QA_ADMIN_ACCESS_TOKEN
   before_script:
     - echo "SUITE_RAN=true" > "$QA_SUITE_STATUS_ENV_FILE"
@@ -128,12 +128,6 @@ workflow:
     - download-knapsack-report
   parallel: 10
 
-.cng-test-no-parallel:
-  extends: .cng-test
-  needs:
-    - build-cng
-    - download-knapsack-report
-
 # ==========================================
 # Pre stage
 # ==========================================
@@ -175,13 +169,6 @@ cng-instance:
     - if: $QA_SUITES !~ /Test::Instance::All/
       when: never
     - !reference [.rules:full, rules]
-
-cng-registry:
-  extends: .cng-test-no-parallel
-  variables:
-    DEPLOYMENT_TYPE: kind
-    EXTRA_DEPLOY_VALUES: --env COVERBAND_ENABLED=${COVERBAND_ENABLED}
-    QA_SCENARIO: Test::Integration::Registry
 
 cng-instance-selective-parallel:
   extends: .cng-test-parallel

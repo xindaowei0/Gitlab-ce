@@ -171,8 +171,6 @@ class Group < Namespace
 
   validates :group_feature, presence: true
 
-  validate :top_level_group_name_not_assigned_to_pages_unique_domain, if: :path_changed?
-
   add_authentication_token_field :runners_token,
     encrypted: :required,
     format_with_prefix: :runners_token_prefix,
@@ -500,12 +498,6 @@ class Group < Namespace
 
   def human_name
     full_name
-  end
-
-  def to_human_reference(from = nil)
-    return unless cross_namespace_reference?(from)
-
-    human_name
   end
 
   def visibility_level_allowed_by_parent?(level = self.visibility_level)
@@ -1164,15 +1156,6 @@ class Group < Namespace
 
   def runners_token_prefix
     RunnersTokenPrefixable::RUNNERS_TOKEN_PREFIX
-  end
-
-  def top_level_group_name_not_assigned_to_pages_unique_domain
-    return unless parent_id.nil?
-
-    return unless ProjectSetting.unique_domain_exists?(path)
-
-    # We cannot disclose the Pages unique domain, hence returning generic error message
-    errors.add(:path, _('has already been taken'))
   end
 end
 

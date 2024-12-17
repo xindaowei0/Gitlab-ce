@@ -125,9 +125,9 @@ uses a parameter hash.
 
 ## Removing worker classes
 
-To remove a worker class, follow these steps over three minor releases:
+To remove a worker class, follow these steps over two minor releases:
 
-### In the minor release M
+### In the first minor release
 
 1. Remove any code that enqueues the jobs.
 
@@ -158,9 +158,10 @@ To remove a worker class, follow these steps over three minor releases:
 
    By implementing this no-op, you can avoid unnecessary cycles once any deprecated jobs that are still enqueued eventually get processed.
 
-### In the M+1 release
+### In a subsequent, separate minor release
 
-Add a migration (not a post-deployment migration) that uses `sidekiq_remove_jobs`:
+1. Delete the worker class file and follow the guidance in our [Sidekiq queues documentation](../sidekiq/index.md#sidekiq-queues) around running Rake tasks to regenerate/update related files.
+1. Add a migration (not a post-deployment migration) that uses `sidekiq_remove_jobs`:
 
    ```ruby
    class RemoveMyDeprecatedWorkersJobInstances < Gitlab::Database::Migration[2.1]
@@ -189,10 +190,6 @@ Add a migration (not a post-deployment migration) that uses `sidekiq_remove_jobs
      end
    end
    ```
-
-### In the M+2 release
-
-Delete the worker class file and follow the guidance in our [Sidekiq queues documentation](../sidekiq/index.md#sidekiq-queues) around running Rake tasks to regenerate/update related files.
 
 ## Renaming queues
 

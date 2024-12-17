@@ -541,8 +541,6 @@
   - 1
 - - merge_requests_delete_source_branch
   - 1
-- - merge_requests_duo_code_review_chat
-  - 1
 - - merge_requests_execute_approval_hooks
   - 1
 - - merge_requests_fetch_suggested_reviewers
@@ -763,8 +761,6 @@
   - 1
 - - search_wiki_elastic_delete_group_wiki
   - 1
-- - search_zoekt_adjust_indices_reserved_storage_bytes_event
-  - 1
 - - search_zoekt_default_branch_changed
   - 1
 - - search_zoekt_delete_project
@@ -774,8 +770,6 @@
 - - search_zoekt_index_marked_as_to_delete_event
   - 1
 - - search_zoekt_index_over_watermark_event
-  - 1
-- - search_zoekt_index_to_evict_event
   - 1
 - - search_zoekt_index_watermark_changed_event
   - 1
@@ -960,4 +954,6 @@
 - - work_items_validate_epic_work_item_sync
   - 1
 - - x509_certificate_revoke
+  - 1
+- - zoekt_indexer
   - 1

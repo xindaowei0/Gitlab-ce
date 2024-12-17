@@ -328,7 +328,6 @@ class User < ApplicationRecord
     presence: true,
     exclusion: { in: Gitlab::PathRegex::TOP_LEVEL_ROUTES, message: N_('%{value} is a reserved name') }
   validates :username, uniqueness: true, unless: :namespace
-  validate :username_not_assigned_to_pages_unique_domain, if: :username_changed?
   validates :name, presence: true, length: { maximum: 255 }
   validates :first_name, length: { maximum: 127 }
   validates :last_name, length: { maximum: 127 }
@@ -362,14 +361,13 @@ class User < ApplicationRecord
   validates :hide_no_password, allow_nil: false, inclusion: { in: [true, false] }
   validates :notified_of_own_activity, allow_nil: false, inclusion: { in: [true, false] }
   validates :project_view, presence: true
-  validates :composite_identity_enforced, inclusion: { in: [false] }, unless: -> { service_account? }
 
   after_initialize :set_projects_limit
   # Ensures we get a user_detail on all new user records.
   # We are not able to fully guard against all possible places where User.new
   # is created, so we rely on the callback here at the model layer for our best
   # chance at ensuring the user_detail is created.
-  # However, we need to skip all non-new records as after_initialize is called on basic finders as well.
+  # However, we need to skip all non- new records as after_initialize is called on basic finders as well.
   after_initialize :build_default_user_detail, if: :new_record?
   before_validation :sanitize_attrs
   before_validation :ensure_namespace_correct
@@ -447,7 +445,6 @@ class User < ApplicationRecord
     :dpop_enabled, :dpop_enabled=,
     :use_work_items_view, :use_work_items_view=,
     :text_editor, :text_editor=,
-    :default_text_editor_enabled, :default_text_editor_enabled=,
     to: :user_preference
 
   delegate :path, to: :namespace, allow_nil: true, prefix: true
@@ -1110,8 +1107,10 @@ class User < ApplicationRecord
     # We can see one case of that in the Users::BuildService where it assigns user attributes that can
     # have delegated user_detail attributes added by classes that inherit this class and add
     # to the user attributes hash.
-    # Therefore, we need to check for presence of an existing built user_detail here.
-    user_detail || build_user_detail
+    # Therefore we need to check for presence of an existing built user_detail here.
+    # TODO: Add lazy loading explicitly here when we remove the user_detail
+    # override in https://gitlab.com/gitlab-org/gitlab/-/issues/462919
+    user_detail
   end
 
   def to_reference(_from = nil, target_container: nil, full: nil)
@@ -1145,7 +1144,7 @@ class User < ApplicationRecord
   def valid_password?(password)
     return false unless password_allowed?(password)
     return false if password_automatically_set?
-    return false unless allow_password_authentication?
+    return false unless allow_password_authentication_for_web?
 
     super
   end
@@ -1957,10 +1956,6 @@ class User < ApplicationRecord
     enabled_following && user.enabled_following
   end
 
-  def has_forkable_groups?
-    Groups::AcceptingProjectCreationsFinder.new(self).execute.exists?
-  end
-
   def forkable_namespaces
     strong_memoize(:forkable_namespaces) do
       personal_namespace = Namespace.where(id: namespace_id)
@@ -2382,6 +2377,11 @@ class User < ApplicationRecord
     super.presence || build_user_preference
   end
 
+  def user_detail
+    # TODO: remove override in https://gitlab.com/gitlab-org/gitlab/-/issues/462919
+    super.presence || build_user_detail
+  end
+
   def pending_todo_for(target)
     todos.find_by(target: target, state: :pending)
   end
@@ -2543,20 +2543,11 @@ class User < ApplicationRecord
   end
 
   def has_composite_identity?
-    # Since this is called in a number of places in both Sidekiq and Web,
-    # be extra paranoid that this column exists before reading it. This check
-    # can be removed in GitLab 17.8 or later.
-    return false unless has_attribute?(:composite_identity_enforced)
-
-    composite_identity_enforced
+    false
   end
 
   def uploads_sharding_key
     {}
-  end
-
-  def add_admin_note(new_note)
-    self.note = "#{new_note}\n#{self.note}"
   end
 
   protected
@@ -2882,13 +2873,6 @@ class User < ApplicationRecord
 
   # method overridden in EE
   def audit_unlock_access(author: self); end
-
-  def username_not_assigned_to_pages_unique_domain
-    if ProjectSetting.unique_domain_exists?(username)
-      # We cannot disclose the Pages unique domain, hence returning generic error message
-      errors.add(:username, _('has already been taken'))
-    end
-  end
 end
 
 User.prepend_mod_with('User')

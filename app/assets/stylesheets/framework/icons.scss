@@ -7,10 +7,7 @@
 
 .ci-status-icon-success,
 .ci-status-icon-passed {
-  svg,
-  .gl-icon {
-    @apply gl-fill-icon-success;
-  }
+  @include icon-styles($green-500);
 }
 
 .ci-status-icon-error,
@@ -189,7 +186,7 @@ a.ci-icon:focus {
 .password-status-icon-success {
   svg {
     vertical-align: middle;
-    @apply gl-fill-icon-success;
+    fill: $green-500;
   }
 }
 
