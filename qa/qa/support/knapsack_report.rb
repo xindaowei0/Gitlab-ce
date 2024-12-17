@@ -12,7 +12,13 @@ module QA
       DEFAULT_TEST_PATTERN = "qa/specs/features/**/*_spec.rb"
 
       class << self
-        delegate :configure!, :move_regenerated_report, :download_report, :upload_report, :merged_report, to: :new
+        delegate :configure!,
+          :move_regenerated_report,
+          :download_report,
+          :upload_report,
+          :upload_example_runtimes,
+          :merged_report,
+          to: :new
       end
 
       def initialize(report_name = nil)
@@ -106,17 +112,40 @@ module QA
         end
       end
 
+      # Create and upload custom report based on data from JsonFormatter report files
+      #
+      # @param glob [String]
+      # @return [void]
+      def upload_example_runtimes(glob)
+        raise "QA_RUN_TYPE must be set for custom report" unless run_type
+
+        reports = Pathname.glob(glob).select { |file| file.extname == ".json" }
+        raise "Glob '#{glob}' did not contain any valid report files!" if reports.empty?
+
+        logger.info("Processing '#{reports.size}' report files")
+        report = example_runtimes(reports).sort.to_h
+
+        file = "example_runtimes/#{run_type}.json"
+        logger.info("Uploading example runtime report '#{file}'")
+        client.put_object(BUCKET, file, JSON.pretty_generate(report))
+      end
+
       # Single merged knapsack report
       #
       # @return [Hash]
       def merged_report
         logger.info("Fetching all knapsack reports from GCS '#{BUCKET}' bucket")
         client.list_objects(BUCKET).items.each_with_object({}) do |report, hash|
-          hash.merge!(JSON.parse(client.get_object(BUCKET, report.name)[:body]))
+          json = JSON.parse(client.get_object(BUCKET, report.name)[:body])
+
+          # merge report and keep only the longest runtime
+          json.each { |spec, runtime| hash[spec] = runtime unless (hash[spec] || 0) > runtime }
         end
       end
 
       private
+
+      delegate :run_type, to: QA::Runtime::Env
 
       # Setup knapsack logger
       #
@@ -200,6 +229,23 @@ module QA
         file_name = File.basename(report_path, extension)
 
         File.join(directory, "#{file_name}-selective-parallel#{extension}")
+      end
+
+      # Get example runtimes from JsonFormatter report files
+      #
+      # @param reports [Array<FilePath>]
+      # @return [Hash<Number>]
+      def example_runtimes(reports)
+        reports
+          .flat_map { |report| JSON.load_file(report, symbolize_names: true) }
+          .each_with_object({}) do |json, runtimes|
+            json[:examples].each do |ex|
+              next unless ex[:status] == "passed" && !ex[:ignore_runtime_data]
+
+              # keep the longest running example
+              runtimes[ex[:id]] = ex[:run_time] unless (runtimes[:id] || 0) > ex[:run_time]
+            end
+          end
       end
     end
   end

@@ -204,5 +204,4 @@ include:
   rules:
     - <<: *not-canonical-project
       when: never
-    - if: '$KNAPSACK_GENERATE_REPORT == "true"'
-      when: always
+    - when: always
