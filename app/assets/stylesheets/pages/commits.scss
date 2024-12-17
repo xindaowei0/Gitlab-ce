@@ -159,7 +159,7 @@
 .generic-commit-status,
 .branch-commit {
   .commit-sha {
-    @apply gl-text-link;
+    color: $blue-600;
   }
 }
 

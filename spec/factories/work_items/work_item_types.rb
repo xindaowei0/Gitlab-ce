@@ -9,6 +9,7 @@ FactoryBot.define do
 
     transient do
       default { true }
+      widgets { [] }
     end
 
     initialize_with do
@@ -35,6 +36,40 @@ FactoryBot.define do
       trait type_name do
         base_type { attributes[:enum_value] }
         name { attributes[:name] }
+      end
+    end
+
+    # Pass widgets you want to create for non-default types like
+    #
+    # create(:work_item_type, :non_default, widgets: [:time_tracking, :weight])
+    #
+    # or
+    #
+    # create(:work_item_type, :non_default, widgets: [
+    #   { widget_type: :crm_contacts, name: 'CrmContacts' },
+    #   { widget_type: :weight, name: 'Weight', widget_options: { rollup: false, editable: true }}
+    # ])
+    #
+    after(:create) do |work_item_type, evaluator|
+      if evaluator.widgets.any?
+        evaluator.widgets.each do |item|
+          args = { work_item_type_id: work_item_type.id }
+
+          if item.is_a?(Symbol)
+            args.merge!(
+              widget_type: item,
+              name: item.to_s.tr('_', ' ').camelize
+            )
+          elsif item.is_a?(Hash)
+            args.merge!(item)
+          else
+            next
+          end
+
+          WorkItems::WidgetDefinition.create!(args)
+        end
+        # Reload the association to reflect the newly created widgets
+        work_item_type.reload
       end
     end
   end
