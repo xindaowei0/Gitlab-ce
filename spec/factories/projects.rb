@@ -350,6 +350,19 @@ FactoryBot.define do
 
       files { { 'test.txt' => 'test' } }
 
+      transient do
+        create_tag { nil }
+      end
+
+      after(:create) do |project, evaluator|
+        if evaluator.create_tag
+          project.repository.add_tag(
+            project.creator,
+            evaluator.create_tag,
+            project.repository.commit.sha)
+        end
+      end
+
       after(:create) do |project|
         Sidekiq::Worker.skipping_transaction_check do
           raise "Failed to assign the repository head!" unless project.change_head(project.default_branch_or_main)
