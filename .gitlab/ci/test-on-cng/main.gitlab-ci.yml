@@ -183,6 +183,18 @@ cng-registry:
     EXTRA_DEPLOY_VALUES: --env COVERBAND_ENABLED=${COVERBAND_ENABLED}
     QA_SCENARIO: Test::Integration::Registry
 
+cng-oauth:
+  extends: .cng-test-no-parallel
+  variables:
+    QA_SCENARIO: Test::Instance::Image
+    DEPLOYMENT_TYPE: oauth
+    QA_RSPEC_TAGS: --tag oauth
+    EXTRA_DEPLOY_VALUES: --env COVERBAND_ENABLED=${COVERBAND_ENABLED}
+  rules:
+    - if: $QA_SUITES !~ /Test::Instance::All/
+      when: never
+    - !reference [.rules:full, rules]
+
 cng-instance-selective-parallel:
   extends: .cng-test-parallel
   variables:
