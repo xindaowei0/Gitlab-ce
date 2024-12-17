@@ -6088,12 +6088,6 @@ msgstr ""
 msgid "An error occured fetching failed jobs count"
 msgstr ""
 
-msgid "An error occured when subscribing to the comment temperature updates. Please try again."
-msgstr ""
-
-msgid "An error occured while parsing comment temperature. Please try again."
-msgstr ""
-
 msgid "An error occurred creating the new branch."
 msgstr ""
 
@@ -13787,9 +13781,6 @@ msgid "Comment Templates"
 msgstr ""
 
 msgid "Comment added to the timeline."
-msgstr ""
-
-msgid "Comment anyway"
 msgstr ""
 
 msgid "Comment could not be submitted. Please check your network connection and try again."
@@ -23384,9 +23375,6 @@ msgid "Failed to make repository read-only: %{reason}"
 msgstr ""
 
 msgid "Failed to mark this issue as a duplicate because referenced issue was not found."
-msgstr ""
-
-msgid "Failed to measure the comment temperature. Please try again."
 msgstr ""
 
 msgid "Failed to move this issue because label was not found."
@@ -42339,9 +42327,6 @@ msgstr ""
 msgid "Proceed"
 msgstr ""
 
-msgid "Proceed with caution."
-msgstr ""
-
 msgid "Product Analytics"
 msgstr ""
 
@@ -59872,9 +59857,6 @@ msgstr ""
 msgid "Updated date"
 msgstr ""
 
-msgid "Updated. Check again"
-msgstr ""
-
 msgid "Updating"
 msgstr ""
 
@@ -60908,28 +60890,10 @@ msgstr ""
 msgid "UserMapping|You might have already accepted or rejected the reassignment, or the assignment might have been canceled."
 msgstr ""
 
-msgid "UserProfile|%{count} %{file}"
-msgstr ""
-
-msgid "UserProfile|%{id} · created %{created} by %{author}"
-msgstr ""
-
 msgid "UserProfile|About"
 msgstr ""
 
 msgid "UserProfile|Activity"
-msgstr ""
-
-msgid "UserProfile|An error occurred loading the activity. Please refresh the page to try again."
-msgstr ""
-
-msgid "UserProfile|An error occurred loading the followers. Please refresh the page to try again."
-msgstr ""
-
-msgid "UserProfile|An error occurred loading the following. Please refresh the page to try again."
-msgstr ""
-
-msgid "UserProfile|An error occurred loading the personal projects. Please refresh the page to try again."
 msgstr ""
 
 msgid "UserProfile|Blocked user"
@@ -60965,9 +60929,6 @@ msgstr ""
 msgid "UserProfile|Following"
 msgstr ""
 
-msgid "UserProfile|Get started with snippets"
-msgstr ""
-
 msgid "UserProfile|Groups"
 msgstr ""
 
@@ -60987,9 +60948,6 @@ msgid "UserProfile|No activities found"
 msgstr ""
 
 msgid "UserProfile|No snippets found"
-msgstr ""
-
-msgid "UserProfile|Overview"
 msgstr ""
 
 msgid "UserProfile|Personal projects"
@@ -61016,9 +60974,6 @@ msgstr ""
 msgid "UserProfile|Starred projects"
 msgstr ""
 
-msgid "UserProfile|Store, share, and embed bits of code and text."
-msgstr ""
-
 msgid "UserProfile|Subscribe"
 msgstr ""
 
@@ -61026,9 +60981,6 @@ msgid "UserProfile|There are no projects available to be displayed here"
 msgstr ""
 
 msgid "UserProfile|This user doesn't have any followers"
-msgstr ""
-
-msgid "UserProfile|This user doesn't have any snippets"
 msgstr ""
 
 msgid "UserProfile|This user has a private profile"
@@ -61092,9 +61044,6 @@ msgid "UserProfile|at"
 msgstr ""
 
 msgid "UserProfile|made a private contribution"
-msgstr ""
-
-msgid "UserProfile|updated %{updated}"
 msgstr ""
 
 msgid "Username"
@@ -62311,9 +62260,6 @@ msgstr ""
 msgid "We found your token in a public project and have automatically revoked it to protect your account."
 msgstr ""
 
-msgid "We have detected that your message might be composed against %{linkStart}our guidelines%{linkEnd}. Please review our findings below:"
-msgstr ""
-
 msgid "We heard back from your device. You have been authenticated."
 msgstr ""
 
@@ -63295,9 +63241,6 @@ msgstr ""
 msgid "WorkItem|Add"
 msgstr ""
 
-msgid "WorkItem|Add %{linkStart}description templates%{linkEnd} to help your contributors communicate effectively!"
-msgstr ""
-
 msgid "WorkItem|Add %{workItemType}"
 msgstr ""
 
@@ -63323,12 +63266,6 @@ msgid "WorkItem|Ancestor"
 msgstr ""
 
 msgid "WorkItem|Ancestor not available"
-msgstr ""
-
-msgid "WorkItem|Apply template"
-msgstr ""
-
-msgid "WorkItem|Applying a template will replace the existing description. Any changes you have made will be lost."
 msgstr ""
 
 msgid "WorkItem|Apricot"
@@ -63380,9 +63317,6 @@ msgid "WorkItem|Child removal reverted"
 msgstr ""
 
 msgid "WorkItem|Child removed"
-msgstr ""
-
-msgid "WorkItem|Choose a template"
 msgstr ""
 
 msgid "WorkItem|Clear"
@@ -63712,9 +63646,6 @@ msgstr ""
 msgid "WorkItem|Select parent"
 msgstr ""
 
-msgid "WorkItem|Select template"
-msgstr ""
-
 msgid "WorkItem|Select type"
 msgstr ""
 
@@ -63890,9 +63821,6 @@ msgid "WorkItem|Type"
 msgstr ""
 
 msgid "WorkItem|Type changed."
-msgstr ""
-
-msgid "WorkItem|Unable to find selected template."
 msgstr ""
 
 msgid "WorkItem|Undo"
