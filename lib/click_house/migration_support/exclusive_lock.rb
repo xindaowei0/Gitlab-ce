@@ -18,7 +18,13 @@ module ClickHouse
           ttl = worker_class.click_house_worker_attrs[:migration_lock_ttl].from_now.utc
 
           Gitlab::Redis::SharedState.with do |redis|
-            redis.zadd(ACTIVE_WORKERS_REDIS_KEY, ttl.to_i, worker_id, gt: true)
+            current_score = redis.zscore(ACTIVE_WORKERS_REDIS_KEY, worker_id).to_i
+
+            if ttl.to_i > current_score
+              # DO NOT send 'gt: true' parameter to avoid compatibility
+              # problems with older Redis versions.
+              redis.zadd(ACTIVE_WORKERS_REDIS_KEY, ttl.to_i, worker_id)
+            end
 
             yield
           ensure

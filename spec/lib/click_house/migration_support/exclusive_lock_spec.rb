@@ -26,8 +26,10 @@ RSpec.describe ClickHouse::MigrationSupport::ExclusiveLock, feature_category: :d
   end
 
   describe '.register_running_worker' do
+    let(:worker_ttl) { 10.seconds }
+
     before do
-      TestWorker.click_house_migration_lock(10.seconds)
+      TestWorker.click_house_migration_lock(worker_ttl)
     end
 
     it 'yields without arguments' do
@@ -43,6 +45,67 @@ RSpec.describe ClickHouse::MigrationSupport::ExclusiveLock, feature_category: :d
         expect(described_class.active_sidekiq_workers?).to eq true
         travel 2.seconds
         expect(described_class.active_sidekiq_workers?).to eq false
+      end
+    end
+
+    it 'is compatible with Redis 6' do
+      redis_mock = instance_double(Redis)
+      allow(redis_mock).to receive(:zscore).and_return(1)
+      allow(redis_mock).to receive(:zadd)
+      allow(redis_mock).to receive(:zrem)
+      allow(Gitlab::Redis::SharedState).to receive(:with).and_yield(redis_mock)
+
+      described_class.register_running_worker(worker_class, 'test') do
+        next
+      end
+
+      # Ensure gt: true parameter is not passed
+      expect(redis_mock).to have_received(:zadd).with(
+        described_class::ACTIVE_WORKERS_REDIS_KEY,
+        worker_ttl.from_now.to_i,
+        'test'
+      )
+    end
+
+    context 'when scheduling the same worker concurrently', :freeze_time, :aggregate_failures do
+      let(:worker_name) { 'test' }
+
+      def get_ttl
+        Gitlab::Redis::SharedState.with do |redis|
+          redis.zrange(described_class::ACTIVE_WORKERS_REDIS_KEY, 0, -1, with_scores: true)[0][1]
+        end
+      end
+
+      context 'when ttl is in the future' do
+        it 'updates worker ttl' do
+          described_class.register_running_worker(worker_class, worker_name) do
+            old_ttl = get_ttl
+            expect(old_ttl).to eq((Time.current + worker_ttl).to_i)
+
+            travel 1.second
+
+            described_class.register_running_worker(worker_class, worker_name) do
+              new_ttl = get_ttl
+              expect(new_ttl).to be > old_ttl
+            end
+          end
+        end
+      end
+
+      context 'when ttl is in the past' do
+        it 'does not update worker ttl' do
+          described_class.register_running_worker(worker_class, worker_name) do
+            old_ttl = get_ttl
+            expect(old_ttl).to eq((Time.current + worker_ttl).to_i)
+
+            travel_to 1.second.ago
+
+            described_class.register_running_worker(worker_class, worker_name) do
+              new_ttl = get_ttl
+              expect(new_ttl).to eq(old_ttl)
+            end
+          end
+        end
       end
     end
   end
