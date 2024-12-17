@@ -49,6 +49,8 @@ class Environment < ApplicationRecord
 
   has_one :latest_opened_most_severe_alert, -> { open_order_by_severity }, class_name: 'AlertManagement::Alert', inverse_of: :environment
 
+  after_initialize :set_initial_auto_stop_setting
+
   before_validation :generate_slug, if: ->(env) { env.slug.blank? }
   before_validation :ensure_environment_tier
 
@@ -637,6 +639,10 @@ class Environment < ApplicationRecord
     else
       self.class.tiers[:other]
     end
+  end
+
+  def set_initial_auto_stop_setting
+    self.auto_stop_setting ||= :always
   end
 end
 
