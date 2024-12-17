@@ -249,7 +249,7 @@ export default {
 </script>
 <template>
   <content-editor-provider :content-editor="contentEditor">
-    <div class="md-area gl-overflow-hidden">
+    <div class="md-area">
       <editor-state-observer
         @docUpdate="notifyChange"
         @focus="onFocus"
@@ -257,7 +257,7 @@ export default {
         @keydown="$emit('keydown', $event)"
       />
       <content-editor-alert />
-      <div data-testid="content-editor" :class="{ 'is-focused': focused }">
+      <div data-testid="content-editor" class="gl-relative" :class="{ 'is-focused': focused }">
         <formatting-toolbar
           ref="toolbar"
           :supports-quick-actions="supportsQuickActions"

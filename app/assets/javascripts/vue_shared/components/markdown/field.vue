@@ -376,25 +376,27 @@ export default {
     class="js-vue-markdown-field md-area position-relative gfm-form"
     :data-uploads-path="uploadsPath"
   >
-    <markdown-header
-      :preview-markdown="previewMarkdown"
-      :line-content="lineContent"
-      :can-suggest="canSuggest"
-      :enable-preview="enablePreview"
-      :show-suggest-popover="showSuggestPopover"
-      :suggestion-start-index="suggestionsStartIndex"
-      :uploads-path="uploadsPath"
-      :markdown-preview-path="markdownPreviewPath"
-      :drawio-enabled="drawioEnabled"
-      :supports-quick-actions="supportsQuickActions"
-      data-testid="markdownHeader"
-      :restricted-tool-bar-items="restrictedToolBarItems"
-      @showPreview="showPreview"
-      @hidePreview="hidePreview"
-      @handleSuggestDismissed="() => $emit('handleSuggestDismissed')"
-    >
-      <template #header-buttons><slot name="header-buttons"></slot></template>
-    </markdown-header>
+    <div class="gl-sticky gl-top-9 gl-z-1 gl-rounded-t-lg gl-bg-default">
+      <markdown-header
+        :preview-markdown="previewMarkdown"
+        :line-content="lineContent"
+        :can-suggest="canSuggest"
+        :enable-preview="enablePreview"
+        :show-suggest-popover="showSuggestPopover"
+        :suggestion-start-index="suggestionsStartIndex"
+        :uploads-path="uploadsPath"
+        :markdown-preview-path="markdownPreviewPath"
+        :drawio-enabled="drawioEnabled"
+        :supports-quick-actions="supportsQuickActions"
+        data-testid="markdownHeader"
+        :restricted-tool-bar-items="restrictedToolBarItems"
+        @showPreview="showPreview"
+        @hidePreview="hidePreview"
+        @handleSuggestDismissed="() => $emit('handleSuggestDismissed')"
+      >
+        <template #header-buttons><slot name="header-buttons"></slot></template>
+      </markdown-header>
+    </div>
     <div v-show="!previewMarkdown" class="md-write-holder">
       <div class="zen-backdrop">
         <slot name="textarea"></slot>

@@ -127,6 +127,10 @@
   min-height: 32px;
 }
 
+.md-header, .sticky-formatting-toolbar {
+  background: var(--gl-control-background-color-default);
+}
+
 .md-header .nav-links {
   display: flex;
   flex-flow: row wrap;
