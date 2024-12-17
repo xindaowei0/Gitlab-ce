@@ -67,10 +67,6 @@ include:
   rules:
     - when: always
 
-.rules:download-knapsack:
-  rules:
-    - when: always
-
 .rules:trigger-omnibus:
   rules:
     - *never-if-skip-omnibus-trigger
@@ -204,5 +200,4 @@ include:
   rules:
     - <<: *not-canonical-project
       when: never
-    - if: '$KNAPSACK_GENERATE_REPORT == "true"'
-      when: always
+    - *default-branch

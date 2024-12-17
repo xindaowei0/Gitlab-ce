@@ -35,7 +35,7 @@ RSpec.describe QA::Tools::KnapsackReportUpdater do
         {
           action: "update",
           file_path: "qa/knapsack/master_report.json",
-          content: JSON.pretty_generate(merged_report)
+          content: "#{JSON.pretty_generate(merged_report)}\n"
         }
       ]
     }))

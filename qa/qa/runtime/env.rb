@@ -659,6 +659,20 @@ module QA
         enabled?(ENV["QA_NO_ADMIN_ENV"], default: false) || gitlab_host == "gitlab.com"
       end
 
+      # Test run type
+      #
+      # @return [String]
+      def run_type
+        ENV["QA_RUN_TYPE"].presence
+      end
+
+      # Ignore runtime data when generating knapsack reports
+      #
+      # @return [Boolean]
+      def ignore_runtime_data?
+        enabled?(ENV["QA_IGNORE_RUNTIME_DATA"], default: false)
+      end
+
       private
 
       # Gitlab host tests are running against

@@ -76,7 +76,7 @@ module QA
             {
               action: "update",
               file_path: "qa/knapsack/master_report.json",
-              content: JSON.pretty_generate(Support::KnapsackReport.merged_report.sort.to_h)
+              content: "#{JSON.pretty_generate(Support::KnapsackReport.merged_report.sort.to_h)}\n"
             }
           ]
         })

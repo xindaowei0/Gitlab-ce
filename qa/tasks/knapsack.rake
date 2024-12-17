@@ -42,27 +42,15 @@ namespace :knapsack do
     end
   end
 
-  desc "Create knapsack reports from existing reports for selective jobs"
-  task :create_reports_for_selective do
-    qa_tests = ENV["QA_TESTS"]
-    if qa_tests.blank?
-      next QA::Runtime::Logger.info("QA_TESTS not set, skipping report creation for selective execution")
-    end
-
-    reports = Dir.glob("knapsack/*").map { |file| file.match(%r{.*/(.*)?\.json})[1] }
-    reports.each do |report_name|
-      next unless report_name.include?('-selective-parallel')
-
-      QA::Support::KnapsackReport.new(report_name).create_for_selective(qa_tests)
-    rescue StandardError => e
-      QA::Runtime::Logger.error("Failed to create report '#{report_name}', error: #{e}")
-    end
-  end
-
   desc "Merge and upload knapsack report"
   task :upload, [:glob] do |_task, args|
     QA::Support::KnapsackReport.configure!
     QA::Support::KnapsackReport.upload_report(args[:glob])
+  end
+
+  desc "Create and upload custom report for all tests in pipeline"
+  task :upload_custom_report, [:glob] do |_task, args|
+    QA::Support::KnapsackReport.upload_custom_report(args[:glob])
   end
 
   desc "Report long running spec files"
