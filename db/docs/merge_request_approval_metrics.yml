@@ -1,0 +1,14 @@
+---
+table_name: merge_request_approval_metrics
+classes:
+- MergeRequestApprovalMetric
+feature_categories:
+- code_review
+description: Stores approval metrics for merge requests, including the last approval
+  timestamp
+introduced_by_url: # TODO : Add MR related to the this change
+milestone: # TODO : Add milestone
+gitlab_schema: gitlab_main_cell
+sharding_key:
+  merge_request_id: merge_requests
+table_size: small
