@@ -22,6 +22,10 @@ module Types
         method: :widgets,
         experiment: { milestone: '16.7' }
 
+      field :supported_conversion_types, [Types::WorkItems::TypeType],
+        null: true,
+        description: 'Supported conversion types for the work item type.'
+
       def widget_definitions
         object.widgets(context[:resource_parent])
       end

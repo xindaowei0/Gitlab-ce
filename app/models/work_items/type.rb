@@ -172,6 +172,11 @@ module WorkItems
       }
     end
 
+    def supported_conversion_types
+      # TODO - IMPLEMENTATION PENDING
+      [self]
+    end
+
     def allowed_child_types(cache: false)
       cached_data = cache ? with_reactive_cache { |query_data| query_data[:allowed_child_types_by_name] } : nil
 
