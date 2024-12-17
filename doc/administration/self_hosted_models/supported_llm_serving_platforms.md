@@ -15,7 +15,6 @@ DETAILS:
 > - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/12972) in GitLab 17.1 [with a flag](../../administration/feature_flags.md) named `ai_custom_model`. Disabled by default.
 > - [Enabled on self-managed](https://gitlab.com/groups/gitlab-org/-/epics/15176) in GitLab 17.6.
 > - Changed to require GitLab Duo add-on in GitLab 17.6 and later.
-> - Feature flag `ai_custom_model` removed in GitLab 17.8
 
 There are multiple platforms available to host your self-hosted Large Language Models (LLMs). Each platform has unique features and benefits that can cater to different needs. The following documentation summarises the currently supported options:
 
@@ -25,21 +24,6 @@ There are multiple platforms available to host your self-hosted Large Language M
    A high-performance inference server optimized for serving LLMs with memory efficiency. It supports model parallelism and integrates easily with existing workflows.
    - [vLLM Installation Guide](https://docs.vllm.ai/en/latest/getting_started/installation.html)
    - [vLLM Supported Models](https://docs.vllm.ai/en/latest/models/supported_models.html)
-
-   For information on available options when using vLLM to run a model, see the [vLLM documentation on engine arguments](https://docs.vllm.ai/en/stable/models/engine_args.html).
-
-   For example, to set up and run the Mistral model, run the following command:
-
-   ```shell
-   HF_TOKEN=HUGGING_FACE_TOKEN python -m vllm.entrypoints.openai.api_server \
-      --model mistralai/Mistral-7B-Instruct-v0.3 \
-      --served-model-name Mistral-7B-Instruct-v0.3 \
-      --tensor-parallel-size 8 \
-      --tokenizer_mode mistral \
-      --load_format mistral \
-      --config_format mistral \
-      --tokenizer mistralai/Mistral-7B-Instruct-v0.3
-   ```
 
 ## For cloud-hosted model deployments
 

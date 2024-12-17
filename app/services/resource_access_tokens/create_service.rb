@@ -21,11 +21,9 @@ module ResourceAccessTokens
 
       return error(s_('AccessTokens|Access token limit reached')) if reached_access_token_limit?
 
-      response = create_user
+      user = create_user
 
-      return error(response.message) if response.error?
-
-      user = response.payload[:user]
+      return error(user.errors.full_messages.to_sentence) unless user.persisted?
 
       user.update!(external: true) if current_user.external?
 
@@ -104,8 +102,7 @@ module ResourceAccessTokens
         name: params[:name] || "#{resource_type}_bot",
         impersonation: false,
         scopes: params[:scopes] || default_scopes,
-        expires_at: pat_expiration,
-        description: params[:description]
+        expires_at: pat_expiration
       }
     end
 

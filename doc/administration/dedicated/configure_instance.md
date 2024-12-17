@@ -263,18 +263,10 @@ connections made from the tenant instance are directed through the PrivateLink i
 
 ### Private hosted zones
 
-A private hosted zone (PHZ) creates custom DNS aliases (CNAMEs) that resolve in your GitLab Dedicated instance's network. 
+You can use a private hosted zone (PHZ) if:
 
-Use a PHZ when you want to:
-
-- Create multiple DNS names or aliases that use a single endpoint, such as when running a reverse proxy to connect to multiple services.
-- Use a private domain that cannot be validated by public DNS.
-
-PHZs are commonly used with reverse PrivateLink to create readable domain names instead of using AWS-generated endpoint names. For example, you can use `alpha.beta.tenant.gitlab-dedicated.com` instead of `vpce-0987654321fedcba0-k99y1abc.vpce-svc-0a123bcd4e5f678gh.eu-west-1.vpce.amazonaws.com`.
-
-In some cases, you can also use PHZs to create aliases that resolve to publicly accessible DNS names. For example, you can create an internal DNS name that resolves to a public endpoint when you need internal systems to access a service through its private name.
-
-#### PHZ domain structure
+- You have multiple DNS names or aliases that will be accessed using a single endpoint. For example, if you are running a reverse proxy to connect to more than one service in your environment.
+- The domain you want to use is not public and cannot be validated for use by private DNS.
 
 When using your GitLab Dedicated instance's domain as part of an alias, you must include two subdomains before the main domain, where:
 
@@ -317,7 +309,7 @@ If you are unable to use Switchboard to add a private hosted zone, you can open 
 
 ## Custom certificates
 
-Custom certificates establish trust between your GitLab Dedicated instance and certificates signed by non-public Certificate Authorities (CA). If you want to connect to a service that uses a certificate signed by a private or internal CA, you must first add that certificate to your GitLab Dedicated instance.
+In some cases, the GitLab Dedicated instance can't reach an internal service you own because it exposes a certificate that can't be validated using a public Certification Authority (CA). In these cases, custom certificates are required.
 
 ### Add a custom certificate with Switchboard
 
@@ -543,10 +535,7 @@ Logs stored in the S3 bucket are retained indefinitely, until the one year reten
 To gain read only access to the S3 bucket with your application logs:
 
 1. Open a [support ticket](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=4414917877650) with the title `Customer Log Access`.
-1. In the body of the ticket, include a list of IAM Principal Amazon Resource Names (ARNs) that require access to the logs from the S3 bucket. The ARNs can be for users or roles.
-   
-   NOTE:
-   Specify the full ARN path without wildcards (`*`). Wildcard characters are not supported. GitLab team members can read more about the proposed feature to add wildcard support in this confidential issue: [7010](https://gitlab.com/gitlab-com/gl-infra/gitlab-dedicated/team/-/issues/7010).
+1. In the body of the ticket, include a list of IAM Principal Amazon Resource Names (users or roles) that require access to the logs from the S3 bucket.
 
 GitLab provides the name of the S3 bucket. Your authorized users or roles can then access all objects in the bucket. To verify access, you can use the [AWS CLI](https://aws.amazon.com/cli/).
 

@@ -1,6 +1,6 @@
 ---
-stage: Fulfillment
-group: Provision
+stage: Software Supply Chain Security
+group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
@@ -220,8 +220,7 @@ To integrate Microsoft Azure AD, you:
 
 To configure for a GitLab.com group:
 
-1. On the left sidebar, select **Search or go to** and find your group.
-   This group must be at the top level.
+1. On the left sidebar, select **Search or go to** and find your top-level group.
 1. Select **Settings > SAML SSO**.
 1. Configure [SAML SSO for the group](../../../user/group/saml_sso/index.md).
 1. In the **Microsoft Azure integration** section, select the **Enable Microsoft Azure integration for this group** checkbox.
@@ -264,8 +263,7 @@ When global group memberships lock is enabled:
   - Share a project with other groups.
 
     NOTE:
-    You cannot set groups or subgroups as [Code Owners](../../project/codeowners/index.md).
-    The Code Owners feature requires direct group memberships, which are not possible when this lock is enabled.
+    This limits the use of groups in other product features such as [adding a group as a Code Owner](../../project/codeowners/index.md#add-a-group-as-a-code-owner).
 
   - Invite members to a project created in a group.
 

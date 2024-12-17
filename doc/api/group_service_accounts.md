@@ -4,17 +4,17 @@ group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
-# Group service accounts API
+# Group service accounts
 
 DETAILS:
 **Tier:** Premium, Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-Use this API to interact with service accounts for your groups. For more information, see [Service accounts](../user/profile/service_accounts.md).
+Interact with [service accounts](../user/profile/service_accounts.md) by using the REST API.
 
 Prerequisites:
 
-- You must have administrator access to the self-managed instance, or have the Owner role for the GitLab.com group.
+- You must be an administrator of the self-managed instance, or have the Owner role for the GitLab.com group.
 
 ## List service account users
 
@@ -141,7 +141,7 @@ Parameters:
 | `user_id` | integer | yes      | The ID of a service account user.                            |
 | `name`    | string  | yes      | The name of the personal access token. |
 | `scopes`  | array   | yes      | Array of scopes of the personal access token. See [personal access token scopes](../user/profile/personal_access_tokens.md#personal-access-token-scopes) for possible values. |
-| `expires_at` | date | no      | Expiration date of the access token in ISO format (`YYYY-MM-DD`). If undefined, the date is set to the [maximum allowable lifetime limit](../user/profile/personal_access_tokens.md#access-token-expiration). |
+| `expires_at` | date | no      | The personal access token expiry date. When left blank, the token follows the [standard rule of expiry for personal access tokens](../user/profile/personal_access_tokens.md#access-token-expiration). To specify no expiration date, omit this key. |
 
 Example request:
 
@@ -169,8 +169,6 @@ Example response:
 ## Rotate a personal access token for a service account user
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/406781) in GitLab 16.1.
-
-Creates a new token valid for one week and revokes any previous tokens.
 
 This API endpoint works on top-level groups only. It does not work on subgroups.
 

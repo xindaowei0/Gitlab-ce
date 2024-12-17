@@ -21,7 +21,6 @@ A service account:
   - Bot user.
 - Is listed in group membership as a service account.
 - Cannot sign in to GitLab through the UI.
-- Does not receive notification emails because it is a non-human account with an invalid email.
 
 You should use service accounts in pipelines or integrations where credentials must be
 set up and maintained without being impacted by changes in human user membership.
@@ -56,12 +55,14 @@ How you create an account differs depending on whether you are a:
 
 > - Introduced for GitLab.com in GitLab 16.3
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/163726) in GitLab 17.5 [with a feature flag](../../administration/feature_flags.md) named `allow_top_level_group_owners_to_create_service_accounts` for GitLab Self-Managed. Disabled by default.
-> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/172502) in GitLab 17.6. Feature flag `allow_top_level_group_owners_to_create_service_accounts` removed.
+
+FLAG:
+On GitLab self-managed, by default this feature is not available. To make it available, an administrator can [enable the feature flag](../../administration/feature_flags.md) named `allow_top_level_group_owners_to_create_service_accounts`. On GitLab.com, this feature is available.
 
 Prerequisites:
 
 - You must have the Owner role in a top-level group.
-- For GitLab self-managed or GitLab Dedicated, top-level group Owners must be [allowed to create service accounts](../../administration/settings/account_and_limit_settings.md#allow-top-level-group-owners-to-create-service-accounts).
+- For GitLab self-managed, top-level group Owners must be [allowed to create service accounts](../../administration/settings/account_and_limit_settings.md#allow-top-level-group-owners-to-create-service-accounts).
 
 1. [Create a service account](../../api/group_service_accounts.md#create-a-service-account-user).
 
@@ -210,15 +211,3 @@ If you are not an administrator for the instance or group a service account is a
 - [Project access tokens - bot users](../project/settings/project_access_tokens.md#bot-users-for-projects)
 - [Group access tokens - bot users](../group/settings/group_access_tokens.md#bot-users-for-groups)
 - [Internal users](../../administration/internal_users.md#internal-users)
-
-## Troubleshooting
-
-### "You are about to incur additional charges" warning when adding a service account
-
-When you add a service account, you might see a warning message stating that this action will incur additional charges due to exceeding the subscription seat count.
-This behavior is being tracked in [issue 433141](https://gitlab.com/gitlab-org/gitlab/-/issues/433141).
-
-Adding a service account does not:
-
-- Incur additional charges.
-- Increase your seat usage count after you've added the account.

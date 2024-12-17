@@ -1,8 +1,9 @@
 import InputValidator from '~/validators/input_validator';
 
-// The format of the email is validated by the default `type="email"` input field.
-// In addition, the email should contain a top-level domain of at least two alphabetical characters.
-const emailRegexPattern = /.+\.[a-zA-Z]{2,}/;
+// It checks if email contains at least one character, number or whatever except
+// another "@" or whitespace before "@", at least two characters except
+// another "@" or whitespace after "@" and one dot in between
+const emailRegexPattern = /[^@\s]+@[^@\s]+\.[^@\s]+/;
 const hintMessageSelector = '.validation-hint';
 const warningMessageSelector = '.validation-warning';
 
