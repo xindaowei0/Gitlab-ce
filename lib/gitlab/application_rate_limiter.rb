@@ -320,7 +320,7 @@ module Gitlab
         scoped_user = [scope].flatten.find { |s| s.is_a?(User) }
         return unless scoped_user
 
-        scoped_user.username.downcase.in?(users_allowlist)
+        scoped_user.username.downcase.in?(users_allowlist.map(&:downcase))
       end
     end
   end
