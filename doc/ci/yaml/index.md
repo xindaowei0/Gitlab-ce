@@ -1377,7 +1377,6 @@ job:
   them fail with a [`could not retrieve the needed artifacts` error](../jobs/job_artifacts_troubleshooting.md#error-message-this-job-could-not-start-because-it-could-not-retrieve-the-needed-artifacts).
   Set the expiry time to be longer, or use [`dependencies`](#dependencies) in later jobs
   to ensure they don't try to fetch expired artifacts.
-- `artifacts:expire_in` doesn't affect GitLab Pages deployments. To configure Pages deployments' expiry, use [`pages:pages.expire_in`](#pagespagesexpire_in).
 
 #### `artifacts:expose_as`
 
@@ -3535,9 +3534,8 @@ Use `expire_in` to specify how long a deployment should be available before
 it expires. After the deployment is expired, it's deactivated by a cron
 job running every 10 minutes.
 
-By default, [parallel deployments](../../user/project/pages/index.md#parallel-deployments) expire
-automatically after 24 hours.
-To disable this behavior, set the value to `never`.
+Extra deployments expire by default. To prevent them from expiring, set the
+value to `never`.
 
 **Keyword type**: Job keyword. You can use it only as part of a `pages` job.
 
@@ -4368,7 +4366,6 @@ relative to `refs/heads/branch1` and the pipeline source is a merge request even
 #### `rules:exists`
 
 > - CI/CD variable support [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/283881) in GitLab 15.6.
-> - Maximum number of checks against `exists` patterns or file paths [increased](https://gitlab.com/gitlab-org/gitlab/-/issues/227632) from 10,000 to 50,000 in GitLab 17.7.
 
 Use `exists` to run a job when certain files exist in the repository.
 
@@ -4408,13 +4405,13 @@ In this example:
 - Glob patterns are interpreted with Ruby's [`File.fnmatch`](https://docs.ruby-lang.org/en/master/File.html#method-c-fnmatch)
   with the [flags](https://docs.ruby-lang.org/en/master/File/Constants.html#module-File::Constants-label-Filename+Globbing+Constants+-28File-3A-3AFNM_-2A-29)
   `File::FNM_PATHNAME | File::FNM_DOTMATCH | File::FNM_EXTGLOB`.
-- For performance reasons, GitLab performs a maximum of 50,000 checks against
-  `exists` patterns or file paths. After the 50,000th check, rules with patterned
+- For performance reasons, GitLab performs a maximum of 10,000 checks against
+  `exists` patterns or file paths. After the 10,000th check, rules with patterned
   globs always match. In other words, the `exists` rule always assumes a match in
-  projects with more than 50,000 files, or if there are fewer than 50,000 files but
-  the `exists` rules are checked more than 50,000 times.
-  - If there are multiple patterned globs, the limit is 50,000 divided by the number
-    of globs. For example, a rule with 5 patterned globs has file limit of 10,000.
+  projects with more than 10,000 files, or if there are fewer than 10,000 files but
+  the `exists` rules are checked more than 10,000 times.
+  - If there are multiple patterned globs, the limit is 10,000 divided by the number
+    of globs. For example, a rule with 4 patterned globs has file limit of 2500.
 - A maximum of 50 patterns or file paths can be defined per `rules:exists` section.
 - `exists` resolves to `true` if any of the listed files are found (an `OR` operation).
 - With job-level `rules:exists`, GitLab searches for the files in the project and
@@ -5236,7 +5233,7 @@ be assigned every tag listed in the job.
 
 **Supported values**:
 
-- An array of tag names, which are case sensitive.
+- An array of tag names.
 - CI/CD variables [are supported](../variables/where_variables_can_be_used.md#gitlab-ciyml-file).
 
 **Example of `tags`**:

@@ -97,12 +97,7 @@ class GitlabSchema < GraphQL::Schema
       elsif gid.model_class.respond_to?(:lazy_find)
         gid.model_class.lazy_find(gid.model_id)
       else
-        begin
-          gid.find
-        # other if conditions return nil when the record is not found
-        rescue ActiveRecord::RecordNotFound
-          nil
-        end
+        gid.find
       end
     end
 

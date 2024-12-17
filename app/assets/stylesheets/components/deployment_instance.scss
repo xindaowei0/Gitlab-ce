@@ -52,7 +52,7 @@
     border-color: $gray-500;
 
     &.link:hover {
-      background-color: $gray-300;
+      @apply gl-bg-disabled;
       border-color: $gray-900;
     }
   }

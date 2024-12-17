@@ -69,7 +69,7 @@ ul.related-merge-requests > li gl-emoji {
   }
 
   &.open {
-    @apply gl-text-success;
+    color: $green-500;
   }
 }
 
