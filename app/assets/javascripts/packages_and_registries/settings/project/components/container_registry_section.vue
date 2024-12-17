@@ -43,10 +43,8 @@ export default {
       </gl-sprintf>
     </template>
     <template #default>
-      <div class="gl-flex gl-flex-col gl-gap-5">
-        <container-protection-rules v-if="showProtectedContainersSettings" />
-        <container-expiration-policy />
-      </div>
+      <container-protection-rules v-if="showProtectedContainersSettings" />
+      <container-expiration-policy />
     </template>
   </settings-block>
 </template>
