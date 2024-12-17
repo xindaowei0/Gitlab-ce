@@ -1,5 +1,5 @@
 <script>
-import { GlAlert, GlSprintf, GlLink, GlCard, GlButton } from '@gitlab/ui';
+import { GlAlert, GlSprintf, GlLink, GlCard, GlButton, GlLoadingIcon } from '@gitlab/ui';
 import {
   CONTAINER_CLEANUP_POLICY_TITLE,
   CONTAINER_CLEANUP_POLICY_DESCRIPTION,
@@ -15,13 +15,16 @@ import {
 import expirationPolicyQuery from '~/packages_and_registries/settings/project/graphql/queries/get_expiration_policy.query.graphql';
 import SettingsSection from '~/vue_shared/components/settings/settings_section.vue';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
+import ContainerExpirationPolicyEnabledText from '~/packages_and_registries/settings/project/components/container_expiration_policy_enabled_text.vue';
 
 export default {
   components: {
+    ContainerExpirationPolicyEnabledText,
     SettingsSection,
     GlAlert,
     GlSprintf,
     GlLink,
+    GlLoadingIcon,
     GlCard,
     GlButton,
   },
@@ -125,7 +128,11 @@ export default {
           </template>
         </gl-sprintf>
       </p>
-      <p v-if="!isCleanupEnabled" data-testid="empty-cleanup-policy" class="gl-mb-0 gl-text-subtle">
+      <container-expiration-policy-enabled-text
+        v-if="isCleanupEnabled"
+        :next-run-at="containerTagsExpirationPolicy.nextRunAt"
+      />
+      <p v-else data-testid="empty-cleanup-policy" class="gl-mb-0 gl-text-subtle">
         {{
           s__(
             'ContainerRegistry|Registry cleanup disabled. Either no cleanup policies enabled, or this project has no container images.',
@@ -133,7 +140,10 @@ export default {
         }}
       </p>
     </template>
-    <template v-else-if="!isLoading" #default>
+    <template v-else-if="isLoading" #default>
+      <gl-loading-icon size="sm" class="gl-my-5" />
+    </template>
+    <template v-else #default>
       <gl-alert
         v-if="showDisabledFormMessage"
         :dismissible="false"
