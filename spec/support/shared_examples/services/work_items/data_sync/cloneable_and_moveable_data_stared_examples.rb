@@ -94,6 +94,10 @@ RSpec.shared_examples 'cloneable and moveable widget data' do
     work_item.reload.customer_relations_contacts
   end
 
+  def work_item_parent(work_item)
+    work_item.reload.work_item_parent
+  end
+
   let_it_be(:users) { create_list(:user, 3) }
   let_it_be(:thumbs_ups) { create_list(:award_emoji, 2, name: 'thumbsup', awardable: original_work_item) }
   let_it_be(:thumbs_downs) { create_list(:award_emoji, 2, name: 'thumbsdown', awardable: original_work_item) }
@@ -173,6 +177,12 @@ RSpec.shared_examples 'cloneable and moveable widget data' do
     timelogs.pluck(:user_id, :time_spent)
   end
 
+  let_it_be(:parent) do
+    parent = create(:work_item, :epic)
+    create(:parent_link, work_item: original_work_item, work_item_parent: parent)
+    parent
+  end
+
   let_it_be(:move) { WorkItems::DataSync::MoveService }
   let_it_be(:clone) { WorkItems::DataSync::CloneService }
 
@@ -186,7 +196,8 @@ RSpec.shared_examples 'cloneable and moveable widget data' do
       { widget_name: :subscriptions,               eval_value: :work_item_subscriptions,      expected_data: subscriptions, operations: [move] },
       { widget_name: :sent_notifications,          eval_value: :work_item_sent_notifications, expected_data: notifications, operations: [move] },
       { widget_name: :timelogs,                    eval_value: :work_item_timelogs,           expected_data: timelogs,      operations: [move] },
-      { widget_name: :customer_relations_contacts, eval_value: :work_item_crm_contacts,       expected_data: crm_contacts,  operations: [move, clone] }
+      { widget_name: :customer_relations_contacts, eval_value: :work_item_crm_contacts,       expected_data: crm_contacts,  operations: [move, clone] },
+      { widget_name: :work_item_parent,            eval_value: :work_item_parent,             expected_data: parent,        operations: [move, clone] }
     ]
   end
   # rubocop: enable Layout/LineLength
