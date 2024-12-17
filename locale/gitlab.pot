@@ -6088,6 +6088,12 @@ msgstr ""
 msgid "An error occured fetching failed jobs count"
 msgstr ""
 
+msgid "An error occured when subscribing to the comment temperature updates. Please try again."
+msgstr ""
+
+msgid "An error occured while parsing comment temperature. Please try again."
+msgstr ""
+
 msgid "An error occurred creating the new branch."
 msgstr ""
 
@@ -13781,6 +13787,9 @@ msgid "Comment Templates"
 msgstr ""
 
 msgid "Comment added to the timeline."
+msgstr ""
+
+msgid "Comment anyway"
 msgstr ""
 
 msgid "Comment could not be submitted. Please check your network connection and try again."
@@ -23377,6 +23386,9 @@ msgstr ""
 msgid "Failed to mark this issue as a duplicate because referenced issue was not found."
 msgstr ""
 
+msgid "Failed to measure the comment temperature. Please try again."
+msgstr ""
+
 msgid "Failed to move this issue because label was not found."
 msgstr ""
 
@@ -23393,6 +23405,9 @@ msgid "Failed to protect the branch"
 msgstr ""
 
 msgid "Failed to publish issue on status page."
+msgstr ""
+
+msgid "Failed to regenerate unique domain"
 msgstr ""
 
 msgid "Failed to remove a Zoom meeting"
@@ -25268,6 +25283,9 @@ msgstr ""
 msgid "GitLabPages|Access pages"
 msgstr ""
 
+msgid "GitLabPages|Are you sure you want to regenerate the unique domain? The previous URL will stop working."
+msgstr ""
+
 msgid "GitLabPages|Are you sure?"
 msgstr ""
 
@@ -25305,6 +25323,9 @@ msgid "GitLabPages|Only project maintainers can remove pages"
 msgstr ""
 
 msgid "GitLabPages|Pages"
+msgstr ""
+
+msgid "GitLabPages|Regenerate unique domain"
 msgstr ""
 
 msgid "GitLabPages|Remove certificate"
@@ -42318,6 +42339,9 @@ msgstr ""
 msgid "Proceed"
 msgstr ""
 
+msgid "Proceed with caution."
+msgstr ""
+
 msgid "Product Analytics"
 msgstr ""
 
@@ -45559,6 +45583,9 @@ msgid "PushoverService|See project %{project_full_name}"
 msgstr ""
 
 msgid "PushoverService|Total commits count: %{total_commits_count}"
+msgstr ""
+
+msgid "Q got your message!"
 msgstr ""
 
 msgid "QualitySummary|Project quality"
@@ -54601,6 +54628,9 @@ msgstr ""
 msgid "Successfully linked ID(s): %{item_ids}."
 msgstr ""
 
+msgid "Successfully regenerated unique domain"
+msgstr ""
+
 msgid "Successfully removed email."
 msgstr ""
 
@@ -58374,6 +58404,9 @@ msgstr ""
 msgid "Todos|requested an OKR update for %{what}"
 msgstr ""
 
+msgid "Todos|requested an OKR update for %{which}"
+msgstr ""
+
 msgid "Todos|reviewed your merge request"
 msgstr ""
 
@@ -59839,6 +59872,9 @@ msgstr ""
 msgid "Updated date"
 msgstr ""
 
+msgid "Updated. Check again"
+msgstr ""
+
 msgid "Updating"
 msgstr ""
 
@@ -60278,6 +60314,9 @@ msgid "Use %{code_start}::%{code_end} to create a %{link_start}scoped label set%
 msgstr ""
 
 msgid "Use .gitlab-ci.yml"
+msgstr ""
+
+msgid "Use Amazon Q to streamline development workflow and project upgrades (Beta)"
 msgstr ""
 
 msgid "Use CRON syntax. %{linkStart}Learn more.%{linkEnd}"
@@ -62272,6 +62311,9 @@ msgstr ""
 msgid "We found your token in a public project and have automatically revoked it to protect your account."
 msgstr ""
 
+msgid "We have detected that your message might be composed against %{linkStart}our guidelines%{linkEnd}. Please review our findings below:"
+msgstr ""
+
 msgid "We heard back from your device. You have been authenticated."
 msgstr ""
 
@@ -63140,6 +63182,9 @@ msgstr ""
 msgid "Work Item type with id %{id} was not found"
 msgstr ""
 
+msgid "Work Item|Epic"
+msgstr ""
+
 msgid "Work in progress (open and unassigned)"
 msgstr ""
 
@@ -63283,6 +63328,9 @@ msgstr ""
 msgid "WorkItem|Aqua"
 msgstr ""
 
+msgid "WorkItem|Are you sure you want to cancel creating this %{workItemType}?"
+msgstr ""
+
 msgid "WorkItem|Are you sure you want to cancel editing?"
 msgstr ""
 
@@ -63365,6 +63413,9 @@ msgid "WorkItem|Configure work items such as epics, issues, and tasks to represe
 msgstr ""
 
 msgid "WorkItem|Contacts"
+msgstr ""
+
+msgid "WorkItem|Continue editing"
 msgstr ""
 
 msgid "WorkItem|Convert to child item"
