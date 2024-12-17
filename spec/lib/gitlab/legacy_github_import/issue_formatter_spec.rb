@@ -3,15 +3,14 @@
 require 'spec_helper'
 
 RSpec.describe Gitlab::LegacyGithubImport::IssueFormatter, :clean_gitlab_redis_shared_state, feature_category: :importers do
-  include Import::GiteaHelper
-
   let_it_be(:project) do
     create(
       :project,
       :with_import_url,
       :import_user_mapping_enabled,
-      :in_group,
-      import_type: ::Import::SOURCE_GITEA)
+      import_type: ::Import::SOURCE_GITEA,
+      namespace: create(:namespace, path: 'octocat')
+    )
   end
 
   let_it_be(:source_user_mapper) do
@@ -149,7 +148,7 @@ RSpec.describe Gitlab::LegacyGithubImport::IssueFormatter, :clean_gitlab_redis_s
         let(:raw_data) { base_data.merge(assignee: octocat) }
 
         before do
-          stub_user_mapping_chain(project, false)
+          allow(project).to receive_message_chain(:import_data, :user_mapping_enabled?).and_return(false)
         end
 
         it 'returns nil as assignee_id when is not a GitLab user' do
@@ -217,7 +216,7 @@ RSpec.describe Gitlab::LegacyGithubImport::IssueFormatter, :clean_gitlab_redis_s
         let(:raw_data) { base_data.merge(user: octocat) }
 
         before do
-          stub_user_mapping_chain(project, false)
+          allow(project).to receive_message_chain(:import_data, :user_mapping_enabled?).and_return(false)
         end
 
         it 'returns project creator_id as author_id when is not a GitLab user' do
@@ -257,9 +256,10 @@ RSpec.describe Gitlab::LegacyGithubImport::IssueFormatter, :clean_gitlab_redis_s
       create(
         :project,
         :with_import_url,
-        :in_group,
         :import_user_mapping_enabled,
-        import_type: ::Import::SOURCE_GITHUB)
+        import_type: ::Import::SOURCE_GITHUB,
+        namespace: create(:namespace, path: 'octocat-github')
+      )
     end
 
     let_it_be(:source_user_mapper) do
@@ -407,7 +407,7 @@ RSpec.describe Gitlab::LegacyGithubImport::IssueFormatter, :clean_gitlab_redis_s
 
     context 'when user contribution mapping is disabled' do
       before do
-        stub_user_mapping_chain(project, false)
+        allow(project).to receive_message_chain(:import_data, :user_mapping_enabled?).and_return(false)
       end
 
       it 'does not push any placeholder references' do

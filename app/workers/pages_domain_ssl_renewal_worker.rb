@@ -14,6 +14,6 @@ class PagesDomainSslRenewalWorker # rubocop:disable Scalability/IdempotentWorker
     return unless domain&.enabled?
     return unless ::Gitlab::LetsEncrypt.enabled?
 
-    ::Pages::Domains::ObtainLetsEncryptCertificateService.new(domain).execute
+    ::PagesDomains::ObtainLetsEncryptCertificateService.new(domain).execute
   end
 end

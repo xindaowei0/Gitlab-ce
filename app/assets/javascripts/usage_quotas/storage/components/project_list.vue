@@ -1,10 +1,9 @@
 <script>
-import { GlTable, GlLink, GlSprintf } from '@gitlab/ui';
+import { GlTable, GlLink, GlSprintf, GlIcon } from '@gitlab/ui';
 import { __ } from '~/locale';
 import ProjectAvatar from '~/vue_shared/components/project_avatar.vue';
 import NumberToHumanSize from '~/vue_shared/components/number_to_human_size/number_to_human_size.vue';
 import HelpPageLink from '~/vue_shared/components/help_page_link/help_page_link.vue';
-import HelpIcon from '~/vue_shared/components/help_icon/help_icon.vue';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import StorageTypeHelpLink from './storage_type_help_link.vue';
 import StorageTypeWarning from './storage_type_warning.vue';
@@ -15,7 +14,7 @@ export default {
     GlTable,
     GlLink,
     GlSprintf,
-    HelpIcon,
+    GlIcon,
     ProjectAvatar,
     NumberToHumanSize,
     HelpPageLink,
@@ -170,7 +169,7 @@ export default {
             href="user/storage_usage_quotas#view-project-fork-storage-usage"
             target="_blank"
           >
-            <help-icon size="small" />
+            <gl-icon name="question-o" :size="12" />
           </help-page-link>
         </div>
       </template>

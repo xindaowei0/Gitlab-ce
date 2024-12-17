@@ -377,12 +377,9 @@ namespace_details:
   - table: users
     column: creator_id
     on_delete: async_nullify
-notes:
-  - table: vulnerabilities
-    column: noteable_id
-    conditions:
-      - column: noteable_type
-        value: "Vulnerability"
+namespaces:
+  - table: organizations
+    column: organization_id
     on_delete: async_delete
 notification_settings:
   - table: users

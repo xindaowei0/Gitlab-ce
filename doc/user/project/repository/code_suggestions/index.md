@@ -24,17 +24,113 @@ GitLab Duo requires GitLab 17.2 and later for the best user experience and resul
 
 Use GitLab Duo Code Suggestions to write code more efficiently by using generative AI to suggest code while you're developing.
 
+Code Suggestions uses code completion and code generation:
+
+|  | Code completion | Code generation |
+| :---- | :---- | :---- |
+| Purpose | Provides suggestions for completing the current line of code.  | Generates new code based on a natural language comment. |
+| Trigger | Triggers when typing, usually with a short delay.  | Triggers when pressing <kbd>Enter</kbd> after writing a comment that includes specific keywords. |
+| Scope | Limited to the current line or small block of code.  | Can generate entire methods, functions, or even classes based on the context. |
+| Accuracy | More accurate for small tasks and short blocks of code.  | Is more accurate for complex tasks and large blocks of code because a bigger large language model (LLM) is used, additional context is sent in the request (for example, the libraries used by the project), and your instructions are passed to the LLM. |
+| How to use | Code completion automatically suggests completions to the line you are typing. | You write a comment and press <kbd>Enter</kbd>, or you enter an empty function or method. |
+| When to use | Use code completion to quickly complete one or a few lines of code. | Use code generation for more complex tasks, larger codebases, when you want to write new code from scratch based on a natural language description, or when the file you're editing has fewer than five lines of code. |
+
+Code Suggestions always uses both of these features. You cannot use only code
+generation or only code completion.
+
+NOTE:
 Before you start using Code Suggestions, decide if you want to use the default GitLab-hosted LLM to manage Code Suggestions requests, or [deploy a self-hosted model](../../../../administration/self_hosted_models/index.md). Self-hosted models maximize security and privacy by making sure nothing is sent to an external model.
 
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 [View a click-through demo](https://gitlab.navattic.com/code-suggestions).
 <!-- Video published on 2023-12-09 --> <!-- Demo published on 2024-02-01 -->
 
-## Use Code Suggestions
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
+[View a code completion vs. code generation comparison demo](https://www.youtube.com/watch?v=9dsyqMt9yg4).
+  <!-- Video published on 2024-09-26 -->
+
+## Set up Code Suggestions
 
 Prerequisites:
 
-- You must have [set up Code Suggestions](set_up.md#set-up-code-suggestions).
+- You should have the latest version of GitLab.
+
+To set up Code Suggestions:
+
+1. Configure GitLab Duo.
+1. Check that your preferred language is supported.
+1. Configure your editor extension.
+
+### Configure GitLab Duo
+
+1. [Create a personal access token](../../../profile/personal_access_tokens.md#create-a-personal-access-token)
+   with at least the [`ai_features` scope](../../../profile/personal_access_tokens.md#personal-access-token-scopes).
+1. [Turn on GitLab Duo](../../../gitlab_duo/turn_on_off.md).
+1. Purchase the [GitLab Duo Pro add-on subscription](../../../../subscriptions/subscription-add-ons.md).
+1. [Get a Duo Pro seat assigned to you](../../../../subscriptions/subscription-add-ons.md#assign-gitlab-duo-seats),
+   either individually or [in bulk](../../../../subscriptions/subscription-add-ons.md#assign-and-remove-gitlab-duo-seats-in-bulk).
+1. For GitLab self-managed, you must:
+
+   - Fulfill the [prerequisites](../../../gitlab_duo/turn_on_off.md#prerequisites).
+   - Have GitLab 16.8 or later.
+   - [Configure proxy settings](../../../../subscriptions/subscription-add-ons.md#configure-network-and-proxy-settings).
+
+For more information, see how to [Get started with GitLab Duo](../../../get_started/getting_started_gitlab_duo.md).
+
+### Check language support
+
+Code Suggestions supports a range of programming languages and development concepts.
+
+Check that Code Suggestions [supports your preferred language](supported_extensions.md#supported-languages).
+
+Different IDEs support different languages.
+
+### Configure editor extension
+
+NOTE:
+You might have already completed this as part of [getting started with GitLab Duo](../../../get_started/getting_started_gitlab_duo.md).
+
+To use Code Suggestions, if you are not using the [GitLab Web IDE](../../web_ide/index.md), you must
+configure one of the following [editor extensions](supported_extensions.md#supported-editor-extensions)
+to then use an equivalent IDE:
+
+- GitLab Workflow for VS Code.
+- Visual Studio GitLab Extension.
+- GitLab Duo Plugin for JetBrains.
+- `gitlab.vim` plugin for Neovim.
+
+Regardless of the extension you use, you must:
+
+1. Install the extension in your IDE.
+1. Authenticate with GitLab from the IDE. You can use either OAuth or the [personal access token](../../../profile/personal_access_tokens.md#create-a-personal-access-token) you created when configuring GitLab Duo.
+1. Configure the extension.
+
+#### GitLab Workflow for VS Code
+
+1. [Install the extension](../../../../editor_extensions/visual_studio_code/index.md#install-the-extension).
+1. [Authenticate with GitLab](../../../../editor_extensions/visual_studio_code/index.md#authenticate-with-gitlab).
+1. [Configure the extension](../../../../editor_extensions/visual_studio_code/index.md#configure-the-extension).
+
+#### Visual Studio GitLab extension
+
+1. [Install the extension](../../../../editor_extensions/visual_studio/index.md#install-the-extension).
+1. [Authenticate with GitLab](../../../../editor_extensions/visual_studio/index.md#authenticate-with-gitlab).
+1. [Configure the extension](../../../../editor_extensions/visual_studio/index.md#configure-the-extension).
+
+#### GitLab Duo plugin for JetBrains IDEs
+
+1. [Install the extension](../../../../editor_extensions/jetbrains_ide/index.md#install-the-extension).
+1. [Configure the extension](../../../../editor_extensions/jetbrains_ide/index.md#configure-the-extension).
+1. [Authenticate with GitLab](../../../../editor_extensions/jetbrains_ide/index.md#authenticate-with-gitlab).
+
+#### `gitlab.vim` plugin for Neovim
+
+1. [Install the extension](../../../../editor_extensions/neovim/index.md#install-the-extension).
+1. [Authenticate with GitLab](../../../../editor_extensions/neovim/index.md#authenticate-with-gitlab).
+1. [Configure the extension](../../../../editor_extensions/neovim/index.md#configure-the-extension).
+1. [Enable Omni Completion](../../../../editor_extensions/neovim/index.md#configure-omni-completion).
+
+## Use Code Suggestions
 
 To use Code Suggestions:
 
@@ -55,46 +151,19 @@ To use Code Suggestions:
    - To reject a suggestion, press <kbd>Esc</kbd>.
    - To ignore a suggestion, keep typing as you usually would.
 
-## View multiple code suggestions
+All editor extensions from GitLab, except Neovim, add an icon to your IDE's status bar. For example, in
+Visual Studio:
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues/1325) in GitLab 17.1.
+![The status bar in Visual Studio.](../../../../editor_extensions/img/visual_studio_status_bar_v17_4.png)
 
-For a code completion suggestion in VS Code, multiple suggestion options
-might be available. To view all available suggestions:
+| Icon | Status | Meaning |
+| :--- | :----- | :------ |
+| **{tanuki-ai}** | **Ready** | You've configured and enabled GitLab Duo, and you're using a language that supports Code Suggestions. |
+| **{tanuki-ai-off}** | **Not configured** | You haven't entered a personal access token, or you're using a language that Code Suggestions doesn't support. |
+| ![The status icon for fetching Code Suggestions.](../../../../editor_extensions/img/code_suggestions_loading_v17_4.svg) | **Loading suggestion** | GitLab Duo is fetching Code Suggestions for you. |
+| ![The status icon for a Code Suggestions error.](../../../../editor_extensions/img/code_suggestions_error_v17_4.svg) | **Error** | GitLab Duo has encountered an error. |
 
-1. Hover over the code completion suggestion.
-1. Scroll through the alternatives. Either:
-   - Use keyboard shortcuts:
-     - On a Mac, press <kbd>Option</kbd> + <kbd>]</kbd> to view the
-       next suggestion, and <kbd>Option</kbd> + <kbd>&#91;</kbd> to view the previous
-       suggestions.
-     - On Windows, press <kbd>Alt</kbd> + <kbd>]</kbd> to view the
-       next suggestion, and <kbd>Alt</kbd> + <kbd>&#91;</kbd> to view the previous
-       suggestions.
-   - On the dialog that's displayed, select the right or left arrow to see next or previous options.
-1. Press <kbd>Tab</kbd> to apply the suggestion you prefer.
-
-## Code completion and generation
-
-Code Suggestions uses code completion and code generation:
-
-|  | Code completion | Code generation |
-| :---- | :---- | :---- |
-| Purpose | Provides suggestions for completing the current line of code.  | Generates new code based on a natural language comment. |
-| Trigger | Triggers when typing, usually with a short delay.  | Triggers when pressing <kbd>Enter</kbd> after writing a comment that includes specific keywords. |
-| Scope | Limited to the current line or small block of code.  | Can generate entire methods, functions, or even classes based on the context. |
-| Accuracy | More accurate for small tasks and short blocks of code.  | Is more accurate for complex tasks and large blocks of code because a bigger large language model (LLM) is used, additional context is sent in the request (for example, the libraries used by the project), and your instructions are passed to the LLM. |
-| How to use | Code completion automatically suggests completions to the line you are typing. | You write a comment and press <kbd>Enter</kbd>, or you enter an empty function or method. |
-| When to use | Use code completion to quickly complete one or a few lines of code. | Use code generation for more complex tasks, larger codebases, when you want to write new code from scratch based on a natural language description, or when the file you're editing has fewer than five lines of code. |
-
-Code Suggestions always uses both of these features. You cannot use only code
-generation or only code completion.
-
-<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
-[View a code completion vs. code generation comparison demo](https://www.youtube.com/watch?v=9dsyqMt9yg4).
-<!-- Video published on 2024-09-26 -->
-
-### Best practices for code generation
+### Best practices
 
 To get the best results from code generation:
 
@@ -122,31 +191,57 @@ To generate quality code, write clear, descriptive, specific tasks.
 
 For use cases and best practices, follow the [GitLab Duo examples documentation](../../../gitlab_duo_examples.md).
 
-## Advanced Context
+## Turn off Code Suggestions
 
-When using Code Suggestions, the Advanced Context feature searches in the background
-to find and include relevant context from across a user's repository.
+How you turn off Code Suggestions differs depending on which editor extension and IDE you use.
 
-For more information, see the [Advanced Context Resolver project epic](https://gitlab.com/groups/gitlab-org/editor-extensions/-/epics/57).
+NOTE:
+When turning off Code Suggestions, you cannot turn off code generation and code completion separately.
 
-### Advanced Context supported languages
+### VS Code
 
-The Advanced Context feature supports these languages:
+To turn off Code Suggestions in the UI:
 
-- Code completion: all configured languages.
-- Code generation:
-  - Go
-  - Java
-  - JavaScript
-  - Kotlin
-  - Python
-  - Ruby
-  - Rust
-  - TypeScript (`.ts` and `.tsx` files)
-  - Vue
-  - YAML
+1. In VS Code, go to **Code > Settings > Extensions**.
+1. Select **Manage** (**{settings}**) **> Settings**.
+1. Clear the **GitLab Duo Code Suggestions** checkbox.
 
-### Open tabs as context
+You can also [set `gitlab.duoCodeSuggestions.enabled` to `false` in the VS Code `settings.json` file](../../../../editor_extensions/visual_studio_code/settings.md#extension-settings).
+
+### Visual Studio
+
+To turn Code Suggestions on or off without uninstalling the extension,
+[assign a keyboard shortcut to the `GitLab.ToggleCodeSuggestions` custom command](../../../../editor_extensions/visual_studio/index.md#configure-the-extension).
+
+To disable or uninstall the extension, see the [Microsoft Visual Studio documentation on uninstalling or disabling the extension](https://learn.microsoft.com/en-us/visualstudio/ide/finding-and-using-visual-studio-extensions?view=vs-2022#uninstall-or-disable-an-extension).
+
+### JetBrains IDEs
+
+The process to disable GitLab Duo, including Code Suggestions, is the same
+regardless of which JetBrains IDE you use.
+
+1. In your JetBrains IDE, go to settings and select the plugins menu.
+1. Under the installed plugins, find the GitLab Duo plugin.
+1. Disable the plugin.
+
+For more information, see the [JetBrains product documentation](https://www.jetbrains.com/help/).
+
+### Neovim
+
+1. Go to the [Neovim `defaults.lua` settings file](https://gitlab.com/gitlab-org/editor-extensions/gitlab.vim/-/blob/main/lua/gitlab/config/defaults.lua).
+1. Under `code_suggestions`, change the `enabled =` flag to `false`:
+
+   ```lua
+   code_suggestions = {
+   ...
+    enabled = false,
+   ```
+
+### Turn off GitLab Duo
+
+Alternatively, you can [turn off GitLab Duo](../../../../user/gitlab_duo/turn_on_off.md#turn-off-gitlab-duo-features) (which includes Code Suggestions) completely for a group, project, or instance.
+
+## Open tabs as context
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/464767) in GitLab 17.1 [with a flag](../../../../administration/feature_flags.md) named `advanced_context_resolver`. Disabled by default.
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/462750) in GitLab 17.1 [with a flag](../../../../administration/feature_flags.md) named `code_suggestions_context`. Disabled by default.
@@ -164,9 +259,7 @@ To get more accurate and relevant results from Code Suggestions and code generat
 the contents of the files open in tabs in your IDE. Similar to prompt engineering, these files
 give GitLab Duo more information about the standards and practices in your code project.
 
-Open tabs as context is part of the Advanced Context feature.
-
-#### Enable open tabs as context
+### Enable open tabs as context
 
 By default, Code Suggestions uses the open files in your IDE for context when making suggestions.
 
@@ -203,7 +296,7 @@ To confirm that open tabs are used as context:
 
 ::EndTabs
 
-#### Use open tabs as context
+### Use open tabs as context
 
 Open the files you want to provide for context:
 
@@ -227,19 +320,29 @@ To learn about the code that builds the prompt, see these files:
   [`ai_gateway/code_suggestions/processing/completions.py`](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/blob/fcb3f485a8f047a86a8166aad81f93b6d82106a7/ai_gateway/code_suggestions/processing/completions.py#L273)
   in the `modelops` repository.
 
-### Inference window context
+Provide feedback about this feature in
+[issue 258](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/issues/258).
+
+## Advanced Context supported languages
+
+The Advanced Context feature supports these languages:
+
+- Code completion: all configured languages.
+- Code generation: Go, Java, JavaScript, Kotlin, Python, Ruby, Rust, TypeScript (`.ts` and `.tsx` files), Vue, and YAML.
+
+## Inference window context
 
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/435271) in GitLab 16.8.
 > - [Introduced](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/issues/206) open tabs context in GitLab 17.2 [with flags](../../../../administration/feature_flags.md) named `advanced_context_resolver` and `code_suggestions_context`. Disabled by default.
 
 Code Suggestions inferences against:
 
-- The currently opened file.
-- The content before and after the cursor.
+- The currently opened file
+- The content before and after the cursor
 - The filename and extension.
 - In GitLab 17.2 and later when the `advanced_context_resolver` and `code_suggestions_context` feature flags are enabled.
   - Files opened in other tabs.
-  - User instructions.
+  - User instructions
 
 For more information on possible future context expansion to improve the quality of suggestions, see [epic 11669](https://gitlab.com/groups/gitlab-org/-/epics/11669).
 

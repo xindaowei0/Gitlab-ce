@@ -258,17 +258,11 @@ RSpec.describe NamespacesHelper, feature_category: :groups_and_projects do
     it 'returns a hash with necessary data for the frontend' do
       expect(helper.pipeline_usage_app_data(user_group)).to eql({
         namespace_actual_plan_name: user_group.actual_plan_name,
+        namespace_path: user_group.full_path,
         namespace_id: user_group.id,
         user_namespace: user_group.user_namespace?.to_s,
         page_size: Kaminari.config.default_per_page
       })
-    end
-  end
-
-  describe '#group_usage_quotas_url', feature_category: :consumables_cost_management do
-    it 'returns the url of the usage quotas page of the root ancestor of the group' do
-      usage_quotas_pipelines_url = Rails.application.routes.url_helpers.group_usage_quotas_url(admin_group)
-      expect(helper.group_usage_quotas_url(subgroup1)).to eql(usage_quotas_pipelines_url)
     end
   end
 end

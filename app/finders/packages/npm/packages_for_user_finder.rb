@@ -12,7 +12,12 @@ module Packages
       private
 
       def packages
-        base.with_name(@params[:package_name])
+        if Feature.enabled?(:npm_extract_npm_package_model, Feature.current_request)
+          base.with_name(@params[:package_name])
+        else
+          base.npm
+              .with_name(@params[:package_name])
+        end
       end
 
       override :group_packages
@@ -22,7 +27,11 @@ module Packages
 
       override :packages_class
       def packages_class
-        ::Packages::Npm::Package
+        if Feature.enabled?(:npm_extract_npm_package_model, Feature.current_request)
+          ::Packages::Npm::Package
+        else
+          super
+        end
       end
     end
   end

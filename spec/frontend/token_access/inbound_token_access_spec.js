@@ -13,7 +13,6 @@ import inboundUpdateCIJobTokenScopeMutation from '~/token_access/graphql/mutatio
 import inboundGetCIJobTokenScopeQuery from '~/token_access/graphql/queries/inbound_get_ci_job_token_scope.query.graphql';
 import inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery from '~/token_access/graphql/queries/inbound_get_groups_and_projects_with_ci_job_token_scope.query.graphql';
 import { createMockDirective, getBinding } from 'helpers/vue_mock_directive';
-import ConfirmActionModal from '~/vue_shared/components/confirm_action_modal.vue';
 import {
   inboundJobTokenScopeEnabledResponse,
   inboundJobTokenScopeDisabledResponse,
@@ -65,7 +64,6 @@ describe('TokenAccess component', () => {
   const findCountLoadingIcon = () => wrapper.findByTestId('count-loading-icon');
   const findGroupCount = () => wrapper.findByTestId('group-count');
   const findProjectCount = () => wrapper.findByTestId('project-count');
-  const findConfirmActionModal = () => wrapper.findComponent(ConfirmActionModal);
 
   const createComponent = (requestHandlers, mountFn = shallowMountExtended, provide = {}) => {
     wrapper = mountFn(InboundTokenAccess, {
@@ -346,66 +344,42 @@ describe('TokenAccess component', () => {
     ${'group'}   | ${0}  | ${inboundRemoveGroupCIJobTokenScopeMutation}   | ${inboundRemoveGroupSuccessHandler}
     ${'project'} | ${1}  | ${inboundRemoveProjectCIJobTokenScopeMutation} | ${inboundRemoveProjectSuccessHandler}
   `('remove $type', ({ type, index, mutation, handler }) => {
-    describe('when remove button is clicked', () => {
-      beforeEach(async () => {
-        await createComponent(
+    it(`calls remove ${type} mutation`, async () => {
+      await createComponent(
+        [
+          [inboundGetCIJobTokenScopeQuery, inboundJobTokenScopeEnabledResponseHandler],
           [
-            [
-              inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery,
-              inboundGroupsAndProjectsWithScopeResponseHandler,
-            ],
-            [mutation, handler],
+            inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery,
+            inboundGroupsAndProjectsWithScopeResponseHandler,
           ],
-          mountExtended,
-        );
+          [mutation, handler],
+        ],
+        mountExtended,
+      );
 
-        return findRemoveProjectBtnAt(index).trigger('click');
-      });
+      findRemoveProjectBtnAt(index).trigger('click');
 
-      it('shows remove confirmation modal', () => {
-        expect(findConfirmActionModal().props()).toMatchObject({
-          title: `Remove root/ci-${type}`,
-          actionFn: wrapper.vm.removeItem,
-          actionText: 'Remove group or project',
-        });
-      });
-
-      describe('when confirmation modal calls the action', () => {
-        beforeEach(() => findConfirmActionModal().vm.performAction());
-
-        it(`calls remove ${type} mutation`, () => {
-          expect(handler).toHaveBeenCalledWith({ projectPath, targetPath: expect.any(String) });
-        });
-      });
-
-      describe('after confirmation modal closes', () => {
-        beforeEach(() => findConfirmActionModal().vm.$emit('close'));
-
-        it('hides remove confirmation modal', () => {
-          expect(findConfirmActionModal().exists()).toBe(false);
-        });
-      });
+      expect(handler).toHaveBeenCalledWith({ projectPath, targetPath: expect.any(String) });
     });
 
-    describe('when there is a mutation error', () => {
-      beforeEach(async () => {
-        await createComponent(
+    it(`remove ${type} handles error correctly`, async () => {
+      await createComponent(
+        [
+          [inboundGetCIJobTokenScopeQuery, inboundJobTokenScopeEnabledResponseHandler],
           [
-            [
-              inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery,
-              inboundGroupsAndProjectsWithScopeResponseHandler,
-            ],
-            [mutation, failureHandler],
+            inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery,
+            inboundGroupsAndProjectsWithScopeResponseHandler,
           ],
-          mountExtended,
-        );
+          [mutation, failureHandler],
+        ],
+        mountExtended,
+      );
 
-        return findRemoveProjectBtnAt(index).trigger('click');
-      });
+      findRemoveProjectBtnAt(index).trigger('click');
 
-      it('returns an error', async () => {
-        await expect(wrapper.vm.removeItem()).rejects.toThrow(error);
-      });
+      await waitForPromises();
+
+      expect(createAlert).toHaveBeenCalledWith({ message });
     });
   });
 

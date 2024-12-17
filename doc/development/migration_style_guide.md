@@ -189,7 +189,7 @@ part of the migration file.
 git rebase master
 
 # Rollback changes
-VERSION=<migration ID> bundle exec rails db:migrate:down:main
+VERSION=<migration ID> bundle exec rails db:rollback:main
 
 # Checkout db/structure.sql from master
 git checkout origin/master db/structure.sql
@@ -465,22 +465,6 @@ To update a migration timestamp:
 
 1. Delete the migration file.
 1. Recreate the migration following the [migration style guide](#choose-an-appropriate-migration-type).
-
-Alternatively, you can use this script to refresh all migration timestamps:
-
-```shell
-scripts/refresh-migrations-timestamps
-```
-
-This script:
-
-1. Updates all migration timestamps to be current
-1. Maintains the relative order of the migrations
-1. Updates both the filename and the timestamp within the migration class
-1. Handles both regular and post-deployment migrations
-
-NOTE:
-Run this script before merging if your migrations have been in review for a long time (_> 3 weeks_) or when rebasing old migration branches.
 
 ## Migration helpers and versioning
 

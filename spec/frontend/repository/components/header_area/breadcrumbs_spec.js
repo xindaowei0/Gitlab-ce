@@ -196,20 +196,9 @@ describe('Repository breadcrumbs component', () => {
     });
 
     it('renders the modal once loaded', async () => {
-      await waitForPromises();
+      await nextTick();
 
       expect(findUploadBlobModal().exists()).toBe(true);
-      expect(findUploadBlobModal().props()).toStrictEqual({
-        canPushCode: false,
-        canPushToBranch: false,
-        commitMessage: 'Upload New File',
-        emptyRepo: false,
-        modalId: 'modal-upload-blob',
-        originalBranch: '',
-        path: '',
-        replacePath: null,
-        targetBranch: '',
-      });
     });
   });
 
@@ -222,7 +211,7 @@ describe('Repository breadcrumbs component', () => {
     });
 
     it('renders the modal once loaded', async () => {
-      await waitForPromises();
+      await nextTick();
 
       expect(findNewDirectoryModal().exists()).toBe(true);
       expect(findNewDirectoryModal().props('path')).toBe('root/master/some_dir');

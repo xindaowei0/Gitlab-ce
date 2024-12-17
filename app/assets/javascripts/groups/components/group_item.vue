@@ -78,7 +78,7 @@ export default {
       };
     },
     hasChildren() {
-      return this.group.hasChildren;
+      return this.group.childrenCount > 0;
     },
     hasAvatar() {
       return this.group.avatarUrl !== null;
