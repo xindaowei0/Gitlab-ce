@@ -1,0 +1,22 @@
+# This is a template for a "Whats New" release.
+# A release typically contains multiple entries of features that we'd like to highlight.
+#
+# Below is an example of what a single entry should look like, it's required attributes,
+# and what types we expect those attribute values to be. All attributes are required.
+#
+# For more information please refer to the handbook documentation here:
+# https://handbook.gitlab.com/handbook/marketing/blog/release-posts/#creating-an-mr-for-whats-new-entries
+#
+# Please delete this line and above before submitting your merge request.
+
+- name:  "New Planner user role"
+  description: |  # Do not modify this line, instead modify the lines below.
+    We've introduced the new Planner role to give you tailored access to Agile planning tools like epics, roadmaps, and Kanban boards without over-provisioning permissions. This change helps you collaborate more effectively while keeping your workflows secure and aligned with the principle of least privilege.
+  stage:  plan
+  self-managed:  true
+  gitlab-com:  true
+  available_in:  [core, premium, ultimate]
+  documentation_link:  'https://docs.gitlab.com/ee/user/permissions.html'
+  image_url:  https://about.gitlab.com/images/17_7/new_planner_user_role.png
+  published_at:  2024-12-19
+  release:  17.7
