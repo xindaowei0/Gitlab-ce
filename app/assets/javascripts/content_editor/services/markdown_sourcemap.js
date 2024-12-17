@@ -1,3 +1,7 @@
+import { identity } from 'lodash';
+
+const preserveMarkdown = () => gon.features?.preserveMarkdown;
+
 export const docHasSourceMap = (element) => {
   const commentNode = element.ownerDocument.body.lastChild;
   return Boolean(commentNode?.nodeName === '#comment' && commentNode.textContent);
@@ -24,7 +28,18 @@ const getRangeFromSourcePos = (sourcePos) => {
   };
 };
 
+const getMarkdownSourceKey = (element) => {
+  if (!preserveMarkdown()) return undefined;
+  return element.dataset.sourcepos;
+};
+
+const getSourceTagName = (element) => {
+  if (!preserveMarkdown() || !docHasSourceMap(element)) return undefined;
+  return element.tagName.toLowerCase();
+};
+
 export const getMarkdownSource = (element) => {
+  if (!preserveMarkdown()) return undefined;
   if (!element.dataset.sourcepos) return undefined;
 
   try {
@@ -58,4 +73,24 @@ export const getMarkdownSource = (element) => {
   } catch {
     return undefined;
   }
+};
+
+export const getSourceMapAttributes = (queryElement = identity) => {
+  return {
+    sourceMarkdown: {
+      default: null,
+      parseHTML: (el) => getMarkdownSource(queryElement(el)),
+      renderHTML: () => '',
+    },
+    sourceMapKey: {
+      default: null,
+      parseHTML: (el) => getMarkdownSourceKey(queryElement(el)),
+      renderHTML: () => '',
+    },
+    sourceTagName: {
+      default: null,
+      parseHTML: (el) => getSourceTagName(queryElement(el)),
+      renderHTML: () => '',
+    },
+  };
 };
