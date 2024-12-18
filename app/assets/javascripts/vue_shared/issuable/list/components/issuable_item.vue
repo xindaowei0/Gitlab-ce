@@ -546,17 +546,12 @@ export default {
         />
       </ul>
       <div
-        class="gl-hidden sm:gl-flex sm:gl-flex-col sm:gl-items-end md:gl-flex-row md:gl-items-center"
+        v-gl-tooltip.bottom
+        class="gl-hidden gl-text-subtle sm:gl-inline-block"
+        :title="tooltipTitle(timestamp)"
+        data-testid="issuable-timestamp"
       >
-        <slot name="health-status"></slot>
-        <div
-          v-gl-tooltip.bottom
-          class="gl-text-subtle sm:gl-inline-block"
-          :title="tooltipTitle(timestamp)"
-          data-testid="issuable-timestamp"
-        >
-          {{ formattedTimestamp }}
-        </div>
+        {{ formattedTimestamp }}
       </div>
     </div>
   </li>
