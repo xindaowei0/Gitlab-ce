@@ -227,7 +227,7 @@ label {
   right: 0.8em;
   top: 50%;
   transform: translateY(-50%);
-  color: $gray-400;
+  @apply gl-text-disabled;
 }
 
 .input-lg {

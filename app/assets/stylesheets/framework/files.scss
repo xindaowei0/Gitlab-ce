@@ -493,7 +493,7 @@ span.idiff {
   }
 
   .doc-versions {
-    color: $gray-400;
+    @apply gl-text-disabled;
 
     &:hover {
       color: $gray-900;

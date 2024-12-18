@@ -103,12 +103,12 @@
   }
 
   .diff-changed-blank-file-name {
-    color: var(--gray-400, $gray-400);
+    @apply gl-text-disabled;
     font-style: italic;
   }
 
   .diff-changed-file-path {
-    color: var(--gray-400, $gray-400);
+    @apply gl-text-disabled;
   }
 
   .diff-changed-stats {
