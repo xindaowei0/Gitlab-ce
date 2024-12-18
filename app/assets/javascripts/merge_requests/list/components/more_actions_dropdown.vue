@@ -25,7 +25,13 @@ export default {
   provide: {
     showExportButton: true,
   },
-  inject: ['isSignedIn', 'issuableType', 'issuableCount', 'email', 'exportCsvPath', 'rssUrl'],
+  inject: ['isSignedIn', 'issuableType', 'email', 'exportCsvPath', 'rssUrl'],
+  props: {
+    count: {
+      type: Number,
+      required: true,
+    },
+  },
   data() {
     return {
       isDropdownVisible: false,
@@ -40,6 +46,9 @@ export default {
         text: this.$options.i18n.subscribeToRSS,
         href: this.rssUrl,
       };
+    },
+    exportCsvPathWithQuery() {
+      return `${this.exportCsvPath}${window.location.search}`;
     },
   },
   methods: {
@@ -88,8 +97,8 @@ export default {
 
     <csv-import-export-buttons
       v-if="isSignedIn"
-      :issuable-count="issuableCount"
-      :export-csv-path="exportCsvPath"
+      :issuable-count="count"
+      :export-csv-path="exportCsvPathWithQuery"
     />
 
     <gl-disclosure-dropdown-group :bordered="isSignedIn">

@@ -468,6 +468,9 @@ export default {
     isBulkEditButtonDisabled() {
       return this.showBulkEditSidebar || !this.mergeRequests.length;
     },
+    currentTabCount() {
+      return this.tabCounts[this.state];
+    },
   },
   watch: {
     $route(newValue, oldValue) {
@@ -770,7 +773,7 @@ export default {
             {{ $options.i18n.newMergeRequest }}
           </gl-button>
 
-          <merge-request-more-actions-dropdown />
+          <merge-request-more-actions-dropdown :count="currentTabCount" />
         </div>
       </template>
 
