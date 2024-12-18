@@ -34,16 +34,35 @@ cookie_key = if Rails.env.development?
 ::Redis::Store::Factory.prepend(Gitlab::Patch::RedisStoreFactory)
 
 Rails.application.configure do
-  config.session_store(
-    Gitlab::Sessions::RedisStore, # Using the cookie_store would enable session replay attacks
-    redis_server: Gitlab::Redis::Sessions.params.merge(namespace: Gitlab::Redis::Sessions::SESSION_NAMESPACE),
-    key: cookie_key,
-    secure: Gitlab.config.gitlab.https,
-    httponly: true,
-    expires_in: Settings.gitlab['session_expire_delay'] * 60,
-    path: Rails.application.config.relative_url_root.presence || '/',
-    session_cookie_token_prefix: session_cookie_token_prefix
-  )
+  if Feature.enabled?(:use_redis_cache_store_as_session_store, :pod)
+    config.session_store(
+      ::Gitlab::Sessions::RedisCacheStore, # Using the cookie_store would enable session replay attacks
+      cache: ActiveSupport::Cache::RedisCacheStore.new(
+        namespace: Gitlab::Redis::Sessions::SESSION_NAMESPACE,
+        redis: Gitlab::Redis::Sessions,
+        expires_in: Settings.gitlab['session_expire_delay'] * 60
+      ),
+      key: cookie_key,
+      secure: Gitlab.config.gitlab.https,
+      httponly: true,
+      expires_in: Settings.gitlab['session_expire_delay'] * 60,
+      path: Rails.application.config.relative_url_root.presence || '/',
+      session_cookie_token_prefix: session_cookie_token_prefix
+    )
 
-  config.middleware.insert_after Gitlab::Sessions::RedisStore, Gitlab::Middleware::UnauthenticatedSessionExpiry
+    config.middleware.insert_after ::Gitlab::Sessions::RedisCacheStore, Gitlab::Middleware::UnauthenticatedSessionExpiry
+  else
+    config.session_store(
+      Gitlab::Sessions::RedisStore, # Using the cookie_store would enable session replay attacks
+      redis_server: Gitlab::Redis::Sessions.params.merge(namespace: Gitlab::Redis::Sessions::SESSION_NAMESPACE),
+      key: cookie_key,
+      secure: Gitlab.config.gitlab.https,
+      httponly: true,
+      expires_in: Settings.gitlab['session_expire_delay'] * 60,
+      path: Rails.application.config.relative_url_root.presence || '/',
+      session_cookie_token_prefix: session_cookie_token_prefix
+    )
+
+    config.middleware.insert_after Gitlab::Sessions::RedisStore, Gitlab::Middleware::UnauthenticatedSessionExpiry
+  end
 end

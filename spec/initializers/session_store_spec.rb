@@ -14,11 +14,28 @@ RSpec.describe 'Session initializer for GitLab' do
   end
 
   describe 'config#session_store' do
-    it 'initialized as a redis_store with a proper servers configuration' do
+    context 'with use_redis_cache_store_as_session_store FF disabled' do
+      before do
+        stub_feature_flags(use_redis_cache_store_as_session_store: false)
+      end
+
+      it 'initialized as a redis_store with a proper servers configuration' do
+        expect(subject).to receive(:session_store).with(
+          Gitlab::Sessions::RedisStore,
+          a_hash_including(
+            redis_server: Gitlab::Redis::Sessions.params.merge(namespace: Gitlab::Redis::Sessions::SESSION_NAMESPACE)
+          )
+        )
+
+        load_session_store
+      end
+    end
+
+    it 'initialized as a redis_store with ActiveSupport::Cache::RedisCacheStore' do
       expect(subject).to receive(:session_store).with(
-        Gitlab::Sessions::RedisStore,
+        ::Gitlab::Sessions::RedisCacheStore,
         a_hash_including(
-          redis_server: Gitlab::Redis::Sessions.params.merge(namespace: Gitlab::Redis::Sessions::SESSION_NAMESPACE)
+          cache: ActiveSupport::Cache::RedisCacheStore
         )
       )
 
