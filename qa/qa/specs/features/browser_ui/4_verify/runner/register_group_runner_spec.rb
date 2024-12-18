@@ -22,6 +22,7 @@ module QA
 
         Support::Retrier.retry_on_exception(sleep_interval: 2, message: "Retry failed when looking for runner name") do
           expect(page).to have_content(executor)
+          expect(page).to have_css("[data-testid='runner-row-#{runner.id}'] [data-testid='status-active-icon']")
         end
       end
     end
