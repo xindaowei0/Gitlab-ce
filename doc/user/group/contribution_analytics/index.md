@@ -12,15 +12,10 @@ DETAILS:
 Contribution analytics provide an overview of the
 [contribution events](../../profile/contributions_calendar.md#user-contribution-events) made by your group's members.
 
-Contribution analytics provides an overview of the contribution events made by the group's members, offering valuable insights into team activity and individual performance.
-This report includes visualizations like bar charts and a detailed table that breaks down contribution types (such as push events, issues, and merge requests) by group member.
+Use contribution analytics data visualizations to:
 
-Use contribution analytics data visualizations for:
-
-- Workload balancing: Analyze your group's contributions over a period of time, and identify group members who are high performers or may benefit from additional support.
-- Team collaboration: Evaluate the balance of contributions, such as code pushes versus reviews or approvals, to ensure collaborative development practices.
-- Training opportunities: Identify areas where team members may benefit from mentorship or training, such as low merge request approval or issue resolution rates.
-- Retrospective evaluation: Incorporate contribution analytics into retrospectives to assess how effectively the team met objectives and where adjustments may be needed.
+- Analyze your group's contributions over a period of time.
+- Identify group members who are high-performers or may benefit from additional support.
 
 ## View contribution analytics
 
@@ -35,13 +30,13 @@ Three bar charts and a table illustrate the number of contributions made by each
 - Created, merged, and closed merge requests
 - Created and closed issues
 
-![Contribution analytics bar graphs](img/contribution_analytics_push_v17_7.png)
-
 ### View a member's contributions
 
 You can view the number of events associated with a specific group member.
 
 To do this, hover over the bar with the member's name.
+
+![Contribution analytics bar graphs](img/group_stats_graph_v15_9.png)
 
 ### Zoom in on a chart
 

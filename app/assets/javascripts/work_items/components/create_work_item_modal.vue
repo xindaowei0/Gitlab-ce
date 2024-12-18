@@ -1,7 +1,7 @@
 <script>
 import { GlButton, GlModal, GlDisclosureDropdownItem, GlTooltipDirective } from '@gitlab/ui';
 import { visitUrl } from '~/lib/utils/url_utility';
-import { __, s__, sprintf } from '~/locale';
+import { __ } from '~/locale';
 import { setNewWorkItemCache } from '~/work_items/graphql/cache_utils';
 import { isMetaClick } from '~/lib/utils/common_utils';
 import { isWorkItemItemValidEnum, newWorkItemPath } from '~/work_items/utils';
@@ -12,15 +12,14 @@ import {
   I18N_WORK_ITEM_ERROR_FETCHING_TYPES,
   ROUTES,
   RELATED_ITEM_ID_URL_QUERY_PARAM,
+  WORK_ITEM_TYPE_VALUE_MAP,
 } from '../constants';
 import namespaceWorkItemTypesQuery from '../graphql/namespace_work_item_types.query.graphql';
 import CreateWorkItem from './create_work_item.vue';
-import CreateWorkItemCancelConfirmationModal from './create_work_item_cancel_confirmation_modal.vue';
 
 export default {
   components: {
     CreateWorkItem,
-    CreateWorkItemCancelConfirmationModal,
     GlButton,
     GlModal,
     GlDisclosureDropdownItem,
@@ -78,15 +77,14 @@ export default {
     relatedItem: {
       type: Object,
       required: false,
-      validator: (i) => i.id && i.type && i.reference,
+      validator: (i) => i.id && i.type && i.reference && i.webUrl,
       default: null,
     },
   },
   data() {
     return {
-      isCreateModalVisible: false,
-      isConfirmationModalVisible: false,
-      shouldDiscardDraft: false,
+      isVisible: false,
+      selectedWorkItemTypeName: undefined,
       workItemTypes: [],
     };
   },
@@ -148,75 +146,31 @@ export default {
     workItemCreatedText() {
       return sprintfWorkItem(I18N_WORK_ITEM_CREATED, this.workItemTypeName);
     },
-    cancelConfirmationText() {
-      return sprintf(
-        s__('WorkItem|Are you sure you want to cancel creating this %{workItemType}?'),
-        {
-          workItemType: this.workItemTypeName.toLocaleLowerCase(),
-        },
-      );
-    },
   },
   watch: {
     visible: {
       immediate: true,
       handler(visible) {
-        this.isCreateModalVisible = visible;
+        this.isVisible = visible;
       },
     },
   },
   methods: {
-    hideCreateModal() {
+    hideModal() {
       this.$emit('hideModal');
-      this.isCreateModalVisible = false;
+      this.isVisible = false;
     },
-    showCreateModal(event) {
-      if (Boolean(event) && isMetaClick(event)) {
+    showModal(event) {
+      if (isMetaClick(event)) {
         // opening in a new tab
         return;
       }
 
       // don't follow the link for normal clicks - open in modal
-      event?.preventDefault();
+      event.preventDefault();
 
-      this.isCreateModalVisible = true;
+      this.isVisible = true;
     },
-    hideConfirmationModal() {
-      this.isConfirmationModalVisible = false;
-    },
-    showConfirmationModal() {
-      this.isConfirmationModalVisible = true;
-    },
-    /*
-     Beginning of the methods for the confirmation modal when enabled
-
-     The confirmation modal is enabled when any form field is
-     filled or different from the default value.
-    */
-    handleConfirmCancellation() {
-      this.showConfirmationModal();
-    },
-    handleContinueEditing() {
-      this.shouldDiscardDraft = false;
-      this.hideConfirmationModal();
-    },
-    handleDiscardDraft(modal) {
-      if (modal === 'createModal') {
-        // This is triggered on the create modal when the user didn't update the form,
-        // so we just hide the create modal as there's no draft to discard
-        this.hideCreateModal();
-      } else {
-        // This is triggered on the confirmation modal, so the user updated the form and
-        // we want to trigger discard draftfunction on create work item component because
-        // the user confirmed it
-        this.shouldDiscardDraft = true;
-        this.hideConfirmationModal();
-        this.hideCreateModal();
-      }
-    },
-    /*
-     End of the methods for the confirmation modal when enabled
-    */
     handleCreated(workItem) {
       this.$toast.show(this.workItemCreatedText, {
         autoHideDelay: 10000,
@@ -241,7 +195,7 @@ export default {
           this.workItemTypes[0]?.iconName,
         );
       }
-      this.hideCreateModal();
+      this.hideModal();
     },
     redirectToNewPage(event) {
       if (isMetaClick(event)) {
@@ -254,7 +208,12 @@ export default {
       if (this.useVueRouter) {
         this.$router.push({
           name: ROUTES.new,
-          query: { [RELATED_ITEM_ID_URL_QUERY_PARAM]: this.relatedItem?.id },
+          query: {
+            [RELATED_ITEM_ID_URL_QUERY_PARAM]: this.relatedItem?.id,
+            type: this.selectedWorkItemTypeName
+              ? WORK_ITEM_TYPE_VALUE_MAP[this.selectedWorkItemTypeName]
+              : undefined,
+          },
         });
       } else {
         visitUrl(this.newWorkItemPath);
@@ -271,7 +230,7 @@ export default {
       <gl-disclosure-dropdown-item v-if="asDropdownItem">
         <!-- using an a instead of gl-link to prevent unwanted underline style when active -->
         <template #default
-          ><a class="gl-new-dropdown-item-content" :href="newWorkItemPath" @click="showCreateModal"
+          ><a class="gl-new-dropdown-item-content" :href="newWorkItemPath" @click="showModal"
             ><span class="gl-new-dropdown-item-text-wrapper">{{ newWorkItemText }}</span></a
           ></template
         >
@@ -282,19 +241,19 @@ export default {
         variant="confirm"
         data-testid="new-epic-button"
         :href="newWorkItemPath"
-        @click="showCreateModal"
+        @click="showModal"
         >{{ newWorkItemText }}
       </gl-button>
     </template>
     <gl-modal
       modal-id="create-work-item-modal"
       modal-class="create-work-item-modal"
-      body-class="!gl-pb-0"
-      :visible="isCreateModalVisible"
+      body-class="!gl-pb-0 !gl-min-h-26"
+      :visible="isVisible"
       scrollable
       size="lg"
       hide-footer
-      @hide="hideCreateModal"
+      @hide="hideModal"
     >
       <template #modal-header>
         <div class="gl-text gl-flex gl-w-full gl-items-center gl-gap-x-2">
@@ -322,17 +281,10 @@ export default {
         :title="title"
         :work-item-type-name="workItemTypeName"
         :related-item="relatedItem"
-        :should-discard-draft="shouldDiscardDraft"
-        @confirmCancel="handleConfirmCancellation"
-        @discardDraft="handleDiscardDraft('createModal')"
+        @cancel="hideModal"
+        @changeType="selectedWorkItemTypeName = $event"
         @workItemCreated="handleCreated"
       />
     </gl-modal>
-    <create-work-item-cancel-confirmation-modal
-      :is-visible="isConfirmationModalVisible"
-      :work-item-type-name="workItemTypeName"
-      @continueEditing="handleContinueEditing"
-      @discardDraft="handleDiscardDraft('confirmModal')"
-    />
   </div>
 </template>

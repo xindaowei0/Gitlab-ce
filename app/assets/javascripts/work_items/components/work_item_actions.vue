@@ -165,6 +165,11 @@ export default {
       required: false,
       default: null,
     },
+    workItemWebUrl: {
+      type: String,
+      required: false,
+      default: null,
+    },
     workItemCreateNoteEmail: {
       type: String,
       required: false,
@@ -225,10 +230,10 @@ export default {
       isLockDiscussionUpdating: false,
       isDropdownVisible: false,
       isCreateWorkItemModalVisible: false,
+      workItemTypes: [],
     };
   },
   apollo: {
-    // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties
     workItemTypes: {
       query: namespaceWorkItemTypesQuery,
       variables() {
@@ -258,8 +263,12 @@ export default {
           I18N_WORK_ITEM_ERROR_COPY_EMAIL,
           this.workItemType,
         ),
-        newRelatedItemLabel: sprintfWorkItem(I18N_WORK_ITEM_NEW_RELATED_ITEM, this.workItemType),
       };
+    },
+    newRelatedItemLabel() {
+      return this.workItemType === WORK_ITEM_TYPE_VALUE_EPIC
+        ? sprintfWorkItem(I18N_WORK_ITEM_NEW_RELATED_ITEM, this.workItemType)
+        : s__('WorkItem|New related item');
     },
     areYouSureDeleteMessage() {
       return this.hasChildren
@@ -300,8 +309,9 @@ export default {
     relatedItemData() {
       return {
         id: this.workItemId,
-        type: this.workItemType,
         reference: this.workItemReference,
+        type: this.workItemType,
+        webUrl: this.workItemWebUrl,
       };
     },
     isEpic() {
@@ -314,6 +324,9 @@ export default {
     },
     showChangeType() {
       return !(this.isEpic || this.isDrawer) && this.glFeatures.workItemsBeta;
+    },
+    workItemTypeToCreate() {
+      return this.isGroup ? this.workItemType.toUpperCase() : undefined;
     },
   },
   methods: {
@@ -507,7 +520,7 @@ export default {
         :data-testid="$options.newRelatedItemTestId"
         @action="isCreateWorkItemModalVisible = true"
       >
-        <template #list-item>{{ i18n.newRelatedItemLabel }}</template>
+        <template #list-item>{{ newRelatedItemLabel }}</template>
       </gl-disclosure-dropdown-item>
 
       <gl-disclosure-dropdown-item
@@ -600,7 +613,7 @@ export default {
     <create-work-item-modal
       :visible="isCreateWorkItemModalVisible"
       :related-item="relatedItemData"
-      :work-item-type-name="workItemType.toUpperCase()"
+      :work-item-type-name="workItemTypeToCreate"
       :show-project-selector="!isEpic"
       :is-group="isGroup"
       hide-button

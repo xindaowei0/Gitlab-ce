@@ -24,12 +24,6 @@ PATH
       typhoeus (~> 1.0, >= 1.0.1)
 
 PATH
-  remote: gems/gitlab-active-context
-  specs:
-    gitlab-active-context (0.0.1)
-      zeitwerk
-
-PATH
   remote: gems/gitlab-backup-cli
   specs:
     gitlab-backup-cli (0.0.1)
@@ -1717,7 +1711,7 @@ GEM
       rexml (~> 3.2, >= 3.2.5)
       rubyzip (>= 1.2.2, < 3.0)
       websocket (~> 1.0)
-    semver_dialects (3.4.5)
+    semver_dialects (3.4.4)
       deb_version (~> 1.0.1)
       pastel (~> 0.8.0)
       thor (~> 1.3)
@@ -2072,7 +2066,6 @@ DEPENDENCIES
   gettext (~> 3.4, >= 3.4.9)
   gettext_i18n_rails (~> 1.13.0)
   gitaly (~> 17.5.0.pre.rc1)
-  gitlab-active-context!
   gitlab-backup-cli!
   gitlab-chronic (~> 0.10.5)
   gitlab-cloud-connector (~> 0.2.5)

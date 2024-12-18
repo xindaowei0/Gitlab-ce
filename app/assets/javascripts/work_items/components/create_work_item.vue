@@ -2,10 +2,12 @@
 import {
   GlButton,
   GlAlert,
+  GlLink,
   GlLoadingIcon,
   GlFormCheckbox,
   GlFormGroup,
   GlFormSelect,
+  GlSprintf,
 } from '@gitlab/ui';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { getPreferredLocales, s__, sprintf } from '~/locale';
@@ -13,7 +15,11 @@ import { capitalizeFirstCharacter } from '~/lib/utils/text_utility';
 import { fetchPolicies } from '~/lib/graphql';
 import { addHierarchyChild, setNewWorkItemCache } from '~/work_items/graphql/cache_utils';
 import { findWidget } from '~/issues/list/utils';
-import { newWorkItemFullPath, getNewWorkItemAutoSaveKey } from '~/work_items/utils';
+import {
+  getDisplayReference,
+  getNewWorkItemAutoSaveKey,
+  newWorkItemFullPath,
+} from '~/work_items/utils';
 import { clearDraft } from '~/lib/utils/autosave';
 import {
   I18N_WORK_ITEM_CREATE_BUTTON_LABEL,
@@ -35,7 +41,6 @@ import {
   WIDGET_TYPE_LINKED_ITEMS,
   WIDGET_TYPE_ITERATION,
   WIDGET_TYPE_MILESTONE,
-  DEFAULT_EPIC_COLORS,
 } from '../constants';
 import createWorkItemMutation from '../graphql/create_work_item.mutation.graphql';
 import namespaceWorkItemTypesQuery from '../graphql/namespace_work_item_types.query.graphql';
@@ -55,10 +60,12 @@ export default {
   components: {
     GlButton,
     GlAlert,
+    GlLink,
     GlLoadingIcon,
     GlFormGroup,
     GlFormCheckbox,
     GlFormSelect,
+    GlSprintf,
     WorkItemDescription,
     WorkItemTitle,
     WorkItemAssignees,
@@ -120,19 +127,13 @@ export default {
     relatedItem: {
       type: Object,
       required: false,
-      validator: (i) => i.id && i.type && i.reference,
+      validator: (i) => i.id && i.type && i.reference && i.webUrl,
       default: null,
-    },
-    shouldDiscardDraft: {
-      type: Boolean,
-      required: false,
-      default: false,
     },
   },
   data() {
     return {
       isTitleValid: true,
-      workItemTitle: this.title || '',
       isConfidential: false,
       isRelatedToItem: true,
       error: null,
@@ -159,11 +160,6 @@ export default {
         return this.skipWorkItemQuery;
       },
       update(data) {
-        const title = data?.workspace?.workItem?.title;
-
-        if (this.isTitleFilled(title)) {
-          this.updateTitle(title);
-        }
         return data?.workspace?.workItem ?? {};
       },
       result() {
@@ -236,6 +232,21 @@ export default {
     },
     hasWidgets() {
       return this.workItem?.widgets?.length > 0;
+    },
+    relatedItemHelp() {
+      const message = s__(
+        'WorkItem|Adds this %{workItemType} as related to the %{relatedWorkItemType} it was created from',
+      );
+      return sprintf(message, {
+        workItemType: this.selectedWorkItemTypeName.toLocaleLowerCase(),
+        relatedWorkItemType: this.relatedItemType,
+      });
+    },
+    relatedItemReference() {
+      return getDisplayReference(this.fullPath, this.relatedItem.reference);
+    },
+    relatedItemType() {
+      return this.relatedItem.type.toLocaleLowerCase();
     },
     workItemAssignees() {
       return findWidget(WIDGET_TYPE_ASSIGNEES, this.workItem);
@@ -339,6 +350,9 @@ export default {
     workItemAuthor() {
       return this.workItem?.author;
     },
+    workItemTitle() {
+      return this.workItem?.title || this.title;
+    },
     workItemDescription() {
       const descriptionWidget = findWidget(WIDGET_TYPE_DESCRIPTION, this.workItem);
       return descriptionWidget?.description || this.description;
@@ -355,58 +369,12 @@ export default {
     workItemIid() {
       return this.workItem?.iid;
     },
-    relatedItemText() {
-      return sprintf(s__('WorkItem|Relates to %{workItemType} %{workItemReference}'), {
-        workItemType: this.relatedItem.type,
-        workItemReference: this.relatedItem.reference,
-      });
-    },
     shouldIncludeRelatedItem() {
       return (
         this.isWidgetSupported(WIDGET_TYPE_LINKED_ITEMS) &&
         this.isRelatedToItem &&
         this.relatedItem?.id
       );
-    },
-    isFormFilled() {
-      const isTitleFilled = Boolean(this.workItemTitle.trim());
-      const isDescriptionFilled = Boolean(this.workItemDescription.trim());
-      const defaultColorValue = DEFAULT_EPIC_COLORS;
-
-      return (
-        isTitleFilled ||
-        isDescriptionFilled ||
-        this.workItemAssigneeIds.length > 0 ||
-        this.workItemLabelIds.length > 0 ||
-        this.workItemCrmContactIds.length > 0 ||
-        (Boolean(this.workItemColorValue) && this.workItemColorValue !== defaultColorValue) ||
-        Boolean(this.workItemHealthStatusValue) ||
-        Boolean(this.workItemDueDateFixed) ||
-        Boolean(this.workItemStartDateFixed) ||
-        Boolean(this.workItemDueDateIsFixed) ||
-        Boolean(this.workItemStartDateIsFixed) ||
-        Boolean(this.workItemIterationId)
-      );
-    },
-  },
-  watch: {
-    shouldDiscardDraft: {
-      immediate: true,
-      handler(shouldDiscardDraft) {
-        // If this component is rendered in the create modal and user added data,
-        // we need to track the button clicked on the confirmation modal (another modal)
-        if (shouldDiscardDraft) {
-          this.handleDiscardDraft();
-        }
-      },
-    },
-    /*
-      Only needed for the cancellation confirmation modal
-      when creating a work item in the project route,
-      as you can choose the work item type in the dropdown
-    */
-    selectedWorkItemTypeName(newValue) {
-      this.$emit('updateType', newValue);
     },
   },
   mounted() {
@@ -424,24 +392,18 @@ export default {
         this.createWorkItem();
       }
     },
-    isTitleFilled(newValue) {
-      const title = newValue ?? this.workItemTitle;
-      return Boolean(String(title).trim());
-    },
-    updateTitle(newValue) {
-      this.workItemTitle = newValue;
-    },
     isWidgetSupported(widgetType) {
       const widgetDefinitions =
         this.selectedWorkItemType?.widgetDefinitions?.flatMap((i) => i.type) || [];
       return widgetDefinitions.indexOf(widgetType) !== -1;
     },
     validate(newValue) {
-      this.isTitleValid = this.isTitleFilled(newValue);
+      const title = newValue || this.workItemTitle;
+      this.isTitleValid = Boolean(title.trim());
     },
     async updateDraftData(type, value) {
       if (type === 'title') {
-        this.workItemTitle = value;
+        this.validate(value);
       }
 
       try {
@@ -576,23 +538,12 @@ export default {
       }
     },
     handleCancelClick() {
-      /*
-      If any form field is filled or has a non-default value, ask user to confirm
-      if they want to discard the draft
-    */
-      if (this.isFormFilled) {
-        this.$emit('confirmCancel');
-      } else {
-        this.$emit('discardDraft');
-        this.handleDiscardDraft();
-      }
-    },
-    handleDiscardDraft() {
+      this.$emit('cancel');
       const workItemTypeName = this.selectedWorkItemTypeName || this.workItemTypeName;
       const autosaveKey = getNewWorkItemAutoSaveKey(this.fullPath, workItemTypeName);
       clearDraft(autosaveKey);
 
-      const selectedWorkItemWidgets = this.selectedWorkItemType?.widgetDefinitions || [];
+      const selectedWorkItemWidgets = this.selectedWorkItemType.widgetDefinitions || [];
 
       setNewWorkItemCache(
         this.fullPath,
@@ -641,6 +592,7 @@ export default {
             v-model="selectedWorkItemTypeId"
             data-testid="work-item-types-select"
             :options="formOptions"
+            @change="$emit('changeType', selectedWorkItemTypeName)"
           />
         </gl-form-group>
       </div>
@@ -682,7 +634,19 @@ export default {
               class="gl-mt-3"
               data-testid="relates-to-checkbox"
             >
-              {{ relatedItemText }}
+              <gl-sprintf
+                :message="s__('WorkItem|Relates to %{workItemType} %{workItemReference}')"
+              >
+                <template #workItemType>
+                  {{ relatedItemType }}
+                </template>
+                <template #workItemReference>
+                  <gl-link :href="relatedItem.webUrl">{{ relatedItemReference }}</gl-link>
+                </template>
+              </gl-sprintf>
+              <template #help>
+                {{ relatedItemHelp }}
+              </template>
             </gl-form-checkbox>
           </section>
           <aside
