@@ -1,5 +1,5 @@
 <script>
-import { GlLink, GlModal, GlSprintf } from '@gitlab/ui';
+import { GlLink, GlModal, GlSprintf, GlButton, GlTooltipDirective } from '@gitlab/ui';
 import { s__ } from '~/locale';
 import { CREATE_EXPERIMENT_HELP_PATH, MLFLOW_USAGE_MODAL_ID } from '../constants';
 
@@ -8,6 +8,10 @@ export default {
     GlModal,
     GlSprintf,
     GlLink,
+    GlButton,
+  },
+  directives: {
+    GlTooltip: GlTooltipDirective,
   },
   inject: ['mlflowTrackingUrl'],
   computed: {
@@ -51,6 +55,17 @@ export default {
         data-testid="preview-code"
       >
         <code class="gl-grow">{{ instruction.cmd }}</code>
+        <gl-button
+          v-gl-tooltip
+          category="tertiary"
+          icon="copy-to-clipboard"
+          class="-gl-my-2 gl-ml-2"
+          size="small"
+          :title="__('Copy instructions')"
+          :data-clipboard-text="instruction.cmd"
+          :aria-label="__('Copy to clipboard')"
+          data-testid="copy-code-block-btn"
+        />
       </pre>
     </div>
 

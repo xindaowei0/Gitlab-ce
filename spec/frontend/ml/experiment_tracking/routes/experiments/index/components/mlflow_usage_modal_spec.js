@@ -1,5 +1,5 @@
 import { shallowMount } from '@vue/test-utils';
-import { GlModal } from '@gitlab/ui';
+import { GlModal, GlButton } from '@gitlab/ui';
 import MlflowUsageModal from '~/ml/experiment_tracking/routes/experiments/index/components/mlflow_usage_modal.vue';
 import { MLFLOW_USAGE_MODAL_ID } from '~/ml/experiment_tracking/routes/experiments/index/constants';
 
@@ -7,10 +7,18 @@ let wrapper;
 const createWrapper = () => {
   wrapper = shallowMount(MlflowUsageModal, {
     provide: { mlflowTrackingUrl: 'path/to/mlflow' },
+    computed: {
+      instruction: () => ({
+        label: 'Creating an experiment',
+        cmd: 'import mlflow',
+      }),
+    },
   });
 };
 
 const findModal = () => wrapper.findComponent(GlModal);
+const findCmd = () => findModal().find('code');
+const findCopyButton = () => wrapper.findComponent(GlButton);
 
 describe('ml/experiment_tracking/routes/experiments/index/components/mlflow_usage_modal.vue', () => {
   beforeEach(() => {
@@ -24,18 +32,17 @@ describe('ml/experiment_tracking/routes/experiments/index/components/mlflow_usag
     });
   });
 
-  it('renders the text', () => {
-    const text = findModal().text();
-    const expectedLines = [
-      'Creating experiments using the MLflow client:',
-      // 'Creating an experiment',
-      'import os',
-      'from mlflow import MlflowClient',
-      'os.environ["MLFLOW_TRACKING_URI"] = "path/to/mlflow"',
-      'os.environ["MLFLOW_TRACKING_TOKEN"] = <your_gitlab_token>',
-      'client = MlflowClient()',
-      "client.create_experiment(name=\"<your_experiment_name>\", tags={'key': 'value'})",
-    ];
-    expectedLines.forEach((line) => expect(text).toContain(line));
+  it('renders the intro text', () => {
+    expect(wrapper.text()).toMatch('Creating experiments using the MLflow client:');
+  });
+
+  it('renders the cmd', () => {
+    expect(findCmd().text()).toBe('import mlflow');
+  });
+
+  describe('copy button', () => {
+    it('copies the text of the code block', () => {
+      expect(findCopyButton().attributes('data-clipboard-text')).toBe('import mlflow');
+    });
   });
 });

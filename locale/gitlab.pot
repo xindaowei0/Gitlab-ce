@@ -16095,6 +16095,9 @@ msgstr ""
 msgid "Copy image URL"
 msgstr ""
 
+msgid "Copy instructions"
+msgstr ""
+
 msgid "Copy issue URL to clipboard"
 msgstr ""
 
@@ -46688,6 +46691,9 @@ msgid "Reports|Metrics reports: %{strong_start}%{numberOfChanges}%{strong_end} %
 msgstr ""
 
 msgid "Reports|New"
+msgstr ""
+
+msgid "Reports|See test results while the pipeline is running"
 msgstr ""
 
 msgid "Reports|Test summary"
