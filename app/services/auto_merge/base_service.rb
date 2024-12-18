@@ -44,9 +44,9 @@ module AutoMerge
       error("Can't cancel the automatic merge", 406)
     end
 
-    def abort(merge_request, reason)
+    def abort(merge_request, reason, ...)
       ApplicationRecord.transaction do
-        clear_auto_merge_parameters!(merge_request)
+        clear_auto_merge_parameters!(merge_request, ...)
         yield if block_given?
       end
 
@@ -89,7 +89,7 @@ module AutoMerge
       merge_request.save!
     end
 
-    def clear_auto_merge_parameters!(merge_request)
+    def clear_auto_merge_parameters!(merge_request, ...)
       merge_request.auto_merge_enabled = false
       merge_request.merge_user = nil
 
