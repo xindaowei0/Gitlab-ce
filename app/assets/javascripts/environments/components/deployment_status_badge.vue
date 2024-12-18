@@ -1,5 +1,5 @@
 <script>
-import { GlBadge } from '@gitlab/ui';
+import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
 import { s__ } from '~/locale';
 
 const STATUS_TEXT = {
@@ -34,7 +34,7 @@ const STATUS_ICON = {
 
 export default {
   components: {
-    GlBadge,
+    CiIcon,
   },
   props: {
     status: {
@@ -57,9 +57,15 @@ export default {
     variant() {
       return STATUS_VARIANT[this.status];
     },
+    statusObject() {
+      return {
+        text: this.text,
+        icon: this.icon,
+      };
+    },
   },
 };
 </script>
 <template>
-  <gl-badge v-if="status" :icon="icon" :variant="variant" :href="href">{{ text }}</gl-badge>
+  <ci-icon v-if="status" :status="statusObject" show-status-text />
 </template>
