@@ -2,9 +2,11 @@ import { GlBreakpointInstance as bp } from '@gitlab/ui/dist/utils';
 import { nextTick } from 'vue';
 import mockDeploymentFixture from 'test_fixtures/graphql/deployments/graphql/queries/deployment.query.graphql.json';
 import mockEnvironmentFixture from 'test_fixtures/graphql/deployments/graphql/queries/environment.query.graphql.json';
+import { GlLink } from '@gitlab/ui';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
 import ShowMore from '~/vue_shared/components/show_more.vue';
 import DeploymentAside from '~/deployments/components/deployment_aside.vue';
+import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 
 const {
   data: {
@@ -17,7 +19,7 @@ const {
   },
 } = mockEnvironmentFixture;
 
-describe('~/deployments/components/deployment_header.vue', () => {
+describe('~/deployments/components/deployment_aside.vue', () => {
   let wrapper;
 
   const findSidebarToggleButton = () => wrapper.findByTestId('deployment-sidebar-toggle-button');
@@ -61,6 +63,18 @@ describe('~/deployments/components/deployment_header.vue', () => {
 
       expect(link.attributes('href')).toBe(deployment.triggerer.webUrl);
       expect(link.text()).toContain(deployment.triggerer.name);
+    });
+
+    it('shows a section with a link to the Pipeline', () => {
+      const section = wrapper.findByTestId('deployment-pipeline');
+      const link = section.findComponent(GlLink);
+
+      expect(section.exists()).toBe(true);
+      expect(section.text()).toContain('Pipeline');
+
+      expect(link.exists()).toBe(true);
+      expect(link.attributes('href')).toBe(deployment.job.pipeline.path);
+      expect(link.text()).toBe(`#${getIdFromGraphQLId(deployment.job.pipeline.id)}`);
     });
 
     it('shows a link to the tags of a deployment', () => {
