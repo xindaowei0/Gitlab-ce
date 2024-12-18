@@ -1,4 +1,5 @@
 <script>
+import { nextTick } from 'vue';
 import {
   GlButton,
   GlFormGroup,
@@ -207,8 +208,7 @@ export default {
     },
     async submitFormWithoutAutoApproval() {
       this.form.shouldProceedWithAutoApproval = false;
-      // the nextTick is to ensure the form is updated before we submit it
-      await this.$nextTick();
+      await nextTick();
       this.submitForm();
     },
     modalHideHandler() {
