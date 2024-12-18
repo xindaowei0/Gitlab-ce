@@ -58,11 +58,6 @@ module Gitlab
         @attributes = opts
       end
 
-      def to_h
-        attributes
-      end
-      alias_method :to_dictionary, :to_h
-
       def yaml_path
         path.delete_prefix(Rails.root.to_s)
       end
