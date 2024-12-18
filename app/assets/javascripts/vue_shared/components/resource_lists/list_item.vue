@@ -1,5 +1,5 @@
 <script>
-import { GlAvatarLabeled, GlIcon, GlTooltipDirective } from '@gitlab/ui';
+import { GlAvatarLabeled, GlIcon, GlTooltipDirective, GlTruncateText } from '@gitlab/ui';
 
 import { __ } from '~/locale';
 import SafeHtml from '~/vue_shared/directives/safe_html';
@@ -9,19 +9,21 @@ import {
   TIMESTAMP_TYPE_CREATED_AT,
   TIMESTAMP_TYPE_UPDATED_AT,
 } from '~/vue_shared/components/resource_lists/constants';
-import ListItemDescription from './list_item_description.vue';
 
 export default {
   i18n: {
+    showMore: __('Show more'),
+    showLess: __('Show less'),
     [TIMESTAMP_TYPE_CREATED_AT]: __('Created'),
     [TIMESTAMP_TYPE_UPDATED_AT]: __('Updated'),
   },
+  truncateTextToggleButtonProps: { class: '!gl-text-sm' },
   components: {
     GlAvatarLabeled,
     GlIcon,
+    GlTruncateText,
     ListActions,
     TimeAgoTooltip,
-    ListItemDescription,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -32,7 +34,7 @@ export default {
       type: Object,
       required: true,
       validator(resource) {
-        const requiredKeys = ['id', 'avatarUrl', 'avatarLabel', 'webUrl'];
+        const requiredKeys = ['id', 'avatarUrl', 'avatarLabel', 'webUrl', 'availableActions'];
 
         return requiredKeys.every((key) => Object.prototype.hasOwnProperty.call(resource, key));
       },
@@ -74,10 +76,7 @@ export default {
       return this.$options.i18n[this.timestampType];
     },
     hasActions() {
-      return (
-        this.$scopedSlots.actions ||
-        (Object.keys(this.actions).length && this.resource.availableActions?.length)
-      );
+      return Object.keys(this.actions).length && this.resource.availableActions?.length;
     },
   },
 };
@@ -106,12 +105,21 @@ export default {
               </div>
             </div>
           </template>
-          <slot name="avatar-default">
-            <list-item-description
-              v-if="resource.descriptionHtml"
-              :description-html="resource.descriptionHtml"
-            />
-          </slot>
+          <gl-truncate-text
+            v-if="resource.descriptionHtml"
+            :lines="2"
+            :mobile-lines="2"
+            :show-more-text="$options.i18n.showMore"
+            :show-less-text="$options.i18n.showLess"
+            :toggle-button-props="$options.truncateTextToggleButtonProps"
+            class="gl-mt-2 gl-max-w-88"
+          >
+            <div
+              v-safe-html="resource.descriptionHtml"
+              class="md md-child-content-text-subtle gl-text-sm"
+              data-testid="description"
+            ></div>
+          </gl-truncate-text>
         </gl-avatar-labeled>
       </div>
       <div
@@ -130,10 +138,12 @@ export default {
         </div>
       </div>
     </div>
-    <div v-if="hasActions" class="-gl-mt-3 gl-ml-3 gl-flex gl-items-center">
-      <slot name="actions">
-        <list-actions :actions="actions" :available-actions="resource.availableActions" />
-      </slot>
+    <div class="-gl-mt-3 gl-ml-3 gl-flex gl-items-center">
+      <list-actions
+        v-if="hasActions"
+        :actions="actions"
+        :available-actions="resource.availableActions"
+      />
     </div>
 
     <slot name="footer"></slot>

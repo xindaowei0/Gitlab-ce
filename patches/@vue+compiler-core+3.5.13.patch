@@ -1,0 +1,25 @@
+diff --git a/node_modules/@vue/compiler-core/dist/compiler-core.cjs.js b/node_modules/@vue/compiler-core/dist/compiler-core.cjs.js
+index cf62cb1..4b21069 100644
+--- a/node_modules/@vue/compiler-core/dist/compiler-core.cjs.js
++++ b/node_modules/@vue/compiler-core/dist/compiler-core.cjs.js
+@@ -2820,14 +2820,18 @@ function condenseWhitespace(nodes, tag) {
+     const node = nodes[i];
+     if (node.type === 2) {
+       if (!inPre) {
++        const isInTextTemplate = parent && parent.tag === 'template' && !nodes.some(n => n && n.tag);
++
+         if (isAllWhitespace(node.content)) {
+           const prev = nodes[i - 1] && nodes[i - 1].type;
+           const next = nodes[i + 1] && nodes[i + 1].type;
+-          if (!prev || !next || shouldCondense && (prev === 3 && (next === 3 || next === 1) || prev === 1 && (next === 3 || next === 1 && hasNewlineChar(node.content)))) {
++          if (!prev && !isInTextTemplate || !next && !isInTextTemplate || shouldCondense && (prev === 3 && (next === 3 || next === 1) || prev === 1 && (next === 3 || next === 1 && hasNewlineChar(node.content)))) {
+             removedWhitespace = true;
+             nodes[i] = null;
+           } else {
+-            node.content = " ";
++            if (!isInTextTemplate) {
++              node.content = " ";
++            }
+           }
+         } else if (shouldCondense) {
+           node.content = condense(node.content);

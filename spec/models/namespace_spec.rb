@@ -286,33 +286,7 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
 
   describe 'default values' do
     context 'organzation_id' do
-      context 'when FF require_organization is enabled' do
-        context 'and organization is set' do
-          let(:created_namespace) { build(:group) }
-
-          it 'is valid' do
-            expect(created_namespace).to be_valid
-          end
-        end
-
-        context 'and organization is not set' do
-          let(:created_namespace) { build(:group) }
-
-          before do
-            created_namespace.organization_id = nil
-          end
-
-          it 'is invalid' do
-            expect(created_namespace).to be_invalid
-          end
-        end
-      end
-
-      context 'when FF require_organization is disabled' do
-        before do
-          stub_feature_flags(require_organization: false)
-        end
-
+      context 'when feature flag namespace_model_default_org is enabled' do
         context 'and database has a default value' do
           before do
             described_class.connection.execute("ALTER TABLE namespaces ALTER COLUMN organization_id SET DEFAULT 100")
@@ -325,7 +299,51 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
           end
 
           it 'uses value from model' do
-            expect(described_class.new.organization_id).to eq(Organizations::Organization::DEFAULT_ORGANIZATION_ID)
+            expect(described_class.new.organization_id).to eq(1)
+          end
+        end
+
+        context 'and database has no default value' do
+          before do
+            described_class.connection.execute("ALTER TABLE namespaces ALTER COLUMN organization_id DROP DEFAULT")
+            described_class.reset_column_information
+          end
+
+          after do
+            described_class.connection.execute("ALTER TABLE namespaces ALTER COLUMN organization_id SET DEFAULT 1")
+            described_class.reset_column_information
+          end
+
+          it 'uses value from model' do
+            expect(described_class.new.organization_id).to eq(1)
+          end
+        end
+      end
+
+      context 'when feature flag namespace_model_default_org is disabled' do
+        before do
+          stub_feature_flags(namespace_model_default_org: false)
+        end
+
+        context 'and database has a default value' do
+          before do
+            described_class.connection.execute("ALTER TABLE namespaces ALTER COLUMN organization_id SET DEFAULT 100")
+            described_class.reset_column_information
+          end
+
+          it 'uses database value' do
+            expect(described_class.new.organization_id).to eq(100)
+          end
+        end
+
+        context 'and database has no default value' do
+          before do
+            described_class.connection.execute("ALTER TABLE namespaces ALTER COLUMN organization_id DROP DEFAULT")
+            described_class.reset_column_information
+          end
+
+          it 'is nil' do
+            expect(described_class.new.organization_id).to be_nil
           end
         end
       end
@@ -2638,6 +2656,13 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
           expect(namespace.certificate_based_clusters_enabled?).to be_truthy
         end
       end
+    end
+  end
+
+  context 'with loose foreign key on organization_id' do
+    it_behaves_like 'cleanup by a loose foreign key' do
+      let_it_be(:parent) { create(:organization) }
+      let_it_be(:model) { create(:namespace, organization: parent) }
     end
   end
 
