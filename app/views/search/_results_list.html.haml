@@ -15,6 +15,11 @@
       %ul.content-list.commit-list
         - @search_objects.each_with_index do |commit, index|
           = render partial: "search/results/commit", locals: { commit: commit, index: index }
+    - elsif @scope == 'packages'
+      .gl-flex.gl-flex-col
+        %ul.gl-pl-0
+          - @search_objects.each_with_index do |package, index|
+            = render_if_exists partial: "search/results/#{@scope.singularize}", locals: { package: package, index: index }
     - else
       .search-results.js-search-results
         - if @scope == 'projects'

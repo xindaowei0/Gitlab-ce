@@ -144,6 +144,8 @@ module Gitlab
         milestones
       when 'users'
         users
+      when 'packages'
+        packages
       end
     end
 

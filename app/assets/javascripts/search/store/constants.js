@@ -49,6 +49,7 @@ export const ICON_MAP = {
   projects: 'project',
   wiki_blobs: 'book',
   snippet_titles: 'snippet',
+  packages: 'package'
 };
 
 export const SUBITEMS_FILTER = {

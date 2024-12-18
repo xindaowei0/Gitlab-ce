@@ -24,6 +24,8 @@ module Gitlab
         paginated_commits(page, per_page)
       when 'users'
         users.page(page).per(per_page)
+      when 'packages'
+        paginated_commits(page, per_page)
       else
         super(scope, page: page, per_page: per_page, without_count: true)
       end

@@ -23,6 +23,7 @@ module Gitlab
         snippet_titles
         users
         wiki_blobs
+        packages
       ].freeze
 
       READABLE_PARAMS = %i[

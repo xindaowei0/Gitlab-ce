@@ -1,0 +1,39 @@
+%li.gl-list-none
+  .gl-flex.gl-flex-col.gl-border-b-1.gl-border-t-1.gl-border-t-solid.gl-border-t-gray-100{ first: "true" }
+    .gl-flex.gl-items-center.gl-py-3
+      .gl-flex.gl-w-7.gl-justify-start.gl-pl-2
+        .gl-form-checkbox.gl-m-0.custom-checkbox.custom-control
+      .gl-flex.gl-grow.gl-flex-col.gl-items-stretch.gl-justify-between.sm:gl-flex-row
+        .gl-mb-3.gl-flex.gl-min-w-0.gl-grow.gl-flex-col.sm:gl-mb-0
+          .gl-flex.gl-min-h-6.gl-min-w-0.gl-items-center.gl-font-semibold.gl-text-primary
+            .gl-mr-5.gl-flex.gl-min-w-0.gl-items-center.gl-gap-3
+              -# %a.gl-min-w-0.gl-break-all.gl-text-primary{ href: "/gitlab-org/gitlab-test/-/packages/4394" }
+              = link_to package.name, package_path(package), class: 'gl-min-w-0 gl-break-all gl-text-primary'
+          .gl-flex.gl-min-h-6.gl-min-w-0.gl-grow.gl-items-center.gl-gap-3.gl-text-sm.gl-text-subtle
+            .gl-flex.gl-items-center
+              %span.gl-truncate-component.gl-max-w-15.md:gl-max-w-26
+                %span.gl-truncate-end
+                  = package.version
+              %span.gl-ml-2
+                = "· #{package.package_type}"
+        .gl-flex.gl-shrink-0.gl-flex-col.gl-justify-between.gl-text-secondary.sm:gl-items-end
+          .gl-flex.gl-min-h-6.gl-items-center.sm:gl-text-primary
+            .gl-flex.gl-items-center
+              %svg{ role: "img", 'aria-hidden' => "true", class: "gl-mr-2 gl-icon s16 gl-fill-current" }
+                %use{ href: "/assets/icons-8791a66659d025e0a4c801978c79a1fbd82db1d27d85f044a35728ea7cf0ae80.svg#upload" }
+              %span
+                Manually Published
+          .gl-flex.gl-min-h-6.gl-items-center.gl-text-sm
+            %span
+              Published
+              %time
+                = time_ago_in_words(package.created_at)
+
+      .gl-flex.gl-w-9.gl-justify-end.gl-pr-1
+        .gl-disclosure-dropdown.gl-new-dropdown
+          %button{ id: "dropdown-toggle-btn-35", 'aria-expanded' => "false", 'aria-controls' => "base-dropdown-37", 'aria-labelledby' => "dropdown-toggle-btn-35", type: "button", class: "btn btn-default btn-md gl-button btn-default-tertiary gl-new-dropdown-toggle gl-new-dropdown-icon-only btn-icon gl-new-dropdown-toggle-no-caret" }
+            %svg{ role: "img", 'aria-hidden' => "true", class: "gl-button-icon gl-icon s16 gl-fill-current" }
+              %use{ href: "/assets/icons-8791a66659d025e0a4c801978c79a1fbd82db1d27d85f044a35728ea7cf0ae80.svg#ellipsis_v" }
+            %span.gl-button-text
+              %span.gl-new-dropdown-button-text.gl-sr-only
+                More actions
