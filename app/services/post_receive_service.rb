@@ -85,8 +85,11 @@ class PostReceiveService
 
     if project
       scoped_messages =
-        System::BroadcastMessage.current_banner_messages(current_path: project.full_path).select do |message|
-          message.target_path.present? && message.matches_current_path(project.full_path) && message.show_in_cli?
+        System::BroadcastMessage.current_banner_messages(
+          current_path: project.full_path,
+          user_access_level: 50
+        ).select do |message|
+          (message.target_path.blank? || message.matches_current_path(project.full_path)) && message.show_in_cli?
         end
 
       banner = scoped_messages.last
