@@ -348,13 +348,10 @@ describe('issue_comment_form component', () => {
           expect(findMarkdownEditor().find('textarea').attributes('disabled')).toBeDefined();
         });
 
-        it('should support quick actions and other props', () => {
+        it('should support quick actions', () => {
           mountComponent({ mountFunction: mountExtended });
 
-          expect(findMarkdownEditor().props()).toMatchObject({
-            supportsQuickActions: true,
-            noteableType: noteableDataMock.noteableType,
-          });
+          expect(findMarkdownEditor().props('supportsQuickActions')).toBe(true);
         });
 
         it('should link to markdown docs', () => {

@@ -5920,9 +5920,6 @@ msgstr ""
 msgid "Amazon Q"
 msgstr ""
 
-msgid "AmazonQ|:hourglass_flowing_sand: I'm creating unit tests for the selected lines of code. I'll update this comment when I'm done."
-msgstr ""
-
 msgid "AmazonQ|Active cloud connector token not found."
 msgstr ""
 
@@ -5942,9 +5939,6 @@ msgid "AmazonQ|Amazon Q will be turned off for all groups, subgroups, and projec
 msgstr ""
 
 msgid "AmazonQ|An unexpected error occurred while submitting the form. Please see the browser console log for more details."
-msgstr ""
-
-msgid "AmazonQ|Apply changes to this merge request based on the comments (Beta)"
 msgstr ""
 
 msgid "AmazonQ|Audience"
@@ -5968,16 +5962,7 @@ msgstr ""
 msgid "AmazonQ|Copy to clipboard"
 msgstr ""
 
-msgid "AmazonQ|Create a merge request to incorporate Amazon Q suggestions (Beta)"
-msgstr ""
-
 msgid "AmazonQ|Create an identity provider for this GitLab instance within AWS using the following values. %{helpStart}Learn more%{helpEnd}."
-msgstr ""
-
-msgid "AmazonQ|Create fixes for review findings (Beta)"
-msgstr ""
-
-msgid "AmazonQ|Create unit tests for selected lines of code in Java or Python files (Beta)"
 msgstr ""
 
 msgid "AmazonQ|Enter the IAM role's ARN."
@@ -6004,21 +5989,6 @@ msgstr ""
 msgid "AmazonQ|I understand that by selecting Save changes, GitLab creates a service account for Amazon Q and sends its credentials to AWS. Use of the Amazon Q Developer capabilities as part of GitLab Duo with Amazon Q is governed by the %{helpStart}AWS Customer Agreement%{helpEnd} or other written agreement between you and AWS governing your use of AWS services."
 msgstr ""
 
-msgid "AmazonQ|I'm generating a fix for this review finding. I'll update this comment when I'm done."
-msgstr ""
-
-msgid "AmazonQ|I'm generating code for this issue. I'll update this comment and open a merge request when I'm done."
-msgstr ""
-
-msgid "AmazonQ|I'm reviewing this merge request for security vulnerabilities, quality issues, and deficiencies. I'll provide an update when I'm done."
-msgstr ""
-
-msgid "AmazonQ|I'm revising this merge request based on your feedback. I'll update this comment and this merge request when I'm done."
-msgstr ""
-
-msgid "AmazonQ|I'm upgrading your code to Java 17. I'll update this comment and open a merge request when I'm done."
-msgstr ""
-
 msgid "AmazonQ|IAM role's ARN"
 msgstr ""
 
@@ -6037,9 +6007,6 @@ msgstr ""
 msgid "AmazonQ|Provider type"
 msgstr ""
 
-msgid "AmazonQ|Review merge request for code quality and security issues (Beta)"
-msgstr ""
-
 msgid "AmazonQ|Save changes"
 msgstr ""
 
@@ -6052,13 +6019,7 @@ msgstr ""
 msgid "AmazonQ|Something went wrong saving Amazon Q settings."
 msgstr ""
 
-msgid "AmazonQ|Sorry, I'm not able to complete the request at this moment. Please try again later."
-msgstr ""
-
 msgid "AmazonQ|Status"
-msgstr ""
-
-msgid "AmazonQ|Upgrade Java Maven application to Java 17 (Beta)"
 msgstr ""
 
 msgid "AmazonQ|Use Amazon Q to automate workflows, create a merge request from an issue, upgrade Java, and improve your code with AI-powered reviews."
@@ -6074,21 +6035,6 @@ msgid "AmazonQ|View configuration setup"
 msgstr ""
 
 msgid "AmazonQ|Within your AWS account, create an IAM role for Amazon Q and the relevant identity provider. %{helpStart}Learn how to create an IAM role%{helpEnd}."
-msgstr ""
-
-msgid "AmazonQ|dev"
-msgstr ""
-
-msgid "AmazonQ|fix"
-msgstr ""
-
-msgid "AmazonQ|review"
-msgstr ""
-
-msgid "AmazonQ|test"
-msgstr ""
-
-msgid "AmazonQ|transform"
 msgstr ""
 
 msgid "AmbiguousRef|There is a branch and a tag with the same name of %{ref}."
@@ -6140,12 +6086,6 @@ msgid "An error in reporting in which a test result incorrectly indicates the pr
 msgstr ""
 
 msgid "An error occured fetching failed jobs count"
-msgstr ""
-
-msgid "An error occured when subscribing to the comment temperature updates. Please try again."
-msgstr ""
-
-msgid "An error occured while parsing comment temperature. Please try again."
 msgstr ""
 
 msgid "An error occurred creating the new branch."
@@ -13841,9 +13781,6 @@ msgid "Comment Templates"
 msgstr ""
 
 msgid "Comment added to the timeline."
-msgstr ""
-
-msgid "Comment anyway"
 msgstr ""
 
 msgid "Comment could not be submitted. Please check your network connection and try again."
@@ -23438,9 +23375,6 @@ msgid "Failed to make repository read-only: %{reason}"
 msgstr ""
 
 msgid "Failed to mark this issue as a duplicate because referenced issue was not found."
-msgstr ""
-
-msgid "Failed to measure the comment temperature. Please try again."
 msgstr ""
 
 msgid "Failed to move this issue because label was not found."
@@ -35385,9 +35319,6 @@ msgstr ""
 msgid "MlModelRegistry|Creating models, model versions and candidates is also possible using the MLflow client:"
 msgstr ""
 
-msgid "MlModelRegistry|Default experiment"
-msgstr ""
-
 msgid "MlModelRegistry|Delete model"
 msgstr ""
 
@@ -39245,7 +39176,7 @@ msgstr ""
 msgid "PIPL|Important Change to Your GitLab.com Account"
 msgstr ""
 
-msgid "PIPL|Please be advised that GitLab can no longer service GitLab.com accounts for individuals and organizations located in Mainland China, Macao, and Hong Kong. Our system indicates that you are visiting GitLab from one of these locations. We advise you to sign up with JiHu %{jihu_link}. JiHu is an independent company with a localized GitLab offering that has an exclusive right to provide GitLab to individuals and organizations located in this region. You must complete the transition by %{deadline}, after which GitLab will delete your account from our systems. If you believe you are receiving this notification in error, please log in to GitLab.com from a supported service location. For further information or support, please feel free to contact %{email}."
+msgid "PIPL|Please be advised that GitLab can no longer service GitLab.com accounts for individuals and organizations located in Mainland China, Macao, and Hong Kong. Our system indicates that you are visiting GitLab from one of these locations. We advise you to sign up with JiHu %{jihu_link}. JiHu is an independent company with a localized GitLab offering that has an exclusive right to provide GitLab to individuals and organizations located in this region. You must complete the transition by %{deadline}, after which GitLab will delete your account from our systems. If you believe you are receiving this notification in error, please log in to GitLab.com from a supported service location. For further information or support, please feel free to contact ${email}."
 msgstr ""
 
 msgid "PIPL|Please be advised that GitLab can no longer service GitLab.com accounts for individuals and organizations located in Mainland China, Macao, and Hong Kong. Our system indicates that you are visiting GitLab from one of these locations. We advise you to transition your GitLab.com account from GitLab to %{jihu_link}. JiHu is an independent company with a localized GitLab offering that has exclusive rights to provide GitLab to individuals and organizations located in this region. You have %{deadline} days to complete the transition, after which GitLab will delete your account from our systems. If you believe you are receiving this notification in error, please log in to GitLab.com from a supported service location. For further information or support, please feel free to contact %{email}."
@@ -42394,9 +42325,6 @@ msgid "Problem with %{name} command: %{message}."
 msgstr ""
 
 msgid "Proceed"
-msgstr ""
-
-msgid "Proceed with caution."
 msgstr ""
 
 msgid "Product Analytics"
@@ -55994,9 +55922,6 @@ msgstr ""
 msgid "The file could not be displayed because it is empty or larger than the maximum file size indexed (%{size})."
 msgstr ""
 
-msgid "The file could not be displayed because it is empty."
-msgstr ""
-
 msgid "The file has been successfully created."
 msgstr ""
 
@@ -59932,9 +59857,6 @@ msgstr ""
 msgid "Updated date"
 msgstr ""
 
-msgid "Updated. Check again"
-msgstr ""
-
 msgid "Updating"
 msgstr ""
 
@@ -62371,9 +62293,6 @@ msgstr ""
 msgid "We found your token in a public project and have automatically revoked it to protect your account."
 msgstr ""
 
-msgid "We have detected that your message might be composed against %{linkStart}our guidelines%{linkEnd}. Please review our findings below:"
-msgstr ""
-
 msgid "We heard back from your device. You have been authenticated."
 msgstr ""
 
@@ -63355,9 +63274,6 @@ msgstr ""
 msgid "WorkItem|Add"
 msgstr ""
 
-msgid "WorkItem|Add %{linkStart}description templates%{linkEnd} to help your contributors communicate effectively!"
-msgstr ""
-
 msgid "WorkItem|Add %{workItemType}"
 msgstr ""
 
@@ -63383,12 +63299,6 @@ msgid "WorkItem|Ancestor"
 msgstr ""
 
 msgid "WorkItem|Ancestor not available"
-msgstr ""
-
-msgid "WorkItem|Apply template"
-msgstr ""
-
-msgid "WorkItem|Applying a template will replace the existing description. Any changes you have made will be lost."
 msgstr ""
 
 msgid "WorkItem|Apricot"
@@ -63440,9 +63350,6 @@ msgid "WorkItem|Child removal reverted"
 msgstr ""
 
 msgid "WorkItem|Child removed"
-msgstr ""
-
-msgid "WorkItem|Choose a template"
 msgstr ""
 
 msgid "WorkItem|Clear"
@@ -63772,9 +63679,6 @@ msgstr ""
 msgid "WorkItem|Select parent"
 msgstr ""
 
-msgid "WorkItem|Select template"
-msgstr ""
-
 msgid "WorkItem|Select type"
 msgstr ""
 
@@ -63950,9 +63854,6 @@ msgid "WorkItem|Type"
 msgstr ""
 
 msgid "WorkItem|Type changed."
-msgstr ""
-
-msgid "WorkItem|Unable to find selected template."
 msgstr ""
 
 msgid "WorkItem|Undo"
