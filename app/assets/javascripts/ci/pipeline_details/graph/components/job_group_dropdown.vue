@@ -7,6 +7,7 @@ import {
   GlResizeObserverDirective,
 } from '@gitlab/ui';
 import { GlBreakpointInstance } from '@gitlab/ui/dist/utils';
+import { calculateRemainingMilliseconds, formatTime } from '~/lib/utils/datetime_utility';
 import { sprintf } from '~/locale';
 import { JOB_DROPDOWN, SINGLE_JOB } from '../constants';
 import JobItem from './job_item.vue';
@@ -93,8 +94,10 @@ export default {
       const { text: statusText } = job.status;
 
       if (statusTooltip) {
-        if (this.isDelayedJob) {
-          return sprintf(statusTooltip, { remainingTime: job.remainingTime });
+        if (job.scheduledAt) {
+          return sprintf(statusTooltip, {
+            remainingTime: formatTime(calculateRemainingMilliseconds(job.scheduledAt)),
+          });
         }
         return statusTooltip;
       }

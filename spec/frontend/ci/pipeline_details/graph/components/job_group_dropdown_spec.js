@@ -3,7 +3,9 @@ import { GlDisclosureDropdown, GlDisclosureDropdownItem } from '@gitlab/ui';
 
 import JobGroupDropdown from '~/ci/pipeline_details/graph/components/job_group_dropdown.vue';
 import JobItem from '~/ci/pipeline_details/graph/components/job_item.vue';
+import { createMockDirective, getBinding } from 'helpers/vue_mock_directive';
 import { SINGLE_JOB } from '~/ci/pipeline_details/graph/constants';
+import { useFakeDate } from 'helpers/fake_date';
 
 describe('job group dropdown component', () => {
   const group = {
@@ -71,9 +73,14 @@ describe('job group dropdown component', () => {
   const findTriggerButton = () => wrapper.find('button');
   const findDisclosureDropdown = () => wrapper.findComponent(GlDisclosureDropdown);
   const findDisclosureDropdownItems = () => wrapper.findAllComponents(GlDisclosureDropdownItem);
+  const getDisclosureDropdownItemsTooltip = (i) =>
+    getBinding(findDisclosureDropdownItems().at(i).element, 'gl-tooltip');
 
   const createComponent = ({ props, mountFn = shallowMount } = {}) => {
     wrapper = mountFn(JobGroupDropdown, {
+      directives: {
+        GlTooltip: createMockDirective('gl-tooltip'),
+      },
       propsData: {
         group,
         ...props,
@@ -201,6 +208,43 @@ describe('job group dropdown component', () => {
       expect(findDisclosureDropdown().attributes('title')).toBe(
         groupWithJustTextTooltip.status.text,
       );
+      expect(getDisclosureDropdownItemsTooltip(0).value).toMatchObject({
+        title: 'passed',
+      });
+    });
+
+    describe('delayed job', () => {
+      useFakeDate('2025-01-01T00:00:00Z');
+
+      it('renders a delayed job tooltip', () => {
+        const [job1, job2] = group.jobs;
+        const jobs = [
+          {
+            ...job1,
+            scheduledAt: '2025-01-01T00:30:01Z',
+            status: {
+              ...job1.status,
+              tooltip: 'delayed manual action (%{remainingTime})',
+            },
+          },
+          job2,
+        ];
+
+        const groupWithScheduledJob = {
+          ...group,
+          jobs,
+        };
+
+        createComponent({
+          props: {
+            group: groupWithScheduledJob,
+          },
+        });
+
+        expect(getDisclosureDropdownItemsTooltip(0).value).toMatchObject({
+          title: 'delayed manual action (00:30:01)',
+        });
+      });
     });
   });
 });
