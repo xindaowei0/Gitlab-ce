@@ -66,7 +66,13 @@ module Gitlab
           .store[COMPOSITE_IDENTITY_USERS_KEY]
           .to_a.first
 
-        yield new(user) if user.present?
+        yield new(user) if block_given? && user.present?
+
+        user
+      end
+
+      def self.already_linked?
+        current_linked.present?
       end
 
       def self.fabricate(user)

@@ -12,6 +12,7 @@ module Environments
         )
       end
 
+      link_composite_identity!(environment)
       unsafe_execute!(environment)
     end
 
@@ -73,6 +74,14 @@ module Environments
       @environments ||= Environments::EnvironmentsByDeploymentsFinder
         .new(project, current_user, ref: @ref, recently_updated: true)
         .execute
+    end
+
+    def link_composite_identity!(environment)
+      return if ::Gitlab::Auth::Identity.already_linked?
+
+      environment.stop_actions.each do |job|
+        ::Gitlab::Auth::Identity.link_from_job(job)
+      end
     end
   end
 end
