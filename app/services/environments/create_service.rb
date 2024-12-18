@@ -3,7 +3,7 @@
 module Environments
   class CreateService < BaseService
     ALLOWED_ATTRIBUTES = %i[name description external_url tier cluster_agent kubernetes_namespace
-      flux_resource_path].freeze
+      flux_resource_path auto_stop_setting].freeze
 
     def execute
       unless can?(current_user, :create_environment, project)

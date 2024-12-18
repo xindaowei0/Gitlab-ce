@@ -3,7 +3,7 @@
 module Environments
   class UpdateService < BaseService
     ALLOWED_ATTRIBUTES = %i[description external_url tier cluster_agent kubernetes_namespace
-      flux_resource_path].freeze
+      flux_resource_path auto_stop_setting].freeze
 
     def execute(environment)
       unless can?(current_user, :update_environment, environment)

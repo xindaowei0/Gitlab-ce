@@ -15,7 +15,7 @@ RSpec.describe Environments::UpdateService, feature_category: :environment_manag
   describe '#execute' do
     subject { service.execute(environment) }
 
-    let(:params) { { external_url: 'https://gitlab.com/', description: 'description' } }
+    let(:params) { { external_url: 'https://gitlab.com/', description: 'description', auto_stop_setting: :with_action } }
 
     it 'updates the external URL' do
       expect { subject }.to change { environment.reload.external_url }.to('https://gitlab.com/')
@@ -23,6 +23,10 @@ RSpec.describe Environments::UpdateService, feature_category: :environment_manag
 
     it 'updates the description' do
       expect { subject }.to change { environment.reload.description }.to('description')
+    end
+
+    it 'updates the auto stop setting' do
+      expect { subject }.to change { environment.reload.auto_stop_setting }.to('with_action')
     end
 
     it 'returns successful response' do
