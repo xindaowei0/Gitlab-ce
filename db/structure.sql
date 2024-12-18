@@ -9516,6 +9516,31 @@ CREATE SEQUENCE ci_job_artifacts_id_seq
 
 ALTER SEQUENCE ci_job_artifacts_id_seq OWNED BY p_ci_job_artifacts.id;
 
+CREATE TABLE ci_job_token_allowlist_autopopulations (
+    id bigint NOT NULL,
+    project_id bigint NOT NULL,
+    user_id bigint NOT NULL,
+    jid text,
+    job_type smallint NOT NULL,
+    status smallint DEFAULT 0 NOT NULL,
+    error_message text,
+    started_at timestamp with time zone NOT NULL,
+    completed_at timestamp with time zone,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    CONSTRAINT check_83d2a9fc5b CHECK ((char_length(error_message) <= 255)),
+    CONSTRAINT check_d952e39fcc CHECK ((char_length(jid) <= 255))
+);
+
+CREATE SEQUENCE ci_job_token_allowlist_autopopulations_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+ALTER SEQUENCE ci_job_token_allowlist_autopopulations_id_seq OWNED BY ci_job_token_allowlist_autopopulations.id;
+
 CREATE TABLE ci_job_token_authorizations (
     id bigint NOT NULL,
     accessed_project_id bigint NOT NULL,
@@ -23643,6 +23668,8 @@ ALTER TABLE ONLY ci_group_variables ALTER COLUMN id SET DEFAULT nextval('ci_grou
 
 ALTER TABLE ONLY ci_instance_variables ALTER COLUMN id SET DEFAULT nextval('ci_instance_variables_id_seq'::regclass);
 
+ALTER TABLE ONLY ci_job_token_allowlist_autopopulations ALTER COLUMN id SET DEFAULT nextval('ci_job_token_allowlist_autopopulations_id_seq'::regclass);
+
 ALTER TABLE ONLY ci_job_token_authorizations ALTER COLUMN id SET DEFAULT nextval('ci_job_token_authorizations_id_seq'::regclass);
 
 ALTER TABLE ONLY ci_job_token_group_scope_links ALTER COLUMN id SET DEFAULT nextval('ci_job_token_group_scope_links_id_seq'::regclass);
@@ -25671,6 +25698,9 @@ ALTER TABLE ONLY p_ci_job_artifacts
 
 ALTER TABLE ONLY ci_job_artifacts
     ADD CONSTRAINT ci_job_artifacts_pkey PRIMARY KEY (id, partition_id);
+
+ALTER TABLE ONLY ci_job_token_allowlist_autopopulations
+    ADD CONSTRAINT ci_job_token_allowlist_autopopulations_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY ci_job_token_authorizations
     ADD CONSTRAINT ci_job_token_authorizations_pkey PRIMARY KEY (id);
@@ -28996,6 +29026,8 @@ CREATE INDEX idx_abuse_reports_user_id_status_and_category ON abuse_reports USIN
 CREATE INDEX idx_addon_purchases_on_last_refreshed_at_desc_nulls_last ON subscription_add_on_purchases USING btree (last_assigned_users_refreshed_at DESC NULLS LAST);
 
 CREATE INDEX idx_alert_management_alerts_on_created_at_project_id_with_issue ON alert_management_alerts USING btree (created_at, project_id) WHERE (issue_id IS NOT NULL);
+
+CREATE INDEX idx_allowlist_autopopulations_on_project_id_and_status ON ci_job_token_allowlist_autopopulations USING btree (project_id, status);
 
 CREATE INDEX idx_analytics_devops_adoption_segments_on_namespace_id ON analytics_devops_adoption_segments USING btree (namespace_id);
 

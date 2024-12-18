@@ -2,6 +2,8 @@
 module Ci
   module JobToken
     class Allowlist
+      AutopopulationInProgress = Class.new(StandardError)
+
       def initialize(source_project, direction: :inbound)
         @source_project = source_project
         @direction = direction
@@ -55,6 +57,22 @@ module Ci
           default_permissions: default_permissions,
           job_token_policies: job_token_policies
         )
+      end
+
+      def autopopulate!
+        raise AutopopulationInProgress if Ci::JobToken::AllowlistAutopopulation.job_in_progress?(@source_project.id)
+
+        autopopulation = Ci::JobToken::AllowlistAutopopulation.create(
+          project: @source_project,
+          user: @source_project.creator,
+          status: :enqueued,
+          job_type: :autopopulate,
+          started_at: Time.current
+        )
+
+        jid = Ci::JobToken::AutopopulateAllowlistWorker.perform_async(autopopulation.id)
+
+        autopopulation.update!(jid: jid)
       end
 
       private

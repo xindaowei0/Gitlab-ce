@@ -2937,6 +2937,24 @@
   :weight: 1
   :idempotent: true
   :tags: []
+- :name: ci_job_token_autopopulate_allowlist
+  :worker_name: Ci::JobToken::AutopopulateAllowlistWorker
+  :feature_category: :secrets_management
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: true
+  :tags: []
+- :name: ci_job_token_clear_autopopulated_allowlist
+  :worker_name: Ci::JobToken::ClearAutopopulatedAllowlistWorker
+  :feature_category: :secrets_management
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: true
+  :tags: []
 - :name: ci_job_token_log_authorization
   :worker_name: Ci::JobToken::LogAuthorizationWorker
   :feature_category: :secrets_management
