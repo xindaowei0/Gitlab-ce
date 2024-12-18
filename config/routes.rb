@@ -337,6 +337,8 @@ InitializerConnections.raise_if_new_database_connection do
       end
     end
 
+    get '/fetch-data' => 'fetcher#index'
+
     root to: "root#index"
 
     get '*unmatched_route', to: 'application#route_not_found', format: false
