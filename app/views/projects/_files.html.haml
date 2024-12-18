@@ -15,8 +15,7 @@
   - compare_path = project_compare_index_path(@project, from:  @repository&.root_ref, to: @ref)
 
 #tree-holder.tree-holder.clearfix.js-per-page.gl-mt-5{ data: { blame_per_page: Gitlab::Git::BlamePagination::PAGINATION_PER_PAGE } }
-  - if params[:common_repository_blob_header_app] == 'true'
-    #js-repository-blob-header-app{ data: {
+  #js-repository-blob-header-app{ data: {
       project_id: @project.id,
       ref: ref,
       ref_type: @ref_type.to_s,
@@ -34,10 +33,6 @@
       download_artifacts: download_artifacts,
       escaped_ref: ActionDispatch::Journey::Router::Utils.escape_path(ref)
     } }
-
-  - else
-    .nav-block.gl-flex.gl-flex-col.sm:gl-flex-row.gl-items-stretch
-      = render 'projects/tree/tree_header', tree: @tree
 
   - if project.forked?
     #js-fork-info{ data: vue_fork_divergence_data(project, ref) }
