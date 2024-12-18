@@ -13,6 +13,7 @@ module ClickHouse
 
       def pop(table_name, limit)
         Gitlab::Redis::SharedState.with do |redis|
+          # TODO - also fix this
           Array.wrap(redis.lpop(buffer_key(table_name), limit)).map do |hash|
             Gitlab::Json.parse(hash, symbolize_names: true)
           end
