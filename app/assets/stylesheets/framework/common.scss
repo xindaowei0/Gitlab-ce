@@ -241,7 +241,7 @@ li.note {
 }
 
 .warning_message {
-  @include message($orange-50, $orange-200, $gray-900);
+  @include message($orange-50, $orange-200, var(--gl-text-color-strong));
 }
 
 .danger_message {

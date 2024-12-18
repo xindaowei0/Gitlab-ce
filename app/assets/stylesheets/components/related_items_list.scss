@@ -70,7 +70,7 @@ $item-remove-button-space: 42px;
     font-size: $gl-font-size-small;
 
     .sortable-link {
-      color: $gray-900;
+      @apply gl-text-strong;
       font-weight: 500;
     }
   }

@@ -37,7 +37,7 @@
 
   .status-neutral {
     background-color: $gray-100;
-    color: $gray-900;
+    @apply gl-text-strong;
 
     &:hover {
       background-color: $gray-200;

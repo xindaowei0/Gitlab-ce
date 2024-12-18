@@ -54,7 +54,7 @@ gl-emoji {
   border-bottom-color: transparent;
 
   &:hover {
-    color: $gray-900 !important;
+    @apply !gl-text-strong;
 
     &:not(.emoji-picker-category-active) {
       border-bottom-color: $gray-300;

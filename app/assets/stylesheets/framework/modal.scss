@@ -25,7 +25,7 @@
   .close {
     font-weight: $gl-font-weight-normal;
     line-height: $gl-line-height;
-    color: $gray-900;
+    @apply gl-text-strong;
     opacity: 1;
   }
 }

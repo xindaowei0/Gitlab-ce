@@ -29,7 +29,7 @@
 
   .has-warning {
     .description {
-      color: $gray-900;
+      @apply gl-text-strong;
       background-color: $orange-50;
     }
   }

@@ -163,7 +163,7 @@ $ide-commit-header-height: 48px;
   background: none;
   border: 0;
   border-radius: $gl-border-radius-base;
-  color: var(--ide-text-color, $gray-900);
+  color: var(--ide-text-color, var(--gl-text-color-strong));
 
   svg {
     position: relative;

@@ -20,7 +20,7 @@
   .issuable-row {
     span {
       a {
-        color: var(--gray-900, $gray-900);
+        @apply gl-text-strong;
         word-wrap: break-word;
       }
 
