@@ -472,6 +472,10 @@ module QA
         QA::Runtime::Scenario.attributes.include?(:geo_secondary_address)
       end
 
+      def transient_trials
+        ENV.fetch('GITLAB_QA_TRANSIENT_TRIALS', 10).to_i
+      end
+
       def gitlab_tls_certificate
         ENV['GITLAB_TLS_CERTIFICATE']
       end
@@ -660,6 +664,13 @@ module QA
       # @return [String]
       def run_type
         ENV["QA_RUN_TYPE"].presence
+      end
+
+      # Ignore runtime data when generating knapsack reports
+      #
+      # @return [Boolean]
+      def ignore_runtime_data?
+        enabled?(ENV["QA_IGNORE_RUNTIME_DATA"], default: false)
       end
 
       private
