@@ -1427,10 +1427,9 @@
   resolved "https://registry.yarnpkg.com/@gitlab/svgs/-/svgs-3.121.0.tgz#57cacc895929aef4320632396373797a64b230ff"
   integrity sha512-ZekVjdMZrjrNEjdrOHsJYCu7A+ea3AkuNUxWIZ3FaNgJj4Oh21RlTP7bQKnRSXVhBbV1jg1PgzQ1ANEoCW8t4g==
 
-"@gitlab/ui@105.6.0":
+"@gitlab/ui@https://gitlab.com/gitlab-org/gitlab-ui/-/jobs/8688440354/artifacts/raw/gitlab-ui.mrincon-compat-3-5-13-bump.tgz":
   version "105.6.0"
-  resolved "https://registry.yarnpkg.com/@gitlab/ui/-/ui-105.6.0.tgz#ad49674b477659238adc211257d290e24201a471"
-  integrity sha512-rkHpnUShCdl/3fupoxbAed+QwkF28FOOsNfOWb5tqjeq935BJUvvveJp7k8t6KJytCaPp72KT539gOqGmi3Yxg==
+  resolved "https://gitlab.com/gitlab-org/gitlab-ui/-/jobs/8688440354/artifacts/raw/gitlab-ui.mrincon-compat-3-5-13-bump.tgz#c729aa777a18436329c9be9471a2a681baf74194"
   dependencies:
     "@floating-ui/dom" "1.4.3"
     echarts "^5.3.2"
