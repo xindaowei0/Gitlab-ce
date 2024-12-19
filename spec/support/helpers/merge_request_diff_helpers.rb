@@ -17,6 +17,16 @@ module MergeRequestDiffHelpers
 
   def click_diff_line(line_holder, diff_side = nil)
     line = get_line_components(line_holder, diff_side)
+
+    begin
+      hover_and_click_add_note_button(line_holder, line)
+    rescue Capybara::ElementNotFound
+      # Element might've moved due to scrolling so trying again...
+      hover_and_click_add_note_button(line_holder, line)
+    end
+  end
+
+  def hover_and_click_add_note_button(line_holder, line)
     scroll_to_elements_bottom(line_holder)
     line_holder.hover
     line[:num].find('.js-add-diff-note-button').click

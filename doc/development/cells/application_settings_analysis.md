@@ -1,6 +1,6 @@
 ---
-stage: Tenant Scale
-group: Cells Infrastructure
+stage: Data Stores
+group: Tenant Scale
 info: Analysis of Application Settings for Cells 1.0.
 ---
 # Application Settings analysis
