@@ -1,6 +1,7 @@
 import { GlLink, GlFormCheckbox } from '@gitlab/ui';
 import { nextTick } from 'vue';
 import batchComments from '~/batch_comments/stores/modules/batch_comments';
+import CommentTemperature from 'ee_component/ai/components/comment_temperature.vue';
 import NoteForm from '~/notes/components/note_form.vue';
 import createStore from '~/notes/stores';
 import MarkdownField from '~/vue_shared/components/markdown/field.vue';
@@ -10,6 +11,7 @@ import eventHub from '~/environments/event_hub';
 import notesEventHub from '~/notes/event_hub';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
 import { mockTracking } from 'helpers/tracking_helper';
+import { stubComponent } from 'helpers/stub_component';
 import MarkdownEditor from '~/vue_shared/components/markdown/markdown_editor.vue';
 import { noteableDataMock, notesDataMock, discussionMock, note } from '../mock_data';
 
@@ -22,7 +24,11 @@ describe('issue_note_form component', () => {
   let props;
   let trackingSpy;
 
-  const createComponentWrapper = (propsData = {}, provide = {}, stubs = {}) => {
+  const createComponentWrapper = (
+    propsData = {},
+    provide = { glFeatures: {}, glAbilities: {} },
+    stubs = {},
+  ) => {
     wrapper = mountExtended(NoteForm, {
       store,
       propsData: {
@@ -30,7 +36,7 @@ describe('issue_note_form component', () => {
         ...propsData,
       },
       provide: {
-        glFeatures: provide,
+        ...provide,
       },
       mocks: {
         $apollo: {
@@ -373,5 +379,75 @@ describe('issue_note_form component', () => {
     const spy = jest.spyOn(wrapper.findComponent(MarkdownEditor).vm, 'append');
     wrapper.vm.append('foo');
     expect(spy).toHaveBeenCalledWith('foo');
+  });
+
+  describe('comment temperature', () => {
+    describe('without the ability to measure it', () => {
+      beforeEach(() => {
+        createComponentWrapper({
+          propsData: { noteBody: note },
+          provide: { glAbilities: { measureCommentTemperature: false } },
+        });
+      });
+
+      it('does not render the comment temperature component', () => {
+        expect(wrapper.findComponent(CommentTemperature).exists()).toBe(false);
+      });
+    });
+
+    describe('with ability to measure it', () => {
+      let saveMock;
+      let measureCommentTemperatureMock;
+
+      beforeEach(() => {
+        saveMock = jest.fn().mockResolvedValue();
+        measureCommentTemperatureMock = jest.fn();
+        createComponentWrapper({
+          propsData: { noteBody: note },
+          provide: { glAbilities: { measureCommentTemperature: true } },
+          mocks: {
+            $emit: saveMock,
+          },
+          stubs: {
+            CommentTemperature: stubComponent(CommentTemperature, {
+              methods: {
+                measureCommentTemperature: measureCommentTemperatureMock,
+              },
+            }),
+          },
+        });
+      });
+
+      it('renders the comment temperature component', () => {
+        expect(wrapper.findComponent(CommentTemperature).exists()).toBe(true);
+      });
+
+      it('should measure comment temperature and not send', async () => {
+        const spy = jest.spyOn(wrapper.vm.$refs.commentTemperature, 'measureCommentTemperature');
+        wrapper.find('.js-vue-issue-save').trigger('click');
+        await nextTick();
+        expect(spy).toHaveBeenCalled();
+        expect(saveMock).not.toHaveBeenCalled();
+      });
+
+      it('should not make textarea disabled while measuring the temperature', async () => {
+        wrapper.find('.js-vue-issue-save').trigger('click');
+        await nextTick();
+        expect(wrapper.find('textarea').attributes('disabled')).toBeUndefined();
+      });
+
+      it('does not measure temperature and sends when the Comment Temperature component asks to save', async () => {
+        const spy = jest.spyOn(wrapper.vm.$refs.commentTemperature, 'measureCommentTemperature');
+        wrapper.find('.js-vue-issue-save').trigger('click');
+        await nextTick();
+        expect(spy).toHaveBeenCalled();
+        expect(saveMock).not.toHaveBeenCalled();
+
+        wrapper.findComponent(CommentTemperature).vm.$emit('save');
+        await nextTick();
+        expect(saveMock).toHaveBeenCalled();
+        expect(spy).toHaveBeenCalledTimes(1);
+      });
+    });
   });
 });
