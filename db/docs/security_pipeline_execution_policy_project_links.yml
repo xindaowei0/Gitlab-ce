@@ -1,0 +1,13 @@
+---
+table_name: security_pipeline_execution_policy_project_links
+classes:
+- Security::PipelineExecutionPolicyProjectLink
+feature_categories:
+- security_policy_management
+description: Pipeline execution policy/config project join table.
+introduced_by_url: TODO
+milestone: '17.8'
+gitlab_schema: gitlab_main_cell
+sharding_key:
+  project_id: projects
+table_size: small
