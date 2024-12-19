@@ -135,9 +135,25 @@ class Projects::BlobController < Projects::ApplicationController
     end
   end
 
+  def diff_lines
+    return render_404 unless rapid_diffs_enabled?
+
+    @form = Blobs::UnfoldPresenter.new(blob, diff_params)
+    @lines = @form.lines
+    @match_line = @form.match_line_text
+
+    # todo confirm diff_file source.
+    render ::RapidDiffs::DiffFileComponent.new(diff_file: diff_file,
+      parallel_view: true).viewer_component.new(diff_file:)
+  end
+
   private
 
   attr_reader :branch_name
+
+  def rapid_diffs_enabled?
+    ::Feature.enabled?(:rapid_diffs, current_user, type: :wip)
+  end
 
   def blob
     return unless commit
