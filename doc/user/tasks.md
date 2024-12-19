@@ -682,7 +682,7 @@ Prerequisites:
    - If your task is in a different project, with a task open, copy the URL from the browser or
      copy the task's reference by selecting the vertical ellipsis (**{ellipsis_v}**) in the upper-right corner, then **Copy Reference**.
 
-The merge requests are now visible on the right sidebar, in the **Development** section.
+The merge requests are now visible in the main body, in the **Development** section.
 
 You must use the exact closing pattern to add the merge request to the task. Other text will not work.
 
@@ -690,3 +690,29 @@ If [automatic issue closing](project/issues/managing_issues.md#disable-automatic
 
 - The added merge request is merged.
 - A commit referencing a task with the closing pattern is committed to your project's default branch.
+
+### Create a merge request and a branch from a task
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/477785) in GitLab 17.8.
+
+You can create a branch and a merge request from a task
+
+Prerequisites:
+
+- You must have at least a Developer role for the project containing the task.
+
+#### Create branch
+
+1. Go to the bottom of the task description.
+1. Select **Create merge request** split button > **Create branch**
+1. In the dialog, review the suggested branch name. It’s based on your project’s [branch name template](project/repository/branches/index.md). Rename it if the branch name is already taken, or you need a different branch name.
+1. Select a source branch or tag
+1. Click on **Create branch**
+
+#### Create merge request
+
+1. Go to the bottom of the task description.
+1. Select **Create merge request**
+1. In the dialog, review the suggested branch name. It’s based on your project’s [branch name template](project/repository/branches/index.md). Rename it if the branch name is already taken, or you need a different branch name.
+1. Select a source branch or tag
+1. Click on **Create merge request**
