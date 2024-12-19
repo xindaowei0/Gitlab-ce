@@ -28,7 +28,7 @@ module Crm
 
     def execute
       group = params[:group]&.crm_group
-      return CustomerRelations::Organization.none unless group && can?(@current_user, :read_crm_organization, group)
+      return CustomerRelations::Organization.none unless group && can?(@current_user, :read_crm_contact, group)
 
       crm_organizations = group.crm_organizations
       crm_organizations = by_ids(crm_organizations)
