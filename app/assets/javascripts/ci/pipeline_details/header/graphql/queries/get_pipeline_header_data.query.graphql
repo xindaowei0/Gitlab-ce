@@ -56,7 +56,7 @@ query getPipelineHeaderData($fullPath: ID!, $iid: ID!) {
       failureReason
       source
       yamlErrors
-      yamlErrorMessages
+      errorMessages
       trigger
       ...PipelineHeaderData
     }
