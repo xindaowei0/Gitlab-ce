@@ -25,7 +25,7 @@ module QA
         end
 
         it(
-          'member retains indirect membership in imported project',
+          'member retains indirect membership in imported project', :blocking,
           quarantine: {
             issue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/508994',
             type: :stale
@@ -47,7 +47,7 @@ module QA
         end
 
         it(
-          'member retains direct membership in imported project',
+          'member retains direct membership in imported project', :blocking,
           quarantine: {
             issue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/508993',
             type: :stale

@@ -250,7 +250,7 @@ li.note {
 
 .gitlab-promo {
   a {
-    @apply gl-text-disabled;
+    color: $gray-300;
     margin-right: 30px;
   }
 }
