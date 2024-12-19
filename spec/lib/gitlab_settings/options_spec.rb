@@ -132,6 +132,23 @@ RSpec.describe GitlabSettings::Options, :aggregate_failures, feature_category: :
       expect(options.to_hash).to eq('foo' => { 'bar' => 'baz' })
       expect(new_options.to_hash).to eq('test' => 1, 'foo' => { 'bar' => 'zzz' })
     end
+
+    context 'with object values' do
+      let(:pages_settings) { Struct.new(:key).new('value') }
+      let(:config) { { pages: pages_settings } }
+
+      it 'returns a deep copy of object values too' do
+        new_options = options.dup
+
+        expect(options.to_hash).to eq('pages' => pages_settings)
+        expect(new_options.to_hash).to eq(options.to_hash)
+
+        new_options.pages.key = 'other value'
+
+        expect(options.pages.key).to eq('value')
+        expect(new_options.pages.key).to eq('other value')
+      end
+    end
   end
 
   describe '#merge' do

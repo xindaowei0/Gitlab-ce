@@ -82,7 +82,7 @@ module GitlabSettings
     end
 
     def dup
-      self.class.build(to_hash)
+      self.class.build(to_hash.deep_dup)
     end
 
     def merge(other)

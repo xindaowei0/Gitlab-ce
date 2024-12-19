@@ -58,6 +58,20 @@ RSpec.describe GitlabSettings::Settings, :aggregate_failures, feature_category: 
     end
   end
 
+  describe '#dup' do
+    let(:pages_settings) { Struct.new(:key).new('value') }
+    let(:config) { { section1: { pages: pages_settings } } }
+
+    it 'deep duplicates settings and options for object values' do
+      settings.reload!
+      new_settings = settings.dup
+      new_settings.pages.key = 'other value'
+
+      expect(settings.pages.key).to eq('value')
+      expect(new_settings.pages.key).to eq('other value')
+    end
+  end
+
   it 'loads the given section config' do
     expect(settings.config1.value1).to eq(1)
   end

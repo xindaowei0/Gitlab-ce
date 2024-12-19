@@ -33,6 +33,12 @@ module GitlabSettings
       end
     end
 
+    def dup
+      dupe = super
+      dupe.instance_variable_set(:@config, @config.dup)
+      dupe
+    end
+
     def method_missing(name, *args)
       reload! unless @loaded
 
