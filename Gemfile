@@ -71,6 +71,7 @@ gem 'pg', '~> 1.5.6', feature_category: :database
 gem 'neighbor', '~> 0.3.2', feature_category: :duo_chat
 
 gem 'rugged', '~> 1.6' # rubocop:todo Gemfile/MissingFeatureCategory
+gem 'git', '~> 1.8', feature_category: :shared
 
 gem 'faraday', '~> 2', feature_category: :shared
 gem 'faraday-retry', '~> 2', feature_category: :shared
