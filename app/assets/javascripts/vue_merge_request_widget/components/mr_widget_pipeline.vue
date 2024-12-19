@@ -372,7 +372,7 @@ export default {
               </span>
               {{ pipelineCoverageJobNumberText }}
               <span ref="pipelineCoverageQuestion">
-                <help-icon size="small" />
+                <help-icon />
               </span>
               <gl-tooltip
                 :target="() => $refs.pipelineCoverageQuestion"
