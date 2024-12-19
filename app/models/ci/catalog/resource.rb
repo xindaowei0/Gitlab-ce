@@ -107,6 +107,24 @@ module Ci
         :visibility_level
       end
 
+      def topics
+        BatchLoader::GraphQL.for(self).batch do |resources, loader|
+          # rubocop: disable CodeReuse/ActiveRecord -- context specific
+          project_ids = resources.pluck(:project_id)
+          project_topics = ::Projects::ProjectTopic.where(project_id: project_ids)
+          topics = ::Projects::Topic.where(id: project_topics.pluck(:topic_id))
+          grouped_project_topics = project_topics.group_by(&:project_id)
+
+          resources.each do |resource|
+            project_topics_ids_for_resource = grouped_project_topics.fetch(resource.project_id, []).pluck(:topic_id)
+            topics_for_resource = topics.select { |topic| project_topics_ids_for_resource.include?(topic.id) }
+
+            loader.call(resource, topics_for_resource.pluck(:name))
+            # rubocop: enable CodeReuse/ActiveRecord
+          end
+        end
+      end
+
       private
 
       # These denormalized columns are first synced when a new catalog resource is created.

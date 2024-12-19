@@ -9,19 +9,28 @@ module Types
 
         connection_type_class Types::CountableConnectionType
 
-        field :id, GraphQL::Types::ID, null: false, description: 'ID of the catalog resource.'
+        field :id, GraphQL::Types::ID, null: false,
+          description: 'ID of the catalog resource.'
 
-        field :name, GraphQL::Types::String, null: true, description: 'Name of the catalog resource.'
+        field :name, GraphQL::Types::String, null: true,
+          description: 'Name of the catalog resource.'
 
-        field :description, GraphQL::Types::String, null: true, description: 'Description of the catalog resource.'
+        field :description, GraphQL::Types::String, null: true,
+          description: 'Description of the catalog resource.'
 
-        field :icon, GraphQL::Types::String, null: true, description: 'Icon for the catalog resource.',
+        field :topics, [GraphQL::Types::String], null: true,
+          description: 'Topics for the catalog resource.'
+
+        field :icon, GraphQL::Types::String, null: true,
+          description: 'Icon for the catalog resource.',
           method: :avatar_path
 
-        field :full_path, GraphQL::Types::ID, null: true, description: 'Full project path of the catalog resource.',
+        field :full_path, GraphQL::Types::ID, null: true,
+          description: 'Full project path of the catalog resource.',
           experiment: { milestone: '16.11' }
 
-        field :web_path, GraphQL::Types::String, null: true, description: 'Web path of the catalog resource.',
+        field :web_path, GraphQL::Types::String, null: true,
+          description: 'Web path of the catalog resource.',
           experiment: { milestone: '16.1' }
 
         field :versions, Types::Ci::Catalog::Resources::VersionType.connection_type, null: true,
