@@ -201,6 +201,9 @@
     },
     {
       "$ref": "status.json"
+    },
+    {
+      "$ref": "unique_by_identifier.json"
     }
   ]
 }

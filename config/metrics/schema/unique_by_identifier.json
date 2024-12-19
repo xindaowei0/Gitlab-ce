@@ -1,0 +1,50 @@
+{
+  "if": {
+    "description": "unique by an internal event identifier",
+    "properties": {
+      "events": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "unique": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "unique"
+          ]
+        }
+      }
+    },
+    "required": [
+      "events"
+    ]
+  },
+  "then": {
+    "description": "restrict time_frame to relevant options",
+    "properties": {
+      "time_frame": {
+        "anyOf": [
+          {
+            "type": "string",
+            "enum": [
+              "7d",
+              "28d"
+            ]
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "7d",
+                "28d"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}
