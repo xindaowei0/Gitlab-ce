@@ -13,13 +13,18 @@ export const viewers = {
   notebook: () => import('./notebook_viewer.vue'),
   openapi: () => import('./openapi_viewer.vue'),
   geo_json: () => import('./geo_json/geo_json_viewer.vue'),
+  too_large: () => import('./too_large_viewer.vue'),
 };
 
-export const loadViewer = (type, isUsingLfs) => {
+export const loadViewer = (type, isUsingLfs, isTooLarge) => {
   let viewer = viewers[type];
 
   if (!viewer && isUsingLfs) {
     viewer = viewers.lfs;
+  }
+
+  if (isTooLarge) {
+    viewer = viewers.too_large;
   }
 
   return viewer;
