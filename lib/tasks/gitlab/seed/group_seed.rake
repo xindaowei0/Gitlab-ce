@@ -22,11 +22,7 @@ namespace :gitlab do
       require 'sidekiq/testing'
       require_relative '../../../gitlab/faker/internet'
 
-      GroupSeeder.new(
-        subgroups_depth: args.subgroups_depth,
-        username: args.username,
-        organization: Organizations::Organization.default_organization
-      ).seed
+      GroupSeeder.new(subgroups_depth: args.subgroups_depth, username: args.username).seed
     end
   end
 end
@@ -36,14 +32,14 @@ class GroupSeeder
 
   attr_reader :all_group_ids
 
-  def initialize(subgroups_depth:, username:, organization:)
+  def initialize(subgroups_depth:, username:)
     @subgroups_depth = subgroups_depth.to_i
     @user = User.find_by_username(username)
     @group_names = Set.new
     @resource_count = 2
     @all_groups = {}
     @all_group_ids = []
-    @organization = organization
+    @organization = @user.organizations.first
   end
 
   def seed
