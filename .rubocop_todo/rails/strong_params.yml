@@ -305,8 +305,6 @@ Rails/StrongParams:
     - 'ee/app/controllers/projects/on_demand_scans_controller.rb'
     - 'ee/app/controllers/projects/protected_environments_controller.rb'
     - 'ee/app/controllers/projects/quality/test_cases_controller.rb'
-    - 'ee/app/controllers/projects/security/dast_scanner_profiles_controller.rb'
-    - 'ee/app/controllers/projects/security/dast_site_profiles_controller.rb'
     - 'ee/app/controllers/projects/security/policies_controller.rb'
     - 'ee/app/controllers/projects/security/vulnerabilities/notes_controller.rb'
     - 'ee/app/controllers/projects/security/vulnerabilities_controller.rb'
