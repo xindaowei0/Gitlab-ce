@@ -6067,16 +6067,10 @@ msgstr ""
 msgid "AmazonQ|Use GitLab Duo with Amazon Q to create and review merge requests and upgrade Java. %{link_start}Learn more%{link_end}."
 msgstr ""
 
-msgid "AmazonQ|Use GitLab Duo with Amazon Q to create and review merge requests and upgrade Java. GitLab Duo with Amazon Q is separate from GitLab Duo Pro and Enterprise. %{linkStart}Learn more%{linkEnd}."
-msgstr ""
-
 msgid "AmazonQ|Use GitLab Duo with Amazon Q to create and review merge requests and upgrade Java.%{br}GitLab Duo with Amazon Q is separate from GitLab Duo Pro and Enterprise. %{help_link_start}Learn more%{help_link_end}."
 msgstr ""
 
 msgid "AmazonQ|View configuration setup"
-msgstr ""
-
-msgid "AmazonQ|When you save, Amazon Q will be turned off for all subgroups, and projects, even if they have previously enabled it.%{br}This will also remove the Amazon Q service account from these groups and projects."
 msgstr ""
 
 msgid "AmazonQ|Within your AWS account, create an IAM role for Amazon Q and the relevant identity provider. %{helpStart}Learn how to create an IAM role%{helpEnd}."
@@ -6524,9 +6518,6 @@ msgid "An error occurred while updating the configuration."
 msgstr ""
 
 msgid "An error occurred while updating the notification settings. Please try again."
-msgstr ""
-
-msgid "An error occurred while updating your settings."
 msgstr ""
 
 msgid "An error occurred while uploading the file. Please try again."
@@ -7115,9 +7106,6 @@ msgstr[1] ""
 msgid "ApplicationSettings|By making this change, you will automatically approve all users who are pending approval."
 msgstr ""
 
-msgid "ApplicationSettings|By setting a user cap, any user who is added or requests access in excess of the user cap must be approved by an admin"
-msgstr ""
-
 msgid "ApplicationSettings|Change setting and approve pending users?"
 msgstr ""
 
@@ -7154,12 +7142,6 @@ msgstr ""
 msgid "ApplicationSettings|Hard"
 msgstr ""
 
-msgid "ApplicationSettings|Invitations above seat count are blocked"
-msgstr ""
-
-msgid "ApplicationSettings|Invitations do not require administrator approval"
-msgstr ""
-
 msgid "ApplicationSettings|Minimum password length (number of characters)"
 msgstr ""
 
@@ -7170,9 +7152,6 @@ msgid "ApplicationSettings|Off"
 msgstr ""
 
 msgid "ApplicationSettings|Only users with e-mail addresses that match these domain(s) can sign up. Wildcards allowed. Enter multiple entries on separate lines. Example: domain.com, *.domain.com"
-msgstr ""
-
-msgid "ApplicationSettings|Open access"
 msgstr ""
 
 msgid "ApplicationSettings|Proceed and approve %d user"
@@ -7201,13 +7180,7 @@ msgstr ""
 msgid "ApplicationSettings|Require uppercase letters"
 msgstr ""
 
-msgid "ApplicationSettings|Restricted access"
-msgstr ""
-
 msgid "ApplicationSettings|Restricts sign-ups for email addresses that match the given regex. %{linkStart}What is the supported syntax?%{linkEnd}"
-msgstr ""
-
-msgid "ApplicationSettings|Role Promotions"
 msgstr ""
 
 msgid "ApplicationSettings|Save changes"
@@ -7223,9 +7196,6 @@ msgid "ApplicationSettings|Send a confirmation email during sign up. New users c
 msgstr ""
 
 msgid "ApplicationSettings|Send a confirmation email during sign up. New users must confirm their email address before they can log in."
-msgstr ""
-
-msgid "ApplicationSettings|Set user cap"
 msgstr ""
 
 msgid "ApplicationSettings|Setting locked. Resolve all %{linkStart}pending approvals%{linkEnd} to unlock."
@@ -10057,9 +10027,6 @@ msgstr ""
 msgid "BranchRules|No data to display"
 msgstr ""
 
-msgid "BranchRules|No default set until defined by user"
-msgstr ""
-
 msgid "BranchRules|No matching results"
 msgstr ""
 
@@ -10070,6 +10037,9 @@ msgid "BranchRules|No one is allowed to merge changes."
 msgstr ""
 
 msgid "BranchRules|No one is allowed to push and merge changes."
+msgstr ""
+
+msgid "BranchRules|No squash settings defined"
 msgstr ""
 
 msgid "BranchRules|No status checks have been added."
@@ -10863,9 +10833,6 @@ msgstr ""
 msgid "CICDAnalytics|What is instance runner duration?"
 msgstr ""
 
-msgid "CICD|%{policy} to %{resource}"
-msgstr ""
-
 msgid "CICD|Access unrestricted, so users with sufficient permissions in this project can authenticate with a job token generated in any other project."
 msgstr ""
 
@@ -10926,9 +10893,6 @@ msgstr ""
 msgid "CICD|Continuous deployment to production using timed incremental rollout"
 msgstr ""
 
-msgid "CICD|Default (user membership and role)"
-msgstr ""
-
 msgid "CICD|Default to Auto DevOps pipeline"
 msgstr ""
 
@@ -10959,9 +10923,6 @@ msgstr ""
 msgid "CICD|Group or project"
 msgstr ""
 
-msgid "CICD|Job token permissions"
-msgstr ""
-
 msgid "CICD|Jobs"
 msgstr ""
 
@@ -10975,9 +10936,6 @@ msgid "CICD|Maintainer"
 msgstr ""
 
 msgid "CICD|No authentication events in the last 30 days."
-msgstr ""
-
-msgid "CICD|No resources selected (minimal access only)"
 msgstr ""
 
 msgid "CICD|Only this project and any groups and projects in the allowlist"
@@ -15454,9 +15412,6 @@ msgstr ""
 msgid "ContainerRegistry|Protected container repositories"
 msgstr ""
 
-msgid "ContainerRegistry|Protected container tags"
-msgstr ""
-
 msgid "ContainerRegistry|Published %{timeInfo}"
 msgstr ""
 
@@ -15631,9 +15586,6 @@ msgid "ContainerRegistry|We are having trouble connecting to the Container Regis
 msgstr ""
 
 msgid "ContainerRegistry|When a container repository is protected, only certain user roles can push the protected container image, which helps to avoid tampering with the container image."
-msgstr ""
-
-msgid "ContainerRegistry|When a container tag is protected, only certain user roles can update and delete the protected tag, which helps to prevent tampering with the tag. A maximum of 5 protection rules can be added per project."
 msgstr ""
 
 msgid "ContainerRegistry|While the rename is in progress, new uploads to the container registry are blocked. Ongoing uploads may fail and need to be retried."
@@ -20682,13 +20634,10 @@ msgstr ""
 msgid "DuoCodeReview|Hey :wave: I'm starting to review your merge request and I will let you know when I'm finished."
 msgstr ""
 
-msgid "DuoCodeReview|I encountered some problems while responding to your query. Please try again later."
-msgstr ""
-
 msgid "DuoCodeReview|I finished my review and found nothing to comment on. Nice work! :tada:"
 msgstr ""
 
-msgid "DuoCodeReview|I have encountered some problems while I was reviewing. Please try again later."
+msgid "DuoCodeReview|I have encountered some issues while I was reviewing. Please try again later."
 msgstr ""
 
 msgid "DuoEnterpriseDiscover|AI Impact Dashboard measures the ROI of AI"
@@ -23879,19 +23828,7 @@ msgstr ""
 msgid "File added"
 msgstr ""
 
-msgid "File added."
-msgstr ""
-
-msgid "File changed and moved."
-msgstr ""
-
-msgid "File changed."
-msgstr ""
-
 msgid "File deleted"
-msgstr ""
-
-msgid "File deleted."
 msgstr ""
 
 msgid "File hooks are similar to system hooks but are executed as files instead of sending data to a URL."
@@ -23903,13 +23840,7 @@ msgstr ""
 msgid "File mode changed from %{a_mode} to %{b_mode}"
 msgstr ""
 
-msgid "File mode changed from %{from} to %{to}."
-msgstr ""
-
 msgid "File moved"
-msgstr ""
-
-msgid "File moved."
 msgstr ""
 
 msgid "File name"
@@ -23922,9 +23853,6 @@ msgid "File permissions"
 msgstr ""
 
 msgid "File renamed with no changes."
-msgstr ""
-
-msgid "File size exceeds preview limit."
 msgstr ""
 
 msgid "File suppressed by a .gitattributes entry or the file's encoding is unsupported."
@@ -30187,7 +30115,7 @@ msgstr ""
 msgid "InviteMembersModal|%{linkStart}Read more%{linkEnd} about access expiration"
 msgstr ""
 
-msgid "InviteMembersModal|%{linkStart}Read more%{linkEnd} about role permissions. You can change this later. Invited members are limited to this role or their current group role, whichever is lower."
+msgid "InviteMembersModal|%{linkStart}Read more%{linkEnd} about role permissions. You can change this later."
 msgstr ""
 
 msgid "InviteMembersModal|Access expiration date (optional)"
@@ -30253,10 +30181,10 @@ msgstr ""
 msgid "InviteMembersModal|Select a group to invite"
 msgstr ""
 
-msgid "InviteMembersModal|Select from GitLab usernames or enter email addresses"
+msgid "InviteMembersModal|Select a role"
 msgstr ""
 
-msgid "InviteMembersModal|Select maximum role"
+msgid "InviteMembersModal|Select from existing GitLab usernames or enter email addresses"
 msgstr ""
 
 msgid "InviteMembersModal|Show less"
@@ -31605,51 +31533,6 @@ msgid "JobAssistant|second(s)"
 msgstr ""
 
 msgid "JobAssistant|week(s)"
-msgstr ""
-
-msgid "JobToken|Apply permissions that grant access to individual resources."
-msgstr ""
-
-msgid "JobToken|Containers"
-msgstr ""
-
-msgid "JobToken|Default permissions"
-msgstr ""
-
-msgid "JobToken|Deployments"
-msgstr ""
-
-msgid "JobToken|Environments"
-msgstr ""
-
-msgid "JobToken|Fine-grained permissions"
-msgstr ""
-
-msgid "JobToken|Jobs"
-msgstr ""
-
-msgid "JobToken|Packages"
-msgstr ""
-
-msgid "JobToken|Read"
-msgstr ""
-
-msgid "JobToken|Read and write"
-msgstr ""
-
-msgid "JobToken|Releases"
-msgstr ""
-
-msgid "JobToken|Resource"
-msgstr ""
-
-msgid "JobToken|Secure files"
-msgstr ""
-
-msgid "JobToken|Terraform state"
-msgstr ""
-
-msgid "JobToken|Use the standard permissions model based on user membership and roles."
 msgstr ""
 
 msgid "Jobs"
@@ -35366,9 +35249,6 @@ msgstr ""
 msgid "MlExperimentTracking|Experiment"
 msgstr ""
 
-msgid "MlExperimentTracking|Experiment created %{timeAgo} by %{author}"
-msgstr ""
-
 msgid "MlExperimentTracking|Experiment metadata"
 msgstr ""
 
@@ -36928,9 +36808,6 @@ msgid "No deployments found"
 msgstr ""
 
 msgid "No description"
-msgstr ""
-
-msgid "No diff preview for this file type."
 msgstr ""
 
 msgid "No email participants were added. Either none were provided, or they already exist."
@@ -42456,12 +42333,6 @@ msgstr ""
 msgid "Preview payload"
 msgstr ""
 
-msgid "Preview size limit exceeded, changes collapsed."
-msgstr ""
-
-msgid "Preview suppressed by a .gitattributes entry or the file's encoding is unsupported."
-msgstr ""
-
 msgid "Preview the new issues experience, with real time updates and refreshed design. Some features are not yet supported, see feedback issue for details."
 msgstr ""
 
@@ -46414,7 +46285,7 @@ msgstr ""
 msgid "Remove link"
 msgstr ""
 
-msgid "Remove linked item"
+msgid "Remove link with another issue"
 msgstr ""
 
 msgid "Remove list"
@@ -46510,7 +46381,7 @@ msgstr ""
 msgid "Removed an issue from an epic."
 msgstr ""
 
-msgid "Removed linked item %{issue_ref}."
+msgid "Removed link with %{issue_ref}."
 msgstr ""
 
 msgid "Removed members no longer have access to this top-level group, its sub-groups, and their projects."
@@ -46569,7 +46440,7 @@ msgstr ""
 msgid "Removes email participants."
 msgstr ""
 
-msgid "Removes linked item %{issue_ref}."
+msgid "Removes link with %{issue_ref}."
 msgstr ""
 
 msgid "Removes parent epic %{epic_ref}."
@@ -54172,9 +54043,6 @@ msgstr ""
 msgid "Start merge train..."
 msgstr ""
 
-msgid "Start review"
-msgstr ""
-
 msgid "Start search"
 msgstr ""
 
@@ -56608,9 +56476,6 @@ msgid "There are no issues with the selected labels"
 msgstr ""
 
 msgid "There are no matching files"
-msgstr ""
-
-msgid "There are no more seats left in your subscription. New users cannot be added to this instance."
 msgstr ""
 
 msgid "There are no open epics"
@@ -61758,9 +61623,6 @@ msgstr ""
 msgid "View card matches"
 msgstr ""
 
-msgid "View changed file"
-msgstr ""
-
 msgid "View dependency details for your project"
 msgstr ""
 
@@ -61783,9 +61645,6 @@ msgid "View exposed artifact"
 msgid_plural "View %d exposed artifacts"
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "View file"
-msgstr ""
 
 msgid "View file @ "
 msgstr ""
@@ -61848,9 +61707,6 @@ msgid "View open merge request"
 msgstr ""
 
 msgid "View options"
-msgstr ""
-
-msgid "View original file"
 msgstr ""
 
 msgid "View page @ "
@@ -63914,6 +63770,9 @@ msgid "WorkItem|Reopening %{workItemType}"
 msgstr ""
 
 msgid "WorkItem|Requirements"
+msgstr ""
+
+msgid "WorkItem|Reset template"
 msgstr ""
 
 msgid "WorkItem|Rose"
