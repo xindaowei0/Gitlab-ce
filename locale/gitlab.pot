@@ -63044,6 +63044,9 @@ msgstr ""
 msgid "Wiki"
 msgstr ""
 
+msgid "Wiki Page"
+msgstr ""
+
 msgid "Wiki comment form"
 msgstr ""
 

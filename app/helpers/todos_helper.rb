@@ -80,6 +80,8 @@ module TodosHelper
                     _('Alert')
                   elsif todo.member_access_requested?
                     _('Group')
+                  elsif todo.for_wiki_page?
+                    _('Wiki Page')
                   elsif todo.for_issue_or_work_item?
                     IntegrationsHelper.integration_issue_type(todo.target.issue_type)
                   else
@@ -100,6 +102,8 @@ module TodosHelper
       todos_design_path(todo, path_options)
     elsif todo.for_alert?
       details_project_alert_management_path(todo.project, todo.target)
+    elsif todo.for_wiki_page?
+      wiki_page_url(todo.target)
     elsif todo.for_issue_or_work_item?
       path_options[:only_path] = true
       Gitlab::UrlBuilder.build(todo.target, **path_options)

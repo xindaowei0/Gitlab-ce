@@ -17,5 +17,13 @@ module Routing
     def group_wiki_page_url(wiki_meta, **options)
       group_wiki_url(wiki_meta.namespace, wiki_meta.canonical_slug, **options)
     end
+
+    def wiki_page_url(wiki_meta, **options)
+      if wiki_meta.for_group_wiki?
+        group_wiki_page_url(wiki_meta, **options)
+      else
+        project_wiki_page_url(wiki_meta, **options)
+      end
+    end
   end
 end

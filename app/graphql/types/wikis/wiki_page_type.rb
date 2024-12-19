@@ -6,6 +6,7 @@ module Types
       graphql_name 'WikiPage'
 
       implements Types::Notes::NoteableInterface
+      implements Types::TodoableInterface
 
       description 'A wiki page'
 
