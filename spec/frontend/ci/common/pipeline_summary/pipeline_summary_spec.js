@@ -2,7 +2,7 @@ import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
 import Visibility from 'visibilityjs';
 import { GlLoadingIcon, GlLink } from '@gitlab/ui';
-import mockPipelineSummaryQueryResponse from 'test_fixtures/graphql/pipelines/get_pipeline_summary.query.graphql.json';
+import mockPipelineMetadataQueryResponse from 'test_fixtures/graphql/pipelines/get_pipeline_metadata.query.graphql.json';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
@@ -14,7 +14,7 @@ import PipelineMiniGraph from '~/ci/pipeline_mini_graph/pipeline_mini_graph.vue'
 import PipelineSummary from '~/ci/common/pipeline_summary/pipeline_summary.vue';
 
 import { PIPELINE_POLL_INTERVAL_DEFAULT } from '~/ci/constants';
-import getPipelineSummaryQuery from '~/ci/common/pipeline_summary/graphql/queries/get_pipeline_summary.query.graphql';
+import getPipelineMetadataQuery from '~/ci/common/pipeline_summary/graphql/queries/get_pipeline_metadata.query.graphql';
 
 Vue.use(VueApollo);
 jest.mock('~/alert');
@@ -22,13 +22,13 @@ jest.mock('visibilityjs');
 
 describe('PipelineSummary', () => {
   let wrapper;
-  const pipelineSummaryHandler = jest.fn().mockResolvedValue(mockPipelineSummaryQueryResponse);
+  const pipelineMetadataHandler = jest.fn().mockResolvedValue(mockPipelineMetadataQueryResponse);
 
   const {
     data: {
       project: { pipeline },
     },
-  } = mockPipelineSummaryQueryResponse;
+  } = mockPipelineMetadataQueryResponse;
 
   const defaultProps = {
     fullPath: 'project/path',
@@ -37,7 +37,7 @@ describe('PipelineSummary', () => {
   };
 
   const createComponent = ({ props = {} } = {}) => {
-    const handlers = [[getPipelineSummaryQuery, pipelineSummaryHandler]];
+    const handlers = [[getPipelineMetadataQuery, pipelineMetadataHandler]];
     const mockApollo = createMockApollo(handlers);
 
     wrapper = mountExtended(PipelineSummary, {
@@ -57,7 +57,7 @@ describe('PipelineSummary', () => {
   const findStatusIcon = () => wrapper.findComponent(CiIcon);
   const findTimeAgo = () => wrapper.findComponent(TimeAgoTooltip);
 
-  const getPollInterval = () => wrapper.vm.$apollo.queries.pipeline.pollInterval;
+  const getPollInterval = () => wrapper.vm.$apollo.queries.pipelineInfo.pollInterval;
 
   describe('mounted', () => {
     beforeEach(() => {
@@ -96,10 +96,9 @@ describe('PipelineSummary', () => {
       expect(findPipelineMiniGraph().exists()).toBe(true);
 
       expect(findPipelineMiniGraph().props()).toMatchObject({
-        downstream: expect.any(Array),
-        pipelinePath: pipeline.detailedStatus.detailsPath,
-        stages: pipeline.stages.nodes,
-        upstream: expect.any(Object),
+        fullPath: defaultProps.fullPath,
+        iid: defaultProps.iid,
+        pipelineEtag: defaultProps.pipelineEtag,
       });
     });
 
@@ -111,12 +110,12 @@ describe('PipelineSummary', () => {
   describe('polling', () => {
     beforeEach(async () => {
       Visibility.hidden.mockReturnValue(true);
-      pipelineSummaryHandler.mockResolvedValue(mockPipelineSummaryQueryResponse);
+      pipelineMetadataHandler.mockResolvedValue(mockPipelineMetadataQueryResponse);
       await createComponent();
     });
 
     it('increases the poll interval after each query call', () => {
-      expect(pipelineSummaryHandler).toHaveBeenCalled();
+      expect(pipelineMetadataHandler).toHaveBeenCalled();
       expect(getPollInterval()).toBeGreaterThan(PIPELINE_POLL_INTERVAL_DEFAULT);
     });
 

@@ -163,7 +163,7 @@ module SearchHelper
   end
 
   # Overridden in EE
-  def search_blob_title(_project, path)
+  def search_blob_title(project, path)
     path
   end
 
@@ -255,7 +255,9 @@ module SearchHelper
     elsif current_controller?(:commits)
       'commits'
     elsif current_controller?(:groups)
-      controller.action_name if %w[issues merge_requests].include?(controller.action_name)
+      if %w[issues merge_requests].include?(controller.action_name)
+        controller.action_name
+      end
     end
   end
 
@@ -519,7 +521,9 @@ module SearchHelper
       active: active_nav?(active_scope, active_type, type)
     }
 
-    result[:count] = formatted_count(scope_name) if active_scope
+    if active_scope
+      result[:count] = formatted_count(scope_name)
+    end
 
     result[:count_link] = search_count_path(search_params) unless active_scope
 
@@ -550,7 +554,9 @@ module SearchHelper
       scope = value[:scope] || key
       hash[key] = search_filter_link_json(scope, value[:label], value[:data], value[:search], value[:type])
 
-      hash[key][:sub_items] = parse_navigation(value[:sub_items].sort_by { |_, h| h[:sort] }) if value[:sub_items]
+      if value[:sub_items]
+        hash[key][:sub_items] = parse_navigation(value[:sub_items].sort_by { |_, h| h[:sort] })
+      end
     end
   end
 
