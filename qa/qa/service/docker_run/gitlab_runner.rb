@@ -6,7 +6,8 @@ module QA
   module Service
     module DockerRun
       class GitlabRunner < Base
-        attr_accessor :token, :address, :image
+        attr_reader :tags
+        attr_accessor :token, :address, :image, :run_untagged
         attr_writer :config, :executor, :executor_image
 
         CONFLICTING_VARIABLES_MESSAGE = <<~MSG
@@ -17,6 +18,7 @@ module QA
         def initialize(name)
           @image = "#{QA::Runtime::Env.container_registry_host}/#{QA::Runtime::Env.runner_container_namespace}/#{QA::Runtime::Env.runner_container_image}"
           @name = name || "qa-runner-#{SecureRandom.hex(4)}"
+          @run_untagged = true
           @executor = :shell
           @executor_image = "#{QA::Runtime::Env.container_registry_host}/#{QA::Runtime::Env.runner_container_namespace}/#{QA::Runtime::Env.gitlab_qa_build_image}"
           super()
@@ -50,6 +52,22 @@ module QA
           shell("docker exec #{@name} sh -c '#{prove_airgap}'") if network == 'airgapped'
         end
 
+        def run_unregister_command!
+          raise("Missing runner token value!") unless token
+
+          cmd = <<~CMD.tr("\n", ' ')
+            docker exec --detach #{@name} sh -c "#{unregister_command}"
+          CMD
+          shell(cmd, mask_secrets: [@token])
+
+          wait_until_unregistered
+        end
+
+        def tags=(tags)
+          @tags = tags
+          @run_untagged = false
+        end
+
         def restart
           super
 
@@ -63,7 +81,23 @@ module QA
           args << '--non-interactive'
           args << "--name #{@name}"
           args << "--url #{@address}"
-          args << "--token #{@token}"
+
+          if @token.starts_with?('glrt-')
+            args << "--token #{@token}"
+          else
+            args << "--registration-token #{@token}"
+
+            args << if run_untagged
+                      raise format(CONFLICTING_VARIABLES_MESSAGE, :tags=, :run_untagged, run_untagged) if @tags&.any?
+
+                      '--run-untagged=true'
+                    else
+                      raise 'You must specify tags to run!' unless @tags&.any?
+
+                      "--tag-list #{@tags.join(',')}"
+                    end
+          end
+
           args << "--executor #{@executor}"
 
           if @executor == :docker
@@ -79,6 +113,18 @@ module QA
             gitlab-runner register \
               #{args.join(' ')} &&
             gitlab-runner run
+          CMD
+        end
+
+        def unregister_command
+          args = []
+          args << "--url #{@address}"
+
+          args << (@token.starts_with?('glrt-') ? "--token #{@token}" : "--registration-token #{@token}")
+
+          <<~CMD.strip
+            gitlab-runner unregister \
+              #{args.join(' ')}
           CMD
         end
 
@@ -113,6 +159,10 @@ module QA
 
         def wait_until_running_and_configured
           wait_until_shell_command_matches("docker logs #{@name}", /Configuration loaded/)
+        end
+
+        def wait_until_unregistered
+          wait_until_shell_command_matches("docker logs #{@name}", /Unregistering runner manager from GitLab succeeded/)
         end
       end
     end
