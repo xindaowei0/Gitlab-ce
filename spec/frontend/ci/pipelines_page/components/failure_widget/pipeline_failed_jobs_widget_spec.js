@@ -9,7 +9,7 @@ import { toggleQueryPollingByVisibility } from '~/graphql_shared/utils';
 import PipelineFailedJobsWidget from '~/ci/pipelines_page/components/failure_widget/pipeline_failed_jobs_widget.vue';
 import FailedJobsList from '~/ci/pipelines_page/components/failure_widget/failed_jobs_list.vue';
 import getPipelineFailedJobsCount from '~/ci/pipelines_page/graphql/queries/get_pipeline_failed_jobs_count.query.graphql';
-import { failedJobsCountMock } from './mock';
+import { failedJobsCountMock, failedJobsCountMockActive } from './mock';
 
 Vue.use(VueApollo);
 jest.mock('~/alert');
@@ -19,7 +19,6 @@ describe('PipelineFailedJobsWidget component', () => {
   let wrapper;
 
   const defaultProps = {
-    isPipelineActive: false,
     pipelineIid: 1,
     pipelinePath: '/pipelines/1',
     projectPath: 'namespace/project/',
@@ -31,6 +30,7 @@ describe('PipelineFailedJobsWidget component', () => {
   };
 
   const defaultHandler = jest.fn().mockResolvedValue(failedJobsCountMock);
+  const activeHandler = jest.fn().mockResolvedValue(failedJobsCountMockActive);
 
   const createMockApolloProvider = (handler) => {
     const requestHandlers = [[getPipelineFailedJobsCount, handler]];
@@ -147,25 +147,25 @@ describe('PipelineFailedJobsWidget component', () => {
     });
 
     it('polls for failed jobs count when pipeline is active', async () => {
-      createComponent({ props: { isPipelineActive: true } });
+      createComponent({ handler: activeHandler });
 
       await waitForPromises();
 
-      expect(defaultHandler).toHaveBeenCalledTimes(1);
+      expect(activeHandler).toHaveBeenCalledTimes(1);
 
       jest.advanceTimersByTime(10000);
 
       await waitForPromises();
 
-      expect(defaultHandler).toHaveBeenCalledTimes(2);
+      expect(activeHandler).toHaveBeenCalledTimes(2);
     });
 
     it('should set up toggle visibility on mount', async () => {
-      createComponent();
+      createComponent({ handler: activeHandler });
 
       await waitForPromises();
 
-      expect(toggleQueryPollingByVisibility).toHaveBeenCalled();
+      expect(toggleQueryPollingByVisibility).toHaveBeenCalled(); // fails
     });
   });
 
