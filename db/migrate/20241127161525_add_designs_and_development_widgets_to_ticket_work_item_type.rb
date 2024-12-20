@@ -20,10 +20,10 @@ class AddDesignsAndDevelopmentWidgetsToTicketWorkItemType < Gitlab::Database::Mi
   ]
 
   def up
-    add_widget_definitions(type_enum_value: WORK_ITEM_TYPE_ENUM_VALUE, widgets: WIDGETS)
+    add_widget_definitions(type_enum_values: WORK_ITEM_TYPE_ENUM_VALUE, widgets: WIDGETS)
   end
 
   def down
-    remove_widget_definitions(type_enum_value: WORK_ITEM_TYPE_ENUM_VALUE, widgets: WIDGETS)
+    remove_widget_definitions(type_enum_values: WORK_ITEM_TYPE_ENUM_VALUE, widgets: WIDGETS)
   end
 end

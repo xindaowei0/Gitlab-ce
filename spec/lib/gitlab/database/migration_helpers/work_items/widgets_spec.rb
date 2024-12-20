@@ -38,13 +38,17 @@ RSpec.describe Gitlab::Database::MigrationHelpers::WorkItems::Widgets, feature_c
 
   let(:work_item_type_migration_model) { double('migration_work_item_type') } # rubocop:disable RSpec/VerifiedDoubles -- stub only
   let(:widget_definition_migration_model) { double('migration_widget_definition') } # rubocop:disable RSpec/VerifiedDoubles -- mock only
-  let(:work_item_type) { double('work_item_type', id: 1) } # rubocop:disable RSpec/VerifiedDoubles -- stub only
+  let(:work_item_type) { Struct.new(:id, :base_type).new(1, type_enum_value) }
+  let(:work_item_types_relation) { [work_item_type] }
 
   before do
     allow(migration).to receive_messages(
       migration_work_item_type: work_item_type_migration_model,
       migration_widget_definition: widget_definition_migration_model
     )
+    allow(work_item_type_migration_model).to receive(:where)
+      .with(base_type: [type_enum_value])
+      .and_return(work_item_types_relation)
   end
 
   describe '#add_widget_definitions' do
@@ -55,17 +59,11 @@ RSpec.describe Gitlab::Database::MigrationHelpers::WorkItems::Widgets, feature_c
         expect(widget_definition_migration_model).to receive(:upsert_all)
           .with(expected_widgets, on_duplicate: :skip)
 
-        migration.add_widget_definitions(type_enum_value: type_enum_value, widgets: widgets)
+        migration.add_widget_definitions(type_enum_values: type_enum_value, widgets: widgets)
       end
     end
 
     context 'when work item type exists' do
-      before do
-        allow(work_item_type_migration_model).to receive(:find_by)
-          .with(base_type: type_enum_value)
-          .and_return(work_item_type)
-      end
-
       it_behaves_like 'properly executed up migration'
 
       context 'when there is more than one widget' do
@@ -76,17 +74,13 @@ RSpec.describe Gitlab::Database::MigrationHelpers::WorkItems::Widgets, feature_c
     end
 
     context 'when work item type does not exist' do
-      before do
-        allow(work_item_type_migration_model).to receive(:find_by)
-          .with(base_type: type_enum_value)
-          .and_return(nil)
-      end
+      let(:work_item_types_relation) { [] }
 
       it 'logs a message and does not upsert' do
         expect(migration).to receive(:say).with(/Work item type with enum value 8 does not exist/)
         expect(widget_definition_migration_model).not_to receive(:upsert_all)
 
-        migration.add_widget_definitions(type_enum_value: type_enum_value, widgets: widgets)
+        migration.add_widget_definitions(type_enum_values: type_enum_value, widgets: widgets)
       end
     end
   end
@@ -96,22 +90,16 @@ RSpec.describe Gitlab::Database::MigrationHelpers::WorkItems::Widgets, feature_c
       it 'deletes widget definitions' do
         widget_definition_relation = double('widget_definition_relation') # rubocop:disable RSpec/VerifiedDoubles -- mock only
         expect(widget_definition_migration_model).to receive(:where)
-          .with(work_item_type_id: work_item_type.id, widget_type: widgets.pluck(:widget_type))
+          .with(work_item_type_id: [work_item_type.id], widget_type: widgets.pluck(:widget_type))
           .and_return(widget_definition_relation)
 
         expect(widget_definition_relation).to receive(:delete_all)
 
-        migration.remove_widget_definitions(type_enum_value: type_enum_value, widgets: widgets)
+        migration.remove_widget_definitions(type_enum_values: type_enum_value, widgets: widgets)
       end
     end
 
     context 'when work item type exists' do
-      before do
-        allow(work_item_type_migration_model).to receive(:find_by)
-          .with(base_type: type_enum_value)
-          .and_return(work_item_type)
-      end
-
       it_behaves_like 'properly executed down migration'
 
       context 'when there is more than one widget' do
@@ -122,17 +110,13 @@ RSpec.describe Gitlab::Database::MigrationHelpers::WorkItems::Widgets, feature_c
     end
 
     context 'when work item type does not exist' do
-      before do
-        allow(work_item_type_migration_model).to receive(:find_by)
-          .with(base_type: type_enum_value)
-          .and_return(nil)
-      end
+      let(:work_item_types_relation) { [] }
 
       it 'logs a message and does not delete' do
         expect(migration).to receive(:say).with(/Work item type with enum value 8 does not exist/)
-        expect(widget_definition_migration_model).not_to receive(:upsert_all)
+        expect(widget_definition_migration_model).not_to receive(:where)
 
-        migration.remove_widget_definitions(type_enum_value: type_enum_value, widgets: widgets)
+        migration.remove_widget_definitions(type_enum_values: type_enum_value, widgets: widgets)
       end
     end
   end
