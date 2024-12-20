@@ -4,7 +4,6 @@ import {
   CONTAINER_CLEANUP_POLICY_TITLE,
   CONTAINER_CLEANUP_POLICY_DESCRIPTION,
   CONTAINER_CLEANUP_POLICY_EDIT_RULES,
-  CONTAINER_CLEANUP_POLICY_RULES_DESCRIPTION,
   CONTAINER_CLEANUP_POLICY_SET_RULES,
   FETCH_SETTINGS_ERROR_MESSAGE,
   UNAVAILABLE_FEATURE_TITLE,
@@ -13,19 +12,15 @@ import {
   UNAVAILABLE_ADMIN_FEATURE_TEXT,
 } from '~/packages_and_registries/settings/project/constants';
 import expirationPolicyQuery from '~/packages_and_registries/settings/project/graphql/queries/get_expiration_policy.query.graphql';
-import SettingsSection from '~/vue_shared/components/settings/settings_section.vue';
-import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 
 export default {
   components: {
-    SettingsSection,
     GlAlert,
     GlSprintf,
     GlLink,
     GlCard,
     GlButton,
   },
-  mixins: [glFeatureFlagsMixin()],
   inject: [
     'projectPath',
     'isAdmin',
@@ -38,7 +33,6 @@ export default {
     CONTAINER_CLEANUP_POLICY_TITLE,
     CONTAINER_CLEANUP_POLICY_DESCRIPTION,
     CONTAINER_CLEANUP_POLICY_EDIT_RULES,
-    CONTAINER_CLEANUP_POLICY_RULES_DESCRIPTION,
     CONTAINER_CLEANUP_POLICY_SET_RULES,
     UNAVAILABLE_FEATURE_TITLE,
     UNAVAILABLE_FEATURE_INTRO_TEXT,
@@ -68,9 +62,6 @@ export default {
     };
   },
   computed: {
-    featureFlagEnabled() {
-      return this.glFeatures.reorganizeProjectLevelRegistrySettings;
-    },
     isCleanupEnabled() {
       return this.containerTagsExpirationPolicy?.enabled ?? false;
     },
@@ -96,7 +87,7 @@ export default {
 </script>
 
 <template>
-  <gl-card v-if="featureFlagEnabled" data-testid="container-expiration-policy-project-settings">
+  <gl-card data-testid="container-expiration-policy-project-settings">
     <template #header>
       <header class="gl-flex gl-flex-wrap gl-justify-between">
         <h2
@@ -153,52 +144,4 @@ export default {
       </gl-alert>
     </template>
   </gl-card>
-  <settings-section
-    v-else
-    :heading="$options.i18n.CONTAINER_CLEANUP_POLICY_TITLE"
-    data-testid="container-expiration-policy-project-settings"
-  >
-    <template #description>
-      <span>
-        <gl-sprintf :message="$options.i18n.CONTAINER_CLEANUP_POLICY_DESCRIPTION">
-          <template #link="{ content }">
-            <gl-link :href="helpPagePath">{{ content }}</gl-link>
-          </template>
-        </gl-sprintf>
-      </span>
-    </template>
-
-    <gl-card v-if="isEnabled">
-      <p data-testid="description">
-        {{ $options.i18n.CONTAINER_CLEANUP_POLICY_RULES_DESCRIPTION }}
-      </p>
-      <gl-button
-        data-testid="rules-button"
-        :href="cleanupSettingsPath"
-        category="secondary"
-        variant="confirm"
-      >
-        {{ cleanupRulesButtonText }}
-      </gl-button>
-    </gl-card>
-    <template v-if="!$apollo.queries.containerTagsExpirationPolicy.loading">
-      <gl-alert
-        v-if="showDisabledFormMessage"
-        :dismissible="false"
-        :title="$options.i18n.UNAVAILABLE_FEATURE_TITLE"
-        variant="tip"
-      >
-        {{ $options.i18n.UNAVAILABLE_FEATURE_INTRO_TEXT }}
-
-        <gl-sprintf :message="unavailableFeatureMessage">
-          <template #link="{ content }">
-            <gl-link :href="adminSettingsPath">{{ content }}</gl-link>
-          </template>
-        </gl-sprintf>
-      </gl-alert>
-      <gl-alert v-else-if="fetchSettingsError" variant="warning" :dismissible="false">
-        <gl-sprintf :message="$options.i18n.FETCH_SETTINGS_ERROR_MESSAGE" />
-      </gl-alert>
-    </template>
-  </settings-section>
 </template>
