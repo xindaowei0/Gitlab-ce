@@ -301,6 +301,11 @@ module Types
     field :hidden, GraphQL::Types::Boolean, null: true,
       description: 'Indicates the merge request is hidden because the author has been banned.', method: :hidden?
 
+    field :requested_changes,
+      type: ::Types::UserType.connection_type,
+      null: true,
+      description: 'Users that have requested changes to the merge request.'
+
     markdown_field :title_html, null: true
     markdown_field :description_html, null: true
 
@@ -398,6 +403,12 @@ module Types
           loader.call(id, counts[id]&.count || 0)
         end
       end
+    end
+
+    def requested_changes
+      return unless object.reviewer_requests_changes_feature
+
+      object.requested_changes_users
     end
   end
 end
