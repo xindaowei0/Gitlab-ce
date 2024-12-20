@@ -1,5 +1,5 @@
 <script>
-import { GlEmptyState, GlSprintf } from '@gitlab/ui';
+import { GlEmptyState, GlSprintf, GlLink } from '@gitlab/ui';
 // eslint-disable-next-line no-restricted-imports
 import { mapState, mapGetters } from 'vuex';
 import emptySearchSVG from '@gitlab/svgs/dist/illustrations/empty-state/empty-search-md.svg';
@@ -21,6 +21,7 @@ export default {
   components: {
     GlEmptyState,
     GlSprintf,
+    GlLink,
   },
   computed: {
     ...mapState(['query', 'groupInitialJson', 'projectInitialJson']),
@@ -46,7 +47,9 @@ export default {
           <strong>{{ query.search }}</strong>
         </template>
         <template #project>
-          <strong>{{ projectInitialJson.name }}</strong>
+          <gl-link :href="projectInitialJson.full_path">
+            {{ projectInitialJson.name_with_namespace }}
+          </gl-link>
         </template>
       </gl-sprintf>
       <gl-sprintf v-else-if="query.group_id" :message="$options.i18n.descriptionGroup">
@@ -57,7 +60,9 @@ export default {
           <strong>{{ query.search }}</strong>
         </template>
         <template #group>
-          <strong>{{ groupInitialJson.name }}</strong>
+          <gl-link :href="groupInitialJson.full_path">
+            {{ groupInitialJson.full_name }}
+          </gl-link>
         </template>
       </gl-sprintf>
       <gl-sprintf v-else :message="$options.i18n.descriptionSimple">
