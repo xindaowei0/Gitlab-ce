@@ -13,8 +13,22 @@ module Gitlab
         GITLAB_CHART_URL = "https://charts.gitlab.io"
         GITLAB_CHART_PROJECT_URL = "https://gitlab.com/gitlab-org/charts/gitlab"
 
+        REPOSITORY_CACHE_VARIABLE_NAME = "CNG_HELM_REPOSITORY_CACHE"
+
         # Error raised by helm client class
         Error = Class.new(StandardError)
+
+        # Custom repository cache folder
+        #
+        # @return [String]
+        def self.repository_cache
+          @repository_cache ||= ENV[REPOSITORY_CACHE_VARIABLE_NAME].then do |dir|
+            next "" if dir.blank?
+            next "" unless File.directory?(dir)
+
+            dir
+          end
+        end
 
         # Add helm chart repository
         #
@@ -65,7 +79,7 @@ module Gitlab
           ], values)
         end
 
-        # Uninstall helm relase
+        # Uninstall helm release
         #
         # @param [String] name
         # @param [String] namespace
@@ -130,7 +144,9 @@ module Gitlab
         # @param [Array] cmd
         # @return [String]
         def run_helm(cmd, stdin = nil)
-          execute_shell(["helm", *cmd], stdin_data: stdin)
+          helm_cmd = ["helm", *cmd]
+          helm_cmd.push("--repository-cache", self.class.repository_cache) if self.class.repository_cache.present?
+          execute_shell(helm_cmd, stdin_data: stdin)
         rescue Helpers::Shell::CommandFailure => e
           raise(Error, e.message)
         end

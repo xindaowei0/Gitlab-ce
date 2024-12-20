@@ -3,8 +3,14 @@
 RSpec.describe Gitlab::Cng::Helm::Client do
   subject(:client) { described_class.new }
 
+  let(:repository_cache) { nil }
+
   before do
     allow(client).to receive(:execute_shell)
+  end
+
+  around do |example|
+    ClimateControl.modify({ "CNG_HELM_REPOSITORY_CACHE" => repository_cache }) { example.run }
   end
 
   describe "#add_gitlab_helm_chart" do
@@ -70,6 +76,27 @@ RSpec.describe Gitlab::Cng::Helm::Client do
         )
         expect(client).to have_received(:execute_shell).with(
           %W[helm package --dependency-update --destination #{chart_dir} #{chart_dir}],
+          stdin_data: nil
+        )
+      end
+    end
+
+    context "with custom repository cache folder" do
+      let(:repository_cache) { Gitlab::Cng::Helpers::Utils.tmp_dir }
+
+      before do
+        described_class.instance_variable_set(:@repository_cache, nil)
+      end
+
+      after do
+        described_class.instance_variable_set(:@repository_cache, nil)
+      end
+
+      it "uses custom repository cache folder" do
+        expect { client.add_gitlab_helm_chart }.to output.to_stdout
+
+        expect(client).to have_received(:execute_shell).with(
+          %W[helm repo add gitlab https://charts.gitlab.io --repository-cache #{repository_cache}],
           stdin_data: nil
         )
       end
