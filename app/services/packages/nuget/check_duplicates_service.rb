@@ -66,12 +66,13 @@ module Packages
       strong_memoize_attr :metadata
 
       def nuspec_file_content
-        ::Packages::Nuget::ExtractRemoteMetadataFileService
+        response = ::Packages::Nuget::ExtractRemoteMetadataFileService
           .new(params[:remote_url])
           .execute
-          .payload
-      rescue ::Packages::Nuget::ExtractRemoteMetadataFileService::ExtractionError => e
-        raise ExtractionError, e.message
+
+        raise ExtractionError, response.message if response.error?
+
+        response.payload
       end
     end
   end

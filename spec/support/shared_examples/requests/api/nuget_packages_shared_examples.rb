@@ -214,10 +214,11 @@ RSpec.shared_examples 'process nuget upload' do |user_type, status, add_member =
     end
 
     context 'with object storage enabled' do
+      let(:object_body) { fixture_file_upload("spec/fixtures/packages/nuget/package.nupkg") }
       let(:tmp_object) do
         fog_connection.directories.new(key: 'packages').files.create( # rubocop:disable Rails/SaveBang
           key: "tmp/uploads/#{file_name}",
-          body: 'content'
+          body: object_body
         )
       end
 
@@ -236,7 +237,8 @@ RSpec.shared_examples 'process nuget upload' do |user_type, status, add_member =
             let(:params) do
               {
                 package: fog_file,
-                'package.remote_id' => remote_id
+                'package.remote_id' => remote_id,
+                'package.remote_url' => fog_file.url
               }
             end
 
@@ -637,7 +639,7 @@ RSpec.shared_examples 'nuget upload endpoint' do |symbol_package: false|
 
   let(:headers) { {} }
   let(:file_name) { symbol_package ? 'package.snupkg' : 'package.nupkg' }
-  let(:params) { { package: temp_file(file_name) } }
+  let(:params) { { package: fixture_file_upload("spec/fixtures/packages/nuget/#{file_name}") } }
   let(:file_key) { :package }
   let(:send_rewritten_field) { true }
 
