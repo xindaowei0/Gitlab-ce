@@ -18,6 +18,11 @@
 <%   return unless ability[:feature_flag] %>
 <%   "`#{ability[:feature_flag]}`" %>
 <% end %>
+<% def scope(ability) %>
+<%   return "Groups" unless ability[:project_ability] %>
+<%   return "Projects" unless ability[:group_ability] %>
+<%   "Groups, Projects" %>
+<% end %>
 ---
 stage: Software Supply Chain Security
 group: Authorization
@@ -46,9 +51,9 @@ These requirements are documented in the `Required permission` column in the fol
 
 ## <%= "#{humanize(category)}" %>
 
-| Name | Required permission | Description | Introduced in | Feature flag | Enabled in |
-|:-----|:------------|:------------------|:---------|:--------------|:---------|
+| Permission | Description | API Attribute | Scope | Introduced |
+|:-----------|:------------|:--------------|:------|:-----------|
 <% abilities.each do |name, ability| %>
-| <%= "[`#{name}`](#{ability[:introduced_by_mr]})" %> | <%= ability[:requirement] %> | <%= ability[:description] %> | GitLab <%= "[#{ability[:milestone]}](#{ability[:introduced_by_issue]})" %> | <%= feature_flag(ability) %> | <%= enabled_link(ability) %> |
+| <%= ability[:title] %> | <%= ability[:description] %> | <%= "[`#{name}`](#{ability[:introduced_by_mr]})" %> | <%= scope(ability) %> | GitLab <%= "[#{ability[:milestone]}](#{ability[:introduced_by_issue]})" %> |
 <% end %>
 <% end %>
