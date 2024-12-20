@@ -12,6 +12,7 @@ import {
 import { getDraft, clearDraft, updateDraft } from '~/lib/utils/autosave';
 import { findWidget } from '~/issues/list/utils';
 import { confirmAction } from '~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal';
+import glAbilitiesMixin from '~/vue_shared/mixins/gl_abilities_mixin';
 import MarkdownEditor from '~/vue_shared/components/markdown/markdown_editor.vue';
 import HelpIcon from '~/vue_shared/components/help_icon/help_icon.vue';
 import WorkItemStateToggle from '~/work_items/components/work_item_state_toggle.vue';
@@ -51,10 +52,15 @@ export default {
     GlFormCheckbox,
     HelpIcon,
     WorkItemStateToggle,
+    CommentTemperature: () =>
+      import(
+        /* webpackChunkName: 'comment_temperature' */ 'ee_component/ai/components/comment_temperature.vue'
+      ),
   },
   directives: {
     GlTooltip: GlTooltipDirective,
   },
+  mixins: [glAbilitiesMixin()],
   props: {
     workItemId: {
       type: String,
@@ -164,6 +170,7 @@ export default {
       toggleResolveChecked: this.isDiscussionResolved,
       emailParticipants: [],
       workItem: {},
+      isMeasuringCommentTemperature: false,
     };
   },
   computed: {
@@ -211,6 +218,9 @@ export default {
     },
     showInternalNoteCheckbox() {
       return this.canMarkNoteAsInternal && this.isNewDiscussion;
+    },
+    shouldDisableButtons() {
+      return !this.commentText.length || this.isMeasuringCommentTemperature;
     },
   },
   apollo: {
@@ -286,7 +296,17 @@ export default {
       this.$emit('cancelEditing');
       clearDraft(this.autosaveKey);
     },
-    submitForm() {
+    submitForm(shouldMeasureTemperature = true) {
+      if (this.glAbilities.measureCommentTemperature && shouldMeasureTemperature) {
+        this.isMeasuringCommentTemperature = true;
+        this.$refs.commentTemperature.measureCommentTemperature();
+        return;
+      }
+
+      if (!this.shouldMeasureTemperature) {
+        this.isMeasuringCommentTemperature = false;
+      }
+
       if (this.isSubmitting) {
         return;
       }
@@ -299,6 +319,7 @@ export default {
       });
     },
   },
+  currentUserId: gon.current_user_id,
 };
 </script>
 
@@ -329,6 +350,15 @@ export default {
             @keydown.esc.stop="cancelEditing"
           />
         </comment-field-layout>
+        <comment-temperature
+          v-if="glAbilities.measureCommentTemperature"
+          ref="commentTemperature"
+          v-model="commentText"
+          :item-id="workItemId"
+          :item-type="workItemTypeKey"
+          :user-id="$options.currentUserId"
+          @save="submitForm(false)"
+        />
         <div class="note-form-actions" data-testid="work-item-comment-form-actions">
           <div v-if="showResolveDiscussionToggle">
             <label>
@@ -357,7 +387,7 @@ export default {
               category="primary"
               variant="confirm"
               data-testid="confirm-button"
-              :disabled="!commentText.length"
+              :disabled="shouldDisableButtons"
               :loading="isSubmitting"
               @click="submitForm"
               >{{ commentButtonTextComputed }}
@@ -370,6 +400,7 @@ export default {
               :work-item-type="workItemType"
               :full-path="fullPath"
               :has-comment="Boolean(commentText.length)"
+              :disabled="shouldDisableButtons"
               can-update
               @submit-comment="submitForm"
               @error="$emit('error', $event)"
