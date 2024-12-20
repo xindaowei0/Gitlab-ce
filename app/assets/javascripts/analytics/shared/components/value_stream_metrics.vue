@@ -39,6 +39,14 @@ const groupRawMetrics = (groups = [], rawData = []) => {
   });
 };
 
+const FLOW_METRICS_QUERY_FILTERS = {
+  label_name: 'labelNames',
+  project_ids: 'projectIds',
+  assignee_username: 'assigneeUsernames',
+  milestone_title: 'milestoneTitle',
+  author_username: 'authorUsername',
+};
+
 export default {
   name: 'ValueStreamMetrics',
   components: {
@@ -99,8 +107,13 @@ export default {
       return { startDate: toYmd(startDate), endDate: toYmd(endDate) };
     },
     flowMetricsVariables() {
-      const { label_names: labelNames } = this.requestParams;
-      const additionalParams = labelNames?.length ? { labelNames } : {};
+      const additionalParams = Object.keys(FLOW_METRICS_QUERY_FILTERS).reduce((acc, key) => {
+        if (this.requestParams[key]) {
+          const graphqlField = FLOW_METRICS_QUERY_FILTERS[key];
+          return { ...acc, [graphqlField]: this.requestParams[key] };
+        }
+        return acc;
+      }, {});
       return { fullPath: this.requestPath, ...this.queryDateRange, ...additionalParams };
     },
     hasGroupedMetrics() {
