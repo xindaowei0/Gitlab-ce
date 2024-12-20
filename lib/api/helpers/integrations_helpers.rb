@@ -220,14 +220,7 @@ module API
             }
           ],
           'pivotaltracker' => ::Integrations::Pivotaltracker.api_arguments,
-          'pumble' => [
-            {
-              required: true,
-              name: :webhook,
-              type: String,
-              desc: 'The Pumble chat webhook. For example, https://api.pumble.com/workspaces/x/...'
-            }
-          ].flatten,
+          'pumble' => ::Integrations::Pumble.api_arguments,
           'pushover' => [
             {
               required: true,
