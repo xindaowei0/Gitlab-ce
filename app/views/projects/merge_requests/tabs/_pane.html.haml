@@ -2,6 +2,7 @@
 - tab_id = local_assigns.fetch(:id, nil)
 - tab_class = local_assigns.fetch(:class, nil)
 - tab_data = local_assigns.fetch(:data, nil)
+- is_rapid_diffs = Feature.enabled?(:rapid_diffs, current_user, type: :wip) && params[:rapid_diffs] == 'true'
 
-.tab-pane{ id: tab_id, class: tab_class, style: ("display: block" if params[:tab] == tab_name), data: tab_data }
+.tab-pane{ id: tab_id, class: tab_class, style: ("display: block" if params[:tab] == tab_name && !is_rapid_diffs), data: tab_data }
   = yield
