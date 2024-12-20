@@ -340,13 +340,14 @@ RSpec.describe AvatarsHelper, feature_category: :source_code_management do
     context 'with lazy parameter' do
       let(:options) { { user: user, lazy: true } }
 
-      it 'adds `lazy` class to class list, sets `data-src` with avatar URL and `src` with placeholder image' do
+      it 'adds image lazy loading' do
         is_expected.to eq tag.img(
           alt: "#{user.name}'s avatar",
-          src: LazyImageTagHelper.placeholder_image,
-          data: { container: 'body', src: avatar_icon_for_user(user, 16) },
-          class: "avatar s16 has-tooltip lazy",
-          title: user.name
+          src: avatar_icon_for_user(user, 16),
+          data: { container: 'body' },
+          class: "avatar s16 has-tooltip",
+          title: user.name,
+          loading: 'lazy'
         )
       end
     end

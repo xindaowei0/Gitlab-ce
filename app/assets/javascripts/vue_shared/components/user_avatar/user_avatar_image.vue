@@ -20,7 +20,6 @@ import { GlTooltip, GlAvatar } from '@gitlab/ui';
 import { isObject } from 'lodash';
 import defaultAvatarUrl from 'images/no_avatar.png';
 import { __ } from '~/locale';
-import { placeholderImage } from '~/lazy_loader';
 
 export default {
   name: 'UserAvatarImage',
@@ -87,9 +86,6 @@ export default {
       }
       return this.size * 2;
     },
-    resultantSrcAttribute() {
-      return this.lazy ? placeholderImage : this.sanitizedSource;
-    },
   },
 };
 </script>
@@ -98,15 +94,12 @@ export default {
   <span ref="userAvatar">
     <gl-avatar
       class="gl-bg-cover"
-      :class="{
-        lazy: lazy,
-        [cssClasses]: true,
-      }"
-      :src="pseudo ? undefined : resultantSrcAttribute"
+      :class="cssClasses"
+      :src="pseudo ? undefined : sanitizedSource"
       :style="pseudo ? { backgroundImage: `url('${sanitizedSource}')` } : null"
-      :data-src="sanitizedSource"
       :size="size"
       :alt="imgAlt"
+      :loading="lazy ? 'lazy' : 'eager'"
       data-testid="user-avatar-image"
     />
 

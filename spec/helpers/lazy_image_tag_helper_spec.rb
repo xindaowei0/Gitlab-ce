@@ -13,7 +13,7 @@ RSpec.describe LazyImageTagHelper do
 
       it 'returns a lazy image tag by default' do
         expect(result).to eq(
-          "<img data-src=\"#{image_src}\" class=\"lazy\" src=\"#{placeholder_image}\" />"
+          "<img loading=\"lazy\" src=\"#{image_src}\" />"
         )
       end
     end
@@ -37,7 +37,7 @@ RSpec.describe LazyImageTagHelper do
 
         it 'adds an auto dark mode class from gitlab-ui' do
           expect(result).to eq(
-            "<img class=\"gl-dark-invert-keep-hue lazy\" data-src=\"#{image_src}\" src=\"#{placeholder_image}\" />"
+            "<img class=\"gl-dark-invert-keep-hue\" loading=\"lazy\" src=\"#{image_src}\" />"
           )
         end
       end
@@ -47,7 +47,7 @@ RSpec.describe LazyImageTagHelper do
 
         it 'does nothing' do
           expect(result).to eq(
-            "<img data-src=\"#{image_src}\" class=\"lazy\" src=\"#{placeholder_image}\" />"
+            "<img loading=\"lazy\" src=\"#{image_src}\" />"
           )
         end
       end
@@ -57,7 +57,7 @@ RSpec.describe LazyImageTagHelper do
 
         it 'uses dark variant as a source' do
           expect(result).to eq(
-            "<img data-src=\"#{dark_image_src}\" class=\"lazy\" src=\"#{placeholder_image}\" />"
+            "<img loading=\"lazy\" src=\"#{dark_image_src}\" />"
           )
         end
       end
@@ -71,7 +71,7 @@ RSpec.describe LazyImageTagHelper do
 
         it 'does not add a dark mode class from gitlab-ui' do
           expect(result).to eq(
-            "<img data-src=\"#{image_src}\" class=\"lazy\" src=\"#{placeholder_image}\" />"
+            "<img loading=\"lazy\" src=\"#{image_src}\" />"
           )
         end
       end
@@ -81,7 +81,7 @@ RSpec.describe LazyImageTagHelper do
 
         it 'does nothing' do
           expect(result).to eq(
-            "<img data-src=\"#{image_src}\" class=\"lazy\" src=\"#{placeholder_image}\" />"
+            "<img loading=\"lazy\" src=\"#{image_src}\" />"
           )
         end
       end
@@ -91,7 +91,7 @@ RSpec.describe LazyImageTagHelper do
 
         it 'uses original image as a source' do
           expect(result).to eq(
-            "<img data-src=\"#{image_src}\" class=\"lazy\" src=\"#{placeholder_image}\" />"
+            "<img loading=\"lazy\" src=\"#{image_src}\" />"
           )
         end
       end

@@ -93,12 +93,12 @@ RSpec.describe Banzai::Filter::ImageLinkFilter, feature_category: :markdown do
       expect(doc.at_css('a')['href']).to eq(path)
     end
 
-    it 'uses image data-src as a link text', :aggregate_failures do
-      data_src = '/uploads/data-src.png'
-      doc = filter(image(path, data_src: data_src), context)
+    it 'uses image src as a link text', :aggregate_failures do
+      src = '/uploads/data-src.png'
+      doc = filter(image(src), context)
 
-      expect(doc.to_html).to match(%r{^<a[^>]*>#{data_src}</a>$})
-      expect(doc.at_css('a')['href']).to eq(data_src)
+      expect(doc.to_html).to match(%r{^<a[^>]*>#{src}</a>$})
+      expect(doc.at_css('a')['href']).to eq(src)
     end
 
     it 'adds attachment icon class to the link' do

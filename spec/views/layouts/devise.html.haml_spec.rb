@@ -19,7 +19,7 @@ RSpec.describe 'layouts/devise', feature_category: :user_management do
       it 'renders custom logo' do
         render
 
-        expect(rendered).to have_selector('img[data-src$="dk.png"]')
+        expect(rendered).to have_selector('img[src$="dk.png"]')
       end
     end
   end

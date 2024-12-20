@@ -178,7 +178,7 @@ RSpec.describe AppearancesHelper do
       let!(:appearance) { create(:appearance, :with_logo) }
 
       it 'returns a path' do
-        expect(helper.brand_image).to match(%r{img .* data-src="/uploads/-/system/appearance/.*png})
+        expect(helper.brand_image).to match(%r{img .* src="/uploads/-/system/appearance/.*png})
       end
 
       context 'when there is no associated upload' do
@@ -189,14 +189,14 @@ RSpec.describe AppearancesHelper do
         end
 
         it 'falls back to using the original path' do
-          expect(helper.brand_image).to match(%r{img .* data-src="/uploads/-/system/appearance/.*png})
+          expect(helper.brand_image).to match(%r{img .* src="/uploads/-/system/appearance/.*png})
         end
       end
     end
 
     context 'when there is no logo' do
       it 'returns path of GitLab logo' do
-        expect(helper.brand_image).to match(%r{img .* data-src="#{gitlab_logo}})
+        expect(helper.brand_image).to match(%r{img .* src="#{gitlab_logo}})
       end
     end
 

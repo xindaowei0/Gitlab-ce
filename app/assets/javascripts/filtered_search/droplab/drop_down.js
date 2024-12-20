@@ -123,7 +123,6 @@ class DropDown {
     const template = document.createElement('div');
     // eslint-disable-next-line no-unsanitized/property
     template.innerHTML = html;
-    DropDown.setImagesSrc(template);
     template.firstChild.style.display = data.droplab_hidden ? 'none' : 'block';
 
     return template.firstChild.outerHTML;
@@ -157,17 +156,6 @@ class DropDown {
     this.hide();
     this.list.removeEventListener('click', this.eventWrapper.clickEvent);
     this.list.removeEventListener('keyup', this.eventWrapper.closeDropdown);
-  }
-
-  static setImagesSrc(template) {
-    const images = [...template.querySelectorAll('img[data-src]')];
-
-    images.forEach((image) => {
-      const img = image;
-
-      img.src = img.dataset.src;
-      delete img.dataset.src;
-    });
   }
 }
 

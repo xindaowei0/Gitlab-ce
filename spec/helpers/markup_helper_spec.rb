@@ -109,7 +109,7 @@ RSpec.describe MarkupHelper, feature_category: :markdown do
           expanded_path = "/#{project.full_path}/-/raw/master/files/images/#{image_file}"
 
           expect(subject.css('a')[0].attr('href')).to eq(expanded_path)
-          expect(subject.css('img')[0].attr('data-src')).to eq(expanded_path)
+          expect(subject.css('img')[0].attr('src')).to eq(expanded_path)
         end
       end
 
@@ -123,7 +123,7 @@ RSpec.describe MarkupHelper, feature_category: :markdown do
           expanded_path = "/#{project.full_path}/-/raw/#{ref}/files/images/#{image_file}"
 
           expect(subject.css('a')[0].attr('href')).to eq(expanded_path)
-          expect(subject.css('img')[0].attr('data-src')).to eq(expanded_path)
+          expect(subject.css('img')[0].attr('src')).to eq(expanded_path)
         end
       end
 
@@ -137,7 +137,7 @@ RSpec.describe MarkupHelper, feature_category: :markdown do
           expanded_path = "/#{project.full_path}/-/blob/#{ref}/./#{image_file}"
 
           expect(subject.css('a')[0].attr('href')).to eq(expanded_path)
-          expect(subject.css('img')[0].attr('data-src')).to eq(expanded_path)
+          expect(subject.css('img')[0].attr('src')).to eq(expanded_path)
         end
       end
 
@@ -149,7 +149,7 @@ RSpec.describe MarkupHelper, feature_category: :markdown do
           expanded_path = "/#{project.full_path}/-/blob/master/./#{image_file}"
 
           expect(subject.css('a')[0].attr('href')).to eq(expanded_path)
-          expect(subject.css('img')[0].attr('data-src')).to eq(expanded_path)
+          expect(subject.css('img')[0].attr('src')).to eq(expanded_path)
         end
       end
     end

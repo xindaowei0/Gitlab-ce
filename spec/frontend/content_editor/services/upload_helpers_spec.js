@@ -8,7 +8,7 @@ describe('content_editor/services/upload_helpers', () => {
   const file = new File(['content'], 'file.txt');
   // TODO: Replace with automated fixture
   const renderedAttachmentLinkFixture =
-    '<a href="/group1/project1/-/wikis/test-file.png" data-canonical-src="test-file.png"><img data-src="/group1/project1/-/wikis/test-file.png" data-canonical-src="test-file.png"></a></p>';
+    '<a href="/group1/project1/-/wikis/test-file.png" data-canonical-src="test-file.png"><img src="/group1/project1/-/wikis/test-file.png" data-canonical-src="test-file.png"></a></p>';
   const successResponse = {
     link: {
       markdown: '[GitLab](https://gitlab.com)',

@@ -102,12 +102,6 @@ module AvatarsHelper
       data_attributes[:container] = 'body'
     end
 
-    if options[:lazy]
-      css_class << 'lazy'
-      data_attributes[:src] = avatar_url
-      avatar_url = LazyImageTagHelper.placeholder_image
-    end
-
     image_options = {
       alt: alt_text,
       src: avatar_url,
@@ -115,6 +109,8 @@ module AvatarsHelper
       class: css_class,
       title: user_name
     }
+
+    image_options[:loading] = 'lazy' if options[:lazy]
 
     tag.img(**image_options)
   end

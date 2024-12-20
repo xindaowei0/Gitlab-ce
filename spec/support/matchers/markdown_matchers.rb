@@ -19,7 +19,7 @@ module MarkdownMatchers
       image = actual.at_css('img[alt="Relative Upload Image"]')
 
       expect(link['href']).to eq("/-/project/#{project.id}/uploads/e90decf88d8f96fe9e1389afc2e4a91f/test.jpg")
-      expect(image['data-src']).to eq("/-/project/#{project.id}/uploads/e90decf88d8f96fe9e1389afc2e4a91f/test.jpg")
+      expect(image['src']).to eq("/-/project/#{project.id}/uploads/e90decf88d8f96fe9e1389afc2e4a91f/test.jpg")
     end
   end
 
@@ -32,7 +32,7 @@ module MarkdownMatchers
       image = actual.at_css('img[alt="Relative Image"]')
 
       expect(link['href']).to end_with('master/doc/README.md')
-      expect(image['data-src']).to end_with('master/app/assets/images/touch-icon-ipad.png')
+      expect(image['src']).to end_with('master/app/assets/images/touch-icon-ipad.png')
     end
   end
 
@@ -95,7 +95,7 @@ module MarkdownMatchers
   # GollumTagsFilter
   matcher :parse_wiki_link_gollum_tags do
     def have_image(src)
-      have_css("img[data-src$='#{src}']")
+      have_css("img[src$='#{src}']")
     end
 
     prefix = '/namespace1/gitlabhq/wikis'

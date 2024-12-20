@@ -1,7 +1,6 @@
 import { shallowMount } from '@vue/test-utils';
 import { GlAvatar, GlTooltip } from '@gitlab/ui';
 import defaultAvatarUrl from 'images/no_avatar.png';
-import { placeholderImage } from '~/lazy_loader';
 import UserAvatarImage from '~/vue_shared/components/user_avatar/user_avatar_image.vue';
 
 jest.mock('images/no_avatar.png', () => 'default-avatar-url');
@@ -30,9 +29,6 @@ describe('User Avatar Image Component', () => {
     });
 
     it('should render `GlAvatar` and provide correct properties to it', () => {
-      expect(findAvatar().attributes('data-src')).toBe(
-        `${PROVIDED_PROPS.imgSrc}?width=${PROVIDED_PROPS.size * 2}`,
-      );
       expect(findAvatar().props()).toMatchObject({
         src: `${PROVIDED_PROPS.imgSrc}?width=${PROVIDED_PROPS.size * 2}`,
         alt: PROVIDED_PROPS.imgAlt,
@@ -58,10 +54,9 @@ describe('User Avatar Image Component', () => {
     });
 
     it('should add lazy attributes', () => {
-      expect(findAvatar().classes()).toContain('lazy');
       expect(findAvatar().attributes()).toMatchObject({
-        src: placeholderImage,
-        'data-src': `${PROVIDED_PROPS.imgSrc}?width=${PROVIDED_PROPS.size * 2}`,
+        src: `${PROVIDED_PROPS.imgSrc}?width=${PROVIDED_PROPS.size * 2}`,
+        loading: 'lazy',
       });
     });
 
@@ -74,7 +69,7 @@ describe('User Avatar Image Component', () => {
         },
       });
 
-      expect(findAvatar().attributes('data-src')).toBe(`${PROVIDED_PROPS.imgSrc}?width=${128}`);
+      expect(findAvatar().props('src')).toBe(`${PROVIDED_PROPS.imgSrc}?width=${128}`);
     });
   });
 

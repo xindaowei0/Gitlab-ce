@@ -7,7 +7,6 @@ module QA
         class Show < Base
           include Page::Component::Wiki
           include Page::Component::WikiSidebar
-          include Page::Component::LazyLoader
         end
       end
     end

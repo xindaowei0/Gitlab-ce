@@ -4,8 +4,6 @@ module QA
   module Page
     module Label
       class Index < Page::Base
-        include Component::LazyLoader
-
         view 'app/views/shared/labels/_nav.html.haml' do
           element 'create-new-label-button'
         end

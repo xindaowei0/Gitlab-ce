@@ -6,7 +6,6 @@ module QA
       module Snippet
         class New < Page::Base
           include Page::Component::NewSnippet
-          include Component::LazyLoader
 
           view 'app/views/shared/empty_states/_snippets.html.haml' do
             element 'create-first-snippet-link'

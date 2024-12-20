@@ -199,12 +199,13 @@ RSpec.describe Banzai::Pipeline::GfmPipeline, feature_category: :markdown do
       stub_asset_proxy_setting(domain_regexp: Banzai::Filter::AssetProxyFilter.compile_allowlist(Gitlab.config.asset_proxy.allowlist))
     end
 
-    it 'replaces a lazy loaded img src' do
+    it 'applies lazy loading to images' do
       output = described_class.to_html(image, project: project)
       doc    = Nokogiri::HTML.fragment(output)
       result = doc.css('img').first
 
-      expect(result['data-src']).to eq(proxy)
+      expect(result['src']).to eq(proxy)
+      expect(result['loading']).to eq('lazy')
     end
 
     it 'autolinks images to the proxy' do

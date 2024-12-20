@@ -488,7 +488,6 @@ describe('DropLab DropDown', () => {
 
       jest.spyOn(utils, 'template').mockReturnValue(testContext.html);
       jest.spyOn(document, 'createElement').mockReturnValue(testContext.template);
-      jest.spyOn(DropDown, 'setImagesSrc').mockImplementation(() => {});
 
       testContext.renderChildren = DropDown.prototype.renderChildren.call(
         testContext.dropdown,
@@ -506,10 +505,6 @@ describe('DropLab DropDown', () => {
 
     it('should set the templates .innerHTML to the HTML', () => {
       expect(testContext.template.innerHTML).toBe(testContext.html);
-    });
-
-    it('should call .setImagesSrc with the template', () => {
-      expect(DropDown.setImagesSrc).toHaveBeenCalledWith(testContext.template);
     });
 
     it('should set the template display to none', () => {
@@ -532,20 +527,6 @@ describe('DropLab DropDown', () => {
       it('should set the template display to block', () => {
         expect(testContext.template.firstChild.style.display).toBe('block');
       });
-    });
-  });
-
-  describe('setImagesSrc', () => {
-    beforeEach(() => {
-      testContext.template = { querySelectorAll: () => {} };
-
-      jest.spyOn(testContext.template, 'querySelectorAll').mockReturnValue([]);
-
-      DropDown.setImagesSrc(testContext.template);
-    });
-
-    it('should call .querySelectorAll', () => {
-      expect(testContext.template.querySelectorAll).toHaveBeenCalledWith('img[data-src]');
     });
   });
 

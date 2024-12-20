@@ -243,19 +243,6 @@ Use the following rules when creating real-time solutions.
 
 <!-- vale gitlab_base.Spelling = YES -->
 
-### Lazy Loading Images
-
-To improve the time to first render we are using lazy loading for images. This works by setting
-the actual image source on the `data-src` attribute. After the HTML is rendered and JavaScript is loaded,
-the value of `data-src` is moved to `src` automatically if the image is in the current viewport.
-
-- Prepare images in HTML for lazy loading by renaming the `src` attribute to `data-src` and adding the class `lazy`.
-- If you are using the Rails `image_tag` helper, all images are lazy-loaded by default unless `lazy: false` is provided.
-
-When asynchronously adding content which contains lazy images, call the function
-`gl.lazyLoader.searchLazyImages()` which searches for lazy images and loads them if needed.
-In general, it should be handled automatically through a `MutationObserver` in the lazy loading function.
-
 ### Animations
 
 Only animate `opacity` & `transform` properties. Other properties (such as `top`, `left`, `margin`, and `padding`) all cause

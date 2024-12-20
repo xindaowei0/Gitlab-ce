@@ -112,7 +112,7 @@ RSpec.describe 'GitLab Markdown', :aggregate_failures, feature_category: :markdo
       end
 
       aggregate_failures 'permits img elements' do
-        expect(doc).to have_selector('img[data-src*="smile.png"]')
+        expect(doc).to have_selector('img[src*="smile.png"]')
       end
 
       aggregate_failures 'permits br elements' do

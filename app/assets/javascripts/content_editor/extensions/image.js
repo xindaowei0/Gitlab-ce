@@ -24,16 +24,8 @@ export default Image.extend({
       },
       src: {
         default: null,
-        /*
-         * GitLab Flavored Markdown provides lazy loading for rendering images. As
-         * as result, the src attribute of the image may contain an embedded resource
-         * instead of the actual image URL. The image URL is moved to the data-src
-         * attribute.
-         */
         parseHTML: (element) => {
-          const img = resolveImageEl(element);
-
-          return img.dataset.src || img.getAttribute('src');
+          return resolveImageEl(element).getAttribute('src');
         },
       },
       canonicalSrc: {

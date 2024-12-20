@@ -324,8 +324,8 @@ RSpec.describe Banzai::Pipeline::WikiPipeline, feature_category: :wiki do
 
         full_path = "/#{project.full_path}/-/wikis/nested/twice/#{wiki_file.path}"
         expect(doc.css('a')[0].attr('href')).to eq(full_path)
-        expect(doc.css('img')[0].attr('class')).to eq('gfm lazy')
-        expect(doc.css('img')[0].attr('data-src')).to eq(full_path)
+        expect(doc.css('img')[0].attr('class')).to eq('gfm')
+        expect(doc.css('img')[0].attr('src')).to eq(full_path)
       end
     end
   end

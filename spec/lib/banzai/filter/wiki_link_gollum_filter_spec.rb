@@ -28,8 +28,7 @@ RSpec.describe Banzai::Filter::WikiLinkGollumFilter, feature_category: :wiki do
       tag = '[[images/image.jpg]]'
       doc = pipeline_filter("See #{tag}", wiki: wiki)
 
-      expect(doc.at_css('img')['src']).to eq LazyImageTagHelper.placeholder_image
-      expect(doc.at_css('img')['data-src']).to eq 'images/image.jpg'
+      expect(doc.at_css('img')['src']).to eq 'images/image.jpg'
       expect(doc.at_css('img').classes).to include 'gfm'
     end
 
@@ -48,8 +47,7 @@ RSpec.describe Banzai::Filter::WikiLinkGollumFilter, feature_category: :wiki do
       tag = '[[http://example.com/image.jpg]]'
       doc = pipeline_filter("See #{tag}", wiki: wiki)
 
-      expect(doc.at_css('img')['src']).to eq LazyImageTagHelper.placeholder_image
-      expect(doc.at_css('img')['data-src']).to eq 'http://example.com/image.jpg'
+      expect(doc.at_css('img')['src']).to eq 'http://example.com/image.jpg'
     end
 
     it 'does not creates img tag for invalid URL' do

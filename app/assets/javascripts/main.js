@@ -21,7 +21,6 @@ import { localTimeAgo } from './lib/utils/datetime/timeago_utility';
 import { getLocationHash, visitUrl, mergeUrlParams } from './lib/utils/url_utility';
 
 // everything else
-import LazyLoader from './lazy_loader';
 import initLogoAnimation, { initPortraitLogoDetection } from './logo';
 import initBreadcrumbs from './breadcrumb';
 import initPersistentUserCallouts from './persistent_user_callouts';
@@ -68,11 +67,6 @@ window.addEventListener(
   },
   false,
 );
-
-gl.lazyLoader = new LazyLoader({
-  scrollContainer: window,
-  observerNode: 'body',
-});
 
 initRails();
 

@@ -39,7 +39,6 @@ RSpec.describe WikiPageVersionHelper, feature_category: :wiki do
       avatar = Nokogiri::HTML.parse(subject)
 
       expect(avatar.css('img')[0].attr('class')).to eq('avatar s24 float-none !gl-mr-0 lazy')
-      expect(avatar.css('img')[0].attr('data-src')).not_to be_empty
       expect(avatar.css('img')[0].attr('src')).not_to be_empty
     end
   end

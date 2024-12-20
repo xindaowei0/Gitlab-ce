@@ -258,15 +258,15 @@ RSpec.describe 'Admin Appearance', feature_category: :shared do
   end
 
   def logo_selector
-    '//img[data-src^="/uploads/-/system/appearance/logo"]'
+    '//img[src^="/uploads/-/system/appearance/logo"]'
   end
 
   def pwa_icon_selector
-    '//img[data-src^="/uploads/-/system/appearance/pwa_icon"]'
+    '//img[src^="/uploads/-/system/appearance/pwa_icon"]'
   end
 
   def header_logo_selector
-    '//img[data-src^="/uploads/-/system/appearance/header_logo"]'
+    '//img[src^="/uploads/-/system/appearance/header_logo"]'
   end
 
   def logo_fixture
