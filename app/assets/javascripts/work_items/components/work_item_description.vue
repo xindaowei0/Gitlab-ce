@@ -260,6 +260,9 @@ export default {
     descriptionTemplateContent() {
       return this.descriptionTemplate?.content || '';
     },
+    canClearTemplate() {
+      return this.appliedTemplate !== '';
+    },
   },
   watch: {
     updateInProgress(newValue) {
@@ -360,6 +363,13 @@ export default {
       this.descriptionTemplate = null;
       this.showTemplateApplyWarning = false;
     },
+    handleClearTemplate() {
+      if (this.canClearTemplate) {
+        this.setDescriptionText('');
+        this.selectedTemplate = '';
+        this.descriptionTemplate = null;
+      }
+    },
   },
 };
 </script>
@@ -378,6 +388,7 @@ export default {
           :full-path="fullPath"
           :template="selectedTemplate"
           @selectTemplate="handleSelectTemplate"
+          @clear="handleClearTemplate"
         />
         <gl-alert
           v-if="showTemplateApplyWarning"

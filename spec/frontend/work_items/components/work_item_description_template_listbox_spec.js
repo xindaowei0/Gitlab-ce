@@ -61,6 +61,7 @@ describe('WorkItemDescriptionTemplateListbox', () => {
   const findSkeletonLoader = () => wrapper.findComponent(GlSkeletonLoader);
   const findTemplateMessage = () => wrapper.findByTestId('template-message');
   const findTemplateMessageLink = () => wrapper.findComponent(GlLink);
+  const findClearButton = () => wrapper.findByTestId('clear-template');
 
   it('displays a skeleton loader', () => {
     createComponent();
@@ -73,6 +74,7 @@ describe('WorkItemDescriptionTemplateListbox', () => {
       await waitForPromises();
       expect(findSkeletonLoader().exists()).toBe(false);
     });
+
     describe('and there are templates to display', () => {
       describe('and there is no template already selected', () => {
         beforeEach(async () => {
@@ -126,6 +128,18 @@ describe('WorkItemDescriptionTemplateListbox', () => {
           findListbox().vm.$emit('search', '4');
           await nextTick();
           expect(findListbox().props('items')).toHaveLength(1);
+        });
+
+        describe('clear selected template', () => {
+          it('displays a "no template" button', () => {
+            expect(findClearButton().text()).toBe('No template');
+          });
+
+          it('emits a "clear" event when the "no template" button is clicked', async () => {
+            await findClearButton().vm.$emit('click');
+
+            expect(wrapper.emitted('clear')).toHaveLength(1);
+          });
         });
       });
 

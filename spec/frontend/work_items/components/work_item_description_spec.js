@@ -342,6 +342,20 @@ describe('WorkItemDescription', () => {
           await nextTick();
           expect(findDescriptionTemplateWarning().exists()).toBe(false);
         });
+
+        describe('clearing a template', () => {
+          it('sets the description to be empty when cleared', async () => {
+            // apply a template
+            findDescriptionTemplateWarningButton('apply').vm.$emit('click');
+            await nextTick();
+            expect(findMarkdownEditor().props('value')).toBe('A template');
+            // reset the template
+            findDescriptionTemplateListbox().vm.$emit('clear');
+            await nextTick();
+            // check we have reset correctly
+            expect(findMarkdownEditor().props('value')).toBe('');
+          });
+        });
       });
 
       describe('selecting a template unsuccessfully', () => {
