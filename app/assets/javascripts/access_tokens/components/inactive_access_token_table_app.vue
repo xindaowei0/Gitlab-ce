@@ -1,10 +1,9 @@
 <script>
-import { GlLink, GlPagination, GlTable, GlTooltipDirective } from '@gitlab/ui';
+import { GlIcon, GlLink, GlPagination, GlTable, GlTooltipDirective } from '@gitlab/ui';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import { convertObjectPropsToCamelCase } from '~/lib/utils/common_utils';
 import { __ } from '~/locale';
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
-import HelpIcon from '~/vue_shared/components/help_icon/help_icon.vue';
 import UserDate from '~/vue_shared/components/user_date.vue';
 import { INACTIVE_TOKENS_TABLE_FIELDS, INITIAL_PAGE, PAGE_SIZE } from './constants';
 
@@ -12,12 +11,12 @@ export default {
   PAGE_SIZE,
   name: 'InactiveAccessTokenTableApp',
   components: {
+    GlIcon,
     GlLink,
     GlPagination,
     GlTable,
     TimeAgoTooltip,
     UserDate,
-    HelpIcon,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -89,7 +88,7 @@ export default {
       <template #head(lastUsedAt)="{ label }">
         <span>{{ label }}</span>
         <gl-link :href="$options.lastUsedHelpLink"
-          ><help-icon class="gl-ml-2" /><span class="gl-sr-only">{{
+          ><gl-icon name="question-o" class="gl-ml-2" /><span class="gl-sr-only">{{
             s__('AccessTokens|The last time a token was used')
           }}</span></gl-link
         >

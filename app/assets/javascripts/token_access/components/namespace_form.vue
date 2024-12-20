@@ -1,19 +1,14 @@
 <script>
 import { GlFormGroup, GlButton, GlFormInput } from '@gitlab/ui';
 import { s__ } from '~/locale';
-import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import addNamespaceMutation from '../graphql/mutations/inbound_add_group_or_project_ci_job_token_scope.mutation.graphql';
-import PoliciesSelector from './policies_selector.vue';
 
 export default {
-  components: { GlFormGroup, GlButton, GlFormInput, PoliciesSelector },
-  mixins: [glFeatureFlagsMixin()],
+  components: { GlFormGroup, GlButton, GlFormInput },
   inject: ['fullPath'],
   data() {
     return {
-      targetPath: '',
-      defaultPermissions: true,
-      jobTokenPolicies: [],
+      namespacePath: '',
       errorMessage: '',
       isSaving: false,
     };
@@ -24,14 +19,10 @@ export default {
         this.isSaving = true;
         this.errorMessage = '';
 
-        const variables = { projectPath: this.fullPath, targetPath: this.targetPath };
-
-        if (this.glFeatures.addPoliciesToCiJobToken) {
-          variables.defaultPermissions = this.defaultPermissions;
-          variables.jobTokenPolicies = this.defaultPermissions ? [] : this.jobTokenPolicies;
-        }
-
-        const response = await this.$apollo.mutate({ mutation: addNamespaceMutation, variables });
+        const response = await this.$apollo.mutate({
+          mutation: addNamespaceMutation,
+          variables: { projectPath: this.fullPath, targetPath: this.namespacePath },
+        });
 
         const error = response.data.ciJobTokenScopeAddGroupOrProject.errors[0];
         if (error) {
@@ -66,7 +57,7 @@ export default {
     >
       <gl-form-input
         id="namespace-input"
-        v-model.trim="targetPath"
+        v-model.trim="namespacePath"
         autofocus
         :state="!errorMessage"
         :placeholder="fullPath"
@@ -75,19 +66,9 @@ export default {
       />
     </gl-form-group>
 
-    <policies-selector
-      v-if="glFeatures.addPoliciesToCiJobToken"
-      :is-default-permissions-selected="defaultPermissions"
-      :job-token-policies="jobTokenPolicies"
-      :disabled="isSaving"
-      class="gl-mb-6"
-      @update:isDefaultPermissionsSelected="defaultPermissions = $event"
-      @update:jobTokenPolicies="jobTokenPolicies = $event"
-    />
-
     <gl-button
       variant="confirm"
-      :disabled="!targetPath"
+      :disabled="!namespacePath"
       :loading="isSaving"
       data-testid="add-button"
       @click="saveNamespace"
