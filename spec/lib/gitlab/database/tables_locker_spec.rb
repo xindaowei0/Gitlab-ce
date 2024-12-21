@@ -215,6 +215,7 @@ RSpec.describe Gitlab::Database::TablesLocker, :suppress_gitlab_schemas_validate
   context 'when running on multiple databases' do
     before do
       skip_if_shared_database(:ci)
+      skip_if_database_exists(:sec)
     end
 
     describe '#lock_writes' do
@@ -308,13 +309,27 @@ RSpec.describe Gitlab::Database::TablesLocker, :suppress_gitlab_schemas_validate
     context 'when running on multiple shared databases' do
       subject { described_class.new.lock_writes }
 
-      before do
+      it 'does not lock any tables if the ci database is shared with main database' do
+        skip_if_database_exists(:sec)
+
         allow(::Gitlab::Database).to receive(:db_config_share_with).and_return(nil)
         ci_db_config = Ci::ApplicationRecord.connection_db_config
         allow(::Gitlab::Database).to receive(:db_config_share_with).with(ci_db_config).and_return('main')
+
+        expect(Gitlab::Database::LockWritesManager).to receive(:new)
+          .with(any_args).and_return(default_lock_writes_manager)
+        expect(default_lock_writes_manager).not_to receive(:lock_writes)
+
+        subject
       end
 
-      it 'does not lock any tables if the ci database is shared with main database' do
+      it 'does not lock any tables if the sec database is shared with main database' do
+        skip_if_database_exists(:ci)
+
+        allow(::Gitlab::Database).to receive(:db_config_share_with).and_return(nil)
+        sec_db_config = Gitlab::Database::SecApplicationRecord.connection_db_config
+        allow(::Gitlab::Database).to receive(:db_config_share_with).with(sec_db_config).and_return('main')
+
         expect(Gitlab::Database::LockWritesManager).to receive(:new)
           .with(any_args).and_return(default_lock_writes_manager)
         expect(default_lock_writes_manager).not_to receive(:lock_writes)
