@@ -1217,7 +1217,7 @@ module Ci
     end
 
     def token
-      return encoded_jwt if user&.has_composite_identity? || Feature.enabled?(:ci_job_token_jwt, user)
+      return encoded_jwt if user&.composite_identity_enforced? || Feature.enabled?(:ci_job_token_jwt, user)
 
       super
     end

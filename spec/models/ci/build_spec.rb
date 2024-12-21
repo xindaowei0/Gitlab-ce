@@ -6191,9 +6191,12 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
       it { is_expected.to eq(database_token) }
 
-      context 'when job user requires composite identity' do
+      context 'when job user has composite identity enforced' do
+        let_it_be(:user) { create(:user, :service_account) }
+
         before do
-          allow(build).to receive_message_chain(:user, :has_composite_identity?).and_return(true)
+          stub_feature_flags(ci_job_token_jwt: true)
+          user.update!(composite_identity_enforced: true)
         end
 
         it { is_expected.to eq(jwt_token) }

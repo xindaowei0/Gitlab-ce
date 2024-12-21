@@ -3,7 +3,7 @@
 require 'spec_helper'
 
 RSpec.describe Gitlab::Auth::Identity, :request_store, feature_category: :system_access do
-  let_it_be(:primary_user) { create(:user) }
+  let_it_be_with_reload(:primary_user) { create(:user, :service_account) }
   let_it_be(:scoped_user) { create(:user) }
 
   describe '.link_from_oauth_token' do
@@ -14,7 +14,7 @@ RSpec.describe Gitlab::Auth::Identity, :request_store, feature_category: :system
 
     context 'when composite identity is required for the actor' do
       before do
-        allow(primary_user).to receive(:has_composite_identity?).and_return(true)
+        primary_user.update!(composite_identity_enforced: true)
       end
 
       it 'returns an identity' do
@@ -52,7 +52,7 @@ RSpec.describe Gitlab::Auth::Identity, :request_store, feature_category: :system
 
       context 'when actor user does not have composite identity enforced' do
         before do
-          allow(primary_user).to receive(:has_composite_identity?).and_return(false)
+          primary_user.update!(composite_identity_enforced: false)
         end
 
         context 'when token has composite user scope' do
@@ -91,7 +91,7 @@ RSpec.describe Gitlab::Auth::Identity, :request_store, feature_category: :system
 
     context 'when composite identity is required for the actor' do
       before do
-        allow(primary_user).to receive(:has_composite_identity?).and_return(true)
+        primary_user.update!(composite_identity_enforced: true)
       end
 
       it 'returns an identity' do
@@ -127,7 +127,7 @@ RSpec.describe Gitlab::Auth::Identity, :request_store, feature_category: :system
     context 'when composite identity feature flag is enabled' do
       context 'when service_account has composite identity enforced' do
         before do
-          allow(primary_user).to receive(:has_composite_identity?).and_return(true)
+          primary_user.update!(composite_identity_enforced: true)
         end
 
         it 'creates and links identity with scope user' do
