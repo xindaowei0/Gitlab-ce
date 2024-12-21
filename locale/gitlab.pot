@@ -49519,6 +49519,9 @@ msgstr ""
 msgid "ScanResultPolicy|You can have only one of the two: deny list or allow list."
 msgstr ""
 
+msgid "ScanResultPolicy|You can have only one of the two: licenses allow deny list or license_types"
+msgstr ""
+
 msgid "ScanResultPolicy|You have selected all protected branches in this policy's rules. To better protect your project, you should leave this setting enabled. %{linkStart}What are the risks of allowing pushing and force pushing?%{linkEnd}"
 msgstr ""
 
