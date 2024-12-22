@@ -34282,6 +34282,9 @@ msgstr ""
 msgid "MemberRole|To delete custom role, remove role from all group members."
 msgstr ""
 
+msgid "MemberRole|To delete custom role, remove role from all security policies."
+msgstr ""
+
 msgid "MemberRole|To delete custom role, remove role from all users."
 msgstr ""
 
