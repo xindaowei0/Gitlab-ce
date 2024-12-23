@@ -510,3 +510,21 @@ export const formatTimeSpent = (seconds, limitToHours) => {
   const negative = seconds < 0;
   return (negative ? '- ' : '') + stringifyTime(parseSeconds(seconds, { limitToHours }));
 };
+
+/**
+ * Formats a days difference into a human-friendly label.
+ *
+ * @param {Date} date The date to be formatted
+ * @param {Number} difference The difference in days relative to some other date
+ * @returns {String}
+ */
+export const formatDayDifference = (date, difference) => {
+  switch (difference) {
+    case 0:
+      return __('Today');
+    case 1:
+      return __('Tomorrow');
+    default:
+      return dateFormat(date, 'dddd');
+  }
+};

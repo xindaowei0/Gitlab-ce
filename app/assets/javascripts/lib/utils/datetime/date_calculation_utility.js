@@ -307,6 +307,21 @@ export const nSecondsAfter = (date, numberOfSeconds) =>
 export const nSecondsBefore = (date, numberOfSeconds) => nSecondsAfter(date, -numberOfSeconds);
 
 /**
+ * Returns the date `n` hours after the date provided
+ *
+ * @param {Date} date the initial date
+ * @param {Number} numberOfHours number of hours after
+ * @return {Date} A `Date` object `n` hours after the provided `Date`
+ */
+export const nHoursAfter = (date, numberOfHours) => {
+  const clone = cloneDate(date);
+
+  clone.setHours(date.getHours() + numberOfHours);
+
+  return new Date(clone);
+};
+
+/**
  * Returns the date `n` days after the date provided
  *
  * @param {Date} date the initial date
@@ -507,6 +522,18 @@ export const differenceInMilliseconds = (startDate, endDate = Date.now()) => {
   const startDateInMS = startDate instanceof Date ? startDate.getTime() : startDate;
   const endDateInMS = endDate instanceof Date ? endDate.getTime() : endDate;
   return endDateInMS - startDateInMS;
+};
+
+/**
+ * Calculates the difference between two dates in days. For example, if `date1` is set to the same
+ * day next week, this returns `7`. If `date1` is set to the previous day, this returns `-1`.
+ *
+ * @param {Date} date1 The date to calculate the difference with.
+ * @param {Date?} date2 The base date for the calculation, defaults to the current date.
+ * @returns {Number} The number of days that separate the provided dates.
+ */
+export const differenceInDays = (date1, date2 = new Date()) => {
+  return Math.floor((date1.valueOf() - date2.valueOf()) / 1000 / 60 / 60 / 24);
 };
 
 /**

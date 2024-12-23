@@ -12,6 +12,7 @@ import {
   differenceInMinutes,
   differenceInMonths,
   differenceInSeconds,
+  differenceInDays,
   fallsBefore,
   format24HourTimeStringFromInt,
   getCurrentUtcDate,
@@ -37,6 +38,7 @@ import {
   nMonthsBefore,
   nSecondsAfter,
   nSecondsBefore,
+  nHoursAfter,
   nWeeksAfter,
   nWeeksBefore,
   nYearsAfter,
@@ -538,6 +540,29 @@ describe('date addition/subtraction methods', () => {
     );
   });
 
+  describe('nHoursAfter', () => {
+    const input = '2024-12-23T00:00:00.000Z';
+
+    it.each`
+      inputAsString | numberOfHours | expectedAsString
+      ${input}      | ${1}          | ${'2024-12-23T01:00:00.000Z'}
+      ${input}      | ${3}          | ${'2024-12-23T03:00:00.000Z'}
+      ${input}      | ${-1}         | ${'2024-12-22T23:00:00.000Z'}
+      ${input}      | ${0}          | ${'2024-12-23T00:00:00.000Z'}
+      ${input}      | ${0.6}        | ${'2024-12-23T00:00:00.000Z'}
+      ${input}      | ${18}         | ${'2024-12-23T18:00:00.000Z'}
+      ${input}      | ${48}         | ${'2024-12-25T00:00:00.000Z'}
+    `(
+      'when the provided date is $inputAsString, numberOfHours is $numberOfHours, and the options parameter is $options, returns $expectedAsString',
+      ({ inputAsString, numberOfHours, expectedAsString }) => {
+        const inputDate = new Date(inputAsString);
+        const actual = nHoursAfter(inputDate, numberOfHours);
+
+        expect(actual.toISOString()).toBe(expectedAsString);
+      },
+    );
+  });
+
   describe('nWeeksAfter', () => {
     const input = '2021-07-16T00:00:00.000Z';
 
@@ -766,6 +791,23 @@ describe('differenceInMilliseconds', () => {
     ${new Date('2019-07-18T00:00:00.000Z')} | ${startDateTime.getTime()}                        | ${-86400000}
   `('returns $expected for $endDate - $startDate', ({ startDate, endDate, expected }) => {
     expect(differenceInMilliseconds(startDate, endDate)).toBe(expected);
+  });
+});
+
+describe('differenceInDays', () => {
+  it.each`
+    date1                         | date2                         | expectedDifference
+    ${'2024-12-23T00:00:00.000Z'} | ${'2024-12-23T00:00:00.000Z'} | ${0}
+    ${'2024-12-25T00:00:00.000Z'} | ${'2024-12-24T00:00:00.000Z'} | ${1}
+    ${'2024-12-24T00:00:00.000Z'} | ${'2024-12-25T00:00:00.000Z'} | ${-1}
+    ${'2025-12-23T00:00:00.000Z'} | ${'2024-12-23T00:00:00.000Z'} | ${365}
+    ${'2024-12-23T23:00:00.000Z'} | ${'2024-12-23T00:00:00.000Z'} | ${0}
+    ${'2024-12-24T23:00:00.000Z'} | ${'2024-12-23T00:00:00.000Z'} | ${1}
+    ${'2024-12-24T23:00:00.000Z'} | ${null}                       | ${1632}
+  `('returns $expectedDayOfYear for $date', ({ date1, date2, expectedDifference }) => {
+    const inputDate1 = new Date(date1);
+    const inputDate2 = date2 ? new Date(date2) : undefined;
+    expect(differenceInDays(inputDate1, inputDate2)).toEqual(expectedDifference);
   });
 });
 

@@ -1,6 +1,7 @@
 import timezoneMock from 'timezone-mock';
 import { newDate } from '~/lib/utils/datetime/date_calculation_utility';
 import * as utils from '~/lib/utils/datetime/date_format_utility';
+import { useFakeDate } from 'helpers/fake_date';
 
 describe('date_format_utility.js', () => {
   describe('padWithZeros', () => {
@@ -188,6 +189,22 @@ describe('date_format_utility.js', () => {
       it('formats -34500 seconds to `- 9h 35m`', () => {
         expect(utils.formatTimeSpent(-34500, true)).toEqual('- 9h 35m');
       });
+    });
+  });
+
+  describe('formatDayDifference', () => {
+    useFakeDate(2024, 11, 31);
+
+    it.each`
+      date                          | difference | expectedLabel
+      ${'2024-12-31T00:00:00.000Z'} | ${0}       | ${'Today'}
+      ${'2024-12-31T23:59:59.000Z'} | ${0}       | ${'Today'}
+      ${'2025-01-01T00:00:00.000Z'} | ${1}       | ${'Tomorrow'}
+      ${'2025-01-02T00:00:00.000Z'} | ${2}       | ${'Thursday'}
+      ${'2024-12-30T00:00:00.000Z'} | ${-1}      | ${'Monday'}
+    `('returns $expectedDayOfYear for $date', ({ date, difference, expectedLabel }) => {
+      const inputDate = new Date(date);
+      expect(utils.formatDayDifference(inputDate, difference)).toEqual(expectedLabel);
     });
   });
 
