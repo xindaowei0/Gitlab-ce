@@ -1,0 +1,8 @@
+---
+table_name: system_access_group_microsoft_applications_new
+classes: []
+feature_categories: []
+description:
+introduced_by_url:
+milestone: '17.7'
+table_size: small
