@@ -222,7 +222,7 @@ class Admin::UsersController < Admin::ApplicationController
         format.html { redirect_to [:admin, @user], notice: _('User was successfully created.') }
         format.json { render json: @user, status: :created, location: @user }
       else
-        @user.errors.none? ? format.html { render "new" } : format.html { render "new", notice: response.message }
+        format.html { render "new" }
         format.json { render json: @user.errors, status: :unprocessable_entity }
       end
     end
@@ -413,7 +413,7 @@ class Admin::UsersController < Admin::ApplicationController
     Gitlab::AppLogger.info(format(_("User %{current_user_username} has started impersonating %{username}"), current_user_username: current_user.username, username: user.username))
   end
 
-  # method overridden in EE
+  # method overriden in EE
   def unlock_user
     update_user(&:unlock_access!)
   end
@@ -425,7 +425,7 @@ class Admin::UsersController < Admin::ApplicationController
     @impersonation_error_text = @can_impersonate ? nil : helpers.impersonation_error_text(user, impersonation_in_progress?)
   end
 
-  # method overridden in EE
+  # method overriden in EE
   def prepare_user_for_update(user)
     user.skip_reconfirmation!
     user.send_only_admin_changed_your_password_notification! if admin_making_changes_for_another_user?

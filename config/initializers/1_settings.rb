@@ -989,11 +989,6 @@ Gitlab.ee do
     Settings.cron_jobs['block_pipl_users_worker']['cron'] ||= '0 8 * * *'
     Settings.cron_jobs['block_pipl_users_worker']['job_class'] =
       'ComplianceManagement::Pipl::BlockPiplUsersWorker'
-
-    Settings.cron_jobs['delete_pipl_users_worker'] ||= {}
-    Settings.cron_jobs['delete_pipl_users_worker']['cron'] ||= '0 8 * * *'
-    Settings.cron_jobs['delete_pipl_users_worker']['job_class'] =
-      'ComplianceManagement::Pipl::DeletePiplUsersWorker'
   end
 
   Gitlab.jh do
@@ -1049,7 +1044,7 @@ Settings.topology_service['private_key_file'] ||= '/home/git/gitlab/config/topol
 #
 Settings['cell'] ||= {}
 Settings.cell['id'] ||= 1
-Settings.cell['name'] ||= "cell-#{Settings.cell['id']}"
+Settings.cell['name'] ||= 'cell-1'
 Settings.cell['skip_sequence_alteration'] ||= false
 
 #

@@ -81,14 +81,13 @@ RSpec.describe 'admin/dashboard/index.html.haml' do
 
       before do
         server_info = instance_double(
-          Gitlab::Kas::ServerInfo,
+          Gitlab::Kas::ServerInfoPresenter,
           retrieved_server_info?: retrieved_server_info?,
-          version: '17.4.0-rc1'
+          version: '17.4.0-rc1',
+          git_ref_for_display: '6a0281c6896',
+          git_ref_url: 'some/url'
         )
-        presenter = Gitlab::Kas::ServerInfoPresenter.new(server_info)
-        allow(presenter).to receive(:git_ref_for_display).and_return('6a0281c6896')
-        allow(presenter).to receive(:git_ref_url).and_return('some/url')
-        assign(:kas_server_info, presenter)
+        assign(:kas_server_info, server_info)
       end
 
       context 'when successfully fetched KAS version' do

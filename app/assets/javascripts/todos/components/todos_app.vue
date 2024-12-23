@@ -21,6 +21,7 @@ import {
   TAB_PENDING,
   TODO_WAIT_BEFORE_RELOAD,
   TAB_DONE,
+  TAB_SNOOZED,
   TAB_ALL,
 } from '~/todos/constants';
 import getTodosQuery from './queries/get_todos.query.graphql';
@@ -52,6 +53,7 @@ export default {
   provide() {
     return {
       currentTab: computed(() => this.currentTab),
+      currentTime: computed(() => this.currentTime),
     };
   },
   data() {
@@ -79,6 +81,7 @@ export default {
       },
       alert: null,
       showSpinnerWhileLoading: true,
+      currentTime: new Date(),
     };
   },
   apollo: {
@@ -86,8 +89,10 @@ export default {
       query: getTodosQuery,
       fetchPolicy: 'cache-and-network',
       variables() {
+        const state = this.isOnSnoozedTab ? ['pending'] : this.statusByTab;
         return {
-          state: this.statusByTab,
+          state,
+          ...(this.isOnSnoozedTab ? { isSnoozed: true } : {}),
           ...this.queryFilterValues,
           ...this.cursor,
         };
@@ -128,6 +133,9 @@ export default {
       const { sort: _, ...filters } = this.queryFilterValues;
       return Object.values(filters).some((value) => value.length > 0);
     },
+    isOnSnoozedTab() {
+      return this.currentTab === TAB_SNOOZED;
+    },
     showEmptyState() {
       return !this.isLoading && this.todos.length === 0;
     },
@@ -139,6 +147,9 @@ export default {
     const searchParams = new URLSearchParams(window.location.search);
     const stateFromUrl = searchParams.get('state');
     switch (stateFromUrl) {
+      case 'snoozed':
+        this.currentTab = TAB_SNOOZED;
+        break;
       case 'done':
         this.currentTab = TAB_DONE;
         break;
@@ -151,6 +162,9 @@ export default {
   },
   mounted() {
     document.addEventListener('visibilitychange', this.handleVisibilityChanged);
+    setInterval(() => {
+      this.currentTime = new Date();
+    }, 60 * 1000);
   },
   beforeDestroy() {
     document.removeEventListener('visibilitychange', this.handleVisibilityChanged);
@@ -181,6 +195,7 @@ export default {
     syncActiveTabToUrl() {
       const tabIndexToUrlStateParam = {
         [TAB_DONE]: 'done',
+        [TAB_SNOOZED]: 'snoozed',
         [TAB_ALL]: 'all',
       };
       const searchParams = new URLSearchParams(window.location.search);
@@ -261,6 +276,11 @@ export default {
             <gl-badge pill size="sm" class="gl-tab-counter-badge" data-testid="pending-todos-count">
               {{ pendingTodosCount }}
             </gl-badge>
+          </template>
+        </gl-tab>
+        <gl-tab>
+          <template #title>
+            <span>{{ s__('Todos|Snoozed') }}</span>
           </template>
         </gl-tab>
         <gl-tab>

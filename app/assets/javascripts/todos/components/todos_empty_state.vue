@@ -4,7 +4,7 @@ import emptyTodosAllDoneSvg from '@gitlab/svgs/dist/illustrations/empty-todos-al
 import emptyTodosSvg from '@gitlab/svgs/dist/illustrations/empty-todos-md.svg';
 import { s__ } from '~/locale';
 import { helpPagePath } from '~/helpers/help_page_helper';
-import { TODO_EMPTY_TITLE_POOL, TAB_DONE } from '../constants';
+import { TODO_EMPTY_TITLE_POOL, TAB_DONE, TAB_SNOOZED } from '../constants';
 
 export default {
   components: {
@@ -37,6 +37,9 @@ export default {
       if (this.isFiltered) {
         return s__('Todos|Sorry, your filter produced no results');
       }
+      if (this.isSnoozedTab) {
+        return s__('Todos|There are no snoozed to-do items yet.');
+      }
       if (this.isDoneTab) {
         return s__('Todos|There are no done to-do items yet.');
       }
@@ -50,6 +53,9 @@ export default {
     },
     isDoneTab() {
       return this.currentTab === TAB_DONE;
+    },
+    isSnoozedTab() {
+      return this.currentTab === TAB_SNOOZED;
     },
   },
   methods: {
@@ -73,7 +79,10 @@ export default {
 
 <template>
   <gl-empty-state :title="title" :svg-path="illustration">
-    <template v-if="!isFiltered && !isDoneTab" #description>
+    <template v-if="!isFiltered && isSnoozedTab" #description>
+      <p>{{ s__('Todos|When to-do items are snoozed, they will appear here.') }}</p>
+    </template>
+    <template v-else-if="!isFiltered && !isDoneTab" #description>
       <p>
         <gl-sprintf :message="$options.i18n.whatNext">
           <template #assignedIssuesLink="{ content }">

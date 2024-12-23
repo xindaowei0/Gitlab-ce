@@ -510,3 +510,29 @@ export const formatTimeSpent = (seconds, limitToHours) => {
   const negative = seconds < 0;
   return (negative ? '- ' : '') + stringifyTime(parseSeconds(seconds, { limitToHours }));
 };
+
+const dayOfYear = (date) => {
+  const yearStart = new Date(date.getFullYear(), 0, 0);
+  const timeDifference = date - yearStart;
+  const msPerDay = 1000 * 60 * 60 * 24;
+  return Math.floor(timeDifference / msPerDay);
+};
+
+export const daysDifference = (date1, date2 = new Date()) => {
+  const day1 = dayOfYear(date1);
+  const day2 = dayOfYear(date2);
+  return Math.abs(day1 - day2);
+};
+
+export const formatDay = (date) => {
+  const difference = daysDifference(date);
+
+  switch (difference) {
+    case 0:
+      return __('Today');
+    case 1:
+      return __('Tomorrow');
+    default:
+      return dateFormat(date, 'dddd');
+  }
+};
