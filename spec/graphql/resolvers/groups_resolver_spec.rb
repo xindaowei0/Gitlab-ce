@@ -63,5 +63,17 @@ RSpec.describe Resolvers::GroupsResolver, feature_category: :groups_and_projects
         end
       end
     end
+
+    context 'with `owned` argument' do
+      let_it_be(:owned_group) { create(:group, name: 'with owner role', owners: user) }
+
+      context 'with `owned` argument provided' do
+        let(:params) { { owned: true } }
+
+        it 'return only top level groups' do
+          expect(subject).to contain_exactly(owned_group)
+        end
+      end
+    end
   end
 end
