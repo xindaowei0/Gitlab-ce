@@ -147,3 +147,5 @@ Rails/StrongParams:
 # This cop doesn't make sense in the context of gems
 Gitlab/NoFindInWorkers:
   Enabled: false
+Style/PrivateHelperMethods:
+  Enabled: false

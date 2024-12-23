@@ -1220,6 +1220,7 @@ Gitlab/LicenseAvailableUsage:
     - 'ee/app/models/ee/application_setting.rb'
     - 'lib/gitlab/current_settings.rb'
 
+<<<<<<< HEAD
 Gitlab/TokenWithoutPrefix:
   Enabled: true
   Include:
@@ -1251,3 +1252,8 @@ Tailwind/StringInterpolation:
   - '{,ee/,jh/}app/helpers/**/*.rb'
   - '{,ee/,jh/}app/components/**/*.{haml,rb}'
   - '{,ee/,jh/}app/views/**/*.haml'
+Style/PrivateHelperMethods:
+  Enabled: true
+  Include:
+    - 'app/helpers/**/*.rb'
+    - 'ee/app/helpers/**/*.rb'
