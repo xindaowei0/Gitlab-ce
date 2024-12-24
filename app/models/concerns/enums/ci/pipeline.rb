@@ -50,7 +50,8 @@ module Enums
           ondemand_dast_validation: 14,
           security_orchestration_policy: 15,
           container_registry_push: 16,
-          duo_workflow: 17
+          duo_workflow: 17,
+          workload: 18 # TODO: Do we want a generic "workload" or would we still want one source per type of workload? I'm ideally aiming to have the Workload concept abstract people away from the Pipeline
         }
       end
 
@@ -73,7 +74,8 @@ module Enums
           :ondemand_dast_validation,
           :security_orchestration_policy,
           :container_registry_push,
-          :duo_workflow
+          :duo_workflow,
+          :workload
         )
       end
 

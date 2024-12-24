@@ -22687,7 +22687,7 @@ CREATE TABLE workspaces (
     force_include_all_resources boolean DEFAULT true NOT NULL,
     url_prefix text,
     url_query_string text,
-    workspaces_agent_config_version integer NOT NULL,
+    workspaces_agent_config_version integer,
     desired_config_generator_version integer,
     CONSTRAINT check_15543fb0fa CHECK ((char_length(name) <= 64)),
     CONSTRAINT check_157d5f955c CHECK ((char_length(namespace) <= 64)),

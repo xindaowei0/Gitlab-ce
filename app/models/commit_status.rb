@@ -45,7 +45,8 @@ class CommitStatus < Ci::ApplicationRecord
   delegate :commit, to: :pipeline
   delegate :sha, :short_sha, :before_sha, to: :pipeline
 
-  validates :pipeline, presence: true, unless: :importing?
+  # TODO: Validate unless pipeline-less build
+  #validates :pipeline, presence: true, unless: :importing?
   validates :name, presence: true, unless: :importing?
   validates :ci_stage, presence: true, on: :create, unless: :importing?
   validates :ref, :target_url, :description, length: { maximum: 255 }
