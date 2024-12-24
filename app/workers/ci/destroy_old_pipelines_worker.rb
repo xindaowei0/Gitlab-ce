@@ -18,8 +18,7 @@ module Ci
         with_context(project: project) do
           timestamp = project.ci_delete_pipelines_in_seconds.seconds.ago
           pipelines = Ci::Pipeline.for_project(project.id).created_before(timestamp).limit(LIMIT).to_a
-
-          Ci::DestroyPipelineService.new(project, nil).unsafe_execute(pipelines)
+          pipelines.each { |pipeline| Ci::DestroyPipelineService.new(project, nil).unsafe_execute(pipeline) }
         end
       end
     end
@@ -30,7 +29,7 @@ module Ci
 
     def remaining_work_count(*)
       Gitlab::Redis::SharedState.with do |redis|
-        redis.llen(queue_key)
+        redis.scard(queue_key)
       end
     end
 
