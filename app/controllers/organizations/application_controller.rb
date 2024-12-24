@@ -10,9 +10,9 @@ module Organizations
     private
 
     def organization
-      return unless params[:organization_path]
+      return unless safe_params[:organization_path]
 
-      @organization = Organizations::Organization.find_by_path(params[:organization_path])
+      @organization = Organizations::Organization.find_by_path(safe_params[:organization_path])
     end
     strong_memoize_attr :organization
 
@@ -39,6 +39,10 @@ module Organizations
 
     def authorize_create_group!
       access_denied! unless can?(current_user, :create_group, organization)
+    end
+
+    def safe_params
+      params.permit(:organization_path)
     end
   end
 end
