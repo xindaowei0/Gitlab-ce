@@ -265,7 +265,7 @@ export default {
           :href="item.path || item.webUrl || ''"
           :title="item.title"
           :class="{
-            '!gl-text-disabled': isLoading,
+            '!gl-text-gray-400': isLoading,
             'js-no-trigger': !workItemDrawerEnabled,
             'js-no-trigger-title': workItemDrawerEnabled,
           }"
