@@ -35,13 +35,12 @@ import {
   WIDGET_TYPE_LINKED_ITEMS,
   WIDGET_TYPE_ITERATION,
   WIDGET_TYPE_MILESTONE,
-  DEFAULT_EPIC_COLORS,
 } from '../constants';
 import createWorkItemMutation from '../graphql/create_work_item.mutation.graphql';
 import namespaceWorkItemTypesQuery from '../graphql/namespace_work_item_types.query.graphql';
 import workItemByIidQuery from '../graphql/work_item_by_iid.query.graphql';
 import updateNewWorkItemMutation from '../graphql/update_new_work_item.mutation.graphql';
-import { isMetaEnterKeyPair } from '../../lib/utils/common_utils';
+
 import WorkItemProjectsListbox from './work_item_links/work_item_projects_listbox.vue';
 import WorkItemTitle from './work_item_title.vue';
 import WorkItemDescription from './work_item_description.vue';
@@ -112,27 +111,16 @@ export default {
       required: false,
       default: null,
     },
-    stickyFormSubmit: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
     relatedItem: {
       type: Object,
       required: false,
       validator: (i) => i.id && i.type && i.reference,
       default: null,
     },
-    shouldDiscardDraft: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     return {
       isTitleValid: true,
-      workItemTitle: this.title || '',
       isConfidential: false,
       isRelatedToItem: true,
       error: null,
@@ -159,11 +147,6 @@ export default {
         return this.skipWorkItemQuery;
       },
       update(data) {
-        const title = data?.workspace?.workItem?.title;
-
-        if (this.isTitleFilled(title)) {
-          this.updateTitle(title);
-        }
         return data?.workspace?.workItem ?? {};
       },
       result() {
@@ -290,7 +273,7 @@ export default {
     makeConfidentialText() {
       return sprintfWorkItem(
         s__(
-          'WorkItem|This %{workItemType} is confidential and should only be visible to users having at least the Planner role.',
+          'WorkItem|This %{workItemType} is confidential and should only be visible to users having at least Reporter access.',
         ),
         this.selectedWorkItemTypeName,
       );
@@ -339,6 +322,9 @@ export default {
     workItemAuthor() {
       return this.workItem?.author;
     },
+    workItemTitle() {
+      return this.workItem?.title || this.title;
+    },
     workItemDescription() {
       const descriptionWidget = findWidget(WIDGET_TYPE_DESCRIPTION, this.workItem);
       return descriptionWidget?.description || this.description;
@@ -368,80 +354,20 @@ export default {
         this.relatedItem?.id
       );
     },
-    isFormFilled() {
-      const isTitleFilled = Boolean(this.workItemTitle.trim());
-      const isDescriptionFilled = Boolean(this.workItemDescription.trim());
-      const defaultColorValue = DEFAULT_EPIC_COLORS;
-
-      return (
-        isTitleFilled ||
-        isDescriptionFilled ||
-        this.workItemAssigneeIds.length > 0 ||
-        this.workItemLabelIds.length > 0 ||
-        this.workItemCrmContactIds.length > 0 ||
-        (Boolean(this.workItemColorValue) && this.workItemColorValue !== defaultColorValue) ||
-        Boolean(this.workItemHealthStatusValue) ||
-        Boolean(this.workItemDueDateFixed) ||
-        Boolean(this.workItemStartDateFixed) ||
-        Boolean(this.workItemDueDateIsFixed) ||
-        Boolean(this.workItemStartDateIsFixed) ||
-        Boolean(this.workItemIterationId)
-      );
-    },
-  },
-  watch: {
-    shouldDiscardDraft: {
-      immediate: true,
-      handler(shouldDiscardDraft) {
-        // If this component is rendered in the create modal and user added data,
-        // we need to track the button clicked on the confirmation modal (another modal)
-        if (shouldDiscardDraft) {
-          this.handleDiscardDraft();
-        }
-      },
-    },
-    /*
-      Only needed for the cancellation confirmation modal
-      when creating a work item in the project route,
-      as you can choose the work item type in the dropdown
-    */
-    selectedWorkItemTypeName(newValue) {
-      this.$emit('updateType', newValue);
-    },
-  },
-  mounted() {
-    // We need this event listener in the document because when
-    // updating widgets, the form may no be in focus and triggering
-    // a keyboard event in the form won't get caught
-    document.addEventListener('keydown', this.handleKeydown);
-  },
-  beforeDestroy() {
-    document.removeEventListener('keydown', this.handleKeydown);
   },
   methods: {
-    handleKeydown(e) {
-      if (isMetaEnterKeyPair(e)) {
-        this.createWorkItem();
-      }
-    },
-    isTitleFilled(newValue) {
-      const title = newValue ?? this.workItemTitle;
-      return Boolean(String(title).trim());
-    },
-    updateTitle(newValue) {
-      this.workItemTitle = newValue;
-    },
     isWidgetSupported(widgetType) {
       const widgetDefinitions =
         this.selectedWorkItemType?.widgetDefinitions?.flatMap((i) => i.type) || [];
       return widgetDefinitions.indexOf(widgetType) !== -1;
     },
     validate(newValue) {
-      this.isTitleValid = this.isTitleFilled(newValue);
+      const title = newValue || this.workItemTitle;
+      this.isTitleValid = Boolean(title.trim());
     },
     async updateDraftData(type, value) {
       if (type === 'title') {
-        this.workItemTitle = value;
+        this.validate(value);
       }
 
       try {
@@ -576,23 +502,12 @@ export default {
       }
     },
     handleCancelClick() {
-      /*
-      If any form field is filled or has a non-default value, ask user to confirm
-      if they want to discard the draft
-    */
-      if (this.isFormFilled) {
-        this.$emit('confirmCancel');
-      } else {
-        this.$emit('discardDraft');
-        this.handleDiscardDraft();
-      }
-    },
-    handleDiscardDraft() {
+      this.$emit('cancel');
       const workItemTypeName = this.selectedWorkItemTypeName || this.workItemTypeName;
       const autosaveKey = getNewWorkItemAutoSaveKey(this.fullPath, workItemTypeName);
       clearDraft(autosaveKey);
 
-      const selectedWorkItemWidgets = this.selectedWorkItemType?.widgetDefinitions || [];
+      const selectedWorkItemWidgets = this.selectedWorkItemType.widgetDefinitions || [];
 
       setNewWorkItemCache(
         this.fullPath,
@@ -652,6 +567,7 @@ export default {
           :is-valid="isTitleValid"
           :title="workItemTitle"
           @updateDraft="updateDraftData('title', $event)"
+          @updateWorkItem="createWorkItem"
         />
         <div data-testid="work-item-overview" class="work-item-overview">
           <section>
@@ -792,11 +708,7 @@ export default {
               @error="$emit('error', $event)"
             />
           </aside>
-          <div
-            v-if="!stickyFormSubmit"
-            class="gl-col-start-1 gl-flex gl-gap-3 gl-py-3"
-            data-testid="form-buttons"
-          >
+          <div class="gl-col-start-1 gl-flex gl-gap-3 gl-py-3">
             <gl-button
               variant="confirm"
               :loading="loading"
@@ -809,25 +721,6 @@ export default {
               {{ __('Cancel') }}
             </gl-button>
           </div>
-        </div>
-        <!-- stick to bottom and put the Confim button on the right -->
-        <!-- bg-overlap to match modal bg -->
-        <div
-          v-if="stickyFormSubmit"
-          class="gl-border-t gl-sticky gl-bottom-0 gl-z-1 -gl-mx-5 gl-flex gl-justify-end gl-gap-3 gl-bg-overlap gl-px-5 gl-py-3"
-          data-testid="form-buttons"
-        >
-          <gl-button type="button" data-testid="cancel-button" @click="handleCancelClick">
-            {{ __('Cancel') }}
-          </gl-button>
-          <gl-button
-            variant="confirm"
-            :loading="loading"
-            data-testid="create-button"
-            @click="createWorkItem"
-          >
-            {{ createWorkItemText }}
-          </gl-button>
         </div>
       </div>
     </template>

@@ -1,6 +1,5 @@
 <script>
-import { GlBadge, GlButton, GlLoadingIcon, GlTooltipDirective } from '@gitlab/ui';
-import HelpIcon from '~/vue_shared/components/help_icon/help_icon.vue';
+import { GlBadge, GlButton, GlLoadingIcon, GlTooltipDirective, GlIcon } from '@gitlab/ui';
 import { isLoggedIn } from '~/lib/utils/common_utils';
 import { __ } from '~/locale';
 import ApplySuggestion from './apply_suggestion.vue';
@@ -10,7 +9,7 @@ const APPLY_SUGGESTION_ERROR_MESSAGE = __(
 );
 
 export default {
-  components: { GlBadge, GlButton, GlLoadingIcon, ApplySuggestion, HelpIcon },
+  components: { GlBadge, GlIcon, GlButton, GlLoadingIcon, ApplySuggestion },
   directives: { GlTooltip: GlTooltipDirective },
   props: {
     batchSuggestionsCount: {
@@ -144,7 +143,7 @@ export default {
     <div class="js-suggestion-diff-header gl-font-bold">
       {{ __('Suggested change') }}
       <a v-if="helpPagePath" :href="helpPagePath" :aria-label="__('Help')" class="js-help-btn">
-        <help-icon />
+        <gl-icon name="question-o" />
       </a>
     </div>
     <gl-badge v-if="isApplied" variant="success" data-testid="applied-badge">
@@ -152,7 +151,7 @@ export default {
     </gl-badge>
     <div
       v-else-if="isApplying"
-      class="gl-flex gl-items-center gl-text-subtle"
+      class="text-secondary gl-flex gl-items-center"
       data-testid="applying-badge"
     >
       <gl-loading-icon size="sm" class="gl-mr-3 gl-items-center gl-justify-center" />

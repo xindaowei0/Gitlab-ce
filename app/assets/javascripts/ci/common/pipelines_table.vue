@@ -196,9 +196,8 @@ export default {
       fixed
     >
       <template #head(actions)>
-        <slot name="table-header-actions">
-          <span class="gl-block gl-text-right">{{ s__('Pipeline|Actions') }}</span>
-        </slot>
+        <span class="gl-block lg:!gl-hidden">{{ s__('Pipeline|Actions') }}</span>
+        <slot name="table-header-actions"></slot>
       </template>
 
       <template #table-colgroup="{ fields }">
@@ -283,7 +282,7 @@ export default {
           :pipeline-iid="item.iid"
           :pipeline-path="item.path"
           :project-path="getProjectPath(item)"
-          class="-gl-my-3 -gl-ml-4"
+          class="-gl-mb-1 -gl-ml-4 -gl-mt-3"
         />
       </template>
     </gl-table-lite>

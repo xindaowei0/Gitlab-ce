@@ -20,7 +20,7 @@ module Ci
 
         feature_category :pipeline_composition
 
-        data_consistency :sticky
+        data_consistency :always
         urgency :high
 
         idempotent!

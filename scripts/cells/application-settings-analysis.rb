@@ -198,7 +198,6 @@ class ApplicationSettingsAnalysis
       repository_storages_weighted
       require_admin_approval_after_user_signup
       require_admin_two_factor_authentication
-      resource_usage_limits
       restricted_visibility_levels
       runners_registration_token
       runners_registration_token_encrypted
@@ -356,8 +355,8 @@ class ApplicationSettingsAnalysis
 
   DOC_PAGE_HEADERS = [
     "---",
-    "stage: Tenant Scale",
-    "group: Cells Infrastructure",
+    "stage: Data Stores",
+    "group: Tenant Scale",
     "info: Analysis of Application Settings for Cells 1.0.",
     "---",
     "# Application Settings analysis\n",
