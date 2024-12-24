@@ -32,13 +32,7 @@ module Gitlab
           return unless milestone_events_supported?
 
           copy_events(ResourceMilestoneEvent.table_name, original_entity.resource_milestone_events) do |event|
-            if event.remove?
-              event_attributes_with_milestone(event, nil)
-            else
-              destination_milestone = matching_milestone(event.milestone_title)
-
-              event_attributes_with_milestone(event, destination_milestone) if destination_milestone.present?
-            end
+            event_attributes_with_milestone(event, event.milestone)
           end
         end
 
@@ -95,8 +89,7 @@ module Gitlab
         end
 
         def both_respond_to?(method)
-          original_entity.respond_to?(method) &&
-            new_entity.respond_to?(method)
+          original_entity.respond_to?(method) && new_entity.respond_to?(method)
         end
 
         def matching_milestone(title)
