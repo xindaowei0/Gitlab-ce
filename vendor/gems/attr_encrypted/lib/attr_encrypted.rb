@@ -165,6 +165,11 @@ module AttrEncrypted
 
       define_method("#{attribute}=") do |value|
         send("#{encrypted_attribute_name}=", attr_encrypt(attribute, value))
+
+        if self.respond_to?(:encryption_key_id=)
+          self.encryption_key_id = self.class.current_key_id(attribute)
+        end
+
         instance_variable_set("@#{attribute}", value)
       end
 
@@ -273,6 +278,12 @@ module AttrEncrypted
     else
       value
     end
+  end
+
+  def current_key_id(attribute)
+    Gitlab::CryptoHelper.key_id(
+      Array(attr_encrypted_attributes.dig(attribute.to_sym, :key)).last
+    )
   end
 
   def not_empty?(value)

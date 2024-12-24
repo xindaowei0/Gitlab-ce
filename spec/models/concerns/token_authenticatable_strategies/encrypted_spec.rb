@@ -8,8 +8,12 @@ RSpec.describe TokenAuthenticatableStrategies::Encrypted, feature_category: :sys
   let(:encrypted_option) { :required }
   let(:options) { { encrypted: encrypted_option } }
   let(:test_class) do
-    Struct.new(:name, field, encrypted_field) do
+    Struct.new(:name, field, encrypted_field, :encryption_key_id) do
       alias_method :read_attribute, :[]
+
+      def self.column_names
+        ['encryption_key_id']
+      end
     end
   end
 
@@ -276,6 +280,8 @@ RSpec.describe TokenAuthenticatableStrategies::Encrypted, feature_category: :sys
       it 'writes encrypted token and returns it' do
         expect(token_owner_record).to receive(:[]=)
           .with(encrypted_field, encrypted_token)
+        expect(token_owner_record).to receive(:[]=)
+          .with('encryption_key_id', Gitlab::CryptoHelper.key_id(Gitlab::CryptoHelper::ENCRYPTION_KEY))
 
         expect(strategy.set_token(token_owner_record, 'my-value')).to eq 'my-value'
       end
@@ -289,6 +295,8 @@ RSpec.describe TokenAuthenticatableStrategies::Encrypted, feature_category: :sys
           .with(encrypted_field, encrypted_token)
         expect(token_owner_record).to receive(:[]=)
           .with(field, nil)
+        expect(token_owner_record).to receive(:[]=)
+          .with('encryption_key_id', Gitlab::CryptoHelper.key_id(Gitlab::CryptoHelper::ENCRYPTION_KEY))
 
         expect(strategy.set_token(token_owner_record, 'my-value')).to eq 'my-value'
       end
@@ -302,6 +310,8 @@ RSpec.describe TokenAuthenticatableStrategies::Encrypted, feature_category: :sys
           .with(encrypted_field, encrypted_token)
         expect(token_owner_record).to receive(:[]=)
           .with(field, 'my-value')
+        expect(token_owner_record).to receive(:[]=)
+          .with('encryption_key_id', Gitlab::CryptoHelper.key_id(Gitlab::CryptoHelper::ENCRYPTION_KEY))
 
         expect(strategy.set_token(token_owner_record, 'my-value')).to eq 'my-value'
       end

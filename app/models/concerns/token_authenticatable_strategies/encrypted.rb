@@ -55,6 +55,11 @@ module TokenAuthenticatableStrategies
       token_owner_record[encrypted_field] = EncryptionHelper.encrypt_token(token)
       token_owner_record[token_field] = token if migrating?
       token_owner_record[token_field] = nil if optional?
+
+      if token_owner_record.class.column_names.include?('encryption_key_id')
+        token_owner_record['encryption_key_id'] = Gitlab::CryptoHelper.key_id
+      end
+
       token
     end
 
