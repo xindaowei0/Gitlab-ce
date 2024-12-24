@@ -183,9 +183,6 @@ class User < ApplicationRecord
   has_one :user_synced_attributes_metadata, autosave: true
   has_one :aws_role, class_name: 'Aws::Role'
 
-  # Ghost User Migration
-  has_one :ghost_user_migration, class_name: 'Users::GhostUserMigration'
-
   # Followers
   has_many :followed_users, foreign_key: :follower_id, class_name: 'Users::UserFollowUser'
   has_many :followees, -> { active }, through: :followed_users
@@ -372,7 +369,7 @@ class User < ApplicationRecord
   # We are not able to fully guard against all possible places where User.new
   # is created, so we rely on the callback here at the model layer for our best
   # chance at ensuring the user_detail is created.
-  # However, we need to skip all non-new records as after_initialize is called on basic finders as well.
+  # However, we need to skip all non- new records as after_initialize is called on basic finders as well.
   after_initialize :build_default_user_detail, if: :new_record?
   before_validation :sanitize_attrs
   before_validation :ensure_namespace_correct
@@ -1113,8 +1110,10 @@ class User < ApplicationRecord
     # We can see one case of that in the Users::BuildService where it assigns user attributes that can
     # have delegated user_detail attributes added by classes that inherit this class and add
     # to the user attributes hash.
-    # Therefore, we need to check for presence of an existing built user_detail here.
-    user_detail || build_user_detail
+    # Therefore we need to check for presence of an existing built user_detail here.
+    # TODO: Add lazy loading explicitly here when we remove the user_detail
+    # override in https://gitlab.com/gitlab-org/gitlab/-/issues/462919
+    user_detail
   end
 
   def to_reference(_from = nil, target_container: nil, full: nil)
@@ -2385,6 +2384,11 @@ class User < ApplicationRecord
     super.presence || build_user_preference
   end
 
+  def user_detail
+    # TODO: remove override in https://gitlab.com/gitlab-org/gitlab/-/issues/462919
+    super.presence || build_user_detail
+  end
+
   def pending_todo_for(target)
     todos.find_by(target: target, state: :pending)
   end
@@ -2560,22 +2564,6 @@ class User < ApplicationRecord
 
   def add_admin_note(new_note)
     self.note = "#{new_note}\n#{self.note}"
-  end
-
-  # rubocop: disable CodeReuse/ServiceClass
-  def support_pin_data
-    strong_memoize(:support_pin_data) do
-      Users::SupportPin::RetrieveService.new(self).execute
-    end
-  end
-  # rubocop: enable CodeReuse/ServiceClass
-
-  def support_pin
-    support_pin_data&.fetch(:pin, nil)
-  end
-
-  def support_pin_expires_at
-    support_pin_data&.fetch(:expires_at, nil)
   end
 
   protected
