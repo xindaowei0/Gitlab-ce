@@ -10597,6 +10597,9 @@ msgstr ""
 msgid "BulkImport|Import failed: Must have exactly one of organization, group or project."
 msgstr ""
 
+msgid "BulkImport|Import from %{hostname} completed"
+msgstr ""
+
 msgid "BulkImport|Import groups by direct transfer"
 msgstr ""
 
@@ -17544,6 +17547,9 @@ msgstr ""
 msgid "DORA4Metrics|Deploys"
 msgstr ""
 
+msgid "DORA4Metrics|Failed to generate forecast. Try again later. If the problem persists, consider %{linkStart}creating an issue%{linkEnd}."
+msgstr ""
+
 msgid "DORA4Metrics|Failed to load DORA performance scores for Group: %{fullPath}"
 msgstr ""
 
@@ -17688,6 +17694,9 @@ msgid "DORA4Metrics|The chart displays the frequency of deployments to productio
 msgstr ""
 
 msgid "DORA4Metrics|The chart displays the median time between a merge request being merged and deployed to production environment(s) that are based on the %{linkStart}deployment_tier%{linkEnd} value."
+msgstr ""
+
+msgid "DORA4Metrics|The forecast might be inaccurate. To improve it, select a wider time frame or try again when more data is available"
 msgstr ""
 
 msgid "DORA4Metrics|This is a lower-bound approximation. Your group has too many issues and MRs to calculate in real time."
@@ -28996,12 +29005,6 @@ msgstr ""
 msgid "Import|GitHub import details"
 msgstr ""
 
-msgid "Import|Import completed"
-msgstr ""
-
-msgid "Import|Import from %{hostname} completed"
-msgstr ""
-
 msgid "Import|Import source user has an invalid status for this operation"
 msgstr ""
 
@@ -29038,19 +29041,10 @@ msgstr ""
 msgid "Import|Placeholder user record reassignment complete"
 msgstr ""
 
-msgid "Import|Reassign contributions"
-msgstr ""
-
 msgid "Import|Rescheduling placeholder user records reassignment: database health"
 msgstr ""
 
 msgid "Import|Show errors"
-msgstr ""
-
-msgid "Import|The import %{project_creator_name} started on %{start_date} from %{strong_open}%{hostname}%{strong_close} has completed."
-msgstr ""
-
-msgid "Import|The import you started on %{start_date} from %{strong_open}%{hostname}%{strong_close} has completed."
 msgstr ""
 
 msgid "Import|The repository could not be imported."
@@ -29068,19 +29062,7 @@ msgstr ""
 msgid "Import|Timeout for decompressing archived files."
 msgstr ""
 
-msgid "Import|Users with the Owner role for the group can reassign contributions on the \"Members\" page."
-msgstr ""
-
-msgid "Import|View import results"
-msgstr ""
-
 msgid "Import|You can import a Subversion repository by using third-party tools. %{svn_link}."
-msgstr ""
-
-msgid "Import|You can now review your import results."
-msgstr ""
-
-msgid "Import|You can reassign contributions on the \"Members\" page of the group."
 msgstr ""
 
 msgid "Import|You do not have permission to view import source users for this namespace"
@@ -44097,9 +44079,6 @@ msgstr ""
 msgid "ProjectSettings|Always show thumbs-up and thumbs-down emoji buttons on issues, merge requests, and snippets."
 msgstr ""
 
-msgid "ProjectSettings|Amazon Q"
-msgstr ""
-
 msgid "ProjectSettings|Analytics"
 msgstr ""
 
@@ -44524,9 +44503,6 @@ msgid "ProjectSettings|This feature is an experiment. When you enable this, you 
 msgstr ""
 
 msgid "ProjectSettings|This project"
-msgstr ""
-
-msgid "ProjectSettings|This project can use Amazon Q."
 msgstr ""
 
 msgid "ProjectSettings|This setting is applied on the server level and can be overridden by an admin."
@@ -45517,12 +45493,6 @@ msgid "ProtectedEnvironment|Allowed to deploy to %{project} / %{environment}"
 msgstr ""
 
 msgid "ProtectedEnvironment|Approvers"
-msgstr ""
-
-msgid "ProtectedEnvironment|Environment %{environmentName} is protected."
-msgstr ""
-
-msgid "ProtectedEnvironment|Environment %{environmentName} is unprotected."
 msgstr ""
 
 msgid "ProtectedEnvironment|Environment '%{environment_name}' is already protected"
@@ -51450,6 +51420,9 @@ msgid "SecurityOrchestration|latest"
 msgstr ""
 
 msgid "SecurityOrchestration|more than %{allowed}"
+msgstr ""
+
+msgid "SecurityOrchestration|or from:"
 msgstr ""
 
 msgid "SecurityOrchestration|projects with compliance frameworks"
@@ -60317,6 +60290,9 @@ msgid "UsageQuota|Buy additional compute minutes"
 msgstr ""
 
 msgid "UsageQuota|Buy storage"
+msgstr ""
+
+msgid "UsageQuota|Cache for frequently-accessed Docker images and packages."
 msgstr ""
 
 msgid "UsageQuota|Code packages and container images."

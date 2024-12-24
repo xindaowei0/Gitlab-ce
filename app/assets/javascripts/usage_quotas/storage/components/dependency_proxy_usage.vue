@@ -29,6 +29,12 @@ export default {
     dependencyProxyMessage: s__(
       'UsageQuota|Local proxy used for frequently-accessed upstream Docker images.',
     ),
+    virtualRegistryMessage: s__(
+      'UsageQuota|Cache for frequently-accessed Docker images and packages.',
+    ),
+  },
+  virtualRegistryMavenEnabled() {
+    return gon.features.virtualRegistryMaven;
   },
 };
 </script>
@@ -38,7 +44,13 @@ export default {
       {{ $options.i18n.dependencyProxy }}
     </template>
     <template #left-secondary-text>
-      <div data-testid="dependency-proxy-description">
+      <div v-if="$options.virtualRegistryMavenEnabled()" data-testid="dependency-proxy-description">
+        {{ $options.i18n.virtualRegistryMessage }}
+        <help-page-link href="user/packages/dependency_proxy/index">
+          {{ __('More information') }}
+        </help-page-link>
+      </div>
+      <div v-else data-testid="dependency-proxy-description">
         {{ $options.i18n.dependencyProxyMessage }}
         <help-page-link href="user/packages/dependency_proxy/index">
           {{ __('More information') }}

@@ -197,9 +197,9 @@ export const inboundGroupsAndProjectsWithScopeResponse = {
   },
 };
 
-export const getSaveNamespaceHandler = (error) =>
+export const getAddNamespaceHandler = (error) =>
   jest.fn().mockResolvedValue({
-    data: { saveNamespace: { errors: error ? [error] : [] } },
+    data: { ciJobTokenScopeAddGroupOrProject: { errors: error ? [error] : [] } },
   });
 
 export const inboundRemoveNamespaceSuccess = {
