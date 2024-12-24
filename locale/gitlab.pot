@@ -59342,6 +59342,9 @@ msgstr ""
 msgid "TrialWidget|%{daysLeft} days left in trial"
 msgstr ""
 
+msgid "TrialWidget|Buy it now"
+msgstr ""
+
 msgid "TrialWidget|GitLab Duo Enterprise"
 msgstr ""
 
@@ -59370,9 +59373,6 @@ msgid "TrialWidget|Ultimate with GitLab Duo Enterprise"
 msgstr ""
 
 msgid "TrialWidget|Ultimate with GitLab Duo Enterprise Trial"
-msgstr ""
-
-msgid "TrialWidget|Upgrade"
 msgstr ""
 
 msgid "TrialWidget|Your trial of GitLab Duo Enterprise has ended"
