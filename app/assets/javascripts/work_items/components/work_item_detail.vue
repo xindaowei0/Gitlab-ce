@@ -666,6 +666,7 @@ export default {
     },
     workItemTypeChanged() {
       this.$apollo.queries.workItem.refetch();
+      this.$emit('workItemTypeChanged', this.workItem);
     },
   },
   WORK_ITEM_TYPE_VALUE_OBJECTIVE,
