@@ -77,6 +77,7 @@ module Gitlab
         end
 
         include Gitlab::Database::Migrations::MilestoneMixin
+        include Gitlab::Database::Migrations::SchemaCacheMixin
       end
 
       def self.[](version)
