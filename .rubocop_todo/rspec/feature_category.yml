@@ -1893,7 +1893,6 @@ RSpec/FeatureCategory:
     - 'spec/lib/api/entities/ci/job_request/service_spec.rb'
     - 'spec/lib/api/entities/ci/pipeline_spec.rb'
     - 'spec/lib/api/entities/clusters/agent_spec.rb'
-    - 'spec/lib/api/entities/deploy_key_spec.rb'
     - 'spec/lib/api/entities/deploy_keys_project_spec.rb'
     - 'spec/lib/api/entities/deployment_extended_spec.rb'
     - 'spec/lib/api/entities/design_management/design_spec.rb'
