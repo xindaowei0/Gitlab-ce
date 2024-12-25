@@ -931,6 +931,12 @@ export default {
         }
       }
     },
+    resetOnClose() {
+      this.$refs?.issuableList?.focusOnLink(
+        `${this.fullPath}/${getIdFromGraphQLId(this.activeIssuable.id)}`,
+      );
+      this.activeIssuable = null;
+    },
   },
 };
 </script>
@@ -943,7 +949,7 @@ export default {
       :active-item="activeIssuable"
       :issuable-type="$options.issuableType"
       click-outside-exclude-selector=".issuable-list"
-      @close="activeIssuable = null"
+      @close="resetOnClose"
       @work-item-updated="updateIssuablesCache"
       @work-item-emoji-updated="updateIssuableEmojis"
       @addChild="refetchIssuables"
@@ -953,6 +959,7 @@ export default {
     />
     <issuable-list
       v-if="hasAnyIssues"
+      ref="issuableList"
       :namespace="fullPath"
       :full-path="fullPath"
       recent-searches-storage-key="issues"

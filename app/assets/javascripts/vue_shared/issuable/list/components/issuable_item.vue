@@ -326,6 +326,9 @@ export default {
         this.handleIssuableItemClick(e);
       }
     },
+    focusOnLink() {
+      this.$refs?.issuableLink?.$el?.focus();
+    },
   },
 };
 </script>
@@ -387,6 +390,7 @@ export default {
         >
           <template #default="{ prefetchWorkItem, clearPrefetching }">
             <gl-link
+              ref="issuableLink"
               class="issue-title-text gl-text-base"
               dir="auto"
               :href="issuableLinkHref"

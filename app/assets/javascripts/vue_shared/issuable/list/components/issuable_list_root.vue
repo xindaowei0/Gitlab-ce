@@ -317,6 +317,12 @@ export default {
         getIdFromGraphQLId(issuable.id) === getIdFromGraphQLId(this.activeIssuable?.id),
       );
     },
+    focusOnLink(id) {
+      this.$refs[`issuableItem-${id}`]?.[0]?.focusOnLink();
+    },
+    getIssuableId(id) {
+      return getIdFromGraphQLId(id);
+    },
   },
   PAGE_SIZE_STORAGE_KEY,
 };
@@ -389,6 +395,7 @@ export default {
         <issuable-item
           v-for="issuable in issuables"
           :key="issuable.id"
+          :ref="`issuableItem-${fullPath}/${getIssuableId(issuable.id)}`"
           :class="[{ 'gl-cursor-grab': isManualOrdering }, issuableItemClass]"
           data-testid="issuable-container"
           :data-qa-issuable-title="issuable.title"
