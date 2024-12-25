@@ -66,8 +66,7 @@ describe('CommitChangesModal', () => {
   const findCurrentBranchRadioOption = () => findRadioGroup().at(0);
   const findNewBranchRadioOption = () => findRadioGroup().at(1);
   const findCreateMrCheckbox = () => findForm().findComponent(GlFormCheckbox);
-  const findBranchNameInput = () => findForm().findComponent(GlFormInput);
-  const findBranchNameLabel = () => findForm().find(`label[for=branchNameInput]`);
+  const findTargetInput = () => findForm().findComponent(GlFormInput);
   const findCommitHint = () => wrapper.find('[data-testid="hint"]');
   const findBranchInForkMessage = () =>
     wrapper.findByText('GitLab will create a branch in your fork and start a merge request.');
@@ -75,7 +74,7 @@ describe('CommitChangesModal', () => {
   const fillForm = async (inputValue = {}) => {
     const { targetText, commitText } = inputValue;
 
-    await findBranchNameInput().vm.$emit('input', targetText);
+    await findTargetInput().vm.$emit('input', targetText);
     await findCommitTextarea().vm.$emit('input', commitText);
   };
 
@@ -188,12 +187,12 @@ describe('CommitChangesModal', () => {
 
     it('shows the correct form fields when commit to new branch', async () => {
       createComponent();
-      expect(findBranchNameInput().exists()).toBe(false);
+      expect(findTargetInput().exists()).toBe(false);
 
       findFormRadioGroup().vm.$emit('input', true);
       await nextTick();
 
-      expect(findBranchNameInput().exists()).toBe(true);
+      expect(findTargetInput().exists()).toBe(true);
       expect(findCreateMrCheckbox().text()).toBe('Create a merge request for this change');
     });
 
@@ -202,10 +201,7 @@ describe('CommitChangesModal', () => {
       expect(wrapper.vm.$data.form.fields.branch_name.value).toBe('some-target-branch');
       expect(findCommitTextarea().exists()).toBe(true);
       expect(findRadioGroup().exists()).toBe(false);
-      expect(findBranchNameInput().exists()).toBe(true);
-      expect(findBranchNameLabel().text()).toBe(
-        "You don't have permission to commit to main. Learn more.",
-      );
+      expect(findTargetInput().exists()).toBe(true);
       expect(findCreateMrCheckbox().text()).toBe('Create a merge request for this change');
     });
 
