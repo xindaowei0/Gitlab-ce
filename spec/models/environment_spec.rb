@@ -43,6 +43,8 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
   it { is_expected.to validate_length_of(:description).is_at_most(10000) }
   it { is_expected.to validate_length_of(:description_html).is_at_most(50000) }
 
+  it { expect(environment.auto_stop_setting).to eq 'with_action' }
+
   describe 'validation' do
     it 'does not become invalid record when external_url is empty' do
       environment = build(:environment, external_url: nil)
