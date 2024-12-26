@@ -19,23 +19,26 @@ module QA
       context 'when latest pipeline is successful' do
         before do
           add_ci_file(job_name: 'job_1', script: 'echo test')
+          Flow::Pipeline.wait_for_latest_pipeline(status: 'Passed')
         end
 
         it 'unlocks job artifacts from previous successful pipeline',
           testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/394807' do
-          project.visit_job('job_1')
+          find_job('job_1').visit!
           Page::Project::Job::Show.perform do |job|
             expect(job).to have_locked_artifact
           end
 
-          update_ci_file(job_name: 'job_2', script: 'echo test', pipeline_count: 2, status: 'success')
+          update_ci_file(job_name: 'job_2', script: 'echo test')
 
-          project.visit_job('job_2')
+          Flow::Pipeline.wait_for_latest_pipeline(status: 'Passed')
+
+          find_job('job_2').visit!
           Page::Project::Job::Show.perform do |job|
             expect(job).to have_locked_artifact
           end
 
-          project.visit_job('job_1')
+          find_job('job_1').visit!
           Page::Project::Job::Show.perform do |job|
             expect(job).to have_unlocked_artifact
           end
@@ -45,25 +48,28 @@ module QA
       context 'when latest pipeline failed' do
         before do
           add_ci_file(job_name: 'successful_job_1', script: 'echo test')
+          Flow::Pipeline.wait_for_latest_pipeline(status: 'Passed')
         end
 
         it 'keeps job artifacts from latest failed pipelines and from latest successful pipeline',
           testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/394808' do
-          update_ci_file(job_name: 'failed_job_1', script: 'exit 1', pipeline_count: 2, status: 'failed')
+          update_ci_file(job_name: 'failed_job_1', script: 'exit 1')
+          Flow::Pipeline.wait_for_latest_pipeline(status: 'Failed')
 
-          update_ci_file(job_name: 'failed_job_2', script: 'exit 2', pipeline_count: 3, status: 'failed')
+          update_ci_file(job_name: 'failed_job_2', script: 'exit 2')
+          Flow::Pipeline.wait_for_latest_pipeline(status: 'Failed')
 
-          project.visit_job('failed_job_2')
+          find_job('failed_job_2').visit!
           Page::Project::Job::Show.perform do |job|
             expect(job).to have_locked_artifact
           end
 
-          project.visit_job('failed_job_1')
+          find_job('failed_job_1').visit!
           Page::Project::Job::Show.perform do |job|
             expect(job).to have_unlocked_artifact
           end
 
-          project.visit_job('successful_job_1')
+          find_job('successful_job_1').visit!
           Page::Project::Job::Show.perform do |job|
             expect(job).to have_locked_artifact
           end
@@ -73,25 +79,28 @@ module QA
       context 'when latest pipeline is blocked' do
         before do
           add_ci_file(job_name: 'successful_job_1', script: 'echo test')
+          Flow::Pipeline.wait_for_latest_pipeline(status: 'Passed')
         end
 
         it 'keeps job artifacts from the latest blocked pipeline and from latest successful pipeline',
           testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/395511' do
-          update_ci_with_manual_job(job_name: 'successful_job_with_manual_1', script: 'echo test', pipeline_count: 2)
+          update_ci_with_manual_job(job_name: 'successful_job_with_manual_1', script: 'echo test')
+          Flow::Pipeline.wait_for_latest_pipeline(status: 'Blocked')
 
-          update_ci_with_manual_job(job_name: 'successful_job_with_manual_2', script: 'echo test', pipeline_count: 3)
+          update_ci_with_manual_job(job_name: 'successful_job_with_manual_2', script: 'echo test')
+          Flow::Pipeline.wait_for_latest_pipeline(status: 'Blocked')
 
-          project.visit_job('successful_job_with_manual_2')
+          find_job('successful_job_with_manual_2').visit!
           Page::Project::Job::Show.perform do |job|
             expect(job).to have_locked_artifact
           end
 
-          project.visit_job('successful_job_with_manual_1')
+          find_job('successful_job_with_manual_1').visit!
           Page::Project::Job::Show.perform do |job|
             expect(job).to have_unlocked_artifact
           end
 
-          project.visit_job('successful_job_1')
+          find_job('successful_job_1').visit!
           Page::Project::Job::Show.perform do |job|
             expect(job).to have_locked_artifact
           end
@@ -101,27 +110,36 @@ module QA
       private
 
       def add_ci_file(job_name:, script:)
+        ci_file = ci_file_with_job_artifact(job_name, script)
+        original_pipeline_count = pipeline_count
+
         create(:commit, project: project, commit_message: "Set job #{job_name} script #{script}", actions: [
-          { action: 'create', **ci_file_with_job_artifact(job_name, script) }
+          { action: 'create', **ci_file }
         ])
-        Flow::Pipeline.wait_for_pipeline_creation_via_api(project: project)
-        Flow::Pipeline.wait_for_latest_pipeline_to_have_status(project: project, status: 'success')
+
+        wait_for_new_pipeline(original_pipeline_count)
       end
 
-      def update_ci_file(job_name:, script:, pipeline_count:, status:)
+      def update_ci_file(job_name:, script:)
+        ci_file = ci_file_with_job_artifact(job_name, script)
+        original_pipeline_count = pipeline_count
+
         create(:commit, project: project, commit_message: "Set job #{job_name} script #{script}", actions: [
-          { action: 'update', **ci_file_with_job_artifact(job_name, script) }
+          { action: 'update', **ci_file }
         ])
-        Flow::Pipeline.wait_for_pipeline_creation_via_api(project: project, size: pipeline_count)
-        Flow::Pipeline.wait_for_latest_pipeline_to_have_status(project: project, status: status)
+
+        wait_for_new_pipeline(original_pipeline_count)
       end
 
-      def update_ci_with_manual_job(job_name:, script:, pipeline_count:)
+      def update_ci_with_manual_job(job_name:, script:)
+        ci_file = ci_file_with_manual_job(job_name, script)
+        original_pipeline_count = pipeline_count
+
         create(:commit, project: project, commit_message: "Set job #{job_name} script #{script}", actions: [
-          { action: 'update', **ci_file_with_manual_job(job_name, script) }
+          { action: 'update', **ci_file }
         ])
-        Flow::Pipeline.wait_for_pipeline_creation_via_api(project: project, size: pipeline_count)
-        Flow::Pipeline.wait_for_latest_pipeline_to_have_status(project: project, status: 'manual')
+
+        wait_for_new_pipeline(original_pipeline_count)
       end
 
       def ci_file_with_job_artifact(job_name, script)
@@ -160,6 +178,19 @@ module QA
                 paths: ['.gitlab-ci.yml']
           YAML
         }
+      end
+
+      def find_job(job_name)
+        create(:job, project: project, id: project.job_by_name(job_name)[:id])
+      end
+
+      def pipeline_count
+        project.pipelines.length
+      end
+
+      def wait_for_new_pipeline(original_pipeline_count)
+        QA::Runtime::Logger.info('Waiting for new pipeline to be created')
+        Support::Waiter.wait_until { pipeline_count > original_pipeline_count }
       end
     end
   end

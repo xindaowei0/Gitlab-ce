@@ -47,20 +47,16 @@ jest.mock('~/api/projects_api');
 describe('ProjectsListItem', () => {
   let wrapper;
 
-  const [{ permissions, ...mockProject }] = convertObjectPropsToCamelCase(projects, { deep: true });
-
-  const project = {
-    ...mockProject,
-    accessLevel: {
-      integerValue: permissions.projectAccess.accessLevel,
-    },
-    avatarUrl: 'avatar.jpg',
-    avatarLabel: mockProject.nameWithNamespace,
-    isForked: false,
-  };
+  const [{ permissions, ...project }] = convertObjectPropsToCamelCase(projects, { deep: true });
 
   const defaultPropsData = {
-    project,
+    project: {
+      ...project,
+      accessLevel: {
+        integerValue: permissions.projectAccess.accessLevel,
+      },
+      avatarUrl: 'avatar.jpg',
+    },
   };
 
   const createComponent = ({ propsData = {} } = {}) => {
@@ -73,9 +69,9 @@ describe('ProjectsListItem', () => {
   };
 
   const findAvatarLabeled = () => wrapper.findComponent(GlAvatarLabeled);
-  const findMergeRequestsStat = () => wrapper.findByTestId('mrs-btn');
-  const findIssuesStat = () => wrapper.findByTestId('issues-btn');
-  const findForksStat = () => wrapper.findByTestId('forks-btn');
+  const findMergeRequestsLink = () => wrapper.findByTestId('mrs-btn');
+  const findIssuesLink = () => wrapper.findByTestId('issues-btn');
+  const findForksLink = () => wrapper.findByTestId('forks-btn');
   const findProjectTopics = () => wrapper.findByTestId('project-topics');
   const findPopover = () => findProjectTopics().findComponent(GlPopover);
   const findVisibilityIcon = () => findAvatarLabeled().findComponent(GlIcon);
@@ -101,13 +97,13 @@ describe('ProjectsListItem', () => {
     const avatarLabeled = findAvatarLabeled();
 
     expect(avatarLabeled.props()).toMatchObject({
-      label: project.nameWithNamespace,
+      label: project.name,
       labelLink: project.webUrl,
     });
 
     expect(avatarLabeled.attributes()).toMatchObject({
       'entity-id': project.id.toString(),
-      'entity-name': project.nameWithNamespace,
+      'entity-name': project.name,
       src: defaultPropsData.project.avatarUrl,
       shape: 'rect',
     });
@@ -147,7 +143,7 @@ describe('ProjectsListItem', () => {
   describe('when access level is not available', () => {
     beforeEach(() => {
       createComponent({
-        propsData: { project: { ...project, accessLevel: null } },
+        propsData: { project },
       });
     });
 
@@ -179,12 +175,13 @@ describe('ProjectsListItem', () => {
   it('renders stars count', () => {
     createComponent();
 
-    expect(wrapper.findByTestId('stars-btn').props()).toEqual({
-      href: `${project.webUrl}/-/starrers`,
-      tooltipText: 'Stars',
-      iconName: 'star-o',
-      stat: project.starCount.toString(),
-    });
+    const starsLink = wrapper.findByTestId('stars-btn');
+    const tooltip = getBinding(starsLink.element, 'gl-tooltip');
+
+    expect(tooltip.value).toBe(ProjectsListItem.i18n.stars);
+    expect(starsLink.attributes('href')).toBe(`${project.webUrl}/-/starrers`);
+    expect(starsLink.text()).toBe(project.starCount.toString());
+    expect(starsLink.findComponent(GlIcon).props('name')).toBe('star-o');
   });
 
   describe.each`
@@ -236,12 +233,13 @@ describe('ProjectsListItem', () => {
         },
       });
 
-      expect(findMergeRequestsStat().props()).toEqual({
-        href: `${project.webUrl}/-/merge_requests`,
-        tooltipText: 'Merge requests',
-        iconName: 'merge-request',
-        stat: '5',
-      });
+      const mergeRequestsLink = findMergeRequestsLink();
+      const tooltip = getBinding(mergeRequestsLink.element, 'gl-tooltip');
+
+      expect(tooltip.value).toBe(ProjectsListItem.i18n.mergeRequests);
+      expect(mergeRequestsLink.attributes('href')).toBe(`${project.webUrl}/-/merge_requests`);
+      expect(mergeRequestsLink.text()).toBe('5');
+      expect(mergeRequestsLink.findComponent(GlIcon).props('name')).toBe('merge-request');
     });
   });
 
@@ -256,7 +254,7 @@ describe('ProjectsListItem', () => {
         },
       });
 
-      expect(findMergeRequestsStat().exists()).toBe(false);
+      expect(findMergeRequestsLink().exists()).toBe(false);
     });
   });
 
@@ -264,12 +262,13 @@ describe('ProjectsListItem', () => {
     it('renders issues count', () => {
       createComponent();
 
-      expect(findIssuesStat().props()).toEqual({
-        href: `${project.webUrl}/-/issues`,
-        tooltipText: 'Issues',
-        iconName: 'issues',
-        stat: project.openIssuesCount.toString(),
-      });
+      const issuesLink = findIssuesLink();
+      const tooltip = getBinding(issuesLink.element, 'gl-tooltip');
+
+      expect(tooltip.value).toBe(ProjectsListItem.i18n.issues);
+      expect(issuesLink.attributes('href')).toBe(`${project.webUrl}/-/issues`);
+      expect(issuesLink.text()).toBe(project.openIssuesCount.toString());
+      expect(issuesLink.findComponent(GlIcon).props('name')).toBe('issues');
     });
   });
 
@@ -284,7 +283,7 @@ describe('ProjectsListItem', () => {
         },
       });
 
-      expect(findIssuesStat().exists()).toBe(false);
+      expect(findIssuesLink().exists()).toBe(false);
     });
   });
 
@@ -292,12 +291,13 @@ describe('ProjectsListItem', () => {
     it('renders forks count', () => {
       createComponent();
 
-      expect(findForksStat().props()).toEqual({
-        href: `${project.webUrl}/-/forks`,
-        tooltipText: 'Forks',
-        iconName: 'fork',
-        stat: project.forksCount.toString(),
-      });
+      const forksLink = findForksLink();
+      const tooltip = getBinding(forksLink.element, 'gl-tooltip');
+
+      expect(tooltip.value).toBe(ProjectsListItem.i18n.forks);
+      expect(forksLink.attributes('href')).toBe(`${project.webUrl}/-/forks`);
+      expect(forksLink.text()).toBe(project.openIssuesCount.toString());
+      expect(forksLink.findComponent(GlIcon).props('name')).toBe('fork');
     });
   });
 
@@ -320,7 +320,7 @@ describe('ProjectsListItem', () => {
         },
       });
 
-      expect(findForksStat().exists()).toBe(false);
+      expect(findForksLink().exists()).toBe(false);
     });
   });
 
