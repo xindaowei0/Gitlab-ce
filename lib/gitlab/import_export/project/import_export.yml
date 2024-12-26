@@ -1227,6 +1227,7 @@ ee:
         - vulnerability_finding:
           - :scanner
           - :primary_identifier
+          - :identifiers
           - :initial_finding_pipeline
           - :latest_finding_pipeline
         - vulnerability_read:
