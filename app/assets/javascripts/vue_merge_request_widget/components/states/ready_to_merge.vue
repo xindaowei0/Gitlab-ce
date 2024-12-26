@@ -712,10 +712,13 @@ export default {
                   v-gl-tooltip.hover.focus="__('Select merge moment')"
                   :disabled="isMergeButtonDisabled"
                   variant="confirm"
+                  class="gl-mr-0"
                   data-testid="merge-immediately-dropdown"
+                  icon="chevron-down"
                   toggle-class="btn-icon js-merge-moment"
                   :toggle-text="__('Select a merge moment')"
                   text-sr-only
+                  no-caret
                 >
                   <gl-disclosure-dropdown-item
                     v-if="
@@ -733,7 +736,7 @@ export default {
                   >
                     <template #list-item>
                       <strong>{{ __(`Merge now and restart train`) }}</strong>
-                      <p class="gl-mb-0 gl-text-sm gl-text-subtle">
+                      <p class="gl-mb-0 gl-text-sm gl-text-gray-400">
                         {{ __('Restart merge train pipelines with the merged changes.') }}
                       </p>
                     </template>
@@ -745,7 +748,7 @@ export default {
                   >
                     <template #list-item>
                       <strong>{{ __(`Merge now and don't restart train`) }}</strong>
-                      <p class="gl-mb-0 gl-text-sm gl-text-subtle">
+                      <p class="gl-mb-0 gl-text-sm gl-text-gray-400">
                         {{ __('Merge train pipelines continue without the merged changes.') }}
                       </p>
                     </template>

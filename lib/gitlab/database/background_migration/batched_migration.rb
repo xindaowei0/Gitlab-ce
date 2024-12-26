@@ -279,7 +279,8 @@ module Gitlab
           @health_context ||= Gitlab::Database::HealthStatus::Context.new(
             self,
             connection,
-            [table_name]
+            [table_name],
+            gitlab_schema.to_sym
           )
         end
 

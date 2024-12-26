@@ -841,9 +841,6 @@ Gitlab.ee do
   Settings.cron_jobs['search_elastic_metrics_update_cron_worker'] ||= {}
   Settings.cron_jobs['search_elastic_metrics_update_cron_worker']['cron'] ||= '*/1 * * * *'
   Settings.cron_jobs['search_elastic_metrics_update_cron_worker']['job_class'] ||= 'Search::Elastic::MetricsUpdateCronWorker'
-  Settings.cron_jobs['search_zoekt_metrics_update_cron_worker'] ||= {}
-  Settings.cron_jobs['search_zoekt_metrics_update_cron_worker']['cron'] ||= '*/1 * * * *'
-  Settings.cron_jobs['search_zoekt_metrics_update_cron_worker']['job_class'] ||= 'Search::Zoekt::MetricsUpdateCronWorker'
   Settings.cron_jobs['pause_control_resume_worker'] ||= {}
   Settings.cron_jobs['pause_control_resume_worker']['cron'] ||= '*/5 * * * *'
   Settings.cron_jobs['pause_control_resume_worker']['job_class'] ||= 'PauseControl::ResumeWorker'
@@ -968,9 +965,6 @@ Gitlab.ee do
   Settings.cron_jobs['members_schedule_prune_deletions_worker'] ||= {}
   Settings.cron_jobs['members_schedule_prune_deletions_worker']['cron'] ||= "*/5 * * * *"
   Settings.cron_jobs['members_schedule_prune_deletions_worker']['job_class'] = 'Members::SchedulePruneDeletionsWorker'
-  Settings.cron_jobs['ai_conversation_cleanup_cron_worker'] ||= {}
-  Settings.cron_jobs['ai_conversation_cleanup_cron_worker']['cron'] ||= '30 2 * * * *'
-  Settings.cron_jobs['ai_conversation_cleanup_cron_worker']['job_class'] = 'Ai::Conversation::CleanupCronWorker'
 
   Gitlab.com do
     Settings.cron_jobs['disable_legacy_open_source_license_for_inactive_projects'] ||= {}
@@ -995,11 +989,6 @@ Gitlab.ee do
     Settings.cron_jobs['block_pipl_users_worker']['cron'] ||= '0 8 * * *'
     Settings.cron_jobs['block_pipl_users_worker']['job_class'] =
       'ComplianceManagement::Pipl::BlockPiplUsersWorker'
-
-    Settings.cron_jobs['delete_pipl_users_worker'] ||= {}
-    Settings.cron_jobs['delete_pipl_users_worker']['cron'] ||= '0 8 * * *'
-    Settings.cron_jobs['delete_pipl_users_worker']['job_class'] =
-      'ComplianceManagement::Pipl::DeletePiplUsersWorker'
   end
 
   Gitlab.jh do
@@ -1055,7 +1044,7 @@ Settings.topology_service['private_key_file'] ||= '/home/git/gitlab/config/topol
 #
 Settings['cell'] ||= {}
 Settings.cell['id'] ||= 1
-Settings.cell['name'] ||= "cell-#{Settings.cell['id']}"
+Settings.cell['name'] ||= 'cell-1'
 Settings.cell['skip_sequence_alteration'] ||= false
 
 #
@@ -1099,13 +1088,7 @@ Gitlab.ee do
   # Default to proxy via Cloud Connector
   unless Settings.duo_workflow['service_url'].present?
     cloud_connector_uri = URI.parse(Settings.cloud_connector.base_url)
-
-    # Cloudflare has been disabled untill
-    # gets resolved https://gitlab.com/gitlab-org/gitlab/-/issues/509586
-    # Settings.duo_workflow['service_url'] = "#{cloud_connector_uri.host}:#{cloud_connector_uri.port}"
-
-    service_url = "duo-workflow#{cloud_connector_uri.host.include?('staging') ? '.staging' : ''}.runway.gitlab.net:#{cloud_connector_uri.port}"
-    Settings.duo_workflow['service_url'] = service_url
+    Settings.duo_workflow['service_url'] = "#{cloud_connector_uri.host}:#{cloud_connector_uri.port}"
     Settings.duo_workflow['secure'] = cloud_connector_uri.scheme == 'https'
   end
 end

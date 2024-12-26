@@ -24,7 +24,7 @@ module QA
         end
 
         it(
-          'is allowed to edit the sub-group project files',
+          'is allowed to edit the sub-group project files', :blocking,
           testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/363467'
         ) do
           Flow::Login.sign_in(as: parent_group_user)
@@ -36,9 +36,8 @@ module QA
 
           Page::File::Show.perform(&:click_edit)
 
-          Page::File::Edit.perform do |file|
-            file.click_commit_changes_in_header
-            expect(file).to have_modal_commit_button
+          Page::File::Form.perform do |file_form|
+            expect(file_form).to have_element('data-testid': 'commit-button')
           end
         end
       end
@@ -56,7 +55,7 @@ module QA
         end
 
         it(
-          'is not allowed to edit the parent group project files',
+          'is not allowed to edit the parent group project files', :blocking,
           testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/363466'
         ) do
           Flow::Login.sign_in(as: sub_group_user)

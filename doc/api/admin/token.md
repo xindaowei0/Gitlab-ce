@@ -21,12 +21,16 @@ Prerequisites:
 ## Get information on a token
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/165157) in GitLab 17.5 [with a flag](../../administration/feature_flags.md) named `admin_agnostic_token_finder`. Disabled by default.
-> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/490572) in GitLab 17.8. Feature flag `admin_agnostic_token_finder` removed.
 > - [Feed tokens added](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169821) in GitLab 17.6.
 > - [OAuth application secrets added](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/172985) in GitLab 17.7.
 > - [Cluster agent tokens added](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/172932) in GitLab 17.7.
 > - [Runner authentication tokens added](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/173987) in GitLab 17.7.
 > - [Pipeline trigger tokens added](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/174030) in GitLab 17.7.
+
+FLAG:
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is available for testing, but not ready for production use.
 
 Gets information for a given token. This endpoint supports the following tokens:
 
@@ -45,9 +49,9 @@ POST /api/v4/admin/token
 
 Supported attributes:
 
-| Attribute    | Type    | Required | Description                |
-|--------------|---------|----------|----------------------------|
-| `token`      | string  | Yes      | Existing token to identify |
+| Attribute    | Type    | Required | Description                 |
+|--------------|---------|----------|-----------------------------|
+| `token`      | string  | Yes      | Existing token to identify. |
 
 If successful, returns [`200`](../rest/troubleshooting.md#status-codes) and information about the token.
 
@@ -94,7 +98,7 @@ Example response:
 }
 ```
 
-## Revoke a token
+## Revoke token
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/170421) in GitLab 17.7 [with a flag](../../administration/feature_flags.md) named `api_admin_token_revoke`. Disabled by default.
 
@@ -103,7 +107,9 @@ The availability of this feature is controlled by a feature flag.
 For more information, see the history.
 This feature is available for testing, but not ready for production use.
 
-Revokes a given token. This endpoint supports the following token types:
+Revokes a token.
+
+Supported tokens:
 
 - [Personal access tokens](../../user/profile/personal_access_tokens.md)
 - [Project access tokens](../../security/tokens/index.md#project-access-tokens)
@@ -117,9 +123,9 @@ DELETE /api/v4/admin/token
 
 Supported attributes:
 
-| Attribute    | Type    | Required | Description              |
-|--------------|---------|----------|--------------------------|
-| `token`      | string  | Yes      | Existing token to revoke |
+| Attribute    | Type    | Required | Description                      |
+|--------------|---------|----------|----------------------------------|
+| `token`      | string  | Yes      | Token that should be revoked. |
 
 If successful, returns [`204`](../rest/troubleshooting.md#status-codes) without content.
 
