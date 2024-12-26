@@ -13,7 +13,7 @@ DETAILS:
 
 This API operates on [repository branches](../user/project/repository/branches/index.md).
 
-See also [Protected branches API](protected_branches.md).
+See also [Protected branches API](../user/project/repository/branches/protected.md).
 
 ## List repository branches
 
@@ -138,12 +138,12 @@ Example response:
 
 ## Protect repository branch
 
-See [`POST /projects/:id/protected_branches`](protected_branches.md#protect-repository-branches) for
+See [`POST /projects/:id/protected_branches`](../user/project/repository/branches/protected.md)#protect-repository-branches) for
 information on protecting repository branches.
 
 ## Unprotect repository branch
 
-See [`DELETE /projects/:id/protected_branches/:name`](protected_branches.md#unprotect-repository-branches)
+See [`DELETE /projects/:id/protected_branches/:name`](../user/project/repository/branches/protected.md)#unprotect-repository-branches)
 for information on unprotecting repository branches.
 
 ## Create repository branch
@@ -263,4 +263,4 @@ curl --request DELETE \
 
 - [Branches](../user/project/repository/branches/index.md)
 - [Protected branches](../user/project/repository/branches/protected.md)
-- [Protected branches API](protected_branches.md)
+- [Protected branches API](../user/project/repository/branches/protected.md)

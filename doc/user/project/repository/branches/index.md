@@ -325,7 +325,7 @@ To do this:
 
 - [Protected branches](../../repository/branches/protected.md)
 - [Branches API](../../../../api/branches.md)
-- [Protected Branches API](../../../../api/protected_branches.md)
+- [Protected Branches API](../branches/protected.md)
 - [Getting started with Git](../../../../topics/git/index.md)
 - [Branches in a Nutshell](https://git-scm.com/book/en/v2/Git-Branching-Branches-in-a-Nutshell)
 

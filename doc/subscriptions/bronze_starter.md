@@ -127,7 +127,7 @@ Bronze-level subscribers:
   - [Project iterations API](../api/iterations.md)
   - Fields in the [Search API](../api/search.md) available only to [advanced search (Elasticsearch)](../integration/advanced_search/elasticsearch.md) users
   - Fields in the [Merge requests API](../api/merge_requests.md) for [merge request approvals](../user/project/merge_requests/approvals/index.md)
-  - Fields in the [Protected branches API](../api/protected_branches.md) that specify users or groups allowed to merge
+  - Fields in the [Protected branches API](../user/project/repository/branches/protected.md) that specify users or groups allowed to merge
   - [Merge request approvals API](../api/merge_request_approvals.md)
 - Development information:
   - [Run Jenkins in a macOS development environment](../development/integrations/jenkins.md)
