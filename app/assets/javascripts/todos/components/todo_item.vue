@@ -1,5 +1,10 @@
 <script>
-import { GlLink } from '@gitlab/ui';
+import { GlLink, GlIcon } from '@gitlab/ui';
+import { s__, sprintf } from '~/locale';
+import dateFormat from '~/lib/dateformat';
+import { formatDate, getDayDifference, fallsBefore } from '~/lib/utils/datetime_utility';
+import timeagoMixin from '~/vue_shared/mixins/timeago';
+import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { INSTRUMENT_TODO_ITEM_FOLLOW, TODO_STATE_DONE } from '../constants';
 import TodoItemTitle from './todo_item_title.vue';
 import TodoItemBody from './todo_item_body.vue';
@@ -11,12 +16,14 @@ export default {
   TRACK_ACTION: INSTRUMENT_TODO_ITEM_FOLLOW,
   components: {
     GlLink,
+    GlIcon,
     TodoItemTitle,
     TodoItemBody,
     TodoItemTimestamp,
     TodoItemActions,
     TodoItemTitleHiddenBySaml,
   },
+  mixins: [timeagoMixin, glFeatureFlagMixin()],
   inject: ['currentTab'],
   props: {
     currentUserId: {
@@ -38,11 +45,66 @@ export default {
     isDone() {
       return this.todo.state === TODO_STATE_DONE;
     },
+    isSnoozed() {
+      if (!this.glFeatures.todosSnoozing) {
+        return false;
+      }
+      if (this.todo.snoozedUntil == null) {
+        return false;
+      }
+
+      const snoozedUntil = new Date(this.todo.snoozedUntil);
+      const isPast = fallsBefore(snoozedUntil, new Date());
+
+      return !isPast;
+    },
+    wasSnoozed() {
+      if (!this.glFeatures.todosSnoozing) {
+        return false;
+      }
+      return this.todo.snoozedUntil != null && !this.isSnoozed;
+    },
     targetUrl() {
       return this.todo.targetUrl;
     },
     trackingLabel() {
       return this.todo.targetType ?? 'UNKNOWN';
+    },
+    formattedCreatedAt() {
+      return sprintf(s__('Todos|First sent %{timeago}'), {
+        timeago: this.timeFormatted(this.todo.createdAt),
+      });
+    },
+    formattedSnoozedUntil() {
+      if (!this.todo.snoozedUntil) {
+        return null;
+      }
+
+      const snoozedUntil = new Date(this.todo.snoozedUntil);
+      const difference = getDayDifference(new Date(), snoozedUntil);
+
+      if (difference > 6) {
+        return sprintf(s__('Todos|Snoozed until %{date}'), {
+          date: formatDate(this.todo.snoozedUntil, 'mmm dd, yyyy'),
+        });
+      }
+
+      if (difference === 0) {
+        return sprintf(s__('Todos|Snoozed until %{time}'), {
+          time: snoozedUntil.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        });
+      }
+
+      if (difference === 1) {
+        return sprintf(s__('Todos|Snoozed until tomorrow, %{time}'), {
+          time: snoozedUntil.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        });
+      }
+
+      return sprintf(s__('Todos|Snoozed until %{day}, %{time}'), {
+        day: dateFormat(snoozedUntil, 'DDDD'),
+        time: snoozedUntil.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      });
     },
   },
 };
@@ -77,10 +139,20 @@ export default {
       <div class="sm:gl-order-3">
         <todo-item-actions
           :todo="todo"
+          :is-snoozed="isSnoozed"
           @change="(id, markedAsDone) => $emit('change', id, markedAsDone)"
         />
       </div>
+
+      <span v-if="isSnoozed" class="gl-px-2 gl-text-sm gl-text-subtle">
+        {{ formattedSnoozedUntil }}
+      </span>
+      <span v-else-if="wasSnoozed" class="gl-px-2 gl-text-sm gl-text-subtle">
+        <gl-icon name="clock" class="gl-mr-2" />
+        {{ formattedCreatedAt }}
+      </span>
       <todo-item-timestamp
+        v-else
         :todo="todo"
         class="gl-w-full gl-whitespace-nowrap gl-px-2 sm:gl-w-auto"
       />
