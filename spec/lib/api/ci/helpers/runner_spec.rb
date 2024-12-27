@@ -86,52 +86,20 @@ RSpec.describe API::Ci::Helpers::Runner, feature_category: :runner do
   end
 
   describe '#current_runner_manager', :freeze_time, feature_category: :fleet_visibility do
-    let_it_be(:group) { create(:group) }
-
-    let(:runner) { create(:ci_runner, :group, token: 'foo', groups: [group]) }
+    let(:runner) { create(:ci_runner, token: 'foo') }
+    let(:runner_manager) { create(:ci_runner_machine, runner: runner, system_xid: 'bar', contacted_at: 1.hour.ago) }
 
     subject(:current_runner_manager) { helper.current_runner_manager }
 
     context 'when runner manager already exists' do
-      let!(:existing_runner_manager) do
-        create(:ci_runner_machine, runner: runner, system_xid: 'bar', contacted_at: 1.hour.ago)
-      end
-
       before do
-        allow(helper).to receive(:params).and_return(token: runner.token, system_id: existing_runner_manager.system_xid)
+        allow(helper).to receive(:params).and_return(token: runner.token, system_id: runner_manager.system_xid)
       end
 
-      it { is_expected.to eq(existing_runner_manager) }
+      it { is_expected.to eq(runner_manager) }
 
       it 'does not update the contacted_at field' do
         expect(current_runner_manager.contacted_at).to eq 1.hour.ago
-      end
-
-      # TODO Remove when https://gitlab.com/gitlab-org/gitlab/-/issues/503749 is merged
-      context 'with nil sharding_key_id' do
-        let!(:existing_runner_manager) do
-          Ci::ApplicationRecord.connection.execute <<~SQL
-            ALTER TABLE ci_runner_machines DISABLE TRIGGER ALL;
-
-            INSERT INTO ci_runner_machines
-               (created_at, updated_at, contacted_at, runner_id, runner_type, system_xid, sharding_key_id)
-              VALUES(NOW(), NOW(), '#{1.hour.ago}', #{runner.id}, 2, 'bar', NULL);
-
-            ALTER TABLE ci_runner_machines ENABLE TRIGGER ALL;
-          SQL
-
-          Ci::RunnerManager.for_runner(runner).with_system_xid('bar').first
-        end
-
-        it 'reuses existing runner manager', :aggregate_failures do
-          expect { current_runner_manager }.not_to raise_error
-
-          expect(current_runner_manager).not_to be_nil
-          expect(current_runner_manager).to eq existing_runner_manager
-          expect(current_runner_manager.reload.contacted_at).to eq 1.hour.ago
-          expect(current_runner_manager.runner_type).to eq runner.runner_type
-          expect(current_runner_manager.sharding_key_id).to be_nil
-        end
       end
     end
 
@@ -142,17 +110,9 @@ RSpec.describe API::Ci::Helpers::Runner, feature_category: :runner do
         expect { current_runner_manager }.to change { Ci::RunnerManager.count }.by(1)
 
         expect(current_runner_manager).not_to be_nil
-        current_runner_manager.reload
-
         expect(current_runner_manager.system_xid).to eq('new_system_id')
         expect(current_runner_manager.contacted_at).to be_nil
         expect(current_runner_manager.runner).to eq(runner)
-        expect(current_runner_manager.runner_type).to eq(runner.runner_type)
-        expect(current_runner_manager.sharding_key_id).to eq(runner.sharding_key_id)
-
-        # Verify that a second call doesn't raise an error
-        expect { helper.current_runner_manager }.not_to raise_error
-        expect(Ci::RunnerManager.count).to eq(1)
       end
 
       it 'creates a new <legacy> runner manager if system_id is not specified', :aggregate_failures do
@@ -163,30 +123,6 @@ RSpec.describe API::Ci::Helpers::Runner, feature_category: :runner do
         expect(current_runner_manager).not_to be_nil
         expect(current_runner_manager.system_xid).to eq(::API::Ci::Helpers::Runner::LEGACY_SYSTEM_XID)
         expect(current_runner_manager.runner).to eq(runner)
-        expect(current_runner_manager.runner_type).to eq(runner.runner_type)
-        expect(current_runner_manager.sharding_key_id).to eq(runner.sharding_key_id)
-      end
-    end
-
-    context 'when project runner is missing sharding_key_id' do
-      let(:runner) { Ci::Runner.project_type.last }
-      let(:connection) { Ci::Runner.connection }
-
-      before do
-        connection.execute(<<~SQL)
-          ALTER TABLE ci_runners DISABLE TRIGGER ALL;
-
-          INSERT INTO ci_runners(created_at, runner_type, token, sharding_key_id) VALUES(NOW(), 3, 'foo', NULL);
-
-          ALTER TABLE ci_runners ENABLE TRIGGER ALL;
-        SQL
-      end
-
-      it 'fails to create a new runner manager', :aggregate_failures do
-        allow(helper).to receive(:params).and_return(token: runner.token, system_id: 'new_system_id')
-        expect(helper.current_runner).to eq(runner)
-
-        expect { current_runner_manager }.to raise_error described_class::UnknownRunnerOwnerError
       end
     end
   end

@@ -17,12 +17,14 @@ import SettingsSection from '~/vue_shared/components/settings/settings_section.v
 import ContainerProtectionRuleForm from '~/packages_and_registries/settings/project/components/container_protection_rule_form.vue';
 import deleteContainerProtectionRuleMutation from '~/packages_and_registries/settings/project/graphql/mutations/delete_container_protection_rule.mutation.graphql';
 import updateContainerRegistryProtectionRuleMutation from '~/packages_and_registries/settings/project/graphql/mutations/update_container_registry_protection_rule.mutation.graphql';
-import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { s__, __ } from '~/locale';
 
 const PAGINATION_DEFAULT_PER_PAGE = 10;
 
 const I18N_MINIMUM_ACCESS_LEVEL_FOR_PUSH = s__('ContainerRegistry|Minimum access level for push');
+const I18N_MINIMUM_ACCESS_LEVEL_FOR_DELETE = s__(
+  'ContainerRegistry|Minimum access level for delete',
+);
 
 export default {
   components: {
@@ -42,30 +44,27 @@ export default {
     GlModal: GlModalDirective,
     GlTooltip: GlTooltipDirective,
   },
-  mixins: [glFeatureFlagsMixin()],
   inject: ['projectPath'],
   i18n: {
-    settingBlockTitle: s__('ContainerRegistry|Protected container repositories'),
+    settingBlockTitle: s__('ContainerRegistry|Protected containers'),
     settingBlockDescription: s__(
-      'ContainerRegistry|When a container repository is protected, only certain user roles can push the protected container image, which helps to avoid tampering with the container image.',
+      'ContainerRegistry|When a container is protected, only certain user roles can push and delete the protected container image, which helps to avoid tampering with the container image.',
     ),
     protectionRuleDeletionConfirmModal: {
-      title: s__('ContainerRegistry|Delete container repository protection rule?'),
+      title: s__('ContainerRegistry|Delete container protection rule?'),
       descriptionWarning: s__(
-        'ContainerRegistry|You are about to delete the container repository protection rule for %{repositoryPathPattern}.',
+        'ContainerRegistry|You are about to delete the container protection rule for %{repositoryPathPattern}.',
       ),
       descriptionConsequence: s__(
         'ContainerRegistry|Users with at least the Developer role for this project will be able to push and delete container images to this repository path.',
       ),
     },
     minimumAccessLevelForPush: I18N_MINIMUM_ACCESS_LEVEL_FOR_PUSH,
+    minimumAccessLevelForDelete: I18N_MINIMUM_ACCESS_LEVEL_FOR_DELETE,
   },
   apollo: {
     protectionRulesQueryPayload: {
       query: protectionRulesQuery,
-      context: {
-        batchKey: 'ContainerRegistryProjectSettings',
-      },
       variables() {
         return {
           projectPath: this.projectPath,
@@ -73,7 +72,7 @@ export default {
         };
       },
       update(data) {
-        return data.project?.containerProtectionRepositoryRules ?? this.protectionRulesQueryPayload;
+        return data.project?.containerRegistryProtectionRules ?? this.protectionRulesQueryPayload;
       },
       error(e) {
         this.alertErrorMessage = e.message;
@@ -91,20 +90,15 @@ export default {
     };
   },
   computed: {
-    containsTableItems() {
-      return this.protectionRulesQueryResult.length > 0;
-    },
     tableItems() {
       return this.protectionRulesQueryResult.map((protectionRule) => {
         return {
           id: protectionRule.id,
+          minimumAccessLevelForDelete: protectionRule.minimumAccessLevelForDelete,
           minimumAccessLevelForPush: protectionRule.minimumAccessLevelForPush,
           repositoryPathPattern: protectionRule.repositoryPathPattern,
         };
       });
-    },
-    featureFlagEnabled() {
-      return this.glFeatures.reorganizeProjectLevelRegistrySettings;
     },
     protectionRulesQueryPageInfo() {
       return this.protectionRulesQueryPayload.pageInfo;
@@ -121,8 +115,26 @@ export default {
         this.protectionRulesQueryPageInfo.hasNextPage
       );
     },
-    showTopLevelLoadingIcon() {
-      return this.isLoadingprotectionRules && !this.containsTableItems;
+    modalActionPrimary() {
+      return {
+        text: s__('ContainerRegistry|Delete container protection rule'),
+        attributes: {
+          variant: 'danger',
+        },
+      };
+    },
+    modalActionCancel() {
+      return {
+        text: __('Cancel'),
+      };
+    },
+    minimumAccessLevelOptions() {
+      return [
+        { value: undefined, text: __('Developer (default)') },
+        { value: 'MAINTAINER', text: __('Maintainer') },
+        { value: 'OWNER', text: __('Owner') },
+        { value: 'ADMIN', text: __('Admin') },
+      ];
     },
   },
   methods: {
@@ -178,7 +190,7 @@ export default {
           variables: { input: { id: protectionRule.id } },
         })
         .then(({ data }) => {
-          const [errorMessage] = data?.deleteContainerProtectionRepositoryRule?.errors ?? [];
+          const [errorMessage] = data?.deleteContainerRegistryProtectionRule?.errors ?? [];
           if (errorMessage) {
             this.alertErrorMessage = errorMessage;
             return;
@@ -198,6 +210,11 @@ export default {
         minimumAccessLevelForPush: protectionRule.minimumAccessLevelForPush,
       });
     },
+    updateProtectionRuleMinimumAccessLevelForDelete(protectionRule) {
+      this.updateProtectionRule(protectionRule, {
+        minimumAccessLevelForDelete: protectionRule.minimumAccessLevelForDelete,
+      });
+    },
     updateProtectionRule(protectionRule, updateData) {
       this.clearAlertMessage();
 
@@ -215,7 +232,7 @@ export default {
           },
         })
         .then(({ data }) => {
-          const [errorMessage] = data?.updateContainerProtectionRepositoryRule?.errors ?? [];
+          const [errorMessage] = data?.updateContainerRegistryProtectionRule?.errors ?? [];
           if (errorMessage) {
             this.alertErrorMessage = errorMessage;
             return;
@@ -243,146 +260,25 @@ export default {
       tdClass: '!gl-align-middle',
     },
     {
+      key: 'minimumAccessLevelForDelete',
+      label: I18N_MINIMUM_ACCESS_LEVEL_FOR_DELETE,
+      tdClass: '!gl-align-middle',
+    },
+    {
       key: 'rowActions',
       label: __('Actions'),
-      thAlignRight: true,
+      thClass: 'gl-text-right',
       tdClass: '!gl-align-middle gl-text-right',
     },
   ],
-  minimumAccessLevelOptions: [
-    { value: 'MAINTAINER', text: __('Maintainer') },
-    { value: 'OWNER', text: __('Owner') },
-    { value: 'ADMIN', text: __('Admin') },
-  ],
   modal: { id: 'delete-protection-rule-confirmation-modal' },
-  modalActionPrimary: {
-    text: s__('ContainerRegistry|Delete container protection rule'),
-    attributes: {
-      variant: 'danger',
-    },
-  },
-  modalActionCancel: {
-    text: __('Cancel'),
-  },
 };
 </script>
 
 <template>
-  <div
-    v-if="featureFlagEnabled"
-    data-testid="project-container-repository-protection-rules-settings"
-  >
-    <crud-component
-      ref="containerProtectionCrud"
-      :title="$options.i18n.settingBlockTitle"
-      :toggle-text="s__('ContainerRegistry|Add protection rule')"
-    >
-      <template #form>
-        <container-protection-rule-form
-          @cancel="hideProtectionRuleForm"
-          @submit="refetchProtectionRules"
-        />
-      </template>
-
-      <template #default>
-        <p
-          class="gl-pb-0 gl-text-subtle"
-          :class="{ 'gl-px-5 gl-pt-4': containsTableItems }"
-          data-testid="description"
-        >
-          {{ $options.i18n.settingBlockDescription }}
-        </p>
-
-        <gl-alert
-          v-if="alertErrorMessage"
-          class="gl-mb-5"
-          variant="danger"
-          @dismiss="clearAlertMessage"
-        >
-          {{ alertErrorMessage }}
-        </gl-alert>
-
-        <gl-loading-icon v-if="showTopLevelLoadingIcon" size="sm" class="gl-my-5" />
-        <gl-table
-          v-else-if="containsTableItems"
-          class="gl-border-t-1 gl-border-t-gray-100 gl-border-t-solid"
-          :items="tableItems"
-          :fields="$options.fields"
-          show-empty
-          stacked="md"
-          :aria-label="$options.i18n.settingBlockTitle"
-          :busy="isLoadingprotectionRules"
-        >
-          <template #table-busy>
-            <gl-loading-icon size="sm" class="gl-my-5" />
-          </template>
-
-          <template #cell(minimumAccessLevelForPush)="{ item }">
-            <gl-form-select
-              v-model="item.minimumAccessLevelForPush"
-              class="gl-max-w-34"
-              required
-              :aria-label="$options.i18n.minimumAccessLevelForPush"
-              :options="$options.minimumAccessLevelOptions"
-              :disabled="isProtectionRuleMinimumAccessLevelForPushFormSelectDisabled(item)"
-              data-testid="push-access-select"
-              @change="updateProtectionRuleMinimumAccessLevelForPush(item)"
-            />
-          </template>
-
-          <template #cell(rowActions)="{ item }">
-            <gl-button
-              v-gl-tooltip
-              v-gl-modal="$options.modal.id"
-              category="tertiary"
-              icon="remove"
-              :title="__('Delete')"
-              :aria-label="__('Delete')"
-              :disabled="isProtectionRuleDeleteButtonDisabled(item)"
-              data-testid="delete-btn"
-              @click="showProtectionRuleDeletionConfirmModal(item)"
-            />
-          </template>
-        </gl-table>
-        <p v-else class="gl-text-subtle">
-          {{ s__('ContainerRegistry|No container repositories are protected yet.') }}
-        </p>
-      </template>
-
-      <template v-if="shouldShowPagination" #pagination>
-        <gl-keyset-pagination
-          v-bind="protectionRulesQueryPageInfo"
-          class="gl-mb-3"
-          @prev="onPrevPage"
-          @next="onNextPage"
-        />
-      </template>
-    </crud-component>
-
-    <gl-modal
-      v-if="protectionRuleMutationItem"
-      :modal-id="$options.modal.id"
-      size="sm"
-      :title="$options.i18n.protectionRuleDeletionConfirmModal.title"
-      :action-primary="$options.modalActionPrimary"
-      :action-cancel="$options.modalActionCancel"
-      @primary="deleteProtectionRule(protectionRuleMutationItem)"
-    >
-      <p>
-        <gl-sprintf :message="$options.i18n.protectionRuleDeletionConfirmModal.descriptionWarning">
-          <template #repositoryPathPattern>
-            <strong>{{ protectionRuleMutationItem.repositoryPathPattern }}</strong>
-          </template>
-        </gl-sprintf>
-      </p>
-      <p>{{ $options.i18n.protectionRuleDeletionConfirmModal.descriptionConsequence }}</p>
-    </gl-modal>
-  </div>
   <settings-section
-    v-else
     :heading="$options.i18n.settingBlockTitle"
     :description="$options.i18n.settingBlockDescription"
-    data-testid="project-container-repository-protection-rules-settings"
   >
     <template #default>
       <crud-component
@@ -424,10 +320,21 @@ export default {
               class="gl-max-w-34"
               required
               :aria-label="$options.i18n.minimumAccessLevelForPush"
-              :options="$options.minimumAccessLevelOptions"
+              :options="minimumAccessLevelOptions"
               :disabled="isProtectionRuleMinimumAccessLevelForPushFormSelectDisabled(item)"
-              data-testid="push-access-select"
               @change="updateProtectionRuleMinimumAccessLevelForPush(item)"
+            />
+          </template>
+
+          <template #cell(minimumAccessLevelForDelete)="{ item }">
+            <gl-form-select
+              v-model="item.minimumAccessLevelForDelete"
+              class="gl-max-w-34"
+              required
+              :aria-label="$options.i18n.minimumAccessLevelForDelete"
+              :options="minimumAccessLevelOptions"
+              :disabled="isProtectionRuleMinimumAccessLevelForPushFormSelectDisabled(item)"
+              @change="updateProtectionRuleMinimumAccessLevelForDelete(item)"
             />
           </template>
 
@@ -440,7 +347,6 @@ export default {
               :title="__('Delete')"
               :aria-label="__('Delete')"
               :disabled="isProtectionRuleDeleteButtonDisabled(item)"
-              data-testid="delete-btn"
               @click="showProtectionRuleDeletionConfirmModal(item)"
             />
           </template>
@@ -461,8 +367,8 @@ export default {
         :modal-id="$options.modal.id"
         size="sm"
         :title="$options.i18n.protectionRuleDeletionConfirmModal.title"
-        :action-primary="$options.modalActionPrimary"
-        :action-cancel="$options.modalActionCancel"
+        :action-primary="modalActionPrimary"
+        :action-cancel="modalActionCancel"
         @primary="deleteProtectionRule(protectionRuleMutationItem)"
       >
         <p>

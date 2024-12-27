@@ -11,7 +11,7 @@ module QA
 
       let!(:runner) do
         create(:project_runner,
-          name: "qa-runner-#{SecureRandom.hex(6)}",
+          name: "qa-runner-#{Time.now.to_i}",
           tags: ["runner-for-#{project.name}"],
           executor: :docker,
           project: project)
@@ -30,7 +30,7 @@ module QA
         Runtime::Feature.disable(:rubygem_packages, project: project)
       end
 
-      it 'publishes a Ruby gem', testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347649',
+      it 'publishes a Ruby gem', :blocking, testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347649',
         quarantine: {
           issue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/366099',
           type: :flaky

@@ -1,6 +1,5 @@
 <script>
 import { GlLink, GlPopover } from '@gitlab/ui';
-import PolicyApprovalSettingsIcon from 'ee_component/vue_merge_request_widget/components/approvals/policy_approval_settings_icon.vue';
 import { toNounSeriesText } from '~/lib/utils/grammar';
 import { n__, sprintf } from '~/locale';
 import {
@@ -17,7 +16,6 @@ export default {
     GlLink,
     GlPopover,
     UserAvatarList,
-    PolicyApprovalSettingsIcon,
   },
   props: {
     multipleApprovalRulesAvailable: {
@@ -126,9 +124,6 @@ export default {
     currentUserId() {
       return gon.current_user_id;
     },
-    policiesOverridingApprovalSettings() {
-      return this.approvalState.policiesOverridingApprovalSettings;
-    },
   },
   methods: {
     onUserAvatarListExpanded() {
@@ -143,7 +138,7 @@ export default {
 
 <template>
   <div
-    class="gl-flex gl-flex-wrap gl-items-center gl-gap-2"
+    class="gl-flex gl-flex-wrap gl-items-baseline gl-gap-2"
     data-testid="approvals-summary-content"
   >
     <span class="gl-font-bold">{{ approvalLeftMessage }}</span>
@@ -159,7 +154,6 @@ export default {
         @collapsed="onUserAvatarListCollapsed"
       />
     </template>
-    <policy-approval-settings-icon :policies="policiesOverridingApprovalSettings" />
     <template v-if="disableCommittersApproval && currentUserHasCommitted">
       <gl-link id="cant-approve-popover" data-testid="commit-cant-approve" class="gl-cursor-help">{{
         __("Why can't I approve?")

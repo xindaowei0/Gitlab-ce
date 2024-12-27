@@ -2,7 +2,7 @@
 - add_to_breadcrumbs _('Pipelines'), project_pipelines_path(@project)
 - breadcrumb_title "##{@pipeline.id}"
 - page_title _('Pipeline')
-- pipeline_has_errors = @pipeline.builds.empty? && @pipeline.error_messages.any?
+- pipeline_has_errors = @pipeline.builds.empty? && @pipeline.yaml_errors.present?
 - add_page_specific_style 'page_bundles/pipeline'
 - add_page_specific_style 'page_bundles/reports'
 - add_page_specific_style 'page_bundles/ci_status'
@@ -12,6 +12,8 @@
 .js-pipeline-container{ data: { controller_action: "#{controller.action_name}" } }
   #js-pipeline-header-vue{ data: js_pipeline_header_data(@project, @pipeline) }
 
+  = render_if_exists 'projects/pipelines/cc_validation_required_alert', pipeline: @pipeline
+
   - if pipeline_has_errors
     = render Pajamas::AlertComponent.new(title: s_('Pipelines|Unable to create pipeline'),
       variant: :danger,
@@ -19,7 +21,7 @@
       alert_options: { class: 'gl-mb-5' }) do |c|
       - c.with_body do
         %ul
-          - @pipeline.error_messages.pluck(:content).each do |error| # rubocop:disable CodeReuse/ActiveRecord -- done temporarily to drop yaml_errors
+          - @pipeline.yaml_errors.split("\n").each do |error|
             %li= error
         - if can_view_pipeline_editor?(@project)
           = render Pajamas::ButtonComponent.new(href: project_ci_pipeline_editor_path(@project, branch_name: @pipeline.source_ref), variant: :confirm) do

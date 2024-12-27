@@ -7,12 +7,6 @@ RSpec.describe API::Entities::Package do
 
   subject { described_class.new(package).as_json(namespace: package.project.namespace) }
 
-  shared_examples 'expose correct web_path in _links' do
-    it 'exposes correct web_path in _links' do
-      expect(subject[:_links][:web_path]).to match('/packages/')
-    end
-  end
-
   it 'exposes correct attributes' do
     expect(subject).to include(
       :id,
@@ -27,7 +21,9 @@ RSpec.describe API::Entities::Package do
     )
   end
 
-  it_behaves_like 'expose correct web_path in _links'
+  it 'exposes correct web_path in _links' do
+    expect(subject[:_links][:web_path]).to match('/packages/')
+  end
 
   context 'with a terraform_module' do
     let(:package) { create(:terraform_module_package) }
@@ -37,13 +33,7 @@ RSpec.describe API::Entities::Package do
     end
   end
 
-  context 'when package has status deprecated' do
-    let(:package) { create(:package, :deprecated) }
-
-    it_behaves_like 'expose correct web_path in _links'
-  end
-
-  context 'when package has status error' do
+  context 'when package has no default status' do
     let(:package) { create(:package, :error) }
 
     it 'does not expose web_path in _links' do

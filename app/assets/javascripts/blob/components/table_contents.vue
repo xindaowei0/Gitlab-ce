@@ -69,7 +69,7 @@ export default {
   <gl-disclosure-dropdown
     v-if="!isHidden && items.length"
     icon="list-bulleted"
-    class="!gl-pr-0"
+    class="gl-mr-2"
     :items="items"
   />
 </template>

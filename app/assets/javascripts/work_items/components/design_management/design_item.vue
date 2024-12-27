@@ -55,11 +55,6 @@ export default {
       required: false,
       default: null,
     },
-    isDragging: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     return {
@@ -74,17 +69,17 @@ export default {
       const icons = {
         creation: {
           name: 'file-addition-solid',
-          classes: 'gl-fill-icon-success',
+          classes: 'gl-text-green-500',
           tooltip: __('Added in this version'),
         },
         modification: {
           name: 'file-modified-solid',
-          classes: 'gl-fill-icon-info',
+          classes: 'gl-text-blue-500',
           tooltip: __('Modified in this version'),
         },
         deletion: {
           name: 'file-deletion-solid',
-          classes: 'gl-fill-icon-danger',
+          classes: 'gl-text-red-500',
           tooltip: __('Archived in this version'),
         },
       };
@@ -126,11 +121,6 @@ export default {
       this.wasInView = true;
       this.imageLoading = true;
     },
-    onTileClick(event) {
-      if (this.isDragging) {
-        event.preventDefault();
-      }
-    },
   },
   ROUTES,
 };
@@ -147,7 +137,6 @@ export default {
   >
     <div
       class="card-body gl-relative gl-flex gl-items-center gl-justify-center gl-overflow-hidden gl-rounded-t-base gl-p-0"
-      @click="onTileClick"
     >
       <div
         v-if="icon.name"
@@ -171,7 +160,12 @@ export default {
         @appear="onAppear"
       >
         <gl-loading-icon v-if="showLoadingSpinner" size="lg" />
-        <gl-icon v-else-if="showImageErrorIcon" name="media-broken" :size="32" variant="subtle" />
+        <gl-icon
+          v-else-if="showImageErrorIcon"
+          name="media-broken"
+          class="text-secondary"
+          :size="32"
+        />
         <img
           v-show="showImage"
           :src="imageLink"
@@ -196,7 +190,7 @@ export default {
           {{ __('Updated') }} <timeago :time="updatedAt" tooltip-placement="bottom" />
         </span>
       </div>
-      <div v-if="notesCount" class="gl-ml-auto gl-flex gl-items-center gl-text-subtle">
+      <div v-if="notesCount" class="gl-ml-auto gl-flex gl-items-center gl-text-gray-500">
         <gl-icon name="comments" class="gl-ml-2" />
         <span :aria-label="notesLabel" class="gl-ml-2 gl-text-sm">
           {{ notesCount }}

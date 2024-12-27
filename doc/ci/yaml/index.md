@@ -36,6 +36,7 @@ A GitLab CI/CD pipeline configuration includes:
   | [`default`](#default)     | Custom default values for job keywords. |
   | [`include`](#include)     | Import configuration from other YAML files. |
   | [`stages`](#stages)       | The names and order of the pipeline stages. |
+  | [`variables`](#variables) | Define CI/CD variables for all job in the pipeline. |
   | [`workflow`](#workflow)   | Control what types of pipeline run. |
 
 - [Header keywords](#header-keywords)
@@ -78,14 +79,8 @@ A GitLab CI/CD pipeline configuration includes:
   | [`tags`](#tags)                               | List of tags that are used to select a runner.                                                              |
   | [`timeout`](#timeout)                         | Define a custom job-level timeout that takes precedence over the project-wide setting.                      |
   | [`trigger`](#trigger)                         | Defines a downstream pipeline trigger.                                                                      |
+  | [`variables`](#variables)                     | Define job variables on a job level.                                                                        |
   | [`when`](#when)                               | When to run job.                                                                                            |
-
-- [CI/CD variables](#variables)
-
-  | Keyword                                   | Description |
-  |:------------------------------------------|:------------|
-  | [Default `variables`](#default-variables) | Define default CI/CD variables for all jobs in the pipeline. |
-  | [Job `variables`](#job-variables)         | Define CI/CD variables for individual jobs. |
 
 ## Global keywords
 
@@ -102,7 +97,7 @@ is not used.
 
 **Keyword type**: Global keyword.
 
-**Supported values**: These keywords can have custom defaults:
+**Possible inputs**: These keywords can have custom defaults:
 
 - [`after_script`](#after_script)
 - [`artifacts`](#artifacts)
@@ -166,7 +161,7 @@ The time limit to resolve all files is 30 seconds.
 
 **Keyword type**: Global keyword.
 
-**Supported values**: The `include` subkeys:
+**Possible inputs**: The `include` subkeys:
 
 - [`include:component`](#includecomponent)
 - [`include:local`](#includelocal)
@@ -209,7 +204,7 @@ pipeline configuration.
 
 **Keyword type**: Global keyword.
 
-**Supported values**: The full address of the CI/CD component, formatted as
+**Possible inputs**: The full address of the CI/CD component, formatted as
 `<fully-qualified-domain-name>/<project-path>/<component-name>@<specific-version>`.
 
 **Example of `include:component`**:
@@ -230,7 +225,7 @@ Use `include:local` instead of symbolic links.
 
 **Keyword type**: Global keyword.
 
-**Supported values**:
+**Possible inputs**:
 
 A full path relative to the root directory (`/`):
 
@@ -267,7 +262,7 @@ use `include:project` and `include:file`.
 
 **Keyword type**: Global keyword.
 
-**Supported values**:
+**Possible inputs**:
 
 - `include:project`: The full GitLab project path.
 - `include:file` A full file path, or array of file paths, relative to the root directory (`/`).
@@ -329,7 +324,7 @@ Use `include:remote` with a full URL to include a file from a different location
 
 **Keyword type**: Global keyword.
 
-**Supported values**:
+**Possible inputs**:
 
 A public URL accessible by an HTTP/HTTPS `GET` request:
 
@@ -360,7 +355,7 @@ Use `include:template` to include [`.gitlab-ci.yml` templates](https://gitlab.co
 
 **Keyword type**: Global keyword.
 
-**Supported values**:
+**Possible inputs**:
 
 A [CI/CD template](../examples/index.md#cicd-templates):
 
@@ -400,7 +395,7 @@ uses [`spec:inputs`](#specinputs) and is added to the pipeline.
 
 **Keyword type**: Global keyword.
 
-**Supported values**: A string, numeric value, or boolean.
+**Possible inputs**: A string, numeric value, or boolean.
 
 **Example of `include:inputs`**:
 
@@ -433,7 +428,7 @@ You can use [`rules`](#rules) with `include` to conditionally include other conf
 
 **Keyword type**: Global keyword.
 
-**Supported values**: These `rules` subkeys:
+**Possible inputs**: These `rules` subkeys:
 
 - [`rules:if`](#rulesif).
 - [`rules:exists`](#rulesexists).
@@ -545,7 +540,7 @@ You can use some [predefined CI/CD variables](../variables/predefined_variables.
 Use `workflow:auto_cancel:on_new_commit` to configure the behavior of
 the [auto-cancel redundant pipelines](../pipelines/settings.md#auto-cancel-redundant-pipelines) feature.
 
-**Supported values**:
+**Possible inputs**:
 
 - `conservative`: Cancel the pipeline, but only if no jobs with `interruptible: false` have started yet. Default when not defined.
 - `interruptible`: Cancel only jobs with `interruptible: true`.
@@ -577,9 +572,9 @@ In this example:
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/23605) in GitLab 16.10 [with a flag](../../administration/feature_flags.md) named `auto_cancel_pipeline_on_job_failure`. Disabled by default.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/433163) in GitLab 16.11. Feature flag `auto_cancel_pipeline_on_job_failure` removed.
 
-Use `workflow:auto_cancel:on_job_failure` to configure which jobs should be canceled as soon as one job fails.
+Use `workflow:auto_cancel:on_job_failure` to configure which jobs should be cancelled as soon as one job fails.
 
-**Supported values**:
+**Possible inputs**:
 
 - `all`: Cancel the pipeline and all running jobs as soon as one job fails.
 - `none`: Do not auto-cancel any jobs.
@@ -609,7 +604,7 @@ job3:
     - sleep 30
 ```
 
-In this example, if `job2` fails, `job1` is canceled if it is still running and `job3` does not start.
+In this example, if `job2` fails, `job1` is cancelled if it is still running and `job3` does not start.
 
 **Related topics:**
 
@@ -625,7 +620,7 @@ You can use `name` in `workflow:` to define a name for pipelines.
 
 All pipelines are assigned the defined name. Any leading or trailing spaces in the name are removed.
 
-**Supported values**:
+**Possible inputs**:
 
 - A string.
 - [CI/CD variables](../variables/where_variables_can_be_used.md#gitlab-ciyml-file).
@@ -644,25 +639,25 @@ A configuration with different pipeline names depending on the pipeline conditio
 
 ```yaml
 variables:
-  PROJECT1_PIPELINE_NAME: 'Default pipeline name'  # A default is not required
+  PROJECT1_PIPELINE_NAME: 'Default pipeline name'  # A default is not required.
 
 workflow:
   name: '$PROJECT1_PIPELINE_NAME'
   rules:
-    - if: '$CI_MERGE_REQUEST_LABELS =~ /pipeline:run-in-ruby3/'
-      variables:
-        PROJECT1_PIPELINE_NAME: 'Ruby 3 pipeline'
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
       variables:
         PROJECT1_PIPELINE_NAME: 'MR pipeline: $CI_MERGE_REQUEST_SOURCE_BRANCH_NAME'
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH  # For default branch pipelines, use the default name
+    - if: '$CI_MERGE_REQUEST_LABELS =~ /pipeline:run-in-ruby3/'
+      variables:
+        PROJECT1_PIPELINE_NAME: 'Ruby 3 pipeline'
+    - when: always  # Other pipelines can run, but use the default name
 ```
 
 **Additional details**:
 
 - If the name is an empty string, the pipeline is not assigned a name. A name consisting
   of only CI/CD variables could evaluate to an empty string if all the variables are also empty.
-- `workflow:rules:variables` become [default variables](#default-variables) available in all jobs,
+- `workflow:rules:variables` become [global variables](#variables) available in all jobs,
   including [`trigger`](#trigger) jobs which forward variables to downstream pipelines by default.
   If the downstream pipeline uses the same variable, the [variable is overwritten](../variables/index.md#cicd-variable-precedence)
   by the upstream variable value. Be sure to either:
@@ -677,7 +672,7 @@ but controls whether or not a whole pipeline is created.
 
 When no rules evaluate to true, the pipeline does not run.
 
-**Supported values**: You can use some of the same keywords as job-level [`rules`](#rules):
+**Possible inputs**: You can use some of the same keywords as job-level [`rules`](#rules):
 
 - [`rules: if`](#rulesif).
 - [`rules: changes`](#ruleschanges).
@@ -706,10 +701,6 @@ and the pipeline is for either:
 
 - If your rules match both branch pipelines (other than the default branch) and merge request pipelines,
   [duplicate pipelines](../jobs/job_rules.md#avoid-duplicate-pipelines) can occur.
-- `start_in`, `allow_failure`, and `needs` are not supported in `workflow:rules`,
-  but do not cause a syntax violation. Though they have no effect, do not use them
-  in `workflow:rules` as it could cause syntax failures in the future. See
-  [issue 436473](https://gitlab.com/gitlab-org/gitlab/-/issues/436473) for more details.
 
 **Related topics**:
 
@@ -722,12 +713,12 @@ You can use [`variables`](#variables) in `workflow:rules` to define variables fo
 specific pipeline conditions.
 
 When the condition matches, the variable is created and can be used by all jobs
-in the pipeline. If the variable is already defined at the top level as a default variable,
-the `workflow` variable takes precedence and overrides the default variable.
+in the pipeline. If the variable is already defined at the global level, the `workflow`
+variable takes precedence and overrides the global variable.
 
 **Keyword type**: Global keyword.
 
-**Supported values**: Variable name and value pairs:
+**Possible inputs**: Variable name and value pairs:
 
 - The name can use only numbers, letters, and underscores (`_`).
 - The value must be a string.
@@ -740,19 +731,19 @@ variables:
 
 workflow:
   rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
       variables:
         DEPLOY_VARIABLE: "deploy-production"  # Override globally-defined DEPLOY_VARIABLE
-    - if: $CI_COMMIT_BRANCH =~ /feature/
+    - if: $CI_COMMIT_REF_NAME =~ /feature/
       variables:
         IS_A_FEATURE: "true"                  # Define a new variable.
-    - if: $CI_COMMIT_BRANCH                   # Run the pipeline in other cases
+    - when: always                            # Run the pipeline in other cases
 
 job1:
   variables:
     DEPLOY_VARIABLE: "job1-default-deploy"
   rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
       variables:                                   # Override DEPLOY_VARIABLE defined
         DEPLOY_VARIABLE: "job1-deploy-production"  # at the job level.
     - when: on_success                             # Run the job in other cases
@@ -783,7 +774,7 @@ When the branch is something else:
 
 **Additional details**:
 
-- `workflow:rules:variables` become [default variables](#variables) available in all jobs,
+- `workflow:rules:variables` become [global variables](#variables) available in all jobs,
   including [`trigger`](#trigger) jobs which forward variables to downstream pipelines by default.
   If the downstream pipeline uses the same variable, the [variable is overwritten](../variables/index.md#cicd-variable-precedence)
   by the upstream variable value. Be sure to either:
@@ -803,7 +794,7 @@ Use `workflow:rules:auto_cancel` to configure the behavior of
 the [`workflow:auto_cancel:on_new_commit`](#workflowauto_cancelon_new_commit) or
 the [`workflow:auto_cancel:on_job_failure`](#workflowauto_cancelon_job_failure) features.
 
-**Supported values**:
+**Possible inputs**:
 
 - `on_new_commit`: [`workflow:auto_cancel:on_new_commit`](#workflowauto_cancelon_new_commit)
 - `on_job_failure`: [`workflow:auto_cancel:on_job_failure`](#workflowauto_cancelon_job_failure)
@@ -867,7 +858,7 @@ configuration is merged with the contents of the `.gitlab-ci.yml` file.
 **Keyword type**: Header keyword. `spec` must be declared at the top of the configuration file,
 in a header section.
 
-**Supported values**: A hash of strings representing the expected inputs.
+**Possible inputs**: A hash of strings representing the expected inputs.
 
 **Example of `spec:inputs`**:
 
@@ -907,7 +898,7 @@ Use `default: ''` to have no default value.
 **Keyword type**: Header keyword. `spec` must be declared at the top of the configuration file,
 in a header section.
 
-**Supported values**: A string representing the default value, or `''`.
+**Possible inputs**: A string representing the default value, or `''`.
 
 **Example of `spec:inputs:default`**:
 
@@ -949,7 +940,7 @@ understand the input.
 **Keyword type**: Header keyword. `spec` must be declared at the top of the configuration file,
 in a header section.
 
-**Supported values**: A string representing the description.
+**Possible inputs**: A string representing the description.
 
 **Example of `spec:inputs:description`**:
 
@@ -973,7 +964,7 @@ The limit is 50 options per input.
 **Keyword type**: Header keyword. `spec` must be declared at the top of the configuration file,
 in a header section.
 
-**Supported values**: An array of input options.
+**Possible inputs**: An array of input options.
 
 **Example of `spec:inputs:options`**:
 
@@ -1011,7 +1002,7 @@ Use `spec:inputs:regex` to specify a regular expression that the input must matc
 **Keyword type**: Header keyword. `spec` must be declared at the top of the configuration file,
 in a header section.
 
-**Supported values**: Must be a regular expression.
+**Possible inputs**: Must be a regular expression.
 
 **Example of `spec:inputs:regex`**:
 
@@ -1044,7 +1035,7 @@ type for inputs.
 **Keyword type**: Header keyword. `spec` must be declared at the top of the configuration file,
 in a header section.
 
-**Supported values**: Can be one of:
+**Possible inputs**: Can be one of:
 
 - `array`, to accept an [array](../yaml/inputs.md#array-type) of inputs.
 - `string`, to accept string inputs (default when not defined).
@@ -1076,18 +1067,18 @@ The following topics explain how to use keywords to configure CI/CD pipelines.
 
 ### `after_script`
 
-> - Running `after_script` commands for canceled jobs [introduced](https://gitlab.com/groups/gitlab-org/-/epics/10158) in GitLab 17.0.
+> - Running `after_script` commands for cancelled jobs [introduced](https://gitlab.com/groups/gitlab-org/-/epics/10158) in GitLab 17.0.
 
 Use `after_script` to define an array of commands to run last, after a job's `before_script` and
 `script` sections complete. `after_script` commands also run when:
 
-- The job is canceled while the `before_script` or `script` sections are still running.
+- The job is cancelled while the `before_script` or `script` sections are still running.
 - The job fails with failure type of `script_failure`, but not [other failure types](#retrywhen).
 
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
 
-**Supported values**: An array including:
+**Possible inputs**: An array including:
 
 - Single line commands.
 - Long commands [split over multiple lines](script.md#split-long-commands).
@@ -1123,7 +1114,7 @@ Scripts you specify in `after_script` execute in a new shell, separate from any
   `after_script` times out or fails, the job exits with code `0` (`Job Succeeded`).
 - There is a known issue with using [CI/CD job tokens](../jobs/ci_job_token.md) with `after_script`.
   You can use a job token for authentication in `after_script` commands, but the token
-  immediately becomes invalid if the job is canceled. See [issue](https://gitlab.com/gitlab-org/gitlab/-/issues/473376)
+  immediately becomes invalid if the job is cancelled. See [issue](https://gitlab.com/gitlab-org/gitlab/-/issues/473376)
   for more details.
 
 If a job times out, the `after_script` commands do not execute.
@@ -1133,11 +1124,11 @@ If a job times out, the `after_script` commands do not execute.
 
 - [Use `after_script` with `default`](script.md#set-a-default-before_script-or-after_script-for-all-jobs)
   to define a default array of commands that should run after all jobs.
-- You can configure a job to [skip `after_script` commands if the job is canceled](script.md#skip-after_script-commands-if-a-job-is-canceled).
+- You can configure a job to [skip `after_script` commands if the job is cancelled](script.md#skip-after_script-commands-if-a-job-is-cancelled).
 - You can [ignore non-zero exit codes](script.md#ignore-non-zero-exit-codes).
 - [Use color codes with `after_script`](script.md#add-color-codes-to-script-output)
   to make job logs easier to review.
-- [Create custom collapsible sections](../jobs/job_logs.md#custom-collapsible-sections)
+- [Create custom collapsible sections](script.md#custom-collapsible-sections)
   to simplify job log output.
 
 ### `allow_failure`
@@ -1164,7 +1155,7 @@ The default value for `allow_failure` is:
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
-**Supported values**:
+**Possible inputs**:
 
 - `true` or `false`.
 
@@ -1210,7 +1201,7 @@ and `allow_failure` false for any other exit code.
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
-**Supported values**:
+**Possible inputs**:
 
 - A single exit code.
 - An array of exit codes.
@@ -1265,7 +1256,7 @@ link outside it.
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
 
-**Supported values**:
+**Possible inputs**:
 
 - An array of file paths, relative to the project directory.
 - You can use Wildcards that use [glob](https://en.wikipedia.org/wiki/Glob_(programming))
@@ -1305,7 +1296,7 @@ Use `artifacts:exclude` to prevent files from being added to an artifacts archiv
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
 
-**Supported values**:
+**Possible inputs**:
 
 - An array of file paths, relative to the project directory.
 - You can use Wildcards that use [glob](https://en.wikipedia.org/wiki/Glob_(programming)) or
@@ -1349,7 +1340,7 @@ accessible anymore.
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
 
-**Supported values**: The expiry time. If no unit is provided, the time is in seconds.
+**Possible inputs**: The expiry time. If no unit is provided, the time is in seconds.
 Valid values include:
 
 - `'42'`
@@ -1382,7 +1373,6 @@ job:
   them fail with a [`could not retrieve the needed artifacts` error](../jobs/job_artifacts_troubleshooting.md#error-message-this-job-could-not-start-because-it-could-not-retrieve-the-needed-artifacts).
   Set the expiry time to be longer, or use [`dependencies`](#dependencies) in later jobs
   to ensure they don't try to fetch expired artifacts.
-- `artifacts:expire_in` doesn't affect GitLab Pages deployments. To configure Pages deployments' expiry, use [`pages:pages.expire_in`](#pagespagesexpire_in).
 
 #### `artifacts:expose_as`
 
@@ -1392,7 +1382,7 @@ Use the `artifacts:expose_as` keyword to
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
 
-**Supported values**:
+**Possible inputs**:
 
 - The name to display in the merge request UI for the artifacts download link.
   Must be combined with [`artifacts:paths`](#artifactspaths).
@@ -1440,7 +1430,7 @@ If not defined, the default name is `artifacts`, which becomes `artifacts.zip` w
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
 
-**Supported values**:
+**Possible inputs**:
 
 - The name of the artifacts archive. CI/CD variables [are supported](../variables/where_variables_can_be_used.md#gitlab-ciyml-file).
   Must be combined with [`artifacts:paths`](#artifactspaths).
@@ -1482,7 +1472,7 @@ pipelines for anonymous, guest, and reporter users, set `artifacts:public` to `f
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
 
-**Supported values**:
+**Possible inputs**:
 
 - `true` (default if not defined) or `false`.
 
@@ -1498,14 +1488,13 @@ job:
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/145206) in GitLab 16.11.
 
-Use `artifacts:access` to determine who can access the job artifacts from the GitLab UI
-or API. This option does not prevent you from forwarding artifacts to downstream pipelines.
+Use `artifacts:access` to determine who can access the job artifacts.
 
 You cannot use [`artifacts:public`](#artifactspublic) and `artifacts:access` in the same job.
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
-**Supported values**:
+**Possible inputs**:
 
 - `all` (default): Artifacts in a job in public pipelines are available for download by anyone,
   including anonymous, guest, and reporter users.
@@ -1533,7 +1522,7 @@ included templates in jobs.
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
 
-**Supported values**:
+**Possible inputs**:
 
 - See list of available [artifacts reports types](artifacts_reports.md).
 
@@ -1554,7 +1543,7 @@ rspec:
 
 - Combining reports in parent pipelines using [artifacts from child pipelines](#needspipelinejob) is
   not supported. Track progress on adding support in [this issue](https://gitlab.com/gitlab-org/gitlab/-/issues/215725).
-- To be able to browse and download the report output files, include the [`artifacts:paths`](#artifactspaths) keyword. This uploads and stores the artifact twice.
+- To be able to browse the report output files, include the [`artifacts:paths`](#artifactspaths) keyword. This uploads and stores the artifact twice.
 - Artifacts created for `artifacts: reports` are always uploaded, regardless of the job results (success or failure).
   You can use [`artifacts:expire_in`](#artifactsexpire_in) to set an expiration
   date for the artifacts.
@@ -1568,7 +1557,7 @@ in the repository's `.gitignore`, so matching artifacts in `.gitignore` are incl
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
 
-**Supported values**:
+**Possible inputs**:
 
 - `true` or `false` (default if not defined).
 
@@ -1594,7 +1583,7 @@ failure.
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
 
-**Supported values**:
+**Possible inputs**:
 
 - `on_success` (default): Upload artifacts only when the job succeeds.
 - `on_failure`: Upload artifacts only when the job fails.
@@ -1623,7 +1612,7 @@ Use `before_script` to define an array of commands that should run before each j
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
 
-**Supported values**: An array including:
+**Possible inputs**: An array including:
 
 - Single line commands.
 - Long commands [split over multiple lines](script.md#split-long-commands).
@@ -1654,7 +1643,7 @@ job:
 - You can [ignore non-zero exit codes](script.md#ignore-non-zero-exit-codes).
 - [Use color codes with `before_script`](script.md#add-color-codes-to-script-output)
   to make job logs easier to review.
-- [Create custom collapsible sections](../jobs/job_logs.md#custom-collapsible-sections)
+- [Create custom collapsible sections](script.md#custom-collapsible-sections)
   to simplify job log output.
 
 ### `cache`
@@ -1686,7 +1675,7 @@ Use the `cache:paths` keyword to choose which files or directories to cache.
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
 
-**Supported values**:
+**Possible inputs**:
 
 - An array of paths relative to the project directory (`$CI_PROJECT_DIR`).
   You can use wildcards that use [glob](https://en.wikipedia.org/wiki/Glob_(programming))
@@ -1695,8 +1684,6 @@ Use the `cache:paths` keyword to choose which files or directories to cache.
     [`doublestar.Glob`](https://pkg.go.dev/github.com/bmatcuk/doublestar@v1.2.2?tab=doc#Match).
   - In GitLab Runner 12.10 and earlier,
     [`filepath.Match`](https://pkg.go.dev/path/filepath#Match).
-
-[CI/CD variables](../variables/where_variables_can_be_used.md#gitlab-ciyml-file) are supported.
 
 **Example of `cache:paths`**:
 
@@ -1735,7 +1722,7 @@ Must be used with `cache: paths`, or nothing is cached.
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
 
-**Supported values**:
+**Possible inputs**:
 
 - A string.
 - A predefined [CI/CD variable](../variables/where_variables_can_be_used.md#gitlab-ciyml-file).
@@ -1783,7 +1770,7 @@ which speeds up subsequent pipeline runs.
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
 
-**Supported values**:
+**Possible inputs**:
 
 - An array of one or two file paths.
 
@@ -1824,10 +1811,10 @@ Use `cache:key:prefix` to combine a prefix with the SHA computed for [`cache:key
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
 
-**Supported values**:
+**Possible inputs**:
 
-- A string.
-- A predefined [CI/CD variable](../variables/where_variables_can_be_used.md#gitlab-ciyml-file).
+- A string
+- A [predefined variables](../variables/index.md)
 - A combination of both.
 
 **Example of `cache:key:prefix`**:
@@ -1870,7 +1857,7 @@ Caching untracked files can create unexpectedly large caches if the job download
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
 
-**Supported values**:
+**Possible inputs**:
 
 - `true` or `false` (default).
 
@@ -1915,7 +1902,7 @@ cache keys used by protected branches.
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
 
-**Supported values**:
+**Possible inputs**:
 
 - `true` or `false` (default).
 
@@ -1937,7 +1924,7 @@ Must be used with `cache: paths`, or nothing is cached.
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
 
-**Supported values**:
+**Possible inputs**:
 
 - `on_success` (default): Save the cache only when the job succeeds.
 - `on_failure`: Save the cache only when the job fails.
@@ -1977,7 +1964,7 @@ Must be used with `cache: paths`, or nothing is cached.
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
 
-**Supported values**:
+**Possible inputs**:
 
 - `pull`
 - `push`
@@ -2023,7 +2010,7 @@ in the `fallback_keys` section.
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
 
-**Supported values**:
+**Possible inputs**:
 
 - An array of cache keys
 
@@ -2050,7 +2037,7 @@ line in the job output matches the regular expression.
 To extract the code coverage value from the match, GitLab uses
 this smaller regular expression: `\d+(?:\.\d+)?`.
 
-**Supported values**:
+**Possible inputs**:
 
 - An RE2 regular expression. Must start and end with `/`. Must match the coverage number.
   May match surrounding text as well, so you don't need to use a regular expression character group
@@ -2097,7 +2084,7 @@ be `dast`.
 
 **Keyword type**: Job keyword. You can use only as part of a job.
 
-**Supported values**: One each of `site_profile` and `scanner_profile`.
+**Possible inputs**: One each of `site_profile` and `scanner_profile`.
 
 - Use `site_profile` to specify the site profile to be used in the job.
 - Use `scanner_profile` to specify the scanner profile to be used in the job.
@@ -2141,7 +2128,7 @@ and the job fetches all artifacts from those jobs.
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
-**Supported values**:
+**Possible inputs**:
 
 - The names of jobs to fetch artifacts from.
 - An empty array (`[]`), to configure the job to not download any artifacts.
@@ -2202,7 +2189,7 @@ Use `environment` to define the [environment](../environments/index.md) that a j
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
-**Supported values**: The name of the environment the job deploys to, in one of these
+**Possible inputs**: The name of the environment the job deploys to, in one of these
 formats:
 
 - Plain text, including letters, digits, spaces, and these characters: `-`, `_`, `/`, `$`, `{`, `}`.
@@ -2231,7 +2218,7 @@ Common environment names are `qa`, `staging`, and `production`, but you can use 
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
-**Supported values**: The name of the environment the job deploys to, in one of these
+**Possible inputs**: The name of the environment the job deploys to, in one of these
 formats:
 
 - Plain text, including letters, digits, spaces, and these characters: `-`, `_`, `/`, `$`, `{`, `}`.
@@ -2255,7 +2242,7 @@ Set a URL for an [environment](../environments/index.md).
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
-**Supported values**: A single URL, in one of these formats:
+**Possible inputs**: A single URL, in one of these formats:
 
 - Plain text, like `https://prod.example.com`.
 - [CI/CD variables](../variables/where_variables_can_be_used.md#gitlab-ciyml-file),
@@ -2296,7 +2283,7 @@ Use the `action` keyword to specify how the job interacts with the environment.
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
-**Supported values**: One of the following keywords:
+**Possible inputs**: One of the following keywords:
 
 | **Value** | **Description** |
 |:----------|:----------------|
@@ -2323,14 +2310,13 @@ stop_review_app:
 #### `environment:auto_stop_in`
 
 > - CI/CD variable support [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/365140) in GitLab 15.4.
-> - [Updated](https://gitlab.com/gitlab-org/gitlab/-/issues/437133) to support `prepare`, `access` and `verify` environment actions in GitLab 17.7.
 
 The `auto_stop_in` keyword specifies the lifetime of the environment. When an environment expires, GitLab
 automatically stops it.
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
-**Supported values**: A period of time written in natural language. For example,
+**Possible inputs**: A period of time written in natural language. For example,
 these are all equivalent:
 
 - `168 hours`
@@ -2353,30 +2339,16 @@ review_app:
 When the environment for `review_app` is created, the environment's lifetime is set to `1 day`.
 Every time the review app is deployed, that lifetime is also reset to `1 day`.
 
-The `auto_stop_in` keyword can be used for all [environment actions](#environmentaction) except `stop`.
-Some actions can be used to reset the scheduled stop time for the environment. For more information, see
-[Access an environment for preparation or verification purposes](../../ci/environments/index.md#access-an-environment-for-preparation-or-verification-purposes).
-
 **Related topics**:
 
 - [Environments auto-stop documentation](../environments/index.md#stop-an-environment-after-a-certain-time-period).
 
 #### `environment:kubernetes`
 
-> - `agent` keyword [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/467912) in GitLab 17.6.
-> - `namespace` and `flux_resource_path` keywords [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/500164) in GitLab 17.7.
-
-Use the `kubernetes` keyword to configure the [dashboard for Kubernetes](../environments/kubernetes_dashboard.md)
-for an environment.
+Use the `kubernetes` keyword to configure deployments to a
+[Kubernetes cluster](../../user/infrastructure/clusters/index.md) that is associated with your project.
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
-
-**Supported values**:
-
-- `agent`: A string specifying the [GitLab agent for Kubernetes](../../user/clusters/agent/index.md). The format is `path/to/agent/project:agent-name`.
-- `namespace`: A string representing the Kubernetes namespace. It needs to be set together with the `agent` keyword.
-- `flux_resource_path`: A string representing the path to the Flux resource. This must be the full resource path. It needs to be set together with the
-  `agent` and `namespace` keywords.
 
 **Example of `environment:kubernetes`**:
 
@@ -2387,25 +2359,21 @@ deploy:
   environment:
     name: production
     kubernetes:
-      agent: path/to/agent/project:agent-name
-      namespace: my-namespace
-      flux_resource_path: helm.toolkit.fluxcd.io/v2/namespaces/gitlab-agent/helmreleases/gitlab-agent
+      namespace: production
 ```
 
 This configuration sets up the `deploy` job to deploy to the `production`
-environment, associates the [agent](../../user/clusters/agent/index.md) named `agent-name` with the environment,
-and configures the [dashboard for Kubernetes](../environments/kubernetes_dashboard.md) for an environment with
-the namespace `my-namespace` and the `flux_resource_path` set to
-`helm.toolkit.fluxcd.io/v2/namespaces/gitlab-agent/helmreleases/gitlab-agent`.
+environment, using the `production`
+[Kubernetes namespace](https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/).
 
 **Additional details**:
 
-- To use the dashboard, you must
-  [install the GitLab agent for Kubernetes](../../user/clusters/agent/install/index.md) and
-  [configure `user_access`](../../user/clusters/agent/user_access.md)
-  for the environment's project or its parent group.
-- The user running the job must be authorized to access the cluster agent.
-  Otherwise, it will ignore `agent`, `namespace` and `flux_resource_path` attributes.
+- Kubernetes configuration is not supported for Kubernetes clusters
+  [managed by GitLab](../../user/project/clusters/gitlab_managed_clusters.md).
+
+**Related topics**:
+
+- [Available settings for `kubernetes`](../environments/configure_kubernetes_deployments.md).
 
 #### `environment:deployment_tier`
 
@@ -2413,7 +2381,7 @@ Use the `deployment_tier` keyword to specify the tier of the deployment environm
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
-**Supported values**: One of the following:
+**Possible inputs**: One of the following:
 
 - `production`
 - `staging`
@@ -2473,7 +2441,7 @@ and is a little more flexible and readable.
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
-**Supported values**:
+**Possible inputs**:
 
 - The name of another job in the pipeline.
 - A list (array) of names of other jobs in the pipeline.
@@ -2482,16 +2450,18 @@ and is a little more flexible and readable.
 
 ```yaml
 .tests:
+  script: rake test
   stage: test
-  image: ruby:3.0
+  only:
+    refs:
+      - branches
 
 rspec:
   extends: .tests
   script: rake rspec
-
-rubocop:
-  extends: .tests
-  script: bundle exec rubocop
+  only:
+    variables:
+      - $RSPEC
 ```
 
 In this example, the `rspec` job uses the configuration from the `.tests` template job.
@@ -2501,18 +2471,17 @@ When creating the pipeline, GitLab:
 - Merges the `.tests` content with the `rspec` job.
 - Doesn't merge the values of the keys.
 
-The combined configuration is equivalent to these jobs:
+The result is this `rspec` job:
 
 ```yaml
 rspec:
-  stage: test
-  image: ruby:3.0
   script: rake rspec
-
-rubocop:
   stage: test
-  image: ruby:3.0
-  script: bundle exec rubocop
+  only:
+    refs:
+      - branches
+    variables:
+      - $RSPEC
 ```
 
 **Additional details**:
@@ -2539,7 +2508,7 @@ at certain stages of job execution, like before retrieving the Git repository.
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
 
-**Supported values**:
+**Possible inputs**:
 
 - A hash of hooks and their commands. Available hooks: `pre_get_sources_script`.
 
@@ -2555,7 +2524,7 @@ You can use it for example to:
 - Adjust the [Git configuration](../jobs/index.md#get_sources-job-section-fails-because-of-an-http2-problem).
 - Export [tracing variables](../../topics/git/troubleshooting_git.md#debug-git-with-traces).
 
-**Supported values**: An array including:
+**Possible inputs**: An array including:
 
 - Single line commands.
 - Long commands [split over multiple lines](script.md#split-long-commands).
@@ -2584,16 +2553,16 @@ DETAILS:
 **Offering:** GitLab.com
 **Status:** Beta
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/142054) in GitLab 16.9 [with a flag](../../administration/feature_flags.md) named `google_cloud_support_feature_flag`. This feature is in [beta](../../policy/development_stages_support.md).
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/142054) in GitLab 16.9 [with a flag](../../administration/feature_flags.md) named `google_cloud_support_feature_flag`. This feature is in [beta](../../policy/experiment-beta-support.md).
 > - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/150472) in GitLab 17.1. Feature flag `google_cloud_support_feature_flag` removed.
 
-This feature is in [beta](../../policy/development_stages_support.md).
+This feature is in [beta](../../policy/experiment-beta-support.md).
 
 Use `identity` to authenticate with third party services using identity federation.
 
 **Keyword type**: Job keyword. You can use it only as part of a job or in the [`default:` section](#default).
 
-**Supported values**: An identifier. Supported providers:
+**Possible inputs**: An identifier. Supported providers:
 
 - `google_cloud`: Google Cloud. Must be configured with the [Google Cloud IAM integration](../../integration/google_cloud_iam.md).
 
@@ -2618,7 +2587,7 @@ job_with_workload_identity:
 Use `id_tokens` to create [JSON web tokens (JWT)](https://www.rfc-editor.org/rfc/rfc7519) to authenticate with third party services. All
 JWTs created this way support OIDC authentication. The required `aud` sub-keyword is used to configure the `aud` claim for the JWT.
 
-**Supported values**:
+**Possible inputs**:
 
 - Token names with their `aud` claims. `aud` supports:
   - A single string.
@@ -2657,7 +2626,7 @@ Use `image` to specify a Docker image that the job runs in.
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
 
-**Supported values**: The name of the image, including the registry path if needed, in one of these formats:
+**Possible inputs**: The name of the image, including the registry path if needed, in one of these formats:
 
 - `<image-name>` (Same as using `<image-name>` with the `latest` tag)
 - `<image-name>:<tag>`
@@ -2694,7 +2663,7 @@ The name of the Docker image that the job runs in. Similar to [`image`](#image) 
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
 
-**Supported values**: The name of the image, including the registry path if needed, in one of these formats:
+**Possible inputs**: The name of the image, including the registry path if needed, in one of these formats:
 
 - `<image-name>` (Same as using `<image-name>` with the `latest` tag)
 - `<image-name>:<tag>`
@@ -2726,7 +2695,7 @@ where each shell token is a separate string in the array.
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
 
-**Supported values**:
+**Possible inputs**:
 
 - A string.
 
@@ -2754,7 +2723,7 @@ Use `image:docker` to pass options to the Docker executor of a GitLab Runner.
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
 
-**Supported values**:
+**Possible inputs**:
 
 A hash of options for the Docker executor, which can include:
 
@@ -2790,7 +2759,7 @@ The pull policy that the runner uses to fetch the Docker image.
 
 **Keyword type**: Job keyword. You can use it only as part of a job or in the [`default` section](#default).
 
-**Supported values**:
+**Possible inputs**:
 
 - A single pull policy, or multiple pull policies in an array.
   Can be `always`, `if-not-present`, or `never`.
@@ -2824,7 +2793,7 @@ job2:
 
 ### `inherit`
 
-Use `inherit` to [control inheritance of default keywords and variables](../jobs/index.md#control-the-inheritance-of-default-keywords-and-variables).
+Use `inherit` to [control inheritance of default keywords and variables](../jobs/index.md#control-the-inheritance-of-default-keywords-and-global-variables).
 
 #### `inherit:default`
 
@@ -2832,7 +2801,7 @@ Use `inherit:default` to control the inheritance of [default keywords](#default)
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
-**Supported values**:
+**Possible inputs**:
 
 - `true` (default) or `false` to enable or disable the inheritance of all default keywords.
 - A list of specific default keywords to inherit.
@@ -2864,30 +2833,30 @@ job2:
 
 #### `inherit:variables`
 
-Use `inherit:variables` to control the inheritance of [default variables](#default-variables) keywords.
+Use `inherit:variables` to control the inheritance of [global variables](#variables) keywords.
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
-**Supported values**:
+**Possible inputs**:
 
-- `true` (default) or `false` to enable or disable the inheritance of all default variables.
+- `true` (default) or `false` to enable or disable the inheritance of all global variables.
 - A list of specific variables to inherit.
 
 **Example of `inherit:variables`**:
 
 ```yaml
 variables:
-  VARIABLE1: "This is default variable 1"
-  VARIABLE2: "This is default variable 2"
-  VARIABLE3: "This is default variable 3"
+  VARIABLE1: "This is variable 1"
+  VARIABLE2: "This is variable 2"
+  VARIABLE3: "This is variable 3"
 
 job1:
-  script: echo "This job does not inherit any default variables."
+  script: echo "This job does not inherit any global variables."
   inherit:
     variables: false
 
 job2:
-  script: echo "This job inherits only the two listed default variables. It does not inherit 'VARIABLE3'."
+  script: echo "This job inherits only the two listed global variables. It does not inherit 'VARIABLE3'."
   inherit:
     variables:
       - VARIABLE1
@@ -2896,7 +2865,7 @@ job2:
 
 **Additional details**:
 
-- You can also list default variables to inherit on one line: `variables: [VARIABLE1, VARIABLE2]`
+- You can also list global variables to inherit on one line: `variables: [VARIABLE1, VARIABLE2]`
 
 ### `interruptible`
 
@@ -2906,7 +2875,7 @@ Use `interruptible` to configure the [auto-cancel redundant pipelines](../pipeli
 feature to cancel a job before it completes if a new pipeline on the same ref starts for a newer commit. If the feature
 is disabled, the keyword has no effect. The new pipeline must be for a commit with new changes. For example,
 the **Auto-cancel redundant pipelines** feature has no effect
-if you select **New pipeline** in the UI to run a pipeline for the same commit.
+if you select **Run pipeline** in the UI to run a pipeline for the same commit.
 
 The behavior of the **Auto-cancel redundant pipelines** feature can be controlled by
 the [`workflow:auto_cancel:on_new_commit`](#workflowauto_cancelon_new_commit) setting.
@@ -2914,7 +2883,7 @@ the [`workflow:auto_cancel:on_new_commit`](#workflowauto_cancelon_new_commit) se
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
 
-**Supported values**:
+**Possible inputs**:
 
 - `true` or `false` (default).
 
@@ -2988,38 +2957,38 @@ In this example, a new pipeline causes a running pipeline to cancel `step-1` and
 **Additional details**:
 
 - Only set `interruptible: true` if the job can be safely canceled after it has started,
-  like a build job. Deployment jobs usually shouldn't be canceled, to prevent partial deployments.
+  like a build job. Deployment jobs usually shouldn't be cancelled, to prevent partial deployments.
 - When using the default behavior or `workflow:auto_cancel:on_new_commit: conservative`:
   - A job that has not started yet is always considered `interruptible: true`, regardless of the job's configuration.
     The `interruptible` configuration is only considered after the job starts.
-  - **Running** pipelines are only canceled if all running jobs are configured with `interruptible: true` or
+  - **Running** pipelines are only cancelled if all running jobs are configured with `interruptible: true` or
     no jobs configured with `interruptible: false` have started at any time.
     After a job with `interruptible: false` starts, the entire pipeline is no longer
     considered interruptible.
   - If the pipeline triggered a downstream pipeline, but no job with `interruptible: false`
-    in the downstream pipeline has started yet, the downstream pipeline is also canceled.
+    in the downstream pipeline has started yet, the downstream pipeline is also cancelled.
 - You can add an optional manual job with `interruptible: false` in the first stage of
   a pipeline to allow users to manually prevent a pipeline from being automatically
-  canceled. After a user starts the job, the pipeline cannot be canceled by the
+  cancelled. After a user starts the job, the pipeline cannot be canceled by the
   **Auto-cancel redundant pipelines** feature.
 - When using `interruptible` with a [trigger job](#trigger):
   - The triggered downstream pipeline is never affected by the trigger job's `interruptible` configuration.
   - If [`workflow:auto_cancel`](#workflowauto_cancelon_new_commit) is set to `conservative`,
     the trigger job's `interruptible` configuration has no effect.
   - If [`workflow:auto_cancel`](#workflowauto_cancelon_new_commit) is set to `interruptible`,
-    a trigger job with `interruptible: true` can be automatically canceled.
+    a trigger job with `interruptible: true` can be automatically cancelled.
 
 ### `needs`
 
 Use `needs` to execute jobs out-of-order. Relationships between jobs
-that use `needs` can be visualized as a [directed acyclic graph](../yaml/needs.md).
+that use `needs` can be visualized as a [directed acyclic graph](../directed_acyclic_graph/index.md).
 
 You can ignore stage ordering and run some jobs without waiting for others to complete.
 Jobs in multiple stages can run concurrently.
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
-**Supported values**:
+**Possible inputs**:
 
 - An array of jobs (maximum of 50 jobs).
 - An empty array (`[]`), to set the job to start as soon as the pipeline is created.
@@ -3072,7 +3041,7 @@ This example creates four paths of execution:
 - The maximum number of jobs that a single job can have in the `needs` array is limited:
   - For GitLab.com, the limit is 50. For more information, see
     [issue 350398](https://gitlab.com/gitlab-org/gitlab/-/issues/350398).
-  - For self-managed instances, the default limit is 50. This limit [can be changed](../../administration/cicd/index.md#set-the-needs-job-limit).
+  - For self-managed instances, the default limit is 50. This limit [can be changed](../../administration/cicd.md#set-the-needs-job-limit).
 - If `needs` refers to a job that uses the [`parallel`](#parallel) keyword,
   it depends on all jobs created in parallel, not just one job. It also downloads
   artifacts from all the parallel jobs by default. If the artifacts have the same
@@ -3097,7 +3066,7 @@ downloaded in jobs that use `needs`.
 
 **Keyword type**: Job keyword. You can use it only as part of a job. Must be used with `needs:job`.
 
-**Supported values**:
+**Possible inputs**:
 
 - `true` (default) or `false`.
 
@@ -3153,7 +3122,7 @@ from the latest successful run of the specified job.
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
-**Supported values**:
+**Possible inputs**:
 
 - `needs:project`: A full project path, including namespace and group.
 - `job`: The job to download artifacts from.
@@ -3204,8 +3173,8 @@ build_job:
   or the group/project must have public visibility.
 - You can't use `needs:project` in the same job as [`trigger`](#trigger).
 - When using `needs:project` to download artifacts from another pipeline, the job does not wait for
-  the needed job to complete. [Using `needs` to wait for jobs to complete](../yaml/needs.md)
-  is limited to jobs in the same pipeline. Make sure that the needed job in the other
+  the needed job to complete. [Directed acyclic graph](../directed_acyclic_graph/index.md)
+  behavior is limited to jobs in the same pipeline. Make sure that the needed job in the other
   pipeline completes before the job that needs it tries to download the artifacts.
 - You can't download artifacts from jobs that run in [`parallel`](#parallel).
 - Support [CI/CD variables](../variables/index.md) in `project`, `job`, and `ref`.
@@ -3222,7 +3191,7 @@ its parent pipeline or another child pipeline in the same parent-child pipeline 
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
-**Supported values**:
+**Possible inputs**:
 
 - `needs:pipeline`: A pipeline ID. Must be a pipeline present in the same parent-child pipeline hierarchy.
 - `job`: The job to download artifacts from.
@@ -3337,7 +3306,7 @@ replicated to the job.
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
-**Supported values**:
+**Possible inputs**:
 
 - A full project path, including namespace and group. If the
   project is in the same group or namespace, you can omit them from the `project`
@@ -3368,7 +3337,7 @@ Use `needs:parallel:matrix` to execute jobs out-of-order depending on paralleliz
 
 **Keyword type**: Job keyword. You can use it only as part of a job. Must be used with `needs:job`.
 
-**Supported values**: An array of hashes of variables:
+**Possible inputs**: An array of hashes of variables:
 
 - The variables and values must be selected from the variables and values defined in the `parallel:matrix` job.
 
@@ -3469,7 +3438,7 @@ Use `publish` to configure the content directory of a [`pages` job](#pages).
 
 **Keyword type**: Job keyword. You can use it only as part of a `pages` job.
 
-**Supported values**: A path to a directory containing the Pages content.
+**Possible inputs**: A path to a directory containing the Pages content.
 
 **Example of `publish`**:
 
@@ -3496,30 +3465,20 @@ as an artifact and published with GitLab Pages.
 DETAILS:
 **Tier:** Premium, Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
-**Status:** Beta
+**Status:** Experiment
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/129534) in GitLab 16.7 as an [experiment](../../policy/development_stages_support.md) [with a flag](../../user/feature_flags.md) named `pages_multiple_versions_setting`, disabled by default.
-> - [Enabled on GitLab.com, self-managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/issues/422145) in GitLab 17.4.
-> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/507423) to allow periods in GitLab 17.8.
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/129534) in GitLab 16.7 as an [experiment](../../policy/experiment-beta-support.md) [with a flag](../../user/feature_flags.md) named `pages_multiple_versions_setting`, disabled by default.
 
 FLAG:
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
-This feature is available for testing, but not ready for production use.
+On self-managed GitLab, by default this feature is not available. To make it available,
+an administrator can [enable the feature flag](../../administration/feature_flags.md) named
+`pages_multiple_versions_setting`. On GitLab.com and GitLab Dedicated, this feature is not available. This feature is not ready for production use.
 
 Use `pages.path_prefix` to configure a path prefix for [parallel deployments](../../user/project/pages/index.md#parallel-deployments) of GitLab Pages.
 
 **Keyword type**: Job keyword. You can use it only as part of a `pages` job.
 
-**Supported values**:
-
-- A string
-- [CI/CD variables](../variables/where_variables_can_be_used.md#gitlab-ciyml-file)
-- A combination of both
-
-The given value is converted to lowercase and shortened to 63 bytes.
-Everything except alphanumeric characters or periods is replaced with a hyphen.
-Leading and trailing hyphens or periods are not permitted.
+**Possible inputs**: A string, a [CI/CD variables](../variables/where_variables_can_be_used.md#gitlab-ciyml-file), or a combination of both. The given value is converted to lowercase, shortened to 63 bytes, and everything except alphanumeric characters is replaced with a hyphen. Leading and trailing hyphens are not permitted.
 
 **Example of `pages.path_prefix`**:
 
@@ -3549,13 +3508,12 @@ Use `expire_in` to specify how long a deployment should be available before
 it expires. After the deployment is expired, it's deactivated by a cron
 job running every 10 minutes.
 
-By default, [parallel deployments](../../user/project/pages/index.md#parallel-deployments) expire
-automatically after 24 hours.
-To disable this behavior, set the value to `never`.
+Extra deployments expire by default. To prevent them from expiring, set the
+value to `never`.
 
 **Keyword type**: Job keyword. You can use it only as part of a `pages` job.
 
-**Supported values**: The expiry time. If no unit is provided, the time is in seconds.
+**Possible inputs**: The expiry time. If no unit is provided, the time is in seconds.
 Valid values include:
 
 - `'42'`
@@ -3594,7 +3552,7 @@ Parallel jobs are named sequentially from `job_name 1/N` to `job_name N/N`.
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
-**Supported values**:
+**Possible inputs**:
 
 - A numeric value from `1` to `200`.
 
@@ -3633,7 +3591,7 @@ Multiple runners must exist, or a single runner must be configured to run multip
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
-**Supported values**: An array of hashes of variables:
+**Possible inputs**: An array of hashes of variables:
 
 - The variable names can use only numbers, letters, and underscores (`_`).
 - The values must be either a string, or an array of strings.
@@ -3680,7 +3638,7 @@ deploystacks: [vultr, processing]
 
 - `parallel:matrix` jobs add the variable values to the job names to differentiate
   the jobs from each other, but [large values can cause names to exceed limits](https://gitlab.com/gitlab-org/gitlab/-/issues/362262):
-  - [Job names](../jobs/index.md#job-name) must be 255 characters or fewer.
+  - Job names must be [255 characters or fewer](../jobs/index.md#job-name-limitations).
   - When using [`needs`](#needs), job names must be 128 characters or fewer.
 - You cannot create multiple matrix configurations with the same variable values but different variable names.
   Job names are generated from the variable values, not the variable names, so matrix entries
@@ -3722,7 +3680,7 @@ If you use the [Shell executor](https://docs.gitlab.com/runner/executors/shell.h
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
-**Supported values**: The `release` subkeys:
+**Possible inputs**: The `release` subkeys:
 
 - [`tag_name`](#releasetag_name)
 - [`tag_message`](#releasetag_message) (optional)
@@ -3785,7 +3743,7 @@ New tags use the SHA associated with the pipeline.
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
-**Supported values**:
+**Possible inputs**:
 
 - A tag name.
 
@@ -3830,7 +3788,7 @@ If omitted, a lightweight tag is created.
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
-**Supported values**:
+**Possible inputs**:
 
 - A text string.
 
@@ -3851,7 +3809,7 @@ The release name. If omitted, it is populated with the value of `release: tag_na
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
-**Supported values**:
+**Possible inputs**:
 
 - A text string.
 
@@ -3870,7 +3828,7 @@ The long description of the release.
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
-**Supported values**:
+**Possible inputs**:
 
 - A string with the long description.
 - The path to a file that contains the description.
@@ -3901,7 +3859,7 @@ The `ref` for the release, if the `release: tag_name` doesn't exist yet.
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
-**Supported values**:
+**Possible inputs**:
 
 - A commit SHA, another tag name, or a branch name.
 
@@ -3913,7 +3871,7 @@ The title of each milestone the release is associated with.
 
 The date and time when the release is ready.
 
-**Supported values**:
+**Possible inputs**:
 
 - A date enclosed in quotes and expressed in ISO 8601 format.
 
@@ -3964,7 +3922,7 @@ can be deployed to, but only one deployment can occur per device at any given ti
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
-**Supported values**:
+**Possible inputs**:
 
 - Only letters, digits, `-`, `_`, `/`, `$`, `{`, `}`, `.`, and spaces.
   It can't start or end with `/`. CI/CD variables [are supported](../variables/where_variables_can_be_used.md#gitlab-ciyml-file).
@@ -3998,7 +3956,7 @@ to select which failures to retry on.
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
 
-**Supported values**:
+**Possible inputs**:
 
 - `0` (default), `1`, or `2`.
 
@@ -4031,7 +3989,7 @@ Use `retry:when` with `retry:max` to retry jobs for only specific failure cases.
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
 
-**Supported values**:
+**Possible inputs**:
 
 - A single failure type, or an array of one or more failure types:
 
@@ -4087,7 +4045,6 @@ test:
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/430037) in GitLab 16.10 [with a flag](../../administration/feature_flags.md) named `ci_retry_on_exit_codes`. Disabled by default.
 > - [Enabled on GitLab.com and self-managed](https://gitlab.com/gitlab-org/gitlab/-/issues/430037) in GitLab 16.11.
-> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/452412) in GitLab 17.5. Feature flag `ci_retry_on_exit_codes` removed.
 
 Use `retry:exit_codes` with `retry:max` to retry jobs for only specific failure cases.
 `retry:max` is the maximum number of retries, like [`retry`](#retry), and can be
@@ -4096,7 +4053,7 @@ Use `retry:exit_codes` with `retry:max` to retry jobs for only specific failure 
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
 
-**Supported values**:
+**Possible inputs**:
 
 - A single exit code.
 - An array of exit codes.
@@ -4182,7 +4139,7 @@ Use `rules:if` clauses to specify when to add a job to a pipeline:
 **Keyword type**: Job-specific and pipeline-specific. You can use it as part of a job
 to configure the job behavior, or with [`workflow`](#workflow) to configure the pipeline behavior.
 
-**Supported values**:
+**Possible inputs**:
 
 - A [CI/CD variable expression](../jobs/job_rules.md#cicd-variable-expressions).
 
@@ -4239,7 +4196,7 @@ or [merge request pipelines](../pipelines/merge_request_pipelines.md), though
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
-**Supported values**:
+**Possible inputs**:
 
 An array including any number of:
 
@@ -4294,6 +4251,8 @@ In this example:
 - You can use the `$` character for both variables and paths. For example, if the
   `$VAR` variable exists, its value is used. If it does not exist, the `$` is interpreted
   as being part of a path.
+- You cannot use [nested variables](../variables/where_variables_can_be_used.md#nested-variable-expansion)
+  with `changes`. See [issue 425803](hhttps://gitlab.com/gitlab-org/gitlab/-/issues/425803) for more details.
 
 **Related topics**:
 
@@ -4311,9 +4270,9 @@ any subkeys. All additional details and related topics are the same.
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
-**Supported values**:
+**Possible inputs**:
 
-- Same as `rules:changes` above.
+- An array of file paths. File paths can include [CI/CD variables](../variables/where_variables_can_be_used.md#gitlab-ciyml-file).
 
 **Example of `rules:changes:paths`**:
 
@@ -4347,7 +4306,7 @@ listed under [`rules:changes:paths`](#ruleschangespaths).
 
 **Keyword type**: Job keyword. You can use it only as part of a job, and it must be combined with `rules:changes:paths`.
 
-**Supported values**:
+**Possible inputs**:
 
 - A branch name, like `main`, `branch1`, or `refs/heads/branch1`.
 - A tag name, like `tag1` or `refs/tags/tag1`.
@@ -4382,13 +4341,12 @@ relative to `refs/heads/branch1` and the pipeline source is a merge request even
 #### `rules:exists`
 
 > - CI/CD variable support [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/283881) in GitLab 15.6.
-> - Maximum number of checks against `exists` patterns or file paths [increased](https://gitlab.com/gitlab-org/gitlab/-/issues/227632) from 10,000 to 50,000 in GitLab 17.7.
 
 Use `exists` to run a job when certain files exist in the repository.
 
 **Keyword type**: Job keyword. You can use it as part of a job or an [`include`](#include).
 
-**Supported values**:
+**Possible inputs**:
 
 - An array of file paths. Paths are relative to the project directory (`$CI_PROJECT_DIR`)
   and can't directly link outside it. File paths can use glob patterns and
@@ -4419,16 +4377,21 @@ In this example:
 
 **Additional details**:
 
+- CI/CD variables used with `rules:exists` have some limitations:
+  - You cannot use [nested variables](../variables/where_variables_can_be_used.md#nested-variable-expansion)
+    with `exists`. See [issue 411344](https://gitlab.com/gitlab-org/gitlab/-/issues/411344) for more details.
+  - In some cases you cannot use `/` or `./` in a CI/CD variable with `exists`.
+    See [issue 386595](https://gitlab.com/gitlab-org/gitlab/-/issues/386595) for more details.
 - Glob patterns are interpreted with Ruby's [`File.fnmatch`](https://docs.ruby-lang.org/en/master/File.html#method-c-fnmatch)
   with the [flags](https://docs.ruby-lang.org/en/master/File/Constants.html#module-File::Constants-label-Filename+Globbing+Constants+-28File-3A-3AFNM_-2A-29)
   `File::FNM_PATHNAME | File::FNM_DOTMATCH | File::FNM_EXTGLOB`.
-- For performance reasons, GitLab performs a maximum of 50,000 checks against
-  `exists` patterns or file paths. After the 50,000th check, rules with patterned
+- For performance reasons, GitLab performs a maximum of 10,000 checks against
+  `exists` patterns or file paths. After the 10,000th check, rules with patterned
   globs always match. In other words, the `exists` rule always assumes a match in
-  projects with more than 50,000 files, or if there are fewer than 50,000 files but
-  the `exists` rules are checked more than 50,000 times.
-  - If there are multiple patterned globs, the limit is 50,000 divided by the number
-    of globs. For example, a rule with 5 patterned globs has file limit of 10,000.
+  projects with more than 10,000 files, or if there are fewer than 10,000 files but
+  the `exists` rules are checked more than 10,000 times.
+  - If there are multiple patterned globs, the limit is 10,000 divided by the number
+    of globs. For example, a rule with 4 patterned globs has file limit of 2500.
 - A maximum of 50 patterns or file paths can be defined per `rules:exists` section.
 - `exists` resolves to `true` if any of the listed files are found (an `OR` operation).
 - With job-level `rules:exists`, GitLab searches for the files in the project and
@@ -4451,7 +4414,7 @@ any subkeys. All additional details are the same.
 
 **Keyword type**: Job keyword. You can use it as part of a job or an [`include`](#include).
 
-**Supported values**:
+**Possible inputs**:
 
 - An array of file paths.
 
@@ -4491,7 +4454,7 @@ listed under [`rules:exists:paths`](#rulesexistspaths). Must be used with `rules
 
 **Keyword type**: Job keyword. You can use it as part of a job or an [`include`](#include), and it must be combined with `rules:exists:paths`.
 
-**Supported values**:
+**Possible inputs**:
 
 - `exists:project`: A full project path, including namespace and group.
 - `exists:ref`: Optional. The commit ref to use to search for the file. The ref can be a tag, branch name, or SHA. Defaults to the `HEAD` of the project when not specified.
@@ -4523,14 +4486,16 @@ if reached when evaluating a job's rules.
 
 **Keyword type**: Job-specific. You can use it only as part of a job.
 
-**Supported values**:
+**Possible inputs**:
 
-- `on_success` (default): Run the job only when no jobs in earlier stages fail.
+- `on_success` (default): Run the job only when no jobs in earlier stages fail
+  or are allowed to fail with [`allow_failure: true`](#allow_failure). `on_success`
+  is the default behavior when you combine `when` with `if`, `changes`, or `exists`.
 - `on_failure`: Run the job only when at least one job in an earlier stage fails.
 - `never`: Don't run the job regardless of the status of jobs in earlier stages.
 - `always`: Run the job regardless of the status of jobs in earlier stages.
 - `manual`: Add the job to the pipeline as a [manual job](../jobs/job_control.md#create-a-job-that-must-be-run-manually).
-  The default value for [`allow_failure`](#allow_failure) changes to `false`.
+  When using `rules:when` with `manual`, `allow_failure` defaults to `false`.
 - `delayed`: Add the job to the pipeline as a [delayed job](../jobs/job_control.md#run-a-job-after-a-delay).
 
 **Example of `rules:when`**:
@@ -4553,17 +4518,6 @@ In this example, `job1` is added to pipelines:
 - For feature branches as a delayed job.
 - In all other cases as a manual job.
 
-**Additional details**:
-
-- When evaluating the status of jobs for `on_success` and `on_failure`:
-  - Jobs with [`allow_failure: true`](#allow_failure) in earlier stages are considered successful, even if they failed.
-  - Skipped jobs in earlier stages, for example [manual jobs that have not been started](../jobs/job_control.md#create-a-job-that-must-be-run-manually),
-    are considered successful.
-- When using `rules:when: manual` to [add a manual job](../jobs/job_control.md#create-a-job-that-must-be-run-manually):
-  - [`allow_failure`](#allow_failure) becomes `false` by default. This default is the opposite of
-    using [`when: manual`](#when) to add a manual job.
-  - To achieve the same behavior as `when: manual` defined outside of `rules`, set [`rules: allow_failure`](#rulesallow_failure) to `true`.
-
 #### `rules:allow_failure`
 
 Use [`allow_failure: true`](#allow_failure) in `rules` to allow a job to fail
@@ -4576,7 +4530,7 @@ job to run before continuing.
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
-**Supported values**:
+**Possible inputs**:
 
 - `true` or `false`. Defaults to `false` if not defined.
 
@@ -4607,7 +4561,7 @@ Use `needs` in rules to update a job's [`needs`](#needs) for specific conditions
 
 **Keyword type**: Job-specific. You can use it only as part of a job.
 
-**Supported values**:
+**Possible inputs**:
 
 - An array of job names as strings.
 - A hash with a job name, optionally with additional attributes.
@@ -4654,7 +4608,7 @@ Use [`variables`](#variables) in `rules` to define variables for specific condit
 
 **Keyword type**: Job-specific. You can use it only as part of a job.
 
-**Supported values**:
+**Possible inputs**:
 
 - A hash of variables in the format `VARIABLE-NAME: value`.
 
@@ -4684,7 +4638,7 @@ Use `interruptible` in rules to update a job's [`interruptible`](#interruptible)
 
 **Keyword type**: Job-specific. You can use it only as part of a job.
 
-**Supported values**:
+**Possible inputs**:
 
 - `true` or `false`.
 
@@ -4711,9 +4665,10 @@ DETAILS:
 **Status:** Experiment
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/440487) in GitLab 17.3 [with a flag](../../administration/feature_flags.md) named `pipeline_run_keyword`. Disabled by default. Requires GitLab Runner 17.1.
-> - Feature flag `pipeline_run_keyword` [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/471925) in GitLab 17.5.
 
-NOTE:
+FLAG:
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
 This feature is available for testing, but not ready for production use.
 
 Use `run` to define a series of [steps](../steps/index.md) to be executed in a job. Each step can be either a script or a predefined step.
@@ -4722,7 +4677,7 @@ You can also provide optional environment variables and inputs.
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
-**Supported values**:
+**Possible inputs**:
 
 - An array of hashes, where each hash represents a step with the following possible keys:
   - `name`: A string representing the name of the step.
@@ -4767,7 +4722,7 @@ All jobs except [trigger jobs](#trigger) require a `script` keyword.
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
-**Supported values**: An array including:
+**Possible inputs**: An array including:
 
 - Single line commands.
 - Long commands [split over multiple lines](script.md#split-long-commands).
@@ -4796,7 +4751,7 @@ job2:
 - You can [ignore non-zero exit codes](script.md#ignore-non-zero-exit-codes).
 - [Use color codes with `script`](script.md#add-color-codes-to-script-output)
   to make job logs easier to review.
-- [Create custom collapsible sections](../jobs/job_logs.md#custom-collapsible-sections)
+- [Create custom collapsible sections](script.md#custom-collapsible-sections)
   to simplify job log output.
 
 ### `secrets`
@@ -4819,7 +4774,7 @@ Use `secrets:vault` to specify secrets provided by a [HashiCorp Vault](https://w
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
-**Supported values**:
+**Possible inputs**:
 
 - `engine:name`: Name of the secrets engine. Can be one of `kv-v2` (default), `kv-v1`, or `generic`.
 - `engine:path`: Path to the secrets engine.
@@ -4869,7 +4824,7 @@ Use `secrets:gcp_secret_manager` to specify secrets provided by [GCP Secret Mana
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
-**Supported values**:
+**Possible inputs**:
 
 - `name`: Name of the secret.
 - `version`: Version of the secret.
@@ -4897,7 +4852,7 @@ Use `secrets:azure_key_vault` to specify secrets provided by a [Azure Key Vault]
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
-**Supported values**:
+**Possible inputs**:
 
 - `name`: Name of the secret.
 - `version`: Version of the secret.
@@ -4930,7 +4885,7 @@ the secret value directly in the variable.
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
-**Supported values**:
+**Possible inputs**:
 
 - `true` (default) or `false`.
 
@@ -4958,7 +4913,7 @@ Use `secrets:token` to explicitly select a token to use when authenticating with
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
-**Supported values**:
+**Possible inputs**:
 
 - The name of an ID token
 
@@ -4989,7 +4944,7 @@ to the image specified in the [`image`](#image) keyword.
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
 
-**Supported values**: The name of the services image, including the registry path if needed, in one of these formats:
+**Possible inputs**: The name of the services image, including the registry path if needed, in one of these formats:
 
 - `<image-name>` (Same as using `<image-name>` with the `latest` tag)
 - `<image-name>:<tag>`
@@ -5042,7 +4997,7 @@ Use `services:docker` to pass options to the Docker executor of a GitLab Runner.
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
 
-**Supported values**:
+**Possible inputs**:
 
 A hash of options for the Docker executor, which can include:
 
@@ -5079,7 +5034,7 @@ The pull policy that the runner uses to fetch the Docker image.
 
 **Keyword type**: Job keyword. You can use it only as part of a job or in the [`default` section](#default).
 
-**Supported values**:
+**Possible inputs**:
 
 - A single pull policy, or multiple pull policies in an array.
   Can be `always`, `if-not-present`, or `never`.
@@ -5120,7 +5075,7 @@ If `stage` is not defined, the job uses the `test` stage by default.
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
-**Supported values**: A string, which can be a:
+**Possible inputs**: A string, which can be a:
 
 - [Default stage](#stages).
 - User-defined stages.
@@ -5156,7 +5111,6 @@ job4:
 
 **Additional details**:
 
-- The stage name must be 255 characters or fewer.
 - Jobs can run in parallel if they run on different runners.
 - If you have only one runner, jobs can run in parallel if the runner's
   [`concurrent` setting](https://docs.gitlab.com/runner/configuration/advanced-configuration.html#the-global-section)
@@ -5248,9 +5202,9 @@ be assigned every tag listed in the job.
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
 
-**Supported values**:
+**Possible inputs**:
 
-- An array of tag names, which are case sensitive.
+- An array of tag names.
 - CI/CD variables [are supported](../variables/where_variables_can_be_used.md#gitlab-ciyml-file).
 
 **Example of `tags`**:
@@ -5284,7 +5238,7 @@ but can't be longer than the [runner's timeout](../runners/configure_runners.md#
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
 
-**Supported values**: A period of time written in natural language. For example, these are all equivalent:
+**Possible inputs**: A period of time written in natural language. For example, these are all equivalent:
 
 - `3600 seconds`
 - `60 minutes`
@@ -5329,7 +5283,7 @@ The keywords available for use in trigger jobs are:
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
-**Supported values**:
+**Possible inputs**:
 
 - For multi-project pipelines, the path to the downstream project. CI/CD variables [are supported](../variables/where_variables_can_be_used.md#gitlab-ciyml-file)
   in GitLab 15.3 and later, but not [job-only variables](../variables/predefined_variables.md#variable-availability).
@@ -5376,7 +5330,7 @@ Use `trigger:include:artifact` to trigger a [dynamic child pipeline](../pipeline
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
-**Supported values**:
+**Possible inputs**:
 
 - The path to the child pipeline's configuration file.
 
@@ -5402,7 +5356,7 @@ to specify a different branch.
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
-**Supported values**:
+**Possible inputs**:
 
 - The path to the downstream project. CI/CD variables [are supported](../variables/where_variables_can_be_used.md#gitlab-ciyml-file)
   in GitLab 15.3 and later, but not [job-only variables](../variables/predefined_variables.md#variable-availability).
@@ -5477,7 +5431,7 @@ and [multi-project pipelines](../pipelines/downstream_pipelines.md#multi-project
 Forwarded variables do not get forwarded again in nested downstream pipelines by default,
 unless the nested downstream trigger job also uses `trigger:forward`.
 
-**Supported values**:
+**Possible inputs**:
 
 - `yaml_variables`: `true` (default), or `false`. When `true`, variables defined
   in the trigger job are passed to downstream pipelines.
@@ -5525,6 +5479,184 @@ child3:
   which have high precedence. If a variable with the same name is defined in the downstream pipeline,
   that variable is usually overwritten by the forwarded variable.
 
+### `variables`
+
+Use `variables` to define [CI/CD variables](../variables/index.md#define-a-cicd-variable-in-the-gitlab-ciyml-file) for jobs.
+
+**Keyword type**: Global and job keyword. You can use it at the global level,
+and also at the job level.
+
+If you define `variables` as a [global keyword](#keywords), it behaves like default variables
+for all jobs. Each variable is copied to every job configuration when the pipeline is created.
+If the job already has that variable defined, the [job-level variable takes precedence](../variables/index.md#cicd-variable-precedence).
+
+Variables defined at the global-level cannot be used as inputs for other global keywords
+like [`include`](includes.md#use-variables-with-include). These variables can only
+be used at the job-level, in `script`, `before_script`, or `after_script` sections,
+and in some job keywords like [`rules`](../jobs/job_rules.md#cicd-variable-expressions).
+
+**Possible inputs**: Variable name and value pairs:
+
+- The name can use only numbers, letters, and underscores (`_`). In some shells,
+  the first character must be a letter.
+- The value must be a string.
+
+CI/CD variables [are supported](../variables/where_variables_can_be_used.md#gitlab-ciyml-file).
+
+**Examples of `variables`**:
+
+```yaml
+variables:
+  DEPLOY_SITE: "https://example.com/"
+
+deploy_job:
+  stage: deploy
+  script:
+    - deploy-script --url $DEPLOY_SITE --path "/"
+  environment: production
+
+deploy_review_job:
+  stage: deploy
+  variables:
+    REVIEW_PATH: "/review"
+  script:
+    - deploy-review-script --url $DEPLOY_SITE --path $REVIEW_PATH
+  environment: production
+```
+
+**Additional details**:
+
+- All YAML-defined variables are also set to any linked [Docker service containers](../services/index.md).
+- YAML-defined variables are meant for non-sensitive project configuration. Store sensitive information
+  in [protected variables](../variables/index.md#protect-a-cicd-variable) or [CI/CD secrets](../secrets/index.md).
+- [Manual pipeline variables](../variables/index.md#override-a-defined-cicd-variable)
+  and [scheduled pipeline variables](../pipelines/schedules.md#add-a-pipeline-schedule)
+  are not passed to downstream pipelines by default. Use [trigger:forward](#triggerforward)
+  to forward these variables to downstream pipelines.
+
+**Related topics**:
+
+- [Predefined variables](../variables/predefined_variables.md) are variables the runner
+  automatically creates and makes available in the job.
+- You can [configure runner behavior with variables](../runners/configure_runners.md#configure-runner-behavior-with-variables).
+
+#### `variables:description`
+
+Use the `description` keyword to define a description for a pipeline-level (global) variable.
+The description displays with [the prefilled variable name when running a pipeline manually](../pipelines/index.md#prefill-variables-in-manual-pipelines).
+
+**Keyword type**: Global keyword. You cannot use it for job-level variables.
+
+**Possible inputs**:
+
+- A string.
+
+**Example of `variables:description`**:
+
+```yaml
+variables:
+  DEPLOY_NOTE:
+    description: "The deployment note. Explain the reason for this deployment."
+```
+
+**Additional details**:
+
+- When used without `value`, the variable exists in pipelines that were not triggered manually,
+  and the default value is an empty string (`''`).
+
+#### `variables:value`
+
+Use the `value` keyword to define a pipeline-level (global) variable's value. When used with
+[`variables: description`](#variablesdescription), the variable value is [prefilled when running a pipeline manually](../pipelines/index.md#prefill-variables-in-manual-pipelines).
+
+**Keyword type**: Global keyword. You cannot use it for job-level variables.
+
+**Possible inputs**:
+
+- A string.
+
+**Example of `variables:value`**:
+
+```yaml
+variables:
+  DEPLOY_ENVIRONMENT:
+    value: "staging"
+    description: "The deployment target. Change this variable to 'canary' or 'production' if needed."
+```
+
+**Additional details**:
+
+- If used without [`variables: description`](#variablesdescription), the behavior is
+  the same as [`variables`](#variables).
+
+#### `variables:options`
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/105502) in GitLab 15.7.
+
+Use `variables:options` to define an array of values that are [selectable in the UI when running a pipeline manually](../pipelines/index.md#configure-a-list-of-selectable-prefilled-variable-values).
+
+Must be used with `variables: value`, and the string defined for `value`:
+
+- Must also be one of the strings in the `options` array.
+- Is the default selection.
+
+If there is no [`description`](#variablesdescription),
+this keyword has no effect.
+
+**Keyword type**: Global keyword. You cannot use it for job-level variables.
+
+**Possible inputs**:
+
+- An array of strings.
+
+**Example of `variables:options`**:
+
+```yaml
+variables:
+  DEPLOY_ENVIRONMENT:
+    value: "staging"
+    options:
+      - "production"
+      - "staging"
+      - "canary"
+    description: "The deployment target. Set to 'staging' by default."
+```
+
+#### `variables:expand`
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/353991) in GitLab 15.6 [with a flag](../../administration/feature_flags.md) named `ci_raw_variables_in_yaml_config`. Disabled by default.
+> - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/375034) in GitLab 15.6.
+> - [Enabled on self-managed](https://gitlab.com/gitlab-org/gitlab/-/issues/375034) in GitLab 15.7.
+> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/375034) in GitLab 15.8. Feature flag `ci_raw_variables_in_yaml_config` removed.
+
+Use the `expand` keyword to configure a variable to be expandable or not.
+
+**Keyword type**: Global and job keyword. You can use it at the global level, and also at the job level.
+
+**Possible inputs**:
+
+- `true` (default): The variable is expandable.
+- `false`: The variable is not expandable.
+
+**Example of `variables:expand`**:
+
+```yaml
+variables:
+  VAR1: value1
+  VAR2: value2 $VAR1
+  VAR3:
+    value: value3 $VAR1
+    expand: false
+```
+
+- The result of `VAR2` is `value2 value1`.
+- The result of `VAR3` is `value3 $VAR1`.
+
+**Additional details**:
+
+- The `expand` keyword can only be used with the global and job-level `variables` keywords.
+  You can't use it with [`rules:variables`](#rulesvariables) or [`workflow:rules:variables`](#workflowrulesvariables).
+
 ### `when`
 
 Use `when` to configure the conditions for when jobs run. If not defined in a job,
@@ -5532,15 +5664,18 @@ the default value is `when: on_success`.
 
 **Keyword type**: Job keyword. You can use it as part of a job. `when: always` and `when: never` can also be used in [`workflow:rules`](#workflow).
 
-**Supported values**:
+**Possible inputs**:
 
-- `on_success` (default): Run the job only when no jobs in earlier stages fail.
-- `on_failure`: Run the job only when at least one job in an earlier stage fails.
+- `on_success` (default): Run the job only when no jobs in earlier stages fail
+  or have `allow_failure: true`.
+- `on_failure`: Run the job only when at least one job in an earlier stage fails. A job in an earlier stage
+  with `allow_failure: true` is always considered successful.
 - `never`: Don't run the job regardless of the status of jobs in earlier stages.
-  Can only be used in a [`rules`](#ruleswhen) section or [`workflow: rules`](#workflowrules).
-- `always`: Run the job regardless of the status of jobs in earlier stages.
-- `manual`: Add the job to the pipeline as a [manual job](../jobs/job_control.md#create-a-job-that-must-be-run-manually).
-- `delayed`: Add the job to the pipeline as a [delayed job](../jobs/job_control.md#run-a-job-after-a-delay).
+  Can only be used in a [`rules`](#rules) section or `workflow: rules`.
+- `always`: Run the job regardless of the status of jobs in earlier stages. Can also be used in `workflow:rules`.
+- `manual`: Run the job only when [triggered manually](../jobs/job_control.md#create-a-job-that-must-be-run-manually).
+- `delayed`: [Delay the execution of a job](../jobs/job_control.md#run-a-job-after-a-delay)
+  for a specified duration.
 
 **Example of `when`**:
 
@@ -5591,28 +5726,24 @@ In this example, the script:
 
 **Additional details**:
 
-- When evaluating the status of jobs for `on_success` and `on_failure`:
-  - Jobs with [`allow_failure: true`](#allow_failure) in earlier stages are considered successful, even if they failed.
-  - Skipped jobs in earlier stages, for example [manual jobs that have not been started](../jobs/job_control.md#create-a-job-that-must-be-run-manually),
-    are considered successful.
-- The default value for [`allow_failure`](#allow_failure) is `true` with `when: manual`. The default value
-  changes to `false` with [`rules:when: manual`](#ruleswhen).
+- The default behavior of `allow_failure` changes to `true` with `when: manual`.
+  However, if you use `when: manual` with [`rules`](#rules), `allow_failure` defaults
+  to `false`.
 
 **Related topics**:
 
 - `when` can be used with [`rules`](#rules) for more dynamic job control.
 - `when` can be used with [`workflow`](#workflow) to control when a pipeline can start.
 
-#### `manual_confirmation`
+### `manual_confirmation`
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/18906) in GitLab 17.1.
 
-Use `manual_confirmation` with [`when: manual`](#when) to define a custom confirmation message for manual jobs.
-If there is no manual job defined with `when: manual`, this keyword has no effect.
+Use `manual_confirmation` with [`when: manual`](#when) to define a custom confirmation message for manual jobs. If there is no manual job defined with `when: manual`, this keyword has no effect.
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
-**Supported values**:
+**Possible inputs**:
 
 - A string with the confirmation message.
 
@@ -5624,232 +5755,8 @@ delete_job:
   script:
     - make delete
   when: manual
-  manual_confirmation: 'Are you sure you want to delete this environment?'
+  manual_confirmation: 'Are you sure you want to delete $CI_ENVIRONMENT_SLUG?'
 ```
-
-## `variables`
-
-Use `variables` to define [CI/CD variables](../variables/index.md#define-a-cicd-variable-in-the-gitlab-ciyml-file).
-
-Variables can be [defined in a CI/CD job](#job-variables), or as a top-level (global) keyword to define
-[default CI/CD variables](#default-variables) for all jobs.
-
-**Additional details**:
-
-- All YAML-defined variables are also set to any linked [Docker service containers](../services/index.md).
-- YAML-defined variables are meant for non-sensitive project configuration. Store sensitive information
-  in [protected variables](../variables/index.md#protect-a-cicd-variable) or [CI/CD secrets](../secrets/index.md).
-- [Manual pipeline variables](../variables/index.md#use-pipeline-variables)
-  and [scheduled pipeline variables](../pipelines/schedules.md#add-a-pipeline-schedule)
-  are not passed to downstream pipelines by default. Use [trigger:forward](#triggerforward)
-  to forward these variables to downstream pipelines.
-
-**Related topics**:
-
-- [Predefined variables](../variables/predefined_variables.md) are variables the runner
-  automatically creates and makes available in the job.
-- You can [configure runner behavior with variables](../runners/configure_runners.md#configure-runner-behavior-with-variables).
-
-### Job `variables`
-
-You can use job variables in commands in the job's `script`, `before_script`, or `after_script` sections,
-and also with some [job keywords](#job-keywords). Check the **Supported values** section of each job keyword
-to see if it supports variables.
-
-You cannot use job variables as values for [global keywords](#global-keywords) like
-[`include`](includes.md#use-variables-with-include).
-
-**Supported values**: Variable name and value pairs:
-
-- The name can use only numbers, letters, and underscores (`_`). In some shells,
-  the first character must be a letter.
-- The value must be a string.
-
-CI/CD variables [are supported](../variables/where_variables_can_be_used.md#gitlab-ciyml-file).
-
-**Example of job `variables`**:
-
-```yaml
-review_job:
-  variables:
-    DEPLOY_SITE: "https://dev.example.com/"
-    REVIEW_PATH: "/review"
-  script:
-    - deploy-review-script --url $DEPLOY_SITE --path $REVIEW_PATH
-```
-
-In this example:
-
-- `review_job` has `DEPLOY_SITE` and `REVIEW_PATH` job variables defined.
-  Both job variables can be used in the `script` section.
-
-### Default `variables`
-
-Variables defined in a top-level `variables` section act as default variables
-for all jobs.
-
-Each default variable is made available to every job in the pipeline, except when
-the job already has a variable defined with the same name. The variable defined in the job
-[takes precedence](../variables/index.md#cicd-variable-precedence), so the value of
-the default variable with the same name cannot be used in the job.
-
-Like job variables, you cannot use default variables as values for other global keywords,
-like [`include`](includes.md#use-variables-with-include).
-
-**Supported values**: Variable name and value pairs:
-
-- The name can use only numbers, letters, and underscores (`_`). In some shells,
-  the first character must be a letter.
-- The value must be a string.
-
-CI/CD variables [are supported](../variables/where_variables_can_be_used.md#gitlab-ciyml-file).
-
-**Examples of `variables`**:
-
-```yaml
-variables:
-  DEPLOY_SITE: "https://example.com/"
-
-deploy_job:
-  stage: deploy
-  script:
-    - deploy-script --url $DEPLOY_SITE --path "/"
-  environment: production
-
-deploy_review_job:
-  stage: deploy
-  variables:
-    DEPLOY_SITE: "https://dev.example.com/"
-    REVIEW_PATH: "/review"
-  script:
-    - deploy-review-script --url $DEPLOY_SITE --path $REVIEW_PATH
-  environment: production
-```
-
-In this example:
-
-- `deploy_job` has no variables defined. The default `DEPLOY_SITE` variable is copied to the job
-  and can be used in the `script` section.
-- `deploy_review_job` already has a `DEPLOY_SITE` variable defined, so the default `DEPLOY_SITE`
-  is not copied to the job. The job also has a `REVIEW_PATH` job variable defined.
-  Both job variables can be used in the `script` section.
-
-#### `variables:description`
-
-Use the `description` keyword to define a description for a default variable.
-The description displays with [the prefilled variable name when running a pipeline manually](../pipelines/index.md#prefill-variables-in-manual-pipelines).
-
-**Keyword type**: You can only use this keyword with default `variables`, not job `variables`.
-
-**Supported values**:
-
-- A string.
-
-**Example of `variables:description`**:
-
-```yaml
-variables:
-  DEPLOY_NOTE:
-    description: "The deployment note. Explain the reason for this deployment."
-```
-
-**Additional details**:
-
-- When used without `value`, the variable exists in pipelines that were not triggered manually,
-  and the default value is an empty string (`''`).
-
-#### `variables:value`
-
-Use the `value` keyword to define a pipeline-level (default) variable's value. When used with
-[`variables: description`](#variablesdescription), the variable value is [prefilled when running a pipeline manually](../pipelines/index.md#prefill-variables-in-manual-pipelines).
-
-**Keyword type**: You can only use this keyword with default `variables`, not job `variables`.
-
-**Supported values**:
-
-- A string.
-
-**Example of `variables:value`**:
-
-```yaml
-variables:
-  DEPLOY_ENVIRONMENT:
-    value: "staging"
-    description: "The deployment target. Change this variable to 'canary' or 'production' if needed."
-```
-
-**Additional details**:
-
-- If used without [`variables: description`](#variablesdescription), the behavior is
-  the same as [`variables`](#variables).
-
-#### `variables:options`
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/105502) in GitLab 15.7.
-
-Use `variables:options` to define an array of values that are [selectable in the UI when running a pipeline manually](../pipelines/index.md#configure-a-list-of-selectable-prefilled-variable-values).
-
-Must be used with `variables: value`, and the string defined for `value`:
-
-- Must also be one of the strings in the `options` array.
-- Is the default selection.
-
-If there is no [`description`](#variablesdescription),
-this keyword has no effect.
-
-**Keyword type**: You can only use this keyword with default `variables`, not job `variables`.
-
-**Supported values**:
-
-- An array of strings.
-
-**Example of `variables:options`**:
-
-```yaml
-variables:
-  DEPLOY_ENVIRONMENT:
-    value: "staging"
-    options:
-      - "production"
-      - "staging"
-      - "canary"
-    description: "The deployment target. Set to 'staging' by default."
-```
-
-### `variables:expand`
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/353991) in GitLab 15.6 [with a flag](../../administration/feature_flags.md) named `ci_raw_variables_in_yaml_config`. Disabled by default.
-> - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/375034) in GitLab 15.6.
-> - [Enabled on self-managed](https://gitlab.com/gitlab-org/gitlab/-/issues/375034) in GitLab 15.7.
-> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/375034) in GitLab 15.8. Feature flag `ci_raw_variables_in_yaml_config` removed.
-
-Use the `expand` keyword to configure a variable to be expandable or not.
-
-**Keyword type**: You can use this keyword with both default and job `variables`.
-
-**Supported values**:
-
-- `true` (default): The variable is expandable.
-- `false`: The variable is not expandable.
-
-**Example of `variables:expand`**:
-
-```yaml
-variables:
-  VAR1: value1
-  VAR2: value2 $VAR1
-  VAR3:
-    value: value3 $VAR1
-    expand: false
-```
-
-- The result of `VAR2` is `value2 value1`.
-- The result of `VAR3` is `value3 $VAR1`.
-
-**Additional details**:
-
-- The `expand` keyword can only be used with default and job `variables` keywords.
-  You can't use it with [`rules:variables`](#rulesvariables) or [`workflow:rules:variables`](#workflowrulesvariables).
 
 ## Deprecated keywords
 
@@ -5906,7 +5813,7 @@ pipeline based on branch names or pipeline types.
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
-**Supported values**: An array including any number of:
+**Possible inputs**: An array including any number of:
 
 - Branch names, for example `main` or `my-feature-branch`.
 - Regular expressions that match against branch names, for example `/^feature-.*/`.
@@ -5925,7 +5832,7 @@ pipeline based on branch names or pipeline types.
   | `schedules`              | For [scheduled pipelines](../pipelines/schedules.md). |
   | `tags`                   | When the Git reference for a pipeline is a tag. |
   | `triggers`               | For pipelines created by using a [trigger token](../triggers/index.md#configure-cicd-jobs-to-run-in-triggered-pipelines). |
-  | `web`                    | For pipelines created by selecting **New pipeline** in the GitLab UI, from the project's **Build > Pipelines** section. |
+  | `web`                    | For pipelines created by selecting **Run pipeline** in the GitLab UI, from the project's **Build > Pipelines** section. |
 
 **Example of `only:refs` and `except:refs`**:
 
@@ -5996,7 +5903,7 @@ to a pipeline, based on the status of [CI/CD variables](../variables/index.md).
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
-**Supported values**:
+**Possible inputs**:
 
 - An array of [CI/CD variable expressions](../jobs/job_rules.md#cicd-variable-expressions).
 
@@ -6032,7 +5939,7 @@ Use `changes` in pipelines with the following refs:
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
-**Supported values**: An array including any number of:
+**Possible inputs**: An array including any number of:
 
 - Paths to files.
 - Wildcard paths for:
@@ -6088,7 +5995,7 @@ when the Kubernetes service is active in the project.
 
 **Keyword type**: Job-specific. You can use it only as part of a job.
 
-**Supported values**:
+**Possible inputs**:
 
 - The `kubernetes` strategy accepts only the `active` keyword.
 

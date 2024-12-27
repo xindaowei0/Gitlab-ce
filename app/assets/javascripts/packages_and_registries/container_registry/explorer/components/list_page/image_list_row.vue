@@ -1,6 +1,5 @@
 <script>
-import { GlButton, GlTooltipDirective, GlSprintf, GlSkeletonLoader } from '@gitlab/ui';
-import ProtectedBadge from '~/vue_shared/components/badges/protected_badge.vue';
+import { GlButton, GlTooltipDirective, GlSprintf, GlSkeletonLoader, GlBadge } from '@gitlab/ui';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { n__, s__ } from '~/locale';
 import Tracking from '~/tracking';
@@ -35,8 +34,7 @@ export default {
     GlSkeletonLoader,
     CleanupStatus,
     PublishMessage,
-
-    ProtectedBadge,
+    GlBadge,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -150,11 +148,11 @@ export default {
         :aria-label="$options.i18n.IMAGE_FULL_PATH_LABEL"
         @click="hideButton"
       />
-      <span v-if="deleting" class="gl-text-subtle">{{ imageName }}</span>
+      <span v-if="deleting" class="gl-text-gray-500">{{ imageName }}</span>
       <router-link
         v-else
         ref="imageName"
-        class="gl-font-bold gl-text-default"
+        class="gl-font-bold gl-text-primary"
         data-testid="details-link"
         :to="{ name: 'details', params: { id } }"
       >
@@ -188,10 +186,15 @@ export default {
             :expiration-policy="expirationPolicy"
           />
 
-          <protected-badge
+          <gl-badge
             v-if="showBadgeProtected"
-            :tooltip-text="$options.i18n.badgeProtectedTooltipText"
-          />
+            v-gl-tooltip
+            :title="$options.i18n.badgeProtectedTooltipText"
+            size="sm"
+            variant="neutral"
+          >
+            {{ __('protected') }}
+          </gl-badge>
         </template>
       </template>
 

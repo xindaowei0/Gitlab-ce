@@ -242,15 +242,6 @@ RSpec.describe Commit, feature_category: :source_code_management do
         expect(recorder.count).to be_zero
       end
     end
-
-    context 'when author_email is nil' do
-      let(:git_commit) { RepoHelpers.sample_commit.tap { |c| c.author_email = nil } }
-      let(:commit) { described_class.new(git_commit, build(:project)) }
-
-      it 'returns nil' do
-        expect(commit.author).to be_nil
-      end
-    end
   end
 
   describe '#committer' do
@@ -1055,74 +1046,6 @@ EOS
 
       it 'returns false' do
         expect(commit.has_encoded_file_paths?).to eq(false)
-      end
-    end
-  end
-
-  describe '#valid_full_sha' do
-    before do
-      allow(commit).to receive(:id).and_return(value)
-    end
-
-    let(:sha) { '5716ca5987cbf97d6bb54920bea6adde242d87e6' }
-
-    context 'when commit id does not match the full sha pattern' do
-      let(:value) { sha[0, Gitlab::Git::Commit::SHA1_LENGTH - 1] } # doesn't match Gitlab::Git::Commit::FULL_SHA_PATTERN because length is less than 40
-
-      it 'returns nil' do
-        expect(commit.valid_full_sha).to be_empty
-      end
-    end
-
-    context 'when commit id matches the full sha pattern' do
-      let(:value) { sha }
-
-      it 'returns the sha as a string' do
-        expect(commit.valid_full_sha).to eq(sha)
-      end
-    end
-  end
-
-  describe '#first_diffs_slice' do
-    let_it_be(:sha) { "913c66a37b4a45b9769037c55c2d238bd0942d2e" }
-    let_it_be(:commit) { project.commit_by(oid: sha) }
-    let_it_be(:limit) { 5 }
-
-    subject(:first_diffs_slice) { commit.first_diffs_slice(limit) }
-
-    it 'returns limited diffs' do
-      expect(first_diffs_slice.count).to eq(limit)
-    end
-  end
-
-  describe '#diffs_for_streaming' do
-    let(:repository) { commit.repository }
-
-    it 'returns a diff file collection commit' do
-      expect(commit.diffs_for_streaming).to be_a_kind_of(Gitlab::Diff::FileCollection::Commit)
-    end
-
-    context 'when block is given' do
-      let(:expected_block) { proc {} }
-
-      it 'calls diffs_by_changed_paths with given offset' do
-        expect(repository).to receive(:diffs_by_changed_paths).with(commit.diff_refs, 0) do |_, &block|
-          expect(block).to be(expected_block)
-        end
-
-        commit.diffs_for_streaming(&expected_block)
-      end
-
-      context 'when offset_index is given' do
-        let(:offset) { 5 }
-
-        it 'calls diffs_by_changed_paths with given offset' do
-          expect(repository).to receive(:diffs_by_changed_paths).with(commit.diff_refs, offset) do |_, &block|
-            expect(block).to be(expected_block)
-          end
-
-          commit.diffs_for_streaming({ offset_index: offset }, &expected_block)
-        end
       end
     end
   end

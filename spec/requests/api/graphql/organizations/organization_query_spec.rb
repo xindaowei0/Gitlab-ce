@@ -22,7 +22,6 @@ RSpec.describe 'getting organization information', feature_category: :cell do
 
   let_it_be(:organization_owner) { create(:organization_owner) }
   let_it_be(:organization) { organization_owner.organization }
-  let_it_be(:default_organization) { create(:organization, :default) }
   let_it_be(:user) { organization_owner.user }
   let_it_be(:project) { create(:project, organization: organization) { |p| p.add_developer(user) } }
   let_it_be(:other_group) do
@@ -133,7 +132,7 @@ RSpec.describe 'getting organization information', feature_category: :cell do
         create(:group, :private, name: 'no-access', organization: organization)
         private_group.add_developer(user)
         public_group.add_developer(user)
-        create(:group, organization: create(:organization)) { |g| g.add_developer(user) } # outside organization
+        create(:group) { |g| g.add_developer(user) } # outside organization
       end
 
       it 'returns ancestors of authorized groups' do
@@ -215,8 +214,7 @@ RSpec.describe 'getting organization information', feature_category: :cell do
       end
 
       before_all do
-        # some other project that shouldn't show up in our results
-        create(:project, organization: create(:organization)) { |p| p.add_developer(user) }
+        create(:project) { |p| p.add_developer(user) } # some other project that shouldn't show up in our results
       end
 
       before do

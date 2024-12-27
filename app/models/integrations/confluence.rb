@@ -1,9 +1,7 @@
 # frozen_string_literal: true
 
 module Integrations
-  class Confluence < Integration
-    include Base::ThirdPartyWiki
-
+  class Confluence < BaseThirdPartyWiki
     VALID_SCHEME_MATCH = %r{\Ahttps?\Z}
     VALID_HOST_MATCH = %r{\A.+\.atlassian\.net\Z}
     VALID_PATH_MATCH = %r{\A/wiki(/|\Z)}

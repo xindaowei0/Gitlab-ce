@@ -4,8 +4,12 @@ import {
   TIMESTAMP_TYPE_CREATED_AT,
   TIMESTAMP_TYPE_UPDATED_AT,
 } from '~/vue_shared/components/resource_lists/constants';
-import { formatGraphQLProjects } from '~/vue_shared/components/projects_list/formatter';
-import { SORT_CREATED_AT, SORT_UPDATED_AT } from './constants';
+import {
+  SORT_CREATED_AT,
+  SORT_UPDATED_AT,
+  QUERY_PARAM_END_CURSOR,
+  QUERY_PARAM_START_CURSOR,
+} from './constants';
 
 const availableGroupActions = (userPermissions) => {
   const baseActions = [];
@@ -35,7 +39,7 @@ export const formatGroups = (groups) =>
     }) => ({
       ...group,
       id: getIdFromGraphQLId(id),
-      avatarLabel: fullName,
+      name: fullName,
       fullName,
       webUrl,
       parent: parent?.id || null,
@@ -48,8 +52,27 @@ export const formatGroups = (groups) =>
     }),
   );
 
-export const formatProjects = (projects) =>
-  formatGraphQLProjects(projects, (project) => ({ editPath: project.organizationEditPath }));
+export const onPageChange = ({
+  startCursor,
+  endCursor,
+  routeQuery: { start_cursor, end_cursor, ...routeQuery },
+}) => {
+  if (startCursor) {
+    return {
+      ...routeQuery,
+      [QUERY_PARAM_START_CURSOR]: startCursor,
+    };
+  }
+
+  if (endCursor) {
+    return {
+      ...routeQuery,
+      [QUERY_PARAM_END_CURSOR]: endCursor,
+    };
+  }
+
+  return routeQuery;
+};
 
 export const timestampType = (sortName) => {
   const SORT_MAP = {

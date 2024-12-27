@@ -175,8 +175,7 @@ module Gitlab
           {
             name: project.name,
             full_path: project.full_path,
-            type: namespace.type,
-            path: project.full_path
+            type: namespace.type
           }
         end
 

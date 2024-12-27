@@ -11,11 +11,11 @@ module Projects
       def to_h
         {
           auto_devops_enabled: auto_devops_source?,
-          auto_devops_help_page_path: help_page_path('topics/autodevops/index.md'),
+          auto_devops_help_page_path: help_page_path('topics/autodevops/index'),
           auto_devops_path: auto_devops_settings_path(project),
           can_enable_auto_devops: can_enable_auto_devops?,
           features: features,
-          help_page_path: help_page_path('user/application_security/index.md'),
+          help_page_path: help_page_path('user/application_security/index'),
           latest_pipeline_path: latest_pipeline_path,
           gitlab_ci_present: project.has_ci_config_file?,
           gitlab_ci_history_path: gitlab_ci_history_path,
@@ -65,7 +65,7 @@ module Projects
         scans << scan(:dast_profiles, configured: true)
 
         # Add pre-receive before secret detection
-        if project.licensed_feature_available?(:pre_receive_secret_detection)
+        if dedicated_instance? || pre_receive_secret_detection_feature_flag_enabled?
           secret_detection_index = scans.index { |scan| scan[:type] == :secret_detection } || -1
           scans.insert(secret_detection_index, scan(:pre_receive_secret_detection, configured: true))
         end
@@ -74,7 +74,7 @@ module Projects
       end
 
       def latest_pipeline_path
-        return help_page_path('ci/pipelines/index.md') unless latest_default_branch_pipeline
+        return help_page_path('ci/pipelines/index') unless latest_default_branch_pipeline
 
         project_pipeline_path(self, latest_default_branch_pipeline)
       end
@@ -96,6 +96,15 @@ module Projects
 
       def scan_types
         ::Security::SecurityJobsFinder.allowed_job_types + ::Security::LicenseComplianceJobsFinder.allowed_job_types
+      end
+
+      def dedicated_instance?
+        ::Gitlab::CurrentSettings.gitlab_dedicated_instance?
+      end
+
+      def pre_receive_secret_detection_feature_flag_enabled?
+        project.licensed_feature_available?(:pre_receive_secret_detection) &&
+          Feature.enabled?(:pre_receive_secret_detection_push_check, project)
       end
 
       def project_settings

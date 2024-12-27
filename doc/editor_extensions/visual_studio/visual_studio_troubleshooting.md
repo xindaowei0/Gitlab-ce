@@ -12,8 +12,15 @@ If the steps on this page don't solve your problem, check the
 in the Visual Studio plugin's project. If an issue matches your problem, update the issue.
 If no issues match your problem, [create a new issue](https://gitlab.com/gitlab-org/editor-extensions/gitlab-visual-studio-extension/-/issues/new).
 
-For troubleshooting the extension for GitLab Duo Code Suggestions,
-see [Troubleshooting Code Suggestions](../../user/project/repository/code_suggestions/troubleshooting.md#microsoft-visual-studio-troubleshooting)..
+## Code Suggestions not displayed
+
+1. Check all the steps in [Code Suggestions aren't displayed](../../user/project/repository/code_suggestions/troubleshooting.md#suggestions-not-displayed-in-microsoft-visual-studio) first.
+1. Ensure you have properly [configured the extension](index.md#configure-the-extension).
+1. Ensure you are working on a [supported language](../../user/project/repository/code_suggestions/supported_extensions.md#supported-languages).
+1. If another extension provides similar suggestion or completion features, the extension might not return suggestions. To resolve this:
+   1. Disable all other Visual Studio extensions.
+   1. Confirm that you now receive Code Suggestions.
+   1. Re-enable extensions one at a time, testing for Code Suggestions each time, to find the extension that conflicts.
 
 ## View more logs
 
@@ -29,23 +36,6 @@ More logs are available in the **GitLab Extension Output** window:
    14:48:21:344 LsClient.SendTextDocumentCompletionAsync("GitLab.Extension.Test\TestData.cs", 34, 0)
    14:48:21:346 LS(55096): time="2023-07-17T14:48:21-05:00" level=info msg="update context"
    ```
-
-## Extension not loaded on startup
-
-After restarting, the following error is displayed:
-
-```plaintext
-SetSite failed for package [VisualStudioPackage]Source: 'Microsoft.VisualStudio.Composition' Description: Expected 1 export(s) with contract name "Microsoft.VisualStudio.Language.Suggestions.SuggestionServiceBase" but found 0 after applying applicable constraints.
-Microsoft.VisualStudio.Composition.CompositionFailedException: Expected 1 export(s) with contract name "Microsoft.VisualStudio.Language.Suggestions.SuggestionServiceBase" but found 0 after applying applicable constraints.
-  at Microsoft.VisualStudio.Composition.ExportProvider.GetExports(ImportDefinition importDefinition)
-  at Microsoft.VisualStudio.Composition.ExportProvider.GetExports[T,TMetadataView](String contractName, ImportCardinality cardinality)
-  at Microsoft.VisualStudio.Composition.ExportProvider.GetExport[T,TMetadataView](String contractName)
-  at Microsoft.VisualStudio.Composition.ExportProvider.GetExportedValue[T]()
-  at Microsoft.VisualStudio.ComponentModelHost.ComponentModel.GetService[T]()
-[...]
-```
-
-To fix this issue, install the IntelliCode component for Visual Studio.
 
 ## Error: unable to find last release
 

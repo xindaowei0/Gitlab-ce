@@ -13,8 +13,6 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
   condition(:has_access) { access_level != GroupMember::NO_ACCESS }
 
   condition(:guest) { access_level >= GroupMember::GUEST }
-  # This is not a linear condition (some policies available for planner might not be available for higher access levels)
-  condition(:planner) { access_level == GroupMember::PLANNER }
   condition(:developer) { access_level >= GroupMember::DEVELOPER }
   condition(:owner) { access_level >= GroupMember::OWNER }
   condition(:maintainer) { access_level >= GroupMember::MAINTAINER }
@@ -58,22 +56,14 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
       Project.new(namespace: @subject).visibility_level_allowed?(level)
     end
 
-    Group.prevent_project_creation?(user, @subject.project_creation_level) || allowed_visibility_levels.empty?
+    @subject.project_creation_level == ::Gitlab::Access::NO_ONE_PROJECT_ACCESS || allowed_visibility_levels.empty?
   end
 
   condition(:create_subgroup_disabled, scope: :subject) do
     Gitlab::VisibilityLevel.allowed_levels_for_user(@user, @subject).empty?
   end
 
-  condition(:owner_project_creation_level, scope: :subject) do
-    @subject.project_creation_level == ::Gitlab::Access::OWNER_PROJECT_ACCESS
-  end
-
-  condition(:maintainer_project_creation_level, scope: :subject) do
-    @subject.project_creation_level == ::Gitlab::Access::MAINTAINER_PROJECT_ACCESS
-  end
-
-  condition(:developer_project_creation_level, scope: :subject) do
+  condition(:developer_maintainer_access, scope: :subject) do
     @subject.project_creation_level == ::Gitlab::Access::DEVELOPER_MAINTAINER_PROJECT_ACCESS
   end
 
@@ -145,29 +135,12 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     enable :award_emoji
   end
 
-  rule { planner }.policy do
-    enable :planner_access
-    enable :guest_access
-    enable :admin_label
-    enable :admin_milestone
-    enable :admin_issue_board
-    enable :admin_issue_board_list
-    enable :admin_issue
-    enable :admin_work_item
-    enable :update_issue
-    enable :destroy_issue
-    enable :read_confidential_issues
-    enable :read_crm_organization
-    enable :read_crm_contact
-  end
-
   rule { admin | organization_owner }.policy do
     enable :read_group
   end
 
   rule { admin }.policy do
     enable :update_max_artifacts_size
-    enable :create_projects
   end
 
   rule { can?(:read_all_resources) }.policy do
@@ -245,7 +218,6 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     enable :admin_milestone
     enable :admin_issue_board_list
     enable :admin_issue
-    enable :admin_work_item
     enable :update_issue
     enable :read_prometheus
     enable :read_package
@@ -256,6 +228,7 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
 
   rule { maintainer }.policy do
     enable :destroy_package
+    enable :create_projects
     enable :import_projects
     enable :admin_pipeline
     enable :admin_build
@@ -337,9 +310,7 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     owner & (~share_with_group_locked | ~has_parent | ~parent_share_with_group_locked | can_change_parent_share_with_group_lock)
   end.enable :change_share_with_group_lock
 
-  rule { owner & owner_project_creation_level }.enable :create_projects
-  rule { maintainer & maintainer_project_creation_level }.enable :create_projects
-  rule { developer & developer_project_creation_level }.enable :create_projects
+  rule { developer & developer_maintainer_access }.enable :create_projects
   rule { create_projects_disabled }.policy do
     prevent :create_projects
     prevent :import_projects
@@ -432,7 +403,7 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
   rule { can?(:admin_group) | can?(:admin_runner) }.enable :admin_group_or_admin_runner
 
   # Should be matched with ProjectPolicy#read_internal_note
-  rule { admin | reporter | planner }.enable :read_internal_note
+  rule { admin | reporter }.enable :read_internal_note
 
   rule { can?(:remove_group) }.enable :view_edit_page
 

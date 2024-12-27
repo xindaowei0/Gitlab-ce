@@ -8,7 +8,7 @@ RSpec.describe API::Environments, feature_category: :continuous_delivery do
   let_it_be(:non_member) { create(:user) }
   let_it_be(:reporter) { create(:user) }
   let_it_be(:project) { create(:project, :private, :repository, namespace: user.namespace, maintainers: user, developers: developer, reporters: reporter) }
-  let_it_be_with_reload(:environment) { create(:environment, :auto_stop_always, project: project, description: 'description') }
+  let_it_be_with_reload(:environment) { create(:environment, project: project) }
 
   describe 'GET /projects/:id/environments', :aggregate_failures do
     context 'as member of the project' do
@@ -22,11 +22,9 @@ RSpec.describe API::Environments, feature_category: :continuous_delivery do
         expect(json_response.size).to eq(1)
         expect(json_response.first['name']).to eq(environment.name)
         expect(json_response.first['tier']).to eq(environment.tier)
-        expect(json_response.first['description']).to eq(environment.description)
         expect(json_response.first['external_url']).to eq(environment.external_url)
         expect(json_response.first['project']).to match_schema('public_api/v4/project')
         expect(json_response.first).not_to have_key('last_deployment')
-        expect(json_response.first['auto_stop_setting']).to eq('always')
       end
 
       it 'returns 200 HTTP status when using JOB-TOKEN auth' do
@@ -123,27 +121,19 @@ RSpec.describe API::Environments, feature_category: :continuous_delivery do
         expect(response).to have_gitlab_http_status(:not_found)
       end
     end
-
-    it_behaves_like 'enforcing job token policies', :read_environments do
-      let(:request) do
-        get api("/projects/#{project.id}/environments"), params: { job_token: job.token }
-      end
-    end
   end
 
   describe 'POST /projects/:id/environments' do
     context 'as a member' do
       it 'creates an environment with valid params' do
-        post api("/projects/#{project.id}/environments", user), params: { name: "mepmep", tier: 'staging', description: 'description' }
+        post api("/projects/#{project.id}/environments", user), params: { name: "mepmep", tier: 'staging' }
 
         expect(response).to have_gitlab_http_status(:created)
         expect(response).to match_response_schema('public_api/v4/environment')
         expect(json_response['name']).to eq('mepmep')
-        expect(json_response['description']).to eq('description')
         expect(json_response['slug']).to eq('mepmep')
         expect(json_response['tier']).to eq('staging')
         expect(json_response['external']).to be nil
-        expect(json_response['auto_stop_setting']).to eq('with_action')
       end
 
       context 'when associating a cluster agent' do
@@ -326,15 +316,6 @@ RSpec.describe API::Environments, feature_category: :continuous_delivery do
       expect(json_response['external_url']).to eq(url)
     end
 
-    it 'returns a 200 if description is changed' do
-      put api("/projects/#{project.id}/environments/#{environment.id}", user),
-        params: { description: 'new description' }
-
-      expect(response).to have_gitlab_http_status(:ok)
-      expect(response).to match_response_schema('public_api/v4/environment')
-      expect(json_response['description']).to eq('new description')
-    end
-
     it 'returns a 200 if tier is changed' do
       put api("/projects/#{project.id}/environments/#{environment.id}", user),
         params: { tier: 'production' }
@@ -351,16 +332,6 @@ RSpec.describe API::Environments, feature_category: :continuous_delivery do
         params: { tier: 'production', job_token: job.token }
 
       expect(response).to have_gitlab_http_status(:ok)
-    end
-
-    it 'returns 200 HTTP status when auto_stop_setting is changed' do
-      job = create(:ci_build, :running, project: project, user: user)
-
-      put api("/projects/#{project.id}/environments/#{environment.id}"),
-        params: { auto_stop_setting: 'with_action', job_token: job.token }
-
-      expect(response).to have_gitlab_http_status(:ok)
-      expect(json_response['auto_stop_setting']).to eq('with_action')
     end
 
     context 'when associating a cluster agent' do
@@ -603,8 +574,7 @@ RSpec.describe API::Environments, feature_category: :continuous_delivery do
           environment.update!(
             cluster_agent: create(:cluster_agent, project: project),
             kubernetes_namespace: 'flux-system',
-            flux_resource_path: 'HelmRelease/flux-system',
-            auto_stop_setting: 'always'
+            flux_resource_path: 'HelmRelease/flux-system'
           )
 
           get api("/projects/#{project.id}/environments/#{environment.id}", user)
@@ -615,7 +585,6 @@ RSpec.describe API::Environments, feature_category: :continuous_delivery do
           expect(json_response['cluster_agent']).to be_present
           expect(json_response['kubernetes_namespace']).to eq('flux-system')
           expect(json_response['flux_resource_path']).to eq('HelmRelease/flux-system')
-          expect(json_response['auto_stop_setting']).to eq('always')
         end
       end
 
