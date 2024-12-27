@@ -157,8 +157,8 @@ module QA
               "*Created by: gitlab-qa-github*\n\n```suggestion:-0+0\nProject for GitHub import test to GitLab\r\n```",
               "*Created by: gitlab-qa-github*\n\nSome test PR comment",
               "*Created by: gitlab-qa*\n\n**Review:** Approved",
-              "assigned to `@gitlab-qa-github`",
-              "requested review from `@gitlab-qa`"
+              "assigned to @#{user.username}",
+              "requested review from @#{user.username}"
             ]
           )
           expect(events).to match_array(

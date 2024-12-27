@@ -13,6 +13,8 @@ module Ci
     include TaggableQueries
     include Presentable
     include EachBatch
+    include IgnorableColumns
+    include Ci::HasRunnerExecutor
     include Ci::HasRunnerStatus
     include Ci::Taggable
 
@@ -87,7 +89,6 @@ module Ci
     has_many :projects, through: :runner_projects, disable_joins: true
     has_many :runner_namespaces, inverse_of: :runner, autosave: true
     has_many :groups, through: :runner_namespaces, disable_joins: true
-    has_many :tag_links, class_name: 'Ci::RunnerTagging', inverse_of: :runner
 
     # currently we have only 1 namespace assigned, but order is here for consistency
     has_one :owner_runner_namespace, -> { order(:id) }, class_name: 'Ci::RunnerNamespace'
@@ -96,6 +97,7 @@ module Ci
 
     belongs_to :creator, class_name: 'User', optional: true
 
+    before_validation :ensure_sharding_key_id, on: :update # TODO: will be removed with https://gitlab.com/gitlab-org/gitlab/-/issues/493256
     before_save :ensure_token
     after_destroy :cleanup_runner_queue
 
@@ -109,8 +111,11 @@ module Ci
     scope :stale, -> do
       stale_timestamp = stale_deadline
 
-      where(created_at: ..stale_timestamp)
-        .and(never_contacted.or(where(contacted_at: ..stale_timestamp)))
+      created_before_stale_deadline = arel_table[:created_at].lteq(stale_timestamp)
+      contacted_before_stale_deadline = arel_table[:contacted_at].lteq(stale_timestamp)
+      never_contacted = arel_table[:contacted_at].eq(nil)
+
+      where(created_before_stale_deadline).where(never_contacted.or(contacted_before_stale_deadline))
     end
     scope :ordered, -> { order(id: :desc) }
 
@@ -327,27 +332,20 @@ module Ci
       end
     end
 
-    # TODO: Remove once https://gitlab.com/gitlab-org/gitlab/-/issues/504277 is closed.
-    def self.sharded_table_proxy_model
-      @sharded_table_proxy_class ||= Class.new(self) do
-        self.table_name = :ci_runners_e59bb2812d
-        self.primary_key = :id
+    def runner_matcher
+      strong_memoize(:runner_matcher) do
+        Gitlab::Ci::Matching::RunnerMatcher.new({
+          runner_ids: [id],
+          runner_type: runner_type,
+          public_projects_minutes_cost_factor: public_projects_minutes_cost_factor,
+          private_projects_minutes_cost_factor: private_projects_minutes_cost_factor,
+          run_untagged: run_untagged,
+          access_level: access_level,
+          tag_list: tag_list,
+          allowed_plan_ids: allowed_plan_ids
+        })
       end
     end
-
-    def runner_matcher
-      Gitlab::Ci::Matching::RunnerMatcher.new({
-        runner_ids: [id],
-        runner_type: runner_type,
-        public_projects_minutes_cost_factor: public_projects_minutes_cost_factor,
-        private_projects_minutes_cost_factor: private_projects_minutes_cost_factor,
-        run_untagged: run_untagged,
-        access_level: access_level,
-        tag_list: tag_list,
-        allowed_plan_ids: allowed_plan_ids
-      })
-    end
-    strong_memoize_attr :runner_matcher
 
     def assign_to(project, current_user = nil)
       if instance_type?
@@ -358,11 +356,7 @@ module Ci
 
       begin
         transaction do
-          if self.runner_projects.empty?
-            self.sharding_key_id = project.id
-            self.clear_memoization(:owner)
-          end
-
+          self.sharding_key_id = project.id if self.runner_projects.empty?
           self.runner_projects << ::Ci::RunnerProject.new(project: project, runner: self)
           self.save!
         end
@@ -392,20 +386,14 @@ module Ci
       end
     end
 
-    def owner
-      case runner_type
-      when 'instance_type'
-        ::User.find_by_id(creator_id)
-      when 'group_type'
-        ::Group.find_by_id(sharding_key_id)
-      when 'project_type'
-        ::Project.find_by_id(sharding_key_id)
-      end
+    def owner_project
+      return unless project_type?
+
+      runner_projects.order(:id).first&.project
     end
-    strong_memoize_attr :owner
 
     def belongs_to_one_project?
-      runner_projects.limit(2).count(:all) == 1
+      runner_projects.count == 1
     end
 
     def belongs_to_more_than_one_project?
@@ -441,42 +429,6 @@ module Ci
 
     def has_tags?
       tag_list.any?
-    end
-
-    override :save_tags
-    def save_tags
-      super do |new_tags, old_tags|
-        if old_tags.present?
-          tag_links
-            .where(tag_id: old_tags)
-            .delete_all
-        end
-
-        # Avoid inserting partitioned taggings that refer to a missing ci_runners partitioned record, since
-        # the backfill is not yet finalized.
-        ensure_partitioned_runner_record_exists if new_tags.any?
-
-        ci_runner_taggings = new_tags.map do |tag|
-          Ci::RunnerTagging.new(
-            runner_id: id, runner_type: runner_type,
-            tag_id: tag.id, sharding_key_id: sharding_key_id)
-        end
-
-        ::Ci::RunnerTagging.bulk_insert!(
-          ci_runner_taggings,
-          validate: false,
-          unique_by: [:tag_id, :runner_id, :runner_type],
-          returns: :id
-        )
-      end
-    end
-
-    # TODO: Remove once https://gitlab.com/gitlab-org/gitlab/-/issues/504277 is closed.
-    def ensure_partitioned_runner_record_exists
-      self.class.sharded_table_proxy_model.insert_all(
-        [attributes.except('tag_list')], unique_by: [:id, :runner_type],
-        returning: false, record_timestamps: false
-      )
     end
 
     def predefined_variables
@@ -517,7 +469,7 @@ module Ci
       # not want to upgrade database connection proxy to use the primary
       # database after heartbeat write happens.
       #
-      ::Gitlab::Database::LoadBalancing::SessionMap.current(load_balancer).without_sticky_writes do
+      ::Gitlab::Database::LoadBalancing::Session.without_sticky_writes do
         values = { contacted_at: Time.current, creation_state: :finished }
 
         merge_cache_attributes(values)
@@ -547,9 +499,10 @@ module Ci
     end
 
     def namespace_ids
-      runner_namespaces.pluck(:namespace_id).compact
+      strong_memoize(:namespace_ids) do
+        runner_namespaces.pluck(:namespace_id).compact
+      end
     end
-    strong_memoize_attr :namespace_ids
 
     def compute_token_expiration
       case runner_type
@@ -565,10 +518,6 @@ module Ci
     def ensure_manager(system_xid)
       # rubocop: disable Performance/ActiveRecordSubtransactionMethods -- This is used only in API endpoints outside of transactions
       RunnerManager.safe_find_or_create_by!(runner_id: id, system_xid: system_xid.to_s) do |m|
-        # Avoid inserting partitioned runner managers that refer to a missing ci_runners partitioned record, since
-        # the backfill is not yet finalized.
-        ensure_partitioned_runner_record_exists
-
         m.runner_type = runner_type
         m.sharding_key_id = sharding_key_id
       end
@@ -598,15 +547,22 @@ module Ci
     end
 
     def compute_token_expiration_group
-      ::Group.id_in(runner_namespaces.map(&:namespace_id))
-        .map(&:effective_runner_token_expiration_interval)
-        .compact.min&.from_now
+      ::Group.where(id: runner_namespaces.map(&:namespace_id)).map(&:effective_runner_token_expiration_interval).compact.min&.from_now
     end
 
     def compute_token_expiration_project
-      Project.id_in(runner_projects.map(&:project_id))
-        .map(&:effective_runner_token_expiration_interval)
-        .compact.min&.from_now
+      Project.where(id: runner_projects.map(&:project_id)).map(&:effective_runner_token_expiration_interval).compact.min&.from_now
+    end
+
+    def ensure_sharding_key_id
+      case runner_type
+      when 'group_type'
+        self.sharding_key_id ||= owner_runner_namespace.namespace_id if owner_runner_namespace
+      when 'project_type'
+        self.sharding_key_id ||= owner_project.id if owner_project
+      else
+        self.sharding_key_id = nil
+      end
     end
 
     def cleanup_runner_queue
@@ -639,27 +595,39 @@ module Ci
     end
 
     def no_sharding_key_id
-      errors.add(:runner, 'cannot have sharding_key_id assigned') if sharding_key_id
+      if sharding_key_id
+        errors.add(:runner, 'cannot have sharding_key_id assigned')
+      end
     end
 
     def no_projects
-      errors.add(:runner, 'cannot have projects assigned') if runner_projects.any?
+      if runner_projects.any?
+        errors.add(:runner, 'cannot have projects assigned')
+      end
     end
 
     def no_groups
-      errors.add(:runner, 'cannot have groups assigned') if runner_namespaces.any?
+      if runner_namespaces.any?
+        errors.add(:runner, 'cannot have groups assigned')
+      end
     end
 
     def any_project
-      errors.add(:runner, 'needs to be assigned to at least one project') unless runner_projects.any?
+      unless runner_projects.any?
+        errors.add(:runner, 'needs to be assigned to at least one project')
+      end
     end
 
     def exactly_one_group
-      errors.add(:runner, 'needs to be assigned to exactly one group') unless runner_namespaces.size == 1
+      unless runner_namespaces.size == 1
+        errors.add(:runner, 'needs to be assigned to exactly one group')
+      end
     end
 
     def no_allowed_plan_ids
-      errors.add(:runner, 'cannot have allowed plans assigned') unless allowed_plan_ids.empty?
+      unless allowed_plan_ids.empty?
+        errors.add(:runner, 'cannot have allowed plans assigned')
+      end
     end
 
     def partition_id_prefix_in_16_bit_encode

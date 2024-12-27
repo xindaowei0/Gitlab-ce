@@ -11,7 +11,7 @@ export const i18n = {
 };
 
 const variantCssColorMap = {
-  success: 'gl-text-success',
+  success: 'gl-text-green-500',
   danger: 'gl-text-red-500',
 };
 
@@ -135,7 +135,7 @@ export default {
                     >{{ additionsText(item.added) }}, {{ deletionsText(item.removed) }}</span
                   >
                 </div>
-                <div class="gl-overflow-hidden gl-text-ellipsis gl-text-subtle">
+                <div class="gl-overflow-hidden gl-text-ellipsis gl-text-gray-700">
                   {{ item.path }}
                 </div>
               </div>

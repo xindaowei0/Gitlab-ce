@@ -96,10 +96,6 @@ Specific information applies to Linux package installations:
   Prior to upgrading, you must ensure your installation is using
   [PostgreSQL 14](https://docs.gitlab.com/omnibus/settings/database.html#upgrade-packaged-postgresql-server).
 
-- Packages are no longer built for Ubuntu 18.04
-
-  Ensure that your operating system has been upgraded to Ubuntu 20.04 or later before attempting to upgrade GitLab.
-
 ### Non-expiring access tokens
 
 Access tokens that have no expiration date are valid indefinitely, which is a
@@ -185,11 +181,6 @@ For more information, see [issue 480328](https://gitlab.com/gitlab-org/gitlab/-/
 
 ## 17.7.0
 
-- Git 2.47.0 and later is required by Gitaly. For installations from source, you should use the [Git version provided by Gitaly](../../install/installation.md#git).
-- FIPS Linux packages now use the system Libgcrypt, except FIPS Linux packages for AmazonLinux 2. Previous versions of the FIPS Linux packages used the
-  same Libgcrypt used by the regular Linux packages, which was a bug. For more information, see
-  [the FIPS documentation](../../development/fips_compliance.md#system-libgcrypt).
-
 ### OpenSSL 3 upgrade
 
 NOTE:
@@ -259,27 +250,12 @@ The OpenSSL 3 upgrade has been postponed to GitLab 17.7.0.
 - When you upgrade to GitLab 17.4, an OAuth application is generated for the Web IDE.
   If your GitLab server's external URL configuration in the `GitLab.rb` file contains uppercase letters, the Web IDE might fail to load.
   To resolve this issue, see [update the OAuth callback URL](../../user/project/web_ide/index.md#update-the-oauth-callback-url).
-- In accordance with [RFC 7540](https://datatracker.ietf.org/doc/html/rfc7540#section-3.3),
-  Gitaly and Praefect now reject TLS connections that do not support ALPN.
-  If you use an HTTP/2 or gRPC load balancer in front of Praefect with
-  TLS enabled, you may encounter `FAIL: 14:connections to all backends failing` errors
-  if ALPN is not used. You can temporarily disable this enforcement
-  by setting `GRPC_ENFORCE_ALPN_ENABLED=false` in the
-  Praefect environment, but we strongly advise [using a TCP load balancer instead](../../administration/gitaly/praefect.md#load-balancer). With the Linux package, edit
-  `/etc/gitlab/gitlab.rb`:
-
-    ```ruby
-    praefect['env'] = { 'GRPC_ENFORCE_ALPN_ENABLED' => 'false' }
-    ```
-
-  Then run `gitlab-ctl reconfigure`. Note that this setting will
-  be removed in the future.
 
 ## 17.3.0
 
 - Git 2.45.0 and later is required by Gitaly. For installations from source, you should use the [Git version provided by Gitaly](../../install/installation.md#git).
 
-### Geo installations 17.3.0
+### Geo installations
 
 - Geo Replication Details pages for a secondary site appear to be empty even if Geo replication is working, see [issue 468509](https://gitlab.com/gitlab-org/gitlab/-/issues/468509). There is no known workaround. The bug is fixed in GitLab 17.4.
 
@@ -287,7 +263,6 @@ The OpenSSL 3 upgrade has been postponed to GitLab 17.7.0.
 
   | Affected minor releases | Affected patch releases | Fixed in |
   | ----------------------- | ----------------------- | -------- |
-  | 16.11                   |  16.11.5 - 16.11.10     | None     |
   | 17.0                    |  All                    | 17.0.7   |
   | 17.1                    |  All                    | 17.1.7   |
   | 17.2                    |  All                    | 17.2.5   |
@@ -328,7 +303,7 @@ The OpenSSL 3 upgrade has been postponed to GitLab 17.7.0.
 
   1. Upgrade to GitLab 17.2.1 or higher.
 
-### Geo installations 17.2.1
+### Geo installations
 
 - In GitLab 16.11 through GitLab 17.2, a missing PostgreSQL index can cause high CPU usage, slow job artifact verification progress, and slow or timed out Geo metrics status updates. The index was added in GitLab 17.3. To manually add the index, see [Geo Troubleshooting - High CPU usage on primary during job artifact verification](../../administration/geo/replication/troubleshooting/common.md#high-cpu-usage-on-primary-during-object-verification).
 
@@ -347,7 +322,6 @@ The OpenSSL 3 upgrade has been postponed to GitLab 17.7.0.
 
   | Affected minor releases | Affected patch releases | Fixed in |
   | ----------------------- | ----------------------- | -------- |
-  | 16.11                   |  16.11.5 - 16.11.10     | None     |
   | 17.0                    |  All                    | 17.0.7   |
   | 17.1                    |  All                    | 17.1.7   |
   | 17.2                    |  All                    | 17.2.5   |
@@ -366,7 +340,7 @@ The OpenSSL 3 upgrade has been postponed to GitLab 17.7.0.
   This is due to a bug.
   [Issue 468875](https://gitlab.com/gitlab-org/gitlab/-/issues/468875) has been fixed with GitLab 17.1.2.
 
-### Geo installations 17.1.0
+### Geo installations
 
 - In GitLab 16.11 through GitLab 17.2, a missing PostgreSQL index can cause high CPU usage, slow job artifact verification progress, and slow or timed out Geo metrics status updates. The index was added in GitLab 17.3. To manually add the index, see [Geo Troubleshooting - High CPU usage on primary during job artifact verification](../../administration/geo/replication/troubleshooting/common.md#high-cpu-usage-on-primary-during-object-verification).
 
@@ -385,7 +359,6 @@ The OpenSSL 3 upgrade has been postponed to GitLab 17.7.0.
 
   | Affected minor releases | Affected patch releases | Fixed in |
   | ----------------------- | ----------------------- | -------- |
-  | 16.11                   |  16.11.5 - 16.11.10     | None     |
   | 17.0                    |  All                    | 17.0.7   |
   | 17.1                    |  All                    | 17.1.7   |
   | 17.2                    |  All                    | 17.2.5   |
@@ -393,7 +366,7 @@ The OpenSSL 3 upgrade has been postponed to GitLab 17.7.0.
 
 ## 17.0.0
 
-### Geo installations 17.0.0
+### Geo installations
 
 - In GitLab 16.11 through GitLab 17.2, a missing PostgreSQL index can cause high CPU usage, slow job artifact verification progress, and slow or timed out Geo metrics status updates. The index was added in GitLab 17.3. To manually add the index, see [Geo Troubleshooting - High CPU usage on primary during job artifact verification](../../administration/geo/replication/troubleshooting/common.md#high-cpu-usage-on-primary-during-object-verification).
 
@@ -412,7 +385,6 @@ The OpenSSL 3 upgrade has been postponed to GitLab 17.7.0.
 
   | Affected minor releases | Affected patch releases | Fixed in |
   | ----------------------- | ----------------------- | -------- |
-  | 16.11                   |  16.11.5 - 16.11.10     | None     |
   | 17.0                    |  All                    | 17.0.7   |
   | 17.1                    |  All                    | 17.1.7   |
   | 17.2                    |  All                    | 17.2.5   |

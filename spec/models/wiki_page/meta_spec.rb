@@ -60,14 +60,6 @@ RSpec.describe WikiPage::Meta, feature_category: :wiki do
     end
   end
 
-  describe '#to_reference' do
-    it 'returns a canonical slug as reference to the object' do
-      meta = create(:wiki_page_meta, canonical_slug: 'foo')
-
-      expect(meta.to_reference).to eq('foo')
-    end
-  end
-
   describe '#canonical_slug' do
     subject { described_class.find(meta.id) }
 
@@ -182,17 +174,6 @@ RSpec.describe WikiPage::Meta, feature_category: :wiki do
           let(:upper_query_limit) { 0 }
         end
       end
-    end
-  end
-
-  describe '#wiki_page' do
-    let(:wiki_page) { create(:wiki_page, container: project, content: 'test content') }
-    let(:meta) { create(:wiki_page_meta, :for_wiki_page, container: project, wiki_page: wiki_page) }
-
-    subject { meta.wiki_page }
-
-    it 'finds the wiki page for the meta record' do
-      expect(subject).to eq(wiki_page)
     end
   end
 

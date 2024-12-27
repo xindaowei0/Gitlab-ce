@@ -135,7 +135,7 @@ This graph can help you visualize the Git flow strategy used in the repository.
 
 To view the repository history graph, go to your project's **Code > Repository graph**.
 
-![repository Git flow](img/repo_graph_v9_4.png)
+![repository Git flow](img/repo_graph.png)
 
 ## Repository path changes
 
@@ -164,7 +164,6 @@ After you change a path, you must update the existing URL in the following resou
   instead of the numeric namespace and project IDs.
 - [Docker image references](../../../ci/yaml/index.md#image).
 - Variables that specify a project or namespace.
-- [CODEOWNERS file](../codeowners/index.md#codeowners-file).
 
 ## Related topics
 

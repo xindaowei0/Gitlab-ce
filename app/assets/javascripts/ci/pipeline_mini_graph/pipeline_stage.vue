@@ -3,11 +3,9 @@ import { GlButton, GlDisclosureDropdown, GlLoadingIcon, GlTooltipDirective } fro
 import { createAlert } from '~/alert';
 import { s__, __, sprintf } from '~/locale';
 import { reportToSentry } from '~/ci/utils';
+import { PIPELINE_MINI_GRAPH_POLL_INTERVAL } from '~/ci/pipeline_details/constants';
 import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
 import { getQueryHeaders, toggleQueryPollingByVisibility } from '~/ci/pipeline_details/graph/utils';
-import { graphqlEtagStagePath } from '~/ci/pipeline_details/utils';
-import { getIdFromGraphQLId } from '~/graphql_shared/utils';
-import { PIPELINE_POLL_INTERVAL_DEFAULT } from '~/ci/constants';
 import getPipelineStageJobsQuery from './graphql/queries/get_pipeline_stage_jobs.query.graphql';
 import JobItem from './job_item.vue';
 
@@ -36,22 +34,31 @@ export default {
       required: false,
       default: false,
     },
+    pipelineEtag: {
+      type: String,
+      required: true,
+    },
+    pollInterval: {
+      type: Number,
+      required: false,
+      default: PIPELINE_MINI_GRAPH_POLL_INTERVAL,
+    },
     stage: {
       type: Object,
       required: true,
     },
   },
-  emits: ['jobActionExecuted', 'miniGraphStageClick'],
   data() {
     return {
       isDropdownOpen: false,
       stageJobs: [],
+      isPolling: false,
     };
   },
   apollo: {
     stageJobs: {
       context() {
-        return getQueryHeaders(this.graphqlEtag);
+        return getQueryHeaders(this.pipelineEtag);
       },
       query: getPipelineStageJobsQuery,
       variables() {
@@ -60,9 +67,11 @@ export default {
         };
       },
       skip() {
-        return !this.isDropdownOpen;
+        return !this.isPolling;
       },
-      pollInterval: PIPELINE_POLL_INTERVAL_DEFAULT,
+      result() {
+        this.$apollo.queries.stageJobs.startPolling(this.pollInterval);
+      },
       update(data) {
         return data?.ciPipelineStage?.jobs?.nodes || [];
       },
@@ -79,9 +88,6 @@ export default {
     dropdownTooltipTitle() {
       return this.isDropdownOpen ? '' : `${this.stage.name}: ${this.stage.detailedStatus.tooltip}`;
     },
-    graphqlEtag() {
-      return graphqlEtagStagePath('/api/graphql', getIdFromGraphQLId(this.stage.id));
-    },
     isLoading() {
       return this.$apollo.queries.stageJobs.loading;
     },
@@ -92,14 +98,11 @@ export default {
   methods: {
     onHideDropdown() {
       this.isDropdownOpen = false;
-      this.$apollo.queries.stageJobs.stopPolling();
+      this.isPolling = false;
     },
     onShowDropdown() {
       this.isDropdownOpen = true;
-      this.$apollo.queries.stageJobs.startPolling(PIPELINE_POLL_INTERVAL_DEFAULT);
-
-      // used for tracking in the pipeline table
-      this.$emit('miniGraphStageClick');
+      this.isPolling = true;
     },
     stageAriaLabel(title) {
       return sprintf(this.$options.i18n.viewStageLabel, { title });
@@ -112,7 +115,6 @@ export default {
   <gl-disclosure-dropdown
     data-testid="pipeline-mini-graph-dropdown"
     :aria-label="stageAriaLabel(stage.name)"
-    fluid-width
     @hidden="onHideDropdown"
     @shown="onShowDropdown"
   >
@@ -143,7 +145,7 @@ export default {
     </div>
     <ul
       v-else
-      class="gl-m-0 gl-w-34 gl-overflow-y-auto gl-p-0"
+      class="gl-m-0 gl-overflow-y-auto gl-p-0"
       data-testid="pipeline-mini-graph-dropdown-menu-list"
       @click.stop
     >
@@ -152,14 +154,13 @@ export default {
         :key="job.id"
         :dropdown-length="stageJobs.length"
         :job="job"
-        @jobActionExecuted="$emit('jobActionExecuted')"
       />
     </ul>
 
     <template #footer>
       <div
         v-if="!isLoading && isMergeTrain"
-        class="gl-border-t gl-px-4 gl-py-3 gl-text-sm gl-text-subtle"
+        class="gl-border-t gl-px-4 gl-py-3 gl-text-sm gl-text-secondary"
         data-testid="merge-train-message"
       >
         {{ $options.i18n.mergeTrainMessage }}

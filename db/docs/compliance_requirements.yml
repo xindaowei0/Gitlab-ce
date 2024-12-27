@@ -1,7 +1,7 @@
 ---
 table_name: compliance_requirements
 classes:
-- ComplianceManagement::ComplianceFramework::ComplianceRequirement
+  - ComplianceManagement::ComplianceFramework::ComplianceRequirement
 feature_categories:
 - compliance_management
 description: Stores the compliance requirements for a compliance management framework
@@ -10,4 +10,3 @@ milestone: '17.3'
 gitlab_schema: gitlab_main_cell
 sharding_key:
   namespace_id: namespaces
-table_size: small

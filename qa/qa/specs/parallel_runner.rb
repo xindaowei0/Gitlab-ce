@@ -7,44 +7,33 @@ module QA
     class ParallelRunner
       class << self
         def run(rspec_args)
-          cli_args = build_execution_args(rspec_args)
+          used_processes = Runtime::Env.parallel_processes
 
-          Runtime::Logger.debug("Using parallel runner to trigger tests with arguments: '#{cli_args}'")
-
-          set_environment!
-          perform_global_setup!
-
-          ParallelTests::CLI.new.run(cli_args)
-        end
-
-        private
-
-        delegate :parallel_processes, to: Runtime::Env
-
-        def build_execution_args(rspec_args)
-          paths = rspec_args.select { |arg| arg.include?("qa/specs/features") }
-          spec_files = paths.select { |arg| arg.match?(/^.*_spec.rb$/) }
-          options = (rspec_args - paths).reject { |arg| arg == "--" }
-          # if amount of explicitly passed specs is less than parallel processes, use the amount of specs as count
-          # to avoid starting empty runs with no tests
-          used_processes = if !spec_files.empty? && spec_files.size < parallel_processes
-                             spec_files.size
-                           else
-                             parallel_processes
-                           end
-
-          cli_args = [
+          args = [
             "--type", "rspec",
             "-n", used_processes.to_s,
             "--serialize-stdout",
             '--first-is-1',
             "--combine-stderr"
           ]
-          cli_args.push("--", *options) unless options.empty?
-          cli_args.push("--", *paths) unless paths.empty? # specific spec paths need to be separated by additional "--"
 
-          cli_args
+          unless rspec_args.include?('--')
+            index = rspec_args.index { |opt| opt.include?("qa/specs/features") }
+
+            rspec_args.insert(index, '--') if index
+          end
+
+          args.push("--", *rspec_args) unless rspec_args.empty?
+
+          Runtime::Logger.debug("Using parallel runner to trigger tests with arguments: '#{args}'")
+
+          set_environment!
+          perform_global_setup!
+
+          ParallelTests::CLI.new.run(args)
         end
+
+        private
 
         def perform_global_setup!
           Runtime::Browser.configure!

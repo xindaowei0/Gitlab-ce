@@ -3,7 +3,7 @@
 require 'spec_helper'
 require_relative '../../config/initializers/01_secret_token'
 
-# rubocop:disable RSpec/SpecFilePathFormat -- The initializer name starts with `01` because we want to run it ASAP
+# rubocop:disable RSpec/FilePath -- The initializer name starts with `01` because we want to run it ASAP
 # rubocop:disable RSpec/FeatureCategory -- This is a shared responsibility
 RSpec.describe SecretsInitializer do
   let(:rails_env_name) { 'test' }
@@ -27,8 +27,7 @@ RSpec.describe SecretsInitializer do
   describe 'ensure acknowledged secrets in any installations' do
     let(:acknowledged_secrets) do
       %w[secret_key_base otp_key_base db_key_base openid_connect_signing_key encrypted_settings_key_base
-        rotated_encrypted_settings_key_base active_record_encryption_primary_key
-        active_record_encryption_deterministic_key active_record_encryption_key_derivation_salt]
+        rotated_encrypted_settings_key_base]
     end
 
     it 'does not allow to add a new secret without a proper handling' do
@@ -85,21 +84,14 @@ RSpec.describe SecretsInitializer do
         db_key_base
         otp_key_base
         openid_connect_signing_key
-        active_record_encryption_primary_key
-        active_record_encryption_deterministic_key
-        active_record_encryption_key_derivation_salt
       ]
     end
 
-    let(:hex_key) { /\A\h{128}\z/ }
-    let(:rsa_key) { /\A-----BEGIN RSA PRIVATE KEY-----\n.+\n-----END RSA PRIVATE KEY-----\n\z/m }
-    let(:alphanumeric_key) { /\A[A-Za-z0-9]{32}\z/m }
+    let(:hex_key) { /\h{128}/ }
+    let(:rsa_key) { /\A-----BEGIN RSA PRIVATE KEY-----\n.+\n-----END RSA PRIVATE KEY-----\n\Z/m }
 
     around do |example|
-      # We store Rails.application.credentials as a hash so that we can revert to the original
-      # values after the example has run. Assigning Rails.application.credentials= directly doesn't work.
-      original_credentials = Rails.application.credentials.to_h
-
+      original_credentials = Rails.application.credentials
       # Ensure we clear any existing `encrypted_settings_key_base` credential
       allowed_keys.each do |key|
         Rails.application.credentials.public_send(:"#{key}=", nil)
@@ -107,9 +99,7 @@ RSpec.describe SecretsInitializer do
 
       example.run
 
-      original_credentials.each do |key, value|
-        Rails.application.credentials.public_send(:"#{key}=", value)
-      end
+      Rails.application.credentials = original_credentials
     end
 
     before do
@@ -139,17 +129,9 @@ RSpec.describe SecretsInitializer do
         expect(keys).to all(match(rsa_key))
       end
 
-      it 'generates alphanumeric keys for active_record_encryption items' do
-        initializer.execute!
-
-        expect(Rails.application.credentials.active_record_encryption_primary_key).to all(match(alphanumeric_key))
-        expect(Rails.application.credentials.active_record_encryption_deterministic_key).to all(match(alphanumeric_key))
-        expect(Rails.application.credentials.active_record_encryption_key_derivation_salt).to match(alphanumeric_key)
-      end
-
       it 'warns about the secrets to add to secrets.yml' do
         allowed_keys.each do |key|
-          expect(initializer).to receive(:warn_missing_secret).with(key.to_sym)
+          expect(initializer).to receive(:warn_missing_secret).with(key)
         end
 
         initializer.execute!
@@ -179,7 +161,7 @@ RSpec.describe SecretsInitializer do
         end
 
         it 'writes the encrypted_settings_key_base secret' do
-          expect(initializer).to receive(:warn_missing_secret).with(:encrypted_settings_key_base)
+          expect(initializer).to receive(:warn_missing_secret).with('encrypted_settings_key_base')
           expect(File).to receive(:write).with(fake_secret_file.path, any_args) do |_filename, contents, _options|
             new_secrets = YAML.safe_load(contents)[rails_env_name]
 
@@ -253,16 +235,7 @@ RSpec.describe SecretsInitializer do
 
     context 'with some secrets missing, some in ENV, some in Rails.application.credentials, some in secrets.yml' do
       let(:rails_env_name) { 'foo' }
-      let(:secrets_hash) do
-        {
-          rails_env_name => {
-            'otp_key_base' => 'otp_key_base',
-            'active_record_encryption_primary_key' => ['primary_key'],
-            'active_record_encryption_deterministic_key' => ['deterministic_key'],
-            'active_record_encryption_key_derivation_salt' => 'key_derivation_salt'
-          }
-        }
-      end
+      let(:secrets_hash) { { rails_env_name => { 'otp_key_base' => 'otp_key_base' } } }
 
       before do
         stub_env('SECRET_KEY_BASE', 'env_key')
@@ -276,13 +249,11 @@ RSpec.describe SecretsInitializer do
           expect(new_secrets['otp_key_base']).to eq('otp_key_base')
           expect(new_secrets['openid_connect_signing_key']).to match(rsa_key)
         end
-        expect(initializer).to receive(:warn).with(/^Creating a backup of secrets file/)
         expect(initializer).to receive(:warn).with(
           "Missing Rails.application.credentials.openid_connect_signing_key for #{rails_env_name} environment. " \
             "The secret will be generated and stored in config/secrets.yml."
         )
 
-        expect(FileUtils).to receive(:mv).with(fake_secret_file.path, anything)
         initializer.execute!
 
         expect(Rails.application.credentials.secret_key_base).to eq('env_key')
@@ -293,4 +264,4 @@ RSpec.describe SecretsInitializer do
   end
 end
 # rubocop:enable RSpec/FeatureCategory
-# rubocop:enable RSpec/SpecFilePathFormat
+# rubocop:enable RSpec/FilePath

@@ -45,7 +45,7 @@ module QA
       private
 
       def api_client
-        @api_client ||= User::Store.test_user.api_client
+        @api_client ||= Runtime::API::Client.new(:gitlab)
       end
     end
   end

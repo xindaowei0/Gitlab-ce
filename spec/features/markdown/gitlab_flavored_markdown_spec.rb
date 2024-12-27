@@ -3,10 +3,6 @@
 require 'spec_helper'
 
 RSpec.describe "GitLab Flavored Markdown", feature_category: :markdown do
-  # Ensure support bot user is created so creation doesn't count towards query limit
-  # See https://gitlab.com/gitlab-org/gitlab/-/issues/509629
-  let_it_be(:support_bot) { Users::Internal.support_bot }
-
   let(:user) { create(:user) }
   let(:project) { create(:project) }
   let(:issue) { create(:issue, project: project) }
@@ -106,7 +102,7 @@ RSpec.describe "GitLab Flavored Markdown", feature_category: :markdown do
       @merge_request = create(:merge_request, source_project: project, target_project: project, title: "fix #{issue.to_reference}")
     end
 
-    it "renders title in merge_requests#index", :js do
+    it "renders title in merge_requests#index" do
       visit project_merge_requests_path(project)
 
       expect(page).to have_link(issue.to_reference)

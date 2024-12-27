@@ -3,9 +3,9 @@ import { GlAlert } from '@gitlab/ui';
 import Autosize from 'autosize';
 import { __ } from '~/locale';
 import axios from '~/lib/utils/axios_utils';
+import LocalStorageSync from '~/vue_shared/components/local_storage_sync.vue';
 import { updateDraft, clearDraft, getDraft } from '~/lib/utils/autosave';
 import { setUrlParams, joinPaths } from '~/lib/utils/url_utility';
-import LocalStorageSync from '~/vue_shared/components/local_storage_sync.vue';
 import {
   EDITING_MODE_KEY,
   EDITING_MODE_MARKDOWN_FIELD,
@@ -34,8 +34,8 @@ async function waitFor(getEl, interval = 10, timeout = 2000) {
 export default {
   components: {
     GlAlert,
-    MarkdownField,
     LocalStorageSync,
+    MarkdownField,
     ContentEditor: () =>
       import(
         /* webpackChunkName: 'content_editor' */ '~/content_editor/components/content_editor.vue'
@@ -119,11 +119,6 @@ export default {
       required: false,
       default: () => ({}),
     },
-    noteableType: {
-      type: String,
-      required: false,
-      default: '',
-    },
     restrictedToolBarItems: {
       type: Array,
       required: false,
@@ -131,19 +126,8 @@ export default {
     },
   },
   data() {
-    let editingMode;
-    switch (window.gon?.text_editor) {
-      case 'rich_text_editor':
-        editingMode = EDITING_MODE_CONTENT_EDITOR;
-        break;
-      case 'plain_text_editor':
-        editingMode = EDITING_MODE_MARKDOWN_FIELD;
-        break;
-      default:
-        editingMode =
-          localStorage.getItem(this.$options.EDITING_MODE_KEY) || EDITING_MODE_MARKDOWN_FIELD;
-    }
-
+    const editingMode =
+      localStorage.getItem(this.$options.EDITING_MODE_KEY) || EDITING_MODE_MARKDOWN_FIELD;
     return {
       alert: null,
       markdown: this.value || (this.autosaveKey ? getDraft(this.autosaveKey) : '') || '',
@@ -163,9 +147,6 @@ export default {
       const restrictAttachments = this.disableAttachments ? ['attach-file'] : [];
 
       return [...this.restrictedToolBarItems, ...restrictAttachments];
-    },
-    isDefaultEditorEnabled() {
-      return ['plain_text_editor', 'rich_text_editor'].includes(window.gon?.text_editor);
     },
   },
   watch: {
@@ -262,7 +243,6 @@ export default {
       this.notifyEditingModeChange(editingMode);
     },
     onEditingModeRestored(editingMode) {
-      if (!this.isDefaultEditorEnabled) return;
       if (editingMode === EDITING_MODE_CONTENT_EDITOR && !this.enableContentEditor) {
         this.editingMode = EDITING_MODE_MARKDOWN_FIELD;
         return;
@@ -340,9 +320,8 @@ export default {
 };
 </script>
 <template>
-  <div class="md-area-wrapper gl-rounded-lg !gl-px-0">
+  <div class="!gl-px-0">
     <local-storage-sync
-      v-if="!isDefaultEditorEnabled"
       :value="editingMode"
       as-string
       :storage-key="$options.EDITING_MODE_KEY"
@@ -384,8 +363,6 @@ export default {
       @enableContentEditor="onEditingModeChange('contentEditor')"
       @handleSuggestDismissed="() => $emit('handleSuggestDismissed')"
     >
-      <template #header-buttons><slot name="header-buttons"></slot></template>
-      <template #toolbar><slot name="toolbar"></slot></template>
       <template #textarea>
         <textarea
           v-bind="formFieldProps"
@@ -393,8 +370,6 @@ export default {
           :value="markdown"
           class="note-textarea js-gfm-input markdown-area"
           dir="auto"
-          :data-can-suggest="codeSuggestionsConfig.canSuggest"
-          :data-noteable-type="noteableType"
           :data-supports-quick-actions="supportsQuickActions"
           :data-testid="formFieldProps['data-testid'] || 'markdown-editor-form-field'"
           :disabled="disabled"
@@ -419,16 +394,17 @@ export default {
         :editable="!disabled"
         :disable-attachments="disableAttachments"
         :code-suggestions-config="codeSuggestionsConfig"
-        :data-testid="formFieldProps['data-testid'] || 'markdown-editor-form-field'"
         @initialized="setEditorAsAutofocused"
         @change="updateMarkdownFromContentEditor"
         @keydown="onKeydown"
         @enableMarkdownEditor="onEditingModeChange('markdownField')"
-      >
-        <template #header-buttons><slot name="header-buttons"></slot></template>
-        <template #toolbar><slot name="toolbar"></slot></template>
-      </content-editor>
-      <input v-bind="formFieldProps" :value="markdown" type="hidden" />
+      />
+      <input
+        v-bind="formFieldProps"
+        :value="markdown"
+        data-testid="markdown-editor-form-field"
+        type="hidden"
+      />
     </div>
   </div>
 </template>

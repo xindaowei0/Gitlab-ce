@@ -42,7 +42,7 @@ module Gitlab
           abuse_report_note_url(object, **options)
         when Release
           instance.release_url(object, **options)
-        when ::Organizations::Organization
+        when Organizations::Organization
           instance.organization_url(object, **options)
         when Project
           instance.project_url(object, **options)
@@ -157,7 +157,7 @@ module Gitlab
       def package_url(package, **options)
         project = package.project
 
-        if package.terraform_module?
+        if package.infrastructure_package?
           return instance.project_infrastructure_registry_url(project, package,
 **options)
         end

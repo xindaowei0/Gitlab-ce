@@ -1,9 +1,5 @@
-import Vue from 'vue';
-import VueApollo from 'vue-apollo';
 import { GlTableLite, GlSkeletonLoader } from '@gitlab/ui';
-// fixture located in spec/frontend/fixtures/pipelines.rb
 import fixture from 'test_fixtures/pipelines/pipelines.json';
-import createMockApollo from 'helpers/mock_apollo_helper';
 import { mockTracking, unmockTracking } from 'helpers/tracking_helper';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
 import LegacyPipelineMiniGraph from '~/ci/pipeline_mini_graph/legacy_pipeline_mini_graph/legacy_pipeline_mini_graph.vue';
@@ -22,12 +18,9 @@ import {
 
 import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
 
-Vue.use(VueApollo);
-
 describe('Pipelines Table', () => {
   let wrapper;
   let trackingSpy;
-  let slots;
 
   const defaultProvide = {
     fullPath: '/my-project/',
@@ -36,7 +29,6 @@ describe('Pipelines Table', () => {
 
   const provideWithFailedJobsWidget = {
     useFailedJobsWidget: true,
-    graphqlPath: 'api/graphql',
   };
 
   const { pipelines } = fixture;
@@ -62,8 +54,6 @@ describe('Pipelines Table', () => {
         PipelineOperations: true,
         ...stubs,
       },
-      apolloProvider: createMockApollo(),
-      slots,
     });
   };
 
@@ -208,6 +198,7 @@ describe('Pipelines Table', () => {
 
         it('passes the expected props', () => {
           expect(findPipelineFailureWidget().props()).toStrictEqual({
+            failedJobsCount: firstPipeline.failed_builds_count,
             isPipelineActive: firstPipeline.active,
             pipelineIid: firstPipeline.iid,
             pipelinePath: firstPipeline.path,
@@ -330,19 +321,6 @@ describe('Pipelines Table', () => {
       expect(trackingSpy).toHaveBeenCalledWith(undefined, 'click_minigraph', {
         label: TRACKING_CATEGORIES.table,
       });
-    });
-  });
-
-  describe('table-header-actions slot', () => {
-    it('should replace actions column header by the slot content', () => {
-      const content = 'Actions slot content';
-      slots = {
-        'table-header-actions': `<div>${content}</div>`,
-      };
-
-      createComponent();
-
-      expect(findActionsTh().text()).toBe(content);
     });
   });
 });

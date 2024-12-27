@@ -119,10 +119,6 @@ RSpec.describe Gitlab::Ci::Variables::Builder, :clean_gitlab_redis_cache, featur
 
   let(:builder) { described_class.new(pipeline) }
 
-  before do
-    stub_feature_flags(fix_pages_ci_variables: false)
-  end
-
   describe '#scoped_variables' do
     let(:environment_name) { job.expanded_environment_name }
     let(:dependencies) { true }
@@ -598,8 +594,8 @@ RSpec.describe Gitlab::Ci::Variables::Builder, :clean_gitlab_redis_cache, featur
     subject(:kubernetes_variables) do
       builder.kubernetes_variables(
         environment: environment,
-        token: job.token,
-        kubernetes_namespace: job.expanded_kubernetes_namespace
+        token: -> { job.token },
+        kubernetes_namespace: -> { job.expanded_kubernetes_namespace }
       )
     end
 
@@ -653,7 +649,7 @@ RSpec.describe Gitlab::Ci::Variables::Builder, :clean_gitlab_redis_cache, featur
     let(:project_deployment_variables) { double }
 
     subject(:deployment_variables) do
-      builder.deployment_variables(environment, kubernetes_namespace)
+      builder.deployment_variables(environment: environment, kubernetes_namespace: -> { kubernetes_namespace })
     end
 
     before do

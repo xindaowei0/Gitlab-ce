@@ -5,29 +5,29 @@ exports[`Repository table row component renders a symlink table row 1`] = `
   class="tree-item"
 >
   <td
-    class="gl-cursor-default gl-flex gl-gap-2 gl-relative tree-item-file-name"
+    class="cursor-default position-relative tree-item-file-name"
   >
     <a
-      class="gl-inline-flex gl-min-w-0 tree-item-link"
+      class="str-truncated tree-item-link"
       data-testid="file-name-link"
       href="https://test.com"
       title="test"
     >
       <file-icon-stub
-        class="gl-mr-2 gl-relative gl-text-secondary"
-        cssclasses="gl-relative file-icon"
+        class="mr-1 position-relative text-secondary"
+        cssclasses="position-relative file-icon"
         filemode="120000"
         filename="test"
         size="16"
       />
-      <gl-truncate-stub
-        class="gl-grow gl-min-w-0 hover:gl-underline"
-        position="end"
-        text="test"
-        withtooltip="true"
-      />
+      <span
+        class="position-relative"
+      >
+        test
+      </span>
     </a>
     <gl-icon-stub
+      class="ml-1"
       name="lock"
       size="12"
       title="Locked by Root"
@@ -38,12 +38,12 @@ exports[`Repository table row component renders a symlink table row 1`] = `
     class="cursor-default gl-hidden sm:gl-table-cell tree-commit"
   >
     <gl-link-stub
-      class="gl-text-subtle str-truncated-100 tree-commit-link"
+      class="gl-text-gray-600 str-truncated-100 tree-commit-link"
     />
     <gl-intersection-observer-stub />
   </td>
   <td
-    class="cursor-default gl-text-right gl-text-subtle tree-time-ago"
+    class="cursor-default gl-text-gray-600 text-right tree-time-ago"
   >
     <gl-intersection-observer-stub>
       <timeago-tooltip-stub
@@ -62,29 +62,29 @@ exports[`Repository table row component renders table row 1`] = `
   class="tree-item"
 >
   <td
-    class="gl-cursor-default gl-flex gl-gap-2 gl-relative tree-item-file-name"
+    class="cursor-default position-relative tree-item-file-name"
   >
     <a
-      class="gl-inline-flex gl-min-w-0 tree-item-link"
+      class="str-truncated tree-item-link"
       data-testid="file-name-link"
       href="https://test.com"
       title="test"
     >
       <file-icon-stub
-        class="gl-mr-2 gl-relative gl-text-secondary"
-        cssclasses="gl-relative file-icon"
+        class="mr-1 position-relative text-secondary"
+        cssclasses="position-relative file-icon"
         filemode=""
         filename="test"
         size="16"
       />
-      <gl-truncate-stub
-        class="gl-grow gl-min-w-0 hover:gl-underline"
-        position="end"
-        text="test"
-        withtooltip="true"
-      />
+      <span
+        class="position-relative"
+      >
+        test
+      </span>
     </a>
     <gl-icon-stub
+      class="ml-1"
       name="lock"
       size="12"
       title="Locked by Root"
@@ -95,12 +95,12 @@ exports[`Repository table row component renders table row 1`] = `
     class="cursor-default gl-hidden sm:gl-table-cell tree-commit"
   >
     <gl-link-stub
-      class="gl-text-subtle str-truncated-100 tree-commit-link"
+      class="gl-text-gray-600 str-truncated-100 tree-commit-link"
     />
     <gl-intersection-observer-stub />
   </td>
   <td
-    class="cursor-default gl-text-right gl-text-subtle tree-time-ago"
+    class="cursor-default gl-text-gray-600 text-right tree-time-ago"
   >
     <gl-intersection-observer-stub>
       <timeago-tooltip-stub
@@ -119,29 +119,29 @@ exports[`Repository table row component renders table row for path with special 
   class="tree-item"
 >
   <td
-    class="gl-cursor-default gl-flex gl-gap-2 gl-relative tree-item-file-name"
+    class="cursor-default position-relative tree-item-file-name"
   >
     <a
-      class="gl-inline-flex gl-min-w-0 tree-item-link"
+      class="str-truncated tree-item-link"
       data-testid="file-name-link"
       href="https://test.com"
       title="test"
     >
       <file-icon-stub
-        class="gl-mr-2 gl-relative gl-text-secondary"
-        cssclasses="gl-relative file-icon"
+        class="mr-1 position-relative text-secondary"
+        cssclasses="position-relative file-icon"
         filemode=""
         filename="test"
         size="16"
       />
-      <gl-truncate-stub
-        class="gl-grow gl-min-w-0 hover:gl-underline"
-        position="end"
-        text="test"
-        withtooltip="true"
-      />
+      <span
+        class="position-relative"
+      >
+        test
+      </span>
     </a>
     <gl-icon-stub
+      class="ml-1"
       name="lock"
       size="12"
       title="Locked by Root"
@@ -152,12 +152,12 @@ exports[`Repository table row component renders table row for path with special 
     class="cursor-default gl-hidden sm:gl-table-cell tree-commit"
   >
     <gl-link-stub
-      class="gl-text-subtle str-truncated-100 tree-commit-link"
+      class="gl-text-gray-600 str-truncated-100 tree-commit-link"
     />
     <gl-intersection-observer-stub />
   </td>
   <td
-    class="cursor-default gl-text-right gl-text-subtle tree-time-ago"
+    class="cursor-default gl-text-gray-600 text-right tree-time-ago"
   >
     <gl-intersection-observer-stub>
       <timeago-tooltip-stub
