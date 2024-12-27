@@ -450,7 +450,7 @@ Gitlab/EventStoreSubscriber:
     - 'spec/**/*'
     - 'ee/spec/**/*'
 
-Gitlab/DocumentationLinks/HardcodedUrl:
+Gitlab/DocUrl:
   Enabled: true
   Exclude:
     - danger/**/*

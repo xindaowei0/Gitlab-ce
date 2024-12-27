@@ -511,15 +511,7 @@ class Commit
   def diffs(diff_options = {})
     Gitlab::Diff::FileCollection::Commit.new(self, diff_options: diff_options)
   end
-
-  def diffs_for_streaming(diff_options = {}, &)
-    if block_given?
-      offset = diff_options[:offset_index].to_i || 0
-      repository.diffs_by_changed_paths(diff_refs, offset, &)
-    else
-      diffs(diff_options)
-    end
-  end
+  alias_method :diffs_for_streaming, :diffs
 
   def persisted?
     true
