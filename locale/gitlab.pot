@@ -22281,6 +22281,9 @@ msgstr ""
 msgid "Epic"
 msgstr ""
 
+msgid "Epic (Promote to group)"
+msgstr ""
+
 msgid "Epic Boards"
 msgstr ""
 
@@ -23693,6 +23696,9 @@ msgid "Failed to upload object map file"
 msgstr ""
 
 msgid "Failure"
+msgstr ""
+
+msgid "False"
 msgstr ""
 
 msgid "Fast timeout"
@@ -59508,6 +59514,9 @@ msgid "Trigger|Trigger description"
 msgstr ""
 
 msgid "Troubleshoot failed CI/CD jobs with Root Cause Analysis."
+msgstr ""
+
+msgid "True"
 msgstr ""
 
 msgid "Trust user"

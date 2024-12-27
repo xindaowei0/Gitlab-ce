@@ -611,6 +611,7 @@ export default {
       v-if="showChangeType"
       ref="workItemsChangeTypeModal"
       :work-item-id="workItemId"
+      :work-item-iid="workItemIid"
       :work-item-type="workItemType"
       :full-path="fullPath"
       :has-children="hasChildren"
