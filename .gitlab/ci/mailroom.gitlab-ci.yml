@@ -4,6 +4,7 @@ include:
 .if-merge-request: &if-merge-request
   if: '$CI_MERGE_REQUEST_EVENT_TYPE == "merged_result" || $CI_MERGE_REQUEST_EVENT_TYPE == "detached"'
 
+# Validates the `mail_room` config file at `config/mail_room.yml`.
 mailroom-config-validate:
   extends:
     - .rspec-base

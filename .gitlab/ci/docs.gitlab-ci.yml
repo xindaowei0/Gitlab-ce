@@ -144,6 +144,23 @@ docs-lint deprecations-and-removals:
     - bundle exec rake gitlab:docs:check_deprecations
     - bundle exec rake gitlab:docs:check_windows
 
+# Check that the `doc/development/pipelines/jobs.md` file, which
+# documents all CI jobs in this project, is up to date.
+#
+# To update the file, run `bundle exec gitlab:docs:compile_pipeline_jobs`.
+docs-lint pipeline-jobs:
+  variables:
+    SETUP_DB: "false"
+  extends:
+    - .default-retry
+    - .ruby-cache
+    - .default-before_script
+    - .docs:rules:pipeline-jobs
+  stage: lint
+  needs: []
+  script:
+    - bundle exec rake gitlab:docs:check_pipeline_jobs
+
 docs-lint redirects:
   image: ${GITLAB_DEPENDENCY_PROXY_ADDRESS}ruby:${RUBY_VERSION}-alpine
   stage: lint

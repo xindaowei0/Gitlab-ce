@@ -3,6 +3,9 @@
   dependencies: []
   cache: {}
 
+# Posts a comment to the MR if the `e2e:test-on-omnibus-ee` pipeline has
+# failed jobs. This is relevant because the pipeline is allowed to fail
+# due to flakiness.
 notify-test-on-omnibus-failure:
   extends:
     - .notify-defaults

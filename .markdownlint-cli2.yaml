@@ -162,6 +162,7 @@ config:
     ]
 ignores:
   - "doc/architecture"
+  - "doc/development/pipelines/jobs.md"
 customRules:
   - "./doc/.markdownlint/rules/tabs_blank_lines.js"
   - "./doc/.markdownlint/rules/tabs_title_markup.js"

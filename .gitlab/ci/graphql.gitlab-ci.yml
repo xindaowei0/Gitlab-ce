@@ -1,3 +1,5 @@
+# Verifies that the GraphQL models, schema, and generated docs are valid
+# and up to date.
 graphql-verify:
   variables:
     SETUP_DB: "false"

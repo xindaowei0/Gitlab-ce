@@ -34,6 +34,7 @@ cache gems:
   variables:
     GIT_STRATEGY: none
 
+# This jobs makes sure this pipeline won't be interrupted! See <https://docs.gitlab.com/ee/ci/yaml/#interruptible>.
 dont-interrupt-me:
   extends:
     - .absolutely-predictive-job
@@ -43,6 +44,8 @@ dont-interrupt-me:
   script:
     - echo "This jobs makes sure this pipeline won't be interrupted! See https://docs.gitlab.com/ee/ci/yaml/#interruptible."
 
+# Clones the GitLab repository and exposes it as artifact. This reduces
+# the load on Gitaly, so not all 200+ jobs per pipeline clone it.
 clone-gitlab-repo:
   extends:
     - .absolutely-predictive-job
@@ -57,6 +60,7 @@ clone-gitlab-repo:
       - '*'
     expire_in: '12 hours'
 
+# Sets the pipeline name to show its tier and options, such as QA.
 set-pipeline-name:
   extends:
     - .predictive-job
@@ -79,6 +83,9 @@ set-pipeline-name:
     exit_codes:
       - 3
 
+# Ensure that there are no changes in the test repository.
+#
+# See `spec/support/gitlab-git-test.git/README.md` for details.
 gitlab_git_test:
   extends:
     - .predictive-job
@@ -87,6 +94,8 @@ gitlab_git_test:
   script:
     - spec/support/prepare-gitlab-git-test-for-commit --check-for-changes
 
+# Verify that the `tests.yml` file is correct. We use it with the
+# `test_file_finder` gem to
 verify-tests-yml:
   extends:
     - .setup:rules:verify-tests-yml
@@ -98,6 +107,7 @@ verify-tests-yml:
     - install_tff_gem
     - scripts/verify-tff-mapping
 
+# Verifies that we got approval from the AppSec team (if applicable).
 verify-approvals:
   extends:
     - .predictive-job
@@ -107,6 +117,8 @@ verify-approvals:
     - install_gitlab_gem
     - tooling/bin/find_app_sec_approval
 
+# Generates the mapping of the frontend fixture specs found in
+# `*spec/frontend/fixtures`.
 generate-frontend-fixtures-mapping:
   extends:
     - .setup:rules:generate-frontend-fixtures-mapping
@@ -125,6 +137,8 @@ generate-frontend-fixtures-mapping:
     paths:
       - ${FRONTEND_FIXTURES_MAPPING_PATH}
 
+# For predictive tests, this job detects which tests to run in an MR
+# pipeline based on the file changes.
 detect-tests:
   extends: .rails:rules:detect-tests
   image: ${GITLAB_DEPENDENCY_PROXY_ADDRESS}ruby:${RUBY_VERSION}-slim
@@ -178,6 +192,7 @@ detect-tests:
       - ${RSPEC_MATCHING_TESTS_PATH}
       - ${RSPEC_VIEWS_INCLUDING_PARTIALS_PATH}
 
+# Detects the test files associated with failed RSpec jobs from the previous MR pipeline.
 detect-previous-failed-tests:
   extends:
     - detect-tests
@@ -193,6 +208,8 @@ detect-previous-failed-tests:
     paths:
       - ${PREVIOUS_FAILED_TESTS_DIR}
 
+# Generates the e2e test child pipeline to dynamically evaluate
+# environment variables against the e2e pipeline configuration.
 e2e-test-pipeline-generate:
   extends:
     - .qa-job-base
