@@ -54,7 +54,7 @@ module Gitlab
                 default: 0,
                 type: :numeric
 
-              super
+              super(name)
             end
           end
 
@@ -87,10 +87,6 @@ module Gitlab
             desc: "Host ssh port for gitlab",
             type: :numeric,
             default: 22
-          option :host_registry_port,
-            desc: "Host registry port for gitlab",
-            type: :numeric,
-            default: 5000
           option :print_deploy_args,
             desc: "Print all CI specific component helm values and deployment arguments." \
               "Useful for reproducing CI deployments. Only valid with --ci flag.",
@@ -100,9 +96,9 @@ module Gitlab
             return print_deploy_args("kind") if options[:print_deploy_args] && options[:ci]
 
             if options[:create_cluster]
-              Kind::Cluster.new(**symbolized_options.slice(
-                :docker_hostname, :ci, :host_http_port, :host_ssh_port, :host_registry_port
-              )).create
+              invoke(Commands::Create, :cluster, [], **symbolized_options.slice(
+                :docker_hostname, :ci, :host_http_port, :host_ssh_port
+              ))
             end
 
             configuration_args = symbolized_options.slice(
@@ -112,8 +108,7 @@ module Gitlab
               :admin_password,
               :admin_token,
               :host_http_port,
-              :host_ssh_port,
-              :host_registry_port
+              :host_ssh_port
             )
 
             installation(name, Cng::Deployment::Configurations::Kind.new(**configuration_args)).create

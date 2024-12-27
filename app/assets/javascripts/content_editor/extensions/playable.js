@@ -1,7 +1,6 @@
 import { Node } from '@tiptap/core';
 import { VueNodeViewRenderer } from '@tiptap/vue-2';
 import PlayableWrapper from '../components/wrappers/playable.vue';
-import { getSourceMapAttributes } from '../services/markdown_sourcemap';
 
 const queryPlayableElement = (element, mediaType) => element.querySelector(mediaType);
 
@@ -17,28 +16,28 @@ export default Node.create({
       },
       src: {
         default: null,
-        parseHTML: (element) => queryPlayableElement(element, this.options.mediaType).src,
+        parseHTML: (element) => {
+          const playable = queryPlayableElement(element, this.options.mediaType);
+
+          return playable.src;
+        },
       },
       canonicalSrc: {
         default: null,
-        parseHTML: (element) =>
-          queryPlayableElement(element, this.options.mediaType).dataset.canonicalSrc,
+        parseHTML: (element) => {
+          const playable = queryPlayableElement(element, this.options.mediaType);
+
+          return playable.dataset.canonicalSrc;
+        },
       },
       alt: {
         default: null,
-        parseHTML: (element) => queryPlayableElement(element, this.options.mediaType).dataset.title,
+        parseHTML: (element) => {
+          const playable = queryPlayableElement(element, this.options.mediaType);
+
+          return playable.dataset.title;
+        },
       },
-      width: {
-        default: null,
-        parseHTML: (element) =>
-          queryPlayableElement(element, this.options.mediaType).getAttribute('width'),
-      },
-      height: {
-        default: null,
-        parseHTML: (element) =>
-          queryPlayableElement(element, this.options.mediaType).getAttribute('height'),
-      },
-      ...getSourceMapAttributes((element) => queryPlayableElement(element, this.options.mediaType)),
     };
   },
 

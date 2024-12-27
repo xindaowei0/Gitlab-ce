@@ -34,7 +34,7 @@ RSpec.describe Gitlab::Cng::Commands::Subcommands::Deployment do
       })
     end
 
-    it "invokes kind deployment creation with correct arguments" do
+    it "invokes kind cluster creation with correct arguments" do
       invoke_command(command_name, [], {
         namespace: "gitlab",
         ci: false
@@ -56,20 +56,19 @@ RSpec.describe Gitlab::Cng::Commands::Subcommands::Deployment do
         admin_password: "5iveL!fe",
         admin_token: "ypCa3Dzb23o5nvsixwPA",
         host_http_port: 80,
-        host_ssh_port: 22,
-        host_registry_port: 5000
+        host_ssh_port: 22
       )
       expect(installation_instance).to have_received(:create)
     end
 
-    it "creates kind cluster before deployment" do
+    it "create kind cluster before deployment" do
       invoke_command(command_name, [], {
         namespace: "gitlab",
         ci: true
       })
 
-      expect(Gitlab::Cng::Kind::Cluster).to have_received(:new).with(ci: true, host_http_port: 80, host_ssh_port: 22,
-        host_registry_port: 5000)
+      expect(Gitlab::Cng::Kind::Cluster).to have_received(:new)
+        .with(name: "gitlab", ci: true, host_http_port: 80, host_ssh_port: 22)
       expect(cluster_instance).to have_received(:create)
     end
 

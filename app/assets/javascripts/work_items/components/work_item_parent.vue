@@ -285,7 +285,7 @@ export default {
       <gl-link
         v-if="localSelectedItem"
         data-testid="work-item-parent-link"
-        class="gl-inline-block gl-max-w-full gl-overflow-hidden gl-text-ellipsis gl-whitespace-nowrap gl-align-top gl-text-default"
+        class="gl-inline-block gl-max-w-full gl-overflow-hidden gl-text-ellipsis gl-whitespace-nowrap gl-align-top gl-text-gray-900"
         :href="parentWebUrl"
         >{{ listboxText }}</gl-link
       >
@@ -297,7 +297,7 @@ export default {
             s__(`WorkItem|You don't have the necessary permission to view the ancestor.`)
           }}</span>
         </gl-popover>
-        <gl-icon name="eye-slash" class="gl-mr-2" variant="subtle" />
+        <gl-icon name="eye-slash" class="gl-mr-2 !gl-text-gray-600" />
         <span data-testid="ancestor-not-available">{{
           s__('WorkItem|Ancestor not available')
         }}</span></span

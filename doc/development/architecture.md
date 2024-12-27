@@ -476,7 +476,7 @@ Consul is a tool for service discovery and configuration. Consul is distributed,
 - Configuration:
   - [Omnibus](https://docs.gitlab.com/omnibus/settings/database.html#disabling-automatic-database-migration)
   - [Charts](https://docs.gitlab.com/charts/charts/gitlab/migrations/)
-  - [Source](../update/upgrading_from_source.md#install-libraries-and-run-migrations)
+  - [Source](../update/upgrading_from_source.md#10-install-libraries-migrations-etc)
 - Layer: Core Service (Data)
 
 #### Elasticsearch
@@ -670,7 +670,7 @@ MinIO is an object storage server released under the GNU AGPL v3.0. It is compat
   - [Omnibus](https://github.com/nginx/nginx)
   - [Charts](https://github.com/kubernetes/ingress-nginx/blob/master/README.md)
 - Configuration:
-  - [Omnibus](https://docs.gitlab.com/omnibus/settings/nginx.html)
+  - [Omnibus](https://docs.gitlab.com/omnibus/settings/)
   - [Charts](https://docs.gitlab.com/charts/charts/nginx/)
   - [Source](../install/installation.md#10-nginx)
 - Layer: Core Service (Processor)

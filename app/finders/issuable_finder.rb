@@ -21,7 +21,6 @@
 #     author_id: integer
 #     author_username: string
 #     assignee_id: integer or 'None' or 'Any'
-#     closed_by_id: integer
 #     assignee_username: string
 #     search: string
 #     in: 'title', 'description', or a string joining them with comma
@@ -62,7 +61,6 @@ class IssuableFinder
     def scalar_params
       @scalar_params ||= %i[
         assignee_id
-        closed_by_id
         assignee_username
         author_id
         author_username
@@ -140,7 +138,6 @@ class IssuableFinder
     items = by_closed_at(items)
     items = by_state(items)
     items = by_assignee(items)
-    items = by_closed_by(items)
     items = by_author(items)
     items = by_non_archived(items)
     items = by_iids(items)
@@ -239,8 +236,7 @@ class IssuableFinder
 
         # These are "helper" params that modify the results, like :in and :search. They usually come in at the top-level
         # params, but if they do come in inside the `:not` params, the inner ones should take precedence.
-        not_helpers = params.slice(*NEGATABLE_PARAMS_HELPER_KEYS)
-                            .merge(params[:not].to_h.slice(*NEGATABLE_PARAMS_HELPER_KEYS))
+        not_helpers = params.slice(*NEGATABLE_PARAMS_HELPER_KEYS).merge(params[:not].to_h.slice(*NEGATABLE_PARAMS_HELPER_KEYS))
         not_helpers.each do |key, value|
           not_params[key] = value unless not_params[key].present?
         end
@@ -373,14 +369,7 @@ class IssuableFinder
   def sort(items)
     # Ensure we always have an explicit sort order (instead of inheriting
     # multiple orders when combining ActiveRecord::Relation objects).
-    if params[:sort]
-      items.sort_by_attribute(
-        params[:sort],
-        excluded_labels: label_filter.label_names_excluded_from_priority_sort
-      )
-    else
-      items.reorder(id: :desc)
-    end
+    params[:sort] ? items.sort_by_attribute(params[:sort], excluded_labels: label_filter.label_names_excluded_from_priority_sort) : items.reorder(id: :desc)
   end
   # rubocop: enable CodeReuse/ActiveRecord
 
@@ -401,14 +390,6 @@ class IssuableFinder
       )
     end
   end
-
-  # rubocop: disable CodeReuse/ActiveRecord
-  def by_closed_by(items)
-    return items if params[:closed_by_id].blank?
-
-    items.where(closed_by_id: params[:closed_by_id])
-  end
-  # rubocop: enable CodeReuse/ActiveRecord
 
   def by_label(items)
     label_filter.filter(items)
@@ -480,18 +461,27 @@ class IssuableFinder
     return items unless params[:my_reaction_emoji] && current_user
 
     if params.filter_by_no_reaction?
-      items.not_awarded(current_user)
+      items.not_awarded(current_user, reaction_emoji_filter_params)
     elsif params.filter_by_any_reaction?
-      items.awarded(current_user)
+      items.awarded(current_user, reaction_emoji_filter_params)
     else
-      items.awarded(current_user, name: params[:my_reaction_emoji])
+      items.awarded(current_user, reaction_emoji_filter_params.merge(name: params[:my_reaction_emoji]))
     end
+  end
+
+  # Overriden on EE::WorKItemsFinder and EE::EpicsFinder.
+  #
+  # Used to check if epic_and_work_item_associations_unification
+  # feature flag is enabled for the group and apply filtering over award emoji
+  # unified association. Should be removed with the feature flag.
+  def reaction_emoji_filter_params
+    {}
   end
 
   def by_negated_my_reaction_emoji(items)
     return items unless not_params[:my_reaction_emoji] && current_user
 
-    items.not_awarded(current_user, name: not_params[:my_reaction_emoji])
+    items.not_awarded(current_user, reaction_emoji_filter_params.merge(name: not_params[:my_reaction_emoji]))
   end
 
   def by_non_archived(items)
@@ -512,6 +502,7 @@ class IssuableFinder
 
   def by_subscribed(items)
     return items unless current_user
+    return items unless Feature.enabled?(:filter_subscriptions, current_user)
 
     case params[:subscribed]
     when :explicitly_subscribed

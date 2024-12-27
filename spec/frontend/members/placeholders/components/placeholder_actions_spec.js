@@ -140,13 +140,13 @@ describe('PlaceholderActions', () => {
       });
     });
 
-    describe('when "Do not reassign" is selected', () => {
+    describe('when "Don\'t reassign" is selected', () => {
       beforeEach(() => {
         findDontReassignButton().vm.$emit('click');
       });
 
-      it('renders listbox with "Do not reassign" toggle text', () => {
-        expect(findListbox().props('toggleText')).toBe('Do not reassign');
+      it('renders listbox with "Don\'t reassign" toggle text', () => {
+        expect(findListbox().props('toggleText')).toBe("Don't reassign");
       });
 
       it('renders confirm button as "Confirm"', () => {
@@ -176,10 +176,6 @@ describe('PlaceholderActions', () => {
         it('emits "confirm" event', async () => {
           await waitForPromises();
           expect(wrapper.emitted('confirm')[0]).toEqual([]);
-        });
-
-        it('refetches sourceUsersQuery', () => {
-          expect(sourceUsersQueryHandler).toHaveBeenCalledTimes(2);
         });
       });
     });
@@ -221,10 +217,6 @@ describe('PlaceholderActions', () => {
         it('does not emit "confirm" event', async () => {
           await waitForPromises();
           expect(wrapper.emitted('confirm')).toBeUndefined();
-        });
-
-        it('does not refetch sourceUsersQuery', () => {
-          expect(sourceUsersQueryHandler).toHaveBeenCalledTimes(1);
         });
       });
     });

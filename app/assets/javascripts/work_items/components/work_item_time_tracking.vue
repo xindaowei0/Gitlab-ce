@@ -26,6 +26,8 @@ export default {
       'TimeTracking|Add an %{estimateStart}estimate%{estimateEnd} or %{timeSpentStart}time spent%{timeSpentEnd}.',
     ),
   },
+  createTimelogModalId: CREATE_TIMELOG_MODAL_ID,
+  setTimeEstimateModalId: SET_TIME_ESTIMATE_MODAL_ID,
   components: {
     TimeTrackingReport,
     CreateTimelogForm,
@@ -99,15 +101,6 @@ export default {
     timeRemainingPercent() {
       return Math.floor((this.totalTimeSpent / this.timeEstimate) * 100);
     },
-    createTimelogModalId() {
-      return `${CREATE_TIMELOG_MODAL_ID}-${this.workItemId}`;
-    },
-    setTimeEstimateModalId() {
-      return `${SET_TIME_ESTIMATE_MODAL_ID}-${this.workItemId}`;
-    },
-    timeTrackingModalId() {
-      return `time-tracking-modal-${this.workItemId}`;
-    },
   },
 };
 </script>
@@ -120,12 +113,11 @@ export default {
       </h3>
       <gl-button
         v-if="canUpdate"
-        v-gl-modal="createTimelogModalId"
+        v-gl-modal="$options.createTimelogModalId"
         v-gl-tooltip.top
         category="tertiary"
         icon="plus"
         size="small"
-        data-testid="add-time-entry-button"
         :title="__('Add time entry')"
         :aria-label="__('Add time entry')"
       />
@@ -136,11 +128,9 @@ export default {
         <span class="gl-text-subtle">{{ s__('TimeTracking|Spent') }}</span>
         <gl-button
           v-if="canUpdate"
-          v-gl-modal="timeTrackingModalId"
+          v-gl-modal="'time-tracking-report'"
           v-gl-tooltip="s__('TimeTracking|View time tracking report')"
           variant="link"
-          class="!gl-text-sm"
-          data-testid="view-time-spent-button"
         >
           {{ humanTotalTimeSpent }}
         </gl-button>
@@ -157,11 +147,9 @@ export default {
           <span class="gl-text-subtle">{{ s__('TimeTracking|Estimate') }}</span>
           <gl-button
             v-if="canUpdate"
-            v-gl-modal="setTimeEstimateModalId"
+            v-gl-modal="$options.setTimeEstimateModalId"
             v-gl-tooltip="s__('TimeTracking|Set estimate')"
             variant="link"
-            class="!gl-text-sm"
-            data-testid="set-estimate-button"
           >
             {{ humanTimeEstimate }}
           </gl-button>
@@ -171,10 +159,9 @@ export default {
         </template>
         <gl-button
           v-else-if="canUpdate"
-          v-gl-modal="setTimeEstimateModalId"
-          class="gl-ml-auto !gl-text-sm"
+          v-gl-modal="$options.setTimeEstimateModalId"
+          class="gl-ml-auto"
           variant="link"
-          data-testid="add-estimate-button"
         >
           {{ s__('TimeTracking|Add estimate') }}
         </gl-button>
@@ -183,20 +170,18 @@ export default {
         <gl-sprintf :message="$options.i18n.addTimeTrackingMessage">
           <template #estimate="{ content }">
             <gl-button
-              v-gl-modal="setTimeEstimateModalId"
+              v-gl-modal="$options.setTimeEstimateModalId"
               class="gl-align-baseline !gl-text-sm"
               variant="link"
-              data-testid="add-estimate-button"
             >
               {{ content }}
             </gl-button>
           </template>
           <template #timeSpent="{ content }">
             <gl-button
-              v-gl-modal="createTimelogModalId"
+              v-gl-modal="$options.createTimelogModalId"
               class="gl-align-baseline !gl-text-sm"
               variant="link"
-              data-testid="add-time-spent-button"
             >
               {{ content }}
             </gl-button>
@@ -217,7 +202,7 @@ export default {
     <create-timelog-form :work-item-id="workItemId" :work-item-type="workItemType" />
 
     <gl-modal
-      :modal-id="timeTrackingModalId"
+      modal-id="time-tracking-report"
       data-testid="time-tracking-report-modal"
       hide-footer
       size="lg"

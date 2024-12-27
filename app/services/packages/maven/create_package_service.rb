@@ -18,9 +18,7 @@ module Packages
 
         ServiceResponse.success(payload: { package: package })
       rescue ActiveRecord::RecordInvalid => e
-        reason = e.record&.errors&.of_kind?(:name, :taken) ? :name_taken : :invalid_parameter
-
-        ServiceResponse.error(message: e.message, reason: reason)
+        ServiceResponse.error(message: e.message, reason: :invalid_parameter)
       end
     end
   end

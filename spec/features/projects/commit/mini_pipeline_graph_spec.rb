@@ -16,8 +16,7 @@ RSpec.describe 'Mini Pipeline Graph in Commit View', :js, feature_category: :sou
       )
     end
 
-    let(:ci_stage) { create(:ci_stage, pipeline: pipeline, name: 'test') }
-    let(:build) { create(:ci_build, pipeline: pipeline, status: :running, ci_stage: ci_stage) }
+    let(:build) { create(:ci_build, pipeline: pipeline, status: :running) }
 
     before do
       build.run
@@ -57,7 +56,7 @@ RSpec.describe 'Mini Pipeline Graph in Commit View', :js, feature_category: :sou
     end
 
     it 'displays a mini pipeline graph' do
-      expect(page).to have_selector('[data-testid="pipeline-summary-pipeline-mini-graph"]')
+      expect(page).to have_selector('[data-testid="commit-box-pipeline-mini-graph"]')
 
       find_by_testid('pipeline-mini-graph-dropdown-toggle').click
 
