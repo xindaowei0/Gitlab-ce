@@ -302,6 +302,13 @@
   - "lib/tasks/gitlab/docs/compile_deprecations.rake"
   - "lib/tasks/gitlab/docs/compile_windows.rake"
 
+.docs-pipeline-jobs-patterns: &docs-pipeline-jobs-patterns
+  - ".gitlab/ci/**/*.yml"
+  - ".gitlab-ci.yml"
+  - "doc/development/pipelines/jobs.md"
+  - "tooling/docs/**/*"
+  - "lib/tasks/gitlab/docs/compile_pipeline_jobs.rake"
+
 .nodejs-patterns: &nodejs-patterns
   - '{package.json,*/package.json,*/*/package.json}'
   - '{yarn.lock,*/yarn.lock,*/*/yarn.lock}'
@@ -1231,6 +1238,11 @@
   rules:
     - <<: *if-default-refs
       changes: *docs-deprecations-and-removals-patterns
+
+.docs:rules:pipeline-jobs:
+  rules:
+    - <<: *if-default-refs
+      changes: *docs-pipeline-jobs-patterns
 
 ##################
 # GraphQL rules  #

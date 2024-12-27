@@ -80,6 +80,11 @@ pre-push:
       files: git diff --name-only --diff-filter=d $(git merge-base origin/master HEAD)..HEAD
       glob: 'data/deprecations/*.yml'
       run: echo "Changes to deprecation files detected. Checking deprecations..\n"; bundle exec rake gitlab:docs:check_deprecations
+    docs-pipeline-jobs:
+      tags: documentation
+      files: git diff --name-only --diff-filter=d $(git merge-base origin/master HEAD)..HEAD
+      glob: '{.gitlab/ci/**/*.yml,.gitlab-ci.yml}'
+      run: echo "Changes to pipeline config files detected. Checking deprecations..\n"; bundle exec rake gitlab:docs:check_pipeline_jobs
     docs-link-check:
       tags: documentation
       files: git diff --name-only $(git merge-base origin/master HEAD)..HEAD
