@@ -9,15 +9,6 @@
 <%     "#{feature_category.humanize}" %>
 <%   end %>
 <% end %>
-<% def enabled_link(ability) %>
-<%   return unless ability[:feature_flag_enabled_milestone] || ability[:feature_flag_enabled_mr] %>
-<%   return "GitLab #{ability[:feature_flag_enabled_milestone]}" unless ability[:feature_flag_enabled_mr] %>
-<%   "GitLab [#{ability[:feature_flag_enabled_milestone]}](#{ability[:feature_flag_enabled_mr]})" %>
-<% end %>
-<% def feature_flag(ability) %>
-<%   return unless ability[:feature_flag] %>
-<%   "`#{ability[:feature_flag]}`" %>
-<% end %>
 ---
 stage: Software Supply Chain Security
 group: Authorization
@@ -46,9 +37,9 @@ These requirements are documented in the `Required permission` column in the fol
 
 ## <%= "#{humanize(category)}" %>
 
-| Name | Required permission | Description | Introduced in | Feature flag | Enabled in |
-|:-----|:------------|:------------------|:---------|:--------------|:---------|
+| Name | Required permission | Description | Introduced in |
+|:-----|:------------|:------------------|:---------|
 <% abilities.each do |name, ability| %>
-| <%= "[`#{name}`](#{ability[:introduced_by_mr]})" %> | <%= ability[:requirement] %> | <%= ability[:description] %> | GitLab <%= "[#{ability[:milestone]}](#{ability[:introduced_by_issue]})" %> | <%= feature_flag(ability) %> | <%= enabled_link(ability) %> |
+| <%= "[`#{name}`](#{ability[:introduced_by_mr]})" %> | <%= ability[:requirement] %> | <%= ability[:description] %> | GitLab <%= "[#{ability[:milestone]}](#{ability[:introduced_by_issue]})" %> |
 <% end %>
 <% end %>
