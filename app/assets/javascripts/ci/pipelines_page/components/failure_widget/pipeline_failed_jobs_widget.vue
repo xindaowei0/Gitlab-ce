@@ -5,7 +5,6 @@ import CrudComponent from '~/vue_shared/components/crud_component.vue';
 import { __ } from '~/locale';
 import { getQueryHeaders } from '~/ci/pipeline_details/graph/utils';
 import { graphqlEtagPipelinePath } from '~/ci/pipeline_details/utils';
-import { toggleQueryPollingByVisibility } from '~/graphql_shared/utils';
 import getPipelineFailedJobsCount from '../../graphql/queries/get_pipeline_failed_jobs_count.query.graphql';
 import FailedJobsList from './failed_jobs_list.vue';
 import { POLL_INTERVAL } from './constants';
@@ -85,9 +84,6 @@ export default {
       return this.failedJobsCount > 100;
     },
   },
-  mounted() {
-    toggleQueryPollingByVisibility(this.$apollo.queries.failedJobsCount, POLL_INTERVAL);
-  },
   methods: {
     toggleWidget() {
       this.isExpanded = !this.isExpanded;
@@ -117,7 +113,6 @@ export default {
         class="!gl-text-subtle"
         :aria-expanded="isExpanded.toString()"
         :aria-controls="$options.ariaControlsId"
-        data-testid="toggle-button"
         @click="toggleWidget"
       >
         <gl-icon :name="iconName" class="gl-mr-2" />
@@ -130,16 +125,6 @@ export default {
       <gl-badge>
         {{ failedJobsCountBadge }}
       </gl-badge>
-    </template>
-    <template #actions>
-      <gl-button
-        v-if="isExpanded"
-        href="https://gitlab.com/gitlab-org/gitlab/-/issues/502436"
-        data-testid="feedback-button"
-        size="small"
-      >
-        {{ __('Leave feedback') }}
-      </gl-button>
     </template>
     <failed-jobs-list
       v-if="isExpanded"

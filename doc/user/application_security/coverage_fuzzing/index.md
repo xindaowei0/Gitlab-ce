@@ -158,11 +158,11 @@ You can download the JSON report file from the CI/CD pipelines page. For more in
 
 ## Corpus registry
 
-The corpus registry is a library of corpora. Corpora in a project's registry are available to
-all jobs in that project. A project-wide registry is a more efficient way to manage corpora than
+The corpus registry is a library of corpuses. Corpuses in a project's registry are available to
+all jobs in that project. A project-wide registry is a more efficient way to manage corpuses than
 the default option of one corpus per job.
 
-The corpus registry uses the package registry to store the project's corpora. Corpora stored in
+The corpus registry uses the package registry to store the project's corpuses. Corpuses stored in
 the registry are hidden to ensure data integrity.
 
 When you download a corpus, the file is named `artifacts.zip`, regardless of the filename used when
@@ -369,4 +369,4 @@ corpus file extracts into a folder named `corpus`.
 
 If you see this error message when running the fuzzing job with `COVFUZZ_USE_REGISTRY` set to `true`,
 ensure that duplicates are allowed. For more details, see
-[duplicate Generic packages](../../packages/generic_packages/index.md#disable-publishing-duplicate-package-names).
+[duplicate Generic packages](../../packages/generic_packages/index.md#do-not-allow-duplicate-generic-packages).

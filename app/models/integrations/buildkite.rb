@@ -3,8 +3,7 @@
 require "addressable/uri"
 
 module Integrations
-  class Buildkite < Integration
-    include Base::Ci
+  class Buildkite < BaseCi
     include HasWebHook
     include ReactivelyCached
     include HasAvatar

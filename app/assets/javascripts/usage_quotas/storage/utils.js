@@ -54,7 +54,7 @@ export const parseNamespaceProvideData = (el) => {
   const { namespaceId, namespacePath, userNamespace, defaultPerPage } = el.dataset;
 
   return {
-    namespaceId: parseInt(namespaceId, 10),
+    namespaceId,
     namespacePath,
     userNamespace: parseBoolean(userNamespace),
     defaultPerPage: Number(defaultPerPage),

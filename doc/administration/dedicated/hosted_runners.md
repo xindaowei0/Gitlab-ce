@@ -12,7 +12,7 @@ DETAILS:
 **Offering:** GitLab Dedicated
 **Status:** Beta
 
-> - [Introduced](https://about.gitlab.com/blog/2024/01/31/hosted-runners-for-gitlab-dedicated-available-in-beta/) as [beta](../../policy/development_stages_support.md#beta) on GitLab Dedicated in GitLab on January 31, 2024.
+> - [Introduced](https://about.gitlab.com/blog/2024/01/31/hosted-runners-for-gitlab-dedicated-available-in-beta/) as [beta](../../policy/experiment-beta-support.md#beta) on GitLab Dedicated in GitLab on January 31, 2024.
 
 NOTE:
 To use this feature, you must purchase a subscription for Hosted Runners for GitLab Dedicated. To participate in the closed beta of Hosted Runners for Dedicated, reach out to your Customer Success Manager or Account representative.
@@ -97,8 +97,6 @@ Prerequisites:
 
 ### Create hosted runners in Switchboard
 
-For each instance, you can create one runner of each type and size combination. Switchboard displays the available runner options.
-
 To create hosted runners:
 
 1. Sign in to [Switchboard](https://console.gitlab-dedicated.com).
@@ -171,7 +169,7 @@ Two outbound private links exist by default for all runners in the GitLab-manage
 
 These links are pre-configured and cannot be modified. The tenant's Prometheus instance is managed by GitLab and is not accessible to users.
 
-To use an outbound private link with other VPC services, manual configuration is required. For more information, see [Outbound private link](configure_instance/network_security.md#outbound-private-link).
+To use an outbound private link with other VPC services, manual configuration is required. For more information, see [Outbound private link](../../administration/dedicated/configure_instance.md#outbound-private-link).
 
 ## IP ranges
 

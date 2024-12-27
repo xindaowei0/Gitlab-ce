@@ -2,8 +2,7 @@
 
 # For an example companion mocking service, see https://gitlab.com/gitlab-org/gitlab-mock-ci-service
 module Integrations
-  class MockCi < Integration
-    include Base::Ci
+  class MockCi < BaseCi
     prepend EnableSslVerification
 
     ALLOWED_STATES = %w[failed canceled running pending success success-with-warnings skipped not_found].freeze
