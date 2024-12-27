@@ -18,7 +18,6 @@ import MarkdownEditor from '~/vue_shared/components/markdown/markdown_editor.vue
 import TimelineEntryItem from '~/vue_shared/components/notes/timeline_entry_item.vue';
 import HelpIcon from '~/vue_shared/components/help_icon/help_icon.vue';
 import { trackSavedUsingEditor } from '~/vue_shared/components/markdown/tracking';
-import glAbilitiesMixin from '~/vue_shared/mixins/gl_abilities_mixin';
 import { fetchUserCounts } from '~/super_sidebar/user_counts_fetch';
 
 import * as constants from '../constants';
@@ -46,15 +45,11 @@ export default {
     CommentFieldLayout,
     CommentTypeDropdown,
     GlFormCheckbox,
-    CommentTemperature: () =>
-      import(
-        /* webpackChunkName: 'comment_temperature' */ 'ee_component/ai/components/comment_temperature.vue'
-      ),
   },
   directives: {
     GlTooltip: GlTooltipDirective,
   },
-  mixins: [issuableStateMixin, InternalEvents.mixin(), glAbilitiesMixin()],
+  mixins: [issuableStateMixin, InternalEvents.mixin()],
   props: {
     noteableType: {
       type: String,
@@ -68,7 +63,6 @@ export default {
       errors: [],
       noteIsInternal: false,
       isSubmitting: false,
-      isMeasuringCommentTemperature: false,
       formFieldProps: {
         'aria-label': this.$options.i18n.comment,
         placeholder: this.$options.i18n.bodyPlaceholder,
@@ -198,9 +192,6 @@ export default {
 
       return null;
     },
-    shouldDisableField() {
-      return this.isSubmitting && !this.isMeasuringCommentTemperature;
-    },
   },
   watch: {
     noteIsInternal(val) {
@@ -229,17 +220,12 @@ export default {
     handleSaveDraft() {
       this.handleSave({ isDraft: true });
     },
-    async handleSave({
-      withIssueAction = false,
-      isDraft = false,
-      shouldMeasureTemperature = true,
-    } = {}) {
+    async handleSave({ withIssueAction = false, isDraft = false } = {}) {
       this.errors = [];
 
       if (this.note.length) {
         const noteData = {
           endpoint: isDraft ? this.draftEndpoint : this.endpoint,
-          flashContainer: this.$el,
           data: {
             note: {
               noteable_type: this.noteableType,
@@ -261,19 +247,10 @@ export default {
           return;
         }
 
+        this.note = ''; // Empty textarea while being requested. Repopulate in catch
+
         this.isSubmitting = true;
 
-        if (this.glAbilities.measureCommentTemperature && shouldMeasureTemperature) {
-          this.isMeasuringCommentTemperature = true;
-          this.$refs.commentTemperature.measureCommentTemperature();
-          return;
-        }
-
-        if (!this.shouldMeasureTemperature) {
-          this.isMeasuringCommentTemperature = false;
-        }
-
-        this.note = ''; // Empty textarea while being requested. Repopulate in catch
         if (isDraft) {
           eventHub.$emit('noteFormAddToReview', { name: 'noteFormAddToReview' });
         }
@@ -372,7 +349,6 @@ export default {
     <discussion-locked-widget v-else-if="!canCreateNote" :issuable-type="noteableDisplayName" />
     <ul v-else-if="canCreateNote" class="notes notes-form timeline">
       <timeline-entry-item class="note-form">
-        <div class="flash-container gl-mb-2"></div>
         <gl-alert
           v-for="(error, index) in errors"
           :key="index"
@@ -404,7 +380,7 @@ export default {
                 :add-spacing-classes="false"
                 :form-field-props="formFieldProps"
                 :autosave-key="autosaveKey"
-                :disabled="shouldDisableField"
+                :disabled="isSubmitting"
                 :autocomplete-data-sources="autocompleteDataSources"
                 :noteable-type="noteableType"
                 supports-quick-actions
@@ -416,15 +392,6 @@ export default {
                 @input="onInput"
               />
             </comment-field-layout>
-            <comment-temperature
-              v-if="glAbilities.measureCommentTemperature"
-              ref="commentTemperature"
-              v-model="note"
-              :item-id="getNoteableData.id"
-              :item-type="noteableType"
-              :user-id="getUserData.id"
-              @save="handleSave({ shouldMeasureTemperature: false })"
-            />
             <div class="note-form-actions gl-font-size-0">
               <gl-form-checkbox
                 v-if="canSetInternalNote"

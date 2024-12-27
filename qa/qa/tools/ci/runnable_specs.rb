@@ -10,39 +10,31 @@ module QA
 
         # @return [Array] scenarios that never run in test-on-omnibus pipeline
         IGNORED_SCENARIOS = [
-          "QA::EE::Scenario::Test::Geo",
-          "QA::Scenario::Test::Instance::Airgapped",
-          "QA::Scenario::Test::Sanity::Selectors"
+          QA::EE::Scenario::Test::Geo,
+          QA::Scenario::Test::Instance::Airgapped,
+          QA::Scenario::Test::Sanity::Selectors
         ].freeze
 
-        def self.fetch(qa_tests = nil)
-          new.fetch(qa_tests)
+        def initialize(qa_tests)
+          @qa_tests = qa_tests
         end
 
         # Return list of executable spec files for each scenario class
         #
-        # @param qa_tests [Array<String>]
         # @return [Hash<Class, Array<String>>]
-        def fetch(qa_tests = nil)
+        def fetch
           logger.info("Checking for runnable suites")
-          (scenarios - ignored_scenarios).each_with_object({}) do |scenario, runnable_scenarios|
-            specs = fetch_specs(scenario, qa_tests)
+          (scenarios - IGNORED_SCENARIOS).each_with_object({}) do |scenario, runnable_scenarios|
+            specs = fetch_specs(scenario)
 
-            logger.info(" found #{specs.size} spec files to run")
+            logger.info("  found #{specs.size} spec files to run")
             runnable_scenarios[scenario] = specs unless specs.empty?
           end
         end
 
         private
 
-        # Ignored scenarios classes
-        #
-        # @return [Array<Class>]
-        def ignored_scenarios
-          return IGNORED_SCENARIOS.map(&:constantize) if QA.const_defined?("QA::EE")
-
-          IGNORED_SCENARIOS.reject { |scenario| scenario.include?("EE") }.map(&:constantize)
-        end
+        attr_reader :qa_tests
 
         # Get all defined scenarios
         #
@@ -70,13 +62,31 @@ module QA
         # Fetch list of executable spec files for scenario class
         #
         # @param klass [Class]
-        # @param qa_tests [Array<String>]
         # @return [Array<String>]
-        def fetch_specs(klass, tests)
-          logger.info("Fetching runnable spec files for '#{klass}'")
-          Support::ExampleData.fetch(klass.focus, tests, logger: logger)
-            .map { |example| example[:file_path].gsub("./", "") }
-            .uniq
+        def fetch_specs(klass)
+          logger.info(" fetching runnable spec files for '#{klass}'")
+          Tempfile.open("test-metadata.json") do |file|
+            Process.fork do
+              err = StringIO.new
+              tags = klass.focus.presence || Specs::Runner::DEFAULT_SKIPPED_TAGS.map { |tag| "~#{tag}" }
+              args = ["--dry-run", *tags.flat_map { |tag| ["-t", tag.to_s] }]
+              qa_tests.blank? ? args.push(*Specs::Runner::DEFAULT_TEST_PATH_ARGS) : args.push(*qa_tests)
+
+              # Clear variables that automatically add formatters in spec_helper
+              %w[CI CI_SERVER COVERBAND_ENABLED].each { |var| ENV.delete(var) }
+              RSpec.configure { |config| config.add_formatter(QA::Support::JsonFormatter, file.path) }
+
+              status = RSpec::Core::Runner.run(args, err, StringIO.new)
+              logger.error("  subprocess failed! Err output: #{err.string}") if status.nonzero?
+              Kernel.exit(status)
+            end
+            _pid, status = Process.wait2
+            raise "Failed to fetch executable spec files for #{klass}" unless status.success?
+
+            JSON.load_file(file, symbolize_names: true)[:examples]
+              .map { |example| example[:file_path].gsub("./", "") }
+              .uniq
+          end
         end
       end
     end

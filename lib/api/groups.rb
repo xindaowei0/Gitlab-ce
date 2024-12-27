@@ -224,9 +224,6 @@ module API
       def check_subscription!(group)
         render_api_error!("This group can't be removed because it is linked to a subscription.", :bad_request) if group.linked_to_subscription?
       end
-
-      # Overridden in EE
-      def check_query_limit; end
     end
 
     resource :groups do
@@ -302,7 +299,6 @@ module API
         use :optional_update_params_ee
       end
       put ':id', feature_category: :groups_and_projects, urgency: :low do
-        check_query_limit
         group = find_group!(params[:id])
         group.preload_shared_group_links
 
