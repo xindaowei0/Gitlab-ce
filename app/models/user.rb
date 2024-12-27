@@ -47,6 +47,7 @@ class User < ApplicationRecord
   )
 
   ignore_column :last_access_from_pipl_country_at, remove_after: '2024-11-17', remove_with: '17.7'
+  ignore_column :role, remove_after: '2025-02-14', remove_with: '17.10'
 
   DEFAULT_NOTIFICATION_LEVEL = :participating
 
@@ -414,9 +415,6 @@ class User < ApplicationRecord
 
   # User's Project preference
   enum project_view: { readme: 0, activity: 1, files: 2, wiki: 3 }
-
-  # User's role
-  enum role: { software_developer: 0, development_team_lead: 1, devops_engineer: 2, systems_administrator: 3, security_analyst: 4, data_analyst: 5, product_manager: 6, product_designer: 7, other: 8 }, _suffix: true
 
   delegate :notes_filter_for,
     :set_notes_filter,
