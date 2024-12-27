@@ -7,6 +7,9 @@ import {
   GlFormInput,
   GlFormTextarea,
   GlFormCheckbox,
+  GlFormRadioGroup,
+  GlFormRadio,
+  GlSprintf,
 } from '@gitlab/ui';
 import { createAlert } from '~/alert';
 import axios from '~/lib/utils/axios_utils';
@@ -34,6 +37,9 @@ export default {
     GlFormInput,
     GlFormTextarea,
     GlFormCheckbox,
+    GlFormRadioGroup,
+    GlFormRadio,
+    GlSprintf,
   },
   i18n: {
     DIR_LABEL,
@@ -43,6 +49,10 @@ export default {
     NEW_BRANCH_IN_FORK,
     PRIMARY_OPTIONS_TEXT,
     ERROR_MESSAGE,
+    BRANCH: __('Branch'),
+    CURRENT_BRANCH_LABEL: __('Commit to the current %{branchName} branch'),
+    CREATE_MR_LABEL: __('Create a merge request for this change'),
+    NEW_BRANCH_LABEL: __('Commit to a new branch'),
   },
   props: {
     modalTitle: {
@@ -87,6 +97,7 @@ export default {
       target: this.targetBranch,
       createNewMr: true,
       loading: false,
+      createNewBranch: false,
     };
   },
   computed: {
@@ -108,11 +119,19 @@ export default {
         },
       };
     },
-    showCreateNewMrToggle() {
-      return this.canPushCode;
-    },
     formCompleted() {
-      return this.dir && this.commit && this.target;
+      return Boolean(this.dir && this.commit && this.target);
+    },
+  },
+  watch: {
+    createNewBranch: {
+      handler(newValue) {
+        if (newValue) {
+          this.target = '';
+        } else {
+          this.target = this.originalBranch;
+        }
+      },
     },
   },
   methods: {
@@ -153,21 +172,57 @@ export default {
       @primary.prevent="submitForm"
     >
       <gl-form-group :label="$options.i18n.DIR_LABEL" label-for="dir_name">
-        <gl-form-input v-model="dir" :disabled="loading" name="dir_name" />
+        <gl-form-input id="dir_name" v-model="dir" :disabled="loading" name="dir_name" />
       </gl-form-group>
       <gl-form-group :label="$options.i18n.COMMIT_LABEL" label-for="commit_message">
-        <gl-form-textarea v-model="commit" name="commit_message" :disabled="loading" no-resize />
+        <gl-form-textarea
+          id="commit_message"
+          v-model="commit"
+          name="commit_message"
+          :disabled="loading"
+          no-resize
+        />
       </gl-form-group>
-      <gl-form-group
-        v-if="canPushCode"
-        :label="$options.i18n.TARGET_BRANCH_LABEL"
-        label-for="branch_name"
-      >
-        <gl-form-input v-model="target" :disabled="loading" name="branch_name" />
-      </gl-form-group>
-      <gl-form-checkbox v-if="showCreateNewMrToggle" v-model="createNewMr" :disabled="loading">
-        {{ $options.i18n.TOGGLE_CREATE_MR_LABEL }}
-      </gl-form-checkbox>
+      <template v-if="canPushCode">
+        <gl-form-group :label="$options.i18n.BRANCH" label-for="branch_selection">
+          <gl-form-radio-group
+            v-model="createNewBranch"
+            name="branch_selection"
+            :label="$options.i18n.BRANCH"
+          >
+            <gl-form-radio :value="false" :disabled="loading">
+              <gl-sprintf :message="$options.i18n.CURRENT_BRANCH_LABEL">
+                <template #branchName
+                  ><code>{{ originalBranch }}</code>
+                </template>
+              </gl-sprintf>
+            </gl-form-radio>
+            <gl-form-radio :value="true" :disabled="loading">
+              {{ $options.i18n.NEW_BRANCH_LABEL }}
+            </gl-form-radio>
+          </gl-form-radio-group>
+          <div v-if="createNewBranch" class="gl-ml-6">
+            <gl-form-group>
+              <gl-form-input
+                v-model="target"
+                :disabled="loading"
+                name="branch_name"
+                :placeholder="__('example-branch-name')"
+                required
+                class="gl-mt-2"
+              />
+            </gl-form-group>
+            <gl-form-checkbox
+              v-if="createNewBranch"
+              v-model="createNewMr"
+              :disabled="loading"
+              class="gl-mt-4"
+            >
+              {{ $options.i18n.CREATE_MR_LABEL }}
+            </gl-form-checkbox>
+          </div>
+        </gl-form-group>
+      </template>
       <gl-alert v-if="!canPushCode" variant="info" :dismissible="false" class="gl-mt-3">
         {{ $options.i18n.NEW_BRANCH_IN_FORK }}
       </gl-alert>

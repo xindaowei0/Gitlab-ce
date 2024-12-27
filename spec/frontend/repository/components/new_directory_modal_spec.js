@@ -1,4 +1,4 @@
-import { GlModal, GlFormTextarea, GlFormCheckbox } from '@gitlab/ui';
+import { GlModal, GlFormTextarea, GlFormCheckbox, GlFormRadio, GlAlert } from '@gitlab/ui';
 import { shallowMount } from '@vue/test-utils';
 import { nextTick } from 'vue';
 import axios from 'axios';
@@ -51,22 +51,20 @@ describe('NewDirectoryModal', () => {
 
   const findModal = () => wrapper.findComponent(GlModal);
   const findDirName = () => wrapper.find('[name="dir_name"]');
-  const findBranchName = () => wrapper.find('[name="branch_name"]');
   const findCommitMessage = () => wrapper.findComponent(GlFormTextarea);
+  const findRadioGroup = () => wrapper.findAllComponents(GlFormRadio);
+  const findCurrentBranchRadioOption = () => findRadioGroup().at(0);
+  const findNewBranchRadioOption = () => findRadioGroup().at(1);
+  const findBranchNameInput = () => wrapper.find('[name="branch_name"]');
   const findMrCheckbox = () => wrapper.findComponent(GlFormCheckbox);
+  const findForkAlert = () => wrapper.findComponent(GlAlert);
 
   const fillForm = async (inputValue = {}) => {
-    const {
-      dirName = defaultFormValue.dirName,
-      branchName = defaultFormValue.branchName,
-      commitMessage = defaultFormValue.commitMessage,
-      createNewMr = true,
-    } = inputValue;
+    const { dirName = defaultFormValue.dirName, commitMessage = defaultFormValue.commitMessage } =
+      inputValue;
 
     await findDirName().vm.$emit('input', dirName);
-    await findBranchName().vm.$emit('input', branchName);
     await findCommitMessage().vm.$emit('input', commitMessage);
-    await findMrCheckbox().vm.$emit('input', createNewMr);
     await nextTick();
   };
 
@@ -76,59 +74,81 @@ describe('NewDirectoryModal', () => {
     await waitForPromises();
   };
 
-  it('renders modal component', () => {
+  beforeEach(() => {
     createComponent();
+  });
 
-    const { modalTitle: title } = initialProps;
+  describe('component rendering', () => {
+    it('renders modal with correct title and controls', () => {
+      const { modalTitle: title } = initialProps;
 
-    expect(findModal().props()).toMatchObject({
-      title,
-      size: 'md',
-      actionPrimary: {
-        text: NewDirectoryModal.i18n.PRIMARY_OPTIONS_TEXT,
-      },
-      actionCancel: {
-        text: 'Cancel',
-      },
+      expect(findModal().props()).toMatchObject({
+        title,
+        size: 'md',
+        actionPrimary: {
+          text: 'Create directory',
+        },
+        actionCancel: {
+          text: 'Cancel',
+        },
+      });
+    });
+
+    it('renders form inputs with default values', () => {
+      expect(findDirName().exists()).toBe(true);
+      expect(findDirName().props('value')).toBe(undefined);
+      expect(findCommitMessage().exists()).toBe(true);
+      expect(findCommitMessage().props('value')).toContain('Add new directory');
+      expect(findMrCheckbox().exists()).toBe(false);
+    });
+
+    it('shows branch options when canPushCode is true', () => {
+      expect(findCurrentBranchRadioOption().exists()).toBe(true);
+      expect(findNewBranchRadioOption().exists()).toBe(true);
+      expect(findForkAlert().exists()).toBe(false);
+    });
+
+    it('hides branch options when canPushCode is false and shows fork alert', () => {
+      createComponent({ canPushCode: false });
+      expect(findRadioGroup().exists()).toBe(false);
+      expect(findForkAlert().exists()).toBe(true);
     });
   });
 
-  describe('form', () => {
-    it.each`
-      component            | defaultValue                  | canPushCode | targetBranch                 | originalBranch                 | exist    | attributes
-      ${findDirName}       | ${undefined}                  | ${true}     | ${initialProps.targetBranch} | ${initialProps.originalBranch} | ${true}  | ${'value'}
-      ${findBranchName}    | ${initialProps.targetBranch}  | ${true}     | ${initialProps.targetBranch} | ${initialProps.originalBranch} | ${true}  | ${'value'}
-      ${findBranchName}    | ${undefined}                  | ${false}    | ${initialProps.targetBranch} | ${initialProps.originalBranch} | ${false} | ${'value'}
-      ${findCommitMessage} | ${initialProps.commitMessage} | ${true}     | ${initialProps.targetBranch} | ${initialProps.originalBranch} | ${true}  | ${'value'}
-      ${findMrCheckbox}    | ${'true'}                     | ${true}     | ${'new-target-branch'}       | ${'master'}                    | ${true}  | ${'checked'}
-      ${findMrCheckbox}    | ${'true'}                     | ${true}     | ${'master'}                  | ${'master'}                    | ${true}  | ${'checked'}
-    `(
-      'has the correct form fields',
-      ({
-        component,
-        defaultValue,
-        canPushCode,
-        targetBranch,
-        originalBranch,
-        exist,
-        attributes,
-      }) => {
-        createComponent({
-          canPushCode,
-          targetBranch,
-          originalBranch,
-        });
-        const formField = component();
+  describe('form behavior', () => {
+    it('disables submit button when form is incomplete', () => {
+      expect(wrapper.vm.formCompleted).toBe(false);
+      expect(findModal().props('actionPrimary').attributes.disabled).toBe(true);
+    });
 
-        if (!exist) {
-          expect(formField.exists()).toBe(false);
-          return;
-        }
+    it('enables submit button when form is complete', async () => {
+      await fillForm({ dirName: 'test-dir', commitMessage: 'test commit' });
+      expect(wrapper.vm.formCompleted).toBe(true);
+      expect(findModal().props('actionPrimary').attributes.disabled).toBe(false);
+    });
 
-        expect(formField.exists()).toBe(true);
-        expect(formField.attributes(attributes)).toBe(defaultValue);
-      },
-    );
+    it('renders input for new branch name when that radio button is selected', async () => {
+      await findNewBranchRadioOption().vm.$emit('change');
+      await nextTick();
+      expect(findBranchNameInput().exists()).toBe(true);
+    });
+
+    it('renders checkbox for creating new MR that is selected by default', async () => {
+      await findNewBranchRadioOption().vm.$emit('change');
+      await nextTick();
+      expect(findMrCheckbox().exists()).toBe(true);
+      expect(findMrCheckbox().attributes('checked')).toBe('true');
+    });
+
+    it('updates target branch when createNewBranch is toggled', async () => {
+      await findNewBranchRadioOption().vm.$emit('change');
+      await nextTick();
+      await findBranchNameInput().vm.$emit('input', 'new-branch');
+      expect(wrapper.vm.target).toBe('');
+
+      await fillForm({ dirName: '', commitMessage: '' });
+      expect(wrapper.vm.target).toBe(initialProps.originalBranch);
+    });
   });
 
   describe('form submission', () => {
@@ -141,10 +161,6 @@ describe('NewDirectoryModal', () => {
     });
 
     describe('valid form', () => {
-      beforeEach(() => {
-        createComponent();
-      });
-
       it('passes the formData', async () => {
         const { dirName, branchName, commitMessage, originalBranch, createNewMr } =
           defaultFormValue;
@@ -161,7 +177,7 @@ describe('NewDirectoryModal', () => {
 
       it('does not submit "create_merge_request" formData if createNewMr is not checked', async () => {
         mock.onPost(initialProps.path).reply(HTTP_STATUS_OK, {});
-        await fillForm({ createNewMr: false });
+        await fillForm();
         await submitForm();
         expect(mock.history.post[0].data.get('create_merge_request')).toBeNull();
       });
@@ -170,7 +186,7 @@ describe('NewDirectoryModal', () => {
         const response = { filePath: 'new-dir-path' };
         mock.onPost(initialProps.path).reply(HTTP_STATUS_OK, response);
 
-        await fillForm({ dirName: 'foo', branchName: 'master', commitMessage: 'foo' });
+        await fillForm({ dirName: 'foo', commitMessage: 'foo' });
         await submitForm();
 
         expect(visitUrl).toHaveBeenCalledWith(response.filePath);
@@ -178,19 +194,15 @@ describe('NewDirectoryModal', () => {
     });
 
     describe('invalid form', () => {
-      beforeEach(() => {
-        createComponent();
-      });
-
       it('disables submit button', async () => {
-        await fillForm({ dirName: '', branchName: '', commitMessage: '' });
+        await fillForm({ dirName: '', commitMessage: '' });
         expect(findModal().props('actionPrimary').attributes.disabled).toBe(true);
       });
 
       it('creates an alert error', async () => {
         mock.onPost(initialProps.path).timeout();
 
-        await fillForm({ dirName: 'foo', branchName: 'master', commitMessage: 'foo' });
+        await fillForm({ dirName: 'foo', commitMessage: 'foo' });
         await submitForm();
 
         expect(createAlert).toHaveBeenCalledWith({
