@@ -1422,9 +1422,6 @@ msgid_plural "%{strong_start}%{terraform_states_count}%{strong_end} Terraform St
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "%{strong_start}Read %{help_link_start}these instructions%{help_link_end} to understand the implications of enabling this setting.%{strong_end} Removed members no longer have access to this top-level group, its subgroups, and their projects."
-msgstr ""
-
 msgid "%{tabname} changed"
 msgstr ""
 
@@ -23693,9 +23690,6 @@ msgid "Failed to upload object map file"
 msgstr ""
 
 msgid "Failure"
-msgstr ""
-
-msgid "False"
 msgstr ""
 
 msgid "Fast timeout"
@@ -46657,6 +46651,9 @@ msgstr ""
 msgid "Removed linked item %{issue_ref}."
 msgstr ""
 
+msgid "Removed members no longer have access to this top-level group, its sub-groups, and their projects."
+msgstr ""
+
 msgid "Removed parent epic %{epic_ref}."
 msgstr ""
 
@@ -59513,9 +59510,6 @@ msgstr ""
 msgid "Troubleshoot failed CI/CD jobs with Root Cause Analysis."
 msgstr ""
 
-msgid "True"
-msgstr ""
-
 msgid "Trust user"
 msgstr ""
 
@@ -66156,9 +66150,6 @@ msgid "cannot be used for user namespace"
 msgstr ""
 
 msgid "cannot contain HTML/XML tags, including any word between angle brackets (&lt;,&gt;)."
-msgstr ""
-
-msgid "cannot have more than %{count} controls"
 msgstr ""
 
 msgid "cannot have more than %{count} frameworks"
