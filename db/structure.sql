@@ -21786,6 +21786,7 @@ CREATE TABLE vulnerabilities (
     finding_id bigint,
     cvss jsonb DEFAULT '[]'::jsonb,
     auto_resolved boolean DEFAULT false NOT NULL,
+    severity_override_metadata jsonb DEFAULT '{}'::jsonb NOT NULL,
     CONSTRAINT check_4d8a873f1f CHECK ((finding_id IS NOT NULL))
 );
 
