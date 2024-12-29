@@ -2437,6 +2437,10 @@ class MergeRequest < ApplicationRecord
     target_branch_pipelines_for(sha: diff_base_sha)
   end
 
+  def diff_start_pipelines
+    target_branch_pipelines_for(sha: diff_start_sha)
+  end
+
   def target_branch_pipelines_for(sha:)
     project.ci_pipelines
            .where(sha: sha, ref: target_branch)
