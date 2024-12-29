@@ -86,6 +86,7 @@ These requirements are documented in the `Required permission` column in the fol
 
 | Name | Required permission | Description | Introduced in | Feature flag | Enabled in |
 |:-----|:------------|:------------------|:---------|:--------------|:---------|
+| [`admin_security_testing`](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/176628) |  | Edit and manage security testing configurations and settings. | GitLab [17.8](https://gitlab.com/gitlab-org/gitlab/-/issues/508649) |  |  |
 | [`manage_security_policy_link`](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/148371) |  | Allows linking security policy projects. | GitLab [16.11](https://gitlab.com/gitlab-org/gitlab/-/issues/440226) |  |  |
 
 ## Source code management

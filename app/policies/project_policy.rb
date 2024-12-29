@@ -1023,6 +1023,26 @@ class ProjectPolicy < BasePolicy
     enable :access_security_and_compliance
   end
 
+  rule { security_dashboard_enabled & can?(:maintainer_access) }.policy do
+    enable :admin_security_testing
+  end
+
+  rule { custom_role_enables_admin_security_testing }.policy do
+    enable :admin_security_testing
+    enable :access_security_and_compliance
+  end
+
+  rule { security_dashboard_enabled & can?(:admin_security_testing) }.policy do
+    enable :read_security_configuration
+    enable :modify_security_policy
+    enable :admin_vulnerability
+  end
+
+  rule { security_orchestration_policies_enabled & can?(:admin_security_testing) }.policy do
+    enable :read_security_orchestration_policies
+    enable :update_security_orchestration_policy_project
+  end
+
   rule { ~admin & ~organization_owner & ~project_runner_registration_allowed }.policy do
     prevent :register_project_runners
     prevent :create_runner
