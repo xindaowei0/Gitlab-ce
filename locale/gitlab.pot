@@ -17043,6 +17043,42 @@ msgstr ""
 msgid "CredentialsInventory|SSH Keys"
 msgstr ""
 
+msgid "Credentials|Active"
+msgstr ""
+
+msgid "Credentials|Created date"
+msgstr ""
+
+msgid "Credentials|GPG keys"
+msgstr ""
+
+msgid "Credentials|Inactive"
+msgstr ""
+
+msgid "Credentials|Last used date"
+msgstr ""
+
+msgid "Credentials|Personal access tokens"
+msgstr ""
+
+msgid "Credentials|Project and group access tokens"
+msgstr ""
+
+msgid "Credentials|Revoked"
+msgstr ""
+
+msgid "Credentials|SSH keys"
+msgstr ""
+
+msgid "Credentials|Search or filter credentials..."
+msgstr ""
+
+msgid "Credentials|State"
+msgstr ""
+
+msgid "Credentials|Type"
+msgstr ""
+
 msgid "Credit card"
 msgstr ""
 
