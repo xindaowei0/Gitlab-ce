@@ -9,6 +9,7 @@ module Issuable
       def initialize(issuable:, current_user:, params: {})
         @issuable = issuable
         @current_user = current_user
+        @skip_authorization = params.delete(:skip_authorization)
         @params = params
       end
 
@@ -23,13 +24,15 @@ module Issuable
 
       private
 
-      attr_reader :issuable, :current_user, :params
+      attr_reader :issuable, :current_user, :params, :skip_authorization
 
       def excluded_in_new_type?
         params.key?(:excluded_in_new_type) && params[:excluded_in_new_type]
       end
 
       def has_permission?(permission)
+        return true if skip_authorization
+
         can?(current_user, permission, issuable)
       end
 
