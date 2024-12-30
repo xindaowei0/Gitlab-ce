@@ -605,7 +605,7 @@ end
 
 gem 'octokit', '~> 9.0', feature_category: :importers
 # Needed by octokit: https://github.com/octokit/octokit.rb/pull/1688
-gem 'faraday-multipart', '~> 1.0', feature_category: :importers
+gem 'faraday-multipart', '~> 1.1.0', feature_category: :importers
 
 gem 'gitlab-mail_room', '~> 0.0.24', require: 'mail_room', feature_category: :shared
 
