@@ -16,6 +16,7 @@ class GitlabServicePingWorker # rubocop:disable Scalability/IdempotentWorker
   sidekiq_retry_in { |count| (count + 1) * 8.hours.to_i }
 
   def perform(options = {})
+    save_non_sql_data
     # Sidekiq does not support keyword arguments, so the args need to be
     # passed the old pre-Ruby 2.0 way.
     #
@@ -47,6 +48,24 @@ class GitlabServicePingWorker # rubocop:disable Scalability/IdempotentWorker
 
       RawUsageData.upsert(record, unique_by: :recorded_at)
     end
+  rescue StandardError => err
+    Gitlab::ErrorTracking.track_and_raise_for_dev_exception(err)
+    nil
+  end
+
+  private
+
+  def save_non_sql_data
+    payload = Gitlab::Usage::ServicePingReport.for(output: :non_sql_metrics_values)
+    record = {
+      recorded_at: payload[:recorded_at],
+      payload: payload,
+      created_at: Time.current,
+      updated_at: Time.current,
+      organization_id: Organizations::Organization.first.id
+    }
+
+    ServicePing::NonSqlServicePing.upsert(record, unique_by: :recorded_at)
   rescue StandardError => err
     Gitlab::ErrorTracking.track_and_raise_for_dev_exception(err)
     nil
