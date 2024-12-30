@@ -1,6 +1,6 @@
 #import "~/graphql_shared/fragments/page_info.fragment.graphql"
 
-query getProjectContainerProtectionRepositoryRules(
+query getProjectcontainerProtectionRepositoryRules(
   $projectPath: ID!
   $first: Int
   $last: Int

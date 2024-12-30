@@ -448,9 +448,6 @@ export default {
     activeChildItemType() {
       return this.activeChildItem?.workItemType?.name;
     },
-    activeChildItemId() {
-      return this.activeChildItem?.id;
-    },
   },
   methods: {
     handleWorkItemCreated() {
@@ -666,7 +663,6 @@ export default {
     },
     workItemTypeChanged() {
       this.$apollo.queries.workItem.refetch();
-      this.$emit('workItemTypeChanged', this.workItem);
     },
   },
   WORK_ITEM_TYPE_VALUE_OBJECTIVE,
@@ -785,6 +781,7 @@ export default {
                 :work-item-reference="workItem.reference"
                 :work-item-create-note-email="workItem.createNoteEmail"
                 :is-modal="isModal"
+                :is-drawer="isDrawer"
                 :work-item-state="workItem.state"
                 :has-children="hasChildren"
                 :has-parent="shouldShowAncestors"
@@ -865,7 +862,7 @@ export default {
                     @error="onUploadDesignError"
                   />
                   <work-item-create-branch-merge-request-split-button
-                    v-if="workItemDevelopment"
+                    v-if="workItemsAlphaEnabled && workItemDevelopment"
                     :work-item-id="workItem.id"
                     :work-item-iid="iid"
                     :work-item-full-path="workItemFullPath"
@@ -912,7 +909,6 @@ export default {
               :parent-work-item-type="workItem.workItemType.name"
               :work-item-id="workItem.id"
               :work-item-iid="iid"
-              :active-child-item-id="activeChildItemId"
               :can-update="canUpdate"
               :can-update-children="canUpdateChildren"
               :confidential="workItem.confidential"
