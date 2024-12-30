@@ -37,11 +37,9 @@ RSpec.describe Gitlab::BackgroundMigration::BackfillPCiPipelinesTriggerId, quara
 
   context 'when ci_trigger_requests belongs to only one pipeline' do
     before do
-      ci_trigger_request.create!(commit_id: build1.id, trigger_id: trigger1.id)
-      ci_trigger_request.create!(commit_id: build11.id, trigger_id: trigger1.id)
-      ci_trigger_request.create!(commit_id: build2.id, trigger_id: trigger2.id)
-      ci_trigger_request.create!(commit_id: build22.id, trigger_id: trigger2.id)
-      ci_trigger_request.create!(commit_id: build3.id, trigger_id: trigger3.id)
+      ci_trigger_request.create!(commit_id: pipeline1.id, trigger_id: trigger1.id)
+      ci_trigger_request.create!(commit_id: pipeline2.id, trigger_id: trigger2.id)
+      ci_trigger_request.create!(commit_id: pipeline3.id, trigger_id: trigger3.id)
       ci_trigger_request.create!(commit_id: nil, trigger_id: trigger4.id)
     end
 
@@ -55,11 +53,10 @@ RSpec.describe Gitlab::BackgroundMigration::BackfillPCiPipelinesTriggerId, quara
 
   context 'when ci_trigger_requests belongs to multiple pipelines' do
     before do
-      ci_trigger_request.create!(commit_id: build1.id, trigger_id: trigger1.id)
-      ci_trigger_request.create!(commit_id: build11.id, trigger_id: trigger2.id)
-      ci_trigger_request.create!(commit_id: build2.id, trigger_id: trigger2.id)
-      ci_trigger_request.create!(commit_id: build22.id, trigger_id: trigger3.id)
-      ci_trigger_request.create!(commit_id: build3.id, trigger_id: trigger3.id)
+      ci_trigger_request.create!(commit_id: pipeline1.id, trigger_id: trigger1.id)
+      ci_trigger_request.create!(commit_id: pipeline1.id, trigger_id: trigger2.id)
+      ci_trigger_request.create!(commit_id: pipeline2.id, trigger_id: trigger2.id)
+      ci_trigger_request.create!(commit_id: pipeline3.id, trigger_id: trigger3.id)
       ci_trigger_request.create!(commit_id: nil, trigger_id: trigger4.id)
     end
 
