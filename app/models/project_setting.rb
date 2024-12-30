@@ -76,7 +76,7 @@ class ProjectSetting < ApplicationRecord
   end
   strong_memoize_attr :emails_enabled?
 
-  def pages_default_domain_redirect=(value)
+  def pages_primary_domain=(value)
     super(value.presence) # Call the default setter to set the value
   end
 
