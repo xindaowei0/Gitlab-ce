@@ -299,3 +299,15 @@ export const containerProtectionTagRuleQueryPayload = ({
     },
   },
 });
+
+export const deleteContainerProtectionTagRuleMutationPayload = ({
+  containerProtectionTagRule = { ...containerProtectionTagRulesData[0] },
+  errors = [],
+} = {}) => ({
+  data: {
+    deleteContainerProtectionTagRule: {
+      containerProtectionTagRule,
+      errors,
+    },
+  },
+});
