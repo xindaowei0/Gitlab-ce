@@ -29,17 +29,18 @@ module Gitlab
         end
 
       rescue StandardError => e
-        extra = {}
+        extra_kwargs = {}
         kwargs.each_key do |k|
-          extra[k] = kwargs[k].is_a?(::ApplicationRecord) ? kwargs[k].try(:id) : kwargs[k]
+          extra_kwargs[k] = kwargs[k].is_a?(::ApplicationRecord) ? kwargs[k].try(:id) : kwargs[k]
         end
 
-        Gitlab::ErrorTracking.track_and_raise_for_dev_exception(
-          e,
+        extra = {
           event_name: event_name,
           additional_properties: additional_properties,
-          kwargs: extra
-        )
+          kwargs: extra_kwargs
+        }
+
+        Gitlab::ErrorTracking.track_and_raise_for_dev_exception(e, extra: extra)
         nil
       end
 
