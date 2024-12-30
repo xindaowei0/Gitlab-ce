@@ -257,8 +257,9 @@ of mapping user contributions for:
 
 ### Old method of user contribution mapping
 
-You can use the old user contribution mapping method for imports to GitLab self-managed and GitLab Dedicated instances. For imports to GitLab.com, you must
-use [the improved method](../import/index.md#user-contribution-and-membership-mapping) instead.
+You can use the old user contribution mapping method for imports to GitLab self-managed and GitLab Dedicated instances prior to 17.8.
+
+For imports to GitLab.com, you must use [the improved method](../import/index.md#user-contribution-and-membership-mapping) instead.
 
 Using the old method, when [user accounts are provisioned correctly](#accounts-for-user-contribution-mapping), users are mapped during the import.
 

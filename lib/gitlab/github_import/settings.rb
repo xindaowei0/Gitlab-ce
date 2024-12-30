@@ -95,7 +95,7 @@ module Gitlab
 
         flag_by_type = case project.import_type&.to_sym
                        when ::Import::SOURCE_GITHUB
-                         Feature.enabled?(:github_user_mapping, creator_user_actor)
+                         true
                        when ::Import::SOURCE_GITEA
                          Feature.enabled?(:gitea_user_mapping, creator_user_actor)
                        end

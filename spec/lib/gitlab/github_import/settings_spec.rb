@@ -113,14 +113,6 @@ RSpec.describe Gitlab::GithubImport::Settings, feature_category: :importers do
       it { is_expected.to be(false) }
     end
 
-    shared_examples 'when :github_user_mapping is disabled' do |expected_enabled:|
-      before do
-        Feature.disable(:github_user_mapping)
-      end
-
-      it { is_expected.to be(expected_enabled) }
-    end
-
     shared_examples 'when :gitea_user_mapping is disabled' do |expected_enabled:|
       before do
         Feature.disable(:gitea_user_mapping)
@@ -133,7 +125,6 @@ RSpec.describe Gitlab::GithubImport::Settings, feature_category: :importers do
       it { is_expected.to be(true) }
 
       it_behaves_like 'when :importer_user_mapping is disabled'
-      it_behaves_like 'when :github_user_mapping is disabled', expected_enabled: false
       it_behaves_like 'when :gitea_user_mapping is disabled', expected_enabled: true
     end
 
@@ -146,7 +137,6 @@ RSpec.describe Gitlab::GithubImport::Settings, feature_category: :importers do
 
       it_behaves_like 'when :importer_user_mapping is disabled'
       it_behaves_like 'when :gitea_user_mapping is disabled', expected_enabled: false
-      it_behaves_like 'when :github_user_mapping is disabled', expected_enabled: true
     end
 
     context 'when the project does not have an import_type' do
@@ -158,7 +148,6 @@ RSpec.describe Gitlab::GithubImport::Settings, feature_category: :importers do
 
       it_behaves_like 'when :importer_user_mapping is disabled'
       it_behaves_like 'when :gitea_user_mapping is disabled', expected_enabled: false
-      it_behaves_like 'when :github_user_mapping is disabled', expected_enabled: false
     end
 
     context 'when the project has an import_type without a user mapping flag' do
@@ -170,7 +159,6 @@ RSpec.describe Gitlab::GithubImport::Settings, feature_category: :importers do
 
       it_behaves_like 'when :importer_user_mapping is disabled'
       it_behaves_like 'when :gitea_user_mapping is disabled', expected_enabled: false
-      it_behaves_like 'when :github_user_mapping is disabled', expected_enabled: false
     end
   end
 end
