@@ -5,7 +5,7 @@ import { apolloProvider } from '~/graphql_shared/issuable_client';
 import { issuesListClient } from '~/issues/list';
 import { TYPENAME_USER } from '~/graphql_shared/constants';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
-import { getBaseURL } from '~/lib/utils/url_utility';
+import { getBaseURL, getParameterByName } from '~/lib/utils/url_utility';
 import { convertEachWordToTitleCase } from '~/lib/utils/text_utility';
 import { getDraft, clearDraft } from '~/lib/utils/autosave';
 import {
@@ -329,12 +329,21 @@ export const setNewWorkItemCache = async (
   const availableWidgets = widgetDefinitions?.flatMap((i) => i.type) || [];
   const currentUserId = convertToGraphQLId(TYPENAME_USER, gon?.current_user_id);
   const baseURL = getBaseURL();
+  const isWorkItemToResolveDiscussion = getParameterByName('discussion_to_resolve');
+  let workItemDescription = '';
+  let workItemTitle = '';
+  if (isWorkItemToResolveDiscussion) {
+    workItemTitle = document.querySelector('.follow_up_work_item .follow-up-title').textContent;
+    workItemDescription = document.querySelector(
+      '.follow_up_work_item .follow-up-description',
+    ).textContent;
+  }
 
   const widgets = [];
 
   widgets.push({
     type: WIDGET_TYPE_DESCRIPTION,
-    description: null,
+    description: workItemDescription,
     descriptionHtml: '',
     lastEditedAt: null,
     lastEditedBy: null,
@@ -530,7 +539,8 @@ export const setNewWorkItemCache = async (
     draftData?.workspace?.workItem &&
     getStorageDraftString &&
     draftData?.workspace?.workItem &&
-    draftWidgetsAreSameAsCacheDigits;
+    draftWidgetsAreSameAsCacheDigits &&
+    !isWorkItemToResolveDiscussion;
 
   /** check in case of someone plays with the localstorage, we need to be sure */
   if (!isValidDraftData) {
@@ -552,7 +562,7 @@ export const setNewWorkItemCache = async (
               id: newWorkItemId(workItemType),
               iid: NEW_WORK_ITEM_IID,
               archived: false,
-              title: '',
+              title: workItemTitle,
               state: 'OPEN',
               description: null,
               confidential: false,
