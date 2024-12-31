@@ -226,10 +226,10 @@ RSpec.describe Gitlab::Ci::Build::Rules::Rule::Clause::Exists, feature_category:
         end
 
         context 'when the user does not have access to the project' do
-          it 'raises an error' do
+          it 'raises an error without leaking information' do
             expect { satisfied_by? }.to raise_error(
               Gitlab::Ci::Build::Rules::Rule::Clause::ParseError,
-              "rules:exists:project access denied to project `#{other_project.full_path}`"
+              "rules:exists:project `#{other_project.full_path}` is not a valid project path"
             )
           end
         end
