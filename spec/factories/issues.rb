@@ -125,5 +125,9 @@ FactoryBot.define do
         end
       end
     end
+
+    after(:build) do |issue, _|
+      issue.write_attribute(:work_item_type_id, -issue.attributes['work_item_type_id'])
+    end
   end
 end

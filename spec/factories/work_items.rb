@@ -85,6 +85,10 @@ FactoryBot.define do
       end
     end
 
+    after(:build) do |work_item, _|
+      work_item.write_attribute(:work_item_type_id, -work_item.attributes['work_item_type_id'])
+    end
+
     # Service Desk Ticket
     factory :ticket do
       association :work_item_type, :ticket
