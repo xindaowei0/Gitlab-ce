@@ -842,6 +842,10 @@ class ApplicationSetting < ApplicationRecord
   attr_encrypted :secret_detection_service_auth_token,
     encryption_options_base_32_aes_256_gcm.merge(encode: false, encode_iv: false)
 
+  # Fields encrypted using native ActiveRecord::Encryption.
+  # See https://gitlab.com/gitlab-org/gitlab/-/issues/490590
+  encrypts :cloud_connector_keys
+
   # Restricting the validation to `on: :update` only to avoid cyclical dependencies with
   # License <--> ApplicationSetting. This method calls a license check when we create
   # ApplicationSetting from defaults which in turn depends on ApplicationSetting record.
@@ -881,6 +885,8 @@ class ApplicationSetting < ApplicationRecord
   validates :secret_detection_service_url,
     allow_blank: true,
     length: { maximum: 255 }
+
+  validate :ensure_valid_cloud_connector_keys
 
   before_validation :ensure_uuid!
   before_validation :coerce_repository_storages_weighted, if: :repository_storages_weighted_changed?

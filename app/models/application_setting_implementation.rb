@@ -45,6 +45,7 @@ module ApplicationSettingImplementation
         asset_proxy_enabled: false,
         authorized_keys_enabled: true, # TODO default to false if the instance is configured to use AuthorizedKeysCommand
         ci_max_total_yaml_size_bytes: 314572800, # max_yaml_size_bytes * ci_max_includes = 2.megabyte * 150
+        cloud_connector_keys: [],
         commit_email_hostname: default_commit_email_hostname,
         container_expiration_policies_enable_historic_entries: false,
         container_registry_features: [],
@@ -725,6 +726,13 @@ module ApplicationSettingImplementation
     0.upto(VALID_RUNNER_REGISTRAR_TYPES.size).flat_map do |n|
       VALID_RUNNER_REGISTRAR_TYPES.permutation(n).to_a
     end
+  end
+
+  def ensure_valid_cloud_connector_keys
+    return if cloud_connector_keys.blank?
+    return if cloud_connector_keys.all? { |key_data| RsaKeyValidator.valid_rsa_key?(key_data) }
+
+    errors.add(:cloud_connector_keys, 'must hold valid RSA keys')
   end
 
   def terms_exist

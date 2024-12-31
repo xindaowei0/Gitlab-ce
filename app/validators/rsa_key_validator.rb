@@ -9,19 +9,19 @@
 #   end
 #
 class RsaKeyValidator < ActiveModel::EachValidator
-  def validate_each(record, attribute, value)
-    unless valid_rsa_key?(value)
-      record.errors.add(attribute, "is not a valid RSA key")
+  class << self
+    def valid_rsa_key?(value)
+      return false unless value
+
+      OpenSSL::PKey::RSA.new(value)
+    rescue OpenSSL::PKey::RSAError
+      false
     end
   end
 
-  private
-
-  def valid_rsa_key?(value)
-    return false unless value
-
-    OpenSSL::PKey::RSA.new(value)
-  rescue OpenSSL::PKey::RSAError
-    false
+  def validate_each(record, attribute, value)
+    unless self.class.valid_rsa_key?(value)
+      record.errors.add(attribute, "is not a valid RSA key")
+    end
   end
 end
