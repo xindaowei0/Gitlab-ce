@@ -9,7 +9,7 @@ RSpec.describe Pages::ResetPagesDefaultDomainRedirectWorker, feature_category: :
   let_it_be(:default_domain) { create(:pages_domain, project: project, domain: default_domain_url) }
   let_it_be(:non_default_domain) { create(:pages_domain, project: project, domain: non_default_domain_url) }
   let_it_be(:project_setting) do
-    create(:project_setting, project: project, pages_default_domain_redirect: default_domain_url)
+    create(:project_setting, project: project, pages_primary_domain: default_domain_url)
   end
 
   let(:event) do
@@ -32,7 +32,7 @@ RSpec.describe Pages::ResetPagesDefaultDomainRedirectWorker, feature_category: :
       default_domain.destroy!
 
       expect { use_event }
-        .to change { project.reload.project_setting.pages_default_domain_redirect }
+        .to change { project.reload.project_setting.pages_primary_domain }
               .from(default_domain_url).to(nil)
     end
   end
@@ -52,7 +52,7 @@ RSpec.describe Pages::ResetPagesDefaultDomainRedirectWorker, feature_category: :
       non_default_domain.destroy!
 
       expect { use_event }
-        .not_to change { project.reload.project_setting.pages_default_domain_redirect }
+        .not_to change { project.reload.project_setting.pages_primary_domain }
     end
   end
 end

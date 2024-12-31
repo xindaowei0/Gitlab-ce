@@ -25517,6 +25517,9 @@ msgstr ""
 msgid "GitLabPages|Domains"
 msgstr ""
 
+msgid "GitLabPages|Don’t enforce a primary domain"
+msgstr ""
+
 msgid "GitLabPages|Edit"
 msgstr ""
 
@@ -25524,6 +25527,9 @@ msgid "GitLabPages|Expired"
 msgstr ""
 
 msgid "GitLabPages|Force HTTPS (requires valid certificates)"
+msgstr ""
+
+msgid "GitLabPages|If selected, requests to your Pages site from any other domain (including the GitLab-provided domain) are redirected here. Use this to ensure all visitors (and search engines) see a single, consistent domain."
 msgstr ""
 
 msgid "GitLabPages|Maximum size (MB)"
@@ -25536,6 +25542,9 @@ msgid "GitLabPages|Only project maintainers can remove pages"
 msgstr ""
 
 msgid "GitLabPages|Pages"
+msgstr ""
+
+msgid "GitLabPages|Primary domain"
 msgstr ""
 
 msgid "GitLabPages|Regenerate unique domain"
@@ -58556,9 +58565,6 @@ msgstr ""
 msgid "Todos|Filter to-do items"
 msgstr ""
 
-msgid "Todos|First sent %{timeago}"
-msgstr ""
-
 msgid "Todos|Give yourself a pat on the back!"
 msgstr ""
 
@@ -58674,21 +58680,6 @@ msgstr ""
 msgid "Todos|Select this item to sign in with SAML and view it."
 msgstr ""
 
-msgid "Todos|Snoozed"
-msgstr ""
-
-msgid "Todos|Snoozed until %{date}"
-msgstr ""
-
-msgid "Todos|Snoozed until %{day}, %{time}"
-msgstr ""
-
-msgid "Todos|Snoozed until %{time}"
-msgstr ""
-
-msgid "Todos|Snoozed until tomorrow, %{time}"
-msgstr ""
-
 msgid "Todos|Someone"
 msgstr ""
 
@@ -58702,9 +58693,6 @@ msgid "Todos|The pipeline failed"
 msgstr ""
 
 msgid "Todos|There are no done to-do items yet."
-msgstr ""
-
-msgid "Todos|There are no snoozed to-do items yet."
 msgstr ""
 
 msgid "Todos|To Do"
@@ -58726,9 +58714,6 @@ msgid "Todos|When an issue or merge request is assigned to you, or when you rece
 msgstr ""
 
 msgid "Todos|When to-do items are done, they will appear here."
-msgstr ""
-
-msgid "Todos|When to-do items are snoozed, they will appear here."
 msgstr ""
 
 msgid "Todos|Work item"
@@ -60220,7 +60205,7 @@ msgstr ""
 msgid "UpdateProject|Pruning unreachable objects can lead to repository corruption."
 msgstr ""
 
-msgid "UpdateProject|The `pages_default_domain_redirect` attribute is missing from the domain list in the Pages project configuration. Assign `pages_default_domain_redirect` to the Pages project or reset it."
+msgid "UpdateProject|The `pages_primary_domain` attribute is missing from the domain list in the Pages project configuration. Assign `pages_primary_domain` to the Pages project or reset it."
 msgstr ""
 
 msgid "UpdateProject|Updating default branch is blocked by security policy"

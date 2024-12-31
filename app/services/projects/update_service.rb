@@ -138,12 +138,12 @@ module Projects
     end
 
     def validate_pages_default_domain_redirect
-      default_domain_redirect = params.dig(:project_setting_attributes, :pages_default_domain_redirect)
+      primary_domain = params.dig(:project_setting_attributes, :pages_primary_domain)
 
-      return unless default_domain_redirect.presence
-      return if project.pages_domain_present?(default_domain_redirect)
+      return unless primary_domain.presence
+      return if project.pages_domain_present?(primary_domain)
 
-      raise_validation_error(s_("UpdateProject|The `pages_default_domain_redirect` attribute is missing from the domain list in the Pages project configuration. Assign `pages_default_domain_redirect` to the Pages project or reset it."))
+      raise_validation_error(s_("UpdateProject|The `pages_primary_domain` attribute is missing from the domain list in the Pages project configuration. Assign `pages_primary_domain` to the Pages project or reset it."))
     end
 
     def ambiguous_head_documentation_link
