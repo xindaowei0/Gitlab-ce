@@ -1,9 +1,10 @@
-mutation createPipeline($endpoint: String, $ref: String, $variablesAttributes: Array) {
-  createPipeline(endpoint: $endpoint, ref: $ref, variablesAttributes: $variablesAttributes)
-    @client {
-    id
+mutation createPipeline($input: PipelineCreateInput!) {
+  pipelineCreate(input: $input) {
+    clientMutationId
     errors
-    totalWarnings
-    warnings
+    pipeline {
+      id
+      path
+    }
   }
 }

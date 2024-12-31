@@ -19,6 +19,7 @@ import { fetchPolicies } from '~/lib/graphql';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import { visitUrl } from '~/lib/utils/url_utility';
 import { s__, __, n__ } from '~/locale';
+import { createAlert } from '~/alert';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import {
   IDENTITY_VERIFICATION_REQUIRED_ERROR,
@@ -347,35 +348,33 @@ export default {
     },
     async createPipeline() {
       this.submitted = true;
+      try {
+        const {
+          data: {
+            pipelineCreate: { errors, pipeline },
+          },
+        } = await this.$apollo.mutate({
+          mutation: createPipelineMutation,
+          variables: {
+            input: {
+              projectPath: this.projectPath,
+              ref: this.refShortName,
+              variables: filterVariables(this.variables),
+            },
+          },
+        });
 
-      const { data } = await this.$apollo.mutate({
-        mutation: createPipelineMutation,
-        variables: {
-          endpoint: this.pipelinesPath,
-          // send shortName as fall back for query params
-          // https://gitlab.com/gitlab-org/gitlab/-/issues/287815
-          ref: this.refQueryParam,
-          variablesAttributes: filterVariables(this.variables),
-        },
-      });
-
-      const { id, errors, totalWarnings, warnings } = data.createPipeline;
-
-      if (id) {
-        visitUrl(`${this.pipelinesPath}/${id}`);
-        return;
+        if (errors.length > 0) {
+          createAlert({ message: errors[0] });
+        } else if (pipeline.path) {
+          visitUrl(pipeline.path);
+        }
+      } catch {
+        createAlert({ message: i18n.submitErrorTitle });
       }
 
       // always re-enable submit button
       this.submitted = false;
-      const [error] = errors;
-
-      this.reportError({
-        title: i18n.submitErrorTitle,
-        error,
-        warnings,
-        totalWarnings,
-      });
     },
     onRefsLoadingError(error) {
       this.reportError({ title: i18n.refsLoadingErrorTitle });
@@ -455,6 +454,8 @@ export default {
       </details>
     </gl-alert>
     <gl-form-group :label="s__('Pipeline|Run for branch name or tag')">
+      {{ refParam }}
+      {{ refShortName }}
       <refs-dropdown
         v-model="refValue"
         :project-id="projectId"
