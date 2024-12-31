@@ -172,6 +172,7 @@ module Projects
     def destroy_project_related_records(project)
       log_destroy_event
       trash_relation_repositories!
+      destroy_compliance_standards_adhernece_checks!
       trash_project_repositories!
       destroy_events!
       destroy_web_hooks!
@@ -314,6 +315,10 @@ module Projects
       end
     end
     # rubocop: enable CodeReuse/ActiveRecord
+
+    def destroy_compliance_standards_adhernece_checks!
+      # overidden in EE
+    end
 
     def remove_registry_tags
       return true unless Gitlab.config.registry.enabled
