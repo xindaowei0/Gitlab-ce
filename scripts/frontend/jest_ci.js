@@ -3,7 +3,7 @@
 const { spawnSync } = require('node:child_process');
 const { readFileSync } = require('node:fs');
 const defaultChalk = require('chalk');
-const program = require('commander');
+const { program } = require('commander');
 
 const IS_CI = Boolean(process.env.CI);
 

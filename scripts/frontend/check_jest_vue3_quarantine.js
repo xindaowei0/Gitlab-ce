@@ -4,7 +4,7 @@ const { spawnSync } = require('node:child_process');
 const { readFile, open, stat, mkdir } = require('node:fs/promises');
 const { join, relative, dirname } = require('node:path');
 const defaultChalk = require('chalk');
-const program = require('commander');
+const { program } = require('commander');
 const IS_EE = require('../../config/helpers/is_ee_env');
 const { getLocalQuarantinedFiles } = require('./jest_vue3_quarantine_utils');
 
