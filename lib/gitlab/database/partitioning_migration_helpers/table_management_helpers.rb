@@ -221,13 +221,13 @@ module Gitlab
         #
         #   enqueue_partitioning_data_migration :audit_events
         #
-        def enqueue_partitioning_data_migration(table_name, migration = MIGRATION)
+        def enqueue_partitioning_data_migration(table_name, migration = MIGRATION, p_table_name: nil)
           assert_table_is_allowed(table_name)
 
           assert_not_in_transaction_block(scope: ERROR_SCOPE)
 
-          partitioned_table_name = make_partitioned_table_name(table_name)
-          primary_key = connection.primary_key(table_name)
+          partitioned_table_name = p_table_name || make_partitioned_table_name(table_name)
+          primary_key = connection.primary_key(table_name).first
 
           queue_batched_background_migration(
             migration,
