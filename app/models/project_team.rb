@@ -120,6 +120,12 @@ class ProjectTeam
       end
   end
 
+  def members_with_access_level_and_custom_roles(level: nil, member_role_ids: [])
+    members = project.authorized_users
+    members = members.where(project_authorizations: { access_level: level }) if level
+    members.joins(:members).where(members: { member_role_id: member_role_ids })
+  end
+
   def owner?(user)
     owners.include?(user)
   end
