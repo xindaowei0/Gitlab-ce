@@ -81,9 +81,11 @@ module Projects
             source_sha: cross_repo_source_sha,
             target_branch: target_branch,
             target_sha: head_sha,
-            message: message)
+            message: message,
+            gitaly_context: { fork_sync: true })
         else
-          repository.ff_merge(current_user, cross_repo_source_sha, target_branch, target_sha: head_sha)
+          repository.ff_merge(current_user, cross_repo_source_sha, target_branch, target_sha: head_sha,
+            gitaly_context: { fork_sync: true })
         end
       end
 

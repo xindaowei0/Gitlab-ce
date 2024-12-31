@@ -909,13 +909,14 @@ class Repository
     end
   end
 
-  def merge_to_branch(user, source_sha:, target_branch:, message:, target_sha: nil)
+  def merge_to_branch(user, source_sha:, target_branch:, message:, target_sha: nil, gitaly_context: {})
     with_cache_hooks do
       raw_repository.merge(user,
         source_sha: source_sha,
         target_branch: target_branch,
         message: message,
-        target_sha: target_sha
+        target_sha: target_sha,
+        gitaly_context: gitaly_context
       ) do |commit_id|
         yield commit_id if block_given?
       end
@@ -926,7 +927,7 @@ class Repository
     raw.delete_refs(...)
   end
 
-  def ff_merge(user, source, target_branch, target_sha: nil, merge_request: nil)
+  def ff_merge(user, source, target_branch, target_sha: nil, merge_request: nil, gitaly_context: {})
     their_commit_id = commit(source)&.id
     raise 'Invalid merge source' if their_commit_id.nil?
 
@@ -936,7 +937,8 @@ class Repository
       raw.ff_merge(user,
         source_sha: their_commit_id,
         target_branch: target_branch,
-        target_sha: target_sha
+        target_sha: target_sha,
+        gitaly_context: gitaly_context
       )
     end
   end

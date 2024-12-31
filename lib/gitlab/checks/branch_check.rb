@@ -6,6 +6,7 @@ module Gitlab
       ERROR_MESSAGES = {
         delete_default_branch: 'The default branch of a project cannot be deleted.',
         force_push_protected_branch: 'You are not allowed to force push code to a protected branch on this project.',
+        fork_sync_protected_branch: 'You are not allowed to sync a protected branch on this fork.',
         non_master_delete_protected_branch: 'You are not allowed to delete protected branches from this project. Only a project maintainer or owner can delete a protected branch.',
         non_web_delete_protected_branch: 'You can only delete protected branches using the web interface.',
         merge_protected_branch: 'You are not allowed to merge code into protected branches on this project.',
@@ -52,12 +53,20 @@ module Gitlab
         end
       end
 
+      def fork_sync_request?
+        change_access.gitaly_context['fork_sync'] == true
+      end
+
       def protected_branch_checks
         logger.log_timed(LOG_MESSAGES[:protected_branch_checks]) do
           return unless ProtectedBranch.protected?(project, branch_name) # rubocop:disable Cop/AvoidReturnFromBlocks
 
           if forced_push? && !ProtectedBranch.allow_force_push?(project, branch_name)
             raise GitAccess::ForbiddenError, ERROR_MESSAGES[:force_push_protected_branch]
+          end
+
+          if fork_sync_request? && !ProtectedBranch.allow_fork_sync?(project, branch_name)
+            raise GitAccess::ForbiddenError, ERROR_MESSAGES[:fork_sync_protected_branch]
           end
         end
 
@@ -109,7 +118,7 @@ module Gitlab
               raise GitAccess::ForbiddenError, ERROR_MESSAGES[:merge_protected_branch]
             end
           else
-            unless user_access.can_push_to_branch?(branch_name)
+            unless user_access.can_push_to_branch?(branch_name) || fork_sync_request?
               raise GitAccess::ForbiddenError, push_to_protected_branch_rejected_message
             end
           end

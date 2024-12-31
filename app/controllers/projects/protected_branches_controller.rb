@@ -28,6 +28,7 @@ class Projects::ProtectedBranchesController < Projects::ProtectedRefsController
   def protected_ref_params(*attrs)
     attrs = ([:name,
       :allow_force_push,
+      :allow_fork_sync,
       { merge_access_levels_attributes: access_level_attributes,
         push_access_levels_attributes: access_level_attributes }] + attrs).uniq
 

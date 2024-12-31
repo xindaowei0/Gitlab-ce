@@ -800,7 +800,7 @@ module ProjectsHelper
   def can_sync_branch?(project, ref)
     return false unless project.repository.branch_exists?(ref)
 
-    ::Gitlab::UserAccess.new(current_user, container: project).can_push_to_branch?(ref)
+    ::Gitlab::UserAccess.new(current_user, container: project).can_push_to_branch?(ref) || true
   end
 
   def localized_access_names

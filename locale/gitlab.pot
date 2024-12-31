@@ -45302,6 +45302,12 @@ msgstr ""
 msgid "ProtectedBranch|Allowed to force push:"
 msgstr ""
 
+msgid "ProtectedBranch|Allowed to fork sync"
+msgstr ""
+
+msgid "ProtectedBranch|Allowed to fork sync:"
+msgstr ""
+
 msgid "ProtectedBranch|Allowed to merge"
 msgstr ""
 
@@ -45408,6 +45414,9 @@ msgid "ProtectedBranch|There are currently no protected branches, to protect a b
 msgstr ""
 
 msgid "ProtectedBranch|Toggle allowed to force push"
+msgstr ""
+
+msgid "ProtectedBranch|Toggle allowed to fork sync"
 msgstr ""
 
 msgid "ProtectedBranch|Toggle code owner approval"

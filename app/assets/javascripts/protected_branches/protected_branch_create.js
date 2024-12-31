@@ -21,6 +21,7 @@ export default class ProtectedBranchCreate {
     this.$form = $('.js-new-protected-branch');
     this.isLocalStorageAvailable = AccessorUtilities.canUseLocalStorage();
     this.forcePushToggle = initToggle(document.querySelector('.js-force-push-toggle'));
+    this.forkSyncToggle = initToggle(document.querySelector('.js-fork-sync-toggle'));
     this.sectionSelector = options.sectionSelector;
     if (this.hasLicense) {
       this.codeOwnerToggle = initToggle(document.querySelector('.js-code-owner-toggle'));
@@ -176,6 +177,7 @@ export default class ProtectedBranchCreate {
       protected_branch: {
         name: this.$form.find('input[name="protected_branch[name]"]').val(),
         allow_force_push: this.forcePushToggle.value,
+        allow_fork_sync: this.forkSyncToggle.value,
         code_owner_approval_required: this.codeOwnerToggle?.value ?? false,
       },
     };

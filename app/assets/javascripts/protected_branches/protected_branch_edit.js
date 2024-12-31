@@ -8,6 +8,7 @@ import {
   CHANGED_ALLOWED_TO_MERGE,
   CHANGED_ALLOWED_TO_PUSH_AND_MERGE,
   CHANGED_ALLOW_FORCE_PUSH,
+  CHANGED_ALLOW_FORK_SYNC,
   CHANGED_REQUIRE_CODEOWNER_APPROVAL,
 } from 'ee_else_ce/projects/settings/branch_rules/tracking/constants';
 import { InternalEvents } from '~/tracking';
@@ -38,6 +39,7 @@ export default class ProtectedBranchEdit {
     const wrap = this.$wrap.get(0);
 
     const forcePushToggle = initToggle(wrap.querySelector('.js-force-push-toggle'));
+    const forkSyncToggle = initToggle(wrap.querySelector('.js-fork-sync-toggle'));
     if (forcePushToggle) {
       forcePushToggle.$on('change', (value) => {
         forcePushToggle.isLoading = true;
@@ -52,6 +54,25 @@ export default class ProtectedBranchEdit {
             });
             forcePushToggle.isLoading = false;
             forcePushToggle.disabled = false;
+          },
+        );
+      });
+    }
+
+    if (forkSyncToggle) {
+      forkSyncToggle.$on('change', (value) => {
+        forkSyncToggle.isLoading = true;
+        forkSyncToggle.disabled = true;
+        this.updateProtectedBranch(
+          {
+            allow_fork_sync: value,
+          },
+          () => {
+            InternalEvents.trackEvent(CHANGED_ALLOW_FORK_SYNC, {
+              label: REPOSITORY_SETTINGS_LABEL,
+            });
+            forkSyncToggle.isLoading = false;
+            forkSyncToggle.disabled = false;
           },
         );
       });

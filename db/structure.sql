@@ -19004,6 +19004,7 @@ CREATE TABLE protected_branches (
     code_owner_approval_required boolean DEFAULT false NOT NULL,
     allow_force_push boolean DEFAULT false NOT NULL,
     namespace_id bigint,
+    allow_fork_sync boolean DEFAULT false NOT NULL,
     CONSTRAINT protected_branches_project_id_namespace_id_any_not_null CHECK (((project_id IS NULL) <> (namespace_id IS NULL)))
 );
 

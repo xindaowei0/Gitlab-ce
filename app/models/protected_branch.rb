@@ -14,6 +14,7 @@ class ProtectedBranch < ApplicationRecord
 
   scope :requiring_code_owner_approval, -> { where(code_owner_approval_required: true) }
   scope :allowing_force_push, -> { where(allow_force_push: true) }
+  scope :allowing_fork_sync, -> { where(allow_fork_sync: true) }
   scope :sorted_by_name, -> { order(name: :asc) }
   scope :sorted_by_namespace_and_name, -> { order(:namespace_id, :name) }
 
@@ -54,6 +55,10 @@ class ProtectedBranch < ApplicationRecord
 
   def self.allow_force_push?(project, ref_name)
     project.all_protected_branches.allowing_force_push.matching(ref_name).any?
+  end
+
+  def self.allow_fork_sync?(project, ref_name)
+    project.all_protected_branches.allowing_fork_sync.matching(ref_name).any?
   end
 
   def self.any_protected?(project, ref_names)

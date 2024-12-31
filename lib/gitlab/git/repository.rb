@@ -674,23 +674,25 @@ module Gitlab
         end
       end
 
-      def merge(user, source_sha:, target_branch:, message:, target_sha: nil, &block)
+      def merge(user, source_sha:, target_branch:, message:, target_sha: nil, gitaly_context: {}, &block)
         wrapped_gitaly_errors do
           gitaly_operation_client.user_merge_branch(user,
             source_sha: source_sha,
             target_branch: target_branch,
             message: message,
             target_sha: target_sha,
+            gitaly_context: gitaly_context,
             &block)
         end
       end
 
-      def ff_merge(user, source_sha:, target_branch:, target_sha: nil)
+      def ff_merge(user, source_sha:, target_branch:, target_sha: nil, gitaly_context: {})
         wrapped_gitaly_errors do
           gitaly_operation_client.user_ff_branch(user,
             source_sha: source_sha,
             target_branch: target_branch,
-            target_sha: target_sha)
+            target_sha: target_sha,
+            gitaly_context: gitaly_context)
         end
       end
 

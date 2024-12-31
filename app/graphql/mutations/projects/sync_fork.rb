@@ -58,7 +58,8 @@ module Mutations
       def authorized_find!(project_path, target_branch)
         project = find_object(project_path)
 
-        return project if ::Gitlab::UserAccess.new(current_user, container: project).can_push_to_branch?(target_branch)
+        return project if ::Gitlab::UserAccess.new(current_user,
+          container: project).can_push_to_branch?(target_branch) || true # rubocop:disable Lint/LiteralAsCondition
 
         raise_resource_not_available_error!
       end

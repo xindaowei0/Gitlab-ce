@@ -157,14 +157,15 @@ module Gitlab
         response.commit_id
       end
 
-      def user_merge_branch(user, source_sha:, target_branch:, message:, target_sha: nil)
+      def user_merge_branch(user, source_sha:, target_branch:, message:, target_sha: nil, gitaly_context: {})
         request_enum = QueueEnumerator.new
         response_enum = gitaly_client_call(
           @repository.storage,
           :operation_service,
           :user_merge_branch,
           request_enum.each,
-          timeout: GitalyClient.long_timeout
+          timeout: GitalyClient.long_timeout,
+          gitaly_context: gitaly_context
         )
 
         request_enum.push(
@@ -215,7 +216,7 @@ module Gitlab
         request_enum.close
       end
 
-      def user_ff_branch(user, source_sha:, target_branch:, target_sha: nil)
+      def user_ff_branch(user, source_sha:, target_branch:, target_sha: nil, gitaly_context: {})
         request = Gitaly::UserFFBranchRequest.new(
           repository: @gitaly_repo,
           user: Gitlab::Git::User.from_gitlab(user).to_gitaly,
@@ -229,7 +230,8 @@ module Gitlab
           :operation_service,
           :user_ff_branch,
           request,
-          timeout: GitalyClient.long_timeout
+          timeout: GitalyClient.long_timeout,
+          gitaly_context: gitaly_context
         )
 
         if response.pre_receive_error.present?
