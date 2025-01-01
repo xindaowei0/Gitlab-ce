@@ -13,7 +13,7 @@ module Projects
       def edit; end
 
       def new
-        @model = ::Ml::Model.by_project_id_and_id(@project, params[:model_model_id])
+        @model = ::Ml::Model.by_project_id_and_id(@project, params.permit(:model_model_id)[:model_model_id])
 
         render_404 unless @model
       end
@@ -29,7 +29,10 @@ module Projects
       end
 
       def set_model_version
-        @model_version = ::Ml::ModelVersion.by_project_id_and_id(@project, params[:model_version_id])
+        @model_version = ::Ml::ModelVersion.by_project_id_and_id(
+          @project,
+          params.permit(:model_version_id)[:model_version_id]
+        )
 
         return render_404 unless @model_version
 

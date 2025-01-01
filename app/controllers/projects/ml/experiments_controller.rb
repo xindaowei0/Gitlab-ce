@@ -18,7 +18,7 @@ module Projects
         paginator = Projects::Ml::ExperimentFinder
           .new(@project, { with_candidate_count: true })
           .execute
-          .keyset_paginate(cursor: params[:cursor], per_page: MAX_EXPERIMENTS_PER_PAGE)
+          .keyset_paginate(cursor: safe_params[:cursor], per_page: MAX_EXPERIMENTS_PER_PAGE)
 
         @experiments = paginator.records
         @page_info = page_info(paginator)
@@ -26,8 +26,8 @@ module Projects
 
       def show
         find_params = params
-                        .transform_keys(&:underscore)
                         .permit(:name, :order_by, :sort, :order_by_type)
+                        .transform_keys(&:underscore)
 
         finder = CandidateFinder.new(@experiment, find_params)
 
@@ -39,7 +39,7 @@ module Projects
           end
 
           format.html do
-            paginator = finder.execute.keyset_paginate(cursor: params[:cursor], per_page: MAX_CANDIDATES_PER_PAGE)
+            paginator = finder.execute.keyset_paginate(cursor: safe_params[:cursor], per_page: MAX_CANDIDATES_PER_PAGE)
 
             @candidates = paginator.records
             @page_info = page_info(paginator)
@@ -66,9 +66,13 @@ module Projects
       end
 
       def set_experiment
-        @experiment = ::Ml::Experiment.by_project_id_and_iid(@project.id, params[:iid])
+        @experiment = ::Ml::Experiment.by_project_id_and_iid(@project.id, safe_params[:iid])
 
         render_404 unless @experiment
+      end
+
+      def safe_params
+        params.permit(:iid, :cursor)
       end
     end
   end
