@@ -506,8 +506,6 @@ p_ci_pipelines:
 - user_id
 p_ci_stages:
 - project_id
-packages_build_infos:
-- package_id
 packages_composer_cache_files:
 - namespace_id
 packages_packages:
