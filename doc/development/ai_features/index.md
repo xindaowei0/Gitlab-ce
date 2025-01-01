@@ -685,7 +685,7 @@ arrays there that differentiate between experimental and beta features.
 
 This way we are ready for the following different cases:
 
-- If the feature is not in any array, the check will return `true`. For example, the feature is generally available.
+- If the feature is not in any array, the check will return `true`. For example, the feature was moved to GA.
 
 To move the feature from the experimental phase to the beta phase, move the name of the feature from the `EXPERIMENTAL_FEATURES` array to the `BETA_FEATURES` array.
 
@@ -991,7 +991,7 @@ For evaluation in merge request pipelines, we use:
 To seed project and group resources for testing and evaluation, run the following command:
 
 ```shell
-SEED_GITLAB_DUO=1 FILTER=gitlab_duo bundle exec rake db:seed_fu
+FILTER=gitlab_duo bundle exec rake db:seed_fu
 ```
 
 This command executes the [development seed file](../development_seed_files.md) for GitLab Duo, which creates `gitlab-duo` group in your GDK.

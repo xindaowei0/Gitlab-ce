@@ -9,16 +9,13 @@ import { mountExtended, shallowMountExtended } from 'helpers/vue_test_utils_help
 import createMockApollo from 'helpers/mock_apollo_helper';
 import { createMockDirective } from 'helpers/vue_mock_directive';
 import workItemByIidQuery from '~/work_items/graphql/work_item_by_iid.query.graphql';
-import workItemDevelopmentQuery from '~/work_items/graphql/work_item_development.query.graphql';
-import workItemDevelopmentUpdatedSubscription from '~/work_items/graphql/work_item_development.subscription.graphql';
 import waitForPromises from 'helpers/wait_for_promises';
 import { STATE_CLOSED, STATE_OPEN } from '~/work_items/constants';
 
 import {
-  workItemByIidResponseFactory,
+  workItemResponseFactory,
   workItemDevelopmentFragmentResponse,
   workItemDevelopmentMRNodes,
-  workItemDevelopmentResponse,
 } from 'jest/work_items/mock_data';
 
 import WorkItemDevelopment from '~/work_items/components/work_item_development/work_item_development.vue';
@@ -33,50 +30,100 @@ describe('WorkItemDevelopment CE', () => {
   let wrapper;
   let mockApollo;
 
-  const workItemSucessQueryHandler = ({ state = STATE_OPEN } = {}) => {
-    return jest.fn().mockResolvedValue(workItemByIidResponseFactory({ canUpdate: true, state }));
-  };
-
-  const devWidgetWithOneMR = workItemDevelopmentResponse({
+  const workItem = workItemResponseFactory({ developmentWidgetPresent: true, canUpdate: true });
+  const workItemWithOneMR = workItemResponseFactory({
+    developmentWidgetPresent: true,
     developmentItems: workItemDevelopmentFragmentResponse({
       mrNodes: [workItemDevelopmentMRNodes[0]],
       willAutoCloseByMergeRequest: true,
       featureFlagNodes: null,
       branchNodes: [],
-      relatedMergeRequests: [],
     }),
   });
-
-  const devWidgetWithMoreThanOneMR = workItemDevelopmentResponse({
+  const workItemWithMRList = workItemResponseFactory({
+    developmentWidgetPresent: true,
     developmentItems: workItemDevelopmentFragmentResponse({
       mrNodes: workItemDevelopmentMRNodes,
       willAutoCloseByMergeRequest: true,
       featureFlagNodes: null,
       branchNodes: [],
-      relatedMergeRequests: [],
     }),
   });
 
-  const devWidgetWithAutoCloseDisabled = workItemDevelopmentResponse({
+  const projectWorkItemResponseWithMRList = {
+    data: {
+      workspace: {
+        __typename: 'Project',
+        id: 'gid://gitlab/Project/1',
+        workItem: workItem.data.workItem,
+      },
+    },
+  };
+
+  const closedWorkItemWithAutoCloseFlagEnabled = {
+    data: {
+      workspace: {
+        __typename: 'Project',
+        id: 'gid://gitlab/Project/1',
+        workItem: {
+          ...workItemWithMRList.data.workItem,
+          state: STATE_CLOSED,
+        },
+      },
+    },
+  };
+
+  const openWorkItemWithAutoCloseFlagEnabledAndOneMR = {
+    data: {
+      workspace: {
+        __typename: 'Project',
+        id: 'gid://gitlab/Project/1',
+        workItem: workItemWithOneMR.data.workItem,
+      },
+    },
+  };
+
+  const openWorkItemWithAutoCloseFlagEnabledAndMRList = {
+    data: {
+      workspace: {
+        __typename: 'Project',
+        id: 'gid://gitlab/Project/1',
+        workItem: workItemWithMRList.data.workItem,
+      },
+    },
+  };
+
+  const successQueryHandler = jest.fn().mockResolvedValue(projectWorkItemResponseWithMRList);
+
+  const workItemWithAutoCloseFlagEnabled = workItemResponseFactory({
+    developmentWidgetPresent: true,
     developmentItems: workItemDevelopmentFragmentResponse({
       mrNodes: workItemDevelopmentMRNodes,
-      willAutoCloseByMergeRequest: false,
+      willAutoCloseByMergeRequest: true,
       featureFlagNodes: null,
       branchNodes: [],
-      relatedMergeRequests: [],
     }),
   });
 
-  const devWidgetSuccessHandlerWithAutoCloseDisabled = jest
+  const successQueryHandlerWorkItemWithAutoCloseFlagEnabled = jest.fn().mockResolvedValue({
+    data: {
+      workspace: {
+        __typename: 'Project',
+        id: 'gid://gitlab/Project/1',
+        workItem: workItemWithAutoCloseFlagEnabled.data.workItem,
+      },
+    },
+  });
+
+  const successQueryHandlerWithOneMR = jest
     .fn()
-    .mockResolvedValue(devWidgetWithAutoCloseDisabled);
-  const devWidgetSuccessQueryHandlerWithOneMR = jest.fn().mockResolvedValue(devWidgetWithOneMR);
-  const devWidgeSuccessQueryHandlerWithMRList = jest
+    .mockResolvedValue(openWorkItemWithAutoCloseFlagEnabledAndOneMR);
+  const successQueryHandlerWithMRList = jest
     .fn()
-    .mockResolvedValue(devWidgetWithMoreThanOneMR);
-  const workItemDevelopmentUpdatedSubscriptionHandler = jest
+    .mockResolvedValue(openWorkItemWithAutoCloseFlagEnabledAndMRList);
+  const successQueryHandlerWithClosedWorkItem = jest
     .fn()
-    .mockResolvedValue({ data: { workItemUpdated: null } });
+    .mockResolvedValue(closedWorkItemWithAutoCloseFlagEnabled);
 
   const createComponent = ({
     mountFn = shallowMountExtended,
@@ -84,15 +131,10 @@ describe('WorkItemDevelopment CE', () => {
     workItemIid = '1',
     workItemFullPath = 'full-path',
     workItemType = 'Issue',
-    workItemQueryHandler = workItemSucessQueryHandler(),
+    workItemQueryHandler = successQueryHandler,
     workItemsAlphaEnabled = true,
-    workItemDevelopmentQueryHandler = devWidgetSuccessQueryHandlerWithOneMR,
   } = {}) => {
-    mockApollo = createMockApollo([
-      [workItemByIidQuery, workItemQueryHandler],
-      [workItemDevelopmentQuery, workItemDevelopmentQueryHandler],
-      [workItemDevelopmentUpdatedSubscription, workItemDevelopmentUpdatedSubscriptionHandler],
-    ]);
+    mockApollo = createMockApollo([[workItemByIidQuery, workItemQueryHandler]]);
 
     wrapper = mountFn(WorkItemDevelopment, {
       apolloProvider: mockApollo,
@@ -129,8 +171,6 @@ describe('WorkItemDevelopment CE', () => {
     wrapper.findComponent(WorkItemCreateBranchMergeRequestModal);
   const findDropdownGroups = () =>
     findCreateOptionsDropdown().findAllComponents(GlDisclosureDropdownGroup);
-  const findWorkItemCreateMergeRequestModal = () =>
-    wrapper.findComponent(WorkItemCreateBranchMergeRequestModal);
 
   describe('Default', () => {
     it('should show the widget label', async () => {
@@ -140,24 +180,11 @@ describe('WorkItemDevelopment CE', () => {
       expect(findCrudComponent().props('title')).toBe('Development');
     });
 
-    it('should render the add button when `canUpdate` is true', async () => {
-      createComponent({ mountFn: mountExtended });
+    it('should render the add button when `canUpdate` is true and `workItemsAlpha` is on', async () => {
+      createComponent({ workItemsAlphaEnabled: true, mountFn: mountExtended });
       await waitForPromises();
 
       expect(findAddButton().exists()).toBe(true);
-    });
-
-    it('does not render the modal when the queries are still loading', () => {
-      createComponent({ mountFn: mountExtended });
-
-      expect(findWorkItemCreateMergeRequestModal().exists()).toBe(false);
-    });
-
-    it('renders the modal when the queries are have loaded', async () => {
-      createComponent({ mountFn: mountExtended });
-      await waitForPromises();
-
-      expect(findWorkItemCreateMergeRequestModal().exists()).toBe(true);
     });
   });
 
@@ -174,9 +201,7 @@ describe('WorkItemDevelopment CE', () => {
     });
 
     it('when auto close flag is disabled, should not show the "i" indicator', async () => {
-      createComponent({
-        workItemDevelopmentQueryHandler: devWidgetSuccessHandlerWithAutoCloseDisabled,
-      });
+      createComponent();
       await waitForPromises();
 
       expect(findMoreInformation().exists()).toBe(false);
@@ -184,7 +209,7 @@ describe('WorkItemDevelopment CE', () => {
 
     it('when auto close flag is enabled, should show the "i" indicator', async () => {
       createComponent({
-        workItemDevelopmentQueryHandler: devWidgetSuccessQueryHandlerWithOneMR,
+        workItemQueryHandler: successQueryHandlerWorkItemWithAutoCloseFlagEnabled,
       });
 
       await waitForPromises();
@@ -193,16 +218,15 @@ describe('WorkItemDevelopment CE', () => {
     });
 
     it.each`
-      developmentWidgetQueryHandler            | message                                                            | workItemState   | linkedMRsNumber
-      ${devWidgetSuccessQueryHandlerWithOneMR} | ${'This task will be closed when the following is merged.'}        | ${STATE_OPEN}   | ${1}
-      ${devWidgeSuccessQueryHandlerWithMRList} | ${'This task will be closed when any of the following is merged.'} | ${STATE_OPEN}   | ${workItemDevelopmentMRNodes.length}
-      ${devWidgeSuccessQueryHandlerWithMRList} | ${'The task was closed automatically when a branch was merged.'}   | ${STATE_CLOSED} | ${workItemDevelopmentMRNodes.length}
+      queryHandler                             | message                                                            | workItemState   | linkedMRsNumber
+      ${successQueryHandlerWithOneMR}          | ${'This task will be closed when the following is merged.'}        | ${STATE_OPEN}   | ${1}
+      ${successQueryHandlerWithMRList}         | ${'This task will be closed when any of the following is merged.'} | ${STATE_OPEN}   | ${workItemDevelopmentMRNodes.length}
+      ${successQueryHandlerWithClosedWorkItem} | ${'The task was closed automatically when a branch was merged.'}   | ${STATE_CLOSED} | ${workItemDevelopmentMRNodes.length}
     `(
       'when the workItemState is `$workItemState` and number of linked MRs is `$linkedMRsNumber` shows message `$message`',
-      async ({ developmentWidgetQueryHandler, message, workItemState }) => {
+      async ({ queryHandler, message }) => {
         createComponent({
-          workItemQueryHandler: workItemSucessQueryHandler({ state: workItemState }),
-          workItemDevelopmentQueryHandler: developmentWidgetQueryHandler,
+          workItemQueryHandler: queryHandler,
         });
 
         await waitForPromises();

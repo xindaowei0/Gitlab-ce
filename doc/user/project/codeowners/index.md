@@ -15,8 +15,7 @@ Use the Code Owners feature to define who has expertise for specific parts of yo
 Define the owners of files and directories in a repository to:
 
 - **Require owners to approve changes.** Combine protected branches with Code Owners to require
-  experts to approve merge requests before they merge into a protected branch. For more information,
-  see [Code Owners and protected branches](#code-owners-and-protected-branches).
+  experts to approve merge requests before they merge into a protected branch.
 - **Identify owners.** Code Owner names are displayed on the files and directories they own:
 
   ![Code Owners displayed in UI](../img/codeowners_in_UI_v15_10.png)
@@ -46,31 +45,6 @@ For example:
 <figure class="video-container">
   <iframe src="https://www.youtube-nocookie.com/embed/RoyBySTUSB0" frameborder="0" allowfullscreen> </iframe>
 </figure>
-
-## Code Owners and protected branches
-
-To ensure merge request changes are reviewed and approved by Code Owners, specified in the
-[`CODEOWNERS` file](#codeowners-file), the merge request's target branch must be
-[protected](../repository/branches/protected.md)
-and [Code Owner approval](../repository/branches/protected.md#require-code-owner-approval-on-a-protected-branch) must be enabled.
-
-The following features are available when you enable Code Owner approvals on protected branches:
-
-- [Require approvals from Code Owners](../repository/branches/protected.md#require-code-owner-approval-on-a-protected-branch).
-- [Require multiple approvals from Code Owners](#require-multiple-approvals-from-code-owners).
-- [Optional approvals from Code Owners](#make-a-code-owners-section-optional).
-
-### Practical example
-
-Your project contains sensitive and important information in a `config/` directory. You can:
-
-1. Assign ownership of the directory. To do this, set up a `CODEOWNERS` file.
-1. Create a protected branch for your default branch. For example, `main`.
-1. Enable **Required approval from code owners** on the protected branch.
-1. Optional. Edit the `CODEOWNERS` file to add a rule for multiple approvals.
-
-With this configuration, merge requests that change files in the `config/`directory and target the `main` branch
-require approval from the designated Code Owners before merging.
 
 ## View Code Owners of a file or directory
 
@@ -122,12 +96,12 @@ prevent users from being able to change their usernames.
 
 ### Add a role as a Code Owner
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/282438) in GitLab 17.7 [with a flag](../../../administration/feature_flags.md) named `codeowner_role_approvers`.
-> - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/497504) in GitLab 17.8.
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/282438) in GitLab 17.7 [with a flag](../../../administration/feature_flags.md) named `codeowner_role_approvers`. Disabled by default.
 
 FLAG:
 The availability of this feature is controlled by a feature flag.
 For more information, see the history.
+This feature is available for testing, but not ready for production use.
 
 You can add or set a role for direct project members as Code Owners:
 
@@ -169,21 +143,9 @@ file.md @group-x @group-x/subgroup-y
 ```
 
 NOTE:
-When [Global SAML group memberships lock](../../group/saml_sso/group_sync.md#global-saml-group-memberships-lock) is enabled, you cannot set a group or subgroup as a Code Owner. For more information, see [Incompatibility with Global SAML group memberships lock](#incompatibility-with-global-saml-group-memberships-lock).
+You cannot set a member of a group or subgroup as a Code Owner if [Global SAML group memberships lock](../../group/saml_sso/group_sync.md#global-saml-group-memberships-lock) is enabled.
 
 If you encounter issues, refer to [User not shown as possible approver](troubleshooting.md#user-not-shown-as-possible-approver).
-
-#### Incompatibility with Global SAML group memberships lock
-
-The Code Owners feature requires direct group memberships to projects.
-When the [Global SAML group memberships lock](../../group/saml_sso/group_sync.md#global-saml-group-memberships-lock) is enabled,
-it prevents groups from being invited as direct members to projects. This creates an incompatibility between the two features.
-
-If you enabled Global SAML group memberships lock, you can't use groups or subgroups as Code Owners.
-In this case, you have the following options:
-
-- Use individual users as Code Owners instead of groups.
-- If using group-based Code Owners is a higher priority, disable the Global SAML group memberships lock.
 
 #### Group inheritance and eligibility
 
@@ -492,7 +454,7 @@ skips the merge request process, the protected branch features
 and Code Owner approvals built into merge requests are also skipped.
 
 This permission is often granted to accounts associated with
-automation ([internal users](../../../administration/internal_users.md)
+automation ([internal users](../../../development/internal_users.md))
 and release tooling.
 
 All changes from users _without_ the **Allowed to push** permission must be routed through a merge request.
@@ -502,4 +464,3 @@ All changes from users _without_ the **Allowed to push** permission must be rout
 - [Syntax reference](reference.md)
 - [Development guidelines](../../../development/code_owners/index.md)
 - [Troubleshooting Code Owners](troubleshooting.md)
-- [Protected branches](../repository/branches/protected.md)

@@ -394,27 +394,12 @@ Use **cannot** instead of **can not**.
 
 See also [contractions](index.md#contractions).
 
-## card
-
-Although the UI term might be **card**, do not use it in the documentation.
-Avoid the descriptor if you can.
-
-Use:
-
-- By **Seat utilization**, select **Assign seats**.
-
-Instead of:
-
-- On the **Seat utilization** card, select **Assign seats**.
-
 ## Chat, GitLab Duo Chat
 
 Use **Chat** with a capital `c` for **Chat** or **GitLab Duo Chat**.
 
 On first use on a page, use **GitLab Duo Chat**.
 Thereafter, use **Chat** by itself.
-
-Do not use **Duo Chat**.
 
 ## checkbox
 
@@ -1059,7 +1044,7 @@ do not say:
 
 - This feature has reached general availability.
 
-Do not use **GA** to abbreviate general availability.
+You can use **GA** to indicate general availability if you spell it out on first use.
 
 ## GitLab
 
@@ -1378,13 +1363,6 @@ Do not use:
 
 - GitLab Runner Kubernetes executor, because this can infringe on the Kubernetes trademark.
 
-## language model, large language model
-
-When referring to language models, be precise. Not all language models are large,
-and not all models are language models. When in doubt, ask a developer or PM for confirmation.
-
-You can use LLM to refer to a large language model if you spell it out on first use.
-
 ## later
 
 Use **later** when talking about version numbers.
@@ -1472,19 +1450,6 @@ Do not use:
 Use [sign in](#sign-in-sign-in) instead.
 
 However, if the user interface has **Log in**, you should match the UI.
-
-## limited availability
-
-Use lowercase for **limited availability**. For example:
-
-- This feature has limited availability.
-- Hosted runners are in limited availability.
-
-Do not use:
-
-- This feature has reached limited availability.
-
-Do not use **LA** to abbreviate limited availability.
 
 ## logged-in user, logged in user
 
@@ -1621,10 +1586,6 @@ Use:
 
 - The GitLab model registry supports A, B, and C.
 - You can publish a model to your project's model registry.
-
-## models
-
-For usage, see [language models](#language-model-large-language-model).
 
 ## n/a, N/A, not applicable
 

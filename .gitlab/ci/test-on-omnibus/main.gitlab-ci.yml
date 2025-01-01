@@ -150,7 +150,6 @@ gitaly-transactions:
   extends:
     - .parallel
     - .qa
-    - .with-ignored-runtime-data
   parallel: 2
   variables:
     QA_SCENARIO: Test::Integration::Praefect
@@ -197,7 +196,6 @@ gitaly-reftables-backend:
   extends:
     - .parallel
     - .qa
-    - .with-ignored-runtime-data
   parallel: 2
   variables:
     QA_SCENARIO: Test::Integration::Praefect
@@ -222,7 +220,6 @@ gitaly-reftables-enabled-backend-parallel:
   extends:
     - .qa
     - .parallel
-    - .with-ignored-runtime-data
   parallel: 2
   variables:
     QA_SCENARIO: Test::Integration::Praefect
@@ -242,7 +239,6 @@ git-sha256-repositories:
   extends:
     - .parallel
     - .qa
-    - .with-ignored-runtime-data
   parallel: 5
   variables:
     QA_SCENARIO: Test::Instance::Image
@@ -461,9 +457,13 @@ importers:
 
 # ========== ai-gateway ===========
 
-ai-gateway:
+.ai-gateway-base:
   extends:
     - .qa
+
+ai-gateway:
+  extends:
+    - .ai-gateway-base
   variables:
     QA_SCENARIO: Test::Integration::AiGateway
   rules:
@@ -473,7 +473,7 @@ ai-gateway:
 
 ai-gateway-no-seat-assigned:
   extends:
-    - .qa
+    - .ai-gateway-base
   variables:
     QA_SCENARIO: Test::Integration::AiGatewayNoSeatAssigned
   rules:
@@ -483,12 +483,12 @@ ai-gateway-no-seat-assigned:
 
 ai-gateway-no-add-on:
   extends:
-    - .qa
+    - .ai-gateway-base
   variables:
     QA_SCENARIO: Test::Integration::AiGatewayNoAddOn
   before_script:
     - export QA_EE_ACTIVATION_CODE=$QA_EE_ACTIVATION_CODE_NO_ADD_ON
-    - !reference [.qa, before_script]
+    - !reference [.ai-gateway-base, before_script]
   rules:
     - !reference [.rules:test:qa, rules]
     - if: $QA_SUITES =~ /Test::Integration::AiGatewayNoAddOn/
@@ -496,12 +496,12 @@ ai-gateway-no-add-on:
 
 ai-gateway-no-license:
   extends:
-    - .qa
+    - .ai-gateway-base
   variables:
     QA_SCENARIO: Test::Integration::AiGatewayNoLicense
   before_script:
     - unset QA_EE_LICENSE
-    - !reference [.qa, before_script]
+    - !reference [.ai-gateway-base, before_script]
   rules:
     - !reference [.rules:test:qa, rules]
     - if: $QA_SUITES =~ /Test::Integration::AiGatewayNoLicense/
@@ -571,8 +571,6 @@ upload-knapsack-report:
   extends:
     - .upload-knapsack-report
     - .rules:report:upload-knapsack-report
-  variables:
-    QA_JSON_REPORT_FILE_PATTERN: $CI_PROJECT_DIR/gitlab-qa-run-*/gitlab-*-qa-*/rspec-*.json
 
 export-test-metrics:
   extends:
