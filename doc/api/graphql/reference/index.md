@@ -35079,6 +35079,18 @@ State of a Sentry error.
 | <a id="sentryerrortagslevel"></a>`level` | [`String`](#string) | Severity level of the Sentry Error. |
 | <a id="sentryerrortagslogger"></a>`logger` | [`String`](#string) | Logger of the Sentry Error. |
 
+### `SeverityOverrideMetadata`
+
+Represents a vulnerability severity override metadata.
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="severityoverridemetadatachangedat"></a>`changedAt` | [`Time`](#time) | Time of severity change. |
+| <a id="severityoverridemetadatachangedby"></a>`changedBy` | [`String!`](#string) | Name of user who changed the severity. |
+| <a id="severityoverridemetadataoriginalseverity"></a>`originalSeverity` | [`VulnerabilitySeverity!`](#vulnerabilityseverity) | Original severity of the vulnerability. |
+
 ### `SlashCommand`
 
 Duo Chat slash command.
@@ -36622,6 +36634,7 @@ Represents a vulnerability.
 | <a id="vulnerabilityresolvedondefaultbranch"></a>`resolvedOnDefaultBranch` | [`Boolean!`](#boolean) | Indicates whether the vulnerability is fixed on the default branch or not. |
 | <a id="vulnerabilityscanner"></a>`scanner` | [`VulnerabilityScanner`](#vulnerabilityscanner) | Scanner metadata for the vulnerability. |
 | <a id="vulnerabilityseverity"></a>`severity` | [`VulnerabilitySeverity`](#vulnerabilityseverity) | Severity of the vulnerability (INFO, UNKNOWN, LOW, MEDIUM, HIGH, CRITICAL). |
+| <a id="vulnerabilityseverityoverridemetadata"></a>`severityOverrideMetadata` | [`SeverityOverrideMetadata`](#severityoverridemetadata) | Latest severity change metadata for this vulnerability. |
 | <a id="vulnerabilitysolution"></a>`solution` | [`String`](#string) | Recommended solution for the vulnerability. |
 | <a id="vulnerabilitystate"></a>`state` | [`VulnerabilityState`](#vulnerabilitystate) | State of the vulnerability (DETECTED, CONFIRMED, RESOLVED, DISMISSED). |
 | <a id="vulnerabilitystatecomment"></a>`stateComment` | [`String`](#string) | Comment given for the vulnerability state change. |
