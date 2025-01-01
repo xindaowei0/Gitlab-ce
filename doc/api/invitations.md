@@ -1,6 +1,6 @@
 ---
-stage: Tenant Scale
-group: Organizations
+stage: Data Stores
+group: Tenant Scale
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
@@ -21,7 +21,6 @@ levels are defined in the `Gitlab::Access` module. Currently, these levels are v
 - No access (`0`)
 - Minimal access (`5`)
 - Guest (`10`)
-- Planner (`15`)
 - Reporter (`20`)
 - Developer (`30`)
 - Maintainer (`40`)

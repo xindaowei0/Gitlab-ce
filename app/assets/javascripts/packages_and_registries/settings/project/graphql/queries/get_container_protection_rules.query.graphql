@@ -1,6 +1,6 @@
 #import "~/graphql_shared/fragments/page_info.fragment.graphql"
 
-query getProjectContainerProtectionRepositoryRules(
+query getProjectContainerProtectionRules(
   $projectPath: ID!
   $first: Int
   $last: Int
@@ -9,7 +9,7 @@ query getProjectContainerProtectionRepositoryRules(
 ) {
   project(fullPath: $projectPath) {
     id
-    containerProtectionRepositoryRules(first: $first, last: $last, after: $after, before: $before) {
+    containerRegistryProtectionRules(first: $first, last: $last, after: $after, before: $before) {
       nodes {
         id
         repositoryPathPattern

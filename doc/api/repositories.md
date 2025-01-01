@@ -418,8 +418,7 @@ If the last tag is `v0.9.0` and the default branch is `main`, the range of commi
 included in this example is `v0.9.0..main`:
 
 ```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: token" \
+curl --request POST --header "PRIVATE-TOKEN: token" \
   --data "version=1.0.0" \
   --url "https://gitlab.com/api/v4/projects/42/repository/changelog"
 ```
@@ -428,8 +427,7 @@ To generate the data on a different branch, specify the `branch` parameter. This
 command generates data from the `foo` branch:
 
 ```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: token" \
+curl --request POST --header "PRIVATE-TOKEN: token" \
   --data "version=1.0.0&branch=foo" \
   --url "https://gitlab.com/api/v4/projects/42/repository/changelog"
 ```
@@ -445,15 +443,12 @@ curl --request POST --header "PRIVATE-TOKEN: token" \
 To store the results in a different file, use the `file` parameter:
 
 ```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: token" \
+curl --request POST --header "PRIVATE-TOKEN: token" \
   --data "version=1.0.0&file=NEWS" \
   --url "https://gitlab.com/api/v4/projects/42/repository/changelog"
 ```
 
 ## Generate changelog data
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/172842) authentiation through [CI/CD job token](../ci/jobs/ci_job_token.md) in GitLab 17.7.
 
 Generate changelog data based on commits in a repository, without committing
 them to a changelog file.

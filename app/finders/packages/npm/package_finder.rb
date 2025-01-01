@@ -16,7 +16,7 @@ module Packages
       def execute
         return ::Packages::Package.none unless params[:package_name].present?
 
-        packages = base.installable
+        packages = base.npm.installable
         packages = filter_by_exact_package_name(packages)
         filter_by_package_version(packages)
       end
@@ -31,16 +31,16 @@ module Packages
         elsif namespace
           packages_for_namespace
         else
-          ::Packages::Npm::Package.none
+          ::Packages::Package.none
         end
       end
 
       def packages_for_project
-        ::Packages::Npm::Package.for_projects(project)
+        project.packages
       end
 
       def packages_for_namespace
-        ::Packages::Npm::Package.for_projects(namespace.all_projects)
+        ::Packages::Package.for_projects(namespace.all_projects)
       end
     end
   end

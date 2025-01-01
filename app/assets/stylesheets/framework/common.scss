@@ -130,7 +130,8 @@ pre {
 }
 
 hr {
-  @apply gl-my-6 gl-mx-0 gl-border-t gl-border-subtle;
+  margin: 1.5rem 0;
+  border-top: 1px solid $gray-50;
 }
 
 .str-truncated {
@@ -176,7 +177,7 @@ table {
 .loading {
   margin: 20px auto;
   height: 40px;
-  @apply gl-text-subtle;
+  color: $gray-700;
   font-size: 32px;
   text-align: center;
 }
@@ -250,7 +251,7 @@ li.note {
 
 .gitlab-promo {
   a {
-    @apply gl-text-disabled;
+    color: $gray-300;
     margin-right: 30px;
   }
 }
@@ -272,7 +273,7 @@ li.note {
   margin-bottom: $gl-padding;
 
   hr {
-    @apply gl-border-subtle;
+    border-color: $gray-50;
   }
 }
 
@@ -462,8 +463,4 @@ copy-code {
   &:focus-within {
     opacity: 1;
   }
-}
-
-.markdown-code-block insert-code-snippet {
-  display: none;
 }

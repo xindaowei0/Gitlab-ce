@@ -91,7 +91,7 @@ To view the full list of jobs that ran in a project:
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Build > Jobs**.
 
-You can filter the list by [job status](#view-jobs-in-a-pipeline) and [job name](#job-name).
+You can filter the list by [job status](#view-jobs-in-a-pipeline) and [job name](#job-name-limitations).
 
 ## See why a job failed
 
@@ -112,7 +112,7 @@ You can also see the reason it failed on the Job detail page.
 
 You can use GitLab Duo Root Cause Analysis in GitLab Duo Chat to [troubleshoot failed CI/CD jobs](../../user/gitlab_duo_chat/examples.md#troubleshoot-failed-cicd-jobs-with-root-cause-analysis).
 
-## Job name
+## Job name limitations
 
 You can't use these keywords as job names:
 
@@ -219,12 +219,12 @@ You can use hidden jobs that start with `.` as templates for reusable configurat
 - The [`extends` keyword](../yaml/index.md#extends).
 - [YAML anchors](../yaml/yaml_optimization.md#anchors).
 
-## Control the inheritance of default keywords and variables
+## Control the inheritance of default keywords and global variables
 
 You can control the inheritance of:
 
 - [default keywords](../yaml/index.md#default) with [`inherit:default`](../yaml/index.md#inheritdefault).
-- [default variables](../yaml/index.md#default) with [`inherit:variables`](../yaml/index.md#inheritvariables).
+- [global variables](../yaml/index.md#default) with [`inherit:variables`](../yaml/index.md#inheritvariables).
 
 For example:
 

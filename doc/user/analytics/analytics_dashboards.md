@@ -10,7 +10,7 @@ DETAILS:
 **Tier:** Ultimate
 **Offering:** Self-managed
 
-> - Introduced in GitLab 15.9 as an [experiment](../../policy/development_stages_support.md#experiment) feature [with a flag](../../administration/feature_flags.md) named `combined_analytics_dashboards`. Disabled by default.
+> - Introduced in GitLab 15.9 as an [experiment](../../policy/experiment-beta-support.md#experiment) feature [with a flag](../../administration/feature_flags.md) named `combined_analytics_dashboards`. Disabled by default.
 > - `combined_analytics_dashboards` [enabled](https://gitlab.com/gitlab-org/gitlab/-/issues/389067) by default in GitLab 16.11.
 > - `combined_analytics_dashboards` [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/454350) in GitLab 17.1.
 
@@ -19,18 +19,28 @@ You can use built-in dashboards by GitLab or create your own dashboards with cus
 
 ## Data sources
 
-> - Product analytics and custom visualization data sources [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/497577) in GitLab 17.7.
-
 A data source is a connection to a database or collection of data which can be used by your dashboard
 filters and visualizations to query and retrieve results.
 
-Analytics dashboards use [Value Stream Management](../analytics/value_streams_dashboard.md) as a data source.
+Analytics dashboards use the following data sources:
+
+- [Product analytics](../../operations/product_analytics/index.md)
+- [Value Stream Management](../analytics/value_streams_dashboard.md)
+
+You can also add [custom visualization data sources](../../development/fe_guide/customizable_dashboards.md#adding-a-new-visualization-data-source).
 
 ## Built-in dashboards
 
 To help you get started with analytics, GitLab provides built-in dashboards with predefined visualizations.
 These dashboards are labeled **By GitLab**.
 You cannot edit the built-in dashboards, but you can create custom dashboards with a similar style.
+
+### Product analytics dashboards
+
+When product analytics is enabled and onboarded, two built-in dashboards are available:
+
+- **Audience** displays metrics related to traffic, such as the number of users and sessions.
+- **Behavior** displays metrics related to user activity, such as the number of page views and events.
 
 ### Value Stream Management dashboard
 
@@ -62,23 +72,19 @@ You can use the dashboard designer to:
   - Add and remove visualizations.
   - Resize or move panels.
 
-<!--- start_remove The following content will be removed on remove_date: '2025-03-20' -->
-
-## Data explorer (deprecated)
+## Visualization designer
 
 > - Introduced in GitLab 16.4 [with a flag](../../administration/feature_flags.md) named `combined_analytics_visualization_editor`. Disabled by default.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/425048) in GitLab 16.7. Feature flag `combined_analytics_visualization_editor` removed.
-> - [Renamed](https://gitlab.com/gitlab-org/gitlab/-/issues/470875) from "Visualization designer" to "Data explorer" in GitLab 17.6.
-
-WARNING:
-This feature was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/497577) in GitLab 17.7.
 
 NOTE:
 This feature is only compatible with the product analytics data source.
 
-You can use the data explorer to explore available data.
+You can use the visualization designer to:
 
-<!--- end_remove -->
+- [Create custom visualizations](#create-a-custom-visualization).
+- [Generate custom visualizations with GitLab Duo](#generate-a-custom-visualization-with-gitlab-duo).
+- Explore available data.
 
 ## View project dashboards
 
@@ -246,18 +252,13 @@ To edit an existing custom dashboard:
 1. Optional. In the dashboard, select a panel and drag or resize it how you prefer.
 1. Select **Save**.
 
-<!--- start_remove The following content will be removed on remove_date: '2025-03-20' -->
-
-## Create a custom visualization (deprecated)
-
-WARNING:
-This feature was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/497577) in GitLab 17.7.
+## Create a custom visualization
 
 To create a custom visualization:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Analyze > Analytics dashboards**.
-1. Select **Data explorer**.
+1. Select **Visualization designer**.
 1. In the **Visualization title** field, enter the name of your visualization.
 1. From the **Visualization type** dropdown list, select a visualization type.
 1. In the **What metric do you want to visualize?** section, select a [measure or a dimension](#visualization-query-builder).
@@ -272,7 +273,7 @@ DETAILS:
 **Offering:** GitLab.com
 **Status:** Experiment
 
-> - Introduced in GitLab 16.11 as an [experiment](../../policy/development_stages_support.md#experiment) feature [with a flag](../../administration/feature_flags.md) named `generate_cube_query`. Disabled by default.
+> - Introduced in GitLab 16.11 as an [experiment](../../policy/experiment-beta-support.md#experiment) feature [with a flag](../../administration/feature_flags.md) named `generate_cube_query`. Disabled by default.
 > - Changed to require GitLab Duo add-on in GitLab 17.6 and later.
 
 Prerequisites:
@@ -284,7 +285,7 @@ To generate a custom visualization with GitLab Duo using a natural language quer
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Analyze > Analytics dashboards**.
-1. Select **Data explorer**.
+1. Select **Visualization designer**.
 1. In the **Visualization title** field, enter the name of your visualization.
 1. From the **Visualization type** dropdown list, select a visualization type.
 1. In the **Generate with GitLab Duo** section, enter your prompt. For example:
@@ -319,8 +320,6 @@ You can filter by custom event names with select measures:
 NOTE:
 When you change or remove a measure then dependent dimensions may also be removed.
 
-<!--- end_remove -->
-
 ## Troubleshooting
 
 ### `Something went wrong while loading the dashboard.`
@@ -329,6 +328,7 @@ If the dashboard displays a global error message that data could not be loaded, 
 If the error persists:
 
 - Check that your configurations match the [dashboard JSON schema](#define-a-dashboard) defined in `ee/app/validators/json_schemas/analytics_dashboard.json`.
+- For product analytics, make sure your [admin and project settings](../../operations/product_analytics/index.md#project-level-settings) are set up correctly.
 
 ### `Invalid dashboard configuration`
 
@@ -344,4 +344,14 @@ defined in `ee/app/validators/json_schemas/analytics_visualization.json`.
 
 If a dashboard panel displays an error message:
 
-- Make sure your [visualization](../analytics/analytics_dashboards.md#define-a-chart-visualization) configuration is set up correctly.
+- Make sure your [Cube query](../../operations/product_analytics/index.md#product-analytics-dashboards) and
+  [visualization](../analytics/analytics_dashboards.md#define-a-chart-visualization) configurations are set up correctly.
+- For product analytics, also check that your visualization's Cube query is valid.
+
+### Generate visualization with GitLab Duo returns unexpected results
+
+If GitLab Duo doesn't return the expected or a useful result, try editing your query to:
+
+- Specify a date range. For example: _number of unique users in 2023 to 2024, grouped monthly_.
+- Use the same names for metrics and dimensions as shown in the visualization designer.
+  For example: _returning users_ instead of _existing customers_.

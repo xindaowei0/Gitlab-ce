@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feature_category: :user_management do
+RSpec.describe API::Users, :aggregate_failures, feature_category: :user_management do
   include WorkhorseHelpers
   include KeysetPaginationHelpers
   include CryptoHelpers
@@ -24,7 +24,6 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
   let(:internal_user) { create(:user, :bot) }
   let(:user_with_2fa) { create(:user, :two_factor_via_otp) }
   let(:admin_with_2fa) { create(:admin, :two_factor_via_otp) }
-  let(:user_without_pin) { create(:user) }
 
   context 'admin notes' do
     let_it_be(:admin) { create(:admin, note: '2019-10-06 | 2FA added | user requested | www.gitlab.com') }
@@ -947,7 +946,7 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
       let(:job_title) { 'Fullstack Engineer' }
 
       before do
-        user.update!(job_title: job_title)
+        create(:user_detail, user: user, job_title: job_title)
       end
 
       it 'returns job title of a user' do
@@ -4902,11 +4901,10 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
 
   describe 'POST /users/:user_id/personal_access_tokens', :with_current_organization do
     let(:name) { 'new pat' }
-    let(:description) { 'new pat description' }
     let(:expires_at) { 3.days.from_now.to_date.to_s }
     let(:scopes) { %w[api read_user] }
     let(:path) { "/users/#{user.id}/personal_access_tokens" }
-    let(:params) { { name: name, scopes: scopes, expires_at: expires_at, description: description } }
+    let(:params) { { name: name, scopes: scopes, expires_at: expires_at } }
 
     it_behaves_like 'POST request permissions for admin mode'
 
@@ -4943,7 +4941,6 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
 
       expect(response).to have_gitlab_http_status(:created)
       expect(json_response['name']).to eq(name)
-      expect(json_response['description']).to eq(description)
       expect(json_response['scopes']).to eq(scopes)
       expect(json_response['expires_at']).to eq(expires_at)
       expect(json_response['id']).to be_present
@@ -4979,10 +4976,9 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
     using RSpec::Parameterized::TableSyntax
 
     let(:name) { 'new pat' }
-    let(:description) { 'new pat description' }
     let(:scopes) { %w[k8s_proxy] }
     let(:path) { "/user/personal_access_tokens" }
-    let(:params) { { name: name, scopes: scopes, description: description } }
+    let(:params) { { name: name, scopes: scopes } }
 
     let(:all_scopes) do
       ::Gitlab::Auth::API_SCOPES + ::Gitlab::Auth::AI_FEATURES_SCOPES + ::Gitlab::Auth::OPENID_SCOPES +
@@ -5049,7 +5045,6 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
 
       expect(response).to have_gitlab_http_status(:created)
       expect(json_response['name']).to eq(name)
-      expect(json_response['description']).to eq(description)
       expect(json_response['scopes']).to eq(scopes)
       expect(json_response['expires_at']).to eq(1.day.from_now.to_date.to_s)
       expect(json_response['id']).to be_present
@@ -5060,7 +5055,7 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
     end
 
     context 'when expires_at at is given' do
-      let(:params) { { name: name, scopes: scopes, expires_at: expires_at, description: description } }
+      let(:params) { { name: name, scopes: scopes, expires_at: expires_at } }
 
       context 'when expires_at is in the past' do
         let(:expires_at) { 1.day.ago }
@@ -5081,7 +5076,6 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
 
           expect(response).to have_gitlab_http_status(:created)
           expect(json_response['name']).to eq(name)
-          expect(json_response['description']).to eq(description)
           expect(json_response['scopes']).to eq(scopes)
           expect(json_response['expires_at']).to eq(1.month.from_now.to_date.to_s)
           expect(json_response['id']).to be_present
@@ -5170,12 +5164,11 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
 
   describe 'POST /users/:user_id/impersonation_tokens', :with_current_organization do
     let(:name) { 'my new pat' }
-    let(:description) { 'my new pat description' }
     let(:expires_at) { '2016-12-28' }
     let(:scopes) { %w[api read_user] }
     let(:impersonation) { true }
     let(:path) { "/users/#{user.id}/impersonation_tokens" }
-    let(:params) { { name: name, expires_at: expires_at, scopes: scopes, impersonation: impersonation, description: description } }
+    let(:params) { { name: name, expires_at: expires_at, scopes: scopes, impersonation: impersonation } }
 
     it_behaves_like 'POST request permissions for admin mode'
 
@@ -5213,7 +5206,6 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
 
       expect(response).to have_gitlab_http_status(:created)
       expect(json_response['name']).to eq(name)
-      expect(json_response['description']).to eq(description)
       expect(json_response['scopes']).to eq(scopes)
       expect(json_response['expires_at']).to eq(expires_at)
       expect(json_response['id']).to be_present
@@ -5391,84 +5383,5 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
   it_behaves_like 'custom attributes endpoints', 'users' do
     let(:attributable) { user }
     let(:other_attributable) { admin }
-  end
-
-  describe 'POST /api/v4/user/support_pin' do
-    context 'when authenticated' do
-      it 'creates a new support PIN' do
-        post api('/user/support_pin', user)
-
-        expect(response).to have_gitlab_http_status(:created)
-        expect(json_response).to include('pin', 'expires_at')
-      end
-
-      it "handles errors when creating a support PIN" do
-        allow_next_instance_of(Users::SupportPin::UpdateService) do |instance|
-          allow(instance).to receive(:execute).and_return({ status: :error, message: "Failed to create support PIN" })
-        end
-        post api("/user/support_pin", user)
-        expect(response).to have_gitlab_http_status(:unprocessable_entity)
-        expect(json_response["error"]).to eq("Failed to create support PIN")
-      end
-    end
-
-    context 'when not authenticated' do
-      it 'returns 401 Unauthorized' do
-        post api('/user/support_pin')
-
-        expect(response).to have_gitlab_http_status(:unauthorized)
-      end
-    end
-  end
-
-  describe 'GET /api/v4/user/support_pin' do
-    context 'when authenticated' do
-      it 'retrieves the current support PIN' do
-        get api('/user/support_pin', user)
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(json_response).to include('pin', 'expires_at')
-      end
-
-      it 'returns 404 Not Found when no PIN exists' do
-        get api('/user/support_pin', user_without_pin)
-
-        expect(response).to have_gitlab_http_status(:not_found)
-      end
-    end
-  end
-
-  describe 'GET /api/v4/users/:id/support_pin' do
-    context 'when authenticated as admin' do
-      it 'retrieves the support PIN for a user' do
-        get api("/users/#{user.id}/support_pin", admin, admin_mode: true)
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(json_response).to include('pin', 'expires_at')
-      end
-
-      it 'returns 404 Not Found when no PIN exists' do
-        get api("/users/#{user_without_pin.id}/support_pin", admin, admin_mode: true)
-
-        expect(response).to have_gitlab_http_status(:not_found)
-      end
-
-      it "handles errors when retrieving the support PIN" do
-        allow_next_instance_of(Users::SupportPin::RetrieveService) do |instance|
-          allow(instance).to receive(:execute).and_raise(StandardError)
-        end
-        get api("/users/#{user.id}/support_pin", admin, admin_mode: true)
-        expect(response).to have_gitlab_http_status(:unprocessable_entity)
-        expect(json_response["error"]).to eq("Error retrieving Support PIN for user.")
-      end
-    end
-
-    context 'when authenticated as non-admin' do
-      it 'returns 403 Forbidden' do
-        get api("/users/#{user.id}/support_pin", user)
-
-        expect(response).to have_gitlab_http_status(:forbidden)
-      end
-    end
   end
 end
