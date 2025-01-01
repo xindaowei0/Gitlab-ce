@@ -83,6 +83,7 @@ describe('SilentModeSettingsApp', () => {
 
     it('calls updateApplicationSettings correctly', () => {
       findGlToggle().vm.$emit('change', !MOCK_DEFAULT_SILENT_MODE_ENABLED);
+      findGlToggle().vm.$emit('change', !MOCK_DEFAULT_SILENT_MODE_ENABLED);
 
       expect(updateApplicationSettings).toHaveBeenCalledWith({
         silent_mode_enabled: !MOCK_DEFAULT_SILENT_MODE_ENABLED,
