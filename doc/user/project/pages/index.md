@@ -81,8 +81,8 @@ To deploy your site, GitLab uses its built-in tool called [GitLab CI/CD](../../.
 to build your site and publish it to the GitLab Pages server. The sequence of
 scripts that GitLab CI/CD runs to accomplish this task is created from a file named
 `.gitlab-ci.yml`, which you can [create and modify](getting_started/pages_from_scratch.md).
-A user-defined `job` with `pages: true` property in the configuration file makes
-GitLab aware that you're deploying a GitLab Pages website.
+A specific `job` called `pages` in the configuration file makes GitLab aware that you're deploying a
+GitLab Pages website.
 
 You can either use the GitLab [default domain for GitLab Pages websites](getting_started_part_one.md#gitlab-pages-default-domain-names),
 `*.gitlab.io`, or your own domain (`example.com`). In that case, you
@@ -125,7 +125,7 @@ If you are running a self-managed instance of GitLab,
 
 ### Configure GitLab Pages in a Helm Chart (Kubernetes) instance
 
-To configure GitLab Pages on instances deployed with Helm chart (Kubernetes), use either:
+To configure GitLab Pages on instances deployed via Helm chart (Kubernetes), use either:
 
 - [The `gitlab-pages` subchart](https://docs.gitlab.com/charts/charts/gitlab/gitlab-pages/).
 - [An external GitLab Pages instance](https://docs.gitlab.com/charts/advanced/external-gitlab-pages/).
@@ -187,14 +187,14 @@ DETAILS:
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/162826) in GitLab 17.4.
 
 You can configure your Pages deployments to be automatically deleted after
-a period of time has passed by specifying a duration at [`pages.expire_in`](../../../ci/yaml/index.md#pagespagesexpire_in):
+a period of time has passed by specifying a duration at `pages.expire_in`:
 
 ```yaml
-deploy-pages:
+pages:
   stage: deploy
   script:
     - ...
-  pages:  # specifies that this is a Pages job
+  pages:
     expire_in: 1 week
   artifacts:
     paths:
@@ -202,19 +202,16 @@ deploy-pages:
 ```
 
 By default, [parallel deployments](#parallel-deployments) expire
-automatically after 24 hours.
-To disable this behavior, set `pages.expire_in` to `never`.
+automatically after 24 hours. To disable this behavior, set `pages.expire_in` to `never`.
 
 Expired deployments are stopped by a cron job that runs every 10 minutes.
 Stopped deployments are subsequently deleted by another cron job that also
 runs every 10 minutes. To recover it, follow the steps described in
 [Recover a stopped deployment](#recover-a-stopped-deployment).
 
-A stopped or deleted deployment is no longer available on the web.
-Users see a `404 Not found` error page at its URL, until another deployment is created
+A stopped or deleted deployment is no longer available on the web. Users will
+see a 404 Not found error page at its URL, until another deployment is created
 with the same URL configuration.
-
-The previous YAML example uses [user-defined job names](#user-defined-job-names).
 
 ### Recover a stopped deployment
 
@@ -238,11 +235,9 @@ DETAILS:
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 **Status:** Beta
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/129534) in GitLab 16.7 as an [experiment](../../../policy/development_stages_support.md) [with a flag](../../feature_flags.md) named `pages_multiple_versions_setting`. Disabled by default.
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/129534) in GitLab 16.7 as an [experiment](../../../policy/experiment-beta-support.md) [with a flag](../../feature_flags.md) named `pages_multiple_versions_setting`, disabled by default.
 > - [Renamed](https://gitlab.com/gitlab-org/gitlab/-/issues/480195) from "multiple deployments" to "parallel deployments" in GitLab 17.4.
 > - [Enabled on GitLab.com, self-managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/issues/422145) in GitLab 17.4.
-> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/502219) to remove the project setting.
-> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/507423) to allow periods in `path_prefix` in GitLab 17.8.
 
 FLAG:
 The availability of this feature is controlled by a feature flag.
@@ -259,8 +254,8 @@ The value of `pages.path_prefix` is:
 
 - Converted to lowercase.
 - Shortened to 63 bytes.
-- Any character except numbers (`0-9`), letters (`a-z`) and periods (`.`) is replaced with a hyphen (`-`).
-- Leading and trailing hyphens (`-`) and period (`.`) are removed.
+- Any character except numbers (`0-9`) and letter (`a-z`) is replaced with a hyphen (`-`).
+- Leading and trailing hyphens (`-`) are removed.
 
 ### Example configuration
 
@@ -275,6 +270,14 @@ branch named `username/testing_feature`, this parallel Pages deployment would be
 
 - When using a [unique domain](#unique-domains): `https://project-namespace-123456.gitlab.io/username-testing-feature`.
 - When not using a unique domain: `https://namespace.gitlab.io/project/username-testing-feature`.
+
+### Enable parallel deployments
+
+To enable parallel GitLab Pages deployments:
+
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Deploy > Pages**.
+1. Select **Enable parallel deployments**.
 
 ### Limits
 
@@ -324,13 +327,13 @@ Mixing [CI/CD variables](../../../ci/variables/index.md) with other strings can 
 possibility. For example:
 
 ```yaml
-deploy-pages:
+pages:
   stage: deploy
   script:
     - echo "Pages accessible through ${CI_PAGES_URL}/${PAGES_PREFIX}"
   variables:
     PAGES_PREFIX: "" # No prefix by default (master)
-  pages:  # specifies that this is a Pages job
+  pages:
     path_prefix: "$PAGES_PREFIX"
   artifacts:
     paths:
@@ -352,21 +355,19 @@ Some other examples of mixing [variables](../../../ci/variables/index.md) with s
 - `pages.path_prefix: '_${CI_MERGE_REQUEST_IID}_'`: Merge request number
   prefixed ans suffixed with `_`, like `_123_`.
 
-The previous YAML example uses [user-defined job names](#user-defined-job-names).
-
 ### Use parallel deployments to create Pages environments
 
 You can use parallel GitLab Pages deployments to create a new [environment](../../../ci/environments/index.md).
 For example:
 
 ```yaml
-deploy-pages:
+pages:
   stage: deploy
   script:
     - echo "Pages accessible through ${CI_PAGES_URL}/${PAGES_PREFIX}"
   variables:
     PAGES_PREFIX: "" # no prefix by default (master)
-  pages:  # specifies that this is a Pages job
+  pages:
     path_prefix: "$PAGES_PREFIX"
   environment:
     name: "Pages ${PAGES_PREFIX}"
@@ -390,8 +391,6 @@ listed on the project environment list.
 
 You can also [group similar environments](../../../ci/environments/index.md#group-similar-environments) together.
 
-The previous YAML example uses [user-defined job names](#user-defined-job-names).
-
 ### Delete a Deployment
 
 To delete a deployment:
@@ -413,35 +412,36 @@ To restore a stopped deployment that has not been deleted yet, see
 Parallel Pages deployments, created by a merge request with a `path_prefix`, are automatically deleted when the
 merge request is closed or merged.
 
-## User-defined job names
+## User defined job names
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/232505) in GitLab 17.5 with a flag `customizable_pages_job_name`, disabled by default.
-> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169095) in GitLab 17.6. Feature flag `customizable_pages_job_name` removed.
 
-To trigger a Pages deployment from any job, include the `pages` property in the
-job definition. It can either be a Boolean set to `true` or a hash.
+Historically, the pages deploy job needed to be named `pages` in order to
+trigger a pages deployment. With the `pages` setting, this is no longer
+necessary.
 
-For example, using `true`:
+To trigger a pages deployment from any job, include the `pages` property in the
+job definition. It can either be a hash or simply a boolean set to `true`
 
 ```yaml
 deploy-my-pages-site:
   stage: deploy
   script:
     - npm run build
-  pages: true  # specifies that this is a Pages job
+  pages: true
   artifacts:
     paths:
-      - public
+    - public
 ```
 
-For example, using a hash:
+This also works:
 
 ```yaml
 deploy-pages-review-app:
   stage: deploy
   script:
     - npm run build
-  pages:  # specifies that this is a Pages job
+  pages:
     path_prefix: '/_staging'
   artifacts:
     paths:
@@ -449,7 +449,7 @@ deploy-pages-review-app:
 ```
 
 If the `pages` property of a job named `pages` is set to `false`, no
-deployment is triggered:
+deployment will be triggered.
 
 ```yaml
 pages:

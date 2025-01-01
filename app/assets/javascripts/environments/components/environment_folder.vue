@@ -104,19 +104,19 @@ export default {
 <template>
   <div
     :class="{ 'gl-pb-5': !visible }"
-    class="gl-border-1 gl-border-default gl-pt-3 gl-border-b-solid"
+    class="gl-border-1 gl-border-gray-100 gl-pt-3 gl-border-b-solid"
   >
     <div class="gl-flex gl-w-full gl-items-center gl-px-3">
       <gl-button
-        class="gl-mr-4"
+        class="gl-mr-4 gl-fill-current gl-text-gray-500"
         :aria-label="label"
         :icon="icons.caret"
         size="small"
         category="tertiary"
         @click="toggleCollapse"
       />
-      <gl-icon class="gl-mr-2" :name="icons.folder" variant="subtle" />
-      <div class="gl-mr-2 gl-text-subtle" :class="folderClass">
+      <gl-icon class="gl-mr-2 gl-fill-current gl-text-gray-500" :name="icons.folder" />
+      <div class="gl-mr-2 gl-text-gray-500" :class="folderClass">
         {{ nestedEnvironment.name }}
       </div>
       <gl-badge class="gl-mr-auto">{{ totalEnvironmentsCount }}</gl-badge>
@@ -127,12 +127,12 @@ export default {
         :key="environment.name"
         :environment="environment"
         :class="{ 'gl-mt-5': isFirstEnvironment(index) }"
-        class="gl-border-1 gl-border-default gl-pt-3 gl-border-t-solid"
+        class="gl-border-1 gl-border-gray-100 gl-pt-3 gl-border-t-solid"
         in-folder
       />
       <div
         v-if="isMessageShowing"
-        class="gl-border-1 gl-border-default gl-bg-gray-10 gl-py-5 gl-text-center gl-border-t-solid"
+        class="gl-border-1 gl-border-gray-100 gl-bg-gray-10 gl-py-5 gl-text-center gl-border-t-solid"
         data-testid="environment-folder-message-element"
       >
         <gl-sprintf :message="$options.i18n.message">

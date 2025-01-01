@@ -118,10 +118,6 @@ describe('issue_note_form component', () => {
       createComponentWrapper();
     });
 
-    it('should render text area with noteable type', () => {
-      expect(textarea.attributes('data-noteable-type')).toBe(noteableDataMock.noteableType);
-    });
-
     it('should render text area with placeholder', () => {
       expect(textarea.attributes('placeholder')).toBe('Write a comment or drag your files here…');
     });
@@ -237,12 +233,17 @@ describe('issue_note_form component', () => {
         });
       });
 
-      describe('when discussion is internal', () => {
+      describe('when discussion is confidential', () => {
         beforeEach(() => {
-          createComponentWrapper({ note: { internal: true } });
+          createComponentWrapper({
+            discussion: {
+              ...discussionMock,
+              confidential: true,
+            },
+          });
         });
 
-        it('passes correct internal note information to CommentFieldLayout', () => {
+        it('passes correct confidentiality to CommentFieldLayout', () => {
           expect(wrapper.findComponent(CommentFieldLayout).props('isInternalNote')).toBe(true);
         });
       });

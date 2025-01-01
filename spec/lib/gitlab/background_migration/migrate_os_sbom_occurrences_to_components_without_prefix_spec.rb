@@ -3,31 +3,20 @@
 require 'spec_helper'
 
 RSpec.describe Gitlab::BackgroundMigration::MigrateOsSbomOccurrencesToComponentsWithoutPrefix, feature_category: :software_composition_analysis do
-  before(:all) do
-    # This migration will not work if a sec database is configured. It should be finalized and removed prior to
-    # sec db rollout.
-    # Consult https://gitlab.com/gitlab-org/gitlab/-/merge_requests/171707 for more info.
-    skip_if_multiple_databases_are_setup(:sec)
-  end
-
-  let(:organizations) { table(:organizations) }
   let(:projects) { table(:projects) }
   let(:namespaces) { table(:namespaces) }
   let(:sbom_components) { table(:sbom_components) }
   let(:sbom_component_versions) { table(:sbom_component_versions) }
   let(:sbom_occurrences) { table(:sbom_occurrences) }
 
-  let(:organization) { organizations.create!(name: 'organization', path: 'organization') }
-
-  let(:namespace) { namespaces.create!(name: 'gitlab', path: 'gitlab', organization_id: organization.id) }
+  let(:namespace) { namespaces.create!(name: 'gitlab', path: 'gitlab') }
   let(:project_namespace) do
-    namespaces.create!(name: 'project-1', path: 'project', type: 'Project',
-      parent_id: namespace.id, organization_id: organization.id)
+    namespaces.create!(name: 'project-1', path: 'project', type: 'Project', parent_id: namespace.id)
   end
 
   let(:project) do
     projects.create!(name: 'project-1', path: 'project-1', project_namespace_id: project_namespace.id,
-      namespace_id: namespace.id, organization_id: organization.id)
+      namespace_id: namespace.id)
   end
 
   def create_sbom_occurrence(src_component, src_component_version)

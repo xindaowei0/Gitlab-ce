@@ -65,6 +65,17 @@ RSpec.describe Gitlab::Ci::Config::External::File::Template, feature_category: :
         expect(valid?).to be_falsy
         expect(template_file.error_message).to include('`[MASKED]xxxxxx.yml` is not a valid location!')
       end
+
+      context 'when consistent_ci_variable_masking feature is disabled' do
+        before do
+          stub_feature_flags(consistent_ci_variable_masking: false)
+        end
+
+        it 'returns false with the variable masked in the old style' do
+          expect(valid?).to be_falsy
+          expect(template_file.error_message).to include('`xxxxxxxxxxxxxx.yml` is not a valid location!')
+        end
+      end
     end
 
     context 'with a non-existing template' do
@@ -118,7 +129,7 @@ RSpec.describe Gitlab::Ci::Config::External::File::Template, feature_category: :
   describe '#metadata' do
     subject(:metadata) { template_file.metadata }
 
-    it do
+    it {
       is_expected.to eq(
         context_project: project.full_path,
         context_sha: '12345',
@@ -128,7 +139,7 @@ RSpec.describe Gitlab::Ci::Config::External::File::Template, feature_category: :
         blob: nil,
         extra: {}
       )
-    end
+    }
   end
 
   describe '#to_hash' do

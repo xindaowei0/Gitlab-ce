@@ -1082,48 +1082,4 @@ EOS
       end
     end
   end
-
-  describe '#first_diffs_slice' do
-    let_it_be(:sha) { "913c66a37b4a45b9769037c55c2d238bd0942d2e" }
-    let_it_be(:commit) { project.commit_by(oid: sha) }
-    let_it_be(:limit) { 5 }
-
-    subject(:first_diffs_slice) { commit.first_diffs_slice(limit) }
-
-    it 'returns limited diffs' do
-      expect(first_diffs_slice.count).to eq(limit)
-    end
-  end
-
-  describe '#diffs_for_streaming' do
-    let(:repository) { commit.repository }
-
-    it 'returns a diff file collection commit' do
-      expect(commit.diffs_for_streaming).to be_a_kind_of(Gitlab::Diff::FileCollection::Commit)
-    end
-
-    context 'when block is given' do
-      let(:expected_block) { proc {} }
-
-      it 'calls diffs_by_changed_paths with given offset' do
-        expect(repository).to receive(:diffs_by_changed_paths).with(commit.diff_refs, 0) do |_, &block|
-          expect(block).to be(expected_block)
-        end
-
-        commit.diffs_for_streaming(&expected_block)
-      end
-
-      context 'when offset_index is given' do
-        let(:offset) { 5 }
-
-        it 'calls diffs_by_changed_paths with given offset' do
-          expect(repository).to receive(:diffs_by_changed_paths).with(commit.diff_refs, offset) do |_, &block|
-            expect(block).to be(expected_block)
-          end
-
-          commit.diffs_for_streaming({ offset_index: offset }, &expected_block)
-        end
-      end
-    end
-  end
 end

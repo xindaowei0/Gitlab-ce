@@ -5,19 +5,17 @@ import { GlAlert, GlLoadingIcon, GlToast } from '@gitlab/ui';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import waitForPromises from 'helpers/wait_for_promises';
-import { toggleQueryPollingByVisibility } from '~/graphql_shared/utils';
 import { createAlert } from '~/alert';
 import FailedJobsList from '~/ci/pipelines_page/components/failure_widget/failed_jobs_list.vue';
 import FailedJobDetails from '~/ci/pipelines_page/components/failure_widget/failed_job_details.vue';
 import * as utils from '~/ci/pipelines_page/components/failure_widget/utils';
 import getPipelineFailedJobs from '~/ci/pipelines_page/graphql/queries/get_pipeline_failed_jobs.query.graphql';
-import { failedJobsMock, failedJobsMock2 } from './mock';
+import { failedJobsMock, failedJobsMock2, failedJobsMockEmpty, activeFailedJobsMock } from './mock';
 
 Vue.use(VueApollo);
 Vue.use(GlToast);
 
 jest.mock('~/alert');
-jest.mock('~/graphql_shared/utils');
 
 describe('FailedJobsList component', () => {
   let wrapper;
@@ -25,8 +23,10 @@ describe('FailedJobsList component', () => {
   const showToast = jest.fn();
 
   const defaultProps = {
+    failedJobsCount: 0,
     graphqlResourceEtag: 'api/graphql',
     isMaximumJobLimitReached: false,
+    isPipelineActive: false,
     pipelineIid: 1,
     pipelinePath: 'namespace/project/pipeline',
     projectPath: 'namespace/project/',
@@ -103,7 +103,7 @@ describe('FailedJobsList component', () => {
       await waitForPromises();
     });
 
-    it('does not render a loading icon', () => {
+    it('does not renders a loading icon', () => {
       expect(findLoadingIcon().exists()).toBe(false);
     });
 
@@ -115,13 +115,6 @@ describe('FailedJobsList component', () => {
       expect(findFailedJobRows()).toHaveLength(
         failedJobsMock.data.project.pipeline.jobs.nodes.length,
       );
-    });
-
-    it('passes the correct props to failed jobs row', () => {
-      expect(findFailedJobRows().at(0).props()).toStrictEqual({
-        canTroubleshootJob: true,
-        job: failedJobsMock.data.project.pipeline.jobs.nodes[0],
-      });
     });
 
     it('calls sortJobsByStatus', () => {
@@ -143,28 +136,88 @@ describe('FailedJobsList component', () => {
   });
 
   describe('polling', () => {
-    beforeEach(async () => {
-      mockFailedJobsResponse.mockResolvedValueOnce(failedJobsMock);
+    it.each`
+      isGraphqlActive | text
+      ${true}         | ${'polls'}
+      ${false}        | ${'does not poll'}
+    `(`$text when isGraphqlActive: $isGraphqlActive`, async ({ isGraphqlActive }) => {
+      const defaultCount = 2;
+      const newCount = 1;
+
+      const expectedCount = isGraphqlActive ? newCount : defaultCount;
+      const expectedCallCount = isGraphqlActive ? 2 : 1;
+      const mockResponse = isGraphqlActive ? activeFailedJobsMock : failedJobsMock;
+
+      // Second result is to simulate polling with a different response
+      mockFailedJobsResponse.mockResolvedValueOnce(mockResponse);
       mockFailedJobsResponse.mockResolvedValueOnce(failedJobsMock2);
 
       createComponent();
-
       await waitForPromises();
-    });
-    it('polls for failed jobs', async () => {
+
+      // Initially, we get the first response which is always the default
       expect(mockFailedJobsResponse).toHaveBeenCalledTimes(1);
-      expect(findFailedJobRows()).toHaveLength(2);
+      expect(findFailedJobRows()).toHaveLength(defaultCount);
 
       jest.advanceTimersByTime(10000);
+      await waitForPromises();
 
+      expect(mockFailedJobsResponse).toHaveBeenCalledTimes(expectedCallCount);
+      expect(findFailedJobRows()).toHaveLength(expectedCount);
+    });
+  });
+
+  describe('when a REST action occurs', () => {
+    beforeEach(() => {
+      // Second result is to simulate polling with a different response
+      mockFailedJobsResponse.mockResolvedValueOnce(failedJobsMock);
+      mockFailedJobsResponse.mockResolvedValueOnce(failedJobsMock2);
+    });
+
+    it.each([true, false])('triggers a refetch of the jobs count', async (isPipelineActive) => {
+      const defaultCount = 2;
+      const newCount = 1;
+
+      createComponent({ props: { isPipelineActive } });
+      await waitForPromises();
+
+      // Initially, we get the first response which is always the default
+      expect(mockFailedJobsResponse).toHaveBeenCalledTimes(1);
+      expect(findFailedJobRows()).toHaveLength(defaultCount);
+
+      wrapper.setProps({ isPipelineActive: !isPipelineActive });
       await waitForPromises();
 
       expect(mockFailedJobsResponse).toHaveBeenCalledTimes(2);
-      expect(findFailedJobRows()).toHaveLength(1);
+      expect(findFailedJobRows()).toHaveLength(newCount);
+    });
+  });
+
+  describe('When the job count changes from REST', () => {
+    beforeEach(() => {
+      mockFailedJobsResponse.mockResolvedValue(failedJobsMockEmpty);
+
+      createComponent();
     });
 
-    it('should set up toggle visibility on mount', () => {
-      expect(toggleQueryPollingByVisibility).toHaveBeenCalled();
+    describe('and the count is the same', () => {
+      it('does not re-fetch the query', async () => {
+        expect(mockFailedJobsResponse).toHaveBeenCalledTimes(1);
+
+        await wrapper.setProps({ failedJobsCount: 0 });
+
+        expect(mockFailedJobsResponse).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    describe('and the count is different', () => {
+      it('re-fetches the query', async () => {
+        expect(mockFailedJobsResponse).toHaveBeenCalledTimes(1);
+
+        await wrapper.setProps({ failedJobsCount: 10 });
+
+        expect(mockFailedJobsResponse).toHaveBeenCalledTimes(2);
+      });
     });
   });
 
@@ -197,7 +250,7 @@ describe('FailedJobsList component', () => {
       await waitForPromises();
     });
 
-    it('refetches all failed jobs and emits event', async () => {
+    it('refetches all failed jobs', async () => {
       expect(findFailedJobRows()).not.toHaveLength(
         failedJobsMock2.data.project.pipeline.jobs.nodes.length,
       );
@@ -208,7 +261,6 @@ describe('FailedJobsList component', () => {
       expect(findFailedJobRows()).toHaveLength(
         failedJobsMock2.data.project.pipeline.jobs.nodes.length,
       );
-      expect(wrapper.emitted()).toEqual({ 'job-retried': [[]] });
     });
 
     it('shows a toast message', async () => {

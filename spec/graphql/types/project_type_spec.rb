@@ -36,7 +36,7 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
       incident_management_timeline_event incident_management_timeline_events
       container_expiration_policy service_desk_enabled service_desk_address
       issue_status_counts terraform_states alert_management_integrations
-      container_protection_repository_rules container_repositories container_repositories_count max_access_level
+      container_repositories container_repositories_count max_access_level
       pipeline_analytics squash_read_only sast_ci_configuration
       cluster_agent cluster_agents agent_configurations ci_access_authorized_agents user_access_authorized_agents
       ci_template timelogs merge_commit_template squash_commit_template work_item_types
@@ -45,7 +45,7 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
       incident_management_timeline_event_tags visible_forks inherited_ci_variables autocomplete_users
       ci_cd_settings detailed_import_status value_streams ml_models
       allows_multiple_merge_request_assignees allows_multiple_merge_request_reviewers is_forked
-      protectable_branches available_deploy_keys explore_catalog_path container_protection_tag_rules
+      protectable_branches available_deploy_keys ci_pipeline_creation
     ]
 
     expect(described_class).to include_graphql_fields(*expected_fields)
@@ -464,13 +464,6 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
     it { is_expected.to have_graphql_type(Types::ContainerExpirationPolicyType) }
   end
 
-  describe 'container protection repository rules' do
-    subject { described_class.fields['containerProtectionRepositoryRules'] }
-
-    it { is_expected.to have_graphql_type(Types::ContainerRegistry::Protection::RuleType.connection_type) }
-    it { is_expected.to have_graphql_resolver(Resolvers::ProjectContainerRegistryProtectionRulesResolver) }
-  end
-
   describe 'packages cleanup policy field' do
     subject { described_class.fields['packagesCleanupPolicy'] }
 
@@ -541,11 +534,7 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
     subject { described_class.fields['jobs'] }
 
     it { is_expected.to have_graphql_type(Types::Ci::JobType.connection_type) }
-
-    it do
-      is_expected.to have_graphql_arguments(:statuses, :with_artifacts, :name, :sources,
-        :after, :before, :first, :last)
-    end
+    it { is_expected.to have_graphql_arguments(:statuses, :with_artifacts, :name, :after, :before, :first, :last) }
   end
 
   describe 'ci_template field' do
@@ -1348,40 +1337,6 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
         expect(organization_edit_path).to eq(
           "/-/organizations/#{organization.path}/projects/#{project.path_with_namespace}/edit"
         )
-      end
-    end
-  end
-
-  describe 'explore_catalog_path' do
-    let_it_be(:user) { create(:user) }
-    let(:query) do
-      %(
-        query {
-          project(fullPath: "#{project.full_path}") {
-            exploreCatalogPath
-          }
-        }
-      )
-    end
-
-    let(:response) { GitlabSchema.execute(query, context: { current_user: user }).as_json }
-
-    subject(:explore_catalog_path) { response.dig('data', 'project', 'exploreCatalogPath') }
-
-    context 'when project is not a catalog resource' do
-      let_it_be(:project) { create(:project, :public) }
-
-      it 'returns nil for explore_catalog_path' do
-        expect(explore_catalog_path).to be_nil
-      end
-    end
-
-    context 'when project is a catalog resource' do
-      let_it_be(:project) { create(:project, :public, :catalog_resource_with_components, create_tag: '1.0.0') }
-      let_it_be(:catalog_resource) { create(:ci_catalog_resource, project: project) }
-
-      it 'returns correct path for explore_catalog_path' do
-        expect(explore_catalog_path).to eq("/explore/catalog/#{project.path_with_namespace}")
       end
     end
   end

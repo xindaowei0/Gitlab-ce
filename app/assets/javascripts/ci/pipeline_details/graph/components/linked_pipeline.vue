@@ -14,6 +14,7 @@ import { __, sprintf } from '~/locale';
 import CancelPipelineMutation from '~/ci/pipeline_details/graphql/mutations/cancel_pipeline.mutation.graphql';
 import RetryPipelineMutation from '~/ci/pipeline_details/graphql/mutations/retry_pipeline.mutation.graphql';
 import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
+import { reportToSentry } from '~/ci/utils';
 import { ACTION_FAILURE, DOWNSTREAM, UPSTREAM } from '../constants';
 
 export default {
@@ -173,6 +174,9 @@ export default {
       ${this.sourceJobInfo}`;
     },
   },
+  errorCaptured(err, _vm, info) {
+    reportToSentry('linked_pipeline', `error: ${err}, info: ${info}`);
+  },
   methods: {
     cancelPipeline() {
       this.executePipelineAction(CancelPipelineMutation);
@@ -237,10 +241,7 @@ export default {
     <gl-tooltip v-if="showCardTooltip" :target="() => $refs.linkedPipeline">
       {{ cardTooltipText }}
     </gl-tooltip>
-    <div
-      class="gl-border gl-w-full gl-rounded-lg gl-border-l-section gl-bg-section gl-p-3"
-      :class="cardClasses"
-    >
+    <div class="gl-border gl-w-full gl-rounded-lg gl-bg-white gl-p-3" :class="cardClasses">
       <div class="gl-flex gl-gap-x-3">
         <ci-icon
           v-if="!pipelineIsLoading"
@@ -285,7 +286,7 @@ export default {
         :id="buttonId"
         v-gl-tooltip
         :title="expandBtnText"
-        class="!gl-border !gl-rounded-lg !gl-bg-section"
+        class="!gl-border !gl-rounded-lg"
         :class="[`js-pipeline-expand-${pipeline.id}`, buttonBorderClasses, buttonShadowClass]"
         :icon="expandedIcon"
         :aria-label="expandBtnText"

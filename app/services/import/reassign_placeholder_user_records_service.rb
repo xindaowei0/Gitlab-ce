@@ -6,53 +6,25 @@ module Import
     MEMBER_DELETE_BATCH_SIZE = 1_000
     GROUP_FINDER_MEMBER_RELATIONS = %i[direct inherited shared_from_groups].freeze
     PROJECT_FINDER_MEMBER_RELATIONS = %i[direct inherited invited_groups shared_into_ancestors].freeze
-    RELATION_BATCH_SLEEP = 5 # TODO: Remove with https://gitlab.com/gitlab-org/gitlab/-/issues/504995
-    DATABASE_TABLE_HEALTH_INDICATORS = [Gitlab::Database::HealthStatus::Indicators::AutovacuumActiveOnTable].freeze
-    GLOBAL_DATABASE_HEALTH_INDICATORS = [
-      Gitlab::Database::HealthStatus::Indicators::WriteAheadLog,
-      Gitlab::Database::HealthStatus::Indicators::PatroniApdex,
-      Gitlab::Database::HealthStatus::Indicators::WalReceiverSaturation
-    ].freeze
-
-    DatabaseHealthStatusChecker = Struct.new(:id, :job_class_name)
-    DatabaseHealthError = Class.new(StandardError)
+    RELATION_BATCH_SLEEP = 5
 
     def initialize(import_source_user)
       @import_source_user = import_source_user
-      @reassigned_by_user = import_source_user.reassigned_by_user
-      @project_membership_created = false
+      @reassigned_by_user = User.find_by_id(import_source_user.reassigned_by_user_id)
     end
 
     def execute
       return unless import_source_user.reassignment_in_progress?
 
       warn_about_any_risky_reassignments
+      reassign_placeholder_references
 
       log_warn('Reassigned by user was not found, this may affect membership checks') unless reassigned_by_user
 
-      begin
-        reassign_placeholder_references
-
-        if placeholder_memberships.any?
-          db_table_health_check!(Member) if Feature.enabled?(:reassignment_throttling, reassigned_by_user)
-
-          create_memberships
-          delete_placeholder_memberships
-        end
-      rescue DatabaseHealthError => error
-        log_warn("#{error.message}. Rescheduling reassignment")
-
-        return reschedule_reassignment_response
-      end
-
-      UserProjectAccessChangedService.new(import_source_user.reassign_to_user_id).execute if project_membership_created?
+      create_memberships
+      delete_placeholder_memberships
 
       import_source_user.complete!
-
-      ServiceResponse.success(
-        message: s_('Import|Placeholder user record reassignment complete'),
-        payload: import_source_user
-      )
     end
 
     private
@@ -92,41 +64,40 @@ module Import
 
     def reassign_placeholder_references
       Import::SourceUserPlaceholderReference.model_groups_for_source_user(import_source_user).each do |reference_group|
-        Import::SourceUserPlaceholderReference.model_relations_for_source_user_reference(
-          model: reference_group.model,
-          source_user: import_source_user,
-          user_reference_column: reference_group.user_reference_column,
-          alias_version: reference_group.alias_version
-        ) do |model_relation, placeholder_references|
-          if Feature.enabled?(:reassignment_throttling, reassigned_by_user)
-            db_table_health_check!(model_relation)
-            db_health_check!
+        model = reference_group.model
+        user_reference_column = reference_group.user_reference_column
+
+        begin
+          Import::SourceUserPlaceholderReference.model_relations_for_source_user_reference(
+            model: model,
+            source_user: import_source_user,
+            user_reference_column: user_reference_column
+          ) do |model_relation, placeholder_references|
+            reassign_placeholder_records_batch(model_relation, placeholder_references, user_reference_column)
+
+            # TODO: Remove with https://gitlab.com/gitlab-org/gitlab/-/issues/493977
+            Kernel.sleep RELATION_BATCH_SLEEP
           end
+        rescue NameError => e
+          ::Import::Framework::Logger.error(
+            message: "#{model} is not a model, #{user_reference_column} cannot be reassigned.",
+            error: e.message,
+            source_user_id: import_source_user.id
+          )
 
-          reassign_placeholder_records_batch(model_relation, placeholder_references)
-
-          # TODO: Remove with https://gitlab.com/gitlab-org/gitlab/-/issues/504995
-          Kernel.sleep RELATION_BATCH_SLEEP unless Feature.enabled?(:reassignment_throttling, reassigned_by_user)
+          next
         end
-      rescue Import::PlaceholderReferences::AliasResolver::MissingAlias => e
-        ::Import::Framework::Logger.error(
-          message: "#{reference_group.model} is not a model, " \
-            "#{reference_group.user_reference_column} cannot be reassigned.",
-          error: e.message,
-          source_user_id: import_source_user.id
-        )
       end
     end
 
-    def reassign_placeholder_records_batch(model_relation, placeholder_references)
-      aliased_user_reference_column = placeholder_references.first.aliased_user_reference_column
+    def reassign_placeholder_records_batch(model_relation, placeholder_references, user_reference_column)
       model_relation.klass.transaction do
-        model_relation.update_all({ aliased_user_reference_column => import_source_user.reassign_to_user_id })
+        model_relation.update_all({ user_reference_column => import_source_user.reassign_to_user_id })
       end
       placeholder_references.delete_all
     rescue ActiveRecord::RecordNotUnique
       placeholder_references.each do |placeholder_reference|
-        reassign_placeholder_record(placeholder_reference, aliased_user_reference_column)
+        reassign_placeholder_record(placeholder_reference, user_reference_column)
       end
     end
 
@@ -186,8 +157,6 @@ module Import
       )
 
       member.save!
-
-      @project_membership_created = true if memberable.is_a?(Project)
     rescue ActiveRecord::ActiveRecordError => exception
       Gitlab::ErrorTracking.track_and_raise_for_dev_exception(
         exception,
@@ -226,49 +195,6 @@ module Import
 
     def placeholder_memberships
       Import::Placeholders::Membership.by_source_user(import_source_user)
-    end
-
-    def project_membership_created?
-      @project_membership_created == true
-    end
-
-    def db_table_health_check!(model)
-      health_context = Gitlab::Database::HealthStatus::Context.new(
-        DatabaseHealthStatusChecker.new(import_source_user.id, self.class.name),
-        nil,
-        [model.table_name]
-      )
-
-      stop_signal = Gitlab::Database::HealthStatus
-        .evaluate(health_context, DATABASE_TABLE_HEALTH_INDICATORS).any?(&:stop?)
-
-      raise DatabaseHealthError, "#{model.table_name} table unhealthy" if stop_signal
-    end
-
-    def db_health_check!
-      stop_signal = Rails.cache.fetch("reassign_placeholder_user_records_service_db_check", expires_in: 30.seconds) do
-        gitlab_schema = :gitlab_main
-
-        health_context = Gitlab::Database::HealthStatus::Context.new(
-          DatabaseHealthStatusChecker.new(import_source_user.id, self.class.name),
-          Gitlab::Database.schemas_to_base_models[gitlab_schema].first,
-          nil
-        )
-
-        Gitlab::Database::HealthStatus
-          .evaluate(health_context, GLOBAL_DATABASE_HEALTH_INDICATORS).any?(&:stop?)
-      end
-
-      raise DatabaseHealthError, "Database unhealthy" if stop_signal
-    end
-
-    def reschedule_reassignment_response
-      ServiceResponse.new(
-        status: :ok,
-        message: s_('Import|Rescheduling placeholder user records reassignment: database health'),
-        payload: import_source_user,
-        reason: :db_health_check_failed
-      )
     end
 
     def log_create_membership_skipped(message, placeholder_membership, existing_membership)

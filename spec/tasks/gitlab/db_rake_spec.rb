@@ -9,7 +9,6 @@ RSpec.describe 'gitlab:db namespace rake task', :silence_stdout, feature_categor
     Rake.application.rake_require 'tasks/gitlab/click_house/migration'
     Rake.application.rake_require 'tasks/gitlab/db'
     Rake.application.rake_require 'tasks/gitlab/db/lock_writes'
-    Rake.application.rake_require 'tasks/gitlab/db/alter_cell_sequences_range'
   end
 
   before do
@@ -19,13 +18,6 @@ RSpec.describe 'gitlab:db namespace rake task', :silence_stdout, feature_categor
     allow(Rake::Task['db:seed_fu']).to receive(:invoke).and_return(true)
     allow(Rake::Task['gitlab:db:lock_writes']).to receive(:invoke).and_return(true)
     stub_feature_flags(disallow_database_ddl_feature_flags: false)
-  end
-
-  describe 'gitlab:db:sos task' do
-    it 'calls Gitlab::Database::Sos.run' do
-      expect(Gitlab::Database::Sos).to receive(:run).and_call_original
-      expect { run_rake_task('gitlab:db:sos') }.not_to raise_error
-    end
   end
 
   describe 'mark_migration_complete' do
@@ -133,26 +125,12 @@ RSpec.describe 'gitlab:db namespace rake task', :silence_stdout, feature_categor
   end
 
   describe 'configure' do
-    let(:topology_service_enabled) { true }
-    let(:configured_cell) { true }
-    let(:skip_sequence_alteration) { false }
-
-    before do
-      allow(Settings).to receive(:topology_service_enabled?).and_return(topology_service_enabled)
-      allow(Settings).to receive(:has_configured_cell?).and_return(configured_cell)
-      allow(Settings).to receive(:skip_sequence_alteration?).and_return(skip_sequence_alteration)
-    end
-
     context 'with a single database' do
       let(:connection) { Gitlab::Database.database_base_models[:main].connection }
       let(:main_config) { double(:config, name: 'main') }
 
       before do
         skip_if_database_exists(:ci)
-
-        allow_next_instance_of(Gitlab::TopologyServiceClient::CellService) do |instance|
-          allow(instance).to receive(:cell_sequence_range).and_return([0, 1000])
-        end
       end
 
       context 'when geo is not configured' do
@@ -169,7 +147,6 @@ RSpec.describe 'gitlab:db namespace rake task', :silence_stdout, feature_categor
             expect(Rake::Task['db:schema:load']).not_to receive(:invoke)
             expect(Rake::Task['gitlab:db:lock_writes']).not_to receive(:invoke)
             expect(Rake::Task['db:seed_fu']).not_to receive(:invoke)
-            expect(Rake::Task['gitlab:db:alter_cell_sequences_range']).not_to receive(:invoke)
 
             run_rake_task('gitlab:db:configure')
           end
@@ -183,7 +160,6 @@ RSpec.describe 'gitlab:db namespace rake task', :silence_stdout, feature_categor
             expect(Rake::Task['gitlab:db:lock_writes']).to receive(:invoke)
             expect(Rake::Task['db:seed_fu']).to receive(:invoke)
             expect(Rake::Task['db:migrate']).not_to receive(:invoke)
-            expect(Rake::Task['gitlab:db:alter_cell_sequences_range']).to receive(:invoke).with(0, 1000)
 
             run_rake_task('gitlab:db:configure')
           end
@@ -197,7 +173,6 @@ RSpec.describe 'gitlab:db namespace rake task', :silence_stdout, feature_categor
             expect(Rake::Task['gitlab:db:lock_writes']).to receive(:invoke)
             expect(Rake::Task['db:seed_fu']).to receive(:invoke)
             expect(Rake::Task['db:migrate']).not_to receive(:invoke)
-            expect(Rake::Task['gitlab:db:alter_cell_sequences_range']).to receive(:invoke).with(0, 1000)
 
             run_rake_task('gitlab:db:configure')
           end
@@ -211,7 +186,6 @@ RSpec.describe 'gitlab:db namespace rake task', :silence_stdout, feature_categor
             expect(Rake::Task['gitlab:db:lock_writes']).not_to receive(:invoke)
             expect(Rake::Task['db:seed_fu']).not_to receive(:invoke)
             expect(Rake::Task['db:migrate']).not_to receive(:invoke)
-            expect(Rake::Task['gitlab:db:alter_cell_sequences_range']).not_to receive(:invoke)
 
             expect { run_rake_task('gitlab:db:configure') }.to raise_error(RuntimeError, 'error')
           end
@@ -237,7 +211,6 @@ RSpec.describe 'gitlab:db namespace rake task', :silence_stdout, feature_categor
               expect(Rake::Task['gitlab:db:lock_writes']).to receive(:invoke)
               expect(Rake::Task['db:seed_fu']).to receive(:invoke)
               expect(Rake::Task['db:migrate']).not_to receive(:invoke)
-              expect(Rake::Task['gitlab:db:alter_cell_sequences_range']).to receive(:invoke).with(0, 1000)
 
               run_rake_task('gitlab:db:configure')
 
@@ -254,28 +227,11 @@ RSpec.describe 'gitlab:db namespace rake task', :silence_stdout, feature_categor
               expect(Rake::Task['db:schema:load']).not_to receive(:invoke)
               expect(Rake::Task['gitlab:db:lock_writes']).not_to receive(:invoke)
               expect(Rake::Task['db:seed_fu']).not_to receive(:invoke)
-              expect(Rake::Task['gitlab:db:alter_cell_sequences_range']).not_to receive(:invoke)
 
               run_rake_task('gitlab:db:configure')
 
               expect(rails_paths['db/migrate'].include?(File.join(Rails.root, 'db', 'post_migrate'))).to be(false)
             end
-          end
-        end
-
-        context 'when has cell configuration but config skips altering cell sequences' do
-          let(:skip_sequence_alteration) { true }
-
-          it 'loads the schema, seeds the database and skip altering cell sequences range' do
-            allow(connection).to receive(:tables).and_return([])
-
-            expect(Rake::Task['db:schema:load']).to receive(:invoke)
-            expect(Rake::Task['gitlab:db:lock_writes']).to receive(:invoke)
-            expect(Rake::Task['db:seed_fu']).to receive(:invoke)
-            expect(Rake::Task['db:migrate']).not_to receive(:invoke)
-            expect(Rake::Task['gitlab:db:alter_cell_sequences_range']).not_to receive(:invoke)
-
-            run_rake_task('gitlab:db:configure')
           end
         end
       end
@@ -293,8 +249,6 @@ RSpec.describe 'gitlab:db namespace rake task', :silence_stdout, feature_categor
 
             expect(Rake::Task['db:migrate:geo']).not_to receive(:invoke)
             expect(Rake::Task['db:schema:load:geo']).not_to receive(:invoke)
-
-            expect(Rake::Task['gitlab:db:alter_cell_sequences_range']).not_to receive(:invoke)
 
             run_rake_task('gitlab:db:configure')
           end
@@ -314,10 +268,6 @@ RSpec.describe 'gitlab:db namespace rake task', :silence_stdout, feature_categor
         skip_if_shared_database(:ci)
 
         allow(Gitlab::Database).to receive(:database_base_models_with_gitlab_shared).and_return(base_models)
-
-        allow_next_instance_of(Gitlab::TopologyServiceClient::CellService) do |instance|
-          allow(instance).to receive(:cell_sequence_range).and_return([0, 1000])
-        end
       end
 
       context 'when geo is not configured' do
@@ -332,7 +282,7 @@ RSpec.describe 'gitlab:db namespace rake task', :silence_stdout, feature_categor
             allow(ci_model.connection).to receive(:tables).and_return([])
           end
 
-          it 'loads the schema, seeds all the databases and alter cell sequences range' do
+          it 'loads the schema and seeds all the databases' do
             expect(Rake::Task['db:schema:load:main']).to receive(:invoke)
             expect(Rake::Task['db:schema:load:ci']).to receive(:invoke)
 
@@ -341,8 +291,6 @@ RSpec.describe 'gitlab:db namespace rake task', :silence_stdout, feature_categor
 
             expect(Rake::Task['gitlab:db:lock_writes']).to receive(:invoke)
             expect(Rake::Task['db:seed_fu']).to receive(:invoke)
-
-            expect(Rake::Task['gitlab:db:alter_cell_sequences_range']).to receive(:invoke).with(0, 1000)
 
             run_rake_task('gitlab:db:configure')
           end
@@ -354,7 +302,7 @@ RSpec.describe 'gitlab:db namespace rake task', :silence_stdout, feature_categor
             allow(ci_model.connection).to receive(:tables).and_return(%w[table1 table2])
           end
 
-          it 'migrates the databases without seeding them and alter cell sequences range' do
+          it 'migrates the databases without seeding them' do
             expect(Rake::Task['db:migrate:main']).to receive(:invoke)
             expect(Rake::Task['db:migrate:ci']).to receive(:invoke)
 
@@ -363,8 +311,6 @@ RSpec.describe 'gitlab:db namespace rake task', :silence_stdout, feature_categor
 
             expect(Rake::Task['gitlab:db:lock_writes']).not_to receive(:invoke)
             expect(Rake::Task['db:seed_fu']).not_to receive(:invoke)
-
-            expect(Rake::Task['gitlab:db:alter_cell_sequences_range']).not_to receive(:invoke)
 
             run_rake_task('gitlab:db:configure')
           end
@@ -376,7 +322,7 @@ RSpec.describe 'gitlab:db namespace rake task', :silence_stdout, feature_categor
             allow(ci_model.connection).to receive(:tables).and_return([])
           end
 
-          it 'migrates, loads the schema correctly and alter cell sequences without seeding the databases' do
+          it 'migrates and loads the schema correctly, without seeding the databases' do
             expect(Rake::Task['db:migrate:main']).to receive(:invoke)
             expect(Rake::Task['db:schema:load:main']).not_to receive(:invoke)
 
@@ -384,58 +330,6 @@ RSpec.describe 'gitlab:db namespace rake task', :silence_stdout, feature_categor
             expect(Rake::Task['db:migrate:ci']).not_to receive(:invoke)
 
             expect(Rake::Task['db:seed_fu']).not_to receive(:invoke)
-
-            expect(Rake::Task['gitlab:db:alter_cell_sequences_range']).not_to receive(:invoke)
-
-            run_rake_task('gitlab:db:configure')
-          end
-        end
-
-        context 'when has cell configuration but has no sequence range available' do
-          before do
-            allow(main_model.connection).to receive(:tables).and_return(%w[schema_migrations])
-            allow(ci_model.connection).to receive(:tables).and_return([])
-
-            allow_next_instance_of(Gitlab::TopologyServiceClient::CellService) do |instance|
-              allow(instance).to receive(:cell_sequence_range).and_return(nil)
-            end
-          end
-
-          it 'loads the schema, seeds all the databases but does not alter cell sequences range' do
-            expect(Rake::Task['db:schema:load:main']).to receive(:invoke)
-            expect(Rake::Task['db:schema:load:ci']).to receive(:invoke)
-
-            expect(Rake::Task['db:migrate:main']).not_to receive(:invoke)
-            expect(Rake::Task['db:migrate:ci']).not_to receive(:invoke)
-
-            expect(Rake::Task['gitlab:db:lock_writes']).to receive(:invoke)
-            expect(Rake::Task['db:seed_fu']).to receive(:invoke)
-
-            expect(Rake::Task['gitlab:db:alter_cell_sequences_range']).not_to receive(:invoke)
-
-            run_rake_task('gitlab:db:configure')
-          end
-        end
-
-        context 'when has cell configuration but config skips altering cell sequences' do
-          let(:skip_sequence_alteration) { true }
-
-          before do
-            allow(main_model.connection).to receive(:tables).and_return(%w[schema_migrations])
-            allow(ci_model.connection).to receive(:tables).and_return([])
-          end
-
-          it 'migrates the databases without seeding them and skip altering cell sequences range' do
-            expect(Rake::Task['db:schema:load:main']).to receive(:invoke)
-            expect(Rake::Task['db:schema:load:ci']).to receive(:invoke)
-
-            expect(Rake::Task['db:migrate:main']).not_to receive(:invoke)
-            expect(Rake::Task['db:migrate:ci']).not_to receive(:invoke)
-
-            expect(Rake::Task['gitlab:db:lock_writes']).to receive(:invoke)
-            expect(Rake::Task['db:seed_fu']).to receive(:invoke)
-
-            expect(Rake::Task['gitlab:db:alter_cell_sequences_range']).not_to receive(:invoke)
 
             run_rake_task('gitlab:db:configure')
           end
@@ -459,8 +353,6 @@ RSpec.describe 'gitlab:db namespace rake task', :silence_stdout, feature_categor
 
           expect(Rake::Task['db:migrate:geo']).not_to receive(:invoke)
           expect(Rake::Task['db:schema:load:geo']).not_to receive(:invoke)
-
-          expect(Rake::Task['gitlab:db:alter_cell_sequences_range']).to receive(:invoke)
 
           run_rake_task('gitlab:db:configure')
         end

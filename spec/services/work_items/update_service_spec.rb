@@ -72,9 +72,6 @@ RSpec.describe WorkItems::UpdateService, feature_category: :team_planning do
         before do
           task_type = WorkItems::Type.default_by_type(:task)
           work_item.update_columns(work_item_type_id: task_type.id)
-          # reload necessary temporarily as correct_work_item_type_id is updated with a DB trigger
-          # TODO: https://gitlab.com/gitlab-org/gitlab/-/issues/499911
-          work_item.reload
         end
 
         it 'does not apply the quick action' do
@@ -143,12 +140,11 @@ RSpec.describe WorkItems::UpdateService, feature_category: :team_planning do
         end
       end
 
-      context 'when work item labels, assignees & milestone widgets are disabled' do
+      context 'when work item labels widget is disabled' do
         before do
           widget_definitions = WorkItems::Type.default_by_type(:issue).widget_definitions
           widget_definitions.find_by_widget_type(:labels).update!(disabled: true)
           widget_definitions.find_by_widget_type(:assignees).update!(disabled: true)
-          widget_definitions.find_by_widget_type(:milestone).update!(disabled: true)
         end
 
         it_behaves_like 'issuable record that does not supports quick actions' do

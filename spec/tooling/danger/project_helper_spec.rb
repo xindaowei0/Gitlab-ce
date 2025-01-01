@@ -35,19 +35,6 @@ RSpec.describe Tooling::Danger::ProjectHelper, feature_category: :tooling do
       'doc/api/openapi/openapi.yaml'                     | [:docs, :backend]
       'doc/api/openapi/any_other_file.yaml'              | [:docs, :backend]
 
-      'config/feature_flags/flag_config.yml' | [:feature_flag]
-      'config/feature_flags/nested/flag_config.yaml' | [:feature_flag]
-      'ee/config/feature_flags/flag_config.yml' | [:feature_flag]
-      'ee/config/feature_flags/nested/flag_config.yaml' | [:feature_flag]
-      'jh/config/feature_flags/flag_config.yml' | [:feature_flag]
-      'jh/config/feature_flags/nested/flag_config.yaml' | [:feature_flag]
-      'config/feature_flags/flag_config.patch' | [:backend]
-      'config/feature_flags/nested/flag_config.patch' | [:backend]
-      'ee/config/feature_flags/flag_config.patch' | [:backend]
-      'ee/config/feature_flags/nested/flag_config.patch' | [:backend]
-      'jh/config/feature_flags/flag_config.patch' | [:backend]
-      'jh/config/feature_flags/nested/flag_config.patch' | [:backend]
-
       'usage_data.rb'   | [:database, :backend, :analytics_instrumentation]
       'doc/foo.md'      | [:docs]
       'CONTRIBUTING.md' | [:docs]
@@ -192,8 +179,6 @@ RSpec.describe Tooling::Danger::ProjectHelper, feature_category: :tooling do
       'spec/lib/gitlab/usage/metrics/key_path_processor.rb' | [:backend, :analytics_instrumentation]
       'spec/support/matchers/internal_events_matchers.rb' | [:backend, :analytics_instrumentation]
       'spec/support_specs/matchers/internal_events_matchers_spec.rb' | [:backend, :analytics_instrumentation]
-      'scripts/internal_events/cli/global_state.rb' | [:backend, :analytics_instrumentation]
-      'spec/scripts/internal_events/cli_spec.rb' | [:backend, :analytics_instrumentation]
 
       'app/models/integration.rb' | [:import_integrate_be, :backend]
       'ee/app/models/integrations/github.rb' | [:import_integrate_be, :backend]

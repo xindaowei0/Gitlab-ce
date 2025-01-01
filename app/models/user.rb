@@ -29,7 +29,6 @@ class User < ApplicationRecord
   include RestrictedSignup
   include StripAttribute
   include EachBatch
-  include IgnorableColumns
   include CrossDatabaseIgnoredTables
   include UseSqlFunctionForPrimaryKeyLookups
 
@@ -45,8 +44,6 @@ class User < ApplicationRecord
     url: 'https://gitlab.com/gitlab-org/gitlab/-/issues/424285',
     on: :destroy
   )
-
-  ignore_column :last_access_from_pipl_country_at, remove_after: '2024-11-17', remove_with: '17.7'
 
   DEFAULT_NOTIFICATION_LEVEL = :participating
 
@@ -162,7 +159,7 @@ class User < ApplicationRecord
     dependent: :destroy, # rubocop:disable Cop/ActiveRecordDependent
     foreign_key: :owner_id,
     inverse_of: :owner,
-    autosave: true
+    autosave: true # rubocop:disable Cop/ActiveRecordDependent
 
   # Profile
   has_many :keys, -> { regular_keys }, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
@@ -183,12 +180,9 @@ class User < ApplicationRecord
   has_one :user_synced_attributes_metadata, autosave: true
   has_one :aws_role, class_name: 'Aws::Role'
 
-  # Ghost User Migration
-  has_one :ghost_user_migration, class_name: 'Users::GhostUserMigration'
-
   # Followers
   has_many :followed_users, foreign_key: :follower_id, class_name: 'Users::UserFollowUser'
-  has_many :followees, -> { active }, through: :followed_users
+  has_many :followees, through: :followed_users
 
   has_many :following_users, foreign_key: :followee_id, class_name: 'Users::UserFollowUser'
   has_many :followers, -> { active }, through: :following_users
@@ -286,7 +280,6 @@ class User < ApplicationRecord
   belongs_to :created_by, class_name: 'User', optional: true
 
   has_many :organization_users, class_name: 'Organizations::OrganizationUser', inverse_of: :user
-
   has_many :organizations, through: :organization_users, class_name: 'Organizations::Organization', inverse_of: :users,
     disable_joins: true
   has_many :owned_organizations, -> { where(organization_users: { access_level: Gitlab::Access::OWNER }) },
@@ -296,6 +289,7 @@ class User < ApplicationRecord
   has_one :user_preference
   has_one :user_detail
   has_one :user_highest_role
+  has_one :user_canonical_email
   has_one :credit_card_validation, class_name: '::Users::CreditCardValidation'
   has_one :phone_number_validation, class_name: '::Users::PhoneNumberValidation'
   has_one :atlassian_identity, class_name: 'Atlassian::Identity'
@@ -348,7 +342,6 @@ class User < ApplicationRecord
   validate :namespace_move_dir_allowed, if: :username_changed?, unless: :new_record?
 
   validate :unique_email, if: :email_changed?
-  validates_with AntiAbuse::UniqueDetumbledEmailValidator, if: :email_changed?
   validate :notification_email_verified, if: :notification_email_changed?
   validate :public_email_verified, if: :public_email_changed?
   validate :commit_email_verified, if: :commit_email_changed?
@@ -365,15 +358,8 @@ class User < ApplicationRecord
   validates :hide_no_password, allow_nil: false, inclusion: { in: [true, false] }
   validates :notified_of_own_activity, allow_nil: false, inclusion: { in: [true, false] }
   validates :project_view, presence: true
-  validates :composite_identity_enforced, inclusion: { in: [false] }, unless: -> { service_account? }
 
   after_initialize :set_projects_limit
-  # Ensures we get a user_detail on all new user records.
-  # We are not able to fully guard against all possible places where User.new
-  # is created, so we rely on the callback here at the model layer for our best
-  # chance at ensuring the user_detail is created.
-  # However, we need to skip all non-new records as after_initialize is called on basic finders as well.
-  after_initialize :build_default_user_detail, if: :new_record?
   before_validation :sanitize_attrs
   before_validation :ensure_namespace_correct
   after_validation :set_username_errors
@@ -449,8 +435,6 @@ class User < ApplicationRecord
     :home_organization, :home_organization_id, :home_organization_id=,
     :dpop_enabled, :dpop_enabled=,
     :use_work_items_view, :use_work_items_view=,
-    :text_editor, :text_editor=,
-    :default_text_editor_enabled, :default_text_editor_enabled=,
     to: :user_preference
 
   delegate :path, to: :namespace, allow_nil: true, prefix: true
@@ -471,12 +455,10 @@ class User < ApplicationRecord
   delegate :discord, :discord=, to: :user_detail, allow_nil: true
   delegate :email_reset_offered_at, :email_reset_offered_at=, to: :user_detail, allow_nil: true
   delegate :project_authorizations_recalculated_at, :project_authorizations_recalculated_at=, to: :user_detail, allow_nil: true
-  delegate :bot_namespace, :bot_namespace=, to: :user_detail, allow_nil: true
 
   accepts_nested_attributes_for :user_preference, update_only: true
   accepts_nested_attributes_for :user_detail, update_only: true
   accepts_nested_attributes_for :credit_card_validation, update_only: true, allow_destroy: true
-  accepts_nested_attributes_for :organization_users, update_only: true
 
   state_machine :state, initial: :active do
     # state_machine uses this method at class loading time to fetch the default
@@ -665,7 +647,6 @@ class User < ApplicationRecord
   scope :order_recent_last_activity, -> { reorder(arel_table[:last_activity_on].desc.nulls_last, arel_table[:id].asc) }
   scope :order_oldest_last_activity, -> { reorder(arel_table[:last_activity_on].asc.nulls_first, arel_table[:id].desc) }
   scope :ordered_by_id_desc, -> { reorder(arel_table[:id].desc) }
-  scope :ordered_by_name_asc_id_desc, -> { order(name: :asc, id: :desc) }
 
   scope :dormant, -> { with_state(:active).human_or_service_user.where('last_activity_on <= ?', Gitlab::CurrentSettings.deactivate_dormant_users_period.day.ago.to_date) }
   scope :with_no_activity, -> { with_state(:active).human_or_service_user.where(last_activity_on: nil).where('created_at <= ?', MINIMUM_DAYS_CREATED.day.ago.to_date) }
@@ -690,10 +671,6 @@ class User < ApplicationRecord
 
   scope :left_join_user_detail, -> { left_joins(:user_detail) }
   scope :preload_user_detail, -> { preload(:user_detail) }
-
-  scope :by_bot_namespace_ids, ->(namespace_ids) do
-    project_bot.joins(:user_detail).where(user_detail: { bot_namespace_id: namespace_ids })
-  end
 
   def self.supported_keyset_orderings
     {
@@ -1085,10 +1062,6 @@ class User < ApplicationRecord
     def username_exists?(username)
       exists?(username: username)
     end
-
-    def ends_with_reserved_file_extension?(username)
-      Mime::EXTENSION_LOOKUP.keys.any? { |type| username.end_with?(".#{type}") }
-    end
   end
 
   #
@@ -1103,21 +1076,7 @@ class User < ApplicationRecord
     username
   end
 
-  def build_default_user_detail
-    # We will need to ensure we keep checking to see if it exists logic since this runs from
-    # an after_initialize.
-    # In cases where user_detail params are added during a `User.new` or create call with user_detail
-    # attributes set through delegation of setters, we will already have some user_detail
-    # attributes created from a built user_detail that will then be removed by an
-    # initialization of a new user_detail.
-    # We can see one case of that in the Users::BuildService where it assigns user attributes that can
-    # have delegated user_detail attributes added by classes that inherit this class and add
-    # to the user attributes hash.
-    # Therefore, we need to check for presence of an existing built user_detail here.
-    user_detail || build_user_detail
-  end
-
-  def to_reference(_from = nil, target_container: nil, full: nil)
+  def to_reference(_from = nil, target_project: nil, full: nil)
     "#{self.class.reference_prefix}#{username}"
   end
 
@@ -1148,7 +1107,7 @@ class User < ApplicationRecord
   def valid_password?(password)
     return false unless password_allowed?(password)
     return false if password_automatically_set?
-    return false unless allow_password_authentication?
+    return false unless allow_password_authentication_for_web?
 
     super
   end
@@ -1295,6 +1254,15 @@ class User < ApplicationRecord
 
       errors.add(:email, _('is linked to an account pending deletion.'), help_page_url: help_page_url)
     end
+
+    banned_user_email_reuse_check unless errors.include?(:email)
+  end
+
+  def banned_user_email_reuse_check
+    return unless ::Feature.enabled?(:block_banned_user_normalized_email_reuse, ::Feature.current_request)
+    return unless ::Users::BannedUser.by_detumbled_email(email).exists?
+
+    errors.add(:email, _('is not allowed. Please enter a different email address and try again.'))
   end
 
   def commit_email_or_default
@@ -1330,10 +1298,14 @@ class User < ApplicationRecord
       direct_groups_cte = Gitlab::SQL::CTE.new(:direct_groups, groups)
       direct_groups_cte_alias = direct_groups_cte.table.alias(Group.table_name)
 
-      groups_from_authorized_projects = Group.id_in(authorized_projects.select(:namespace_id)).self_and_ancestors
+      groups_from_authorized_projects = Group.id_in(authorized_projects.select(:namespace_id))
       groups_from_shares = Group.joins(:shared_with_group_links)
                              .where(group_group_links: { shared_with_group_id: Group.from(direct_groups_cte_alias) })
-                             .self_and_descendants
+
+      if Feature.enabled?(:fix_user_authorized_groups, self)
+        groups_from_authorized_projects = groups_from_authorized_projects.self_and_ancestors
+        groups_from_shares = groups_from_shares.self_and_descendants
+      end
 
       Group
         .with(direct_groups_cte.to_arel)
@@ -1343,16 +1315,6 @@ class User < ApplicationRecord
           groups_from_shares
         ])
     end
-  end
-
-  # Used to search on the user's authorized_groups effeciently by using a CTE
-  def search_on_authorized_groups(query, use_minimum_char_limit: true)
-    authorized_groups_cte = Gitlab::SQL::CTE.new(:authorized_groups, authorized_groups)
-    authorized_groups_cte_alias = authorized_groups_cte.table.alias(Group.table_name)
-    Group
-      .with(authorized_groups_cte.to_arel)
-      .from(authorized_groups_cte_alias)
-      .search(query, use_minimum_char_limit: use_minimum_char_limit)
   end
 
   # Returns the groups a user is a member of, either directly or through a parent group
@@ -1456,7 +1418,7 @@ class User < ApplicationRecord
   #
   # This logic is duplicated from `Ability#project_abilities` into a SQL form.
   def projects_where_can_admin_issues
-    authorized_projects(Gitlab::Access::PLANNER).non_archived.with_issues_enabled
+    authorized_projects(Gitlab::Access::REPORTER).non_archived.with_issues_enabled
   end
 
   # rubocop: disable CodeReuse/ServiceClass
@@ -1503,6 +1465,11 @@ class User < ApplicationRecord
     Gitlab::CurrentSettings.password_authentication_enabled_for_git?
   end
 
+  # method overriden in EE
+  def password_based_login_forbidden?
+    false
+  end
+
   def can_change_username?
     gitlab_config.username_changing_enabled
   end
@@ -1526,9 +1493,11 @@ class User < ApplicationRecord
     several_namespaces? || admin
   end
 
+  # rubocop: disable Style/ArgumentsForwarding -- https://gitlab.com/gitlab-org/gitlab/-/issues/433045
   def can?(action, subject = :global, **opts)
     Ability.allowed?(self, action, subject, **opts)
   end
+  # rubocop: enable Style/ArgumentsForwarding
 
   def confirm_deletion_with_password?
     !password_automatically_set? && allow_password_authentication?
@@ -1715,8 +1684,7 @@ class User < ApplicationRecord
 
     counts = Organizations::OrganizationUser
       .owners
-      .where('organization_users.organization_id = organizations.id')
-      .group(:organization_id)
+      .joins('INNER JOIN ownerships ON ownerships.organization_id = organization_users.organization_id')
       .having('count(organization_users.user_id) = 1')
 
     Organizations::Organization
@@ -1960,10 +1928,6 @@ class User < ApplicationRecord
     enabled_following && user.enabled_following
   end
 
-  def has_forkable_groups?
-    Groups::AcceptingProjectCreationsFinder.new(self).execute.exists?
-  end
-
   def forkable_namespaces
     strong_memoize(:forkable_namespaces) do
       personal_namespace = Namespace.where(id: namespace_id)
@@ -2024,12 +1988,10 @@ class User < ApplicationRecord
   end
 
   # Returns true if the user can be removed, false otherwise.
-  # A user can be removed if they do not own any groups or organizations where they are the sole owner
+  # A user can be removed if they do not own any groups where they are the sole owner
   # Method `none?` is used to ensure faster retrieval, See https://gitlab.com/gitlab-org/gitlab/-/issues/417105
 
   def can_be_removed?
-    return solo_owned_groups.none? && solo_owned_organizations.none? if Feature.enabled?(:ui_for_organizations)
-
     solo_owned_groups.none?
   end
 
@@ -2060,9 +2022,7 @@ class User < ApplicationRecord
 
   def notification_email_for(notification_group)
     # Return group-specific email address if present, otherwise return global notification email address
-    group_email = if notification_settings.loaded?
-                    closest_notification_email_in_group_hierarchy(notification_group)
-                  elsif notification_group && notification_group.respond_to?(:notification_email_for)
+    group_email = if notification_group && notification_group.respond_to?(:notification_email_for)
                     notification_group.notification_email_for(self)
                   end
 
@@ -2071,9 +2031,25 @@ class User < ApplicationRecord
 
   def notification_settings_for(source, inherit: false)
     if notification_settings.loaded?
-      notification_setting_find_by_source(source)
+      notification_settings.find do |notification|
+        notification.source_type == source.class.base_class.name &&
+          notification.source_id == source.id
+      end
     else
-      notification_setting_find_or_initialize_by_source(source, inherit)
+      notification_settings.find_or_initialize_by(source: source) do |ns|
+        next unless source.is_a?(Group) && inherit
+
+        # If we're here it means we're trying to create a NotificationSetting for a group that doesn't have one.
+        # Find the closest parent with a notification_setting that's not Global level, or that has an email set.
+        ancestor_ns = source
+                        .notification_settings(hierarchy_order: :asc)
+                        .where(user: self)
+                        .find_by('level != ? OR notification_email IS NOT NULL', NotificationSetting.levels[:global])
+        # Use it to seed the settings
+        ns.assign_attributes(ancestor_ns&.slice(*NotificationSetting.allowed_fields))
+        ns.source = source
+        ns.user = self
+      end
     end
   end
 
@@ -2087,38 +2063,10 @@ class User < ApplicationRecord
   def global_notification_setting
     return @global_notification_setting if defined?(@global_notification_setting)
 
-    # lookup in preloaded notification settings first, before making another query
-    if notification_settings.loaded?
-      @global_notification_setting = notification_settings.find do |notification|
-        notification.source_id.nil? && notification.source_type.nil?
-      end
-
-      return @global_notification_setting if @global_notification_setting.present?
-    end
-
     @global_notification_setting = notification_settings.find_or_initialize_by(source: nil)
     @global_notification_setting.update(level: NotificationSetting.levels[DEFAULT_NOTIFICATION_LEVEL]) unless @global_notification_setting.persisted?
 
     @global_notification_setting
-  end
-
-  # Returns the notification_setting of the lowest group in hierarchy with non global level
-  def closest_non_global_group_notification_setting(group)
-    return unless group
-
-    notification_level = NotificationSetting.levels[:global]
-
-    if notification_settings.loaded?
-      group.self_and_ancestors_asc.find do |group|
-        notification_setting = notification_setting_find_by_source(group)
-
-        next unless notification_setting
-        next if NotificationSetting.levels[notification_setting&.level] == notification_level
-        break notification_setting if notification_setting.present?
-      end
-    else
-      group.notification_settings(hierarchy_order: :asc).where(user: self).where.not(level: notification_level).first
-    end
   end
 
   def merge_request_dashboard_enabled?
@@ -2385,6 +2333,10 @@ class User < ApplicationRecord
     super.presence || build_user_preference
   end
 
+  def user_detail
+    super.presence || build_user_detail
+  end
+
   def pending_todo_for(target)
     todos.find_by(target: target, state: :pending)
   end
@@ -2545,39 +2497,6 @@ class User < ApplicationRecord
     true
   end
 
-  def has_composite_identity?
-    # Since this is called in a number of places in both Sidekiq and Web,
-    # be extra paranoid that this column exists before reading it. This check
-    # can be removed in GitLab 17.8 or later.
-    return false unless has_attribute?(:composite_identity_enforced)
-
-    composite_identity_enforced
-  end
-
-  def uploads_sharding_key
-    {}
-  end
-
-  def add_admin_note(new_note)
-    self.note = "#{new_note}\n#{self.note}"
-  end
-
-  # rubocop: disable CodeReuse/ServiceClass
-  def support_pin_data
-    strong_memoize(:support_pin_data) do
-      Users::SupportPin::RetrieveService.new(self).execute
-    end
-  end
-  # rubocop: enable CodeReuse/ServiceClass
-
-  def support_pin
-    support_pin_data&.fetch(:pin, nil)
-  end
-
-  def support_pin_expires_at
-    support_pin_data&.fetch(:expires_at, nil)
-  end
-
   protected
 
   # override, from Devise::Validatable
@@ -2615,38 +2534,6 @@ class User < ApplicationRecord
   end
 
   private
-
-  def notification_setting_find_by_source(source)
-    notification_settings.find do |notification|
-      notification.source_type == source.class.base_class.name && notification.source_id == source.id
-    end
-  end
-
-  def closest_notification_email_in_group_hierarchy(source_group)
-    return unless source_group
-
-    source_group.self_and_ancestors_asc.find do |group|
-      notification_setting = notification_setting_find_by_source(group)
-
-      next unless notification_setting
-      break notification_setting.notification_email if notification_setting.notification_email.present?
-    end
-  end
-
-  def notification_setting_find_or_initialize_by_source(source, inherit)
-    notification_settings.find_or_initialize_by(source: source) do |ns|
-      next unless source.is_a?(Group) && inherit
-
-      # If we're here it means we're trying to create a NotificationSetting for a group that doesn't have one.
-      # Find the closest parent with a notification_setting that's not Global level, or that has an email set.
-      ancestor_ns = source.notification_settings(hierarchy_order: :asc).where(user: self)
-                      .find_by('level != ? OR notification_email IS NOT NULL', NotificationSetting.levels[:global])
-      # Use it to seed the settings
-      ns.assign_attributes(ancestor_ns&.slice(*NotificationSetting.allowed_fields))
-      ns.source = source
-      ns.user = self
-    end
-  end
 
   def disable_password_authentication_for_sso_users?
     ::Gitlab::CurrentSettings.disable_password_authentication_for_users_with_sso_identities? && omniauth_user?
@@ -2790,7 +2677,7 @@ class User < ApplicationRecord
   end
 
   def check_username_format
-    return if username.blank? || !self.class.ends_with_reserved_file_extension?(username)
+    return if username.blank? || Mime::EXTENSION_LOOKUP.keys.none? { |type| username.end_with?(".#{type}") }
 
     errors.add(:username, _('ending with a reserved file extension is not allowed.'))
   end
@@ -2891,8 +2778,6 @@ class User < ApplicationRecord
   end
 
   def create_default_organization_user
-    return unless organizations.blank?
-
     Organizations::OrganizationUser.create_default_organization_record_for(id, user_is_admin: admin?)
   end
 
