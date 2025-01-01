@@ -326,6 +326,18 @@ RSpec.describe Projects::UpdatePagesService, feature_category: :pages do
         expect(GenericCommitStatus.last.description)
           .to eq('The uploaded artifact size does not match the expected value')
       end
+
+      context 'when tmpdir does not have enough space' do
+        before do
+          allow(service).to receive(:tmpdir_space_available?).and_return(false)
+        end
+
+        it 'succeeds using handle_deployment_with_file' do
+          expect(service).to receive(:handle_deployment_with_file).and_call_original
+
+          expect(service.execute[:status]).to eq(:success)
+        end
+      end
     end
   end
 

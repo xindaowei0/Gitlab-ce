@@ -28,7 +28,7 @@ module Projects
 
       return error(deployment_validations.errors.first.full_message) unless deployment_validations.valid?
 
-      if ::Feature.enabled?(:ff_pages_use_open_file, project)
+      if ::Feature.enabled?(:ff_pages_use_open_file, project) && tmpdir_space_available?
         handle_deployment_with_open_file
       else
         handle_deployment_with_file
@@ -186,6 +186,13 @@ module Projects
         namespace: project.namespace,
         user: build.user
       )
+    end
+
+    def tmpdir_space_available?
+      available_space = Sys::Filesystem.stat(::Dir.tmpdir).bytes_free
+      artifacts_file_size = build.artifacts_file.model.size
+
+      available_space > artifacts_file_size
     end
   end
 end
