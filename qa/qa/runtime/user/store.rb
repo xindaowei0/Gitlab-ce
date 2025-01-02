@@ -77,12 +77,7 @@ module QA
             return @admin_user = nil if Env.no_admin_environment?
 
             info("Initializing admin user using predefined credentials")
-            @admin_user = init_user(
-              username: admin_username,
-              password: admin_password,
-              api_client: @admin_api_client,
-              admin: true
-            )
+            @admin_user = init_user(username: admin_username, password: admin_password, api_client: @admin_api_client)
           end
           alias_method :initialize_admin_user, :admin_user
 
@@ -156,7 +151,7 @@ module QA
           #
           # @return [Boolean]
           def create_unique_test_user?
-            !Env.running_on_dot_com? && !Env.personal_access_tokens_disabled? && admin_api_client
+            !Env.running_on_live_env? && !Env.personal_access_tokens_disabled? && admin_api_client
           end
 
           # Create api client with provided token with fallback to UI creation of token
@@ -190,15 +185,13 @@ module QA
           # @param [String] username
           # @param [String] password
           # @param [QA::Runtime::API::Client] api_client
-          # @param [Boolean] admin
           # @return [QA::Resource::User]
-          def init_user(username:, password:, api_client: nil, admin: false)
+          def init_user(username:, password:, api_client: nil)
             return if username.nil? || password.nil?
 
             user = Resource::User.init do |user|
               user.username = username
               user.password = password
-              user.is_admin = admin
             end
 
             if api_client && client_belongs_to_user?(api_client, user)
