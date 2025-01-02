@@ -35429,9 +35429,6 @@ msgstr ""
 msgid "MlExperimentTracking|CI Job"
 msgstr ""
 
-msgid "MlExperimentTracking|Candidate %{id}"
-msgstr ""
-
 msgid "MlExperimentTracking|Candidate removed"
 msgstr ""
 
@@ -35513,6 +35510,9 @@ msgstr ""
 msgid "MlExperimentTracking|Machine learning experiment tracking"
 msgstr ""
 
+msgid "MlExperimentTracking|Model candidate details"
+msgstr ""
+
 msgid "MlExperimentTracking|Model experiments"
 msgstr ""
 
@@ -35553,9 +35553,6 @@ msgid "MlExperimentTracking|Value"
 msgstr ""
 
 msgid "MlExperimentTracking|Version"
-msgstr ""
-
-msgid "MlExperimentTracking|by %{author}"
 msgstr ""
 
 msgid "MlModelRegistry|%d model"
@@ -35664,9 +35661,6 @@ msgstr ""
 msgid "MlModelRegistry|Description"
 msgstr ""
 
-msgid "MlModelRegistry|Details & Metadata"
-msgstr ""
-
 msgid "MlModelRegistry|Drop or %{linkStart}select%{linkEnd} artifacts to attach"
 msgstr ""
 
@@ -35757,9 +35751,6 @@ msgstr ""
 msgid "MlModelRegistry|Metadata"
 msgstr ""
 
-msgid "MlModelRegistry|Metric"
-msgstr ""
-
 msgid "MlModelRegistry|Model card"
 msgstr ""
 
@@ -35770,6 +35761,9 @@ msgid "MlModelRegistry|Model deleted successfully"
 msgstr ""
 
 msgid "MlModelRegistry|Model name"
+msgstr ""
+
+msgid "MlModelRegistry|Model performance"
 msgstr ""
 
 msgid "MlModelRegistry|Model registry"
@@ -35806,9 +35800,6 @@ msgid "MlModelRegistry|No description available. To add a description, click \"E
 msgstr ""
 
 msgid "MlModelRegistry|No description provided"
-msgstr ""
-
-msgid "MlModelRegistry|No logged artifacts."
 msgstr ""
 
 msgid "MlModelRegistry|No logged metadata"
@@ -35848,9 +35839,6 @@ msgid "MlModelRegistry|Setting up the client"
 msgstr ""
 
 msgid "MlModelRegistry|Status"
-msgstr ""
-
-msgid "MlModelRegistry|Step %{step}"
 msgstr ""
 
 msgid "MlModelRegistry|Subfolder"
@@ -51377,9 +51365,6 @@ msgstr ""
 msgid "SecurityOrchestration|YAML"
 msgstr ""
 
-msgid "SecurityOrchestration|Yaml"
-msgstr ""
-
 msgid "SecurityOrchestration|You already have the maximum %{maximumAllowed} %{policyType} %{instance}."
 msgstr ""
 
@@ -64132,9 +64117,6 @@ msgstr ""
 msgid "WorkItem|Show labels"
 msgstr ""
 
-msgid "WorkItem|Similar items"
-msgstr ""
-
 msgid "WorkItem|Single select"
 msgstr ""
 
@@ -64253,9 +64235,6 @@ msgid "WorkItem|The current objective"
 msgstr ""
 
 msgid "WorkItem|The current task"
-msgstr ""
-
-msgid "WorkItem|These existing items have a similar title and may represent potential duplicates."
 msgstr ""
 
 msgid "WorkItem|This %{workItemType} has open child items. If you close this %{workItemType}, they will remain open."
