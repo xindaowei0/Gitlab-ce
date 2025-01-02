@@ -27,9 +27,7 @@ RSpec.describe Packages::TerraformModule::CreatePackageService, feature_category
       it 'creates a package' do
         expect(::Packages::TerraformModule::ProcessPackageFileWorker).to receive(:perform_async).once
 
-        expect { subject }
-          .to change { ::Packages::Package.count }.by(1)
-          .and change { ::Packages::Package.terraform_module.count }.by(1)
+        expect { subject }.to change { ::Packages::TerraformModule::Package.count }.by(1)
       end
     end
 
@@ -37,7 +35,7 @@ RSpec.describe Packages::TerraformModule::CreatePackageService, feature_category
       it 'returns duplicate package error' do
         is_expected.to be_error.and have_attributes(
           reason: :forbidden,
-          message: 'A package with the same name already exists in the namespace'
+          message: 'A module with the same name already exists in the namespace.'
         )
       end
     end
@@ -172,7 +170,7 @@ RSpec.describe Packages::TerraformModule::CreatePackageService, feature_category
       let!(:existing_version) { create(:terraform_module_package, project: project, name: 'foo/bar', version: '1.0.1') }
 
       it { expect(subject[:reason]).to eq :forbidden }
-      it { expect(subject[:message]).to be 'Package version already exists.' }
+      it { expect(subject[:message]).to be 'A module with the same name & version already exists in the project.' }
 
       context 'marked as pending_destruction' do
         before do
