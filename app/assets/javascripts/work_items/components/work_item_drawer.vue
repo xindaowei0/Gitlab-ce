@@ -1,5 +1,6 @@
 <script>
 import { GlLink, GlDrawer, GlButton, GlTooltipDirective, GlOutsideDirective } from '@gitlab/ui';
+import { escapeRegExp } from 'lodash';
 import { __ } from '~/locale';
 import deleteWorkItemMutation from '~/work_items/graphql/delete_work_item.mutation.graphql';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
@@ -7,7 +8,7 @@ import { TYPE_EPIC, TYPE_ISSUE } from '~/issues/constants';
 import { DETAIL_VIEW_QUERY_PARAM_NAME } from '~/work_items/constants';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { visitUrl, setUrlParams, updateHistory, removeParams } from '~/lib/utils/url_utility';
-import { makeDrawerItemFullPath, makeDrawerUrlParam, canRouterNav } from '../utils';
+import { makeDrawerItemFullPath, makeDrawerUrlParam } from '../utils';
 
 export default {
   name: 'WorkItemDrawer',
@@ -76,21 +77,6 @@ export default {
       handler(newValue) {
         if (newValue?.iid) {
           this.setDrawerParams();
-          // focus on header link when drawer is updated
-          this.$nextTick(() => {
-            this.focusOnHeaderLink();
-          });
-        }
-      },
-    },
-    open: {
-      immediate: true,
-      handler(newValue) {
-        if (newValue) {
-          // focus on header link when drawer is updated
-          this.$nextTick(() => {
-            this.focusOnHeaderLink();
-          });
         }
       },
     },
@@ -105,7 +91,7 @@ export default {
         if (data.workItemDelete.errors?.length) {
           throw new Error(data.workItemDelete.errors[0]);
         }
-        this.$emit('workItemDeleted', { id: workItemId });
+        this.$emit('workItemDeleted');
       } catch (error) {
         this.$emit('deleteWorkItemError');
         Sentry.captureException(error);
@@ -117,17 +103,12 @@ export default {
         return;
       }
       e.preventDefault();
-      const shouldRouterNav =
-        !this.preventRouterNav &&
-        this.$router &&
-        canRouterNav({
-          fullPath: this.fullPath,
-          webUrl: workItem.webUrl,
-          isGroup: this.isGroup,
-          issueAsWorkItem: this.issueAsWorkItem,
-        });
+      const escapedFullPath = escapeRegExp(this.fullPath);
+      // eslint-disable-next-line no-useless-escape
+      const regex = new RegExp(`groups\/${escapedFullPath}\/-\/(work_items|epics)\/\\d+`);
+      const isWorkItemPath = regex.test(workItem.webUrl);
 
-      if (shouldRouterNav) {
+      if (isWorkItemPath || this.issueAsWorkItem) {
         this.$router.push({
           name: 'workItem',
           params: {
@@ -174,9 +155,6 @@ export default {
       }
       this.handleClose();
     },
-    focusOnHeaderLink() {
-      this.$refs?.workItemUrl?.$el?.focus();
-    },
   },
   i18n: {
     copyTooltipText: __('Copy item URL'),
@@ -190,15 +168,7 @@ export default {
     '[id^="insert-comment-template-modal"]',
     '.pika-single',
     '.atwho-container',
-    '.item-title',
     '.tippy-content .gl-new-dropdown-panel',
-    '#blocked-by-issues-modal',
-    '#open-children-warning-modal',
-    '#create-work-item-modal',
-    '#work-item-confirm-delete',
-    '.work-item-link-child',
-    '.modal-content',
-    '#create-merge-request-modal',
   ],
 };
 </script>
@@ -207,7 +177,6 @@ export default {
   <gl-drawer
     v-gl-outside="handleClickOutside"
     :open="open"
-    :z-index="200"
     data-testid="work-item-drawer"
     header-sticky
     header-height="calc(var(--top-bar-height) + var(--performance-bar-height))"
@@ -217,8 +186,6 @@ export default {
     <template #title>
       <div class="gl-text gl-flex gl-w-full gl-items-center gl-gap-x-2 xl:gl-px-4">
         <gl-link
-          ref="workItemUrl"
-          data-testid="work-item-drawer-ref-link"
           :href="activeItem.webUrl"
           class="gl-text-sm gl-font-bold gl-text-default"
           @click="redirectToWorkItem"
@@ -230,7 +197,7 @@ export default {
           data-testid="work-item-drawer-copy-button"
           :title="copyTooltipText"
           category="tertiary"
-          class="gl-text-subtle"
+          class="gl-text-secondary"
           icon="link"
           size="small"
           :aria-label="$options.i18n.copyTooltipText"
@@ -243,7 +210,7 @@ export default {
           :href="activeItem.webUrl"
           :title="$options.i18n.openTooltipText"
           category="tertiary"
-          class="gl-text-subtle"
+          class="gl-text-secondary"
           icon="maximize"
           size="small"
           :aria-label="$options.i18n.openTooltipText"
@@ -260,7 +227,6 @@ export default {
         is-drawer
         class="work-item-drawer !gl-pt-0 xl:!gl-px-6"
         @deleteWorkItem="deleteWorkItem"
-        @workItemTypeChanged="$emit('workItemTypeChanged', $event)"
         v-on="$listeners"
       />
     </template>

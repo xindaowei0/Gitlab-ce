@@ -8,10 +8,8 @@ description: "Code Suggestions supports multiple editors and languages."
 # Supported extensions and languages
 
 DETAILS:
-**Tier:** Premium with GitLab Duo Pro, Ultimate with GitLab Duo Pro or Enterprise - [Start a trial](https://about.gitlab.com/solutions/gitlab-duo-pro/sales/?type=free-trial)
+**Tier:** Premium with GitLab Duo Pro or Ultimate with [GitLab Duo Pro or Enterprise](https://about.gitlab.com/gitlab-duo/#pricing)
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
-
-> - Changed to require GitLab Duo add-on in GitLab 17.6 and later.
 
 Code Suggestions is available in the following editor extensions and
 for the following languages.
@@ -34,29 +32,11 @@ You can express interest in other IDE extension support [in this issue](https://
 
 ## Supported languages
 
-Code Suggestions supports a range of programming languages and familiar development concepts. It also works with infrastructure-as-code (IaC) interfaces, including Kubernetes Resource Model (KRM), Google Cloud CLI, and Terraform.
+Code Suggestions is aware of common popular programming languages, concepts, and
+infrastructure-as-code interfaces, like Kubernetes Resource Model (KRM),
+Google Cloud CLI, and Terraform.
 
-Code Suggestions provides enhanced support for the following core languages:
-
-- C#
-- C++
-- C
-- Go
-- Java
-- JavaScript
-- Kotlin
-- Python
-- Ruby
-- Rust
-- PHP
-- TypeScript
-
-When working with these languages, Code Suggestions leverages [Advanced Context](index.md#open-tabs-as-context) and [Repository X-Ray](repository_xray.md) to deliver more accurate, context-aware code suggestions.
-
-The following table provides more information on the languages Code Suggestions supports by default, and the IDEs.
-
-NOTE:
-Code Suggestions works with other languages that are not in this table, but you must manually [add support for that language](#add-support-for-more-languages).
+Code Suggestions supports these languages:
 
 | Language                     | Web IDE                    | VS Code                                                                                    | JetBrains IDEs         | Visual Studio 2022 for Windows | Neovim                                                                                                |
 |-------------------------------|----------------------------|---------------------------------------------------------------------------------------------|-----------------------|--------------------------------|--------------------------------------------------------------------------------------------------------|
@@ -164,3 +144,22 @@ To do this:
 1. Select **OK**.
 
 ::EndTabs
+
+## View multiple code suggestions
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues/1325) in GitLab 17.1.
+
+For a code completion suggestion in VS Code, multiple suggestion options
+might be available. To view all available suggestions:
+
+1. Hover over the code completion suggestion.
+1. Scroll through the alternatives. Either:
+   - Use keyboard shortcuts:
+     - On a Mac, press <kbd>Option</kbd> + <kbd>]</kbd> to view the
+       next suggestion, and <kbd>Option</kbd> + <kbd>&#91;</kbd> to view the previous
+       suggestions.
+     - On Windows, press <kbd>Alt</kbd> + <kbd>]</kbd> to view the
+       next suggestion, and <kbd>Alt</kbd> + <kbd>&#91;</kbd> to view the previous
+       suggestions.
+   - On the dialog that's displayed, select the right or left arrow to see next or previous options.
+1. Press <kbd>Tab</kbd> to apply the suggestion you prefer.

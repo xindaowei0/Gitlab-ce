@@ -160,13 +160,12 @@ export default Node.create({
 
     return [
       createPlugin('@', 'reference', 'user', { limit: 10, filterOnBackend: true }),
-      createPlugin('#', 'reference', 'issue', { filterOnBackend: true }),
+      createPlugin('#', 'reference', 'issue'),
       createPlugin('$', 'reference', 'snippet'),
       createPlugin('~', 'referenceLabel', 'label', { limit: 20 }),
       createPlugin('&', 'reference', 'epic'),
       createPlugin('!', 'reference', 'merge_request'),
       createPlugin('[vulnerability:', 'reference', 'vulnerability', { filterOnBackend: true }),
-      createPlugin('*iteration:', 'reference', 'iteration'),
       createPlugin('%', 'reference', 'milestone'),
       createPlugin(':', 'emoji', 'emoji'),
       createPlugin('[[', 'link', 'wiki'),
@@ -186,7 +185,6 @@ export default Node.create({
           [COMMANDS.UNASSIGN_REVIEWER]: '@',
           [COMMANDS.REASSIGN_REVIEWER]: '@',
           [COMMANDS.MILESTONE]: '%',
-          [COMMANDS.ITERATION]: '*iteration:',
         },
       }),
     ];

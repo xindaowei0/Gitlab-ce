@@ -1,5 +1,6 @@
 <script>
 import { GlModal } from '@gitlab/ui';
+import { uniqueId } from 'lodash';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { __ } from '~/locale';
 import {
@@ -106,6 +107,7 @@ export default {
       sortOrder: ASC,
       noteToDelete: null,
       discussionFilter: WORK_ITEM_NOTES_FILTER_ALL_NOTES,
+      addNoteKey: uniqueId(`work-item-add-note-${this.workItemId}`),
       workItemNamespace: null,
       previewNote: null,
     };
@@ -133,8 +135,8 @@ export default {
       return this.sortOrder === DESC;
     },
     markdownPreviewPath() {
-      const { fullPath, workItemIid: iid } = this;
-      return markdownPreviewPath({ fullPath, iid, isGroup: this.isGroupWorkItem });
+      const { fullPath, isGroup, workItemIid: iid } = this;
+      return markdownPreviewPath({ fullPath, iid, isGroup });
     },
     isGroupWorkItem() {
       return this.workItemNamespace?.id?.includes?.('Group');
@@ -181,11 +183,7 @@ export default {
         return true;
       });
 
-      // don't show preview in modal, as we might accidentally load a note from the parent work item
-      const urlParams = new URLSearchParams(window.location.search);
-      const modalOpen = urlParams.has('show');
-
-      if (this.previewNote && !this.previewNoteLoadedInList && !modalOpen) {
+      if (this.previewNote && !this.previewNoteLoadedInList) {
         const preview = {
           notes: {
             nodes: [this.previewNote],
@@ -223,9 +221,7 @@ export default {
       const discussionNoteId = convertToGraphQLId(TYPENAME_DISCUSSION_NOTE, this.previewNoteId);
 
       function matchingNoteId(note) {
-        return note.notes.nodes.find((singleReply) => {
-          return singleReply.id === noteId || singleReply.id === discussionNoteId;
-        });
+        return note.notes.nodes[0].id === noteId || note.notes.nodes[0].id === discussionNoteId;
       }
 
       const notes = this.workItemNotes?.nodes || [];
@@ -347,6 +343,9 @@ export default {
     filterDiscussions(filterValue) {
       this.discussionFilter = filterValue;
     },
+    updateKey() {
+      this.addNoteKey = uniqueId(`work-item-add-note-${this.workItemId}`);
+    },
     reportAbuse(isOpen, reply = {}) {
       this.$emit('openReportAbuse', reply);
     },
@@ -435,7 +434,12 @@ export default {
     <div v-if="someNotesLoaded" class="issuable-discussion gl-mb-5 !gl-clearfix">
       <div v-if="formAtTop && !commentsDisabled" class="js-comment-form">
         <ul class="notes notes-form timeline">
-          <work-item-add-note v-bind="workItemCommentFormProps" @error="$emit('error', $event)" />
+          <work-item-add-note
+            v-bind="workItemCommentFormProps"
+            :key="addNoteKey"
+            @cancelEditing="updateKey"
+            @error="$emit('error', $event)"
+          />
         </ul>
       </div>
       <work-item-notes-loading v-if="formAtTop && isLoadingMore" />
@@ -477,7 +481,12 @@ export default {
       <work-item-notes-loading v-if="!formAtTop && isLoadingMore" />
       <div v-if="!formAtTop && !commentsDisabled" class="js-comment-form">
         <ul class="notes notes-form timeline">
-          <work-item-add-note v-bind="workItemCommentFormProps" @error="$emit('error', $event)" />
+          <work-item-add-note
+            v-bind="workItemCommentFormProps"
+            :key="addNoteKey"
+            @cancelEditing="updateKey"
+            @error="$emit('error', $event)"
+          />
         </ul>
       </div>
     </div>

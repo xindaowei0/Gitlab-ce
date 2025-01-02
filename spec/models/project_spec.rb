@@ -58,7 +58,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     it { is_expected.to have_one(:catalog_resource) }
     it { is_expected.to have_many(:ci_components).class_name('Ci::Catalog::Resources::Component') }
     it { is_expected.to have_many(:ci_component_usages).class_name('Ci::Catalog::Resources::Components::Usage') }
-    it { is_expected.to have_many(:ci_component_last_usages).class_name('Ci::Catalog::Resources::Components::LastUsage').inverse_of(:component_project) }
     it { is_expected.to have_many(:catalog_resource_versions).class_name('Ci::Catalog::Resources::Version') }
     it { is_expected.to have_many(:catalog_resource_sync_events).class_name('Ci::Catalog::Resources::SyncEvent') }
     it { is_expected.to have_one(:microsoft_teams_integration) }
@@ -119,7 +118,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     it { is_expected.to have_one(:service_desk_custom_email_verification).class_name('ServiceDesk::CustomEmailVerification') }
     it { is_expected.to have_one(:container_registry_data_repair_detail).class_name('ContainerRegistry::DataRepairDetail') }
     it { is_expected.to have_many(:container_registry_protection_rules).class_name('ContainerRegistry::Protection::Rule') }
-    it { is_expected.to have_many(:container_registry_protection_tag_rules).class_name('ContainerRegistry::Protection::TagRule') }
     it { is_expected.to have_many(:commit_statuses) }
     it { is_expected.to have_many(:ci_pipelines) }
     it { is_expected.to have_many(:ci_refs) }
@@ -545,35 +543,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       it_behaves_like 'member_namespace membership relationship'
     end
 
-    shared_examples 'share with group lock' do
-      let_it_be(:group) { create(:group) }
-      let_it_be_with_reload(:project) { create(:project, group: group) }
-
-      context 'without share with group lock' do
-        it { is_expected.to be_truthy }
-      end
-
-      context 'with share with group lock' do
-        before do
-          group.update!(share_with_group_lock: true)
-        end
-
-        it { is_expected.to be_falsey }
-      end
-    end
-
-    describe '#allowed_to_share_with_group?' do
-      subject { project.allowed_to_share_with_group? }
-
-      it_behaves_like 'share with group lock'
-    end
-
-    describe '#share_with_group_enabled?' do
-      subject { project.share_with_group_enabled? }
-
-      it_behaves_like 'share with group lock'
-    end
-
     describe '#namespace_members_and_requesters setters' do
       let_it_be(:requested_at) { Time.current }
       let_it_be(:project) { create(:project) }
@@ -741,6 +710,14 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     it { is_expected.to validate_presence_of(:repository_storage) }
     it { is_expected.to validate_numericality_of(:max_artifacts_size).only_integer.is_greater_than(0) }
     it { is_expected.to validate_length_of(:suggestion_commit_message).is_at_most(255) }
+
+    context 'when require_organization feature is disabled' do
+      before do
+        stub_feature_flags(require_organization: false)
+      end
+
+      it { is_expected.not_to validate_presence_of(:organization) }
+    end
 
     it 'validates name is case-sensitively unique within the scope of namespace_id' do
       project = create(:project)
@@ -1245,7 +1222,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
   describe 'delegation' do
     let_it_be(:project) { create(:project) }
 
-    [:add_guest, :add_planner, :add_reporter, :add_developer, :add_maintainer, :add_member, :add_members].each do |method|
+    [:add_guest, :add_reporter, :add_developer, :add_maintainer, :add_member, :add_members].each do |method|
       it { is_expected.to delegate_method(method).to(:team) }
     end
 
@@ -1307,8 +1284,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
           'inbound_job_token_scope_enabled' => 'ci_',
           'push_repository_for_job_token_allowed' => 'ci_',
           'job_token_scope_enabled' => 'ci_outbound_',
-          'id_token_sub_claim_components' => 'ci_',
-          'delete_pipelines_in_seconds' => 'ci_'
+          'id_token_sub_claim_components' => 'ci_'
         }
       end
 
@@ -2071,7 +2047,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
         create(:jira_integration, project: project, category: 'issue_tracker')
       end
 
-      it { is_expected.to eq(true) }
+      specify { is_expected.to eq(true) }
 
       it 'becomes false when external issue tracker integration is destroyed' do
         expect do
@@ -4071,61 +4047,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
-  describe '#notify_project_import_complete?' do
-    let(:import_type) { 'gitlab_project' }
-    let(:project) { build(:project, import_type: import_type) }
-
-    before do
-      allow(project).to receive(:forked?).and_return(false)
-    end
-
-    it 'returns false for forked projects' do
-      allow(project).to receive(:forked?).and_return(true)
-
-      expect(project.notify_project_import_complete?).to be(false)
-    end
-
-    it 'returns false for projects with a remote mirror' do
-      allow(project).to receive(:mirror?).and_return(true)
-
-      expect(project.notify_project_import_complete?).to be(false)
-    end
-
-    it 'returns false for unsupported import types' do
-      project.import_type = 'gitlab_project'
-
-      expect(project.notify_project_import_complete?).to be(false)
-    end
-
-    %w[github gitea bitbucket bitbucket_server].each do |import_type|
-      it "returns true for #{import_type}" do
-        project.import_type = import_type
-        expect(project.notify_project_import_complete?).to be(true)
-      end
-    end
-  end
-
-  describe '#safe_import_url' do
-    let_it_be(:import_url) { 'https://example.com' }
-    let_it_be(:project) do
-      create(
-        :project,
-        import_url: import_url,
-        import_data_attributes: { credentials: { user: 'user', password: 'password' } }
-      )
-    end
-
-    it 'returns import_url with credentials masked' do
-      expect(project.safe_import_url).to include('*****:*****')
-    end
-
-    it 'returns import_url with no credentials, masked or not' do
-      safe_import_url = project.safe_import_url(masked: false)
-
-      expect(safe_import_url).to eq(import_url)
-    end
-  end
-
   describe '#jira_import?' do
     let_it_be(:project) { build(:project, import_type: 'jira') }
     let_it_be(:jira_import) { build(:jira_import_state, project: project) }
@@ -4203,18 +4124,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     subject(:project) { build(:project, import_type: 'gitea') }
 
     it { expect(project.gitea_import?).to be true }
-  end
-
-  describe '#bitbucket_import?' do
-    subject(:project) { build(:project, import_type: 'bitbucket') }
-
-    it { expect(project.bitbucket_import?).to be true }
-  end
-
-  describe '#bitbucket_server_import?' do
-    subject(:project) { build(:project, import_type: 'bitbucket_server') }
-
-    it { expect(project.bitbucket_server_import?).to be true }
   end
 
   describe '#any_import_in_progress?' do
@@ -4527,7 +4436,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     let_it_be(:project) { create(:project) }
 
     it 'updates commit count' do
-      expect(ProjectCacheWorker).to receive(:perform_async).with(project.id, [], %w[commit_count])
+      expect(ProjectCacheWorker).to receive(:perform_async).with(project.id, [], [:commit_count])
 
       project.after_repository_change_head
     end
@@ -6262,7 +6171,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       expect(project).to receive(:reset_counters_and_iids)
       expect(project).to receive(:after_create_default_branch)
       expect(project).to receive(:refresh_markdown_cache!)
-      expect(ProjectCacheWorker).to receive(:perform_async).with(project.id, [], %w[repository_size wiki_size])
+      expect(ProjectCacheWorker).to receive(:perform_async).with(project.id, [], [:repository_size, :wiki_size])
       expect(DetectRepositoryLanguagesWorker).to receive(:perform_async).with(project.id)
       expect(AuthorizedProjectUpdate::ProjectRecalculateWorker).to receive(:perform_async).with(project.id)
 
@@ -6982,31 +6891,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       end
 
       it { is_expected.not_to be_valid }
-    end
-  end
-
-  describe '#pages_url' do
-    let_it_be(:project) { create(:project) }
-
-    let(:pages_url_config) { nil }
-    let(:url_builder) { ::Gitlab::Pages::UrlBuilder.new(project, pages_url_config) }
-
-    subject(:pages_url) { project.pages_url(pages_url_config) }
-
-    it "lets URL builder handle the URL resolution" do
-      expect(::Gitlab::Pages::UrlBuilder).to receive(:new).with(project, pages_url_config).and_return(url_builder)
-      expect(url_builder).to receive(:pages_url).and_return('http://namespace1.example.com/project-1/foo')
-      expect(pages_url).to eq('http://namespace1.example.com/project-1/foo')
-    end
-
-    context "when a config argument is passed" do
-      let(:pages_url_config) { { path_prefix: 'foo' } }
-
-      it "lets URL builder handle the URL resolution" do
-        expect(::Gitlab::Pages::UrlBuilder).to receive(:new).with(project, pages_url_config).and_return(url_builder)
-        expect(url_builder).to receive(:pages_url).and_return('http://namespace1.example.com/project-1/foo')
-        expect(pages_url).to eq('http://namespace1.example.com/project-1/foo')
-      end
     end
   end
 
@@ -7786,43 +7670,29 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
-  # this describe block tests the legacy behavior, it is to be removed with the
-  # fix_pages_ci_variables Feature flag.
   describe '#pages_variables' do
     let(:group) { build(:group, path: 'group') }
     let(:project) { build(:project, path: 'project', namespace: group) }
 
     it 'returns the pages variables' do
       expect(project.pages_variables.to_hash).to eq({
-        'CI_PAGES_DOMAIN' => 'example.com'
+        'CI_PAGES_DOMAIN' => 'example.com',
+        'CI_PAGES_URL' => 'http://group.example.com/project'
       })
     end
 
-    context 'with fix_pages_ci_variables disabled' do
-      before do
-        stub_feature_flags(fix_pages_ci_variables: false)
-      end
+    it 'returns the pages variables' do
+      build(
+        :project_setting,
+        project: project,
+        pages_unique_domain_enabled: true,
+        pages_unique_domain: 'unique-domain'
+      )
 
-      it 'returns the pages variables' do
-        expect(project.pages_variables.to_hash).to eq({
-          'CI_PAGES_DOMAIN' => 'example.com',
-          'CI_PAGES_URL' => 'http://group.example.com/project'
-        })
-      end
-
-      it 'returns the pages variables' do
-        build(
-          :project_setting,
-          project: project,
-          pages_unique_domain_enabled: true,
-          pages_unique_domain: 'unique-domain'
-        )
-
-        expect(project.pages_variables.to_hash).to eq({
-          'CI_PAGES_DOMAIN' => 'example.com',
-          'CI_PAGES_URL' => 'http://unique-domain.example.com'
-        })
-      end
+      expect(project.pages_variables.to_hash).to eq({
+        'CI_PAGES_DOMAIN' => 'example.com',
+        'CI_PAGES_URL' => 'http://unique-domain.example.com'
+      })
     end
   end
 
@@ -7837,7 +7707,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       before do
         allow(project).to receive(:read_attribute).with(setting_name).and_return(project_setting)
         allow(namespace).to receive(:closest_setting).with(setting_name).and_return(group_setting)
-        stub_application_setting(setting_name => global_setting)
+        allow(Gitlab::CurrentSettings).to receive(setting_name).and_return(global_setting)
       end
 
       it 'returns closest non-nil value' do
@@ -7996,8 +7866,26 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
     subject { create(:project, group: group) }
 
-    it 'return all protected branches' do
-      expect(subject.all_protected_branches).to match_array([group_protected_branch, project_protected_branch])
+    context 'when feature flag `group_protected_branches` enabled' do
+      before do
+        stub_feature_flags(group_protected_branches: true)
+        stub_feature_flags(allow_protected_branches_for_group: true)
+      end
+
+      it 'return all protected branches' do
+        expect(subject.all_protected_branches).to match_array([group_protected_branch, project_protected_branch])
+      end
+    end
+
+    context 'when feature flag `group_protected_branches` disabled' do
+      before do
+        stub_feature_flags(group_protected_branches: false)
+        stub_feature_flags(allow_protected_branches_for_group: false)
+      end
+
+      it 'return only project-level protected branches' do
+        expect(subject.all_protected_branches).to match_array([project_protected_branch])
+      end
     end
   end
 
@@ -8326,6 +8214,29 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       it 'includes self, ancestors and linked groups' do
         expect(project.related_group_ids).to contain_exactly(group.id, sub_group.id, linked_group.id)
       end
+    end
+  end
+
+  describe '#has_namespaced_npm_packages?' do
+    let_it_be(:namespace) { create(:namespace, path: 'test') }
+    let_it_be(:project) { create(:project, :public, namespace: namespace) }
+
+    subject { project.has_namespaced_npm_packages? }
+
+    context 'with scope of the namespace path' do
+      let_it_be(:package) { create(:npm_package, project: project, name: "@#{namespace.path}/foo") }
+
+      it { is_expected.to be true }
+    end
+
+    context 'without scope of the namespace path' do
+      let_it_be(:package) { create(:npm_package, project: project, name: "@someotherscope/foo") }
+
+      it { is_expected.to be false }
+    end
+
+    context 'without packages' do
+      it { is_expected.to be false }
     end
   end
 
@@ -9124,16 +9035,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
-  describe '#wiki_comments_feature_flag_enabled?' do
-    let_it_be(:group_project) { create(:project, :in_subgroup) }
-
-    it_behaves_like 'checks parent group and self feature flag' do
-      let(:feature_flag_method) { :wiki_comments_feature_flag_enabled? }
-      let(:feature_flag) { :wiki_comments }
-      let(:subject_project) { group_project }
-    end
-  end
-
   describe '#work_items_beta_feature_flag_enabled?' do
     let_it_be(:group_project) { create(:project, :in_subgroup) }
 
@@ -9256,7 +9157,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       let_it_be(:project) { create(:project, group: group) }
 
       it 'returns group links of group' do
-        expect(group).to receive(:shared_with_group_links_of_ancestors_and_self)
+        expect(group).to receive_message_chain(:shared_with_group_links, :of_ancestors_and_self)
 
         project.group_group_links
       end
@@ -9815,29 +9716,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       it 'returns the group.crm_group' do
         expect(project.crm_group).to be(group.crm_group)
       end
-    end
-  end
-
-  describe '#placeholder_reference_store' do
-    context 'when the project has an import state' do
-      let(:project) { build(:project, import_state: build(:import_state)) }
-
-      it { expect(project.placeholder_reference_store).to be_a(::Import::PlaceholderReferences::Store) }
-    end
-
-    context 'when the project has no import state' do
-      let(:project) { build(:project, import_state: nil) }
-
-      it { expect(project.placeholder_reference_store).to be_nil }
-    end
-  end
-
-  describe '#uploads_sharding_key' do
-    it 'returns namespace_id' do
-      namespace = build_stubbed(:namespace)
-      project = build_stubbed(:project, namespace: namespace)
-
-      expect(project.uploads_sharding_key).to eq(namespace_id: namespace.id)
     end
   end
 end

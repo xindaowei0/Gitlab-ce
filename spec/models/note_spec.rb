@@ -128,7 +128,7 @@ RSpec.describe Note, feature_category: :team_planning do
       end
 
       context 'when creating a user note' do
-        subject { build(:note, project: noteable.project, noteable: noteable.reload) }
+        subject { build(:note, project: noteable.project, noteable: noteable) }
 
         it { is_expected.not_to be_valid }
       end
@@ -279,24 +279,20 @@ RSpec.describe Note, feature_category: :team_planning do
         note.save!
       end
 
-      it "skips #keep_around_commit if 'importing' is true" do
-        note = build(:note, project: noteable.project, noteable: noteable, importing: true)
+      it "skips #keep_around_commit if 'skip_keep_around_commits' is true" do
+        note = build(:note, project: noteable.project, noteable: noteable, skip_keep_around_commits: true)
 
         expect(note).not_to receive(:keep_around_commit)
 
         note.save!
       end
 
-      describe 'on merge request' do
-        let!(:noteable) { create(:merge_request) }
+      it "skips #keep_around_commit if 'importing' is true" do
+        note = build(:note, project: noteable.project, noteable: noteable, importing: true)
 
-        it "skips #keep_around_commit" do
-          note = build(:note, project: noteable.project, noteable: noteable)
+        expect(note).not_to receive(:keep_around_commit)
 
-          expect(note).not_to receive(:keep_around_commit)
-
-          note.save!
-        end
+        note.save!
       end
     end
 
@@ -1452,10 +1448,6 @@ RSpec.describe Note, feature_category: :team_planning do
     it 'returns alert_management_alert for an alert note' do
       expect(build(:note_on_alert).noteable_ability_name).to eq('alert_management_alert')
     end
-
-    it 'returns wiki page for a wiki page note' do
-      expect(build(:note_on_wiki_page).noteable_ability_name).to eq('wiki_page')
-    end
   end
 
   describe '#cache_markdown_field' do
@@ -2016,15 +2008,6 @@ RSpec.describe Note, feature_category: :team_planning do
 
         it { is_expected.to be_truthy }
       end
-    end
-  end
-
-  describe '#uploads_sharding_key' do
-    it 'returns namespace_id' do
-      namespace = build_stubbed(:namespace)
-      note = build_stubbed(:note, namespace: namespace)
-
-      expect(note.uploads_sharding_key).to eq(namespace_id: namespace.id)
     end
   end
 end

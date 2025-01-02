@@ -165,7 +165,7 @@ module Ci
     scope :eager_load_for_archiving_trace, -> { preload(:project, :pending_state) }
     scope :eager_load_for_api, -> do
       preload(
-        :job_artifacts_archive, :ci_stage, :job_artifacts, :runner, :tags, :runner_manager, :metadata,
+        :job_artifacts_archive, :job_artifacts, :runner, :tags, :runner_manager, :metadata,
         pipeline: :project,
         user: [:user_preference, :user_detail, :followees]
       )
@@ -263,7 +263,7 @@ module Ci
 
       def clone_accessors
         %i[pipeline project ref tag options name
-          allow_failure stage_idx trigger_request
+          allow_failure stage stage_idx trigger_request
           yaml_variables when environment coverage_regex
           description tag_list protected needs_attributes
           job_variables_attributes resource_group scheduling_type
@@ -408,7 +408,7 @@ module Ci
     def self.build_matchers(project)
       unique_params = [
         :protected,
-        Arel.sql("(#{arel_tag_names_array.to_sql})")
+        Arel.sql("(#{arel_tag_names_array(project: project).to_sql})")
       ]
 
       group(*unique_params).pluck('array_agg(id)', *unique_params).map do |values|
@@ -425,7 +425,9 @@ module Ci
       in_merge_request(merge_request_id).pluck(:id)
     end
 
-    def self.arel_tag_names_array
+    def self.arel_tag_names_array(context = :tags, project: nil)
+      return super(context) if Feature.disabled?(:use_new_queue_tags, project)
+
       ::Ci::BuildTag
         .joins(:tag)
         .where(::Ci::BuildTag.arel_table[:build_id].eq(arel_table[:id]))
@@ -434,7 +436,11 @@ module Ci
     end
 
     def tags_ids_relation
-      simple_tags
+      if Feature.enabled?(:use_new_queue_tags, project)
+        simple_tags
+      else
+        tags
+      end
     end
 
     # A Ci::Bridge may transition to `canceling` as a result of strategy: :depend
@@ -459,9 +465,7 @@ module Ci
     end
 
     def exit_code=(value)
-      return unless value
-
-      ensure_metadata.exit_code = value.to_i.clamp(0, Gitlab::Database::MAX_SMALLINT_VALUE)
+      ensure_metadata.exit_code = value
     end
 
     def auto_retry_expected?
@@ -479,6 +483,8 @@ module Ci
     end
 
     def pages_generator?
+      return Gitlab.config.pages.enabled && name == 'pages' unless ::Feature.enabled?(:customizable_pages_job_name, project)
+
       return false unless Gitlab.config.pages.enabled
       return true if options[:pages].is_a?(Hash) || options[:pages] == true
 
@@ -486,12 +492,7 @@ module Ci
     end
 
     # Overriden on EE
-    # rubocop:disable Gitlab/NoCodeCoverageComment -- Fully tested in EE and tested in Foss through feature specs in spec/models/ci/build_spec.rb
-    # :nocov:
-    def pages
-      {}
-    end
-    # rubocop:enable Gitlab/NoCodeCoverageComment
+    def pages; end
 
     def runnable?
       true
@@ -537,7 +538,9 @@ module Ci
 
     # rubocop: disable CodeReuse/ServiceClass
     def play(current_user, job_variables_attributes = nil)
-      Ci::PlayBuildService.new(current_user: current_user, build: self, variables: job_variables_attributes).execute
+      Ci::PlayBuildService
+        .new(project, current_user)
+        .execute(self, job_variables_attributes)
     end
     # rubocop: enable CodeReuse/ServiceClass
 
@@ -576,7 +579,6 @@ module Ci
           .concat(dependency_proxy_variables)
           .concat(job_jwt_variables)
           .concat(scoped_variables)
-          .concat(pages_variables)
           .concat(job_variables)
           .concat(persisted_environment_variables)
       end
@@ -656,18 +658,6 @@ module Ci
       return [] unless diffblue_cover_integration.try(:activated?)
 
       Gitlab::Ci::Variables::Collection.new(diffblue_cover_integration.ci_variables)
-    end
-
-    def pages_variables
-      ::Gitlab::Ci::Variables::Collection.new.tap do |variables|
-        next variables unless pages_generator? && Feature.enabled?(:fix_pages_ci_variables, project)
-
-        pages_url_builder = ::Gitlab::Pages::UrlBuilder.new(project, pages)
-
-        variables
-          .append(key: 'CI_PAGES_HOSTNAME', value: pages_url_builder.hostname)
-          .append(key: 'CI_PAGES_URL', value: pages_url_builder.pages_url)
-      end
     end
 
     def features
@@ -773,12 +763,7 @@ module Ci
     end
 
     def valid_token?(token)
-      jwt = ::Ci::JobToken::Jwt.decode(token)
-      if jwt
-        jwt.job == self
-      else
-        self.token && token.present? && ActiveSupport::SecurityUtils.secure_compare(token, self.token)
-      end
+      self.token && token.present? && ActiveSupport::SecurityUtils.secure_compare(token, self.token)
     end
 
     def remove_token!
@@ -843,9 +828,7 @@ module Ci
       artifacts_public = options.dig(:artifacts, :public)
       artifacts_access = options.dig(:artifacts, :access)
 
-      if !artifacts_public.nil? && !artifacts_access.nil?
-        raise ArgumentError, 'artifacts:public and artifacts:access are mutually exclusive'
-      end
+      raise ArgumentError, 'artifacts:public and artifacts:access are mutually exclusive' if !artifacts_public.nil? && !artifacts_access.nil?
 
       return :public if artifacts_public == true || artifacts_access == 'all'
       return :private if artifacts_public == false || artifacts_access == 'developer'
@@ -884,7 +867,9 @@ module Ci
 
     def artifacts_expire_in=(value)
       self.artifacts_expire_at =
-        (ChronicDuration.parse(value)&.seconds&.from_now if value)
+        if value
+          ChronicDuration.parse(value)&.seconds&.from_now
+        end
     end
 
     def has_expired_locked_archive_artifacts?
@@ -1012,7 +997,9 @@ module Ci
         Gitlab::Ci::MaskSecret.mask!(trace, project.runners_token) if project
         Gitlab::Ci::MaskSecret.mask!(trace, token) if token
 
-        metrics.increment_trace_operation(operation: :mutated) if trace != data
+        if trace != data
+          metrics.increment_trace_operation(operation: :mutated)
+        end
       end
     end
 
@@ -1216,12 +1203,6 @@ module Ci
       'jobs/job'
     end
 
-    def token
-      return encoded_jwt if user&.has_composite_identity? || Feature.enabled?(:ci_job_token_jwt, user)
-
-      super
-    end
-
     protected
 
     def run_status_commit_hooks!
@@ -1231,11 +1212,6 @@ module Ci
     end
 
     private
-
-    def encoded_jwt
-      ::Ci::JobToken::Jwt.encode(self)
-    end
-    strong_memoize_attr :encoded_jwt
 
     def matrix_build?
       options.dig(:parallel, :matrix).present?

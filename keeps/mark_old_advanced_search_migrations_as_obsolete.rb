@@ -16,9 +16,7 @@ module Keeps
   #   -k Keeps::MarkOldAdvancedSearchMigrationsAsObsolete
   # ```
   class MarkOldAdvancedSearchMigrationsAsObsolete < ::Gitlab::Housekeeper::Keep
-    # Only obsolete migrations added before this
-    # milestones are stored in config/upgrade_path.yml
-    CUTOFF_MILESTONE = '17.3'
+    CUTOFF_MILESTONE = '16.11' # Only obsolete migrations added before this
 
     MIGRATIONS_PATH = 'ee/elastic/migrate'
     MIGRATION_REGEXP = /\A([0-9]+)_([_a-z0-9]*)\.rb\z/
@@ -112,7 +110,7 @@ module Keeps
       change.assignees = assignee
       change.changelog_ee = true
 
-      # rubocop:disable Gitlab/DocumentationLinks/HardcodedUrl -- Not running inside rails application
+      # rubocop:disable Gitlab/DocUrl -- Not running inside rails application
       change.description = <<~MARKDOWN
         This migration marks the #{version} #{migration_name} Advanced search migration as obsolete.
 
@@ -130,7 +128,7 @@ module Keeps
         to process the migration. Therefore we mark any Advanced search migrations added before the
         last required stop as obsolete.
       MARKDOWN
-      # rubocop:enable Gitlab/DocumentationLinks/HardcodedUrl
+      # rubocop:enable Gitlab/DocUrl
 
       change.changed_files = []
       add_obsolete_to_yaml(migration_data[:yaml_filename], migration_data[:yaml_content])

@@ -29,20 +29,14 @@ module Types
       Types::Organizations::GroupsProjectsSortEnum,
       description: 'Sort order for organization groups and projects.',
       null: true,
-      experiment: { milestone: '17.2' }
+      alpha: { milestone: '17.2' }
 
     field :organization_groups_projects_display,
       Types::Organizations::GroupsProjectsDisplayEnum,
       null: false,
       description: 'Default list view for organization groups and projects.',
-      experiment: { milestone: '17.2' }
+      alpha: { milestone: '17.2' }
     # rubocop:enable GraphQL/ExtractType
-
-    field :timezone,
-      GraphQL::Types::String,
-      null: true,
-      description: 'Timezone of the user.',
-      experiment: { milestone: '17.7' }
 
     def issues_sort
       user_preference.issues_sort&.to_sym

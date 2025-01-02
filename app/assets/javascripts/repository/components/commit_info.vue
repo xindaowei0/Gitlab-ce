@@ -69,7 +69,7 @@ export default {
 </script>
 
 <template>
-  <div class="well-segment commit gl-flex gl-w-full !gl-px-5 !gl-py-4">
+  <div class="well-segment commit gl-flex gl-min-h-8 gl-w-full gl-p-2">
     <user-avatar-link
       v-if="commit.author"
       :link-href="commit.author.webPath"
@@ -103,7 +103,7 @@ export default {
             :title="$options.i18n.toggleCommitDescription"
             :aria-label="$options.i18n.toggleCommitDescription"
             :selected="showDescription"
-            class="!gl-ml-0"
+            class="text-expander !gl-ml-0"
             icon="ellipsis_h"
             @click="toggleShowDescription"
           />

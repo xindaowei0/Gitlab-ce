@@ -1,10 +1,9 @@
 # frozen_string_literal: true
 
 class IdeController < ApplicationController
-  include Gitlab::Utils::StrongMemoize
   include WebIdeCSP
-  include RoutableActions
   include StaticObjectExternalStorageCSP
+  include Gitlab::Utils::StrongMemoize
   include ProductAnalyticsTracking
 
   before_action :authorize_read_project!, only: [:index]
@@ -13,7 +12,6 @@ class IdeController < ApplicationController
   before_action do
     push_frontend_feature_flag(:build_service_proxy)
     push_frontend_feature_flag(:reject_unsigned_commits_by_gitlab)
-    push_frontend_feature_flag(:web_ide_language_server, current_user)
   end
 
   feature_category :web_ide
@@ -41,15 +39,7 @@ class IdeController < ApplicationController
   private
 
   def authorize_read_project!
-    return @project if @project
-
-    path = params[:project_id]
-
-    @project = find_routable!(Project, path, request.fullpath, extra_authorization_proc: auth_proc)
-  end
-
-  def auth_proc
-    ->(project) { !project.pending_delete? }
+    render_404 unless can?(current_user, :read_project, project)
   end
 
   def ensure_web_ide_oauth_application!
@@ -73,11 +63,12 @@ class IdeController < ApplicationController
   end
 
   def project
-    return unless params[:project_id].present?
+    strong_memoize(:project) do
+      next unless params[:project_id].present?
 
-    Project.find_by_full_path(params[:project_id])
+      Project.find_by_full_path(params[:project_id])
+    end
   end
-  strong_memoize_attr :project
 
   def tracking_namespace_source
     project.namespace

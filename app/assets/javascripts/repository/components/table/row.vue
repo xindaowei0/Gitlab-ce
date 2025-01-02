@@ -5,7 +5,6 @@ import {
   GlLink,
   GlSkeletonLoader,
   GlTooltipDirective,
-  GlTruncate,
   GlLoadingIcon,
   GlIcon,
   GlHoverLoadDirective,
@@ -29,7 +28,6 @@ export default {
     GlSkeletonLoader,
     GlLoadingIcon,
     GlIcon,
-    GlTruncate,
     TimeagoTooltip,
     FileIcon,
     GlIntersectionObserver,
@@ -209,18 +207,19 @@ export default {
 
 <template>
   <tr class="tree-item">
-    <td class="tree-item-file-name gl-relative gl-flex gl-cursor-default gl-gap-2">
+    <td class="tree-item-file-name cursor-default position-relative">
       <component
         :is="linkComponent"
         ref="link"
         v-gl-hover-load="handlePreload"
+        v-gl-tooltip="{ placement: 'left', boundary: 'viewport' }"
         :title="fullPath"
         :to="routerLinkTo"
         :href="url"
         :class="{
           'is-submodule': isSubmodule,
         }"
-        class="tree-item-link gl-inline-flex gl-min-w-0"
+        class="tree-item-link str-truncated"
         data-testid="file-name-link"
       >
         <file-icon
@@ -229,17 +228,12 @@ export default {
           :folder="isFolder"
           :submodule="isSubmodule"
           :loading="path === loadingPath"
-          css-classes="gl-relative file-icon"
-          class="gl-relative gl-mr-2 gl-text-secondary"
-        /><gl-truncate
-          :text="fullPath"
-          position="end"
-          class="gl-min-w-0 gl-grow hover:gl-underline"
-          with-tooltip
-        />
+          css-classes="position-relative file-icon"
+          class="mr-1 position-relative text-secondary"
+        /><span class="position-relative">{{ fullPath }}</span>
       </component>
       <!-- eslint-disable @gitlab/vue-require-i18n-strings -->
-      <gl-badge v-if="lfsOid" variant="muted" data-testid="label-lfs">LFS</gl-badge>
+      <gl-badge v-if="lfsOid" variant="muted" class="ml-1" data-testid="label-lfs">LFS</gl-badge>
       <!-- eslint-enable @gitlab/vue-require-i18n-strings -->
       <template v-if="isSubmodule">
         @ <gl-link :href="submoduleTreeUrl" class="commit-sha">{{ shortSha }}</gl-link>
@@ -250,6 +244,7 @@ export default {
         :title="commitData.lockLabel"
         name="lock"
         :size="12"
+        class="ml-1"
       />
     </td>
     <td class="tree-commit cursor-default gl-hidden sm:gl-table-cell">
@@ -258,13 +253,13 @@ export default {
         v-safe-html:[$options.safeHtmlConfig]="commitData.titleHtml"
         :href="commitData.commitPath"
         :title="commitData.message"
-        class="str-truncated-100 tree-commit-link gl-text-subtle"
+        class="str-truncated-100 tree-commit-link gl-text-gray-600"
       />
       <gl-intersection-observer @appear="rowAppeared" @disappear="rowDisappeared">
         <gl-skeleton-loader v-if="showSkeletonLoader" :lines="1" />
       </gl-intersection-observer>
     </td>
-    <td class="tree-time-ago cursor-default gl-text-right gl-text-subtle">
+    <td class="tree-time-ago text-right cursor-default gl-text-gray-600">
       <gl-intersection-observer @appear="rowAppeared" @disappear="rowDisappeared">
         <timeago-tooltip v-if="commitData" :time="commitData.committedDate" />
       </gl-intersection-observer>

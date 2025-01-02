@@ -62,9 +62,9 @@ module LoginHelpers
   end
 
   # Requires Javascript driver.
-  def gitlab_sign_out(user = @current_user)
+  def gitlab_sign_out
     if has_testid?('super-sidebar')
-      click_on "#{user.name} user’s menu"
+      click_on "#{@current_user.name} user’s menu"
     else
       # This can be removed once https://gitlab.com/gitlab-org/gitlab/-/issues/420121 is complete.
       find(".header-user-dropdown-toggle").click
@@ -181,7 +181,7 @@ module LoginHelpers
         ),
         response_object: response_object
       }
-    }).merge(additional_info)
+    }).merge(additional_info) { |_, old_hash, new_hash| old_hash.merge(new_hash) }
   end
 
   def mock_auth_hash(provider, uid, email, additional_info: {}, response_object: nil, name: 'mockuser', groups: [])

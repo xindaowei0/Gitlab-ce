@@ -25,7 +25,6 @@ class Todo < ApplicationRecord
   OKR_CHECKIN_REQUESTED = 12 # This is an EE-only feature
   ADDED_APPROVER = 13 # This is an EE-only feature,
   SSH_KEY_EXPIRED = 14
-  SSH_KEY_EXPIRING_SOON = 15
 
   ACTION_NAMES = {
     ASSIGNED => :assigned,
@@ -41,8 +40,7 @@ class Todo < ApplicationRecord
     REVIEW_SUBMITTED => :review_submitted,
     OKR_CHECKIN_REQUESTED => :okr_checkin_requested,
     ADDED_APPROVER => :added_approver,
-    SSH_KEY_EXPIRED => :ssh_key_expired,
-    SSH_KEY_EXPIRING_SOON => :ssh_key_expiring_soon
+    SSH_KEY_EXPIRED => :ssh_key_expired
   }.freeze
 
   ACTIONS_MULTIPLE_ALLOWED = [Todo::MENTIONED, Todo::DIRECTLY_ADDRESSED, Todo::MEMBER_ACCESS_REQUESTED].freeze
@@ -107,6 +105,8 @@ class Todo < ApplicationRecord
     state :done
   end
 
+  after_save :keep_around_commit, if: :commit_id
+
   class << self
     # Returns all todos for the given group ids and their descendants.
     #
@@ -126,15 +126,6 @@ class Todo < ApplicationRecord
           for_project(Project.for_group(groups_and_descendants)),
           for_group(groups_and_descendants)
         ], remove_duplicates: false)
-    end
-
-    def pending_for_expiring_ssh_keys(ssh_key_ids)
-      where(
-        target_type: Key,
-        target_id: ssh_key_ids,
-        action: ::Todo::SSH_KEY_EXPIRING_SOON,
-        state: :pending
-      )
     end
 
     # Returns `true` if the current user has any todos for the given target with the optional given state.
@@ -162,13 +153,8 @@ class Todo < ApplicationRecord
     #
     # Returns an `Array` containing the IDs of the updated todos.
     def batch_update(**new_attributes)
-      # We force a `WHERE todo.id IN ()` SQL clause to circumvent issues where resolving todos
-      # associated to a specific group would also resolve other todos due to limitations of the
-      # `update_all` which doesn't handle UNIONs well.
-      ids_to_update = select(:id)
-      todos_to_update = where(id: ids_to_update)
       # Only update those that have different state
-      base = todos_to_update.where.not(state: new_attributes[:state]).except(:order)
+      base = where.not(state: new_attributes[:state]).except(:order)
       ids = base.pluck(:id)
 
       base.update_all(new_attributes.merge(updated_at: Time.current))
@@ -389,11 +375,11 @@ class Todo < ApplicationRecord
     self_added? && (assigned? || review_requested?)
   end
 
+  private
+
   def keep_around_commit
     project.repository.keep_around(self.commit_id, source: self.class.name)
   end
-
-  private
 
   def build_work_item_target_url
     ::Gitlab::UrlBuilder.build(

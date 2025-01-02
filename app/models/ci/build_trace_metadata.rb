@@ -5,23 +5,20 @@ module Ci
     include Ci::Partitionable
 
     MAX_ATTEMPTS = 5
-    self.table_name = :p_ci_build_trace_metadata
+    self.table_name = 'ci_build_trace_metadata'
     self.primary_key = :build_id
-
-    before_validation :set_project_id, on: :create
 
     belongs_to :build,
       ->(trace_metadata) { in_partition(trace_metadata) },
       class_name: 'Ci::Build',
       partition_foreign_key: :partition_id,
       inverse_of: :trace_metadata
-
     belongs_to :trace_artifact, # rubocop:disable Rails/InverseOf -- No clear relation to be used
       ->(metadata) { in_partition(metadata) },
       class_name: 'Ci::JobArtifact',
       partition_foreign_key: :partition_id
 
-    partitionable scope: :build, partitioned: true
+    partitionable scope: :build
 
     validates :build, presence: true
     validates :archival_attempts, presence: true
@@ -30,8 +27,18 @@ module Ci
       record = find_by(build_id: build_id, partition_id: partition_id)
       return record if record
 
-      upsert({ build_id: build_id, partition_id: partition_id }, unique_by: %w[build_id partition_id])
+      upsert({ build_id: build_id, partition_id: partition_id }, unique_by: unique_by_columns_for_upsert)
       find_by!(build_id: build_id, partition_id: partition_id)
+    end
+
+    # Temporary fix to correctly identify an unique index for upsert
+    # should be replaced with `%w[build_id partition_id]` in %17.5
+    def self.unique_by_columns_for_upsert
+      unique_indexes = connection.schema_cache.indexes(table_name).select(&:unique)
+      columns = %w[partition_id build_id]
+      return columns if unique_indexes.any? { |index| index.columns == columns }
+
+      columns.reverse
     end
 
     # The job is retried around 5 times during the 7 days retention period for
@@ -72,10 +79,6 @@ module Ci
 
     def backoff
       ::Gitlab::Ci::Trace::Backoff.new(archival_attempts).value_with_jitter
-    end
-
-    def set_project_id
-      self.project_id ||= build&.project_id
     end
   end
 end

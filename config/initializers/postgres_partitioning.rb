@@ -18,7 +18,6 @@ Gitlab::Database::Partitioning.register_models(
     Ci::BuildExecutionConfig,
     Ci::BuildName,
     Ci::BuildTag,
-    Ci::BuildTraceMetadata,
     Ci::BuildSource,
     Ci::Catalog::Resources::Components::Usage,
     Ci::Catalog::Resources::SyncEvent,
@@ -26,7 +25,6 @@ Gitlab::Database::Partitioning.register_models(
     Ci::JobAnnotation,
     Ci::JobArtifact,
     Ci::JobArtifactReport,
-    Ci::Pipeline,
     Ci::PipelineConfig,
     Ci::PipelineVariable,
     Ci::RunnerManagerBuild,
@@ -106,14 +104,19 @@ Gitlab::Database::Partitioning.register_tables(
   ]
 )
 
-# Enable partition management for the backfill table during web_hook_logs partitioning.
-# This way new partitions will be created as the trigger syncs new rows across to this table.
 Gitlab::Database::Partitioning.register_tables(
   [
     {
-      limit_connection_names: %i[main],
-      table_name: 'web_hook_logs_daily',
-      partitioned_column: :created_at, strategy: :daily, retain_for: 14.days
+      limit_connection_names: %i[ci],
+      table_name: 'p_ci_build_trace_metadata',
+      partitioned_column: :partition_id,
+      strategy: :ci_sliding_list,
+      next_partition_if: ->(latest_partition) {
+                           ::Feature.enabled?(:partition_ci_build_trace_metadata, :instance) &&
+                            latest_partition &&
+                            [100, 101].include?(latest_partition.values.max)
+                         },
+      detach_partition_if: proc { false }
     }
   ]
 )

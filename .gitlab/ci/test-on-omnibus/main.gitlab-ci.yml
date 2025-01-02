@@ -14,6 +14,11 @@ check-release-set:
     - .rules:prepare
     - .check-release-set
 
+download-knapsack-report:
+  extends:
+    - .download-knapsack-report
+    - .rules:download-knapsack
+
 # ==========================================
 # Test stage
 # ==========================================
@@ -68,8 +73,7 @@ instance:
     - .qa
   variables:
     QA_SCENARIO: Test::Instance::Image
-    QA_RUN_IN_PARALLEL: true
-    QA_PARALLEL_PROCESSES: 6
+    QA_RUN_IN_PARALLEL: false
   rules:
     - !reference [.rules:test:smoke-for-omnibus-mr, rules]
     - !reference [.rules:test:feature-flags-set, rules]  # always run instance to validate ff change
@@ -145,15 +149,12 @@ gitaly-transactions:
   extends:
     - .parallel
     - .qa
-    - .with-ignored-runtime-data
   parallel: 2
   variables:
     QA_SCENARIO: Test::Integration::Praefect
     QA_CAN_TEST_PRAEFECT: "true"
     KNAPSACK_TEST_FILE_PATTERN: "qa/specs/features/**/3_create/**/*_spec.rb"
     QA_GITALY_TRANSACTIONS_ENABLED: "true"
-    QA_RUN_IN_PARALLEL: true
-    QA_PARALLEL_PROCESSES: 6
   rules:
     - !reference [.rules:test:qa-parallel, rules]
     - if: $QA_SUITES =~ /Test::Instance::All/
@@ -192,7 +193,6 @@ gitaly-reftables-backend:
   extends:
     - .parallel
     - .qa
-    - .with-ignored-runtime-data
   parallel: 2
   variables:
     QA_SCENARIO: Test::Integration::Praefect
@@ -217,7 +217,6 @@ gitaly-reftables-enabled-backend-parallel:
   extends:
     - .qa
     - .parallel
-    - .with-ignored-runtime-data
   parallel: 2
   variables:
     QA_SCENARIO: Test::Integration::Praefect
@@ -237,7 +236,6 @@ git-sha256-repositories:
   extends:
     - .parallel
     - .qa
-    - .with-ignored-runtime-data
   parallel: 5
   variables:
     QA_SCENARIO: Test::Instance::Image
@@ -273,6 +271,7 @@ group-saml:
 oauth:
   extends:
     - .qa
+    - .failure-videos
   variables:
     QA_SCENARIO: Test::Instance::Image
     QA_GITLAB_HOSTNAME: "gitlab"
@@ -296,6 +295,7 @@ instance-saml:
 jira:
   extends:
     - .qa
+    - .failure-videos
   variables:
     QA_SCENARIO: Test::Integration::Jira
   rules:
@@ -351,6 +351,7 @@ mtls:
 mattermost:
   extends:
     - .qa
+    - .failure-videos
   variables:
     QA_SCENARIO: Test::Integration::Mattermost
   rules:
@@ -361,6 +362,7 @@ mattermost:
 registry:
   extends:
     - .qa
+    - .failure-videos
   variables:
     QA_SCENARIO: Test::Integration::Registry
   rules:
@@ -372,6 +374,7 @@ registry:
 repository-storage:
   extends:
     - .qa
+    - .failure-videos
   variables:
     QA_SCENARIO: Test::Instance::RepositoryStorage
   rules:
@@ -393,6 +396,7 @@ service-ping-disabled:
 smtp:
   extends:
     - .qa
+    - .failure-videos
   variables:
     QA_SCENARIO: Test::Integration::SMTP
   rules:
@@ -403,6 +407,7 @@ smtp:
 cloud-activation:
   extends:
     - .qa
+    - .failure-videos
   variables:
     QA_SCENARIO: Test::Instance::Image
     QA_RSPEC_TAGS: --tag cloud_activation
@@ -414,6 +419,7 @@ cloud-activation:
 large-setup:
   extends:
     - .qa
+    - .failure-videos
   variables:
     QA_SCENARIO: Test::Instance::Image
     QA_RSPEC_TAGS: --tag can_use_large_setup
@@ -446,6 +452,7 @@ elasticsearch:
 importers:
   extends:
     - .qa
+    - .failure-videos
   variables:
     QA_SCENARIO: Test::Integration::Import
     QA_MOCK_GITHUB: "true"
@@ -456,9 +463,14 @@ importers:
 
 # ========== ai-gateway ===========
 
-ai-gateway:
+.ai-gateway-base:
   extends:
     - .qa
+    - .failure-videos
+
+ai-gateway:
+  extends:
+    - .ai-gateway-base
   variables:
     QA_SCENARIO: Test::Integration::AiGateway
   rules:
@@ -468,7 +480,7 @@ ai-gateway:
 
 ai-gateway-no-seat-assigned:
   extends:
-    - .qa
+    - .ai-gateway-base
   variables:
     QA_SCENARIO: Test::Integration::AiGatewayNoSeatAssigned
   rules:
@@ -478,12 +490,12 @@ ai-gateway-no-seat-assigned:
 
 ai-gateway-no-add-on:
   extends:
-    - .qa
+    - .ai-gateway-base
   variables:
     QA_SCENARIO: Test::Integration::AiGatewayNoAddOn
   before_script:
     - export QA_EE_ACTIVATION_CODE=$QA_EE_ACTIVATION_CODE_NO_ADD_ON
-    - !reference [.qa, before_script]
+    - !reference [.ai-gateway-base, before_script]
   rules:
     - !reference [.rules:test:qa, rules]
     - if: $QA_SUITES =~ /Test::Integration::AiGatewayNoAddOn/
@@ -491,12 +503,12 @@ ai-gateway-no-add-on:
 
 ai-gateway-no-license:
   extends:
-    - .qa
+    - .ai-gateway-base
   variables:
     QA_SCENARIO: Test::Integration::AiGatewayNoLicense
   before_script:
     - unset QA_EE_LICENSE
-    - !reference [.qa, before_script]
+    - !reference [.ai-gateway-base, before_script]
   rules:
     - !reference [.rules:test:qa, rules]
     - if: $QA_SUITES =~ /Test::Integration::AiGatewayNoLicense/
@@ -507,6 +519,7 @@ ai-gateway-no-license:
 continuous-vulnerabiity-scanning:
   extends:
     - .qa
+    - .failure-videos
   variables:
     QA_SCENARIO: Test::Integration::ContinuousVulnerabilityScanning
     QA_MOCK_GITHUB: "true"
@@ -562,12 +575,9 @@ e2e-test-report:
   variables:
     ALLURE_RESULTS_GLOB: "gitlab-qa-run-*/**/allure-results"
 
-upload-test-runtime-data:
+upload-knapsack-report:
   extends:
-    - .upload-test-runtime-data
-    - .rules:report:upload-test-runtime-data
-  variables:
-    QA_JSON_REPORT_FILE_PATTERN: $CI_PROJECT_DIR/gitlab-qa-run-*/gitlab-*-qa-*/rspec-*.json
+    - .upload-knapsack-report
 
 export-test-metrics:
   extends:
