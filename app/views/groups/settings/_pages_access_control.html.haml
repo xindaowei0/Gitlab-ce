@@ -1,0 +1,7 @@
+- return unless Gitlab.config.pages.access_control
+
+.form-group.gl-form-group{ role: 'group' }
+= f.label :force_pages_access_control, _('Pages access control'), class: 'gl-block col-form-label'
+= f.gitlab_ui_checkbox_component :force_pages_access_control, s_('Restrict access to only Project Members on all group projects')
+%small.form-text.gl-text-secondary
+  = _("This setting applies to all projects in the group. If enabled, only project members will have access to Pages sites.")

@@ -40258,6 +40258,9 @@ msgstr ""
 msgid "Pages Domain"
 msgstr ""
 
+msgid "Pages access control"
+msgstr ""
+
 msgid "PagesDomain|Certificate Key is too long. (Max %d bytes)"
 msgstr ""
 
@@ -47469,6 +47472,9 @@ msgid "Restoring projects"
 msgstr ""
 
 msgid "Restrict access by IP address"
+msgstr ""
+
+msgid "Restrict access to only Project Members on all group projects"
 msgstr ""
 
 msgid "Restrict membership by email domain"
@@ -57750,6 +57756,9 @@ msgid "This repository was last checked %{last_check_timestamp}. The check passe
 msgstr ""
 
 msgid "This resource has no comments to summarize"
+msgstr ""
+
+msgid "This setting applies to all projects in the group. If enabled, only project members will have access to Pages sites."
 msgstr ""
 
 msgid "This setting can be overridden in each project."
