@@ -200,8 +200,9 @@ include:
       when: never
     - *process-test-results
 
-.rules:report:upload-test-runtime-data:
+.rules:report:upload-knapsack-report:
   rules:
     - <<: *not-canonical-project
       when: never
-    - *default-branch
+    - if: '$KNAPSACK_GENERATE_REPORT == "true"'
+      when: always
