@@ -1214,11 +1214,10 @@ vulnerability_finding:
 scanner:
   - findings
   - security_findings
-identifiers: &identifiers_definition
+primary_identifier:
   - finding_identifiers
   - findings
   - primary_findings
-primary_identifier: *identifiers_definition
 initial_finding_pipeline: *pipeline_definition
 latest_finding_pipeline: *pipeline_definition
 vulnerability_read:

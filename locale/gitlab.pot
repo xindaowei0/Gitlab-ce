@@ -1422,9 +1422,6 @@ msgid_plural "%{strong_start}%{terraform_states_count}%{strong_end} Terraform St
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "%{strong_start}Read %{help_link_start}these instructions%{help_link_end} to understand the implications of enabling this setting.%{strong_end} Removed members no longer have access to this top-level group, its subgroups, and their projects."
-msgstr ""
-
 msgid "%{tabname} changed"
 msgstr ""
 
@@ -15505,7 +15502,7 @@ msgstr ""
 msgid "ContainerRegistry|No container image tags are protected."
 msgstr ""
 
-msgid "ContainerRegistry|No container repositories are protected yet."
+msgid "ContainerRegistry|No container repositories are protected."
 msgstr ""
 
 msgid "ContainerRegistry|Not yet scheduled"
@@ -15538,7 +15535,7 @@ msgstr ""
 msgid "ContainerRegistry|Push an image"
 msgstr ""
 
-msgid "ContainerRegistry|Registry cleanup disabled. Either no cleanup policies enabled, or this project has no container images."
+msgid "ContainerRegistry|Registry cleanup disabled. Either no cleanup policies are enabled, or this project has no container images."
 msgstr ""
 
 msgid "ContainerRegistry|Regular expression without the \\A and \\z anchors."
@@ -15574,9 +15571,6 @@ msgid "ContainerRegistry|Save storage space by automatically deleting tags from 
 msgstr ""
 
 msgid "ContainerRegistry|Set cleanup rules"
-msgstr ""
-
-msgid "ContainerRegistry|Set rules to automatically remove unused image tags to save storage space."
 msgstr ""
 
 msgid "ContainerRegistry|Set up cleanup"
@@ -17952,9 +17946,6 @@ msgid "DastProfiles|Excluded paths"
 msgstr ""
 
 msgid "DastProfiles|Excluded paths (optional)"
-msgstr ""
-
-msgid "DastProfiles|Field must not be blank"
 msgstr ""
 
 msgid "DastProfiles|Hide debug messages"
@@ -23696,9 +23687,6 @@ msgid "Failed to upload object map file"
 msgstr ""
 
 msgid "Failure"
-msgstr ""
-
-msgid "False"
 msgstr ""
 
 msgid "Fast timeout"
@@ -35429,9 +35417,6 @@ msgstr ""
 msgid "MlExperimentTracking|CI Job"
 msgstr ""
 
-msgid "MlExperimentTracking|Candidate %{id}"
-msgstr ""
-
 msgid "MlExperimentTracking|Candidate removed"
 msgstr ""
 
@@ -35513,6 +35498,9 @@ msgstr ""
 msgid "MlExperimentTracking|Machine learning experiment tracking"
 msgstr ""
 
+msgid "MlExperimentTracking|Model candidate details"
+msgstr ""
+
 msgid "MlExperimentTracking|Model experiments"
 msgstr ""
 
@@ -35553,9 +35541,6 @@ msgid "MlExperimentTracking|Value"
 msgstr ""
 
 msgid "MlExperimentTracking|Version"
-msgstr ""
-
-msgid "MlExperimentTracking|by %{author}"
 msgstr ""
 
 msgid "MlModelRegistry|%d model"
@@ -35664,9 +35649,6 @@ msgstr ""
 msgid "MlModelRegistry|Description"
 msgstr ""
 
-msgid "MlModelRegistry|Details & Metadata"
-msgstr ""
-
 msgid "MlModelRegistry|Drop or %{linkStart}select%{linkEnd} artifacts to attach"
 msgstr ""
 
@@ -35757,9 +35739,6 @@ msgstr ""
 msgid "MlModelRegistry|Metadata"
 msgstr ""
 
-msgid "MlModelRegistry|Metric"
-msgstr ""
-
 msgid "MlModelRegistry|Model card"
 msgstr ""
 
@@ -35770,6 +35749,9 @@ msgid "MlModelRegistry|Model deleted successfully"
 msgstr ""
 
 msgid "MlModelRegistry|Model name"
+msgstr ""
+
+msgid "MlModelRegistry|Model performance"
 msgstr ""
 
 msgid "MlModelRegistry|Model registry"
@@ -35806,9 +35788,6 @@ msgid "MlModelRegistry|No description available. To add a description, click \"E
 msgstr ""
 
 msgid "MlModelRegistry|No description provided"
-msgstr ""
-
-msgid "MlModelRegistry|No logged artifacts."
 msgstr ""
 
 msgid "MlModelRegistry|No logged metadata"
@@ -35848,9 +35827,6 @@ msgid "MlModelRegistry|Setting up the client"
 msgstr ""
 
 msgid "MlModelRegistry|Status"
-msgstr ""
-
-msgid "MlModelRegistry|Step %{step}"
 msgstr ""
 
 msgid "MlModelRegistry|Subfolder"
@@ -39932,7 +39908,7 @@ msgstr ""
 msgid "PackageRegistry|Name pattern"
 msgstr ""
 
-msgid "PackageRegistry|No packages are protected yet."
+msgid "PackageRegistry|No packages are protected."
 msgstr ""
 
 msgid "PackageRegistry|Npm"
@@ -46670,6 +46646,9 @@ msgid "Removed an issue from an epic."
 msgstr ""
 
 msgid "Removed linked item %{issue_ref}."
+msgstr ""
+
+msgid "Removed members no longer have access to this top-level group, its sub-groups, and their projects."
 msgstr ""
 
 msgid "Removed parent epic %{epic_ref}."
@@ -58571,9 +58550,6 @@ msgstr ""
 msgid "Todos|Filter to-do items"
 msgstr ""
 
-msgid "Todos|First sent %{timeago}"
-msgstr ""
-
 msgid "Todos|Give yourself a pat on the back!"
 msgstr ""
 
@@ -58689,21 +58665,6 @@ msgstr ""
 msgid "Todos|Select this item to sign in with SAML and view it."
 msgstr ""
 
-msgid "Todos|Snoozed"
-msgstr ""
-
-msgid "Todos|Snoozed until %{date}"
-msgstr ""
-
-msgid "Todos|Snoozed until %{day}, %{time}"
-msgstr ""
-
-msgid "Todos|Snoozed until %{time}"
-msgstr ""
-
-msgid "Todos|Snoozed until tomorrow, %{time}"
-msgstr ""
-
 msgid "Todos|Someone"
 msgstr ""
 
@@ -58717,9 +58678,6 @@ msgid "Todos|The pipeline failed"
 msgstr ""
 
 msgid "Todos|There are no done to-do items yet."
-msgstr ""
-
-msgid "Todos|There are no snoozed to-do items yet."
 msgstr ""
 
 msgid "Todos|To Do"
@@ -58741,9 +58699,6 @@ msgid "Todos|When an issue or merge request is assigned to you, or when you rece
 msgstr ""
 
 msgid "Todos|When to-do items are done, they will appear here."
-msgstr ""
-
-msgid "Todos|When to-do items are snoozed, they will appear here."
 msgstr ""
 
 msgid "Todos|Work item"
@@ -59550,9 +59505,6 @@ msgid "Trigger|Trigger description"
 msgstr ""
 
 msgid "Troubleshoot failed CI/CD jobs with Root Cause Analysis."
-msgstr ""
-
-msgid "True"
 msgstr ""
 
 msgid "Trust user"
