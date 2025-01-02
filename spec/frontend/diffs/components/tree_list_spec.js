@@ -67,6 +67,7 @@ describe('Diffs tree list component', () => {
           mutations: { ...mutations },
           actions: {
             toggleTreeOpen: actions.toggleTreeOpen,
+            setTreeOpen: actions.setTreeOpen,
             goToFile: actions.goToFile,
             setRenderTreeList: setRenderTreeListMock,
           },
@@ -105,7 +106,7 @@ describe('Diffs tree list component', () => {
         addedLines: 0,
         changed: true,
         deleted: false,
-        fileHash: 'test',
+        fileHash: 'apptest',
         key: 'test.rb',
         name: 'test.rb',
         path: 'app/test.rb',
@@ -222,6 +223,19 @@ describe('Diffs tree list component', () => {
 
       await nextTick();
       expect(getScroller().props('items')).toHaveLength(5);
+    });
+
+    it('calls setTreeOpen', async () => {
+      jest.spyOn(store, 'dispatch').mockReturnValue(undefined);
+
+      store.state.diffs.currentDiffFileId = 'apptest';
+
+      await nextTick();
+
+      expect(store.dispatch).toHaveBeenCalledWith('diffs/setTreeOpen', {
+        opened: true,
+        path: 'app',
+      });
     });
   });
 
