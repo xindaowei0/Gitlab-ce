@@ -68,6 +68,9 @@ module Gitlab
             desc: "Custom docker hostname if remote docker instance is used, like docker-in-docker, " \
               "only applicable when --create-cluster is true",
             type: :string
+          option :config_type,
+            desc: "Configuration type to add to the cluster (e.g., ai_gateway)",
+            type: :string
           option :gitlab_domain,
             desc: "Domain for deployed app, default to (your host IP).nip.io",
             type: :string
@@ -116,7 +119,8 @@ module Gitlab
               :host_registry_port
             )
 
-            installation(name, Cng::Deployment::Configurations::Kind.new(**configuration_args)).create
+            configuration_class = get_configuration_class(options[:config_type])
+            installation(name, configuration_class.new(**configuration_args)).create
           end
 
           private
@@ -160,6 +164,20 @@ module Gitlab
 
               # merge default option lazily to not fetch ip_address_list every time class is loaded
               opts.merge!({ gitlab_domain: "#{Socket.ip_address_list.detect(&:ipv4_private?).ip_address}.nip.io" })
+            end
+          end
+
+          def get_configuration_class(config_type)
+            configurations = {
+              nil => Cng::Deployment::Configurations::Kind,
+              'ai_gateway' => Cng::Deployment::Configurations::AiGateway,
+              # Add more configurations here as needed:
+              # 'some_config' => Cng::Deployment::Configurations::SomeConfig,
+            }
+
+            configurations.fetch(config_type) do
+              available_configs = configurations.keys.compact.join(', ')
+              raise Thor::Error, "Unknown configuration type: #{config_type}. Available types: #{available_configs}"
             end
           end
         end

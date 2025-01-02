@@ -165,6 +165,13 @@ cng-registry:
     EXTRA_DEPLOY_VALUES: --env COVERBAND_ENABLED=${COVERBAND_ENABLED}
     QA_SCENARIO: Test::Integration::Registry
 
+cng-ai-gateway:
+  extends: .cng-test-no-parallel
+  variables:
+    DEPLOYMENT_TYPE: kind
+    EXTRA_DEPLOY_VALUES: --env COVERBAND_ENABLED=${COVERBAND_ENABLED} --config-type ai-gateway
+    QA_SCENARIO: Test::Integration::AiGateway
+
 cng-instance-selective-parallel:
   extends: .cng-test-parallel
   variables:
