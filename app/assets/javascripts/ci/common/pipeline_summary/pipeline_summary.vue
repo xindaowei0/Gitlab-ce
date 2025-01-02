@@ -169,10 +169,10 @@ export default {
         </div>
         <pipeline-mini-graph
           data-testid="pipeline-summary-pipeline-mini-graph"
-          :downstream="downstream"
+          :downstream-pipelines="downstream"
           :pipeline-path="pipelinePath"
-          :stages="stages"
-          :upstream="upstream"
+          :pipeline-stages="stages"
+          :upstream-pipeline="upstream"
           @jobActionExecuted="onJobActionExecuted"
         />
       </div>

@@ -3,10 +3,12 @@ import { GlIcon, GlTooltipDirective } from '@gitlab/ui';
 import { __ } from '~/locale';
 import { keepLatestDownstreamPipelines } from '~/ci/pipeline_details/utils/parsing_utils';
 import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
+import { normalizeDownstreamPipelines, normalizeStages } from './utils/data_utils';
 import DownstreamPipelines from './downstream_pipelines.vue';
 import PipelineStages from './pipeline_stages.vue';
 /**
- * Renders the GraphQL instance of the pipeline mini graph.
+ * Renders the pipeline mini graph.
+ * All REST data passed in is formatted to GraphQL.
  */
 export default {
   name: 'PipelineMiniGraph',
@@ -24,7 +26,7 @@ export default {
     PipelineStages,
   },
   props: {
-    downstream: {
+    downstreamPipelines: {
       type: Array,
       required: false,
       default: () => [],
@@ -39,7 +41,7 @@ export default {
       required: false,
       default: '',
     },
-    stages: {
+    pipelineStages: {
       type: Array,
       required: true,
     },
@@ -51,8 +53,8 @@ export default {
   },
   emits: ['jobActionExecuted', 'miniGraphStageClick'],
   computed: {
-    downstreamPipelines() {
-      return keepLatestDownstreamPipelines(this.downstream);
+    formattedDownstreamPipelines() {
+      return normalizeDownstreamPipelines(this.downstreamPipelines);
     },
     hasDownstreamPipelines() {
       return Boolean(this.downstreamPipelines.length);
@@ -60,14 +62,17 @@ export default {
     hasUpstreamPipeline() {
       return this.upstreamPipeline?.id;
     },
-    pipelineStages() {
-      return this.stages || [];
+    latestDownstreamPipelines() {
+      return keepLatestDownstreamPipelines(this.formattedDownstreamPipelines);
     },
-    upstreamPipeline() {
-      return this.upstream;
+    formattedStages() {
+      return normalizeStages(this.pipelineStages);
+    },
+    upstreamPipelineStatus() {
+      return this.upstreamPipeline?.detailedStatus || this.upstreamPipeline?.details?.status;
     },
     upstreamTooltipText() {
-      return `${this.upstreamPipeline?.project?.name} - ${this.upstreamPipeline?.detailedStatus?.label}`;
+      return `${this.upstreamPipeline?.project?.name} - ${this.upstreamPipelineStatus?.label}`;
     },
   },
 };
@@ -80,7 +85,7 @@ export default {
       v-gl-tooltip.hover
       :title="upstreamTooltipText"
       :aria-label="upstreamTooltipText"
-      :status="upstreamPipeline.detailedStatus"
+      :status="upstreamPipelineStatus"
       :show-tooltip="false"
       class="gl-align-middle"
       data-testid="pipeline-mini-graph-upstream"
@@ -94,7 +99,7 @@ export default {
     />
     <pipeline-stages
       :is-merge-train="isMergeTrain"
-      :stages="pipelineStages"
+      :stages="formattedStages"
       @jobActionExecuted="$emit('jobActionExecuted')"
       @miniGraphStageClick="$emit('miniGraphStageClick')"
     />
@@ -107,7 +112,7 @@ export default {
     />
     <downstream-pipelines
       v-if="hasDownstreamPipelines"
-      :pipelines="downstreamPipelines"
+      :pipelines="latestDownstreamPipelines"
       :pipeline-path="pipelinePath"
       data-testid="pipeline-mini-graph-downstream"
     />
