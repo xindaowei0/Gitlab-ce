@@ -138,6 +138,33 @@ export default {
         return [];
       }
       return this.sourceUsers?.nodes || [];
+
+      /*
+      return this.sourceUser?.nodes.concat(
+        [
+          {
+            "__typename": "ImportSourceUser",
+            "id": null,
+            "sourceUsername": null,
+            "sourceName": "",
+            "sourceHostname": "https://source.instance.com",
+            "sourceUserIdentifier": 1234567,
+            "status": "PENDING_REASSIGNMENT",
+            "reassignmentError": null,
+            "placeholderUser": {
+              "__typename": "UserCore",
+              "id": "gid://gitlab/User/0",
+              "avatarUrl": "https://www.gravatar.com/avatar/50b2669ba66057e8096a0fa10645934f47e4de27bdb2eea34c4042c6880a9ffa?s=80&d=identicon",
+              "name": "Placeholder Administrator",
+              "username": "root_placeholder_user_1",
+              "webUrl": "http://127.0.0.1:3000/root_placeholder_user_1",
+              "webPath": "/root_placeholder_user_1"
+            },
+            "reassignToUser": null
+          }          
+        ]
+      ) || [];
+      */
     },
     pageInfo() {
       return this.sourceUsers?.pageInfo || {};

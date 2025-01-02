@@ -230,9 +230,9 @@ Users with the Owner role for a top-level group can reassign contributions and m
 from placeholder users to existing active (non-bot) users.
 On the destination instance, users with the Owner role for a top-level group can:
 
-- Request users to accept reassignment of contributions and membership [in the UI](#request-reassignment-in-ui).
+- Request users to accept reassignment of contributions and membership [in the UI](#request-reassignment-in-ui)or via a [CSV file](#request-reassignment-by-using-a-csv-file), which is recommended for large numbers of placeholder users. In both cases users will receive a request by email to accept or reject the reassignment.
   The reassignment process starts only after the selected user [accepts the reassignment request](#accept-contribution-reassignment),
-  which is sent to them by email.
+  
 - Choose not to reassign contributions and memberships, and [keep them with placeholder users](#keep-as-placeholder).
 
 All the contributions initially assigned to a single placeholder user can only be reassigned to a single active regular
@@ -308,6 +308,43 @@ To request reassignment of contributions and memberships:
 Contributions of only one placeholder user can be reassigned to an active non-bot user on destination instance.
 
 Before a user accepts the reassignment, you can [cancel the request](#cancel-reassignment-request).
+
+#### Request reassignment by using a CSV file
+
+Prerequisites:
+
+- You must have the Owner role of the group.
+
+Reassigning by using a CSV file is recommended, especially for a large number of placeholder users.
+You can download a pre-filled CSV template to streamline the process. This template is pre-filled with
+information about the import and users on source instance:
+
+- `Source host`
+- `Import type`
+- `Source user identifier`
+- `Source user name`
+- `Source username`
+
+Don't update the `Source host`, `Import type`, or `Source user identifier` data, because this information is used to
+find the corresponding record in the database after completed CSV file is uploaded.
+
+The data `Source user name` and `Source username` is used to help you identify the source user and isn't used after the
+CSV upload.
+
+To request reassignment of contributions and memberships by using a CSV file:
+
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Manage > Members**.
+1. Select the **Placeholders** tab.
+1. Select **Reassign with CSV**.
+1. Download the pre-filled CSV template.
+1. Fill in data for either `GitLab username` or `GitLab public email`, which is used to find the GitLab user on the
+   destination instance. You must use only public email addresses for reassignment.
+1. Upload completed and reviewed CSV file.
+1. Select **Reassign**.
+
+After you select **Reassign**, the reassignment process starts and users receive an email to review and accept the
+contributions reassigned to them.
 
 #### Keep as placeholder
 
