@@ -1,5 +1,6 @@
 <script>
 import { GlButton, GlDisclosureDropdownItem, GlLoadingIcon, GlModal, GlLink } from '@gitlab/ui';
+import produce from 'immer';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import Tracking from '~/tracking';
 import { __, s__ } from '~/locale';
@@ -16,6 +17,7 @@ import {
 import { findHierarchyWidgets, findLinkedItemsWidget } from '../utils';
 import updateWorkItemMutation from '../graphql/update_work_item.mutation.graphql';
 import workItemByIidQuery from '../graphql/work_item_by_iid.query.graphql';
+import workItemByIdQuery from '../graphql/work_item_by_id.query.graphql';
 import workItemLinkedItemsQuery from '../graphql/work_item_linked_items.query.graphql';
 import workItemOpenChildCountQuery from '../graphql/open_child_count.query.graphql';
 
@@ -58,6 +60,11 @@ export default {
       type: Boolean,
       required: false,
       default: false,
+    },
+    parentId: {
+      type: String,
+      required: false,
+      default: null,
     },
   },
   data() {
@@ -239,6 +246,48 @@ export default {
               id: this.workItemId,
               stateEvent: this.isWorkItemOpen ? STATE_EVENT_CLOSE : STATE_EVENT_REOPEN,
             },
+          },
+          update: (store) => {
+            if (!this.parentId) {
+              return;
+            }
+
+            const parent = store.readQuery({
+              query: workItemByIdQuery,
+              variables: {
+                id: this.parentId,
+              },
+            });
+
+            if (!parent) {
+              return;
+            }
+
+            const updatedParent = produce(parent, (draft) => {
+              const hierarchyWidget = findHierarchyWidgets(draft.workItem.widgets);
+
+              const counts = hierarchyWidget.rolledUpCountsByType.find(
+                (i) => i.workItemType.name === this.workItemType,
+              );
+
+              const isClosing = this.isWorkItemOpen;
+
+              if (isClosing) {
+                counts.countsByState.closed += 1;
+                counts.countsByState.opened -= 1;
+              } else {
+                counts.countsByState.closed -= 1;
+                counts.countsByState.opened += 1;
+              }
+            });
+
+            store.writeQuery({
+              query: workItemByIdQuery,
+              variables: {
+                id: this.parentId,
+              },
+              data: updatedParent,
+            });
           },
         });
 
