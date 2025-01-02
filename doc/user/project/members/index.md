@@ -1,6 +1,6 @@
 ---
-stage: Tenant Scale
-group: Organizations
+stage: Data Stores
+group: Tenant Scale
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
@@ -27,7 +27,7 @@ Indirect membership can be inherited, shared, or inherited shared.
 | --------------------------------------------- | ------------------ |
 | Direct | The user is added directly to the current group or project. |
 | Inherited | The user is a member of a parent group that contains the current group or project. |
-| [Shared](sharing_projects_groups.md) | The user is a member of a group invited to the current group or project. |
+| [Shared](share_project_with_groups.md) | The user is a member of a group invited to the current group or project. |
 | [Inherited shared](../members/sharing_projects_groups.md#invite-a-group-to-a-group) | The user is a member of a group invited to an ancestor of the current group or project. |
 | Indirect | An umbrella term for inherited, shared, or inherited shared members. |
 
@@ -184,7 +184,7 @@ If a user is:
 Prerequisites:
 
 - To remove direct members that have the:
-  - Maintainer, Developer, Reporter, Planner, or Guest role, you must have the Maintainer role.
+  - Maintainer, Developer, Reporter, or Guest role, you must have the Maintainer role.
   - Owner role, you must have the Owner role.
 - Optional. Unassign the member from all issues and merge requests that
   are assigned to them.

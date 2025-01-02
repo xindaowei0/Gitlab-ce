@@ -68,16 +68,6 @@
     "BoardEpic",
     "Epic"
   ],
-  "ExpressionInterface": [
-    "BooleanExpression",
-    "IntegerExpression",
-    "StringExpression"
-  ],
-  "ExpressionValue": [
-    "BooleanExpression",
-    "IntegerExpression",
-    "StringExpression"
-  ],
   "ExternalAuditEventDestinationInterface": [
     "ExternalAuditEventDestination",
     "InstanceExternalAuditEventDestination"
@@ -177,7 +167,6 @@
     "Note"
   ],
   "RoleInterface": [
-    "AdminMemberRole",
     "MemberRole",
     "StandardRole"
   ],
@@ -272,6 +261,7 @@
     "WorkItemWidgetParticipants",
     "WorkItemWidgetProgress",
     "WorkItemWidgetRequirementLegacy",
+    "WorkItemWidgetRolledupDates",
     "WorkItemWidgetStartAndDueDate",
     "WorkItemWidgetStatus",
     "WorkItemWidgetTestReports",

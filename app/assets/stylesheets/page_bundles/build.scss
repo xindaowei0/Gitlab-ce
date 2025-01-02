@@ -147,7 +147,7 @@
   font-family: $monospace-font;
   padding: $gl-padding-8 $input-horizontal-padding;
   margin: 0 0 $gl-padding-8;
-  font-size: $code-font-size-fixed;
+  font-size: 13px;
   word-break: break-all;
   word-wrap: break-word;
   color: color-yiq($builds-log-bg);
@@ -176,7 +176,7 @@
 }
 
 .job-log-line-number {
-  @apply gl-text-subtle;
+  @apply gl-text-gray-500;
   padding-right: $gl-padding-8;
   margin-right: $gl-padding-8;
   min-width: $job-line-number-width;
@@ -187,14 +187,14 @@
   &:active,
   &:visited {
     text-decoration: underline;
-    @apply gl-text-subtle;
+    color: $gray-500;
   }
 }
 
 .job-log-time {
   padding-right: $gl-padding-8;
   margin-right: $gl-padding-8;
-  @apply gl-text-subtle;
+  color: $gray-500;
   user-select: none;
   flex-shrink: 0;
 

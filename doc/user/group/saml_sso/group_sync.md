@@ -1,6 +1,6 @@
 ---
-stage: Fulfillment
-group: Provision
+stage: Software Supply Chain Security
+group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
@@ -54,28 +54,7 @@ To link the SAML groups:
 1. Select **Save**.
 1. Repeat to add additional group links if required.
 
-![SAML Group Links](img/saml_group_links_v17_8.png)
-
-### GitLab Duo seat assignment
-
-DETAILS:
-**Tier:** Premium, Ultimate
-**Offering:** GitLab.com
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/480766) for GitLab.com in GitLab 17.8 [with a flag](../../../administration/feature_flags.md) named `saml_groups_duo_pro_add_on_assignment`. Disabled by default.
-
-Prerequisites:
-
-- An active [GitLab Duo add-on subscription](../../../subscriptions/subscription-add-ons.md)
-
-SAML Group Sync can manage GitLab Duo seat assignment and removal based on IdP group membership. Seats are only assigned when there are seats remaining in the subscription.  
-
-1. When [configuring a SAML Group Link](#configure-saml-group-links), select the **Assign GitLab Duo seats to users in this group** checkbox.
-1. Select **Save**.
-1. Repeat to add additional group links for all SAML users that should be assigned a GitLab Duo Pro or GitLab Duo Enterprise seat.
-   GitLab Duo seats are unassigned for users whose identity provider group memberships do not match a group link with this setting enabled.
-
-The checkbox does not appear for groups without an active GitLab Duo add-on subscription.
+![SAML Group Links](img/saml_group_links_v13_9.png)
 
 ### Self-managed GitLab with multiple SAML IdPs
 
@@ -241,8 +220,7 @@ To integrate Microsoft Azure AD, you:
 
 To configure for a GitLab.com group:
 
-1. On the left sidebar, select **Search or go to** and find your group.
-   This group must be at the top level.
+1. On the left sidebar, select **Search or go to** and find your top-level group.
 1. Select **Settings > SAML SSO**.
 1. Configure [SAML SSO for the group](../../../user/group/saml_sso/index.md).
 1. In the **Microsoft Azure integration** section, select the **Enable Microsoft Azure integration for this group** checkbox.
@@ -285,8 +263,7 @@ When global group memberships lock is enabled:
   - Share a project with other groups.
 
     NOTE:
-    You cannot set groups or subgroups as [Code Owners](../../project/codeowners/index.md).
-    The Code Owners feature requires direct group memberships, which are not possible when this lock is enabled.
+    This limits the use of groups in other product features such as [adding a group as a Code Owner](../../project/codeowners/index.md#add-a-group-as-a-code-owner).
 
   - Invite members to a project created in a group.
 

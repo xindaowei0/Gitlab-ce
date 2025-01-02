@@ -186,8 +186,7 @@ For a quick overview, items that are exported include:
 - Design management files and data
 - LFS objects
 - Issue boards
-- CI/CD pipelines
-- Pipeline schedules (inactive and assigned to the user who initiated the import)
+- CI/CD pipelines and pipeline schedules
 - Protected branches and tags
 - Push rules
 - Emoji reactions
@@ -198,7 +197,6 @@ For a quick overview, items that are exported include:
 - Some merge request approval rules:
   - [Approvals for protected branches](../merge_requests/approvals/rules.md#approvals-for-protected-branches)
   - [Eligible approvers](../merge_requests/approvals/rules.md#eligible-approvers)
-- Vulnerability report ([introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/501466) in GitLab 17.7)
 
 #### Project items that are not exported
 
@@ -219,7 +217,6 @@ Items that are **not** exported include:
 - Security policies associated with your project
 - Links between issues and linked items
 - Links to related merge requests
-- Pipeline schedule variables
 
 Migrating projects with file exports uses the same export and import mechanisms as creating projects from templates at the [group](../../group/custom_project_templates.md) and
 [instance](../../../administration/custom_project_templates.md) levels. Therefore, the list of exported items is the same.

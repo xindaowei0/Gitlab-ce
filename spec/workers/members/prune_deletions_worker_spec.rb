@@ -53,14 +53,10 @@ RSpec.describe Members::PruneDeletionsWorker, :saas, feature_category: :seat_cos
           end
 
           it 'logs monitoring data' do
-            allow(Gitlab::AppLogger).to receive(:info)
-
             expect(Gitlab::AppLogger).to receive(:info).with(
-              message: 'Processed scheduled member deletion',
               user_id: user.id,
               namespace_id: group.id,
-              destroyed_count: 1,
-              destroy_duration_s: an_instance_of(Float)
+              destroyed_count: 1
             )
 
             perform_work

@@ -106,7 +106,7 @@ describe('WorkItemLinkChild', () => {
   describe('when clicking on expand button', () => {
     it('fetches and displays children of item when clicking on expand button', async () => {
       createComponent();
-      await findExpandButton().vm.$emit('click', { stopPropagation: jest.fn() });
+      await findExpandButton().vm.$emit('click');
 
       expect(findExpandButton().props('loading')).toBe(true);
       await waitForPromises();
@@ -117,7 +117,7 @@ describe('WorkItemLinkChild', () => {
 
     it('does not render border on `WorkItemLinkChildContents` container', async () => {
       createComponent();
-      await findExpandButton().vm.$emit('click', { stopPropagation: jest.fn() });
+      await findExpandButton().vm.$emit('click');
 
       expect(findWorkItemLinkChildContentsContainer().classes()).not.toContain('!gl-border-b-1');
     });
@@ -134,8 +134,8 @@ describe('WorkItemLinkChild', () => {
       const childrenNodes = getChildrenNodes();
       expect(findTreeChildren().props('children')).toEqual(childrenNodes);
 
-      await findExpandButton().vm.$emit('click', { stopPropagation: jest.fn() }); // Collapse
-      await findExpandButton().vm.$emit('click', { stopPropagation: jest.fn() }); // Expand again
+      await findExpandButton().vm.$emit('click'); // Collapse
+      findExpandButton().vm.$emit('click'); // Expand again
       await waitForPromises();
 
       expect(getWorkItemTreeQueryHandler).toHaveBeenCalledTimes(1); // ensure children were fetched only once.
@@ -190,7 +190,7 @@ describe('WorkItemLinkChild', () => {
         workItemTreeQueryHandler: getWorkItemTreeQueryFailureHandler,
       });
 
-      await findExpandButton().vm.$emit('click', { stopPropagation: jest.fn() });
+      findExpandButton().vm.$emit('click');
       await waitForPromises();
 
       expect(createAlert).toHaveBeenCalledWith({
@@ -258,7 +258,7 @@ describe('WorkItemLinkChild', () => {
         workItemType: WORK_ITEM_TYPE_VALUE_OBJECTIVE,
         isExpanded: true,
       });
-      await findExpandButton().vm.$emit('click', { stopPropagation: jest.fn() });
+      await findExpandButton().vm.$emit('click');
 
       await waitForPromises();
 
@@ -366,27 +366,5 @@ describe('WorkItemLinkChild', () => {
         expect(findTreeChildren().exists()).toBe(showChildrenDropzone);
       },
     );
-  });
-
-  describe('active state', () => {
-    it('applies blue background when child item is active', () => {
-      createComponent({
-        props: {
-          activeChildItemId: workItemObjectiveWithChild.id,
-        },
-      });
-
-      expect(findWorkItemLinkChildContents().classes()).toContain('gl-bg-blue-50');
-    });
-
-    it('does not apply blue background when child item is not active', () => {
-      createComponent({
-        props: {
-          activeChildItemId: 'gid://gitlab/WorkItem/3',
-        },
-      });
-
-      expect(findWorkItemLinkChildContents().classes()).not.toContain('gl-bg-blue-50');
-    });
   });
 });
