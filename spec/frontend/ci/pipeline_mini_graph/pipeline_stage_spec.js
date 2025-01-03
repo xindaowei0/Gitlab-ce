@@ -54,9 +54,8 @@ describe('PipelineStage', () => {
   const findJobList = () => wrapper.findByTestId('pipeline-mini-graph-dropdown-menu-list');
   const findMergeTrainMessage = () => wrapper.findByTestId('merge-train-message');
 
-  const clickStageDropdown = async () => {
+  const openStageDropdown = async () => {
     await findDropdownButton().trigger('click');
-    await waitForPromises;
   };
 
   beforeEach(() => {
@@ -99,19 +98,19 @@ describe('PipelineStage', () => {
     });
 
     it('has the correct header title', async () => {
-      await clickStageDropdown();
+      await openStageDropdown();
 
       expect(findDropdownHeader().text()).toBe('Stage: build');
     });
 
     it('emits miniGraphStageClick', async () => {
-      await clickStageDropdown();
+      await openStageDropdown();
 
       expect(wrapper.emitted('miniGraphStageClick')).toHaveLength(1);
     });
 
     it('has fired the stage query', async () => {
-      await clickStageDropdown();
+      await openStageDropdown();
       const { stage } = defaultProps;
 
       expect(pipelineStageResponse).toHaveBeenCalledWith({ id: stage.id });
@@ -120,7 +119,7 @@ describe('PipelineStage', () => {
     describe('and query is loading', () => {
       it('renders a loading icon and no list', async () => {
         createComponent();
-        await clickStageDropdown();
+        await openStageDropdown();
 
         expect(findLoadingIcon().exists()).toBe(true);
         expect(findJobList().exists()).toBe(false);
@@ -129,7 +128,8 @@ describe('PipelineStage', () => {
 
     describe('and query is successful', () => {
       beforeEach(async () => {
-        await clickStageDropdown();
+        await openStageDropdown();
+        await waitForPromises();
       });
 
       it('renders a list and no loading icon', () => {
@@ -153,7 +153,7 @@ describe('PipelineStage', () => {
 
       it('throws an error for the pipeline query', async () => {
         await createComponent({ pipelineStageHandler: failedHandler });
-        await clickStageDropdown();
+        await openStageDropdown();
         await waitForPromises();
 
         expect(createAlert).toHaveBeenCalledWith({ message: pipelineStageJobsFetchError });
@@ -161,55 +161,18 @@ describe('PipelineStage', () => {
     });
   });
 
-  describe('polling', () => {
-    beforeEach(async () => {
-      pipelineStageResponse.mockResolvedValue(mockPipelineStageJobs);
-      await createComponent();
-    });
-
-    it('starts polling when dropdown is open', async () => {
-      await clickStageDropdown();
-      await waitForPromises();
-
-      expect(pipelineStageResponse).toHaveBeenCalledTimes(1);
-
-      jest.advanceTimersByTime(8000);
-
-      expect(pipelineStageResponse).toHaveBeenCalledTimes(2);
-    });
-
-    it('stops polling when dropdown is closed', async () => {
-      await clickStageDropdown();
-      await waitForPromises();
-
-      expect(pipelineStageResponse).toHaveBeenCalledTimes(1);
-
-      jest.advanceTimersByTime(8000);
-
-      expect(pipelineStageResponse).toHaveBeenCalledTimes(2);
-
-      await clickStageDropdown();
-      await waitForPromises();
-
-      jest.advanceTimersByTime(8000);
-
-      expect(pipelineStageResponse).toHaveBeenCalledTimes(2);
-    });
-  });
-
   describe('merge train message', () => {
     it('does not display a message if the pipeline is not part of a merge train', async () => {
       await createComponent();
-      await clickStageDropdown();
+      await openStageDropdown();
 
       expect(findMergeTrainMessage().exists()).toBe(false);
     });
-
     it('displays a message if the pipeline is part of a merge train', async () => {
       await createComponent({
         props: { isMergeTrain: true },
       });
-      await clickStageDropdown();
+      await openStageDropdown();
       await waitForPromises();
 
       expect(findMergeTrainMessage().exists()).toBe(true);

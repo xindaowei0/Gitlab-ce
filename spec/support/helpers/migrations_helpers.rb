@@ -27,16 +27,13 @@ ERROR
   end
 
   def active_record_base(database: nil)
-    if database.present?
-      conn = Gitlab::Database.all_database_connections[database]
-      raise ArgumentError, "#{database} is not a valid argument" unless conn
+    database_name = database || self.class.metadata[:database] || :main
 
-      return conn.klass
+    unless ::Gitlab::Database.all_database_connections.include?(database_name)
+      raise ArgumentError, "#{database_name} is not a valid argument"
     end
 
-    migration_schema = self.class.metadata[:migration]
-    Gitlab::Database.schemas_to_base_models.dig(migration_schema, 0) ||
-      Gitlab::Database.database_base_models[:main]
+    Gitlab::Database.database_base_models[database_name] || Gitlab::Database.database_base_models[:main]
   end
 
   def table(name, database: nil, primary_key: nil)

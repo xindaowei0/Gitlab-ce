@@ -6,25 +6,17 @@ import JobNameComponent from '~/ci/common/private/job_name_component.vue';
 
 import { mockPipelineJob } from './mock_data';
 
-const { detailedStatus, ...mockJobInfo } = mockPipelineJob;
-
-const mockJobDetailedStatus = {
-  ...mockJobInfo,
-  detailedStatus,
-};
-
-const mockJobStatus = {
-  ...mockJobInfo,
-  status: detailedStatus,
-};
-
 describe('JobItem', () => {
   let wrapper;
+
+  const defaultProps = {
+    job: mockPipelineJob,
+  };
 
   const createComponent = ({ props = {} } = {}) => {
     wrapper = shallowMount(JobItem, {
       propsData: {
-        job: mockPipelineJob,
+        ...defaultProps,
         ...props,
       },
     });
@@ -33,12 +25,9 @@ describe('JobItem', () => {
   const findJobNameComponent = () => wrapper.findComponent(JobNameComponent);
   const findJobActionButton = () => wrapper.findComponent(JobActionButton);
 
-  describe.each([
-    ['has detailedStatus', mockJobDetailedStatus],
-    ['has status', mockJobStatus],
-  ])('when job contains "%s"', (_, job) => {
+  describe('when mounted', () => {
     beforeEach(() => {
-      createComponent({ props: { job } });
+      createComponent();
     });
 
     describe('job name', () => {
@@ -48,13 +37,13 @@ describe('JobItem', () => {
 
       it('sends the necessary props to the job name component', () => {
         expect(findJobNameComponent().props()).toMatchObject({
-          name: mockJobInfo.name,
-          status: detailedStatus,
+          name: mockPipelineJob.name,
+          status: mockPipelineJob.detailedStatus,
         });
       });
 
       it('sets the correct tooltip for the job item', () => {
-        const tooltip = capitalizeFirstCharacter(detailedStatus.tooltip);
+        const tooltip = capitalizeFirstCharacter(mockPipelineJob.detailedStatus.tooltip);
 
         expect(findJobNameComponent().attributes('title')).toBe(tooltip);
       });
@@ -68,9 +57,9 @@ describe('JobItem', () => {
 
         it('sends the necessary props to the job action button', () => {
           expect(findJobActionButton().props()).toMatchObject({
-            jobId: mockJobInfo.id,
-            jobAction: detailedStatus.action,
-            jobName: mockJobInfo.name,
+            jobId: mockPipelineJob.id,
+            jobAction: mockPipelineJob.detailedStatus.action,
+            jobName: mockPipelineJob.name,
           });
         });
 
